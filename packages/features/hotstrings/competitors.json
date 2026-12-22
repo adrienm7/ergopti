@@ -174,7 +174,29 @@
 				"licence": "open-source",
 				"price": "free (donations)",
 				"source": "https://espanso.org/install/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Match basics",
+						"url": "https://espanso.org/docs/matches/basics/",
+						"why": "Trigger, word boundary and case propagation rules"
+					},
+					{
+						"label": "Configuration options",
+						"url": "https://espanso.org/docs/configuration/options/",
+						"why": "Separators, Backspace handling, backends and timing defaults"
+					},
+					{
+						"label": "Regex triggers",
+						"url": "https://espanso.org/docs/matches/regex-triggers/",
+						"why": "Regex buffer limit and named groups"
+					},
+					{
+						"label": "Linux install",
+						"url": "https://espanso.org/docs/install/linux/",
+						"why": "evdev and Wayland caveats"
+					}
+				]
 			},
 			"features": [
 				{
@@ -200,15 +222,90 @@
 					"support": "yes",
 					"fact": "Packages are shared on the Espanso Hub.",
 					"source": "https://espanso.org/"
+				},
+				{
+					"key": "fire-inside-word",
+					"support": "yes",
+					"fact": "A plain trigger has no boundary requirement and fires as soon as its last character is typed, even in the middle of a word.",
+					"source": "https://espanso.org/docs/matches/basics/"
+				},
+				{
+					"key": "word-boundary-rules",
+					"support": "yes",
+					"fact": "The word option requires separators on both sides of the trigger, while left_word and right_word each require a separator on one side only.",
+					"source": "https://espanso.org/docs/matches/basics/"
+				},
+				{
+					"key": "word-separators",
+					"support": "yes",
+					"fact": "The default separator set includes space, common punctuation, brackets and U+00A0, but not the narrow no-break space U+202F.",
+					"source": "https://espanso.org/docs/configuration/options/"
+				},
+				{
+					"key": "case-propagation",
+					"support": "yes",
+					"fact": "With propagate_case a lowercase, capitalised or all-caps trigger gives matching output, and uppercase_style can capitalise every word of a multi-word replacement.",
+					"source": "https://espanso.org/docs/matches/basics/"
+				},
+				{
+					"key": "backspace-edits-buffer",
+					"support": "yes",
+					"fact": "Up to backspace_limit Backspace presses, 5 by default, are tracked so that a typo inside a trigger can be corrected.",
+					"source": "https://espanso.org/docs/configuration/options/"
+				},
+				{
+					"key": "backspace-undo-expansion",
+					"support": "partial",
+					"fact": "undo_backspace is on by default and reverts an expansion when Backspace is the very next key, but the docs say it is unavailable on some platforms or configurations.",
+					"source": "https://espanso.org/docs/configuration/options/"
+				},
+				{
+					"key": "injection-backend",
+					"support": "yes",
+					"fact": "The auto backend types short replacements and pastes those longer than clipboard_threshold, 100 characters by default, with a per-match force_mode override.",
+					"source": "https://espanso.org/docs/configuration/options/"
+				},
+				{
+					"key": "regex-triggers",
+					"support": "yes",
+					"fact": "Regex triggers use the Rust regex crate with named groups as variables, and their match buffer of 30 characters became configurable in version 2.3.0.",
+					"source": "https://espanso.org/docs/matches/regex-triggers/"
+				},
+				{
+					"key": "per-app-scope",
+					"support": "partial",
+					"fact": "App-specific configs filter on window title, executable or class with regexes, only one applies at a time, and they are not supported on Wayland.",
+					"source": "https://espanso.org/docs/configuration/app-specific-configurations/"
+				},
+				{
+					"key": "secure-input",
+					"support": "partial",
+					"fact": "Expansion is blocked while a macOS app holds Secure Input, and the menu-bar icon changes to show it.",
+					"source": "https://espanso.org/docs/troubleshooting/secure-input/"
 				}
 			],
 			"better": [
-				"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets."
+				"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.",
+				"Counts the no-break space U+00A0 as a word separator, so a word trigger fires after it.",
+				"Offers fill-in forms that ask for fields during expansion.",
+				"Has a search bar to pick a snippet by name.",
+				"Supports regex triggers.",
+				"Switches automatically to clipboard paste for long replacements."
 			],
-			"taken": [],
+			"taken": [
+				{
+					"what": "Hotstring case-conformance and word-boundary vectors",
+					"ref": "branch:research-software"
+				}
+			],
 			"differences": [
-				"Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed."
-			]
+				"Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.",
+				"Plain triggers fire inside words by default; {@app} sets word-start rules per catalogue entry.",
+				"The output of an expansion never triggers another match.",
+				"Linux support reads evdev and writes uinput, and Wayland is labelled experimental.",
+				"Non-US layouts must be declared in keyboard_layout on Linux."
+			],
+			"areas": ["text expansion"]
 		},
 		{
 			"id": "textexpander",
@@ -222,7 +319,24 @@
 				"licence": "proprietary",
 				"price": "free (5 active snippets); Pro $6/user/month and Business $12/user/month billed annually",
 				"source": "https://textexpander.com/pricing",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Expansion settings",
+						"url": "https://textexpander.com/learn/using/preferences/expansion-settings",
+						"why": "Expansion modes, delimiters, case and app scope"
+					},
+					{
+						"label": "Preventing expansion",
+						"url": "https://textexpander.com/learn/using/snippets/expanding-snippets/preventing-expansion",
+						"why": "Key log reset rules"
+					},
+					{
+						"label": "Advanced functions",
+						"url": "https://textexpander.com/learn/using/snippets/more-advanced-functions",
+						"why": "Cursor macro, fill-ins and script snippets"
+					}
+				]
 			},
 			"features": [
 				{
@@ -242,11 +356,68 @@
 					"support": "yes",
 					"fact": "Paid plans list JavaScript snippets and AppleScript/Shell Script snippets on macOS.",
 					"source": "https://textexpander.com/pricing"
+				},
+				{
+					"key": "trigger-modes",
+					"support": "yes",
+					"fact": "Three global modes expand immediately, at a delimiter that is kept, or at a delimiter that is dropped.",
+					"source": "https://textexpander.com/learn/using/preferences/expansion-settings"
+				},
+				{
+					"key": "configurable-end-characters",
+					"support": "yes",
+					"fact": "The delimiter list holds more than 30 keys, including most punctuation, Space, Return, Tab and Esc.",
+					"source": "https://textexpander.com/learn/using/preferences/expansion-settings"
+				},
+				{
+					"key": "case-propagation",
+					"support": "yes",
+					"fact": "Snippets can be case sensitive, ignore case, or adapt the output to the case of the abbreviation, with a per-snippet override.",
+					"source": "https://textexpander.com/learn/using/preferences/expansion-settings"
+				},
+				{
+					"key": "reset-on-navigation-keys",
+					"support": "yes",
+					"fact": "Pressing left then right arrow inside an abbreviation clears the key log and prevents expansion.",
+					"source": "https://textexpander.com/learn/using/snippets/expanding-snippets/preventing-expansion"
+				},
+				{
+					"key": "reset-on-mouse-click",
+					"support": "yes",
+					"fact": "A mouse click, even without moving the caret, or an app switch prevents expansion.",
+					"source": "https://textexpander.com/learn/using/snippets/expanding-snippets/preventing-expansion"
+				},
+				{
+					"key": "clipboard-restore",
+					"support": "yes",
+					"fact": "Clipboard-based expansions can restore the clipboard, with a Windows-only paste timeout before restoring.",
+					"source": "https://textexpander.com/learn/using/preferences/expansion-settings"
+				},
+				{
+					"key": "per-app-scope",
+					"support": "yes",
+					"fact": "Groups expand in all apps, all apps except a list, or only a list.",
+					"source": "https://textexpander.com/learn/using/preferences/expansion-settings"
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "yes",
+					"fact": "Snippets can contain fill-in fields, optional sections and a cursor position macro.",
+					"source": "https://textexpander.com/learn/using/snippets/more-advanced-functions"
 				}
 			],
-			"better": ["Team libraries and sharing for companies."],
+			"better": [
+				"Team libraries and sharing for companies.",
+				"Offers fill-in fields inside snippets.",
+				"Has a snippet search UI."
+			],
 			"taken": [],
-			"differences": ["TextExpander is a cloud subscription; Ergopti is free and local."]
+			"differences": [
+				"TextExpander is a cloud subscription; Ergopti is free and local.",
+				"It is a cloud-account product aimed at teams.",
+				"A 2026 community report describes part of the trigger left behind on macOS 26.4."
+			],
+			"areas": ["text expansion"]
 		},
 		{
 			"id": "atext",
@@ -260,7 +431,24 @@
 				"licence": "proprietary",
 				"price": "21-day free trial; $4.99/year or $29.99 lifetime",
 				"source": "https://www.trankynam.com/atext/buy.html",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "aText documentation",
+						"url": "https://trankynam.com/atext/doc/",
+						"why": "Expansion, boundary, clipboard and Secure Input behaviour"
+					},
+					{
+						"label": "aText site",
+						"url": "https://www.trankynam.com/atext/",
+						"why": "Auto-correction and sync features"
+					},
+					{
+						"label": "Third-party listing",
+						"url": "https://techyorker.com/products/atext/",
+						"why": "Price figures"
+					}
+				]
 			},
 			"features": [
 				{
@@ -274,11 +462,57 @@
 					"support": "yes",
 					"fact": "Syncs through OneDrive, Dropbox, Google Drive, iCloud Drive or a network folder.",
 					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "trigger-modes",
+					"support": "yes",
+					"fact": "A group setting expands either immediately or after the abbreviation plus a Space or Enter delimiter.",
+					"source": "https://trankynam.com/atext/doc/"
+				},
+				{
+					"key": "word-start-boundary",
+					"support": "yes",
+					"fact": "A group setting decides what may precede an abbreviation, and Any Character allows consecutive expansions.",
+					"source": "https://trankynam.com/atext/doc/"
+				},
+				{
+					"key": "injection-backend",
+					"support": "yes",
+					"fact": "Long text can be inserted through the clipboard automatically.",
+					"source": "https://trankynam.com/atext/doc/"
+				},
+				{
+					"key": "clipboard-restore",
+					"support": "yes",
+					"fact": "The clipboard is restored after a configurable delay, and too short a delay can paste the old clipboard instead of the snippet.",
+					"source": "https://trankynam.com/atext/doc/"
+				},
+				{
+					"key": "secure-input",
+					"support": "partial",
+					"fact": "Expansion is blocked by macOS Secure Input in password fields, while insertion from the menu bar or the search hotkey still works.",
+					"source": "https://trankynam.com/atext/doc/"
+				},
+				{
+					"key": "autocorrect",
+					"support": "yes",
+					"fact": "Auto-correction capitalises sentences and fixes doubled capitals at the start of a word.",
+					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "sync",
+					"support": "yes",
+					"fact": "Snippets sync through Dropbox, iCloud, OneDrive or Google Drive.",
+					"source": "https://www.trankynam.com/atext/"
 				}
 			],
-			"better": [],
+			"better": [
+				"Can insert long text through the clipboard automatically.",
+				"Has a snippet search hotkey."
+			],
 			"taken": [],
-			"differences": []
+			"differences": ["Boundary and expansion rules are set per group rather than per entry."],
+			"areas": ["text expansion"]
 		},
 		{
 			"id": "typinator",
@@ -292,7 +526,29 @@
 				"licence": "proprietary",
 				"price": "from $39.99; Basic one-time Mac-only, Advanced/Business yearly",
 				"source": "https://www.ergonis.com/store/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Word break or match",
+						"url": "https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match",
+						"why": "Boundary options (search extract of the help centre)"
+					},
+					{
+						"label": "Case options",
+						"url": "https://help.typinator.ergonis.com/hc/en-us/articles/22938474545180",
+						"why": "Case matching modes (search extract)"
+					},
+					{
+						"label": "Set settings",
+						"url": "https://help.typinator.ergonis.com/hc/en-us/articles/23136850315292-Set-specific-settings-in-Typinator",
+						"why": "Per-set defaults (search extract)"
+					},
+					{
+						"label": "Typinator 6.0 (TidBITS)",
+						"url": "https://tidbits.com/?p=14842",
+						"why": "Regex abbreviations"
+					}
+				]
 			},
 			"features": [
 				{
@@ -306,11 +562,54 @@
 					"support": "yes",
 					"fact": "Syncs through any folder such as Dropbox, OneDrive, iCloud or a NAS.",
 					"source": "https://www.ergonis.com/products/typinator/"
+				},
+				{
+					"key": "word-start-boundary",
+					"support": "yes",
+					"fact": "Expand at Word Break keeps an abbreviation from firing inside a longer word.",
+					"source": "https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match"
+				},
+				{
+					"key": "fire-inside-word",
+					"support": "yes",
+					"fact": "Expand on Match fires immediately, which suits fragment corrections inside words.",
+					"source": "https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match"
+				},
+				{
+					"key": "case-propagation",
+					"support": "yes",
+					"fact": "Case can be required to match, ignored, or made to affect the expansion so that a capitalised abbreviation gives capitalised output.",
+					"source": "https://help.typinator.ergonis.com/hc/en-us/articles/22938474545180"
+				},
+				{
+					"key": "per-set-defaults",
+					"support": "yes",
+					"fact": "Default settings can be preset for each set of abbreviations.",
+					"source": "https://help.typinator.ergonis.com/hc/en-us/articles/23136850315292-Set-specific-settings-in-Typinator"
+				},
+				{
+					"key": "regex-triggers",
+					"support": "partial",
+					"fact": "Regex abbreviations exist since Typinator 6 on Mac, and their support in the Windows release was not verified.",
+					"source": "https://tidbits.com/?p=14842"
+				},
+				{
+					"key": "windows-release",
+					"support": "yes",
+					"fact": "A Windows version 1.0 shipped on 2026-11-30.",
+					"source": "https://ergonis.com/de/typinator/download/"
 				}
 			],
-			"better": [],
+			"better": [
+				"Supports regex abbreviations on Mac.",
+				"Imports snippets from aText and TextExpander.",
+				"Offers fill-in forms."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"The Windows release is new, and its feature parity with the Mac version is not documented."
+			],
+			"areas": ["text expansion"]
 		},
 		{
 			"id": "beeftext",
@@ -325,7 +624,24 @@
 				"spdx": "MIT",
 				"price": "free",
 				"source": "https://beeftext.org/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Beeftext wiki",
+						"url": "https://github.com/xmichelo/Beeftext/wiki",
+						"why": "Matching modes and clipboard variable"
+					},
+					{
+						"label": "Maintenance mode notice",
+						"url": "https://github.com/xmichelo/Beeftext/wiki/Beeftext-is-now-in-maintenance-mode",
+						"why": "Project status"
+					},
+					{
+						"label": "PCWorld review",
+						"url": "https://www.pcworld.com/article/3629630/beeftext-free-windows-text-tool-will-change-the-way-you-type.html",
+						"why": "Summary of the user manual and release notes"
+					}
+				]
 			},
 			"features": [
 				{
@@ -339,11 +655,45 @@
 					"support": "yes",
 					"fact": "A portable edition is offered.",
 					"source": "https://beeftext.org/"
+				},
+				{
+					"key": "injection-backend",
+					"support": "yes",
+					"fact": "Every expansion is pasted, so it works wherever copy and paste works.",
+					"source": "https://github.com/xmichelo/Beeftext/wiki"
+				},
+				{
+					"key": "clipboard-restore",
+					"support": "yes",
+					"fact": "The clipboard is restored after pasting unless an option disables it.",
+					"source": "https://github.com/xmichelo/Beeftext/wiki"
+				},
+				{
+					"key": "word-start-boundary",
+					"support": "yes",
+					"fact": "Strict matching, the default, avoids firing inside words.",
+					"source": "https://github.com/xmichelo/Beeftext/wiki"
+				},
+				{
+					"key": "fire-inside-word",
+					"support": "yes",
+					"fact": "Loose matching fires anywhere, including inside words.",
+					"source": "https://github.com/xmichelo/Beeftext/wiki"
+				},
+				{
+					"key": "clipboard-variable",
+					"support": "yes",
+					"fact": "A clipboard placeholder inserts the clipboard as plain text and is ignored when the clipboard holds no text.",
+					"source": "https://github.com/xmichelo/Beeftext/wiki"
 				}
 			],
 			"better": [],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"It has been in maintenance mode since about June 2023, with fixes for Windows breakage only.",
+				"It never types the output, unlike {@app} which types keystrokes."
+			],
+			"areas": ["text expansion"]
 		},
 		{
 			"id": "phraseexpress",
@@ -357,7 +707,19 @@
 				"licence": "proprietary",
 				"price": "free for personal use; lifetime Standard/Professional/Enterprise licences",
 				"source": "https://www.phraseexpress.com/shop/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Autotext trigger options",
+						"url": "https://phraseexpress.com/doc/edit/trigger",
+						"why": "Length limit, boundary, confirmation and case options"
+					},
+					{
+						"label": "FAQ",
+						"url": "https://phraseexpress.com/faq",
+						"why": "Output methods and licensing (search extract)"
+					}
+				]
 			},
 			"features": [
 				{
@@ -371,11 +733,54 @@
 					"support": "yes",
 					"fact": "Fill-in forms collect input that is merged into templates.",
 					"source": "https://www.phraseexpress.com/"
+				},
+				{
+					"key": "trigger-length-limit",
+					"support": "partial",
+					"fact": "Autotext triggers are limited to 32 characters.",
+					"source": "https://phraseexpress.com/doc/edit/trigger"
+				},
+				{
+					"key": "word-start-boundary",
+					"support": "yes",
+					"fact": "A trigger can be set to the start, end, middle or whole of a word, with start of word as the default.",
+					"source": "https://phraseexpress.com/doc/edit/trigger"
+				},
+				{
+					"key": "omit-end-character",
+					"support": "yes",
+					"fact": "An option removes the trailing delimiter, and expert prefix and postfix rules refine the boundary.",
+					"source": "https://phraseexpress.com/doc/edit/trigger"
+				},
+				{
+					"key": "confirm-before-expansion",
+					"support": "yes",
+					"fact": "Without Execute immediately a popup offers the phrase for the user to accept or dismiss.",
+					"source": "https://phraseexpress.com/doc/edit/trigger"
+				},
+				{
+					"key": "pause-trigger",
+					"support": "yes",
+					"fact": "Other options fire the phrase after a pause in typing.",
+					"source": "https://phraseexpress.com/doc/edit/trigger"
+				},
+				{
+					"key": "case-propagation",
+					"support": "partial",
+					"fact": "SmartCase adapts the first letter, needs lowercase content, and requires an expert option for all-caps output.",
+					"source": "https://phraseexpress.com/doc/edit/trigger"
+				},
+				{
+					"key": "injection-backend",
+					"support": "yes",
+					"fact": "Output goes through simulated keystrokes or the clipboard, with a per-phrase output target.",
+					"source": "https://phraseexpress.com/faq"
 				}
 			],
-			"better": [],
+			"better": ["Can ask for confirmation before expanding.", "Offers fill-in forms."],
 			"taken": [],
-			"differences": []
+			"differences": ["The macOS edition supports only a subset of the Windows features."],
+			"areas": ["text expansion"]
 		},
 		{
 			"id": "text-blaze",
@@ -445,7 +850,19 @@
 				"licence": "proprietary",
 				"price": "core free; snippets need the Powerpack (£40)",
 				"source": "https://www.alfredapp.com/powerpack/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Snippets help",
+						"url": "https://www.alfredapp.com/help/features/snippets/",
+						"why": "Auto-expansion, keyword case and secure fields"
+					},
+					{
+						"label": "Powerpack",
+						"url": "https://www.alfredapp.com/powerpack/",
+						"why": "Price of the paid tier that includes auto-expansion"
+					}
+				]
 			},
 			"features": [
 				{
@@ -459,11 +876,51 @@
 					"support": "yes",
 					"fact": "Snippets support date/time and clipboard placeholders, including date arithmetic.",
 					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "auto-expansion",
+					"support": "partial",
+					"fact": "Automatic expansion is off by default and requires the paid Powerpack.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "collection-affixes",
+					"support": "yes",
+					"fact": "A collection can add a prefix or suffix to all of its keywords.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "case-propagation",
+					"support": "no",
+					"fact": "Keyword capitalisation is matched as typed, and Alfred suggests unusual case to avoid accidental triggers.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "secure-input",
+					"support": "yes",
+					"fact": "Snippets never expand in secure fields.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "per-app-scope",
+					"support": "yes",
+					"fact": "Advanced options exclude chosen apps.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
+				},
+				{
+					"key": "timing-knobs",
+					"support": "partial",
+					"fact": "An advanced option slows down key events for apps that drop them.",
+					"source": "https://www.alfredapp.com/help/features/snippets/"
 				}
 			],
-			"better": [],
+			"better": [
+				"Never expands in secure password fields on its platform.",
+				"Has a snippet search window."
+			],
 			"taken": [],
-			"differences": []
+			"differences": ["Snippets are part of a launcher rather than a keyboard driver."],
+			"areas": ["text expansion"]
 		},
 		{
 			"id": "raycast",
@@ -477,7 +934,29 @@
 				"licence": "proprietary",
 				"price": "free (snippets included); Pro from $8/month",
 				"source": "https://www.raycast.com/pro",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Snippets manual",
+						"url": "https://manual.raycast.com/snippets.md",
+						"why": "Expansion modes, timing, exclusions and import"
+					},
+					{
+						"label": "Windows changelog v0.58",
+						"url": "https://www.raycast.com/changelog/windows/4",
+						"why": "Removal of the expand-within-words toggle on Windows"
+					},
+					{
+						"label": "Windows 2.0",
+						"url": "https://www.raycast.com/changelog/windows/2-0",
+						"why": "Windows general availability"
+					},
+					{
+						"label": "Pricing",
+						"url": "https://www.raycast.com/pricing",
+						"why": "Free and Pro plans"
+					}
+				]
 			},
 			"features": [
 				{
@@ -491,11 +970,60 @@
 					"support": "partial",
 					"fact": "Snippet text is limited to 65K characters.",
 					"source": "https://manual.raycast.com/snippets"
+				},
+				{
+					"key": "trigger-modes",
+					"support": "yes",
+					"fact": "Expansion happens immediately, after a delimiter that is kept, or after a delimiter that is discarded.",
+					"source": "https://manual.raycast.com/snippets.md"
+				},
+				{
+					"key": "fire-inside-word",
+					"support": "partial",
+					"fact": "Expanding within words is a Mac-only option, off by default, and the Windows toggle was removed because it expanded inconsistently.",
+					"source": "https://www.raycast.com/changelog/windows/4"
+				},
+				{
+					"key": "timing-knobs",
+					"support": "yes",
+					"fact": "Injection Delay and Response Time settings tune how the output is sent.",
+					"source": "https://manual.raycast.com/snippets.md"
+				},
+				{
+					"key": "secure-input",
+					"support": "yes",
+					"fact": "1Password and Keychain Access are excluded by default.",
+					"source": "https://manual.raycast.com/snippets.md"
+				},
+				{
+					"key": "per-app-scope",
+					"support": "yes",
+					"fact": "Disabled Applications turns snippets off in chosen apps.",
+					"source": "https://manual.raycast.com/snippets.md"
+				},
+				{
+					"key": "import",
+					"support": "yes",
+					"fact": "Snippets can be imported from TextExpander, aText, Espanso, PhraseExpress, Alfred and macOS text replacements.",
+					"source": "https://manual.raycast.com/snippets.md"
+				},
+				{
+					"key": "cursor-placement",
+					"support": "yes",
+					"fact": "A cursor placeholder sets the caret position after expansion.",
+					"source": "https://manual.raycast.com/snippets.md"
 				}
 			],
-			"better": [],
+			"better": [
+				"Imports snippets from several other expanders.",
+				"Excludes password managers by default.",
+				"Has a snippet search window."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"Snippets are part of a launcher, and in-word expansion differs between Mac and Windows."
+			],
+			"areas": ["text expansion"]
 		},
 		{
 			"id": "autohotkey",
@@ -509,7 +1037,34 @@
 				"licence": "open-source",
 				"price": "free",
 				"source": "https://www.autohotkey.com/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Hotstrings",
+						"url": "https://www.autohotkey.com/docs/v2/Hotstrings.htm",
+						"why": "End characters, options, case conformity and reset rules"
+					},
+					{
+						"label": "Hotstring function",
+						"url": "https://www.autohotkey.com/docs/v2/lib/Hotstring.htm",
+						"why": "Runtime options such as EndChars and MouseReset"
+					},
+					{
+						"label": "Changelog",
+						"url": "https://www.autohotkey.com/docs/v2/ChangeLog.htm",
+						"why": "Hotstring fixes useful as test cases"
+					},
+					{
+						"label": "Buffered hotstrings (forum)",
+						"url": "https://www.autohotkey.com/boards/viewtopic.php?p=549479",
+						"why": "Community workaround for keys typed during expansion"
+					},
+					{
+						"label": "TapHoldManager",
+						"url": "https://github.com/evilC/TapHoldManager",
+						"why": "Community tap-hold library used by the remapper entry"
+					}
+				]
 			},
 			"features": [
 				{
@@ -523,13 +1078,83 @@
 					"support": "no",
 					"fact": "Runs on Windows only.",
 					"source": "https://www.autohotkey.com/"
+				},
+				{
+					"key": "end-character-trigger",
+					"support": "yes",
+					"fact": "By default a hotstring fires when followed by an ending character from one global EndChars set of punctuation plus Enter, Space and Tab.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "immediate-trigger",
+					"support": "yes",
+					"fact": "The asterisk option fires the hotstring without waiting for an ending character.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "fire-inside-word",
+					"support": "yes",
+					"fact": "Hotstrings start at a word boundary by default, and the question-mark option lets them fire after an alphanumeric character.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "case-propagation",
+					"support": "yes",
+					"fact": "An all-caps abbreviation gives an all-caps replacement, a capitalised one capitalises the first letter, any other mix is sent as written, and C1 disables this.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "omit-end-character",
+					"support": "yes",
+					"fact": "The O option drops the ending character from the output.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "reset-on-mouse-click",
+					"support": "yes",
+					"fact": "Mouse clicks and navigation keys reset the recognizer by default, and the mouse reset can be turned off.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "reset-on-window-change",
+					"support": "partial",
+					"fact": "A change of active window resets the recognizer, but it is only noticed on the next typed character.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "backspace-edits-buffer",
+					"support": "yes",
+					"fact": "A Backspace typed by the user removes the last buffered character from the recognizer.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "backspace-undo-expansion",
+					"support": "no",
+					"fact": "There is no built-in way to undo an expansion with Backspace.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "self-input-ignored",
+					"support": "yes",
+					"fact": "Hotstrings ignore input sent by AutoHotkey itself by default because replacements are sent at level 0.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
 				}
 			],
 			"better": [],
-			"taken": [],
+			"taken": [
+				{
+					"what": "Hotstring case-conformance and word-boundary vectors",
+					"ref": "branch:research-software"
+				}
+			],
 			"differences": [
-				"The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script."
-			]
+				"The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script.",
+				"The ending-character set is global rather than per entry.",
+				"Abbreviations are limited to 40 characters, and the first matching definition wins.",
+				"Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.",
+				"It is {@app}'s own Windows engine, so its hotstring semantics shape the Windows driver."
+			],
+			"areas": ["text expansion", "remapping"]
 		},
 		{
 			"id": "macos-text-replacements",
@@ -542,7 +1167,29 @@
 				"licence": "proprietary",
 				"price": "free (built into macOS)",
 				"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Apple support",
+						"url": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
+						"why": "Where replacements live and which apps apply them"
+					},
+					{
+						"label": "Obsidian forum",
+						"url": "https://forum.obsidian.md/t/macos-text-replacement-doesnt-work/1269",
+						"why": "Electron app without support"
+					},
+					{
+						"label": "Mozilla bug",
+						"url": "https://bugzilla.mozilla.org/show_bug.cgi?id=1149826",
+						"why": "Historical Firefox lack of support"
+					},
+					{
+						"label": "MacStadium blog",
+						"url": "https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync",
+						"why": "iCloud sync reliability"
+					}
+				]
 			},
 			"features": [
 				{
@@ -556,11 +1203,33 @@
 					"support": "partial",
 					"fact": "Apple says text replacements are not available in all apps.",
 					"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac"
+				},
+				{
+					"key": "electron-support",
+					"support": "no",
+					"fact": "Electron apps such as Obsidian did not apply text replacements.",
+					"source": "https://forum.obsidian.md/t/macos-text-replacement-doesnt-work/1269"
+				},
+				{
+					"key": "cjk-input",
+					"support": "partial",
+					"fact": "For Chinese and Japanese input the replacements live in the user dictionary.",
+					"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac"
+				},
+				{
+					"key": "sync",
+					"support": "partial",
+					"fact": "Replacements sync through iCloud, which users report as unreliable.",
+					"source": "https://www.macstadium.com/blog/science-confirmed-text-replacements-do-not-sync"
 				}
 			],
 			"better": [],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"The exact trigger rule is not documented by Apple.",
+				"It is an OS service rather than a keyboard hook, so it depends on each app."
+			],
+			"areas": ["text expansion"]
 		}
 	]
 }

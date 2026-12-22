@@ -13,7 +13,29 @@
 				"licence": "open-source",
 				"price": "free (donations)",
 				"source": "https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/README.md",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "numbers.ts",
+						"url": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/util/src/numbers.ts",
+						"why": "wpm and consistency formulas"
+					},
+					{
+						"label": "stats.ts",
+						"url": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/event-log/src/stats.ts",
+						"why": "Raw, accuracy and character statistics"
+					},
+					{
+						"label": "metadata.tsx",
+						"url": "https://github.com/monkeytypegame/monkeytype/blob/master/frontend/src/ts/config/metadata.tsx",
+						"why": "Error policies, composition display, layout emulation and opposite shift"
+					},
+					{
+						"label": "layouts.ts",
+						"url": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/schemas/src/layouts.ts",
+						"why": "Layout list including Ergopti"
+					}
+				]
 			},
 			"features": [
 				{
@@ -27,11 +49,81 @@
 					"support": "yes",
 					"fact": "Accounts save typing-speed history.",
 					"source": "https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/README.md"
+				},
+				{
+					"key": "wpm-formula",
+					"support": "yes",
+					"fact": "wpm divides the characters of fully correct words by five and then by the minutes elapsed, with the submitting space counted as one character.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/util/src/numbers.ts"
+				},
+				{
+					"key": "raw-formula",
+					"support": "yes",
+					"fact": "Raw speed counts all correct, incorrect and extra characters, whether or not the words ended up correct.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/event-log/src/stats.ts"
+				},
+				{
+					"key": "accuracy-formula",
+					"support": "yes",
+					"fact": "Accuracy is computed from the keypress event log, so an error fixed with Backspace still counts as a miss.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/event-log/src/stats.ts"
+				},
+				{
+					"key": "consistency-formula",
+					"support": "yes",
+					"fact": "Consistency maps the coefficient of variation of the per-second burst speed onto a 0 to 100 scale with a tanh-based function.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/packages/util/src/numbers.ts"
+				},
+				{
+					"key": "adaptive-lessons",
+					"support": "no",
+					"fact": "No lesson engine was found; the product is built around timed, word, quote, zen and custom tests.",
+					"source": "https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/frontend/src/ts/constants/default-config.ts"
+				},
+				{
+					"key": "layout-emulation",
+					"support": "partial",
+					"fact": "A layout setting emulates other layouts, and its own description warns that it can break dead keys and AltGr layers.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/frontend/src/ts/config/metadata.tsx"
+				},
+				{
+					"key": "composition-display",
+					"support": "yes",
+					"fact": "A pending IME or dead-key composition can be shown underlined, below the text or in place.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/frontend/src/ts/config/metadata.tsx"
+				},
+				{
+					"key": "opposite-shift",
+					"support": "yes",
+					"fact": "An opposite-shift mode forces the Shift of the other hand, with a keymap variant for firmware or software remapping.",
+					"source": "https://github.com/monkeytypegame/monkeytype/blob/master/frontend/src/ts/config/metadata.tsx"
+				},
+				{
+					"key": "ligature-equivalence",
+					"support": "no",
+					"fact": "Typing o then e is not accepted for the ligature œ, which standard French keyboards cannot produce, and an open issue asks for it.",
+					"source": "https://github.com/monkeytypegame/monkeytype/issues/7921"
+				},
+				{
+					"key": "french-typography",
+					"support": "yes",
+					"fact": "French tests insert a space before ! ? : and ; as French punctuation requires.",
+					"source": "https://github.com/monkeytypegame/monkeytype/issues/622"
 				}
 			],
-			"better": [],
+			"better": [
+				"Publishes exact definitions of speed, accuracy and consistency in its source.",
+				"Shows a pending dead-key composition on screen.",
+				"Has an opposite-shift drill.",
+				"Serves the test itself as its home page, so visitors can try it at once.",
+				"Runs leaderboards with server-side anti-cheat checks."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"It is test-centric rather than lesson-centric.",
+				"About 240 layouts, including Ergopti, are added to a schema list by pull request, with no in-app editor."
+			],
+			"areas": ["typing trainer", "typing test"]
 		},
 		{
 			"id": "keybr",
@@ -44,7 +136,34 @@
 				"licence": "open-source",
 				"price": "not stated on the pages read",
 				"source": "https://raw.githubusercontent.com/aradzie/keybr.com/master/README.md",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "guided.ts",
+						"url": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/guided.ts",
+						"why": "Letter unlock loop and focused key"
+					},
+					{
+						"label": "target.ts",
+						"url": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/target.ts",
+						"why": "Confidence formula"
+					},
+					{
+						"label": "emulation.ts",
+						"url": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-textinput-events/lib/emulation.ts",
+						"why": "Forward and reverse layout emulation"
+					},
+					{
+						"label": "Custom keyboard guide",
+						"url": "https://github.com/aradzie/keybr.com/blob/master/docs/custom_keyboard.md",
+						"why": "Layout map format and dead keys"
+					},
+					{
+						"label": "Premium page issue",
+						"url": "https://github.com/aradzie/keybr.com/issues/45",
+						"why": "Existence of a premium tier"
+					}
+				]
 			},
 			"features": [
 				{
@@ -52,11 +171,73 @@
 					"support": "yes",
 					"fact": "Tracks every keystroke and builds lessons around your weakest keys.",
 					"source": "https://raw.githubusercontent.com/aradzie/keybr.com/master/README.md"
+				},
+				{
+					"key": "confidence-formula",
+					"support": "yes",
+					"fact": "A key's confidence is the target time per character divided by its measured time, with 1 meaning at target speed.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/target.ts"
+				},
+				{
+					"key": "target-speed",
+					"support": "yes",
+					"fact": "The target speed defaults to 175 characters per minute and ranges from 75 to 750.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/settings.ts"
+				},
+				{
+					"key": "per-key-smoothing",
+					"support": "yes",
+					"fact": "Each key keeps a smoothed current time and a best time, filtered with a 0.1 parameter that reads as an exponential moving average.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-result/lib/keystats.ts"
+				},
+				{
+					"key": "recover-keys",
+					"support": "yes",
+					"fact": "By default best confidence unlocks letters, while a recover-keys option uses current confidence so a decayed key blocks progress again.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/guided.ts"
+				},
+				{
+					"key": "focused-key",
+					"support": "yes",
+					"fact": "The included key with the lowest confidence below 1 becomes the focused key and is over-weighted in generated text.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/guided.ts"
+				},
+				{
+					"key": "lessons-remaining-projection",
+					"support": "yes",
+					"fact": "A polynomial regression over a key's last 30 samples estimates how many lessons remain to reach the target.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-lesson/lib/learningrate.ts"
+				},
+				{
+					"key": "layout-emulation",
+					"support": "yes",
+					"fact": "Forward emulation, the default, trusts the physical key and recomputes the character, while reverse emulation trusts the OS character and recomputes the key.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/packages/keybr-textinput-events/lib/emulation.ts"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "partial",
+					"fact": "Layouts are code maps of up to four levels per key with dead keys, and can be generated from CLDR or KLC files.",
+					"source": "https://github.com/aradzie/keybr.com/blob/master/docs/custom_keyboard.md"
+				},
+				{
+					"key": "stroke-cost-speed-target",
+					"support": "no",
+					"fact": "Characters typed with two strokes, such as a dead key plus a vowel, are held to the same speed target, and an open issue asks to change that.",
+					"source": "https://github.com/aradzie/keybr.com/issues/242"
 				}
 			],
-			"better": [],
+			"better": [
+				"Offers reverse layout emulation for users whose keyboard or driver already remaps.",
+				"Distinguishes best and current confidence and focuses the weakest key.",
+				"Projects how many lessons remain per key."
+			],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"It ships French layouts including Bépo, Ergo-L, Optimot and Ergopti.",
+				"Users report that emulation of French layouts such as Ergopti advanced the cursor only for the OS layout's keys."
+			],
+			"areas": ["typing trainer"]
 		},
 		{
 			"id": "10fastfingers",
@@ -100,7 +281,14 @@
 				"licence": "proprietary",
 				"price": "free for individuals and schools; optional paid School Edition",
 				"source": "https://www.typingclub.com/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Home page",
+						"url": "https://www.typingclub.com/",
+						"why": "Plans, languages, voice-over and editions"
+					}
+				]
 			},
 			"features": [
 				{
@@ -114,11 +302,217 @@
 					"support": "partial",
 					"fact": "Navigation links Dvorak and one-hand typing courses.",
 					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "layout-plans",
+					"support": "partial",
+					"fact": "Plans exist for QWERTY, Dvorak, one hand and left or right hand.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "french",
+					"support": "yes",
+					"fact": "A French plan is offered among about 20 other languages.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "voice-over",
+					"support": "yes",
+					"fact": "A voice-over reads words aloud.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "history",
+					"support": "partial",
+					"fact": "Typing playback replays a session.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "accounts",
+					"support": "yes",
+					"fact": "Accounts are optional.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "accessibility",
+					"support": "yes",
+					"fact": "Accessibility support is claimed.",
+					"source": "https://www.typingclub.com/"
 				}
 			],
 			"better": [],
 			"taken": [],
-			"differences": []
+			"differences": ["It targets schools and leads with student and school counts."],
+			"areas": ["typing trainer", "education"]
+		},
+		{
+			"id": "typing-com",
+			"product": {
+				"name": "Typing.com",
+				"url": "https://www.typing.com/",
+				"references": [
+					{
+						"label": "Home page",
+						"url": "https://www.typing.com/",
+						"why": "Lessons, teacher reporting and interface languages"
+					},
+					{
+						"label": "PLUS",
+						"url": "https://www.typing.com/plus",
+						"why": "Paid tier"
+					},
+					{
+						"label": "Accessibility",
+						"url": "https://typing.com/accessibility",
+						"why": "VPAT and accessibility statement"
+					}
+				],
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "Free, with a paid PLUS tier",
+				"source": "https://www.typing.com/plus",
+				"checked": "2026-12-21",
+				"version": "web, no version"
+			},
+			"areas": ["typing trainer", "education"],
+			"features": [
+				{
+					"key": "adaptive-lessons",
+					"support": "partial",
+					"fact": "Lessons are described as gamified and adaptive with student-led progression.",
+					"source": "https://www.typing.com/"
+				},
+				{
+					"key": "teacher-reporting",
+					"support": "yes",
+					"fact": "Teacher reporting is included.",
+					"source": "https://www.typing.com/"
+				},
+				{
+					"key": "interface-languages",
+					"support": "partial",
+					"fact": "The interface is offered in US English, UK English, Spanish and Portuguese, and lesson languages are not stated.",
+					"source": "https://www.typing.com/"
+				},
+				{
+					"key": "accessibility",
+					"support": "partial",
+					"fact": "An accessibility page and a VPAT are published.",
+					"source": "https://typing.com/accessibility"
+				},
+				{
+					"key": "accounts",
+					"support": "yes",
+					"fact": "Accounts keep student progress.",
+					"source": "https://www.typing.com/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [
+				"It targets schools and leads with education scale figures and privacy certifications."
+			]
+		},
+		{
+			"id": "typelit",
+			"product": {
+				"name": "Typelit",
+				"url": "https://www.typelit.io/",
+				"references": [
+					{
+						"label": "Home page",
+						"url": "https://www.typelit.io/",
+						"why": "Books, ranks and subscription"
+					}
+				],
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "free",
+				"source": "https://www.typelit.io/",
+				"checked": "2026-12-21",
+				"version": "web, no version"
+			},
+			"areas": ["typing trainer"],
+			"features": [
+				{
+					"key": "book-texts",
+					"support": "yes",
+					"fact": "Practice texts come from more than 80 public-domain books.",
+					"source": "https://www.typelit.io/"
+				},
+				{
+					"key": "adaptive-lessons",
+					"support": "no",
+					"fact": "There is no adaptive lesson engine.",
+					"source": "https://www.typelit.io/"
+				},
+				{
+					"key": "ranks",
+					"support": "partial",
+					"fact": "Ranks give a light form of progress tracking.",
+					"source": "https://www.typelit.io/"
+				},
+				{
+					"key": "accounts",
+					"support": "yes",
+					"fact": "Accounts keep progress.",
+					"source": "https://www.typelit.io/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": ["It uses books as the hook and publishes a State of Typing report."]
+		},
+		{
+			"id": "tap-touche",
+			"product": {
+				"name": "Tap'Touche",
+				"url": "https://taptouche.com/fr/",
+				"version": "web, no version",
+				"vendor": "Druide informatique",
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "paid subscription",
+				"source": "https://taptouche.com/fr/",
+				"checked": "2026-12-21",
+				"references": [
+					{
+						"label": "Bépo wiki learning page",
+						"url": "https://bepo.fr/wiki/Apprentissage",
+						"why": "AZERTY only, no custom layouts"
+					}
+				]
+			},
+			"areas": ["typing trainer"],
+			"features": [
+				{
+					"key": "french",
+					"support": "yes",
+					"fact": "It teaches French on AZERTY.",
+					"source": "https://bepo.fr/wiki/Apprentissage"
+				},
+				{
+					"key": "custom-layouts",
+					"support": "no",
+					"fact": "Alternative layouts such as Bépo are not offered.",
+					"source": "https://bepo.fr/wiki/Apprentissage"
+				},
+				{
+					"key": "accounts",
+					"support": "yes",
+					"fact": "It is a web app with accounts.",
+					"source": "https://taptouche.com/fr/"
+				},
+				{
+					"key": "offline",
+					"support": "no",
+					"fact": "It runs only as a web app.",
+					"source": "https://taptouche.com/fr/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": ["It is a commercial French and English trainer tied to AZERTY."]
 		}
 	]
 }
