@@ -97,7 +97,7 @@ li:last-child {
 	unicode-bidi: plaintext;
 	white-space: pre-wrap;
 }
-#status {
+.cleanup-status {
 	flex: none;
 	font-size: 0.8125rem;
 	line-height: 1.5;
@@ -108,13 +108,13 @@ li:last-child {
 }
 /* Empty, the status takes no room but stays rendered: a region shown
    together with its first text is not announced (NVDA, Orca). */
-#status:empty {
+.cleanup-status:empty {
 	margin: 0;
 }
-#status.removed {
+.cleanup-status.removed {
 	color: var(--ok);
 }
-#status.failed {
+.cleanup-status.failed {
 	color: var(--fail);
 }
 footer {
@@ -137,7 +137,7 @@ footer {
 	padding: 0;
 }
 /* Refresh stands apart on the left; Close and Clean sit at the right. */
-#btn-close {
+.btn-close {
 	margin-inline-start: auto;
 }
 button {

@@ -58,7 +58,8 @@
 			status = t('dialog.unused_keys.done', state.removed, state.backup);
 		if (state.status === 'failed') status = t('dialog.unused_keys.failed', t(state.reason_key));
 		el('status').textContent = status;
-		el('status').className = state.status;
+		el('status').classList.toggle('removed', state.status === 'removed');
+		el('status').classList.toggle('failed', state.status === 'failed');
 	}
 
 	/** Accepts only a complete response for this page's current host session. */
