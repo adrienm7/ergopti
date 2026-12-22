@@ -27,6 +27,9 @@ pages:
   - lab-compare
   - lab
   - ergopti-benchmarks
+history:
+  - path: docs/design/layout-analysis.md
+    text: 'Same-finger bigram: two consecutive keys on one finger'
 sources:
   - title: Layout analysis engine (Model, Metrics, Ways of typing)
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md

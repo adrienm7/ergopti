@@ -286,7 +286,7 @@ macOS and Linux. It is worth being precise about what it does:
   and make the left Alt key (the left Command key on macOS) Backspace when
   tapped and a navigation layer when held. Every key, action and delay can be changed from the menu.
 - **One global delay.** Every key follows one tap-or-hold threshold,
-  {{data:tap_hold.ergoptia.default_delay_ms}} ms by default, until you give a
+  {{data:tap_hold.ergoptia.default_activation_ms}} ms by default, until you give a
   key its own.
 - **Windows and Linux.** Ergoptia's own engine takes the hold at key-down for
   most keys, so a shortcut or a click works at once. A release counts as a tap
@@ -336,4 +336,4 @@ such as QMK or ZMK, or kanata, is the tool for that job.
   (kanata, Karabiner-Elements) works with any keyboard on the computer where
   it is installed.
 - [Ergoptia](page:ergoptia) offers tap-holds on the keys around the letters on
-  Windows, macOS and Linux, not on the letters themselves.
+  Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}, not on the letters themselves.
