@@ -149,6 +149,11 @@ function runPage(platform, { output, templateChecked, body }) {
 		HOTSTRING_TEMPLATE_REGISTRY: generatedRegistry,
 		HOTSTRING_TEMPLATE: Template,
 		HOTSTRING_TEMPLATE_PICKER: Picker,
+		// The parts of template_tools.js the page calls while an entry opens and saves.
+		resultsForm: () => ({ fill() {}, read() {}, refresh() {}, check: () => true, count: () => 0 }),
+		refreshTransformSamples() {},
+		trackTemplateCaret() {},
+		wireChordHelper() {},
 		__platform: platform,
 		__payloads: [],
 		__elements: elements

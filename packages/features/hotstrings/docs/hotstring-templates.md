@@ -256,11 +256,20 @@ Tab as ↵ and ⇥, any other key in brackets. A variable the registry marks
 `preview: "name"` is not read, drawn or counted: a password, a random value, a counter,
 the selection or an address shows its name between ‹ ›.
 
+In the editor, the « Other results » box (`hotstring_editor/results_form.js`) adds, orders
+and removes the texts and chooses the mode; the replacement field stays the first result,
+and moving the second one up swaps them. The Template box is ticked for the user and stays
+ticked while there are several results. In the panel, the « Transform text » group
+(`hotstring_template_transform.js`) adds a function to the variable at the caret, after
+those already there, and shows what each one would give on it, before and after, on sample
+values.
+
 Where it lives: `template/draws.lua` (categories, draws, the lines of the list) and
 `catalogue/choice_session.lua` (the page contract) for macOS and Linux,
 `windows/hotstrings/engine/template/draws.ahk` and `windows/hotstrings/ui/hotstring_choice.ahk`
 for Windows. Tests: `template-draws` and `template-choices` in the three suites,
-`tools/test/test-hotstring-choice-page.cjs` for the page.
+`tools/test/test-hotstring-choice-page.cjs` for the page,
+`tools/test/test-hotstring-editor-results.cjs` for the editor.
 
 ## Refusals
 
