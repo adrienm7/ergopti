@@ -39,11 +39,6 @@ local WindowTitles = require("core.ui.engine.window_titles")
 
 local LOG = "core.ui.ui.text_prompt"
 
--- How long an asynchronous prompt may stay open: a day, after which a dialog
--- the user left behind is closed and read as cancelled. The child needs a
--- deadline (core/process/adapters/shell_runner.lua run_async).
-local ASYNC_PROMPT_TIMEOUT_MS = 24 * 60 * 60 * 1000
-
 --- Quotes a value as one inert POSIX shell word.
 --- @param value any
 --- @return string
@@ -99,7 +94,7 @@ function M.ask_async(title, prompt, initial, hidden, choices, on_answer, accept)
 	if accept then args[#args + 1] = "--accept=" .. accept end
 	args[#args + 1] = "--"
 	for _, choice in ipairs(type(choices) == "table" and choices or {}) do args[#args + 1] = tostring(choice) end
-	local handle, refusal = Shell.run_async(interpreter, args, { timeout_ms = ASYNC_PROMPT_TIMEOUT_MS }, function(result)
+	local handle, refusal = Shell.run_async(interpreter, args, { timeout_ms = NativeDialog.UNATTENDED_DIALOG_TIMEOUT_MS }, function(result)
 		if result.ok == true then
 			on_answer((tostring(result.stdout or ""):gsub("[\r\n]+$", "")))
 			return
