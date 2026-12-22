@@ -15,7 +15,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<div class="wrap lost">
+<div class="wrap lost" data-pagefind-ignore="all">
 	<kbd class="cap">404</kbd>
 	<h1>{t('notfound.heading')}</h1>
 	<p class="lead">{t('notfound.lead')}</p>

@@ -25,6 +25,7 @@ export const ROUTES = Object.freeze({
 	download: '/download',
 	developers: '/developers',
 	accessibility: '/accessibility',
+	search: '/search',
 	changelog: '/changelog',
 	compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
 	notFor: '/learn/blog/what-ergopti-is-not-built-for',
@@ -32,7 +33,15 @@ export const ROUTES = Object.freeze({
 });
 
 /** The header's pages, in order. */
-export const HEADER = Object.freeze(['layout', 'app', 'lab', 'learn', 'compare', 'developers']);
+export const HEADER = Object.freeze([
+	'layout',
+	'app',
+	'lab',
+	'learn',
+	'compare',
+	'developers',
+	'search'
+]);
 
 /** The footer's pages, in order. */
 export const FOOTER = Object.freeze([
