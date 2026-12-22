@@ -23,6 +23,8 @@
 --- 5. The driver owns the clipboard, the dialog, the disk and the page (ports).
 --- ==============================================================================
 
+local Base64 = require("core.lifecycle.engine.compat.base64")
+local Json = require("core.text.engine.json")
 local Logger = require("core.logger.engine.shim")
 -- LuaJIT has no utf8 library.
 local utf8_length = require("core.lifecycle.engine.compat.utf8").len
@@ -117,7 +119,29 @@ local function store_write(ports, data)
 	end
 end
 
+--- Reads the files the user picks for the import dialog, on a host whose web
+--- view cannot open a file input (macOS). The bytes travel as Base64.
+--- @param ports table
+local function import_pick(ports)
+	if ports.pick_files == nil then
+		return ports.push("importFiles", { ok = false, reason = "unsupported" })
+	end
+	local files, unread = {}, {}
+	for _, path in ipairs(ports.pick_files()) do
+		local name = path:match("([^/]+)$") or path
+		local content = ports.read_file(path)
+		if type(content) == "string" then
+			files[#files + 1] = { name = name, data = Base64.encode(content) }
+		else
+			unread[#unread + 1] = name
+		end
+	end
+	if #unread > 0 then Logger.warn(LOG, "%d picked file(s) could not be read for the import.", #unread) end
+	return ports.push("importFiles", { ok = true, files = Json.array(files), unread = Json.array(unread) })
+end
+
 local HANDLERS = {
+	import_pick = import_pick,
 	new_clipboard = new_clipboard,
 	export_file = export_file,
 	store_read = store_read,
@@ -143,7 +167,9 @@ end
 --- Answers one page message when it is one of these requests.
 --- @param ports table { push = fn(function_name, payload), read_clipboard = fn() -> text|nil, reason,
 ---   save_path = fn(default_name) -> path|nil, write_file = fn(path, text) -> boolean,
----   read_store = fn() -> text|nil, status, write_store = fn(text) -> boolean }.
+---   read_store = fn() -> text|nil, status, write_store = fn(text) -> boolean,
+---   pick_files = fn() -> paths and read_file = fn(path) -> bytes|nil, only where
+---   the web view opens no file input }.
 --- @param action any The message's action.
 --- @param data any The message's data.
 --- @return boolean handled

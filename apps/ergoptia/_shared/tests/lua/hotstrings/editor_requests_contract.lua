@@ -96,6 +96,32 @@ function M.run(helpers)
 		end)
 	end)
 
+	helpers.describe("personal hotstring editor: files picked by the host", function()
+		local function pick(ports)
+			local answer = nil
+			ports.push = function(name, payload) answer = { name, payload } end
+			Requests.handle(ports, "import_pick", {})
+			return answer
+		end
+
+		helpers.it("sends the bytes in Base64 and names what it could not read", function()
+			local answer = pick({
+				pick_files = function() return { "/a/x.zip", "/b/y.csv" } end,
+				read_file = function(path) return path == "/a/x.zip" and "PK\0\255" or nil end,
+			})
+			helpers.assert_eq(answer[1], "importFiles")
+			helpers.assert_eq(answer[2].ok, true)
+			helpers.assert_eq(#answer[2].files, 1)
+			helpers.assert_eq(answer[2].files[1].name, "x.zip")
+			helpers.assert_eq(answer[2].files[1].data, "UEsA/w==")
+			helpers.assert_eq(answer[2].unread[1], "y.csv")
+		end)
+
+		helpers.it("says a host without a picker has none", function()
+			helpers.assert_eq(pick({}), { "importFiles", { ok = false, reason = "unsupported" } })
+		end)
+	end)
+
 	helpers.describe("personal hotstring editor: its own file", function()
 		--- Sends a store request to a disk that answers `content`, `status`.
 		local function store(action, data, content, status)
