@@ -40,13 +40,18 @@ var SELECTED_TEXT = (function () {
 		return _t('editor.hotstrings.selection_too_long').replace('{max}', count(MAX_CHARS));
 	}
 
-	/** @returns {boolean} Whether the open form is a new one the user has not begun. */
+	/**
+	 * A ticked Template box, which other results need, would read the braces of the
+	 * selection as variables: such a form is one the user has begun.
+	 * @returns {boolean} Whether the open form is a new one the user has not begun.
+	 */
 	function formIsFree() {
 		return (
 			openModals.length === 1 &&
 			openModals[0].id === 'entry-modal' &&
 			edEntry.ei === null &&
 			serializeTrigEditor(document.getElementById('e-trig')) === '' &&
+			!isTemplateMode() &&
 			CLIPBOARD_PREFILL.untouched()
 		);
 	}

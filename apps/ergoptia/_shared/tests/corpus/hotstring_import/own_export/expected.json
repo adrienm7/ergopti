@@ -46,6 +46,22 @@
 				"category": ["Signatures"],
 				"lookalikes": [],
 				"where": "signatures.json#Signatures:5"
+			},
+			{
+				"trigger": "hi★",
+				"output": "Hello",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Signatures"],
+				"lookalikes": [],
+				"where": "signatures.json#Signatures:7",
+				"alternatives": ["Hi {{you}}", "Hey{enter}"],
+				"pick": "random"
 			}
 		],
 		"skipped": [
@@ -60,6 +76,18 @@
 				"label": "act★",
 				"where": "signatures.json#Signatures:4",
 				"detail": "media_next"
+			},
+			{
+				"code": "template_refused",
+				"label": "yo★",
+				"where": "signatures.json#Signatures:8",
+				"detail": "bad_alternatives"
+			},
+			{
+				"code": "template_refused",
+				"label": "plain★",
+				"where": "signatures.json#Signatures:9",
+				"detail": "alternatives_without_template"
 			}
 		],
 		"warnings": [

@@ -22,16 +22,22 @@
 			.replace(/[\s.!?…,;:]+$/u, '')
 			.trim();
 
-	/** Every hotstring the user would have after the import, its own first. */
+	/** An entry with several results is no copy of a text it may type. */
+	const typesOneText = (entry) => !entry.alternatives;
+
+	/** Every hotstring of one text the user would have after the import, its own first. */
 	function hotstringsAfter(planned, data) {
 		const existing = (data.sections || []).flatMap((section) =>
-			(section.entries || []).map(({ trigger, output }) => ({ trigger, output, from: 'existing' }))
+			(section.entries || [])
+				.filter(typesOneText)
+				.map(({ trigger, output }) => ({ trigger, output, from: 'existing' }))
 		);
 		const imported = planned.groups
 			.flatMap((group) => group.rows)
 			.filter(
 				(row) => row.status !== parts.STATUS.DUPLICATE && row.resolution !== parts.RESOLUTION.LEAVE
 			)
+			.filter(({ item }) => typesOneText(item))
 			.map(({ item }) => ({ trigger: item.trigger, output: item.output, from: 'import' }));
 		return [...existing, ...imported];
 	}
