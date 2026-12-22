@@ -40,6 +40,10 @@ global UIASW_BOUNDS_REQUEST_CODE := UIASW_MAX_TEXT_CHARS + 2
 ; hotstring template's {url}): Chromium's omnibox (Chrome, Edge, Brave) and
 ; Firefox's urlbar input. A value without a scheme is never completed into one.
 global UIASW_URL_REQUEST_CODE := UIASW_MAX_TEXT_CHARS + 3
+; The caret text request: whether the focused field holds a selection, else the
+; text on both sides of its caret. The code is this base + the characters wanted
+; on each side; it sits past every other typed code.
+global UIASW_CARET_TEXT_REQUEST_BASE := UIASW_MAX_TEXT_CHARS + 256
 ; The bounds probe locates the caret itself, not the focused element: the
 ; element of an Electron or Chromium editor is the whole editor, so its
 ; rectangle put the tooltip under the middle of the field. The caret sources,
@@ -298,7 +302,7 @@ UIASW_WorkerUsePhysicalPixels() {
 
 UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, ReceiverHwnd) {
 	global UIASW_MAX_TEXT_CHARS, UIASW_PASSWORD_REQUEST_CODE
-	global UIASW_BOUNDS_REQUEST_CODE, UIASW_URL_REQUEST_CODE
+	global UIASW_BOUNDS_REQUEST_CODE, UIASW_URL_REQUEST_CODE, UIASW_CARET_TEXT_REQUEST_BASE
 	try RequestCode := Integer(RequestCode)
 	catch {
 		UIASW_WorkerSendResult(ParentHwnd, RequestGeneration,
@@ -335,6 +339,9 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 				Body := UIASW_WorkerCaretBounds(Element, StartHwnd,
 					UIASW_CaretHintFromCode(RequestCode))
 				Status := "ok"
+			} else if (RequestCode > UIASW_CARET_TEXT_REQUEST_BASE) {
+				Body := UIASW_WorkerCaretText(Element, RequestCode - UIASW_CARET_TEXT_REQUEST_BASE)
+				Status := (Body == "") ? "no_text_pattern" : "ok"
 			} else {
 				MaxTextChars := Min(Max(1, RequestCode), UIASW_MAX_TEXT_CHARS)
 				if !Element.IsTextPatternAvailable {
@@ -425,6 +432,33 @@ UIASW_WorkerCaretFrom(Layer, Element, TopHwnd) {
 		return UIASW_WorkerRangeCaret(Range)
 	}
 	throw ValueError("Unknown caret source.", -1, Layer)
+}
+
+; The caret text payload of the focused field: "selected" when it holds a
+; selection, whose text is not sent, else "caret", whether more text exists
+; before and after what was read (0 or 1), the length of the text before the
+; caret, and the two texts. "" when the field does not say, or is a password.
+; @param {Object} Element - The focused UIA element.
+; @param {Integer} Limit - Characters wanted on each side.
+; @param {Object} Names - The UIA enumerations, the vendored library's by default.
+; @returns {String}
+UIASW_WorkerCaretText(Element, Limit, Names := 0) {
+	if !IsObject(Names)
+		Names := UIA
+	if !Element.IsTextPatternAvailable || Element.GetCurrentPropertyValue(Names.Property.IsPassword)
+		return ""
+	Ranges := Element.GetPattern("Text").GetSelection()
+	if (Ranges.Length = 0)
+		return ""
+	if (Ranges[1].GetText(1) != "")
+		return "selected"
+	Start := Names.TextPatternRangeEndpoint.Start, End := Names.TextPatternRangeEndpoint.End
+	Before := Ranges[1].Clone(), After := Ranges[1].Clone()
+	CutBefore := Abs(Before.MoveEndpointByUnit(Start, Names.TextUnit.Character, -Limit)) >= Limit
+	CutAfter := Abs(After.MoveEndpointByUnit(End, Names.TextUnit.Character, Limit)) >= Limit
+	Left := Before.GetText(-1)
+	return "caret`n" . (CutBefore ? 1 : 0) . "`n" . (CutAfter ? 1 : 0) . "`n" . StrLen(Left) . "`n"
+		. Left . After.GetText(-1)
 }
 
 ; The caret of a collapsed range. Chromium, Electron and Word answer the bounds

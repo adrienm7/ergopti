@@ -1285,6 +1285,7 @@ ReadKeyboardShortcutsConfig()
 #Include settings/engine/scope/scope.ahk
 #Include ../_shared/hotstrings/data/catalogue/scope_overrides.ahk
 #Include hotstrings/engine/catalogue/scope.ahk
+#Include hotstrings/engine/catalogue/caret_word.ahk
 #Include settings/engine/scope/global_scope.ahk
 _BootMetricsCache := CS_Load()
 global _SaveFullConfigReady := true

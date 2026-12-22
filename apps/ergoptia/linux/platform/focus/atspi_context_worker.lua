@@ -14,15 +14,17 @@ local M = {}
 --- Answers one selected range, or why the field itself has none to give.
 --- @param field table The native field receipt.
 --- @param mode string "selection" or "span".
---- @param first string|nil Original inserted span start.
+--- @param first string|nil Original inserted span start; for a selection, how much
+---   text to read around the caret when there is none.
 --- @param last string|nil Expected collapsed caret and inserted span end.
 --- @return boolean completed
 local function answer_selection(field, mode, first, last)
 	assert(mode == "selection" or mode == "span", "unknown context worker operation")
 	local span = mode == "span" and { first = tonumber(first), last = tonumber(last) } or nil
-	local snapshot, conclusive, reason = require("platform.focus.atspi_focus")._get_native_selection_snapshot(field, span)
+	local snapshot, conclusive, reason, around = require("platform.focus.atspi_focus")
+		._get_native_selection_snapshot(field, span, mode == "selection" and tonumber(first) or nil)
 	if conclusive ~= true or not (snapshot or reason) then os.exit(2) end
-	local answer = { field = field, selection = snapshot, reason = not snapshot and reason or nil }
+	local answer = { field = field, selection = snapshot, reason = not snapshot and reason or nil, around = around }
 	io.write("SELECTION:" .. require("core.text.engine.json").encode(answer))
 	return true
 end

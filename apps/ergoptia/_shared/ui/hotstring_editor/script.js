@@ -1795,12 +1795,14 @@ function newEntrySection() {
 /**
  * Carries out what opened the editor: the hotstring palette's new hotstring,
  * filled with its trigger and text, or existing one, by its trigger; or a new
- * hotstring with the text selected when the shortcut was pressed.
+ * hotstring with the text selected, or the word at the caret, when the shortcut
+ * was pressed.
  * @param {{kind: string, trigger: string, output?: string, source?: string}|undefined} intent
  * @return {boolean} Whether an intent was carried out.
  */
 function openIntent(intent) {
-	if (intent && intent.source === 'selection') return SELECTED_TEXT.receive(intent);
+	if (intent && (intent.source === 'selection' || intent.source === 'word'))
+		return SELECTED_TEXT.receive(intent);
 	if (!intent || typeof intent.trigger !== 'string' || !D.sections.length) return false;
 	if (intent.kind === 'edit') {
 		for (let si = 0; si < D.sections.length; si += 1) {

@@ -36,12 +36,13 @@ local function press(desktop)
 	local ok, detail = xpcall(function()
 		local answer
 		require("hotstrings.adapters.editor_selection").init({
-			read = function(focus, authorized, callback)
+			read = function(focus, authorized, callback, context_chars)
 				seen.field_reads = seen.field_reads + 1
 				helpers.assert_eq(focus, "atspi:field")
 				helpers.assert_true(authorized(), "the read is authorized while it is waited for")
 				if desktop.field == "silent" then answer = callback return true end
-				callback(desktop.field[1], desktop.field[2] or "", desktop.field[3])
+				helpers.assert_eq(context_chars, Timings.count("hotstrings", "editor_caret_context_chars"))
+				callback(desktop.field[1], desktop.field[2] or "", desktop.field[3], nil, desktop.around)
 				return true
 			end,
 			cancel = function() seen.cancelled = seen.cancelled + 1; if answer then answer(false, "", nil) end end,
@@ -103,12 +104,16 @@ helpers.describe("the editor shortcut on a selected text (Linux)", function()
 			"the focused application published it")
 	end)
 
-	helpers.it("asks nothing of the field when nothing was published", function()
-		for _, primary in ipairs({ false, "", " \n" }) do
-			local seen = press({ primary = primary or nil, field = { true, "x" } })
-			assert_toggled(seen, "nothing selected")
-			helpers.assert_eq(seen.field_reads, 0)
+	helpers.it("proposes the word at the caret when the field says nothing is selected", function()
+		local around = { before = "vu aujourd’", after = "hui.", cut_before = true, cut_after = false }
+		for _, primary in ipairs({ false, "an older text" }) do
+			local seen = press({ primary = primary or nil, owns = true, field = { false, "", "no_selection" }, around = around })
+			helpers.assert_eq(seen.toggled, 0)
+			helpers.assert_eq(seen.intents[1], { kind = "create", trigger = "", output = "aujourd’hui", source = "word" })
 		end
+		around = { before = "the ", after = " fox", cut_before = false, cut_after = false }
+		assert_toggled(press({ field = { false, "", "no_selection" }, around = around }), "between two spaces")
+		assert_toggled(press({ field = { false, "", "no_selection" } }), "a field that gives no text")
 	end)
 
 	helpers.it("reads nothing in a password field or from the editor itself", function()

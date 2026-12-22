@@ -1018,6 +1018,13 @@ it only when the focused field confirms a selection through AT-SPI, or when the
 field cannot answer and X11 says the focused application owns PRIMARY. Wayland
 does not name the owner, so an unconfirmed text there is no selection.
 
-On Windows only a copy tells that nothing is selected, so every plain opening
-costs `editor_selection_timeout_ms`. An editor that copies its whole line
-without a selection (VS Code) cannot be told apart from a selected line.
+With nothing selected the word at the caret takes its place (`source: "word"`),
+read only through accessibility, never with keys. The rule is
+`hotstrings/engine/catalogue/caret_word.lua`, mirrored by `caret_word.ahk`, with
+one corpus for the three. The typed-text buffer is no second source: a shortcut
+resets it by default, this one included.
+
+VS Code and its forks copy the whole line when nothing is selected, and show an
+empty field to accessibility until a screen reader runs. So a field that says
+« nothing selected » is believed only when it gives some text, and a copy marked
+`"isFromEmptySelection":true` in Chromium's own clipboard format is refused.
