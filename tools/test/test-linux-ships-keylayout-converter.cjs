@@ -373,7 +373,9 @@ check('the build ships the registry folder where the Lua module looks for it', (
 		'the packaged candidate is <driver>/<folder>'
 	);
 	assert.ok(
-		source.includes('driver_root .. "/../../../" .. settings.folder'),
+		source.includes(
+			'driver_root .. "/" .. require("core.text.engine.repo_root").from_tree(settings.folder)'
+		),
 		'the checkout candidate is the repository folder'
 	);
 });
