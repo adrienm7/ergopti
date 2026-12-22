@@ -255,7 +255,7 @@
 	.results:focus-visible {
 		outline: none;
 	}
-	.results:focus-visible .active {
+	:where(.results):focus-visible .active {
 		outline: 0.125rem solid var(--palette-text);
 		outline-offset: -0.25rem;
 	}
