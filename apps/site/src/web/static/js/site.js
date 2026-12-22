@@ -95,14 +95,15 @@ async function keep(settings) {
 }
 
 document.querySelector('.settings-button').addEventListener('click', async () => {
+	status.textContent = '';
+	// Open at once: the first time, the settings come a request later.
+	dialog.showModal();
 	try {
 		fill((await preferences()).read());
-		status.textContent = '';
 	} catch (error) {
 		console.error(error);
 		status.textContent = missing;
 	}
-	dialog.showModal();
 });
 form.addEventListener('change', () => keep(Object.fromEntries(new FormData(form))));
 form.addEventListener('reset', () => keep({}));
