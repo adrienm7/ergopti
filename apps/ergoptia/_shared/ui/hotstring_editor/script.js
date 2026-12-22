@@ -1189,64 +1189,7 @@ function render() {
 		if (exp) {
 			html += '<ul class="entries ' + (compactView ? 'compact' : 'expanded') + '">';
 			idx.forEach((ei) => {
-				const e = allEntries[ei];
-				html +=
-					'<li class="entry-row' +
-					(e.enabled === false ? ' off' : '') +
-					'" onmousedown="onRowMouseDown(event)" onclick="handleRowClick(event,' +
-					si +
-					',' +
-					ei +
-					')">';
-				html +=
-					'<label class="entry-cb-wrap"><input type="checkbox" class="entry-cb" data-si="' +
-					si +
-					'" data-ei="' +
-					ei +
-					'" aria-label="' +
-					escapeHtml(_t('editor.hotstrings.select_entry') + ' ' + e.trigger) +
-					'" onclick="event.stopPropagation(); updateBulk()" onmousedown="event.stopPropagation()"></label>';
-				html +=
-					'<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" aria-keyshortcuts="' +
-					LIST_KEYS.SHORTCUTS +
-					'" title="' +
-					escapeHtml(_t('editor.hotstrings.click_to_edit')) +
-					'">' +
-					dispTrig(e.trigger) +
-					'</button></div>';
-				html += '<span class="e-arrow" aria-hidden="true">→</span>';
-				html +=
-					'<div class="e-out-cell"><p class="e-out" data-f="out" title="' +
-					escapeHtml(_t('editor.hotstrings.click_to_edit')) +
-					'">' +
-					dispOutput(e.output, e.template === true) +
-					'</p></div>';
-				// The options the entry has, as a list of tags.
-				const tag = (field, key) =>
-					'<li class="tag on" data-f="' + field + '">' + escapeHtml(_t(key)) + '</li>';
-				html += '<ul class="e-tags">';
-				if (e.is_word) html += tag('cb-word', 'editor.hotstrings.tag_word');
-				if (e.auto_expand) html += tag('cb-auto', 'editor.hotstrings.tag_auto');
-				if (e.is_case_sensitive) html += tag('cb-case', 'editor.hotstrings.tag_case');
-				if (e.final_result) html += tag('cb-final', 'editor.hotstrings.tag_final');
-				if (e.template === true) html += tag('cb-template', 'editor.hotstrings.tag_template');
-				if (e.action) html += tag('e-action', 'editor.hotstrings.tag_action');
-				if (e.enabled === false) html += tag('cb-enabled', 'editor.hotstrings.tag_off');
-				if (typeof e.priority === 'number')
-					html += '<li class="tag on tag-prio" data-f="prio">P' + e.priority + '</li>';
-				html += TRIGGER_INSIGHT.badge(e);
-				html += '</ul>';
-				html +=
-					'<button type="button" class="e-del" aria-label="' +
-					escapeHtml(_t('common.delete') + ' ' + e.trigger) +
-					'" title="' +
-					escapeHtml(_t('common.delete')) +
-					'" onclick="delEntryStop(event,' +
-					si +
-					',' +
-					ei +
-					')">✕</button>';
-				html += '</li>';
+				html += entryRowHtml(allEntries[ei], si, ei);
 			});
 			html += '</ul>';
 			// The add button is hidden on a filtered view to avoid appending into
@@ -1533,62 +1476,6 @@ function showAddEntry(si, fromClipboard = true) {
 	setTimeout(() => document.getElementById('e-trig').focus(), FOCUS_DELAY_MS);
 }
 
-/**
- * Puts an entry in the form.
- * @param {Object} e - The entry, a draft or an earlier version.
- * @param {{trigger: boolean}} options - False keeps the trigger the form has.
- */
-function fillEntryForm(e, options) {
-	if (options.trigger) setTrigContent(document.getElementById('e-trig'), e.trigger || '');
-	document.getElementById('cb-template').checked = e.template === true;
-	setEditorContent(document.getElementById('e-out'), e.output || '', e.template === true);
-
-	document.getElementById('cb-word').checked = !!e.is_word;
-	document.getElementById('cb-auto').checked = !!e.auto_expand;
-	document.getElementById('cb-case').checked = !!e.is_case_sensitive;
-	document.getElementById('cb-final').checked = !!e.final_result;
-	document.getElementById('cb-enabled').checked = e.enabled !== false;
-	document.getElementById('e-prio').value = typeof e.priority === 'number' ? e.priority : '';
-	selectActionValue(actionValueOf(e));
-	document.getElementById('cb-erase').checked = e.erase_trigger !== false;
-	updateActionFields();
-
-	clearEntryErrors();
-	updateHints();
-	updateCbDescs();
-	checkPh();
-	refreshTemplateState();
-	TRIGGER_INSIGHT.showVerdict();
-	TEST_ZONE.reset();
-}
-
-/**
- * Reads the entry the form describes.
- * @returns {Object} The entry, without a row identity.
- */
-function readEntryForm() {
-	const entry = {
-		trigger: serializeTrigEditor(document.getElementById('e-trig')),
-		output: serializeEditor(document.getElementById('e-out'), isTemplateMode()),
-		is_word: document.getElementById('cb-word').checked,
-		auto_expand: document.getElementById('cb-auto').checked,
-		is_case_sensitive: document.getElementById('cb-case').checked,
-		final_result: document.getElementById('cb-final').checked,
-		// The box is the user's "case-sensitive": an exact match, not only a
-		// replacement kept as written. Field report of 2026-10-30: a checked
-		// personal "sru" -> "SRU" still fired on a typed "SRU".
-		is_case_sensitive_strict: document.getElementById('cb-case').checked
-	};
-	if (isTemplateMode()) entry.template = true;
-	if (!document.getElementById('cb-enabled').checked) entry.enabled = false;
-	// Optional collision-priority override; omitted when the field is blank
-	// so the entry inherits the personal source default.
-	const prio = parsePrio(document.getElementById('e-prio').value);
-	if (prio !== null) entry.priority = prio;
-	applyActionFields(entry);
-	return entry;
-}
-
 function showEditEntry(si, ei, focusField) {
 	initTemplatePanel();
 	edEntry = { si: si, ei: ei };
@@ -1626,153 +1513,6 @@ function showEditEntry(si, ei, focusField) {
 			}
 		}
 	}, 80);
-}
-
-// Sorting uses the same normalized key for single edits and bulk moves. The
-// original trigger is never changed, and ASCII punctuation keeps its old order.
-// The comparison is French collation, as tools/format_toml.py sorts the shipped
-// catalogue: « été » sorts with « e », not after « z » as raw code units put it,
-// and « cœur » with « coeur ». Two keys equal at that level keep a fixed order
-// through their code units, so « e » stays before « é ».
-const TRIGGER_COLLATOR = new Intl.Collator('fr', { sensitivity: 'base' });
-
-function compareTriggers(a, b) {
-	const key = (entry) =>
-		(entry.trigger || '')
-			.toLowerCase()
-			.normalize('NFC')
-			.replace(/[^\p{L}\p{M}\p{N}_]/gu, '');
-	const left = key(a);
-	const right = key(b);
-	const collated = TRIGGER_COLLATOR.compare(left, right);
-	if (collated !== 0) return collated;
-	return left < right ? -1 : left > right ? 1 : 0;
-}
-
-function saveEntry(andNew) {
-	clearEntryErrors();
-	const trig = serializeTrigEditor(document.getElementById('e-trig'));
-	const asTemplate = isTemplateMode();
-	const out = serializeEditor(document.getElementById('e-out'), asTemplate);
-
-	if (!trig) {
-		setFieldError(
-			'e-trig',
-			'trig-err',
-			_t('editor.hotstrings.err_trigger_empty') || 'The trigger is required.'
-		);
-		setTimeout(() => document.getElementById('e-trig').focus(), 0);
-		return;
-	}
-	// An entry that runs an action may type nothing.
-	if (!out.trim() && document.getElementById('e-action').value === '') {
-		setFieldError(
-			'e-out',
-			'out-err',
-			_t('editor.hotstrings.err_output_empty') || 'The replacement is required.'
-		);
-		setTimeout(() => document.getElementById('e-out').focus(), 0);
-		return;
-	}
-
-	// A template that does not parse is refused here with its reason, as the
-	// loader refuses it: an entry saved invalid would never fire.
-	if (asTemplate && templatePendingReason() === null) {
-		const check = templateModel().validate(out, hostOs());
-		if (!check.ok) {
-			setFieldError('e-out', 'out-err', templateModel().describeRefusal(check, _t));
-			setTimeout(() => document.getElementById('e-out').focus(), 0);
-			return;
-		}
-	}
-
-	let dupSection = null;
-	let dupEntry = null;
-	D.sections.forEach((s, si2) => {
-		(s.entries || []).forEach((e2, ei2) => {
-			if (dupSection) return;
-			if (edEntry.ei !== null && edEntry.si === si2 && ei2 === edEntry.ei) return;
-			if (e2.trigger === trig) {
-				dupSection = s.description || s.name;
-				dupEntry = e2;
-			}
-		});
-	});
-	const enabled = document.getElementById('cb-enabled').checked;
-
-	// `how` resolves a conflict: { off: true } saves this entry turned off,
-	// { other } turns that other entry off.
-	const executeSave = (how = {}) => {
-		const entry = readEntryForm();
-		if (how.off) entry.enabled = false;
-		if (how.other) how.other.enabled = false;
-		if (rowIdentityMode) {
-			entry.origin_id =
-				edEntry.ei === null
-					? 'new:' + ++nextNewRowId
-					: D.sections[edEntry.si].entries[edEntry.ei].origin_id;
-		}
-
-		const si = edEntry.si;
-		const formerTrigger = edEntry.ei === null ? null : D.sections[si].entries[edEntry.ei].trigger;
-		if (edEntry.ei === null) {
-			D.sections[si].entries.push(entry);
-			// Sections start collapsed; open this one so the new row is visible
-			// (the shortcut mode adds to a section the user never opened).
-			D.sections[si]._exp = true;
-		} else D.sections[si].entries[edEntry.ei] = entry;
-
-		D.sections[si].entries.sort(compareTriggers);
-
-		persist();
-		if (formerTrigger !== null) EDITOR_STORE.renamed(formerTrigger, trig);
-		EDITOR_STORE.formSaved();
-
-		if (andNew) {
-			edEntry = { si: si, ei: null };
-			const secName = D.sections[si].description || D.sections[si].name;
-			document.getElementById('entry-modal-title').textContent = (
-				_t('editor.hotstrings.add_entry_title') || 'Create a hotstring — Section « %s »'
-			).replace('%s', secName);
-			resetEntryForm();
-			setTimeout(() => document.getElementById('e-trig').focus(), EDIT_FOCUS_DELAY_MS);
-			return;
-		}
-
-		if (openMode === 'shortcut' && autoClose) {
-			closeModal('entry-modal');
-			toLua('close', {});
-			return;
-		}
-		closeModal('entry-modal');
-	};
-
-	// A turned-off entry cannot hide or lose to another: no question to ask.
-	if (dupSection && enabled && dupEntry.enabled !== false) {
-		showConfirm(
-			(
-				_t('editor.hotstrings.err_trigger_dup_msg') ||
-				'The trigger <strong>%s</strong> already exists in <em>%s</em>.<br><br>Do you really want to redefine it?'
-			)
-				.replace('%s', escapeHtml(toShown(trig)))
-				.replace('%s', escapeHtml(dupSection)),
-			executeSave,
-			{
-				okLabel: _t('editor.hotstrings.btn_redefine') || 'Redefine',
-				okColor: ThemeTokens.color('hue-5c3800'),
-				alternatives: [
-					{ label: _t('editor.hotstrings.btn_save_off'), run: () => executeSave({ off: true }) },
-					{
-						label: _t('editor.hotstrings.btn_turn_other_off'),
-						run: () => executeSave({ other: dupEntry })
-					}
-				],
-				isWarning: true
-			}
-		);
-	} else if (!enabled || !TRIGGER_INSIGHT.confirmShadowed(executeSave)) {
-		executeSave();
-	}
 }
 
 function delEntryStop(e, si, ei) {
@@ -1957,7 +1697,7 @@ window.HotstringEditorPort = Object.freeze({
 		D.sections = next.sections;
 		persist();
 	},
-	compare: compareTriggers,
+	compare: (a, b) => compareTriggers(a, b),
 	openModal,
 	closeModal,
 	t: _t,
