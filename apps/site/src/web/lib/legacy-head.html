@@ -1,6 +1,6 @@
 <!-- apps/site/src/web/lib/legacy-head.html -->
 
-<!-- What the former pages load, as their template did: sharing tags, fonts and analytics. -->
+<!-- What the former pages load, as their template did: sharing tags and fonts. -->
 <meta name="author" content="Adrien MOYAUX" />
 <meta property="og:title" content="Ergopti" />
 <meta property="og:type" content="website" />
@@ -24,16 +24,6 @@
 	href="https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols:wght@100..900&display=swap"
 	rel="stylesheet"
 />
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-KG5MR2RZSH"></script>
-<script>
-	window.dataLayer = window.dataLayer || [];
-	function gtag() {
-		dataLayer.push(arguments);
-	}
-	gtag('js', new Date());
-	gtag('config', 'G-KG5MR2RZSH');
-</script>
 <script>
 	window.onload = function () {
 		if (navigator.userAgent.match(/samsungbrowser/i)) {
