@@ -438,12 +438,6 @@
 		"apps/ergoptia/_shared/tests/corpus/layouts/source/ergopti_emulation.json": {
 			"app": 10
 		},
-		"apps/ergoptia/_shared/tests/corpus/llm/agent_vectors.json": {
-			"app": 4
-		},
-		"apps/ergoptia/_shared/tests/corpus/llm/remote_formats_vectors.json": {
-			"app": 2
-		},
 		"apps/ergoptia/_shared/tests/corpus/logger/log_export_vectors.json": {
 			"app": 31
 		},
@@ -4184,6 +4178,12 @@
 		},
 		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
 			"app": 1
+		},
+		"packages/services/ai/tests/common/unit/agent_vectors.json": {
+			"app": 4
+		},
+		"packages/services/ai/tests/common/unit/remote_formats_vectors.json": {
+			"app": 2
 		},
 		"packages/services/i18n/locales/ar.json": {
 			"app": 2

@@ -264,7 +264,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   (lemonade-sdk `docs/guide/configuration/README.md`), declared for `linux` and
   `macos` only. Check both against `LocalServerPortsDescriptor`, add `windows`
   to that `config_files` entry if the AHK reader expands `~` to the profile, and
-  add a Windows case to `_shared/tests/corpus/llm/local_server_ports.json` (its
+  add a Windows case to `packages/services/ai/tests/common/unit/local_server_ports.json` (its
   count is pinned at 28 in `test_local_server_ports.ahk` and the Lua contract).
 - Menu rebuild budget on Windows: macOS and Linux now write
   `Menu tree rebuilt in N ms (M top-level item(s)).` on each tray rebuild and
@@ -363,7 +363,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   `label_of` into `local_server_menu.ahk` and use it for row, page-row and view
   labels. (4) `local_server_auth.ahk`: record `address_default` and make
   `EntryMatches` refuse a generic openai/openai_compat entry for a non-default
-  row. (5) Replay `_shared/tests/corpus/llm/local_server_fingerprint.json` in a
+  row. (5) Replay `packages/services/ai/tests/common/unit/local_server_fingerprint.json` in a
   new `test_local_server_fingerprint.ahk`. (6) Counts: `test_local_server_ports.ahk`
   cases 28 -> 30; `test_local_server_auth.ahk` `affinity_cases` 24 -> 28 and its
   stale `Catalogue["order"].Length` 4 -> 13; check
@@ -712,7 +712,7 @@ To do on the PC, after the Windows token exchange itself (the TODO's
 3. Replay `_shared/tests/corpus/crypto/rs256_vectors.json` (SHA-256 digests,
    signatures under PKCS#8 and PKCS#1 keys of 2048 and 3072 bits, and the
    refused keys with their reasons) and the new `parse`/`requests` rows of
-   `_shared/tests/corpus/llm/api_token_exchange_vectors.json` (the
+   `packages/services/ai/tests/common/unit/api_token_exchange_vectors.json` (the
    service-account rows build their key file from the test keys; the PEM
    bodies are stored without armour, wrap them in their `label`).
 4. Until then Windows keeps refusing `vertex` and `watsonx` with

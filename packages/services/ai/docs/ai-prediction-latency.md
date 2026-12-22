@@ -72,7 +72,7 @@ The default profile is `basic`, with `max_words = 15`, so
 
 - Since 2026-12-07 every driver sends the same shape, the one of the shared
   `prompt_builder_core.build_messages` (vectors in
-  `_shared/tests/corpus/llm/prompt_messages_vectors.json`): the template,
+  `packages/services/ai/tests/common/unit/prompt_messages_vectors.json`): the template,
   with an empty `{context}`, is the system message and the typed text is the
   user message, **last**. The `basic` template also ends with
   `User context: {context}`, so a path that substitutes it in place keeps the
@@ -119,7 +119,7 @@ Since 2026-12-07 every driver sends one temperature ladder, from one
 source of truth: `packages/services/ai/src/common/engine/policy/temperature.lua` `candidate()`,
 from the user's own temperature, with the steps of
 `packages/services/ai/catalog/common/inference.json`, pinned by
-`_shared/tests/corpus/llm/candidate_temperature_vectors.json`. The default
+`packages/services/ai/tests/common/unit/candidate_temperature_vectors.json`. The default
 0.1 gives 0.10 / 0.44 / 0.68 everywhere. Before, the drivers differed for the
 same settings:
 

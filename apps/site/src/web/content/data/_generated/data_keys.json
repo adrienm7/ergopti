@@ -43443,7 +43443,7 @@
 			"unit": null
 		},
 		"counts.hotstrings": {
-			"value": 3868,
+			"value": 3824,
 			"unit": null
 		},
 		"counts.layouts": {
@@ -43451,7 +43451,7 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 380,
+			"value": 378,
 			"unit": null
 		},
 		"counts.settings_modules": {
@@ -43459,27 +43459,27 @@
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 325,
+			"value": 323,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 344,
+			"value": 342,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
-			"value": 267,
+			"value": 265,
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 908,
+			"value": 901,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1099,
+			"value": 1072,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2448,
+			"value": 2430,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -43487,7 +43487,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2075,
+			"value": 2068,
 			"unit": null
 		},
 		"counts.ui_languages.count": {
@@ -43535,7 +43535,7 @@
 			"unit": null
 		},
 		"hotstrings.ergoptia.count": {
-			"value": 3868,
+			"value": 3824,
 			"unit": null
 		},
 		"layout.bepo.version": {

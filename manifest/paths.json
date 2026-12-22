@@ -496,6 +496,10 @@
 			"to": "{ergoptia.macos}/updater/adapters/release_stage.sh",
 			"from": ["{updater.package}/_generated/macos/adapters/release_stage.sh"],
 			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/llm",
+			"from": ["{ai.package}/tests/common/unit"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
