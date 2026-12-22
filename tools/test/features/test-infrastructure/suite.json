@@ -754,8 +754,16 @@
 			"repro": "npm run test:gate-evidence"
 		},
 		{
+			"id": "js-browser-scenarios",
+			"ordinal": 893,
+			"name": "page test scenarios all run, one per browser, and every fault is reported",
+			"cmd": "node",
+			"args": ["tools/test/test-browser-scenarios.cjs"],
+			"repro": "npm run test:browser-scenarios"
+		},
+		{
 			"id": "js-0570",
-			"ordinal": 897,
+			"ordinal": 899,
 			"name": "AHK reserved words (no variable named after a word AutoHotkey refuses at load, which ends the whole suite)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reserved-words.cjs"],
