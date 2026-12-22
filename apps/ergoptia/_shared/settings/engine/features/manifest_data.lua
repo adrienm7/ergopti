@@ -319,6 +319,12 @@ M.features = {
 		path = "hotstrings.french_autocorrection.circumflex", id = "circumflex", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.circumflex", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
+		path = "hotstrings.french_autocorrection.forgotten_accents", id = "forgotten_accents", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.forgotten_accents", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_autocorrection.forgotten_accents_shared", id = "forgotten_accents_shared", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.forgotten_accents_shared", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
 		path = "hotstrings.french_autocorrection.diaeresis", id = "diaeresis", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.diaeresis", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{

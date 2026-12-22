@@ -337,6 +337,8 @@
 				"hotstrings.autocorrection.data_science",
 				"hotstrings.autocorrection.typesetting",
 				"hotstrings.french_autocorrection.circumflex",
+				"hotstrings.french_autocorrection.forgotten_accents",
+				"hotstrings.french_autocorrection.forgotten_accents_shared",
 				"hotstrings.french_autocorrection.diaeresis",
 				"hotstrings.french_autocorrection.ligature_oe",
 				"hotstrings.french_autocorrection.proper_names",

@@ -1052,6 +1052,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-results.cjs"],
 			"repro": "node tools/test/test-hotstring-editor-results.cjs"
+		},
+		{
+			"id": "hotstring-forgotten-accents",
+			"ordinal": 918,
+			"name": "forgotten accents are repaired and correct French, English and code are left alone",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-forgotten-accents.cjs"],
+			"repro": "npm run test:hotstring-forgotten-accents"
 		}
 	]
 }

@@ -1284,6 +1284,36 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.french_autocorrection.forgotten_accents",
+		"family": "feature",
+		"labels": {
+			"fr": "Accents oubliés : etait → était, apres → après",
+			"en": "Forgotten accents: etait → était, apres → après"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.french_autocorrection.forgotten_accents_shared",
+		"family": "feature",
+		"labels": {
+			"fr": "Accents oubliés sur des mots communs avec une autre langue : deja → déjà, tres → très",
+			"en": "Forgotten accents on words shared with another language: deja → déjà, tres → très"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.french_autocorrection.diaeresis",
 		"family": "feature",
 		"labels": {
@@ -1557,8 +1587,8 @@
 		"path": "hotstrings.french_magickey.polite_formulas",
 		"family": "feature",
 		"labels": {
-			"fr": "Formules de politesse : jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
-			"en": "Polite formulas: jrvv★ = je reviens vers vous, brec★ = bonne réception, …"
+			"fr": "Formules de politesse : brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"en": "Polite formulas: brec★ = bonne réception, cmcv★ = comme convenu, …"
 		},
 		"platforms": {
 			"windows": true,

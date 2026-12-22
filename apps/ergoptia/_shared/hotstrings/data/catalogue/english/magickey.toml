@@ -42,7 +42,6 @@ abbreviations = { fr = "Abréviations anglaises", en = "English abbreviations", 
 "addr★" = { output = "address", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "afaik★" = { output = "as far as I know", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "asap★" = { output = "as soon as possible", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"atm★" = { output = "at the moment", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bc★" = { output = "because", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bday★" = { output = "birthday", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bec★" = { output = "because", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -54,7 +53,6 @@ abbreviations = { fr = "Abréviations anglaises", en = "English abbreviations", 
 "eng★" = { output = "english", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "eod★" = { output = "end of day", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "eow★" = { output = "end of week", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"eta★" = { output = "estimated time of arrival", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fwiw★" = { output = "for what it’s worth", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "fyi★" = { output = "for your information", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "govt★" = { output = "government", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }

@@ -1387,6 +1387,24 @@ type = "feature"
 description_key = "menu.hotstrings.french_autocorrection.circumflex"
 
 [[features.hotstrings.french_autocorrection]]
+id = "forgotten_accents"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = true, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.forgotten_accents"
+
+[[features.hotstrings.french_autocorrection]]
+id = "forgotten_accents_shared"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.french_autocorrection.forgotten_accents_shared"
+
+[[features.hotstrings.french_autocorrection]]
 id = "diaeresis"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = { enabled = false, time_activation_seconds = 0.5 }
