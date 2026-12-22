@@ -133,6 +133,7 @@ two disagree in either direction.
 | `hotstrings.french_magickey.abbreviations_everyday`           | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.abbreviations_work`               | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.abbreviations_tech`               | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.french_magickey.polite_formulas`                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.ordinals`                         | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.places`                           | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_magickey.text_expansion_emojis`            | —               | `evdev`, `uinput`                      | —                    |

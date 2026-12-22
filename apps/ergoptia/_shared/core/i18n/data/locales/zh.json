@@ -6133,6 +6133,7 @@
 	"menu.hotstrings.french_magickey.abbreviations_work": "工作缩写：cdt★ = cordialement, rdv★ = rendez-vous, …",
 	"menu.hotstrings.french_magickey.abbreviations_tech": "技术缩写：algo★ = algorithme, config★ = configuration, …",
 	"menu.hotstrings.french_magickey.ordinals": "序数词：1er★ = premier, 3e★ = troisième, …",
+	"menu.hotstrings.french_magickey.polite_formulas": "礼貌用语：jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
 	"menu.hotstrings.french_magickey.places": "地名：idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "英语缩写",
 	"menu.hotstrings.english_autocorrection.contractions": "使用印刷体撇号的英语缩约形式：i'm = I’m，it's = it’s，…",

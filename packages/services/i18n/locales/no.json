@@ -6133,6 +6133,7 @@
 	"menu.hotstrings.french_magickey.abbreviations_work": "Arbeidsforkortelser: cdt★ = cordialement, rdv★ = rendez-vous, …",
 	"menu.hotstrings.french_magickey.abbreviations_tech": "Tekniske forkortelser: algo★ = algorithme, config★ = configuration, …",
 	"menu.hotstrings.french_magickey.ordinals": "Ordenstall: 1er★ = premier, 3e★ = troisième, …",
+	"menu.hotstrings.french_magickey.polite_formulas": "Høflighetsfraser: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
 	"menu.hotstrings.french_magickey.places": "Steder: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Engelske forkortelser",
 	"menu.hotstrings.english_autocorrection.contractions": "Engelske sammentrekninger med typografisk apostrof: i'm = I’m, it's = it’s, …",

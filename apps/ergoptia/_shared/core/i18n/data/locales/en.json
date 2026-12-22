@@ -6133,6 +6133,7 @@
 	"menu.hotstrings.french_magickey.abbreviations_work": "Work abbreviations: cdt★ = cordialement, rdv★ = rendez-vous, …",
 	"menu.hotstrings.french_magickey.abbreviations_tech": "Technical abbreviations: algo★ = algorithme, config★ = configuration, …",
 	"menu.hotstrings.french_magickey.ordinals": "Ordinal numbers: 1er★ = premier, 3e★ = troisième, …",
+	"menu.hotstrings.french_magickey.polite_formulas": "Polite formulas: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
 	"menu.hotstrings.french_magickey.places": "Places: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "English abbreviations",
 	"menu.hotstrings.english_autocorrection.contractions": "English contractions with a typographic apostrophe: i'm = I’m, it's = it’s, …",

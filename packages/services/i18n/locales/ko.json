@@ -6133,6 +6133,7 @@
 	"menu.hotstrings.french_magickey.abbreviations_work": "업무 약어: cdt★ = cordialement, rdv★ = rendez-vous, …",
 	"menu.hotstrings.french_magickey.abbreviations_tech": "기술 약어: algo★ = algorithme, config★ = configuration, …",
 	"menu.hotstrings.french_magickey.ordinals": "서수: 1er★ = premier, 3e★ = troisième, …",
+	"menu.hotstrings.french_magickey.polite_formulas": "정중한 인사말: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
 	"menu.hotstrings.french_magickey.places": "장소: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "영어 약어",
 	"menu.hotstrings.english_autocorrection.contractions": "타이포그래피 아포스트로피를 쓴 영어 축약형: i'm = I’m, it's = it’s, …",

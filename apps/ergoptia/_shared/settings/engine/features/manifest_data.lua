@@ -373,6 +373,9 @@ M.features = {
 		path = "hotstrings.french_magickey.abbreviations_tech", id = "abbreviations_tech", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.abbreviations_tech", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 2 }, family = "feature",
 	},
 	{
+		path = "hotstrings.french_magickey.polite_formulas", id = "polite_formulas", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.polite_formulas", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 2 }, family = "feature",
+	},
+	{
 		path = "hotstrings.french_magickey.ordinals", id = "ordinals", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.ordinals", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
 	},
 	{

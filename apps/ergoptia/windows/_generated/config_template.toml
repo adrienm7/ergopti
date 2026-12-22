@@ -494,6 +494,12 @@ time_activation_seconds = 2
 
 
 
+[hotstrings.french_magickey.polite_formulas]
+enabled = false
+time_activation_seconds = 2
+
+
+
 [hotstrings.french_magickey.ordinals]
 enabled = false
 time_activation_seconds = 2

@@ -1554,6 +1554,21 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.french_magickey.polite_formulas",
+		"family": "feature",
+		"labels": {
+			"fr": "Formules de politesse : jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+			"en": "Polite formulas: jrvv★ = je reviens vers vous, brec★ = bonne réception, …"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.french_magickey.ordinals",
 		"family": "feature",
 		"labels": {

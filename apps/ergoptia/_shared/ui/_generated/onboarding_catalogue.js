@@ -1221,6 +1221,29 @@
 				"uk": "Технічні скорочення: algo★ = algorithme, config★ = configuration, …",
 				"zh": "技术缩写：algo★ = algorithme, config★ = configuration, …"
 			},
+			"hotstrings/french/magickey.toml#polite_formulas": {
+				"ar": "عبارات المجاملة: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"cs": "Zdvořilostní fráze: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"da": "Høflighedsfraser: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"de": "Höflichkeitsformeln: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"en": "Polite formulas: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"es": "Fórmulas de cortesía: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"fr": "Formules de politesse : jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"he": "נוסחאות נימוס: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"hi": "शिष्टाचार वाक्यांश: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"it": "Formule di cortesia: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"ja": "定型の挨拶文：jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"ko": "정중한 인사말: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"nl": "Beleefdheidsformules: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"no": "Høflighetsfraser: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"pl": "Formuły grzecznościowe: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"pt": "Fórmulas de cortesia: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"ru": "Формулы вежливости: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"sv": "Artighetsfraser: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"tr": "Nezaket kalıpları: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"uk": "Формули ввічливості: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+				"zh": "礼貌用语：jrvv★ = je reviens vers vous, brec★ = bonne réception, …"
+			},
 			"hotstrings/french/magickey.toml#ordinals": {
 				"ar": "الأعداد الترتيبية: 1er★ = premier, 3e★ = troisième, …",
 				"cs": "Řadové číslovky: 1er★ = premier, 3e★ = troisième, …",
@@ -3330,6 +3353,17 @@
 												"label": [
 													{
 														"text_ref": "hotstrings/french/magickey.toml#abbreviations_tech"
+													}
+												]
+											},
+											{
+												"path": "hotstrings.french_magickey.polite_formulas.enabled",
+												"value": true,
+												"default": false,
+												"recommended": false,
+												"label": [
+													{
+														"text_ref": "hotstrings/french/magickey.toml#polite_formulas"
 													}
 												]
 											},
@@ -5912,6 +5946,17 @@
 												]
 											},
 											{
+												"path": "hotstrings.modules.french_magickey.polite_formulas",
+												"value": true,
+												"default": false,
+												"recommended": false,
+												"label": [
+													{
+														"text_ref": "hotstrings/french/magickey.toml#polite_formulas"
+													}
+												]
+											},
+											{
 												"path": "hotstrings.modules.french_magickey.ordinals",
 												"value": true,
 												"default": false,
@@ -7895,6 +7940,17 @@
 												"label": [
 													{
 														"text_ref": "hotstrings/french/magickey.toml#abbreviations_tech"
+													}
+												]
+											},
+											{
+												"path": "hotstrings.modules.french_magickey.polite_formulas",
+												"value": true,
+												"default": false,
+												"recommended": false,
+												"label": [
+													{
+														"text_ref": "hotstrings/french/magickey.toml#polite_formulas"
 													}
 												]
 											},

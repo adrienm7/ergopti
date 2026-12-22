@@ -463,6 +463,12 @@ time_activation_seconds = 2
 
 
 
+[hotstrings.french_magickey.polite_formulas]
+enabled = false
+time_activation_seconds = 2
+
+
+
 [hotstrings.french_magickey.ordinals]
 enabled = false
 time_activation_seconds = 2
@@ -1148,6 +1154,7 @@ sections = [
 	"hotstrings.french_magickey.abbreviations_everyday",
 	"hotstrings.french_magickey.abbreviations_work",
 	"hotstrings.french_magickey.abbreviations_tech",
+	"hotstrings.french_magickey.polite_formulas",
 	"hotstrings.french_magickey.ordinals",
 	"hotstrings.french_magickey.places",
 	"hotstrings.french_magickey.text_expansion_emojis",
@@ -1281,6 +1288,7 @@ sections = [
 	"hotstrings.french_magickey.abbreviations_everyday",
 	"hotstrings.french_magickey.abbreviations_work",
 	"hotstrings.french_magickey.abbreviations_tech",
+	"hotstrings.french_magickey.polite_formulas",
 	"hotstrings.french_magickey.ordinals",
 	"hotstrings.french_magickey.places",
 	"hotstrings.french_magickey.text_expansion_emojis",
@@ -1407,6 +1415,7 @@ sections = [
 	"hotstrings.french_magickey.abbreviations_everyday",
 	"hotstrings.french_magickey.abbreviations_work",
 	"hotstrings.french_magickey.abbreviations_tech",
+	"hotstrings.french_magickey.polite_formulas",
 	"hotstrings.french_magickey.ordinals",
 	"hotstrings.french_magickey.places",
 	"hotstrings.french_magickey.text_expansion_emojis",

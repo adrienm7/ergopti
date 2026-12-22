@@ -6133,6 +6133,7 @@
 	"menu.hotstrings.french_magickey.abbreviations_work": "Abréviations professionnelles : cdt★ = cordialement, chgt★ = changement, …",
 	"menu.hotstrings.french_magickey.abbreviations_tech": "Abréviations techniques : algo★ = algorithme, config★ = configuration, …",
 	"menu.hotstrings.french_magickey.ordinals": "Nombres ordinaux : 1er★ = premier, 3e★ = troisième, …",
+	"menu.hotstrings.french_magickey.polite_formulas": "Formules de politesse : jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
 	"menu.hotstrings.french_magickey.places": "Lieux : idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Abréviations anglaises",
 	"menu.hotstrings.english_autocorrection.contractions": "Contractions anglaises à l’apostrophe typographique : i'm = I’m, it's = it’s, …",
