@@ -1247,7 +1247,8 @@ HSE_FeedChar(Char, IsPhysical := false) {
 				return ""
 
 		HSE_Buffer .= Char
-		_HSE_TrimBufferToCapacity()
+		if StrLen(HSE_Buffer) > HSE_MAX_BUFFER_LEN
+				_HSE_TrimBufferToCapacity()
 
 		; A final entry that changed nothing claims its text for one key only, so
 		; typing on (a longer word, another trigger) is judged afresh.
