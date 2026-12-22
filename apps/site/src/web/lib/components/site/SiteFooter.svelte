@@ -2,17 +2,19 @@
 
 <!--
 The footer. Its theme choice is plain radio buttons the token stylesheet reads
-with :has(), so it needs no script; it holds for the page, and « System » is
-where every page starts.
+with :has(), so it works without a script, for the page; js/site.js keeps it for
+the next ones, under the key the tools of the site use too.
 -->
 
 <script>
 	import { resolve } from '$app/paths';
 	import { translator } from '#lib/i18n/index.js';
+	import { THEME_CHOICES, THEME_STORAGE_KEY } from '#lib/js/frameTheme.js';
 	import { FOOTER, REPOSITORY, ROUTES } from '#lib/navigation.js';
 
+	/** @type {{counted: boolean}} Whether visits are counted. */
+	let { counted } = $props();
 	const { t } = translator();
-	const THEMES = ['auto', 'light', 'dark'];
 </script>
 
 <footer class="foot">
@@ -25,15 +27,19 @@ where every page starts.
 				<li><a href={REPOSITORY}>{t('site.footer.source')}</a></li>
 			</ul>
 		</nav>
-		<fieldset class="themes">
+		<fieldset class="themes" data-theme={THEME_STORAGE_KEY}>
 			<legend>{t('site.footer.theme')}</legend>
-			{#each THEMES as theme (theme)}
+			{#each THEME_CHOICES as theme, i (theme)}
 				<label>
-					<input type="radio" name="theme" value={theme} checked={theme === 'auto'} />
+					<input type="radio" name="theme" value={theme} checked={i === 0} />
 					<span>{t(`site.footer.theme_${theme}`)}</span>
 				</label>
 			{/each}
 		</fieldset>
-		<p>{t('site.footer.licence')} {t('site.footer.privacy')}</p>
+		<p>
+			{t('site.footer.licence')}
+			{t('site.footer.privacy')}
+			{#if counted}{t('site.footer.counted')}{/if}
+		</p>
 	</div>
 </footer>
