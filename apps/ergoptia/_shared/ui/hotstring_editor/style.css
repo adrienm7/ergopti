@@ -1562,7 +1562,7 @@ details.tpl-panel.tpl-disabled summary {
 	.results-box > .btn {
 		justify-self: start;
 	}
-	.results-pick label {
+	.results-pick p {
 		align-items: center;
 		display: flex;
 		gap: 0.5rem;
