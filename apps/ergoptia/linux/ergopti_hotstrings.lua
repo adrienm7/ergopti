@@ -2296,6 +2296,14 @@ local function main()
 			-- Selection reads and writes share the daemon's exact field identity.
 			privacy_guard = secure_focus_guard.blocks_text,
 		})
+		require("hotstrings.adapters.editor_selection").init({
+			read = function(...) return privacy_owners.selection.read(...) end,
+			cancel = function() return privacy_owners.selection.cancel() end,
+			focus_id = secure_focus_guard.focused_text_identity, blocks_text = secure_focus_guard.blocks_text,
+			clipboard = require("clipboard.adapters.clipboard"),
+			owns_primary = require("platform.focus.x11_focus").active_window_owns_primary,
+			after = require("core.events.timer_scheduler").after,
+		})
 		prediction_engine.init({
 			engine        = engine,
 			context       = engine:ai_context(),
@@ -3672,6 +3680,10 @@ local function main()
 		gestures.init({
 			persist = true,
 			action_handlers = ActionHandlers.compose(script_actions.handlers, shortcuts, prediction_engine),
+			-- The text selected at the press starts a new hotstring.
+			window_shortcuts = {
+				hotstring_editor = require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut,
+			},
 			is_paused = function() return opts.dry_run or script_actions.is_paused() end,
 		})
 		Logger.info(LOG, "Gestures manager initialised.")

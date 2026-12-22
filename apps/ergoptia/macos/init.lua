@@ -2554,6 +2554,11 @@ Boot.stage("UI: menu.start (menubar + state sync + engines + LLM handler)")
 -- which the probe answers as a missing engine.
 require("tap_hold.ui.tap_holds_status").register_capability(karabiner)
 
+-- The text selected at the press starts a new hotstring. Registered here: the
+-- reader reaches the actions, which reach the menu session.
+require("core.ui.ui.window_toggle").set_shortcut("hotstring_editor",
+	require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut)
+
 Logger.debug(LOG, "Starting user interface components…")
 local menubar = menu.start(
 	base_dir, hotfiles, gestures,

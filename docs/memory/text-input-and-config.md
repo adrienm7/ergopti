@@ -1000,3 +1000,21 @@ check again after the read.
 
 Drafts and earlier versions live in `<personal file>.editor.json`, which no
 engine loads. Never put a draft in the TOML: engines refuse an empty trigger.
+
+### project-selected-text-opens-a-new-hotstring
+
+`open_hotstrings_editor` reads the selected text before the editor takes the
+focus and hands it to the page as an intent with `source: "selection"`. Each
+driver reads it with its existing selection owner, never a second capture path:
+`hotstrings/adapters/editor_selection.lua` on macOS and Linux,
+`hotstrings/ui/hotstring_editor_shortcut.ahk` on Windows. Any failure is
+« nothing selected », which is the plain window toggle.
+
+On Linux PRIMARY outlives its selection and may belong to another window. Take
+it only when the focused field confirms a selection through AT-SPI, or when the
+field cannot answer and X11 says the focused application owns PRIMARY. Wayland
+does not name the owner, so an unconfirmed text there is no selection.
+
+On Windows only a copy tells that nothing is selected, so every plain opening
+costs `editor_selection_timeout_ms`. An editor that copies its whole line
+without a selection (VS Code) cannot be told apart from a selected line.

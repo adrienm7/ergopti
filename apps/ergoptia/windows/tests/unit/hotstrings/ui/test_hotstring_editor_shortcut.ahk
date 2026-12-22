@@ -1,0 +1,93 @@
+﻿; tests/unit/hotstrings/ui/test_hotstring_editor_shortcut.ahk
+
+; ==============================================================================
+; MODULE: Shortcut of the Hotstring Editor Tests (Windows)
+; DESCRIPTION:
+; The shortcut open_hotstrings_editor, pressed while a text is selected, opens
+; the editor on a new hotstring with all of that text. With nothing selected, in
+; a password field, a terminal or the editor itself, and when the copy never
+; answers, it toggles the window as before. A capture asked to wait less gives up
+; at that time.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+; Presses the shortcut in one state of the desktop.
+; @param {Object} Desktop InEditor, MayCopy, Secure (verdicts still withheld), Started, Text ("" nothing
+;   is selected, 0 no answer).
+; @returns {Object} Toggled, Opened (the intents), Captures, Waits, Timeout.
+_HSEST_Press(Desktop) {
+	Seen := { Toggled: 0, Opened: [], Captures: 0, Waits: [], Timeout: 0 }
+	State := { Withheld: Desktop.HasOwnProp("Secure") ? Desktop.Secure : 0 }
+	Capture(OnReady, Options) {
+		Seen.Captures += 1
+		Seen.Timeout := Options["timeout_ms"]
+		if Desktop.HasOwnProp("Started") && !Desktop.Started
+			return false
+		if (Desktop.Text is String) && Desktop.Text == ""
+			Options["on_empty"].Call()
+		else if (Desktop.Text is String)
+			OnReady.Call(Desktop.Text)
+		return true
+	}
+	Arm(Fn, Ms) {
+		Seen.Waits.Push(Ms)
+		Fn.Call()
+	}
+	HotstringEditorShortcut_Run(() => (Seen.Toggled += 1), Map(
+		"in_editor", () => Desktop.HasOwnProp("InEditor") && Desktop.InEditor,
+		"may_copy", () => !Desktop.HasOwnProp("MayCopy") || Desktop.MayCopy,
+		"secure", () => (State.Withheld -= 1) >= 0,
+		"capture", Capture,
+		"arm", Arm,
+		"open", (IntentJs) => Seen.Opened.Push(JsonParse(IntentJs))))
+	return Seen
+}
+
+_HSEST_AssertToggled(Seen, Captures, Message) {
+	AssertEqual(1, Seen.Toggled, Message . ": toggled once")
+	AssertEqual(0, Seen.Opened.Length, Message . ": no new hotstring")
+	AssertEqual(Captures, Seen.Captures, Message . ": copies")
+}
+
+_HSEST_WholeText() {
+	Text := 'Dear {name} "x",`r`n`r`n`tsee you`r`n'
+	Seen := _HSEST_Press({ Text: Text })
+	AssertEqual(0, Seen.Toggled)
+	AssertEqual(1, Seen.Opened.Length)
+	AssertEqual("create", Seen.Opened[1]["kind"])
+	AssertEqual("selection", Seen.Opened[1]["source"])
+	AssertEqual("", Seen.Opened[1]["trigger"])
+	AssertEqual(Text, Seen.Opened[1]["output"], "the whole text")
+	AssertFalse(Seen.Opened[1].Has("too_long"))
+	AssertEqual(TimingsGet("hotstrings", "editor_selection_timeout_ms"), Seen.Timeout)
+}
+Test("editor shortcut: the whole selected text opens a new hotstring", _HSEST_WholeText)
+
+_HSEST_NothingSelected() {
+	_HSEST_AssertToggled(_HSEST_Press({ Text: "" }), 1, "nothing selected")
+	_HSEST_AssertToggled(_HSEST_Press({ Text: " `r`n" }), 1, "blank text")
+	_HSEST_AssertToggled(_HSEST_Press({ Text: "x", Started: false }), 1, "the copy did not start")
+	_HSEST_AssertToggled(_HSEST_Press({ Text: 0 }), 1, "the copy never answers")
+}
+Test("editor shortcut: without a text it toggles the window, once", _HSEST_NothingSelected)
+
+_HSEST_NeverRead() {
+	_HSEST_AssertToggled(_HSEST_Press({ Text: "x", InEditor: true }), 0, "the editor itself")
+	_HSEST_AssertToggled(_HSEST_Press({ Text: "x", MayCopy: false }), 0, "a terminal or a file list")
+	_HSEST_AssertToggled(_HSEST_Press({ Text: "x", Secure: 1000 }), 0, "a password field")
+	Late := _HSEST_Press({ Text: "x", Secure: 2 })
+	AssertEqual(1, Late.Opened.Length, "a verdict that comes a moment later is waited for")
+}
+Test("editor shortcut: a password field, a terminal and the editor are never read", _HSEST_NeverRead)
+
+_HSEST_Limit() {
+	Limit := TimingsGet("hotstrings", "editor_selection_max_chars")
+	Longest := StrReplace(Format("{:" . Limit . "}", ""), " ", "a")
+	AssertEqual(Longest, _HSEST_Press({ Text: Longest }).Opened[1]["output"], "a text at the limit")
+	Seen := _HSEST_Press({ Text: Longest . "a" })
+	AssertEqual(0, Seen.Toggled)
+	AssertEqual("", Seen.Opened[1]["output"], "nothing is cut")
+	AssertTrue(Seen.Opened[1]["too_long"])
+}
+Test("editor shortcut: a text over the limit is refused in words", _HSEST_Limit)

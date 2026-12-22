@@ -780,10 +780,11 @@ _HsEdWeb_InitDataJs() {
 }
 
 /**
- * Opens the personal editor on the hotstring palette's request: a new hotstring
- * filled with its trigger and text, or an existing one by its trigger. An open
+ * Opens the personal editor on a request: the hotstring palette's new hotstring,
+ * filled with its trigger and text, or existing one by its trigger; or the
+ * shortcut's new hotstring with the selected text (source "selection"). An open
  * editor keeps its document and opens the form there.
- * @param {String} IntentJs The request as JSON: {"kind","trigger","output"?}.
+ * @param {String} IntentJs The request as JSON: {"kind","trigger","output"?,"source"?,"too_long"?}.
  * @returns {Boolean} Whether the editor is open.
  */
 HsEdWeb_OpenWithIntent(IntentJs) {

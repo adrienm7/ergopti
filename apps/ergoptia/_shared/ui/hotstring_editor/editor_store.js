@@ -36,10 +36,13 @@ var EDITOR_STORE = (function () {
 
 	// Null until the host has answered; the page then shows neither list.
 	let store = null;
+	let answered = false;
 	// The library as the last save sent it: trigger -> { json, entry }.
 	let known = new Map();
 	// The draft the open form completes, or null.
 	let editing = null;
+	// Texts to keep as drafts, received before the host's file: { section, output, tell }.
+	let early = [];
 
 	// ============================
 	// ======= 1/ File ============
@@ -82,8 +85,10 @@ var EDITOR_STORE = (function () {
 	/** Receives the file's text. */
 	function receive(result) {
 		store = result && result.ok === true ? parse(String(result.content || '')) : null;
+		answered = true;
 		if (!store) showAlert(_t('editor.hotstrings.store_unreadable'));
 		drawDrafts();
+		early.splice(0).forEach((text) => addDraft(text.section, text.output, text.tell));
 	}
 
 	// ============================
@@ -236,6 +241,26 @@ var EDITOR_STORE = (function () {
 		drawDrafts();
 	}
 
+	/**
+	 * Keeps a text as a draft without opening the form.
+	 * @param {string} section - The section it is for, empty when there is none.
+	 * @param {string} output - The replacement.
+	 * @param {function(boolean): void} tell - Receives whether it is kept.
+	 */
+	function addDraft(section, output, tell) {
+		if (!answered) {
+			early.push({ section, output, tell });
+			return;
+		}
+		if (store) {
+			const entry = { trigger: '', output, is_word: true, auto_expand: true };
+			store.drafts.unshift({ at: new Date().toISOString(), section, entry });
+			write();
+			drawDrafts();
+		}
+		tell(store !== null);
+	}
+
 	/** Opens a draft in the form of a new hotstring. */
 	function openDraft(draft) {
 		const at = D.sections.findIndex((section) => section.name === draft.section);
@@ -329,6 +354,7 @@ var EDITOR_STORE = (function () {
 		record,
 		renamed,
 		showVersions,
+		addDraft,
 		formOpened,
 		formSaved,
 		parse,

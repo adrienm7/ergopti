@@ -612,13 +612,15 @@ end
 
 --- Records what the hotstring palette asks the next opening to show: a new
 --- hotstring filled with its trigger and text, or an existing one by trigger.
---- @param intent table { kind = "create"|"edit", trigger, output? }
+--- The shortcut asks for a new one with the selected text (source "selection").
+--- @param intent table { kind = "create"|"edit", trigger, output?, source?, too_long? }
 function M.set_pending_intent(intent)
 	if type(intent) ~= "table" or (intent.kind ~= "create" and intent.kind ~= "edit")
 		or type(intent.trigger) ~= "string" or (intent.kind == "create" and type(intent.output) ~= "string") then
 		error("set_pending_intent(): not a palette intent", 2)
 	end
-	_pending_intent = { kind = intent.kind, trigger = intent.trigger, output = intent.output }
+	_pending_intent = { kind = intent.kind, trigger = intent.trigger, output = intent.output,
+		source = intent.source, too_long = intent.too_long }
 	Logger.debug(LOG, "Editor open intent: %s.", intent.kind)
 end
 

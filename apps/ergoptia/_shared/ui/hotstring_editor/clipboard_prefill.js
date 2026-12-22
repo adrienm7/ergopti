@@ -17,6 +17,8 @@
  * 3. An answer that comes late never replaces what was typed: it applies to the
  *    form that asked for it, while its replacement is still empty.
  * 4. The text is literal: a brace of the clipboard stays a brace.
+ * 5. The selected text (selected_text.js) fills the form through the same
+ *    writer and the same line, and may replace what the clipboard put there.
  * ==============================================================================
  */
 
@@ -30,10 +32,13 @@ var CLIPBOARD_PREFILL = (function () {
 
 	// The form (its edEntry object) that waits for the clipboard.
 	let waiting = null;
+	// What this module put in the field last, or null once the form is reset.
+	let filled = null;
 
 	/** Hides the line that says where the text came from. */
 	function reset() {
 		waiting = null;
+		filled = null;
 		document.getElementById('clip-note').hidden = true;
 	}
 
@@ -44,18 +49,47 @@ var CLIPBOARD_PREFILL = (function () {
 	}
 
 	/**
-	 * Spells a copied text as a plain replacement: its braces as text, its line
-	 * breaks as Enter, without the line break a copied line ends with.
-	 * @param {string} text - The clipboard text.
+	 * Spells a text as a plain replacement: its braces as text, its line breaks as
+	 * Enter and its tabs as Tab.
+	 * @param {string} text - The text.
 	 * @returns {string} The replacement.
 	 */
 	function spell(text) {
 		return text
 			.replace(/\r\n?/g, '\n')
-			.replace(/\n+$/, '')
 			.replace(/[{}]/g, (brace) => '{' + brace + '}')
 			.replace(/\n/g, '{Enter}')
 			.replace(/\t/g, '{Tab}');
+	}
+
+	/**
+	 * Says under the field where its text came from.
+	 * @param {string} message - The line, in words.
+	 * @param {boolean} clearable - Whether the button that empties the field shows.
+	 */
+	function note(message, clearable) {
+		document.getElementById('clip-source').textContent = message;
+		document.getElementById('clip-clear').hidden = !clearable;
+		document.getElementById('clip-note').hidden = false;
+	}
+
+	/**
+	 * Fills the replacement with a text and says where it came from.
+	 * @param {string} text - The text.
+	 * @param {string} message - The line under the field, in words.
+	 */
+	function fill(text, message) {
+		waiting = null;
+		filled = spell(text);
+		setEditorContent(document.getElementById('e-out'), filled, false);
+		note(message, true);
+		TRIGGER_INSIGHT.showVerdict();
+	}
+
+	/** @returns {boolean} Whether the replacement holds nothing the user wrote. */
+	function untouched() {
+		const text = serializeEditor(document.getElementById('e-out'), isTemplateMode());
+		return text === '' || text === filled;
 	}
 
 	/**
@@ -69,11 +103,10 @@ var CLIPBOARD_PREFILL = (function () {
 		if (!asked || asked !== edEntry || !result || result.ok !== true) return false;
 		if (!document.getElementById('entry-modal').classList.contains('on')) return false;
 		const field = document.getElementById('e-out');
-		const text = spell(String(result.text));
+		// A copied line ends with a line break nobody meant to type.
+		const text = String(result.text).replace(/[\r\n]+$/, '');
 		if (!text.trim() || isTemplateMode() || serializeEditor(field, false) !== '') return false;
-		setEditorContent(field, text, false);
-		document.getElementById('clip-note').hidden = false;
-		TRIGGER_INSIGHT.showVerdict();
+		fill(text, _t('editor.hotstrings.clipboard_filled'));
 		return true;
 	}
 
@@ -92,5 +125,5 @@ var CLIPBOARD_PREFILL = (function () {
 		window.newEntryClipboard = receive;
 	}
 
-	return Object.freeze({ wire, request, reset, MAX_CHARS });
+	return Object.freeze({ wire, request, reset, note, fill, spell, untouched, MAX_CHARS });
 })();

@@ -303,9 +303,10 @@
 						></div>
 					</div>
 					<output class="field-error-msg" id="out-err" for="e-out"></output>
-					<!-- A new hotstring starts with the clipboard text (clipboard_prefill.js). -->
+					<!-- A new hotstring starts with the selected text (selected_text.js) or the
+					     clipboard text (clipboard_prefill.js). -->
 					<p class="hint clip-note" id="clip-note" role="status" hidden>
-						<small data-i18n="editor.hotstrings.clipboard_filled"></small>
+						<small id="clip-source"></small>
 						<button
 							id="clip-clear"
 							class="btn btn-sm btn-s"
@@ -392,6 +393,7 @@
 				</details>
 				<details class="cmd-help" id="cmd-help">
 					<summary data-i18n="editor.hotstrings.special_cmds_summary"></summary>
+					<p class="hint" id="new-entry-text"></p>
 					<section class="cmd-block" id="cmd-block"></section>
 				</details>
 				<ul class="cbs">
@@ -635,6 +637,7 @@
 		<script src="test_zone.js?v=1"></script>
 		<script src="list_keys.js?v=2"></script>
 		<script src="clipboard_prefill.js?v=1"></script>
+		<script src="selected_text.js?v=1"></script>
 		<script src="library_export.js?v=1"></script>
 		<script src="entry_row.js?v=1"></script>
 		<script src="entry_form.js?v=1"></script>

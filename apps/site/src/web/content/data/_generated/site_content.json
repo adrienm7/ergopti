@@ -42310,9 +42310,9 @@
 		],
 		"tests": {
 			"js_checks": 910,
-			"windows_ahk_files": 2077,
-			"macos_lua_files": 2451,
-			"linux_lua_files": 1101,
+			"windows_ahk_files": 2078,
+			"macos_lua_files": 2452,
+			"linux_lua_files": 1102,
 			"shared_lua_files": 2
 		}
 	},
