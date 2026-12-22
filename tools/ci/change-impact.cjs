@@ -1273,6 +1273,41 @@ function summaryTable(scope, rows, features, details = null) {
 	return lines.join('\n');
 }
 
+// Exported before the command line runs: verify-change, which a plan loads for its
+// test selection, requires this module back.
+module.exports = {
+	LANES,
+	SITE_CHAIN_JOBS,
+	SITE_BASELINE_JOB,
+	INFRASTRUCTURE_PREFIXES,
+	INFRASTRUCTURE_FILES,
+	DOCS_PREFIXES,
+	classifyFile,
+	classifySiteFile,
+	siteStringReads,
+	siteReadPort,
+	siteToolClosure,
+	siteJobsText,
+	repositoryUnitScope,
+	lanesOfAppFile,
+	namesOf,
+	quotedReadPattern,
+	quotedReadsOf,
+	toolsNamedBy,
+	npmScriptsOf,
+	planImpact,
+	narrowing,
+	laneBaselines,
+	nightly,
+	laneToolClosure,
+	quotedReadPort,
+	MAX_GUARDED_NAMES,
+	toolsIndex,
+	repositoryPorts,
+	summaryTable,
+	main
+};
+
 if (require.main === module) {
 	try {
 		const { readGitHubApi, readGitHubApis } = require('./github-api-read.cjs');
@@ -1311,36 +1346,3 @@ if (require.main === module) {
 		process.exitCode = 1;
 	}
 }
-
-module.exports = {
-	LANES,
-	SITE_CHAIN_JOBS,
-	SITE_BASELINE_JOB,
-	INFRASTRUCTURE_PREFIXES,
-	INFRASTRUCTURE_FILES,
-	DOCS_PREFIXES,
-	classifyFile,
-	classifySiteFile,
-	siteStringReads,
-	siteReadPort,
-	siteToolClosure,
-	siteJobsText,
-	repositoryUnitScope,
-	lanesOfAppFile,
-	namesOf,
-	quotedReadPattern,
-	quotedReadsOf,
-	toolsNamedBy,
-	npmScriptsOf,
-	planImpact,
-	narrowing,
-	laneBaselines,
-	nightly,
-	laneToolClosure,
-	quotedReadPort,
-	MAX_GUARDED_NAMES,
-	toolsIndex,
-	repositoryPorts,
-	summaryTable,
-	main
-};

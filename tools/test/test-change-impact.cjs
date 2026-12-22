@@ -707,6 +707,17 @@ const judge = (conclusion) => ({ name: Impact.SITE_BASELINE_JOB, conclusion });
 	);
 }
 
+// Started as a program, the planner must export before it runs: the selection it
+// loads requires it back, and met an empty module on the first scoped lane.
+{
+	const source = fs.readFileSync(path.join(ROOT, rel('tools.ci', 'change-impact.cjs')), 'utf8');
+	const [exported, started] = ['module.exports = {', 'if (require.main === module)'].map((text) =>
+		source.indexOf(text)
+	);
+	assert.ok(exported > 0 && exported < started, 'the planner exports before it runs');
+	checks++;
+}
+
 // ==================================================
 // ======= 6/ The real repository ===================
 // ==================================================
