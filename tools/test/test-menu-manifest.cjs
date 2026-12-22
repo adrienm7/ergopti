@@ -209,6 +209,20 @@ function main() {
 		frequencyDeclaration?.current_choice_label_value,
 		frequencyCorpus.label_value
 	);
+	// A notice or no check: an automatic installation is never one of the modes.
+	require('node:assert/strict').deepEqual(
+		menu.about_update_mode_menu?.map((row) => [row.id, row.path, row.choices]),
+		[
+			[
+				'update_mode',
+				frequencyDeclaration.path,
+				[
+					{ value: 86400, i18n: 'menu.about.update_mode.notify' },
+					{ value: 0, i18n: 'menu.about.update_mode.off' }
+				]
+			]
+		]
+	);
 
 	// Walk every array at the top level of the manifest and validate each
 	// object element. Maps (gesture_slots, hotstring_groups, …) and string
@@ -254,6 +268,11 @@ function main() {
 						!(
 							listName === 'about_update_frequency_menu' &&
 							item.id === 'update_check_interval' &&
+							item.path === 'updater.check_interval_seconds'
+						) &&
+						!(
+							listName === 'about_update_mode_menu' &&
+							item.id === 'update_mode' &&
 							item.path === 'updater.check_interval_seconds'
 						))
 				) {
@@ -4171,6 +4190,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		assert(Array.isArray(rows));
 		for (const prior of [
 			'about_update_channel_menu',
+			'about_update_mode_menu',
 			'about_update_frequency_menu',
 			'about_source_menu'
 		])

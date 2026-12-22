@@ -1079,6 +1079,7 @@ const OPENS_SUBMENU = {
 	// The About updater provider renders the registry-backed channel choice.
 	about_updates: [
 		'about_update_channel_menu',
+		'about_update_mode_menu',
 		'about_update_frequency_menu',
 		'about_source_menu',
 		{
