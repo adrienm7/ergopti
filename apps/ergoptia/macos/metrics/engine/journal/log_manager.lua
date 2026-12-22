@@ -2200,6 +2200,20 @@ local function _ledger_origin_is_complete(content)
 	return suffix == "" or (committed == 0 and suffix == "PRAGMAforeign_keys=OFF;")
 end
 
+--- What a rewrite of this device's ledger needs from its owner.
+--- @return table|nil { path = string, is_idle = function } nil before init or during a rebuild.
+function M.ledger_for_rewrite()
+	if not _paths or type(_paths.data_sql_path) ~= "string" then return nil end
+	return {
+		path = _paths.data_sql_path,
+		is_idle = function()
+			local db = SqliteWriter.get_db()
+			return db ~= nil and _recovery == nil and not _local_ledger_replay_pending
+				and not _pending_rollover and _get_local_outbox(db) == ""
+		end,
+	}
+end
+
 --- Flush a committed local batch before allocating any new event id.
 --- The adjacent durable intent also survives loss of the disposable SQLite cache.
 --- @return boolean True when the exact batch and its publication journal settled.
