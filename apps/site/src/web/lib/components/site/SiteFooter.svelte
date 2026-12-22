@@ -8,9 +8,10 @@ the next ones, under the key the tools of the site use too.
 
 <script>
 	import { resolve } from '$app/paths';
+	import CommunityLinks from '#lib/components/site/CommunityLinks.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { THEME_CHOICES, THEME_STORAGE_KEY } from '#lib/js/frameTheme.js';
-	import { FOOTER, REPOSITORY, ROUTES } from '#lib/navigation.js';
+	import { FOOTER, ROUTES } from '#lib/navigation.js';
 
 	/** @type {{counted: boolean}} Whether visits are counted. */
 	let { counted } = $props();
@@ -24,8 +25,8 @@ the next ones, under the key the tools of the site use too.
 				{#each FOOTER as name (name)}
 					<li><a href={resolve(ROUTES[name])}>{t(`nav.${name}`)}</a></li>
 				{/each}
-				<li><a href={REPOSITORY}>{t('site.footer.source')}</a></li>
 			</ul>
+			<CommunityLinks />
 		</nav>
 		<fieldset class="themes" data-theme={THEME_STORAGE_KEY}>
 			<legend>{t('site.footer.theme')}</legend>
