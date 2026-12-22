@@ -1312,7 +1312,10 @@ if [ -z "$NATIVE_LUV_STAGE" ] && [ -f "${LIB_DIR}/.ergopti-owned-files" ] \
 		fi
 	done < "${LIB_DIR}/.ergopti-owned-files"
 fi
-(cd -- "$SRC_DRIVER" && tar --exclude='./bin/libergopti_archive_publication.so' -cf - .) \
+# A check or a tool running beside this copy may create and remove Python's
+# caches in a checkout; they are no part of the payload.
+(cd -- "$SRC_DRIVER" && tar --exclude='./bin/libergopti_archive_publication.so' \
+	--exclude='*/__pycache__' -cf - .) \
 	| (cd -- "${LIB_DIR}/linux" && tar -xf -)
 # Re-read after the payload/native directory operations; a payload bin alias
 # must not become write authority for the target helper.
@@ -1333,6 +1336,7 @@ if [ -n "$NATIVE_LUV_STAGE" ]; then
 	fi
 fi
 cp -r "${SRC_SHARED}/." "${DEST_SHARED}/"
+/usr/bin/find "$DEST_SHARED" -name __pycache__ -prune -exec rm -rf -- {} +
 install_layout_registry "${SRC_REGISTRY}" "${LIB_DIR}/linux"
 # A registry or XKB helpers copied from the checkout are the installer's too, so
 # uninstall.sh removes them with the driver.

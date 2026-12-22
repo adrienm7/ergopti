@@ -93,11 +93,13 @@ prefixes=("$OWNERSHIP_DRIVER_TREE" "$OWNERSHIP_SHARED_TREE" "${EXTRA_PREFIXES[@]
 for index in "${!sources[@]}"; do
 	source="${sources[$index]}"
 	prefix="${prefixes[$index]}"
+	# Python's caches in a checkout are not installed. The name stays out of the
+	# schema: an installed updater refuses a schema with a key it does not know.
 	# The list ends with a marker only when find succeeded. `wait` cannot tell:
 	# bash sometimes lost the status of the ended process, and one installation
 	# in some two thousand refused for no reason.
 	mapfile -d '' -t files < <(
-		find "$source" -type f -print0 && printf 'complete\0'
+		find "$source" -name __pycache__ -prune -o -type f -print0 && printf 'complete\0'
 	)
 	[ "${#files[@]}" -gt 0 ] && [ "${files[-1]}" = complete ] || ownership_refuse unreadable_source 1
 	unset 'files[-1]'
