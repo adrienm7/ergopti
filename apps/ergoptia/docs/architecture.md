@@ -233,6 +233,7 @@ graph TD
         WINDOWS_notice_banner["NoticeBanner.ahk"]
         WINDOWS_notify_icon["NotifyIcon.ahk"]
         WINDOWS_ollama_identity["OllamaIdentity.ahk"]
+        WINDOWS_page_background["PageBackground.ahk"]
         WINDOWS_ports["Ports.ahk"]
         WINDOWS_program_providers["ProgramProviders.ahk"]
         WINDOWS_proxy_override["ProxyOverride.ahk"]

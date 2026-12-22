@@ -26,6 +26,10 @@
  * 4. A palette validated as a set (the charts') is copied, not derived; its
  *    contracts are measured like the others.
  *
+ * The Windows host paints a window before its page answers: the canvas of both
+ * appearances also goes into windows/_generated/page_background.ahk, so that
+ * first colour is the page's own.
+ *
  * USAGE:  node {tools.codegen}/codegen-web-theme-scale.cjs
  * ==============================================================================
  */
@@ -41,6 +45,7 @@ const { oklchToHex, contrast, channels, veiled } = require('../lib/oklch.cjs');
 
 const SOURCE = shared('core', 'ui', 'data', 'web_theme_scale.toml');
 const TARGET = shared('ui', '_generated', 'theme_scale.css');
+const AHK_TARGET = repoPaths.abs('ergoptia.windows', '_generated', 'page_background.ahk');
 const APPEARANCES = ['light', 'dark'];
 const HEX = /^#[0-9a-f]{6}$/;
 
@@ -173,6 +178,25 @@ function render(scale) {
 	].join('\n');
 }
 
+/** The AutoHotkey text of the pages' canvas; its BOM is what AHK sources carry. */
+function renderAhk(scale) {
+	const colour = (appearance) => `"0x${scale[appearance].canvas.slice(1)}"`;
+	return [
+		'\uFEFF; _generated/page_background.ahk',
+		'; AUTO-GENERATED from _shared/core/ui/data/web_theme_scale.toml.',
+		'; DO NOT EDIT BY HAND: run `npm run gen` to refresh.',
+		'#Requires AutoHotkey v2.0',
+		'',
+		"; The canvas of the app's pages, as Gui.BackColor takes it.",
+		'; @param {Boolean} Dark The appearance.',
+		'; @returns {String} "0xRRGGBB".',
+		'PageBackgroundOf(Dark) {',
+		`\treturn Dark ? ${colour('dark')} : ${colour('light')}`,
+		'}',
+		''
+	].join('\n');
+}
+
 function main() {
 	const source = readSource();
 	const scale = buildScale(source);
@@ -181,6 +205,7 @@ function main() {
 		throw new Error(`web theme scale misses its contracts:\n  ${failures.join('\n  ')}`);
 	fs.mkdirSync(path.dirname(TARGET), { recursive: true });
 	fs.writeFileSync(TARGET, render(scale), 'utf8');
+	fs.writeFileSync(AHK_TARGET, renderAhk(scale), 'utf8');
 	console.log(`[codegen-web-theme-scale] wrote ${path.relative(repoPaths.REPO_ROOT, TARGET)}`);
 }
 

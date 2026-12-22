@@ -84,7 +84,7 @@ _PathsEdWeb_TryOpen() {
 	_PathsEdWeb_ResetDone := false
 
 	g := Gui_Create("+Resize +MinSize560x200", t("menu.paths.window_title"))
-	g.BackColor := "0x1e1e1e"
+	g.BackColor := WebView_PageBackground()
 	g.MarginX   := 0
 	g.MarginY   := 0
 	Placeholder := g.Add("Text", "x0 y0 w720 h440", "")
