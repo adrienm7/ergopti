@@ -91,7 +91,8 @@ key applies.
 The key's threshold is the term of every count: a press longer than it is a
 hold, a gap longer than it ends the dance. A key with none of these fields
 never waits for a second tap; one with them waits only while a later count
-has an action. Another key struck in the gap fires the counted taps first;
+has an action, and not even then when every later count supersedes the tap
+(`[tap_dance.superseded_by]`: Copy, then Cut). Another key struck in the gap fires the counted taps first;
 struck under the key it takes the hold, except on the typing keys of
 `[tap_hold.rollover]`, where it types the tap.
 

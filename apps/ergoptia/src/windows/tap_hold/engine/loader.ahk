@@ -1051,10 +1051,18 @@ TapHoldFieldKinds() {
 ; @returns {Map} "max", "taps" and "holds" (the field of each press from the
 ;          second, in order), "tap_prefix" and "hold_prefix", and "at_once", the
 ;          set of the key ids whose taps never wait, and "risky", the set of
-;          those often pressed several times in a row.
+;          those often pressed several times in a row, and "superseded_by",
+;          for an action the set of the later ones that leave no trace of it.
 _TapHoldReadDanceSpec() {
 	global _SharedDir
-	return TapDanceDeriveSpec(ParseTomlFile(_SharedDir . "\tap_hold\data\shared_file.toml").Get("tap_dance", ""))
+	Sections := ParseTomlFile(_SharedDir . "\tap_hold\data\shared_file.toml")
+	Section := Sections.Get("tap_dance", "")
+	if (Section is Map) {
+		; The parser keeps a dotted section under its full name; its cache stays as read.
+		Section := Section.Clone()
+		Section["superseded_by"] := Sections.Get("tap_dance.superseded_by", "")
+	}
+	return TapDanceDeriveSpec(Section)
 }
 
 ; Derives the spec of a decoded [tap_dance].
@@ -1074,6 +1082,17 @@ TapDanceDeriveSpec(Section) {
 		Spec[Name] := Map()
 		for KeyId in KeyIds
 			Spec[Name][KeyId] := true
+	}
+	Superseded := Section.Get("superseded_by", "")
+	if !(Superseded is Map)
+		throw ValueError("[tap_dance] superseded_by is a table of actions.", -1)
+	Spec["superseded_by"] := Map()
+	for ActionId, Later in Superseded {
+		if !(Later is Array)
+			throw ValueError("[tap_dance.superseded_by] lists the later actions of each.", -1, ActionId)
+		Spec["superseded_by"][ActionId] := Map()
+		for LaterId in Later
+			Spec["superseded_by"][ActionId][LaterId] := true
 	}
 	for Kind in ["tap", "hold"] {
 		Template := Section.Get(Kind . "_field", "")
@@ -1126,6 +1145,37 @@ TapDanceEntryHasSlot(Entry) {
 TapDanceIsAtOnce(KeyId) {
 	global TAPHOLD_DANCE
 	return TAPHOLD_DANCE["at_once"].Has(KeyId)
+}
+
+; The counts whose tap runs as soon as it is made: every later count of the dance
+; has a tap that supersedes it. A hold that is not the key's ordinary one takes the
+; place of the taps before it, so a dance with one has none (early_taps of
+; _shared/tap_hold/engine/tap_dance_fields.lua).
+; @param Taps {Map} The action of each count that has one, the single tap's at 1.
+; @param Holds {Map} The hold id of each count that has one, the ordinary one's at 1.
+; @returns {Map} A set of counts.
+TapDanceEarlyTaps(Taps, Holds) {
+	global TAPHOLD_DANCE
+	Early := Map(), Last := 1
+	for Count, Hold in Holds {
+		if (Hold != Holds.Get(1, ""))
+			return Early
+		Last := Max(Last, Count)
+	}
+	for Count in Taps
+		Last := Max(Last, Count)
+	for Count, ActionId in Taps {
+		Superseders := TAPHOLD_DANCE["superseded_by"].Get(ActionId, "")
+		Superseded := Count < Last && Superseders is Map
+		Later := Count + 1
+		while (Superseded && Later <= Last) {
+			Superseded := Superseders.Has(Taps.Get(Later, ""))
+			Later += 1
+		}
+		if Superseded
+			Early[Count] := true
+	}
+	return Early
 }
 
 ; Whether KeyId is often pressed several times in a row, so an action of several

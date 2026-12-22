@@ -26,8 +26,8 @@
 ---    lookup and the check start run after the callback returned.
 --- 4. A key with a tap dance sends its copy once no further tap can count:
 ---    the window then lasts as long as that wait, read after the callback, and
----    a second press of the same key ends the watch without a word, since the
----    dance then runs another action.
+---    a second press of the same key within it ends the watch without a word,
+---    since the dance then runs another action, also when the copy already ran.
 --- 5. One log line per watched tap, so a field report decides why a copy was
 ---    missing: held past the threshold, cancelled, or sent and lost.
 --- ==============================================================================
@@ -182,6 +182,16 @@ function Owner:modifier_edge(keycode, flags, stamp)
 	if self.retry_token and not (keycode == COPY_COMMAND_KEYCODE and self.down[keycode]
 		and type(flags) == "table" and flags.cmd ~= true) then self.retry_token = nil end
 	if not self.down[keycode] and type(flags) == "table" and flags[flag] == true then
+		-- The next tap of a dance whose copy ran at its release (Copy, then Cut).
+		local copied = self.copied
+		self.copied = nil
+		if copied and copied.key_id == M.KEY_IDS[keycode] then
+			local since = self.ports.duration_ms(copied.stamp, stamp)
+			if type(since) == "number" and since >= 0 and since <= copied.wait_ms then
+				self.down[keycode] = true
+				return
+			end
+		end
 		if self.released ~= nil then
 			if keycode == COPY_COMMAND_KEYCODE and next(self.down) == nil then
 				self.down[keycode] = true
@@ -259,6 +269,7 @@ function Owner:key_down(event, stamp, lateness_ms)
 		self:report_missing(released, copy and "the Cmd+C timing did not match the tap" or "the next key was not Cmd+C")
 		return
 	end
+	self.copied = released
 	-- Read now: the application has not received this Cmd+C yet.
 	local baseline = ports.change_count()
 	local target = nil
@@ -290,7 +301,7 @@ end
 --- Forgets every press in flight and abandons a pending check.
 function Owner:stop()
 	self.generation = self.generation + 1
-	self.down, self.candidate, self.released, self.retry_token = {}, nil, nil, nil
+	self.down, self.candidate, self.released, self.copied, self.retry_token = {}, nil, nil, nil, nil
 	self.ports.checker:stop()
 end
 
