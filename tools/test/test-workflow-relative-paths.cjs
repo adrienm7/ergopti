@@ -5,7 +5,7 @@
  * MODULE: Relative Paths of the Workflow Steps
  * DESCRIPTION:
  * A workflow step runs in its working directory, often a driver's folder, and
- * climbs back to the repository with `../../..`. Nothing on a developer machine
+ * climbs back to the repository folder by folder. Nothing on a developer machine
  * runs these lines, so a folder that moves one level deeper breaks them all in
  * CI at once: the rehearsal of the app split left 319 such paths wrong while
  * every local gate passed.
@@ -87,16 +87,18 @@ function brokenPaths(text, exists) {
 
 // ===== 1. The rule itself =====
 
+/** `count` parent folders, as a step spells them. */
+const up = (count) => Array(count).fill('..').join('/');
 const planted = (directory, script) =>
 	yaml.stringify({
 		jobs: { unit: { steps: [{ name: 'run', 'working-directory': directory, run: script }] } }
 	});
-const tree = new Set(['tools/a.cjs']);
+const tree = new Set(['kit/a.cjs']);
 const inTree = (relative) => tree.has(relative);
-assert.deepEqual(brokenPaths(planted('app/linux', 'node ../../tools/a.cjs --x'), inTree), []);
+assert.deepEqual(brokenPaths(planted('app/linux', `node ${up(2)}/kit/a.cjs --x`), inTree), []);
 assert.deepEqual(
-	brokenPaths(planted('app/src/linux', 'mode="$(node ../../tools/a.cjs)"'), inTree),
-	['unit / run: ../../tools/a.cjs from app/src/linux'],
+	brokenPaths(planted('app/src/linux', `mode="$(node ${up(2)}/kit/a.cjs)"`), inTree),
+	[`unit / run: ${up(2)}/kit/a.cjs from app/src/linux`],
 	'a folder one level deeper breaks the path'
 );
 assert.deepEqual(
