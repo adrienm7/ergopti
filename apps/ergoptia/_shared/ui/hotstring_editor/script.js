@@ -1085,6 +1085,43 @@ window.clearSearch = function () {
 };
 
 /**
+ * The markup of one entry.
+ * @param {number} si - The section's index.
+ * @param {number} ei - The entry's index in its section.
+ * @returns {string}
+ */
+function rowHtml(si, ei) {
+	const e = D.sections[si].entries[ei];
+	const edit = escapeHtml(_t('editor.hotstrings.click_to_edit'));
+	const select = escapeHtml(_t('editor.hotstrings.select_entry') + ' ' + e.trigger);
+	const remove = _t('common.delete');
+	// The options the entry has, as a list of tags.
+	const tag = (has, field, key) =>
+		has ? `<li class="tag on" data-f="${field}">${escapeHtml(_t(key))}</li>` : '';
+	const tags = [
+		tag(e.is_word, 'cb-word', 'editor.hotstrings.tag_word'),
+		tag(e.auto_expand, 'cb-auto', 'editor.hotstrings.tag_auto'),
+		tag(e.is_case_sensitive, 'cb-case', 'editor.hotstrings.tag_case'),
+		tag(e.final_result, 'cb-final', 'editor.hotstrings.tag_final'),
+		tag(e.template === true, 'cb-template', 'editor.hotstrings.tag_template'),
+		tag(e.action, 'e-action', 'editor.hotstrings.tag_action'),
+		typeof e.priority === 'number'
+			? `<li class="tag on tag-prio" data-f="prio">P${e.priority}</li>`
+			: ''
+	];
+	return (
+		`<li class="entry-row" onmousedown="onRowMouseDown(event)" onclick="handleRowClick(event,${si},${ei})">` +
+		`<label class="entry-cb-wrap"><input type="checkbox" class="entry-cb" data-si="${si}" data-ei="${ei}" aria-label="${select}" onclick="event.stopPropagation(); updateBulk()" onmousedown="event.stopPropagation()"></label>` +
+		`<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" title="${edit}">${dispTrig(e.trigger)}</button></div>` +
+		'<span class="e-arrow" aria-hidden="true">→</span>' +
+		`<div class="e-out-cell"><p class="e-out" data-f="out" title="${edit}">${dispOutput(e.output, e.template === true)}</p></div>` +
+		`<ul class="e-tags">${tags.join('')}</ul>` +
+		`<button type="button" class="e-del" aria-label="${escapeHtml(remove + ' ' + e.trigger)}" title="${escapeHtml(remove)}" onclick="delEntryStop(event,${si},${ei})">✕</button>` +
+		'</li>'
+	);
+}
+
+/**
  * Draws the entries a first drawing left out, unless a newer one replaces it:
  * a change to the entries always draws the list again.
  * @param {Array<{si: number, idx: number[], from: number}>} left - By section,
@@ -1149,54 +1186,24 @@ function render(first = Infinity) {
 		// Force-expand while searching so matches are always visible.
 		const exp = searching ? true : isSectionExpanded(s);
 
-		html += '<li class="sec-card" id="sc-' + si + '">';
-		html += '<header class="sec-head' + (exp ? ' open' : '') + '">';
 		// Buttons, not clickable spans: the keyboard folds, edits, deletes and
 		// moves a section as the mouse does (WCAG 2.1.1), and the fold says its
 		// state.
 		const secName = escapeHtml(s.description || s.name);
+		const open = exp ? ' open' : '';
+		html += `<li class="sec-card" id="sc-${si}"><header class="sec-head${open}">`;
 		// Reordering is meaningless on a filtered view, so hide the handle. It
 		// drags with the mouse and moves with the Up and Down arrows.
-		if (!searching)
-			html +=
-				'<button type="button" class="drag-handle" id="dh-' +
-				si +
-				'" title="' +
-				(_t('editor.hotstrings.drag_handle_title') || 'Drag') +
-				'" aria-label="' +
-				escapeHtml(
-					_t('editor.hotstrings.move_section').replace('{name}', s.description || s.name)
-				) +
-				'" aria-keyshortcuts="ArrowUp ArrowDown">☰</button>';
+		if (!searching) {
+			const move = _t('editor.hotstrings.move_section').replace('{name}', s.description || s.name);
+			html += `<button type="button" class="drag-handle" id="dh-${si}" title="${_t('editor.hotstrings.drag_handle_title') || 'Drag'}" aria-label="${escapeHtml(move)}" aria-keyshortcuts="ArrowUp ArrowDown">☰</button>`;
+		}
+		const remove = escapeHtml(_t('common.delete'));
 		html +=
-			'<button type="button" class="caret' +
-			(exp ? ' open' : '') +
-			'" aria-expanded="' +
-			exp +
-			'" aria-label="' +
-			secName +
-			'" onclick="togSec(' +
-			si +
-			')">▶</button>';
-		html +=
-			'<h2 class="sec-heading"><button type="button" class="sec-title" title="' +
-			escapeHtml(_t('editor.hotstrings.click_to_edit')) +
-			'" onmousedown="onRowMouseDown(event)" onclick="handleSecTitleClick(event,' +
-			si +
-			')">' +
-			secName +
-			'</button></h2>';
-		html += '<small class="sec-cnt">(' + (searching ? idx.length : cnt) + ')</small>';
-		html +=
-			'<button type="button" class="sec-del" aria-label="' +
-			escapeHtml(_t('common.delete')) +
-			' ' +
-			secName +
-			'" title="' +
-			escapeHtml(_t('common.delete')) +
-			'" onclick="delSec(' +
-			si +
-			')" onmousedown="event.stopPropagation()">✕</button>';
+			`<button type="button" class="caret${open}" aria-expanded="${exp}" aria-label="${secName}" onclick="togSec(${si})">▶</button>` +
+			`<h2 class="sec-heading"><button type="button" class="sec-title" title="${escapeHtml(_t('editor.hotstrings.click_to_edit'))}" onmousedown="onRowMouseDown(event)" onclick="handleSecTitleClick(event,${si})">${secName}</button></h2>` +
+			`<small class="sec-cnt">(${searching ? idx.length : cnt})</small>` +
+			`<button type="button" class="sec-del" aria-label="${remove} ${secName}" title="${remove}" onclick="delSec(${si})" onmousedown="event.stopPropagation()">✕</button>`;
 		html += '</header>';
 
 		if (exp) {

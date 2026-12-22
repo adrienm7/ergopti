@@ -22,9 +22,7 @@ const EVENT_WIRING_MARKER = '// ======= 15/ Event Wiring';
 const source = fs.readFileSync(SCRIPT, 'utf8');
 const markerAt = source.indexOf(EVENT_WIRING_MARKER);
 assert.ok(markerAt > 0, 'the editor script must retain a separable event-wiring section');
-const modelSource =
-	fs.readFileSync(path.join(path.dirname(SCRIPT), 'entry_row.js'), 'utf8') +
-	source.slice(0, markerAt);
+const modelSource = source.slice(0, markerAt);
 
 /**
  * Builds a minimal element that records what the editor writes into it.
