@@ -1912,7 +1912,27 @@ AHK `CoordMode` is per thread and defaults to `Client`, so every
 `CaretGetPos`/`MouseGetPos` feeding a screen placement must set `Screen` in the
 same function. Tooltip Guis are DPI-scaled: measure text in layout units
 (`_TooltipMeasureTextSize` divides by DPI/96) and convert sizes and shared offsets
-to physical pixels only at placement (`_TooltipPlaceOnScreen`).
+to driver pixels only at placement (`_TooltipPlaceOnScreen`).
+
+### project-ahk-is-system-dpi-aware
+
+AutoHotkey 2.0's manifest says `<dpiAware>true</dpiAware>`: the driver is system
+DPI aware, not per-monitor aware. On a monitor of another scale than the primary
+one Windows gives it scaled window and monitor coordinates and scales its windows
+back, while UI Automation and MSAA answer physical pixels. Never multiply by
+that monitor's DPI (its scale would count twice). Read accessibility rectangles
+under a per-monitor thread context, set on each worker entry since a message
+handler starts in its window's context, and map them once with
+`CaretGeomToDriver`; `caret_monitor_vectors.json` pins mixed scales and negative
+coordinates.
+
+### project-ahk-suite-under-wine
+
+AutoHotkey 2.0.19 runs on Linux under Wine 9 with `xvfb-run`: `/validate` parses
+the whole driver and `tests/run_all.ahk --only <slug>` runs unit and meta tests,
+which finds parse errors and broken source guards before CI. Not evidence there:
+timing ratios, foreground ownership, `OBJID_CARET` (Wine's oleacc has none) and
+caret location events (Wine raises none; announce them with `NotifyWinEvent`).
 
 ### project-metrics-ui-live-foreground-contract
 
