@@ -38,6 +38,7 @@ const macRole = require('./fixtures/macos-stage-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const Cask = require(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs'));
+const { minimumOf } = require('../build/release-minimum-system.cjs');
 // The documents name the settled cask (manifest target) before the rename flip
 // reaches the generated names, and the current one after it.
 const appNames = require('#products').manifest.products.app;
@@ -221,11 +222,11 @@ check('bundle names match build_macos_app.sh', () => {
 	assert.ok(BUILD_SCRIPT.includes(`BUNDLE_ID="${Cask.BUNDLE_ID}"`));
 	assert.ok(BUILD_SCRIPT.includes(`APP_PATH="$BUILD_DIR/${Cask.APP_NAME}"`));
 	assert.ok(BUILD_SCRIPT.includes(`ZIP_PATH="$BUILD_DIR/${Cask.ASSET_NAME}"`));
-	const minimum = BUILD_SCRIPT.match(
-		/<key>LSMinimumSystemVersion<\/key>\s*<string>(\d+)\.\d+<\/string>/
+	assert.ok(
+		/<key>LSMinimumSystemVersion<\/key>\s*<string>\$MINIMUM_MACOS<\/string>/.test(BUILD_SCRIPT),
+		'LSMinimumSystemVersion not found'
 	);
-	assert.ok(minimum, 'LSMinimumSystemVersion not found');
-	assert.strictEqual(Cask.MINIMUM_MACOS, MACOS_SYMBOLS[minimum[1]]);
+	assert.strictEqual(Cask.MINIMUM_MACOS, MACOS_SYMBOLS[minimumOf('macos').split('.')[0]]);
 	assert.ok(dev.text.includes(`app "${Cask.APP_NAME}"`));
 	assert.ok(
 		dev.text.includes(`"{{appdir}}/${Cask.APP_NAME}"`),

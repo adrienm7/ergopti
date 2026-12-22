@@ -22,6 +22,8 @@ local function listed(body)
 					return false
 				end,
 				current_version = function() return "0.0.0-dev.140" end,
+				system_version = function() return "11.7.10" end,
+				system_refusal = function() return nil end,
 			},
 			backup = { owner = function() return {
 				latest = function() return nil end,

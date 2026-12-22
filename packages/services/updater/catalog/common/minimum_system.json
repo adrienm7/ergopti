@@ -1,0 +1,9 @@
+{
+	"_comment": "The oldest system each release of the app runs on, and how a release says so. floors is the declaration: the macOS bundle and its Sparkle appcast item read it, and test-minimum-system.cjs pins the declarations a native file must repeat (the Swift compile target, Package.swift, the Homebrew cask, WEBVIEW_MIN_RUNTIME_VERSION). release-minimum-system.cjs writes it into each release's notes as one line, '<label> <name> <version>, <name> <version>', which an installed app reads back from the GitHub API and from the public Atom feed alike, and compares with the running system before it offers or installs that release (_shared/updater/engine/minimum_system.lua, _shared/ui/minimum_system.js, windows/updater/engine/minimum_system.ahk; vectors in minimum_system_vectors.json). The label and the names are read by every version already installed: never rename one. A name an installed version does not know is ignored, and a release without the line is offered as before.",
+	"label": "Minimum system:",
+	"floors": [
+		{ "id": "macos", "name": "macOS", "minimum": "11.0" },
+		{ "id": "webview2", "name": "WebView2", "minimum": "87.0.664.8" },
+		{ "id": "webkitgtk", "name": "WebKitGTK", "minimum": "2.32" }
+	]
+}

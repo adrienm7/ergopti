@@ -58,6 +58,7 @@ local Schedule  = require("updater.engine.schedule")
 local ListCache = require("updater.engine.list_cache")
 local Parser   = require("updater.engine.release_parser")
 local CheckResult = require("updater.engine.check_result")
+local MinimumSystem = require("updater.engine.minimum_system")
 local RateLimit = require("updater.engine.rate_limit")
 local ReleaseSources = require("updater.engine.release_sources")
 local Updater   = require("updater.engine")
@@ -241,6 +242,8 @@ end
 ---   current_version function(): string|nil, installed_channel function(): string|nil
 ---   carries function(chunk): boolean|nil Whether a release object holds a macOS
 ---     archive (default: updater.engine release_carries_platform).
+---   system_refusal function(notes): table|nil Why this Mac cannot run a release
+---     (default: updater.engine system_refusal).
 --- @return table owner
 function M.new(opts)
 	if type(opts) ~= "table" or type(opts.state) ~= "table" or type(opts.save) ~= "function"
@@ -267,6 +270,12 @@ function M.new(opts)
 	if type(carries) ~= "function" then
 		error("the automatic update-check owner needs the platform release predicate", 2)
 	end
+	local system_refusal = opts.system_refusal or Updater.system_refusal
+	if type(system_refusal) ~= "function" then
+		error("the automatic update-check owner needs the minimum-system predicate", 2)
+	end
+	--- Why this Mac cannot run one release object of a list, or nil.
+	local function refusal_of(chunk) return system_refusal(Parser.parse_notes(chunk)) end
 	local owner = {}
 
 	local timer_handle = nil
@@ -360,7 +369,9 @@ function M.new(opts)
 		local kept = {}
 		for index, entry in ipairs(decoded) do
 			kept[index] = { tag_name = entry.tag_name, published_at = entry.published_at,
-				prerelease = entry.prerelease, draft = entry.draft }
+				prerelease = entry.prerelease, draft = entry.draft,
+				-- Of the notes, only what a 304 answered from this copy still needs
+				body = MinimumSystem.line(MinimumSystem.parse(entry.body)) }
 			-- The macOS archives only, so a 304 answered from this copy still
 			-- skips a release published for another OS (read_list's predicate)
 			local archives = {}
@@ -487,23 +498,21 @@ function M.new(opts)
 		local chunks = Parser.split_releases_array(body)
 		local tags = {}
 		for index, chunk in ipairs(chunks) do tags[index] = Parser.parse_tag(chunk) end
-		local best
-		if from_feed == true then
-			best = registry.pick_latest(tags, channel)
-		else
-			local skipped
-			best, skipped = registry.pick_latest_with(tags, channel, function(index)
-				return carries(chunks[index]) == true
-			end)
-			for _, index in ipairs(skipped) do log_skipped(tags[index], channel) end
-		end
+		local current, installed = current_version(), installed_channel()
+		local best, withheld = CheckResult.select(chunks, tags, {
+			registry = registry, channel = channel, current = current, installed = installed,
+			carries = from_feed ~= true and carries or nil, system_refusal = refusal_of,
+			on_skipped = function(names)
+				for _, name in ipairs(names) do log_skipped(name, channel) end
+			end,
+		})
+		if withheld then Logger.info(LOG, "%s", CheckResult.withheld_line(withheld)) end
 		if not best then
 			Logger.info(LOG, "Background check result: no release on channel '%s' yet.", channel)
 			return nil
 		end
 		local tag = tags[best]
-		local current = current_version()
-		if not registry.should_offer(tag, current, channel, installed_channel()) then
+		if not registry.should_offer(tag, current, channel, installed) then
 			Logger.info(LOG, "Background check result: up to date (current %s, latest %s, channel %s).",
 				tostring(current), tag, channel)
 			return nil
@@ -778,11 +787,12 @@ function M.new(opts)
 			local result = CheckResult.classify(body, {
 				registry = Updater.channels(), channel = channel,
 				current = base.current, installed = installed_channel(),
-				carries = from_feed ~= true and carries or nil,
+				carries = from_feed ~= true and carries or nil, system_refusal = refusal_of,
 				on_skipped = function(tags)
 					for _, tag in ipairs(tags) do log_skipped(tag, channel) end
 				end,
 			})
+			if result.withheld then Logger.info(LOG, "%s", CheckResult.withheld_line(result.withheld)) end
 			if request_sequence < published_sequence then
 				answer(result)
 				return
