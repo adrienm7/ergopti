@@ -111,6 +111,9 @@ _HSE_IsCascadeLink(Spec) {
 	; registered hotstring; macOS and Linux do not chain it either.
 	if (Spec.HasOwnProp("IsRepeat") and Spec.IsRepeat)
 		return false
+	; A typographic edit is no hotstring either.
+	if (Spec.HasOwnProp("TransientKind") and Spec.TransientKind == "typography")
+		return false
 	return !Spec.HasOwnProp("OnlyText") or Spec.OnlyText
 }
 

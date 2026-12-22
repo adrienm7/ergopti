@@ -1354,6 +1354,9 @@ HSE_HardReset() {
 _HSE_ForgetFinalOutput(Effect) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_FinalNoOpPending
 		global HSE_PrivateAncestry
+		; The caret has not moved: a quotation around the output stays open.
+		if (!Effect.IsPrivate and IsSet(TypographyLayer_Hold))
+				TypographyLayer_Hold(HSE_Buffer)
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
 		HSE_StartIsWordBoundary := Effect.KnownBoundaryAfter
@@ -1527,7 +1530,8 @@ HSE_ApplyExpansion(Spec, Replacement, EndChar := "", ForceConsumeEndChar := fals
 				; The replacement itself may nevertheless end at a real boundary, so
 				; publish the actual final inserted character rather than the selector.
 				KnownBoundaryAfter: !ClearAll and InsertedText != ""
-						and _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet())
+						and ((Spec.HasOwnProp("OpensWord") and Spec.OpensWord)
+						or _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()))
 		}
 		; Send-key syntax can move the caret, change focus, or emit text that is
 		; intentionally different from the payload (for example '""{Left}'). The

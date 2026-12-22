@@ -191,6 +191,44 @@
 						}
 					}
 				},
+				"typography": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"active": { "type": "boolean" },
+						"apostrophe": { "type": "boolean" },
+						"quotes": { "type": "boolean" },
+						"spaces": { "type": "boolean" },
+						"ellipsis": { "type": "boolean" },
+						"dashes": { "type": "boolean" },
+						"language": {
+							"type": "string",
+							"enum": [
+								"da",
+								"de",
+								"en",
+								"es",
+								"fr",
+								"it",
+								"nl",
+								"no",
+								"pl",
+								"pt",
+								"sv",
+								"tr",
+								"cs",
+								"ru",
+								"uk",
+								"he",
+								"ar",
+								"hi",
+								"zh",
+								"ja",
+								"ko"
+							]
+						}
+					}
+				},
 				"preview_ai_enabled": { "type": "boolean" },
 				"preview_announcements": { "type": "boolean" },
 				"preview_autocorrect_enabled": { "type": "boolean" },

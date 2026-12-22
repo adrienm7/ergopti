@@ -1,0 +1,607 @@
+{
+	"_comment": "Typography while typing (design page typography.md), replayed by the Lua, AutoHotkey and TypeScript engines. `typed` is sent one character at a time to an engine whose buffer keeps the last 256 characters. Three characters are commands: ⏸ a pause (hold the buffer, then empty it at a known start), ⎋ the caret moved elsewhere (empty the buffer at an unknown start), ⌫ Backspace (undoes the edit just made when it is undoable, else deletes one character). `settings` replaces the defaults: French, every kind on. `neutral`: French typing leaves each text as it is. `correct`: so it does with text that already is typographic.",
+	"vectors": [
+		{
+			"name": "the maintainer’s example",
+			"typed": "L'important, c'est le \"détail\"... Non ?",
+			"screen": "L’important, c’est le «\u00a0détail\u00a0»… Non\u202f?"
+		},
+		{
+			"name": "apostrophe between letters",
+			"typed": "aujourd'hui, l'eau d'été",
+			"screen": "aujourd’hui, l’eau d’été"
+		},
+		{
+			"name": "apostrophe stays straight after a digit (feet)",
+			"typed": "un mur de 5' de haut",
+			"screen": "un mur de 5' de haut"
+		},
+		{
+			"name": "apostrophe of a decade",
+			"typed": "les années '70s",
+			"screen": "les années ’70s"
+		},
+		{
+			"name": "leading apostrophe before a letter stays in French",
+			"typed": "'tain, j'ai l'air",
+			"screen": "'tain, j’ai l’air"
+		},
+		{
+			"name": "a straight quotation keeps its closing apostrophe",
+			"typed": "le mot 'chat' et l'autre",
+			"screen": "le mot 'chat' et l’autre"
+		},
+		{
+			"name": "a lone apostrophe",
+			"typed": "un ' seul",
+			"screen": "un ' seul"
+		},
+		{
+			"name": "a foot mark opens no quotation",
+			"typed": "5' de l'eau",
+			"screen": "5' de l’eau"
+		},
+		{
+			"name": "a third level of quotes stays",
+			"typed": "\"un \"deux \"trois",
+			"screen": "«\u00a0un “deux \"trois"
+		},
+		{
+			"name": "a hyphen between spaces",
+			"typed": "un - deux",
+			"screen": "un - deux"
+		},
+		{
+			"name": "English leaves a no-break space alone",
+			"settings": {
+				"language": "en"
+			},
+			"typed": "a\u00a0 b",
+			"screen": "a\u00a0 b"
+		},
+		{
+			"name": "braces opened and closed far from the start",
+			"typed": "mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot { \"a\" } l'eau { \"b\"",
+			"screen": "mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot { \"a\" } l’eau { \"b\""
+		},
+		{
+			"name": "string prefixes stay",
+			"typed": "f'{x}' puis r'\\d' puis l'eau",
+			"screen": "f'{x}' puis r'\\d' puis l’eau"
+		},
+		{
+			"name": "an apostrophe before a brace is taken back",
+			"typed": "l'{x}",
+			"screen": "l'{x}"
+		},
+		{
+			"name": "quotes with the spaces typed by habit",
+			"typed": "Il dit : \" bonjour \" à tous",
+			"screen": "Il dit\u00a0: «\u00a0bonjour\u00a0» à tous"
+		},
+		{
+			"name": "quotes inside quotes",
+			"typed": "un \"mot \"très\" beau\" ici",
+			"screen": "un «\u00a0mot “très” beau\u00a0» ici"
+		},
+		{
+			"name": "a quote after an elision",
+			"typed": "l'\"amour\" fou",
+			"screen": "l’«\u00a0amour\u00a0» fou"
+		},
+		{
+			"name": "a quote in parentheses",
+			"typed": "(le \"mot\") et (\"autre\")",
+			"screen": "(le «\u00a0mot\u00a0») et («\u00a0autre\u00a0»)"
+		},
+		{
+			"name": "a quotation that ends with a sign",
+			"typed": "\"Quoi ?\" dit-il. \"Oui !\"",
+			"screen": "«\u00a0Quoi\u202f?\u00a0» dit-il. «\u00a0Oui\u202f!\u00a0»"
+		},
+		{
+			"name": "inches stay",
+			"typed": "un écran de 27\" neuf",
+			"screen": "un écran de 27\" neuf"
+		},
+		{
+			"name": "a quotation that ends with a number closes",
+			"typed": "\"en 2023\" et",
+			"screen": "«\u00a0en 2023\u00a0» et"
+		},
+		{
+			"name": "a closing quote with nothing open stays, and what follows is still prose",
+			"typed": "mot\" et l'eau \"vive\"",
+			"screen": "mot\" et l’eau «\u00a0vive\u00a0»"
+		},
+		{
+			"name": "two quotes in a row are given back",
+			"typed": "une chaîne \"\" vide",
+			"screen": "une chaîne \"\" vide"
+		},
+		{
+			"name": "a pause keeps the quotation open",
+			"typed": "le \"dét⏸ail\" ici",
+			"screen": "le «\u00a0détail\u00a0» ici"
+		},
+		{
+			"name": "a pause before the sign",
+			"typed": "Tu viens ⏸? Oui",
+			"screen": "Tu viens\u202f? Oui"
+		},
+		{
+			"name": "a sign given back after a pause stays",
+			"typed": "Tu viens ⏸?⌫ Oui ?",
+			"screen": "Tu viens ? Oui\u202f?"
+		},
+		{
+			"name": "a caret moved elsewhere forgets the quotation",
+			"typed": "le \"dét⎋ail\" ici",
+			"screen": "le «\u00a0détail\" ici"
+		},
+		{
+			"name": "a new line starts a new quotation",
+			"typed": "\"un\n\"deux\" fin",
+			"screen": "«\u00a0un\n«\u00a0deux\u00a0» fin"
+		},
+		{
+			"name": "signs after a typed space",
+			"typed": "Oui ! Non ? Si ; et : voilà",
+			"screen": "Oui\u202f! Non\u202f? Si\u202f; et\u00a0: voilà"
+		},
+		{
+			"name": "signs glued to the word",
+			"typed": "Oui! Non? Si; et: voilà",
+			"screen": "Oui\u202f! Non\u202f? Si\u202f; et\u00a0: voilà"
+		},
+		{
+			"name": "a glued colon before a line break",
+			"typed": "La liste:\nun",
+			"screen": "La liste\u00a0:\nun"
+		},
+		{
+			"name": "several signs take one space",
+			"typed": "Quoi ?! Non!!! Si ? ?",
+			"screen": "Quoi\u202f?! Non\u202f!!! Si\u202f? ?"
+		},
+		{
+			"name": "a numbered step",
+			"typed": "étape 1: faire",
+			"screen": "étape 1\u00a0: faire"
+		},
+		{
+			"name": "no space at a line start",
+			"typed": "? oui",
+			"screen": "? oui"
+		},
+		{
+			"name": "smileys",
+			"typed": "salut :) ça va :D non ;) oui :-) ok:) hop :'( fin",
+			"screen": "salut :) ça va :D non ;) oui :-) ok:) hop :'( fin"
+		},
+		{
+			"name": "emoji codes",
+			"typed": "bravo :tada: et :+1: fin",
+			"screen": "bravo :tada: et :+1: fin"
+		},
+		{
+			"name": "times and ratios",
+			"typed": "à 12:30 ou 9:05, format 16:9 et 3:2",
+			"screen": "à 12:30 ou 9:05, format 16:9 et 3:2"
+		},
+		{
+			"name": "a word followed by a port or a member",
+			"typed": "localhost:8080 et std::vector",
+			"screen": "localhost:8080 et std::vector"
+		},
+		{
+			"name": "guillemets typed by the layout",
+			"typed": "le «mot» et « autre » fin",
+			"screen": "le «\u00a0mot\u00a0» et «\u00a0autre\u00a0» fin"
+		},
+		{
+			"name": "a no-break space typed after a guillemet is not doubled",
+			"typed": "«\u00a0mot\u00a0» fin",
+			"screen": "«\u00a0mot\u00a0» fin"
+		},
+		{
+			"name": "a no-break space of either width is accepted before a sign",
+			"typed": "mot\u00a0? mot\u202f: fin",
+			"screen": "mot\u00a0? mot\u202f: fin"
+		},
+		{
+			"name": "ellipsis",
+			"typed": "Bon... et (...) puis [...] fin...",
+			"screen": "Bon… et (…) puis […] fin…"
+		},
+		{
+			"name": "an ellipsis before a sign",
+			"typed": "Vraiment... ?",
+			"screen": "Vraiment…\u202f?"
+		},
+		{
+			"name": "dots that are no ellipsis",
+			"typed": "cd ../.. puis [...liste] et 1...10 et a....b",
+			"screen": "cd ../.. puis [...liste] et 1...10 et a....b"
+		},
+		{
+			"name": "a dash between spaces",
+			"typed": "Il vint -- enfin -- hier",
+			"screen": "Il vint — enfin — hier"
+		},
+		{
+			"name": "a dash that opens a line of dialogue",
+			"typed": "-- Bonjour\n-- Salut",
+			"screen": "— Bonjour\n— Salut"
+		},
+		{
+			"name": "hyphens that are no dash",
+			"typed": "ls --all, i-- , --- et peut-être",
+			"screen": "ls --all, i-- , --- et peut-être"
+		},
+		{
+			"name": "a sign taken back later",
+			"typed": "foo?.bar et a !== b",
+			"screen": "foo?.bar et a !== b"
+		},
+		{
+			"name": "Backspace gives the apostrophe back and the place is left alone",
+			"typed": "l'⌫eau l'air",
+			"screen": "l'eau l’air"
+		},
+		{
+			"name": "the same character typed again there stays",
+			"typed": "l'⌫⌫'eau",
+			"screen": "l'eau"
+		},
+		{
+			"name": "a place given back far into the text stays too",
+			"typed": "un texte assez long pour ce test, l'⌫⌫'eau et l'air",
+			"screen": "un texte assez long pour ce test, l'eau et l’air"
+		},
+		{
+			"name": "Backspace gives a space back",
+			"typed": "Non ?⌫ Oui ?",
+			"screen": "Non ? Oui\u202f?"
+		},
+		{
+			"name": "a glued sign given back is not converted by its space",
+			"typed": "Non?⌫ Oui",
+			"screen": "Non? Oui"
+		},
+		{
+			"name": "a quote given back keeps the closing one straight",
+			"typed": "le \"⌫mot\" et \"a\"",
+			"screen": "le \"mot\" et \"a\""
+		},
+		{
+			"name": "an ellipsis given back",
+			"typed": "Bon...⌫ et",
+			"screen": "Bon... et"
+		},
+		{
+			"name": "inline code",
+			"typed": "la commande `echo \"a\" ; l'x` et l'eau",
+			"screen": "la commande `echo \"a\" ; l'x` et l'eau"
+		},
+		{
+			"name": "a fenced block",
+			"typed": "```\nx = \"a\" ; y\n```\nl'eau ?",
+			"screen": "```\nx = \"a\" ; y\n```\nl’eau\u202f?"
+		},
+		{
+			"name": "a call",
+			"typed": "print(\"a: b\") puis l'eau",
+			"screen": "print(\"a: b\") puis l’eau"
+		},
+		{
+			"name": "a command option",
+			"typed": "git commit -m \"fix: l'x\" fin",
+			"screen": "git commit -m \"fix: l'x\" fin"
+		},
+		{
+			"name": "a formula",
+			"typed": "=SI(A1=\"x\" ; \"oui\" ; \"non\")",
+			"screen": "=SI(A1=\"x\" ; \"oui\" ; \"non\")"
+		},
+		{
+			"name": "English quotes, apostrophes and dashes",
+			"settings": {
+				"language": "en"
+			},
+			"typed": "It's \"fine\" -- really... isn't it? \"Yes: 'ok' and '70s\"",
+			"screen": "It’s “fine” — really… isn’t it? “Yes: ‘ok’ and ’70s”"
+		},
+		{
+			"name": "English takes no space before a sign",
+			"settings": {
+				"language": "en"
+			},
+			"typed": "Wait ! Why ? This: that ; end",
+			"screen": "Wait ! Why ? This: that ; end"
+		},
+		{
+			"name": "German quotes, their nesting and the dash",
+			"settings": {
+				"language": "de"
+			},
+			"typed": "Er sagte \"das ist \"toll\" -- oder\" ja",
+			"screen": "Er sagte „das ist ‚toll‘ – oder“ ja"
+		},
+		{
+			"name": "German quotes around signs and commas",
+			"settings": {
+				"language": "de"
+			},
+			"typed": "\"Ja\", \"nein\"! (\"doch\")",
+			"screen": "„Ja“, „nein“! („doch“)"
+		},
+		{
+			"name": "a German quotation longer than the context still closes",
+			"settings": {
+				"language": "de"
+			},
+			"typed": "\"Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Ende\" und \"so\"",
+			"screen": "„Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Wort Ende“ und „so“"
+		},
+		{
+			"name": "single quotes left straight end inside a quotation",
+			"settings": {
+				"language": "de"
+			},
+			"typed": "\"Er sagt 'ja'\" und",
+			"screen": "„Er sagt 'ja'“ und"
+		},
+		{
+			"name": "Spanish quotes after an opening question mark",
+			"settings": {
+				"language": "es"
+			},
+			"typed": "¿\"Qué\"? Dijo \"un \"sí\" claro\"",
+			"screen": "¿«Qué»? Dijo «un “sí” claro»"
+		},
+		{
+			"name": "Russian quotes and their nesting",
+			"settings": {
+				"language": "ru"
+			},
+			"typed": "ООО \"Компания \"Ромашка\"\" здесь",
+			"screen": "ООО «Компания „Ромашка“» здесь"
+		},
+		{
+			"name": "the Ukrainian apostrophe",
+			"settings": {
+				"language": "uk"
+			},
+			"typed": "п'ять \"слів\"",
+			"screen": "п’ять «слів»"
+		},
+		{
+			"name": "Polish quotes and their nesting",
+			"settings": {
+				"language": "pl"
+			},
+			"typed": "\"jeden \"dwa\" trzy\"",
+			"screen": "„jeden «dwa» trzy”"
+		},
+		{
+			"name": "one Swedish mark opens and closes",
+			"settings": {
+				"language": "sv"
+			},
+			"typed": "\"ja\" och \"nej\" -- 'sen 27\" bred",
+			"screen": "”ja” och ”nej” – ’sen 27\" bred"
+		},
+		{
+			"name": "a Swedish quotation longer than the context still closes",
+			"settings": {
+				"language": "sv"
+			},
+			"typed": "\"ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord slut\" och \"ja\"",
+			"screen": "”ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord ord slut” och ”ja”"
+		},
+		{
+			"name": "Dutch leading apostrophes",
+			"settings": {
+				"language": "nl"
+			},
+			"typed": "'s Avonds is 't \"stil\"",
+			"screen": "’s Avonds is ’t “stil”"
+		},
+		{
+			"name": "Turkish suffixes and single quotes",
+			"settings": {
+				"language": "tr"
+			},
+			"typed": "Ankara'da 'abc' ve \"evet\"",
+			"screen": "Ankara’da ‘abc’ ve “evet”"
+		},
+		{
+			"name": "a Hebrew acronym keeps its mark",
+			"settings": {
+				"language": "he"
+			},
+			"typed": "צה\"ל בא",
+			"screen": "צה\"ל בא"
+		},
+		{
+			"name": "a Hebrew acronym inside a quotation does not close it",
+			"settings": {
+				"language": "he"
+			},
+			"typed": "הוא \"גר בת\"א היום\" שם",
+			"screen": "הוא ”גר בת\"א היום” שם"
+		},
+		{
+			"name": "Arabic quotes",
+			"settings": {
+				"language": "ar"
+			},
+			"typed": "قال: \"نعم، شكراً\" ثم \"لا؟\"",
+			"screen": "قال: «نعم، شكراً» ثم «لا؟»"
+		},
+		{
+			"name": "Hindi quotes after a full stop of its own",
+			"settings": {
+				"language": "hi"
+			},
+			"typed": "\"हाँ।\" वह",
+			"screen": "“हाँ।” वह"
+		},
+		{
+			"name": "Chinese quotes without spaces",
+			"settings": {
+				"language": "zh"
+			},
+			"typed": "他说\"你好。\"她说\"好\"吗",
+			"screen": "他说“你好。”她说“好”吗"
+		},
+		{
+			"name": "Japanese quotes without spaces",
+			"settings": {
+				"language": "ja"
+			},
+			"typed": "「あ」と\"はい\"。\"いいえ\"",
+			"screen": "「あ」と「はい」。「いいえ」"
+		},
+		{
+			"name": "a Korean particle follows the closing quote",
+			"settings": {
+				"language": "ko"
+			},
+			"typed": "\"안녕\"이라고 \"네\"",
+			"screen": "“안녕”이라고 “네”"
+		},
+		{
+			"name": "no language but French spaces a sign",
+			"settings": {
+				"language": "it"
+			},
+			"typed": "Sì! No? Così: ecco",
+			"screen": "Sì! No? Così: ecco"
+		},
+		{
+			"name": "only the apostrophe",
+			"settings": {
+				"apostrophe": true,
+				"quotes": false,
+				"spaces": false,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "L'eau \"vive\" ? Oui... -- non",
+			"screen": "L’eau \"vive\" ? Oui... -- non"
+		},
+		{
+			"name": "an apostrophe inside quotes that are switched off",
+			"settings": {
+				"apostrophe": true,
+				"quotes": false,
+				"spaces": false,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "il dit \"l'eau\"",
+			"screen": "il dit \"l’eau\""
+		},
+		{
+			"name": "only the quotes keep their own spaces",
+			"settings": {
+				"apostrophe": false,
+				"quotes": true,
+				"spaces": false,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "L'eau \" vive \" ?",
+			"screen": "L'eau «\u00a0vive\u00a0» ?"
+		},
+		{
+			"name": "only the spaces",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": true,
+				"ellipsis": false,
+				"dashes": false
+			},
+			"typed": "L'eau \"vive\" ? Oui...",
+			"screen": "L'eau \"vive\"\u202f? Oui..."
+		},
+		{
+			"name": "only the ellipsis",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": false,
+				"ellipsis": true,
+				"dashes": false
+			},
+			"typed": "L'eau ? Oui...",
+			"screen": "L'eau ? Oui…"
+		},
+		{
+			"name": "only the dashes",
+			"settings": {
+				"apostrophe": false,
+				"quotes": false,
+				"spaces": false,
+				"ellipsis": false,
+				"dashes": true
+			},
+			"typed": "L'eau ? -- Oui...",
+			"screen": "L'eau ? — Oui..."
+		},
+		{
+			"name": "a quotation longer than the context still closes",
+			"typed": "Il lut \"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot fin\" puis l'eau",
+			"screen": "Il lut «\u00a0mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot fin\u00a0» puis l’eau"
+		},
+		{
+			"name": "braces opened before what the context holds",
+			"typed": "{ mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \"a\": l'x }\nl'eau",
+			"screen": "{ mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \"a\": l'x }\nl’eau"
+		}
+	],
+	"neutral": [
+		"https://exemple.fr/page?q=a&b=c;d!e",
+		"voir http://localhost:3000/a?b fin",
+		"ftp://x.fr:21/ et mailto:a@b.fr",
+		"www.exemple.fr?x=1",
+		"jean.dupont@exemple.fr; marie@x.org:",
+		"le 12:30, 23:59:59 et 9:05",
+		"fe80::1ff:fe23:4567:890a et ::1 et 2001:db8::",
+		"C:\\Users\\moi et D:",
+		"{\"a\": \"b\", \"c\": [\"d\", 'e'], \"f\": {\"g\": null}}",
+		"{\n\t\"nom\": \"l'eau\",\n\t\"liste\": [\"a\", \"b\"],\n\t\"vrai\": true\n}",
+		"[\"a\", \"b\", \"c\"]",
+		"const x = a ? \"b\" : 'c'; // l'x",
+		"if (a != b && c) { return \"x\"; }",
+		"print(\"l'eau : a ?\")",
+		"for (;;) { i--; }",
+		"x = f'{y}' if z else r'\\d'",
+		"$env:PATH; $(ls \"a b\")",
+		"<a href=\"x\">l'eau ?</a>",
+		"SELECT * FROM t WHERE a = 'b';",
+		"arr.map((x) => x[\"y\"] ?? \"z\");",
+		"npm run test --watch",
+		"std::cout << \"a\" << std::endl;",
+		"&nbsp; &amp; &quot;",
+		"../../a.txt et ./b",
+		":tada: :+1: :smile:",
+		":) ;) :D :p :-( :'( ^^ <3",
+		"foo.bar?.baz!.qux",
+		"a:hover{color:red;content:\"x\"}",
+		"5'11\" et 27\"",
+		"f(...args) et [...a, ...b]"
+	],
+	"correct": [
+		"L’important, c’est le «\u00a0détail\u00a0»… Non\u202f?",
+		"Il dit\u00a0: «\u00a0Un “mot” ici\u202f!\u00a0»\u202f; puis il partit.",
+		"— Bonjour\u202f! dit-elle.\n— Salut… Ça va\u202f?",
+		"Les années ’70s — enfin — finies.",
+		"«\u00a0Quoi\u202f?!\u00a0» [sic]",
+		"Rendez-vous à 12:30\u202f; code\u00a0: A1.",
+		"Prix\u00a0: 12\u00a0€ (soit 5\u202f%)…"
+	]
+}

@@ -1060,8 +1060,16 @@
 			"repro": "npm run test:hotstring-palette-limits-single-source"
 		},
 		{
+			"id": "onboarding-typography-page",
+			"ordinal": 898,
+			"name": "the first-run wizard offers typography while typing after the hotstrings on every platform, off until one click, with an example that follows the chosen rules and rules that start from the wizard's language",
+			"cmd": "node",
+			"args": ["tools/test/test-onboarding-typography-page.cjs"],
+			"repro": "npm run test:onboarding-typography-page"
+		},
+		{
 			"id": "onboarding-practice-step",
-			"ordinal": 900,
+			"ordinal": 901,
 			"name": "the first-run wizard closes on one shipped hotstring to type when the answers turn it on, with the chosen magic key, never blocks Finish, saves nothing and says its result in words, on every platform and in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-practice-step.cjs"],

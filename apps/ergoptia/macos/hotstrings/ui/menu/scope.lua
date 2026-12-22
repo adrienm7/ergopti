@@ -43,6 +43,7 @@ local ConfigSchema = require("hotstrings.engine.catalogue.config_schema")
 local Logger = require("core.logger.engine.logger")
 local TableUtil = require("core.text.engine.table_util")
 local Conflicts = require("hotstrings.engine.language_conflicts")
+local TypographySettings = require("hotstrings.engine.dynamic.typography.typography_settings")
 
 local LOG = "menu.hotstrings_scope"
 
@@ -93,6 +94,10 @@ local OWNERS = {
 	{ key = "dictionary_languages", dictionary = "languages" },
 	{ key = "dictionary_disabled_apps", dictionary = require("settings.engine.keys").LEAF.DISABLED_APPS },
 }
+-- « Typographie à la frappe »: published together too.
+for _, name in ipairs(TypographySettings.LEAVES) do
+	OWNERS[#OWNERS + 1] = { key = TypographySettings.field(name), typography = true }
+end
 local OWNER = {}
 for _, owner in ipairs(OWNERS) do OWNER[owner.key] = owner end
 
@@ -159,7 +164,9 @@ function M.new(options)
 		"enable_group", "set_delay" }) do
 		assert(type(keymap[name]) == "function", "hotstrings scope keymap port missing: " .. name)
 	end
-	assert(type(keymap.set_dictionary_settings) == "function", "hotstrings scope keymap port missing: set_dictionary_settings")
+	for _, name in ipairs({ "set_dictionary_settings", "set_typography_settings" }) do
+		assert(type(keymap[name]) == "function", "hotstrings scope keymap port missing: " .. name)
+	end
 	for _, name in ipairs({ "get_terminator_defs", "is_terminator_enabled", "set_terminators_enabled" }) do
 		assert(type(keymap[name]) == "function", "hotstrings scope delimiter port missing: " .. name)
 	end
@@ -330,7 +337,7 @@ function M.new(options)
 		end
 		-- A disabled entry is skipped when its group loads, so a group whose
 		-- entries change state loads again once the new list is published.
-		local language_changed, dictionary_changed, reload = false, false, {}
+		local language_changed, dictionary_changed, typography_changed, reload = false, false, false, {}
 		local DISABLED = require("settings.engine.keys").LEAF.DISABLED_ENTRIES
 		if values[DISABLED] ~= nil then
 			local before, after, groups = {}, {}, {}
@@ -346,7 +353,11 @@ function M.new(options)
 				state[owner.key] = clone(values[owner.key])
 				if owner.language then language_changed = true end
 				if owner.dictionary then dictionary_changed = true end
+				if owner.typography then typography_changed = true end
 			end
+		end
+		if typography_changed and keymap.set_typography_settings(TypographySettings.of_state(state)) ~= true then
+			return false
 		end
 		if dictionary_changed then
 			local dictionary = {}

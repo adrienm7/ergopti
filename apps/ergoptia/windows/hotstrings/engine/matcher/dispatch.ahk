@@ -390,8 +390,8 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 		InsertedText: InsertedText,
 		EndCharEmitted: Owner["EndCharPart"] != "",
 		EndCharText: ClearAll ? "" : Owner["EndCharPart"],
-		KnownBoundaryAfter: !ClearAll && InsertedText != ""
-			&& _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet())
+		KnownBoundaryAfter: !ClearAll && InsertedText != "" && (Owner.Get("OpensWord", false)
+			|| _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()))
 	}
 	BufferCritical := Critical("On")
 	PreviousBuffer := HSE_Buffer
@@ -903,8 +903,8 @@ _HSE_CommitNotepadOwner(Owner) {
 	Effect := { IsPrivate: Owner["IsPrivate"], ClearAll: false, DeleteFromEnd: Owner["EraseUnits"],
 		InsertedText: InsertedText, EndCharEmitted: Owner["EndCharPart"] != "",
 		EndCharText: Owner["EndCharPart"],
-		KnownBoundaryAfter: InsertedText != ""
-			&& _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()) }
+		KnownBoundaryAfter: InsertedText != "" && (Owner.Get("OpensWord", false)
+			|| _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet())) }
 	PreviousBuffer := HSE_Buffer
 	PreviousAncestry := HSE_PrivateAncestry
 	PreviousBoundary := HSE_StartIsWordBoundary
@@ -1770,6 +1770,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					DeferredOwner := _HSE_NewNotepadOwner(Spec, Replacement,
 						EndCharPart, EraseUnits, BSCount, OutputHost, SyntheticOwner, DispatchState)
 					DeferredOwner["OutputIsFinal"] := OutputIsFinal
+					DeferredOwner["OpensWord"] := Spec.HasOwnProp("OpensWord") && Spec.OpensWord
 					DeferredOwner["UndoTriggerUnits"] := _HSE_UndoTriggerUnits(Spec, CascadeUnits)
 					TerminalOwnershipTransferred := true
 					return _HSE_BeginOwnedNotepadTransaction(DeferredOwner, NativeSendFn?)
@@ -1805,6 +1806,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									"EndCharPart", EndCharPart,
 									"OnlyText", OnlyText,
 									"OutputIsFinal", OutputIsFinal,
+									"OpensWord", Spec.HasOwnProp("OpensWord") && Spec.OpensWord,
 									"UndoTriggerUnits", _HSE_UndoTriggerUnits(Spec, CascadeUnits),
 									"DelayMs", TerminalDelayMs,
 									"EmitFn", EmitFn,
@@ -2006,6 +2008,8 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 _HSE_UndoTriggerUnits(Spec, CascadeUnits) {
 		if HasMethod(Spec.Replacement) or Spec.HasOwnProp("UserCodeGeneration")
 				return 0
+		if (Spec.HasOwnProp("KeepsUndo") and !Spec.KeepsUndo)
+				return 0
 		return Spec.Length + CascadeUnits
 }
 
@@ -2203,6 +2207,8 @@ _HSE_ApplyRestoredBuffer(Undo) {
 				HSE_FinalNoOpPending := false
 				_HSE_TrimBufferToCapacity()
 				_PrefixSetBuffer(_PrefixWordTail(HSE_Buffer))
+				if IsSet(TypographyLayer_Undone)
+						TypographyLayer_Undone(Undo.Restored)
 		} finally Critical(PreviousCritical)
 		; The restored characters are the last ones sent, stamped now: the time
 		; gate of a trigger typed again (« ★ » after « adn ») measures from them,

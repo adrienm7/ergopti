@@ -867,6 +867,7 @@ const OPENS_SUBMENU = {
 	],
 	hotstrings_params: 'hotstrings_params_group',
 	hotstrings_dictionary: 'hotstrings_dictionary_group',
+	hotstrings_typography: 'hotstrings_typography_group',
 	word_expanders: [
 		'word_expanders_menu',
 		{
@@ -5722,7 +5723,9 @@ if (unreasoned.length < UNREASONED_BASELINE) {
 // renders its two switches and its language list through the shared renderer.
 // hs 26 → 27, linux 26 → 27: the « Raccourcis personnels » submenu
 // (personal_shortcuts_group) renders its part switches through the shared renderer.
-const RENDERED_THROUGH_SHARED = { hs: 27, linux: 27 };
+// hs 27 → 28, linux 27 → 28: the « Typographie » group (hotstrings_typography_group)
+// renders its switches and its language list through the shared renderer.
+const RENDERED_THROUGH_SHARED = { hs: 28, linux: 28 };
 
 const DRIVER_ROOTS = {
 	hs: path.join(SP, 'macos'),
