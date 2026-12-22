@@ -4,7 +4,8 @@
 --- MODULE: Selected Text for a New Hotstring (Linux)
 --- DESCRIPTION:
 --- Reads the text selected in the focused application when the shortcut that
---- opens the personal editor is pressed, before the editor takes the focus.
+--- opens the personal editor is pressed, before the editor takes the focus; with
+--- nothing selected, the word at the caret.
 ---
 --- FEATURES & RATIONALE:
 --- 1. No keystroke is sent. The application publishes the selection as PRIMARY,
@@ -16,8 +17,10 @@
 ---    agrees with it, or, when the field cannot answer, when the X server says
 ---    the focused application published it. A Wayland compositor does not say
 ---    who did: the answer is then « nothing selected ».
---- 3. A password field, or one whose verdict is unknown, is never read.
---- 4. The text never reaches the log.
+--- 3. The word at the caret is read only through accessibility, in the same
+---    answer that says nothing is selected.
+--- 4. A password field, or one whose verdict is unknown, is never read.
+--- 5. The text never reaches the log.
 --- ==============================================================================
 
 local M = {}
@@ -87,7 +90,7 @@ end
 -- ================================
 
 --- Binds the daemon's selection owner and field identity.
---- @param daemon table { read = fn(focus, authorized, callback), cancel = fn(),
+--- @param daemon table { read = fn(focus, authorized, callback, context_chars), cancel = fn(),
 ---   focus_id = fn() -> string|nil, blocks_text = fn() -> boolean,
 ---   clipboard = { has_primary_reader, read_primary }, owns_primary = fn() -> boolean,
 ---   after = fn(seconds, fn) }
@@ -102,22 +105,21 @@ end
 
 --- Reads the selected text. Every failure is « nothing selected »: the editor
 --- opens as it always did.
---- @param done function fn(text|nil, too_long|nil), called exactly once.
+--- @param done function fn(text|nil, too_long|nil, source|nil), called exactly once.
 function M.capture(done)
 	if _daemon == nil or _daemon.blocks_text() ~= false then return done(nil) end
 	local published = nil
 	if _daemon.clipboard.has_primary_reader() then
 		local ok, text = _daemon.clipboard.read_primary()
-		-- An application that has a selection publishes it: nothing to ask the field.
-		if not ok or not text:find("%S") then return done(nil) end
-		published = text
+		if ok and text:find("%S") then published = text end
 	end
 
-	local receive, is_waiting = SelectedText.receiver({
+	local receive, is_waiting, receive_word = SelectedText.receiver({
 		max_chars = Timings.count("hotstrings", "editor_selection_max_chars"), length = Utf8.len, done = done,
 		report = function(outcome, how) Logger.debug(LOG, "Selection for a new hotstring: %s (%s).", outcome, how) end,
 	})
-	local function answer(accessible, reason)
+	local function answer(accessible, reason, around)
+		if around then return receive_word(around, "caret") end
 		local text, too_long = choose(published, accessible, reason)
 		receive(text, reason or "read", too_long)
 	end
@@ -129,9 +131,9 @@ function M.capture(done)
 		answer(nil, "timeout")
 		_daemon.cancel()
 	end)
-	_daemon.read(focus, is_waiting, function(ok, text, reason)
-		if is_waiting() then answer(ok and text or nil, reason) end
-	end)
+	_daemon.read(focus, is_waiting, function(ok, text, reason, _, around)
+		if is_waiting() then answer(ok and text or nil, reason, around) end
+	end, Timings.count("hotstrings", "editor_caret_context_chars"))
 end
 
 return M

@@ -4,7 +4,8 @@
 ; MODULE: Shortcut of the Hotstring Editor Tests (Windows)
 ; DESCRIPTION:
 ; The shortcut open_hotstrings_editor, pressed while a text is selected, opens
-; the editor on a new hotstring with all of that text. With nothing selected, in
+; the editor on a new hotstring with all of that text; else with the word at the
+; caret, and a field that says it holds no selection is not copied from. In
 ; a password field, a terminal or the editor itself, and when the copy never
 ; answers, it toggles the window as before. A capture asked to wait less gives up
 ; at that time.
@@ -14,7 +15,7 @@
 
 ; Presses the shortcut in one state of the desktop.
 ; @param {Object} Desktop InEditor, MayCopy, Secure (verdicts still withheld), Started, Text ("" nothing
-;   is selected, 0 no answer).
+;   is selected, 0 no answer), Field (what UI Automation says; absent: the worker is not ready).
 ; @returns {Object} Toggled, Opened (the intents), Captures, Waits, Timeout.
 _HSEST_Press(Desktop) {
 	Seen := { Toggled: 0, Opened: [], Captures: 0, Waits: [], Timeout: 0 }
@@ -38,6 +39,7 @@ _HSEST_Press(Desktop) {
 		"in_editor", () => Desktop.HasOwnProp("InEditor") && Desktop.InEditor,
 		"may_copy", () => !Desktop.HasOwnProp("MayCopy") || Desktop.MayCopy,
 		"secure", () => (State.Withheld -= 1) >= 0,
+		"field", (Answer, Ms) => Desktop.HasOwnProp("Field") ? (Seen.Asked := Ms, Answer.Call(Desktop.Field), true) : false,
 		"capture", Capture,
 		"arm", Arm,
 		"open", (IntentJs) => Seen.Opened.Push(JsonParse(IntentJs))))
@@ -80,6 +82,25 @@ _HSEST_NeverRead() {
 	AssertEqual(1, Late.Opened.Length, "a verdict that comes a moment later is waited for")
 }
 Test("editor shortcut: a password field, a terminal and the editor are never read", _HSEST_NeverRead)
+
+_HSEST_Field(Before, After) => Map("selected", false, "before", Before, "after", After, "cut_before", false, "cut_after", false)
+
+_HSEST_Word() {
+	Seen := _HSEST_Press({ Text: "the whole line", Field: _HSEST_Field("vu aujourd’", "hui.") })
+	AssertEqual("aujourd’hui", Seen.Opened[1]["output"])
+	AssertEqual("word", Seen.Opened[1]["source"])
+	AssertEqual(0, Seen.Captures, "no copy when nothing is selected")
+	AssertEqual(TimingsGet("hotstrings", "editor_selection_timeout_ms"), Seen.Asked)
+	_HSEST_AssertToggled(_HSEST_Press({ Text: "the whole line", Field: _HSEST_Field("the ", " fox") }), 0, "between two spaces")
+	; An empty field is not believed, and an application may not say.
+	for Field in [_HSEST_Field("", ""), Map("selected", true), 0] {
+		Seen := _HSEST_Press({ Text: "selected", Field: Field })
+		AssertEqual("selected", Seen.Opened[1]["output"])
+		AssertEqual("selection", Seen.Opened[1]["source"])
+	}
+	_HSEST_AssertToggled(_HSEST_Press({ Text: "", Field: 0 }), 1, "nothing to read")
+}
+Test("editor shortcut: with nothing selected the word at the caret opens a new hotstring", _HSEST_Word)
 
 _HSEST_Limit() {
 	Limit := TimingsGet("hotstrings", "editor_selection_max_chars")

@@ -308,6 +308,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/scope/scope.ahk
 #Include ../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
 #Include ../hotstrings/engine/catalogue/scope.ahk
+#Include ../hotstrings/engine/catalogue/caret_word.ahk
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk
@@ -1014,6 +1015,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/emulation/test_quick_picker.ahk
 #Include unit/hotstrings/ui/test_hotstring_palette.ahk
 #Include unit/hotstrings/ui/test_hotstring_editor_shortcut.ahk
+#Include unit/hotstrings/engine/catalogue/test_caret_word.ahk
 #Include unit/layouts/engine/registry/test_composer_host.ahk
 #Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
 #Include unit/layouts/engine/registry/test_composer_check.ahk

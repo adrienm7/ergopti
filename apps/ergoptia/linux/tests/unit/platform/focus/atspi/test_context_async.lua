@@ -23,8 +23,8 @@ local function fixture(body, selection_mode)
 		local field = { bus = ":1.7", path = "/field/A", role = 61 }
 		state.field = field
 		local start = selection_mode and focus.start_selection_capture or focus.start_context_capture
-		start(field, { owner = "generation:1", authorized = function() return true end }, function(context, reason)
-			state.deliveries, state.context, state.reason = state.deliveries + 1, context, reason
+		start(field, { owner = "generation:1", authorized = function() return true end }, function(context, reason, around)
+			state.deliveries, state.context, state.reason, state.around = state.deliveries + 1, context, reason, around
 		end)
 		function state.frame(receipt)
 			return "CONTEXT:" .. Json.encode({ field = receipt or field,
@@ -111,6 +111,17 @@ helpers.describe("owned asynchronous AT-SPI selected-range protocol", function()
 					helpers.assert_eq(state.reason or false, path == "/field/A" and expected or false, reason .. path)
 				end, true)
 			end
+		end
+	end)
+	helpers.it("hands over the text at the caret only as a well-formed answer of the field", function()
+		local around = { before = "one", after = "two", cut_before = true, cut_after = false }
+		for _, case in ipairs({ { around, true }, { { before = "one" }, false }, { "one", false } }) do
+			fixture(function(state)
+				state.options.on_output("SELECTION:" .. Json.encode({ field = state.field, reason = "no_selection", around = case[1] }), "stdout")
+				state.callback({ ok = true })
+				helpers.assert_eq(state.reason, "no_selection")
+				helpers.assert_eq(state.around, case[2] and around or nil)
+			end, true)
 		end
 	end)
 	helpers.it("ai-pass2-span refuses missing malformed foreign-field and invalid-range native replies", function()

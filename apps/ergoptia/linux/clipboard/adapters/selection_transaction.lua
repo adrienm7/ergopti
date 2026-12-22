@@ -15,6 +15,14 @@ local Clock = require("core.logger.engine.monotonic")
 local Logger = require("core.logger.engine.shim")
 local Utf8 = require("core.lifecycle.engine.compat.utf8")
 
+--- Whether a helper's answer holds text of the field, which only a still current
+--- destination may receive.
+--- @param answer table|nil { snapshot, reason, around }
+--- @return boolean
+local function carries_text(answer)
+	return answer ~= nil and (answer.snapshot ~= nil or answer.around ~= nil)
+end
+
 --- Creates one explicit-action selection owner without loading native libraries.
 --- @param options table Live focus, privacy and capture_text_owner callbacks.
 --- @return table owner
@@ -46,7 +54,7 @@ function M.new(options)
 	end
 
 	local function retire(request)
-		request.revoked, request.snapshot = true, nil
+		request.revoked, request.answer = true, nil
 		local operation = request.operation
 		if type(operation) == "table" and type(operation.cancel) == "function" then pcall(operation.cancel, operation) end
 		if request.inconclusive then return false end
@@ -54,7 +62,7 @@ function M.new(options)
 		return false
 	end
 
-	local function capture(focus, authorized, callback, write, span)
+	local function capture(focus, authorized, callback, write, span, context_chars)
 		if active or (writing and writing ~= write) or stopped then callback(nil); return false end
 		local request = { revoked = false, dispatching = true }
 		active = request
@@ -75,20 +83,21 @@ function M.new(options)
 			if request.dispatching or request.inconclusive or request.completed or not settled(request) then return end
 			request.completed = true
 			local current = not request.revoked and Clock.now_ms() <= deadline
-			local snapshot = current and request.snapshot or nil
-			request.snapshot = nil
-			if snapshot and (not admitted(focus, authorized) or not authorized_request()) then snapshot = nil end
+			local answer = current and request.answer or nil
+			request.answer = nil
+			if carries_text(answer) and (not admitted(focus, authorized) or not authorized_request()) then answer = nil end
 			if active == request then active = nil end
-			callback(snapshot, not snapshot and current and request.reason or nil)
+			answer = answer or {}
+			callback(answer.snapshot, answer.reason, answer.around)
 		end
 		local ok, operation = pcall(Atspi.start_selection_capture, {
 			bus = field.native_bus_name, path = field.native_object_path, role = field.role,
-		}, { owner = native_owner, authorized = authorized_request, span = span,
-			timeout_ms = deadline - Clock.now_ms() }, function(snapshot, reason)
-			if authorized_request() then request.snapshot, request.reason = snapshot, reason end
+		}, { owner = native_owner, authorized = authorized_request, span = span, context_chars = context_chars,
+			timeout_ms = deadline - Clock.now_ms() }, function(snapshot, reason, around)
+			if authorized_request() then request.answer = { snapshot = snapshot, reason = reason, around = around } end
 		end)
 		if not ok then
-			request.inconclusive, request.revoked, request.snapshot = true, true, nil
+			request.inconclusive, request.revoked, request.answer = true, true, nil
 			Logger.error("clipboard.adapters.selection_transaction", "Selection dispatch threw; native ownership remains inconclusive.")
 			return false
 		end
@@ -216,16 +225,18 @@ function M.new(options)
 	--- Starts a read; accepted dispatch is not a completed native observation.
 	--- @param focus string Exact admitted native field token.
 	--- @param authorized function Originating action remains current.
-	--- @param callback function Receives success, text, reason and opaque receipt.
+	--- @param callback function Receives success, text, reason, opaque receipt and, when
+	---   nothing is selected and `context_chars` asks for it, the text at the caret.
+	--- @param context_chars number|nil How much text to read on each side of the caret.
 	--- @return boolean accepted Workflow accepted; completion requires callback.
-	function owner.read(focus, authorized, callback)
+	function owner.read(focus, authorized, callback, context_chars)
 		assert(type(callback) == "function", "selection read callback required")
-		return capture(focus, authorized, function(snapshot, reason)
-			if not snapshot then callback(false, "", reason or "selection_unavailable"); return end
+		return capture(focus, authorized, function(snapshot, reason, around)
+			if not snapshot then callback(false, "", reason or "selection_unavailable", nil, around); return end
 			local receipt = {}
 			receipts[receipt] = { focus = focus, snapshot = snapshot }
 			callback(true, snapshot.text, nil, receipt)
-		end)
+		end, nil, nil, context_chars)
 	end
 
 	--- Revokes range and write authority while retaining physical cleanup ownership.

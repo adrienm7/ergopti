@@ -880,6 +880,7 @@ GetSelectionAsync(OnReady, Ports := 0) {
 				"expected_change", 0,
 				"timer", 0,
 				"timeout_ms", Ports.Get("timeout_ms", 0),
+				"is_selection", Ports.Get("is_selection", 0),
 				"starting", true,
 				"mutated", false
 		)
@@ -1096,7 +1097,7 @@ _SelectionCaptureReadReady(Job, ReadFn := 0, SequenceFn := 0,
 				return true
 		}
 		Job["owned_sequence"] := Sequence
-		try Text := ReadFn.Call()
+		try Text := Job.Get("is_selection", 0) && !Job["is_selection"].Call() ? "" : ReadFn.Call()
 		catch as Err {
 				try LoggerWarn("hotstring_engine", "Selection clipboard read failed: {1}.", Err.Message)
 				; A failed getter must not retain its repeating timer forever.

@@ -1570,6 +1570,43 @@ CB_OpenClipboardWithin(Hwnd, OnRefused := 0) {
 	}
 }
 
+; Whether a named clipboard format holds a UTF-16 text, such as a field an
+; application writes in its own format beside the text. The format may hold
+; binary data: each run between two zero characters is searched.
+; @param {String} Name The registered format name.
+; @param {String} Needle
+; @returns {Boolean} False too when the format is absent or cannot be read.
+CB_FormatContains(Name, Needle) {
+	PreviousCritical := Critical("On")
+	Opened := false, Handle := 0, Pointer := 0
+	try {
+		Format := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
+		if !Format || !DllCall("User32\IsClipboardFormatAvailable", "UInt", Format, "Int")
+			return false
+		Opened := CB_OpenClipboardWithin(A_ScriptHwnd)
+		if !Opened
+			return false
+		Handle := DllCall("User32\GetClipboardData", "UInt", Format, "Ptr")
+		Pointer := Handle ? DllCall("Kernel32\GlobalLock", "Ptr", Handle, "Ptr") : 0
+		if !Pointer
+			return false
+		Units := DllCall("Kernel32\GlobalSize", "Ptr", Handle, "UPtr") // 2, At := 0
+		while At < Units {
+			Run := StrGet(Pointer + 2 * At, Units - At, "UTF-16")
+			if InStr(Run, Needle, true)
+				return true
+			At += StrLen(Run) + 1
+		}
+		return false
+	} finally {
+		if Pointer
+			DllCall("Kernel32\GlobalUnlock", "Ptr", Handle)
+		if Opened
+			DllCall("User32\CloseClipboard")
+		Critical(PreviousCritical)
+	}
+}
+
 
 ; Machine-readable contract map - consumed by the generic adapter compliance test
 ; (tests/unit/platform/system/test_adapter_compliance.ahk) to verify every required method exists

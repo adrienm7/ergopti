@@ -13,11 +13,11 @@
 local helpers = require("tests.helpers")
 
 local MODULES = { "hotstrings.ui.hotstring_editor", "core.ui.ui.builder", "hotstrings.adapters.template_desktop",
-	"platform.focus.secure_field_detector", "core.events.timer_scheduler", "hotstrings.adapters.editor_selection",
+	"platform.focus.secure_field_detector", "core.ui.adapters.ax_caret_text", "core.events.timer_scheduler", "hotstrings.adapters.editor_selection",
 	"hotstrings.ui.hotstring_editor.opening" }
 
 --- Presses the shortcut in one state of the desktop.
---- @param desktop table { ax, answered, copied, copy_refused, secure, app, bundle, focused }
+--- @param desktop table { ax, answered, field, copied, line_copy, copy_refused, secure, app, bundle, focused }
 --- @return table seen { toggled, intents, copies, reads, timer }
 local function press(desktop)
 	helpers.provide_timings()
@@ -38,13 +38,21 @@ local function press(desktop)
 	package.loaded["core.events.timer_scheduler"] = {
 		after = function(seconds, fn) seen.timer = { seconds = seconds, fn = fn }; return {} end,
 	}
+	package.loaded["core.ui.adapters.ax_caret_text"] = { read = function() return desktop.field end }
 	package.loaded["hotstrings.adapters.template_desktop"] = {
 		frontmost = function() return { name = desktop.app or "Notes", bundle_id = desktop.bundle or "com.apple.Notes" } end,
 		selection_ax = function() seen.reads = seen.reads + 1; return desktop.ax, desktop.answered end,
-		selection_copy = function(done)
+		selection_copy = function(done, is_selection)
 			seen.copies = seen.copies + 1
 			if desktop.copy_refused then return false end
-			if desktop.copied == "never" then seen.late = done else done(desktop.copied) end
+			local saved_hs = _G.hs
+			_G.hs = { pasteboard = { readDataForUTI = function(_, uti)
+				helpers.assert_eq(uti, "org.chromium.web-custom-data")
+				return desktop.line_copy ~= nil and ("\1\0" .. ('{"isFromEmptySelection":' .. tostring(desktop.line_copy) .. "}"):gsub(".", "%0\0")) or nil
+			end } }
+			local selected = is_selection()
+			_G.hs = saved_hs
+			if desktop.copied == "never" then seen.late = done else done(selected and desktop.copied or nil) end
 			return true
 		end,
 	}
@@ -97,6 +105,28 @@ helpers.describe("the editor shortcut on a selected text (macOS)", function()
 		local finder = press({ bundle = "com.apple.finder", copied = "file.txt" })
 		assert_toggled(finder)
 		helpers.assert_eq(finder.copies, 0, "the Finder would copy its files")
+	end)
+
+	helpers.it("proposes the word at the caret when nothing is selected, without a copy", function()
+		local field = { selected = false, before = "vu aujourd’", after = "hui.", cut_before = true, cut_after = false }
+		for _, answered in ipairs({ true, false }) do
+			local seen = press({ answered = answered, field = field, copied = "the whole line" })
+			helpers.assert_eq(seen.toggled, 0)
+			helpers.assert_eq(seen.intents[1].output, "aujourd’hui")
+			helpers.assert_eq(seen.intents[1].source, "word")
+			helpers.assert_eq(seen.copies, 0)
+		end
+		field = { selected = false, before = "the ", after = " fox", cut_before = false, cut_after = false }
+		assert_toggled(press({ answered = true, field = field, copied = "the whole line" }))
+	end)
+
+	helpers.it("does not believe an empty field, and refuses a line copied without a selection", function()
+		local empty = { selected = false, before = "", after = "", cut_before = false, cut_after = false }
+		assert_opened_with(press({ answered = true, field = empty, copied = "selected", line_copy = false }), "selected")
+		local line = press({ answered = true, field = empty, copied = "the whole line", line_copy = true })
+		assert_toggled(line)
+		helpers.assert_eq(line.copies, 1)
+		assert_opened_with(press({ field = { selected = true }, copied = "selected" }), "selected")
 	end)
 
 	helpers.it("toggles the window when nothing is selected or the copy is refused", function()
