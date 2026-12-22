@@ -1664,6 +1664,8 @@ function persist() {
 				if (e.template === true) o.template = true;
 				// Written only when off: the file keeps the entry, no engine fires it.
 				if (e.enabled === false) o.enabled = false;
+				if (Array.isArray(e.alternatives) && e.alternatives.length) o.alternatives = e.alternatives;
+				if (e.pick) o.pick = e.pick;
 				if (rowIdentityMode && typeof e.origin_id === 'string') o.origin_id = e.origin_id;
 				// Carry an explicit per-hotstring priority through the save.
 				if (typeof e.priority === 'number') o.priority = e.priority;

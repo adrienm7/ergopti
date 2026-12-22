@@ -58,13 +58,12 @@ global _HsTplGeneration := 0
  * @param {String} Output The entry's output, as decoded from the TOML.
  * @param {Any} Template The flag: true or false (1 or 0); anything else is refused.
  * @param {Boolean} HasAction Whether the entry also names an action.
- * @param {Any} Alternatives The entry's other results; unset for a single output.
- * @param {Any} Pick How one result is taken; unset when the entry names none.
+ * @param {Map} Entry Holds `alternatives` and `pick` when the entry names them, else 0.
  * @param {Map} Refusal Set to Map(reason, pos, name, result) when refused; result is the
  *   place of the broken text in an entry with several, else 0.
  * @returns {Map|Integer} The compiled template, or 0 when refused.
  */
-HsTplAdmitEntry(Output, Template, HasAction, &Refusal := 0, Alternatives := unset, Pick := unset) {
+HsTplAdmitEntry(Output, Template, HasAction, &Refusal := 0, Entry := 0) {
 	Refusal := 0
 	if !(Template is Integer) || (Template != 0 && Template != 1) {
 		Refusal := Map("reason", "template_not_boolean", "pos", 0, "name", "", "result", 0)
@@ -78,13 +77,13 @@ HsTplAdmitEntry(Output, Template, HasAction, &Refusal := 0, Alternatives := unse
 		Refusal := Map("reason", "template_not_boolean", "pos", 0, "name", "", "result", 0)
 		return 0
 	}
-	Several := IsSet(Alternatives) || IsSet(Pick)
+	Several := HsTplHasSeveral(Entry)
 	if (Several && !Template) {
 		Refusal := Map("reason", "alternatives_without_template", "pos", 0, "name", "", "result", 0)
 		return 0
 	}
 	Compiled := Several
-		? HsTplCompileResults(HsTplSharedRegistry(), Output, Alternatives ?? "", Pick ?? "", "windows")
+		? HsTplCompileResults(HsTplSharedRegistry(), Output, Entry.Get("alternatives", ""), Entry.Get("pick", "choose"), "windows")
 		: HsTplCompile(HsTplSharedRegistry(), Output, "windows")
 	if !Compiled["ok"] {
 		Refusal := Map("reason", Compiled["reason"], "pos", Compiled.Get("pos", 0), "name", Compiled.Get("name", ""),

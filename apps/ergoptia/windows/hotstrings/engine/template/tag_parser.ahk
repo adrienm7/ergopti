@@ -29,8 +29,8 @@
 #Include %A_LineFile%\..\regex.ahk
 #Include %A_LineFile%\..\calc.ahk
 #Include %A_LineFile%\..\datetime.ahk
-#Include %A_LineFile%\..\numbers.ahk
-#Include %A_LineFile%\..\number_words.ahk
+#Include %A_LineFile%\..\functions\numbers.ahk
+#Include %A_LineFile%\..\functions\number_words.ahk
 
 ; A parse or render refusal: a reason of the registry's closed vocabulary.
 class HsTplRefusal extends Error {

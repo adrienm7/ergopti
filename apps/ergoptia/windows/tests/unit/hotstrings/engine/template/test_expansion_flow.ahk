@@ -96,7 +96,7 @@ Test("hotstring template expansion: gate, prefetch, render, output, then commit 
 	_TEF_SuccessOrder)
 
 _TEF_RandomResult() {
-	Compiled := HsTplAdmitEntry("one", 1, false, , ["two {clipboard}", "three"], "random")
+	Compiled := HsTplAdmitEntry("one", 1, false, , Map("alternatives", ["two {clipboard}", "three"], "pick", "random"))
 	Value := "ready"
 	Type() {
 		Log := _TEF_Log()

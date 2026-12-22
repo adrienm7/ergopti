@@ -242,8 +242,8 @@ assert.match(
 const preservation = ahk('hotstrings/engine/catalogue/personal_toml_preservation.ahk');
 assert.match(
 	preservation,
-	/"is_case_sensitive_strict", "template", "priority", "action"/,
-	'the writer keeps the canonical member order of the shared writer (template before priority)'
+	/"is_case_sensitive_strict", "template", "alternatives", "pick", "priority", "action"/,
+	'the writer keeps the canonical member order of the shared writer (the template keys before priority)'
 );
 assert.match(preservation, /Value\["template"\] := TOML_Bool\(true\)/);
 assert.match(preservation, /Entry\["template"\] := Value\["template"\]\.Value/);
