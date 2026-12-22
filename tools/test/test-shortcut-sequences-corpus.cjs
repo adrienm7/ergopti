@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Replays the shared double-tap and chord-sequence corpus
  * (_shared/tests/corpus/shortcuts/sequence_vectors.json) and the multi-tap
- * corpus through the page twin (the shortcut_sequences page script), the
+ * corpus through the page twins (the shortcut_sequences page scripts), the
  * third engine beside the Lua one and the AutoHotkey port, and holds the
  * values that live in two places together (ADR 013).
  *
@@ -39,10 +39,11 @@ function loadCore() {
 	vm.createContext(sandbox);
 	for (const file of [
 		shared('ui', '_generated', 'shortcut_sequences_data.js'),
-		shared('ui', 'shortcut_sequences.js')
+		shared('ui', 'shortcut_sequences.js'),
+		shared('ui', 'shortcut_sequences_engine.js')
 	])
 		vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: path.basename(file) });
-	return sandbox.ShortcutSequences;
+	return { ...sandbox.ShortcutSequences, ...sandbox.ShortcutSequenceEngine };
 }
 const Core = loadCore();
 
