@@ -13,29 +13,30 @@
 		<script src="../host_bridge.js"></script>
 	</head>
 	<body>
-		<main id="container">
+		<main id="container" class="container">
 			<h1 id="prompt-title"></h1>
 
-			<p id="prompt-hint"></p>
+			<p id="prompt-hint" class="prompt-hint"></p>
 
-			<p id="input-wrapper">
+			<p id="input-wrapper" class="input-wrapper">
 				<!-- The field has no label of its own: the question above names it and
 				     the hint, the range and a refusal describe it (WCAG 1.3.1, 3.3.2). -->
 				<input
 					type="text"
 					id="value-input"
+					class="value-input"
 					inputmode="decimal"
 					autocomplete="off"
 					spellcheck="false"
 					aria-labelledby="prompt-title"
 					aria-describedby="prompt-hint range-hint error"
 				/>
-				<small id="range-hint"></small>
+				<small id="range-hint" class="range-hint"></small>
 			</p>
 
-			<p id="error" role="alert" hidden></p>
+			<p id="error" class="error" role="alert" hidden></p>
 
-			<footer id="buttons">
+			<footer id="buttons" class="buttons">
 				<button
 					type="button"
 					id="cancel-button"
@@ -45,6 +46,7 @@
 				<button
 					type="button"
 					id="save-button"
+					class="save-button"
 					data-i18n="numeric_prompt.save"
 					onclick="doSave()"
 				></button>
