@@ -1381,6 +1381,7 @@ local function main()
 	privacy_owners.tap_hold_called, privacy_owners.tap_hold_initialized = pcall(function() return TapHold.init({
 		keyboard_hook = keyboard_hook,
 		dry_run = opts.dry_run,
+		copies_once = function() return WordReset.is_terminal_app(_cached_app_id) end,
 		capture_copy_owner = function()
 			local guard = privacy_owners.context
 			if not guard or type(guard.capture_text_owner) ~= "function" then return nil end
@@ -1435,6 +1436,9 @@ local function main()
 	-- hotstrings.arrow_resets_word and the AI navigation preference, and an
 	-- Enter or Tab ends CapsWord when it is a checked delimiter.
 	if action_catalogue then
+		action_catalogue.set_chord_resolver(function(action, combo)
+			return require("gestures.engine.terminal_chords").combo(action, combo, _cached_app_id)
+		end)
 		action_catalogue.set_effect_observer(function(_, combo)
 			if WordReset.apply_emitted_combo(engine, combo) == "word_start" then _undoable = nil end
 			local delimiter = WordReset.delimiter_key(combo)

@@ -101,7 +101,7 @@ end)
 helpers.describe("combo press: when it must not write", function()
 
 	helpers.it("writes nothing for a key name it cannot map", function()
-		local events, ok = press("ctrl+Insert")
+		local events, ok = press("ctrl+Pause")
 		helpers.assert_true(not ok, "an unmapped name must be refused")
 		helpers.assert_eq(#events, 0,
 			"and refused BEFORE anything is written: a chord half-emitted leaves the "
