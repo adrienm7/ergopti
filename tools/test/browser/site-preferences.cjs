@@ -50,6 +50,7 @@ async function exerciseReadingSettings(page, address) {
 	const open = async () => {
 		await page.locator('.settings-button').click();
 		await page.locator('.settings[open]').waitFor();
+		await page.waitForFunction(() => window.ErgoptiA11yPrefs !== undefined);
 	};
 	await open();
 	const { offered, known } = await page.evaluate(() => {
