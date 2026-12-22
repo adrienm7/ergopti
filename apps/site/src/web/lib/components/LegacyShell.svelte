@@ -163,8 +163,11 @@
 	<!-- Accessibility settings, applied before the tools draw. -->
 	<script src={asset(A11Y_PREFS)}></script>
 	{@html fillProducts(legacyHead, productNames(products))}
-	{#if isDev}
+	<!-- A build under a base path is a copy of the site: its HTML says so before any script runs. -->
+	{#if isDev || resolve('/') !== '/'}
 		<meta name="robots" content="noindex, nofollow" />
+	{/if}
+	{#if isDev}
 		<!-- Point canonical to production root to avoid duplicate content SEO issues -->
 		<link rel="canonical" href={resolve('/')} />
 	{/if}
