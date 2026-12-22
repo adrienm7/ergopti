@@ -17,8 +17,8 @@ yarn.lock
 # keeps this list complete).
 **/_generated/
 # Feature inventory projections are owned by codegen-feature-inventory.cjs.
-docs/feature-inventory.md
-docs/behavior-inventory.md
+apps/ergoptia/docs/feature-inventory.md
+apps/ergoptia/docs/behavior-inventory.md
 apps/site/src/web/routes/ergoptia/behavior-inventory.json
 apps/site/src/web/routes/ergoptia/feature-inventory.json
 apps/site/src/web/routes/ergoptia/action-inventory.json
@@ -109,8 +109,8 @@ docs/tooling/repo-paths.md
 # Owned by codegen-feature-requirements.cjs since it joined the generator registry.
 apps/ergoptia/docs/design/feature-requirements.md
 # Owned by codegen-platform-parity.cjs.
-docs/platform-parity-table.md
-docs/feature-inventory.md
+apps/ergoptia/docs/platform-parity-table.md
+apps/ergoptia/docs/feature-inventory.md
 apps/site/src/web/routes/ergoptia/action-inventory.json
 apps/site/src/web/routes/ergoptia/feature-inventory.json
 apps/site/src/web/routes/ergoptia/input-inventory.json

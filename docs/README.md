@@ -12,8 +12,9 @@ a task list.
   driver, moved from the root README.
 - [`gallery.md`](gallery.md): the layout's layers, the feature list and the
   clips of every Ergoptia feature.
-- [`platform-inventory.md`](platform-inventory.md): the generated behavior and
-  configuration inventories and the platform parity audits.
+- [`apps/ergoptia/docs/platform-inventory.md`](../apps/ergoptia/docs/platform-inventory.md):
+  the generated behavior and configuration inventories and the platform parity
+  audits, kept with the app.
 - [`TESTING.md`](TESTING.md): how to run every test suite locally exactly as CI
   does, and how to read a red CI check.
 - [`glossary.md`](glossary.md): the technical terms of the code; a test checks

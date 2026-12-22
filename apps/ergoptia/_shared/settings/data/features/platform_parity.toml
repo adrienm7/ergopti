@@ -1,5 +1,5 @@
 # _shared/settings/data/features/platform_parity.toml
-# What the platform parity table (docs/platform-parity-table.md) cannot derive
+# What the platform parity table (apps/ergoptia/docs/platform-parity-table.md) cannot derive
 # from the catalogues by itself. tools/lib/platform-parity.cjs reads it and
 # tools/test/test-linux-feature-parity.cjs fails on any entry that is missing,
 # unused or untrue. Regenerate the table with
@@ -28,7 +28,7 @@
 #
 # [unowned.<os>."<entry path>"]
 #   A supported cell no code of that driver reads: a real gap, ratcheted. Each
-#   names its PPT-nn finding of docs/platform-parity-audit.md. An entry goes
+#   names its PPT-nn finding of apps/ergoptia/docs/platform-parity-audit.md. An entry goes
 #   away when the gap is fixed or the declaration is corrected.
 
 

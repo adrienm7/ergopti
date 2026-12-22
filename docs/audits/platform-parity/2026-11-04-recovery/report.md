@@ -71,4 +71,4 @@ The original canonical audit CLI only accepts the existing OS/date envelopes and
 
 Retained proof programs use original absolute checkout/toolchain roots. Rebind copies in owned scratch at the audited revision before replay; some programs create fixtures or overwrite their own receipts. Do not execute raw swap/installation bodies outside their private recording harness or replay into immutable published evidence.
 
-See [delivery validation](delivery-validation.md), [previous flow audit](../2026-11-04-flows/report.md) and [main parity guide](../../../platform-parity-audit.md).
+See [delivery validation](delivery-validation.md), [previous flow audit](../2026-11-04-flows/report.md) and [main parity guide](../../../../apps/ergoptia/docs/platform-parity-audit.md).
