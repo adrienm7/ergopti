@@ -68,10 +68,30 @@ ShortcutSequenceParseStep(Step) {
 	return Map("kind", "slot", "step", Step, "key", Slot["key"])
 }
 
+; The number of taps a trigger's head names, 0 for any other head.
+_SeqTapsOfHead(Head) {
+	for Index, TapKind in ShortcutSequencesData().TapKinds {
+		if TapKind == Head
+			return Index + 1
+	}
+	return 0
+}
+
+/**
+ * Whether a trigger asks for more taps than any key counts.
+ * @param {String} Trigger Candidate trigger id.
+ * @returns {Boolean}
+ */
+ShortcutSequenceTooManyTaps(Trigger) {
+	Data := ShortcutSequencesData()
+	return (Trigger is String) && RegExMatch(Trigger, "^\Q" . Data.TapKindPrefix . "\E([1-9]\d*)-", &Match)
+		&& Integer(Match[1]) > Data.MaxTaps
+}
+
 /**
  * Parses a trigger id.
  * @param {String} Trigger Candidate trigger id.
- * @returns {Map} Map("kind", "double"|"sequence", "steps", [...]), or Map("refusal", Why).
+ * @returns {Map} Map("kind", "taps"|"sequence", "count", taps (0 for a sequence), "steps", [...]), or Map("refusal", Why).
  */
 ShortcutSequenceParse(Trigger) {
 	Data := ShortcutSequencesData()
@@ -79,39 +99,44 @@ ShortcutSequenceParse(Trigger) {
 		return Map("refusal", "not a string")
 	Tokens := StrSplit(Trigger, Data.Separator)
 	Head := Tokens.RemoveAt(1)
-	if Head == Data.DoubleKind
-		Kind := "double"
+	Count := _SeqTapsOfHead(Head)
+	if ShortcutSequenceTooManyTaps(Trigger)
+		return Map("refusal", "a key counts up to " . Data.MaxTaps . " taps")
+	if Count > 0
+		Kind := "taps"
 	else if Head == Data.SequenceKind
 		Kind := "sequence"
 	else
 		return Map("refusal", "unknown kind " . Head)
-	if Kind == "double" && Tokens.Length != 1
-		return Map("refusal", "a double tap has exactly one step")
+	if Kind == "taps" && Tokens.Length != 1
+		return Map("refusal", "a repeated tap has exactly one step")
 	if Kind == "sequence" && (Tokens.Length < 2 || Tokens.Length > Data.MaxSteps)
 		return Map("refusal", "a sequence has 2 to " . Data.MaxSteps . " steps")
 	for Index, Token in Tokens {
 		Part := ShortcutSequenceParseStep(Token)
 		if Part.Has("refusal")
 			return Part
-		if Part["kind"] == "leader" && (Kind == "double" || Index != 1)
+		if Part["kind"] == "leader" && (Kind == "taps" || Index != 1)
 			return Map("refusal", "the leader only starts a sequence")
 		if Part["kind"] == "key" && Index == 1
 			return Map("refusal", "a bare key cannot start a trigger: it would fire while typing")
 		if Part["kind"] == "modifier" && Index != 1
 			return Map("refusal", "a lone modifier only starts a trigger")
 	}
-	return Map("kind", Kind, "steps", Tokens)
+	return Map("kind", Kind, "count", Count, "steps", Tokens)
 }
 
 /**
  * Builds a trigger id.
- * @param {String} Kind "double" or "sequence".
+ * @param {String} Kind "taps" or "sequence".
  * @param {Array} Steps Step strings.
+ * @param {Integer} Count How many taps, for "taps".
  * @returns {String} The trigger, or "" when it is refused.
  */
-ShortcutSequenceId(Kind, Steps) {
+ShortcutSequenceId(Kind, Steps, Count := 0) {
 	Data := ShortcutSequencesData()
-	Head := Kind == "double" ? Data.DoubleKind : Kind == "sequence" ? Data.SequenceKind : ""
+	Head := Kind == "taps" && Count >= 2 && Count <= Data.MaxTaps ? Data.TapKinds[Count - 1]
+		: Kind == "sequence" ? Data.SequenceKind : ""
 	if Head == ""
 		return ""
 	Trigger := Head
@@ -229,6 +254,10 @@ ShortcutSequenceCheck(Bindings, Opts) {
 		Trigger := Binding["trigger"]
 		Parsed := ShortcutSequenceParse(Trigger)
 		Action := Binding.Get("action", "")
+		if ShortcutSequenceTooManyTaps(Trigger) {
+			Report(Trigger, "too_many_taps", String(ShortcutSequencesData().MaxTaps))
+			continue
+		}
 		if Parsed.Has("refusal") || !(Action is String) || Action == "" {
 			Report(Trigger, "invalid")
 			continue
@@ -264,7 +293,7 @@ ShortcutSequenceCheck(Bindings, Opts) {
 			if !_SeqScopesMeet(Scope, Other["scope"])
 				continue
 			B := Other["steps"]
-			if Parsed["kind"] == Other["kind"] && _SeqJoined(Steps) == _SeqJoined(B)
+			if Parsed["kind"] == Other["kind"] && Parsed["count"] == Other["count"] && _SeqJoined(Steps) == _SeqJoined(B)
 				Clash := ["duplicate", Other["trigger"]]
 			else if Parsed["kind"] != Other["kind"] && Steps[1] == B[1]
 				Clash := ["double_vs_sequence", Other["trigger"]]
@@ -282,7 +311,7 @@ ShortcutSequenceCheck(Bindings, Opts) {
 		}
 		if Opts.Get("driver", "") != "" && ShortcutSequenceOsReserved(Opts["driver"], Steps[1])
 			Report(Trigger, "os_reserved", Steps[1])
-		Accepted.Push(Map("trigger", Trigger, "action", Action, "kind", Parsed["kind"],
+		Accepted.Push(Map("trigger", Trigger, "action", Action, "kind", Parsed["kind"], "count", Parsed["count"],
 			"steps", Steps, "display", Parsed["steps"], "swallow", Binding.Get("swallow", false) == true,
 			"scope", Scope))
 	}
@@ -316,21 +345,22 @@ class ShortcutSequenceEngine {
 		this.StepTimeoutMs := Opts["step_wait_ms"]
 		this.Unknown := Opts["unknown"]
 		this.ProblemList := Checked["problems"]
-		this.Doubles := Map()
+		this.Taps := Map()
 		this.Root := Map("children", Map(), "display", [], "leaves", [], "bindings", [])
 		this.First := Map()
-		this.Counter := MultiTapCounter(Opts["double_window_ms"], 2)
+		this.Counter := MultiTapCounter(Opts["double_window_ms"], ShortcutSequencesData().MaxTaps)
 		this.Deferred := ""
+		this.Due := ""
 		this.Node := ""
 		this.Deadline := ""
 		for Binding in Checked["accepted"] {
 			First := Binding["steps"][1]
-			if Binding["kind"] == "double" {
-				if !this.Doubles.Has(First)
-					this.Doubles[First] := []
-				this.Doubles[First].Push(Binding)
+			if Binding["kind"] == "taps" {
+				if !this.Taps.Has(First)
+					this.Taps[First] := []
+				this.Taps[First].Push(Binding)
 				if !this.First.Has(First)
-					this.First[First] := Map("step", First, "double", true, "sequence", false, "swallow", false)
+					this.First[First] := Map("step", First, "taps", true, "sequence", false, "swallow", false)
 				if Binding["swallow"]
 					this.First[First]["swallow"] := true
 			} else {
@@ -347,7 +377,7 @@ class ShortcutSequenceEngine {
 				}
 				Node["bindings"].Push(Binding)
 				if !this.First.Has(First)
-					this.First[First] := Map("step", First, "double", false, "sequence", true, "swallow", true)
+					this.First[First] := Map("step", First, "taps", false, "sequence", true, "swallow", true)
 			}
 		}
 	}
@@ -358,20 +388,22 @@ class ShortcutSequenceEngine {
 	FirstSteps() {
 		List := []
 		for Step, Entry in this.First
-			List.Push(Map("step", Entry["step"], "double", Entry["double"], "sequence", Entry["sequence"], "swallow", Entry["swallow"]))
+			List.Push(Map("step", Entry["step"], "taps", Entry["taps"], "sequence", Entry["sequence"], "swallow", Entry["swallow"]))
 		return List
 	}
 
 	; Whether a step needs the engine at all.
-	IsHooked(Step) => this.Node != "" || this.Deferred != "" || this.First.Has(Step)
+	IsHooked(Step) => this.Node != "" || this.Deferred != "" || this.Due != "" || this.First.Has(Step)
 
 	Waiting() => this.Node != ""
 
 	NextDeadline() {
-		Deferred := this.Deferred != "" ? this.Deferred["deadline"] : ""
-		if this.Deadline != "" && Deferred != ""
-			return Min(this.Deadline, Deferred)
-		return this.Deadline != "" ? this.Deadline : Deferred
+		Earliest := this.Deadline
+		for Held in [this.Deferred, this.Due] {
+			if Held != "" && (Earliest == "" || Held["deadline"] < Earliest)
+				Earliest := Held["deadline"]
+		}
+		return Earliest
 	}
 
 	; The first binding of a list that applies in an application.
@@ -413,26 +445,33 @@ class ShortcutSequenceEngine {
 		this.Deadline := ""
 	}
 
-	FlushDeferred() {
-		Step := this.Deferred != "" ? this.Deferred["step"] : ""
-		this.Deferred := ""
-		return Step
+	; Ends a run of taps with what it reached: the swallowed presses to replay, or
+	; the binding of the count reached, held back while a longer run was possible.
+	EndRun(Decision) {
+		Deferred := this.Deferred, Due := this.Due
+		this.Deferred := "", this.Due := ""
+		if Deferred != "" {
+			Decision["replay"] := Deferred["step"]
+			if Deferred["times"] > 1
+				Decision["replay_times"] := Deferred["times"]
+		}
+		if Due != "" {
+			this.Counter.Reset()
+			Decision["fire"] := Due["binding"]
+		}
+		return Decision
 	}
 
 	; Another key, which the engine does not hook, went down.
 	Interrupt() {
 		this.Counter.Interrupt()
-		Decision := Map()
-		Replay := this.FlushDeferred()
-		if Replay != ""
-			Decision["replay"] := Replay
-		return Decision
+		return this.EndRun(Map())
 	}
 
 	; Cancels everything: Escape from a capture, a pause, a reload.
 	Cancel() {
 		this.Counter.Reset()
-		this.Deferred := ""
+		this.Deferred := "", this.Due := ""
 		WasWaiting := this.Node != ""
 		this.ResetSequence()
 		Decision := Map("cancelled", "escape")
@@ -441,15 +480,59 @@ class ShortcutSequenceEngine {
 		return Decision
 	}
 
-	; Advances time; Map() when nothing expired.
+	; Advances time; Map() when nothing expired. A run of taps past the window
+	; ends with what it reached.
 	Tick(NowMs) {
 		Decision := Map()
 		if this.Deadline != "" && NowMs > this.Deadline {
 			this.ResetSequence()
 			Decision["cancelled"] := "timeout"
 		}
-		if this.Deferred != "" && NowMs > this.Deferred["deadline"]
-			Decision["replay"] := this.FlushDeferred()
+		Reached := this.Deferred != "" ? this.Deferred : this.Due
+		if Reached != "" && NowMs > Reached["deadline"]
+			this.EndRun(Decision)
+		return Decision
+	}
+
+	; The bindings of a step's repeated taps that apply in an application, or "".
+	LiveTaps(Step, App) {
+		Reached := Map("by_count", Map(), "last", 0, "swallow", false)
+		for Binding in this.Taps.Get(Step, []) {
+			if Reached["by_count"].Has(Binding["count"]) || !_SeqInScope(Binding["scope"], App)
+				continue
+			Reached["by_count"][Binding["count"]] := Binding
+			Reached["last"] := Max(Reached["last"], Binding["count"])
+			Reached["swallow"] := Reached["swallow"] || Binding["swallow"]
+		}
+		return Reached["last"] > 0 ? Reached : ""
+	}
+
+	; One tap of a step bound to repeated taps. The longest count bound fires at
+	; its press; a shorter one waits for the window, or for another key, since the
+	; run may still grow. A count nothing is bound to does nothing by itself.
+	Tap(Reached, Step, NowMs, Decision) {
+		Held := this.Deferred != "" ? this.Deferred : this.Due
+		if Held != "" && Held["step"] != Step {
+			this.EndRun(Decision)
+			this.Counter.Interrupt()
+		}
+		Count := this.Counter.Tap(Step, NowMs)
+		Binding := Reached["by_count"].Get(Count, "")
+		Deadline := NowMs + this.Counter.WindowMs
+		this.Due := ""
+		if Binding != "" {
+			this.Deferred := ""
+			Decision["consume"] := true
+			if Count < Reached["last"] {
+				this.Due := Map("step", Step, "binding", Binding, "deadline", Deadline)
+			} else {
+				this.Counter.Reset()
+				Decision["fire"] := Binding
+			}
+		} else if Reached["swallow"] {
+			this.Deferred := Map("step", Step, "deadline", Deadline, "times", Count)
+			Decision["consume"] := true
+		}
 		return Decision
 	}
 
@@ -459,14 +542,16 @@ class ShortcutSequenceEngine {
 	 * @param {Integer} NowMs The press's time.
 	 * @param {String} App The lowercased application id, "" when unknown.
 	 * @param {Boolean} IsRepeat An auto-repeat of a held key.
-	 * @returns {Map} Only what is set: consume, fire (binding), replay, waiting, cancelled, unknown.
+	 * @returns {Map} Only what is set: consume, fire (binding), replay, replay_times, waiting, cancelled, unknown.
 	 */
 	Press(Step, NowMs, App := "", IsRepeat := false) {
 		App := StrLower(App)
 		Expired := this.Tick(NowMs)
 		Decision := Map()
-		if Expired.Has("replay")
-			Decision["replay"] := Expired["replay"]
+		for Name in ["replay", "replay_times", "fire"] {
+			if Expired.Has(Name)
+				Decision[Name] := Expired[Name]
+		}
 
 		if this.Node != "" {
 			if IsRepeat {
@@ -507,38 +592,23 @@ class ShortcutSequenceEngine {
 
 		if IsRepeat {
 			this.Counter.RepeatSeen(Step)
-			if this.Deferred != "" && this.Deferred["step"] == Step
-				Decision["replay"] := this.FlushDeferred()
+			; A held key is no further tap: the run ends with what it reached.
+			Held := this.Deferred != "" ? this.Deferred : this.Due
+			if Held != "" && Held["step"] == Step
+				this.EndRun(Decision)
 			if this.First.Has(Step) && this.First[Step]["sequence"]
 				Decision["consume"] := true
 			return Decision
 		}
 
-		Double := ShortcutSequenceEngine.Pick(this.Doubles.Get(Step, []), App)
-		if Double != "" {
-			if this.Deferred != "" && this.Deferred["step"] != Step {
-				Decision["replay"] := this.FlushDeferred()
-				this.Counter.Interrupt()
-			}
-			if this.Counter.Tap(Step, NowMs) == 2 {
-				this.Counter.Reset()
-				this.Deferred := ""
-				Decision["consume"] := true
-				Decision["fire"] := Double
-				return Decision
-			}
-			if Double["swallow"] {
-				this.Deferred := Map("step", Step, "deadline", NowMs + this.Counter.WindowMs)
-				Decision["consume"] := true
-			}
-			return Decision
-		}
+		Reached := this.LiveTaps(Step, App)
+		if Reached != ""
+			return this.Tap(Reached, Step, NowMs, Decision)
 
+		this.EndRun(Decision)
+		this.Counter.Interrupt()
 		Child := this.Root["children"].Get(Step, "")
 		if ShortcutSequenceEngine.Live(Child, App) {
-			if this.Deferred != ""
-				Decision["replay"] := this.FlushDeferred()
-			this.Counter.Interrupt()
 			this.Node := Child
 			this.Deadline := NowMs + this.StepTimeoutMs
 			Decision["consume"] := true
@@ -546,9 +616,6 @@ class ShortcutSequenceEngine {
 			return Decision
 		}
 
-		if this.Deferred != ""
-			Decision["replay"] := this.FlushDeferred()
-		this.Counter.Interrupt()
 		return Decision
 	}
 }

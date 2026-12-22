@@ -47,13 +47,21 @@
 --- 8. A count in `early` runs its tap at its release and the dance goes on
 ---    counting: the taps that may follow leave no trace of it (Copy, then Cut;
 ---    tap_dance_fields.early_taps). It is never run again.
---- 9. Pure and clock-injected: no timer, no IO, no logging. The host asks
+--- 9. How many taps in a row is one question for the whole driver: the shared
+---    multi-tap counter (keyboard/engine/multi_tap.lua) counts them here as it
+---    does for the double-tap shortcuts, within the key's term.
+--- 10. Pure and clock-injected: no timer, no IO, no logging. The host asks
 ---    deadline() for the next instant it must call tick(). The same machine
 ---    runs on Linux; Windows ports it in AutoHotkey, and both replay
 ---    _shared/tests/corpus/tap_dance/vectors.json.
 --- ==============================================================================
 
+local MultiTap = require("keyboard.engine.multi_tap")
+
 local M = {}
+
+-- The one key a machine counts, as the counter names it.
+local KEY = "key"
 
 
 
@@ -164,8 +172,11 @@ Machine.__index = Machine
 --- @param spec table As M.shape takes it.
 --- @return table machine
 function M.new(spec)
+	local shape = M.shape(spec)
 	return setmetatable({
-		shape = M.shape(spec),
+		shape = shape,
+		-- A term of 0 ms still counts a tap made in the same millisecond.
+		counter = MultiTap.new({ window_ms = math.max(1, shape.term_ms), max_count = shape.max_count }),
 		phase = "idle", -- idle | down | fired | holding | gap | spent
 		count = 0,      -- the press being counted, or the taps counted in the gap
 		at_ms = nil,    -- down: its key-down; gap: the release that opened it
@@ -187,6 +198,12 @@ local function decision(kind, count)
 	return { kind = kind, count = count }
 end
 
+-- The dance is over: the next press is a first one.
+local function rest(self)
+	self.phase, self.count, self.at_ms = "idle", 0, nil
+	self.counter:interrupt()
+end
+
 -- A tap runs as it is made (an at_once key, an early count) and the dance goes
 -- on counting.
 local function fire_at_once(self, out)
@@ -196,24 +213,26 @@ end
 
 -- The key came up within a dance that may go on.
 local function open_gap(self, now_ms)
-	if more_after(self.shape, self.count) then self.phase, self.at_ms = "gap", now_ms
-	else self.phase, self.count, self.at_ms = "idle", 0, nil end
+	if more_after(self.shape, self.count) then
+		self.phase, self.at_ms = "gap", now_ms
+		self.counter:released(now_ms)
+	else
+		rest(self)
+	end
 end
 
 -- The tap of the current count ends the dance. A key still down is spent:
 -- its release ends nothing more.
 local function finish_tap(self, out, still_down)
 	out[#out + 1] = decision("tap", self.count)
-	self.phase = still_down and "spent" or "idle"
-	self.at_ms = nil
-	if not still_down then self.count = 0 end
+	if still_down then self.phase, self.at_ms = "spent", nil else rest(self) end
 	return out
 end
 
 -- The gap ends the dance: with the taps counted, unless they already ran.
 local function end_gap(self, out)
 	if not self.shape.at_once and not self.shape.early[self.count] then return finish_tap(self, out, false) end
-	self.phase, self.count, self.at_ms = "idle", 0, nil
+	rest(self)
 	return out
 end
 
@@ -243,7 +262,9 @@ function Machine:down(now_ms)
 		return fire_at_once(self, out)
 	end
 	if self.phase == "down" or self.phase == "holding" or self.phase == "spent" then return out end
-	self.count = self.phase == "gap" and self.count + 1 or 1
+	-- The host ticks before each event; a late press still never joins an old run.
+	if self.phase == "gap" and now_ms >= self:deadline() then end_gap(self, out) end
+	self.count = self.counter:tap(KEY, now_ms)
 	self.phase, self.at_ms, self.down_at, self.alone = "down", now_ms, now_ms, true
 	if self.shape.at_once and not self.shape.holds[self.count] then
 		self.phase, self.at_ms = "fired", nil
@@ -260,7 +281,7 @@ end
 -- and a later count with an action keeps the dance open.
 local function end_press(self, out, now_ms)
 	if self.count == 1 and self.shape.holds[1] and now_ms - self.down_at < self.shape.tap_min_ms then
-		self.phase, self.count, self.at_ms = "idle", 0, nil
+		rest(self)
 		return out
 	end
 	if self.shape.at_once or self.shape.early[self.count] then
@@ -288,7 +309,7 @@ function Machine:up(now_ms)
 			out[2] = decision("tap", 1)
 		end
 	end
-	if self:key_down() then self.phase, self.count, self.at_ms = "idle", 0, nil end
+	if self:key_down() then rest(self) end
 	return out
 end
 
@@ -343,7 +364,7 @@ end
 function Machine:cancel()
 	local out = {}
 	if self.phase == "holding" then out[1] = decision("release", self.count) end
-	self.phase, self.count, self.at_ms = "idle", 0, nil
+	rest(self)
 	return out
 end
 

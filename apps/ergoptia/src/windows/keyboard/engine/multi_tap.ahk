@@ -51,6 +51,17 @@ class MultiTapCounter {
 		return this.Count
 	}
 
+	/**
+	 * The key of the current run came up: the window to the next tap runs from
+	 * its release (the tap dance; a caller that counts a press once it is over
+	 * has no use for it).
+	 * @param {Integer} NowMs The release's time.
+	 */
+	Released(NowMs) {
+		if this.Id != ""
+			this.LastMs := NowMs
+	}
+
 	; Another key went down between two taps: the next tap is a first tap.
 	Interrupt() {
 		this.Id := ""

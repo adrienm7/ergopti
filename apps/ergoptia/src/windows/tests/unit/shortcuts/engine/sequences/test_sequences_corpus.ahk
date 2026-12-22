@@ -57,6 +57,8 @@ _SEQC_Normalize(Decision) {
 		Result["fire"] := Decision["fire"]["action"]
 	if Decision.Get("replay", "") != ""
 		Result["replay"] := Decision["replay"]
+	if Decision.Has("replay_times")
+		Result["replay_times"] := Decision["replay_times"]
 	if Decision.Get("waiting", false)
 		Result["waiting"] := true
 	if Decision.Get("cancelled", "") != ""
@@ -98,8 +100,9 @@ _SEQC_Grammar() {
 		Parsed := ShortcutSequenceParse(Item["trigger"])
 		AssertFalse(Parsed.Has("refusal"), Item["trigger"] . " parses")
 		AssertEqual(Item["kind"], Parsed["kind"], Item["trigger"] . ": kind")
+		AssertEqual(Item.Get("count", 0), Parsed["count"], Item["trigger"] . ": count")
 		AssertEqual(_SEQC_Canon(Item["steps"]), _SEQC_Canon(Parsed["steps"]), Item["trigger"] . ": steps")
-		AssertEqual(Item["trigger"], ShortcutSequenceId(Parsed["kind"], Parsed["steps"]), Item["trigger"] . " rebuilds")
+		AssertEqual(Item["trigger"], ShortcutSequenceId(Parsed["kind"], Parsed["steps"], Parsed["count"]), Item["trigger"] . " rebuilds")
 	}
 	for Trigger in Grammar["invalid"]
 		AssertTrue(ShortcutSequenceParse(Trigger).Has("refusal"), "'" . Trigger . "' is refused")
@@ -252,6 +255,8 @@ _SEQC_MultiTapVectors() {
 				AssertEqual(Event[4], Counter.Tap(Event[2], Event[3]), Label)
 			} else if Event[1] == "interrupt" {
 				Counter.Interrupt()
+			} else if Event[1] == "released" {
+				Counter.Released(Event[2])
 			} else if Event[1] == "repeat" {
 				Counter.RepeatSeen(Event[2])
 			} else if Event[1] == "pending" {
