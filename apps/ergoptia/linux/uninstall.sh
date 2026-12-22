@@ -115,9 +115,11 @@ hash_files() {
 	FILE_DIGESTS=()
 	[ "$#" -gt 0 ] || return 0
 	local position line
-	mapfile -t FILE_DIGESTS < <(printf '%s\0' "$@" | /usr/bin/xargs -0 sha256sum --)
-	wait "$!" || return 1
-	[ "${#FILE_DIGESTS[@]}" -eq "$#" ] || return 1
+	# The last line says that every file was hashed: `wait` sometimes lost the
+	# status of the ended process.
+	mapfile -t FILE_DIGESTS < <(printf '%s\0' "$@" | /usr/bin/xargs -0 sha256sum -- && echo complete)
+	[ "${#FILE_DIGESTS[@]}" -eq $(($# + 1)) ] && [ "${FILE_DIGESTS[-1]}" = complete ] || return 1
+	unset 'FILE_DIGESTS[-1]'
 	for position in "${!FILE_DIGESTS[@]}"; do
 		# A leading backslash only marks an escaped spelling of the name.
 		line="${FILE_DIGESTS[$position]#\\}"

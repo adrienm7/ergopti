@@ -278,6 +278,19 @@ async function main() {
 	assert.equal(runHook('fail', input, { FAKE_VERDICT: 'gates=format' }).status, 1);
 	assert.equal(runHook('pass', input, { FAKE_VERDICT: 'bogus' }).status, 1);
 
+	// A rebased branch: the old tip is no ancestor, its own commits count from dev.
+	git(['update-ref', 'refs/remotes/origin/dev', base]);
+	const identity = ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid'];
+	const oldTip = git([
+		...[...identity, 'commit-tree', `${base}^{tree}`],
+		...['-p', base, '-m', 'before the rebase']
+	]);
+	const branch = `refs/heads/topic ${head} refs/heads/topic ${oldTip}\n`;
+	assert.equal(runHook('pass', branch).status, 0);
+	assert.equal(npmCalls()[0], `run --silent verdict -- plan ${base} ${head}`);
+	assert.match(npmCalls()[1], new RegExp(` --range=${base}\\.\\.${head} `));
+	assert.equal(runHook('fail', branch).status, 1, 'and they are still verified');
+
 	const interrupted = runHook('interrupted', input);
 	assert.equal(
 		interrupted.status,
