@@ -55,6 +55,7 @@ _KLMig_Reset() {
     try FileDelete(Keystats.data_sql_path)
     try FileDelete(Keystats.data_sql_path . KL_MIG_STAGING_SUFFIX)
     try FileDelete(Keystats.by_device_dir . KL_MIG_MARKER_FILE)
+    try FileDelete(Keystats.data_sql_path . KL_MIG_CHECKPOINT_SUFFIX)
     KL_Enc_SetMachineIdOverride(_KLMigMachineId)
     KL_Enc_SetEnabled(false)
     return Keystats.data_sql_path
@@ -931,3 +932,154 @@ Test("KL_Mig durability: closed-stage validation gates the atomic move (AHK-077)
     _KLMig_ClosedStageSizeMismatchPreservesSource)
 
 #Include ../test_migration_literal_values.ahk
+
+
+
+
+; ==============================================================================
+; ==============================================================================
+; ======= The Vault Pass =======================================================
+; ==============================================================================
+; ==============================================================================
+
+; Runs Body with an unlocked vault beside the throwaway ledger.
+_KLMig_WithVault(Body) {
+    _KLMig_Reset()
+    Root := _KLMigDir . "\vault"
+    try DirDelete(Root, true)
+    DirCreate(Root)
+    try {
+        KL_Vault_ResetForTest()
+        KL_Vault_Init(Root, Root)
+        KL_Vault_Load()
+        Body()
+    } finally {
+        try KL_Mig_Cancel()
+        KL_Vault_ResetForTest()
+        KL_Enc_SetEnabled(false)
+        _KLMig_Reset()
+        DirDelete(Root, true)
+    }
+}
+
+_KLMig_VaultSealsEveryForm() {
+    _KLMig_WithVault(_KLMig_VaultSealsEveryFormBody)
+}
+_KLMig_VaultSealsEveryFormBody() {
+    texts := ["hello world", "it's a; test -- (really), 'x'", "line one`nline two"]
+    _KLMig_WriteLedger(texts)
+    ; The first pass leaves version 1, as a driver without a vault wrote it
+    KL_Enc_SetEnabled(true)
+    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+    _KLMig_Drain()
+    AssertTrue(InStr(FileRead(Keystats.data_sql_path, "UTF-8"), KL_ENC_MARKER . KL_ENC_SEPARATOR) > 0)
+    AssertTrue(KL_Vault_Create(&Reason) != "", "the vault is created: " . Reason)
+    KL_Enc_SetEnabled(false)
+    AssertTrue(KL_Enc_IsEnabled(), "a vault stays on whatever the toggle says")
+    AssertTrue(KL_Mig_SyncToPosture(), "the posture sync starts the vault pass")
+    AssertEqual(KL_MIG_MODE_VAULT, KLMigration.mode)
+    _KLMig_Drain()
+    after := FileRead(Keystats.data_sql_path, "UTF-8")
+    AssertTrue(!InStr(after, KL_ENC_MARKER . KL_ENC_SEPARATOR), "no version 1 value is left")
+    for index, text in texts {
+        AssertTrue(KL_Vault_IsEnvelope(_KLMig_FieldOf(after, index, "text")))
+        AssertEqual(text, KL_Enc_Decrypt(_KLMig_FieldOf(after, index, "text")))
+        AssertTrue(!InStr(after, text), "no clear text is left")
+    }
+    AssertEqual("vault:" . KL_VAULT_FolderId, KL_Mig_ReadMarker())
+    AssertFalse(KL_Mig_SyncToPosture(), "a sealed ledger is not rewritten again")
+}
+Test("KL_Mig vault: clear and version 1 rows are sealed and the vault recorded (vault-migration)",
+    _KLMig_VaultSealsEveryForm)
+
+_KLMig_VaultKeepsForeignKeys() {
+    _KLMig_WithVault(_KLMig_VaultKeepsForeignKeysBody)
+}
+_KLMig_VaultKeepsForeignKeysBody() {
+    _KLMig_WriteLedger(["from another machine"])
+    KL_Enc_SetEnabled(true)
+    KL_Mig_Start(KL_MIG_MODE_ENCRYPT, false)
+    _KLMig_Drain()
+    stored := _KLMig_FieldOf(FileRead(Keystats.data_sql_path, "UTF-8"), 1, "text")
+    KL_Enc_SetMachineIdOverride("11111111-1111-1111-1111-111111111111")
+    KL_Vault_Create(&Reason)
+    AssertTrue(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+    _KLMig_Drain()
+    AssertEqual(stored, _KLMig_FieldOf(FileRead(Keystats.data_sql_path, "UTF-8"), 1, "text"),
+        "a value this machine cannot open is kept, not lost")
+    AssertTrue(KLMigration.kept > 0, "and it is counted")
+}
+Test("KL_Mig vault: a version 1 value of another machine is kept (vault-migration)", _KLMig_VaultKeepsForeignKeys)
+
+_KLMig_VaultResumes() {
+    _KLMig_WithVault(_KLMig_VaultResumesBody)
+}
+_KLMig_VaultResumesBody() {
+    global KL_MIG_STATEMENTS_PER_SLICE
+    texts := []
+    loop 12
+        texts.Push("texte num" . Chr(0xE9) . "ro " . A_Index)
+    _KLMig_WriteLedger(texts)
+    KL_Vault_Create(&Reason)
+    Saved := KL_MIG_STATEMENTS_PER_SLICE
+    try {
+        KL_MIG_STATEMENTS_PER_SLICE := 5
+        AssertTrue(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+        AssertTrue(KL_Mig_Slice(), "the pass is not finished")
+        KL_Mig_Cancel()
+        AssertTrue(FileExist(Keystats.data_sql_path . KL_MIG_CHECKPOINT_SUFFIX) != "", "the stop is recorded")
+        ; The ledger grows between the two sessions
+        FileAppend("BEGIN TRANSACTION;`n" . _KLMig_TypingSql("after the stop") . "`nCOMMIT;`n",
+            Keystats.data_sql_path, "UTF-8")
+        AssertTrue(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+        AssertTrue(KLMigration.sourceBytesDone > 0, "the second session goes on from the first")
+        _KLMig_Drain()
+    } finally KL_MIG_STATEMENTS_PER_SLICE := Saved
+    after := FileRead(Keystats.data_sql_path, "UTF-8")
+    for index, text in texts
+        AssertEqual(text, KL_Enc_Decrypt(_KLMig_FieldOf(after, index, "text")), "row " . index)
+    AssertEqual("after the stop", KL_Enc_Decrypt(_KLMig_FieldOf(after, 13, "text")))
+    StrReplace(after, KL_MIG_INSERT_MARKER, , true, &Rows)
+    AssertEqual(13, Rows, "no row is lost or repeated")
+    AssertTrue(!FileExist(Keystats.data_sql_path . KL_MIG_CHECKPOINT_SUFFIX), "the resume point is retired")
+}
+Test("KL_Mig vault: a stopped pass goes on where it stopped (vault-migration)", _KLMig_VaultResumes)
+
+_KLMig_VaultRestartsOnAnotherLedger() {
+    _KLMig_WithVault(_KLMig_VaultRestartsOnAnotherLedgerBody)
+}
+_KLMig_VaultRestartsOnAnotherLedgerBody() {
+    global KL_MIG_STATEMENTS_PER_SLICE
+    _KLMig_WriteLedger(["one", "two", "three", "four"])
+    KL_Vault_Create(&Reason)
+    Saved := KL_MIG_STATEMENTS_PER_SLICE
+    try {
+        ; PRAGMA, BEGIN and three rows, so the resume point covers typed text
+        KL_MIG_STATEMENTS_PER_SLICE := 5
+        KL_Mig_Start(KL_MIG_MODE_VAULT, false)
+        KL_Mig_Slice()
+        KL_Mig_Cancel()
+        AssertTrue(FileExist(Keystats.data_sql_path . KL_MIG_CHECKPOINT_SUFFIX) != "", "the stop is recorded")
+        ; A sync tool puts another generation of the file in place
+        FileDelete(Keystats.data_sql_path)
+        _KLMig_WriteLedger(["other one", "other two", "other three", "other four"])
+        KL_Mig_Start(KL_MIG_MODE_VAULT, false)
+        AssertEqual(0, KLMigration.sourceBytesDone, "the resume point of another file is not used")
+        _KLMig_Drain()
+    } finally KL_MIG_STATEMENTS_PER_SLICE := Saved
+    AssertEqual("other one", KL_Enc_Decrypt(_KLMig_FieldOf(FileRead(Keystats.data_sql_path, "UTF-8"), 1, "text")))
+}
+Test("KL_Mig vault: a replaced ledger is sealed from its start (vault-migration)", _KLMig_VaultRestartsOnAnotherLedger)
+
+_KLMig_LockedVaultRunsNoPass() {
+    _KLMig_WithVault(_KLMig_LockedVaultRunsNoPassBody)
+}
+_KLMig_LockedVaultRunsNoPassBody() {
+    _KLMig_WriteLedger(["clear"])
+    before := FileRead(Keystats.data_sql_path, "UTF-8")
+    _KL_Vault_Lock("needs-recovery")
+    AssertFalse(KL_Mig_SyncToPosture())
+    AssertFalse(KL_Mig_Start(KL_MIG_MODE_VAULT, false))
+    AssertEqual(before, FileRead(Keystats.data_sql_path, "UTF-8"))
+}
+Test("KL_Mig vault: a locked vault runs no pass (vault-migration)", _KLMig_LockedVaultRunsNoPass)
