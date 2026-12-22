@@ -198,9 +198,10 @@
 	// The collapsed layout list names this many compared layouts, then counts the rest.
 	const SUMMARY_NAMES = 8;
 	const CHART_MAX_BARS = 40;
-	// Widest size of one key unit of the heatmap, in pixels; narrower screens
-	// shrink the whole board instead of scrolling it.
-	const HEAT_UNIT_PX = 44;
+	// Widest size of one key unit of a board, in pixels: 51 px draws the 44 px
+	// target of WCAG 2.5.5; narrower screens shrink a heat map instead of
+	// scrolling it.
+	const HEAT_UNIT_PX = 51;
 	// Widest the space bar is drawn, in key units (the ISO and ANSI bar, shortened).
 	const SPACE_UNITS = 6;
 	const SPACE_CODE = 'Space';
