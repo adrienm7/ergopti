@@ -512,6 +512,20 @@ token = '{ driver = "macos", prefix = "secondary_", roles = { "secondary" } }'
 file = "apps/ergoptia/src/_shared/shortcuts/engine/slot_roles_data.lua"
 token = '{ driver = "linux", prefix = "primary_", roles = { "primary" } }'
 
+# The triggers bound out of the box are read whole, by their section: the shared
+# binding reader on macOS and Linux, its port in the Windows runtime.
+[section_owners.windows."shortcuts.sequences"]
+file = "apps/ergoptia/windows/shortcuts/engine/sequences/runtime.ahk"
+token = 'ManifestFeaturesForSection(ConfigKey.SHORTCUTS_SEQUENCES)'
+
+[section_owners.macos."shortcuts.sequences"]
+file = "apps/ergoptia/_shared/shortcuts/engine/sequences/config.lua"
+token = 'manifest_rows(KEY.SHORTCUTS_SEQUENCES)'
+
+[section_owners.linux."shortcuts.sequences"]
+file = "apps/ergoptia/_shared/shortcuts/engine/sequences/config.lua"
+token = 'manifest_rows(KEY.SHORTCUTS_SEQUENCES)'
+
 [section_owners.macos."shortcuts.tap_keys"]
 file = "apps/ergoptia/src/macos/shortcuts/engine/tap_keys.lua"
 token = 'keys_rel_path = "shortcuts/data/actions/tap_keys.json",'

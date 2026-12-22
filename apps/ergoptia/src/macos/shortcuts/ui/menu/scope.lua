@@ -208,7 +208,8 @@ function M.new(options)
 						desired.personal_shortcuts[row.key] = value
 					elseif row.section == "shortcuts.caps_word.pointer" then
 						desired[CapsWordAutoOff.POINTER_KEY][row.key] = value
-					elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCE_SETTINGS then
+					elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCE_SETTINGS
+						or row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCES then
 						-- config.toml is the store of these rows: the sequence adapter reads
 						-- them again once the scope has written it.
 						reload_sequences = true
