@@ -40,6 +40,7 @@ local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local Collisions = require("hotstrings.engine.matcher.collisions")
+local SuffixIndex = require("hotstrings.engine.matcher.suffix_index")
 local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
 local LOG    = "keymap.registry"
 local _state = nil  -- Injected via M.init(); required before all public functions.
@@ -406,42 +407,76 @@ function M.sort_mappings()
 	Logger.done(LOG, "Mappings sorted.")
 end
 
+-- The suffix index of each bucket, built the first time a key asks for it.
+-- Keyed by the bucket table itself: rebuild_tail_indexes replaces every bucket
+-- on every change of the corpus and none is edited in place, so an index can
+-- only ever answer for the bucket it was built from, and goes with it.
+local _suffix_indexes = setmetatable({}, { __mode = "k" })
+
+--- Narrows a bucket to the mappings `typed` can still end with.
+--- @param bucket table|nil
+--- @param typed string|nil Nil keeps the whole bucket.
+--- @param text_of function|nil Text typed must end with; the trigger by default.
+--- @return table|nil Array of mapping entries in sort order, or nil.
+local function narrow(bucket, typed, text_of)
+	if bucket == nil or typed == nil then return bucket end
+	local index = _suffix_indexes[bucket]
+	if not index then
+		index = SuffixIndex.new(bucket, text_of)
+		_suffix_indexes[bucket] = index
+	end
+	return SuffixIndex.candidates(index, typed)
+end
+
+local function star_base_of(mapping) return mapping.star_base end
+
+--- A literal trigger without the final character the magic key types.
+local function literal_base_of(mapping)
+	local ok, offset = pcall(utf8.offset, mapping.trigger, -1)
+	return ok and offset and mapping.trigger:sub(1, offset - 1) or ""
+end
+
 --- Returns the bucket of mappings whose trigger ends with `tail_char`, in
 --- sort order (priority, then longest trigger first). Returns nil when the bucket is empty
 --- or the registry is not yet initialized; callers must handle that case.
 --- @param tail_char string Single-codepoint UTF-8 string.
+--- @param typed string|nil The text the trigger must end, `tail_char` included:
+---        only the mappings that can still match it are returned (a key press asks
+---        for these; the whole bucket holds hundreds of triggers).
 --- @return table|nil Array of mapping entries, or nil.
-function M.mappings_for_tail(tail_char)
+function M.mappings_for_tail(tail_char, typed)
 	if not _state or type(tail_char) ~= "string" then return nil end
 	-- Buckets are keyed by the trigger's last codepoint Unicode-LOWERCASED (see
 	-- add_raw's tail_char). The lookup MUST apply the same fold, otherwise an
 	-- uppercase last char probes an empty bucket and the auto-expansion never fires.
 	-- trig_fold (not ASCII :lower()) covers accented capitals — "Ê" → "ê" — so a
 	-- case-conform entry registered only in lowercase still matches UPPERCASE input.
-	return _state.mappings_by_tail_char[text_utils.trig_fold(tail_char)]
+	return narrow(_state.mappings_by_tail_char[text_utils.trig_fold(tail_char)], typed)
 end
 
 --- Returns the bucket of has_magic mappings whose star_base ends with
 --- `tail_char`, in sort order. Used by the LLM preview's star_base match path.
 --- @param tail_char string Single-codepoint UTF-8 string.
+--- @param typed string|nil The text the star_base must end (mappings_for_tail).
 --- @return table|nil Array of mapping entries, or nil.
-function M.mappings_for_star_tail(tail_char)
+function M.mappings_for_star_tail(tail_char, typed)
 	if not _state or type(tail_char) ~= "string" then return nil end
 	-- star_base follows the same match-mode semantics as the full trigger. The
 	-- registration side stores a folded tail key, so the preview/resolver query
 	-- must fold too; otherwise a fold-mode `abc★` fires for `ABC★` while the
 	-- prospective lookup probes the raw `C` bucket and finds nothing.
-	return _state.mappings_by_star_tail_char[text_utils.trig_fold(tail_char)]
+	return narrow(_state.mappings_by_star_tail_char[text_utils.trig_fold(tail_char)], typed, star_base_of)
 end
 
 --- Returns ordinary auto mappings whose literal trigger currently ends with the
 --- configured magic key and whose body shares `tail_char`, in canonical order.
 --- @param tail_char string Folded at lookup like every other tail index.
+--- @param typed string|nil The text the trigger body must end (mappings_for_tail).
 --- @return table|nil Array of mapping entries, or nil.
-function M.mappings_for_literal_magic_tail(tail_char)
+function M.mappings_for_literal_magic_tail(tail_char, typed)
 	if not _state or type(tail_char) ~= "string" then return nil end
 	local index = _state.mappings_by_literal_magic_tail
-	return index and index[text_utils.trig_fold(tail_char)] or nil
+	return index and narrow(index[text_utils.trig_fold(tail_char)], typed, literal_base_of) or nil
 end
 
 --- Returns all three trigger-membership flags in a single O(N) pass.

@@ -531,11 +531,12 @@ end
 ---   treats as "does not open a word" exactly as this function always has.
 local function prev_char_before(buffer, trigger_start_byte)
 	if trigger_start_byte <= 1 then return nil end
-	local before            = buffer:sub(1, trigger_start_byte - 1)
-	local ok_utf8, prev_off = pcall(utf8.offset, before, -1)
+	-- Counted back from the trigger's own first byte: slicing the text before it
+	-- first copied the whole buffer for every candidate of every key.
+	local ok_utf8, prev_off = pcall(utf8.offset, buffer, -1, trigger_start_byte)
 	-- Treat malformed UTF-8 the same as an absent left-hand char: no block
 	if not ok_utf8 then prev_off = nil end
-	return prev_off and before:sub(prev_off) or ""
+	return prev_off and buffer:sub(prev_off, trigger_start_byte - 1) or ""
 end
 
 --- Chooses the right emitter for a mapping's replacement: plain_text uses
@@ -796,7 +797,7 @@ function M.resolve_magic_action(buffer, ordinary_auto_allowed, event_chars)
 	do
 		local ok_tail, tail_offset = pcall(utf8.offset, buffer, -1)
 		local tail_char = (ok_tail and tail_offset) and buffer:sub(tail_offset) or nil
-		local star_bucket = tail_char and _registry.mappings_for_star_tail(tail_char) or nil
+		local star_bucket = tail_char and _registry.mappings_for_star_tail(tail_char, buffer) or nil
 		local bare_star_bucket = _registry.mappings_for_star_tail("")
 		auto_buffer = (star_bucket or bare_star_bucket) and (buffer .. typed_magic) or nil
 		-- The bare magic-key bucket is scanned after the tail-specific one; the
@@ -830,7 +831,7 @@ function M.resolve_magic_action(buffer, ordinary_auto_allowed, event_chars)
 		-- still fire through the ordinary auto path (including its timing gate), so
 		-- both the preview and magic dispatch must retain them in the same ledger.
 		local literal_tail_bucket = type(_registry.mappings_for_literal_magic_tail) == "function"
-			and tail_char and _registry.mappings_for_literal_magic_tail(tail_char) or nil
+			and tail_char and _registry.mappings_for_literal_magic_tail(tail_char, buffer) or nil
 		local literal_bare_bucket = type(_registry.mappings_for_literal_magic_tail) == "function"
 			and _registry.mappings_for_literal_magic_tail("") or nil
 		-- The ordinary auto path reads the magic key as typed, its uppercase
@@ -866,7 +867,7 @@ function M.resolve_magic_action(buffer, ordinary_auto_allowed, event_chars)
 
 		if buffer ~= "" and _registry.is_terminator(magic) then
 			local end_buckets = {}
-			local end_bucket = tail_char and _registry.mappings_for_tail(tail_char) or nil
+			local end_bucket = tail_char and _registry.mappings_for_tail(tail_char, buffer) or nil
 			if end_bucket then end_buckets[#end_buckets + 1] = end_bucket end
 			-- A separately typed typographic space can precede the magic colon or
 			-- semicolon; also consider the trigger ending immediately before it.
@@ -875,8 +876,15 @@ function M.resolve_magic_action(buffer, ordinary_auto_allowed, event_chars)
 				local before_space = buffer:sub(1, #buffer - #tail_char)
 				local ok, offset = pcall(utf8.offset, before_space, -1)
 				local preceding = ok and offset and before_space:sub(offset) or nil
-				local spaced_bucket = preceding and _registry.mappings_for_tail(preceding) or nil
-				if spaced_bucket and spaced_bucket ~= end_bucket then end_buckets[#end_buckets + 1] = spaced_bucket end
+				local spaced_bucket = preceding and _registry.mappings_for_tail(preceding, before_space) or nil
+				-- A trigger ending in spaces can answer both questions: it is one candidate.
+				local listed = {}
+				for _, mapping in ipairs(end_bucket or {}) do listed[mapping] = true end
+				local spaced = {}
+				for _, mapping in ipairs(spaced_bucket or {}) do
+					if not listed[mapping] then spaced[#spaced + 1] = mapping end
+				end
+				if #spaced > 0 then end_buckets[#end_buckets + 1] = spaced end
 			end
 			local end_buffer = buffer .. physical_magic
 			for _, bucket in ipairs(end_buckets) do
@@ -1019,7 +1027,7 @@ end
 local function final_end_outranks(m, buffer)
 	local ok, off = pcall(utf8.offset, buffer, -1)
 	if not ok or not off then return false end
-	local bucket = _registry.mappings_for_tail(buffer:sub(off):lower())
+	local bucket = _registry.mappings_for_tail(buffer:sub(off):lower(), buffer)
 	if not bucket then return false end
 	local own_priority = m.priority or 0
 	for _, candidate in ipairs(bucket) do
@@ -1107,7 +1115,7 @@ local function pick_cascade_step(vbuf, tail, stable_bytes)
 	if last then
 		-- The reference character is the one before the expander (0 = none).
 		local reference = last > 1 and last_cp_start(vbuf:sub(1, last - 1)) or 0
-		local bucket = _registry.mappings_for_tail(vbuf:sub(last))
+		local bucket = _registry.mappings_for_tail(vbuf:sub(last), vbuf)
 		for _, m in ipairs(bucket or {}) do
 			if m.auto and mapping_group_active(m) then
 				local eff_plain, typed, _, is_noop = M.would_fire(m, vbuf)
@@ -1131,7 +1139,7 @@ local function pick_cascade_step(vbuf, tail, stable_bytes)
 		local body = vbuf:sub(1, #vbuf - #tail)
 		local prev = last_cp_start(body)
 		if prev then
-			local bucket = _registry.mappings_for_tail(body:sub(prev))
+			local bucket = _registry.mappings_for_tail(body:sub(prev), body)
 			for _, m in ipairs(bucket or {}) do
 				if not m.auto and (not auto_winner or HotstringCore.end_beats_auto(m, auto_winner))
 					and mapping_group_active(m) then
@@ -1944,7 +1952,7 @@ function M.expand_typed(chars, char_len, is_ignored, delay_gate)
 	local chars_is_terminator = _registry.is_terminator(chars)
 	local ok_tail, tail_off = pcall(utf8.offset, chars, -1)
 	local tail_chars = (ok_tail and tail_off) and chars:sub(tail_off) or chars
-	local auto_bucket = _registry.mappings_for_tail(tail_chars)
+	local auto_bucket = _registry.mappings_for_tail(tail_chars, buffer)
 
 	--- Runs the end-char path over the candidates that outrank `auto_winner`.
 	--- @param auto_winner table|nil Every candidate is tried when nil.
@@ -1968,7 +1976,7 @@ function M.expand_typed(chars, char_len, is_ignored, delay_gate)
 		-- Malformed UTF-8 in the buffer tail is non-fatal: skip terminator expansion
 		-- for this keystroke rather than propagating a pcall error up the hot path.
 		if not (ok_poff and poff) then return false end
-		local term_bucket = _registry.mappings_for_tail(prev_sub:sub(poff))
+		local term_bucket = _registry.mappings_for_tail(prev_sub:sub(poff), prev_sub)
 		if not term_bucket then return false end
 		for _, m in ipairs(term_bucket) do
 			if not m.auto and mapping_group_active(m)
