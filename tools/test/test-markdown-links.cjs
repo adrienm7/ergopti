@@ -38,8 +38,12 @@ const ROOT = path.resolve(__dirname, '..', '..');
 /** Inline links and images: `[text](target "title")`, `![alt](<target>)`. */
 const INLINE_LINK = /!?\[(?:[^\]\n]|\][^(\n])*\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"\n]*")?\s*\)/g;
 
-/** Reference definitions at the start of a line: `[id]: target`. */
-const REFERENCE_DEFINITION = /^ {0,3}\[[^\]\n]+\]:\s*<?([^\s>]+)>?/gm;
+/**
+ * Reference definitions at the start of a line: `[id]: target`, the target on
+ * that line or the next one. A footnote (`[^id]: text`) holds prose, and a
+ * definition followed by a blank line defines nothing.
+ */
+const REFERENCE_DEFINITION = /^ {0,3}\[[^\]\n^][^\]\n]*\]:[ \t]*(?:\n[ \t]*)?<?([^\s>]+)>?/gm;
 
 /**
  * Removes what Markdown never reads as a link, keeping line breaks so that
@@ -110,7 +114,11 @@ const SAMPLE = [
 	'[fenced](gone-in-fence.md)',
 	'```',
 	'<!-- [comment](gone-in-comment.md) -->',
-	'[ref]: ../outside.md'
+	'[ref]: ../outside.md',
+	'[^note]: Prose of a footnote.',
+	'[7]:',
+	'',
+	'A paragraph after a bracketed label.'
 ].join('\n');
 const sampleDead = deadLinks(
 	['docs/a.md'],
