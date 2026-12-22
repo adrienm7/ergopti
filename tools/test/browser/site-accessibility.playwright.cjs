@@ -78,8 +78,8 @@ const EXERCISE_LOCALE = 'en';
 // of the page (the text replacements' thousands of cells too, since the pixel
 // measure hit-tests only the texts in view, lib/htmlcs.cjs).
 const UNFOLDED_DISCLOSURES = Object.freeze({
-	// The drawing's table, which a reader unfolds instead of reading the board.
-	'/ergopti/presentation': 'details.keyviz-details',
+	// The drawing's table and its legend, which a reader unfolds under the board.
+	'/ergopti/presentation': 'details.keyviz-details, details.keyviz-key-legend',
 	'/ergoptia/ai': 'details.providers',
 	'/ergoptia/text-expansion/french-autocorrection': 'details.part',
 	'/ergoptia/hotstrings': 'details.rep-group'
@@ -450,6 +450,17 @@ function navigationFindings(pages, locale) {
 	}));
 }
 
+/** The reference keyboard of the layout pages, opened by its button, with its legend and table. */
+async function noteReferenceKeyboard(page, origin, basePath, walked) {
+	const route = '/ergopti/presentation';
+	await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
+	await page.locator('#afficher-clavier-reference').click();
+	await page.locator('#clavier-ref .keyviz-key').first().waitFor({ state: 'visible' });
+	for (const details of await page.locator('#clavier-ref details').all())
+		await details.evaluate((node) => (node.open = true));
+	await noteRendered(walked, route, page.mainFrame(), page, origin, basePath);
+}
+
 /**
  * What a scan cannot see: the keyboard reaches the skip link first and opens
  * the narrow-screen menu, the settings dialog has no violation of its own, and
@@ -502,6 +513,7 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await page.keyboard.press('Space');
 		await firstLink.waitFor({ state: 'visible' });
 		await noteRendered(walked, FORMER_PAGE, page.mainFrame(), page, origin, basePath);
+		await noteReferenceKeyboard(page, origin, basePath, walked);
 		await newPages.exerciseFrame(page, origin, basePath, () =>
 			noteRendered(walked, '/', page.mainFrame(), page, origin, basePath)
 		);

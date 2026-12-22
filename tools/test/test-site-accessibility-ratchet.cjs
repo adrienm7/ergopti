@@ -744,7 +744,10 @@ function checkLocales() {
  */
 function checkUnfoldedDisclosures() {
 	const sources = {
-		'/ergopti/presentation': repoPaths.rel('keyviz', 'src', 'web', 'mount.js'),
+		'/ergopti/presentation': [
+			repoPaths.rel('keyviz', 'src', 'web', 'mount.js'),
+			repoPaths.rel('keyviz', 'src', 'common', 'panels.js')
+		],
 		[`${APP}/ai`]: repoPaths.rel('site.routes', `(site)${APP}/ai/+page.svelte`),
 		[`${APP}/text-expansion/french-autocorrection`]: repoPaths.rel(
 			'site.routes',
@@ -759,16 +762,21 @@ function checkUnfoldedDisclosures() {
 	);
 	for (const [route, selector] of Object.entries(scan.UNFOLDED_DISCLOSURES)) {
 		assert.ok(scan.AUDITED_ROUTES.includes(route), 'Unfolded route not audited: ' + route);
-		const [tag, className] = selector.split('.');
-		assert.equal(tag, 'details', 'Only disclosures are unfolded: ' + selector);
-		const source = fs.readFileSync(path.join(ROOT, sources[route]), 'utf8');
-		assert.match(
-			source,
-			new RegExp(
-				'<details[^>]*class="([^"]* )?' + className + '[ "]|\\.className = \'' + className + "'"
-			),
-			route + ' draws no ' + selector
-		);
+		const drawn = [sources[route]]
+			.flat()
+			.map((file) => fs.readFileSync(path.join(ROOT, file), 'utf8'))
+			.join('\n');
+		for (const disclosure of selector.split(', ')) {
+			const [tag, className] = disclosure.split('.');
+			assert.equal(tag, 'details', 'Only disclosures are unfolded: ' + disclosure);
+			assert.match(
+				drawn,
+				new RegExp(
+					'<details[^>]*class="([^"]* )?' + className + '[ "]|\\.className = \'' + className + "'"
+				),
+				route + ' draws no ' + disclosure
+			);
+		}
 	}
 }
 

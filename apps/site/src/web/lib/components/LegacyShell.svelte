@@ -322,7 +322,8 @@
 		}
 
 		.banner-link {
-			background: color-mix(in srgb, currentcolor 8%, transparent);
+			/* Darker than the banner: a lighter ground takes the white text below 7:1. */
+			background: oklch(from var(--couleur-ombre) 0.11 0.02 h / 25%);
 			border: 0.0625rem solid color-mix(in srgb, currentcolor 6%, transparent);
 			border-radius: 0.1875rem;
 			padding: 0.15em 0.3em;
@@ -330,7 +331,7 @@
 		}
 
 		.banner-link:hover {
-			background: color-mix(in srgb, currentcolor 12%, transparent);
+			background: oklch(from var(--couleur-ombre) 0.11 0.02 h / 45%);
 		}
 	}
 </style>
