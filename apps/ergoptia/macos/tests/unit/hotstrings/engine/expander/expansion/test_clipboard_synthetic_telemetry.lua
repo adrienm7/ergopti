@@ -165,7 +165,7 @@ helpers.describe("clipboard output reaches synthetic telemetry", function()
 		local results = table.pack(fixture.synthetic.with_transaction(transaction, function()
 			return fixture.utils.emit_tokens({
 				{ kind = "text", value = "Hi " },
-				{ kind = "text", value = pasted },
+				{ kind = "text", value = pasted, paste = true },
 			})
 		end))
 		fixture.synthetic.seal(transaction)

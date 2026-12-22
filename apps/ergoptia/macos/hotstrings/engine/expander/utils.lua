@@ -33,6 +33,8 @@ local SecureFieldDetector = require("platform.focus.secure_field_detector")
 local AccessibilityPermission = require("onboarding.adapters.accessibility_permission")
 local FieldRunSelftest = require("diagnostics.engine.field_run.selftest")
 local PrivateWindow = require("metrics.engine.view.private_window")
+local InsertionPolicy = require("hotstrings.engine.matcher.insertion_policy")
+local TextSender = require("platform.input.text_sender")
 
 local LOG = "layouts.engine.utils"
 
@@ -94,10 +96,6 @@ end
 -- ======= 1/ Constants & State =======
 -- ====================================
 -- ====================================
-
--- Threshold (in UTF-8 characters) above which clipboard-paste is used instead of
--- simulated keystrokes. Pasting is faster and avoids issues with long strings.
-local PASTE_THRESHOLD = 50
 
 -- How long the clipboard is left with the pasted value before restoring the
 -- user's previous contents. Large enough to let the target app receive the paste.
@@ -448,20 +446,87 @@ local function clipboard_borrowed_elsewhere()
 	return true
 end
 
---- Returns true when the text is long enough or unicode-heavy enough that
---- clipboard-paste should be preferred over simulated keystrokes.
+--- Whether keystrokes carry the text: an application may ignore the Unicode string
+--- of a key event outside the Basic Multilingual Plane.
+--- @param text string
+--- @return boolean
+local function typable(text)
+	local ok_high, has_high = pcall(text_utils.contains_high_unicode, text)
+	return not (ok_high and has_high)
+end
+
+--- The insertion rule of the application that receives typing.
+--- @return table rule
+local function focused_insertion_rule()
+	local bundle, name = TextSender.focusedAppIdentity()
+	return TextSender.insertionRule(bundle, name)
+end
+
+--- Returns true when an ordinary application gets the text by clipboard-paste
+--- rather than simulated keystrokes: its length, a line break, or a character
+--- keystrokes do not carry (matcher/insertion_policy.lua).
 --- @param text string The text to evaluate.
 --- @return boolean
 function M.should_paste(text)
 	if type(text) ~= "string" then return false end
+	local steps = InsertionPolicy.shipped("macos").plan(nil, { { text = text } }, typable)
+	return steps[1] ~= nil and steps[1].route == InsertionPolicy.PASTE
+end
 
-	local ok_len, len = pcall(text_utils.utf8_len, text)
-	if ok_len and len > PASTE_THRESHOLD then return true end
+--- Turns policy steps into the tokens emit_tokens plays.
+--- @param steps table
+--- @return table tokens
+local function tokens_of(steps)
+	local tokens = {}
+	for _, step in ipairs(steps) do
+		if step.key then
+			tokens[#tokens + 1] = step.key
+		elseif step.line_break then
+			local modifier = InsertionPolicy.BREAK_MODIFIERS[step.line_break]
+			tokens[#tokens + 1] = modifier
+				and { kind = "chord", modifiers = { modifier }, value = "return", line_break = true }
+				or { kind = "key", value = "return" }
+		else
+			tokens[#tokens + 1] = {
+				kind = "text", value = step.text, paste = step.route == InsertionPolicy.PASTE,
+				typed = step.typed and tokens_of(step.typed) or nil,
+			}
+		end
+	end
+	return tokens
+end
 
-	local ok_high, has_high = pcall(text_utils.contains_high_unicode, text)
-	if ok_high and has_high then return true end
+--- Plans tokens for the application in front: which text is pasted, and what a
+--- line break presses. A token that is neither text nor a line break stays.
+--- @param tokens table
+--- @return table planned
+local function plan_tokens(tokens)
+	local parts = {}
+	for _, token in ipairs(tokens) do
+		if type(token) == "table" then
+			if token.kind == "text" and token.paste ~= true then
+				parts[#parts + 1] = { text = token.value }
+			elseif token.kind == "key" and token.value == "return" and token.pressed ~= true then
+				parts[#parts + 1] = { line_break = true }
+			else
+				parts[#parts + 1] = { key = token }
+			end
+		end
+	end
+	return tokens_of(InsertionPolicy.plan(focused_insertion_rule(), parts, typable))
+end
 
-	return false
+--- Types the tokens that stand for a paste the clipboard cannot carry.
+--- @param token table A planned text token.
+local function type_instead(token)
+	for _, typed in ipairs(token.typed or { { kind = "text", value = token.value } }) do
+		if typed.kind == "text" then
+			assert(SyntheticInput.emit_key_strokes(typed.value), "synthetic token text could not be dispatched")
+		else
+			assert(SyntheticInput.emit_key_stroke(typed.modifiers or {}, typed.value, 0),
+				"synthetic line break could not be dispatched")
+		end
+	end
 end
 
 --- Mutates the clipboard with `value` and issues the Cmd+V keystroke, then arms
@@ -779,6 +844,7 @@ function M.emit_tokens(tokens)
 		return table.unpack(results, 2, results.n)
 	end
 
+	tokens = plan_tokens(tokens)
 	Logger.trace(LOG, "Emitting %d token(s)…", #tokens)
 	local count        = 0
 	local emitted_str  = ""
@@ -835,14 +901,18 @@ function M.emit_tokens(tokens)
 					"synthetic chord token could not be dispatched")
 			end)
 			count = count + 1
+			if tok.line_break then
+				emitted_str  = emitted_str .. KEY_ECHO_CHARS["return"]
+				logical_text = logical_text .. KEY_ECHO_CHARS["return"]
+			end
 
 		elseif tok.kind == "text" then
 			-- Clipboard text has no per-character OS echo but is still part of
 			-- the logical replacement consumed by synthetic telemetry.
 			logical_text = logical_text .. tok.value
-			-- A token marked `paste` (a template's `{paste:TEXT}`) goes through the
-			-- clipboard whatever its length; the others follow the length rule.
-			if (tok.paste == true or M.should_paste(tok.value)) and not clipboard_borrowed_elsewhere() then
+			-- A token marked `paste` goes through the clipboard: a template's
+			-- `{paste:TEXT}`, or a text the insertion policy pastes.
+			if tok.paste == true and not clipboard_borrowed_elsewhere() then
 				local ok_l, tok_len = pcall(text_utils.utf8_len, tok.value)
 				count              = count + (ok_l and tok_len or 1)
 
@@ -856,8 +926,7 @@ function M.emit_tokens(tokens)
 					-- A family that borrowed the clipboard after this plan still
 					-- owns it when the deferred paste comes due: type the text.
 					if clipboard_borrowed_elsewhere() then
-						assert(SyntheticInput.emit_key_strokes(paste_value),
-							"synthetic token text could not be dispatched")
+						type_instead(tok)
 						return
 					end
 					local handoff = {}
@@ -880,11 +949,7 @@ function M.emit_tokens(tokens)
 				-- line and submitted it empty.
 				order_delay = next_paste_delay
 			else
-				local text_value = tok.value  -- Bound per iteration for the deferred closure
-				emit_in_order(order_delay, function()
-					assert(SyntheticInput.emit_key_strokes(text_value),
-						"synthetic token text could not be dispatched")
-				end)
+				emit_in_order(order_delay, function() type_instead(tok) end)
 				local ok, len = pcall(text_utils.utf8_len, tok.value)
 				count       = count + (ok and len or 1)
 				emitted_str = emitted_str .. tok.value
@@ -1107,7 +1172,14 @@ function M.emit_text(text)
 	-- (free); a codepoint count would cost a utf8 scan on the hot path
 	Logger.trace(LOG, "Emitting text (%d byte(s))…", #text)
 
-	if M.should_paste(text) and not clipboard_borrowed_elsewhere() then
+	-- A terminal keeps its own route for a text with line breaks: no text that the
+	-- user did not write as an output presses Enter there.
+	local steps = InsertionPolicy.plan_text(focused_insertion_rule(), text, typable)
+	local pasted = steps and steps[1] and steps[1].route == InsertionPolicy.PASTE
+	if not steps then pasted = M.should_paste(text) end
+	if steps and #steps > 0 and not pasted and steps[1].line_break then return M.emit_tokens(tokens_of(steps)) end
+
+	if pasted and not clipboard_borrowed_elsewhere() then
 		assert(perform_paste(text) == true,
 			"clipboard text paste could not be dispatched")
 		Logger.done(LOG, "Text pasted via clipboard.")
@@ -1123,8 +1195,8 @@ function M.emit_text(text)
 		return (ok_l and l or 1), "", text, CLIPBOARD_PASTE_GAP_SEC
 	end
 
-	assert(SyntheticInput.emit_key_strokes(text),
-		"synthetic text could not be dispatched")
+	if pasted and steps then type_instead(tokens_of(steps)[1])
+	else assert(SyntheticInput.emit_key_strokes(text), "synthetic text could not be dispatched") end
 	local ok, len = pcall(text_utils.utf8_len, text)
 	Logger.done(LOG, "Text emitted as keystrokes (%d char(s)).", ok and len or 1)
 	return (ok and len or 1), text, text, 0

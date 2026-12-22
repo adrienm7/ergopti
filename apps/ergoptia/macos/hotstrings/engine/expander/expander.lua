@@ -111,21 +111,23 @@ end
 --- @param source_variant string|nil Optional sub-type for the keystats.
 --- @param publication table|nil Retained programmable output guards.
 function M.perform_text_replacement(deletes, emit_action, buffer_action, is_final, is_ignored,
-	source_type, source_variant, is_private, terminator_spec, terminal_target_override, publication)
+	source_type, source_variant, is_private, terminator_spec, terminal_target_override, publication, pace_override)
 	if not require_state("perform_text_replacement") then return false end
 	-- Counted once, on the outer call: the terminal branch below re-enters with
 	-- its target and the already counted Backspaces.
 	if terminal_target_override == nil then deletes = M.erase_count_for_field(deletes) end
 	local discovered_terminal = terminal_target_override
-	if discovered_terminal == nil and deletes > 0
-		and type(TextSender.terminalInputTarget) == "function" then
-		local target_ok, target_or_error = pcall(TextSender.terminalInputTarget)
+	-- Set for an application that loses fast keys: its whole output is paced, and
+	-- needs no erase to be. A terminal paces its erases alone.
+	local pace = pace_override
+	if discovered_terminal == nil and type(TextSender.terminalInputTarget) == "function" then
+		local target_ok, target_or_error, target_pace = pcall(TextSender.terminalInputTarget)
 		if not target_ok then
 			pcall(Logger.error, LOG, "Terminal target discovery failed: %s.",
 				tostring(target_or_error))
 			return false
 		end
-		discovered_terminal = target_or_error
+		if deletes > 0 or target_pace then discovered_terminal, pace = target_or_error, target_pace end
 	end
 	if discovered_terminal ~= nil and type(discovered_terminal) ~= "table"
 		and type(discovered_terminal) ~= "userdata" then
@@ -149,7 +151,7 @@ function M.perform_text_replacement(deletes, emit_action, buffer_action, is_fina
 		local outcome = table.pack(xpcall(function()
 			return M.perform_text_replacement(deletes, emit_action, buffer_action,
 				is_final, is_ignored, source_type, source_variant, is_private,
-				terminator_spec, discovered_terminal, publication)
+				terminator_spec, discovered_terminal, publication, pace)
 		end, debug.traceback))
 		if outcome[1] ~= true or outcome[2] ~= true then
 			pcall(SyntheticInput.abort_callback)
@@ -231,10 +233,10 @@ function M.perform_text_replacement(deletes, emit_action, buffer_action, is_fina
 		return false, transaction
 	end
 	if terminal_target then
-		local terminal_key_delay_us = Timings.ms(
-			"debounce", "terminal_hotstring_key_delay_ms") * 1000
+		local key_delay_us = pace and pace.key_delay_us
+			or Timings.ms("debounce", "terminal_hotstring_key_delay_ms") * 1000
 		local paced_ok, paced_or_error = pcall(SyntheticInput.prepare_collected_paced,
-			transaction, deletes, terminal_key_delay_us, terminal_target)
+			transaction, deletes, key_delay_us, terminal_target, pace and pace.erase_settle_us)
 		if not paced_ok or paced_or_error == nil then
 			pcall(SyntheticInput.cancel, transaction)
 			Logger.error(LOG, "Terminal replacement serializer preparation failed: %s.",

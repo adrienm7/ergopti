@@ -184,8 +184,8 @@ helpers.describe("emit_tokens deferred timer lifetime", function()
 	helpers.it("survives GC after the caller discards the scheduling handle", function()
 		local fixture = load_fixture()
 		fixture.utils.emit_tokens({
-			{ kind = "text", value = ("A"):rep(60) },
-			{ kind = "text", value = ("B"):rep(60) },
+			{ kind = "text", value = ("A"):rep(60), paste = true },
+			{ kind = "text", value = ("B"):rep(60), paste = true },
 		})
 		helpers.assert_eq(fixture.retain_count(), 1)
 		fixture.seal_emission()
