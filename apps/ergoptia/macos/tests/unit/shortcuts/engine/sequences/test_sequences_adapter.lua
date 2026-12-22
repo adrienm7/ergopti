@@ -244,6 +244,39 @@ helpers.describe("shortcut sequences: macOS adapter", function()
 		restore()
 	end)
 
+	helpers.it("(sequences-macos) an empty configuration opens the hotstring search on a double Shift", function()
+		local Sequences, seen = fixture("")
+		for _, at in ipairs({ 1000, 1200 }) do
+			seen.advance(at)
+			Sequences.on_flags_changed(60, { shift = true })
+			seen.advance(at + 60)
+			Sequences.on_flags_changed(60, {})
+		end
+		seen.advance(1300)
+		helpers.assert_eq(seen.executed, { "hotstring_palette@sequence__double-shift" })
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) none switches the double Shift off", function()
+		local Sequences = fixture('[shortcuts.sequences]\n"double-shift" = "none"\n')
+		helpers.assert_eq(Sequences._session():first_steps(), {})
+		restore()
+	end)
+
+	helpers.it("(sequences-macos) Left Shift copying between two Right Shift taps acts once", function()
+		local Sequences, seen = fixture("", { tap_actions = { left_shift = "copy" } })
+		for index, code in ipairs({ 60, 56, 60 }) do
+			local at = 1000 + 100 * index
+			seen.advance(at)
+			Sequences.on_flags_changed(code, { shift = true })
+			seen.advance(at + 40)
+			Sequences.on_flags_changed(code, {})
+		end
+		seen.advance(2000)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
 	helpers.it("(sequences-macos) a sequence excluded from an application lets its chord through", function()
 		local Sequences = fixture(
 			'[shortcuts.sequences]\n"seq-primary_k-s" = { action = "select_line", scope = "except", apps = ["com.apple.Terminal"] }\n',

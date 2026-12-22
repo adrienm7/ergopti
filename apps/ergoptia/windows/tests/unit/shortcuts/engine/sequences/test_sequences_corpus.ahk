@@ -194,6 +194,40 @@ _SEQC_Vectors() {
 }
 Test("shortcut sequences: the shared behaviour vectors decide the same on Windows", _SEQC_Vectors)
 
+; The modifier watcher over a runtime built without its hooks: a Shift tap the
+; tap-hold engine claims (Left Shift copying) is no step and ends the run.
+_SEQC_ClaimedTap() {
+	global SHORTCUT_SEQUENCES_RUNTIME, TapHold
+	SavedRuntime := SHORTCUT_SEQUENCES_RUNTIME, SavedTapHold := IsSet(TapHold) ? TapHold : ""
+	Options := Map("bindings", [Map("trigger", "double-shift", "action", "none_such")], "double_window_ms", 60000,
+		"step_wait_ms", 1500, "unknown", "pass", "modifier_tap_max_ms", 60000, "hints_on", false)
+	Engine := ShortcutSequenceEngine(Options)
+	Runtime := Map("engine", Engine, "options", Options, "generation", 0, "capture", "", "hints_shown", false,
+		"modifier_down", "", "modifier_at", 0, "modifier_clean", false)
+	Tap(VK, SC) {
+		_ShortcutSequencesOnWatchDown("", VK, SC)
+		_ShortcutSequencesOnWatchUp("", VK, SC)
+	}
+	try {
+		SHORTCUT_SEQUENCES_RUNTIME := Runtime
+		TapHold := Map("enabled", true, "keys", Map("left_shift", Map("enabled", true, "tap_action", "copy")))
+		AssertTrue(_ShortcutSequencesTapHoldTaps("LShift"), "Left Shift's tap is claimed")
+		AssertFalse(_ShortcutSequencesTapHoldTaps("RShift"), "Right Shift's is free")
+		Tap(0xA1, 0x136)
+		AssertEqual("shift", Engine.Counter.Id, "a free Shift tap counts")
+		Tap(0xA0, 0x2A)
+		AssertEqual("", Engine.Counter.Id, "the claimed tap ends the run")
+		Tap(0xA1, 0x136)
+		AssertEqual(1, Engine.Counter.Count, "the next free tap is a first tap")
+	} finally {
+		; Invalidate the timers the decisions armed.
+		Runtime["generation"] += 1
+		SHORTCUT_SEQUENCES_RUNTIME := SavedRuntime
+		TapHold := SavedTapHold
+	}
+}
+Test("shortcut sequences: a tap the tap-hold engine claims is no step and ends the run", _SEQC_ClaimedTap)
+
 _SEQC_FailsFast() {
 	Base := Map("double_window_ms", 300, "step_wait_ms", 1500, "unknown", "pass")
 	for Name, Bad in Map("double_window_ms", 0, "step_wait_ms", 1.5, "unknown", "beep") {

@@ -210,6 +210,39 @@ helpers.describe("shortcut sequences: Linux adapter", function()
 		restore()
 	end)
 
+	helpers.it("(sequences-linux) an empty configuration opens the hotstring search on a double Shift", function()
+		local Sequences, seen = fixture("")
+		for _, at in ipairs({ 1000, 1200 }) do
+			seen.advance(at)
+			Sequences.on_physical(EvdevCodes.KEY_RIGHTSHIFT, 1)
+			seen.advance(at + 60)
+			Sequences.on_physical(EvdevCodes.KEY_RIGHTSHIFT, 0)
+		end
+		seen.advance(1300)
+		helpers.assert_eq(seen.executed, { "hotstring_palette@sequence__double-shift" })
+		restore()
+	end)
+
+	helpers.it("(sequences-linux) none switches the double Shift off", function()
+		local Sequences = fixture('[shortcuts.sequences]\n"double-shift" = "none"\n')
+		helpers.assert_eq(Sequences._session():first_steps(), {})
+		restore()
+	end)
+
+	helpers.it("(sequences-linux) Left Shift copying between two Right Shift taps acts once", function()
+		local Sequences, seen = fixture("", { tap_actions = { left_shift = "copy" } })
+		for index, code in ipairs({ EvdevCodes.KEY_RIGHTSHIFT, EvdevCodes.KEY_LEFTSHIFT, EvdevCodes.KEY_RIGHTSHIFT }) do
+			local at = 1000 + 100 * index
+			seen.advance(at)
+			Sequences.on_physical(code, 1)
+			seen.advance(at + 40)
+			Sequences.on_physical(code, 0)
+		end
+		seen.advance(2000)
+		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+
 	helpers.it("(sequences-linux) a sequence scoped to another application lets its chord through", function()
 		local Sequences, seen = fixture(
 			'[shortcuts.sequences]\n"seq-primary_k-s" = { action = "select_line", scope = "only", apps = ["code"] }\n',
