@@ -161,7 +161,7 @@ end
 local function note_quote(self, insert)
 	-- The two marks may be the same one: only an opening one awaits what follows.
 	local held = self.provisional
-	if held ~= nil and held.kind == "quote" and held.detail == "" then
+	if held ~= nil and held.kind == "quote" then
 		self.quote_open, self.quote_open_on_line = true, true
 	elseif insert == self.profile.quote_space .. self.profile.quote_close then
 		self.quote_open, self.quote_open_on_line = false, false

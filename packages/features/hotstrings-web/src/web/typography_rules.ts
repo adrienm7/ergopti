@@ -42,8 +42,6 @@ export type TypographyRule = (
 	char: string
 ) => TypographyEdit | null;
 
-/** The detail of a provisional quote that closes. */
-const CLOSING = 'close';
 /** From here on, scripts whose words no space separates, and their punctuation. */
 const FIRST_WIDE = '\u3000';
 
@@ -67,8 +65,10 @@ const SETTLE: Record<
 		if (!isLetter(data, char) || profile.leading_apostrophe === '') return false;
 		return edit('apostrophe', held.tail + char, profile.leading_apostrophe + char);
 	},
-	// « "" » is no quotation, and in Hebrew a letter shows the mark stood inside a word.
-	quote: ({ data }, held, char) => (held.detail === CLOSING ? isLetter(data, char) : char === '"'),
+	// « "" » is no quotation.
+	quote: (_state, _held, char) => char === '"',
+	// In Hebrew, a letter shows that the mark stood inside a word.
+	closing: ({ data }, _held, char) => isLetter(data, char),
 	apostrophe: ({ data }, _held, char) => isIn(data.code.after_apostrophe, char),
 	ellipsis: ({ data }, held, char) =>
 		isIn(data.code.after_ellipsis, char) ||
@@ -92,7 +92,8 @@ export function settle(state: TypographyState, char: string, text: string): Typo
 	const verdict = SETTLE[held.kind](state, held, char);
 	if (typeof verdict === 'object') return verdict;
 	if (!verdict) return null;
-	if (held.kind === 'quote') state.quoteOpen = state.quoteOpenOnLine = held.detail === CLOSING;
+	if (held.kind === 'quote' || held.kind === 'closing')
+		state.quoteOpen = state.quoteOpenOnLine = held.kind === 'closing';
 	return {
 		kind: 'restore',
 		erase: held.tail + char,
@@ -148,7 +149,7 @@ function openingQuote(
 function closingQuote(state: TypographyState, erase: string): TypographyEdit {
 	const insert = state.profile.quote_space + state.profile.quote_close;
 	if (state.profile.quote_in_word)
-		state.provisional = { kind: 'quote', tail: insert, original: erase, detail: CLOSING };
+		state.provisional = { kind: 'closing', tail: insert, original: erase, detail: '' };
 	return edit('quotes', erase, insert);
 }
 
