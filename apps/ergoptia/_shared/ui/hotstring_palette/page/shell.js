@@ -43,7 +43,7 @@
 	// The modifier lights the keycaps while it is held; with a digit it inserts
 	// one of the first nine results.
 	document.addEventListener('keydown', function (event) {
-		if (event.isComposing || event.keyCode === 229) return;
+		if (page.choiceList || event.isComposing || event.keyCode === 229) return;
 		var held = page.modifierHeld(event);
 		if (held) document.body.classList.add('modifier-held');
 		var index = held && el('create').hidden ? page.digitIndex(event) : -1;
@@ -75,6 +75,10 @@
 		el('search').focus();
 	});
 	document.addEventListener('i18n:applied', function () {
+		if (page.choiceList) {
+			page.choiceList.render();
+			return;
+		}
 		page.renderHint();
 		page.render();
 	});

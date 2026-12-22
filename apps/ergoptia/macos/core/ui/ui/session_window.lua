@@ -42,6 +42,8 @@ function Window:close(owner, native_closed)
 	if self.active ~= owner then return false end
 	self.active = nil
 	owner.session:close()
+	-- A window that never opened settles nothing: its opener hears false.
+	if owner.on_closed and not owner.refused then owner.on_closed() end
 	if native_closed then owner.view = nil end
 	self.retiring = owner
 	if not WebviewChannel.release(owner) then
@@ -101,7 +103,8 @@ end
 --- @return any shown The factory's answer.
 function Window:present(owner)
 	local geometry = assert(ui_builder.get_app_geometry(self.app_id), self.name .. " geometry is missing")
-	local frame = ui_builder.get_centered_frame(geometry.width, geometry.height)
+	local frame = owner.frame and owner.frame(geometry)
+		or ui_builder.get_centered_frame(geometry.width, geometry.height)
 	local channel, refusal = WebviewChannel.new(self.bridge)
 	owner.controller = assert(channel, self.name .. " bridge creation failed: " .. tostring(refusal))
 	if owner.controller:setCallback(function(message) self:receive_message(owner, message) end) == false then
@@ -123,8 +126,16 @@ function Window:present(owner)
 	})
 end
 
+--- Whether the window is open, opening or still closing.
+--- @return boolean
+function Window:is_open()
+	return self.active ~= nil or (self.retiring ~= nil and not WebviewChannel.release(self.retiring))
+end
+
 --- Opens or focuses the window.
---- @param create function Returns the owner of a new session: { session, ... }.
+--- @param create function Returns the owner of a new session: { session, frame? =
+---   function(geometry) -> { x, y, w, h } instead of the centred one, on_closed? =
+---   function called once an opened window ended, ... }.
 --- @return boolean opened
 function Window:open(create)
 	if self.retiring then
@@ -142,6 +153,7 @@ function Window:open(create)
 	self.active = owner
 	local ok, result = xpcall(function() return self:present(owner) end, debug.traceback)
 	if not ok or not result or self.active ~= owner then
+		owner.refused = true
 		if self.active == owner then self:close(owner) end
 		Logger.error(self.app_id, "The %s window could not open: %s.", self.name, tostring(result))
 		return false

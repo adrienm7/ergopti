@@ -196,9 +196,10 @@ local function with_source_row(alternative, callback)
 		local defaults_file = assert(io.open(helpers.shared("updater/data/defaults.json"), "rb"))
 		local defaults = assert(require("core.fs.adapters.json_codec").decode(assert(defaults_file:read("*a"))))
 		assert(defaults_file:close())
-		package.loaded["updater.engine.auto_check"] = { stored_interval = function()
-			return defaults.timing.default_check_interval_sec
-		end }
+		package.loaded["updater.engine.auto_check"] = {
+			stored_interval = function() return defaults.timing.default_check_interval_sec end,
+			load_config = function() return { timing = defaults.timing } end,
+		}
 		package.loaded["updater.ui.changelog"] = { open = effect }
 		package.loaded["updater.adapters.update_launcher"] = { request_check = effect, request_install = effect,
 			select_channel = effect }

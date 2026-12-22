@@ -202,4 +202,11 @@ function M.build_identity()
 	return _build_identity
 end
 
+--- The document that lists every host the application contacts.
+--- @return string url As the installed version shipped it.
+function M.network_document_url()
+	local RepositoryUrl = require("updater.engine.repository_url")
+	return RepositoryUrl.document_url(M.GH_OWNER, M.GH_REPO, M.build_identity(), RepositoryUrl.NETWORK_DOCUMENT)
+end
+
 return M

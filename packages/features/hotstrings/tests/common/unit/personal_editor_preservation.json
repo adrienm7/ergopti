@@ -603,6 +603,58 @@
 				"words.1.tpl.template": true,
 				"words.1.plain.output": "a{Enter}b{Tab}"
 			}
+		},
+		{
+			"name": "a turned-off entry keeps enabled = false, one turned off gains it and one turned back on drops it",
+			"source": "[_meta]\nsections_order = [\"words\"]\n[[words]]\n\"kept\" = { output = \"k\", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, enabled = false }\n\"on\" = { output = \"o\", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }\n\"back\" = { output = \"b\", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, enabled = false }\n",
+			"model": {
+				"sections_order": ["words"],
+				"sections": {
+					"words": {
+						"description": "Words",
+						"entries": [
+							{
+								"trigger": "kept",
+								"output": "k",
+								"is_word": false,
+								"auto_expand": true,
+								"is_case_sensitive": false,
+								"final_result": false,
+								"enabled": false
+							},
+							{
+								"trigger": "on",
+								"output": "o",
+								"is_word": false,
+								"auto_expand": true,
+								"is_case_sensitive": false,
+								"final_result": false,
+								"enabled": false
+							},
+							{
+								"trigger": "back",
+								"output": "b",
+								"is_word": false,
+								"auto_expand": true,
+								"is_case_sensitive": false,
+								"final_result": false,
+								"enabled": true
+							}
+						]
+					}
+				}
+			},
+			"contains": [
+				"\"kept\" = { output = \"k\", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, enabled = false }"
+			],
+			"absent": [
+				"\"back\" = { output = \"b\", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, enabled = false }"
+			],
+			"decoded": {
+				"words.1.kept.enabled": false,
+				"words.1.on.enabled": false,
+				"words.1.back.output": "b"
+			}
 		}
 	]
 }

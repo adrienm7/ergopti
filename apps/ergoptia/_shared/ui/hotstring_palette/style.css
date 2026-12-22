@@ -11,268 +11,256 @@
  * in rem, so the page follows the user's text size.
  * =========================================================================== */
 
-@layer palette.tokens, palette.base, palette.layout, palette.components, palette.states;
-
-@layer palette.tokens {
-	:root {
-		color-scheme: light dark;
-		--palette-text: var(--theme-dialog-text);
-		--palette-muted: var(--theme-dialog-muted);
-		--palette-background: var(--theme-dialog-background);
-		--palette-panel: var(--theme-dialog-panel);
-		--palette-border: var(--theme-dialog-border);
-		/* The edge of a control stands 3:1 on the panel (WCAG 1.4.11). */
-		--palette-edge: var(--scale-border);
-		--palette-accent: var(--theme-dialog-accent);
-		--palette-accent-text: var(--theme-dialog-accent-text);
-		--palette-keycap: color-mix(in srgb, var(--palette-panel) 70%, var(--palette-border));
-		--palette-space: 0.75rem;
-		--palette-radius: 0.5rem;
-		/* 2.75 rem: one row is a target of its own (WCAG 2.5.5). */
-		--palette-target: 2.75rem;
-	}
+:root {
+	color-scheme: light dark;
+	--palette-text: var(--theme-dialog-text);
+	--palette-muted: var(--theme-dialog-muted);
+	--palette-background: var(--theme-dialog-background);
+	--palette-panel: var(--theme-dialog-panel);
+	--palette-border: var(--theme-dialog-border);
+	/* The edge of a control stands 3:1 on the panel (WCAG 1.4.11). */
+	--palette-edge: var(--scale-border);
+	--palette-accent: var(--theme-dialog-accent);
+	--palette-accent-text: var(--theme-dialog-accent-text);
+	--palette-keycap: color-mix(in srgb, var(--palette-panel) 70%, var(--palette-border));
+	--palette-space: 0.75rem;
+	--palette-radius: 0.5rem;
+	/* 2.75 rem: one row is a target of its own (WCAG 2.5.5). */
+	--palette-target: 2.75rem;
 }
 
-@layer palette.base {
+html,
+body {
+	background: var(--palette-background);
+	color: var(--palette-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+}
+h1 {
+	font-size: 1.1rem;
+	margin: 0;
+}
+h2 {
+	font-size: 1rem;
+	margin: 0 0 var(--palette-space);
+}
+label {
+	color: var(--palette-muted);
+	font-weight: 600;
+}
+input,
+textarea,
+button {
+	font: inherit;
+}
+button {
+	background: var(--palette-panel);
+	border: 0.0625rem solid var(--palette-edge);
+	border-radius: var(--palette-radius);
+	color: var(--palette-text);
+	min-height: var(--palette-target);
+	min-width: var(--palette-target);
+	padding: 0 1rem;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+}
+header {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: calc(var(--palette-space) / 2);
+	padding: var(--palette-space) var(--palette-space) 0;
+}
+main {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	/* The New form is taller than a short window: it scrolls, never shrinks. */
+	overflow: auto;
+	padding: var(--palette-space);
+}
+footer {
+	align-items: center;
+	border-top: 0.0625rem solid var(--palette-border);
+	display: flex;
+	flex: none;
+	gap: var(--palette-space);
+	justify-content: space-between;
+	padding: calc(var(--palette-space) / 2) var(--palette-space);
+}
+/* A window this short (a 400 % zoom) has no room for the search above the
+   results and the hint below them: the whole page scrolls. */
+@media (max-height: 20rem) {
 	html,
 	body {
-		background: var(--palette-background);
-		color: var(--palette-text);
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-		height: 100%;
-		margin: 0;
-		overflow: hidden;
-	}
-	h1 {
-		font-size: 1.1rem;
-		margin: 0;
-	}
-	h2 {
-		font-size: 1rem;
-		margin: 0 0 var(--palette-space);
-	}
-	label {
-		color: var(--palette-muted);
-		font-weight: 600;
-	}
-	input,
-	textarea,
-	button {
-		font: inherit;
-	}
-	button {
-		background: var(--palette-panel);
-		border: 0.0625rem solid var(--palette-edge);
-		border-radius: var(--palette-radius);
-		color: var(--palette-text);
-		min-height: var(--palette-target);
-		min-width: var(--palette-target);
-		padding: 0 1rem;
-	}
-}
-
-@layer palette.layout {
-	body {
-		display: flex;
-		flex-direction: column;
-	}
-	header {
-		display: flex;
-		flex: none;
-		flex-direction: column;
-		gap: calc(var(--palette-space) / 2);
-		padding: var(--palette-space) var(--palette-space) 0;
+		height: auto;
+		overflow: visible;
 	}
 	main {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-height: 0;
-		/* The New form is taller than a short window: it scrolls, never shrinks. */
-		overflow: auto;
-		padding: var(--palette-space);
-	}
-	footer {
-		align-items: center;
-		border-top: 0.0625rem solid var(--palette-border);
-		display: flex;
 		flex: none;
-		gap: var(--palette-space);
-		justify-content: space-between;
-		padding: calc(var(--palette-space) / 2) var(--palette-space);
-	}
-	/* A window this short (a 400 % zoom) has no room for the search above the
-	   results and the hint below them: the whole page scrolls. */
-	@media (max-height: 20rem) {
-		html,
-		body {
-			height: auto;
-			overflow: visible;
-		}
-		main {
-			flex: none;
-			overflow: visible;
-		}
+		overflow: visible;
 	}
 }
 
-@layer palette.components {
-	.search,
-	.create input,
-	.create textarea {
-		background: var(--palette-panel);
-		border: 0.0625rem solid var(--palette-edge);
-		border-radius: var(--palette-radius);
-		color: var(--palette-text);
-		padding: 0.5rem 0.625rem;
-	}
-	.pills {
-		align-items: center;
-		border: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.375rem;
-		margin: 0;
-		padding: 0;
-	}
-	.pills-label {
-		color: var(--palette-muted);
-		float: inline-start;
-		padding: 0;
-	}
-	.pill {
-		border-radius: 1rem;
-		padding: 0 0.75rem;
-	}
-	.pill.first {
-		border-color: var(--palette-accent);
-		border-width: 0.125rem;
-	}
-	.results,
-	.action-list {
-		background: var(--palette-panel);
-		border: 0.0625rem solid var(--palette-border);
-		border-radius: var(--palette-radius);
-		list-style: none;
-		margin: 0;
-		overflow: auto;
-		padding: 0;
-	}
-	.results {
-		flex: 1;
-		min-height: 0;
-		scrollbar-gutter: stable;
-	}
-	.results li {
-		align-items: center;
-		border-bottom: 0.0625rem solid var(--palette-border);
-		cursor: pointer;
-		display: grid;
-		gap: 0.25rem 0.75rem;
-		grid-template-columns: minmax(5ch, auto) 1fr auto auto;
-		min-height: var(--palette-target);
-		padding: 0.375rem 0.75rem;
-	}
-	.results li:last-child {
-		border-bottom: 0;
-	}
-	.trigger {
-		font-family: ui-monospace, 'SF Mono', Consolas, monospace;
-		font-weight: 600;
-		overflow-wrap: anywhere;
-	}
-	/* A long output is shortened by rows.js, so every word shown can be read. */
-	.output {
-		overflow-wrap: anywhere;
-	}
-	.category {
-		color: var(--palette-muted);
-		font-size: 0.85rem;
-	}
+.search,
+.create input,
+.create textarea {
+	background: var(--palette-panel);
+	border: 0.0625rem solid var(--palette-edge);
+	border-radius: var(--palette-radius);
+	color: var(--palette-text);
+	padding: 0.5rem 0.625rem;
+}
+.pills {
+	align-items: center;
+	border: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	margin: 0;
+	padding: 0;
+}
+.pills-label {
+	color: var(--palette-muted);
+	float: inline-start;
+	padding: 0;
+}
+.pill {
+	border-radius: 1rem;
+	padding: 0 0.75rem;
+}
+.pill.first {
+	border-color: var(--palette-accent);
+	border-width: 0.125rem;
+}
+.results,
+.action-list {
+	background: var(--palette-panel);
+	border: 0.0625rem solid var(--palette-border);
+	border-radius: var(--palette-radius);
+	list-style: none;
+	margin: 0;
+	overflow: auto;
+	padding: 0;
+}
+.results {
+	flex: 1;
+	scrollbar-gutter: stable;
+}
+.results li {
+	align-items: center;
+	border-bottom: 0.0625rem solid var(--palette-border);
+	cursor: pointer;
+	display: grid;
+	gap: 0.25rem 0.75rem;
+	grid-template-columns: minmax(5ch, auto) 1fr auto auto;
+	min-height: var(--palette-target);
+	padding: 0.375rem 0.75rem;
+}
+.results li:last-child {
+	border-bottom: 0;
+}
+.trigger {
+	font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+/* A long output is shortened by rows.js, so every word shown can be read. */
+.output {
+	overflow-wrap: anywhere;
+}
+.category {
+	color: var(--palette-muted);
+	font-size: 0.85rem;
+}
+.keycap {
+	background: var(--palette-keycap);
+	border: 0.0625rem solid var(--palette-border);
+	border-radius: 0.25rem;
+	color: var(--palette-text);
+	font-family: inherit;
+	font-size: 0.85rem;
+	min-width: 3.5ch;
+	padding: 0 0.375rem;
+	text-align: center;
+}
+.action-list li {
+	align-items: center;
+	cursor: pointer;
+	display: flex;
+	min-height: var(--palette-target);
+	padding: 0 0.75rem;
+}
+.create {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: calc(var(--palette-space) / 2);
+}
+.create textarea {
+	resize: vertical;
+}
+.buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--palette-space);
+	justify-content: flex-end;
+}
+.primary {
+	background: var(--palette-accent);
+	border-color: transparent;
+	color: var(--palette-accent-text);
+}
+.note,
+.status,
+.hint {
+	color: var(--palette-muted);
+	margin: 0;
+	min-height: 1.2em;
+}
+.status {
+	margin-top: calc(var(--palette-space) / 2);
+}
+
+[hidden] {
+	display: none;
+}
+/* The choice list has one text and its keycap on a row. */
+:where(.choosing) .results li {
+	grid-template-columns: 1fr auto;
+}
+.results li.active,
+.action-list li:focus {
+	background: var(--palette-accent);
+	color: var(--palette-accent-text);
+}
+.active .category {
+	color: inherit;
+}
+/* The list keeps the shared focus ring, and its active result has one too. */
+:where(.results):focus-visible .active {
+	outline: 0.125rem solid var(--palette-text);
+	outline-offset: -0.25rem;
+}
+.action-list li:focus-visible {
+	outline: 0.125rem solid var(--palette-text);
+	outline-offset: -0.25rem;
+}
+/* The keycaps light up while the modifier is held, so the digit to press is
+   found before it is pressed. */
+.modifier-held .keycap {
+	background: var(--palette-accent);
+	border-color: var(--palette-accent-text);
+	color: var(--palette-accent-text);
+}
+@media (prefers-reduced-motion: no-preference) {
 	.keycap {
-		background: var(--palette-keycap);
-		border: 0.0625rem solid var(--palette-border);
-		border-radius: 0.25rem;
-		color: var(--palette-text);
-		font-family: inherit;
-		font-size: 0.85rem;
-		min-width: 3.5ch;
-		padding: 0 0.375rem;
-		text-align: center;
-	}
-	.action-list li {
-		align-items: center;
-		cursor: pointer;
-		display: flex;
-		min-height: var(--palette-target);
-		padding: 0 0.75rem;
-	}
-	.create {
-		display: flex;
-		flex: none;
-		flex-direction: column;
-		gap: calc(var(--palette-space) / 2);
-	}
-	.create textarea {
-		resize: vertical;
-	}
-	.buttons {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--palette-space);
-		justify-content: flex-end;
-	}
-	.primary {
-		background: var(--palette-accent);
-		border-color: transparent;
-		color: var(--palette-accent-text);
-	}
-	.note,
-	.status,
-	.hint {
-		color: var(--palette-muted);
-		margin: 0;
-		min-height: 1.2em;
-	}
-	.status {
-		margin-top: calc(var(--palette-space) / 2);
-	}
-}
-
-@layer palette.states {
-	[hidden] {
-		display: none;
-	}
-	.results li.active,
-	.action-list li:focus {
-		background: var(--palette-accent);
-		color: var(--palette-accent-text);
-	}
-	.active .category {
-		color: inherit;
-	}
-	/* The list names its active result itself: the ring is on that row. */
-	.results:focus-visible {
-		outline: none;
-	}
-	:where(.results):focus-visible .active {
-		outline: 0.125rem solid var(--palette-text);
-		outline-offset: -0.25rem;
-	}
-	.action-list li:focus-visible {
-		outline: 0.125rem solid var(--palette-text);
-		outline-offset: -0.25rem;
-	}
-	/* The keycaps light up while the modifier is held, so the digit to press is
-	   found before it is pressed. */
-	.modifier-held .keycap {
-		background: var(--palette-accent);
-		border-color: var(--palette-accent-text);
-		color: var(--palette-accent-text);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.keycap {
-			transition: background-color 0.1s ease-out;
-		}
+		transition: background-color 0.1s ease-out;
 	}
 }

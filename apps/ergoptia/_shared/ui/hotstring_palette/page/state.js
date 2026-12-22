@@ -28,6 +28,9 @@ var HOTSTRING_PALETTE_PAGE = {
 	// Whether the field names the active result: only once the arrows or the
 	// search moved it from there, so taking the focus it is read as itself.
 	fieldPoints: false,
+	// The short list of results once the host asked for one (choice_list.js): it
+	// owns the keys.
+	choiceList: null,
 	post: makeHostBridge('hotstring_palette_bridge'),
 	el: function (id) {
 		return document.getElementById(id);

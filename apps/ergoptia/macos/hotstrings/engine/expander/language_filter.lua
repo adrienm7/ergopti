@@ -10,12 +10,12 @@
 --- of blocked languages for it, which M.blocks reads on every candidate through
 --- expander.would_fire, the one gate firing, the preview and the cascade share.
 --- It also owns « Applications sans hotstrings » (hotstrings.disabled_apps): no
---- hotstring fires while a listed application is in front (M.hotstrings_off,
+--- hotstring fires while a listed application is in front (M.runs,
 --- the shared rule of game_chat.lua app_listed); a game in game mode is gated
 --- earlier, by the keymap tap (hotstrings/engine/expander/game_chat_mode.lua).
 --- In hotstrings.personal_only_apps only the user's own hotstrings fire
 --- (_shared/hotstrings/engine/catalogue/app_scope.lua). Mappings ask M.silences; the sources
---- that are no mapping (dates, @-tags, repeat key) ask M.runs.
+--- that are no mapping (dates, @-tags, repeat key, typography) ask M.runs.
 ---
 --- FEATURES & RATIONALE:
 --- 1. No language typed and no application list: the blocked set is nil and the

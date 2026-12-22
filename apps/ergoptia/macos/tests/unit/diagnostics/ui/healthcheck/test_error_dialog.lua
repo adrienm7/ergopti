@@ -95,6 +95,8 @@ local function load_dialog(controls)
 	}
 	package.loaded["menu.engine.manifest_reader"] = {
 		default_for = function(path) return path == "script.show_error_dialog" and true or nil end,
+		-- The Dock icon follows this window too, and reads its own setting: off.
+		find_entry_by_path = function() return { type = "boolean", default = false } end,
 	}
 	package.loaded["core.ui.ui.builder"] = {
 		build_injected_html = function() return "<html></html>" end,

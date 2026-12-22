@@ -1377,8 +1377,6 @@ local function open_window(opts)
 	if ok_h ~= true or h_result == nil or h_result == false then
 		return abandon_open_window("wv:html() failed", h_result)
 	end
-	-- A reading choice saved while the window is open reaches it.
-	require("core.ui.ui.reading_views").track(wv)
 
 	-- Before this boundary no native show can have created a fade owner.
 	-- Mark first: show itself may mutate and then raise.
@@ -1387,6 +1385,9 @@ local function open_window(opts)
 	if ok_sh ~= true or show_result == nil or show_result == false then
 		return abandon_open_window("wv:show() failed — window will not appear", show_result)
 	end
+	-- A reading choice saved while the window is open reaches it, and the Dock
+	-- icon follows it: a window counts from the moment it shows.
+	require("core.ui.ui.reading_views").track(wv)
 
 	-- Raised and focused once, like every window: never given a level that
 	-- keeps it above the windows the user opens afterwards.

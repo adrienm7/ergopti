@@ -46,6 +46,21 @@
 				"where": "comboList.json#3"
 			},
 			{
+				"trigger": "!off",
+				"output": "never",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "comboList.json#5",
+				"enabled": false
+			},
+			{
 				"trigger": "!old",
 				"output": "old format",
 				"template": false,
@@ -66,12 +81,6 @@
 				"label": "!ask",
 				"where": "comboList.json#4",
 				"detail": "#{input:Name}"
-			},
-			{
-				"code": "disabled",
-				"label": "!off",
-				"where": "comboList.json#5",
-				"detail": null
 			}
 		],
 		"warnings": []

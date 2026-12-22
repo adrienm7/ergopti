@@ -86,6 +86,7 @@ install.unreviewed_native_modules=स्रोत में अज्ञात �
 install.xdg_autostart=XDG ऑटोस्टार्ट: {1}
 launch.already_running=Ergoptia इस सत्र में पहले से चल रहा है ({1} लॉक है); यह लॉन्च अस्वीकार किया गया।
 launch.authorization_failed=इनपुट अनुमति प्राधिकरण रद्द हुआ या विफल रहा।
+launch.clone_running=Ergoptia और उसके App Cloner क्लोन एक ही कीबोर्ड साझा करते हैं, इसलिए एक समय में केवल एक चल सकता है। जो चल रहा है उसे उसके मेनू से बंद करें, फिर इसे दोबारा खोलें।
 launch.groups_unavailable=सत्र अपने कॉन्फ़िगर किए गए इनपुट समूह प्राप्त नहीं कर सका।
 launch.restarting=Ergoptia इस सत्र में पहले से चल रहा है; उसे बंद होने के लिए कहा जा रहा है, फिर उसे दोबारा शुरू किया जाएगा।
 launch.session_lock_invalid=सत्र लॉक का फ़ोल्डर एक निरपेक्ष पथ होना चाहिए।

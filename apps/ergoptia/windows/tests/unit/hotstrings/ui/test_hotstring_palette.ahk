@@ -30,7 +30,8 @@ _HSPT_Registry() {
 			{ Trigger: "@iban", Repl: "FR76", PlainRepl: "FR76", Category: "personal", Section: "main", OnlyText: true, IsPrivate: true }],
 		"magickey.s", [
 			{ Trigger: "go", Repl: "{Left}", PlainRepl: "{Left}", PreviewOutput: "", Category: "magickey", Section: "s", OnlyText: false },
-			{ Trigger: "run", Repl: "", PlainRepl: "", Category: "magickey", Section: "s", OnlyText: true, Action: "copy" }],
+			{ Trigger: "run", Repl: "", PlainRepl: "", Category: "magickey", Section: "s", OnlyText: true, EntryAction: Map("action", "copy") },
+			{ Trigger: "tpl", Repl: "{date}", PlainRepl: "{date}", Category: "magickey", Section: "s", OnlyText: true, EntryTemplate: Map("ok", true) }],
 		"off.s", [{ Trigger: "x", Repl: "y", PlainRepl: "y", Category: "off", Section: "s", OnlyText: true }])
 }
 
@@ -39,7 +40,7 @@ _HSPT_Catalogue() {
 	Triggers := ""
 	for Entry in Catalogue["entries"]
 		Triggers .= (Triggers == "" ? "" : ",") . Entry["trigger"]
-	AssertEqual("go,brb,@iban", Triggers, "one row per hotstring, none for an action or a disabled group")
+	AssertEqual("go,brb,@iban", Triggers, "one row per hotstring, none for an action, a template or a disabled group")
 	for Entry in Catalogue["entries"] {
 		if Entry["trigger"] == "@iban" {
 			AssertEqual(HSP_PRIVATE_MASK, Entry["output"], "a private output is masked")
@@ -78,7 +79,11 @@ _HSPT_Contract() {
 	AssertFalse(Session.Handle(Map("action", "pause", "session", Session.Token, "minutes", TimingsGet("ui", "timed_pause_max_minutes") + 1))["close"])
 	AssertFalse(Session.Handle(Map("action", "create", "session", Session.Token, "trigger", " ", "output", "x"))["close"])
 	AssertEqual(0, Calls.Length, "nothing malformed reaches a port")
-	Result := Session.Handle(Map("action", "share", "session", Session.Token, "id", "h2", "history", ["cv"]))
+	for Entry in Session.Catalogue["entries"] {
+		if Entry["trigger"] == "brb"
+			SharedId := Entry["id"]
+	}
+	Result := Session.Handle(Map("action", "share", "session", Session.Token, "id", SharedId, "history", ["cv"]))
 	AssertTrue(Result["close"], "a shared hotstring closes the window")
 	AssertEqual('"brb" = { output = "be right back" }', Calls[1][2])
 	AssertFalse(Session.Handle(Map("action", "insert", "session", Session.Token, "id", "h2"))["close"], "a closed session refuses")

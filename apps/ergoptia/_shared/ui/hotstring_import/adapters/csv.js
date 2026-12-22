@@ -52,13 +52,15 @@ HOTSTRING_IMPORT.registerFormat({
 						'text',
 						'expansion',
 						'content',
+						'plain text',
+						'value',
 						'phrase',
 						'snippet',
 						'remplacement',
 						'texte'
 					],
 					label: ['label', 'name', 'description', 'title', 'nom'],
-					category: ['category', 'group', 'folder', 'collection', 'catégorie', 'dossier']
+					category: ['category', 'group', 'folder', 'collection', 'section', 'catégorie', 'dossier']
 				},
 				positional: ['trigger', 'output', 'label'],
 				category: []

@@ -496,6 +496,9 @@ _HS_TryLiveToggleV2(V2Path) {
 	; dictionaries (dictionary/engine/layer.ahk), live.
 	if V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT || V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION
 		return DictionaryLayer_ToggleFeature(V2Path)
+	; Nor are the typography ones (hotstrings/engine/dynamic/typography/layer.ahk).
+	if InStr(V2Path, ConfigKey.HOTSTRINGS_TYPOGRAPHY . ".", true) == 1
+		return TypographyLayer_ToggleFeature(V2Path)
 	V2Parts := StrSplit(V2Path, ".")
 	if (V2Parts.Length != 3 or V2Parts[1] != "hotstrings") {
 		try LoggerDebug("Menu", "Live-toggle (v2): '{1}' is not a hotstring section → Reload.", V2Path)

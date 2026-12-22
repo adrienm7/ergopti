@@ -58,7 +58,7 @@ local NoReplaceMove = require("core.fs.engine.no_replace_move")
 local Version   = require("updater.engine.version_core")
 local Parser    = require("updater.engine.release_parser")
 local CheckResult = require("updater.engine.check_result")
-local MinimumSystem = require("updater.engine.minimum_system")
+local HostSystem = require("updater.engine.host_system")
 local RateLimit = require("updater.engine.rate_limit")
 local Channels  = require("updater.engine.channels")
 local Schedule  = require("updater.engine.schedule")
@@ -313,6 +313,7 @@ local _started_at      = nil       -- wall clock of the schedule start or of the
 local _armed_at        = nil       -- wall clock when the schedule timer was last armed
 local _armed_for       = nil       -- its delay in seconds
 local _is_paused       = nil       -- pause predicate injected by init()
+local _on_checked      = nil       -- "a background check ended" callback injected by init()
 local _on_available    = nil       -- "a new release was found" callback injected by init()
 local _check_interval  = DEFAULT_INTERVAL_SEC
 local _channel         = nil       -- registry channel id; resolved at the end of this file
@@ -579,6 +580,14 @@ end
 --- @return string URL
 function M.release_api_url()
 	return CHECK_RELEASES_URL
+end
+
+--- The document that lists every host the application contacts.
+--- @return string url As the installed version shipped it.
+function M.network_document_url()
+	local RepositoryUrl = require("updater.engine.repository_url")
+	return RepositoryUrl.document_url(GH_OWNER, GH_REPO, require("updater.engine.version").identity(),
+		RepositoryUrl.NETWORK_DOCUMENT)
 end
 
 --- Returns the public releases page URL shown to the user.
@@ -965,23 +974,12 @@ local function _release_carries_linux(chunk)
 end
 
 M._release_carries_linux = _release_carries_linux
-
-local _webkit_version = nil
-
---- The running WebKitGTK version; it cannot change under this process, so one
---- successful read serves every release of every list.
---- @return string|nil version Nil without WebKitGTK: nothing is then withheld.
-function M.webkit_version()
-	_webkit_version = _webkit_version or require("core.ui.engine.gui_stack").webkit_version()
-	return _webkit_version
-end
+M.webkit_version = HostSystem.version
 
 --- Why this system cannot run a release, from the minimum its notes state.
 --- @param chunk string Raw release object JSON.
 --- @return table|nil refusal updater.engine.minimum_system refusal(), or nil.
-function M.system_refusal(chunk)
-	return MinimumSystem.refusal(Parser.parse_notes(chunk), MinimumSystem.WEBKITGTK, M.webkit_version())
-end
+function M.system_refusal(chunk) return HostSystem.refusal(chunk, M.webkit_version()) end
 
 --- Logs, at info level, the newer releases of a channel a check passed over
 --- because they carry no Linux artifact.
@@ -997,10 +995,9 @@ end
 --- Returns the JSON object of a channel's latest release in the release list,
 --- chosen by the registry's tag rule and semver order (GitHub lists by publish
 --- date, so a later stable must not hide a higher dev build or the reverse).
---- An API list offers the newest release that carries a Linux artifact
---- (CHANNELS.pick_latest_with); a feed list names tags only, so it keeps the
---- channel's newest tag, announced and never installed. Neither offers a release
---- this system cannot run.
+--- An API list offers the newest release that carries a Linux artifact; a feed
+--- list names tags only, so it keeps the channel's newest tag, announced and never
+--- installed. Neither offers a release this system cannot run.
 --- @param body string Raw releases array JSON.
 --- @param channel string Registry channel id.
 --- @param check_only boolean|nil The list comes from the public Atom feed.
@@ -1495,6 +1492,10 @@ local function _complete_background_check(ok, available, release, generation)
 	_save_check_state(state)
 	Logger.info(LOG, "Background check recorded: %s (consecutive failures: %d).",
 		ok and "success" or "failure", state.failures)
+	if type(_on_checked) == "function" then
+		local ok_checked, checked_err = pcall(_on_checked)
+		if not ok_checked then Logger.error(LOG, "The end of a background check could not be shown: %s.", tostring(checked_err)) end
+	end
 	-- A failed check still hands back the release already known; as on
 	-- Windows, only a successful check announces one (UPL-001).
 	if not ok or not available or not release then return end
@@ -2522,6 +2523,15 @@ function M._test_set_verified_archive(path)
 	_state = "available"
 end
 
+--- Returns a copy of the automatic checks' record, for the About row that says
+--- when they last ran; nil when it cannot be read.
+--- @return table|nil record { last_check_at, last_success_at, failures }
+function M.check_record()
+	local state = _load_check_state()
+	if not state then return nil end
+	return { last_check_at = state.last_check_at, last_success_at = state.last_success_at, failures = state.failures }
+end
+
 --- Returns a user-facing label for the check row of the Updates submenu.
 --- The row always runs a check, so a found release never renames it: the
 --- separate "Download and install <tag>" row names and installs that release.
@@ -2558,6 +2568,7 @@ function M.init(opts)
 	end
 	_is_paused = opts.is_paused
 	_on_available = opts.on_available
+	_on_checked = opts.on_checked
 
 	_config_path = opts.config_path or require("settings.engine.paths").config("config.toml")
 	_load_persisted()

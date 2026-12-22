@@ -63,8 +63,9 @@ module.exports = [
 	{
 		prefix: 'import.resolution.',
 		files: [ROWS],
-		source: 'the conflict choices of the import dialog (RESOLUTIONS)',
-		keys: () => ctx.keysOf('import.resolution.', ctx.literal(ROWS, 'RESOLUTIONS'))
+		source: 'the RESOLUTION values of the hotstring import core',
+		keys: () =>
+			ctx.keysOf('import.resolution.', Object.values(ctx.literal(IMPORT_CODES, 'RESOLUTION')))
 	},
 	{
 		prefix: 'import.remap.col.',

@@ -405,6 +405,7 @@ _MI_StageHotstrings() {
 		"hotstring_personal_only_apps",  (*) => _HS_PersonalOnlyAppRows(),
 		; « Langues du dictionnaire » and « Désactiver dans » (dictionary/menu_rows.ahk).
 		"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),
+		"hotstring_typography_language", (*) => TypographyMenuRows(),
 		; The five category blocks. Their ROW — label, count, checkmark and
 		; position — is the renderer's now; the submenu hanging off each one is
 		; still SubMenus[Category], assembled by a different subsystem, and is
@@ -431,6 +432,7 @@ _MI_StageHotstrings() {
 		"hotstrings_params", (*) => MenuRenderer_Build("hotstrings_params_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders, _HotParamCommands, _HotParamGetters),
 		; The dictionary layer: its two switches are feature rows, its languages a list.
 		"hotstrings_dictionary", (*) => MenuRenderer_Build("hotstrings_dictionary_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),
+		"hotstrings_typography", (*) => MenuRenderer_Build("hotstrings_typography_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),
 	)
 	BootProfile_Mark("MENU/initMenu: pre-hotstrings render")
 	HotstringsMenu := MenuDeferOrBuild((Target) => MenuRenderer_Build("hotstrings_menu", "Hotstrings", _HotDynHandlers, _HotGroupBuilders, _HotListProviders, _HotCommands, _HotGetters, Target), "hotstrings_menu")
@@ -625,7 +627,7 @@ _MI_StageReload() {
 
 _MI_StageQuit() {
 	Row := MenuRenderer_CommandRow("top_level", "quit",
-		Map("quit", MenuStartupLifecycleDispatch.Bind("quit", ActivateExitApp)))
+		Map("quit", MenuStartupLifecycleDispatch.Bind("quit", QuitConfirmation_FromTray)))
 	if Row is Map && Row.Has("action") {
 		; The caption, then the chord that quits after a tab (ScriptShortcutTrayLabel).
 		Row["label"] := ScriptShortcutTrayLabel(Row["label"], "script_quit")
@@ -656,15 +658,18 @@ _MI_BuildConfigurationMenu() {
 		MenuCommand.CONFIG_FOLDER,       FilePathsEditor,
 		MenuCommand.SETUP_WIZARD,        Onboarding_ShowFromMenu,
 		MenuCommand.PROXY_OVERRIDE,      ProxyOverride_Command,
+		MenuCommand.NETWORK_CONNECTIONS, Updater_OpenNetworkDocument,
 		MenuCommand.READING_FONT,        (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_FONT, Value),
-		MenuCommand.READING_SPACING,     (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_SPACING, Value)
+		MenuCommand.READING_SPACING,     (Value, *) => ReadingPrefs_Set(ConfigLeaf.READING_SPACING, Value),
+		ConfigLeaf.CONFIRM_QUIT,         (*) => QuitConfirmation_SetEnabled(!QuitConfirmation_IsEnabled())
 	)
 		Commands[Id] := Callback
 	; The reading choices of the windows tick their current value
 	; (core/ui/engine/webview/reading_preferences.ahk).
 	StateGetters := Map(
 		ConfigKey.SCRIPT_READING_FONT,    (*) => ReadingPrefs_Get(ConfigLeaf.READING_FONT),
-		ConfigKey.SCRIPT_READING_SPACING, (*) => ReadingPrefs_Get(ConfigLeaf.READING_SPACING))
+		ConfigKey.SCRIPT_READING_SPACING, (*) => ReadingPrefs_Get(ConfigLeaf.READING_SPACING),
+		"confirm_quit_enabled",           QuitConfirmation_IsEnabled)
 	return MenuRenderer_Build("configuration_menu", "Configuration", "", "", "", Commands, StateGetters)
 }
 
@@ -718,7 +723,10 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 		; A local checkout has no release to open, so the version reads as a label.
 		Rows.Push(Map("label", VerLabel, "disabled", true))
 	} else {
-		Rows.Push(Map("label", VerLabel, "action", Updater_OpenCurrentRelease))
+		; The release a check found is named on the same line.
+		Pending := IsSet(UPDATER_LATEST_RELEASE) && IsObject(UPDATER_LATEST_RELEASE)
+			&& UPDATER_LATEST_RELEASE.HasOwnProp("Tag") ? UPDATER_LATEST_RELEASE.Tag : ""
+		Rows.Push(Map("label", Updater_PendingVersionLabel(VerLabel, Pending), "action", Updater_OpenCurrentRelease))
 	}
 	SeparatorRows := MenuRenderer_TemplateRows("about_version_separator", Map(), Map(), Map())
 	if !(SeparatorRows is Array)
@@ -733,6 +741,7 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 	; The preset in force, which both the live picker and its greyed stand-in name
 	; (a live value outside the presets reads as its nearest preset, the one a
 	; reload would load).
+	ModeRow := _MI_UpdateModeRow(SetIntervalFn, IsLocal)
 	FrequencyRow := _MI_FrequencyPickerRow(SetIntervalFn, IsLocal)
 
 	if IsLocal {
@@ -744,7 +753,8 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 			Map("about_source_release_ready", () => !IsLocal))
 		if SourceRow is Map
 			Rows.Push(SourceRow)
-		Rows.Push(FrequencyRow)
+		Rows.Push(ModeRow, FrequencyRow)
+		Rows.Push(Map("label", Updater_LastCheckRowLabel(0), "disabled", true))
 		return Rows
 	}
 
@@ -753,8 +763,29 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 		"action",   Updater_OneClickUpdate,
 		"disabled", (Updater_GetUpdateState() == "checking")))
 
-	Rows.Push(FrequencyRow)
+	Rows.Push(ModeRow, FrequencyRow)
+	; When the automatic check last ran, whatever its outcome.
+	Rows.Push(Map("label", Updater_MenuLastCheckLabel(), "disabled", true))
 	return Rows
+}
+
+/** The « New versions » choice over the same interval owner as the frequency. */
+_MI_UpdateModeRow(SetIntervalFn := 0, IsLocal := Updater_IsLocalSource()) {
+	if !IsObject(SetIntervalFn)
+		SetIntervalFn := Updater_SetCheckInterval
+	return MenuRenderer_ChoiceRow("about_update_mode_menu", MenuCommand.UPDATE_MODE,
+		Map(MenuCommand.UPDATE_MODE, _MI_SetUpdateMode.Bind(SetIntervalFn)),
+		Map(ConfigKey.UPDATER_CHECK_INTERVAL_SECONDS, _MI_UpdateModeChoice, "installed_build", () => !IsLocal))
+}
+
+_MI_UpdateModeChoice(*) {
+	global UPDATER_CHECK_INTERVAL
+	return UpdateSchedule_ModeChoice(UPDATER_CHECK_INTERVAL)
+}
+
+_MI_SetUpdateMode(SetIntervalFn, Choice) {
+	global UPDATER_CHECK_INTERVAL
+	return SetIntervalFn.Call(UpdateSchedule_IntervalForMode(Choice, UPDATER_CHECK_INTERVAL))
 }
 
 /** Supplies the registered cadence row to its acknowledged native owner. */

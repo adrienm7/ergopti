@@ -15,6 +15,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
@@ -236,6 +237,21 @@ function gateOn(unavailable, calls = []) {
 	});
 	vm.runInContext(fs.readFileSync(source, 'utf8'), context, { filename: source });
 	return context.module.exports;
+}
+// Ubuntu 26.04 keeps wineserver out of PATH: the CI's first load check failed on it.
+const wineFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-wineserver-'));
+const hostPath = process.env.PATH;
+try {
+	const server = path.join(wineFolder, 'wineserver');
+	process.env.PATH = path.join(wineFolder, 'empty');
+	assert.throws(() => wine.wineServer(server), /no wineserver on PATH or at/);
+	fs.writeFileSync(server, '');
+	assert.equal(wine.wineServer(server), server, "Wine's own folder is read when PATH has none");
+	process.env.PATH = wineFolder;
+	assert.equal(wine.wineServer('/absent'), server, 'PATH comes first');
+} finally {
+	process.env.PATH = hostPath;
+	fs.rmSync(wineFolder, { recursive: true, force: true });
 }
 const { provenUnits } = require('./lib/gate-evidence.cjs');
 const ran = (notRun) => ({ status: 0, wine: { ...report([]), notRun } });

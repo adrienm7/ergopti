@@ -336,6 +336,18 @@ class WebViewHost {
 				return Host
 		}
 
+		/**
+		 * Whether a window of an app is open or opening.
+		 * @param {String} AppId Exact shared app identifier.
+		 * @returns {Boolean}
+		 */
+		static IsOpen(AppId) {
+				if !WebViewHost._Instances.Has(AppId)
+						return false
+				Host := WebViewHost._Instances[AppId]
+				return Host.BuildActive || !Host.ResetDone
+		}
+
 		; --------------------------------------------------------------------------
 		; Loads and caches the apps manifest (once per session).
 		; --------------------------------------------------------------------------
@@ -506,6 +518,14 @@ class WebViewHost {
 				BackColor := Opts.Has("BackColor") ? Opts["BackColor"] : "0x1e1e1e"
 				MinSize   := Opts.Has("MinSize")   ? Opts["MinSize"]   : (Geo.min_w . "x" . Geo.min_h)
 
+				; Opts["Place"](W, H) -> { X, Y }: a window at its smallest size, where told.
+				Position := " Center"
+				if Opts.Has("Place") {
+						Geo.w := Geo.min_w, Geo.h := Geo.min_h
+						Corner := Opts["Place"].Call(Geo.w, Geo.h)
+						Position := " x" . Corner.X . " y" . Corner.Y
+				}
+
 				; ── Gui ──────────────────────────────────────────────────────────────
 				g := this._NewWindow(MinSize)
 				this.Gui := g
@@ -518,7 +538,7 @@ class WebViewHost {
 
 				; Show BEFORE creating the control — a hidden Gui has a zero client rect
 				; A maximized app (manifest "maximized") restores to its clamped size.
-				this._ShowWindow(g, (Opts.Get("NoActivate", false) ? "NoActivate " : "") . "w" . Geo.w . " h" . Geo.h . " Center"
+				this._ShowWindow(g, (Opts.Get("NoActivate", false) ? "NoActivate " : "") . "w" . Geo.w . " h" . Geo.h . Position
 						. (Geo.maximized ? " Maximize" : ""))
 				if this.CloseRequested
 						return false
@@ -861,6 +881,8 @@ class WebViewHost {
 				if WebViewHost._Instances.Has(this.AppId)
 						&& WebViewHost._Instances[this.AppId] == this
 						WebViewHost._Instances.Delete(this.AppId)
+				if this.Opts.Has("OnClosed")
+						this.Opts["OnClosed"].Call()
 		}
 
 		; ── Teardown — release subs before Controller.Close, idempotent ──────────

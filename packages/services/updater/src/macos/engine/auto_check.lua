@@ -155,13 +155,15 @@ local function header_value(headers, wanted)
 	return nil
 end
 
---- Logs, at info level, one newer release a check passed over because it
---- carries no macOS archive: a release for another OS only is no error.
---- @param tag string Skipped release tag.
+--- Logs, at info level, the newer releases a check passed over because they
+--- carry no macOS archive: a release for another OS only is no error.
+--- @param tags table Skipped release tags, newest first.
 --- @param channel string Registry channel id.
-local function log_skipped(tag, channel)
-	Logger.info(LOG, "Release %s of channel '%s' carries no macOS archive; a newer release for another OS "
-		.. "only is skipped.", tostring(tag), tostring(channel))
+local function log_skipped(tags, channel)
+	for _, tag in ipairs(tags) do
+		Logger.info(LOG, "Release %s of channel '%s' carries no macOS archive; a newer release for another OS "
+			.. "only is skipped.", tostring(tag), tostring(channel))
+	end
 end
 
 --- An HTTP entity-tag is a quoted opaque value, optionally prefixed by W/.
@@ -229,6 +231,7 @@ end
 ---   channel function(): string The subscribed channel.
 ---   is_paused function(): boolean The driver's pause.
 ---   on_available function(release) A new release { tag, channel } was found.
+---   on_checked function|nil A background check ended and was recorded.
 ---   config table|nil load_config() result (tests pass one).
 ---   timer table { after(sec, fn) -> handle, committed; cancel(handle) -> boolean }
 ---   storage table { get(key, default), read_exact(key) -> ok, value, set(key, value) -> boolean }
@@ -266,12 +269,9 @@ function M.new(opts)
 	local current_version = opts.current_version or Updater.current_version
 	local installed_channel = opts.installed_channel or Updater.installed_channel
 	local carries = opts.carries or Updater.release_carries_platform
-	if type(carries) ~= "function" then
-		error("the automatic update-check owner needs the platform release predicate", 2)
-	end
 	local system_refusal = opts.system_refusal or Updater.system_refusal
-	if type(system_refusal) ~= "function" then
-		error("the automatic update-check owner needs the minimum-system predicate", 2)
+	if type(carries) ~= "function" or type(system_refusal) ~= "function" then
+		error("the automatic update-check owner needs the platform and minimum-system predicates", 2)
 	end
 	--- Why this Mac cannot run one release object of a list, or nil.
 	local function refusal_of(chunk) return system_refusal(Parser.parse_notes(chunk)) end
@@ -411,6 +411,14 @@ function M.new(opts)
 		return timing.check_interval_presets
 	end
 
+	--- A copy of the checks' record, for the About row that says when they last
+	--- ran; nil when it cannot be read.
+	function owner.check_record()
+		local record = load_record()
+		if not record then return nil end
+		return { last_check_at = record.last_check_at, last_success_at = record.last_success_at, failures = record.failures }
+	end
+
 	--- The release the last check offered, or nil.
 	function owner.latest()
 		return latest
@@ -453,11 +461,12 @@ function M.new(opts)
 		save_record(state)
 		Logger.info(LOG, "Background check recorded: %s (consecutive failures: %d).",
 			ok and "success" or "failure", state.failures)
-		if not release then
-			latest = nil
-			return
+		latest = release or nil
+		if type(opts.on_checked) == "function" then
+			local ok_checked, checked_err = pcall(opts.on_checked)
+			if not ok_checked then Logger.error(LOG, "The end of a background check could not be shown: %s.", tostring(checked_err)) end
 		end
-		latest = release
+		if not release then return end
 		if state.last_notified_tag == release.tag then
 			Logger.info(LOG, "Background check result: %s available, already notified.", release.tag)
 			return
@@ -492,9 +501,7 @@ function M.new(opts)
 		local best, withheld = CheckResult.select(chunks, tags, {
 			registry = registry, channel = channel, current = current, installed = installed,
 			carries = from_feed ~= true and carries or nil, system_refusal = refusal_of,
-			on_skipped = function(names)
-				for _, name in ipairs(names) do log_skipped(name, channel) end
-			end,
+			on_skipped = function(names) log_skipped(names, channel) end,
 		})
 		if withheld then Logger.info(LOG, "%s", CheckResult.withheld_line(withheld)) end
 		if not best then
@@ -778,9 +785,7 @@ function M.new(opts)
 				registry = Updater.channels(), channel = channel,
 				current = base.current, installed = installed_channel(),
 				carries = from_feed ~= true and carries or nil, system_refusal = refusal_of,
-				on_skipped = function(tags)
-					for _, tag in ipairs(tags) do log_skipped(tag, channel) end
-				end,
+				on_skipped = function(names) log_skipped(names, channel) end,
 			})
 			if result.withheld then Logger.info(LOG, "%s", CheckResult.withheld_line(result.withheld)) end
 			if request_sequence < published_sequence then
@@ -964,6 +969,7 @@ function M.start_session(opts)
 		channel = opts.channel,
 		is_paused = opts.is_paused,
 		on_available = opts.on_available,
+		on_checked = opts.on_checked,
 		config = config,
 		timer = require("core.events.timer_scheduler"),
 		storage = require("core.fs.adapters.storage"),

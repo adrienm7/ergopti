@@ -37,22 +37,68 @@ abbreviations = { fr = "Abréviations anglaises", en = "English abbreviations", 
 # =============================
 
 [[abbreviations]]
+"abt★" = { output = "about", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"acct★" = { output = "account", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"addr★" = { output = "address", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"afaik★" = { output = "as far as I know", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "asap★" = { output = "as soon as possible", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bc★" = { output = "because", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"bday★" = { output = "birthday", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "bec★" = { output = "because", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"brb★" = { output = "be right back", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"brgds★" = { output = "Best regards,", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"btw★" = { output = "by the way", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ddl★" = { output = "download", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"dept★" = { output = "department", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "eng★" = { output = "english", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"eod★" = { output = "end of day", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"eow★" = { output = "end of week", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"fwiw★" = { output = "for what it’s worth", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"fyi★" = { output = "for your information", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"govt★" = { output = "government", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "gov★" = { output = "government", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"gtg★" = { output = "got to go", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"hth★" = { output = "hope this helps", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "htu★" = { output = "how to use", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "idk★" = { output = "I don’t know", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false }
+"iirc★" = { output = "if I recall correctly", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"imho★" = { output = "in my humble opinion", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "imo★" = { output = "in my opinion", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"irl★" = { output = "in real life", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "kbd★" = { output = "keyboard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "kb★" = { output = "keyboard", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"krgds★" = { output = "Kind regards,", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = true }
+"lgtm★" = { output = "looks good to me", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"lmkwyt★" = { output = "let me know what you think", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"lmk★" = { output = "let me know", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mgmt★" = { output = "management", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"mtg★" = { output = "meeting", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"nvm★" = { output = "never mind", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ofc★" = { output = "of course", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"omw★" = { output = "on my way", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ooo★" = { output = "out of office", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pics★" = { output = "pictures", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pic★" = { output = "picture", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "pls★" = { output = "please", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"plz★" = { output = "please", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ppl★" = { output = "people", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"qty★" = { output = "quantity", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rcvd★" = { output = "received", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"rn★" = { output = "right now", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "smth★" = { output = "something", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "sth★" = { output = "something", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tbh★" = { output = "to be honest", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "tgh★" = { output = "together", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"thru★" = { output = "through", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"thx★" = { output = "thanks", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tmrw★" = { output = "tomorrow", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tmr★" = { output = "tomorrow", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ttyl★" = { output = "talk to you later", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tysm★" = { output = "thank you so much", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"tyvm★" = { output = "thank you very much", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ty★" = { output = "thank you", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"wdyt★" = { output = "what do you think?", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = true }
+"wfh★" = { output = "working from home", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "w★" = { output = "with", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ystd★" = { output = "yesterday", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"yw★" = { output = "you’re welcome", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }

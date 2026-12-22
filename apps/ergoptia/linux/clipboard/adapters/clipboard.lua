@@ -247,24 +247,6 @@ function M.transient_targets(text)
 	return targets
 end
 
---- Reads the clipboard for a window that shows it (the hotstring palette's New
---- form): never the item of a password manager, which flags it with the hint
---- Klipper, CopyQ and GPaste read. A clipboard whose formats cannot be listed
---- is not shown either: an unknown owner is not proof of a harmless one.
---- @return table preview { text? } or { concealed = true }; {} when unreadable.
-function M.read_for_preview()
-	local b = backend()
-	if not b or not b.list_types then return {} end
-	local ok, listing = Shell.exec_checked(b.list_types)
-	if not ok then return {} end
-	for line in listing:gmatch("[^\r\n]+") do
-		if require("core.text.engine.utils_core").trim(line) == TRANSIENT_HINT.name then return { concealed = true } end
-	end
-	local text = Shell.exec(b.read)
-	if text == "" then return {} end
-	return { text = text }
-end
-
 --- Lets the payloads the driver pastes and then restores carry the hint.
 --- The owner is probed at the first such write, not here, so boot spawns
 --- nothing. Raises when armed twice: one boot owns it.
@@ -493,6 +475,44 @@ function M.read_checked()
 		return false, "", why
 	end
 	return read_backend_checked(selected_backend)
+end
+
+--- Whether the clipboard's owner marks its content as a secret, with the hint
+--- password managers offer (the one this driver puts on its own payloads).
+--- @param selected_backend table
+--- @return boolean|nil concealed Nil when the offered types cannot be read.
+local function concealed(selected_backend)
+	if not selected_backend.list_types then return nil end
+	local ok, types = Shell.exec_checked(selected_backend.list_types)
+	if not ok then return nil end
+	for offered in types:gmatch("[^\r\n]+") do
+		if offered == TRANSIENT_HINT.name then return true end
+	end
+	return false
+end
+
+--- Reads the clipboard to show it to the user, never a password manager's.
+--- The types are checked before the text, so a secret is never read, and again
+--- after it, since another owner may have taken the clipboard in between. A
+--- session whose tool cannot list the types (xsel) answers nothing: it cannot
+--- tell a secret from a text.
+--- @return string|nil text
+--- @return string|nil reason "empty", "concealed" or "unreadable".
+function M.read_for_display()
+	local selected_backend = backend()
+	if not selected_backend then return nil, "unreadable" end
+	local before = concealed(selected_backend)
+	if before == nil then
+		if selected_backend.owned and selected_backend.owned() == false then return nil, "empty" end
+		return nil, "unreadable"
+	end
+	if before then return nil, "concealed" end
+	local ok, contents = read_backend_checked(selected_backend)
+	if not ok then return nil, "unreadable" end
+	local after = concealed(selected_backend)
+	if after ~= false then return nil, after and "concealed" or "unreadable" end
+	if contents == "" then return nil, "empty" end
+	return contents
 end
 
 --- Decodes the TIMESTAMP an X11 selection owner answers: xclip prints the raw

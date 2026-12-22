@@ -40,6 +40,7 @@ local Expander   = require("hotstrings.engine.expander.expander")
 local LLMBridge  = require("ai.engine.bridge")
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 local HotstringReminder = require("hotstrings.engine.expander.reminder")
+local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
@@ -617,31 +618,27 @@ function M.set_language_settings(hotstrings)
 	return true
 end
 
---- Publishes the dictionary layer's settings (hotstrings.dictionary: autocorrect,
---- completion, languages, disabled_apps); the layer loads or releases its
---- dictionaries on a timer turn of its own (dictionary/engine/dictionary_layer.lua).
---- @param dictionary table The four leaves; an absent one is its manifest default.
+--- Publishes the dictionary layer's settings (dictionary/engine/dictionary_layer.lua).
+--- @param dictionary table The hotstrings.dictionary leaves; an absent one is its manifest default.
 --- @return boolean committed
 function M.set_dictionary_settings(dictionary)
-	local ok, err = pcall(DictionaryLayer.configure, dictionary or {})
-	if not ok then
-		Logger.error(LOG, "Dictionary settings refused: %s", tostring(err))
-		return false
-	end
-	return true
+	return DictionaryLayer.publish(dictionary or {})
 end
 
 --- Returns what a text typed by hand although a hotstring produces it does.
 --- @return string "off", "reminder" or "strict".
-function M.get_reminder_mode()
-	return Reminder.mode()
-end
+M.get_reminder_mode = Reminder.mode
 
 --- Sets what a text typed by hand although a hotstring produces it does.
 --- @param mode string hotstrings.reminder_mode.
 --- @return boolean committed False for a value that is not one of its modes.
-function M.set_reminder_mode(mode)
-	return Reminder.set_mode(mode)
+M.set_reminder_mode = Reminder.set_mode
+
+--- Publishes the hotstrings.typography settings (hotstrings/engine/dynamic/typography/layer.lua).
+--- @param typography table Its leaves; an absent one is its manifest default.
+--- @return boolean committed
+function M.set_typography_settings(typography)
+	return require("hotstrings.engine.dynamic.typography.typography_settings").publish(typography or {})
 end
 
 --- Returns whether a mouse click starts a new word.
@@ -1680,7 +1677,10 @@ local function run_trigger_checks()
 		end
 	end
 
-	return false
+	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis, dashes.
+	return not is_ignored and TypographyLayer.is_on()
+		and require("hotstrings.engine.dynamic.typography.typography_output")
+			.try(CoreState, chars, Expander.apply_typography, _tc_window_mode or not LanguageFilter.runs(false))
 end
 
 
@@ -2008,6 +2008,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		local edits_word = keyCode == Keycodes.BACKSPACE
 			and not (flags.cmd or flags.ctrl or flags.alt)
 		if not edits_word and (CoreState.buffer ~= "" or not CoreState.start_is_word_boundary) then
+			-- The caret has not moved: a quotation opened before the pause stays open.
+			if CoreState.llm_private_mark == "" then TypographyLayer.hold(CoreState.buffer) end
 			CoreState.buffer = ""
 			CoreState.start_is_word_boundary = true
 			CoreState.start_is_line_start = false

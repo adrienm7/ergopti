@@ -775,7 +775,7 @@
 		},
 		{
 			"id": "site-layout-library",
-			"ordinal": 901,
+			"ordinal": 906,
 			"name": "on the site, Essayer and the trainer read the library's layouts as names, and the script that completes them gives back the analysis data exactly",
 			"cmd": "node",
 			"args": ["tools/test/test-site-layout-library.cjs"],
@@ -783,7 +783,7 @@
 		},
 		{
 			"id": "site-library-ranking",
-			"ordinal": 902,
+			"ordinal": 907,
 			"name": "the ranking the site publishes for the editor's default analysis holds the engine's exact numbers and serves no other corpus, keyboard or setting",
 			"cmd": "node",
 			"args": ["tools/test/test-site-library-ranking.cjs"],
@@ -791,7 +791,7 @@
 		},
 		{
 			"id": "minimum-system",
-			"ordinal": 909,
+			"ordinal": 919,
 			"name": "every release states the minimum system the drivers, the Sparkle feed and the native declarations share",
 			"cmd": "node",
 			"args": ["tools/test/test-minimum-system.cjs"],
@@ -799,7 +799,7 @@
 		},
 		{
 			"id": "changelog-minimum-system",
-			"ordinal": 910,
+			"ordinal": 920,
 			"name": "the Versions page greys a release this computer cannot run and says which system it needs",
 			"cmd": "node",
 			"args": ["tools/test/test-changelog-minimum-system.cjs"],

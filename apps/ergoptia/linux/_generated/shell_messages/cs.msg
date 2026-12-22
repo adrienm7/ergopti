@@ -86,6 +86,7 @@ install.unreviewed_native_modules=Zdroj obsahuje složku nativních modulů nezn
 install.xdg_autostart=automatické spuštění XDG: {1}
 launch.already_running=Ergoptia již v této relaci běží ({1} je obsazen); toto spuštění bylo odmítnuto.
 launch.authorization_failed=Autorizace přístupu ke vstupu byla zrušena nebo selhala.
+launch.clone_running=Ergoptia a jeho klony z App Cloner sdílejí jednu klávesnici, takže současně může běžet jen jeden. Ukončete ten běžící z jeho nabídky a pak tento znovu otevřete.
 launch.groups_unavailable=Relace nemohla získat své nakonfigurované vstupní skupiny.
 launch.restarting=Ergoptia už v této relaci běží; bude požádán o ukončení a poté znovu spuštěn.
 launch.session_lock_invalid=Adresář zámku relace musí být absolutní cesta.

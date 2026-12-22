@@ -4098,9 +4098,26 @@ user_quit_deadline_ms` plus `quit_handshake_margin_ms`, then takes it and boots
 SIGTERM, the daemon's controlled exit, to the instance lock's holders and waits
 for the lock within the same bound (`_generated/launch_timings.sh`); under
 systemd a relaunch from the application menu restarts the unit. Only the login
-autostart (`--session-start`) leaves a running instance alone. Action: keep the
-restart pinned by `testASecondLauncherAsksTheRunningOneToQuitAndTakesOver` and
+autostart (`--session-start`) leaves a running instance alone. A renamed or
+relocated copy counts as a second launch on every OS (maintainer, 2026-12-22):
+macOS finds the running copy by its bundle identifier, Linux by the lock's
+holders, Windows by its session file (project-ahk-a-renamed-copy-asks-the-mutex-owner).
+App Cloner clones are separate applications: a clone of the application and the
+original never close each other. They share one keyboard, so the second is refused
+and says why (`second_launch.*`). A launch that does not start never ends
+silently. Action: keep the restart pinned by `testASecondLauncherAsksTheRunningOneToQuitAndTakesOver` and
 `test_second_launch_restarts_the_running_daemon`.
+
+## Only the menu's Quit row may ask first, off by default (2026-12-22, agent decision)
+
+`script.confirm_quit` (« Demander avant de quitter », Configuration menu) makes
+the Quit row ask before quitting on the three drivers. Off by default, by
+analogy with the 2026-12-20 decision that a row naming its action needs no second
+prompt; to review by the maintainer. The script_quit shortcut and gesture, a
+logoff, a shutdown, an update, a reload and a second launch never ask. Action: a
+new way out of the application calls the driver's own quit, never
+`quit_confirmation`; a click during the Windows start goes through
+`QuitConfirmation_FromTray` like the drawn row.
 
 ## Agent decisions of 2026-11-11 to 2026-11-13 validated as they are (2026-11-13)
 
@@ -4791,7 +4808,11 @@ preview.
 ## Typography while typing is offered during onboarding and off by default (2026-12-22)
 
 Apostrophe, quotes, no-break spaces, ellipsis and dashes are converted as the user types only once they turn it on. The
-first-run wizard offers it in one click with an example. Action: do not enable it for new users without that answer.
+first-run wizard offers it in one click with an example, on Windows, macOS and Linux (`docs/design/typography.md`).
+Code typed outside an editor may change in 0.5 to 2.3 % of its lines: accepted for an optional feature, provided the
+setting says so, which its menu label and the wizard page do. Action: do not enable it for new users without that
+answer, and keep that sentence when the texts are rewritten. The same day the maintainer asked for the rules of all 21
+interface languages: the wizard starts from the ones of its own language.
 
 ## The app keeps every analysis corpus offline (2026-12-22)
 

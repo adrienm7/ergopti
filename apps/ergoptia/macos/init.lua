@@ -432,6 +432,7 @@ i18n.adopt_saved_locale()
 -- Configuration consumers may perform reads during require; path ownership comes first.
 local gestures           = require("gestures.engine")
 local keymap             = require("hotstrings.engine.expander")
+require("hotstrings.engine.template.runtime").set_palette(function() return require("hotstrings.ui.hotstring_palette") end)
 local ManifestReader     = require("menu.engine.manifest_reader")
 -- Wire keymap → locale so every ★ of a translated string shows the live magic
 -- key as « ★ (ù) », the shared display rule (hotstrings/engine/magic_key_display.lua).
@@ -1070,6 +1071,14 @@ local function teardown_all_resources(termination_kind, on_teardown_ready)
 			}
 		end
 	end
+	steps[#steps + 1] = {
+		name = "report-shortcut",
+		run = function()
+			local module = package.loaded["diagnostics.ui.report_shortcut"]
+			if module == nil then return true end
+			return module.stop()
+		end,
+	}
 	steps[#steps + 1] = {
 		name = "driver-control",
 		run = function()
@@ -2450,6 +2459,8 @@ if keymap.set_dictionary_settings({
 }) ~= true then
 	error("the dictionary settings did not commit before the keymap ran")
 end
+-- Typography reads its rules now only when its switch is on; a refusal leaves it off.
+keymap.set_typography_settings(require("hotstrings.engine.dynamic.typography.typography_settings").of_state(boot_saved_prefs))
 Boot.mark("Keymap engine started")
 Boot.stage("UI: karabiner.init")
 
@@ -2554,6 +2565,11 @@ Boot.stage("UI: menu.start (menubar + state sync + engines + LLM handler)")
 -- which the probe answers as a missing engine.
 require("tap_hold.ui.tap_holds_status").register_capability(karabiner)
 
+-- The text selected at the press starts a new hotstring. Registered here: the
+-- reader reaches the actions, which reach the menu session.
+require("core.ui.ui.window_toggle").set_shortcut("hotstring_editor",
+	require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut)
+
 Logger.debug(LOG, "Starting user interface components…")
 local menubar = menu.start(
 	base_dir, hotfiles, gestures,
@@ -2585,6 +2601,11 @@ Boot.stage("File watchers armed")
 -- ========================================
 -- ===== 6.1) Post-reload UI Restore =====
 -- ========================================
+
+-- Cmd+Shift+R in the application's own windows opens the bug report.
+require("diagnostics.ui.report_shortcut").start(function()
+	return require("diagnostics.ui.healthcheck.report").report_bug({})
+end)
 
 -- Reopen any UIs that were open before the last file-watcher-triggered reload
 ui_restore.restore()
@@ -2689,6 +2710,9 @@ end
 schedule_boot_deferral("WebKit warm-up", require("core.timing.engine.timings").sec("ui", "webkit_warmup_delay_ms"), function()
 	pcall(function() require("core.ui.ui.builder").warmup_webkit() end)
 end)
+
+-- A reload closed every window but kept the process and its Dock icon.
+require("core.ui.engine.dock_icon").start()
 
 -- The setup wizard's last answer: the import dialog it asked for before the
 -- reload that applied its answers, once the menu and its editor are up.

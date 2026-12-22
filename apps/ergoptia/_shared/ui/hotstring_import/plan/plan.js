@@ -29,9 +29,14 @@
 	/** New, duplicate or conflict: an item against the hotstring its trigger has. */
 	function statusAgainst(item, other) {
 		if (!other) return parts.STATUS.NEW;
-		return other.output === item.output && (other.template === true) === item.template
-			? parts.STATUS.DUPLICATE
-			: parts.STATUS.CONFLICT;
+		return parts.sameResults(other, item) ? parts.STATUS.DUPLICATE : parts.STATUS.CONFLICT;
+	}
+
+	/** What happens to a row unless the user decides otherwise: a snippet the source had off arrives off. */
+	function defaultResolution(item, status) {
+		return status === parts.STATUS.NEW && item.enabled === false
+			? parts.RESOLUTION.OFF
+			: parts.DEFAULT_RESOLUTION[status];
 	}
 
 	/** One planned row, compared with the user's hotstrings and the items before it. */
@@ -40,13 +45,13 @@
 		const before = index.existing.get(item.trigger);
 		const earlier = index.seen.get(item.trigger);
 		const status = statusAgainst(item, before || earlier);
-		if (!earlier) index.seen.set(item.trigger, { output: item.output, template: item.template });
+		if (!earlier) index.seen.set(item.trigger, item);
 		return {
 			item,
 			status,
 			category: { name, existing: index.categories.get(parts.foldName(name)) || null },
 			against: before ? 'existing' : earlier ? 'import' : null,
-			resolution: parts.DEFAULT_RESOLUTION[status]
+			resolution: defaultResolution(item, status)
 		};
 	}
 

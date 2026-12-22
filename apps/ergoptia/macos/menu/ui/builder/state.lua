@@ -396,6 +396,12 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)
 			end
 		end
+		if type(keymap.set_typography_settings) == "function" then
+			try("hotstrings", "keymap.set_typography_settings", function()
+				return keymap.set_typography_settings(
+					require("hotstrings.engine.dynamic.typography.typography_settings").of_state(state))
+			end)
+		end
 	end
 
 	-- Restore the backend/profile/model identity before keymap LLM setters. Those

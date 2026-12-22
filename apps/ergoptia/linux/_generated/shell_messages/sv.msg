@@ -86,6 +86,7 @@ install.unreviewed_native_modules=Källan innehåller en mapp med inbyggda modul
 install.xdg_autostart=XDG-autostart: {1}
 launch.already_running=Ergoptia körs redan i den här sessionen ({1} är upptagen); den här starten avvisades.
 launch.authorization_failed=Auktoriseringen för inmatningsåtkomst avbröts eller misslyckades.
+launch.clone_running=Ergoptia och dess App Cloner-kloner delar ett tangentbord, så bara en av dem kan köras åt gången. Avsluta den som körs från dess meny och öppna sedan den här igen.
 launch.groups_unavailable=Sessionen kunde inte få sina konfigurerade inmatningsgrupper.
 launch.restarting=Ergoptia körs redan i den här sessionen; den ombeds avsluta och startas sedan om.
 launch.session_lock_invalid=Mappen för sessionslåset måste vara en absolut sökväg.

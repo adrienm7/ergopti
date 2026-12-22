@@ -34,7 +34,6 @@ local function daemon(options)
 	local state = { blocked = options.blocked == true, injected = {}, now = 1000 }
 	local engine = Engine.new()
 	engine:load_mappings(options.mappings or {})
-	local destination = { field = "owned" }
 	local injector = {
 		_is_injecting = function() return false end,
 		_begin_injection = function() end,
@@ -45,24 +44,10 @@ local function daemon(options)
 			return { ok = true, cleanup_ok = true }
 		end,
 	}
-	local noop = function() end
-	local guard = {
-		text_automation = function() return true, "field" end,
-		blocks_text = function() return state.blocked end,
-		current_context = function() return nil end,
-		capture_text_owner = function() return destination end,
-		invalidate = noop,
-	}
-	local environment = DaemonCallbacks.environment(state, engine, {
-		injector = injector, secure_focus_guard = guard,
-		WordReset = { observe_key = function() return false end, apply_typed_newline = noop,
-			cascade_max_arrows = function() return 1 end, backspace_restore_enabled = function() return true end,
-			backspace_restore_window_ms = function() return 500 end,
-			apply_control = function() return "edited" end },
-		terminators_mod = { is_terminator = is_end, terminator_is_consumed = function() return false end },
-		_cached_app_id = options.app or "gedit",
+	local character, control = DaemonCallbacks.new({
+		engine = engine, injector = injector, now = function() return state.now end, app = options.app or "gedit",
+		is_terminator = is_end, blocks_text = function() return state.blocked end,
 	})
-	local character, control = DaemonCallbacks.load(environment)
 	local layer = helpers.load_module(LAYER)
 	if not options.no_layer then
 		local deferred = {}
@@ -87,8 +72,8 @@ local function daemon(options)
 			defer = function(fn) deferred[#deferred + 1] = fn end,
 			overlay = state.overlay, prediction = nil,
 			translate = function() return "Tab" end,
-			capture_text_owner = guard.capture_text_owner,
-			blocks_text = guard.blocks_text,
+			capture_text_owner = function() return { field = "owned" } end,
+			blocks_text = function() return state.blocked end,
 			inject = function(erase, text, target) return injector.inject(erase, text, false, nil, target) end,
 			record_completion = function() end,
 			engine = engine, dry_run = false,

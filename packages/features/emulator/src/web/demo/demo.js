@@ -7,7 +7,7 @@
  * A framework-free page that wires every web adapter into the emulator and
  * lets a visitor type in a text field as the app would type: any registry
  * layout, the shipped tap-hold preset, the navigation layer, CapsWord, the
- * repeat key, the shipped hotstrings and the typing metrics. The site embeds
+ * repeat key, the shipped hotstrings, the typography rules and the typing metrics. The site embeds
  * the same modules; this page is their smallest working assembly.
  *
  * FEATURES & RATIONALE:
@@ -42,7 +42,13 @@ import {
 	repeatKey
 } from '@ergopti/keyboard-web';
 import { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';
-import { ExpansionUndo, HotstringMatcher, expandOutput } from '@ergopti/hotstrings-web';
+import {
+	ExpansionUndo,
+	HotstringMatcher,
+	TypographyEngine,
+	expandOutput
+} from '@ergopti/hotstrings-web';
+import typographyData from '#hotstrings-data/typography.json';
 import { createRecorder } from '#metrics-web/recorder.js';
 import { RECORDER_TIMINGS } from '#metrics-generated/recorder_timings.js';
 import { applyOps, createEmulator, fromKeyboardEvent, OPS, textPlanner } from '../index.js';
@@ -52,6 +58,15 @@ import { applyOps, createEmulator, fromKeyboardEvent, OPS, textPlanner } from '.
 // ============================
 
 const LANGUAGE = 'english';
+// Every kind of correction, in French: what a user gets from the feature's one switch.
+const TYPOGRAPHY_SETTINGS = Object.freeze({
+	language: 'fr',
+	apostrophe: true,
+	quotes: true,
+	spaces: true,
+	ellipsis: true,
+	dashes: true
+});
 const NAV_OS = 'linux'; // the layer file's Linux section: Windows and Linux semantics
 const layouts = import.meta.glob('#layouts-registry/*/*.keylayout', {
 	query: '?raw',
@@ -165,6 +180,11 @@ async function build() {
 			expand: (output) => expandOutput(output, {})
 		};
 	}
+	if (options.get('typography'))
+		parts.typography = {
+			engine: new TypographyEngine(typographyData, TYPOGRAPHY_SETTINGS),
+			undo: new ExpansionUndo()
+		};
 	recorder = createRecorder({
 		wpm: globalThis.METRICS_WPM,
 		ngramsFromText: globalThis.LAYOUT_ANALYSIS.ngramsFromText,

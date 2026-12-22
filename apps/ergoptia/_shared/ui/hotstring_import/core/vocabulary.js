@@ -27,10 +27,10 @@ var HOTSTRING_IMPORT_PARTS = (function () {
 		NESTED_SNIPPET: 'nested_snippet',
 		NO_TRIGGER: 'no_trigger',
 		EMPTY_OUTPUT: 'empty_output',
-		DISABLED: 'disabled',
 		TEMPLATE_REFUSED: 'template_refused',
 		UNSUPPORTED_VARIABLE: 'unsupported_variable',
-		UNSUPPORTED_KIND: 'unsupported_kind'
+		UNSUPPORTED_KIND: 'unsupported_kind',
+		ACTION: 'action'
 	});
 
 	// What a reader could not read, while the rest of the file imports.
@@ -59,15 +59,26 @@ var HOTSTRING_IMPORT_PARTS = (function () {
 		NEAR_DUPLICATE: 'near_duplicate',
 		COMMON_WORD: 'common_word',
 		PREFIX_OF_WORD: 'prefix_of_word',
-		SHORT_INSTANT: 'short_instant'
+		SHORT_INSTANT: 'short_instant',
+		SHADOWED: 'shadowed'
 	});
 
 	const STATUS = Object.freeze({ NEW: 'new', DUPLICATE: 'duplicate', CONFLICT: 'conflict' });
 
-	const RESOLUTION = Object.freeze({ KEEP: 'keep', REPLACE: 'replace', RENAME: 'rename' });
+	// A new row is imported on, imported turned off (`enabled = false`, kept in
+	// the file and never fired) or left out; a taken trigger keeps the user's,
+	// takes its place or comes under another trigger.
+	const RESOLUTION = Object.freeze({
+		ADD: 'add',
+		OFF: 'off',
+		LEAVE: 'leave',
+		KEEP: 'keep',
+		REPLACE: 'replace',
+		RENAME: 'rename'
+	});
 
 	const DEFAULT_RESOLUTION = Object.freeze({
-		[STATUS.NEW]: null,
+		[STATUS.NEW]: RESOLUTION.ADD,
 		[STATUS.DUPLICATE]: RESOLUTION.KEEP,
 		[STATUS.CONFLICT]: RESOLUTION.KEEP
 	});

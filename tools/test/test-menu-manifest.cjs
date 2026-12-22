@@ -255,6 +255,11 @@ function main() {
 							listName === 'about_update_frequency_menu' &&
 							item.id === 'update_check_interval' &&
 							item.path === 'updater.check_interval_seconds'
+						) &&
+						!(
+							listName === 'about_update_mode_menu' &&
+							item.id === 'update_mode' &&
+							item.path === 'updater.check_interval_seconds'
 						))
 				) {
 					violations.push(`${where}: choice path "${item.path}" not found in manifest.toml`);
@@ -1984,7 +1989,7 @@ checkPrivacyTriggerControls();
 	);
 	for (const [name, id, owner, wrapper] of [
 		['Reload', 'reload', 'ActivateReload', 'MenuStartupReloadCommand'],
-		['Quit', 'quit', 'ActivateExitApp', 'MenuStartupSafeCommand']
+		['Quit', 'quit', 'QuitConfirmation_FromTray', 'MenuStartupSafeCommand']
 	]) {
 		const body = windows.match(new RegExp(`_MI_Stage${name}\\(\\) \\{([\\s\\S]*?)\\n\\}`))?.[1];
 		assert(body, `the real Windows ${id} builder must be readable`);
@@ -4171,6 +4176,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		assert(Array.isArray(rows));
 		for (const prior of [
 			'about_update_channel_menu',
+			'about_update_mode_menu',
 			'about_update_frequency_menu',
 			'about_source_menu'
 		])
@@ -7934,6 +7940,7 @@ console.log(
 			'-',
 			title('header_network'),
 			locale['menu.debug.proxy_override'],
+			locale['menu.configuration.network_connections'],
 			'-',
 			title('header_accessibility'),
 			// The reading choices show their current value after the title.
@@ -7942,7 +7949,11 @@ console.log(
 					locale['menu.configuration.' + id] +
 					(code === 'fr' ? ' : ' : ': ') +
 					locale['menu.configuration.' + id + '.default']
-			)
+			),
+			locale['menu.configuration.dock_icon_with_windows'],
+			'-',
+			title('header_quit'),
+			locale['menu.configuration.confirm_quit']
 			// The « Anti-veille » submenu left for the Shortcuts menu on 2026-12-20.
 		]);
 	}

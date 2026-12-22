@@ -44,6 +44,15 @@ local function application_namespace()
 	return application
 end
 
+--- Returns this process's identifier, or nil when the system does not say it.
+--- @return number|nil
+local function own_pid()
+	local native = rawget(_G, "hs")
+	local process_info = type(native) == "table" and native.processInfo or nil
+	local pid = type(process_info) == "table" and process_info.processID or nil
+	return type(pid) == "number" and pid or nil
+end
+
 --- Returns the running application whose name is exactly `name`.
 --- Regular (Dock) applications win over background ones of the same name,
 --- as hs.application.find orders them.
@@ -96,13 +105,17 @@ end
 --- Returns the application object of the running Hammerspoon process.
 --- @return userdata|table|nil app This process as an application, or nil.
 function M.current()
-	local native = rawget(_G, "hs")
 	local application = application_namespace()
 	if not application or type(application.applicationForPID) ~= "function" then return nil end
-	local process_info = type(native.processInfo) == "table" and native.processInfo or nil
-	local pid = process_info and process_info.processID
-	if type(pid) ~= "number" then return nil end
-	return application.applicationForPID(pid)
+	local pid = own_pid()
+	return pid and application.applicationForPID(pid) or nil
+end
+
+--- Whether an application is this process.
+--- @param app userdata|table An application the system answered.
+--- @return boolean
+function M.is_current(app)
+	return app:pid() == own_pid()
 end
 
 return M

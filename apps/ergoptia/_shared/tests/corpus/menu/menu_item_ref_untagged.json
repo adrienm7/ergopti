@@ -1,9 +1,6 @@
 {
 	"$description": "Bindable menu rows (menu/engine/item_ref.lua) that the whole-tray fixture of a driver does not draw with their reference tag: per-entry templates, drawn once per file, profile, key, group or application (a reference cannot say which), and rows drawn only for a state the fixture does not hold (a component problem, an update origin, a paused tray; the macOS fixture builds the LLM tree over empty panel doubles). A binding naming one is refused with « per_entry » or « not_shown ». The list only shrinks: the driver test fails on an entry the tray now tags.",
 	"linux": [
-		"about_source_menu/about_source_check",
-		"about_update_channel_menu/update_channel",
-		"about_update_frequency_menu/update_check_interval",
 		"agent_linux_disabled_app_current/agent_disabled_app_current",
 		"agent_linux_disabled_app_remove/agent_disabled_app_remove",
 		"agent_system_model_installed_controls/agent_system_model",

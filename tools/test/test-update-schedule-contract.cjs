@@ -48,7 +48,16 @@ const SCHEDULE_PATH = path.join(UPDATER, 'schedule.js');
 const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'codegen-update-schedule.cjs');
 const LOCALE_COUNT = 21;
-const MIN_VECTORS = { due: 15, jitter: 8, snap: 10, sanitize: 6, record: 4, delay: 4, health: 8 };
+const MIN_VECTORS = {
+	due: 15,
+	jitter: 8,
+	snap: 10,
+	sanitize: 6,
+	record: 4,
+	delay: 4,
+	health: 8,
+	mode: 4
+};
 
 // Each port and the suite entry that runs its vector test.
 const PORTS = [
@@ -103,6 +112,21 @@ function sameRecord(a, b) {
 // ======= 1/ Vectors ======================
 // ==========================================
 // ==========================================
+
+/** Replays the « New versions » choice and the interval each of its clicks stores. */
+function checkModeVectors(schedule, timing, vectors) {
+	for (const v of vectors.mode || []) {
+		const got = [
+			schedule.modeChoice(v.interval, timing),
+			schedule.intervalForMode(timing.default_check_interval_sec, v.interval),
+			schedule.intervalForMode(0, v.interval)
+		];
+		expect(
+			got.join() === [v.choice, v.notify, v.off].join(),
+			`mode ${v.id}: choice, notify and off give ${got}, expected ${[v.choice, v.notify, v.off]}`
+		);
+	}
+}
 
 function checkVectors(schedule, timing, vectors) {
 	for (const [group, minimum] of Object.entries(MIN_VECTORS)) {
@@ -166,6 +190,7 @@ function checkVectors(schedule, timing, vectors) {
 			`health ${v.id}: last success ${got.lastSuccessAt}, expected ${v.expect.last_success_at}`
 		);
 	}
+	checkModeVectors(schedule, timing, vectors);
 	for (const v of vectors.delay || []) {
 		const got = schedule.delayUntil(v.due_at, v.now, timing);
 		expect(got === v.expect, `delay ${v.id}: got ${got}, expected ${v.expect}`);
@@ -356,6 +381,28 @@ function checkGeneratedData(defaults) {
 	}
 }
 
+/** A notice or no check: an automatic installation is never one of the modes. */
+function checkModeRow() {
+	const menu = JSON.parse(
+		fs.readFileSync(path.join(SP, '_shared/menu/data/menu_manifest.json'), 'utf8')
+	);
+	const rows = menu.about_update_mode_menu.map((row) => [row.id, row.path, row.choices]);
+	const expected = [
+		[
+			'update_mode',
+			menu.about_update_frequency_menu[0].path,
+			[
+				{ value: 86400, i18n: 'menu.about.update_mode.notify' },
+				{ value: 0, i18n: 'menu.about.update_mode.off' }
+			]
+		]
+	];
+	expect(
+		JSON.stringify(rows) === JSON.stringify(expected),
+		'the update mode offers a notice or no check, on the stored interval'
+	);
+}
+
 function checkPorts() {
 	for (const entry of PORTS) {
 		expect(fs.existsSync(path.join(SP, entry.port)), `${entry.port} must exist`);
@@ -411,6 +458,7 @@ function checkPorts() {
 	checkLocales(timing);
 	checkGeneratedData(defaults);
 	checkPorts();
+	checkModeRow();
 
 	if (failures.length > 0) {
 		console.error(

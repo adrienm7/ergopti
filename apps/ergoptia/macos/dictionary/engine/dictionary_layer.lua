@@ -279,6 +279,16 @@ function M.configure(raw)
 	return true
 end
 
+--- Publishes the settings the keymap received: the layer loads or releases its
+--- dictionaries on a timer turn of its own.
+--- @param raw table The leaves; an absent one is its manifest default.
+--- @return boolean committed False, with an error in the log, for refused settings.
+function M.publish(raw)
+	local ok, err = pcall(M.configure, raw)
+	if not ok then Logger.error(LOG, "Dictionary settings refused: %s", tostring(err)) end
+	return ok
+end
+
 --- The settings in force (menu rows).
 --- @return table { autocorrect, completion, languages, disabled_apps }
 function M.settings()

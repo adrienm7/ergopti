@@ -47,6 +47,26 @@ const CAPS_WORD_ACTION = 'caps_word';
 // The modifiers a chord names, in the order it spells them.
 const CHORD_MODIFIERS = Object.freeze(['ctrl', 'alt', 'win', 'shift']);
 
+// What an optional part must hold to work, and the refusal of one that cannot.
+const OPTIONAL_PARTS = Object.freeze({
+	tapHold: {
+		works: ({ engine, names }) => Boolean(engine && names),
+		needs: 'tap-hold needs its engine and key names'
+	},
+	hotstrings: {
+		works: ({ matcher }) => typeof matcher?.match === 'function',
+		needs: 'hotstrings need a matcher'
+	},
+	typography: {
+		works: ({ engine, undo }) => Boolean(engine && undo),
+		needs: 'typography needs its engine and undo'
+	},
+	repeat: {
+		works: ({ magicKey, resolve }) => typeof magicKey === 'string' && typeof resolve === 'function',
+		needs: 'the repeat key needs the magic key and its rule'
+	}
+});
+
 // ============================
 // ======= 2/ State ===========
 // ============================
@@ -65,6 +85,8 @@ const CHORD_MODIFIERS = Object.freeze(['ctrl', 'alt', 'win', 'shift']);
  * @property {object} [capsWord]
  * @property {object} [repeat]
  * @property {object} [hotstrings]
+ * @property {object} [typography]
+ * @property {boolean} startKnown - Whether the buffer begins at a word start.
  * @property {object} [recorder]
  */
 
@@ -76,14 +98,10 @@ const CHORD_MODIFIERS = Object.freeze(['ctrl', 'alt', 'win', 'shift']);
 function requireParts(parts) {
 	if (!parts || !parts.typist || typeof parts.typist.press !== 'function')
 		throw new Error('emulator: a layout typist is required');
-	const { typist, tapHold, nav, capsWord, repeat, hotstrings, recorder } = parts;
-	if (tapHold && (!tapHold.engine || !tapHold.names))
-		throw new Error('emulator: tap-hold needs its engine and key names');
-	if (hotstrings && (!hotstrings.matcher || typeof hotstrings.matcher.match !== 'function'))
-		throw new Error('emulator: hotstrings need a matcher');
-	if (repeat && (typeof repeat.magicKey !== 'string' || typeof repeat.resolve !== 'function'))
-		throw new Error('emulator: the repeat key needs the magic key and its rule');
-	return { typist, tapHold, nav, capsWord, repeat, hotstrings, recorder };
+	const { typist, tapHold, nav, capsWord, repeat, hotstrings, typography, recorder } = parts;
+	for (const [name, { works, needs }] of Object.entries(OPTIONAL_PARTS))
+		if (parts[name] && !works(parts[name])) throw new Error(`emulator: ${needs}`);
+	return { typist, tapHold, nav, capsWord, repeat, hotstrings, typography, recorder };
 }
 
 /**
@@ -342,6 +360,8 @@ function reset(state) {
  *   The magic key and keyboard-web's repeatKey.
  * @param {{matcher: object, undo?: object, expand?: Function}} [parts.hotstrings] -
  *   A @ergopti/hotstrings-web HotstringMatcher, its ExpansionUndo and expandOutput.
+ * @param {{engine: object, undo: object}} [parts.typography] -
+ *   A @ergopti/hotstrings-web TypographyEngine and an ExpansionUndo of its own.
  * @param {object} [parts.recorder] - @ergopti/metrics createRecorder(...).
  * @returns {object} keydown, keyup, tick, pointer, toggleCapsWord, reset, buffer, layer.
  */
@@ -350,6 +370,7 @@ export function createEmulator(parts) {
 	const state = {
 		...requireParts(parts),
 		buffer: '',
+		startKnown: true,
 		lastAt: -Infinity,
 		held: new Set(),
 		layer: null
@@ -366,7 +387,11 @@ export function createEmulator(parts) {
 			toggleCapsWord(state, at, ops);
 			return ops;
 		},
-		reset: () => reset(state),
+		reset() {
+			reset(state);
+			// A new field is empty: its first character starts a word.
+			state.startKnown = true;
+		},
 		/** What the emulator typed since the last caret move. */
 		get buffer() {
 			return state.buffer;

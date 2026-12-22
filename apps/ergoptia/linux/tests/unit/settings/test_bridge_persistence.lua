@@ -27,7 +27,6 @@ local function editor_entry(trigger, output)
 		is_case_sensitive = false, final_result = false, is_case_sensitive_strict = false }
 end
 
-
 --- The existing persistence action now starts from a manager-owned displayed model.
 --- @param handler table Actual personal editor bridge.
 --- @param state table Test's configured personal source.
@@ -74,6 +73,8 @@ local function with_writer_spy(module_name, invoke)
 	}
 	local saved = package.loaded["core.text.engine.toml_codec.writer"]
 	local previous_manager = package.loaded["core.ui.ui.webview_manager"]
+	local loaded_before = {}
+	for name in pairs(package.loaded) do loaded_before[name] = true end
 	if module_name == "hotstrings.ui.hotstring_editor.bridge" then
 		package.loaded["core.ui.ui.webview_manager"] = { current_epoch = function() return 73 end, eval_js = function() return true end }
 	end
@@ -82,7 +83,8 @@ local function with_writer_spy(module_name, invoke)
 		local handler = helpers.load_module(module_name)
 		invoke(handler)
 	end)
-	-- Restore the real cache before asserting so a failure cannot leak the fake.
+	-- Restore the real cache before asserting: a failure leaks neither the fake nor a module that holds it.
+	for name in pairs(package.loaded) do if not loaded_before[name] then package.loaded[name] = nil end end
 	package.loaded["core.text.engine.toml_codec.writer"] = saved
 	package.loaded["core.ui.ui.webview_manager"] = previous_manager
 	if not ok then error(err, 0) end

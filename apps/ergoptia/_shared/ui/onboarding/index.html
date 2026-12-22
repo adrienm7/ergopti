@@ -11,7 +11,7 @@
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
-		<link rel="stylesheet" href="style.css?v=12" />
+		<link rel="stylesheet" href="style.css?v=14" />
 		<script src="../host_bridge.js"></script>
 		<!-- The pages, their questions and checklists, generated from the
 		     manifest's [onboarding] declaration. -->
@@ -61,8 +61,11 @@
 				<h1 id="page-title"></h1>
 				<p class="desc" id="page-desc"></p>
 				<p class="warning hidden" id="page-consent"></p>
+				<p class="warning hidden" id="page-hotstrings-off"></p>
 				<p class="warning hidden" id="page-hint"></p>
 				<p class="note hidden" id="page-note"></p>
+				<!-- What the chosen value of a control makes of a typed text (control_example.js). -->
+				<dl class="example hidden" id="page-example"></dl>
 				<fieldset class="question hidden" id="page-question">
 					<legend class="question-label" id="page-question-label"></legend>
 					<div class="radio-row">
@@ -144,6 +147,26 @@
 					<ul class="tool-names" id="import-supported-list"></ul>
 				</details>
 			</section>
+
+			<!-- One hotstring to try before finishing (practice_step.js). -->
+			<section class="step hidden" id="step-practice">
+				<h1 id="practice-title"></h1>
+				<p class="desc" id="practice-desc"></p>
+				<p class="practice-try">
+					<label class="question-label" for="practice-input" id="practice-label"></label>
+					<input
+						type="text"
+						id="practice-input"
+						aria-describedby="practice-desc"
+						autocomplete="off"
+						autocapitalize="off"
+						spellcheck="false"
+					/>
+					<button type="button" class="secondary" id="practice-insert"></button>
+				</p>
+				<p class="practice-result" id="practice-result" role="status" aria-live="polite"></p>
+				<p class="hint" id="practice-note"></p>
+			</section>
 		</main>
 
 		<footer class="btns">
@@ -155,6 +178,9 @@
 		<script src="../_generated/hotstring_import_sources.js"></script>
 		<script src="import_step_view.js?v=1"></script>
 		<script src="import_step.js?v=1"></script>
-		<script src="script.js?v=15"></script>
+		<script src="control_example.js?v=2"></script>
+		<script src="practice_step_view.js?v=1"></script>
+		<script src="practice_step.js?v=1"></script>
+		<script src="script.js?v=19"></script>
 	</body>
 </html>

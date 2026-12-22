@@ -485,20 +485,14 @@ function hotstringsRenderProblem(fixture, configRoot) {
 // listed in TODO.md to be retired.
 const BOOT_WORK_OWNERS = {
 	'Document re-parses': {
-		'ConfigMigrateRun<Func.Prototype.Call':
-			'proof: the migration owner classifies the version of its own physical read',
 		'ConfigMigratePlan<ConfigMigrateRun':
 			'proof: the planner parses the exact bytes it backs up and migrates',
 		'ConfigMigrateRespell<ConfigMigratePlan':
 			'proof: a migration reads the physical records of hand-edited tables the flat model cannot see (a48bcf5642)',
 		'_ConfigMigrateVariantSourceWitness<ConfigMigratePlan':
 			'proof: the variant move witnesses the semantic owner of the planned source',
-		'_ConfigMigrateVariantBootRefusal<Func.Prototype.Call':
-			'proof: a refused or finished migration rereads the file it left',
-		'Func.Prototype.Call<ClassifyImage':
-			'proof: the migration journal classifies each genuine image it admits',
-		'Func.Prototype.Call<ConfigMigrateBoot':
-			'proof: the boot journal classifies the too-old image it refuses',
+		'TOML_ParseDocumentShared<_ConfigMigrateVariantBootRefusal':
+			'proof: a finished migration parses the file it published apart from its plan',
 		'ConfigTomlDecodeSnapshot<ConfigTomlReadSnapshot':
 			'proof: the served snapshot is decoded apart from its private shadow',
 		'ConfigTomlDecodeSnapshot<Func.Prototype.Call':

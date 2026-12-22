@@ -107,6 +107,24 @@ HsTplJoin(Characters, First, Last) {
 	return Out
 }
 
+; Joins a list of texts with a separator.
+; @param {Array} Pieces
+; @param {String} Separator
+; @returns {String}
+HsTplJoinWith(Pieces, Separator) {
+	Out := ""
+	for Index, Piece in Pieces
+		Out .= (Index > 1 ? Separator : "") . Piece
+	return Out
+}
+
+; Whether a character is an ASCII digit.
+; @param {String} Character
+; @returns {Boolean}
+HsTplIsDigit(Character) {
+	return StrLen(Character) == 1 && InStr("0123456789", Character, true) > 0
+}
+
 ; Repeats a text.
 ; @param {String} Source
 ; @param {Integer} Times

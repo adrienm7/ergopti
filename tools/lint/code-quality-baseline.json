@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4196,
-		"total": 18566,
-		"complex_function": 3189,
-		"long_function": 4972,
-		"dead_export": 905,
-		"duplicate_block": 3416,
-		"long_file": 5835,
+		"files": 4192,
+		"total": 18555,
+		"complex_function": 3184,
+		"long_function": 4970,
+		"dead_export": 904,
+		"duplicate_block": 3414,
+		"long_file": 5834,
 		"import_cycle": 249
 	},
 	"files": {
@@ -1308,8 +1308,8 @@
 		"apps/ergoptia/_shared/ui/hotstring_editor/script.js": {
 			"complex_function": 3,
 			"duplicate_block": 5,
-			"long_file": 23,
-			"long_function": 3
+			"long_file": 22,
+			"long_function": 2
 		},
 		"apps/ergoptia/_shared/ui/hotstring_template.js": {
 			"complex_function": 13,
@@ -1934,7 +1934,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/gestures/engine/user_actions.lua": {
-			"dead_export": 3,
+			"dead_export": 2,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/linux/gestures/ui/conflicts.lua": {
@@ -2031,9 +2031,6 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/hotstrings/engine/template/providers.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/linux/hotstrings/engine/template/runner.lua": {
 			"complex_function": 1
 		},
 		"apps/ergoptia/linux/hotstrings/engine/user_hotstring_runtime.lua": {
@@ -2323,7 +2320,7 @@
 			"duplicate_block": 1
 		},
 		"apps/ergoptia/linux/platform/focus/atspi_focus.lua": {
-			"complex_function": 9,
+			"complex_function": 8,
 			"dead_export": 1,
 			"duplicate_block": 4,
 			"import_cycle": 1,
@@ -9795,7 +9792,7 @@
 			"long_function": 3
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/engine/template/test_expansion.lua": {
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/ui/hotstring_windows/test_config_window_javascript.lua": {
 			"complex_function": 1
@@ -12244,14 +12241,8 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"packages/features/hotstrings/src/common/template/datetime.lua": {
-			"complex_function": 1
-		},
-		"packages/features/hotstrings/src/common/template/filters.lua": {
-			"complex_function": 1
-		},
 		"packages/features/hotstrings/src/common/template/parser.lua": {
-			"complex_function": 4,
+			"complex_function": 3,
 			"long_function": 3
 		},
 		"packages/features/hotstrings/src/common/template/regex.lua": {
@@ -12986,7 +12977,7 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"packages/services/updater/src/common/engine/config_backup_core.lua": {
+		"packages/services/updater/src/common/engine/config_backup/core.lua": {
 			"complex_function": 5,
 			"dead_export": 1,
 			"long_file": 2,
@@ -14776,11 +14767,7 @@
 		"tools/test/test-hotstring-catalogue-collisions.cjs": {
 			"complex_function": 1,
 			"dead_export": 1,
-			"duplicate_block": 1,
 			"long_function": 1
-		},
-		"tools/test/test-hotstring-catalogue-regressions.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/test/test-hotstring-editor-action-entry.cjs": {
 			"duplicate_block": 1

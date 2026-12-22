@@ -7,6 +7,8 @@
 # windows-driver-bench times the real Windows driver, a keystroke and a boot, on
 # a real Windows. It only reports: a hosted runner's load moves these times by a
 # factor of two, so the figures are read side by side, never against a limit.
+# Two runs may land on machines twice as fast as each other: to compare versions,
+# give the baseline input, which times both in turn on one machine.
 # macos-driver-bench types on the booted macOS driver (tests/bench/bench_booted_driver.lua): the real
 # init.lua with the recommended preset, native calls doubled. Its budgets are
 # the bytes one key allocates and the wake-ups of an idle minute, which do not
@@ -24,6 +26,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Commit or branch to time beside this one, in turn, on the same Windows machine'
+        required: false
+        default: ''
 
 jobs:
   hotstring-bench:
@@ -89,6 +96,27 @@ jobs:
           $driver = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.windows')"
           Copy-Item (Join-Path $driver '_generated/config_template.toml') (Join-Path $config 'autohotkey/config.toml')
           node tools/dev/bench-ahk-startup.cjs "--config-dir=$config" --samples=5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Split the load between opening files and parsing each subsystem
+        run: node tools/dev/bench-ahk-parse.cjs --rounds=10
+
+      - name: Checkout the baseline
+        if: inputs.baseline != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline }}
+          path: baseline
+
+      - name: Time this version and the baseline in turn
+        if: inputs.baseline != ''
+        shell: pwsh
+        run: |
+          Push-Location baseline
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          node tools/dev/bench-ahk-compare.cjs baseline --rounds=6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   macos-driver-bench:
