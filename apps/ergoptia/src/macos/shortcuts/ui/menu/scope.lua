@@ -241,7 +241,9 @@ function M.new(options)
 			end
 			set_state(desired)
 			if reload_sequences then
-				hs.timer.doAfter(0, function() require("shortcuts.engine.sequences").reload() end)
+				require("core.timing.engine.deferred_work").after(0, function()
+					require("shortcuts.engine.sequences").reload()
+				end, "shortcut scope sequences")
 			end
 			return true
 		end,

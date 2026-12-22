@@ -56,8 +56,12 @@ local function fixture(body, world)
 		regenerate = function() seen.regenerated = seen.regenerated + 1 end,
 		get_lone_modifier_tap_max_ms = function() error("asked the keyboard module before its init") end,
 	})
-	saved_hs.doAfter, saved_hs.absoluteTime = hs.timer.doAfter, hs.timer.absoluteTime
-	hs.timer.doAfter = function(delay, fn) seen.queue[#seen.queue + 1] = { at = seen.now + delay * 1000, fn = fn } end
+	replace("core.timing.engine.deferred_work", { after = function(delay, fn, label)
+		assert(type(label) == "string" and label ~= "", "deferred work names its owner")
+		seen.queue[#seen.queue + 1] = { at = seen.now + delay * 1000, fn = fn }
+		return true
+	end })
+	saved_hs.absoluteTime = hs.timer.absoluteTime
 	hs.timer.absoluteTime = function() return seen.now * 1000000 end
 	local Sequences = require("shortcuts.engine.sequences")
 	Sequences.start({
