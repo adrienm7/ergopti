@@ -386,6 +386,28 @@ function checkGeneratedData(defaults) {
 	}
 }
 
+/** A notice or no check: an automatic installation is never one of the modes. */
+function checkModeRow() {
+	const menu = JSON.parse(
+		fs.readFileSync(path.join(SP, '_shared/menu/data/menu_manifest.json'), 'utf8')
+	);
+	const rows = menu.about_update_mode_menu.map((row) => [row.id, row.path, row.choices]);
+	const expected = [
+		[
+			'update_mode',
+			menu.about_update_frequency_menu[0].path,
+			[
+				{ value: 86400, i18n: 'menu.about.update_mode.notify' },
+				{ value: 0, i18n: 'menu.about.update_mode.off' }
+			]
+		]
+	];
+	expect(
+		JSON.stringify(rows) === JSON.stringify(expected),
+		'the update mode offers a notice or no check, on the stored interval'
+	);
+}
+
 function checkPorts() {
 	for (const entry of PORTS) {
 		expect(fs.existsSync(path.join(SP, entry.port)), `${entry.port} must exist`);
@@ -441,6 +463,7 @@ function checkPorts() {
 	checkLocales(timing);
 	checkGeneratedData(defaults);
 	checkPorts();
+	checkModeRow();
 
 	if (failures.length > 0) {
 		console.error(
