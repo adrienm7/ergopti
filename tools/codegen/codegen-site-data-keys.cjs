@@ -168,18 +168,18 @@ function putCorpus(put, id, { chars, bigrams }) {
 	put(topKey, ranked.slice(0, TOP_LETTERS).join(','), null, source, topKey);
 	// The share of bigram occurrences holding a lower-case letter, either case typed.
 	const bigramTotal = totalOf(bigrams);
-	for (const letter of ranked) {
-		let holding = 0;
-		for (const [bigram, count] of Object.entries(bigrams))
-			if ([...bigram].some((char) => char.toLowerCase() === letter)) holding += count;
+	const holding = new Map(ranked.map((letter) => [letter, 0]));
+	for (const [bigram, count] of Object.entries(bigrams))
+		for (const letter of new Set([...bigram].map((char) => char.toLowerCase())))
+			if (holding.has(letter)) holding.set(letter, holding.get(letter) + count);
+	for (const [letter, count] of holding)
 		put(
 			`corpus.${id}.bigram_share_with.${letter}`,
-			percentShare(holding, bigramTotal),
+			percentShare(count, bigramTotal),
 			'%',
 			source,
 			`corpus.${id}`
 		);
-	}
 }
 
 /** The default weights and grades of the analyzer's score. */
