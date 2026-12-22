@@ -120,7 +120,7 @@ local NOW_NAME = "system.now.milliseconds"
 --- @param variables table Variable name → value; an unset one reads 0.
 --- @param now number The advance() clock.
 --- @return number value 1 or 0 for a comparison.
-local function evaluate(expression, variables, now)
+function M.evaluate(expression, variables, now)
 	local function sum(text)
 		local total = 0
 		for term in (text .. "+"):gmatch("%s*(.-)%s*%+") do
@@ -153,7 +153,7 @@ local function condition_holds(condition, variables, now)
 		return value ~= condition.value
 	end
 	if condition.type == "expression_if" or condition.type == "expression_unless" then
-		local value = evaluate(condition.expression, variables, now)
+		local value = M.evaluate(condition.expression, variables, now)
 		if condition.type == "expression_if" then return value ~= 0 end
 		return value == 0
 	end

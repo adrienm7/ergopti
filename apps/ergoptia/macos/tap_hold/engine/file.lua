@@ -29,7 +29,7 @@ local Paths = require("core.fs.engine.paths")
 local TomlCodec = require("core.text.engine.toml.codec")
 local JsonCodec = require("core.fs.adapters.json_codec")
 local SharedFile = require("tap_hold.engine.shared_file")
-local TapDanceFields = require("tap_hold.engine.tap_dance_fields")
+local DanceNotices = require("tap_hold.engine.dance_notices")
 local Migrate = require("tap_hold.engine.migrate")
 local KeyCatalog = require("tap_hold.engine.key_catalog")
 local Outdated = require("settings.engine.migration.outdated")
@@ -189,49 +189,6 @@ end
 -- The key and value pairs already told, so a reload does not tell them again.
 local told_unknown_holds = {}
 
---- Tells the user that a field of their file counts more taps than a tap dance
---- may. Windows and Linux tell the same notice. Replaced in tests.
---- @param key_id string Shared key id.
---- @param field string The refused field.
---- @param max_count number The most taps a dance counts.
-function M.notify_dance_limit(key_id, field, max_count)
-	require("tap_hold.engine.tap_dance_notice").notify_limit(key_id, field, max_count, "macos", { kind = "warn" }, Logger, LOG)
-end
-
---- Tells the user that a tap dance is set on a key often pressed several times
---- in a row. Windows and Linux tell the same notice. Replaced in tests.
---- @param key_id string Shared key id.
-function M.notify_risky_dance(key_id)
-	require("tap_hold.engine.tap_dance_notice").notify_risky(key_id, "macos", { kind = "warn" }, Logger, LOG)
-end
-
--- The refused slots and the risky keys already told, so a reload does not
--- tell them again.
-local told_dance_limits, told_risky_dances = {}, {}
-
---- Runs a notice once for one subject.
-local function tell_once(told, subject, notice, ...)
-	if told[subject] then return end
-	told[subject] = true
-	notice(...)
-end
-
---- Warns of every key of the file that has a tap dance and is often pressed
---- several times in a row ([tap_dance] risky_keys).
-local function warn_risky_dances(document, path, is_table)
-	local section = document[SharedFile.TAP_HOLD]
-	local keys = is_table(section) and section.keys or nil
-	if not is_table(keys) then return end
-	local fields = M.context().spec.tap_dance
-	for key_id, entry in pairs(keys) do
-		if fields.risky[key_id] and is_table(entry) and entry.enabled ~= false and TapDanceFields.has_slot(fields, entry) then
-			Logger.warn(LOG, "'%s': the tap dance of '%s' can run by accident — that key is often pressed several times in a row.",
-				path, tostring(key_id))
-			tell_once(told_risky_dances, key_id, M.notify_risky_dance, key_id)
-		end
-	end
-end
-
 --- Translates a decoded tap_hold.toml for the Karabiner model.
 --- @param document table Decoded shared file, migrated in place.
 --- @param shapes table|nil Its shape receipt.
@@ -253,17 +210,14 @@ function M.read(document, shapes, path)
 		local segments = {}
 		for segment in note.path:gmatch("[^%.]+") do segments[#segments + 1] = segment end
 		Outdated.report_in_file(path, segments, note.detail, Logger)
-		if note.dance_limit then
-			tell_once(told_dance_limits, note.path, M.notify_dance_limit, note.path:match("%.keys%.([^%.]+)%."),
-				note.dance_limit, M.context().spec.tap_dance.max_count)
-		end
+		DanceNotices.tell_limit(note, M.context().spec.tap_dance)
 		local key_id = note.unknown_hold and note.path:match("%.keys%.([^%.]+)%.hold_modifier$")
 		if key_id and not told_unknown_holds[key_id .. "|" .. note.unknown_hold] then
 			told_unknown_holds[key_id .. "|" .. note.unknown_hold] = true
 			M.notify_unknown_hold(key_id, note.unknown_hold)
 		end
 	end
-	warn_risky_dances(document, path, is_table)
+	DanceNotices.warn_risky(document, path, is_table, M.context().spec.tap_dance)
 	local model_shapes = shapes and { arrays = shapes.arrays, numbers = {}, strings = {}, document = model } or nil
 	return { document = document, shapes = shapes, model = model, model_shapes = model_shapes,
 		before = snapshot(model, is_table), writable = writable, detail = outcome }
@@ -500,7 +454,7 @@ end
 --- Test seam: forgets the cached shipped data.
 function M._reset_for_test()
 	_context, _registry, _retired = nil, nil, nil
-	told_dance_limits, told_risky_dances = {}, {}
+	DanceNotices.forget()
 end
 
 return M

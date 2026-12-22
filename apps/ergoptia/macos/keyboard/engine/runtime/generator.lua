@@ -54,8 +54,8 @@ local LoneTap = require("tap_hold.engine.lone_tap")
 local NavLayer = require("keyboard.engine.layers.nav_layer")
 local ScriptChordRules = require("keyboard.engine.layers.script_chord_rules")
 local Defaults = require("keyboard.engine.runtime.defaults")
-local TapDanceRules = require("keyboard.engine.runtime.tap_dance_rules")
-local TapDanceFields = require("tap_hold.engine.tap_dance_fields")
+local TapDanceBuilder = require("keyboard.engine.runtime.tap_dance_builder")
+local RuntimeVariables = require("keyboard.engine.runtime.runtime_variables")
 local Layout = require("layouts.engine.layout")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
@@ -298,119 +298,6 @@ function M.revoked_variable_name(token)
 	return LeaseContract.revoked_variable_name(token)
 end
 
-local VARIABLE_CONDITION_TYPES = {
-	variable_if = true,
-	variable_unless = true,
-}
-
---- Visits the variables an expression names, as the visitor sees a name field:
---- a name it rewrites on the holder is rewritten in the expression.
---- @param holder table A condition or a set_variable carrying `expression`.
---- @param visitor function Callback fn(holder, name, path) -> boolean, error.
---- @param path string Diagnostic path.
---- @return boolean valid
---- @return string|nil error_message Visitor rejection.
-local function visit_expression_names(holder, visitor, path)
-	local refused, refusal = false, nil
-	holder.expression = holder.expression:gsub("[%a_][%w_%.]*", function(name)
-		if refused then return nil end
-		local reference = { name = name }
-		local ok, err = visitor(reference, name, path)
-		if ok == false then refused, refusal = true, err end
-		return reference.name
-	end)
-	return not refused, refusal
-end
-
---- Visits every Karabiner runtime-variable producer and consumer in a rule graph.
---- Nested delayed actions are included; unrelated `name` fields are ignored.
---- Shared action tables are visited once and cyclic input cannot recurse forever.
---- @param value any Rule graph node.
---- @param visitor function Callback fn(holder, name, path) -> boolean, error.
---- @param path string|nil Diagnostic path.
---- @param seen table|nil Already-visited table identities.
---- @return boolean valid Whether every visited reference was accepted.
---- @return string|nil error_message Visitor rejection.
-local function walk_runtime_variable_references(value, visitor, path, seen)
-	if type(value) ~= "table" then return true end
-	seen = seen or {}
-	if seen[value] then return true end
-	seen[value] = true
-	path = path or "rules"
-
-	if type(value.set_variable) == "table" and type(value.set_variable.name) == "string" then
-		local ok, err = visitor(value.set_variable, value.set_variable.name, path .. ".set_variable")
-		if ok == false then return false, err end
-	end
-	if VARIABLE_CONDITION_TYPES[value.type] and type(value.name) == "string" then
-		local ok, err = visitor(value, value.name, path .. ".condition")
-		if ok == false then return false, err end
-	end
-	if type(value.expression) == "string" then
-		local ok, err = visit_expression_names(value, visitor, path .. ".expression")
-		if ok == false then return false, err end
-	end
-
-	for key, nested in pairs(value) do
-		if type(nested) == "table" then
-			local ok, err = walk_runtime_variable_references(
-				nested,
-				visitor,
-				path .. "." .. tostring(key),
-				seen
-			)
-			if not ok then return false, err end
-		end
-	end
-	return true
-end
-
---- Rewrites every driver-owned bare runtime name to one exact generation.
---- Stock Karabiner variables are deliberately left untouched.
---- @param rules table Validated raw managed rule graph.
---- @param token string Canonical generation token.
---- @return boolean scoped Whether every owned reference was scoped.
---- @return string|nil error_message Validation failure.
-local function scope_runtime_variable_references(rules, token)
-	return walk_runtime_variable_references(rules, function(holder, name, path)
-		if LeaseContract.is_managed_variable_name(name) then
-			return false, string.format(
-				"%s already claims reserved generation variable '%s'",
-				path,
-				name
-			)
-		end
-		if not LeaseContract.is_runtime_logical_name(name) then return true end
-		local scoped_name, scope_err = LeaseContract.runtime_variable_name(name, token)
-		if not scoped_name then return false, path .. ": " .. tostring(scope_err) end
-		holder.name = scoped_name
-		return true
-	end)
-end
-
---- Proves that no bare or foreign Ergopti runtime reference can be deployed.
---- @param rule table One centrally gated managed rule.
---- @param token string Token declared by the rule tag.
---- @return boolean valid Whether every runtime reference uses the exact token.
---- @return string|nil error_message Validation failure.
-local function validate_scoped_runtime_references(rule, token)
-	return walk_runtime_variable_references(rule, function(_holder, name, path)
-		if LeaseContract.is_runtime_logical_name(name) then
-			return false, string.format("%s retains bare Ergopti runtime variable '%s'", path, name)
-		end
-		if not LeaseContract.is_runtime_variable_namespace_name(name) then return true end
-		local _logical_name, runtime_token = LeaseContract.parse_runtime_variable_name(name)
-		if runtime_token ~= token then
-			return false, string.format(
-				"%s contains foreign or malformed Ergopti runtime variable '%s'",
-				path,
-				name
-			)
-		end
-		return true
-	end)
-end
-
 --- Adds one exact atomic mode and tombstone condition to every manipulator.
 --- Validation completes before mutation so malformed generated data cannot
 --- leave a partially gated configuration in the caller's table. A rule,
@@ -500,7 +387,7 @@ local function gate_managed_rules(rules, token, mode)
 	end
 	local valid, validation_err = validate_managed_rule_graph(rules)
 	if not valid then return nil, validation_err end
-	local scoped, scope_err = scope_runtime_variable_references(rules, token)
+	local scoped, scope_err = RuntimeVariables.scope(rules, token)
 	if not scoped then return nil, scope_err end
 
 	local variables = LeaseContract.variables(token)
@@ -757,7 +644,7 @@ local function detach_runtime_variable_actions(available_actions)
 	local prepared = {}
 	for index, action in ipairs(available_actions or {}) do
 		local requires_copy = false
-		walk_runtime_variable_references(action, function(_holder, name)
+		RuntimeVariables.walk(action, function(_holder, name)
 			if LeaseContract.is_runtime_logical_name(name)
 				or LeaseContract.is_managed_variable_name(name) then
 				requires_copy = true
@@ -1642,135 +1529,12 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 	}
 end
 
---- Moves the tap-dance rules before the other tap-hold rules. A key-down
---- passes the manipulators in rule order, and a dance's pending tap runs as the
---- key-down reaches its own: a tap-hold key ruled before it would type first.
---- @param rules table Rules in order.
---- @param dances table Set of the tap-dance rules.
---- @param tap_holds table Set of every tap-hold rule.
---- @return table ordered
-local function tap_dances_first(rules, dances, tap_holds)
-	if next(dances) == nil then return rules end
-	local ordered, placed = {}, false
-	for _, rule in ipairs(rules) do
-		if tap_holds[rule] and not placed then
-			placed = true
-			for _, dance in ipairs(rules) do
-				if dances[dance] then ordered[#ordered + 1] = dance end
-			end
-		end
-		if not dances[rule] then ordered[#ordered + 1] = rule end
-	end
-	return ordered
-end
-
---- The tap dance a key's binding describes, nil when it has none.
---- @param key_def table Entry from TAP_HOLD_KEYS.
---- @param cfg table The key's binding: { tap, hold, and the fields of shared_file.toml [tap_dance] }.
---- @param action_index table Action id → definition.
---- @return table|nil dance { last = the last press with an action, taps = { [n] = action }, holds = { [n] = action } }
-local function tap_dance_of(key_def, cfg, action_index)
-	local fields = Defaults.tap_dance_fields
-	local dance = { last = 1, taps = {}, holds = {} }
-	for kind, slots in pairs({ taps = fields.taps, holds = fields.holds }) do
-		for count, field in pairs(slots) do
-			local id = cfg[field]
-			if id ~= nil and id ~= "none" then
-				local action = action_index[id]
-				if action and #(action.karabiner_to or {}) > 0 then
-					dance[kind][count] = action
-					dance.last = math.max(dance.last, count)
-				else
-					Logger.warn(LOG, "Unknown tap-dance action '%s' for key '%s' (%s) — this slot is ignored.",
-						tostring(id), key_def.id, field)
-				end
-			end
-		end
-	end
-	return dance.last > 1 and dance or nil
-end
-
---- Builds the rule of a key that has a tap dance: the manipulators of each
---- press, the last one first (tap_dance_rules.lua). Each press is the ordinary
---- tap-hold rule of its own tap and hold, so its modifier variants, markers and
---- layer events are the same.
---- @param key_def table Entry from TAP_HOLD_KEYS.
---- @param tap_action table Resolved tap action.
---- @param hold_action table Resolved hold action.
---- @param dance table From tap_dance_of.
---- @param timing table { term_ms, first_tap_max_ms = the key's own tap timeout, tap_min_ms }
---- @param one_shot_key_taps_shift boolean See build_tap_hold_rule.
---- @return table rule Karabiner rule object.
-local function build_tap_dance_rule(key_def, tap_action, hold_action, dance, timing, one_shot_key_taps_shift)
-	local key_code = key_def.from.key_code
-	local none = { id = "none", label = "None", karabiner_to = {} }
-	local native = { key_code = key_code }
-	-- A modifier key whose only actions are its taps stays that modifier.
-	local first_hold = hold_action
-	if #(hold_action.karabiner_to or {}) == 0 and FLAG_KEY_CODES[key_code] then
-		first_hold = { id = "none", label = hold_action.label, karabiner_to = { native } }
-	end
-	local at_once = Defaults.tap_dance_at_once_keys[key_def.id] == true
-	local tap_ids, hold_ids = { [1] = tap_action.id }, {}
-	for count, action in pairs(dance.taps) do tap_ids[count] = action.id end
-	-- Two holds are the same when they press the same keys, whatever their ids.
-	for count, action in pairs(dance.holds) do
-		hold_ids[count] = same_output(action.karabiner_to, first_hold.karabiner_to or {}) and "ordinary" or action.id
-	end
-	if #(first_hold.karabiner_to or {}) > 0 then hold_ids[1] = "ordinary" end
-	local early = TapDanceFields.early_taps(Defaults.tap_dance_fields, tap_ids, hold_ids)
-	--- The tap of a press: its own, or the single tap as many times.
-	local function tap_of(count)
-		if count > 1 and dance.taps[count] then return dance.taps[count] end
-		local once = #(tap_action.karabiner_to or {}) > 0 and tap_action.karabiner_to or { native }
-		if count == 1 or at_once then return tap_action end
-		local events = {}
-		for _ = 1, count do
-			for _, event in ipairs(once) do events[#events + 1] = deep_copy(event) end
-		end
-		return { id = tap_action.id, label = tap_action.label, karabiner_to = events,
-			exact_modifiers = tap_action.exact_modifiers }
-	end
-	local function hold_of(count) return count == 1 and first_hold or dance.holds[count] or none end
-	--- The events one press types, as its rule marks them.
-	local function tap_events(count)
-		local action = tap_of(count)
-		local events = #(action.karabiner_to or {}) > 0 and action.karabiner_to or { native }
-		if same_output(events, first_hold.karabiner_to or {}) then return {} end
-		return marked_tap(events, true)
-	end
-
-	local names = TapDanceRules.names(held_var_name(key_code))
-	local manipulators, description = {}, nil
-	for count = dance.last, 1, -1 do
-		local waits = count < dance.last
-		local hold = hold_of(count)
-		local has_hold = #(hold.karabiner_to or {}) > 0
-		local rule = build_tap_hold_rule(key_def, tap_of(count), hold, nil, nil, one_shot_key_taps_shift,
-			{ waits = waits and not at_once })
-		if count == 1 then description = rule.description end
-		local ordinary = count > 1 and has_hold and not at_once
-			and same_output(hold.karabiner_to, first_hold.karabiner_to or {})
-		for _, manipulator in ipairs(rule.manipulators) do
-			if not STANDS_DOWN[manipulator] then
-				TapDanceRules.press(manipulator, {
-					names = names, count = count, term_ms = timing.term_ms, waits = waits,
-					has_hold = has_hold, holds_at_term = manipulator.to_if_held_down ~= nil, at_once = at_once,
-					early = early[count] == true,
-					earlier_tap = ordinary and not early[count - 1] and tap_events(count - 1) or nil,
-					first_tap_from_ms = timing.tap_min_ms,
-				})
-				if manipulator.to_if_alone then
-					TapDanceRules.set_tap_timeout(manipulator, count == 1 and timing.first_tap_max_ms or timing.term_ms)
-				end
-				manipulators[#manipulators + 1] = manipulator
-			elseif count == 1 then
-				manipulators[#manipulators + 1] = manipulator
-			end
-		end
-	end
-	return { description = description .. string.format(" ×%d", dance.last), manipulators = manipulators }
-end
+-- What tap_dance_builder.lua builds each press of a dance with.
+local TAP_HOLD_PORTS = {
+	build_rule = build_tap_hold_rule, same_output = same_output, marked_tap = marked_tap,
+	held_var_name = held_var_name, flag_keys = FLAG_KEY_CODES,
+	stands_down = function(manipulator) return STANDS_DOWN[manipulator] == true end,
+}
 
 
 
@@ -2869,15 +2633,14 @@ function M.build_karabiner_json(
 		local one_shot_cfg = state.tap_hold_config[THUMB_BACKSPACE_ONE_SHOT_KEY.key_code]
 		local rule = build_tap_hold_rule(key_def, tap_action, hold_action, deployed_ms, nil,
 			type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap)
-		local dance = tap_dance_of(key_def, cfg, action_index)
+		local dance = TapDanceBuilder.of(key_def, cfg, action_index)
 		if dance then
-			rule = build_tap_dance_rule(key_def, tap_action, hold_action, dance, {
-				term_ms = per_key_ms or state.tap_hold_timeout_ms,
-				first_tap_max_ms = deployed_tap_timeouts[key_def.id],
-				tap_min_ms = Defaults.tap_min_duration_ms,
-			}, type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap)
+			local term_ms = per_key_ms or state.tap_hold_timeout_ms
+			rule = TapDanceBuilder.build(TAP_HOLD_PORTS, key_def, dance, { tap = tap_action, hold = hold_action,
+				term_ms = term_ms, first_tap_max_ms = deployed_tap_timeouts[key_def.id],
+				one_shot_key_taps_shift = type(one_shot_cfg) == "table" and one_shot_cfg.tap == THUMB_BACKSPACE_ONE_SHOT_KEY.tap })
 			tap_dance_rules[rule] = true
-			deployed_tap_waits[key_def.id] = TapDanceRules.wait_ms(per_key_ms or state.tap_hold_timeout_ms)
+			deployed_tap_waits[key_def.id] = TapDanceBuilder.wait_ms(term_ms)
 		end
 		if rule then
 			if not dance then apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
@@ -2920,7 +2683,7 @@ function M.build_karabiner_json(
 	-- built apart, by build_tap_hold_rule's historical reconstruction).
 	for rule in pairs(key_combination_rules) do apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
 	apply_pair_press_order(all_rules, key_combination_rules)
-	all_rules = tap_dances_first(all_rules, tap_dance_rules, legacy_tap_hold_rules)
+	all_rules = TapDanceBuilder.first(all_rules, tap_dance_rules, legacy_tap_hold_rules)
 
 	-- Only a script chord that runs an action keeps its sentinel rule: an
 	-- unassigned slot, or every slot while the chords' switch is off, leaves
@@ -3249,7 +3012,7 @@ local function validate_incoming_managed_rules(rules)
 					end
 				end
 			end
-			local runtime_ok, runtime_err = validate_scoped_runtime_references(
+			local runtime_ok, runtime_err = RuntimeVariables.validate_scoped(
 				manipulator,
 				token
 			)
@@ -3313,7 +3076,7 @@ local function validate_legacy_rule_fingerprints(rules)
 				rule_index
 			)
 		end
-		local references_ok, references_err = walk_runtime_variable_references(
+		local references_ok, references_err = RuntimeVariables.walk(
 			rule,
 			function(_holder, name, path)
 				if LeaseContract.is_managed_variable_name(name) then
