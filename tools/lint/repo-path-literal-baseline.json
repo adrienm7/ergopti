@@ -438,9 +438,6 @@
 		"apps/ergoptia/_shared/tests/corpus/menus/windows_agent_fixed_captions_original.json": {
 			"slash": 2
 		},
-		"apps/ergoptia/_shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json": {
-			"slash": 1
-		},
 		"apps/ergoptia/_shared/tests/corpus/native_presentations/original_captions.json": {
 			"slash": 1
 		},
@@ -2540,6 +2537,9 @@
 			"slash": 2
 		},
 		"packages/services/metrics/src/web/metrics_chart_values.js": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json": {
 			"slash": 1
 		},
 		"packages/services/updater/catalog/common/asset_signing.json": {

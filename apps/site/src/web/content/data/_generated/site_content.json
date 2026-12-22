@@ -9254,7 +9254,7 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:metrics-shared-purity\n```\n\nThe engine's behaviour is tested by the drivers that run it: the macOS and\nLinux Lua suites (`lua tests/run.lua` in each driver folder), and the shared\ncontracts and corpora still under the app's `_shared/tests/` (`lua/metrics/`,\n`corpus/keystats/`, `corpus/metrics/`), which the three drivers replay. They\nneed Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:metrics-shared-purity\n```\n\nThe engine's behaviour is tested by the drivers that run it: the macOS and\nLinux Lua suites (`lua tests/run.lua` in each driver folder), and the shared\ncases of `tests/common/unit/` with those still under the app's\n`_shared/tests/` (`lua/metrics/`, `corpus/keystats/`), which the three drivers\nreplay. They\nneed Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests."
 					},
 					{
 						"heading": "How to add…",
