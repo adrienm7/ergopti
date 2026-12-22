@@ -5,7 +5,7 @@ description: The licence of the project, and the work of others that the site an
 
 ## Our work
 
-The layout, the apps, the packages and this site are under the [MIT licence]({repository}/blob/main/LICENSE): you can use, change and share them, as long as you keep the copyright notice.
+The layout, the apps, the packages and this site are under the [MIT licence](site:repository/blob/main/LICENSE): you can use, change and share them, as long as you keep the copyright notice.
 
 ## Fonts
 
@@ -26,7 +26,7 @@ All under the SIL Open Font License 1.1, and served by this site.
 
 ## The app and the Lab
 
-The main components they include. The full notices travel with each package and are [in the repository]({repository}).
+The main components they include. The full notices travel with each package and are [in the repository](site:repository).
 
 - [AutoHotkey v2](https://www.autohotkey.com): GPL-2.0
 - [Hammerspoon](https://www.hammerspoon.org): MIT
@@ -35,7 +35,10 @@ The main components they include. The full notices travel with each package and 
 - [Chart.js](https://www.chartjs.org): MIT
 - [fengari](https://fengari.io): MIT
 - [smol-toml](https://github.com/squirrelchat/smol-toml): BSD-3-Clause
-- Dictionaries: [Lexique](http://www.lexique.org), [12dicts and AGID](http://wordlist.aspell.net), [FrequencyWords](https://github.com/hermitdave/FrequencyWords), under CC BY-SA 4.0
+- [Lexique](https://www.lexique.org), French words, adapted: CC BY-SA 4.0
+- [12dicts](http://wordlist.aspell.net/12dicts/), English words: public domain
+- [AGID](http://wordlist.aspell.net), forms of the English words: its author's own licence, shipped with the dictionary
+- [FrequencyWords](https://github.com/hermitdave/FrequencyWords), word frequencies, adapted: CC BY-SA 4.0
 
 ## Names of others
 
