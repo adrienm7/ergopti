@@ -1370,6 +1370,11 @@ webkit_warmup_delay_ms = 2000
 # HS: init.lua post-boot unused-keys warning.
 unused_keys_warning_delay_ms = 3000
 
+# macOS: delay before the one log line that names the hotstrings the loaded sources
+# resolve against each other, apart from the other post-boot work.
+# HS: init.lua post-boot collision report.
+collision_report_delay_ms = 4000
+
 # macOS: how often the script-control event tap is checked and re-enabled. A tap
 # stalled past the system timeout is disabled silently and strands the un-pause
 # shortcut, so this is the hard safety net's period.
