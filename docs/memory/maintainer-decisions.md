@@ -24,6 +24,12 @@ Decided by the maintainer on 2026-12-22.
   switched off in the key's own submenu, which gives the immediate tap back. A
   file written before this keeps what it says; « Restore recommended values »
   brings the double taps.
+- In a terminal on Windows and Linux, Copy is Ctrl+C: with nothing selected a
+  single Left Shift tap can already interrupt the running command, and the copy
+  check sends it a second time when the clipboard did not move. A double tap
+  now sends Ctrl+C before Ctrl+X too. No terminal is told apart; who works in
+  one changes Left Shift's tap in the key's submenu. macOS sends Cmd+C, which
+  interrupts nothing.
 - Backspace and Delete ship no double tap. Word deletion on two taps is the
   user's choice, and then the first press still deletes at once and repeats
   while held (`at_once_keys`): their taps are never held back.
