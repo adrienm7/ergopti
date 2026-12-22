@@ -14,16 +14,16 @@ sources:
   - title: Typewriter keyboard, US patent 2,040,248
     url: https://patents.google.com/patent/US2040248A/en
     publisher: Google Patents
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Dvorak keyboard layout
     url: https://en.wikipedia.org/wiki/Dvorak_keyboard_layout
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Windows keyboard layouts
     url: https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts
     publisher: Microsoft Learn
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 August Dvorak, an educational psychologist and professor of education, and

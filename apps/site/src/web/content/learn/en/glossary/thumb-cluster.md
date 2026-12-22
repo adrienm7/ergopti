@@ -13,16 +13,16 @@ sources:
   - title: Kinesis Advantage360 Split Ergonomic Keyboard
     url: https://kinesis-ergo.com/keyboards/advantage360/
     publisher: Kinesis
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'ZSA Moonlander: Next-gen Ergonomics'
     url: https://www.zsa.io/moonlander
     publisher: ZSA Technology Labs
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Ergonomic keyboard
     url: https://en.wikipedia.org/wiki/Ergonomic_keyboard
     publisher: Wikipedia
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 On a standard keyboard, each thumb mostly rests on one long space bar. Many

@@ -27,6 +27,14 @@ sources:
     url: https://en.wikipedia.org/wiki/AltGr_key
     publisher: Wikipedia
     accessed: 2026-12-21
+  - title: Why Ctrl+Alt shouldn't be used as a shortcut modifier
+    url: https://devblogs.microsoft.com/oldnewthing/20040329-00/?p=40003
+    publisher: Raymond Chen, Microsoft
+    accessed: 2026-12-22
+  - title: French (Legacy, AZERTY) keyboard layout
+    url: https://kbdlayout.info/kbdfr
+    publisher: kbdlayout.info
+    accessed: 2026-12-22
 last_reviewed: 2026-12-21
 ---
 

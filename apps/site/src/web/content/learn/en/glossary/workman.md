@@ -14,8 +14,8 @@ sources:
   - title: The Workman Keyboard Layout Philosophy
     url: https://workmanlayout.org/
     publisher: workmanlayout.org
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 OJ Bucao, a programmer, published Workman on 6 September 2010, Labor Day in

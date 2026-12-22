@@ -14,16 +14,16 @@ sources:
   - title: 'Computer Workstations eTool: Keyboards'
     url: https://www.osha.gov/etools/computer-workstations/components/keyboards
     publisher: OSHA
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Effects of Split Keyboard Geometry on Upper Body Postures
     url: https://stacks.cdc.gov/view/cdc/216459
     publisher: Rempel et al., Ergonomics (2009), via CDC Stacks
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Effect of Wrist Posture on Carpal Tunnel Pressure while Typing
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2649727/
     publisher: Rempel, Keir and Bach, Journal of Orthopaedic Research (2008), via PubMed Central
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 The word comes from the ulna, the forearm bone on the little-finger side. Hold
@@ -33,8 +33,8 @@ up with the rows. OSHA notes that a traditional keyboard may make you bend
 your wrists sideways like this.
 
 The opposite bend, toward the thumb, is radial deviation. In a lab study,
-sideways bending changed the pressure inside the carpal tunnel, with pressure
-lowest near a [neutral posture](term:neutral-wrist-posture).
+bending 15° toward the thumb raised the pressure inside the carpal tunnel.
+Bending toward the little finger made no significant difference in that test.
 
 [Split keyboards](term:split-keyboard) aim to cut this bend by letting each
 half point toward its own shoulder. A 2009 study of a split keyboard found

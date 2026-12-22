@@ -14,16 +14,16 @@ sources:
   - title: A Note on Calculating Text Entry Speed
     url: https://www.yorku.ca/mack/RN-TextEntrySpeed.html
     publisher: I. Scott MacKenzie, York University
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Typing
     url: https://en.wikipedia.org/wiki/Typing
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Observations on Typing from 136 Million Keystrokes
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/
     publisher: Aalto University
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Speed and accuracy pull against each other: push for one and the other often
@@ -38,6 +38,5 @@ to measure both kinds. A simple typing test usually shows only one accuracy
 figure, so check how it counts before comparing results.
 
 A large online study from Aalto University, with 168,000 volunteers, found
-that faster typists generally make fewer errors. So accuracy is not the enemy
-of speed in the long run. When learning a new layout, aim for clean typing
-first: speed tends to follow, while bad habits are hard to undo.
+that faster typists generally make fewer errors. So speed and accuracy can go
+together across typists, even if they trade off within one attempt.

@@ -14,8 +14,8 @@ sources:
   - title: 'Ergonomic Keyboard Mods: Wide Mod'
     url: https://colemakmods.github.io/ergonomic-mods/wide.html
     publisher: ColemakMods
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Standard keyboards are narrow. Both hands meet near the middle, which can

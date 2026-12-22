@@ -14,16 +14,16 @@ sources:
   - title: Colemak
     url: https://colemak.com/
     publisher: colemak.com
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak FAQ
     url: https://colemak.com/FAQ
     publisher: colemak.com
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Windows keyboard layouts
     url: https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts
     publisher: Microsoft Learn
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Colemak takes its name from its creator, Shai Coleman, and it was released on
@@ -39,7 +39,7 @@ and [Dvorak](term:dvorak) for touch typing in English.
 Colemak is free and released into the public domain. It now comes
 pre-installed on macOS and Linux, and Windows 11 lists it among its layouts.
 
-Its best-known critique is the use of the centre columns, which the index
+A common critique is the use of the centre columns, which the index
 fingers reach with a sideways stretch. That point led to variants such as
 [Colemak-DH](term:colemak-dh) and to [Workman](term:workman). Colemak's
 community also popularised small changes for standard keyboards, such as the

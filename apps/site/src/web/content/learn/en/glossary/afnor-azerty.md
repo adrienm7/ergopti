@@ -14,16 +14,16 @@ sources:
   - title: 'French keyboard: a voluntary standard to make it easier to enter all characters'
     url: https://www.afnor.org/en/news/electrotechnologies/french-keyboard-voluntary-standard/
     publisher: AFNOR
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: La nouvelle norme AZERTY
     url: https://norme-azerty.fr/
     publisher: norme-azerty.fr
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Windows keyboard layouts
     url: https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts
     publisher: Microsoft Learn
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 AFNOR, the French standards body, published NF Z71-300 in early April 2019.
@@ -44,5 +44,6 @@ placement of characters, and AFNOR's committee worked on the final design, as
 the project site explains.
 
 Windows 11 lists a layout named "French (Standard, AZERTY)" next to the older
-"French (Legacy, AZERTY)". Few physical keyboards are sold with the new
-labels, so many people install it as software only.
+"French (Legacy, AZERTY)". The project site also
+points to stickers and software drivers, to use it on a keyboard you already
+own.

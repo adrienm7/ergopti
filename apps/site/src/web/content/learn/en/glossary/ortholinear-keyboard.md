@@ -14,12 +14,12 @@ sources:
   - title: Ergonomic keyboard
     url: https://en.wikipedia.org/wiki/Ergonomic_keyboard
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Glossary of QMK Terms
     url: https://docs.qmk.fm/reference_glossary
     publisher: QMK Firmware
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 "Ortho" means straight; "linear" means in lines. On an ortholinear board the
@@ -35,12 +35,11 @@ and right hands also see the same shape, which a row-staggered board does not
 offer.
 
 The grid does not follow the different lengths of the fingers. That is what a
-[columnar stagger](term:columnar-stagger) adds. Many ortholinear boards are
-also small [compact keyboards](term:compact-keyboard), so they rely on
+[columnar stagger](term:columnar-stagger) adds. A small ortholinear board is
+also a [compact keyboard](term:compact-keyboard), so it relies on
 [layers](term:layer) for numbers and symbols, often with firmware such as
 [QMK](term:qmk).
 
-Expect an adjustment period: years of typing on a staggered board train your
-fingers to reach slightly sideways. Evidence on comfort and speed is limited;
-the choice is largely personal. For a fuller comparison, see
+Expect an adjustment period while you retrain your finger movements, as
+Wikipedia's article also warns. For a fuller comparison, see
 [What are ortholinear and split keyboards?](article:what-are-ortholinear-and-split-keyboards).

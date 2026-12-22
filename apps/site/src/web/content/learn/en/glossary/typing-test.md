@@ -15,16 +15,16 @@ sources:
   - title: A Note on Calculating Text Entry Speed
     url: https://www.yorku.ca/mack/RN-TextEntrySpeed.html
     publisher: I. Scott MacKenzie, York University
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Phrase Sets for Evaluating Text Entry Techniques
     url: https://www.yorku.ca/mack/chi03b.html
     publisher: I. Scott MacKenzie and R. William Soukoreff, York University
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Observations on Typing from 136 Million Keystrokes
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/
     publisher: Aalto University
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Most tests work the same way: text appears, you copy it, and a timer runs.
