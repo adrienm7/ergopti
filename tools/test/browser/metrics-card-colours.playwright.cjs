@@ -43,6 +43,7 @@ const {
 	installFakeHost
 } = require('../lib/app-window-host.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
+const { exerciseTableRows } = require('./metrics-table-rows.cjs');
 
 const STATIC_ROOT = APP_SERVE_ROOT;
 const PAGE = `/${APP_FOLDER}/_shared/ui/metrics_typing/index.html`;
@@ -261,6 +262,11 @@ async function main() {
 								`${where}: ${card.selector} ${id} is ${ratio.toFixed(2)}:1 on its card, ` +
 									`below ${LARGE_TEXT_ENHANCED}:1`
 							);
+				}
+				// The last window opened also shows its longest table.
+				if (scheme === SCHEMES[SCHEMES.length - 1] && variant === VARIANTS[VARIANTS.length - 1]) {
+					await exerciseTableRows(page);
+					assert.deepEqual(errors, [], where + ': the table threw');
 				}
 				await context.close();
 			}

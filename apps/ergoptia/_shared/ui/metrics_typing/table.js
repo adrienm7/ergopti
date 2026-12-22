@@ -1795,133 +1795,133 @@ function render_table() {
 		const show_rep_col = !NO_REP_TABS.includes(app_state.current_tab);
 		const table_el = document.getElementById('metrics_table');
 		if (table_el) table_el.classList.toggle('hide-rep', !show_rep_col);
+		const header_rows = table_el && table_el.tHead ? table_el.tHead.rows.length : 1;
 
-		const html = arr
-			.map((item, row_idx) => {
-				const raw_lower = item.key.toLowerCase();
+		const row_html = (item, row_idx) => {
+			const raw_lower = item.key.toLowerCase();
 
-				// Detect standalone non-printable ASCII characters (e.g. RS = 0x1E logged by the keystats)
-				const single_code = item.key.length === 1 ? item.key.charCodeAt(0) : -1;
-				const is_nonprint = single_code >= 0 && (single_code < 32 || single_code === 127);
+			// Detect standalone non-printable ASCII characters (e.g. RS = 0x1E logged by the keystats)
+			const single_code = item.key.length === 1 ? item.key.charCodeAt(0) : -1;
+			const is_nonprint = single_code >= 0 && (single_code < 32 || single_code === 127);
 
-				// Regular space (code 32) is printable but must still render as a "Space" chip so
-				// the cell is not blank. CONTROL_KEY_LABELS includes " " for this reason.
-				const is_ctrl_display =
-					app_state.current_tab !== 'w' &&
-					!is_shortcut_tab &&
-					!is_kc_tab &&
-					(CONTROL_KEY_LABELS.has(raw_lower) || CONTROL_KEY_LABELS.has(item.key) || is_nonprint);
+			// Regular space (code 32) is printable but must still render as a "Space" chip so
+			// the cell is not blank. CONTROL_KEY_LABELS includes " " for this reason.
+			const is_ctrl_display =
+				app_state.current_tab !== 'w' &&
+				!is_shortcut_tab &&
+				!is_kc_tab &&
+				(CONTROL_KEY_LABELS.has(raw_lower) || CONTROL_KEY_LABELS.has(item.key) || is_nonprint);
 
-				let key_html;
-				if (is_kc_tab) {
-					// Prefer the custom layout injected by Lua (user's actual keyboard); fall back
-					// to KEYCODE_NAMES for standard macOS keys (F1–F12, arrows, Escape…) which
-					// are layout-independent and always have a known human name.
-					const has_custom_layout =
-						window.keycode_layout && Object.keys(window.keycode_layout).length > 0;
-					const kc_name =
-						(has_custom_layout ? window.keycode_layout[item.key] : undefined) ??
-						KEYCODE_NAMES[item.key];
-					const kc_label = kc_name
-						? `kc ${item.key}&nbsp;<span class="kc-name">(${escape_html(kc_name)})</span>`
-						: `kc ${item.key}`;
-					key_html = `<kbd class="mono-space kc-chip">${kc_label}</kbd>`;
-				} else if (['sc_bg', 'sc_tg', 'sc_qg', 'sc_pg'].includes(app_state.current_tab)) {
-					// Keys are shortcut sequences joined by →; split and render each part
-					const sc_parts = item.key.split('→');
-					key_html =
-						`<kbd class="shortcut-seq">` +
-						sc_parts
-							.map(
-								(p, i) =>
-									(i > 0 ? ` <span style="color:var(--text-muted);">→</span> ` : '') +
-									format_shortcut_key(p)
-							)
-							.join('') +
-						`</kbd>`;
-				} else if (['w_bg', 'w_tg', 'w_qg', 'w_pg'].includes(app_state.current_tab)) {
-					// Keys are words joined by space; render as plain-text chips with arrows
-					const w_parts = item.key.split(' ');
-					key_html =
-						`<kbd class="seq-chips">` +
-						w_parts
-							.map(
-								(p, i) =>
-									(i > 0 ? ` <span style="color:var(--text-muted);">→</span> ` : '') +
-									`<kbd class="mono-space">${escape_html(p)}</kbd>`
-							)
-							.join('') +
-						`</kbd>`;
-				} else if (is_shortcut_tab) {
-					key_html = `<kbd class="shortcut-seq">${format_shortcut_key(item.key)}</kbd>`;
-				} else if (is_ctrl_display) {
-					// Resolve the best label: pretty symbol > ASCII abbreviation > uppercase name
-					const label =
-						CONTROL_KEY_SYMBOLS[raw_lower] ??
-						(is_nonprint
-							? (CONTROL_CHAR_NAMES[single_code] ??
-								`\\x${single_code.toString(16).toUpperCase().padStart(2, '0')}`)
-							: null) ??
-						item.key.toUpperCase();
-					key_html = `<kbd class="shortcut-chip shortcut-key-control">${escape_html(label)}</kbd>`;
+			let key_html;
+			if (is_kc_tab) {
+				// Prefer the custom layout injected by Lua (user's actual keyboard); fall back
+				// to KEYCODE_NAMES for standard macOS keys (F1–F12, arrows, Escape…) which
+				// are layout-independent and always have a known human name.
+				const has_custom_layout =
+					window.keycode_layout && Object.keys(window.keycode_layout).length > 0;
+				const kc_name =
+					(has_custom_layout ? window.keycode_layout[item.key] : undefined) ??
+					KEYCODE_NAMES[item.key];
+				const kc_label = kc_name
+					? `kc ${item.key}&nbsp;<span class="kc-name">(${escape_html(kc_name)})</span>`
+					: `kc ${item.key}`;
+				key_html = `<kbd class="mono-space kc-chip">${kc_label}</kbd>`;
+			} else if (['sc_bg', 'sc_tg', 'sc_qg', 'sc_pg'].includes(app_state.current_tab)) {
+				// Keys are shortcut sequences joined by →; split and render each part
+				const sc_parts = item.key.split('→');
+				key_html =
+					`<kbd class="shortcut-seq">` +
+					sc_parts
+						.map(
+							(p, i) =>
+								(i > 0 ? ` <span style="color:var(--text-muted);">→</span> ` : '') +
+								format_shortcut_key(p)
+						)
+						.join('') +
+					`</kbd>`;
+			} else if (['w_bg', 'w_tg', 'w_qg', 'w_pg'].includes(app_state.current_tab)) {
+				// Keys are words joined by space; render as plain-text chips with arrows
+				const w_parts = item.key.split(' ');
+				key_html =
+					`<kbd class="seq-chips">` +
+					w_parts
+						.map(
+							(p, i) =>
+								(i > 0 ? ` <span style="color:var(--text-muted);">→</span> ` : '') +
+								`<kbd class="mono-space">${escape_html(p)}</kbd>`
+						)
+						.join('') +
+					`</kbd>`;
+			} else if (is_shortcut_tab) {
+				key_html = `<kbd class="shortcut-seq">${format_shortcut_key(item.key)}</kbd>`;
+			} else if (is_ctrl_display) {
+				// Resolve the best label: pretty symbol > ASCII abbreviation > uppercase name
+				const label =
+					CONTROL_KEY_SYMBOLS[raw_lower] ??
+					(is_nonprint
+						? (CONTROL_CHAR_NAMES[single_code] ??
+							`\\x${single_code.toString(16).toUpperCase().padStart(2, '0')}`)
+						: null) ??
+					item.key.toUpperCase();
+				key_html = `<kbd class="shortcut-chip shortcut-key-control">${escape_html(label)}</kbd>`;
+			} else {
+				// N-gram tabs always render one chip per token for visual consistency.
+				// Characters/words/shortcuts stay as a single chip when there are no
+				// special markers, which avoids needless per-grapheme splitting for prose.
+				const is_ngram_tab = ['bg', 'tg', 'qg', 'pg', 'hx', 'hp'].includes(app_state.current_tab);
+				if (is_ngram_tab || /\[|\u00A0|\u202F/.test(item.key)) {
+					key_html = `<kbd class="seq-chips">${format_seq_chips(item.key)}</kbd>`;
 				} else {
-					// N-gram tabs always render one chip per token for visual consistency.
-					// Characters/words/shortcuts stay as a single chip when there are no
-					// special markers, which avoids needless per-grapheme splitting for prose.
-					const is_ngram_tab = ['bg', 'tg', 'qg', 'pg', 'hx', 'hp'].includes(app_state.current_tab);
-					if (is_ngram_tab || /\[|\u00A0|\u202F/.test(item.key)) {
-						key_html = `<kbd class="seq-chips">${format_seq_chips(item.key)}</kbd>`;
-					} else {
-						key_html = `<kbd class="mono-space">${format_display_key(item.key)}</kbd>`;
-					}
+					key_html = `<kbd class="mono-space">${format_display_key(item.key)}</kbd>`;
 				}
+			}
 
-				const synth_parts = [];
-				if (item.synth_hs > 0) synth_parts.push(`${format_number(item.synth_hs)} HS`);
-				if (item.synth_llm > 0) synth_parts.push(`${format_number(item.synth_llm)} IA`);
-				const synth_str = synth_parts.length
-					? `<br><small style="font-size:10px;color:var(--text-muted);">(dont ${synth_parts.join(', ')})</small>`
-					: '';
+			const synth_parts = [];
+			if (item.synth_hs > 0) synth_parts.push(`${format_number(item.synth_hs)} HS`);
+			if (item.synth_llm > 0) synth_parts.push(`${format_number(item.synth_llm)} IA`);
+			const synth_str = synth_parts.length
+				? `<br><small style="font-size:10px;color:var(--text-muted);">(dont ${synth_parts.join(', ')})</small>`
+				: '';
 
-				const avg_str = item.avg > 0 ? `${format_number(item.avg.toFixed(1))} ms` : '-';
+			const avg_str = item.avg > 0 ? `${format_number(item.avg.toFixed(1))} ms` : '-';
 
-				const wpm_color =
-					item.wpm > 0 ? gradient_ink(gradient_color(item.wpm, WPM_GRADIENT)) : 'inherit';
-				const wpm_str =
-					item.wpm > 0 ? `${format_number(item.wpm.toFixed(1))} ${_t('ui_typing.unit_mpm')}` : '-';
+			const wpm_color =
+				item.wpm > 0 ? gradient_ink(gradient_color(item.wpm, WPM_GRADIENT)) : 'inherit';
+			const wpm_str =
+				item.wpm > 0 ? `${format_number(item.wpm.toFixed(1))} ${_t('ui_typing.unit_mpm')}` : '-';
 
-				const acc_color = gradient_ink(gradient_color(item.acc, PRECISION_GRADIENT));
+			const acc_color = gradient_ink(gradient_color(item.acc, PRECISION_GRADIENT));
 
-				// Repetition cell: show count · rate% on one line, breakdown below when ★ involved.
-				// null = tab type doesn't support rep (no next-level data); show "—".
-				// 0   = computable but entry not found in dict; show "0" to distinguish from
-				//       no-data tabs, so the user knows it was truly zero repetitions found.
-				let rep_html;
-				if (!rep_available || item.rep === null) {
-					rep_html = `<span style="color:var(--text-muted);">—</span>`;
-				} else if (item.rep === 0) {
-					rep_html = `0`;
-				} else {
-					const rep_color =
-						item.rep_rate >= 20
-							? gradient_ink(ThemeTokens.color('red'))
-							: item.rep_rate >= 10
-								? gradient_ink(ThemeTokens.color('yellow'))
-								: 'inherit';
-					const rate_str = format_number(item.rep_rate.toFixed(1)) + ' %';
-					rep_html = `<span style="color:${rep_color}">${format_number(item.rep)} (${rate_str})</span>`;
-				}
+			// Repetition cell: show count · rate% on one line, breakdown below when ★ involved.
+			// null = tab type doesn't support rep (no next-level data); show "—".
+			// 0   = computable but entry not found in dict; show "0" to distinguish from
+			//       no-data tabs, so the user knows it was truly zero repetitions found.
+			let rep_html;
+			if (!rep_available || item.rep === null) {
+				rep_html = `<span style="color:var(--text-muted);">—</span>`;
+			} else if (item.rep === 0) {
+				rep_html = `0`;
+			} else {
+				const rep_color =
+					item.rep_rate >= 20
+						? gradient_ink(ThemeTokens.color('red'))
+						: item.rep_rate >= 10
+							? gradient_ink(ThemeTokens.color('yellow'))
+							: 'inherit';
+				const rate_str = format_number(item.rep_rate.toFixed(1)) + ' %';
+				rep_html = `<span style="color:${rep_color}">${format_number(item.rep)} (${rate_str})</span>`;
+			}
 
-				// Km cell: total finger distance for all occurrences of this sequence.
-				// "—" for home-row keys and sequences whose geometry can't be resolved.
-				let km_html;
-				if (item.km <= 0) {
-					km_html = `<span style="color:var(--text-muted);">—</span>`;
-				} else {
-					km_html = `${format_number(item.km.toFixed(4))} km`;
-				}
+			// Km cell: total finger distance for all occurrences of this sequence.
+			// "—" for home-row keys and sequences whose geometry can't be resolved.
+			let km_html;
+			if (item.km <= 0) {
+				km_html = `<span style="color:var(--text-muted);">—</span>`;
+			} else {
+				km_html = `${format_number(item.km.toFixed(4))} km`;
+			}
 
-				return `<tr>
+			return `<tr aria-rowindex="${header_rows + row_idx + 1}">
 				<td>
 					<div class="cell-seq">
 						<span class="row-num">${row_idx + 1}</span>
@@ -1937,11 +1937,29 @@ function render_table() {
 				<td><strong style="color:${wpm_color}">${wpm_str}</strong></td>
 				<td><strong style="color:${acc_color}">${format_number(item.acc.toFixed(1))} %</strong></td>
 			</tr>`;
-			})
-			.join('');
+		};
 
+		const rows_html = (from, to) =>
+			arr
+				.slice(from, to)
+				.map((item, i) => row_html(item, from + i))
+				.join('');
+		if (table_el) table_el.setAttribute('aria-rowcount', String(header_rows + arr.length));
+		const shown = start_table_rows(
+			[
+				app_state.current_tab,
+				app_state.sort_col,
+				app_state.sort_asc,
+				app_state.search_query,
+				case_sensitive_search
+			],
+			arr.length,
+			rows_html
+		);
 		tbody.innerHTML =
-			html || `<tr><td colspan="8" style="text-align:center;">${_t('ui_typing.no_data')}</td></tr>`;
+			rows_html(0, shown) ||
+			`<tr><td colspan="8" style="text-align:center;">${_t('ui_typing.no_data')}</td></tr>`;
+		show_more_rows_button();
 	});
 }
 
