@@ -5587,12 +5587,12 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 	});
 
 	test('counts a word character the way the engine does', () => {
-		for (const c of ['a', 'Z', '0', '_', '@', 'é', 'É', '★', '’', 'œ'])
+		for (const c of ['a', 'Z', '0', '_', '@', 'é', 'É', '★', 'œ'])
 			assert.equal(typing.isWordChar(c), true, c);
 		for (const c of [' ', '-', '.', ',', '!', '?', '\n', '\t'])
 			assert.equal(typing.isWordChar(c), false, JSON.stringify(c));
-		// The curly quotes, the opening guillemet and the no-break spaces open a word.
-		for (const c of ['\u201C', '\u201D', '\u00AB', '\u00A0', '\u202F'])
+		// The curly quotes, the apostrophe, the opening quotes and the no-break spaces open a word.
+		for (const c of '\u201C\u201D\u00AB\u00A0\u202F\u2018\u2019\u201A\u201E\u2039\u300C\u300E')
 			assert.equal(typing.isWordChar(c), false, JSON.stringify(c));
 		assert.equal(typing.isWordChar('\u00BB'), true);
 		// DEL is ASCII and is not a word character; a longer string is not one.

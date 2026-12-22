@@ -4,9 +4,11 @@
  * ==============================================================================
  * MODULE: Hotstring Quote Word Boundaries Single Source
  * DESCRIPTION:
- * A word-start (`is_word`) trigger fires after a curly double quote, the French
- * opening guillemet and a no-break space (U+00A0, U+202F) on every OS
- * (decision-guillemet-and-no-break-space-open-a-word). Windows spells those
+ * A word-start (`is_word`) trigger fires after a curly quote, the typographic
+ * apostrophe, the French opening guillemet, a no-break space (U+00A0, U+202F) and
+ * the other languages' opening quotes on every OS
+ * (decision-guillemet-and-no-break-space-open-a-word,
+ * decision-apostrophe-and-foreign-quotes-open-a-word). Windows spells those
  * characters as HOTSTRINGS_QUOTE_WORD_BOUNDARIES
  * (hotstrings/engine/matcher/engine_main.ahk) and macOS and Linux as
  * HOTSTRING_QUOTE_WORD_BOUNDARIES in _shared/core/text/engine/utils_core.lua,
@@ -30,8 +32,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-/** The set every engine holds: U+00A0, U+00AB, U+201C, U+201D and U+202F. */
-const DECIDED = [0xa0, 0xab, 0x201c, 0x201d, 0x202f];
+/** The set every engine holds: \u00A0 « ‘ ’ ‚ “ ” „ \u202F ‹ 「 『. */
+const DECIDED = [
+	0xa0, 0xab, 0x2018, 0x2019, 0x201a, 0x201c, 0x201d, 0x201e, 0x202f, 0x2039, 0x300c, 0x300e
+];
 
 /** Reads a file below a folder of the paths manifest. */
 const read = (id, ...parts) => fs.readFileSync(repoPaths.abs(id, ...parts), 'utf8');
@@ -76,11 +80,11 @@ const windows = windowsQuotes();
 const shared = sharedQuotes();
 const web = scriptQuotes(
 	repoPaths.abs('hotstrings_web', 'src', 'web', 'matcher.ts'),
-	/^const QUOTE_WORD_BOUNDARIES = '([^']+)';$/m
+	/^const QUOTE_WORD_BOUNDARIES =\s+'([^']+)';$/m
 );
 const analyser = scriptQuotes(
 	repoPaths.abs('analyzer', 'src', 'common', 'shortcut_typing', 'shortcut_typing.js'),
-	/^\tconst QUOTE_WORD_BOUNDARIES = new Set\(\[([^\]]+)\]\);$/m
+	/^\tconst QUOTE_WORD_BOUNDARIES = new Set\(\s*'([^']+)'\s*\);$/m
 );
 assert.deepEqual(windows, DECIDED, 'Windows opens a word after the decided characters');
 assert.deepEqual(shared, windows, 'the Lua quote word boundaries are the Windows ones');

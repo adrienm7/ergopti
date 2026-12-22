@@ -86,9 +86,11 @@ global HSE_WORD_TERMINATORS := " `t`r`n.,;:?!"
 ; time — ../catalogue/io.ahk loads later, so a reference to a constant defined
 ; there would be unassigned at boot and kill the driver outright.
 ; The double quotes, the French opening guillemet and the two no-break spaces
-; French typography puts after it, so "« coeur" is corrected. The Lua drivers hold
-; the same set (HOTSTRING_QUOTE_WORD_BOUNDARIES in utils_core.lua).
-global HOTSTRINGS_QUOTE_WORD_BOUNDARIES := Chr(0x22) . Chr(0x201C) . Chr(0x201D) . Chr(0xAB) . Chr(0xA0) . Chr(0x202F)
+; French typography puts after it, so "« coeur" is corrected; then the curly single
+; quotes, the typographic apostrophe among them ("l’ia" as "l'ia"), and the opening
+; quotes of the other languages. The Lua drivers hold the same set
+; (HOTSTRING_QUOTE_WORD_BOUNDARIES in utils_core.lua).
+global HOTSTRINGS_QUOTE_WORD_BOUNDARIES := Chr(0x22) . Chr(0x201C) . Chr(0x201D) . Chr(0xAB) . Chr(0xA0) . Chr(0x202F) . Chr(0x2018) . Chr(0x2019) . Chr(0x201A) . Chr(0x201E) . Chr(0x2039) . Chr(0x300C) . Chr(0x300E)
 
 ; Set to true during live registry rebuilds (RebuildHotstringsLive) to prevent
 ; the OnChar reader from accessing a cleared or partially repopulated index.

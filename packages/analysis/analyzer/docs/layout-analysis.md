@@ -1951,8 +1951,8 @@ any other entry registers its small, Title and capital forms with the output
 conformed (`trig_title`, `trig_upper` and the Shift signs of `'`, `,` and `.`),
 a trigger with an inner space also with each no-break space; an `is_word`
 trigger fires only after a character that is not a word character
-(`is_hotstring_word_char`: every non-ASCII code point is one, ’ and ★
-included); an `auto_expand` trigger fires on its last character, another on
+(`is_hotstring_word_char`: every non-ASCII code point is one, ★ included,
+except ’, the opening quotes and the no-break spaces); an `auto_expand` trigger fires on its last character, another on
 an end character (kept, or swallowed for the consumed ★), the longer of the
 two paths winning, with the no-break space before « : » and « ; » looked past;
 a `final_result` expansion resets the buffer, which keeps 256 characters.

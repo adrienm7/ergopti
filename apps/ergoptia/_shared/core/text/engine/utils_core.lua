@@ -528,9 +528,10 @@ function M.is_letter_char(c)
 end
 
 --- The non-ASCII characters that open a word without ending a trigger: the curly
---- double quotes, the French opening guillemet and the two no-break spaces French
---- typography puts after it. The ASCII quote needs no entry, being no word
---- character already.
+--- quotes, the typographic apostrophe among them ("l’ia" is corrected as "l'ia"),
+--- the French opening guillemet and the two no-break spaces French typography puts
+--- after it, and the opening quotes of the other languages. The ASCII quote and
+--- apostrophe need no entry, being no word characters already.
 --- Windows spells the same set as HOTSTRINGS_QUOTE_WORD_BOUNDARIES (engine_main.ahk);
 --- test-hotstring-quote-word-boundaries-single-source.cjs pins the two.
 M.HOTSTRING_QUOTE_WORD_BOUNDARIES = {
@@ -539,6 +540,13 @@ M.HOTSTRING_QUOTE_WORD_BOUNDARIES = {
 	["\194\171"] = true, -- U+00AB left-pointing double angle quotation mark
 	["\194\160"] = true, -- U+00A0 no-break space
 	["\226\128\175"] = true, -- U+202F narrow no-break space
+	["\226\128\152"] = true, -- U+2018 left single quotation mark
+	["\226\128\153"] = true, -- U+2019 right single quotation mark, the apostrophe
+	["\226\128\154"] = true, -- U+201A single low-9 quotation mark
+	["\226\128\158"] = true, -- U+201E double low-9 quotation mark
+	["\226\128\185"] = true, -- U+2039 single left-pointing angle quotation mark
+	["\227\128\140"] = true, -- U+300C left corner bracket
+	["\227\128\142"] = true, -- U+300E left white corner bracket
 }
 
 --- Word character, for the hotstring word-boundary rule ONLY.
@@ -556,8 +564,8 @@ M.HOTSTRING_QUOTE_WORD_BOUNDARIES = {
 function M.is_hotstring_word_char(ch)
 	if type(ch) ~= "string" or ch == "" then return false end
 	-- These open a word without ending a trigger, as Windows
-	-- HOTSTRINGS_QUOTE_WORD_BOUNDARIES says: "“coeur" and "« coeur" are
-	-- corrected. Checked before the non-ASCII rule, which claims them.
+	-- HOTSTRINGS_QUOTE_WORD_BOUNDARIES says: "“coeur", "« coeur" and "d’oeuf"
+	-- are corrected. Checked before the non-ASCII rule, which claims them.
 	if M.HOTSTRING_QUOTE_WORD_BOUNDARIES[ch] then return false end
 	-- Every non-ASCII codepoint counts, deliberately: accented letters must behave
 	-- like letters and there is no Unicode category table here. The magic key

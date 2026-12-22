@@ -153,10 +153,13 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	}
 
 	/**
-	 * utils_core.lua HOTSTRING_QUOTE_WORD_BOUNDARIES: the curly double quotes, the
-	 * French opening guillemet and the two no-break spaces open a word.
+	 * utils_core.lua HOTSTRING_QUOTE_WORD_BOUNDARIES: the curly quotes and the
+	 * typographic apostrophe, the French opening guillemet, the two no-break spaces
+	 * and the other languages' opening quotes open a word.
 	 */
-	const QUOTE_WORD_BOUNDARIES = new Set(['\u201C', '\u201D', '\u00AB', '\u00A0', '\u202F']);
+	const QUOTE_WORD_BOUNDARIES = new Set(
+		'\u201C\u201D\u00AB\u00A0\u202F\u2018\u2019\u201A\u201E\u2039\u300C\u300E'
+	);
 
 	/**
 	 * utils_core.lua is_hotstring_word_char: an is_word trigger fires only
