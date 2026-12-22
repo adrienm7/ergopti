@@ -21,12 +21,12 @@
 local M = {}
 
 -- The locale key of each state's sentence, and the date's own.
-M.KEYS = {
+local KEYS = {
 	never = "menu.about.last_check_never",
 	ok = "menu.about.last_check",
 	failed = "menu.about.last_check_failed",
 }
-M.DATE_KEY = "menu.about.date_time"
+local DATE_KEY = "menu.about.date_time"
 
 --- Substitutes every `{name}` of a template in one pass, values literally.
 local function fill(template, values)
@@ -37,7 +37,7 @@ end
 --- @param record table|nil A sanitized record; nil when it cannot be read.
 --- @return string state "never", "ok" or "failed".
 --- @return number|nil at Epoch seconds of the last check.
-function M.state(record)
+local function state_of(record)
 	local at = type(record) == "table" and record.last_check_at or nil
 	if type(at) ~= "number" then return "never", nil end
 	local success = record.last_success_at
@@ -50,11 +50,11 @@ end
 --- @param translate function Locale lookup.
 --- @return string label
 function M.format(record, local_time, translate)
-	local state, at = M.state(record)
-	local template = translate(M.KEYS[state])
+	local state, at = state_of(record)
+	local template = translate(KEYS[state])
 	if at == nil then return template end
 	local time = local_time(at)
-	return fill(template, { date = fill(translate(M.DATE_KEY), {
+	return fill(template, { date = fill(translate(DATE_KEY), {
 		year = string.format("%04d", time.year), month = string.format("%02d", time.month),
 		day = string.format("%02d", time.day), hour = string.format("%02d", time.hour),
 		minute = string.format("%02d", time.min),

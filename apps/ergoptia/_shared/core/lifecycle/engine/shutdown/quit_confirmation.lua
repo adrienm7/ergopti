@@ -22,7 +22,12 @@ local Logger = require("core.logger.engine.shim")
 local LOG = "lifecycle.quit_confirmation"
 
 local M = require("settings.engine.scope.script_choice").new(
-	ConfigKeys.KEY.SCRIPT_CONFIRM_QUIT, "core.lifecycle.engine.shutdown.quit_confirmation")
+	ConfigKeys.KEY.SCRIPT_CONFIRM_QUIT, "core.lifecycle.engine.shutdown.quit_confirmation", {
+	new_scope = require("settings.engine.scope.owner").new,
+	find_entry = require("menu.engine.manifest_reader").find_entry_by_path,
+	storage = function() return require("core.fs.adapters.storage") end,
+	script_scope = function() return require("settings.engine.scope.script_scope") end,
+})
 
 -- True while the question is open.
 local _asking = false

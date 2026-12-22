@@ -233,8 +233,8 @@ Test("second launch: bootstrap.log keeps every line of a takeover (second-launch
 	_SL2_EveryLineSurvivesTheEarlyPrivacyFilter)
 
 _SL2_EveryReasonHasASentence() {
-	for Reason in [SECOND_LAUNCH_UNIDENTIFIED, SECOND_LAUNCH_DENIED, SECOND_LAUNCH_STILL_RUNNING,
-			SECOND_LAUNCH_LOCK_FAILED] {
+	for Reason in [SecondLaunchText.REASON_UNIDENTIFIED, SecondLaunchText.REASON_DENIED, SecondLaunchText.REASON_STILL_RUNNING,
+			SecondLaunchText.REASON_LOCK_FAILED] {
 		English := SecondLaunchMessage("en", Reason)
 		AssertContains(English, Identifiers.App.NAME)
 		AssertEqual(English, SecondLaunchMessage("", Reason), "an unknown language reads English")

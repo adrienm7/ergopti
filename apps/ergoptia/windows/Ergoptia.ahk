@@ -172,7 +172,7 @@ if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
 			; Take ownership, waiting (bounded) for any previous owner to release it.
 			_DriverMutexWait := DllCall("WaitForSingleObject", "Ptr", _DriverMutexHandle,
 				"UInt", _DriverOnlyWaits ? DRIVER_MUTEX_WAIT_MS : 0, "UInt")
-			if (_DriverMutexWait == SECOND_LAUNCH_WAIT_TIMEOUT && !_DriverOnlyWaits) {
+			if (_DriverMutexWait == SECOND_LAUNCH_STILL_OWNED && !_DriverOnlyWaits) {
 				; AutoHotkey armed the static hotkeys at load. Without this, this copy
 				; would swallow their keys for the whole wait, beside the live owner.
 				Suspend(true)
@@ -226,7 +226,7 @@ if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
 			if (!_DriverOnlyWaits && _UpdaterInheritedBootReadyName == "") {
 				Suspend(true)
 				SecondLaunch_ShowRefusal(_DriverMutexDecision = DRIVER_MUTEX_YIELD
-					? _SecondLaunchReason : SECOND_LAUNCH_LOCK_FAILED)
+					? _SecondLaunchReason : SecondLaunchText.REASON_LOCK_FAILED)
 			}
 			ExitApp(_DriverMutexDecision = DRIVER_MUTEX_YIELD ? 0 : 1)
 		}

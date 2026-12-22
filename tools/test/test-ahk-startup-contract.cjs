@@ -135,7 +135,7 @@ if ((lifecycle.match(markerAssignment) || []).length !== 0) {
 		);
 	if (!code.includes('global _DriverOnlyWaits := _ReloadInheritedLaunchTick != ""'))
 		errors.push('a reload successor must only wait for the instance that started it');
-	if (!/== SECOND_LAUNCH_WAIT_TIMEOUT && !_DriverOnlyWaits\)/.test(code.slice(firstWait, takeover)))
+	if (!/== SECOND_LAUNCH_STILL_OWNED && !_DriverOnlyWaits\)/.test(code.slice(firstWait, takeover)))
 		errors.push('only a launch that nothing watches may ask the running copy to quit');
 	const logged = refusal.indexOf('LoggerAppendBootstrapLine(');
 	const shown = refusal.indexOf('SecondLaunch_ShowRefusal(');

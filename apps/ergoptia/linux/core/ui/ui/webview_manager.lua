@@ -1320,10 +1320,11 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 
 		if position then window:move(math.floor(position.x), math.floor(position.y)) end
 
-		-- Ctrl+Shift+R opens the bug report from any of our windows.
+		-- Ctrl+Shift+R opens the bug report from any of our windows: the daemon
+		-- installs the handler, which itself opens a window here.
 		local ok_keys, keys_err = pcall(function()
 			window.on_key_press_event = function(_, event)
-				return require("diagnostics.ui.report_shortcut").on_key_press(event)
+				return M.own_window_key ~= nil and M.own_window_key(event)
 			end
 		end)
 		if not ok_keys then

@@ -2637,7 +2637,8 @@ Updater_OpenReleasesPage(*) {
 Updater_NetworkDocumentUrl(Identity := Updater_BuildIdentity()) {
 	Revision := (Identity["kind"] == "release" && Identity["version"] != "")
 		? "v" . RegExReplace(Identity["version"], "^v") : UpdateChannels_UnreleasedBuildChannel()
-	return RegExReplace(Updater_ReleasesPageUrl(), "/releases$") . "/blob/" . Revision . "/docs/network-connections.md"
+	return RegExReplace(Updater_ReleasesPageUrl(), "/releases$") . "/blob/" . Revision . "/"
+		. RepoPaths.Ids["docs"] . "/network-connections.md"
 }
 
 ; Configuration > Network: opens that document in the browser.
