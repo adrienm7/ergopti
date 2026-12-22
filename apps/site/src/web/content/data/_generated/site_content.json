@@ -34149,30 +34149,6 @@
 					"status": "unavailable",
 					"reason": "Windows only: there the note opens in Notepad, in the folder you choose, with or without the date in its name. On Linux the note is always the day’s dated file in Ergoptia’s data folder (notes), opened in the desktop’s text editor; macOS offers Quick Note instead.",
 					"finding": null
-				},
-				{
-					"kind": "menu",
-					"path": "tap_hold_key_dance_tail.tap_hold_key_dance_slots",
-					"label": null,
-					"status": "unavailable",
-					"reason": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
-					"finding": null
-				},
-				{
-					"kind": "menu",
-					"path": "tap_hold_dance_slot_rows.tap_hold_dance_tap",
-					"label": "Tap ×%s → %s",
-					"status": "unavailable",
-					"reason": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
-					"finding": null
-				},
-				{
-					"kind": "menu",
-					"path": "tap_hold_dance_slot_rows.tap_hold_dance_hold",
-					"label": "Tap ×%s then hold → %s",
-					"status": "unavailable",
-					"reason": "Not on macOS: tap-holds there are Karabiner rules. Karabiner drops a waiting tap at the next key press. It cannot tell the same key pressed again from another key, so it cannot count taps.",
-					"finding": null
 				}
 			]
 		},

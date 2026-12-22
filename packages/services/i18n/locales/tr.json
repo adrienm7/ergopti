@@ -7960,7 +7960,6 @@
 	"menu.tapholds.key_dance_hold": "Dokunuş ×%s, sonra basılı tut → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Sık sık art arda basılan tuş: bu eylemler yanlışlıkla çalışabilir",
 	"menu.tapholds.key_dance_several_keys": "Bu tuşta yok: Windows onu aynı anda birkaç tuş olarak gönderir, bu yüzden dokunuşları sayılamaz",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS'ta yok: orada tap-hold'lar Karabiner kurallarıdır. Karabiner bekleyen dokunuşu bir sonraki tuşta bırakır. Aynı tuşu başka bir tuştan ayıramaz, bu yüzden dokunuşları sayamaz.",
 	"menu.metrics.vault_show_code": "Yeni bir kurtarma kodu göster…",
 	"menu.metrics.vault_transfer": "İstatistiklerimi yeni bir bilgisayara aktar…",
 	"menu.metrics.vault_import": "İçe aktar…",

@@ -7960,7 +7960,6 @@
 	"menu.tapholds.key_dance_hold": "탭 ×%s 후 홀드 → %s",
 	"menu.tapholds.key_dance_risk": "⚠ 연달아 여러 번 눌리는 일이 많은 키: 이 동작들이 실수로 실행될 수 있습니다",
 	"menu.tapholds.key_dance_several_keys": "이 키에서는 사용할 수 없음: Windows가 여러 키로 한꺼번에 보내므로 탭을 셀 수 없습니다",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS에서는 사용할 수 없습니다: macOS의 탭-홀드는 Karabiner 규칙입니다. Karabiner는 다음 키에서 대기 중인 탭을 버립니다. 같은 키와 다른 키를 구별하지 못하므로 탭 횟수를 셀 수 없습니다.",
 	"menu.metrics.vault_show_code": "새 복구 코드 표시…",
 	"menu.metrics.vault_transfer": "내 통계를 새 컴퓨터로 옮기기…",
 	"menu.metrics.vault_import": "가져오기…",

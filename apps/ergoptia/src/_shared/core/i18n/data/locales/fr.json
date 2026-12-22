@@ -7960,7 +7960,6 @@
 	"menu.tapholds.key_dance_hold": "Tap ×%s puis hold → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Souvent pressée plusieurs fois de suite : ces actions peuvent se lancer par accident",
 	"menu.tapholds.key_dance_several_keys": "Pas sur cette touche : Windows l’envoie comme plusieurs touches à la fois, ses taps ne peuvent donc pas être comptés",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Pas sur macOS : les tap-holds y sont des règles Karabiner. Karabiner abandonne un tap en attente à la touche suivante. Il ne distingue pas la même touche pressée à nouveau d’une autre touche, et ne peut donc pas compter les taps.",
 	"menu.metrics.vault_show_code": "Afficher un nouveau code de secours…",
 	"menu.metrics.vault_transfer": "Transférer mes statistiques vers un nouvel ordinateur…",
 	"menu.metrics.vault_import": "Importer…",

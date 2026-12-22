@@ -65,6 +65,21 @@ helpers.describe("field check: deployed tap-hold thresholds (PAR-15)", function(
 		helpers.assert_eq(steps.thresholds_match.state, Report.STATE_PASS)
 	end)
 
+	helpers.it("the later presses of a tap dance carry the key's own delay, not the lone tap window (tap-dance-thresholds)", function()
+		local expected = { left_shift = { id = "left_shift", ms = 500, term_ms = 200 } }
+		local function dance(later_ms)
+			local later = tap("left_shift", { ["basic.to_if_alone_timeout_milliseconds"] = later_ms })
+			later.conditions = { { type = "variable_if", value = 1,
+				name = "ergopti_ke_held_left_shift_dance_" .. ("0123456789abcdef"):rep(2) } }
+			return config({ { description = "[" .. TAG .. ":abc:tap] Left Shift Key", manipulators = {
+				later, tap("left_shift", { ["basic.to_if_alone_timeout_milliseconds"] = 500 }),
+			} } })
+		end
+		helpers.assert_eq(Check.compare(dance(200), expected, TAG), { checked = 2, mismatches = {} })
+		helpers.assert_eq(Check.compare(dance(500), expected, TAG).mismatches,
+			{ { id = "left_shift", expected = 200, actual = 500 } })
+	end)
+
 	helpers.it("names a key whose deployed delay or held-down threshold differs", function()
 		local steps = run({ enabled = true, tag = TAG, expected = EXPECTED, config = config({
 			{ description = "[" .. TAG .. ":abc:tap] Caps Lock Key", manipulators = {

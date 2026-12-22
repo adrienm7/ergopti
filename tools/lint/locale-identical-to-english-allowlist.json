@@ -2242,6 +2242,10 @@
 			"reason": "brand-or-feature-name",
 			"locales": "*"
 		},
+		"menu.tapholds.key_dance_tap": {
+			"reason": "loanword-or-cognate",
+			"locales": ["de", "fr", "it", "nl"]
+		},
 		"menu.tapholds.key_tap_delay_inherited": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "es", "fr", "no", "pt", "sv"]

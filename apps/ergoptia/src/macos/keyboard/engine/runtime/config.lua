@@ -41,6 +41,7 @@ local StickyLabel = require("shortcuts.engine.actions.sticky_label")
 local FileSystem = require("core.fs.adapters.file_system")
 local JsonCodec  = require("core.fs.adapters.json_codec")
 
+local KeyBinding = require("keyboard.engine.runtime.key_binding")
 local Defaults = require("keyboard.engine.runtime.defaults")
 local ActionCatalogue = require("keyboard.engine.runtime.action_catalogue")
 local Manifest = require("menu.engine.manifest_reader")
@@ -758,10 +759,7 @@ local function build_state(tap_hold_keys, mod_combos, recommended)
 		if recommended and not d then
 			Logger.warn(LOG, "No default entry for key '%s' in the shared tap-hold defaults (defaults.toml) — using none/none.", key_def.id)
 		end
-		tap_hold_config[key_def.id] = {
-			tap  = d and d[1] or "none",
-			hold = d and d[2] or "none",
-		}
+		tap_hold_config[key_def.id] = d and KeyBinding.recommended(key_def.id) or KeyBinding.copy(nil)
 	end
 
 	local mod_combos_config = {}
@@ -1290,7 +1288,7 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 			and (state.sticky_timeout_ms == nil or state.sticky_timeout_ms == STICKY_TIMEOUT_MS_DEFAULT)
 			and (state.lone_modifier_tap_max_ms == nil
 				or state.lone_modifier_tap_max_ms == M.LONE_MODIFIER_TAP_MAX_MS_DEFAULT)
-			and bindings_neutral(state.tap_hold_config, { "tap", "hold", "timeout_ms" })) then
+			and bindings_neutral(state.tap_hold_config, KeyBinding.FIELDS)) then
 			local tap_holds = table_at(document, ConfigKeys.KEY.TAP_HOLDS)
 			assign_boolean(tap_holds, ConfigKeys.KEY.TAP_HOLDS, "enabled", state.tap_holds_enabled,
 				Manifest.default_for(ConfigKeys.KEY.TAP_HOLDS_ENABLED), tap_holds_switch)
@@ -1311,8 +1309,8 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 			assign_timing(tap_holds, ConfigKeys.KEY.TAP_HOLDS, ConfigKeys.LEAF.LONE_MODIFIER_TAP_MAX_MS,
 				state.lone_modifier_tap_max_ms, M.LONE_MODIFIER_TAP_MAX_MS_DEFAULT, lone_tap_leaf)
 			if not preserve_array(tap_holds.config, { ConfigKeys.KEY.TAP_HOLDS, "config" },
-				bindings_neutral(state.tap_hold_config, { "tap", "hold", "timeout_ms" })) then
-				merge_bindings(table_at(tap_holds, "config"), state.tap_hold_config, { "tap", "hold", "timeout_ms" }, ConfigKeys.KEY.TAP_HOLDS)
+				bindings_neutral(state.tap_hold_config, KeyBinding.FIELDS)) then
+				merge_bindings(table_at(tap_holds, "config"), state.tap_hold_config, KeyBinding.FIELDS, ConfigKeys.KEY.TAP_HOLDS)
 				if next(tap_holds.config) == nil then tap_holds.config = nil end
 			end
 			if next(tap_holds) == nil then document.tap_holds = nil end

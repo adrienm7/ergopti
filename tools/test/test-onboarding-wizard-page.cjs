@@ -45,6 +45,7 @@ const TOML = require('smol-toml');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
 const KeyNames = require('../lib/key-names.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const TapDanceFields = require('../lib/tap-dance-fields.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SHARED = appPath('_shared');
@@ -1018,6 +1019,14 @@ function recommendedTapHoldKeys(driver) {
  */
 function expectedTapHold(driver, key) {
 	const en = locale('en');
+	/** The single tap, then each count of the tap dance the key ships. */
+	const taps = (single, slots, name) =>
+		[
+			single,
+			...[...TapDanceFields.load().taps]
+				.filter(([, field]) => slots[field])
+				.map(([count, field]) => `×${count} ${name(slots[field])}`)
+		].join(' / ');
 	if (driver === 'macos') {
 		const aliases = TOML.parse(
 			fs.readFileSync(path.join(SHARED, 'shortcuts/data/actions/actions.toml'), 'utf8')
@@ -1043,7 +1052,7 @@ function expectedTapHold(driver, key) {
 			return entry.short_label;
 		};
 		const slots = TAP_HOLD_DEFAULTS.hs_tap_hold[key];
-		return { tap: name(slots.tap), hold: name(slots.hold) };
+		return { tap: taps(name(slots.tap), slots, name), hold: name(slots.hold) };
 	}
 	const preset = TAP_HOLD_DEFAULTS.tap_hold.keys[key];
 	const tap = preset.tap_action ? en['sg_actions.' + preset.tap_action] : en['tap_hold.tap.none'];
@@ -1055,7 +1064,7 @@ function expectedTapHold(driver, key) {
 			.map((modifier) => en[KeyNames.i18n(modifier, driver)])
 			.join(' + ');
 	}
-	return { tap, hold };
+	return { tap: taps(tap, preset, (action) => en['sg_actions.' + action]), hold };
 }
 
 /**
@@ -1121,6 +1130,15 @@ function assertSeparated(row, where) {
 		})()
 	).find((row) => row.name === 'Caps Lock');
 	assert.equal(winCaps.action, 'tap: ↵ Enter · hold: Ctrl');
+	// A shipped double tap is told before it is imported, on every OS.
+	for (const platform of Object.keys(DRIVER_MANIFESTS)) {
+		const page = openWizard({ platform });
+		page.platform = platform;
+		goToPage(page, 'tap_holds');
+		answer(page, true);
+		const shift = checkRows(page).find((row) => row.action?.includes(' / ×'));
+		assert.ok(shift, `${platform}: the shipped double tap is shown`);
+	}
 })();
 
 (function shortcutItemsShowTheirChordBeforeTheAction() {
