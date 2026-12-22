@@ -340,6 +340,26 @@ Action: size text on `body`, never on `html` or `:root`
 colour function or `@layer` to the app windows until the floors move (a
 maintainer decision, see `docs/audits/quality-bar-2026-12-21/inventory.md`).
 
+The app windows are styled by class; an ID in their markup serves the scripts
+and ARIA only. A script sets a state with `classList`, never by assigning
+`className` on an element fetched by its ID, which would erase the class it is
+styled by (`test-shared-ui-classes-survive-scripts.cjs`). Two pages load the
+error window's sheet beside their own: a class both name (`status`) collides,
+where the ID did not. Tints are `rgba(var(--scale-<role>-rgb), a)`: the
+generator writes the channels because no floor engine derives them. A new
+measure's hue is one line under `categories` in `web_theme_scale.toml`.
+
+### project-app-window-scripts-run-on-the-declared-floors
+
+`Object.hasOwn`, `Array.at`, `structuredClone` and a regular expression
+lookbehind are absent from WebView2 87 or macOS 11's WebKit. The function
+throws where it is called; the lookbehind refuses the whole file. Both
+dashboards shipped that way until 2026-12-22, and no suite saw it, since every
+browser test runs a current engine. macOS gives an app the system's WebKit, not
+the newer one a Safari update brings. Action: use the older form;
+`test-app-windows-engine-floor.cjs` parses every app window script, and
+`tools/lib/quality/engine-floor.cjs` lists the first engines of each entry.
+
 ### project-shared-pages-read-host-capabilities
 
 A shared page never compares a platform or driver name
