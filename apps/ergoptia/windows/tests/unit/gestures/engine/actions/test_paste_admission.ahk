@@ -1,4 +1,4 @@
-﻿; tests/unit/gestures/engine/test_paste_admission.ahk
+﻿; tests/unit/gestures/engine/actions/test_paste_admission.ahk
 
 ; ==============================================================================
 ; MODULE: Catalogue Paste Clipboard Admission Tests
