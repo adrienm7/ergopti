@@ -996,7 +996,7 @@ const LUA_SHELL_CALLS = [
 	'ShellRunner.with_stdin',
 	'ShellRunner.with_exact_stdin'
 ];
-// Linux spellings of the shell-command calls.
+// Linux spellings of the shell-command calls; `ask` is how metrics/engine/system/metrics.lua reads the machine.
 const LINUX_SHELL_CALLS = [
 	'ShellRunner.run',
 	'Shell.run',
@@ -1008,7 +1008,6 @@ const LINUX_SHELL_CALLS = [
 	'Runner.exec',
 	'Runner.exec_checked',
 	'Runner.exec_line',
-	// The machine readers' two ways of running a command (metrics/engine/system/metrics.lua).
 	'ask.line',
 	'ask.text'
 ];
