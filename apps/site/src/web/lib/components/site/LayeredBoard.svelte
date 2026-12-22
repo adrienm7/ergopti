@@ -33,7 +33,7 @@ not shown and the drawing stays.
 	data-failed={t('board.failed')}
 >
 	{#each board.shown as { width, id, name, svg } (id)}
-		<Drawing {svg} {width} label="{label}. {name}" data-layer={id} />
+		<Drawing {svg} width="on-{width}" label="{label}. {name}" data-layer={id} />
 	{/each}
 	<Drawing {label} width="chosen" hidden />
 	<label class="layer-choice">
@@ -52,7 +52,7 @@ not shown and the drawing stays.
 	</label>
 	<figcaption>
 		{version}
-		{#each board.shown as { width, id, caption } (id)}<p class={width}>{caption}</p>{/each}
+		{#each board.shown as { width, id, caption } (id)}<p class="on-{width}">{caption}</p>{/each}
 		<p class="chosen" role="status" hidden></p>
 	</figcaption>
 </figure>
