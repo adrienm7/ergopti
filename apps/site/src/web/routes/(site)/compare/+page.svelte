@@ -5,23 +5,50 @@
 	import Catalogue from '#lib/components/site/Catalogue.svelte';
 	import CompareNav from '#lib/components/site/CompareNav.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
+	import Ranking from '#lib/components/site/Ranking.svelte';
 	import Scroller from '#lib/components/site/Scroller.svelte';
+	import Section from '#lib/components/site/Section.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
 	const { t, number } = translator();
+	const language = (table) => t(`compare.layouts.languages.${table.language}`);
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
 
-<PageTitle title={t('compare.layouts.heading')} lead={t('compare.layouts.lead')} />
+<PageTitle
+	kicker={t('compare.subnav.label')}
+	title={t('compare.layouts.heading')}
+	lead={t('compare.layouts.lead')}
+/>
 <CompareNav />
 
-{#each data.tables as table (table.id)}
-	<section class="wrap measures">
-		<h2>{t(`compare.layouts.languages.${table.language}`)}</h2>
-		<Scroller label={t(`compare.layouts.languages.${table.language}`)}>
+<Section
+	kicker={t('compare.layouts.ranking.kicker')}
+	title={t('compare.layouts.ranking.title')}
+	lead={t('compare.layouts.ranking.lead')}
+>
+	<ul class="rankings">
+		{#each data.tables as table (table.id)}
+			<li><Ranking title={language(table)} note={table.title} rows={table.ranking} /></li>
+		{/each}
+	</ul>
+	<p class="next-page">
+		<a class="more" href={resolve(ROUTES.scoring)}>{t('compare.layouts.how')}</a>
+	</p>
+</Section>
+
+<Section
+	tone="alt"
+	kicker={t('compare.layouts.measures.kicker')}
+	title={t('compare.layouts.measures.title')}
+	lead={t('compare.layouts.measures.lead')}
+>
+	{#each data.tables as table (table.id)}
+		<h3>{language(table)}</h3>
+		<Scroller label={language(table)}>
 			<table class="matrix">
 				<thead>
 					<tr>
@@ -47,32 +74,32 @@
 				</tbody>
 			</table>
 		</Scroller>
-		<p class="method">
+		<p class="small">
 			{t('compare.layouts.method', { title: table.title, licence: table.licence })}
 		</p>
-	</section>
-{/each}
+	{/each}
+</Section>
 
-<p class="wrap">
-	<a class="more" href={resolve(ROUTES.scoring)}>{t('compare.layouts.how')}</a>
-</p>
-
-<section>
-	<h2 class="wrap">{t('compare.layouts.facts')}</h2>
-	<Catalogue label={t('compare.layouts.facts')} features={[]} entries={data.entries} level={3} />
-</section>
+<Section
+	kicker={t('compare.honest.kicker')}
+	title={t('compare.layouts.facts')}
+	lead={t('compare.layouts.facts_lead')}
+>
+	<Catalogue entries={data.entries} />
+</Section>
 
 <style>
 	@layer page {
-		h2 {
-			font-size: var(--title-small);
-			padding-block: 2rem 1rem;
+		.rankings {
+			display: grid;
+			gap: var(--gap-large);
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+			margin-block-start: var(--gap-large);
 		}
 
-		.method {
-			color: var(--muted);
-			font-size: var(--text-small);
-			margin-block-start: 0.875rem;
+		h3 {
+			font-size: var(--title-small);
+			margin-block-start: 3rem;
 		}
 
 		.ours th {
