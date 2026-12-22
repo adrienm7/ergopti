@@ -26,7 +26,16 @@ local function _build_quit(ctx)
 			-- Only an explicit false is a refusal: the owner answers false for the
 			-- causes of the shared quit admission (core/lifecycle/engine/shutdown/quit_request.lua), as the
 			-- macOS menu does, and the user is told with the one notice.
-			if ctx.on_quit() == false then
+			-- A user who answers the question with Cancel gets no notice either.
+			local answer = require("core.lifecycle.engine.shutdown.quit_confirmation").run({
+				ask = function(title, text, quit_label, cancel_label)
+					local Dialogs = require("menu.ui.builder.dialogs")
+					return Dialogs.ask_yes_no(title, Dialogs.plain_markup(text), quit_label, cancel_label)
+				end,
+				get = i18n_safe,
+				quit = ctx.on_quit,
+			})
+			if answer == false then
 				require("menu.ui.builder.feature_notice").quit_refused(i18n_safe)
 			end
 		end,

@@ -1373,6 +1373,21 @@
 					"i18n": "menu.configuration.reading_spacing.wide"
 				}
 			]
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.configuration.header_quit"
+		},
+		{
+			"type": "check",
+			"id": "confirm_quit",
+			"i18n": "menu.configuration.confirm_quit",
+			"checked_when": [
+				"confirm_quit_enabled"
+			]
 		}
 	],
 	"debug_menu": [

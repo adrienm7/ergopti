@@ -75,6 +75,21 @@
 		"reason": null
 	},
 	{
+		"path": "script.confirm_quit",
+		"family": "setting",
+		"labels": {
+			"fr": "Demander avant de quitter",
+			"en": "Ask before quitting"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "script.alt_gr_is_kana_remap",
 		"family": "setting",
 		"labels": {

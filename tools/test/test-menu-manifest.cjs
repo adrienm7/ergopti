@@ -1969,7 +1969,7 @@ checkPrivacyTriggerControls();
 	);
 	for (const [name, id, owner, wrapper] of [
 		['Reload', 'reload', 'ActivateReload', 'MenuStartupReloadCommand'],
-		['Quit', 'quit', 'ActivateExitApp', 'MenuStartupSafeCommand']
+		['Quit', 'quit', 'QuitConfirmation_FromTray', 'MenuStartupSafeCommand']
 	]) {
 		const body = windows.match(new RegExp(`_MI_Stage${name}\\(\\) \\{([\\s\\S]*?)\\n\\}`))?.[1];
 		assert(body, `the real Windows ${id} builder must be readable`);

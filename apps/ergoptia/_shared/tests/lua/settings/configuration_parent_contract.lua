@@ -79,7 +79,7 @@ function M.register(helpers, fixture, corpus, platform)
 					for index, label in ipairs(children) do
 						if label:sub(1, #"— ") == "— " then headers[#headers + 1] = index end
 					end
-					helpers.assert_eq(#headers, 4, "four section headers")
+					helpers.assert_eq(#headers, 5, "five section headers")
 					for _, header in ipairs(headers) do
 						helpers.assert_true(parent.menu[header].disabled == true, "the section header is inert: " .. header)
 						helpers.assert_nil(parent.menu[header].fn, "the section header has no action: " .. header)

@@ -18,7 +18,11 @@ helpers.describe("menu/init.lua: Quit delegates full teardown after the fence", 
 		local quit_pos = menu_src:find("quit%s*=%s*function%(%)")
 		local next_pos = menu_src:find("open_logs%s*=", quit_pos or 1)
 		helpers.assert_true(quit_pos ~= nil and next_pos ~= nil)
-		local quit_body = menu_src:sub(quit_pos, next_pos - 1)
+		-- The row asks its question, then hands over to the quit right above the table.
+		local own_at = menu_src:find("local function quit_from_menu()", 1, true)
+		local own_end = menu_src:find("local actions = {", own_at or 1, true)
+		helpers.assert_true(own_at ~= nil and own_end ~= nil)
+		local quit_body = menu_src:sub(own_at, own_end - 1) .. menu_src:sub(quit_pos, next_pos - 1)
 		helpers.assert_true(quit_body:find("TerminationCoordinator.request_user_exit", 1, true) ~= nil)
 		helpers.assert_true(quit_body:find("terminate_helper_processes", 1, true) == nil)
 		helpers.assert_true(quit_body:find("terminate_orphan_mlx_server", 1, true) == nil)

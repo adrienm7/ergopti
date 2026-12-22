@@ -18,6 +18,7 @@ log_level = "INFO"
 show_error_dialog = true
 reading_font = "default"
 reading_spacing = "default"
+confirm_quit = false
 platform.ahk.alt_gr_is_kana_remap = "auto"
 
 

@@ -114,6 +114,10 @@
 					"enum": ["default", "wide"],
 					"description": "The text spacing of the app's windows (Configuration menu)."
 				},
+				"confirm_quit": {
+					"type": "boolean",
+					"description": "Whether the menu's Quit row asks for confirmation (Configuration menu)."
+				},
 				"alt_gr_is_kana_remap": {
 					"oneOf": [{ "type": "boolean" }, { "const": "auto" }]
 				}
