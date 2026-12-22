@@ -809,7 +809,7 @@ function M.generate(ctx, menu_mods, actions)
 				-- Self-contained: the shared edit flow reads and writes its own setting.
 				[require("settings.engine.keys").COMMAND.PROXY_OVERRIDE]      = function() require("core.network.proxy_override").run() end,
 				[require("settings.engine.keys").COMMAND.NETWORK_CONNECTIONS] = function()
-					return hs.urlevent.openURL(require("updater.engine").network_document_url())
+					return require("updater.adapters.update_launcher").open_page(require("updater.engine").network_document_url())
 				end,
 				[require("settings.engine.keys").LEAF.CONFIRM_QUIT]           = actions.toggle_confirm_quit,
 			}
