@@ -109,9 +109,17 @@ function M.start(record)
 end
 
 --- The daemon's tick: starts the one sampler on first use, then runs it.
+--- Nothing is probed while metrics are off or paused: the reachability probe is
+--- a DNS request, and a lookup nobody records would still leave the machine.
 --- @param record fun(kind, fields) The keystats recorder.
-function M.daemon_tick(record)
+--- @param collecting boolean Whether metrics are being collected now.
+function M.daemon_tick(record, collecting)
 	if M._disabled then return end
+	if collecting ~= true then
+		-- The next collection starts from a fresh state, not from this one's.
+		M._daemon = nil
+		return
+	end
 	local ok, reason = pcall(function()
 		M._daemon = M._daemon or M.start(record)
 		M._daemon.tick()
@@ -121,6 +129,11 @@ function M.daemon_tick(record)
 		M._disabled = true
 		Logger.error(LOG, "Connectivity transitions are no longer recorded: %s.", tostring(reason))
 	end
+end
+
+--- Restores the module's initial state (tests).
+function M._reset()
+	M._daemon, M._disabled = nil, nil
 end
 
 return M

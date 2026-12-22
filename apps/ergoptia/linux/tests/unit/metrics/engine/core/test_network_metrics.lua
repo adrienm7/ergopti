@@ -74,6 +74,29 @@ helpers.describe("Linux connectivity transitions", function()
 		helpers.assert_eq(rows[4], { kind = "internet_up" })
 	end)
 
+	it("linux-network-no-probe-without-metrics: the daemon resolves nothing while metrics are off or paused", function()
+		local start, starts, ticks = Network.start, 0, 0
+		Network._reset()
+		Network.start = function()
+			starts = starts + 1
+			return { tick = function() ticks = ticks + 1 end }
+		end
+		local ok, err = pcall(function()
+			Network.daemon_tick(function() end, false)
+			helpers.assert_eq({ starts, ticks }, { 0, 0 }, "metrics off: no sampler, no lookup")
+			Network.daemon_tick(function() end, true)
+			Network.daemon_tick(function() end, true)
+			helpers.assert_eq({ starts, ticks }, { 1, 2 }, "one sampler while collecting")
+			Network.daemon_tick(function() end, false)
+			helpers.assert_eq({ starts, ticks }, { 1, 2 }, "a pause stops the lookups")
+			Network.daemon_tick(function() end, true)
+			helpers.assert_eq({ starts, ticks }, { 2, 3 }, "and a resume starts afresh")
+		end)
+		Network.start = start
+		Network._reset()
+		if not ok then error(err, 0) end
+	end)
+
 	it("linux-network-probe-cadence: a lookup in flight is never doubled", function()
 		local sampler, _, control = scripted()
 		local lookups = 0
