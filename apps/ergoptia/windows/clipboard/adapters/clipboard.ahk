@@ -566,17 +566,6 @@ _CB_DescribeClipboardWindow(Hwnd) {
 		"own", Pid != 0 && Pid == DllCall("Kernel32\GetCurrentProcessId", "UInt"))
 }
 
-/**
- * Whether the clipboard holds an item its owner asked monitors to skip, as a
- * password manager does.
- * @returns {Boolean}
- */
-CB_HoldsConcealedItem() {
-	global CB_TRANSIENT_FORMAT_NAMES
-	SkipFormat := DllCall("User32\RegisterClipboardFormatW", "Str", CB_TRANSIENT_FORMAT_NAMES[1], "UInt")
-	return SkipFormat != 0 && DllCall("User32\IsClipboardFormatAvailable", "UInt", SkipFormat) != 0
-}
-
 ; Marks the payload published under the caller's open lease as transient, so the
 ; monitors listed in CB_TRANSIENT_FORMAT_NAMES skip it. Each format carries the
 ; DWORD 0 that CanIncludeInClipboardHistory and CanUploadToCloudClipboard read

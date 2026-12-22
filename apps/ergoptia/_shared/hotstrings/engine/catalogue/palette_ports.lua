@@ -40,7 +40,10 @@ function M.new(host, options)
 		end,
 		categories = function() return Catalogue.categories(entries) end,
 		keys = host.keys,
-		clipboard = function() return clipboard.read_for_preview() end,
+		clipboard = function()
+			local text, reason = clipboard.read_for_display()
+			return { text = text, concealed = reason == "concealed" or nil }
+		end,
 		history = function() return recall.history end,
 		remember = function(history) recall.history = history end,
 		insert = function(entry)

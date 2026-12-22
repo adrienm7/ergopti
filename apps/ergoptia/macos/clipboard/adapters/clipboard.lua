@@ -120,21 +120,6 @@ end
 local CONCEALED_TYPE = "org.nspasteboard.ConcealedType"
 local TRANSIENT_TYPES = { "org.nspasteboard.TransientType", CONCEALED_TYPE }
 
---- Reads the clipboard for a window that shows it (the hotstring palette's New
---- form): never a password manager's secret, which carries the concealed
---- marker. A pasteboard whose types cannot be read is not shown either.
---- @return table preview { text? } or { concealed = true }; {} when unreadable.
-function M.read_for_preview()
-	local ok, types = pcall(hs.pasteboard.contentTypes)
-	if not ok or type(types) ~= "table" then return {} end
-	for _, uti in ipairs(types) do
-		if uti == CONCEALED_TYPE then return { concealed = true } end
-	end
-	local text = M.read()
-	if text == nil or text == "" then return {} end
-	return { text = text }
-end
-
 --- Adds the transient markers to the payload the caller has just written. The
 --- add form keeps the payload and the change count; NSPasteboard refuses it
 --- once another process has written the pasteboard, so a marker never lands on

@@ -43,7 +43,7 @@ local function with_window(run)
 			after = function(seconds, fn) context.timers[#context.timers + 1] = { seconds = seconds, fn = fn }; return {} end,
 		},
 		["clipboard.adapters.clipboard"] = {
-			read_for_preview = function() return { concealed = true } end,
+			read_for_display = function() return nil, "concealed" end,
 			write = function(text) context.copied = text; return true end,
 		},
 		["hotstrings.ui.hotstring_editor"] = {

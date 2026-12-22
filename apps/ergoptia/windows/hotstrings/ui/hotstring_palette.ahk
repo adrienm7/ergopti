@@ -103,9 +103,10 @@ _HSP_CategoryLabel(Category) {
  * @returns {Map} { text? } or { concealed: true }.
  */
 HSP_ClipboardPreview() {
-	if CB_HoldsConcealedItem()
+	Reason := ""
+	Text := CB_ReadForDisplay(&Reason)
+	if Reason == "concealed"
 		return Map("concealed", true)
-	Text := CB_Read()
 	return Text == "" ? Map() : Map("text", Text)
 }
 

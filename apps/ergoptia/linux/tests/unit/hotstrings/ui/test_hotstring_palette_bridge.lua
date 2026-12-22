@@ -40,7 +40,7 @@ local function with_fakes(case)
 		after = function(seconds, fn) fakes.timers[#fakes.timers + 1] = { seconds = seconds, fn = fn }; return {} end,
 	}
 	package.loaded["clipboard.adapters.clipboard"] = {
-		read_for_preview = function() return { concealed = true } end,
+		read_for_display = function() return nil, "concealed" end,
 		write = function(text) fakes.copied = text; return true end,
 	}
 	package.loaded["hotstrings.engine.catalogue.config"] = {

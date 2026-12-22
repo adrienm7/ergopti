@@ -247,24 +247,6 @@ function M.transient_targets(text)
 	return targets
 end
 
---- Reads the clipboard for a window that shows it (the hotstring palette's New
---- form): never the item of a password manager, which flags it with the hint
---- Klipper, CopyQ and GPaste read. A clipboard whose formats cannot be listed
---- is not shown either: an unknown owner is not proof of a harmless one.
---- @return table preview { text? } or { concealed = true }; {} when unreadable.
-function M.read_for_preview()
-	local b = backend()
-	if not b or not b.list_types then return {} end
-	local ok, listing = Shell.exec_checked(b.list_types)
-	if not ok then return {} end
-	for line in listing:gmatch("[^\r\n]+") do
-		if require("core.text.engine.utils_core").trim(line) == TRANSIENT_HINT.name then return { concealed = true } end
-	end
-	local text = Shell.exec(b.read)
-	if text == "" then return {} end
-	return { text = text }
-end
-
 --- Lets the payloads the driver pastes and then restores carry the hint.
 --- The owner is probed at the first such write, not here, so boot spawns
 --- nothing. Raises when armed twice: one boot owns it.
