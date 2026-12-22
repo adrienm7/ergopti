@@ -56,7 +56,7 @@ end
 local ports = { native = native, runner = { spawn = function(executable, arguments, completed, admitted)
 	if mode == "foreign_initial_start" and arguments[4] == "snapshot" then replace_transport("initial") end
 	if arg[6] and arg[6] ~= "" then arguments[3] = arg[6]
-	elseif os.getenv("ERGOPTI_FIXTURE_XDOTOOL") then
+	elseif os.getenv("ERGOPTI_FIXTURE_COMMANDS") then
 		arguments[3] = "tests/support/shortcuts/window_switch_worker_fixture.lua"
 	end
 	return Runner.spawn(executable, arguments, completed, admitted, port)
