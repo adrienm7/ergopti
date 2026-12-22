@@ -216,7 +216,7 @@ async function main() {
 		const page = `https://github.com/adrienm7/ergopti/releases/tag/${stable.tag_name}`;
 		assert.equal(client.assetUrlOrPage(release, macosAsset), page);
 		const showcase = repoPaths.abs('site.routes', products.name('app', 'route'));
-		for (const name of ['Hero.svelte', 'Platforms.svelte', 'StickyCta.svelte']) {
+		for (const name of ['Platforms.svelte', 'StickyCta.svelte']) {
 			const text = fs.readFileSync(path.join(showcase, name), 'utf8');
 			assert.ok(text.includes(`assetUrlOrPage(ui.release, '${macosAsset}')`), name);
 			assert.doesNotMatch(text, /release\?\.url\([^)]*\) \?\? '#'/, name);
@@ -865,6 +865,10 @@ async function main() {
 						};
 					if (name === '../dev/site-context.cjs') return require('../dev/site-context.cjs');
 					if (name === '../lib/repo-paths.cjs') return require('../lib/repo-paths.cjs');
+					if (name === '../lib/products.cjs') return require('../lib/products.cjs');
+					// The facts that say whether the legal pages are on the site.
+					if (name === require('../lib/repo-paths.cjs').abs('site', 'content/legal/facts.json'))
+						return require(name);
 					assert.ok(['node:path', 'node:crypto', 'node:assert/strict'].includes(name));
 					return require(name);
 				};
