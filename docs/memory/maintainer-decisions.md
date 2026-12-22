@@ -354,7 +354,7 @@ channel that holds its own platform's files and skips the newer ones, logged
 at info level, never as a warning or error. The rule is
 `pick_latest_with(tags, id, carries)` in `packages/services/updater/src/common/engine/channels.lua`
 and `UpdateChannels_PickLatestWith` in `packages/services/updater/src/windows/engine/channels.ahk`,
-both replaying `_shared/tests/corpus/updater/platform_pick_vectors.json`.
+both replaying `packages/services/updater/tests/common/unit/platform_pick_vectors.json`.
 Linux's predicate is the bundle or the AppImage by name, macOS's the archives
 of `release_install.macos_archives`, Windows's the bundle executable. A feed
 list names no assets, so it keeps the channel's newest tag. A release that

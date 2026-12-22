@@ -474,24 +474,6 @@
 		"apps/ergoptia/_shared/tests/corpus/tap_hold_shared_file/linux_written.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/_shared/tests/corpus/updater/asset_signature_vectors.json": {
-			"app": 4
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/feed_install_vectors.json": {
-			"app": 3
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/release_archives.json": {
-			"app": 49
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/release_body_vectors.json": {
-			"app": 4
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/release_parser_vectors.json": {
-			"app": 72
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/releases_feed.atom": {
-			"app": 2
-		},
 		"apps/ergoptia/_shared/tests/lua/core/log_export_contract.lua": {
 			"app": 1
 		},
@@ -4288,6 +4270,24 @@
 			"app": 5
 		},
 		"packages/services/updater/src/windows/engine/self_update.ahk": {
+			"app": 2
+		},
+		"packages/services/updater/tests/common/unit/asset_signature_vectors.json": {
+			"app": 4
+		},
+		"packages/services/updater/tests/common/unit/feed_install_vectors.json": {
+			"app": 3
+		},
+		"packages/services/updater/tests/common/unit/release_archives.json": {
+			"app": 49
+		},
+		"packages/services/updater/tests/common/unit/release_body_vectors.json": {
+			"app": 4
+		},
+		"packages/services/updater/tests/common/unit/release_parser_vectors.json": {
+			"app": 72
+		},
+		"packages/services/updater/tests/common/unit/releases_feed.atom": {
 			"app": 2
 		},
 		"tools/audit/census-log-vocabulary.cjs": {
