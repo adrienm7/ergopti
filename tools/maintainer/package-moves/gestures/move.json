@@ -1,0 +1,64 @@
+{
+	"id": "gestures",
+	"dir": "{packages}/features/gestures",
+	"moves": [
+		{
+			"from": "{ergoptia.shared}/gestures/engine",
+			"to": "src/common"
+		},
+		{
+			"from": "{ergoptia.windows}/gestures/engine",
+			"to": "src/windows/engine"
+		},
+		{
+			"from": "{ergoptia.windows}/gestures/adapters",
+			"to": "src/windows/adapters"
+		},
+		{
+			"from": "{ergoptia.macos}/gestures/engine",
+			"to": "src/macos/engine"
+		},
+		{
+			"from": "{ergoptia.macos}/gestures/adapters",
+			"to": "src/macos/adapters"
+		},
+		{
+			"from": "{ergoptia.linux}/gestures/engine",
+			"to": "src/linux/engine"
+		},
+		{
+			"from": "{ergoptia.linux}/gestures/adapters",
+			"to": "src/linux/adapters"
+		},
+		{
+			"from": "{ergoptia.shared}/tests/corpus/gestures",
+			"to": "tests/common/unit"
+		}
+	],
+	"changelog": "Created from the gestures folders of the app tree; the gesture menus and the conflict notices stay in the app.",
+	"module": {
+		"description": "Turns touchpad taps and swipes into the actions the user assigned: the shared direction, step and sensitivity rules, and each driver's reader and engine.",
+		"entry": "src/common/direction.lua",
+		"test": "npm run test:gesture-slots-single-source",
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true,
+			"web": "A browser page receives no raw touchpad contacts, so it cannot tell a three-finger swipe from a scroll."
+		},
+		"where": [
+			{
+				"task": "Change how a swipe direction is decided",
+				"path": "src/common/direction.lua"
+			},
+			{
+				"task": "Change the steps of a continuous gesture",
+				"path": "src/common/incremental.lua"
+			},
+			{
+				"task": "Add a gesture case every driver must replay",
+				"path": "tests/common/unit"
+			}
+		]
+	}
+}
