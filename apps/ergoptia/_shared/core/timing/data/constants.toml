@@ -1586,7 +1586,7 @@ tray_host_bus_timeout_ms = 1000
 # outside (Sparkle relaunch, logout, osascript; MLC-002), and a second launch
 # restarting the running instance (MLC-003). Swift: main.swift (LauncherTimings);
 # Linux: install/launch.sh (_generated/launch_timings.sh); Windows: the
-# single-owner gate of Ergoptia.ahk (RegistryEarlyGet).
+# single-owner gate of the entry script (RegistryEarlyGet).
 quit_handshake_margin_ms = 2000
 
 # How long a second Windows launch waits on the single-owner mutex before it

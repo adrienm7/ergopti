@@ -99,8 +99,10 @@ enum SecondLaunchRefusal: String {
 }
 
 /// Prefix of the bundle identifiers App Cloner gives its clones
-/// (reserve_bundle.sh, new_bundle_identifier clone).
-let kAppCloneBundlePrefix = "fr.ergopti.clone."
+/// (reserve_bundle.sh, new_bundle_identifier clone): "clone." beside the
+/// launcher's own name, under the same root.
+let kAppCloneBundlePrefix =
+	Identifiers.BundleIds.launcher.split(separator: ".").dropLast().joined(separator: ".") + ".clone."
 
 /// Whether App Cloner's stub started this process: the stub runs the source
 /// program under its own bundle identifier. LaunchServices sets the same
