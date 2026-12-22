@@ -57,6 +57,8 @@ function pageStylesheets() {
 }
 
 const themeCss = code(fs.readFileSync(THEME, 'utf8'));
+// The generated scale flips the looks that read it, by the same two blocks.
+const scaleCss = code(fs.readFileSync(path.join(UI, '_generated', 'theme_scale.css'), 'utf8'));
 const declared = new Set([...themeCss.matchAll(/(--theme-[\w-]+)\s*:/g)].map((m) => m[1]));
 assert.ok(declared.size > 0, 'theme.css declares no --theme- token');
 
@@ -189,7 +191,7 @@ assert.ok(linked > 0, 'no shared page links the theme');
 // a chosen dark theme cannot drift from the system's.
 {
 	const bodies = (pattern) =>
-		[...themeCss.matchAll(pattern)].map((m) =>
+		[...`${themeCss}\n${scaleCss}`.matchAll(pattern)].map((m) =>
 			m[1]
 				.split('\n')
 				.map((line) => line.trim())
@@ -199,7 +201,7 @@ assert.ok(linked > 0, 'no shared page links the theme');
 	const system = bodies(
 		/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme='light'\]\) \{([^}]*)\}/g
 	);
-	const chosen = bodies(/:root\[data-theme='dark'\] \{([^}]*--theme-[^}]*)\}/g);
+	const chosen = bodies(/:root\[data-theme='dark'\] \{([^}]*--(?:theme|scale)-[^}]*)\}/g);
 	if (system.length < 4)
 		failures.push(`only ${system.length} dark block(s) yield to a chosen light theme`);
 	if (/@media \(prefers-color-scheme: dark\) \{\s*:root \{/.test(themeCss))
