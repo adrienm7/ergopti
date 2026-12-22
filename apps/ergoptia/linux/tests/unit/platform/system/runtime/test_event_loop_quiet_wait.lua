@@ -62,6 +62,29 @@ helpers.describe("event loop quiet wait", function()
 		helpers.assert_eq(asked[SHORT_WAITS + 2], QUIET_WAIT_MS, "a child's exit or a socket does not keep an idle machine awake")
 	end)
 
+	helpers.it("(preview-draw-late) a short wait ends when a one-shot is due, a repeating timer keeps the cadence", function()
+		local function first_wait(schedule)
+			local handle
+			local asked = asked_waits({ waits = 1, before = function()
+				luv.update_time()
+				handle = schedule(require("core.events.timer_scheduler"))
+			end })
+			require("core.events.timer_scheduler").cancel(handle)
+			luv.run("nowait")
+			return asked[1]
+		end
+		local once = first_wait(function(Scheduler) return Scheduler.after(0.004, function() end) end)
+		helpers.assert_true(once <= 4, "a preview due in 4 ms waited " .. tostring(once))
+		helpers.assert_eq(first_wait(function(Scheduler) return Scheduler.every(0.004, function() end) end), 8)
+		helpers.assert_eq(first_wait(function(Scheduler) return Scheduler.after(5, function() end) end), 8)
+		local cancelled = first_wait(function(Scheduler)
+			local handle = Scheduler.after(0.004, function() end)
+			Scheduler.cancel(handle)
+			return handle
+		end)
+		helpers.assert_eq(cancelled, 8, "a cancelled one-shot shortens nothing")
+	end)
+
 	helpers.it("(idle-quiet-wait) never sleeps past a libuv timer or a deferred callback", function()
 		local timer = luv.new_timer()
 		local asked = asked_waits({ waits = SHORT_WAITS + 1, before = function()

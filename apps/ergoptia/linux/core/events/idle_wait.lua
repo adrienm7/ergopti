@@ -13,9 +13,11 @@
 --- 2. Long once nobody is. At 8 ms an untouched machine woke 125 times a second
 ---    to find nothing, on battery too. The delay before that is longer than every
 ---    window a key leaves open on the tick (tap-holds, one-shot Shift).
---- 3. Never late for a deadline the loop knows: a long wait is cut to the next
----    libuv timer and the next deferred callback, here, and to GLib's next timer
----    in the input reader (evdev_reader.wait_any_readable).
+--- 3. Never late for a deadline the loop knows: a wait is cut to the scheduler's
+---    next one-shot and the next deferred callback, a long one to every libuv
+---    timer, here, and to GLib's next timer in the input reader
+---    (evdev_reader.wait_any_readable). A preview due in 30 ms used to be drawn
+---    up to 8 ms later, behind the sleep that had just started.
 --- 4. Only input counts as activity. A socket or a child's exit ends the wait
 ---    each time by itself; counting them kept an idle machine awake, since a
 ---    background flush or a sampler completes every few seconds.
@@ -39,7 +41,8 @@ end
 
 --- Creates the policy of one loop.
 --- @param options table { luv = the libuv binding or nil, now_ms = function,
----   short_ms, quiet_after_ms, quiet_ms = numbers (constants.toml [adapters]) }
+---   short_ms, quiet_after_ms, quiet_ms = numbers (constants.toml [adapters]),
+---   next_after_ms = function(longest)|nil the scheduler's next one-shot deadline }
 --- @return table policy
 function M.new(options)
 	local policy = {}
@@ -58,9 +61,15 @@ function M.new(options)
 	function policy.next_ms(cadence_needed, deferred)
 		local now = options.now_ms()
 		last_input_ms = last_input_ms or now
-		if cadence_needed or now - last_input_ms < options.quiet_after_ms then return options.short_ms end
-		local wait = next_timer_ms(options.luv, options.quiet_ms)
-		if wait == nil then return options.short_ms end
+		local wait
+		if cadence_needed or now - last_input_ms < options.quiet_after_ms then
+			-- Only the one-shot deadlines: walking every libuv handle at each short
+			-- wait would cost more than the waits it shortens.
+			wait = options.next_after_ms and options.next_after_ms(options.short_ms) or options.short_ms
+		else
+			wait = next_timer_ms(options.luv, options.quiet_ms)
+			if wait == nil then return options.short_ms end
+		end
 		for _, entry in ipairs(deferred) do wait = math.min(wait, entry.due_ms - now) end
 		return math.max(0, math.ceil(wait))
 	end

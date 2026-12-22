@@ -113,6 +113,7 @@ local Monotonic = require("core.logger.engine.monotonic")
 local Perf = require("core.logger.engine.perf_counters")
 local PhaseStats = require("metrics.engine.perf.phase_stats")
 local _wait_policy = IdleWait.new({ luv = luv, now_ms = function() return Monotonic.now_ms() end,
+	next_after_ms = luv and require("core.events.timer_scheduler").next_after_ms or nil,
 	short_ms = Timings.ms("adapters", "idle_wait_ms"),
 	quiet_after_ms = Timings.ms("adapters", "idle_quiet_after_ms"),
 	quiet_ms = Timings.ms("adapters", "idle_quiet_wait_ms") })
