@@ -2732,6 +2732,40 @@
 				"metrics_encrypt_enabled"
 			],
 			"disabled_when": [
+				"keystats_enabled",
+				"metrics_vault_absent"
+			],
+			"disabled_reason_key": "menu.metrics.encrypt_vault_reason"
+		},
+		{
+			"type": "command",
+			"id": "vault_show_code",
+			"i18n": "menu.metrics.vault_show_code",
+			"disabled_when": [
+				"keystats_enabled"
+			]
+		},
+		{
+			"type": "command",
+			"id": "vault_transfer",
+			"i18n": "menu.metrics.vault_transfer",
+			"disabled_when": [
+				"keystats_enabled"
+			]
+		},
+		{
+			"type": "command",
+			"id": "vault_import",
+			"i18n": "menu.metrics.vault_import",
+			"disabled_when": [
+				"keystats_enabled"
+			]
+		},
+		{
+			"type": "command",
+			"id": "metrics_backup",
+			"i18n": "menu.metrics.backup_to",
+			"disabled_when": [
 				"keystats_enabled"
 			]
 		},

@@ -35,7 +35,7 @@ local Plan = require("metrics.engine.privacy.text_migration_core")
 local SqliteLiteral = require("core.fs.engine.sqlite.literal")
 
 --- Bytes read per block.
-M.READ_BYTES = 64 * 1024
+M.READ_BYTES = require("core.timing.engine.timings").count("limits", "ledger_rewrite_block_bytes")
 
 local INSERT_PREFIX = "^INSERT OR IGNORE INTO ([%w_]+)%s*%("
 

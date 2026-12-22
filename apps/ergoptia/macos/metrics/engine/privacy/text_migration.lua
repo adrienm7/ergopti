@@ -80,7 +80,7 @@ local SLICE_BUDGET_MS = 15
 
 --- Ledger bytes copied between two saved resume points: each one is a durable
 --- commit, and a restart only repeats the copy since the last.
-local REWRITE_CHECKPOINT_BYTES = 4 * 1024 * 1024
+local REWRITE_CHECKPOINT_BYTES = require("core.timing.engine.timings").count("limits", "ledger_rewrite_checkpoint_bytes")
 
 
 
@@ -135,7 +135,7 @@ end
 -- ==================================
 -- ==================================
 
-local function now_ms() return hs.timer.absoluteTime() / 1e6 end
+local function now_ms() return Scheduler.now_ns() / 1e6 end
 
 -- The copy in flight: { vault_id, file, rewrite, saved } or nil.
 local _copy = nil
@@ -220,5 +220,15 @@ local module, err = Driver.new({
 	device_id = function() return SqliteWriter.get_device_id() end,
 })
 assert(module, err)
+
+--- Whether no stored row of this Mac is left outside the open vault, in the
+--- cache and in data.sql alike.
+--- @return boolean
+function module.is_ledger_sealed()
+	local keyring = require("metrics.engine.privacy.vault").keyring()
+	if not keyring or SqliteWriter.get_db() == nil then return false end
+	local _, vault_id = keyring.active()
+	return vault_id ~= nil and SqliteWriter.get_meta(LEDGER_VAULT_META) == vault_id
+end
 
 return module

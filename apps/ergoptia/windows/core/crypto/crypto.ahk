@@ -201,14 +201,15 @@ CryptoPbkdf2Sha256(passPtr, passLen, saltPtr, saltLen, iterations, dkLen) {
 		}
 }
 
-; Runs AES-256-CBC with PKCS7 padding.
+; Runs AES-256-CBC, with PKCS7 padding unless Padding is false.
 ; @param keyBuf  Buffer 32 bytes.
 ; @param ivBuf   Buffer 16 bytes (not modified: a private copy is used).
 ; @param dataPtr Ptr    Input bytes.
 ; @param dataLen UInt   Input length.
 ; @param encrypt Bool   True to encrypt, false to decrypt.
+; @param padding Bool   False for a slice of a longer message: whole blocks only.
 ; @return Buffer|"" Output bytes with a .UsedSize field, or "" on failure.
-CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt) {
+CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt, padding := true) {
 		hAlg := 0, hKey := 0
 		try {
 				if (DllCall("bcrypt\BCryptOpenAlgorithmProvider", "Ptr*", &hAlg,
@@ -233,6 +234,7 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt) {
 						throw Error("BCryptGenerateSymmetricKey failed")
 
 				fn := encrypt ? "BCryptEncrypt" : "BCryptDecrypt"
+				paddingFlag := padding ? CRYPTO_BCRYPT_BLOCK_PADDING : 0
 				; An empty plaintext still seals one padding block, but CNG refuses a
 				; NULL input address even for zero bytes; an empty Buffer has none.
 				if (dataLen == 0) {
@@ -248,7 +250,7 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt) {
 				outLen := 0
 				if (DllCall("bcrypt\" . fn, "Ptr", hKey, "Ptr", dataPtr, "UInt", dataLen,
 						"Ptr", 0, "Ptr", ivWork.Ptr, "UInt", ivBuf.Size,
-						"Ptr", 0, "UInt", 0, "UInt*", &outLen, "UInt", CRYPTO_BCRYPT_BLOCK_PADDING, "UInt") != 0)
+						"Ptr", 0, "UInt", 0, "UInt*", &outLen, "UInt", paddingFlag, "UInt") != 0)
 						throw Error(fn . " sizing failed")
 
 				out := Buffer(outLen, 0)
@@ -256,7 +258,7 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt) {
 				result := 0
 				if (DllCall("bcrypt\" . fn, "Ptr", hKey, "Ptr", dataPtr, "UInt", dataLen,
 						"Ptr", 0, "Ptr", ivWork.Ptr, "UInt", ivBuf.Size,
-						"Ptr", out.Ptr, "UInt", outLen, "UInt*", &result, "UInt", CRYPTO_BCRYPT_BLOCK_PADDING, "UInt") != 0)
+						"Ptr", out.Ptr, "UInt", outLen, "UInt*", &result, "UInt", paddingFlag, "UInt") != 0)
 						throw Error(fn . " failed")
 
 				out.UsedSize := result
@@ -384,6 +386,40 @@ CryptoSha256Digest(Data) {
 			throw Error("hash refused")
 		return Digest
 	} finally {
+		if HashAlg
+			DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", HashAlg, "UInt", 0, "UInt")
+	}
+}
+
+; The SHA-256 digest of a file's bytes from one position to its end, in slices:
+; a statistics transfer can be larger than what a Buffer should hold.
+; @param {String} Path The file.
+; @param {Integer} Start Position of the first byte.
+; @param {Integer} SliceBytes Bytes read at a time.
+; @return {Buffer} 32 bytes; throws when the file or CNG refuses.
+CryptoSha256File(Path, Start, SliceBytes) {
+	HashAlg := 0, Hash := 0, Handle := FileOpen(Path, "r")
+	if !IsObject(Handle)
+		throw OSError(A_LastError, -1, "cannot open '" . Path . "'")
+	try {
+		if DllCall("bcrypt\BCryptOpenAlgorithmProvider", "Ptr*", &HashAlg, "Str", CRYPTO_BCRYPT_SHA256_ALG,
+				"Ptr", 0, "UInt", 0, "UInt") != 0
+			|| DllCall("bcrypt\BCryptCreateHash", "Ptr", HashAlg, "Ptr*", &Hash, "Ptr", 0, "UInt", 0, "Ptr", 0,
+				"UInt", 0, "UInt", 0, "UInt") != 0
+			throw Error("hash refused")
+		Slice := Buffer(SliceBytes)
+		Handle.Pos := Start
+		while Count := Handle.RawRead(Slice, SliceBytes)
+			if DllCall("bcrypt\BCryptHashData", "Ptr", Hash, "Ptr", Slice, "UInt", Count, "UInt", 0, "UInt") != 0
+				throw Error("hash refused")
+		Digest := Buffer(32, 0)
+		if DllCall("bcrypt\BCryptFinishHash", "Ptr", Hash, "Ptr", Digest, "UInt", Digest.Size, "UInt", 0, "UInt") != 0
+			throw Error("hash refused")
+		return Digest
+	} finally {
+		Handle.Close()
+		if Hash
+			DllCall("bcrypt\BCryptDestroyHash", "Ptr", Hash, "UInt")
 		if HashAlg
 			DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", HashAlg, "UInt", 0, "UInt")
 	}

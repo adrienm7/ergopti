@@ -969,8 +969,7 @@ function M.apply_typing_updates(device_id, updates)
 		return false
 	end
 
-	-- An UPDATE alone would leave the old text readable in the cache's free space
-	if _db:exec("PRAGMA secure_delete = ON;") ~= sqlite3.OK then
+	if _db:exec(Migration.SECURE_DELETE_SQL) ~= sqlite3.OK then
 		Logger.warn(LOG, "The cache cannot overwrite replaced text: %s.", tostring(_db:errmsg()))
 	end
 	if _db:exec("BEGIN TRANSACTION;") ~= sqlite3.OK then

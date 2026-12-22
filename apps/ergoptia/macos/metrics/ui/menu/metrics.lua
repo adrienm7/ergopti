@@ -335,6 +335,7 @@ function M.build(ctx)
 		-- the tick through these instead of the handler setting it.
 		metrics_menubar_wpm    = function() return state.keystats_menubar_wpm end,
 		metrics_menubar_colors = function() return state.keystats_menubar_colors end,
+		metrics_vault_absent = function() return require("metrics.adapters.transfer_host").vault_absent() end,
 		metrics_encrypt_enabled = function() return require("metrics.engine.privacy.text_cipher").is_enabled() == true end,
 	}
 
@@ -733,10 +734,18 @@ function M.build(ctx)
 	}
 	local wpm_menubar_port = { toggle = cmd_wpm_menubar, toggle_colors = cmd_menubar_colors }
 	local filter_port = { private = cmd_filter_private, secure = cmd_filter_secure, sysauth = cmd_filter_sysauth }
+	--- One vault row: the service is built when a row is used, not with the menu.
+	local TransferHost = require("metrics.adapters.transfer_host")
+	TransferHost.set_on_changed(updateMenu)
+	local function vault(name)
+		return function() TransferHost.service().commands[name]() end
+	end
 	render_ctx.commands = require("metrics.engine.view.menu_commands").build({
 		collection = { toggle = toggle_metrics },
 		scope = { restore = restore_metrics_scope },
 		encryption = { toggle = cmd_encryption },
+		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
+			backup = vault("backup") },
 		filters = filter_port,
 		windows = { typing = cmd_show_typing, apps = cmd_show_apps },
 		wpm_widget = wpm_widget_port,

@@ -80,6 +80,10 @@ M.SEALED_TABLES = {
 	[M.TABLE] = { columns = M.COLUMNS, cleared = { M.RICH_TEXT_COLUMN } },
 }
 
+--- Makes SQLite overwrite the bytes a rewrite replaces: an UPDATE alone would
+--- leave the old text readable in the database file's free space.
+M.SECURE_DELETE_SQL = "PRAGMA secure_delete = ON;"
+
 --- The directions a migration can run in. A vault pass (vault_keyring.lua) seals
 --- every clear or version 1 value under the vault's folder key; once a vault
 --- exists it is the only one, since the vault stays on.

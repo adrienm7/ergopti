@@ -17,8 +17,6 @@ local LOG = "core.fs.adapters.ledger_append"
 local Logger = require("core.logger.engine.logger")
 local busy, lock_debt, publication_debt = false, nil, nil
 local JOURNAL_SUFFIX = ".append-journal.json"
--- Last bytes of a replaced ledger that its settled journal names.
-local REPLACEMENT_TAIL_BYTES = 256
 
 --- Retries only already-owned native release capabilities.
 --- @return boolean settled
@@ -363,7 +361,8 @@ function M.replace(path, stage, source_size, stage_size)
 			outcome = "wait"
 			return true
 		end
-		local count = math.min(stage_size, REPLACEMENT_TAIL_BYTES)
+		local tail_bytes = require("core.timing.engine.timings").count("limits", "ledger_rewrite_tail_bytes")
+		local count = math.min(stage_size, tail_bytes)
 		local file = io.open(stage, "rb")
 		local last = file and file:seek("set", stage_size - count) and file:read(count)
 		if file then file:close() end

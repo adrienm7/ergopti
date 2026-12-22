@@ -14,4 +14,5 @@ local vectors = assert(Json.decode(handle:read("*a")), "the vault vectors must d
 handle:close()
 
 require("tests.lua.metrics.vault_codec_contract").register(helpers,
-	{ vectors = vectors, aes = require("core.crypto.aes_cbc") })
+	{ vectors = vectors, aes = require("core.crypto.aes_cbc"),
+		decode_base64 = require("core.crypto.aes_cbc").decode_base64 })

@@ -1003,6 +1003,9 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 #Include privacy/vault.ahk
 #Include privacy/text_cipher.ahk
 #Include privacy/text_migration.ahk
+#Include ../adapters/transfer_files.ahk
+#Include transfer/transfer.ahk
+#Include transfer/backup.ahk
 #Include journal/sql.ahk
 
 
@@ -1020,6 +1023,7 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 #Include journal/rollover.ahk
 
 KL_MidnightCheck() {
+    global _ConfigDir
     if A_IsSuspended
         return
     if (Keystats.today_log_date != "" && Keystats.today_log_date != KL_Today()) {
@@ -1028,6 +1032,7 @@ KL_MidnightCheck() {
         KL_Hook_SplitContextAtMidnight(Keystats.today_log_date)
         KL_DayRollover()
     }
+    KL_Backup_Daily(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
 }
 
 
