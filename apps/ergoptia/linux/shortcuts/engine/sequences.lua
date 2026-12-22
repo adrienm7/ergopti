@@ -202,9 +202,8 @@ function M.on_physical(code, value)
 		return
 	end
 	if value ~= KEY_DOWN and value ~= KEY_UP then return end
-	if has_tap_action(code) then return end
 	if value == KEY_UP and not deps.active() then return end
-	session:modifier(role, value == KEY_DOWN, { app = deps.app })
+	session:modifier(role, value == KEY_DOWN, { app = deps.app, claimed = has_tap_action(code) })
 end
 
 --- Test seam: the running session.

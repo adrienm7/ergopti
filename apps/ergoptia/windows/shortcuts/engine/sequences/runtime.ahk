@@ -551,6 +551,13 @@ _ShortcutSequencesOnWatchUp(Watcher, VK, SC) {
 	Lone := Runtime["modifier_clean"] && A_TickCount - Runtime["modifier_at"] <= Runtime["options"]["modifier_tap_max_ms"]
 	Runtime["modifier_down"] := ""
 	Runtime["modifier_clean"] := false
-	if Lone && !_ShortcutSequencesTapHoldTaps(Name)
+	if !Lone
+		return
+	; A tap the tap-hold engine claims already did something: never a step, and
+	; it ends a run of taps like any other key.
+	if _ShortcutSequencesTapHoldTaps(Name) {
+		if Runtime["engine"].Counter.Id != ""
+			_ShortcutSequencesApply(Runtime, Runtime["engine"].Interrupt())
+	} else
 		_ShortcutSequencesApply(Runtime, Runtime["engine"].Press(Role, A_TickCount, _ShortcutSequencesApp()))
 }
