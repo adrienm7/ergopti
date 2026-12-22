@@ -37,7 +37,7 @@ body {
 /* ========================================= */
 /* ========================================= */
 
-#sidebar {
+.sidebar {
 	background: var(--theme-hue-111113);
 	border-inline-end: 0.0625rem solid var(--theme-gray5-dark);
 	display: flex;
@@ -48,13 +48,13 @@ body {
 	width: 13.75rem;
 }
 
-#sidebar-header {
+.sidebar-header {
 	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
 	flex-shrink: 0;
 	padding: 0.875rem 0.75rem 0.625rem;
 }
 
-#channel-toggle {
+.channel-toggle {
 	display: flex;
 	/* The channels wrap rather than overflow the sidebar under a larger text
 	   or a wider spacing (WCAG 1.4.12). */
@@ -89,7 +89,7 @@ body {
 	color: var(--theme-hue-a8d8ff);
 }
 
-#release-list {
+.release-list {
 	flex: 1;
 	list-style: none;
 	overflow-y: auto;
@@ -98,10 +98,10 @@ body {
 	scrollbar-width: thin;
 }
 
-#release-list::-webkit-scrollbar {
+.release-list::-webkit-scrollbar {
 	width: 0.25rem;
 }
-#release-list::-webkit-scrollbar-thumb {
+.release-list::-webkit-scrollbar-thumb {
 	background: var(--theme-gray4-dark);
 	border-radius: 0.125rem;
 }
@@ -196,7 +196,7 @@ body {
 /* ============================================= */
 /* ============================================= */
 
-#content {
+.content {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
@@ -205,7 +205,7 @@ body {
 }
 
 /* Shown while the page lists a channel the user does not receive updates from. */
-#subscribe-banner {
+.subscribe-banner {
 	align-items: center;
 	background: rgba(10, 132, 255, 0.08);
 	border-bottom: 0.0625rem solid rgba(10, 132, 255, 0.3);
@@ -217,19 +217,19 @@ body {
 	padding: 0.5rem 1.25rem;
 }
 
-#subscribe-text,
-#subscribe-confirm-text {
+.subscribe-text,
+.subscribe-confirm-text {
 	flex: 1;
 	min-width: 0;
 }
 
-#subscribe-confirm {
+.subscribe-confirm {
 	align-items: center;
 	flex-basis: 100%;
 	gap: 0.5rem;
 }
 
-#subscribe-banner button {
+.subscribe-banner button {
 	background: rgba(10, 132, 255, 0.18);
 	border: 0.0625rem solid rgba(10, 132, 255, 0.55);
 	border-radius: 0.375rem;
@@ -241,16 +241,16 @@ body {
 	white-space: nowrap;
 }
 
-#subscribe-banner button:hover {
+.subscribe-banner button:hover {
 	background: rgba(10, 132, 255, 0.28);
 }
 
-#subscribe-banner button:disabled {
+.subscribe-banner button:disabled {
 	cursor: default;
 	opacity: 0.5;
 }
 
-#content-header {
+.content-header {
 	align-items: center;
 	background: var(--theme-gray6-dark);
 	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
@@ -263,7 +263,7 @@ body {
 	padding: 0.75rem 1.25rem;
 }
 
-#release-tag {
+.release-tag {
 	color: var(--theme-white);
 	flex: 1;
 	font-family: 'SF Mono', 'Fira Mono', monospace;
@@ -271,12 +271,12 @@ body {
 	font-weight: 700;
 }
 
-#release-meta {
+.release-meta {
 	color: var(--theme-hue-c8c8cc);
 	font-size: 0.75rem;
 }
 
-#btn-github {
+.btn-github {
 	background: rgba(48, 209, 88, 0.1);
 	border: 0.0625rem solid rgba(48, 209, 88, 0.4);
 	border-radius: 0.4375rem;
@@ -291,12 +291,12 @@ body {
 	-webkit-app-region: no-drag;
 }
 
-#btn-github:hover {
+.btn-github:hover {
 	background: rgba(48, 209, 88, 0.2);
 }
 
 /* Installs the selected release in one click; the host backs up first. */
-#btn-install {
+.btn-install {
 	background: rgba(10, 132, 255, 0.14);
 	border: 0.0625rem solid rgba(10, 132, 255, 0.5);
 	border-radius: 0.4375rem;
@@ -311,16 +311,16 @@ body {
 	-webkit-app-region: no-drag;
 }
 
-#btn-install:hover {
+.btn-install:hover {
 	background: rgba(10, 132, 255, 0.24);
 }
 
-#btn-install:disabled {
+.btn-install:disabled {
 	cursor: default;
 	opacity: 0.45;
 }
 
-#install-note {
+.install-note {
 	background: var(--theme-gray6-dark);
 	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
 	color: var(--theme-gray);
@@ -329,8 +329,8 @@ body {
 	padding: 0.375rem 1.25rem;
 }
 
-#install-panel,
-#restore-banner {
+.install-panel,
+.restore-banner {
 	align-items: center;
 	background: rgba(10, 132, 255, 0.08);
 	border-bottom: 0.0625rem solid rgba(10, 132, 255, 0.3);
@@ -342,33 +342,33 @@ body {
 	padding: 0.5rem 1.25rem;
 }
 
-#install-panel.failed,
-#restore-banner.failed {
+.install-panel.failed,
+.restore-banner.failed {
 	background: rgba(255, 69, 58, 0.08);
 	border-bottom-color: rgba(255, 69, 58, 0.4);
 }
 
-#install-text,
-#restore-text {
+.install-text,
+.restore-text {
 	flex: 1;
 	min-width: 0;
 	white-space: pre-line;
 }
 
 /* The install download's bar takes its own line under the status text. */
-#install-bar {
+.install-bar {
 	flex-basis: 100%;
 	height: 0.375rem;
 }
 
-#install-bar[hidden] {
+.install-bar[hidden] {
 	display: none;
 }
 
-#install-failure-actions button,
-#btn-install-retry,
-#btn-install-restart,
-#btn-restore {
+.install-failure-actions button,
+.btn-install-retry,
+.btn-install-restart,
+.btn-restore {
 	background: rgba(10, 132, 255, 0.18);
 	border: 0.0625rem solid rgba(10, 132, 255, 0.55);
 	border-radius: 0.375rem;
@@ -380,20 +380,20 @@ body {
 	white-space: nowrap;
 }
 
-#install-failure-actions button:hover,
-#btn-install-retry:hover,
-#btn-install-restart:hover,
-#btn-restore:hover {
+.install-failure-actions button:hover,
+.btn-install-retry:hover,
+.btn-install-restart:hover,
+.btn-restore:hover {
 	background: rgba(10, 132, 255, 0.28);
 }
 
-#btn-install-restart:disabled,
-#btn-restore:disabled {
+.btn-install-restart:disabled,
+.btn-restore:disabled {
 	cursor: default;
 	opacity: 0.5;
 }
 
-#release-body {
+.release-body {
 	flex: 1;
 	overflow-wrap: anywhere;
 	overflow-y: auto;
@@ -402,10 +402,10 @@ body {
 	scrollbar-width: thin;
 }
 
-#release-body::-webkit-scrollbar {
+.release-body::-webkit-scrollbar {
 	width: 0.3125rem;
 }
-#release-body::-webkit-scrollbar-thumb {
+.release-body::-webkit-scrollbar-thumb {
 	background: var(--theme-gray4-dark);
 	border-radius: 0.1875rem;
 }
@@ -416,58 +416,58 @@ body {
 
 /* A rendered heading's tag is the level it is read at (markdown.js, topLevel);
    its class md-h1 to md-h6 is its Markdown level, which its look follows. */
-#release-body .md-h1,
-#release-body .md-h2,
-#release-body .md-h3,
-#release-body .md-h4,
-#release-body .md-h5,
-#release-body .md-h6 {
+.release-body .md-h1,
+.release-body .md-h2,
+.release-body .md-h3,
+.release-body .md-h4,
+.release-body .md-h5,
+.release-body .md-h6 {
 	color: var(--theme-white);
 	font-weight: 600;
 	line-height: 1.3;
 	margin: 1.25rem 0 0.5rem;
 }
 
-#release-body .md-h1 {
+.release-body .md-h1 {
 	font-size: 1.25rem;
 	margin-top: 0;
 }
-#release-body .md-h2 {
+.release-body .md-h2 {
 	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
 	font-size: 1rem;
 	padding-bottom: 0.375rem;
 }
-#release-body .md-h3 {
+.release-body .md-h3 {
 	color: var(--theme-hue-d0d0d4);
 	font-size: 0.875rem;
 }
-#release-body .md-h4,
-#release-body .md-h5,
-#release-body .md-h6 {
+.release-body .md-h4,
+.release-body .md-h5,
+.release-body .md-h6 {
 	color: var(--theme-grey-ccc);
 	font-size: 0.8125rem;
 }
 
-#release-body p {
+.release-body p {
 	color: var(--theme-hue-c8c8cc);
 	font-size: 0.8125rem;
 	line-height: 1.7;
 	margin-bottom: 0.625rem;
 }
 
-#release-body ul,
-#release-body ol {
+.release-body ul,
+.release-body ol {
 	color: var(--theme-hue-c8c8cc);
 	font-size: 0.8125rem;
 	line-height: 1.7;
 	margin: 0.375rem 0 0.75rem 1.25rem;
 }
 
-#release-body li {
+.release-body li {
 	margin-bottom: 0.25rem;
 }
 
-#release-body code {
+.release-body code {
 	background: var(--theme-gray5-dark);
 	border-radius: 0.25rem;
 	color: var(--theme-hue-d9b3f7);
@@ -476,7 +476,7 @@ body {
 	padding: 0.0625rem 0.3125rem;
 }
 
-#release-body pre {
+.release-body pre {
 	background: var(--theme-hue-111113);
 	border: 0.0625rem solid var(--theme-gray5-dark);
 	border-radius: 0.5rem;
@@ -485,14 +485,14 @@ body {
 	padding: 0.875rem 1rem;
 }
 
-#release-body pre code {
+.release-body pre code {
 	background: none;
 	color: var(--theme-hue-c8c8cc);
 	font-size: 0.75rem;
 	padding: 0;
 }
 
-#release-body blockquote {
+.release-body blockquote {
 	border-inline-start: 0.1875rem solid var(--theme-hue-4da6ff);
 	color: var(--theme-grey-888);
 	font-size: 0.8125rem;
@@ -501,7 +501,7 @@ body {
 	padding: 0.375rem 0.875rem;
 }
 
-#release-body hr {
+.release-body hr {
 	border: none;
 	border-top: 0.0625rem solid var(--theme-gray5-dark);
 	margin: 1.125rem 0;
@@ -509,48 +509,48 @@ body {
 
 /* Underlined at rest: a link inside a sentence must not differ from the text
    by its colour alone (WCAG 1.4.1). */
-#release-body a {
+.release-body a {
 	color: var(--theme-hue-a8d8ff);
 	cursor: pointer;
 	text-decoration: underline;
 }
 
-#release-body li > ul,
-#release-body li > ol {
+.release-body li > ul,
+.release-body li > ol {
 	margin-bottom: 0.25rem;
 	margin-top: 0.25rem;
 }
 
-#release-body .task-list-item {
+.release-body .task-list-item {
 	list-style: none;
 }
 
-#release-body del {
+.release-body del {
 	color: var(--theme-grey-888);
 }
 
-#release-body a:hover {
+.release-body a:hover {
 	text-decoration-thickness: 0.125rem;
 }
 
-#release-body strong {
+.release-body strong {
 	color: var(--theme-grey-e8e8ea);
 	font-weight: 600;
 }
 
-#release-body em {
+.release-body em {
 	color: var(--theme-grey-bbb);
 }
 
-#release-body table {
+.release-body table {
 	border-collapse: collapse;
 	font-size: 0.8125rem;
 	margin: 0.75rem 0;
 	width: 100%;
 }
 
-#release-body th,
-#release-body td {
+.release-body th,
+.release-body td {
 	border: 0.0625rem solid var(--theme-gray5-dark);
 	padding: 0.4375rem 0.75rem;
 	text-align: start;
@@ -558,18 +558,18 @@ body {
 
 /* A link alone in its cell (a download) is no link inside a sentence: it
    takes the 44 px target of theme.css, its text centred in it. */
-#release-body td > a:only-child {
+td > a:only-child {
 	align-items: center;
 	display: inline-flex;
 }
 
-#release-body th {
+.release-body th {
 	background: var(--theme-hue-111113);
 	color: var(--theme-grey-ccc);
 	font-weight: 600;
 }
 
-#release-body td {
+.release-body td {
 	color: var(--theme-hue-c8c8cc);
 }
 
@@ -584,11 +584,11 @@ body {
 /* ===== 3.2) Release Sections ====== */
 /* ================================= */
 
-#release-body .release-section {
+.release-body .release-section {
 	margin-bottom: 1.125rem;
 }
 
-#release-body .release-section > summary {
+.release-body .release-section > summary {
 	border-bottom: 0.0625rem solid var(--theme-gray5-dark);
 	color: var(--theme-white);
 	cursor: pointer;
@@ -598,25 +598,25 @@ body {
 	padding-bottom: 0.375rem;
 }
 
-#release-body .release-section-body > :first-child {
+.release-section-body > :first-child {
 	margin-top: 0;
 }
 
-#release-body .release-footer {
+.release-body .release-footer {
 	color: var(--theme-grey-666);
 	font-size: 0.75rem;
 }
 
-#release-body .release-footer p {
+.release-body .release-footer p {
 	color: var(--theme-grey-666);
 	font-size: 0.75rem;
 }
 
-#release-body details:not(.release-section) {
+.release-body details:not(.release-section) {
 	margin: 0.625rem 0;
 }
 
-#release-body details:not(.release-section) > summary {
+.release-body details > summary {
 	color: var(--theme-hue-d0d0d4);
 	cursor: pointer;
 	font-size: 0.8125rem;
@@ -630,8 +630,8 @@ body {
 /* ========================================= */
 /* ========================================= */
 
-#loading-overlay,
-#error-overlay {
+.loading-overlay,
+.error-overlay {
 	align-items: center;
 	background: var(--theme-gray6-dark);
 	bottom: 0;
@@ -646,15 +646,15 @@ body {
 	z-index: 100;
 }
 
-#loading-overlay {
+.loading-overlay {
 	display: flex;
 }
-#error-overlay {
+.error-overlay {
 	display: none;
 }
 
 /* An indeterminate progress element drawn as a spinning ring. */
-#loading-spinner {
+.loading-spinner {
 	animation: spin 0.9s linear infinite;
 	appearance: none;
 	background: transparent;
@@ -665,8 +665,8 @@ body {
 	width: 2rem;
 }
 
-#loading-spinner::-webkit-progress-bar,
-#loading-spinner::-webkit-progress-value {
+.loading-spinner::-webkit-progress-bar,
+.loading-spinner::-webkit-progress-value {
 	background: transparent;
 }
 
@@ -676,16 +676,16 @@ body {
 	}
 }
 
-#loading-text {
+.loading-text {
 	color: var(--theme-grey-666);
 	font-size: 0.8125rem;
 }
 
-#error-icon {
+.error-icon {
 	font-size: 2rem;
 }
 
-#error-text {
+.error-text {
 	color: var(--theme-grey-ccc);
 	font-size: 0.8125rem;
 	line-height: 1.6;
@@ -694,13 +694,13 @@ body {
 	white-space: pre-line;
 }
 
-#error-actions {
+.error-actions {
 	display: flex;
 	gap: 0.625rem;
 }
 
-#btn-retry,
-#btn-releases-page {
+.btn-retry,
+.btn-releases-page {
 	background: rgba(10, 132, 255, 0.12);
 	border: 0.0625rem solid rgba(10, 132, 255, 0.45);
 	border-radius: 0.4375rem;
@@ -711,12 +711,12 @@ body {
 	padding: 0.375rem 1rem;
 }
 
-#btn-retry:hover,
-#btn-releases-page:hover {
+.btn-retry:hover,
+.btn-releases-page:hover {
 	background: rgba(10, 132, 255, 0.22);
 }
 
-#install-failure-actions {
+.install-failure-actions {
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 0.5rem;
@@ -745,7 +745,7 @@ body {
 		flex-direction: column;
 	}
 
-	#sidebar {
+	.sidebar {
 		border-block-end: 0.0625rem solid var(--theme-gray5-dark);
 		border-inline-end: none;
 		max-height: 35vh;
@@ -753,26 +753,26 @@ body {
 		width: auto;
 	}
 
-	#content {
+	.content {
 		overflow: visible;
 	}
 
-	#release-tag,
-	#install-text,
-	#restore-text {
+	.release-tag,
+	.install-text,
+	.restore-text {
 		overflow-wrap: anywhere;
 	}
 
 	/* The page now scrolls: the overlays cover the window, not the page. */
-	#loading-overlay,
-	#error-overlay {
+	.loading-overlay,
+	.error-overlay {
 		position: fixed;
 	}
 
-	#content-header button,
-	#restore-banner button,
-	#subscribe-banner button,
-	#install-panel button {
+	.content-header button,
+	.restore-banner button,
+	.subscribe-banner button,
+	.install-panel button {
 		white-space: normal;
 	}
 }
