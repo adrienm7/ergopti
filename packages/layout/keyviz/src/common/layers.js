@@ -69,11 +69,15 @@ function layerOf(modifiers) {
  * @returns {boolean}
  */
 export function layerStateAvailable(model, state, overlays = {}) {
-	if (state.deadKey !== null && !Object.hasOwn(model.deadKeys, state.deadKey)) return false;
+	if (
+		state.deadKey !== null &&
+		!Object.prototype.hasOwnProperty.call(model.deadKeys, state.deadKey)
+	)
+		return false;
 	if (VIEWS.includes(state.layer)) return true;
-	if (state.layer === 'layer' || Object.hasOwn(overlays, state.layer))
-		return state.deadKey === null && Object.hasOwn(overlays, state.layer);
-	return Object.hasOwn(model.combinations, state.layer);
+	if (state.layer === 'layer' || Object.prototype.hasOwnProperty.call(overlays, state.layer))
+		return state.deadKey === null && Object.prototype.hasOwnProperty.call(overlays, state.layer);
+	return Object.prototype.hasOwnProperty.call(model.combinations, state.layer);
 }
 
 /**
@@ -129,7 +133,7 @@ export function layerStateOptions(state, overlays = {}) {
 		deadKey: state.deadKey,
 		layerState: state
 	};
-	if (state.layer === 'layer' || Object.hasOwn(overlays, state.layer))
+	if (state.layer === 'layer' || Object.prototype.hasOwnProperty.call(overlays, state.layer))
 		options.overlay = overlays[state.layer] ?? undefined;
 	else if (state.layer === 'base') options.single = 'base';
 	else if (state.layer !== 'all') options.single = state.layer;
