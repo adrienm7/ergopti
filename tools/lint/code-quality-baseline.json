@@ -2,11 +2,11 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4219,
-		"total": 18690,
+		"total": 18686,
 		"complex_function": 3190,
 		"long_function": 5070,
-		"dead_export": 911,
-		"duplicate_block": 3430,
+		"dead_export": 909,
+		"duplicate_block": 3428,
 		"long_file": 5836,
 		"import_cycle": 253
 	},
@@ -1608,7 +1608,7 @@
 		},
 		"apps/ergoptia/linux/core/lifecycle/engine/driver_control.lua": {
 			"complex_function": 2,
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/linux/core/lifecycle/engine/installation.lua": {
 			"import_cycle": 1
@@ -5830,7 +5830,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/macos/core/lifecycle/engine/driver_control.lua": {
-			"duplicate_block": 3
+			"duplicate_block": 2
 		},
 		"apps/ergoptia/macos/core/lifecycle/engine/launcher_environment.lua": {
 			"complex_function": 1
@@ -12476,7 +12476,6 @@
 		},
 		"packages/services/ai/src/common/engine/api/access_tokens.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/api/base_url.lua": {
@@ -13012,7 +13011,7 @@
 			"long_function": 1
 		},
 		"packages/services/metrics/src/common/privacy/text_crypto.lua": {
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"packages/services/metrics/src/common/privacy/text_migration_core.lua": {
 			"dead_export": 3
