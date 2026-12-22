@@ -76,6 +76,12 @@ const INTERNAL_MODULES = Object.freeze({
 	i18n: 'The internal translation tables of every surface; nothing to choose instead.',
 	'hotstrings-web':
 		'The browser adapter of the hotstrings engine; packages/features/hotstrings compares.',
+	emulator:
+		'The website demo that joins the web adapters; the modules it emulates and the app compare.',
+	'keyboard-web':
+		'The browser adapter of CapsWord, the navigation layer and the repeat keys; apps/ergoptia compares.',
+	'tap-hold':
+		'The tap-hold decisions of the drivers and the browser; apps/ergoptia compares with the remappers.',
 	'ergotype-engine': 'The engine of the Ergotype app; apps/ergotype compares.',
 	video: 'The promotional video sources; no user installs them.'
 });
