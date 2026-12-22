@@ -8,6 +8,9 @@
 		"keymaps"
 	],
 	"editor.formatOnSave": false,
+	"json.schemas": [
+		{ "fileMatch": ["competitors.json"], "url": "./manifest/competitors.schema.json" }
+	],
 	"files.eol": "\n",
 	"prettier.prettierPath": "./node_modules/prettier",
 	"prettier.resolveGlobalModules": false,

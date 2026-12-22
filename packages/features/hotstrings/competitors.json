@@ -1,7 +1,5 @@
 {
-	"$schema": "../../../manifest/competitors.schema.json",
 	"schema": 1,
-	"module": "hotstrings",
 	"ergopti": [
 		{
 			"key": "free",
@@ -13,13 +11,13 @@
 			"key": "cross-platform",
 			"support": "yes",
 			"fact": "One hotstring catalogue for Windows, macOS and Linux, with shared vectors every engine replays.",
-			"source": "packages/features/hotstrings/module.json"
+			"source": "{hotstrings}/module.json"
 		},
 		{
 			"key": "autocorrection",
 			"support": "yes",
 			"fact": "A dictionary layer autocorrects and completes words as you type.",
-			"source": "apps/ergoptia/_shared/dictionary"
+			"source": "{ergoptia.shared}/dictionary"
 		}
 	],
 	"competitors": [
@@ -160,8 +158,8 @@
 				}
 			],
 			"differences": [
-				"Circut has no streaks or gamification, no AI, no account and no cloud of its own; Ergoptia ships local AI and typing metrics, so compare honestly on those axes.",
-				"Circut is macOS-only; Ergoptia covers Windows, macOS and Linux."
+				"Circut has no streaks or gamification, no AI, no account and no cloud of its own; {@app} ships local AI and typing metrics, so compare honestly on those axes.",
+				"Circut is macOS-only; {@app} covers Windows, macOS and Linux."
 			]
 		},
 		{

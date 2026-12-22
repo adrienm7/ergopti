@@ -17,7 +17,7 @@
  *    many product sites answer HEAD wrongly.
  * 3. Exit 1 when any link fails, listing each with the files that cite it.
  *
- * USAGE:  node tools/maintainer/check-competitor-links.cjs [--timeout=<seconds>]
+ * USAGE:  node {tools.maintainer}/check-competitor-links.cjs [--timeout=<seconds>]
  * ==============================================================================
  */
 
