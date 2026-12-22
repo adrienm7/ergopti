@@ -1254,7 +1254,8 @@
 					"text": "a"
 				},
 				{
-					"key": "enter"
+					"key": "enter",
+					"line_break": true
 				},
 				{
 					"text": "b"
