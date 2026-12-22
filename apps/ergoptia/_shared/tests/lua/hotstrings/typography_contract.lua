@@ -1,11 +1,11 @@
 --- _shared/tests/lua/hotstrings/typography_contract.lua
 
---- The shared typography rules (hotstrings/engine/typography.lua) answer every
+--- The shared typography rules (hotstrings/engine/dynamic/typography.lua) answer every
 --- vector of _shared/tests/corpus/hotstrings/typography_vectors.json with the
 --- shipped data. The AutoHotkey and TypeScript ports read the same file.
 return function(helpers)
 	local Json = require("core.text.engine.json")
-	local Typography = require("hotstrings.engine.typography")
+	local Typography = require("hotstrings.engine.dynamic.typography")
 	local Replay = require("tests.lua.hotstrings.typography_replay")
 	local NativePath = require("core.fs.engine.native_path")
 	local source = debug.getinfo(1, "S").source:gsub("^@", "")

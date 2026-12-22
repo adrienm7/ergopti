@@ -40,7 +40,7 @@ local Expander   = require("hotstrings.engine.expander.expander")
 local LLMBridge  = require("ai.engine.bridge")
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 local HotstringReminder = require("hotstrings.engine.expander.reminder")
-local TypographyLayer = require("hotstrings.engine.typography.layer")
+local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
@@ -645,11 +645,11 @@ function M.set_reminder_mode(mode)
 	return Reminder.set_mode(mode)
 end
 
---- Publishes the hotstrings.typography settings (hotstrings/engine/typography/layer.lua).
+--- Publishes the hotstrings.typography settings (hotstrings/engine/dynamic/typography/layer.lua).
 --- @param typography table Its leaves; an absent one is its manifest default.
 --- @return boolean committed
 function M.set_typography_settings(typography)
-	return require("hotstrings.engine.typography.typography_settings").publish(typography or {})
+	return require("hotstrings.engine.dynamic.typography.typography_settings").publish(typography or {})
 end
 
 --- Returns whether a mouse click starts a new word.
@@ -1689,11 +1689,11 @@ local function run_trigger_checks()
 	end
 
 	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
-	-- dashes (docs/design/typography.md), never in a field nobody could read.
+	-- dashes (design page typography.md), never in a field nobody could read.
 	if TypographyLayer.is_on() and not is_ignored then
 		if _tc_window_mode or require("hotstrings.engine.expander.language_filter").hotstrings_off() then
 			TypographyLayer.forget()
-		elseif require("hotstrings.engine.typography.typography_output")
+		elseif require("hotstrings.engine.dynamic.typography.typography_output")
 			.try(CoreState, chars, Expander.apply_typography) then
 			return true
 		end

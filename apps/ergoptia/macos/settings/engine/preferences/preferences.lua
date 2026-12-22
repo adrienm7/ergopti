@@ -125,7 +125,7 @@ local KEY_MAP = {
 	dictionary_completion                = { sec = "hotstrings", path = "dictionary", key = LEAF.COMPLETION    },
 	dictionary_languages                 = { sec = "hotstrings", path = "dictionary", key = "languages"        },
 	dictionary_disabled_apps             = { sec = "hotstrings", path = "dictionary", key = LEAF.DISABLED_APPS },
-	-- Typography while typing (hotstrings/engine/typography/typography_settings.lua).
+	-- Typography while typing (hotstrings/engine/dynamic/typography/typography_settings.lua).
 	typography_active                    = { sec = "hotstrings", path = "typography", key = "active"           },
 	typography_apostrophe                = { sec = "hotstrings", path = "typography", key = LEAF.APOSTROPHE   },
 	typography_quotes                    = { sec = "hotstrings", path = "typography", key = "quotes"           },

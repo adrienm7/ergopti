@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const STATES = new Set(['yes', 'no', 'not_applicable', 'unverified']);
 const PROOF_TIERS = new Set(['declaration', 'unit', 'integration', 'os', 'hardware']);
@@ -103,7 +104,7 @@ function validateSupportedEvidence(featurePath, evidence, rootDirectory) {
 		if (typeof relativePath !== 'string' || relativePath === '') {
 			fail(`${featurePath} has an invalid evidence path`);
 		}
-		if (!fs.existsSync(path.join(rootDirectory, relativePath))) {
+		if (!fs.existsSync(path.join(rootDirectory, repoPaths.expand(relativePath)))) {
 			fail(`${featurePath} evidence path does not exist: ${relativePath}`);
 		}
 	}

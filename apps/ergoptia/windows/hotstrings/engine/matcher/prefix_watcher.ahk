@@ -31,4 +31,4 @@
 #Include ../catalogue/personal_info_preview.ahk
 #Include ../expander/reminder.ahk
 #Include ../../../dictionary/engine/layer.ahk
-#Include ../typography/layer.ahk
+#Include ../dynamic/typography/layer.ahk

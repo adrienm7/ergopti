@@ -1,8 +1,8 @@
 // packages/features/hotstrings-web/src/web/typography.ts
 
 /**
- * Typography while typing (docs/design/typography.md): the browser's port of
- * the shared rules (packages/features/hotstrings/src/common/typography/).
+ * Typography while typing (design page typography.md): the browser's port of
+ * the shared rules (packages/features/hotstrings/src/common/dynamic/typography/).
  *
  * Given the text before the caret and the character just typed, it answers
  * the edit that makes them typographic, or null. The caller passes the data
