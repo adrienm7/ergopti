@@ -50,6 +50,8 @@ HOTSTRING_IMPORT.registerSyntax('breevy', (body, ctx) => {
 		del: 'delete',
 		space: 'space'
 	};
+	// Breevy's name of a modifier whose template name differs.
+	const MODIFIERS = { win: 'super' };
 	const MARKUP = ['b', 'i', 'u', '/b', '/i', '/u'];
 
 	/** %(key ctrl+a 2): a key or a chord, repeated. */
@@ -60,7 +62,7 @@ HOTSTRING_IMPORT.registerSyntax('breevy', (body, ctx) => {
 		const key = KEYS[last] || (/^[a-z0-9]$/.test(last) ? last : null);
 		if (!key) return ctx.SKIP.UNSUPPORTED_VARIABLE;
 		const times = Number(count) || 1;
-		const held = parts.map((part) => (part === 'win' ? 'super' : part)).join('+');
+		const held = parts.map((part) => MODIFIERS[part] || part).join('+');
 		if (held) builder.chord(`${held}+${key}${times > 1 ? '*' + times : ''}`);
 		else builder.key(key, times);
 		return true;
