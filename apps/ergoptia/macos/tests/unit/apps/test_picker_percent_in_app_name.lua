@@ -22,6 +22,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_NAME = require("core.text.engine.identifiers").app.name
 
 
 
@@ -37,13 +38,17 @@ helpers.describe("app_picker — a '%' in the frontmost app name", function()
 	--- Loads lib.app_picker with a frontmost-application stub carrying the given
 	--- name, plus the i18n template that interpolates it.
 	--- @param app_name string The name the frontmost application reports.
+	--- @param pid integer|nil Its process id; this process is 4242.
 	--- @return table The freshly loaded AppPicker module.
-	local function load_picker_with_front_app(app_name)
+	local function load_picker_with_front_app(app_name, pid)
+		package.loaded["platform.focus.window_manager"] = nil
 		local AppPicker = helpers.load_with_stubs("apps.engine.picker", {
+			processInfo = { processID = 4242 },
 			application = {
 				frontmostApplication = function()
 					return {
 						name     = function() return app_name end,
+						pid      = function() return pid or 5151 end,
 						bundleID = function() return "com.test.percent" end,
 						path     = function() return "/Applications/" .. app_name .. ".app" end,
 					}
@@ -122,6 +127,16 @@ helpers.describe("app_picker — a '%' in the frontmost app name", function()
 		menu = AppPicker.build_menu({ legacy, second }, function(value) changed = value end, "search")
 		menu[2].action()
 		helpers.assert_eq(changed, { second }, "a pathless legacy entry remains removable by bundle ID")
+	end)
+
+	-- The engine's process is named after its bundle, so its name never tells it apart.
+	helpers.it("never offers to exclude the engine itself, whatever name macOS gives it", function()
+		for _, name in ipairs({ APP_NAME, APP_NAME .. "Engine", "Hammerspoon" }) do
+			local menu = load_picker_with_front_app(name, 4242).build_menu({}, function() end, "search")
+			helpers.assert_true(not has_title(menu, "Exclude " .. name), name .. " is this process")
+		end
+		local menu = load_picker_with_front_app("Notes").build_menu({}, function() end, "search")
+		helpers.assert_true(has_title(menu, "Exclude Notes"), "another application stays offered")
 	end)
 
 	helpers.it("build_menu does not throw when the frontmost app name contains '%'", function()

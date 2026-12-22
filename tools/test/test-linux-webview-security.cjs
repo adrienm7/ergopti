@@ -30,9 +30,9 @@ function fail(message) {
 if (
 	MANIFEST.schema_version !== 1 ||
 	!Array.isArray(MANIFEST.assets) ||
-	MANIFEST.assets.length !== 6
+	MANIFEST.assets.length !== 8
 ) {
-	fail('vendor-manifest.json must declare the six reviewed browser bundles');
+	fail('vendor-manifest.json must declare the eight reviewed browser bundles');
 }
 
 for (const asset of MANIFEST.assets) {

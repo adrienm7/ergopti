@@ -264,7 +264,7 @@ field set, so a new entry key must be added to `parse_entry`, the writer and
 silently dropped on the next editor save. Drivers refuse a template entry with
 `executor_missing` until their loader sets `LINUX_TEMPLATE_EXECUTOR` (Linux: set,
 `hotstrings/engine/template/runner.lua`) or `MACOS_TEMPLATE_EXECUTOR`;
-`docs/design/hotstring-templates.md` holds the provider, env and executor
+`packages/features/hotstrings/docs/hotstring-templates.md` holds the provider, env and executor
 contract. A render refusal (an empty `{clipboard}` is `empty_value`) types
 nothing and shows the translated `hotstring_template.refusal.*` notice on all
 three drivers; macOS once only logged it, so a new refusal path must reach the
@@ -605,7 +605,7 @@ at the shared injection choke point.
 
 ### project-dictionary-layer-is-pre-indexed-and-lowest
 
-The offline dictionary layer (`docs/design/dictionary-autocorrect.md`) runs
+The offline dictionary layer (`apps/ergoptia/docs/design/dictionary-autocorrect.md`) runs
 under the hotstrings and the AI on the three OS: macOS and Linux through
 `_shared/dictionary/engine/`, Windows through its port
 `windows/dictionary/engine/dictionary.ahk`, both held to

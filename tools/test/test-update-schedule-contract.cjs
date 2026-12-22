@@ -48,7 +48,7 @@ const SCHEDULE_PATH = path.join(UPDATER, 'schedule.js');
 const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
 const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'codegen-update-schedule.cjs');
 const LOCALE_COUNT = 21;
-const MIN_VECTORS = { due: 15, jitter: 8, snap: 10, sanitize: 6, record: 4, delay: 4 };
+const MIN_VECTORS = { due: 15, jitter: 8, snap: 10, sanitize: 6, record: 4, delay: 4, health: 8 };
 
 // Each port and the suite entry that runs its vector test.
 const PORTS = [
@@ -74,6 +74,8 @@ const PORTS = [
 		}
 	}
 ];
+
+const LUA_CONTRACT = 'tests.lua.updater.schedule_contract';
 
 const failures = [];
 let checks = 0;
@@ -153,6 +155,17 @@ function checkVectors(schedule, timing, vectors) {
 			`record ${v.id}: recordCheck must not mutate the state it is given`
 		);
 	}
+	for (const v of vectors.health || []) {
+		const got = schedule.checkHealth(v.state, v.now, v.interval, timing);
+		expect(
+			got.stale === v.expect.stale,
+			`health ${v.id}: stale ${got.stale}, expected ${v.expect.stale}`
+		);
+		expect(
+			got.lastSuccessAt === v.expect.last_success_at,
+			`health ${v.id}: last success ${got.lastSuccessAt}, expected ${v.expect.last_success_at}`
+		);
+	}
 	for (const v of vectors.delay || []) {
 		const got = schedule.delayUntil(v.due_at, v.now, timing);
 		expect(got === v.expect, `delay ${v.id}: got ${got}, expected ${v.expect}`);
@@ -190,72 +203,80 @@ function checkJitterBounds(schedule, timing) {
 // ==========================================
 // ==========================================
 
+/** Each way to break the timing, and the edit that does it. */
+const BROKEN_TIMINGS = [
+	[
+		'no presets',
+		(t) => {
+			t.check_interval_presets = [];
+		}
+	],
+	[
+		'no never preset',
+		(t) => {
+			t.check_interval_presets = t.check_interval_presets.filter((p) => p.seconds !== 0);
+		}
+	],
+	[
+		'a duplicate code',
+		(t) => {
+			t.check_interval_presets[1].code = t.check_interval_presets[0].code;
+		}
+	],
+	[
+		'presets out of order',
+		(t) => {
+			t.check_interval_presets.reverse();
+		}
+	],
+	[
+		'a fractional preset',
+		(t) => {
+			t.check_interval_presets[0].seconds = 1.5;
+		}
+	],
+	[
+		'a default outside the presets',
+		(t) => {
+			t.default_check_interval_sec = 7200;
+		}
+	],
+	[
+		'a negative boot delay',
+		(t) => {
+			t.boot_check_delay_sec = -1;
+		}
+	],
+	[
+		'a jitter above 100 percent',
+		(t) => {
+			t.jitter_percent = 150;
+		}
+	],
+	[
+		'an empty backoff',
+		(t) => {
+			t.failure_backoff_sec = [];
+		}
+	],
+	[
+		'a zero re-evaluation period',
+		(t) => {
+			t.reevaluate_sec = 0;
+		}
+	],
+	[
+		'no stale-success period',
+		(t) => {
+			delete t.stale_success_sec;
+		}
+	]
+];
+
 function checkTimingValidation(schedule, timing) {
 	expect(schedule.validateTiming(timing) === true, 'the timing of defaults.json must validate');
 	const clone = () => JSON.parse(JSON.stringify(timing));
-	const cases = [
-		[
-			'no presets',
-			(t) => {
-				t.check_interval_presets = [];
-			}
-		],
-		[
-			'no never preset',
-			(t) => {
-				t.check_interval_presets = t.check_interval_presets.filter((p) => p.seconds !== 0);
-			}
-		],
-		[
-			'a duplicate code',
-			(t) => {
-				t.check_interval_presets[1].code = t.check_interval_presets[0].code;
-			}
-		],
-		[
-			'presets out of order',
-			(t) => {
-				t.check_interval_presets.reverse();
-			}
-		],
-		[
-			'a fractional preset',
-			(t) => {
-				t.check_interval_presets[0].seconds = 1.5;
-			}
-		],
-		[
-			'a default outside the presets',
-			(t) => {
-				t.default_check_interval_sec = 7200;
-			}
-		],
-		[
-			'a negative boot delay',
-			(t) => {
-				t.boot_check_delay_sec = -1;
-			}
-		],
-		[
-			'a jitter above 100 percent',
-			(t) => {
-				t.jitter_percent = 150;
-			}
-		],
-		[
-			'an empty backoff',
-			(t) => {
-				t.failure_backoff_sec = [];
-			}
-		],
-		[
-			'a zero re-evaluation period',
-			(t) => {
-				t.reevaluate_sec = 0;
-			}
-		]
-	];
-	for (const [name, mutate] of cases) {
+	for (const [name, mutate] of BROKEN_TIMINGS) {
 		const candidate = clone();
 		mutate(candidate);
 		let refused = false;
@@ -341,7 +362,13 @@ function checkPorts() {
 		const testPath = path.join(SP, entry.test);
 		expect(fs.existsSync(testPath), `${entry.test} must exist`);
 		if (fs.existsSync(testPath)) {
-			const source = fs.readFileSync(testPath, 'utf8');
+			let source = fs.readFileSync(testPath, 'utf8');
+			// Both Lua drivers register one shared contract, which replays the file.
+			if (source.includes(`"${LUA_CONTRACT}"`))
+				source += fs.readFileSync(
+					path.join(SP, '_shared', ...LUA_CONTRACT.split('.')) + '.lua',
+					'utf8'
+				);
 			expect(
 				source.includes('schedule_vectors.json'),
 				`${entry.test} must replay schedule_vectors.json`

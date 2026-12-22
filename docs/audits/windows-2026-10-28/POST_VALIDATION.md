@@ -2,6 +2,9 @@
 
 # Post-validation Windows corrections
 
+> The archives the commands below extract are in Git history only: recover them
+> first with the commands at the top of [README.md](README.md).
+
 The first hosted qualification of `3b33225970415794481337525e4cc23cb15f2922`
 exposed a fixture dependency failure in Windows unit group
 `hotstrings-shortcuts`: 1,679 tests passed and one failed. The failed job is

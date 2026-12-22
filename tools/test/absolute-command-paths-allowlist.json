@@ -105,7 +105,7 @@
 		},
 		{
 			"file": "{ergoptia.linux}/uninstall.sh",
-			"count": 54,
+			"count": 52,
 			"reason": "linux-installer"
 		},
 		{

@@ -1,0 +1,54 @@
+--- _shared/hotstrings/engine/catalogue/palette_ports.lua
+
+--- ==============================================================================
+--- MODULE: Hotstring Palette Ports (Shared)
+--- DESCRIPTION:
+--- The ports of one palette session (palette_session.lua) that the macOS and
+--- Linux hosts answer alike: the listed rows and their records, the clipboard,
+--- the requests to the personal editor and the past searches. The host supplies
+--- what differs: its live mappings, its keys, how it types and pauses.
+--- ==============================================================================
+
+local Catalogue = require("hotstrings.engine.catalogue.palette_catalogue")
+
+local M = {}
+
+local REQUIRED = { "mappings", "category_label", "keys", "insert", "open_editor", "pause" }
+
+--- Builds the ports of one session over its host.
+--- @param host table { clipboard = the driver's clipboard adapter,
+---   recall = { history } kept from one opening to the next, query? = the opening
+---   filter, mappings() -> live mappings, category_label(group) -> string,
+---   keys() -> the page's keys, insert(record) -> scheduled,
+---   open_editor(intent) -> opened, pause(minutes) -> committed }.
+--- @return table ports The ports palette_session.new takes.
+function M.new(host)
+	for _, name in ipairs(REQUIRED) do
+		if type(host[name]) ~= "function" then error("The hotstring palette host lacks " .. name .. ".", 2) end
+	end
+	local clipboard, recall = host.clipboard, host.recall
+	local entries, records = {}, {}
+	return {
+		query = host.query,
+		entries = function()
+			entries, records = Catalogue.build(host.mappings(), host.category_label)
+			return entries
+		end,
+		categories = function() return Catalogue.categories(entries) end,
+		keys = host.keys,
+		clipboard = function() return clipboard.read_for_preview() end,
+		history = function() return recall.history end,
+		remember = function(history) recall.history = history end,
+		insert = function(entry) return host.insert(records[entry.id]) end,
+		copy = function(entry) return clipboard.write(records[entry.id].output) == true end,
+		share = function(line) return clipboard.write(line) == true end,
+		edit = function(entry) return host.open_editor({ kind = "edit", trigger = records[entry.id].trigger }) end,
+		create = function(trigger, output)
+			return host.open_editor({ kind = "create", trigger = trigger, output = output })
+		end,
+		pause = host.pause,
+		cancel = function() end,
+	}
+end
+
+return M

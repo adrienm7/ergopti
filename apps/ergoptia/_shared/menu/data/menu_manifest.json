@@ -3061,6 +3061,11 @@
 			"unavailable": "hide"
 		},
 		{
+			"type": "command",
+			"id": "hotstring_palette_open",
+			"i18n": "menu.hotstrings.palette"
+		},
+		{
 			"type": "group",
 			"id": "hotstrings_params",
 			"i18n": "menu.hotstrings.params"
@@ -3237,6 +3242,14 @@
 			"disabled_when": [
 				"personal_hotstring_editor_ready"
 			]
+		},
+		{
+			"type": "command",
+			"id": "personal_hotstring_import",
+			"i18n": "menu.hotstrings.import",
+			"disabled_when": [
+				"personal_hotstring_editor_ready"
+			]
 		}
 	],
 	"word_expanders_menu": [
@@ -3312,7 +3325,15 @@
 		},
 		{
 			"type": "list",
-			"id": "preview_bubbles"
+			"id": "preview_bubbles",
+			"status_rows": {
+				"wayland": [
+					{
+						"type": "label",
+						"i18n": "menu.hotstrings.tooltip_caret_wayland"
+					}
+				]
+			}
 		},
 		{
 			"type": "check",
@@ -4874,6 +4895,14 @@
 		{
 			"type": "list",
 			"id": "parameter_preview_presence"
+		},
+		{
+			"type": "list",
+			"id": "parameter_preview_placement",
+			"platforms": [
+				"linux"
+			],
+			"reason_key": "platform_reason.tooltip_caret_needs_x11"
 		},
 		{
 			"type": "---"

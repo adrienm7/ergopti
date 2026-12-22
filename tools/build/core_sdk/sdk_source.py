@@ -37,7 +37,7 @@ ROWS = (
         "src/apps/CoreService/observer-project.yml",
         None,
         "ba872414b900ac4c642aafaff4152b6c7304fb542300eb51059ff9873e6308e3",
-        5254,
+        5260,
     ),
     (
         "src/apps/CoreService/observer-support/OwnedRuntimeLifecycleContract.c",
@@ -49,13 +49,13 @@ ROWS = (
         "src/share/InstalledRuntimeConfirmedUpdatePeer.hpp",
         None,
         "66ae67984d49624f853adb25bf550aef3b249755b3bc1f0c31e9a8538372a8a1",
-        30948,
+        30918,
     ),
     (
         "src/share/InstalledRuntimeMaintenanceAdmission.hpp",
         None,
         "15517dc25a408a70fe5a9792c17be1df34ddd6529a09b0063af603499c0fa137",
-        11694,
+        11697,
     ),
     (
         "src/share/InstalledRuntimeMaintenanceObservation.hpp",
@@ -67,7 +67,7 @@ ROWS = (
         "src/share/InstalledRuntimeMaintenancePeer.hpp",
         None,
         "8548b7521ce5e1085456fc5684df22dae44e010977e072230e82b2ee08d36f2b",
-        10433,
+        10426,
     ),
     (
         "src/share/InstalledRuntimeProcessIdentity.hpp",
@@ -85,7 +85,7 @@ ROWS = (
         "src/share/InstalledRuntimeUpdateApprovalCodec.hpp",
         None,
         "3726875b2941f527677d0fb4c8846262e54a4121c08d3c68bcf99a946d051af7",
-        6794,
+        6788,
     ),
     (
         "src/share/InstalledUserConfiguration.hpp",
@@ -109,7 +109,7 @@ ROWS = (
         "src/share/OwnedRuntimeMaintenanceCoreEndpointBody.hpp",
         None,
         "03a0c230c747ea4dfca4d0eb79e8cee7082d990732dbd4ba1e15f46efea40af7",
-        29058,
+        29062,
     ),
     (
         "src/share/OwnedRuntimeMaintenanceFraming.hpp",
@@ -120,14 +120,14 @@ ROWS = (
     (
         "src/share/OwnedRuntimeMaintenanceLineage.hpp",
         None,
-        "ad88a6a1ebc3518592e5a31320279686d434f8ea006ef290371e47690bcf55a0",
-        7393,
+        "43196cd17d7844339ba2cab7a5faf7ba4ed6ce0b09fb8c96ad3ec887fa0a2527",
+        8050,
     ),
     (
         "src/share/OwnedRuntimeMaintenanceNativeSocket.hpp",
         None,
         "a7c933839b17e9bcfea7ce56df2e1df47bb9de60f05e16a305508c89e8cf03c0",
-        19356,
+        19350,
     ),
     (
         "src/share/OwnedRuntimeMaintenanceResponseBoundary.hpp",
@@ -139,7 +139,7 @@ ROWS = (
         "src/share/OwnedRuntimeMaintenanceWire.h",
         None,
         "3a49f8a91f53dee217731aef14a6dbb5cb95217b9a5aeb4b74d62e56b1d1ee57",
-        2631,
+        2628,
     ),
     (
         "src/share/core_configuration/core_configuration.hpp",
@@ -241,7 +241,7 @@ ROWS = (
         "src/share/remap_runtime_installed_capture.hpp",
         None,
         "25b72c2d8a278a69e6b9335a1eaa8c36e613c3e8330857b93c04fc2c208c6869",
-        35635,
+        35590,
     ),
     (
         "src/share/remap_runtime_installed_configuration.hpp",

@@ -1,0 +1,48 @@
+{
+	"items": [
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "escape",
+				"hold_modifier": "ctrl"
+			},
+			"key": "caps_lock",
+			"tap": "escape",
+			"hold": {
+				"modifiers": ["ctrl"]
+			},
+			"kind": "tap_hold",
+			"where": "config.yml#modmap1:CapsLock"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "caps_lock",
+				"hold_modifier": ""
+			},
+			"key": "escape",
+			"tap": "caps_lock",
+			"kind": "remap",
+			"where": "config.yml#modmap1:Esc"
+		},
+		{
+			"maps": false,
+			"reason": "app_specific",
+			"setting": null,
+			"key": "alt_gr",
+			"kind": "tap_hold",
+			"where": "config.yml#modmap2:Alt_R"
+		},
+		{
+			"maps": false,
+			"reason": "shortcut",
+			"setting": null,
+			"key": "C-b",
+			"kind": "shortcut",
+			"where": "config.yml#keymap1:C-b"
+		}
+	],
+	"fragment": "[tap_hold.keys.caps_lock]\ntap_action = \"escape\"\nhold_modifier = \"ctrl\"\n\n[tap_hold.keys.escape]\ntap_action = \"caps_lock\"\nhold_modifier = \"\"\n"
+}

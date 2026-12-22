@@ -117,7 +117,7 @@ case(function()
 	check(command:find("--port 45678 --timeout 30 --idle-timeout 60 --retirement-timeout 600", 1, true) ~= nil, true)
 	check(command:find("while IFS=", 1, true), nil); check(command:find("STATIC-PRELUDE", 1, true), nil)
 	check(network_calls, 0); check(command:find("OLLAMA_MODELS", 1, true), nil)
-	-- The sign-in relay inputs (docs/design/proxy-auth-relay.md, "macOS managed daemon")
+	-- The sign-in relay inputs ({ergoptia.docs}/design/proxy-auth-relay.md, "macOS managed daemon")
 	check(command:find(" --proxy-relay-receipt '/private/Owned O'\\''Brien/$home/Library/Caches/" .. APP .. "/proxy_relay_refusal'", 1, true) ~= nil, true)
 	check(command:find(" --proxy-relay-authority 'registry.ollama.ai:443' --proxy-relay-dial-ms 10000"
 		.. " --proxy-relay-handshake-ms 15000 --proxy-relay-idle-ms 300000 --proxy-relay-probe-ms 30000", 1, true) ~= nil, true)

@@ -9,7 +9,7 @@
  * lists from the drivers (tools/lib/feature-requirements.cjs) and fails, per
  * OS, in both directions: a feature that reaches a requirement without
  * declaring it, and a declared requirement nothing reaches. It also fails when
- * docs/design/feature-requirements.md is not the generated table.
+ * {ergoptia.docs}/design/feature-requirements.md is not the generated table.
  *
  * FEATURES & RATIONALE:
  * 1. Real inputs: the macOS Karabiner use comes from the generator's own state
@@ -24,6 +24,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('fs');
 const Requirements = require('../lib/feature-requirements.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
@@ -93,7 +94,7 @@ check('every feature declares exactly what the drivers derive, per OS', () => {
 	assert.equal(errors.length, 0, errors.join('\n'));
 });
 
-check('docs/design/feature-requirements.md is the generated table', () => {
+check('{ergoptia.docs}/design/feature-requirements.md is the generated table', () => {
 	const current = fs.existsSync(Requirements.TABLE_PATH)
 		? fs.readFileSync(Requirements.TABLE_PATH, 'utf8')
 		: '';

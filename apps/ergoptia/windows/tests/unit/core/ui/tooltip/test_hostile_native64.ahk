@@ -56,7 +56,8 @@ _HUHT_ChildSource() {
 	Owners := Map()
 	for Symbol in ["TickElapsed", "UIASW_RequestBounds", "UIASW_RequestMessage", "WIGetForegroundHwnd",
 		"KS_GetPhysicalInputEpoch", "_TooltipReadPositionReceipt", "TooltipPositionWarmStart",
-		"_TooltipMeasureNewGdiReceipt", "_TooltipBorderNewGdiReceipt", "CaretGeomIsUsableBox"] {
+		"_TooltipMeasureNewGdiReceipt", "_TooltipBorderNewGdiReceipt", "CaretGeomIsUsableBox",
+		"_TooltipOnCaretPush"] {
 		Owner := _DriverProductionFileForSymbol(Symbol)
 		AssertTrue(Owner != "", "The child requires its genuine whole owner: " . Symbol)
 		if !Owners.Has(Owner) {
@@ -64,7 +65,7 @@ _HUHT_ChildSource() {
 			Code .= "#Include " . Owner . "`n"
 		}
 	}
-	AssertEqual(10, Owners.Count, "Every whole component owner must be present")
+	AssertEqual(11, Owners.Count, "Every whole component owner must be present")
 	Tick := FSReadStrict(_DriverProductionFileForSymbol("TickElapsed"))
 	for Name in ["TickExpired", "TickExpired64", "TickElapsed64"] {
 		Body := _HUHT_Raw(Tick, Name)

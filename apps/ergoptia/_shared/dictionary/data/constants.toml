@@ -2,7 +2,7 @@
 #
 # Single source of the dictionary layer's thresholds and edit costs: the
 # offline, deterministic autocorrection and word completion of
-# docs/design/dictionary-autocorrect.md. Read by
+# {ergoptia.docs}/design/dictionary-autocorrect.md. Read by
 # tools/build/build-dictionaries.cjs ([build]), _shared/dictionary/engine/
 # (macOS, Linux) and windows/dictionary/engine/dictionary.ahk; the shared
 # vectors of _shared/tests/corpus/dictionary/dictionary_vectors.json pin the

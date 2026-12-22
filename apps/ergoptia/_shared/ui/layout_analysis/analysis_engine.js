@@ -11,7 +11,7 @@
  * compact-keyboard fitness, direct digits and shortcut placement, then one
  * global score from editable weights. The site's /studio page and the
  * Ergopti Studio window of the app load it unchanged; the Node tests run it in
- * a vm context. Every metric is defined in docs/design/layout-analysis.md.
+ * a vm context. Every metric is defined in packages/analysis/analyzer/docs/layout-analysis.md.
  *
  * FEATURES & RATIONALE:
  * 1. Instant: a corpus or the keystats store is reduced once to n-gram tables
@@ -150,7 +150,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * on or off, and hand_run's progressive scale (the multiplier of a
 	 * keystroke by the length of the same-hand run it is in, one per length
 	 * up to the last, then a linear growth). The definitions are in
-	 * docs/design/layout-analysis.md, « Graded costs ».
+	 * packages/analysis/analyzer/docs/layout-analysis.md, « Graded costs ».
 	 */
 	const GRADES = Object.freeze({
 		sfb: Object.freeze(['same_row', 'one_row', 'two_rows']),
@@ -241,7 +241,7 @@ var LAYOUT_ANALYSIS = (function () {
 
 	/**
 	 * Every metric: unit, direction and what it is a share of. The definitions
-	 * are in docs/design/layout-analysis.md.
+	 * are in packages/analysis/analyzer/docs/layout-analysis.md.
 	 */
 	const METRICS = {
 		sfb: { unit: '%', better: 'lower', of: 'bigrams' },
@@ -292,7 +292,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * Shift or AltGr, the AltGr layer, a dead key's extra press). The choice
 	 * of ways reads the user's own (the other keystroke metrics choose by the
 	 * defaults), so an edit of one of them analyses again, and rescore()
-	 * refuses it (docs/design/layout-analysis.md, « Ways of typing »).
+	 * refuses it (packages/analysis/analyzer/docs/layout-analysis.md, « Ways of typing »).
 	 */
 	const ACCESS_WEIGHTS = Object.freeze(['modifier_usage', 'altgr_usage', 'dead_key_usage']);
 
@@ -699,7 +699,7 @@ var LAYOUT_ANALYSIS = (function () {
 	}
 
 	/**
-	 * Checks a layout's own repeat and magic keys (docs/design/magic-and-repeat-keys.md):
+	 * Checks a layout's own repeat and magic keys (packages/layout/format/docs/magic-and-repeat-keys.md):
 	 * `context` maps a key to one action per level (null where the key types
 	 * its row's cell), `magic` maps a table id to its rules, independently of
 	 * the keys: a table no key names is kept, as the layout source keeps it. A
@@ -8904,7 +8904,7 @@ var LAYOUT_ANALYSIS = (function () {
 
 	/**
 	 * The mark of a total: an index on QWERTY, like Alt Alpha Ranker's
-	 * (maintainer, 2026-11-24; docs/design/layout-analysis.md, « Mark »).
+	 * (maintainer, 2026-11-24; packages/analysis/analyzer/docs/layout-analysis.md, « Mark »).
 	 * A layout's cost is minus its total (the penalties less the rewards, in
 	 * points), and the mark is 100 × (2 − cost / QWERTY's cost) on the same
 	 * corpus, board and settings: QWERTY reads 100, a layout costing 23 %

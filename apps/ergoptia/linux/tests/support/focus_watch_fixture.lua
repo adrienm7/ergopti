@@ -19,6 +19,7 @@ function M.new()
 	function watcher.start() return true end
 	function watcher.wait_ready() return true end
 	function watcher.pump() return true end
+	function watcher.take_caret_move() return false end
 	function watcher.invalidate() if listener then listener(nil) end; return true end
 	function watcher.barrier() if listener then listener(receipt) end; return receipt end
 	function watcher.snapshot() return receipt end

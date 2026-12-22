@@ -221,8 +221,9 @@ function M.read(device)
 	local kind = DisplayServer.kind()
 	if kind == DisplayServer.X11 then
 		if not Shell.has_command("xinput", true) then return unknown("xinput is not installed") end
-		local text, err = query("sh -c " .. Shell.quote(
-			"for id in $(xinput list --id-only); do xinput list-props \"$id\"; done"))
+		local xinput = SystemCommands.path("xinput")
+		local text, err = query("/bin/sh -c " .. Shell.quote(
+			"for id in $(" .. xinput .. " list --id-only); do " .. xinput .. " list-props \"$id\"; done"))
 		if not text then return unknown(err) end
 		return M.parse_xinput(text, device.path)
 	end

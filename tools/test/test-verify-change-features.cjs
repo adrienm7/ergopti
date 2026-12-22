@@ -236,7 +236,7 @@ check(!wasInterrupted({ status: 1 }), 'a failing gate is not an interruption');
 const always = Features.alwaysCheckIds(inventory);
 assert.equal(GATE_COMMANDS['cross-cutting'].npm, 'test:js:always');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-assert.match(pkg.scripts['test:js:always'], /run-js-suite\.cjs --always --jobs=\d$/);
+assert.match(pkg.scripts['test:js:always'], /run-js-suite\.cjs --always --jobs=auto$/);
 for (const file of [
 	`${APP}/macos/keyboard/engine/probe.lua`,
 	`${APP}/windows/menu/engine/probe.ahk`,

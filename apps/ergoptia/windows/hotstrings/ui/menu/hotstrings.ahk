@@ -983,6 +983,23 @@ _HS_PersonalEditorRow(OpenFn) {
 		Map("personal_hotstring_editor_ready", (*) => true))
 }
 
+; « Importer depuis une autre application… » opens the same editor on its
+; import dialog; like the editor, it opens while suspended.
+_HS_PersonalImportRow(OpenFn) {
+	return MenuRenderer_CommandRow("personal_hotstring_commands", MenuCommand.PERSONAL_HOTSTRING_IMPORT,
+		Map(MenuCommand.PERSONAL_HOTSTRING_IMPORT, OpenFn),
+		Map("personal_hotstring_editor_ready", (*) => true))
+}
+
+; The rows of the personal_editor list: the editor, then the import.
+_HS_PersonalEditorRows(EditorRow, ImportRow) {
+	Rows := []
+	for _, Row in [EditorRow, ImportRow]
+		if Row is Map
+			Rows.Push(Row)
+	return Rows
+}
+
 ; Dynamic handler: personal hotstrings (personal_hotstrings.toml + pre-scanned ext tree).
 _HS_PersonalRows(Options := unset) {
 	OwnedMenus := [], HandedOff := false
@@ -1033,6 +1050,7 @@ _HS_PersonalRows(Options := unset) {
 		OwnedMenus.Push(PersonalMenu)
 		DefaultChild := MenuRenderer_TemplateChild(OwnedMenus)
 		EditorRow := _HS_PersonalEditorRow((*) => OpenPersonalEditor())
+		ImportRow := _HS_PersonalImportRow((*) => OpenPersonalEditorImport())
 
 		CurDefaultSec := _EditorPrefGet("default_section", "")
 		DefaultRows := []
@@ -1074,7 +1092,7 @@ _HS_PersonalRows(Options := unset) {
 				"personal_controls_head_boundary", (*) => true, "personal_controls_tail_boundary", (*) => false,
 				"personal_preferences_present", (*) => true, "personal_controls_ready", (*) => true,
 				MenuCommand.PERSONAL_CLOSE_ON_ADD, (*) => _EditorCloseOnAddEnabled()),
-			Map("personal_editor", (*) => EditorRow is Map ? [EditorRow] : [],
+			Map("personal_editor", (*) => _HS_PersonalEditorRows(EditorRow, ImportRow),
 				"personal_default_parent", (*) => DefaultParent))
 		if !(Controls is Array)
 			return []

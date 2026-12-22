@@ -284,7 +284,7 @@ class ProductionServeControls(unittest.TestCase):
             self.assertNotIn("account.pem", public)
             self.assertEqual(owner.operation.request["proxy_url"], "")
 
-    # The sibling sign-in relay (docs/design/proxy-auth-relay.md, "macOS managed daemon")
+    # The sibling sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md, "macOS managed daemon")
     def relay_owner(self, answer, mode):
         relay = self.launcher.with_name("ergopti-proxy-relay")
         relay.write_text(

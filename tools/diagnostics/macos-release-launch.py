@@ -15,6 +15,7 @@ import time
 from urllib.parse import quote
 
 import macos_app_dirs as app_dirs
+import macos_engine
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated path projection)
@@ -221,7 +222,7 @@ def main():
     output = Path(sys.argv[2]).resolve()
     output.mkdir(exist_ok=False)
     launcher = app / "Contents/MacOS/Ergoptia"
-    child = app / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+    child = macos_engine.engine_executable(app)
     if not launcher.is_file() or not child.is_file():
         raise RuntimeError("Downloaded application is missing its executables")
     for executable in (launcher, child):

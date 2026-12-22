@@ -9,7 +9,7 @@ The Windows checks only a real PC can answer; code work stays in [TODO.md](TODO.
 Run by the PC agent from a fresh `dev` on a `fix/windows-pc-<date>` branch; push the branch, the coordinator
 integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater source and passes the Windows lane
 (`gh workflow run ci.yml --ref <branch> -f os_lanes=windows`). Rules and ported work:
-[PC handoff](docs/tooling/windows-pc-agent-handoff.md). Order:
+[PC handoff](apps/ergoptia/docs/tooling/windows-pc-agent-handoff.md). Order:
 
 1. The full AHK suite on 2026-11-23 (`node tools/test/ahk-parallel.cjs --fresh`, four workers, 3.3 GB free):
    19,549 of 19,561, 9 skipped; the 11 failures under load (full-snapshot-obsolete-parent, config-personal-file-
@@ -24,7 +24,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
    PC before reading it as a regression: this one ran beside a terminal, an editor and 3.3 GB of free RAM.
 3. The game keys below (`game_keys_split_event`, `game_keys_held`): the split event read by a probe window and the
    held keys in a scan-code game.
-4. The checks below and the [standing checks](docs/tooling/windows-maintainer-checks.md#standing-checks) 1 to 15
+4. The checks below and the [standing checks](apps/ergoptia/docs/tooling/windows-maintainer-checks.md#standing-checks) 1 to 15
    (`node tools/maintainer/windows-live-checks.cjs` runs the automatable ones). On 2026-11-23 its 41 checks pass:
    five had stale expectations (the « 🌐 Layouts and emulation » menu, the magic key that follows the OS layout
    family, the terminator a Backspace gives back, a migration read before the boot's save) and were fixed;
@@ -70,7 +70,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 - [ ] <!-- field-point: offline_update_check --> **Offline update check is a calm notice (maintainer report 2026-12-18):** (1) Cut the network (airplane mode or unplug), then tray › « Rechercher les mises à jour »: the window shows « Pas de connexion Internet » and « Impossible de vérifier les mises à jour sans connexion Internet. Réessayez une fois connecté. », with neither « Signaler » nor « Ouvrir le journal du jour », and no second network-failure window opens. (2) `Ergoptia_errors_<date>.log` gains no line; the day's log has one INFO line « One-click check: offline, GitHub unreachable (network cause unreachable (winhttp_direct_host_unreachable)) ». (3) Leave the network off past a background check: no balloon, no dialog. (4) Behind the company proxy with the proxy unreachable: the proxy sentence shows, still without Report. (5) Reconnect and check again: the normal answer.
 - [ ] <!-- field-point: one_folder_name --> **App-named folders (1.2.1, maintainer decision 2026-12-16)**
-      ([handoff](docs/tooling/one-folder-name-handoff.md)): with 1.2.0 data in `%LOCALAPPDATA%\Ergopti`, start 1.2.1:
+      ([rules](apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `%LOCALAPPDATA%\Ergopti`, start 1.2.1:
       the configuration, logs, cache and `ollama` are in `%LOCALAPPDATA%\Ergoptia`, `%LOCALAPPDATA%\Ergopti` is gone
       (or holds only `app_cloner`, the clones' profiles, whose shortcuts still open), a name an older `ergopti_plus`
       folder also held keeps the `Ergopti` copy (the other is under `Ergoptia\before-folder-migration\`), and the log
@@ -215,7 +215,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       installer (.zip) » then « Download » on Ergopti, unzip, run `kbdergop-setup.exe` as administrator: the layout is
       listed and types as with the tool's own installer; edit `layout.ini` (a space, an extra key or line) and run it
       again: it refuses before writing anything; uninstall from Settings → Apps leaves no `a0nn040c` key. See
-      docs/design/layout-windows-dll.md « Windows check », step 6.
+      packages/layout/generator/docs/layout-windows-dll.md « Windows check », step 6.
 - [ ] <!-- field-point: layout_capabilities --> Layout capabilities (2026-11-19): with French AZERTY selected and no layout emulated, « Couches émulées »
       AltGr on types Ergopti's AltGr symbols over AZERTY, Ctrl+é sends the chosen letter's chord and the number
       row order applies; with Ergo-L emulated from Studio (« Émuler »), the same rows apply on top of it. A
@@ -263,7 +263,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       (`SQLite_OpenCopyOnWrite`) and replays only the app-days the tail changed (`KLR_ReplayScopeBegin`), so a
       catch-up of a small tail should take about 35 to 40 s on a 1.1 GB store instead of 94 to 140 s, and the
       image save should no longer delay the window. The replay of each touched app-day stays whole by design
-      (`docs/memory/windows-ahk.md`, « project-metrics-projection-is-restored-not-rebuilt »).
+      (`apps/ergoptia/docs/memory/windows-ahk.md`, « project-metrics-projection-is-restored-not-rebuilt »).
 - [ ] <!-- field-point: klc_kana_roya --> KLC with Kana and Roya columns (direct KLC compiler): the `export-klc` of
       `apps/ergoptia/_shared/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
       shift states 8, 9, 16 and 17 with F12 on `VK_KANA` and Caps Lock on `VK_OEM_FJ_ROYA`. Check that MSKLC's
@@ -432,7 +432,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       installed, the window switches to it and back (the first key after a focus change may still be emulated). Run
       `test_game_keys.ahk` and the `_RemapHeldEmit` serialization meta-test there (never run in the cloud).
 - [ ] <!-- field-point: repeat_magic_emulation --> **Repeat and magic keys of a real layout**
-      ([design](docs/design/magic-and-repeat-keys.md)): with a layout that has a repeat and a magic key emulated, each
+      ([design](packages/layout/format/docs/magic-and-repeat-keys.md)): with a layout that has a repeat and a magic key emulated, each
       types its rule from the hotstring buffer (`HSE_Buffer`; the AutoHotkey cases were written from source, never
       run); a click or a navigation key resets the buffer, so the key types nothing until a character is typed.
 
@@ -502,7 +502,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 - [ ] <!-- field-point: brightness_retired_shortcuts --> Brightness joined source; retired Metrics shortcuts across a three-OS full save and an installed upgrade (63,
       71).
 - [ ] <!-- field-point: window_toggles_no_webview2 --> Ten window-toggle actions, also without WebView2 (native fallbacks): no orphan WebView2 process.
-- [ ] <!-- field-point: manual_steps_1_4 --> Manual steps 1 to 4 of [windows-maintainer-checks.md](docs/tooling/windows-maintainer-checks.md) (Win+S,
+- [ ] <!-- field-point: manual_steps_1_4 --> Manual steps 1 to 4 of [windows-maintainer-checks.md](apps/ergoptia/docs/tooling/windows-maintainer-checks.md) (Win+S,
       Backspace word start, Versions Retry, pair popup).
 - [ ] <!-- field-point: machine_translations_review --> Review the machine translations of 1 November (curl, proxy, token exchange, WebView2, chord and case-twin keys).
 
@@ -705,12 +705,12 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       cleanly), and `run-windows-dev.ps1` closes the exe with the same `taskkill /IM`: check that the exe does close.
       `tools\dev\run-windows-dev.ps1` with the exe running closes the exe, the tray appears, saving
       an `.ahk` reloads once; `npm run dev:windows` from Git Bash and cmd; double-click `ErgoptiPlus.ahk` with and
-      without the exe (expected lines in `docs/design/developer-mode.md`).
+      without the exe (expected lines in `apps/ergoptia/docs/design/developer-mode.md`).
 - [ ] <!-- field-point: corporate_network --> Corporate network (item 62; 1d15b51e66, 7c001b2456): Debug > diagnostics (`github_api`, `proxy_pac`), a model
       pull behind a PAC (and with the PAC unreachable, d20d328751; behind `PROXY dead:3128; DIRECT` it goes direct
       after the 1 s probe), the Windows security warning for the native CA case, Kerberos, TLS inspection and
       revocation.
-- [ ] <!-- field-point: native_tls_fixture --> Native Windows TLS fixture (`docs/memory/windows-ahk.md`): `X509Store.Add` on the CurrentUser root store blocks
+- [ ] <!-- field-point: native_tls_fixture --> Native Windows TLS fixture (`apps/ergoptia/docs/memory/windows-ahk.md`): `X509Store.Add` on the CurrentUser root store blocks
       on the Windows security warning, so a person runs the native cases with `--interactive` (10 s to click); local
       runs report them NOT EXECUTED at `ChangeTrust(true)`.
 - [ ] <!-- field-point: native_receiving --> Native receiving: replay refused writes, native timer admission, stale epochs and physical cleanup at the
@@ -720,7 +720,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       ([flow review](docs/audits/platform-parity/2026-11-04-flows/report.md)); the account-context and PnP scenarios
       of each module coverage register ([18-scope review](docs/audits/platform-parity/2026-11-04-deep/report.md)).
 - [ ] <!-- field-point: ai_off_variant_reload --> **AI-off variant, live reload timing (step 7 of
-      `docs/design/windows-ai-parse-split.md`):** on a source run with the AI off, then on, time a live reload (the
+      `apps/ergoptia/docs/design/windows-ai-parse-split.md`):** on a source run with the AI off, then on, time a live reload (the
       boot log's stage lines) and run a field report; the off variant should save about 300 ms of parse (277 ms for
       the graph alone, paired median). Record the figures in TODO.md's « Slowness, Windows boot ».
 - [ ] <!-- field-point: reload_access_violation --> **No access violation at reload:** one reload of 2026-12-12 ended
@@ -772,8 +772,8 @@ Account and tester actions (maintainer, from the PC):
       [eighteenth pass](docs/audits/accessibility/README.md#eighteenth-pass-japanese-and-chinese-plain-language-2026-12-07-paris-time));
       a native speaker reads the Japanese and Chinese catalogue as a whole and says whether it reads naturally.
 - [ ] <!-- field-point: virustotal_submissions --> VirusTotal lookup, Microsoft Defender and vendor submissions
-      ([pack](docs/tooling/windows-exe-false-positive-submission-pack.md)).
-- [ ] <!-- field-point: tester_followups --> Testers: Netskope tester's download retry, T1-T4 ([matrix](docs/tooling/windows-exe-flagged-by-proxy.md));
+      ([pack](apps/ergoptia/docs/tooling/windows-exe-false-positive-submission-pack.md)).
+- [ ] <!-- field-point: tester_followups --> Testers: Netskope tester's download retry, T1-T4 ([matrix](apps/ergoptia/docs/tooling/windows-exe-flagged-by-proxy.md));
       number-row, key-combination (c89d74eb) and priority-100 (cf29c35e5f) testers with their exact setup.
 - [ ] <!-- field-point: appimage_retest --> `/retest` on AppImage/appimage.github.io#10422 from PowerShell, then read the bot's screenshot (98d41e630b).
 - [ ] <!-- field-point: screen_reader_previews_switch --> Screen-reader switch of the previews (2026-11-21): with Narrator and NVDA on, Hotstrings > Preview bubbles >

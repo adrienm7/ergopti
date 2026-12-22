@@ -7,7 +7,7 @@
 #
 # Wine is not Windows: the families it runs reliably and the ones it does not
 # (low-level hooks, SendInput, WebView2, some native file semantics) are listed
-# in docs/memory/windows-ahk.md (project-ahk-suite-under-wine). A red under Wine
+# in {ergoptia.docs}/memory/windows-ahk.md (project-ahk-suite-under-wine). A red under Wine
 # is a lead to confirm, never a verdict; a green does not replace the Windows CI.
 #
 # The script installs nothing. It needs, already present:

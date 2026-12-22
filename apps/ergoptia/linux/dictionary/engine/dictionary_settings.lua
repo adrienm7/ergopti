@@ -4,7 +4,7 @@
 --- MODULE: Dictionary Settings (Linux)
 --- DESCRIPTION:
 --- The Linux owner of the manifest section `hotstrings.dictionary`
---- (docs/design/dictionary-autocorrect.md): the autocorrection and completion
+--- ({ergoptia.docs}/design/dictionary-autocorrect.md): the autocorrection and completion
 --- switches, the dictionary languages and the applications where the layer
 --- stays silent. Reads and writes them in config.toml for the dictionary layer
 --- (dictionary/engine/dictionary_layer.lua) and its tray rows.

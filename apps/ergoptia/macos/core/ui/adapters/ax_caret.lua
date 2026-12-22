@@ -17,13 +17,13 @@
 --- ==============================================================================
 
 local M = {}
-local hs = hs
 
 local Logger = require("core.logger.engine.logger")
 local LOG = "ax_caret"
 local AXResponsiveness = require("onboarding.adapters.accessibility_permission")
 local SharedCaret = require("core.ui.engine.tooltip.caret")
 local WebAccessibility = require("core.ui.adapters.ax_web_accessibility")
+local CaretObserver = require("core.ui.adapters.ax_caret_observer")
 local Timings = require("core.timing.engine.timings")
 
 
@@ -67,7 +67,7 @@ local _caret_memory = nil
 local function caret_memory()
 	if _caret_memory == nil then
 		_caret_memory = SharedCaret.new_memory(Timings.ms("tooltip", "caret_layer_memory_ms"),
-			function() return hs.timer.absoluteTime() / 1e6 end)
+			CaretObserver.now_ms)
 	end
 	return _caret_memory
 end
@@ -161,27 +161,47 @@ local function note_coarse(pid)
 	Logger.info(LOG, "No caret source answered for PID %s; the tooltip follows the focused field's frame.", tostring(pid))
 end
 
+--- Whether an error of the cascade is an unanswered read.
+--- @param err any
+--- @return boolean
+local function is_unanswered(err)
+	return err == UNANSWERED_SENTINEL
+		or (type(err) == "string" and err:find(AXResponsiveness.UNANSWERED_ERROR, 1, true) ~= nil)
+end
+
+--- The caret anchor of one element, the source that answered last time first.
+--- @param pid number|nil Application, the memory's key.
+--- @param element userdata|table Focused AX element.
+--- @param max_height number Shared max_caret_height.
+--- @return table|nil anchor
+local function caret_of_element(pid, element, max_height)
+	local memory = caret_memory()
+	for _, layer in ipairs(memory.order(pid, AX_CARET_LAYERS)) do
+		local anchor = layer == "selected_range" and selected_range_caret(element, max_height)
+			or (layer == "line" and insertion_line_caret(element, max_height) or nil)
+		if anchor then
+			memory.remember(pid, layer)
+			return anchor
+		end
+	end
+	memory.forget(pid)
+	return nil
+end
+
 --- Resolves the caret, line or input-box anchor through Accessibility.
 --- @param pid number|nil Frontmost application's pid, the memory's key.
 --- @param max_height number Shared max_caret_height.
 --- @return table|nil anchor
 --- @return boolean unanswered True when the application left a read unanswered.
+--- @return userdata|table|nil element The field of a caret anchor.
 local function resolve_anchor(pid, max_height)
-	local ok, position = pcall(function()
+	local ok, position, element = pcall(function()
 		local ax_engine = require("hs.axuielement")
 		local focused_element = ax_read(ax_engine.systemWideElement(), "attributeValue", "AXFocusedUIElement")
 		if not focused_element then return nil end
 
-		local memory = caret_memory()
-		for _, layer in ipairs(memory.order(pid, AX_CARET_LAYERS)) do
-			local anchor = layer == "selected_range" and selected_range_caret(focused_element, max_height)
-				or (layer == "line" and insertion_line_caret(focused_element, max_height) or nil)
-			if anchor then
-				memory.remember(pid, layer)
-				return anchor
-			end
-		end
-		memory.forget(pid)
+		local anchor = caret_of_element(pid, focused_element, max_height)
+		if anchor then return anchor, focused_element end
 
 		local container_frame = ax_read(focused_element, "attributeValue", "AXFrame")
 		if container_frame and type(container_frame) == "table" and container_frame.x and container_frame.y and container_frame.w and container_frame.h then
@@ -191,23 +211,23 @@ local function resolve_anchor(pid, max_height)
 
 		return nil
 	end)
-	if not ok then
-		local unanswered = position == UNANSWERED_SENTINEL
-			or (type(position) == "string" and position:find(AXResponsiveness.UNANSWERED_ERROR, 1, true) ~= nil)
-		return nil, unanswered
-	end
-	return type(position) == "table" and position or nil, false
+	if not ok then return nil, is_unanswered(position), nil end
+	if type(position) ~= "table" then return nil, false, nil end
+	return position, false, element
 end
 
---- The frontmost application's bundle identifier, without an AX read.
---- @param pid number
---- @return string|nil
-local function bundle_id_of(pid)
-	local ok, bundle = pcall(function()
-		local app = hs.application.applicationForPID(pid)
-		return app and app:bundleID() or nil
-	end)
-	return ok and type(bundle) == "string" and bundle or nil
+--- Reads again the caret of a field the last resolution located one in.
+--- @param pid number Its application.
+--- @param element userdata|table The field resolve() returned.
+--- @param max_height number Shared max_caret_height, in screen points.
+--- @return table|nil anchor { x, y, h, type }
+--- @return boolean unanswered True when the application left a read unanswered.
+function M.of_element(pid, element, max_height)
+	local ok, anchor = pcall(caret_of_element, pid, element, max_height)
+	if ok then return anchor, false end
+	local unanswered = is_unanswered(anchor)
+	if not unanswered then Logger.error(LOG, "The moved caret could not be read: %s.", tostring(anchor)) end
+	return nil, unanswered
 end
 
 --- Resolves the caret anchor of the frontmost application.
@@ -215,9 +235,11 @@ end
 --- @param max_height number Shared max_caret_height, in screen points.
 --- @return table|nil anchor { x, y, h, type } with type "caret" or "input_box".
 --- @return boolean unanswered True when the application left a read unanswered.
+--- @return userdata|table|nil element The field of a caret anchor, to follow it.
 function M.resolve(pid, max_height)
-	if pid ~= nil and WebAccessibility.ensure(pid, require("hs.axuielement"), bundle_id_of(pid),
-		AXResponsiveness.UNANSWERED_ERROR) == "unanswered" then return nil, true end
+	if pid ~= nil and WebAccessibility.ensure(pid, AXResponsiveness.UNANSWERED_ERROR) == "unanswered" then
+		return nil, true, nil
+	end
 	return resolve_anchor(pid, max_height)
 end
 

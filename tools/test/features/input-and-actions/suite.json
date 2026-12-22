@@ -966,7 +966,7 @@
 		},
 		{
 			"id": "tap-hold-web",
-			"ordinal": 847,
+			"ordinal": 849,
 			"name": "the browser tap-hold engine replays the shared tap-hold decision and thumb Backspace corpora and its generated data is fresh",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -978,7 +978,7 @@
 		},
 		{
 			"id": "keyboard-web-corpora",
-			"ordinal": 848,
+			"ordinal": 850,
 			"name": "keyboard-web replays the CapsWord, repeat-key, magic-key and recommended-layer corpora",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-web-corpora.cjs"],
@@ -986,7 +986,7 @@
 		},
 		{
 			"id": "keyboard-web-generated",
-			"ordinal": 850,
+			"ordinal": 852,
 			"name": "keyboard-web projections equal their generators, the layer loader and the layer editor labels",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-web-generated.cjs"],
@@ -994,7 +994,7 @@
 		},
 		{
 			"id": "keyboard-web-unit",
-			"ordinal": 852,
+			"ordinal": 854,
 			"name": "keyboard-web CapsWord session, layer repeat count and repeat rule units",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -1004,6 +1004,22 @@
 				"packages/features/keyboard-web/tests/web/unit/repeat_key.test.js"
 			],
 			"repro": "npm test --workspace @ergopti/keyboard-web"
+		},
+		{
+			"id": "hotstring-import",
+			"ordinal": 856,
+			"name": "the shared hotstring import reads every corpus format to its expected rows, plans new, duplicate and conflicting triggers, applies and reverts an import, reports unknown files by structure only, and the editor loads the readers in the command line's order",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-import.cjs"],
+			"repro": "npm run test:hotstring-import"
+		},
+		{
+			"id": "hotstring-import-command-line",
+			"ordinal": 857,
+			"name": "npm run migrate edits personal_hotstrings.toml losslessly and undoes it, finds the installed tools the drivers find, and reports both the hotstrings and the remaps of one script",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-import-command-line.cjs"],
+			"repro": "npm run test:hotstring-import-command-line"
 		}
 	]
 }

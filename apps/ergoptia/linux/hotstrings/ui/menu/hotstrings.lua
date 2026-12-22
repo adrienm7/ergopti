@@ -1348,6 +1348,11 @@ local function _manifest_hotstring_rows(ctx, config)
 			local editor_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_OPEN_EDITOR,
 				{ personal_hotstring_open_editor = function() return ctx.webview.show("hotstring_editor") end },
 				{ personal_hotstring_editor_ready = editor_ready })
+			local import_row = ManifestMenu.command_row("personal_hotstring_commands", require("settings.engine.keys").COMMAND.PERSONAL_HOTSTRING_IMPORT,
+				{ personal_hotstring_import = function()
+					return require("hotstrings.ui.hotstring_editor.bridge").open_import(ctx.webview)
+				end },
+				{ personal_hotstring_editor_ready = editor_ready })
 
 			local ok_editor, Editor = pcall(require, "hotstrings.ui.hotstring_editor.bridge")
 			if ok_editor and type(Editor.get_pref) == "function" then
@@ -1459,7 +1464,11 @@ local function _manifest_hotstring_rows(ctx, config)
 				["personal_controls_ready"] = function() return true end,
 				[require("settings.engine.keys").COMMAND.PERSONAL_CLOSE_ON_ADD] = function() return close_on_add end,
 			}, {
-				["personal_editor"] = function() return editor_row and { editor_row } or {} end,
+				["personal_editor"] = function()
+					local rows = {}
+					for _, row in ipairs({ editor_row or false, import_row or false }) do if row then rows[#rows + 1] = row end end
+					return rows
+				end,
 				["personal_default_parent"] = function() return default_parent end,
 			})
 			if type(controls) ~= "table" then return {} end
@@ -1733,9 +1742,17 @@ local function _manifest_hotstring_rows(ctx, config)
 			})
 			if announce_row then announce_rows[#announce_rows + 1] = announce_row end
 
+			-- Wayland gives no application a position outside its own window, so
+			-- the bubbles cannot be placed at the caret there: say so, with why.
+			local placement_rows = {}
+			if require("core.ui.engine.display_server").is_wayland() then
+				placement_rows = ManifestMenu.status_rows("hotstrings_params_group", "preview_bubbles", "wayland") or {}
+			end
+
 			local children = ManifestMenu.template_rows("hotstrings_preview_frame", {}, {}, {
 				["parameter_preview_magic"] = function() return magic_rows end,
 				["parameter_preview_presence"] = function() return presence_rows end,
+				["parameter_preview_placement"] = function() return placement_rows end,
 				["parameter_preview_colored"] = function() return choices end,
 				["parameter_preview_glyphs"] = function() return glyph_rows end,
 				["parameter_preview_announcements"] = function() return announce_rows end,
@@ -1962,6 +1979,11 @@ local function _manifest_hotstring_rows(ctx, config)
 		-- restart. Declared with that reason rather than appended unannounced.
 		[require("settings.engine.keys").COMMAND.HOTSTRINGS_RELOAD]      = function()
 			if config.reload then config.reload() end
+		end,
+		-- The quick search over the hotstrings: a search window, so it opens while
+		-- paused, as the editor does (EDD-1).
+		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
+			return require("hotstrings.ui.hotstring_palette").open()
 		end,
 	}
 	hs_ctx.state_getters = {}

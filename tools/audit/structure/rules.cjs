@@ -356,7 +356,7 @@ const UI_FEATURES = [
 	['settings', /^(config_cleanup|paths_editor|config_dir_picker|reload_refusal)$/],
 	[
 		'hotstrings',
-		/^(hotstring_editor|hotstrings_config_window|personal_info_editor|personal_toml_editor(_webview)?)$/
+		/^(hotstring_editor|hotstring_palette|hotstrings_config_window|personal_info_editor|personal_toml_editor(_webview)?)$/
 	],
 	['layouts', /^(layer_editor|layout_manager|layout_composer|layout_editor|emulation_picker)$/],
 	['shortcuts', /^(action_picker(_webview)?|user_action_editor|user_workflows_bridge)$/],
@@ -1153,13 +1153,11 @@ function strippedName(oldRel, newRel) {
 
 module.exports = {
 	FEATURES,
-	CORE_DOMAINS,
 	PLATFORM_DOMAINS,
 	SUBS,
 	ALIASES,
 	OS_SPECIFIC,
 	SPLITS,
-	classStem,
 	strippedName,
 	RUNTIME_PREFIXES,
 	RUNTIME_EDITS,

@@ -435,7 +435,7 @@ class OllamaManagedBootstrap {
 			"ProxyRelayIdleMs", TimingsGet("adapters", "proxy_relay_idle_timeout_ms"),
 			"ProxyRelayProbeMs", TimingsGet("adapters", "proxy_relay_probe_timeout_ms"),
 			"ProxyListProbeMs", TimingsGet("llm", "managed_proxy_probe_timeout_ms"))
-		; Absent only in a checkout without the binary (docs/design/proxy-auth-relay.md).
+		; Absent only in a checkout without the binary ({ergoptia.docs}/design/proxy-auth-relay.md).
 		; The expected digest is the manifest's: hashing the file here would admit
 		; whatever sits at this path. The launcher compares and holds the image.
 		Relay := Vendor . "\" . LLM_OLLAMA_PROXY_RELAY_EXECUTABLE

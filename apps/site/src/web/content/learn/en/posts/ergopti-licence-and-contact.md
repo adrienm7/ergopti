@@ -40,7 +40,7 @@ sources:
   - title: The MIT License
     url: https://opensource.org/license/mit
     publisher: Open Source Initiative
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Ergopti
     url: https://ergopti.fr
     publisher: ergopti.fr
@@ -53,7 +53,7 @@ sources:
     url: https://discord.gg/ptxRzBqcQP
     publisher: Discord
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 Ergopti is free to use and open to read. This post says what its licence

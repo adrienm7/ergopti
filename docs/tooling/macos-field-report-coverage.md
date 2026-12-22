@@ -17,7 +17,7 @@ Scope: this covers the macOS section only. Linux and Windows tag their own
 [windows-field-report-coverage.md](windows-field-report-coverage.md)), with
 their own collectors (`collect-linux-field-report.sh`,
 `collect-windows-field-report.ps1`) and, on Windows, the live checks of
-`docs/tooling/windows-maintainer-checks.md`.
+`apps/ergoptia/docs/tooling/windows-maintainer-checks.md`.
 
 ## Verdicts
 
@@ -26,7 +26,7 @@ their own collectors (`collect-linux-field-report.sh`,
   table below names a remainder no run can test.
 - ❌ `fail` or ⏱️ `timeout`: read the step's result in `field_run/` (its codes,
   report and log window) and the step details in
-  `docs/memory/macos-hammerspoon.md` (`project-macos-field-run-step-details`).
+  `apps/ergoptia/docs/memory/macos-hammerspoon.md` (`project-macos-field-run-step-details`).
 - 🙋 `needs_person`: a guided step saw no gesture (`gesture_not_observed_<n>s`)
   or got no answer (`no_answer_<n>s`) within its bound. Run again at the Mac.
 - ⏸️ `not_run`: the step was not part of this run, with its reason.

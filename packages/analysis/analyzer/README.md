@@ -10,7 +10,7 @@ distances, rolls, scores) for the Lab and the site comparer.
 One engine scores a layout on a corpus for the `/lab/comparer` page of the
 site and the Lab window of the app (Windows, macOS and Linux: the
 same shared WebView page on every system). The design, the metrics and their
-sources are in [docs/design/layout-analysis.md](../../../docs/design/layout-analysis.md).
+sources are in [packages/analysis/analyzer/docs/layout-analysis.md](docs/layout-analysis.md).
 The corpora come from the corpus module and the key geometry from the app's
 keycode tables; the optimizer (`@ergopti/optimizer`) searches layouts under
 this engine's score.

@@ -52,7 +52,7 @@ depend on that switch (the anti-sleep submenu under Shortcuts).
 What a feature behind a row needs outside the driver (Karabiner on macOS, evdev
 and uinput on Linux, WebView2 on Windows, Ollama…) is the `requires` field of
 its `manifest.toml` entry, not a menu attribute; the generated
-`docs/design/feature-requirements.md` shows it per OS.
+`apps/ergoptia/docs/design/feature-requirements.md` shows it per OS.
 
 ## Editing rules
 

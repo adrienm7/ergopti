@@ -6,7 +6,7 @@
 --- Keeps one `sqlite3` CLI process open on the metrics store for the
 --- synchronous writer, so each statement is a round trip on its pipes instead
 --- of a shell and a new process (about 4 ms each). The design and its measure
---- are docs/design/linux-sqlite-persistent-child.md.
+--- are {ergoptia.docs}/design/linux-sqlite-persistent-child.md.
 ---
 --- FEATURES & RATIONALE:
 --- 1. LuaJIT FFI only, never luv (tests/hardware/core/run_sqlite_private_no_luv.lua):

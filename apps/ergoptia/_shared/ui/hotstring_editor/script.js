@@ -1819,9 +1819,38 @@ function showSavedNotice() {
 		document.addEventListener(type, hide, { capture: true, once: true });
 }
 
+// The import sources the host found on this computer: [{ id, path }].
+let importDetected = [];
+
+// The import dialog (hotstring_import/wizard.js) reads and replaces the model
+// through this port only. A replaced model is saved at once, as every edit is;
+// rows the import adds get a new row identity where the host tracks them.
+window.HotstringEditorPort = Object.freeze({
+	data: () => D,
+	replace(next) {
+		const sections = new Map(D.sections.map((s) => [s.name, s]));
+		next.sections.forEach((s) => {
+			const before = sections.get(s.name);
+			if (before && before._exp !== undefined) s._exp = before._exp;
+			if (rowIdentityMode)
+				(s.entries || []).forEach((e) => {
+					if (typeof e.origin_id !== 'string') e.origin_id = 'new:' + ++nextNewRowId;
+				});
+		});
+		D.sections = next.sections;
+		persist();
+	},
+	openModal,
+	closeModal,
+	t: _t,
+	platform: hostOs,
+	importDetected: () => importDetected
+});
+
 window.initData = function (d) {
 	rowIdentityMode = d.row_identity === true;
 	nextNewRowId = 0;
+	importDetected = Array.isArray(d.import_detected) ? d.import_detected : [];
 	D = d;
 	TRIGGER_CHAR = d.trigger_char || '★';
 	STAR = d.star || '★';
@@ -1840,11 +1869,46 @@ window.initData = function (d) {
 	document.getElementById('app').style.display = 'flex';
 	render();
 
+	// The tray's « Importer depuis une autre application… » opens the editor here.
+	if (openMode === 'import') HotstringImportWizard.open();
+	if (openIntent(d.intent)) return;
 	if (openMode === 'shortcut' && defaultSec) {
 		const si = D.sections.findIndex((s) => s.name === defaultSec);
 		if (si >= 0) setTimeout(() => showAddEntry(si), ADD_ENTRY_DELAY_MS);
 	}
 };
+
+/**
+ * Carries out what the hotstring palette asked when it opened the editor: a new
+ * hotstring filled with its trigger and text, in the default section or the
+ * first one, or an existing hotstring opened for editing by its trigger.
+ * @param {{kind: string, trigger: string, output?: string}|undefined} intent
+ * @return {boolean} Whether an intent was carried out.
+ */
+function openIntent(intent) {
+	if (!intent || typeof intent.trigger !== 'string' || !D.sections.length) return false;
+	if (intent.kind === 'edit') {
+		for (let si = 0; si < D.sections.length; si += 1) {
+			const ei = D.sections[si].entries.findIndex((entry) => entry.trigger === intent.trigger);
+			if (ei >= 0) {
+				setTimeout(() => showEditEntry(si, ei), ADD_ENTRY_DELAY_MS);
+				return true;
+			}
+		}
+		return false;
+	}
+	if (intent.kind !== 'create' || typeof intent.output !== 'string') return false;
+	const found = D.sections.findIndex((s) => s.name === defaultSec);
+	const si = found >= 0 ? found : 0;
+	setTimeout(() => {
+		showAddEntry(si);
+		setTrigContent(document.getElementById('e-trig'), intent.trigger);
+		setEditorContent(document.getElementById('e-out'), intent.output, false);
+		updateHints();
+		checkPh();
+	}, ADD_ENTRY_DELAY_MS);
+	return true;
+}
 
 // A host preference change must not replace the user's unsaved document.
 window.updatePreferences = function (d) {
@@ -1895,7 +1959,7 @@ function setDefaultPrio(value) {
 // ====================================
 // ====================================
 
-// The template language (docs/design/hotstring-templates.md): the engine port and
+// The template language (packages/features/hotstrings/docs/hotstring-templates.md): the engine port and
 // the picker model are built over the one registry, so the panel below lists
 // exactly what the drivers understand.
 const TPL_PANEL_KEY = 'ergopti.hotstring_editor.template_panel_open';

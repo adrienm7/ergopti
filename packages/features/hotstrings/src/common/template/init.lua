@@ -21,7 +21,7 @@
 ---    fetches it however it must, then `render` runs synchronously on the
 ---    fetched values (see `values_provider`).
 ---
---- Contract: docs/design/hotstring-templates.md.
+--- Contract: packages/features/hotstrings/docs/hotstring-templates.md.
 --- Pure: no logger, no clock, no platform, runs on Lua 5.4 and LuaJIT.
 --- ==============================================================================
 
@@ -62,7 +62,7 @@ function M.new(data)
 
 	--- Renders a compiled template.
 	--- @param compiled table A successful `compile` result.
-	--- @param env table See docs/design/hotstring-templates.md, "The env contract".
+	--- @param env table See packages/features/hotstrings/docs/hotstring-templates.md, "The env contract".
 	--- @return table result { ok = true, ops, commits } or { ok = false, reason, name }
 	function engine.render(compiled, env)
 		local result = Renderer.render(registry, compiled.nodes, env)

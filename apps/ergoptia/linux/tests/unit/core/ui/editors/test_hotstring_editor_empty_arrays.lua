@@ -19,8 +19,9 @@ local Json = require("core.text.engine.json")
 
 --- Pushes the payload for one classified personal source; returns the decoded initData argument.
 --- @param content string|nil Personal file bytes, nil for an absent file.
+--- @param prepare function|nil prepare(handler) Runs before the page is ready.
 --- @return string encoded The raw JSON argument handed to the page.
-local function pushed_payload(content)
+local function pushed_payload(content, prepare)
 	local saved_writer = package.loaded["core.text.engine.toml_codec.writer"]
 	local saved_manager = package.loaded["core.ui.ui.webview_manager"]
 	local saved_gestures = package.loaded["gestures.engine.manager"]
@@ -46,6 +47,7 @@ local function pushed_payload(content)
 	}
 	local ok, err = pcall(function()
 		local handler = helpers.load_module("hotstrings.ui.hotstring_editor.bridge")
+		if prepare then prepare(handler) end
 		local state = { config = { get_config_dir = function() return "/virtual/ergopti/hotstrings" end } }
 		helpers.assert_true(handler.push_init(state, { app_name = "hotstring_editor", epoch = 41 }),
 			"the opening must be pushed")
@@ -75,6 +77,42 @@ helpers.describe("hotstring editor payload arrays", function()
 			"an empty section must reach the page as entries: [] — got " .. encoded)
 		helpers.assert_true(encoded:find('"alphabet"', 1, true) ~= nil,
 			"control: the section with an entry still carries it")
+	end)
+
+	helpers.it("sends no installed import source as an empty JSON array (import-detection)", function()
+		local saved = package.loaded["hotstrings.engine.catalogue.import_sources"]
+		package.loaded["hotstrings.engine.catalogue.import_sources"] = { detected = function() return Json.array({}) end }
+		local ok, encoded = pcall(pushed_payload, nil)
+		package.loaded["hotstrings.engine.catalogue.import_sources"] = saved
+		if not ok then error(encoded, 0) end
+		helpers.assert_true(encoded:find('"import_detected":[]', 1, true) ~= nil)
+	end)
+
+	helpers.it("opens on the import dialog: at once in an open editor, else with its page (onboarding-import)", function()
+		local shown, evaluated = 0, {}
+		local payload = Json.decode(pushed_payload(nil, function(handler)
+			helpers.assert_true(handler.open_import({
+				eval_js = function(app, code) evaluated = { app, code }; return false end,
+				show = function(app) helpers.assert_eq(app, "hotstring_editor"); shown = shown + 1; return true end,
+			}))
+		end))
+		helpers.assert_eq(evaluated, { "hotstring_editor", "HotstringImportWizard.open()" })
+		helpers.assert_eq({ shown, payload.open_mode }, { 1, "import" })
+
+		payload = Json.decode(pushed_payload(nil, function(handler)
+			helpers.assert_true(handler.open_import({
+				eval_js = function() return true end,
+				show = function() shown = shown + 1; return true end,
+			}))
+		end))
+		helpers.assert_eq({ shown, payload.open_mode }, { 2, "menu" }, "the open window comes forward and keeps its mode")
+
+		payload = Json.decode(pushed_payload(nil, function(handler)
+			helpers.assert_eq(handler.open_import({
+				eval_js = function() return false end, show = function() return false end,
+			}), false)
+		end))
+		helpers.assert_eq(payload.open_mode, "menu", "a refused window leaves no import mode behind")
 	end)
 
 	helpers.it("sends an action entry's fields and the action choices", function()

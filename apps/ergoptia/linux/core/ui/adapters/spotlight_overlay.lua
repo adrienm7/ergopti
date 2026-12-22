@@ -25,6 +25,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local SystemA11y = require("core.ui.adapters.system_accessibility")
+local GuiStack = require("core.ui.engine.gui_stack")
 
 local LOG = "core.ui.adapters.spotlight_overlay"
 
@@ -50,6 +51,7 @@ local function bind()
 	_gtk = false
 	local ok, bound = pcall(function()
 		local lgi = require("lgi")
+		assert(not GuiStack.display_absent(lgi), "no display")
 		-- Atk names the ring for AT-SPI; without its introspection data the
 		-- overlay still draws.
 		local found, atk = pcall(lgi.require, "Atk")

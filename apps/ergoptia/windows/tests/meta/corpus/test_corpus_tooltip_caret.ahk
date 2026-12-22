@@ -89,6 +89,29 @@ _TtCaretCorpus_Replay() {
 Test("[corpus:tooltip-caret] every shared caret vector replays through caret_geometry.ahk (caret-tooltip)",
 	_TtCaretCorpus_Replay)
 
+; The mixed-DPI corpus: a physical caret in the coordinates this system DPI
+; aware process places windows in, on monitors of other scales and with
+; negative coordinates.
+_TtCaretCorpus_Monitors() {
+	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\caret_monitor_vectors.json"
+	if !FileExist(Path)
+		throw Error("tooltip caret monitor corpus not found at '" . Path . "'")
+	Vectors := JsonParse(FileRead(Path, "UTF-8"))["vectors"]
+	Assert(Vectors.Length > 0, "the caret monitor corpus has vectors")
+	for Vec in Vectors {
+		Monitors := []
+		for Monitor in Vec["input"]["monitors"]
+			Monitors.Push({ Physical: _TtCaretCorpus_Box(Monitor["physical"]),
+				Driver: _TtCaretCorpus_Box(Monitor["driver"]) })
+		Got := CaretGeomToDriver(_TtCaretCorpus_Box(Vec["input"]["rect"]), Monitors)
+		for Name in ["x", "y", "w", "h"]
+			Assert(Abs(Got.%Name% - Vec["expected"][Name]) < 0.001,
+				Vec["id"] . " " . Name . ": expected " . Vec["expected"][Name] . ", got " . Got.%Name%)
+	}
+}
+Test("[corpus:tooltip-caret] a physical caret maps to the driver's coordinates on every monitor (caret-tooltip)",
+	_TtCaretCorpus_Monitors)
+
 _TtCaretCorpus_Join(Items) {
 	Text := ""
 	for Item in Items

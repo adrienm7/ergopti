@@ -60,7 +60,8 @@ const refusal = (bytes) =>
 		fs.readFileSync(
 			path.join(
 				REPO_ROOT,
-				repoRel('docs.audits'),
+				repoRel('analyzer'),
+				'docs',
 				'layout-analysers',
 				'benchmarks',
 				'Keyboard Layout Analyzers.pdf'

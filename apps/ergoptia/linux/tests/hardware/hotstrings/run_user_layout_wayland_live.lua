@@ -9,7 +9,7 @@
 --- manager and the real Python installer, then applies it live
 --- (layout_registry.apply_rows, the installer's apply-wayland: two slots,
 --- the desktop setting, XWayland read-back). It prints what the compositor
---- did, the answers to W1 to W3 of docs/design/layout-option-emulation.md:
+--- did, the answers to W1 to W3 of packages/layout/editor/docs/layout-option-emulation.md:
 --- W1 the compositor compiles an id found only in ~/.config/xkb with the
 --- ERGOPTI_SEVEN_LEVEL type; W2 the new keymap is the one the session holds
 --- right after the setting moves; W3 a second build under the other slot

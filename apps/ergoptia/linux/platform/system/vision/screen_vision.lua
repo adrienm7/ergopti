@@ -7,7 +7,7 @@
 --- a region into a grayscale image, find library images in it, recognise its
 --- text, and find text targets among the recognised words. The anti-sleep
 --- auto-clicker, the Ctrl+O text capture and the user workflows call only this
---- interface (docs/design/screen-vision.md), never the capture or OCR modules.
+--- interface ({ergoptia.docs}/design/screen-vision.md), never the capture or OCR modules.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One owner: init() binds the X transport and the shared folding table

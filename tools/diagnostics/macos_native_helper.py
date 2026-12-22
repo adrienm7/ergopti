@@ -9,6 +9,8 @@ import plistlib
 import subprocess
 import sys
 
+import macos_engine
+
 
 def digest(path):
     """Hash artifact bytes without retaining a second in-memory copy."""
@@ -54,7 +56,7 @@ def observe(application, output):
     ):
         raise ValueError("Helper package unexpectedly owns a GUI update entrypoint")
     for relative in (
-        "Contents/Frameworks/Hammerspoon.app",
+        macos_engine.BUNDLE_RELATIVE,
         "Contents/Resources/Tools",
         "Contents/Resources/apps",
     ):

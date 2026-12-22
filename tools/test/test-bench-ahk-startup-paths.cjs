@@ -14,12 +14,19 @@
  * The first boot of a fresh private code copy rebuilds the hotstring and locale
  * caches that an installed driver reuses (about 1 s on the maintainer's PC), so
  * one warm-up boot runs by default and stays out of the summary.
+ *
+ * The private code copy links the trees the driver reads. The layout registry
+ * moved inside the layouts tree, which is linked too: creating the registry's
+ * parent folder first left a real folder where the layouts link goes, and
+ * neither the benchmark nor the startup smoke could start (EEXIST).
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const AppDirs = require('./lib/app-dirs.cjs');
 const {
@@ -27,6 +34,11 @@ const {
 	parseArgs,
 	summarizeSamples
 } = require('../dev/bench-ahk-startup.cjs');
+const {
+	createStartupCodeFixture,
+	STARTUP_SCRATCH_REMOVAL
+} = require('./lib/ahk-startup-fixture.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const fixture = path.join('C:', 'private', 'fixture');
 const { pathsFile, logDir } = benchmarkFixturePaths(fixture);
@@ -63,3 +75,33 @@ assert.deepEqual(
 );
 assert.throws(() => summarizeSamples([{ elapsed_ms: 1, warmup: true }]), /No measured sample/);
 console.log('[OK] startup benchmark warm-up boots stay out of the summary.');
+
+// startup-fixture-nested-link-2026-12-22: every linked tree is reachable in the
+// private copy, a tree nested in another linked tree included.
+const container = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-startup-fixture-'));
+try {
+	const source = path.join(container, 'source', repoPaths.rel('ergoptia.windows'));
+	fs.mkdirSync(source, { recursive: true });
+	const trees = ['ergoptia.shared', 'layouts', 'layouts.registry', 'site_img'];
+	for (const id of trees) {
+		const tree = path.join(container, 'source', repoPaths.rel(id));
+		fs.mkdirSync(tree, { recursive: true });
+		fs.writeFileSync(path.join(tree, 'probe.txt'), id);
+	}
+	const code = createStartupCodeFixture(path.join(container, 'code'), source);
+	for (const id of trees)
+		assert.equal(
+			fs.readFileSync(path.join(container, 'code', repoPaths.rel(id), 'probe.txt'), 'utf8'),
+			id,
+			`${id} is reachable at its repository path in the private copy`
+		);
+	code.close();
+	for (const id of trees)
+		assert.ok(
+			fs.existsSync(path.join(container, 'source', repoPaths.rel(id), 'probe.txt')),
+			`closing the private copy leaves the source ${id} untouched`
+		);
+} finally {
+	fs.rmSync(container, STARTUP_SCRATCH_REMOVAL);
+}
+console.log('[OK] the private startup copy links every tree the driver reads.');

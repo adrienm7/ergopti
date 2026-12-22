@@ -9,6 +9,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -44,7 +45,7 @@ const activePolicyFiles = [
 	'AGENTS.md',
 	'.husky/pre-commit',
 	'.agents/skills/ahk-driver/SKILL.md',
-	'docs/memory/windows-ahk.md',
+	repoPaths.rel('ergoptia.docs', 'memory/windows-ahk.md'),
 	'docs/ERGOPTI_PLUS.md',
 	'apps/ergoptia/windows/tests/test_framework.ahk'
 ];

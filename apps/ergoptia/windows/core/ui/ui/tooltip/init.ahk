@@ -32,6 +32,7 @@
 ;   tooltip/border_gdi_ownership.ahk -- Layered-border native ownership.
 ;   tooltip/measure_gdi_ownership.ahk -- Text-measurement native ownership.
 ;   tooltip/helpers.ahk          -- Internal rendering helpers (GUI build, border, etc.).
+;   tooltip/caret_follow.ahk     -- Moves the visible tooltip with the caret.
 ;   tooltip/llm.ahk              -- LLM multi-slot prediction tooltip.
 
 #Include position_receipt.ahk
@@ -40,4 +41,5 @@
 #Include measure_gdi_ownership.ahk
 #Include helpers.ahk
 #Include position_refinement.ahk
+#Include caret_follow.ahk
 #Include llm.ahk

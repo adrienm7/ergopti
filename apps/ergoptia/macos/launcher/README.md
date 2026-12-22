@@ -54,7 +54,7 @@ stages (LuaSocket) are read from the developer app's own payload; everything els
 comes from the clone, including the commit shown in About (from `.git`).
 
 Linux and Windows have the same mode (`tools/dev/run-linux-dev.sh`,
-`tools/dev/run-windows-dev.ps1`); `docs/design/developer-mode.md` lists, per OS,
+`tools/dev/run-windows-dev.ps1`); `apps/ergoptia/docs/design/developer-mode.md` lists, per OS,
 what still differs from the built app.
 
 ## Abrupt launcher termination

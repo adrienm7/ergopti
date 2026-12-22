@@ -93,6 +93,16 @@ WMHandleExists(HWnd) {
 	return _WMForegroundNative.IsWindow(HWnd)
 }
 
+/**
+ * Waits until a window is the active one.
+ * @param {Integer} HWnd The window handle.
+ * @param {Number} TimeoutSec How long to wait.
+ * @returns {Boolean} Whether it became active in time.
+ */
+WMWaitActive(HWnd, TimeoutSec) {
+	return WinWaitActive("ahk_id " . HWnd, , TimeoutSec) != 0
+}
+
 /** Reports whether an existing HWND is visible, for owners that reconcile their own Show/Hide intent. */
 WMHandleVisible(HWnd) {
 	return _WMForegroundNative.IsWindowVisible(HWnd)

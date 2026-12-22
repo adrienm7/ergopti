@@ -12,6 +12,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_NAME = require("core.text.engine.identifiers").app.name
 
 local MODULES = { "clipboard.adapters.accessibility_copies", "core.process.adapters.shell_runner" }
 local OWN = "/Applications/Ergoptia.app/Contents/Frameworks/Hammerspoon.app"
@@ -38,7 +39,8 @@ helpers.describe("accessibility copies adapter (accessibility-other-copies)", fu
 		with_probe(function(copies)
 			local paths = copies.parse(table.concat({
 				"/Users/me/build/macos/Ergoptia.app/Contents/Frameworks/Hammerspoon.app",
-				"/Applications/Old Ergoptia.app/Contents/Frameworks/Hammerspoon.app",
+				-- Copies on both sides of the engine folder's rename.
+				"/Applications/Old Ergoptia.app/Contents/Frameworks/" .. APP_NAME .. "Engine.app",
 				"/Users/me/build/macos/Ergoptia.app/Contents/Frameworks/Hammerspoon.app",
 				"/Applications/Hammerspoon.app",
 				"",
