@@ -13,6 +13,11 @@
 
 local helpers = require("tests.helpers")
 
+-- Scripts that run no program, with why they must not load the resolver either.
+local WITHOUT_RESOLVER = {
+	["run_fd_sha256_native.lua"] = "its gate runs it in a tree holding only the digest's own modules",
+}
+
 --- Whether a module name is a production one, of this driver or shared.
 --- @param name string
 --- @return boolean
@@ -41,13 +46,18 @@ helpers.describe("hardware scripts own the trusted resolver (hardware-resolver-o
 			return file:match("%.lua$") ~= nil
 		end, {}))
 		helpers.assert_true(#paths > 100, "hardware inventory too small: " .. #paths)
-		local offenders = {}
+		local offenders, excepted = {}, {}
 		for _, path in ipairs(paths) do
 			local file = assert(io.open(path, "rb"))
 			local source = file:read("*a")
 			file:close()
 			local name = unowned_module(source)
-			if name then offenders[#offenders + 1] = path:sub(#root + 2) .. " loads " .. name end
+			local relative = path:sub(#root + 2)
+			if name and WITHOUT_RESOLVER[relative] then excepted[relative] = true
+			elseif name then offenders[#offenders + 1] = relative .. " loads " .. name end
+		end
+		for relative in pairs(WITHOUT_RESOLVER) do
+			helpers.assert_true(excepted[relative], relative .. " no longer needs its exception")
 		end
 		helpers.assert_eq(table.concat(offenders, "\n"), "",
 			"add require(\"tests.support.core.system_commands_init\") after the script's package.path")
