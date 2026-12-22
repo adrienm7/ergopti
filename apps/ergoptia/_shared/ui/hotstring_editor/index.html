@@ -52,11 +52,21 @@
 					data-i18n="import.button"
 				></button>
 				<button
+					id="backup-btn"
+					class="btn btn-sm btn-s backup-btn"
+					type="button"
+					data-i18n="editor.hotstrings.backup_now"
+					data-i18n-title="editor.hotstrings.backup_title"
+				></button>
+				<button
 					class="btn btn-sm btn-p"
 					onclick="showAddSec()"
 					data-i18n="editor.hotstrings.btn_add_section"
 				></button>
 			</header>
+			<!-- Says how a backup ended (backup.js). Always rendered, as the export's
+			     line is. -->
+			<p id="backup-note" class="hint page-note" role="status"></p>
 			<search id="search-bar" aria-labelledby="search-label">
 				<!-- A shown label names the field: a placeholder vanishes as one
 				     types (WCAG 3.3.2, 2.5.3). -->
@@ -670,6 +680,7 @@
 		<script src="clipboard_prefill.js?v=1"></script>
 		<script src="selected_text.js?v=1"></script>
 		<script src="library_export.js?v=1"></script>
+		<script src="backup.js?v=1"></script>
 		<script src="entry_row.js?v=1"></script>
 		<script src="entry_form.js?v=1"></script>
 		<script src="editor_store.js?v=1"></script>

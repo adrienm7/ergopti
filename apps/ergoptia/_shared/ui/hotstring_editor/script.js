@@ -2687,6 +2687,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	LIST_KEYS.wire();
 	CLIPBOARD_PREFILL.wire();
 	LIBRARY_EXPORT.wire();
+	LIBRARY_BACKUP.wire();
 	EDITOR_STORE.wire();
 	PLACES.wire();
 	LIBRARY_HISTORY.wire();
