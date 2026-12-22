@@ -41,6 +41,10 @@ var HotstringImportWizard = (function () {
 	const MODAL_ID = 'import-modal';
 	const OUTPUT_PREVIEW_CHARS = 80;
 	const DATA_KEY = 'importRow';
+	// Each id has its import.col.*, import.resolution.* or import.remap.col.* key.
+	const ROW_COLUMNS = ['status', 'trigger', 'output', 'category', 'resolution'];
+	const RESOLUTIONS = ['keep', 'replace', 'rename'];
+	const REMAP_COLUMNS = ['key', 'kind', 'result'];
 
 	let sources = [];
 	// The user's answers to the advice, kept across redraws: a trigger to use
@@ -599,7 +603,7 @@ var HotstringImportWizard = (function () {
 		const head = el(
 			'tr',
 			{},
-			['key', 'kind', 'result'].map((column) =>
+			REMAP_COLUMNS.map((column) =>
 				el('th', { scope: 'col', text: t('import.remap.col.' + column) })
 			)
 		);
@@ -673,9 +677,7 @@ var HotstringImportWizard = (function () {
 		const head = el(
 			'tr',
 			{},
-			['status', 'trigger', 'output', 'category', 'resolution'].map((column) =>
-				el('th', { scope: 'col', text: t('import.col.' + column) })
-			)
+			ROW_COLUMNS.map((column) => el('th', { scope: 'col', text: t('import.col.' + column) }))
 		);
 		const body = group.rows.map((row, rowIndex) => {
 			// A plain output shows its braces as typed, not as their {{} escapes.
@@ -709,7 +711,7 @@ var HotstringImportWizard = (function () {
 							}
 						}
 					},
-					['keep', 'replace', 'rename'].map((value) =>
+					RESOLUTIONS.map((value) =>
 						el('option', {
 							value,
 							selected: row.resolution === value,

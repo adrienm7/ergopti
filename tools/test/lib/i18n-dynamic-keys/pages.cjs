@@ -31,6 +31,10 @@ const ROOT = 'apps/ergoptia/';
 const TEMPLATE_REGISTRY = ROOT + '_shared/hotstrings/data/template_variables.json';
 const TEMPLATE_EDITOR = ROOT + '_shared/ui/hotstring_editor/script.js';
 const TEMPLATE_PICKER = ROOT + '_shared/ui/hotstring_template_picker.js';
+// The import dialog and the closed codes its shared readers report.
+const IMPORT_WIZARD = ROOT + '_shared/ui/hotstring_import/wizard.js';
+const IMPORT_CORE = ROOT + '_shared/ui/hotstring_import/core.js';
+const REMAP_CORE = ROOT + '_shared/ui/remap_import/core.js';
 const LINUX_TEMPLATE_RUNNER = ROOT + 'linux/hotstrings/engine/template/runner.lua';
 const SCHEMA = ROOT + '_shared/diagnostics/data/schema.json';
 const MODEL = ROOT + '_shared/ui/healthcheck/model.js';
@@ -151,6 +155,67 @@ function constantBlock(rel, comment, line) {
 // ==========================================
 
 module.exports = [
+	{
+		prefix: 'import.skip.',
+		files: [IMPORT_WIZARD],
+		source: 'the SKIP codes of the hotstring import core',
+		keys: () => ctx.keysOf('import.skip.', Object.values(ctx.literal(IMPORT_CORE, 'SKIP')))
+	},
+	{
+		prefix: 'import.warn.',
+		files: [IMPORT_WIZARD],
+		source: 'the WARN codes of the hotstring import core',
+		keys: () => ctx.keysOf('import.warn.', Object.values(ctx.literal(IMPORT_CORE, 'WARN')))
+	},
+	{
+		prefix: 'import.lookalike.',
+		files: [IMPORT_WIZARD],
+		source: 'the LOOKALIKE codes of the hotstring import core',
+		keys: () =>
+			ctx.keysOf('import.lookalike.', Object.values(ctx.literal(IMPORT_CORE, 'LOOKALIKE')))
+	},
+	{
+		prefix: 'import.advice.',
+		files: [IMPORT_WIZARD],
+		source: 'the ADVICE codes of the hotstring import core',
+		keys: () => ctx.keysOf('import.advice.', Object.values(ctx.literal(IMPORT_CORE, 'ADVICE')))
+	},
+	{
+		prefix: 'import.status.',
+		files: [IMPORT_WIZARD],
+		source: 'the row STATUS values of the hotstring import core',
+		keys: () => ctx.keysOf('import.status.', Object.values(ctx.literal(IMPORT_CORE, 'STATUS')))
+	},
+	{
+		prefix: 'import.col.',
+		files: [IMPORT_WIZARD],
+		source: 'the preview columns of the import dialog (ROW_COLUMNS)',
+		keys: () => ctx.keysOf('import.col.', ctx.literal(IMPORT_WIZARD, 'ROW_COLUMNS'))
+	},
+	{
+		prefix: 'import.resolution.',
+		files: [IMPORT_WIZARD],
+		source: 'the conflict choices of the import dialog (RESOLUTIONS)',
+		keys: () => ctx.keysOf('import.resolution.', ctx.literal(IMPORT_WIZARD, 'RESOLUTIONS'))
+	},
+	{
+		prefix: 'import.remap.col.',
+		files: [IMPORT_WIZARD],
+		source: 'the remap report columns of the import dialog (REMAP_COLUMNS)',
+		keys: () => ctx.keysOf('import.remap.col.', ctx.literal(IMPORT_WIZARD, 'REMAP_COLUMNS'))
+	},
+	{
+		prefix: 'import.remap_kind.',
+		files: [IMPORT_WIZARD],
+		source: 'the KIND values of the remap import core',
+		keys: () => ctx.keysOf('import.remap_kind.', Object.values(ctx.literal(REMAP_CORE, 'KIND')))
+	},
+	{
+		prefix: 'import.remap_reason.',
+		files: [IMPORT_WIZARD],
+		source: 'the REASON codes of the remap import core',
+		keys: () => ctx.keysOf('import.remap_reason.', Object.values(ctx.literal(REMAP_CORE, 'REASON')))
+	},
 	{
 		prefix: 'hotstring_template.family.',
 		files: [TEMPLATE_EDITOR],

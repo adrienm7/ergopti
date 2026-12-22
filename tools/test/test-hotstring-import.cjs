@@ -7,7 +7,7 @@
  * The shared import library (_shared/ui/hotstring_import/) is the one parser
  * the personal hotstrings editor runs on Windows, macOS and Linux and the
  * `npm run migrate` command line runs under Node. This gate loads it as the
- * page does (tools/lib/hotstring-import.cjs) and replays the corpus.
+ * page does (hotstring-import.cjs) and replays the corpus.
  *
  * WHAT IS CHECKED:
  * 1. Corpus: every folder of _shared/tests/corpus/hotstring_import/<format>/
@@ -33,7 +33,7 @@
  * 7. One load order: the editor page loads exactly the loader's scripts, in
  *    its order, so the drivers and the command line run the same code.
  *
- * USAGE: node tools/test/test-hotstring-import.cjs [--update]
+ * USAGE: npm run test:hotstring-import [-- --update]
  *   --update rewrites expected.json from the current readers; review the diff.
  * ==============================================================================
  */
@@ -536,10 +536,10 @@ same(
 	'a new file gets its [_meta]'
 );
 
-const home = '/home/ada';
+const home = '/srv/ada';
 assert.equal(
 	File.personalFile({ platform: 'linux', env: {}, home }),
-	'/home/ada/.config/ergoptia/hotstrings/personal_hotstrings.toml'
+	'/srv/ada/.config/ergoptia/hotstrings/personal_hotstrings.toml'
 );
 assert.equal(
 	File.personalFile({ platform: 'linux', env: { XDG_CONFIG_HOME: '/x' }, home }),
