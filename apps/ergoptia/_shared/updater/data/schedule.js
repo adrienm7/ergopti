@@ -60,11 +60,6 @@ function isCount(value) {
 // ==========================================
 // ==========================================
 
-/** Throws unless a timing entry is a whole number of seconds above zero. */
-function requirePositive(timing, name) {
-	if (!isCount(timing[name]) || timing[name] === 0) throw new Error(`${name} must be positive`);
-}
-
 /**
  * Validates the check intervals and the default one.
  * @param {Object} timing - defaults.json timing.
@@ -120,7 +115,10 @@ function validateTiming(timing) {
 	) {
 		throw new Error('failure_backoff_sec must list positive whole seconds');
 	}
-	['reevaluate_sec', 'stale_success_sec'].forEach((name) => requirePositive(timing, name));
+	if (!isCount(timing.reevaluate_sec) || timing.reevaluate_sec === 0)
+		throw new Error('reevaluate_sec must be positive');
+	if (!isCount(timing.stale_success_sec) || timing.stale_success_sec === 0)
+		throw new Error('stale_success_sec must be positive');
 	return true;
 }
 

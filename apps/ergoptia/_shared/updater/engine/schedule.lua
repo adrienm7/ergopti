@@ -48,6 +48,7 @@ end
 
 
 
+
 -- =====================================
 -- =====================================
 -- ======= 1/ Timing Validation ========
@@ -112,6 +113,7 @@ end
 
 
 
+
 -- ===========================
 -- ===========================
 -- ======= 2/ Presets ========
@@ -158,6 +160,7 @@ function M.snap_interval(seconds, timing)
 	end
 	return best.seconds, best.code, best.seconds ~= seconds
 end
+
 
 
 
@@ -218,6 +221,7 @@ function M.record_check(state, now, ok)
 	end
 	return next_state
 end
+
 
 
 

@@ -275,6 +275,29 @@ helpers.describe("menu: the check row opens the update-check window (Linux)", fu
 		helpers.assert_nil(recorded.notified, "no notification when the window answers")
 	end)
 
+	-- Circut-inspired: the version names a build, and a click opens its notes.
+	helpers.it("opens the release notes from the version row", function()
+		local shown = {}
+		local mb = helpers.load_module("menu.ui.builder.builder")
+		local real = require("updater.engine.manager")
+		local fake = {
+			CHANNELS = real.CHANNELS, TIMING = real.TIMING, INTERVAL_PRESETS = {},
+			get_channel = function() return "dev" end,
+			get_check_interval = function() return 3600 end,
+			get_menu_label = function() return "check" end,
+			get_state = function() return "idle" end,
+			get_cached_release = function() return nil end,
+		}
+		local rows = mb._about_update_rows({
+			updater = fake,
+			webview = { show = function(id) shown[#shown + 1] = id end },
+		})
+		helpers.assert_true(rows[1].disabled ~= true, "the version row is not greyed")
+		helpers.assert_eq(type(rows[1].action), "function", "a click on the version row does something")
+		rows[1].action()
+		helpers.assert_eq(shown, { "changelog" }, "the click opens the release notes window")
+	end)
+
 	helpers.it("notifies the answer only when the window cannot open", function()
 		local recorded = check_row(false)
 		helpers.assert_eq(recorded.checks, 1, "the check still runs")
@@ -351,29 +374,6 @@ helpers.describe("updater: the fallback notification words the check's answer (c
 end)
 
 helpers.describe("menu: the About rows of the version and the last check (Linux)", function()
-	-- Circut-inspired: the version names a build, and a click opens its notes.
-	helpers.it("opens the release notes from the version row", function()
-		local shown = {}
-		local mb = helpers.load_module("menu.ui.builder.builder")
-		local real = require("updater.engine.manager")
-		local fake = {
-			CHANNELS = real.CHANNELS, TIMING = real.TIMING, INTERVAL_PRESETS = {},
-			get_channel = function() return "dev" end,
-			get_check_interval = function() return 3600 end,
-			get_menu_label = function() return "check" end,
-			get_state = function() return "idle" end,
-			get_cached_release = function() return nil end,
-		}
-		local rows = mb._about_update_rows({
-			updater = fake,
-			webview = { show = function(id) shown[#shown + 1] = id end },
-		})
-		helpers.assert_true(rows[1].disabled ~= true, "the version row is not greyed")
-		helpers.assert_eq(type(rows[1].action), "function", "a click on the version row does something")
-		rows[1].action()
-		helpers.assert_eq(shown, { "changelog" }, "the click opens the release notes window")
-	end)
-
 	helpers.it("(last-check-row) names the found release and closes with the last automatic check", function()
 		local mb = helpers.load_module("menu.ui.builder.builder")
 		local real = require("updater.engine.manager")
