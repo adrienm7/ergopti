@@ -16,15 +16,12 @@
 --- 2. No cost for ordinary keys: a driver hooks only the steps first_steps()
 ---    names (an OS hotkey on Windows and macOS); a driver that sees every key
 ---    asks is_hooked() first, one table lookup, and calls nothing else.
---- 3. Conflicts are found when the bindings are loaded (check()): a repeated
----    trigger, a sequence that is the prefix of another, a double tap on a
----    chord that starts a sequence, a step an assigned keyboard slot already
----    takes. The later binding is dropped and reported; a chord the OS
----    reserves is only reported. Scopes that cannot meet never conflict.
+--- 3. Conflicts are found when the bindings are loaded (check.lua).
 --- 4. The double tap is counted by the shared multi-tap counter
 ---    (keyboard/engine/multi_tap.lua), the one the tap dance uses too.
 --- ==============================================================================
 
+local Check = require("shortcuts.engine.sequences.check")
 local Grammar = require("shortcuts.engine.sequences.grammar")
 local MultiTap = require("keyboard.engine.multi_tap")
 
@@ -33,39 +30,17 @@ M.__index = M
 
 local Data = Grammar.data
 
---- The problems check() reports. Refusals drop the binding; warnings keep it.
-M.REFUSALS = {
-	invalid = true, no_leader = true, duplicate = true, prefix = true,
-	too_many_taps = true, double_vs_sequence = true, slot_taken = true, invalid_scope = true,
-}
-M.WARNINGS = { os_reserved = true }
+--- The problems check() reports and the check itself, the engine's own.
+M.REFUSALS, M.WARNINGS, M.check = Check.REFUSALS, Check.WARNINGS, Check.check
 
-local UNKNOWN, SCOPES = {}, {}
+local UNKNOWN = {}
 for _, value in ipairs(Data.unknown_continuation) do UNKNOWN[value] = true end
-for _, value in ipairs(Data.scope_modes) do SCOPES[value] = true end
 
 --- Raises unless the value is a positive whole number of milliseconds.
 local function require_ms(name, value)
 	if type(value) ~= "number" or value < 1 or value ~= math.floor(value) then
 		error("sequences: " .. name .. " must be a positive whole number of milliseconds, got " .. tostring(value), 3)
 	end
-end
-
---- Normalizes a scope: nil is global; only/except need at least one app.
---- @param scope table|nil { mode = string, apps = { string } }.
---- @return table|nil scope { mode, apps = set } or nil when invalid.
-local function normalize_scope(scope)
-	if scope == nil then return { mode = "all", apps = {} } end
-	if type(scope) ~= "table" or not SCOPES[scope.mode] then return nil end
-	local apps, count = {}, 0
-	for _, app in ipairs(scope.apps or {}) do
-		if type(app) ~= "string" or app == "" then return nil end
-		apps[app:lower()] = true
-		count = count + 1
-	end
-	if scope.mode == "all" then return { mode = "all", apps = {} } end
-	if count == 0 then return nil end
-	return { mode = scope.mode, apps = apps }
 end
 
 --- Whether a binding applies in an application.
@@ -78,93 +53,9 @@ local function in_scope(scope, app)
 	return not listed
 end
 
---- Whether two normalized scopes can apply in the same application.
-local function scopes_meet(a, b)
-	if a.mode == "all" or b.mode == "all" then return true end
-	if a.mode == "except" and b.mode == "except" then return true end
-	if a.mode == "only" and b.mode == "only" then
-		for app in pairs(a.apps) do
-			if b.apps[app] then return true end
-		end
-		return false
-	end
-	local only, except = a, b
-	if a.mode == "except" then only, except = b, a end
-	for app in pairs(only.apps) do
-		if not except.apps[app] then return true end
-	end
-	return false
-end
-
 --- Joins steps into a key for comparisons.
 local function joined(steps, last)
 	return table.concat(steps, Data.separator, 1, last or #steps)
-end
-
---- Checks a binding list: the accepted bindings and every problem.
---- @param bindings table Array of { trigger, action, swallow?, scope? }.
---- @param opts table { leader?, slots? = { slot ids already assigned }, driver? }.
---- @return table accepted Array of normalized bindings, in input order.
---- @return table problems Array of { trigger, kind, other? }.
-function M.check(bindings, opts)
-	assert(type(bindings) == "table", "sequences: bindings array required")
-	opts = opts or {}
-	local leader, leader_reason = Grammar.leader(opts.leader)
-	if leader_reason ~= nil then error("sequences: invalid leader " .. tostring(opts.leader) .. ": " .. leader_reason, 2) end
-	local slots = {}
-	for _, slot in ipairs(opts.slots or {}) do slots[slot] = true end
-	local accepted, problems = {}, {}
-	local function report(trigger, kind, other)
-		problems[#problems + 1] = { trigger = trigger, kind = kind, other = other }
-	end
-	for _, binding in ipairs(bindings) do
-		local trigger = binding.trigger
-		local parsed = Grammar.parse(trigger)
-		local scope = normalize_scope(binding.scope)
-		local steps = parsed and Grammar.expand(parsed, leader)
-		if Grammar.too_many_taps(trigger) then
-			report(trigger, "too_many_taps", tostring(Data.max_taps))
-		elseif parsed == nil or type(binding.action) ~= "string" or binding.action == "" then
-			report(trigger, "invalid")
-		elseif scope == nil then
-			report(trigger, "invalid_scope")
-		elseif steps == nil then
-			report(trigger, "no_leader")
-		elseif slots[steps[1]] then
-			report(trigger, "slot_taken", steps[1])
-		else
-			local clash
-			for _, other in ipairs(accepted) do
-				if scopes_meet(scope, other.scope) then
-					local a, b = steps, other.steps
-					if parsed.kind == other.kind and parsed.count == other.count and joined(a) == joined(b) then
-						clash = { "duplicate", other.trigger }
-					elseif parsed.kind ~= other.kind and a[1] == b[1] then
-						clash = { "double_vs_sequence", other.trigger }
-					elseif parsed.kind == Grammar.SEQUENCE and other.kind == Grammar.SEQUENCE then
-						local shorter = math.min(#a, #b)
-						if #a ~= #b and joined(a, shorter) == joined(b, shorter) then
-							clash = { "prefix", other.trigger }
-						end
-					end
-				end
-				if clash then break end
-			end
-			if clash then
-				report(trigger, clash[1], clash[2])
-			else
-				if opts.driver ~= nil and Grammar.os_reserved(opts.driver, steps[1]) then
-					report(trigger, "os_reserved", steps[1])
-				end
-				accepted[#accepted + 1] = {
-					trigger = trigger, action = binding.action, kind = parsed.kind, count = parsed.count,
-					steps = steps, display = parsed.steps,
-					swallow = binding.swallow == true, scope = scope,
-				}
-			end
-		end
-	end
-	return accepted, problems
 end
 
 --- Creates an engine.
@@ -300,7 +191,7 @@ function M:path_display()
 end
 
 --- Ends a waiting sequence.
-function M:reset_sequence()
+local function end_sequence(self)
 	self.node, self.deadline = nil, nil
 end
 
@@ -335,7 +226,7 @@ function M:cancel()
 	self.counter:reset()
 	self.deferred, self.due = nil, nil
 	local was_waiting = self.node ~= nil
-	self:reset_sequence()
+	end_sequence(self)
 	return { cancelled = "escape", consume = was_waiting }
 end
 
@@ -346,7 +237,7 @@ end
 function M:tick(now_ms)
 	local decision
 	if self.deadline ~= nil and now_ms > self.deadline then
-		self:reset_sequence()
+		end_sequence(self)
 		decision = { cancelled = "timeout" }
 	end
 	local run = self.deferred or self.due
@@ -398,6 +289,49 @@ local function tap(self, run, step, now_ms, decision)
 	return decision
 end
 
+--- One press while a sequence waits: the next step, its end, or a cancellation.
+local function continue_sequence(self, step, now_ms, ctx, decision)
+	if ctx ~= nil and ctx.is_repeat == true then
+		decision.consume = true
+		return decision
+	end
+	if step == Data.cancel_key then
+		end_sequence(self)
+		decision.consume, decision.cancelled = true, "escape"
+		return decision
+	end
+	local child = self.node.children[step]
+	if live(child, ctx) then
+		local done = pick(child.bindings, ctx)
+		decision.consume = true
+		if done ~= nil and next(child.children) == nil then
+			end_sequence(self)
+			decision.fire = done
+		else
+			self.node, self.deadline = child, now_ms + self.step_wait_ms
+			decision.waiting = true
+		end
+		return decision
+	end
+	local path = {}
+	for index, shown in ipairs(self.node.display) do path[index] = shown end
+	path[#path + 1] = step
+	end_sequence(self)
+	decision.cancelled, decision.unknown = "unknown", path
+	decision.consume = self.unknown == "report"
+	return decision
+end
+
+--- The autorepeat of a hooked step with no sequence waiting. A held key is no
+--- further tap: its run ends with what it reached.
+local function held_down(self, step, decision)
+	self.counter:repeat_seen(step)
+	local held = self.deferred or self.due
+	if held ~= nil and held.step == step then end_run(self, decision) end
+	decision.consume = self.first[step] ~= nil and self.first[step].sequence == true
+	return decision
+end
+
 --- Decides one press of a hooked step (or of any key while a sequence waits).
 --- @param step string The step pressed (a slot, a lone modifier tap, a key, or the cancel key).
 --- @param now_ms number The press's time.
@@ -409,49 +343,8 @@ function M:press(step, now_ms, ctx)
 	if expired ~= nil then
 		decision.replay, decision.replay_times, decision.fire = expired.replay, expired.replay_times, expired.fire
 	end
-	local is_repeat = ctx ~= nil and ctx.is_repeat == true
-
-	if self.node ~= nil then
-		if is_repeat then
-			decision.consume = true
-			return decision
-		end
-		if step == Data.cancel_key then
-			self:reset_sequence()
-			decision.consume, decision.cancelled = true, "escape"
-			return decision
-		end
-		local child = self.node.children[step]
-		if live(child, ctx) then
-			local done = pick(child.bindings, ctx)
-			decision.consume = true
-			if done ~= nil and next(child.children) == nil then
-				self:reset_sequence()
-				decision.fire = done
-			else
-				self.node, self.deadline = child, now_ms + self.step_wait_ms
-				decision.waiting = true
-			end
-			return decision
-		end
-		local path = {}
-		for index, shown in ipairs(self.node.display) do path[index] = shown end
-		path[#path + 1] = step
-		self:reset_sequence()
-		decision.cancelled = "unknown"
-		decision.unknown = path
-		decision.consume = self.unknown == "report"
-		return decision
-	end
-
-	if is_repeat then
-		self.counter:repeat_seen(step)
-		-- A held key is no further tap: the run ends with what it reached.
-		local held = self.deferred or self.due
-		if held ~= nil and held.step == step then end_run(self, decision) end
-		decision.consume = self.first[step] ~= nil and self.first[step].sequence == true
-		return decision
-	end
+	if self.node ~= nil then return continue_sequence(self, step, now_ms, ctx, decision) end
+	if ctx ~= nil and ctx.is_repeat == true then return held_down(self, step, decision) end
 
 	local run = live_taps(self, step, ctx)
 	if run ~= nil then return tap(self, run, step, now_ms, decision) end
@@ -462,9 +355,7 @@ function M:press(step, now_ms, ctx)
 	if live(child, ctx) then
 		self.node, self.deadline = child, now_ms + self.step_wait_ms
 		decision.consume, decision.waiting = true, true
-		return decision
 	end
-
 	return decision
 end
 

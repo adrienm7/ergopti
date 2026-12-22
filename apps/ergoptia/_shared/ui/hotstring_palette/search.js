@@ -26,22 +26,21 @@
  * ==============================================================================
  */
 
-var HotstringPaletteSearch = (function () {
-	'use strict';
-
+'use strict';
+{
 	// How many past searches the up arrow recalls: the last twenty cover a
 	// working day of lookups and keep the host's saved list small.
-	var HISTORY_LIMIT = 20;
+	const HISTORY_LIMIT = 20;
 	// The longest pause the field accepts, in minutes: one day. A longer one is
 	// a stop, which the pause toggle already is.
-	var PAUSE_MAX_MINUTES = 1440;
-	var COMBINING_MARKS = /[\u0300-\u036f]/g;
-	var LIGATURES = { œ: 'oe', æ: 'ae', ß: 'ss', ø: 'o', ł: 'l', đ: 'd', ı: 'i' };
+	const PAUSE_MAX_MINUTES = 1440;
+	const COMBINING_MARKS = /[\u0300-\u036f]/g;
+	const LIGATURES = { œ: 'oe', æ: 'ae', ß: 'ss', ø: 'o', ł: 'l', đ: 'd', ı: 'i' };
 	// Letters and digits of every script: what remains of a trigger once its
 	// punctuation and magic key are dropped.
-	var NOT_WORD = /[^\p{L}\p{N}]+/gu;
-	var BLANKS = /\s+/;
-	var PAUSE_UNITS = { '': 1, m: 1, min: 1, h: 60 };
+	const NOT_WORD = /[^\p{L}\p{N}]+/gu;
+	const BLANKS = /\s+/;
+	const PAUSE_UNITS = { '': 1, m: 1, min: 1, h: 60 };
 
 	/**
 	 * Folds case, accents and ligatures, so a search matches what it reads like.
@@ -49,13 +48,13 @@ var HotstringPaletteSearch = (function () {
 	 * @return {string}
 	 */
 	function fold(text) {
-		var lower = String(text === null || text === undefined ? '' : text)
+		const lower = String(text === null || text === undefined ? '' : text)
 			.normalize('NFD')
 			.replace(COMBINING_MARKS, '')
 			.toLowerCase();
-		var out = '';
-		for (var index = 0; index < lower.length; index += 1) {
-			var char = lower.charAt(index);
+		let out = '';
+		for (let index = 0; index < lower.length; index += 1) {
+			const char = lower.charAt(index);
 			out += Object.prototype.hasOwnProperty.call(LIGATURES, char) ? LIGATURES[char] : char;
 		}
 		return out;
@@ -76,8 +75,8 @@ var HotstringPaletteSearch = (function () {
 	 * @return {{terms: string[], categories: string[]}}
 	 */
 	function parse(query) {
-		var terms = [];
-		var categories = [];
+		const terms = [];
+		const categories = [];
 		String(query || '')
 			.trim()
 			.split(BLANKS)
@@ -117,7 +116,7 @@ var HotstringPaletteSearch = (function () {
 	 */
 	function hasTerm(entry, term) {
 		if (fold(entry.trigger).indexOf(term) >= 0) return true;
-		var word = term.replace(NOT_WORD, '');
+		const word = term.replace(NOT_WORD, '');
 		if (word !== '' && triggerWord(entry.trigger).indexOf(word) >= 0) return true;
 		if (fold(entry.output).indexOf(term) >= 0) return true;
 		if (fold(entry.category_label).indexOf(term) >= 0) return true;
@@ -134,9 +133,9 @@ var HotstringPaletteSearch = (function () {
 	 */
 	function isExactTrigger(entry, terms) {
 		if (terms.length !== 1) return false;
-		var term = terms[0];
+		const term = terms[0];
 		if (fold(entry.trigger) === term) return true;
-		var word = term.replace(NOT_WORD, '');
+		const word = term.replace(NOT_WORD, '');
 		return word !== '' && triggerWord(entry.trigger) === word;
 	}
 
@@ -149,8 +148,8 @@ var HotstringPaletteSearch = (function () {
 	 * @return {object[]}
 	 */
 	function search(entries, query) {
-		var parsed = parse(query);
-		var kept = [];
+		const parsed = parse(query);
+		const kept = [];
 		entries.forEach(function (entry, index) {
 			if (!inCategories(entry, parsed.categories)) return;
 			if (
@@ -159,7 +158,7 @@ var HotstringPaletteSearch = (function () {
 				})
 			)
 				return;
-			var tier;
+			let tier;
 			if (parsed.terms.length === 0) tier = entry.personal === true ? 0 : 1;
 			else tier = isExactTrigger(entry, parsed.terms) ? 0 : 1;
 			kept.push({ entry: entry, tier: tier, index: index });
@@ -179,10 +178,10 @@ var HotstringPaletteSearch = (function () {
 	 * @return {string|null} The folded start typed after « # », or null.
 	 */
 	function categoryPrefix(query) {
-		var text = String(query || '');
+		const text = String(query || '');
 		if (text === '' || BLANKS.test(text.charAt(text.length - 1))) return null;
-		var words = text.split(BLANKS);
-		var last = words[words.length - 1];
+		const words = text.split(BLANKS);
+		const last = words[words.length - 1];
 		return last.charAt(0) === '#' ? fold(last.slice(1)) : null;
 	}
 
@@ -193,7 +192,7 @@ var HotstringPaletteSearch = (function () {
 	 * @return {object[]}
 	 */
 	function categorySuggestions(categories, query) {
-		var prefix = categoryPrefix(query);
+		const prefix = categoryPrefix(query);
 		if (prefix === null) return [];
 		return categories.filter(function (category) {
 			return fold(category.id).indexOf(prefix) === 0 || fold(category.label).indexOf(prefix) === 0;
@@ -207,8 +206,8 @@ var HotstringPaletteSearch = (function () {
 	 * @return {string}
 	 */
 	function acceptCategory(query, category) {
-		var text = String(query || '');
-		var cut = text.lastIndexOf('#');
+		const text = String(query || '');
+		const cut = text.lastIndexOf('#');
 		return text.slice(0, cut) + '#' + category.id + ' ';
 	}
 
@@ -221,13 +220,13 @@ var HotstringPaletteSearch = (function () {
 	 * @return {number|null}
 	 */
 	function pauseMinutes(query, words) {
-		var parts = fold(query).trim().split(BLANKS);
+		const parts = fold(query).trim().split(BLANKS);
 		if (parts.length !== 2) return null;
-		var accepted = (words || []).map(fold);
+		const accepted = (words || []).map(fold);
 		if (accepted.indexOf(parts[0]) < 0) return null;
-		var match = /^(\d{1,4})(m|min|h)?$/.exec(parts[1]);
+		const match = /^(\d{1,4})(m|min|h)?$/.exec(parts[1]);
 		if (!match) return null;
-		var minutes = Number(match[1]) * PAUSE_UNITS[match[2] || ''];
+		const minutes = Number(match[1]) * PAUSE_UNITS[match[2] || ''];
 		return minutes >= 1 && minutes <= PAUSE_MAX_MINUTES ? minutes : null;
 	}
 
@@ -239,15 +238,16 @@ var HotstringPaletteSearch = (function () {
 	 * @return {string[]}
 	 */
 	function remember(history, query) {
-		var text = String(query || '').trim();
-		var kept = (history || []).filter(function (past) {
+		const text = String(query || '').trim();
+		const kept = (history || []).filter(function (past) {
 			return typeof past === 'string' && past !== text && past.trim() !== '';
 		});
 		if (text !== '') kept.unshift(text);
 		return kept.slice(0, HISTORY_LIMIT);
 	}
 
-	return {
+	// The page reads it as a global, and so does a test's sandbox.
+	globalThis.HotstringPaletteSearch = {
 		HISTORY_LIMIT: HISTORY_LIMIT,
 		PAUSE_MAX_MINUTES: PAUSE_MAX_MINUTES,
 		fold: fold,
@@ -260,4 +260,4 @@ var HotstringPaletteSearch = (function () {
 		pauseMinutes: pauseMinutes,
 		remember: remember
 	};
-})();
+}

@@ -36,8 +36,6 @@ M.PAUSE_MAX_MINUTES = 1440
 -- The longest past search kept, in bytes: a search is a few words.
 M.HISTORY_ENTRY_MAX_BYTES = 200
 
-local ACTIONS = { insert = "insert", copy = "copy", edit = "edit", share = "share" }
-
 local Session = {}
 Session.__index = Session
 
@@ -131,6 +129,45 @@ function Session:run(port, ...)
 	return committed, notice
 end
 
+--- What an entry's action commits: the session's port of that name, or the line
+--- a shared entry is.
+local function on_entry(self, payload)
+	local entry = self:entry(payload.id)
+	if not entry then return false end
+	if payload.action == "share" then
+		return true, self:run(self.ports.share, M.share_line(entry.trigger, entry.output))
+	end
+	return true, self:run(self.ports[payload.action], entry)
+end
+
+-- One handler per page action: whether the message is admitted, then what its
+-- port committed and the notice it gave.
+local HANDLERS = {
+	insert = on_entry, copy = on_entry, edit = on_entry, share = on_entry,
+	pause = function(self, payload)
+		local minutes = payload.minutes
+		if type(minutes) ~= "number" or minutes ~= math.floor(minutes) or minutes < 1 or minutes > M.PAUSE_MAX_MINUTES then
+			return false
+		end
+		return true, self:run(self.ports.pause, minutes)
+	end,
+	-- The personal editor takes the new hotstring over, filled: it owns the
+	-- validation and the write, so the palette closes once it opened.
+	create = function(self, payload)
+		if type(payload.trigger) ~= "string" or type(payload.output) ~= "string" then return false end
+		local trigger = payload.trigger:match("^%s*(.-)%s*$")
+		if trigger == "" or payload.output:match("^%s*$") then return false end
+		local committed, notice = self:run(self.ports.create, trigger, payload.output)
+		return true, committed, notice or "hotstring_palette.new.refused"
+	end,
+}
+
+--- Keeps the searches the page sent, when they are ones the host may keep.
+function Session:keep_history(history)
+	local admitted = M.admitted_history(history)
+	if admitted then self.ports.remember(admitted) end
+end
+
 --- Handles one page message.
 --- @param payload any "ready", or { action, session, id?, trigger?, output?, minutes?, history? }.
 --- @return table|nil reply The state to push to the page.
@@ -144,43 +181,20 @@ function Session:handle(payload)
 	if type(payload) ~= "table" then return nil, false end
 	-- The page may close before its catalogue arrived: it has no token yet.
 	if payload.action == "cancel" and (payload.session == self.token or payload.session == "") then
-		local history = M.admitted_history(payload.history)
-		if history then self.ports.remember(history) end
+		self:keep_history(payload.history)
 		self.closed = true
 		self:run(self.ports.cancel)
 		return nil, true
 	end
 	if payload.session ~= self.token or type(self.offered) ~= "table" then return nil, false end
-	local history = M.admitted_history(payload.history)
-	if history then self.ports.remember(history) end
-	local committed, notice
-	if ACTIONS[payload.action] then
-		local entry = self:entry(payload.id)
-		if not entry then return nil, false end
-		if payload.action == "share" then committed = self:run(self.ports.share, M.share_line(entry.trigger, entry.output))
-		else committed = self:run(self.ports[payload.action], entry) end
-	elseif payload.action == "pause" then
-		local minutes = payload.minutes
-		if type(minutes) ~= "number" or minutes ~= math.floor(minutes) or minutes < 1 or minutes > M.PAUSE_MAX_MINUTES then
-			return nil, false
-		end
-		committed = self:run(self.ports.pause, minutes)
-	elseif payload.action == "create" then
-		if type(payload.trigger) ~= "string" or type(payload.output) ~= "string" then return nil, false end
-		local trigger = payload.trigger:match("^%s*(.-)%s*$")
-		if trigger == "" or payload.output:match("^%s*$") then return nil, false end
-		-- The personal editor takes the new hotstring over, filled: it owns the
-		-- validation and the write, so the palette closes once it opened.
-		committed, notice = self:run(self.ports.create, trigger, payload.output)
-		if committed ~= true then return self:state({ notice = notice or "hotstring_palette.new.refused" }), false end
-	else
-		return nil, false
-	end
-	if committed == true then
-		self.closed = true
-		return nil, true
-	end
-	return self:state({ notice = "hotstring_palette.refused" }), false
+	self:keep_history(payload.history)
+	local handler = HANDLERS[payload.action]
+	if handler == nil then return nil, false end
+	local admitted, committed, notice = handler(self, payload)
+	if not admitted then return nil, false end
+	if committed ~= true then return self:state({ notice = notice or "hotstring_palette.refused" }), false end
+	self.closed = true
+	return nil, true
 end
 
 --- Ends the session: later messages are refused.

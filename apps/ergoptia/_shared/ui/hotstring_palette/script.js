@@ -28,40 +28,26 @@
  *    Leaving the window closes it, as a palette does.
  * ==============================================================================
  */
-(function () {
-	'use strict';
-	var Search = HotstringPaletteSearch;
-	var post = makeHostBridge('hotstring_palette_bridge');
-	var DIGIT_COUNT = 9;
-	var DEFAULT_DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
-	var state = null;
-	var busy = false;
-	var query = '';
-	var active = 0;
-	var history = [];
-	var historyAt = -1;
-	var panel = null;
-	var panelActive = 0;
-	var digits = DEFAULT_DIGITS.slice();
-	var fieldPoints = false;
-	var el = function (id) {
+'use strict';
+{
+	const Search = window.HotstringPaletteSearch;
+	const { t, fill, resultRow, pauseRow } = window.HotstringPaletteRows;
+	const post = makeHostBridge('hotstring_palette_bridge');
+	const DIGIT_COUNT = 9;
+	const DEFAULT_DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
+	let state = null;
+	let busy = false;
+	let query = '';
+	let active = 0;
+	let history = [];
+	let historyAt = -1;
+	let panel = null;
+	let panelActive = 0;
+	let digits = DEFAULT_DIGITS.slice();
+	let fieldPoints = false;
+	const el = function (id) {
 		return document.getElementById(id);
 	};
-
-	/** The active locale's text of a key, the key itself until the strings land. */
-	function t(key) {
-		var value = (window._i18n_strings || {})[key];
-		return typeof value === 'string' ? value : key;
-	}
-
-	/** A text with its {1}, {2} placeholders filled. */
-	function fill(key) {
-		var args = Array.prototype.slice.call(arguments, 1);
-		return t(key).replace(/\{(\d)\}/g, function (whole, at) {
-			var value = args[Number(at) - 1];
-			return value === undefined ? whole : String(value);
-		});
-	}
 
 	/** The command words « pause 15 » accepts: the English one and the locale's. */
 	function pauseWords() {
@@ -81,65 +67,22 @@
 
 	/** The result index a digit key names, from its physical key or its character. */
 	function digitIndex(event) {
-		var code = /^(?:Digit|Numpad)([1-9])$/.exec(event.code || '');
+		const code = /^(?:Digit|Numpad)([1-9])$/.exec(event.code || '');
 		if (code) return Number(code[1]) - 1;
-		var key = DEFAULT_DIGITS.indexOf(event.key);
+		const key = DEFAULT_DIGITS.indexOf(event.key);
 		return key >= 0 ? key : -1;
-	}
-
-	/** Draws one result row: its keycap, trigger, text and category. */
-	function resultRow(entry, index) {
-		var row = document.createElement('li');
-		row.id = 'result-' + index;
-		row.setAttribute('role', 'option');
-		row.setAttribute('aria-selected', index === active ? 'true' : 'false');
-		row.className = index === active ? 'active' : '';
-		var trigger = document.createElement('span');
-		trigger.className = 'trigger';
-		trigger.dir = 'auto';
-		trigger.textContent = entry.trigger;
-		var output = document.createElement('span');
-		output.className = 'output';
-		output.dir = 'auto';
-		output.textContent = entry.output;
-		var category = document.createElement('span');
-		category.className = 'category';
-		category.textContent =
-			entry.personal === true ? t('hotstring_palette.personal') : entry.category_label;
-		row.appendChild(trigger);
-		row.appendChild(output);
-		row.appendChild(category);
-		if (index < DIGIT_COUNT) {
-			var keycap = document.createElement('kbd');
-			keycap.className = 'keycap';
-			keycap.setAttribute('aria-hidden', 'true');
-			keycap.textContent = state.keys.modifier_label + digits[index];
-			row.appendChild(keycap);
-		}
-		return row;
-	}
-
-	/** Draws the « pause N » command as the first row when the query is one. */
-	function pauseRow(minutes) {
-		var row = document.createElement('li');
-		row.id = 'result-pause';
-		row.setAttribute('role', 'option');
-		row.setAttribute('aria-selected', 'true');
-		row.className = 'active command';
-		row.textContent = fill('hotstring_palette.pause_offer', minutes);
-		return row;
 	}
 
 	/** Draws the category pills while « # » is typed. */
 	function renderPills() {
-		var box = el('pills');
-		var label = el('pills-label');
+		const box = el('pills');
+		const label = el('pills-label');
 		box.textContent = '';
 		box.appendChild(label);
-		var offered = state ? Search.categorySuggestions(state.categories, query) : [];
+		const offered = state ? Search.categorySuggestions(state.categories, query) : [];
 		box.hidden = offered.length === 0;
 		offered.forEach(function (category, index) {
-			var pill = document.createElement('button');
+			const pill = document.createElement('button');
 			pill.type = 'button';
 			pill.className = 'pill' + (index === 0 ? ' first' : '');
 			pill.dataset.id = category.id;
@@ -151,30 +94,35 @@
 
 	/** Draws the results, the pills, the active result and the status. */
 	function render() {
-		var shown = results();
-		var minutes = Search.pauseMinutes(query, pauseWords());
+		const shown = results();
+		const minutes = Search.pauseMinutes(query, pauseWords());
 		if (active >= shown.length) active = shown.length - 1;
 		if (active < 0) active = 0;
-		var list = el('results');
+		const list = el('results');
 		list.textContent = '';
 		if (minutes !== null) list.appendChild(pauseRow(minutes));
 		else
 			shown.forEach(function (entry, index) {
-				list.appendChild(resultRow(entry, index));
+				const keycap = index < DIGIT_COUNT ? state.keys.modifier_label + digits[index] : null;
+				list.appendChild(resultRow(entry, index, index === active, keycap));
 			});
 		renderPills();
-		var activeId = minutes !== null ? 'result-pause' : 'result-' + active;
-		var hasRow = minutes !== null || shown.length > 0;
-		if (hasRow && fieldPoints) el('search').setAttribute('aria-activedescendant', activeId);
-		else el('search').removeAttribute('aria-activedescendant');
-		var status = '';
+		const activeId = minutes !== null ? 'result-pause' : 'result-' + active;
+		const hasRow = minutes !== null || shown.length > 0;
+		// The list names the active result; the field once the user moved it there.
+		[el('search'), list].forEach(function (owner) {
+			if (hasRow && (owner === list || fieldPoints))
+				owner.setAttribute('aria-activedescendant', activeId);
+			else owner.removeAttribute('aria-activedescendant');
+		});
+		let status = '';
 		if (state && minutes === null)
 			status = shown.length
 				? fill('hotstring_palette.count', shown.length)
 				: t('hotstring_palette.no_match');
 		if (state && state.notice) status = t(state.notice);
 		el('status').textContent = status;
-		var row = el(activeId);
+		const row = el(activeId);
 		if (row && typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'nearest' });
 	}
 
@@ -198,7 +146,7 @@
 	/** Inserts the active result, or starts the pause the query names. */
 	function choose() {
 		if (busy || !state) return;
-		var minutes = Search.pauseMinutes(query, pauseWords());
+		const minutes = Search.pauseMinutes(query, pauseWords());
 		if (minutes !== null) {
 			busy = true;
 			post({ action: 'pause', session: state.session, minutes: minutes, history: history });
@@ -215,7 +163,7 @@
 	}
 
 	// The actions → offers for one result, in its order, with their labels.
-	var ACTIONS = [
+	const ACTIONS = [
 		{ action: 'insert', key: 'hotstring_palette.action.insert' },
 		{ action: 'copy', key: 'hotstring_palette.action.copy' },
 		{ action: 'edit', key: 'hotstring_palette.action.edit' },
@@ -224,15 +172,15 @@
 
 	/** Opens the actions of the active result and moves the focus there. */
 	function openActions() {
-		var entry = results()[active];
+		const entry = results()[active];
 		if (!entry) return;
 		panel = entry;
 		panelActive = 0;
 		el('actions-title').textContent = fill('hotstring_palette.actions_label', entry.trigger);
-		var list = el('action-list');
+		const list = el('action-list');
 		list.textContent = '';
 		ACTIONS.forEach(function (offer, index) {
-			var item = document.createElement('li');
+			const item = document.createElement('li');
 			item.setAttribute('role', 'menuitem');
 			item.tabIndex = index === 0 ? 0 : -1;
 			item.dataset.action = offer.action;
@@ -252,7 +200,7 @@
 
 	/** Moves the focus to one action of the open panel. */
 	function focusAction(index) {
-		var items = el('action-list').children;
+		const items = el('action-list').children;
 		panelActive = (index + items.length) % items.length;
 		Array.prototype.forEach.call(items, function (item, at) {
 			item.tabIndex = at === panelActive ? 0 : -1;
@@ -263,10 +211,10 @@
 	/** Opens the New form, its text taken from the clipboard the host read. */
 	function openCreate() {
 		if (!state) return;
-		var clip = state.clipboard || {};
+		const clip = state.clipboard || {};
 		el('create-trigger').value = '';
 		el('create-output').value = clip.concealed === true ? '' : clip.text || '';
-		var note = '';
+		let note = '';
 		if (clip.concealed === true) note = t('hotstring_palette.new.concealed');
 		else if (clip.text) note = t('hotstring_palette.new.from_clipboard');
 		el('create-note').textContent = note;
@@ -286,8 +234,8 @@
 	function submitCreate(event) {
 		event.preventDefault();
 		if (busy || !state) return;
-		var trigger = el('create-trigger').value.trim();
-		var output = el('create-output').value;
+		const trigger = el('create-trigger').value.trim();
+		const output = el('create-output').value;
 		if (trigger === '' || output.trim() === '') {
 			el('status').textContent = t('hotstring_palette.new.missing');
 			(trigger === '' ? el('create-trigger') : el('create-output')).focus();
@@ -309,12 +257,12 @@
 			digits = state.keys.digits.map(String);
 			return;
 		}
-		var keyboard = navigator.keyboard;
+		const keyboard = navigator.keyboard;
 		if (!keyboard || typeof keyboard.getLayoutMap !== 'function') return;
 		keyboard.getLayoutMap().then(
 			function (map) {
 				digits = DEFAULT_DIGITS.map(function (digit) {
-					var label = map.get('Digit' + digit);
+					const label = map.get('Digit' + digit);
 					return typeof label === 'string' && label !== '' ? label.toUpperCase() : digit;
 				});
 				render();
@@ -336,7 +284,7 @@
 	window.receiveHotstringPalette = function (message) {
 		if (!message || typeof message.session !== 'string' || !Array.isArray(message.entries)) return;
 		if (state && message.session !== state.session) return;
-		var first = state === null;
+		const first = state === null;
 		state = message;
 		busy = false;
 		if (first) {
@@ -368,54 +316,75 @@
 		el('search').removeAttribute('aria-activedescendant');
 	});
 
-	/** Recalls the past search one step older (+1) or newer (-1). */
-	function recall(step) {
-		var next = historyAt + step;
-		if (next >= history.length) return;
-		historyAt = next;
-		query = next < 0 ? '' : history[next];
-		el('search').value = query;
+	/** Puts a text in the field and lists what it finds. */
+	function showQuery(text) {
+		query = text;
+		el('search').value = text;
 		active = 0;
 		render();
 	}
 
-	el('search').addEventListener('keydown', function (event) {
-		if (event.isComposing || event.keyCode === 229) return;
-		var count = results().length;
-		var field = el('search');
-		if (event.key === 'ArrowUp' && (query === '' || historyAt >= 0) && history.length) {
-			event.preventDefault();
-			recall(1);
-		} else if (event.key === 'ArrowDown' && historyAt >= 0) {
-			event.preventDefault();
-			recall(-1);
-		} else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-			event.preventDefault();
-			if (!count) return;
-			active = (active + (event.key === 'ArrowDown' ? 1 : count - 1)) % count;
-			fieldPoints = true;
-			render();
-		} else if (event.key === 'PageDown' || event.key === 'PageUp') {
-			event.preventDefault();
-			active = event.key === 'PageDown' ? count - 1 : 0;
-			fieldPoints = true;
-			render();
-		} else if (event.key === 'ArrowRight' && field.selectionStart === field.value.length && count) {
-			event.preventDefault();
+	/** Recalls the past search one step older (+1) or newer (-1). */
+	function recall(step) {
+		const next = historyAt + step;
+		if (next >= history.length) return;
+		historyAt = next;
+		showQuery(next < 0 ? '' : history[next]);
+	}
+
+	/** Makes one result the active one, the first after the last. */
+	function activate(index) {
+		const count = results().length;
+		if (!count) return;
+		active = (index + count) % count;
+		fieldPoints = true;
+		render();
+	}
+
+	/** Whether the arrow opens the actions: at the end of the field, or in the list. */
+	function opensActions(event) {
+		const field = el('search');
+		return event.target !== field || field.selectionStart === field.value.length;
+	}
+
+	// What a key does in the field and in the list; false leaves it to the browser.
+	const KEYS = {
+		ArrowUp: function () {
+			if ((query === '' || historyAt >= 0) && history.length) recall(1);
+			else activate(active - 1);
+		},
+		ArrowDown: function () {
+			if (historyAt >= 0) recall(-1);
+			else activate(active + 1);
+		},
+		PageUp: function () {
+			activate(0);
+		},
+		PageDown: function () {
+			activate(-1);
+		},
+		ArrowRight: function (event) {
+			if (!opensActions(event) || !results().length) return false;
 			openActions();
-		} else if (event.key === 'Tab' && !event.shiftKey) {
-			var offered = state ? Search.categorySuggestions(state.categories, query) : [];
-			if (!offered.length) return;
-			event.preventDefault();
-			query = Search.acceptCategory(query, offered[0]);
-			field.value = query;
-			active = 0;
-			render();
-		} else if (event.key === 'Enter') {
-			event.preventDefault();
-			choose();
-		}
-	});
+			return true;
+		},
+		Tab: function (event) {
+			const offered = state ? Search.categorySuggestions(state.categories, query) : [];
+			if (event.shiftKey || !offered.length) return false;
+			showQuery(Search.acceptCategory(query, offered[0]));
+			return true;
+		},
+		Enter: choose
+	};
+
+	/** Runs what a key does in the field or in the list. */
+	function navigate(event) {
+		if (event.isComposing || event.keyCode === 229) return;
+		if (!Object.hasOwn(KEYS, event.key)) return;
+		if (KEYS[event.key](event) !== false) event.preventDefault();
+	}
+	el('search').addEventListener('keydown', navigate);
+	el('results').addEventListener('keydown', navigate);
 
 	el('action-list').addEventListener('keydown', function (event) {
 		if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -433,7 +402,7 @@
 		}
 	});
 	el('action-list').addEventListener('click', function (event) {
-		var item = event.target.closest('[role="menuitem"]');
+		const item = event.target.closest('[role="menuitem"]');
 		if (item) act(item.dataset.action, panel);
 	});
 
@@ -443,7 +412,7 @@
 		if (event.isComposing || event.keyCode === 229) return;
 		if (modifierHeld(event)) document.body.classList.add('modifier-held');
 		if (modifierHeld(event) && el('create').hidden) {
-			var index = digitIndex(event);
+			const index = digitIndex(event);
 			if (index >= 0) {
 				event.preventDefault();
 				act('insert', results()[index]);
@@ -455,11 +424,8 @@
 		if (panel) closeActions();
 		else if (!el('create').hidden) closeCreate();
 		else if (query !== '') {
-			query = '';
 			historyAt = -1;
-			el('search').value = '';
-			active = 0;
-			render();
+			showQuery('');
 		} else cancel();
 	});
 	document.addEventListener('keyup', function (event) {
@@ -472,8 +438,8 @@
 		if (state) cancel();
 	});
 
-	el('results').addEventListener('click', function (event) {
-		var row = event.target.closest('li[role="option"]');
+	document.querySelector('main').addEventListener('click', function (event) {
+		const row = event.target.closest('li[role="option"]');
 		if (!row) return;
 		if (row.id === 'result-pause') {
 			choose();
@@ -483,12 +449,9 @@
 		choose();
 	});
 	el('pills').addEventListener('click', function (event) {
-		var pill = event.target.closest('button.pill');
+		const pill = event.target.closest('button.pill');
 		if (!pill || !state) return;
-		query = Search.acceptCategory(query, { id: pill.dataset.id });
-		el('search').value = query;
-		active = 0;
-		render();
+		showQuery(Search.acceptCategory(query, { id: pill.dataset.id }));
 		el('search').focus();
 	});
 	el('btn-new').addEventListener('click', openCreate);
@@ -500,4 +463,4 @@
 	});
 	render();
 	post('ready');
-})();
+}

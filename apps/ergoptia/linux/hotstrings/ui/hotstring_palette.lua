@@ -16,24 +16,19 @@ local Session = require("hotstrings.engine.catalogue.palette_session")
 local Catalogue = require("hotstrings.engine.catalogue.palette_catalogue")
 local Logger = require("core.logger.engine.shim")
 local Json = require("core.text.engine.json")
+local SessionWindow = require("core.ui.ui.session_window")
 
 local M = { bridge_name = Session.BRIDGE_NAME }
-local APP = Session.APP_ID
 local LOG = Session.APP_ID
 -- The keys the page binds to 1 to 9: Ctrl on Linux, as in every GTK app.
 local KEYS = { modifier = "ctrl", modifier_label = "Ctrl+" }
 -- The searches the up arrow recalls, for the daemon's life: the palette
 -- reopens on the same list.
-local _history = {}
-local active
-
---- Revokes one session without touching a replacement page.
---- @param owner table Session owner.
-local function retire(owner)
-	if active ~= owner then return end
-	active = nil
-	owner.session:close()
-end
+local _past = { searches = {} }
+local window = SessionWindow.new({
+	app_id = Session.APP_ID, receiver = "receiveHotstringPalette", name = "hotstring palette",
+	manager = function() return require("core.ui.ui.webview_manager") end,
+})
 
 --- The display name of a category, in the user's language.
 --- @param id string
@@ -98,114 +93,40 @@ local function open_editor(intent)
 	return manager.show("hotstring_editor") == true
 end
 
---- The ports of one palette session.
---- @param owner table
---- @param options table { query? }
---- @return table ports
-local function ports(owner, options)
-	local Clipboard = require("clipboard.adapters.clipboard")
-	return {
-		query = options.query,
-		entries = function()
-			local entries, records = Catalogue.build(require("hotstrings.engine.catalogue.config").palette_mappings(),
-				category_label)
-			owner.records = records
-			owner.entries = entries
-			return entries
-		end,
-		categories = function() return Catalogue.categories(owner.entries or {}) end,
-		keys = function() return KEYS end,
-		clipboard = function() return Clipboard.read_for_preview() end,
-		history = function() return _history end,
-		remember = function(history) _history = history end,
-		insert = function(entry) return insert_later(owner, owner.records[entry.id]) end,
-		copy = function(entry) return Clipboard.write(owner.records[entry.id].output) == true end,
-		share = function(line) return Clipboard.write(line) == true end,
-		edit = function(entry)
-			return open_editor({ kind = "edit", trigger = owner.records[entry.id].trigger })
-		end,
-		create = function(trigger, output)
-			return open_editor({ kind = "create", trigger = trigger, output = output })
-		end,
-		pause = function(minutes) return require("shortcuts.engine.timed_pause_owner").start(minutes) end,
-		cancel = function() end,
-	}
-end
-
 --- Opens the palette, or brings forward the one already open.
 --- @param options table|nil { query? } The opening filter (« #category »).
 --- @return boolean opened
 function M.open(options)
 	options = options or {}
-	local manager = require("core.ui.ui.webview_manager")
-	if active and active.opening then return false end
-	if active and manager.current_epoch(APP) == active.epoch then return manager.show(APP) == true end
-	if active then retire(active) end
-	-- The window the user typed in, retained before the palette takes the focus.
-	local owner = { opening = true, publication = require("shortcuts.engine.manager").capture_text_destination() }
-	owner.session = Session.new(ports(owner, options))
-	active = owner
-	Logger.start(LOG, "Opening the hotstring palette…")
-	local ok, opened = pcall(manager.show, APP)
-	if not ok or opened ~= true then
-		retire(owner)
-		Logger.error(LOG, "The hotstring palette window could not open: %s.", tostring(opened))
-		return false
-	end
-	if active ~= owner then return false end
-	owner.opening = false
-	owner.epoch = owner.epoch or manager.current_epoch(APP)
-	if owner.epoch == nil then
-		retire(owner)
-		Logger.error(LOG, "The hotstring palette has no native page ownership.")
-		return false
-	end
-	Logger.success(LOG, "Hotstring palette window opened.")
-	return true
+	return window:open(function(owner)
+		-- The window the user typed in, retained before the palette takes the focus.
+		owner.publication = require("shortcuts.engine.manager").capture_text_destination()
+		return Session.new(Catalogue.ports({
+			query = options.query, category_label = category_label, past = _past,
+			mappings = function() return require("hotstrings.engine.catalogue.config").palette_mappings() end,
+			keys = function() return KEYS end,
+			clipboard = require("clipboard.adapters.clipboard"),
+			type_record = function(record) return insert_later(owner, record) end,
+			open_editor = open_editor,
+			pause = function(minutes) return require("shortcuts.engine.timed_pause_owner").start(minutes) end,
+		}))
+	end)
 end
 
 --- Handles only messages from the currently owned native page.
---- @param payload any Page message; ids come from the offered catalogue.
+--- @param payload any Page message.
 --- @param _state table|nil Unused daemon state.
 --- @param context table Native manager context with epoch and close capability.
---- @return nil Responses use the page's receiveHotstringPalette callback.
-function M.on_message(payload, _state, context)
-	local owner = active
-	local manager = require("core.ui.ui.webview_manager")
-	local epoch = type(context) == "table" and context.epoch or nil
-	if not owner or epoch == nil or manager.current_epoch(APP) ~= epoch then return nil end
-	-- WebKit can deliver ready while show() is still creating the native view.
-	if owner.epoch == nil then owner.epoch = epoch end
-	if owner.epoch ~= epoch then return nil end
-	local reply, close = owner.session:handle(payload)
-	if active ~= owner or manager.current_epoch(APP) ~= epoch then return nil end
-	if close then
-		if type(context.close_owned_window) == "function" and context.close_owned_window() == true then
-			retire(owner)
-			Logger.info(LOG, "Hotstring palette window closed.")
-		else
-			Logger.warn(LOG, "The hotstring palette close was refused; its session is retained.")
-		end
-		return nil
-	end
-	if type(reply) == "table" then
-		local encoded = Json.encode(reply)
-		if type(encoded) ~= "string" then error("the hotstring palette state could not be encoded") end
-		manager.eval_js(APP, "if(window.receiveHotstringPalette)window.receiveHotstringPalette(" .. encoded .. ")")
-	end
-	return nil
-end
+function M.on_message(payload, _state, context) window:on_message(payload, context) end
 
 --- Retires only the session belonging to the closed page.
 --- @param epoch number Closed native page epoch.
-function M.on_window_closed(epoch)
-	if active and active.epoch == epoch then retire(active) end
-end
+function M.on_window_closed(epoch) window:on_closed(epoch) end
 
 --- Test seam: forgets the session and the history.
 function M._reset()
-	active = nil
-	_history = {}
+	window:reset()
+	_past.searches = {}
 end
 
 return M

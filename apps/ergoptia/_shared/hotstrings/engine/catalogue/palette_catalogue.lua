@@ -84,4 +84,37 @@ function M.categories(entries)
 	return list
 end
 
+--- The ports of one palette session (palette_session.lua), the same on every
+--- Lua driver: the rows it lists and what a chosen row does with its mapping.
+--- @param host table { query? = the opening filter, mappings() -> the live
+---   mappings, category_label(group) -> text, keys() -> the row keys,
+---   clipboard = { read_for_preview, write }, past = { searches = array } kept by
+---   the driver, type_record(mapping) -> scheduled, open_editor(intent) ->
+---   opened, pause(minutes) -> started }.
+--- @return table ports
+function M.ports(host)
+	local entries, records = {}, {}
+	return {
+		query = host.query,
+		entries = function()
+			entries, records = M.build(host.mappings(), host.category_label)
+			return entries
+		end,
+		categories = function() return M.categories(entries) end,
+		keys = host.keys,
+		clipboard = function() return host.clipboard.read_for_preview() end,
+		history = function() return host.past.searches end,
+		remember = function(searches) host.past.searches = searches end,
+		insert = function(entry) return host.type_record(records[entry.id]) end,
+		copy = function(entry) return host.clipboard.write(records[entry.id].output) == true end,
+		share = function(line) return host.clipboard.write(line) == true end,
+		edit = function(entry) return host.open_editor({ kind = "edit", trigger = records[entry.id].trigger }) end,
+		create = function(trigger, output)
+			return host.open_editor({ kind = "create", trigger = trigger, output = output })
+		end,
+		pause = host.pause,
+		cancel = function() end,
+	}
+end
+
 return M

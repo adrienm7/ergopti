@@ -6,26 +6,10 @@ local Logger = require("core.logger.engine.logger")
 local ui_builder = require("core.ui.ui.builder")
 local Session = require("settings.engine.migration.cleanup_session")
 local WebviewResult = require("core.ui.adapters.webview_result")
+local release = require("core.ui.ui.session_window").release
 local LOG = "config_cleanup"
 local BRIDGE = "config_cleanup_bridge"
 local active, retiring
-
---- Settles exact native handles without reviving their page authority.
---- @param owner table Retired window owner.
---- @return boolean released
-local function release(owner)
-	if owner.controller then
-		local ok, result = pcall(owner.controller.setCallback, owner.controller, nil)
-		if not ok or result == false then return false end
-		owner.controller = nil
-	end
-	if owner.view then
-		local ok, result = pcall(owner.view.delete, owner.view)
-		if not ok or result == false then return false end
-		owner.view = nil
-	end
-	return true
-end
 
 --- Revokes callbacks before any native close operation can reenter the host.
 --- @param owner table Current window owner.

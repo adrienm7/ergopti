@@ -61,13 +61,9 @@ local function session(overrides)
 	return Session.new(ports), calls
 end
 
---- Registers the contract on a driver's test helpers.
---- @param helpers table The driver's test helpers (describe/it/assert_*).
---- @param vectors_path string Path of share_vectors.json.
-function M.register(helpers, vectors_path)
-	local Session = require("hotstrings.engine.catalogue.palette_session")
-
-	helpers.describe("hotstring palette session (shared contract)", function()
+--- What a row does.
+local function row_cases(helpers)
+	helpers.describe("hotstring palette session: what a row does", function()
 		helpers.it("sends the catalogue, the history and the opening filter on ready", function()
 			local s = session({ query = "#personal " })
 			local state = s:handle("ready")
@@ -117,7 +113,13 @@ function M.register(helpers, vectors_path)
 			s:handle({ action = "share", session = s.token, id = "s1" })
 			helpers.assert_eq(calls[1].args[1], '"cv★" = { output = "ça va" }')
 		end)
+	end)
+end
 
+--- A pause, a new hotstring and the history.
+local function request_cases(helpers)
+	local Session = require("hotstrings.engine.catalogue.palette_session")
+	helpers.describe("hotstring palette session: a pause, a new hotstring and the history", function()
 		helpers.it("pauses for whole minutes within the page's bound only", function()
 			local s, calls = session()
 			s:handle("ready")
@@ -169,7 +171,13 @@ function M.register(helpers, vectors_path)
 			local ok = pcall(Session.new, { entries = function() end })
 			helpers.assert_true(not ok, "an incomplete host is refused")
 		end)
+	end)
+end
 
+--- The rows listed and the line shared.
+local function catalogue_cases(helpers, vectors_path)
+	local Session = require("hotstrings.engine.catalogue.palette_session")
+	helpers.describe("hotstring palette session: the rows listed and the line shared", function()
 		helpers.it("lists each hotstring once, masks a private output and leaves out what types no text", function()
 			local Catalogue = require("hotstrings.engine.catalogue.palette_catalogue")
 			local asked = 0
@@ -207,6 +215,15 @@ function M.register(helpers, vectors_path)
 			end
 		end)
 	end)
+end
+
+--- Registers the contract on a driver's test helpers.
+--- @param helpers table The driver's test helpers (describe/it/assert_*).
+--- @param vectors_path string Path of share_vectors.json.
+function M.register(helpers, vectors_path)
+	row_cases(helpers)
+	request_cases(helpers)
+	catalogue_cases(helpers, vectors_path)
 end
 
 return M

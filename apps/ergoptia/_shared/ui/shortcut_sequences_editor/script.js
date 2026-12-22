@@ -23,145 +23,31 @@
  * 4. A change redraws the page and puts the focus back on the control used.
  * ==============================================================================
  */
-(function () {
-	'use strict';
+'use strict';
+{
 	const Core = window.ShortcutSequences;
+	const Words = window.ShortcutSequenceWords;
+	const { page, t, stepsLabel, triggerLabel } = Words;
+	const { problemText, claimTexts, problemsOf, isDefault, refuses, make, option, fill } = Words;
 	const { Recorder } = window.ShortcutSequenceRecorder;
 	const post = makeHostBridge('shortcut_sequences_bridge');
-	const TEXT = 'shortcut_sequences.editor.';
-	const NONE = 'none';
+	const { TEXT, NONE } = Words;
+	const { drawStep, readStep } = window.ShortcutSequenceStep;
 	const SEQUENCE = 'sequence';
-	const TIMINGS = ['double_tap_window_ms', 'next_key_timeout_ms', 'hint_delay_ms'];
-	// The keys that read as a sign rather than a name (display.lua SIGNS).
-	const SIGNS = { period: '.', comma: ',', quote: "'", sc029: '²' };
+	// The settings' keys: each one is its control's id and the leaf the host stores.
+	const LEAF = window.ERGOPTI_CONFIG_KEYS.LEAF;
+	const TIMINGS = [LEAF.DOUBLE_TAP_WINDOW_MS, LEAF.NEXT_KEY_TIMEOUT_MS, LEAF.HINT_DELAY_MS];
 	// What an application is called on each host, shown as an example.
 	const APP_EXAMPLE = {
 		windows: 'code.exe, winword.exe',
 		macos: 'com.apple.Safari, com.apple.mail',
 		linux: 'firefox, code'
 	};
-	let state = null;
 	let recording = null;
 	let draft = null;
 	const el = (id) => document.getElementById(id);
 
-	// ======= Text =======
-
-	/** The active locale's text of a key, its {name} placeholders filled. */
-	function t(key, values = {}) {
-		const text = (window._i18n_strings || {})[key];
-		if (typeof text !== 'string') return key;
-		return text.replace(/\{(\w+)\}/g, (whole, name) =>
-			name in values ? String(values[name]) : whole
-		);
-	}
-
-	const roleLabel = (role) =>
-		keyNameLabel(Core.DATA.role_keys[state.platform][role], state.platform);
-
-	/** The visible name of a step's key. */
-	function keyLabel(key) {
-		if (SIGNS[key]) return SIGNS[key];
-		return key.length === 1 ? key.toUpperCase() : keyNameLabel(key, state.platform);
-	}
-
-	/** Names one step: « Ctrl + K », « Shift », the leader's own keys. */
-	function stepLabel(step) {
-		if (step === Core.DATA.leader_token)
-			return state.settings.leader
-				? stepLabel(state.settings.leader)
-				: t('shortcut_sequences.leader_unset');
-		const part = Core.parseStep(step);
-		if (part.refusal) return step;
-		return [...(part.roles || []).map(roleLabel), ...(part.key ? [keyLabel(part.key)] : [])].join(
-			' + '
-		);
-	}
-
-	const stepsLabel = (steps) => steps.map(stepLabel).join(', ');
-
-	/** Names a trigger, or shows a malformed one as it is written. */
-	function triggerLabel(trigger) {
-		const parsed = Core.parse(trigger);
-		if (parsed.refusal) return trigger;
-		const keys = stepsLabel(parsed.steps);
-		return parsed.kind === 'taps' ? t(TEXT + 'times', { keys, n: parsed.count }) : keys;
-	}
-
-	// ======= Problems =======
-
-	/** The words of one problem of the shared check. */
-	function problemText({ kind, other }) {
-		if (kind === 'too_many_taps') return t(TEXT + 'problem.too_many_taps', { n: other });
-		if (kind === 'slot_taken' || kind === 'os_reserved')
-			return t(TEXT + 'problem.' + kind, { other: stepLabel(other) });
-		if (other !== undefined)
-			return t(TEXT + 'problem.' + (kind === 'duplicate' ? kind : 'overlap'), {
-				other: triggerLabel(other)
-			});
-		return t(TEXT + 'problem.' + kind);
-	}
-
-	/** What the tap-holds take from a trigger that starts with a lone modifier. */
-	function claimTexts(trigger) {
-		const parsed = Core.parse(trigger);
-		if (parsed.refusal) return [];
-		const first =
-			parsed.steps[0] === Core.DATA.leader_token ? state.settings.leader : parsed.steps[0];
-		const claims = state.claimed.filter((claim) => claim.role === first);
-		const texts = claims.map((claim) =>
-			t(TEXT + 'claimed', {
-				key: keyNameLabel(claim.key, state.platform),
-				action: claim.label || t(TEXT + 'claimed_dance')
-			})
-		);
-		if (claims.length && !state.free_roles.includes(first)) texts.push(t(TEXT + 'claimed_all'));
-		return texts;
-	}
-
-	/** Every problem of the bindings plus one candidate, by trigger. */
-	function problemsOf(bindings) {
-		const live = bindings
-			.filter((binding) => binding.action !== NONE)
-			.map(({ trigger, action, scope, apps }) => ({
-				trigger,
-				action,
-				scope: scope === 'all' ? undefined : { mode: scope, apps }
-			}));
-		return Core.check(live, {
-			leader: state.settings.leader,
-			slots: state.slots,
-			driver: state.platform
-		}).problems;
-	}
-
-	/** Whether a binding is a shipped trigger the user has not touched. */
-	const isDefault = (binding) => binding.shipped === true && binding.changed !== true;
-
-	/** Whether a problem refuses the binding: a chord the system keeps only warns. */
-	const refuses = (problem) => problem.kind !== 'os_reserved';
-
 	// ======= Drawing =======
-
-	/** Creates an element with its properties, attributes and children. */
-	function make(tag, properties = {}, children = []) {
-		const node = document.createElement(tag);
-		for (const [name, value] of Object.entries(properties)) {
-			if (name.includes('-') || name === 'for' || name === 'role') node.setAttribute(name, value);
-			else node[name] = value;
-		}
-		for (const child of children) node.appendChild(child);
-		return node;
-	}
-
-	const option = (value, text, selected) =>
-		make('option', { value: String(value), textContent: text, selected: selected === true });
-
-	/** Replaces the children of a node. */
-	function fill(node, children) {
-		node.textContent = '';
-		for (const child of children) node.appendChild(child);
-	}
 
 	/** A button that posts one message about a trigger, described by its name. */
 	function actionButton(id, text, describedBy, onClick) {
@@ -171,7 +57,7 @@
 		return button;
 	}
 
-	const send = (message) => post({ session: state.session, ...message });
+	const send = (message) => post({ session: page.state.session, ...message });
 
 	/** The options of one binding: its first presses and where it works. */
 	function optionsForm(binding, id) {
@@ -207,7 +93,7 @@
 		const example = make('span', {
 			className: 'note',
 			id: field('example'),
-			textContent: APP_EXAMPLE[state.platform]
+			textContent: APP_EXAMPLE[page.state.platform]
 		});
 		apps.setAttribute('aria-describedby', example.id);
 		const appsField = make('p', { className: 'field', hidden: binding.scope === 'all' }, [
@@ -299,63 +185,13 @@
 
 	/** The options of a timing: its presets, and the stored value when it is another. */
 	function timingOptions(name) {
-		const value = state.settings[name];
-		return [...new Set([...state.presets[name], value])]
+		const value = page.state.settings[name];
+		return [...new Set([...page.state.presets[name], value])]
 			.sort((a, b) => a - b)
 			.map((ms) => option(ms, t('ui_apps.value_ms', { n: ms }), ms === value));
 	}
 
 	// ======= Composing from lists =======
-
-	/**
-	 * The controls of one step: its modifiers and its key.
-	 * @param {HTMLElement} box The fieldset to fill.
-	 * @param {string} id
-	 * @param {string} legend
-	 * @param {string} emptyKey The text of « no key ».
-	 * @param {string|null} step The step shown.
-	 * @param {function()} onChange
-	 */
-	function drawStep(box, id, legend, emptyKey, step, onChange) {
-		const part = step ? Core.parseStep(step) : {};
-		const roles = Object.keys(Core.DATA.role_keys[state.platform]);
-		const key = make('select', { id: id + '-key' }, [
-			option('', emptyKey, !part.key),
-			...Core.DATA.keys.map((name) => option(name, keyLabel(name), name === part.key))
-		]);
-		key.addEventListener('change', onChange);
-		fill(box, [
-			make('legend', { textContent: legend }),
-			make(
-				'p',
-				{ className: 'row' },
-				roles.map((role) => {
-					const box = make('input', {
-						type: 'checkbox',
-						id: `${id}-${role}`,
-						checked: (part.roles || []).includes(role)
-					});
-					box.addEventListener('change', onChange);
-					return make('span', { className: 'check' }, [
-						box,
-						make('label', { for: box.id, textContent: roleLabel(role) })
-					]);
-				})
-			),
-			make('p', { className: 'field' }, [
-				make('label', { for: key.id, textContent: t('keyviz.key') }),
-				key
-			])
-		]);
-	}
-
-	/** The step a set of controls composes, '' for none. */
-	function readStep(id) {
-		const roles = Object.keys(Core.DATA.role_keys[state.platform]).filter(
-			(role) => el(`${id}-${role}`).checked
-		);
-		return [...roles, el(id + '-key').value].filter((token) => token !== '').join('_');
-	}
 
 	/** Draws the composer for the kind chosen: one step for taps, all for a sequence. */
 	function drawComposer() {
@@ -417,8 +253,8 @@
 		if (trigger) {
 			// As the driver reads them: the user's own, this one, then the shipped
 			// triggers, which a conflict refuses in its place.
-			const own = state.bindings.filter((binding) => !isDefault(binding));
-			const shipped = state.bindings.filter(
+			const own = page.state.bindings.filter((binding) => !isDefault(binding));
+			const shipped = page.state.bindings.filter(
 				(binding) => !own.includes(binding) && binding.trigger !== trigger
 			);
 			const candidate = { trigger, action: 'candidate', scope: 'all', apps: [] };
@@ -455,9 +291,9 @@
 	function startRecording() {
 		recording = {
 			recorder: new Recorder({
-				platform: state.platform,
-				doubleWindowMs: state.settings.double_tap_window_ms,
-				leader: state.settings.leader || null
+				platform: page.state.platform,
+				doubleWindowMs: page.state.settings[LEAF.DOUBLE_TAP_WINDOW_MS],
+				leader: page.state.settings.leader || null
 			}),
 			timer: null
 		};
@@ -493,7 +329,7 @@
 		if (outcome.step === undefined) return;
 		el('draft').textContent = stepsLabel(recording.recorder.steps);
 		clearTimeout(recording.timer);
-		recording.timer = setTimeout(stopRecording, state.settings.next_key_timeout_ms);
+		recording.timer = setTimeout(stopRecording, page.state.settings[LEAF.NEXT_KEY_TIMEOUT_MS]);
 	}
 
 	// ======= The page =======
@@ -505,8 +341,8 @@
 
 	/** The group prefixes the bound sequences pass through, each once. */
 	function groupPrefixes() {
-		const prefixes = new Set(Object.keys(state.groups));
-		for (const { trigger, action } of state.bindings) {
+		const prefixes = new Set(Object.keys(page.state.groups));
+		for (const { trigger, action } of page.state.bindings) {
 			const parsed = Core.parse(trigger);
 			if (action === NONE || parsed.kind !== 'sequence') continue;
 			for (let last = 2; last < parsed.steps.length; last++)
@@ -528,7 +364,7 @@
 				const input = make('input', {
 					type: 'text',
 					id: 'group-' + index,
-					value: state.groups[prefix] || '',
+					value: page.state.groups[prefix] || '',
 					autocomplete: 'off'
 				});
 				input.addEventListener('change', () =>
@@ -549,22 +385,22 @@
 	function drawSettings() {
 		for (const name of TIMINGS) fill(el(name), timingOptions(name));
 		fill(
-			el('unknown_continuation'),
+			el(LEAF.UNKNOWN_CONTINUATION),
 			Core.DATA.unknown_continuation.map((value) =>
 				option(
 					value,
 					t(TEXT + 'continuation.' + value),
-					value === state.settings.unknown_continuation
+					value === page.state.settings[LEAF.UNKNOWN_CONTINUATION]
 				)
 			)
 		);
-		el('show_hints').checked = state.settings.show_hints;
+		el(LEAF.SHOW_HINTS).checked = page.state.settings[LEAF.SHOW_HINTS];
 		drawStep(
 			el('leader'),
 			'leader-step',
 			t('menu.shortcuts.sequences.leader'),
-			t(state.settings.leader ? TEXT + 'modifier_alone' : 'common.none'),
-			state.settings.leader || null,
+			t(page.state.settings.leader ? TEXT + 'modifier_alone' : 'common.none'),
+			page.state.settings.leader || null,
 			() => {
 				const leader = readStep('leader-step');
 				if (Core.leader(leader).refusal) return announce(t(TEXT + 'problem.invalid'));
@@ -576,20 +412,20 @@
 	/** Draws the whole state, the focus kept on the control in use. */
 	function draw() {
 		const focused = document.activeElement && document.activeElement.id;
-		const open = state.bindings
+		const open = page.state.bindings
 			.map((binding, index) => [binding.trigger, el(`binding-${index}-details`)])
 			.filter(([, details]) => details && details.open)
 			.map(([trigger]) => trigger);
-		const problems = problemsOf(state.bindings);
+		const problems = problemsOf(page.state.bindings);
 		fill(
 			el('bindings'),
-			state.bindings.map((binding, index) => bindingRow(binding, index, problems))
+			page.state.bindings.map((binding, index) => bindingRow(binding, index, problems))
 		);
-		state.bindings.forEach((binding, index) => {
+		page.state.bindings.forEach((binding, index) => {
 			const details = el(`binding-${index}-details`);
 			if (details && open.includes(binding.trigger)) details.open = true;
 		});
-		el('list-empty').hidden = state.bindings.length > 0;
+		el('list-empty').hidden = page.state.bindings.length > 0;
 		drawSettings();
 		drawGroups();
 		if (!el('kind').firstChild) drawKinds();
@@ -601,8 +437,8 @@
 
 	/** The host's state, after « ready » and after each change. */
 	window.receiveShortcutSequences = function (next) {
-		if (state && next.session !== state.session) return;
-		state = next;
+		if (page.state && next.session !== page.state.session) return;
+		page.state = next;
 		if (next.notice === 'saved') draft = null;
 		draw();
 		if (next.notice === 'saved') announce(t('keepawake.library.saved'));
@@ -617,14 +453,14 @@
 	}
 
 	for (const name of TIMINGS) bindSetting(name, (node) => Number(node.value));
-	bindSetting('unknown_continuation', (node) => node.value);
-	bindSetting('show_hints', (node) => node.checked);
+	bindSetting(LEAF.UNKNOWN_CONTINUATION, (node) => node.value);
+	bindSetting(LEAF.SHOW_HINTS, (node) => node.checked);
 	el('kind').addEventListener('change', () => {
 		drawComposer();
 		compose();
 	});
 	el('record').addEventListener('click', () => {
-		if (!state) return;
+		if (!page.state) return;
 		if (recording) stopRecording();
 		else startRecording();
 	});
@@ -635,16 +471,16 @@
 		if (draft && draft.trigger) send({ action: 'assign', trigger: draft.trigger });
 	});
 	el('close').addEventListener('click', () =>
-		post({ action: 'cancel', session: state ? state.session : '' })
+		post({ action: 'cancel', session: page.state ? page.state.session : '' })
 	);
 	document.addEventListener('keydown', (event) => {
 		if (event.key !== 'Escape' || recording) return;
-		post({ action: 'cancel', session: state ? state.session : '' });
+		post({ action: 'cancel', session: page.state ? page.state.session : '' });
 	});
 	document.addEventListener('i18n:applied', () => {
-		if (!state) return;
+		if (!page.state) return;
 		drawKinds();
 		draw();
 	});
 	post('ready');
-})();
+}

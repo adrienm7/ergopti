@@ -35,6 +35,14 @@ local separator_render = SEPARATOR_FACADE.fns.render_rows
 local separator_array = SEPARATOR_FACADE.fns.get_array
 local separator_root = SEPARATOR_FACADE.fns.get_root
 
+--- A row that opens one window. The window is named, not required: what its own
+--- rows run reaches this menu again.
+--- @param module_name string The window module, whose open() takes no argument here.
+--- @return function
+local function window_opener(module_name)
+	return function() return require(module_name).open() end
+end
+
 --- Refuses facade or function withdrawal without invoking its replacement.
 --- @return boolean
 local function separator_facade_current()
@@ -512,9 +520,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 		end,
 		-- The quick search over the hotstrings: a search window, so it opens
 		-- while paused, as the editor does (EDD-1).
-		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
-			return require("hotstrings.ui.hotstring_palette").open()
-		end,
+		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = window_opener("hotstrings.ui.hotstring_palette"),
 	}
 	-- « Restore recommended » and « Clear » run the Hotstrings scope owner, which
 	-- asks first and changes config.toml and the override file as one

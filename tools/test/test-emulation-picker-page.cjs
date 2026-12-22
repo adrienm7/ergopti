@@ -26,6 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
+const { pickerPage } = require('./support/picker-page-dom.cjs');
 
 const shared = path.resolve(__dirname, '../../apps/ergoptia/_shared');
 const page = path.join(shared, 'ui/emulation_picker');
@@ -33,95 +34,12 @@ const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const LOCALES = path.join(shared, 'core/i18n/data/locales');
 const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
 
-/** A minimal element: text, attributes, children, listeners and focus. */
-function element(tag) {
-	const node = {
-		tag,
-		id: '',
-		className: '',
-		dataset: {},
-		attributes: {},
-		children: [],
-		listeners: {},
-		disabled: false,
-		dir: '',
-		text: '',
-		value: '',
-		set textContent(value) {
-			this.text = String(value);
-			this.children = [];
-		},
-		get textContent() {
-			return this.text + this.children.map((child) => child.textContent).join('');
-		},
-		setAttribute(name, value) {
-			this.attributes[name] = String(value);
-		},
-		getAttribute(name) {
-			return name in this.attributes ? this.attributes[name] : null;
-		},
-		removeAttribute(name) {
-			delete this.attributes[name];
-		},
-		appendChild(child) {
-			child.parent = this;
-			this.children.push(child);
-		},
-		addEventListener(name, callback) {
-			(this.listeners[name] = this.listeners[name] || []).push(callback);
-		},
-		focus() {
-			sandbox.document.activeElement = this;
-		},
-		closest(selector) {
-			for (let at = this; at; at = at.parent)
-				if (selector === 'li[role="option"]' && at.attributes.role === 'option') return at;
-			return null;
-		}
-	};
-	return node;
-}
-
-const elements = {};
-for (const match of html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"[^>]*>/g)) {
-	elements[match[2]] = element(match[1]);
-	elements[match[2]].id = match[2];
-	elements[match[2]].disabled = /\bdisabled\b/.test(match[0]);
-}
-const main = element('main');
+const { elements, main, documentListeners, messages, sandbox } = pickerPage({
+	html,
+	strings,
+	bridge: 'emulation_picker_bridge'
+});
 elements.choices.parent = main;
-const documentListeners = {};
-const messages = [];
-const sandbox = {
-	document: {
-		getElementById: (id) => elements[id],
-		createElement: element,
-		querySelector: (selector) => (selector === 'main' ? main : null),
-		readyState: 'complete',
-		querySelectorAll: () => [],
-		documentElement: {},
-		addEventListener(name, callback) {
-			(documentListeners[name] = documentListeners[name] || []).push(callback);
-		}
-	},
-	console,
-	TextDecoder,
-	atob: (value) => Buffer.from(value, 'base64').toString('binary'),
-	_i18n_strings: strings,
-	__i18n_base: 'https://preview/data/locales/',
-	_i18n_locale: 'en',
-	fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(strings) }),
-	webkit: {
-		messageHandlers: {
-			emulation_picker_bridge: { postMessage: (message) => messages.push(message) }
-		}
-	}
-};
-sandbox.window = sandbox;
-vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(shared, 'ui/host_bridge.js'), 'utf8'), sandbox);
-vm.runInContext(fs.readFileSync(path.join(shared, 'ui/page_locale.js'), 'utf8'), sandbox);
-vm.runInContext(fs.readFileSync(path.join(shared, 'ui/i18n.js'), 'utf8'), sandbox);
 vm.runInContext(fs.readFileSync(path.join(page, 'script.js'), 'utf8'), sandbox);
 
 /** Fires one listener set of an element. */

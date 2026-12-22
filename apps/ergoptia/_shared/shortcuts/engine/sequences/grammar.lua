@@ -76,6 +76,34 @@ function M.too_many_taps(trigger)
 	return digits ~= nil and tonumber(digits) > Data.max_taps
 end
 
+--- Why a step cannot stand where it does in a trigger.
+--- @return string|nil reason
+local function misplaced(part, kind, first)
+	if part.kind == "leader" and (kind == M.TAPS or not first) then
+		return "the leader only starts a sequence"
+	end
+	if part.kind == "key" and first then
+		return "a bare key cannot start a trigger: it would fire while typing"
+	end
+	if part.kind == "modifier" and not first then return "a lone modifier only starts a trigger" end
+	return nil
+end
+
+--- The kind a trigger's head names and how many steps it may have.
+--- @return string|nil kind
+--- @return string|nil reason
+local function kind_of(head, step_count)
+	if TAPS_OF_HEAD[head] ~= nil then
+		if step_count ~= 1 then return nil, "a repeated tap has exactly one step" end
+		return M.TAPS
+	end
+	if head ~= Data.sequence_kind then return nil, "unknown kind " .. tostring(head) end
+	if step_count < 2 or step_count > Data.max_steps then
+		return nil, "a sequence has 2 to " .. Data.max_steps .. " steps"
+	end
+	return M.SEQUENCE
+end
+
 --- Parses a trigger id.
 --- @param trigger any Candidate trigger id.
 --- @return table|nil parsed { kind = "taps"|"sequence", count = taps (nil for a sequence), steps = { step strings }, parts = { parsed steps } }.
@@ -84,37 +112,17 @@ function M.parse(trigger)
 	if type(trigger) ~= "string" or trigger == "" then return nil, "not a string" end
 	local tokens = split(trigger)
 	local head = table.remove(tokens, 1)
-	local kind
-	local count = TAPS_OF_HEAD[head]
 	if M.too_many_taps(trigger) then return nil, "a key counts up to " .. Data.max_taps .. " taps" end
-	if count ~= nil then
-		kind = M.TAPS
-	elseif head == Data.sequence_kind then
-		kind = M.SEQUENCE
-	else
-		return nil, "unknown kind " .. tostring(head)
-	end
-	if kind == M.TAPS and #tokens ~= 1 then return nil, "a repeated tap has exactly one step" end
-	if kind == M.SEQUENCE and (#tokens < 2 or #tokens > Data.max_steps) then
-		return nil, "a sequence has 2 to " .. Data.max_steps .. " steps"
-	end
+	local kind, refusal = kind_of(head, #tokens)
+	if kind == nil then return nil, refusal end
 	local parts = {}
 	for index, token in ipairs(tokens) do
 		local part, reason = M.parse_step(token)
-		if part == nil then return nil, reason end
-		local first = index == 1
-		if part.kind == "leader" and (kind == M.TAPS or not first) then
-			return nil, "the leader only starts a sequence"
-		end
-		if part.kind == "key" and first then
-			return nil, "a bare key cannot start a trigger: it would fire while typing"
-		end
-		if part.kind == "modifier" and not first then
-			return nil, "a lone modifier only starts a trigger"
-		end
+		if part ~= nil then reason = misplaced(part, kind, index == 1) end
+		if reason ~= nil then return nil, reason end
 		parts[index] = part
 	end
-	return { kind = kind, count = count, steps = tokens, parts = parts }
+	return { kind = kind, count = TAPS_OF_HEAD[head], steps = tokens, parts = parts }
 end
 
 --- Builds a trigger id.

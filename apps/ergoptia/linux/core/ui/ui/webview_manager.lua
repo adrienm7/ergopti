@@ -407,6 +407,17 @@ local function _load_handler(app_name)
 	return nil
 end
 
+--- Opens a page through its own host, which prepares the session it shows.
+--- @param app_name string The shared-UI app directory name.
+--- @return boolean opened
+function M.open_page(app_name)
+	local handler = _load_handler(app_name)
+	if type(handler) ~= "table" or type(handler.open) ~= "function" then
+		error("The page " .. tostring(app_name) .. " has no host that opens it.", 2)
+	end
+	return handler.open() == true
+end
+
 --- Names the bridge module an app loads, so a test can stand in for it
 --- without restating the table above.
 --- @param app_name string The shared-UI app directory name.

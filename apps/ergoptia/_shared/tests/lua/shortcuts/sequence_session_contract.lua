@@ -4,59 +4,58 @@
 --- through fake driver dependencies: the clock, the timer, the action runner,
 --- the replay and the which-key display. macOS and Linux register it, so the
 --- effects of a decision cannot differ between the two Lua drivers.
---- @param helpers table Actual driver assertion helpers.
---- @param Session table The shared session module.
-return function(helpers, Session)
-	--- A session over fake dependencies, with the record of every effect.
-	local function harness(bindings, overrides)
-		local h = { now = 0, timers = {}, fired = {}, replayed = {}, shown = {}, hidden = 0, unknown = {}, warnings = {} }
-		local options = {
-			bindings = bindings, groups = { ["seq-leader-w"] = "Windows" }, leader = "alt_space",
-			unknown = "pass", hints_on = true, hint_wait_ms = 400,
-			double_window_ms = 300, step_wait_ms = 1500, modifier_tap_max_ms = 500,
-		}
-		for key, value in pairs(overrides or {}) do options[key] = value end
-		h.session = Session.new(options, {
-			tag = "test",
-			logger = {
-				warn = function(_, fmt, ...) h.warnings[#h.warnings + 1] = string.format(fmt, ...) end,
-				debug = function() end,
-			},
-			now = function() return h.now end,
-			schedule = function(fn, delay) h.timers[#h.timers + 1] = { at = h.now + delay, fn = fn } end,
-			fire = function(action, binding_id) h.fired[#h.fired + 1] = action .. "@" .. binding_id end,
-			replay = function(step) h.replayed[#h.replayed + 1] = step end,
-			hints_on = function(entries, path) h.shown[#h.shown + 1] = { entries = entries, path = path } end,
-			hide_hints = function() h.hidden = h.hidden + 1 end,
-			report_unknown = function(path) h.unknown[#h.unknown + 1] = table.concat(path, " ") end,
-		})
-		--- Advances the clock, running every timer due by then, in order.
-		function h.advance(to)
-			h.now = to
-			local again = true
-			while again do
-				again = false
-				for index, timer in ipairs(h.timers) do
-					if timer.at <= to then
-						table.remove(h.timers, index)
-						timer.fn()
-						again = true
-						break
-					end
+--- A session over fake dependencies, with the record of every effect.
+local function new_harness(Session, bindings, overrides)
+	local h = { now = 0, timers = {}, fired = {}, replayed = {}, shown = {}, hidden = 0, unknown = {}, warnings = {} }
+	local options = {
+		bindings = bindings, groups = { ["seq-leader-w"] = "Windows" }, leader = "alt_space",
+		unknown = "pass", hints_on = true, hint_wait_ms = 400,
+		double_window_ms = 300, step_wait_ms = 1500, modifier_tap_max_ms = 500,
+	}
+	for key, value in pairs(overrides or {}) do options[key] = value end
+	h.session = Session.new(options, {
+		tag = "test",
+		logger = {
+			warn = function(_, fmt, ...) h.warnings[#h.warnings + 1] = string.format(fmt, ...) end,
+			debug = function() end,
+		},
+		now = function() return h.now end,
+		schedule = function(fn, delay) h.timers[#h.timers + 1] = { at = h.now + delay, fn = fn } end,
+		fire = function(action, binding_id) h.fired[#h.fired + 1] = action .. "@" .. binding_id end,
+		replay = function(step) h.replayed[#h.replayed + 1] = step end,
+		hints_on = function(entries, path) h.shown[#h.shown + 1] = { entries = entries, path = path } end,
+		hide_hints = function() h.hidden = h.hidden + 1 end,
+		report_unknown = function(path) h.unknown[#h.unknown + 1] = table.concat(path, " ") end,
+	})
+	--- Advances the clock, running every timer due by then, in order.
+	function h.advance(to)
+		h.now = to
+		local again = true
+		while again do
+			again = false
+			for index, timer in ipairs(h.timers) do
+				if timer.at <= to then
+					table.remove(h.timers, index)
+					timer.fn()
+					again = true
+					break
 				end
 			end
 		end
-		--- Taps a modifier alone: down at `at`, up `hold` ms later.
-		function h.tap(role, at, hold)
-			h.advance(at)
-			h.session:modifier(role, true)
-			h.advance(at + (hold or 60))
-			h.session:modifier(role, false)
-		end
-		return h
 	end
+	--- Taps a modifier alone: down at `at`, up `hold` ms later.
+	function h.tap(role, at, hold)
+		h.advance(at)
+		h.session:modifier(role, true)
+		h.advance(at + (hold or 60))
+		h.session:modifier(role, false)
+	end
+	return h
+end
 
-	helpers.describe("shortcut sequence session: shared contract", function()
+--- Modifiers tapped alone.
+local function modifier_taps(helpers, harness)
+	helpers.describe("shortcut sequence session: modifiers tapped alone", function()
 		helpers.it("(sequence-session) a modifier tapped alone twice fires its double tap", function()
 			local h = harness({ { trigger = "double-shift", action = "palette" } })
 			h.tap("shift", 0)
@@ -95,7 +94,12 @@ return function(helpers, Session)
 			end
 			helpers.assert_eq(h.fired, {})
 		end)
+	end)
+end
 
+--- A sequence that waits.
+local function waiting_sequences(helpers, harness)
+	helpers.describe("shortcut sequence session: a sequence that waits", function()
 		helpers.it("(sequence-session) the which-key list shows after its delay, named by group", function()
 			local h = harness({
 				{ trigger = "seq-leader-w-v", action = "split_vertical" },
@@ -144,7 +148,12 @@ return function(helpers, Session)
 			h.advance(301)
 			helpers.assert_eq(h.replayed, { "primary_c" })
 		end)
+	end)
+end
 
+--- Claims, stale timers and refusals.
+local function decisions(helpers, harness)
+	helpers.describe("shortcut sequence session: claims, stale timers and refusals", function()
 		helpers.it("(sequence-session) a tap the tap-hold engine claims is no step and ends the run", function()
 			local h = harness({ { trigger = "double-shift", action = "palette" } })
 			--- One lone tap of a Shift key, 40 ms long, ending at `at`.
@@ -207,4 +216,13 @@ return function(helpers, Session)
 			helpers.assert_true(not pcall(h.session.press, h.session, "s"))
 		end)
 	end)
+end
+
+--- @param helpers table Actual driver assertion helpers.
+--- @param Session table The shared session module.
+return function(helpers, Session)
+	local function harness(bindings, overrides) return new_harness(Session, bindings, overrides) end
+	modifier_taps(helpers, harness)
+	waiting_sequences(helpers, harness)
+	decisions(helpers, harness)
 end

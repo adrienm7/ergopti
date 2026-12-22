@@ -14,15 +14,10 @@
 local helpers = require("tests.helpers")
 local EvdevCodes = require("platform.input.evdev_codes")
 
-local held = {}
-local config_path = nil
+local World = require("tests.lua.shortcuts.sequences_world")
 
-local function replace(name, value)
-	-- A fake for a module that does not exist hides a require that fails for real.
-	assert(package.searchpath(name, package.path), "no module to replace: " .. name)
-	if held[name] == nil then held[name] = package.loaded[name] or false end
-	package.loaded[name] = value
-end
+local replace, put_back = World.replacements()
+local config_path = nil
 
 --- The English catalogue, the one the notices are checked in.
 local EN = require("core.text.engine.json").decode(assert(io.open(
@@ -32,8 +27,7 @@ local function restore()
 	local Sequences = package.loaded["shortcuts.engine.sequences"]
 	if Sequences then Sequences.stop() end
 	package.loaded["shortcuts.engine.sequences"] = nil
-	for name, value in pairs(held) do package.loaded[name] = value ~= false and value or nil end
-	held = {}
+	put_back()
 	if config_path then os.remove(config_path) config_path = nil end
 end
 
@@ -46,10 +40,7 @@ local function fixture(body, world)
 	restore()
 	world = world or {}
 	local seen = { executed = {}, pressed = {}, notices = {}, queue = {}, now = 1000 }
-	config_path = os.tmpname()
-	local file = assert(io.open(config_path, "wb"))
-	file:write(body)
-	file:close()
+	config_path = World.config_file(body)
 	replace("settings.engine.paths", { config = function() return config_path end })
 	replace("core.i18n.engine.i18n", { get = function(name) return EN[name] or name end })
 	replace("core.logger.engine.monotonic", { now_ms = function() return seen.now end })
@@ -77,22 +68,7 @@ local function fixture(body, world)
 		active = function() return world.active ~= false end,
 		action_label = function(action) return "<" .. action .. ">" end,
 	})
-	--- Runs the loop until `to`, every due callback in order.
-	function seen.advance(to)
-		seen.now = to
-		local ran = true
-		while ran do
-			ran = false
-			for index, item in ipairs(seen.queue) do
-				if item.at <= to then
-					table.remove(seen.queue, index)
-					item.fn()
-					ran = true
-					break
-				end
-			end
-		end
-	end
+	function seen.advance(to) World.advance(seen, to) end
 	return Sequences, seen
 end
 
@@ -103,7 +79,7 @@ end
 
 local KEY_C, KEY_K, KEY_S, KEY_V, KEY_X = 46, 37, 31, 47, 45
 
-helpers.describe("shortcut sequences: Linux adapter", function()
+helpers.describe("shortcut sequences: Linux adapter: chords and sequences", function()
 	helpers.it("(sequences-linux) names a chord by its neutral slot and a bare key by its id", function()
 		local Sequences = fixture("")
 		helpers.assert_eq(Sequences.step_of(key("c", KEY_C, { ctrl = true })), "primary_c")
@@ -169,7 +145,9 @@ helpers.describe("shortcut sequences: Linux adapter", function()
 		helpers.assert_eq(seen.executed, {})
 		restore()
 	end)
+end)
 
+helpers.describe("shortcut sequences: Linux adapter: modifiers tapped alone", function()
 	helpers.it("(sequences-linux) Shift tapped alone twice runs its action", function()
 		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n')
 		for _, at in ipairs({ 1000, 1200 }) do
@@ -244,7 +222,9 @@ helpers.describe("shortcut sequences: Linux adapter", function()
 		helpers.assert_eq(seen.executed, {})
 		restore()
 	end)
+end)
 
+helpers.describe("shortcut sequences: Linux adapter: what lets a key through", function()
 	helpers.it("(sequences-linux) a sequence scoped to another application lets its chord through", function()
 		local Sequences, seen = fixture(
 			'[shortcuts.sequences]\n"seq-primary_k-s" = { action = "select_line", scope = "only", apps = ["code"] }\n',
