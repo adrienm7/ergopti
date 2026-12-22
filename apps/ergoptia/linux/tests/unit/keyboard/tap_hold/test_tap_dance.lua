@@ -119,45 +119,8 @@ local CAPS, SPACE, LCTRL, LSHIFT, ENTER, ESC = 58, 57, 29, 42, 28, 1
 local LALT, TAB, BACKSPACE = 56, 15, 14
 local KEY_A = 30
 
---- Runs body(drive, s) on the real hook and manager with the user's
---- tap_hold.toml holding `text`. drive(events) feeds { code, value, at_ms }
---- (a code of false only advances the clock; a fourth value names the
---- keyboard, "a" by default) and returns what the desktop receives as
---- "code:value" rows, the actions run, and both in the order they left.
---- `config` is the user's config.toml, for the key combinations.
-local function with_session(text, body, config)
-	local Fixture = require("tests.support.core.input_owner_fixture")
-	Fixture.with_manager_session({ tap_hold_text = text, nav_fixture = true, public_chords = config ~= nil,
-		before_manager = config and function(s) s.bytes = config end or nil,
-		action_names = { "caps_word", "copy", "cut", "paste", "paste_plain", "select_all", "ctrl_backspace" } }, function(s)
-		-- Each action keeps how many keys had left when it ran.
-		setmetatable(s.actions, { __newindex = function(actions, index, action)
-			action.after = #s.rows
-			rawset(actions, index, action)
-		end })
-		body(function(events)
-			local before, actions_before = #s.rows, #s.actions
-			for _, event in ipairs(events) do
-				if event[1] == false then s.pump_at(event[3]) else s.edge(event[4] or "a", event[1], event[2], event[3]) end
-			end
-			local emitted = {}
-			for index = before + 1, #s.rows do emitted[#emitted + 1] = s.rows[index][1] .. ":" .. s.rows[index][2] end
-			local actions = {}
-			for index = actions_before + 1, #s.actions do actions[#actions + 1] = s.actions[index][1] end
-			local ordered, next_action = {}, actions_before + 1
-			for index = before, #s.rows do
-				if index > before then ordered[#ordered + 1] = s.rows[index][1] .. ":" .. s.rows[index][2] end
-				while s.actions[next_action] and s.actions[next_action].after == index do
-					ordered[#ordered + 1] = s.actions[next_action][1]
-					next_action = next_action + 1
-				end
-			end
-			return table.concat(emitted, " "), table.concat(actions, " "), table.concat(ordered, " ")
-		end, s)
-	end)
-end
-
-local HEAD = '[tap_hold]\nenabled = true\ninherit_defaults = false\ntime_activation_seconds = 0.2\n'
+local Session = require("tests.support.keyboard.tap_dance_session")
+local with_session, HEAD = Session.with_session, Session.HEAD
 -- CapsLock: Enter on a tap, CapsWord on two, Escape on three, Ctrl on a hold,
 -- Ctrl+Shift after one tap.
 local CAPS_DANCE = HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\nhold_modifier = "ctrl"\n'
@@ -264,6 +227,9 @@ helpers.describe("tap dance: a key that is also a modifier (tap-dance-modifier)"
 		end)
 	end)
 
+end)
+
+helpers.describe("tap dance: a tap that waits for nothing (tap-dance-early)", function()
 	helpers.it("(tap-dance-early) a tap runs at its release only when every later count supersedes it", function()
 		local fields = require("tap_hold.engine.loader").tap_dance_fields()
 		local ORDINARY, OTHER = "shift", "ctrl"
@@ -280,7 +246,9 @@ helpers.describe("tap dance: a key that is also a modifier (tap-dance-modifier)"
 			helpers.assert_eq(Fields.early_taps(fields, case[1], case[2]), case[3], name)
 		end
 	end)
+end)
 
+helpers.describe("tap dance: a modifier alone, on two keyboards, under a chord (tap-dance-modifier)", function()
 	helpers.it("still copies on a slow press alone, and not on a brush", function()
 		with_session(SHIFT_DANCE, function(drive)
 			local _, actions = drive({ { LSHIFT, DOWN, 0 }, { false, nil, 250 }, { LSHIFT, UP, 400 }, { false, nil, 700 } })
@@ -364,142 +332,6 @@ helpers.describe("tap dance: the typing keys (tap-dance-typing)", function()
 			helpers.assert_eq(rows, stroke .. " " .. stroke .. " " .. stroke, "held, it repeats")
 			rows, actions = drive({ { BACKSPACE, DOWN, 1600 }, { BACKSPACE, UP, 1650 }, { false, nil, 1900 } })
 			helpers.assert_eq(rows .. actions, stroke, "a press after a repeat counts again from one")
-		end)
-	end)
-end)
-
-helpers.describe("tap dance: the shared file on Linux", function()
-	helpers.it("(tap-dance-config) writes a slot, reads it back canonical, and removes it", function()
-		with_session(HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\nhold_modifier = "ctrl"\n', function(drive, s)
-			-- A writer of its own: another test may have initialised the shared one.
-			local shared = package.loaded["tap_hold.engine.writer"]
-			package.loaded["tap_hold.engine.writer"] = nil
-			local Writer = require("tap_hold.engine.writer")
-			package.loaded["tap_hold.engine.writer"] = shared
-			-- Wired as the daemon wires it (ergopti_hotstrings.lua).
-			Writer.init({ path = s.tap_path, config_path = s.manager.config_path(), reload = s.manager.reload,
-				is_tap_action = s.manager.is_tap_action, canonical_hold = s.manager.canonical_hold })
-			helpers.assert_true(Writer.set_dance_slot("caps_lock", "tap_action_2", "caps_word"))
-			helpers.assert_true(Writer.set_dance_slot("caps_lock", "hold_after_taps_1", "Shift + CTRL"))
-			local handle = assert(io.open(s.tap_path, "r"))
-			local text = handle:read("*a")
-			handle:close()
-			helpers.assert_contains(text, 'tap_action_2 = "caps_word"')
-			helpers.assert_contains(text, 'hold_after_taps_1 = "ctrl+shift"')
-			local engine = s.manager.configuration_snapshot().engine
-			helpers.assert_true(engine.dances ~= nil and engine.dances[CAPS] ~= nil, "the reload builds the dance")
-			helpers.assert_eq(Writer.set_dance_slot("caps_lock", "tap_action_0", "copy"), false)
-			helpers.assert_eq(Writer.set_dance_slot("caps_lock", "tap_action_2", "no_such_action"), false)
-			helpers.assert_true(Writer.set_dance_slot("caps_lock", "tap_action_2", ""))
-			helpers.assert_true(Writer.set_dance_slot("caps_lock", "hold_after_taps_1", ""))
-			engine = s.manager.configuration_snapshot().engine
-			helpers.assert_nil(engine.dances, "without a slot the key is an ordinary tap-hold again")
-		end)
-	end)
-
-	helpers.it("(tap-dance-config) ignores a slot that is not a string and keeps the key", function()
-		local text = HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\ntap_action_2 = 3\n'
-		with_session(text, function(drive, s)
-			local loaded = s.manager.configuration_snapshot()
-			helpers.assert_nil(loaded.engine.dances)
-			local rows = drive({ { CAPS, DOWN, 0 }, { CAPS, UP, 50 } })
-			helpers.assert_eq(rows, ENTER .. ":1 " .. ENTER .. ":0")
-		end)
-	end)
-
-	helpers.it("(tap-dance-max) runs the maximum, refuses one past it with a notice and keeps the key", function()
-		local Loader = require("tap_hold.engine.loader")
-		local real_notify, told = Loader.notify_dance_limit, {}
-		Loader.notify_dance_limit = function(key_id, field, max_count) told[#told + 1] = key_id .. " " .. field .. " " .. max_count end
-		local ok, err = pcall(with_session, HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "enter"\n'
-			.. "tap_action_" .. MAX .. ' = "escape"\ntap_action_' .. (MAX + 1) .. ' = "copy"\nhold_after_taps_' .. MAX .. ' = "ctrl"\n',
-			function(drive, s)
-				local dance = s.manager.configuration_snapshot().engine.dances[CAPS]
-				helpers.assert_eq(dance.shape.last, MAX, "the count past the maximum configures nothing")
-				local rows
-				for press = 1, MAX do rows = drive({ { CAPS, DOWN, press * 100 }, { CAPS, UP, press * 100 + 50 } }) end
-				helpers.assert_eq(rows, ESC .. ":1 " .. ESC .. ":0", "the last count fires")
-			end)
-		Loader.notify_dance_limit = real_notify
-		if not ok then error(err, 0) end
-		table.sort(told)
-		helpers.assert_eq(told, { "caps_lock hold_after_taps_" .. MAX .. " " .. MAX,
-			"caps_lock tap_action_" .. (MAX + 1) .. " " .. MAX })
-	end)
-end)
-
-helpers.describe("tap dance: the shipped defaults and the user's file (tap-dance-defaults)", function()
-	local Loader = require("tap_hold.engine.loader")
-	local DEFAULTS = require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml")
-
-	--- Loads `keys` as the user's file over the shipped defaults (inherited or
-	--- not) and returns the keys in force and the risky keys the user was told of.
-	local function load(keys, inherit)
-		local Logger = require("core.logger.engine.shim")
-		local real_notify, real_warn = Loader.notify_risky_dance, Logger.warn
-		local told, warned = {}, {}
-		Loader.notify_risky_dance = function(key_id) told[#told + 1] = key_id end
-		Logger.warn = function(_, format, ...) warned[#warned + 1] = string.format(format, ...) end
-		local ok, loaded = pcall(Loader.load_document, DEFAULTS, { _meta = { schema_version = 1 },
-			tap_hold = { inherit_defaults = inherit, keys = keys } }, nil, "tap_hold.toml")
-		Loader.notify_risky_dance, Logger.warn = real_notify, real_warn
-		if not ok then error(loaded, 0) end
-		return loaded.keys, told, warned
-	end
-
-	helpers.it("Left Shift copies then cuts, Left Ctrl pastes then pastes plain, and both stay modifiers", function()
-		local keys, told = load({}, true)
-		local shift, ctrl = keys.left_shift, keys.left_ctrl
-		helpers.assert_eq({ shift.tap_action, shift.tap_action_2, shift.hold_modifier, shift.hold_after_taps_1 },
-			{ "copy", "cut", "shift", "shift" })
-		helpers.assert_eq({ ctrl.tap_action, ctrl.tap_action_2, ctrl.hold_modifier, ctrl.hold_after_taps_1 },
-			{ "paste", "paste_plain", "ctrl", "ctrl" })
-		helpers.assert_eq(told, {}, "the shipped defaults raise no warning")
-	end)
-
-	helpers.it("ships no tap dance on a key often pressed several times in a row", function()
-		local fields = Loader.tap_dance_fields()
-		for key_id, entry in pairs(Loader.preset_keys(DEFAULTS)) do
-			helpers.assert_true(not (fields.risky[key_id] and Fields.has_slot(fields, entry)), key_id)
-		end
-		for _, key_id in ipairs({ "backspace", "delete", "enter", "space", "tab", "arrow_left", "page_down" }) do
-			helpers.assert_true(fields.risky[key_id] == true, key_id .. " is listed")
-		end
-	end)
-
-	helpers.it("warns of a risky key in the log at each load and tells it once", function()
-		local entry = { tap_action_2 = "copy" }
-		local _, told, warned = load({ delete = entry })
-		helpers.assert_eq(told, { "delete" })
-		helpers.assert_true(table.concat(warned, "\n"):find("'delete' can run by accident", 1, true) ~= nil, "the log names the key")
-		_, told, warned = load({ delete = entry })
-		helpers.assert_eq(told, {}, "one notice per run")
-		helpers.assert_true(table.concat(warned, "\n"):find("'delete' can run by accident", 1, true) ~= nil)
-		_, told = load({ caps_lock = { tap_action = "enter", tap_action_2 = "copy" }, enter = { tap_action = "copy" },
-			tab = { tap_action_2 = "copy", enabled = false } })
-		helpers.assert_eq(told, {}, "nor for another key, a single tap or a key switched off")
-	end)
-
-	helpers.it("keeps the shipped dance only on a key that still does what is shipped", function()
-		helpers.assert_nil(load({ left_shift = { tap_action = "enter" } }, true).left_shift.tap_action_2)
-		helpers.assert_nil(load({ left_shift = { hold_modifier = "" } }, true).left_shift.tap_action_2)
-		helpers.assert_eq(load({ left_shift = { tap_action = "copy" } }, true).left_shift.tap_action_2, "cut")
-		helpers.assert_eq(load({ left_shift = { tap_action = "enter", tap_action_2 = "copy" } }, true).left_shift.tap_action_2, "copy")
-		helpers.assert_nil(load({ left_shift = { tap_action_2 = "" } }, true).left_shift.tap_action_2, "an empty slot switches it off")
-	end)
-
-	helpers.it("a slot switched off in the menu stays off over the inherited defaults", function()
-		with_session("[_meta]\nschema_version = 1\n[tap_hold]\ninherit_defaults = true\n", function(_, s)
-			local shared = package.loaded["tap_hold.engine.writer"]
-			package.loaded["tap_hold.engine.writer"] = nil
-			local Writer = require("tap_hold.engine.writer")
-			package.loaded["tap_hold.engine.writer"] = shared
-			Writer.init({ path = s.tap_path, config_path = s.manager.config_path(), reload = s.manager.reload,
-				is_tap_action = s.manager.is_tap_action, canonical_hold = s.manager.canonical_hold })
-			helpers.assert_true(s.manager.configuration_snapshot().engine.dances[LSHIFT] ~= nil, "shipped")
-			helpers.assert_true(Writer.set_dance_slot("left_shift", "tap_action_2", ""))
-			helpers.assert_true(Writer.set_dance_slot("left_shift", "hold_after_taps_1", ""))
-			helpers.assert_nil(s.manager.configuration_snapshot().engine.dances[LSHIFT], "off, with its wait")
 		end)
 	end)
 end)

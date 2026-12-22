@@ -438,6 +438,92 @@ end
 -- =================================
 -- =================================
 
+--- The leaves of a model while it is flattened: what each path of the file holds.
+local Leaves = {}
+Leaves.__index = Leaves
+
+--- Keeps a value no driver reads as it is.
+function Leaves:opaque(path, value) self.leaves[path] = { [OPAQUE] = value } end
+
+--- A field no driver owns rides along as it is.
+function Leaves:carry(base, entry, model_fields, file_fields)
+	for field, value in pairs(entry) do
+		if not model_fields[field] and not file_fields[field] then self:opaque(base .. "." .. field, value) end
+	end
+end
+
+--- The seconds the file writes for a model's milliseconds; what is no number
+--- is carried for the reader to refuse.
+local function to_seconds(milliseconds)
+	return type(milliseconds) == "number" and milliseconds / 1000 or milliseconds
+end
+
+--- One key's tap-hold: its dance slots, its tap, its threshold and its hold.
+function Leaves:tap_hold_key(base, entry)
+	local ctx = self.ctx
+	self:carry(base, entry, setmetatable({}, { __index = function(_, field)
+		return MODEL_KEY_FIELDS[field] or is_dance_field(ctx, field)
+	end }), KEY_FIELDS)
+	for _, field in ipairs(ctx.spec.tap_dance.all) do
+		local value = entry[field]
+		if value ~= nil and value ~= NONE then
+			local held = TapDanceFields.classify(ctx.spec.tap_dance, field) == "hold"
+				and ctx.hold_of_action[value] or nil
+			self.leaves[base .. "." .. field] = held and held.value or action_to_file(ctx, value)
+		end
+	end
+	self.leaves[base .. ".tap_action"] = entry.tap ~= NONE and action_to_file(ctx, entry.tap) or nil
+	self.leaves[base .. ".time_activation_seconds"] = to_seconds(entry.timeout_ms)
+	local hold = entry.hold
+	if hold == nil or hold == NONE then
+		self.holds[base] = false
+	else
+		self.holds[base] = ctx.hold_of_action[hold] or { field = "hold_action", value = action_to_file(ctx, hold) }
+	end
+end
+
+--- The tap-holds: the switches the file owns and each key of the catalogue.
+function Leaves:tap_holds(tap_holds, with_config)
+	self:carry(M.TAP_HOLD, tap_holds, MODEL_TAP_HOLD_FIELDS, TAP_HOLD_FIELDS)
+	if with_config then
+		for _, leaf in ipairs(SAME_TAP_HOLD_LEAVES) do self.leaves[M.TAP_HOLD .. "." .. leaf] = tap_holds[leaf] end
+	end
+	self.leaves[M.TAP_HOLD .. ".time_activation_seconds"] = to_seconds(tap_holds.timeout_ms)
+	self:each(M.TAP_HOLD .. ".keys", tap_holds.config, function(hs)
+		return self.ctx.key_of_hs[hs] or error("macOS tap-hold key '" .. tostring(hs) .. "' has no catalogue id", 0)
+	end, self.tap_hold_key)
+end
+
+--- The key combinations: the switches the file owns and each pair.
+function Leaves:combos(combos)
+	self:carry(M.COMBOS, combos, COMBO_FIELDS, COMBO_FIELDS)
+	for _, leaf in ipairs(SAME_COMBO_LEAVES) do self.leaves[M.COMBOS .. "." .. leaf] = combos[leaf] end
+	self:each(M.COMBOS .. ".config", combos.config, function(combo)
+		return self.ctx.pair_of_combo[combo]
+			or error("macOS key combination '" .. tostring(combo) .. "' has no pair id", 0)
+	end, function(_, base, entry)
+		self:carry(base, entry, SLOT_FIELDS, SLOT_FIELDS)
+		for _, slot in ipairs(COMBO_SLOTS) do
+			self.leaves[base .. "." .. slot] = entry[slot] ~= NONE and action_to_file(self.ctx, entry[slot]) or nil
+		end
+	end)
+end
+
+--- Runs `write` on each entry of a table, named by its id in the file; what is
+--- no table is carried as it is.
+--- @param base string The path of the entries.
+--- @param entries any
+--- @param id_of function (native name) -> id, raising for an unknown one.
+--- @param write function (self, path, entry)
+function Leaves:each(base, entries, id_of, write)
+	if entries == nil then return end
+	if not self.is_table(entries) then return self:opaque(base, entries) end
+	for native, entry in pairs(entries) do
+		local path = base .. "." .. id_of(native)
+		if self.is_table(entry) then write(self, path, entry) else self:opaque(path, entry) end
+	end
+end
+
 --- Flattens a model into shared leaf paths. A hold is one group: changing it
 --- rewrites all three hold fields. A scalar or array where a table belongs is
 --- one opaque leaf at that path.
@@ -448,91 +534,14 @@ end
 ---   file too (the one-time config_karabiner.toml import only).
 --- @return table leaves `path -> value`, `holds` `key path -> { field, value }|false`
 local function flatten(model, ctx, is_table, with_config)
-	local leaves, holds = {}, {}
-	local function opaque(path, value)
-		leaves[path] = { [OPAQUE] = value }
-	end
-	-- A field no driver owns rides along as it is.
-	local function carry(base, entry, model_fields, file_fields)
-		for field, value in pairs(entry) do
-			if not model_fields[field] and not file_fields[field] then opaque(base .. "." .. field, value) end
-		end
-	end
+	local self = setmetatable({ leaves = {}, holds = {}, ctx = ctx, is_table = is_table }, Leaves)
 	local tap_holds = model[MODEL_TAP_HOLDS]
-	if tap_holds ~= nil and not is_table(tap_holds) then
-		opaque(M.TAP_HOLD, tap_holds)
-	elseif tap_holds ~= nil then
-		carry(M.TAP_HOLD, tap_holds, MODEL_TAP_HOLD_FIELDS, TAP_HOLD_FIELDS)
-		if with_config then
-			for _, leaf in ipairs(SAME_TAP_HOLD_LEAVES) do leaves[M.TAP_HOLD .. "." .. leaf] = tap_holds[leaf] end
-		end
-		if tap_holds.timeout_ms ~= nil then
-			leaves[M.TAP_HOLD .. ".time_activation_seconds"] = type(tap_holds.timeout_ms) == "number"
-				and tap_holds.timeout_ms / 1000 or tap_holds.timeout_ms
-		end
-		local config = tap_holds.config
-		if config ~= nil and not is_table(config) then
-			opaque(M.TAP_HOLD .. ".keys", config)
-		elseif config ~= nil then
-			for hs, entry in pairs(config) do
-				local key_id = ctx.key_of_hs[hs]
-				if not key_id then error("macOS tap-hold key '" .. tostring(hs) .. "' has no catalogue id", 0) end
-				local base = M.TAP_HOLD .. ".keys." .. key_id
-				if not is_table(entry) then
-					opaque(base, entry)
-				else
-					carry(base, entry, setmetatable({}, { __index = function(_, field)
-						return MODEL_KEY_FIELDS[field] or is_dance_field(ctx, field)
-					end }), KEY_FIELDS)
-					for _, field in ipairs(ctx.spec.tap_dance.all) do
-						local value = entry[field]
-						if value ~= nil and value ~= NONE then
-							local held = TapDanceFields.classify(ctx.spec.tap_dance, field) == "hold"
-								and ctx.hold_of_action[value] or nil
-							leaves[base .. "." .. field] = held and held.value or action_to_file(ctx, value)
-						end
-					end
-					leaves[base .. ".tap_action"] = entry.tap ~= NONE and action_to_file(ctx, entry.tap) or nil
-					if entry.timeout_ms ~= nil then
-						leaves[base .. ".time_activation_seconds"] = type(entry.timeout_ms) == "number"
-							and entry.timeout_ms / 1000 or entry.timeout_ms
-					end
-					local hold = entry.hold
-					if hold == nil or hold == NONE then
-						holds[base] = false
-					else
-						holds[base] = ctx.hold_of_action[hold] or { field = "hold_action", value = action_to_file(ctx, hold) }
-					end
-				end
-			end
-		end
-	end
+	if is_table(tap_holds) then self:tap_holds(tap_holds, with_config)
+	elseif tap_holds ~= nil then self:opaque(M.TAP_HOLD, tap_holds) end
 	local combos = with_config and model[MODEL_COMBOS] or nil
-	if combos ~= nil and not is_table(combos) then
-		opaque(M.COMBOS, combos)
-	elseif combos ~= nil then
-		carry(M.COMBOS, combos, COMBO_FIELDS, COMBO_FIELDS)
-		for _, leaf in ipairs(SAME_COMBO_LEAVES) do leaves[M.COMBOS .. "." .. leaf] = combos[leaf] end
-		local config = combos.config
-		if config ~= nil and not is_table(config) then
-			opaque(M.COMBOS .. ".config", config)
-		elseif config ~= nil then
-			for combo, entry in pairs(config) do
-				local pair = ctx.pair_of_combo[combo]
-				if not pair then error("macOS key combination '" .. tostring(combo) .. "' has no pair id", 0) end
-				local base = M.COMBOS .. ".config." .. pair
-				if not is_table(entry) then
-					opaque(base, entry)
-				else
-					carry(base, entry, SLOT_FIELDS, SLOT_FIELDS)
-					for _, slot in ipairs(COMBO_SLOTS) do
-						leaves[base .. "." .. slot] = entry[slot] ~= NONE and action_to_file(ctx, entry[slot]) or nil
-					end
-				end
-			end
-		end
-	end
-	return leaves, holds
+	if is_table(combos) then self:combos(combos)
+	elseif combos ~= nil then self:opaque(M.COMBOS, combos) end
+	return self.leaves, self.holds
 end
 
 --- Splits a dotted path into its segments.

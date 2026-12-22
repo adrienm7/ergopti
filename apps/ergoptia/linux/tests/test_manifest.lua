@@ -507,6 +507,7 @@ return {
 	"tests.unit.keyboard.tap_hold.test_integration",
 	"tests.unit.keyboard.tap_hold.test_roll",
 	"tests.unit.keyboard.tap_hold.test_tap_dance",
+	"tests.unit.keyboard.tap_hold.test_tap_dance_file",
 	"tests.unit.keyboard.tap_hold.test_space_end_char",
 	"tests.unit.keyboard.tap_hold.test_ai_off",
 	"tests.unit.platform.input.keyboard_hook.test_adapter",

@@ -103,7 +103,10 @@ function M.open(options)
 		owner.publication = require("shortcuts.engine.manager").capture_text_destination()
 		return Session.new(Catalogue.ports({
 			query = options.query, category_label = category_label, past = _past,
-			mappings = function() return require("hotstrings.engine.catalogue.config").palette_mappings() end,
+			mappings = function()
+				return require("hotstrings.engine.catalogue.config").palette_mappings(
+					require("hotstrings.engine.catalogue.scope").PERSONAL_CATEGORY)
+			end,
 			keys = function() return KEYS end,
 			clipboard = require("clipboard.adapters.clipboard"),
 			type_record = function(record) return insert_later(owner, record) end,

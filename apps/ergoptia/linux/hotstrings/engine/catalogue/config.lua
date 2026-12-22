@@ -2729,9 +2729,9 @@ end
 
 --- The live hotstrings as the palette lists them (_shared/hotstrings/engine/
 --- palette/catalogue.lua): only the enabled ones, each with what it types.
+--- @param personal_group string The category of the user's own hotstrings.
 --- @return table Array of { trigger, output, group, section, is_private, personal, kind, record }.
-function M.palette_mappings()
-	local personal_group = require("hotstrings.engine.catalogue.scope").PERSONAL_CATEGORY
+function M.palette_mappings(personal_group)
 	local list = {}
 	for _, mapping in ipairs(_live_mappings) do
 		local kind = "text"

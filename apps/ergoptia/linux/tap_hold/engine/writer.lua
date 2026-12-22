@@ -547,6 +547,27 @@ function M.set_hold(key_id, kind, id)
 	return in_force
 end
 
+--- Whether a field is a slot of the tap dance, and whether it is a hold.
+--- @return boolean known
+--- @return boolean is_hold
+local function dance_slot(field)
+	local fields = require("tap_hold.engine.loader").tap_dance_fields()
+	for _, hold_field in pairs(fields.holds) do if hold_field == field then return true, true end end
+	for _, tap_field in pairs(fields.taps) do if tap_field == field then return true, false end end
+	return false, false
+end
+
+--- What a slot stores for a value, or nil when no action answers to it.
+local function dance_slot_value(value, is_hold)
+	if value == "" or value == "none" then return value end
+	-- The manager's canonical_hold knows the shipped hold picker.
+	for _, hold_kind in ipairs(is_hold and { "modifier", "layer" } or {}) do
+		local canonical = _canonical_hold(hold_kind, value)
+		if canonical and canonical ~= "" then return canonical end
+	end
+	return _is_tap_action(value) and value or nil
+end
+
 --- Sets one tap-dance slot of a key (a field of shared_file.toml [tap_dance]):
 --- a tap action for a tap slot; a hold-picker id (modifier combination or
 --- layer) or a tap action for a hold slot. "" removes the slot, so the key no
@@ -558,25 +579,13 @@ end
 --- @return boolean
 function M.set_dance_slot(key_id, field, value, guard)
 	if not valid_key(key_id, "set_dance_slot") then return false end
-	local Loader = require("tap_hold.engine.loader")
-	local fields = Loader.tap_dance_fields()
-	local is_hold = false
-	for _, hold_field in pairs(fields.holds) do if hold_field == field then is_hold = true end end
-	local known = is_hold
-	for _, tap_field in pairs(fields.taps) do if tap_field == field then known = true end end
+	local known, is_hold = dance_slot(field)
 	if not known or type(value) ~= "string" then
 		Logger.error(LOG, "set_dance_slot: '%s' is not a tap-dance slot — nothing written.", tostring(field))
 		return false
 	end
-	local stored, kind = value, "action"
-	if value ~= "" and is_hold then
-		-- The manager's canonical_hold knows the shipped hold picker.
-		for _, hold_kind in ipairs({ "modifier", "layer" }) do
-			local canonical = kind == "action" and _canonical_hold(hold_kind, value) or nil
-			if canonical and canonical ~= "" then stored, kind = canonical, hold_kind end
-		end
-	end
-	if value ~= "" and kind == "action" and value ~= "none" and not _is_tap_action(stored) then
+	local stored = dance_slot_value(value, is_hold)
+	if stored == nil then
 		Logger.error(LOG, "set_dance_slot: '%s' is not an action here — nothing written.", tostring(value))
 		return false
 	end

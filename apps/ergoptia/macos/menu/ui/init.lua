@@ -1004,9 +1004,12 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 	if core_mods.shortcuts_mod then
 		if type(core_mods.shortcuts_mod.set_on_pause_change) == "function" then
+			-- « pause 15 » in the hotstring search pauses through this owner.
+			local TimedPause = require("shortcuts.engine.timed_pause_owner")
+			TimedPause.install(require("shortcuts.engine.script_control"))
 			pcall(core_mods.shortcuts_mod.set_on_pause_change, function(is_paused)
 				-- A pause or resume by hand ends a running timed pause's claim on it.
-				local timed_ok, timed_err = pcall(require("shortcuts.engine.timed_pause_owner").changed, is_paused == true)
+				local timed_ok, timed_err = pcall(TimedPause.changed, is_paused == true)
 				if not timed_ok then Logger.error(LOG, "The timed pause did not follow the pause: %s.", tostring(timed_err)) end
 				-- Switch keyboard layout when pausing or resuming, if the feature is enabled.
 				-- The switch MUST stay deferred: this callback runs synchronously inside
