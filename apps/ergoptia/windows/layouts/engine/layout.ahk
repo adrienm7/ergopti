@@ -167,6 +167,10 @@ UpdateLastSentCharacter(Character) {
 ; WARNING path only runs above the 5 ms floor. LoggerWarn queues the line rather
 ; than writing it, so the Critical section below never performs file I/O.
 _RemapEmit(SendStr, KeyChar, *) {
+	; This driver's own Send triggers none of its hotkeys: our windows' own chord
+	; is asked for here (diagnostics/ui/report_shortcut.ahk).
+	if ReportShortcut_Claims(SendStr)
+		return
 	_hpEmit := HotPath_Now()
 	Critical("On")
 	SendEvent(SendStr)

@@ -1072,6 +1072,14 @@ local function teardown_all_resources(termination_kind, on_teardown_ready)
 		end
 	end
 	steps[#steps + 1] = {
+		name = "report-shortcut",
+		run = function()
+			local module = package.loaded["diagnostics.ui.report_shortcut"]
+			if module == nil then return true end
+			return module.stop()
+		end,
+	}
+	steps[#steps + 1] = {
 		name = "driver-control",
 		run = function()
 			local module = package.loaded["core.lifecycle.engine.driver_control"]
@@ -2593,6 +2601,11 @@ Boot.stage("File watchers armed")
 -- ========================================
 -- ===== 6.1) Post-reload UI Restore =====
 -- ========================================
+
+-- Cmd+Shift+R in the application's own windows opens the bug report.
+require("diagnostics.ui.report_shortcut").start(function()
+	return require("diagnostics.ui.healthcheck.report").report_bug({})
+end)
 
 -- Reopen any UIs that were open before the last file-watcher-triggered reload
 ui_restore.restore()

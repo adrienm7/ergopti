@@ -2480,6 +2480,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/keyboard/engine/altgr/test_kana_altgr_lift_respects_owner.ahk
 #Include unit/keyboard/engine/altgr/test_kana_altgr_ctrl_chords.ahk
 #Include ../diagnostics/ui/error_dialog.ahk
+#Include ../diagnostics/ui/report_shortcut.ahk
+#Include unit/diagnostics/ui/test_report_shortcut.ahk
 #Include unit/core/ui/windows/test_error_dialog.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
 #Include unit/core/ui/windows/test_hcw_palette_generated.ahk
