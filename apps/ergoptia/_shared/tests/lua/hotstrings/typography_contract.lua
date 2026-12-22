@@ -37,6 +37,16 @@ return function(helpers)
 			end
 		end
 
+		helpers.it("shows in the first-run wizard what typing really gives", function()
+			local count = 0
+			for language, profile in pairs(rules.data.languages) do
+				count = count + 1
+				helpers.assert_eq((Replay.run(Typography, rules, profile.example.typed, { language = language })),
+					profile.example.shown, language)
+			end
+			helpers.assert_eq(count, 2, "French and English")
+		end)
+
 		helpers.it("asks for the buffer only when a rule reads it", function()
 			local engine = Typography.new(rules, { language = "fr", apostrophe = true, quotes = true,
 				spaces = true, ellipsis = true, dashes = true })

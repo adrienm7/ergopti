@@ -1,6 +1,6 @@
 // _shared/ui/onboarding/script.js
 
-/* global OnboardingImportStep */
+/* global OnboardingControlExample, OnboardingImportStep */
 
 // =======================================
 // =======================================
@@ -716,6 +716,10 @@ function _renderPage(page) {
 		'page-consent',
 		page.consent ? _t('dialog.metrics.enable_warning').split('{1}').join(_metricsPath) : ''
 	);
+	_showText(
+		'page-hotstrings-off',
+		page.hotstrings_off_key && _hotstringsOff() ? _t(page.hotstrings_off_key) : ''
+	);
 	_showText('page-hint', page.hint_key ? _t(page.hint_key) : '');
 	_showText('page-note', page.note_key ? _t(page.note_key) : '');
 
@@ -728,6 +732,7 @@ function _renderPage(page) {
 	document.getElementById('page-no').checked = !state.answer;
 
 	_renderRegister(page, state);
+	OnboardingControlExample.followLocale(page, state, _selectedLocale, _current);
 	_renderControls(page, state);
 	_renderMagicKey(page, state);
 	_renderChecklist(page, state);
@@ -823,6 +828,7 @@ function _renderControls(page, state) {
 		}
 		box.appendChild(group);
 	});
+	OnboardingControlExample.draw(_t, page, state);
 }
 
 /**

@@ -11,6 +11,8 @@ export interface TypographyProfile {
 	inner_close: string;
 	sign_spaces: Record<string, string>;
 	leading_apostrophe: string;
+	/** What the first-run wizard shows: a text as typed, then the result. */
+	example: { typed: string; shown: string };
 }
 
 /** The rule data, typography.json. */

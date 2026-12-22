@@ -14946,7 +14946,7 @@
 					"default": false,
 					"recommended": false,
 					"active_by_default": false,
-					"label": "Correct the typography while typing",
+					"label": "Correct the typography while typing (also in code typed outside an editor)",
 					"label_key": "menu.hotstrings.typography.active",
 					"platforms": {
 						"windows": {
@@ -42630,7 +42630,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 913,
+			"js_checks": 914,
 			"windows_ahk_files": 2083,
 			"macos_lua_files": 2457,
 			"linux_lua_files": 1108,
