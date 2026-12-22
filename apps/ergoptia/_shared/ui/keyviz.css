@@ -221,7 +221,7 @@
 .keyviz-dead-hatch {
 	fill: none;
 	pointer-events: none;
-	stroke: var(--keyviz-dead);
+	stroke: var(--keyviz-dead-hatch, var(--keyviz-dead));
 	stroke-linecap: square;
 	/* Fainter, the dark theme's light lines would bring its light type under 7:1. */
 	stroke-opacity: 0.15;
