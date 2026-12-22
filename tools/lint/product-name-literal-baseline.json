@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2445,
-		"total": 14692,
-		"app": 14045,
+		"total": 14688,
+		"app": 14041,
 		"reverse_dns": 226,
 		"lab": 421
 	},
@@ -5053,7 +5053,7 @@
 			"app": 1
 		},
 		"tools/diagnostics/macos_managed_ollama_receiving.py": {
-			"app": 24
+			"app": 23
 		},
 		"tools/diagnostics/macos_managed_ollama_receiving_test.py": {
 			"app": 10
@@ -6505,7 +6505,7 @@
 			"app": 3
 		},
 		"tools/test/test-linux-package-layout.cjs": {
-			"app": 17
+			"app": 16
 		},
 		"tools/test/test-linux-package-options.cjs": {
 			"app": 1
@@ -6884,7 +6884,7 @@
 			"app": 39
 		},
 		"tools/test/test-native-menu-census-admission.cjs": {
-			"app": 6,
+			"app": 5,
 			"lab": 1
 		},
 		"tools/test/test-native-menu-flags.cjs": {
@@ -7467,7 +7467,7 @@
 			"app": 1
 		},
 		"tools/test/test-wpm-chars-per-word-single-source.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-wpm-color-normalisation-single-source.cjs": {
 			"app": 7

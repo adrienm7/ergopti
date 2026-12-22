@@ -37,7 +37,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { reportKnownDebt } = require('./lib/known-debt.cjs');
-const { appPath } = require('../lib/paths.cjs');
+const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
@@ -125,7 +125,7 @@ for (const rel of LUA_ROOTS) {
 // vendor/ must have been scanned, or the walk is broken and reports nothing.
 const tracked = execFileSync(
 	'git',
-	['ls-files', '-z', '--', ...LUA_ROOTS.map((rel) => `apps/ergoptia/${rel}`)],
+	['ls-files', '-z', '--', ...LUA_ROOTS.map((rel) => `${TREES_REL}/${rel}`)],
 	{ cwd: ROOT, encoding: 'utf8' }
 )
 	.split('\0')

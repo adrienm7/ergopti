@@ -102,7 +102,7 @@ function reset() {
 			if (RETIRED_SOURCES.has(rel)) continue;
 			// Independent path coverage metadata supplies stand-ins only for the
 			// traversal precondition; the real child still reads every actual file.
-			write(`apps/ergoptia/${rel}`, driver === 'windows' ? 'Anchor() {\n}\n' : 'return {}\n');
+			write(`${TREES_REL}/${rel}`, driver === 'windows' ? 'Anchor() {\n}\n' : 'return {}\n');
 		}
 	}
 	write(TOOL, tool);

@@ -427,6 +427,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-module-template.cjs"],
 			"repro": "npm run test:module-template"
+		},
+		{
+			"id": "workflow-relative-paths",
+			"always": true,
+			"ordinal": 929,
+			"name": "every upward path of a workflow step exists from its working directory",
+			"cmd": "node",
+			"args": ["tools/test/test-workflow-relative-paths.cjs"],
+			"repro": "npm run test:workflow-relative-paths"
 		}
 	]
 }
