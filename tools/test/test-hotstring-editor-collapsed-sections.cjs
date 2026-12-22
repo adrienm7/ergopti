@@ -57,6 +57,8 @@ function loadEditor(data) {
 		if (/^(sc|dh)-/.test(id)) return null;
 		return (elements[id] ||= element());
 	};
+	// « On » starts ticked, as index.html writes it.
+	byId('cb-enabled').checked = true;
 	const context = vm.createContext({
 		console,
 		// The « saved » notice waits for the reader's next key or click.

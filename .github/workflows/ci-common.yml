@@ -336,6 +336,9 @@ jobs:
       - name: Test the shared hotstring editor test zone and list keyboard
         run: npm run test:browser:hotstrings-test-zone
 
+      - name: Test the shared hotstring editor turned-off entries
+        run: npm run test:browser:hotstrings-turned-off
+
       - name: Test shared model browser draft
         run: npm run test:browser:model-browser-draft
 

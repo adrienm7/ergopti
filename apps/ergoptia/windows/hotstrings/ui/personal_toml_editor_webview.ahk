@@ -608,6 +608,9 @@ _HsEdWeb_InitDataJs() {
 			; The opt-in output template, sent only when set so the page writes it back.
 			if (e.Has("template") && e["template"])
 				entry .= ",template:true"
+			; An entry turned off in the editor, sent only when off.
+			if (e.Has("enabled") && !e["enabled"])
+				entry .= ",enabled:false"
 			; An action entry's fields, erase_trigger only when the trigger is kept.
 			if e.Has("action") {
 				entry .= ",action:" . _HsEdWeb_JsStr(e["action"])
