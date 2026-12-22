@@ -131,7 +131,7 @@
 				background: var(--raised);
 				border: var(--hairline) solid var(--line);
 				border-radius: var(--radius);
-				box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 28%);
+				box-shadow: 0 1.5rem 4rem color-mix(in srgb, var(--shade) 28%, transparent);
 				color: var(--ink);
 				inline-size: auto;
 				inset: 4rem var(--gutter) auto;
@@ -453,7 +453,7 @@
 		font-weight: 700;
 	}
 
-	.ranking .ours .track span {
+	.ranking .ours :where(.track) span {
 		background: var(--accent);
 	}
 

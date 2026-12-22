@@ -29,13 +29,12 @@
 		<a class="button" href="{resolve(ROUTES.app)}#download">{t('home.hero.download')}</a>
 		<a class="more" href={resolve(ROUTES.layout)}>{t('home.hero.layout')}</a>
 	</div>
-	<div class="stage">
-		<Board
-			svg={data.svg}
-			label={t('home.hero.board')}
-			caption={t('home.hero.caption', { version: data.version })}
-		/>
-	</div>
+	<Board
+		stage
+		svg={data.svg}
+		label={t('home.hero.board')}
+		caption={t('home.hero.caption', { version: data.version })}
+	/>
 </div>
 
 <section class="band alt">

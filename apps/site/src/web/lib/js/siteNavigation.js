@@ -141,11 +141,13 @@ export const LAB_PAGES = Object.freeze([
 	})
 ]);
 
+const APP = ERGOPTIA_PAGES[0].route;
+
 /** The app's former French sub-pages, by the English page that replaced each. */
 const REPLACED_APP_PAGES = Object.freeze({
-	ia: '/ergoptia/ai',
-	configuration: '/ergoptia/settings',
-	faq: '/ergoptia/help'
+	ia: `${APP}/ai`,
+	configuration: `${APP}/settings`,
+	faq: `${APP}/help`
 });
 
 /**
@@ -158,16 +160,16 @@ const ERGOPTI_PLUS_ANCHORS = Object.freeze({
 	'ep-comparatif': '/ergoptia/presentation',
 	'ep-hotstrings': '/ergoptia/hotstrings',
 	'ep-perso-hotstrings': '/ergoptia/hotstrings',
-	'ep-ia': '/ergoptia/ai',
+	'ep-ia': `${APP}/ai`,
 	'ep-tapholds': '/ergoptia/fonctionnalites',
 	'ep-raccourcis': '/ergoptia/fonctionnalites',
 	'ep-trackpad': '/ergoptia/fonctionnalites',
 	'ep-metriques': '/ergoptia/fonctionnalites',
-	'ep-personnalisation': '/ergoptia/settings',
-	'ep-confidentialite': '/ergoptia/settings',
+	'ep-personnalisation': `${APP}/settings`,
+	'ep-confidentialite': `${APP}/settings`,
 	'ep-demarrer': '/ergoptia/installation',
 	'ep-telecharger': '/ergoptia/installation',
-	'ep-faq': '/ergoptia/help'
+	'ep-faq': `${APP}/help`
 });
 
 /**
@@ -205,7 +207,7 @@ export const LEGACY_PAGES = Object.freeze({
 	// Pages whose English version replaced them on the new site.
 	...Object.fromEntries(
 		Object.entries(REPLACED_APP_PAGES).flatMap(([former, target]) =>
-			['/ergoptia/', '/ergopti-plus/'].map((section) => [
+			[`${APP}/`, '/ergopti-plus/'].map((section) => [
 				section + former,
 				Object.freeze({ target, anchors: Object.freeze({}) })
 			])
@@ -259,9 +261,6 @@ export function resolveWithQuery(target, resolveRoute) {
 	const at = target.indexOf('?');
 	return at < 0 ? resolveRoute(target) : resolveRoute(target.slice(0, at)) + target.slice(at);
 }
-
-/** Every anchor of the former home page now lives on the layout presentation. */
-export const LEGACY_HOME_ANCHOR_TARGET = '/ergopti/presentation';
 
 /**
  * Whether a pathname is the given section route or one of its sub-pages.

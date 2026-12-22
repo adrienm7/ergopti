@@ -25,8 +25,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const products = require('../lib/products.cjs');
 const vm = require('node:vm');
 const scan = require('./browser/site-accessibility.playwright.cjs');
+/** The section of the app's pages. */
+const APP = `/${products.name('app', 'route')}`;
 const reading = require('./browser/site-reading.cjs');
 const htmlcs = require('./lib/htmlcs.cjs');
 const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
@@ -741,9 +744,11 @@ function checkLocales() {
  */
 function checkUnfoldedDisclosures() {
 	const sources = {
-		'/ergoptia/ai': 'apps/site/src/web/routes/(site)/ergoptia/ai/+page.svelte',
-		'/ergoptia/text-expansion/french-autocorrection':
-			'apps/site/src/web/routes/(site)/ergoptia/text-expansion/[family]/+page.svelte',
+		[`${APP}/ai`]: repoPaths.rel('site.routes', `(site)${APP}/ai/+page.svelte`),
+		[`${APP}/text-expansion/french-autocorrection`]: repoPaths.rel(
+			'site.routes',
+			`(site)${APP}/text-expansion/[family]/+page.svelte`
+		),
 		'/ergoptia/hotstrings': 'apps/site/src/web/routes/ergoptia/TextReplacements.svelte'
 	};
 	assert.deepEqual(
@@ -899,7 +904,7 @@ checkLocales();
  */
 function checkBannerLabelHoldsNoEmoji() {
 	const layout = fs.readFileSync(
-		path.join(ROOT, 'apps/site/src/web/lib/components/LegacyShell.svelte'),
+		repoPaths.abs('site.lib', 'components/LegacyShell.svelte'),
 		'utf8'
 	);
 	const start = layout.indexOf('<aside class="banner"');

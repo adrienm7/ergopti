@@ -29,6 +29,14 @@ const LIMITS = Object.freeze({
 	totalBytes: 4 * 1024 * 1024 * 1024
 });
 
+// The app's new pages, a family's full list among them.
+const APP_PAGES = [
+	'text-expansion',
+	'text-expansion/french-autocorrection',
+	'ai',
+	'settings',
+	'help'
+].map((page) => `/${products.name('app', 'route')}/${page}`);
 // Real pages of the site, in browsing order; the former addresses (/editeur,
 // /benchmarks, /utilisation, /ergopti/utilisation, /informations, /ergopti-plus-old, /ergopti-plus/*, /studio/*)
 // are redirects that site-structure.playwright.cjs exercises.
@@ -44,11 +52,7 @@ const SITE_ROUTES = Object.freeze([
 	'/ergoptia/hotstrings',
 	'/ergoptia/fonctionnalites',
 	'/ergoptia/installation',
-	'/ergoptia/text-expansion',
-	'/ergoptia/text-expansion/french-autocorrection',
-	'/ergoptia/ai',
-	'/ergoptia/settings',
-	'/ergoptia/help',
+	...APP_PAGES,
 	'/lab',
 	'/lab/comparer',
 	'/lab/essayer',

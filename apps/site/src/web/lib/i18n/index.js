@@ -19,13 +19,13 @@ import en from './locales/en.json' with { type: 'json' };
 const CATALOGUES = Object.freeze({ en });
 
 /** The locales the site is written in, the first one the default. */
-export const LOCALES = Object.freeze(Object.keys(CATALOGUES));
+const LOCALES = Object.freeze(Object.keys(CATALOGUES));
 
 /** The regional rules of numbers and dates, matching each catalogue's spelling. */
 const FORMATS = Object.freeze({ en: 'en-GB' });
 
 /** The default locale: the one the site is written in first. */
-export const DEFAULT_LOCALE = LOCALES[0];
+const DEFAULT_LOCALE = LOCALES[0];
 
 const NAMES = Object.freeze(productNames(products));
 

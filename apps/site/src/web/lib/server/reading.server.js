@@ -10,11 +10,7 @@
  */
 
 import { error } from '@sveltejs/kit';
-import {
-	article,
-	breadcrumbList,
-	definedTermSet
-} from '../../../../../../tools/site-seo/lib/jsonld.js';
+import { article, breadcrumbList, definedTermSet } from '#site-seo/lib/jsonld.js';
 import { translator } from '../i18n/index.js';
 import { ROUTES } from '../navigation.js';
 import { pageHead, seo } from './head.server.js';

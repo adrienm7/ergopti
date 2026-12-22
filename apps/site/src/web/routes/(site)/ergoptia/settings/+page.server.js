@@ -4,7 +4,7 @@ import { translator } from '#lib/i18n/index.js';
 import { ROUTES } from '#lib/navigation.js';
 import { content } from '#lib/server/data.server.js';
 import { pageHead } from '#lib/server/head.server.js';
-import { configurationData } from '#lib/server/app.server.js';
+import { appLanguages } from '#lib/server/languages.server.js';
 
 const { t, number } = translator();
 const SYSTEMS = ['windows', 'macos', 'linux'];
@@ -25,7 +25,7 @@ function areas() {
 
 /** The settings page's figures, counted from the app's own manifest. */
 export function load() {
-	const { locales } = configurationData();
+	const languages = appLanguages();
 	const { settings } = content.counts;
 	return {
 		head: pageHead({
@@ -33,12 +33,12 @@ export function load() {
 			title: t('settings.title'),
 			description: t('settings.description', {
 				count: number(settings),
-				languages: locales.length
+				languages: languages.length
 			})
 		}),
 		count: settings,
 		systems: SYSTEMS,
 		areas: areas(),
-		languages: locales.map(({ code, name }) => ({ code, name }))
+		languages
 	};
 }

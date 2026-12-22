@@ -5,22 +5,19 @@
  * MODULE: Page Head
  * DESCRIPTION:
  * The head tags of a page (title, description, canonical, sharing, structured
- * data), built by tools/site-seo from its one configuration.
+ * data), built by the site-seo tool from its one configuration.
  * ==============================================================================
  */
 
-import seoConfig from '../../../../../../tools/site-seo/seo.config.json';
-import { validateConfig } from '../../../../../../tools/site-seo/lib/config.js';
-import { headTags } from '../../../../../../tools/site-seo/lib/head.js';
-import {
-	organization,
-	person,
-	webPage,
-	website
-} from '../../../../../../tools/site-seo/lib/jsonld.js';
+import paths from '#manifest/paths.json' with { type: 'json' };
+import products from '#manifest/products.json' with { type: 'json' };
+import seoConfig from '#site-seo/seo.config.json';
+import { validateConfig } from '#site-seo/lib/config.js';
+import { headTags } from '#site-seo/lib/head.js';
+import { organization, person, webPage, website } from '#site-seo/lib/jsonld.js';
 
 /** The validated SEO configuration, for the JSON-LD builders. */
-export const seo = validateConfig(seoConfig);
+export const seo = validateConfig(seoConfig, { products, paths });
 
 const LANGUAGE = 'en';
 

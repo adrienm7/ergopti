@@ -40,8 +40,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { isNewPage } = require('../lib/site-frames.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
+const newPages = require('./site-new-pages.cjs');
 const reading = require('./site-reading.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
 const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
@@ -131,9 +131,6 @@ const PREFERENCES_KEY = 'ergopti-a11y-preferences';
 const FRAME_QUIET_MS = 500;
 // Longest a frame may stay busy (aria-busy="true") before the scan fails.
 const BUSY_TIMEOUT_MS = 60000;
-// New pages checked for motion, and how long each is watched.
-const STILL_ROUTES = Object.freeze(['/', '/ergopti', '/ergoptia', '/learn']);
-const STILL_MS = 1500;
 
 /**
  * Key of one counted violation row.
@@ -452,39 +449,6 @@ function navigationFindings(pages, locale) {
 }
 
 /**
- * The new pages' frame on a narrow screen, by the keyboard alone: the skip link
- * comes first and leads to the content, the menu opens from its button, takes
- * the focus next and gives it back when Escape closes it.
- */
-async function exerciseNewFrame(page, origin, basePath, walked) {
-	await page.goto(origin + basePath + '/', { waitUntil: 'networkidle' });
-	const focused = () =>
-		page.evaluate(() => ({
-			id: document.activeElement.id,
-			classes: document.activeElement.className
-		}));
-	await page.keyboard.press('Tab');
-	assert.match((await focused()).classes, /\bskip\b/, 'The skip link is the first keyboard stop');
-	await page.keyboard.press('Enter');
-	assert.equal((await focused()).id, 'content', 'The skip link leads to the content');
-	const firstLink = page.locator('#site-menu a').first();
-	assert.equal(await firstLink.isVisible(), false, 'A closed menu hides its links');
-	await page.focus('.menu-button');
-	await page.keyboard.press('Enter');
-	await firstLink.waitFor({ state: 'visible' });
-	await noteRendered(walked, '/', page.mainFrame(), page, origin, basePath);
-	await page.keyboard.press('Tab');
-	assert.equal(
-		await firstLink.evaluate((link) => link === document.activeElement),
-		true,
-		'The open menu is the next keyboard stop'
-	);
-	await page.keyboard.press('Escape');
-	await firstLink.waitFor({ state: 'hidden' });
-	assert.match((await focused()).classes, /\bmenu-button\b/, 'Closing gives the focus back');
-}
-
-/**
  * What a scan cannot see: the keyboard reaches the skip link first and opens
  * the narrow-screen menu, the settings dialog has no violation of its own, and
  * a setting reaches the Studio frame, survives a reload and resets.
@@ -536,7 +500,9 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await page.keyboard.press('Space');
 		await firstLink.waitFor({ state: 'visible' });
 		await noteRendered(walked, FORMER_PAGE, page.mainFrame(), page, origin, basePath);
-		await exerciseNewFrame(page, origin, basePath, walked);
+		await newPages.exerciseFrame(page, origin, basePath, () =>
+			noteRendered(walked, '/', page.mainFrame(), page, origin, basePath)
+		);
 	} finally {
 		await page.close();
 	}
@@ -840,34 +806,6 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 	}
 }
 
-/**
- * The new pages move nothing by themselves (WCAG 2.2.2), motion allowed: no
- * animation runs once a page has loaded, no media plays, and the page looks
- * the same after a while. A demo that moved would need a pause button.
- */
-async function exerciseStillness(context, origin, basePath, inflight) {
-	const page = await context.newPage();
-	try {
-		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		for (const route of STILL_ROUTES) {
-			await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
-			await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
-			const moving = await page.evaluate(() => [
-				...document.getAnimations().map((animation) => 'animation ' + animation.playState),
-				...Array.from(document.querySelectorAll('video, audio'))
-					.filter((media) => media.autoplay || !media.paused)
-					.map((media) => media.tagName + ' plays by itself')
-			]);
-			assert.deepEqual(moving, [], 'Nothing moves by itself on ' + route);
-			const shown = await page.screenshot();
-			await page.waitForTimeout(STILL_MS);
-			assert.ok(shown.equals(await page.screenshot()), route + ' looks the same after a while');
-		}
-	} finally {
-		await page.close();
-	}
-}
-
 /** The former app pages say the language they are read in, and switch it (WCAG 3.1.1). */
 async function exerciseLanguageSwitch(context, origin, basePath, inflight) {
 	const page = await context.newPage();
@@ -974,17 +912,12 @@ async function scanReading(browser, origin, basePath, routes, mode, locale) {
 					await page.locator('main').first().waitFor({ state: 'visible' });
 					await smoke.settleFrames(page);
 					await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
-					// A new page has no settings dialog: the reader's own browser gives it the
-					// same conditions, text at the setting's size and the wide spacing.
-					if (settings.preferences && isNewPage(route))
-						await page.addStyleTag({
-							content: `html { font-size: ${settings.preferences.text}%; } ${reading.TEXT_SPACING_CSS}`
-						});
-					else if (settings.preferences)
-						assert.equal(
-							await page.evaluate(() => document.documentElement.getAttribute('data-a11y-text')),
-							settings.preferences.text,
-							'The reading settings apply to ' + route
+					if (settings.preferences)
+						await newPages.applyReading(
+							page,
+							route,
+							settings.preferences,
+							reading.TEXT_SPACING_CSS
 						);
 					const frames = page
 						.frames()
@@ -1186,7 +1119,7 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 					const walked = { htmlcsSource: sources.htmlcs, scans: raw.htmlcsScans };
 					await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
 					await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
-					await exerciseStillness(context, origin, basePath, inflight);
+					await newPages.exerciseStillness(context, origin, basePath, inflight, FRAME_QUIET_MS);
 					await exerciseLanguageSwitch(context, origin, basePath, inflight);
 				});
 			// The pixel measure must still fail low contrast on a long page

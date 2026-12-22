@@ -3,7 +3,7 @@
 import { translator } from '#lib/i18n/index.js';
 import { ROUTES } from '#lib/navigation.js';
 import { pageHead } from '#lib/server/head.server.js';
-import { aiData } from '#lib/server/app.server.js';
+import { aiData } from '#lib/server/ai-catalogue.server.js';
 
 const { t } = translator();
 // A driver label starts with its menu's own mark (« ●○○ », « ✎ »).

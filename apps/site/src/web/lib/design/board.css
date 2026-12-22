@@ -56,44 +56,44 @@
 		min-inline-size: 0;
 	}
 
-	.board .keyviz-hand-left.keyviz-finger-pinky {
+	.board :where(.keyviz-hand-left.keyviz-finger-pinky) {
 		--face: var(--finger-1);
 		--glow: var(--glow-1);
 	}
-	.board .keyviz-hand-left.keyviz-finger-ring {
+	.board :where(.keyviz-hand-left.keyviz-finger-ring) {
 		--face: var(--finger-2);
 		--glow: var(--glow-2);
 	}
-	.board .keyviz-hand-left.keyviz-finger-middle {
+	.board :where(.keyviz-hand-left.keyviz-finger-middle) {
 		--face: var(--finger-3);
 		--glow: var(--glow-3);
 	}
-	.board .keyviz-hand-left.keyviz-finger-index {
+	.board :where(.keyviz-hand-left.keyviz-finger-index) {
 		--face: var(--finger-4);
 		--glow: var(--glow-4);
 	}
-	.board .keyviz-hand-right.keyviz-finger-index {
+	.board :where(.keyviz-hand-right.keyviz-finger-index) {
 		--face: var(--finger-5);
 		--glow: var(--glow-5);
 	}
-	.board .keyviz-hand-right.keyviz-finger-middle {
+	.board :where(.keyviz-hand-right.keyviz-finger-middle) {
 		--face: var(--finger-6);
 		--glow: var(--glow-6);
 	}
-	.board .keyviz-hand-right.keyviz-finger-ring {
+	.board :where(.keyviz-hand-right.keyviz-finger-ring) {
 		--face: var(--finger-7);
 		--glow: var(--glow-7);
 	}
-	.board .keyviz-hand-right.keyviz-finger-pinky {
+	.board :where(.keyviz-hand-right.keyviz-finger-pinky) {
 		--face: var(--finger-8);
 		--glow: var(--glow-8);
 	}
 
-	.board .keyviz-key:not(.keyviz-function) .keyviz-cap {
+	.board .keyviz-key:where(:not(.keyviz-function)) :where(.keyviz-cap) {
 		fill: var(--face, var(--raised));
 	}
 
-	.board .keyviz-key:not(.keyviz-function) .keyviz-shadow {
+	.board .keyviz-key:where(:not(.keyviz-function)) :where(.keyviz-shadow) {
 		fill: var(--glow, var(--edge));
 	}
 
@@ -129,7 +129,7 @@
 		}
 
 		/* Wide enough for keys of 2.75 rem; its box scrolls, so nothing in it is cut. */
-		.board.whole .keyviz-root {
+		.board.whole :where(.keyviz-root) {
 			inline-size: 46.5rem;
 			overflow: visible;
 		}

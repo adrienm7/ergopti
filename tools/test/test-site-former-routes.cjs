@@ -23,6 +23,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const products = require('../lib/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
@@ -36,19 +37,20 @@ const SCRIPT_CLOSE = '</scr' + 'ipt>';
 // Every former address and where it lands: the v1.2.0 rename, then the
 // older moves (2026-11-14 and 2026-11-21) a renamed target must not break.
 // The app's former section: its overview and each sub-page under the old name.
+const APP = `/${products.name('app', 'route')}`;
 const OLD_APP = '/ergopti-plus';
 const APP_SUB_PAGES = ['presentation', 'hotstrings', 'fonctionnalites', 'installation'];
 // The app pages an English page of the new site replaced, under both names of the section.
 const REPLACED = { ia: 'ai', configuration: 'settings', faq: 'help' };
 const FORMER = Object.freeze({
-	[OLD_APP]: '/ergoptia',
-	...Object.fromEntries(APP_SUB_PAGES.map((sub) => [`${OLD_APP}/${sub}`, `/ergoptia/${sub}`])),
+	[OLD_APP]: APP,
+	...Object.fromEntries(APP_SUB_PAGES.map((sub) => [`${OLD_APP}/${sub}`, `${APP}/${sub}`])),
 	...Object.fromEntries(
 		Object.entries(REPLACED).flatMap(([former, page]) =>
-			['/ergoptia', OLD_APP].map((section) => [`${section}/${former}`, `/ergoptia/${page}`])
+			[APP, OLD_APP].map((section) => [`${section}/${former}`, `${APP}/${page}`])
 		)
 	),
-	[OLD_APP + '-old']: '/ergoptia',
+	[OLD_APP + '-old']: APP,
 	'/studio': '/lab',
 	'/studio/comparer': '/lab/comparer',
 	'/studio/optimiser': '/lab/optimiser',

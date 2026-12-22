@@ -3,7 +3,7 @@
 import { translator } from '#lib/i18n/index.js';
 import { ROUTES } from '#lib/navigation.js';
 import { pageHead } from '#lib/server/head.server.js';
-import { faqPage } from '../../../../../../../../tools/site-seo/lib/jsonld.js';
+import { faqPage } from '#site-seo/lib/jsonld.js';
 
 const { t } = translator();
 /** Each question and the page that has the long answer, null when there is none. */

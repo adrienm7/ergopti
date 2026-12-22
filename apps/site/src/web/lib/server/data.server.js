@@ -11,7 +11,7 @@
  */
 
 import { buildViewModel, getGeometry, parseKeylayout, renderSvg } from '@ergopti/keyviz';
-import keylayout from '../../../../../../packages/layout/layouts/catalog/common/ergopti/ergopti.keylayout?raw';
+import keylayout from '#layouts-registry/ergopti/ergopti.keylayout?raw';
 import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
 import metrics from '../../content/data/_generated/layout_metrics.json';

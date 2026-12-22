@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4224,
-		"total": 18739,
+		"files": 4223,
+		"total": 18733,
 		"complex_function": 3195,
 		"long_function": 5076,
-		"dead_export": 923,
-		"duplicate_block": 3452,
-		"long_file": 5840,
+		"dead_export": 920,
+		"duplicate_block": 3450,
+		"long_file": 5839,
 		"import_cycle": 253
 	},
 	"files": {
@@ -12097,8 +12097,7 @@
 		},
 		"apps/site/src/web/lib/js/driverWindowHost.js": {
 			"complex_function": 1,
-			"dead_export": 2,
-			"duplicate_block": 1
+			"dead_export": 2
 		},
 		"apps/site/src/web/lib/js/getGitHubRelease.js": {
 			"complex_function": 1
@@ -12119,10 +12118,6 @@
 		},
 		"apps/site/src/web/routes/ergoptia/locales/en.js": {
 			"long_file": 3
-		},
-		"apps/site/src/web/routes/ergoptia/site-data.server.js": {
-			"duplicate_block": 1,
-			"long_file": 1
 		},
 		"apps/site/src/web/routes/ergoptia/state.svelte.js": {
 			"dead_export": 1
@@ -13968,7 +13963,7 @@
 		},
 		"tools/lib/platform-parity.cjs": {
 			"complex_function": 2,
-			"dead_export": 4,
+			"dead_export": 3,
 			"long_file": 1,
 			"long_function": 2
 		},
@@ -14071,7 +14066,7 @@
 			"dead_export": 1
 		},
 		"tools/site-seo/lib/site-pages.js": {
-			"dead_export": 3,
+			"dead_export": 2,
 			"long_function": 1
 		},
 		"tools/site-seo/lib/sitemap.js": {
@@ -14192,7 +14187,7 @@
 			"long_function": 1
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
-			"dead_export": 9,
+			"dead_export": 8,
 			"duplicate_block": 1,
 			"long_file": 8,
 			"long_function": 1

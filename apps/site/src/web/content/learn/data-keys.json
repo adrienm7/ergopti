@@ -254,7 +254,7 @@
 			"status": "pending"
 		},
 		"platforms.ergoptia.linux.badge": {
-			"description": "Ergoptia's Linux maturity from the code's platform parity matrix (apps/ergoptia/_shared/settings/data/features/platform_parity.toml), rendered after « Linux » as a badge (e.g. « beta ») that links to the generated list of Linux's known gaps; never typed by hand.",
+			"description": "Ergoptia's Linux maturity from the code's platform parity matrix ({ergoptia.shared}/settings/data/features/platform_parity.toml), rendered after « Linux » as a badge (e.g. « beta ») that links to the generated list of Linux's known gaps; never typed by hand.",
 			"status": "pending"
 		},
 		"tap_hold.ergoptia.default_activation_ms": {
@@ -730,11 +730,11 @@
 			"status": "pending"
 		},
 		"analysis.model.ideal_finger_load.lp": {
-			"description": "Default ideal share (%) of finger lp, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.lp (configuration, not a measurement).",
+			"description": "Default ideal share (%) of finger lp, {analyzer}/catalog/common/analysis_model.json ideal_finger_load.lp (configuration, not a measurement).",
 			"status": "pending"
 		},
 		"analysis.model.ideal_finger_load.rp": {
-			"description": "Default ideal share (%) of finger rp, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.rp (configuration, not a measurement).",
+			"description": "Default ideal share (%) of finger rp, {analyzer}/catalog/common/analysis_model.json ideal_finger_load.rp (configuration, not a measurement).",
 			"status": "pending"
 		},
 		"analysis.ergopti.finger_load_lp.fr_wikipedia_1m": {
@@ -746,11 +746,11 @@
 			"status": "pending"
 		},
 		"analysis.model.ideal_finger_load.lr": {
-			"description": "Default ideal share (%) of finger lr, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.lr (configuration, not a measurement).",
+			"description": "Default ideal share (%) of finger lr, {analyzer}/catalog/common/analysis_model.json ideal_finger_load.lr (configuration, not a measurement).",
 			"status": "pending"
 		},
 		"analysis.model.ideal_finger_load.rr": {
-			"description": "Default ideal share (%) of finger rr, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.rr (configuration, not a measurement).",
+			"description": "Default ideal share (%) of finger rr, {analyzer}/catalog/common/analysis_model.json ideal_finger_load.rr (configuration, not a measurement).",
 			"status": "pending"
 		},
 		"analysis.ergopti.finger_load_lr.fr_wikipedia_1m": {
@@ -762,11 +762,11 @@
 			"status": "pending"
 		},
 		"analysis.model.ideal_finger_load.lm": {
-			"description": "Default ideal share (%) of finger lm, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.lm (configuration, not a measurement).",
+			"description": "Default ideal share (%) of finger lm, {analyzer}/catalog/common/analysis_model.json ideal_finger_load.lm (configuration, not a measurement).",
 			"status": "pending"
 		},
 		"analysis.model.ideal_finger_load.rm": {
-			"description": "Default ideal share (%) of finger rm, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.rm (configuration, not a measurement).",
+			"description": "Default ideal share (%) of finger rm, {analyzer}/catalog/common/analysis_model.json ideal_finger_load.rm (configuration, not a measurement).",
 			"status": "pending"
 		},
 		"analysis.ergopti.finger_load_rm.fr_wikipedia_1m": {
@@ -774,11 +774,11 @@
 			"status": "pending"
 		},
 		"analysis.model.ideal_finger_load.li": {
-			"description": "Default ideal share (%) of finger li, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.li (configuration, not a measurement).",
+			"description": "Default ideal share (%) of finger li, {analyzer}/catalog/common/analysis_model.json ideal_finger_load.li (configuration, not a measurement).",
 			"status": "pending"
 		},
 		"analysis.model.ideal_finger_load.ri": {
-			"description": "Default ideal share (%) of finger ri, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.ri (configuration, not a measurement).",
+			"description": "Default ideal share (%) of finger ri, {analyzer}/catalog/common/analysis_model.json ideal_finger_load.ri (configuration, not a measurement).",
 			"status": "pending"
 		},
 		"analysis.ergopti.finger_load_ri.fr_wikipedia_1m": {
@@ -894,15 +894,15 @@
 			"status": "pending"
 		},
 		"analysis.beakl_15.sfb.en_wikipedia_1m": {
-			"description": "beakl_15 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see docs/research/layouts/beakl.md); not yet in the generator's layout set.",
+			"description": "beakl_15 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see {docs}/research/layouts/beakl.md); not yet in the generator's layout set.",
 			"status": "pending"
 		},
 		"analysis.beakl_15.sfs.en_wikipedia_1m": {
-			"description": "beakl_15 `sfs` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see docs/research/layouts/beakl.md); not yet in the generator's layout set.",
+			"description": "beakl_15 `sfs` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see {docs}/research/layouts/beakl.md); not yet in the generator's layout set.",
 			"status": "pending"
 		},
 		"analysis.beakl_15.distance.en_wikipedia_1m": {
-			"description": "beakl_15 `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see docs/research/layouts/beakl.md); not yet in the generator's layout set.",
+			"description": "beakl_15 `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see {docs}/research/layouts/beakl.md); not yet in the generator's layout set.",
 			"status": "pending"
 		},
 		"analysis.ergopti.distance.en_wikipedia_1m": {
@@ -1046,35 +1046,35 @@
 			"status": "pending"
 		},
 		"analysis.optim7_v29.sfb.fr_wikipedia_1m": {
-			"description": "optim7_v29 `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"description": "optim7_v29 `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file {docs}/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
 			"status": "pending"
 		},
 		"analysis.optim7_v29.sfb.en_wikipedia_1m": {
-			"description": "optim7_v29 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"description": "optim7_v29 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file {docs}/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
 			"status": "pending"
 		},
 		"analysis.optim7_v29.roll_in.fr_wikipedia_1m": {
-			"description": "optim7_v29 `roll_in` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"description": "optim7_v29 `roll_in` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file {docs}/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
 			"status": "pending"
 		},
 		"analysis.optim7_v29.finger_load_li.fr_wikipedia_1m": {
-			"description": "optim7_v29 left index finger's share of presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"description": "optim7_v29 left index finger's share of presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file {docs}/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
 			"status": "pending"
 		},
 		"analysis.optim7_v30.sfb.fr_wikipedia_1m": {
-			"description": "optim7_v30 `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"description": "optim7_v30 `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file {docs}/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
 			"status": "pending"
 		},
 		"analysis.optim7_v30.sfb.en_wikipedia_1m": {
-			"description": "optim7_v30 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"description": "optim7_v30 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file {docs}/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
 			"status": "pending"
 		},
 		"analysis.optim7_v30.roll_in.fr_wikipedia_1m": {
-			"description": "optim7_v30 `roll_in` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"description": "optim7_v30 `roll_in` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file {docs}/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
 			"status": "pending"
 		},
 		"analysis.optim7_v30.finger_load_li.fr_wikipedia_1m": {
-			"description": "optim7_v30 left index finger's share of presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"description": "optim7_v30 left index finger's share of presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file {docs}/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
 			"status": "pending"
 		},
 		"tap_hold.ergoptia.default_activation_ms": {

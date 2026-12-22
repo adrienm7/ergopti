@@ -1050,7 +1050,9 @@
 		"#lib/*": "./apps/site/src/web/lib/*",
 		"#manifest/*": "./manifest/*",
 		"#paths": "./tools/lib/repo-paths.cjs",
-		"#products": "./tools/lib/products.cjs"
+		"#products": "./tools/lib/products.cjs",
+		"#site-seo/*": "./tools/site-seo/*",
+		"#layouts-registry/*": "./packages/layout/layouts/catalog/common/*"
 	},
 	"dependencies": {
 		"aos": "^3.0.0-beta.6",

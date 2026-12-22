@@ -51,7 +51,7 @@ function linearRgb(lightness, chroma, hue) {
  * @param {number} hue Degrees.
  * @returns {string} `#rrggbb`.
  */
-export function oklchToHex(lightness, chroma, hue) {
+function oklchToHex(lightness, chroma, hue) {
 	const tolerance = 0.0005;
 	let fitted = chroma;
 	let rgb = linearRgb(lightness, fitted, hue);

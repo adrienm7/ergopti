@@ -109,7 +109,7 @@
 		text-decoration-color: var(--line);
 	}
 
-	.stories :is(h2, h3) a:hover {
+	.stories :where(h2, h3) a:hover {
 		color: var(--accent);
 	}
 

@@ -10,8 +10,8 @@ modifiers run off its edges.
 	import '#lib/design/board.css';
 	import Scroller from '#lib/components/site/Scroller.svelte';
 
-	/** @type {{svg: string, label: string, caption: string, whole?: boolean}} */
-	let { svg, label, caption, whole = false } = $props();
+	/** @type {{svg: string, label: string, caption: string, whole?: boolean, stage?: boolean}} */
+	let { svg, label, caption, whole = false, stage = false } = $props();
 </script>
 
 {#snippet drawing()}
@@ -20,7 +20,7 @@ modifiers run off its edges.
 	</div>
 {/snippet}
 
-<figure class="board" class:whole>
+<figure class="board" class:whole class:stage>
 	{#if whole}
 		<Scroller {label}>{@render drawing()}</Scroller>
 	{:else}

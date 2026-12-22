@@ -23,14 +23,13 @@
 		<a class="button" href="{resolve(ROUTES.download)}#layout">{t('layout.download')}</a>
 		<a class="more" href={resolve(TRY_LAYOUT)}>{t('layout.try')}</a>
 	</div>
-	<div class="stage">
-		<Board
-			svg={data.svg}
-			label={t('layout.board')}
-			caption={t('layout.caption', { version: data.version })}
-			whole
-		/>
-	</div>
+	<Board
+		stage
+		svg={data.svg}
+		label={t('layout.board')}
+		caption={t('layout.caption', { version: data.version })}
+		whole
+	/>
 </div>
 
 <section class="band alt">

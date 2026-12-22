@@ -5,5 +5,5 @@
 export const trailingSlash = 'always';
 
 // The page only forwards: with no client app, nothing boots while the inline script's
-// location.replace is pending (see apps/site/src/web/routes/editeur/+page.js).
+// location.replace is pending (see the editeur route).
 export const csr = false;

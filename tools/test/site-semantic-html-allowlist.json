@@ -387,7 +387,7 @@
 		},
 		{
 			"file": "apps/site/src/web/lib/components/LegacyShell.svelte",
-			"element": "span.button-link",
+			"element": "span.banner-link",
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The button look of the development banner link text."
@@ -1787,13 +1787,6 @@
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/+page.svelte",
-			"element": "div.stage",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The space around the keyboard figure."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
 			"element": "div.wrap",
 			"count": 5,
 			"kind": "layout",
@@ -1906,20 +1899,6 @@
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
-			"element": "span (none)",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "The drawn arrow, hidden from assistive technology."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
-			"element": "span.spoken",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The word a screen reader says for the arrow."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
 			"element": "div (none)",
 			"count": 2,
 			"kind": "layout",
@@ -1977,23 +1956,9 @@
 		{
 			"file": "apps/site/src/web/routes/(site)/ergoptia/text-expansion/+page.svelte",
 			"element": "span (none)",
-			"count": 2,
-			"kind": "layout",
-			"reason": "The arrow between what is typed and the text it gives, hidden from assistive technology, and the one text box of a flex link."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/text-expansion/+page.svelte",
-			"element": "span.spoken",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The family's name, which tells apart links that read the same."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/text-expansion/[family]/+page.svelte",
-			"element": "div.wrap",
 			"count": 1,
 			"kind": "layout",
-			"reason": "The centred column of the family's folded parts; each part has its own heading."
+			"reason": "The arrow between what is typed and the text it gives, hidden from assistive technology."
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/404/+page.svelte",
@@ -2043,13 +2008,6 @@
 			"count": 2,
 			"kind": "layout",
 			"reason": "The row of links under a lead."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",
-			"element": "div.stage",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The space around the keyboard figure."
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/ergopti/+page.svelte",

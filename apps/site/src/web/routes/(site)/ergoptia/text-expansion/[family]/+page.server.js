@@ -4,7 +4,7 @@ import { error } from '@sveltejs/kit';
 import { translator } from '#lib/i18n/index.js';
 import { ROUTES } from '#lib/navigation.js';
 import { pageHead } from '#lib/server/head.server.js';
-import { hotstringFamilies } from '#lib/server/app.server.js';
+import { hotstringFamilies } from '#lib/server/hotstring-catalogue.server.js';
 
 const { t, number } = translator();
 // A menu label ends with examples (« Places: idf★ = … »), which the table below it shows.

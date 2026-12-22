@@ -1,7 +1,7 @@
 <!-- apps/site/src/web/routes/(site)/search/+page.svelte -->
 
 <!--
-The search. static/js/search.js fills the page from the Pagefind index the
+The search. js/search.js fills the page from the Pagefind index the
 build writes; it is the only script of the new pages. The words it shows are
 given to it as data attributes, so they stay in the catalogue. Without a
 script, the page says so and leads to the lists.

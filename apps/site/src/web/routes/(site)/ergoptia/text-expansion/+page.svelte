@@ -30,12 +30,12 @@
 						<li><kbd>{typed}</kbd> <span aria-hidden="true">→</span> <samp>{written}</samp></li>
 					{/each}
 				</ul>
-				<a class="more" href={resolve(`${ROUTES.expansion}/${id}`)}
-					><span
-						>{t('expansion.families.see', { count })}<span class="spoken"
-							>: {t(`expansion.families.${id}.name`)}</span
-						></span
-					></a
+				<a
+					class="more"
+					href={resolve(`${ROUTES.expansion}/${id}`)}
+					aria-label="{t('expansion.families.see', { count })}: {t(
+						`expansion.families.${id}.name`
+					)}">{t('expansion.families.see', { count })}</a
 				>
 			</li>
 		{/each}

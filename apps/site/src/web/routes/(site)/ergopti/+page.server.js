@@ -1,7 +1,7 @@
 // apps/site/src/web/routes/(site)/ergopti/+page.server.js
 
 import { board, layoutVersion, versus } from '#lib/server/data.server.js';
-import { softwareApplication } from '../../../../../../../tools/site-seo/lib/jsonld.js';
+import { softwareApplication } from '#site-seo/lib/jsonld.js';
 import { pageHead, seo } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { ROUTES } from '#lib/navigation.js';

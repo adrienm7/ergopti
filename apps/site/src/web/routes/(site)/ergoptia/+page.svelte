@@ -48,11 +48,7 @@
 			{#each data.expansions as { keys, output } (output)}
 				<li>
 					<Keys {keys} />
-					<span class="arrow"
-						><span aria-hidden="true">→</span><span class="spoken"
-							>{t('app.expansion.becomes')}</span
-						></span
-					>
+					<span class="arrow" role="img" aria-label={t('app.expansion.becomes')}>→</span>
 					<samp>{output}</samp>
 				</li>
 			{/each}
@@ -201,7 +197,7 @@
 			text-decoration: none;
 		}
 
-		.local a:not(.button):hover {
+		.local a:where(:not(.button)):hover {
 			color: var(--ink);
 		}
 
