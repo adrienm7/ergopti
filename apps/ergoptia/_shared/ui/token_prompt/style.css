@@ -17,7 +17,7 @@ body {
 	padding: 1.25rem;
 }
 
-#container {
+.container {
 	background: var(--theme-grey-2a2a2c);
 	border-radius: 0.75rem;
 	box-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.5);
@@ -34,7 +34,7 @@ h1 {
 	text-align: center;
 }
 
-#instruction {
+.instruction {
 	background: rgba(100, 100, 100, 0.15);
 	border-inline-start: 0.1875rem solid var(--theme-hue-5eb1ff);
 	border-radius: 0.25rem;
@@ -46,25 +46,25 @@ h1 {
 }
 
 /* Small text: grey-ccc keeps 7:1 on the window (WCAG 1.4.6). */
-#link-section {
+.link-section {
 	color: var(--theme-grey-ccc);
 	font-size: 0.75rem;
 	margin-bottom: 1.125rem;
 	text-align: center;
 }
 
-#link-section a {
+.link-section a {
 	color: var(--theme-hue-a8d8ff);
 	font-weight: 500;
 	text-decoration: none;
 }
 
-#link-section a:hover {
+.link-section a:hover {
 	color: var(--theme-white);
 	text-decoration: underline;
 }
 
-#token-input-wrapper {
+.token-input-wrapper {
 	background: rgba(0, 0, 0, 0.2);
 	border: 0.0625rem solid rgba(94, 177, 255, 0.1);
 	border-radius: 0.5rem;
@@ -76,7 +76,7 @@ h1 {
 	transition: all 0.2s ease;
 }
 
-#token-input-wrapper:has(#token-input:focus) {
+.token-input-wrapper:focus-within {
 	background: rgba(94, 177, 255, 0.05);
 	border-color: rgba(94, 177, 255, 0.3);
 }
@@ -89,7 +89,7 @@ label {
 	text-transform: uppercase;
 }
 
-#token-input {
+.token-input {
 	background: var(--theme-grey-2a2a2c);
 	border: 0.125rem solid var(--theme-grey-555);
 	border-radius: 0.375rem;
@@ -103,11 +103,11 @@ label {
 	width: 100%;
 }
 
-#token-input::placeholder {
+.token-input::placeholder {
 	color: var(--theme-grey-888);
 }
 
-#token-input:focus {
+.token-input:focus {
 	background: var(--theme-hue-343436);
 	border-color: var(--theme-hue-5eb1ff);
 	box-shadow:
@@ -117,7 +117,7 @@ label {
 	outline: none;
 }
 
-#button-group {
+.button-group {
 	display: flex;
 	gap: 0.625rem;
 	justify-content: flex-end;
@@ -133,27 +133,27 @@ button {
 	transition: all 0.2s;
 }
 
-#btn-cancel {
+.btn-cancel {
 	background: rgba(100, 100, 100, 0.15);
 	border-color: rgba(150, 150, 150, 0.35);
 	color: var(--theme-grey-ccc);
 }
 
-#btn-cancel:hover {
+.btn-cancel:hover {
 	background: rgba(100, 100, 100, 0.28);
 	color: var(--theme-grey-ccc);
 }
 
-#btn-validate {
+.btn-validate {
 	background: rgba(48, 209, 88, 0.12);
 	border-color: rgba(48, 209, 88, 0.45);
 	color: var(--theme-hue-9ae6ac);
 }
 
-#btn-validate:hover {
+.btn-validate:hover {
 	background: rgba(48, 209, 88, 0.22);
 }
 
-#btn-validate:active {
+.btn-validate:active {
 	transform: scale(0.98);
 }
