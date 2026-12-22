@@ -127,6 +127,7 @@ graph TD
         MACOS_keyboard_source_probe["KeyboardSourceProbe.lua"]
         MACOS_launcher["Launcher.lua"]
         MACOS_ledger_append["LedgerAppend.lua"]
+        MACOS_ledger_rewrite_files["LedgerRewriteFiles.lua"]
         MACOS_legacy_folder_migration["LegacyFolderMigration.lua"]
         MACOS_lifecycle["Lifecycle.lua"]
         MACOS_log_export_files["LogExportFiles.lua"]

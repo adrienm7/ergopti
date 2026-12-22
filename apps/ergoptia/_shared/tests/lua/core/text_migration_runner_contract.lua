@@ -372,6 +372,104 @@ function M.register(helpers)
 			helpers.assert_eq(store.cursor, "encrypt:" .. Plan.DEFAULT_BATCH_SIZE, "the cursor lets a later call resume")
 			runner.cancel()
 		end)
+
+		--- A cipher over both versions: "v1!text" stands for an unreadable one.
+		local function vault_cipher(options)
+			options = options or {}
+			local Vault = require("metrics.engine.privacy.vault_codec")
+			local double = { sealed = 0 }
+			function double.legacy_available() return options.no_legacy_key ~= true end
+			function double.encrypt(_, _, value)
+				double.sealed = double.sealed + 1
+				if options.version_1 then return envelope(value) end
+				return Vault.MARKER .. ":" .. (options.garbled and "x" or value)
+			end
+			function double.decrypt(value)
+				if Vault.is_envelope(value) then return value:sub(#Vault.MARKER + 2) end
+				if value:find("wrapped:!", 1, true) then return "" end
+				return (value:gsub("^.*wrapped:", ""))
+			end
+			double.seal = function(text) return Vault.MARKER .. ":" .. text end
+			return double
+		end
+
+		helpers.it("(vault-migration) seals clear and version 1 values and leaves sealed ones alone", function()
+			local double = vault_cipher()
+			local store = backend({
+				{ id = 1, values = { text = "clear", events_json = "[1]" } },
+				{ id = 2, values = { text = envelope("old"), events_json = envelope("[2]") } },
+				{ id = 3, values = { text = double.seal("new"), events_json = double.seal("[3]") } },
+			})
+			local runner = new_runner(store, double)
+			helpers.assert_true(runner.start(Plan.MODE_VAULT, DEVICE))
+			helpers.assert_eq(store.clears, 1, "the formatted copy is cleared")
+			drain(runner)
+			for id, text in ipairs({ "clear", "old", "new" }) do
+				helpers.assert_eq(store.rows[id].values.text, double.seal(text))
+				helpers.assert_eq(store.rows[id].values.events_json, double.seal("[" .. id .. "]"))
+			end
+			helpers.assert_eq(#store.applied, 2, "the sealed row is not written again")
+			helpers.assert_eq(store.cursor, "vault:3")
+			helpers.assert_eq(runner.get_progress().completed, Plan.MODE_VAULT)
+			helpers.assert_true(runner.start(Plan.MODE_VAULT, DEVICE))
+			drain(runner)
+			helpers.assert_eq(double.sealed, 4, "a second pass seals nothing")
+		end)
+
+		helpers.it("(vault-migration) keeps a version 1 value this machine cannot open and goes on", function()
+			local foreign = envelope("!foreign")
+			local store = backend({
+				{ id = 1, values = { text = foreign, events_json = "[1]" } },
+				{ id = 2, values = { text = "clear", events_json = "[2]" } },
+			})
+			local double = vault_cipher()
+			local runner, log = new_runner(store, double)
+			runner.start(Plan.MODE_VAULT, DEVICE)
+			drain(runner)
+			helpers.assert_eq(store.rows[1].values.text, foreign, "the row is not lost")
+			helpers.assert_eq(store.rows[1].values.events_json, double.seal("[1]"))
+			helpers.assert_eq(store.rows[2].values.text, double.seal("clear"), "later rows are not left in clear")
+			helpers.assert_eq(runner.get_progress().kept, 1)
+			helpers.assert_eq(log.lines[#log.lines].level, "warn")
+		end)
+
+		helpers.it("(vault-migration) replaces nothing it cannot prove", function()
+			for name, options in pairs({ garbled = { garbled = true }, version_1 = { version_1 = true },
+				no_key = { no_legacy_key = true } }) do
+				local old = name == "no_key" and envelope("old") or "clear"
+				local store = backend({ { id = 1, values = { text = old, events_json = "" } } })
+				local runner = new_runner(store, vault_cipher(options))
+				runner.start(Plan.MODE_VAULT, DEVICE)
+				helpers.assert_eq(runner.pump(), false, name)
+				helpers.assert_eq(store.rows[1].values.text, old, name)
+				helpers.assert_eq(store.cursor, "vault:0", name)
+				helpers.assert_nil(runner.get_progress().completed, name)
+			end
+		end)
+
+		helpers.it("(vault-migration) cuts a batch at its time budget without skipping a row", function()
+			local store, now = backend(plain_rows(7)), 0
+			local double = vault_cipher()
+			local seal = double.encrypt
+			double.encrypt = function(...) now = now + 5 return seal(...) end
+			local runner = Runner.new({ logger = logger(), log_tag = "TEST", cipher = double, backend = store.port,
+				slice = { now_ms = function() return now end, budget_ms = 20 } })
+			runner.start(Plan.MODE_VAULT, DEVICE)
+			helpers.assert_true(runner.pump())
+			helpers.assert_eq(store.cursor, "vault:2", "two rows of two values spend the budget")
+			drain(runner)
+			for id, row in ipairs(store.rows) do helpers.assert_eq(row.values.text, double.seal("t" .. id)) end
+		end)
+
+		helpers.it("(vault-migration) lets the vault alone choose the pass", function()
+			helpers.assert_eq(Plan.mode_for(true, "absent"), Plan.MODE_ENCRYPT)
+			helpers.assert_eq(Plan.mode_for(false, "absent"), Plan.MODE_DECRYPT)
+			helpers.assert_eq(Plan.mode_for(false, "unlocked"), Plan.MODE_VAULT, "the vault stays on")
+			helpers.assert_nil(Plan.mode_for(true, "locked"))
+			helpers.assert_eq(Plan.needs_conversion(Plan.MODE_ENCRYPT, vault_cipher().seal("x"),
+				TextCrypto.is_encrypted, require("metrics.engine.privacy.vault_codec").is_envelope), false,
+				"a vault envelope is never wrapped again")
+		end)
 	end)
 end
 

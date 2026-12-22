@@ -39,6 +39,8 @@
 
 local M = {}
 local SqliteLiteral = require("core.fs.engine.sqlite.literal")
+local TextCrypto = require("metrics.engine.privacy.text_crypto")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
 local MAX_EXACT_ID = require("core.fs.engine.sqlite.event_id_policy").MAX_EXACT_LUA_CURSOR
 local MAX_EXACT_ID_TEXT = string.format("%.0f", MAX_EXACT_ID)
 
@@ -71,9 +73,30 @@ M.COLUMNS = {
 --- on, and an encrypt pass clears the rows written before (clear_rich_text_sql).
 M.RICH_TEXT_COLUMN = "rich_text"
 
---- The two directions a migration can run in.
+--- Every table of the ledger whose text a vault seals: the columns, with the IV
+--- suffix of version 1, and the columns it empties instead because no reader
+--- opens them.
+M.SEALED_TABLES = {
+	[M.TABLE] = { columns = M.COLUMNS, cleared = { M.RICH_TEXT_COLUMN } },
+}
+
+--- The directions a migration can run in. A vault pass (vault_keyring.lua) seals
+--- every clear or version 1 value under the vault's folder key; once a vault
+--- exists it is the only one, since the vault stays on.
 M.MODE_ENCRYPT = "encrypt"
 M.MODE_DECRYPT = "decrypt"
+M.MODE_VAULT = "vault"
+M.MODES = { [M.MODE_ENCRYPT] = true, [M.MODE_DECRYPT] = true, [M.MODE_VAULT] = true }
+
+--- The pass that brings stored rows to the posture in force.
+--- @param encrypt_enabled boolean Whether at-rest encryption is on.
+--- @param vault_state string|nil The keyring's state.
+--- @return string|nil mode nil while the vault is locked: no pass can run.
+function M.mode_for(encrypt_enabled, vault_state)
+	if vault_state == "unlocked" then return M.MODE_VAULT end
+	if vault_state == "locked" then return nil end
+	return encrypt_enabled and M.MODE_ENCRYPT or M.MODE_DECRYPT
+end
 
 --- Rows fetched per batch. Small enough that a machine with a year of logs never
 --- holds more than a few hundred rows in memory, large enough that the per-batch
@@ -132,17 +155,51 @@ end
 --- This is the whole of the restart-safety story: a value already in the target
 --- state is skipped, so re-running a half-finished migration converges instead of
 --- double-wrapping an envelope or "decrypting" text that was never encrypted.
---- @param mode         string   M.MODE_ENCRYPT or M.MODE_DECRYPT.
+--- @param mode         string   One of M.MODES.
 --- @param value        any      The stored column value.
---- @param is_encrypted function Envelope test, supplied by the codec.
+--- @param is_encrypted function Version 1 envelope test, supplied by the codec.
+--- @param is_sealed    function|nil Vault envelope test; a vault pass needs it.
 --- @return boolean True when the value must be rewritten.
-function M.needs_conversion(mode, value, is_encrypted)
+function M.needs_conversion(mode, value, is_encrypted, is_sealed)
 	if type(value) ~= "string" or value == "" then return false end
 	if type(is_encrypted) ~= "function" then return false end
-	local wrapped = is_encrypted(value) == true
+	local sealed = type(is_sealed) == "function" and is_sealed(value) == true
+	if mode == M.MODE_VAULT then return type(is_sealed) == "function" and not sealed end
+	local wrapped = sealed or is_encrypted(value) == true
 	if mode == M.MODE_ENCRYPT then return not wrapped end
 	if mode == M.MODE_DECRYPT then return wrapped end
 	return false
+end
+
+
+
+
+--- Whether a stored value still has to be sealed by the vault.
+--- @param value any
+--- @return boolean
+function M.needs_seal(value)
+	return type(value) == "string" and value ~= "" and not VaultCodec.is_envelope(value)
+end
+
+--- Seals one clear or version 1 value under the vault, and proves it: the new
+--- envelope must open to the exact text before the old form may be dropped.
+--- @param cipher table The driver's text cipher (encrypt, decrypt, legacy_available).
+--- @param device_id string The LOCAL device.
+--- @param iv_event_id string The row and column identity the cipher logs.
+--- @param value string The stored value.
+--- @return string|nil sealed nil when it cannot be sealed.
+--- @return boolean|nil keep True for a version 1 value this machine's key does
+---   not open: rewriting it would lose it, so it stays as it is.
+function M.seal(cipher, device_id, iv_event_id, value)
+	local plain = value
+	if TextCrypto.is_encrypted(value) then
+		if not cipher.legacy_available() then return nil end
+		plain = cipher.decrypt(value)
+		if type(plain) ~= "string" or plain == "" then return nil, true end
+	end
+	local sealed = cipher.encrypt(device_id, iv_event_id, plain)
+	if not VaultCodec.is_envelope(sealed) or cipher.decrypt(sealed) ~= plain then return nil end
+	return sealed
 end
 
 

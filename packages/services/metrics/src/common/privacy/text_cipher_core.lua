@@ -30,12 +30,12 @@
 ---    that exists but is locked on this device refuses to store typed text
 ---    rather than falling back to the version 1 machine-id key. Version 1 and
 ---    plaintext values stay readable, and a version 2 value whose MAC fails is
----    refused, never decrypted.
+---    refused, never decrypted. A vault also stays on: whatever the toggle says,
+---    encryption is enabled while one exists.
 --- ==============================================================================
 
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
 local VaultCodec = require("metrics.engine.privacy.vault_codec")
-local Sha256 = require("core.crypto.engine.sha256")
 
 local M = {}
 
@@ -51,7 +51,8 @@ local M = {}
 --- Builds one driver's cipher.
 --- @param ports table {
 ---   logger = central logger, log = log namespace,
----   sha256 = function(text) -> string|nil: the digest the IV derives from,
+---   sha256 = function(bytes) -> string|nil: the driver's native hex digest, for
+---     the version 1 IV and the vault envelope's MAC,
 ---   derive_key = function() -> string|nil: the 64-hex key; logs its own failure,
 ---   ready = function(action) -> boolean: whether the AES primitive can serve
 ---     "encrypt" or "decrypt" (logs why not),
@@ -72,6 +73,14 @@ function M.new(ports)
 	-- then only version 1 is written.
 	local vault = nil
 
+	--- The raw digest the vault codec takes, from the driver's native one: every
+	--- stored value is hashed whole, too much for a digest written in Lua.
+	local function digest(bytes)
+		local hex = ports.sha256(bytes)
+		if type(hex) ~= "string" or #hex ~= 64 then error("the native SHA-256 refused", 0) end
+		return (hex:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
+	end
+
 	--- Seals one value as a version 2 envelope under the vault's folder key.
 	--- @return string|nil envelope, nil after logging the refusal.
 	local function encrypt_v2(device_id, event_id, plaintext)
@@ -90,13 +99,20 @@ function M.new(ports)
 		end
 		local payload = ports.encrypt(key_hex, iv, plaintext)
 		if payload == nil then return nil end
-		return VaultCodec.wrap(key_id, iv, payload, mac_key, Sha256.digest)
+		local sealed, envelope = pcall(VaultCodec.wrap, key_id, iv, payload, mac_key, digest)
+		if sealed then return envelope end
+		Logger.error(LOG, "A vault value could not be sealed (%s) — refusing to store typed text.", tostring(envelope))
+		return nil
 	end
 
 	--- Opens one version 2 envelope; "" when it cannot be read.
 	local function decrypt_v2(value)
-		local fields, reason = VaultCodec.unwrap(value, vault and vault.mac_key_for or function() return nil end,
-			Sha256.digest)
+		local called, fields, reason = pcall(VaultCodec.unwrap, value,
+			vault and vault.mac_key_for or function() return nil end, digest)
+		if not called then
+			Logger.error(LOG, "A vault value could not be checked (%s) — refused.", tostring(fields))
+			return ""
+		end
 		if not fields then
 			if reason == "mac-mismatch" or reason == "malformed" then
 				Logger.error(LOG, "A vault value failed its integrity check (%s) — refused.", reason)
@@ -161,17 +177,35 @@ function M.new(ports)
 		return true
 	end
 
-	--- Returns whether at-rest encryption is active.
+	--- Whether a vault exists on this device, open or not.
+	local function vault_present()
+		return vault ~= nil and vault.state() ~= "absent"
+	end
+
+	--- Returns whether at-rest encryption is active: the toggle, or a vault.
 	--- @return boolean
 	function cipher.is_enabled()
-		return enabled
+		return enabled or vault_present()
+	end
+
+	--- The attached vault's state, "absent" when none is attached.
+	--- @return string state "absent", "locked" or "unlocked"
+	function cipher.vault_state()
+		return vault and vault.state() or "absent"
+	end
+
+	--- Whether this machine can open its own version 1 values, which a vault
+	--- pass must read before it seals them again.
+	--- @return boolean
+	function cipher.legacy_available()
+		return ensure_key() ~= nil
 	end
 
 	--- Reports whether a usable key can be derived on this machine. Used by the
 	--- menu to refuse to tick a box the backend cannot honour.
 	--- @return boolean
 	function cipher.is_available()
-		if vault and vault.state() ~= "absent" then return vault.state() == "unlocked" end
+		if vault_present() then return vault.state() == "unlocked" end
 		return ensure_key() ~= nil
 	end
 
@@ -183,14 +217,14 @@ function M.new(ports)
 	---   nil when encryption is enabled but impossible: the caller must NOT store
 	---   the plaintext in that case.
 	function cipher.encrypt(device_id, event_id, plaintext)
-		if not enabled then return plaintext end
+		if not cipher.is_enabled() then return plaintext end
 		if type(plaintext) ~= "string" or plaintext == "" then return plaintext end
 		-- No envelope-prefix shortcut here: this is the raw-input API, and typed
 		-- text may legitimately begin with the marker or copy a whole envelope.
 		-- Only the migration, which reads stored values, skips stored envelopes
 		-- (text_migration.needs_conversion) before it calls this.
 		if not ports.ready("encrypt") then return nil end
-		if vault and vault.state() ~= "absent" then return encrypt_v2(device_id, event_id, plaintext) end
+		if vault_present() then return encrypt_v2(device_id, event_id, plaintext) end
 
 		local key = ensure_key()
 		if not key then return nil end
