@@ -29,6 +29,7 @@ const { stripHtmlBlocks } = require('../../lib/html-strip.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
 const newPages = require('./site-new-pages.cjs');
+const { exerciseBoardLayers } = require('./site-board-layers.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
 
@@ -535,6 +536,7 @@ async function exercisePhone(page, origin, basePath) {
 	await page.setViewportSize(PHONE_VIEWPORT);
 	try {
 		await newPages.exercisePhone(page, origin, basePath, PHONE_VIEWPORT);
+		await exerciseBoardLayers(page, origin, basePath, 'base');
 		await visit(page, origin, basePath, '/ergoptia/installation');
 		const menuHeight = () => page.locator('#menu').evaluate((menu) => menu.clientHeight);
 		assert.equal(await menuHeight(), 0, 'Phone menu starts folded');
@@ -944,6 +946,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exercisePlayground(page, origin, basePath);
 	await exercisePreferences(page, origin, basePath);
 	await exerciseEntryFinder(page, origin, basePath);
+	await exerciseBoardLayers(page, origin, basePath, 'all');
 	await exerciseSections(page, origin, basePath);
 	await exercisePromoFilm(page, origin, basePath);
 	await exerciseDeadKeyLegends(page, origin, basePath);

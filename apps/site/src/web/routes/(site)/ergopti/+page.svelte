@@ -1,8 +1,9 @@
 <!-- apps/site/src/web/routes/(site)/ergopti/+page.svelte -->
 
 <script>
+	import Community from '#lib/components/site/Community.svelte';
 	import { resolve } from '$app/paths';
-	import Board from '#lib/components/site/Board.svelte';
+	import LayeredBoard from '#lib/components/site/LayeredBoard.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { ROUTES, TRY_LAYOUT } from '#lib/navigation.js';
 
@@ -23,11 +24,12 @@
 		<a class="button" href="{resolve(ROUTES.download)}#layout">{t('layout.download')}</a>
 		<a class="more" href={resolve(TRY_LAYOUT)}>{t('layout.try')}</a>
 	</div>
-	<Board
+	<LayeredBoard
 		stage
-		svg={data.svg}
+		board={data.board}
 		label={t('layout.board')}
-		caption={t('layout.caption', { version: data.version })}
+		version={t('layout.version', { version: data.version })}
+		route={ROUTES.layout}
 	/>
 </div>
 
@@ -83,6 +85,8 @@
 		<a class="more" href={resolve(ROUTES.compare)}>{t('layout.next.link')}</a>
 	</div>
 </section>
+
+<Community />
 
 <style>
 	@layer page {

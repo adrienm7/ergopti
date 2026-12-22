@@ -7,24 +7,18 @@ site's tokens; a narrow screen shows the whole keyboard, fitted to its width.
 -->
 
 <script>
-	import '#lib/design/board.css';
+	import Drawing from '#lib/components/site/Drawing.svelte';
 	import Scroller from '#lib/components/site/Scroller.svelte';
 
 	/** @type {{svg: string, label: string, caption: string, tappable?: boolean, stage?: boolean}} */
 	let { svg, label, caption, tappable = false, stage = false } = $props();
 </script>
 
-{#snippet drawing()}
-	<div class="keyviz-root" role="img" aria-label={label}>
-		{@html svg}
-	</div>
-{/snippet}
-
 <figure class="board" class:tappable class:stage>
 	{#if tappable}
-		<Scroller {label}>{@render drawing()}</Scroller>
+		<Scroller {label}><Drawing {svg} {label} /></Scroller>
 	{:else}
-		{@render drawing()}
+		<Drawing {svg} {label} />
 	{/if}
 	<figcaption>{caption}</figcaption>
 </figure>

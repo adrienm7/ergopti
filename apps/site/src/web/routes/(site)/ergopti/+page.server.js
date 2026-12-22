@@ -1,6 +1,7 @@
 // apps/site/src/web/routes/(site)/ergopti/+page.server.js
 
-import { board, layoutVersion, versus } from '#lib/server/data.server.js';
+import { layeredBoard } from '#lib/server/board-layers.server.js';
+import { layoutVersion, versus } from '#lib/server/data.server.js';
 import { softwareApplication } from '#site-seo/lib/jsonld.js';
 import { pageHead, seo } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
@@ -28,7 +29,7 @@ export function load() {
 				})
 			]
 		}),
-		svg: board({ slots: ['base', 'shift', 'option', 'shift_option'] }),
+		board: layeredBoard(),
 		version: layoutVersion,
 		measures: MEASURES.map((id) => ({ id, ...versus(CORPUS, id, COMPARED_WITH) }))
 	};

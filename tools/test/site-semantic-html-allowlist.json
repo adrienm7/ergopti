@@ -1324,7 +1324,7 @@
 			"reason": "The « Apparence » label of the theme control (apps/site/src/web/routes/lab/+layout.svelte, owned by another pass)."
 		},
 		{
-			"file": "apps/site/src/web/lib/components/site/Board.svelte",
+			"file": "apps/site/src/web/lib/components/site/Drawing.svelte",
 			"element": "div.keyviz-root",
 			"count": 1,
 			"kind": "mount",
