@@ -6,13 +6,13 @@ request, how we differ, with the version read and its sources.
 -->
 
 <script>
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 
 	/** @type {{entries: object[]}} */
 	let { entries } = $props();
 	// Those we have something to say about come first.
 	const ordered = [...entries].sort((a, b) => Boolean(b.note) - Boolean(a.note));
-	const { t, locale } = translator();
+	const { t, locale } = pageTranslator();
 	const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
 	const day = (iso) => dates.format(new Date(iso));
 

@@ -7,29 +7,28 @@ the next ones, under the key the tools of the site use too.
 -->
 
 <script>
-	import { resolve } from '$app/paths';
 	import CommunityLinks from '#lib/components/site/CommunityLinks.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { THEME_CHOICES, THEME_STORAGE_KEY } from '#lib/js/frameTheme.js';
 	import { FOOTER, LEGAL, ROUTES } from '#lib/navigation.js';
 
-	/** @type {{counted: boolean, lang?: string}} Whether visits are counted; the frame's language. */
-	let { counted, lang } = $props();
-	const { t } = translator();
+	/** @type {{counted: boolean}} Whether visits are counted. */
+	let { counted } = $props();
+	const { t, link } = pageTranslator();
 </script>
 
-<footer class="foot" {lang}>
+<footer class="foot">
 	<div class="wrap foot-row">
 		<nav aria-label={t('site.footer.title')}>
 			<ul>
 				{#each FOOTER as name (name)}
-					<li><a href={resolve(ROUTES[name])}>{t(`nav.${name}`)}</a></li>
+					<li><a {...link(ROUTES[name])}>{t(`nav.${name}`)}</a></li>
 				{/each}
 			</ul>
 			<CommunityLinks />
 			<ul>
 				{#each LEGAL as name (name)}
-					<li><a href={resolve(ROUTES[name])}>{t(`nav.${name}`)}</a></li>
+					<li><a {...link(ROUTES[name])}>{t(`nav.${name}`)}</a></li>
 				{/each}
 			</ul>
 		</nav>

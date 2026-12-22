@@ -13,15 +13,20 @@
 
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { DEFAULT_LANGUAGE } from '#lib/i18n/languages.js';
 import { readJson, readLocale, repoPaths } from './driver-files.server.js';
 
-const LANGUAGE = 'en';
 const SYSTEMS = ['windows', 'macos', 'linux'];
 /** The system whose results the examples show. */
 const SAMPLE_SYSTEM = 'windows';
 /** Ready-made templates: the variables page builds its own from the list. */
 const EXAMPLES = 'examples';
 const FILTERS = 'filters';
+const MONTHS = 12;
+const WEEKDAYS = 7;
+/** The year whose first Sunday the names of the days are read from. */
+const A_YEAR = 2023;
+const A_SUNDAY = 1;
 const REFUSAL_KEY = /^hotstring_template\.(?:refusal\.|did_you_mean$)/;
 
 /** The previews of the app's editor, whose engine and picker are classic scripts. */
@@ -37,21 +42,47 @@ function previews(registry) {
 	);
 }
 
-let built;
+/**
+ * The days and the months in a language, in the shape of the registry's English ones.
+ * @param {string} language The language.
+ * @returns {{months: string[], weekdays: string[]}} January first, Sunday first.
+ */
+function dateNames(language) {
+	const names = (field, days) => {
+		const format = new Intl.DateTimeFormat(language, { [field]: 'long', timeZone: 'UTC' });
+		return days.map((day) => format.format(day));
+	};
+	return {
+		months: names(
+			'month',
+			Array.from({ length: MONTHS }, (_, month) => Date.UTC(A_YEAR, month))
+		),
+		weekdays: names(
+			'weekday',
+			Array.from({ length: WEEKDAYS }, (_, day) => Date.UTC(A_YEAR, 0, A_SUNDAY + day))
+		)
+	};
+}
+
+/** The list of each language, once worked out. */
+const built = new Map();
 
 /**
  * Every variable and filter, by family.
+ * @param {string} [language] The language of their descriptions.
  * @returns {{count: number, families: {id: string, name: string, entries: {syntax: string,
  *   text: string, example: string, result: string|null,
- *   systems: {id: string, support: string}[]}[]}[], refusals: Record<string, string>}}
+ *   systems: {id: string, support: string}[]}[]}[], refusals: Record<string, string>,
+ *   names: ReturnType<typeof dateNames>}}
  */
-export function templateList() {
-	if (built) return built;
+export function templateList(language = DEFAULT_LANGUAGE) {
+	if (built.has(language)) return built.get(language);
 	const registry = readJson(
 		repoPaths.abs('ergoptia.shared', 'hotstrings/data/template_variables.json')
 	);
-	const words = readLocale(LANGUAGE);
-	const { previewOf } = previews(registry);
+	const words = readLocale(language);
+	const names = dateNames(language);
+	const { previewOf } = previews({ ...registry, english_names: names });
 	const describe = (kind, { id, syntax, example, os }) => {
 		const shown = previewOf(example, SAMPLE_SYSTEM);
 		return {
@@ -79,6 +110,6 @@ export function templateList() {
 	const refusals = Object.fromEntries(
 		Object.entries(words).filter(([key]) => REFUSAL_KEY.test(key))
 	);
-	built = { count, families, refusals };
-	return built;
+	built.set(language, { count, families, refusals, names });
+	return built.get(language);
 }

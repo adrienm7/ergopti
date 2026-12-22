@@ -8,13 +8,12 @@ headings, its contents, the words it uses and its sources.
 <script>
 	import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
 	import '#lib/design/reading.css';
-	import { resolve } from '$app/paths';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
 	/** @type {{page: object}} */
 	let { page } = $props();
-	const { t, locale } = translator();
+	const { t, locale, link } = pageTranslator();
 	const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
 	const PARENT = {
 		articles: { route: ROUTES.learn, label: 'learn.name' },
@@ -31,7 +30,7 @@ headings, its contents, the words it uses and its sources.
 <article class="reading wrap">
 	<header>
 		<p class="crumb">
-			<a href={resolve(PARENT[page.folder].route)}>{t(PARENT[page.folder].label)}</a>
+			<a {...link(PARENT[page.folder].route)}>{t(PARENT[page.folder].label)}</a>
 		</p>
 		<h1>{page.title}</h1>
 		{#if page.aliases.length}
@@ -66,7 +65,7 @@ headings, its contents, the words it uses and its sources.
 				<h2>{t('learn.terms')}</h2>
 				<ul class="terms">
 					{#each page.terms as term (term.href)}
-						<li><a href={resolve(term.href)}>{term.title}</a></li>
+						<li><a {...link(term.href)}>{term.title}</a></li>
 					{/each}
 				</ul>
 			</section>
@@ -76,7 +75,7 @@ headings, its contents, the words it uses and its sources.
 				<h2>{t('learn.related')}</h2>
 				<ul class="next">
 					{#each page.related as other (other.href)}
-						<li><a href={resolve(other.href)}>{other.title}</a></li>
+						<li><a {...link(other.href)}>{other.title}</a></li>
 					{/each}
 				</ul>
 			</section>

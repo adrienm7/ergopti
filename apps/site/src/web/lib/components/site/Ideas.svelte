@@ -3,11 +3,11 @@
 <!-- Short ideas side by side: each a title and a sentence of the catalogue, in cards where asked. -->
 
 <script>
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 
 	/** @type {{path: string, ids: readonly string[], values?: object, cards?: boolean, pairs?: boolean, before?: Function, after?: Function}} */
 	let { path, ids, values, cards = false, pairs = false, before, after } = $props();
-	const { t } = translator();
+	const { t } = pageTranslator();
 </script>
 
 <ul class={['features', { cards, pairs }]}>

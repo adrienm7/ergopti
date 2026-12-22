@@ -15,7 +15,9 @@
  * 4. The pages of the (site) group ship no client script, but the search page's one.
  * 5. No text types a system's release status: it comes from the generated data.
  * 6. The code sample shown on the home page runs and draws a keyboard.
- * 7. Each style check refuses a broken sample, so none passes vacuously.
+ * 7. The French catalogue has every text of the English one, with the same slots, and
+ *    the pages in every language are exactly those the links take for such.
+ * 8. Each style check refuses a broken sample, so none passes vacuously.
  * ==============================================================================
  */
 
@@ -148,6 +150,37 @@ function checkDiscord() {
 	assert.equal(new Set(written).size, 1, `Discord addresses: ${[...new Set(written)].join(', ')}`);
 }
 
+/** The slots of a text, or of every text of a list or a plural, as « {name} » in order. */
+const slotsOf = (value) => [...new Set(JSON.stringify(value).match(/\{@?\w+\}/g) ?? [])].sort();
+
+/** Both catalogues have the same keys and slots, and the folder of translated pages is the links' list. */
+async function checkLanguages() {
+	const lib = (file) => import(pathToFileURL(path.join(SITE, 'lib', 'i18n', file)).href);
+	const { catalogueKeys } = await lib('core.js');
+	const { isTranslated } = await lib('languages.js');
+	const [english, french] = ['en', 'fr'].map((code) =>
+		JSON.parse(fs.readFileSync(path.join(SITE, 'lib/i18n/locales', `${code}.json`), 'utf8'))
+	);
+	const keys = catalogueKeys(english);
+	assert.deepEqual(catalogueKeys(french), keys, 'French has the keys of English, in order');
+	const at = (catalogue, key) => key.split('.').reduce((node, part) => node[part], catalogue);
+	for (const key of keys) {
+		const [source, translation] = [at(english, key), at(french, key)];
+		const lost = slotsOf(translation).filter((slot) => !slotsOf(source).includes(slot));
+		assert.deepEqual(lost, [], `${key} asks for a value English does not have`);
+		assert.equal(Array.isArray(translation), Array.isArray(source), `${key} keeps its shape`);
+		if (Array.isArray(source)) assert.equal(translation.length, source.length, `${key} is whole`);
+	}
+
+	const folder = '[[lang=language]]';
+	for (const file of filesOf(SITE_PAGES, ['.svelte'])) {
+		if (path.basename(file) !== '+page.svelte') continue;
+		const parts = path.relative(SITE_PAGES, path.dirname(file)).split(path.sep);
+		const route = `/${parts.filter((part) => part !== folder).join('/')}`;
+		assert.equal(isTranslated(route), parts[0] === folder, `${route} is where its links think`);
+	}
+}
+
 async function main() {
 	const { palette, contrast } = await import(pathToFileURL(path.join(DESIGN, 'palette.js')).href);
 	const tokens = JSON.parse(fs.readFileSync(path.join(DESIGN, 'tokens.json'), 'utf8'));
@@ -196,9 +229,10 @@ async function main() {
 
 	checkScripts();
 	checkDiscord();
+	await checkLanguages();
 
-	const catalogue = path.join(SITE, 'lib', 'i18n', 'locales', 'en.json');
-	for (const file of [catalogue, ...filesOf(group, ['.svelte', '.js'])])
+	const catalogues = filesOf(path.join(SITE, 'lib', 'i18n', 'locales'), ['.json']);
+	for (const file of [...catalogues, ...filesOf(group, ['.svelte', '.js'])])
 		assert.doesNotMatch(
 			fs.readFileSync(file, 'utf8'),
 			/\b(?:alpha|beta)\b/i,
