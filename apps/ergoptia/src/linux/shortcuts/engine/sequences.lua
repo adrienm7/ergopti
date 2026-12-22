@@ -59,7 +59,7 @@ local KEY_DOWN, KEY_UP = 1, 0
 
 
 --- Reads the decoded config.toml ({} when absent); raises on an unreadable file.
-local function read_config()
+function M.read_config()
 	local path = require("settings.engine.paths").config("config.toml")
 	local content, status, detail = Writer.read_classified(path)
 	if status == "absent" then return {} end
@@ -120,7 +120,7 @@ local function build(deps)
 		driver = DRIVER,
 		tag = LOG,
 		logger = Logger,
-		decoded = read_config(),
+		decoded = M.read_config(),
 		slots = require("shortcuts.engine.sequences.driver").assigned_slots(),
 		manifest_default = Manifest.default_for,
 		manifest_rows = Manifest.declared_section_entries,
@@ -166,6 +166,9 @@ M.reload = Owner.reload
 --- Stops the adapter; start() may run again.
 M.stop = Owner.stop
 
+--- Lets every key through while the editor records one.
+M.suspend = Owner.suspend
+
 --- The hook's consumption callback: whether the press is swallowed.
 --- @param detail table { key, code, mods } from the hook.
 --- @return boolean consumed
@@ -201,6 +204,19 @@ function M.on_physical(code, value)
 	if value ~= KEY_DOWN and value ~= KEY_UP then return end
 	if value == KEY_UP and not deps.active() then return end
 	session:modifier(role, value == KEY_DOWN, { app = deps.app, claimed = has_tap_action(code) })
+end
+
+--- The modifiers a lone tap can come from, for the editor: { role, key } with
+--- the tap-hold id of the ones that have one, in a fixed order.
+--- @return table modifiers
+function M.modifiers()
+	local id_of = {}
+	for id, code in pairs(require("tap_hold.engine.engine").KEY_CODES) do id_of[code] = id end
+	local codes, list = {}, {}
+	for code in pairs(ROLE_OF_MODIFIER_CODE) do codes[#codes + 1] = code end
+	table.sort(codes)
+	for _, code in ipairs(codes) do list[#list + 1] = { role = ROLE_OF_MODIFIER_CODE[code], key = id_of[code] } end
+	return list
 end
 
 --- Test seam: the running session.

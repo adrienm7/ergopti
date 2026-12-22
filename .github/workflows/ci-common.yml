@@ -431,6 +431,9 @@ jobs:
       - name: Test shared personal info editor rendering
         run: npm run test:browser:personal-info-editor
 
+      - name: Test the shortcut sequence editor
+        run: npm run test:browser:shortcut-sequences-editor
+
       - name: Test the field report window
         run: npm run test:browser:field-report-window
 
