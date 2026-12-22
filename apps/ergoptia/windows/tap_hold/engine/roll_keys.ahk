@@ -22,10 +22,9 @@
 ;    under Shift only, and not under the Kana AltGr: under a held modifier
 ;    they are the key itself on every driver (Ctrl+Tab, Alt+Tab), at once.
 ; 3. The modifier keys are not here: a modifier struck during the wait types
-;    nothing, and the keys after it find their own hotkeys. Neither are the
-;    arrows and the other navigation keys: the driver binds them by name, and
-;    one scan-code hotkey on a key makes every hotkey naming it dead
-;    (project-ahk-scan-code-hotkey-shadows-the-key-name).
+;    nothing, and the keys after it find their own hotkeys.
+; 4. Neither are the arrows and the other navigation keys: they wait for a tap
+;    dance only (keyboard/adapters/tap_dance_keys.ahk).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
