@@ -4013,7 +4013,7 @@ local function main()
 		if system_metrics and not script_actions.is_paused() then
 			local owner = system_metrics
 			RuntimeGuard.call("system metrics sampler", function()
-				owner.sample()
+				owner.tick(function() return not script_actions.is_paused() end)
 				-- A desktop change is an instant, not a state: it is read on every
 				-- tick, where a sample interval would miss most of them.
 				owner.observe_desktop()
