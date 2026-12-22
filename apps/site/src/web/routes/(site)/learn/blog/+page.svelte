@@ -3,11 +3,11 @@
 <script>
 	import Opening from '#lib/components/site/Opening.svelte';
 	import Stories from '#lib/components/site/Stories.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t } = translator();
+	const { t } = pageTranslator();
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>

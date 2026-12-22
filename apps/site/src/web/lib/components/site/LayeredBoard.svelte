@@ -10,11 +10,11 @@ not shown and the drawing stays.
 <script>
 	import Drawing from '#lib/components/site/Drawing.svelte';
 	import { asset, resolve } from '$app/paths';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 
 	/** @type {{board: object, label: string, version: string, route: string, stage?: boolean}} */
 	let { board, label, version, route, stage = false } = $props();
-	const { t } = translator();
+	const { t } = pageTranslator();
 </script>
 
 <svelte:head>

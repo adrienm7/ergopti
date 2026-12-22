@@ -8,26 +8,28 @@ shown.
 -->
 
 <script>
-	import { asset, resolve } from '$app/paths';
+	import { asset } from '$app/paths';
 	import { page } from '$app/state';
 	import CommunityIcons from '#lib/components/site/CommunityIcons.svelte';
 	import CommunityLinks from '#lib/components/site/CommunityLinks.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { otherLanguages, pageTranslator } from '#lib/i18n/page.js';
 	import { HEADER, ROUTES, isAt, isUnder } from '#lib/navigation.js';
 
-	/** @type {{lang?: string}} The frame's language, on a page in another one. */
-	let { lang } = $props();
-	const { t } = translator();
+	const { t, link } = pageTranslator();
 	const isCurrent = (route) => isAt(page.route.id, route) || isUnder(page.route.id, route);
 </script>
 
 <CommunityIcons />
-<header class="top" {lang}>
+<header class="top">
 	<div class="wrap top-row">
-		<a class="brand" href={resolve(ROUTES.home)} aria-label={t('site.home')}>
+		<a class="brand" {...link(ROUTES.home)} aria-label={t('site.home')}>
 			<img src={asset('img/logo/logo_simple.svg')} alt="" width="24" height="24" />
 			{t('site.name')}
 		</a>
+		{#each otherLanguages() as { language, href } (language)}
+			<a class="language" {href} hreflang={language} lang={language}>{t(`languages.${language}`)}</a
+			>
+		{/each}
 		<button
 			class="settings-button"
 			type="button"
@@ -51,15 +53,14 @@ shown.
 			<ul>
 				{#each HEADER as name (name)}
 					<li>
-						<a
-							href={resolve(ROUTES[name])}
-							aria-current={isCurrent(ROUTES[name]) ? 'page' : undefined}>{t(`nav.${name}`)}</a
+						<a {...link(ROUTES[name])} aria-current={isCurrent(ROUTES[name]) ? 'page' : undefined}
+							>{t(`nav.${name}`)}</a
 						>
 					</li>
 				{/each}
 			</ul>
 			<CommunityLinks />
-			<p><a class="button" href={resolve(ROUTES.download)}>{t('nav.download')}</a></p>
+			<p><a class="button" {...link(ROUTES.download)}>{t('nav.download')}</a></p>
 		</nav>
 	</div>
 </header>

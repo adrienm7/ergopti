@@ -3,11 +3,11 @@
 <!-- Layouts and their scores as bars; the list reads the same without the bars. -->
 
 <script>
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 
 	/** @type {{title: string, note: string, rows: {id: string, name: string, score: number, share: number, ours: boolean}[]}} */
 	let { title, note, rows } = $props();
-	const { number } = translator();
+	const { number } = pageTranslator();
 </script>
 
 <figure class="ranking">

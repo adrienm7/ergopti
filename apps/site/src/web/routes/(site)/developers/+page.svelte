@@ -2,14 +2,13 @@
 
 <script>
 	import sample from '../../../content/samples/draw-layout.txt?raw';
-	import { resolve } from '$app/paths';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import Section from '#lib/components/site/Section.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { REPOSITORY, ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t } = translator();
+	const { t, link } = pageTranslator();
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -43,7 +42,7 @@
 			{#each packages as entry (entry.name)}
 				<li class="card">
 					<h3>
-						<a class="title-link" href={resolve(`${ROUTES.developers}/${entry.name}`)}
+						<a class="title-link" {...link(`${ROUTES.developers}/${entry.name}`)}
 							>{entry.package_name}</a
 						>
 					</h3>
