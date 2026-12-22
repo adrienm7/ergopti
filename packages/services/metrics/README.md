@@ -118,8 +118,9 @@ npm run test:metrics-shared-purity
 
 The engine's behaviour is tested by the drivers that run it: the macOS and
 Linux Lua suites (`lua tests/run.lua` in each driver folder), and the shared
-contracts and corpora still under the app's `_shared/tests/` (`lua/metrics/`,
-`corpus/keystats/`, `corpus/metrics/`), which the three drivers replay. They
+cases of `tests/common/unit/` with those still under the app's
+`_shared/tests/` (`lua/metrics/`, `corpus/keystats/`), which the three drivers
+replay. They
 need Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests.
 
 ## How to add…

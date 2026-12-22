@@ -465,9 +465,6 @@
 		"apps/ergoptia/_shared/tests/corpus/menus/windows_agent_fixed_captions_original.json": {
 			"app": 2
 		},
-		"apps/ergoptia/_shared/tests/corpus/metrics/studio_ngrams_snapshot_vectors.json": {
-			"lab": 1
-		},
 		"apps/ergoptia/_shared/tests/corpus/native_presentations/original_captions.json": {
 			"app": 2
 		},
@@ -4241,6 +4238,9 @@
 		},
 		"packages/services/metrics/src/common/view/studio_ngrams.lua": {
 			"lab": 14
+		},
+		"packages/services/metrics/tests/common/unit/studio_ngrams_snapshot_vectors.json": {
+			"lab": 1
 		},
 		"packages/services/updater/catalog/common/defaults.json": {
 			"app": 8
