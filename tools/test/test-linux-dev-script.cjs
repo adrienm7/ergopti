@@ -51,7 +51,9 @@ function fixture(name) {
 		fs.mkdirSync(path.dirname(path.join(clone, relative)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), path.join(clone, relative));
 	}
-	for (const folder of ['bin', 'install', 'updater/native']) {
+	// No bin folder: it is ignored by Git, so a fresh clone has none
+	// (linux-dev-fresh-clone-bin).
+	for (const folder of ['install', 'updater/native']) {
 		fs.mkdirSync(path.join(clone, DRIVER, folder), { recursive: true });
 	}
 	fs.writeFileSync(path.join(clone, DRIVER, 'ergopti_hotstrings.lua'), '-- driver\n');
