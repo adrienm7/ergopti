@@ -53,9 +53,6 @@ h2 {
 	font-weight: 600;
 	margin: 0 0 10px;
 }
-.settings[hidden] {
-	display: none;
-}
 .settings {
 	background: var(--panel);
 	border: 1px solid var(--border);
@@ -159,5 +156,19 @@ button:focus-visible,
 	footer {
 		padding-bottom: 10px;
 		padding-top: 8px;
+	}
+}
+
+/* A window narrowed to 320 CSS px or zoomed to 400 % (WCAG 1.4.10) leaves the
+   answer no room between its fixed header and footer: the document grows with
+   its content and scrolls instead. */
+@media (max-width: 25em), (max-height: 18.75em) {
+	html,
+	body,
+	main,
+	.settings {
+		flex: none;
+		height: auto;
+		overflow: visible;
 	}
 }

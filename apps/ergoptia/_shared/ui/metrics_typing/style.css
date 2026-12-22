@@ -533,9 +533,11 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	margin: 0 0 10px 0;
 }
 
+/* A long unit goes under its number when the card is narrow or zoomed. */
 .stat-value {
 	align-items: baseline;
 	display: flex;
+	flex-wrap: wrap;
 	font-size: 2.8em;
 	font-weight: bold;
 	gap: 8px;
