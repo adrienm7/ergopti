@@ -1,4 +1,4 @@
---- _shared/tests/lua/core/toml_entry_reader_contract.lua
+--- _shared/tests/lua/core_text/toml_entry_reader_contract.lua
 
 --- ==============================================================================
 --- MODULE: TOML Entry Reader Contract

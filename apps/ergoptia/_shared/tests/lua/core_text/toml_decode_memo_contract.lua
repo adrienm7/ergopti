@@ -1,4 +1,4 @@
---- _shared/tests/lua/core/toml_decode_memo_contract.lua
+--- _shared/tests/lua/core_text/toml_decode_memo_contract.lua
 
 --- ==============================================================================
 --- MODULE: TOML Decode Memo Contract
