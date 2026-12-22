@@ -10,6 +10,8 @@ ShortcutSequencesData() {
 		TapKindPrefix: "tap",
 		MaxTaps: 5,
 		SequenceKind: "seq",
+		ReleaseKind: "release",
+		ReleaseKeys: ["left_ctrl", "left_shift", "right_shift"],
 		LeaderToken: "leader",
 		CancelKey: "escape",
 		MaxSteps: 4,

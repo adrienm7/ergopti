@@ -2871,6 +2871,7 @@ local function main()
 		if gestures and InputEvent.is_pointer_button(code) then gestures.release_clicks_on_activity() end
 		keystats.discard_roi()
 		TapHold.observe_copy_activity()
+		require("shortcuts.engine.sequences").on_pointer()
 		-- PRIMARY's baseline belongs to the pre-navigation selection. Its reader
 		-- checks fresh privacy first; actual wrapping remains gated after settle.
 		wrap_on_type.on_pointer_down()

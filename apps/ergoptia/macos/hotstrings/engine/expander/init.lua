@@ -2815,6 +2815,8 @@ mouse_tap = eventtap.new(
 		if CoreState.processing_paused == true then return false, fence_events end
 		-- A modifier held through a click was used with it: its release is no tap.
 		if _tap_copy then _tap_copy:activity() end
+		local sequences = package.loaded["shortcuts.engine.sequences"]
+		if sequences then sequences.on_pointer() end
 		if provenance_status == EventProvenance.STATUS_UNREADABLE then
 			invalidate_observed_context()
 			return false, fence_events

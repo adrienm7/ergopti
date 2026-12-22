@@ -286,7 +286,7 @@ function M.new(opts)
 		tap_min_ms = assert(tonumber(options.tap_min_ms), "tap_min_ms is required"),
 		lone_tap_max_ms = LoneTap.validate(options.lone_tap_max_ms),
 		one_shot_timeout_ms = OneShotTimeout.validate(options.one_shot_timeout_ms),
-		tap_blocked = options.tap_blocked,
+		tap_blocked = options.tap_blocked, release_partners = options.release_partners or {},
 		key_text = options.key_text,
 		plan_text = options.plan_text,
 		one_shot_result = options.one_shot_result,
@@ -1289,7 +1289,7 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 				self.undecided = code
 				return out
 			end
-			local state = { down_at = now_ms, cancelled = false, emitted = {} }
+			local state = { down_at = now_ms, cancelled = false, emitted = {}, tap_blocked = DanceKeys.under_partner(self, code) }
 			for _, needed_up in ipairs(config.tap_needs_up or {}) do
 				if self.physical_down[needed_up] then state.tap_blocked = true end
 			end

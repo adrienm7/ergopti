@@ -1921,6 +1921,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/keyboard/engine/key_combinations/test_slot_neutral_roles.ahk
 #Include ../shortcuts/engine/sequences/runtime.ahk
 #Include unit/shortcuts/engine/sequences/test_sequences_corpus.ahk
+#Include unit/shortcuts/engine/sequences/test_release_chord.ahk
 #Include ../shortcuts/ui/sequences_editor.ahk
 #Include unit/shortcuts/ui/test_sequences_editor.ahk
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk

@@ -6652,6 +6652,10 @@ function M.regenerate(
 		end
 		_state.caps_lock_level = level
 	end
+	-- A key pressed under the one it is bound with runs no tap (left Shift and
+	-- left Ctrl released together are one shortcut).
+	local sequences = package.loaded["shortcuts.engine.sequences"]
+	_state.release_pairs = sequences and sequences.release_pairs() or {}
 
 	Phases.stop("karabiner.inputs", stage_started)
 	stage_started = Phases.now()

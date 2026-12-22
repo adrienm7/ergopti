@@ -302,6 +302,8 @@ _TapDanceState() {
 ; the key state and what a dance sends: a tap's action, a hold and its end.
 global _TapDanceTickNow := () => A_TickCount
 global _TapDanceKeyIsUp := (Key) => KS_IsUp(Key)
+; Whether a key is pressed under the one it is bound with (runtime.ahk).
+global _TapDanceUnderPartner := (KeyId) => ShortcutSequencesUnderPartner(KeyId, _TapDanceKeyIsUp)
 global _TapDancePressKeys := (Keys, Owner) => TapHoldSyntheticKeyDown(Keys, Owner)
 global _TapDanceReleaseKeys := (Keys, Owner) => _TapHoldReleaseOwnedModifier(Keys, Owner)
 global _TapDanceTapSink := _TapDanceSendTap
@@ -548,8 +550,9 @@ _TapDanceRunEvent(Dance, Op, At) {
 				Dance["eager_down"] := true
 			}
 			_TapDanceRun(Dance, Decisions)
-			; LCtrl struck under CapsLock or LAlt is part of their chord.
-			if (IsPress && Dance["key"] == "left_ctrl"
+			; LCtrl struck under CapsLock or LAlt is part of their chord, and a key
+			; struck under the one it is released with is part of that shortcut.
+			if IsPress && (_TapDanceUnderPartner.Call(Dance["key"]) || Dance["key"] == "left_ctrl"
 					&& !(_TapDanceKeyIsUp.Call("SC03A") && _TapDanceKeyIsUp.Call("SC038")))
 				_TapDanceRunEvent(Dance, "other", At)
 		case "up":
