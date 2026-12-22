@@ -13436,7 +13436,7 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"packages/services/updater/src/common/engine/config_backup_core.lua": {
+		"packages/services/updater/src/common/engine/config_backup/core.lua": {
 			"complex_function": 5,
 			"dead_export": 1,
 			"long_file": 2,
