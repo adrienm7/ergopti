@@ -17,8 +17,6 @@
 ---    this Mac, and the configuration folder may be shared.
 --- ==============================================================================
 
-local M = {}
-
 local hs = hs
 
 local Logger = require("core.logger.engine.logger")
@@ -28,21 +26,26 @@ local NativePath = require("core.fs.engine.native_path")
 local Paths = require("settings.engine.paths")
 local Shell = require("core.process.adapters.shell_runner")
 local text_utils = require("core.text.engine.utils")
+local Codec = require("metrics.engine.privacy.vault_codec")
+local FileHead = require("core.fs.engine.file_head")
+local Random = require("core.crypto.engine.random_source")
+local Service = require("metrics.engine.transfer.transfer_service")
 
 local LOG = "metrics.transfer"
 
 --- Where the chosen copy folder and the time of its last copy are kept.
-local STATE_FILE = "metrics_backup.json"
+local STATE_FILE = require("metrics.engine.privacy.vault_data").backup.state_file
 
 --- Where macOS keeps each program the shared scripts name.
-M.PROGRAMS = {
+local PROGRAMS = {
 	cat = "/bin/cat", cp = "/bin/cp", gzip = "/usr/bin/gzip", head = "/usr/bin/head", mkdir = "/bin/mkdir",
 	mv = "/bin/mv", openssl = "/usr/bin/openssl", rm = "/bin/rm", tail = "/usr/bin/tail", tar = "/usr/bin/tar",
 	wc = "/usr/bin/wc",
 }
 
-local _service = nil
-local _on_changed = nil
+-- What the metrics engine answers for, attached by metrics/engine/init.lua: it
+-- requires this module for the daily copy, so this module never requires it back.
+local _vault_opened = nil
 
 local function home()
 	local path = os.getenv("HOME")
@@ -58,25 +61,16 @@ local function size(path)
 	return type(attributes) == "table" and attributes.mode == "file" and attributes.size or nil
 end
 
---- Reads the first bytes of a file.
-local function read(path, count)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local bytes = handle:read(count or "*a")
-	handle:close()
-	return bytes or ""
-end
-
 local function write(path, text) return FileSystem.write(path, text) == true end
 
 --- A new private folder of the app's cache.
 --- @return string|nil
 local function work_folder()
-	local bytes = require("core.crypto.adapters.random_source").bytes(8)
+	local bytes = Random.bytes(8)
 	if not bytes then return nil end
-	local path = Paths.cache_dir() .. "/transfer-" .. bytes:gsub(".", function(ch) return string.format("%02x", ch:byte()) end)
+	local path = Paths.cache_dir() .. "/transfer-" .. Codec.to_hex(bytes)
 	local quoted = text_utils.shell_quote
-	local made = Shell.exec_checked(M.PROGRAMS.mkdir .. " -p " .. quoted(Paths.cache_dir()) .. " && " .. M.PROGRAMS.mkdir
+	local made = Shell.exec_checked(PROGRAMS.mkdir .. " -p " .. quoted(Paths.cache_dir()) .. " && " .. PROGRAMS.mkdir
 		.. " -m 700 " .. quoted(path))
 	return made and path or nil
 end
@@ -85,7 +79,7 @@ end
 local function remove_work(path)
 	local prefix = Paths.cache_dir() .. "/transfer-"
 	assert(path:sub(1, #prefix) == prefix, "not a transfer work folder")
-	if not Shell.exec_checked(M.PROGRAMS.rm .. " -rf " .. text_utils.shell_quote(path)) then
+	if not Shell.exec_checked(PROGRAMS.rm .. " -rf " .. text_utils.shell_quote(path)) then
 		Logger.warn(LOG, "The transfer work folder could not be removed: %s.", path)
 	end
 end
@@ -107,14 +101,15 @@ local function run(script, args, on_done)
 end
 
 --- The dialogs of the vault commands.
-local function dialogs()
+--- @param changed function The menu must be read again.
+local function dialogs(changed)
 	local Dialog = require("core.ui.engine.dialog_util")
 	local Panel = require("core.ui.adapters.file_panel")
 	local text = require("core.i18n.engine.i18n").get
 	return {
 		text = text,
 		provision = function(on_done) require("metrics.engine.privacy.vault").provision(on_done) end,
-		opened = function() require("metrics.engine").vault_opened() end,
+		opened = function() assert(_vault_opened, "the metrics engine attached nothing to the statistics transfer")() end,
 		confirm = function(title, body, on_answer)
 			local ok = text("common.ok")
 			on_answer(Dialog.block_alert(title, body, ok, text("common.cancel")) == ok)
@@ -137,60 +132,49 @@ local function dialogs()
 		choose_save = function(title, name, on_answer) on_answer(Panel.save_file(title, name)) end,
 		choose_open = function(title, on_answer) on_answer(Panel.choose_file(title, "statistics")) end,
 		choose_folder = function(title, on_answer) on_answer(Panel.choose_folder(title)) end,
-		changed = function() if _on_changed then _on_changed() end end,
+		changed = changed,
 	}
 end
 
---- The service, built on its first use.
---- @return table { commands, backup }
-function M.service()
-	if _service then return _service end
+local function keyring() return require("metrics.engine.privacy.vault").keyring() end
+
+--- The host of the shared transfer service.
+local function build(changed)
 	local Dir = require("core.fs.engine.dir")
-	_service = require("metrics.engine.transfer.transfer_service").new({
-		files = {
-			keyring = function() return require("metrics.engine.privacy.vault").keyring() end,
-			tool = function(name) return assert(M.PROGRAMS[name], "unknown program " .. tostring(name)) end,
-			run = run, work_folder = work_folder, remove_work = remove_work, write = write, read = read,
-			random = require("core.crypto.adapters.random_source").bytes,
-			metrics_dir = Paths.metrics_dir,
-			json = require("core.fs.adapters.json_codec"),
-			log = function(message) Logger.warn(LOG, "%s", message) end,
-		},
-		dialogs = dialogs(),
+	return {
+		tool = function(name) return assert(PROGRAMS[name], "unknown program " .. tostring(name)) end,
+		run = run, work_folder = work_folder, remove_work = remove_work, write = write,
+		metrics_dir = Paths.metrics_dir,
+		json = require("core.fs.adapters.json_codec"),
+		log = function(message) Logger.warn(LOG, "%s", message) end,
+		dialogs = dialogs(changed),
 		config_dir = Paths.get_config_dir,
 		list = function(folder)
 			if FileSystem.directory_status(folder) ~= "present" then return {} end
 			return Dir.entries(folder)
 		end,
 		size = size,
-		read_state = function() return read(state_path()) end,
+		read_state = function() return FileHead.read(state_path()) end,
 		write_state = function(text) return write(state_path(), text) end,
 		clock = os.time,
 		is_sealed = function() return require("metrics.engine.privacy.text_migration").is_ledger_sealed() end,
 		date = function() return os.date("%Y-%m-%d") end,
-	})
-	return _service
+	}
 end
 
---- Sets what redraws the menu after a command changed the vault.
---- @param callback function
-function M.set_on_changed(callback) _on_changed = callback end
+--- { service, set_on_changed, vault_absent, _reset_for_test } of transfer_service.lua.
+local M = Service.owner(build, keyring)
 
---- Whether this Mac's metrics have no vault yet.
---- @return boolean
-function M.vault_absent()
-	local keyring = require("metrics.engine.privacy.vault").keyring()
-	return keyring == nil or keyring.state() == "absent"
-end
+--- The programs, for the test that checks their paths.
+M.PROGRAMS = PROGRAMS
+
+--- Names what applies a vault that was just created or opened.
+--- @param vault_opened function
+function M.attach(vault_opened) _vault_opened = vault_opened end
 
 --- Makes the day's copy when it is due: the maintenance timer calls it.
 function M.daily()
 	if not M.vault_absent() then M.service().backup.daily() end
-end
-
---- Forgets the service (test seam).
-function M._reset_for_test()
-	_service, _on_changed = nil, nil
 end
 
 return M

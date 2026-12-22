@@ -14,10 +14,7 @@ local handle = assert(io.open(helpers.driver_root()
 local vectors = assert(Json.decode(handle:read("*a")), "the vault vectors must decode")
 handle:close()
 
-local Native = require("core.network.engine.openssl_cipher")
-local aes = {
-	encrypt = function(key_hex, iv_hex, text) return Native.encode_base64(Native.encrypt(key_hex, iv_hex, text)) end,
-	decrypt = function(key_hex, iv_hex, payload) return Native.decrypt(key_hex, iv_hex, Native.decode_base64(payload)) end,
-}
+local aes = require("tests.support.metrics.native_aes")
 
-require("tests.lua.metrics.vault_codec_contract").register(helpers, { vectors = vectors, aes = aes, decode_base64 = Native.decode_base64 })
+require("tests.lua.metrics.vault_codec_contract").register(helpers,
+	{ vectors = vectors, aes = aes, decode_base64 = require("core.network.engine.openssl_cipher").decode_base64 })

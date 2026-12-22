@@ -1284,6 +1284,7 @@ function M.set_options(opts)
 	-- cipher writes; a vault that exists keeps encryption on even while it is
 	-- locked, so the cipher refuses typed text instead of storing it in clear.
 	local Vault = require("metrics.engine.privacy.vault")
+	require("metrics.adapters.transfer_host").attach(M.vault_opened)
 	if not Vault.keyring() then
 		-- The Keychain answers later: rows stored before the vault are sealed then
 		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher, function(state)

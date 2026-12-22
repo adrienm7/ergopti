@@ -47,11 +47,8 @@ local function at_home(root, body)
 	Vault.open(root .. "/config/metrics", { attach_vault = function() end })
 	local Host = require("metrics.engine.transfer.host")
 	Host._reset_for_test()
-	local keystats = require("metrics.engine.keystats")
-	local sealed = keystats.is_vault_sealed
-	keystats.is_vault_sealed = function() return true end
+	Host.attach({ vault_opened = function() end, is_vault_sealed = function() return true end })
 	local ok, failure = pcall(body, Host, Vault)
-	keystats.is_vault_sealed = sealed
 	Host._reset_for_test()
 	Vault._reset_for_test()
 	Vault._set_store_for_test(nil, nil)

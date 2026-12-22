@@ -142,27 +142,26 @@ end
 -- =======================================
 -- =======================================
 
---- Seals the typed text of one statement.
---- @param sql string One complete statement, with the blanks and comments before it.
---- @param device_id string The local device.
---- @param cipher table The driver's text cipher, its vault unlocked.
---- @return string|nil sql The statement to store, nil when it cannot be converted.
---- @return integer|string changed Values sealed, or the reason of the refusal.
---- @return integer|nil kept Version 1 values this machine's key cannot open.
-function M.convert(sql, device_id, cipher)
-	local start = code_start(sql)
-	local head = sql:sub(start, start + 80)
+--- The sealed table a statement inserts into.
+--- @param head string The statement's first characters.
+--- @return table|nil spec Its entry of Plan.SEALED_TABLES, nil for any other statement.
+--- @return string|nil reason Set when the statement writes to a sealed table another
+---   way, which this parser would miss.
+local function sealed_table(head)
 	local name = head:match(INSERT_PREFIX)
-	local spec = name and Plan.SEALED_TABLES[name]
-	if not spec then
-		-- Any other way of writing to a sealed table is one this parser would miss
-		if not head:find("^DELETE%s") then
-			for word in head:match("^[^'(]*"):gmatch("[%w_]+") do
-				if Plan.SEALED_TABLES[word] then return nil, "unsupported statement on " .. word end
-			end
-		end
-		return sql, 0, 0
+	if name and Plan.SEALED_TABLES[name] then return Plan.SEALED_TABLES[name] end
+	if head:find("^DELETE%s") then return nil end
+	for word in head:match("^[^'(]*"):gmatch("[%w_]+") do
+		if Plan.SEALED_TABLES[word] then return nil, "unsupported statement on " .. word end
 	end
+	return nil
+end
+
+--- Reads the row an INSERT holds.
+--- @param start integer Position of the statement's first word.
+--- @return table|nil row { index = { [column] = position }, values = { { from, to } } }
+--- @return string|nil reason
+local function read_row(sql, start)
 	local names, names_close = split_list(sql, sql:find("(", start, true))
 	local values_open = names_close and sql:match("^%s*VALUES%s*()%(", names_close + 1)
 	local values = values_open and split_list(sql, values_open)
@@ -170,34 +169,51 @@ function M.convert(sql, device_id, cipher)
 	local index = {}
 	for position, field in ipairs(names) do index[trimmed(sql, field)] = position end
 	if not index.device_id or not index.id then return nil, "row without an identity" end
-	if SqliteLiteral.decode(trimmed(sql, values[index.device_id])) ~= device_id then return sql, 0, 0 end
-	local row_id = trimmed(sql, values[index.id])
+	return { index = index, values = values }
+end
+
+--- Seals one column of a row.
+--- @param target table { sql, row, row_id, device_id, cipher }
+--- @param column table An entry of the table's columns.
+--- @return string|nil literal The SQL literal to store instead; nil to leave the value.
+--- @return integer|string kept 1 for a value this machine's key cannot open, else 0;
+---   the reason when the value cannot be read or sealed.
+local function seal_column(target, column)
+	local position = target.row.index[column.name]
+	local literal = position and trimmed(target.sql, target.row.values[position]) or "NULL"
+	if literal == "NULL" then return nil, 0 end
+	local value = SqliteLiteral.decode(literal)
+	if value == nil then return nil, "unreadable " .. column.name end
+	if not Plan.needs_seal(value) then return nil, 0 end
+	local sealed, keep = Plan.seal(target.cipher, target.device_id, target.row_id .. column.iv_suffix, value)
+	if sealed then return "'" .. SqliteLiteral.escape(sealed) .. "'", 0 end
+	if keep then return nil, 1 end
+	return nil, "a value could not be sealed"
+end
+
+--- The values a row must store instead of its own.
+--- @return table|nil replaced { [position] = literal }
+--- @return integer|string changed Their number, or the reason of a refusal.
+--- @return integer|nil kept Version 1 values this machine's key cannot open.
+local function replacements(target, spec)
 	local replaced, changed, kept = {}, 0, 0
 	for _, column in ipairs(spec.columns) do
-		local position = index[column.name]
-		local literal = position and trimmed(sql, values[position]) or "NULL"
-		if literal ~= "NULL" then
-			local value = SqliteLiteral.decode(literal)
-			if value == nil then return nil, "unreadable " .. column.name end
-			if Plan.needs_seal(value) then
-				local sealed, keep = Plan.seal(cipher, device_id, row_id .. column.iv_suffix, value)
-				if sealed then
-					replaced[position], changed = "'" .. SqliteLiteral.escape(sealed) .. "'", changed + 1
-				elseif keep then
-					kept = kept + 1
-				else
-					return nil, "a value could not be sealed"
-				end
-			end
-		end
+		local literal, outcome = seal_column(target, column)
+		if type(outcome) == "string" then return nil, outcome end
+		kept = kept + outcome
+		if literal then replaced[target.row.index[column.name]], changed = literal, changed + 1 end
 	end
 	for _, column in ipairs(spec.cleared) do
-		local position = index[column]
-		if position and trimmed(sql, values[position]) ~= "NULL" then
+		local position = target.row.index[column]
+		if position and trimmed(target.sql, target.row.values[position]) ~= "NULL" then
 			replaced[position], changed = "NULL", changed + 1
 		end
 	end
-	if changed == 0 then return sql, 0, kept end
+	return replaced, changed, kept
+end
+
+--- Writes a statement again with some of its values replaced.
+local function splice(sql, values, replaced)
 	local out, from = {}, 1
 	for position, field in ipairs(values) do
 		if replaced[position] then
@@ -208,7 +224,30 @@ function M.convert(sql, device_id, cipher)
 		end
 	end
 	out[#out + 1] = sql:sub(from)
-	return table.concat(out), changed, kept
+	return table.concat(out)
+end
+
+--- Seals the typed text of one statement.
+--- @param sql string One complete statement, with the blanks and comments before it.
+--- @param device_id string The local device.
+--- @param cipher table The driver's text cipher, its vault unlocked.
+--- @return string|nil sql The statement to store, nil when it cannot be converted.
+--- @return integer|string changed Values sealed, or the reason of the refusal.
+--- @return integer|nil kept Version 1 values this machine's key cannot open.
+function M.convert(sql, device_id, cipher)
+	local start = code_start(sql)
+	local spec, unsupported = sealed_table(sql:sub(start, start + 80))
+	if unsupported then return nil, unsupported end
+	if not spec then return sql, 0, 0 end
+	local row, unreadable = read_row(sql, start)
+	if not row then return nil, unreadable end
+	if SqliteLiteral.decode(trimmed(sql, row.values[row.index.device_id])) ~= device_id then return sql, 0, 0 end
+	local row_id = trimmed(sql, row.values[row.index.id])
+	local replaced, changed, kept = replacements(
+		{ sql = sql, row = row, row_id = row_id, device_id = device_id, cipher = cipher }, spec)
+	if not replaced then return nil, changed end
+	if changed == 0 then return sql, 0, kept end
+	return splice(sql, row.values, replaced), changed, kept
 end
 
 
@@ -228,6 +267,17 @@ local function is_state(state)
 		if type(state[key]) ~= "number" or state[key] < 0 or state[key] % 1 ~= 0 then return false end
 	end
 	return true
+end
+
+--- Puts the finished stage in the ledger's place.
+--- @param state table The rewrite's offsets.
+--- @param rest string Trailing comments and blanks: the rollover marker is one.
+local function publish(files, state, rest)
+	if rest ~= "" and files.write(state.stage, rest) ~= true then return "failed", "the stage could not be written" end
+	local published, reason = files.publish(state.source + #rest, state.stage + #rest)
+	if published == "done" then return "done" end
+	if published == "wait" then return "more" end
+	return "failed", reason
 end
 
 --- Starts or resumes the rewrite of one ledger.
@@ -272,41 +322,40 @@ function M.new(options)
 		return consumed
 	end
 
+	--- Copies statements until the ledger's end or the deadline.
+	--- @return string|nil rest What follows the last statement, once the end is reached.
+	--- @return string|nil status "more" or "failed" otherwise
+	--- @return string|nil reason
+	local function copy_until(deadline)
+		local text = ""
+		while true do
+			local block = files.read(state.source + #text, M.READ_BYTES)
+			if type(block) ~= "string" then return nil, "failed", "the ledger could not be read" end
+			text = text .. block
+			local consumed, reason = copy(text, deadline)
+			if not consumed then return nil, "failed", reason end
+			text = text:sub(consumed + 1)
+			local late = options.now_ms() >= deadline
+			if block == "" then
+				if late and M.statement_end(text, 1) then return nil, "more" end
+				return text
+			end
+			-- A statement larger than one block keeps reading: a step must progress
+			if consumed > 0 and late then return nil, "more" end
+		end
+	end
+
 	--- Runs one bounded step.
 	--- @return string status "more", "done" or "failed"
 	--- @return string|nil reason
 	function rewrite.step()
-		local deadline = options.now_ms() + options.budget_ms
-		local text, at_end = "", false
-		while true do
-			local block = files.read(state.source + #text, M.READ_BYTES)
-			if type(block) ~= "string" then return "failed", "the ledger could not be read" end
-			at_end = block == ""
-			text = text .. block
-			local consumed, reason = copy(text, deadline)
-			if not consumed then return "failed", reason end
-			text = text:sub(consumed + 1)
-			if at_end then
-				if options.now_ms() >= deadline and M.statement_end(text, 1) then return "more" end
-				break
-			end
-			-- A statement larger than one block keeps reading: a step must progress
-			if consumed > 0 and options.now_ms() >= deadline then return "more" end
-		end
-		if code_start(text) <= #text then return "failed", "the ledger ends inside a statement" end
+		local rest, status, reason = copy_until(options.now_ms() + options.budget_ms)
+		if not rest then return status, reason end
+		if code_start(rest) <= #rest then return "failed", "the ledger ends inside a statement" end
+		if state.changed > 0 then return publish(files, state, rest) end
 		-- Nothing to seal: the ledger stays the file it is
-		if state.changed == 0 then
-			files.discard()
-			return "done"
-		end
-		-- Trailing comments and blanks: the rollover marker is one
-		local size = state.stage
-		if text ~= "" then
-			if files.write(size, text) ~= true then return "failed", "the stage could not be written" end
-		end
-		local published, reason = files.publish(state.source + #text, size + #text)
-		if published == "done" or published == "wait" then return published == "done" and "done" or "more" end
-		return "failed", reason
+		files.discard()
+		return "done"
 	end
 
 	--- The resume point: { source, stage, changed, kept }, plain data.

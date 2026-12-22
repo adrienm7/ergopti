@@ -164,7 +164,6 @@ graph TD
         MACOS_program_providers["ProgramProviders.lua"]
         MACOS_progress_banner["ProgressBanner.lua"]
         MACOS_python_interpreter["PythonInterpreter.lua"]
-        MACOS_random_source["RandomSource.lua"]
         MACOS_reload_breadcrumb["ReloadBreadcrumb.lua"]
         MACOS_runtime_capture_port["RuntimeCapturePort.lua"]
         MACOS_runtime_host["RuntimeHost.lua"]

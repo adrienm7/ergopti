@@ -26,7 +26,10 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
+local Codec = require("metrics.engine.privacy.vault_codec")
+local Data = require("metrics.engine.privacy.vault_data")
 local Keyring = require("metrics.engine.privacy.vault_keyring")
+local Random = require("core.crypto.engine.random_source")
 local Sha256 = require("core.crypto.engine.sha256")
 local NativeCipher = require("core.network.engine.openssl_cipher")
 local PrivateFile = require("core.fs.engine.private_file")
@@ -35,13 +38,13 @@ local LOG = "metrics.engine.privacy.vault"
 
 --- The file under the driver's state folder that holds the Secret Service
 --- reference of this device's key.
-local DEVICE_REFERENCE_FILE = "metrics_vault_device.ref"
+local DEVICE_REFERENCE_FILE = Data.device.reference_file
 
 --- This device's copy of the vault file, beside that reference.
-local COPY_FILE = "metrics_vault_copy.key"
+local COPY_FILE = Data.device.copy_file
 
 --- The secret-tool entry id of this device's key.
-local DEVICE_ENTRY_ID = "metrics-vault-device"
+local DEVICE_ENTRY_ID = Data.device.entry_id
 
 local _keyring = nil
 local _store_override = nil
@@ -56,15 +59,6 @@ local _state_folder_override = nil
 -- ======= 1/ Ports =======
 -- ========================
 -- ========================
-
-local function to_hex(raw)
-	return (raw:gsub(".", function(ch) return string.format("%02x", ch:byte()) end))
-end
-
-local function from_hex(hex)
-	if type(hex) ~= "string" or #hex % 2 ~= 0 or hex:find("[^%x]") then return nil end
-	return (hex:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
-end
 
 local function token_store()
 	return _store_override or require("ai.engine.settings.api_token_store")
@@ -89,15 +83,6 @@ local function read_text(path)
 	return text
 end
 
-local function random(count)
-	local handle = io.open("/dev/urandom", "rb")
-	if not handle then return nil end
-	local bytes = handle:read(count)
-	handle:close()
-	if type(bytes) ~= "string" or #bytes ~= count then return nil end
-	return bytes
-end
-
 local function aes_encrypt(key_hex, iv_hex, text)
 	local bytes = NativeCipher.encrypt(key_hex, iv_hex, text)
 	if type(bytes) ~= "string" or bytes == "" then return nil end
@@ -118,13 +103,13 @@ local function store_get()
 	if reference == nil then return nil end
 	reference = reference:gsub("%s+$", "")
 	local tokens, reasons = token_store().lookup_many({ reference })
-	local key = from_hex(tokens[reference])
+	local key = Codec.from_hex(tokens[reference])
 	if key then return key end
 	return nil, tostring(reasons[reference] or "the Secret Service returned no key")
 end
 
 local function store_put(_, raw)
-	local reference, reason = token_store().store(DEVICE_ENTRY_ID, to_hex(raw))
+	local reference, reason = token_store().store(DEVICE_ENTRY_ID, Codec.to_hex(raw))
 	if not reference then
 		return nil, "no Secret Service accepted the device key (is GNOME Keyring or KWallet running?): "
 			.. tostring(reason)
@@ -154,7 +139,7 @@ function M.open(metrics_dir, cipher)
 	local path = metrics_dir:gsub("/+$", "") .. "/" .. Keyring.FILE_NAME
 	_keyring = Keyring.new({
 		digest = Sha256.digest,
-		random = random,
+		random = Random.bytes,
 		aes_encrypt = aes_encrypt,
 		aes_decrypt = aes_decrypt,
 		store_get = store_get,

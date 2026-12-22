@@ -29,8 +29,7 @@
 			"windows/tests/fixtures/onboarding",
 			"windows/tests/meta/core/fs",
 			"windows/tests/startup",
-			"windows/tests/support/git_refusal",
-			"windows/tests/unit/core/crypto"
+			"windows/tests/support/git_refusal"
 		]
 	},
 	"macos.code_oversized": {

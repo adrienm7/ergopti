@@ -1,10 +1,10 @@
---- core/crypto/adapters/random_source.lua
+--- _shared/core/crypto/engine/random_source.lua
 
 --- ==============================================================================
---- MODULE: Random Source (Hammerspoon)
+--- MODULE: Random Source (Shared)
 --- DESCRIPTION:
---- Bytes from the kernel's random generator, for keys, IVs and tokens.
---- Hammerspoon's Lua exposes none, and math.random is predictable.
+--- Bytes from the kernel's random generator, for keys, IVs and tokens, on macOS
+--- and Linux: neither runtime's Lua exposes one, and math.random is predictable.
 --- ==============================================================================
 
 local M = {}

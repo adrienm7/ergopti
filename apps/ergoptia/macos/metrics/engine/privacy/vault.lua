@@ -30,21 +30,23 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local Codec = require("metrics.engine.privacy.vault_codec")
+local Data = require("metrics.engine.privacy.vault_data")
 local Keyring = require("metrics.engine.privacy.vault_keyring")
 local Sha256 = require("core.crypto.engine.sha256")
 local Aes = require("core.crypto.aes_cbc")
-local Random = require("core.crypto.adapters.random_source")
+local Random = require("core.crypto.engine.random_source")
 local FileSystem = require("core.fs.adapters.file_system")
 local Shell = require("core.process.adapters.shell_runner")
 
 local LOG = "metrics.engine.privacy.vault"
 
 --- The Keychain entry of this device's key, as token_crypto.lua names it.
-local DEVICE_REFERENCE = "keychain:metrics-vault-device"
-local DEVICE_ENTRY_ID = "metrics-vault-device"
+local DEVICE_ENTRY_ID = Data.device.entry_id
+local DEVICE_REFERENCE = "keychain:" .. DEVICE_ENTRY_ID
 
 --- This device's copy of the vault file, in the app's support folder.
-local COPY_FILE = "metrics_vault_copy.key"
+local COPY_FILE = Data.device.copy_file
 
 local _keyring = nil
 -- This device's key once the Keychain answered: raw bytes, false when it holds
@@ -63,15 +65,6 @@ local _support_folder_override = nil
 -- ======= 1/ Ports =======
 -- ========================
 -- ========================
-
-local function to_hex(raw)
-	return (raw:gsub(".", function(ch) return string.format("%02x", ch:byte()) end))
-end
-
-local function from_hex(hex)
-	if type(hex) ~= "string" or #hex % 2 ~= 0 or hex:find("[^%x]") then return nil end
-	return (hex:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
-end
 
 local function keychain()
 	return _keychain_override or require("ai.engine.api.token_crypto")
@@ -124,7 +117,7 @@ end
 --- @param on_answer function Called without arguments once it answered.
 local function ask_keychain(on_answer)
 	keychain().decrypt_async(DEVICE_REFERENCE, function(ok, hex, reason)
-		local key = ok and from_hex(hex) or nil
+		local key = ok and Codec.from_hex(hex) or nil
 		if key and #key == 32 then
 			_device_key, _device_reason = key, nil
 		elseif reason == "absent" then
@@ -194,7 +187,7 @@ end
 local function store_fresh_key(callback)
 	local fresh = Random.bytes(32)
 	if not fresh then return callback(false, "no random source") end
-	keychain().encrypt_async(DEVICE_ENTRY_ID, to_hex(fresh), function(ok, _, reason)
+	keychain().encrypt_async(DEVICE_ENTRY_ID, Codec.to_hex(fresh), function(ok, _, reason)
 		if ok then
 			_device_key, _device_reason = fresh, nil
 			Logger.success(LOG, "Metrics vault device key stored in the Keychain.")

@@ -55,7 +55,7 @@ local MAX_EXACT_ID_TEXT = string.format("%.0f", MAX_EXACT_ID)
 -- ============================
 
 --- The table of the literal typed text, the one the version 1 option seals.
-M.TABLE = "events_typing"
+M.TABLE = require("metrics.engine.privacy.vault_data").migration.typed_table
 
 --- The two columns holding what the user actually typed, with the suffix
 --- each one's IV input carries. MUST stay in lockstep with the writers
@@ -115,7 +115,7 @@ M.SECURE_DELETE_SQL = "PRAGMA secure_delete = ON;"
 --- exists it is the only one, since the vault stays on.
 M.MODE_ENCRYPT = "encrypt"
 M.MODE_DECRYPT = "decrypt"
-M.MODE_VAULT = "vault"
+M.MODE_VAULT = require("metrics.engine.privacy.vault_data").migration.mode
 M.MODES = { [M.MODE_ENCRYPT] = true, [M.MODE_DECRYPT] = true, [M.MODE_VAULT] = true }
 
 --- The pass that brings stored rows to the posture in force.
