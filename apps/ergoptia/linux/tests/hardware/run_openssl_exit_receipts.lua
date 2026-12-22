@@ -22,6 +22,8 @@ local function typed_at(offset_ms)
 end
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Shell = require("core.process.adapters.shell_runner")
 local Codec = require("metrics.engine.privacy.text_crypto")
 local Base64 = require("core.lifecycle.engine.compat.base64")

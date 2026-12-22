@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv = require('luv')
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Remote = require('ai.engine.api.api_remote')
 local Http = require('core.network.adapters.http_client')
 local Logger = require('core.logger.engine.shim')

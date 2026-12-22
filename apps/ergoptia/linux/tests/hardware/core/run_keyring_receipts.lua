@@ -21,6 +21,8 @@
 --- Usage: luajit run_keyring_receipts.lua <keyring password>
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Store = require("ai.engine.settings.api_token_store")
 local Shell = require("core.process.adapters.shell_runner")
 local Identifiers = require("core.text.engine.identifiers")

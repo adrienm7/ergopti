@@ -64,6 +64,8 @@ if not pcall(lgi.require, "WebKit2", "4.1") then abort("WebKit2GTK 4.1 is unavai
 local ok_luv, uv = pcall(require, "luv")
 if not ok_luv then abort("lua-luv is not installed.") end
 local Gtk = lgi.require("Gtk", "3.0")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 if os.getenv("ERGOPTI_LIVE_DEBUG") then
 	require("core.logger.engine").set_sink(function(line) io.stderr:write(line, "\n") end)

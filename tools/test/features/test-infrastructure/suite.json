@@ -715,7 +715,7 @@
 		{
 			"id": "agent-skills-references",
 			"always": true,
-			"ordinal": 874,
+			"ordinal": 875,
 			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
 			"cmd": "node",
 			"args": ["tools/test/test-agent-skills-references.cjs"],

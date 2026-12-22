@@ -139,6 +139,7 @@ return {
 	"tests.meta.harness.test_document_fixture_transactional",
 	"tests.meta.harness.test_runner_double_leak_guard",
 	"tests.meta.harness.test_runner_files",
+	"tests.meta.harness.test_hardware_resolver_owner",
 	"tests.meta.harness.test_prepared_native_port_import_isolation",
 	"tests.unit.core.network.adapters.test_curl_identity_helper",
 	"tests.unit.core.network.adapters.test_managed_http_public",

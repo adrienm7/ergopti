@@ -66,6 +66,36 @@ final class PermissionAssistantNativeTests: XCTestCase {
 			"--at", "120.5,64", "--app", "/Applications/Example.app"])
 		XCTAssertEqual(parsed, PermissionDragPanelRequest(appPath: "/Applications/Example.app",
 			origin: CGPoint(x: 120.5, y: 64)))
+		let owned = PermissionDragPanelRequest.parse(["launcher", "--permission-drag-panel",
+			"--launcher", "4242", "--at", "120.5,64", "--app", "/Applications/Example.app"])
+		XCTAssertEqual(owned, PermissionDragPanelRequest(appPath: "/Applications/Example.app",
+			origin: CGPoint(x: 120.5, y: 64), launcherPid: 4242))
+	}
+
+	/// CI run 50969079022 (drag-icon-passes-quit-on): « quit <bundle id> » reached the icon, which shares the
+	/// app's bundle; the icon ended and the app kept running.
+	func testAQuitIsPassedOnToTheLauncherOnly() {
+		var asked: [pid_t] = []
+		// This test process is a running application of another bundle, as a reused pid would be.
+		XCTAssertFalse(PermissionDragPanel.passQuitOn(to: 4242) { pid in
+			asked.append(pid)
+			return NSRunningApplication.current
+		})
+		XCTAssertEqual(asked, [4242])
+		XCTAssertFalse(PermissionDragPanel.passQuitOn(to: 4242) { _ in nil })
+		XCTAssertFalse(PermissionDragPanel.passQuitOn(to: nil) { _ in
+			XCTFail("no launcher was named")
+			return nil
+		})
+	}
+
+	func testAPassedOnQuitKeepsTheIcon() {
+		var passed = 0
+		let owner = PermissionDragPanelQuitOwner(passOn: { passed += 1; return true })
+		let event = NSAppleEventDescriptor.null()
+		// Were it to end this process, no later line would run.
+		owner.handleQuit(event, withReplyEvent: event)
+		XCTAssertEqual(passed, 1)
 	}
 
 	func testDragPanelRefusesWhatIsNotAnAbsoluteAppBundleOrAPoint() {
@@ -76,7 +106,9 @@ final class PermissionAssistantNativeTests: XCTestCase {
 			["launcher", "--permission-drag-panel", "--app", "/A.app", "--at", "nan,2"],
 			["launcher", "--permission-drag-panel", "--app", "/A.app", "--app", "/B.app"],
 			["launcher", "--permission-drag-panel", "--app", "/A.app"],
-			["launcher", "--permission-drag-panel", "--app", "/A.app", "--bogus", "1,2"]
+			["launcher", "--permission-drag-panel", "--app", "/A.app", "--bogus", "1,2"],
+			["launcher", "--permission-drag-panel", "--app", "/A.app", "--at", "1,2", "--launcher", "1"],
+			["launcher", "--permission-drag-panel", "--app", "/A.app", "--at", "1,2", "--launcher", "x"]
 		]
 		for arguments in bad { XCTAssertNil(PermissionDragPanelRequest.parse(arguments), "\(arguments)") }
 		XCTAssertEqual(PermissionDragPanel.run(arguments: ["launcher", "--permission-drag-panel"]), 64)

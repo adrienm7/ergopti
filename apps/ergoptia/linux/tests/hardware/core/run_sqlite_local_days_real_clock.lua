@@ -9,6 +9,8 @@
 -- Actual current clock and libc timezone conversion; process starts with TZ=OWN-24.
 -- Software public APIs, real owned SQLite, no clock/process/SQL/provider replacement.
 local uv = require('luv')
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local original_date, original_time = os.date, os.time
 local root = assert(uv.fs_mkdtemp('/tmp/ergopti-real-local-days-XXXXXX'))

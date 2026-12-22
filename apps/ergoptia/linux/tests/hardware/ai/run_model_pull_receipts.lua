@@ -10,6 +10,8 @@
 
 local uv = require("luv")
 local Gtk = require("lgi").require("Gtk", "3.0")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Download = require("ai.engine.local_servers.model_download")
 local Window = require("updater.ui.download_window.bridge")
 local Manager = require("core.ui.ui.webview_manager")

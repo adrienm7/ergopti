@@ -10,6 +10,8 @@
 --- log lines. Exit 0 = the action ran; 1 = it raised.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local uv = require("luv")
 local Logger = require("core.logger.engine.shim")

@@ -306,8 +306,10 @@ _SC_ExtensionRows() {
 				return []
 			; « <extension> (n) »: the entries its menu file added, separators and
 			; greyed rows aside (maintainer, 2026-12-21, as every Shortcuts submenu
-			; counts).
-			ExtLabel := ExtName . " (" . FmtCount(_SC_ExtensionEntryCount(ExtMenu)) . ")"
+			; counts). A failed, empty or missing builder left only its marker row,
+			; and the title keeps the bare name: no driver counts such an extension.
+			ExtLabel := ExtMenu.ObservedOutcome == "populated"
+				? ExtName . " (" . FmtCount(_SC_ExtensionEntryCount(ExtMenu)) . ")" : ExtName
 			Rows.Push(Map("label", ExtLabel, "submenu", ExtMenu))
 		}
 		Completed := true
@@ -335,13 +337,12 @@ _SC_ExtensionDisposeOwnedMenus(OwnedMenus) {
 }
 
 ; How many entries an extension's menu holds, counted in its « (n) » title: its
-; native items that are neither separators nor greyed, so the greyed « empty »
-; row of an extension that built nothing reads (0), as the Lua drivers count.
+; native items that are neither separators nor greyed, as the Lua drivers count.
 _SC_ExtensionEntryCount(MenuObj) {
-	static MF_BYPOSITION := 0x400, MF_GRAYED := 0x1, MF_DISABLED := 0x2, MF_SEPARATOR := 0x800
+	static MF_GRAYED := 0x1, MF_DISABLED := 0x2, MF_SEPARATOR := 0x800
 	Count := 0
 	loop _ExtMenuItemCount(MenuObj) {
-		State := DllCall("GetMenuState", "ptr", MenuObj.Handle, "uint", A_Index - 1, "uint", MF_BYPOSITION, "uint")
+		State := TrayMenuHandleItemState(MenuObj.Handle, A_Index - 1)
 		if !(State & (MF_SEPARATOR | MF_GRAYED | MF_DISABLED))
 			Count += 1
 	}
@@ -356,7 +357,7 @@ _ExtMenuItemCount(MenuObj) {
 	try {
 		HMENU := MenuObj.Handle
 		if (HMENU)
-			return DllCall("GetMenuItemCount", "ptr", HMENU, "int")
+			return TrayMenuHandleItemCount(HMENU)
 	}
 	return 0
 }
@@ -874,5 +875,7 @@ _SC_ObserveExtensionMenu(ExtId, ExtName, ExtMenu) {
 		LoggerWarn("Extensions", "No BuildExtMenu_{1} function found — menu.ahk not loaded?", StrReplace(ExtId, "-", "_"))
 		MarkerOutcome := "missing"
 	}
+	; The title of the submenu reads it: only a populated menu is counted.
+	ExtMenu.ObservedOutcome := MarkerOutcome
 	return MarkerOutcome
 }

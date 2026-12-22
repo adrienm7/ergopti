@@ -236,6 +236,20 @@ def session(root):
                 assert not directory.exists(), "READY must retire all private FIFO names"
                 return pid
 
+            def await_exit(pid):
+                """Wait until every thread of the killed process ended; kill() returns earlier.
+
+                The first thread reads as a zombie while another may still hold the pipe open.
+                """
+                process = Path(f"/proc/{pid}")
+                deadline = time.monotonic() + 5
+                while (
+                    len(list((process / "task").iterdir())) > 1
+                    or (process / "stat").read_text().rpartition(")")[2].split()[0] != "Z"
+                ):
+                    assert time.monotonic() < deadline, "the killed resident did not exit"
+                    time.sleep(0.005)
+
             receipts = []
 
             def sample(case, allowed):
@@ -256,11 +270,16 @@ def session(root):
             sample("ordinary native field", 5)
             first_path = command("normal")["path"]
             assert focus("focus1")["field"] == 1
-            second = command("normal")
-            assert second["path"] != first_path and second["bus"] == initial["bus"], second
+            # GTK acknowledges the focus before its accessibility bridge moved.
+            deadline = time.monotonic() + 5
+            while (second := command("normal"))["path"] == first_path:
+                assert time.monotonic() < deadline, second
+                time.sleep(0.02)
+            assert second["bus"] == initial["bus"], second
             command("reset")
             sample("second field of the identical native window", 5)
             assert focus("focus2") == {"field": 2, "visible": False}
+            assert command("notice")["notified"]
             sample("programmatic focus into password", 0)
             password = command("password")
             assert password["path"] not in (first_path, second["path"]), password
@@ -268,6 +287,7 @@ def session(root):
             command("normal")
             command("reset")
             assert focus("hide0") == {"field": 0, "visible": False}
+            assert command("notice")["notified"]
             sample("same native object changes to password role", 0)
             hidden = command("password")
             assert hidden["path"] == first_path, (
@@ -279,6 +299,10 @@ def session(root):
             # Deliberately stop pumping the parent longer than the source lease;
             # old queued frames may withhold, but may not kill its healthy child.
             time.sleep(initial["lease_ms"] / 1000 + 0.25)
+            # A key never waits for the worker: it reads the last receipt, stale here,
+            # and is withheld. The refresh, off the key path, asks for a new one.
+            sample("busy parent withholds keys on a stale receipt", 0)
+            command("reset")
             sample("busy parent recovers through a fresh resident barrier", 5)
             command("reset")
             pid = helper()
@@ -291,6 +315,7 @@ def session(root):
             command("reset")
             sample("same resident recovers after SIGCONT", 5)
             os.kill(pid, signal.SIGKILL)
+            await_exit(pid)
             sample("resident death cannot borrow an old ordinary verdict", 0)
             assert command("restart")["restarted"]
             assert helper() != pid

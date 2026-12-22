@@ -16,6 +16,8 @@ local file = assert(io.open(path, "w")); assert(file:write("native identity fixt
 local original = {}
 for _, name in ipairs({ "fs_open", "fs_fstat", "fs_lstat", "fs_stat", "fs_close" }) do original[name] = uv[name] end
 local native = assert(original.fs_stat(path))
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 assert(require("core.fs.engine.private_sqlite_file").admit(path), "actual backend identifiers must remain admissible")
 local integer_abi = rawget(_G, "jit") == nil
 local vectors = {

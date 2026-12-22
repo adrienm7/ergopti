@@ -587,6 +587,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-vault-codec.cjs"],
 			"repro": "node tools/test/test-metrics-vault-codec.cjs"
+		},
+		{
+			"id": "metrics-formatter-reuse",
+			"ordinal": 874,
+			"name": "the typing dashboard builds one date formatter for its calendar and one number formatter per style",
+			"cmd": "node",
+			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],
+			"repro": "npm run test:metrics-formatter-reuse"
 		}
 	]
 }

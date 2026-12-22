@@ -3,6 +3,8 @@
 --- wall-clock input seam. No SQLite/process/database/provider mocks or hardware claims.
 local uv = require("luv")
 local ffi = require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 ffi.cdef("void tzset(void);")
 -- POSIX rules require no installed timezone database. libc does all calendar
