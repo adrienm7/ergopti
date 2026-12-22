@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} من {total}",
 	"editor.hotstrings.confirm_shadowed": "لن يعمل هذا المشغّل أبدًا: «{trigger}» ({section}) يعمل قبله أثناء الكتابة. هل تريد حفظه رغم ذلك؟",
 	"editor.hotstrings.btn_save_anyway": "احفظ رغم ذلك",
+	"editor.hotstrings.clipboard_filled": "مملوء من الحافظة.",
+	"editor.hotstrings.clipboard_clear": "إفراغ",
 	"editor.hotstrings.test_zone_summary": "جرّب قبل الحفظ",
 	"editor.hotstrings.test_zone_hint": "اكتب المشغّل هنا كما في أي تطبيق: سيتوسّع بالاختصار كما يصفه النموذج الآن. تأخذ المتغيرات قيمًا تجريبية.",
 	"editor.hotstrings.test_zone_label": "منطقة الاختبار",

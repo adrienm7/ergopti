@@ -56,7 +56,7 @@ var LIST_KEYS = (function () {
 	 */
 	function duplicate(si, ei) {
 		const source = D.sections[si].entries[ei];
-		showAddEntry(si);
+		showAddEntry(si, false);
 		const template = source.template === true;
 		document.getElementById('cb-template').checked = template;
 		setEditorContent(document.getElementById('e-out'), source.output || '', template);

@@ -8,7 +8,7 @@
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=16" />
+		<link rel="stylesheet" href="style.css?v=17" />
 		<link rel="stylesheet" href="../hotstring_import/wizard.css" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
@@ -265,6 +265,16 @@
 						></div>
 					</div>
 					<output class="field-error-msg" id="out-err" for="e-out"></output>
+					<!-- A new hotstring starts with the clipboard text (clipboard_prefill.js). -->
+					<p class="hint clip-note" id="clip-note" role="status" hidden>
+						<small data-i18n="editor.hotstrings.clipboard_filled"></small>
+						<button
+							id="clip-clear"
+							class="btn btn-sm btn-s"
+							type="button"
+							data-i18n="editor.hotstrings.clipboard_clear"
+						></button>
+					</p>
 					<!-- The rendered sample of a template, announced as it changes. -->
 					<p class="tpl-preview" id="tpl-preview" role="status" hidden>
 						<strong data-i18n="hotstring_template.preview_label"></strong>
@@ -570,9 +580,10 @@
 		<script src="trigger_insight.js?v=2"></script>
 		<script src="space_marks.js?v=1"></script>
 		<script src="test_zone.js?v=1"></script>
-		<script src="list_keys.js?v=1"></script>
+		<script src="list_keys.js?v=2"></script>
+		<script src="clipboard_prefill.js?v=1"></script>
 		<script src="../edit_history.js"></script>
 		<script src="library_history.js?v=1"></script>
-		<script src="script.js?v=10"></script>
+		<script src="script.js?v=11"></script>
 	</body>
 </html>

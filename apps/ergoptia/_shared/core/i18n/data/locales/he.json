@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} מתוך {total}",
 	"editor.hotstrings.confirm_shadowed": "המפעיל הזה לעולם לא יופעל: „{trigger}” ({section}) מופעל קודם בזמן ההקלדה. לשמור בכל זאת?",
 	"editor.hotstrings.btn_save_anyway": "שמור בכל זאת",
+	"editor.hotstrings.clipboard_filled": "מולא מהלוח.",
+	"editor.hotstrings.clipboard_clear": "ריקון",
 	"editor.hotstrings.test_zone_summary": "לנסות לפני השמירה",
 	"editor.hotstrings.test_zone_hint": "הקלידו כאן את המפעיל כמו בכל יישום: הוא יורחב לקיצור כפי שהטופס מתאר אותו כעת. המשתנים מקבלים ערכים לדוגמה.",
 	"editor.hotstrings.test_zone_label": "אזור בדיקה",

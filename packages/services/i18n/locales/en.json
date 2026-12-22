@@ -2085,6 +2085,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} of {total}",
 	"editor.hotstrings.confirm_shadowed": "This trigger would never fire: “{trigger}” ({section}) fires first while you type it. Save it anyway?",
 	"editor.hotstrings.btn_save_anyway": "Save anyway",
+	"editor.hotstrings.clipboard_filled": "Filled from the clipboard.",
+	"editor.hotstrings.clipboard_clear": "Empty it",
 	"editor.hotstrings.test_zone_summary": "Try it before saving",
 	"editor.hotstrings.test_zone_hint": "Type the trigger here as in any application: it expands with the hotstring as the form stands now. Variables use sample values.",
 	"editor.hotstrings.test_zone_label": "Test area",

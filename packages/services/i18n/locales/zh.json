@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} / {total}",
 	"editor.hotstrings.confirm_shadowed": "此触发词永远不会触发：输入时“{trigger}”（{section}）会先触发。仍要保存吗？",
 	"editor.hotstrings.btn_save_anyway": "仍然保存",
+	"editor.hotstrings.clipboard_filled": "已从剪贴板填入。",
+	"editor.hotstrings.clipboard_clear": "清空",
 	"editor.hotstrings.test_zone_summary": "保存前试用",
 	"editor.hotstrings.test_zone_hint": "像在任何应用中一样在此输入触发词：它会按表单当前的内容展开为热字串。变量使用示例值。",
 	"editor.hotstrings.test_zone_label": "测试区",

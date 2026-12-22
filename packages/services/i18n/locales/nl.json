@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} van {total}",
 	"editor.hotstrings.confirm_shadowed": "Deze trigger zou nooit afgaan: “{trigger}” ({section}) gaat eerder af terwijl u typt. Toch opslaan?",
 	"editor.hotstrings.btn_save_anyway": "Toch opslaan",
+	"editor.hotstrings.clipboard_filled": "Ingevuld vanaf het klembord.",
+	"editor.hotstrings.clipboard_clear": "Leegmaken",
 	"editor.hotstrings.test_zone_summary": "Uitproberen vóór het opslaan",
 	"editor.hotstrings.test_zone_hint": "Typ de trigger hier zoals in elke toepassing: hij wordt vervangen door de hotstring zoals het formulier die nu beschrijft. Variabelen krijgen voorbeeldwaarden.",
 	"editor.hotstrings.test_zone_label": "Testgebied",

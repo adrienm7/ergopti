@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} z {total}",
 	"editor.hotstrings.confirm_shadowed": "Ten wyzwalacz nigdy by nie zadziałał: „{trigger}” ({section}) zadziała wcześniej podczas pisania. Zapisać mimo to?",
 	"editor.hotstrings.btn_save_anyway": "Zapisz mimo to",
+	"editor.hotstrings.clipboard_filled": "Wypełniono ze schowka.",
+	"editor.hotstrings.clipboard_clear": "Wyczyść",
 	"editor.hotstrings.test_zone_summary": "Wypróbuj przed zapisaniem",
 	"editor.hotstrings.test_zone_hint": "Wpisz tu wyzwalacz jak w dowolnej aplikacji: rozwinie się w hotstring opisany teraz w formularzu. Zmienne przyjmują wartości przykładowe.",
 	"editor.hotstrings.test_zone_label": "Obszar testowy",
