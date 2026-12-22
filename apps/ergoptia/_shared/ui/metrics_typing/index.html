@@ -1530,8 +1530,8 @@
 						// An explicit partial delivery reuses the current selected history,
 						// which may have changed through a native range response.
 						if (
-							!Object.hasOwn(incoming, 'historical') &&
-							Object.hasOwn(incoming, 'today_partial_types')
+							!Object.prototype.hasOwnProperty.call(incoming, 'historical') &&
+							Object.prototype.hasOwnProperty.call(incoming, 'today_partial_types')
 						) {
 							next_historical = app_state.historical_cache;
 							next_historical_incomplete = app_state.historical_cache_incomplete;
@@ -1544,10 +1544,12 @@
 						merged = {
 							historical: next_historical || incoming_hist || {},
 							today: incoming_today,
-							...(Object.hasOwn(incoming, 'today_partial_types')
+							...(Object.prototype.hasOwnProperty.call(incoming, 'today_partial_types')
 								? { today_partial_types: incoming.today_partial_types }
 								: {}),
-							...(Object.hasOwn(incoming, 'today_date') ? { today_date: incoming.today_date } : {}),
+							...(Object.prototype.hasOwnProperty.call(incoming, 'today_date')
+								? { today_date: incoming.today_date }
+								: {}),
 							incomplete: next_historical_incomplete || incoming.incomplete === true
 						};
 						window._prefetch_data = merged;
@@ -1619,7 +1621,7 @@
 						if (!response) return;
 						// A Reset's answer settles it first: its rebuilt payload is
 						// refused while the Reset still owns the range (MET-19).
-						if (Object.hasOwn(response, 'reset_id'))
+						if (Object.prototype.hasOwnProperty.call(response, 'reset_id'))
 							window.complete_cache_reset(response.reset_id, response.cleared === true);
 						apply_prefetch(response);
 					};

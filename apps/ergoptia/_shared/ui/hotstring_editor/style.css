@@ -13,86 +13,77 @@
 /* ==================================== */
 /* ==================================== */
 
-/* The import dialog's sheet stands in its own layer, above this reset and the
-   buttons, and the editor's features above both. A rule outside a layer wins
-   over all of them. */
-@layer editor.reset, editor.base, editor.results, editor.import, editor.features;
+:root {
+	--header-position: sticky;
+	--page-overflow: visible;
+	--entries-flex: 1;
+	--entries-overflow: auto;
+}
 
-@layer editor.reset {
+/* A window this short (a 400 % zoom) has no room for a fixed header above the
+   entries and a bulk bar below them: the header scrolls away with the list. */
+@media (max-height: 25rem) {
 	:root {
-		--header-position: sticky;
-		--page-overflow: visible;
-		--entries-flex: 1;
-		--entries-overflow: auto;
-	}
-
-	/* A window this short (a 400 % zoom) has no room for a fixed header above the
-	   entries and a bulk bar below them: the header scrolls away with the list. */
-	@media (max-height: 25rem) {
-		:root {
-			--header-position: static;
-			--page-overflow: auto;
-			--entries-flex: none;
-			--entries-overflow: visible;
-		}
-	}
-
-	*,
-	*::before,
-	*::after {
-		box-sizing: border-box;
-		margin: 0;
-		padding: 0;
+		--header-position: static;
+		--page-overflow: auto;
+		--entries-flex: none;
+		--entries-overflow: visible;
 	}
 }
 
-@layer editor.base {
-	.btn {
-		border: none;
-		border-radius: 0.4375rem;
-		cursor: pointer;
-		font-size: 0.75rem;
-		font-weight: 500;
-		padding: 0.3125rem 0.75rem;
-		transition: filter 0.1s;
-	}
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
 
-	.btn:hover {
-		filter: brightness(0.9);
-	}
+.btn {
+	border: none;
+	border-radius: 0.4375rem;
+	cursor: pointer;
+	font-size: 0.75rem;
+	font-weight: 500;
+	padding: 0.3125rem 0.75rem;
+	transition: filter 0.1s;
+}
 
-	.btn-p {
-		background: var(--theme-accent-fill);
-		color: var(--theme-white);
-	}
+.btn:hover {
+	filter: brightness(0.9);
+}
 
-	.btn-s {
-		background: var(--tag-bg);
-		color: var(--text);
-	}
+.btn-p {
+	background: var(--theme-accent-fill);
+	color: var(--theme-white);
+}
 
-	.btn-sm {
-		font-size: 0.71875rem;
-		padding: 0.25rem 0.625rem;
-	}
+.btn-s {
+	background: var(--tag-bg);
+	color: var(--text);
+}
 
-	.tag {
-		background: var(--tag-bg);
-		border-radius: 0.25rem;
-		color: var(--sub);
-		font-size: 0.625rem;
-		padding: 0.0625rem 0.3125rem;
-	}
+.btn-sm {
+	font-size: 0.71875rem;
+	padding: 0.25rem 0.625rem;
+}
 
-	.tag-prio {
-		background: var(--accent, var(--theme-blue));
-		color: var(--theme-white);
-	}
+.tag {
+	background: var(--tag-bg);
+	border-radius: 0.25rem;
+	color: var(--sub);
+	font-size: 0.625rem;
+	padding: 0.0625rem 0.3125rem;
+}
 
-	.tag.on {
-		background: var(--tag-on);
-		color: var(--tag-on-c);
-	}
+.tag-prio {
+	background: var(--accent, var(--theme-blue));
+	color: var(--theme-white);
+}
+
+.tag.on {
+	background: var(--tag-on);
+	color: var(--tag-on-c);
 }
 
 html,
@@ -1527,59 +1518,57 @@ details.tpl-panel.tpl-disabled summary {
 }
 
 /* The box of the other results (results_form.js). */
-@layer editor.results {
-	.results-box,
-	.results-pick {
-		border: 0.0625rem solid var(--border);
-		border-radius: 0.375rem;
-		display: grid;
-		gap: 0.5rem;
-		margin: 0.5rem 0;
-		padding: 0.625rem;
-	}
-	.results-list {
-		display: grid;
-		gap: 0.75rem;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	.result-row {
-		display: grid;
-		gap: 0.25rem 0.5rem;
-		grid-template-columns: 1fr auto;
-	}
-	.result-label,
-	.result-row .field-error-msg {
-		grid-column: 1 / -1;
-	}
-	.result-text {
-		background: var(--surface);
-		border: 0.0625rem solid var(--border);
-		border-radius: 0.375rem;
-		color: var(--text);
-		font: inherit;
-		padding: 0.5rem;
-		resize: vertical;
-	}
-	.results-list:empty {
-		display: none;
-	}
-	.results-box > .btn {
-		justify-self: start;
-	}
-	.results-pick p {
-		align-items: center;
-		display: flex;
-		gap: 0.5rem;
-		min-height: var(--theme-target-min);
-	}
-	.result-actions {
-		align-items: start;
-		display: flex;
-		gap: 0.25rem;
-		margin: 0;
-	}
+.results-box,
+.results-pick {
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
+	display: grid;
+	gap: 0.5rem;
+	margin: 0.5rem 0;
+	padding: 0.625rem;
+}
+.results-list {
+	display: grid;
+	gap: 0.75rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.result-row {
+	display: grid;
+	gap: 0.25rem 0.5rem;
+	grid-template-columns: 1fr auto;
+}
+.result-label,
+.result-row .field-error-msg {
+	grid-column: 1 / -1;
+}
+.result-text {
+	background: var(--surface);
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
+	color: var(--text);
+	font: inherit;
+	padding: 0.5rem;
+	resize: vertical;
+}
+.results-list:empty {
+	display: none;
+}
+.results-box > .btn {
+	justify-self: start;
+}
+.results-pick p {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+	min-height: var(--theme-target-min);
+}
+.result-actions {
+	align-items: start;
+	display: flex;
+	gap: 0.25rem;
+	margin: 0;
 }
 
 .tpl-search input {
@@ -1706,208 +1695,199 @@ details.tpl-panel.tpl-disabled summary {
 	white-space: pre-wrap;
 }
 
-@layer editor.features {
-	/* ======= Trigger insight (trigger_insight.js) ======= */
+/* ======= Trigger insight (trigger_insight.js) ======= */
 
-	/* The verdict says its meaning in words; the colour only repeats it. */
-	.trig-verdict {
-		color: var(--sub);
-		font-size: 0.75rem;
-		margin: 0.25rem 0 0;
-		min-height: 1lh;
-	}
+/* The verdict says its meaning in words; the colour only repeats it. */
+.trig-verdict {
+	color: var(--sub);
+	font-size: 0.75rem;
+	margin: 0.25rem 0 0;
+	min-height: 1lh;
+}
 
-	.trig-verdict[data-verdict='taken'],
-	.trig-verdict[data-verdict='shadowed'],
-	.trig-verdict[data-verdict='shadows'] {
-		/* Small text: the danger red is below 7:1 (WCAG 1.4.6). */
-		color: var(--warning-text);
-	}
+.trig-verdict[data-verdict='taken'],
+.trig-verdict[data-verdict='shadowed'],
+.trig-verdict[data-verdict='shadows'] {
+	/* Small text: the danger red is below 7:1 (WCAG 1.4.6). */
+	color: var(--warning-text);
+}
 
-	.trig-suggestions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.375rem;
-		list-style: none;
-		margin: 0.25rem 0 0;
-		padding: 0;
-	}
+.trig-suggestions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	list-style: none;
+	margin: 0.25rem 0 0;
+	padding: 0;
+}
 
-	.trig-suggestion[data-verdict='taken'],
-	.trig-suggestion[data-verdict='shadowed'] {
-		text-decoration: line-through;
-	}
+.trig-suggestion[data-verdict='taken'],
+.trig-suggestion[data-verdict='shadowed'] {
+	text-decoration: line-through;
+}
 
-	.tag-conflict {
-		background: var(--warning-bg);
-		color: var(--warning-text);
-	}
+.tag-conflict {
+	background: var(--warning-bg);
+	color: var(--warning-text);
+}
 
-	.conflicts-filter[aria-pressed='true'] {
-		background: var(--warning-bg);
-		color: var(--warning-text);
-	}
+.conflicts-filter[aria-pressed='true'] {
+	background: var(--warning-bg);
+	color: var(--warning-text);
+}
 
-	.list-count {
-		color: var(--sub);
-		flex-shrink: 0;
-		font-size: 0.75rem;
-		margin: 0;
-		white-space: nowrap;
-	}
+.list-count {
+	color: var(--sub);
+	flex-shrink: 0;
+	font-size: 0.75rem;
+	margin: 0;
+	white-space: nowrap;
+}
 
-	/* ======= Visible non-breaking spaces (space_marks.js) ======= */
+/* ======= Visible non-breaking spaces (space_marks.js) ======= */
 
-	/* The space itself is drawn at no width; its glyph stands in for it. */
-	.ws {
-		background: var(--tag-bg);
-		border-radius: 0.2em;
-		color: var(--sub);
-		font-size: 0;
-	}
+/* The space itself is drawn at no width; its glyph stands in for it. */
+.ws {
+	background: var(--tag-bg);
+	border-radius: 0.2em;
+	color: var(--sub);
+	font-size: 0;
+}
 
-	.ws::before {
-		content: attr(data-glyph);
-		font-size: 0.8125rem;
-		padding: 0 0.0625em;
-	}
+.ws::before {
+	content: attr(data-glyph);
+	font-size: 0.8125rem;
+	padding: 0 0.0625em;
+}
 
-	/* ======= Test zone (test_zone.js) ======= */
+/* ======= Test zone (test_zone.js) ======= */
 
-	.test-zone {
-		margin: 0.5rem 0 0.75rem;
-	}
+.test-zone {
+	margin: 0.5rem 0 0.75rem;
+}
 
-	.test-input {
-		font: inherit;
-		width: 100%;
-	}
+.test-input {
+	font: inherit;
+	width: 100%;
+}
 
-	/* ======= List keyboard (list_keys.js) ======= */
+/* ======= List keyboard (list_keys.js) ======= */
 
-	.list-hint {
-		margin-top: 0.75rem;
-	}
+.list-hint {
+	margin-top: 0.75rem;
+}
 
-	/* ======= Turned-off entries ======= */
+/* ======= Turned-off entries ======= */
 
-	/* A turned-off row reads as set aside, at full contrast; its « Off » tag says
-	   so in words. */
-	.off .e-out {
-		font-style: italic;
-	}
+/* A turned-off row reads as set aside, at full contrast; its « Off » tag says
+   so in words. */
+.off .e-out {
+	font-style: italic;
+}
 
-	.trig-verdict[data-verdict='off'] {
-		color: var(--sub);
-	}
+.trig-verdict[data-verdict='off'] {
+	color: var(--sub);
+}
 
-	/* ======= Undo and Redo (library_history.js) ======= */
+/* ======= Undo and Redo (library_history.js) ======= */
 
-	.hs-history {
-		display: flex;
-		gap: 0.375rem;
-	}
+.hs-history {
+	display: flex;
+	gap: 0.375rem;
+}
 
-	/* aria-disabled keeps the button reachable; its look says there is nothing to take back. */
-	.hs-history-button[aria-disabled='true'] {
-		color: var(--sub);
-		cursor: not-allowed;
-	}
+/* aria-disabled keeps the button reachable; its look says there is nothing to take back. */
+.hs-history-button[aria-disabled='true'] {
+	color: var(--sub);
+	cursor: not-allowed;
+}
 
-	/* ======= Clipboard prefill (clipboard_prefill.js) ======= */
+/* ======= Clipboard prefill (clipboard_prefill.js) ======= */
 
-	.clip-note {
-		align-items: center;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
+.clip-note {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
 
-	.clip-note[hidden] {
-		display: none;
-	}
+.clip-note[hidden] {
+	display: none;
+}
 
-	/* ======= Export and Backup (library_export.js, backup.js) ======= */
+/* ======= Export (library_export.js) ======= */
 
-	.page-note {
-		margin: 0;
-		overflow-wrap: anywhere;
-		padding: 0.5rem 1rem;
-	}
+.page-note {
+	margin: 0;
+	overflow-wrap: anywhere;
+	padding: 0.5rem 1rem;
+}
 
-	/* Rendered while empty, so that the reader announces what comes. */
-	.page-note:empty {
-		padding: 0;
-	}
+/* Rendered while empty, so that the reader announces what comes. */
+.page-note:empty {
+	padding: 0;
+}
 
-	/* aria-disabled keeps the focus on the button while the copy runs. */
-	.backup-btn[aria-disabled='true'] {
-		color: var(--sub);
-		cursor: progress;
-	}
+/* ======= Categories, drafts and earlier versions (places.js, editor_store.js) ======= */
 
-	/* ======= Categories, drafts and earlier versions (places.js, editor_store.js) ======= */
+.category-chips {
+	display: flex;
+	flex-basis: 100%;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
 
-	.category-chips {
-		display: flex;
-		flex-basis: 100%;
-		flex-wrap: wrap;
-		gap: 0.375rem;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
+.category-chips[hidden] {
+	display: none;
+}
 
-	.category-chips[hidden] {
-		display: none;
-	}
+.chip[aria-pressed='true'] {
+	background: var(--tag-bg);
+	font-weight: 600;
+}
 
-	.chip[aria-pressed='true'] {
-		background: var(--tag-bg);
-		font-weight: 600;
-	}
+.drafts h2 {
+	font-size: 0.8125rem;
+	margin: 0;
+}
 
-	.drafts h2 {
-		font-size: 0.8125rem;
-		margin: 0;
-	}
+.drafts ul,
+.versions ul {
+	list-style: none;
+	margin: 0.25rem 0 0.75rem;
+	padding: 0;
+}
 
-	.drafts ul,
-	.versions ul {
-		list-style: none;
-		margin: 0.25rem 0 0.75rem;
-		padding: 0;
-	}
+.drafts li,
+.versions li {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+}
 
-	.drafts li,
-	.versions li {
-		align-items: center;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.75rem;
-	}
+.draft-open {
+	background: none;
+	border: none;
+	color: inherit;
+	cursor: pointer;
+	flex: 1;
+	font: inherit;
+	overflow-wrap: anywhere;
+	text-align: start;
+}
 
-	.draft-open {
-		background: none;
-		border: none;
-		color: inherit;
-		cursor: pointer;
-		flex: 1;
-		font: inherit;
-		overflow-wrap: anywhere;
-		text-align: start;
-	}
+.versions samp {
+	flex: 1;
+	font: inherit;
+	overflow-wrap: anywhere;
+}
 
-	.versions samp {
-		flex: 1;
-		font: inherit;
-		overflow-wrap: anywhere;
-	}
-
-	/* The theme breaks a button's long word only at the button's own width. */
-	.chip {
-		max-width: 100%;
-		min-width: 0;
-		white-space: normal;
-	}
+/* The theme breaks a button's long word only at the button's own width. */
+.chip {
+	max-width: 100%;
+	white-space: normal;
 }
