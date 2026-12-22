@@ -92,6 +92,7 @@
 	'use strict';
 
 	const E = window.LAYOUT_ANALYSIS;
+	const TURN = window.ERGOPTI_PAGE_TURN;
 	const DATA = window.LAYOUT_ANALYSIS_DATA;
 	// The Lab's keyviz boards (board/keyviz_board.js).
 	const KEYS = window.LAYOUT_KEYVIZ;
@@ -183,9 +184,8 @@
 	// How many characters « typed via » lists, most frequent first.
 	const TYPING_ROWS = 12;
 	// Layouts ticked on a first visit: the registry and the two references.
-	// The layouts scored between two yields to the page: one slice stays a short
-	// task (each layout takes some 6 to 50 ms, by the corpus), so the page
-	// answers while the whole library is scored and shows it as it comes.
+	// The most layouts scored between two turns of the page, whose length the
+	// time bounds first on a slow machine (page_turn.js): the count shown moves.
 	const ANALYSE_SLICE = 4;
 	// The best so far is drawn again at most this often while the slices run
 	// (ms), and at most once per this many times its own drawing cost, so the
@@ -1404,7 +1404,7 @@
 		 * and Ergopti ANSI) only the one of the chosen keyboard's geometry; the
 		 * other stays listed, unticked. A board with no row-staggered geometry
 		 * (split, ortholinear) takes ISO's. The page scores them by slices
-		 * (ANALYSE_SLICE), so the whole library keeps it responsive.
+		 * of time, so the whole library keeps it responsive.
 		 * @param {string} keyboard A model keyboard id.
 		 * @returns {Set<string>} The ids to tick.
 		 */
@@ -2136,15 +2136,6 @@
 						});
 		}
 
-		/** Gives the page a turn (input, paint) before the next slice of scoring. */
-		function nextTask() {
-			return new Promise((resolve) => {
-				const channel = new MessageChannel();
-				channel.port1.onmessage = () => resolve();
-				channel.port2.postMessage(null);
-			});
-		}
-
 		async function analyse() {
 			showLayoutsSummary();
 			const mine = ++generation;
@@ -2204,9 +2195,12 @@
 			let drawn = start;
 			let drawEvery = PARTIAL_RENDER_MS;
 			plainResults.clear();
-			for (let at = 0; at < pending.length; at += ANALYSE_SLICE) {
+			while (scored.length < pending.length) {
+				const until = performance.now() + TURN.SLICE_MS;
+				const last = Math.min(pending.length, scored.length + ANALYSE_SLICE);
 				try {
-					for (const [layout, table] of pending.slice(at, at + ANALYSE_SLICE)) {
+					do {
+						const [layout, table] = pending[scored.length];
 						scored.push(E.analyse(layout, table, options));
 						// Its presses of the text typed as written: its own saving.
 						if (shortcutTyped && table !== raw)
@@ -2214,7 +2208,7 @@
 								layout.id,
 								E.analyse(layout, SHORTCUT_OPTION.plainTables(shortcutTyped), options)
 							);
-					}
+					} while (scored.length < last && performance.now() < until);
 				} catch (error) {
 					if (!markRefused(error)) throw error;
 					setBusy(false);
@@ -2238,7 +2232,7 @@
 					drawn = performance.now();
 					drawEvery = Math.max(PARTIAL_RENDER_MS, PARTIAL_RENDER_FACTOR * (drawn - began));
 				}
-				await nextTask();
+				await TURN.nextTask();
 				if (mine !== generation) return;
 			}
 			state.results = E.rank(scored);

@@ -1847,7 +1847,8 @@ keyboard's geometry, ISO for a split or ortholinear board; the other stays
 listed, unticked. A saved selection stays the user's. Scoring the whole
 library (649 layouts on 2026-11-19) takes 2.5 to 7.6 s of engine time (V8:
 some 3 to 10 ms a layout, a book to a million Wikipedia sentences), too long
-for one task, so `analyse` scores `ANALYSE_SLICE` (4) layouts at a time and
+for one task, so `analyse` scores one frame's worth of layouts at a time (`page_turn.js`), at
+most `ANALYSE_SLICE` (4), and
 yields to the page between slices (a `MessageChannel` turn, not a clamped
 timer): the status counts « Scoring the layouts: n of N », and the best so far
 (chart and leaders, not the table nor the other tabs, and nothing behind
