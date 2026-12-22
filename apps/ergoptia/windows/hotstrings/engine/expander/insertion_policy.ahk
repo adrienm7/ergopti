@@ -142,17 +142,17 @@ _InsertionPolicyAppendRun(Steps, Rule, Text, Typable) {
 ; @returns {Array}
 InsertionPolicyPlan(Rule, Parts, Typable := 0) {
 	Steps := []
-	Run := ""
+	Pending := ""
 	Flush() {
-		if (Run != "")
-			_InsertionPolicyAppendRun(Steps, Rule, Run, Typable)
-		Run := ""
+		if (Pending != "")
+			_InsertionPolicyAppendRun(Steps, Rule, Pending, Typable)
+		Pending := ""
 	}
 	for Part in Parts {
 		if Part.Has("text")
-			Run .= StrReplace(StrReplace(Part["text"], "`r`n", "`n"), "`r", "`n")
+			Pending .= StrReplace(StrReplace(Part["text"], "`r`n", "`n"), "`r", "`n")
 		else if Part.Has("line_break")
-			Run .= "`n"
+			Pending .= "`n"
 		else if Part.Has("key") {
 			Flush()
 			Steps.Push(Map("key", Part["key"]))
