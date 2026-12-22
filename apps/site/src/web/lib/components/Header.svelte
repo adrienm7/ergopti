@@ -188,16 +188,6 @@
 							>
 						</a>
 					{/if}
-					<span style="display:inline-block; width:0.15em" aria-hidden="true"></span>
-					<span class="links">
-						<a href="https://github.com/adrienm7/ergopti" target="_blank" aria-label="Repo GitHub">
-							<i class="icon-github" aria-hidden="true" style="transform: scale(0.927536)"></i>
-						</a>
-						<span aria-hidden="true"> – </span>
-						<a href={discordLink} target="_blank" aria-label="Serveur Discord">
-							<i class="icon-discord" aria-hidden="true"></i>
-						</a>
-					</span>
 				</span>
 			</strong>
 			<!-- A tagline, not a paragraph: the wide spacing setting's 2 em under
@@ -227,7 +217,6 @@
 					href={resolve(product.route)}
 					onclick={closeMenu}
 					data-product={product.id}
-					aria-label={'Accéder à la page ' + product.name}
 					aria-current={isCurrent(product.route) ? 'page' : undefined}
 				>
 					<img class="product-icon" src={asset(product.icon)} alt="" width="22" height="22" />
@@ -246,17 +235,25 @@
 			<div id="page-toc-mobile" bind:this={tocMobile}></div>
 			<div class="links">
 				<a href="https://github.com/adrienm7/ergopti" target="_blank">
-					Repo GitHub <i class="icon-github" aria-hidden="true" style="transform: scale(0.927536)"
-					></i>
+					GitHub <i class="icon-github" aria-hidden="true" style="transform: scale(0.927536)"></i>
 				</a>
 				<span aria-hidden="true"> — </span>
 				<a href={discordLink} target="_blank">
-					Serveur Discord
+					Discord
 					<i class="icon-discord" aria-hidden="true"></i>
 				</a>
 			</div>
 		</div>
 	</nav>
+	<!-- After the menu, as on the new pages: the same links in the same order (WCAG 3.2.3). -->
+	<div class="community">
+		<a href="https://github.com/adrienm7/ergopti" target="_blank" aria-label="GitHub">
+			<i class="icon-github" aria-hidden="true"></i>
+		</a>
+		<a href={discordLink} target="_blank" aria-label="Discord">
+			<i class="icon-discord" aria-hidden="true"></i>
+		</a>
+	</div>
 </header>
 <!-- Room for the banner, fixed under the header on narrow screens. -->
 <div style="height: var(--banner-height);"></div>
@@ -307,6 +304,28 @@
 		color: var(--couleur-liens-header);
 		font-size: 1.1rem;
 		text-decoration: none;
+	}
+
+	@layer page {
+		/* On a narrow screen the folded menu holds them. */
+		.community {
+			display: none;
+		}
+
+		.community a {
+			align-items: center;
+			display: flex;
+			justify-content: center;
+			min-block-size: 2.75rem;
+			min-inline-size: 2.75rem;
+		}
+
+		@media (min-width: 80.0625rem) {
+			.community {
+				display: flex;
+				padding-inline-end: var(--marge-bords-menu);
+			}
+		}
 	}
 
 	.links {
