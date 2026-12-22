@@ -27,5 +27,5 @@
 <main id="content" tabindex="-1" data-pagefind-body>
 	{@render children()}
 </main>
-<SiteFooter counted={data.counted} />
+<SiteFooter counted={data.counter !== null} />
 <ReadingSettings />
