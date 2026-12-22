@@ -1654,14 +1654,17 @@ checkPrivacyTriggerControls();
 	function executableTokens(source) {
 		const lines = codeLines(source);
 		const positionAt = sourcePositionLookup(source);
-		return scriptTokens(source, '.ahk').filter((token) => {
+		const executable = [];
+		for (const token of scriptTokens(source, '.ahk')) {
 			if (token.kind === 'string') {
-				token.raw = source.slice(token.start, token.end);
-				return true;
+				executable.push({ ...token, raw: source.slice(token.start, token.end) });
+				continue;
 			}
 			const { line, column } = positionAt(token.start);
-			return lines[line]?.slice(column, column + token.value.length) === token.value;
-		});
+			if (lines[line]?.slice(column, column + token.value.length) === token.value)
+				executable.push(token);
+		}
+		return executable;
 	}
 	assertIndexedSourceQueries(executableTokens);
 

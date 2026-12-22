@@ -50,7 +50,7 @@ const {
 	publishesMenuTemplate
 } = require('../lib/menu-shared-delegation.cjs');
 
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { memoizeBySource, scriptTokens } = require('../lib/script-source.cjs');
 
 const {
 	validateChildTemplates,
@@ -570,6 +570,35 @@ function nativeCaptionBinding(source, extension, root, getter) {
 		assert.equal(nativeCaptionBinding(changed, '.ahk', root, key), false);
 }
 
+// The controls below ask the same questions of the same hundreds of driver
+// files; each file is searched for a section name, and read, once.
+// Room for the complete source of the three drivers and a few altered files.
+const PUBLICATION_SOURCE_BYTES = 64 * 1024 * 1024;
+/** Opens the readers of both languages over one publication analysis. */
+function publicationReaders(readerOf) {
+	const readers = new Map(
+		['.ahk', '.lua'].map((extension) => [
+			extension,
+			memoizeBySource((source) => {
+				const mentioned = new Map();
+				let matches = null;
+				return {
+					mentions(section) {
+						if (!mentioned.has(section)) mentioned.set(section, source.includes(section));
+						return mentioned.get(section);
+					},
+					matches(section) {
+						matches ??= readerOf(source, extension);
+						return matches(section);
+					}
+				};
+			}, PUBLICATION_SOURCE_BYTES)
+		])
+	);
+	return (extension) => readers.get(extension);
+}
+const publicationReader = publicationReaders(menuTemplatePublicationReader);
+
 /** Follows canonical includes only from executable native template roots.
  * Lists and groups supply native children, not implicit section-name edges.
  * Validate each reached declaration before it can excuse an inert identity.
@@ -590,22 +619,16 @@ function reachedInertTemplateRows(nativeSources, extension, definitions, platfor
 				)
 			: null;
 	const constructionRoots = new Set(construction?.presentWhen.length ? construction.sections : []);
-	// The scan owns each reader and refreshes it if a caller changes that source.
-	const publicationReaders = new Map();
-	const publication = (native, section) => {
-		const source = native.src;
-		let reader = publicationReaders.get(native);
-		if (!reader || reader.source !== source) {
-			reader = { source, matches: menuTemplatePublicationReader(source, extension) };
-			publicationReaders.set(native, reader);
-		}
-		return reader.matches(section);
-	};
+	const publication = (native, section) =>
+		publicationReader(extension)(native.src).matches(section);
 	for (const [root, declaration] of Object.entries(definitions)) {
 		if (
 			!Array.isArray(declaration) ||
 			(!constructionRoots.has(root) &&
-				!nativeSources.some((native) => native.src.includes(root) && publication(native, root)))
+				!nativeSources.some(
+					(native) =>
+						publicationReader(extension)(native.src).mentions(root) && publication(native, root)
+				))
 		)
 			continue;
 		const graph = Object.create(null);
@@ -1692,7 +1715,7 @@ for (const [key, list] of Object.entries(manifest)) {
 		'inertTemplateRow',
 		'visible',
 		'nativeCaptionBinding',
-		'menuTemplatePublicationReader',
+		'publicationReader',
 		'publishesMenuTemplate',
 		'return (' + reachedInertTemplateRows.toString() + ');'
 	)(
@@ -1705,7 +1728,7 @@ for (const [key, list] of Object.entries(manifest)) {
 		inertTemplateRow,
 		visible,
 		nativeCaptionBinding,
-		isolated.exports.menuTemplatePublicationReader,
+		publicationReaders(isolated.exports.menuTemplatePublicationReader),
 		isolated.exports.publishesMenuTemplate
 	);
 	const captionSource =

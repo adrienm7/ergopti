@@ -105,37 +105,72 @@ function scan(source, extension) {
 	return tokens;
 }
 
-// The menu guards tokenize the same driver files thousands of times in one
-// process. A bounded cache keeps each scan private: callers edit the tokens
-// they receive (menu-native-startup-binding.cjs adds lineBefore), so every
-// call returns fresh token objects and an edit never reaches another caller.
-const SCAN_CACHE_SOURCE_BYTES = 8 * 1024 * 1024;
-const scanCache = new Map();
-let scanCacheBytes = 0;
+const DEFAULT_SOURCE_BYTES = 8 * 1024 * 1024;
 
-/** Returns the shared scan of one source, computing it at most once while cached. */
-function cachedScan(source, extension) {
-	const mode = extension === '.ahk' ? 'ahk' : 'lua';
-	const entries = scanCache.get(source);
-	if (entries) {
-		// Refresh the entry so the least recently used source is evicted first.
-		scanCache.delete(source);
-		scanCache.set(source, entries);
-		if (entries[mode]) return entries[mode];
-	}
-	const all = scan(source, extension);
-	const scanned = { all, code: all.filter((token) => token.kind !== 'comment') };
-	if (entries) entries[mode] = scanned;
-	else {
-		scanCache.set(source, { [mode]: scanned });
-		scanCacheBytes += source.length;
-		for (const [oldest] of scanCache) {
-			if (scanCacheBytes <= SCAN_CACHE_SOURCE_BYTES || oldest === source) break;
-			scanCache.delete(oldest);
-			scanCacheBytes -= oldest.length;
+/**
+ * Wraps a pure function of one text, so that it runs once per text. The menu
+ * guards read the same driver files, and hundreds of altered copies of them,
+ * thousands of times in one process. The key is the whole text; the least
+ * recently read texts leave first; every caller receives the same frozen value.
+ * @template T
+ * @param {(source: string) => T} compute Function returning frozen data.
+ * @param {number} [bound] Length of the texts remembered, all together.
+ * @returns {(source: string) => T}
+ */
+function memoizeBySource(compute, bound = DEFAULT_SOURCE_BYTES) {
+	const entries = new Map();
+	let held = 0;
+	return (source) => {
+		const known = entries.get(source);
+		if (known) {
+			// Read again: it becomes the last to leave.
+			entries.delete(source);
+			entries.set(source, known);
+			return known.value;
 		}
-	}
-	return scanned;
+		const value = compute(source);
+		entries.set(source, { value });
+		held += source.length;
+		for (const [oldest] of entries) {
+			if (held <= bound || oldest === source) break;
+			entries.delete(oldest);
+			held -= oldest.length;
+		}
+		return value;
+	};
+}
+
+/**
+ * Freezes a tree of plain objects and arrays.
+ * @template T
+ * @param {T} value Root of the tree.
+ * @returns {T} The same root.
+ */
+function deepFreeze(value) {
+	if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value;
+	Object.freeze(value);
+	for (const child of Object.values(value)) deepFreeze(child);
+	return value;
+}
+
+// The menu guards tokenize the same driver files thousands of times in one
+// process. Every caller reads one frozen scan per source: copying each token
+// for each call took most of their time, and an edit throws instead of
+// reaching another caller. One text reads differently in each language.
+const frozenScan = (extension) => (source) => {
+	const all = scan(source, extension);
+	for (const token of all) Object.freeze(token);
+	return Object.freeze({
+		all: Object.freeze(all),
+		code: Object.freeze(all.filter((token) => token.kind !== 'comment'))
+	});
+};
+const ahkScan = memoizeBySource(frozenScan('.ahk'));
+const luaScan = memoizeBySource(frozenScan('.lua'));
+
+/** Returns the shared scan of one source. */
+function cachedScan(source, extension) {
+	return extension === '.ahk' ? ahkScan(source) : luaScan(source);
 }
 
 /** Removes comments without interpreting markers inside strings or other comments. */
@@ -152,15 +187,13 @@ function stripComments(source, extension) {
 	return result + source.slice(previous);
 }
 
-/** Returns code/literal/directive tokens, excluding comments and whitespace. */
+/**
+ * Returns code/literal/directive tokens, excluding comments and whitespace.
+ * The array and its tokens are frozen and shared: a caller that adds to them
+ * builds its own.
+ */
 function scriptTokens(source, extension) {
-	// Every code token has exactly these fields, in this order.
-	return cachedScan(source, extension).code.map(({ kind, value, start, end }) => ({
-		kind,
-		value,
-		start,
-		end
-	}));
+	return cachedScan(source, extension).code;
 }
 
-module.exports = { stripComments, scriptTokens };
+module.exports = { deepFreeze, memoizeBySource, stripComments, scriptTokens };
