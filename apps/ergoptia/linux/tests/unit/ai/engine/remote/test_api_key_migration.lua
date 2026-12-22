@@ -412,3 +412,30 @@ helpers.describe("api_key_migration: an attempt overtaken by a save or a shutdow
 		world.restore()
 	end)
 end)
+
+helpers.describe("api token store: the programs it starts", function()
+	helpers.it("hands a key only to the trusted secret-tool, never to PATH's (api-key-trusted-tool)", function()
+		local SystemCommands = require("core.process.engine.system_commands")
+		local Store = helpers.load_module("ai.engine.settings.api_token_store")
+		local started = {}
+		SystemCommands._set_available(function() return true end)
+		Store._set_backend_for_test(nil)
+		Store._set_async_start_for_test(function(program, args)
+			started[#started + 1] = { program = program, args = args }
+			return {}
+		end)
+		local ok, err = pcall(function()
+			local tool = SystemCommands.path("secret-tool")
+			Store.store_async("cerebras-1", "csk", 1000, function() end)
+			Store.clear_async("secret-service:cerebras-1#1", 1000, function() end)
+			Store.probe_lock_async(1000, function() end)
+			helpers.assert_eq(started[1].program, "/bin/sh", "the key is fed by the system shell")
+			helpers.assert_eq(started[1].args[3], tool, "to the trusted tool")
+			helpers.assert_eq(started[2].program, tool, "which also clears a key")
+			helpers.assert_eq(started[3].program, SystemCommands.path("gdbus"), "the lock is read by the trusted gdbus")
+		end)
+		Store._set_async_start_for_test(nil)
+		SystemCommands._set_available(nil)
+		if not ok then error(err, 0) end
+	end)
+end)
