@@ -81,7 +81,7 @@ async function checkEarlyScript() {
 async function checkCounter() {
 	const { validateConfig } = await seoModule('config.js');
 	const { buildCsp } = await seoModule('csp.js');
-	const { statisticsEndpoint } = await seoModule('statistics.js');
+	const { pageCounter } = await seoModule('statistics.js');
 	const source = require('#site-seo/seo.config.json');
 	const withCode = (code) =>
 		validateConfig(
@@ -90,11 +90,15 @@ async function checkCounter() {
 		);
 
 	const off = withCode('');
-	assert.equal(statisticsEndpoint(off), null);
+	assert.equal(pageCounter(off, ''), null, 'no code, no counter');
 	assert.doesNotMatch(buildCsp(off), /goatcounter/, 'no code, nothing allowed');
 
 	const on = withCode('site');
-	assert.equal(statisticsEndpoint(on), 'https://site.goatcounter.com/count');
+	assert.deepEqual(pageCounter(on, ''), {
+		endpoint: 'https://site.goatcounter.com/count',
+		origin: source.origin
+	});
+	assert.equal(pageCounter(on, '/dev'), null, 'the development site counts nothing');
 	assert.match(buildCsp(on), /connect-src [^;]*https:\/\/site\.goatcounter\.com(?:;| )/);
 	assert.doesNotMatch(buildCsp(on), /script-src [^;]*goatcounter/, 'its script stays our own');
 	for (const code of ['a.b', 'a/b', '"', undefined])
