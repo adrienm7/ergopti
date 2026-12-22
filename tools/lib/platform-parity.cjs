@@ -33,6 +33,7 @@ const path = require('path');
 const { codeLines } = require('./feature-platform-reads.cjs');
 const { driverProductionFiles } = require('./driver-source-owner.cjs');
 const { gitPaths } = require('./git-paths.cjs');
+const { expand } = require('./repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
@@ -370,7 +371,8 @@ function buildTable({ catalogues, sources, parity }) {
 }
 
 /**
- * The owner platform_parity.toml declares for an entry no file spells: its own
+ * The owner platform_parity.toml declares for an entry no file spells (its file
+ * may start with a manifest/paths.json id, `{ergoptia.linux}/…`): its own
  * entry (a trailing * matches a prefix), the generic reader of its section, then
  * the generic reader of its whole catalogue kind.
  * @param {object} parity Parsed platform_parity.toml.
@@ -385,14 +387,19 @@ function declaredOwner(parity, os, entry) {
 		const matches = pattern.endsWith('*')
 			? entry.path.startsWith(pattern.slice(0, -1))
 			: entry.path === pattern;
-		if (matches) return { ...owner, rule: `owners.${os}."${pattern}"` };
+		if (matches) return { ...owner, file: expand(owner.file), rule: `owners.${os}."${pattern}"` };
 	}
 	if (entry.kind === 'feature') {
 		const owner = parity.section_owners?.[os]?.[entry.section];
-		if (owner) return { ...owner, rule: `section_owners.${os}."${entry.section}"` };
+		if (owner)
+			return {
+				...owner,
+				file: expand(owner.file),
+				rule: `section_owners.${os}."${entry.section}"`
+			};
 	}
 	const owner = parity.kind_owners?.[os]?.[entry.kind];
-	if (owner) return { ...owner, rule: `kind_owners.${os}.${entry.kind}` };
+	if (owner) return { ...owner, file: expand(owner.file), rule: `kind_owners.${os}.${entry.kind}` };
 	return null;
 }
 
@@ -490,7 +497,7 @@ function validateTable(table, { parity, locales, readSource }) {
 						: `${table_name}.${os}."${pattern}"`;
 				if (!usedRules.has(rule))
 					errors.push(`platform_parity.toml ${rule} is stale: no unspelled cell uses it`);
-				const source = readSource(declared.file);
+				const source = readSource(expand(declared.file));
 				if (source === null)
 					errors.push(`platform_parity.toml ${rule}: ${declared.file} does not exist`);
 				else if (!declared.token || !codeLines(source).includes(declared.token))

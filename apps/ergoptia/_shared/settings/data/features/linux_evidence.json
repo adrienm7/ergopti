@@ -641,6 +641,7 @@
 		},
 		"shortcut_sequences": {
 			"members": [
+				"shortcuts.sequences.double-shift",
 				"shortcuts.sequence_settings.double_tap_window_ms",
 				"shortcuts.sequence_settings.next_key_timeout_ms",
 				"shortcuts.sequence_settings.leader",
@@ -655,7 +656,7 @@
 			"hardware_proven": "no",
 			"proof_tier": "unit",
 			"intentional": true,
-			"evidence": ["apps/ergoptia/linux/tests/unit/shortcuts/sequences/test_sequences_adapter.lua"]
+			"evidence": ["{ergoptia.linux}/tests/unit/shortcuts/sequences/test_sequences_adapter.lua"]
 		},
 		"typography": {
 			"members": [
