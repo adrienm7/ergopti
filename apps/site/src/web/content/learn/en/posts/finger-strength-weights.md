@@ -27,9 +27,9 @@ pages:
   - lab-compare
   - lab-optimise
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Finger strength weights: whose hands are in the model?'
-  - path: docs/research/layouts/semimak.md
+  - path: packages/layout/layouts/docs/research/semimak.md
     text: Dexterity weights measured on one person carry that person's hands into
 sources:
   - title: Semimak

@@ -37,11 +37,16 @@ local EXPECTED = {
 	"-",
 	"— menu.configuration.header_network —",
 	"menu.debug.proxy_override",
+	"menu.configuration.network_connections",
 	-- The windows' reading choices, captioned with their current value.
 	"-",
 	"— menu.configuration.header_accessibility —",
 	"menu.configuration.reading_font: menu.configuration.reading_font.default",
 	"menu.configuration.reading_spacing: menu.configuration.reading_spacing.default",
+	"menu.configuration.dock_icon_with_windows",
+	"-",
+	"— menu.configuration.header_quit —",
+	"menu.configuration.confirm_quit",
 }
 
 -- The rows that rewrite the configuration, and the action each one runs.
@@ -56,6 +61,8 @@ local LIVE = {
 	["menu.global.clean_unused_keys"] = "clean_unused_keys",
 	["menu.global.config_folder"] = "open_paths",
 	["menu.global.setup_wizard"]  = "show_setup_wizard",
+	["menu.configuration.confirm_quit"] = "toggle_confirm_quit",
+	["menu.configuration.dock_icon_with_windows"] = "toggle_dock_icon",
 }
 
 --- Actions that record which one ran.
@@ -117,8 +124,23 @@ helpers.describe("configuration submenu (macOS): its rows, in order", function()
 				expected[#expected + 1] = action
 			end
 		end
-		helpers.assert_eq(#expected, 5, "all five rows must be drawn and wired")
+		helpers.assert_eq(#expected, 7, "all seven rows must be drawn and wired")
 		helpers.assert_eq(table.concat(fired, ", "), table.concat(expected, ", "))
+	end)
+
+	helpers.it("the network row opens the list of contacted hosts (network-connections-row)", function()
+		local rows = configuration_rows(false, {})
+		local opened, url = hs.urlevent, nil
+		hs.urlevent = setmetatable({ openURL = function(value) url = value; return true end }, { __index = opened })
+		local ok, err = pcall(function()
+			for _, row in ipairs(rows) do
+				if row.title == "menu.configuration.network_connections" then row.fn() end
+			end
+		end)
+		hs.urlevent = opened
+		if not ok then error(err, 0) end
+		helpers.assert_eq(url, require("updater.engine").network_document_url())
+		helpers.assert_true(url:find("/docs/network-connections.md", 1, true) ~= nil, url)
 	end)
 end)
 
@@ -149,7 +171,7 @@ helpers.describe("configuration submenu (macOS): a pause gates what rewrites the
 			end
 		end
 		helpers.assert_eq(gated, 0, "no Configuration row greys while paused")
-		helpers.assert_eq(live, 5, "all live rows must be drawn")
+		helpers.assert_eq(live, 7, "all live rows must be drawn")
 		helpers.assert_eq(#fired, 0, "building the menu must not run any action")
 	end)
 end)
@@ -233,7 +255,8 @@ local function configuration_parent_fixture(body)
 	local callbacks, actions = {}, {}
 	local getter_observer = { calls = 0 }
 	for key, label in pairs({ reset_defaults = "recommended", clear_to_system = "clear", clean_unused_keys = "cleanup",
-		open_paths = "paths_editor", show_setup_wizard = "setup_wizard" }) do
+		open_paths = "paths_editor", show_setup_wizard = "setup_wizard", toggle_confirm_quit = "confirm_quit",
+		toggle_dock_icon = "dock_icon_with_windows" }) do
 		local value = label
 		actions[key] = function() callbacks[#callbacks + 1] = value; return false end
 	end

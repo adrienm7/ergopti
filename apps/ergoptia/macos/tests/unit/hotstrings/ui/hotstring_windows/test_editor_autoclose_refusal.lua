@@ -31,7 +31,7 @@ local helpers = require("tests.helpers")
 local function load_editor(write)
 	local hs_stub = require("tests.stubs.hs")
 	local dispatch
-	local state = { notifications = 0, reloads = 0, deletes = 0 }
+	local state = { notifications = 0, reloads = 0, deletes = 0, scripts = {} }
 	hs_stub.webview.windowMasks = { titled = 1, closable = 2, resizable = 8, miniaturizable = 4 }
 	hs_stub.webview.usercontent.new = function()
 		return { setCallback = function(_, callback) dispatch = callback end }
@@ -52,7 +52,7 @@ local function load_editor(write)
 		force_focus = function() end,
 		show_webview = function()
 			return {
-				evaluateJavaScript = function(self) return self end,
+				evaluateJavaScript = function(self, code) state.scripts[#state.scripts + 1] = code return self end,
 				delete = function() state.deletes = state.deletes + 1 end,
 			}
 		end,
@@ -83,6 +83,31 @@ local DRAFT = { sections_order = { "s" }, sections = { s = { description = "S", 
 -- ======= 2/ Refused Saves Stay Open ===
 -- ======================================
 -- ======================================
+
+helpers.describe("hotstring editor: the statistics copy asked by its page (metrics-backup)", function()
+	helpers.it("(metrics-backup) hands the page the result once the copy is over", function()
+		local saved, answer = package.loaded["metrics.adapters.transfer_host"], nil
+		package.loaded["metrics.adapters.transfer_host"] = { service = function()
+			return { backup = { now = function(on_done) answer = on_done end } }
+		end }
+		local ok, failure = pcall(function()
+			local editor, dispatch, state = load_editor(function() return true end)
+			helpers.assert_true(editor.open("menu"))
+			dispatch({ action = "metrics.backup_now" })
+			helpers.assert_eq(#state.scripts, 0, "nothing is answered before the copy is over")
+			answer({ ok = false, copied = {}, reason = "no-backup-folder" })
+			helpers.assert_eq(#state.scripts, 1)
+			helpers.assert_true(state.scripts[1]:find("window.metricsBackupResult(", 1, true) ~= nil, state.scripts[1])
+			helpers.assert_true(state.scripts[1]:find("no-backup-folder", 1, true) ~= nil, state.scripts[1])
+			editor.close()
+			answer({ ok = true, copied = {} })
+			helpers.assert_eq(#state.scripts, 1, "a closed window is told nothing")
+		end)
+		package.loaded["metrics.adapters.transfer_host"] = saved
+		package.loaded["hotstrings.ui.hotstring_editor"] = nil
+		if not ok then error(failure, 0) end
+	end)
+end)
 
 helpers.describe("hotstring editor: shortcut auto-close keeps a refused draft (mvb-002)", function()
 	for _, case in ipairs({

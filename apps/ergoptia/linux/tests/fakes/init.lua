@@ -483,7 +483,7 @@ function M.storage(opts)
 end
 
 --- A clipboard that remembers what was written to it.
---- @param opts table|nil { available = boolean, initial = string, selection = string, uri_list = string }
+--- @param opts table|nil { available = boolean, initial = string, selection = string, uri_list = string, concealed = boolean }
 --- @return table
 function M.clipboard(opts)
 	opts = opts or {}
@@ -491,20 +491,22 @@ function M.clipboard(opts)
 
 	function fake.is_available() return opts.available ~= false end
 	function fake.read() return fake.contents end
-	-- opts.concealed models a password manager's item (x-kde-passwordManagerHint).
-	function fake.read_for_preview()
-		if opts.concealed == true then return { concealed = true } end
-		if fake.contents == "" then return {} end
-		return { text = fake.contents }
-	end
 	function fake.read_checked()
 		if opts.available == false then return false, "", "clipboard unavailable" end
 		return true, fake.contents, nil
+	end
+	-- A password manager's content (opts.concealed, x-kde-passwordManagerHint) is never handed out.
+	function fake.read_for_display()
+		if opts.available == false then return nil, "unreadable" end
+		if opts.concealed then return nil, "concealed" end
+		if fake.contents == "" then return nil, "empty" end
+		return fake.contents
 	end
 	-- The change counter moves on every write, even of the same text, as the X11
 	-- owner's TIMESTAMP does; unavailable is the Wayland answer.
 	fake.counter = 0
 	function fake.write(text) fake.contents = tostring(text) ; fake.counter = fake.counter + 1 ; return true end
+	fake.write_transient = fake.write
 	-- The transient hint: armed once, as the daemon's boot does.
 	function fake.arm_transient_hint()
 		if fake.transient_armed then error("the transient clipboard hint is already armed", 2) end
@@ -619,6 +621,13 @@ function M.timer_scheduler()
 			handle.fired = true
 		end
 		return true
+	end
+	function fake.next_after_ms(longest)
+		local soonest = longest
+		for _, handle in pairs(fake.pending) do
+			if not handle.repeating then soonest = math.min(soonest, math.max(0, handle.at - fake.now) * 1000) end
+		end
+		return soonest
 	end
 	function fake.cancelAll()
 		for _, handle in pairs(fake.pending) do

@@ -307,6 +307,9 @@ _RegisterExtPackTriggers(Path, Label, IndexTarget, SetTarget, SelectedSection :=
 			; the row would show its braces.
 			if HS_EntryLineTemplate(Line)
 				continue
+			; An entry turned off never fires, so it has no preview either.
+			if HS_EntryLineDisabled(Line)
+				continue
 			Trigger := UnescapeTomlString(Match[1])
 			Output := UnescapeTomlString(Match[2])
 			IsCaseSensitive := (Match[3] == "true")

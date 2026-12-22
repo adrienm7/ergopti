@@ -28,6 +28,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { parse: parseToml } = require('smol-toml');
 const AppDirs = require('./lib/app-dirs.cjs');
 const {
 	benchmarkFixturePaths,
@@ -39,6 +40,9 @@ const {
 	STARTUP_SCRATCH_REMOVAL
 } = require('./lib/ahk-startup-fixture.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const Keystroke = require('../dev/bench-ahk-keystroke.cjs');
+const Compare = require('../dev/bench-ahk-compare.cjs');
+const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
 
 const fixture = path.join('C:', 'private', 'fixture');
 const { pathsFile, logDir } = benchmarkFixturePaths(fixture);
@@ -54,6 +58,20 @@ assert.equal(
 	'the logs folder is the one the driver writes below %LOCALAPPDATA%'
 );
 assert.notEqual(path.dirname(pathsFile), fixture, 'paths.toml is inside the application folder');
+
+// The set of Mac-only modifiers words one warning: two TOML files were read for it
+// at every start. The loader reads it at the first question
+// (tests/unit/keyboard/engine/tap_hold/test_shared_file.ahk asks one).
+const tapHoldLoader = fs.readFileSync(
+	repoPaths.abs('ergoptia.windows', 'tap_hold', 'engine', 'loader.ahk'),
+	'utf8'
+);
+assert.match(tapHoldLoader, /^_TapHoldReadMacOnlyModifiers\(\) \{/m, 'the reader exists');
+assert.doesNotMatch(
+	tapHoldLoader,
+	/^global .*_TapHoldReadMacOnlyModifiers\(/m,
+	'no start reads the Mac-only modifiers'
+);
 console.log('[OK] startup benchmark fixture paths follow app_dirs.toml.');
 
 // perf-bench-warm-caches-2026-11-17: the cold first boot of a private copy is
@@ -105,3 +123,103 @@ try {
 	fs.rmSync(container, STARTUP_SCRATCH_REMOVAL);
 }
 console.log('[OK] the private startup copy links every tree the driver reads.');
+
+// The keystroke benchmark measures a driver with its features on: a switch the
+// template renames would silently leave it measuring an idle one.
+const template = fs.readFileSync(
+	path.join(
+		repoPaths.REPO_ROOT,
+		repoPaths.rel('ergoptia.windows'),
+		'_generated/config_template.toml'
+	),
+	'utf8'
+);
+const benched = parseToml(Keystroke.benchmarkConfig(template));
+assert.equal(benched.metrics.enabled, true, 'the metrics capture is on');
+assert.ok(
+	Object.values(benched.category_enabled).every((value) => value === true),
+	'every feature category is on'
+);
+const families = Object.values(benched.hotstrings).filter(
+	(group) => group && typeof group === 'object' && !Array.isArray(group)
+);
+const sections = families.flatMap((group) =>
+	Object.values(group).filter(
+		(section) => section && typeof section === 'object' && 'enabled' in section
+	)
+);
+assert.ok(sections.length > 20, 'the template declares the hotstring sections');
+assert.ok(
+	sections.every((section) => section.enabled === true),
+	'every hotstring section is on'
+);
+assert.notEqual(benched.llm.enabled, true, 'the AI stays off: it would start a model server');
+assert.deepEqual(Keystroke.parseArgs([]), { rounds: 4, wine: false });
+assert.deepEqual(Keystroke.parseArgs(['--rounds=2', '--wine']), { rounds: 2, wine: true });
+assert.throws(() => Keystroke.parseArgs(['--rounds=0']), /--rounds/);
+assert.throws(() => Keystroke.parseArgs(['--fast']), /Usage/);
+assert.equal(Keystroke.interpreterPath('/tmp/a b/x', true), 'Z:\\tmp\\a b\\x');
+console.log('[OK] the keystroke benchmark turns on what a keystroke crosses, and only that.');
+
+// The parse benchmark's merged script holds what AutoHotkey would load: each file
+// once, in place, from the folder its own includes selected.
+const graph = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-include-merge-'));
+try {
+	const write = (name, text) => {
+		fs.mkdirSync(path.dirname(path.join(graph, name)), { recursive: true });
+		fs.writeFileSync(path.join(graph, name), text);
+	};
+	write(
+		'main.ahk',
+		'\uFEFFa := 1\n#Include lib/one.ahk ; why\n#Include lib/one.ahk\n#Include *i absent.ahk\n#Include lib\n#Include two.ahk\nz := ";"\n'
+	);
+	write('lib/one.ahk', '; note\n#Include %A_LineFile%\\..\\deep\\three.ahk\none := 1 ; kept\n');
+	write('lib/two.ahk', '/*\nblock\n*/\n#Include %A_ScriptDir%/lib/deep/three.ahk\ntwo := 2\n');
+	write('lib/deep/three.ahk', 'three := 3\n');
+	const code = mergeIncludes(path.join(graph, 'main.ahk'), { strip: true });
+	assert.equal(code.files, 4);
+	assert.equal(code.text, '\uFEFFa := 1\nthree := 3\none := 1 ; kept\ntwo := 2\nz := ";"');
+	assert.match(mergeIncludes(path.join(graph, 'main.ahk')).text, /; note\n[^]*block/);
+	write('broken.ahk', '#Include nowhere.ahk\n');
+	assert.throws(() => mergeIncludes(path.join(graph, 'broken.ahk')), /missing/);
+} finally {
+	fs.rmSync(graph, { recursive: true, force: true });
+}
+console.log('[OK] the merged script holds each included file once, in its place.');
+
+// Two versions are compared from what their benchmarks print: the measured boots
+// only, and never a figure one side lacks taken for a gain.
+const boot = (warmup) =>
+	JSON.stringify({
+		warmup,
+		timing: [
+			'x [INFO] [BootProfile] Pre-logger initialization (including script parse + load): ~900 ms.',
+			'x [INFO] [BootProfile] Prefix watcher started: +47 ms (total 250 ms).',
+			'x [INFO] [BootProfile] Boot complete in 1300 ms (since process start).'
+		]
+	});
+const figures = Compare.readFigures(
+	['noise', boot(true), boot(false), '{"callback":"whole_key","median_us":400,"p99_us":700}'].join(
+		'\n'
+	)
+);
+assert.deepEqual(figures, [
+	['boot to first key ms', 1150],
+	['boot to ready ms', 1300],
+	['whole_key median us', 400],
+	['whole_key p99 us', 700]
+]);
+assert.deepEqual(
+	Compare.comparisonLines(
+		new Map([['a', [100, 300, 200]]]),
+		new Map([
+			['a', [150, 150]],
+			['b', [1]]
+		])
+	),
+	['a: 200.0 -> 150.0 (-25 %, n=2)', 'b: 1.0 (not in the baseline)']
+);
+assert.equal(Compare.parseArgs(['x', '--rounds=2']).rounds, 2);
+assert.throws(() => Compare.parseArgs([]), /Usage/);
+assert.throws(() => Compare.parseArgs(['x', '--rounds=0']), /Usage/);
+console.log('[OK] two versions are compared by the medians of their measured boots.');

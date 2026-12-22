@@ -565,8 +565,10 @@ local function build_hotstrings_rows(ctx, menu_mods)
 		-- « Je tape aussi en » and « Ne plus jamais corriger » (_shared/hotstrings/engine/language_menu.lua)
 		["hotstring_typed_languages"]     = function() return require("hotstrings.ui.menu.language_rows").typed_languages(ctx) end,
 		["hotstring_disabled_entries"]    = function() return require("hotstrings.ui.menu.language_rows").disabled_entries(ctx) end,
-		-- « Applications sans hotstrings » (hotstrings.disabled_apps)
+		-- « Applications sans hotstrings » (hotstrings.disabled_apps) and
+		-- « Applications limitées aux hotstrings personnels » (hotstrings.personal_only_apps)
 		["hotstring_disabled_apps"]       = function() return require("hotstrings.ui.menu.language_rows").disabled_apps(ctx) end,
+		["hotstring_personal_only_apps"]  = function() return require("hotstrings.ui.menu.language_rows").personal_only_apps(ctx) end,
 		-- « Langues du dictionnaire » and « Désactiver dans … » (_shared/dictionary/engine/menu_rows.lua)
 		["hotstring_dictionary_languages"] = function() return require("dictionary.menu_rows").languages(ctx) end,
 		["hotstring_categories_standard"] = function() return std_groups end,
@@ -587,6 +589,9 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	local group_builders = {
 		-- « Dictionnaire »: its two switches and its list row (dictionary/menu_rows.lua)
 		["hotstrings_dictionary"] = function() return require("dictionary.menu_rows").group(ctx, ManifestMenu) end,
+		["hotstrings_typography"] = function()
+			return require("hotstrings.ui.menu.typography_rows").group(ctx, ManifestMenu)
+		end,
 		["hotstrings_params"] = function(c)
 			local built = type(menu_mods.hotstrings.build_management) == "function"
 				and Logger.build(LOG, "hotstrings.build_management", menu_mods.hotstrings.build_management, c)
@@ -803,12 +808,24 @@ function M.generate(ctx, menu_mods, actions)
 				[require("settings.engine.keys").COMMAND.SETUP_WIZARD]        = actions.show_setup_wizard,
 				-- Self-contained: the shared edit flow reads and writes its own setting.
 				[require("settings.engine.keys").COMMAND.PROXY_OVERRIDE]      = function() require("core.network.proxy_override").run() end,
+				[require("settings.engine.keys").COMMAND.NETWORK_CONNECTIONS] = function()
+					return require("updater.adapters.update_launcher").open_page(require("updater.engine").network_document_url())
+				end,
+				[require("settings.engine.keys").LEAF.CONFIRM_QUIT]           = actions.toggle_confirm_quit,
+				[require("settings.engine.keys").LEAF.DOCK_ICON_WITH_WINDOWS] = actions.toggle_dock_icon,
 			}
 			-- Each macOS privacy grant with its live status and the drag panel.
 			cfg_ctx.commands[require("settings.engine.keys").COMMAND.PERMISSIONS_ASSISTANT] = function()
 				return require("onboarding.ui.permission_dialog.assistant").open()
 			end
-			cfg_ctx.state_getters = {}
+			cfg_ctx.state_getters = {
+				confirm_quit_enabled = function()
+					return require("core.lifecycle.engine.shutdown.quit_confirmation").get()
+				end,
+				dock_icon_with_windows_enabled = function()
+					return require("core.ui.engine.dock_icon").get()
+				end,
+			}
 			for key, value in pairs(ctx.state_getters or {}) do cfg_ctx.state_getters[key] = value end
 			-- The reading choices of the windows: each row's command and its tick
 			-- come from the choice's shared owner (core/ui/engine/webview/reading_preferences.lua).

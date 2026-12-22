@@ -13,6 +13,10 @@
 			"verdict": "self_explained",
 			"why": "its values are durations"
 		},
+		"about_update_mode_menu.update_mode": {
+			"verdict": "self_explained",
+			"why": "its two values say what happens when a new version comes out"
+		},
 		"agent_linux_system_backend_record.agent_system_backend": {
 			"verdict": "self_explained",
 			"why": "its label is the backend’s own name"
@@ -28,6 +32,14 @@
 		"caps_word_auto_off_group.caps_word_idle_timeout": {
 			"verdict": "self_explained",
 			"why": "its values are durations"
+		},
+		"configuration_menu.dock_icon_with_windows": {
+			"verdict": "self_explained",
+			"why": "says what shows, where and when"
+		},
+		"configuration_menu.confirm_quit": {
+			"verdict": "self_explained",
+			"why": "says what is asked and when, under the « Quitting » header"
 		},
 		"configuration_menu.reading_font": {
 			"verdict": "self_explained",
@@ -190,6 +202,10 @@
 		"hotstrings_params_group.repeat_key": {
 			"verdict": "self_explained",
 			"why": "says what the key does"
+		},
+		"hotstrings_params_group.reminder_mode": {
+			"verdict": "self_explained",
+			"why": "says when it speaks; each value says what then happens, the strict one that the text is erased"
 		},
 		"hotstrings_params_group.shortcut_resets_word": {
 			"verdict": "self_explained",

@@ -1,33 +1,31 @@
 # Making a cloud container match CI
 
-A cloud container starts as root, with an unpinned Node and often no Lua or
-PowerShell. `verify-change` and `npm run test:js` refuse such a host
-(`tools/test/lib/host-toolchain.cjs`); fix the host instead of reading its
-reds. This recipe worked on 2026-12-21 (Ubuntu 24.04 image).
+A cloud container starts as root, with an unpinned Node and often no Lua,
+PowerShell or Wine. `verify-change` and `npm run test:js` refuse such a host
+(`tools/test/lib/host-toolchain.cjs`), and without Wine the Windows driver's
+suite is deferred. One script installs everything, about 30 s on an Ubuntu
+24.04 image; run it again after a container is recycled, it skips what is there:
 
 ```bash
-# Node exactly as pinned
-v="$(cat .node-version)"
-curl -fsSLO "https://nodejs.org/dist/v${v}/node-v${v}-linux-x64.tar.xz"
-tar -xJf "node-v${v}-linux-x64.tar.xz" -C /opt
-
-# Lua 5.4 as `lua`, LuaJIT for the Linux lane, PowerShell 7
-apt-get install -y lua5.4 luajit
-ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
-# pwsh: the linux-x64 tarball of a PowerShell 7 release, linked as /usr/local/bin/pwsh
-
-# Ruff exactly as pinned by the formatter
-python3 -m venv /opt/rv && /opt/rv/bin/pip install ruff==0.15.8
-
-# A normal user that owns the checkout, with USER and LOGNAME set
-useradd -m -s /bin/bash dev
-chown -R dev:dev "$PWD"
+sudo bash tools/dev/install-cloud-host.sh
 ```
 
-Run every gate and every commit as that user, with the pinned Node and Ruff
-first on `PATH`, `USER`/`LOGNAME`/`HOME` set, and the proxy variables and CA
-bundle passed through (`NODE_EXTRA_CA_CERTS`). Then `npm ci` (never
-`--ignore-scripts`: it skips the hooks), check `git config core.hooksPath`
-prints `.husky`, and set the repository-local identity from skill
+It installs the pinned Node, Lua 5.4 as `lua`, LuaJIT with luv, PowerShell,
+the pinned Ruff, Go, makensis 3.10 (Ubuntu 24.04's own 3.09 writes another
+installer stub than CI's), `secret-tool`, and Wine with the pinned AutoHotkey.
+Each download is checked against a sha256; the versions no other file owns are
+in `tools/dev/cloud-host-pins.json`.
+
+It also creates the normal user `runner` that owns the checkout (`--user` names
+another one). Never call that user `dev`: the drivers redact the account name
+from their logs, which erases every « dev » channel name and turns gates red.
+
+Run every gate and every commit as that user, with the command the script prints
+at the end: it puts `/usr/local/bin` first on `PATH`, sets `USER`, `LOGNAME`,
+`HOME` and `XDG_RUNTIME_DIR`, and sources `gate-user.env`. That file points curl,
+npm, pip and Git at a readable copy of the container's certificate bundle, which
+root's private home otherwise hides from them. Keep the proxy variables. Then `npm ci`
+(never `--ignore-scripts`: it skips the hooks), `npm run doctor`, which names
+what is still missing, and the repository-local identity from skill
 `commit-and-push`. Root's own Git identity is the harness's, so never commit
 as root.

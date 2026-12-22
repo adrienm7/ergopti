@@ -14,6 +14,48 @@
 
 local M = {}
 
+--- The other results of an entry and their mode, through the reader and the editor model.
+--- @param helpers table The driver's test helpers.
+--- @param Personal table The editor model module.
+--- @param entries_of function (source) -> the parsed entries, by trigger.
+--- @param SOURCE string A personal file with a plain and a template row.
+local function several_results_case(helpers, Personal, entries_of, SOURCE)
+	helpers.it("(template-entry) several results and their mode survive the reader and the editor model", function()
+		local row = "\"hi\" = { output = \"Hello\", is_word = true, auto_expand = false, is_case_sensitive = false, "
+			.. "final_result = false, template = true, alternatives = [\"Hi {clipboard}\", \"Hey, \\\"you\\\"\"], pick = \"random\" }"
+		local source = SOURCE .. row .. "\n"
+		local read = entries_of(source)
+		helpers.assert_eq(table.concat(read.hi.alternatives, "|"), "Hi {clipboard}|Hey, \"you\"", "the results are read in order")
+		helpers.assert_eq(read.hi.pick, "random", "the mode is read")
+		helpers.assert_nil(read.sheet.alternatives, "a plain template entry carries no list")
+		helpers.assert_nil(read.plain.pick, "a plain entry carries no mode")
+		local function saved(alternatives, pick, template)
+			local model = { sections_order = { "words" }, sections = { words = { description = "Words", entries = {
+				read.plain, read.sheet, { trigger = "hi", output = "Hello", is_word = true, auto_expand = false,
+					is_case_sensitive = false, final_result = false, template = template ~= false,
+					alternatives = alternatives, pick = pick } } } } }
+			return Personal.prepare({ status = "ok", content = source }, model, function(text, is_template)
+				return is_template and (text:gsub("\n", "{enter}")) or text
+			end)
+		end
+		local untouched = assert(saved({ "Hi {clipboard}", "Hey, \"you\"" }, "random"))
+		helpers.assert_true(untouched:find(row, 1, true) ~= nil, "an untouched row keeps its bytes")
+		local edited = entries_of(assert(saved({ "Hey, \"you\"", "Two\nlines" }, "choose"))).hi
+		helpers.assert_eq(table.concat(edited.alternatives, "|"), "Hey, \"you\"|Two{enter}lines", "reordered, a line break as its token")
+		helpers.assert_eq(edited.pick, "choose", "the mode changed")
+		local single = assert(saved(nil, nil))
+		helpers.assert_nil(single:find("alternatives", 1, true), "removing the other results drops the list")
+		helpers.assert_nil(single:find("pick", 1, true), "and the mode")
+		helpers.assert_nil(assert(saved({}, nil)):find("alternatives", 1, true), "an empty list is no list")
+		for _, broken in ipairs({ { alternatives = { 1 } }, { alternatives = { "a", { "b" } } }, { alternatives = { x = "a" } },
+			{ alternatives = { "a" }, pick = { "random" } } }) do
+			local candidate, refusal = saved(broken.alternatives, broken.pick)
+			helpers.assert_nil(candidate, "a list that holds anything but texts is not saved")
+			helpers.assert_eq(refusal, "invalid-personal-row")
+		end
+	end)
+end
+
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
 --- @param registry_path string Absolute path of template_variables.json.
@@ -77,6 +119,8 @@ function M.register(helpers, registry_path)
 			helpers.assert_nil(invalid, "a non-boolean flag is refused")
 			helpers.assert_eq(invalid_refusal, "invalid-personal-row")
 		end)
+
+		several_results_case(helpers, Personal, entries_of, SOURCE)
 
 		helpers.it("(template-entry) admission leaves a plain entry untouched and compiles a template entry", function()
 			local plain = Entry.admit(engine, { trigger = "a", output = "{x} literal" }, { os = "linux", executor = false })

@@ -133,6 +133,21 @@ helpers.describe("window toggle (macOS)", function()
 		helpers.assert_eq(ok, false, "registering an unknown page raises")
 	end)
 
+	helpers.it("runs a page's own shortcut, and still toggles when there is none or it raises", function()
+		with_page("hotstring_editor", function(state)
+			helpers.assert_true(WindowToggle.press("hotstring_editor"))
+			helpers.assert_eq(state.opened, 1, "without a shortcut the press toggles")
+			state.view = nil
+			WindowToggle.set_shortcut("hotstring_editor", function() return true end)
+			helpers.assert_true(WindowToggle.press("hotstring_editor"))
+			helpers.assert_eq(state.opened, 1, "the shortcut decides whether to toggle")
+			WindowToggle.set_shortcut("hotstring_editor", function() error("no selection reader") end)
+			helpers.assert_true(WindowToggle.press("hotstring_editor"))
+			helpers.assert_eq(state.opened, 2, "a failing shortcut still opens the window")
+		end)
+		helpers.assert_eq(pcall(WindowToggle.set_shortcut, "no_such_page", function() end), false)
+	end)
+
 	helpers.it("every page module exposes its window and close hooks", function()
 		for page, spec in pairs(WindowToggle.PAGES) do
 			-- Resolved by module name, as require would, so a move keeps the check;
@@ -180,7 +195,7 @@ helpers.describe("window actions reach the toggle (macOS)", function()
 		local count = 0
 		local previous = package.loaded["core.ui.ui.window_toggle"]
 		local toggled
-		package.loaded["core.ui.ui.window_toggle"] = { toggle = function(page) toggled = page; return true end }
+		package.loaded["core.ui.ui.window_toggle"] = { press = function(page) toggled = page; return true end }
 		local ok, err = pcall(function()
 			for action_id, page in pairs(Actions.WINDOW_ACTIONS) do
 				count = count + 1

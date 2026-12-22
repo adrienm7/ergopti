@@ -9,7 +9,7 @@ or removed. None of them needs the maintainer to confirm it.
 ## Not checked against a live source
 
 - bepo.fr did not answer: its quotes and `accessed` dates are unchanged. The
-  Thomas Tempé share of é rests on `docs/research/layouts/bepo.md`.
+  Thomas Tempé share of é rests on `packages/layout/layouts/docs/research/bepo.md`.
 - The 1878 Sholes patent scan, the IJHCI Engram article and keysolve's source
   were not opened.
 - ISO/IEC 9995 key B00, ANSI-INCITS 154-1988, JIS X 6002-1980, the typewriter

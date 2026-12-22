@@ -26,6 +26,11 @@ M.HOST = "core/ui/ui/dialog_host.lua"
 --- Exit status of the host when the user cancels or closes the dialog.
 M.EXIT_CANCELLED = 1
 
+--- How long a dialog the daemon does not wait for may stay open: a day, after
+--- which one the user left behind is closed and read as cancelled. The child needs
+--- a deadline (core/process/adapters/shell_runner.lua run_async).
+M.UNATTENDED_DIALOG_TIMEOUT_MS = 24 * 60 * 60 * 1000
+
 --- Exit status of the host when GTK 3 or a display is missing.
 M.EXIT_UNAVAILABLE = 69
 

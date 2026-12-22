@@ -1,5 +1,5 @@
 {
-	"description": "Golden vectors for the « Share » action of the hotstring palette: the one line of a personal hotstrings file a hotstring is shared as. Replayed by the macOS and Linux suites (_shared/tests/lua/hotstrings/palette_session_contract.lua) and the Windows suite (tests/unit/hotstrings/ui/test_hotstring_palette.ahk).",
+	"description": "Golden vectors for the « Share » action of the hotstring palette: the one line of a personal hotstrings file a hotstring is shared as. Replayed by the macOS and Linux suites (_shared/tests/lua/hotstrings/editor/palette_session_contract.lua) and the Windows suite (tests/unit/hotstrings/ui/test_hotstring_palette.ahk).",
 	"rule": "The line is \"<trigger>\" = { output = \"<output>\" }, both bodies escaped as TOML basic strings: a quote and a backslash take a backslash, a line break is \\n and a tab \\t; every other character is kept as written.",
 	"vectors": [
 		{

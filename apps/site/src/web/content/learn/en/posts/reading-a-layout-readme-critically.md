@@ -26,7 +26,7 @@ pages:
   - lab-compare
   - ergopti-benchmarks
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: '## 17. Reading a layout README critically'
 sources:
   - title: Colemak home page

@@ -268,3 +268,94 @@ _PTT_EditorBridgeCarriesFlag() {
 }
 Test("personal-template: the editor bridge sends the flag back to the page (personal-template)",
 	_PTT_EditorBridgeCarriesFlag)
+
+_PTT_Several(Extra) {
+	return '"hi" = { output = "Hello", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false' . Extra . ' }'
+}
+
+_PTT_SeveralResultsLoad() {
+	global _HOTSTRING_ENTRY_PATTERN
+	Row := _PTT_Several(', template = true, alternatives = ["Hi {clipboard}", "Hey, \"you\" ]"], pick = "random"')
+	AssertTrue(RegExMatch(Row, _HOTSTRING_ENTRY_PATTERN) > 0, "the entry pattern recognises both keys")
+	Options := Map()
+	AssertTrue(HS_EntryApplyAction(Row, Options, "test"), "the loader admits several results")
+	AssertEqual(3, Options["Template"]["results"].Length, "all three are compiled")
+	AssertEqual("random", Options["Template"]["pick"], "with their mode")
+	for Refused in [
+		[', alternatives = ["Hi"]', "alternatives_without_template"],
+		[', template = false, pick = "random"', "alternatives_without_template"],
+		[', template = true, alternatives = []', "bad_alternatives"],
+		[', template = true, alternatives = ["Hello"]', "bad_alternatives"],
+		[', template = true, alternatives = ["Hi"], pick = "first"', "bad_pick"],
+		[', template = true, alternatives = ["Hi"], pick = ""', "bad_pick"],
+		[', template = true, alternatives = ["{nope}"]', "unknown_variable"],
+	] {
+		Broken := _PTT_Several(Refused[1])
+		AssertTrue(RegExMatch(Broken, _HOTSTRING_ENTRY_PATTERN) > 0, "seen as an entry: " . Refused[1])
+		AssertFalse(HS_EntryApplyAction(Broken, Map(), "test"), "refused: " . Refused[1])
+		HS_EntryLineAdmitTemplate(Broken, &Refusal)
+		AssertEqual(Refused[2], Refusal["reason"], Refused[1])
+	}
+	Spelled := '"hi" = { output = "pick = one", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false }'
+	AssertFalse(HS_EntryLineTemplate(Spelled), "a key spelled inside the output is no key")
+	AssertEqual(0, RegExMatch(_PTT_Several(', template = true, alternatives = [1]'), _HOTSTRING_ENTRY_PATTERN),
+		"a list of anything but texts is no entry")
+}
+Test("personal-template: the loader reads several results and refuses a broken list (personal-template)",
+	_PTT_SeveralResultsLoad)
+
+_PTT_SeveralResultsRoundTrip() {
+	global ScriptInformation, _ReadPersonalTomlCache
+	Path := A_Temp . "\ergopti_template_results_" . A_ScriptHwnd . "_" . A_TickCount . ".toml"
+	OldPath := ScriptInformation["PersonalTomlPath"], OldCache := _ReadPersonalTomlCache
+	Row := _PTT_Several(', template = true, alternatives = ["Hi {clipboard}", "Hey, \"you\""], pick = "random"')
+	OtherRow := '"zz" = { output = "plain", is_word = false, auto_expand = true'
+		. ', is_case_sensitive = false, final_result = false }'
+	try {
+		try FileDelete(Path)
+		ScriptInformation["PersonalTomlPath"] := Path
+		_ReadPersonalTomlCache := false
+		AssertTrue(FSWriteDurable(Path, "[[words]]`n" . Row . "`n" . OtherRow . "`n"))
+		Data := ReadPersonalToml(true)
+		Entry := Data["sections"]["words"]["entries"][1]
+		AssertEqual("Hi {clipboard}", Entry["alternatives"][1], "the results are read in order")
+		AssertEqual("random", Entry["pick"], "with the mode")
+		Js := _HsEdWeb_InitDataJs()
+		AssertContains(Js, ',alternatives:["Hi {clipboard}","Hey, \"you\""],pick:"random"')
+
+		Data["sections"]["words"]["entries"][2]["output"] := "changed"
+		AssertTrue(WritePersonalToml(Data), "an edit of the other row is published")
+		AssertContains(FSReadUtf8Exact(Path), Row . "`n")
+
+		Data := ReadPersonalToml(true)
+		Entry := Data["sections"]["words"]["entries"][1]
+		Entry["alternatives"] := ['Hey, "you"', "Two`nlines"]
+		Entry["pick"] := "choose"
+		AssertTrue(WritePersonalToml(Data), "reordered results are published")
+		AssertContains(FSReadUtf8Exact(Path),
+			', template = true, alternatives = ["Hey, \"you\"", "Two{enter}lines"], pick = "choose" }')
+
+		Data := ReadPersonalToml(true)
+		Entry := Data["sections"]["words"]["entries"][1]
+		Entry["alternatives"] := []
+		Entry.Delete("pick")
+		AssertTrue(WritePersonalToml(Data), "removing the other results is published")
+		Saved := FSReadUtf8Exact(Path)
+		AssertFalse(InStr(Saved, "alternatives") > 0, "an empty list is no list")
+		AssertFalse(InStr(Saved, "pick") > 0, "and the mode goes with it")
+
+		Order := _PersonalTomlCanonicalSectionOrder(Data, &Detail)
+		Entry["alternatives"] := ["a", 1]
+		AssertFalse(_PersonalTomlModelFieldsAreValid(Data, Order, &Detail), "a list of anything but texts is refused")
+		AssertContains(Detail, "invalid-personal-row")
+	} finally {
+		try FileDelete(Path)
+		_PersonalTomlInvalidateCaches(Path)
+		ScriptInformation["PersonalTomlPath"] := OldPath
+		_ReadPersonalTomlCache := OldCache
+	}
+}
+Test("personal-template: several results round-trip and an edit keeps their order (personal-template)",
+	_PTT_SeveralResultsRoundTrip)

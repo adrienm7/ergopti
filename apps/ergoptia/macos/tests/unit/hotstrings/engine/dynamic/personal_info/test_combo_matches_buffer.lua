@@ -107,6 +107,28 @@ helpers.describe("personal_info: a pending @-combo the buffer no longer shows mu
 			.. "gets the character they typed")
 	end)
 
+	helpers.it("(hotstrings-disabled-apps-dynamic) an application without hotstrings expands no tag", function()
+		local interceptor, rec = boot()
+		local Filter = require("hotstrings.engine.expander.language_filter")
+		local function type_tag()
+			interceptor(key("@"), "")
+			interceptor(key("e"), "@")
+			return interceptor(key(TRIGGER), "@e")
+		end
+		Filter.publish({ disabled_apps = { "com.apple.Terminal" }, personal_only_apps = { "com.microsoft.VSCode" } })
+		local ok, err = pcall(function()
+			Filter.set_front("com.apple.Terminal")
+			helpers.assert_eq(type_tag(), nil, "the keys reach the terminal")
+			helpers.assert_eq(#rec.injects, 0)
+			Filter.set_front("com.microsoft.VSCode")
+			helpers.assert_eq(type_tag(), "consume", "the user's own tag fires where only personal ones run")
+			helpers.assert_eq(#rec.injects, 1)
+		end)
+		Filter.set_front(nil)
+		Filter.publish({})
+		if not ok then error(err, 0) end
+	end)
+
 	helpers.it("still expands normally when the buffer does show the combo", function()
 		local interceptor, rec = boot()
 

@@ -19,11 +19,12 @@ local LAYOUT = {
 }
 
 --- Loads the injector over a recording channel and a recording pause.
---- @return table injector, table pauses
-local function load()
+--- @param caps_locked boolean|nil True when CapsLock is on.
+--- @return table injector, table pauses, table channel
+local function load(caps_locked)
 	package.loaded["layouts.adapters.xkb_capture"] = nil
 	local Capture = require("layouts.adapters.xkb_capture")
-	Capture.caps_locked = function() return false end
+	Capture.caps_locked = function() return caps_locked == true end
 	local layout = helpers.load_module("layouts.adapters.keyboard_layout")
 	layout._set_table_for_test(LAYOUT)
 	local channel = { emitted = {} }
@@ -38,7 +39,7 @@ local function load()
 	injector._set_uinput(channel)
 	local pauses = {}
 	injector._set_nanosleep_for_test(function(seconds) pauses[#pauses + 1] = seconds end)
-	return injector, pauses
+	return injector, pauses, channel
 end
 
 local function done()
@@ -85,6 +86,36 @@ helpers.describe("injector: the erase pause follows the pacing port", function()
 		injector.set_erase_pacing(function() return true end)
 		helpers.assert_true(injector.inject(0, "Bo").ok)
 		helpers.assert_eq(#pauses, 0)
+		done()
+	end)
+
+	helpers.it("(erase-single-field-check) asks for the field once between the erase and the text", function()
+		local injector, _, channel = load()
+		local backspace = require("platform.input.evdev_codes").KEY_BACKSPACE
+		local after_erase = 0
+		local result = injector.inject(2, "Bo", false, nil, {
+			current = function()
+				local last = channel.emitted[#channel.emitted]
+				if last and last.code == backspace and last.value == 0 and #channel.emitted == 4 then
+					after_erase = after_erase + 1
+				end
+				return true
+			end,
+			cached = function() return true end,
+		})
+		helpers.assert_true(result.ok)
+		helpers.assert_eq(after_erase, 1, "reading the field costs about a millisecond, so one read admits the text")
+		done()
+	end)
+
+	helpers.it("(erase-single-field-check) touches no key of a field that replaced the erased one", function()
+		local injector, _, channel = load(true)
+		local result = injector.inject(2, "Bo", false, nil, {
+			current = function() return #channel.emitted < 4 end,
+			cached = function() return true end,
+		})
+		helpers.assert_eq(result.ok, false)
+		helpers.assert_eq(#channel.emitted, 4, "two Backspaces, then neither the CapsLock release nor a letter")
 		done()
 	end)
 

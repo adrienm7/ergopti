@@ -108,7 +108,8 @@ do
 	local function run(with_engine)
 		local kh = helpers.load_module("platform.input.keyboard_hook")
 		if with_engine then
-			kh.set_remapper(Engine.new({ keys = keys, tap_min_ms = 0, one_shot_timeout_ms = 2000 }), function() end)
+			kh.set_remapper(Engine.new({ keys = keys, tap_min_ms = 0, lone_tap_max_ms = 0, one_shot_timeout_ms = 2000 }),
+				function() end)
 		end
 		local emitted = 0
 		collectgarbage("collect"); collectgarbage("stop")

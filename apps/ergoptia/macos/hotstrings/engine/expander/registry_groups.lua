@@ -55,6 +55,13 @@ function M.note_registry_mutation(kind)
 	_publication_epoch = _publication_epoch + 1
 end
 
+--- The token of the live corpus: another value means the mappings or the
+--- groups may have changed.
+--- @return integer token
+function M.publication_token()
+	return _publication_epoch
+end
+
 --- Guard: verifies that M.init() was called before any public function.
 --- @param func_name string Name of the calling function (for error messages).
 --- @return boolean True if _state is ready, false otherwise.
@@ -131,12 +138,32 @@ local function copy_groups(source)
 	return out
 end
 
+-- The field values each open transaction restores, innermost last: one map of
+-- mapping -> its fields before that transaction first changed it.
+local _open_journals = {}
+
+--- Saves a mapping's fields for every open transaction, before they change.
+--- Every in-place edit of a registered mapping announces itself here: copying
+--- every field of every mapping when a transaction opens cost a third of the
+--- catalogue's load, for a rollback that almost never happens.
+--- @param mapping table Registered mapping about to be edited.
+function M.note_mapping_change(mapping)
+	for _, journal in ipairs(_open_journals) do
+		if journal[mapping] == nil then journal[mapping] = copy_map(mapping) end
+	end
+end
+
 --- Captures every registry field a loader or lifecycle hook may mutate.
+--- @param journal table|nil Filled by note_mapping_change while its transaction
+---        runs; nil captures the fields of every mapping now.
 --- @return table
-local function snapshot_registry()
-	local mapping_values = {}
-	for _, mapping in ipairs(_state.mappings or {}) do
-		mapping_values[mapping] = copy_map(mapping)
+local function snapshot_registry(journal)
+	local mapping_values = journal
+	if not mapping_values then
+		mapping_values = {}
+		for _, mapping in ipairs(_state.mappings or {}) do
+			mapping_values[mapping] = copy_map(mapping)
+		end
 	end
 	return {
 		mappings                   = copy_array(_state.mappings),
@@ -313,8 +340,11 @@ local function run_transaction(label, mutation)
 		_publication_owner.refused = true
 		return false
 	end
-	local snapshot = snapshot_registry()
+	local journal = {}
+	local snapshot = snapshot_registry(journal)
+	_open_journals[#_open_journals + 1] = journal
 	local ok, committed = xpcall(mutation, debug.traceback)
+	_open_journals[#_open_journals] = nil
 	if ok and committed == true then return true end
 	restore_registry(snapshot)
 	Logger.error(LOG, "Registry mutation '%s' rolled back "
@@ -822,6 +852,9 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 			for index, entry in ipairs(entries) do
 				-- « Ne plus jamais corriger ce mot »: a bundled entry the user turned off.
 				if LanguageFilter.is_disabled(name, sec_name, entry.trigger) then goto continue_entry end
+				-- A personal entry turned off in the editor (`enabled = false`): kept in
+				-- the file, never registered.
+				if entry.enabled == false then goto continue_entry end
 				local action_fields, action_refusal = ActionEntry.fields(entry)
 				local admitted, template_refusal = {}, nil
 				if type(entry.output) == "string" then
@@ -1246,9 +1279,13 @@ function M.enable_group(name)
 		end
 		if loaded ~= true then return false end
 
+		-- The load sorted the corpus and rebuilt its indexes; only a hook can have
+		-- added to it since.
 		local hook = _state.group_post_load_hooks[name]
-		if type(hook) == "function" then hook() end
-		_callbacks.sort_mappings()
+		if type(hook) == "function" then
+			hook()
+			_callbacks.sort_mappings()
+		end
 		return true
 	end)
 end

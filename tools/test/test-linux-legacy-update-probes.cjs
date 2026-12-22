@@ -18,6 +18,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+// Several archives are packed here: their size is judged on the release packages.
+process.env.ERGOPTI_PACKAGE_COMPRESSION = 'fast';
 
 const ROOT = path.resolve(__dirname, '../..');
 const PROBES = path.join(ROOT, 'tools/build/add-linux-legacy-update-probes.sh');

@@ -68,6 +68,10 @@ end
 function M.native_ports()
 	return {
 		exists = function(path)
+			-- lstat answers for the entry itself, a dangling link included, as the
+			-- two shell tests do. Every start asks for each former folder of each
+			-- XDG base, before the keyboard is served.
+			if uv_loaded and type(uv.fs_lstat) == "function" then return type(uv.fs_lstat(path)) == "table" end
 			return succeeds("test -e " .. quote(path) .. " || test -L " .. quote(path))
 		end,
 		-- libuv's scandir returns each name's exact bytes, a newline included,
@@ -90,7 +94,13 @@ function M.native_ports()
 		-- os.rename replaces an existing destination, so a file published after
 		-- the core's check would be lost; renameat2 RENAME_NOREPLACE never does.
 		rename = function(from, to) return NoReplaceMove.move(from, to) end,
-		make_dir = function(path) return succeeds(SystemCommands.path("mkdir") .. " -p -- " .. quote(path) .. " 2>/dev/null") end,
+		make_dir = function(path)
+			if uv_loaded and type(uv.fs_stat) == "function" then
+				local present = uv.fs_stat(path)
+				if type(present) == "table" and present.type == "directory" then return true end
+			end
+			return succeeds(SystemCommands.path("mkdir") .. " -p -- " .. quote(path) .. " 2>/dev/null")
+		end,
 		remove_empty_dir = function(path) return succeeds(SystemCommands.path("rmdir") .. " -- " .. quote(path) .. " 2>/dev/null") end,
 		-- The clone migration reads and rewrites the cloner's own launcher and
 		-- desktop entry; a write goes through a sibling stage renamed over it.

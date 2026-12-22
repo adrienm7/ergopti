@@ -20,11 +20,27 @@ const exclusions = [];
 const destinationOwner = process.env.ERGOPTI_COPY_DESTINATION_ROOT
 	? fs.realpathSync(process.env.ERGOPTI_COPY_DESTINATION_ROOT)
 	: root;
+// Named exclusion groups of a package manifest (--exclude-groups <manifest>), and the folder
+// this tree takes in the package (--target), which the manifest's patterns are written against.
+let groupsManifest = '';
+let target = '';
 for (let index = 0; index < options.length; index += 2) {
-	if (options[index] !== '--exclude' || !options[index + 1])
-		throw new Error('Invalid exclusion arguments');
-	exclusions.push(options[index + 1]);
+	const value = options[index + 1];
+	if (!value) throw new Error('Invalid exclusion arguments');
+	if (options[index] === '--exclude') exclusions.push(value);
+	else if (options[index] === '--exclude-groups') groupsManifest = value;
+	else if (options[index] === '--target') target = value;
+	else throw new Error('Invalid exclusion arguments');
 }
+if ((groupsManifest === '') !== (target === ''))
+	throw new Error('Exclusion groups need the target folder their patterns name, and only they do');
+// Loaded only when asked for: the plain copy stays a single self-contained file.
+const PayloadExclusions = groupsManifest ? require('../lib/payload-exclusions.cjs') : null;
+const groups = PayloadExclusions
+	? PayloadExclusions.compileExclusionGroups(
+			JSON.parse(fs.readFileSync(groupsManifest, 'utf8')).exclude
+		)
+	: [];
 
 function relativeWithin(parent, child) {
 	const relative = path.relative(parent, child);
@@ -80,12 +96,22 @@ function admitSourceParents(file) {
 }
 
 let copied = 0;
+const staged = [];
+const patternHits = new Set();
 for (const tracked of inventory) {
 	if (!tracked.startsWith(relativeSource + '/'))
 		throw new Error(`Unexpected tracked path: ${tracked}`);
 	const relative = tracked.slice(relativeSource.length + 1);
 	if (exclusions.some((excluded) => relative === excluded || relative.startsWith(excluded + '/')))
 		continue;
+	if (PayloadExclusions) {
+		const excluded = PayloadExclusions.exclusionFor(groups, `${target}/${relative}`);
+		if (excluded) {
+			patternHits.add(excluded.pattern);
+			continue;
+		}
+		staged.push(`${target}/${relative}`);
+	}
 	const from = path.resolve(root, tracked);
 	const to = path.resolve(destination, relative);
 	relativeWithin(source, from);
@@ -109,3 +135,15 @@ for (const tracked of inventory) {
 	copied += 1;
 }
 if (copied === 0) throw new Error(`No tracked files found below ${relativeSource}`);
+if (PayloadExclusions) {
+	// A pattern of another tree of the same manifest cannot match here. One that may
+	// (it starts with a wildcard) is judged by the package's own guard over every tree.
+	const own = groups.map((group) => ({
+		...group,
+		matchers: group.matchers.filter((matcher) => matcher.pattern.startsWith(`${target}/`)),
+		exceptMatchers: group.exceptMatchers.filter((matcher) =>
+			matcher.pattern.startsWith(`${target}/`)
+		)
+	}));
+	PayloadExclusions.requireLiveExclusions(own, patternHits, staged);
+}

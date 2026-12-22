@@ -37,6 +37,8 @@ VIEW_FIELDS = {
     "error_dialog",
     "reading_font",
     "reading_spacing",
+    "confirm_quit",
+    "dock_icon_with_windows",
 }
 # The installed product a startup-file bootstrap verified before and after its
 # native run: signed runtime identity plus a digest of the module tree it loaded.
@@ -104,6 +106,8 @@ def view(value):
         type(value["log_level"]) not in (int, float)
         or not math.isfinite(value["log_level"])
         or type(value["error_dialog"]) is not bool
+        or type(value["confirm_quit"]) is not bool
+        or type(value["dock_icon_with_windows"]) is not bool
     ):
         raise ValueError("The actual native scalar consumer view is invalid")
     if not all(

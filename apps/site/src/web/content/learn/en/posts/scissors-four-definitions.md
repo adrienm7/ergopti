@@ -28,9 +28,9 @@ pages:
   - lab-compare
   - lab
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Scissors: one word, four definitions'
-  - path: docs/research/layouts/metrics.md
+  - path: packages/analysis/analyzer/docs/research/metrics.md
     text: The largest real disagreements are scissors (four finger-pair rules), the
 sources:
   - title: Keyboard layouts doc, 3rd edition (chapter 6, Scissors)

@@ -1,0 +1,860 @@
+{
+	"wine": "wine-9.0",
+	"causes": {
+		"thread-cycles": {
+			"why": "QueryThreadCycleTime answers « not implemented »; the deferred menu build probe needs it."
+		},
+		"powershell": {
+			"why": "Wine ships a powershell.exe that does nothing and exits 0: no worker script runs."
+		},
+		"host-programs": {
+			"why": "Windows programs a real machine has and a prefix lacks: node.exe, git.exe, tar.exe and the .NET compiler."
+		},
+		"file-locks": {
+			"why": "Linux locks are advisory: the write, read or rename that a locked range or a handle opened without sharing refuses on Windows succeeds."
+		},
+		"rename-by-handle": {
+			"why": "Renaming a file by its handle over an existing one is refused, so a second publication of the same file fails."
+		},
+		"reparse-points": {
+			"why": "mklink and directory junctions do not create reparse points the driver can read back."
+		},
+		"access-control": {
+			"why": "Denied folder rights are not enforced, and a saved access list does not come back identical."
+		},
+		"keyboard-layouts": {
+			"why": "The prefix has one keyboard layout; the national layouts the test activates are not installed."
+		},
+		"edit-surrogates": {
+			"why": "The Edit control deletes half of a surrogate pair, and keeps the other half on screen."
+		},
+		"injected-input": {
+			"why": "Injected keys and focus changes reach the target in another order than on Windows, or not at all.",
+			"unstable": true
+		},
+		"accessibility": {
+			"why": "UI Automation and MSAA properties of a window are not implemented."
+		},
+		"shell-tray": {
+			"why": "No shell runs in the prefix: no notification icon can be observed."
+		},
+		"drawing": {
+			"why": "GDI, GDI+ and theme colours differ: the pixels are not those Windows draws."
+		},
+		"menu-loop": {
+			"why": "A real popup menu under Wine does not close as the test drives it; the run stops at its limit.",
+			"unstable": true
+		},
+		"console-bytes": {
+			"why": "cmd.exe expands ! and % in paths, re-encodes redirected bytes and prints nothing through some handles, unlike Windows' own."
+		},
+		"win32-details": {
+			"why": "A single Win32 answer differs: calendar validation, key names, memory counters, job membership, lowercase tables or invalid layout handles."
+		},
+		"unexplained": {
+			"why": "Red in every run and not investigated yet."
+		},
+		"timing": {
+			"why": "The outcome depends on timing on a loaded Wine desktop.",
+			"unstable": true
+		},
+		"file-identity": {
+			"why": "Linux may give a new file the number of the one just deleted, so a replaced file can keep the identity the test expects to change.",
+			"unstable": true
+		}
+	},
+	"tests": {
+		"e2e": {
+			"run_e2e.ahk": {
+				"e2e[native-edit] supplementary trigger and completion preserve native edits (unicode-erase)": "edit-surrogates",
+				"e2e[native-edit] utf8_trigger_with_a_character_outside_the_bmp": "edit-surrogates"
+			}
+		},
+		"meta/core/lifecycle/engine": {
+			"test_bundle_resolve_dir_local_appdata.ahk": {
+				"bundle bootstrap extracts a deflated archive with the system tar.exe": "host-programs"
+			}
+		},
+		"meta/corpus": {
+			"test_corpus_updater_redirect.ahk": {
+				"updater redirect corpus: GET 301 remains GET": "powershell",
+				"updater redirect corpus: GET 303 remains GET": "powershell",
+				"updater redirect corpus: GET 307 remains GET": "powershell",
+				"updater redirect corpus: GET 308 remains GET": "powershell",
+				"updater redirect corpus: case and default port are same origin": "powershell",
+				"updater redirect corpus: cross origin strips every canonical secret header case insensitively": "powershell",
+				"updater redirect corpus: different port removes credentials": "powershell",
+				"updater redirect corpus: escaped space retained": "powershell",
+				"updater redirect corpus: exact prior URL loop refused": "powershell",
+				"updater redirect corpus: explicit https floor rejects http from http initial": "powershell",
+				"updater redirect corpus: file scheme refused": "powershell",
+				"updater redirect corpus: fragment does not bypass loop guard": "powershell",
+				"updater redirect corpus: hop limit refuses before dispatch": "powershell",
+				"updater redirect corpus: http same origin permitted without floor": "powershell",
+				"updater redirect corpus: http to https permitted": "powershell",
+				"updater redirect corpus: https downgrade refused": "powershell",
+				"updater redirect corpus: invalid port refused": "powershell",
+				"updater redirect corpus: last allowed hop admitted": "powershell",
+				"updater redirect corpus: literal newline refused": "powershell",
+				"updater redirect corpus: literal nul refused": "powershell",
+				"updater redirect corpus: literal space refused": "powershell",
+				"updater redirect corpus: missing Location retains redirect response": "powershell",
+				"updater redirect corpus: native 300 Location preserves curl behavior": "powershell",
+				"updater redirect corpus: native 304 Location preserves curl behavior without ETag port": "powershell",
+				"updater redirect corpus: native 399 Location preserves curl behavior": "powershell",
+				"updater redirect corpus: native prior following is invalid evidence": "powershell",
+				"updater redirect corpus: original HTTP floor stays HTTP after an intermediate HTTPS upgrade": "powershell",
+				"updater redirect corpus: proxy auth rejection is terminal": "powershell",
+				"updater redirect corpus: relative value cannot impersonate native resolved URL": "powershell",
+				"updater redirect corpus: same origin path retains custom credential": "powershell",
+				"updater redirect corpus: successful response is terminal even with target field": "powershell",
+				"updater redirect corpus: target userinfo refused": "powershell",
+				"updater redirect corpus: the count and the pending inventory are current": "powershell",
+				"updater redirect corpus: transport failure never follows Location": "powershell"
+			}
+		},
+		"meta/menu": {
+			"test_paused_handlers_never_silent.ahk": {
+				"pause: no configuration handler refuses a click in silence while paused (paused-handlers-never-silent)": "menu-loop",
+				"pause: the configuration handlers made to run while paused read no pause (paused-handlers-never-silent)": "menu-loop",
+				"pause: the local server rows run while paused and their rescan tells its wait (paused-handlers-never-silent)": "menu-loop"
+			}
+		},
+		"meta/platform/input": {
+			"test_key_state_dllcall_guards.ahk": {
+				"key_state: an invalid HKL is not taken for a Kana layout (altgr-probe-invalid-hkl-2026-09-26)": "win32-details"
+			}
+		},
+		"meta/suite": {
+			"test_host_capability_probes.ahk": {
+				"host capability probes: a real symlink attempt is classified, and hosted CI can create one (host-capability-probes)": "reparse-points"
+			},
+			"test_no_coauthor_in_commits.ahk": {
+				"commit audit: short clean history is accepted (commit-audit-fail-closed)": "host-programs",
+				"commit audit: short history cannot bypass trailers (commit-audit-fail-closed)": "host-programs",
+				"commit audit: successful empty upstream range is accepted (commit-audit-fail-closed)": "host-programs",
+				"meta: no Co-Authored-By trailers in new commits": "host-programs"
+			}
+		},
+		"unit/ai/actions": {
+			"test_agent_ai_off.ahk": {
+				"LLM agent: active prediction context matches native Unicode Backspace (unicode-erase)": "edit-surrogates",
+				"LLM agent: agent-only context matches native Unicode Backspace (unicode-erase)": "edit-surrogates"
+			},
+			"test_agent_connectors.ahk": {
+				"LLM agent: delayed native calendar handler reads without a second action (agent-ics-delayed)": "access-control",
+				"LLM agent: delayed native calendar handler survives the next action (agent-ics-delayed)": "access-control",
+				"LLM agent: retained calendar owner verifies private ACL and refuses collision (agent-ics-private-acl)": "access-control"
+			},
+			"test_agent_requester.ahk": {
+				"Jev native requester: live retains managed publication authority (jev-native-requester)": "powershell"
+			}
+		},
+		"unit/ai/api": {
+			"test_enable_admission.ahk": {
+				"AI enable admission: genuine native curl holds OFF until exact version and refuses malformed/redirect origins": "powershell"
+			},
+			"test_test_entry.ahk": {
+				"LLM managed HTTP 200 preserves canonical terminal details (managed-http-classification)": "powershell",
+				"LLM managed HTTP 400 preserves canonical terminal details (managed-http-classification)": "powershell",
+				"llm API native thinking retry: cancel at retired-original gap (api-thinking-retry-owner)": "powershell",
+				"llm API native thinking retry: completed alias retires (api-thinking-retry-alias-owner)": "powershell",
+				"llm API native thinking retry: original cancels active child (api-thinking-retry-alias-owner)": "powershell",
+				"llm API native thinking retry: positive control (api-thinking-retry-owner)": "powershell"
+			}
+		},
+		"unit/ai/menu": {
+			"test_build_submenu.ahk": {
+				"llm menu: the IA submenu is built at its first open (llm-menu-built-at-first-open)": "thread-cycles"
+			}
+		},
+		"unit/ai/servers": {
+			"test_curl_literal_paths.ahk": {
+				"curl command: exclamation paths stay literal (curl-literal-paths)": "console-bytes",
+				"curl command: percent paths stay literal (curl-literal-paths)": "console-bytes",
+				"curl command: retirement proves exact Job quiescence and preserves another curl (curl-wrapped-tree-retirement)": "win32-details"
+			},
+			"test_local_server_join.ahk": {
+				"Local join: acknowledged address and exact key update preserves model and backend": "timing",
+				"Local join: actual Windows WAL deletion lock keeps saved acknowledgment false": "timing",
+				"Local join: actual discovery admission saves and selects real encrypted private files": "timing",
+				"Local join: actual durable controller refusal rolls both private files back": "timing",
+				"Local join: actual durable model-view refusal rolls both private files back": "timing",
+				"Local join: failed constructor retires only established base owners": "timing",
+				"Local join: foreign post-durable source retains exact WAL debt without native selection": "timing",
+				"Local join: real final file reread cannot outlive the bounded native model claim": "timing",
+				"Local join: stale retained model refuses before real private writer admission": "timing",
+				"Local join: wrong originating real source cannot mint candidate during otherwise successful save": "timing"
+			},
+			"test_local_server_panel.ahk": {
+				"local server panel: actual native OnExit refusal still returns veto after repair exception": "timing",
+				"local server panel: actual resume remains unpublished until exact successful Finish": "timing",
+				"local server panel: canceled resume intent cannot borrow later Finish": "timing",
+				"local server panel: canceled shutdown queues exactly one post-unwind fresh build": "timing",
+				"local server panel: canceled shutdown waits for exact native HTTP cancellation debt": "timing",
+				"local server panel: cold canonical status creates no runtime source or callbacks": "timing",
+				"local server panel: cold status reads actual shared caption and order mutations": "timing",
+				"local server panel: controller invalidation suppresses old notification": "timing",
+				"local server panel: early boot unset sentinel is honest absence rather than shutdown debt": "timing",
+				"local server panel: equal-model accepted new cache suppresses old notification": "timing",
+				"local server panel: exact timer-stop debt survives retirement and cannot cancel successor": "timing",
+				"local server panel: failed post-Finish registration retains exact intent until actual repair": "timing",
+				"local server panel: newer model view suppresses old notification": "timing",
+				"local server panel: public lifecycle and report ports restore inherited Critical": "timing",
+				"local server panel: refused repair registration retains exact recoverable debt": "timing",
+				"local server panel: throwing repair registration retains exact recoverable debt": "timing",
+				"local server panel: unavailable canonical status creates no HTTP source or callbacks": "timing",
+				"local server panel: unavailable status reads actual shared caption and order mutations": "timing"
+			},
+			"test_local_server_panel_view_preparation.ahk": {
+				"local-server-cache-identity: equal-membership source refresh preserves exact old native debt until acknowledged": "timing",
+				"local-server-retire-final-settlement: final retry can complete closed-owner cancellation": "timing",
+				"local-server-retire-final-settlement: final retry can complete reversible cancellation": "timing",
+				"local-server-retire-final-settlement: unsettled closed-owner cancellation remains owned": "timing",
+				"local-server-retire-final-settlement: unsettled reversible cancellation remains owned": "timing",
+				"pause: the local server rows commit a model choice while paused, the sweep waits (paused-local-server-rows)": "timing"
+			},
+			"test_local_server_scope_cohort.ahk": {
+				"local scope refusal cohort: actual locked journal follows recovered scope": "timing",
+				"local scope refusal cohort: joined foreign image follows actual recovered scope": "timing"
+			},
+			"test_ollama_install_errors.ahk": {
+				"managed install errors: the PowerShell evidence names the cause by its codes (ollama-install-errors)": "powershell"
+			},
+			"test_ollama_install_files_port.ahk": {
+				"Managed worker Unicode receipt: ASCII control (worker-unicode-sibling070)": "powershell",
+				"Managed worker Unicode receipt: Unicode (worker-unicode-sibling070)": "powershell"
+			},
+			"test_ollama_managed_bootstrap.ahk": {
+				"managed bootstrap: the real pull capture holds the CLI's stderr (ollama-digest-mismatch)": "powershell"
+			},
+			"test_ollama_managed_origin.ahk": {
+				"managed bootstrap: exact native listener identity rejects stale authority (groups247-native-identity)": "powershell"
+			},
+			"test_ollama_runtime_uninstall.ahk": {
+				"managed Ollama uninstall: refuses a link below the managed root (oll-11)": "reparse-points"
+			}
+		},
+		"unit/core/fs/sqlite": {
+			"test_readonly_clone.ahk": {
+				"SQLite readonly clone: 16 KiB unreadable pages reject the candidate (sqlite-readonly-clone-large-pages)": "file-locks",
+				"SQLite readonly clone: 64 KiB unreadable pages reject the candidate (sqlite-readonly-clone-large-pages)": "file-locks",
+				"SQLite readonly clone: unreadable pages reject the complete candidate (sqlite-readonly-clone-read-failure)": "file-locks",
+				"SQLite readonly clone: unreadable pages=16384 reject a private disk candidate (sqlite-readonly-clone-read-failure)": "file-locks",
+				"SQLite readonly clone: unreadable pages=65536 reject a private disk candidate (sqlite-readonly-clone-read-failure)": "file-locks",
+				"SQLite readonly clone: unreadable pages=default reject a private disk candidate (sqlite-readonly-clone-read-failure)": "file-locks"
+			}
+		},
+		"unit/core/lifecycle/engine": {
+			"test_bundle_workspace_sweep.ahk": {
+				"bundle: a locked rollback is retried instead of leaking (bundle-workspace-locked-rollback)": "host-programs",
+				"bundle: a successful extraction leaves no workspace (bundle-workspace-happy-path)": "host-programs"
+			},
+			"test_dev_source.ahk": {
+				"dev source: native Windows interpreter choices refuse fallback before process effects (windows-dev-interpreter-native)": "host-programs"
+			}
+		},
+		"unit/core/lifecycle/engine/shutdown": {
+			"test_uninstall.ahk": {
+				"Uninstall native policy: actual Windows CLI executes the removal and startup controls (uninstall-native-policy-cli)": "host-programs"
+			}
+		},
+		"unit/core/logger": {
+			"test_native_write.ahk": {
+				"Logger: denied native append existing=0 forced=0 (logger-native-write)": "file-locks",
+				"Logger: denied native append existing=0 forced=1 (logger-native-write)": "file-locks",
+				"Logger: denied native append existing=1 forced=0 (logger-native-write)": "file-locks",
+				"Logger: denied native append existing=1 forced=1 (logger-native-write)": "file-locks",
+				"Logger: native queue retry forced=0 (logger-native-write)": "file-locks",
+				"Logger: native queue retry forced=1 (logger-native-write)": "file-locks"
+			}
+		},
+		"unit/core/network/adapters": {
+			"test_dispatch_nonblocking.ahk": {
+				"HTTP transport: held response never stalls the AHK heartbeat (network-dispatch-nonblocking)": "powershell"
+			},
+			"test_managed_curl_empty_header.ahk": {
+				"managed transport: empty and space-only header values reach the wire (managed-curl-empty-header)": "powershell"
+			},
+			"test_managed_remote_fixture_scope.ahk": {
+				"managed remote native: producer and cleanup guard own token and scope (managed-fixture-root-scope)": "powershell",
+				"managed remote native: trust publisher avoids native observation and preserves acceptance (managed-fixture-trust-diagnostic)": "powershell"
+			},
+			"test_managed_remote_sspi.ahk": {
+				"managed remote: actual buffered POST shares native SSPI NTLM curl ownership": "powershell",
+				"managed remote: actual full-URL PAC keeps ordered closed-proxy, SSPI relay and DIRECT fallback": "powershell"
+			},
+			"test_managed_remote_transport.ahk": {
+				"managed remote native: actual system CA and static\/PAC transport preserve strict TLS and exact cleanup": "powershell"
+			},
+			"test_managed_routes_native.ahk": {
+				"managed network: real canonical native PAC preserves full URL, order, fresh bytes and current-user SSPI": "powershell"
+			},
+			"test_managed_terminal_failure.ahk": {
+				"managed terminal failures: actual Versions seed preserves the restorable backup identity": "rename-by-handle"
+			},
+			"test_managed_winhttp_proxy.ahk": {
+				"managed WinHTTP proxy: a Basic-only proxy is classified as a proxy failure and gets no credentials": "powershell",
+				"managed WinHTTP proxy: a Negotiate proxy authenticates the signed-in user through the production chain": "powershell",
+				"managed WinHTTP proxy: a PAC list fails over from a closed proxy to the authenticating one": "powershell",
+				"managed WinHTTP proxy: an NTLM-only proxy authenticates the signed-in user through the production chain": "powershell"
+			},
+			"test_native_http_forward_proxy.ahk": {
+				"network: authenticated HTTP proxy forwards an admitted remote HTTP API request (native-http-forward-proxy1)": "powershell"
+			},
+			"test_native_ipv6_http_socks.ahk": {
+				"network: admitted IPv6 HTTP API preserves explicit nondefault destination port through SOCKS (native-ipv6-http-socks-port1)": "powershell",
+				"network: admitted IPv6 HTTP API retains default port through real SOCKS (native-ipv6-http-socks1)": "powershell"
+			},
+			"test_native_ipv6_relay_upstream.ahk": {
+				"network: a strict IPv6 SOCKS upstream accepts the actual native route (native-ipv6-relay-upstream1)": "powershell"
+			},
+			"test_native_relay_hop_branches.ahk": {
+				"network: actual RelayHop preserves authenticated CONNECT and SOCKS branches (native-relay-hop-branches1)": "powershell"
+			},
+			"test_native_static_scheme_proxy.ahk": {
+				"network: native static protocol maps preserve DIRECT for an absent scheme (native-static-scheme-proxy1)": "powershell"
+			},
+			"test_native_winhttp_ipv6_host.ahk": {
+				"network: native WinHTTP IPv6 server names preserve owned proxy routing (native-winhttp-ipv6-host1)": "powershell"
+			},
+			"test_pac_source_contract.ahk": {
+				"managed PAC source: owned native error capture feeds the closed diagnostic": "powershell",
+				"managed PAC source: real bounded source acquisition and initial-authority credentials": "powershell"
+			},
+			"test_system_proxy_retirement.ahk": {
+				"managed network: legacy native-owner debt stops subsequent lookups and partial receipts": "powershell"
+			},
+			"test_winhttp_transport.ahk": {
+				"managed HTTP: redirected GET bodies cannot cross origins (managed-redirect-body-owner)": "powershell",
+				"winhttp transport: real WinHTTP honours the managed request contract against owned loopback services": "powershell"
+			}
+		},
+		"unit/core/process/shell_runner": {
+			"test_native_argv.ahk": {
+				"shell runner: raw command freezes private environment and cwd (shell-raw-tree-launch)": "console-bytes"
+			},
+			"test_nul_arguments.ahk": {
+				"shell runner: a valid Unicode environment reaches the native child unchanged": "console-bytes"
+			},
+			"test_tree_owned.ahk": {
+				"shell_runner: natural completion waits for the full descendant tree": "powershell",
+				"shell_runner: tree-owned terminate reaps a real descendant before returning": "powershell"
+			},
+			"test_win_ps_version_check.ahk": {
+				"win-ps-version: the registry reading and the entry's scheduling": "powershell"
+			}
+		},
+		"unit/core/ui/tooltip": {
+			"test_preview_bubble_pixels.ahk": {
+				"preview bubble pixels: a dimmed row still draws its glyph, uncut (a11y-pixels-2026-12-07)": "drawing",
+				"preview bubble pixels: a glyph below 7:1 on its chip is refused (a11y-pixels-2026-12-07)": "drawing",
+				"preview bubble pixels: a glyph no font draws is refused (a11y-pixels-2026-12-07)": "drawing",
+				"preview bubble pixels: each category glyph is drawn on its chip at 7:1 (a11y-pixels-2026-12-07)": "drawing",
+				"preview bubble pixels: the glyphs keep 7:1 under a contrast theme (a11y-pixels-2026-12-07)": "drawing"
+			},
+			"test_preview_window_reuse.ahk": {
+				"tooltip reuse: an in-place update costs a fraction of a rebuild (preview-window-reuse)": "timing"
+			}
+		},
+		"unit/core/ui/webview": {
+			"test_changelog_restore_authority.ahk": {
+				"Changelog restore authority: actual click and terminal default writer dirty-pending (changelog-restore-authority)": "rename-by-handle",
+				"Changelog restore authority: actual click and terminal default writer healthy (changelog-restore-authority)": "rename-by-handle",
+				"Changelog restore authority: actual click and terminal default writer pending (changelog-restore-authority)": "rename-by-handle",
+				"Changelog restore authority: real pending writer refusal precedes publication and remains recoverable (changelog-restore-settlement-failure)": "rename-by-handle",
+				"Changelog restore authority: whole native reload owner and retained recovery (changelog-restore-authority-native-lifecycle)": "rename-by-handle"
+			}
+		},
+		"unit/core/ui/windows": {
+			"test_manager_present_window.ahk": {
+				"windows: generated title policies execute with empty, quoted and semicolon prefixes (shared-window-titles)": "host-programs"
+			},
+			"test_native_dialog_titles.ahk": {
+				"native dialogs: actual captions and results follow customized shared policy (shared-window-titles)": "host-programs",
+				"native file picker: actual captions, filters and results follow customized shared policy (shared-window-titles)": "host-programs",
+				"native folder picker: actual captions, leases and retirement follow customized shared policy (shared-window-titles)": "host-programs"
+			},
+			"test_native_file_filter_behavior.ahk": {
+				"native file filter: real shell items and All Files expose a no-filter mutation (shared-window-titles)": "host-programs"
+			}
+		},
+		"unit/diagnostics/adapters/crash_report": {
+			"test_crash_worker_git_exit.ahk": {
+				"crash worker: a stamped build's commit is kept and git is never asked (crash-stamped-commit)": "powershell",
+				"crash worker: native Git refusal is retained in the report (crash-native-git-exit)": "powershell"
+			},
+			"test_worker_transport.ahk": {
+				"crash report JSON: native worker preserves control text (crash-json-control-native)": "powershell",
+				"crash worker: ASCII artifact receipt control (crash-native-path-receipt)": "powershell",
+				"crash worker: fallback Unicode artifact receipt is exact (crash-native-path-receipt)": "powershell",
+				"crash worker: primary Unicode artifact receipt is exact (crash-native-path-receipt)": "powershell",
+				"error-net: independent CIM failures retain a minimal report (ahk-005-crash-worker-degradation)": "powershell",
+				"error-net: large snapshot crosses the isolated worker with canonical schema (ahk-005-crash-worker-transport)": "powershell",
+				"error-net: large snapshot survives independent CIM faults (crash-large-cim-faults)": "powershell",
+				"error-net: large snapshot survives the native primary deadline (crash-large-primary-deadline)": "powershell",
+				"error-net: primary runtime failure uses the isolated minimal fallback (ahk-005-crash-worker-exit-fallback)": "powershell",
+				"error-net: primary start refusal uses the isolated minimal fallback (ahk-005-crash-worker-fallback)": "powershell"
+			}
+		},
+		"unit/diagnostics/engine/control": {
+			"test_driver_control_cli.ahk": {
+				"Driver control CLI: actual Windows result admission requires native PowerShell (control-cli-native-result)": "host-programs",
+				"Driver control CLI: actual Windows session admission requires native PowerShell (control-cli-native-session)": "host-programs"
+			}
+		},
+		"unit/diagnostics/ui/healthcheck": {
+			"test_logging.ahk": {
+				"diagnostics: the emitted snapshot is one INFO line carrying every field": "unexplained"
+			}
+		},
+		"unit/gestures/engine": {
+			"test_restart_worker_device_tree.ahk": {
+				"gestures: a refused touchpad restart publishes its reason (touchpad-restart-nested-devices)": "powershell",
+				"gestures: a touchpad whose devices nest restarts as a success (touchpad-restart-nested-devices)": "powershell"
+			},
+			"test_system_actions.ahk": {
+				"open app original NUL: action observes a private native process (open-app-original-nul)": "host-programs",
+				"open app original NUL: adapter observes a private native process (open-app-original-nul)": "host-programs",
+				"open app original NUL: valid observes a private native process (open-app-original-nul)": "host-programs",
+				"system actions: chosen executable path with spaces does not launch its prefix (open-app-native-quoted-path)": "host-programs",
+				"system actions: existing folder path does not launch an executable prefix (open-app-native-folder)": "host-programs",
+				"system actions: selected directory does not unblock external junction target (unblock-native-junction)": "reparse-points"
+			},
+			"test_unblock_selected_file_reparse.ahk": {
+				"Unblock selected file: native ordinary file works (unblock-selected-file-reparse)": "reparse-points",
+				"Unblock selected file: native symlink is refused (unblock-selected-file-reparse)": "reparse-points"
+			},
+			"test_unblock_selected_root_reparse.ahk": {
+				"Unblock selected root: native junction is refused (unblock-selected-root-reparse)": "reparse-points",
+				"Unblock selected root: native ordinary folder works (unblock-selected-root-reparse)": "reparse-points"
+			},
+			"test_user_actions.ahk": {
+				"Public command counted stderr: NUL capture retains the generic failed-exit receipt (user-command-counted-stderr)": "console-bytes",
+				"Public command counted stdout: invalid-utf8 preserves or explicitly refuses the complete capture (user-command-counted-output)": "console-bytes",
+				"Public command counted stdout: nul-copy preserves or explicitly refuses the complete capture (user-command-counted-output)": "console-bytes",
+				"Public command counted stdout: nul-type preserves or explicitly refuses the complete capture (user-command-counted-output)": "console-bytes"
+			}
+		},
+		"unit/hotstrings": {
+			"test_magic_key_rules.ahk": {
+				"magic key rules: the real French AZERTY gives u-grave (magic-key-default)": "keyboard-layouts"
+			}
+		},
+		"unit/hotstrings/engine/engine": {
+			"test_engine_main.ahk": {
+				"HSE Unicode completion consumes its complete UTF-16 span (unicode-erase)": "edit-surrogates",
+				"HSE Unicode erase preserves the native preceding character (unicode-erase)": "edit-surrogates",
+				"HSE raw Unicode erase publishes its complete UTF-16 span (unicode-erase)": "edit-surrogates",
+				"HSE real input callback consumes a whole supplementary completion (unicode-erase)": "edit-surrogates",
+				"HSE real input callback preserves supplementary trigger context (unicode-erase)": "edit-surrogates"
+			},
+			"test_terminal_hotstring_transaction_owner.ahk": {
+				"terminal Unicode erasure replays the exact visible suffix (unicode-erase)": "edit-surrogates",
+				"terminal raw Unicode erasure derives its UTF-16 span (unicode-erase)": "edit-surrogates"
+			}
+		},
+		"unit/hotstrings/engine/magic_key": {
+			"test_star_slot.ahk": {
+				"★ key slot: real neutral US and French source receipts": "keyboard-layouts"
+			}
+		},
+		"unit/hotstrings/engine/personal": {
+			"test_file_controls.ahk": {
+				"personal-file-controls: real junction cycles are bounded and represented as unavailable menu folders": "reparse-points"
+			}
+		},
+		"unit/hotstrings/engine/prefix": {
+			"test_char_admission.ahk": {
+				"prefix dead-key-chunk: supplementary completion remains one native key": "injected-input",
+				"prefix unicode-boundary-owner: repeat dispatch agrees with actual native Unicode output": "edit-surrogates",
+				"prefix unicode-time-gate: case-conform live dispatch uses complete typed timing identity": "injected-input",
+				"prefix unicode-time-gate: supplementary completion key preserves the preceding scalar": "edit-surrogates",
+				"prefix unicode-time-gate: supplementary penultimate scalar admits timed STAR": "injected-input"
+			}
+		},
+		"unit/keyboard/engine/tap_hold": {
+			"test_copilot_chord.ahk": {
+				"tap-holds: the Copilot key is F23's scan code and the Menu key SC15D (copilot-key-chord)": "win32-details"
+			}
+		},
+		"unit/layout_matrix": {
+			"layout_matrix_support.ahk": {
+				"layout matrix [azerty_fr] altgr family: the driver decides the class's family from its real DLL (layout-matrix)": "keyboard-layouts",
+				"layout matrix [azerty_fr] layout: the real DLL types what the class records (layout-matrix)": "keyboard-layouts",
+				"layout matrix [bepo_fr] altgr family: the driver decides the class's family from its real DLL (layout-matrix)": "keyboard-layouts",
+				"layout matrix [bepo_fr] layout: the real DLL types what the class records (layout-matrix)": "keyboard-layouts",
+				"layout matrix [qwerty_us_intl] altgr family: the driver decides the class's family from its real DLL (layout-matrix)": "keyboard-layouts",
+				"layout matrix [qwerty_us_intl] layout: the real DLL types what the class records (layout-matrix)": "keyboard-layouts",
+				"layout matrix [qwertz_de] altgr family: the driver decides the class's family from its real DLL (layout-matrix)": "keyboard-layouts",
+				"layout matrix [qwertz_de] layout: the real DLL types what the class records (layout-matrix)": "keyboard-layouts"
+			}
+		},
+		"unit/layouts/engine/composer": {
+			"test_keylayout_emulation.ahk": {
+				"keylayout emulation: AltGr alone preserves native AZERTY base and Shift (layout-layer-selection)": "keyboard-layouts"
+			}
+		},
+		"unit/layouts/engine/emulation": {
+			"test_number_row_symbols.ahk": {
+				"number row: a stored choice is inert where it cannot apply and applies again with no rewrite (number-row-inert-choice)": "keyboard-layouts",
+				"number row: real menu callbacks retain source and strict native ACK before publication": "keyboard-layouts",
+				"number row: unpublished and malformed boot sources retain native input": "keyboard-layouts"
+			}
+		},
+		"unit/layouts/engine/registry": {
+			"test_catalogue.ahk": {
+				"layout catalogue: a source run's git check is the shared argv over the real clone": "host-programs"
+			},
+			"test_digit_row_probe.ahk": {
+				"digit row: the built-in Ergopti over AZERTY keeps its digits on Shift with digits first (digit-row-builtin-ergopti-shift)": "keyboard-layouts"
+			},
+			"test_rows_policy.ahk": {
+				"layout row external native modifier flags: held (layout-row-external-native-flags)": "keyboard-layouts",
+				"layout row external native modifier flags: plain (layout-row-external-native-flags)": "keyboard-layouts",
+				"layout row external native modifier flags: released (layout-row-external-native-flags)": "keyboard-layouts",
+				"layout row native modifier flags: held (layout-row-native-flags)": "keyboard-layouts",
+				"layout row native modifier flags: plain (layout-row-native-flags)": "keyboard-layouts",
+				"layout row native modifier flags: released (layout-row-native-flags)": "keyboard-layouts"
+			}
+		},
+		"unit/menu": {
+			"test_deferred_children.ahk": {
+				"menu deferred: a build cannot reenter itself": "thread-cycles",
+				"menu deferred: a build works under the published owner and restores the previous one": "thread-cycles",
+				"menu deferred: a child is built once, from the state at its first open": "thread-cycles",
+				"menu deferred: a failed build leaves no partial row and the next open retries": "thread-cycles",
+				"menu deferred: a real native open swaps the placeholder inside WM_INITMENUPOPUP": "thread-cycles",
+				"menu deferred: a refused build releases its probe": "thread-cycles",
+				"menu deferred: a reload replay builds every child before it searches": "thread-cycles",
+				"menu deferred: each build line names its menu, so none folds as a repeat": "thread-cycles",
+				"menu deferred: the build probe names the costliest call inside it": "thread-cycles",
+				"menu deferred: the probe's process counters read this process": "thread-cycles"
+			},
+			"test_tray_pause_greys_features.ahk": {
+				"tray pause: a pause or a resume builds the live Layout submenu again (paused-layout-live)": "thread-cycles"
+			}
+		},
+		"unit/metrics/adapters": {
+			"test_live_restart_native.ahk": {
+				"metrics-master-live-20261212: keystats drains and opens again in one process": "unexplained"
+			}
+		},
+		"unit/metrics/engine": {
+			"test_arrival_fifo.ahk": {
+				"Keystats native omitted-unit history: two-highs preserves both successive Backspaces (keystats-native-revoked-high-backspace)": "edit-surrogates"
+			},
+			"test_full_id_recovery.ahk": {
+				"keystats: reject noncanonical date case 3 (state-calendar-validation)": "win32-details",
+				"keystats: reject noncanonical date case 4 (state-calendar-validation)": "win32-details"
+			}
+		},
+		"unit/metrics/engine/capture": {
+			"test_device_uuid.ahk": {
+				"device recovery: native denied listing and restored existing history": "access-control",
+				"device recovery: native denied listing and restored fresh history": "access-control"
+			}
+		},
+		"unit/metrics/engine/ergonomics": {
+			"test_roi_prune_bounded.ahk": {
+				"ROI lowercase: real StrLower matches all qualified scalar and context vectors (roi-lowercase-native-corpus)": "win32-details"
+			}
+		},
+		"unit/metrics/engine/journal": {
+			"test_event_id.ahk": {
+				"keystats event id: refused recovery read tail=0 (event-id-read-refusal)": "file-locks",
+				"keystats event id: refused recovery read tail=8 (event-id-read-refusal)": "file-locks"
+			},
+			"test_native_write.ahk": {
+				"keystats: journal native receipt existing=0 locked=1 (keystats-journal-native-write)": "file-locks",
+				"keystats: journal native receipt existing=1 locked=1 (keystats-journal-native-write)": "file-locks"
+			},
+			"test_read_progress.ahk": {
+				"keystats: late native read refusal discards the partial batch and retries (journal-late-read-refusal)": "file-locks",
+				"keystats: native journal read refusal offset=0 preserves progress (journal-read-progress)": "file-locks",
+				"keystats: native journal read refusal offset=4096 preserves progress (journal-read-progress)": "file-locks"
+			},
+			"test_sql_native_write.ahk": {
+				"keystats: native SQL receipt existing=0 locked=1 (keystats-sql-native-write)": "file-locks",
+				"keystats: native SQL receipt existing=1 locked=1 (keystats-sql-native-write)": "file-locks"
+			}
+		},
+		"unit/metrics/engine/metrics": {
+			"test_history_seed.ahk": {
+				"metrics history seed: old-day (metrics-history-seed)": "unexplained"
+			},
+			"test_range_date_types.ahk": {
+				"metrics range: calendar case 4 (metrics-range-calendar)": "win32-details",
+				"metrics range: calendar case 5 (metrics-range-calendar)": "win32-details"
+			}
+		},
+		"unit/metrics/engine/privacy": {
+			"test_transfer.ahk": {
+				"Statistics transfer: a file made as macOS and Linux do is imported (vault-transfer)": "host-programs",
+				"Statistics transfer: every ledger comes back on another computer with the code alone (vault-transfer)": "host-programs",
+				"Statistics transfer: a changed file is refused before anything is written (vault-transfer)": "host-programs",
+				"Metrics vault rows: create, renew, transfer, copy and import through the menu (vault-commands)": "host-programs"
+			}
+		},
+		"unit/metrics/engine/reader": {
+			"test_klr_cache_admission.ahk": {
+				"KLR durable cache: a replaced ledger refuses the image (klr-reader-durable-cache)": "file-identity"
+			},
+			"test_klr_cache_copy_failure.ahk": {
+				"KLR cache: failed native memory copy retains validated image (klr-cache-copy-failure)": "file-locks",
+				"KLR cache: page size=16384 survives copy refusal and private restore (klr-cache-copy-failure)": "file-locks",
+				"KLR cache: page size=65536 survives copy refusal and private restore (klr-cache-copy-failure)": "file-locks"
+			},
+			"test_klr_cache_failed_refresh.ahk": {
+				"KLR durable cache: failed refresh preserves published rows and offsets (klr-cache-failed-refresh)": "rename-by-handle",
+				"KLR durable cache: page size=16384 preserves failed refresh and retry (klr-cache-failed-refresh)": "rename-by-handle",
+				"KLR durable cache: page size=65536 preserves failed refresh and retry (klr-cache-failed-refresh)": "rename-by-handle"
+			},
+			"test_klr_cache_publication_order.ahk": {
+				"KLR cache: invalid peer format_version permits rebuild (klr-cache-publication-order)": "rename-by-handle",
+				"KLR cache: invalid peer payload permits rebuild (klr-cache-publication-order)": "rename-by-handle",
+				"KLR cache: invalid peer walker_timings permits rebuild (klr-cache-publication-order)": "rename-by-handle",
+				"KLR cache: locked target preserves old image and permits retry (klr-cache-target-refusal)": "rename-by-handle",
+				"KLR cache: mapped SQLite reader preserves image and permits retry (klr-cache-target-refusal)": "rename-by-handle",
+				"KLR cache: older worker cannot replace newer image (klr-cache-publication-order)": "rename-by-handle",
+				"KLR cache: ordinary SQLite reader preserves image and permits retry (klr-cache-target-refusal)": "rename-by-handle",
+				"KLR cache: publication order respects every device (klr-cache-publication-order)": "rename-by-handle"
+			},
+			"test_klr_cache_save_cadence.ahk": {
+				"KLR cache cadence: expired timestamp and publication (klr-cache-save-cadence)": "rename-by-handle",
+				"KLR cache cadence: future timestamp and publication (klr-cache-save-cadence)": "rename-by-handle",
+				"KLR cache cadence: invalid timestamp and publication (klr-cache-save-cadence)": "rename-by-handle",
+				"KLR cache cadence: refused timestamp and publication (klr-cache-save-cadence)": "rename-by-handle"
+			},
+			"test_klr_ledger_listing_failure.ahk": {
+				"KLR listing: cache refusal preserves the disk image (klr-ledger-listing-failure)": "access-control",
+				"KLR listing: cold reader refuses native access denial (klr-ledger-listing-failure)": "access-control",
+				"KLR listing: warm reader refuses native access denial (klr-ledger-listing-failure)": "access-control"
+			},
+			"test_klr_ledger_read_refusal.ahk": {
+				"KLR reader: native byte-lock refusal cannot become EOF cold=0 (klr-ledger-read-refusal)": "file-locks",
+				"KLR reader: native byte-lock refusal cannot become EOF cold=1 (klr-ledger-read-refusal)": "file-locks"
+			},
+			"test_klr_multi_ledger_retry.ahk": {
+				"KLR retry: locked sibling=1 disposable=0 (klr-multi-ledger-read-retry)": "file-locks",
+				"KLR retry: locked sibling=1 disposable=1 (klr-multi-ledger-read-retry)": "file-locks",
+				"KLR retry: locked sibling=2 disposable=0 (klr-multi-ledger-read-retry)": "file-locks",
+				"KLR retry: locked sibling=2 disposable=1 (klr-multi-ledger-read-retry)": "file-locks"
+			},
+			"test_klr_overlay_refresh.ahk": {
+				"KLR overlay refresh: the refresh equals a cold rebuild row for row and leaves the shared file alone (klr-overlay-refresh-2026-11-20)": "rename-by-handle"
+			},
+			"test_klr_rebuild_publication.ahk": {
+				"KLR rebuild: failed recovery preserves the image and retries (klr-rebuild-publication)": "file-identity",
+				"KLR rebuild: replaced ledger renews the reusable image immediately (klr-rebuild-publication)": "file-identity",
+				"KLR rebuild: resident recovery cannot publish a disk image (klr-rebuild-publication)": "file-identity"
+			},
+			"test_manifest_contract.ahk": {
+				"Keystats live projection: chars retains visible same-day typing inventory through the genuine frontend (klr-live-deep-inventory)": "host-programs",
+				"Keystats live projection: deep retains visible same-day typing inventory through the genuine frontend (klr-live-deep-inventory)": "host-programs"
+			}
+		},
+		"unit/metrics/ui": {
+			"test_wpm_gdiplus_ownership.ahk": {
+				"wpm GDI+ frame: production DllCall signatures render a real bitmap": "drawing"
+			}
+		},
+		"unit/platform/input": {
+			"test_keyboard_hook_guard.ahk": {
+				"keyboard hook guard: a stall states the thread's CPU, page faults and memory over the gap (stall-evidence)": "thread-cycles"
+			}
+		},
+		"unit/platform/input/dispatch": {
+			"test_hotpath_latency_statistics.ahk": {
+				"perf counters: process state reads memory and kernel-object counts (perf-counters)": "win32-details"
+			}
+		},
+		"unit/platform/system": {
+			"test_accessibility.ahk": {
+				"a11y native: a live region is announced (a11y-native-2026-11-17)": "accessibility",
+				"a11y native: a symbol button takes its given name (a11y-native-2026-11-17)": "accessibility",
+				"a11y readers: the WPM surface is named by its value while a screen reader runs (a11y-readers-2026-11-18)": "accessibility"
+			},
+			"test_filesystem_native_write.ahk": {
+				"filesystem: native denial append (filesystem-native-write)": "file-locks",
+				"filesystem: native denial durable (filesystem-native-write)": "file-locks",
+				"filesystem: native denial write (filesystem-native-write)": "file-locks"
+			},
+			"test_native_keyboard_walk.ahk": {
+				"a11y keyboard walk: a clean native window walks without a problem (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y keyboard walk: the ChatGPT link editor (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y keyboard walk: the Encryptor drop window (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y keyboard walk: the application picker (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y keyboard walk: the bundled apps' two-button question (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y keyboard walk: the gesture info dialog and its setup buttons": "accessibility",
+				"a11y keyboard walk: the gesture vision backend picker (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y keyboard walk: the keyboard shortcut slot picker (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y keyboard walk: the layout composer check report (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y keyboard walk: the manual gesture setup window (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y keyboard walk: the new hotstring delimiter prompt (a11y-keyboard-2026-11-18)": "accessibility",
+				"a11y tree: a control without a name is refused (a11y-tree-2026-12-07)": "accessibility",
+				"a11y tree: a name that is not the visible label is refused (a11y-tree-2026-12-07)": "accessibility"
+			},
+			"test_screen_vision.ahk": {
+				"screen vision: a queued request is answered once (screen-vision-queue)": "powershell",
+				"screen vision: a start sweeps the queues of dead processes (screen-vision-capture-bound)": "powershell",
+				"screen vision: captures are bounded and the queue is removed (screen-vision-capture-bound)": "powershell",
+				"screen vision: one owner, and a stop answers pending calls (screen-vision-queue)": "powershell",
+				"screen vision: refusals and scans reach their callbacks (screen-vision-queue)": "powershell",
+				"screen vision: the queue is polled only while a call waits (screen-vision-idle-poll)": "powershell"
+			},
+			"test_worker_tray_icon_hidden.ahk": {
+				"boot: a detached worker never shows the driver's identity, from launch to exit (worker-tray-icon-2026-09-25)": "shell-tray",
+				"boot: a detached worker re-running the entry shows no tray icon (worker-tray-icon-2026-09-25)": "shell-tray"
+			}
+		},
+		"unit/settings/engine/migration": {
+			"test_keystats_migration_read_refusal.ahk": {
+				"KL_Mig: native read refusal offset=0 preserves the ledger (migration-native-read-refusal)": "file-locks",
+				"KL_Mig: native read refusal offset=8192 preserves the ledger (migration-native-read-refusal)": "file-locks"
+			},
+			"test_legacy_folder_migration.ahk": {
+				"legacy folder migration: a refused configuration move keeps paths.toml naming it (legacy-folder-migration-refused)": "file-locks",
+				"legacy folder migration: a refused move stops the boot with a localized message (legacy-folder-migration-fail-fast)": "file-locks",
+				"legacy folder migration: an unlistable folder is reported, not read as empty (legacy-folder-migration-list-refused)": "access-control"
+			},
+			"test_native_write.ahk": {
+				"migration: native refusal aborts immediately and permits retry (migration-native-write)": "file-locks",
+				"migration: native stage write locked=1 (migration-native-write)": "file-locks"
+			}
+		},
+		"unit/shortcuts/adapters": {
+			"test_screen_brightness.ahk": {
+				"screen brightness: native PowerShell provider uses the actual WMI ABI": "powershell",
+				"screen brightness: native PowerShell refuses a mismatched readback": "powershell",
+				"screen brightness: native PowerShell refuses absent backlight providers": "powershell",
+				"screen brightness: native PowerShell refuses an unacknowledged write": "powershell",
+				"screen brightness: native String-constrained dot-source policy reproduces the original provider refusal": "powershell"
+			}
+		},
+		"unit/shortcuts/engine": {
+			"test_accented_shortcuts.ahk": {
+				"accented shortcuts: live number-row changes select their own cache (accented-shortcuts-live-digits)": "keyboard-layouts"
+			},
+			"test_program_providers.ahk": {
+				"program providers: case-sensitive directory actual inventory and execution (program-provider-case-sensitive)": "powershell",
+				"program providers: real installed powershell script argv and exact Job retirement": "powershell",
+				"program providers: real installed python script argv and exact Job retirement": "powershell"
+			},
+			"test_wrap_selection_action.ahk": {
+				"gesture title transform native target: current (gesture-title-native-transform-target)": "injected-input",
+				"gesture title transform native target: redirect (gesture-title-native-transform-target)": "injected-input",
+				"wrap native trigger admission: direct (wrap-native-trigger-epoch)": "injected-input",
+				"wrap selection native clipboard renderer: redirect (wrap-native-render-focus)": "injected-input"
+			}
+		},
+		"unit/shortcuts/engine/take_note": {
+			"test_takenote_native_document_owner.ahk": {
+				"TakeNote native document: different-folder selects the actual private file (takenote-native-document-owner)": "accessibility",
+				"TakeNote native document: same-folder selects the actual private file (takenote-native-document-owner)": "accessibility"
+			}
+		},
+		"unit/tray": {
+			"test_menu_font_pixels.ahk": {
+				"tray menu font pixels: Atkinson Hyperlegible rows are drawn in their face, uncut, at 7:1 (a11y-pixels-2026-12-07)": "drawing",
+				"tray menu font pixels: OpenDyslexic rows are drawn in their face, uncut, at 7:1 (a11y-pixels-2026-12-07)": "drawing"
+			},
+			"test_menu_style.ahk": {
+				"menu style: a real popup menu is rounded by the popup hook": "menu-loop",
+				"menu style: reading-font rows paint with the dark menu's theme while the menus are dark": "menu-loop"
+			},
+			"test_notify_icon.ahk": {
+				"notify icon: a painted number yields an icon at the small-icon size (wpm-tray-readout)": "drawing",
+				"notify icon: every number is centred on its ink within half a pixel (wpm-glyph)": "drawing",
+				"notify icon: the digit 1 is a plain vertical bar at every scale (wpm-glyph)": "drawing",
+				"notify icon: the readout number fills the icon at every scale (wpm-readout-size)": "drawing",
+				"notify icon: the worker adds, updates, hides, re-adds and deletes against the real shell (wpm-tray-readout)": "drawing"
+			}
+		},
+		"unit/updater/engine": {
+			"test_artifact_winhttp.ahk": {
+				"updater artifact: the real download over real WinHTTP refuses cleanly and writes nothing": "powershell"
+			},
+			"test_changelog_network_resilience.ahk": {
+				"system proxy native: actual unresolved fixture paths retain shared defaults (native-pac-unresolved-root)": "powershell",
+				"system proxy native: the production worker evaluates a PAC on the full URL, DIRECT and refused scripts": "powershell"
+			},
+			"test_config_restore_custody.ahk": {
+				"Config restore custody: a file of several copy blocks is exact (restore-native-contract)": "rename-by-handle",
+				"Config restore custody: a junction in the path receives nothing (restore-linked-folder)": "rename-by-handle",
+				"Config restore custody: a racing process never reaches the destination (restore-held-stage)": "rename-by-handle",
+				"Config restore custody: a refused rename discards the stage by handle (restore-refused-stage)": "rename-by-handle",
+				"Config restore custody: a same-user process cannot substitute the held stage (restore-held-stage)": "rename-by-handle",
+				"Config restore custody: streams, attributes and write time follow the copy (restore-native-contract)": "rename-by-handle"
+			},
+			"test_curl_artifact.ahk": {
+				"artifact curl: actual Schannel staging and SSPI bare NTLM CONNECT with no Negotiate downgrade": "powershell",
+				"artifact curl: actual owned TLS-close/copy methods preserve failures with controlled native ports": "powershell",
+				"artifact curl: actual relay copier distinguishes owned interrupted reads from foreign writes and retains failures": "powershell",
+				"artifact curl: full-duplex response survives request EOF and bounded retirement still refuses unfinished or foreign work": "powershell",
+				"artifact curl: queued peer TLS close is processed, then the client's close is awaited within a bound, with no error waiver (tls-peer-close-wait)": "powershell"
+			},
+			"test_curl_capture.ahk": {
+				"updater curl capture: actual progressing native body retires after cancellation and original deadline": "powershell",
+				"updater curl capture: moved and foreign native directories block a successor until exact restoration": "powershell",
+				"updater curl capture: real native ownership admits only a progressing incomplete body": "powershell"
+			},
+			"test_curl_capture_namespace.ahk": {
+				"updater curl capture: a real foreign junction cannot lend the original namespace": "powershell",
+				"updater curl capture: additive native move precondition facts preserve original attack requirements": "powershell",
+				"updater curl capture: held native namespace prevents rename and preserves partial retirement retry": "powershell",
+				"updater curl capture: public handle-rename receiving distinguishes empty controls from held descendants": "powershell",
+				"updater curl capture: transplanted original file identities cannot borrow a foreign directory": "powershell"
+			},
+			"test_managed_failure.ahk": {
+				"Updater managed failure: actual owned filesystem refusal (updater-managed-failure)": "powershell"
+			},
+			"test_managed_transport.ahk": {
+				"updater native: actual generated staging CA/PAC integrity and refusals preserve old app": "powershell",
+				"updater native: actual original deadline/cancellation retire owned Job and partial stage": "powershell"
+			},
+			"test_release_install.ahk": {
+				"Config backup schema kind: 1 retains only numeric version authority (backup-schema-json-kind)": "rename-by-handle",
+				"Config backup schema kind: 1.0 retains only numeric version authority (backup-schema-json-kind)": "rename-by-handle",
+				"Config backup schema kind: 1e0 retains only numeric version authority (backup-schema-json-kind)": "rename-by-handle",
+				"Config backup: backs up and restores the configuration's exact bytes (config-backup-real-files)": "rename-by-handle",
+				"Config backup: latest follows numeric collision order for pre_install tag= (config-backup-collision-order)": "rename-by-handle",
+				"Config backup: latest follows numeric collision order for pre_install tag=2026-9 (config-backup-collision-order)": "rename-by-handle",
+				"Config backup: latest follows numeric collision order for pre_install tag=v1.2.3 (config-backup-collision-order)": "rename-by-handle",
+				"Config backup: latest follows numeric collision order for pre_restore tag= (config-backup-collision-order)": "rename-by-handle",
+				"Config backup: latest follows numeric collision order for pre_restore tag=2026-9 (config-backup-collision-order)": "rename-by-handle",
+				"Config backup: latest follows numeric collision order for pre_restore tag=v1.2.3 (config-backup-collision-order)": "rename-by-handle",
+				"Config restore ownership: native rename refusal retains an actual foreign sidecar (restore-replaced-stage)": "rename-by-handle",
+				"Config restore: preexisting sidecar bytes retain their own stage identity (restore-foreign-stage)": "rename-by-handle"
+			},
+			"test_staging_transport.ahk": {
+				"Updater staging transport: real cmd environment round-trip (updater-staging-transport)": "powershell",
+				"Updater staging transport: the -File environment permits the actual framework compiler (updater-consumed-compiler-env)": "powershell",
+				"Updater staging transport: the bundled worker refuses a foreign transport (updater-av-surface-2026-10-22)": "powershell"
+			},
+			"test_swap_cancellation.ahk": {
+				"updater swap transaction: parent crash before FinalExit abandons without mutation": "powershell"
+			},
+			"test_swap_cleanup.ahk": {
+				"updater fixture: cleanup retains primary swap failure (updater-sibling-cleanup)": "powershell",
+				"updater fixture: refused parent cleanup is visible (updater-sibling-cleanup)": "powershell",
+				"updater fixture: refused swap cleanup is visible (updater-sibling-cleanup)": "powershell"
+			},
+			"test_swap_recovery.ahk": {
+				"updater swap rollback: keeps only the latest build that did not start (update-failed-latest)": "powershell"
+			},
+			"test_swap_shutdown.ahk": {
+				"updater fixture: ordinary quit cleanup failure is not green (updater-ordinary-cleanup)": "powershell",
+				"updater swap transaction: ordinary quit after Ack kills child with zero mutation": "powershell"
+			},
+			"test_swap_transaction.ahk": {
+				"updater fixture: native child exit retains worker diagnosis (updater-fixture-diagnostics)": "powershell",
+				"updater swap transaction: interrupted Bak without Current is restored and relaunched": "powershell",
+				"updater swap transaction: missing New after Current-to-Bak restores and relaunches old": "powershell",
+				"updater swap transaction: slow boot phase completes inside the worker contract (updater-fixture-worker-deadline)": "powershell",
+				"updater swap transaction: slow probation phase completes inside the worker contract (updater-fixture-worker-deadline)": "powershell",
+				"updater swap transaction: success waits for authorization and relaunches the replacement": "powershell"
+			}
+		}
+	}
+}

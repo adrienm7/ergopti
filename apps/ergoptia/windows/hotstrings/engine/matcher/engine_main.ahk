@@ -86,9 +86,11 @@ global HSE_WORD_TERMINATORS := " `t`r`n.,;:?!"
 ; time — ../catalogue/io.ahk loads later, so a reference to a constant defined
 ; there would be unassigned at boot and kill the driver outright.
 ; The double quotes, the French opening guillemet and the two no-break spaces
-; French typography puts after it, so "« coeur" is corrected. The Lua drivers hold
-; the same set (HOTSTRING_QUOTE_WORD_BOUNDARIES in utils_core.lua).
-global HOTSTRINGS_QUOTE_WORD_BOUNDARIES := Chr(0x22) . Chr(0x201C) . Chr(0x201D) . Chr(0xAB) . Chr(0xA0) . Chr(0x202F)
+; French typography puts after it, so "« coeur" is corrected; then the curly single
+; quotes, the typographic apostrophe among them ("l’ia" as "l'ia"), and the opening
+; quotes of the other languages, » and › among them (Danish and German). The Lua drivers hold the same set
+; (HOTSTRING_QUOTE_WORD_BOUNDARIES in utils_core.lua).
+global HOTSTRINGS_QUOTE_WORD_BOUNDARIES := Chr(0x22) . Chr(0x201C) . Chr(0x201D) . Chr(0xAB) . Chr(0xA0) . Chr(0x202F) . Chr(0x2018) . Chr(0x2019) . Chr(0x201A) . Chr(0x201E) . Chr(0x2039) . Chr(0x300C) . Chr(0x300E) . Chr(0xBB) . Chr(0x203A)
 
 ; Set to true during live registry rebuilds (RebuildHotstringsLive) to prevent
 ; the OnChar reader from accessing a cleared or partially repopulated index.
@@ -312,6 +314,11 @@ global HSE_ClickResetsWord := ""
 ; it, and for how long. "" reads the manifest default.
 global HSE_BackspaceRestoreEnabled := ""
 global HSE_BackspaceRestoreWindowMs := ""
+
+; hotstrings.reminder_mode, published the same way: what a text typed by hand
+; although a hotstring produces it does ("off", "reminder" or "strict"). ""
+; reads the manifest default.
+global HSE_ReminderMode := ""
 
 ; hotstrings.cascade_max_arrows, published the same way: how many expansions
 ; (arrows) a chain of hotstrings may hold, 1 = a single expansion. "" reads the
@@ -1242,7 +1249,8 @@ HSE_FeedChar(Char, IsPhysical := false) {
 				return ""
 
 		HSE_Buffer .= Char
-		_HSE_TrimBufferToCapacity()
+		if StrLen(HSE_Buffer) > HSE_MAX_BUFFER_LEN
+				_HSE_TrimBufferToCapacity()
 
 		; A final entry that changed nothing claims its text for one key only, so
 		; typing on (a longer word, another trigger) is judged afresh.
@@ -1354,6 +1362,9 @@ HSE_HardReset() {
 _HSE_ForgetFinalOutput(Effect) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_FinalNoOpPending
 		global HSE_PrivateAncestry
+		; The caret has not moved: a quotation around the output stays open.
+		if (!Effect.IsPrivate and IsSet(TypographyLayer_Hold))
+				TypographyLayer_Hold(HSE_Buffer)
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
 		HSE_StartIsWordBoundary := Effect.KnownBoundaryAfter
@@ -1415,6 +1426,22 @@ HSE_ClickResetsWordCurrent() {
 				? ManifestDefaultFor(ConfigKey.HOTSTRINGS_CLICK_RESETS_WORD)
 				: HSE_ClickResetsWord
 		return Value ? true : false
+}
+
+; What a text typed by hand although a hotstring produces it does: the published
+; value, or the manifest default before the loader ran.
+; @returns {String} "off", "reminder" or "strict".
+HSE_ReminderModeCurrent() {
+		global HSE_ReminderMode
+		return HSE_ReminderMode == "" ? ManifestDefaultFor(ConfigKey.HOTSTRINGS_REMINDER_MODE) : HSE_ReminderMode
+}
+
+; Whether a value is one hotstrings.reminder_mode accepts (the shared
+; reminder.is_mode).
+; @param Value {Any}
+; @returns {Boolean}
+HSE_ValidReminderMode(Value) {
+		return Value is String && (Value == "off" || Value == "reminder" || Value == "strict")
 }
 
 ; Whether a Backspace right after an expansion undoes it: the published value,
@@ -1527,7 +1554,8 @@ HSE_ApplyExpansion(Spec, Replacement, EndChar := "", ForceConsumeEndChar := fals
 				; The replacement itself may nevertheless end at a real boundary, so
 				; publish the actual final inserted character rather than the selector.
 				KnownBoundaryAfter: !ClearAll and InsertedText != ""
-						and _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet())
+						and ((Spec.HasOwnProp("OpensWord") and Spec.OpensWord)
+						or _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()))
 		}
 		; Send-key syntax can move the caret, change focus, or emit text that is
 		; intentionally different from the payload (for example '""{Left}'). The
@@ -1612,7 +1640,7 @@ HSE_RepeatWindowSeconds() {
 
 HSE_TryRepeatKey(MagicKey) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_WORD_TERMINATORS, HSE_RepeatEnabled, HSE_Suppressed
-		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth, HSE_PrivateAncestry
+		global HSE_RebuildInProgress, HSE_RegistryTransitionDepth, HSE_PrivateAncestry, HSE_PersonalOnly
 		; The live-rebuild fence belongs here as much as in HSE_FindMatchAtEnd. While
 		; the registry is being rewritten the matcher answers "" for EVERY sequence —
 		; that means "the registry cannot answer right now", not "no trigger claims
@@ -1624,6 +1652,9 @@ HSE_TryRepeatKey(MagicKey) {
 				or !HSE_RepeatEnabled or HSE_Suppressed) {
 				return ""
 		}
+		; The repeat is not the user's own hotstring (hotstrings.personal_only_apps).
+		if HSE_PersonalOnly
+				return ""
 		MkLen := StrLen(MagicKey)
 		BufLen := StrLen(HSE_Buffer)
 		; Buffer must contain at least <x><RepeatChar><MagicKey> = MkLen+2 chars.
@@ -1927,9 +1958,11 @@ HSE_PreviewNextMatch(Buffer, NextChar) {
 ; entry each fire produced, so the matcher owns that dependency instead of
 ; relying on the catalogue loader having been included first.
 #Include %A_LineFile%\..\..\catalogue\language_conflicts.ahk
+#Include %A_LineFile%\..\..\catalogue\app_scope.ahk
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk
 #Include inline_completion.ahk
+#Include %A_LineFile%\..\..\expander\insertion_output.ahk
 #Include dispatch.ahk
 #Include cascade.ahk

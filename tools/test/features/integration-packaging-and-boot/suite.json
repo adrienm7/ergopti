@@ -274,7 +274,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-2",
-			"ordinal": 894,
+			"ordinal": 898,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 2 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=2/4"],
@@ -282,7 +282,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-3",
-			"ordinal": 895,
+			"ordinal": 901,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 3 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=3/4"],
@@ -290,7 +290,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-4",
-			"ordinal": 896,
+			"ordinal": 905,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 4 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=4/4"],
@@ -298,11 +298,52 @@
 		},
 		{
 			"id": "js-linux-ownership-receipt",
-			"ordinal": 898,
+			"ordinal": 910,
 			"name": "the Linux ownership receipt lists a readable payload every time and refuses any other",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-ownership-receipt.cjs"],
 			"repro": "npm run test:linux-ownership-receipt"
+		},
+		{
+			"id": "js-linux-bundle-payload",
+			"ordinal": 919,
+			"name": "Linux bundle payload",
+			"cmd": "node",
+			"args": ["tools/test/test-linux-bundle-payload.cjs"],
+			"repro": "npm run test:linux-bundle-payload"
+		},
+		{
+			"id": "js-compact-lua-payload",
+			"ordinal": 920,
+			"name": "packaged Lua without comments compiles to the same chunks",
+			"cmd": "node",
+			"args": ["tools/test/test-compact-lua-payload.cjs"],
+			"repro": "npm run test:compact-lua-payload",
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "js-recompress-zip",
+			"ordinal": 921,
+			"name": "the recompressed Windows bundle keeps every member and byte",
+			"cmd": "node",
+			"args": ["tools/test/test-recompress-zip.cjs"],
+			"repro": "npm run test:recompress-zip"
+		},
+		{
+			"id": "js-package-size-budgets",
+			"ordinal": 922,
+			"name": "each package is weighed against its size budget before upload",
+			"cmd": "node",
+			"args": ["tools/test/test-package-size-budgets.cjs"],
+			"repro": "npm run test:package-size-budgets"
+		},
+		{
+			"id": "js-corpus-table-pack",
+			"ordinal": 923,
+			"name": "packed corpus tables read back unchanged and hold no scanned word",
+			"cmd": "node",
+			"args": ["tools/test/test-corpus-table-pack.cjs"],
+			"repro": "npm run test:corpus-table-pack"
 		}
 	]
 }

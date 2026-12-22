@@ -26,6 +26,7 @@ local text_utils = require("core.text.engine.utils")
 -- codepoints, and neither has to convert for the other.
 local HotstringCore = require("hotstrings.engine.matcher.engine")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("keyboard.engine.composed_text")
 local Cascade = require("hotstrings.engine.matcher.cascade")
@@ -43,6 +44,7 @@ local SyntheticInput = require("platform.input.synthetic_input")
 local TooltipRenderer  = require("core.ui.adapters.tooltip_renderer")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
+local TemplateChooser = require("hotstrings.engine.template.chooser")
 local Terminators      = require("hotstrings.engine.expander.terminators")
 local CapsWordOutput   = require("keyboard.engine.capsword_output")
 local ConfigKeys = require("settings.engine.keys")
@@ -111,21 +113,23 @@ end
 --- @param source_variant string|nil Optional sub-type for the keystats.
 --- @param publication table|nil Retained programmable output guards.
 function M.perform_text_replacement(deletes, emit_action, buffer_action, is_final, is_ignored,
-	source_type, source_variant, is_private, terminator_spec, terminal_target_override, publication)
+	source_type, source_variant, is_private, terminator_spec, terminal_target_override, publication, pace_override)
 	if not require_state("perform_text_replacement") then return false end
 	-- Counted once, on the outer call: the terminal branch below re-enters with
 	-- its target and the already counted Backspaces.
 	if terminal_target_override == nil then deletes = M.erase_count_for_field(deletes) end
 	local discovered_terminal = terminal_target_override
-	if discovered_terminal == nil and deletes > 0
-		and type(TextSender.terminalInputTarget) == "function" then
-		local target_ok, target_or_error = pcall(TextSender.terminalInputTarget)
+	-- Set for an application that loses fast keys: its whole output is paced, and
+	-- needs no erase to be. A terminal paces its erases alone.
+	local pace = pace_override
+	if discovered_terminal == nil and type(TextSender.terminalInputTarget) == "function" then
+		local target_ok, target_or_error, target_pace = pcall(TextSender.terminalInputTarget)
 		if not target_ok then
 			pcall(Logger.error, LOG, "Terminal target discovery failed: %s.",
 				tostring(target_or_error))
 			return false
 		end
-		discovered_terminal = target_or_error
+		if deletes > 0 or target_pace then discovered_terminal, pace = target_or_error, target_pace end
 	end
 	if discovered_terminal ~= nil and type(discovered_terminal) ~= "table"
 		and type(discovered_terminal) ~= "userdata" then
@@ -149,7 +153,7 @@ function M.perform_text_replacement(deletes, emit_action, buffer_action, is_fina
 		local outcome = table.pack(xpcall(function()
 			return M.perform_text_replacement(deletes, emit_action, buffer_action,
 				is_final, is_ignored, source_type, source_variant, is_private,
-				terminator_spec, discovered_terminal, publication)
+				terminator_spec, discovered_terminal, publication, pace)
 		end, debug.traceback))
 		if outcome[1] ~= true or outcome[2] ~= true then
 			pcall(SyntheticInput.abort_callback)
@@ -231,10 +235,10 @@ function M.perform_text_replacement(deletes, emit_action, buffer_action, is_fina
 		return false, transaction
 	end
 	if terminal_target then
-		local terminal_key_delay_us = Timings.ms(
-			"debounce", "terminal_hotstring_key_delay_ms") * 1000
+		local key_delay_us = pace and pace.key_delay_us
+			or Timings.ms("debounce", "terminal_hotstring_key_delay_ms") * 1000
 		local paced_ok, paced_or_error = pcall(SyntheticInput.prepare_collected_paced,
-			transaction, deletes, terminal_key_delay_us, terminal_target)
+			transaction, deletes, key_delay_us, terminal_target, pace and pace.erase_settle_us)
 		if not paced_ok or paced_or_error == nil then
 			pcall(SyntheticInput.cancel, transaction)
 			Logger.error(LOG, "Terminal replacement serializer preparation failed: %s.",
@@ -365,6 +369,8 @@ function M.perform_text_replacement(deletes, emit_action, buffer_action, is_fina
 	-- From this point through ownership publication every operation is a bounded
 	-- Lua table mutation. Native clocks, timers, target lookup, callback
 	-- registration and snapshot validation all completed while rollback was exact.
+	-- The caret has not moved: a quotation around the hotstring stays open.
+	if suppress_deadline and not is_private then TypographyLayer.hold(_state.buffer) end
 	if suppress_deadline then _state.commit_suppress_rescan(suppress_deadline) end
 	if paced_owner then SyntheticInput.commit_collected_paced(paced_owner) end
 	if replay_owner then TerminatorReplay.commit_prepared(replay_owner) end
@@ -479,7 +485,7 @@ function M.undo_on_backspace(undo)
 	-- The option may have been switched off after the record was kept.
 	if _state.backspace_restore_enabled ~= true then return false end
 	if not BackspaceRestore.within_window(undo.committed_ms, hotstring_now_ms(),
-		_state.backspace_restore_window_ms) then
+		undo.window_ms or _state.backspace_restore_window_ms) then
 		return false
 	end
 	local text = BackspaceRestore.restored_text(undo.trigger, _state.magic_key, undo.replayed)
@@ -502,6 +508,8 @@ function M.undo_on_backspace(undo)
 		-- Not final: a final replacement wipes the buffer after this action.
 		false, false, "hotstring", "undo", undo.is_private)
 	if restored ~= true then return false end
+	if undo.on_undone then undo.on_undone() end
+	TypographyLayer.undone(text)
 	if undo.is_private then
 		Logger.info(LOG, "Undo: restored a private trigger (content withheld).")
 	else
@@ -528,11 +536,12 @@ end
 ---   treats as "does not open a word" exactly as this function always has.
 local function prev_char_before(buffer, trigger_start_byte)
 	if trigger_start_byte <= 1 then return nil end
-	local before            = buffer:sub(1, trigger_start_byte - 1)
-	local ok_utf8, prev_off = pcall(utf8.offset, before, -1)
+	-- Counted back from the trigger's own first byte: slicing the text before it
+	-- first copied the whole buffer for every candidate of every key.
+	local ok_utf8, prev_off = pcall(utf8.offset, buffer, -1, trigger_start_byte)
 	-- Treat malformed UTF-8 the same as an absent left-hand char: no block
 	if not ok_utf8 then prev_off = nil end
-	return prev_off and before:sub(prev_off) or ""
+	return prev_off and buffer:sub(prev_off, trigger_start_byte - 1) or ""
 end
 
 --- Chooses the right emitter for a mapping's replacement: plain_text uses
@@ -608,8 +617,9 @@ end
 --- @return boolean is_noop True when it matched but replaces the text with itself.
 function M.would_fire(m, buffer)
 	if type(buffer) ~= "string" or type(m) ~= "table" then return nil end
-	-- « Applications sans hotstrings »: none fires in a listed application.
-	if LanguageFilter.hotstrings_off() then return nil end
+	-- « Applications sans hotstrings »: none fires in a listed application, or
+	-- only the user's own (hotstrings.personal_only_apps).
+	if LanguageFilter.silences(m) then return nil end
 	-- « Je tape aussi en »: a mapping whose tag meets the languages in force is
 	-- absent here, so a lower candidate can still win (language_filter.lua).
 	if m.conflicts ~= nil and LanguageFilter.blocks(m.conflicts) then return nil end
@@ -792,7 +802,7 @@ function M.resolve_magic_action(buffer, ordinary_auto_allowed, event_chars)
 	do
 		local ok_tail, tail_offset = pcall(utf8.offset, buffer, -1)
 		local tail_char = (ok_tail and tail_offset) and buffer:sub(tail_offset) or nil
-		local star_bucket = tail_char and _registry.mappings_for_star_tail(tail_char) or nil
+		local star_bucket = tail_char and _registry.mappings_for_star_tail(tail_char, buffer) or nil
 		local bare_star_bucket = _registry.mappings_for_star_tail("")
 		auto_buffer = (star_bucket or bare_star_bucket) and (buffer .. typed_magic) or nil
 		-- The bare magic-key bucket is scanned after the tail-specific one; the
@@ -826,7 +836,7 @@ function M.resolve_magic_action(buffer, ordinary_auto_allowed, event_chars)
 		-- still fire through the ordinary auto path (including its timing gate), so
 		-- both the preview and magic dispatch must retain them in the same ledger.
 		local literal_tail_bucket = type(_registry.mappings_for_literal_magic_tail) == "function"
-			and tail_char and _registry.mappings_for_literal_magic_tail(tail_char) or nil
+			and tail_char and _registry.mappings_for_literal_magic_tail(tail_char, buffer) or nil
 		local literal_bare_bucket = type(_registry.mappings_for_literal_magic_tail) == "function"
 			and _registry.mappings_for_literal_magic_tail("") or nil
 		-- The ordinary auto path reads the magic key as typed, its uppercase
@@ -862,7 +872,7 @@ function M.resolve_magic_action(buffer, ordinary_auto_allowed, event_chars)
 
 		if buffer ~= "" and _registry.is_terminator(magic) then
 			local end_buckets = {}
-			local end_bucket = tail_char and _registry.mappings_for_tail(tail_char) or nil
+			local end_bucket = tail_char and _registry.mappings_for_tail(tail_char, buffer) or nil
 			if end_bucket then end_buckets[#end_buckets + 1] = end_bucket end
 			-- A separately typed typographic space can precede the magic colon or
 			-- semicolon; also consider the trigger ending immediately before it.
@@ -871,8 +881,15 @@ function M.resolve_magic_action(buffer, ordinary_auto_allowed, event_chars)
 				local before_space = buffer:sub(1, #buffer - #tail_char)
 				local ok, offset = pcall(utf8.offset, before_space, -1)
 				local preceding = ok and offset and before_space:sub(offset) or nil
-				local spaced_bucket = preceding and _registry.mappings_for_tail(preceding) or nil
-				if spaced_bucket and spaced_bucket ~= end_bucket then end_buckets[#end_buckets + 1] = spaced_bucket end
+				local spaced_bucket = preceding and _registry.mappings_for_tail(preceding, before_space) or nil
+				-- A trigger ending in spaces can answer both questions: it is one candidate.
+				local listed = {}
+				for _, mapping in ipairs(end_bucket or {}) do listed[mapping] = true end
+				local spaced = {}
+				for _, mapping in ipairs(spaced_bucket or {}) do
+					if not listed[mapping] then spaced[#spaced + 1] = mapping end
+				end
+				if #spaced > 0 then end_buckets[#end_buckets + 1] = spaced end
 			end
 			local end_buffer = buffer .. physical_magic
 			for _, bucket in ipairs(end_buckets) do
@@ -1015,7 +1032,7 @@ end
 local function final_end_outranks(m, buffer)
 	local ok, off = pcall(utf8.offset, buffer, -1)
 	if not ok or not off then return false end
-	local bucket = _registry.mappings_for_tail(buffer:sub(off):lower())
+	local bucket = _registry.mappings_for_tail(buffer:sub(off):lower(), buffer)
 	if not bucket then return false end
 	local own_priority = m.priority or 0
 	for _, candidate in ipairs(bucket) do
@@ -1103,7 +1120,7 @@ local function pick_cascade_step(vbuf, tail, stable_bytes)
 	if last then
 		-- The reference character is the one before the expander (0 = none).
 		local reference = last > 1 and last_cp_start(vbuf:sub(1, last - 1)) or 0
-		local bucket = _registry.mappings_for_tail(vbuf:sub(last))
+		local bucket = _registry.mappings_for_tail(vbuf:sub(last), vbuf)
 		for _, m in ipairs(bucket or {}) do
 			if m.auto and mapping_group_active(m) then
 				local eff_plain, typed, _, is_noop = M.would_fire(m, vbuf)
@@ -1127,7 +1144,7 @@ local function pick_cascade_step(vbuf, tail, stable_bytes)
 		local body = vbuf:sub(1, #vbuf - #tail)
 		local prev = last_cp_start(body)
 		if prev then
-			local bucket = _registry.mappings_for_tail(body:sub(prev))
+			local bucket = _registry.mappings_for_tail(body:sub(prev), body)
 			for _, m in ipairs(bucket or {}) do
 				if not m.auto and (not auto_winner or HotstringCore.end_beats_auto(m, auto_winner))
 					and mapping_group_active(m) then
@@ -1149,6 +1166,15 @@ local function pick_cascade_step(vbuf, tail, stable_bytes)
 	if winner and not is_cascade_link(winner.mapping) then return nil end
 	if winner and not cascade_delay_allowed(winner.mapping, winner.reference, stable_bytes) then return nil end
 	return winner
+end
+
+--- Wipes the buffer like any output that presses a key: the caret is no longer
+--- behind the typed text.
+local function forget_buffer()
+	_state.buffer = ""
+	_state.start_is_word_boundary = false
+	_state.start_is_line_start = false
+	if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
 end
 
 --- Lets the text an expansion produced complete further hotstrings, until the
@@ -1180,10 +1206,7 @@ end
 --- @param m table The matched mapping.
 --- @return boolean true: the expansion fired.
 local function run_entry_action(m)
-	_state.buffer = ""
-	_state.start_is_word_boundary = false
-	_state.start_is_line_start = false
-	if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
+	forget_buffer()
 	require("hotstrings.engine.action_runner").run({ action = m.action, workflow = m.workflow })
 	return true
 end
@@ -1212,24 +1235,12 @@ end
 --- @return boolean consumed Whether the key that completed the trigger is consumed.
 local function fire_template(m, spec)
 	local executor = TemplateRuntime.executor()
-	local compiled = m.template
-	local private = executor.is_private(compiled)
-
 	-- Whether the expansion is still wanted: the guard compares the driver's state
 	-- with what it was when the trigger was typed (hotstrings/engine/template/runtime.lua).
 	local current = TemplateRuntime.guard(_state, km_utils)
 
-	--- Wipes the buffer like any output that presses a key: the caret is no longer
-	--- behind the typed text.
-	local function forget_buffer()
-		_state.buffer = ""
-		_state.start_is_word_boundary = false
-		_state.start_is_line_start = false
-		if _state.llm_context_text ~= nil then LlmContext.reset(_state) end
-	end
-
 	--- Erases the trigger and executes the rendered operations as one transaction.
-	local function replace(rendered, event_on_screen)
+	local function replace(rendered, event_on_screen, private, mark_typed)
 		local execution = executor.begin(rendered, { current = current, finished = function() end })
 		local injection = InjectionPlan.build({
 			path = spec.path, trigger_len = spec.trigger_len, event_len = spec.event_len,
@@ -1261,6 +1272,7 @@ local function fire_template(m, spec)
 			return false
 		end
 		execution.settled()
+		mark_typed()
 		-- The trigger and the text are never persisted: the output may hold a
 		-- password or an address the expansion read from the desktop.
 		if keystats and type(keystats.log_private_hotstring) == "function" then
@@ -1269,29 +1281,52 @@ local function fire_template(m, spec)
 		return true
 	end
 
-	if not executor.is_deferred(compiled) then
-		local rendered
-		executor.resolve(compiled, function(result) rendered = result end)
-		if not rendered or not rendered.ok then return false end
-		return replace(rendered, spec.is_ignored == true)
-	end
-
-	-- A slow provider: the trigger stays on screen while the values arrive.
+	-- The held key that completed the trigger, as it is typed back.
 	local kept = ActionEntry.plan({
 		path = spec.path, trigger_len = spec.trigger_len, event_len = spec.event_len,
 		event_on_screen = spec.is_ignored == true, nbsp_stripped = spec.nbsp_stripped, event_text = spec.event_text,
 		terminator = spec.terminator, consume_terminator = spec.consume_term, output = "", erase_trigger = false,
 	})
-	local typed_back = M.perform_text_replacement(0, function() return km_utils.emit_text(kept.text) end,
-		forget_buffer, true, spec.is_ignored, "hotstring", m.group or nil, private)
-	if not typed_back then return false end
+	local function type_back(private)
+		return M.perform_text_replacement(0, function() return km_utils.emit_text(kept.text) end,
+			forget_buffer, true, spec.is_ignored, "hotstring", m.group or nil, private)
+	end
+
+	if TemplateChooser.handles(m.template) then
+		local place = km_utils.capture_text_destination()
+		return TemplateChooser.run(m.template, {
+			executor = executor, palette = TemplateRuntime.palette(), random = TemplateRuntime.random, vocabulary = km_utils.send_vocabulary,
+			replace = function(rendered, private, typed) return replace(rendered, spec.is_ignored == true, private, typed) end,
+			type_back = function() type_back(true) end,
+			forget = forget_buffer,
+			resume = function()
+				if place and not km_utils.is_back_at(place) then return false end
+				current = TemplateRuntime.guard(_state, km_utils)
+				return current()
+			end,
+			wanted = function() return (current()) end,
+		})
+	end
+
+	-- An entry with several results in random mode types one of them.
+	local compiled, mark_typed = TemplateRuntime.take(m.template)
+	local private = executor.is_private(compiled)
+	if not executor.is_deferred(compiled) then
+		local rendered
+		executor.resolve(compiled, function(result) rendered = result end)
+		if not rendered or not rendered.ok then return false end
+		return replace(rendered, spec.is_ignored == true, private, mark_typed)
+	end
+
+	-- A slow provider: the trigger stays on screen while the values arrive.
+	if not type_back(private) then return false end
 	executor.resolve(compiled, function(result)
 		local wanted, why = current()
 		if not wanted then
 			Logger.warn(LOG, "A template hotstring was cancelled before it ran: %s.", why)
 			return
 		end
-		if result.ok then replace(result, true) end
+		if result.ok then replace(result, true, private, mark_typed) end
 	end)
 	return true
 end
@@ -1696,6 +1731,8 @@ end
 function M.try_repeat_feature(chars, is_ignored)
 	if not require_state("try_repeat_feature") then return false end
 	if not _state.is_repeat_feature_enabled() then return false end
+	-- The repeat is not the user's own hotstring.
+	if not LanguageFilter.runs(false) then return false end
 	if not Terminators.matches_magic_event(chars, _state.magic_key) then return false end
 
 	local char_len = text_utils.utf8_len(chars)
@@ -1830,6 +1867,17 @@ function M.try_dictionary_correction(correction, chars, char_len)
 	return true
 end
 
+--- Sends a typographic edit (hotstrings/engine/dynamic/typography/typography_output.lua)
+--- as an immediate hotstring; the key typed is held back, not yet on screen.
+--- @param edit table { erase, insert, undoable, opens_word }: the layer's answer.
+--- @param chars string The character typed, the end of `edit.erase` and of the buffer.
+--- @return boolean fired
+function M.apply_typography(edit, chars)
+	if not require_state("apply_typography") then return false end
+	return require("hotstrings.engine.dynamic.typography.typography_output").send(_state,
+		{ replace = M.perform_text_replacement, remember_undo = remember_undo }, edit, chars)
+end
+
 --- Types an accepted dictionary completion: the missing letters when the
 --- typed prefix is kept, else the whole word over the prefix (`evene` →
 --- `événements`). Refused when the buffer changed since it was shown.
@@ -1898,7 +1946,7 @@ function M.expand_typed(chars, char_len, is_ignored, delay_gate)
 	local chars_is_terminator = _registry.is_terminator(chars)
 	local ok_tail, tail_off = pcall(utf8.offset, chars, -1)
 	local tail_chars = (ok_tail and tail_off) and chars:sub(tail_off) or chars
-	local auto_bucket = _registry.mappings_for_tail(tail_chars)
+	local auto_bucket = _registry.mappings_for_tail(tail_chars, buffer)
 
 	--- Runs the end-char path over the candidates that outrank `auto_winner`.
 	--- @param auto_winner table|nil Every candidate is tried when nil.
@@ -1922,7 +1970,7 @@ function M.expand_typed(chars, char_len, is_ignored, delay_gate)
 		-- Malformed UTF-8 in the buffer tail is non-fatal: skip terminator expansion
 		-- for this keystroke rather than propagating a pcall error up the hot path.
 		if not (ok_poff and poff) then return false end
-		local term_bucket = _registry.mappings_for_tail(prev_sub:sub(poff))
+		local term_bucket = _registry.mappings_for_tail(prev_sub:sub(poff), prev_sub)
 		if not term_bucket then return false end
 		for _, m in ipairs(term_bucket) do
 			if not m.auto and mapping_group_active(m)

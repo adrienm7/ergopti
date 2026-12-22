@@ -85,6 +85,33 @@ final class LauncherInstanceLock {
 	}
 }
 
+/// Why a second launch did not start; the raw value names its sentence, shared
+/// with the Windows and Linux launchers.
+enum SecondLaunchRefusal: String {
+	/// The running copy was asked to quit and did not leave in time.
+	case stillRunning = "still_running"
+	/// The lock is held, and no running copy could be asked.
+	case unidentified
+	/// This launch is an App Cloner clone, and another copy owns the keyboard.
+	case clone
+
+	var localeKey: String { "second_launch.\(rawValue)" }
+}
+
+/// Prefix of the bundle identifiers App Cloner gives its clones
+/// (reserve_bundle.sh, new_bundle_identifier clone): "clone." beside the
+/// launcher's own name, under the same root.
+let kAppCloneBundlePrefix =
+	Identifiers.BundleIds.launcher.split(separator: ".").dropLast().joined(separator: ".") + ".clone."
+
+/// Whether App Cloner's stub started this process: the stub runs the source
+/// program under its own bundle identifier. LaunchServices sets the same
+/// variable to the identifier of whatever it starts, so only the prefix counts.
+/// - Parameter environment: This process's environment.
+func launchedByAppCloner(environment: [String: String]) -> Bool {
+	return environment["__CFBundleIdentifier"]?.hasPrefix(kAppCloneBundlePrefix) ?? false
+}
+
 /// One running application as seen by the stale-runtime scan.
 struct RunningRuntimeCandidate: Equatable {
 	let processIdentifier: pid_t

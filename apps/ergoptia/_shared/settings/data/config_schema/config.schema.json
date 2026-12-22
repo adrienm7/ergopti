@@ -114,6 +114,14 @@
 					"enum": ["default", "wide"],
 					"description": "The text spacing of the app's windows (Configuration menu)."
 				},
+				"confirm_quit": {
+					"type": "boolean",
+					"description": "Whether the menu's Quit row asks for confirmation (Configuration menu)."
+				},
+				"dock_icon_with_windows": {
+					"type": "boolean",
+					"description": "Whether macOS shows a Dock icon while a window of the app is open (Configuration menu)."
+				},
 				"alt_gr_is_kana_remap": {
 					"oneOf": [{ "type": "boolean" }, { "const": "auto" }]
 				}
@@ -137,6 +145,7 @@
 				"backspace_restore_window_ms": { "type": "integer", "minimum": 50, "maximum": 10000 },
 				"idle_reset_seconds": { "type": "number", "minimum": 0, "maximum": 3600 },
 				"cascade_max_arrows": { "type": "integer", "minimum": 1, "maximum": 10 },
+				"reminder_mode": { "type": "string", "enum": ["off", "reminder", "strict"] },
 				"click_resets_word": { "type": "boolean" },
 				"arrow_resets_word": { "type": "boolean" },
 				"shortcut_resets_word": { "type": "boolean" },
@@ -156,6 +165,11 @@
 					}
 				},
 				"disabled_apps": {
+					"type": "array",
+					"uniqueItems": true,
+					"items": { "type": "string", "minLength": 1 }
+				},
+				"personal_only_apps": {
 					"type": "array",
 					"uniqueItems": true,
 					"items": { "type": "string", "minLength": 1 }
@@ -180,6 +194,44 @@
 							"type": "array",
 							"uniqueItems": true,
 							"items": { "type": "string", "minLength": 1 }
+						}
+					}
+				},
+				"typography": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"active": { "type": "boolean" },
+						"apostrophe": { "type": "boolean" },
+						"quotes": { "type": "boolean" },
+						"spaces": { "type": "boolean" },
+						"ellipsis": { "type": "boolean" },
+						"dashes": { "type": "boolean" },
+						"language": {
+							"type": "string",
+							"enum": [
+								"da",
+								"de",
+								"en",
+								"es",
+								"fr",
+								"it",
+								"nl",
+								"no",
+								"pl",
+								"pt",
+								"sv",
+								"tr",
+								"cs",
+								"ru",
+								"uk",
+								"he",
+								"ar",
+								"hi",
+								"zh",
+								"ja",
+								"ko"
+							]
 						}
 					}
 				},

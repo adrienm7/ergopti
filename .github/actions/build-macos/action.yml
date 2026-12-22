@@ -381,6 +381,11 @@ runs:
     # signed source receipt. Public consumers validate their own archive/signature publication
     # receipt. Keep release artifacts for seven days so
     # a next-day retry can find the archive this job gated.
+    # package-size-budgets.json: a package that grew past its budget fails here.
+    - name: Check the package sizes
+      shell: bash
+      run: node tools/ci/check-package-sizes.cjs macos
+
     - name: Upload the package
       uses: actions/upload-artifact@v4
       with:

@@ -239,6 +239,31 @@ _GCMT_DisabledApps() {
 Test("game chat mode: hotstrings.disabled_apps turns the hotstrings off per application (game-chat-mode-disabled-apps)",
 	_GCMT_DisabledApps)
 
+_GCMT_PersonalOnlyApps() {
+	global HSE_PersonalOnly
+	World := _GCMT_World()
+	_GameChatMode_ResetForTest()
+	try {
+		World.Features["hotstrings"][ConfigLeaf.PERSONAL_ONLY_APPS] := ["Notepad.exe"]
+		GameChatMode_Init(World.Ports())
+		AssertTrue(HSE_PersonalOnly, "the matcher is told at start")
+		AssertTrue(GameChatMode_HotstringsOn(), "the watcher keeps matching: the personal ones fire")
+		World.Focus("code.exe")
+		AssertFalse(HSE_PersonalOnly, "another application runs every hotstring")
+		World.Focus("notepad.exe")
+		AssertTrue(HSE_PersonalOnly, "a focus change is enough")
+		World.Features["hotstrings"][ConfigLeaf.DISABLED_APPS] := ["notepad.exe"]
+		GameChatMode_Refresh()
+		AssertFalse(HSE_PersonalOnly, "in both lists nothing runs: the stricter one decides")
+		AssertFalse(GameChatMode_HotstringsOn())
+	} finally {
+		_GameChatMode_ResetForTest()
+	}
+	AssertFalse(HSE_PersonalOnly, "a reset leaves no scope behind")
+}
+Test("game chat mode: hotstrings.personal_only_apps follows the window in front (hotstrings-personal-only-apps)",
+	_GCMT_PersonalOnlyApps)
+
 _GCMT_Layouts() {
 	; No QWERTY layout installed: the layout stays, the menu says why.
 	World := _GCMT_World([Map("id", "0000040C", "hkl", 0x040C040C)])
@@ -345,8 +370,15 @@ _GCMT_HotstringAppRows() {
 	AssertEqual(StrReplace(StrReplace(t("menu.metrics.disabled_in_label"), "%d", 2), "%s", "s"), Rows[1]["label"])
 	Rows[1]["action"].Call()
 	AssertEqual(1, Opened, "the row opens the application picker")
+	Rows := _HS_PersonalOnlyAppRows([], () => Opened++)
+	AssertEqual(t("menu.hotstrings.personal_only_apps"), Rows[1]["label"], "the second list has its own title")
+	Rows := _HS_PersonalOnlyAppRows(["a.exe"], () => Opened++)
+	AssertEqual(StrReplace(StrReplace(t("menu.hotstrings.personal_only_in_label"), "%d", 1), "%s", ""), Rows[1]["label"])
 	Written := []
-	AssertTrue(_HS_DisabledAppsWrite([" Game.EXE ", ""], (Path, Value) => (Written.Push([Path, Value]), true)))
+	AssertTrue(_HS_AppListWrite(ConfigLeaf.PERSONAL_ONLY_APPS, ["Code.exe"], (Path, Value) => (Written.Push([Path, Value]), true)))
+	AssertEqual(ConfigKey.HOTSTRINGS_PERSONAL_ONLY_APPS, Written[1][1], "each list writes its own leaf")
+	Written := []
+	AssertTrue(_HS_AppListWrite(ConfigLeaf.DISABLED_APPS, [" Game.EXE ", ""], (Path, Value) => (Written.Push([Path, Value]), true)))
 	AssertEqual(ConfigKey.HOTSTRINGS_DISABLED_APPS, Written[1][1])
 	AssertEqual(1, Written[1][2].Length, "an empty name is dropped")
 	AssertEqual("game.exe", Written[1][2][1], "identities are stored lower case")
@@ -356,7 +388,7 @@ _GCMT_HotstringAppRows() {
 	try {
 		GameChatMode_Init(World.Ports())
 		World.Features["hotstrings"][ConfigLeaf.DISABLED_APPS] := ["notepad.exe"]
-		AssertFalse(_HS_DisabledAppsWrite(["notepad.exe"], (Path, Value) => false), "a refused write reports it")
+		AssertFalse(_HS_AppListWrite(ConfigLeaf.DISABLED_APPS, ["notepad.exe"], (Path, Value) => false), "a refused write reports it")
 		AssertTrue(GameChatMode_HotstringsOn(), "a refused write does not refresh the game chat mode")
 	} finally {
 		_GameChatMode_ResetForTest()

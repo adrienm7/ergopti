@@ -435,6 +435,9 @@ local function with_word_reset(body, idle_seconds, prompt_answer)
 		local cascade = 3
 		keymap.get_cascade_max_arrows = function() return cascade end
 		keymap.set_cascade_max_arrows = function(value) set[#set + 1] = { "cascade", value }; cascade = value; return true end
+		local reminder = "off"
+		keymap.get_reminder_mode = function() return reminder end
+		keymap.set_reminder_mode = function(value) set[#set + 1] = { "reminder", value }; reminder = value; return true end
 		keymap.is_click_resets_word_enabled = function() return click end
 		keymap.set_click_resets_word = function(value) set[#set + 1] = { "click", value }; click = value; return true end
 		local arrow, shortcut = true, false
@@ -459,6 +462,14 @@ local function with_word_reset(body, idle_seconds, prompt_answer)
 		dialog.text_prompt, dialog.block_alert = prompt, alert
 		if not ok then error(err, 0) end
 	end)
+end
+
+--- The built row whose title starts with a caption.
+local function row_titled(f, caption)
+	for _, row in ipairs(assert(f.build()).menu) do
+		if type(row.title) == "string" and row.title:sub(1, #caption) == caption then return row end
+	end
+	error("the row must be drawn: " .. caption, 2)
 end
 
 --- A label joined to its value by the catalogue's own template (common.label_value).
@@ -547,13 +558,7 @@ helpers.describe("hotstrings word-reset rows", function()
 	helpers.it("draws the cascade arrow choice from the keymap, ticks the live count and sets a preset", function()
 		with_word_reset(function(f, set)
 			local caption = f.captions("menu.hotstrings.cascade_max_arrows")
-			local row
-			for _, candidate in ipairs(assert(f.build()).menu) do
-				if type(candidate.title) == "string" and candidate.title:sub(1, #caption) == caption then
-					row = candidate
-				end
-			end
-			assert(row, "the cascade arrow choice must be drawn")
+			local row = row_titled(f, caption)
 			local unit = f.captions("menu.hotstrings.cascade_max_arrows_unit")
 			helpers.assert_eq(row.title, joined(f, caption, "3 " .. unit))
 			local titles = {}
@@ -569,14 +574,29 @@ helpers.describe("hotstrings word-reset rows", function()
 		end, 3)
 	end)
 
+	helpers.it("draws the reminder choice from the keymap, ticks the live mode and sets another (hotstring-reminder)", function()
+		with_word_reset(function(f, set)
+			local caption = f.captions("menu.hotstrings.reminder_mode")
+			local row = row_titled(f, caption)
+			local titles, ticked = {}, {}
+			for index, entry in ipairs(row.menu) do
+				titles[index] = entry.title
+				if entry.checked then ticked[#ticked + 1] = index end
+			end
+			helpers.assert_eq(titles, { f.captions("menu.hotstrings.reminder_mode.off"),
+				f.captions("menu.hotstrings.reminder_mode.reminder"), f.captions("menu.hotstrings.reminder_mode.strict") })
+			helpers.assert_eq(ticked, { 1 }, "the live mode alone is ticked")
+			row.menu[3].fn()
+			helpers.assert_eq(set, { { "reminder", "strict" } })
+			helpers.assert_eq(f.context.state.reminder_mode, "strict")
+			helpers.assert_eq(f.calls.writes, 1, "the change is saved once")
+		end, 3)
+	end)
+
 	helpers.it("draws the tap-hold row live from the keymap and saves its change (macos-tap-hold-word-reset)", function()
 		with_word_reset(function(f, set)
 			local label = f.captions("menu.hotstrings.tap_hold_resets_word")
-			local found
-			for _, row in ipairs(assert(f.build()).menu) do
-				if type(row.title) == "string" and row.title:sub(1, #label) == label then found = row end
-			end
-			assert(found, "the tap-hold row must be drawn")
+			local found = row_titled(f, label)
 			helpers.assert_true(found.disabled ~= true, "Karabiner marks the tap-hold output: the row is live")
 			helpers.assert_eq(found.checked, true, "the row reads the keymap's live value")
 			found.fn()

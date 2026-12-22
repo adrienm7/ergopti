@@ -26,6 +26,7 @@ local Util = require("hotstrings.engine.template.util")
 local Calc = require("hotstrings.engine.template.calc")
 local Datetime = require("hotstrings.engine.template.datetime")
 local Filters = require("hotstrings.engine.template.filters")
+local Generators = require("hotstrings.engine.template.generators")
 
 local M = {}
 
@@ -35,7 +36,12 @@ local PROVIDER_VARIABLES = {
 }
 local CLOCK_FORMATS = {
 	weekday = "dddd", day = "DD", month = "MM", year = "YYYY", hour = "HH", minute = "mm", second = "ss",
+	week = "WW", quarter = "Q", day_of_year = "DDD",
 }
+-- Variables drawn from the operating system's cryptographic generator.
+local RANDOM_TEXTS = { password = true, short_id = true, hex_id = true }
+-- Around the name of a variable a preview does not read.
+local PREVIEW_OPEN, PREVIEW_CLOSE = "‹", "›"
 local PROVIDER_REFUSALS = {
 	permission_missing = "permission_missing", no_browser_url = "no_browser_url", secure_field = "secure_field",
 	cancelled = "cancelled",
@@ -111,16 +117,25 @@ local function domain_of(address)
 	return host
 end
 
+--- The format of a date style: the driver language's date, its short time, or both.
+local function style_format(locale, name, style)
+	if name == "time" then return locale.time[style] end
+	return name == "date" and locale.date[style] or locale.date[style] .. " " .. locale.time.short
+end
+
 local function clock(context, node, token_text)
 	local now = context.env.now
 	assert(type(now) == "table", "template env.now is required for date and time variables")
 	local registry = context.registry
 	local time = Datetime.shift(now, node.date and node.date.offsets)
+	local locale = assert(registry.data.locales[context.lang], "template env.lang names no driver language")
 	local tokens = node.date and node.date.tokens
 	if not tokens then
-		tokens = Datetime.parse_format(token_text or registry.data.default_formats[node.name], registry.data.date_tokens)
+		local style = node.date and node.date.style
+		tokens = Datetime.parse_format(style and style_format(locale, node.name, style) or token_text
+			or registry.data.default_formats[node.name], registry)
 	end
-	return Datetime.format(time, tokens, context.env.names or registry.data.english_names, registry.limits.short_name_chars)
+	return Datetime.format(time, tokens, locale)
 end
 
 local function lorem(context, count)
@@ -134,6 +149,7 @@ end
 --- The unfiltered value of a variable node.
 local function raw_value(context, node)
 	local name, env = node.name, context.env
+	assert(not node.category, "a draw is resolved by the driver, never rendered")
 	if PROVIDER_VARIABLES[name] then return provider(context, name, nil) end
 	if name == "domain" then return domain_of(provider(context, "url", nil)) end
 	if name == "clipboard_history" then return provider(context, name, string.format("%d", node.n)) end
@@ -142,11 +158,11 @@ local function raw_value(context, node)
 	if name == "os" then return env.os end
 	if name == "date" or name == "time" or name == "datetime" then return clock(context, node) end
 	if CLOCK_FORMATS[name] then return clock(context, node, CLOCK_FORMATS[name]) end
-	if name == "week" then
-		return string.format("%02d", Datetime.week(Datetime.shift(env.now, nil)))
-	end
 	if name == "timestamp" then return string.format("%d", env.timestamp) end
 	if name == "uuid" then return env.uuid() end
+	if RANDOM_TEXTS[name] then
+		return Generators.text(context.registry, env, name, node.n, function() refuse("provider_unavailable", name) end)
+	end
 	if name == "random" then return string.format("%d", env.random(node.min, node.max)) end
 	if name == "counter" then
 		local value = context.counters[node.name_arg]
@@ -181,8 +197,12 @@ end
 --- @return table|nil sink The last filter when it is `paste` or `open`.
 local function evaluate(context, node, lenient)
 	local variable = context.registry.var[node.name]
+	-- A preview names what it must not read or draw: a password, a counter, the selection.
+	if context.env.preview and variable.preview == "name" then return PREVIEW_OPEN .. node.name .. PREVIEW_CLOSE, nil end
 	local raw = raw_value(context, node)
 	local value = raw
+	-- A calculation writes its decimals with a dot until a filter rewrites it.
+	local filter_context = { lang = context.lang, mark = node.name == "calc" and "dot" or nil }
 	local has_default, has_hide, sink = false, false, nil
 	for _, filter in ipairs(node.filters) do
 		if filter.name == "default" then has_default = true end
@@ -197,9 +217,10 @@ local function evaluate(context, node, lenient)
 		elseif name == "hide" then value = ""
 		elseif name == "store" then context.locals[filter.name_arg] = value
 		else
-			local result, reason = Filters.apply(context.registry, filter, value)
+			local result, reason = Filters.apply(context.registry, filter, value, filter_context)
 			if result == nil then refuse(reason or "provider_unavailable", node.name) end
 			value = result
+			filter_context.mark = nil
 		end
 	end
 	if variable.text and value == "" and not has_default and not has_hide and not lenient then
@@ -254,7 +275,10 @@ local function execute(context, node)
 	if name == "key" then
 		local text = chord_text(context.registry, node.chord, context.env.os)
 		for _ = 1, node.chord.count do push(context, { key = text }) end
-	elseif name == "enter" or name == "tab" then push(context, { key = name })
+	-- `{enter}` is a line break, which a chat application must not take as « send »;
+	-- `{key:enter}` presses the key everywhere.
+	elseif name == "enter" then push(context, { key = name, line_break = true })
+	elseif name == "tab" then push(context, { key = name })
 	elseif name == "space" then emit_text(context, " ")
 	elseif name == "type" then emit_text(context, node.text)
 	elseif name == "paste" then push(context, { paste = node.text })
@@ -302,6 +326,24 @@ end
 -- =============================================
 -- =============================================
 
+--- What a preview shows for an operation that types no text.
+local PREVIEW_MARKS = { enter = "↵", tab = "⇥" }
+
+--- The one-line preview of an operation list: its text, Enter and Tab as signs, any
+--- other key or effect in brackets.
+--- @param ops table
+--- @return string
+function M.describe(ops)
+	local out = {}
+	for index, op in ipairs(ops) do
+		local shown = op.text or op.paste or ""
+		if op.key then shown = PREVIEW_MARKS[op.key] or "[" .. op.key .. "]"
+		elseif op.open or op.workflow then shown = "[" .. (op.open or op.workflow) .. "]" end
+		out[index] = shown:gsub("\r?\n", PREVIEW_MARKS.enter):gsub("\t", PREVIEW_MARKS.tab)
+	end
+	return table.concat(out)
+end
+
 --- Renders parsed nodes into the operation list.
 --- @param registry table From `registry.index`.
 --- @param nodes table The `nodes` of a successful parse.
@@ -312,7 +354,7 @@ function M.render(registry, nodes, env)
 		"template env needs os and provider")
 	local context = {
 		registry = registry, env = env, limits = registry.limits, ops = {}, pending = {}, chars = 0,
-		locals = {}, counters = {}, commits = {}, waited = 0, cursor = false, after = {},
+		lang = env.lang or registry.data.default_language, locals = {}, counters = {}, commits = {}, waited = 0, cursor = false, after = {},
 	}
 	local ok, failure = pcall(function()
 		render_list(context, nodes)
@@ -326,10 +368,12 @@ end
 
 --- The provider calls a parsed template needs, so a driver can resolve them
 --- (asynchronously if it must) before the synchronous render.
+--- @param registry table From `registry.index`.
 --- @param nodes table
+--- @param preview boolean|nil True lists only what a preview may read.
 --- @return table requirements { { name, argument }... } in first-use order.
 --- @return boolean acts True when the template presses keys or touches the desktop.
-function M.requirements(nodes)
+function M.requirements(registry, nodes, preview)
 	local seen, list, acts = {}, {}, false
 	local function need(name, argument)
 		local key = name .. ":" .. (argument or "")
@@ -340,6 +384,7 @@ function M.requirements(nodes)
 	end
 	local function visit_variable(node)
 		local name = node.name
+		if preview and registry.var[name].preview == "name" then return end
 		if PROVIDER_VARIABLES[name] then need(name, nil)
 		elseif name == "domain" then need("url", nil)
 		elseif name == "clipboard_history" then need(name, string.format("%d", node.n))

@@ -48,7 +48,7 @@ function M.with_world(options, scenario)
 			local target = {
 				pid = function() return 222 end,
 				isRunning = function() return true end,
-				bundleID = function() return options.terminal and "com.apple.Terminal" or "com.apple.TextEdit" end,
+				bundleID = function() return options.bundle or options.terminal and "com.apple.Terminal" or "com.apple.TextEdit" end,
 				name = function() return options.terminal and "Terminal" or "TextEdit" end,
 			}
 			f.frontmost_app = target
@@ -84,7 +84,7 @@ function M.with_world(options, scenario)
 			package.loaded["metrics.engine"] = {}
 			local utils = require("hotstrings.engine.expander.utils")
 			local sender = require("platform.input.text_sender")
-			helpers.assert_eq(sender.terminalInputTarget() ~= nil, options.terminal == true)
+			helpers.assert_eq(sender.terminalInputTarget() ~= nil, options.terminal == true or options.paced == true)
 			local expander = require("hotstrings.engine.expander.expander")
 			local scheduler = require("core.events.timer_scheduler")
 			local state = { buffer = "abcdefghijkl", magic_key = "star" }

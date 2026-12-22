@@ -472,7 +472,16 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 {
 	const pipeline = require('./ci-pipeline.cjs');
 	const workflows = {
-		'ci.yml': ['prepare-common', 'validate', 'macos', 'windows', 'linux', 'core', 'publication'],
+		'ci.yml': [
+			'prepare-common',
+			'windows-load',
+			'validate',
+			'macos',
+			'windows',
+			'linux',
+			'core',
+			'publication'
+		],
 		'ci-release.yml': ['publication-plan', 'promo-film', 'release'],
 		'ci-common.yml': [
 			'shared-validation',
@@ -599,8 +608,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 			)
 		);
 	}
-	assert.equal(jobs - 1, 37);
-	assert.equal(jobs, 38);
+	assert.equal(jobs - 1, 38);
+	assert.equal(jobs, 39);
 	assert(steps > 150, 'full step inventory cannot be vacuous');
 	const rootSource = fs.readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
 	const rootJobs = pipeline.jobsOfText(rootSource, '.github/workflows/ci.yml');

@@ -34,6 +34,8 @@ local Calendar = require("metrics.engine.calendar")
 local Logger   = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local RowFormat = require("metrics.engine.journal.row_format")
+local TransferHost = require("metrics.engine.transfer.host")
+local VaultPass = require("metrics.engine.privacy.vault_pass")
 local OpenRows = require("metrics.engine.journal.open_rows")
 -- Whether the keyboard is quiet: the tick touches <config> only then.
 local InputActivity = require("core.events.input_activity")
@@ -119,7 +121,7 @@ local TextCipher = require("metrics.engine.privacy.text_cipher")
 -- logs is asking for when they tick it.
 local TextMigration = require("metrics.engine.privacy.text_migration")
 -- The per-device data.sql the macOS and Windows drivers import.
-local MetricsLedger = require("metrics.engine.ledger")
+local DeviceLedger = require("metrics.engine.journal.device_ledger")
 local MigrationPlan = require("metrics.engine.privacy.text_migration_core")
 -- Battery, network, lock and suspend. Optional: a machine with none of the
 -- tools it reads simply reports nothing, and the typing path must not care.
@@ -274,8 +276,6 @@ local _recovered_walks = nil
 local _persisted_open_walk = nil
 -- Assigned beside the flush capture; declared here so init() binds the local.
 local decode_open_walk
--- Assigned beside init(); declared here so init() binds the table.
-local LedgerSetup = {}
 -- The monotonic stamp of each application's last manual keystroke. Kept
 -- across flushes: a fresh pending buffer has none, and its first keystroke
 -- then read as zero milliseconds after the previous one, however long ago
@@ -477,13 +477,8 @@ end
 -- Device identifier: the by_device/ folder this host owns (metrics_ledger).
 local _device_id = "linux-unknown"
 
--- The per-device ledger: `exporter` (nil when refused, with `refusal`),
--- `saw_migration` (the at-rest migration ran at the previous pump) and
--- `pending` (committed rows may await export; no query is spawned otherwise).
--- `importer` replays the other devices' ledgers once this one is exported;
--- `import_after` is the monotonic instant of the next scan while all are caught up.
-local _ledger = { exporter = nil, refusal = nil, saw_migration = false, pending = false,
-	importer = nil, import_after = 0 }
+-- The application whose ledger row is the last one typed in.
+local _typed_row = { app = nil }
 
 -- Session start timestamp for export.
 local _session_started_at = nil
@@ -673,105 +668,6 @@ local function migrate_legacy_categories()
 	end
 end
 
---- Reads one line of a kernel or system identity file.
---- @param path string
---- @return string|nil
-local function read_identity_line(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local line = handle:read("*l")
-	handle:close()
-	line = type(line) == "string" and line:gsub("%s+", "") or ""
-	return line ~= "" and line or nil
-end
-
---- Resolves this host's ledger identity (metrics_ledger.resolve_identity).
---- @param hostname string Kernel nodename.
---- @param metrics_dir string|nil Override of <config>/metrics (tests).
---- @return table|string identity, or the refusal.
-LedgerSetup.resolve = function(hostname, metrics_dir)
-	local ConfigPaths = require("settings.engine.paths")
-	local ports = MetricsLedger.native_ports()
-	local identity, reason = MetricsLedger.resolve_identity({
-		metrics_dir = metrics_dir or ConfigPaths.config("metrics"),
-		-- The systemd machine id, the stable per-installation identity the
-		-- dbus copy mirrors on hosts without systemd.
-		host_signature = read_identity_line("/etc/machine-id") or read_identity_line("/var/lib/dbus/machine-id"),
-		hostname = hostname, os_version = read_identity_line("/proc/sys/kernel/osrelease") or "",
-		legacy_registered = function(id)
-			local rows = SqliteWriter.query_rows("SELECT count(*) FROM devices WHERE device_id='"
-				.. require("metrics.engine.journal.sqlite_command").escape_literal(id) .. "';")
-			return rows ~= nil and rows[1] ~= nil and rows[1] ~= "0"
-		end,
-		random_bytes = function(count)
-			local handle = io.open("/dev/urandom", "rb")
-			if not handle then return nil end
-			local bytes = handle:read(count)
-			handle:close()
-			return bytes
-		end,
-		now_ts = os.date("%Y-%m-%d %H:%M:%S") .. ".000",
-		list = ports.list, read = ports.read,
-	})
-	if not identity then return reason end
-	return identity
-end
-
---- Creates and prepares the exporter of this device's ledger.
---- @param identity table Resolved identity.
---- @param metrics_dir string|nil Override of <config>/metrics (tests).
-LedgerSetup.start = function(identity, metrics_dir)
-	local ledger = MetricsLedger.new({
-		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
-		identity = identity,
-		store = { query_rows = SqliteWriter.query_rows, get_meta = SqliteWriter.get_meta, exec_sql = SqliteWriter.exec_sql },
-		fs = MetricsLedger.native_ports(),
-		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
-		logger = Logger,
-	})
-	local prepared, reason = ledger:prepare()
-	if not prepared then
-		_ledger.refusal = tostring(reason)
-		Logger.error(LOG, "Metrics ledger refused (%s); metrics stay on this device only.", _ledger.refusal)
-		return
-	end
-	_ledger.exporter, _ledger.pending = ledger, true
-	Logger.info(LOG, "Metrics ledger ready: %s.", ledger.path)
-	LedgerSetup.start_import(identity, metrics_dir)
-end
-
---- Creates the importer of the other devices' ledgers (ledger_import).
---- @param identity table This device's identity.
---- @param metrics_dir string|nil Override of <config>/metrics (tests).
-LedgerSetup.start_import = function(identity, metrics_dir)
-	local LedgerImport = require("metrics.engine.ledger_import")
-	local LedgerRebuild = require("metrics.engine.ledger_rebuild")
-	local Paths = require("core.fs.engine.paths")
-	local schema_path = Paths.shared("metrics/data/db/schema.sql")
-	local schema = schema_path and require("core.fs.adapters.file_system").read(schema_path)
-	local Digest = require("core.network.engine.openssl_digest")
-	if type(schema) ~= "string" or not Digest.streaming then
-		Logger.error(LOG, "Foreign metrics import refused (%s); other devices' metrics are not shown.",
-			type(schema) ~= "string" and "schema.sql is unreadable" or "no streaming SHA-256")
-		return
-	end
-	local store = { query_rows = SqliteWriter.query_rows, exec_sql = SqliteWriter.exec_sql }
-	_ledger.importer = LedgerImport.new({
-		metrics_dir = metrics_dir or require("settings.engine.paths").config("metrics"),
-		local_device_id = identity.device_id, schema = schema, store = store,
-		fs = LedgerImport.native_ports(), digest_stream = Digest.stream,
-		rebuild = function(device_id)
-			return LedgerRebuild.render({ store = store, device_id = device_id, schema = schema,
-				decrypt = TextCipher.decrypt,
-				statement = SqliteWriter.derived_statement })
-		end,
-		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
-		logger = Logger,
-	})
-	_ledger.import_after = 0
-	Logger.info(LOG, "Foreign metrics import ready.")
-end
-
 --- Initialises the keystats.
 --- @param opts table { log_dir?, password_apps?, sqlite_path?, metrics_dir?, defer?,
 ---   persistent_sqlite? (the daemon: one long-lived sqlite3 for the synchronous writer) }
@@ -818,16 +714,15 @@ function M.init(opts)
 	local sqlite_opened = open_called and open_result == true
 	-- The device id is the one of this host's by_device/ folder, which the
 	-- other drivers import; the ledger is refused, never the local store.
-	_ledger.exporter, _ledger.refusal = nil, nil
+	DeviceLedger.reset(SqliteWriter)
 	local identity = nil
 	if sqlite_opened then
-		local resolved, identity_or_reason = pcall(LedgerSetup.resolve, hostname, options.metrics_dir)
+		local resolved, identity_or_reason = pcall(DeviceLedger.resolve, hostname, options.metrics_dir)
 		if resolved and type(identity_or_reason) == "table" then
 			identity = identity_or_reason
 			_device_id = identity.device_id
 		else
-			_ledger.refusal = tostring(identity_or_reason)
-			Logger.error(LOG, "Metrics ledger refused (%s); metrics stay on this device only.", _ledger.refusal)
+			DeviceLedger.refuse(identity_or_reason)
 		end
 	end
 	_pointer.bind_fractions(_sqlite_path, _device_id)
@@ -856,7 +751,7 @@ function M.init(opts)
 	local after_admission = {}
 	if sqlite_ready and identity then
 		local metrics_dir = options.metrics_dir
-		after_admission[#after_admission + 1] = function() LedgerSetup.start(identity, metrics_dir) end
+		after_admission[#after_admission + 1] = function() DeviceLedger.start(identity, metrics_dir) end
 	end
 	local sqlite_unavailable = not SqliteWriter or (open_called and open_result == false and open_reason == "sqlite_unavailable")
 	_storage_blocked = not sqlite_ready and not sqlite_unavailable
@@ -903,6 +798,15 @@ function M.init(opts)
 	-- reading it afterwards would resume the wrong direction on the first start
 	-- after the user changed it.
 	_encrypt_enabled = preferences[KEY.METRICS_ENCRYPT]
+	-- The metrics vault (option « Coffre + code ») decides which envelope the
+	-- cipher writes, so it opens before the posture is pushed. A second init in
+	-- the same process keeps the keyring the first one attached.
+	local Vault = require("metrics.engine.privacy.vault")
+	TransferHost.attach({ vault_opened = M.vault_opened, is_vault_sealed = M.is_vault_sealed })
+	if not Vault.keyring() then
+		local opened, failure = pcall(Vault.open, options.metrics_dir or ConfigPaths.config("metrics"), TextCipher)
+		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
+	end
 
 	-- Push the configured posture into the cipher. Without this the cipher stayed
 	-- off while get_privacy_state() reported the manifest's value, which is the
@@ -916,10 +820,14 @@ function M.init(opts)
 	-- unconditionally would re-read every stored row at every daemon start, on
 	-- machines that may never have enabled the setting at all.
 	if sqlite_available() then
-		local mode = _encrypt_enabled and MigrationPlan.MODE_ENCRYPT or MigrationPlan.MODE_DECRYPT
+		local mode = MigrationPlan.mode_for(_encrypt_enabled, TextCipher.vault_state())
 		local device = _device_id
 		after_admission[#after_admission + 1] = function()
-			if sqlite_available() then TextMigration.resume(mode, device) end
+			if mode == nil or not sqlite_available() then return end
+			-- A vault pass always starts: a daemon stopped between the opening of a
+			-- vault and its first batch left no cursor to resume, and a finished
+			-- pass only reads the rows added after its cursor.
+			if mode == MigrationPlan.MODE_VAULT then TextMigration.start(mode, device) else TextMigration.resume(mode, device) end
 		end
 	end
 
@@ -972,7 +880,8 @@ end
 --- @param timestamp_ms number  Monotonic timestamp in ms.
 --- @param app_id       string|nil  The focused app identifier (from window_info).
 --- @param scancode     number|nil  Physical evdev code captured at keydown.
-local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
+--- @param marker       boolean|nil True for a key that types nothing (`ch` is its marker).
+local function ingest_keydown(ch, timestamp_ms, app_id, scancode, marker)
 	if not may_record() then return end
 	local clock = capture_input_clock()
 
@@ -980,7 +889,9 @@ local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
 	-- counts it: the Windows widget is pushed for characters only and macOS
 	-- leaves Backspace out of its typing rings. Counting it would make every
 	-- held Backspace read as a burst of fast typing.
-	local is_correction = ch == BACKSPACE_MARKER
+	-- A key that types nothing does not feed them either; its physical press
+	-- already told the burst what it does (record_physical_key).
+	local is_correction = marker == true or ch == BACKSPACE_MARKER
 	if type(timestamp_ms) == "number" then queue_session_events(_session.input(timestamp_ms, true), clock) end
 	-- Forward to the base metrics collector if available.
 	if Metrics and not is_correction then
@@ -991,7 +902,7 @@ local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
 	if not is_correction and type(ch) == "string" and ch ~= "" and ch ~= "\n" and ch ~= "\r" and ch ~= "\t"
 		and type(timestamp_ms) == "number" then
 		LiveWpm.record_input(_live, timestamp_ms)
-	elseif type(ch) == "string" and ch ~= "" and type(timestamp_ms) == "number" then
+	elseif not marker and type(ch) == "string" and ch ~= "" and type(timestamp_ms) == "number" then
 		-- A correction, a new line or a Tab keeps a live burst going (TWD-2).
 		LiveWpm.observe_key(_live, "neutral", nil, false, timestamp_ms)
 	end
@@ -1016,7 +927,7 @@ local function ingest_keydown(ch, timestamp_ms, app_id, scancode)
 			delay = math.max(0, math.min(timestamp_ms - previous_at, MAX_TYPING_INTERVAL_MS))
 		end
 		_typing_last_key_at[resolved_app] = timestamp_ms
-		pending.text[#pending.text + 1] = ch
+		if not marker then pending.text[#pending.text + 1] = ch end
 		-- [text, inter-key delay, metadata] is the portable events_json shape
 		-- consumed by the macOS/Windows projectors. `sk` deliberately identifies
 		-- the physical source key; synthetic output never receives one.
@@ -1049,6 +960,32 @@ function M.on_keydown(ch, timestamp_ms, app_id, scancode)
 	local started = Perf.clock()
 	Perf.count("keystats.ingests")
 	ingest_keydown(ch, timestamp_ms, app_id, scancode)
+	Perf.span("keystats.ingest", started)
+end
+
+--- The ledger marker of a key that types nothing and closes the row it ends:
+--- Escape, an arrow, Delete, Home, End, a page key or F1 to F12
+--- (row_format_data.lua). Enter and Tab reach the metrics as text.
+--- @param key_name string The hook's name for the key.
+--- @param detail table|nil { mods }; a Ctrl, Alt or Super chord is a shortcut.
+--- @return string|nil marker
+function M.row_marker(key_name, detail)
+	local mods = type(detail) == "table" and type(detail.mods) == "table" and detail.mods or {}
+	if mods.ctrl or mods.alt or mods.meta or key_name == "enter" or key_name == "tab" then return nil end
+	local marker = "[" .. (key_name == "escape" and "ESC" or tostring(key_name):upper()) .. "]"
+	return RowFormat.closes_row(marker) and marker or nil
+end
+
+--- Records one press of such a key.
+--- @param app_id       string|nil Focused application identifier.
+--- @param marker       string     What row_marker answered.
+--- @param timestamp_ms number     Monotonic timestamp in ms.
+--- @param scancode     number|nil Physical evdev code of the press.
+function M.record_marker(app_id, marker, timestamp_ms, scancode)
+	assert(RowFormat.closes_row(marker), "record_marker needs a marker that closes a row")
+	local started = Perf.clock()
+	Perf.count("keystats.ingests")
+	ingest_keydown(marker, timestamp_ms, app_id, scancode, true)
 	Perf.span("keystats.ingest", started)
 end
 
@@ -1238,8 +1175,16 @@ function M.record_physical_release(scancode)
 	LiveWpm.observe_release(_live, scancode, Monotonic.now_ms())
 end
 
---- Ends the typing burst: the focus moved to another window.
+--- Closes the ledger row left open: its application or window is no longer the
+--- one typed in, so coming back never continues it (the shared row rule).
+function _typed_row.close()
+	local left = _typed_row.app and _pending_typing_events[_typed_row.app]
+	if left and #left.runs > 0 then left.runs[#left.runs].closed = true end
+end
+
+--- Ends the typing burst, and the ledger row: the focus moved to another window.
 function M.end_typing_burst()
+	_typed_row.close()
 	LiveWpm.record_break(_live, Monotonic.now_ms())
 end
 
@@ -1247,6 +1192,11 @@ ensure_pending = function(app_id, clock, after_exclusion, gap_ms)
 	assert(type(clock) == "table" and type(clock.layout) == "string", "Raw metrics require captured physical context")
 	local pending = _pending_typing_events[app_id]
 	if not pending then pending = { runs = {} }; _pending_typing_events[app_id] = pending end
+	-- A key typed in another application closes the row left open there
+	if _typed_row.app ~= app_id then
+		_typed_row.close()
+		_typed_row.app = app_id
+	end
 	local run = pending.runs[#pending.runs]
 	-- A run is one events_typing row: the shared row rule closes it after a
 	-- boundary marker or when full (run.closed), and before a keystroke that
@@ -1800,7 +1750,7 @@ function M.record_topology_event(kind, fields)
 	if not may_record() then return end
 	-- The raw family of each kind: events_window_topo or events_av.
 	local family, allowed = "window_topo", require("metrics.engine.system.window_topology").KINDS[kind]
-	if not allowed then family, allowed = "av", require("metrics.engine.capture_presence").KINDS[kind] end
+	if not allowed then family, allowed = "av", require("metrics.engine.system.capture_presence").KINDS[kind] end
 	assert(allowed, "not a window-topology or capture-presence kind: " .. tostring(kind))
 	local app = M.last_app() or "unknown"
 	if M.is_unrecorded_app(app) then return end
@@ -2545,6 +2495,13 @@ function M.is_enabled()
 	return _enabled
 end
 
+--- Whether metrics are being collected now: on, writable and not paused. The
+--- focused field and window are not asked, so a private window does not count.
+--- @return boolean
+function M.is_collecting()
+	return may_record(true)
+end
+
 --- Records whether the focused window is a private/incognito browser session.
 --- @param is_private boolean
 function M.set_private_window(is_private)
@@ -2678,7 +2635,12 @@ end
 --- @return boolean The posture actually in force after the call.
 function M.set_encrypt_enabled(enabled)
 	local want = (enabled == true)
-	if want then Roi.activation_blocked = true; Roi.close_text() end
+	if not want and TextCipher.vault_state() ~= "absent" then
+		Logger.warn(LOG, "At-rest encryption stays on: this device's metrics have a vault.")
+		return true
+	end
+	-- The version 1 option does not seal word candidates; a vault does
+	if want and TextCipher.vault_state() == "absent" then Roi.activation_blocked = true; Roi.close_text() end
 	if M.has_flush_debt() or _flush_stopping then return false end
 	if not Preferences.admit() then return false end
 	if want and not TextCipher.is_available() then
@@ -2713,9 +2675,23 @@ function M.migrate_stored_text()
 	if M.has_flush_debt() or _flush_stopping or not sqlite_available() then return false end
 	if not Preferences.admit() then return false end
 	TextMigration.cancel()
-	return TextMigration.start(
-		_encrypt_enabled and MigrationPlan.MODE_ENCRYPT or MigrationPlan.MODE_DECRYPT,
-		_device_id)
+	local mode = MigrationPlan.mode_for(_encrypt_enabled, TextCipher.vault_state())
+	return mode ~= nil and TextMigration.start(mode, _device_id)
+end
+
+--- Applies a vault that was just created or opened: typed text may be collected
+--- again under it, and the rows stored before it are sealed.
+function M.vault_opened()
+	Roi.activation_blocked = false
+	Roi.sync(true)
+	VaultPass.request(M.migrate_stored_text)
+end
+
+--- Whether no stored row of this device is left outside the vault, in the
+--- database and in data.sql alike.
+--- @return boolean
+function M.is_vault_sealed()
+	return sqlite_available() == true and VaultPass.is_sealed()
 end
 
 --- Advances the at-rest migration by one bounded batch.
@@ -2724,6 +2700,7 @@ end
 --- the daemon where that cost would be felt as input lag.
 function M.pump_migration()
 	if M.has_flush_debt() or not sqlite_available() then return end
+	VaultPass.retry(M.migrate_stored_text)
 	TextMigration.pump()
 end
 
@@ -2736,53 +2713,13 @@ end
 --- share each file call held the next key for a round trip. The store stays
 --- the authority, so a later export loses nothing and the cursor keeps the order.
 function M.pump_ledger()
-	if not _ledger.exporter or M.has_flush_debt() or _flush_stopping or not sqlite_available() then return end
-	local migrating = TextMigration.is_running()
-	if migrating then _ledger.saw_migration = true; return end
-	-- After the migration check, so a migration that ends while keys arrive
-	-- still requests its rebuild at the first quiet tick.
-	if not InputActivity.config_folder_quiet() then return end
-	if _ledger.saw_migration then
-		_ledger.saw_migration = false
-		_ledger.exporter:request_rebuild()
-		_ledger.pending = true
-	end
-	if not _ledger.pending then
-		M.pump_import()
-		return
-	end
-	local status, reason = _ledger.exporter:step()
-	if status == "idle" then _ledger.pending = false end
-	if status == "failed" and reason ~= _ledger.refusal then
-		_ledger.refusal = reason
-		Logger.error(LOG, "Metrics ledger export failed: %s.", tostring(reason))
-	elseif status ~= "failed" and _ledger.refusal ~= nil then
-		_ledger.refusal = nil
-	end
-end
-
---- Imports the next bounded slice of the other devices' ledgers. Runs only
---- from pump_ledger, so only while the keyboard is quiet and once this
---- device's own export is idle; while every device is caught up it rescans
---- every ledger_import_interval_ms (a scan lists and stats <config>/metrics).
-function M.pump_import()
-	if not _ledger.importer or M.has_flush_debt() or _flush_stopping or not sqlite_available() then return end
-	if TextMigration.is_running() then return end
-	local now = Monotonic.now_ms()
-	if now < _ledger.import_after then return end
-	local status = _ledger.importer:step()
-	_ledger.import_after = status == "more" and 0 or now + Timings.ms("keystats", "ledger_import_interval_ms")
+	if M.has_flush_debt() or _flush_stopping or not sqlite_available() then return end
+	DeviceLedger.pump()
 end
 
 --- The ledger's state, for diagnostics.
 --- @return table { available, path?, device_id, refusal? }
-function M.ledger_status()
-	if not _ledger.exporter then return { available = false, device_id = _device_id, refusal = _ledger.refusal } end
-	local status = _ledger.exporter:status()
-	status.available = true
-	status.refusal = _ledger.refusal
-	return status
-end
+function M.ledger_status() return DeviceLedger.status(_device_id) end
 
 --- Snapshot of the at-rest migration, for the menu and for diagnostics.
 --- @return table
@@ -2826,7 +2763,8 @@ end
 --- @param candidate table Configuration snapshot to apply or restore.
 --- @return boolean acknowledged
 function M.apply_configuration(candidate)
-	if type(candidate) == "table" and (candidate.encrypt == true or candidate.cipher_enabled == true) then
+	if type(candidate) == "table" and (candidate.encrypt == true or candidate.cipher_enabled == true)
+		and TextCipher.vault_state() == "absent" then
 		Roi.activation_blocked = true
 		Roi.close_text()
 	end
@@ -2840,7 +2778,8 @@ function M.apply_configuration(candidate)
 	for _, app in ipairs(candidate.disabled_apps) do
 		if type(app) ~= "string" then return false end
 	end
-	if TextCipher.is_enabled() ~= candidate.cipher_enabled then
+	-- A vault stays on whatever a restored or recommended configuration says
+	if TextCipher.vault_state() == "absent" and TextCipher.is_enabled() ~= candidate.cipher_enabled then
 		if candidate.cipher_enabled and not TextCipher.is_available() then
 			Logger.error(LOG, "Collector configuration requires an unavailable cipher.")
 			return false
@@ -2874,7 +2813,8 @@ function M.get_privacy_state()
 		private_filter_enabled     = _private_filter_enabled,
 		secure_filter_enabled      = _secure_filter_enabled,
 		system_auth_filter_enabled = _system_auth_filter_enabled,
-		encrypt                    = _encrypt_enabled,
+		encrypt                    = _encrypt_enabled or TextCipher.vault_state() ~= "absent",
+		vault                      = TextCipher.vault_state(),
 		private_window             = _verdict.private_window,
 		secure_field               = _verdict.secure_field,
 		suppressed                 = _suppressed,
@@ -3390,7 +3330,7 @@ function M.pump_flush()
 			_projection_cache = { manifest = {}, today = {} }
 			_last_flush_committed, _flush_state = true, nil
 			-- Committed rows wait for the ledger's next bounded export.
-			_ledger.pending = true
+			DeviceLedger.request_export()
 			prune_calendar(state.snapshot.calendar)
 			if state.snapshot.system then SystemMetrics.acknowledge(state.snapshot.system) end
 			Logger.info(LOG, "Session flush received its SQLite COMMIT and native cleanup acknowledgement.")

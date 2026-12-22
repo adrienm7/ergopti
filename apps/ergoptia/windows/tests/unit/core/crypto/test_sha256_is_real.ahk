@@ -157,3 +157,13 @@ TestAuditV5_CryptoBomSkip() {
 	)
 }
 Test("crypto: CryptoSha256 hashes the bare UTF-8 bytes, with no BOM", TestAuditV5_CryptoBomSkip)
+
+; DllCall unloads a library it had to load once it returns: every digest then
+; loaded and unloaded bcrypt seven times, 14 ms instead of 0.03 in the Wine bench.
+_SHA_LibrariesStayLoaded() {
+	Loaded(Name) => DllCall("Kernel32\GetModuleHandleW", "Str", Name, "Ptr") != 0
+	AssertEqual(64, StrLen(CryptoSha256("a")), "the digest is a real one")
+	AssertTrue(Loaded("bcrypt.dll"), "bcrypt stays loaded between two digests")
+	AssertTrue(Loaded("crypt32.dll"), "Crypt32 stays loaded between two Base64 texts")
+}
+Test("crypto: a digest does not load its library again (crypto-libraries-loaded)", _SHA_LibrariesStayLoaded)

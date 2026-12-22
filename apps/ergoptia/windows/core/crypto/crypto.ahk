@@ -30,6 +30,13 @@
 
 #Requires Autohotkey v2.0+
 
+; DllCall loads a library that is not in the process, then unloads it as soon as
+; the call returns. One digest makes seven bcrypt calls and one Base64 text two
+; Crypt32 calls, and the boot hashes some thirty texts: kept loaded, both are read
+; once per process.
+#DllLoad "bcrypt.dll"
+#DllLoad "Crypt32.dll"
+
 ; CNG algorithm identifier and the two property names used to size the hash
 ; object and its digest. Named because a typo in any of them must fail through
 ; the port's empty-string sentinel rather than silently changing algorithms.
@@ -201,14 +208,15 @@ CryptoPbkdf2Sha256(passPtr, passLen, saltPtr, saltLen, iterations, dkLen) {
 		}
 }
 
-; Runs AES-256-CBC with PKCS7 padding.
+; Runs AES-256-CBC, with PKCS7 padding unless Padding is false.
 ; @param keyBuf  Buffer 32 bytes.
 ; @param ivBuf   Buffer 16 bytes (not modified: a private copy is used).
 ; @param dataPtr Ptr    Input bytes.
 ; @param dataLen UInt   Input length.
 ; @param encrypt Bool   True to encrypt, false to decrypt.
+; @param padding Bool   False for a slice of a longer message: whole blocks only.
 ; @return Buffer|"" Output bytes with a .UsedSize field, or "" on failure.
-CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt) {
+CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt, padding := true) {
 		hAlg := 0, hKey := 0
 		try {
 				if (DllCall("bcrypt\BCryptOpenAlgorithmProvider", "Ptr*", &hAlg,
@@ -233,6 +241,7 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt) {
 						throw Error("BCryptGenerateSymmetricKey failed")
 
 				fn := encrypt ? "BCryptEncrypt" : "BCryptDecrypt"
+				paddingFlag := padding ? CRYPTO_BCRYPT_BLOCK_PADDING : 0
 				; An empty plaintext still seals one padding block, but CNG refuses a
 				; NULL input address even for zero bytes; an empty Buffer has none.
 				if (dataLen == 0) {
@@ -248,7 +257,7 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt) {
 				outLen := 0
 				if (DllCall("bcrypt\" . fn, "Ptr", hKey, "Ptr", dataPtr, "UInt", dataLen,
 						"Ptr", 0, "Ptr", ivWork.Ptr, "UInt", ivBuf.Size,
-						"Ptr", 0, "UInt", 0, "UInt*", &outLen, "UInt", CRYPTO_BCRYPT_BLOCK_PADDING, "UInt") != 0)
+						"Ptr", 0, "UInt", 0, "UInt*", &outLen, "UInt", paddingFlag, "UInt") != 0)
 						throw Error(fn . " sizing failed")
 
 				out := Buffer(outLen, 0)
@@ -256,7 +265,7 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt) {
 				result := 0
 				if (DllCall("bcrypt\" . fn, "Ptr", hKey, "Ptr", dataPtr, "UInt", dataLen,
 						"Ptr", 0, "Ptr", ivWork.Ptr, "UInt", ivBuf.Size,
-						"Ptr", out.Ptr, "UInt", outLen, "UInt*", &result, "UInt", CRYPTO_BCRYPT_BLOCK_PADDING, "UInt") != 0)
+						"Ptr", out.Ptr, "UInt", outLen, "UInt*", &result, "UInt", paddingFlag, "UInt") != 0)
 						throw Error(fn . " failed")
 
 				out.UsedSize := result
@@ -270,6 +279,29 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt) {
 				if (hAlg)
 						DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", hAlg, "UInt", 0)
 		}
+}
+
+; Draws an integer in [Low, High] from the system's cryptographic generator
+; (BCryptGenRandom), for the texts nobody may guess. A draw past the largest
+; multiple of the range is thrown away, so every value has the same chance.
+; @param Low Integer
+; @param High Integer
+; @return Integer, or "" when Windows gives no random bytes: there is no weaker fallback.
+CryptoRandomInteger(Low, High) {
+	static ByteCount := 6, Range := 1 << 48
+	if (High < Low)
+		throw ValueError("CryptoRandomInteger needs a range that is not empty")
+	Span := High - Low + 1
+	Limit := Range - Mod(Range, Span)
+	Bytes := Buffer(8, 0)
+	Loop {
+		; 2 is BCRYPT_USE_SYSTEM_PREFERRED_RNG.
+		if DllCall("bcrypt\BCryptGenRandom", "Ptr", 0, "Ptr", Bytes, "UInt", ByteCount, "UInt", 2, "UInt") != 0
+			return ""
+		Value := NumGet(Bytes, 0, "Int64")
+		if (Value < Limit)
+			return Low + Mod(Value, Span)
+	}
 }
 
 ; Base64-encodes a Buffer, single line (no CR/LF), matching openssl -base64 -A.
@@ -389,6 +421,40 @@ CryptoSha256Digest(Data) {
 	}
 }
 
+; The SHA-256 digest of a file's bytes from one position to its end, in slices:
+; a statistics transfer can be larger than what a Buffer should hold.
+; @param {String} Path The file.
+; @param {Integer} Start Position of the first byte.
+; @param {Integer} SliceBytes Bytes read at a time.
+; @return {Buffer} 32 bytes; throws when the file or CNG refuses.
+CryptoSha256File(Path, Start, SliceBytes) {
+	HashAlg := 0, Hash := 0, Handle := FileOpen(Path, "r")
+	if !IsObject(Handle)
+		throw OSError(A_LastError, -1, "cannot open '" . Path . "'")
+	try {
+		if DllCall("bcrypt\BCryptOpenAlgorithmProvider", "Ptr*", &HashAlg, "Str", CRYPTO_BCRYPT_SHA256_ALG,
+				"Ptr", 0, "UInt", 0, "UInt") != 0
+			|| DllCall("bcrypt\BCryptCreateHash", "Ptr", HashAlg, "Ptr*", &Hash, "Ptr", 0, "UInt", 0, "Ptr", 0,
+				"UInt", 0, "UInt", 0, "UInt") != 0
+			throw Error("hash refused")
+		Slice := Buffer(SliceBytes)
+		Handle.Pos := Start
+		while Count := Handle.RawRead(Slice, SliceBytes)
+			if DllCall("bcrypt\BCryptHashData", "Ptr", Hash, "Ptr", Slice, "UInt", Count, "UInt", 0, "UInt") != 0
+				throw Error("hash refused")
+		Digest := Buffer(32, 0)
+		if DllCall("bcrypt\BCryptFinishHash", "Ptr", Hash, "Ptr", Digest, "UInt", Digest.Size, "UInt", 0, "UInt") != 0
+			throw Error("hash refused")
+		return Digest
+	} finally {
+		Handle.Close()
+		if Hash
+			DllCall("bcrypt\BCryptDestroyHash", "Ptr", Hash, "UInt")
+		if HashAlg
+			DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", HashAlg, "UInt", 0, "UInt")
+	}
+}
+
 ; The HMAC-SHA256 of some bytes, through CNG's one-shot keyed hash.
 ; @param {Buffer} Key The secret key (any length; CNG hashes one above 64 bytes).
 ; @param {Integer} DataPtr The bytes' address.
@@ -405,6 +471,10 @@ CryptoHmacSha256(Key, DataPtr, DataLen) {
 			Empty := Buffer(1, 0)
 			DataPtr := Empty.Ptr
 		}
+		; An empty key (a vector of the metrics vault's corpus) is, by RFC 2104's
+		; zero padding, the same HMAC as a block of zero bytes, which CNG accepts
+		if Key.Size == 0
+			Key := Buffer(64, 0)
 		Digest := Buffer(32)
 		if DllCall("bcrypt\BCryptHash", "Ptr", HashAlg, "Ptr", Key, "UInt", Key.Size, "Ptr", DataPtr, "UInt", DataLen,
 				"Ptr", Digest, "UInt", Digest.Size, "UInt")
@@ -457,6 +527,64 @@ CryptoRsaPkcs1SignSha256(Blob, Digest, SignatureBytes) {
 		if KeyAlg
 			DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", KeyAlg, "UInt", 0, "UInt")
 	}
+}
+
+; Bytes from the system's preferred random generator (BCRYPT_USE_SYSTEM_PREFERRED_RNG).
+; @param {Integer} Count The byte count, at least 1.
+; @return {Buffer} Count random bytes; throws when CNG refuses.
+CryptoRandomBytes(Count) {
+	if !(Count is Integer) || Count < 1
+		throw ValueError("CryptoRandomBytes needs a positive byte count")
+	Bytes := Buffer(Count, 0)
+	if DllCall("bcrypt\BCryptGenRandom", "Ptr", 0, "Ptr", Bytes, "UInt", Count, "UInt", 2, "UInt") != 0
+		throw OSError(0, -1, "BCryptGenRandom refused")
+	return Bytes
+}
+
+; Seals bytes to the current Windows account with DPAPI (CRYPTPROTECT_UI_FORBIDDEN).
+; @param {Buffer} Plain The bytes to protect.
+; @param {String} Entropy A purpose string mixed into the protection.
+; @return {Buffer|String} The protected blob, or "" when DPAPI refuses.
+CryptoDpapiProtect(Plain, Entropy) {
+	return _CryptoDpapi(true, Plain, Entropy)
+}
+
+; Opens a DPAPI blob sealed by CryptoDpapiProtect under the same entropy.
+; @param {Buffer} Blob The protected bytes.
+; @param {String} Entropy The purpose string it was sealed with.
+; @return {Buffer|String} The plain bytes, or "" when DPAPI refuses.
+CryptoDpapiUnprotect(Blob, Entropy) {
+	return _CryptoDpapi(false, Blob, Entropy)
+}
+
+; One DPAPI call over DATA_BLOBs (cbData, then pbData at pointer alignment).
+_CryptoDpapi(Protect, Input, Entropy) {
+	if Input.Size == 0
+		return ""
+	InBlob := Buffer(A_PtrSize * 2, 0)
+	NumPut("UInt", Input.Size, InBlob, 0)
+	NumPut("Ptr", Input.Ptr, InBlob, A_PtrSize)
+	EntropyBytes := Buffer(StrPut(Entropy, "UTF-8"), 0)
+	StrPut(Entropy, EntropyBytes, "UTF-8")
+	EntropyBlob := Buffer(A_PtrSize * 2, 0)
+	NumPut("UInt", EntropyBytes.Size - 1, EntropyBlob, 0)
+	NumPut("Ptr", EntropyBytes.Ptr, EntropyBlob, A_PtrSize)
+	OutBlob := Buffer(A_PtrSize * 2, 0)
+	Ok := DllCall(Protect ? "Crypt32\CryptProtectData" : "Crypt32\CryptUnprotectData",
+		"Ptr", InBlob.Ptr, "Ptr", 0, "Ptr", EntropyBlob.Ptr, "Ptr", 0, "Ptr", 0, "UInt", 0x1, "Ptr", OutBlob.Ptr, "Int")
+	if !Ok {
+		LoggerError("Crypto", "DPAPI {1} refused (error {2}).", Protect ? "protection" : "unprotection", A_LastError)
+		return ""
+	}
+	OutSize := NumGet(OutBlob, 0, "UInt"), OutPtr := NumGet(OutBlob, A_PtrSize, "Ptr")
+	if OutSize == 0 || OutPtr == 0
+		return ""
+	Owned := Buffer(OutSize, 0)
+	DllCall("RtlMoveMemory", "Ptr", Owned.Ptr, "Ptr", OutPtr, "UPtr", OutSize)
+	if !Protect
+		DllCall("Kernel32\RtlZeroMemory", "Ptr", OutPtr, "UPtr", OutSize)
+	DllCall("Kernel32\LocalFree", "Ptr", OutPtr)
+	return Owned
 }
 
 ; RtlZeroMemory as a call the compiler of this script cannot drop.

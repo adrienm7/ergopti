@@ -1872,8 +1872,10 @@ end
 --- @param on_selection function Receives the selected text.
 --- @param on_empty function|nil Runs when nothing is selected.
 --- @param continuation_check function|table|nil Optional receipt checked before delayed copy work.
+--- @param is_selection function|nil Asked while the copy is on the clipboard: false when
+---   the application copied without a selection, which then counts as empty.
 --- @return boolean started
-function M.read_copied_selection(parent, on_selection, on_empty, continuation_check)
+function M.read_copied_selection(parent, on_selection, on_empty, continuation_check, is_selection)
 	if type(on_selection) ~= "function" then
 		error("read_copied_selection: on_selection must be a function")
 	end
@@ -1882,9 +1884,11 @@ function M.read_copied_selection(parent, on_selection, on_empty, continuation_ch
 	end
 	local selection = nil
 	return do_transform(function(sel)
-		selection = sel
+		if is_selection == nil or is_selection() then selection = sel end
 		return false
-	end, parent, function() on_selection(selection) end, on_empty, continuation_check)
+	end, parent, function()
+		if selection ~= nil then on_selection(selection) elseif on_empty then on_empty() end
+	end, on_empty, continuation_check)
 end
 
 --- Replaces the current selection with `text` and leaves `text` selected, like
@@ -1928,6 +1932,8 @@ end
 --- AXSelectedText (notably Electron apps such as VS Code). Callers MUST treat nil
 --- as "cannot wrap" and let the raw symbol type through, never swallow it.
 --- @return string|nil The selected text, or nil when unavailable.
+--- @return boolean|nil answered True when the element itself answered, so that nil
+---   then means nothing is selected.
 function M.read_ax_selection()
 	local ok_ax, ax = pcall(require, "hs.axuielement")
 	if not ok_ax or not ax then return nil end
@@ -1937,7 +1943,7 @@ function M.read_ax_selection()
 
 	local ok_sel, sel = pcall(function() return el:attributeValue("AXSelectedText") end)
 	if not ok_sel then return nil end
-	return (type(sel) == "string" and sel ~= "") and sel or nil
+	return (type(sel) == "string" and sel ~= "") and sel or nil, type(sel) == "string"
 end
 
 --- The full built-in WRAP_PAIRS catalogue exposed for external inspection.
@@ -1996,6 +2002,31 @@ function M.build_active_wrap_pairs(symbol_states, custom_symbols)
 		end
 	end
 	return result
+end
+
+-- What a character no pair can own answers with.
+local NO_WRAP_PAIRS = {}
+
+--- The active wrapping pairs a typed character may belong to. Every key press
+--- asks, and almost none is a wrap symbol: a character that is neither a key of
+--- the whole catalogue nor a custom delimiter wraps under no choice at all, so
+--- the active table is built only for the others.
+--- @param typed string|nil The character the key types; nil for the whole table.
+--- @param symbol_states table See M.build_active_wrap_pairs.
+--- @param custom_symbols table See M.build_active_wrap_pairs.
+--- @return table {[char]={left,right}} holding `typed` whenever it wraps.
+function M.active_wrap_pairs_for(typed, symbol_states, custom_symbols)
+	local possible = typed == nil or WRAP_PAIRS[typed] ~= nil
+	if not possible and type(custom_symbols) == "table" then
+		for _, custom in ipairs(custom_symbols) do
+			if type(custom) == "table" and (custom.left == typed or custom.right == typed) then
+				possible = true
+				break
+			end
+		end
+	end
+	if not possible then return NO_WRAP_PAIRS end
+	return M.build_active_wrap_pairs(symbol_states, custom_symbols)
 end
 
 -- The pairs that wrap before any choice is read: the catalogue's defaults, so a

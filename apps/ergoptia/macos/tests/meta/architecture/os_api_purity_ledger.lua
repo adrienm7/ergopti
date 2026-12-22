@@ -115,7 +115,6 @@ return {
 			["ai/engine/local_servers/mlx_deps_checker.lua"] = 1,
 			["ai/engine/ollama/install_error_messages.lua"] = 1,
 			["core/i18n/engine/locale.lua"] = 1,
-			["core/lifecycle/engine/driver_control.lua"] = 1,
 			["core/logger/engine/logger.lua"] = 2,
 			["core/network/engine/vscode_bridge.lua"] = 3,
 			["hotstrings/engine/catalogue/personal_hotstrings.lua"] = 1,

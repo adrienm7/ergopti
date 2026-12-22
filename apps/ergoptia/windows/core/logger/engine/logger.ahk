@@ -446,14 +446,25 @@ _LoggerPrivacyBlob(Blob, Config, Records := 0) {
 
 /** Early mutex outcomes are closed technical data; untrusted detail is withheld. */
 _LoggerBootstrapMessage(Severity, Source, Message) {
-	if !(Severity == "WARNING" || Severity == "ERROR") || !(Source == "ErgoptiPlus" || Source == "ConfigTransition")
+	if !(Severity == "INFO" || Severity == "WARNING" || Severity == "ERROR")
+			|| !(Source == "ErgoptiPlus" || Source == "SecondLaunch" || Source == "ConfigTransition")
 		throw ValueError("Bootstrap metadata is outside its closed owner set.")
 	Config := _LoggerPrivacyConfig()
 	if Config is Map
 		return Redact_Apply(Message, Config["rules"], Config["context"])
-	if Source == "ErgoptiPlus" && (Severity == "WARNING" || Severity == "ERROR")
-		&& RegExMatch(Message, "^(?:Another instance owns the single-owner mutex after [0-9]+ ms|Single-owner mutex acquisition failed \(wait=0x[0-9A-F]{8}, error=[0-9]+\)); terminating without registering any hook\.$")
-		return Message
+	if Source != "ConfigTransition" {
+		; The texts of the entry script's single-owner gate and of core/lifecycle/engine/reload/second_launch.ahk:
+		; numbers and fixed reasons, never a path.
+		for Pattern in [
+			"(?:Another instance owns the (?:former )?single-owner mutex after [0-9]+ ms|Single-owner mutex acquisition failed \(wait=0x[0-9A-F]{8}, error=[0-9]+\)); terminating without registering any hook\.",
+			"Another copy runs \(pid [0-9]+\); asked it to quit so this launch restarts the application\.",
+			"The running copy \(pid [0-9]+\) (?:refused the close request|could not receive the close request)\.",
+			"The running copy was not identified \([a-z_]+\)\.",
+			"The running copy released the single-owner mutex; this launch takes over\."
+		]
+			if RegExMatch(Message, "\A" . Pattern . "\z")
+				return Message
+	}
 	return "Bootstrap detail withheld: log privacy policy is not initialized."
 }
 
@@ -463,7 +474,7 @@ _LoggerBootstrapMessage(Severity, Source, Message) {
 ; known yet, so the file is in the default logs folder, the one boot names in
 ; _DefaultLogsDir or, before boot, the OS default. It never touches the dated
 ; files a live owner is writing.
-; @param Severity {String} "WARNING" or "ERROR".
+; @param Severity {String} "INFO", "WARNING" or "ERROR".
 ; @param Source {String} Module name shown between brackets.
 ; @param Message {String} The line, without timestamp.
 ; @returns {String} The file written.

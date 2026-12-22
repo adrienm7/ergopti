@@ -27,7 +27,7 @@ pages:
   - lab-optimise
   - lab-compare
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Generated or hand-made? Halmak, Graphite and Gallium'
 sources:
   - title: Halmak README

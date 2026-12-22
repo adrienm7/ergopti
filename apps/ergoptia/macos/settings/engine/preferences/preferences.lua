@@ -110,6 +110,7 @@ local KEY_MAP = {
 	expansion_delay                      = { sec = "hotstrings"                                        },
 	idle_reset_seconds                   = { sec = "hotstrings"                                        },
 	cascade_max_arrows                   = { sec = "hotstrings"                                        },
+	reminder_mode                        = { sec = "hotstrings"                                        },
 	-- « Je tape aussi en » and « Ne plus jamais corriger ce mot »
 	-- (hotstrings/engine/expander/language_filter.lua).
 	typed_languages                      = { sec = "hotstrings", key = LEAF.TYPED_LANGUAGES           },
@@ -117,12 +118,21 @@ local KEY_MAP = {
 	disabled_entries                     = { sec = "hotstrings", key = LEAF.DISABLED_ENTRIES          },
 	-- « Applications sans hotstrings » (language_filter.lua).
 	hotstrings_disabled_apps             = { sec = "hotstrings", key = LEAF.DISABLED_APPS             },
+	hotstrings_personal_only_apps        = { sec = "hotstrings", key = LEAF.PERSONAL_ONLY_APPS        },
 	click_resets_word                    = { sec = "hotstrings"                                        },
 	-- The dictionary layer (dictionary/engine/dictionary_layer.lua).
 	dictionary_autocorrect               = { sec = "hotstrings", path = "dictionary", key = LEAF.AUTOCORRECT   },
 	dictionary_completion                = { sec = "hotstrings", path = "dictionary", key = LEAF.COMPLETION    },
 	dictionary_languages                 = { sec = "hotstrings", path = "dictionary", key = "languages"        },
 	dictionary_disabled_apps             = { sec = "hotstrings", path = "dictionary", key = LEAF.DISABLED_APPS },
+	-- Typography while typing (hotstrings/engine/dynamic/typography/typography_settings.lua).
+	typography_active                    = { sec = "hotstrings", path = "typography", key = "active"           },
+	typography_apostrophe                = { sec = "hotstrings", path = "typography", key = LEAF.APOSTROPHE   },
+	typography_quotes                    = { sec = "hotstrings", path = "typography", key = "quotes"           },
+	typography_spaces                    = { sec = "hotstrings", path = "typography", key = "spaces"           },
+	typography_ellipsis                  = { sec = "hotstrings", path = "typography", key = LEAF.ELLIPSIS     },
+	typography_dashes                    = { sec = "hotstrings", path = "typography", key = "dashes"           },
+	typography_language                  = { sec = "hotstrings", path = "typography", key = "language"         },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },
 	arrow_resets_word                    = { sec = "hotstrings"                                        },

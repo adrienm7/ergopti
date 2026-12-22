@@ -34,7 +34,7 @@ pages:
 history:
   - path: apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     text: 'la mettre ailleurs permet'
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Why Ergopti puts E where it is'
 sources:
   - title: Autocritiques (Ergopti information page source)

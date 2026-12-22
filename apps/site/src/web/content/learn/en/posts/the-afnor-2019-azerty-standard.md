@@ -28,9 +28,9 @@ pages:
   - lab-compare
   - lab-try
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'The AFNOR 2019 standard: how a ministry optimised AZERTY'
-  - path: docs/research/layouts/azerty-afnor.md
+  - path: packages/layout/layouts/docs/research/azerty-afnor.md
     text: 'NF Z71-300 "Dispositions de clavier bureautique français"'
 sources:
   - title: Dossier de presse « Clavier informatique » (2 April 2019)

@@ -5,8 +5,9 @@
  * MODULE: Emulator Typing
  * DESCRIPTION:
  * What one key of the emulated layout does to the text: CapsWord capitalises
- * it, the magic key repeats a letter, the hotstring matcher expands, and the
- * recorder measures it, in the drivers' order. Each function takes the
+ * it, the magic key repeats a letter, the hotstring matcher expands, the
+ * typography rules correct what stays, and the recorder measures it, in the
+ * drivers' order. Each function takes the
  * emulator's state and pushes the operations a page applies.
  *
  * FEATURES & RATIONALE:
@@ -37,8 +38,11 @@ const BUFFER_RESET_KEYS = new Set([
 	'PageDown',
 	'Escape'
 ]);
+// An edit with this end opens a word: the matcher reads the space as one of its letters.
+const NO_BREAK_SPACE_END = /[\u00a0\u202f]$/;
 // The keys without text the hotstring matcher reads as end keys, by its names.
 const END_KEY_NAMES = Object.freeze({ Enter: 'Enter', Tab: 'Tab' });
+const END_KEY_TEXTS = Object.freeze({ Enter: '\n', Tab: '\t' });
 
 // ============================
 // ======= 2/ State ===========
@@ -50,6 +54,8 @@ const END_KEY_NAMES = Object.freeze({ Enter: 'Enter', Tab: 'Tab' });
  * @property {object} [capsWord] - The CapsWord session.
  * @property {{magicKey: string, delimiterChars: unknown, resolve: Function}} [repeat]
  * @property {{matcher: object, undo?: object, expand?: Function}} [hotstrings]
+ * @property {{engine: object, undo: object}} [typography] - The typography rules.
+ * @property {boolean} startKnown - Whether the buffer begins at a word start.
  * @property {object} [recorder] - The metrics recorder.
  */
 
@@ -63,11 +69,12 @@ function record(state, event) {
 }
 
 /**
- * Drops the expansion a Backspace would take back.
+ * Drops the expansion or the correction a Backspace would take back.
  * @param {TypingState} state
  */
 function clearUndo(state) {
 	if (state.hotstrings && state.hotstrings.undo) state.hotstrings.undo.clear();
+	if (state.typography) state.typography.undo.clear();
 }
 
 /**
@@ -76,7 +83,21 @@ function clearUndo(state) {
  */
 export function forget(state) {
 	state.buffer = '';
+	state.startKnown = false;
 	clearUndo(state);
+	if (state.typography) state.typography.engine.forget();
+}
+
+/**
+ * Starts the buffer again at a known word start, although the caret stays in
+ * its text: the typography rules still read what precedes.
+ * @param {TypingState} state
+ * @param {string} typed - What the key that ends the buffer types.
+ */
+function startAfter(state, typed) {
+	if (state.typography) state.typography.engine.hold(state.buffer + typed);
+	state.buffer = '';
+	state.startKnown = true;
 }
 
 /**
@@ -115,11 +136,9 @@ function expand(state, expansion, typed, at, ops) {
 	const output = hotstrings.expand ? hotstrings.expand(expansion.insert).text : expansion.insert;
 	const tail = expansion.consumedKey || typed.length !== 1 ? '' : typed;
 	const text = output + tail;
-	state.buffer = state.buffer.slice(0, state.buffer.length - expansion.deleteCount) + text;
-	if (expansion.deleteCount > 0) ops.push({ op: OPS.DELETE, count: expansion.deleteCount });
-	ops.push({ op: OPS.INSERT, text });
+	replaceEnd(state, expansion.deleteCount, text, at, ops);
+	if (state.typography) state.typography.undo.clear();
 	if (hotstrings.undo) hotstrings.undo.record({ trigger: expansion.restore, insert: text, at });
-	record(state, { kind: 'hotstring', at, code: null, text, deletes: expansion.deleteCount });
 }
 
 /**
@@ -138,8 +157,44 @@ function repeatedText(state, char) {
 }
 
 /**
+ * Replaces the end of the text, as an expansion does.
+ * @param {TypingState} state
+ * @param {number} count - The characters taken away.
+ * @param {string} text - The text put in their place.
+ * @param {number} at
+ * @param {object[]} ops
+ */
+function replaceEnd(state, count, text, at, ops) {
+	// After an opening quotation mark the edit may begin before the buffer.
+	state.buffer = state.buffer.slice(0, Math.max(0, state.buffer.length - count)) + text;
+	if (count > 0) ops.push({ op: OPS.DELETE, count });
+	ops.push({ op: OPS.INSERT, text });
+	record(state, { kind: 'hotstring', at, code: null, text, deletes: count });
+}
+
+/**
+ * Types the typographic form of a character, when the rules have one.
+ * @param {TypingState} state
+ * @param {string} char
+ * @param {number} at
+ * @param {object[]} ops
+ * @returns {boolean} Whether they had one.
+ */
+function correct(state, char, at, ops) {
+	if (!state.typography) return false;
+	const { engine, undo } = state.typography;
+	const edit = engine.typed(char, state.buffer, state.startKnown);
+	if (edit === null) return false;
+	// The character itself is not in the field yet.
+	replaceEnd(state, edit.erase.length - char.length, edit.insert, at, ops);
+	if (edit.undoable) undo.record({ trigger: edit.erase, insert: edit.insert, at });
+	if (NO_BREAK_SPACE_END.test(edit.insert)) startAfter(state, '');
+	return true;
+}
+
+/**
  * Types one character: a hotstring it completes wins over the repeat key,
- * which wins over the character itself.
+ * which wins over its typographic form, then over the character itself.
  * @param {TypingState} state
  * @param {string} char
  * @param {string|null} code - The physical key.
@@ -155,6 +210,7 @@ function typeChar(state, char, code, at, ops) {
 	}
 	// A repeat leaves the last expansion for Backspace to take back.
 	if (repeated === null) clearUndo(state);
+	if (repeated === null && correct(state, char, at, ops)) return;
 	const text = repeated ?? char;
 	state.buffer += text;
 	ops.push({ op: OPS.INSERT, text });
@@ -189,28 +245,34 @@ export function typeText(state, text, code, at, ops) {
 // ============================
 
 /**
- * Backspace: takes the last expansion back, or erases a character.
+ * What Backspace takes back now: the last expansion or correction, or null.
+ * @param {TypingState} state
+ * @param {number} at
+ * @returns {{deleteCount: number, insert: string}|null}
+ */
+function takenBack(state, at) {
+	const { hotstrings, typography } = state;
+	const expansion = hotstrings && hotstrings.undo ? hotstrings.undo.backspace(at) : null;
+	if (expansion || !typography) return expansion;
+	const correction = typography.undo.backspace(at);
+	if (correction) typography.engine.undone(correction.insert);
+	return correction;
+}
+
+/**
+ * Backspace: takes the last expansion or correction back, or erases a character.
  * @param {TypingState} state
  * @param {string} code
  * @param {number} at
  * @param {object[]} ops
  */
 function backspace(state, code, at, ops) {
-	const { hotstrings, buffer } = state;
-	const edit = hotstrings && hotstrings.undo ? hotstrings.undo.backspace(at) : null;
+	const edit = takenBack(state, at);
 	if (edit) {
-		ops.push({ op: OPS.DELETE, count: edit.deleteCount }, { op: OPS.INSERT, text: edit.insert });
-		state.buffer = buffer.slice(0, buffer.length - edit.deleteCount) + edit.insert;
-		record(state, {
-			kind: 'hotstring',
-			at,
-			code: null,
-			text: edit.insert,
-			deletes: edit.deleteCount
-		});
+		replaceEnd(state, edit.deleteCount, edit.insert, at, ops);
 		return;
 	}
-	state.buffer = buffer.slice(0, -1);
+	state.buffer = state.buffer.slice(0, -1);
 	ops.push({ op: OPS.PASS, code });
 	record(state, { kind: 'backspace', at, code });
 }
@@ -235,6 +297,9 @@ export function keyWithoutText(state, code, at, ops) {
 	const isEndKey = Object.hasOwn(END_KEY_NAMES, code);
 	const expansion = isEndKey ? matchHotstring(state, END_KEY_NAMES[code]) : null;
 	if (expansion) expand(state, expansion, END_KEY_NAMES[code], at, ops);
-	if (isEndKey || BUFFER_RESET_KEYS.has(code)) forget(state);
+	if (isEndKey) {
+		clearUndo(state);
+		startAfter(state, expansion && expansion.consumedKey ? '' : END_KEY_TEXTS[code]);
+	} else if (BUFFER_RESET_KEYS.has(code)) forget(state);
 	if (!expansion || !expansion.consumedKey) ops.push({ op: OPS.PASS, code });
 }

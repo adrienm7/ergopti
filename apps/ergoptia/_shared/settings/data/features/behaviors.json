@@ -8,42 +8,42 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk",
 			"symbol": "HSE_TryRepeatKey(MagicKey)",
-			"sha256": "0728a191f42c35d561a3660e9d889a7cbf039186608264606c9556a616d098ee"
+			"sha256": "bf05436ab15f938b05999ef973d0d8e9fd011f8c98f8ee5cd86cad259f4cf808"
 		},
 		{
 			"id": "windows-control",
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "96c83cd0b60b79de1ee89b2c11c445e6181442c70b73965834a8b62fdd600d78"
+			"sha256": "a00783fa113e2ecfb12970ddfe9b7d91dd5d6bc7735d474003104df4e895017a"
 		},
 		{
 			"id": "windows-undo",
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk",
 			"symbol": "HSE_UndoExpansion(Undo",
-			"sha256": "f5f44478576a678322241640d3366e634ab3f3c30f6ffe4af26e878c886e001f"
+			"sha256": "e55df47d6e1783eb6b813536376bce78e735e9b6cc8f720331c923bf6e93d8b4"
 		},
 		{
 			"id": "macos-repeat",
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "fbcea92ee5b807bf1d983df95a600f5938302fafbc68ec4c6c480051d0b441a7"
+			"sha256": "f9dad864bffb2948a8d7de80675ca43bd54fdbcb15103b977d0fa04fdba5970b"
 		},
 		{
 			"id": "macos-control",
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "ab0d1a5e2deeabc7dad3dcae1aee181476a1aa0bb8b41f8d86bc8bb0b1b8e948"
+			"sha256": "783c49427b3335512ca3e9f423a54b765e7b9bb359a7c1cfedcac465e7c7431c"
 		},
 		{
 			"id": "macos-undo",
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "fbcea92ee5b807bf1d983df95a600f5938302fafbc68ec4c6c480051d0b441a7"
+			"sha256": "f9dad864bffb2948a8d7de80675ca43bd54fdbcb15103b977d0fa04fdba5970b"
 		},
 		{
 			"id": "linux-repeat",
@@ -57,28 +57,28 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "5d828fc521b24af0e76fb7e610a040dc615d95e3f35f6504d14494afdc0e607c"
+			"sha256": "9c6b30f291789936af346facbc283a2b9057b18bad7ee6538ba2497e78fb60cf"
 		},
 		{
 			"id": "windows-dead-legacy",
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/layouts/engine/layout.ahk",
 			"symbol": "DeadKey(Mapping)",
-			"sha256": "c019621966ae5d75c53420184aa36fd8efaa9de45726902ba98e27276e0429b6"
+			"sha256": "9e2e5de90df1996c0e33956fa3babe7503dc09a2522ee7c594e894d79eb0e7a7"
 		},
 		{
 			"id": "windows-dead-registry",
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_PressNative",
-			"sha256": "93823198bc71440bcddb222d5f4b541a08d6bacb4cb1486c682abbdaaf893034"
+			"sha256": "bf73f46df803050e6c49f3cce6e5f5e9f12afd792d42f6ec4c443c81ae4e0005"
 		},
 		{
 			"id": "macos-dead-native",
 			"platform": "macos",
 			"file": "apps/ergoptia/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "ab0d1a5e2deeabc7dad3dcae1aee181476a1aa0bb8b41f8d86bc8bb0b1b8e948"
+			"sha256": "783c49427b3335512ca3e9f423a54b765e7b9bb359a7c1cfedcac465e7c7431c"
 		},
 		{
 			"id": "linux-dead-capture",
@@ -92,14 +92,14 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/linux/platform/input/keyboard_hook.lua",
 			"symbol": "local function _dispatch_post_remap(ev, source)",
-			"sha256": "e1e1824936aba6382c9c65dad8c23d79a59e570f8baed5852d7f34c1290bd9b5"
+			"sha256": "cd8eb8e60af5ea9827bf771236713bbed4606e1e3bbf2cef32b305f81b44c32c"
 		},
 		{
 			"id": "windows-layout-emulation",
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-			"sha256": "93823198bc71440bcddb222d5f4b541a08d6bacb4cb1486c682abbdaaf893034"
+			"sha256": "bf73f46df803050e6c49f3cce6e5f5e9f12afd792d42f6ec4c443c81ae4e0005"
 		},
 		{
 			"id": "macos-layout-emulation",

@@ -34,12 +34,12 @@ describe('case helpers', () => {
 	});
 
 	it('reads ASCII letters, digits, _, @ and non-ASCII characters as word characters', () => {
-		for (const ch of ['a', 'Z', '5', '_', '@', 'é', '★', '»']) expect(isWordChar(ch)).toBe(true);
+		for (const ch of ['a', 'Z', '5', '_', '@', 'é', '★', '」']) expect(isWordChar(ch)).toBe(true);
 		for (const ch of [' ', '.', '-', "'", '\n', '\u007f']) expect(isWordChar(ch)).toBe(false);
 	});
 
-	it('opens a word after a curly quote, an opening guillemet and a no-break space', () => {
-		for (const ch of ['\u201C', '\u201D', '\u00AB', '\u00A0', '\u202F'])
+	it('opens a word after a curly quote, an apostrophe, an opening quote and a no-break space', () => {
+		for (const ch of '\u201C\u201D\u00AB\u00A0\u202F\u2018\u2019\u201A\u201E\u2039\u300C\u300E\u00BB\u203A')
 			expect(isWordChar(ch)).toBe(false);
 	});
 

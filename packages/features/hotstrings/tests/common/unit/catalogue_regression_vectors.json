@@ -5,9 +5,128 @@
 	"field_semantics": {
 		"typed": "The keys, typed one by one; a space or punctuation ends a word, ★ is the magic key.",
 		"expected": "The line after typing, every expansion applied.",
+		"intact_words": "Words no shipped rule may change but for the shape of their apostrophe; see its description.",
 		"sections": "Optional: the \"group.section\" identities loaded, as config.toml names them (magic_key for the neutral magic-key file)."
 	},
+	"intact_words": {
+		"description": "Words that hold an apostrophe and must survive every shipped rule (decision-apostrophe-and-foreign-quotes-open-a-word). Each is typed with the typographic and the straight apostrophe, in lower, Title and UPPER case, before a space, a comma and a period, against each catalogue file alone and all of them together. The only change allowed is the straight apostrophe becoming the typographic one.",
+		"words": [
+			"aujourd’hui",
+			"quelqu’un",
+			"quelqu’une",
+			"d’accord",
+			"l’on",
+			"qu’on",
+			"qu’un",
+			"qu’une",
+			"qu’il",
+			"qu’elle",
+			"qu’en",
+			"jusqu’à",
+			"jusqu’au",
+			"lorsqu’il",
+			"puisqu’on",
+			"presqu’île",
+			"c’est",
+			"n’est",
+			"s’est",
+			"s’il",
+			"j’ai",
+			"j’aime",
+			"l’a",
+			"t’a",
+			"m’a",
+			"n’a",
+			"l’un",
+			"l’une",
+			"l’autre",
+			"l’heure",
+			"l’eau",
+			"l’est",
+			"l’os",
+			"l’or",
+			"l’art",
+			"l’été",
+			"d’abord",
+			"d’ailleurs",
+			"d’un",
+			"d’une",
+			"d’eux",
+			"d’où",
+			"d’ici",
+			"d’en",
+			"m’en",
+			"t’en",
+			"s’en",
+			"n’en",
+			"j’en",
+			"l’en",
+			"l’y",
+			"n’y",
+			"j’y",
+			"s’y",
+			"prud’homme",
+			"entr’acte",
+			"grand’mère",
+			"ch’ti",
+			"p’tit",
+			"don’t",
+			"it’s",
+			"can’t",
+			"won’t",
+			"isn’t",
+			"aren’t",
+			"didn’t",
+			"doesn’t",
+			"shouldn’t",
+			"ain’t",
+			"you’re",
+			"you’ve",
+			"you’ll",
+			"you’d",
+			"he’s",
+			"she’s",
+			"we’re",
+			"we’ve",
+			"we’ll",
+			"we’d",
+			"they’re",
+			"they’ve",
+			"they’ll",
+			"they’d",
+			"that’s",
+			"there’s",
+			"here’s",
+			"what’s",
+			"who’s",
+			"where’s",
+			"how’s",
+			"let’s",
+			"must’ve",
+			"could’ve",
+			"o’clock",
+			"y’all",
+			"ma’am",
+			"dog’s",
+			"o’brien"
+		]
+	},
 	"vectors": [
+		{
+			"id": "typographic-apostrophe-opens-a-word",
+			"typed": "l’ia, « l’ia » ",
+			"expected": "l’IA, « l’IA » "
+		},
+		{
+			"id": "straight-apostrophe-opens-a-word",
+			"typed": "l'ia ",
+			"expected": "l’IA "
+		},
+		{ "id": "ellipsis-after-a-letter", "typed": "attends... ", "expected": "attends… " },
+		{ "id": "ellipsis-after-an-accent", "typed": "cet été...", "expected": "cet été…" },
+		{ "id": "ellipsis-keeps-the-capital", "typed": "OK... bon ", "expected": "OK… bon " },
+		{ "id": "ellipsis-leaves-a-spread", "typed": "[...a, ...b] ", "expected": "[...a, ...b] " },
+		{ "id": "ellipsis-leaves-a-number", "typed": "1...5 ", "expected": "1...5 " },
 		{
 			"id": "prochaine-keeps-its-spelling",
 			"typed": "la prochaine fois ",
@@ -245,6 +364,90 @@
 			"typed": "le CO:sub2: et H:ind2:O ",
 			"expected": "le CO₂ et H₂O ",
 			"sections": ["magic_key.text_expansion_superscripts"]
+		},
+		{
+			"id": "ttlm-gives-tout-le-monde",
+			"typed": "salut ttlm★, Tlm★ et ttlm★ ",
+			"expected": "salut tout le monde, Tout le monde et tout le monde ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "tkt-takes-a-typographic-apostrophe",
+			"typed": "tkt★ ",
+			"expected": "t’inquiète ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "polite-formulas-follow-the-typed-case",
+			"typed": "Jrvv★ et jrvv★ ",
+			"expected": "Je reviens vers vous et je reviens vers vous ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "polite-sentence-formula-ends-its-chain",
+			"typed": "jqvab★ ",
+			"expected": "J’espère que vous allez bien. ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "new-abbreviations-only-expand-whole-words",
+			"typed": "abrec★ xqd★ ",
+			"expected": "abrec★ xqd★ ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "m2-is-case-strict",
+			"typed": "M2★ m2★ ",
+			"expected": "M2★ m² ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "english-abbreviations-expand",
+			"typed": "btw★ lgtm★ ",
+			"expected": "by the way looks good to me ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
 		}
 	]
 }

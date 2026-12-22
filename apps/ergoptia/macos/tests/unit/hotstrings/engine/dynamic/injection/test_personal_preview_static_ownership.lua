@@ -107,13 +107,13 @@ local function force_normal_window()
 end
 
 
---- Drains only zero-delay work; production deliberately keeps future TTL timers.
+--- Drains the work of the next tick and of the draw window; production deliberately keeps future TTL timers.
 --- @param hs_stub table Hammerspoon stub.
 local function drain_immediate_timers(hs_stub)
 	for _ = 1, 32 do
 		local snapshot = {}
 		for _, timer in ipairs(hs_stub.timer.__timers) do
-			if timer.running and (timer.delay == 0 or timer.delay == PREVIEW_RENDER_SEC) then snapshot[#snapshot + 1] = timer end
+			if timer.running and timer.delay <= PREVIEW_RENDER_SEC then snapshot[#snapshot + 1] = timer end
 		end
 		if #snapshot == 0 then return end
 		for _, timer in ipairs(snapshot) do

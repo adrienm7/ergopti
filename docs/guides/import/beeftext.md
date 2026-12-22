@@ -9,7 +9,7 @@ dialog (Beeftext's **Export** writes the same file elsewhere).
 
 ## What is imported
 
-- Groups become categories; disabled combos are listed, not imported.
+- Groups become categories; a disabled combo arrives turned off.
 - `#{clipboard}`, `#{cursor}`, `#{date}`, `#{time}`, `#{dateTime}` and `#{dateTime:offset:format}`, `#{key:enter:N}`, `#{delay:ms}`.
 - Beeftext replaces a keyword as soon as it is typed; loose matching fires inside words. The imported hotstrings do the same.
 

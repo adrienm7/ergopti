@@ -264,7 +264,8 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 
 ; Receives messages from the page. The frontend JSON-encodes every payload for
 ; the WebView2 channel, so each message is an object {action, data}. Handled
-; actions: save, save_pref, window_focus, close.
+; actions: save, save_pref, new_clipboard, export_file, store_read,
+; store_write, window_focus, metrics.backup_now, close.
 _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	if !_HsEdWeb_SessionCurrent(SessionEpoch)
 		return
@@ -291,11 +292,31 @@ _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_SavePref, Data), -1)
 	} else if (Action == "close") {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_Close), -1)
+	} else if (Action == "metrics.backup_now") {
+		TimerArmNextTick(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_BackupNow, SessionEpoch))
+	} else if (Action == "new_clipboard") {
+		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_NewClipboard, Data), -1)
+	} else if (Action == "export_file") {
+		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_ExportFile, Data), -1)
+	} else if (Action == "store_read") {
+		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_StoreRead), -1)
+	} else if (Action == "store_write") {
+		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_StoreWrite, Data), -1)
 	} else if (Action == "window_focus") {
 		; Set at once, not deferred: the next key typed in the trigger field must
 		; already reach it raw. It only flips a claim, no COM or file work.
 		_HsEdWeb_SetRecording(Data)
 	}
+}
+
+; Makes the statistics copy now and hands the page its result
+; (metrics/engine/transfer/backup.ahk describes it).
+_HsEdWeb_BackupNow(SessionEpoch) {
+	global _ConfigDir
+	Result := KL_Backup_Now(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
+	; The copy lets other threads run: the window may have closed since
+	if _HsEdWeb_SessionCurrent(SessionEpoch)
+		_HsEdWeb_Eval("if(window.metricsBackupResult)metricsBackupResult(" . KL_Backup_ResultJson(Result) . ")")
 }
 
 ; The page sends window_focus for its trigger field only
@@ -536,6 +557,106 @@ _HsEdWeb_SavePref(Data) {
 	}
 }
 
+; The page call that says why a request was refused.
+; @param {String} FunctionName The window function the page listens on.
+; @param {String} Reason An id of the closed log vocabulary.
+_HsEdWeb_RefusalJs(FunctionName, Reason) {
+	return "window." . FunctionName . '({"ok":false,"reason":' . _HsEdWeb_JsStr(Reason) . "})"
+}
+
+; Answers a new hotstring's form with the clipboard text (the page asks when the
+; user opens the form, _shared/ui/hotstring_editor/clipboard_prefill.js). What a
+; password manager marked as concealed is refused before it is read, and no
+; clipboard text reaches the log.
+_HsEdWeb_NewClipboard(Data) {
+	_HsEdWeb_Eval(_HsEdWeb_NewClipboardJs(Data))
+}
+
+; @param {Map} Data { max_chars: Integer }.
+; @returns {String} The page call carrying the text, or why there is none.
+_HsEdWeb_NewClipboardJs(Data) {
+	MaxChars := (Data is Map) ? Data.Get("max_chars", 0) : 0
+	Text := "", Reason := "invalid_request"
+	if (MaxChars is Number) && MaxChars >= 1 {
+		Text := CB_ReadForDisplay(&Reason)
+		; UTF-16 units: a text of rarer characters counts twice, still a long one.
+		if Reason == "" && StrLen(Text) > MaxChars
+			Reason := "too_long"
+	}
+	if Reason != "" {
+		try LoggerDebug("HsEditor", "A new hotstring starts empty: clipboard {1}.", Reason)
+		return _HsEdWeb_RefusalJs("newEntryClipboard", Reason)
+	}
+	return "window.newEntryClipboard({ok:true,text:" . _HsEdWeb_JsStr(Text) . "})"
+}
+
+; Saves an export where the user chooses (the page builds the text,
+; _shared/ui/hotstring_editor/library_export.js) and says how it ended.
+; @param {Map} Data { name: String, content: String }.
+; @param {Func} PickFn (DefaultName) -> chosen path or "".
+_HsEdWeb_ExportFile(Data, PickFn := _HsEdWeb_PickExportPath) {
+	_HsEdWeb_Eval(_HsEdWeb_ExportFileJs(Data, PickFn))
+}
+
+_HsEdWeb_ExportFileJs(Data, PickFn) {
+	Name := (Data is Map) ? Data.Get("name", "") : ""
+	Content := (Data is Map) ? Data.Get("content", "") : ""
+	if !(Name is String) || Name == "" || !(Content is String) || Content == "" {
+		try LoggerWarn("HsEditor", "An export without its name or its content was refused.")
+		return _HsEdWeb_RefusalJs("exportResult", "invalid_request")
+	}
+	; The page proposes one file name, never a folder.
+	Path := PickFn.Call(RegExReplace(RegExReplace(Name, '[\x00-\x1f/\\:*?"<>|]', "_"), "^[.\s]+", "_"))
+	if Path == ""
+		return _HsEdWeb_RefusalJs("exportResult", "cancelled")
+	if !FSWrite(Path, Content) {
+		try LoggerError("HsEditor", "The hotstring export could not be written.")
+		return _HsEdWeb_RefusalJs("exportResult", "save_failed")
+	}
+	try LoggerSuccess("HsEditor", "Hotstrings exported ({1} character(s)).", StrLen(Content))
+	return "window.exportResult({ok:true,path:" . _HsEdWeb_JsStr(Path) . "})"
+}
+
+; The editor's own file (drafts, earlier versions), beside the personal
+; hotstrings it belongs to. One text the page writes whole; no engine loads it.
+_HsEdWeb_StorePath() {
+	return RegExReplace(PersonalTomlPath(), "i)\.toml$", "") . ".editor.json"
+}
+
+_HsEdWeb_StoreRead() {
+	_HsEdWeb_Eval(_HsEdWeb_StoreReadJs(_HsEdWeb_StorePath()))
+}
+
+; A file that cannot be read is said so, never taken for an empty one.
+_HsEdWeb_StoreReadJs(Path) {
+	Source := FSReadWithStatus(Path)
+	if Source["status"] == FS_STATUS_ERROR {
+		try LoggerError("HsEditor", "The editor's drafts and versions could not be read.")
+		return _HsEdWeb_RefusalJs("editorStore", "unreadable")
+	}
+	return "window.editorStore({ok:true,content:" . _HsEdWeb_JsStr(Source["content"]) . "})"
+}
+
+_HsEdWeb_StoreWrite(Data, Path := "") {
+	Content := (Data is Map) ? Data.Get("content", "") : ""
+	if !(Content is String) || Content == "" {
+		try LoggerWarn("HsEditor", "A write of the editor's drafts and versions without its text was refused.")
+		return false
+	}
+	if Path == ""
+		Path := _HsEdWeb_StorePath()
+	; Staged beside the file, then moved over it: a crash leaves one whole text.
+	if FSWriteIfUnchanged(Path, Content, FSReadWithStatus(Path))["committed"]
+		return true
+	try LoggerError("HsEditor", "The editor's drafts and versions could not be written.")
+	return false
+}
+
+; S16 asks before overwriting.
+_HsEdWeb_PickExportPath(DefaultName) {
+	return Ui_FileSelect("S16", A_MyDocuments . "\" . DefaultName, t("editor.hotstrings.export"), "JSON (*.json)")
+}
+
 ; Closes the editor window (frontend "close" button / Esc).
 _HsEdWeb_Close(ExpectedWindow := unset) {
 	global _HsEdWeb_Gui, _HsEdWeb_SessionEpoch
@@ -608,6 +729,18 @@ _HsEdWeb_InitDataJs() {
 			; The opt-in output template, sent only when set so the page writes it back.
 			if (e.Has("template") && e["template"])
 				entry .= ",template:true"
+			; An entry turned off in the editor, sent only when off.
+			if (e.Has("enabled") && !e["enabled"])
+				entry .= ",enabled:false"
+			; The other results of the entry and how one is taken.
+			if e.Has("alternatives") {
+				resultsJs := ""
+				for item in e["alternatives"]
+					resultsJs .= (A_Index == 1 ? "" : ",") . _HsEdWeb_JsStr(item)
+				entry .= ",alternatives:[" . resultsJs . "]"
+			}
+			if e.Has("pick")
+				entry .= ",pick:" . _HsEdWeb_JsStr(e["pick"])
 			; An action entry's fields, erase_trigger only when the trigger is kept.
 			if e.Has("action") {
 				entry .= ",action:" . _HsEdWeb_JsStr(e["action"])
@@ -656,10 +789,11 @@ _HsEdWeb_InitDataJs() {
 }
 
 /**
- * Opens the personal editor on the hotstring palette's request: a new hotstring
- * filled with its trigger and text, or an existing one by its trigger. An open
+ * Opens the personal editor on a request: the hotstring palette's new hotstring,
+ * filled with its trigger and text, or existing one by its trigger; or the
+ * shortcut's new hotstring with the selected text (source "selection"). An open
  * editor keeps its document and opens the form there.
- * @param {String} IntentJs The request as JSON: {"kind","trigger","output"?}.
+ * @param {String} IntentJs The request as JSON: {"kind","trigger","output"?,"source"?,"too_long"?}.
  * @returns {Boolean} Whether the editor is open.
  */
 HsEdWeb_OpenWithIntent(IntentJs) {

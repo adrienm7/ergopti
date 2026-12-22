@@ -166,11 +166,21 @@ _KL_Enc_EnsureKey() {
 ; ==============================================================================
 ; ==============================================================================
 
-; True when a stored value is one of our envelopes.
-KL_Enc_IsEncrypted(value) {
+; Whether a metrics vault exists on this device, open or not (vault.ahk).
+_KL_Enc_VaultPresent() {
+		return KL_VAULT_State != "" && KL_VAULT_State != "absent"
+}
+
+; True when a stored value is a version 1 envelope, under the machine's own key.
+KL_Enc_IsVersion1(value) {
 		if (Type(value) != "String")
 				return false
 		return SubStr(value, 1, StrLen(KL_ENC_MARKER) + 1) = KL_ENC_MARKER . KL_ENC_SEPARATOR
+}
+
+; True when a stored value is an envelope of either version.
+KL_Enc_IsEncrypted(value) {
+		return KL_Enc_IsVersion1(value) || KL_Vault_IsEnvelope(value)
 }
 
 ; Derives the per-row IV hex from (device_id, event_id) — unique by construction,
@@ -198,14 +208,17 @@ KL_Enc_SetEnabled(enabled) {
 		LoggerDebug("Keystats", "At-rest encryption: {1}.", KL_ENC_Enabled ? "on" : "off")
 }
 
-; Whether at-rest encryption is active.
+; Whether at-rest encryption is active: the toggle, or a vault, which stays on
+; whatever the toggle says.
 KL_Enc_IsEnabled() {
-		return KL_ENC_Enabled
+		return KL_ENC_Enabled || _KL_Enc_VaultPresent()
 }
 
 ; Whether a usable key can be derived on this machine. The menu refuses to tick
 ; the box when this is false.
 KL_Enc_IsAvailable() {
+		if _KL_Enc_VaultPresent()
+				return KL_VAULT_State == "unlocked"
 		return _KL_Enc_EnsureKey() != ""
 }
 
@@ -217,11 +230,15 @@ KL_Enc_IsAvailable() {
 ;   when encryption is enabled but impossible — the caller must NOT store the
 ;   plaintext in that case.
 KL_Enc_Encrypt(deviceId, eventId, plaintext) {
-		if (!KL_ENC_Enabled)
+		if !KL_Enc_IsEnabled()
 				return plaintext
 		if (Type(plaintext) != "String" || StrLen(plaintext) = 0)
 				return plaintext
 
+		; Once a metrics vault exists (vault.ahk), only version 2 is written; a
+		; vault locked on this device refuses rather than falling back to v1.
+		if _KL_Enc_VaultPresent()
+				return _KL_Enc_EncryptV2(plaintext)
 		key := _KL_Enc_EnsureKey()
 		if (key = "")
 				return ""   ; caller must drop the row, never store the plaintext
@@ -245,7 +262,9 @@ KL_Enc_Encrypt(deviceId, eventId, plaintext) {
 ; Decrypts one stored value. A value that is not an envelope is returned
 ; unchanged, so databases written before the feature still read.
 KL_Enc_Decrypt(value) {
-		if (!KL_Enc_IsEncrypted(value))
+		if (KL_Vault_IsEnvelope(value))
+				return _KL_Enc_DecryptV2(value)
+		if (!KL_Enc_IsVersion1(value))
 				return value
 
 		rest   := SubStr(value, StrLen(KL_ENC_MARKER) + StrLen(KL_ENC_SEPARATOR) + 1)
@@ -285,4 +304,44 @@ KL_Enc_SetMachineIdOverride(id) {
 		KL_ENC_MachineIdOverrideActive := true
 		KL_ENC_KeyBuffer := ""
 		KL_ENC_DerivationFailed := false
+}
+
+; Seals one value as a version 2 envelope under the vault's folder key.
+; @return {String} The envelope, or "" (the caller drops the row).
+_KL_Enc_EncryptV2(plaintext) {
+		if (KL_VAULT_State != "unlocked") {
+				LoggerError("Keystats", "The metrics vault is locked on this device ({1}) - refusing to store typed text.",
+						KL_VAULT_LockedReason)
+				return ""
+		}
+		; A random IV: the version 1 hash of the row id repeats when a row is
+		; written again with another text (vault_keyring.lua, RATIONALE 7).
+		iv := CryptoRandomBytes(KL_ENC_IV_BYTES)
+		data := _KL_Enc_Utf8Buffer(plaintext)
+		cipher := CryptoAesCbc(KL_VAULT_FolderKey, iv, data.Ptr, data.UsedSize, true)
+		if (cipher = "")
+				return ""
+		cipher.Size := cipher.UsedSize
+		return KL_Vault_Wrap(KL_VAULT_FolderId, KL_Vault_Hex(iv), CryptoBase64Encode(cipher),
+				KL_Vault_MacKeyFor(KL_VAULT_FolderId))
+}
+
+; Opens one version 2 envelope; "" when its MAC fails or its key is not here.
+_KL_Enc_DecryptV2(value) {
+		fields := KL_Vault_Unwrap(value, KL_Vault_MacKeyFor, &reason)
+		if !(fields is Map) {
+				if (reason == "mac-mismatch" || reason == "malformed")
+						LoggerError("Keystats", "A vault value failed its integrity check ({1}) - refused.", reason)
+				else
+						LoggerWarn("Keystats", "A vault value cannot be read here: its key is not unlocked on this device.")
+				return ""
+		}
+		cipher := CryptoBase64Decode(fields["ciphertext_b64"])
+		if (cipher.Size = 0)
+				return ""
+		plain := CryptoAesCbc(KL_Vault_KeyFor(fields["key_id"]), _KL_Enc_HexToBuffer(fields["iv_hex"]), cipher.Ptr,
+				cipher.Size, false)
+		if (plain = "")
+				return ""
+		return StrGet(plain.Ptr, -plain.UsedSize, "UTF-8")
 }

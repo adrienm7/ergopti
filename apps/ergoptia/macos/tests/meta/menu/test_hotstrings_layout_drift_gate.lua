@@ -82,9 +82,14 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	"list:hotstring_disabled_entries",
 	-- « Applications sans hotstrings » (hotstrings.disabled_apps, 2026-12-07).
 	"list:hotstring_disabled_apps",
+	-- The same picker on hotstrings.personal_only_apps (2026-12-22).
+	"list:hotstring_personal_only_apps",
 	-- The offline dictionary layer (2026-12-07): its two switches and its
 	-- language list, in a group dictionary/menu_rows.lua renders.
 	"group:hotstrings_dictionary",
+	-- Typography while typing (2026-12-22): its switches and its language list, in
+	-- a group hotstrings/ui/menu/typography_rows.lua renders.
+	"group:hotstrings_typography",
 	-- No whole-tree « all sections » row since 2026-10-17: it switched on the
 	-- packs of every language at once. Each submenu owns its bulk rows.
 	"---",
@@ -288,6 +293,7 @@ helpers.describe("menu drift gate (macOS): hotstrings_menu/layout_menu manifest 
 			"hotstring_typed_languages",
 			"hotstring_disabled_entries",
 			"hotstring_disabled_apps",
+			"hotstring_personal_only_apps",
 			"hotstring_dictionary_languages",
 			"hotstring_categories_standard",
 			"hotstring_languages",

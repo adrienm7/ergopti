@@ -26,6 +26,16 @@ zero work. For uncovered code, use a standalone harness around production code
 with `QueryPerformanceCounter`, warm-up, a real input, and enough repetitions to
 report median and tail values.
 
+`node tools/dev/bench-ahk-keystroke.cjs` boots the real driver in a private copy
+and times each callback of a keystroke; `tools/dev/bench-ahk-startup.cjs` times
+the boot. `bench.yml` runs both on a hosted Windows, on demand for any branch.
+Under Wine (`--wine`) native calls are inflated, so compare Wine only with Wine.
+
+A long timer or boot step holds a key only while it is `Critical`: outside it,
+AutoHotkey answers the hook between two lines. Prove a hold by timing a
+`SendMessageTimeout` from a second process, with a `Critical` loop as control,
+before slicing anything.
+
 ## Priorities
 
 1. Keystroke and low-level hook paths. A stall around Windows'

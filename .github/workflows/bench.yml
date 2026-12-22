@@ -1,9 +1,20 @@
 # .github/workflows/bench.yml
 #
-# Hotstring scan performance benchmark.
-# Runs on every push to main; fails if p95 latency exceeds 5 ms or regresses
-# more than 20% versus the stored baseline in scripts/bench-baseline.json.
-# Not triggered on PRs to avoid slowing the review cycle.
+# Performance benchmarks.
+# hotstring-bench runs on every push to main; it fails if p95 latency exceeds
+# 5 ms or regresses more than 20% versus the stored baseline in
+# scripts/bench-baseline.json.
+# windows-driver-bench times the real Windows driver, a keystroke and a boot, on
+# a real Windows. It only reports: a hosted runner's load moves these times by a
+# factor of two, so the figures are read side by side, never against a limit.
+# Two runs may land on machines twice as fast as each other: to compare versions,
+# give the baseline input, which times both in turn on one machine.
+# macos-driver-bench types on the booted macOS driver (tests/bench/bench_booted_driver.lua): the real
+# init.lua with the recommended preset, native calls doubled. Its budgets are
+# the bytes one key allocates and the wake-ups of an idle minute, which do not
+# depend on the runner; the times it prints do, and gate nothing.
+# Not triggered on PRs to avoid slowing the review cycle; start it by hand on any
+# branch to compare it with another.
 
 name: bench
 
@@ -14,6 +25,12 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: 'Commit or branch to time beside this one, in turn, on the same Windows machine'
+        required: false
+        default: ''
 
 jobs:
   hotstring-bench:
@@ -36,3 +53,109 @@ jobs:
 
       - name: Run hotstring benchmark
         run: npm run bench:hotstring
+
+  windows-driver-bench:
+    name: Windows driver (keystroke and boot, report only)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the authenticated AutoHotkey runtime
+        shell: pwsh
+        run: |
+          $shared = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.shared')"
+          $contract = Get-Content -Raw (Join-Path $shared 'updater/data/windows_release_toolchain.json') | ConvertFrom-Json
+          $archive = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime.zip'
+          Invoke-WebRequest -Uri $contract.runtime.url -OutFile $archive
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -cne $contract.runtime.sha256) { throw 'AutoHotkey archive digest mismatch.' }
+          $directory = Join-Path $env:RUNNER_TEMP 'ahk-bench-runtime'
+          Expand-Archive -LiteralPath $archive -DestinationPath $directory
+          "ERGOPTI_AHK_EXE=$(Join-Path $directory 'AutoHotkey64.exe')" >> $env:GITHUB_ENV
+
+      - name: Time the callbacks of a keystroke
+        run: npm run bench:ahk-keystroke
+
+      - name: Time the boot over the neutral configuration
+        shell: pwsh
+        run: |
+          $config = Join-Path $env:RUNNER_TEMP 'bench-config'
+          New-Item -ItemType Directory -Force -Path (Join-Path $config 'autohotkey') | Out-Null
+          $driver = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.windows')"
+          Copy-Item (Join-Path $driver '_generated/config_template.toml') (Join-Path $config 'autohotkey/config.toml')
+          node tools/dev/bench-ahk-startup.cjs "--config-dir=$config" --samples=5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Split the load between opening files and parsing each subsystem
+        run: node tools/dev/bench-ahk-parse.cjs --rounds=10
+
+      - name: Checkout the baseline
+        if: inputs.baseline != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.baseline }}
+          path: baseline
+
+      - name: Time this version and the baseline in turn
+        if: inputs.baseline != ''
+        shell: pwsh
+        run: |
+          Push-Location baseline
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          node tools/dev/bench-ahk-compare.cjs baseline --rounds=6
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  macos-driver-bench:
+    name: macOS booted driver (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    # The Apple silicon runner is there for its times: the harness is qualified
+    # on Linux, where the budgets gate.
+    continue-on-error: ${{ matrix.runner != 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-15]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lua 5.4 (Linux)
+        if: runner.os == 'Linux'
+        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-filesystem lua-luv
+
+      - name: Install Lua 5.4 (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install lua@5.4 luarocks
+          luarocks --lua-version 5.4 --lua-dir "$(brew --prefix lua@5.4)" --tree "$RUNNER_TEMP/rocks" install luafilesystem
+          luarocks --lua-version 5.4 --lua-dir "$(brew --prefix lua@5.4)" --tree "$RUNNER_TEMP/rocks" install luv
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -s "$(brew --prefix lua@5.4)/bin/lua" "$RUNNER_TEMP/bin/lua5.4"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "LUA_CPATH=$RUNNER_TEMP/rocks/lib/lua/5.4/?.so;;" >> "$GITHUB_ENV"
+
+      - name: Resolve the driver folder
+        run: |
+          echo "MACOS_DRIVER=$(node -p "require('./tools/lib/repo-paths.cjs').ids['ergoptia.macos']")" >> "$GITHUB_ENV"
+
+      - name: Type on the booted driver
+        run: lua5.4 "$MACOS_DRIVER/tests/bench/bench_booted_driver.lua" --probe=keystrokes --max-key-bytes=20000
+
+      - name: Leave the booted driver idle
+        run: lua5.4 "$MACOS_DRIVER/tests/bench/bench_booted_driver.lua" --probe=idle --max-wakeups=400

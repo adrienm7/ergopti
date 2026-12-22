@@ -120,21 +120,6 @@ end
 local CONCEALED_TYPE = "org.nspasteboard.ConcealedType"
 local TRANSIENT_TYPES = { "org.nspasteboard.TransientType", CONCEALED_TYPE }
 
---- Reads the clipboard for a window that shows it (the hotstring palette's New
---- form): never a password manager's secret, which carries the concealed
---- marker. A pasteboard whose types cannot be read is not shown either.
---- @return table preview { text? } or { concealed = true }; {} when unreadable.
-function M.read_for_preview()
-	local ok, types = pcall(hs.pasteboard.contentTypes)
-	if not ok or type(types) ~= "table" then return {} end
-	for _, uti in ipairs(types) do
-		if uti == CONCEALED_TYPE then return { concealed = true } end
-	end
-	local text = M.read()
-	if text == nil or text == "" then return {} end
-	return { text = text }
-end
-
 --- Adds the transient markers to the payload the caller has just written. The
 --- add form keeps the payload and the change count; NSPasteboard refuses it
 --- once another process has written the pasteboard, so a marker never lands on
@@ -159,6 +144,37 @@ function M.write_transient(text, receipt)
 	local written, returned = M.write(text, receipt)
 	if written == true then M.mark_transient() end
 	return written, returned
+end
+
+--- Whether the pasteboard carries one of the nspasteboard.org markers.
+--- @return boolean|nil concealed Nil when its types cannot be read.
+local function concealed()
+	-- One type list per pasteboard item.
+	local ok, items = pcall(function() return hs.pasteboard.allContentTypes() end)
+	if not ok or type(items) ~= "table" then return nil end
+	for _, types in ipairs(items) do
+		for _, uti in ipairs(types) do
+			for _, marker in ipairs(TRANSIENT_TYPES) do
+				if uti == marker then return true end
+			end
+		end
+	end
+	return false
+end
+
+--- Reads the clipboard to show it to the user, never a password manager's.
+--- The types are checked before the text, so a secret is never read, and again
+--- after it, since another application may have copied in between.
+--- @return string|nil text
+--- @return string|nil reason "empty", "concealed" or "unreadable".
+function M.read_for_display()
+	local before = concealed()
+	if before ~= false then return nil, before and "concealed" or "unreadable" end
+	local text = M.read()
+	local after = concealed()
+	if after ~= false then return nil, after and "concealed" or "unreadable" end
+	if text == nil or text == "" then return nil, "empty" end
+	return text
 end
 
 --- Saves ALL current clipboard data (all pasteboard types: text, images, files, etc.).

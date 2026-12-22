@@ -34,6 +34,16 @@ NativeTextSpanIncluding(Address, Set) {
 }
 
 /**
+ * Measures UTF-16 text up to its first NUL, within a bound (msvcrt wcsnlen).
+ * @param {Integer} Address Address of the first UTF-16 code unit to scan.
+ * @param {Integer} Length The most code units to read.
+ * @returns {Integer} Code units before the first NUL, Length when there is none.
+ */
+NativeTextBoundedLength(Address, Length) {
+	return DllCall("msvcrt\wcsnlen", "Ptr", Address, "UPtr", Length, "Cdecl UPtr")
+}
+
+/**
  * Reports whether UTF-16 text is well formed: every surrogate code unit is
  * half of a high-then-low pair. One strict conversion measures the text
  * (WideCharToMultiByte with WC_ERR_INVALID_CHARS), writing nothing.

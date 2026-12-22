@@ -848,8 +848,9 @@ _KL_Hook_CommitInput(Intent) {
 		if Intent.scalar_backspace
 			meta["erase"] := 0
 		; The shared row rule (journal/row_format.ahk): a keystroke after a
-		; silence of the idle cut opens a new row before it is recorded.
-		KL_LedgerRowBeforePush(delay)
+		; silence of the idle cut, or of another day, opens a new row before it
+		; is recorded, and the first keystroke dates its row.
+		KL_LedgerRowBeforePush(delay, KL_NowTimestamp())
 		Keystats.buffer_events.Push([Recorded, delay, meta])
 		Intent.recorded := true
 		if Intent.kind = "char"
@@ -1043,7 +1044,7 @@ KL_Hook_Tick() {
 				|| Keystats.session_scrolls != 0 || Keystats.mouse_distance != 0
 		; A pointer-only row opens when the tick first sees it.
 		if HasOpen && Keystats.row_activity_tick = 0
-				Keystats.row_activity_tick := A_TickCount
+				Keystats.row_activity_tick := A_TickCount, Keystats.row_opened_at := KL_NowTimestamp()
 		LiveDue := HasOpen && KL_LedgerRowIsIdle(TickElapsed64(Keystats.row_activity_tick))
 		FlushDue := LiveDue || Keystats._retry_snapshots.Length > 0
 		; An open row that received a keystroke since the last arming extends the

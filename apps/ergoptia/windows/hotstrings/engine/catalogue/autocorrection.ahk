@@ -6,9 +6,8 @@
 ; Registers the autocorrection categories: every section each language pack's
 ; autocorrection file declares, then the selectable common families. The
 ; sections come from the catalogue's [_meta] sections_order, so a section added
-; to the data registers with no list to edit here. Two French sections carry a
-; Windows companion registered right after them: the elision guards and the
-; « … » ellipsis raw callback.
+; to the data registers with no list to edit here. One French section carries a
+; Windows companion registered right after it: the elision guards.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
@@ -214,9 +213,7 @@ HotstringsRegisterDeclaredSections(Category, Skip, Companions) {
 _HS_AutocorrectionCompanions() {
 	static Companions := Map(
 		"french_autocorrection.elision",
-			{ Rows: StrSplit("abcdefghijklmnopqrstuvwxyz"), Register: _HS_RegisterElisionGuards },
-		"french_autocorrection.multiple_punctuation_marks",
-			{ Rows: [true], Register: (*) => _HS_RegisterEllipsis() })
+			{ Rows: StrSplit("abcdefghijklmnopqrstuvwxyz"), Register: _HS_RegisterElisionGuards })
 	return Companions
 }
 
@@ -230,15 +227,4 @@ _HS_RegisterElisionGuards(Letters) {
 			Map("TimeActivationSeconds", HotstringsResolve("french_autocorrection", "elision").Delay)
 		)
 	}
-}
-
-; We can't use the TimeActivationSeconds here, as previous character = current
-; character = ".". An HSE raw-callback hotstring (no native Hotstring()):
-; _EllipsisRawCallback expands "..." → "…" only after a letter (otherwise it
-; breaks code like the JS spread « [...a, ...b] ») and returns a { Bs, Ins }
-; effect for buffer resync.
-_HS_RegisterEllipsis() {
-	CreateRawCallbackHotstring("*?", "...", _EllipsisRawCallback,
-		Map("Category", "french_autocorrection", "Section", "multiple_punctuation_marks",
-			"SupportsPreparation", true))
 }

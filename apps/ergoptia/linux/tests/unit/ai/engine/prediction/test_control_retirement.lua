@@ -724,7 +724,7 @@ do
 			layout.refresh, layout.is_ready, layout.publish_current_capture = yes, yes, yes
 			local injector = put("hotstrings.engine.injector", {
 			  _is_injecting = no, _queue_char = function() error("unexpected queued text") end,
-			  open_fast_channel = yes, close_fast_channel = yes, output_broker = function() return {} end, emit_key = yes, set_output_observer = yes, set_erase_pacing = yes, set_inline_completion = yes,
+			  open_fast_channel = yes, close_fast_channel = yes, output_broker = function() return {} end, emit_key = yes, set_output_observer = yes, set_erase_pacing = yes, set_inline_completion = yes, set_insertion_rule = yes,
 			  inject = function(deletes, text, _, _, publication)
 			    assert(publication.current() and publication.cached(), "real Main must admit original field")
 			    state.output = state.output + 1
@@ -751,7 +751,7 @@ do
 			  move = yes, active_index = function() return 1 end }
 			local policy = require("metrics.engine.keystats")
 			-- Metrics persistence is outside this semantic audit; privacy policy methods remain real.
-			for _, name in ipairs({ "init", "record_physical_key", "record_synthetic_output", "record_suggestion", "record_shortcut", "on_keydown", "on_hotstring", "record_correction", "cancel_hold_intervals" }) do policy[name] = noop end
+			for _, name in ipairs({ "init", "record_physical_key", "record_synthetic_output", "record_suggestion", "record_shortcut", "on_keydown", "on_hotstring", "record_correction", "row_marker", "record_marker", "cancel_hold_intervals" }) do policy[name] = noop end
 			local watch = require("tests.support.focus_watch_fixture").new()
 			local original_barrier, original_snapshot = watch.barrier, watch.snapshot
 			watch.barrier = function() local receipt = original_barrier(); receipt.role = role; return receipt end

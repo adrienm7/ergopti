@@ -28,7 +28,7 @@ pages:
   - lab-compare
   - ergotype
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: "Dvorak's claims, the Navy study and « The Fable of the Keys »"
 sources:
   - title: US2040248A, Typewriter keyboard (Dvorak and Dealey)

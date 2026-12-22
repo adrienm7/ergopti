@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium, webkit } = require('playwright');
+const { exerciseSearch } = require('./hotstring-editor-search.cjs');
+const { companions } = require('../lib/hotstring-editor-companions.cjs');
 
 (async () => {
 	const names = (process.env.ERGOPTI_HOTSTRING_EDITOR_BROWSERS || 'chromium,webkit').split(',');
@@ -37,6 +39,9 @@ const { chromium, webkit } = require('playwright');
 			);
 			const marker = source.indexOf('// ======= 15/ Event Wiring');
 			assert.ok(marker > 0, 'real editor functions must load');
+			// The scripts the page loads before script.js, as the page loads them.
+			for (const file of companions())
+				await page.addScriptTag({ content: fs.readFileSync(file, 'utf8') });
 			await page.addScriptTag({ content: source.slice(0, marker) });
 			// The editor's content height grows by one line for the newline. A
 			// Range rectangle is not used: WebKit measures a range that starts
@@ -67,6 +72,7 @@ const { chromium, webkit } = require('playwright');
 			);
 			assert.equal(layout.text, 'First\nSecond', 'the expansion text remains unchanged');
 			console.log(name + ': hotstring output editor displays literal newlines');
+			await exerciseSearch(browser, name);
 		} finally {
 			await browser.close();
 		}

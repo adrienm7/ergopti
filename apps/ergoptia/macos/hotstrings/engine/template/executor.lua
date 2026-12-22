@@ -32,6 +32,7 @@
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.logger")
+local Draws = require("hotstrings.engine.template.draws")
 local Template = require("hotstrings.engine.template")
 
 local M = {}
@@ -114,8 +115,9 @@ end
 ---   caret_steps = fn(text) -> integer (user-perceived characters),
 ---   desktop = { notify, beep, open_url, run_workflow, uuid },
 ---   clock = { now = fn() -> { year, month, day, hour, min, sec }, time = fn() -> integer },
----   names = fn() -> table|nil (the driver language's month and weekday names),
+---   language = fn() -> string (the driver language code, whose dates and numbers are typed),
 ---   random = fn(min, max) -> integer,
+---   secure_random = fn(min, max) -> integer|nil (the system's cryptographic generator),
 ---   secure_field = fn() -> boolean|nil (true: a password field has the focus),
 ---   deadline_sec = number (the one prefetch deadline),
 ---   translate = fn(key) -> string (the driver's i18n lookup),
@@ -147,12 +149,13 @@ function M.new(deps)
 		return deferred
 	end
 
-	--- Whether the rendered output may carry text read from the desktop: such an
-	--- expansion is private for the logs, the statistics and the AI context.
+	--- Whether the rendered output may carry text read from the desktop or a drawn
+	--- password: such an expansion is private for the logs, the statistics and the
+	--- AI context.
 	--- @param compiled table
 	--- @return boolean
 	function executor.is_private(compiled)
-		return #deps.engine.requirements(compiled) > 0
+		return deps.engine.is_secret(compiled) or #deps.engine.requirements(compiled) > 0
 	end
 
 	--- Logs one refusal (reason and variable name only), shows its translated
@@ -164,19 +167,51 @@ function M.new(deps)
 		on_done({ ok = false, reason = reason, name = name })
 	end
 
-	--- Renders with the fetched values.
-	local function render(compiled, values, on_done)
-		local env = {
+	--- Refuses an entry that cannot be typed, as a refused value does.
+	--- @param reason string
+	--- @param name string|nil
+	--- @return boolean false
+	function executor.refuse(reason, name)
+		refuse(function() end, reason, name)
+		return false
+	end
+
+	--- What a template is rendered with, over the fetched values.
+	local function env_of(values)
+		return {
 			os = "macos",
 			now = deps.clock.now(),
 			timestamp = deps.clock.time(),
-			names = deps.names(),
+			lang = deps.language(),
 			provider = Template.values_provider(values),
 			uuid = deps.desktop.uuid,
 			random = deps.random,
+			secure_random = deps.secure_random,
 			counter = deps.counters.next_value,
 		}
-		local result = deps.engine.render(compiled, env)
+	end
+
+	--- The lines that show the results of an entry before one is chosen. A preview reads
+	--- only values already in memory, which answer at once.
+	--- @param compiled table A compiled entry with several results.
+	--- @return table lines
+	function executor.lines(compiled)
+		return Draws.lines(deps.engine, compiled, function(result)
+			local values = {}
+			for _, requirement in ipairs(deps.engine.preview_requirements(result)) do
+				local key = Template.provider_key(requirement.name, requirement.argument)
+				values[key] = { reason = "unavailable" }
+				deps.providers.fetch(requirement.name, requirement.argument, function(value, reason)
+					values[key] = { value = value, reason = reason }
+				end)
+			end
+			return env_of(values)
+		end)
+	end
+
+	--- Renders with the fetched values.
+	local function render(compiled, values, on_done)
+		local result = deps.engine.render(compiled, env_of(values))
 		if not result.ok then return refuse(on_done, result.reason, result.name) end
 		on_done(result)
 	end
@@ -276,8 +311,11 @@ function M.new(deps)
 				tokens[#tokens + 1] = { kind = "text", value = op.paste, paste = true }
 			elseif op.key then
 				local resolved = assert(deps.keys.resolve(op.key))
-				if #resolved.modifiers == 0 then
+				if op.line_break then
 					tokens[#tokens + 1] = { kind = "key", value = resolved.key }
+				elseif #resolved.modifiers == 0 then
+					-- `{key:enter}` presses the key even where a line break would not.
+					tokens[#tokens + 1] = { kind = "key", value = resolved.key, pressed = true }
 				else
 					tokens[#tokens + 1] = { kind = "chord", modifiers = resolved.modifiers, value = resolved.key }
 				end

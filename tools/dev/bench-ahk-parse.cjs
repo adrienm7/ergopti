@@ -23,6 +23,10 @@
  *    files those lines pull in transitively go with them. References into a
  *    removed group are only warnings (#Warn VarUnset is off), so the copy still
  *    loads to its end.
+ * 5. Reading and parsing apart: « one file » holds every included file merged into
+ *    one, as the compiled executable embeds it, and « one file, code only » the
+ *    same without its comment lines. What they save is the opening of the files
+ *    and the reading of the comments.
  * ==============================================================================
  */
 
@@ -36,6 +40,7 @@ const {
 	createStartupCodeFixture,
 	STARTUP_SCRATCH_REMOVAL
 } = require('../test/lib/ahk-startup-fixture.cjs');
+const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const WINDOWS = path.join(ROOT, 'apps/ergoptia/windows');
@@ -44,16 +49,26 @@ const ENTRY = JSON.parse(
 	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
 ).app.ahk;
 
+// The top-level folders whose share is worth knowing on its own.
+const FOLDERS = [
+	'hotstrings',
+	'metrics',
+	'layouts',
+	'settings',
+	'updater',
+	'diagnostics',
+	'vendor'
+];
+
 // The AI block is every top-level include of the AI runtime, its shared data and
 // its generated tables; the other groups are top-level folders.
 const DEFAULT_GROUPS = {
 	ai: /^#Include\s+(\*i\s+)?(ai\/|\.\.[\\/]_shared[\\/]ai[\\/]|_generated\/(prompt_builder|llm_profiles_data)\.ahk|core\/ui\/ui\/tooltip\/tooltip_llm\.ahk)/,
-	ai_graph: /^#Include\s+ai\/graph\.ahk/,
-	modules: /^#Include\s+(\*i\s+)?modules\//,
-	hotstrings: /^#Include\s+(\*i\s+)?hotstrings\//,
-	ui: /^#Include\s+(\*i\s+)?ui\//,
-	diagnostics: /^#Include\s+(\*i\s+)?diagnostics\//,
-	vendor: /^#Include\s+(\*i\s+)?vendor\//
+	uia: /^#Include\s+(\*i\s+)?vendor[\\/]UIA\.ahk/,
+	ai_graph: /^#Include\s+ai[\\/]graph\.ahk/,
+	...Object.fromEntries(
+		FOLDERS.map((folder) => [folder, new RegExp(`^#Include\\s+(\\*i\\s+)?${folder}[\\\\/]`)])
+	)
 };
 
 /**
@@ -65,7 +80,7 @@ function parseArgs(args) {
 	const options = { rounds: 8, groups: Object.keys(DEFAULT_GROUPS) };
 	for (const arg of args) {
 		const match = /^--(rounds|groups)=(.+)$/.exec(arg);
-		if (!match) throw new Error(`Unknown argument: ${arg} (use --rounds=N --groups=ai,modules).`);
+		if (!match) throw new Error(`Unknown argument: ${arg} (use --rounds=N --groups=ai,updater).`);
 		if (match[1] === 'rounds') {
 			options.rounds = Number(match[2]);
 			if (!Number.isInteger(options.rounds) || options.rounds < 1)
@@ -117,6 +132,24 @@ function summary(values) {
 	return `min ${pick(0)} med ${pick(0.5)} max ${pick(1)}`;
 }
 
+/**
+ * Writes the whole graph as one file, with and without its comment lines.
+ * @param {string} windows The private copy of the driver.
+ * @returns {[string, string, number][]} Variants: name, script, includes removed.
+ */
+function mergedVariants(windows) {
+	return [
+		['one file', false],
+		['one file, code only', true]
+	].map(([name, strip]) => {
+		const { text, files } = mergeIncludes(path.join(windows, ENTRY), { strip });
+		const file = path.join(windows, `_bench_parse_merged_${strip ? 'code' : 'all'}.ahk`);
+		fs.writeFileSync(file, text);
+		console.log(`${name}: ${files} files, ${Math.round(Buffer.byteLength(text) / 1024)} KB.`);
+		return [name, file, 0];
+	});
+}
+
 /** Runs the benchmark. */
 function main() {
 	const options = parseArgs(process.argv.slice(2));
@@ -139,6 +172,7 @@ function main() {
 			fs.writeFileSync(file, kept.join('\n'));
 			variants.push([`without ${group}`, file, removed]);
 		}
+		variants.push(...mergedVariants(fixture.windows));
 		const samples = new Map(variants.map(([name]) => [name, []]));
 		const baselineSamples = [];
 		for (let round = 0; round < options.rounds; round++) {

@@ -31,6 +31,7 @@ const fs = require('fs');
 const vm = require('vm');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 const path = require('path');
+const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const read = (relative) => fs.readFileSync(shared(relative), 'utf8');
@@ -39,22 +40,12 @@ const locales = (code) => fillCatalogue(JSON.parse(read(`core/i18n/data/locales/
 const en = locales('en');
 const OS_LIST = ['windows', 'macos', 'linux'];
 
-/** Loads a classic page script into a context and returns what it defines. */
-function load(context, relative, name) {
-	vm.runInContext(read(relative), context, { filename: relative });
-	return vm.runInContext(name, context);
-}
-
-const context = vm.createContext({ TextEncoder, TextDecoder });
-const generated = read('ui/_generated/hotstring_template_registry.js');
-const generatedRegistry = vm.runInContext(`${generated}\n;HOTSTRING_TEMPLATE_REGISTRY`, context);
+const { registry: generatedRegistry, Template, Picker } = loadTemplatePage();
 assert.deepStrictEqual(
 	JSON.parse(JSON.stringify(generatedRegistry)),
 	registry,
 	'the generated registry script differs from the registry file: run npm run codegen:hotstring-template-registry'
 );
-const Template = load(context, 'ui/hotstring_template.js', 'HOTSTRING_TEMPLATE');
-const Picker = load(context, 'ui/hotstring_template_picker.js', 'HOTSTRING_TEMPLATE_PICKER');
 const model = Picker.create(generatedRegistry, Template.create(generatedRegistry));
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -106,7 +97,11 @@ for (const os of OS_LIST) {
 }
 for (const family of registry.families)
 	assert.ok(en[`hotstring_template.family.${family}`], `family ${family} has no label`);
-for (const reason of [...registry.parse_refusals, ...registry.render_refusals]) {
+for (const reason of [
+	...registry.parse_refusals,
+	...registry.render_refusals,
+	...registry.draw_refusals
+]) {
 	assert.ok(
 		en[`hotstring_template.refusal.${reason}`],
 		`refusal ${reason} has no plain-words text`
@@ -286,6 +281,12 @@ assert.ok(
 	'every date token prints its sample'
 );
 assert.strictEqual(tokens.find((entry) => entry.token === 'YYYY').sample, '2026');
+const sampleOf = (token) => tokens.find((entry) => entry.token === token).sample;
+assert.deepStrictEqual(
+	['h', 'hh', 'A', 'a', 'Q', 'D'].map(sampleOf),
+	['9', '09', 'AM', 'am', '4', '1'],
+	'a 12-hour token shows its own value, not its letter'
+);
 assert.ok(
 	items >= 3 * (registry.variables.length + registry.filters.length + registry.examples.length),
 	'the scan covered every OS'

@@ -235,6 +235,8 @@ function provenUnits(gate, info, res) {
 	if (JS_GATES.has(gate)) return res.journal ? checksFromJournals(res.journal).passed : [];
 	if (res.shards)
 		return res.shards.flatMap(({ files, red }) => files.filter((file) => !red.includes(file)));
+	// A Wine run that met its time budget left files to the CI: it proved no whole.
+	if (res.wine?.notRun.length > 0) return [];
 	return res.status === 0 ? info.files || [WHOLE] : [];
 }
 

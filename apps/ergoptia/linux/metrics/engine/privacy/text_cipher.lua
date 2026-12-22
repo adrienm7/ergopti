@@ -200,5 +200,8 @@ end
 
 M.encrypt = Cipher.encrypt
 M.decrypt = Cipher.decrypt
+M.attach_vault = Cipher.attach_vault
+M.vault_state = Cipher.vault_state
+M.legacy_available = Cipher.legacy_available
 
 return M
