@@ -40,7 +40,7 @@ helpers.it("(linux-reload-cli-overlap) a second client cannot overwrite a pendin
 	local quote = require("core.text.engine.utils_core").shell_quote
 	local driver = helpers.driver_root()
 	local fixture = driver .. "/tests/fixtures/reload_cli_overlap.sh"
-	local tool = driver .. "/../../../tools/control/request_driver_reload.sh"
+	local tool = driver .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools", "control/request_driver_reload.sh")
 	local status = os.execute("sh " .. quote(fixture) .. " " .. quote(tool))
 	helpers.assert_true(status == true or status == 0, "concurrent real CLI requests must retain the first request and refuse the second")
 end)
@@ -49,7 +49,7 @@ helpers.it("(linux-reload-cli-lock-types) refuses FIFO, symlink and directory lo
 	local quote = require("core.text.engine.utils_core").shell_quote
 	local driver = helpers.driver_root()
 	local fixture = driver .. "/tests/fixtures/reload_cli_lock_types.sh"
-	local tool = driver .. "/../../../tools/control/request_driver_reload.sh"
+	local tool = driver .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools", "control/request_driver_reload.sh")
 	local status = os.execute("sh " .. quote(fixture) .. " " .. quote(tool))
 	helpers.assert_true(status == true or status == 0, "invalid lock objects must be refused without changing them")
 end)
@@ -58,7 +58,7 @@ helpers.it("(linux-reload-cli-decimal) accepts leading zeroes and refuses overfl
 	local quote = require("core.text.engine.utils_core").shell_quote
 	local driver = helpers.driver_root()
 	local fixture = driver .. "/tests/fixtures/reload_cli_decimal.sh"
-	local tool = driver .. "/../../../tools/control/request_driver_reload.sh"
+	local tool = driver .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools", "control/request_driver_reload.sh")
 	for _, shell in ipairs({ "sh", "dash", "bash" }) do
 		local available = os.execute("command -v " .. quote(shell) .. " >/dev/null 2>&1")
 		if available == true or available == 0 then
@@ -227,7 +227,7 @@ helpers.describe("Linux local driver control", function()
 	-- The POSIX tool cannot read JSON, so it spells the declared folders and
 	-- files: a renamed folder would leave it knocking on an empty one.
 	helpers.it("keeps the POSIX request tool on the declared folders, files and signal", function()
-		local tool = read(helpers.driver_root() .. "/../../../tools/control/request_driver_reload.sh")
+		local tool = read(helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("tools", "control/request_driver_reload.sh"))
 		local function spelled(platform, base)
 			local parts = { "$" .. base }
 			for _, segment in ipairs(SPEC.folders[platform].segments) do

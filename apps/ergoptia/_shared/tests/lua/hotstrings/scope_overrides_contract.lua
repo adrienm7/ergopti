@@ -50,7 +50,7 @@ return function(helpers)
 		:match('"ergopti_family"%s*:%s*"([^"]+)"')
 	-- The registry folder sits at its manifest path below the checkout root,
 	-- three levels above the shared tree.
-	local registry = shared .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+	local registry = shared .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 	local shipped = Extension.shipped_root(registry, { ergopti_family = family },
 		function(path) return read(path) ~= nil end)
 	local found = Extensions.scan({ assert(shipped, "the Ergopti extension ships with every driver") }, {

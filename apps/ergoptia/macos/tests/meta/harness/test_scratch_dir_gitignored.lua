@@ -41,7 +41,7 @@ helpers.describe("the macOS test scratch directory is gitignored", function()
 	helpers.it(".gitignore covers tests/scratch_test_dir so a test run leaves the tree clean", function()
 		-- Walk up from the driver root to the repository root that owns .gitignore.
 		local driver_root = helpers.driver_root()
-		local repo_root   = driver_root:gsub("[/\\]?apps[/\\]ergoptia[/\\]macos[/\\]?$", "")
+		local repo_root   = require("core.text.engine.repo_root").above(driver_root, "ergoptia.macos")
 
 		local path = repo_root .. "/.gitignore"
 		local fh   = io.open(path, "r")

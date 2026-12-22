@@ -23,7 +23,7 @@ local function scope(callback)
 			state.callbacks[#state.callbacks + 1] = done
 			if state.refuse then done(); error("Injected target request failure") end
 		end
-		local factory = assert(loadfile(helpers.driver_root() .. "../../../tools/diagnostics/hs274-context-probe.lua"))()
+		local factory = assert(loadfile(helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/hs274-context-probe.lua")))()
 		local probe = factory.new(view, observations, receipt,
 			function() state.completed = state.completed + 1 end,
 			function(err) state.errors[#state.errors + 1] = err end)

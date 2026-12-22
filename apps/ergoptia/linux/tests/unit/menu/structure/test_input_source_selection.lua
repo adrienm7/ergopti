@@ -40,7 +40,7 @@ local function scenario(options, body)
 	end
 	local ok, detail = xpcall(function()
 		local registry = require("layouts.engine.registry.registry")
-		local file = assert(io.open(helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/index.json", "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/index.json", "rb"))
 		local catalogue = assert(Json.decode(file:read("*a")))
 		assert(file:close())
 		local installed, names = {}, {}
