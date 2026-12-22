@@ -232,6 +232,29 @@ _CMJ_PreparationRunsNoMigration() {
 }
 Test("config journal: read-only preparation retains actual later default boot completion", _CMJ_PreparationRunsNoMigration)
 
+; The journal, the migration and its variant check each read the file for real, and
+; each parsed the same text again: three parses of config.toml before the boot's own.
+_CMJ_UnchangedTextIsParsedOnce() {
+	global _TOML_DocumentParses
+	Dir := _CMG_NewDir(), Path := Dir . "\config.toml"
+	try {
+		AssertTrue(FSWriteDurable(Path, _CMJ_CurrentSource() . "# parsed once " . A_TickCount . "`n"))
+		Before := _TOML_DocumentParses
+		AssertEqual("current", ConfigSchemaPrepareSource(Path)["status"])
+		AssertEqual("current", ConfigMigrateBoot(Path)["status"])
+		AssertEqual(Before + 1, _TOML_DocumentParses, "one parse serves every reader of the unchanged text")
+		; A file rewritten between the two is another text: it is parsed, never assumed.
+		Other := Dir . "\other.toml"
+		AssertTrue(FSWriteDurable(Other, _CMJ_CurrentSource() . "# before " . A_TickCount . "`n"))
+		ConfigSchemaPrepareSource(Other)
+		AssertTrue(FSWriteDurable(Other, StrReplace(_CMJ_CurrentSource(), "schema_version = "
+			. ConfigMigrateCurrentVersion(), "schema_version = " . (ConfigMigrateCurrentVersion() + 1))))
+		AssertEqual("newer", ConfigMigrateBoot(Other)["status"], "the changed text decides")
+	} finally _CMJ_Cleanup(Dir, Path)
+}
+Test("config journal: an unchanged configuration is parsed once by the boot migration (config-parsed-once)",
+	_CMJ_UnchangedTextIsParsedOnce)
+
 _CMJ_FreshCandidateProof() {
 	Dir := _CMG_NewDir(), Path := Dir . "\config.toml"
 	try {
