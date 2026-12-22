@@ -690,6 +690,19 @@ function _builders.system(e, id, action_override)
 	})
 end
 
+--- Renders a row once a vault, when there is one, has sealed its texts.
+--- @param statement string Catalogue name of the INSERT.
+--- @param table_name string One of the plan's sealed tables.
+--- @param values table Column values, changed in place.
+--- @return string|nil nil when a text cannot be sealed: the row is not written in clear.
+local function _render_sealed(statement, table_name, values)
+	if not Migration.seal_row(TextCipher, table_name, _device_id, values.id, values) then
+		Logger.error(LOG, "At-rest encryption failed — %s row %d dropped rather than stored in clear.", table_name, values.id)
+		return nil
+	end
+	return Queries.render(statement, "native", values)
+end
+
 --- Persists the three software trigger events using the Windows metadata shape.
 --- @param e table Admitted ROI event.
 --- @param id number Allocated event identity.
@@ -699,7 +712,7 @@ function _builders.roi(e, id)
 	for key, value in pairs(e) do
 		if key ~= "type" and key ~= "timestamp" and key ~= "app" then meta[key] = value end
 	end
-	return Queries.render("events.roi", "native", {
+	return _render_sealed("events.roi", "events_roi", {
 		device_id = tostring(_device_id), id = id,
 		ts = _utc_ts(e), date = e.timestamp:sub(1, 10), utc_offset_min = _utc_offset(e),
 		kind = e.type, app = tostring(e.app or "Unknown"),
@@ -745,7 +758,7 @@ function _builders.kind_meta(statement, e, id)
 end
 
 function _builders.hotstring(e, id, kind)
-	return Queries.render("events.hotstring", "native", {
+	return _render_sealed("events.hotstring", "events_hotstring", {
 		device_id = tostring(_device_id), id = id,
 		ts = _utc_ts(e), date = e.timestamp:sub(1, 10), utc_offset_min = _utc_offset(e),
 		app = tostring(e.app or "Unknown"), kind = tostring(kind),
@@ -769,7 +782,7 @@ function _builders.llm(e, id, kind)
 	for _, column in ipairs(LLM_ACCOUNTING_COLUMNS) do
 		values[column[1]] = tonumber(e[column[1]])
 	end
-	return Queries.render("events.llm", "native", values)
+	return _render_sealed("events.llm", "events_llm", values)
 end
 
 function _builders.session(e, id, kind)
@@ -920,11 +933,12 @@ end
 
 --- Counts the rows a migration may touch, for the progress fraction.
 --- @param device_id string
+--- @param table_name string One of the plan's sealed tables.
 --- @return number
-function M.count_typing_rows(device_id)
+function M.count_sealed_rows(device_id, table_name)
 	if not _db then return 0 end
 	local total = 0
-	for row in _db:nrows(Migration.count_sql(device_id)) do
+	for row in _db:nrows(Migration.count_sql(device_id, table_name)) do
 		total = tonumber(row.row_count) or 0
 	end
 	return total
@@ -934,14 +948,15 @@ end
 --- @param device_id string
 --- @param after_id  number Exclusive cursor over the primary key.
 --- @param limit     number Maximum rows to return.
+--- @param table_name string One of the plan's sealed tables.
 --- @return table|nil Array of { id, values }, or nil when no database is open.
-function M.fetch_typing_batch(device_id, after_id, limit)
+function M.fetch_sealed_batch(device_id, after_id, limit, table_name)
 	if not _db then return nil end
 	local rows, inexact = {}, false
 	-- Drain the statement even after an inexact id so SQLite releases it.
-	for row in _db:nrows(Migration.select_batch_sql(device_id, after_id, limit)) do
+	for row in _db:nrows(Migration.select_batch_sql(device_id, after_id, limit, { table = table_name })) do
 		local values = {}
-		for _, spec in ipairs(Migration.COLUMNS) do
+		for _, spec in ipairs(Migration.SEALED_TABLES[table_name].columns) do
 			values[spec.name] = row[spec.name] or ""
 		end
 		local id = Migration.exact_id(row.id)
@@ -957,12 +972,13 @@ end
 --- column converted and the other still in its old state.
 --- @param device_id string
 --- @param updates   table Array of { id, assignments }.
+--- @param table_name string One of the plan's sealed tables.
 --- @return boolean True on success.
-function M.apply_typing_updates(device_id, updates)
+function M.apply_sealed_updates(device_id, updates, table_name)
 	if not _db then return false end
 	if type(updates) ~= "table" or #updates == 0 then return true end
 
-	local statements, refused_id = Migration.update_statements(device_id, updates)
+	local statements, refused_id = Migration.update_statements(device_id, updates, table_name)
 	if not statements then
 		Logger.error(LOG, "Migration produced no statement for row %s — batch refused.",
 			tostring(refused_id))

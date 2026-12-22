@@ -84,9 +84,25 @@ _KL_JournalEncodeDefault(Entry) {
 	return KL_JsonEncode(KL_JournalSealEntry(Entry))
 }
 
-; Typing-row fields that hold what the user literally typed. Under at-rest
-; encryption today.log must not keep the readable copy that data.sql seals.
-global KL_JOURNAL_SEALED_FIELDS := ["text", "rich_text", "events"]
+; The fields that hold a text, by event type, as _shared/metrics/engine/journal/
+; seal.lua lists them. Under at-rest encryption today.log must not keep the
+; readable copy that data.sql seals; the version 1 option seals the typing rows
+; only, a vault all of them.
+global KL_JOURNAL_SEALED_FIELDS := _KL_JournalSealedFields()
+
+; The fields of that list that hold a JSON value rather than a text.
+global KL_JOURNAL_JSON_FIELDS := Map("events", 1, "predictions", 1, "all_predictions", 1)
+
+_KL_JournalSealedFields() {
+	Hotstring := ["trigger", "replacement"]
+	Prediction := ["context", "prediction", "predictions", "all_predictions", "deleted_text"]
+	return Map("typing", ["text", "rich_text", "events"],
+		"hotstring", Hotstring, "hotstring_suggested", Hotstring, "hotstring_dismissed", Hotstring,
+		"hotstring_near_miss", Hotstring, "manual_typed_known_trigger", Hotstring,
+		"new_trigger_candidate", ["word"], "trigger_halflife", ["trigger"],
+		"llm_generation", Prediction, "llm_suggested", Prediction, "llm_dismissed", Prediction,
+		"llm_accepted", Prediction)
+}
 
 ; Returns the journal form of an accepted entry. With encryption on, a typing
 ; row's literal fields become envelopes keyed like their data.sql columns, and
@@ -97,14 +113,17 @@ global KL_JOURNAL_SEALED_FIELDS := ["text", "rich_text", "events"]
 ; @throws {Error} When encryption is on but cannot seal a field; the caller
 ;   keeps the batch rather than writing the plaintext.
 KL_JournalSealEntry(Entry) {
-	if !KL_Enc_IsEnabled() || !(Entry is Map) || Entry.Get("type", "") != "typing"
+	if !KL_Enc_IsEnabled() || !(Entry is Map)
+		return Entry
+	Kind := Entry.Get("type", "")
+	if !KL_JOURNAL_SEALED_FIELDS.Has(Kind) || (Kind != "typing" && !_KL_Enc_VaultPresent())
 		return Entry
 	Id := Entry["_event_id"]
 	Sealed := Entry.Clone()
-	for Name in KL_JOURNAL_SEALED_FIELDS {
+	for Name in KL_JOURNAL_SEALED_FIELDS[Kind] {
 		if !Entry.Has(Name)
 			continue
-		Plain := Name = "events" ? KL_JsonEncode(Entry[Name]) : String(Entry[Name])
+		Plain := KL_JOURNAL_JSON_FIELDS.Has(Name) ? KL_JsonEncode(Entry[Name]) : String(Entry[Name])
 		Envelope := KL_Enc_Encrypt(Keystats.device_id, _KL_JournalSealIvId(Id, Name), Plain)
 		if (Plain != "" && !KL_Enc_IsEncrypted(Envelope))
 			throw Error("At-rest encryption could not seal journal field " . Name . ".")
@@ -122,13 +141,13 @@ KL_JournalSealEntry(Entry) {
 KL_JournalUnsealEntry(Entry) {
 	if !(Entry is Map) || !Entry.Has("_sealed")
 		return Entry
-	for Name in KL_JOURNAL_SEALED_FIELDS {
+	for Name in KL_JOURNAL_SEALED_FIELDS.Get(Entry.Get("type", ""), []) {
 		if !Entry.Has(Name) || !KL_Enc_IsEncrypted(Entry[Name])
 			continue
 		Plain := KL_Enc_Decrypt(Entry[Name])
 		if (Plain = "")
 			throw Error("Sealed journal field " . Name . " cannot be opened on this machine.")
-		Entry[Name] := Name = "events" ? KL_JsonDecode(Plain) : Plain
+		Entry[Name] := KL_JOURNAL_JSON_FIELDS.Has(Name) ? KL_JsonDecode(Plain) : Plain
 	}
 	Entry.Delete("_sealed")
 	return Entry
@@ -137,7 +156,7 @@ KL_JournalUnsealEntry(Entry) {
 ; The data.sql builder seals text under the event id and events_json under
 ; id . "j"; the journal reuses those IV inputs for the same plaintext.
 _KL_JournalSealIvId(Id, Name) {
-	return Name = "text" ? Id : Name = "events" ? Id . "j" : Id . "r"
+	return Name = "text" ? Id : Name = "events" ? Id . "j" : Name = "rich_text" ? Id . "r" : Id . "-" . Name
 }
 
 _KL_JournalRollbackAppend(Fh, Boundary, FlushFn := 0) {

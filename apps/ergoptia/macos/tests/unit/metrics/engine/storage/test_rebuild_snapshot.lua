@@ -28,7 +28,7 @@ local function child()
   local invoked = false
   local result = Snapshot.open(owner, sqlite, {'d'}, writer.get_db, function()
    invoked = true; assert(writer.quarantine_db(owner) == false and writer.get_db() == nil)
-   assert(writer.apply_typing_updates('d', {}) == false)
+   assert(writer.apply_sealed_updates('d', {}) == false)
    local live; for row in owner:nrows("SELECT n FROM d WHERE device_id='d' AND date='2026-11-01'") do live = row.n end
    assert(live == 9, 'source must remain open until backup finish')
   end, clock, nil, { acquire=writer.acquire_backup_source, release=writer.release_backup_source })

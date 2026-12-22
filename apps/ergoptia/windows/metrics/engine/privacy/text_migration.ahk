@@ -51,19 +51,28 @@
 ; ==============================================================================
 ; ==============================================================================
 
-; The statement shape this migration recognises. Anything else in the ledger -
-; comments, PRAGMA, BEGIN/COMMIT, every other events_* INSERT - is copied
-; through byte for byte.
-global KL_MIG_INSERT_MARKER := "INSERT OR IGNORE INTO events_typing "
+; The statement shape this migration recognises, completed by a table's name.
+; Anything else in the ledger - comments, PRAGMA, BEGIN/COMMIT, every other
+; events_* INSERT - is copied through byte for byte.
+global KL_MIG_INSERT_PREFIX := "INSERT OR IGNORE INTO "
 
-; The columns a conversion may rewrite, with the suffix each one's IV input
-; carries. MUST match KL_BuildInsertTyping and the shared Lua plan
+; The table of the typed rows, the one the version 1 option seals.
+global KL_MIG_TYPED_TABLE := "events_typing"
+
+; The columns a conversion may rewrite in each table, with the suffix each one's
+; IV input carries. A vault seals the four tables, the version 1 option the typed
+; rows only. MUST match KL_BuildInsertTyping and the shared Lua plan
 ; (_shared/metrics/engine/privacy/text_migration_core.lua): the IV is not stored, it is
 ; recomputed from the row identity, so a suffix that drifts produces rows that
 ; decrypt to garbage. The aggregates are deliberately absent - the dashboard
 ; computes over them, and an encrypted blob in one would break every query while
 ; protecting nothing.
-global KL_MIG_COLUMNS := [["text", ""], ["events_json", "j"]]
+global KL_MIG_TABLES := Map(
+		KL_MIG_TYPED_TABLE, [["text", ""], ["events_json", "j"]],
+		"events_hotstring", [["trigger", "t"], ["replacement", "p"]],
+		"events_roi", [["meta_json", "m"]],
+		"events_llm", [["context", "c"], ["predictions_json", "l"], ["prediction", "q"],
+				["all_predictions_json", "a"], ["deleted_text", "d"]])
 
 ; The directions a pass can run in. A vault pass is the only one once a vault exists.
 global KL_MIG_MODE_ENCRYPT := "encrypt"
@@ -371,7 +380,8 @@ KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
 		failed    := Map("ok", false, "sql", sql, "changed", false)
 
 		markerPos := _KL_Mig_StatementStart(sql)
-		if (SubStr(sql, markerPos, StrLen(KL_MIG_INSERT_MARKER)) != KL_MIG_INSERT_MARKER)
+		if !RegExMatch(SubStr(sql, markerPos, 64), "\A\Q" . KL_MIG_INSERT_PREFIX . "\E(events_\w+) ", &Head)
+				|| !KL_MIG_TABLES.Has(Head[1]) || (mode != KL_MIG_MODE_VAULT && Head[1] != KL_MIG_TYPED_TABLE)
 				return unchanged
 
 		columnsOpen := InStr(sql, "(", , markerPos)
@@ -412,7 +422,7 @@ KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
 
 		rowId := Trim(fields[idIndex])
 		changed := false
-		for _, spec in KL_MIG_COLUMNS {
+		for _, spec in KL_MIG_TABLES[Head[1]] {
 				columnIndex := _KL_Mig_IndexOf(columns, spec[1])
 				if (!columnIndex)
 						continue
@@ -477,6 +487,25 @@ KL_Mig_ConvertStatement(sql, deviceIdLit, mode) {
 
 
 
+
+; Seals a new row's texts before it is written, when a vault exists.
+; @param Slots {Map} The row's column values, changed in place.
+; @param Table {String} One of KL_MIG_TABLES.
+; @throws {Error} When a text cannot be sealed: the ingest keeps its journal
+;   checkpoint rather than store it in clear or lose it.
+KL_Mig_SealSlots(Slots, Table, id) {
+		if !_KL_Enc_VaultPresent()
+				return
+		for _, spec in KL_MIG_TABLES[Table] {
+				value := Slots.Get(spec[1], "")
+				if !(value is String) || (value = "")
+						continue
+				sealed := KL_Enc_Encrypt(Keystats.device_id, id . spec[2], value)
+				if !KL_Vault_IsEnvelope(sealed)
+						throw Error("At-rest encryption could not seal a " . Table . " row; journal retry required.")
+				Slots[spec[1]] := sealed
+		}
+}
 
 ; Seals one clear or version 1 value under the vault, and proves it: the new
 ; envelope must open to the exact text before the old form may be dropped.

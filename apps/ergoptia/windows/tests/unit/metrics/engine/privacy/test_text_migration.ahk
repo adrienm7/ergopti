@@ -128,7 +128,7 @@ _KLMig_Drain() {
 _KLMig_FieldOf(ledger, occurrence, column) {
     pos := 0
     loop occurrence {
-        pos := InStr(ledger, KL_MIG_INSERT_MARKER, , pos + 1)
+        pos := InStr(ledger, KL_MIG_INSERT_PREFIX . "events_typing ", , pos + 1)
         if (!pos)
             return ""
     }
@@ -1039,7 +1039,7 @@ _KLMig_VaultResumesBody() {
     for index, text in texts
         AssertEqual(text, KL_Enc_Decrypt(_KLMig_FieldOf(after, index, "text")), "row " . index)
     AssertEqual("after the stop", KL_Enc_Decrypt(_KLMig_FieldOf(after, 13, "text")))
-    StrReplace(after, KL_MIG_INSERT_MARKER, , true, &Rows)
+    StrReplace(after, KL_MIG_INSERT_PREFIX . "events_typing ", , true, &Rows)
     AssertEqual(13, Rows, "no row is lost or repeated")
     AssertTrue(!FileExist(Keystats.data_sql_path . KL_MIG_CHECKPOINT_SUFFIX), "the resume point is retired")
 }

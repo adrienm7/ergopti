@@ -2694,7 +2694,8 @@ function M.set_encrypt_enabled(enabled)
 		Logger.warn(LOG, "At-rest encryption stays on: this device's metrics have a vault.")
 		return true
 	end
-	if want then Roi.activation_blocked = true; Roi.close_text() end
+	-- The version 1 option does not seal word candidates; a vault does
+	if want and TextCipher.vault_state() == "absent" then Roi.activation_blocked = true; Roi.close_text() end
 	if M.has_flush_debt() or _flush_stopping then return false end
 	if not Preferences.admit() then return false end
 	if want and not TextCipher.is_available() then
@@ -2736,6 +2737,7 @@ end
 --- Applies a vault that was just created or opened: typed text may be collected
 --- again under it, and the rows stored before it are sealed.
 function M.vault_opened()
+	Roi.activation_blocked = false
 	Roi.sync(true)
 	-- A flush in flight owns the store; pump_migration starts the pass after it
 	_ledger.vault_pass_due = not M.migrate_stored_text()
@@ -2885,7 +2887,8 @@ end
 --- @param candidate table Configuration snapshot to apply or restore.
 --- @return boolean acknowledged
 function M.apply_configuration(candidate)
-	if type(candidate) == "table" and (candidate.encrypt == true or candidate.cipher_enabled == true) then
+	if type(candidate) == "table" and (candidate.encrypt == true or candidate.cipher_enabled == true)
+		and TextCipher.vault_state() == "absent" then
 		Roi.activation_blocked = true
 		Roi.close_text()
 	end
