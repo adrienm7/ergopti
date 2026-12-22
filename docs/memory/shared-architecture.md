@@ -456,7 +456,7 @@ use, adding the host and then the order when two entries share that name:
 `packages/services/ai/src/common/engine/api/entry_names.lua` (macOS `api_panel`, Linux
 `llm_backend_rows`) and its Windows port `_LLM_ApiEntryNames` in
 `menu_api_entries.ahk`, all replaying
-`_shared/tests/corpus/llm/api_entry_names_vectors.json`. The stored name field
+`packages/services/ai/tests/common/unit/api_entry_names_vectors.json`. The stored name field
 (Windows `Name` and Linux `label`, which older builds still require, and the
 optional macOS `label`) is written with the automatic name or left as stored,
 and never read. Action: a new place that shows an entry names it through the

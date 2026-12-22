@@ -420,27 +420,6 @@
 		"apps/ergoptia/_shared/tests/corpus/layouts/source/source.toml": {
 			"slash": 1
 		},
-		"apps/ergoptia/_shared/tests/corpus/llm/api_model_listing_vectors.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/_shared/tests/corpus/llm/model_identifiers.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/_shared/tests/corpus/llm/ollama_install_error_vectors.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/_shared/tests/corpus/llm/ollama_pull_error_vectors.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/_shared/tests/corpus/llm/ollama_uninstall_vectors.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/_shared/tests/corpus/llm/process_prediction_vectors.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/_shared/tests/corpus/llm/prompt_editor_save_vectors.json": {
-			"slash": 1
-		},
 		"apps/ergoptia/_shared/tests/corpus/logger/log_export_vectors.json": {
 			"slash": 1
 		},
@@ -2459,6 +2438,27 @@
 			"slash": 1
 		},
 		"packages/services/ai/src/windows/graph_off.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/common/unit/api_model_listing_vectors.json": {
+			"slash": 2
+		},
+		"packages/services/ai/tests/common/unit/model_identifiers.json": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/common/unit/ollama_install_error_vectors.json": {
+			"slash": 2
+		},
+		"packages/services/ai/tests/common/unit/ollama_pull_error_vectors.json": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/common/unit/ollama_uninstall_vectors.json": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/common/unit/process_prediction_vectors.json": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/common/unit/prompt_editor_save_vectors.json": {
 			"slash": 1
 		},
 		"packages/services/i18n/catalog/common/locale_order.json": {
