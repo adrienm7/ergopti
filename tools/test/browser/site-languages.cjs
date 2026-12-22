@@ -21,10 +21,22 @@ const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
 
 const FRENCH = '/fr';
 const NARROW = { width: 390, height: 844 };
-const WIDE = { width: 1440, height: 900 };
+/** The narrowest screen that shows the whole menu: 80rem. */
+const WIDE = { width: 1280, height: 800 };
 
 /** What a page says of its language and of its other version, and its links to the site. */
 function describe() {
+	/** The French texts of the page where a line may break before a double sign or after « « ». */
+	const breakable = () => {
+		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+		const found = [];
+		while (walker.nextNode()) {
+			const { data, parentElement: owner } = walker.currentNode;
+			if (owner.closest('script, style, code, samp, kbd, textarea, tbody, [lang=en]')) continue;
+			if (/\S [:;!?»%]|« \S/.test(data)) found.push(data.trim().slice(0, 80));
+		}
+		return found;
+	};
 	const within = (link) => link.origin === location.origin;
 	const links = [...document.querySelectorAll('.top a, main a, .foot a, .settings a')];
 	return {
@@ -35,6 +47,7 @@ function describe() {
 			new URL(link.href).pathname
 		]),
 		header: document.querySelector('.top').offsetHeight,
+		breakable: breakable(),
 		sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 		links: links
 			.filter((link) => within(link) && !link.classList.contains('language'))
@@ -61,6 +74,7 @@ async function exercisePage(page, address, route, isTranslated) {
 		`${route} names its two versions`
 	);
 	assert.equal(seen.sideways, false, `${route} fits its window`);
+	assert.deepEqual(seen.breakable, [], `${route} keeps its double signs with their words`);
 	for (const [pathname, hreflang] of seen.links) {
 		const target = local(pathname);
 		if (target.startsWith('/lab')) continue;
@@ -81,6 +95,7 @@ async function exerciseLanguages(page, origin, basePath) {
 	const address = origin + basePath;
 	const routes = SITE_ROUTES.filter((route) => route === FRENCH || route.startsWith(`${FRENCH}/`));
 	assert.ok(routes.length > 10, 'The site has its French pages');
+	const before = page.viewportSize();
 	await page.setViewportSize(NARROW);
 	for (const route of routes) await exercisePage(page, address, route, isTranslated);
 	await page.setViewportSize(WIDE);
@@ -89,6 +104,7 @@ async function exerciseLanguages(page, origin, basePath) {
 	const english = await page.evaluate(describe);
 	assert.equal(english.language, 'en', 'The language link leads to the English page');
 	assert.equal(french.header, english.header, 'The French menu holds on the English one’s height');
+	await page.setViewportSize(before);
 }
 
 module.exports = { exerciseLanguages };
