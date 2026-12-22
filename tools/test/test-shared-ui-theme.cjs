@@ -28,6 +28,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const postcss = require('postcss');
 const { shared } = require('../lib/paths.cjs');
 
 const UI = shared('ui');
@@ -72,6 +73,27 @@ const stylesheets = pageStylesheets();
 assert.ok(stylesheets.length > 10, `only ${stylesheets.length} shared stylesheet(s) found`);
 
 const failures = [];
+
+// A comment inside a selector list hides that the list goes on: a stray
+// « button:focus-visible, » above a commented rule stretched every focused
+// button of the model browser to the whole width.
+const listsWithComment = (css) => {
+	const found = [];
+	postcss.parse(css).walkRules((rule) => {
+		if (rule.raws.selector && rule.raws.selector.raw.includes('/*')) found.push(rule.selector);
+	});
+	return found;
+};
+assert.equal(
+	listsWithComment('a:focus,\n/* The next rule */\nb { width: 100%; }').length,
+	1,
+	'a comment inside a selector list must be seen'
+);
+for (const sheet of stylesheets) {
+	for (const selector of listsWithComment(fs.readFileSync(path.join(UI, sheet), 'utf8')))
+		failures.push(`${sheet}: a comment splits the selector list « ${selector} »`);
+}
+
 const used = new Set();
 const tokenSheets = new Set();
 const HEX = /(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])/g;
