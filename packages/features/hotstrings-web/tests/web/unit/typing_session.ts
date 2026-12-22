@@ -20,7 +20,7 @@ export const DATA = JSON.parse(
 ) as TypographyData;
 
 export const DEFAULTS: TypographySettings = {
-	language: 'french',
+	language: 'fr',
 	apostrophe: true,
 	quotes: true,
 	spaces: true,

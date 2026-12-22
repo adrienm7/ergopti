@@ -3969,6 +3969,7 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
+						"Typography while typing: the rules in `src/common/typography/`, their data in `catalog/common/typography.json` and `tests/common/unit/typography_vectors.json`.",
 						"Created from the app's shared tree: the Lua engine in `src/common/`, its two generated tables in `_generated/engine/`, and the cross-driver vectors in `tests/common/unit/`. The app still reads them at their old paths through module mounts.",
 						"`matcher/opportunity.lua` and `matcher/reminder.lua`: recognise a text typed by hand that a hotstring produces, and decide between a reminder and an erase."
 					]
@@ -4501,6 +4502,7 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
+						"`TypographyEngine`: apostrophes, quotation marks, no-break spaces, ellipses and dashes while typing, the browser port of the shared rules.",
 						"Moved to `packages/features/hotstrings-web` with the module template: the code is in `src/web/`, the tests in `tests/web/unit/`; the package entry and its editor entry keep their names."
 					]
 				}
@@ -4811,7 +4813,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
 					},
 					{
 						"name": "TypographyEdit",
@@ -4822,7 +4824,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
 					},
 					{
 						"name": "TypographyProfile",
@@ -4833,7 +4835,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
 					},
 					{
 						"name": "TypographySettings",
@@ -4844,7 +4846,7 @@
 						"returns": null,
 						"throws": [],
 						"deprecated": false,
-						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+						"source": "packages/features/hotstrings-web/src/web/typography_types.ts"
 					},
 					{
 						"name": "DEFAULT_UNDO_WINDOW_MS",

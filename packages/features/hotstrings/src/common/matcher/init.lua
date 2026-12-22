@@ -1457,6 +1457,11 @@ function M.new()
 		return table.concat(_buf_cps)
 	end
 
+	--- @return number The codepoints currently in the buffer.
+	function engine:buffer_length()
+		return #_buf_cps
+	end
+
 	--- Returns this exact input owner's rolling-buffer start boundary.
 	--- @return boolean known_boundary
 	function engine:buffer_starts_at_word_boundary()

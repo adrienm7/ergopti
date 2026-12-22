@@ -21,7 +21,7 @@ _TypographyReplaceTail(Text, Tail, By) {
 ; Types a vector as the watcher does and returns the screen. The corpus
 ; `_comment` names the three command characters.
 _TypographyReplay(Data, Typed, Changes) {
-	Settings := { Language: "french", Apostrophe: true, Quotes: true, Spaces: true, Ellipsis: true, Dashes: true }
+	Settings := { Language: "fr", Apostrophe: true, Quotes: true, Spaces: true, Ellipsis: true, Dashes: true }
 	for Name, Value in Changes
 		Settings.%Name% := Value
 	Engine := Typography_New(Data, Settings)

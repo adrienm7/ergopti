@@ -8,7 +8,7 @@ local M = {}
 
 local CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*"
 local PAUSE, MOVED, BACKSPACE = "⏸", "⎋", "⌫"
-local DEFAULTS = { language = "french", apostrophe = true, quotes = true, spaces = true, ellipsis = true, dashes = true }
+local DEFAULTS = { language = "fr", apostrophe = true, quotes = true, spaces = true, ellipsis = true, dashes = true }
 
 local function drop_last(text)
 	return (text:gsub("[%z\1-\127\194-\244][\128-\191]*$", ""))
