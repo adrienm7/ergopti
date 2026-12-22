@@ -1824,8 +1824,8 @@
 		"path": "hotstrings.typography.active",
 		"family": "feature",
 		"labels": {
-			"fr": "Corriger la typographie à la frappe",
-			"en": "Correct the typography while typing"
+			"fr": "Corriger la typographie à la frappe (y compris du code tapé hors d’un éditeur)",
+			"en": "Correct the typography while typing (also in code typed outside an editor)"
 		},
 		"platforms": {
 			"windows": true,

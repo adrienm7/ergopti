@@ -4723,3 +4723,11 @@ from the file (`npm run gen:competitors-readme`), the site comparison tables rea
 `tools/lib/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
+
+## Typography while typing is off by default and offered once (2026-12-22)
+
+The maintainer chose to keep typography while typing (`docs/design/typography.md`) off by default and to offer it in
+the first-run wizard, in one click with an example, on Windows, macOS and Linux. Code typed outside an editor may
+change in 0.5 to 2.3 % of its lines: accepted for an optional feature, provided the setting says so, which its menu
+label and the wizard page do. Action: do not turn it on for anyone who did not choose it, and keep that sentence when
+the texts are rewritten.

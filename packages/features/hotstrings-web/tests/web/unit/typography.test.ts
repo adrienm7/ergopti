@@ -46,6 +46,15 @@ describe('the shared vectors', () => {
 	});
 });
 
+describe('the examples of the first-run wizard', () => {
+	it.each(Object.entries(DATA.languages))(
+		'%s: typing gives the text shown',
+		(language, profile) => {
+			expect(typeText(profile.example.typed, { language })).toBe(profile.example.shown);
+		}
+	);
+});
+
 describe('the engine', () => {
 	it('refuses an unknown language', () => {
 		expect(() => new TypographyEngine(DATA, { ...DEFAULTS, language: 'klingon' })).toThrow(
