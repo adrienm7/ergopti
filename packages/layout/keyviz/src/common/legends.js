@@ -94,7 +94,8 @@ export function checkLook(look) {
  * @throws {Error} On an unknown id or look.
  */
 export function legend(id, names = {}, look = LOOKS[0]) {
-	if (!Object.hasOwn(LEGENDS, id)) throw new Error(`keyviz: unknown legend « ${id} »`);
+	if (!Object.prototype.hasOwnProperty.call(LEGENDS, id))
+		throw new Error(`keyviz: unknown legend « ${id} »`);
 	const { symbol, classic, name } = LEGENDS[id];
 	return {
 		symbol: checkLook(look) === 'classic' && classic !== undefined ? classic : symbol,
