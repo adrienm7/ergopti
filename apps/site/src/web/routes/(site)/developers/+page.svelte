@@ -4,8 +4,9 @@
 	import sample from '../../../content/samples/draw-layout.txt?raw';
 	import { resolve } from '$app/paths';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
+	import Section from '#lib/components/site/Section.svelte';
 	import { translator } from '#lib/i18n/index.js';
-	import { ROUTES } from '#lib/navigation.js';
+	import { REPOSITORY, ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
 	const { t } = translator();
@@ -13,19 +14,31 @@
 
 <svelte:head>{@html data.head}</svelte:head>
 
-<PageTitle title={t('developers.heading')} lead={t('developers.lead', { count: data.count })} />
-<p class="wrap">{t('developers.pending')}</p>
+<PageTitle
+	kicker={t('nav.developers')}
+	title={t('developers.heading')}
+	lead={t('developers.lead', { count: data.count })}
+/>
 
-<section class="wrap">
-	<figure class="night">
+<Section
+	tone="alt"
+	kicker={t('developers.start.kicker')}
+	title={t('developers.start.title')}
+	lead={t('developers.start.lead')}
+>
+	<figure class="night column">
 		<figcaption>{t('developers.code_title')}</figcaption>
 		<pre><code>{sample}</code></pre>
 	</figure>
-</section>
+	<p class="next-page"><a class="more" href={REPOSITORY}>{t('community.github.source')}</a></p>
+</Section>
 
-{#each data.groups as { id, packages } (id)}
-	<section class="wrap group">
-		<h2>{t(`developers.groups.${id}`)}</h2>
+{#each data.groups as { id, packages }, i (id)}
+	<Section
+		tone={i % 2 ? 'alt' : ''}
+		kicker={t(`developers.groups.${id}.kicker`)}
+		title={t(`developers.groups.${id}.title`)}
+	>
 		<ul class="bento">
 			{#each packages as entry (entry.name)}
 				<li class="card">
@@ -41,7 +54,7 @@
 				</li>
 			{/each}
 		</ul>
-	</section>
+	</Section>
 {/each}
 
 <style>
@@ -49,8 +62,7 @@
 		figure {
 			border: var(--hairline) solid var(--line);
 			border-radius: var(--radius);
-			margin-block-start: 2rem;
-			max-inline-size: 42rem;
+			margin-block-start: var(--gap-large);
 			overflow: hidden;
 		}
 
@@ -68,19 +80,11 @@
 			white-space: pre-wrap;
 		}
 
-		.group {
-			padding-block: 2.5rem 0;
-		}
-
-		h2 {
-			font-size: var(--title-small);
-			margin-block-end: 1rem;
-		}
-
 		.bento {
 			display: grid;
 			gap: var(--gap);
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+			margin-block-start: var(--gap-large);
 		}
 
 		.bento li {
