@@ -75,6 +75,10 @@ const ROLE_WORDS = Object.freeze({
 	form: /\bform\b/
 });
 
+// Orca says a page's footer as « information », alone between two pauses. The
+// word is ordinary in a page's text, so only that whole part of a phrase counts.
+const ORCA_CONTENTINFO = /(?:^|,)\s*information\s*(?:,|$)/i;
+
 // The landmark roles the readers' landmark commands visit.
 const LANDMARK_ROLES = Object.freeze([
 	'banner',
@@ -170,7 +174,9 @@ function landmarkMismatch(spoken, landmark) {
 	const phrase = normalize(spoken);
 	const words = ROLE_WORDS[landmark.role];
 	if (!words) throw new Error('No reader words for the landmark role ' + landmark.role);
-	if (!words.test(phrase)) return 'no role word for ' + landmark.role;
+	const said =
+		words.test(phrase) || (landmark.role === 'contentinfo' && ORCA_CONTENTINFO.test(spoken));
+	if (!said) return 'no role word for ' + landmark.role;
 	if (!holdsName(phrase, landmark.name)) return 'not its name';
 	return null;
 }
