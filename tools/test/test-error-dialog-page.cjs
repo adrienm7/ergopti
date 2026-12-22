@@ -248,7 +248,7 @@ const ERROR = {
 	)
 		fail('Report must stay the primary button');
 	// The logical side, so a right-to-left window mirrors it (PCK-22).
-	if (!/#btn-close\s*\{[^}]*margin-inline-end:\s*auto/.test(css))
+	if (!/\.btn-close\s*\{[^}]*margin-inline-end:\s*auto/.test(css))
 		fail('Close must stand alone at the start (margin-inline-end: auto)');
 }
 
