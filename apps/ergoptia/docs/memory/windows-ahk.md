@@ -174,6 +174,10 @@ that day, mostly through the prefix rather than the tests:
   The forward applies this year's daylight rules to every year, so a test of
   another year's rules still needs Windows.
 
+The reader of `run_all.ahk` first missed the 233 test files another test file
+includes. Measured the same day, they added 38 entries (450): tests that had
+always been red under Wine, seen by a change's own run and not by `--all`.
+
 Look for such a shared cause before listing tests one by one. What is left needs
 PowerShell, national layouts, mandatory file locks or UI Automation, hence a
 Windows runner or the maintainer's PC. A newer Wine is no shortcut: Ubuntu 26.04
