@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Quick = require("tests.lua.metrics.vault_quick")
 
 local DEVICE = "f3c1a8e0-9b3d-4d2c-8a4f-2b6e1d9c0e3a"
 
@@ -38,19 +39,13 @@ local function mac(root)
 	return { root = root, shown = {}, log = {}, clipboard = nil, answers = {}, key = {} }
 end
 
---- Runs a case as that Mac, everything native replaced.
-local function as(machine, body)
-	-- Loaded before the file ports are replaced: it reads the shared tree
-	require("metrics.engine.transfer.transfer_service")
-	local modules = { "core.logger.engine.logger", "core.fs.adapters.file_system", "core.process.adapters.shell_runner",
-		"settings.engine.paths", "core.ui.engine.dialog_util", "core.ui.adapters.file_panel", "clipboard.adapters.clipboard",
-		"metrics.engine.privacy.vault", "metrics.engine.privacy.text_migration", "metrics.engine", "core.i18n.engine.i18n",
-		"metrics.adapters.transfer_host", "core.fs.engine.dir", "core.fs.adapters.json_codec",
-		"core.crypto.adapters.random_source" }
-	local saved, getenv = {}, os.getenv
-	for _, name in ipairs(modules) do saved[name] = package.loaded[name] end
-	local function record(_, format, ...) machine.log[#machine.log + 1] = string.format(format, ...) end
-	package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function() return record end })
+local MODULES = { "core.logger.engine.logger", "core.fs.adapters.file_system", "core.process.adapters.shell_runner",
+	"settings.engine.paths", "core.ui.engine.dialog_util", "core.ui.adapters.file_panel", "clipboard.adapters.clipboard",
+	"metrics.engine.privacy.vault", "metrics.engine.privacy.text_migration", "core.i18n.engine.i18n",
+	"metrics.adapters.transfer_host", "core.fs.engine.dir", "core.fs.adapters.json_codec" }
+
+--- The files, folders and programs of that Mac.
+local function replace_system(machine)
 	package.loaded["core.fs.adapters.file_system"] = {
 		write = function(path, text)
 			shell("mkdir -p " .. quote(path:match("^(.*)/")))
@@ -83,6 +78,18 @@ local function as(machine, body)
 		metrics_dir = function() return machine.root .. "/config/metrics" end,
 		get_config_dir = function() return machine.root .. "/config/" end,
 	}
+	package.loaded["core.fs.engine.dir"] = { entries = function(folder)
+		local names = {}
+		local pipe = io.popen("ls -a " .. quote(folder))
+		for name in pipe:lines() do names[#names + 1] = name end
+		pipe:close()
+		return names
+	end }
+	package.loaded["core.fs.adapters.json_codec"] = require("core.text.engine.json")
+end
+
+--- Its panels, alerts and clipboard, answering from machine.answers.
+local function replace_dialogs(machine)
 	package.loaded["core.i18n.engine.i18n"] = { get = function(key)
 		return key .. ((key == "dialog.metrics.vault_code" or key == "dialog.metrics.backup_done") and " {1}" or "")
 	end }
@@ -106,18 +113,15 @@ local function as(machine, body)
 		write = function() error("a private text is written as one") end,
 		write_transient = function(text) machine.clipboard = text return true end,
 	}
+end
+
+--- Its vault, whose device key machine.key holds.
+local function replace_vault(machine)
 	local aes = require("core.crypto.aes_cbc")
-	local function random(count)
-		local handle = assert(io.open("/dev/urandom", "rb"))
-		local bytes = handle:read(count)
-		handle:close()
-		return bytes
-	end
-	package.loaded["core.crypto.adapters.random_source"] = { bytes = random }
 	local Keyring = require("metrics.engine.privacy.vault_keyring")
 	local vault_path = machine.root .. "/config/metrics/vault.key"
 	machine.keyring = machine.keyring or Keyring.new({
-		digest = require("core.crypto.engine.sha256").digest, random = random,
+		digest = require("core.crypto.engine.sha256").digest, random = require("core.crypto.engine.random_source").bytes,
 		aes_encrypt = aes.encrypt, aes_decrypt = aes.decrypt,
 		store_get = function() return machine.key.raw end, store_put = function(_, raw) machine.key.raw = raw return true end,
 		read_file = function() return read(vault_path) end, write_file = function(text) write(vault_path, text) return true end,
@@ -128,28 +132,31 @@ local function as(machine, body)
 		keyring = function() return machine.keyring end, provision = function(on_done) on_done(true) end,
 	}
 	package.loaded["metrics.engine.privacy.text_migration"] = { is_ledger_sealed = function() return true end }
-	package.loaded["metrics.engine"] = { vault_opened = function() machine.opened = true end }
-	package.loaded["core.fs.engine.dir"] = { entries = function(folder)
-		local names = {}
-		local pipe = io.popen("ls -a " .. quote(folder))
-		for name in pipe:lines() do names[#names + 1] = name end
-		pipe:close()
-		return names
-	end }
-	package.loaded["core.fs.adapters.json_codec"] = require("core.text.engine.json")
-	local attributes = hs.fs.attributes
+end
+
+--- Runs a case as that Mac, everything native replaced.
+local function as(machine, body)
+	-- Loaded before the file ports are replaced: they read the shared tree
+	require("metrics.engine.transfer.transfer_service")
+	local saved, getenv, attributes = {}, os.getenv, hs.fs.attributes
+	for _, name in ipairs(MODULES) do saved[name] = package.loaded[name] end
+	local function record(_, format, ...) machine.log[#machine.log + 1] = string.format(format, ...) end
+	package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function() return record end })
+	replace_system(machine)
+	replace_dialogs(machine)
+	replace_vault(machine)
 	hs.fs.attributes = function(path)
 		if os.execute("test -f " .. quote(path)) ~= true then return nil end
 		return { mode = "file", size = #assert(read(path)) }
 	end
 	os.getenv = function(name) return name == "HOME" and machine.root or getenv(name) end
 	package.loaded["metrics.adapters.transfer_host"] = nil
-	local iterations = Keyring.RECOVERY_ITERATIONS
-	Keyring.RECOVERY_ITERATIONS = 4
-	local ok, failure = pcall(body, require("metrics.adapters.transfer_host"))
-	Keyring.RECOVERY_ITERATIONS = iterations
+	local Host = require("metrics.adapters.transfer_host")
+	Host.attach(function() machine.opened = true end)
+	local ok, failure = pcall(Quick.run, body, Host)
 	hs.fs.attributes, os.getenv = attributes, getenv
-	for _, name in ipairs(modules) do package.loaded[name] = saved[name] end
+	for _, name in ipairs(MODULES) do package.loaded[name] = saved[name] end
+	-- Named as well, for the check that reads every file for this restoration
 	package.loaded["core.process.adapters.shell_runner"] = saved["core.process.adapters.shell_runner"]
 	if not ok then error(failure, 0) end
 end

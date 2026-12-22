@@ -271,6 +271,17 @@ function M.register(helpers)
 			helpers.assert_eq(#ok, 2)
 			helpers.assert_contains(ok[1], "a''b")
 		end)
+
+		helpers.it("(vault-migration) lets the vault alone choose the pass", function()
+			local Vault = require("metrics.engine.privacy.vault_codec")
+			helpers.assert_eq(Plan.mode_for(true, "absent"), Plan.MODE_ENCRYPT)
+			helpers.assert_eq(Plan.mode_for(false, "absent"), Plan.MODE_DECRYPT)
+			helpers.assert_eq(Plan.mode_for(false, "unlocked"), Plan.MODE_VAULT, "the vault stays on")
+			helpers.assert_nil(Plan.mode_for(true, "locked"))
+			helpers.assert_eq(Plan.needs_conversion(Plan.MODE_ENCRYPT, Vault.MARKER .. ":x",
+				require("metrics.engine.privacy.text_crypto").is_encrypted, Vault.is_envelope), false,
+				"a vault envelope is never wrapped again")
+		end)
 	end)
 end
 

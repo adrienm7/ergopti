@@ -297,6 +297,35 @@ function M.new(deps)
 		return runner.start(wanted_mode, owner)
 	end
 
+	--- Plans the writes of a batch, up to the time budget.
+	--- @param rows table What backend.fetch() answered.
+	--- @return table|nil batch { updates, cursor, cut }: cut when the budget ended it.
+	--- @return string|nil reason
+	local function plan_batch(rows)
+		local batch = { updates = {}, cursor = cursor, cut = false }
+		local deadline = slice and slice.now_ms() + slice.budget_ms or math.huge
+		for _, row in ipairs(rows) do
+			local id = type(row) == "table" and Plan.exact_id(row.id) or nil
+			if id == nil or id <= batch.cursor then return nil, "the batch contains an unsupported or unordered row id" end
+			batch.cursor = id
+			scanned = scanned + 1
+			local assignments, failed = plan_row(id, row.values)
+			if failed then return nil, string.format("row %d could not be converted", id) end
+			if #assignments > 0 then batch.updates[#batch.updates + 1] = { id = id, assignments = assignments } end
+			if slice and slice.now_ms() >= deadline then
+				batch.cut = true
+				break
+			end
+		end
+		return batch
+	end
+
+	local function log_progress()
+		if converted - last_logged < PROGRESS_LOG_INTERVAL_ROWS then return end
+		last_logged = converted
+		Logger.info(LOG, "At-rest migration: %d/%d row(s) scanned, %d converted.", scanned, total, converted)
+	end
+
 	--- Converts one bounded batch. A no-op when no pass is in flight.
 	--- @return boolean True when there is more to do.
 	function runner.pump()
@@ -305,48 +334,20 @@ function M.new(deps)
 		local rows = backend.fetch(device_id, cursor, Plan.DEFAULT_BATCH_SIZE, tables[position])
 		if rows == nil then return abort("the batch could not be read") end
 		if #rows == 0 then return finish() end
-
-		local updates = {}
-		local batch_cursor = cursor
-		local deadline = slice and slice.now_ms() + slice.budget_ms or nil
-		local cut = false
-		for _, row in ipairs(rows) do
-			local id = type(row) == "table" and Plan.exact_id(row.id) or nil
-			if id == nil or id <= batch_cursor then
-				return abort("the batch contains an unsupported or unordered row id")
-			end
-			batch_cursor = id
-			scanned = scanned + 1
-			local assignments, failed = plan_row(id, row.values)
-			if failed then
-				return abort(string.format("row %d could not be converted", id))
-			end
-			if #assignments > 0 then
-				updates[#updates + 1] = { id = id, assignments = assignments }
-			end
-			if deadline and slice.now_ms() >= deadline then
-				cut = true
-				break
-			end
-		end
-
-		if not backend.apply(device_id, updates, tables[position]) then
+		local batch, reason = plan_batch(rows)
+		if not batch then return abort(reason) end
+		if not backend.apply(device_id, batch.updates, tables[position]) then
 			return abort("the batch could not be written")
 		end
-		converted = converted + #updates
+		converted = converted + #batch.updates
 
 		-- Only now: the cursor must never claim ground the write did not cover.
-		cursor = batch_cursor
+		cursor = batch.cursor
 		if not write_cursor() then return abort("the batch resume point could not be written") end
-
-		if converted - last_logged >= PROGRESS_LOG_INTERVAL_ROWS then
-			last_logged = converted
-			Logger.info(LOG, "At-rest migration: %d/%d row(s) scanned, %d converted.",
-				scanned, total, converted)
-		end
+		log_progress()
 
 		-- A short batch means the cursor has passed the last row.
-		if not cut and #rows < Plan.DEFAULT_BATCH_SIZE then return finish() end
+		if not batch.cut and #rows < Plan.DEFAULT_BATCH_SIZE then return finish() end
 		return true
 	end
 

@@ -16,45 +16,34 @@
 ---    this computer, and the configuration folder may be shared.
 --- ==============================================================================
 
-local M = {}
-
 local Logger = require("core.logger.engine.shim")
 local Paths = require("settings.engine.paths")
 local PrivateFile = require("core.fs.engine.private_file")
 local Shell = require("core.process.adapters.shell_runner")
 local SystemCommands = require("core.process.engine.system_commands")
+local Codec = require("metrics.engine.privacy.vault_codec")
+local FileHead = require("core.fs.engine.file_head")
+local Random = require("core.crypto.engine.random_source")
+local Service = require("metrics.engine.transfer.transfer_service")
 
 local LOG = "metrics.engine.transfer"
 
 --- Where the chosen copy folder and the time of its last copy are kept.
-local STATE_FILE = "metrics_backup.json"
+local STATE_FILE = require("metrics.engine.privacy.vault_data").backup.state_file
 
 -- Longest a step may take: a year of statistics on a slow disk or share.
 local STEP_TIMEOUT_MS = 6 * 60 * 60 * 1000
 
-local _service = nil
-local _on_changed = nil
-
---- Reads the first bytes of a file.
-local function read(path, count)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local bytes = handle:read(count or "*a")
-	handle:close()
-	return bytes or ""
-end
-
-local function random(count)
-	local bytes = read("/dev/urandom", count)
-	return bytes and #bytes == count and bytes or nil
-end
+-- What the metrics engine answers for, attached by keystats.lua: it requires
+-- this module for the daily copy, so this module never requires it back.
+local _engine = nil
 
 --- A new private folder of the cache.
 --- @return string|nil
 local function work_folder()
-	local name = random(8)
+	local name = Random.bytes(8)
 	if not name then return nil end
-	local path = Paths.cache("transfer-" .. name:gsub(".", function(ch) return string.format("%02x", ch:byte()) end))
+	local path = Paths.cache("transfer-" .. Codec.to_hex(name))
 	local made = Shell.exec_checked(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(Paths.cache()) .. " && "
 		.. SystemCommands.path("mkdir") .. " -m 700 " .. Shell.quote(path))
 	return made == true and path or nil
@@ -90,6 +79,10 @@ local function tool(name)
 	return Shell.quote(SystemCommands.path(name))
 end
 
+--- The metrics engine's answers. A command only reaches them with an open
+--- keyring, which the engine opened after attaching.
+local function engine() return assert(_engine, "the metrics engine attached nothing to the statistics transfer") end
+
 --- The dialogs of the vault commands.
 --- @param changed function The menu must be read again.
 local function dialogs(changed)
@@ -105,7 +98,7 @@ local function dialogs(changed)
 			local reason = require("metrics.engine.privacy.vault").unavailable()
 			on_done(reason == nil, reason)
 		end,
-		opened = function() require("metrics.engine.keystats").vault_opened() end,
+		opened = function() engine().vault_opened() end,
 		confirm = function(title, body, on_answer)
 			Dialog.confirm(title, body, text("common.ok"), text("common.cancel"), on_answer)
 		end,
@@ -133,22 +126,18 @@ local function dialogs(changed)
 	}
 end
 
---- The service, built on its first use.
---- @return table { commands, backup }
-function M.service()
-	if _service then return _service end
+local function keyring() return require("metrics.engine.privacy.vault").keyring() end
+
+--- The host of the shared transfer service.
+local function build(changed)
 	local ledger_ports = require("metrics.engine.ledger").native_ports()
-	_service = require("metrics.engine.transfer.transfer_service").new({
-		files = {
-			keyring = function() return require("metrics.engine.privacy.vault").keyring() end,
-			tool = tool, run = run, work_folder = work_folder, remove_work = remove_work,
-			write = function(path, text) return PrivateFile.replace(path, text) == true end,
-			read = read, random = random,
-			metrics_dir = function() return Paths.config("metrics") end,
-			json = require("core.text.engine.json"),
-			log = function(message) Logger.warn(LOG, "%s", message) end,
-		},
-		dialogs = dialogs(function() if _on_changed then _on_changed() end end),
+	return {
+		tool = tool, run = run, work_folder = work_folder, remove_work = remove_work,
+		write = function(path, text) return PrivateFile.replace(path, text) == true end,
+		metrics_dir = function() return Paths.config("metrics") end,
+		json = require("core.text.engine.json"),
+		log = function(message) Logger.warn(LOG, "%s", message) end,
+		dialogs = dialogs(changed),
 		config_dir = Paths.config,
 		list = function(folder)
 			local names = {}
@@ -156,29 +145,19 @@ function M.service()
 			return names
 		end,
 		size = ledger_ports.size,
-		read_state = function() return read(Paths.state(STATE_FILE)) end,
+		read_state = function() return FileHead.read(Paths.state(STATE_FILE)) end,
 		write_state = function(text) return PrivateFile.replace(Paths.state(STATE_FILE), text) == true end,
 		clock = os.time,
-		is_sealed = function() return require("metrics.engine.keystats").is_vault_sealed() end,
+		is_sealed = function() return engine().is_vault_sealed() end,
 		date = function() return os.date("%Y-%m-%d") end,
-	})
-	return _service
+	}
 end
 
---- Sets what redraws the menu after a command changed the vault.
---- @param callback function|nil
-function M.set_on_changed(callback) _on_changed = callback end
+--- { service, set_on_changed, vault_absent, _reset_for_test } of transfer_service.lua.
+local M = Service.owner(build, keyring)
 
---- Whether this device's metrics have no vault yet.
---- @return boolean
-function M.vault_absent()
-	local keyring = require("metrics.engine.privacy.vault").keyring()
-	return keyring == nil or keyring.state() == "absent"
-end
-
---- Forgets the service (test seam).
-function M._reset_for_test()
-	_service, _on_changed = nil, nil
-end
+--- Names what the metrics engine answers for.
+--- @param engine_ports table { vault_opened = function(), is_vault_sealed = function() -> boolean }
+function M.attach(engine_ports) _engine = engine_ports end
 
 return M

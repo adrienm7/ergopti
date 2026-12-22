@@ -12,6 +12,8 @@
 
 local M = {}
 
+local VaultCipher = require("tests.lua.core.vault_cipher_double")
+
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
@@ -374,25 +376,7 @@ function M.register(helpers)
 			runner.cancel()
 		end)
 
-		--- A cipher over both versions: "v1!text" stands for an unreadable one.
-		local function vault_cipher(options)
-			options = options or {}
-			local Vault = require("metrics.engine.privacy.vault_codec")
-			local double = { sealed = 0 }
-			function double.legacy_available() return options.no_legacy_key ~= true end
-			function double.encrypt(_, _, value)
-				double.sealed = double.sealed + 1
-				if options.version_1 then return envelope(value) end
-				return Vault.MARKER .. ":" .. (options.garbled and "x" or value)
-			end
-			function double.decrypt(value)
-				if Vault.is_envelope(value) then return value:sub(#Vault.MARKER + 2) end
-				if value:find("wrapped:!", 1, true) then return "" end
-				return (value:gsub("^.*wrapped:", ""))
-			end
-			double.seal = function(text) return Vault.MARKER .. ":" .. text end
-			return double
-		end
+		local function vault_cipher(options) return VaultCipher.new(envelope, options) end
 
 		helpers.it("(vault-migration) seals clear and version 1 values and leaves sealed ones alone", function()
 			local double = vault_cipher()
@@ -505,16 +489,6 @@ function M.register(helpers)
 			helpers.assert_eq(store.cursor, "vault:2", "two rows of two values spend the budget")
 			drain(runner)
 			for id, row in ipairs(store.rows) do helpers.assert_eq(row.values.text, double.seal("t" .. id)) end
-		end)
-
-		helpers.it("(vault-migration) lets the vault alone choose the pass", function()
-			helpers.assert_eq(Plan.mode_for(true, "absent"), Plan.MODE_ENCRYPT)
-			helpers.assert_eq(Plan.mode_for(false, "absent"), Plan.MODE_DECRYPT)
-			helpers.assert_eq(Plan.mode_for(false, "unlocked"), Plan.MODE_VAULT, "the vault stays on")
-			helpers.assert_nil(Plan.mode_for(true, "locked"))
-			helpers.assert_eq(Plan.needs_conversion(Plan.MODE_ENCRYPT, vault_cipher().seal("x"),
-				TextCrypto.is_encrypted, require("metrics.engine.privacy.vault_codec").is_envelope), false,
-				"a vault envelope is never wrapped again")
 		end)
 	end)
 end

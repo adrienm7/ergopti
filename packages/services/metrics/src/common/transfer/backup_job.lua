@@ -30,20 +30,19 @@
 local M = {}
 
 local File = require("metrics.engine.transfer.transfer_file")
+local Data = require("metrics.engine.privacy.vault_data").backup
 
-M.NO_FOLDER = "no-backup-folder"
-M.VAULT_LOCKED = "vault-locked"
-M.COPY_FAILED = "copy-failed:"
+local NO_FOLDER, VAULT_LOCKED, COPY_FAILED = Data.no_folder, Data.vault_locked, Data.copy_failed
 
 --- Time between two automatic copies.
-M.INTERVAL_SECONDS = 24 * 60 * 60
+M.INTERVAL_SECONDS = Data.interval_seconds
 
 --- Time before an automatic copy that failed is tried again.
-M.RETRY_SECONDS = 60 * 60
+M.RETRY_SECONDS = Data.retry_seconds
 
 --- Arguments: destination, then a source, its path in the copy and its size,
 --- repeated; "-" copies the whole file. Prints each path once it is in place.
-M.COPY_SCRIPT = [[
+local COPY_SCRIPT = [[
 set -u
 target=$1; shift
 [ -d "$target" ] || { echo "!folder"; exit 1; }
@@ -70,6 +69,90 @@ function M.is_due(last, now)
 	return type(last) ~= "number" or now < last or now - last >= M.INTERVAL_SECONDS
 end
 
+--- The remembered { folder, copied_at }, read once.
+local function remembered(ports, job)
+	if job.state then return job.state end
+	local called, value = pcall(ports.json.decode, ports.read_state() or "{}")
+	job.state = {}
+	if called and type(value) == "table" then
+		if type(value.folder) == "string" and value.folder ~= "" then job.state.folder = value.folder end
+		if type(value.copied_at) == "number" then job.state.copied_at = value.copied_at end
+	end
+	return job.state
+end
+
+local function remember(ports, job, folder, copied_at)
+	if ports.write_state(ports.json.encode({ folder = folder, copied_at = copied_at }) .. "\n") ~= true then return false end
+	job.state = { folder = folder, copied_at = copied_at }
+	return true
+end
+
+--- The arguments of COPY_SCRIPT.
+local function copy_arguments(ports, folder)
+	-- The key first: a ledger copied without it could be opened by nobody
+	local args = { (folder:gsub("(.)/+$", "%1")), ports.vault_path(), "metrics/vault.key", "-" }
+	local function add(...)
+		for _, value in ipairs({ ... }) do args[#args + 1] = value end
+	end
+	for _, device in ipairs(ports.devices()) do
+		if File.is_device_folder(device.id) then
+			-- The size of now ends a batch: this thread is the one that appends
+			add(device.folder .. "/data.sql", "metrics/by_device/" .. device.id .. "/data.sql",
+				string.format("%.0f", device.bytes))
+		end
+	end
+	for _, file in ipairs(ports.hotstrings()) do add(file.path, "hotstrings/" .. file.name, "-") end
+	return args
+end
+
+--- Why nothing may be copied now, or nil.
+local function refusal(ports, job, folder)
+	if not folder then return NO_FOLDER end
+	if ports.vault_state() ~= "unlocked" then return VAULT_LOCKED end
+	if not ports.is_sealed() then return Data.not_sealed end
+	if job.running then return COPY_FAILED .. "already-running" end
+	return nil
+end
+
+--- Reads what COPY_SCRIPT printed: the paths in place, and the one it stopped on.
+--- @return table copied, string|nil refused
+local function outcome(stdout)
+	local copied, refused = {}, nil
+	for line in tostring(stdout or ""):gmatch("[^\n]+") do
+		if line:sub(1, 1) == "!" then refused = line:sub(2) else copied[#copied + 1] = line end
+	end
+	return copied, refused
+end
+
+--- Copies everything now.
+--- @param on_done function Receives the result once.
+local function copy_now(ports, job, on_done)
+	local folder = remembered(ports, job).folder
+	local function finish(copied, reason)
+		if reason then ports.log("Statistics copy refused: " .. reason .. ".") end
+		on_done({ ok = reason == nil, folder = folder, copied = copied, reason = reason })
+	end
+	local refused = refusal(ports, job, folder)
+	if refused then return finish({}, refused) end
+	job.running = true
+	local script = COPY_SCRIPT:gsub("@(%l+)@", function(name) return ports.tool(name) end)
+	ports.run(script, copy_arguments(ports, folder), function(ok, stdout)
+		job.running = false
+		local copied, stopped_on = outcome(stdout)
+		if not ok then return finish(copied, COPY_FAILED .. (stopped_on or "interrupted")) end
+		finish(copied, not remember(ports, job, folder, ports.clock()) and COPY_FAILED .. "state" or nil)
+	end)
+end
+
+--- Makes the day's copy when it is due. Cheap when it is not.
+local function copy_daily(ports, job)
+	local now, last = ports.clock(), remembered(ports, job)
+	if not last.folder or job.running or not M.is_due(last.copied_at, now) then return end
+	if job.retry_at and now < job.retry_at and now >= job.retry_at - M.RETRY_SECONDS then return end
+	job.retry_at = now + M.RETRY_SECONDS
+	copy_now(ports, job, function() end)
+end
+
 --- Builds one driver's backup job.
 --- @param ports table {
 ---   read_state = function() -> string|nil, write_state = function(text) -> boolean: a small file of this computer,
@@ -84,90 +167,21 @@ function M.new(ports)
 		"hotstrings", "tool", "run", "log" }) do
 		assert(type(ports[name]) == "function", "a backup job needs the port " .. name)
 	end
-	local job, running, retry_at = {}, false, nil
-	local state = nil
-
-	--- The remembered { folder, copied_at }, read once.
-	local function remembered()
-		if state then return state end
-		local called, value = pcall(ports.json.decode, ports.read_state() or "{}")
-		state = {}
-		if called and type(value) == "table" then
-			if type(value.folder) == "string" and value.folder ~= "" then state.folder = value.folder end
-			if type(value.copied_at) == "number" then state.copied_at = value.copied_at end
-		end
-		return state
-	end
-
-	local function remember(folder, copied_at)
-		if ports.write_state(ports.json.encode({ folder = folder, copied_at = copied_at }) .. "\n") ~= true then return false end
-		state = { folder = folder, copied_at = copied_at }
-		return true
-	end
-
-	--- The chosen folder, or nil.
-	--- @return string|nil
-	function job.folder() return remembered().folder end
-
-	--- Chooses the folder. The next copy into it is due at once.
-	--- @param path string Absolute path.
-	--- @return boolean
-	function job.set_folder(path)
-		assert(type(path) == "string" and path:sub(1, 1) == "/", "a copy folder is an absolute path")
-		return remember(path, nil)
-	end
-
-	--- Copies everything now.
-	--- @param on_done function Receives the result once.
-	function job.now(on_done)
-		local folder = job.folder()
-		local function finish(copied, reason)
-			running = false
-			if not reason and not remember(folder, ports.clock()) then reason = M.COPY_FAILED .. "state" end
-			if reason then ports.log("Statistics copy refused: " .. reason .. ".") end
-			on_done({ ok = reason == nil, folder = folder, copied = copied, reason = reason })
-		end
-		if not folder then return finish({}, M.NO_FOLDER) end
-		if ports.vault_state() ~= "unlocked" then return finish({}, M.VAULT_LOCKED) end
-		if not ports.is_sealed() then return finish({}, M.COPY_FAILED .. "ledger-not-sealed") end
-		if running then
-			return on_done({ ok = false, folder = folder, copied = {}, reason = M.COPY_FAILED .. "already-running" })
-		end
-		running = true
-		local args = { (folder:gsub("(.)/+$", "%1")) }
-		local function add(source, path, size)
-			for _, value in ipairs({ source, path, size }) do args[#args + 1] = value end
-		end
-		-- The key first: a ledger copied without it could be opened by nobody
-		add(ports.vault_path(), "metrics/vault.key", "-")
-		for _, device in ipairs(ports.devices()) do
-			if File.is_device_folder(device.id) then
-				-- The size of now ends a batch: this thread is the one that appends
-				add(device.folder .. "/data.sql", "metrics/by_device/" .. device.id .. "/data.sql",
-					string.format("%.0f", device.bytes))
-			end
-		end
-		for _, file in ipairs(ports.hotstrings()) do add(file.path, "hotstrings/" .. file.name, "-") end
-		ports.run((M.COPY_SCRIPT:gsub("@(%l+)@", function(name) return ports.tool(name) end)), args, function(ok, stdout)
-			local copied, refused = {}, nil
-			for line in tostring(stdout or ""):gmatch("[^\n]+") do
-				if line:sub(1, 1) == "!" then refused = line:sub(2) else copied[#copied + 1] = line end
-			end
-			finish(copied, not ok and M.COPY_FAILED .. (refused or "interrupted") or nil)
-		end)
-	end
-
-	--- Makes the day's copy when it is due. Cheap when it is not.
-	function job.daily()
-		local now = ports.clock()
-		local last = remembered()
-		if not last.folder or running or not M.is_due(last.copied_at, now) then return end
-		if retry_at and now < retry_at and now >= retry_at - M.RETRY_SECONDS then return end
-		retry_at = now + M.RETRY_SECONDS
-		job.now(function() end)
-	end
-
-	return job
+	local job = { running = false, retry_at = nil, state = nil }
+	return {
+		--- The chosen folder, or nil.
+		--- @return string|nil
+		folder = function() return remembered(ports, job).folder end,
+		--- Chooses the folder. The next copy into it is due at once.
+		--- @param path string Absolute path.
+		--- @return boolean
+		set_folder = function(path)
+			assert(type(path) == "string" and path:sub(1, 1) == "/", "a copy folder is an absolute path")
+			return remember(ports, job, path, nil)
+		end,
+		now = function(on_done) copy_now(ports, job, on_done) end,
+		daily = function() copy_daily(ports, job) end,
+	}
 end
 
 return M

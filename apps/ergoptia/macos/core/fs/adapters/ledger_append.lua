@@ -333,6 +333,17 @@ function M.rollover(path, today_path, offset, previous_date, next_date, reset, o
 	end, today_path)
 end
 
+--- The last bytes of a finished stage, which the settled journal keeps.
+--- @return string|nil bytes nil when the stage cannot be read back.
+local function stage_tail(stage, stage_size)
+	local count = math.min(stage_size, require("core.timing.engine.timings").count("limits", "ledger_rewrite_tail_bytes"))
+	local file = count > 0 and io.open(stage, "rb") or nil
+	if not file then return nil end
+	local bytes = file:seek("set", stage_size - count) and file:read(count)
+	file:close()
+	return type(bytes) == "string" and #bytes == count and bytes or nil
+end
+
 --- Replaces the whole ledger by a complete stage beside it, between two appends.
 --- The settled journal then names the new file and its last bytes: without that,
 --- the next append would read the whole ledger again to admit it, and the
@@ -345,29 +356,25 @@ end
 --- @return string|nil reason Why the replacement is refused.
 function M.replace(path, stage, source_size, stage_size)
 	assert(absolute(stage) and stage ~= path and integer(source_size) and integer(stage_size), "invalid ledger replacement")
-	local outcome, reason = nil, "the ledger is owned by another operation"
+	local outcome, reason = nil, "ledger-owned"
 	owned(path, function(resolved)
 		local receipt, expected, loaded = load_journal(path)
 		if not loaded then
-			reason = "the append journal is unreadable"
+			reason = "journal-unreadable"
 			return false
 		end
 		local source, replacement = attributes(resolved), attributes(stage)
 		if not source or not replacement or replacement.size ~= stage_size then
-			reason = "the ledger or its stage could not be verified"
+			reason = "stage-not-verified"
 			return false
 		end
 		if (receipt and receipt.phase ~= "settled") or source.size ~= source_size then
 			outcome = "wait"
 			return true
 		end
-		local tail_bytes = require("core.timing.engine.timings").count("limits", "ledger_rewrite_tail_bytes")
-		local count = math.min(stage_size, tail_bytes)
-		local file = io.open(stage, "rb")
-		local last = file and file:seek("set", stage_size - count) and file:read(count)
-		if file then file:close() end
-		if type(last) ~= "string" or #last ~= count or count == 0 then
-			reason = "the stage could not be read back"
+		local last = stage_tail(stage, stage_size)
+		if not last then
+			reason = "stage-unreadable"
 			return false
 		end
 		local renamed, rename_reason = os.rename(stage, resolved)
@@ -379,7 +386,7 @@ function M.replace(path, stage, source_size, stage_size)
 		local published = attributes(resolved)
 		if not published then return false end
 		return publish_journal(path, { version = 1, path = path, resolved = resolved, dev = published.dev,
-			ino = published.ino, offset = stage_size - count, batch = last, phase = "settled" }, expected)
+			ino = published.ino, offset = stage_size - #last, batch = last, phase = "settled" }, expected)
 	end)
 	return outcome, outcome == nil and reason or nil
 end

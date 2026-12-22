@@ -69,7 +69,7 @@ local function native_ports()
 				and attributes.permissions == "rwx------"
 		end,
 		random_hex = function(digits)
-			local bytes = require("core.crypto.adapters.random_source").bytes(math.floor(digits / 2))
+			local bytes = require("core.crypto.engine.random_source").bytes(math.floor(digits / 2))
 			if not bytes then return nil end
 			return (bytes:gsub(".", function(c) return string.format("%02x", c:byte()) end))
 		end,

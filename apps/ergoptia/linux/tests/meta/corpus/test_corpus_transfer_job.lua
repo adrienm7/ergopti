@@ -8,18 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Native = require("core.network.engine.openssl_cipher")
-local aes = {
-	encrypt = function(key_hex, iv_hex, text) return Native.encode_base64(Native.encrypt(key_hex, iv_hex, text)) end,
-	decrypt = function(key_hex, iv_hex, payload) return Native.decrypt(key_hex, iv_hex, Native.decode_base64(payload)) end,
-}
-
-local function random(count)
-	local handle = assert(io.open("/dev/urandom", "rb"))
-	local bytes = handle:read(count)
-	handle:close()
-	return bytes
-end
+local aes = require("tests.support.metrics.native_aes")
 
 require("tests.lua.metrics.transfer_job_contract").register(helpers,
-	{ aes = aes, json = require("core.text.engine.json"), random = random })
+	{ aes = aes, json = require("core.text.engine.json"), random = require("core.crypto.engine.random_source").bytes })

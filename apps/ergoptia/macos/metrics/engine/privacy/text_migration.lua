@@ -48,6 +48,7 @@ local SqliteWriter = require("metrics.engine.journal.sqlite_writer")
 local TextCipher   = require("metrics.engine.privacy.text_cipher")
 local Driver       = require("metrics.engine.privacy.text_migration_driver")
 local Runner       = require("metrics.engine.privacy.text_migration_runner")
+local VaultData    = require("metrics.engine.privacy.vault_data").migration
 local LedgerRewrite = require("metrics.engine.journal.ledger_rewrite")
 local LedgerFiles  = require("core.fs.adapters.ledger_rewrite_files")
 local Json         = require("core.text.engine.json")
@@ -55,10 +56,10 @@ local Json         = require("core.text.engine.json")
 local LOG = "metrics.engine.privacy.text_migration_core"
 
 --- Meta key naming the vault folder key data.sql was sealed for, as on Linux.
-local LEDGER_VAULT_META = "ledger_vault_id"
+local LEDGER_VAULT_META = VaultData.ledger_meta
 
 --- Meta key of the resume point of an unfinished ledger copy.
-local LEDGER_REWRITE_META = "ledger_vault_rewrite"
+local LEDGER_REWRITE_META = VaultData.rewrite_meta
 
 
 
@@ -76,7 +77,7 @@ local LEDGER_REWRITE_META = "ledger_vault_rewrite"
 local SLICE_GAP_SEC = 0.05
 
 --- Time one slice may hold the run loop, under the delay a key press notices.
-local SLICE_BUDGET_MS = 15
+local SLICE_BUDGET_MS = VaultData.slice_budget_ms
 
 --- Ledger bytes copied between two saved resume points: each one is a durable
 --- commit, and a restart only repeats the copy since the last.
