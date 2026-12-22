@@ -40,12 +40,12 @@ local function load_settings(answers, installed)
 	end
 end
 
---- Delivers every pending gsettings answer.
+--- Runs the loop's queued turn, then delivers each gsettings answer, until no
+--- child is left: the reads follow one another.
 --- @param log table
 local function settle(log)
-	local callbacks = log.callbacks
-	log.callbacks = {}
-	for _, callback in ipairs(callbacks) do callback() end
+	require("core.events.loop")._run_idle_tick()
+	while #log.callbacks > 0 do table.remove(log.callbacks, 1)() end
 end
 
 h.describe("desktop accessibility settings (a11y-linux-settings)", function()
@@ -65,10 +65,10 @@ h.describe("desktop accessibility settings (a11y-linux-settings)", function()
 			["org.gnome.desktop.interface text-scaling-factor"] = "1.25\n",
 		})
 		h.assert_true(module.start(100))
-		h.assert_eq(#log.spawned, 4)
-		h.assert_eq(log.spawned[1], "/usr/bin/gsettings get org.gnome.desktop.a11y.applications screen-reader-enabled")
 		h.assert_eq(module.settings(100).screen_reader, false, "answered from the cache until the read lands")
 		settle(log)
+		h.assert_eq(#log.spawned, 4)
+		h.assert_eq(log.spawned[1], "/usr/bin/gsettings get org.gnome.desktop.a11y.applications screen-reader-enabled")
 		h.assert_eq(module.settings(100), { screen_reader = true, high_contrast = true, reduce_motion = true, text_scale = 1.25 })
 		h.assert_eq(module.start(), false, "a second start is refused")
 		done()
@@ -77,8 +77,11 @@ h.describe("desktop accessibility settings (a11y-linux-settings)", function()
 	h.it("(a11y-linux-drawn) the first drawn surface starts the reading, the others reuse it", function()
 		local module, log, done = load_settings({})
 		h.assert_true(module.ensure_started(100), "the first surface to bind GTK starts it")
+		settle(log)
 		local spawned = #log.spawned
+		h.assert_eq(spawned, 4)
 		h.assert_eq(module.ensure_started(100), false, "a second surface starts nothing")
+		settle(log)
 		h.assert_eq(#log.spawned, spawned)
 		done()
 	end)
@@ -88,9 +91,29 @@ h.describe("desktop accessibility settings (a11y-linux-settings)", function()
 		module.start(100)
 		settle(log)
 		module.settings(101)
+		settle(log)
 		h.assert_eq(#log.spawned, 4, "a preview per keystroke must not start a child each time")
 		module.settings(200)
+		settle(log)
 		h.assert_eq(#log.spawned, 8)
+		done()
+	end)
+
+	h.it("(a11y-refresh-off-the-draw) starts no child inside the draw, then one at a time", function()
+		local module, log, done = load_settings({})
+		module.start(100)
+		settle(log)
+		local before = #log.spawned
+		module.settings(200)
+		h.assert_eq(#log.spawned, before, "a draw that finds the cache stale starts nothing itself")
+		module.settings(300)
+		require("core.events.loop")._run_idle_tick()
+		for read = 1, 4 do
+			h.assert_eq(#log.spawned, before + read, "one child at a time")
+			h.assert_eq(#log.callbacks, 1)
+			table.remove(log.callbacks, 1)()
+		end
+		h.assert_eq(#log.spawned, before + 4, "one refresh, however many draws asked for it")
 		done()
 	end)
 
