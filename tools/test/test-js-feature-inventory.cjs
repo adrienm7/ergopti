@@ -407,7 +407,7 @@ try {
 		{ cmd: 'npm', args: ['run', '--silent', 'two'] },
 		{ cmd: process.execPath, args: ['three.cjs'] }
 	]);
-	const featureRun = run(['--feature', 'alpha']);
+	const featureRun = run(['--feature', 'alpha', '--jobs=1']);
 	assert.equal(featureRun.exitCode, 0);
 	assert.equal(featureRun.rows[0].mode, 'feature');
 	assert.equal(featureRun.rows[0].feature, 'alpha');
@@ -424,7 +424,9 @@ try {
 			[2, 3, 'three', 'third', 'node three.cjs']
 		]
 	);
-	assert.deepEqual(run(['--feature=alpha'], 'win32').calls, [{ cmd: 'node', args: ['one.cjs'] }]);
+	assert.deepEqual(run(['--feature=alpha', '--jobs=1'], 'win32').calls, [
+		{ cmd: 'node', args: ['one.cjs'] }
+	]);
 	const full = run(['--full']);
 	assert.equal(full.exitCode, 0);
 	assert.deepEqual(full.calls.slice(-2), [

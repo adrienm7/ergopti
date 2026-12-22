@@ -51,8 +51,9 @@ let LIST_FEATURES = false;
 // feature's checks this way); --always runs the inventory's "always": true
 // cross-cutting checks that verify-change selects for every change.
 let CHECK_IDS = null;
-// --jobs=<n|auto> runs a --checks or --always subset over n concurrent workers.
-let JOBS = 1;
+// --jobs=<n|auto> runs the checks over n concurrent workers. A feature lot, what
+// each CI runner executes, uses the host's cores unless told otherwise.
+let JOBS = null;
 const arguments_ = process.argv.slice(2);
 for (let index = 0; index < arguments_.length; index++) {
 	const argument = arguments_[index];
@@ -62,7 +63,7 @@ for (let index = 0; index < arguments_.length; index++) {
 		FEATURE = argument === '--feature' ? arguments_[++index] : argument.slice('--feature='.length);
 		if (typeof FEATURE !== 'string' || FEATURE.length === 0)
 			throw new Error('A nonempty --feature selector is required.');
-	} else if (argument.startsWith('--jobs=') && JOBS === 1) {
+	} else if (argument.startsWith('--jobs=') && JOBS === null) {
 		const value = argument.slice('--jobs='.length);
 		JOBS = value === 'auto' ? hostJobs() : Number(value);
 		if (!Number.isSafeInteger(JOBS) || JOBS < 1)
@@ -79,6 +80,9 @@ if ([FULL, FEATURE !== null, LIST_FEATURES, CHECK_IDS !== null].filter(Boolean).
 	throw new Error(
 		'--feature, --checks, --always, --list-features and --full are mutually exclusive.'
 	);
+
+if (FULL && JOBS !== null) throw new Error('--full runs its checks one after another.');
+if (JOBS === null) JOBS = FEATURE === null ? 1 : hostJobs();
 
 const inventory = loadInventory(ROOT);
 const CHECKS =
@@ -105,8 +109,6 @@ if (LIST_FEATURES) {
 
 requireCiEquivalentHost('test:js');
 
-if (JOBS > 1 && CHECK_IDS === null)
-	throw new Error('--jobs runs an exact check subset only (--checks or --always).');
 runSuite();
 
 /**
