@@ -12,28 +12,18 @@
 :root {
 	--text: var(--theme-dialog-text);
 	--muted: var(--theme-dialog-muted);
-	--label: var(--theme-grey-555);
+	--label: var(--scale-muted);
 	--background: var(--theme-dialog-background);
 	--panel: var(--theme-dialog-panel);
 	--border: var(--theme-dialog-border);
-	--code: var(--theme-grey-f3f3f3);
+	--code: var(--scale-panel);
 	--pre-background: var(--theme-dialog-code-background);
 	--pre-text: var(--theme-dialog-code-text);
 	--accent: var(--theme-dialog-accent);
 	--accent-text: var(--theme-dialog-accent-text);
 	--ok: var(--theme-dialog-ok);
 	--fail: var(--theme-dialog-fail);
-	/* 10:1 on the white page: the former #9a6700 read 4.87:1, below the 7:1 of AAA. */
-	--pending: var(--theme-hue-5c3800);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--label: var(--theme-grey-b0b0b0);
-		--code: var(--theme-grey-2d2d2d);
-		/* 9:1 on the dark page: the former #d29922 read 6.53:1. */
-		--pending: var(--theme-hue-f0c040);
-	}
+	--pending: var(--scale-amber-ink);
 }
 
 html,

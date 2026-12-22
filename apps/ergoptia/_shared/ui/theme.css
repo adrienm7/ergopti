@@ -85,10 +85,7 @@
 	--theme-grey-0b0b0b: #0b0b0b;
 	--theme-grey-131313: #131313;
 	--theme-grey-242424: #242424;
-	--theme-grey-2d2d2d: #2d2d2d;
-	--theme-grey-b0b0b0: #b0b0b0;
 	--theme-grey-f1f1f1: #f1f1f1;
-	--theme-grey-f3f3f3: #f3f3f3;
 	/* The accessible accent: 8.6:1 under white text, 7.7:1 as text on the light
 	   grey background, where the Apple blue gives 4.0:1 and 3.6:1 (WCAG 1.4.6
 	   enhanced contrast, AAA). */
@@ -124,7 +121,6 @@
 	--theme-hue-cfe0ff: #cfe0ff;
 	--theme-hue-d0d0d4: #d0d0d4;
 	--theme-hue-ddeeff: #ddeeff;
-	--theme-hue-f0c040: #f0c040;
 	--theme-hue-f5f8ff: #f5f8ff;
 	--theme-hue-ff2d55: #ff2d55;
 	--theme-hue-ff6961: #ff6961;
