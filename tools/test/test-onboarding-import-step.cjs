@@ -51,6 +51,8 @@ const EN = locale('en');
 const SOURCES = JSON.parse(
 	fs.readFileSync(shared('hotstrings', 'data', 'import_sources.json'), 'utf8')
 ).sources;
+// This app's own export is no other application.
+const OTHERS = SOURCES.filter((source) => source.own !== true);
 const nameOf = (id) => SOURCES.find((source) => source.id === id).name;
 
 const HOTSTRINGS_MASTER = { windows: true, macos: true, linux: false };
@@ -161,10 +163,10 @@ const names = (page, id) => page.el(id).children.map((item) => item.textContent)
 	assert.deepEqual(names(page, 'import-detected-list'), [nameOf('espanso'), nameOf('kanata')]);
 	assert.deepEqual(
 		names(page, 'import-supported-list'),
-		SOURCES.map((source) => source.name),
-		'every application of the catalogue is listed'
+		OTHERS.map((source) => source.name),
+		'every other application of the catalogue is listed'
 	);
-	assert.ok(page.el('import-supported-summary').textContent.includes(String(SOURCES.length)));
+	assert.ok(page.el('import-supported-summary').textContent.includes(String(OTHERS.length)));
 	assert.ok(
 		page.el('import-later').textContent.includes(EN['menu.hotstrings.import']),
 		'the step names the menu row that opens the same import'
