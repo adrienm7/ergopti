@@ -38,6 +38,14 @@ function M.format_epoch(epoch)
 		math.floor((epoch % 1) * 1000))
 end
 
+--- The local calendar day of one captured instant.
+--- @param epoch number Seconds since the Unix epoch, including the fraction.
+--- @return string "YYYY-MM-DD"
+function M.day(epoch)
+	assert(type(epoch) == "number", "epoch must be a number")
+	return os.date("%Y-%m-%d", math.floor(epoch))
+end
+
 --- Returns a "%Y-%m-%d HH:MM:SS.mmm" local-time timestamp whose millisecond
 --- fraction is the true sub-second offset of the same wall-clock reading.
 --- @return string The formatted timestamp.

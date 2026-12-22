@@ -1002,6 +1002,8 @@ class Keystats {
 	static _flush_in_progress := false
 	; The open row's last activity tick, read by the flush tick (journal/row_format.ahk).
 	static row_activity_tick := 0
+	; Timestamp of the open row's first keystroke (journal/row_format.ahk).
+	static row_opened_at := ""
     ; Ledger location + lifecycle flag, read by metrics/engine/
     ; keystats_text_migration.ahk. AHK v2 THROWS on an undeclared static, so a
     ; missing field here is a crash in the migration test rather than a skip.

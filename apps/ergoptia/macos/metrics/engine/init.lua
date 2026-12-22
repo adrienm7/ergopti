@@ -1055,9 +1055,12 @@ local function handle_key(event_obj)
 
 		local delay = CoreState.last_time > 0 and math.floor(now - CoreState.last_time) or 0
 		CoreState.last_time = now
-		-- The shared row rule: a keystroke after a silence of the idle cut opens
-		-- a new row, before its character touches the buffer or its text.
-		if RowFormat.cuts_before(#CoreState.buffer_events, delay) then
+		-- The shared row rule: a keystroke after a silence of the idle cut, or of
+		-- another day than the row's first one, opens a new row before its
+		-- character touches the buffer or its text.
+		local open_count = #CoreState.buffer_events
+		if open_count > 0 and RowFormat.cuts_before(open_count, delay,
+			Timestamp.day(CoreState.buffer_started_epoch), Timestamp.day(Timestamp.now_epoch())) then
 			LogManager.flush_buffer()
 			CoreState.last_time = now
 		end

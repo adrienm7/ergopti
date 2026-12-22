@@ -19,7 +19,11 @@
 ---    row, or a silence of idle_cut_ms. The silence is measured between two
 ---    keystrokes, never against a timer, so a late timer cannot cut a row a
 ---    punctual one would have kept whole.
---- 3. The metadata keeps only what a reader uses (s, st, kc, sk, erase), and
+--- 3. A row is dated by its first keystroke. Windows used to stamp a row when
+---    it was written, up to one idle cut after its last key: a line typed just
+---    before midnight landed on the next day. A key of another local day opens
+---    a new row, so no row counts keys of two days.
+--- 4. The metadata keeps only what a reader uses (s, st, kc, sk, erase), and
 ---    only when it says something: a false flag, a repeated character or a
 ---    repeated delay is not written. Readers treat a missing key as its
 ---    default, so rows of format 1, written with every key, still read.
@@ -74,12 +78,16 @@ function M.is_full(count)
 	return count >= M.MAX_EVENTS
 end
 
---- Whether a keystroke arriving after this silence opens a new row.
+--- Whether a keystroke arriving after this silence, or on another local day than
+--- the open row's first one, opens a new row.
 --- @param open_count number Keystrokes already in the open row.
 --- @param gap_ms number|nil Milliseconds since that row's last keystroke.
+--- @param row_day string|nil Local day (YYYY-MM-DD) of the row's first keystroke.
+--- @param key_day string|nil Local day of the arriving keystroke.
 --- @return boolean cut
-function M.cuts_before(open_count, gap_ms)
+function M.cuts_before(open_count, gap_ms, row_day, key_day)
 	if type(open_count) ~= "number" or open_count <= 0 then return false end
+	if row_day ~= key_day then return true end
 	return type(gap_ms) == "number" and gap_ms >= M.IDLE_CUT_MS
 end
 
@@ -91,25 +99,30 @@ function M.is_idle(idle_ms)
 	return type(idle_ms) == "number" and idle_ms >= M.IDLE_CUT_MS
 end
 
---- Cuts a sequence of keystrokes into rows by the shared rule.
---- @param keys table Array of { token = string, gap_ms = number, context = string|nil }.
+--- Cuts a sequence of keystrokes into rows by the shared rule and dates them.
+--- @param keys table Array of { token = string, gap_ms = number, context = string|nil,
+---   at = string|nil "YYYY-MM-DD HH:MM:SS.mmm", the local time of the keystroke }.
 --- @return table sizes The number of keystrokes in each row, in order.
+--- @return table dates The timestamp of each row, "" when its key has no `at`.
 function M.segment(keys)
 	assert(type(keys) == "table", "row_format.segment: keys must be an array")
-	local sizes, open, context = {}, 0, nil
+	local sizes, dates, open, context, opened_at = {}, {}, 0, nil, nil
 	local function close()
-		if open > 0 then sizes[#sizes + 1] = open end
+		if open > 0 then sizes[#sizes + 1], dates[#dates + 1] = open, opened_at or "" end
 		open = 0
 	end
+	local function day(at) return at and at:sub(1, 10) end
 	for index, key in ipairs(keys) do
 		assert(type(key.token) == "string", "row_format.segment: key " .. index .. " has no token")
-		if open > 0 and (key.context ~= context or M.cuts_before(open, key.gap_ms)) then close() end
+		if open > 0 and (key.context ~= context
+			or M.cuts_before(open, key.gap_ms, day(opened_at), day(key.at))) then close() end
+		if open == 0 then opened_at = key.at end
 		context = key.context
 		open = open + 1
 		if M.closes_row(key.token) or M.is_full(open) then close() end
 	end
 	close()
-	return sizes
+	return sizes, dates
 end
 
 
