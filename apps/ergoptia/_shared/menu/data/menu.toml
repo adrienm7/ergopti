@@ -194,17 +194,6 @@ i18n = "healthcheck.state.unavailable"
 disabled_when = ["personal_file_owner_ready"]
 disabled_reason_key = "menu.hotstrings.personal_file_unavailable"
 
-# The row of `parameter_preview_placement`, below: the bubbles are not at the
-# text caret in a Wayland session.
-[[menu.preview_placement_unavailable]]
-type = "command"
-id = "preview_placement_unavailable"
-i18n = "menu.hotstrings.tooltip_caret_placement"
-disabled_when = ["preview_placement_ready"]
-disabled_reason_key = "platform_reason.tooltip_caret_needs_x11"
-platforms = ["linux"]
-reason_key = "platform_reason.tooltip_caret_needs_x11"
-
 [[menu.personal_directory_unavailable]]
 type = "command"
 id = "personal_directory_unavailable"
@@ -3123,6 +3112,8 @@ type = "---"
 [[menu.hotstrings_params_group]]
 type = "list"
 id = "preview_bubbles"
+# Linux draws it in `parameter_preview_placement` in a Wayland session.
+status_rows.wayland = [{ type = "label", i18n = "menu.hotstrings.tooltip_caret_wayland" }]
 
 # Preview checkbox declarations retain the existing presence/style positions.
 [[menu.preview_colored_control]]

@@ -576,7 +576,6 @@ class MenuCommand {
 	static PREVIEW_AUTOCORRECT_ENABLED := "preview_autocorrect_enabled"
 	static PREVIEW_CATEGORY_GLYPHS := "preview_category_glyphs"
 	static PREVIEW_COLORED_TOOLTIPS := "preview_colored_tooltips"
-	static PREVIEW_PLACEMENT_UNAVAILABLE := "preview_placement_unavailable"
 	static PREVIEW_STAR_ENABLED := "preview_star_enabled"
 	static PROXY_OVERRIDE := "proxy_override"
 	static QUIT := "quit"
