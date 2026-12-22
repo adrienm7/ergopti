@@ -33,6 +33,7 @@
  * 7. A Lab page's strings, not the application's: site-locale-packs.cjs.
  * 8. The typing pages read the library's layouts when one is chosen:
  *    site-layout-library.cjs.
+ * 9. The library's default ranking, computed here: site-library-ranking.cjs.
  *
  * USAGE:  npm run build (predev and prebuild run this file)
  * ==============================================================================
@@ -47,6 +48,7 @@ const { gitPaths } = require('../lib/git-paths.cjs');
 const { globToRegExp } = require('../lib/literal-ratchet.cjs');
 const { localePacks } = require('./site-locale-packs.cjs');
 const { layoutLibrary } = require('./site-layout-library.cjs');
+const { libraryRanking } = require('./site-library-ranking.cjs');
 
 /** The generated public tree, ignored by Git (manifest/paths.json public_tree). */
 const OUTPUT_REL = repoPaths.manifest.public_tree;
@@ -206,9 +208,11 @@ async function main() {
 	}
 	// The Lab pages' own strings and layouts, beside the shared tree's published files.
 	const shared = path.posix.dirname(publicUrl(`${PAGES_REL}/i18n.js`, repoPaths.manifest));
-	const packs = localePacks();
-	const library = layoutLibrary((page) => packs.get(`ui/${page}/index.html`));
-	for (const [file, text] of new Map([...packs, ...library])) {
+	const made = localePacks();
+	for (const step of [layoutLibrary, libraryRanking])
+		for (const [file, text] of step((page) => made.get(`ui/${page}/index.html`)))
+			made.set(file, text);
+	for (const [file, text] of made) {
 		const target = path.join(out, shared, '..', file);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.writeFileSync(target, text);

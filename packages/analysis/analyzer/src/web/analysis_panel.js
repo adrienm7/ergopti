@@ -65,31 +65,14 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 	const INFO = window.LAYOUT_ANALYSIS_INFO;
 	const FILES = window.LAYOUT_ANALYSIS_FILES;
 	const TURN = window.ERGOPTI_PAGE_TURN;
+	const RANKING = window.LAYOUT_ANALYSIS_RANKING;
 	const SCORES = window.LAYOUT_ANALYSER_SCORES;
 	// « Typed with the Ergopti+ shortcuts », shared with the Comparer.
 	const SHORTCUT_OPTION = window.LAYOUT_SHORTCUT_OPTION;
 	const t = INFO.t;
 	// How many corpus words the drill-down of a worst n-gram names.
 	const WORDS_SHOWN = 12;
-	// The metrics the panel lists; the Comparer shows them all.
-	const PANEL_METRICS = [
-		'sfb',
-		'sfs',
-		'lsb',
-		'scissors',
-		'redirect_bad',
-		'roll_in',
-		'alternation',
-		'home_row',
-		'distance',
-		'pinky_load',
-		'finger_imbalance',
-		'shortcut_left',
-		'unsupported',
-		'distinct_chars',
-		'coverage_bonus',
-		'simplicity'
-	];
+	const PANEL_METRICS = RANKING.METRICS;
 	// How many characters the « typed via » line names.
 	const TYPING_ROWS = 3;
 	// Every keyboard of the model, in its order.
@@ -633,15 +616,15 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 
 		/** What a ranking depends on: corpus, keyboard, format, settings and the ranked layouts. */
 		function rankKey(settings, pool) {
-			return JSON.stringify([
-				state.corpus,
-				textMode(),
-				typedKey(),
-				state.keyboard,
-				keyboardFormat(),
+			return RANKING.keyOf({
+				corpus: state.corpus,
+				textMode: textMode(),
+				typed: typedKey(),
+				keyboard: state.keyboard,
+				format: keyboardFormat(),
 				settings,
-				pool.map((layout) => layout.id)
-			]);
+				pool
+			});
 		}
 
 		/** The ranking a corpus, keyboard and settings need: the one kept, or a new one. */
@@ -658,10 +641,9 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		}
 
 		/**
-		 * Scores the layouts of a ranking still to score: whether each is
-		 * complete, and its score (what E.rankOrder compares). The page answers
-		 * meanwhile, and a ranking stopped by an edit goes on from where it was,
-		 * since the edited layout is not in it.
+		 * Scores the layouts of a ranking still to score, or takes the scores the
+		 * site published for it. The page answers meanwhile, and a ranking stopped
+		 * by an edit goes on from where it was, since the edited layout is not in it.
 		 * @param {object} ranking - rankingFor()'s; its scores follow its pool.
 		 * @param {function(object): object} tablesOf - A layout's own tables (its
 		 *   magic key character, when typed with the shortcuts), as the Comparer
@@ -670,33 +652,24 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		 * @param {function(): boolean} wanted - Whether to go on.
 		 * @returns {Promise<boolean>} Whether every layout is scored.
 		 */
-		function scoreRanking(ranking, tablesOf, settings, wanted) {
+		async function scoreRanking(ranking, tablesOf, settings, wanted) {
 			const { pool, scores } = ranking;
 			const libraryIds = new Set(E.libraryLayouts().map((layout) => layout.id));
-			const options = {
-				keyboard: state.keyboard,
-				format: keyboardFormat(),
-				weights: settings.weights,
-				floors: settings.floors,
-				grades: settings.grades,
-				idealLoad: settings.idealLoad,
-				shortcuts: settings.shortcuts,
-				formWeights: settings.formWeights,
-				profile: settings.profile
-			};
+			const add = (score) =>
+				scores.push({
+					...score,
+					// A library layout (not the user's own): the percentiles' references.
+					library: libraryIds.has(pool[scores.length].id)
+				});
+			if (scores.length === 0) {
+				const published = await window.LAYOUT_ANALYSIS_PUBLISHED_RANKING.publishedFor(ranking.key);
+				if (!wanted()) return false;
+				if (published) for (const score of published) add(score);
+			}
+			const options = { keyboard: state.keyboard, format: keyboardFormat(), ...settings };
 			return TURN.inSlices(
 				pool.length,
-				(at) => {
-					const r = E.analyse(pool[at], tablesOf(pool[at]), options);
-					scores.push({
-						incomplete: r.incomplete,
-						// A library layout (not the user's own): the percentiles' references.
-						library: libraryIds.has(r.layout.id),
-						score: { total: r.score.total },
-						// The listed metrics, for each one's percentile among the ranked layouts.
-						metrics: Object.fromEntries(PANEL_METRICS.map((id) => [id, r.metrics[id]]))
-					});
-				},
+				(at) => add(RANKING.scoreOf(pool[at], tablesOf(pool[at]), options)),
 				{ from: scores.length, wanted }
 			);
 		}

@@ -1,4 +1,4 @@
-// packages/analysis/analyzer/src/web/library_layouts.js
+// packages/analysis/analyzer/src/web/board/library_layouts.js
 
 /**
  * ==============================================================================
@@ -7,7 +7,7 @@
  * The library holds over 800 layouts, nearly nine tenths of the analysis data.
  * A page that types with one layout at a time only needs the names of the
  * others for its list. On the site such a page is given them as names
- * (tools/build/site-layout-library.cjs), and this module completes them, all at
+ * (site-layout-library.cjs), and this module completes them, all at
  * once, when one is chosen.
  *
  * FEATURES & RATIONALE:

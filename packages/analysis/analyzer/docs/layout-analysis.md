@@ -1871,6 +1871,13 @@ layout object compared. A host `store` (`{list(), save(layout), remove(id)}`, ea
 promise; the app's data folder, the site's IndexedDB) replaces `localStorage`
 for the layouts imported from files.
 
+On the site, the editor's default ranking (first corpus, ISO keyboard, no setting
+changed) is computed by the build (`site-library-ranking.cjs`) with the page's own
+`board/library_ranking.js`, and `board/published_ranking.js` serves it for that whole
+key only; any other case, and the app, computes. « Essayer » and the trainer read
+the library's layouts there as names until one is chosen (`site-layout-library.cjs`,
+`board/library_layouts.js`). Neither file is committed.
+
 ### Numbers, units and headers
 
 Every number the Studio shows goes through `info_popover.js`: `format()`
