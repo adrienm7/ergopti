@@ -120,6 +120,7 @@ graph TD
         MACOS_foreign_ledger_snapshot["ForeignLedgerSnapshot.lua"]
         MACOS_front_application["FrontApplication.lua"]
         MACOS_graphics_renderer["GraphicsRenderer.lua"]
+        MACOS_host_system["HostSystem.lua"]
         MACOS_http_client["HttpClient.lua"]
         MACOS_info["Info.lua"]
         MACOS_input_source_broker["InputSourceBroker.lua"]
