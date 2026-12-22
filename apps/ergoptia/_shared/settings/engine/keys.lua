@@ -590,7 +590,6 @@ M.COMMAND = strict("COMMAND", {
 	PREVIEW_AUTOCORRECT_ENABLED = "preview_autocorrect_enabled",
 	PREVIEW_CATEGORY_GLYPHS = "preview_category_glyphs",
 	PREVIEW_COLORED_TOOLTIPS = "preview_colored_tooltips",
-	PREVIEW_PLACEMENT_UNAVAILABLE = "preview_placement_unavailable",
 	PREVIEW_STAR_ENABLED = "preview_star_enabled",
 	PROXY_OVERRIDE = "proxy_override",
 	QUIT = "quit",

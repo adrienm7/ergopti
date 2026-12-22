@@ -336,7 +336,7 @@ helpers.describe("menu rebuild: actual Main and tray boundaries", function()
 		local source = file:read("*a"); file:close()
 		local order, menus, stopped, checkpoints = {}, {}, false, 0
 		local environment = setmetatable({
-			privacy_owners = { watch = { pump = function() end }, startup_checkpoint = function()
+			privacy_owners = { watch = { pump = function() end, take_caret_move = function() return false end }, startup_checkpoint = function()
 				checkpoints = checkpoints + 1
 				helpers.assert_eq(#menus, 1, "checkpoint follows acknowledged initial publication")
 				helpers.assert_eq(table.concat(order, ","), "build", "checkpoint precedes input pumping")

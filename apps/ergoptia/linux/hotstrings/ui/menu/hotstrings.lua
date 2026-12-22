@@ -1722,9 +1722,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- the bubbles cannot be placed at the caret there: say so, with why.
 			local placement_rows = {}
 			if require("core.ui.engine.display_server").is_wayland() then
-				placement_rows[1] = ManifestMenu.command_row("preview_placement_unavailable", "preview_placement_unavailable",
-					{ ["preview_placement_unavailable"] = function() return false end },
-					{ ["preview_placement_ready"] = function() return false end })
+				placement_rows = ManifestMenu.status_rows("hotstrings_params_group", "preview_bubbles", "wayland") or {}
 			end
 
 			local children = ManifestMenu.template_rows("hotstrings_preview_frame", {}, {}, {
