@@ -89,6 +89,7 @@ const WIN_SHORTCUTS_MENU = ROOT + 'windows/shortcuts/ui/menu/shortcuts.ahk';
 const WIN_API_ENTRIES = ROOT + 'windows/ai/ui/menu/api_entries.ahk';
 const WIN_STAR_SLOT = ROOT + 'windows/keyboard/engine/star_slot.ahk';
 const WIN_TAP_KEYS = ROOT + 'windows/keyboard/engine/tap_keys.ahk';
+const WIN_VAULT_MENU = ROOT + 'windows/metrics/ui/menu/vault.ahk';
 const WIN_PROXY_OVERRIDE = ROOT + 'windows/core/network/proxy_override.ahk';
 const WIN_PROXY_PARSE = ROOT + 'windows/core/network/adapters/proxy_override.ahk';
 const WIN_BRIGHTNESS = ROOT + 'windows/shortcuts/adapters/screen_brightness.ahk';
@@ -261,6 +262,31 @@ const SEND_INPUT_SPECS = () => [
 	...Object.keys(ctx.literal(SHARED_SEND_INPUT, 'M.KINDS')),
 	...Object.keys(ctx.literal(LINUX_GESTURES, 'SEND_INPUT_KINDS'))
 ];
+
+/**
+ * The sentence names of the Windows vault menu: those it shows by name, those
+ * its refusals fall back to, and those SENTENCES gives a refusal's code.
+ * @returns {string[]} The names, without duplicates.
+ */
+function vaultMenuSentences() {
+	const code = ctx.read(WIN_VAULT_MENU);
+	const [table] = capture(code, /static SENTENCES := Map\(([^)]*)\)/g, WIN_VAULT_MENU);
+	const refusals = capture(
+		code,
+		/_KL_VaultMenu_Refuse\((?!Reason, Fallback\) \{)([\s\S]*?)\)\r?\n/g,
+		WIN_VAULT_MENU
+	);
+	return [
+		...new Set([
+			...capture(code, /_KL_VaultMenu_Text\("(\w+)"/g, WIN_VAULT_MENU),
+			...capture(table, /"[^"]+",\s*"(\w+)"/g, WIN_VAULT_MENU),
+			// The last argument: one name, or the two of a choice
+			...refusals.flatMap((call) =>
+				capture(call, /[?:,]\s*"(\w+)"(?=\s*(?:[:)]|$))/g, WIN_VAULT_MENU)
+			)
+		])
+	];
+}
 
 module.exports = [
 	{
@@ -523,6 +549,12 @@ module.exports = [
 		files: [LINUX_BACKEND_ROWS, MACOS_API_PANEL, WIN_API_ENTRIES],
 		source: 'the optional address fields of _shared/ai/data/api_providers.json',
 		keys: () => ctx.keysOf('menu.llm.api_prompt_field_invalid.', apiAddressFields().optional)
+	},
+	{
+		prefix: 'dialog.metrics.',
+		files: [WIN_VAULT_MENU],
+		source: 'the sentences the vault menu names and the SENTENCES of its refusal codes',
+		keys: () => ctx.keysOf('dialog.metrics.', vaultMenuSentences())
 	},
 	{
 		prefix: 'menu.shortcuts.keyboard.star_slot_reason.',
