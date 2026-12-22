@@ -26,6 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
+const products = require('../lib/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const tokensGenerator = require('../codegen/codegen-site-tokens.cjs');
 
@@ -113,6 +114,24 @@ function contrastProblems(colours, contrast) {
 	return problems;
 }
 
+/** The only scripts of the new pages: the frame's and those of three pages. */
+function checkScripts() {
+	const scripts = [...filesOf(SITE_PAGES, ['.svelte'])].sort().flatMap((file) => {
+		const found = fs.readFileSync(file, 'utf8').match(/<script\b[^>]*\bsrc=[^>]*>/g) ?? [];
+		return found.map((tag) => `${path.relative(SITE_PAGES, file)}: ${tag}`);
+	});
+	assert.deepEqual(
+		scripts,
+		[
+			'+layout.svelte: <script type="module" src={asset(\'js/site.js\')}>',
+			`${products.name('app', 'route')}/text-expansion/[family]/+page.svelte: <script type="module" src={asset('js/find.js')}>`,
+			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
+			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
+		],
+		'the frame, the lists, the search page and the playground have the only scripts of the new pages'
+	);
+}
+
 async function main() {
 	const { palette, contrast } = await import(pathToFileURL(path.join(DESIGN, 'palette.js')).href);
 	const tokens = JSON.parse(fs.readFileSync(path.join(DESIGN, 'tokens.json'), 'utf8'));
@@ -159,20 +178,7 @@ async function main() {
 				`${file} keeps the group's rule`
 			);
 
-	const scripts = [...filesOf(SITE_PAGES, ['.svelte'])].sort().flatMap((file) => {
-		const found = fs.readFileSync(file, 'utf8').match(/<script\b[^>]*\bsrc=[^>]*>/g) ?? [];
-		return found.map((tag) => `${path.relative(SITE_PAGES, file)}: ${tag}`);
-	});
-	assert.deepEqual(
-		scripts,
-		[
-			'+layout.svelte: <script type="module" src={asset(\'js/site.js\')}>',
-			'ergoptia/text-expansion/[family]/+page.svelte: <script type="module" src={asset(\'js/find.js\')}>',
-			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
-			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
-		],
-		'the frame, the lists, the search page and the playground have the only scripts of the new pages'
-	);
+	checkScripts();
 
 	const catalogue = path.join(SITE, 'lib', 'i18n', 'locales', 'en.json');
 	for (const file of [catalogue, ...filesOf(group, ['.svelte', '.js'])])
