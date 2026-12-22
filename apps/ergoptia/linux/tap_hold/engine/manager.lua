@@ -143,6 +143,8 @@ local _installed_engine = nil
 local _generation = 0        -- Revokes queued actions across runtime installations.
 local _tap_copy = nil        -- Checks each tap's copy (keyboard/engine/tap_copy.lua).
 
+local _copies_once = nil     -- Whether the focus is a terminal, whose copy is never sent again.
+
 -- The catalogue action whose tap is checked against the clipboard.
 local COPY_ACTION = "copy"
 local managed_options = setmetatable({}, { __mode = "k" })
@@ -218,8 +220,10 @@ local function _run_tap(action, binding)
 	local source = binding or "tap_hold"
 	local ok, err
 	-- A dry run keeps the physical remap and touches no clipboard at all, not
-	-- even its counter: the copy is sent unchecked there.
-	if action == COPY_ACTION and _tap_copy and not _dry_run then
+	-- even its counter: the copy is sent unchecked there. So is a terminal's:
+	-- a tap with nothing selected must not strike its copy key twice.
+	if action == COPY_ACTION and _tap_copy then _tap_copy:stop() end
+	if action == COPY_ACTION and _tap_copy and not _dry_run and not _copies_once() then
 		-- The copy is checked against the clipboard's change counter and sent
 		-- once more when it did not land (keyboard/engine/tap_copy.lua).
 		ok, err = pcall(_tap_copy.run, _tap_copy, source, function()
@@ -797,6 +801,7 @@ function M.init(opts)
 	_action_names = opts.action_names
 	_on_text_injected = opts.on_text_injected
 	_tap_copy = build_tap_copy(opts.execute_action, opts.capture_copy_owner)
+	_copies_once = opts.copies_once or function() return false end
 	-- Wayland's copy check counts the selection changes a watcher sees; it
 	-- lives as long as the copy owner (clipboard/adapters/wayland_selection_counter.lua).
 	if not _dry_run and require("core.ui.engine.display_server").is_wayland() then

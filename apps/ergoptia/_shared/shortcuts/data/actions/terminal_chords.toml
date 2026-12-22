@@ -1,0 +1,102 @@
+# _shared/shortcuts/data/actions/terminal_chords.toml
+
+# ==============================================================================
+# The chords Copy, Cut and Paste send when a terminal has the focus.
+#
+# In a terminal Ctrl+C interrupts the program, and Ctrl+V and Ctrl+X are keys of
+# the shell: the ordinary chords of actions.toml (emit_ahk_*, emit_linux) never
+# go there. A terminal cannot cut, so Cut copies.
+#
+# A copy may be struck with nothing selected, a tap of Left Shift by accident for
+# one. So the chord is the terminal's own copy that can NEVER reach the program
+# as Ctrl+C: Ctrl+Insert wherever the terminal copies with it, for a terminal may
+# let Ctrl+Shift+C through as Ctrl+C when nothing is selected (GNOME bug 559728,
+# and Windows Terminal: « If no selection exists, the key chord is sent directly
+# to the terminal »).
+#
+# READ BY {tools.codegen}/codegen-terminal-chords.cjs, which generates
+# windows/_generated/terminal_chords.ahk and linux/_generated/terminal_chords.lua.
+# macOS needs none: Cmd+C is no terminal key.
+#
+# [<os>]
+#   default   the family of a terminal no family names.
+#   unnamed   the Copy of a window whose application is unknown (GNOME and KDE
+#             under Wayland may name none): it may be a terminal.
+# [<os>.families.<id>]
+#   copy, paste   the chords, modifiers first, "" for none by default.
+#   apps          the terminals, lowercase: a process name on Windows, the last
+#                 part of the application id on Linux
+#                 (linux/hotstrings/engine/word_reset.lua).
+#   source        where the chords were read. None was tried in a real terminal.
+# ==============================================================================
+
+[windows]
+default = "insert"
+unnamed = "ctrl+Insert"
+
+[windows.families.insert]
+copy = "ctrl+Insert"
+paste = "shift+Insert"
+apps = [
+	"windowsterminal.exe",
+	"openconsole.exe",
+	"conhost.exe",
+	"mintty.exe",
+	"kitty.exe",
+	"putty.exe",
+	"conemu64.exe",
+]
+source = "Windows Terminal defaults.json; mintty(1), ClipShortcuts; PuTTY manual 4.11.4 (kitty.exe is its fork). For the classic console only the Shift+Insert paste was read (windowio.cpp), and ConEmu documents no Ctrl+Insert"
+
+[windows.families.shift_c]
+copy = "ctrl+shift+c"
+paste = "ctrl+shift+v"
+apps = ["alacritty.exe", "wezterm-gui.exe", "hyper.exe", "tabby.exe"]
+source = "alacritty-bindings(5); WezTerm default keys; Hyper win32.json; Tabby config.ts. What each does with nothing selected is not documented"
+
+[linux]
+default = "shift_c"
+unnamed = "ctrl+Insert"
+
+[linux.families.insert]
+copy = "ctrl+Insert"
+paste = "ctrl+shift+v"
+apps = [
+	"terminal",
+	"gnome-terminal",
+	"gnome-terminal-server",
+	"gnome-terminal-",
+	"console",
+	"kgx",
+	"ptyxis",
+	"tilix",
+	"terminator",
+	"xfce4-terminal",
+	"mate-terminal",
+	"lxterminal",
+	"sakura",
+	"guake",
+	"tilda",
+	"blackbox",
+	"konsole",
+	"yakuake",
+]
+source = "VTE vte.cc, key_event_action: Ctrl+Insert copies and is always handled; Konsole SessionController.cpp (Yakuake embeds it)"
+
+[linux.families.shift_c]
+copy = "ctrl+shift+c"
+paste = "ctrl+shift+v"
+apps = ["alacritty", "kitty", "foot", "footclient", "wezterm", "wezterm-gui", "st", "st-256color"]
+source = "alacritty-bindings(5); kitty.conf; foot.ini; WezTerm default keys; st config.def.h. What each does with nothing selected is not documented"
+
+[linux.families.meta_c]
+copy = "ctrl+alt+c"
+paste = "ctrl+alt+v"
+apps = ["urxvt"]
+source = "urxvt(1): Ctrl-Meta-c and Ctrl-Meta-v; Ctrl+Shift starts its ISO 14755 entry"
+
+[linux.families.none]
+copy = ""
+paste = ""
+apps = ["xterm", "uxterm", "rxvt"]
+source = "no clipboard chord was found in their manuals: the mouse selection is their copy"
