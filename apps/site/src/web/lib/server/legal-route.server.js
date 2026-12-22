@@ -4,7 +4,7 @@
 
 import { localisedPath } from '#site-seo/lib/config.js';
 import { pageHead, seo } from './head.server.js';
-import { legalPage } from './legal.server.js';
+import { LEGAL_REVIEWED, legalPage } from './legal.server.js';
 
 const TRANSLATIONS = ['en', 'fr'];
 
@@ -22,12 +22,14 @@ export function legalRoute(language, name) {
 	return {
 		...page,
 		language,
+		draft: !LEGAL_REVIEWED,
 		other: { language: other, route: localisedPath(locale(other), neutral) },
 		head: pageHead({
 			path,
 			title: `${page.title} — ${seo.site_name}`,
 			description: page.description,
 			translations: TRANSLATIONS,
+			noindex: !LEGAL_REVIEWED,
 			language
 		})
 	};
