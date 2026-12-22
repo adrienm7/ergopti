@@ -1066,3 +1066,105 @@ Test("HSE deferred segments keep their own boot ranks (hotstring-deferred-rank)"
     TestHSE_DeferredSegmentsKeepTheirOwnRanks)
 
 #Include test_scalar_continuation.ahk
+
+
+
+
+
+; =======================================================
+; =======================================================
+; ======= Probe bound: one length per last letter =======
+; =======================================================
+; =======================================================
+
+; A by-trigger index that counts its lookups.
+class _HTM_CountingIndex extends Map {
+	Probes := 0
+	Has(Key) {
+		this.Probes += 1
+		return super.Has(Key)
+	}
+}
+
+; Triggers of every shape the catalogue holds: star and end-character, folded and
+; exact, short and long, a supplementary character last, one letter in two cases.
+_HTM_RegisterProbeCorpus() {
+	Index := 0
+	for _, Trigger in ["e" . Chr(0xEA), "adresse" . Chr(0x2605), "ct" . Chr(0x2605), ",a", "Qu", "qui est-ce que",
+			"nn" . Chr(0xD83D) . Chr(0xDE00), "aX", "l'a", "abcdefghijklmnopqrstuvwxyz0123"]
+		for _, Flags in ["*?:", "?:", "*?C:", "?C:"]
+			HSE_Register(":" . Flags, Trigger . (Mod(Index += 1, 3) ? "" : "z"), (*) => 0,
+				{ Replacement: "r" . Index, Group: "probe." . Mod(Index, 2) })
+}
+
+; What each of Texts matches, read with the indexes as they stand.
+_HTM_MatchTranscript(Texts) {
+	global HSE_LastEndChar
+	Out := ""
+	for _, Text in Texts {
+		HSE_FeedReset(true)
+		loop parse Text {
+			Match := HSE_FeedChar(A_LoopField, true)
+			Out .= (IsObject(Match) ? Match.Seq . ":" . HSE_LastEndChar : "-") . ","
+		}
+		Out .= "`n"
+	}
+	return Out
+}
+
+; Every index answering "a trigger could be as long as the whole buffer".
+_HTM_UnboundIndexes() {
+	global HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_EndByTriggerCI, HSE_EndByTriggerCS
+	for _, Index in [HSE_StarByTriggerCI, HSE_StarByTriggerCS, HSE_EndByTriggerCI, HSE_EndByTriggerCS]
+		Index.LongestByTail := { Get: (*) => 256 }
+}
+
+_HTM_BoundNeverHidesATrigger() {
+	Texts := ["l'adresse" . Chr(0x2605) . " ct" . Chr(0x2605) . " ADRESSE" . Chr(0x2605) . ".",
+		"qui est-ce que tu veux, aX ax AX QU qu Qu e" . Chr(0xEA) . "z ,a ,A.",
+		"nn" . Chr(0xD83D) . Chr(0xDE00) . " abcdefghijklmnopqrstuvwxyz0123 ABCDEFGHIJKLMNOPQRSTUVWXYZ0123 z.",
+		"adressez ctz l'az quz ,az."]
+	try {
+		for _, Step in ["registered", "group off", "group on again"] {
+			HSE_TestReset()
+			_HTM_RegisterProbeCorpus()
+			if Step != "registered"
+				HSE_DisableGroup("probe.1")
+			if Step == "group on again"
+				HSE_EnableGroup("probe.1")
+			Bounded := _HTM_MatchTranscript(Texts)
+			AssertTrue(RegExMatch(Bounded, "\d+:") > 0, Step . ": the corpus must match something")
+			_HTM_UnboundIndexes()
+			AssertEqual(_HTM_MatchTranscript(Texts), Bounded, Step . ": the bound must not change any match")
+		}
+	} finally HSE_TestReset()
+}
+
+; The magic key closes triggers of up to thirty letters: an ordinary letter probed
+; all thirty lengths twice, on every keystroke.
+_HTM_OrdinaryLetterProbesOnlyItsLengths() {
+	global HSE_StarByTriggerCI, HSE_StarByTriggerCS
+	try {
+		HSE_TestReset()
+		HSE_StarByTriggerCI := _HTM_CountingIndex()
+		HSE_StarByTriggerCS := _HTM_CountingIndex()
+		HSE_Register(":*?:", "abcdefghijklmnopqrstuvwxyz" . Chr(0x2605), (*) => 0, { Replacement: "long" })
+		HSE_Register(":*?C:", "bcdefghijklmnopqrstuvwxyz" . Chr(0x2605), (*) => 0, { Replacement: "exact" })
+		HSE_Register(":*?:", "xe", (*) => 0, { Replacement: "short" })
+		HSE_FeedReset(true)
+		for _, Char in StrSplit("bonjour monsieur le maire")
+			HSE_FeedChar(Char, true)
+		HSE_StarByTriggerCI.Probes := 0
+		HSE_StarByTriggerCS.Probes := 0
+		HSE_FeedChar("t", true)
+		AssertEqual(0, HSE_StarByTriggerCI.Probes + HSE_StarByTriggerCS.Probes, "no star trigger ends in t")
+		HSE_FeedChar("e", true)
+		AssertEqual(2, HSE_StarByTriggerCI.Probes, "the only trigger ending in e has two letters")
+		AssertEqual(0, HSE_StarByTriggerCS.Probes, "no exact trigger ends in e")
+		HSE_FeedChar(Chr(0x2605), true)
+		AssertTrue(HSE_StarByTriggerCI.Probes >= 28, "the magic key still probes every length it closes")
+	} finally HSE_TestReset()
+}
+
+Test("hotstring match: the bound per last letter never hides a trigger (match-probe-bound)", _HTM_BoundNeverHidesATrigger)
+Test("hotstring match: a letter probes only the lengths it closes (match-probe-bound)", _HTM_OrdinaryLetterProbesOnlyItsLengths)

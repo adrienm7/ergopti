@@ -196,11 +196,16 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 		HasCI := HSE_StarByTriggerCI.Count > 0
 		; No star triggers at all — skip the entire loop (SubStr + StrLower per suffix).
 		if HasCS or HasCI {
-				MaxSuffix := Min(BufLen, HSE_MaxStarTriggerLen, HSE_MAX_BUFFER_LEN)
+				; Only the lengths that end in this character: an ordinary letter closes
+				; two or three short star triggers, never the thirty lengths the magic
+				; key closes.
+				LongestCS := HasCS ? _HSE_LongestTriggerEndingAt(HSE_StarByTriggerCS, HSE_Buffer) : 0
+				LowerBuffer := HasCI ? StrLower(HSE_Buffer) : ""
+				LongestCI := HasCI ? _HSE_LongestTriggerEndingAt(HSE_StarByTriggerCI, LowerBuffer) : 0
+				MaxSuffix := Min(BufLen, HSE_MaxStarTriggerLen, HSE_MAX_BUFFER_LEN, Max(LongestCS, LongestCI))
 				loop MaxSuffix {
-						Suffix := SubStr(HSE_Buffer, -A_Index)
 						; Case-sensitive triggers: exact suffix key.
-						if HasCS and HSE_StarByTriggerCS.Has(Suffix) {
+						if A_Index <= LongestCS and HSE_StarByTriggerCS.Has(Suffix := SubStr(HSE_Buffer, -A_Index)) {
 								for _, Spec in HSE_StarByTriggerCS[Suffix] {
 										if !_HSE_CaseConformAllows(HSE_Buffer, Spec) or !_HSE_Beats(Spec, BestMatch) {
 												continue
@@ -212,8 +217,8 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 								}
 						}
 						; Case-insensitive triggers: lowercased suffix key.
-						if HasCI {
-								LowerSuffix := StrLower(Suffix)
+						if A_Index <= LongestCI {
+								LowerSuffix := SubStr(LowerBuffer, -A_Index)
 								if HSE_StarByTriggerCI.Has(LowerSuffix) {
 										for _, Spec in HSE_StarByTriggerCI[LowerSuffix] {
 												if !_HSE_CaseConformAllows(HSE_Buffer, Spec) or !_HSE_Beats(Spec, BestMatch) {
@@ -262,13 +267,15 @@ HSE_FindMatchAtEnd(JustTypedChar, TextIsClaimed := false) {
 				HasEndCS := HSE_EndByTriggerCS.Count > 0
 				HasEndCI := HSE_EndByTriggerCI.Count > 0
 				if HasEndCS or HasEndCI {
+						LongestCS := HasEndCS ? _HSE_LongestTriggerEndingAt(HSE_EndByTriggerCS, EffBody) : 0
+						LowerBody := HasEndCI ? StrLower(EffBody) : ""
+						LongestCI := HasEndCI ? _HSE_LongestTriggerEndingAt(HSE_EndByTriggerCI, LowerBody) : 0
 						MaxSuffix := Min(StrLen(EffBody), HSE_MaxEndTriggerLen, HSE_MAX_BUFFER_LEN)
-						loop MaxSuffix {
-								Suffix := SubStr(EffBody, -A_Index)
-								if HasEndCS and HSE_EndByTriggerCS.Has(Suffix)
+						loop Min(MaxSuffix, Max(LongestCS, LongestCI)) {
+								if A_Index <= LongestCS and HSE_EndByTriggerCS.Has(Suffix := SubStr(EffBody, -A_Index))
 										_HSE_ConsiderEndSpecs(HSE_EndByTriggerCS[Suffix], EffBody, JustTypedChar, &BestMatch, &BestEndChar)
-								if HasEndCI {
-										LowerSuffix := StrLower(Suffix)
+								if A_Index <= LongestCI {
+										LowerSuffix := SubStr(LowerBody, -A_Index)
 										if HSE_EndByTriggerCI.Has(LowerSuffix)
 												_HSE_ConsiderEndSpecs(HSE_EndByTriggerCI[LowerSuffix], EffBody, JustTypedChar, &BestMatch, &BestEndChar)
 								}
@@ -461,6 +468,27 @@ _HSE_IndexStarPrefixes(Spec) {
 		}
 }
 
+; The longest trigger of a by-trigger index for each last UTF-16 unit. It is a
+; property of the index Map, not a global beside it, so whoever replaces, saves or
+; restores an index moves its bound with it. A bound is only ever too long, which
+; costs a lookup, never too short, which would hide a trigger: entries are added,
+; and a removal rebuilds the index from empty.
+_HSE_NoteTriggerLength(Index, Key) {
+		if !Index.HasOwnProp("LongestByTail")
+				Index.LongestByTail := Map()
+		Tail := SubStr(Key, -1)
+		if StrLen(Key) > Index.LongestByTail.Get(Tail, 0)
+				Index.LongestByTail[Tail] := StrLen(Key)
+}
+
+; How long a trigger of Index can be when it ends where Text ends.
+; @param Index {Map} One of the four by-trigger indexes.
+; @param Text {String} The typed text, in the case of the index's keys.
+; @returns {Integer} 0 when no trigger ends in that character.
+_HSE_LongestTriggerEndingAt(Index, Text) {
+		return Index.HasOwnProp("LongestByTail") ? Index.LongestByTail.Get(SubStr(Text, -1), 0) : 0
+}
+
 ; Insert one star Spec into the by-trigger index (incremental, O(1)). Keyed by
 ; the full trigger so HSE_FindMatchAtEnd can resolve a magic-key match with a
 ; handful of suffix lookups instead of scanning the whole magic-key bucket.
@@ -473,12 +501,14 @@ _HSE_IndexStarTrigger(Spec) {
 				Key := Spec.Trigger
 				if !HSE_StarByTriggerCS.Has(Key) {
 						HSE_StarByTriggerCS[Key] := []
+						_HSE_NoteTriggerLength(HSE_StarByTriggerCS, Key)
 				}
 				HSE_StarByTriggerCS[Key].Push(Spec)
 		} else {
 				Key := StrLower(Spec.Trigger)
 				if !HSE_StarByTriggerCI.Has(Key) {
 						HSE_StarByTriggerCI[Key] := []
+						_HSE_NoteTriggerLength(HSE_StarByTriggerCI, Key)
 				}
 				HSE_StarByTriggerCI[Key].Push(Spec)
 		}
@@ -490,13 +520,17 @@ _HSE_IndexEndTrigger(Spec) {
 		if (Spec.Length > HSE_MaxEndTriggerLen)
 				HSE_MaxEndTriggerLen := Spec.Length
 		if Spec.CaseSensitive {
-				if !HSE_EndByTriggerCS.Has(Spec.Trigger)
+				if !HSE_EndByTriggerCS.Has(Spec.Trigger) {
 						HSE_EndByTriggerCS[Spec.Trigger] := []
+						_HSE_NoteTriggerLength(HSE_EndByTriggerCS, Spec.Trigger)
+				}
 				HSE_EndByTriggerCS[Spec.Trigger].Push(Spec)
 		} else {
 				Key := StrLower(Spec.Trigger)
-				if !HSE_EndByTriggerCI.Has(Key)
+				if !HSE_EndByTriggerCI.Has(Key) {
 						HSE_EndByTriggerCI[Key] := []
+						_HSE_NoteTriggerLength(HSE_EndByTriggerCI, Key)
+				}
 				HSE_EndByTriggerCI[Key].Push(Spec)
 		}
 }
