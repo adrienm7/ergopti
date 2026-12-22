@@ -4690,3 +4690,15 @@ dispatcher, the deferred submenus and the menu loop's hook accounting, lose the 
 a WebView tray could be refused (`project-webview-windows-refuse-never-substitute`). macOS needs nothing (NSMenu is
 already rounded, translucent and dark-aware); Linux cannot (the shell draws dbusmenu in its theme). Action: do not
 propose a translucent or custom tray menu again without a new request from the maintainer.
+
+## Competitors are tracked per module (2026-12-21)
+
+The maintainer chose one `competitors.json` per module (apps/<app>, packages/<group>/<pkg>, and apps/ergoptia for
+tap-hold and remapping) over one global list, with the format « data file plus notes »: sourced facts with a URL and
+the date checked, what they do better, what we took (branch or commit) and the deliberate differences, validated by
+`manifest/competitors.schema.json`. A product spanning modules keeps its shared facts (platforms, licence, price,
+links) in one owner entry; the others reference it with `product_ref`. Each README's Competitors section is generated
+from the file (`npm run gen:competitors-readme`), the site comparison tables read the files through
+`tools/lib/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
+diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
+add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.

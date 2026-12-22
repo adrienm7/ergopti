@@ -1,0 +1,133 @@
+{
+	"$schema": "../../../manifest/competitors.schema.json",
+	"schema": 1,
+	"module": "keyviz",
+	"competitors": [
+		{
+			"id": "keycastr",
+			"product": {
+				"name": "KeyCastr",
+				"url": "https://github.com/keycastr/keycastr",
+				"version": "KeyCastr v0.11.1",
+				"version_source": "https://github.com/keycastr/keycastr/releases/latest",
+				"vendor": "KeyCastr contributors",
+				"platforms": ["macos"],
+				"licence": "open-source",
+				"spdx": "BSD-3-Clause",
+				"price": "free",
+				"source": "https://github.com/keycastr/keycastr",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "keystroke-filter",
+					"support": "yes",
+					"fact": "Shows command keys only, all modified keys, or every keystroke.",
+					"source": "https://github.com/keycastr/keycastr"
+				},
+				{
+					"key": "mouse-clicks",
+					"support": "yes",
+					"fact": "Can optionally include mouse clicks in the display.",
+					"source": "https://github.com/keycastr/keycastr"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keyviz-mularahul",
+			"product": {
+				"name": "Keyviz",
+				"url": "https://github.com/mulaRahul/keyviz",
+				"version": "Keyviz v2.1.2-beta",
+				"version_source": "https://github.com/mulaRahul/keyviz/releases/latest",
+				"vendor": "Rahul Mula",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0",
+				"price": "free; paid Keyviz Pro tier (price not stated)",
+				"source": "https://github.com/mulaRahul/keyviz",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "mouse-clicks",
+					"support": "yes",
+					"fact": "Shows keys, combinations such as Cmd + Click, mouse clicks and scrolling next to the cursor.",
+					"source": "https://github.com/mulaRahul/keyviz"
+				},
+				{
+					"key": "customisation",
+					"support": "yes",
+					"fact": "Lets you change colours, size, layout, position and key filters.",
+					"source": "https://github.com/mulaRahul/keyviz"
+				},
+				{
+					"key": "linux-support",
+					"support": "partial",
+					"fact": "Linux works only under X11 and must be built from source for now.",
+					"source": "https://github.com/mulaRahul/keyviz"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "carnac",
+			"product": {
+				"name": "Carnac",
+				"url": "https://github.com/Code52/carnac",
+				"version": "Carnac 2.3.13",
+				"version_source": "https://github.com/Code52/carnac/releases/latest",
+				"vendor": "Code52",
+				"platforms": ["windows"],
+				"licence": "open-source",
+				"spdx": "MS-PL",
+				"price": "free",
+				"source": "https://github.com/Code52/carnac",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "keystroke-filter",
+					"support": "partial",
+					"fact": "Shows keystrokes for presentations and screencasts; Ctrl+Alt+P pauses recording.",
+					"source": "https://github.com/Code52/carnac"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keymap-drawer",
+			"product": {
+				"name": "keymap-drawer",
+				"url": "https://github.com/caksoylar/keymap-drawer",
+				"version": "keymap-drawer v0.23.0 (git tag)",
+				"version_source": "https://github.com/caksoylar/keymap-drawer/tags",
+				"vendor": "Cem Aksoylar",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://raw.githubusercontent.com/caksoylar/keymap-drawer/main/README.md",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "hold-tap-legends",
+					"support": "yes",
+					"fact": "Parses QMK and ZMK keymaps and draws SVGs that show hold-taps and combos.",
+					"source": "https://raw.githubusercontent.com/caksoylar/keymap-drawer/main/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

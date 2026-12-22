@@ -1306,6 +1306,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-content-catalog.cjs"],
 			"repro": "npm run test:site-content-catalog"
+		},
+		{
+			"id": "js-0568",
+			"always": true,
+			"ordinal": 854,
+			"name": "every user-facing module lists its competitors in a schema-valid competitors.json, each product's shared facts have one source, and README sections match the data",
+			"cmd": "node",
+			"args": ["tools/test/test-competitors.cjs"],
+			"repro": "npm run test:competitors"
 		}
 	]
 }

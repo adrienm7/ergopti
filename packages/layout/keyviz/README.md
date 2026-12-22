@@ -174,3 +174,17 @@ them. The test fixture `ergol.keylayout` is Ergo-L by Léo Cazenave (WTFPL v2, s
 ## Licence
 
 MIT, the repository's licence (`LICENSE` at the repository root).
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[KeyCastr](https://github.com/keycastr/keycastr)**, compared with KeyCastr v0.11.1 on 2026-12-21 (macOS; open-source, free).
+- **[Keyviz](https://github.com/mulaRahul/keyviz)**, compared with Keyviz v2.1.2-beta on 2026-12-21 (Windows, macOS, Linux; open-source, free; paid Keyviz Pro tier (price not stated)).
+- **[Carnac](https://github.com/Code52/carnac)**, compared with Carnac 2.3.13 on 2026-12-21 (Windows; open-source, free).
+- **[keymap-drawer](https://github.com/caksoylar/keymap-drawer)**, compared with keymap-drawer v0.23.0 (git tag) on 2026-12-21 (web; open-source, free).
+
+<!-- competitors:end -->

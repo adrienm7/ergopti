@@ -1,0 +1,315 @@
+{
+	"$schema": "../../../manifest/competitors.schema.json",
+	"schema": 1,
+	"module": "layouts",
+	"competitors": [
+		{
+			"id": "bepo",
+			"product": {
+				"name": "Bépo",
+				"url": "https://bepo.fr/wiki/Accueil",
+				"version": "no version found",
+				"vendor": "Association bépo",
+				"platforms": ["linux", "windows", "macos"],
+				"licence": "open-source",
+				"price": "free",
+				"source": "https://bepo.fr/wiki/Accueil",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "open-licence",
+					"support": "yes",
+					"fact": "The layout is dual-licensed CC-BY-SA and GFDL; programs are GPL.",
+					"source": "https://bepo.fr/wiki/Licence"
+				},
+				{
+					"key": "drivers",
+					"support": "yes",
+					"fact": "Downloads for GNU/Linux and Unix, Windows, macOS and others.",
+					"source": "https://bepo.fr/wiki/Accueil"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "optimot",
+			"product": {
+				"name": "Optimot",
+				"url": "https://optimot.fr/",
+				"version": "Optimot 1.8",
+				"version_source": "https://optimot.fr/",
+				"vendor": "Patrick Jamet",
+				"platforms": ["linux", "macos", "windows"],
+				"licence": "source-available",
+				"price": "free",
+				"source": "https://optimot.fr/pilotes.html",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "open-licence",
+					"support": "partial",
+					"fact": "CC BY-NC-SA: free to modify and share; commercial exploitation has conditions.",
+					"source": "https://optimot.fr/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "ergo-l",
+			"product": {
+				"name": "Ergo-L",
+				"url": "https://ergol.org/",
+				"version": "Ergo-L v1.0.0",
+				"vendor": "Ergo-L project",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "WTFPL",
+				"price": "free",
+				"source": "https://ergol.org/installation/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "drivers",
+					"support": "yes",
+					"fact": "Included in xkeyboard-config 2.42 and later; the Windows installer supports Intel and ARM.",
+					"source": "https://ergol.org/installation/"
+				},
+				{
+					"key": "keyboards",
+					"support": "yes",
+					"fact": "Works on keyboards from 33 to 105 keys.",
+					"source": "https://ergol.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "colemak",
+			"product": {
+				"name": "Colemak",
+				"url": "https://colemak.com/",
+				"version": "no version",
+				"vendor": "Shai Coleman",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "public-domain",
+				"price": "free",
+				"source": "https://colemak.com/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "drivers",
+					"support": "yes",
+					"fact": "Pre-installed on Mac, Linux and Windows newer than Windows 11 24H2; downloads for older Windows.",
+					"source": "https://colemak.com/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "workman",
+			"product": {
+				"name": "Workman",
+				"url": "https://workmanlayout.org/",
+				"version": "no version",
+				"vendor": "workman-layout",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "public-domain",
+				"price": "free",
+				"source": "https://workmanlayout.org/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "open-licence",
+					"support": "yes",
+					"fact": "Free to the public: no licence, permission or fee needed to use or implement it.",
+					"source": "https://raw.githubusercontent.com/workman-layout/Workman/master/LICENSE"
+				},
+				{
+					"key": "shortcut-friendly",
+					"support": "yes",
+					"fact": "ZXCV shortcuts stay reachable with one hand; 21 keys differ from QWERTY.",
+					"source": "https://workmanlayout.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "canary",
+			"product": {
+				"name": "Canary",
+				"url": "https://github.com/Apsu/Canary",
+				"version": "Canary v1.0 (git tag)",
+				"version_source": "https://github.com/Apsu/Canary/tags",
+				"vendor": "Eva Callico",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://raw.githubusercontent.com/Apsu/Canary/main/README.md",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "low-sfb",
+					"support": "yes",
+					"fact": "Designed for almost 0% SFBs and few redirects.",
+					"source": "https://raw.githubusercontent.com/Apsu/Canary/main/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "engram",
+			"product": {
+				"name": "Engram",
+				"url": "https://engram-layouts.xyz/",
+				"version": "Engram-en v2025.10.31",
+				"version_source": "https://engram-layouts.xyz/",
+				"vendor": "Arno Klein",
+				"platforms": ["windows", "macos", "linux", "web", "ios", "android"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://api.keyman.com/keyboard/engram_en",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "open-licence",
+					"support": "yes",
+					"fact": "The Keyman keyboard package is MIT licensed.",
+					"source": "https://api.keyman.com/keyboard/engram_en"
+				},
+				{
+					"key": "drivers",
+					"support": "yes",
+					"fact": "Installs on Windows, macOS and Linux through Keyman.",
+					"source": "https://raw.githubusercontent.com/binarybottle/engram/main/engram-en/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [],
+			"notes": "The former engram.dev domain now serves an online casino; never link it."
+		},
+		{
+			"id": "colemak-dh",
+			"product": {
+				"name": "Colemak Mod-DH",
+				"url": "https://colemakmods.github.io/mod-dh/",
+				"version": "no version",
+				"vendor": "ColemakMods",
+				"platforms": ["windows", "macos", "linux", "android"],
+				"licence": "public-domain",
+				"price": "free",
+				"source": "https://colemakmods.github.io/mod-dh/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "open-licence",
+					"support": "yes",
+					"fact": "The layout and its implementations are in the public domain.",
+					"source": "https://colemakmods.github.io/mod-dh/"
+				},
+				{
+					"key": "drivers",
+					"support": "yes",
+					"fact": "Ships AutoHotkey, MSKLC, XKB, macOS, KMonad, Kanata and Android implementations.",
+					"source": "https://github.com/ColemakMods/mod-dh"
+				},
+				{
+					"key": "low-sfb",
+					"support": "yes",
+					"fact": "Keeps Colemak's low rate of same-finger bigrams; no key changes finger.",
+					"source": "https://colemakmods.github.io/mod-dh/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "graphite",
+			"product": {
+				"name": "Graphite",
+				"url": "https://github.com/rdavison/graphite-layout",
+				"version": "no version",
+				"vendor": "Richard Davison",
+				"platforms": ["macos"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://github.com/rdavison/graphite-layout",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "drivers",
+					"support": "partial",
+					"fact": "The author's repository ships installation files for macOS only.",
+					"source": "https://github.com/rdavison/graphite-layout/blob/main/INSTALL.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "hands-down",
+			"product": {
+				"name": "Hands Down",
+				"url": "https://sites.google.com/alanreiser.com/handsdown",
+				"version": "no version",
+				"vendor": "Alan Reiser",
+				"platforms": ["firmware", "macos"],
+				"licence": "open-source",
+				"spdx": "CC-BY-SA-3.0-US",
+				"price": "free",
+				"source": "https://sites.google.com/alanreiser.com/handsdown",
+				"references": [
+					{
+						"label": "QMK implementations",
+						"url": "https://github.com/moutis/HandsDown",
+						"why": "the repository itself is GPL-3.0"
+					}
+				],
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "open-licence",
+					"support": "yes",
+					"fact": "Code is offered under CC BY-SA 3.0 US; the names are trademarks.",
+					"source": "https://sites.google.com/alanreiser.com/handsdown"
+				},
+				{
+					"key": "drivers",
+					"support": "partial",
+					"fact": "QMK firmware and Karabiner rules; no Windows or Linux system layout in the repository.",
+					"source": "https://github.com/moutis/HandsDown"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}
