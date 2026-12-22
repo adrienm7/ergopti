@@ -128,6 +128,22 @@ local function utf8_codepoints(s)
 	return cps, #cps
 end
 
+--- Whether utf8_codepoints would return the string itself: the byte count its
+--- first byte announces is the whole string.
+--- @param s string Not empty.
+--- @return boolean
+local function is_single_codepoint(s)
+	local size = #s
+	if size == 1 then return true end
+	if size > 4 then return false end
+	local first = s:byte(1)
+	if first < 0xC0 then return false end
+	return size <= (first < 0xE0 and 2 or first < 0xF0 and 3 or 4)
+end
+
+-- The options of a caller that passes none; read, never written.
+local NO_OPTIONS = {}
+
 -- ===============================================
 -- ===============================================
 -- ======= 4/ The Matcher, as a pure function ====
@@ -1001,12 +1017,9 @@ function M.new()
 	---   nothing won, which claims its text against the next end character.
 	local function select_match(cps, is_terminator, text_is_claimed)
 		local buf_len = #cps
-		local function best_match(body_len, want_auto)
-			return M.best_match_at(cps, _buckets, body_len, want_auto, _start_is_boundary)
-		end
-
 		-- Path A — auto_expand: fires on the trigger's own last character.
-		local auto_map, auto_len, auto_repl, auto_noop = best_match(buf_len, true)
+		local auto_map, auto_len, auto_repl, auto_noop =
+			M.best_match_at(cps, _buckets, buf_len, true, _start_is_boundary)
 		if auto_map and M.final_end_outranks(cps, _buckets, buf_len, _start_is_boundary, auto_map) then
 			auto_map, auto_len, auto_repl, auto_noop = nil, nil, nil, false
 		end
@@ -1037,7 +1050,8 @@ function M.new()
 					nbsp_stripped = true
 				end
 			end
-			end_map, end_len, end_repl, end_noop = best_match(body_len, false)
+			end_map, end_len, end_repl, end_noop =
+				M.best_match_at(cps, _buckets, body_len, false, _start_is_boundary)
 			if not end_map then nbsp_stripped = false end
 		end
 
@@ -1212,15 +1226,22 @@ function M.new()
 	---                    Nil when no trigger matched.
 	function engine:on_char(ch, opts)
 		if type(ch) ~= "string" or ch == "" then return nil end
-		local options            = type(opts) == "table" and opts or {}
+		local options            = type(opts) == "table" and opts or NO_OPTIONS
 		local terminator_consumed = options.terminator_consumed == true
 		local typed_at_ms         = tonumber(options.typed_at_ms) or false
 
 		-- Append every codepoint of ch to the rolling buffer.
-		local cps, _ = utf8_codepoints(ch)
-		for _, cp in ipairs(cps) do
-			_buf_cps[#_buf_cps + 1] = cp
+		-- One character is the ordinary key: it is appended as it is, without the
+		-- array a longer text is split into.
+		if is_single_codepoint(ch) then
+			_buf_cps[#_buf_cps + 1] = ch
 			_buf_times[#_buf_times + 1] = typed_at_ms
+		else
+			local cps, count = utf8_codepoints(ch)
+			for index = 1, count do
+				_buf_cps[#_buf_cps + 1] = cps[index]
+				_buf_times[#_buf_times + 1] = typed_at_ms
+			end
 		end
 		_hand_typed = math.min(_hand_typed + #cps, BUFFER_MAX_CHARS)
 		-- Enforce the rolling window.
