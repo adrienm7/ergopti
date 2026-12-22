@@ -13,6 +13,7 @@ sub-pages does not refetch them. Each sub-page renders only its own sections.
 -->
 
 <script>
+	import LegacyShell from '#lib/components/LegacyShell.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -73,34 +74,36 @@ sub-pages does not refetch them. Each sub-page renders only its own sections.
 	<link rel="preconnect" href="https://api.github.com" crossorigin="anonymous" />
 </svelte:head>
 
-<!--
+<LegacyShell>
+	<!--
   The site-wide layout scans #main-content for heading ids, and tocbot looks
   for #page-toc; the Ergoptia pages have no table of contents, so hidden
   stubs keep those owners satisfied.
 -->
-<div id="main-content" class="ep-shell">
-	<div id="page-toc-pc" style="display: none">
-		<div id="page-toc"></div>
-	</div>
-
-	<main class="ep-main">
-		<div class="ep-root">
-			<header class="ep-topbar">
-				<LangToggle />
-				<p class="ep-version" aria-live="polite">
-					{#if ui.release}Ergoptia {ui.release.tag}{/if}
-				</p>
-			</header>
-			<SubNav label={t('Pages d’Ergoptia')} {items} />
-
-			{@render children()}
-
-			<div class="ep-endspace"></div>
+	<div id="main-content" class="ep-shell">
+		<div id="page-toc-pc" style="display: none">
+			<div id="page-toc"></div>
 		</div>
-	</main>
 
-	{#if !onInstallation}<StickyCta />{/if}
-</div>
+		<main class="ep-main">
+			<div class="ep-root">
+				<header class="ep-topbar">
+					<LangToggle />
+					<p class="ep-version" aria-live="polite">
+						{#if ui.release}Ergoptia {ui.release.tag}{/if}
+					</p>
+				</header>
+				<SubNav label={t('Pages d’Ergoptia')} {items} />
+
+				{@render children()}
+
+				<div class="ep-endspace"></div>
+			</div>
+		</main>
+
+		{#if !onInstallation}<StickyCta />{/if}
+	</div>
+</LegacyShell>
 
 <style>
 	.ep-topbar {

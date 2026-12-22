@@ -41,6 +41,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
+const newPages = require('./site-new-pages.cjs');
 const reading = require('./site-reading.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
 const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
@@ -53,7 +54,16 @@ const htmlcs = require('../lib/htmlcs.cjs');
 
 // Pages audited: every real page of the site, plus the pages the artifact
 // smoke list does not carry (the Optimiser tab, the accessibility statement).
-const AUDITED_ROUTES = Object.freeze([...SITE_ROUTES, '/lab/optimiser', '/accessibilite']);
+const AUDITED_ROUTES = Object.freeze([
+	...SITE_ROUTES,
+	'/lab/optimiser',
+	'/accessibilite',
+	'/404',
+	'/learn/blog/rolls-or-alternation',
+	'/learn/glossary/same-finger-bigram'
+]);
+// A page of the former frame, for the checks of its menu.
+const FORMER_PAGE = '/ergoptia/installation';
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 // The site's languages, each scanned with its own baselines: the browser
@@ -68,21 +78,23 @@ const EXERCISE_LOCALE = 'en';
 // of the page (the text replacements' thousands of cells too, since the pixel
 // measure hit-tests only the texts in view, lib/htmlcs.cjs).
 const UNFOLDED_DISCLOSURES = Object.freeze({
-	'/ergoptia/faq': 'details.faq-item',
-	'/ergoptia/hotstrings': 'details.rep-group'
+	// The drawing's table and its legend, which a reader unfolds under the board.
+	'/ergopti/presentation': 'details.keyviz-details, details.keyviz-key-legend',
+	'/ergoptia/ai': 'details.providers',
+	'/ergoptia/text-expansion/french-autocorrection': 'details.part'
 });
-// The pages whose scan alone takes minutes (the text replacements' thousands
-// of unfolded cells, each measured on its pixels): CI scans each of them in
-// its own shard per language and scheme (planShards), so no job outlasts
-// its time limit.
-const SLOW_ROUTES = Object.freeze(['/ergoptia/hotstrings']);
 // A phone, for the reflow checks (WCAG 1.4.10 asks for 320 CSS pixels).
 const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 // The Studio bar's reflow widths: the smallest phone, a common phone, a tablet.
 const STUDIO_BAR_WIDTHS = Object.freeze([320, 375, 768]);
 // The site's repeated navigation regions (WCAG 3.2.3, 3.2.4): the header
 // and, but on the Studio pages, the footer.
-const NAVIGATION_REGIONS = Object.freeze({ header: '#page > header', footer: '#page > footer' });
+// Each in the former frame (LegacyShell) and in the new one (SiteHeader, SiteFooter): the
+// check compares pages of one language, so the French and the English frame each with itself.
+const NAVIGATION_REGIONS = Object.freeze({
+	header: '#page > header, header.top',
+	footer: '#page > footer, footer.foot'
+});
 // The three ratchets of each language: axe and the behaviour checks (nodes
 // per page, scheme, frame and rule), the reading checks (site-reading.cjs:
 // offending elements per page, reading mode, frame and check) and
@@ -115,8 +127,6 @@ const PREFERENCES_KEY = 'ergopti-a11y-preferences';
 const FRAME_QUIET_MS = 500;
 // Longest a frame may stay busy (aria-busy="true") before the scan fails.
 const BUSY_TIMEOUT_MS = 60000;
-// Longer than one demo of the Ergoptia hero (typing, preview, result: about 3.5 s).
-const HERO_CYCLE_MS = 4500;
 
 /**
  * Key of one counted violation row.
@@ -389,10 +399,10 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 				: null;
 		// Every page carries the settings dialog, closed on load: its heading is
 		// settled by the dialog shown, in one scheme (the scan above judged it).
-		const settings = page.locator('#a11y-settings-button');
+		const settings = page.locator('#a11y-settings-button, .settings-button');
 		if (scheme === 'light' && (await settings.count()) > 0) {
 			await settings.click();
-			await page.locator('#a11y-settings').waitFor({ state: 'visible' });
+			await page.locator('#a11y-settings, .settings').waitFor({ state: 'visible' });
 			htmlcsScans.push({
 				group: scanGroup(route, 'page'),
 				where: null,
@@ -434,6 +444,17 @@ function navigationFindings(pages, locale) {
 	}));
 }
 
+/** The reference keyboard of the layout pages, opened by its button, with its legend and table. */
+async function noteReferenceKeyboard(page, origin, basePath, walked) {
+	const route = '/ergopti/presentation';
+	await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
+	await page.locator('#afficher-clavier-reference').click();
+	await page.locator('#clavier-ref .keyviz-key').first().waitFor({ state: 'visible' });
+	for (const details of await page.locator('#clavier-ref details').all())
+		await details.evaluate((node) => (node.open = true));
+	await noteRendered(walked, route, page.mainFrame(), page, origin, basePath);
+}
+
 /**
  * What a scan cannot see: the keyboard reaches the skip link first and opens
  * the narrow-screen menu, the settings dialog has no violation of its own, and
@@ -456,14 +477,8 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		);
 		await page.keyboard.press('Enter');
 		assert.equal(await page.evaluate(() => document.activeElement.id), 'contenu');
-		await page.click('#a11y-settings-button');
-		await page.locator('#a11y-settings').waitFor({ state: 'visible' });
+		await openCleanDialog(page, axeSource, '#a11y-settings-button', '#a11y-settings');
 		await noteRendered(walked, '/lab', page.mainFrame(), page, origin, basePath);
-		assert.deepEqual(
-			await scanFrame(page.mainFrame(), axeSource, '#a11y-settings'),
-			[],
-			'The settings dialog has no violation'
-		);
 		await page.check('#a11y-contrast');
 		assert.equal(await root(page), 'high', 'The setting applies to the page');
 		const editor = page.frames().find((frame) => frame.url().includes('/layout_editor/'));
@@ -479,16 +494,28 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await page.keyboard.press('Escape');
 		// A narrow screen: the menu opens from the keyboard and hides its links when closed.
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto(origin + basePath + '/', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + FORMER_PAGE, { waitUntil: 'networkidle' });
 		const firstLink = page.locator('#menu-pages > a').first();
 		assert.equal(await firstLink.isVisible(), false, 'A closed menu hides its links');
 		await page.focus('#menu-btn');
 		await page.keyboard.press('Space');
 		await firstLink.waitFor({ state: 'visible' });
-		await noteRendered(walked, '/', page.mainFrame(), page, origin, basePath);
+		await noteRendered(walked, FORMER_PAGE, page.mainFrame(), page, origin, basePath);
+		await noteReferenceKeyboard(page, origin, basePath, walked);
+		await newPages.exerciseFrame(page, origin, basePath, () =>
+			noteRendered(walked, '/', page.mainFrame(), page, origin, basePath)
+		);
+		await openCleanDialog(page, axeSource, '.settings-button', '.settings');
 	} finally {
 		await page.close();
 	}
+}
+
+/** Open a dialog by its button: it has no violation. */
+async function openCleanDialog(page, axeSource, button, dialog) {
+	await page.click(button);
+	await page.locator(dialog).waitFor({ state: 'visible' });
+	assert.deepEqual(await scanFrame(page.mainFrame(), axeSource, dialog), [], dialog);
 }
 
 /** The frame of a page whose address holds a part, once it has loaded and is not busy. */
@@ -789,34 +816,16 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 	}
 }
 
-/**
- * The Ergoptia hero demo, with motion allowed, cycles on its own; its pause
- * button stops it on the shown result (WCAG 2.2.2) and starts it again.
- */
-async function exerciseHeroPause(context, origin, basePath, inflight) {
+/** The former app pages say the language they are read in, and switch it (WCAG 3.1.1). */
+async function exerciseLanguageSwitch(context, origin, basePath, inflight) {
 	const page = await context.newPage();
 	try {
-		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto(origin + basePath + '/ergoptia', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + FORMER_PAGE, { waitUntil: 'networkidle' });
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
-		// The page follows the browser's language, English on the runner, and
-		// the demo's labels are translated: the check reads the French page.
-		await page.getByRole('button', { name: 'FR', exact: true }).click();
-		await page.waitForFunction(() => document.documentElement.lang === 'fr');
-		const pause = page.locator('.demo-pause');
-		await pause.click();
-		await page.locator('.demo-pause', { hasText: 'Relancer la démo' }).waitFor();
-		const shown = await page.locator('.demo-typed').textContent();
-		await page.waitForTimeout(HERO_CYCLE_MS);
-		assert.equal(await page.locator('.demo-typed').textContent(), shown, 'A paused demo stays');
-		await pause.click();
-		await page.locator('.demo-pause', { hasText: 'Mettre la démo en pause' }).waitFor();
-		// Read in English, the document says so (WCAG 3.1.1), then French again.
-		const lang = () => page.evaluate(() => document.documentElement.lang);
-		await page.getByRole('button', { name: 'EN', exact: true }).click();
-		await page.waitForFunction(() => document.documentElement.lang === 'en');
-		await page.getByRole('button', { name: 'FR', exact: true }).click();
-		assert.equal(await lang(), 'fr', 'The French page is French again');
+		for (const lang of ['fr', 'en', 'fr']) {
+			await page.getByRole('button', { name: lang.toUpperCase(), exact: true }).click();
+			await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+		}
 	} finally {
 		await page.close();
 	}
@@ -867,8 +876,6 @@ async function withContext(browser, origin, locale, options, visit) {
 					headers: { 'Access-Control-Allow-Origin': '*' },
 					body: JSON.stringify(fixture)
 				});
-			const external = smoke.authoredExternalFixture(url);
-			if (external !== null) return route.fulfill({ status: 200, ...external });
 			return route.abort();
 		});
 		await visit(context, inflight);
@@ -1006,9 +1013,8 @@ function siteWork(routes, readingOnly, readingModes, locales) {
 
 /**
  * The CI shards of the whole scan (siteWork), so no job outlasts its time
- * limit and none lengthens the run: per language and scheme, every page but
- * the slow ones; per language, the reading checks; the behaviour checks
- * alone; and each slow page (SLOW_ROUTES) in one language and one scheme.
+ * limit and none lengthens the run: per language and scheme, every page;
+ * per language, the reading checks; and the behaviour checks alone.
  * One shard per language used to hold both schemes, the reading checks and
  * the behaviour checks: about 30 minutes for English (run 49261451964:
  * 8.5 per scheme, 7.4 of behaviour checks, 5.6 of reading), the longest job
@@ -1027,10 +1033,7 @@ function planShards() {
 	for (const locale of Object.keys(SCAN_LOCALES)) {
 		for (const scheme of COLOR_SCHEMES)
 			shards['pages-' + locale + '-' + scheme] = {
-				scans: whole.scans.filter(
-					(scan) =>
-						scan.locale === locale && scan.scheme === scheme && !SLOW_ROUTES.includes(scan.route)
-				),
+				scans: whole.scans.filter((scan) => scan.locale === locale && scan.scheme === scheme),
 				exercise: false,
 				reading: []
 			};
@@ -1041,14 +1044,6 @@ function planShards() {
 		};
 	}
 	shards.behaviour = { scans: [], exercise: true, reading: [] };
-	for (const route of SLOW_ROUTES)
-		for (const locale of Object.keys(SCAN_LOCALES))
-			for (const scheme of COLOR_SCHEMES)
-				shards[[path.posix.basename(route), locale, scheme].join('-')] = {
-					scans: [{ locale, route, scheme }],
-					exercise: false,
-					reading: []
-				};
 	return shards;
 }
 
@@ -1119,7 +1114,8 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 					const walked = { htmlcsSource: sources.htmlcs, scans: raw.htmlcsScans };
 					await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
 					await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
-					await exerciseHeroPause(context, origin, basePath, inflight);
+					await newPages.exerciseStillness(context, origin, basePath, inflight, FRAME_QUIET_MS);
+					await exerciseLanguageSwitch(context, origin, basePath, inflight);
 				});
 			// The pixel measure must still fail low contrast on a long page
 			// before its counts are trusted (no false green); the behaviour
@@ -1554,7 +1550,6 @@ module.exports = {
 	EXERCISE_LOCALE,
 	BASELINE_FILES,
 	UNFOLDED_DISCLOSURES,
-	SLOW_ROUTES,
 	NAVIGATION_REGIONS,
 	navigationFindings,
 	rowKey,
