@@ -175,6 +175,6 @@ button.primary {
 
 /* Close stands alone on the left; creating the issue, the action the page
    ends on, is the last button on the right. */
-#btn-close {
+.btn-close {
 	margin-inline-end: auto;
 }
