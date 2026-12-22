@@ -2689,6 +2689,13 @@ _dispatch_owned_rows = function(rows, source, exact, frame)
 			or row.value ~= InputEvent.VALUE_UP and not _input_guard_current(armed)) then
 			_withdraw_input_arm(armed); return false
 		end
+		-- A tap dance's action a pair interrupted: it runs in its place, before
+		-- the pair's own rows and action.
+		if row.tap ~= nil then
+			if _on_tap then _call_callback("tap action callback", _on_tap, row.tap, row.binding) end
+			if not _running or _remapper ~= exact or _remapper_generation ~= generation or not buffered_current() then return false end
+			goto next_row
+		end
 		local prior = _owned_row_receipt
 		local receipt = { code = row.code, value = row.value, count = 0, accepted = false }
 		_owned_row_receipt = receipt
@@ -2700,6 +2707,7 @@ _dispatch_owned_rows = function(rows, source, exact, frame)
 			or not fresh() or not buffered_current() then return false end
 		if armed and (_remapper ~= exact or _remapper_generation ~= generation or _broker ~= output
 			or not _input_guard_current(armed)) then _withdraw_input_arm(armed); return false end
+		::next_row::
 	end
 	return true
 end

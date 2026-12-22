@@ -656,7 +656,9 @@ KeyCombinationFire(Second, Ports := 0) {
 }
 
 ; Makes the first key's press a hold: its own tap must not follow on its
-; release, and a typing key still undecided between tap and hold is a hold.
+; release, and a typing key still undecided between tap and hold is a hold. A
+; tap dance is told at once: the pair's hotkey hides the second key from the
+; activity tracker, and the taps counted before must run before the pair.
 ; @param First {String} Tap-hold key id of the key held first.
 ; @param Second {String} Tap-hold key id of the key struck under it, whose own
 ;        tap the pair may still run.
@@ -665,6 +667,8 @@ _KeyCombinationTakeFirstKey(First, Second) {
 	TapHoldMarkPressTakenByCombination(First)
 	TapHoldTrackActivityCancel(Second, TAPHOLD_CANCEL_BY_OTHER_KEY)
 	_TapHoldRollResolve("hold", First)
+	if IsSet(TapDanceInterrupt)
+		TapDanceInterrupt()
 }
 
 ; Runs a pair's action as the key combination alone: without the modifier the
@@ -686,6 +690,8 @@ _KeyCombinationRunTap(First, Second, ActionId) {
 		OneShotShiftFix()
 	RunAction := GestureInvokeAction.Bind(ActionId, KeyCombinationBindingId(KeyCombinationPairId(First, Second)))
 	Held := _TH_OwnedModifiers.Has(First) ? _TH_SyntheticKeyList(_TH_OwnedModifiers[First]) : []
+	if IsSet(TapDanceHeldKeys)
+		Held.Push(TapDanceHeldKeys(First)*)
 	return _KeyCombinationRunOutOfLayer(_KeyCombinationRunWithKeysUp.Bind(Held, 1, RunAction))
 }
 
