@@ -16,6 +16,7 @@
 
 local helpers = require("tests.helpers")
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
 
 local SLOTS = { "metrics.engine.journal.rotation", "metrics.engine.privacy.text_cipher", "core.logger.engine.logger", "hs.fs", "hs.json", "hs.sqlite3", "hs.timer" }
 
@@ -24,15 +25,19 @@ local SLOTS = { "metrics.engine.journal.rotation", "metrics.engine.privacy.text_
 local function fake_cipher()
 	local cipher = { enabled = true, broken = false, unreadable = false, ivs = {} }
 	function cipher.is_enabled() return cipher.enabled end
+	function cipher.roi_text_enabled() return cipher.vault == true end
+	function cipher.vault_state() return cipher.vault and "unlocked" or "absent" end
 	function cipher.encrypt(_, event_id, plaintext)
 		if not cipher.enabled then return plaintext end
 		if cipher.broken then return nil end
 		cipher.ivs[#cipher.ivs + 1] = event_id
 		local hex = plaintext:gsub(".", function(c) return string.format("%02x", c:byte() ~ 0x5a) end)
+		if cipher.vault then return VaultCodec.MARKER .. ":" .. hex end
 		return TextCrypto.wrap(string.rep("0", 32), hex)
 	end
 	function cipher.decrypt(value)
 		local _, payload = TextCrypto.unwrap(value)
+		if VaultCodec.is_envelope(value) then payload = value:sub(#VaultCodec.MARKER + 2) end
 		if not payload then return value end
 		if cipher.unreadable then return "" end
 		return (payload:gsub("%x%x", function(h) return string.char(tonumber(h, 16) ~ 0x5a) end))
@@ -120,6 +125,38 @@ helpers.describe("keystats journal sealing", function()
 			helpers.assert_eq(back.rich_text, "zq-sealed-marker")
 			helpers.assert_eq(back.events[1][3].k, "zq-per-key", "per-key events must decode back")
 			helpers.assert_eq(back._sealed, nil, "the reader returns the ordinary journal form")
+		end)
+	end)
+
+	-- The reader opened version 1 envelopes only: under a vault, the day's typed
+	-- text would have reached the database as unreadable envelopes.
+	helpers.it("(vault-journal) reads back every text a vault sealed, and seals the other text rows", function()
+		with_fixture(function(fixture)
+			fixture.cipher.vault = true
+			local rows = {
+				typing_entry(),
+				{ type = "hotstring", app = "Editor", trigger = "zq-trigger", replacement = "zq-replacement", net_saved_chars = 3 },
+				{ type = "new_trigger_candidate", app = "Editor", word = "zq-word", occurrences = 5 },
+				{ type = "trigger_halflife", app = "Editor", trigger = "zq-old", days_since_use = 30 },
+				{ type = "llm_accepted", app = "Editor", context = "zq-context", all_predictions = { "zq-a", "zq-b" } },
+				{ type = "app_switch", app = "Editor", next_app = "Other" },
+			}
+			for _, row in ipairs(rows) do
+				row.timestamp = "2026-11-06 10:00:00"
+				helpers.assert_true(fixture.rotation.append_log(row), row.type)
+			end
+			helpers.assert_nil(fixture.disk():find("zq-", 1, true), "no text reaches today.log in clear")
+			local items = fixture.rotation.read_new_entries()
+			helpers.assert_eq(#items, #rows)
+			for index, item in ipairs(items) do helpers.assert_eq(item.entry, rows[index], rows[index].type) end
+		end)
+	end)
+
+	helpers.it("(vault-journal) leaves the other rows alone under the version 1 option", function()
+		with_fixture(function(fixture)
+			fixture.rotation.append_log({ type = "hotstring", timestamp = "2026-11-06 10:00:00", app = "Editor",
+				trigger = "zq-trigger", replacement = "zq-replacement" })
+			helpers.assert_true(fixture.disk():find("zq-trigger", 1, true) ~= nil)
 		end)
 	end)
 

@@ -62,7 +62,8 @@ function M.register(helpers)
 		local store = { rows = rows, applied = {}, cursor = options.cursor, order = {}, sets = {} }
 		store.port = {
 			available = function() return options.available ~= false end,
-			count = function() return #rows end,
+			-- The rows are the typed ones unless options.others names another table's
+			count = function(_, name) return #(name == Plan.TABLE and rows or (options.others or {})[name] or {}) end,
 			get_cursor = function() return store.cursor end,
 			clear_rich_text = function(device)
 				store.clears = (store.clears or 0) + 1
@@ -76,20 +77,20 @@ function M.register(helpers)
 				store.sets[#store.sets + 1] = value
 				return true
 			end,
-			fetch = function(_, after, limit)
+			fetch = function(_, after, limit, name)
 				if options.fetch_fails then return nil end
 				local out = {}
-				for _, row in ipairs(rows) do
+				for _, row in ipairs(name == Plan.TABLE and rows or (options.others or {})[name] or {}) do
 					if row.id > after and #out < limit then out[#out + 1] = row end
 				end
 				return out
 			end,
-			apply = function(_, updates)
+			apply = function(_, updates, name)
 				store.order[#store.order + 1] = "apply"
 				if options.apply_fails then return false end
 				for _, update in ipairs(updates) do
 					store.applied[#store.applied + 1] = update
-					for _, row in ipairs(rows) do
+					for _, row in ipairs(name == Plan.TABLE and rows or (options.others or {})[name] or {}) do
 						if row.id == update.id then
 							for _, assignment in ipairs(update.assignments) do row.values[assignment.name] = assignment.value end
 						end
@@ -409,11 +410,56 @@ function M.register(helpers)
 				helpers.assert_eq(store.rows[id].values.events_json, double.seal("[" .. id .. "]"))
 			end
 			helpers.assert_eq(#store.applied, 2, "the sealed row is not written again")
-			helpers.assert_eq(store.cursor, "vault:3")
+			helpers.assert_eq(store.cursor, "vault:events_llm:0", "every table was read to its end")
 			helpers.assert_eq(runner.get_progress().completed, Plan.MODE_VAULT)
 			helpers.assert_true(runner.start(Plan.MODE_VAULT, DEVICE))
 			drain(runner)
 			helpers.assert_eq(double.sealed, 4, "a second pass seals nothing")
+		end)
+
+		helpers.it("(vault-migration) seals the hotstrings, candidates and predictions too, each from its first row", function()
+			local others = {
+				events_hotstring = { { id = 2, values = { trigger = "btw", replacement = "by the way" } } },
+				events_roi = { { id = 1, values = { meta_json = '{"word":"clear"}' } } },
+				events_llm = { { id = 9, values = { context = "clear", prediction = "" } } },
+			}
+			local double = vault_cipher()
+			local store = backend({ { id = 7, values = { text = "clear", events_json = "" } } }, { others = others })
+			local runner = new_runner(store, double)
+			helpers.assert_true(runner.start(Plan.MODE_VAULT, DEVICE))
+			helpers.assert_eq(runner.get_progress().total, 4)
+			drain(runner)
+			helpers.assert_eq(others.events_hotstring[1].values.trigger, double.seal("btw"), "a lower id than the typed rows'")
+			helpers.assert_eq(others.events_hotstring[1].values.replacement, double.seal("by the way"))
+			helpers.assert_eq(others.events_roi[1].values.meta_json, double.seal('{"word":"clear"}'))
+			helpers.assert_eq(others.events_llm[1].values.context, double.seal("clear"))
+			helpers.assert_eq(store.cursor, "vault:events_llm:9")
+
+			-- The version 1 option keeps its scope
+			others.events_hotstring[1].values.trigger = "btw"
+			local plain = backend({}, { others = others })
+			runner = new_runner(plain)
+			runner.start(Plan.MODE_ENCRYPT, DEVICE)
+			drain(runner)
+			helpers.assert_eq(others.events_hotstring[1].values.trigger, "btw")
+		end)
+
+		helpers.it("(vault-migration) resumes in the table where it stopped", function()
+			local others = { events_hotstring = { { id = 1, values = { trigger = "a", replacement = "b" } },
+				{ id = 2, values = { trigger = "c", replacement = "d" } } } }
+			local double = vault_cipher()
+			local store = backend({ { id = 5, values = { text = "clear", events_json = "" } } },
+				{ others = others, cursor = "vault:events_hotstring:1" })
+			local runner = new_runner(store, double)
+			helpers.assert_true(runner.resume(Plan.MODE_VAULT, DEVICE))
+			drain(runner)
+			helpers.assert_eq(store.rows[1].values.text, "clear", "an earlier table is not read again")
+			helpers.assert_eq(others.events_hotstring[1].values.trigger, "a")
+			helpers.assert_eq(others.events_hotstring[2].values.trigger, double.seal("c"))
+			for _, cursor in ipairs({ "vault:devices:1", "vault:events_roi:", "vault:events_roi:1:2" }) do
+				runner = new_runner(backend({}, { cursor = cursor }), double)
+				helpers.assert_eq(runner.start(Plan.MODE_VAULT, DEVICE), false, cursor)
+			end
 		end)
 
 		helpers.it("(vault-migration) keeps a version 1 value this machine cannot open and goes on", function()

@@ -273,3 +273,109 @@ _KLV_CipherV2Body(Root) {
 	AssertFalse(KL_Enc_IsAvailable())
 }
 Test("Metrics vault: the cipher seals version 2 and refuses a tampered or locked value (vault-keyring)", _KLV_CipherV2)
+
+
+
+
+
+; =========================================
+; =========================================
+; ======= 3/ Every text of a ledger =======
+; =========================================
+; =========================================
+
+; One journal entry of each family that holds a text, "zq-" in each of them.
+_KLV_TextEntries() {
+	Base := (Type) => Map("type", Type, "timestamp", "2026-11-07 10:00:00.000", "app", "Editor")
+	Hotstring := Base("hotstring"), Candidate := Base("new_trigger_candidate"), Prediction := Base("llm_accepted")
+	Hotstring["trigger"] := "zq-one", Hotstring["replacement"] := "zq-two", Hotstring["net_saved_chars"] := 42
+	Candidate["word"] := "zq-word", Candidate["occurrences"] := 5
+	Prediction["context"] := "zq-context", Prediction["all_predictions"] := ["zq-a", "zq-b"], Prediction["deletes"] := 42
+	return [Hotstring, Candidate, Prediction]
+}
+
+_KLV_SealsHistory() {
+	_KLV_WithVault(_KLV_SealsHistoryBody)
+}
+_KLV_SealsHistoryBody(Root) {
+	SavedDevice := Keystats.device_id, SavedLiteral := Keystats._device_id_lit
+	Keystats.device_id := "device-a", Keystats._device_id_lit := KL_SqlStr("device-a")
+	try {
+		Clear := ""
+		for Entry in _KLV_TextEntries()
+			Clear .= KL_BuildInserts(Entry)[1] . "`n"
+		AssertTrue(InStr(Clear, "zq-") > 0, "without a vault the rows stay as they were")
+		KL_Vault_Create(&Reason)
+		for Entry in _KLV_TextEntries() {
+			Sql := KL_BuildInserts(Entry)[1]
+			AssertFalse(InStr(Sql, "zq-"), Sql)
+			AssertTrue(InStr(Sql, KL_VAULT_MARKER) > 0)
+		}
+		AssertTrue(InStr(KL_BuildInserts(_KLV_TextEntries()[1])[1], "42") > 0, "the numbers stay in clear")
+		; The rows stored before the vault, one statement at a time
+		loop parse RTrim(Clear, "`n"), "`n" {
+			Converted := KL_Mig_ConvertStatement(A_LoopField, Keystats._device_id_lit, KL_MIG_MODE_VAULT)
+			AssertTrue(Converted["ok"] && Converted["changed"], A_LoopField)
+			AssertFalse(InStr(Converted["sql"], "zq-"))
+			AssertFalse(KL_Mig_ConvertStatement(Converted["sql"], Keystats._device_id_lit, KL_MIG_MODE_VAULT)["changed"],
+				"a sealed row is not sealed again")
+			AssertFalse(KL_Mig_ConvertStatement(A_LoopField, Keystats._device_id_lit, KL_MIG_MODE_ENCRYPT)["changed"],
+				"the version 1 option keeps its scope")
+		}
+		_KL_Vault_Lock("test")
+		AssertThrows(() => KL_BuildInserts(_KLV_TextEntries()[1]), "a locked vault keeps the journal, never a clear row")
+	} finally Keystats.device_id := SavedDevice, Keystats._device_id_lit := SavedLiteral
+}
+Test("Metrics vault: hotstrings, word candidates and predictions are sealed too (vault-history)", _KLV_SealsHistory)
+
+_KLV_SealsJournal() {
+	_KLV_WithVault(_KLV_SealsJournalBody)
+}
+_KLV_SealsJournalBody(Root) {
+	KL_Vault_Create(&Reason)
+	for Entry in _KLV_TextEntries() {
+		Entry["_event_id"] := A_Index
+		Line := KL_JsonEncode(KL_JournalSealEntry(Entry))
+		AssertFalse(InStr(Line, "zq-"), Line)
+		AssertEqual(KL_JsonEncode(Entry), KL_JsonEncode(KL_JournalUnsealEntry(KL_JsonDecode(Line))), "the row comes back whole")
+	}
+}
+Test("Metrics vault: today.log keeps no text in clear (vault-journal)", _KLV_SealsJournal)
+
+_KLV_CollectsCandidates() {
+	_KLV_WithVault(_KLV_CollectsCandidatesBody)
+}
+_KLV_CollectsCandidatesBody(Root) {
+	SavedKnown := KLRoiPrivacy.canonical_known, SavedEncrypt := MetricsFilters.encrypt, SavedBlocked := KLRoiPrivacy.blocked
+	KLRoiPrivacy.canonical_known := true, MetricsFilters.encrypt := 1
+	try {
+		KL_Enc_SetEnabled(true)
+		AssertFalse(KL_Roi_TextPostureOff(), "the version 1 option does not seal these words")
+		KL_Vault_Create(&Reason)
+		AssertTrue(KL_Roi_TextPostureOff(), "a vault does, so they are collected")
+		_KL_Vault_Lock("test")
+		AssertFalse(KL_Roi_TextPostureOff(), "nothing could seal them while it is locked")
+	} finally KLRoiPrivacy.canonical_known := SavedKnown, MetricsFilters.encrypt := SavedEncrypt, KLRoiPrivacy.blocked := SavedBlocked
+}
+Test("Metrics vault: word candidates are collected again under a vault (vault-history)", _KLV_CollectsCandidates)
+
+; The process that builds a dashboard reads the driver's rows and writes nothing.
+_KLV_ReadOnly() {
+	_KLV_WithVault(_KLV_ReadOnlyBody)
+}
+_KLV_ReadOnlyBody(Root) {
+	KL_Vault_Create(&Reason)
+	Sealed := KL_Enc_Encrypt("device", "1", "typed text")
+	FileDelete(Root . "\vault.key")
+	KL_Vault_ResetForTest()
+	_KLV_InitDevice(Root, "device_a")
+	AssertEqual("unlocked", KL_Vault_Load(true), "this device's copy opens the vault")
+	AssertEqual("typed text", KL_Enc_Decrypt(Sealed))
+	AssertFalse(FileExist(Root . "\vault.key"), "the driver alone heals the file")
+	AssertEqual("unlocked", _KLV_AsDevice(Root, "device_a"))
+	AssertTrue(FileExist(Root . "\vault.key"))
+	Body := _DriverFuncBody("KLPF_WorkerMain")
+	AssertTrue(InStr(Body, "KL_Vault_Load(true)") > 0 && InStr(Body, "KL_Vault_Load(true)") < InStr(Body, "KLR_BuildDatabase"),
+		"the dashboard's process opens the vault before it reads a row")
+}
+Test("Metrics vault: the dashboard's process opens it without writing (vault-keyring)", _KLV_ReadOnly)

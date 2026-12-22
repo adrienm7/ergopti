@@ -107,6 +107,8 @@ Once a vault exists, every new value is sealed under a random key instead of the
 
 **Keys.** One random 256-bit folder key seals the ledger. `vault.key`, at the root of the metrics folder, holds it wrapped once under a key derived from the recovery code and once per device under that device's own random key. A device key never enters the folder: DPAPI keeps it on Windows, the login Keychain on macOS, the Secret Service on Linux.
 
+**What it seals.** Every text the ledger holds: the typed rows, the hotstrings used and offered, the words that could become hotstrings, and the predictions with their context. The version 1 option seals the typed rows only, and collects neither words nor hotstring use while it is on; under a vault they are sealed in the day's journal and in the database, so they are collected again. The list is `SEALED_TABLES` in `packages/services/metrics/src/common/privacy/text_migration_core.lua`, and `KL_MIG_TABLES` on Windows. A reader opens a value with the driver's cipher, `cipher.decrypt` or `KL_Enc_Decrypt`, which gives a clear value back as it is: there is one way to read these rows, sealed or not. On Windows the dashboard is built by a process of its own, which opens the vault to read and never writes it.
+
 **What it protects.**
 
 - A stolen disk, a leaked backup, a synced folder read by its host: without a device's secure store or the recovery code, the values are unreadable. Knowing the machine identifier no longer helps, unlike with version 1.
@@ -116,7 +118,7 @@ Once a vault exists, every new value is sealed under a random key instead of the
 **What it does not protect.**
 
 - Anything that runs as the user while the driver runs. Such a process can ask the same secure store, or read the driver's memory.
-- Statistics that stay in clear on purpose: n-grams, counters, WPM, scancodes, application names, times.
+- Statistics that stay in clear on purpose: n-grams, counters, WPM, scancodes, application names, window titles, times.
 - The place of a value. The HMAC does not cover the row id, so someone who can write to the folder can delete rows, bring back an older file, or swap two sealed values. They cannot read or forge one.
 - A leaked recovery code combined with the `vault.key` of that time. Showing a new code retires the previous one in the current file; the folder key itself stays the same.
 

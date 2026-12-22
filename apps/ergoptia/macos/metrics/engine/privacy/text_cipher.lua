@@ -151,9 +151,12 @@ end
 -- Requested posture is independent of key readiness and starts unknown.
 local _requested_enabled = nil
 
---- Admits textual ROI only when the requested and active postures are both known off.
+--- Admits textual ROI when an open vault will seal it, or when the requested and
+--- active postures are both known off: the version 1 option does not seal it.
 --- @return boolean
 function M.roi_text_enabled()
+	local vault = Cipher.vault_state()
+	if vault ~= "absent" then return vault == "unlocked" end
 	if _requested_enabled ~= false or Cipher.is_enabled() ~= false then return false end
 	local preferences = package.loaded["settings.engine.preferences.preferences"]
 	if type(preferences) ~= "table" or type(preferences.roi_encryption_requested) ~= "function" then return false end

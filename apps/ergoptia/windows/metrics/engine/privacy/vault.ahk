@@ -642,8 +642,10 @@ _KL_Vault_KeepFormer(File, Key, Copy, Wrapping, &Changed, &Reason) {
 
 ; Reads the vault file, opens it with this device's key when it can and heals what
 ; a sync lost from this device's copy.
+; @param ReadOnly {Boolean} True in the process that builds a dashboard: it opens
+;   the vault to read rows and writes no file, the driver being their one owner.
 ; @return {String} "absent", "locked" or "unlocked" (KL_VAULT_LockedReason says why).
-KL_Vault_Load() {
+KL_Vault_Load(ReadOnly := false) {
 	if KL_VAULT_FilePath == ""
 		throw Error("KL_Vault_Load: call KL_Vault_Init first")
 	File := _KL_Vault_CurrentFile(&Reason, &Healed)
@@ -670,6 +672,8 @@ KL_Vault_Load() {
 	if !Kept
 		LoggerWarn("Keystats", "The former vault of this device could not be carried over ({1}).", Reason)
 	_KL_Vault_Unlock(Key, File)
+	if ReadOnly
+		return KL_VAULT_State
 	if Healed || Changed {
 		if _KL_Vault_Publish(File, &Reason)
 			LoggerWarn("Keystats", "The vault file had lost entries of this device; they were restored from its copy.")

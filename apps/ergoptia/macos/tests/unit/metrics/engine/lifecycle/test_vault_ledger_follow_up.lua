@@ -38,11 +38,12 @@ local function with_mac(scenario)
 			package.loaded["core.events.timer_scheduler"] = {
 				after = function(_, fn) mac.queue[#mac.queue + 1] = fn return { fn = fn }, true end,
 				cancel = function() mac.queue = {} return true end,
+				now_ns = function() return hs.timer.absoluteTime() end,
 			}
 			package.loaded["metrics.engine.journal.sqlite_writer"] = {
 				get_db = function() return {} end, get_device_id = function() return DEVICE end,
-				count_typing_rows = function() return 0 end, fetch_typing_batch = function() return {} end,
-				apply_typing_updates = function() return true end, clear_rich_text = function() return true end,
+				count_sealed_rows = function() return 0 end, fetch_sealed_batch = function() return {} end,
+				apply_sealed_updates = function() return true end, clear_rich_text = function() return true end,
 				get_meta = function(key) return mac.meta[key] end,
 				set_meta = function(key, value) mac.meta[key] = value return true end,
 			}

@@ -67,6 +67,16 @@ local function insert(writer, device, count)
 	assert(writer.insert_typing_events(device, events), "the clear rows are stored")
 end
 
+--- Stores one row of every other family that holds text.
+local function insert_history(writer, device)
+	assert(writer.insert_hotstring_events(device, { { app = "editor", kind = "fired", trigger = SECRET, replacement = SECRET,
+		h_type = "static", net_saved_chars = 3 } }))
+	assert(writer.insert_llm_events(device, { { app = "editor", kind = "accepted", context = SECRET, prediction = SECRET,
+		predictions = { SECRET }, deleted_text = SECRET, deletes = 2 } }))
+	assert(writer.exec_sql("INSERT INTO events_roi(device_id, id, ts, date, kind, app, meta_json) VALUES ('" .. device
+		.. "', 900, '2026-12-22 10:00:00.000', '2026-12-22', 'new_trigger_candidate', 'editor', '{\"word\":\"" .. SECRET .. "\"}');"))
+end
+
 local function settle(keystats)
 	for _ = 1, 40 do
 		keystats.pump_migration()
@@ -80,6 +90,7 @@ helpers.describe("metrics vault migration (Linux)", function()
 			local keystats, writer, vault = start()
 			local device = keystats.ledger_status().device_id
 			insert(writer, device, 5)
+			insert_history(writer, device)
 			settle(keystats)
 			local ledger = folder .. "/metrics/by_device/" .. device .. "/data.sql"
 			helpers.assert_true(read(ledger):find(SECRET, 1, true) ~= nil, "the ledger held them in clear")
@@ -94,6 +105,18 @@ helpers.describe("metrics vault migration (Linux)", function()
 			for index, row in ipairs(rows) do
 				helpers.assert_eq(require("metrics.engine.privacy.text_cipher").decrypt(row), SECRET .. " " .. index)
 			end
+			local decrypt = require("metrics.engine.privacy.text_cipher").decrypt
+			helpers.assert_eq(decrypt(writer.query_rows("SELECT trigger FROM events_hotstring;")[1]), SECRET)
+			helpers.assert_eq(decrypt(writer.query_rows("SELECT context FROM events_llm;")[1]), SECRET)
+			helpers.assert_eq(decrypt(writer.query_rows("SELECT meta_json FROM events_roi;")[1]), '{"word":"' .. SECRET .. '"}')
+			helpers.assert_eq(writer.query_rows("SELECT h.net_saved_chars, l.deletes FROM events_hotstring AS h, events_llm AS l;")[1], "3|2",
+				"the numbers stay in clear")
+			-- What is written from now on is sealed as it comes
+			assert(writer.insert_hotstring_events(device, { { app = "editor", kind = "fired", trigger = SECRET, replacement = "x" } }))
+			assert(writer.insert_llm_events(device, { { app = "editor", kind = "suggested", prediction = SECRET } }))
+			settle(keystats)
+			helpers.assert_nil(read(ledger):find(SECRET, 1, true))
+			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true))
 		end)
 	end)
 
@@ -125,6 +148,34 @@ helpers.describe("metrics vault migration (Linux)", function()
 			assert(vault.keyring().create())
 			settle((start()))
 			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true))
+		end)
+	end)
+
+	helpers.it("(vault-migration) goes on in the table where the daemon stopped", function()
+		with_folder(function(start, folder)
+			local keystats, writer, vault = start()
+			local device = keystats.ledger_status().device_id
+			insert(writer, device, 2)
+			insert_history(writer, device)
+			assert(vault.keyring().create())
+			assert(keystats.migrate_stored_text())
+			keystats.pump_migration()
+			keystats.pump_migration()
+			local cursor = writer.get_meta(require("metrics.engine.privacy.text_migration_runner").CURSOR_META_KEY)
+			helpers.assert_true(cursor:find("^vault:events_%l+:%d+$") ~= nil, cursor)
+			settle((start()))
+			helpers.assert_nil(read(folder .. "/metrics.sqlite"):find(SECRET, 1, true))
+		end)
+	end)
+
+	helpers.it("(vault-migration) collects word candidates again once a vault seals them", function()
+		with_folder(function(start)
+			local _, _, vault = start()
+			local Policy = require("metrics.engine.privacy.roi_policy")
+			helpers.assert_eq(Policy.text_enabled(true), false, "the version 1 option does not seal them")
+			assert(vault.keyring().create())
+			helpers.assert_eq(Policy.text_enabled(true), true)
+			helpers.assert_eq(Policy.text_enabled(false), true)
 		end)
 	end)
 
