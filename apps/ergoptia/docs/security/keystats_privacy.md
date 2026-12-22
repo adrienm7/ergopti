@@ -103,7 +103,7 @@ The key is derived from this machine's stable identifier — the hardware UUID o
 
 ### 3.1 The metrics vault (version 2)
 
-Once a vault exists, every new value is sealed under a random key instead of the machine identifier. The code is `packages/services/metrics/src/common/privacy/vault_codec.lua` and `vault_keyring.lua`, mirrored by `windows/metrics/engine/privacy/vault.ahk`.
+Once a vault exists, every new value is sealed under a random key instead of the machine identifier. The code is `packages/services/metrics/src/common/privacy/vault_codec.lua` and `vault_keyring.lua`, mirrored by `packages/services/metrics/src/windows/engine/privacy/vault.ahk`.
 
 **Keys.** One random 256-bit folder key seals the ledger. `vault.key`, at the root of the metrics folder, holds it wrapped once under a key derived from the recovery code and once per device under that device's own random key. A device key never enters the folder: DPAPI keeps it on Windows, the login Keychain on macOS, the Secret Service on Linux.
 
@@ -134,7 +134,7 @@ Once a vault exists, every new value is sealed under a random key instead of the
 
 ### 3.2 The transfer file and the copies
 
-Both need an open vault, and both are refused while a stored row still waits to be sealed. The code is `packages/services/metrics/src/common/transfer/`, mirrored by `windows/metrics/engine/transfer/`.
+Both need an open vault, and both are refused while a stored row still waits to be sealed. The code is `packages/services/metrics/src/common/transfer/`, mirrored by `packages/services/metrics/src/windows/engine/transfer/`.
 
 **« Transférer mes statistiques vers un nouvel ordinateur… »** writes one file. Its header is the vault file without its device lines, so the recovery code of that moment opens it, and a code shown later does not. The ledgers and the names of the computers are archived, compressed, then encrypted under a random 256-bit password used once. The password, the size and the SHA-256 of the encrypted archive are sealed in the header, whose HMAC therefore covers the whole file: a changed or cut file is refused before anything is decrypted or written. The import never replaces the statistics of a computer that is already there.
 

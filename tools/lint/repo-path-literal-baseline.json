@@ -2,10 +2,10 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2236,
-		"total": 10724,
+		"total": 10723,
 		"slash": 9122,
 		"hop": 979,
-		"piecewise": 584,
+		"piecewise": 583,
 		"backslash": 39
 	},
 	"files": {
@@ -1168,12 +1168,6 @@
 		"apps/ergoptia/macos/menu/ui/transactions/global_scope.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/macos/metrics/engine/journal/log_manager.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/journal/sqlite_writer.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/macos/metrics/ui/menu/metrics.lua": {
 			"slash": 1
 		},
@@ -1681,15 +1675,6 @@
 		},
 		"apps/ergoptia/windows/menu/ui/builder/tray_shortcut_hint.ahk": {
 			"hop": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/privacy/text_cipher.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/reader/db.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/view/ui.ahk": {
-			"slash": 1
 		},
 		"apps/ergoptia/windows/platform/focus/window_info.ahk": {
 			"slash": 1
@@ -2533,7 +2518,22 @@
 		"packages/services/metrics/src/common/perf/hotpath_segments.lua": {
 			"slash": 2
 		},
+		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/src/macos/engine/journal/sqlite_writer.lua": {
+			"slash": 1
+		},
 		"packages/services/metrics/src/web/metrics_chart_values.js": {
+			"slash": 1
+		},
+		"packages/services/metrics/src/windows/engine/privacy/text_cipher.ahk": {
+			"slash": 1
+		},
+		"packages/services/metrics/src/windows/engine/reader/db.ahk": {
+			"slash": 1
+		},
+		"packages/services/metrics/src/windows/engine/view/ui.ahk": {
 			"slash": 1
 		},
 		"packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json": {
@@ -5787,7 +5787,7 @@
 			"slash": 7
 		},
 		"tools/test/test-layout-formats.cjs": {
-			"piecewise": 4,
+			"piecewise": 3,
 			"slash": 5
 		},
 		"tools/test/test-layout-manager-page.cjs": {

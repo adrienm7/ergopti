@@ -4,7 +4,7 @@
 
 Status: proposed on 2026-11-14 by worker L of the Linux performance pass;
 chosen by the maintainer and implemented on 2026-11-21
-(`linux/metrics/engine/journal/sqlite_child.lua`, contract and measure in
+(`packages/services/metrics/src/linux/engine/journal/sqlite_child.lua`, contract and measure in
 docs/memory/maintainer-decisions.md). Two choices go beyond the text below:
 standard input is a socket, so a write to a dead child is EPIPE rather than a
 SIGPIPE that would end the daemon, and each script is followed by `BEGIN;`,

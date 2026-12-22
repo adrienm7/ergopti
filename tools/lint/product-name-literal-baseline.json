@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2533,
-		"total": 14901,
-		"app": 14250,
+		"files": 2532,
+		"total": 14898,
+		"app": 14247,
 		"reverse_dns": 226,
 		"lab": 425
 	},
@@ -708,15 +708,6 @@
 		},
 		"apps/ergoptia/linux/menu/ui/ergopti_studio.lua": {
 			"lab": 5
-		},
-		"apps/ergoptia/linux/metrics/engine/keystats.lua": {
-			"lab": 4
-		},
-		"apps/ergoptia/linux/metrics/engine/reader/sqlite_reader.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/studio_snapshot.lua": {
-			"lab": 4
 		},
 		"apps/ergoptia/linux/metrics/ui/wpm/tray_readout.lua": {
 			"app": 2
@@ -1711,19 +1702,6 @@
 		},
 		"apps/ergoptia/macos/menu/ui/init.lua": {
 			"app": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/journal/log_manager.lua": {
-			"app": 1,
-			"lab": 3
-		},
-		"apps/ergoptia/macos/metrics/engine/journal/sqlite_writer.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/reader/sqlite_reader.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/studio_snapshot.lua": {
-			"lab": 2
 		},
 		"apps/ergoptia/macos/metrics/ui/metrics_typing/init.lua": {
 			"lab": 1
@@ -2818,31 +2796,6 @@
 		},
 		"apps/ergoptia/windows/menu/ui/tray_menu.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/capture/hook.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/capture/sensors.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/journal/maintenance.ahk": {
-			"lab": 4
-		},
-		"apps/ergoptia/windows/metrics/engine/journal/prefetch.ahk": {
-			"app": 1,
-			"lab": 7
-		},
-		"apps/ergoptia/windows/metrics/engine/reader/db.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/reader/ngrams.ahk": {
-			"lab": 15
-		},
-		"apps/ergoptia/windows/metrics/engine/view/ui.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/view/webview.ahk": {
-			"lab": 2
 		},
 		"apps/ergoptia/windows/metrics/ui/wpm/tray_readout.ahk": {
 			"app": 1
@@ -4239,6 +4192,53 @@
 		"packages/services/metrics/src/common/view/studio_ngrams.lua": {
 			"lab": 14
 		},
+		"packages/services/metrics/src/linux/engine/keystats.lua": {
+			"lab": 4
+		},
+		"packages/services/metrics/src/linux/engine/reader/sqlite_reader.lua": {
+			"lab": 1
+		},
+		"packages/services/metrics/src/linux/engine/studio_snapshot.lua": {
+			"lab": 4
+		},
+		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
+			"app": 1,
+			"lab": 3
+		},
+		"packages/services/metrics/src/macos/engine/journal/sqlite_writer.lua": {
+			"app": 1
+		},
+		"packages/services/metrics/src/macos/engine/reader/sqlite_reader.lua": {
+			"lab": 1
+		},
+		"packages/services/metrics/src/macos/engine/studio_snapshot.lua": {
+			"lab": 2
+		},
+		"packages/services/metrics/src/windows/engine/capture/hook.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/src/windows/engine/capture/sensors.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/src/windows/engine/journal/maintenance.ahk": {
+			"lab": 4
+		},
+		"packages/services/metrics/src/windows/engine/journal/prefetch.ahk": {
+			"app": 1,
+			"lab": 7
+		},
+		"packages/services/metrics/src/windows/engine/reader/db.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/src/windows/engine/reader/ngrams.ahk": {
+			"lab": 15
+		},
+		"packages/services/metrics/src/windows/engine/view/ui.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/src/windows/engine/view/webview.ahk": {
+			"lab": 2
+		},
 		"packages/services/metrics/tests/common/unit/studio_ngrams_snapshot_vectors.json": {
 			"lab": 1
 		},
@@ -5360,7 +5360,7 @@
 			"app": 1
 		},
 		"tools/lint/log-vocabulary-free-form-baseline.json": {
-			"app": 15
+			"app": 13
 		},
 		"tools/locale/translate_radio_labels.ps1": {
 			"app": 19
@@ -6481,9 +6481,6 @@
 			"app": 1
 		},
 		"tools/test/test-layout-extension-payload.cjs": {
-			"app": 1
-		},
-		"tools/test/test-layout-formats.cjs": {
 			"app": 1
 		},
 		"tools/test/test-layout-manager-page.cjs": {
