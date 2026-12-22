@@ -58,10 +58,10 @@ dialog, fills it and applies each change; its button shows only when it can.
 			<label><input type="checkbox" {name} {value} />{t(`reading.${name}`)}</label>
 		{/each}
 		<p role="status"></p>
-		<div class="settings-actions">
-			<button class="button" type="submit">{t('reading.close')}</button>
-			<button type="reset">{t('reading.reset')}</button>
-			<a href={resolve(ROUTES.accessibility)}>{t('nav.accessibility')}</a>
-		</div>
+		<menu>
+			<li><button class="button" type="submit">{t('reading.close')}</button></li>
+			<li><button type="reset">{t('reading.reset')}</button></li>
+			<li><a href={resolve(ROUTES.accessibility)}>{t('nav.accessibility')}</a></li>
+		</menu>
 	</form>
 </dialog>
