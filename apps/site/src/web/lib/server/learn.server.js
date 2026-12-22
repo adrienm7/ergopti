@@ -19,6 +19,7 @@
 
 import { Marked } from 'marked';
 import YAML from 'yaml';
+import { resolve as address } from '$app/paths';
 import history from '../../content/data/_history/site_history.json';
 import glossarySet from '../../content/learn/en/glossary-set.json';
 import pages from '../../content/learn/pages.json';
@@ -109,7 +110,7 @@ function render(source) {
 				if (/^https?:/.test(href)) return `<a href="${href}" rel="external">${label}</a>`;
 				if (href.startsWith('#')) return `<a href="${href}">${label}</a>`;
 				const page = resolve(href);
-				return page ? `<a href="${page.href}">${label}</a>` : label;
+				return page ? `<a href="${address(page.href)}">${label}</a>` : label;
 			},
 			table(token) {
 				const cells = (row, tag, scope) =>
