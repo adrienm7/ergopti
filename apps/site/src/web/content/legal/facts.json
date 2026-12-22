@@ -1,6 +1,6 @@
 {
 	"$comment": "What the legal pages name, once for both languages. `email` is null while every contact goes through GitHub and Discord; an address set here appears in the contact list of every page. `reviewed` turns true once the publisher has read and approved every page: until then no build contains them and nothing links to them.",
-	"reviewed": false,
+	"reviewed": true,
 	"publisher": "Adrien MOYAUX",
 	"email": null,
 	"host": {
