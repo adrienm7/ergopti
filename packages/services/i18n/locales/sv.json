@@ -6439,6 +6439,7 @@
 	"layout_analysis.layouts.every": "Markera alla",
 	"layout_analysis.layouts.clear": "Avmarkera alla",
 	"layout_analysis.layouts.letters": "Gå till en bokstav",
+	"layout_analysis.layouts.unavailable": "Layouten {name} kunde inte läsas in. Kontrollera anslutningen och försök igen.",
 	"layout_analysis.layouts.jump": "Layouter som börjar på {letter}",
 	"layout_analysis.layouts.all": "Markera alla visade",
 	"layout_analysis.layouts.none": "Avmarkera alla visade",

@@ -6439,6 +6439,7 @@
 	"layout_analysis.layouts.every": "تحديد كل التخطيطات",
 	"layout_analysis.layouts.clear": "إلغاء تحديد الكل",
 	"layout_analysis.layouts.letters": "الانتقال إلى حرف",
+	"layout_analysis.layouts.unavailable": "تعذّر تحميل التخطيط {name}. تحقّق من الاتصال وأعد المحاولة.",
 	"layout_analysis.layouts.jump": "التخطيطات التي تبدأ بـ {letter}",
 	"layout_analysis.layouts.all": "تحديد كل المعروض",
 	"layout_analysis.layouts.none": "إلغاء تحديد كل المعروض",

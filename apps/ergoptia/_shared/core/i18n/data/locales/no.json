@@ -6439,6 +6439,7 @@
 	"layout_analysis.layouts.every": "Velg alle oppsett",
 	"layout_analysis.layouts.clear": "Fjern alle valg",
 	"layout_analysis.layouts.letters": "Gå til en bokstav",
+	"layout_analysis.layouts.unavailable": "Oppsettet {name} kunne ikke lastes inn. Sjekk tilkoblingen og prøv igjen.",
 	"layout_analysis.layouts.jump": "Oppsett som begynner på {letter}",
 	"layout_analysis.layouts.all": "Velg alle viste",
 	"layout_analysis.layouts.none": "Fjern alle viste",

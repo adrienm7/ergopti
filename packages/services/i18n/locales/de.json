@@ -6439,6 +6439,7 @@
 	"layout_analysis.layouts.every": "Alle auswählen",
 	"layout_analysis.layouts.clear": "Alle abwählen",
 	"layout_analysis.layouts.letters": "Zu einem Buchstaben springen",
+	"layout_analysis.layouts.unavailable": "Das Layout {name} konnte nicht geladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
 	"layout_analysis.layouts.jump": "Layouts mit {letter}",
 	"layout_analysis.layouts.all": "Alle angezeigten auswählen",
 	"layout_analysis.layouts.none": "Alle angezeigten abwählen",

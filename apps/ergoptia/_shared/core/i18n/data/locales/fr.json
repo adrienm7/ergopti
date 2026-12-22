@@ -6439,6 +6439,7 @@
 	"layout_analysis.layouts.every": "Tout cocher",
 	"layout_analysis.layouts.clear": "Tout décocher",
 	"layout_analysis.layouts.letters": "Aller à une lettre",
+	"layout_analysis.layouts.unavailable": "La disposition {name} n’a pas pu être chargée. Vérifier la connexion puis réessayer.",
 	"layout_analysis.layouts.jump": "Dispositions commençant par {letter}",
 	"layout_analysis.layouts.all": "Cocher les affichées",
 	"layout_analysis.layouts.none": "Décocher les affichées",

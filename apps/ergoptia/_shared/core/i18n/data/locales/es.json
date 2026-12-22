@@ -6439,6 +6439,7 @@
 	"layout_analysis.layouts.every": "Marcar todas",
 	"layout_analysis.layouts.clear": "Desmarcar todas",
 	"layout_analysis.layouts.letters": "Ir a una letra",
+	"layout_analysis.layouts.unavailable": "No se pudo cargar la distribución {name}. Comprueba la conexión e inténtalo de nuevo.",
 	"layout_analysis.layouts.jump": "Distribuciones que empiezan por {letter}",
 	"layout_analysis.layouts.all": "Marcar todas las mostradas",
 	"layout_analysis.layouts.none": "Desmarcar todas las mostradas",

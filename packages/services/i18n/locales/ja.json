@@ -6439,6 +6439,7 @@
 	"layout_analysis.layouts.every": "すべて選択",
 	"layout_analysis.layouts.clear": "すべて解除",
 	"layout_analysis.layouts.letters": "頭文字へ移動",
+	"layout_analysis.layouts.unavailable": "レイアウト {name} を読み込めませんでした。接続を確認して再試行してください。",
 	"layout_analysis.layouts.jump": "{letter} で始まる配列",
 	"layout_analysis.layouts.all": "表示中をすべて選択",
 	"layout_analysis.layouts.none": "表示中の選択をすべて解除",

@@ -6439,6 +6439,7 @@
 	"layout_analysis.layouts.every": "Tick every layout",
 	"layout_analysis.layouts.clear": "Untick every layout",
 	"layout_analysis.layouts.letters": "Jump to a letter",
+	"layout_analysis.layouts.unavailable": "The layout {name} could not be loaded. Check the connection and try again.",
 	"layout_analysis.layouts.jump": "Layouts starting with {letter}",
 	"layout_analysis.layouts.all": "Select all shown",
 	"layout_analysis.layouts.none": "Deselect all shown",
