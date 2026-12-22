@@ -7,7 +7,8 @@
 - Added the ledger row format 2 (`catalog/common/ledger_rows.json`,
   `src/common/journal/row_format.lua`): one rule cuts the typing ledger into
   rows on Windows, macOS and Linux, and each keystroke keeps only the metadata
-  a reader uses.
+  a reader uses. A row is dated by its first keystroke and never holds keys of
+  two local days.
 - Added the pure codec of the metrics vault (`src/common/privacy/vault_codec.lua`):
   the version 2 envelope that names its key and carries an HMAC, key ids, and
   the recovery code. No driver writes version 2 envelopes yet.

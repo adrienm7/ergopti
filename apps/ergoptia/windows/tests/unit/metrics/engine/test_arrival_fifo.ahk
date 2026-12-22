@@ -22,7 +22,7 @@ _KLF_WithState(Body) {
 	Owners := [Keystats, KLHook, KLWatch, KLPasswordCache, MetricsFocusCache, MetricsFilters]
 	Fields := [["initialized", "_shutting_down", "lifecycle_generation", "buffer_events", "buffer_text",
 		"synth_owners", "synth_active", "synth_type", "synth_private", "health_privacy_hits", "scalar_fragment", "scalar_history", "scalar_epoch",
-		"_retry_snapshots", "row_activity_tick"],
+		"_retry_snapshots", "row_activity_tick", "row_opened_at"],
 		["last_tick", "last_vk", "last_sc", "last_hint_lifecycle", "capture_queue", "capture_owner", "capture_generation", "capture_stopping", "control_char_echo", "context_transition", "context_stop", "context_observations", "context_observation_head"],
 		["is_session_active", "session_started_at", "session_generation", "last_authorized_tick", "is_idle", "idle_started_at", "idle_generation",
 		"privacy_interrupted", "privacy_started_at", "session_close", "session_close_draining", "idle_close", "system_events", "system_failure_reported"],
@@ -47,6 +47,7 @@ _KLF_WithState(Body) {
 		Keystats.buffer_events := []
 		Keystats.buffer_text := ""
 		Keystats._retry_snapshots := []
+		Keystats.row_opened_at := ""
 		Keystats.synth_owners := []
 		Keystats.synth_active := 0
 		Keystats.synth_type := "none"

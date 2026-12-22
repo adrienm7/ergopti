@@ -1,5 +1,5 @@
 {
-	"_description": "Ledger row segmentation and keystroke metadata vectors. The macOS and Linux suites replay them on _shared/metrics/engine/journal/row_format.lua, the Windows suite on its AHK mirror (windows/metrics/engine/journal/row_format.ahk). A run is either text, one key per character, or one token; gap_ms is the silence before each of its keys and context the typing context. rows lists how many keys each row holds.",
+	"_description": "Ledger row segmentation and keystroke metadata vectors. The macOS and Linux suites replay them on _shared/metrics/engine/journal/row_format.lua, the Windows suite on its AHK mirror (windows/metrics/engine/journal/row_format.ahk). A run is either text, one key per character, or one token; gap_ms is the silence before each of its keys and context the typing context. rows lists how many keys each row holds. In dated, at is the local time of the key and dates the timestamp of each row.",
 	"format_version": 2,
 	"segment": [
 		{
@@ -251,6 +251,108 @@
 				}
 			],
 			"rows": [60, 60, 60, 60, 60, 60, 60, 60]
+		}
+	],
+	"dated": [
+		{
+			"name": "a row typed just before midnight stays on its day, however late it is written",
+			"runs": [
+				{
+					"token": "a",
+					"gap_ms": 0,
+					"context": "A",
+					"at": "2026-12-21 23:59:57.900"
+				},
+				{
+					"token": "b",
+					"gap_ms": 200,
+					"context": "A",
+					"at": "2026-12-21 23:59:58.100"
+				}
+			],
+			"rows": [2],
+			"dates": ["2026-12-21 23:59:57.900"]
+		},
+		{
+			"name": "a key of the next day opens a new row",
+			"runs": [
+				{
+					"token": "a",
+					"gap_ms": 0,
+					"context": "A",
+					"at": "2026-12-21 23:59:59.800"
+				},
+				{
+					"token": "b",
+					"gap_ms": 150,
+					"context": "A",
+					"at": "2026-12-21 23:59:59.950"
+				},
+				{
+					"token": "c",
+					"gap_ms": 150,
+					"context": "A",
+					"at": "2026-12-22 00:00:00.100"
+				},
+				{
+					"token": "d",
+					"gap_ms": 150,
+					"context": "A",
+					"at": "2026-12-22 00:00:00.250"
+				}
+			],
+			"rows": [2, 2],
+			"dates": ["2026-12-21 23:59:59.800", "2026-12-22 00:00:00.100"]
+		},
+		{
+			"name": "a row is dated by its first key, not by the marker that closes it",
+			"runs": [
+				{
+					"token": "a",
+					"gap_ms": 0,
+					"context": "A",
+					"at": "2026-12-21 14:00:00.000"
+				},
+				{
+					"token": "b",
+					"gap_ms": 4000,
+					"context": "A",
+					"at": "2026-12-21 14:00:04.000"
+				},
+				{
+					"token": "[ENTER]",
+					"gap_ms": 4000,
+					"context": "A",
+					"at": "2026-12-21 14:00:08.000"
+				},
+				{
+					"token": "c",
+					"gap_ms": 100,
+					"context": "A",
+					"at": "2026-12-21 14:00:08.100"
+				}
+			],
+			"rows": [3, 1],
+			"dates": ["2026-12-21 14:00:00.000", "2026-12-21 14:00:08.100"]
+		},
+		{
+			"name": "a clock set back to the day before opens a new row",
+			"runs": [
+				{
+					"token": "a",
+					"gap_ms": 0,
+					"context": "A",
+					"at": "2026-12-22 00:00:01.000"
+				},
+				{
+					"token": "b",
+					"gap_ms": 100,
+					"context": "A",
+					"at": "2026-12-21 23:00:01.100"
+				}
+			],
+			"rows": [1, 1],
+			"dates": ["2026-12-22 00:00:01.000", "2026-12-21 23:00:01.100"]
 		}
 	],
 	"tokens": [

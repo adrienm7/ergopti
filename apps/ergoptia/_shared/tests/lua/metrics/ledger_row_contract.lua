@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Replays _shared/tests/corpus/keystats/ledger_row_vectors.json on the shared
 --- Lua rule, for both Lua drivers; the Windows suite replays the same file on
---- its AHK mirror. Holds the segmentation, the control-token spelling, the
+--- its AHK mirror. Holds the segmentation, the rows' dates, the control-token spelling, the
 --- compact keystroke metadata and the bytes a keystroke costs in events_json.
 --- ==============================================================================
 
@@ -16,13 +16,13 @@ local utf8_lib = (type(utf8) == "table" and utf8.codes and utf8.char) and utf8
 	or require("core.lifecycle.engine.compat.utf8")
 
 --- Expands the corpus runs into the keys the rule reads.
---- @param runs table Array of { text|token, gap_ms, context }.
+--- @param runs table Array of { text|token, gap_ms, context, at }.
 --- @return table keys Array of { token, gap_ms, context }.
 local function expand(runs)
 	local keys = {}
 	for _, run in ipairs(runs) do
 		if run.token then
-			keys[#keys + 1] = { token = run.token, gap_ms = run.gap_ms, context = run.context }
+			keys[#keys + 1] = { token = run.token, gap_ms = run.gap_ms, context = run.context, at = run.at }
 		else
 			for _, code in utf8_lib.codes(run.text) do
 				keys[#keys + 1] = { token = utf8_lib.char(code), gap_ms = run.gap_ms, context = run.context }
@@ -54,8 +54,16 @@ function M.register(helpers, env)
 
 		helpers.it("cuts every corpus sequence into its rows", function()
 			for _, vector in ipairs(vectors.segment) do
-				helpers.assert_eq(table.concat(RowFormat.segment(expand(vector.runs)), ","),
+				helpers.assert_eq(table.concat((RowFormat.segment(expand(vector.runs))), ","),
 					table.concat(vector.rows, ","), vector.name)
+			end
+		end)
+
+		helpers.it("dates every row by its first key and cuts it at midnight", function()
+			for _, vector in ipairs(vectors.dated) do
+				local sizes, dates = RowFormat.segment(expand(vector.runs))
+				helpers.assert_eq(table.concat(sizes, ","), table.concat(vector.rows, ","), vector.name)
+				helpers.assert_eq(table.concat(dates, ","), table.concat(vector.dates, ","), vector.name)
 			end
 		end)
 

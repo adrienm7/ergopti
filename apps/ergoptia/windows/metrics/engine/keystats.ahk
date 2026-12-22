@@ -119,6 +119,10 @@ class Keystats {
 	; holds only pointer activity); 0 while no row is open. The flush tick
 	; publishes the open row once it is idle for the shared row rule's cut.
 	static row_activity_tick := 0
+	; Timestamp of the open row's first keystroke, or of its opening when it
+	; holds only pointer activity; "" while no row is open. It dates the row,
+	; whenever it is written (the shared row rule).
+	static row_opened_at := ""
 	; Serialises detached typing snapshots without holding Critical across focus
 	; classification or queue publication. A re-entrant fire must retry later;
 	; otherwise two rejected snapshots can restore in reverse screen order.
@@ -772,6 +776,7 @@ _KL_PublishBufferSnapshot(Snapshot, AttemptFlushTick, PublishGuard := unset, Pre
 	entry := Map(
 		"_event_id", Snapshot.EventId,
 		"type", "typing",
+		"timestamp", Snapshot.OpenedAt,
 		"text", Snapshot.Text,
 		"rich_text", "",
 		"app", Snapshot.App,
