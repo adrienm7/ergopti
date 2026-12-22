@@ -26,6 +26,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { rel } = require('#paths');
 const { redChecksFromJournals } = require('./lib/change-verdict.cjs');
+const { LIMIT, concurrentChecks } = require('./lib/concurrent-checks.cjs');
 const {
 	ADDRESS_VARIABLE,
 	acquireSlot,
@@ -206,7 +207,41 @@ function plantedFaults() {
 	assert.equal(green.status, 0, `green checks pass together:\n${green.output}`);
 }
 
+/** Side-by-side checks lose no failure and wait for every case. */
+async function sideBySide() {
+	const lines = [];
+	const { check, settled } = concurrentChecks((line) => lines.push(line));
+	let running = 0;
+	let peak = 0;
+	let ended = 0;
+	const wait = async (fails) => {
+		peak = Math.max(peak, ++running);
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		running--;
+		ended++;
+		if (fails) throw new Error(fails);
+	};
+	check('synchronous', () => lines.push('ran at once'));
+	assert.deepEqual(lines, ['ran at once', 'PASS synchronous']);
+	assert.throws(() => check('throws', () => assert.fail('planted')), /planted/);
+	for (let index = 0; index < 10; index++)
+		check(`case ${index}`, async () => wait(index % 4 === 1 ? `planted ${index}` : null));
+	await assert.rejects(settled(), (error) => {
+		assert.equal(error.errors.length, 3, 'every failure is reported');
+		for (const index of [1, 5, 9])
+			assert.match(error.message, new RegExp(`case ${index}: .*planted`));
+		return true;
+	});
+	assert.equal(ended, 10, 'a failure never abandons the other cases');
+	assert.equal(peak, LIMIT, 'at most LIMIT cases run together');
+	const green = concurrentChecks(() => {});
+	green.check('one', async () => wait(null));
+	green.check('two', () => {});
+	assert.equal(await green.settled(), 2);
+}
+
 slots()
+	.then(sideBySide)
 	.then(plantedFaults)
 	.then(
 		() =>
