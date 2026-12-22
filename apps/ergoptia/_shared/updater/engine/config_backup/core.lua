@@ -1,4 +1,4 @@
---- _shared/updater/engine/config_backup_core.lua
+--- _shared/updater/engine/config_backup/core.lua
 
 --- ==============================================================================
 --- MODULE: Configuration Backup (Shared)
