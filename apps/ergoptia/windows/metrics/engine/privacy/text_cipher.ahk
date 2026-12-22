@@ -166,11 +166,21 @@ _KL_Enc_EnsureKey() {
 ; ==============================================================================
 ; ==============================================================================
 
-; True when a stored value is one of our envelopes.
-KL_Enc_IsEncrypted(value) {
+; Whether a metrics vault exists on this device, open or not (vault.ahk).
+_KL_Enc_VaultPresent() {
+		return KL_VAULT_State != "" && KL_VAULT_State != "absent"
+}
+
+; True when a stored value is a version 1 envelope, under the machine's own key.
+KL_Enc_IsVersion1(value) {
 		if (Type(value) != "String")
 				return false
 		return SubStr(value, 1, StrLen(KL_ENC_MARKER) + 1) = KL_ENC_MARKER . KL_ENC_SEPARATOR
+}
+
+; True when a stored value is an envelope of either version.
+KL_Enc_IsEncrypted(value) {
+		return KL_Enc_IsVersion1(value) || KL_Vault_IsEnvelope(value)
 }
 
 ; Derives the per-row IV hex from (device_id, event_id) — unique by construction,
@@ -198,15 +208,16 @@ KL_Enc_SetEnabled(enabled) {
 		LoggerDebug("Keystats", "At-rest encryption: {1}.", KL_ENC_Enabled ? "on" : "off")
 }
 
-; Whether at-rest encryption is active.
+; Whether at-rest encryption is active: the toggle, or a vault, which stays on
+; whatever the toggle says.
 KL_Enc_IsEnabled() {
-		return KL_ENC_Enabled
+		return KL_ENC_Enabled || _KL_Enc_VaultPresent()
 }
 
 ; Whether a usable key can be derived on this machine. The menu refuses to tick
 ; the box when this is false.
 KL_Enc_IsAvailable() {
-		if (KL_VAULT_State != "" && KL_VAULT_State != "absent")
+		if _KL_Enc_VaultPresent()
 				return KL_VAULT_State == "unlocked"
 		return _KL_Enc_EnsureKey() != ""
 }
@@ -219,14 +230,14 @@ KL_Enc_IsAvailable() {
 ;   when encryption is enabled but impossible — the caller must NOT store the
 ;   plaintext in that case.
 KL_Enc_Encrypt(deviceId, eventId, plaintext) {
-		if (!KL_ENC_Enabled)
+		if !KL_Enc_IsEnabled()
 				return plaintext
 		if (Type(plaintext) != "String" || StrLen(plaintext) = 0)
 				return plaintext
 
 		; Once a metrics vault exists (vault.ahk), only version 2 is written; a
 		; vault locked on this device refuses rather than falling back to v1.
-		if (KL_VAULT_State != "" && KL_VAULT_State != "absent")
+		if _KL_Enc_VaultPresent()
 				return _KL_Enc_EncryptV2(plaintext)
 		key := _KL_Enc_EnsureKey()
 		if (key = "")
@@ -253,7 +264,7 @@ KL_Enc_Encrypt(deviceId, eventId, plaintext) {
 KL_Enc_Decrypt(value) {
 		if (KL_Vault_IsEnvelope(value))
 				return _KL_Enc_DecryptV2(value)
-		if (!KL_Enc_IsEncrypted(value))
+		if (!KL_Enc_IsVersion1(value))
 				return value
 
 		rest   := SubStr(value, StrLen(KL_ENC_MARKER) + StrLen(KL_ENC_SEPARATOR) + 1)
