@@ -22,6 +22,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules, repositoryFiles } = require('../lib/modules.cjs');
 const products = require('../lib/products.cjs');
+const { mountFiles } = require('../build/build-module-mounts.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const template = require('../lib/module-template.cjs');
 
@@ -38,6 +39,7 @@ const SLUG_TEMPLATE = '{app.slug}';
 function breaches() {
 	const files = repositoryFiles();
 	const outputs = new Set(allOutputs());
+	const mounted = new Set(mountFiles().map(({ source }) => source));
 	const read = (file) => fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
 	const modules = loadModules();
 	const found = { purity: [], parity: [], entry: [], generated: [] };
@@ -56,7 +58,7 @@ function breaches() {
 			);
 		add('purity', template.purity(module, own, read));
 		add('parity', template.parity(module, own));
-		add('entry', template.entry(module, own));
+		add('entry', template.entry(module, own, mounted));
 		add('generated', template.generated(own, outputs));
 	}
 	return found;
@@ -116,8 +118,18 @@ function selfTest() {
 		['m/src/linux', 'm/src/web'],
 		'a supported platform with nothing to run'
 	);
-	assert.deepEqual(template.entry(module, [...sound, 'm/src/linux/data/table.json']), []);
-	assert.deepEqual(keys(template.entry(module, ['m/src/linux/engine/index.lua'])), ['m/src/linux']);
+	assert.deepEqual(
+		template.entry(module, [...sound, 'm/src/linux/data/table.json'], new Set()),
+		[]
+	);
+	const engine = ['m/src/linux/engine/index.lua', 'm/src/linux/engine/core.lua'];
+	assert.deepEqual(keys(template.entry(module, engine, new Set())), ['m/src/linux']);
+	assert.deepEqual(template.entry(module, engine, new Set(engine)), [], 'served by a mount');
+	assert.deepEqual(
+		keys(template.entry(module, engine, new Set(engine.slice(1)))),
+		['m/src/linux'],
+		'one file outside the mount'
+	);
 	const outputs = new Set(['m/_generated/t.lua', 'm/src/web/_generated/u.js', 'm/src/web/v.js']);
 	assert.deepEqual(keys(template.generated([...sound, 'm/src/web/_generated/u.js'], outputs)), []);
 	assert.deepEqual(

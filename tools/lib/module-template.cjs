@@ -15,7 +15,8 @@
  * 2. parity: a platform that module.json excuses with a reason has no folder
  *    of code, and a supported one has code or data to run.
  * 3. entry: each code folder has an index file, the one
- *    file another module may name.
+ *    file another module may name. A folder a module mount serves needs none
+ *    yet: its readers name each file at the old path until the mount goes.
  * 4. generated: every generated file sits in a _generated/ folder, which
  *    holds nothing a generator does not write.
  * ==============================================================================
@@ -134,15 +135,17 @@ function parity({ dir, platforms }, files) {
 }
 
 /**
- * Source folders that hold code and no index file.
+ * Source folders that hold code no mount serves, and no index file.
  * @param {{dir: string}} module The module.
  * @param {string[]} files Its own files.
+ * @param {Set<string>} mounted Every file a module mount copies.
  * @returns {{key: string, detail: string}[]} The breaches.
  */
-function entry({ dir }, files) {
+function entry({ dir }, files, mounted) {
+	const read = (file) => CODE_FILE.test(file) && !mounted.has(file);
 	return [COMMON, ...PLATFORMS]
 		.map((side) => `${dir}/${SRC}/${side}`)
-		.filter((folder) => files.some((f) => f.startsWith(`${folder}/`) && CODE_FILE.test(f)))
+		.filter((folder) => files.some((f) => f.startsWith(`${folder}/`) && read(f)))
 		.filter((folder) => !files.some((f) => f.startsWith(`${folder}/index.`)))
 		.map((folder) => ({ key: folder, detail: 'no index file' }));
 }
