@@ -330,12 +330,19 @@ local function compile(text, environment)
 	return assert(load(text, "actual-menu-wiring", "t", environment))
 end
 
+--- Main's own require, without the login-startup helper the tray section starts.
+local function require_without_helper(name)
+	if name == "onboarding.ui.menu_start_at_login" then return { watch = function() end } end
+	return require(name)
+end
+
 helpers.describe("menu rebuild: actual Main and tray boundaries", function()
 	helpers.it("publishes the initial Main menu once, on the first turn after physical input, and coalesces callbacks", function()
 		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "rb"))
 		local source = file:read("*a"); file:close()
 		local order, menus, stopped, checkpoints = {}, {}, false, 0
 		local environment = setmetatable({
+			require = require_without_helper,
 			privacy_owners = { watch = { pump = function() end }, startup_checkpoint = function()
 				checkpoints = checkpoints + 1
 				helpers.assert_eq(table.concat(order, ","), "", "nothing is drawn before the keyboard is captured")
@@ -385,6 +392,7 @@ helpers.describe("menu rebuild: actual Main and tray boundaries", function()
 		local source = assert(file:read("*a")); assert(file:close())
 		local order, menus, requested, retired = {}, {}, false, 0
 		local environment = setmetatable({
+			require = require_without_helper,
 			continued = false,
 			privacy_owners = { finish_startup = function()
 				retired = retired + 1; order[#order + 1] = "retire"
