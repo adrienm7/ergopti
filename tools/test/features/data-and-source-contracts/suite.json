@@ -142,6 +142,7 @@
 		},
 		{
 			"id": "js-0135",
+			"always": true,
 			"ordinal": 147,
 			"name": "AHK v2.0 parse-breakers (v1 quotes / block-body arrows that abort the whole suite)",
 			"cmd": "node",
