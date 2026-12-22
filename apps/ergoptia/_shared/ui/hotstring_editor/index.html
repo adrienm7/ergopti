@@ -8,7 +8,7 @@
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=14" />
+		<link rel="stylesheet" href="style.css?v=15" />
 		<link rel="stylesheet" href="../hotstring_import/wizard.css" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
@@ -158,6 +158,9 @@
 				<p id="confirm-text" class="confirm-text"></p>
 				<footer class="modal-foot">
 					<button class="btn btn-s" id="confirm-cancel" data-i18n="common.cancel"></button>
+					<!-- Other ways out of a conflict (save turned off, turn the other off). -->
+					<button class="btn btn-s" id="confirm-alt-1" type="button" hidden></button>
+					<button class="btn btn-s" id="confirm-alt-2" type="button" hidden></button>
 					<button class="btn btn-p" id="confirm-ok" data-i18n="common.ok"></button>
 				</footer>
 			</section>
@@ -344,6 +347,17 @@
 					<section class="cmd-block" id="cmd-block"></section>
 				</details>
 				<ul class="cbs">
+					<li>
+						<label class="cb-item">
+							<span class="cb-row"
+								><input type="checkbox" id="cb-enabled" checked /><span
+									class="cb-label"
+									data-i18n="editor.hotstrings.cb_enabled"
+								></span
+							></span>
+							<small class="cb-desc" data-i18n="editor.hotstrings.cb_enabled_desc"></small>
+						</label>
+					</li>
 					<li>
 						<label class="cb-item">
 							<span class="cb-row"
@@ -553,10 +567,10 @@
 		<script src="../hotstring_import/wizard.js"></script>
 		<script src="../_generated/terminators.js"></script>
 		<script src="../hotstring_trigger_conflicts.js"></script>
-		<script src="trigger_insight.js?v=1"></script>
+		<script src="trigger_insight.js?v=2"></script>
 		<script src="space_marks.js?v=1"></script>
 		<script src="test_zone.js?v=1"></script>
 		<script src="list_keys.js?v=1"></script>
-		<script src="script.js?v=8"></script>
+		<script src="script.js?v=9"></script>
 	</body>
 </html>

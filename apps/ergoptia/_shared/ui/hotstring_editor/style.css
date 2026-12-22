@@ -1734,3 +1734,15 @@ details.tpl-panel.tpl-disabled summary {
 .list-hint {
 	margin-top: 0.75rem;
 }
+
+/* ======= Turned-off entries ======= */
+
+/* A turned-off row reads as set aside, at full contrast; its « Off » tag says
+   so in words. */
+.entry-row.off .e-out {
+	font-style: italic;
+}
+
+.trig-verdict[data-verdict='off'] {
+	color: var(--sub);
+}

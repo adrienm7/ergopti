@@ -300,6 +300,8 @@ local function build_payload(state, open_mode, parsed, opening)
 						action            = e.action,
 						workflow          = e.workflow,
 						erase_trigger     = ActionEntry.erase_of(e),
+						-- Off when the file says `enabled = false`.
+						enabled           = e.enabled ~= false,
 					}
 				end
 				sections[#sections + 1] = {
@@ -499,6 +501,7 @@ local function save_all(state, data, context)
 						action            = e.action,
 						workflow          = e.workflow,
 						erase_trigger     = e.erase_trigger,
+						enabled           = e.enabled ~= false,
 					}
 				end
 			end

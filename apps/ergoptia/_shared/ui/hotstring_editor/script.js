@@ -288,6 +288,8 @@ function showAlert(msg) {
 }
 
 let _confirmCb = null;
+// The callbacks of the dialog's other buttons, by button id (opts.alternatives).
+let _confirmAlternatives = {};
 
 /**
  * Displays a confirmation dialog requiring user approval before executing an action.
@@ -313,6 +315,18 @@ function showConfirm(msg, fn, opts = {}) {
 	okBtn.style.background = opts.okColor || 'var(--theme-hue-8a1a14)';
 
 	_confirmCb = fn;
+	// Up to two other answers, each a { label, run } (a conflict's « Save turned
+	// off » and « Turn the other off »).
+	_confirmAlternatives = {};
+	['confirm-alt-1', 'confirm-alt-2'].forEach((id, i) => {
+		const alternative = (opts.alternatives || [])[i];
+		const button = document.getElementById(id);
+		button.hidden = !alternative;
+		if (alternative) {
+			button.textContent = alternative.label;
+			_confirmAlternatives[id] = alternative.run;
+		}
+	});
 	openModal('confirm-modal');
 }
 
@@ -1106,13 +1120,14 @@ function rowHtml(si, ei) {
 		tag(e.final_result, 'cb-final', 'editor.hotstrings.tag_final'),
 		tag(e.template === true, 'cb-template', 'editor.hotstrings.tag_template'),
 		tag(e.action, 'e-action', 'editor.hotstrings.tag_action'),
+		tag(e.enabled === false, 'cb-enabled', 'editor.hotstrings.tag_off'),
 		typeof e.priority === 'number'
 			? `<li class="tag on tag-prio" data-f="prio">P${e.priority}</li>`
 			: '',
 		TRIGGER_INSIGHT.badge(e)
 	];
 	return (
-		`<li class="entry-row" onmousedown="onRowMouseDown(event)" onclick="handleRowClick(event,${si},${ei})">` +
+		`<li class="entry-row${e.enabled === false ? ' off' : ''}" onmousedown="onRowMouseDown(event)" onclick="handleRowClick(event,${si},${ei})">` +
 		`<label class="entry-cb-wrap"><input type="checkbox" class="entry-cb" data-si="${si}" data-ei="${ei}" aria-label="${select}" onclick="event.stopPropagation(); updateBulk()" onmousedown="event.stopPropagation()"></label>` +
 		`<div class="e-trig"><button type="button" class="trig-lbl" data-f="trig" aria-keyshortcuts="${LIST_KEYS.SHORTCUTS}" title="${edit}">${dispTrig(e.trigger)}</button></div>` +
 		'<span class="e-arrow" aria-hidden="true">→</span>' +
@@ -1473,6 +1488,7 @@ function resetEntryForm() {
 	document.getElementById('cb-auto').checked = true;
 	document.getElementById('cb-case').checked = false;
 	document.getElementById('cb-final').checked = false;
+	document.getElementById('cb-enabled').checked = true;
 	document.getElementById('e-prio').value = '';
 	document.getElementById('e-action').value = '';
 	document.getElementById('cb-erase').checked = true;
@@ -1515,6 +1531,7 @@ function showEditEntry(si, ei, focusField) {
 	document.getElementById('cb-auto').checked = !!e.auto_expand;
 	document.getElementById('cb-case').checked = !!e.is_case_sensitive;
 	document.getElementById('cb-final').checked = !!e.final_result;
+	document.getElementById('cb-enabled').checked = e.enabled !== false;
 	document.getElementById('e-prio').value = typeof e.priority === 'number' ? e.priority : '';
 	selectActionValue(actionValueOf(e));
 	document.getElementById('cb-erase').checked = e.erase_trigger !== false;
@@ -1611,15 +1628,22 @@ function saveEntry(andNew) {
 	}
 
 	let dupSection = null;
+	let dupEntry = null;
 	D.sections.forEach((s, si2) => {
 		(s.entries || []).forEach((e2, ei2) => {
 			if (dupSection) return;
 			if (edEntry.ei !== null && edEntry.si === si2 && ei2 === edEntry.ei) return;
-			if (e2.trigger === trig) dupSection = s.description || s.name;
+			if (e2.trigger === trig) {
+				dupSection = s.description || s.name;
+				dupEntry = e2;
+			}
 		});
 	});
+	const enabled = document.getElementById('cb-enabled').checked;
 
-	const executeSave = () => {
+	// `how` resolves a conflict: { off: true } saves this entry turned off,
+	// { other } turns that other entry off.
+	const executeSave = (how = {}) => {
 		const entry = {
 			trigger: trig,
 			output: out,
@@ -1633,6 +1657,8 @@ function saveEntry(andNew) {
 			is_case_sensitive_strict: document.getElementById('cb-case').checked
 		};
 		if (asTemplate) entry.template = true;
+		if (!enabled || how.off) entry.enabled = false;
+		if (how.other) how.other.enabled = false;
 		if (rowIdentityMode) {
 			entry.origin_id =
 				edEntry.ei === null
@@ -1676,7 +1702,8 @@ function saveEntry(andNew) {
 		closeModal('entry-modal');
 	};
 
-	if (dupSection) {
+	// A turned-off entry cannot hide or lose to another: no question to ask.
+	if (dupSection && enabled && dupEntry.enabled !== false) {
 		showConfirm(
 			(
 				_t('editor.hotstrings.err_trigger_dup_msg') ||
@@ -1688,10 +1715,17 @@ function saveEntry(andNew) {
 			{
 				okLabel: _t('editor.hotstrings.btn_redefine') || 'Redefine',
 				okColor: ThemeTokens.color('hue-5c3800'),
+				alternatives: [
+					{ label: _t('editor.hotstrings.btn_save_off'), run: () => executeSave({ off: true }) },
+					{
+						label: _t('editor.hotstrings.btn_turn_other_off'),
+						run: () => executeSave({ other: dupEntry })
+					}
+				],
 				isWarning: true
 			}
 		);
-	} else if (!TRIGGER_INSIGHT.confirmShadowed(executeSave)) {
+	} else if (!enabled || !TRIGGER_INSIGHT.confirmShadowed(executeSave)) {
 		executeSave();
 	}
 }
@@ -1822,6 +1856,8 @@ function persist() {
 					is_case_sensitive_strict: !!e.is_case_sensitive_strict
 				};
 				if (e.template === true) o.template = true;
+				// Written only when off: the file keeps the entry, no engine fires it.
+				if (e.enabled === false) o.enabled = false;
 				if (rowIdentityMode && typeof e.origin_id === 'string') o.origin_id = e.origin_id;
 				// Carry an explicit per-hotstring priority through the save.
 				if (typeof e.priority === 'number') o.priority = e.priority;
@@ -2437,6 +2473,15 @@ document.getElementById('confirm-modal').addEventListener('keydown', (e) => {
 // pending `_confirmCb` is set but never fired — delete actions silently no-op.
 document.getElementById('confirm-ok').addEventListener('click', runConfirm);
 document.getElementById('confirm-cancel').addEventListener('click', cancelConfirm);
+['confirm-alt-1', 'confirm-alt-2'].forEach((id) =>
+	document.getElementById(id).addEventListener('click', () => {
+		const run = _confirmAlternatives[id];
+		_confirmCb = null;
+		_confirmAlternatives = {};
+		closeModal('confirm-modal');
+		if (run) run();
+	})
+);
 
 /**
  * Runs the pending confirmation callback (if any) and closes the dialog.
@@ -2446,6 +2491,7 @@ document.getElementById('confirm-cancel').addEventListener('click', cancelConfir
 function runConfirm() {
 	const cb = _confirmCb;
 	_confirmCb = null;
+	_confirmAlternatives = {};
 	closeModal('confirm-modal');
 	if (cb) cb();
 }
@@ -2456,6 +2502,7 @@ function runConfirm() {
  */
 function cancelConfirm() {
 	_confirmCb = null;
+	_confirmAlternatives = {};
 	closeModal('confirm-modal');
 }
 

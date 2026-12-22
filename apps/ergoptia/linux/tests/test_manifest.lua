@@ -702,6 +702,7 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.injector.test_destination",
 	"tests.unit.hotstrings.engine.injector.test_ordinary_injection_destination",
 	"tests.unit.hotstrings.engine.catalogue.test_loader_catalogue",
+	"tests.unit.hotstrings.engine.catalogue.test_loader_turned_off",
 	"tests.unit.hotstrings.engine.catalogue.test_loader_native_discovery",
 	"tests.unit.hotstrings.engine.magic_key.test_magic_key",
 	"tests.unit.hotstrings.engine.magic_key.test_catalogue",

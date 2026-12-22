@@ -294,6 +294,9 @@ local function parse_entry(line, hotstring)
 		final_result      = result.final_result      or false,
 		-- Opt-in output template (packages/features/hotstrings/docs/hotstring-templates.md): absent means false.
 		template          = result.template == true,
+		-- A personal entry the user turned off (`enabled = false`): the file keeps
+		-- it, the editor shows it, the loaders register nothing. Absent means on.
+		enabled           = result.enabled ~= false,
 		-- Individual collision-priority override (top of the cascade). nil when
 		-- the entry has no `priority` key, so the loader falls back to the
 		-- section/file/source default via resolve_priority.
