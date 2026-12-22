@@ -4,6 +4,17 @@
 
 ## Repository safety
 
+### project-edit-of-a-mount-is-lost-without-a-conflict
+
+A module mount is a tracked copy of a package file at its old path, so Git sees
+no rename when a module moves. A commit of an older branch applies to the copy
+with no conflict, `npm run gen` rewrites the copy from the package, and the
+work is gone with every gate green (found 2026-12-22, before any loss was
+seen). `git cherry-pick` runs no pre-commit hook, so the hook alone cannot stop
+it: `check-mount-edits.cjs` also reads each commit of a pushed range. Action:
+after replaying an older branch's commits, and before any generation, run
+`node tools/dev/coordinator/backport-mount-edits.cjs --base=<revision before>`.
+
 ### feedback-commit-push
 
 Never push `dev` or `main` without explicit approval in the current
