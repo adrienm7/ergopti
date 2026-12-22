@@ -1221,7 +1221,11 @@ body:has(> main.layout-optimizer) {
 
 /* Hatched as well as lighter, so the two bars differ without colour. */
 .lo-bar-finger {
-	background: repeating-linear-gradient(135deg, var(--lo-finger-bar) 0 0.25rem, transparent 0.25rem 0.4375rem);
+	background: repeating-linear-gradient(
+		135deg,
+		var(--lo-finger-bar) 0 0.25rem,
+		transparent 0.25rem 0.4375rem
+	);
 }
 
 .lo-library-legend {
@@ -1260,7 +1264,11 @@ body:has(> main.layout-optimizer) {
 
 	.lo-bar-finger,
 	.lo-swatch.lo-bar-finger {
-		background: repeating-linear-gradient(135deg, GrayText 0 0.25rem, transparent 0.25rem 0.4375rem);
+		background: repeating-linear-gradient(
+			135deg,
+			GrayText 0 0.25rem,
+			transparent 0.25rem 0.4375rem
+		);
 	}
 
 	.lo-gauge {
