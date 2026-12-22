@@ -758,8 +758,40 @@
 			"requires": ["python3"]
 		},
 		{
+			"id": "site-compact-scripts",
+			"ordinal": 878,
+			"name": "the site publishes the shared pages' scripts without comments and spacing, with the same global names, texts and analysis results, and lighter",
+			"cmd": "node",
+			"args": ["tools/test/test-site-compact-scripts.cjs"],
+			"repro": "npm run test:site-compact-scripts"
+		},
+		{
+			"id": "site-locale-packs",
+			"ordinal": 880,
+			"name": "each Lab page the site frames gets a locale file with its own families of keys in every language, complete and within its share of the whole locale",
+			"cmd": "node",
+			"args": ["tools/test/test-site-locale-packs.cjs"],
+			"repro": "npm run test:site-locale-packs"
+		},
+		{
+			"id": "site-layout-library",
+			"ordinal": 906,
+			"name": "on the site, Essayer and the trainer read the library's layouts as names, and the script that completes them gives back the analysis data exactly",
+			"cmd": "node",
+			"args": ["tools/test/test-site-layout-library.cjs"],
+			"repro": "npm run test:site-layout-library"
+		},
+		{
+			"id": "site-library-ranking",
+			"ordinal": 907,
+			"name": "the ranking the site publishes for the editor's default analysis holds the engine's exact numbers and serves no other corpus, keyboard or setting",
+			"cmd": "node",
+			"args": ["tools/test/test-site-library-ranking.cjs"],
+			"repro": "npm run test:site-library-ranking"
+		},
+		{
 			"id": "minimum-system",
-			"ordinal": 879,
+			"ordinal": 919,
 			"name": "every release states the minimum system the drivers, the Sparkle feed and the native declarations share",
 			"cmd": "node",
 			"args": ["tools/test/test-minimum-system.cjs"],
@@ -767,7 +799,7 @@
 		},
 		{
 			"id": "changelog-minimum-system",
-			"ordinal": 880,
+			"ordinal": 920,
 			"name": "the Versions page greys a release this computer cannot run and says which system it needs",
 			"cmd": "node",
 			"args": ["tools/test/test-changelog-minimum-system.cjs"],
