@@ -15,6 +15,9 @@ local Codec = require("core.text.engine.toml_codec")
 
 local function with_config(source, body)
 	Sandbox.with_config(source, function(path)
+		-- The storage adapter reads the paths as it loads: loaded first against the
+		-- stub below it fails, and LuaJIT then refuses it to every later test file.
+		require("core.fs.adapters.storage")
 		local names = { "settings.engine.paths", "layouts.engine.emulation.pause_layout_preferences" }
 		local saved = {}
 		for _, name in ipairs(names) do saved[name] = package.loaded[name] end
