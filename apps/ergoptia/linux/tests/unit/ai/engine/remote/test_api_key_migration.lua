@@ -416,6 +416,7 @@ end)
 helpers.describe("api token store: the programs it starts", function()
 	helpers.it("hands a key only to the trusted secret-tool, never to PATH's (api-key-trusted-tool)", function()
 		local SystemCommands = require("core.process.engine.system_commands")
+		local saved_store = package.loaded["ai.engine.settings.api_token_store"]
 		local Store = helpers.load_module("ai.engine.settings.api_token_store")
 		local started = {}
 		SystemCommands._set_available(function() return true end)
@@ -436,6 +437,8 @@ helpers.describe("api token store: the programs it starts", function()
 		end)
 		Store._set_async_start_for_test(nil)
 		SystemCommands._set_available(nil)
+		-- This store has no stand-in backend: a later module would use the real keyring.
+		package.loaded["ai.engine.settings.api_token_store"] = saved_store
 		if not ok then error(err, 0) end
 	end)
 end)
