@@ -106,14 +106,14 @@ function M.replay_of(step)
 	return { modifiers = modifiers, key = REPLAY_KEY[native.key] or native.key }
 end
 
---- Whether a modifier keycode is a tap-hold key with a tap of its own.
+--- Whether a modifier keycode is a tap-hold key with a tap or a tap dance of its own.
 local function has_tap_action(keycode)
 	local id = TAP_HOLD_ID_OF_KEYCODE[keycode]
 	if id == nil then return false end
 	local loaded = package.loaded["keyboard.engine.init"] or package.loaded["keyboard.engine"]
-	if type(loaded) ~= "table" or type(loaded.get_tap_action) ~= "function" then return false end
-	local ok, tap = pcall(loaded.get_tap_action, id)
-	return ok and type(tap) == "string" and tap ~= "none" and tap ~= ""
+	if type(loaded) ~= "table" or type(loaded.claims_tap) ~= "function" then return false end
+	local ok, claimed = pcall(loaded.claims_tap, id)
+	return ok and claimed == true
 end
 
 --- Builds the session from the current configuration.

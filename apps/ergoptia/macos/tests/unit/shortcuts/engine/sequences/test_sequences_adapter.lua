@@ -59,7 +59,7 @@ local function fixture(body, world)
 	-- The shortcuts start before the keyboard module is initialized at boot:
 	-- asking it for the lone-tap window there logged an ERROR (hs-e2e boot).
 	replace("keyboard.engine", {
-		get_tap_action = function(id) return (world.tap_actions or {})[id] or "none" end,
+		claims_tap = function(id) return (world.tap_actions or {})[id] ~= nil end,
 		get_lone_modifier_tap_max_ms = function() error("asked the keyboard module before its init") end,
 	})
 	saved_hs.doAfter, saved_hs.absoluteTime = hs.timer.doAfter, hs.timer.absoluteTime
