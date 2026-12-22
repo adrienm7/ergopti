@@ -153,7 +153,7 @@ end
 local function bundled_dir(settings)
 	local shared = Paths.shared_root()
 	if type(shared) ~= "string" then return nil end
-	return shared .. "/../../../" .. settings.folder .. "/"
+	return shared .. "/" .. require("core.text.engine.repo_root").from_tree(settings.folder) .. "/"
 end
 
 --- The production collaborators.

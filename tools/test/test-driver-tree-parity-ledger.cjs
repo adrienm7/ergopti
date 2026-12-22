@@ -23,11 +23,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const GATE = 'tools/test/test-driver-tree-parity.cjs';
 const LEDGER = 'tools/test/driver-tree-parity-baseline.json';
-const FEATURES = 'apps/ergoptia/_shared/core/features.json';
+const FEATURES = repoPaths.rel('ergoptia.shared', 'core/features.json');
 
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tree-parity-ledger-'));
 const git = (...args) => execFileSync('git', args, { cwd: fixture, encoding: 'utf8' });
@@ -72,10 +73,10 @@ try {
 		JSON.stringify({ features: [{ name: 'gestures', tree: 'modules', role: 'fixture' }] })
 	);
 	for (const driver of ['macos', 'windows', 'linux']) {
-		stage(`apps/ergoptia/${driver}/modules/gestures/init.lua`);
-		stage(`apps/ergoptia/${driver}/tests/unit/test_gestures.lua`);
+		stage(repoPaths.rel(`ergoptia.${driver}`, 'modules/gestures/init.lua'));
+		stage(repoPaths.rel(`ergoptia.${driver}`, 'tests/unit/test_gestures.lua'));
 	}
-	stage('apps/ergoptia/linux/platform/tray/init.lua');
+	stage(repoPaths.rel('ergoptia.linux', 'platform/tray/init.lua'));
 	fs.writeFileSync(path.join(fixture, LEDGER), '{}\n');
 
 	const seeded = gate(['--update-baseline', '--allow-rise'], { ERGOPTI_STRUCTURE_PHASE: '2' });
@@ -87,8 +88,8 @@ try {
 	assert.equal(clean.status, 0, `the recorded tree passes\n${clean.stdout}${clean.stderr}`);
 
 	// The pair a count could not see: the union keeps its size.
-	unstage('apps/ergoptia/linux/platform/tray/init.lua');
-	stage('apps/ergoptia/macos/platform/divergent/init.lua');
+	unstage(repoPaths.rel('ergoptia.linux', 'platform/tray/init.lua'));
+	stage(repoPaths.rel('ergoptia.macos', 'platform/divergent/init.lua'));
 	const swapped = gate();
 	assert.equal(swapped.status, 1, 'a new one-driver path fails even when another one left');
 	assert.match(
@@ -106,7 +107,7 @@ try {
 	const outside = gate(['--update-baseline', '--allow-rise']);
 	assert.equal(outside.status, 1, 'outside the phase 2 runner a divergence is never recorded');
 
-	unstage('apps/ergoptia/macos/platform/divergent/init.lua');
+	unstage(repoPaths.rel('ergoptia.macos', 'platform/divergent/init.lua'));
 	const converged = gate(['--record-convergence']);
 	assert.equal(converged.status, 0, converged.stderr);
 	assert.match(
@@ -117,7 +118,7 @@ try {
 	assert.equal(gate().status, 0, 'the recorded convergence passes');
 
 	// A shared path that loses one driver is a divergence, named by holders.
-	unstage('apps/ergoptia/windows/tests/unit/test_gestures.lua');
+	unstage(repoPaths.rel('ergoptia.windows', 'tests/unit/test_gestures.lua'));
 	const lost = gate();
 	assert.equal(lost.status, 1);
 	assert.match(lost.stderr, /tests:unit: recorded linux\+macos\+windows, measured linux\+macos/);

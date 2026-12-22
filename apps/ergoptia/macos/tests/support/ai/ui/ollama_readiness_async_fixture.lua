@@ -15,7 +15,7 @@ local helpers = require("tests.helpers")
 -- retry timers and descendant ownership remain the fixture's existing ports.
 -- This is source/model receiving, not native daemon or API authentication.
 local Foreground = assert(loadfile(helpers.driver_root()
-	.. "../../../tools/test/fixtures/managed_ollama_foreground_ports.lua"))()
+	.. require("core.text.engine.repo_root").id_from_tree("tools.test", "fixtures/managed_ollama_foreground_ports.lua")))()
 -- Match the original manager's literal loopback probe port; no native endpoint
 -- or daemon traffic is synthesized by these controlled task ports.
 Foreground.PORT = 11434
@@ -121,7 +121,7 @@ local function receive_pull_argv(executable, argv)
 		owner.packet_created = true
 		assert(owner.file:write(argv[2]))
 		assert(close_source())
-		local receiver = helpers.driver_root() .. "../../../tools/test/fixtures/macos-opaque-exec-argv.cjs"
+		local receiver = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools.test", "fixtures/macos-opaque-exec-argv.cjs")
 		owner.process = assert(io.popen("node " .. quote(receiver) .. " " .. quote(packet_path), "r"))
 		local output = assert(owner.process:read("*a"))
 		local retired, closed, reason, code = close_process()

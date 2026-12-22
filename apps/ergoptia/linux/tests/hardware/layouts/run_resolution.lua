@@ -318,8 +318,8 @@ end
 print("--- ergopti (v2.2.1 plus) ---")
 do
 	local here = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("[^/]+$", "")
-	-- tests/hardware/layouts/ climbs six folders to the repository root.
-	local repo_linux = here .. "../../../../../../" .. require("core.text.engine.repo_paths").ids["ergopti.linux"]
+	-- tests/hardware/layouts/ climbs three folders to the driver root.
+	local repo_linux = here .. "../../../" .. require("core.text.engine.repo_root").id_from_tree("ergopti.linux")
 		.. "/v2_2_1/"
 	-- A wrong climb must name the missing file, not surface as an XKB include error.
 	for _, name in ipairs({ "Ergopti_v2_2_1_plus.xkb", "xkb_types.txt" }) do

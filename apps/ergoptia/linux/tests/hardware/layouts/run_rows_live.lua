@@ -209,7 +209,7 @@ local saved = await("the composer saves the shipped check composition", function
 end)
 check(saved[1] == true, "the compiled composition is installed: " .. tostring(saved[2]) .. " " .. tostring(saved[3]))
 
-local registry_dir = require("core.fs.engine.paths").driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+local registry_dir = require("core.fs.engine.paths").driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local index = require("core.text.engine.json").decode(read(registry_dir .. "index.json"))
 local ergol
 for _, entry in ipairs(index.layouts) do if entry.id == "ergol" then ergol = entry end end

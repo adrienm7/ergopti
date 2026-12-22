@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2223,
-		"total": 10600,
-		"slash": 9108,
-		"hop": 968,
-		"piecewise": 485,
+		"files": 2221,
+		"total": 10590,
+		"slash": 9101,
+		"hop": 967,
+		"piecewise": 483,
 		"backslash": 39
 	},
 	"files": {
@@ -790,9 +790,6 @@
 			"hop": 1,
 			"slash": 5
 		},
-		"apps/ergoptia/linux/tests/hardware/layouts/run_resolution.lua": {
-			"hop": 1
-		},
 		"apps/ergoptia/linux/tests/hardware/layouts/run_source_live.lua": {
 			"slash": 1
 		},
@@ -1289,9 +1286,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/macos/tests/unit/diagnostics/engine/field_check/test_toolchain.lua": {
-			"slash": 1
-		},
-		"apps/ergoptia/macos/tests/unit/diagnostics/engine/field_run/test_field_todo_coverage.lua": {
 			"slash": 1
 		},
 		"apps/ergoptia/macos/tests/unit/diagnostics/engine/reports/test_crash_report_deferred_off_hot_path.lua": {
@@ -5228,7 +5222,7 @@
 		},
 		"tools/test/test-driver-tree-parity-ledger.cjs": {
 			"hop": 1,
-			"slash": 12
+			"slash": 6
 		},
 		"tools/test/test-driver-tree-parity.cjs": {
 			"hop": 1,
@@ -6146,7 +6140,7 @@
 		},
 		"tools/test/test-macos-config-folder.cjs": {
 			"hop": 2,
-			"piecewise": 8,
+			"piecewise": 6,
 			"slash": 1
 		},
 		"tools/test/test-macos-dev-app-script.cjs": {

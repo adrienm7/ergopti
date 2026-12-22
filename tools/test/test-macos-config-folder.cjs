@@ -34,25 +34,23 @@ const fs = require('fs');
 const path = require('path');
 const { data, segments } = require('./lib/app-dirs.cjs');
 const products = require('../lib/products.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 // The application's folder names (maintainer decision, 2026-12-16).
 const APP = products.name('app', 'file_stem');
 const XDG = products.name('app', 'folder');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = repoPaths.abs('ergoptia.shared');
 const GENERATED_LUA = path.join(SHARED, 'core', 'fs', 'engine', 'app_dirs.lua');
-const GENERATED_SWIFT = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'macos',
+const GENERATED_SWIFT = repoPaths.abs(
+	'ergoptia.macos',
 	'launcher',
 	'Sources',
 	'ErgoptiPlus',
 	'AppDirs.generated.swift'
 );
-const GENERATED_AHK = path.join(ROOT, 'apps', 'ergoptia', 'windows', '_generated', 'app_dirs.ahk');
+const GENERATED_AHK = repoPaths.abs('ergoptia.windows', '_generated', 'app_dirs.ahk');
 
 // 1. The macOS default configuration folder: the lower case application folder under ~/.config.
 assert.deepEqual(segments('config.macos', 'macos'), ['.config', XDG]);

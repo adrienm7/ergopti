@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2451,
-		"total": 14778,
-		"app": 14131,
+		"files": 2450,
+		"total": 14766,
+		"app": 14119,
 		"reverse_dns": 226,
 		"lab": 421
 	},
@@ -1831,7 +1831,7 @@
 			"app": 3
 		},
 		"apps/ergoptia/macos/tests/meta/architecture/test_port_adapter_coverage.lua": {
-			"app": 5
+			"app": 4
 		},
 		"apps/ergoptia/macos/tests/meta/architecture/test_screen_vision_capturekit_contract.lua": {
 			"app": 2
@@ -1842,9 +1842,6 @@
 		"apps/ergoptia/macos/tests/meta/corpus/test_corpus_keystats_metrics_maintenance.lua": {
 			"app": 4
 		},
-		"apps/ergoptia/macos/tests/meta/harness/test_e2e_exercises_real_dispatch.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/macos/tests/meta/harness/test_helpers_temp_dir.lua": {
 			"app": 1
 		},
@@ -1852,7 +1849,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/macos/tests/meta/harness/test_scratch_dir_gitignored.lua": {
-			"app": 3
+			"app": 2
 		},
 		"apps/ergoptia/macos/tests/meta/lua_safety/test_no_sync_toml_formatter.lua": {
 			"app": 1
@@ -6107,7 +6104,7 @@
 			"app": 5
 		},
 		"tools/test/test-driver-tree-parity-ledger.cjs": {
-			"app": 8
+			"app": 2
 		},
 		"tools/test/test-driver-tree-parity.cjs": {
 			"app": 2,
@@ -6658,7 +6655,7 @@
 			"app": 128
 		},
 		"tools/test/test-macos-config-folder.cjs": {
-			"app": 4
+			"app": 1
 		},
 		"tools/test/test-macos-dev-app-script.cjs": {
 			"app": 14

@@ -220,7 +220,7 @@ helpers.describe("layout manager (Linux): install for all users", function()
 
 	helpers.it("installs the newest shipped version, whose files exist for every declared layout", function()
 		local SystemInstall = require("layouts.engine.registry.system_install")
-		local root = helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["ergopti.linux"]
+		local root = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("ergopti.linux")
 		local newest = nil
 		local listing = assert(io.popen("ls -1 '" .. root .. "'"))
 		for name in listing:lines() do

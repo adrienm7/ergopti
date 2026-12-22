@@ -14,7 +14,7 @@ local Live = require("layouts.engine.emulation.number_row_live")
 local Build = require("layouts.engine.registry.rows_build")
 local FakeMac = require("tests.support.layouts.rows_fake_mac")
 
-local REGISTRY_DIR = helpers.driver_root() .. "/../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+local REGISTRY_DIR = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 
 local function read(path)
 	local handle = assert(io.open(path, "rb"))

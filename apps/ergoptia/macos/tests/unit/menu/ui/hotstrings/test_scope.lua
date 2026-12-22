@@ -85,7 +85,7 @@ local function corpus_path(name)
 	end
 	local shipped = require("layouts.engine.registry.registry").shipped_extension_root({
 		settings = { ergopti_family = "ergopti" },
-		bundled_dir = Paths.shared("../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"),
+		bundled_dir = Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"),
 		exists = function(path)
 			local file = io.open(path, "rb")
 			if file then file:close() end

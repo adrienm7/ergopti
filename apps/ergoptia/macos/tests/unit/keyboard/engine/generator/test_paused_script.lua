@@ -464,7 +464,7 @@ helpers.describe("the deployed virtual keyboard passes physical keys through (is
 	end)
 
 	helpers.it("types the shipped Ergopti characters at both ISO-pair keys", function()
-		local source = assert(io.open(helpers.shared("../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/ergopti/ergopti.keylayout"), "rb"))
+		local source = assert(io.open(helpers.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergopti/ergopti.keylayout"), "rb"))
 		local xml = source:read("*a"); source:close()
 		local base = assert(xml:match('<keyMap index="0">(.-)</keyMap>'))
 		helpers.assert_true(base:find('<key code="10" output="$"/>', 1, true) ~= nil,
