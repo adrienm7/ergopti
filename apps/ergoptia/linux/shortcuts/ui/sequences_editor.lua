@@ -101,11 +101,7 @@ end
 --- Opens the editor, or brings forward the one already open.
 --- @return boolean opened
 function M.open()
-	return window:open(function()
-		local owner = {}
-		owner.session = Editor.new(ports(owner))
-		return owner
-	end)
+	return Editor.open(window, ports)
 end
 
 --- Handles only messages from the currently owned native page.
