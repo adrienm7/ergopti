@@ -1,4 +1,5 @@
-button {
+/* The frame styles its own floating button (LegacyShell.svelte). */
+button:where(:not(.reference-toggle)) {
 	background-color: white;
 	border: 1px solid rgba(0, 0, 0, 0.6);
 	border-radius: 3px;

@@ -18,6 +18,8 @@
 	import { asset, resolve } from '$app/paths';
 	import { isInSection } from '#lib/js/siteNavigation.js';
 	import legacyHead from '#lib/legacy-head.html?raw';
+	import products from '#manifest/products.json' with { type: 'json' };
+	import { fillProducts, productNames } from '#lib/i18n/core.js';
 	import repoPaths from '#manifest/paths.json';
 	import { publicRoot } from '#lib/publicRoot.js';
 
@@ -159,7 +161,7 @@
 <svelte:head>
 	<!-- Accessibility settings, applied before the tools draw. -->
 	<script src={asset(A11Y_PREFS)}></script>
-	{@html legacyHead}
+	{@html fillProducts(legacyHead, productNames(products))}
 	{#if isDev}
 		<meta name="robots" content="noindex, nofollow" />
 		<!-- Point canonical to production root to avoid duplicate content SEO issues -->
@@ -193,6 +195,7 @@
 	<aside class="keyboard-reference" aria-label="Clavier de référence">
 		<button
 			id="afficher-clavier-reference"
+			class="reference-toggle"
 			onclick={toggleZIndex}
 			aria-label="Afficher la référence clavier"
 			aria-controls="clavier-ref"
@@ -234,7 +237,7 @@
 					<span class="banner-sign" aria-hidden="true">🚧</span></span
 				>
 				<span class="banner-line subtitle">
-					<span class="button-link">➜ aller sur la version stable</span>
+					<span class="banner-link">➜ aller sur la version stable</span>
 				</span>
 			</div>
 		</a>
@@ -247,85 +250,87 @@
 </aside>
 
 <style>
-	#afficher-clavier-reference {
-		animation: glowing 3s infinite alternate ease-in-out;
-		background-color: rgba(0, 1, 14, 0.9);
-		border: 1px solid rgba(0, 0, 0, 0.5);
-		border-radius: 5px;
-		bottom: 1rem;
-		box-shadow: 0px 0px 7px 3px #0087b4b1;
-		cursor: pointer;
-		font-size: 1.5rem;
-		height: 3rem;
-		margin: 0 auto;
-		padding: 0.5rem;
-		position: fixed;
-		right: 1rem;
-		width: 3rem;
-		z-index: 99;
-	}
-
-	@keyframes glowing {
-		0% {
-			box-shadow: 0px 0px 1px 1px #0087b4b1;
+	/* The former sheets are unlayered and would win: buttons.css leaves this button to these rules. */
+	@layer page {
+		.reference-toggle {
+			animation: glowing 3s infinite alternate ease-in-out;
+			background-color: oklch(from var(--couleur-ombre) 0.11 0.02 h / 90%);
+			border: 0.0625rem solid color-mix(in srgb, var(--couleur-ombre) 50%, transparent);
+			border-radius: 0.3125rem;
+			bottom: 1rem;
+			box-shadow: 0 0 0.4375rem 0.1875rem var(--glow);
+			cursor: pointer;
+			font-size: 1.5rem;
+			height: 3rem;
+			margin: 0 auto;
+			padding: 0.5rem;
+			position: fixed;
+			right: 1rem;
+			width: 3rem;
+			z-index: 99;
+			--glow: color-mix(in srgb, var(--couleur-bleue) 70%, transparent);
 		}
-		70% {
-			box-shadow: 0px 0px 1px 1px #0087b4b1;
+
+		@keyframes glowing {
+			0%,
+			70% {
+				box-shadow: 0 0 0.0625rem 0.0625rem var(--glow);
+			}
+			100% {
+				box-shadow: 0 0 1.25rem 0.4375rem var(--glow);
+			}
 		}
-		100% {
-			box-shadow: 0px 0px 20px 7px #0087b4b1;
+
+		.reference-toggle i {
+			color: var(--couleur-bleue);
 		}
-	}
 
-	#afficher-clavier-reference i {
-		color: #3088ed;
-	}
-	#afficher-clavier-reference i::before {
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
-		background-image: linear-gradient(to right, var(--gradient-blue));
-		-webkit-box-decoration-break: clone;
-		box-decoration-break: clone;
-		color: transparent;
-	}
+		.reference-toggle i::before {
+			-webkit-background-clip: text;
+			background-clip: text;
+			-webkit-text-fill-color: transparent;
+			background-image: linear-gradient(to right, var(--gradient-blue));
+			-webkit-box-decoration-break: clone;
+			box-decoration-break: clone;
+		}
 
-	.clavier-reference {
-		--couleur: 60;
-		bottom: 0;
-		height: 100vh;
-		left: 0;
-		overflow: scroll;
-		overscroll-behavior: contain; /* Pour désactiver le scroll derrière le menu */
-		padding-top: calc(var(--header-offset) + var(--banner-height));
-		position: fixed;
-		transition: all 0.2s ease-in-out;
-		width: 100vw;
-	}
+		.clavier-reference {
+			--couleur: 60;
+			bottom: 0;
+			height: 100vh;
+			left: 0;
+			overflow: scroll;
+			/* The page behind the open keyboard keeps its place. */
+			overscroll-behavior: contain;
+			padding-top: calc(var(--header-offset) + var(--banner-height));
+			position: fixed;
+			transition: all 0.2s ease-in-out;
+			width: 100vw;
+		}
 
-	.clavier-reference .conteneur {
-		/* Permet d’avoir une div qui ne scrolle pas ce qui est dessous */
-		--marge: 10vh;
-		align-items: center;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		margin: var(--marge) 0;
-		min-height: calc(100vh - var(--header-offset) - var(--banner-height) - 2 * var(--marge) + 1px);
-	}
+		/* A box that does not scroll what lies under it. */
+		.clavier-reference .conteneur {
+			--marge: 10vh;
+			align-items: center;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			margin: var(--marge) 0;
+			min-height: calc(
+				100vh - var(--header-offset) - var(--banner-height) - 2 * var(--marge) + 0.0625rem
+			);
+		}
 
-	/* Banner dev links */
+		.banner-link {
+			background: color-mix(in srgb, currentcolor 8%, transparent);
+			border: 0.0625rem solid color-mix(in srgb, currentcolor 6%, transparent);
+			border-radius: 0.1875rem;
+			padding: 0.15em 0.3em;
+			text-decoration: none;
+		}
 
-	.banner .button-link {
-		background: rgba(255, 255, 255, 0.08);
-		border: 1px solid rgba(255, 255, 255, 0.06);
-		border-radius: 3px;
-		color: white;
-		padding: 0.15em 0.3em;
-		text-decoration: none;
-	}
-
-	.banner .button-link:hover {
-		background: rgba(255, 255, 255, 0.12);
+		.banner-link:hover {
+			background: color-mix(in srgb, currentcolor 12%, transparent);
+		}
 	}
 </style>
