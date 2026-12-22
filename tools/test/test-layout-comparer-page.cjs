@@ -86,6 +86,8 @@ const SCRIPTS = [
 	'shortcut_typing/shortcut_typing.js',
 	// The option's logic and markup, shared with the editor's panel and the Optimiser.
 	'shortcut_typing/shortcut_option.js',
+	// The slices the Comparer and the editor's panel score the library in.
+	'page_turn.js',
 	'corpus_files.js',
 	// The score settings every Studio score reads (the Comparer's own, shared).
 	'score_settings.js',
@@ -506,6 +508,7 @@ const PANEL_SCRIPTS = [
 	'../layout_analysis/info_popover.js',
 	'../layout_analysis/undo_offer.js',
 	'../layout_analysis/fingering_editor.js',
+	'../layout_analysis/page_turn.js',
 	'../layout_analysis/corpus_files.js',
 	'../layout_analysis/score_settings.js',
 	// The panel's worst n-grams (worst_groups.js), before the panel that draws them.
