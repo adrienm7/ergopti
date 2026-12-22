@@ -13968,6 +13968,45 @@
 					}
 				},
 				{
+					"path": "hotstrings.french_magickey.polite_formulas",
+					"id": "polite_formulas",
+					"family": "feature",
+					"type": "feature",
+					"default": {
+						"enabled": false,
+						"time_activation_seconds": 2
+					},
+					"recommended": {
+						"enabled": false,
+						"time_activation_seconds": 2
+					},
+					"active_by_default": false,
+					"label": "Polite formulas: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+					"label_key": "menu.hotstrings.french_magickey.polite_formulas",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
 					"path": "hotstrings.french_magickey.ordinals",
 					"id": "ordinals",
 					"family": "feature",
@@ -31069,7 +31108,7 @@
 			"question",
 			"colon"
 		],
-		"total": 3824,
+		"total": 4070,
 		"families": [
 			{
 				"id": "autocorrection",
@@ -32800,7 +32839,7 @@
 				"languages": [
 					"fr"
 				],
-				"count": 773,
+				"count": 971,
 				"sections": [
 					{
 						"id": "french_magickey.abbreviations_everyday",
@@ -32808,7 +32847,7 @@
 						"language": "fr",
 						"label": "Everyday abbreviations: c★ = c’est, pex★ = par exemple, …",
 						"priority": 10,
-						"count": 340,
+						"count": 437,
 						"examples": [
 							{
 								"trigger": "+m★",
@@ -32842,7 +32881,7 @@
 						"language": "fr",
 						"label": "Work abbreviations: cdt★ = cordialement, rdv★ = rendez-vous, …",
 						"priority": 10,
-						"count": 84,
+						"count": 124,
 						"examples": [
 							{
 								"trigger": "afr★",
@@ -32853,6 +32892,10 @@
 								"output": "anomalie"
 							},
 							{
+								"trigger": "anx★",
+								"output": "annexe"
+							},
+							{
 								"trigger": "asso★",
 								"output": "association"
 							},
@@ -32861,12 +32904,8 @@
 								"output": "augmentation"
 							},
 							{
-								"trigger": "brain★",
-								"output": "brainstorming"
-							},
-							{
-								"trigger": "camp★",
-								"output": "campagne"
+								"trigger": "bav★",
+								"output": "Bien à vous"
 							}
 						]
 					},
@@ -32876,7 +32915,7 @@
 						"language": "fr",
 						"label": "Technical abbreviations: algo★ = algorithme, config★ = configuration, …",
 						"priority": 10,
-						"count": 56,
+						"count": 82,
 						"examples": [
 							{
 								"trigger": "admin★",
@@ -32899,8 +32938,42 @@
 								"output": "argument"
 							},
 							{
-								"trigger": "coeff★",
-								"output": "coefficient"
+								"trigger": "auth★",
+								"output": "authentification"
+							}
+						]
+					},
+					{
+						"id": "french_magickey.polite_formulas",
+						"section": "polite_formulas",
+						"language": "fr",
+						"label": "Polite formulas: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+						"priority": 10,
+						"count": 35,
+						"examples": [
+							{
+								"trigger": "bjm★",
+								"output": "Bonjour Madame, Monsieur,"
+							},
+							{
+								"trigger": "brbm★",
+								"output": "Bien reçu, merci."
+							},
+							{
+								"trigger": "brec★",
+								"output": "bonne réception"
+							},
+							{
+								"trigger": "bréc★",
+								"output": "bonne réception"
+							},
+							{
+								"trigger": "cmcv★",
+								"output": "comme convenu"
+							},
+							{
+								"trigger": "dlavr★",
+								"output": "Dans l’attente de votre retour"
 							}
 						]
 					},
@@ -33056,7 +33129,7 @@
 				"languages": [
 					"en"
 				],
-				"count": 19,
+				"count": 67,
 				"sections": [
 					{
 						"id": "english_magickey.abbreviations",
@@ -33064,31 +33137,31 @@
 						"language": "en",
 						"label": "English abbreviations",
 						"priority": 10,
-						"count": 19,
+						"count": 67,
 						"examples": [
+							{
+								"trigger": "abt★",
+								"output": "about"
+							},
+							{
+								"trigger": "acct★",
+								"output": "account"
+							},
+							{
+								"trigger": "addr★",
+								"output": "address"
+							},
+							{
+								"trigger": "afaik★",
+								"output": "as far as I know"
+							},
 							{
 								"trigger": "asap★",
 								"output": "as soon as possible"
 							},
 							{
-								"trigger": "bc★",
-								"output": "because"
-							},
-							{
-								"trigger": "bec★",
-								"output": "because"
-							},
-							{
-								"trigger": "ddl★",
-								"output": "download"
-							},
-							{
-								"trigger": "eng★",
-								"output": "english"
-							},
-							{
-								"trigger": "gov★",
-								"output": "government"
+								"trigger": "atm★",
+								"output": "at the moment"
 							}
 						]
 					}
@@ -33346,8 +33419,8 @@
 		}
 	},
 	"counts": {
-		"hotstrings": 3824,
-		"hotstring_sections": 75,
+		"hotstrings": 4070,
+		"hotstring_sections": 76,
 		"hotstring_families": 10,
 		"actions": 302,
 		"actions_per_os": {
@@ -33355,11 +33428,11 @@
 			"macos": 271,
 			"linux": 248
 		},
-		"settings": 378,
+		"settings": 379,
 		"settings_per_os": {
-			"windows": 265,
-			"macos": 342,
-			"linux": 323
+			"windows": 266,
+			"macos": 343,
+			"linux": 324
 		},
 		"settings_modules": 38,
 		"layouts": 6,
