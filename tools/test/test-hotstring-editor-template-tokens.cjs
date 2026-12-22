@@ -73,4 +73,18 @@ assert.equal(
 	'a{Enter}b'
 );
 
+// A brace the plain output types stays that brace in the template, and back again.
+for (const [commands, template] of [
+	['Dear {{}name{}},', 'Dear {{name}},'],
+	['{}}{{}', '}}{{']
+]) {
+	assert.equal(context.bracesForTemplate(asTemplate(commands)), template);
+	assert.equal(context.commandsFromTemplate(template), commands);
+}
+assert.equal(
+	context.commandsFromTemplate('{date}}}{clipboard|replace:\\},x}'),
+	'{date}{}}{clipboard|replace:\\},x}',
+	'the braces of a tag are not text'
+);
+
 console.log('hotstring editor keeps template tokens in the template spelling');
