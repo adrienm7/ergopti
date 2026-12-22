@@ -1,6 +1,7 @@
 <!-- apps/site/src/web/routes/(site)/developers/+page.svelte -->
 
 <script>
+	import sample from '../../../content/samples/draw-layout.txt?raw';
 	import { resolve } from '$app/paths';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import { translator } from '#lib/i18n/index.js';
@@ -14,6 +15,13 @@
 
 <PageTitle title={t('developers.heading')} lead={t('developers.lead', { count: data.count })} />
 <p class="wrap">{t('developers.pending')}</p>
+
+<section class="wrap">
+	<figure class="night">
+		<figcaption>{t('developers.code_title')}</figcaption>
+		<pre><code>{sample}</code></pre>
+	</figure>
+</section>
 
 {#each data.groups as { id, packages } (id)}
 	<section class="wrap group">
@@ -38,6 +46,28 @@
 
 <style>
 	@layer page {
+		figure {
+			border: var(--hairline) solid var(--line);
+			border-radius: var(--radius);
+			margin-block-start: 2rem;
+			max-inline-size: 42rem;
+			overflow: hidden;
+		}
+
+		figcaption {
+			border-block-end: var(--hairline) solid var(--line);
+			color: var(--muted);
+			font-size: var(--text-small);
+			padding: 0.75rem 1.5rem;
+		}
+
+		pre {
+			line-height: 1.7;
+			overflow-wrap: anywhere;
+			padding: 1.5rem;
+			white-space: pre-wrap;
+		}
+
 		.group {
 			padding-block: 2.5rem 0;
 		}
