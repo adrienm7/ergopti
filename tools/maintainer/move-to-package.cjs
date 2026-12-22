@@ -7,9 +7,9 @@
  * Moves a feature of the app tree into its package and leaves
  * a module mount at each old folder (restructure plan section 9.12), from a
  * prepared folder that holds the move as data:
- *   move.json   the path id, the package folder, the folders to move and the
- *               module.json fields the package declares;
- *   README.md   the package's README;
+ *   move.json   the path id and the folders to move; for a new package also its
+ *               folder and the module.json fields it declares;
+ *   README.md   a new package's README;
  *   competitors.json  for a user-facing package (manifest/competitors.schema.json).
  * The move is prepared while branches still edit the feature, then applied to
  * the dev of the day in minutes. move-folder.cjs moves a folder whose readers
@@ -27,7 +27,8 @@
  *    existing package or two files landing on one path.
  *
  * MOVE RULES (move.json `moves`): { from, to, only?, except? }. `from` is a
- * folder or a file of the app tree, `to` its place inside the package; `only`
+ * folder or a file of the app tree, `to` its place inside the package, whose
+ * code folder is written {src}; `only`
  * and `except` are globs relative to `from` that split a mixed folder, whose
  * parts are then mounted back merged.
  *
@@ -52,7 +53,10 @@ const { mountList } = require('../build/build-module-mounts.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const MOVE_FILE = 'move.json';
+const IGNORE_FILE = '.prettierignore';
 const README_FILE = 'README.md';
+/** The package's code folder, written {src} in move.json. */
+const CODE_DIR = 'src';
 /** Prepared files copied to the package root when present. */
 const OPTIONAL_FILES = Object.freeze(['competitors.json']);
 
@@ -110,6 +114,30 @@ function mountsOf(moves, id) {
 }
 
 /**
+ * Adds the new mounts to the mount block of .prettierignore: a copy is
+ * formatted at its package source, and reformatting it would make it drift.
+ * @param {string} text The ignore file.
+ * @param {string[]} mounts The mounted folders or files.
+ * @param {string} appDir The app folder, left out of an entry.
+ * @returns {string} The new text.
+ * @throws {Error} When the file lost its mount block.
+ */
+function ignoreMounts(text, mounts, appDir) {
+	const lines = text.split('\n');
+	const start = lines.findIndex((line) => line.startsWith('# Package mounts'));
+	if (start === -1) throw new Error('.prettierignore: no « # Package mounts » block.');
+	let end = start;
+	while (lines[end]?.startsWith('#')) end++;
+	while (lines[end]?.startsWith('**/')) end++;
+	const entries = mounts.map((mount) => {
+		const folder = path.posix.extname(mount) === '';
+		return `**/${mount.slice(appDir.length + 1)}${folder ? '/' : ''}`;
+	});
+	lines.splice(end, 0, ...entries.filter((entry) => !lines.includes(entry)));
+	return lines.join('\n');
+}
+
+/**
  * Points prose at the package: every moved file, and every moved folder that
  * was not split, named by its full path or from its app folder (`_shared/…`,
  * `windows/…`), as the READMEs and the memory write them.
@@ -135,30 +163,47 @@ function rewriteProse(text, files, folders, appDir) {
 }
 
 /**
- * Gives moved files their counts in a ratchet baseline.
- * @param {object} body A baseline with a `files` table keyed by path.
+ * Gives moved files their counts in a ratchet baseline: every table keyed by
+ * path, at any depth, since a baseline may hold one table per rule.
+ * @param {object} body A baseline.
  * @param {Map<string, string>} moved Old path to new path.
  * @returns {object | null} The new baseline, or null when no key moved.
  */
 function rekey(body, moved) {
-	if (!body.files || !Object.keys(body.files).some((key) => moved.has(key))) return null;
-	const before = Object.keys(body.files);
-	const sorted = before.every((key, index) => !index || before[index - 1] < key);
-	const entries = before.map((key) => [moved.get(key) ?? key, body.files[key]]);
-	if (sorted) entries.sort(([a], [b]) => (a < b ? -1 : 1));
-	return { ...body, files: Object.fromEntries(entries) };
+	let changed = false;
+	const visit = (value) => {
+		if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
+		const keys = Object.keys(value);
+		const entries = keys.map((key) => [moved.get(key) ?? key, visit(value[key])]);
+		if (!keys.some((key) => moved.has(key))) return Object.fromEntries(entries);
+		changed = true;
+		const sorted = keys.every((key, index) => !index || keys[index - 1] < key);
+		if (sorted) entries.sort(([a], [b]) => (a < b ? -1 : 1));
+		return Object.fromEntries(entries);
+	};
+	const next = visit(body);
+	return changed ? next : null;
 }
 
 /**
  * Reads and checks a prepared move.
  * @param {string} folder The prepared folder.
- * @returns {object} The parsed move, with its README text.
+ * @returns {object} The parsed move, its expanded rules and package folder.
  */
 function readMove(folder) {
-	const move = JSON.parse(fs.readFileSync(path.join(folder, MOVE_FILE), 'utf8'));
-	for (const key of ['id', 'dir', 'moves', 'module'])
+	const text = fs.readFileSync(path.join(folder, MOVE_FILE), 'utf8');
+	const move = JSON.parse(text.replaceAll('{src}', CODE_DIR));
+	for (const key of ['id', 'moves'])
 		if (!move[key]) throw new Error(`${MOVE_FILE}: missing "${key}".`);
-	return { ...move, readme: fs.readFileSync(path.join(folder, README_FILE), 'utf8') };
+	const known = repoPaths.resolveIds(repoPaths.manifest)[move.id];
+	if (Boolean(move.module) !== Boolean(move.dir))
+		throw new Error(`${MOVE_FILE}: "dir" and "module" describe a new package together.`);
+	if (move.module && known) throw new Error(`"${move.id}" is a path id already.`);
+	if (!move.module && !known)
+		throw new Error(`"${move.id}" is no path id: give "dir" and "module".`);
+	const dir = known ?? repoPaths.expand(move.dir);
+	const rules = move.moves.map((rule) => ({ ...rule, from: repoPaths.expand(rule.from) }));
+	return { ...move, dirTemplate: move.dir, dir, rules };
 }
 
 /**
@@ -193,6 +238,111 @@ function writeJson(rel, value) {
 }
 
 /**
+ * Refuses a move the tree is not ready for, before anything is written.
+ * @param {{dir: string, module?: object, rules: {from: string}[]}} move The move.
+ * @param {{to: string}[]} files The planned file moves.
+ * @returns {void}
+ */
+function checkReady(move, files) {
+	if (move.module && fs.existsSync(path.join(ROOT, move.dir)))
+		throw new Error(`${move.dir} already exists.`);
+	const inside = (a, b) => a === b || a.startsWith(`${b}/`);
+	for (const { from } of move.rules)
+		if (mountList().some(({ to }) => inside(from, to) || inside(to, from)))
+			throw new Error(`${from} is a module mount already.`);
+	for (const { to } of files)
+		if (fs.existsSync(path.join(ROOT, to))) throw new Error(`${to} already exists.`);
+	const sources = new Set(move.rules.map((rule) => rule.from));
+	const dirty = run('git', ['status', '--porcelain', '--', ...sources]);
+	if (dirty.trim()) throw new Error(`commit or discard these changes first:\n${dirty}`);
+}
+
+/**
+ * Writes the files a new package has besides the moved ones.
+ * @param {object} move The move.
+ * @param {string} prepared The prepared folder.
+ * @returns {string[]} The files written.
+ */
+function writeModuleFiles({ dir, module, changelog }, prepared) {
+	const name = path.posix.basename(dir);
+	const npmName = `${modules.NPM_SCOPE}/${name}`;
+	const { description, entry, test, platforms, where } = module;
+	const identity = { schema: 1, name, kind: 'package', description, entry, test };
+	writeJson(`${dir}/${modules.MODULE_FILE}`, { ...identity, platforms, where });
+	writeJson(`${dir}/package.json`, {
+		name: npmName,
+		version: '0.0.0',
+		private: true,
+		description,
+		license: 'MIT',
+		main: entry
+	});
+	fs.writeFileSync(
+		path.join(ROOT, dir, 'CHANGELOG.md'),
+		`<!-- ${dir}/CHANGELOG.md -->\n\n# ${npmName}\n\n## Unreleased\n\n- ${changelog}\n`
+	);
+	const copied = [README_FILE, ...OPTIONAL_FILES].filter(
+		(file) => file === README_FILE || fs.existsSync(path.join(prepared, file))
+	);
+	for (const file of copied) fs.copyFileSync(path.join(prepared, file), path.join(ROOT, dir, file));
+	return [modules.MODULE_FILE, 'package.json', 'CHANGELOG.md', ...copied].map((f) => `${dir}/${f}`);
+}
+
+/**
+ * Carries the ratchet counts and the prose of the moved files.
+ * @param {object} move The move.
+ * @param {{from: string, to: string}[]} files The file moves.
+ * @param {string[]} tracked Every tracked file before the move.
+ * @returns {string[]} The files rewritten.
+ */
+function followReferences(move, files, tracked) {
+	const written = [IGNORE_FILE];
+	const appDir = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
+	const ignored = fs.readFileSync(path.join(ROOT, IGNORE_FILE), 'utf8');
+	const mounts = [...new Set(move.rules.map((rule) => rule.from))];
+	fs.writeFileSync(path.join(ROOT, IGNORE_FILE), ignoreMounts(ignored, mounts, appDir));
+	const byFile = new Map(files.map(({ from, to }) => [from, to]));
+	const lint = repoPaths.rel('tools.lint');
+	for (const file of tracked.filter((f) => f.startsWith(`${lint}/`) && f.endsWith('.json'))) {
+		const next = rekey(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')), byFile);
+		if (!next) continue;
+		writeJson(file, next);
+		written.push(file);
+	}
+	const whole = move.rules
+		.filter((rule) => move.rules.filter((other) => other.from === rule.from).length === 1)
+		.map(({ from, to }) => ({ from, to: `${move.dir}/${to}` }));
+	const { history } = repoPaths.manifest;
+	// History, plans and changelogs tell the past; the skill mirror follows its source.
+	const kept = [...history, '{docs.plans}/**', '**/CHANGELOG.md', '.claude/**'].map((glob) =>
+		globToRegExp(repoPaths.expand(glob))
+	);
+	for (const file of tracked) {
+		if (!file.endsWith('.md') || byFile.has(file) || kept.some((re) => re.test(file))) continue;
+		const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+		const next = rewriteProse(text, files, whole, appDir);
+		if (next === text) continue;
+		fs.writeFileSync(path.join(ROOT, file), next);
+		written.push(file);
+	}
+	return written;
+}
+
+/**
+ * Regenerates every projection of the moved tree.
+ * @returns {string[]} The generated paths and the lockfile.
+ */
+function regenerate() {
+	run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']);
+	run(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')]);
+	run('npm', ['run', '-s', 'sync:agent-skills']);
+	const list = 'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))';
+	const registry = repoPaths.abs('tools.build', 'generators.cjs');
+	const outputs = JSON.parse(run(process.execPath, ['-e', list, registry]));
+	return [...outputs, 'package-lock.json', '.claude/skills'];
+}
+
+/**
  * Applies or prints a prepared move.
  * @param {string[]} argv Command-line arguments.
  * @returns {void}
@@ -204,120 +354,41 @@ function main(argv) {
 		throw new Error('usage: move-to-package.cjs <prepared folder> [--apply]');
 	const prepared = path.resolve(folders[0]);
 	const move = readMove(prepared);
-	const manifest = structuredClone(repoPaths.manifest);
-	if (repoPaths.resolveIds(manifest)[move.id])
-		throw new Error(`"${move.id}" is a path id already.`);
-	const dir = repoPaths.expand(move.dir);
-	if (fs.existsSync(path.join(ROOT, dir))) throw new Error(`${dir} already exists.`);
-	const moves = move.moves.map((rule) => ({ ...rule, from: repoPaths.expand(rule.from) }));
-	const mounted = mountList().map((mount) => mount.to);
-	for (const { from } of moves)
-		if (mounted.some((to) => from === to || from.startsWith(`${to}/`) || to.startsWith(`${from}/`)))
-			throw new Error(`${from} is a module mount already.`);
 	const tracked = gitPaths(ROOT, ['ls-files', '-z']);
-	const files = assignFiles(moves, dir, tracked);
-	const dirty = run('git', ['status', '--porcelain', '--', ...new Set(moves.map((m) => m.from))]);
-	if (dirty.trim()) throw new Error(`commit or discard these changes first:\n${dirty}`);
-
-	console.log(`${files.length} files into ${dir}:`);
-	for (const { from, to } of moves)
-		console.log(
-			`  ${from} -> ${to} (${files.filter((f) => f.from === from || f.from.startsWith(`${from}/`)).length} under it)`
-		);
+	const files = assignFiles(move.rules, move.dir, tracked);
+	checkReady(move, files);
+	console.log(`${files.length} files into ${move.dir}:`);
+	for (const { from, to } of move.rules) console.log(`  ${from} -> ${to}`);
 	if (!argv.includes('--apply')) return console.log('Dry run (add --apply to act).');
 
-	const written = new Set();
 	for (const { from, to } of files) {
 		fs.mkdirSync(path.dirname(path.join(ROOT, to)), { recursive: true });
 		fs.renameSync(path.join(ROOT, from), path.join(ROOT, to));
-		written.add(from).add(to);
 	}
-
-	manifest.anchors[move.id] = move.dir;
+	const manifest = structuredClone(repoPaths.manifest);
+	if (move.module) manifest.anchors[move.id] = move.dirTemplate;
 	manifest.mounts.push(...mountsOf(move.moves, move.id));
 	writeJson(repoPaths.MANIFEST_REL, manifest);
-	written.add(repoPaths.MANIFEST_REL);
-
-	const name = path.posix.basename(dir);
-	const { description, entry, test, platforms, where } = move.module;
-	writeJson(`${dir}/${modules.MODULE_FILE}`, {
-		schema: 1,
-		name,
-		kind: 'package',
-		description,
-		entry,
-		test,
-		platforms,
-		where
-	});
-	writeJson(`${dir}/package.json`, {
-		name: `${modules.NPM_SCOPE}/${name}`,
-		version: '0.0.0',
-		private: true,
-		description,
-		license: 'MIT',
-		main: entry
-	});
-	fs.writeFileSync(path.join(ROOT, dir, README_FILE), move.readme);
-	fs.writeFileSync(
-		path.join(ROOT, dir, 'CHANGELOG.md'),
-		`<!-- ${dir}/CHANGELOG.md -->\n\n# ${modules.NPM_SCOPE}/${name}\n\n## Unreleased\n\n- ${move.changelog}\n`
-	);
-	for (const file of [modules.MODULE_FILE, 'package.json', README_FILE, 'CHANGELOG.md'])
-		written.add(`${dir}/${file}`);
-
-	for (const file of OPTIONAL_FILES) {
-		if (!fs.existsSync(path.join(prepared, file))) continue;
-		fs.copyFileSync(path.join(prepared, file), path.join(ROOT, dir, file));
-		written.add(`${dir}/${file}`);
-	}
-
-	const byFile = new Map(files.map(({ from, to }) => [from, to]));
-	const lint = repoPaths.rel('tools.lint');
-	for (const file of tracked.filter((f) => f.startsWith(`${lint}/`) && f.endsWith('.json'))) {
-		const next = rekey(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')), byFile);
-		if (!next) continue;
-		writeJson(file, next);
-		written.add(file);
-	}
-
-	const whole = moves
-		.filter((rule) => moves.filter((other) => other.from === rule.from).length === 1)
-		.map(({ from, to }) => ({ from, to: `${dir}/${to}` }));
-	const appDir = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
-	// History, plans and changelogs tell the past; the skill mirror follows its source.
-	const kept = [...manifest.history, '{docs.plans}/**', '**/CHANGELOG.md', '.claude/**'].map(
-		(glob) => globToRegExp(repoPaths.expand(glob))
-	);
-	for (const file of tracked) {
-		if (!file.endsWith('.md') || byFile.has(file) || kept.some((re) => re.test(file))) continue;
-		const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
-		const next = rewriteProse(text, files, whole, appDir);
-		if (next === text) continue;
-		fs.writeFileSync(path.join(ROOT, file), next);
-		written.add(file);
-	}
-
+	// Never the moved files: they stay byte-identical, so only these are formatted.
+	const written = [
+		repoPaths.MANIFEST_REL,
+		...(move.module ? writeModuleFiles(move, prepared) : []),
+		...followReferences(move, files, tracked)
+	];
 	const prettier = require.resolve('prettier/bin/prettier.cjs');
-	// Never the moved files: they stay byte-identical.
-	const moved = new Set(files.flatMap(({ from, to }) => [from, to]));
-	const formatted = [...written].filter((file) => /\.(json|md)$/.test(file) && !moved.has(file));
-	run(process.execPath, [prettier, '--write', '--log-level', 'warn', ...formatted]);
-	run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']);
-	written.add('package-lock.json');
-	run(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')]);
-	run('npm', ['run', '-s', 'sync:agent-skills']);
-	const outputs = JSON.parse(
-		run(process.execPath, [
-			'-e',
-			'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))',
-			repoPaths.abs('tools.build', 'generators.cjs')
-		])
-	);
-	fs.rmSync(prepared, { recursive: true });
+	run(process.execPath, [
+		prettier,
+		'--write',
+		'--log-level',
+		'warn',
+		...written.filter((file) => /\.(json|md)$/.test(file))
+	]);
+	const outputs = regenerate();
 	const preparedRel = path.relative(ROOT, prepared).split(path.sep).join('/');
-	if (tracked.some((file) => file.startsWith(`${preparedRel}/`))) written.add(preparedRel);
-	run('git', ['add', '-A', '--', ...written, ...outputs, '.claude/skills']);
+	fs.rmSync(prepared, { recursive: true });
+	if (tracked.some((file) => file.startsWith(`${preparedRel}/`))) written.push(preparedRel);
+	const moved = files.flatMap(({ from, to }) => [from, to]);
+	run('git', ['add', '-A', '--', ...new Set([...moved, ...written, ...outputs])]);
 	console.log('Staged the move; run the gates, then commit it as one commit.');
 }
 
@@ -330,4 +401,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { assignFiles, mountsOf, rewriteProse, rekey };
+module.exports = { readMove, assignFiles, mountsOf, ignoreMounts, rewriteProse, rekey };
