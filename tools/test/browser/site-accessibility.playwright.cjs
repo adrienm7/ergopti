@@ -63,7 +63,7 @@ const AUDITED_ROUTES = Object.freeze([
 	'/learn/glossary/same-finger-bigram'
 ]);
 // A page of the former frame, for the checks of its menu.
-const FORMER_PAGE = '/ergoptia/faq';
+const FORMER_PAGE = '/ergoptia/installation';
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 // The site's languages, each scanned with its own baselines: the browser
@@ -78,7 +78,8 @@ const EXERCISE_LOCALE = 'en';
 // of the page (the text replacements' thousands of cells too, since the pixel
 // measure hit-tests only the texts in view, lib/htmlcs.cjs).
 const UNFOLDED_DISCLOSURES = Object.freeze({
-	'/ergoptia/faq': 'details.faq-item',
+	'/ergoptia/ai': 'details.providers',
+	'/ergoptia/text-expansion/french-autocorrection': 'details.part',
 	'/ergoptia/hotstrings': 'details.rep-group'
 });
 // The pages whose scan alone takes minutes (the text replacements' thousands

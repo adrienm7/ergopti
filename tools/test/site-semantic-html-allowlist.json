@@ -449,209 +449,6 @@
 			"reason": "Empty spacer at the end of the Ergoptia pages."
 		},
 		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "div.ai-glow",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "An aria-hidden background glow layer."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "div.ep-wrap",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "div.mode-tabs",
-			"count": 1,
-			"kind": "aria-widget",
-			"reason": "The role=\"tablist\" container of the tab buttons; HTML has no tab list element."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "div.ai-window",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "div.ai-body",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Frame or padding box of a drawn imitation of an app window; no element means a window or its parts."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.caret",
-			"count": 3,
-			"kind": "decorative",
-			"reason": "The aria-hidden blinking caret of a typing demo."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "div.hs-tooltip",
-			"count": 3,
-			"kind": "layout",
-			"reason": "Box of the imitation AI tooltip that holds its list of suggestions and its two notes."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.tt-spark",
-			"count": 3,
-			"kind": "decorative",
-			"reason": "The aria-hidden sparkle emoji of the selected suggestion."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.tt-eq",
-			"count": 9,
-			"kind": "styling-hook",
-			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.tt-nw",
-			"count": 5,
-			"kind": "styling-hook",
-			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.tt-shortcut",
-			"count": 6,
-			"kind": "styling-hook",
-			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.typo",
-			"count": 2,
-			"kind": "styling-hook",
-			"reason": "The wavy underline of a misspelt word in the demo; no element means a spelling error."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.tt-corr",
-			"count": 3,
-			"kind": "styling-hook",
-			"reason": "A colour-coded run of a suggestion line in the tooltip demo (context, correction, prediction, shortcut)."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.lg-gray",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "A colour sample inside the legend text, which names each colour in words too."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.lg-green",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "A colour sample inside the legend text, which names each colour in words too."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.lg-orange",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "A colour sample inside the legend text, which names each colour in words too."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.lg-yellow",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "A colour sample inside the legend text, which names each colour in words too."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.step-badge",
-			"count": 3,
-			"kind": "styling-hook",
-			"reason": "A round number badge before a step title or inside a heading; the list or heading carries the order."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.step-title",
-			"count": 3,
-			"kind": "layout",
-			"reason": "The heading text as one flex item next to its number badge."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.backend-icon",
-			"count": 2,
-			"kind": "decorative",
-			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.backend-port",
-			"count": 2,
-			"kind": "styling-hook",
-			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "div.api-band",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Groups a lead, its content and a note that have no heading of their own (so not a section), for spacing."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span (none)",
-			"count": 1,
-			"kind": "mount",
-			"reason": "The number that the countup action animates; its text is the value, no element means it."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "div.provider-meta",
-			"count": 1,
-			"kind": "layout",
-			"reason": "A flex row of small items (tags or links) inside a card or a section; the items carry the meaning."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.provider-count",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "A coloured run of a card line (a count, a range, a label)."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.provider-range",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "A coloured run of a card line (a count, a range, a label)."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "div.browser-embed",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Groups a lead, its content and a note that have no heading of their own (so not a section), for spacing."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.profile-label",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "A coloured run of a card line (a count, a range, a label)."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/AiSection.svelte",
-			"element": "span.profile-batch",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
-		},
-		{
 			"file": "apps/site/src/web/routes/ergoptia/Compare.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
@@ -664,62 +461,6 @@
 			"count": 1,
 			"kind": "layout",
 			"reason": "The rounded scrolling box around a table; the table carries the meaning."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
-			"element": "div.ep-wrap",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
-			"element": "span (none)",
-			"count": 1,
-			"kind": "mount",
-			"reason": "The number that the countup action animates; its text is the value, no element means it."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
-			"element": "div.comfort-grid",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
-			"element": "span.lang-flag",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
-			"element": "div.changelog-embed",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Groups a lead, its content and a note that have no heading of their own (so not a section), for spacing."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
-			"element": "div.win-all",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Groups a lead, its content and a note that have no heading of their own (so not a section), for spacing."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
-			"element": "div.trust-grid",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Customization.svelte",
-			"element": "span.trust-icon",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
 		},
 		{
 			"file": "apps/site/src/web/routes/ergoptia/DriverFrame.svelte",
@@ -804,41 +545,6 @@
 			"count": 1,
 			"kind": "layout",
 			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
-			"element": "div.ep-wrap",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
-			"element": "div.faq-list",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Flex column of the FAQ details cards; each details carries the meaning."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
-			"element": "span.faq-q",
-			"count": 1,
-			"kind": "styling-hook",
-			"reason": "The question text inside summary; a heading inside summary would break its button role."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
-			"element": "span.faq-chevron",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "The aria-hidden chevron drawn in CSS."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Faq.svelte",
-			"element": "div.faq-a",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The padded, animated box of an answer inside its details."
 		},
 		{
 			"file": "apps/site/src/web/routes/ergoptia/Hero.svelte",
@@ -1590,27 +1296,6 @@
 			"reason": "A pill around a short tag of a card (port, badge, version); no phrasing element means a tag."
 		},
 		{
-			"file": "apps/site/src/web/routes/ergoptia/Privacy.svelte",
-			"element": "div.ep-wrap",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The width-limiting wrapper inside each section (.ep-wrap), with no meaning of its own."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Privacy.svelte",
-			"element": "div.privacy-grid",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The grid of cards, each card an article; a list would only wrap every article in one more li."
-		},
-		{
-			"file": "apps/site/src/web/routes/ergoptia/Privacy.svelte",
-			"element": "span.privacy-ico",
-			"count": 1,
-			"kind": "decorative",
-			"reason": "An aria-hidden emoji or glyph icon beside the text it illustrates; it carries no text of its own."
-		},
-		{
 			"file": "apps/site/src/web/routes/ergoptia/Promises.svelte",
 			"element": "div.ep-wrap",
 			"count": 1,
@@ -2302,6 +1987,13 @@
 			"count": 1,
 			"kind": "styling-hook",
 			"reason": "The family's name, which tells apart links that read the same."
+		},
+		{
+			"file": "apps/site/src/web/routes/(site)/ergoptia/text-expansion/[family]/+page.svelte",
+			"element": "div.wrap",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The centred column of the family's folded parts; each part has its own heading."
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/404/+page.svelte",

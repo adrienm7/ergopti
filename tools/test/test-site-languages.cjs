@@ -133,13 +133,10 @@ const PINNED_PASSAGES = Object.freeze([
 	['apps/site/src/web/lib/components/Header.svelte', 'Contenu de la page', 'fr'],
 	['apps/site/src/web/lib/components/Footer.svelte', 'Repo GitHub', 'fr']
 ]);
-// Labels drawn from English data ({p.name}: the model catalog's provider
-// labels, « Other models » among them): the element itself says lang="en".
+// Labels drawn from data in another language (the app's languages, each under
+// its own name): the element itself says which one.
 const PINNED_ATTRIBUTES = Object.freeze([
-	[
-		'apps/site/src/web/routes/ergoptia/AiSection.svelte',
-		/<p class="provider-name" lang="en">\{p\.name\}/
-	]
+	['apps/site/src/web/routes/(site)/ergoptia/settings/+page.svelte', /<li lang=\{code\}>\{name\}/]
 ]);
 
 /** A word list `word count` per line as a map of each word's share. */

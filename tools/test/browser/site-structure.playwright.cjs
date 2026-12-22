@@ -94,11 +94,8 @@ const REFERENCE_KEYBOARD = Object.freeze({
 const ERGOPTI_PLUS_SECTIONS = Object.freeze({
 	'/ergoptia/presentation': ['ep-pourqui', 'ep-ergopti', 'ep-comparatif'],
 	'/ergoptia/hotstrings': ['ep-hotstrings', 'ep-remplacements', 'ep-perso-hotstrings'],
-	'/ergoptia/ia': ['ep-ia'],
 	'/ergoptia/fonctionnalites': ['ep-tapholds', 'ep-raccourcis', 'ep-trackpad', 'ep-metriques'],
-	'/ergoptia/configuration': ['ep-personnalisation', 'ep-confidentialite'],
-	'/ergoptia/installation': ['ep-demarrer', 'ep-telecharger'],
-	'/ergoptia/faq': ['ep-faq']
+	'/ergoptia/installation': ['ep-demarrer', 'ep-telecharger']
 });
 // Former addresses and where each must land, anchors included.
 const REDIRECTS = Object.freeze([
@@ -127,14 +124,17 @@ const REDIRECTS = Object.freeze([
 	['/ergopti-plus/', '/ergoptia'],
 	['/ergopti-plus/presentation', '/ergoptia/presentation'],
 	['/ergopti-plus/hotstrings', '/ergoptia/hotstrings'],
-	['/ergopti-plus/ia', '/ergoptia/ia'],
+	['/ergopti-plus/ia', '/ergoptia/ai'],
+	['/ergoptia/ia', '/ergoptia/ai'],
 	['/ergopti-plus/fonctionnalites', '/ergoptia/fonctionnalites'],
-	['/ergopti-plus/configuration', '/ergoptia/configuration'],
+	['/ergopti-plus/configuration', '/ergoptia/settings'],
+	['/ergoptia/configuration', '/ergoptia/settings'],
 	['/ergopti-plus/installation#ep-telecharger', '/ergoptia/installation#ep-telecharger'],
-	['/ergopti-plus/faq', '/ergoptia/faq'],
-	['/ergopti-plus#ep-ia', '/ergoptia/ia#ep-ia'],
+	['/ergopti-plus/faq', '/ergoptia/help'],
+	['/ergoptia/faq', '/ergoptia/help'],
+	['/ergopti-plus#ep-ia', '/ergoptia/ai#ep-ia'],
 	['/ergopti-plus#ep-telecharger', '/ergoptia/installation#ep-telecharger'],
-	['/ergopti-plus#ep-faq', '/ergoptia/faq#ep-faq'],
+	['/ergopti-plus#ep-faq', '/ergoptia/help#ep-faq'],
 	['/ergopti-plus#ep-demo', '/ergoptia#ep-demo']
 ]);
 // The hotstring catalogue the drivers load, which the Hotstrings page lists.
@@ -721,7 +721,7 @@ async function exercisePhone(page, origin, basePath) {
 		await Promise.all([page.waitForURL(origin + basePath + '/lab'), lab.click()]);
 		// A new page opens the former frame as a document: it settles before it is left.
 		await page.waitForLoadState('networkidle');
-		await visit(page, origin, basePath, '/ergoptia/faq');
+		await visit(page, origin, basePath, '/ergoptia/installation');
 		const menuHeight = () => page.locator('#menu').evaluate((menu) => menu.clientHeight);
 		assert.equal(await menuHeight(), 0, 'Phone menu starts folded');
 		await page.locator('label.menu-icon').click();
@@ -732,7 +732,7 @@ async function exercisePhone(page, origin, basePath) {
 		await Promise.all([page.waitForURL(origin + basePath + '/lab'), studio.click()]);
 
 		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
-		for (const route of ['/ergopti/informations', '/ergoptia/faq']) {
+		for (const route of ['/ergopti/informations', '/ergoptia/installation']) {
 			await visit(page, origin, basePath, route);
 			const tab = page.locator('nav.subnav a[aria-current="page"]');
 			await tab.waitFor({ state: 'visible' });

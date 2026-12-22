@@ -37,18 +37,17 @@ const SCRIPT_CLOSE = '</scr' + 'ipt>';
 // older moves (2026-11-14 and 2026-11-21) a renamed target must not break.
 // The app's former section: its overview and each sub-page under the old name.
 const OLD_APP = '/ergopti-plus';
-const APP_SUB_PAGES = [
-	'presentation',
-	'hotstrings',
-	'ia',
-	'fonctionnalites',
-	'configuration',
-	'installation',
-	'faq'
-];
+const APP_SUB_PAGES = ['presentation', 'hotstrings', 'fonctionnalites', 'installation'];
+// The app pages an English page of the new site replaced, under both names of the section.
+const REPLACED = { ia: 'ai', configuration: 'settings', faq: 'help' };
 const FORMER = Object.freeze({
 	[OLD_APP]: '/ergoptia',
 	...Object.fromEntries(APP_SUB_PAGES.map((sub) => [`${OLD_APP}/${sub}`, `/ergoptia/${sub}`])),
+	...Object.fromEntries(
+		Object.entries(REPLACED).flatMap(([former, page]) =>
+			['/ergoptia', OLD_APP].map((section) => [`${section}/${former}`, `/ergoptia/${page}`])
+		)
+	),
 	[OLD_APP + '-old']: '/ergoptia',
 	'/studio': '/lab',
 	'/studio/comparer': '/lab/comparer',
@@ -182,9 +181,9 @@ async function main() {
 		'/ergoptia/installation#ep-telecharger'
 	);
 	for (const [anchor, sub] of [
-		['ep-ia', 'ia'],
+		['ep-ia', 'ai'],
 		['ep-telecharger', 'installation'],
-		['ep-faq', 'faq'],
+		['ep-faq', 'help'],
 		['ep-pourqui', 'presentation']
 	])
 		assert.equal(

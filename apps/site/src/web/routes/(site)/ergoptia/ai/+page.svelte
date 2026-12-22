@@ -62,7 +62,7 @@
 			<strong>{t('ai.engines.remote_warning', { characters: data.defaults.contextLength })}</strong>
 		</p>
 		<p>{t('ai.engines.keys')}</p>
-		<details>
+		<details class="providers">
 			<summary>{t('ai.engines.list')}</summary>
 			<ul>
 				{#each data.providers as name (name)}<li>{name}</li>{/each}

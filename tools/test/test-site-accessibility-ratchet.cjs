@@ -741,7 +741,9 @@ function checkLocales() {
  */
 function checkUnfoldedDisclosures() {
 	const sources = {
-		'/ergoptia/faq': 'apps/site/src/web/routes/ergoptia/Faq.svelte',
+		'/ergoptia/ai': 'apps/site/src/web/routes/(site)/ergoptia/ai/+page.svelte',
+		'/ergoptia/text-expansion/french-autocorrection':
+			'apps/site/src/web/routes/(site)/ergoptia/text-expansion/[family]/+page.svelte',
 		'/ergoptia/hotstrings': 'apps/site/src/web/routes/ergoptia/TextReplacements.svelte'
 	};
 	assert.deepEqual(
