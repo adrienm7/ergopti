@@ -5,8 +5,8 @@
  * MODULE: Layout Analysis Metric Properties Gate
  * DESCRIPTION:
  * Metamorphic and reference checks of the layout analysis engine's metric
- * definitions (docs/design/layout-analysis.md), from the layout research of
- * docs/research/layouts/metrics.md. The hand-computed vectors of
+ * definitions ({docs}/design/layout-analysis.md), from the layout research of
+ * {docs}/research/layouts/metrics.md. The hand-computed vectors of
  * test-layout-analysis-engine.cjs pin each definition on a toy text; these
  * checks pin how the definitions behave on whole texts, where a wrong
  * classification of one key pair hides in a plausible percentage.
@@ -57,7 +57,7 @@ const FLOAT_TOLERANCE = 1e-9;
 // bound is twice that.
 const RUN_REVERSAL_RELATIVE = 0.02;
 // The Ergo-L analyser's published QWERTY values on its en+fr tables
-// (apps/ergoptia/_shared/tests/corpus/layout_analysis/analyser_vectors.json,
+// ({ergoptia.shared}/tests/corpus/layout_analysis/analyser_vectors.json,
 // read from its own layout-analyzer.js output) and the largest gap our own
 // definitions may show there, in points. Measured 2026-12-21: SFB 0.142,
 // repeat 0.122; the bound is the measured gap plus the 4-decimal print of the

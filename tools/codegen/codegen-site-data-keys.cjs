@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Data Keys Generator
  * DESCRIPTION:
- * Writes apps/site/src/web/content/data/_generated/data_keys.json, one flat
+ * Writes {site}/content/data/_generated/data_keys.json, one flat
  * table of every figure an article or page may quote through a
  * « {{data:<key>}} » placeholder: the layout metrics per layout, metric and
  * corpus, each corpus's character shares, the default score weights and the
@@ -27,8 +27,8 @@
  *    or a string stops the build.
  *
  * USAGE:
- *   node tools/codegen/codegen-site-data-keys.cjs          write the table
- *   node tools/codegen/codegen-site-data-keys.cjs --check  fail when it is stale
+ *   node {tools.codegen}/codegen-site-data-keys.cjs          write the table
+ *   node {tools.codegen}/codegen-site-data-keys.cjs --check  fail when it is stale
  * ==============================================================================
  */
 
@@ -36,12 +36,16 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { writeOrCheck } = require('../lib/generated-file.cjs');
 const toml = require('smol-toml');
 const products = require('../lib/products.cjs');
+const { ANALYZER_ENGINE, loadAnalyzer } = require('../lib/site-analyzer-data.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
+
+/** This generator, as its output and its messages name it. */
+const SCRIPT = repoPaths.rel('tools.codegen', path.basename(__filename));
 
 /** The folder of the site's generated data. */
 const GENERATED = 'content/data/_generated';
@@ -71,29 +75,6 @@ function readGenerated(name) {
 	const file = repoPaths.abs('site', `${GENERATED}/${name}`);
 	if (!fs.existsSync(file)) throw new Error(`${GENERATED}/${name}: missing; run npm run gen`);
 	return JSON.parse(fs.readFileSync(file, 'utf8'));
-}
-
-/**
- * Loads the analyzer with the n-gram tables of some corpora.
- * @param {string[]} corpusIds The corpora.
- * @returns {{engine: object, data: object, tables: Record<string, object>}} The engine, its
- *   data and the tables.
- */
-function loadAnalyzer(corpusIds) {
-	const sandbox = {};
-	vm.createContext(sandbox);
-	const files = [
-		repoPaths.rel('analyzer', '_generated/analysis_data.js'),
-		repoPaths.rel('analyzer', 'src/common/analysis_engine.js'),
-		...corpusIds.map((id) => repoPaths.rel('analyzer', `_generated/corpus_${id}.js`))
-	];
-	for (const rel of files)
-		vm.runInContext(fs.readFileSync(path.join(ROOT, rel), 'utf8'), sandbox, { filename: rel });
-	return {
-		engine: vm.runInContext('LAYOUT_ANALYSIS', sandbox),
-		data: vm.runInContext('LAYOUT_ANALYSIS_DATA', sandbox),
-		tables: vm.runInContext('LAYOUT_ANALYSIS_CORPORA', sandbox)
-	};
 }
 
 /**
@@ -234,7 +215,7 @@ function putModel(put, engine, model) {
 		'analysis.model.sfs_distance_share',
 		engine.SFS_DISTANCE_SHARE,
 		null,
-		repoPaths.rel('analyzer', 'src/common/analysis_engine.js'),
+		ANALYZER_ENGINE,
 		'analysis.model.sfs_distance_share'
 	);
 }
@@ -313,7 +294,7 @@ function render() {
 	return `${JSON.stringify(
 		{
 			schema_version: 1,
-			generator: 'tools/codegen/codegen-site-data-keys.cjs',
+			generator: SCRIPT,
 			...buildKeys()
 		},
 		null,
@@ -321,15 +302,6 @@ function render() {
 	)}\n`;
 }
 
-if (require.main === module) {
-	const text = render();
-	const file = path.join(ROOT, OUTPUT);
-	if (process.argv.includes('--check')) {
-		if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) {
-			console.error(`${OUTPUT} is stale; run node tools/codegen/codegen-site-data-keys.cjs`);
-			process.exit(1);
-		}
-	} else fs.writeFileSync(file, text);
-}
+if (require.main === module) writeOrCheck({ output: OUTPUT, script: SCRIPT, render });
 
 module.exports = Object.freeze({ OUTPUT, buildKeys, render });

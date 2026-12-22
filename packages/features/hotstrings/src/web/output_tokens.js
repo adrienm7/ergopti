@@ -8,9 +8,8 @@
  * press a key of the send_keys.json vocabulary, {U+XXXX} types a code point,
  * {{} and {}} type a brace, a line break is Enter and a tab is Tab; anything
  * else is literal text. It is the browser port of parse_output in
- * apps/ergoptia/_shared/platform/input/send_input.lua (Windows:
- * SendKeysParseOutput), and it replays the same corpus,
- * apps/ergoptia/_shared/tests/corpus/hotstrings/output_token_vectors.json.
+ * the shared platform/input/send_input.lua (Windows: SendKeysParseOutput), and
+ * it replays the same corpus, output_token_vectors.json.
  *
  * FEATURES & RATIONALE:
  * 1. The catalogue writes invisible and combining characters as {U+XXXX}

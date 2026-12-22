@@ -7,7 +7,7 @@
  * Holds @ergopti/keyboard-web's generated files to their sources:
  *   1. each file equals what its generator builds now (no hand edit, no stale
  *      projection after a source change);
- *   2. nav_layers.js equals, key for key, what tools/lib/keymap-layers.cjs
+ *   2. nav_layers.js equals, key for key, what {tools.lib}/keymap-layers.cjs
  *      returns for layers.recommended.toml on each OS;
  *   3. every action label key equals the layer editor's (layer_data.js);
  *   4. text_rules.js holds the analyzer's two functions verbatim and they

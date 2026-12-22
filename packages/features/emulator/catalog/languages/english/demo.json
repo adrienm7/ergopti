@@ -1,5 +1,5 @@
 {
-	"_comment": "The English words of the emulator demo: the sample texts a visitor is offered and the demo page's labels. One file per language under catalog/languages/<language>/; the page picks the file of its locale. The texts are typed through the emulator, so every character must be typable on the demo's layouts.",
+	"_comment": "The English words of the emulator demo: the sample texts a visitor is offered and the demo page's labels. One file per language under catalog/languages/<language>/; the page picks the file of its locale. The texts are typed through the emulator, so every character must be typable on the demo's layouts. A label writes a product name as {@name}, which the page fills.",
 	"locale": "en",
 	"samples": [
 		{ "id": "pangram", "text": "the quick brown fox jumps over the lazy dog" },
@@ -7,7 +7,7 @@
 		{ "id": "double_letters", "text": "a little coffee helps the keeper" }
 	],
 	"labels": {
-		"title": "Try Ergoptia in the browser",
+		"title": "Try {@app} in the browser",
 		"layout": "Layout",
 		"features": "Features",
 		"tap_hold": "Tap-hold keys",
@@ -19,7 +19,7 @@
 		"metrics": "Typing metrics",
 		"field": "Type here",
 		"sample": "Sample text",
-		"events": "What Ergoptia did",
+		"events": "What {@app} did",
 		"layer_on": "Layer held",
 		"wpm": "Words per minute",
 		"keystrokes": "Keystrokes",

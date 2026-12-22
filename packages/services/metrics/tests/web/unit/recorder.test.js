@@ -34,7 +34,7 @@ test('the timings are the shared canon and the projection is fresh', () => {
 	assert.equal(
 		fs.readFileSync(generator.OUT, 'utf8'),
 		generator.render(generator.collect()),
-		'run node tools/build/gen-metrics-web-recorder-timings.cjs'
+		'run npm run gen'
 	);
 });
 

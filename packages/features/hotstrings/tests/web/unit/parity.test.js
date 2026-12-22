@@ -7,7 +7,7 @@
  * - catalogue_regression_vectors.json: sentences typed key by key against the
  *   sections a vector names, by default every section « Restore recommended »
  *   turns on (here with the Ergopti extension's sections too, which the
- *   drivers load and tools/test/test-hotstring-catalogue-regressions.cjs
+ *   drivers load and test-hotstring-catalogue-regressions.cjs
  *   leaves out);
  * - family_samples.json: two or three shipped expansions per menu family,
  *   each entry alone, with the replacement and erase count the Lua E2E

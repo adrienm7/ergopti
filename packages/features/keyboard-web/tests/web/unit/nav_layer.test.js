@@ -8,7 +8,7 @@
  * the page can show, the drivers' repeat count (set, applied to the last
  * chord of a repeatable action, reset by every send and by a new hold), and
  * the refusals. The resolutions themselves are pinned to the reference loader
- * and the shared corpus in tools/test/.
+ * and the shared corpus by test-keyboard-web-corpora.cjs.
  * ==============================================================================
  */
 

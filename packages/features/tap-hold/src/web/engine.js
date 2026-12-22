@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Tap-Hold Decision Engine (web)
  * DESCRIPTION:
- * The browser port of the Linux tap-hold engine
- * (apps/ergoptia/linux/tap_hold/engine/engine.lua), which follows the Windows
+ * The browser port of the Linux driver's tap-hold engine
+ * (tap_hold/engine/engine.lua), which follows the Windows
  * hotkeys: fed the physical presses and releases of a keyboard with their
  * time, and the time through tick(), it returns what applications would
  * receive: key presses and releases (the holds' modifiers among them), the

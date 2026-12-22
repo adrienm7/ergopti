@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * What a key pressed while a layer key is held does, for the site's emulator:
  * the recommended layer file resolved per OS (generated nav_layers.js, from
- * tools/lib/keymap-layers.cjs) answers a KeyboardEvent.code with its canonical
+ * keymap-layers.cjs) answers a KeyboardEvent.code with its canonical
  * resolution, and this module says how a page can show it: a caret or editing
  * keystroke it applies to its own text, or an announcement naming an action
  * only the OS can run (window placement, media, Spotlight).

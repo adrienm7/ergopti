@@ -14,7 +14,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import {
 	TAP_HOLD_DATA,
@@ -25,9 +24,7 @@ import {
 	spellStroke,
 	recommendedBindings
 } from '../../../src/web/index.js';
-import { ROOT, usText, usPlan } from './fixture.js';
-
-const require = createRequire(import.meta.url);
+import { repoPaths, require, usText, usPlan } from './fixture.js';
 
 // ============================
 // ======= 1/ Helpers =========
@@ -76,7 +73,7 @@ function strokes(events) {
 // ============================
 
 test('the generated data is what the generator makes of the shared sources', () => {
-	const generator = require(path.join(ROOT, 'tools', 'build', 'gen-tap-hold-web-data.cjs'));
+	const generator = require(repoPaths.abs('tools.build', 'gen-tap-hold-web-data.cjs'));
 	assert.equal(readFileSync(generator.OUT, 'utf8'), generator.render(generator.collect()));
 });
 

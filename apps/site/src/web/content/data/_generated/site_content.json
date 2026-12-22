@@ -3478,7 +3478,7 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/emulator",
-			"description": "Composes the web adapters into one live emulation of Ergoptia that turns physical key events into typed text, for the site.",
+			"description": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
 			"version": "0.0.0",
 			"published": false,
 			"install": {
@@ -3488,15 +3488,15 @@
 			"platforms": {
 				"windows": {
 					"available": false,
-					"reason": "The Windows driver runs Ergoptia natively; this package only emulates it in a browser."
+					"reason": "The Windows driver runs the app natively; this package only emulates it in a browser."
 				},
 				"macos": {
 					"available": false,
-					"reason": "The macOS driver runs Ergoptia natively; this package only emulates it in a browser."
+					"reason": "The macOS driver runs the app natively; this package only emulates it in a browser."
 				},
 				"linux": {
 					"available": false,
-					"reason": "The Linux driver runs Ergoptia natively; this package only emulates it in a browser."
+					"reason": "The Linux driver runs the app natively; this package only emulates it in a browser."
 				},
 				"web": {
 					"available": true,
@@ -3521,7 +3521,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/emulator",
-				"summary": "Composes the web adapters into one live emulation of Ergoptia that turns physical key events into typed text, for the site.",
+				"summary": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -8713,7 +8713,7 @@
 								"name": "id",
 								"type": "string",
 								"optional": false,
-								"description": "A registry id (ergopti, ergopti_plus, bepo, ergol...)."
+								"description": "A registry id (ergopti, bepo, ergol...)."
 							}
 						],
 						"returns": {

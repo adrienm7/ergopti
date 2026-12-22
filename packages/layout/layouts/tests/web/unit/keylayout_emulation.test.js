@@ -39,8 +39,10 @@ while (!fs.existsSync(path.join(root, MARKER))) {
 	if (parent === root) throw new Error('no repository above this test');
 	root = parent;
 }
-// Anchored at the root package.json, so its `#paths` import names the resolver.
-const repoPaths = createRequire(path.join(root, 'package.json'))('#paths');
+// Anchored at the root package.json, so its `#` imports name the resolvers.
+const requireRoot = createRequire(path.join(root, 'package.json'));
+const repoPaths = requireRoot('#paths');
+const products = requireRoot('#products');
 
 const SHARED = repoPaths.abs('ergoptia.shared');
 const REGISTRY = repoPaths.abs('layouts.registry');
@@ -129,7 +131,10 @@ test('types every shared keystroke vector as the drivers do', () => {
 	}
 	assert.equal(replayed, vectors.length);
 	assert.ok(replayed >= 30, `only ${replayed} vectors replayed`);
-	for (const id of ['ergol', 'ergopti', 'ergopti_plus']) assert.ok(layouts.has(id), id);
+	const plusName = products.name('layout', 'display_plus');
+	const plus = CATALOGUE.find((entry) => entry.name === plusName);
+	assert.ok(plus, `the registry holds ${plusName}`);
+	for (const id of ['ergol', 'ergopti', plus.id]) assert.ok(layouts.has(id), id);
 });
 
 test('starts a dead key on every shared reset seed and Backspace drops it', () => {

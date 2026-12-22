@@ -7,7 +7,7 @@
  * Skills are loaded automatically and read as current, so a skill that names a
  * moved file, a renamed npm script or a deleted memory entry sends the next
  * agent to repair code that does not exist. This audit reads AGENTS.md, every
- * canonical skill under .agents/skills (SKILL.md and references) and the
+ * canonical skill under {agents}/skills (SKILL.md and references) and the
  * memory routing index, and reports every reference that no longer resolves.
  *
  * FEATURES & RATIONALE:
@@ -21,10 +21,10 @@
  *    names a script of package.json.
  * 5. Links, skills and memory: every relative Markdown link resolves, every
  *    `skill <name>` names a canonical skill, and every memory slug cited in a
- *    code span is a heading under docs/memory/.
+ *    code span is a heading under {docs.memory}/.
  *
  * USAGE:
- *   node tools/agents/audit-skills.cjs [--root <repo>]
+ *   node {tools}/agents/audit-skills.cjs [--root <repo>]
  *   Exits non-zero and lists each problem when one reference is stale.
  * ==============================================================================
  */
@@ -34,10 +34,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
 
-const DEFAULT_ROOT = path.resolve(__dirname, '..', '..');
-const SKILLS_DIR = path.join('.agents', 'skills');
+const DEFAULT_ROOT = repoPaths.REPO_ROOT;
+const SKILLS_DIR = repoPaths.rel('agents', 'skills');
+const MEMORY_DIR = repoPaths.rel('docs.memory');
 // The Agent Skills specification caps a description at 1024 characters.
 const DESCRIPTION_MAX_CHARS = 1024;
 // A SKILL.md body past this many lines moves its detail to references/.
@@ -64,15 +66,14 @@ const ROOT_PREFIXES = [
 	'.agents/'
 ];
 // Driver-relative paths (`tests/run.lua`) resolve against one driver root.
+const OS_ROOTS = ['ergoptia.windows', 'ergoptia.macos', 'ergoptia.linux'].map((id) =>
+	repoPaths.rel(id)
+);
 const DRIVER_ROOTS = [
-	'apps/ergoptia',
-	'apps/ergoptia/windows',
-	'apps/ergoptia/macos',
-	'apps/ergoptia/linux',
-	'apps/ergoptia/_shared',
-	'apps/ergoptia/windows/tests',
-	'apps/ergoptia/macos/tests',
-	'apps/ergoptia/linux/tests'
+	repoPaths.expand('{ergoptia}'),
+	...OS_ROOTS,
+	repoPaths.rel('ergoptia.shared'),
+	...OS_ROOTS.map((driver) => `${driver}/tests`)
 ];
 const SCRIPT_PREFIXES = [
 	'test',
@@ -158,7 +159,7 @@ function trackedFiles(root) {
 
 function memorySlugs(root) {
 	const slugs = new Set();
-	const memory = path.join(root, 'docs', 'memory');
+	const memory = path.join(root, MEMORY_DIR);
 	for (const file of listMarkdown(memory))
 		for (const match of fs.readFileSync(file, 'utf8').matchAll(/^###\s+([a-z0-9-]+)\s*$/gm))
 			slugs.add(match[1]);
@@ -278,7 +279,7 @@ function auditSkills(root = DEFAULT_ROOT) {
 	}
 	for (const file of [
 		path.join(root, 'AGENTS.md'),
-		path.join(root, 'docs', 'memory', 'README.md'),
+		path.join(root, MEMORY_DIR, 'README.md'),
 		...listMarkdown(skillsRoot)
 	])
 		report(file, referenceProblems(file, known));
@@ -289,7 +290,9 @@ function main(argv) {
 	let root = DEFAULT_ROOT;
 	if (argv[0] === '--root' && argv[1]) root = path.resolve(argv[1]);
 	else if (argv.length)
-		throw new Error('usage: node tools/agents/audit-skills.cjs [--root <repo>]');
+		throw new Error(
+			`usage: node ${repoPaths.rel('tools', 'agents', path.basename(__filename))} [--root <repo>]`
+		);
 	const problems = auditSkills(root);
 	for (const problem of problems) console.error(problem);
 	if (problems.length) {

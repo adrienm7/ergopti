@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tap-Hold Web Data Generator
  * DESCRIPTION:
- * Emits packages/features/tap-hold/_generated/web/tap_hold_data.js, the
+ * Emits {packages}/features/tap-hold/_generated/web/tap_hold_data.js, the
  * browser projection of the shared tap-hold data the drivers read at runtime:
  * the key catalogue with each key's KeyboardEvent.code, the typing keys of
  * [tap_hold.rollover], the hold picker, the shipped preset ([tap_hold.keys.*]),
@@ -27,8 +27,8 @@
  *    that disagrees with its declaration stops the generator.
  *
  * USAGE:
- *     node tools/build/gen-tap-hold-web-data.cjs          (write)
- *     node tools/build/gen-tap-hold-web-data.cjs --check  (exit 1 when stale)
+ *     node {tools.build}/gen-tap-hold-web-data.cjs          (write)
+ *     node {tools.build}/gen-tap-hold-web-data.cjs --check  (exit 1 when stale)
  * ==============================================================================
  */
 
@@ -38,24 +38,24 @@ const fs = require('fs');
 const path = require('path');
 const { parse: parseToml } = require('smol-toml');
 const { KEY, LEAF } = require('../lib/_generated/config_keys.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { shared } = require('../lib/paths.cjs');
 
 // ============================
 // ======= 1/ Sources =========
 // ============================
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const ROOT = repoPaths.REPO_ROOT;
 const SOURCES = Object.freeze({
-	defaults: path.join(SHARED, 'tap_hold', 'data', 'defaults.toml'),
-	timings: path.join(SHARED, 'core', 'timing', 'data', 'constants.toml'),
-	valueSchema: path.join(SHARED, 'settings', 'data', 'value_schema', 'value_schema.json'),
-	manifest: path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml'),
-	oneShot: path.join(SHARED, 'tap_hold', 'data', 'one_shot_shift.json'),
-	physicalKeys: path.join(SHARED, 'layouts', 'data', 'keycodes', 'physical_keys.json'),
-	linuxEngine: path.join(ROOT, 'apps', 'ergoptia', 'linux', 'tap_hold', 'engine', 'engine.lua')
+	defaults: shared('tap_hold', 'data', 'defaults.toml'),
+	timings: shared('core', 'timing', 'data', 'constants.toml'),
+	valueSchema: shared('settings', 'data', 'value_schema', 'value_schema.json'),
+	manifest: shared('settings', 'data', 'features', 'manifest.toml'),
+	oneShot: shared('tap_hold', 'data', 'one_shot_shift.json'),
+	physicalKeys: shared('layouts', 'data', 'keycodes', 'physical_keys.json'),
+	linuxEngine: repoPaths.abs('ergoptia.linux', 'tap_hold', 'engine', 'engine.lua')
 });
-const OUT = path.join(
-	ROOT,
+const OUT = repoPaths.abs(
 	'packages',
 	'features',
 	'tap-hold',
@@ -63,6 +63,8 @@ const OUT = path.join(
 	'web',
 	'tap_hold_data.js'
 );
+/** This generator, as the header of its output names it. */
+const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));
 
 // The eight modifier positions of a keyboard, by W3C code, and the hold-picker
 // modifier each one usually is (the role infra/evdev_codes MODIFIER_OF gives
@@ -81,6 +83,11 @@ const MODIFIER_ROLE_OF_CODE = Object.freeze({
 // ============================
 // ======= 2/ Readers =========
 // ============================
+
+/** The repository-relative POSIX path of an absolute one. */
+function relative(file) {
+	return path.relative(ROOT, file).split(path.sep).join('/');
+}
 
 /**
  * Reads one source file as UTF-8.
@@ -290,15 +297,15 @@ function collect() {
  */
 function render(data) {
 	const sources = Object.values(SOURCES)
-		.map((file) => '// - ' + path.relative(ROOT, file).split(path.sep).join('/'))
+		.map((file) => '// - ' + relative(file))
 		.join('\n');
 	return (
-		'// packages/features/tap-hold/_generated/web/tap_hold_data.js\n\n' +
+		`// ${relative(OUT)}\n\n` +
 		'// ==========================================\n' +
 		'// AUTO-GENERATED — do not edit manually\n' +
 		'// Sources:\n' +
 		sources +
-		'\n// Run: node tools/build/gen-tap-hold-web-data.cjs\n' +
+		`\n// Run: node ${SCRIPT}\n` +
 		'// ==========================================\n\n' +
 		'// The shared tap-hold data the drivers read, projected for the browser engine.\n' +
 		'/** @type {Readonly<Record<string, any>>} */\n' +
@@ -328,15 +335,13 @@ if (require.main === module) {
 	if (process.argv.includes('--check')) {
 		const current = fs.existsSync(OUT) ? read(OUT) : '';
 		if (current !== text) {
-			console.error(
-				`[gen] ${path.relative(ROOT, OUT)} is stale: run node tools/build/gen-tap-hold-web-data.cjs`
-			);
+			console.error(`[gen] ${relative(OUT)} is stale: run node ${SCRIPT}`);
 			process.exit(1);
 		}
-		console.log(`[gen] ${path.relative(ROOT, OUT)} is up to date`);
+		console.log(`[gen] ${relative(OUT)} is up to date`);
 	} else {
 		fs.mkdirSync(path.dirname(OUT), { recursive: true });
 		fs.writeFileSync(OUT, text, 'utf8');
-		console.log(`[gen] tap-hold web data → ${path.relative(ROOT, OUT)}`);
+		console.log(`[gen] tap-hold web data → ${relative(OUT)}`);
 	}
 }

@@ -40,7 +40,7 @@ for (const name of fs.readdirSync(path.join(ROOT, 'tools', 'codegen')).sort()) {
 	if (!/\.(cjs|js)$/.test(name)) continue;
 	const script = 'codegen/' + name;
 	const source = fs.readFileSync(path.join(ROOT, 'tools', 'codegen', name), 'utf8');
-	if (!/\bwriteFile(Sync)?\s*\(/.test(source)) continue;
+	if (!/\b(?:writeFile(?:Sync)?|writeOrCheck)\s*\(/.test(source)) continue;
 	if (registered.has(script) || NOT_GENERATORS[script]) continue;
 	missing.push(script);
 }

@@ -4,9 +4,10 @@
  * ==============================================================================
  * MODULE: Site Analyzer Data
  * DESCRIPTION:
- * The two parts of the website's content model that come from the analyzer's
- * browser bundles: the hotstring catalogue the Comparer reads and the layout
- * library it analyses. codegen-site-content.cjs writes both into the model.
+ * What the website's generators read from the analyzer's browser bundles: the
+ * engine with its corpus tables (codegen-site-layout-metrics.cjs and
+ * codegen-site-data-keys.cjs), and the hotstring catalogue and the layout
+ * library of the content model (codegen-site-content.cjs).
  *
  * FEATURES & RATIONALE:
  * 1. Read as the pages read them: the bundles are classic scripts, so they run
@@ -23,6 +24,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const repoPaths = require('./repo-paths.cjs');
 
+/** The analyzer's engine, the script the Comparer runs. */
+const ANALYZER_ENGINE = repoPaths.rel('analyzer', 'src', 'common', 'analysis_engine.js');
+
 /** How many entries of each hotstring section the model quotes as examples. */
 const HOTSTRING_EXAMPLES = 6;
 
@@ -30,9 +34,16 @@ const HOTSTRING_EXAMPLES = 6;
 // ======= 1/ Readers =======
 // ===========================
 
-/** Reads a repository file that must exist. */
+/**
+ * Reads a repository text file.
+ * @param {string} rel Its repository-relative path.
+ * @returns {string} The text.
+ * @throws {Error} When the file is missing.
+ */
 function readText(rel) {
-	return fs.readFileSync(path.join(repoPaths.REPO_ROOT, rel), 'utf8');
+	const file = path.join(repoPaths.REPO_ROOT, rel);
+	if (!fs.existsSync(file)) throw new Error(`${rel}: missing`);
+	return fs.readFileSync(file, 'utf8');
 }
 
 /**
@@ -45,6 +56,25 @@ function runScripts(rels) {
 	vm.createContext(sandbox);
 	for (const rel of rels) vm.runInContext(readText(rel), sandbox, { filename: rel });
 	return sandbox;
+}
+
+/**
+ * Loads the analyzer as the Comparer page does, with the corpus tables asked for.
+ * @param {string[]} corpusIds The built-in corpora to load.
+ * @returns {{engine: object, data: object, tables: Record<string, object>}} The engine,
+ *   its data and the n-gram table of each corpus.
+ * @throws {Error} On a corpus without its generated table.
+ */
+function loadAnalyzer(corpusIds) {
+	const sandbox = runScripts([
+		repoPaths.rel('analyzer', '_generated/analysis_data.js'),
+		ANALYZER_ENGINE,
+		...corpusIds.map((id) => repoPaths.rel('analyzer', `_generated/corpus_${id}.js`))
+	]);
+	const value = (name) => vm.runInContext(name, sandbox);
+	const tables = corpusIds.length ? value('LAYOUT_ANALYSIS_CORPORA') : {};
+	for (const id of corpusIds) if (!tables[id]) throw new Error(`${id}: no n-gram table`);
+	return { engine: value('LAYOUT_ANALYSIS'), data: value('LAYOUT_ANALYSIS_DATA'), tables };
 }
 
 // ==============================
@@ -129,14 +159,10 @@ function layouts() {
  * @returns {Map<string, object> & {layerIds: string[]}} The layouts.
  */
 function layoutLibrary() {
-	const sandbox = runScripts([
-		repoPaths.rel('analyzer', '_generated/analysis_data.js'),
-		repoPaths.rel('analyzer', 'src', 'common', 'analysis_engine.js')
-	]);
-	const engine = vm.runInContext('LAYOUT_ANALYSIS', sandbox);
+	const { engine } = loadAnalyzer([]);
 	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
 	library.layerIds = [...engine.LAYER_IDS];
 	return library;
 }
 
-module.exports = Object.freeze({ hotstrings, layouts });
+module.exports = Object.freeze({ ANALYZER_ENGINE, readText, loadAnalyzer, hotstrings, layouts });

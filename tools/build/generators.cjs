@@ -587,7 +587,8 @@ const GENERATORS = [
 			'{analyzer}/_generated/',
 			'{analyzer}/src/common/analysis_engine.js',
 			'{i18n}/data/locales/en.json',
-			'{tools}/codegen/codegen-site-layout-metrics.cjs'
+			'{tools}/codegen/codegen-site-layout-metrics.cjs',
+			'{tools.lib}/site-analyzer-data.cjs'
 		],
 		outputs: ['{site}/content/data/_generated/layout_metrics.json']
 	},
@@ -601,7 +602,8 @@ const GENERATORS = [
 			'{analyzer}/src/common/analysis_engine.js',
 			'{layouts.registry}/index.json',
 			'{ergoptia.shared}/core/timing/data/constants.toml',
-			'{tools}/codegen/codegen-site-data-keys.cjs'
+			'{tools}/codegen/codegen-site-data-keys.cjs',
+			'{tools.lib}/site-analyzer-data.cjs'
 		],
 		outputs: ['{site}/content/data/_generated/data_keys.json']
 	},

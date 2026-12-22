@@ -24,7 +24,7 @@
  *    so an Electron app does not pay for the sources it never answers.
  *
  * Every driver replays _shared/tests/corpus/tooltip/caret_vectors.json, which
- * tools/test/test-tooltip-corpus-parity.cjs compares with caretTestVectors().
+ * test-tooltip-corpus-parity.cjs compares with caretTestVectors().
  * Implementations: _shared/core/ui/engine/tooltip/caret.lua (macOS, Linux) and
  * windows/core/ui/engine/caret_geometry.ahk (Windows).
  * ==============================================================================

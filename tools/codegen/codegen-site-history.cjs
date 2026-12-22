@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site History Generator
  * DESCRIPTION:
- * Writes apps/site/src/web/content/data/_history/site_history.json at site build: the
+ * Writes {site}/content/data/_history/site_history.json at site build: the
  * stable releases from the Git tags (version, date, prerelease count) and
  * the « last updated » date of each module and content source, and the
  * publication date of each Learn post (the first commit of the phrases its
@@ -22,7 +22,7 @@
  *    publish without history (the page then hides those dates).
  *
  * USAGE:
- *   node tools/codegen/codegen-site-history.cjs [--allow-incomplete]
+ *   node {tools.codegen}/codegen-site-history.cjs [--allow-incomplete]
  * ==============================================================================
  */
 
@@ -36,6 +36,9 @@ const { loadModules } = require('../lib/modules.cjs');
 const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
+
+/** This generator, as its output and its messages name it. */
+const SCRIPT = repoPaths.rel('tools.codegen', path.basename(__filename));
 
 /** The file this generator writes (ignored by Git). */
 const OUTPUT = repoPaths.rel('site', 'content/data/_history/site_history.json');
@@ -269,7 +272,7 @@ function buildHistory({ allowIncomplete = false, root = ROOT, paths } = {}) {
 	const tracked = paths || [...loadModules().map((module) => module.dir), ...SOURCES];
 	return {
 		schema_version: 1,
-		generator: 'tools/codegen/codegen-site-history.cjs',
+		generator: SCRIPT,
 		time_zone: 'Europe/Paris',
 		complete,
 		problems,

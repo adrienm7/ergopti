@@ -40,7 +40,7 @@ export const { PASS, TYPE, TYPE_PASS, SHORTCUT, NEUTRAL } = emulation;
 
 /**
  * The registry entry of a layout.
- * @param {string} id - A registry id (ergopti, ergopti_plus, bepo, ergol...).
+ * @param {string} id - A registry id (ergopti, bepo, ergol...).
  * @returns {{id: string, name: string, family: string, file: string,
  *   keycode_convention: string, geometry: string, variants: string[]}}
  */

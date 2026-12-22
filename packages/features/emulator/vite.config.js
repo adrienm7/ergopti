@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Emulator Demo Server
  * DESCRIPTION:
- * Serves the framework-free demo page (src/web/demo/) with Vite, which the
+ * Serves the framework-free demo page of this package with Vite, which the
  * repository already uses: it resolves the workspace packages by name and
  * compiles @ergopti/hotstrings-web's TypeScript, which a browser cannot load
  * as is. Run from the repository root: npm run demo:emulator.
@@ -12,7 +12,7 @@
  * FEATURES & RATIONALE:
  * 1. The demo reads the shipped files (registry layouts, the hotstring
  *    catalogue projection, the metrics and analyser classic scripts) through
- *    aliases built from manifest/paths.json, never through spelled folders.
+ *    aliases built from the repository path ids, never through spelled folders.
  * 2. The site embeds the same modules the same way: it needs the
  *    @ergopti/hotstrings-web alias below, since that package is outside the
  *    npm workspaces.

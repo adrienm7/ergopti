@@ -15,13 +15,29 @@
  */
 
 import fs from 'node:fs';
+import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
-const require = createRequire(import.meta.url);
+/**
+ * A require anchored at the repository root, whose package.json names the
+ * path resolver: the first folder above this file that holds the marker.
+ * @returns {NodeJS.Require}
+ */
+function requireFromRoot() {
+	const marker = path.join('manifest', 'paths.json');
+	let root = import.meta.dirname;
+	while (!fs.existsSync(path.join(root, marker))) {
+		if (root === path.dirname(root)) throw new Error('no repository above the metrics tests');
+		root = path.dirname(root);
+	}
+	return createRequire(path.join(root, 'package.json'));
+}
+
+const require = requireFromRoot();
 const toml = require('smol-toml');
-const repoPaths = require('../../../../../../tools/lib/repo-paths.cjs');
-const { shared } = require('../../../../../../tools/lib/paths.cjs');
+const repoPaths = require('#paths');
+const shared = (...parts) => repoPaths.abs('ergoptia.shared', ...parts);
 
 // ============================
 // ======= 1/ Sources =========
@@ -72,5 +88,5 @@ export function frenchText() {
 
 /** The timings generator, to check its projection is fresh. */
 export function timingsGenerator() {
-	return require('../../../../../../tools/build/gen-metrics-web-recorder-timings.cjs');
+	return require(repoPaths.abs('tools.build', 'gen-metrics-web-recorder-timings.cjs'));
 }

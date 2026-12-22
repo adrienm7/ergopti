@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tap-Hold Decision Corpus Replay (web)
  * DESCRIPTION:
- * Replays apps/ergoptia/_shared/tests/corpus/tap_hold/decision_vectors.json
+ * Replays the shared tests/corpus/tap_hold/decision_vectors.json
  * through the browser engine as the Linux suite replays it through its engine
  * (tests/meta/corpus/test_corpus_tap_hold_decisions.lua): tick() at each
  * event's time, then the event; every key press of a non-modifier key is a
@@ -33,7 +33,7 @@ import {
 	spellStroke,
 	recommendedBindings
 } from '../../../src/web/index.js';
-import { SHARED, sharedJson, usText, usPlan } from './fixture.js';
+import { sharedJson, sharedPath, usText, usPlan } from './fixture.js';
 
 // ============================
 // ======= 1/ Corpus ==========
@@ -42,7 +42,7 @@ import { SHARED, sharedJson, usText, usPlan } from './fixture.js';
 const corpus = sharedJson('tests', 'corpus', 'tap_hold', 'decision_vectors.json');
 const thumb = sharedJson('tests', 'corpus', 'tap_hold', 'thumb_backspace_vectors.json');
 const CONTRACT = readFileSync(
-	path.join(SHARED, 'tests', 'lua', 'keyboard', 'tap_hold_decision_contract.lua'),
+	sharedPath('tests', 'lua', 'keyboard', 'tap_hold_decision_contract.lua'),
 	'utf8'
 );
 const PINNED = Number((CONTRACT.match(/M\.VECTOR_COUNT\s*=\s*(\d+)/) || [])[1]);

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Browser Limits
  * DESCRIPTION:
- * The Ergoptia features a browser cannot run, by stable id, with the module
+ * The app's features a browser cannot run, by stable id, with the module
  * that owns each and how a faithful simulation shows it. The page translates
  * the ids (README, « What the browser cannot run »); no visitor text lives here.
  * ==============================================================================

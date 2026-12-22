@@ -16,7 +16,7 @@
  *    and the fixed exit keys come from the generated projection of the shared
  *    files (_generated/web/keyboard_data.js), never from a list kept here.
  * 2. Same answers: the policy replays the drivers' corpus
- *    caps_word/auto_off_vectors.json (tools/test/test-keyboard-web-corpora.cjs).
+ *    caps_word/auto_off_vectors.json (test-keyboard-web-corpora.cjs).
  * 3. Pure: no DOM, no timer, no clock. Every call that needs the time takes
  *    it as a parameter.
  * 4. Fail fast: an unknown delimiter key, an undeclared pointer kind or

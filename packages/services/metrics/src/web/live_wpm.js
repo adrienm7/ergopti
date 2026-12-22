@@ -5,7 +5,7 @@
  * MODULE: Live Typing Speed (Web)
  * DESCRIPTION:
  * The number the WPM readouts show while text appears: the browser port of
- * the speed part of the shared Lua tracker src/common/wpm/live_wpm.lua (its
+ * the speed part of the shared Lua tracker wpm/live_wpm.lua (its
  * record, retract and stats), which the Linux driver runs and macOS
  * transcribes. The burst visibility of that tracker (wpm/activity.lua) is the
  * widget's business and stays out.

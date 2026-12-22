@@ -4,14 +4,14 @@
  * ==============================================================================
  * MODULE: Web Recorder Timings Generator
  * DESCRIPTION:
- * Writes packages/services/metrics/_generated/web/recorder_timings.js: the
+ * Writes {packages}/services/metrics/_generated/web/recorder_timings.js: the
  * [keystats] timings of _shared/core/timing/data/constants.toml that the web
- * typing recorder (src/web/recorder.js) reads, as an ES module a browser
+ * typing recorder (recorder.js) reads, as an ES module a browser
  * imports. A page cannot read TOML cheaply, and copying the values into the
  * recorder would let the web simulation drift from the drivers.
  *
  * USAGE:
- *     node tools/build/gen-metrics-web-recorder-timings.cjs
+ *     node {tools.build}/gen-metrics-web-recorder-timings.cjs
  * ==============================================================================
  */
 
@@ -28,6 +28,8 @@ const SOURCE = shared('core', 'timing', 'data', 'constants.toml');
 const SOURCE_REL = sharedRel('core', 'timing', 'data', 'constants.toml');
 const OUT = repoPaths.abs('metrics', '_generated', 'web', 'recorder_timings.js');
 const OUT_REL = repoPaths.rel('metrics', '_generated', 'web', 'recorder_timings.js');
+/** This generator, as the header of its output names it. */
+const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));
 
 // The [keystats] keys of the recorder (recorder.js REQUIRED_TIMINGS).
 const KEYS = Object.freeze([
@@ -70,7 +72,7 @@ function render(timings) {
 		'// ==========================================\n' +
 		'// AUTO-GENERATED — do not edit manually\n' +
 		`// Source: ${SOURCE_REL} [keystats]\n` +
-		'// Run: node tools/build/gen-metrics-web-recorder-timings.cjs\n' +
+		`// Run: node ${SCRIPT}\n` +
 		'// ==========================================\n\n' +
 		'// The typing timings the web recorder shares with the drivers, in milliseconds.\n' +
 		'export const RECORDER_TIMINGS = Object.freeze({\n' +

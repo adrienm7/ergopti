@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Content Model Generator
  * DESCRIPTION:
- * Writes the website's content model, apps/site/src/web/content/data/_generated/
+ * Writes the website's content model, {site}/content/data/_generated/
  * site_content.json: every package and app of the module registry (its
  * README, changelog, public API and platforms), every settings module of the
  * feature manifest with its defaults, the action catalogue with each OS's
@@ -13,7 +13,7 @@
  * on a page is typed a second time.
  *
  * FEATURES & RATIONALE:
- * 1. One source each: the module registry (tools/lib/modules.cjs), the feature
+ * 1. One source each: the module registry ({tools.lib}/modules.cjs), the feature
  *    model (build-features-manifest.js), the action inventory
  *    (codegen-feature-inventory.cjs), the hotstring catalogue the Comparer
  *    reads, the layout index and manifest/products.json. English labels come
@@ -27,8 +27,8 @@
  *    `gaps`, never a made-up text.
  *
  * USAGE:
- *   node tools/codegen/codegen-site-content.cjs          write the model
- *   node tools/codegen/codegen-site-content.cjs --check  fail when it is stale
+ *   node {tools.codegen}/codegen-site-content.cjs          write the model
+ *   node {tools.codegen}/codegen-site-content.cjs --check  fail when it is stale
  * ==============================================================================
  */
 
@@ -37,6 +37,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { writeOrCheck } = require('../lib/generated-file.cjs');
 const products = require('../lib/products.cjs');
 const { loadModules } = require('../lib/modules.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
@@ -49,6 +50,9 @@ const { hotstrings, layouts } = require('../lib/site-analyzer-data.cjs');
 const platformParity = require('./codegen-platform-parity.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
+
+/** This generator, as its output and its messages name it. */
+const SCRIPT = repoPaths.rel('tools.codegen', path.basename(__filename));
 
 /** The model this generator writes. */
 const OUTPUT = repoPaths.rel('site', 'content/data/_generated/site_content.json');
@@ -256,7 +260,9 @@ function settingsModules(en) {
  * @returns {object[]} Each action with its kind, English label and per-OS availability.
  */
 function actions() {
-	const rows = readJson(repoPaths.rel('site.routes', 'ergoptia/action-inventory.json'));
+	const rows = readJson(
+		repoPaths.rel('site.routes', products.name('app', 'route'), 'action-inventory.json')
+	);
 	return rows.map((row) => {
 		const kind = row.path.startsWith('sg_actions.')
 			? 'single'
@@ -340,7 +346,6 @@ function counts({ modules, actionRows, hotstringSummary, layoutRows }) {
 	const countFiles = (prefix, pattern) =>
 		files.filter((file) => file.startsWith(prefix) && pattern.test(path.posix.basename(file)))
 			.length;
-	const ergoptia = repoPaths.rel('ergoptia');
 	const locales = files.filter((file) =>
 		new RegExp(`^${repoPaths.rel('i18n', 'data/locales')}/[a-z]{2}(-[A-Za-z]+)?\\.json$`).test(file)
 	);
@@ -368,10 +373,13 @@ function counts({ modules, actionRows, hotstringSummary, layoutRows }) {
 		].sort(),
 		tests: {
 			js_checks: loadInventory(ROOT).checks.length,
-			windows_ahk_files: countFiles(`${ergoptia}/windows/tests/`, /^test_.*\.ahk$/),
-			macos_lua_files: countFiles(`${ergoptia}/macos/tests/`, /^test_.*\.lua$/),
-			linux_lua_files: countFiles(`${ergoptia}/linux/tests/`, /^test_.*\.lua$/),
-			shared_lua_files: countFiles(`${ergoptia}/_shared/tests/`, /^test_.*\.lua$/)
+			windows_ahk_files: countFiles(
+				`${repoPaths.rel('ergoptia.windows')}/tests/`,
+				/^test_.*\.ahk$/
+			),
+			macos_lua_files: countFiles(`${repoPaths.rel('ergoptia.macos')}/tests/`, /^test_.*\.lua$/),
+			linux_lua_files: countFiles(`${repoPaths.rel('ergoptia.linux')}/tests/`, /^test_.*\.lua$/),
+			shared_lua_files: countFiles(`${repoPaths.rel('ergoptia.shared')}/tests/`, /^test_.*\.lua$/)
 		}
 	};
 }
@@ -400,7 +408,7 @@ function buildModel() {
 	);
 	return {
 		schema_version: SCHEMA_VERSION,
-		generator: 'tools/codegen/codegen-site-content.cjs',
+		generator: SCRIPT,
 		locale: 'en',
 		products: productNames,
 		packages: all.filter((entry) => entry.kind === 'package'),
@@ -426,18 +434,6 @@ function render() {
 	return `${JSON.stringify(buildModel(), null, '\t')}\n`;
 }
 
-if (require.main === module) {
-	const text = render();
-	const file = path.join(ROOT, OUTPUT);
-	if (process.argv.includes('--check')) {
-		if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) {
-			console.error(`${OUTPUT} is stale; run node tools/codegen/codegen-site-content.cjs`);
-			process.exit(1);
-		}
-	} else {
-		fs.mkdirSync(path.dirname(file), { recursive: true });
-		fs.writeFileSync(file, text);
-	}
-}
+if (require.main === module) writeOrCheck({ output: OUTPUT, script: SCRIPT, render });
 
 module.exports = Object.freeze({ OUTPUT, SCHEMA_VERSION, buildModel, render });

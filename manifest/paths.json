@@ -582,6 +582,7 @@
 		".gitignore",
 		".husky/pre-commit",
 		"{tools.lint}/hex-literal-baseline.json",
+		"{tools.lint}/identifier-literal-baseline.json",
 		"{tools.test}/studio-semantic-html-allowlist.json",
 		"{github.workflows}/*.yml",
 		"{github}/actions/*/action.yml",

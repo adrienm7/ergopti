@@ -2,9 +2,9 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergoptia Web Emulator
+ * MODULE: Web Emulator
  * DESCRIPTION:
- * Composes the web adapters into one live emulation of Ergoptia: physical key
+ * Composes the web adapters into one live emulation of the app: physical key
  * events go in, the edits a text field must apply come out. The order is the
  * drivers' own: the tap-hold engine decides taps and holds, a held layer key
  * routes keys to the navigation layer, the layout emulation types the rest,

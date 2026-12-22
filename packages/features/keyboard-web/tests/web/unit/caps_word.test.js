@@ -8,7 +8,7 @@
  * on, the delimiter typed as is and ending it, the fixed exit keys, CapsLock,
  * Backspace keeping it, pointer kinds, the idle delay on a keystroke and on
  * the timer, and the refusals. The policy itself replays the shared corpus in
- * tools/test/test-keyboard-web-corpora.cjs.
+ * test-keyboard-web-corpora.cjs.
  * ==============================================================================
  */
 

@@ -72,7 +72,7 @@ Edits an Ergopti layout source and compiles it to every target (macOS keylayout,
 
 ### emulator
 
-Composes the web adapters into one live emulation of Ergoptia that turns physical key events into typed text, for the site. (package, `@ergopti/emulator`)
+Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site. (package, `@ergopti/emulator`)
 
 - The module: [`packages/features/emulator`](../packages/features/emulator)
 - Change how the web adapters are composed into one emulation: [`packages/features/emulator/src/web/emulator.js`](../packages/features/emulator/src/web/emulator.js)

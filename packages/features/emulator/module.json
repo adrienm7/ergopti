@@ -2,13 +2,13 @@
 	"schema": 1,
 	"name": "emulator",
 	"kind": "package",
-	"description": "Composes the web adapters into one live emulation of Ergoptia that turns physical key events into typed text, for the site.",
+	"description": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
 	"entry": "src/web/index.js",
 	"test": "npm test --workspace @ergopti/emulator",
 	"platforms": {
-		"windows": "The Windows driver runs Ergoptia natively; this package only emulates it in a browser.",
-		"macos": "The macOS driver runs Ergoptia natively; this package only emulates it in a browser.",
-		"linux": "The Linux driver runs Ergoptia natively; this package only emulates it in a browser.",
+		"windows": "The Windows driver runs the app natively; this package only emulates it in a browser.",
+		"macos": "The macOS driver runs the app natively; this package only emulates it in a browser.",
+		"linux": "The Linux driver runs the app natively; this package only emulates it in a browser.",
 		"web": true
 	},
 	"where": [

@@ -5,13 +5,14 @@
  * MODULE: Emulator Demo Page
  * DESCRIPTION:
  * A framework-free page that wires every web adapter into the emulator and
- * lets a visitor type in a text field as Ergoptia would type: any registry
+ * lets a visitor type in a text field as the app would type: any registry
  * layout, the shipped tap-hold preset, the navigation layer, CapsWord, the
  * repeat key, the shipped hotstrings and the typing metrics. The site embeds
  * the same modules; this page is their smallest working assembly.
  *
  * FEATURES & RATIONALE:
- * 1. Every word comes from the locale data (catalog/languages/<language>/demo.json).
+ * 1. Every word comes from the locale data (catalog/languages/<language>/demo.json),
+ *    the product names in it from the generated identifiers.
  * 2. The field never types by itself: each keydown is prevented and the
  *    emulator's operations are applied through applyOps, as the drivers
  *    replace the OS's own typing.
@@ -58,6 +59,7 @@ const layouts = import.meta.glob('#layouts-registry/*/*.keylayout', {
 });
 const catalogueFiles = import.meta.glob('#hotstrings-catalogue/*.json', { import: 'default' });
 const languages = import.meta.glob('#emulator-languages/*/demo.json', { import: 'default' });
+const identifiersScript = import('#shared-ui/_generated/identifiers.js?url');
 const classicScripts = [
 	import('#metrics-web/metrics_wpm.js?url'),
 	import('#shared-ui/_generated/key_legend.js?url'),
@@ -103,7 +105,19 @@ let state = { value: '', start: 0, end: 0 };
 
 function label(id) {
 	if (!Object.hasOwn(labels, id)) throw new Error(`demo: no label ${id}`);
-	return labels[id];
+	return labels[id].replace(/\{@([a-z_]+)\}/g, (_slot, name) => productName(name));
+}
+
+/**
+ * The product name a label's {@name} placeholder stands for.
+ * @param {string} name - A placeholder of the products manifest.
+ * @returns {string}
+ */
+function productName(name) {
+	// A classic script's constant: a global binding, not a property of window.
+	const names = ERGOPTI_IDENTIFIERS.product_names;
+	if (!Object.hasOwn(names, name)) throw new Error(`demo: no product name ${name}`);
+	return names[name];
 }
 
 async function hotstrings() {
@@ -216,14 +230,16 @@ function apply(ops) {
 async function start() {
 	const demo = await byEnd(languages, `/${LANGUAGE}/demo.json`);
 	labels = demo.labels;
+	await loadClassic((await identifiersScript).default);
 	for (const node of document.querySelectorAll('[data-label]'))
 		node.textContent = label(node.dataset.label);
 	for (const url of await Promise.all(classicScripts)) await loadClassic(url.default);
 	const layoutSelect = page.form.elements.layout;
-	for (const entry of CATALOGUE)
-		layoutSelect.add(
-			new Option(entry.name, entry.id, entry.id === 'ergopti_plus', entry.id === 'ergopti_plus')
-		);
+	const defaultLayout = productName('layout_plus');
+	for (const entry of CATALOGUE) {
+		const selected = entry.name === defaultLayout;
+		layoutSelect.add(new Option(entry.name, entry.id, selected, selected));
+	}
 	for (const sample of demo.samples)
 		page.form.elements.sample.add(new Option(sample.text, sample.id));
 	const showSample = () => {

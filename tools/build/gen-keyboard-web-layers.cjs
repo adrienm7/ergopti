@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Writes @ergopti/keyboard-web _generated/web/nav_layers.js: Ergopti's
  * recommended layer file (layers.recommended.toml) resolved for each OS by the
- * JavaScript reference loader (tools/lib/keymap-layers.cjs), with each
+ * JavaScript reference loader ({tools.lib}/keymap-layers.cjs), with each
  * resolution's canonical text form and the editor group and label key of the
  * vocabulary action it comes from (layer_actions.toml).
  *
@@ -21,7 +21,7 @@
  *    action without a declared group, stops the build.
  *
  * USAGE:
- *     node tools/build/gen-keyboard-web-layers.cjs
+ *     node {tools.build}/gen-keyboard-web-layers.cjs
  * ==============================================================================
  */
 
@@ -44,6 +44,10 @@ const OUT = repoPaths.abs(
 	'web',
 	'nav_layers.js'
 );
+/** This generator, as the header of its output names it. */
+const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));
+/** The reference loader that resolves the layers. */
+const LOADER = repoPaths.rel('tools.lib', 'keymap-layers.cjs');
 
 // ============================
 // ======= 2/ Projection ======
@@ -139,9 +143,9 @@ function build() {
 		`// Source: ${rel(Layers.RECOMMENDED_PATH)}\n` +
 		`// Source: ${rel(Layers.VOCABULARY_PATH)}\n` +
 		`// Source: ${rel(Layers.REGISTRY_PATH)}\n` +
-		'// Run: node tools/build/gen-keyboard-web-layers.cjs\n' +
+		`// Run: node ${SCRIPT}\n` +
 		'// ==========================================\n\n' +
-		'// The recommended layers per OS as tools/lib/keymap-layers.cjs resolves them:\n' +
+		`// The recommended layers per OS as ${LOADER} resolves them:\n` +
 		'// layers.<os>.<layer>.<KeyboardEvent.code> = { canonical, kind, ... }.\n' +
 		`export const NAV_LAYERS = ${render(project())};\n`;
 	return { [OUT]: text };

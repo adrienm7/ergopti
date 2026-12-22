@@ -5,7 +5,7 @@
  * MODULE: Keylayout Emulation (web)
  * DESCRIPTION:
  * Types a .keylayout in the browser: given each physical key press, named by
- * its KeyboardEvent.code, with the modifiers held, it answers what Ergoptia
+ * its KeyboardEvent.code, with the modifiers held, it answers what the app
  * does with it (leave it to the OS, type a text in its place, or send a
  * shortcut chord's character). The browser twin of
  * _shared/layouts/engine/composer/keylayout_emulation.lua (macOS, Linux) and

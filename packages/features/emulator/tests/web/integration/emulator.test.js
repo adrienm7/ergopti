@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Emulator Integration
  * DESCRIPTION:
- * Wires every real web adapter into the emulator (the Ergopti+ registry
+ * Wires every real web adapter into the emulator (the registry's plus
  * layout, the shipped tap-hold preset, the recommended navigation layer,
  * CapsWord, the repeat key, the shipped hotstring catalogue through
  * @ergopti/hotstrings-web, the metrics recorder) and types through it as a
@@ -19,7 +19,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';
+import { CATALOGUE, compileLayout, createTypist } from '@ergopti/layouts';
 import {
 	TAP_HOLD_DATA,
 	createKeyNames,
@@ -50,7 +50,20 @@ const DEMO = JSON.parse(
 	fs.readFileSync(path.join(alias['#emulator-languages'], 'english', 'demo.json'), 'utf8')
 );
 
-const entry = catalogueEntry('ergopti_plus');
+/** The value a classic script of the page defines. */
+function classicGlobal(file, name) {
+	const context = vm.createContext({});
+	vm.runInContext(fs.readFileSync(file, 'utf8'), context);
+	return vm.runInContext(name, context);
+}
+
+const { product_names: productNames } = classicGlobal(
+	path.join(alias['#shared-ui'], '_generated', 'identifiers.js'),
+	'ERGOPTI_IDENTIFIERS'
+);
+// The layout the demo opens on.
+const entry = CATALOGUE.find((layout) => layout.name === productNames.layout_plus);
+assert.ok(entry, `the registry holds ${productNames.layout_plus}`);
 const model = compileLayout(
 	fs.readFileSync(path.join(alias['#layouts-registry'], entry.file), 'utf8'),
 	entry.keycode_convention
@@ -77,10 +90,8 @@ async function matcher() {
 }
 
 function recorder() {
-	const context = vm.createContext({});
 	const wpmFile = path.join(alias['#metrics-web'], 'metrics_wpm.js');
-	vm.runInContext(fs.readFileSync(wpmFile, 'utf8'), context);
-	return { wpm: vm.runInContext('METRICS_WPM', context) };
+	return { wpm: classicGlobal(wpmFile, 'METRICS_WPM') };
 }
 
 /** A visitor at the keyboard: one key at a time, 160 ms apart. */
@@ -139,10 +150,10 @@ test('a sample text of the locale data types as itself through the layout', () =
 	}
 });
 
-test('a dead key of Ergopti+ composes before reaching the field', () => {
+test('a dead key of the plus layout composes before reaching the field', () => {
 	const typist = base();
 	const v = visitor(createEmulator({ typist }));
-	// The circumflex dead key is a seed of the shared corpus (ergopti_plus SC02B: Backslash).
+	// The circumflex dead key is a seed of the shared corpus for this layout (SC02B: Backslash).
 	v.tap('Backslash');
 	assert.equal(v.text, '', 'a dead key types nothing yet');
 	assert.ok(typist.pending());

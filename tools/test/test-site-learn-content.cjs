@@ -103,7 +103,7 @@ function knownFor(files, locale, today) {
 function selfTest(today) {
 	const known = {
 		planned: plannedSets({ glossary: ['scissor'] }),
-		readRepoFile: (rel) => (rel === 'docs/a.md' ? 'The topic starts here.' : null),
+		readRepoFile: (rel) => (rel === 'notes/a.md' ? 'The topic starts here.' : null),
 		slugs: {
 			articles: new Set(['what-is-x']),
 			glossary: new Set(['roll', 'sfb']),
@@ -220,7 +220,7 @@ function selfTest(today) {
 	assert.deepEqual(checkFile(article('What is X?'), known), []);
 	refuses(`${valid}\npublished: 2026-01-02`, 'x\n', 'published is a typed date');
 	refuses(
-		`${valid}\nhistory:\n  - path: docs/a.md\n    text: topic`,
+		`${valid}\nhistory:\n  - path: notes/a.md\n    text: topic`,
 		'x\n',
 		'only a post has a history'
 	);
@@ -236,7 +236,7 @@ function selfTest(today) {
 	});
 	const history = (file, text) => `\nhistory:\n  - path: ${file}\n    text: ${text}`;
 	assert.deepEqual(
-		checkFile(post(`${history('docs/a.md', 'topic starts')}\nchangelog: ["2.1"]`), known),
+		checkFile(post(`${history('notes/a.md', 'topic starts')}\nchangelog: ["2.1"]`), known),
 		[]
 	);
 	const postRefuses = (extra, expected) => {
@@ -247,10 +247,10 @@ function selfTest(today) {
 		);
 	};
 	postRefuses('', 'a post needs a history list');
-	postRefuses(history('docs/nope.md', 'topic'), 'names no repository file');
-	postRefuses(history('docs/a.md', 'absent phrase'), 'text is not in docs/a.md');
+	postRefuses(history('notes/nope.md', 'topic'), 'names no repository file');
+	postRefuses(history('notes/a.md', 'absent phrase'), 'text is not in notes/a.md');
 	postRefuses(
-		`${history('docs/a.md', 'topic')}\nchangelog: [two]`,
+		`${history('notes/a.md', 'topic')}\nchangelog: [two]`,
 		'changelog is not a list of versions'
 	);
 	assert.ok(checkFile(article('About X'), known).some((p) => p.includes('is not a question')));

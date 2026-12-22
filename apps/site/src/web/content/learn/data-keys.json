@@ -134,7 +134,7 @@
 			"status": "pending"
 		},
 		"tap_hold.ergoptia.default_activation_ms": {
-			"description": "Ergoptia's default tap-hold delay in ms, from apps/ergoptia/_shared/core/timing/data/constants.toml [tap_hold] default_activation_ms (corpus-independent)",
+			"description": "Ergoptia's default tap-hold delay in ms, from {ergoptia.shared}/core/timing/data/constants.toml [tap_hold] default_activation_ms (corpus-independent)",
 			"status": "pending"
 		},
 		"analysis.qwerty.mark.en_wikipedia_1m": {
@@ -262,7 +262,7 @@
 			"status": "pending"
 		},
 		"platforms.ergoptia.linux.badge": {
-			"description": "Ergoptia's Linux maturity from the code's platform parity matrix (apps/ergoptia/_shared/settings/data/features/platform_parity.toml), rendered after « Linux » as a badge (e.g. « beta ») that links to the generated list of Linux's known gaps; never typed by hand.",
+			"description": "Ergoptia's Linux maturity from the code's platform parity matrix ({ergoptia.shared}/settings/data/features/platform_parity.toml), rendered after « Linux » as a badge (e.g. « beta ») that links to the generated list of Linux's known gaps; never typed by hand.",
 			"status": "pending"
 		}
 	}

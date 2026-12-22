@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Names every physical key the browser engine reads and emits. A key of the
  * shared tap-hold catalogue ([tap_hold.catalog] of
- * apps/ergoptia/_shared/tap_hold/data/defaults.toml) is named by its catalogue
+ * the shared tap_hold/data/defaults.toml) is named by its catalogue
  * id (caps_lock, left_alt, right_ctrl), every other key by its W3C
  * KeyboardEvent.code (KeyA, ArrowRight, MetaRight).
  *

@@ -5,8 +5,8 @@
  * MODULE: Hotstring Catalogue Adapter (web)
  * DESCRIPTION:
  * Turns the shipped hotstring catalogue, as projected by
- * tools/build/gen-hotstrings-web-catalogue.cjs into
- * packages/features/hotstrings/_generated/web/catalogue/, into the Hotstring
+ * gen-hotstrings-web-catalogue.cjs into this package's
+ * _generated/web/catalogue/, into the Hotstring
  * list @ergopti/hotstrings-web's HotstringMatcher takes, for the sections a
  * visitor switches on. Matching, case conforming, word starts, priorities,
  * placeholders and the Backspace undo stay in @ergopti/hotstrings-web; this

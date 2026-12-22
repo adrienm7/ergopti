@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const {
 	auditSkills,
@@ -32,7 +33,12 @@ const {
 	BODY_MAX_LINES
 } = require('../agents/audit-skills.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
+const MEMORY = repoPaths.rel('docs.memory');
+const SKILLS = repoPaths.rel('agents', 'skills');
+// The fixture's one tool, and a path no fixture file has.
+const REAL_TOOL = repoPaths.rel('tools', 'real.cjs');
+const MOVED_TOOL = repoPaths.rel('tools', 'moved.cjs');
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-skill-refs-'));
 
 function write(relative, content) {
@@ -48,37 +54,34 @@ function skill(name, description, body) {
 try {
 	write('package.json', JSON.stringify({ scripts: { 'test:real': 'node real.cjs' } }));
 	write('AGENTS.md', 'Run `npm run test:real`.\n');
-	write('docs/memory/README.md', '# Memory\n\n- [Topic](topic.md)\n');
-	write('docs/memory/topic.md', '### project-real-entry\n\nText.\n');
-	write('tools/real.cjs', '');
-	write('apps/ergoptia/macos/tests/run.lua', '');
+	write(`${MEMORY}/README.md`, '# Memory\n\n- [Topic](topic.md)\n');
+	write(`${MEMORY}/topic.md`, '### project-real-entry\n\nText.\n');
+	write(REAL_TOOL, '');
+	write(repoPaths.rel('ergoptia.macos', 'tests', 'run.lua'), '');
 	write(
-		'.agents/skills/good/SKILL.md',
+		`${SKILLS}/good/SKILL.md`,
 		skill(
 			'good',
 			'A valid skill. Use for "un exemple" or an example.',
-			'See `tools/real.cjs`, `tests/run.lua`, `test:real`, `project-real-entry`,\n' +
+			`See \`${REAL_TOOL}\`, \`tests/run.lua\`, \`test:real\`, \`project-real-entry\`,\n` +
 				'skill `good` and [the detail](references/detail.md).'
 		)
 	);
-	write('.agents/skills/good/references/detail.md', '# Detail\n');
+	write(`${SKILLS}/good/references/detail.md`, '# Detail\n');
 	write(
-		'.agents/skills/stale/SKILL.md',
+		`${SKILLS}/stale/SKILL.md`,
 		skill(
 			'renamed',
 			'A stale skill: it breaks YAML.',
 			[
-				'`tools/moved.cjs` `adapters/shell_runner.lua` `tests/gone.ahk` `tap_hold_engine.lua`',
+				`\`${MOVED_TOOL}\` \`adapters/shell_runner.lua\` \`tests/gone.ahk\` \`tap_hold_engine.lua\``,
 				'`npm run test:gone` `lint:gone` `project-gone-entry` skill `missing`',
 				'[a link](references/absent.md)',
 				...Array.from({ length: BODY_MAX_LINES }, () => 'filler')
 			].join('\n')
 		)
 	);
-	write(
-		'.agents/skills/long/SKILL.md',
-		skill('long', 'x'.repeat(DESCRIPTION_MAX_CHARS + 1), 'Body.')
-	);
+	write(`${SKILLS}/long/SKILL.md`, skill('long', 'x'.repeat(DESCRIPTION_MAX_CHARS + 1), 'Body.'));
 	const git = spawnSync('git', ['init', '-q'], {
 		cwd: fixture,
 		encoding: 'utf8',
@@ -92,7 +95,7 @@ try {
 		'stale/SKILL.md: description is not a plain YAML scalar',
 		`stale/SKILL.md: body is`,
 		'long/SKILL.md: description is',
-		'path does not exist: tools/moved.cjs',
+		`path does not exist: ${MOVED_TOOL}`,
 		'path does not exist: adapters/shell_runner.lua',
 		'path does not exist: tests/gone.ahk',
 		'no tracked file is named tap_hold_engine.lua',

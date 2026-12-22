@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Content Catalogue Gate
  * DESCRIPTION:
- * Holds the hand-edited comparison data of apps/site/src/web/content/data/catalog/ to its
+ * Holds the hand-edited comparison data of {site}/content/data/catalog/ to its
  * contract: every fact names the page it was read on and the day, an
  * unconfirmed fact is null with a note, ids are unique snake_case, each
  * positioning note names a product of a dataset, the layout facts link only

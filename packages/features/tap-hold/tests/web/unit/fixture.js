@@ -12,7 +12,8 @@
  * ==============================================================================
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -20,24 +21,41 @@ import path from 'node:path';
 // ======= 1/ Paths ===========
 // ============================
 
-export const ROOT = path.resolve(
-	path.dirname(fileURLToPath(import.meta.url)),
-	'..',
-	'..',
-	'..',
-	'..',
-	'..',
-	'..'
-);
-export const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+// A file every checkout holds: walking up to it finds the root at any depth.
+const MARKER = path.join('manifest', 'paths.json');
+
+/**
+ * The package.json at the repository root, which names the path resolver.
+ * @returns {string}
+ * @throws {Error} When no parent folder holds the marker.
+ */
+function rootPackage() {
+	const here = fileURLToPath(import.meta.url);
+	for (let folder = path.dirname(here); ; folder = path.dirname(folder)) {
+		if (existsSync(path.join(folder, MARKER))) return path.join(folder, 'package.json');
+		if (folder === path.dirname(folder)) throw new Error(`no repository above ${here}`);
+	}
+}
+
+/** Loads CommonJS modules as the repository's own tools do. */
+export const require = createRequire(rootPackage());
+/** The repository's folders, by id. */
+export const repoPaths = require('#paths');
+
+/**
+ * A file of the shared tree.
+ * @param {...string} parts Path below the shared tree.
+ * @returns {string} Its absolute path.
+ */
+export const sharedPath = (...parts) => repoPaths.abs('ergoptia.shared', ...parts);
 
 /**
  * Reads a JSON file of the shared tree.
- * @param {...string} parts Path below apps/ergoptia/_shared.
+ * @param {...string} parts Path below the shared tree.
  * @returns {any} The parsed document.
  */
 export function sharedJson(...parts) {
-	return JSON.parse(readFileSync(path.join(SHARED, ...parts), 'utf8'));
+	return JSON.parse(readFileSync(sharedPath(...parts), 'utf8'));
 }
 
 // ============================

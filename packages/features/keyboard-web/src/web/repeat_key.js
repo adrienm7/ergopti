@@ -19,7 +19,7 @@
  *    layoutMagicChar, the twin of _shared/hotstrings/engine/magic_key_rules.lua.
  * 3. Same answers: both replay the drivers' corpora hotstrings/
  *    repeat_key_vectors.json and magic_key_vectors.json
- *    (tools/test/test-keyboard-web-corpora.cjs).
+ *    (test-keyboard-web-corpora.cjs).
  * 4. Pure and fail fast: strings in, a decision out; a malformed argument
  *    throws instead of being read as « no repeat ».
  * ==============================================================================

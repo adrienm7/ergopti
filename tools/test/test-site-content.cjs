@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Content Generators Gate
  * DESCRIPTION:
- * Holds the website's generated content (apps/site/src/web/content/data/_generated/) to
+ * Holds the website's generated content ({site}/content/data/_generated/) to
  * the repository: the extractors of site-content.cjs and site-js-api.cjs
  * ({tools.lib}) on planted sources, both committed files against a fresh run,
  * the model's own invariants, and the history generator on a scratch Git
@@ -202,11 +202,14 @@ for (const [rel, text, generator] of [
 	[dataKeys.OUTPUT, keysText, 'codegen-site-data-keys.cjs']
 ]) {
 	const file = path.join(ROOT, rel);
-	assert.ok(fs.existsSync(file), `${rel} is missing; run node tools/codegen/${generator}`);
+	assert.ok(
+		fs.existsSync(file),
+		`${rel} is missing; run node ${repoPaths.rel('tools.codegen', generator)}`
+	);
 	assert.equal(
 		fs.readFileSync(file, 'utf8'),
 		text,
-		`${rel} is stale; run node tools/codegen/${generator}`
+		`${rel} is stale; run node ${repoPaths.rel('tools.codegen', generator)}`
 	);
 }
 

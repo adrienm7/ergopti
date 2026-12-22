@@ -2,7 +2,7 @@
 	"name": "@ergopti/emulator",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Composes the web adapters into one live emulation of Ergoptia that turns physical key events into typed text, for the site.",
+	"description": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
 	"license": "MIT",
 	"type": "module",
 	"main": "src/web/index.js",

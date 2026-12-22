@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * When a typing session starts and ends, and the short idle spans inside it:
  * the browser port of the shared Lua state machine
- * src/common/system/session_events.lua, which Linux runs and macOS and
+ * system/session_events.lua, which Linux runs and macOS and
  * Windows mirror. The web recorder drives it so a simulated session starts,
  * idles and ends exactly as a driver's would.
  *

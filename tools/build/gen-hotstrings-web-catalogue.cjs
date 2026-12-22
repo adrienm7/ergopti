@@ -4,19 +4,19 @@
  * ==============================================================================
  * MODULE: Hotstring Catalogue Projection For The Browser
  * DESCRIPTION:
- * Writes packages/features/hotstrings/_generated/web/catalogue/: one compact
+ * Writes {packages}/features/hotstrings/_generated/web/catalogue/: one compact
  * JSON file per hotstring family (the feature manifest's hotstrings.<group>,
  * which is the menu's family) holding its sections' rules, and index.json,
  * which names every family and section with its default and « Restore
  * recommended » state, its priority, its language and its file, plus the
  * matcher settings the drivers use (end characters, magic key, output key
  * vocabulary). The site loads the index, then only the families a visitor
- * switches on, and packages/features/hotstrings/src/web/ turns them into the
+ * switches on, and {packages}/features/hotstrings/src/web/ turns them into the
  * Hotstring list @ergopti/hotstrings-web's HotstringMatcher takes.
  *
  * FEATURES & RATIONALE:
  * 1. One assembly: the sections, their entries, flags and priorities come from
- *    buildCatalogue() of tools/codegen/codegen-hotstring-catalogue-js.cjs, the
+ *    buildCatalogue() of {tools.codegen}/codegen-hotstring-catalogue-js.cjs, the
  *    Studio's projection of the very files the drivers load (the shared
  *    catalogue, its language packs and the Ergopti extension's bound files),
  *    so the two browser projections cannot disagree on what ships.
@@ -34,7 +34,7 @@
  *    state or a missing dynamic default stops the build.
  *
  * USAGE:
- *     node tools/build/gen-hotstrings-web-catalogue.cjs
+ *     node {tools.build}/gen-hotstrings-web-catalogue.cjs
  * ==============================================================================
  */
 
@@ -52,7 +52,7 @@ const { buildCatalogue } = require('../codegen/codegen-hotstring-catalogue-js.cj
 // ======= 1/ Constants =======
 // ============================
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const { REPO_ROOT } = repoPaths;
 const OUT_DIR = repoPaths.abs('hotstrings', '_generated', 'web', 'catalogue');
 const INDEX_FILE = 'index.json';
 // The catalogue's own multilingual section names, apart so the index stays small.

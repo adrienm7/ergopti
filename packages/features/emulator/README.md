@@ -2,7 +2,7 @@
 
 # @ergopti/emulator
 
-Composes the web adapters into one live emulation of Ergoptia that turns physical key events into typed text, for the site.
+Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.
 
 ## Purpose
 

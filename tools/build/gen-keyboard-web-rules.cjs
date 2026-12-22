@@ -25,7 +25,7 @@
  *    declaration or a function that does not stand alone stops the build.
  *
  * USAGE:
- *     node tools/build/gen-keyboard-web-rules.cjs
+ *     node {tools.build}/gen-keyboard-web-rules.cjs
  * ==============================================================================
  */
 
@@ -46,6 +46,8 @@ const { parseManifest, readLuaTable } = require('../lib/feature-requirements.cjs
 const PACKAGE_DIR = repoPaths.abs('packages', 'features', 'keyboard-web');
 const OUT_DATA = path.join(PACKAGE_DIR, '_generated', 'web', 'keyboard_data.js');
 const OUT_RULES = path.join(PACKAGE_DIR, '_generated', 'web', 'text_rules.js');
+/** This generator, as the header of its output names it. */
+const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));
 
 const TERMINATORS_PATH = shared('core', 'text', 'data', 'domain', 'Terminators.spec.js');
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
@@ -210,7 +212,7 @@ function header(out, sources) {
 		'// ==========================================\n' +
 		'// AUTO-GENERATED — do not edit manually\n' +
 		sources.map((source) => `// Source: ${rel(source)}\n`).join('') +
-		'// Run: node tools/build/gen-keyboard-web-rules.cjs\n' +
+		`// Run: node ${SCRIPT}\n` +
 		'// ==========================================\n\n'
 	);
 }

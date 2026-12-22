@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2293,
-		"total": 10921,
-		"slash": 9313,
-		"hop": 980,
+		"files": 2292,
+		"total": 10870,
+		"slash": 9263,
+		"hop": 979,
 		"piecewise": 589,
 		"backslash": 39
 	},
@@ -3274,7 +3274,7 @@
 			"slash": 1
 		},
 		"tools/ci/windows-exe-av-sites.json": {
-			"slash": 27
+			"slash": 1
 		},
 		"tools/ci/windows-exe-av-surface.cjs": {
 			"slash": 3
@@ -4274,9 +4274,6 @@
 		"tools/lint/hex-colours.cjs": {
 			"slash": 2
 		},
-		"tools/lint/identifier-literal-baseline.json": {
-			"slash": 23
-		},
 		"tools/lint/lint-conventions.js": {
 			"hop": 1,
 			"slash": 5
@@ -4397,8 +4394,7 @@
 			"slash": 3
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
-			"hop": 2,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/test/browser/studio-controls.cjs": {
 			"hop": 1,

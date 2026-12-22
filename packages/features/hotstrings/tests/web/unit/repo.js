@@ -5,12 +5,12 @@
  * MODULE: Hotstrings Web Test Paths
  * DESCRIPTION:
  * Where the web tests read the shipped projection, the shared corpus and
- * @ergopti/hotstrings-web, resolved through manifest/paths.json
- * (tools/lib/repo-paths.cjs) so a folder move needs no edit here.
+ * @ergopti/hotstrings-web, resolved through the repository path ids
+ * (repo-paths.cjs) so a folder move needs no edit here.
  *
  * FEATURES & RATIONALE:
- * 1. The corpus is read from apps/ergoptia/_shared/tests/corpus/hotstrings/,
- *    the folder every driver suite replays.
+ * 1. The corpus is read from the shared tests/corpus/hotstrings/, the
+ *    folder every driver suite replays.
  * 2. @ergopti/hotstrings-web is imported from its TypeScript sources: Node
  *    22.18 and later strip their types, and matcher.ts, undo.ts and
  *    placeholders.ts import no value from a sibling, so they load one by one
@@ -24,7 +24,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // A file every checkout holds: walking up to it finds the root at any depth,
-// so this file names no fixed climb (tools/test/test-repo-path-literals.cjs).
+// so this file names no fixed climb (test-repo-path-literals.cjs).
 const MARKER = path.join('manifest', 'paths.json');
 
 /**

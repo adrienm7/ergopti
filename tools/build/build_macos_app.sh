@@ -1099,7 +1099,8 @@ main() {
 	log "launcher_bin resolved: '$launcher_bin'"
 	[ -f "$launcher_bin" ] || fail "launcher_bin does not exist: $launcher_bin"
 	assemble_app "$launcher_bin"
-	bash "$REPO_ROOT/tools/build/bundle-macos-luasocket.sh" "$APP_PATH" "$BUILD_DIR/luasocket-build"
+	bash "$REPO_ROOT/tools/build/bundle-macos-luasocket.sh" "$APP_PATH" "$BUILD_DIR/luasocket-build" \
+		"$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 	build_installed_source_module
 	build_icon
 	generate_info_plist
