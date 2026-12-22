@@ -734,11 +734,6 @@ async function run() {
 					'https://fonts.googleapis.com/css2?family=Noto+Sans+Symbols:wght@100..900&display=swap',
 					'text/css',
 					'/* Inert smoke fixture; live fonts are unqualified. */'
-				],
-				[
-					'https://www.googletagmanager.com/gtag/js?id=G-KG5MR2RZSH',
-					'text/javascript',
-					'/* Inert smoke fixture; live analytics are unqualified. */'
 				]
 			];
 			const { startTags } = require('../lib/html-scan.cjs');

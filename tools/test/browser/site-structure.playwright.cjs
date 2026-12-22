@@ -1153,8 +1153,8 @@ async function runEngine(engine, site, basePath) {
 					if (new URL(response.url()).origin === origin && response.status() >= 400)
 						errors.push(response.url() + ' HTTP ' + response.status());
 				});
-				// The smoke test's inert fixtures answer the GitHub API, fonts and
-				// analytics; any other remote request fails the gate.
+				// The smoke test's inert fixtures answer the GitHub API and the
+				// fonts; any other remote request fails the gate.
 				await context.route('**/*', async (route) => {
 					const url = route.request().url();
 					if (new URL(url).origin === origin) return route.continue();

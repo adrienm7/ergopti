@@ -153,7 +153,7 @@ function githubFixture(url) {
 	return null;
 }
 
-/** Exact app.html resources are inert fixtures; fonts and analytics remain unqualified. */
+/** Exact app.html resources are inert fixtures; live fonts remain unqualified. */
 function authoredExternalFixture(url) {
 	if (
 		url === 'https://fonts.googleapis.com/css2?family=Noto+Sans:wght@100..900&display=swap' ||
@@ -162,11 +162,6 @@ function authoredExternalFixture(url) {
 		return {
 			contentType: 'text/css',
 			body: '/* Inert smoke fixture; live fonts are unqualified. */'
-		};
-	if (url === 'https://www.googletagmanager.com/gtag/js?id=G-KG5MR2RZSH')
-		return {
-			contentType: 'text/javascript',
-			body: '/* Inert smoke fixture; live analytics are unqualified. */'
 		};
 	return null;
 }
@@ -454,7 +449,7 @@ async function main(args = process.argv.slice(2)) {
 		flag: 'wx'
 	});
 	console.log(
-		'Received site artifact: Chromium and WebKit routes/hydration/interaction PASS; GitHub API, authored fonts and analytics use inert fixtures; live external services remain unqualified.'
+		'Received site artifact: Chromium and WebKit routes/hydration/interaction PASS; GitHub API, authored fonts use inert fixtures; live external services remain unqualified.'
 	);
 }
 
