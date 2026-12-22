@@ -1045,6 +1045,21 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	overflow-x: auto;
 }
 
+/* « Show more » under a table drawn a batch of rows at a time */
+@layer components {
+	.table-more {
+		background: transparent;
+		border: 0;
+		border-top: thin solid var(--border);
+		color: var(--text);
+		cursor: pointer;
+		font: inherit;
+		min-height: 2.75rem;
+		padding: 0.5em;
+		width: 100%;
+	}
+}
+
 /* The selected period's read state (MET-06): empty and flat until it says something */
 .range-status {
 	color: var(--text-muted);
