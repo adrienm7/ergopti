@@ -116,6 +116,20 @@
 				"where": "base.yml#10"
 			},
 			{
+				"trigger": ":undeclared",
+				"output": "Pasted: {clipboard}",
+				"template": true,
+				"flags": {
+					"is_word": false,
+					"auto_expand": true,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "base.yml#11"
+			},
+			{
 				"trigger": ":sig",
 				"output": "Best regards,\nAda",
 				"template": false,

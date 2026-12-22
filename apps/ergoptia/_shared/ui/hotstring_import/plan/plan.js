@@ -34,6 +34,13 @@
 			: parts.STATUS.CONFLICT;
 	}
 
+	/** What happens to a row unless the user decides otherwise: a snippet the source had off arrives off. */
+	function defaultResolution(item, status) {
+		return status === parts.STATUS.NEW && item.enabled === false
+			? parts.RESOLUTION.OFF
+			: parts.DEFAULT_RESOLUTION[status];
+	}
+
 	/** One planned row, compared with the user's hotstrings and the items before it. */
 	function planRow(item, index, defaultCategory) {
 		const name = item.category.length ? item.category.join(' / ') : defaultCategory;
@@ -46,7 +53,7 @@
 			status,
 			category: { name, existing: index.categories.get(parts.foldName(name)) || null },
 			against: before ? 'existing' : earlier ? 'import' : null,
-			resolution: parts.DEFAULT_RESOLUTION[status]
+			resolution: defaultResolution(item, status)
 		};
 	}
 

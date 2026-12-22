@@ -1903,6 +1903,7 @@ window.HotstringEditorPort = Object.freeze({
 		D.sections = next.sections;
 		persist();
 	},
+	compare: compareTriggers,
 	openModal,
 	closeModal,
 	t: _t,

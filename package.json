@@ -845,6 +845,7 @@
 		"test:browser:hotstring-import": "node ./tools/test/browser/hotstring-import-dialog.playwright.cjs",
 		"test:browser:hotstrings-confirm": "node ./tools/test/browser/hotstring-editor-confirm-cancel.playwright.cjs",
 		"test:browser:hotstrings-trigger-insight": "node ./tools/test/browser/hotstring-editor-trigger-insight.playwright.cjs",
+		"test:browser:hotstrings-import": "node ./tools/test/browser/hotstring-editor-import.playwright.cjs",
 		"test:browser:hotstrings-test-zone": "node ./tools/test/browser/hotstring-editor-test-zone.playwright.cjs",
 		"test:browser:hotstrings-turned-off": "node ./tools/test/browser/hotstring-editor-turned-off.playwright.cjs",
 		"test:browser:hotstrings-history": "node ./tools/test/browser/hotstring-editor-history.playwright.cjs",

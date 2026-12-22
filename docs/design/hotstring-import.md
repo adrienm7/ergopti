@@ -28,7 +28,7 @@ A reader turns each snippet into an item: a trigger, an output built with the
 output builder, the four flags of the personal file, a category path, the
 look-alike codes and where it came from. What Ergoptia cannot reproduce is a
 skipped record with a closed reason (`script`, `form`, `image`, `regex`,
-`nested_snippet`, `no_trigger`, `empty_output`, `disabled`,
+`nested_snippet`, `no_trigger`, `empty_output`,
 `template_refused`, `unsupported_variable`, `unsupported_kind`); a line or
 entry it cannot read is a warning (`unreadable_line`, `unreadable_entry`,
 `stray_apostrophe`, `rich_text_flattened`, `encoding_replaced`) and the rest
@@ -45,8 +45,10 @@ exact twin is approximated or dropped and flagged.
 ## Plan, apply, revert
 
 `plan()` compares each item with the user's hotstrings and with the items
-before it: `new`, `duplicate` (same trigger and output) or `conflict`, whose
-resolution is `keep` (the default), `replace` (in the category the user had
+before it: `new`, `duplicate` (same trigger and output) or `conflict`. A new
+row is imported (`add`, the default), imported turned off (`off`: written
+`enabled = false`, kept in the file and never fired) or left out (`leave`). A
+snippet turned off in its source arrives `off`. A conflict's resolution is `keep` (the default), `replace` (in the category the user had
 it in) or `rename` (the first free `trigger2`, `trigger3`…). A folder becomes
 a category; a category whose name folds (case, accents, spacing) to an
 existing one's name or description reuses it.
@@ -59,6 +61,12 @@ the result parses and holds every row, then writes it with a
 journal. `revert()` takes an import back from the model as it is now and never
 a row the user edited since; the command line's undo refuses when the file
 changed after the import.
+
+The advice (`advice.js`) reads the plan before anything is written: duplicate
+texts, triggers that fire at the wrong time, and triggers another entry fires
+before (`shadowed`), judged by the editor's own rules
+(`hotstring_trigger_conflicts.js`) over what would be on after the import; its
+button turns the imported one of the two off.
 
 ## Diagnostics
 
