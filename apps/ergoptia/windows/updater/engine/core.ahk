@@ -2800,12 +2800,57 @@ _Updater_RecordOtherChannels(Request, Json, Channel, Index := 0, FeedOnly := fal
 	for _, Span in Index
 		Releases.Push(Map("tag", _Updater_ReleaseString(Span["members"], "tag_name"),
 			"published_at", _Updater_ReleaseString(Span["members"], "published_at")))
-	Carries := 0
-	if !FeedOnly {
-		AssetName := _Updater_ReleaseAssetName()
-		Carries := (Position) => _Updater_SpanCarriesAsset(Json, Index[Position], AssetName)
+	Installs := (Position) => _Updater_SpanInstalls(Json, Index[Position], FeedOnly)
+	Request.OtherChannels := UpdateChannels_NewerElsewhere(Releases, Channel, Updater_CurrentVersion(), Installs)
+	Request.Withheld := _Updater_WithheldRelease(Json, Index, Channel, FeedOnly)
+}
+
+; Whether this PC can install one indexed release: it lists the Windows
+; executable (a feed list names no asset, so nothing is asked) and its stated
+; minimum system is reached.
+; @param Json {String} The release list.
+; @param Span {Map} The release's index entry.
+; @param FeedOnly {Boolean} The list comes from the public Atom feed.
+; @returns {Boolean}
+_Updater_SpanInstalls(Json, Span, FeedOnly) {
+	return (FeedOnly || _Updater_SpanCarriesAsset(Json, Span, _Updater_ReleaseAssetName()))
+		&& !IsObject(_Updater_SpanSystemRefusal(Json, Span))
+}
+
+; Why this PC cannot run one indexed release, or 0. The floors its notes state
+; are remembered on its span: a cached list keeps its index.
+; @returns {Map|Integer} MinimumSystem_Refusal's result.
+_Updater_SpanSystemRefusal(Json, Span) {
+	if !Span.Has("floors")
+		Span["floors"] := MinimumSystem_Parse(Updater_ParseBody(SubStr(Json, Span["start"], Span["length"])))
+	return MinimumSystem_Refusal(Span["floors"], MINIMUM_SYSTEM_NAME, WebView_RuntimeVersion())
+}
+
+; The newest release of a channel that would be offered but for this PC's
+; system: the rule of select in _shared/updater/engine/check_result.lua.
+; @param Index {Array} The list's index.
+; @returns {Map|Integer} The refusal with its "tag", or 0.
+_Updater_WithheldRelease(Json, Index, Channel, FeedOnly) {
+	Tags := []
+	for _, Span in Index
+		Tags.Push(_Updater_ReleaseString(Span["members"], "tag_name"))
+	UpdateChannels_PickLatestWith(Tags, Channel, (Position) => _Updater_SpanInstalls(Json, Index[Position], FeedOnly), &Skipped)
+	for _, Position in Skipped {
+		if !FeedOnly && !_Updater_SpanCarriesAsset(Json, Index[Position], _Updater_ReleaseAssetName())
+			continue
+		if !UpdateChannels_ShouldOffer(Tags[Position], Updater_CurrentVersion(), Channel, _Updater_InstalledChannel())
+			continue
+		Withheld := _Updater_SpanSystemRefusal(Json, Index[Position])
+		Withheld["tag"] := Tags[Position]
+		return Withheld
 	}
-	Request.OtherChannels := UpdateChannels_NewerElsewhere(Releases, Channel, Updater_CurrentVersion(), Carries)
+	return 0
+}
+
+; The newer release a manual check withheld from this PC, or 0.
+; @param Request {Object}
+_Updater_RequestWithheld(Request) {
+	return (Type(Request) == "Object" && Request.HasProp("Withheld")) ? Request.Withheld : 0
 }
 
 ; The other channels a manual check found with a newer release, or none.
@@ -2822,7 +2867,8 @@ _Updater_RequestOtherChannels(Request) {
 ; offers the newest release that carries the Windows executable
 ; (UpdateChannels_PickLatestWith), the rule every driver shares: a release
 ; published for another OS only is skipped and logged. A feed list names tags
-; only, so it keeps the channel's newest tag.
+; only, so it keeps the channel's newest tag. Neither offers a release this PC
+; cannot run (minimum_system.ahk).
 ; @param Index {Array} The list's index when already decoded.
 ; @param FeedOnly {Boolean} The list comes from the public Atom feed.
 _Updater_SelectChannelRelease(Json, Channel, Index := 0, FeedOnly := false) {
@@ -2831,15 +2877,17 @@ _Updater_SelectChannelRelease(Json, Channel, Index := 0, FeedOnly := false) {
 	Tags := []
 	for _, Span in Releases
 		Tags.Push(_Updater_ReleaseString(Span["members"], "tag_name"))
-	if FeedOnly {
-		Best := UpdateChannels_PickLatest(Tags, Channel)
-	} else {
-		AssetName := _Updater_ReleaseAssetName()
-		Carries := (Position) => _Updater_SpanCarriesAsset(Json, Releases[Position], AssetName)
-		Best := UpdateChannels_PickLatestWith(Tags, Channel, Carries, &Skipped)
-		for _, Position in Skipped
+	Installs := (Position) => _Updater_SpanInstalls(Json, Releases[Position], FeedOnly)
+	Best := UpdateChannels_PickLatestWith(Tags, Channel, Installs, &Skipped)
+	for _, Position in Skipped {
+		Refusal := _Updater_SpanSystemRefusal(Json, Releases[Position])
+		if IsObject(Refusal) {
+			try LoggerInfo("Updater", "Release {1} needs {2} {3} and this computer has {4}: it is not offered.",
+				Tags[Position], Refusal["name"], Refusal["minimum"], Refusal["current"])
+		} else {
 			try LoggerInfo("Updater", "Release {1} of channel '{2}' carries no {3}; a newer release for another OS only is skipped.",
-				Tags[Position], Channel, AssetName)
+				Tags[Position], Channel, _Updater_ReleaseAssetName())
+		}
 	}
 	if !Best {
 		try LoggerInfo("Updater", "No release of channel '{1}' among the {2} listed.", Channel, Releases.Length)
@@ -2893,7 +2941,8 @@ _Updater_NoChannelReleaseMessage(Channel) {
 }
 
 ; Lists the releases of a GitHub releases Atom feed as the JSON array the update
-; check reads: tag_name and published_at, newest first as the feed orders them.
+; check reads: tag_name, published_at and, as its body, the minimum-system line
+; its notes state; newest first as the feed orders them.
 ; Port of feed_release_list in _shared/updater/engine/release_sources.lua, replaying
 ; _shared/tests/corpus/updater/check_only_vectors.json: only an entry whose
 ; alternate link is a release tag of this repository counts, and a tag outside
@@ -2921,7 +2970,12 @@ _Updater_ParseReleaseFeed(Body, Owner, Repo, &Detail := "") {
 		; Only an ISO timestamp travels: no feed text reaches the JSON unescaped
 		if !RegExMatch(Updated, "^[0-9T:.Z+-]+\z")
 			Updated := ""
-		Rows .= (Rows == "" ? "" : ",") . '{"tag_name":"' . Tag . '","published_at":"' . Updated . '"}'
+		; Rebuilt from the names and versions read, so no other feed text travels
+		Floors := ""
+		for Name, Version in MinimumSystem_Parse(Entry[0])
+			Floors .= (Floors == "" ? "" : ", ") . Name . " " . Version
+		Rows .= (Rows == "" ? "" : ",") . '{"tag_name":"' . Tag . '","published_at":"' . Updated . '"'
+			. (Floors == "" ? "" : ',"body":"Minimum system: ' . Floors . '"') . '}'
 	}
 	if (Rows == "") {
 		Detail := "an Atom feed without a release of " . Owner . "/" . Repo

@@ -758,6 +758,7 @@ InstallSendNoOps()
 #Include meta/core/lifecycle/engine/shutdown/test_uninstall_shutdown_gate.ahk
 #Include meta/core/lifecycle/engine/shutdown/test_exit_retires_native_hooks.ahk
 #Include unit/updater/engine/test_channel_registry.ahk
+#Include unit/updater/engine/test_minimum_system.ahk
 #Include unit/updater/engine/test_schedule_vectors.ahk
 #Include unit/updater/engine/test_version_label_vectors.ahk
 #Include unit/updater/engine/test_check_interval_snap.ahk

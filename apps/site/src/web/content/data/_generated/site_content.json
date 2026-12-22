@@ -9499,6 +9499,10 @@
 					"path": "catalog/common/defaults.json"
 				},
 				{
+					"task": "Raise the oldest system a release runs on",
+					"path": "catalog/common/minimum_system.json"
+				},
+				{
 					"task": "Change how release versions are ordered",
 					"path": "src/common/data/version.js"
 				},
@@ -33413,10 +33417,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 878,
-			"windows_ahk_files": 2063,
-			"macos_lua_files": 2423,
-			"linux_lua_files": 1065,
+			"js_checks": 880,
+			"windows_ahk_files": 2064,
+			"macos_lua_files": 2424,
+			"linux_lua_files": 1066,
 			"shared_lua_files": 2
 		}
 	},
