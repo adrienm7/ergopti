@@ -23,6 +23,10 @@
 ---    rather than against an error code: encrypt() hands back the plaintext when
 ---    the toggle is off, and decrypt() hands back the empty string when the key
 ---    is missing, so "it returned something" proves nothing.
+---    A vault pass goes further: the new envelope is opened again and must give
+---    back the exact text before the old form is replaced. A version 1 value
+---    this machine's key cannot open is kept as it is and counted: rewriting it
+---    would lose it, and stopping there would leave every later row in clear.
 --- 3. Idempotent, therefore restart-safe. needs_conversion() skips a value
 ---    already in the target state, so a re-run after an interruption converges
 ---    whether or not the stored cursor survived.
@@ -35,6 +39,7 @@ local M = {}
 
 local Plan       = require("metrics.engine.privacy.text_migration_core")
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
 
 
 
@@ -72,8 +77,13 @@ local PROGRESS_LOG_INTERVAL_ROWS = 500
 --- @param deps table Must contain:
 ---   logger  table    The driver's logger (error/warn/info/start/success).
 ---   log_tag string   Tag passed as the logger's first argument.
----   cipher  table    The driver's text_cipher (encrypt/decrypt).
+---   cipher  table    The driver's text_cipher (encrypt/decrypt, and
+---                    legacy_available for a vault pass).
 ---   backend table    available/count/fetch/apply/get_cursor/set_cursor/clear_rich_text.
+---   slice   table|nil { now_ms = function, budget_ms = number }: a batch stops at
+---                    the first row that ends after the budget, so a slice never
+---                    holds the thread that serves the keyboard. Whole batches
+---                    without it.
 --- @return table|nil The runner, or nil when a dependency is missing.
 function M.new(deps)
 	if type(deps) ~= "table"
@@ -88,6 +98,11 @@ function M.new(deps)
 	local LOG     = deps.log_tag
 	local Cipher  = deps.cipher
 	local backend = deps.backend
+	local slice   = deps.slice
+	if slice ~= nil then
+		assert(type(slice) == "table" and type(slice.now_ms) == "function" and type(slice.budget_ms) == "number",
+			"a migration slice needs now_ms and budget_ms")
+	end
 
 	-- Declared before every closure that reads them: in Lua the scope of a local
 	-- starts AFTER its declaration, so a closure written above one of these would
@@ -97,8 +112,12 @@ function M.new(deps)
 	local cursor = 0
 	local scanned = 0
 	local converted = 0
+	-- Values a vault pass left in version 1 because their key is not this machine's.
+	local kept = 0
 	local total = 0
 	local last_logged = 0
+	-- The direction of the last pass that reached the end of the table.
+	local completed = nil
 
 	local runner = {}
 
@@ -109,7 +128,7 @@ function M.new(deps)
 		if type(stored) ~= "string" then return nil end
 		local stored_mode, stored_cursor = stored:match("^([^" .. CURSOR_SEPARATOR .. "]+)"
 			.. CURSOR_SEPARATOR .. "(%d+)$")
-		if stored_mode ~= Plan.MODE_ENCRYPT and stored_mode ~= Plan.MODE_DECRYPT then return nil end
+		if not Plan.MODES[stored_mode] then return nil end
 		local exact = Plan.exact_id(stored_cursor)
 		if exact == nil then return nil end
 		-- A cursor from the other direction says nothing about this pass.
@@ -137,14 +156,20 @@ function M.new(deps)
 		if not write_cursor() then return abort("the final resume point could not be written") end
 		Logger.success(LOG, "At-rest migration finished: %d row(s) converted, %d scanned.",
 			converted, scanned)
+		if kept > 0 then
+			Logger.warn(LOG, "%d stored value(s) were sealed on another machine or are damaged; they were kept unchanged.", kept)
+		end
+		completed = mode
 		mode = nil
 		return false
 	end
 
 	--- Converts ONE column value, or returns nil when it cannot be converted.
+	--- @return string|nil result, boolean|nil keep True when the value stays as it is.
 	local function convert_value(value, row_id, column)
 		local iv_event_id = Plan.iv_event_id(row_id, column)
 		if not iv_event_id then return nil end
+		if mode == Plan.MODE_VAULT then return Plan.seal(Cipher, device_id, iv_event_id, value) end
 
 		if mode == Plan.MODE_ENCRYPT then
 			local wrapped = Cipher.encrypt(device_id, iv_event_id, value)
@@ -167,21 +192,26 @@ function M.new(deps)
 		local assignments = {}
 		for _, spec in ipairs(Plan.COLUMNS) do
 			local value = values[spec.name]
-			if Plan.needs_conversion(mode, value, TextCrypto.is_encrypted) then
-				local result = convert_value(value, row_id, spec.name)
-				if result == nil then return nil, true end
-				assignments[#assignments + 1] = { name = spec.name, value = result }
+			if Plan.needs_conversion(mode, value, TextCrypto.is_encrypted, VaultCodec.is_envelope) then
+				local result, keep = convert_value(value, row_id, spec.name)
+				if keep then
+					kept = kept + 1
+				elseif result == nil then
+					return nil, true
+				else
+					assignments[#assignments + 1] = { name = spec.name, value = result }
+				end
 			end
 		end
 		return assignments, false
 	end
 
 	--- Starts a pass.
-	--- @param wanted_mode string Plan.MODE_ENCRYPT or Plan.MODE_DECRYPT.
+	--- @param wanted_mode string One of Plan.MODES.
 	--- @param owner       string The LOCAL device; foreign rows are never touched.
 	--- @return boolean True when a pass is now in flight.
 	function runner.start(wanted_mode, owner)
-		if wanted_mode ~= Plan.MODE_ENCRYPT and wanted_mode ~= Plan.MODE_DECRYPT then
+		if not Plan.MODES[wanted_mode] then
 			Logger.error(LOG, "start(): unknown migration mode '%s'.", tostring(wanted_mode))
 			return false
 		end
@@ -198,14 +228,16 @@ function M.new(deps)
 		device_id   = owner
 		scanned     = 0
 		converted   = 0
+		kept        = 0
 		last_logged = 0
+		completed   = nil
 		cursor      = read_cursor(wanted_mode)
 		if cursor == nil then return abort("the stored resume point is not an exact supported integer") end
 		total       = backend.count(owner)
 
-		-- The formatted copy has no decrypting reader, so an encrypt pass empties
+		-- The formatted copy has no decrypting reader, so an encrypting pass empties
 		-- it before anything else rather than leave typed text in clear.
-		if wanted_mode == Plan.MODE_ENCRYPT and backend.clear_rich_text(owner) ~= true then
+		if wanted_mode ~= Plan.MODE_DECRYPT and backend.clear_rich_text(owner) ~= true then
 			return abort("the formatted copy of the typed text could not be cleared")
 		end
 
@@ -245,6 +277,8 @@ function M.new(deps)
 
 		local updates = {}
 		local batch_cursor = cursor
+		local deadline = slice and slice.now_ms() + slice.budget_ms or nil
+		local cut = false
 		for _, row in ipairs(rows) do
 			local id = type(row) == "table" and Plan.exact_id(row.id) or nil
 			if id == nil or id <= batch_cursor then
@@ -258,6 +292,10 @@ function M.new(deps)
 			end
 			if #assignments > 0 then
 				updates[#updates + 1] = { id = id, assignments = assignments }
+			end
+			if deadline and slice.now_ms() >= deadline then
+				cut = true
+				break
 			end
 		end
 
@@ -277,7 +315,7 @@ function M.new(deps)
 		end
 
 		-- A short batch means the cursor has passed the last row.
-		if #rows < Plan.DEFAULT_BATCH_SIZE then return finish() end
+		if not cut and #rows < Plan.DEFAULT_BATCH_SIZE then return finish() end
 		return true
 	end
 
@@ -303,6 +341,8 @@ function M.new(deps)
 			mode      = mode,
 			scanned   = scanned,
 			converted = converted,
+			kept      = kept,
+			completed = completed,
 			total     = total,
 			cursor    = cursor,
 		}
