@@ -217,6 +217,7 @@
 			block-size: var(--share);
 			border-radius: 0.25rem 0.25rem 0 0;
 			flex: 1;
+			transform-origin: bottom;
 		}
 
 		.columns .ours {

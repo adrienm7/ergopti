@@ -121,6 +121,12 @@ function restore() {
 }
 
 restore();
+
+// Entrances are a welcome, not content: they come once the page is idle, if at all.
+const stillness = matchMedia('(prefers-reduced-motion: reduce)');
+if (!stillness.matches && !root.dataset.a11yMotion)
+	(window.requestIdleCallback ?? setTimeout)(() => import('./motion.js'));
+
 addEventListener('storage', ({ key }) => {
 	if (key === THEME_KEY) showTheme(keptTheme());
 	else preferences();
