@@ -13189,7 +13189,7 @@
 		},
 		"tools/audit/workflow.cjs": {
 			"complex_function": 1,
-			"dead_export": 7,
+			"dead_export": 6,
 			"long_file": 1,
 			"long_function": 1
 		},
