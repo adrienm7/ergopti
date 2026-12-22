@@ -2790,7 +2790,8 @@ end
 --- @return boolean
 function M.is_vault_sealed()
 	local keyring = require("metrics.engine.privacy.vault").keyring()
-	local _, folder_id = keyring and keyring.active()
+	if not keyring then return false end
+	local _, folder_id = keyring.active()
 	return folder_id ~= nil and sqlite_available() == true and SqliteWriter.get_meta(MetricsLedger.VAULT_META) == folder_id
 end
 
