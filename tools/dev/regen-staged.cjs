@@ -47,7 +47,9 @@ const SOURCE_ROOTS = [
 	`${repoPaths.rel('site_img', 'logo')}/`,
 	'tools/codegen/',
 	'tools/build/',
-	'tools/lib/'
+	'tools/lib/',
+	// The site shows how many checks the suites hold.
+	`${repoPaths.rel('tools.test', 'features')}/`
 ];
 
 /**
