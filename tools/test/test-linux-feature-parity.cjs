@@ -617,6 +617,15 @@ const mutation = JSON.parse(JSON.stringify(evidenceConfig));
 mutation.supported_defaults.proof_tier = 'unit';
 assert.throws(() => build(mutation), /claims proof without a tracked evidence path/);
 
+// An evidence path may name its root by its manifest/paths.json id, and is
+// checked on disk once expanded.
+const absentEvidence = JSON.parse(JSON.stringify(evidenceConfig));
+absentEvidence.evidence_groups.shortcut_sequences.evidence = ['{ergoptia.linux}/tests/absent.lua'];
+assert.throws(() => build(absentEvidence), /evidence path does not exist/);
+const unknownRoot = JSON.parse(JSON.stringify(evidenceConfig));
+unknownRoot.evidence_groups.shortcut_sequences.evidence = ['{no.such.root}/tests/absent.lua'];
+assert.throws(() => build(unknownRoot), /unknown path id/);
+
 const missingField = JSON.parse(JSON.stringify(evidenceConfig));
 delete missingField.supported_defaults.applied;
 assert.throws(() => build(missingField), /missing evidence field applied/);
