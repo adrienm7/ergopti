@@ -23,6 +23,8 @@
  * 3. A category (red, teal, ...) is one hue in the source; its series, title,
  *    ink and deep fill come from the shared steps, and its contracts are
  *    measured on the tint a page lays under the text, as the eye sees it.
+ * 4. A palette validated as a set (the charts') is copied, not derived; its
+ *    contracts are measured like the others.
  *
  * USAGE:  node {tools.codegen}/codegen-web-theme-scale.cjs
  * ==============================================================================
@@ -40,6 +42,7 @@ const { oklchToHex, contrast, channels, veiled } = require('../lib/oklch.cjs');
 const SOURCE = shared('core', 'ui', 'data', 'web_theme_scale.toml');
 const TARGET = shared('ui', '_generated', 'theme_scale.css');
 const APPEARANCES = ['light', 'dark'];
+const HEX = /^#[0-9a-f]{6}$/;
 
 /** Reads and parses the scale source. */
 function readSource() {
@@ -84,6 +87,13 @@ function buildScale(source, hues = {}) {
 				const share = source.categories.share[category] ?? 1;
 				scale[appearance][`${category}-${step}`] = oklchToHex(lightness, chroma * share, hue);
 			}
+	for (const [name, pair] of Object.entries(source.fixed)) {
+		if (pair.length !== APPEARANCES.length || !pair.every((hex) => HEX.test(hex)))
+			throw new Error(`web_theme_scale.toml: fixed "${name}" needs a light and a dark #rrggbb`);
+		APPEARANCES.forEach((appearance, index) => {
+			scale[appearance][name] = pair[index];
+		});
+	}
 	return scale;
 }
 
