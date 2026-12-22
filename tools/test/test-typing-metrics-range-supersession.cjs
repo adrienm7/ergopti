@@ -76,7 +76,7 @@ function fixture(host = 'macos') {
 			.match(/const RANGE_REQUEST_WATCHDOG_MS = ([\d_]+);/)[1]
 			.replaceAll('_', '')
 	);
-	for (const name of ['data.js', 'filters.js'])
+	for (const name of ['../metrics_hotstrings.js', 'data.js', 'hotstring_habit.js', 'filters.js'])
 		vm.runInContext(fs.readFileSync(path.join(root, name), 'utf8'), context);
 	context.compute_manifest_metrics = () => {};
 	context.get_source_mode_flags = () => ({ show_manual: true, show_hs: false, show_llm: false });

@@ -38,6 +38,20 @@ OS call: a driver hands its file reader, path resolver and time zone in
 scripts of `src/web/` define the dashboard helpers' globals
 (`metrics_calendar.js`, `metrics_freshness.js`…).
 
+`metrics_hotstrings.js` ranks hotstrings and families and measures the habit of
+using them. The typing dashboard draws the habit from the daily totals it
+already holds. It draws the rankings only from `hotstring_usage`, an optional
+field of the range payload the host answers (`receive_range_data`):
+
+```json
+[{ "trigger": "ct★", "family": "French", "uses": 12, "saved_chars": 72 }]
+```
+
+The host cuts the rows to the requested dates and applications, never sends a
+private hotstring, and names the family in the interface language. No driver
+sends the field yet: the triggers are user text, so the reader waits for the
+encrypted metrics vault. Without the field the rankings stay hidden.
+
 The engine still requires these modules of the app's shared tree, an explicit
 dependency until they get a home of their own (the services and core
 batches):

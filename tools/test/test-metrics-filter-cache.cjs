@@ -184,6 +184,8 @@ function typingFixture() {
 	vm.runInContext(read('metrics_typing/_generated/keystats_tokens.js'), context);
 	vm.runInContext(read('metrics_typing/key_tokens.js'), context);
 	vm.runInContext(read('metrics_typing/data.js'), context);
+	vm.runInContext(read('metrics_hotstrings.js'), context);
+	vm.runInContext(read('metrics_typing/hotstring_habit.js'), context);
 	context.get_source_mode_flags = () => modes;
 	context.get_local_date_string = () => today;
 	context.update_app_btn_text = () => {};
@@ -1866,8 +1868,8 @@ for (const host of ['windows', 'macos', 'linux']) {
 		);
 	});
 }
-assert.equal(quickPresets.length, 8, 'all actual quick actions must participate');
-assert.equal(passed, 363, 'all quick-action, manual-edit and placeholder controls must execute');
+assert.equal(quickPresets.length, 9, 'all actual quick actions must participate');
+assert.equal(passed, 366, 'all quick-action, manual-edit and placeholder controls must execute');
 const typingHourWindows = [
 	{
 		name: 'UTC year midnight',
@@ -2146,7 +2148,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(typingHourWindows.length, 9);
 assert.equal(
 	passed,
-	393,
+	396,
 	'all date-qualified hour-window, precision and stale-response controls must execute'
 );
 
@@ -2334,7 +2336,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(typingLiveCases.length, 8);
 assert.equal(
 	passed,
-	417,
+	420,
 	'all fresh-manifest chart, metadata and native-query ownership controls must execute'
 );
 
@@ -2416,7 +2418,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingHeatmapCases.length, 6);
-assert.equal(passed, 435, 'all app-modal, Unknown-policy and scoped heatmap controls must execute');
+assert.equal(passed, 438, 'all app-modal, Unknown-policy and scoped heatmap controls must execute');
 
 const typingDailyDateCases = [
 	{
@@ -2580,7 +2582,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(typingDailyDateCases.length, 7);
 assert.equal(
 	passed,
-	456,
+	459,
 	'all archived-day, daylight-saving and timezone daily chart controls must execute'
 );
 
@@ -2654,7 +2656,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(ribbonCategoryCases.length, 5);
-assert.equal(passed, 471, 'all native ribbon category literal-text controls must execute');
+assert.equal(passed, 474, 'all native ribbon category literal-text controls must execute');
 
 /** Supplies DOM traversal/mutation ports over text from the actual native app table. */
 function typingFindPage(host) {
@@ -2822,7 +2824,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(typingFindRecoveryCases.length, 4);
 assert.equal(
 	passed,
-	483,
+	486,
 	'all missing-search, stale-DOM and navigation recovery controls must execute'
 );
 
@@ -2924,7 +2926,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(typingFindUnicodeCases.length, 8);
 assert.equal(
 	passed,
-	507,
+	510,
 	'all Unicode expansion, context and unchanged-offset controls must execute'
 );
 
@@ -2984,7 +2986,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingHeaderSearchCases.length, 8);
-assert.equal(passed, 531, 'all case-mode, Unicode and absent-query table controls must execute');
+assert.equal(passed, 534, 'all case-mode, Unicode and absent-query table controls must execute');
 
 const nativeWordTokens = ['ordinary', 'constructor', 'toString', '__proto__', 'hasOwnProperty'];
 for (const host of ['windows', 'macos', 'linux']) {
@@ -3075,7 +3077,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(nativeWordTokens.length, 5);
 assert.equal(
 	passed,
-	591,
+	594,
 	'all historical/live native token identity and prototype controls must execute'
 );
 
@@ -3164,7 +3166,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(typingTokenPresentationCases.length, 8);
 assert.equal(
 	passed,
-	639,
+	642,
 	'all native word, shortcut and modifier presentation controls must execute'
 );
 
@@ -3261,7 +3263,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(ordinaryControlWords.length, 6);
 assert.equal(
 	passed,
-	711,
+	714,
 	'all literal-word versus physical-control display and search controls must execute'
 );
 
@@ -3356,7 +3358,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(typingReplacementAppScopes.length, 4);
 assert.equal(
 	passed,
-	747,
+	750,
 	'all native empty/replaced app-scope and later discovery controls must execute'
 );
 
@@ -3431,7 +3433,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assert.equal(typingEmptySelectionStarts.length, 3);
 assert.equal(
 	passed,
-	756,
+	759,
 	'all explicit empty NONE/ALL, subset and native-clear caption controls must execute'
 );
 
@@ -3543,7 +3545,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingCaptionLocaleApplications, typingCaptionCatalogues.length * 9);
-assert.equal(passed, 765, 'all native app-filter modes and every locale transition must execute');
+assert.equal(passed, 768, 'all native app-filter modes and every locale transition must execute');
 
 const nativeWordProjection = JSON.parse(
 	fs.readFileSync(
@@ -3625,7 +3627,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 }
 assert.equal(
 	passed,
-	885,
+	888,
 	'all native completed-word histories, case modes and host ingress paths must execute'
 );
 
@@ -3693,7 +3695,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		}
 	}
 }
-assert.equal(passed, 993, 'all original-marker and ordinary-error precision controls must execute');
+assert.equal(passed, 996, 'all original-marker and ordinary-error precision controls must execute');
 
 for (const host of ['windows', 'macos', 'linux']) {
 	for (const sensitive of [false, true]) {
@@ -3729,7 +3731,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		});
 	}
 }
-assert.equal(passed, 999, 'all native and derived precision ownership paths must execute');
+assert.equal(passed, 1002, 'all native and derived precision ownership paths must execute');
 
 const nativeAppIdentityNames = [
 	'Editor.exe',
@@ -3832,7 +3834,7 @@ assert.equal(nativeAppIdentityNames.length, 5);
 assert.equal(nativeAppIdentityFlows.length, 3);
 assert.equal(
 	passed,
-	1044,
+	1047,
 	'all native app identity, switch direction and refresh controls must execute'
 );
 
@@ -3886,7 +3888,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		}
 	}
 }
-assert.equal(passed, 1074, 'all native-empty-map badge, scope and refresh controls must execute');
+assert.equal(passed, 1077, 'all native-empty-map badge, scope and refresh controls must execute');
 
 const nativeUnicodeProjection = JSON.parse(
 	fs.readFileSync(
@@ -3951,7 +3953,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 }
 assert.equal(
 	passed,
-	1134,
+	1137,
 	'all native Unicode, case mode, host and history/live controls must execute'
 );
 
@@ -4015,7 +4017,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 }
 assert.equal(
 	passed,
-	1194,
+	1197,
 	'all native case-boundary and unchanged word-fold histories must execute'
 );
 
@@ -4057,7 +4059,7 @@ test('metric-key case policy preserves Greek context, dotless I and full-text wo
 });
 assert.equal(
 	passed,
-	1196,
+	1199,
 	'native case-boundary regressions and Unicode scalar policy controls must execute'
 );
 
@@ -4121,7 +4123,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 }
 assert.equal(
 	passed,
-	1214,
+	1217,
 	'all native structured endpoint, subset and refresh controls must execute'
 );
 

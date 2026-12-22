@@ -563,6 +563,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-wpm-canon.cjs"],
 			"repro": "npm run test:metrics-wpm-canon"
+		},
+		{
+			"id": "metrics-hotstrings",
+			"ordinal": 852,
+			"name": "hotstring statistics: the shared ranking and habit rules, and the dashboard card that draws them on the real page for the three hosts, names triggers as text and only from the host's rows",
+			"cmd": "node",
+			"args": ["tools/test/test-metrics-hotstrings.cjs"],
+			"repro": "npm run test:metrics-hotstrings"
 		}
 	]
 }

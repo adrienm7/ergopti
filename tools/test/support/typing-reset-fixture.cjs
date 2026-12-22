@@ -78,8 +78,10 @@ function frontend(host = 'macos') {
 		'../_generated/key_names.js',
 		'../key_names.js',
 		'../metrics_calendar.js',
+		'../metrics_hotstrings.js',
 		'../metrics_manifest_keys.js',
 		'data.js',
+		'hotstring_habit.js',
 		'filters.js'
 	]) {
 		vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);

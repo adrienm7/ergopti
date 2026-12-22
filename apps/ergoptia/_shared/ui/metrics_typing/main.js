@@ -71,6 +71,7 @@ window.sort_ergo_bigram_table = sort_ergo_bigram_table;
 window.sort_ergo_trigram_table = sort_ergo_trigram_table;
 window.sort_errors_table = sort_errors_table;
 window.sort_apps_table = sort_apps_table;
+window.sort_hotstring_rankings = sort_hotstring_rankings;
 window.sort_rep_table = sort_rep_table;
 window.sort_sfb_table = sort_sfb_table;
 window.render_sfb_heatmap = render_sfb_heatmap;
