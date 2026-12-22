@@ -137,7 +137,9 @@ end
 --- Runs a case as that Mac, everything native replaced.
 local function as(machine, body)
 	-- Loaded before the file ports are replaced: they read the shared tree
-	require("metrics.engine.transfer.transfer_service")
+	require("metrics.engine.transfer.transfer_job")
+	require("metrics.engine.transfer.backup_job")
+	require("metrics.engine.view.vault_commands")
 	local saved, getenv, attributes = {}, os.getenv, hs.fs.attributes
 	for _, name in ipairs(MODULES) do saved[name] = package.loaded[name] end
 	local function record(_, format, ...) machine.log[#machine.log + 1] = string.format(format, ...) end
