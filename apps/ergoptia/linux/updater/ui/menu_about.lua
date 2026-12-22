@@ -71,6 +71,16 @@ local function _channel_picker(ctx, up)
 	})
 end
 
+--- Opens the release notes window (the Versions row and the version row).
+--- @param ctx table Menu context.
+local function _open_release_notes(ctx)
+	if type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then
+		Logger.error(LOG, "No webview manager — the release notes cannot open.")
+		return
+	end
+	ctx.webview.show("changelog")
+end
+
 --- Supplies the registered cadence choice to the existing updater owner.
 --- @param ctx table Menu context.
 --- @param up table Native updater owner.
@@ -107,7 +117,10 @@ local function _about_update_rows(ctx)
 	local out = {
 		{
 			label = VersionLabel.format(identity.kind, identity.version, identity.commit, i18n_safe),
-			disabled = true,
+			-- A click opens the release notes, as the Versions row does: the
+			-- version names a build, and its notes are what the user wants to
+			-- read next (Circut-inspired).
+			action = function() _open_release_notes(ctx) end,
 		},
 	}
 	local separator_rows = ManifestMenu.template_rows("about_version_separator")
@@ -324,13 +337,7 @@ local function _build_about(ctx)
 		-- never sees and call that an About box — while updater/ui/changelog/ was written,
 		-- registered in webview_manager's bridge table and given a window title,
 		-- with no caller anywhere. The page existed and nothing could reach it.
-		[require("settings.engine.keys").COMMAND.ABOUT_CHANGELOG] = function()
-			if type(ctx.webview) ~= "table" or type(ctx.webview.show) ~= "function" then
-				Logger.error(LOG, "No webview manager — the release notes cannot open.")
-				return
-			end
-			ctx.webview.show("changelog")
-		end,
+		[require("settings.engine.keys").COMMAND.ABOUT_CHANGELOG] = function() _open_release_notes(ctx) end,
 		[require("settings.engine.keys").COMMAND.ABOUT_RELEASES_PAGE] = function()
 			if type(ctx.updater) ~= "table" then
 				Logger.error(LOG, "No updater module — the releases page URL is unknown.")

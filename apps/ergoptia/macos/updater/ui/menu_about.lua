@@ -204,13 +204,21 @@ function M.build(ctx, actions)
 
 	local menu_items = {}
 
-	-- Version header — always the first item, always disabled.
+	-- Version header — always the first item. A click opens the release notes,
+	-- as the Versions row does: the version names a build, and its notes are
+	-- what the user wants to read next (Circut-inspired).
 	--
 	-- `label`, not `title`. This array is what the `about_updates` list provider
 	-- returns, so the renderer reads it as provider DATA: a row keyed `title` has
 	-- no label, and the renderer drops it with one warning. This row was invisible
 	-- in the About submenu until 2026-08-07.
-	table.insert(menu_items, { label = ver_display, disabled = true })
+	table.insert(menu_items, {
+		label = ver_display,
+		action = function()
+			Logger.info(LOG, "User opened changelog from the version row (channel: %s).", channel)
+			show_changelog(channel, owner)
+		end,
+	})
 
 	local separator_rows = ManifestMenu.template_rows("about_version_separator")
 	if not separator_rows then return nil end
