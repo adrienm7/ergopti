@@ -317,17 +317,27 @@ Test("tooltip reuse: an in-place update costs a fraction of a rebuild (preview-w
 
 _TPWR_KeystrokesFoldIntoOneArmedRender() {
 	global _PrefixRenderTimer, _PrefixRenderScheduledGeneration, _PrefixDeferredGeneration
-	global PREVIEW_RENDER_TIMER_PRIORITY, _TimingsCache
+	global PREVIEW_RENDER_TIMER_PRIORITY, _TimingsCache, _PrefixLastDrawWallMs
 	if (Type(_TimingsCache) != "Map")
 		TimingsLoadShared()
 	ThrottleMs := TimingsGet("tooltip", "preview_render_throttle_ms")
+	SavedDraw := _PrefixLastDrawWallMs
 	_PrefixCancelRender()
 	try {
-		AssertTrue(_PrefixScheduleRender(), "the first keystroke arms the render")
+		_PrefixLastDrawWallMs := 0
+		AssertTrue(_PrefixScheduleRender(), "the first preview arms its render")
+		AssertEqual(-1, _PrefixRenderTimer["Interval"], "nothing was drawn yet: it is drawn on the next timer turn")
+		_PrefixCancelRender()
+		_PrefixLastDrawWallMs := BootClockWallMs() - ThrottleMs - 1
+		AssertTrue(_PrefixScheduleRender(), "a preview after the window arms its render")
+		AssertEqual(-1, _PrefixRenderTimer["Interval"], "the last draw is older than the window: no wait")
+		_PrefixCancelRender()
+		_PrefixLastDrawWallMs := BootClockWallMs()
+		AssertTrue(_PrefixScheduleRender(), "a keystroke right after a draw arms the render")
 		Handle := _PrefixRenderTimer
 		AssertTrue(Handle is Map, "the armed render has a timer handle")
-		AssertEqual(-ThrottleMs, Handle["Interval"],
-			"the render waits the shared coalescing window, [tooltip] preview_render_throttle_ms")
+		AssertTrue(Handle["Interval"] >= -ThrottleMs && Handle["Interval"] < -ThrottleMs / 2,
+			"the render waits the rest of the shared window, [tooltip] preview_render_throttle_ms, from the draw")
 		AssertEqual(30, ThrottleMs, "the window is 30 ms (maintainer decision 2026-12-12)")
 		AssertTrue(PREVIEW_RENDER_TIMER_PRIORITY < 0,
 			"the render runs below the keyboard callbacks' priority 0, so it never interrupts one")
@@ -342,10 +352,101 @@ _TPWR_KeystrokesFoldIntoOneArmedRender() {
 			"a keystroke must not restart the window: typing would postpone the preview forever")
 		AssertEqual(_PrefixDeferredGeneration, _PrefixRenderScheduledGeneration,
 			"the render belongs to the current lifecycle")
-	} finally _PrefixCancelRender()
+		DrawnAt := _PrefixLastDrawWallMs
+		_PrefixCancelRender()
+		AssertEqual(DrawnAt, _PrefixLastDrawWallMs, "a cancelled draw leaves the window running")
+	} finally {
+		_PrefixCancelRender()
+		_PrefixLastDrawWallMs := SavedDraw
+	}
 }
 Test("prefix preview: keystrokes inside the window fold into one armed render (preview-render-throttle)",
 	_TPWR_KeystrokesFoldIntoOneArmedRender)
+
+_TPWR_TheWindowRunsFromTheDraw() {
+	global _PrefixLastDrawWallMs
+	AssertEqual(0, _PrefixRenderWaitMs(1000, 0, 30), "nothing drawn yet: at once")
+	AssertEqual(30, _PrefixRenderWaitMs(1000, 1000, 30), "right after a draw: the whole window")
+	AssertEqual(12, _PrefixRenderWaitMs(1018, 1000, 30), "later: what is left of it")
+	AssertEqual(0, _PrefixRenderWaitMs(1030, 1000, 30), "at its end: at once")
+	AssertEqual(0, _PrefixRenderWaitMs(9000, 1000, 30), "long after: at once")
+	SavedDraw := _PrefixLastDrawWallMs
+	try _TPWR_Run(_TPWR_TheWindowRunsFromTheDrawBody)
+	finally _PrefixLastDrawWallMs := SavedDraw
+}
+
+_TPWR_TheWindowRunsFromTheDrawBody() {
+	global _PrefixLastDrawWallMs
+	_PrefixLastDrawWallMs := 0
+	Asked := BootClockWallMs()
+	_TPWR_Show(_TPWR_Rows("ab"))
+	Sleep(30)
+	Drawn := _PrefixLastDrawWallMs
+	AssertTrue(Drawn > Asked, "a preview on screen starts the window")
+	TooltipHide("Test", true)
+	AssertEqual(Drawn, _PrefixLastDrawWallMs, "a hide leaves the window running")
+}
+Test("prefix preview: the first draw waits for nothing, the next ones run from the last draw (preview-first-draw)",
+	_TPWR_TheWindowRunsFromTheDraw)
+
+; The draws the real scheduler makes of one timeline of the shared corpus. Time is
+; the timeline's: before each request the last draw is dated as far back as the
+; timeline says, and the armed timer's delay tells when the draw falls. Critical
+; keeps that timer from firing for real.
+_TPWR_ReplayDraws(Events) {
+	global _PrefixLastDrawWallMs, _PrefixRenderTimer
+	Draws := "", LastDraw := "", Due := "", Rows := ""
+	Take() {
+		if Due == ""
+			return
+		Draws .= Due . ":" . Rows . " "
+		LastDraw := Due, Due := ""
+		_PrefixCancelRender()
+	}
+	for Event in Events {
+		if Due != "" && Due <= Event["at"]
+			Take()
+		if Event.Has("hide") {
+			_PrefixCancelRender()
+			Due := ""
+			continue
+		}
+		_PrefixLastDrawWallMs := LastDraw == "" ? 0 : BootClockWallMs() - (Event["at"] - LastDraw)
+		AssertTrue(_PrefixScheduleRender(), "a request is accepted")
+		Rows := Event["request"]
+		; A delay of one millisecond is the next timer turn: at once.
+		if Due == ""
+			Due := Event["at"] + (_PrefixRenderTimer["Interval"] == -1 ? 0 : -_PrefixRenderTimer["Interval"])
+	}
+	Take()
+	return RTrim(Draws)
+}
+
+_TPWR_SharedDrawThrottleCorpus() {
+	global _PrefixLastDrawWallMs, _TimingsCache
+	if (Type(_TimingsCache) != "Map")
+		TimingsLoadShared()
+	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\draw_throttle_vectors.json", "UTF-8"))
+	AssertEqual(Corpus["window_ms"], TimingsGet("tooltip", "preview_render_throttle_ms"), "the corpus and the driver share one window")
+	AssertTrue(Corpus["vectors"].Length >= 8, "the corpus holds its timelines")
+	SavedDraw := _PrefixLastDrawWallMs
+	PreviousCritical := Critical("On")
+	try {
+		for Vector in Corpus["vectors"] {
+			_PrefixCancelRender()
+			Expected := ""
+			for Draw in Vector["draws"]
+				Expected .= Draw["at"] . ":" . Draw["rows"] . " "
+			AssertEqual(RTrim(Expected), _TPWR_ReplayDraws(Vector["events"]), Vector["id"])
+		}
+	} finally {
+		_PrefixCancelRender()
+		_PrefixLastDrawWallMs := SavedDraw
+		Critical(PreviousCritical)
+	}
+}
+Test("prefix preview: the draws of the shared timelines, as on macOS and Linux (preview-first-draw)",
+	_TPWR_SharedDrawThrottleCorpus)
 
 _TPWR_PreviewRequestRunsBelowTheKeyboard() {
 	global _TooltipPendingRequest, PREVIEW_RENDER_TIMER_PRIORITY

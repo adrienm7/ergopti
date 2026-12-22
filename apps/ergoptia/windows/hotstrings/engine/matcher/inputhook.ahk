@@ -111,9 +111,11 @@ global _MAX_BUFFER_LEN := 256
 
 ; The coalescing window of the preview render is the shared
 ; [tooltip] preview_render_throttle_ms (_shared/core/timing/data/constants.toml),
-; the same on the three drivers. The first change after a render arms ONE timer;
-; every keystroke typed before it fires is folded into it, because the flush
-; reads the current buffer. A throttle, not a trailing debounce: a restart on
+; the same on the three drivers. It separates two draws and never delays the first
+; (maintainer decision 2026-12-22): a change draws on the next timer turn unless a
+; preview was drawn less than a window ago, and then at the end of that window.
+; ONE timer is armed; every keystroke typed before it fires is folded into it,
+; because the flush reads the current buffer. A throttle, not a trailing debounce: a restart on
 ; every key would postpone the preview for as long as typing continues. At 1 ms
 ; nothing coalesced and every character paid a full render (2026-12-12: ~40 ms
 ; of main-thread time per character, run inside the next OnChar).
@@ -145,6 +147,9 @@ global _HSE_FireLogTimer := 0
 global _PrefixDeferredGeneration := 0
 global _PrefixRenderScheduledGeneration := -1
 global _PrefixRenderTimer := 0
+; When a preview last reached the screen (BootClockWallMs), 0 before the first. A
+; hide leaves it: a preview that comes back within the window does not flicker.
+global _PrefixLastDrawWallMs := 0
 global _PrefixRenderQueuedWallMs := 0
 
 ; What a diagnostic line may print of a keystroke buffer.
@@ -2488,9 +2493,12 @@ HotstringPrefixWatcherEmitDismissedRecord(DismissedRecord) {
 ; TooltipShow is asynchronous, so scheduling/logging at request time produced
 ; phantom suggestion rows and LLM timers when UIA later rejected the render.
 HotstringPrefixWatcherOnSurfacePresented(Items, SurfaceToken) {
-	global _PrefixVisibleFireDecisions
+	global _PrefixVisibleFireDecisions, _PrefixLastDrawWallMs
 	if !IsObject(Items) or !IsObject(SurfaceToken)
 		return false
+	; A surface already replaced was drawn all the same. A prediction carries no row.
+	if Items.Length > 0
+		_PrefixLastDrawWallMs := BootClockWallMs()
 	PrimaryItem := 0
 	ClosesHotstringSuggestion := false
 	PreviousCritical := Critical("On")
@@ -2774,8 +2782,17 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 
 ; Ask the canonical engine oracle for the current completion decisions and
 ; project them into tooltip rows. The file catalogue is deliberately absent.
-; Throttled render scheduler — see [tooltip] preview_render_throttle_ms. The first
-; keystroke arms a one-shot timer; the next ones find it armed and leave it, so
+; How long a preview asked for at NowMs waits before it is drawn.
+; @param NowMs {Number} The clock of the request, in milliseconds.
+; @param LastDrawMs {Number} The same clock at the last draw, 0 when none was made.
+; @param WindowMs {Number} The least time between two draws.
+; @returns {Number} 0 to draw on the next timer turn.
+_PrefixRenderWaitMs(NowMs, LastDrawMs, WindowMs) {
+	return LastDrawMs == 0 ? 0 : Max(0, WindowMs - (NowMs - LastDrawMs))
+}
+
+; Throttled render scheduler — see [tooltip] preview_render_throttle_ms. A keystroke
+; arms a one-shot timer; the next ones find it armed and leave it, so
 ; a burst collapses into one render per window. The flush re-runs the lookup
 ; against the CURRENT buffer, so the coalesced render always reflects the latest
 ; typed state. Only the visual preview is deferred — the expansion/fire path
@@ -2784,7 +2801,7 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 _PrefixScheduleRender() {
 	global _PrefixRenderScheduledGeneration, _PrefixRenderTimer
 	global _PrefixDeferredGeneration
-	global _PrefixRenderQueuedWallMs
+	global _PrefixRenderQueuedWallMs, _PrefixLastDrawWallMs
 	QueuedWallMs := BootClockWallMs()
 	; Read outside the arming try below: a missing registry key must fail loudly,
 	; not read as a refused timer that leaves the preview silently undrawn.
@@ -2800,7 +2817,9 @@ _PrefixScheduleRender() {
 		; A new lifecycle gets a new immutable owner.
 		TimerCancel(_PrefixRenderTimer)
 		_PrefixRenderScheduledGeneration := _PrefixDeferredGeneration
-		try _PrefixRenderTimer := TimerAfter(ThrottleMs / 1000,
+		WaitMs := _PrefixRenderWaitMs(QueuedWallMs, _PrefixLastDrawWallMs, ThrottleMs)
+		; At once is the next timer turn, once the key's own callback has returned.
+		try _PrefixRenderTimer := TimerAfter(Max(1, Ceil(WaitMs)) / 1000,
 			_PrefixRenderFlush.Bind(_PrefixDeferredGeneration),
 			PREVIEW_RENDER_TIMER_PRIORITY)
 		catch {
