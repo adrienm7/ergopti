@@ -13,12 +13,11 @@
 import { translator } from '#lib/i18n/index.js';
 import { boardLayers, layerBoard } from './data.server.js';
 
-const { t } = translator();
 /** The layer each width starts on. */
 const DEFAULTS = { wide: 'all', narrow: 'base' };
 
 /** The words of one layer: its name in the list and its caption. */
-function described({ id, dead }) {
+function described({ id, dead }, t) {
 	const name = dead === null ? t(`board.layers.${id}.name`) : t(`board.dead.${dead}`);
 	const caption =
 		dead === null ? t(`board.layers.${id}.caption`) : t('board.dead_caption', { name });
@@ -27,12 +26,14 @@ function described({ id, dead }) {
 
 /**
  * The drawings and the list of the layout's layers.
+ * @param {string} [language] The language of their words.
  * @returns {{shown: {width: string, id: string, svg: string, caption: string}[],
  *   groups: {id: string, layers: {id: string, name: string, caption: string}[]}[]}}
  */
-export function layeredBoard() {
+export function layeredBoard(language) {
+	const { t } = translator(language);
 	const layers = boardLayers();
-	const all = layers.map(described);
+	const all = layers.map((layer) => described(layer, t));
 	const [keys, dead, last] = [[], [], []];
 	for (const [i, { dead: made }] of layers.entries())
 		(made === null ? (all[i].id === DEFAULTS.wide ? last : keys) : dead).push(all[i]);
