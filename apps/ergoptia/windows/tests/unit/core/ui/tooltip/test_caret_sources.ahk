@@ -8,7 +8,8 @@
 ; the field instead of at the caret. The probe now asks the caret itself (MSAA
 ; OBJID_CARET, TextPattern2's caret range, TextPattern's selection) and tags its
 ; answer with the source. These tests pin the transport, the parent's reading
-; of the tag, the per-process source memory and the worker's cascade.
+; of the tag, the per-process source memory and the worker's cascade, driven over
+; a scripted UI Automation element and a scripted native IAccessible.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -118,29 +119,246 @@ Test("tooltip caret: the per-process caret source memory follows the worker's an
 
 ; ===============================================
 ; ===============================================
-; ======= 3/ Worker cascade (source) ============
+; ======= 3/ Worker cascade =====================
 ; ===============================================
 ; ===============================================
 
-_TCS_WorkerAsksTheCaretItself() {
-	Handler := _DriverFuncBody("UIASW_WorkerHandleRequest")
-	Assert(InStr(Handler, "UIASW_WorkerCaretBounds(") > 0,
-		"the bounds request must locate the caret, not return the focused element's rectangle")
-	Bounds := _DriverFuncBody("UIASW_WorkerCaretBounds")
-	Assert(InStr(Bounds, "CaretGeomOrderLayers(") > 0, "the cascade asks the remembered source first")
-	Assert(InStr(Bounds, "CaretGeomIsPlausible(") > 0, "an implausible rectangle falls through")
-	Assert(InStr(Bounds, "UIASW_CARET_LAYER_BUDGET_MS") > 0, "the cascade stops inside the request deadline")
-	Assert(InStr(Bounds, "element") > 0, "the element fallback is tagged as such")
-	From := _DriverFuncBody("UIASW_WorkerCaretFrom")
-	Assert(InStr(From, "UIA.Pattern.Text2") && InStr(From, "GetCaretRange("),
-		"TextPattern2's caret range is a source")
-	Msaa := _DriverFuncBody("UIASW_WorkerMsaaCaret")
-	Assert(InStr(Msaa, "OBJID_CARET") && InStr(Msaa, "OBJID_CLIENT") && InStr(Msaa, "Chrome_"),
-		"MSAA's caret is a source, and a Chromium window's accessibility is switched on first")
-	Assert(InStr(Msaa, "UIASW_WorkerAccInvisible("), "a hidden caret's stale location is refused")
-	Range := _DriverFuncBody("UIASW_WorkerRangeCaret")
-	Assert(InStr(Range, "CaretGeomRectFromBoxes(") && InStr(Range, "[\r\n]"),
-		"a collapsed range without bounds uses its neighbours, never a line break above")
+; A text range over a scripted line of characters, with the UI Automation
+; methods the worker calls. A collapsed range answers no box, as in Chromium.
+class _TCSRange {
+	__New(Document, First, Last) {
+		this.Document := Document, this.First := First, this.Last := Last
+	}
+	Clone() => _TCSRange(this.Document, this.First, this.Last)
+	MoveEndpointByUnit(Endpoint, Unit, Count) {
+		Field := Endpoint = 0 ? "First" : "Last"
+		Target := Min(Max(0, this.%Field% + Count), this.Document.Characters.Length)
+		Moved := Target - this.%Field%
+		this.%Field% := Target
+		return Moved
+	}
+	MoveEndpointByRange(Endpoint, Other, OtherEndpoint) {
+		this.%Endpoint = 0 ? "First" : "Last"% := OtherEndpoint = 0 ? Other.First : Other.Last
+	}
+	GetText(MaxLength) {
+		Text := ""
+		loop this.Last - this.First
+			Text .= this.Document.Characters[this.First + A_Index].Text
+		return SubStr(Text, 1, MaxLength)
+	}
+	GetBoundingRectangles() {
+		Boxes := []
+		loop this.Last - this.First
+			Boxes.Push(this.Document.Characters[this.First + A_Index].Box)
+		return Boxes
+	}
 }
-Test("tooltip caret: the UIA worker asks MSAA and UIA for the caret before the element (caret-tooltip)",
-	_TCS_WorkerAsksTheCaretItself)
+
+_TCS_Character(Text, X, Y) {
+	return { Text: Text, Box: { x: X, y: Y, w: 9, h: 18 } }
+}
+
+; A focused element: "ab" at 400,300, its caret between the two characters
+; unless a scenario moves it. Asked records what the worker reads, in order.
+_TCS_Element(Characters, Caret, SelectionFirst, SelectionLast) {
+	Element := { Asked: [], Document: { Characters: Characters }, Caret: Caret }
+	TextPattern := {}
+	TextPattern.DefineProp("GetSelection",
+		{ Call: (*) => [_TCSRange(Element.Document, SelectionFirst, SelectionLast)] })
+	CaretPattern := {}
+	CaretPattern.DefineProp("GetCaretRange",
+		{ Call: (*) => _TCSRange(Element.Document, Element.Caret, Element.Caret) })
+	GetPattern(This, Id) {
+		This.Asked.Push(Id = 10024 ? "uia_caret" : "uia_selection")
+		return Id = 10024 ? CaretPattern : TextPattern
+	}
+	Element.DefineProp("GetPattern", { Call: GetPattern })
+	ReadBox(This) {
+		This.Asked.Push("element")
+		return { l: 0, t: 100, r: 1200, b: 900 }
+	}
+	Element.DefineProp("BoundingRectangle", { Get: ReadBox })
+	return Element
+}
+
+; Runs a scenario with a scripted UIA library, which the headless runner has not.
+_TCS_WithUia(Element, Body) {
+	global UIA
+	HadUia := IsSet(UIA)
+	if HadUia
+		SavedUia := UIA
+	Library := { Pattern: { Text: 10014, Text2: 10024 }, TextUnit: { Character: 0 },
+		TextPatternRangeEndpoint: { Start: 0, End: 1 } }
+	Library.DefineProp("GetFocusedElement", { Call: (*) => Element })
+	UIA := Library
+	try Body.Call(Element)
+	finally UIA := HadUia ? SavedUia : unset
+}
+
+_TCS_Joined(Values) {
+	Out := ""
+	for Value in Values
+		Out .= (Out = "" ? "" : ",") . Value
+	return Out
+}
+
+_TCS_CascadeCase(Element) {
+	global UIASW_CARET_LAYER_BUDGET_MS
+	; Without a window no MSAA object exists, so the UIA sources decide.
+	AssertEqual("409`n300`n410`n318`nuia_caret", UIASW_WorkerCaretBounds(Element, 0, ""),
+		"TextPattern2's caret range is a source, and its answer names it")
+	AssertEqual("uia_caret", _TCS_Joined(Element.Asked), "no later source is asked once one answered")
+	Element.Asked := []
+	AssertEqual("418`n300`n419`n318`nuia_selection", UIASW_WorkerCaretBounds(Element, 0, "uia_selection"),
+		"a selection made forward ends at the caret")
+	AssertEqual("uia_selection", _TCS_Joined(Element.Asked), "the remembered source is asked first")
+	Element.Asked := []
+	SavedBudget := UIASW_CARET_LAYER_BUDGET_MS
+	try {
+		UIASW_CARET_LAYER_BUDGET_MS := 0
+		AssertEqual("0`n100`n1200`n900`nelement", UIASW_WorkerCaretBounds(Element, 0, ""),
+			"the element fallback is tagged as such")
+		AssertEqual("element", _TCS_Joined(Element.Asked), "a spent budget asks no caret source")
+	} finally UIASW_CARET_LAYER_BUDGET_MS := SavedBudget
+}
+Test("tooltip caret: the UIA worker asks the caret sources in order, inside its budget (caret-tooltip)",
+	() => _TCS_WithUia(_TCS_Element([_TCS_Character("a", 400, 300), _TCS_Character("b", 409, 300)], 1, 0, 2),
+		_TCS_CascadeCase))
+
+_TCS_ImplausibleCase(Element) {
+	Owner := Gui("-Caption", "Owned caret frame")
+	SavedDetection := A_DetectHiddenWindows
+	try {
+		DetectHiddenWindows(true)
+		Owner.Show("Hide x380 y280 w400 h300")
+		AssertEqual("418`n300`n419`n318`nuia_selection", UIASW_WorkerCaretBounds(Element, Owner.Hwnd, ""),
+			"a caret outside the window falls through to the next source")
+		AssertEqual("uia_caret,uia_selection", _TCS_Joined(Element.Asked))
+	} finally {
+		DetectHiddenWindows(SavedDetection)
+		Owner.Destroy()
+	}
+}
+Test("tooltip caret: the UIA worker refuses a caret outside the window (caret-tooltip)",
+	() => _TCS_WithUia(_TCS_Element([_TCS_Character("a", 9000, 300), _TCS_Character("b", 409, 300)], 1, 1, 2),
+		_TCS_ImplausibleCase))
+
+; The caret opens the second line: the line break before it has its box on the
+; line above, so the next character's left edge stands in.
+_TCS_NeighbourCase(Element) {
+	Rect := UIASW_WorkerCaretFrom("uia_caret", Element, 0)
+	AssertEqual("next", Rect.From, "a line break above never places the caret")
+	AssertEqual("100,320", Rect.X . "," . Rect.Y)
+	Element.Caret := 3
+	Rect := UIASW_WorkerCaretFrom("uia_caret", Element, 0)
+	AssertEqual("previous", Rect.From, "a collapsed range without bounds uses its neighbour")
+	AssertEqual("109,320", Rect.X . "," . Rect.Y)
+}
+Test("tooltip caret: a caret range without bounds uses its neighbours (caret-tooltip)",
+	() => _TCS_WithUia(_TCS_Element([_TCS_Character("a", 400, 300), _TCS_Character("`n", 409, 300),
+		_TCS_Character("b", 100, 320)], 2, 2, 2), _TCS_NeighbourCase))
+
+; Whatever window has the focus while the suite runs, the request itself must
+; locate the caret and not only read the focused element's rectangle.
+_TCS_RequestCase(Element) {
+	global UIASW_BOUNDS_REQUEST_CODE
+	AssertEqual(0, UIASW_WorkerHandleRequest(0, 1, UIASW_BoundsRequestCode("uia_selection"), 0, 0))
+	AssertEqual("uia_selection", Element.Asked[1], "a hinted bounds request asks its remembered source first")
+	Element.Asked := []
+	AssertEqual(0, UIASW_WorkerHandleRequest(0, 2, UIASW_BOUNDS_REQUEST_CODE, 0, 0))
+	AssertTrue(Element.Asked.Length > 0 && Element.Asked[1] != "element",
+		"the bounds request must locate the caret, not return the focused element's rectangle")
+}
+Test("tooltip caret: a bounds request locates the caret before the element (caret-tooltip)",
+	() => _TCS_WithUia(_TCS_Element([_TCS_Character("a", 400, 300), _TCS_Character("b", 409, 300)], 1, 0, 2),
+		_TCS_RequestCase))
+
+; A native IAccessible whose location, state and child count are scripted: the
+; worker calls slots 8, 14 and 22 of its table through ComCall.
+class _TCSAccessible {
+	; Index of the last argument, the one after a VARIANT passed by value on x86.
+	static AFTER_VARIANT := A_PtrSize = 8 ? 2 : 5
+	__New(State, Location := "") {
+		this.State := State, this.Location := Location, this.Children := 0, this.Callbacks := []
+		this.Table := Buffer(28 * A_PtrSize, 0)
+		this.Slot(8, (Args) => this.CountChildren(Args), 2)
+		this.Slot(14, (Args) => this.WriteState(Args), A_PtrSize = 8 ? 3 : 6)
+		this.Slot(22, (Args) => this.WriteLocation(Args), A_PtrSize = 8 ? 6 : 9)
+		this.Memory := Buffer(A_PtrSize)
+		NumPut("Ptr", this.Table.Ptr, this.Memory)
+	}
+	Ptr => this.Memory.Ptr
+	Slot(Index, Method, Parameters) {
+		Callback := CallbackCreate(Method, "&", Parameters)
+		this.Callbacks.Push(Callback)
+		NumPut("Ptr", Callback, this.Table, Index * A_PtrSize)
+	}
+	CountChildren(Args) {
+		this.Children += 1
+		return 0
+	}
+	WriteState(Args) {
+		State := NumGet(Args, _TCSAccessible.AFTER_VARIANT * A_PtrSize, "Ptr")
+		NumPut("UShort", 3, State, 0), NumPut("Int", this.State, State, 8)
+		return 0
+	}
+	WriteLocation(Args) {
+		for Index, Value in this.Location
+			NumPut("Int", Value, NumGet(Args, Index * A_PtrSize, "Ptr"))
+		return 0
+	}
+	Release() {
+		for Callback in this.Callbacks
+			CallbackFree(Callback)
+		this.Callbacks := []
+	}
+}
+
+_TCS_MsaaCaret() {
+	static OBJID_CLIENT := 0xFFFFFFFC, OBJID_CARET := 0xFFFFFFF8, STATE_SYSTEM_INVISIBLE := 0x8000
+	ClassName := "Chrome_CaretFixture"
+	ClassInfo := Buffer(A_PtrSize = 8 ? 72 : 40, 0)
+	NumPut("Ptr", DllCall("Kernel32\GetProcAddress", "Ptr", DllCall("Kernel32\GetModuleHandleW", "Str", "User32", "Ptr"),
+		"AStr", "DefWindowProcW", "Ptr"), ClassInfo, 8)
+	NumPut("Ptr", StrPtr(ClassName), ClassInfo, A_PtrSize = 8 ? 64 : 36)
+	AssertTrue(DllCall("User32\RegisterClassW", "Ptr", ClassInfo, "UShort") != 0, "the Chromium window class is registered")
+	Hwnd := DllCall("User32\CreateWindowExW", "UInt", 0, "Str", ClassName, "Str", "Owned caret source", "UInt", 0,
+		"Int", 0, "Int", 0, "Int", 10, "Int", 10, "Ptr", 0, "Ptr", 0, "Ptr", 0, "Ptr", 0, "Ptr")
+	Client := _TCSAccessible(0), Hidden := _TCSAccessible(STATE_SYSTEM_INVISIBLE, [400, 300, 1, 18])
+	Shown := _TCSAccessible(0, [400, 300, 1, 18])
+	Asked := [], Caret := Hidden
+	Read(Window, ObjectId) {
+		Asked.Push(Window = Hwnd ? ObjectId : "foreign window")
+		return ObjectId = OBJID_CLIENT ? Client : Caret
+	}
+	SavedDetection := A_DetectHiddenWindows
+	try {
+		AssertTrue(Hwnd != 0, "the owned window exists")
+		DetectHiddenWindows(true)
+		AssertEqual(0, UIASW_WorkerMsaaCaret(Hwnd, Read), "a hidden caret's stale location is refused")
+		AssertEqual(OBJID_CLIENT . "," . OBJID_CARET, _TCS_Joined(Asked),
+			"a Chromium window's accessibility is switched on before its caret is read")
+		AssertEqual(1, Client.Children, "the client object is asked, as an assistive technology does")
+		Asked := [], Caret := Shown
+		Rect := UIASW_WorkerMsaaCaret(Hwnd, Read)
+		AssertTrue(IsObject(Rect), "MSAA's caret is a source")
+		AssertEqual("400,300,1,18", _TCS_Joined([Rect.X, Rect.Y, Rect.W, Rect.H]))
+		AssertEqual(OBJID_CARET, _TCS_Joined(Asked), "the switch is asked once per window")
+	} finally {
+		DetectHiddenWindows(SavedDetection)
+		if Hwnd
+			DllCall("User32\DestroyWindow", "Ptr", Hwnd)
+		DllCall("User32\UnregisterClassW", "Str", ClassName, "Ptr", 0)
+		for Accessible in [Client, Hidden, Shown]
+			Accessible.Release()
+	}
+}
+Test("tooltip caret: MSAA's caret is read once Chromium's accessibility is on, never a hidden one (caret-tooltip)",
+	_TCS_MsaaCaret)
+
+_TCS_MsaaComesFirst() {
+	global UIASW_CARET_LAYERS
+	AssertEqual("msaa_caret,uia_caret,uia_selection", _TCS_Joined(UIASW_CARET_LAYERS),
+		"without a remembered source MSAA is asked, then UIA's caret, then its selection")
+}
+Test("tooltip caret: MSAA is asked before UIA (caret-tooltip)", _TCS_MsaaComesFirst)

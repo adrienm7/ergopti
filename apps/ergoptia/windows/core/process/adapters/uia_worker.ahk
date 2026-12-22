@@ -392,7 +392,10 @@ UIASW_WorkerRangeBox(Range, Last) {
 ; while their accessibility is on: the first query of a Chromium window asks
 ; for its client object, the documented way an assistive technology switches
 ; it on (UIA clients do the same implicitly).
-UIASW_WorkerMsaaCaret(TopHwnd) {
+; @param {Integer} TopHwnd - The foreground window.
+; @param {Func} AccessibleFn - Reads one object of a window; replaced by the tests.
+; @returns {Object} { X, Y, W, H }, or 0.
+UIASW_WorkerMsaaCaret(TopHwnd, AccessibleFn := UIASW_WorkerAccessible) {
 	static OBJID_CLIENT := 0xFFFFFFFC, OBJID_CARET := 0xFFFFFFF8
 	static Activated := Map()
 	FocusHwnd := UIASW_WorkerFocusHwnd(TopHwnd)
@@ -402,12 +405,12 @@ UIASW_WorkerMsaaCaret(TopHwnd) {
 		if !Activated.Has(Hwnd) && InStr(WindowClass, "Chrome_") = 1 {
 			Activated[Hwnd] := true
 			try {
-				Client := UIASW_WorkerAccessible(Hwnd, OBJID_CLIENT)
+				Client := AccessibleFn.Call(Hwnd, OBJID_CLIENT)
 				ComCall(8, Client, "Int*", &Children := 0)
 			}
 		}
 		Caret := 0
-		try Caret := UIASW_WorkerAccessible(Hwnd, OBJID_CARET)
+		try Caret := AccessibleFn.Call(Hwnd, OBJID_CARET)
 		; A hidden caret keeps its last location: never place a tooltip there.
 		if !Caret || UIASW_WorkerAccInvisible(Caret)
 			continue
