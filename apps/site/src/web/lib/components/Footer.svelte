@@ -1,8 +1,18 @@
 <script>
 	import Ergopti from '#lib/components/Ergopti.svelte';
 	import { discordLink } from '#lib/stores_infos.js';
+	import { LEGAL_PUBLISHED } from '#lib/navigation.js';
 	import { resolve } from '$app/paths';
-	const date = new Date().getFullYear();
+	const PAGES = [
+		['/accessibilite', 'Accessibilité'],
+		...(LEGAL_PUBLISHED
+			? [
+					['/fr/legal/notice', 'Mentions légales'],
+					['/fr/legal/privacy', 'Confidentialité'],
+					['/fr/legal/licences', 'Licences']
+				]
+			: [])
+	];
 </script>
 
 <footer lang="fr">
@@ -16,8 +26,10 @@
 			><span class="min-width-600">Serveur</span> Discord
 			<i class="icon-discord" aria-hidden="true"></i></a
 		>
-		<span style="position:relative; bottom:0.05em;" aria-hidden="true">|</span>
-		<a href={resolve('/accessibilite')} class="text-white">Accessibilité</a>
+		{#each PAGES as [route, label] (route)}
+			<span style="position:relative; bottom:0.05em;" aria-hidden="true">|</span>
+			<a href={resolve(route)} class="text-white">{label}</a>
+		{/each}
 	</nav>
 </footer>
 
@@ -31,8 +43,9 @@
 		display: flex;
 		flex-direction: column;
 		font-size: 1.1rem;
-		height: 4.5rem;
 		justify-content: center;
+		min-height: 4.5rem;
+		padding: 0.5rem;
 		text-align: center;
 	}
 </style>
