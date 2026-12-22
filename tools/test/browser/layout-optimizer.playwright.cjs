@@ -1038,7 +1038,7 @@ async function main() {
 			const html =
 				// The app's window declares its language, as layout_editor_window/index.html does.
 				'<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
-				`<style>${inline('theme.css')}${inline('keyviz.css')}${inline('layout_optimizer/style.css')}</style>` +
+				`<style>${inline('theme.css')}${inline('_generated/theme_scale.css')}${inline('keyviz.css')}${inline('layout_optimizer/style.css')}</style>` +
 				`<script>window._i18n_strings = ${JSON.stringify(strings).replace(/</g, '\\u003c')};` +
 				'window.__workers = 0; const NativeWorker = window.Worker;' +
 				'window.Worker = function (...args) { window.__workers += 1; return new NativeWorker(...args); };</script>' +
@@ -1182,7 +1182,7 @@ async function main() {
 			);
 			const html =
 				'<!doctype html><html><head><meta charset="utf-8" />' +
-				`<style>${inline('theme.css')}${inline('keyviz.css')}${inline('layout_optimizer/style.css')}</style>` +
+				`<style>${inline('theme.css')}${inline('_generated/theme_scale.css')}${inline('keyviz.css')}${inline('layout_optimizer/style.css')}</style>` +
 				`<script>window._i18n_strings = ${JSON.stringify(strings).replace(/</g, '\\u003c')};</script>` +
 				[
 					// Every host of the page loads it (test-layout-optimizer-page pins
