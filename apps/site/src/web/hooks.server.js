@@ -9,7 +9,8 @@
  * template's parser-blocking accessibility script and of every stylesheet:
  * written through svelte:head it came after them, so the visitor stayed on the
  * former address for as long as one of those downloads took (the site test
- * stayed on /studio/ for its whole wait on a CI runner, 2026-12-16).
+ * stayed on /studio/ for its whole wait on a CI runner, 2026-12-16). A
+ * translated page says its language on the document.
  * ==============================================================================
  */
 
@@ -18,10 +19,17 @@ import { LEGACY_PAGES, legacyForwardScript } from '#lib/js/siteNavigation.js';
 // The template's first head element (the site's app.html): the charset declaration
 // stays in the document's first bytes, and the forward comes right after it.
 const CHARSET = '<meta charset="utf-8" />';
+// The template is in English; the pages under another language's code are not.
+const LANGUAGE = '<html lang="en">';
 
 /** @type {import('@sveltejs/kit').Handle} */
 export async function handle({ event, resolve }) {
 	const from = event.route.id;
+	const lang = event.params?.lang;
+	if (lang)
+		return resolve(event, {
+			transformPageChunk: ({ html }) => html.replace(LANGUAGE, `<html lang="${lang}">`)
+		});
 	if (from === null || !Object.hasOwn(LEGACY_PAGES, from)) return resolve(event);
 	const forward = legacyForwardScript(from);
 	let injected = false;
