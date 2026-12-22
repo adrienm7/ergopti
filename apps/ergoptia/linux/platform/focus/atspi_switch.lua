@@ -23,7 +23,7 @@ local A11Y_RESTORE_ARGS = { "call", "--session", "--timeout", "2", "--dest", "or
 function M.restore()
 	local ShellRunner = require("core.process.adapters.shell_runner")
 	if not ShellRunner.has_command("gdbus", true) then return false, "gdbus is not installed" end
-	local words = { "gdbus" }
+	local words = { require("core.process.engine.system_commands").path("gdbus") }
 	for _, argument in ipairs(A11Y_RESTORE_ARGS) do words[#words + 1] = ShellRunner.quote(argument) end
 	if ShellRunner.run(table.concat(words, " ") .. " >/dev/null 2>&1") ~= true then
 		return false, "the accessibility bus refused the change"

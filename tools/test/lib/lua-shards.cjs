@@ -84,6 +84,20 @@ function wslPath(file) {
 }
 
 /**
+ * Lists the modules of the Linux manifest, in its order. A base checked out
+ * before the meta modules had a file of their own holds them all in the first.
+ * @param {string} driverRoot Driver folder of the checkout under test.
+ * @returns {string[]}
+ */
+function linuxManifest(driverRoot) {
+	return ['test_manifest.lua', 'test_manifest_meta.lua']
+		.map((name) => path.join(driverRoot, 'tests', name))
+		.filter((file) => path.basename(file) === 'test_manifest.lua' || fs.existsSync(file))
+		.flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/^\s*"(tests\.[^"]+)"/gm)])
+		.map((match) => match[1]);
+}
+
+/**
  * Puts files in the order their runner executes them: the Linux runner follows
  * its manifest, the macOS runner the sorted paths.
  * @param {string} driver macos or linux.
@@ -94,10 +108,7 @@ function wslPath(file) {
 function suiteOrder(driver, driverRoot, files) {
 	const sorted = [...files].sort();
 	if (driver !== 'linux') return sorted;
-	const manifest = fs.readFileSync(path.join(driverRoot, 'tests', 'test_manifest.lua'), 'utf8');
-	const place = new Map(
-		[...manifest.matchAll(/^\s*"(tests\.[^"]+)"/gm)].map((match, index) => [match[1], index])
-	);
+	const place = new Map(linuxManifest(driverRoot).map((name, index) => [name, index]));
 	// The runner refuses a file its manifest lacks; it goes last until then.
 	const placeOf = (file) => place.get(moduleOf(file)) ?? place.size;
 	return sorted.sort((a, b) => placeOf(a) - placeOf(b));
@@ -288,6 +299,7 @@ async function runLuaShards({
 
 module.exports = {
 	TIMING_PREFIX,
+	linuxManifest,
 	luaRuntime,
 	moduleOf,
 	planShards,

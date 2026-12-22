@@ -261,6 +261,8 @@ OutputHostResolve(RequireTitle := false) {
 		Hwnd, Pid, Candidate["Exe"], Candidate["Class"], Title, TitleTimedOut)
 }
 
+#Include %A_LineFile%\..\..\expander\insertion_policy.ahk
+
 ; Whether the application of an output-host receipt must receive a text by
 ; paste. Windows 11's Notepad loses characters typed as text in one burst and
 ; types the last one in their place: a 32-character prediction came out as its
@@ -275,7 +277,7 @@ OutputHostResolve(RequireTitle := false) {
 OutputHostTakesTextByPaste(Host) {
 	if !(Host is Map) || !Host.Get("Valid", false)
 		return false
-	return StrLower(Host.Get("Exe", "")) = "notepad.exe"
+	return InsertionPolicyRule(Host.Get("Exe", ""))["id"] == "notepad"
 }
 
 OutputHostResolverPrimeForTest(Exe, ClassName := "fixture") {
@@ -526,7 +528,10 @@ _SendInstantTargetCurrent(Target) {
 		&& (!Target.Has("admission") || (HasMethod(Target["admission"], "Call") && Target["admission"].Call()))
 }
 
-SendInstant(Text, Prefix := "", ExpectedTarget := unset) {
+; @param TypesWhenRefused {Boolean} False returns false, with nothing sent, when the
+;        clipboard is busy or holds an image: a caller whose line breaks must not
+;        press Enter types them itself.
+SendInstant(Text, Prefix := "", ExpectedTarget := unset, TypesWhenRefused := true) {
 	; A deferred caller may narrow output to a target captured before its work.
 	; Never replace that older receipt with whatever became foreground later.
 	if IsSet(ExpectedTarget) && !_SendInstantTargetCurrent(ExpectedTarget)
@@ -558,6 +563,8 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset) {
 	; with the InputHook, which processes SendEvent characters as physical input.
 	OwnerToken := CB_TryBeginPasteTransaction("hotstring_send_instant")
 	if !OwnerToken {
+		if !TypesWhenRefused
+			return false
 		try LoggerDebug("Hotstrings", "SendInstant: a restore is still in flight; routing through the clipboard-free path.")
 		try {
 			SendCritical := Critical("On")
@@ -584,6 +591,8 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset) {
 	; reentrancy branch above already accepts.
 	if (CB_IsBusy() or CB_HasImage()) {
 		CB_EndOwnedTransaction(OwnerToken)
+		if !TypesWhenRefused
+			return false
 		try LoggerDebug("Hotstrings", "SendInstant: clipboard is contended or holds a bitmap; routing through the clipboard-free path.")
 		try {
 			SendCritical := Critical("On")

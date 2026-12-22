@@ -165,6 +165,12 @@ const ALLOWLIST = [
 			'hotstring preview tooltip surfaces (content and border), revealed topmost, never activated'
 	},
 	{
+		file: 'windows/core/ui/adapters/tooltip_renderer.ahk',
+		kinds: { 'win.topmost': 3 },
+		reason:
+			'moves the hotstring preview, already topmost, with its caret in one call; never activates it'
+	},
+	{
 		file: 'windows/core/ui/ui/tooltip/llm.ahk',
 		kinds: { 'win.alwaysOnTop': 1 },
 		reason: 'LLM prediction panel, click-through and never activated'

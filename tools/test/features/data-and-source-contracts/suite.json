@@ -410,7 +410,8 @@
 			"name": "format_toml CLI behavioral test (bare invocation exits 1 = usage; --preview sorts sections/keys + styles headers, file untouched)",
 			"cmd": "node",
 			"args": ["tools/test/test-format-toml-importable.cjs"],
-			"repro": "node tools/test/test-format-toml-importable.cjs"
+			"repro": "node tools/test/test-format-toml-importable.cjs",
+			"exclusive": true
 		},
 		{
 			"id": "js-0405",
@@ -556,6 +557,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test-drift-guard-isolation-skips-directory-links.cjs"],
 			"repro": "node tools/test/test-drift-guard-isolation-skips-directory-links.cjs",
+			"exclusive": true,
 			"requires": ["symlink"]
 		},
 		{
@@ -1327,21 +1329,21 @@
 			"repro": "npm run test:site-content"
 		},
 		{
-			"id": "site-content-catalog",
-			"ordinal": 865,
-			"name": "every comparison fact of the website catalogue names its source and date, nulls carry a note, and each positioning note names a known product",
-			"cmd": "node",
-			"args": ["tools/test/test-site-content-catalog.cjs"],
-			"repro": "npm run test:site-content-catalog"
-		},
-		{
 			"id": "markdown-links",
 			"always": true,
-			"ordinal": 867,
+			"ordinal": 866,
 			"name": "every intra-repository Markdown link names a tracked path",
 			"cmd": "node",
 			"args": ["tools/test/test-markdown-links.cjs"],
 			"repro": "npm run test:markdown-links"
+		},
+		{
+			"id": "insertion-policy-single-source",
+			"ordinal": 867,
+			"name": "insertion policy: one list decides where an expansion is typed, paced or pasted on the three drivers",
+			"cmd": "node",
+			"args": ["tools/test/test-insertion-policy-single-source.cjs"],
+			"repro": "npm run test:insertion-policy-single-source"
 		}
 	]
 }

@@ -156,7 +156,7 @@ function checkHtmlcsBaseline() {
 			path.join(__dirname, 'browser', 'app-windows-accessibility.playwright.cjs'),
 			'utf8'
 		),
-		/htmlcs\.scanHtmlcs\(page, htmlcsSource\)/,
+		/htmlcs\.scanHtmlcs\(page, sources\.htmlcs\)/,
 		'The app windows scan runs HTML_CodeSniffer in each state'
 	);
 	assert.match(

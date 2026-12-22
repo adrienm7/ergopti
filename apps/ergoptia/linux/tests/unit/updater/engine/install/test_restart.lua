@@ -165,11 +165,22 @@ helpers.describe("updater restart: starting the installed version", function()
 
 	helpers.it("(quit-wins-over-reload) a relay command checks the cancellation marker after the wait", function()
 		local command = Restarter.relay_command(4242, "/home/u/launcher", {}, "/run/user/1/ergopti/relay-cancel-4242", "1337")
-		local wait, check, launch = command:find(helpers.program("sleep") .. " 0.2; done;", 1, true), command:find("relay-cancel-4242", 1, true), command:find("exec ", 1, true)
+		local wait, check, launch = command:find(helpers.program("sleep") .. " " .. Restarter.RELAY_POLL_SECONDS .. "; done;", 1, true), command:find("relay-cancel-4242", 1, true), command:find("exec ", 1, true)
 		helpers.assert_true(wait and check and launch and wait < check and check < launch,
 			"the marker is read after the old daemon exited and before the launcher starts")
 		helpers.assert_nil(Restarter.relay_command(4242, "/home/u/launcher", {}, nil, "1337"):find("relay-cancel", 1, true),
 			"without a marker the relay command is unchanged")
+	end)
+
+	helpers.it("(reload-relay-latency) every wait of the relay adds at most a few hundredths of a second to a reload", function()
+		local command = Restarter.relay_command(4242, "/home/u/launcher", {}, nil, "1337")
+		local waits = 0
+		for seconds in command:gmatch(helpers.program("sleep"):gsub("%p", "%%%0") .. " (%S-)[;%s]") do
+			waits = waits + 1
+			helpers.assert_true(seconds:match("^0%.%d+$") ~= nil, "a shell number, whatever the locale: " .. seconds)
+			helpers.assert_true(tonumber(seconds) <= 0.05, "nothing serves the keyboard meanwhile: " .. seconds)
+		end
+		helpers.assert_eq(waits, 3)
 	end)
 
 	helpers.it("(quit-wins-over-reload) a relay whose marker exists does not start the launcher", function()

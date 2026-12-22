@@ -171,6 +171,20 @@ TooltipRWindowPlace(Hwnd, X, Y, W, H, Flags) {
 		"Int", W, "Int", H, "UInt", Flags, "Int") != 0
 }
 
+; Moves a visible window to the top of the always-on-top band in one call,
+; without activating or resizing it.
+; @param Hwnd {Integer} The window.
+; @param X {Integer} Physical screen X.
+; @param Y {Integer} Physical screen Y.
+; @returns {Boolean} Whether Windows applied the placement (A_LastError otherwise).
+TooltipRWindowMoveOnTop(Hwnd, X, Y) {
+	static HWND_TOPMOST := -1
+	; SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW, as the reveal places a window.
+	static MOVE_ON_TOP := 0x0001 | 0x0010 | 0x0040
+	return DllCall("User32\SetWindowPos", "Ptr", Hwnd, "Ptr", HWND_TOPMOST, "Int", X, "Int", Y,
+		"Int", 0, "Int", 0, "UInt", MOVE_ON_TOP, "Int") != 0
+}
+
 ; Invalidates, erases and repaints the window and its children now.
 ; @param Hwnd {Integer} The window.
 TooltipRWindowRedrawNow(Hwnd) {

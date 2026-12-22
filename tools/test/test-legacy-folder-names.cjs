@@ -200,7 +200,10 @@ function divergentSpellings() {
 	];
 }
 
-const EVERY_NAME = /ergopti/i;
+// Every former and current name, from the manifest: a word typed here would miss
+// the renamed application's own name (the product rename drill).
+const NAMES = [...FORMER, data.app.linux_folder_name, data.app.folder_name];
+const EVERY_NAME = new RegExp([...new Set(NAMES)].map(escape).join('|'), 'i');
 /** Every line of a text that spells an old or a divergent folder. */
 function findings(text, rows) {
 	const out = [];
@@ -217,12 +220,10 @@ function findings(text, rows) {
 }
 
 const rows = oldSpellings();
-// Every old and current name holds this word, so a line without it spells none.
+// Every row looks for one of the names, so a line without any spells none.
 assert.ok(
-	[...FORMER, ...FORMER_XDG, data.app.linux_folder_name, data.app.folder_name].every((name) =>
-		EVERY_NAME.test(name)
-	) && rows.every((row) => EVERY_NAME.test(row.pattern.source.replace(/\[(\w)\w\]/g, '$1'))),
-	'a folder name without the common word would never be looked for'
+	rows.every((row) => EVERY_NAME.test(row.pattern.source.replace(/\[(\w)\w\]/g, '$1'))),
+	'a row that looks for no known name would never be tried'
 );
 
 // 6. Cannot pass vacuously: every spelling is caught in a planted line, and

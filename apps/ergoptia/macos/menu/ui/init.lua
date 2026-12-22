@@ -1098,10 +1098,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		-- a startup head-start, not a competing source of truth.
 		if type(core_mods.shortcuts_mod.set_wrap_pairs_getter) == "function" then
 			local ok_txt, text_acts_mod = pcall(require, "shortcuts.engine.actions.text")
-			if ok_txt and type(text_acts_mod.build_active_wrap_pairs) == "function" then
-				pcall(core_mods.shortcuts_mod.set_wrap_pairs_getter, function()
+			if ok_txt and type(text_acts_mod.active_wrap_pairs_for) == "function" then
+				pcall(core_mods.shortcuts_mod.set_wrap_pairs_getter, function(typed)
 					local wrap = WrapMutation.view(state)
-					return text_acts_mod.build_active_wrap_pairs(
+					return text_acts_mod.active_wrap_pairs_for(typed,
 						wrap.wrap_symbol_states  or {},
 						wrap.custom_wrap_symbols or {}
 					)

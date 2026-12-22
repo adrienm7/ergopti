@@ -55,6 +55,9 @@ local Perf = require("core.logger.engine.perf_counters")
 
 local LOG = "tray.adapters.appindicator"
 
+-- The event loop's short wait, the cadence GLib timers have while it is busy.
+local SHORT_WAIT_MS = require("core.timing.engine.timings").ms("adapters", "idle_wait_ms")
+
 
 
 
@@ -911,15 +914,23 @@ local function bind_glib_wait(lib)
 	return true
 end
 
+--- How soon GLib asks to be pumped, floored to the event loop's short wait: a
+--- source that is always ready would otherwise turn the wait into a spin.
+--- @param timeout_ms integer What g_main_context_query answered, -1 for never.
+--- @return integer limit_ms Negative for never.
+function M.glib_limit_ms(timeout_ms)
+	return timeout_ms >= 0 and math.max(timeout_ms, SHORT_WAIT_MS) or timeout_ms
+end
+
 --- Opens the GLib half of one idle wait: acquires the default main context,
 --- prepares it and queries its descriptors, so the daemon's poll also wakes on
 --- a D-Bus request (the panel opening a submenu) or a window event instead of
 --- sleeping out its timeout first. Nothing is dispatched here: the next idle
---- tick's pump() does that, outside the input reader. GLib's own timeout is
---- not adopted, so a source that is always ready cannot turn the wait into a
---- spin; GLib timers keep the idle tick's cadence, as before.
+--- tick's pump() does that, outside the input reader. GLib's own timeout only
+--- shortens a long wait (glib_limit_ms).
 --- @return cdata|nil fds ErgoptiGPollFD records, nil when this tick has none.
 --- @return integer count
+--- @return integer|nil limit_ms When GLib's next timer is due; negative for never.
 local function glib_wait_begin()
 	local lib = bind()
 	if not lib or not _indicator or not bind_glib_wait(lib) then return nil, 0 end
@@ -937,7 +948,7 @@ local function glib_wait_begin()
 			_glib_wait.capacity)
 	end
 	_glib_wait.count = count
-	return _glib_wait.fds, count
+	return _glib_wait.fds, count, M.glib_limit_ms(tonumber(_glib_wait.timeout[0]))
 end
 
 --- Closes the GLib half of the wait: hands GLib the descriptors' readiness

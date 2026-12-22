@@ -1496,7 +1496,8 @@ var HOTSTRING_TEMPLATE = (function () {
 				if (name === 'key') {
 					const text = chordText(node.chord, env.os);
 					for (let count = 0; count < node.chord.count; count++) push({ key: text });
-				} else if (name === 'enter' || name === 'tab') push({ key: name });
+				} else if (name === 'enter') push({ key: name, line_break: true });
+				else if (name === 'tab') push({ key: name });
 				else if (name === 'space') emitText(' ');
 				else if (name === 'type') emitText(node.text);
 				else if (name === 'paste') push({ paste: node.text });

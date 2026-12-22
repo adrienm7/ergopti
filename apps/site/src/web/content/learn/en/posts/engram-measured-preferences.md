@@ -29,9 +29,9 @@ pages:
   - lab-compare
   - lab-optimise
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Engram: a layout from measured preferences'
-  - path: docs/research/layouts/engram.md
+  - path: packages/layout/layouts/docs/research/engram.md
     text: 'Engram is one of the few layouts with an open, documented pipeline from raw'
 sources:
   - title: Engram README (current family and version history)

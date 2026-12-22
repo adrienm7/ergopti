@@ -15,6 +15,40 @@
 			"better": [],
 			"taken": [],
 			"differences": []
+		},
+		{
+			"id": "carpalx",
+			"product": {
+				"name": "Carpalx",
+				"url": "https://mk.bcgsc.ca/carpalx/",
+				"version": "Carpalx 0.12",
+				"version_source": "https://mk.bcgsc.ca/carpalx/?download_carpalx",
+				"vendor": "Martin Krzywinski",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "source-available",
+				"price": "free",
+				"source": "https://mk.bcgsc.ca/carpalx/",
+				"references": [
+					{
+						"label": "Download and requirements",
+						"url": "https://mk.bcgsc.ca/carpalx/?download_carpalx",
+						"why": "Perl requirements and layout files"
+					}
+				],
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "generate",
+					"support": "yes",
+					"fact": "Command-line Perl optimizer built on a typing effort model; it has no interface.",
+					"source": "https://mk.bcgsc.ca/carpalx/?download_carpalx"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [],
+			"notes": "Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015."
 		}
 	]
 }

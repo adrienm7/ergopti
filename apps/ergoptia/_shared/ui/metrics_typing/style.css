@@ -635,8 +635,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
    outside the block bounds without being clipped. The table-wrap below
    handles its own overflow independently. */
 .expanded-kpi-block {
-	background: var(--panel-bg);
-	border: 0.0625rem solid var(--border);
+	background: var(--card-background, var(--panel-bg));
+	border: 0.0625rem solid var(--card-border, var(--border));
 	border-radius: 0.75rem;
 	box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.04);
 	display: flex;
@@ -700,6 +700,61 @@ input[type='date']::-webkit-datetime-edit-year-field {
 .expanded-kpi-block.card-roi h2,
 .expanded-kpi-block.card-roi .stat-value {
 	color: var(--ekpi-roi-ink);
+}
+
+/* The hotstring habit card. The page's older rules have no layer, and a rule in
+   a layer never beats them: the card hands .expanded-kpi-block its colours and
+   styles only its own classes. */
+@layer hs-habit {
+	.card-hs-habit {
+		--card-background: color-mix(in srgb, var(--kpi-hs-color), transparent 92%);
+		--card-border: var(--hs-border);
+	}
+
+	.card-hs-habit h2,
+	.card-hs-habit .stat-value {
+		color: var(--kpi-hs-ink);
+	}
+
+	.hs-rankings {
+		display: grid;
+		gap: 1rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	}
+
+	.hs-rankings[hidden] {
+		display: none;
+	}
+
+	.hs-ranking {
+		border-collapse: collapse;
+		font-size: 0.8125rem;
+		width: 100%;
+	}
+
+	.hs-ranking td {
+		border-bottom: thin solid var(--border);
+		padding: 0.4em 0.7em;
+		text-align: start;
+	}
+
+	.hs-ranking th {
+		text-align: start;
+		white-space: nowrap;
+	}
+
+	.hs-ranking td[role='rowheader'] {
+		font-weight: 600;
+	}
+
+	.hs-ranking tr:last-child > * {
+		border-bottom: none;
+	}
+
+	.hs-ranking .num {
+		font-variant-numeric: tabular-nums;
+		text-align: end;
+	}
 }
 
 .expanded-kpi-block.card-lexical {
@@ -1045,6 +1100,21 @@ input[type='date']::-webkit-datetime-edit-year-field {
    (main.js sets the class). */
 .table-container.table-container-scrolls {
 	overflow-x: auto;
+}
+
+/* « Show more » under a table drawn a batch of rows at a time */
+@layer components {
+	.table-more {
+		background: transparent;
+		border: 0;
+		border-top: thin solid var(--border);
+		color: var(--text);
+		cursor: pointer;
+		font: inherit;
+		min-height: 2.75rem;
+		padding: 0.5em;
+		width: 100%;
+	}
 }
 
 /* The selected period's read state (MET-06): empty and flat until it says something */

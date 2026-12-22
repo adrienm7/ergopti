@@ -13,6 +13,8 @@
  * 3. ?layout=bepo selects bépo, which types its own characters; a ?layout=
  *    the library lacks is refused in words and Ergopti is typed.
  * 4. The former page's #input-text anchor lands in the text area.
+ * 5. As the site publishes it, the library loads on demand (library-on-demand.cjs)
+ *    and the editor reads its default ranking (library-ranking.cjs).
  * Page errors and requests outside the loopback origin fail the gate.
  * ==============================================================================
  */
@@ -24,6 +26,9 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { exercisePartialDrawing } = require('./keyviz-partial-drawing.cjs');
+const { exerciseLibraryOnDemand } = require('./library-on-demand.cjs');
+const { exerciseLibraryRanking } = require('./library-ranking.cjs');
 const { shared } = require('../../lib/paths.cjs');
 
 const TYPES = {
@@ -172,6 +177,17 @@ async function main() {
 	const origin = `http://127.0.0.1:${server.address().port}`;
 	const browser = await chromium.launch();
 	try {
+		const { page, errors, context } = await open(browser, origin, '?lang=en');
+		await exercisePartialDrawing(page);
+		assert.deepEqual(errors, [], 'page errors');
+		await context.close();
+		console.log('ok - the board draws again only the keys that changed');
+		await exerciseLibraryOnDemand(browser, origin);
+		console.log('ok - on the site, a layout is loaded when it is chosen, or said not to be');
+		await exerciseLibraryRanking(browser, origin);
+		console.log(
+			'ok - on the site, the editor reads its default ranking and shows the same analysis'
+		);
 		await ergopti(browser, origin);
 		console.log('ok - Ergopti types, dead keys and AltGr included');
 		await chosen(browser, origin);

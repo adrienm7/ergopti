@@ -72,7 +72,7 @@ Shell.exec_checked = function(command)
 	-- The bounding timeout is named by its trusted path (decision-absolute-command-paths).
 	local timeout = SystemCommands.path("timeout")
 	assert(command:sub(1, #timeout + 1) == timeout .. " "
-		and command:sub(#timeout + 2):match("^%d+ gsettings get org%.gnome%.system%.proxy "))
+		and command:sub(#timeout + 2):match("^%d+ /%S+/gsettings get org%.gnome%.system%.proxy "))
 	if command:find("autoconfig-url", 1, true) then return true, pac_output .. "\n" end
 	assert(command:find(" mode", 1, true))
 	return true, printed("auto") .. "\n"

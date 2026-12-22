@@ -1,18 +1,29 @@
 ﻿; tests/meta/hotstrings/engine/engine/test_hse_endchar_index_bound.ahk
 #Requires AutoHotkey v2.0
 
+; The matcher's source, read once for the guards of this file.
+_HSE_EndMatchBody() {
+	static Body := _DriverFuncBody("HSE_FindMatchAtEnd")
+	return Body
+}
+
 Test_HSE_EndCharMatchUsesBoundedFullTriggerIndex() {
-	MatchBody := _DriverFuncBody("HSE_FindMatchAtEnd")
+	MatchBody := _HSE_EndMatchBody()
 	Engine := _DriverDirsConcat("hotstrings/engine/catalogue", "hotstrings/engine/matcher")
 	; _DriverFuncBody returns "" for an unknown name, which would make the
 	; ABSENCE assertion below pass against a driver that no longer has this
 	; function at all — a guard that cannot fail is worse than none.
 	Assert(MatchBody != "", "HSE_FindMatchAtEnd() must exist in the driver source for this guard to mean anything")
-	Assert(InStr(MatchBody, "HSE_EndByTriggerCI.Has") > 0 and InStr(MatchBody, "HSE_EndByTriggerCS.Has") > 0,
-		"end-char matching must probe full-trigger maps")
-	Assert(RegExMatch(MatchBody,
-		"Min\(\s*StrLen\(EffBody\)\s*,\s*HSE_MaxEndTriggerLen(?:\s*,\s*HSE_MAX_BUFFER_LEN)?\s*\)") > 0,
-		"end-char probes must be bounded by maximum trigger length, not corpus size")
+	ProbeBody := _DriverFuncBody("_HSE_ConsiderEndTriggers")
+	Assert(ProbeBody != "", "_HSE_ConsiderEndTriggers() must exist in the driver source")
+	for Name in ["HSE_EndByTriggerCI", "HSE_EndByTriggerCS"]
+		Assert(InStr(MatchBody, "_HSE_TriggerLengthsAt(" . Name . ",") > 0
+			and InStr(MatchBody, "_HSE_ConsiderEndTriggers(" . Name . ",") > 0,
+			"end-char matching must probe the full-trigger map " . Name)
+	Assert(InStr(ProbeBody, "for Length in Lengths") > 0 and InStr(ProbeBody, "Index.Has(") > 0
+		and InStr(ProbeBody, "Length <= MaxSuffix") > 0
+		and RegExMatch(MatchBody, "MaxSuffix\s*:=\s*Min\(\s*StrLen\(EffBody\)\s*,\s*HSE_MAX_BUFFER_LEN\s*\)") > 0,
+		"end-char probes must be bounded by the lengths that can end there, not corpus size")
 	; _HSE_BucketsFor was deleted, so asserting its ABSENCE could never fail
 	; again — the guard outlived the thing it guarded. What actually matters is
 	; the invariant that helper stood for: end-char matching must not WALK the
@@ -24,7 +35,7 @@ Test_HSE_EndCharMatchUsesBoundedFullTriggerIndex() {
 	; absent would fail against correct code. Other functions in this file build
 	; and prune that registry by index, which is legitimate — only walking a
 	; bucket from the per-keystroke match path is the defect.
-	Assert(RegExMatch(MatchBody, "for\s+[^\r\n]*\s+in\s+HSE_RegistryByLastChar") == 0,
+	Assert(RegExMatch(MatchBody . ProbeBody, "for\s+[^\r\n]*\s+in\s+HSE_RegistryByLastChar") == 0,
 		"end-char matching must not iterate a same-tail registry bucket — that is the unbounded per-keystroke scan the bounded full-trigger index exists to avoid")
 	Assert(InStr(Engine, "global HSE_EndByTriggerCI := Map()") > 0
 		and InStr(Engine, "_HSE_RebuildEndTriggerIndex()") > 0,
@@ -51,12 +62,12 @@ _HSE_AssertBodySliceDeferredToTerminators(MatchBody) {
 	AssertEqual(1, SliceCount, "the function must not copy the trigger body again outside the terminator guard")
 }
 Test_HSE_BodySliceIsDeferredToTerminators() {
-	_HSE_AssertBodySliceDeferredToTerminators(_DriverFuncBody("HSE_FindMatchAtEnd"))
+	_HSE_AssertBodySliceDeferredToTerminators(_HSE_EndMatchBody())
 }
 Test("HSE: the trigger-body slice is only derived on terminators (perf-2026-07-21)", Test_HSE_BodySliceIsDeferredToTerminators)
 
 Test_HSE_BodySliceGuardRejectsMalformedSources() {
-	Body := _DriverFuncBody("HSE_FindMatchAtEnd")
+	Body := _HSE_EndMatchBody()
 	_HSE_AssertBodySliceDeferredToTerminators(Body)
 	Slice := "BodyBuf := SubStr(HSE_Buffer, 1, BufLen - StrLen(JustTypedChar))"
 	Assert(InStr(Body, Slice) > 0, "mutations require the actual body-slice statement")

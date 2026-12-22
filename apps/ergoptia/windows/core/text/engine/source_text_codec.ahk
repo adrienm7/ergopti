@@ -8,6 +8,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include ../../ui/adapters/native_text.ahk
 
 /** Decodes captured source bytes with UTF-8/UTF-16LE BOM handling. */
 SourceTextDecodeExact(Bytes) {
@@ -44,8 +45,22 @@ SourceTextDecodeExact(Bytes) {
 	return StrGet(Wide, -Units, "UTF-16")
 }
 
-/** Requires complete native UTF-16 scalars, excluding unsupported NUL. */
+/**
+ * Requires complete native UTF-16 scalars, excluding unsupported NUL.
+ * @param {Buffer|Integer} Bytes The UTF-16 text, or its address.
+ * @param {Integer} Offset Byte position of the first unit.
+ * @param {Integer} Units How many UTF-16 units to check.
+ * @throws {ValueError} On a NUL or an unpaired surrogate.
+ */
 SourceTextRequireUnicodeScalars(Bytes, Offset, Units) {
+	; Valid text, all of it in practice, is proved by two native scans instead of a
+	; script step per character. A refusal, and a range outside its Buffer, go to
+	; the scan below, which names the fault.
+	if Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size) {
+		Address := (Bytes is Integer ? Bytes : Bytes.Ptr) + Offset
+		if NativeTextBoundedLength(Address, Units) == Units && NativeTextIsWellFormedUtf16(Address, Units)
+			return
+	}
 	Index := 0
 	while Index < Units {
 		Code := NumGet(Bytes, Offset + Index * 2, "UShort")

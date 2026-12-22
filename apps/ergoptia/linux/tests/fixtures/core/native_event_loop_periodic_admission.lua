@@ -42,6 +42,9 @@ end
 local function execute(loop, period, milliseconds, idle_only)
 	local foreign = assert(uv.new_timer())
 	local watchdog, idle, periodic = false, 0, 0
+	-- libuv arms a timer from its cached time, taken before the modules loaded:
+	-- on a loaded machine that alone spent the short watchdog.
+	uv.update_time()
 	assert(uv.timer_start(foreign, milliseconds or REFUSAL_WATCHDOG_MS, 0, function()
 		watchdog = true
 		loop.stop()

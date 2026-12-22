@@ -28,9 +28,9 @@ pages:
   - lab-compare
   - lab
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Same-finger skipgrams: the metric that came after SFB'
-  - path: docs/research/layouts/semimak.md
+  - path: packages/layout/layouts/docs/research/semimak.md
     text: Semimak brought same-finger skipgrams and per-finger dexterity weights into
 sources:
   - title: Semimak

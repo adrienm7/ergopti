@@ -31,9 +31,9 @@ pages:
   - ergopti
   - lab-compare
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Magic keys, adaptive keys and combos'
-  - path: docs/research/layouts/hands-down.md
+  - path: packages/layout/layouts/docs/research/hands-down.md
     text: 'Adaptive Keys to fix the remaining SFBs and scissors.'
 sources:
   - title: Hands Down Neu

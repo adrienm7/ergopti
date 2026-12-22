@@ -28,6 +28,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { parse: parseToml } = require('smol-toml');
 const AppDirs = require('./lib/app-dirs.cjs');
 const {
 	benchmarkFixturePaths,
@@ -39,6 +40,7 @@ const {
 	STARTUP_SCRATCH_REMOVAL
 } = require('./lib/ahk-startup-fixture.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const Keystroke = require('../dev/bench-ahk-keystroke.cjs');
 
 const fixture = path.join('C:', 'private', 'fixture');
 const { pathsFile, logDir } = benchmarkFixturePaths(fixture);
@@ -105,3 +107,40 @@ try {
 	fs.rmSync(container, STARTUP_SCRATCH_REMOVAL);
 }
 console.log('[OK] the private startup copy links every tree the driver reads.');
+
+// The keystroke benchmark measures a driver with its features on: a switch the
+// template renames would silently leave it measuring an idle one.
+const template = fs.readFileSync(
+	path.join(
+		repoPaths.REPO_ROOT,
+		repoPaths.rel('ergoptia.windows'),
+		'_generated/config_template.toml'
+	),
+	'utf8'
+);
+const benched = parseToml(Keystroke.benchmarkConfig(template));
+assert.equal(benched.metrics.enabled, true, 'the metrics capture is on');
+assert.ok(
+	Object.values(benched.category_enabled).every((value) => value === true),
+	'every feature category is on'
+);
+const families = Object.values(benched.hotstrings).filter(
+	(group) => group && typeof group === 'object' && !Array.isArray(group)
+);
+const sections = families.flatMap((group) =>
+	Object.values(group).filter(
+		(section) => section && typeof section === 'object' && 'enabled' in section
+	)
+);
+assert.ok(sections.length > 20, 'the template declares the hotstring sections');
+assert.ok(
+	sections.every((section) => section.enabled === true),
+	'every hotstring section is on'
+);
+assert.notEqual(benched.llm.enabled, true, 'the AI stays off: it would start a model server');
+assert.deepEqual(Keystroke.parseArgs([]), { rounds: 4, wine: false });
+assert.deepEqual(Keystroke.parseArgs(['--rounds=2', '--wine']), { rounds: 2, wine: true });
+assert.throws(() => Keystroke.parseArgs(['--rounds=0']), /--rounds/);
+assert.throws(() => Keystroke.parseArgs(['--fast']), /Usage/);
+assert.equal(Keystroke.interpreterPath('/tmp/a b/x', true), 'Z:\\tmp\\a b\\x');
+console.log('[OK] the keystroke benchmark turns on what a keystroke crosses, and only that.');

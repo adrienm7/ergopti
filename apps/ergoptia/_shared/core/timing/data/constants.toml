@@ -292,14 +292,15 @@ val_chord_release_timeout_ms = 5000
 # Windows: the tooltip dequeue poll during a dequeue cycle. AHK: core/ui/ui/tooltip/core.ahk.
 dequeue_poll_ms = 100
 
-# The hotstring preview draws at most once per this window while typing
-# (maintainer decision 2026-12-12). The first keystroke arms one render; later
-# keystrokes fold into it and it draws the latest rows, off the keyboard
-# callback. A throttle, not a trailing debounce: typing never postpones it.
+# The shortest time between two draws of the hotstring preview while typing. The
+# first preview is drawn at once, off the keyboard callback; keystrokes within
+# this window of the last draw fold into one draw of the latest rows at its end
+# (maintainer decision 2026-12-22, _shared/core/ui/engine/tooltip/draw_throttle.lua).
+# A throttle, not a trailing debounce: typing never postpones it.
 # AHK: hotstrings/engine/matcher/inputhook.ahk _PrefixScheduleRender.
 # HS:  ai/engine/bridge.lua PREVIEW_RENDER_THROTTLE_SEC, and the keyDown
 #      dismissal of core/ui/ui/tooltip/hotstring.lua.
-# LX:  core/ui/ui/tooltip/preview.lua RENDER_THROTTLE_SEC.
+# LX:  core/ui/ui/tooltip/preview.lua RENDER_THROTTLE_MS.
 preview_render_throttle_ms = 30
 
 # How long a process keeps the caret source that last located its caret: that
@@ -562,11 +563,18 @@ native_switcher_deadline_ms = 8000
 # HS: gestures/native_app_switcher_action.lua.
 native_switcher_poll_ms = 20
 
-# How often the macOS Trackpad and Dock gesture preferences are read again, so a
-# slot whose macOS gesture was turned on is greyed and held back, and comes back
-# once it is off (one `defaults read` per domain, never on the touch path).
+# How often macOS looks at whether the Trackpad and Dock gesture preferences must
+# be read again, so a slot whose macOS gesture was turned on is greyed and held
+# back, and comes back once it is off (one `defaults read` per domain, never on
+# the touch path). A tick reads them only after System Settings was in front.
 # HS: gestures/conflicts.lua start_watch.
 system_prefs_recheck_ms = 20000
+
+# How often the same preferences are read when System Settings was never in front:
+# a change made from a terminal or by a management profile. Each read starts four
+# programs, so an idle laptop pays for them once per period.
+# HS: gestures/conflicts.lua start_watch.
+system_prefs_idle_recheck_ms = 300000
 
 # Slow health-check cadence once touch frames are flowing normally.
 # HS: gestures/init.lua HEALTH_CHECK_INTERVAL_SEC.
@@ -1037,12 +1045,13 @@ copy_verify_ms = 300
 
 # Period of the watch that repaints the Tap-Holds menu title's status dot when
 # the remap runtime turns ready, waits or fails after the menu was built. It
-# only reads in-memory state, like the AI title's watch (ai_health_watch_ms).
+# only reads in-memory state, like the AI title's watch (ai_health_watch_ms). The
+# title shows inside an open menu only, so two seconds are never seen as late.
 # The tray's shortcut hints follow the same remap state at the same pace: they
 # name the right Option key only while the Karabiner rules are in force.
 # HS: tap_hold/ui/menu_tap_holds.lua, menu/ui/builder/shortcut_hint.lua
 # (menu/ui/title_status.lua).
-title_status_watch_ms = 1000
+title_status_watch_ms = 2000
 
 # On a layout whose AltGr adds a fake LCtrl (AZERTY, bepo), Windows sends that
 # LCtrl in the same instant as the AltGr press and its Up just before AltGr's.
@@ -1141,11 +1150,26 @@ ax_walk_max_depth = 8
 atspi_browser_walk_max_depth = 14
 atspi_browser_walk_max_nodes = 6000
 
+# The reminder of a text typed by hand although a hotstring produces it
+# (hotstrings.reminder_mode). A trigger that saves fewer characters is not
+# worth a bubble: one character is what a typo correction saves. Once reminded,
+# or once its erase is undone, a trigger stays silent for the pause. The bubble
+# stays long enough to be read while the typing goes on.
+# HS: hotstrings/engine/expander/reminder.lua. LX: hotstrings/engine/expander/reminder.lua.
+# AHK: hotstrings/engine/expander/opportunity.ahk.
+reminder_min_saved_chars = 2
+reminder_trigger_pause_ms = 300000
+reminder_display_ms = 4000
+# Closing marks (« ." », « ?) ») allowed between the text and the white space, and
+# how much of a long text the bubble shows: its beginning is enough.
+reminder_max_closing_marks = 4
+reminder_notice_max_chars = 40
+
 # Period of the watch that repaints the Hotstrings menu title's red dot when a
 # typing event tap stays disabled, or recovers, after the menu was built. It
 # only reads in-memory state, like the Tap-Holds title's watch.
 # HS: menu/ui/builder/builder.lua (hotstrings/ui/menu/status.lua).
-title_status_watch_ms = 1000
+title_status_watch_ms = 2000
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -1346,6 +1370,11 @@ webkit_warmup_delay_ms = 2000
 # this build uses, kept off the boot critical path.
 # HS: init.lua post-boot unused-keys warning.
 unused_keys_warning_delay_ms = 3000
+
+# macOS: delay before the one log line that names the hotstrings the loaded sources
+# resolve against each other, apart from the other post-boot work.
+# HS: init.lua post-boot collision report.
+collision_report_delay_ms = 4000
 
 # macOS: how often the script-control event tap is checked and re-enabled. A tap
 # stalled past the system timeout is disabled silently and strands the un-pause
@@ -1705,6 +1734,13 @@ repeat_window_ms = 600000
 # AHK: logger.ahk LOGGER_REPEAT_CAPACITY. Shared core: REPEAT_CAPACITY.
 repeat_streak_capacity = 64
 
+# How often macOS looks for a repeat streak whose window ended, to log its summary
+# although no line of the streak comes any more. A small share of
+# repeat_window_ms: the summary may wait that long, and an idle Mac wakes up
+# twice a minute for it. The other drivers close their streaks on the drain below.
+# HS: core/logger/engine/logger.lua enable_repeat_collapsing.
+repeat_sweep_ms = 30000
+
 # Interval at which the queued-write drain appends pending lines in one call.
 # AHK: logger.ahk LOGGER_FLUSH_INTERVAL_MS.
 flush_interval_ms = 500
@@ -1823,6 +1859,27 @@ prediction_display_ms = 2000
 # ──────────────────────────────────────────────────────────────────────
 
 [adapters]
+
+# Linux: the longest the event loop sleeps between two looks while the user is
+# there. Input, sockets and desktop events end the sleep at once: this bounds
+# only what no descriptor announces, at a rate above 120 Hz.
+# LX: core/events/loop.lua, tray/adapters/appindicator.lua.
+idle_wait_ms = 8
+
+# Linux: once no keyboard, mouse or touchpad event has come for
+# idle_quiet_after_ms, the loop sleeps up to idle_quiet_wait_ms instead: at 8 ms
+# an idle machine woke 125 times a second. Longer than every window a key leaves
+# open on the loop (tap-holds, one-shot Shift). The wait is the periodic tick's
+# interval, and always ends at the next timer or event.
+# LX: core/events/loop.lua, whose idle_wait.lua applies them.
+idle_quiet_after_ms = 5000
+idle_quiet_wait_ms = 250
+
+# Linux: how long the login-startup helper (bash, systemctl) may take to answer
+# the menu in the background. A session bus that never answers then reads as an
+# unknown state, logged once. LX: onboarding/ui/menu_start_at_login.lua.
+start_at_login_status_timeout_ms = 10000
+
 # macOS: the longest release tag an update command carries (« v », a digit,
 # then URL-safe characters), a count of characters, not a duration.
 # HS: updater/adapters/update_launcher.lua. Swift: UpdaterCommandRouter.isReleaseTag

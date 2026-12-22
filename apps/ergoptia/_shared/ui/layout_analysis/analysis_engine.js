@@ -3007,6 +3007,8 @@ var LAYOUT_ANALYSIS = (function () {
 		for (const event of KEY_EVENTS) grouped[event] = opts.keyGroups === true || event === 'sfb';
 		const count = (event, id, n) => groups[event].set(id, (groups[event].get(id) || 0) + n);
 		const blame = {
+			perKey,
+			grouped,
 			pair(event, n, a, b) {
 				perKey[event][a] += n;
 				perKey[event][b] += n;
@@ -3208,6 +3210,13 @@ var LAYOUT_ANALYSIS = (function () {
 	// Its first two keys, its last two keys, are fingers of one hand (hand_run).
 	const TRIPLE_RUN_LEAD = 32;
 	const TRIPLE_RUN_TAIL = 64;
+	// How many values these bits make.
+	const TRIPLE_KINDS = 128;
+	// The events each class of trigram blames on its three keys, by class.
+	const BLAMED_TRIPLES = Array.from({ length: TRIPLE_CLASS + 1 }, () => []);
+	BLAMED_TRIPLES[TRIPLE_REDIRECT] = ['redirect'];
+	BLAMED_TRIPLES[TRIPLE_REDIRECT_BAD] = ['redirect', 'redirect_bad'];
+	BLAMED_TRIPLES[TRIPLE_ALTERNATION] = ['alternation'];
 	const tripleKindCache = new WeakMap();
 
 	/**
@@ -3425,8 +3434,10 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @param {object} c - From streamCounts().
 	 * @param {Float64Array} keyCount - Presses per key, modifiers included.
 	 * @param {object} unsupportedChars - Character → count, filled.
-	 * @param {{pair: function, triple: function}|null} blame - Receives each bad
-	 *   event's keys (the heatmap), or null.
+	 * @param {{pair: function, triple: function, perKey: object, grouped:
+	 *   object}|null} blame - Receives each bad event's keys (the heatmap), or
+	 *   null: perKey holds each event's count per key, grouped whether an
+	 *   event's key groups are counted too.
 	 * @returns {object} The visitor.
 	 */
 	function streamVisitor(board, c, keyCount, unsupportedChars, blame) {
@@ -3438,6 +3449,26 @@ var LAYOUT_ANALYSIS = (function () {
 		const blame3 = blame ? blame.triple : () => {};
 		const sfbGrades = GRADE_COUNTERS.sfb;
 		const rowJumpGrades = GRADE_COUNTERS.row_jump;
+		/** A key trigram of a kind, seen n times: its counters, but the skipgram's travel. */
+		const countTriple = (kind, n) => {
+			c.run3 += n;
+			if (kind & TRIPLE_RUN_LEAD) c.run3_lead += n;
+			if (kind & TRIPLE_RUN_TAIL) c.run3_tail += n;
+			if (kind & TRIPLE_RUN_LEAD && kind & TRIPLE_RUN_TAIL) c.run3_all += n;
+			if (kind & TRIPLE_OUT) return;
+			c.trigrams += n;
+			if (kind & TRIPLE_SFS) c.sfs += n;
+			const type = kind & TRIPLE_CLASS;
+			if (type === TRIPLE_SAME_FINGER) c.same_finger_trigram += n;
+			else if (type === TRIPLE_ROLL_IN) c.roll3_in += n;
+			else if (type === TRIPLE_ROLL_OUT) c.roll3_out += n;
+			else if (type === TRIPLE_ALTERNATION) c.alternation += n;
+			else if (type === TRIPLE_ROLL_MIXED) c.roll_mixed += n;
+			else {
+				c.redirect += n;
+				if (type === TRIPLE_REDIRECT_BAD) c.redirect_bad += n;
+			}
+		};
 		/** One SFB: its count, its grade's, its travel and its blame. */
 		const sfb = (k1, k2, n) => {
 			const grade = sfbGrades[sfbRowGrade(board, k1, k2)];
@@ -3536,43 +3567,69 @@ var LAYOUT_ANALYSIS = (function () {
 				const at = (k1 * K + k2) * K + k3;
 				let kind = kinds[at];
 				if (kind === 0) kind = kinds[at] = tripleKind(board, k1, k2, k3);
-				c.run3 += n;
-				if (kind & TRIPLE_RUN_LEAD) c.run3_lead += n;
-				if (kind & TRIPLE_RUN_TAIL) c.run3_tail += n;
-				if (kind & TRIPLE_RUN_LEAD && kind & TRIPLE_RUN_TAIL) c.run3_all += n;
+				countTriple(kind, n);
 				if (kind & TRIPLE_OUT) return;
-				c.trigrams += n;
 				if (kind & TRIPLE_SFS) {
-					c.sfs += n;
 					c.sfs_cost += n * sameFinger[k1 * K + k3];
 					blame2('sfs', n, k1, k3);
 				}
-				switch (kind & TRIPLE_CLASS) {
-					case TRIPLE_SAME_FINGER:
-						c.same_finger_trigram += n;
-						break;
-					case TRIPLE_ROLL_IN:
-						c.roll3_in += n;
-						break;
-					case TRIPLE_ROLL_OUT:
-						c.roll3_out += n;
-						break;
-					case TRIPLE_REDIRECT:
-					case TRIPLE_REDIRECT_BAD:
-						c.redirect += n;
-						blame3('redirect', n, k1, k2, k3);
-						if ((kind & TRIPLE_CLASS) === TRIPLE_REDIRECT_BAD) {
-							c.redirect_bad += n;
-							blame3('redirect_bad', n, k1, k2, k3);
+				const events = BLAMED_TRIPLES[kind & TRIPLE_CLASS];
+				for (let e = 0; e < events.length; e++) blame3(events[e], n, k1, k2, k3);
+			},
+			/**
+			 * Every triple of a table whose counts are whole (walkRest), without a
+			 * call per key trigram: each count is added to its kind, the kinds to
+			 * the counters at the end. Sums of exact integers, in any order; the
+			 * skipgrams' travel (mm) is added in the order they first come.
+			 * Returns false, nothing counted, when each trigram is needed (grouped).
+			 */
+			triples(t, tri, { first, last, single }, { slot, ids, sums }) {
+				if (blame !== null && blame.grouped.redirect) return false;
+				const { triA, triB, triC, triN } = t;
+				const byKind = new Float64Array(TRIPLE_KINDS);
+				let skips = 0;
+				for (let j = 0; j < tri.length; j++) {
+					const i = tri[j];
+					const b = triB[i];
+					if (single[b] === 0) continue;
+					const k1 = last[triA[i]];
+					const k3 = first[triC[i]];
+					if (k1 < 0 || k3 < 0) continue;
+					const k2 = first[b];
+					const n = triN[i];
+					const at = (k1 * K + k2) * K + k3;
+					let kind = kinds[at];
+					if (kind === 0) kind = kinds[at] = tripleKind(board, k1, k2, k3);
+					byKind[kind] += n;
+					if (kind & TRIPLE_OUT) continue;
+					const events = BLAMED_TRIPLES[kind & TRIPLE_CLASS];
+					for (let e = 0; blame && e < events.length; e++) {
+						const perKey = blame.perKey[events[e]];
+						perKey[k1] += n;
+						perKey[k2] += n;
+						perKey[k3] += n;
+					}
+					if (kind & TRIPLE_SFS) {
+						let place = slot[at];
+						if (place === 0) {
+							place = slot[at] = ++skips;
+							ids[place] = at;
+							sums[place] = 0;
 						}
-						break;
-					case TRIPLE_ALTERNATION:
-						c.alternation += n;
-						blame3('alternation', n, k1, k2, k3);
-						break;
-					default:
-						c.roll_mixed += n;
+						sums[place] += n;
+					}
 				}
+				for (let place = 1; place <= skips; place++) {
+					const at = ids[place];
+					slot[at] = 0;
+					const k3 = at % K;
+					const k1 = (at / (K * K)) | 0;
+					c.sfs_cost += sums[place] * sameFinger[k1 * K + k3];
+					blame2('sfs', sums[place], k1, k3);
+				}
+				for (let kind = 0; kind < TRIPLE_KINDS; kind++)
+					if (byKind[kind] !== 0) countTriple(kind, byKind[kind]);
+				return true;
 			}
 		};
 	}
@@ -3949,17 +4006,17 @@ var LAYOUT_ANALYSIS = (function () {
 			}
 			flush();
 			// walkTriple: the key trigram across a one-key middle.
-			const { triA, triB, triC, triN } = t;
-			for (let j = 0; j < tri.length; j++) {
-				const i = tri[j];
-				const b = triB[i];
-				if (single[b] === 0) continue;
-				const a = triA[i];
-				const d = triC[i];
-				if (first[a] < 0 || first[d] < 0) continue;
-				add(K2 + (last[a] * K + first[b]) * K + first[d], triN[i]);
+			if (!visit.triples || !visit.triples(t, tri, { first, last, single }, s)) {
+				const { triA, triB, triC, triN } = t;
+				for (let j = 0; j < tri.length; j++) {
+					const i = tri[j];
+					const b = triB[i];
+					if (single[b] === 0) continue;
+					if (first[triA[i]] < 0 || first[triC[i]] < 0) continue;
+					add(K2 + (last[triA[i]] * K + first[b]) * K + first[triC[i]], triN[i]);
+				}
+				flush();
 			}
-			flush();
 			clean = true;
 		} finally {
 			// A visitor that threw leaves sums behind: those buffers are dropped.
@@ -4659,12 +4716,13 @@ var LAYOUT_ANALYSIS = (function () {
 			const m = now.model;
 			const t = m.t;
 			// One stamp per entry of the partition: each entry is walked once.
+			const rest = restLists(m);
 			m.walkStamp = m.walkStamp === UINT32_LAST ? 1 : m.walkStamp + 1;
 			if (m.walkStamp === 1)
-				for (const list of [m.walkUni, m.walkRestBi, m.walkRestTri, m.walkBi, m.walkTri])
+				for (const list of [m.walkUni, rest.walkBi, rest.walkTri, m.walkBi, m.walkTri])
 					list.fill(0);
 			const mark = m.walkStamp;
-			const { uniAt, restBiOf, restTriOf, biOf, byFirst, byLast, pairBi } = m;
+			const { uniAt, biOf, byFirst, byLast, pairBi } = m;
 			const token = (u) => {
 				for (let k = uniAt.start[u]; k < uniAt.start[u + 1]; k++) {
 					const i = uniAt.items[k];
@@ -4679,11 +4737,11 @@ var LAYOUT_ANALYSIS = (function () {
 			const best = (st, u) => (st.wl[u] ? st.wl[u][0] : undefined);
 			for (let j = 0; j < dirty.size; j++) {
 				const u = dirty.list[j];
-				for (let k = restBiOf.start[u]; k < restBiOf.start[u + 1]; k++) {
-					const r = restBiOf.items[k];
-					if (m.walkRestBi[r] === mark) continue;
-					m.walkRestBi[r] = mark;
-					const i = m.restBiAt[r];
+				for (let k = rest.biOf.start[u]; k < rest.biOf.start[u + 1]; k++) {
+					const r = rest.biOf.items[k];
+					if (rest.walkBi[r] === mark) continue;
+					rest.walkBi[r] = mark;
+					const i = rest.biAt[r];
 					// Plain reads: destructuring a fresh array costs more than the walk.
 					const a = t.biA[i];
 					const b = t.biB[i];
@@ -4691,11 +4749,11 @@ var LAYOUT_ANALYSIS = (function () {
 					walkPair(best(was, a), best(was, b), -n, visit);
 					walkPair(best(now, a), best(now, b), n, visit);
 				}
-				for (let k = restTriOf.start[u]; k < restTriOf.start[u + 1]; k++) {
-					const r = restTriOf.items[k];
-					if (m.walkRestTri[r] === mark) continue;
-					m.walkRestTri[r] = mark;
-					const i = m.restTriAt[r];
+				for (let k = rest.triOf.start[u]; k < rest.triOf.start[u + 1]; k++) {
+					const r = rest.triOf.items[k];
+					if (rest.walkTri[r] === mark) continue;
+					rest.walkTri[r] = mark;
+					const i = rest.triAt[r];
 					const a = t.triA[i];
 					const b = t.triB[i];
 					const d = t.triC[i];
@@ -5631,6 +5689,70 @@ var LAYOUT_ANALYSIS = (function () {
 		return METRICS[id].better;
 	}
 
+	const movementClassesCache = new WeakMap();
+
+	/**
+	 * What a pair and a triple of a board's keys count as in the movement
+	 * table, read from the stream's visitor once and kept for the board, which
+	 * is never changed: classOf() a pair's classes (MOVEMENT_CLASSES, then
+	 * MOVEMENT_EXTRA), rhythmOf() a triple's; null when no metric counts it.
+	 */
+	function movementClasses(board) {
+		let out = movementClassesCache.get(board);
+		if (out) return out;
+		const K = board.codes.length;
+		const extraOf = (k1, k2) => {
+			const f1 = board.finger[k1];
+			const f2 = board.finger[k2];
+			if (
+				f1 === f2 ||
+				board.hand[k1] !== board.hand[k2] ||
+				!fingerRows(board, k1, k2) ||
+				board.row[k1] === board.row[k2]
+			)
+				return [];
+			// Concordant: the longer finger is on the upper row.
+			const longer = FINGER_LENGTH[board.order[k1]] > FINGER_LENGTH[board.order[k2]];
+			const upper = board.row[k1] < board.row[k2];
+			return ['row_change', `row_change_${longer === upper ? 'concordant' : 'discordant'}`];
+		};
+		const pairs = new Array(K * K);
+		const classOf = (k1, k2) => {
+			const at = k1 * K + k2;
+			if (pairs[at] === undefined) {
+				const c = streamCounts();
+				streamVisitor(board, c, new Float64Array(K), {}, null).bigram(k1, k2, 1);
+				pairs[at] =
+					c.bigrams === 0
+						? null
+						: MOVEMENT_CLASSES.filter((name) => c[name] !== 0).concat(extraOf(k1, k2));
+			}
+			return pairs[at];
+		};
+		// A triple's counters follow from its kind (tripleKind) alone.
+		const kinds = tripleKinds(board);
+		const rhythms = new Array(TRIPLE_KINDS);
+		const rhythmOf = (k1, k2, k3) => {
+			const at = (k1 * K + k2) * K + k3;
+			if (kinds[at] === 0) kinds[at] = tripleKind(board, k1, k2, k3);
+			const kind = kinds[at];
+			if (rhythms[kind] === undefined) {
+				const c = streamCounts();
+				streamVisitor(board, c, new Float64Array(K), {}, null).trigram(k1, k2, k3, 1);
+				// « redirect_sfs »: a redirect whose first and last keys share a finger.
+				const counted = (name) => c[name.replace(/_sfs$/, '')] !== 0;
+				rhythms[kind] =
+					c.trigrams === 0
+						? null
+						: RHYTHM_CLASSES.filter((id) => counted(id) && (c.sfs !== 0 || !id.endsWith('_sfs')));
+			}
+			return rhythms[kind];
+		};
+		out = { classOf, rhythmOf };
+		movementClassesCache.set(board, out);
+		return out;
+	}
+
 	/**
 	 * The movement table of a layout on a corpus (an idea seen in the Layouts
 	 * Wiki playground's « Movement » view): each pair class (SFB, same key,
@@ -5658,54 +5780,9 @@ var LAYOUT_ANALYSIS = (function () {
 			prepareNgrams(ngrams),
 			planMode(opts)
 		);
-		const K = board.codes.length;
-		const classes = new Map();
-		// A pair's classes, probed once from the visitor; null when no metric counts it.
-		const classOf = (k1, k2) => {
-			const at = k1 * K + k2;
-			if (!classes.has(at)) {
-				const c = streamCounts();
-				streamVisitor(board, c, new Float64Array(K), {}, null).bigram(k1, k2, 1);
-				classes.set(at, c.bigrams === 0 ? null : MOVEMENT_CLASSES.filter((name) => c[name] !== 0));
-			}
-			return classes.get(at);
-		};
-		// A pair's row change: null when none, else concordant or discordant.
-		const rowChange = (k1, k2) => {
-			const f1 = board.finger[k1];
-			const f2 = board.finger[k2];
-			if (f1 === f2 || board.hand[k1] !== board.hand[k2] || !fingerRows(board, k1, k2)) return null;
-			if (board.row[k1] === board.row[k2]) return null;
-			const longer = FINGER_LENGTH[board.order[k1]] > FINGER_LENGTH[board.order[k2]] ? k1 : k2;
-			const shorter = longer === k1 ? k2 : k1;
-			return board.row[longer] < board.row[shorter]
-				? 'row_change_concordant'
-				: 'row_change_discordant';
-		};
-		const extraOf = (k1, k2) => {
-			const kind = rowChange(k1, k2);
-			return kind === null ? [] : ['row_change', kind];
-		};
+		const { classOf, rhythmOf } = movementClasses(board);
 		const zero = () =>
 			Object.fromEntries(MOVEMENT_CLASSES.concat(MOVEMENT_EXTRA).map((name) => [name, 0]));
-		// A key triple's rhythm classes, probed once; null when no metric counts it.
-		const rhythms = new Map();
-		const rhythmOf = (k1, k2, k3) => {
-			const at = (k1 * K + k2) * K + k3;
-			if (!rhythms.has(at)) {
-				const c = streamCounts();
-				streamVisitor(board, c, new Float64Array(K), {}, null).trigram(k1, k2, k3, 1);
-				const sfs = c.sfs !== 0;
-				const found = [];
-				for (const name of ['alternation', 'roll3_in', 'roll3_out', 'redirect', 'redirect_bad'])
-					if (c[name] !== 0) {
-						found.push(name);
-						if (sfs && name !== 'roll3_in' && name !== 'roll3_out') found.push(`${name}_sfs`);
-					}
-				rhythms.set(at, c.trigrams === 0 ? null : found);
-			}
-			return rhythms.get(at);
-		};
 		const thumb = (k) => isThumbFinger(board.finger[k]);
 		const rhythmZero = () => Object.fromEntries(RHYTHM_CLASSES.map((name) => [name, 0]));
 		const rhythm = { all: rhythmZero(), noThumbs: rhythmZero() };
@@ -5723,7 +5800,7 @@ var LAYOUT_ANALYSIS = (function () {
 				const found = classOf(k1, k2);
 				if (found === null) return;
 				bigrams += n;
-				for (const name of found.concat(extraOf(k1, k2))) bigram[name] += n;
+				for (const name of found) bigram[name] += n;
 			},
 			trigram(k1, k2, k3, n) {
 				const kinds = rhythmOf(k1, k2, k3);
@@ -5738,7 +5815,7 @@ var LAYOUT_ANALYSIS = (function () {
 				const found = classOf(k1, k3);
 				if (found === null) return;
 				skipgrams += n;
-				for (const name of found.concat(extraOf(k1, k3))) skipgram[name] += n;
+				for (const name of found) skipgram[name] += n;
 			}
 		});
 		const share = (counts, whole) => {
@@ -7782,13 +7859,71 @@ var LAYOUT_ANALYSIS = (function () {
 	const contextModelCache = new WeakMap();
 
 	/**
+	 * Lists count items under the size ids they hold, compressed: the items of
+	 * id x are items[start[x]] … items[start[x + 1] - 1], in increasing order.
+	 * @param {function(number, function(number): void): void} idsOf - Gives its
+	 *   second argument each id item i goes under.
+	 */
+	function listsBy(size, count, idsOf) {
+		const start = new Int32Array(size + 1);
+		const measure = (x) => {
+			start[x + 1]++;
+		};
+		for (let i = 0; i < count; i++) idsOf(i, measure);
+		for (let x = 0; x < size; x++) start[x + 1] += start[x];
+		const items = new Int32Array(start[size]);
+		const next = start.slice(0, size);
+		let item = 0;
+		const place = (x) => {
+			items[next[x]++] = item;
+		};
+		for (; item < count; item++) idsOf(item, place);
+		return { start, items };
+	}
+
+	/** listsBy()'s ids of an n-gram's tokens, given as one column per place: each once. */
+	function distinct(a, b, c) {
+		return (i, add) => {
+			add(a[i]);
+			if (b && b[i] !== a[i]) add(b[i]);
+			if (c && c[i] !== a[i] && c[i] !== b[i]) add(c[i]);
+		};
+	}
+
+	/**
+	 * A context model's n-grams of no multi-way token, for the score session's
+	 * walk: their indexes in the table, their lists by token and a stamp each.
+	 * Made when a session first walks the model: an analysis needs none.
+	 */
+	function restLists(model) {
+		if (model.rest) return model.rest;
+		const { t, T, many } = model;
+		const biAt = t.allBi.filter((i) => !many[t.biA[i]] && !many[t.biB[i]]);
+		const triAt = t.allTri.filter((i) => !many[t.triA[i]] && !many[t.triB[i]] && !many[t.triC[i]]);
+		const column = (at, of) => Int32Array.from(at, (i) => of[i]);
+		model.rest = {
+			biAt,
+			triAt,
+			biOf: listsBy(T, biAt.length, distinct(column(biAt, t.biA), column(biAt, t.biB))),
+			triOf: listsBy(
+				T,
+				triAt.length,
+				distinct(column(triAt, t.triA), column(triAt, t.triB), column(triAt, t.triC))
+			),
+			walkBi: new Uint32Array(biAt.length),
+			walkTri: new Uint32Array(triAt.length)
+		};
+		return model.rest;
+	}
+
+	/**
 	 * A partition's context n-grams on ids, for planContext and the score
-	 * session: the tokens of the table (tableIds), the touchTri and touchBi
+	 * session: the tokens of the table (tableIds), the touchTriAt and touchBiAt
 	 * entries as id columns, every pair they hold (as a first pair, a last
-	 * pair or a touchBi pair) as a pair id, and compressed lists (start,
+	 * pair or a touchBiAt pair) as a pair id, and compressed lists (start,
 	 * items: the items of id x are items[start[x]] … items[start[x + 1] - 1],
-	 * in table order): the touchTri entries by first pair, by last pair, by
-	 * token (each entry once), by multi-way middle; the touchBi entries by
+	 * in table order): the touchTriAt entries by first pair, by last pair, by
+	 * token (each entry once), by multi-way middle; the touchBiAt entries by
 	 * token; the uni entries by token; the rest's entries by token. Holds the
 	 * scratch buffers of the passes (a pass runs to its end before another
 	 * starts). Cached per partition.
@@ -7801,10 +7936,8 @@ var LAYOUT_ANALYSIS = (function () {
 		let model = contextModelCache.get(parts);
 		if (model) return model;
 		const t = tableIds(table);
-		const tokens = t.tokens;
+		const { tokens, idOf } = t;
 		const T = tokens.length;
-		const idOf = new Map();
-		tokens.forEach((token, u) => idOf.set(token, u));
 		const many = new Uint8Array(T);
 		for (const token of multi) many[idOf.get(token)] = 1;
 		const pairOf = new Map();
@@ -7821,83 +7954,44 @@ var LAYOUT_ANALYSIS = (function () {
 			}
 			return p;
 		};
-		const M3 = parts.touchTri.length;
+		const M3 = parts.touchTriAt.length;
 		const tA = new Int32Array(M3);
 		const tB = new Int32Array(M3);
 		const tC = new Int32Array(M3);
 		const tN = new Float64Array(M3);
 		const tFirst = new Int32Array(M3);
 		const tLast = new Int32Array(M3);
-		parts.touchTri.forEach(([a, b, c, n], i) => {
-			tA[i] = idOf.get(a);
-			tB[i] = idOf.get(b);
-			tC[i] = idOf.get(c);
-			tN[i] = n;
+		for (let i = 0; i < M3; i++) {
+			const at = parts.touchTriAt[i];
+			tA[i] = t.triA[at];
+			tB[i] = t.triB[at];
+			tC[i] = t.triC[at];
+			tN[i] = t.triN[at];
 			tFirst[i] = pairId(tA[i], tB[i]);
 			tLast[i] = pairId(tB[i], tC[i]);
-		});
-		const M2 = parts.touchBi.length;
+		}
+		const M2 = parts.touchBiAt.length;
 		const bA = new Int32Array(M2);
 		const bB = new Int32Array(M2);
 		const bN = new Float64Array(M2);
 		const bPair = new Int32Array(M2);
-		parts.touchBi.forEach(([a, b, n], i) => {
-			bA[i] = idOf.get(a);
-			bB[i] = idOf.get(b);
-			bN[i] = n;
+		for (let i = 0; i < M2; i++) {
+			const at = parts.touchBiAt[i];
+			bA[i] = t.biA[at];
+			bB[i] = t.biB[at];
+			bN[i] = t.biN[at];
 			bPair[i] = pairId(bA[i], bB[i]);
-		});
+		}
 		const P = pairA.length;
-		// The touchBi entry of each pair (the last one, as a Map would keep), or -1.
+		// The touchBiAt entry of each pair (the last one, as a Map would keep), or -1.
 		const pairBi = new Int32Array(P).fill(-1);
 		for (let i = 0; i < M2; i++) pairBi[bPair[i]] = i;
 		const maps = ngramMaps(table);
 		const pairTotal = new Float64Array(P);
 		for (let p = 0; p < P; p++)
 			pairTotal[p] = maps.bi.get(tokens[pairA[p]] + TOKEN_SEP + tokens[pairB[p]]) || 0;
-		const lists = (size) => Array.from({ length: size }, () => []);
-		const byFirst = lists(P);
-		const byLast = lists(P);
-		const triOf = lists(T);
-		const middleOf = lists(T);
-		for (let i = 0; i < M3; i++) {
-			byFirst[tFirst[i]].push(i);
-			byLast[tLast[i]].push(i);
-			triOf[tA[i]].push(i);
-			if (tB[i] !== tA[i]) triOf[tB[i]].push(i);
-			if (tC[i] !== tA[i] && tC[i] !== tB[i]) triOf[tC[i]].push(i);
-			if (many[tB[i]]) middleOf[tB[i]].push(i);
-		}
-		const biOf = lists(T);
-		for (let i = 0; i < M2; i++) {
-			biOf[bA[i]].push(i);
-			if (bB[i] !== bA[i]) biOf[bB[i]].push(i);
-		}
-		const uniAt = lists(T);
 		const uniCount = new Float64Array(T);
-		for (let i = 0; i < t.uniId.length; i++) {
-			uniAt[t.uniId[i]].push(i);
-			uniCount[t.uniId[i]] += t.uniN[i];
-		}
-		const restBiOf = lists(T);
-		parts.restBiAt.forEach((at, j) => {
-			restBiOf[t.biA[at]].push(j);
-			if (t.biB[at] !== t.biA[at]) restBiOf[t.biB[at]].push(j);
-		});
-		const restTriOf = lists(T);
-		parts.restTriAt.forEach((at, j) => {
-			const [a, b, c] = [t.triA[at], t.triB[at], t.triC[at]];
-			restTriOf[a].push(j);
-			if (b !== a) restTriOf[b].push(j);
-			if (c !== a && c !== b) restTriOf[c].push(j);
-		});
-		const compressed = (all) => {
-			const start = new Int32Array(all.length + 1);
-			for (let x = 0; x < all.length; x++) start[x + 1] = start[x] + all[x].length;
-			const items = new Int32Array(start[all.length]);
-			all.forEach((list, x) => items.set(list, start[x]));
-			return { start, items };
-		};
+		for (let i = 0; i < t.uniId.length; i++) uniCount[t.uniId[i]] += t.uniN[i];
 		model = {
 			table,
 			t,
@@ -7921,17 +8015,16 @@ var LAYOUT_ANALYSIS = (function () {
 			bPair,
 			pairBi,
 			pairTotal,
-			byFirst: compressed(byFirst),
-			byLast: compressed(byLast),
-			triOf: compressed(triOf),
-			middleOf: compressed(middleOf),
-			biOf: compressed(biOf),
-			uniAt: compressed(uniAt),
+			byFirst: listsBy(P, M3, distinct(tFirst)),
+			byLast: listsBy(P, M3, distinct(tLast)),
+			triOf: listsBy(T, M3, distinct(tA, tB, tC)),
+			middleOf: listsBy(T, M3, (i, add) => many[tB[i]] && add(tB[i])),
+			biOf: listsBy(T, M2, distinct(bA, bB)),
+			uniAt: listsBy(T, t.uniId.length, distinct(t.uniId)),
 			uniCount,
-			restBiOf: compressed(restBiOf),
-			restTriOf: compressed(restTriOf),
-			restBiAt: parts.restBiAt,
-			restTriAt: parts.restTriAt,
+			// The n-grams of no multi-way token, by token: only a score session
+			// reads them (restLists).
+			rest: null,
 			// planContext's stamp (one per plan) and memos: a pair's side costs
 			// per way, valid for the plan whose stamp they carry; slot P holds
 			// those of a pair outside the model (plan.choose).
@@ -7959,8 +8052,6 @@ var LAYOUT_ANALYSIS = (function () {
 			// The score session's walk: one stamp per entry, so each is walked once.
 			walkStamp: 0,
 			walkUni: new Uint32Array(t.uniId.length),
-			walkRestBi: new Uint32Array(parts.restBiAt.length),
-			walkRestTri: new Uint32Array(parts.restTriAt.length),
 			walkBi: new Uint32Array(M2),
 			walkTri: new Uint32Array(M3)
 		};
@@ -8024,30 +8115,10 @@ var LAYOUT_ANALYSIS = (function () {
 	}
 
 	// The typed arrays of a context state, copied from a previous plan's.
-	const CONTEXT_ARRAYS = [
-		'units',
-		'beforeKey',
-		'beforeSum',
-		'beforeLen',
-		'afterKey',
-		'afterSum',
-		'afterLen',
-		'pickAt',
-		'edgeR',
-		'edgeRN',
-		'edgeL',
-		'edgeLN',
-		'rightDist',
-		'rightLen',
-		'leftDist',
-		'leftLen',
-		'uniDist',
-		'uniLen',
-		'rightShare',
-		'rightShareLen',
-		'leftShare',
-		'leftShareLen'
-	];
+	const CONTEXT_ARRAYS = (
+		'units beforeKey beforeSum beforeLen afterKey afterSum afterLen pickAt edgeR edgeRN edgeL edgeLN ' +
+		'rightDist rightLen leftDist leftLen uniDist uniLen rightShare rightShareLen leftShare leftShareLen'
+	).split(' ');
 	const ONE_SHARE = new Float64Array([1]);
 
 	/**
@@ -8059,7 +8130,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * changed for the walk. Every value is computed by the same code in the
 	 * same order either way, so both give the same state to the last bit.
 	 *
-	 * For each touchTri entry, its middle's way when it has several (pickAt);
+	 * For each touchTriAt entry, its middle's way when it has several (pickAt);
 	 * for each pair, the ways of its multi-way token over the entries that
 	 * start (rightDist) or end (leftDist) with it, with the edge of its
 	 * bigram (the bigram's count less its trigram part, typed the way chosen
@@ -8235,7 +8306,7 @@ var LAYOUT_ANALYSIS = (function () {
 	}
 
 	/**
-	 * One touchTri entry's part of the skipgram tallies: of before (the pair
+	 * One touchTriAt entry's part of the skipgram tallies: of before (the pair
 	 * it ends with, when its last token has several ways) and of after (the
 	 * pair it starts with, when its first token has several).
 	 */
@@ -8517,42 +8588,27 @@ var LAYOUT_ANALYSIS = (function () {
 	const PARTITIONS_PER_TABLE = 64;
 
 	/**
-	 * The n-grams of a table split by whether they hold a multi-way token:
-	 * touchBi, touchTri go through the context choice, restBi, restTri are
-	 * typed the fast way. Cached per table and set of multi-way tokens.
+	 * The n-grams of a table that hold a multi-way token, which go through the
+	 * context choice (the others are typed the fast way): their indexes in
+	 * the table, in its order. Cached per table and set of multi-way tokens.
 	 * @param {object} table - A prepared (token) table.
 	 * @param {Set<string>} multi - The multi-way tokens.
-	 * @returns {{touchBi: Array, touchTri: Array, restBi: Array, restTri: Array,
-	 *   restBiAt: Int32Array, restTriAt: Int32Array}} restBiAt, restTriAt: the
-	 *   rest's entry indexes in the table.
+	 * @returns {{touchBiAt: Int32Array, touchTriAt: Int32Array}} The pairs, the triples.
 	 */
 	function partition(table, multi) {
 		const key = Array.from(multi).sort().join(TOKEN_SEP);
 		let byKey = partitionCache.get(table);
 		if (!byKey) partitionCache.set(table, (byKey = new Map()));
-		let out = byKey.get(key);
-		if (out) return out;
-		out = { touchBi: [], restBi: [], touchTri: [], restTri: [] };
-		for (const entry of table.bi)
-			(multi.has(entry[0]) || multi.has(entry[1]) ? out.touchBi : out.restBi).push(entry);
-		for (const entry of table.tri)
-			(multi.has(entry[0]) || multi.has(entry[1]) || multi.has(entry[2])
-				? out.touchTri
-				: out.restTri
-			).push(entry);
-		// The rest again as entry indexes of the table, for walkRest.
+		const kept = byKey.get(key);
+		if (kept) return kept;
 		const t = tableIds(table);
 		const many = new Uint8Array(t.tokens.length);
-		t.tokens.forEach((token, i) => {
-			if (multi.has(token)) many[i] = 1;
-		});
-		const restBiAt = [];
-		const restTriAt = [];
-		for (let i = 0; i < t.biN.length; i++) if (!many[t.biA[i]] && !many[t.biB[i]]) restBiAt.push(i);
-		for (let i = 0; i < t.triN.length; i++)
-			if (!many[t.triA[i]] && !many[t.triB[i]] && !many[t.triC[i]]) restTriAt.push(i);
-		out.restBiAt = Int32Array.from(restBiAt);
-		out.restTriAt = Int32Array.from(restTriAt);
+		for (const token of multi) many[t.idOf.get(token)] = 1;
+		const { allBi, allTri, biA, biB, triA, triB, triC } = t;
+		const out = {
+			touchBiAt: allBi.filter((i) => (many[biA[i]] | many[biB[i]]) !== 0),
+			touchTriAt: allTri.filter((i) => (many[triA[i]] | many[triB[i]] | many[triC[i]]) !== 0)
+		};
 		if (byKey.size >= PARTITIONS_PER_TABLE) byKey.clear();
 		byKey.set(key, out);
 		return out;
@@ -8579,8 +8635,10 @@ var LAYOUT_ANALYSIS = (function () {
 		const t = tableIds(table);
 		for (let i = 0; i < t.uniId.length; i++)
 			walkTypedToken(board, st, t.uniId[i], t.uniN[i], 1, visit);
-		const seqs = t.tokens.map((token) => plan.best.get(token));
-		walkRest(board, t, seqs, plan.parts.restBiAt, plan.parts.restTriAt, visit);
+		// The n-grams that hold no multi-way token: those tokens have no sequence here.
+		const { many } = st.model;
+		const seqs = t.tokens.map((token, u) => (many[u] ? undefined : plan.best.get(token)));
+		walkRest(board, t, seqs, t.allBi, t.allTri, visit);
 		for (let i = 0; i < st.model.M2; i++) walkTypedPair(st, i, 1, visit);
 		for (let i = 0; i < st.model.M3; i++) walkTypedTriple(st, i, 1, visit);
 	}
@@ -8606,7 +8664,7 @@ var LAYOUT_ANALYSIS = (function () {
 			if (st.uniDist[at + i] > 0) walkChar(board, list[i], token, sign * st.uniDist[at + i], visit);
 	}
 
-	/** touchBi entry i of a plan (state st), its count times sign (-1 takes it out). */
+	/** touchBiAt entry i of a plan (state st), its count times sign (-1 takes it out). */
 	function walkTypedPair(st, i, sign, visit) {
 		const m = st.model;
 		const la = st.wl[m.bA[i]];
@@ -8632,7 +8690,7 @@ var LAYOUT_ANALYSIS = (function () {
 		}
 	}
 
-	/** touchTri entry i of a plan (state st), its count times sign (-1 takes it out). */
+	/** touchTriAt entry i of a plan (state st), its count times sign (-1 takes it out). */
 	function walkTypedTriple(st, i, sign, visit) {
 		const m = st.model;
 		const b = m.tB[i];

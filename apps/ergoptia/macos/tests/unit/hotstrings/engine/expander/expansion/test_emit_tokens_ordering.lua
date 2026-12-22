@@ -223,8 +223,8 @@ helpers.describe("emit_tokens preserves token order across a deferred paste", fu
 		local KU, log, fire_pending = load_utils()
 
 		KU.emit_tokens({
-			{ kind = "text", value = LONG_A },
-			{ kind = "text", value = LONG_B },
+			{ kind = "text", value = LONG_A, paste = true },
+			{ kind = "text", value = LONG_B, paste = true },
 			{ kind = "key",  value = "return" },
 		})
 		fire_pending()
@@ -246,9 +246,9 @@ helpers.describe("emit_tokens preserves token order across a deferred paste", fu
 		local KU, log, fire_pending = load_utils()
 
 		KU.emit_tokens({
-			{ kind = "text", value = LONG_A },
-			{ kind = "text", value = LONG_B },
-			{ kind = "text", value = "zzz" },   -- below PASTE_THRESHOLD -> keystrokes
+			{ kind = "text", value = LONG_A, paste = true },
+			{ kind = "text", value = LONG_B, paste = true },
+			{ kind = "text", value = "zzz" },   -- short -> keystrokes
 		})
 		fire_pending()
 		fire_pending()
@@ -344,8 +344,8 @@ helpers.describe("emit_tokens reports its ordering fence to the caller", functio
 		local KU, _log, fire_pending = load_utils()
 
 		local _c, _s, _logical, fence = KU.emit_tokens({
-			{ kind = "text", value = LONG_A },
-			{ kind = "text", value = LONG_B },
+			{ kind = "text", value = LONG_A, paste = true },
+			{ kind = "text", value = LONG_B, paste = true },
 		})
 		fire_pending()
 

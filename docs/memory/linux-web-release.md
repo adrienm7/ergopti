@@ -406,7 +406,8 @@ entry hidden into a password field keeps its object and sends no focus event),
 and its heartbeats keep that receipt's lease. Chromium and Electron answer a
 fresh query in about 20 ms, the whole `focus_barrier_timeout_ms`, so each key
 used to wait it twice. Action: never call `watch.barrier()` from a key
-callback; a new field property the receipt carries needs its own worker event
+callback, a key's `capture_text_owner(nil, true)` included (it waited on every
+character until 2026-12-22); a new field property the receipt carries needs its own worker event
 first.
 
 `barrier()` stays for the off-key callers: the focus refresh (20 ms default),
@@ -729,6 +730,29 @@ A malformed JSON store is set aside through `core/fs/engine/corrupt_aside.lua`
 at the same instant. `api_entries.lua` used `os.rename` until 2026-10-31;
 `agent_learning.lua` and the storage adapter already refused to replace.
 
+### project-lua-weak-keys-do-not-break-cycles
+
+LuaJIT has no ephemerons: a `__mode = "k"` table keeps its values strongly, so
+an entry whose value leads back to its key never goes away, even through a second
+weak table. The evdev reader's receipts and the hook's `event -> receipt` table
+formed such a pair and kept every key typed since the start, 2.6 KB each (found
+on 2026-12-22, 215 MB in 30,000 keys). Action: when a weak-keyed table's value
+can reach its key, hold that link through a `__mode = "v"` table, and test with
+`collectgarbage()` twice and a weak census. To find a leak, count table entries
+by path from the registry at two moments of the same run and compare.
+
+### project-linux-focus-confirmation-round-trips
+
+An expansion confirms its field with the application before the erase and again
+before the text, so every AT-SPI round trip is felt. Two costs are invisible in
+the code: `atspi_state_set_contains()` sends another `GetState` right after
+`atspi_accessible_get_state_set()` was answered, and libatspi waits for each
+answer before it sends the next question. `platform/focus/atspi_field_state.lua`
+sends the three questions of the resident check together; anything short of three
+good answers falls back to libatspi. Action: count the calls with
+`strace -e trace=sendmsg` on the focus worker before adding a question to that
+check, and keep caret or selection reads out of it.
+
 ### project-linux-idle-loop-costs
 
 An active libuv idle handle makes the loop poll with a zero timeout, so the
@@ -736,7 +760,12 @@ daemon's idle tick used to spin one whole core (measured 99.997 % of a core,
 180 000 ticks a second, nothing to do). The tick now ends in
 `EvdevReader.wait_any_readable` (one `poll(2)` over every open keyboard,
 pointer and touchpad descriptor, at most 8 ms) supplied as `idleWait` by the
-daemon, and a fixed 1 ms `nanosleep` when the wait declines (nil). The wait
+daemon, and a fixed 1 ms `nanosleep` when the wait declines (nil). After
+`idle_quiet_after_ms` without input the wait grows to `idle_quiet_wait_ms`, cut
+to the next libuv timer, deferred callback and GLib timer (133 wake-ups a
+second down to 24, 2026-12-22): work that only the tick carries on and that no
+descriptor or timer announces must answer true from `onIdle` (or nothing from
+an idle handler) while it is needed, or it runs four times a second. The wait
 answers nil, never false, when it cannot sleep, and a hook with an event read
 but not yet dispatched answers true at once. A source that is open but never
 drained would turn the wait into a spin: open a descriptor only for a consumer
@@ -788,7 +817,9 @@ idle Xvfb, about 1.1 ms per typed character with the round trips). It now
 reuses the text it last downloaded while no XkbNewKeyboardNotify or
 XkbMapNotify has been drained on the same connection; the drains before and
 after the read synchronize with `XSync`, so a change in between still refuses
-the read. Action: any new keymap event kind that can change the keymap bumps
+the read. While the text is reused, one `XkbGetState` replaces the four round
+trips: the server sends every earlier notification ahead of a reply, so the
+queue drained after it (`read_at_one_reply`) is complete. Action: any new keymap event kind that can change the keymap bumps
 `_keymap_events`; prove changes with `tests/hardware/layouts/run_xkb_source_read_cost.lua`
 (cost budget and a `setxkbmap` invalidation).
 

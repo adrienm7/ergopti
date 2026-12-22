@@ -65,7 +65,7 @@ local function owner_command(mode, path)
 	local executable = uv.exepath()
 	if type(executable) ~= "string" or executable:sub(1, 1) ~= "/" then return nil end
 	local worker = require("core.fs.engine.paths").driver_root() .. "/clipboard/adapters/owner_worker.lua"
-	local parts = { "timeout", tostring(OWNER_TIMEOUT_S), Shell.quote(executable), Shell.quote(worker), mode, kind,
+	local parts = { SystemCommands.fill("@{timeout}"), tostring(OWNER_TIMEOUT_S), Shell.quote(executable), Shell.quote(worker), mode, kind,
 		Shell.quote(soname) }
 	if path then parts[#parts + 1] = Shell.quote(path) end
 	return table.concat(parts, " ") .. " </dev/null >/dev/null 2>&1"

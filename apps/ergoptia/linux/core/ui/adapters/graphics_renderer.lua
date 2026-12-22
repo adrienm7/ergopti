@@ -105,9 +105,12 @@ local function bind()
 	end
 
 	local ok, bound = pcall(function()
+		local Gtk = lgi.require("Gtk", "3.0")
+		-- lgi refuses a missing display once: GTK stays loaded, and a window aborts.
+		assert(lgi.require("Gdk", "3.0").Display.get_default(), "no display")
 		return {
 			lgi        = lgi,
-			Gtk        = lgi.require("Gtk", "3.0"),
+			Gtk        = Gtk,
 			Gdk        = lgi.require("Gdk", "3.0"),
 			cairo      = lgi.cairo,
 			Pango      = lgi.require("Pango"),
@@ -125,7 +128,7 @@ local function bind()
 		return nil
 	end
 	if not ok or type(bound) ~= "table" then
-		Logger.warn(LOG, "GTK 3 could not be bound through lgi — no tooltip preview.")
+		Logger.warn(LOG, "GTK 3 could not be bound through lgi (%s) — no tooltip preview.", tostring(bound))
 		return nil
 	end
 
@@ -559,6 +562,12 @@ local function ensure_window()
 
 	_window = window
 	return _window
+end
+
+--- Creates the window ahead of its first preview, without showing it.
+function M.realize_window()
+	local window = ensure_window()
+	if window then window:realize() end
 end
 
 --- Makes the window transparent to the pointer.

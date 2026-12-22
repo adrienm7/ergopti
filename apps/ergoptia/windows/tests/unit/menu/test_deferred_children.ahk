@@ -69,6 +69,28 @@ _MDC_FailureKeepsPlaceholderAndRetries() {
 }
 Test("menu deferred: a failed build leaves no partial row and the next open retries", () => _MDC_Run(_MDC_FailureKeepsPlaceholderAndRetries))
 
+; The build marked its entry busy and published its probe before the block that
+; undoes both. A diagnostic sample that failed there left the submenu busy: every
+; later open was refused as a reentry until the driver restarted.
+_MDC_FailedProbeReleasesTheEntry() {
+	global _MenuDeferredChildren, _MenuDeferredProbe
+	Fill(Target) => Target.Add("row", (*) => 0)
+	Child := MenuDeferred_Create(Fill, "test_list")
+	Caption := _MDC_FirstCaption(Child)
+	Refuse(*) {
+		throw OSError(120, -1, "refused sample")
+	}
+	Original := MenuDeferredProbe.Prototype.GetOwnPropDesc("Begin")
+	MenuDeferredProbe.Prototype.DefineProp("Begin", { Call: Refuse })
+	try AssertThrows(() => MenuDeferred_Build(Child.Handle), "a refused sample reaches the caller")
+	finally MenuDeferredProbe.Prototype.DefineProp("Begin", Original)
+	AssertEqual(0, _MenuDeferredProbe, "no probe leaks into the next menu")
+	AssertFalse(_MenuDeferredChildren[Child.Handle].Busy, "the next open may try again")
+	AssertEqual(Caption, _MDC_FirstCaption(Child), "the placeholder stays")
+}
+Test("menu deferred: a failed diagnostic sample leaves the submenu openable (menu-deferred-probe-stuck)",
+	() => _MDC_Run(_MDC_FailedProbeReleasesTheEntry))
+
 _MDC_ReentryIsRefused() {
 	Child := 0, Refused := false
 	Fill(Target) {

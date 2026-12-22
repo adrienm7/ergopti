@@ -11,6 +11,7 @@ local M = {}
 local ShellRunner = require("core.process.adapters.shell_runner")
 local Paths = require("core.fs.engine.paths")
 local Logger = require("core.logger.engine.shim")
+local Timings = require("core.timing.engine.timings")
 
 local LOG = "onboarding.ui.menu_start_at_login"
 
@@ -31,24 +32,36 @@ local function appimage_environment()
 		.. " ERGOPTI_APPIMAGE_DIR=" .. ShellRunner.quote(context.appdir) .. " "
 end
 
+--- @param action string
+--- @return string command
+local function helper_command(action)
+	return appimage_environment() .. "/bin/bash "
+		.. ShellRunner.quote(Paths.driver_root() .. "/install/start_at_login.sh") .. " " .. action
+end
+
 --- Calls the installed startup helper, retaining external failure as a failure.
 --- @param action string
 --- @param run function|nil
 --- @return boolean, string
 local function invoke(action, run)
-	return (run or ShellRunner.exec_checked)(appimage_environment() .. "/bin/bash "
-		.. ShellRunner.quote(Paths.driver_root() .. "/install/start_at_login.sh") .. " " .. action)
+	return (run or ShellRunner.exec_checked)(helper_command(action))
 end
 
 local last_read_failure = nil
 
---- Reads the helper's answer: enabled, disabled, other or stale, or nil after a
---- logged failure. Each menu rebuild reads it, so one failure, or one stale
---- entry, is logged once until the answer changes.
---- @param run function|nil
+-- The background reads of the menu (watch()): the listener of a changed
+-- answer, the last answer, the read under way and the generation that a
+-- click's own read advances, so that an older background answer is dropped.
+local on_change, known_state, reading, generation = nil, nil, false, 0
+
+--- Classifies the helper's answer: enabled, disabled, other or stale, or nil
+--- after a logged failure. Each menu rebuild reads it, so one failure, or one
+--- stale entry, is logged once until the answer changes.
+--- @param ok boolean
+--- @param output any
+--- @param err any
 --- @return string|nil
-local function read_state(run)
-	local ok, output, err = invoke("status", run)
+local function classify(ok, output, err)
 	local state = ok and type(output) == "string" and output:match("^(%a+)%s*$") or nil
 	if state == "stale" then
 		-- The entry names a launcher that no longer exists (a moved or deleted
@@ -70,6 +83,46 @@ local function read_state(run)
 		Logger.warn(LOG, "Startup state could not be read: %s.", detail)
 	end
 	return nil
+end
+
+--- Reads the helper's answer now, for a click that acts on it.
+--- @param run function|nil
+--- @return string|nil
+local function read_state(run)
+	generation = generation + 1
+	known_state = classify(invoke("status", run))
+	return known_state
+end
+
+--- Reads the helper's answer without holding the loop that reads the keyboard:
+--- bash and systemctl took 48 of the 217 ms of a menu build.
+local function read_in_background()
+	if reading then return end
+	local asked = generation
+	local function settle(ok, output, err)
+		reading = false
+		-- A click read or changed the entry meanwhile.
+		if asked ~= generation then return end
+		local state = classify(ok, output, err)
+		if state == known_state then return end
+		known_state = state
+		on_change()
+	end
+	reading = true
+	local handle, refusal = ShellRunner.run_async("/bin/sh", { "-c", helper_command("status") },
+		{ timeout_ms = Timings.ms("adapters", "start_at_login_status_timeout_ms") },
+		function(result) settle(result.ok == true, result.stdout, result.error) end)
+	if not handle and reading then settle(false, nil, refusal) end
+end
+
+--- Makes snapshot() answer from memory. The first read starts here; every later
+--- snapshot starts one more, so an entry changed outside the menu shows at the
+--- next build, as before.
+--- @param listener function Called when a background read finds another answer.
+function M.watch(listener)
+	assert(type(listener) == "function" and on_change == nil, "the login startup state has one menu listener")
+	on_change = listener
+	read_in_background()
 end
 
 --- The effective startup state of one helper answer.
@@ -107,11 +160,18 @@ end
 
 --- Both answers from ONE helper run. A tray build asks both, and each read
 --- starts bash and systemctl: two per build were a large part of a field
---- menu.rebuild over its budget on every boot.
+--- menu.rebuild over its budget on every boot. Once watched, the build takes the
+--- last answer and the helper runs in the background.
 --- @param run function|nil
 --- @return table { enabled = boolean|nil, command_available = boolean|nil }
 function M.snapshot(run)
-	local state = read_state(run)
+	local state
+	if run == nil and on_change then
+		state = known_state
+		read_in_background()
+	else
+		state = read_state(run)
+	end
 	return { enabled = enabled_of(state), command_available = command_available_of(state) }
 end
 

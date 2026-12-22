@@ -4,6 +4,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -335,7 +336,7 @@ function validateWorkflow(workflow) {
 	assert.equal(upload.with['if-no-files-found'], 'error');
 	assert.equal(upload.with.overwrite, true);
 	for (const lane of ['core', 'windows', 'macos', 'linux'])
-		assert.deepEqual(jobs[lane].needs, ['validate', 'prepare-common']);
+		assert.deepEqual(jobs[lane].needs, laneNeeds(lane));
 	const caller = jobs.publication;
 	assert.equal(caller.uses, './.github/workflows/ci-release.yml');
 	assert.deepEqual(caller.needs, ['macos', 'windows', 'linux', 'core']);
@@ -448,7 +449,9 @@ for (const lane of ['core', 'windows', 'macos', 'linux'])
 		['prepare-common'],
 		['validate', 'prepare-common', 'foreign'],
 		['validate', 'prepare-common', 'prepare-common'],
-		['validate', 'prepare-common', 'core']
+		['validate', 'prepare-common', 'core'],
+		// Windows alone waits for its load check, and never skips it.
+		lane === 'windows' ? ['validate', 'prepare-common'] : laneNeeds('windows')
 	]) {
 		const changed = clone(workflow);
 		changed.root.jobs[lane].needs = needs;

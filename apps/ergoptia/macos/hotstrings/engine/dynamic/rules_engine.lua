@@ -24,6 +24,8 @@ local ok_kl, keystats = pcall(require, "metrics.engine")
 if not ok_kl then keystats = nil end
 
 local SharedEngine = require("hotstrings.engine.dynamic.core")
+local AppScope = require("hotstrings.engine.catalogue.app_scope")
+local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local Terminators = require("layouts.engine.layers.terminators")
 local SyntheticInput = require("platform.input.synthetic_input")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
@@ -195,6 +197,17 @@ end
 -- =========================================
 -- =========================================
 
+--- The sections whose rules may answer: on in the menu, and allowed in the
+--- application in front (language_filter.lua, the gate the mappings pass too).
+--- @return function guard(group, section) -> boolean
+local function section_guard()
+	local is_section_enabled = _km.is_section_enabled
+	return function(group, section)
+		if not LanguageFilter.runs(AppScope.is_personal_rule(section)) then return false end
+		return not is_section_enabled or is_section_enabled(group, section)
+	end
+end
+
 --- Intercepts keystrokes to detect suffix + trigger combinations for dynamic resolution.
 --- @param event userdata The Hammerspoon hs.eventtap.event object.
 --- @param km_buffer string The current typing buffer maintained by the keymap module.
@@ -229,10 +242,7 @@ local function interceptor(event, km_buffer, ctx)
 		return nil
 	end
 
-	local is_sec_enabled = _km.is_section_enabled
-	local guard = is_sec_enabled
-		and function(grp, sec) return is_sec_enabled(grp, sec) end
-		or nil
+	local guard = section_guard()
 
 	local buffer = km_buffer or ""
 	local snapshot = _preview_snapshot
@@ -259,6 +269,7 @@ local function interceptor(event, km_buffer, ctx)
 	if not ResolutionOwner.current(resolution, _active_start_token, _km, _trigger,
 		match and match.rule.section) then return nil end
 	if not match then
+		if not LanguageFilter.runs(true) then return nil end
 		return require("hotstrings.engine.dynamic.user_code").request(buffer) and "consume" or nil
 	end
 
@@ -376,16 +387,14 @@ local function preview_provider(buf, start_is_boundary)
 	if type(_km.is_group_enabled) == "function" and not _km.is_group_enabled(GROUP_NAME) then
 		return nil
 	end
-	local is_sec_enabled = _km.is_section_enabled
-	local guard = is_sec_enabled
-		and function(grp, sec) return is_sec_enabled(grp, sec) end
-		or nil
+	local guard = section_guard()
 	local match = SharedEngine.match_buffer(buf, GROUP_NAME, guard, start_is_boundary)
 	if not ResolutionOwner.current(resolution, _active_start_token, _km, _trigger,
 		match and match.rule.section) then return nil end
 	if not match then
 		-- A programmable preview is declared display metadata and its callback
 		-- types literally, so it must not be projected as TOML output tokens.
+		if not LanguageFilter.runs(true) then return nil end
 		local described = require("hotstrings.engine.dynamic.user_code").preview(buf)
 		if described == nil then return nil end
 		return { text = described, literal = true }

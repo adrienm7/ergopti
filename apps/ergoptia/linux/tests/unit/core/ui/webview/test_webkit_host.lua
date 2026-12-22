@@ -324,6 +324,42 @@ helpers.describe("core.ui.ui.webkit_host", function()
 			helpers.assert_contains(script, 'window._i18n_strings={"greeting":"Hello"};')
 		end)
 
+		helpers.it("encodes the strings once for windows that show the same ones, and again for any difference", function()
+			local Json = require("core.text.engine.json")
+			local original, encoded = Json.encode, 0
+			Json.encode = function(value, ...)
+				if type(value) == "table" and value.seed_reuse then encoded = encoded + 1 end
+				return original(value, ...)
+			end
+			local seen = {}
+			local ok, err = pcall(function()
+				local function script(strings)
+					local built = WH.build_i18n_boot_script("/locales", "en", strings)
+					seen[#seen + 1] = { built:match("window%._i18n_strings=(.-);</script>"), encoded }
+				end
+				script({ seed_reuse = "one", other = "x" })
+				script({ other = "x", seed_reuse = "one" })
+				script({ seed_reuse = "two", other = "x" })
+				script({ seed_reuse = "two" })
+				script({ seed_reuse = "two", added = "y" })
+				local reused = { seed_reuse = "in place" }
+				script(reused)
+				reused.seed_reuse = "changed in place"
+				script(reused)
+			end)
+			Json.encode = original
+			assert(ok, err)
+			helpers.assert_eq(seen, {
+				{ '{"other":"x","seed_reuse":"one"}', 1 },
+				{ '{"other":"x","seed_reuse":"one"}', 1 },
+				{ '{"other":"x","seed_reuse":"two"}', 2 },
+				{ '{"seed_reuse":"two"}', 3 },
+				{ '{"added":"y","seed_reuse":"two"}', 4 },
+				{ '{"seed_reuse":"in place"}', 5 },
+				{ '{"seed_reuse":"changed in place"}', 6 },
+			}, "a changed, removed or added string must reach the page, and only then is the seed encoded again")
+		end)
+
     helpers.it("builds a script tag with locale and base URL", function()
       local script = WH.build_i18n_boot_script("/path/to/locales", "fr")
       helpers.assert_true(script:find("<script>"), "is script tag")

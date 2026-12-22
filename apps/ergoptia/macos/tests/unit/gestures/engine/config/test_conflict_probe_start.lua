@@ -122,6 +122,67 @@ helpers.describe("system gesture probe startup", function()
 		end })
 	end)
 
+	-- Four programs every twenty seconds, all day, on a Mac nobody touches
+	-- (hs-perf-gesture-recheck).
+	helpers.it("reads again only after System Settings was in front, or once per slow period", function()
+		with_probe({ run = function(conflicts, tasks)
+			local tick, activate, stopped = nil, nil, 0
+			local scheduler = {
+				every = function(_, callback) tick = callback; return { timer = true }, true end,
+				cancel = function() return true end,
+			}
+			local front = { watch = function(on_activated)
+				activate = on_activated
+				return { stop = function() stopped = stopped + 1 end }
+			end }
+			--- Ticks once and settles the read it starts.
+			local function reads_on_tick()
+				local before = #tasks
+				tick()
+				for index = before + 1, #tasks do tasks[index].finish(0, "TrackpadThreeFingerTapGesture = 0;") end
+				return #tasks - before
+			end
+			helpers.assert_eq(conflicts.start_watch(scheduler, front), true)
+			helpers.assert_eq(reads_on_tick(), 4, "nothing is known yet: read")
+			helpers.assert_eq(reads_on_tick(), 0, "an idle Mac starts no program")
+			activate("com.apple.Safari")
+			helpers.assert_eq(reads_on_tick(), 0, "another application changes no gesture")
+			activate("com.apple.systempreferences")
+			activate("com.apple.Safari")
+			helpers.assert_eq(reads_on_tick(), 4, "a visit shorter than a tick still counts")
+			helpers.assert_eq(reads_on_tick(), 0)
+			activate("com.apple.systempreferences")
+			helpers.assert_eq(reads_on_tick(), 4)
+			helpers.assert_eq(reads_on_tick(), 4, "every tick reads while System Settings stays in front")
+			activate("com.apple.Safari")
+			helpers.assert_eq(reads_on_tick(), 4, "and once more after it left")
+			local Timings = require("core.timing.engine.timings")
+			local ticks = Timings.sec("gestures", "system_prefs_idle_recheck_ms")
+				/ Timings.sec("gestures", "system_prefs_recheck_ms")
+			local reads = 0
+			for _ = 1, ticks do reads = reads + reads_on_tick() end
+			helpers.assert_eq(reads, 4, "a change made elsewhere is seen within the slow period")
+			helpers.assert_eq(conflicts.stop_watch(), true)
+			helpers.assert_eq(stopped, 1, "the activation watcher goes with the timer")
+		end })
+	end)
+
+	helpers.it("reads on every tick when activations cannot be followed", function()
+		with_probe({ run = function(conflicts, tasks)
+			local tick
+			local scheduler = {
+				every = function(_, callback) tick = callback; return { timer = true }, true end,
+				cancel = function() return true end,
+			}
+			helpers.assert_eq(conflicts.start_watch(scheduler, { watch = function() return nil end }), true)
+			for round = 1, 3 do
+				tick()
+				helpers.assert_eq(#tasks, round * 4)
+				for index = #tasks - 3, #tasks do tasks[index].finish(0, "") end
+			end
+		end })
+	end)
+
 	helpers.it("holds an apparently free slot when a preference source failed", function()
 		with_probe({ run = function(conflicts, tasks)
 			helpers.assert_eq(conflicts.refresh(), true)

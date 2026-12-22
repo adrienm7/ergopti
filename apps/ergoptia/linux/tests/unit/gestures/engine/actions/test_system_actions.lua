@@ -31,6 +31,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local SystemCommands = require("core.process.engine.system_commands")
+local ProgramBox = require("tests.support.core.program_box")
 
 --- Runs `body` with os.execute recording instead of running.
 --- @param body function Receives the recorded command table.
@@ -45,7 +47,6 @@ local function with_recorded_shell(body, answer)
 	end
 	-- A probe asks the trusted resolver: it is recorded as the `command -v`
 	-- line it stands for, and `answer` decides it as it decides a command.
-	local SystemCommands = require("core.process.engine.system_commands")
 	SystemCommands._set_available(function(name, question)
 		if question ~= "has" then return nil end
 		local probe = "command -v '" .. name .. "'"
@@ -92,7 +93,7 @@ local function with_modules(stubs, body)
 	if not ok then error(err, 0) end
 end
 
---- Runs `script` with `sh` in a PATH whose first folder holds the stub tools.
+--- Runs `script` with `sh`, its programs moved to the folder of the stub tools.
 --- Every stub appends its name and arguments to the log the result returns.
 --- @param script string Shell text, as the driver would background it.
 --- @param stubs table name -> shell body run after the call is logged.
@@ -112,7 +113,7 @@ local function run_with_stubs(script, stubs)
 	end
 	local script_file = dir .. "/script.sh"
 	local fh = assert(io.open(script_file, "w"))
-	fh:write(script .. "\n")
+	fh:write(ProgramBox.move(script, dir) .. "\n")
 	fh:close()
 	-- install/launch.sh creates the session lock folder the serialized toggles
 	-- flock in; the test provides it rather than depending on the host's home.
@@ -148,27 +149,27 @@ local SERIAL = "/usr/bin/flock \"${XDG_RUNTIME_DIR:-$HOME/.cache}/" .. require("
 	.. "/system-toggle.lock\" /bin/sh -c "
 
 local EXPECTED = {
-	show_desktop = "{ " .. SERIAL .. "'desktop=$(wmctrl -m 2>/dev/null) && case \"$desktop\" in"
-		.. " *'\\''mode: ON'\\''*) wmctrl -k off;; *'\\''mode: OFF'\\''*) wmctrl -k on;; *) false;; esac'; }",
+	show_desktop = "{ " .. SERIAL .. "'desktop=$(@{wmctrl} -m 2>/dev/null) && case \"$desktop\" in"
+		.. " *'\\''mode: ON'\\''*) @{wmctrl} -k off;; *'\\''mode: OFF'\\''*) @{wmctrl} -k on;; *) false;; esac'; }",
 	-- Powered off at once, the release of the triggering keys woke them again.
-	sleep_displays = "{ sleep 1 && xset dpms force off; }",
-	toggle_dark_mode = "{ " .. SERIAL .. "'scheme=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)"
+	sleep_displays = "{ @{sleep} 1 && @{xset} dpms force off; }",
+	toggle_dark_mode = "{ " .. SERIAL .. "'scheme=$(@{gsettings} get org.gnome.desktop.interface color-scheme 2>/dev/null)"
 		.. " && case \"$scheme\" in"
-		.. " \"'\\''prefer-dark'\\''\") gsettings set org.gnome.desktop.interface color-scheme default;;"
-		.. " \"'\\''default'\\''\"|\"'\\''prefer-light'\\''\") gsettings set org.gnome.desktop.interface color-scheme prefer-dark;;"
+		.. " \"'\\''prefer-dark'\\''\") @{gsettings} set org.gnome.desktop.interface color-scheme default;;"
+		.. " \"'\\''default'\\''\"|\"'\\''prefer-light'\\''\") @{gsettings} set org.gnome.desktop.interface color-scheme prefer-dark;;"
 		.. " *) false;; esac'; }",
 
-	mic_mute_toggle = "{ pactl set-source-mute @DEFAULT_SOURCE@ toggle; }",
+	mic_mute_toggle = "{ @{pactl} set-source-mute @DEFAULT_SOURCE@ toggle; }",
 	-- The desktop and the panels belong to the desktop shell: signalling their
 	-- process removed the desktop and the panels for the session.
-	quit_frontmost_app = "{ win=$(xdotool getactivewindow 2>/dev/null)"
-		.. ' && kind=$(xprop -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
+	quit_frontmost_app = "{ win=$(@{xdotool} getactivewindow 2>/dev/null)"
+		.. ' && kind=$(@{xprop} -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
 		.. ' && case "$kind" in *_NET_WM_WINDOW_TYPE_DESKTOP*|*_NET_WM_WINDOW_TYPE_DOCK*) false;; esac'
-		.. ' && pid=$(xdotool getwindowpid "$win" 2>/dev/null)'
+		.. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
 		.. ' && [ "$pid" -gt 1 ] && [ "$pid" != "$PPID" ]'
-		.. ' && [ "$(xdotool getwindowpid "$win" 2>/dev/null)" = "$pid" ] && kill -TERM "$pid"; }',
-	clear_notifications = "{ dunstctl close-all 2>/dev/null || makoctl dismiss --all 2>/dev/null"
-		.. " || swaync-client --close-all 2>/dev/null; }",
+		.. ' && [ "$(@{xdotool} getwindowpid "$win" 2>/dev/null)" = "$pid" ] && kill -TERM "$pid"; }',
+	clear_notifications = "{ @{dunstctl} close-all 2>/dev/null || @{makoctl} dismiss --all 2>/dev/null"
+		.. " || @{swaync-client} --close-all 2>/dev/null; }",
 }
 
 helpers.describe("Linux system actions", function()
@@ -179,7 +180,7 @@ helpers.describe("Linux system actions", function()
 		helpers.it(action .. " backgrounds its exact command (system-actions)", function()
 			with_recorded_shell(function(commands)
 				Gestures.execute_action(action, "tap_3")
-				helpers.assert_eq(unwrap(launched(commands)[1]), expected)
+				helpers.assert_eq(unwrap(launched(commands)[1]), SystemCommands.fill(expected))
 				helpers.assert_eq(#launched(commands), 1)
 			end)
 		end)
@@ -199,7 +200,8 @@ helpers.describe("Linux system actions", function()
 	-- application's, and a window closed meanwhile has no process to resolve.
 	-- The owned dialog host's command words (core/ui/ui/native_dialog.lua).
 	local DIALOG = require("core.ui.ui.native_dialog").command()
-	local FORCE_QUIT_KILL = '[ "$(xdotool getwindowpid "$win" 2>/dev/null)" = "$pid" ] && kill -KILL "$pid"'
+	local FORCE_QUIT_KILL = SystemCommands.fill(
+		'[ "$(@{xdotool} getwindowpid "$win" 2>/dev/null)" = "$pid" ] && kill -KILL "$pid"')
 
 	helpers.it("force_quit_frontmost kills only behind the owned question, window read first (force-quit-confirm)",
 		function()
@@ -207,11 +209,11 @@ helpers.describe("Linux system actions", function()
 				Gestures.execute_action("force_quit_frontmost", "tap_3")
 				local run = launched(commands)
 				helpers.assert_eq(#run, 1)
-				local head = "{ win=$(xdotool getactivewindow 2>/dev/null)"
-					.. ' && kind=$(xprop -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
+				local head = SystemCommands.fill("{ win=$(@{xdotool} getactivewindow 2>/dev/null)"
+					.. ' && kind=$(@{xprop} -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
 					.. ' && case "$kind" in *_NET_WM_WINDOW_TYPE_DESKTOP*|*_NET_WM_WINDOW_TYPE_DOCK*) false;; esac'
-					.. ' && pid=$(xdotool getwindowpid "$win" 2>/dev/null)'
-					.. ' && [ "$pid" -gt 1 ] && [ "$pid" != "$PPID" ]'
+					.. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
+					.. ' && [ "$pid" -gt 1 ] && [ "$pid" != "$PPID" ]')
 					.. " && " .. DIALOG .. " --question --no-markup --default-cancel "
 				local command = unwrap(run[1])
 				helpers.assert_eq(command:sub(1, #head), head,
@@ -257,13 +259,13 @@ helpers.describe("Linux system actions", function()
 				.. ' [ "$answer" = closed ] && touch "' .. dir .. '/closed"; [ "$answer" != cancel ]')
 			command = command:sub(1, at - 1) .. "'" .. dir .. "/bin/dialog'" .. command:sub(at + #DIALOG)
 			-- kill is a shell builtin: a function shadows it with a recorder.
-			write(dir .. "/run.sh", "kill() { echo \"$@\" >> '" .. dir .. "/killed'; }\n" .. command .. "\n")
+			write(dir .. "/run.sh", "kill() { echo \"$@\" >> '" .. dir .. "/killed'; }\n" .. ProgramBox.move(command, dir .. "/bin") .. "\n")
 			local function run(answer)
 				os.remove(dir .. "/asked")
 				os.remove(dir .. "/closed")
 				os.remove(dir .. "/killed")
 				write(dir .. "/answer", answer)
-				os.execute("PATH='" .. dir .. "/bin':\"$PATH\" sh '" .. dir .. "/run.sh' >/dev/null 2>&1")
+				os.execute("sh '" .. dir .. "/run.sh' >/dev/null 2>&1")
 				local k = io.open(dir .. "/killed", "r")
 				if not k then return nil end
 				local out = k:read("*a")
@@ -290,7 +292,7 @@ helpers.describe("Linux system actions", function()
 			local command = unwrap(run[1])
 			helpers.assert_true(command:sub(1, #head) == head,
 				"the question comes first, with Cancel focused: " .. command)
-			local chained = " && { " .. require("gestures.engine.system_actions").EMPTY_TRASH .. "; }"
+			local chained = " && { " .. SystemCommands.fill(require("gestures.engine.system_actions").EMPTY_TRASH) .. "; }"
 			helpers.assert_eq(command:sub(-#chained), chained, "the trash is emptied only on Continue")
 		end)
 	end)
@@ -308,8 +310,8 @@ helpers.describe("Linux system actions", function()
 			os.execute("chmod +x '" .. dir .. "/bin/gio'; rm -rf '" .. dir .. "/data/Trash/files'; mkdir -p '"
 				.. dir .. "/data/Trash/files'")
 			if trashed then local fh = assert(io.open(dir .. "/data/Trash/files/" .. trashed, "w")); fh:write("x"); fh:close() end
-			local status = os.execute("PATH='" .. dir .. "/bin':\"$PATH\" XDG_DATA_HOME='" .. dir .. "/data' sh -c "
-				.. require("core.text.engine.utils_core").shell_quote(SystemActions.EMPTY_TRASH))
+			local status = os.execute("XDG_DATA_HOME='" .. dir .. "/data' sh -c "
+				.. require("core.text.engine.utils_core").shell_quote(ProgramBox.move(SystemActions.EMPTY_TRASH, dir .. "/bin")))
 			return status == true or status == 0
 		end
 		local ok, err = pcall(function()
@@ -664,7 +666,7 @@ helpers.describe("Linux system actions", function()
 				if binary then return installed[binary] == true end
 				return true
 			end
-			helpers.assert_eq(backgrounded(Gestures, "open_emoji_picker", answer), "{ ibus emoji || smile; }")
+			helpers.assert_eq(backgrounded(Gestures, "open_emoji_picker", answer), SystemCommands.fill("{ @{ibus} emoji || @{smile}; }"))
 			installed = {}
 			with_recorded_shell(function(commands)
 				Gestures.execute_action("open_emoji_picker", "tap_3")
@@ -685,9 +687,10 @@ helpers.describe("Linux system actions", function()
 		end
 		local ok, err = pcall(function()
 			helpers.assert_eq(backgrounded(Gestures, "pick_color", answer),
-				'{ xcolor --selection clipboard || { colour=$(gpick --single --output --no-newline) && [ -n "$colour" ] && printf "%s" "$colour" | xclip -selection clipboard; }; }')
+				SystemCommands.fill('{ @{xcolor} --selection clipboard || { colour=$(@{gpick} --single --output --no-newline)'
+					.. ' && [ -n "$colour" ] && printf "%s" "$colour" | @{xclip} -selection clipboard; }; }'))
 			wayland = "wayland-0"
-			helpers.assert_eq(backgrounded(Gestures, "pick_color", answer), "{ hyprpicker --autocopy --format=hex; }")
+			helpers.assert_eq(backgrounded(Gestures, "pick_color", answer), SystemCommands.fill("{ @{hyprpicker} --autocopy --format=hex; }"))
 		end)
 		os.getenv = real_getenv
 		if not ok then error(err, 0) end

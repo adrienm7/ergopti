@@ -165,6 +165,7 @@ graph TD
         MACOS_progress_banner["ProgressBanner.lua"]
         MACOS_python_interpreter["PythonInterpreter.lua"]
         MACOS_reload_breadcrumb["ReloadBreadcrumb.lua"]
+        MACOS_reminder_notice["ReminderNotice.lua"]
         MACOS_runtime_capture_port["RuntimeCapturePort.lua"]
         MACOS_runtime_host["RuntimeHost.lua"]
         MACOS_runtime_owner_ports["RuntimeOwnerPorts.lua"]

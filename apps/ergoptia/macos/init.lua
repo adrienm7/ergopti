@@ -87,6 +87,10 @@ end
 -- skips Hammerspoon's wrapper, which costs 300 us per call on the main thread.
 local direct_require_installed = require("core.lifecycle.engine.direct_require").install(_G)
 
+-- Before the catalogue and the modules fill the heap: Lua's default pacing holds
+-- a few key presses for most of each collection cycle.
+require("core.lifecycle.engine.collector_pacing").apply()
+
 
 
 
@@ -2201,6 +2205,7 @@ if keymap.set_language_settings({
 	typed_languages_apps = boot_saved_prefs.typed_languages_apps,
 	disabled_entries = boot_saved_prefs.disabled_entries,
 	disabled_apps = boot_saved_prefs.hotstrings_disabled_apps,
+	personal_only_apps = boot_saved_prefs.hotstrings_personal_only_apps,
 }) ~= true then
 	error("the typed-language settings did not commit before the hotstring groups load")
 end
@@ -2413,11 +2418,6 @@ local _sort_t0 = hs.timer.secondsSinceEpoch()
 keymap.flush_sort()
 Logger.info(LOG, string.format("Final mapping sort completed in %.1fms.",
 	(hs.timer.secondsSinceEpoch() - _sort_t0) * 1000))
--- One line names the triggers the loaded sources resolve against each other.
-do
-	local collision_line = keymap.collision_report()
-	if collision_line then Logger.info(LOG, "%s", collision_line) end
-end
 Boot.mark("Final mapping sort + tail-index rebuild")
 Boot.stage("Keymap engine started")
 
@@ -2711,6 +2711,17 @@ schedule_boot_deferral("unused configuration check", require("core.timing.engine
 	end, debug.traceback)
 	if not listed then
 		Logger.error(LOG, "Unused configuration entries could not be listed: %s", tostring(list_err))
+	end
+end)
+
+-- One line names the triggers the loaded sources resolve against each other. It
+-- compares the whole catalogue and only the log reads it: no key waits for it.
+schedule_boot_deferral("hotstring collision report", require("core.timing.engine.timings").sec("ui", "collision_report_delay_ms"), function()
+	local reported, line = xpcall(keymap.collision_report, debug.traceback)
+	if not reported then
+		Logger.error(LOG, "The hotstring collisions could not be listed: %s", tostring(line))
+	elseif line then
+		Logger.info(LOG, "%s", line)
 	end
 end)
 

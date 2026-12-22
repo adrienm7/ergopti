@@ -27,7 +27,7 @@ pages:
   - lab-compare
   - ergopti-benchmarks
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: '## 16. Corpora decide layouts'
 sources:
   - title: La question du corpus (Ergopti benchmarks)

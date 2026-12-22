@@ -23,6 +23,7 @@ const Verdict = require('./change-verdict.cjs');
 const { hostJobs } = require('./job-slots.cjs');
 const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 const { moduleOf, failuresOfLog, redNames, runLuaShards } = require('./lua-shards.cjs');
+const WineGate = require('./wine-gate.cjs');
 
 /**
  * Where a file of the change sits in the base, through the base's own paths
@@ -197,7 +198,7 @@ function baseHasGate(checkout, script, info) {
  *   The npm script a gate runs.
  * @param {(root: string, gate: string, info: object) => 'red'|'green'|null} options.runGateIn
  *   Runs a whole gate in a checkout.
- * @returns {{js: Function, lua: Function, gate: Function, dispose: () => void}}
+ * @returns {{js: Function, lua: Function, gate: Function, wine: Function, dispose: () => void}}
  */
 function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptOf, runGateIn }) {
 	const checkout = baseCheckout(root, baseRef, repoIds);
@@ -268,6 +269,12 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 				remember(gate, [unit], outcome === 'red' ? [unit] : []);
 			}
 			return { failed: known().get(gate, unit) === 'red' ? [gate] : [], unknown: [] };
+		},
+		/** Runs Windows test files under Wine on the base; null when it cannot say. */
+		wine(gate, mode, files) {
+			if (!checkout.root()) return null;
+			const tests = checkout.place(`${Features.APP_ROOT}/windows/tests`);
+			return WineGate.baseReport(gate, mode, files, checkout.root(), tests);
 		},
 		dispose: checkout.dispose
 	};

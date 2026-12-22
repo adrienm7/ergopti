@@ -3749,7 +3749,7 @@ _LLM_NavEventOwnerNativeGetLastOsError() {
 	global _LLM_NavEventOwnerModule
 	if !_LLM_NavEventOwnerModule
 		return 0
-	return DllCall(_LLM_NavEventOwnerNativeExport(
+	return DllCall(_LLM_NavEventOwnerNativeTypingExport(
 		"ErgoptiNav_GetLastOsError"), "UInt")
 }
 
@@ -4017,7 +4017,7 @@ _LLM_NavEventOwnerNativeBeginSwap(OldToken, NewToken, SlotCount, ActiveIdx,
 			"UChar", RequireIndexMatch, Owner, 0)
 	}
 	Ticket := 0
-	Status := DllCall(_LLM_NavEventOwnerNativeExport(
+	Status := DllCall(_LLM_NavEventOwnerNativeTypingExport(
 		"ErgoptiNav_BeginOwnerSwap"), "UInt64", OldToken,
 		"Ptr", Owner, "UInt64*", &Ticket, "Int")
 	; A repaint whose old token or rendered index went stale is a normal retry.
@@ -4030,7 +4030,7 @@ _LLM_NavEventOwnerNativeBeginSwap(OldToken, NewToken, SlotCount, ActiveIdx,
 }
 
 _LLM_NavEventOwnerNativeCommitSwap(Ticket) {
-	Status := DllCall(_LLM_NavEventOwnerNativeExport(
+	Status := DllCall(_LLM_NavEventOwnerNativeTypingExport(
 		"ErgoptiNav_CommitOwnerSwap"), "UInt64", Ticket, "Int")
 	_LLM_NavEventOwnerNativeRequireOk(Status,
 		"Navigation owner surface commit")
@@ -4038,7 +4038,7 @@ _LLM_NavEventOwnerNativeCommitSwap(Ticket) {
 }
 
 _LLM_NavEventOwnerNativeAbortSwap(Ticket) {
-	Status := DllCall(_LLM_NavEventOwnerNativeExport(
+	Status := DllCall(_LLM_NavEventOwnerNativeTypingExport(
 		"ErgoptiNav_AbortOwnerSwap"), "UInt64", Ticket, "Int")
 	_LLM_NavEventOwnerNativeRequireOk(Status,
 		"Navigation owner surface abort")
@@ -4058,7 +4058,7 @@ _LLM_NavEventOwnerNativeClaimOwner(Token, ExpectedActiveIdx) {
 
 _LLM_NavEventOwnerNativePollReceipt() {
 	Receipt := Buffer(40, 0)
-	Status := DllCall(_LLM_NavEventOwnerNativeExport(
+	Status := DllCall(_LLM_NavEventOwnerNativeTypingExport(
 		"ErgoptiNav_PollReceipt"), "Ptr", Receipt, "Int")
 	if Status == 4
 		return 0
@@ -5026,6 +5026,31 @@ _LLM_NavEventOwnerNativeEnsureLoaded(Request := "load", Payload := 0) {
 
 _LLM_NavEventOwnerNativeExport(Name) {
 	return _LLM_NavEventOwnerNativeEnsureLoaded("export", Name)
+}
+
+; The export of a call made while typing or by the periodic service. The loader
+; re-proves its whole issued image at every lookup (76 us in the Wine bench, about
+; 280 us on a PC), and hiding a tooltip makes two of them at each word boundary.
+; The module is process-resident, so an address the loader proved once stays valid
+; for as long as that module and that export table are the published ones. Anything
+; else goes back to the loader, which refuses a withdrawn issuance. The calls that
+; carry a loader-side debt (route registration) or a lifecycle never come here.
+; @param Name {String} Export name.
+; @returns {Integer} Its address.
+_LLM_NavEventOwnerNativeTypingExport(Name) {
+	global _LLM_NavEventOwnerModule, _LLM_NavEventOwnerExports
+	static Proved := Map()
+	if Proved.Has(Name) {
+		Entry := Proved[Name]
+		if Entry.Module == _LLM_NavEventOwnerModule && Entry.Exports == _LLM_NavEventOwnerExports
+				&& Entry.Exports.Get(Name, 0) == Entry.Address
+			return Entry.Address
+		Proved.Delete(Name)
+	}
+	Address := _LLM_NavEventOwnerNativeExport(Name)
+	Proved[Name] := { Module: _LLM_NavEventOwnerModule, Exports: _LLM_NavEventOwnerExports,
+		Address: Address }
+	return Address
 }
 
 _LLM_NavEventOwnerNativeRequireOk(Status, Operation) {

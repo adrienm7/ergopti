@@ -29,9 +29,9 @@ pages:
   - lab-optimise
   - lab
 history:
-  - path: docs/research/layouts/blog-ideas.md
+  - path: packages/layout/layouts/docs/research/blog-ideas.md
     text: 'Redirects and bad redirects: Sturdy as a case study'
-  - path: docs/research/layouts/sturdy.md
+  - path: packages/layout/layouts/docs/research/sturdy.md
     text: Sturdy shows that a generator's output reflects its metric definitions.
 sources:
   - title: Sturdy

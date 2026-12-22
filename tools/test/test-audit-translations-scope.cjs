@@ -78,6 +78,14 @@ for (const word of ['legend_title', 'dead_key']) {
 	assert(!unused.has(key), `${key}, built by the site, must stay alive`);
 }
 
+// The options of a select marked data-i18n-option-prefix take their keys from the
+// prefix and their values, so no source names the whole key.
+{
+	const key = ['ui_typing', 'opt_quick_range', '30d'].join('.');
+	assert(available.has(key), `${key} is in the catalogue`);
+	assert(!unused.has(key), `${key}, built from its select's prefix, must stay alive`);
+}
+
 // A key the antivirus site inventory lists is a bundle site, not a reader: a
 // baseline key that inventory names stays unused.
 const avSites = fs.readFileSync(

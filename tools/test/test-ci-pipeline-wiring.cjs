@@ -51,8 +51,9 @@
  *    which retries a failed fetch and rejects a clone still shallow. The
  *    parallel core matrix has a separate shallow checkout for its JS gates,
  *    properties and main-only mutations, pinned by test-desktop-ci-evidence.
- * 4. One root, one lane per OS: ci.yml has exactly one job without needs, the
- *    root; each lane caller needs the root alone. The publication preflight
+ * 4. Three roots, one lane per OS: the release plan and the formatter, which
+ *    every lane caller needs, and the Windows load check under Wine, which only
+ *    the Windows caller needs. The publication preflight
  *    needs core and the three lanes; release needs only that preflight.
  *    Each OS exposes Unit, E2E, Build, Testbuild and Verdict in order.
  *    macOS retains every native role inside its E2E and Testbuild matrices,
@@ -78,6 +79,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const pipeline = require('./ci-full-default.cjs');
+const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const scoped = require('./fixtures/ci-scoped-full-branches.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
@@ -1587,8 +1589,8 @@ function commonPlanProblems(files) {
 		for (const id of ['core', 'macos', 'windows', 'linux'])
 			assert.deepEqual(
 				root.jobs[id].needs,
-				['validate', 'prepare-common'],
-				'Every lane awaits formatting and release plan'
+				laneNeeds(id),
+				'Every lane awaits formatting and release plan, Windows also its load check'
 			);
 		assert.equal(root.jobs.core.with.common_plan, '${{ needs.prepare-common.outputs.plan }}');
 		assert.deepEqual(root.jobs.core.permissions, { contents: 'read', actions: 'read' });
@@ -1644,7 +1646,8 @@ function commonPlanProblems(files) {
 			integration.steps.findIndex((step) => step.id === 'common-lot') <
 				integration.steps.findIndex((step) => step.name === 'Install native integration tools')
 		);
-		assert.deepEqual(common.jobs['common-e2e'].needs, ['common-integration']);
+		// The E2E jobs run beside them; Build waits for both stages.
+		assert.deepEqual(common.jobs['common-e2e'].needs, ['shared-validation']);
 		const expectedReads = [
 			[ENTRY, '      common_plan: ${{ needs.prepare-common.outputs.plan }}'],
 			[COMMON_BOX, '      matrix: ${{ fromJSON(inputs.common_plan).matrix }}'],
@@ -1701,8 +1704,9 @@ const LUA_TIMING_RETENTION = [
 /** The jobs of its own stage a lot consumer also needs, authored independently of the roles owner. */
 const SAME_STAGE_NEEDS = Object.freeze({
 	'e2e-hs': Object.freeze(['e2e-ollama-build']),
-	// Build waits for both shared UI E2E jobs; the site plan comes from the first.
-	'common-build': Object.freeze(['common-e2e-studio'])
+	// Build waits for both shared UI E2E jobs, whose first plans the site, and
+	// for the Integration lots that run beside them.
+	'common-build': Object.freeze(['common-e2e-studio', 'common-integration'])
 });
 /** Admits only each matrix include and its exact authored stage-plan producer. */
 /** Bind every human-lot output read to its exact adjacent producer and closed field. */
@@ -2610,7 +2614,11 @@ function commonSiteProblems(source) {
 			scan = doc.jobs['common-site-a11y'],
 			test = doc.jobs['common-testbuild'],
 			judge = doc.jobs['common-site-judge'];
-		same(build.needs, ['common-e2e', 'common-e2e-studio'], 'Build after both shared UI E2E jobs');
+		same(
+			build.needs,
+			['common-e2e', 'common-e2e-studio', 'common-integration'],
+			'Build after both shared UI E2E jobs and the Integration lots'
+		);
 		for (const [job, previous, name, timeout] of [
 			[build, 'common-e2e', 'Build', 60],
 			[scan, 'common-build', 'Install and launch', 55],
@@ -3174,13 +3182,18 @@ const SITE_BUILD_REFUSALS = [
 	['missing production testbuild', '  common-testbuild:\n', '  foreign-testbuild:\n'],
 	[
 		'crossed Build dependency',
-		'    needs: [common-e2e, common-e2e-studio]\n',
+		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
 		'    needs: [common-verdict]\n'
 	],
 	[
 		'Build beside the layout editor walk',
-		'    needs: [common-e2e, common-e2e-studio]\n',
-		'    needs: [common-e2e]\n'
+		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
+		'    needs: [common-e2e, common-integration]\n'
+	],
+	[
+		'Build beside the Integration lots',
+		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
+		'    needs: [common-e2e, common-e2e-studio]\n'
 	],
 	[
 		'crossed accessibility dependency',
@@ -3435,9 +3448,9 @@ function commonProblems(files) {
 			'common-site-judge'
 		],
 		'common-integration': ['shared-validation'],
-		'common-e2e': ['common-integration'],
-		'common-e2e-studio': ['common-integration'],
-		'common-build': ['common-e2e', 'common-e2e-studio'],
+		'common-e2e': ['shared-validation'],
+		'common-e2e-studio': ['shared-validation'],
+		'common-build': ['common-e2e', 'common-e2e-studio', 'common-integration'],
 		'common-site-a11y': ['common-build'],
 		'common-testbuild': ['common-build'],
 		'common-site-judge': ['common-site-a11y', 'common-testbuild']
@@ -3836,8 +3849,8 @@ for (const [what, file, from, to] of [
 	[
 		'Common omits a unit verdict prerequisite',
 		COMMON_BOX,
-		'    needs: [shared-validation]\n',
-		'    needs: [prepare-common]\n'
+		'    needs: [shared-validation]\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n',
+		'    needs: [prepare-common]\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n'
 	],
 	[
 		'Common browsers bypass exact unit union',
@@ -3892,16 +3905,16 @@ for (const [what, file, from, to] of [
 		'        run: node tools/ci/js-feature-matrix.cjs select unit\n'
 	],
 	[
-		'Common E2E skips the integration lots',
+		'Common E2E waits for no unit lot',
 		COMMON_BOX,
-		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [common-integration]\n",
-		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [shared-validation]\n"
+		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [shared-validation]\n",
+		"    name: 'E2E tests (Shared UI rendering)'\n"
 	],
 	[
-		'Common layout editor E2E skips the integration lots',
+		'Common layout editor E2E waits for no unit lot',
 		COMMON_BOX,
-		"    name: 'E2E tests (Studio layout editor)'\n    needs: [common-integration]\n",
-		"    name: 'E2E tests (Studio layout editor)'\n    needs: [shared-validation]\n"
+		"    name: 'E2E tests (Studio layout editor)'\n    needs: [shared-validation]\n",
+		"    name: 'E2E tests (Studio layout editor)'\n"
 	],
 	[
 		'Common Integration drops its suite',
@@ -4110,9 +4123,9 @@ function graphProblems(files) {
 	const roots = topLevel
 		.filter((candidate) => pipeline.needsOf(candidate.body).length === 0)
 		.map((candidate) => candidate.id);
-	if (JSON.stringify(roots) !== JSON.stringify(['prepare-common', ROOT])) {
+	if (JSON.stringify(roots) !== JSON.stringify(['prepare-common', 'windows-load', ROOT])) {
 		problems.push(
-			`ci.yml must have exactly the formatter and release-plan roots, ${ROOT}, that needs nothing; got [${roots.join(', ')}]`
+			`ci.yml must have exactly the formatter, Windows load check and release-plan roots, ${ROOT}, that need nothing; got [${roots.join(', ')}]`
 		);
 	}
 	const lanes = topLevel.filter(
@@ -4120,9 +4133,9 @@ function graphProblems(files) {
 	);
 	for (const lane of lanes) {
 		const needs = pipeline.needsOf(lane.body);
-		if (JSON.stringify(needs) !== JSON.stringify([ROOT, 'prepare-common'])) {
+		if (JSON.stringify(needs) !== JSON.stringify(laneNeeds(lane.id))) {
 			problems.push(
-				`caller ${lane.id} must need the formatter and release-plan roots, [${ROOT}], so the root fans out to one job per lane; got [${needs.join(', ')}]`
+				`caller ${lane.id} must need [${laneNeeds(lane.id).join(', ')}], so the roots fan out to one job per lane; got [${needs.join(', ')}]`
 			);
 		}
 	}
@@ -4169,15 +4182,22 @@ function graphProblems(files) {
 		problems.push('the release caller must wait for the shared core and every OS result');
 	}
 	if (
-		topLevel.length !== 7 ||
+		topLevel.length !== 8 ||
 		topLevel.some(
 			(job) =>
-				!['prepare-common', 'validate', 'core', 'macos', 'windows', 'linux', PUBLICATION].includes(
-					job.id
-				)
+				![
+					'prepare-common',
+					'windows-load',
+					'validate',
+					'core',
+					'macos',
+					'windows',
+					'linux',
+					PUBLICATION
+				].includes(job.id)
 		)
 	) {
-		problems.push('ci.yml must contain only the plan roots, the four lane callers and Release');
+		problems.push('ci.yml must contain only the three roots, the four lane callers and Release');
 	}
 	for (const rel of BOXES) {
 		const entry = files.find((candidate) => candidate.rel === rel);
@@ -4423,8 +4443,14 @@ for (const [what, rel, from, to] of [
 	[
 		'a caller that also needs another lane',
 		ENTRY,
-		"    name: 'Windows'\n    needs: [validate, prepare-common]\n",
+		"    name: 'Windows'\n    needs: [validate, prepare-common, windows-load]\n",
 		"    name: 'Windows'\n    needs: [validate, macos]\n"
+	],
+	[
+		'a Windows lane that starts before its driver loads',
+		ENTRY,
+		"    name: 'Windows'\n    needs: [validate, prepare-common, windows-load]\n",
+		"    name: 'Windows'\n    needs: [validate, prepare-common]\n"
 	],
 	[
 		'release that no longer waits for a lane',
@@ -6225,6 +6251,7 @@ function namingProblems(files) {
 							}[candidate.id] === name
 						: {
 								'prepare-common': 'Check formatting and plan shared tests',
+								'windows-load': 'Load the Windows driver (Wine)',
 								validate: 'Release plan'
 							}[candidate.id] === name
 					: entry.rel === RELEASE_BOX

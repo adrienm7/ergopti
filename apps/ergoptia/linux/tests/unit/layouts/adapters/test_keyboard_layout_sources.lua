@@ -176,7 +176,8 @@ helpers.describe("keyboard_layout: keymap sources on Wayland", function()
 		local bounded = false
 		for _, cmd in ipairs(commands) do
 			if cmd:find("dump-keymap-wayland", 1, true) then
-				bounded = cmd:find("^timeout " .. seconds .. " xkbcli dump%-keymap%-wayland") ~= nil
+				bounded = cmd:find(helpers.program("timeout") .. " " .. seconds .. " " .. helpers.program("xkbcli")
+					.. " dump-keymap-wayland", 1, true) == 1
 			end
 		end
 		helpers.assert_true(bounded, "the dump runs under timeout " .. seconds)

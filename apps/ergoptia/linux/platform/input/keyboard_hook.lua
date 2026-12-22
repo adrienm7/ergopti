@@ -3301,9 +3301,10 @@ end
 --- @return boolean|nil ready True when a source can be read now, false after a
 ---   quiet wait, nil when no wait is possible (hook stopped or reacquiring,
 ---   no open source): the loop then yields a fixed millisecond.
+--- @return boolean|nil input False when only a companion ended the wait.
 function M.idle_wait(timeout_ms, companions)
 	if not _running or _reacquiring or _source_reconciliation then return nil end
-	if next(_pending_events) ~= nil then return true end
+	if next(_pending_events) ~= nil then return true, true end
 	return EvdevReader.wait_any_readable(timeout_ms, companions)
 end
 

@@ -1384,8 +1384,8 @@ _HNR_EllipsisPreparesAndCommits() {
 		State := Map("Requests", [])
 		_LSCResetFrom(["a", ".", ".", "."])
 		_AHK04_SetSendVerdict(true)
-		Owner := _HNR_Dispatch(State, _EllipsisRawCallback, "a...", "...")
-		AssertTrue(Owner is Map, "the actual ellipsis callback must prepare a pending owner")
+		Owner := _HNR_Dispatch(State, _RCF_DotsAfterALetter, "a...", "...")
+		AssertTrue(Owner is Map, "a raw callback must prepare a pending owner")
 		AssertEqual(0, _AHK04_SendCalls.Length, "prepare-only must emit no keyboard burst")
 		AssertEqual("a...", HSE_Buffer, "preparation cannot mutate the canonical buffer")
 		AssertEqual("...", State["Requests"][1].Opts["deleted_text"], "the three literal dots own deletion")
@@ -1397,7 +1397,7 @@ _HNR_EllipsisPreparesAndCommits() {
 		AssertEqual("…", GetLastSentCharacterAt(-1), "completion updates the actual last-character ring")
 	}
 }
-Test("Notepad raw: actual ellipsis prepares without keyboard output and commits once (notepad-raw)",
+Test("Notepad raw: a callback prepares without keyboard output and commits once (notepad-raw)",
 	_HNR_EllipsisPreparesAndCommits)
 
 _HNR_DeadkeyPreparesAndCommits() {
@@ -1428,15 +1428,15 @@ _HNR_DeclinedPreparationDoesNotSchedule() {
 		global HSE_Buffer, _AHK04_SendCalls, _PrefixWatcherSuppressed
 		State := Map("Requests", [])
 		_LSCResetFrom(["[", ".", ".", "."])
-		AssertFalse(_HNR_Dispatch(State, _EllipsisRawCallback, "[...", "..."),
-			"the actual non-letter ellipsis condition must decline")
+		AssertFalse(_HNR_Dispatch(State, _RCF_DotsAfterALetter, "[...", "..."),
+			"a callback whose condition fails must decline")
 		AssertEqual(0, State["Requests"].Length, "a declined preparation cannot acquire native work")
 		AssertEqual(0, _AHK04_SendCalls.Length, "a declined preparation cannot fall back to keyboard output")
 		AssertEqual("[...", HSE_Buffer, "the existing typed text remains authoritative")
 		AssertEqual(0, _PrefixWatcherSuppressed, "decline acquires no output suppression")
 	}
 }
-Test("Notepad raw: declined actual ellipsis preparation schedules no output (notepad-raw)",
+Test("Notepad raw: a declined preparation schedules no output (notepad-raw)",
 	_HNR_DeclinedPreparationDoesNotSchedule)
 
 _HNR_UndeclaredCallbackIsNeverInvoked() {

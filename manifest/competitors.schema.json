@@ -70,7 +70,7 @@
 		"product": {
 			"type": "object",
 			"additionalProperties": false,
-			"required": ["name", "url", "version", "platforms", "licence", "price", "source", "checked"],
+			"required": ["name", "url", "version", "platforms", "source", "checked"],
 			"description": "The facts about the product itself, the same whatever module compares with it; only the owner entry holds them.",
 			"properties": {
 				"name": {
@@ -119,7 +119,7 @@
 				},
 				"licence": {
 					"enum": ["proprietary", "open-source", "source-available", "public-domain"],
-					"description": "The licence family."
+					"description": "The licence family; absent when no page read states one."
 				},
 				"spdx": {
 					"type": "string",
@@ -128,7 +128,7 @@
 				},
 				"price": {
 					"$ref": "#/$defs/text",
-					"description": "The price as the source states it (free, one-time, subscription)."
+					"description": "The price as the source states it (free, one-time, subscription); absent only for a layout whose pages state none."
 				},
 				"source": {
 					"$ref": "#/$defs/url",
@@ -137,6 +137,63 @@
 				"checked": {
 					"$ref": "#/$defs/date",
 					"description": "The day the version and every fact without its own checked date were read."
+				},
+				"category": {
+					"enum": [
+						"remapper",
+						"automation",
+						"firmware",
+						"text-expander",
+						"launcher",
+						"layout-editor",
+						"typing-trainer",
+						"layout"
+					],
+					"description": "What the product is; the site groups its comparison tables by it. Only a layout may leave the price out, when no page states one."
+				},
+				"released": {
+					"$ref": "#/$defs/date",
+					"description": "The release date of the compared version, when the source gives one."
+				},
+				"strengths": {
+					"$ref": "#/$defs/textList",
+					"description": "Where the product is strong, whatever module compares with it."
+				},
+				"notes": {
+					"$ref": "#/$defs/textList",
+					"description": "Caveats about the product's facts."
+				},
+				"metrics_layout": {
+					"type": "string",
+					"pattern": "^[a-z0-9_]+$",
+					"description": "The analyzer library id of this layout, when the site's metrics measure it."
+				},
+				"facts": {
+					"type": "array",
+					"description": "Descriptive facts that are not a yes or no (author, first release, goals).",
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["key", "value", "source"],
+						"properties": {
+							"key": {
+								"$ref": "#/$defs/id"
+							},
+							"value": {
+								"type": "string",
+								"minLength": 1
+							},
+							"source": {
+								"$ref": "#/$defs/url"
+							},
+							"note": {
+								"$ref": "#/$defs/text"
+							},
+							"checked": {
+								"$ref": "#/$defs/date"
+							}
+						}
+					}
 				}
 			}
 		},
@@ -241,6 +298,10 @@
 				},
 				"notes": {
 					"$ref": "#/$defs/text"
+				},
+				"summary": {
+					"$ref": "#/$defs/text",
+					"description": "One line placing the product against ours; {@name} placeholders of manifest/products.json."
 				}
 			}
 		},
@@ -281,6 +342,10 @@
 				},
 				"notes": {
 					"$ref": "#/$defs/text"
+				},
+				"summary": {
+					"$ref": "#/$defs/text",
+					"description": "One line placing the product against ours; {@name} placeholders of manifest/products.json."
 				}
 			}
 		},

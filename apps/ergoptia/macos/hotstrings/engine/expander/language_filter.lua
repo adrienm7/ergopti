@@ -13,6 +13,9 @@
 --- hotstring fires while a listed application is in front (M.hotstrings_off,
 --- the shared rule of game_chat.lua app_listed); a game in game mode is gated
 --- earlier, by the keymap tap (hotstrings/engine/expander/game_chat_mode.lua).
+--- In hotstrings.personal_only_apps only the user's own hotstrings fire
+--- (_shared/hotstrings/engine/catalogue/app_scope.lua). Mappings ask M.silences; the sources
+--- that are no mapping (dates, @-tags, repeat key) ask M.runs.
 ---
 --- FEATURES & RATIONALE:
 --- 1. No language typed and no application list: the blocked set is nil and the
@@ -24,7 +27,8 @@
 --- ==============================================================================
 
 local Conflicts = require("hotstrings.engine.language_conflicts")
-local GameChat = require("layouts.engine.emulation.game_chat")
+local AppScope = require("hotstrings.engine.catalogue.app_scope")
+local KEY = require("settings.engine.keys").KEY
 local LEAF = require("settings.engine.keys").LEAF
 local Manifest = require("menu.engine.manifest_reader")
 local Logger = require("core.logger.engine.logger")
@@ -40,9 +44,11 @@ local _settings = nil
 local _front = nil
 local _blocked = nil
 local _watcher = nil
--- hotstrings.disabled_apps, and whether the application in front is one of them.
+-- hotstrings.disabled_apps, hotstrings.personal_only_apps, and what the
+-- application in front runs of them.
 local _disabled_apps = {}
-local _off_here = false
+local _personal_only_apps = {}
+local _scope = AppScope.ALL
 -- The last bundled entry fired ({ key, trigger }), which the menu offers to turn off.
 local _last = nil
 
@@ -56,7 +62,7 @@ end
 --- Recomputes the blocked set for the application in front.
 local function refresh()
 	_blocked = Conflicts.blocked_set((Conflicts.languages_for(current(), "macos", _front)))
-	_off_here = GameChat.app_listed(_disabled_apps, "macos", _front)
+	_scope = AppScope.scope(_disabled_apps, _personal_only_apps, "macos", _front)
 end
 
 --- Records the application now in front (watcher callback and test seam).
@@ -80,27 +86,44 @@ local function stop_watcher()
 	_watcher = nil
 end
 
+--- Reads one list of applications of the published settings.
+--- @param hotstrings table|nil The [hotstrings] leaves.
+--- @param leaf string
+--- @param key string The manifest path, for the default.
+--- @return table list
+local function app_list(hotstrings, leaf, key)
+	local apps = type(hotstrings) == "table" and hotstrings[leaf] or nil
+	if apps == nil then apps = Manifest.default_for(key) end
+	if type(apps) ~= "table" then
+		require("settings.engine.migration.outdated").report({ "hotstrings", leaf }, "the value is not a list of applications")
+		apps = {}
+	end
+	local list = {}
+	for _, app in ipairs(apps) do
+		if type(app) == "string" and app ~= "" then list[#list + 1] = app end
+	end
+	return list
+end
+
 --- Publishes the settings of the menu state (keymap setters call it).
 --- @param hotstrings table The [hotstrings] leaves (typed_languages, typed_languages_apps,
----   disabled_entries, disabled_apps).
+---   disabled_entries, disabled_apps, personal_only_apps).
 function M.publish(hotstrings)
 	_settings = Conflicts.resolve({ hotstrings = hotstrings or {} }, Manifest.default_for, function(segments, detail)
 		require("settings.engine.migration.outdated").report(segments, detail)
 	end)
-	local apps = type(hotstrings) == "table" and hotstrings[LEAF.DISABLED_APPS] or nil
-	if apps == nil then apps = Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_DISABLED_APPS) end
-	if type(apps) ~= "table" then
-		require("settings.engine.migration.outdated").report({ "hotstrings", LEAF.DISABLED_APPS }, "the value is not a list of applications")
-		apps = {}
+	_disabled_apps = app_list(hotstrings, LEAF.DISABLED_APPS, KEY.HOTSTRINGS_DISABLED_APPS)
+	_personal_only_apps = app_list(hotstrings, LEAF.PERSONAL_ONLY_APPS, KEY.HOTSTRINGS_PERSONAL_ONLY_APPS)
+	if next(_settings.apps) ~= nil or #_disabled_apps > 0 or #_personal_only_apps > 0 then
+		start_watcher()
+	else
+		stop_watcher()
 	end
-	_disabled_apps = {}
-	for _, app in ipairs(apps) do
-		if type(app) == "string" and app ~= "" then _disabled_apps[#_disabled_apps + 1] = app end
-	end
-	if next(_settings.apps) ~= nil or #_disabled_apps > 0 then start_watcher() else stop_watcher() end
 	refresh()
-	Logger.debug(LOG, "Typed languages: %d, applications with their own: %s, disabled entries: %d, applications without hotstrings: %d.",
-		#_settings.languages, next(_settings.apps) and "yes" or "no", #_settings.disabled, #_disabled_apps)
+	Logger.debug(LOG, "Typed languages: %d, applications with their own: %s, disabled entries: %d, "
+		.. "applications without hotstrings: %d, with personal ones only: %d.",
+		#_settings.languages, next(_settings.apps) and "yes" or "no", #_settings.disabled,
+		#_disabled_apps, #_personal_only_apps)
 end
 
 --- The settings in force.
@@ -117,18 +140,40 @@ function M.blocks(conflicts)
 	return Conflicts.blocked(conflicts, _blocked)
 end
 
---- Whether no hotstring fires in the application in front (hot path).
+--- Whether a mapping stays quiet in the application in front (hot path).
+--- @param mapping table
 --- @return boolean
-function M.hotstrings_off()
-	return _off_here
+function M.silences(mapping)
+	if _scope == AppScope.ALL then return false end
+	return _scope == AppScope.NONE or not AppScope.is_personal(mapping)
 end
 
---- The applications without hotstrings (hotstrings.disabled_apps), a copy.
+--- Whether a source that is no mapping runs in the application in front.
+--- @param personal boolean Whether it types what the user wrote.
+--- @return boolean
+function M.runs(personal)
+	return AppScope.runs(_scope, personal)
+end
+
+--- The applications of one list, a copy.
+--- @param list table
+--- @return table
+local function copy_of(list)
+	local copy = {}
+	for index, app in ipairs(list) do copy[index] = app end
+	return copy
+end
+
+--- The applications without hotstrings (hotstrings.disabled_apps).
 --- @return table
 function M.disabled_apps()
-	local copy = {}
-	for index, app in ipairs(_disabled_apps) do copy[index] = app end
-	return copy
+	return copy_of(_disabled_apps)
+end
+
+--- The applications with the user's own hotstrings only (hotstrings.personal_only_apps).
+--- @return table
+function M.personal_only_apps()
+	return copy_of(_personal_only_apps)
 end
 
 --- Whether a bundled entry is turned off.
@@ -142,7 +187,7 @@ end
 --- @param m table The mapping that fired (group, section, source_trigger).
 function M.note_fired(m)
 	if m.source_trigger == nil then return end
-	if require("hotstrings.engine.catalogue.personal_hotstrings").is_personal_group(m.group) then return end
+	if AppScope.is_personal_group(m.group) then return end
 	local entry = Conflicts.fired_entry(m.group, m.section, m.source_trigger)
 	if entry ~= nil then _last = entry end
 end

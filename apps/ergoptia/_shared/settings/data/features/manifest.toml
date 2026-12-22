@@ -668,6 +668,25 @@ type = "number"
 preset_values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 description_key = "menu.hotstrings.cascade_max_arrows"
 
+# What happens when the user types by hand a text an active hotstring produces
+# (« c'était » although « ct★ » exists): nothing, a bubble that names the
+# trigger, or the bubble and the text erased so that the trigger has to be
+# typed. Judged in memory when a white space ends the word; nothing typed is
+# stored. Off by default: it is a learning aid the user asks for. The rule is
+# _shared/hotstrings/engine/matcher/opportunity.lua and reminder.lua, and their
+# Windows twin hotstrings/engine/expander/opportunity.ahk, held together by
+# _shared/tests/corpus/hotstrings/opportunity_vectors.json.
+[[features.hotstrings]]
+id = "reminder_mode"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "off"
+recommended = "off"
+family = "setting"
+type = "enum"
+enum_values = ["off", "reminder", "strict"]
+platforms = ["ahk", "hs", "linux"]
+description_key = "menu.hotstrings.reminder_mode"
+
 # « Je tape aussi en » (maintainer decision of 2026-12-04): the languages the
 # user also types. A bundled entry whose `conflicts` tag (the languages in which
 # a word fires it, written by tools/build/tag-hotstring-conflicts.cjs) meets
@@ -730,6 +749,18 @@ family = "setting"
 type = "array"
 description_key = "menu.hotstrings.disabled_apps"
 
+# Applications where only the user's own hotstrings fire: every pack, the dates
+# and the repeat key stay quiet (_shared/hotstrings/engine/catalogue/app_scope.lua). Same
+# identities as disabled_apps; an application in both lists runs nothing.
+[[features.hotstrings]]
+id = "personal_only_apps"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = []
+recommended = []
+family = "setting"
+type = "array"
+description_key = "menu.hotstrings.personal_only_apps"
+
 [[features.hotstrings]]
 id = "expansion_delay"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
@@ -746,7 +777,7 @@ description_key = "menu.hotstrings.expansion_delay"
 # explicitly (cleared).
 [[features.hotstrings]]
 id = "preview_ai_enabled"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -756,7 +787,7 @@ description_key = "menu.hotstrings.preview_ai_enabled"
 
 [[features.hotstrings]]
 id = "preview_autocorrect_enabled"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -766,7 +797,7 @@ description_key = "menu.hotstrings.preview_autocorrect_enabled"
 
 [[features.hotstrings]]
 id = "preview_colored_tooltips"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -780,7 +811,7 @@ description_key = "menu.hotstrings.preview_colored_tooltips"
 # and answers a contrast need the tint alone cannot.
 [[features.hotstrings]]
 id = "preview_category_glyphs"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -794,7 +825,7 @@ description_key = "menu.hotstrings.preview_category_glyphs"
 # who finds the notices noisy turns them off here.
 [[features.hotstrings]]
 id = "preview_announcements"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -804,7 +835,7 @@ description_key = "menu.hotstrings.preview_announcements"
 
 [[features.hotstrings]]
 id = "preview_star_enabled"
-requires = { macos = [], linux = ["evdev", "uinput", "xdotool"], windows = [] }
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"
@@ -1829,7 +1860,7 @@ description_key = "menu.agent.disabled_apps"
 
 [[features.llm.display]]
 id = "pred_indent"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 # -3: every line starts at the same column and only the selection mark moves
 # (maintainer, 2026-11-02).
 default = -3
@@ -1841,7 +1872,7 @@ description_key = "menu.llm.display.pred_indent"
 
 [[features.llm.display]]
 id = "show_info_bar"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 default = true
 recommended = true
 family = "setting"
@@ -1850,7 +1881,7 @@ description_key = "menu.llm.display.show_info_bar"
 
 [[features.llm.display]]
 id = "streaming"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 default = true
 recommended = true
 family = "setting"
@@ -1859,7 +1890,7 @@ description_key = "menu.llm.display.streaming"
 
 [[features.llm.display]]
 id = "streaming_multi"
-requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput", "xdotool"], windows = ["ollama", "webview2"] }
+requires = { macos = ["mlx", "ollama"], linux = ["evdev", "ollama", "uinput"], windows = ["ollama", "webview2"] }
 default = true
 recommended = true
 family = "setting"

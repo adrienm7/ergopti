@@ -30,6 +30,7 @@ local BasicString = require("core.text.engine.toml_codec.basic_string")
 local TomlCodec = require("core.text.engine.toml_codec.codec")
 local UnicodeCase = require("core.text.engine.unicode_case")
 local NamedTags   = require("hotstrings.engine.personal_info.tags")
+local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 
 -- The dynamic family section the @-tags belong to: their expansion delay is the
 -- dynamic category's, as on Linux and Windows (maintainer decision HCD-4,
@@ -717,6 +718,12 @@ end
 local function interceptor(event, _km_buffer, ctx)
 	if not _enabled then return nil end
 	if _replacing then return nil end
+	-- « Applications sans hotstrings »: no @-tag there. Personal-only ones keep them.
+	if not LanguageFilter.runs(true) then
+		_state = STATE_IDLE
+		_combo = ""
+		return nil
+	end
 
 	local flags = (ctx and ctx.flags) or event:getFlags()
 	

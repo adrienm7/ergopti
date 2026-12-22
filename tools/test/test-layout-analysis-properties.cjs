@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Metamorphic and reference checks of the layout analysis engine's metric
  * definitions ({docs}/design/layout-analysis.md), from the layout research of
- * {docs}/research/layouts/metrics.md. The hand-computed vectors of
+ * {analyzer}/docs/research/metrics.md. The hand-computed vectors of
  * test-layout-analysis-engine.cjs pin each definition on a toy text; these
  * checks pin how the definitions behave on whole texts, where a wrong
  * classification of one key pair hides in a plausible percentage.

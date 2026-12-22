@@ -13,9 +13,9 @@
  * FEATURES & RATIONALE:
  * 1. Follows the Comparer through LAYOUT_ANALYSIS_COMPARER.onResults, never
  *    its state: the same layouts, corpus and keyboard.
- * 2. Lazy: nothing is scored until the view is shown, then one layout per
- *    idle slice, so the Comparer stays responsive (every analyser, both
- *    fingerings, costs about 370 ms per layout on 2026-11-19), and only the
+ * 2. Lazy: nothing is scored until the view is shown, then one analyser at a
+ *    time in idle slices, so the Comparer stays responsive (every analyser,
+ *    both fingerings, costs about 370 ms per layout on 2026-11-19), and only the
  *    best ANALYSED_MAX of the ranking: a minute for the whole library, which
  *    the Comparer compares by default. The table is drawn again at most every
  *    RENDER_MS.
@@ -333,25 +333,45 @@ var LAYOUT_ANALYSER_TAB = (function () {
 				? window.requestIdleCallback(fn)
 				: setTimeout(fn, 0);
 
-		/** Scores the compared layouts one per idle slice; a new comparison restarts. */
+		/**
+		 * Scores the compared layouts while the page is idle, one analyser and
+		 * fingering at a time: all of them take a third of a second a layout, over
+		 * a second on a phone. A new comparison restarts.
+		 */
 		function compute() {
 			const job = ++state.job;
 			const pending = state.results.filter((r) => !state.scores.has(r.layout.id));
+			const parts = S.analysers().flatMap(({ id }) =>
+				FINGERINGS.map((fingering) => ({ id, fingering }))
+			);
 			let drawn = performance.now();
-			const next = () => {
-				if (job !== state.job || pending.length === 0) return;
-				const result = pending.shift();
+			let scores = {};
+			let at = 0;
+			const scorePart = () => {
+				const [result] = pending;
 				const layout = state.layouts.get(result.layout.id);
 				if (!layout)
 					throw new Error(`analyser_tab: no layout ${result.layout.id} from the Comparer`);
-				state.scores.set(
-					result.layout.id,
-					S.scoreAll(layout, state.tablesOf(result), {
+				const { id, fingering } = parts[at++];
+				scores[id] = Object.assign(scores[id] || {}, {
+					[fingering]: S.score(id, layout, state.tablesOf(result), {
 						keyboard: state.keyboard,
-						profile: FINGERING.current(state.keyboard) || undefined
+						profile: FINGERING.current(state.keyboard) || undefined,
+						fingering
 					})
-				);
-				if (pending.length === 0 || performance.now() - drawn >= RENDER_MS) {
+				});
+				if (at < parts.length) return;
+				state.scores.set(result.layout.id, scores);
+				pending.shift();
+				scores = {};
+				at = 0;
+			};
+			const next = () => {
+				if (job !== state.job || pending.length === 0) return;
+				const until = performance.now() + window.ERGOPTI_PAGE_TURN.SLICE_MS;
+				do scorePart();
+				while (pending.length > 0 && performance.now() < until);
+				if (pending.length === 0 || (at === 0 && performance.now() - drawn >= RENDER_MS)) {
 					render();
 					drawn = performance.now();
 				}
