@@ -23,8 +23,6 @@
 ; How many characters before a restored place identify it.
 global TYPOGRAPHY_PLACE_CHARS := 32
 global TYPOGRAPHY_LINE_BREAKS := "`n`r"
-; The detail of a provisional quote that closes.
-global TYPOGRAPHY_CLOSING := "close"
 ; From here on, scripts whose words no space separates, and their punctuation.
 global TYPOGRAPHY_FIRST_WIDE := 0x3000
 
@@ -419,10 +417,15 @@ _Typography_Settle(Engine, Char, Text) {
 				: IsLetter ? Engine.Profile["leading_apostrophe"] : ""
 			return Mark == "" ? "" : _Typography_Edit("apostrophe", Held.Tail . Char, Mark . Char)
 		case "quote":
-			; « "" » is no quotation, and in Hebrew a letter shows the mark stood inside a word.
-			Refuted := Held.Detail == TYPOGRAPHY_CLOSING ? IsLetter : Char == '"'
+			; « "" » is no quotation.
+			Refuted := Char == '"'
 			if Refuted
-				Engine.QuoteOpen := Engine.QuoteOpenOnLine := Held.Detail == TYPOGRAPHY_CLOSING
+				Engine.QuoteOpen := Engine.QuoteOpenOnLine := false
+		case "closing":
+			; In Hebrew, a letter shows that the mark stood inside a word.
+			Refuted := IsLetter
+			if Refuted
+				Engine.QuoteOpen := Engine.QuoteOpenOnLine := true
 		case "apostrophe":
 			Refuted := _Typography_In(Code["after_apostrophe"], Char)
 		case "ellipsis":
@@ -490,7 +493,7 @@ _Typography_NoteQuote(Engine, Insert) {
 	Profile := Engine.Profile
 	; The two marks may be the same one: only an opening one awaits what follows.
 	Held := Engine.Provisional
-	if IsObject(Held) && Held.Kind == "quote" && Held.Detail == ""
+	if IsObject(Held) && Held.Kind == "quote"
 		Engine.QuoteOpen := Engine.QuoteOpenOnLine := true
 	else if Insert == Profile["quote_space"] . Profile["quote_close"]
 		Engine.QuoteOpen := Engine.QuoteOpenOnLine := false
@@ -552,7 +555,7 @@ _Typography_Quote(Engine, Text, StartKnown) {
 _Typography_ClosingQuote(Engine, Erase) {
 	Insert := Engine.Profile["quote_space"] . Engine.Profile["quote_close"]
 	if Engine.Profile["quote_in_word"]
-		Engine.Provisional := { Kind: "quote", Tail: Insert, Original: Erase, Detail: TYPOGRAPHY_CLOSING }
+		Engine.Provisional := { Kind: "closing", Tail: Insert, Original: Erase, Detail: "" }
 	return _Typography_Edit("quotes", Erase, Insert)
 }
 

@@ -16,8 +16,6 @@ local M = {}
 
 local is_letter, is_digit = Text.is_letter, Text.is_digit
 
--- The detail of a provisional quote that closes.
-local CLOSING = "close"
 -- The first byte from U+3000 on: scripts whose words no space separates, and
 -- their punctuation.
 local FIRST_WIDE_BYTE = 0xE3
@@ -45,10 +43,14 @@ function SETTLE.leading(self, held, char)
 	return mark ~= "" and edit_of("apostrophe", held.tail .. char, mark .. char)
 end
 
---- « "" » is no quotation, and in Hebrew a letter shows the mark stood inside a word.
-function SETTLE.quote(self, held, char)
-	if held.detail == CLOSING then return is_letter(self, char) end
+--- « "" » is no quotation.
+function SETTLE.quote(_, _, char)
 	return char == '"'
+end
+
+--- In Hebrew, a letter shows that the mark stood inside a word.
+function SETTLE.closing(self, _, char)
+	return is_letter(self, char)
 end
 
 function SETTLE.apostrophe(self, _, char)
@@ -82,8 +84,8 @@ function M.settle(self, char, text)
 	if text:sub(-#held.tail) ~= held.tail then return nil end
 	local verdict = SETTLE[held.kind](self, held, char)
 	if verdict ~= true then return verdict or nil end
-	if held.kind == "quote" then
-		self.quote_open = held.detail == CLOSING
+	if held.kind == "quote" or held.kind == "closing" then
+		self.quote_open = held.kind == "closing"
 		self.quote_open_on_line = self.quote_open
 	end
 	return { kind = "restore", erase = held.tail .. char, insert = held.original .. char, undoable = false }
@@ -127,7 +129,7 @@ end
 local function closing_quote(self, erase)
 	local insert = self.profile.quote_space .. self.profile.quote_close
 	if self.profile.quote_in_word then
-		self.provisional = { kind = "quote", tail = insert, original = erase, detail = CLOSING }
+		self.provisional = { kind = "closing", tail = insert, original = erase, detail = "" }
 	end
 	return edit_of("quotes", erase, insert)
 end
