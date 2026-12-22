@@ -1053,8 +1053,8 @@ async function runEngine(engine, site, basePath) {
 					if (new URL(response.url()).origin === origin && response.status() >= 400)
 						errors.push(response.url() + ' HTTP ' + response.status());
 				});
-				// The smoke test's inert fixtures answer the GitHub API and the
-				// fonts; any other remote request fails the gate.
+				// The smoke test's inert fixtures answer the GitHub API;
+				// any other remote request fails the gate.
 				await context.route('**/*', async (route) => {
 					const url = route.request().url();
 					if (new URL(url).origin === origin) return route.continue();
@@ -1066,8 +1066,6 @@ async function runEngine(engine, site, basePath) {
 							headers: { 'Access-Control-Allow-Origin': '*' },
 							body: JSON.stringify(fixture)
 						});
-					const external = smoke.authoredExternalFixture(url);
-					if (external !== null) return route.fulfill({ status: 200, ...external });
 					errors.push('Unexpected remote request: ' + url);
 					return route.abort();
 				});

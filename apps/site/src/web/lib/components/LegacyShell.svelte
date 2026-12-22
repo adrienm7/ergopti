@@ -32,6 +32,7 @@
 	import tocbot from 'tocbot';
 	import '#lib/css/tocbot.css';
 
+	import '#lib/css/legacy_fonts.css';
 	import '#lib/css/global.css';
 	import '#lib/css/layout.css';
 	import '#lib/css/cards.css';

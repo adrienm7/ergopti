@@ -466,8 +466,6 @@ async function withContext(browser, origin, viewport, visit) {
 					headers: { 'Access-Control-Allow-Origin': '*' },
 					body: JSON.stringify(fixture)
 				});
-			const external = smoke.authoredExternalFixture(url);
-			if (external !== null) return route.fulfill({ status: 200, ...external });
 			return route.abort();
 		});
 		await visit(context, inflight);
