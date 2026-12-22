@@ -16,7 +16,7 @@ En bref : ni compte, ni cookie, ni publicité, et rien n’est vendu ni partagé
 
 **Les journaux du serveur.** GitHub, l’hébergeur, enregistre l’adresse IP de chaque visiteur pour la sécurité. Il en fixe la durée de conservation : voir [sa documentation](https://docs.github.com/fr/pages/getting-started-with-github-pages/what-is-github-pages) et [sa déclaration de confidentialité](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement). GitHub est une société américaine : ces données peuvent être traitées aux États-Unis.
 
-**Certaines pages en français** demandent aussi à GitHub le numéro de la dernière version, ce qui lui montre votre adresse IP.
+**Les pages de téléchargement** demandent aussi à GitHub la dernière version et la taille de ses fichiers, ce qui lui montre votre adresse IP.
 
 ## Ce qui reste sur votre appareil
 
