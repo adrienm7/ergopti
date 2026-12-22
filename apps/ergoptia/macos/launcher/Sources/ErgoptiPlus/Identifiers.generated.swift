@@ -65,6 +65,7 @@ enum Identifiers {
 	}
 	enum MacosHost {
 		static let dockBundleId = "com.apple.dock"
+		static let systemSettingsBundleId = "com.apple.systempreferences"
 		static let quarantineAttribute = "com.apple.quarantine"
 		static let leftoverCopyEnv = "ERGOPTI_LAUNCHER_LEFTOVER_COPY"
 		static let updateConsentTokenEnv = "ERGOPTI_UPDATE_CONSENT_TOKEN"
