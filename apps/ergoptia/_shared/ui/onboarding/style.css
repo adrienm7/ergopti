@@ -293,7 +293,7 @@ h1 {
 	width: 100%;
 }
 
-#config-input {
+.config-input {
 	background: var(--theme-white);
 	border: 0.09375rem solid var(--theme-grey-d0d0d0);
 	border-inline-end: none;
@@ -310,13 +310,13 @@ h1 {
 		box-shadow 0.15s;
 }
 
-#config-input:focus {
+.config-input:focus {
 	border-color: var(--theme-blue);
 	box-shadow: 0 0 0 0.1875rem rgba(0, 122, 255, 0.15);
 	z-index: 1;
 }
 
-#config-browse {
+.config-browse {
 	border-radius: 0 0.4375rem 0.4375rem 0;
 	flex-shrink: 0;
 	padding: 0.4375rem 0.75rem;
@@ -573,7 +573,7 @@ button:hover {
 }
 
 /* The Back button sits on the left, Next / Finish on the right. */
-#btn-back {
+.btn-back {
 	margin-inline-end: auto;
 }
 
