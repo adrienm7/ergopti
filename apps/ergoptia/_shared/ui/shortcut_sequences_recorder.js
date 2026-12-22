@@ -45,31 +45,45 @@
 		Backquote: 'sc029'
 	};
 
+	// The key a page event's Control and Meta stand for, as role_keys names it.
+	const CONTROL_KEYS = ['ctrl'];
+	const META_KEYS = ['cmd', 'win', 'super'];
+
 	/**
-	 * The role a modifier key plays on a platform, or null.
+	 * The roles Control and Meta play where a driver's roles sit on these keys.
+	 * @param {Record<string, string>} roleKeys One driver's row of DATA.role_keys.
+	 * @returns {{control: string, meta: string}}
+	 */
+	function rolesOfKeys(roleKeys) {
+		const roleOn = (keys) => Object.keys(roleKeys).find((role) => keys.includes(roleKeys[role]));
+		return { control: roleOn(CONTROL_KEYS), meta: roleOn(META_KEYS) };
+	}
+
+	/**
+	 * The role a modifier key plays, or null.
 	 * @param {string} key KeyboardEvent.key.
-	 * @param {string} platform "windows", "macos" or "linux".
+	 * @param {{control: string, meta: string}} roles
 	 * @returns {string|null}
 	 */
-	function roleOfModifier(key, platform) {
+	function roleOfModifier(key, roles) {
 		if (key === 'Shift') return 'shift';
 		if (key === 'Alt') return 'alt';
-		if (key === 'Control') return platform === 'macos' ? 'secondary' : 'primary';
-		if (key === 'Meta' || key === 'OS') return platform === 'macos' ? 'primary' : 'meta';
+		if (key === 'Control') return roles.control;
+		if (key === 'Meta' || key === 'OS') return roles.meta;
 		return null;
 	}
 
 	/** The roles an event holds, in the slot grammar's order. */
-	function heldRoles(event, platform) {
+	function heldRoles(event, roles) {
 		const held = new Set();
-		// AltGr selects a level: on Windows it also reports Ctrl and Alt held.
+		// AltGr selects a level: where Ctrl is the command modifier, it also
+		// reports Ctrl and Alt held.
 		const altGr =
 			typeof event.getModifierState === 'function' && event.getModifierState('AltGraph');
 		if (event.shiftKey) held.add('shift');
 		if (event.altKey && !altGr) held.add('alt');
-		if (event.ctrlKey && !(altGr && platform !== 'macos'))
-			held.add(platform === 'macos' ? 'secondary' : 'primary');
-		if (event.metaKey) held.add(platform === 'macos' ? 'primary' : 'meta');
+		if (event.ctrlKey && !(altGr && roles.control === 'primary')) held.add(roles.control);
+		if (event.metaKey) held.add(roles.meta);
 		return ROLE_ORDER.filter((role) => held.has(role));
 	}
 
@@ -96,13 +110,13 @@
 		 * @param {{platform: string, doubleWindowMs: number, leader?: string|null}} opts
 		 */
 		constructor(opts) {
-			if (!['windows', 'macos', 'linux'].includes(opts.platform))
+			if (!Object.hasOwn(Core.DATA.role_keys, opts.platform))
 				throw new Error('shortcut sequence recorder: unknown platform ' + opts.platform);
 			if (!Number.isInteger(opts.doubleWindowMs) || opts.doubleWindowMs < 1)
 				throw new Error(
 					'shortcut sequence recorder: doubleWindowMs must be a positive whole number'
 				);
-			this.platform = opts.platform;
+			this.roles = rolesOfKeys(Core.DATA.role_keys[opts.platform]);
 			this.doubleWindowMs = opts.doubleWindowMs;
 			this.leader = opts.leader || null;
 			this.steps = [];
@@ -137,7 +151,7 @@
 				this.cancelled = true;
 				return { cancelled: true };
 			}
-			const role = roleOfModifier(event.key, this.platform);
+			const role = roleOfModifier(event.key, this.roles);
 			if (role) {
 				this.modifierClean = this.modifierDown === null;
 				this.modifierDown = role;
@@ -146,7 +160,7 @@
 			this.modifierClean = false;
 			const key = keyOf(event);
 			if (key === null) return { ignored: true };
-			const roles = heldRoles(event, this.platform);
+			const roles = heldRoles(event, this.roles);
 			return this.push(roles.length ? [...roles, key].join('_') : key, at);
 		}
 
@@ -157,7 +171,7 @@
 		 * @returns {{step?: string, ignored?: boolean}}
 		 */
 		keyUp(event, at) {
-			const role = roleOfModifier(event.key, this.platform);
+			const role = roleOfModifier(event.key, this.roles);
 			if (this.cancelled || role === null || role !== this.modifierDown) return { ignored: true };
 			const lone = this.modifierClean;
 			this.modifierDown = null;
@@ -192,5 +206,5 @@
 		}
 	}
 
-	return { Recorder, roleOfModifier, heldRoles, keyOf };
+	return { Recorder };
 });

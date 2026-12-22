@@ -257,7 +257,10 @@ async function main() {
 		'shortcuts.script_control.script_altgr_backspace',
 		'shortcuts.script_control.script_altgr_delete',
 		'shortcuts.script_control.script_altgr_enter',
-		'shortcuts.script_control.script_altgr_escape'
+		'shortcuts.script_control.script_altgr_escape',
+		// A double Shift opens the hotstring search (maintainer's decision of
+		// 2026-12-22); "none" switches it off.
+		'shortcuts.sequences.double-shift'
 	];
 	const activeByDefault = [];
 	for (const entry of manifest.entries) {

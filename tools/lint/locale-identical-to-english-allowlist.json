@@ -32,6 +32,14 @@
 				"uk"
 			]
 		},
+		"shortcut_sequences.editor.options": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"shortcut_sequences.editor.kind": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
 		"hotstring_palette.new.trigger_label": {
 			"reason": "loanword-or-cognate",
 			"locales": ["nl"]

@@ -96,7 +96,7 @@
 		if (kind === 'slot_taken' || kind === 'os_reserved')
 			return t(TEXT + 'problem.' + kind, { other: stepLabel(other) });
 		if (other !== undefined)
-			return t(TEXT + (kind === 'duplicate' ? 'problem.duplicate' : 'problem.overlap'), {
+			return t(TEXT + 'problem.' + (kind === 'duplicate' ? kind : 'overlap'), {
 				other: triggerLabel(other)
 			});
 		return t(TEXT + 'problem.' + kind);
