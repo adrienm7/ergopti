@@ -126,6 +126,8 @@ local MODULES = {
 	"tests.unit.shortcuts.keyboard.test_slot_roles",
 	"tests.unit.shortcuts.sequences.test_sequences_contract",
 	"tests.unit.shortcuts.sequences.test_sequences_adapter",
+	"tests.unit.shortcuts.sequences.test_layout_switch",
+	"tests.unit.keyboard.tap_hold.test_release_partner",
 	"tests.unit.shortcuts.sequences.test_sequences_editor_window",
 	"tests.unit.shortcuts.keyboard.test_unknown_slot_report",
 	"tests.unit.core.ui.editors.test_physical_shortcut_native_ready",

@@ -52,6 +52,14 @@ local TAP_HOLD_ID_OF_KEYCODE = {
 	[56] = "left_shift", [60] = "right_shift", [55] = "left_command", [54] = "right_command",
 	[59] = "left_control", [58] = "left_option",
 }
+-- The physical id of every modifier keycode, for the ones released together, and
+-- the flag its key sets.
+local ID_OF_MODIFIER_KEYCODE = {
+	[56] = { "left_shift", "shift" }, [60] = { "right_shift", "shift" },
+	[59] = { "left_ctrl", "ctrl" }, [62] = { "right_ctrl", "ctrl" },
+	[58] = { "left_option", "alt" }, [61] = { "right_option", "alt" },
+	[55] = { "left_command", "cmd" }, [54] = { "right_command", "cmd" },
+}
 -- The flag each role's key sets.
 local FLAG_OF_ROLE = { shift = "shift", primary = "cmd", secondary = "ctrl", alt = "alt" }
 -- hs.eventtap flags in the native ids of slot_roles.json for macOS, in order.
@@ -64,6 +72,10 @@ local REPLAY_MODIFIER = { ["cmd"] = "cmd", ["ctrl"] = "ctrl", ["option"] = "alt"
 local REPLAY_KEY = { space = "space", enter = "return", period = ".", comma = ",", quote = "'", capslock = "capslock" }
 
 local _tooltip_cleanup = nil
+-- The modifier keys down now, by physical id.
+local _modifiers_down = {}
+-- The pairs bound to their release, as the deployed Karabiner rules must know them.
+local _release_pairs = {}
 
 --- Reads the decoded config.toml ({} when absent); raises on an unreadable file.
 --- @return table decoded
@@ -172,13 +184,40 @@ local Owner = require("shortcuts.engine.sequences.driver").owner({
 	required = { "execute", "press", "notify", "app", "active", "action_label" },
 })
 
+--- Keeps the pairs of the running session and, when they changed, has the
+--- Karabiner rules built again: Karabiner runs the taps of the two keys.
+--- @param first boolean Whether the shortcuts just started: the boot deploys the rules itself.
+local function follow_release_pairs(first)
+	local before = _release_pairs
+	_release_pairs, _modifiers_down = Owner.session():release_pairs(), {}
+	local function text(list)
+		local names = {}
+		for index, pair in ipairs(list) do names[index] = table.concat(pair, "+") end
+		return table.concat(names, " ")
+	end
+	if first or text(before) == text(_release_pairs) then return end
+	local Keyboard = package.loaded["keyboard.engine.init"] or package.loaded["keyboard.engine"]
+	if type(Keyboard) ~= "table" or not Keyboard.get_enabled() then return end
+	hs.timer.doAfter(0, function() Keyboard.regenerate() end)
+end
+
+--- The pairs of keys bound to their release together.
+--- @return table pairs Array of { physical id, physical id }.
+function M.release_pairs() return _release_pairs end
+
 --- Starts the adapter; a second start is refused.
 --- @param deps table { execute(action, binding_id), press(key, modifiers), notify(title, message),
 ---   app() -> string|nil, active() -> boolean, action_label(action) -> string }.
-M.start = Owner.start
+function M.start(deps)
+	Owner.start(deps)
+	follow_release_pairs(true)
+end
 
 --- Rebuilds the session after a configuration change.
-M.reload = Owner.reload
+function M.reload()
+	Owner.reload()
+	if Owner.session() ~= nil then follow_release_pairs(false) end
+end
 
 --- Stops the adapter; start() may run again.
 M.stop = Owner.stop
@@ -214,11 +253,26 @@ end
 function M.on_flags_changed(keycode, flags)
 	local session, deps = Owner.session(), Owner.deps()
 	if session == nil then return end
+	local key = ID_OF_MODIFIER_KEYCODE[keycode]
+	if key ~= nil then
+		-- The flag stays set while the same modifier's other key is down: a second
+		-- edge of a key that is down is its release.
+		local id, is_down = key[1], flags[key[2]] == true and not _modifiers_down[key[1]]
+		_modifiers_down[id] = is_down or nil
+		if not deps.active() then session:key_down() end
+		session:physical_modifier(id, is_down, { app = deps.app })
+	end
 	local role = ROLE_OF_MODIFIER_KEYCODE[keycode]
 	if role == nil then return end
 	local down = flags[FLAG_OF_ROLE[role]] == true
 	if not down and not deps.active() then return end
 	session:modifier(role, down, { app = deps.app, claimed = has_tap_action(keycode) })
+end
+
+--- A mouse button was pressed: a modifier held through it is no tap.
+function M.on_pointer()
+	local session = Owner.session()
+	if session ~= nil then session:key_down() end
 end
 
 --- The modifiers a lone tap can come from, for the editor: { role, key } with

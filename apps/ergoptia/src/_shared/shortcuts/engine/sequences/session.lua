@@ -22,6 +22,7 @@
 
 local Config = require("shortcuts.engine.sequences.config")
 local Engine = require("shortcuts.engine.sequences.engine")
+local ReleaseChord = require("shortcuts.engine.sequences.release_chord")
 
 local M = {}
 M.__index = M
@@ -53,6 +54,7 @@ function M.new(options, deps)
 		modifier_down = nil,
 		modifier_at = nil,
 		modifier_clean = false,
+		chord = ReleaseChord.new(engine:release_pairs(), window),
 	}, M)
 	for _, problem in ipairs(engine:problems()) do
 		deps.logger.warn(deps.tag, "Shortcut sequence %s not bound: %s%s.", tostring(problem.trigger), problem.kind,
@@ -153,9 +155,31 @@ function M:interrupt()
 	return apply(self, self.engine:interrupt(), nil)
 end
 
---- Any key other than a modifier went down: a modifier held now is no lone tap.
+--- Any key other than a modifier went down, or a button was pressed: a modifier
+--- held now is no lone tap, and two of them are a chord with that key.
 function M:key_down()
 	self.modifier_clean = false
+	self.chord:spoil()
+end
+
+--- The pairs of modifier keys bound to their release: a tap-hold runs no tap of
+--- a key while its partner is held (one gesture, one action).
+--- @return table pairs Array of { key, key }.
+function M:release_pairs() return self.engine:release_pairs() end
+
+--- A physical modifier key went down or up, whatever its role: two bound ones
+--- let go together run their action.
+--- @param key string The key's physical id (left_ctrl, right_alt…).
+--- @param is_down boolean
+--- @param ctx table|nil { app }
+function M:physical_modifier(key, is_down, ctx)
+	assert(not self.stopped, "sequence session: physical modifier after stop")
+	if is_down then return self.chord:down(key, self.deps.now()) end
+	local pair = self.chord:up(key, self.deps.now())
+	local binding = pair and not self.engine:waiting() and self.engine:release_binding(pair, ctx) or nil
+	if binding == nil then return end
+	self:interrupt()
+	apply(self, { fire = binding }, ctx)
 end
 
 --- A modifier key went down or up. A modifier pressed and released alone, no

@@ -260,7 +260,7 @@ async function main() {
 		'shortcuts.script_control.script_altgr_escape',
 		// A double Shift opens the hotstring search (maintainer's decision of
 		// 2026-12-22); "none" switches it off.
-		'shortcuts.sequences.double-shift'
+		'shortcuts.sequences.release-left_ctrl-left_shift'
 	];
 	const activeByDefault = [];
 	for (const entry of manifest.entries) {

@@ -33,10 +33,11 @@ _RShiftHoldModKey() {
 }
 
 _RShiftHandleHold(PhysicalModifierPassthrough) {
+	Alone := !ShortcutSequencesUnderPartner("right_shift")
 	Result := TapHoldOwnImmediateModifier("right_shift", "SC036",
 		_RShiftHoldModKey(), TapHoldDuration(TapHold, "right_shift"),
 		,,,,,, PhysicalModifierPassthrough)
-	if (Result["tap"] and Result["elapsed_ms"] >= TapMinDurationMs() and TapHoldPriorKeyIsSelf("right_shift"))
+	if (Result["tap"] and Result["elapsed_ms"] >= TapMinDurationMs() and TapHoldPriorKeyIsSelf("right_shift") and Alone)
 		_RShiftDispatch()
 }
 
@@ -52,6 +53,7 @@ _RShiftHandleHold(PhysicalModifierPassthrough) {
 #HotIf TapHoldTapAction(TapHold, "right_shift") != "" and TapHoldHoldModifier(TapHold, "right_shift") == "" and TapHoldHoldLayer(TapHold, "right_shift") == "" and not LayerEnabled
 ~*$SC036::
 {
+	Alone := !ShortcutSequencesUnderPartner("right_shift")
 	; Bounded (unlike a bare KeyWait): a lost SC036 key-up can never wedge
 	; this hotkey's tap/hold discrimination forever (hold-keywait-whole-class).
 	; Pressed alone, the Shift still taps up to the lone tap window.
@@ -65,6 +67,7 @@ _RShiftHandleHold(PhysicalModifierPassthrough) {
 		tap
 		and ElapsedMs >= TapMinDurationMs()
 		and TapHoldPriorKeyIsSelf("right_shift")
+		and Alone
 	) { ; A_PriorKey allows fast shortcuts under the tap threshold without triggering the tap action mid-combo
 		_RShiftDispatch()
 	}

@@ -1721,6 +1721,28 @@ type = "command"
 id = "shortcut_sequences_open"
 i18n = "menu.shortcuts.sequences.open"
 
+# Says, under the command above, that the system switches the keyboard layout
+# with the two keys a release shortcut is bound to; absent while it does not.
+[[menu.shortcuts_menu]]
+type = "list"
+id = "shortcut_sequences_notices"
+platforms = ["ahk", "linux"]
+reason_key = "platform_reason.macos_switches_input_sources_with_a_key"
+
+[[menu.shortcut_sequences_layout_switch_rows]]
+type = "label"
+id = "shortcut_sequences_layout_switch_stopped"
+i18n = "shortcut_sequences.editor.layout_switch.stopped"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.shortcut_sequences_layout_switch_rows]]
+type = "label"
+id = "shortcut_sequences_layout_switch_both"
+i18n = "shortcut_sequences.editor.layout_switch.both"
+platforms = ["linux"]
+unavailable = "hide"
+
 # « Combinaisons de touches »: every combination of two tap-hold keys, in one
 # group with a first-row switch of its own. Its rows are
 # key_combinations_group. Linux owns ordered tap/hold and same-device

@@ -25,7 +25,10 @@ for three more kinds of trigger, on Windows, macOS and Linux:
   chord, then plain letters grouped by meaning (leader W … for windows,
   leader T … for text), with which-key hints.
 
-All three need timed state (a window, a step timeout, a pending prefix), and
+A fourth kind came with the hotstring search (2026-12-22): two modifiers pressed
+together and **let go** quickly with nothing in between, left Ctrl and left Shift.
+
+They all need timed state (a window, a step timeout, a pending prefix), and
 the same input must decide the same way on all three drivers, which hook keys
 very differently: AutoHotkey hotkeys, Hammerspoon `hs.hotkey` and event taps,
 and the Linux daemon's own evdev stream.
@@ -46,7 +49,8 @@ and the Linux daemon's own evdev stream.
 1. **One trigger grammar, typed once.** A trigger id is its kind, then its
    steps, joined by `-` (`double-primary_c`, `double-shift`, `tap3-shift` up to
    the shared maximum, `seq-primary_k-s`,
-   `seq-primary_k-primary_c`, `seq-leader-w-v`). A step is a neutral slot of
+   `seq-primary_k-primary_c`, `seq-leader-w-v`,
+   `release-left_ctrl-left_shift`). A step is a neutral slot of
    the one-shortcut model, a lone modifier role, a key, or (first step of a
    sequence only) the `leader` token. A bare key never starts a trigger: it
    would fire while typing. `_shared/shortcuts/data/shortcut_sequences.json`
@@ -90,8 +94,8 @@ and the Linux daemon's own evdev stream.
    `[shortcuts.sequences]`: a value is an action id, or an inline table
    `{ action, swallow, scope, apps }` for a swallowed first press or a
    per-application scope. Group names live in `[shortcuts.sequence_groups]`,
-   keyed by the prefix (`"seq-leader-w" = "Windows"`). `double-shift` opens
-   the hotstring search out of the box (maintainer decision of 2026-12-22), a
+   keyed by the prefix (`"seq-leader-w" = "Windows"`). `release-left_ctrl-left_shift`
+   opens the hotstring search out of the box (maintainer decision of 2026-12-22), a
    manifest row of `[shortcuts.sequences]`; `"none"` switches a trigger off.
    A shipped trigger is read after the user's own, so a conflict refuses the
    shipped one.
@@ -101,6 +105,21 @@ and the Linux daemon's own evdev stream.
    (`engine/sequences/editor.lua`, ported to AutoHotkey) validates, writes
    `[shortcuts.sequences]` and reloads the hooks;
    `sequence_editor_vectors.json` pins both.
+
+9. **A release only watches.** `release_chord.lua` (ported to AutoHotkey) reads
+   the edges of the physical modifier keys and swallows none, so Ctrl+Shift+T and
+   Ctrl+Shift+click are what they were. The gesture counts when it held the two
+   keys only, each once and no longer than a lone modifier tap, with no other key,
+   button or wheel. Its keys are the left Ctrl and both Shifts: Alt and the Windows
+   key open a menu when they go up alone, and the right Ctrl's tap-hold can act at
+   its key-down. While a pair is bound, a key pressed under its partner runs no tap
+   of its own on any driver (`release_partners` on Linux, `release_partner.lua` in
+   the Karabiner rules, `ShortcutSequencesUnderPartner` on Windows).
+10. **The system may switch its keyboard layout with the same keys.** Windows does
+    it when Ctrl+Shift goes up with no key in between: a masked key pressed under
+    the two keeps it from doing so while the shortcut is bound. XKB's `grp:` options
+    do it at the second key's press, which only a delay on every Ctrl+Shift could
+    prevent: the editor and the menu say that both happen.
 
 ## Consequences
 
@@ -133,6 +152,7 @@ and the Linux daemon's own evdev stream.
 | Alternative                                                    | Why rejected                                                                                                        |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Vim's `timeoutlen`: let a short binding wait for a longer one  | Every press of the shorter binding would be late by the timeout, and the result depends on typing speed.            |
+| Bind the release as a key combination of the tap-hold engine   | A combination takes its second key at the press and gives back synthetic modifiers: every Ctrl+Shift would change.  |
 | Generate sequences into Karabiner on macOS                     | Karabiner's variables can model a sequence, but the which-key list, scopes and the editor would still need the app. |
 | Three hand-written engines                                     | Three copies of timed state drift; the corpus would have nothing single to pin.                                     |
 | Hook every key on Windows and macOS to see the in-between keys | Adds work to every keystroke; a hotkey on the first step and `A_PriorKey` or the event tap's next key suffice.      |

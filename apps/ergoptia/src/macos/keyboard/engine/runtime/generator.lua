@@ -55,6 +55,7 @@ local NavLayer = require("keyboard.engine.layers.nav_layer")
 local ScriptChordRules = require("keyboard.engine.layers.script_chord_rules")
 local Defaults = require("keyboard.engine.runtime.defaults")
 local TapDanceBuilder = require("keyboard.engine.runtime.tap_dance_builder")
+local ReleasePartner = require("keyboard.engine.runtime.release_partner")
 local RuntimeVariables = require("keyboard.engine.runtime.runtime_variables")
 local Layout = require("layouts.engine.layout")
 local TableUtil = require("core.text.engine.table_util")
@@ -2590,6 +2591,7 @@ function M.build_karabiner_json(
 	end
 	local deployed_tap_timeouts = {}
 	local tap_dance_rules, deployed_tap_waits = {}, {}
+	local release_partners = ReleasePartner.partners(state.release_pairs)
 	for _, key_def in ipairs(tap_hold_keys) do
 		local cfg         = state.tap_hold_config[key_def.id] or {}
 		local tap_id      = cfg.tap  or "none"
@@ -2644,6 +2646,7 @@ function M.build_karabiner_json(
 		end
 		if rule then
 			if not dance then apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
+			ReleasePartner.apply(rule, key_def, release_partners, held_var_name)
 			all_rules[#all_rules + 1] = rule
 			-- Historical ownership evidence must retain the pre-timer graph.
 			legacy_tap_hold_rules[rule] = build_tap_hold_rule(key_def, tap_action, hold_action, per_key_ms, false)

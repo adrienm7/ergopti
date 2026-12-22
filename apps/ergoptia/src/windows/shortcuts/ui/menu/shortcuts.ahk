@@ -34,6 +34,8 @@ _BuildShortcutsSubmenu(TargetMenu := unset) {
 	; updater-driven tray refresh
 	ListProviders := Map(
 		"keyboard_slots",             () => KeyboardSlotRows(),
+		"shortcut_sequences_notices", () => ShortcutSequencesMeetLayoutSwitch()
+			? MenuRenderer_TemplateRows("shortcut_sequences_layout_switch_rows", Map(), Map(), Map()) : [],
 		; The number-row tap keys: labels read live from the layout in use.
 		"tap_keys",                   () => TapKeyRows(),
 		"wrap_symbols_menu",          () => _SC_WrapSymbolRows(),
