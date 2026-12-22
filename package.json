@@ -671,6 +671,7 @@
 		"test:ahk-runner-arguments": "node ./tools/test/test-ahk-runner-arguments.cjs",
 		"test:wine-runner-process-guard": "node ./tools/test/test-wine-runner-process-guard.cjs",
 		"test:ahk-reserved-words": "node ./tools/test/test-ahk-reserved-words.cjs",
+		"test:network-connections-document": "node ./tools/test/test-network-connections-document.cjs",
 		"test:ahk-wine-suite": "node ./tools/test/test-ahk-wine-suite.cjs",
 		"test:ahk-loop-capture": "node ./tools/test/test-ahk-loop-capture.cjs",
 		"test:lua-closure-before-local": "node ./tools/test/test-lua-closure-before-local.cjs",
