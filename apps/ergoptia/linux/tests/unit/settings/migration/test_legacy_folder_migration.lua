@@ -429,6 +429,29 @@ helpers.describe("Linux legacy folder migration", function()
 		helpers.assert_true(lines[3]:find("^WARN Kept legacy folder entry /c") ~= nil, lines[3])
 	end)
 
+	helpers.it("answers for a present, absent or dangling entry, and keeps a present folder, without a process (boot-probe-no-fork)", function()
+		local dir = scratch()
+		write(dir .. "/file", "x")
+		assert(require("luv").fs_symlink(dir .. "/nowhere", dir .. "/dangling"))
+		local execute, popen, started = os.execute, io.popen, 0
+		os.execute = function(...) started = started + 1; return execute(...) end
+		io.popen = function(...) started = started + 1; return popen(...) end
+		local ports = Migration.native_ports()
+		local called, answers = pcall(function()
+			return { ports.exists(dir), ports.exists(dir .. "/file"), ports.exists(dir .. "/dangling"),
+				ports.exists(dir .. "/absent"), ports.exists(dir .. "/file/below"), ports.make_dir(dir) }
+		end)
+		local before_create = started
+		local created = ports.make_dir(dir .. "/new/nested")
+		os.execute, io.popen = execute, popen
+		local exists = ports.exists(dir .. "/new/nested")
+		drop(dir)
+		assert(called, answers)
+		helpers.assert_eq(answers, { true, true, true, false, false, true })
+		helpers.assert_eq(before_create, 0, "every start asks this for each former folder before the first key is served")
+		helpers.assert_eq({ created, exists }, { true, true }, "a missing folder is still created with its parents")
+	end)
+
 	helpers.it("runs before the logger sink and the bootstrap storage (legacy-folder-migration-boot-order)", function()
 		local source = read(helpers.driver_root() .. "/ergopti_hotstrings.lua")
 		local run_at = source:find("LegacyFolderMigration.run()", 1, true)
