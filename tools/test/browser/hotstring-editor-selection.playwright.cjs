@@ -38,6 +38,36 @@ const answerStore = (page, result) => page.evaluate((value) => window.editorStor
 const message = (page) => page.locator('#msg-modal.on #msg-text').textContent();
 const drafts = (page) => page.locator('#drafts-list .draft-open').allTextContents();
 
+/** A form with another result, or a ticked Template box: the selection stays text. */
+async function checkTemplateForm(page, label) {
+	// Another result makes the form a template: the braces of the selection stay text.
+	await select(page, { output: TEXT });
+	await page.click('#results-add');
+	assert.equal(
+		await page.evaluate(() => readEntryForm().output),
+		'Dear {{name}},{enter}{enter}{tab}yes{enter}',
+		`${label}: literal in a template too`
+	);
+	await page.fill('#result-0', 'Hi');
+	assert.deepEqual(
+		await page.evaluate(() => readEntryForm().alternatives),
+		['Hi'],
+		'the selection is the first result only'
+	);
+	await page.click('#result-remove-0');
+
+	// A template begun by hand is not free: the selection waits as a draft.
+	assert.ok(await page.locator('#cb-template').isChecked());
+	await select(page, { output: '{date}' });
+	assert.match(await message(page), /kept as a draft/);
+	assert.equal((await drafts(page)).length, 2);
+	await page.click('#msg-modal button');
+	await page.click('#entry-modal .modal-foot .btn-s');
+	await page.click('.btn-add');
+	await page.locator('#entry-modal.on').waitFor();
+	await select(page, { output: 'selected' });
+}
+
 checkEditor('selected text', async ({ openEditor, label }) => {
 	const page = await openEditor();
 	await answerStore(page, { ok: true, content: '' });
@@ -66,6 +96,8 @@ checkEditor('selected text', async ({ openEditor, label }) => {
 	await select(page, { output: 'selected' });
 	assert.equal(await output(page), 'selected', `${label}: the selection wins over the clipboard`);
 	assert.equal((await drafts(page)).length, 1, 'no draft for a form nobody began');
+
+	await checkTemplateForm(page, label);
 
 	// Over the limit: said, and nothing is cut.
 	await page.click('#clip-clear');

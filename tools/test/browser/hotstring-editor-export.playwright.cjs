@@ -62,4 +62,25 @@ checkEditor('export', async ({ openEditor, label }) => {
 	await page.getByRole('region', { name: 'personal-hotstrings.json', exact: true }).waitFor();
 	assert.equal(await page.locator('.import-group select').first().inputValue(), 'own_export');
 	assert.equal(await page.locator('.import-row.duplicate').count(), 2);
+
+	// An entry with several results keeps them, and the preview shows each of them.
+	const other = await openEditor();
+	const several = { alternatives: ['Hi {{you}}', 'Hey'], pick: 'random' };
+	await other.evaluate((results) => {
+		Object.assign(D.sections[0].entries[0], { output: 'Hello', template: true }, results);
+	}, several);
+	await other.locator('.sec-export').first().click();
+	const { content } = await lastFile(other);
+	const [first] = JSON.parse(content).sections[0].entries;
+	assert.deepEqual([first.alternatives, first.pick], [several.alternatives, several.pick]);
+	await page.setInputFiles('#import-files', [
+		{ name: 'several.json', mimeType: 'application/json', buffer: Buffer.from(content) }
+	]);
+	const table = page.getByRole('region', { name: 'several.json', exact: true });
+	await table.waitFor();
+	assert.deepEqual(
+		await table.locator('ol li').allTextContents(),
+		several.alternatives,
+		`${label}: no result arrives unseen`
+	);
 });

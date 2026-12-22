@@ -80,6 +80,7 @@ function scripts() {
 		'hotstring_template_text.js',
 		'hotstring_template_numbers.js',
 		'hotstring_template_dates.js',
+		'hotstring_template_results.js',
 		'hotstring_template.js',
 		'_generated/terminators.js',
 		'hotstring_trigger_conflicts.js',

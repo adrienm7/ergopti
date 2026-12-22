@@ -23,6 +23,7 @@
 			item.flags,
 			{ is_case_sensitive_strict: item.flags.is_case_sensitive === true },
 			item.template ? { template: true } : {},
+			item.alternatives ? { alternatives: item.alternatives.slice(), pick: item.pick } : {},
 			item.priority === undefined ? {} : { priority: item.priority },
 			off ? { enabled: false } : {}
 		);

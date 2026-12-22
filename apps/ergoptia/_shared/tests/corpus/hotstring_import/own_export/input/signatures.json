@@ -10,7 +10,10 @@
 				{ "trigger": "bad★", "output": "{nope}", "template": true },
 				{ "trigger": "act★", "output": "", "action": "media_next" },
 				{ "trigger": "Exact", "output": "exact", "is_case_sensitive": true, "final_result": true },
-				{ "trigger": 3 }
+				{ "trigger": 3 },
+				{ "trigger": "hi★", "output": "Hello", "template": true, "alternatives": ["Hi {{you}}", "Hey{enter}"], "pick": "random" },
+				{ "trigger": "yo★", "output": "Yo", "template": true, "alternatives": ["Yo", "{nope}"] },
+				{ "trigger": "plain★", "output": "One", "alternatives": ["Two"] }
 			]
 		},
 		null
