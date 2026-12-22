@@ -11,28 +11,11 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local DaemonCallbacks = require("tests.support.hotstrings.daemon_callbacks")
 local Engine = require("hotstrings.engine.engine")
 
 local REMINDER = "hotstrings.engine.reminder"
 local WORD_RESET = "hotstrings.engine.word_reset"
-
---- Extracts Main's two callbacks, as test_undo_owner.lua does.
---- @param environment table Controlled callback dependencies.
---- @return function character, function control
-local function main_callbacks(environment)
-	local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
-	local source = file:read("*a"); assert(file:close())
-	local first = assert(source:find("\tlocal function handle_char(", 1, true))
-	local last = assert(source:find("\n\ton_char = input_capture_gate.guard(handle_char)", first, true))
-	local body = "local _undoable; local on_char; " .. source:sub(first, last - 1)
-	first = assert(source:find("\tlocal function handle_control(", 1, true))
-	last = assert(source:find("\n\tlocal on_control = input_capture_gate.guard(handle_control)", first, true))
-	body = body .. source:sub(first, last - 1) .. "\non_char=handle_char; return handle_char,handle_control"
-	local chunk
-	if loadstring then chunk = assert(loadstring(body)); setfenv(chunk, environment)
-	else chunk = assert(load(body, "actual Main reminder callbacks", "t", environment)) end
-	return chunk()
-end
 
 local function codepoints(text)
 	local out = {}
@@ -40,25 +23,16 @@ local function codepoints(text)
 	return out
 end
 
---- Builds the daemon callbacks over a fresh engine and a text field.
---- @param options table { mode, app, field_mode, off_here, mappings }
---- @return table world
-local function daemon(options)
-	options = options or {}
-	local state = { now = 1000, notices = {}, field = "", recorded = 0, paused = false, turns = {} }
-	local WordReset = helpers.load_module(WORD_RESET)
-	assert(WordReset.adopt_configuration({ hotstrings = { reminder_mode = options.mode or "reminder" } }))
-	local engine = Engine.new()
-	engine:load_mappings(options.mappings or {
-		{ trigger = "ct★", replacement = "c’était", is_word = true, auto_expand = true },
-		{ trigger = "rdv", replacement = "rendez-vous", is_word = true },
-		{ trigger = "iban", replacement = "FR7612345678", is_word = true, is_case_sensitive = true, is_private = true },
-	})
+--- The text field behind the injector: what the user would see.
+--- @param state table { field, queued, injections }.
+--- @return table injector
+--- @return function erase (count) Deletes the last characters.
+local function text_field(state)
 	local function erase(count)
 		local cps = codepoints(state.field)
 		state.field = table.concat(cps, "", 1, math.max(0, #cps - count))
 	end
-	local injector = {
+	return {
 		_is_injecting = function() return false end,
 		_begin_injection = function() end,
 		_end_injection = function() return state.queued or {} end,
@@ -69,35 +43,33 @@ local function daemon(options)
 			state.injections = (state.injections or 0) + 1
 			return { ok = true, cleanup_ok = true }
 		end,
-	}
-	local noop = function() end
-	local logger = { debug = noop, info = noop, warn = noop, error = noop, success = noop, start = noop }
-	local guard = {
+	}, erase
+end
+
+--- The focus guard's verdict of a case.
+local function focus_guard(options)
+	return {
 		text_automation = function() return options.field_mode ~= "refused", options.field_mode or "field" end,
 		blocks_text = function() return false end,
 		current_context = function() return nil end,
 		capture_text_owner = function() return { field = "owned" } end,
-		invalidate = noop,
+		invalidate = function() end,
 	}
+end
+
+--- The callbacks' dependencies with the real reminder and word-reset rules.
+local function environment_of(state, engine, injector, options)
+	local WordReset = helpers.load_module(WORD_RESET)
+	assert(WordReset.adopt_configuration({ hotstrings = { reminder_mode = options.mode or "reminder" } }))
 	local reminder = helpers.load_module(REMINDER)
-	local environment = setmetatable({
-		injector = injector, secure_focus_guard = guard, engine = engine, Logger = logger, LOG = "test",
+	local environment = DaemonCallbacks.environment(state, engine, {
+		injector = injector, secure_focus_guard = focus_guard(options), WordReset = WordReset,
 		script_actions = { is_paused = function() return state.paused end },
-		keyboard_hook = { held_modifiers = function() return {} end },
-		keyboard_shortcuts = { collision_identity = function(key) return key end, chord_name = noop, dispatch = noop },
-		Monotonic = { now_ms = function() return state.now end, resolution_ms = function() return 1 end },
-		WordReset = WordReset,
+		keyboard_shortcuts = { collision_identity = function(key) return key end, chord_name = function() end,
+			dispatch = function() end },
 		terminators_mod = { is_terminator = function(ch) return ch == " " or ch == "." or ch == "\n" end,
 			terminator_is_consumed = function() return false end },
-		MagicKey = { get = function() return "★" end },
-		RepeatKey = { is_enabled = function() return false end },
-		CommitFollowup = require("hotstrings.engine.expander.commit_followup"),
-		opts = { dry_run = false }, PREVIEW_MAX_CANDIDATES = 8,
 		_cached_app_id = options.app or "gedit",
-		keystats = { discard_roi = noop, record_roi_text = noop, is_unrecorded_app = function() return false end,
-			suppress = noop, unsuppress = noop, on_keydown = noop, record_suggestion = noop, record_roi_key = noop,
-			record_hotstring = function() state.recorded = state.recorded + 1 end,
-			record_correction = noop, record_shortcut = noop },
 		require = function(name)
 			if name == REMINDER then return reminder end
 			if name == "layouts.engine.game_keys_focus" then
@@ -105,8 +77,26 @@ local function daemon(options)
 			end
 			return require(name)
 		end,
-	}, { __index = _G })
-	local character, control = main_callbacks(environment)
+	})
+	environment.keystats.record_hotstring = function() state.recorded = state.recorded + 1 end
+	return environment, reminder
+end
+
+--- Builds the daemon callbacks over a fresh engine and a text field.
+--- @param options table { mode, app, field_mode, off_here, mappings }
+--- @return table world
+local function daemon(options)
+	options = options or {}
+	local state = { now = 1000, notices = {}, field = "", recorded = 0, paused = false, turns = {} }
+	local engine = Engine.new()
+	engine:load_mappings(options.mappings or {
+		{ trigger = "ct★", replacement = "c’était", is_word = true, auto_expand = true },
+		{ trigger = "rdv", replacement = "rendez-vous", is_word = true },
+		{ trigger = "iban", replacement = "FR7612345678", is_word = true, is_case_sensitive = true, is_private = true },
+	})
+	local injector, erase = text_field(state)
+	local environment, reminder = environment_of(state, engine, injector, options)
+	local character, control = DaemonCallbacks.load(environment)
 	reminder.init({
 		engine = engine, defer = function(fn) state.turns[#state.turns + 1] = fn end,
 		notify = function(text) state.notices[#state.notices + 1] = text end,
@@ -193,7 +183,9 @@ helpers.describe("hotstring reminder in the daemon callbacks", function()
 		world.backspace()
 		helpers.assert_eq(world.state.field, "unseen", "only what the key itself deleted is gone")
 	end)
+end)
 
+helpers.describe("hotstring reminder in the daemon callbacks: what counts as typed by hand", function()
 	helpers.it("the application's own undo keeps the text it brings back", function()
 		local world = daemon({ mode = "strict" })
 		world.type("hier c'était ")

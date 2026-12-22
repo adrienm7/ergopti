@@ -188,8 +188,19 @@ end
 if Expander.init(CoreState, Registry, LLMBridge) ~= true then
 	error("Keymap expander initialization did not commit.", 0)
 end
-local Reminder = HotstringReminder.new(CoreState, Expander, require("hotstrings.engine.expander.registry_groups").publication_token,
-	function() return M.focused_input_is_terminal() end)
+local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local Reminder = HotstringReminder.new(CoreState, {
+	erase = Expander.erase_typed_text, timings = require("core.timing.engine.timings"),
+	generation = require("hotstrings.engine.expander.registry_groups").publication_token,
+	is_terminal = function() return M.focused_input_is_terminal() end, is_off = LanguageFilter.hotstrings_off,
+	is_blocked = function(entry) return LanguageFilter.blocks(entry.conflicts) end,
+	defer = function(fn)
+		if select(2, TimerScheduler.after(0, fn)) ~= true then Logger.error(LOG, "A reminder step could not be scheduled.") end
+	end,
+	now_ms = function() return TimerScheduler.hotstring_time() * 1000 end,
+	translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
+	show = require("hotstrings.adapters.reminder_notice").show,
+})
 -- Switching application or window is user activity: a pending prediction stops.
 km_utils.set_context_change_listener(function()
 	LLMBridge.note_user_activity("application or window switch")

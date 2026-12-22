@@ -131,14 +131,14 @@ function hotstring_ranking_table(name_key, rows) {
 	const body = rows
 		.map(
 			(row) =>
-				`<tr><th scope="row">${escape_html(row.name)}</th>` +
+				`<tr><td role="rowheader">${escape_html(row.name)}</td>` +
 				`<td class="num">${format_number(row.uses)}</td>` +
 				`<td class="num">${escape_html(format_saved_duration(row.saved_ms))}</td>` +
 				`<td class="num">${hotstring_percent(row.share, false)}</td></tr>`
 		)
 		.join('');
 	return (
-		`<div class="ekpi-table-wrap"><table class="ekpi-table"><thead><tr>` +
+		`<div class="ekpi-table-wrap"><table class="hs-ranking"><thead><tr>` +
 		`<th scope="col">${_t(name_key)}</th>` +
 		sortable(USES, 'ui_typing.lbl_hs_uses') +
 		sortable(SAVED, 'ui_typing.lbl_time_saved') +

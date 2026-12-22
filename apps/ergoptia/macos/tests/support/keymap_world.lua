@@ -14,10 +14,17 @@ local M = {}
 
 local KEYCODE_LETTER = 0
 
---- Installs the collaborators of the real keymap graph.
---- @param effects table Mutable capture.
---- @param keep table|nil Module name to loaded module, kept across the reload.
-local function install_collaborators(effects, keep)
+local function nothing() end
+local function never() return false end
+
+--- Adds functions that do nothing to a module double.
+local function silence(module, names)
+	for _, name in ipairs(names) do module[name] = nothing end
+	return module
+end
+
+--- Forgets the keymap graph, so that the case loads its own.
+local function forget_graph(keep)
 	for name in pairs(package.loaded) do
 		if type(name) == "string" and (helpers.in_module_family(name, "hotstrings.engine.expander")
 			or helpers.is_driver_module(name)) then
@@ -25,118 +32,149 @@ local function install_collaborators(effects, keep)
 		end
 	end
 	for name, module in pairs(keep or {}) do package.loaded[name] = module end
-	local hs_stub = require("tests.stubs.hs")
-	hs_stub.__reset()
-	_G.hs = hs_stub
-	package.loaded["hs"] = hs_stub
-	package.loaded["ai.engine"] = {
-		DEFAULT_STATE = { llm_after_hotstring = false, llm_reset_on_nav = true },
-		check_modifiers = function(flags)
-			return not (flags.cmd or flags.alt or flags.ctrl or flags.shift)
-		end,
-	}
+end
+
+--- The prediction engine, whose bubble also shows a dictionary suggestion.
+local function prediction_double(effects)
 	local engine = { predictions = {}, visible = false }
 	effects.engine = engine
-	package.loaded["ai.engine.prediction.engine"] = {
+	local function clear()
+		engine.predictions, engine.visible = {}, false
+	end
+	return silence({
 		init = function() return true end,
-		set_runtime_guard = function() end,
-		get_llm_enabled = function() return false end,
+		get_llm_enabled = never, handle_chain_signal = never, has_pending_work = never,
 		reset = function()
-			engine.predictions, engine.visible = {}, false
+			clear()
 			local tooltip = package.loaded["core.ui.ui.tooltip"]
 			return tooltip and tooltip.hide_forced_silent()
 		end,
-		handle_chain_signal = function() return false end,
-		has_pending_work = function() return false end,
 		is_visible = function() return engine.visible end,
 		get_predictions = function() return engine.predictions end,
 		get_current_index = function() return 1 end,
 		get_navigation_mods = function() return {} end,
 		get_validation_mods = function() return {} end,
 		local_suggestion_visible = function()
-			return engine.visible and engine.predictions[1] ~= nil and engine.predictions[1].local_suggestion == true
+			local first = engine.predictions[1]
+			return engine.visible and first ~= nil and first.local_suggestion == true
 		end,
 		show_local_suggestion = function(text, on_accept)
 			engine.predictions = { { to_type = text, on_accept = on_accept, local_suggestion = true } }
-			engine.visible = true
-			effects.suggested = text
+			engine.visible, effects.suggested = true, text
 			return true
 		end,
 		consume = function(idx)
-			local pred, all = engine.predictions[idx], engine.predictions
-			engine.predictions, engine.visible = {}, false
-			return pred, all
+			local all = engine.predictions
+			clear()
+			return all[idx], all
 		end,
-	}
-	package.loaded["metrics.engine"] = {
-		log_hotstring_suggested = function() end,
-		log_hotstring_dismissed = function() end,
-		log_llm_accepted = function() end,
-		log_hotstring = function() end,
-		notify_synthetic = function(text, source, deletes, variant)
-			if source == "hotstring" then
-				effects.emitted[#effects.emitted + 1] = { text = text, deletes = deletes, variant = variant }
-			end
-		end,
-		set_buffer = function() end,
-	}
-	package.loaded["core.ui.ui.tooltip"] = {
-		set_runtime_guard = function() end,
-		set_accept_callback = function() end,
-		set_cancel_callback = function() end,
-		set_on_show_callback = function() end,
-		set_timeout = function() end,
-		set_colorization_enabled = function() end,
-		set_accent_color = function() end,
-		tint = function() return {} end,
-		glyph = function() return nil, nil end,
-		show_stacked = function(rows)
-			effects.rows = rows
-			effects.visible = true
-			return true
-		end,
-		hide = function() effects.visible = false; return true end,
-		hide_forced = function() effects.visible = false; return true end,
-		hide_forced_silent = function() effects.visible = false; return true end,
-		is_visible = function() return effects.visible == true end,
-		is_hotstring_visible = function() return effects.visible == true end,
-		has_visible_hotstring_lease = function() return false end,
-	}
-	package.loaded["hotstrings.engine.catalogue.config"] = { resolve = function() return nil end }
-	package.loaded["core.ui.adapters.tooltip_renderer"] = {
-		hide = function() effects.visible = false; return true end,
-	}
+	}, { "set_runtime_guard" })
 end
 
-local function find_keydown_tap(hs_stub)
+--- The tooltip, reduced to the rows it shows.
+local function tooltip_double(effects)
+	local function hide() effects.visible = false; return true end
+	local function visible() return effects.visible == true end
+	return silence({
+		tint = function() return {} end,
+		glyph = function() return nil, nil end,
+		show_stacked = function(rows) effects.rows, effects.visible = rows, true; return true end,
+		hide = hide, hide_forced = hide, hide_forced_silent = hide,
+		is_visible = visible, is_hotstring_visible = visible, has_visible_hotstring_lease = never,
+	}, { "set_runtime_guard", "set_accept_callback", "set_cancel_callback", "set_on_show_callback", "set_timeout",
+		"set_colorization_enabled", "set_accent_color" })
+end
+
+--- The metrics engine, reduced to what the expander types.
+local function metrics_double(effects)
+	return silence({
+		notify_synthetic = function(text, source, deletes, variant)
+			if source ~= "hotstring" then return end
+			effects.emitted[#effects.emitted + 1] = { text = text, deletes = deletes, variant = variant }
+		end,
+	}, { "log_hotstring_suggested", "log_hotstring_dismissed", "log_llm_accepted", "log_hotstring", "set_buffer" })
+end
+
+--- Installs the collaborators of the real keymap graph.
+--- @param effects table Mutable capture.
+--- @param keep table|nil Module name to loaded module, kept across the reload.
+local function install_collaborators(effects, keep)
+	forget_graph(keep)
+	local hs_stub = require("tests.stubs.hs")
+	hs_stub.__reset()
+	_G.hs = hs_stub
+	local doubles = {
+		["hs"] = hs_stub,
+		["ai.engine"] = {
+			DEFAULT_STATE = { llm_after_hotstring = false, llm_reset_on_nav = true },
+			check_modifiers = function(flags) return not (flags.cmd or flags.alt or flags.ctrl or flags.shift) end,
+		},
+		["ai.engine.prediction.engine"] = prediction_double(effects),
+		["metrics.engine"] = metrics_double(effects),
+		["core.ui.ui.tooltip"] = tooltip_double(effects),
+		["hotstrings.engine.catalogue.config"] = { resolve = nothing },
+		["core.ui.adapters.tooltip_renderer"] = { hide = function() effects.visible = false; return true end },
+	}
+	for name, module in pairs(doubles) do package.loaded[name] = module end
+end
+
+--- The real key-down tap the keymap installed.
+--- @param hs_stub table The Hammerspoon stub.
+--- @return table|nil
+function M.keydown_tap(hs_stub)
 	for _, tap in ipairs(hs_stub.eventtap.__taps) do
 		if #tap.types == 1 and tap.types[1] == hs_stub.eventtap.event.types.keyDown then return tap end
 	end
 	return nil
 end
 
-local function key_event(character, keycode, flags)
+--- A physical key-down event.
+--- @param character string The text it types.
+--- @param keycode number|nil Its key, a letter by default.
+--- @param flags table|nil Its modifiers, none by default.
+--- @return table event
+function M.key_event(character, keycode, flags)
 	return {
 		getProperty = function() return 0 end,
 		getFlags = function() return flags or { cmd = false, ctrl = false, alt = false, shift = false } end,
-		getKeyCode = function() return keycode end,
+		getKeyCode = function() return keycode or KEYCODE_LETTER end,
 		getCharacters = function() return character end,
 	}
 end
 
---- Runs the zero-delay work the keystrokes queued.
-local function drain(hs_stub)
-	for _ = 1, 32 do
-		local pending = {}
-		for _, timer in ipairs(hs_stub.timer.__timers) do
-			if timer.running and timer.delay == 0 then pending[#pending + 1] = timer end
-		end
-		if #pending == 0 then return end
-		for _, timer in ipairs(pending) do
-			if timer.running then timer:fire() end
-		end
+--- Fires the timers armed without a delay, or with the other one given.
+--- Returns how many there were.
+local function fire_due(timers, other_delay)
+	local due = {}
+	for _, timer in ipairs(timers) do
+		if timer.running and (timer.delay == 0 or timer.delay == other_delay) then table.insert(due, timer) end
 	end
-	error("immediate timer queue did not settle", 0)
+	for _, timer in ipairs(due) do
+		if timer.running then timer:fire() end
+	end
+	return #due
+end
+
+--- Runs the zero-delay work the keystrokes queued.
+--- @param hs_stub table The Hammerspoon stub.
+--- @param other_delay number|nil Another delay that counts as immediate.
+function M.drain(hs_stub, other_delay)
+	local rounds = 0
+	while fire_due(hs_stub.timer.__timers, other_delay) > 0 do
+		rounds = rounds + 1
+		assert(rounds < 32, "immediate timer queue did not settle")
+	end
+end
+
+--- Holds the focused field in an already classified state.
+--- @param secure boolean Whether it is a password field.
+--- @return function restore
+function M.hold_field(secure)
+	local Utils = package.loaded["hotstrings.engine.expander.utils"]
+	local ignored, is_secure = Utils.is_ignored_window, Utils.is_secure_field
+	Utils.is_ignored_window = function() return false, 0 end
+	Utils.is_secure_field = function() return secure, 0 end
+	return function() Utils.is_ignored_window, Utils.is_secure_field = ignored, is_secure end
 end
 
 --- Builds the keymap and returns a typing driver.
@@ -149,27 +187,22 @@ function M.new(opts)
 	install_collaborators(effects, opts.keep)
 	local Keymap = helpers.load_with_stubs("hotstrings.engine.expander")
 	local hs_stub = _G.hs
-	local Utils = package.loaded["hotstrings.engine.expander.utils"]
-	local originals = { ignored = Utils.is_ignored_window, secure = Utils.is_secure_field }
-	Utils.is_ignored_window = function() return false, 0 end
-	Utils.is_secure_field = function() return opts.secure == true, 0 end
-	local tap = assert(find_keydown_tap(hs_stub), "the real keymap must install one key-down eventtap")
+	local restore_field = M.hold_field(opts.secure == true)
+	local tap = assert(M.keydown_tap(hs_stub), "the real keymap must install one key-down eventtap")
 	local now = 100
 	hs_stub.timer.secondsSinceEpoch = function() return now end
 	local w = { effects = effects, keymap = Keymap }
 	function w.advance(seconds) now = now + seconds end
 	function w.press(character, keycode, flags)
 		now = now + 0.01
-		local consumed = tap.fn(key_event(character, keycode or KEYCODE_LETTER, flags))
-		drain(hs_stub)
+		local consumed = tap.fn(M.key_event(character, keycode, flags))
+		M.drain(hs_stub)
 		return consumed
 	end
 	function w.type(text)
 		for ch in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do w.press(ch) end
 	end
-	function w.restore()
-		Utils.is_ignored_window, Utils.is_secure_field = originals.ignored, originals.secure
-	end
+	w.restore = restore_field
 	-- A fresh word start, as after a terminator.
 	w.press(" ")
 	effects.emitted = {}

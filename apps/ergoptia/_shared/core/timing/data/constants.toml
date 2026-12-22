@@ -1151,6 +1151,10 @@ atspi_browser_walk_max_nodes = 6000
 reminder_min_saved_chars = 2
 reminder_trigger_pause_ms = 300000
 reminder_display_ms = 4000
+# Closing marks (« ." », « ?) ») allowed between the text and the white space, and
+# how much of a long text the bubble shows: its beginning is enough.
+reminder_max_closing_marks = 4
+reminder_notice_max_chars = 40
 
 # Period of the watch that repaints the Hotstrings menu title's red dot when a
 # typing event tap stays disabled, or recovers, after the menu was built. It

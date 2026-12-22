@@ -21,19 +21,12 @@
 
 local M = {}
 
-local Logger = require("core.logger.engine.logger")
-local TimerScheduler = require("core.events.timer_scheduler")
-local Timings = require("core.timing.engine.timings")
-local i18n = require("core.i18n.engine.i18n")
+local Logger = require("core.logger.engine.shim")
 local text_utils = require("core.text.engine.utils")
 local Reminder = require("hotstrings.engine.matcher.reminder")
 local Opportunity = require("hotstrings.engine.matcher.opportunity")
-local LanguageFilter = require("hotstrings.engine.expander.language_filter")
-local Notice = require("hotstrings.adapters.reminder_notice")
 
 local LOG = "keymap.reminder"
-
-local DISPLAY_MS = Timings.ms("hotstrings", "reminder_display_ms")
 
 --- The live registry as the shared index takes it.
 --- @param mappings table The keymap's mappings.
@@ -51,31 +44,44 @@ local function entries(mappings)
 	return out
 end
 
-local function is_blocked(entry)
-	return LanguageFilter.blocks(entry.conflicts)
-end
-
---- Runs work on the timer turn after the eventtap's.
-local function defer(fn)
-	local _, committed = TimerScheduler.after(0, fn)
-	if committed ~= true then Logger.error(LOG, "A deferred reminder step could not be scheduled.") end
+--- Judges the word a white space ended, erases it when strict mode may, and
+--- shows the line on a later turn.
+--- @param layer table The shared reminder layer.
+--- @param ports table M.new's ports.
+--- @param ctx table Reminder.ask's context.
+--- @param chars string The characters just typed, already in the buffer.
+--- @param char_len number Their code points.
+--- @return boolean consumed True when the text was erased.
+local function judge(layer, ports, ctx, chars, char_len)
+	local found = layer.ask(ctx)
+	if not found then return false end
+	local display_ms = ports.timings.ms("hotstrings", "reminder_display_ms")
+	local erased = false
+	if found.action == Reminder.ACTION.ERASE then
+		erased = ports.erase(found.typed, found.tail, chars, char_len, display_ms, function() layer.declined(found) end)
+		-- A refused erase left the text in place, and the bubble must say so.
+		if not erased then found.action = Reminder.ACTION.REMIND end
+	end
+	local text = Reminder.notice(found, ports.translate, ports.limits.notice_max_chars)
+	ports.defer(function() ports.show(text, display_ms / 1000) end)
+	return erased
 end
 
 --- Creates the reminder of one keymap: its index, its mode and its hand-typed
---- run live and end with that keymap.
+--- run live and end with that keymap. The keymap hands its collaborators in:
+--- requiring them here would close an import cycle through it.
 --- @param core_state table The keymap state (mappings, buffer, start_is_word_boundary).
---- @param expander table The expander, which owns every edit (erase_typed_text).
---- @param generation function The registry's publication token.
---- @param is_terminal function Whether a terminal receives the typing.
+--- @param ports table { erase = the expander's erase_typed_text, generation = the
+---   registry's publication token, is_terminal() -> whether a terminal receives
+---   the typing, is_off() -> whether hotstrings are off here, is_blocked(entry),
+---   defer(fn) runs fn on a later turn, now_ms(), timings, translate(key), show(text, seconds) }
 --- @return table reminder
-function M.new(core_state, expander, generation, is_terminal)
+function M.new(core_state, ports)
 	local self = {}
+	ports.limits = Reminder.limits(ports.timings)
 	local layer = Reminder.new({
 		entries = function() return entries(core_state.mappings) end,
-		generation = generation, defer = defer,
-		now_ms = function() return TimerScheduler.hotstring_time() * 1000 end,
-		min_saved_chars = Timings.count("hotstrings", "reminder_min_saved_chars"),
-		pause_ms = Timings.ms("hotstrings", "reminder_trigger_pause_ms"),
+		generation = ports.generation, defer = ports.defer, now_ms = ports.now_ms, limits = ports.limits,
 	})
 	local _mode = Opportunity.MODE.OFF
 	-- The buffer as the last typed key left it, and how many of its last
@@ -130,24 +136,13 @@ function M.new(core_state, expander, generation, is_terminal)
 	--- @return boolean consumed True when strict mode erased the text, the
 	---   character held back with it.
 	function self.on_char(chars, char_len)
-		if not layer.wants(chars) or LanguageFilter.hotstrings_off() then return false end
+		if not layer.wants(chars) or ports.is_off() then return false end
 		if _seen_buffer ~= core_state.buffer then return false end
-		local found = layer.ask({
+		return judge(layer, ports, {
 			buffer = core_state.buffer, hand_typed = _hand_typed,
-			start_is_boundary = core_state.start_is_word_boundary == true, is_blocked = is_blocked,
-			can_erase = function() return not is_terminal() end,
-		})
-		if not found then return false end
-		local erased = false
-		if found.action == Reminder.ACTION.ERASE then
-			erased = expander.erase_typed_text(found.typed, found.tail, chars, char_len, DISPLAY_MS,
-				function() layer.declined(found) end)
-			-- A refused erase left the text in place, and the bubble must say so.
-			if not erased then found.action = Reminder.ACTION.REMIND end
-		end
-		local text = Reminder.notice(found, i18n.get)
-		defer(function() Notice.show(text, DISPLAY_MS / 1000) end)
-		return erased
+			start_is_boundary = core_state.start_is_word_boundary == true, is_blocked = ports.is_blocked,
+			can_erase = function() return not ports.is_terminal() end,
+		}, chars, char_len)
 	end
 
 	return self

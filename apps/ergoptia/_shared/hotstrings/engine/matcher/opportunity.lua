@@ -50,9 +50,6 @@ local WORD_ENDS = {
 local CLOSING_MARKS = {}
 for mark in (".,;:!?…)]}\"»”’'"):gmatch(CODEPOINT) do CLOSING_MARKS[mark] = true end
 
--- How many of them, with the space French puts before « ! », may close a word.
-local MAX_CLOSING = 4
-
 -- Spellings the layout or the application chooses, not the user.
 local SAME_CHARACTER = { ["’"] = "'", ["\194\160"] = " ", ["\226\128\175"] = " " }
 
@@ -104,12 +101,14 @@ end
 ---   priority, seq, is_private, opaque (a template, an action or an output that
 ---   presses a key), conflicts }. An end-character entry is one like another.
 --- @param min_saved number constants.toml [hotstrings] reminder_min_saved_chars.
+--- @param max_closing number constants.toml [hotstrings] reminder_max_closing_marks.
 --- @return table index For M.find.
-function M.build(entries, min_saved)
+function M.build(entries, min_saved, max_closing)
 	if type(entries) ~= "table" then error("opportunity.build(): entries must be a table", 2) end
 	if type(min_saved) ~= "number" or min_saved < 1 then
 		error("opportunity.build(): min_saved must be a positive number", 2)
 	end
+	if type(max_closing) ~= "number" then error("opportunity.build(): max_closing must be a number", 2) end
 	-- Every entry takes part, the ones never offered included: a private rule or
 	-- a mask that owns a trigger makes a lower rule of that trigger a wrong advice.
 	local holders = {}
@@ -139,7 +138,7 @@ function M.build(entries, min_saved)
 			return a.entry.seq < b.entry.seq
 		end)
 	end
-	return { by_output = by_output, longest = longest, size = size }
+	return { by_output = by_output, longest = longest, size = size, max_closing = max_closing }
 end
 
 
@@ -202,6 +201,24 @@ local function tail_of(text, count)
 	return out
 end
 
+--- The longest text of the index that opens a word and ends at `stop`.
+--- @param window table { cps, first (the first code point typed by hand), start_is_boundary }.
+--- @param stop number The text's last code point.
+--- @return number|nil start, table entry, string trigger
+local function longest_at(index, window, stop, is_blocked)
+	local cps = window.cps
+	for start = math.max(window.first, stop - index.longest + 1), stop do
+		local before = cps[start - 1]
+		local opens = window.start_is_boundary
+		if before ~= nil then opens = not TextUtils.is_hotstring_word_char(before) end
+		if opens then
+			local entry, trigger = producer(index, normalised(table.concat(cps, "", start, stop)), is_blocked)
+			if entry then return start, entry, trigger end
+		end
+	end
+	return nil
+end
+
 --- The hotstring the user could have typed for the text a white space just ended.
 --- @param index table M.build's result.
 --- @param buffer string The matcher's buffer, the white space included.
@@ -216,33 +233,22 @@ function M.find(index, buffer, hand_typed, start_is_boundary, is_blocked)
 	if index.size == 0 or hand_typed < 2 then return nil end
 	is_blocked = is_blocked or never
 	-- The text, its closing marks, the white space, and what stands before.
-	local wanted = math.min(hand_typed, index.longest + MAX_CLOSING + 1) + 1
+	local wanted = math.min(hand_typed, index.longest + index.max_closing + 1) + 1
 	local cps = tail_of(buffer, wanted)
 	local last = #cps
 	local erasable = WORD_ENDS[cps[last]]
 	if erasable == nil then return nil end
 	-- The first code point is the buffer's own start, or only context.
-	local first = last < wanted and 1 or 2
+	local window = { cps = cps, first = last < wanted and 1 or 2, start_is_boundary = start_is_boundary == true }
 	local stop, closing = last - 1, 0
-	while stop >= first do
-		local best
-		for start = stop, math.max(first, stop - index.longest + 1), -1 do
-			local before = cps[start - 1]
-			local opens
-			if before == nil then opens = start_is_boundary == true
-			else opens = not TextUtils.is_hotstring_word_char(before) end
-			if opens then
-				local text = normalised(table.concat(cps, "", start, stop))
-				local entry, trigger = producer(index, text, is_blocked)
-				if entry then
-					best = { trigger = trigger, typed = table.concat(cps, "", start, stop),
-						tail = table.concat(cps, "", stop + 1, last), erase = last - start + 1, erasable = erasable, entry = entry }
-				end
-			end
+	while stop >= window.first do
+		local start, entry, trigger = longest_at(index, window, stop, is_blocked)
+		if start then
+			return { trigger = trigger, typed = table.concat(cps, "", start, stop),
+				tail = table.concat(cps, "", stop + 1, last), erase = last - start + 1, erasable = erasable, entry = entry }
 		end
-		if best then return best end
 		local mark = cps[stop]
-		if closing == MAX_CLOSING or not (CLOSING_MARKS[mark] or (closing > 0 and WORD_ENDS[mark])) then return nil end
+		if closing == index.max_closing or not (CLOSING_MARKS[mark] or (closing > 0 and WORD_ENDS[mark])) then return nil end
 		stop, closing = stop - 1, closing + 1
 	end
 	return nil

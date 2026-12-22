@@ -37,6 +37,8 @@ local LOG = "hotstrings.reminder"
 --- the user has to read which trigger was meant before deciding.
 M.DISPLAY_MS = Timings.ms("hotstrings", "reminder_display_ms")
 
+local LIMITS = Reminder.limits(Timings)
+
 local _ports = nil
 local _layer = nil
 
@@ -57,8 +59,7 @@ function M.init(ports)
 		generation = function() return ports.engine:mapping_state().generation end,
 		now_ms = Monotonic.now_ms,
 		defer = ports.defer,
-		min_saved_chars = Timings.count("hotstrings", "reminder_min_saved_chars"),
-		pause_ms = Timings.ms("hotstrings", "reminder_trigger_pause_ms"),
+		limits = LIMITS,
 	})
 	_layer.set_mode(WordReset.reminder_mode())
 	Logger.success(LOG, "Hotstring reminder initialised (%s).", WordReset.reminder_mode())
@@ -82,7 +83,7 @@ function M.on_char(ch, app_id)
 		end,
 	})
 	if not found then return nil end
-	local text = Reminder.notice(found, _ports.translate)
+	local text = Reminder.notice(found, _ports.translate, LIMITS.notice_max_chars)
 	-- Off the key path: the notice starts a process.
 	_ports.defer(function() _ports.notify(text) end)
 	if found.action ~= Reminder.ACTION.ERASE then return nil end

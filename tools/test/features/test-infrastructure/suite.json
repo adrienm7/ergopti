@@ -764,7 +764,7 @@
 		},
 		{
 			"id": "js-ahk-wine-suite",
-			"ordinal": 898,
+			"ordinal": 899,
 			"name": "a Linux host runs the Windows suite under Wine, and the ledger of what Wine cannot pass only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-wine-suite.cjs"],
