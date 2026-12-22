@@ -127,7 +127,7 @@ _ActPickWeb_TryOpen(Title, Current, Items, OnConfirm, ShowNative := false, Bindi
 		g.Destroy()
 		return true
 	}
-	g.BackColor := "0x1e1e1e"
+	g.BackColor := WebView_PageBackground()
 	g.MarginX   := 0
 	g.MarginY   := 0
 	Placeholder := g.Add("Text", "x0 y0 w" . ACTPICK_WIDTH . " h" . ACTPICK_HEIGHT, "")

@@ -184,7 +184,7 @@ _LLM_ModelBrowser_ShowWeb(&RefusalEpoch := unset) {
 	try {
 		if !_LLM_MBW_StartupCurrent(SessionEpoch)
 			return g
-		g.BackColor := "0x1e1e1e"
+		g.BackColor := WebView_PageBackground()
 		g.MarginX := 0
 		g.MarginY := 0
 		Placeholder := g.Add("Text", "x0 y0 w900 h580", "")
