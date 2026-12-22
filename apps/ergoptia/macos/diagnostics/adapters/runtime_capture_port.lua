@@ -53,7 +53,7 @@ M.REFUSAL = {
 
 --- The native module's name of the installed runtime's identity proof; every
 --- other proof it names belongs to the app bundle or its running process.
-M.RUNTIME_PROOF = "runtime"
+M.RUNTIME_PROOF = require("keyboard.engine.runtime_install_names").IDENTITY_PROOF.RUNTIME
 
 --- The fields a pinned capture declaration must carry.
 M.PIN_FIELDS = { "requirement", "batch_limit", "frame_limit", "history_capacity" }

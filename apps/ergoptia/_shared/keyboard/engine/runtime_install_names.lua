@@ -5,8 +5,9 @@
 --- DESCRIPTION:
 --- The event kinds, step notes and failure reasons of the remap engine install
 --- progress, held once (structure plan, Rule A). The reasons also name the
---- translated texts karabiner.install_progress.<reason>. Only macOS installs the remap
---- engine today. An unknown name raises instead of reading as nil.
+--- translated texts karabiner.install_progress.<reason>. With them, what the
+--- capture's identity proof refused: that names which reinstall mends it. Only
+--- macOS installs the remap engine today. An unknown name raises instead of reading as nil.
 --- ==============================================================================
 
 local M = {}
@@ -61,5 +62,19 @@ M.APPROVAL_REASON = closed("approval reason", {
 	TIMEOUT = "approval_timeout",
 	STOPPED = "approval_watch_stopped",
 })
+
+--- What the capture's identity proof refused, as the runtime owner reports it.
+M.IDENTITY_REFUSAL = closed("identity refusal", {
+	-- The installed runtime (an older or damaged install): its reinstall
+	-- retires and replaces it.
+	RUNTIME = "capture_identity_refused",
+	-- This copy of the app (its signature, its embedded module or its running
+	-- process): only reinstalling the app mends it.
+	APP = "capture_app_identity_refused",
+})
+
+--- The native module's name of the installed runtime's own proof; every other
+--- proof it names belongs to the app bundle or its running process.
+M.IDENTITY_PROOF = closed("identity proof", { RUNTIME = "runtime" })
 
 return M
