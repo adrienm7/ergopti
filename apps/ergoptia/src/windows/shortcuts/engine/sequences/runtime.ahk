@@ -34,9 +34,6 @@ global SHORTCUT_SEQUENCES_MODIFIER_ROLES := Map("LShift", "shift", "RShift", "sh
 ; The tap-hold key of each modifier (_shared/tap_hold/data/defaults.toml, ahk column).
 global SHORTCUT_SEQUENCES_TAP_HOLD_IDS := Map("LShift", "left_shift", "RShift", "right_shift",
 	"LControl", "left_ctrl", "RControl", "right_ctrl", "LAlt", "left_alt", "LWin", "win")
-; GetKeyName spellings that are step keys under another id.
-global SHORTCUT_SEQUENCES_KEY_OF_NAME := Map("space", "space", "enter", "enter", ".", "period", ",", "comma",
-	"'", "quote", "capslock", "capslock", "escape", "escape")
 
 
 
@@ -147,7 +144,7 @@ _ShortcutSequencesOptions(Cache) {
 
 ; The visible name of a step's key.
 _ShortcutSequencesKeyLabel(Key) {
-	static Signs := Map("period", ".", "comma", ",", "quote", "'", "sc029", "²")
+	Signs := ShortcutSequencesData().KeySigns
 	if Signs.Has(Key)
 		return Signs[Key]
 	if StrLen(Key) == 1
@@ -372,10 +369,12 @@ _ShortcutSequencesHideHints(Runtime) {
 
 ; The key name GetKeyState reads for a slot's key.
 _ShortcutSequencesKeyName(Step) {
-	static Names := Map("space", "Space", "enter", "Enter", "period", ".", "comma", ",", "quote", "'",
-		"capslock", "CapsLock", "sc029", "SC029")
 	Native := SlotRoleNative(Step)
-	return Native.Has("key") ? Names.Get(Native["key"], Native["key"]) : ""
+	if !Native.Has("key")
+		return ""
+	; A key named by its scan code is read by it: its sign depends on the layout.
+	Key := Native["key"]
+	return RegExMatch(Key, "^sc\d+$") ? Key : ShortcutSequencesData().KeySigns.Get(Key, Key)
 }
 
 ; Polls a held first chord's key until it is up, only while it is held: the
@@ -439,11 +438,19 @@ _ShortcutSequencesHeldModifiers() {
 	return Mods
 }
 
+; The step key of a GetKeyName spelling, "" for a key no step carries.
+_ShortcutSequencesKeyOfName(Name) {
+	static Named := Map("space", true, "enter", true, "capslock", true, "escape", true)
+	for Key, Sign in ShortcutSequencesData().KeySigns {
+		if Sign == Name
+			return Key
+	}
+	return Named.Has(Name) || StrLen(Name) == 1 ? Name : ""
+}
+
 ; The step a key press is under the modifiers held now.
 _ShortcutSequencesStepOf(VK, SC) {
-	global SHORTCUT_SEQUENCES_KEY_OF_NAME
-	Name := StrLower(GetKeyName(Format("vk{:x}sc{:x}", VK, SC)))
-	Key := SHORTCUT_SEQUENCES_KEY_OF_NAME.Get(Name, StrLen(Name) == 1 ? Name : "")
+	Key := _ShortcutSequencesKeyOfName(StrLower(GetKeyName(Format("vk{:x}sc{:x}", VK, SC))))
 	if Key == "" || Key == "escape"
 		return Key
 	Mods := _ShortcutSequencesHeldModifiers()

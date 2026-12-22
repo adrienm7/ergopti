@@ -18,6 +18,7 @@ return {
 	unknown_continuation = { "pass", "report" },
 	scope_modes = { "all", "only", "except" },
 	keys = { "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "space", "enter", "period", "comma", "quote", "capslock", "sc029" },
+	key_signs = { period = ".", comma = ",", quote = "'", sc029 = "²" },
 	os_reserved = {
 		windows = { "meta_l", "meta_d", "meta_e", "meta_r", "meta_space" },
 		macos = { "primary_space", "primary_q", "primary_h", "primary_m", "primary_shift_3", "primary_shift_4", "primary_shift_5" },
