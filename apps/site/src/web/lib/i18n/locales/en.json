@@ -1,0 +1,214 @@
+{
+	"site": {
+		"name": "{@layout}",
+		"skip": "Skip to content",
+		"home": "{@layout} home",
+		"menu": "Menu",
+		"footer": {
+			"title": "Site map",
+			"licence": "Free software under the MIT licence.",
+			"privacy": "This site sets no cookie and loads nothing from other sites.",
+			"theme": "Theme of this page",
+			"theme_auto": "System",
+			"theme_light": "Light",
+			"theme_dark": "Dark",
+			"source": "Source code"
+		}
+	},
+	"products": {
+		"layout": "{@layout}",
+		"app": "{@app}",
+		"lab": "{@lab}",
+		"trainer": "{@trainer}"
+	},
+	"platforms": { "windows": "Windows", "macos": "macOS", "linux": "Linux" },
+	"nav": {
+		"label": "Main",
+		"layout": "Layout",
+		"app": "App",
+		"lab": "Lab",
+		"trainer": "Typing trainer",
+		"learn": "Learn",
+		"compare": "Compare",
+		"developers": "Developers",
+		"accessibility": "Accessibility",
+		"changelog": "Changelog"
+	},
+	"home": {
+		"title": "{@layout}: ergonomic keyboard layout for French and English",
+		"description": "{@layout} is a free keyboard layout for French, English and code. {@app} installs it and adds text expansion, tap-hold keys and local AI to any layout.",
+		"hero": {
+			"title": "Let your fingers rest.",
+			"lead": "{@layout} is a free keyboard layout for French, English and code. {@app} is the app that installs it, and speeds up any other layout too.",
+			"download": "Download {@app}",
+			"layout": "See the layout",
+			"board": "The letters of {@layout} on an ISO keyboard",
+			"caption": "{@layout} {version}. The letters you type most sit under your resting fingers."
+		},
+		"tools": {
+			"title": "Four tools. One project.",
+			"lead": "Each one works alone. Together they take you from your first word to a layout of your own.",
+			"layout": {
+				"kind": "The layout",
+				"text": "Frequent letters on the home row, French accents within reach, code symbols grouped by family.",
+				"link": "Explore {@layout}"
+			},
+			"app": {
+				"kind": "The app",
+				"text": "Installs the layout, then adds text expansion, tap-hold keys, autocorrection and local AI.",
+				"link": "Discover {@app}"
+			},
+			"lab": {
+				"kind": "The workshop",
+				"text": "Edit a layout key by key, measure it on real text and export it to each system.",
+				"link": "Open the {@lab}"
+			},
+			"trainer": {
+				"kind": "The trainer",
+				"text": "Learn any layout, installed or not, with drills drawn from real text.",
+				"link": "Practise with {@trainer}"
+			}
+		},
+		"measure": {
+			"title": "Measured, not promised.",
+			"lead": "Our analyser scores every layout on the same text. QWERTY is 100, and higher is better.",
+			"french": "French",
+			"english": "English",
+			"corpus": "One million sentences of Wikipedia",
+			"honest_title": "Where we are not first",
+			"honest": "{other} has fewer same-finger bigrams than {@layout} in French: {theirs}% of letter pairs against {ours}%. The score weighs {metrics} measures, and we chose the weights.",
+			"link": "How we score a layout"
+		},
+		"facts": {
+			"title": "Free. Local. Open.",
+			"hotstrings": "text expansions and corrections, ready to use",
+			"settings": "settings, all optional",
+			"languages": "interface languages",
+			"accounts": "accounts, ads or trackers"
+		},
+		"learn": {
+			"title": "Understand your keyboard.",
+			"lead": "Plain answers, with their sources.",
+			"link": "All articles"
+		},
+		"developers": {
+			"title": "Built from parts you can reuse.",
+			"lead": "{count} packages, documented from their own code. Draw a keyboard, measure a layout or expand text in your own project.",
+			"code_title": "Draw any layout as an accessible SVG",
+			"pending": "The packages are not on npm yet: use them from the repository.",
+			"link": "Read the package docs"
+		}
+	},
+	"app": {
+		"title": "{@app}: text expansion, tap-hold keys and local AI",
+		"description": "{@app} is a free app for Windows, macOS and Linux. It expands abbreviations, corrects typos, gives keys a second role and suggests text with local AI.",
+		"subnav": {
+			"label": "{@app}",
+			"expansion": "Text expansion",
+			"features": "Features",
+			"taphold": "Tap-hold",
+			"privacy": "Privacy",
+			"download": "Download"
+		},
+		"hero": {
+			"tag": "Type less. Write more.",
+			"lead": "A free app that expands abbreviations, corrects typos and gives your keys a second role. It works in every program, on the layout you already use.",
+			"download": "Download",
+			"more": "See what it does"
+		},
+		"expansion": {
+			"title": "A few letters. A whole phrase.",
+			"lead": "Type an abbreviation and the magic key, ★. The text is there, in any program. You choose which key is ★, and corrections need no key at all.",
+			"becomes": "becomes",
+			"note": "{count} expansions and corrections are included, in French and English. Add your own."
+		},
+		"features": {
+			"title": "What a keyboard should have done all along.",
+			"hotstrings": {
+				"title": "Text expansion",
+				"text": "Signatures, set phrases, symbols and code templates from a short abbreviation."
+			},
+			"autocorrect": {
+				"title": "Autocorrection",
+				"text": "Missing accents, ligatures and capitals are fixed as you type. You decide the exceptions."
+			},
+			"taphold": {
+				"title": "Tap-hold keys",
+				"text": "One key, two jobs: a tap types, a hold turns it into Ctrl or a navigation layer."
+			},
+			"ai": {
+				"title": "Local AI",
+				"text": "A model on your own machine finishes your sentence. One key accepts it."
+			},
+			"gestures": {
+				"title": "Shortcuts and gestures",
+				"text": "{count} actions to put on a key or a trackpad gesture. Each one says which systems have it."
+			},
+			"metrics": {
+				"title": "Typing metrics",
+				"text": "Speed, accuracy and tired fingers, on a private dashboard. Off until you turn it on."
+			}
+		},
+		"taphold": {
+			"title": "Give Caps Lock a real job.",
+			"lead": "These are the defaults on Windows and Linux. A press shorter than {ms} ms is a tap. Change every key, action and delay from the menu.",
+			"tap": "Tap",
+			"hold": "Hold",
+			"caps": "Caps Lock",
+			"caps_tap": "Enter",
+			"caps_hold": "Ctrl",
+			"alt": "Left Alt",
+			"alt_tap": "Backspace",
+			"alt_hold": "Arrows and navigation",
+			"mac": "On a Mac, Caps Lock held is Command, and the left Command key does the job of left Alt."
+		},
+		"privacy": {
+			"title": "What it does not do.",
+			"lead": "This project has no server. Nothing about you or what you type is sent to anyone.",
+			"none": ["No account", "No telemetry", "No ads", "No subscription"],
+			"online_title": "When it does go online",
+			"online": [
+				"To check for updates, once a day. You can turn this off.",
+				"To download the layout files you select.",
+				"To download an AI engine or model you choose, only once you enable AI.",
+				"To open a prefilled bug report in your browser, only when you ask. You read it before you post it."
+			]
+		},
+		"download": {
+			"title": "Windows, macOS, Linux.",
+			"lead": "No administrator rights needed.",
+			"windows": {
+				"detail": "One program, no installer.",
+				"action": "Download for Windows",
+				"note": "Not signed yet: Windows may ask you to confirm the first start."
+			},
+			"macos": {
+				"detail": "The app, in a zip file.",
+				"action": "Get it for macOS",
+				"note": "Opens the latest release. Pick the file that ends in .app.zip."
+			},
+			"linux": {
+				"detail": "An AppImage, for X11 and Wayland.",
+				"action": "Download for Linux",
+				"note": "Also as .deb, .rpm and Flatpak in the latest release."
+			},
+			"gaps": {
+				"one": "{count} difference with the other systems",
+				"other": "{count} differences with the other systems"
+			},
+			"all": "All files and versions"
+		}
+	},
+	"learn": {
+		"name": "Learn",
+		"contents": "In this article",
+		"reviewed": "Checked against its sources on",
+		"reading": { "one": "{count} minute read", "other": "{count} minutes read" },
+		"terms": "Words used here",
+		"related": "Read next",
+		"sources": "Sources",
+		"accessed": "read on {date}",
+		"pending": "value pending",
+		"table": "Table"
+	}
+}
