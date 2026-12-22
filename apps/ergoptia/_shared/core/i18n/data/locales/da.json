@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} af {total}",
 	"editor.hotstrings.confirm_shadowed": "Denne udløser ville aldrig udløses: “{trigger}” ({section}) udløses først, mens du skriver. Gem alligevel?",
 	"editor.hotstrings.btn_save_anyway": "Gem alligevel",
+	"editor.hotstrings.clipboard_filled": "Udfyldt fra udklipsholderen.",
+	"editor.hotstrings.clipboard_clear": "Tøm",
 	"editor.hotstrings.test_zone_summary": "Prøv før du gemmer",
 	"editor.hotstrings.test_zone_hint": "Skriv udløseren her som i ethvert program: den udvides med hotstringen, sådan som formularen beskriver den nu. Variabler får eksempelværdier.",
 	"editor.hotstrings.test_zone_label": "Testområde",

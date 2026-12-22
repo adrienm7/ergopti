@@ -264,7 +264,7 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 
 ; Receives messages from the page. The frontend JSON-encodes every payload for
 ; the WebView2 channel, so each message is an object {action, data}. Handled
-; actions: save, save_pref, window_focus, close.
+; actions: save, save_pref, new_clipboard, window_focus, close.
 _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	if !_HsEdWeb_SessionCurrent(SessionEpoch)
 		return
@@ -291,6 +291,8 @@ _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_SavePref, Data), -1)
 	} else if (Action == "close") {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_Close), -1)
+	} else if (Action == "new_clipboard") {
+		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_NewClipboard, Data), -1)
 	} else if (Action == "window_focus") {
 		; Set at once, not deferred: the next key typed in the trigger field must
 		; already reach it raw. It only flips a claim, no COM or file work.
@@ -534,6 +536,32 @@ _HsEdWeb_SavePref(Data) {
 	} else if (key == "default_section") {
 		_EditorPrefSet("default_section", val == "" ? "" : String(val))
 	}
+}
+
+; Answers a new hotstring's form with the clipboard text (the page asks when the
+; user opens the form, _shared/ui/hotstring_editor/clipboard_prefill.js). What a
+; password manager marked as concealed is refused before it is read, and no
+; clipboard text reaches the log.
+_HsEdWeb_NewClipboard(Data) {
+	_HsEdWeb_Eval(_HsEdWeb_NewClipboardJs(Data))
+}
+
+; @param {Map} Data { max_chars: Integer }.
+; @returns {String} The page call carrying the text, or why there is none.
+_HsEdWeb_NewClipboardJs(Data) {
+	MaxChars := (Data is Map) ? Data.Get("max_chars", 0) : 0
+	Text := "", Reason := "bad_request"
+	if (MaxChars is Number) && MaxChars >= 1 {
+		Text := CB_ReadForDisplay(&Reason)
+		; UTF-16 units: a text of rarer characters counts twice, still a long one.
+		if Reason == "" && StrLen(Text) > MaxChars
+			Reason := "too_long"
+	}
+	if Reason != "" {
+		try LoggerDebug("HsEditor", "A new hotstring starts empty: clipboard {1}.", Reason)
+		return "window.newEntryClipboard({ok:false,reason:" . _HsEdWeb_JsStr(Reason) . "})"
+	}
+	return "window.newEntryClipboard({ok:true,text:" . _HsEdWeb_JsStr(Text) . "})"
 }
 
 ; Closes the editor window (frontend "close" button / Esc).

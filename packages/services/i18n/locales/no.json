@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} av {total}",
 	"editor.hotstrings.confirm_shadowed": "Denne utløseren ville aldri utløses: «{trigger}» ({section}) utløses først mens du skriver. Lagre likevel?",
 	"editor.hotstrings.btn_save_anyway": "Lagre likevel",
+	"editor.hotstrings.clipboard_filled": "Fylt ut fra utklippstavlen.",
+	"editor.hotstrings.clipboard_clear": "Tøm",
 	"editor.hotstrings.test_zone_summary": "Prøv før du lagrer",
 	"editor.hotstrings.test_zone_hint": "Skriv utløseren her som i et hvilket som helst program: den utvides med hotstringen slik skjemaet beskriver den nå. Variabler får eksempelverdier.",
 	"editor.hotstrings.test_zone_label": "Testområde",

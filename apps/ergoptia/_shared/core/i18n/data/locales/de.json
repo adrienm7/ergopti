@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} von {total}",
 	"editor.hotstrings.confirm_shadowed": "Dieser Auslöser würde nie auslösen: „{trigger}“ ({section}) löst beim Tippen vorher aus. Trotzdem speichern?",
 	"editor.hotstrings.btn_save_anyway": "Trotzdem speichern",
+	"editor.hotstrings.clipboard_filled": "Aus der Zwischenablage übernommen.",
+	"editor.hotstrings.clipboard_clear": "Leeren",
 	"editor.hotstrings.test_zone_summary": "Vor dem Speichern ausprobieren",
 	"editor.hotstrings.test_zone_hint": "Tippen Sie den Auslöser hier wie in jeder Anwendung: er wird mit dem Hotstring ersetzt, wie das Formular ihn gerade beschreibt. Variablen erhalten Beispielwerte.",
 	"editor.hotstrings.test_zone_label": "Testbereich",

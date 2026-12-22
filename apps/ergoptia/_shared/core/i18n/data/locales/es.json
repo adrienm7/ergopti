@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} de {total}",
 	"editor.hotstrings.confirm_shadowed": "Este disparador nunca se activaría: «{trigger}» ({section}) se activa antes mientras lo escribe. ¿Guardarlo de todos modos?",
 	"editor.hotstrings.btn_save_anyway": "Guardar de todos modos",
+	"editor.hotstrings.clipboard_filled": "Rellenado desde el portapapeles.",
+	"editor.hotstrings.clipboard_clear": "Vaciar",
 	"editor.hotstrings.test_zone_summary": "Probar antes de guardar",
 	"editor.hotstrings.test_zone_hint": "Escriba aquí el disparador como en cualquier aplicación: se expande con el hotstring tal como lo describe ahora el formulario. Las variables usan valores de ejemplo.",
 	"editor.hotstrings.test_zone_label": "Zona de prueba",
