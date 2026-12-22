@@ -2,13 +2,16 @@
 
 <!--
 The header. On a narrow screen its menu is a popover the browser opens, closes
-and announces without a script; where popovers are unknown the menu is simply
+and announces without a script, and the three bars of its button turn into a
+cross while it is open; where popovers are unknown the menu is simply
 shown.
 -->
 
 <script>
 	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import CommunityIcons from '#lib/components/site/CommunityIcons.svelte';
+	import CommunityLinks from '#lib/components/site/CommunityLinks.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { HEADER, ROUTES } from '#lib/navigation.js';
 
@@ -17,6 +20,7 @@ shown.
 		page.url.pathname === route || page.url.pathname.startsWith(`${route}/`);
 </script>
 
+<CommunityIcons />
 <header class="top">
 	<div class="wrap top-row">
 		<a class="brand" href={resolve(ROUTES.home)} aria-label={t('site.home')}>
@@ -38,7 +42,10 @@ shown.
 				<circle cx="12" cy="6.75" r="1.5" fill="currentColor" />
 			</svg>
 		</button>
-		<button class="menu-button" type="button" popovertarget="site-menu">{t('site.menu')}</button>
+		<button class="menu-button" type="button" popovertarget="site-menu">
+			<svg class="bars" aria-hidden="true"></svg>
+			{t('site.menu')}
+		</button>
 		<nav id="site-menu" class="menu" popover aria-label={t('nav.label')}>
 			<ul>
 				{#each HEADER as name (name)}
@@ -50,6 +57,7 @@ shown.
 					</li>
 				{/each}
 			</ul>
+			<CommunityLinks />
 		</nav>
 	</div>
 </header>

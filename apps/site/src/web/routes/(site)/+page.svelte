@@ -1,6 +1,7 @@
 <!-- apps/site/src/web/routes/(site)/+page.svelte -->
 
 <script>
+	import Community from '#lib/components/site/Community.svelte';
 	import { resolve } from '$app/paths';
 	import sample from '../../content/samples/draw-layout.txt?raw';
 	import Board from '#lib/components/site/Board.svelte';
@@ -153,6 +154,8 @@
 		</figure>
 	</div>
 </section>
+
+<Community />
 
 <style>
 	@layer page {

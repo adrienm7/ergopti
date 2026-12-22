@@ -1,6 +1,7 @@
 <!-- apps/site/src/web/routes/(site)/ergoptia/+page.svelte -->
 
 <script>
+	import Community from '#lib/components/site/Community.svelte';
 	import { resolve } from '$app/paths';
 	import Keys from '#lib/components/site/Keys.svelte';
 	import { translator } from '#lib/i18n/index.js';
@@ -8,7 +9,7 @@
 
 	let { data } = $props();
 	const { t, list } = translator();
-	const SECTIONS = ['expansion', 'features', 'taphold', 'privacy'];
+	const SECTIONS = ['expansion', 'features', 'taphold', 'privacy', 'community'];
 	const FEATURES = ['hotstrings', 'autocorrect', 'taphold', 'ai', 'gestures', 'metrics'];
 	const PAGES = ['expansion', 'ai', 'settings', 'help'];
 	const TAP_HOLDS = ['caps', 'alt'];
@@ -129,6 +130,8 @@
 		</ul>
 	</div>
 </section>
+
+<Community />
 
 <section class="band alt" id="download">
 	<div class="wrap">

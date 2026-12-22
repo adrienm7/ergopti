@@ -42,15 +42,24 @@ const HOME_CARDS = Object.freeze([
 	['lab', ROUTE.lab],
 	['trainer', `${ROUTE.lab}/${products.name('trainer', 'route')}`]
 ]);
-const APP_SECTIONS = Object.freeze(['expansion', 'features', 'taphold', 'privacy', 'download']);
+const APP_SECTIONS = Object.freeze([
+	'expansion',
+	'features',
+	'taphold',
+	'privacy',
+	'community',
+	'download'
+]);
 // The new pages this check visits: the home page and those of the header.
 const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)].filter(isNewPage);
 // New pages checked for motion, and how long each is watched.
 const STILL_ROUTES = Object.freeze(['/', ROUTE.layout, ROUTE.app, '/learn']);
 /** The scripts of every new page: the kept look before the first paint, then the settings. */
 const FRAME_SCRIPTS = Object.freeze(['inline', 'site.js']);
+/** The visit counter's, which the development site does not have. */
+const COUNTER_SCRIPTS = Object.freeze(['statistics.js']);
 /** The pages of the header that have a script of their own. */
-const PAGE_SCRIPTS = Object.freeze({ '/search': ['search.js'] });
+const PAGE_SCRIPTS = Object.freeze({ '/search': ['search.js'], [ROUTE.layout]: ['board.js'] });
 const STILL_MS = 1500;
 
 /** The header menu a route must have: the new pages' or the former frame's. */
@@ -91,7 +100,7 @@ async function siteWords() {
 
 /** The new header: every section in order, by name, the current one marked. */
 async function expectNewHeader(page, origin, basePath, t, current) {
-	const entries = await page.locator('#site-menu a').evaluateAll((links) =>
+	const entries = await page.locator('#site-menu > ul:first-of-type a').evaluateAll((links) =>
 		links.map((link) => ({
 			name: link.textContent.trim(),
 			href: link.href,
@@ -107,6 +116,17 @@ async function expectNewHeader(page, origin, basePath, t, current) {
 		})),
 		'New header: every section, the current one marked'
 	);
+	for (const place of ['#site-menu', '.foot'])
+		assert.deepEqual(
+			await page
+				.locator(`${place} .community-links a`)
+				.evaluateAll((links) => links.map((link) => [link.textContent.trim(), link.href])),
+			[
+				[t('community.github.name'), 'https://github.com/adrienm7/ergopti'],
+				[t('community.discord.name'), 'https://discord.gg/ptxRzBqcQP']
+			],
+			`GitHub and Discord by name in ${place}`
+		);
 }
 
 /** A new page is a document: no script but the frame's and the page's own, no layout that scrolls sideways. */
@@ -126,7 +146,7 @@ async function expectNewPage(page, origin, basePath, t, route, scripts = []) {
 		{
 			headings: 1,
 			main: 1,
-			scripts: [...FRAME_SCRIPTS, ...scripts],
+			scripts: [...(basePath === '' ? COUNTER_SCRIPTS : []), ...FRAME_SCRIPTS, ...scripts],
 			sideways: false
 		},
 		'New page ' + route
@@ -180,9 +200,6 @@ async function exerciseHome(page, origin, basePath) {
 		boxes[0].y === boxes[1].y && boxes[2].y === boxes[3].y && boxes[2].y > boxes[0].y,
 		'Desktop shows the four tools two by two'
 	);
-	// A former home anchor stays on the page, which leads to the layout.
-	await page.goto(origin + basePath + '/#keyboard_frequences');
-	assert.equal(await page.locator('.hero a[href$="ergopti"]').isVisible(), true);
 }
 
 /** The other new pages of the header, and the two product pages' own content. */

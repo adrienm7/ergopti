@@ -69,4 +69,11 @@ export const TRY_LAYOUT = '/lab/essayer?layout=ergopti';
 
 /** The repository, and the release page that lists every published file. */
 export const REPOSITORY = 'https://github.com/adrienm7/ergopti';
+export const ISSUES = `${REPOSITORY}/issues`;
 export const LATEST_RELEASE = `${REPOSITORY}/releases/latest`;
+
+/** The Discord server « bépo | ergodis », shared by several layouts; ours is its « ergopti » channel. */
+export const DISCORD = 'https://discord.gg/ptxRzBqcQP';
+
+/** Where the project lives outside the site, in the order every page shows them. */
+export const COMMUNITY = Object.freeze({ github: REPOSITORY, discord: DISCORD });
