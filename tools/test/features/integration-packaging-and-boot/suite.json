@@ -298,7 +298,7 @@
 		},
 		{
 			"id": "js-linux-ownership-receipt",
-			"ordinal": 904,
+			"ordinal": 905,
 			"name": "the Linux ownership receipt lists a readable payload every time and refuses any other",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-ownership-receipt.cjs"],

@@ -111,7 +111,11 @@ const CLEARED_ON_PURPOSE = [
  */
 function isWordChar(ch) {
 	if (typeof ch !== 'string' || ch === '') return false;
-	if (/[\u201C\u201D\u00AB\u00A0\u202F\u2018\u2019\u201A\u201E\u2039\u300C\u300E]/.test(ch))
+	if (
+		/[\u201C\u201D\u00AB\u00A0\u202F\u2018\u2019\u201A\u201E\u2039\u300C\u300E\u00BB\u203A]/.test(
+			ch
+		)
+	)
 		return false;
 	if (ch.codePointAt(0) > 127) return true;
 	if (ch === '@') return true;

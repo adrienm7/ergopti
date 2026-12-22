@@ -1145,14 +1145,46 @@
 			}
 		},
 		{
-			"id": "word_boundary_blocked_after_closing_guillemet",
-			"description": "Decided by the maintainer on 2026-12-21 (decision-guillemet-and-no-break-space-open-a-word): only the opening guillemet is in the set; a closing one stays a word character, so »the does not fire.",
+			"id": "word_boundary_after_right_guillemet",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): » opens a quotation in Danish and in some German books, so »the fires.",
 			"trigger": "the",
 			"replacement": "THE",
 			"is_word": true,
 			"auto_expand": true,
 			"is_case_sensitive": true,
 			"buffer": "»the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_after_right_single_guillemet",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): › opens a word, as » does.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "›the",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "THE",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "word_boundary_blocked_after_closing_corner_bracket",
+			"description": "Decided by the maintainer on 2026-12-22 (decision-apostrophe-and-foreign-quotes-open-a-word): a closing quote that opens no quotation stays a word character, so 」the does not fire.",
+			"trigger": "the",
+			"replacement": "THE",
+			"is_word": true,
+			"auto_expand": true,
+			"is_case_sensitive": true,
+			"buffer": "」the",
 			"terminator": " ",
 			"expected": {
 				"matched": false

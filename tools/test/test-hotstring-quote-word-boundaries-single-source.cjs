@@ -32,9 +32,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-/** The set every engine holds: \u00A0 « ‘ ’ ‚ “ ” „ \u202F ‹ 「 『. */
+/** The set every engine holds: \u00A0 « ‘ ’ ‚ “ ” „ \u202F ‹ › » 「 『. */
 const DECIDED = [
-	0xa0, 0xab, 0x2018, 0x2019, 0x201a, 0x201c, 0x201d, 0x201e, 0x202f, 0x2039, 0x300c, 0x300e
+	0xa0, 0xab, 0xbb, 0x2018, 0x2019, 0x201a, 0x201c, 0x201d, 0x201e, 0x202f, 0x2039, 0x203a, 0x300c,
+	0x300e
 ];
 
 /** Reads a file below a folder of the paths manifest. */

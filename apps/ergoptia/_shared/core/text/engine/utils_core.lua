@@ -530,7 +530,8 @@ end
 --- The non-ASCII characters that open a word without ending a trigger: the curly
 --- quotes, the typographic apostrophe among them ("l’ia" is corrected as "l'ia"),
 --- the French opening guillemet and the two no-break spaces French typography puts
---- after it, and the opening quotes of the other languages. The ASCII quote and
+--- after it, and the opening quotes of the other languages, » and › among them
+--- (Danish and German open a quotation with them). The ASCII quote and
 --- apostrophe need no entry, being no word characters already.
 --- Windows spells the same set as HOTSTRINGS_QUOTE_WORD_BOUNDARIES (engine_main.ahk);
 --- test-hotstring-quote-word-boundaries-single-source.cjs pins the two.
@@ -547,6 +548,8 @@ M.HOTSTRING_QUOTE_WORD_BOUNDARIES = {
 	["\226\128\185"] = true, -- U+2039 single left-pointing angle quotation mark
 	["\227\128\140"] = true, -- U+300C left corner bracket
 	["\227\128\142"] = true, -- U+300E left white corner bracket
+	["\194\187"] = true, -- U+00BB right-pointing double angle quotation mark
+	["\226\128\186"] = true, -- U+203A single right-pointing angle quotation mark
 }
 
 --- Word character, for the hotstring word-boundary rule ONLY.

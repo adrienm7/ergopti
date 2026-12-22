@@ -130,7 +130,7 @@ export function foldCase(text: string): string {
  * (HOTSTRING_QUOTE_WORD_BOUNDARIES in utils_core.lua).
  */
 const QUOTE_WORD_BOUNDARIES =
-	'\u201C\u201D\u00AB\u00A0\u202F\u2018\u2019\u201A\u201E\u2039\u300C\u300E';
+	'\u201C\u201D\u00AB\u00A0\u202F\u2018\u2019\u201A\u201E\u2039\u300C\u300E\u00BB\u203A';
 
 /** Whether a code point continues a word for the word-start rule. */
 export function isWordChar(cp: string): boolean {

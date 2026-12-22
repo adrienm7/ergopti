@@ -42,8 +42,8 @@ opened (`HOTSTRINGS_QUOTE_WORD_BOUNDARIES` on Windows,
 `test-hotstring-quote-word-boundaries-single-source.cjs` holds the four copies
 together and the `word_boundary_after_*` vectors pin the behaviour. These
 characters open a word and end no trigger: a no-break space is still looked past
-before `:` and `;` (HCD-2). The closing » stays a word character. The next
-decision extended the set. Action: add an opening character to the four copies
+before `:` and `;` (HCD-2). The next decision extended
+the set, » included. Action: add an opening character to the four copies
 and to the vectors, never to one engine.
 
 ## The typographic apostrophe and foreign opening quotes open a word (2026-12-22)
@@ -52,13 +52,14 @@ and to the vectors, never to one engine.
 
 Decided by the maintainer on 2026-12-22, on the three OSes: a word-start trigger
 also fires right after ’, as after the straight apostrophe, and after the other
-languages' opening quotes, so d’oeuf becomes d’œuf. The set gains ‘ ’ ‚ „ ‹ 「 『
+languages' opening quotes, so d’oeuf becomes d’œuf. The set gains ‘ ’ ‚ „ ‹ › » 「 『
 in the four copies of decision-guillemet-and-no-break-space-open-a-word. These
 characters end no trigger. No shipped rule may damage a word that holds an
 apostrophe (« aujourd’hui », « quelqu’un », "don’t", "it’s"): `intact_words` in
 `catalogue_regression_vectors.json` types each one with both apostrophes against
-every catalogue file and all of them together. » and › stay word characters: they
-open a quotation in Danish or German books and close one in French. Action: before
+every catalogue file and all of them together. The maintainer added » and › the
+same day: they open a quotation in Danish and in some German books, and a word
+glued to a closing French » is rare. Action: before
 shipping a word-start trigger that is the tail of a contraction (s, t, re, hui,
 un), read that check; add a contraction to the list, never an exception to a rule.
 
