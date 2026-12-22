@@ -112,6 +112,14 @@ function M.is_bound(cfg)
 	return not M.same_actions(cfg, nil)
 end
 
+--- Whether a tap of the key is the binding's to run: it has a tap action or a
+--- tap-dance slot. A hold alone leaves the tap to the key itself.
+--- @param cfg table|nil
+--- @return boolean
+function M.claims_tap(cfg)
+	return M.action(cfg, "tap") ~= NONE or M.has_dance(cfg)
+end
+
 --- A binding with one field changed.
 --- @param key_id string Key id of tap_hold_keys.json.
 --- @param cfg table|nil The binding in force.

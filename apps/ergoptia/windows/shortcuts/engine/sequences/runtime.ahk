@@ -514,13 +514,14 @@ _ShortcutSequencesStartWatcher(Runtime) {
 	Watcher.Start()
 }
 
-; A physical modifier with a tap-hold tap of its own is never a lone tap.
+; A physical modifier with a tap-hold tap or a tap dance of its own is never a lone tap.
 _ShortcutSequencesTapHoldTaps(Name) {
 	global SHORTCUT_SEQUENCES_TAP_HOLD_IDS
 	if !SHORTCUT_SEQUENCES_TAP_HOLD_IDS.Has(Name) || !IsSet(TapHold)
 		return false
-	Tap := TapHoldTapAction(TapHold, SHORTCUT_SEQUENCES_TAP_HOLD_IDS[Name])
-	return Tap != "" && Tap != "none"
+	KeyId := SHORTCUT_SEQUENCES_TAP_HOLD_IDS[Name]
+	Tap := TapHoldTapAction(TapHold, KeyId)
+	return (Tap != "" && Tap != "none") || TapDanceHas(TapHold, KeyId)
 }
 
 _ShortcutSequencesOnWatchDown(Watcher, VK, SC) {
