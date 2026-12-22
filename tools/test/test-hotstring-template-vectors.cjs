@@ -25,18 +25,13 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const vm = require('vm');
 const { shared } = require('../lib/paths.cjs');
+const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 
 const read = (relative) => JSON.parse(fs.readFileSync(shared(relative), 'utf8'));
 const registry = read('hotstrings/data/template_variables.json');
 const corpus = read('tests/corpus/hotstrings/template_vectors.json');
-// A classic page script: its top-level var is the global of a fresh context.
-const Template = vm.runInNewContext(
-	`${fs.readFileSync(shared('ui/hotstring_template.js'), 'utf8')}\n;HOTSTRING_TEMPLATE`,
-	{ TextEncoder, TextDecoder },
-	{ filename: 'hotstring_template.js' }
-);
+const { Template } = loadTemplatePage();
 const engine = Template.create(registry);
 
 /** The text of a provider value entry (a repeat spec expands). */
@@ -52,11 +47,12 @@ function envOf(overrides) {
 		...overrides,
 		values: { ...corpus.env.values, ...(overrides.values || {}) }
 	};
+	let draws = 0;
 	return {
 		os: spec.os,
 		now: spec.now,
 		timestamp: spec.timestamp,
-		names: spec.names,
+		lang: spec.lang,
 		provider: (name, argument) => {
 			const entry = spec.values[Template.providerKey(name, argument)];
 			if (!entry) return { reason: 'unavailable' };
@@ -64,6 +60,11 @@ function envOf(overrides) {
 		},
 		uuid: () => spec.uuid,
 		random: (low, high) => low + (spec.random_offset % (high - low + 1)),
+		secureRandom: (low, high) => {
+			if (spec.secure_step === false) return null;
+			draws++;
+			return low + ((spec.secure_step * draws) % (high - low + 1));
+		},
 		counter: (name) =>
 			spec.counters && spec.counters[name] !== undefined ? spec.counters[name] : null
 	};
@@ -117,6 +118,9 @@ for (const vector of corpus.render) {
 	}
 	checked++;
 }
+
+assert.strictEqual(engine.compile('a{password|upper}').secret, true, 'a password is secret');
+assert.strictEqual(engine.compile('{short_id}').secret, false, 'an identifier is not');
 
 // 3. The corpus covers the registry.
 const templates = [...corpus.parse, ...corpus.render].map((vector) => vector.template).join('\n');

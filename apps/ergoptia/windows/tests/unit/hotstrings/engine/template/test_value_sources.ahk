@@ -203,21 +203,34 @@ _TVS_SystemSources() {
 Test("hotstring template providers: the Windows system sources answer in the contract's shape (template-providers)",
 	_TVS_SystemSources)
 
-_TVS_LanguageNames() {
-	Names := HsTplLanguageNames((Key) => "<" . Key . ">")
-	AssertEqual(12, Names["months"].Length, "twelve months")
-	AssertEqual(7, Names["weekdays"].Length, "seven weekdays")
-	AssertEqual("<hotstring_template.month_0>", Names["months"][1], "January first, the template's own keys")
-	AssertEqual("<ui_typing.day_0>", Names["weekdays"][1], "Sunday first")
-	AssertEqual("<ui_typing.calendar_month_11>", Names["months_short"][12], "the short months")
-	Env := {Os: "windows", Now: Map("year", 2026, "month", 12, "day", 6, "hour", 0, "min", 0, "sec", 0),
-		Timestamp: 0, Names: Names, Provider: HsTplValuesProvider(Map())}
-	Result := HsTplRender(HsTplSharedRegistry(), HsTplAdmitEntry("{date:dddd MMMM}", 1, false), Env)
-	AssertEqual("<ui_typing.day_0> <hotstring_template.month_11>", Result["ops"][1]["text"],
-		"the renderer prints the driver language's names")
+_TVS_DriverLanguage() {
+	Compiled := HsTplAdmitEntry("{date:full}", 1, false)
+	for Code, Expected in Map("fr", "dimanche 6 décembre 2026", "de", "Sonntag, 6. Dezember 2026",
+			"en", "Sunday, December 6, 2026") {
+		Env := {Os: "windows", Now: Map("year", 2026, "month", 12, "day", 6, "hour", 0, "min", 0, "sec", 0),
+			Timestamp: 0, Lang: Code, Provider: HsTplValuesProvider(Map())}
+		Result := HsTplRender(HsTplSharedRegistry(), Compiled, Env)
+		AssertEqual(Expected, Result["ops"][1]["text"], "the date in " . Code)
+	}
+	; The port hands the driver's own language, one the registry has dates for.
+	AssertTrue(HsTplSharedRegistry().Data["locales"].Has(HsTplDefaultPorts()["language"].Call()),
+		"the driver language has dates and numbers")
 }
-Test("hotstring template providers: the date names follow the driver language (template-providers)",
-	_TVS_LanguageNames)
+Test("hotstring template providers: the dates follow the driver language (template-providers)",
+	_TVS_DriverLanguage)
+
+_TVS_SecureRandom() {
+	Seen := Map()
+	Loop 400
+		Seen[CryptoRandomInteger(3, 6)] := true
+	AssertEqual(4, Seen.Count, "every value of the range is drawn, and no other")
+	for Value in Seen
+		AssertTrue(Value >= 3 && Value <= 6, "a draw stays in its range")
+	AssertEqual(7, CryptoRandomInteger(7, 7), "a range of one value")
+	AssertThrows(() => CryptoRandomInteger(2, 1), "an empty range is a bug of the caller")
+}
+Test("hotstring template providers: the password generator draws inside its range (template-providers)",
+	_TVS_SecureRandom)
 
 _TVS_DefaultSourcesCoverTheContract() {
 	Sources := HsTplDefaultSources()

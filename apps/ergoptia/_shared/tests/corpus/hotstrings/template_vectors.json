@@ -1,5 +1,5 @@
 {
-	"description": "Hotstring output template vectors (packages/features/hotstrings/docs/hotstring-templates.md). `parse` vectors give the load-time verdict of a template (ok, or the closed refusal reason with the 1-based code point position of the tag and the offending name); `render` vectors give the operation list and the counter commits for an injected env, or the render refusal. `env` is the base environment; a render vector's `env` replaces its top-level keys and merges `values` key by key. A provider value is `{ value }` or `{ reason }`, keyed `name:argument`; `random` returns `min + random_offset % (max - min + 1)`; `counter` returns the entry of `counters`. Replayed by the shared Lua engine (macOS and Linux suites, _shared/tests/lua/hotstrings/template_vectors_contract.lua), the JavaScript port (tools/test/test-hotstring-template-vectors.cjs) and the AutoHotkey port, so the three cannot drift. Names printed are English unless `env.names` says otherwise; case mapping vectors stay inside characters every runtime maps alike.",
+	"description": "Hotstring output template vectors (packages/features/hotstrings/docs/hotstring-templates.md). `parse` vectors give the load-time verdict of a template (ok, or the closed refusal reason with the 1-based code point position of the tag and the offending name); `render` vectors give the operation list and the counter commits for an injected env, or the render refusal. `env` is the base environment; a render vector's `env` replaces its top-level keys and merges `values` key by key. A provider value is `{ value }` or `{ reason }`, keyed `name:argument`; `random` returns `min + random_offset % (max - min + 1)`; `secure_random` (the operating system's cryptographic generator) returns `min + secure_step * n % (max - min + 1)` on its n-th call, or nothing when `secure_step` is false; `counter` returns the entry of `counters`. Replayed by the shared Lua engine (macOS and Linux suites, _shared/tests/lua/hotstrings/template_vectors_contract.lua), the JavaScript port (tools/test/test-hotstring-template-vectors.cjs) and the AutoHotkey port, so the three cannot drift. `lang` is the driver language, whose dates and numbers are printed; case mapping vectors stay inside characters every runtime maps alike.",
 	"env": {
 		"os": "linux",
 		"now": {
@@ -62,7 +62,9 @@
 			"file:signature.txt": {
 				"value": "Kind regards,\nAda"
 			}
-		}
+		},
+		"lang": "en",
+		"secure_step": 7
 	},
 	"parse": [
 		{
@@ -156,17 +158,17 @@
 		},
 		{
 			"name": "missing-argument-before-filter",
-			"template": "{random|upper}",
+			"template": "{counter|upper}",
 			"reason": "missing_argument",
 			"pos": 1,
-			"name_hint": "random"
+			"name_hint": "counter"
 		},
 		{
 			"name": "empty-required-argument",
-			"template": "{random:}",
+			"template": "{counter:}",
 			"reason": "missing_argument",
 			"pos": 1,
-			"name_hint": "random"
+			"name_hint": "counter"
 		},
 		{
 			"name": "unexpected-argument",
@@ -499,6 +501,99 @@
 			"template": "{clipboard_history:26}",
 			"reason": "bad_argument",
 			"pos": 1
+		},
+		{
+			"name": "text-quote-nope-1",
+			"template": "{clipboard|quote:nope}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "quote"
+		},
+		{
+			"name": "text-number-de-1",
+			"template": "{clipboard|number:de,2,3}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "number"
+		},
+		{
+			"name": "text-number-xx-1",
+			"template": "{clipboard|number:xx}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "number"
+		},
+		{
+			"name": "text-password-1",
+			"template": "{password:4}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "text-time-long-1",
+			"template": "{time:long}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "time"
+		},
+		{
+			"name": "text-date-mond-1",
+			"template": "{date:+mond}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "text-amount-words-it-1",
+			"template": "{clipboard|amount_words:it}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "amount_words"
+		},
+		{
+			"name": "text-sort-lines-up-1",
+			"template": "{clipboard|sort_lines:up}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "sort_lines"
+		},
+		{
+			"name": "text-upper-x-1",
+			"template": "{clipboard|upper:x}",
+			"reason": "unexpected_argument",
+			"pos": 1,
+			"name_hint": "upper"
+		},
+		{
+			"name": "text-hex-id-1",
+			"template": "{hex_id:65}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "text-password-2",
+			"template": "{password:129}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "text-date-mon-1",
+			"template": "{date:+1mon}",
+			"reason": "bad_argument",
+			"pos": 1
+		},
+		{
+			"name": "text-if-number-digits-1",
+			"template": "{if:number|digits=5}y{else}n{/if}",
+			"reason": "unknown_variable",
+			"pos": 1,
+			"name_hint": "number"
+		},
+		{
+			"name": "empty-optional-argument",
+			"template": "{random:}",
+			"reason": "bad_argument",
+			"pos": 1,
+			"name_hint": "random"
 		}
 	],
 	"render": [
@@ -924,38 +1019,7 @@
 			"name": "date-localized-names",
 			"template": "{date:dddd DD MMMM YYYY} ({date:ddd MMM})",
 			"env": {
-				"names": {
-					"months": [
-						"janvier",
-						"février",
-						"mars",
-						"avril",
-						"mai",
-						"juin",
-						"juillet",
-						"août",
-						"septembre",
-						"octobre",
-						"novembre",
-						"décembre"
-					],
-					"weekdays": ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
-					"months_short": [
-						"janv.",
-						"févr.",
-						"mars",
-						"avr.",
-						"mai",
-						"juin",
-						"juil.",
-						"août",
-						"sept.",
-						"oct.",
-						"nov.",
-						"déc."
-					],
-					"weekdays_short": ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."]
-				}
+				"lang": "fr"
 			},
 			"ops": [
 				{
@@ -1688,40 +1752,6 @@
 			"commits": []
 		},
 		{
-			"name": "filter-snake",
-			"template": "{clipboard|snake}",
-			"env": {
-				"values": {
-					"clipboard:": {
-						"value": "  Réunion Budget 2027 -- Été ! "
-					}
-				}
-			},
-			"ops": [
-				{
-					"text": "reunion_budget_2027_ete"
-				}
-			],
-			"commits": []
-		},
-		{
-			"name": "filter-sentence",
-			"template": "{clipboard|sentence}",
-			"env": {
-				"values": {
-					"clipboard:": {
-						"value": "BONJOUR À TOUS. ÇA VA ? 3 ÉLÈVES! ok"
-					}
-				}
-			},
-			"ops": [
-				{
-					"text": "Bonjour à tous. Ça va ? 3 élèves! Ok"
-				}
-			],
-			"commits": []
-		},
-		{
 			"name": "filter-reverse-length",
 			"template": "{clipboard|reverse} {clipboard|length}",
 			"env": {
@@ -2308,6 +2338,2577 @@
 			"ops": [
 				{
 					"text": "ab"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-sentence-1",
+			"template": "{clipboard|sentence}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "HELLO world. how ARE you?\nfine… «ok» 3.5 x"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Hello world. How are you?\nFine… «Ok» 3.5 x"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-swap-case-1",
+			"template": "{clipboard|swap_case}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "Hello Été"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "hELLO éTÉ"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-snake-1",
+			"template": "{clipboard|snake}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "XMLHttpRequest fooBar2Baz l'été d’un-jour"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "xml_http_request_foo_bar2_baz_l_ete_d_un_jour"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-kebab-1",
+			"template": "{clipboard|kebab}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "Hello  World_x"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "hello-world-x"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-camel-1",
+			"template": "{clipboard|camel}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "hello big WORLD"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "helloBigWorld"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-pascal-1",
+			"template": "{clipboard|pascal}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "hello big WORLD"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "HelloBigWorld"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-constant-unaccent-1",
+			"template": "{clipboard|constant|unaccent}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "été à la mer"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "ETE_A_LA_MER"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-unaccent-1",
+			"template": "{clipboard|unaccent}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "Œuvre ŒUVRE Łódź ẾÉ café naïve ß Þ"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Oeuvre OEUVRE Lodz EE cafe naive ss TH"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-join-lines-1",
+			"template": "{clipboard|join_lines}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\n\nb\nc\n"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a b c"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-join-lines-2",
+			"template": "{clipboard|join_lines:, }",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\nb"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a, b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-sort-lines-1",
+			"template": "{clipboard|sort_lines}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "banane\nÉclair\nabricot\neclair\n10\n9\n"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "10\n9\nabricot\nbanane\neclair\nÉclair\n"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-sort-lines-desc-1",
+			"template": "{clipboard|sort_lines:desc}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\nc\nb"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "c\nb\na"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-unique-lines-1",
+			"template": "{clipboard|unique_lines}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\nb\na\nb\nc"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a\nb\nc"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-lines-1",
+			"template": "{clipboard|number_lines}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\n\nb"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1. a\n\n2. b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-lines-2",
+			"template": "{clipboard|number_lines:5}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\nb\n"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "5. a\n6. b\n"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-bullet-lines-1",
+			"template": "{clipboard|bullet_lines:•}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\nb"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "• a\n• b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-quote-lines-1",
+			"template": "{clipboard|quote_lines}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\n\nb"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "> a\n>\n> b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-count-lines-count-words-length-1",
+			"template": "{clipboard|count_lines}/{clipboard|count_words}/{clipboard|length}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a b\nc\n"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "2/3/6"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-quote-quote-french-1",
+			"template": "{clipboard|quote}{clipboard|quote:french}{clipboard|quote:curly}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "x"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "\"x\"« x »“x”"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-strip-html-1",
+			"template": "{clipboard|strip_html}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "<!doctype html><head><title>t</title></head><h1>Hi &amp; bye</h1><p>One<br>two <b>bold</b>&nbsp;x</p><p>Three &eacute;&#8364;&#x41;&zz;</p><ul><li>a</li><li>b</li></ul><script>if(a<b){}</script> 1 < 2 <a href=\"x>y\">z</a><table><tr><td>1</td><td>2</td></tr></table>"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Hi & bye\n\nOne\ntwo bold x\n\nThree é€A&zz;\n\na\nb\n\n1 < 2 z\n\n1\t2"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-base-1",
+			"template": "{clipboard|base64}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "héé"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "aMOpw6k="
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-base--decode-1",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "aMOpw6k"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "héé"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-base--decode-2",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "aMOp$"
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-base--decode-3",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "/w=="
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-json-escape-1",
+			"template": "{clipboard|json_escape}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\"b\\c\n"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a\\\"b\\\\c\\n"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-digits-1",
+			"template": "{clipboard|digits}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "+33 (0)6 12"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "330612"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-french-typography-1",
+			"template": "{clipboard|french_typography}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "\"Bonjour!\" dit-il: l'heure est 12:30, ça va? http://a.b/?q=1 Oui... 50 % et 10 €! « ok »; Quoi?!"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "« Bonjour ! » dit-il : l’heure est 12:30, ça va ? http://a.b/?q=1 Oui… 50 % et 10 € ! « ok » ; Quoi ?!"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-french-typography-french-typography-1",
+			"template": "{clipboard|french_typography|french_typography}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "\"Bonjour!\" dit-il: l'heure est 12:30, ça va? Quoi?! « x »"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "« Bonjour ! » dit-il : l’heure est 12:30, ça va ? Quoi ?! « x »"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-fr-1",
+			"template": "{clipboard|number:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1234567.891"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1 234 567,891"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-fr-2",
+			"template": "{clipboard|number:fr,2}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1,234.565"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1 234,57"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-en-1",
+			"template": "{clipboard|number:en,0}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1 234,5"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1,235"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-1",
+			"template": "{clipboard|number}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1,234"
+					}
+				}
+			},
+			"refusal": "ambiguous_number",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-number-fr-dot-1",
+			"template": "{clipboard|number:fr,dot}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1,234"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1 234"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-fr-comma-1",
+			"template": "{clipboard|number:fr,comma}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1,234"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1,234"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-hi-1",
+			"template": "{clipboard|number:hi}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1234567"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "12,34,567"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-es-1",
+			"template": "{clipboard|number:es}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1234,5"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1234,5"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-2",
+			"template": "{clipboard|number}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "12 and 13"
+					}
+				}
+			},
+			"refusal": "bad_number",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-number-3",
+			"template": "{clipboard|number}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "0,125"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "0.125"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-calc-number-fr-1",
+			"template": "{calc:1.234|number:fr}",
+			"ops": [
+				{
+					"text": "1,234"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-1",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "71"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "soixante et onze"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-2",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "80"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "quatre-vingts"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-3",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "281"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "deux cent quatre-vingt-un"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-4",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "99"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "quatre-vingt-dix-neuf"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-5",
+			"template": "{clipboard|number_words:fr-BE}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "91"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "nonante et un"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-6",
+			"template": "{clipboard|number_words:fr-CH}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "3481"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "trois mille quatre cent huitante et un"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-7",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "200000"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "deux cent mille"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-8",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "280000000"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "deux cent quatre-vingts millions"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-9",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1001"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "mille un"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-10",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "-3,05"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "moins trois virgule zéro cinq"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-en-1",
+			"template": "{clipboard|number_words:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1234.05"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "one thousand two hundred thirty-four point zero five"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-en-2",
+			"template": "{clipboard|number_words:en-GB}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1105"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "one thousand one hundred and five"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-en-3",
+			"template": "{clipboard|number_words:en-GB}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1005"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "one thousand and five"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-1",
+			"template": "{clipboard|number_words}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "12"
+					}
+				},
+				"lang": "de"
+			},
+			"refusal": "unsupported_language",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-number-words-2",
+			"template": "{clipboard|number_words}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "12"
+					}
+				},
+				"lang": "fr"
+			},
+			"ops": [
+				{
+					"text": "douze"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-1",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1 280,50 €"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "mille deux cent quatre-vingts euros et cinquante centimes"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-2",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1000000"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "un million d'euros"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-3",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "0,01"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "un centime"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-4",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "0"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "zéro euro"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-en-1",
+			"template": "{clipboard|amount_words:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1.05"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "one euro and five cents"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-en-2",
+			"template": "{clipboard|amount_words:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "$5"
+					}
+				}
+			},
+			"refusal": "bad_number",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-amount-words-en-3",
+			"template": "{clipboard|amount_words:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1.055"
+					}
+				}
+			},
+			"refusal": "ambiguous_number",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-amount-words-en-4",
+			"template": "{clipboard|amount_words:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "12.0555"
+					}
+				}
+			},
+			"refusal": "number_out_of_range",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-password-password-short-id-1",
+			"template": "{password} {password:8} {short_id} {hex_id:4} {random}",
+			"ops": [
+				{
+					"text": "2iL&MThb+ExqQc-3U!79 Z#HXQ86f 3ahqx6dk 907e 1"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-short-date-1",
+			"template": "{date:short} {date:medium} {date:long} {date:full} {time:short} {time:medium}",
+			"env": {
+				"lang": "fr"
+			},
+			"ops": [
+				{
+					"text": "01/12/2026 1 déc. 2026 1 décembre 2026 mardi 1 décembre 2026 09:05 09:05:07"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-short-date-2",
+			"template": "{date:short} {date:medium} {date:long} {date:full} {time:short} {time:medium}",
+			"env": {
+				"lang": "en"
+			},
+			"ops": [
+				{
+					"text": "12/1/26 Dec 1, 2026 December 1, 2026 Tuesday, December 1, 2026 9:05 AM 9:05:07 AM"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-long-date-1",
+			"template": "{date:long} {date:MMMM YYYY}",
+			"env": {
+				"lang": "ru"
+			},
+			"ops": [
+				{
+					"text": "1 декабря 2026 г. декабрь 2026"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-datetime-long-1",
+			"template": "{datetime:long}",
+			"env": {
+				"lang": "fr"
+			},
+			"ops": [
+				{
+					"text": "1 décembre 2026 09:05"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-mon-full-1",
+			"template": "{date:+mon,full} {date:-tue,DD/MM} {date:+tue,DD} {date:+1d-mon,DD} {date:+mon+1w}",
+			"ops": [
+				{
+					"text": "Monday, December 7, 2026 24/11 08 30 2026-12-14"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-time-h-mm-1",
+			"template": "{time:h:mm a} {time:hh:mm A} {time:HHhmm} {time:Hhmm} {date:DD a MM}",
+			"ops": [
+				{
+					"text": "9:05 am 09:05 AM 09h05 9h05 01 a 12"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-time-min-mm-1",
+			"template": "{time:+90min,HH:mm} {time:-15h,HH:mm} {date:+1d,long}",
+			"ops": [
+				{
+					"text": "10:35 18:05 December 2, 2026"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-quarter-day-of-year-week-1",
+			"template": "{quarter} {day_of_year} {week} {date:[T]Q YYYY} {date:D/M DDD WW}",
+			"ops": [
+				{
+					"text": "4 335 49 T4 2026 1/12 335 49"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-snake-2",
+			"template": "{clipboard|snake}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": ""
+					}
+				}
+			},
+			"refusal": "empty_value",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-unaccent-slug-1",
+			"template": "{clipboard|unaccent|slug}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "Café crème"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "cafe-creme"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-slug-1",
+			"template": "{clipboard|slug}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "Café crème"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "cafe-creme"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-kebab-2",
+			"template": "{clipboard|kebab}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "ＡＢＣ 日本 語"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "ａｂｃ-日本-語"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-swap-case-2",
+			"template": "{clipboard|swap_case}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a😀B"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "A😀b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-sort-lines-2",
+			"template": "{clipboard|sort_lines}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "😀\nＡ\nz"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "z\nＡ\n😀"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-pascal-2",
+			"template": "{clipboard|pascal}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "école élémentaire"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "EcoleElementaire"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-en-2",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "999999999999999"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "999,999,999,999,999"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-en-3",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1000000000000000"
+					}
+				}
+			},
+			"refusal": "number_out_of_range",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-number-en-4",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "12,34,567"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1,234,567"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-en-5",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1.234.5"
+					}
+				}
+			},
+			"refusal": "bad_number",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-number-en-6",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1,23,4"
+					}
+				}
+			},
+			"refusal": "bad_number",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-number-en-7",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1'234.5"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1,234.5"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-en-8",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "−007.50"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "-7.50"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-en-9",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1.234 567"
+					}
+				}
+			},
+			"refusal": "bad_number",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-number-en-10",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": ".5"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "0.5"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-en-11",
+			"template": "{clipboard|number:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "5."
+					}
+				}
+			},
+			"refusal": "bad_number",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-number-en-12",
+			"template": "{clipboard|number:en,2}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "999.999"
+					}
+				}
+			},
+			"refusal": "ambiguous_number",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-number-en-dot-1",
+			"template": "{clipboard|number:en,2,dot}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "999.999"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1,000.00"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-en-13",
+			"template": "{clipboard|number:en,0}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "-0,4"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "0"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-fr-3",
+			"template": "{clipboard|number:fr-CH}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1234567,8"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1 234 567,8"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-ru-1",
+			"template": "{clipboard|number:ru}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "9876,5"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "9 876,5"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-11",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "999999999999999"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "neuf cent quatre-vingt-dix-neuf billions neuf cent quatre-vingt-dix-neuf milliards neuf cent quatre-vingt-dix-neuf millions neuf cent quatre-vingt-dix-neuf mille neuf cent quatre-vingt-dix-neuf"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-en-4",
+			"template": "{clipboard|number_words:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1000000000000"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "one trillion"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-en-5",
+			"template": "{clipboard|number_words:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1000000001"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "one billion one"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-12",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "21"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "vingt et un"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-13",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "16"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "seize"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-14",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "17"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "dix-sept"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-15",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "61"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "soixante et un"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-16",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "77"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "soixante-dix-sept"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-17",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "81"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "quatre-vingt-un"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-18",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "91"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "quatre-vingt-onze"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-19",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "100"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "cent"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-20",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "300"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "trois cents"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-21",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "80000"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "quatre-vingt mille"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-22",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1000000000"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "un milliard"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-23",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "3,14"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "trois virgule quatorze"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-24",
+			"template": "{clipboard|number_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "3,1415"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "trois virgule un quatre un cinq"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-25",
+			"template": "{clipboard|number_words:fr-BE}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "70"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "septante"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-26",
+			"template": "{clipboard|number_words:fr-BE}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "81"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "quatre-vingt-un"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-27",
+			"template": "{clipboard|number_words:fr-BE}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "77,77"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "septante-sept virgule septante-sept"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-words-fr-28",
+			"template": "{clipboard|number_words:fr-CH}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "80"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "huitante"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-5",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "un euro"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-6",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "200"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "deux cents euros"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-7",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "2000000"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "deux millions d'euros"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-8",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "1200000"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "un million deux cent mille euros"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-9",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "EUR 80,80"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "quatre-vingts euros et quatre-vingts centimes"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-10",
+			"template": "{clipboard|amount_words:fr-BE}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "91,71"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "nonante et un euros et septante et un centimes"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-fr-11",
+			"template": "{clipboard|amount_words:fr}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "-2,5"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "moins deux euros et cinquante centimes"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-en-5",
+			"template": "{clipboard|amount_words:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "0"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "zero euros"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-en-6",
+			"template": "{clipboard|amount_words:en}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "0.01"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "one cent"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-amount-words-1",
+			"template": "{clipboard|amount_words}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "5 €"
+					}
+				},
+				"lang": "de"
+			},
+			"refusal": "unsupported_language",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-french-typography-2",
+			"template": "{clipboard|french_typography}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "Un \"mot isolé\nl'« idée »;: et 20 °C; a;b :-) (?)"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Un \"mot isolé\nl’« idée »; : et 20 °C ; a;b :-) (?)"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-french-typography-3",
+			"template": "{clipboard|french_typography}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "!\n? fin !"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "!\n? fin !"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-strip-html-2",
+			"template": "{clipboard|strip_html}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a < b & c > d"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a < b & c > d"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-strip-html-3",
+			"template": "{clipboard|strip_html}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "<b>open &nbsp &#0; &#xD800; &amp;lt;"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "open &nbsp &#0; &#xD800; &lt;"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-strip-html-4",
+			"template": "{clipboard|strip_html}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "x<!-- <p>no</p> -->y<style>p{}</style>z<br><br>w<br>\n<br/><br>v"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "xyz\n\nw\n\nv"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-strip-html-5",
+			"template": "{clipboard|strip_html}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "<"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "<"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-strip-html-6",
+			"template": "{clipboard|strip_html}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a <b"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a <b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-base-2",
+			"template": "{clipboard|base64}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a😀"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "YfCfmIA="
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-base--decode-4",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "YfCfmIA="
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "a😀"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-base--decode-5",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "YQ="
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-base--decode-6",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "Y W\nJj"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "abc"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-base--decode-7",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "-_8"
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-base--decode-8",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "AGE="
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-json-escape-2",
+			"template": "{clipboard|json_escape}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "tab\there\u0001/é"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "tab\\there\\u0001/é"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-sentence-2",
+			"template": "{clipboard|sentence}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "\"yes.\" SHE said\tno! ÉTÉ"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "\"Yes.\" She said\tno! Été"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-quote-german-quote-1",
+			"template": "{clipboard|quote:german} {clipboard|quote:single}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "x"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "„x“ 'x'"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-bullet-lines-2",
+			"template": "{clipboard|bullet_lines}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\n  \nb\n\n"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "- a\n  \n- b\n\n"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-join-lines-3",
+			"template": "{clipboard|join_lines:}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a\nb"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "ab"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-number-4",
+			"template": "{clipboard|number:}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "5"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "5"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-sort-lines-number-lines-join-lines-1",
+			"template": "{clipboard|sort_lines|number_lines|join_lines:\\|}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "b\na"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "1. a|2. b"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-selection-unaccent-constant-1",
+			"template": "{selection|unaccent|constant}",
+			"env": {
+				"values": {
+					"selection:": {
+						"value": "x"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "X"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-calc-number-fr-2",
+			"template": "{calc:1/3|number:fr,2|amount_words:fr}",
+			"ops": [
+				{
+					"text": "trente-trois centimes"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-calc-trim-number-1",
+			"template": "{calc:1.234|trim|number:fr}",
+			"refusal": "ambiguous_number",
+			"name_hint": "calc"
+		},
+		{
+			"name": "text-random-random-random-1",
+			"template": "{random:1-6} {random} {random|pad:5}",
+			"ops": [
+				{
+					"text": "1 1 00001"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-short-id-hex-id-short-id-1",
+			"template": "{short_id} {hex_id} {short_id:12}",
+			"ops": [
+				{
+					"text": "9gpw5cjs f6d4b290 ry7emu3ahqx6"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-password-store-p-1",
+			"template": "{password|store:p|hide}{get:p|length}",
+			"ops": [
+				{
+					"text": "20"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-time-h-mm-2",
+			"template": "{time:h:mm a} {date:MMM}",
+			"env": {
+				"lang": "de"
+			},
+			"ops": [
+				{
+					"text": "9:05 am Dez"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-time-short-time-1",
+			"template": "{time:short} {time:A}",
+			"env": {
+				"lang": "ko"
+			},
+			"ops": [
+				{
+					"text": "AM 9:05 A"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-full-1",
+			"template": "{date:full}",
+			"env": {
+				"lang": "he"
+			},
+			"ops": [
+				{
+					"text": "יום שלישי, 1 בדצמבר 2026"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-full-2",
+			"template": "{date:full}",
+			"env": {
+				"lang": "ar"
+			},
+			"ops": [
+				{
+					"text": "الثلاثاء، 1 ديسمبر 2026"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-medium-1",
+			"template": "{date:medium}",
+			"env": {
+				"lang": "pt"
+			},
+			"ops": [
+				{
+					"text": "1 de dez. de 2026"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-datetime-short-datetime-1",
+			"template": "{datetime:short} {datetime:full}",
+			"env": {
+				"lang": "en"
+			},
+			"ops": [
+				{
+					"text": "12/1/26 9:05 AM Tuesday, December 1, 2026 9:05 AM"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-m-mon-1",
+			"template": "{date:+1m-mon,DD/MM} {date:-sun+1d,DD}",
+			"ops": [
+				{
+					"text": "28/12 30"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-tue-tue-1",
+			"template": "{date:+tue-tue+2d}",
+			"ops": [
+				{
+					"text": "2026-12-03"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-d-short-1",
+			"template": "{date:+7d,short}",
+			"ops": [
+				{
+					"text": "12/8/26"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-date-longer-1",
+			"template": "{date:longer}",
+			"ops": [
+				{
+					"text": "longer"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "text-if-digits-y-1",
+			"template": "{if:clipboard|digits=5}y{else}n{/if}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "a5"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "y"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "password-without-secure-generator",
+			"template": "{password}",
+			"env": {
+				"secure_step": false
+			},
+			"refusal": "provider_unavailable",
+			"name_hint": "password"
+		},
+		{
+			"name": "base64-stray-bits",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "YR=="
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "filter-snake",
+			"template": "{clipboard|snake}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "  Réunion Budget 2027 -- Été ! "
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "reunion_budget_2027_ete"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "filter-sentence",
+			"template": "{clipboard|sentence}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "BONJOUR À TOUS. ÇA VA ? 3 ÉLÈVES! ok"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "Bonjour à tous. Ça va ? 3 élèves! Ok"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "name-cases-read-decomposed-letters",
+			"template": "{clipboard|camel}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "École primaire"
+					}
+				}
+			},
+			"ops": [
+				{
+					"text": "ecolePrimaire"
 				}
 			],
 			"commits": []

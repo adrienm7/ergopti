@@ -96,6 +96,8 @@ local function fire(output, options)
 		sink = sink, provider_sources = sources, clock = CLOCK, counters_path = options.counters_path or fresh_counters_path(),
 		uuid = function() return "123e4567-e89b-42d3-a456-426614174000" end,
 		random = function(low) return low end,
+		secure_random = function(low) return low end,
+		language = function() return "fr" end,
 		notify = function(text) notices[#notices + 1] = text end,
 		deadline_ms = options.deadline_ms or 1500,
 		now_ms = options.now_ms or function() return 0 end,
@@ -155,6 +157,27 @@ helpers.describe("template runner: the worked examples end to end (hotstring-tem
 		local _, events = fire("{app}|{title}|{user}|{host}|{locale}|{lang}|{battery}|{pi:first_name}|{file:notes/greeting.txt}")
 		helpers.assert_eq(screen_of(events, TRIGGER),
 			"org.example.Editor|notes.txt - Editor|ada|workstation|fr-FR|fr|87|value of first_name|hello from a file")
+	end)
+
+	helpers.it("types the date and an amount in the driver language (hotstring-templates)", function()
+		local _, events = fire("{date:full}: {clipboard|amount_words}", {
+			sources = { clipboard = { read_checked = function() return true, "80,71" end } } })
+		helpers.assert_eq(screen_of(events, TRIGGER),
+			"mercredi 2 décembre 2026: quatre-vingts euros et soixante et onze centimes")
+	end)
+
+	helpers.it("types a password and logs none of it (hotstring-templates)", function()
+		local lines, Logger, originals = {}, require("core.logger.engine.shim"), {}
+		for _, level in ipairs({ "trace", "done", "debug", "info", "warn", "error" }) do
+			originals[level] = Logger[level]
+			Logger[level] = function(_, format, ...) lines[#lines + 1] = string.format(format, ...) end
+		end
+		local _, events = fire("{password:8}")
+		for level, original in pairs(originals) do Logger[level] = original end
+		local typed = screen_of(events, TRIGGER)
+		helpers.assert_eq(#typed, 8, "eight characters")
+		helpers.assert_true(#lines > 0, "the run is logged")
+		helpers.assert_eq(table.concat(lines, "\n"):find(typed, 1, true), nil, "no log line holds the password")
 	end)
 
 	helpers.it("types the selection and a generated id (hotstring-templates)", function()
