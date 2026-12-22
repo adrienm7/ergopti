@@ -217,6 +217,46 @@ const OVERLAP_PROOF_PAGE = `<!doctype html><html lang="en"><body style="margin:0
 <p style="position:absolute;top:400px;left:10px;margin:0">Right words drawn</p>
 </body></html>`;
 
+// The clipping measure's own proof: a list whose rows are laid out only as
+// they come into view cuts none of their text, though the placeholder of the
+// last one is shorter than its lines, while a line past a box that hides it is
+// cut, in a row out of view too.
+const CLIP_PROOF_PAGE = `<!doctype html><html lang="en"><body style="margin:0;font:16px/20px sans-serif">
+<div style="height:4000px"></div>
+<ul style="margin:0;overflow:hidden">
+<li style="content-visibility:auto;contain-intrinsic-size:10px"><p style="margin:0;width:1px">A row of several lines</p></li></ul>
+<ul style="margin:0;overflow:hidden">
+<li style="content-visibility:auto;contain-intrinsic-size:10px"><p style="margin:0;width:20px;overflow:hidden;white-space:nowrap">Words cut short</p></li></ul>
+</body></html>`;
+
+/** Fails unless the clipping measure tells a row out of view from a cut line. */
+async function checkClipMeasure(browser) {
+	const context = await browser.newContext({ viewport: { width: 640, height: 600 } });
+	try {
+		const page = await context.newPage();
+		await page.setContent(CLIP_PROOF_PAGE);
+		// A row is left out from the frame after it is drawn.
+		await page.waitForFunction(() =>
+			Array.from(document.querySelectorAll('li > p')).every(
+				(row) => !row.checkVisibility({ contentVisibilityAuto: true })
+			)
+		);
+		const styles = () =>
+			page.locator('li').evaluateAll((rows) => rows.map((row) => row.style.contentVisibility));
+		const before = await styles();
+		const measured = await page.evaluate(reading.measureReading, {
+			...reading.optionsFor('zoom'),
+			checks: ['text-clipped']
+		});
+		const found = measured['text-clipped'];
+		assert.equal(found.length, 1, 'clipping measure proof: ' + JSON.stringify(found));
+		assert.match(found[0], /« Words cut short », line /);
+		assert.deepEqual(await styles(), before, 'The measure leaves the page as it was');
+	} finally {
+		await context.close();
+	}
+}
+
 /** Fails unless the overlap measure tells hidden lines from drawn ones. */
 async function checkOverlapMeasure(browser) {
 	const context = await browser.newContext({ viewport: { width: 640, height: 600 } });
@@ -256,6 +296,7 @@ async function measureWindows(chromium, windows, modes = Object.keys(MODES)) {
 	const durations = [];
 	try {
 		await checkOverlapMeasure(browser);
+		await checkClipMeasure(browser);
 		let next = 0;
 		const worker = async () => {
 			while (next < jobs.length) {
