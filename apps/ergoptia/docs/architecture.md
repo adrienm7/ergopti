@@ -99,6 +99,7 @@ graph TD
         MACOS_apple_shortcuts_native["AppleShortcutsNative.lua"]
         MACOS_auto_click_native["AutoClickNative.lua"]
         MACOS_ax_caret["AxCaret.lua"]
+        MACOS_ax_caret_observer["AxCaretObserver.lua"]
         MACOS_ax_web_accessibility["AxWebAccessibility.lua"]
         MACOS_boot_fatal["BootFatal.lua"]
         MACOS_boot_journal["BootJournal.lua"]
