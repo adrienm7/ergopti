@@ -248,7 +248,8 @@ h1 {
 	font-size: 0.8125rem;
 }
 
-.reading-prefs select {
+.reading-prefs select,
+.language-list select {
 	background: var(--scale-card);
 	border: 0.09375rem solid var(--scale-border);
 	border-radius: 0.4375rem;
@@ -257,7 +258,8 @@ h1 {
 	padding: 0.3125rem 0.5rem;
 }
 
-.reading-prefs select:focus-visible {
+.reading-prefs select:focus-visible,
+.language-list select:focus-visible {
 	border-color: var(--scale-accent);
 	box-shadow: 0 0 0 0.1875rem var(--scale-accent-soft);
 	outline: 0.125rem solid var(--scale-accent);
@@ -344,7 +346,7 @@ legend {
 	color: var(--scale-strong);
 	font-size: 0.8125rem;
 	font-weight: 600;
-	margin: 0 0 0.5rem;
+	margin: 0 0 var(--question-label-gap, 0.5rem);
 }
 
 .radio-row {
@@ -455,7 +457,7 @@ legend {
 	background: var(--scale-card);
 	border: 0.0625rem solid var(--scale-card-edge);
 	border-radius: 0.5rem;
-	margin: 0 0 0.75rem;
+	margin: var(--checklist-gap, 0) 0 0.75rem;
 	padding: 0.5rem 0.75rem;
 }
 
@@ -621,24 +623,22 @@ button:hover {
 /* ============================================== */
 /* ============================================== */
 
-@layer onboarding.import {
-	.tools-found {
-		--question-label-gap: 0;
-		margin: 0 0 1rem;
-	}
+.tools-found {
+	--question-label-gap: 0;
+	margin: 0 0 1rem;
+}
 
-	.tools-supported {
-		--checklist-gap: 0.75rem;
-	}
+.tools-supported {
+	--checklist-gap: 0.75rem;
+}
 
-	/* Application names on as few lines as the width allows, one item each. */
-	.tool-names {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 1.5rem;
-		margin: 0.375rem 0 0;
-		padding-inline-start: 1.25rem;
-	}
+/* Application names on as few lines as the width allows, one item each. */
+.tool-names {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+	margin: 0.375rem 0 0;
+	padding-inline-start: 1.25rem;
 }
 
 /* ============================================== */
@@ -647,30 +647,28 @@ button:hover {
 /* ============================================== */
 /* ============================================== */
 
-@layer onboarding.example {
-	.language-list {
-		align-items: baseline;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.375rem 0.75rem;
-	}
+.language-list {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 0.75rem;
+}
 
-	/* A text as typed, then what the feature makes of it. */
-	.example {
-		border-inline-start: 0.1875rem solid var(--theme-accent-fill);
-		margin: 0 0 1rem;
-		padding-inline-start: 0.75rem;
-	}
+/* A text as typed, then what the feature makes of it. */
+.example {
+	border-inline-start: 0.1875rem solid var(--theme-accent-fill);
+	margin: 0 0 1rem;
+	padding-inline-start: 0.75rem;
+}
 
-	.example dt {
-		color: var(--theme-label);
-		font-size: 0.75rem;
-	}
+.example dt {
+	color: var(--scale-strong);
+	font-size: 0.75rem;
+}
 
-	.example dd {
-		font-size: 1.0625rem;
-		margin: 0 0 0.375rem;
-	}
+.example dd {
+	font-size: 1.0625rem;
+	margin: 0 0 0.375rem;
 }
 
 /* ============================================== */
@@ -679,34 +677,31 @@ button:hover {
 /* ============================================== */
 /* ============================================== */
 
-@layer onboarding.practice {
-	.practice-try {
-		align-items: center;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 0.75rem;
-		margin: 0.5rem 0;
-	}
+.practice-try {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	margin: 0.5rem 0;
+}
 
-	.practice-try input {
-		background: var(--theme-white);
-		border: 0.09375rem solid var(--theme-hue-48484c);
-		border-radius: 0.4375rem;
-		color: var(--theme-label);
-		flex: 1 1 10rem;
-		font-family: inherit;
-		font-size: 1rem;
-		min-height: 2.75rem;
-		min-width: 0;
-		padding: 0.4375rem 0.625rem;
-	}
+.practice-try input {
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-border);
+	border-radius: 0.4375rem;
+	color: var(--scale-strong);
+	flex: 1 1 10rem;
+	font-family: inherit;
+	font-size: 1rem;
+	min-height: 2.75rem;
+	padding: 0.4375rem 0.625rem;
+}
 
-	/* Its line is kept while empty, so the result moves nothing below it. */
-	.practice-result {
-		color: var(--onboarding-good-text);
-		font-size: 0.875rem;
-		font-weight: 600;
-		margin: 0.25rem 0 0.75rem;
-		min-height: 1.5em;
-	}
+/* Its line is kept while empty, so the result moves nothing below it. */
+.practice-result {
+	color: var(--theme-good-text);
+	font-size: 0.875rem;
+	font-weight: 600;
+	margin: 0.25rem 0 0.75rem;
+	min-height: 1.5em;
 }
