@@ -473,6 +473,7 @@
 	"import.undone": "インポートを取り消しました。",
 	"import.undone_edited": "インポートを取り消しました。その後に変更した {count} 件の hotstrings はそのまま残しました。",
 	"import.read_error": "{name} を読み込めませんでした。",
+	"import.read_done": "読み込んだソース：{count}。プレビューは最新です。",
 	"import.copy_failed": "コピーできませんでした。テキストを選択してコピーしてください。",
 	"import.detected.title": "このコンピューターで見つかったもの",
 	"import.detected.hint": "表示されたフォルダーまたはファイルを選択するかドロップしてください。それまで中身は一切読み込まれません。",

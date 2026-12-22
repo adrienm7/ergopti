@@ -119,3 +119,9 @@ wizard only names them.
 
 A tool that keeps nothing in a default folder (`locations` empty: it exports
 on demand, or its folder is the user's choice) is not detected.
+
+## Tests of the dialog
+
+`tools/test/browser/hotstring-import-dialog.playwright.cjs` uses the dialog
+with the keyboard in Chromium and WebKit; the app window scans (WCAG 2.2 AAA,
+400 % zoom, text spacing) open the dialog and its preview.

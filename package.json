@@ -781,6 +781,7 @@
 		"test:personal-editor-multiline": "node ./tools/test/test-personal-editor-multiline.cjs",
 		"test:browser:model-browser-draft": "node ./tools/test/browser/model-browser-draft.playwright.cjs",
 		"test:browser:hotstring-editor": "node ./tools/test/browser/hotstring-editor-whitespace.playwright.cjs",
+		"test:browser:hotstring-import": "node ./tools/test/browser/hotstring-import-dialog.playwright.cjs",
 		"test:browser:hotstrings-confirm": "node ./tools/test/browser/hotstring-editor-confirm-cancel.playwright.cjs",
 		"test:browser:prompt-editor-initialization": "node ./tools/test/browser/prompt-editor-initialization.playwright.cjs",
 		"test:browser:keep-awake-library-add": "node ./tools/test/browser/keep-awake-library-add.playwright.cjs",

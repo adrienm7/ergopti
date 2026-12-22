@@ -152,6 +152,10 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 					// Every host states its system and the page refuses to guess it; a
 					// system with a template executor keeps the variables panel live.
 					platform: 'linux',
+					import_detected: [
+						{ id: 'espanso', path: '/srv/me/.config/espanso/match' },
+						{ id: 'kanata', path: '/srv/me/.config/kanata' }
+					],
 					// Categories open collapsed; these two carry the fold state a
 					// click leaves, so the audit reaches the rows and their controls.
 					sections: [
@@ -197,6 +201,46 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 					await page.check('#cb-template');
 					await page.click('#tpl-panel > summary');
 					await page.locator('#tpl-panel[open] .tpl-item').first().waitFor();
+				}
+			},
+			{
+				// The import from another application as it opens: the tools found on
+				// this computer, the drop zone, the paste field and each tool's folder.
+				name: 'import',
+				enter: async (page) => {
+					await page.click('#import-btn');
+					await page.locator('#import-modal.on').waitFor();
+					await page.click('.import-paste > summary');
+					await page.click('.import-where > summary');
+				}
+			},
+			{
+				// Its preview: a script read as hotstrings and as remaps, a conflict
+				// and its resolution, advice, a skipped snippet and an unknown file.
+				name: 'import preview',
+				enter: async (page) => {
+					await page.click('#import-btn');
+					await page.locator('#import-modal.on').waitFor();
+					const text = (name, lines) => ({
+						name,
+						mimeType: 'text/plain',
+						buffer: Buffer.from(lines.join('\n'))
+					});
+					await page.setInputFiles('#import-files', [
+						text('mine.ahk', [
+							'::sig★::Bien à vous',
+							'::the::them',
+							'::btw::by the way',
+							':X:run::MsgBox "x"',
+							// No tap-hold equivalent: the settings to copy would name a TOML
+							// table, which the raw locale key search takes for a key.
+							'a::b',
+							'^j::Send "x"'
+						]),
+						text('unknown.bin', ['nothing here'])
+					]);
+					await page.locator('.import-table').nth(1).waitFor();
+					await page.click('#import-skipped-0 > summary');
 				}
 			},
 			{

@@ -473,6 +473,7 @@
 	"import.undone": "Import cofnięty.",
 	"import.undone_edited": "Import cofnięty; {count} hotstrings zmienionych od tego czasu pozostawiono bez zmian.",
 	"import.read_error": "Nie można odczytać {name}.",
+	"import.read_done": "Odczytane źródła: {count}. Podgląd jest aktualny.",
 	"import.copy_failed": "Kopiowanie nie powiodło się: zaznacz tekst i skopiuj go.",
 	"import.detected.title": "Znalezione na tym komputerze",
 	"import.detected.hint": "Wybierz lub upuść wskazany folder albo plik: wcześniej nic nie jest z niego odczytywane.",
