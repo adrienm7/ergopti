@@ -925,6 +925,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 					if type(updateMenu) == "function" then updateMenu() end
 					return accepted
 				end,
+				on_checked = function() if type(updateMenu) == "function" then updateMenu() end end,
 			})
 		end)
 		if not ok_checks then

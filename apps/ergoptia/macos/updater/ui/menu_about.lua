@@ -200,7 +200,12 @@ function M.build(ctx, actions)
 	-- (c3005e0b9) » for a source run. The identity is resolved once per Lua
 	-- state by the updater facade, so a rebuild reads no file.
 	local identity = Updater.build_identity()
-	local ver_display = VersionLabel.format(identity.kind, identity.version, identity.commit, i18n.get)
+	-- The release a check found is named on the same line.
+	local version_checks = type(ctx) == "table" and type(ctx.update_checks) == "table" and ctx.update_checks or nil
+	local found = version_checks and version_checks.latest() or nil
+	local ver_display = VersionLabel.with_pending(
+		VersionLabel.format(identity.kind, identity.version, identity.commit, i18n.get),
+		type(found) == "table" and found.tag or nil, i18n.get)
 
 	local menu_items = {}
 
@@ -303,6 +308,14 @@ function M.build(ctx, actions)
 		if source_row then table.insert(menu_items, source_row) end
 		table.insert(menu_items, frequency_picker(nil, seconds))
 	end
+
+	-- When the automatic check last ran, on every build: a local version runs none.
+	table.insert(menu_items, {
+		label = require("updater.engine.last_check").format(
+			version_checks and type(version_checks.check_record) == "function" and version_checks.check_record() or nil,
+			function(at) return os.date("*t", at) end, i18n.get),
+		disabled = true,
+	})
 
 	-- The updater block above is the manifest's `about_updates` list; the rows
 	-- below it are `command` declarations, set apart by `---` rows: Versions,

@@ -228,6 +228,7 @@ end
 ---   channel function(): string The subscribed channel.
 ---   is_paused function(): boolean The driver's pause.
 ---   on_available function(release) A new release { tag, channel } was found.
+---   on_checked function|nil A background check ended and was recorded.
 ---   config table|nil load_config() result (tests pass one).
 ---   timer table { after(sec, fn) -> handle, committed; cancel(handle) -> boolean }
 ---   storage table { get(key, default), read_exact(key) -> ok, value, set(key, value) -> boolean }
@@ -400,6 +401,14 @@ function M.new(opts)
 		return timing.check_interval_presets
 	end
 
+	--- A copy of the checks' record, for the About row that says when they last
+	--- ran; nil when it cannot be read.
+	function owner.check_record()
+		local record = load_record()
+		if not record then return nil end
+		return { last_check_at = record.last_check_at, last_success_at = record.last_success_at, failures = record.failures }
+	end
+
 	--- The release the last check offered, or nil.
 	function owner.latest()
 		return latest
@@ -442,11 +451,12 @@ function M.new(opts)
 		save_record(state)
 		Logger.info(LOG, "Background check recorded: %s (consecutive failures: %d).",
 			ok and "success" or "failure", state.failures)
-		if not release then
-			latest = nil
-			return
+		latest = release or nil
+		if type(opts.on_checked) == "function" then
+			local ok_checked, checked_err = pcall(opts.on_checked)
+			if not ok_checked then Logger.error(LOG, "The end of a background check could not be shown: %s.", tostring(checked_err)) end
 		end
-		latest = release
+		if not release then return end
 		if state.last_notified_tag == release.tag then
 			Logger.info(LOG, "Background check result: %s available, already notified.", release.tag)
 			return
@@ -954,6 +964,7 @@ function M.start_session(opts)
 		channel = opts.channel,
 		is_paused = opts.is_paused,
 		on_available = opts.on_available,
+		on_checked = opts.on_checked,
 		config = config,
 		timer = require("core.events.timer_scheduler"),
 		storage = require("core.fs.adapters.storage"),

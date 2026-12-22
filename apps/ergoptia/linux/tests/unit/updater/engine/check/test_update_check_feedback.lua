@@ -298,6 +298,29 @@ helpers.describe("menu: the check row opens the update-check window (Linux)", fu
 		helpers.assert_eq(shown, { "changelog" }, "the click opens the release notes window")
 	end)
 
+	helpers.it("(last-check-row) names the found release and closes with the last automatic check", function()
+		local mb = helpers.load_module("menu.ui.builder.builder")
+		local real = require("updater.engine.manager")
+		local get = require("core.i18n.engine.i18n").get
+		local record, found = nil, nil
+		local up = {
+			CHANNELS = real.CHANNELS, TIMING = real.TIMING, INTERVAL_PRESETS = {},
+			get_channel = function() return "dev" end,
+			get_check_interval = function() return 3600 end,
+			get_menu_label = function() return "check" end,
+			get_state = function() return "idle" end,
+			get_cached_release = function() return found end,
+			check_record = function() return record end,
+		}
+		local rows = mb._about_update_rows({ updater = up })
+		local plain = rows[1].label
+		helpers.assert_eq(rows[#rows].label, get("menu.about.last_check_never"))
+		helpers.assert_true(rows[#rows].disabled == true and rows[#rows].action == nil, "it informs and runs nothing")
+		found = { tag = "v9.9.9" }
+		rows = mb._about_update_rows({ updater = up })
+		helpers.assert_eq(rows[1].label, (get("menu.about.version_pending"):gsub("{(%w+)}", { label = plain, tag = "v9.9.9" })))
+	end)
+
 	helpers.it("notifies the answer only when the window cannot open", function()
 		local recorded = check_row(false)
 		helpers.assert_eq(recorded.checks, 1, "the check still runs")

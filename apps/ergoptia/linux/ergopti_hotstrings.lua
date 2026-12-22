@@ -3792,7 +3792,8 @@ local function main()
 		end
 		-- A paused driver dispatches no automatic check (the record is kept, so
 		-- the check runs at the first evaluation after resuming).
-		updater.init({ on_available = on_available, is_paused = script_actions.is_paused })
+		updater.init({ on_available = on_available, is_paused = script_actions.is_paused,
+			on_checked = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
 	end
 	-- The user's programmable personal source runs last among the services,
 	-- once everything it may require is initialised (Windows includes its

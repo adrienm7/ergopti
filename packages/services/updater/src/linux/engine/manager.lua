@@ -312,6 +312,7 @@ local _started_at      = nil       -- wall clock of the schedule start or of the
 local _armed_at        = nil       -- wall clock when the schedule timer was last armed
 local _armed_for       = nil       -- its delay in seconds
 local _is_paused       = nil       -- pause predicate injected by init()
+local _on_checked      = nil       -- "a background check ended" callback injected by init()
 local _on_available    = nil       -- "a new release was found" callback injected by init()
 local _check_interval  = DEFAULT_INTERVAL_SEC
 local _channel         = nil       -- registry channel id; resolved at the end of this file
@@ -1480,6 +1481,10 @@ local function _complete_background_check(ok, available, release, generation)
 	_save_check_state(state)
 	Logger.info(LOG, "Background check recorded: %s (consecutive failures: %d).",
 		ok and "success" or "failure", state.failures)
+	if type(_on_checked) == "function" then
+		local ok_checked, checked_err = pcall(_on_checked)
+		if not ok_checked then Logger.error(LOG, "The end of a background check could not be shown: %s.", tostring(checked_err)) end
+	end
 	-- A failed check still hands back the release already known; as on
 	-- Windows, only a successful check announces one (UPL-001).
 	if not ok or not available or not release then return end
@@ -2507,6 +2512,15 @@ function M._test_set_verified_archive(path)
 	_state = "available"
 end
 
+--- Returns a copy of the automatic checks' record, for the About row that says
+--- when they last ran; nil when it cannot be read.
+--- @return table|nil record { last_check_at, last_success_at, failures }
+function M.check_record()
+	local state = _load_check_state()
+	if not state then return nil end
+	return { last_check_at = state.last_check_at, last_success_at = state.last_success_at, failures = state.failures }
+end
+
 --- Returns a user-facing label for the check row of the Updates submenu.
 --- The row always runs a check, so a found release never renames it: the
 --- separate "Download and install <tag>" row names and installs that release.
@@ -2543,6 +2557,7 @@ function M.init(opts)
 	end
 	_is_paused = opts.is_paused
 	_on_available = opts.on_available
+	_on_checked = opts.on_checked
 
 	_config_path = opts.config_path or require("settings.engine.paths").config("config.toml")
 	_load_persisted()

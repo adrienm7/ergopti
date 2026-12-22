@@ -688,6 +688,7 @@ return {
 	"tests.unit.updater.engine.install.test_release_install_contract",
 	"tests.unit.updater.engine.install.test_changelog_release_install",
 	"tests.unit.updater.engine.install.test_config_backup_files",
+	"tests.unit.updater.engine.vectors.test_last_check_vectors",
 	"tests.unit.updater.engine.vectors.test_version_label_vectors",
 	"tests.unit.core.ui.webview.test_webkit_host",
 	"tests.unit.core.ui.webview.test_webkit_host_asset_query",

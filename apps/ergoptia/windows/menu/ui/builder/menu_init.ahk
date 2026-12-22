@@ -719,7 +719,10 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 		; A local checkout has no release to open, so the version reads as a label.
 		Rows.Push(Map("label", VerLabel, "disabled", true))
 	} else {
-		Rows.Push(Map("label", VerLabel, "action", Updater_OpenCurrentRelease))
+		; The release a check found is named on the same line.
+		Pending := IsSet(UPDATER_LATEST_RELEASE) && IsObject(UPDATER_LATEST_RELEASE)
+			&& UPDATER_LATEST_RELEASE.HasOwnProp("Tag") ? UPDATER_LATEST_RELEASE.Tag : ""
+		Rows.Push(Map("label", Updater_PendingVersionLabel(VerLabel, Pending), "action", Updater_OpenCurrentRelease))
 	}
 	SeparatorRows := MenuRenderer_TemplateRows("about_version_separator", Map(), Map(), Map())
 	if !(SeparatorRows is Array)
@@ -746,6 +749,7 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 		if SourceRow is Map
 			Rows.Push(SourceRow)
 		Rows.Push(FrequencyRow)
+		Rows.Push(Map("label", Updater_LastCheckRowLabel(0), "disabled", true))
 		return Rows
 	}
 
@@ -755,6 +759,8 @@ _MI_AboutUpdateRows(IsLocal := Updater_IsLocalSource(), SetChannelFn := Updater_
 		"disabled", (Updater_GetUpdateState() == "checking")))
 
 	Rows.Push(FrequencyRow)
+	; When the automatic check last ran, whatever its outcome.
+	Rows.Push(Map("label", Updater_LastCheckRowLabel(_Updater_CheckState()), "disabled", true))
 	return Rows
 }
 
