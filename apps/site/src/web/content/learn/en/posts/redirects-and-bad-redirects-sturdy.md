@@ -139,13 +139,14 @@ Oxey's page lists Oxeylyzer's own figures, but names neither the corpus nor
 the Oxeylyzer version, so we do not reproduce them here. Here is our engine
 on one English corpus:
 
-| English Wikipedia sample (our engine) | Redirects                                           | Bad redirects                                           |
-| ------------------------------------- | --------------------------------------------------- | ------------------------------------------------------- |
-| QWERTY                                | {{data:analysis.qwerty.redirect.en_wikipedia_1m}}   | {{data:analysis.qwerty.redirect_bad.en_wikipedia_1m}}   |
-| Colemak                               | {{data:analysis.colemak.redirect.en_wikipedia_1m}}  | {{data:analysis.colemak.redirect_bad.en_wikipedia_1m}}  |
-| Sturdy                                | {{data:analysis.sturdy.redirect.en_wikipedia_1m}}   | {{data:analysis.sturdy.redirect_bad.en_wikipedia_1m}}   |
-| Graphite                              | {{data:analysis.graphite.redirect.en_wikipedia_1m}} | {{data:analysis.graphite.redirect_bad.en_wikipedia_1m}} |
-| Ergopti                               | {{data:analysis.ergopti.redirect.en_wikipedia_1m}}  | {{data:analysis.ergopti.redirect_bad.en_wikipedia_1m}}  |
+| English Wikipedia sample (our engine) | Redirects                                          | Bad redirects                                          |
+| ------------------------------------- | -------------------------------------------------- | ------------------------------------------------------ |
+| QWERTY                                | {{data:analysis.qwerty.redirect.en_wikipedia_1m}}  | {{data:analysis.qwerty.redirect_bad.en_wikipedia_1m}}  |
+| Colemak                               | {{data:analysis.colemak.redirect.en_wikipedia_1m}} | {{data:analysis.colemak.redirect_bad.en_wikipedia_1m}} |
+| Ergopti                               | {{data:analysis.ergopti.redirect.en_wikipedia_1m}} | {{data:analysis.ergopti.redirect_bad.en_wikipedia_1m}} |
+
+Sturdy and Graphite are in the analyser's library. Add them to this comparison
+in the [Lab](page:lab-compare).
 
 ::demo{name="roll-visualiser"}
 

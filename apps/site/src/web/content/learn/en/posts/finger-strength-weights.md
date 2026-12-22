@@ -200,15 +200,15 @@ Ergopti's analyser uses both kinds of weight, and makes both visible.
 
 **A target load.** Each finger has an ideal share of the presses (thumbs
 aside). The `finger_imbalance` metric is half the sum of the gaps between each
-finger's real share and its ideal. The default targets, from the analyser's
-model file:
+finger's real share and its ideal. The default targets are in the analyser's model
+file. Here is where Ergopti's load falls on the French Wikipedia sample:
 
-| Finger | Ideal share (left)                           | Ideal share (right)                          | Ergopti, French Wikipedia (left)                         | Ergopti, French Wikipedia (right)                        |
-| ------ | -------------------------------------------- | -------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- |
-| Pinky  | {{data:analysis.model.ideal_finger_load.lp}} | {{data:analysis.model.ideal_finger_load.rp}} | {{data:analysis.ergopti.finger_load_lp.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rp.fr_wikipedia_1m}} |
-| Ring   | {{data:analysis.model.ideal_finger_load.lr}} | {{data:analysis.model.ideal_finger_load.rr}} | {{data:analysis.ergopti.finger_load_lr.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rr.fr_wikipedia_1m}} |
-| Middle | {{data:analysis.model.ideal_finger_load.lm}} | {{data:analysis.model.ideal_finger_load.rm}} | {{data:analysis.ergopti.finger_load_lm.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rm.fr_wikipedia_1m}} |
-| Index  | {{data:analysis.model.ideal_finger_load.li}} | {{data:analysis.model.ideal_finger_load.ri}} | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_ri.fr_wikipedia_1m}} |
+| Finger | Left                                                     | Right                                                    |
+| ------ | -------------------------------------------------------- | -------------------------------------------------------- |
+| Pinky  | {{data:analysis.ergopti.finger_load_lp.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rp.fr_wikipedia_1m}} |
+| Ring   | {{data:analysis.ergopti.finger_load_lr.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rr.fr_wikipedia_1m}} |
+| Middle | {{data:analysis.ergopti.finger_load_lm.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rm.fr_wikipedia_1m}} |
+| Index  | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_ri.fr_wikipedia_1m}} |
 
 On that corpus, Ergopti's finger imbalance is
 {{data:analysis.ergopti.finger_imbalance.fr_wikipedia_1m}}.

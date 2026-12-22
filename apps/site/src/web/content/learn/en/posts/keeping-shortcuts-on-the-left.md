@@ -186,14 +186,14 @@ are ordered by how universal each shortcut is. `C`, `V`, `X` and `Z` get 10;
 `A` and `S` (select all, save) get 8; find, redo, new tab and close get 6; and
 so on down to `J` and `M` at 1.
 
-Here is how some layouts read on that metric:
+Here is how some layouts read on that metric, on the English Wikipedia sample,
+except Ergo-L and Ergopti, on the French one:
 
 | Layout  | `shortcut_left`                                           |
 | ------- | --------------------------------------------------------- |
 | QWERTY  | {{data:analysis.qwerty.shortcut_left.en_wikipedia_1m}} %  |
 | Colemak | {{data:analysis.colemak.shortcut_left.en_wikipedia_1m}} % |
 | Dvorak  | {{data:analysis.dvorak.shortcut_left.en_wikipedia_1m}} %  |
-| Halmak  | {{data:analysis.halmak.shortcut_left.en_wikipedia_1m}} %  |
 | Ergo-L  | {{data:analysis.ergol.shortcut_left.fr_wikipedia_1m}} %   |
 | Ergopti | {{data:analysis.ergopti.shortcut_left.fr_wikipedia_1m}} % |
 

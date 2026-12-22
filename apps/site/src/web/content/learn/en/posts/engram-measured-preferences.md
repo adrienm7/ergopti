@@ -190,11 +190,7 @@ contributes. The Engram 2025 approach replaces some of those choices with
 data, at the price of a heavier pipeline and data that only its authors have
 collected so far.
 
-On our English Wikipedia corpus, Engram v2.0 measures
-{{data:analysis.engram.sfb.en_wikipedia_1m}} % same-finger bigrams, against
-{{data:analysis.qwerty.sfb.en_wikipedia_1m}} % for QWERTY, and its overall
-mark is {{data:analysis.engram.mark.en_wikipedia_1m}} (QWERTY = 100). Our
-library holds Engram v2.0, not Engram-en. You can compare it with other
+Our library holds Engram v2.0, not Engram-en. You can compare it with other
 layouts in the [Lab](page:lab-compare).
 
 ## What to take away

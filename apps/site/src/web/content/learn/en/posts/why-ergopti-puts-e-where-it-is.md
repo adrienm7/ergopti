@@ -200,7 +200,7 @@ other placements the page lists as compromises are gathered in
 [Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement).
 
 To see the load on each finger, the analyser reports the left index's share of
-presses as {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} and the
+the non-thumb presses as {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} and the
 left middle finger's as {{data:analysis.ergopti.finger_load_lm.fr_wikipedia_1m}}
 on the French sample. See [finger load](term:finger-load) for what these
 shares mean.
@@ -242,20 +242,18 @@ special ★ key, and É moved to the left ring finger.
 
 The author's notes give reasons, not numbers. Our analyser can add numbers
 today. The table below measures each layout file on the same French and
-English Wikipedia samples. Optim7 v29 is the last snapshot with E on the
-index; v30 is the one named "back to AIEU".
+English Wikipedia samples. The archived Optim7 snapshots are not in the
+analyser's library, so they have no figures here. The load column is the left
+index's share of the non-thumb presses.
 
-| Layout                  | SFB, French                                      | SFB, English                                     | Inward rolls, French                                 | Left index load, French                                     |
-| ----------------------- | ------------------------------------------------ | ------------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------------------- |
-| BÉPO                    | {{data:analysis.bepo.sfb.fr_wikipedia_1m}}       | {{data:analysis.bepo.sfb.en_wikipedia_1m}}       | {{data:analysis.bepo.roll_in.fr_wikipedia_1m}}       | {{data:analysis.bepo.finger_load_li.fr_wikipedia_1m}}       |
-| Optimot                 | {{data:analysis.optimot.sfb.fr_wikipedia_1m}}    | {{data:analysis.optimot.sfb.en_wikipedia_1m}}    | {{data:analysis.optimot.roll_in.fr_wikipedia_1m}}    | {{data:analysis.optimot.finger_load_li.fr_wikipedia_1m}}    |
-| Optim7 v29 (E on index) | {{data:analysis.optim7_v29.sfb.fr_wikipedia_1m}} | {{data:analysis.optim7_v29.sfb.en_wikipedia_1m}} | {{data:analysis.optim7_v29.roll_in.fr_wikipedia_1m}} | {{data:analysis.optim7_v29.finger_load_li.fr_wikipedia_1m}} |
-| Optim7 v30 (AIEU)       | {{data:analysis.optim7_v30.sfb.fr_wikipedia_1m}} | {{data:analysis.optim7_v30.sfb.en_wikipedia_1m}} | {{data:analysis.optim7_v30.roll_in.fr_wikipedia_1m}} | {{data:analysis.optim7_v30.finger_load_li.fr_wikipedia_1m}} |
-| Ergopti                 | {{data:analysis.ergopti.sfb.fr_wikipedia_1m}}    | {{data:analysis.ergopti.sfb.en_wikipedia_1m}}    | {{data:analysis.ergopti.roll_in.fr_wikipedia_1m}}    | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}}    |
+| Layout  | SFB, French                                   | SFB, English                                  | Inward rolls, French                              | Left index load, French                                  |
+| ------- | --------------------------------------------- | --------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
+| BÉPO    | {{data:analysis.bepo.sfb.fr_wikipedia_1m}}    | {{data:analysis.bepo.sfb.en_wikipedia_1m}}    | {{data:analysis.bepo.roll_in.fr_wikipedia_1m}}    | {{data:analysis.bepo.finger_load_li.fr_wikipedia_1m}}    |
+| Optimot | {{data:analysis.optimot.sfb.fr_wikipedia_1m}} | {{data:analysis.optimot.sfb.en_wikipedia_1m}} | {{data:analysis.optimot.roll_in.fr_wikipedia_1m}} | {{data:analysis.optimot.finger_load_li.fr_wikipedia_1m}} |
+| Ergopti | {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} | {{data:analysis.ergopti.sfb.en_wikipedia_1m}} | {{data:analysis.ergopti.roll_in.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} |
 
 Read it with care. These are our analyser's numbers on our samples; another
-tool, or another text, gives other values. And v29 and v30 are whole
-snapshots: other keys may differ between them besides the vowels.
+tool, or another text, gives other values.
 
 ## What the analysers miss
 

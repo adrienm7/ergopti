@@ -273,14 +273,6 @@
 			"description": "dvorak `home_row` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "generated"
 		},
-		"analysis.maltron.home_row.en_news_1m": {
-			"description": "maltron `home_row` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings (layout_library.json id `maltron`, E on the left thumb key NonConvert).",
-			"status": "pending"
-		},
-		"analysis.maltron.home_row.en_wikipedia_1m": {
-			"description": "maltron `home_row` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `maltron`, E on the left thumb key NonConvert).",
-			"status": "pending"
-		},
 		"analysis.qwerty.sfb.en_news_1m": {
 			"description": "qwerty `sfb` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings.",
 			"status": "generated"
@@ -297,14 +289,6 @@
 			"description": "dvorak `repeat` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings.",
 			"status": "generated"
 		},
-		"analysis.maltron.sfb.en_news_1m": {
-			"description": "maltron `sfb` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings (layout_library.json id `maltron`, E on the left thumb key NonConvert).",
-			"status": "pending"
-		},
-		"analysis.maltron.repeat.en_news_1m": {
-			"description": "maltron `repeat` (%) from analyse() on the English news corpus (en_news_1m), ISO, default settings (layout_library.json id `maltron`, E on the left thumb key NonConvert).",
-			"status": "pending"
-		},
 		"analysis.dvorak.sfb.en_wikipedia_1m": {
 			"description": "dvorak `sfb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "generated"
@@ -320,22 +304,6 @@
 		"analysis.colemak.sfs.en_wikipedia_1m": {
 			"description": "colemak `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "generated"
-		},
-		"analysis.semimak_jq.sfb.en_wikipedia_1m": {
-			"description": "semimak_jq `sfb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `semimak_jq`).",
-			"status": "pending"
-		},
-		"analysis.semimak_jq.sfs.en_wikipedia_1m": {
-			"description": "semimak_jq `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `semimak_jq`).",
-			"status": "pending"
-		},
-		"analysis.sturdy.sfb.en_wikipedia_1m": {
-			"description": "sturdy `sfb` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `sturdy`).",
-			"status": "pending"
-		},
-		"analysis.sturdy.sfs.en_wikipedia_1m": {
-			"description": "sturdy `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `sturdy`).",
-			"status": "pending"
 		},
 		"analysis.ergopti.sfs.en_wikipedia_1m": {
 			"description": "ergopti `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
@@ -404,22 +372,6 @@
 		"analysis.colemak.redirect_bad.en_wikipedia_1m": {
 			"description": "colemak `redirect_bad` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "generated"
-		},
-		"analysis.sturdy.redirect.en_wikipedia_1m": {
-			"description": "sturdy `redirect` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `sturdy`).",
-			"status": "pending"
-		},
-		"analysis.sturdy.redirect_bad.en_wikipedia_1m": {
-			"description": "sturdy `redirect_bad` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `sturdy`).",
-			"status": "pending"
-		},
-		"analysis.graphite.redirect.en_wikipedia_1m": {
-			"description": "graphite `redirect` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `graphite`).",
-			"status": "pending"
-		},
-		"analysis.graphite.redirect_bad.en_wikipedia_1m": {
-			"description": "graphite `redirect_bad` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings (layout_library.json id `graphite`).",
-			"status": "pending"
 		},
 		"analysis.ergopti.redirect.en_wikipedia_1m": {
 			"description": "ergopti `redirect` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
@@ -528,86 +480,6 @@
 		"analysis.ergopti.lsb.fr_wikipedia_1m": {
 			"description": "ergopti `lsb` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "generated"
-		},
-		"corpus.fr_wikipedia_1m.pair_bigram_share.q_u": {
-			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'qu' or 'uq', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_skipgram_share.q_u": {
-			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'q' and 'u' in either order (any middle character), from its trigram table.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_bigram_share.o_u": {
-			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'ou' or 'uo', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_skipgram_share.o_u": {
-			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'o' and 'u' in either order (any middle character), from its trigram table.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_bigram_share.a_i": {
-			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'ai' or 'ia', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_skipgram_share.a_i": {
-			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'a' and 'i' in either order (any middle character), from its trigram table.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_bigram_share.i_e": {
-			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'ie' or 'ei', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_skipgram_share.i_e": {
-			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'i' and 'e' in either order (any middle character), from its trigram table.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_bigram_share.e_u": {
-			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'eu' or 'ue', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_skipgram_share.e_u": {
-			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'e' and 'u' in either order (any middle character), from its trigram table.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_bigram_share.e_é": {
-			"description": "Share (%) of the character bigrams of the fr_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'eé' or 'ée', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.pair_skipgram_share.e_é": {
-			"description": "Share (%) of the character trigrams of the fr_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'e' and 'é' in either order (any middle character), from its trigram table.",
-			"status": "pending"
-		},
-		"corpus.en_wikipedia_1m.pair_bigram_share.r_l": {
-			"description": "Share (%) of the character bigrams of the en_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'rl' or 'lr', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.en_wikipedia_1m.pair_skipgram_share.r_l": {
-			"description": "Share (%) of the character trigrams of the en_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'r' and 'l' in either order (any middle character), from its trigram table.",
-			"status": "pending"
-		},
-		"corpus.en_wikipedia_1m.pair_bigram_share.h_l": {
-			"description": "Share (%) of the character bigrams of the en_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'hl' or 'lh', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.en_wikipedia_1m.pair_skipgram_share.h_l": {
-			"description": "Share (%) of the character trigrams of the en_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'h' and 'l' in either order (any middle character), from its trigram table.",
-			"status": "pending"
-		},
-		"corpus.en_wikipedia_1m.pair_bigram_share.n_l": {
-			"description": "Share (%) of the character bigrams of the en_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'nl' or 'ln', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.en_wikipedia_1m.pair_skipgram_share.n_l": {
-			"description": "Share (%) of the character trigrams of the en_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'n' and 'l' in either order (any middle character), from its trigram table.",
-			"status": "pending"
-		},
-		"corpus.en_wikipedia_1m.pair_bigram_share.r_n": {
-			"description": "Share (%) of the character bigrams of the en_wikipedia_1m corpus (case-folded, accents kept distinct) that are 'rn' or 'nr', from its bigram table (both orders summed). Used for column composition.",
-			"status": "pending"
-		},
-		"corpus.en_wikipedia_1m.pair_skipgram_share.r_n": {
-			"description": "Share (%) of the character trigrams of the en_wikipedia_1m corpus (case-folded, accents kept) whose first and last characters are 'r' and 'n' in either order (any middle character), from its trigram table.",
-			"status": "pending"
 		},
 		"analysis.azerty.mark.fr_news_1m": {
 			"description": "azerty mark (QWERTY = 100) from analyse() on the fr_news_1m corpus, ISO, default settings.",
@@ -729,14 +601,6 @@
 			"description": "workman mark (QWERTY = 100) from analyse() on the en_tatoeba_all corpus, ISO, default settings.",
 			"status": "generated"
 		},
-		"analysis.model.ideal_finger_load.lp": {
-			"description": "Default ideal share (%) of finger lp, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.lp (configuration, not a measurement).",
-			"status": "pending"
-		},
-		"analysis.model.ideal_finger_load.rp": {
-			"description": "Default ideal share (%) of finger rp, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.rp (configuration, not a measurement).",
-			"status": "pending"
-		},
 		"analysis.ergopti.finger_load_lp.fr_wikipedia_1m": {
 			"description": "Ergopti finger lp's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
 			"status": "generated"
@@ -744,14 +608,6 @@
 		"analysis.ergopti.finger_load_rp.fr_wikipedia_1m": {
 			"description": "Ergopti finger rp's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
 			"status": "generated"
-		},
-		"analysis.model.ideal_finger_load.lr": {
-			"description": "Default ideal share (%) of finger lr, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.lr (configuration, not a measurement).",
-			"status": "pending"
-		},
-		"analysis.model.ideal_finger_load.rr": {
-			"description": "Default ideal share (%) of finger rr, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.rr (configuration, not a measurement).",
-			"status": "pending"
 		},
 		"analysis.ergopti.finger_load_lr.fr_wikipedia_1m": {
 			"description": "Ergopti finger lr's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
@@ -761,25 +617,9 @@
 			"description": "Ergopti finger rr's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
 			"status": "generated"
 		},
-		"analysis.model.ideal_finger_load.lm": {
-			"description": "Default ideal share (%) of finger lm, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.lm (configuration, not a measurement).",
-			"status": "pending"
-		},
-		"analysis.model.ideal_finger_load.rm": {
-			"description": "Default ideal share (%) of finger rm, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.rm (configuration, not a measurement).",
-			"status": "pending"
-		},
 		"analysis.ergopti.finger_load_rm.fr_wikipedia_1m": {
 			"description": "Ergopti finger rm's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
 			"status": "generated"
-		},
-		"analysis.model.ideal_finger_load.li": {
-			"description": "Default ideal share (%) of finger li, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.li (configuration, not a measurement).",
-			"status": "pending"
-		},
-		"analysis.model.ideal_finger_load.ri": {
-			"description": "Default ideal share (%) of finger ri, packages/analysis/analyzer/catalog/common/analysis_model.json ideal_finger_load.ri (configuration, not a measurement).",
-			"status": "pending"
 		},
 		"analysis.ergopti.finger_load_ri.fr_wikipedia_1m": {
 			"description": "Ergopti finger ri's share of the non-thumb presses (%) from analyse() finger loads, French Wikipedia corpus, ISO, default settings (same basis as finger_imbalance's ideal load).",
@@ -797,34 +637,6 @@
 			"description": "Ergopti+ `sfb` (%) on the English Wikipedia corpus, ISO, default settings.",
 			"status": "generated"
 		},
-		"analysis.hands_down_neu.sfb.en_wikipedia_1m": {
-			"description": "Hands Down Neu (library id hands_down_neu) `sfb` (%) on the English Wikipedia corpus, ErgoDox board (same board as hands_down_gold so the two compare).",
-			"status": "pending"
-		},
-		"analysis.hands_down_gold.sfb.en_wikipedia_1m": {
-			"description": "Hands Down Gold (library id hands_down_gold, T on a thumb key) `sfb` (%) on the English Wikipedia corpus, ErgoDox board (a board with thumb keys; on ISO the layout is incomplete).",
-			"status": "pending"
-		},
-		"analysis.hands_down_neu.hand_imbalance.en_wikipedia_1m": {
-			"description": "Hands Down Neu `hand_imbalance` (%) on the English Wikipedia corpus, ErgoDox board.",
-			"status": "pending"
-		},
-		"analysis.hands_down_gold.hand_imbalance.en_wikipedia_1m": {
-			"description": "Hands Down Gold `hand_imbalance` (%) on the English Wikipedia corpus, ErgoDox board.",
-			"status": "pending"
-		},
-		"analysis.ergopti.altgr_usage.code_javascript": {
-			"description": "Ergopti `altgr_usage` (%) on the analyser corpus code_javascript (lodash 4.17.21), ISO, default settings. Not one of the generator's default corpora: add it.",
-			"status": "pending"
-		},
-		"analysis.ergopti.altgr_usage.code_python": {
-			"description": "Ergopti `altgr_usage` (%) on code_python (rich 13.7.1), ISO.",
-			"status": "pending"
-		},
-		"analysis.ergopti.altgr_usage.code_rust": {
-			"description": "Ergopti `altgr_usage` (%) on code_rust (ripgrep 14.1.0), ISO.",
-			"status": "pending"
-		},
 		"analysis.ergopti.altgr_usage.fr_wikipedia_1m": {
 			"description": "ergopti `altgr_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "generated"
@@ -841,10 +653,6 @@
 			"description": "Dvorak `shortcut_left` (%), ISO.",
 			"status": "generated"
 		},
-		"analysis.halmak.shortcut_left.en_wikipedia_1m": {
-			"description": "Halmak (library id halmak) `shortcut_left` (%), ISO.",
-			"status": "pending"
-		},
 		"analysis.ergol.shortcut_left.fr_wikipedia_1m": {
 			"description": "Ergo-L `shortcut_left` (%), ISO.",
 			"status": "generated"
@@ -856,14 +664,6 @@
 		"analysis.weights.shortcut_left": {
 			"description": "Default weight of `shortcut_left`, score_weights.json weights.shortcut_left (configuration).",
 			"status": "generated"
-		},
-		"analysis.engram.sfb.en_wikipedia_1m": {
-			"description": "Engram v2.0 (library id engram, from Oxeylyzer's engram.dof) `sfb` (%) on the English Wikipedia corpus, ISO.",
-			"status": "pending"
-		},
-		"analysis.engram.mark.en_wikipedia_1m": {
-			"description": "Engram v2.0 `mark` (QWERTY = 100) on the English Wikipedia corpus, ISO.",
-			"status": "pending"
 		},
 		"analysis.dvorak.distance.en_wikipedia_1m": {
 			"description": "dvorak `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
@@ -881,41 +681,9 @@
 			"description": "workman `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "generated"
 		},
-		"analysis.halmak.sfb.en_wikipedia_1m": {
-			"description": "halmak `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: Halmak 2.2 (letters from the halmak README Karabiner mapping, QWERTY punctuation elsewhere); not yet in the generator's layout set.",
-			"status": "pending"
-		},
-		"analysis.halmak.sfs.en_wikipedia_1m": {
-			"description": "halmak `sfs` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: Halmak 2.2 (letters from the halmak README Karabiner mapping, QWERTY punctuation elsewhere); not yet in the generator's layout set.",
-			"status": "pending"
-		},
-		"analysis.halmak.distance.en_wikipedia_1m": {
-			"description": "halmak `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: Halmak 2.2 (letters from the halmak README Karabiner mapping, QWERTY punctuation elsewhere); not yet in the generator's layout set.",
-			"status": "pending"
-		},
-		"analysis.beakl_15.sfb.en_wikipedia_1m": {
-			"description": "beakl_15 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see docs/research/layouts/beakl.md); not yet in the generator's layout set.",
-			"status": "pending"
-		},
-		"analysis.beakl_15.sfs.en_wikipedia_1m": {
-			"description": "beakl_15 `sfs` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see docs/research/layouts/beakl.md); not yet in the generator's layout set.",
-			"status": "pending"
-		},
-		"analysis.beakl_15.distance.en_wikipedia_1m": {
-			"description": "beakl_15 `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: BEAKL 15 main layer (Deskthority wiki / Layouts Wiki string, see docs/research/layouts/beakl.md); not yet in the generator's layout set.",
-			"status": "pending"
-		},
 		"analysis.ergopti.distance.en_wikipedia_1m": {
 			"description": "ergopti `distance` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
 			"status": "generated"
-		},
-		"corpus.fr_wikipedia_1m.char_share.apostrophe": {
-			"description": "Share (%) of fr_wikipedia_1m characters that are apostrophes, straight ' (U+0027) and typographic ’ (U+2019) summed, unigram table. Lead may prefer two keys char_share.' and char_share.’ per the char-spelling convention.",
-			"status": "pending"
-		},
-		"corpus.fr_wikipedia_1m.q_followed_by_u_share": {
-			"description": "Share (%) of occurrences of q (case-folded) in fr_wikipedia_1m that are immediately followed by u, from the bigram table (count(qu)/count(q)).",
-			"status": "pending"
 		},
 		"analysis.azerty.modifier_usage.fr_wikipedia_1m": {
 			"description": "azerty `modifier_usage` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
@@ -1045,37 +813,13 @@
 			"description": "optimot left index finger's share of the non-thumb presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
 			"status": "generated"
 		},
-		"analysis.optim7_v29.sfb.fr_wikipedia_1m": {
-			"description": "optim7_v29 `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
-			"status": "pending"
+		"corpus.fr_wikipedia_1m.char_share.'": {
+			"description": "Share (%) of the straight apostrophe among the characters of the French Wikipedia corpus (fr_wikipedia_1m).",
+			"status": "generated"
 		},
-		"analysis.optim7_v29.sfb.en_wikipedia_1m": {
-			"description": "optim7_v29 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
-			"status": "pending"
-		},
-		"analysis.optim7_v29.roll_in.fr_wikipedia_1m": {
-			"description": "optim7_v29 `roll_in` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
-			"status": "pending"
-		},
-		"analysis.optim7_v29.finger_load_li.fr_wikipedia_1m": {
-			"description": "optim7_v29 left index finger's share of the non-thumb presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v29 ISO file docs/history/layouts/0_old/iso/Optim7.iso v29.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
-			"status": "pending"
-		},
-		"analysis.optim7_v30.sfb.fr_wikipedia_1m": {
-			"description": "optim7_v30 `sfb` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
-			"status": "pending"
-		},
-		"analysis.optim7_v30.sfb.en_wikipedia_1m": {
-			"description": "optim7_v30 `sfb` from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
-			"status": "pending"
-		},
-		"analysis.optim7_v30.roll_in.fr_wikipedia_1m": {
-			"description": "optim7_v30 `roll_in` from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
-			"status": "pending"
-		},
-		"analysis.optim7_v30.finger_load_li.fr_wikipedia_1m": {
-			"description": "optim7_v30 left index finger's share of the non-thumb presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
-			"status": "pending"
+		"corpus.fr_wikipedia_1m.char_share.’": {
+			"description": "Share (%) of the curly apostrophe among the characters of the French Wikipedia corpus (fr_wikipedia_1m).",
+			"status": "generated"
 		}
 	}
 }
