@@ -128,8 +128,10 @@
 			--board-overflow: 0%;
 		}
 
-		.board.whole .keyviz {
-			inline-size: 46rem;
+		/* Wide enough for keys of 2.75 rem; its box scrolls, so nothing in it is cut. */
+		.board.whole .keyviz-root {
+			inline-size: 46.5rem;
+			overflow: visible;
 		}
 
 		.board::before {
