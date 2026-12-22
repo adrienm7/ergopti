@@ -13,6 +13,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_NAME = require("core.text.engine.identifiers").app.name
 
 package.loaded["core.logger.engine.logger"] = nil
 helpers.load_with_stubs("core.logger.engine.logger")
@@ -91,7 +92,7 @@ helpers.describe("layouts.engine.utils: the field run's scratch window (selftest
 		package.loaded["platform.focus.window_manager"] = nil
 		local Selftest = require("diagnostics.engine.field_run.selftest")
 		local KU = helpers.load_with_stubs("hotstrings.engine.expander.utils", { processInfo = { processID = 4242 } })
-		for _, name in ipairs({ "Ergoptia", "ErgoptiaEngine", "Hammerspoon" }) do
+		for _, name in ipairs({ APP_NAME, APP_NAME .. "Engine", "Hammerspoon" }) do
 			local state = { window_id = CONSOLE_ID, name = name, pid = 4242 }
 			install_hammerspoon_focus(state)
 			KU.start_ignored_win_tracking({}, {})

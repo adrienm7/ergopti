@@ -87,7 +87,7 @@ local function route_inventory()
 	return inventory, nil
 end
 
--- The contract of the local sign-in relay (apps/ergoptia/docs/design/proxy-auth-relay.md).
+-- The contract of the local sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md).
 local RELAY_RELATIVE = "/../_shared/core/network/data/proxy_auth_relay.json"
 
 --- The shared sign-in relay policy (core/network/engine/proxy_auth_relay_core.lua).

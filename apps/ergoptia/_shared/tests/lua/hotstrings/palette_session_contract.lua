@@ -122,7 +122,7 @@ local function other_requests(helpers, Session)
 		helpers.it("pauses for whole minutes within the page's bound only", function()
 			local s, calls = session()
 			s:handle("ready")
-			for _, minutes in ipairs({ 0, 1.5, Session.PAUSE_MAX_MINUTES + 1, "15" }) do
+			for _, minutes in ipairs({ 0, 1.5, require("shortcuts.engine.timed_pause").MAX_MINUTES + 1, "15" }) do
 				local _, close = s:handle({ action = "pause", session = s.token, minutes = minutes })
 				helpers.assert_true(not close, tostring(minutes) .. " is refused")
 			end

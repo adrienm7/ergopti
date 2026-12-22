@@ -49,21 +49,21 @@ M.STEP_TIMEOUT_SEC = 60
 M.HELPER = "Ergoptia-Runtime-Installer.app"
 local SEALED = M.HELPER .. "/Contents/Resources/OwnedRuntime/"
 
+-- The three runtime products the helper seals.
+local CORE = SEALED .. "Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core"
+local CONSOLE = SEALED .. "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console"
+local CLI = SEALED .. "bin/ergoptia_remap_cli"
+
 --- The products a payload must hold, relative to the payload root: the
 --- helper's executable and the three runtime products it seals
---- (tools/build/remap_runtime_publish.py REQUIRED_MEMBERS).
-M.PRODUCTS = {
-	M.HELPER .. "/Contents/MacOS/Ergoptia-Runtime-Installer",
-	SEALED .. "Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
-	SEALED .. "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",
-	SEALED .. "bin/ergoptia_remap_cli",
-}
+--- ({tools}/build/remap_runtime_publish.py REQUIRED_MEMBERS).
+M.PRODUCTS = { M.HELPER .. "/Contents/MacOS/Ergoptia-Runtime-Installer", CORE, CONSOLE, CLI }
 
 --- Each sealed product with the installed copy the helper publishes it to.
 local INSTALLED_COPIES = {
-	{ SEALED .. "Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core", KePaths.OWNED.CORE_SERVICE },
-	{ SEALED .. "Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console", KePaths.OWNED.CONSOLE },
-	{ SEALED .. "bin/ergoptia_remap_cli", KePaths.OWNED.CLI },
+	{ CORE, KePaths.OWNED.CORE_SERVICE },
+	{ CONSOLE, KePaths.OWNED.CONSOLE },
+	{ CLI, KePaths.OWNED.CLI },
 }
 
 --- cmp's exit statuses: every other one means a file could not be read.

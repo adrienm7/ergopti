@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/adapters/_textexpander_macros.js
+// _shared/ui/hotstring_import/adapters/parts/textexpander_macros.js
 
 /**
  * ==============================================================================
@@ -12,7 +12,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. A run of date macros with their separators (« %A %e %B %Y ») becomes one
- *    Ergoptia date, so the separators stay where they were.
+ *    in-app date, so the separators stay where they were.
  * 2. A % that starts no macro stays a literal percent sign (« 100% sure »).
  * ==============================================================================
  */

@@ -78,7 +78,7 @@ global HSE_MAX_BUFFER_LEN := 256
 ; the catalogue is loaded. It listed both apostrophes, which ship disabled, so the
 ; unit suite, which never runs boot.ahk, tested a set no user starts with. An ASCII
 ; apostrophe opens a word anyway, being no word character: "l'ia" needs no entry.
-; tools/test/test-hotstring-quote-word-boundaries-single-source.cjs pins the set.
+; {tools}/test/test-hotstring-quote-word-boundaries-single-source.cjs pins the set.
 global HSE_WORD_TERMINATORS := " `t`r`n.,;:?!"
 
 ; Characters that OPEN a word without TERMINATING a trigger. Declared HERE,

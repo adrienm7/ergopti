@@ -118,11 +118,11 @@ _TooltipMonitorRects() {
 ; @param Hwnd {Integer} The foreground window.
 ; @param SampleMs {Integer} The bound of a sampled position.
 _TooltipPositionLifetime(Cache, Hwnd, SampleMs) {
-	static EVENT_FED_MS := 0x7FFFFFFF
+	static NEVER_STALE := 0x7FFFFFFF
 	if !IsObject(Cache) || Cache.Get("feed", "") == "" || Cache["feed"] !== UIASW_CaretFeed()
 			|| Cache["origin"] == "" || Cache["origin"] !== _TooltipWindowOrigin(Hwnd)
 		return SampleMs
-	return EVENT_FED_MS
+	return NEVER_STALE
 }
 
 ; The place and size of a window as one comparable text, "" when unreadable: a

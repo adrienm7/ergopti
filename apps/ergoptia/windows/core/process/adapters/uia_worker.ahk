@@ -66,10 +66,8 @@ global UIASW_FOLLOW_PROTOCOL_VERSION := 1
 ; The WM_COPYDATA tag of a pushed caret. 0 is the ready handshake and request
 ; generations count up from 1, so the largest positive value is never one.
 global UIASW_CARET_PUSH_TAG := 0x7FFFFFFF
-; The payload source of a push that says the focused field has no caret any more.
-global UIASW_CARET_PUSH_NONE := "none"
 ; A push the driver did not take in time is replaced by the newest one, later.
-global UIASW_FOLLOW_RETRY_MS := 250
+global UIASW_FOLLOW_RETRY_MS := RegistryEarlyGet("tooltip", "caret_follow_retry_ms")
 
 ; The worker's caret feed. Nothing here runs in the driver.
 class UIASWFollowState {
@@ -714,12 +712,12 @@ UIASW_WorkerFlushFollow() {
 }
 
 ; The payload of one push: protocol version, subscription, window, control, then
-; the four coordinates and their source, or the source "none" alone when the
-; focused field has no caret, so the driver drops the one it keeps.
+; the four coordinates and their source, or nothing more when the focused field
+; has no caret, so the driver drops the one it keeps.
 ; @returns {String} "" when the focus changed during the read: its own event
 ;   brings the next one.
 UIASW_WorkerCaretPush(Generation) {
-	global UIASW_FOLLOW_PROTOCOL_VERSION, UIASW_CARET_PUSH_NONE
+	global UIASW_FOLLOW_PROTOCOL_VERSION
 	TopHwnd := DllCall("User32\GetForegroundWindow", "Ptr")
 	Control := WIGetFocusedControlToken()
 	if !TopHwnd || !Control
@@ -744,7 +742,7 @@ UIASW_WorkerCaretPush(Generation) {
 		return ""
 	Head := UIASW_FOLLOW_PROTOCOL_VERSION . "`n" . Generation . "`n" . TopHwnd . "`n" . Control . "`n"
 	if !IsObject(Rect) || !IsObject(Frame) || !CaretGeomIsPlausible(Rect, Frame, Frame.H)
-		return Head . UIASW_CARET_PUSH_NONE
+		return Head
 	return Head . Rect.X . "`n" . Rect.Y . "`n" . (Rect.X + Max(1, Rect.W)) . "`n"
 		. (Rect.Y + Rect.H) . "`n" . Source
 }

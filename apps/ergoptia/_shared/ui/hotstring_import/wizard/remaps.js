@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Import Wizard — Key Remaps
  * DESCRIPTION:
- * A remap file: what Ergoptia's tap-hold can reproduce, and why not the rest.
+ * A remap file: what the app's tap-hold can reproduce, and why not the rest.
  * ==============================================================================
  */
 

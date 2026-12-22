@@ -35,6 +35,7 @@ const {
 
 const ROOT = repoPaths.REPO_ROOT;
 const MEMORY = repoPaths.rel('docs.memory');
+const APP_MEMORY = repoPaths.rel('ergoptia.docs', 'memory');
 const SKILLS = repoPaths.rel('agents', 'skills');
 // The fixture's one tool, and a path no fixture file has.
 const REAL_TOOL = repoPaths.rel('tools', 'real.cjs');
@@ -56,6 +57,7 @@ try {
 	write('AGENTS.md', 'Run `npm run test:real`.\n');
 	write(`${MEMORY}/README.md`, '# Memory\n\n- [Topic](topic.md)\n');
 	write(`${MEMORY}/topic.md`, '### project-real-entry\n\nText.\n');
+	write(`${APP_MEMORY}/topic.md`, '### project-app-entry\n\nText.\n');
 	write(REAL_TOOL, '');
 	write(repoPaths.rel('ergoptia.macos', 'tests', 'run.lua'), '');
 	write(
@@ -63,7 +65,7 @@ try {
 		skill(
 			'good',
 			'A valid skill. Use for "un exemple" or an example.',
-			`See \`${REAL_TOOL}\`, \`tests/run.lua\`, \`test:real\`, \`project-real-entry\`,\n` +
+			`See \`${REAL_TOOL}\`, \`tests/run.lua\`, \`test:real\`, \`project-real-entry\`, \`project-app-entry\`,\n` +
 				'skill `good` and [the detail](references/detail.md).'
 		)
 	);

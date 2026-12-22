@@ -19,9 +19,6 @@
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\utils.ahk
 #Include %A_LineFile%\..\..\..\shortcuts\engine\timed_pause.ahk
 
-; The page's limits (search.js HISTORY_LIMIT and PAUSE_MAX_MINUTES).
-global HSP_HISTORY_LIMIT := 20
-global HSP_HISTORY_ENTRY_MAX_CHARS := 200
 ; What a private output (personal information) shows in the window.
 global HSP_PRIVATE_MASK := "••••••"
 ; The keys the page binds to 1 to 9: Ctrl on Windows.
@@ -45,11 +42,11 @@ HSP_ShareLine(Trigger, Output) {
  * @returns {Array|String} The kept list, or "" when malformed.
  */
 HSP_AdmittedHistory(History) {
-	if !(History is Array) || History.Length > HSP_HISTORY_LIMIT
+	if !(History is Array) || History.Length > TimingsGet("ui", "hotstring_palette_history_searches")
 		return ""
 	Kept := []
 	for Past in History {
-		if !(Past is String) || Past == "" || StrLen(Past) > HSP_HISTORY_ENTRY_MAX_CHARS
+		if !(Past is String) || Past == "" || StrLen(Past) > TimingsGet("ui", "hotstring_palette_history_search_length")
 			return ""
 		Kept.Push(Past)
 	}
@@ -106,8 +103,8 @@ _HSP_CategoryLabel(Category) {
  * @returns {Map} { text? } or { concealed: true }.
  */
 HSP_ClipboardPreview() {
-	Format := DllCall("RegisterClipboardFormat", "Str", CB_TRANSIENT_FORMAT_NAMES[1], "UInt")
-	if Format && DllCall("IsClipboardFormatAvailable", "UInt", Format)
+	SecretFormat := DllCall("RegisterClipboardFormat", "Str", CB_TRANSIENT_FORMAT_NAMES[1], "UInt")
+	if SecretFormat && DllCall("IsClipboardFormatAvailable", "UInt", SecretFormat)
 		return Map("concealed", true)
 	Text := CB_Read()
 	return Text == "" ? Map() : Map("text", Text)
@@ -182,7 +179,7 @@ class HotstringPaletteSession {
 			}
 		} else if (Action == "pause") {
 			Minutes := Message.Get("minutes", "")
-			if !(Minutes is Integer) || Minutes < TIMED_PAUSE_MIN_MINUTES || Minutes > TIMED_PAUSE_MAX_MINUTES
+			if !TimedPause_Admits(Minutes)
 				return Ignored
 			Committed := this.CallPort("pause", Minutes)
 		} else if (Action == "create") {

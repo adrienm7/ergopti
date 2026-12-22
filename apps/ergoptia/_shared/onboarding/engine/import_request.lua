@@ -15,7 +15,7 @@
 --- 2. The Storage port, not config.toml: it is a pending action, not a setting,
 ---    and must not follow a configuration shared between computers.
 --- 3. Windows mirrors this module in onboarding/engine/import_request.ahk;
----    tools/test/test-onboarding-import-step.cjs pins the key on both sides.
+---    {tools}/test/test-onboarding-import-step.cjs pins the key on both sides.
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.shim")
@@ -25,7 +25,7 @@ local M = {}
 local LOG = "onboarding.import_request"
 
 --- The Storage key of the pending request.
-M.STORAGE_KEY = "onboarding_import_request"
+M.STORAGE_KEY = require("core.text.engine.identifiers").hotstring_import.request_key
 
 --- The import answer of a finish payload.
 --- @param answers table The page's answers.

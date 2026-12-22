@@ -92,8 +92,7 @@ Test("onboarding import: the editor's import mode serves one opening (onboarding
 ; The wizard stores its answer before the commit launches the replacement, and
 ; drops it when the commit is refused.
 _TOIR_CommitCarriesTheAnswer() {
-	global ONBOARDING_IMPORT_REQUEST_KEY
-	Key := ONBOARDING_IMPORT_REQUEST_KEY
+	Key := Identifiers.HotstringImport.REQUEST_KEY
 	for Answer in [true, false] {
 		; A closure captures a local, never the loop variable, which it reads unset.
 		Accepted := Answer

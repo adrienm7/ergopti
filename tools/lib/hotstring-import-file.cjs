@@ -5,7 +5,7 @@
  * MODULE: Hotstring Import File Layer (Node)
  * DESCRIPTION:
  * What the `npm run migrate` command line needs beyond the shared parser:
- * where Ergoptia keeps personal_hotstrings.toml on this OS, the model the
+ * where the app keeps personal_hotstrings.toml on this OS, the model the
  * editor would show for that file, a text edit that writes an applied import
  * into it while keeping every other byte (comments, tuning, hand-written
  * rows), and the backup and journal that let one command undo it.
@@ -41,7 +41,7 @@ const APP_DIRS = TOML.parse(
 const PERSONAL_FILES = JSON.parse(
 	fs.readFileSync(shared('hotstrings', 'data', 'catalogue', 'personal_files.json'), 'utf8')
 );
-const JOURNAL_NAME = '.ergoptia-import-undo.json';
+const JOURNAL_NAME = `.${products.name('app', 'slug')}-import-undo.json`;
 const PERSONAL_DESCRIPTION = 'Personal';
 
 // ====================================
@@ -53,7 +53,7 @@ const PERSONAL_DESCRIPTION = 'Personal';
 /** The OS key of app_dirs.toml for a Node platform. */
 function systemOf(platform) {
 	const system = { win32: 'windows', darwin: 'macos', linux: 'linux' }[platform];
-	if (!system) throw new Error(`migrate: no Ergoptia driver runs on ${platform}`);
+	if (!system) throw new Error(`migrate: no driver of the application runs on ${platform}`);
 	return system;
 }
 
@@ -74,7 +74,7 @@ function resolveBase(base, fallback, env, home) {
 }
 
 /**
- * The personal hotstrings file Ergoptia reads on this OS.
+ * The personal hotstrings file the app reads on this OS.
  * @param {Object} [options] - { platform, env, home } for the tests.
  * @returns {string} The absolute path.
  */

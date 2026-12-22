@@ -491,7 +491,7 @@ function reportFolder(paths) {
 			// The maintainer reads what each step proves in the declaration, and its
 			// codes and reading notes in the macOS memory's field run entry.
 			const memory = fs.readFileSync(
-				path.join(ROOT, 'apps/ergoptia/docs/memory/macos-hammerspoon.md'),
+				repoPaths.abs('ergoptia.docs', 'memory/macos-hammerspoon.md'),
 				'utf8'
 			);
 			const stepDetails = memory.slice(

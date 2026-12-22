@@ -20,10 +20,19 @@
 
 local M = {}
 
--- The bounds of a timed pause, in minutes: the palette's (search.js
--- PAUSE_MAX_MINUTES), pinned by the palette limits single-source test.
-M.MIN_MINUTES = 1
-M.MAX_MINUTES = 1440
+local Timings = require("core.timing.engine.timings")
+
+-- The bounds of a timed pause, in whole minutes.
+local MIN_MINUTES = Timings.count("ui", "timed_pause_min_minutes")
+M.MAX_MINUTES = Timings.count("ui", "timed_pause_max_minutes")
+
+--- Whether a timed pause may last so many minutes.
+--- @param minutes any
+--- @return boolean
+function M.admits(minutes)
+	return type(minutes) == "number" and minutes == math.floor(minutes)
+		and minutes >= MIN_MINUTES and minutes <= M.MAX_MINUTES
+end
 
 local REQUIRED_PORTS = { "is_paused", "pause", "resume", "schedule", "cancel", "on_resumed" }
 
@@ -65,8 +74,7 @@ function M.new(ports)
 	--- @param minutes number A whole number of minutes within the bounds.
 	--- @return boolean started
 	function controller.start(minutes)
-		if type(minutes) ~= "number" or minutes ~= math.floor(minutes) or minutes < M.MIN_MINUTES
-			or minutes > M.MAX_MINUTES then
+		if not M.admits(minutes) then
 			return false
 		end
 		controller.stop()

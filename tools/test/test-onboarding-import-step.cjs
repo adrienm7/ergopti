@@ -21,7 +21,7 @@
  *    once its boot is over.
  * 4. Every locale has the step's texts, with their placeholders.
  *
- * USAGE: node tools/test/test-onboarding-import-step.cjs
+ * USAGE: node {tools}/test/test-onboarding-import-step.cjs
  * ==============================================================================
  */
 
@@ -38,7 +38,13 @@ const { loadPage } = require('./lib/onboarding-page.cjs');
 
 const LOCALES = shared('core', 'i18n', 'data', 'locales');
 const PLATFORMS = ['windows', 'macos', 'linux'];
-const read = (...segments) => fs.readFileSync(repoPaths.abs('ergoptia', ...segments), 'utf8');
+const DRIVERS = {
+	windows: 'ergoptia.windows',
+	macos: 'ergoptia.macos',
+	linux: 'ergoptia.linux'
+};
+const read = (driver, ...segments) =>
+	fs.readFileSync(repoPaths.abs(DRIVERS[driver], ...segments), 'utf8');
 const locale = (code) =>
 	fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, `${code}.json`), 'utf8')));
 const EN = locale('en');
@@ -192,22 +198,23 @@ for (const platform of PLATFORMS) {
 // ======= 3/ The hosts ===============
 // ====================================
 
-const KEY = /M\.STORAGE_KEY = "([^"]+)"/.exec(
-	fs.readFileSync(shared('onboarding', 'engine', 'import_request.lua'), 'utf8')
-)[1];
-assert.equal(
-	/ONBOARDING_IMPORT_REQUEST_KEY := "([^"]+)"/.exec(
-		read('windows', 'onboarding', 'engine', 'import_request.ahk')
-	)[1],
-	KEY,
-	'Windows stores the request under the shared key'
+// The pending request has one Storage key, declared with the application's identifiers.
+assert.match(
+	fs.readFileSync(shared('onboarding', 'engine', 'import_request.lua'), 'utf8'),
+	/M\.STORAGE_KEY = require\("core\.text\.engine\.identifiers"\)\.hotstring_import\.request_key/,
+	'macOS and Linux store the request under the declared key'
+);
+assert.match(
+	read('windows', 'onboarding', 'engine', 'import_request.ahk'),
+	/SetFn\.Call\(Identifiers\.HotstringImport\.REQUEST_KEY, 1\)/,
+	'Windows stores the request under the declared key'
 );
 const HOSTS = {
 	windows: {
 		wizard: read('windows', 'onboarding', 'ui', 'webview.ahk'),
 		sends: /",import_detected:" \. ImportDetection_PayloadJson\(\)/,
 		stores: /OnboardingImportRequest_AroundCommit\(Plan\["import_now"\],/,
-		boot: read('windows', 'Ergoptia.ahk'),
+		boot: read('windows', require(shared('core', 'text', 'data', 'identifiers.json')).app.ahk),
 		opens: /SetTimer\(OnboardingImportRequest_OpenPending\.Bind\(OpenPersonalEditorImport\)/,
 		after: '_DriverReady := true'
 	},

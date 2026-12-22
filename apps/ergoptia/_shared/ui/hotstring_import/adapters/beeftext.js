@@ -12,7 +12,7 @@
  * FEATURES & RATIONALE:
  * 1. Beeftext replaces a keyword as soon as it is typed. Loose matching (2)
  *    fires inside a word; strict (1) and the default (0) only after a word
- *    boundary, which is Ergoptia's word trigger expanding at once.
+ *    boundary, which is the app's word trigger expanding at once.
  * 2. Variables: #{clipboard}, #{cursor}, #{date}, #{time}, #{dateTime} and
  *    #{dateTime:offset:format} (Qt patterns, read as ICU ones), #{key:…},
  *    #{delay:ms}; #{input:…} asks for a value, #{combo:…} nests another

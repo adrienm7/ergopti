@@ -11,9 +11,9 @@
  * FEATURES & RATIONALE:
  * 1. Timing: Espanso expands as soon as the trigger is typed, inside a word
  *    too; `word: true` waits for a word boundary on both sides, which is
- *    Ergoptia's word trigger with a terminator.
+ *    the app's word trigger with a terminator.
  * 2. Variables: date (strftime, with an offset in seconds), clipboard, echo
- *    and random map to Ergoptia; a form, a choice, a shell or script
+ *    and random map to the app; a form, a choice, a shell or script
  *    variable, a nested match and a regex trigger are skipped and listed.
  * 3. Category: the file's folder and name (base.yml stays uncategorized).
  * ==============================================================================

@@ -1,4 +1,4 @@
-// _shared/ui/hotstring_import/adapters/_autohotkey_script.js
+// _shared/ui/hotstring_import/adapters/parts/autohotkey_script.js
 
 /**
  * ==============================================================================
@@ -23,7 +23,7 @@
 		ignored: false
 	};
 	const SWITCHES = { '*': 'auto', '?': 'inside', R: 'raw', T: 'raw', X: 'execute' };
-	// Options that change nothing Ergoptia can reproduce.
+	// Options that change nothing the app can reproduce.
 	const IGNORED = ['O', 'K', 'P', 'Z'];
 
 	const optionsOf = (text, defaults) => {

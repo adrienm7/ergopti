@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Reads the key remaps of other tools (Karabiner-Elements, Kanata, KMonad,
  * keyd, xremap, AutoHotkey, PowerToys Keyboard Manager, QMK and ZMK keymaps)
- * and says, item by item, what Ergoptia's tap-hold settings can reproduce
+ * and says, item by item, what the app's tap-hold settings can reproduce
  * and why the rest cannot. The hotstring import dialog and `npm run migrate
  * -- --remaps` both run it; nothing here writes a setting.
  *
@@ -15,7 +15,7 @@
  *    where } in a common key vocabulary (the readers translate their own
  *    names); kind is tap_hold, remap, shortcut, combo, layer_key, macro or
  *    other.
- * 2. The mapping rules are Ergoptia's own: a tap-hold lives on a key of the
+ * 2. The mapping rules are the app's own: a tap-hold lives on a key of the
  *    tap-hold catalogue (_shared/tap_hold/data/defaults.toml, passed in), taps
  *    an action of the action catalogue or the key itself, and holds a
  *    modifier of the hold picker or the nav layer. Everything else is listed

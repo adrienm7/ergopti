@@ -10,7 +10,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. A macOS replacement fires at a word boundary once a space or a
- *    punctuation mark follows: Ergoptia's word trigger with a terminator.
+ *    punctuation mark follows: the app's word trigger with a terminator.
  * 2. The phrase is plain text; a brace in it stays a brace.
  * ==============================================================================
  */

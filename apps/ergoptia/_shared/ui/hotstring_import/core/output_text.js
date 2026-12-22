@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Import — Output Text
  * DESCRIPTION:
- * Writes what a reader appended as an Ergoptia output: a plain output when
+ * Writes what a reader appended as an in-app output: a plain output when
  * nothing needs the template language, a `template = true` output otherwise,
  * compiled with the shared template engine and refused with its reason when it
  * does not parse.

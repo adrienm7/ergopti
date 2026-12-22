@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Remap Import — Tap and Hold Settings
  * DESCRIPTION:
- * What the tap and the hold of a remap become in Ergoptia's settings, or why
+ * What the tap and the hold of a remap become in the app's settings, or why
  * they cannot.
  * ==============================================================================
  */

@@ -1630,7 +1630,7 @@ local function run_trigger_checks()
 
 	-- The dictionary layer comes last: only an end character no hotstring took,
 	-- not even an expired one, and never under a hotstring preview the user
-	-- was shown (apps/ergoptia/docs/design/dictionary-autocorrect.md, Safety and priority).
+	-- was shown ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
 	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
 		and Registry.is_terminator(chars) and not star_validated
 		and not LLMBridge.is_hotstring_preview_visible() then

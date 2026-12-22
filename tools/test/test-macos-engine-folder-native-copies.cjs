@@ -30,20 +30,18 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { rel } = require('../lib/repo-paths.cjs');
+const { abs } = require('../lib/repo-paths.cjs');
+const products = require('../lib/products.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const BUILD = path.join(path.dirname(__dirname), 'build');
 const LINEAGE = path.join(BUILD, 'core_sdk/source/src/share/OwnedRuntimeMaintenanceLineage.hpp');
 const MODULE = path.join(BUILD, 'owned-runtime-native/installed_physical_source.mm');
-const ENGINE_FOLDER = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, rel('ergoptia.shared', 'core/text/data/identifiers.json')),
-		'utf8'
-	)
-).app.engine_bundle;
+const IDENTIFIERS = JSON.parse(
+	fs.readFileSync(abs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
+);
+const ENGINE_FOLDER = IDENTIFIERS.app.engine_bundle;
 // The folder of every app released before the engine took the application's name.
-const RENAMED_FOLDER = 'ErgoptiaEngine.app';
+const RENAMED_FOLDER = `${products.name('app', 'file_stem')}Engine.app`;
 const FORMER_FOLDER = 'Hammerspoon.app';
 
 const lineage = fs.readFileSync(LINEAGE, 'utf8');
@@ -64,7 +62,11 @@ assert.ok(
 // Each folder goes through the identifier, the main executable and the live process path.
 assert.match(
 	lineage,
-	/bundle_executable\(app \+ "\/Contents\/Frameworks\/" \+ folder, "fr\.ergopti\.ergoptia\.hammerspoon"\);\s*if \(main && \*main == hs_path\) return true;/,
+	new RegExp(
+		String.raw`bundle_executable\(app \+ "/Contents/Frameworks/" \+ folder, "` +
+			IDENTIFIERS.bundle_ids.hammerspoon.replaceAll('.', String.raw`\.`) +
+			String.raw`"\);\s*if \(main && \*main == hs_path\) return true;`
+	),
 	'an engine folder is admitted without its identifier or its live executable'
 );
 assert.match(

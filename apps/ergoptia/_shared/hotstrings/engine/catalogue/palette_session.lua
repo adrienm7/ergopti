@@ -22,6 +22,8 @@
 --- ==============================================================================
 
 local BasicString = require("core.text.engine.toml_codec.basic_string")
+local TimedPause = require("shortcuts.engine.timed_pause")
+local Timings = require("core.timing.engine.timings")
 
 local M = {}
 
@@ -29,12 +31,9 @@ local M = {}
 -- apps.manifest.json key, and the bridge it posts to (host_bridge.js).
 M.APP_ID = "hotstring_palette"
 M.BRIDGE_NAME = "hotstring_palette_bridge"
--- The page's limits (search.js HISTORY_LIMIT and PAUSE_MAX_MINUTES), pinned
--- equal by the palette limits single-source test.
-M.HISTORY_LIMIT = 20
-M.PAUSE_MAX_MINUTES = 1440
--- The longest past search kept, in bytes: a search is a few words.
-M.HISTORY_ENTRY_MAX_BYTES = 200
+-- The most past searches kept, and the longest one, in bytes.
+M.HISTORY_LIMIT = Timings.count("ui", "hotstring_palette_history_searches")
+M.HISTORY_ENTRY_MAX_BYTES = Timings.count("ui", "hotstring_palette_history_search_length")
 
 local Session = {}
 Session.__index = Session
@@ -145,11 +144,8 @@ end
 --- @param payload table { minutes }.
 --- @return boolean|nil committed nil for minutes out of the page's bound.
 function Session:pause(payload)
-	local minutes = payload.minutes
-	if type(minutes) ~= "number" or minutes ~= math.floor(minutes) or minutes < 1 or minutes > M.PAUSE_MAX_MINUTES then
-		return nil
-	end
-	return self:run(self.ports.pause, minutes) == true
+	if not TimedPause.admits(payload.minutes) then return nil end
+	return self:run(self.ports.pause, payload.minutes) == true
 end
 
 --- Hands a new hotstring to the personal editor, filled: the editor owns the

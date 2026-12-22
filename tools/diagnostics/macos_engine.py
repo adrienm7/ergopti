@@ -3,7 +3,7 @@
 """Where the built application keeps its embedded engine.
 
 The launch diagnostics open, watch and digest the engine inside the packaged
-Ergoptia.app. Its folder and executable are declared once, in identifiers.json
+application. Its folder and executable are declared once, in identifiers.json
 (app.engine_bundle, app.engine_executable), which the build names them from:
 spelling the path here would leave every hosted launch gate looking for a file
 the next rename moves. The official Hammerspoon a diagnostic downloads by itself
@@ -11,13 +11,16 @@ keeps its own names and never goes through this module.
 """
 
 import json
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import repo_root, rel  # noqa: E402  (the generated path projection)
+
 _APP = json.loads(
-    (
-        Path(__file__).resolve().parents[2]
-        / "apps/ergoptia/_shared/core/text/data/identifiers.json"
-    ).read_text(encoding="utf-8")
+    (repo_root() / rel("ergoptia.shared", "core/text/data/identifiers.json")).read_text(
+        encoding="utf-8"
+    )
 )["app"]
 # The engine's executable, which is also the process name macOS logs.
 EXECUTABLE_NAME = _APP["engine_executable"]

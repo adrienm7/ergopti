@@ -334,6 +334,12 @@ web_accessibility_max_asked_apps = 64
 # LX:  platform/focus/atspi_focus_watch_worker.lua, AT-SPI caret moves (X11).
 caret_follow_min_interval_ms = 16
 
+# Windows: a caret the driver did not take in time is replaced by the newest one
+# after this delay. The worker process loads no registry: it reads
+# windows/_generated/registry_limits.ahk.
+# AHK: core/process/adapters/uia_worker.ahk.
+caret_follow_retry_ms = 250
+
 # The hotstring and LLM tooltip durations, their decrement and their floor are
 # declared once, in _shared/core/ui/data/tooltip/constants.toml [timing], which every
 # driver reads. They are not repeated here: the copies this section used to hold
@@ -1181,6 +1187,23 @@ hesitation_cooldown_ms = 10000
 # Linux: hotstrings/ui/hotstring_palette.lua.
 hotstring_palette_insert_delay_ms = 150
 
+# All: what the palette keeps of the past searches the up arrow recalls: how many
+# of them, and how long one may be (characters on Windows, bytes on macOS and
+# Linux: a search is a few words). Counts, not delays. The page script types the
+# first one (_shared/ui/hotstring_palette/search/history.js), pinned by
+# test-hotstring-palette-limits-single-source.cjs.
+# AHK: hotstrings/ui/hotstring_palette.ahk. HS, LX: _shared/hotstrings/engine/
+#      catalogue/palette_session.lua.
+hotstring_palette_history_searches = 20
+hotstring_palette_history_search_length = 200
+
+# All: the bounds of a timed pause (« pause 15 » in the palette), in whole
+# minutes: at most one day. The page script types the longest one, pinned by the
+# same test. AHK: shortcuts/engine/timed_pause.ahk. HS, LX: _shared/shortcuts/
+# engine/timed_pause.lua.
+timed_pause_min_minutes = 1
+timed_pause_max_minutes = 1440
+
 # macOS: how often the permissions assistant reads every privacy grant while it
 # guides one; each read of Input Monitoring and Screen Recording is a launcher
 # process, so a second keeps the poll light and the status live.
@@ -2006,7 +2029,7 @@ desktop_focus_silence_ms = 10000
 # LX: shortcuts/adapters/window_switch_worker.lua.
 window_switch_worker_sleep_ms = 10
 
-# Local authenticating proxy relay (apps/ergoptia/docs/design/proxy-auth-relay.md). The caller
+# Local authenticating proxy relay ({ergoptia.docs}/design/proxy-auth-relay.md). The caller
 # passes each value on the relay's command line. dial: one TCP connect to the
 # selected proxy; handshake: a CONNECT with its NTLM/Negotiate legs, and a
 # client's request head; idle: an open tunnel with no byte in either direction;
@@ -2061,6 +2084,10 @@ wait_for_poll_ms = 250
 # (every Linux process owner takes it from there; pinned to this key).
 # AHK: diagnostics/adapters/crash_report_worker.ahk and core/network/adapters/http_client.ahk, pinned copies.
 process_output_bytes = 65536
+
+# One caret position the Windows UIA worker pushes to the driver: eleven short
+# numbers and a source name. AHK: hotstrings/engine/expander/uia_selection_worker.ahk.
+caret_push_bytes = 512
 
 # What one text recognition may print: the words and boxes of a whole window
 # (768 KiB, about 20,000 words). LX: platform/system/vision/tesseract_ocr.lua.
@@ -2315,7 +2342,7 @@ vhid_report_query_poll_ms = 10
 vhid_report_main_poll_ms = 20
 vhid_report_request_poll_ms = 20
 
-# The managed Ollama daemon's sibling sign-in relay (apps/ergoptia/docs/design/proxy-auth-relay.md,
+# The managed Ollama daemon's sibling sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md,
 # "macOS managed daemon"): how long the suspended image guardian waits for the
 # relay to exit once its stdin is closed before it kills it.
 # Swift: SuspendedImageProxyRelay.swift.

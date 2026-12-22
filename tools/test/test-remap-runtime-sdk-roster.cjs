@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Owned Runtime SDK Roster Gate
  * DESCRIPTION:
- * Runs tools/build/remap_runtime_sdk_test.py, which reads every pinned source of
+ * Runs {tools}/build/remap_runtime_sdk_test.py, which reads every pinned source of
  * the owned remap runtime through the build's own source factory.
  *
- * WHY THIS EXISTS: tools/build/core_sdk/sdk_source.py pins the size and the
+ * WHY THIS EXISTS: {tools}/build/core_sdk/sdk_source.py pins the size and the
  * SHA-256 of each source. The move of the application folder refreshed the
  * digests and left ten sizes stale, and only the signed dispatch of the runtime
  * build reads them: every lane stayed green while no runtime could be built.

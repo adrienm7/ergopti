@@ -59,6 +59,10 @@ class Identifiers {
 		static COUNTERS_FILE := "template_counters.json"
 		static BORROWER := "hotstring_template"
 	}
+	class HotstringImport {
+		static REQUEST_KEY := "onboarding_import_request"
+		static SOURCES_FILE := "hotstrings/data/import_sources.json"
+	}
 	class Locales {
 		static SYSTEM_FALLBACK := "en"
 	}

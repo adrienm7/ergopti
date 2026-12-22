@@ -12,7 +12,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. An AutoCorrect entry fires at a word boundary and keeps the case of the
- *    typed word: Ergoptia's word trigger without case sensitivity.
+ *    typed word: the app's word trigger without case sensitivity.
  * 2. The language of the list becomes the category (« AutoCorrect fr-FR »).
  * ==============================================================================
  */

@@ -19,7 +19,7 @@
  * 5. Escape closes the dialog and gives the focus back.
  * 6. Nothing is saved before the user confirms.
  *
- * USAGE: node tools/test/browser/hotstring-import-dialog.playwright.cjs [--engine=chromium]
+ * USAGE: node {tools}/test/browser/hotstring-import-dialog.playwright.cjs [--engine=chromium]
  * ==============================================================================
  */
 

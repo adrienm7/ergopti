@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Import — Output Builder
  * DESCRIPTION:
- * The output a reader builds piece by piece: text, Ergoptia variables, keys
+ * The output a reader builds piece by piece: text, in-app variables, keys
  * and the cursor.
  * ==============================================================================
  */
@@ -27,7 +27,7 @@
 				if (value) pieces.push({ kind: 'text', value: String(value) });
 				return builder;
 			},
-			/** Appends an Ergoptia template variable, {name} or {name:argument}. */
+			/** Appends an in-app template variable, {name} or {name:argument}. */
 			variable(name, argument, raw) {
 				const tail =
 					argument === undefined || argument === null

@@ -25,9 +25,9 @@ _THID_Exists(Paths, Pattern) {
 }
 
 _THID_Vectors() {
-	global _SharedDir, IMPORT_DETECTION_CATALOGUE
+	global _SharedDir
 	Corpus := JsonParse(FSReadStrict(_SharedDir . "\tests\corpus\import_detection\cases.json"))
-	Catalogue := JsonParse(FSReadStrict(_SharedDir . IMPORT_DETECTION_CATALOGUE))
+	Catalogue := JsonParse(FSReadStrict(_SharedDir . "\" . Identifiers.HotstringImport.SOURCES_FILE))
 	Replayed := 0
 	for Vector in Corpus["cases"] {
 		if (Vector["system"] != "windows")

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Reads a QMK keymap.c: MT() and LCTL_T() are mod-taps, LT() a layer-tap,
  * COMBO() a combo. Its tap-holds live in the keyboard's firmware, on positions
- * of that keyboard, so a key is named by what it taps. Ergoptia reproduces one
+ * of that keyboard, so a key is named by what it taps. The app reproduces one
  * when the tapped key is a key of its tap-hold catalogue (Escape, Space,
  * Enter…), never on letters. Only the first (base) layer is read.
  * ==============================================================================

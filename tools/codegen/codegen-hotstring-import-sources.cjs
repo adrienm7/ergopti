@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Projects the package's catalogue `common/import_sources.json`
  * (mounted at `_shared/hotstrings/data/import_sources.json`), the one catalogue of
- * the tools Ergoptia imports from, onto
+ * the tools the app imports from, onto
  * `_shared/ui/_generated/hotstring_import_sources.js`, the classic script the
  * personal hotstrings editor loads before the import readers: an inline macOS
  * page cannot fetch a file:// JSON, so the page reads a committed script.

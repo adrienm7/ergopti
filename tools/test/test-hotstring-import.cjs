@@ -18,7 +18,7 @@
  * 2. Coverage: every registered format has a corpus folder and a catalogue
  *    row; every catalogue row has a reader of its kind. The remap readers
  *    replay _shared/tests/corpus/remap_import/<format>/ and the judge keeps
- *    Ergoptia's tap-hold rules (catalogue keys, hold picker, nav layer).
+ *    the app's tap-hold rules (catalogue keys, hold picker, nav layer).
  * 3. Plan: new, duplicate and conflict rows, the three resolutions, category
  *    reuse by folded name, conflicts inside one import; revert() takes the
  *    whole import back and never a row the user edited since.
@@ -184,7 +184,7 @@ for (const formatId of remapFolders) {
 		`${formatId}: remap report differs from expected.json`
 	);
 }
-// The judge holds Ergoptia's rules: a letter never gets a tap-hold, the nav
+// The judge holds the app's rules: a letter never gets a tap-hold, the nav
 // layer is the only layer, and a modifier outside the hold picker is refused.
 const judged = (item) => Remap.judge(Object.assign({ where: '' }, item), remapCatalog);
 assert.equal(

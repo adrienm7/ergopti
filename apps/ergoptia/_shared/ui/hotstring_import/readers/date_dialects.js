@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Import — Date Dialects
  * DESCRIPTION:
- * The date tokens of the source tools and their Ergoptia twins (the design
+ * The date tokens of the source tools and their in-app twins (the design
  * page hotstring-templates.md), longest first. A token marked « approximated »
  * has no exact twin: the preview flags it for the user to check.
  * ==============================================================================
@@ -58,7 +58,7 @@ HOTSTRING_IMPORT_PARTS.DATE_DIALECTS = {
 		['ss', 'ss'],
 		['s', 'ss', 'approximated']
 	],
-	// Moment.js patterns, read by Text Blaze (YYYY), equal to Ergoptia's
+	// Moment.js patterns, read by Text Blaze (YYYY), equal to the app's
 	// own tokens where they exist.
 	moment: [
 		['YYYY', 'YYYY'],

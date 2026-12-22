@@ -16,7 +16,7 @@
 	/**
 	 * Translates a snippet body: the text between matches is literal, each
 	 * match goes to the handler, which appends to the builder and returns true,
-	 * or returns the skip code of what Ergoptia cannot reproduce (the first one
+	 * or returns the skip code of what the app cannot reproduce (the first one
 	 * found skips the snippet, with that placeholder as the detail).
 	 * @param {string} text - The body.
 	 * @param {RegExp} pattern - A global pattern of the source's placeholders.

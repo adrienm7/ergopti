@@ -254,7 +254,7 @@
 		},
 		{
 			"id": "utf8_trigger_with_a_character_outside_the_bmp",
-			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): 🙂 is one codepoint but two UTF-16 units: the expansion replaces two characters, not three.",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): 🙂 is one codepoint but two UTF-16 units: the expansion replaces two characters, not three.",
 			"trigger": "x🙂",
 			"replacement": "smile",
 			"is_word": false,
@@ -269,7 +269,7 @@
 		},
 		{
 			"id": "utf8_trigger_after_a_character_outside_the_bmp",
-			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): A character outside the BMP just before the trigger stays whole.",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): A character outside the BMP just before the trigger stays whole.",
 			"trigger": "btw",
 			"replacement": "smile",
 			"is_word": false,
@@ -898,7 +898,7 @@
 		},
 		{
 			"id": "word_boundary_blocked_after_typographic_apostrophe",
-			"description": "Research 2026-12-21 (apps/ergoptia/docs/research/edge-cases.md): The typographic apostrophe ships disabled among the word delimiters, so it is a word character: l’the does not fire until the user enables it.",
+			"description": "Research 2026-12-21 ({ergoptia.docs}/research/edge-cases.md): The typographic apostrophe ships disabled among the word delimiters, so it is a word character: l’the does not fire until the user enables it.",
 			"trigger": "the",
 			"replacement": "THE",
 			"is_word": true,

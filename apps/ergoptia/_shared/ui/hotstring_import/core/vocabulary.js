@@ -42,7 +42,7 @@ var HOTSTRING_IMPORT_PARTS = (function () {
 		ENCODING_REPLACED: 'encoding_replaced'
 	});
 
-	// A source token translated to an Ergoptia one that does not behave exactly
+	// A source token translated to an in-app one that does not behave exactly
 	// the same: the preview flags it so the user checks it.
 	const LOOKALIKE = Object.freeze({
 		DATE_TOKEN_APPROXIMATED: 'date_token_approximated',

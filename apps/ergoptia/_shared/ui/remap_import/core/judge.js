@@ -2,9 +2,9 @@
 
 /**
  * ==============================================================================
- * MODULE: Remap Import — What Ergoptia Can Do
+ * MODULE: Remap Import — What The App Can Do
  * DESCRIPTION:
- * Applies Ergoptia's own rules to one remap: the keys of the tap-hold
+ * Applies the app's own rules to one remap: the keys of the tap-hold
  * catalogue, the tap actions of the action catalogue, and the modifiers and
  * layers of the hold picker.
  * ==============================================================================
@@ -42,7 +42,7 @@
 	};
 
 	/**
-	 * Decides what Ergoptia can do with one remap.
+	 * Decides what the app can do with one remap.
 	 * @param {Object} item - { key, tap, hold, kind, where, label }.
 	 * @param {Object} catalog - catalogue() of the generated REMAP_IMPORT_CATALOG.
 	 * @returns {Object} The item with { maps, reason, setting }.

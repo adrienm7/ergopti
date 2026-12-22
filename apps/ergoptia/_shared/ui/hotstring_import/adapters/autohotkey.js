@@ -11,9 +11,9 @@
  * FEATURES & RATIONALE:
  * 1. Options: * expands at once, ? fires inside a word, C is case-sensitive,
  *    R and T send the text raw; O (omit the end character), B0 (keep the
- *    typed trigger), K, P, S and Z have no Ergoptia twin and are flagged; X
+ *    typed trigger), K, P, S and Z have no in-app twin and are flagged; X
  *    and a hotstring followed by code run a script and are skipped.
- * 2. Send syntax: {Enter}, {Tab}, {Left 3}… become Ergoptia key tokens,
+ * 2. Send syntax: {Enter}, {Tab}, {Left 3}… become in-app key tokens,
  *    {U+00E9} its character, ^ ! + # with a key a {key:…} chord, `n and `t a
  *    line break and a tab; in R or T mode everything is literal text.
  * 3. Hotkeys and remaps are not hotstrings: the shortcut importer reads them.

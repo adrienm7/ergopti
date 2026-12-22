@@ -28,6 +28,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { shared } = require('../lib/paths.cjs');
+const { folderName } = require('./lib/app-dirs.cjs');
 const Loader = require('../lib/hotstring-import.cjs');
 const File = require('../lib/hotstring-import-file.cjs');
 const Migrate = require('../migrate/migrate.cjs');
@@ -37,6 +38,7 @@ const TOML = loadCjsModule(shared('ui', 'vendor', 'smol-toml.js'));
 
 const { Import, Remap } = Loader.loadAll();
 const catalogue = require(shared('hotstrings', 'data', 'import_sources.json'));
+const XDG_FOLDER = folderName('linux');
 let checks = 0;
 
 // ====================================
@@ -131,15 +133,15 @@ same(
 const home = '/srv/ada';
 assert.equal(
 	File.personalFile({ platform: 'linux', env: {}, home }),
-	'/srv/ada/.config/ergoptia/hotstrings/personal_hotstrings.toml'
+	`/srv/ada/.config/${XDG_FOLDER}/hotstrings/personal_hotstrings.toml`
 );
 assert.equal(
 	File.personalFile({ platform: 'linux', env: { XDG_CONFIG_HOME: '/x' }, home }),
-	'/x/ergoptia/hotstrings/personal_hotstrings.toml'
+	`/x/${XDG_FOLDER}/hotstrings/personal_hotstrings.toml`
 );
 assert.equal(
 	File.personalFile({ platform: 'darwin', env: {}, home: '/nonexistent-home' }),
-	'/nonexistent-home/.config/ergoptia/hotstrings/personal_hotstrings.toml'
+	`/nonexistent-home/.config/${XDG_FOLDER}/hotstrings/personal_hotstrings.toml`
 );
 assert.equal(
 	File.personalFile({
@@ -147,7 +149,7 @@ assert.equal(
 		env: { LOCALAPPDATA: 'C:\\Users\\Ada\\AppData\\Local' },
 		home: 'C:\\Users\\Ada'
 	}),
-	'C:\\Users\\Ada\\AppData\\Local\\Ergoptia\\config\\hotstrings\\personal_hotstrings.toml'
+	`C:\\Users\\Ada\\AppData\\Local\\${folderName('windows')}\\config\\hotstrings\\personal_hotstrings.toml`
 );
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'hotstring-import-'));

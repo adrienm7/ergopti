@@ -21,7 +21,7 @@
  *    names a script of package.json.
  * 5. Links, skills and memory: every relative Markdown link resolves, every
  *    `skill <name>` names a canonical skill, and every memory slug cited in a
- *    code span is a heading under {docs.memory}/.
+ *    code span is a heading under {docs.memory}/ or {ergoptia.docs}/memory/.
  *
  * USAGE:
  *   node {tools}/agents/audit-skills.cjs [--root <repo>]
@@ -39,7 +39,8 @@ const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
 
 const DEFAULT_ROOT = repoPaths.REPO_ROOT;
 const SKILLS_DIR = repoPaths.rel('agents', 'skills');
-const MEMORY_DIR = repoPaths.rel('docs.memory');
+// The repository's own memory, and the application's.
+const MEMORY_DIRS = [repoPaths.rel('docs.memory'), repoPaths.rel('ergoptia.docs', 'memory')];
 // The Agent Skills specification caps a description at 1024 characters.
 const DESCRIPTION_MAX_CHARS = 1024;
 // A SKILL.md body past this many lines moves its detail to references/.
@@ -159,8 +160,8 @@ function trackedFiles(root) {
 
 function memorySlugs(root) {
 	const slugs = new Set();
-	const memory = path.join(root, MEMORY_DIR);
-	for (const file of listMarkdown(memory))
+	const files = MEMORY_DIRS.flatMap((folder) => listMarkdown(path.join(root, folder)));
+	for (const file of files)
 		for (const match of fs.readFileSync(file, 'utf8').matchAll(/^###\s+([a-z0-9-]+)\s*$/gm))
 			slugs.add(match[1]);
 	return slugs;
@@ -279,7 +280,7 @@ function auditSkills(root = DEFAULT_ROOT) {
 	}
 	for (const file of [
 		path.join(root, 'AGENTS.md'),
-		path.join(root, MEMORY_DIR, 'README.md'),
+		path.join(root, MEMORY_DIRS[0], 'README.md'),
 		...listMarkdown(skillsRoot)
 	])
 		report(file, referenceProblems(file, known));

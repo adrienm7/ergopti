@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Import Tool Detection (Shared)
 --- DESCRIPTION:
---- Finds which of the applications Ergoptia imports from keep their data in
+--- Finds which of the applications the app imports from keep their data in
 --- their default folder on this computer: the import dialog and the setup
 --- wizard name them, as a page cannot look at the disk itself. The folders are
 --- those of hotstrings/data/import_sources.json, the one catalogue.
@@ -29,7 +29,7 @@ local M = {}
 local LOG = "hotstrings.import_detection"
 
 --- The catalogue, relative to the shared root.
-M.CATALOGUE = "hotstrings/data/import_sources.json"
+M.CATALOGUE = require("core.text.engine.identifiers").hotstring_import.sources_file
 
 --- Names read from a folder a pattern looks into.
 M.MAX_LISTED = 1000

@@ -4,7 +4,7 @@
  * ============================================================================
  * MODULE: Platform Parity Table Generator
  * DESCRIPTION:
- * Writes apps/ergoptia/docs/platform-parity-table.md, the one table of every user-facing
+ * Writes {ergoptia.docs}/platform-parity-table.md, the one table of every user-facing
  * feature, bindable action, layer entry and interactive menu row with its
  * status, owner and reasons on Windows, macOS and Linux. `--check` fails when
  * the table is stale or when a parity rule of tools/lib/platform-parity.cjs is

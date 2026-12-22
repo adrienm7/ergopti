@@ -75,11 +75,11 @@ function scriptQuotes(file, declaration) {
 const windows = windowsQuotes();
 const shared = sharedQuotes();
 const web = scriptQuotes(
-	repoPaths.abs('hotstrings_web', 'src/web/matcher.ts'),
+	repoPaths.abs('hotstrings_web', 'src', 'web', 'matcher.ts'),
 	/^const QUOTE_WORD_BOUNDARIES = '([^']+)';$/m
 );
 const analyser = scriptQuotes(
-	repoPaths.abs('analyzer', 'src/common/shortcut_typing/shortcut_typing.js'),
+	repoPaths.abs('analyzer', 'src', 'common', 'shortcut_typing', 'shortcut_typing.js'),
 	/^\tconst QUOTE_WORD_BOUNDARIES = new Set\(\[([^\]]+)\]\);$/m
 );
 assert.deepEqual(windows, DECIDED, 'Windows opens a word after the decided characters');
@@ -94,7 +94,7 @@ assert.deepEqual(
 /** The characters the catalogue enables by default, without the magic key. */
 function shippedTerminators() {
 	// The spec is CommonJS inside an ESM package: load it as its codegen does.
-	const source = read('_shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
+	const source = read('ergoptia.shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
 	const spec = { exports: {} };
 	new Function('module', 'exports', source)(spec, spec.exports);
 	const { TERMINATOR_DEFS } = spec.exports;
@@ -117,8 +117,8 @@ assert.ok(
 	'the catalogue enables the basic terminators'
 );
 for (const file of [
-	['windows', 'hotstrings', 'engine', 'matcher', 'engine_main.ahk'],
-	['windows', 'tests', 'support', 'hotstrings', 'registry_scope.ahk']
+	['ergoptia.windows', 'hotstrings', 'engine', 'matcher', 'engine_main.ahk'],
+	['ergoptia.windows', 'tests', 'support', 'hotstrings', 'registry_scope.ahk']
 ])
 	assert.deepEqual(
 		windowsTerminators(...file).sort(),

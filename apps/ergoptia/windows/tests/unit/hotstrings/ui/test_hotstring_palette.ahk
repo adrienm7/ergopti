@@ -75,7 +75,7 @@ _HSPT_Contract() {
 	AssertFalse(Session.Handle(Map("action", "insert", "session", "stale", "id", "h1"))["close"], "a stale token is refused")
 	AssertEqual(0, Calls.Length)
 	AssertFalse(Session.Handle(Map("action", "pause", "session", Session.Token, "minutes", 0))["close"], "zero minutes are refused")
-	AssertFalse(Session.Handle(Map("action", "pause", "session", Session.Token, "minutes", TIMED_PAUSE_MAX_MINUTES + 1))["close"])
+	AssertFalse(Session.Handle(Map("action", "pause", "session", Session.Token, "minutes", TimingsGet("ui", "timed_pause_max_minutes") + 1))["close"])
 	AssertFalse(Session.Handle(Map("action", "create", "session", Session.Token, "trigger", " ", "output", "x"))["close"])
 	AssertEqual(0, Calls.Length, "nothing malformed reaches a port")
 	Result := Session.Handle(Map("action", "share", "session", Session.Token, "id", "h2", "history", ["cv"]))

@@ -12,7 +12,7 @@
  * 1. Variables: {cursor}, {clipboard} and its case filters, {date} and {time}
  *    with a style, a Unicode pattern and an offset ({date+3d:d MMMM}),
  *    {random:MIN-MAX}, {uuid}; {password:N} and the other filters have no
- *    Ergoptia twin and the circut is skipped and listed. {{ and }} are braces.
+ *    in-app twin and the circut is skipped and listed. {{ and }} are braces.
  * 2. A circut expanded from the palette only is imported for a terminator; a
  *    disabled circut or a draft is listed, not imported.
  * ==============================================================================

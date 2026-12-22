@@ -193,7 +193,8 @@ check(!BUILTINS.has('Promise'), 'the vendored Promise class is a script class, n
 
 const production = [
 	...listAhk(WINDOWS, (full) => full === TESTS || full === ENTRY),
-	...listAhk(path.join(BASE, '_shared'), () => false)
+	// The corpora hold scripts of other people, which the driver never includes.
+	...listAhk(path.join(BASE, '_shared'), (full) => full === path.join(BASE, '_shared', 'tests'))
 ];
 check(
 	production.length > 400,

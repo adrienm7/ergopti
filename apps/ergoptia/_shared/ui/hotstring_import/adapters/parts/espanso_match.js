@@ -1,11 +1,11 @@
-// _shared/ui/hotstring_import/adapters/_espanso_match.js
+// _shared/ui/hotstring_import/adapters/parts/espanso_match.js
 
 /**
  * ==============================================================================
  * MODULE: Hotstring Import — One Espanso Match
  * DESCRIPTION:
  * Reads one entry of a `matches:` list: its triggers, its body whatever its
- * form (replace, html, markdown), and the options Ergoptia cannot reproduce.
+ * form (replace, html, markdown), and the options the app cannot reproduce.
  * ==============================================================================
  */
 

@@ -61,7 +61,7 @@ REMAP_IMPORT_PARTS.KARABINER_MODS = {
 	const key = (event) =>
 		event && event.key_code ? parts.KARABINER_KEYS[event.key_code] || event.key_code : null;
 
-	/** The kind of a manipulator Ergoptia cannot reproduce, with its reason, or null. */
+	/** The kind of a manipulator the app cannot reproduce, with its reason, or null. */
 	function refusal(manipulator, { KIND, REASON }) {
 		const { from = {}, to = [], to_if_alone: alone = [], to_if_held_down: held = [] } = manipulator;
 		const sent = [...to, ...alone];

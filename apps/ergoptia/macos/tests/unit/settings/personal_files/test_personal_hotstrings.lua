@@ -54,7 +54,6 @@ helpers.describe("infra/personal_hotstrings — load contract", function()
 			-- it, so a stub without it hands nil to load_toml and the group silently
 			-- registers under no name. A stub must model the real API it stands in for.
 			PERSONAL_GROUP_NAME = "personal",
-			palette_mappings = function() return {} end,
 			load_toml = function(name, path, sections, source)
 				registered[#registered + 1] = { name = name, path = path, sections = sections, source = source }
 				return true
@@ -62,6 +61,7 @@ helpers.describe("infra/personal_hotstrings — load contract", function()
 			source_priority = function(_) return nil end,
 		})
 		mock("hotstrings.ui.hotstring_editor", { init = function() end })
+		mock("hotstrings.ui.hotstring_palette", { init = function() end })
 		mock("settings.engine.paths", {
 			get = function(key)
 				if key == "PersonalTomlPath" then return "/fake/hot/personal_hotstrings.toml" end
@@ -130,11 +130,11 @@ helpers.describe("infra/personal_hotstrings — load contract", function()
 		-- M.load would recurse until Lua's C-stack limit aborted the process.
 		mock("hotstrings.engine.expander", {
 			PERSONAL_GROUP_NAME = "personal",
-			palette_mappings = function() return {} end,
 			load_toml = function(_, _) return true end,
 			source_priority = function(_) return nil end,
 		})
 		mock("hotstrings.ui.hotstring_editor", { init = function() end })
+		mock("hotstrings.ui.hotstring_palette", { init = function() end })
 		mock("settings.engine.paths", {
 			get = function(key)
 				if key == "PersonalTomlPath" then return "/fake/hot/personal_hotstrings.toml" end
@@ -184,11 +184,11 @@ helpers.describe("infra/personal_hotstrings — load contract", function()
 		-- something sane rather than throwing.
 		mock("hotstrings.engine.expander", {
 			PERSONAL_GROUP_NAME = "personal",
-			palette_mappings = function() return {} end,
 			load_toml = function(_, _) return true end,
 			source_priority = function(_) return nil end,
 		})
 		mock("hotstrings.ui.hotstring_editor", { init = function() end })
+		mock("hotstrings.ui.hotstring_palette", { init = function() end })
 		mock("settings.engine.paths", {
 			get = function(key)
 				if key == "PersonalTomlPath" then return "/fake/hot/personal_hotstrings.toml" end

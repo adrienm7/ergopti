@@ -2,43 +2,15 @@
 
 /**
  * ==============================================================================
- * MODULE: App Windows Fixtures — Pickers
+ * MODULE: App Windows Fixtures — Hotstring Palette
  * DESCRIPTION:
- * The emulation picker and the hotstring palette (../app-windows-fixtures.cjs).
+ * The hotstring palette (../app-windows-fixtures.cjs).
  * ==============================================================================
  */
 
 'use strict';
 
 module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
-	{
-		id: 'emulation_picker',
-		bridge: 'emulation_picker_bridge',
-		host: function (message) {
-			if (message !== 'ready') return;
-			window.receiveEmulationPicker({
-				session: 'emulation-picker-1',
-				choices: [
-					{ id: 'ergopti', label: 'Ergopti', current: false },
-					{ id: 'ergopti_plus', label: 'Ergopti+', current: true },
-					{ id: 'bepo', label: 'BÉPO', current: false },
-					{ id: 'ergol', label: 'Ergo‑L', current: false },
-					{ id: 'qwerty_lafayette', label: 'QWERTY-Lafayette', current: false }
-				]
-			});
-		},
-		ready: '#choices li[aria-selected="true"]',
-		states: [
-			{
-				name: 'searched',
-				enter: (page) => page.fill('#search', 'bepo')
-			},
-			{
-				name: 'no-match',
-				enter: (page) => page.fill('#search', 'dvorak')
-			}
-		]
-	},
 	{
 		id: 'hotstring_palette',
 		bridge: 'hotstring_palette_bridge',

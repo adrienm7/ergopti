@@ -4,12 +4,12 @@
  * ==============================================================================
  * MODULE: Hotstring Palette Limits Single Source
  * DESCRIPTION:
- * The hotstring palette's limits are typed in three languages because the page,
- * the shared Lua session and the AutoHotkey port each check them: how many past
- * searches are kept, the bounds of a timed pause and the mask of a private
- * output. The page (search.js) is the source; this check fails when the Lua
- * session and timed pause (_shared) or the Windows palette and timed pause
- * hold another value, so a pause the page offers is never refused by a host.
+ * The registry (_shared/core/timing/data/constants.toml, [ui]) holds the
+ * hotstring palette's limits: how many past searches are kept and the longest
+ * timed pause. The drivers read them there; the page script cannot, so this
+ * check fails when it types another value, and a pause the page offers is never
+ * refused by a host. The mask of a private output is still typed by the shared
+ * Lua catalogue and the Windows palette, and compared here.
  * ==============================================================================
  */
 
@@ -20,7 +20,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { loadPaletteSearch } = require('./lib/hotstring-palette-search.cjs');
+const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const TOML = loadCjsModule(repoPaths.abs('ergoptia.shared', 'ui', 'vendor', 'smol-toml.js'));
 const ROOTS = {
 	_shared: repoPaths.abs('ergoptia.shared'),
 	windows: repoPaths.abs('ergoptia.windows')
@@ -32,6 +34,7 @@ const read = (relative) => {
 };
 
 const Search = loadPaletteSearch();
+const { ui } = TOML.parse(read('_shared/core/timing/data/constants.toml'));
 const page = { history: Search.HISTORY_LIMIT, pause: Search.PAUSE_MAX_MINUTES };
 
 /** The one number an assignment pattern finds in a source, or a failure naming it. */
@@ -41,41 +44,18 @@ function value(relative, pattern) {
 	return match[1];
 }
 
-const session = '_shared/hotstrings/engine/catalogue/palette_session.lua';
 const catalogue = '_shared/hotstrings/engine/catalogue/palette_catalogue.lua';
-const timed = '_shared/shortcuts/engine/timed_pause.lua';
 const ahkPalette = 'windows/hotstrings/ui/hotstring_palette.ahk';
-const ahkTimed = 'windows/shortcuts/engine/timed_pause.ahk';
 
 assert.equal(
-	Number(value(session, /^M\.HISTORY_LIMIT = (\d+)$/m)),
 	page.history,
-	'Lua session history'
+	ui.hotstring_palette_history_searches,
+	'the page keeps another number of past searches'
 );
-assert.equal(
-	Number(value(ahkPalette, /^global HSP_HISTORY_LIMIT := (\d+)$/m)),
-	page.history,
-	'Windows history'
-);
-assert.equal(
-	Number(value(session, /^M\.PAUSE_MAX_MINUTES = (\d+)$/m)),
-	page.pause,
-	'Lua session pause'
-);
-assert.equal(Number(value(timed, /^M\.MAX_MINUTES = (\d+)$/m)), page.pause, 'Lua timed pause');
-assert.equal(
-	Number(value(ahkTimed, /^global TIMED_PAUSE_MAX_MINUTES := (\d+)$/m)),
-	page.pause,
-	'Windows pause'
-);
-assert.equal(
-	Number(value(timed, /^M\.MIN_MINUTES = (\d+)$/m)),
-	Number(value(ahkTimed, /^global TIMED_PAUSE_MIN_MINUTES := (\d+)$/m)),
-	'the shortest pause'
-);
+assert.equal(page.pause, ui.timed_pause_max_minutes, 'the page offers a pause of another length');
 assert.equal(
 	value(catalogue, /^M\.PRIVATE_MASK = "([^"]+)"$/m),
 	value(ahkPalette, /^global HSP_PRIVATE_MASK := "([^"]+)"$/m),
 	'the private mask'
 );
-console.log('PASS hotstring palette limits single-sourced on the page, the Lua hosts and Windows');
+console.log('PASS hotstring palette limits single-sourced on the page, the registry');

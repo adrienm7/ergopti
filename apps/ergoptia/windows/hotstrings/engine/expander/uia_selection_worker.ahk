@@ -58,7 +58,7 @@ global UIASW_SPAWN_IDLE_MS := RegistryEarlyGet("adapters", "uia_worker_spawn_idl
 global UIASW_MAX_RESULT_BYTES := 40000
 global UIASW_READY_MAX_BYTES := 64
 ; A pushed caret is eleven short numbers and a source name.
-global UIASW_CARET_PUSH_MAX_BYTES := 512
+global UIASW_CARET_PUSH_MAX_BYTES := RegistryLimitsCount("limits", "caret_push_bytes")
 global UIASW_TERMINATION_RETRY_MS := 250
 
 class UIASWState {
@@ -759,7 +759,7 @@ UIASW_RequestUrl(Context, OnTerminal, DeadlineMs) {
  * sends its rectangle, at most once per IntervalMs. The subscription outlives a
  * worker: one that replaces it is subscribed when it is ready. It starts none.
  * @param {Func} OnPush - Receives a Map { Hwnd, Control, Text }, on the driver's
- *   thread; Text is a bounds payload, or UIASW_CARET_PUSH_NONE.
+ *   thread; Text is a bounds payload, "" when the field has no caret.
  * @param {Integer} IntervalMs - [tooltip] caret_follow_min_interval_ms.
  */
 UIASW_FollowCaret(OnPush, IntervalMs) {

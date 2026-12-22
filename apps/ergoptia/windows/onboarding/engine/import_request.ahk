@@ -17,17 +17,13 @@
 ;    and must not follow a configuration shared between computers.
 ; ==============================================================================
 
-; The Storage key of the pending request, the shared module's STORAGE_KEY.
-global ONBOARDING_IMPORT_REQUEST_KEY := "onboarding_import_request"
-
 ; Stores the request, or drops the one an earlier wizard left when the import
 ; is declined. The Storage port has no Boolean: a pending request is 1.
 ; @param Wanted Boolean The import answer.
 ; @returns {Boolean} Whether the answer was recorded.
 OnboardingImportRequest_Record(Wanted, SetFn := ST_Set, DeleteFn := ST_Delete) {
-	global ONBOARDING_IMPORT_REQUEST_KEY
-	Recorded := Wanted ? SetFn.Call(ONBOARDING_IMPORT_REQUEST_KEY, 1)
-		: DeleteFn.Call(ONBOARDING_IMPORT_REQUEST_KEY)
+	Recorded := Wanted ? SetFn.Call(Identifiers.HotstringImport.REQUEST_KEY, 1)
+		: DeleteFn.Call(Identifiers.HotstringImport.REQUEST_KEY)
 	if !Recorded
 		try LoggerError("Onboarding", "The import answer could not be stored; the import stays available from the menu.")
 	return Recorded ? true : false
@@ -51,11 +47,10 @@ OnboardingImportRequest_AroundCommit(Wanted, CommitFn, RecordFn := OnboardingImp
 ; Takes the pending request, once.
 ; @returns {Boolean} Whether the wizard asked for the import.
 OnboardingImportRequest_Take(GetFn := ST_Get, DeleteFn := ST_Delete) {
-	global ONBOARDING_IMPORT_REQUEST_KEY
-	Pending := GetFn.Call(ONBOARDING_IMPORT_REQUEST_KEY, 0)
+	Pending := GetFn.Call(Identifiers.HotstringImport.REQUEST_KEY, 0)
 	if !(Pending is Integer) || Pending != 1
 		return false
-	if !DeleteFn.Call(ONBOARDING_IMPORT_REQUEST_KEY) {
+	if !DeleteFn.Call(Identifiers.HotstringImport.REQUEST_KEY) {
 		try LoggerError("Onboarding", "The pending import could not be cleared, so it is not opened.")
 		return false
 	}

@@ -5,7 +5,7 @@
  * MODULE: Hotstring Import Core
  * DESCRIPTION:
  * The one parser library that moves snippets from another text expander into
- * Ergoptia's personal hotstrings. The personal hotstrings editor loads it on
+ * the app's personal hotstrings. The personal hotstrings editor loads it on
  * Windows, macOS and Linux (the editor's save path then writes the file, the
  * same on the three drivers), and the `npm run migrate` command line requires
  * it under Node, so there is one copy of every reader, never one per driver.
@@ -19,7 +19,7 @@
  *    (trigger, output built with the output builder, flags, category path) or
  *    a skipped record with a closed reason code; a line it cannot read is a
  *    warning and the rest of the file still imports.
- * 3. Output builder: text, Ergoptia variables, keys and the cursor become a
+ * 3. Output builder: text, in-app variables, keys and the cursor become a
  *    plain output when nothing needs the template language and a `template =
  *    true` output otherwise; every template is compiled with the shared
  *    template engine and refused with its reason when it does not parse.

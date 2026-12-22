@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Import — Date Formats
  * DESCRIPTION:
- * Translates a date pattern of another tool to an Ergoptia date format.
+ * Translates a date pattern of another tool to an in-app date format.
  * ==============================================================================
  */
 
@@ -28,19 +28,19 @@
 		};
 	}
 
-	/** The length of a token with no Ergoptia twin at an index, 0 for a plain character. */
+	/** The length of a token with no in-app twin at an index, 0 for a plain character. */
 	function unknownTokenLength(character, dialect) {
 		if (dialect === 'strftime') return character === '%' ? 2 : 0;
 		return /[A-Za-z]/.test(character) ? 1 : 0;
 	}
 
 	/**
-	 * Translates a date pattern of another tool to an Ergoptia date format.
+	 * Translates a date pattern of another tool to an in-app date format.
 	 * Letters that are no token are kept as literal text in [brackets]; a token
-	 * with no Ergoptia twin is approximated or dropped, and said so.
+	 * with no in-app twin is approximated or dropped, and said so.
 	 * @param {string} pattern - The source pattern.
 	 * @param {string} dialect - 'strftime', 'icu' or 'moment'.
-	 * @returns {{format: string, lookalikes: string[]}} The Ergoptia format.
+	 * @returns {{format: string, lookalikes: string[]}} The in-app format.
 	 */
 	function translateDate(pattern, dialect) {
 		if (!parts.DATE_DIALECTS[dialect])

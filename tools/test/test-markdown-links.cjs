@@ -29,7 +29,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 
 // ===============================================
 // ======= 1/ Link extraction and resolution =====
@@ -121,11 +121,11 @@ const SAMPLE = [
 	'A paragraph after a bracketed label.'
 ].join('\n');
 const sampleDead = deadLinks(
-	['docs/a.md'],
+	['guide/a.md'],
 	() => SAMPLE,
-	new Set(['docs/a.md', 'docs/b.md', 'docs/sub/c.png'])
+	new Set(['guide/a.md', 'guide/b.md', 'guide/sub/c.png'])
 );
-const expected = ['docs/a.md:4 -> missing.md#part', 'docs/a.md:10 -> ../outside.md'];
+const expected = ['guide/a.md:4 -> missing.md#part', 'guide/a.md:10 -> ../outside.md'];
 if (JSON.stringify(sampleDead) !== JSON.stringify(expected)) {
 	console.error(
 		`[ERROR] The link matcher is broken: on its sample it found ${JSON.stringify(sampleDead)}, expected ${JSON.stringify(expected)}.`

@@ -22,6 +22,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local APP_NAME = require("core.text.engine.identifiers").app.name
 
 
 
@@ -130,7 +131,7 @@ helpers.describe("app_picker — a '%' in the frontmost app name", function()
 
 	-- The engine's process is named after its bundle, so its name never tells it apart.
 	helpers.it("never offers to exclude the engine itself, whatever name macOS gives it", function()
-		for _, name in ipairs({ "Ergoptia", "ErgoptiaEngine", "Hammerspoon" }) do
+		for _, name in ipairs({ APP_NAME, APP_NAME .. "Engine", "Hammerspoon" }) do
 			local menu = load_picker_with_front_app(name, 4242).build_menu({}, function() end, "search")
 			helpers.assert_true(not has_title(menu, "Exclude " .. name), name .. " is this process")
 		end

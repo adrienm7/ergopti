@@ -5,7 +5,7 @@
  * MODULE: Migrate Command Line
  * DESCRIPTION:
  * `npm run migrate -- <file or folder>…` imports snippets from another text
- * expander into Ergoptia's personal hotstrings without the application, on
+ * expander into the app's personal hotstrings without the application, on
  * Windows, macOS and Linux. It runs the shared parser the editor runs
  * (hotstring-import.cjs) and writes the file the drivers read.
  *
@@ -106,7 +106,7 @@ function printRemaps(report, Remap, out) {
 	out(
 		fragment
 			? `\nSettings to copy into tap_hold.toml (or set from the Tap-Hold menu):\n\n${fragment}`
-			: '\nNone of these remaps has an Ergoptia equivalent.'
+			: '\nThe application has no equivalent for these remaps.'
 	);
 }
 

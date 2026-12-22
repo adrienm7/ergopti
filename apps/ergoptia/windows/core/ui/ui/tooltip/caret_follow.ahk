@@ -28,12 +28,11 @@
  * @returns {Boolean} Whether the tooltip on screen moved.
  */
 _TooltipOnCaretPush(Push, FocusFn := _TooltipFocusNow) {
-	global UIASW_CARET_PUSH_NONE
 	Started := HotPath_Now()
 	Focus := FocusFn.Call()
 	if (Focus.Hwnd != Push["Hwnd"] || Focus.Control != Push["Control"])
 		return false
-	Rect := Push["Text"] == UIASW_CARET_PUSH_NONE ? 0
+	Rect := Push["Text"] == "" ? 0
 		: _TooltipParseUiaBounds("ok", Push)
 	Anchor := IsObject(Rect) ? _TooltipAnchorFromUiaBounds(Rect) : 0
 	if !IsObject(Anchor) || Anchor.Type != "caret" {

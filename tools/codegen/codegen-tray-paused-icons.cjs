@@ -31,7 +31,7 @@
  * libvips (sharp) may differ by a least-significant bit between hosts; see
  * codegen-macos-app-icon.cjs.
  *
- * USAGE:  node tools/codegen/codegen-tray-paused-icons.cjs [--check]
+ * USAGE:  node {tools}/codegen/codegen-tray-paused-icons.cjs [--check]
  * ==============================================================================
  */
 
@@ -213,9 +213,7 @@ async function main() {
 		const relative = path.relative(ROOT, entry.output).replace(/\\/g, '/');
 		if (await isCurrent(entry, rendered)) continue;
 		if (check) {
-			console.error(
-				`[ERROR] ${relative} is stale; run node tools/codegen/codegen-tray-paused-icons.cjs`
-			);
+			console.error(`[ERROR] ${relative} is stale; run npm run gen`);
 			stale++;
 			continue;
 		}

@@ -131,7 +131,7 @@ Test("tooltip caret follow: only a current, well-formed push is taken (caret-too
 ; ===============================================
 
 _TCF_PushFeedsThePosition(Posts) {
-	global _TooltipPositionCache, UIASW_CARET_PUSH_NONE
+	global _TooltipPositionCache
 	UIASW_FollowCaret(_TooltipOnCaretPush, 16)
 	Focus := () => { Hwnd: 11, Control: 22 }
 	Push := Map("Hwnd", 11, "Control", 22, "Text", "400`n300`n401`n320`nmsaa_caret")
@@ -141,7 +141,7 @@ _TCF_PushFeedsThePosition(Posts) {
 	Assert(IsObject(_TooltipPositionCache), "a push of the focused field is the position now")
 	AssertEqual("caret", _TooltipPositionCache["type"])
 	AssertEqual(UIASW_CaretFeed(), _TooltipPositionCache["feed"])
-	_TooltipOnCaretPush(Map("Hwnd", 11, "Control", 22, "Text", UIASW_CARET_PUSH_NONE), Focus)
+	_TooltipOnCaretPush(Map("Hwnd", 11, "Control", 22, "Text", ""), Focus)
 	AssertFalse(IsObject(_TooltipPositionCache), "a field without a caret keeps no position no event would correct")
 	Sampled := Map("feed", "", "origin", "")
 	_TooltipPositionCache := Sampled

@@ -13,7 +13,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Duplicates: the same text under several triggers (in the import, or
- *    already in Ergoptia), and near-duplicates whose texts differ only by
+ *    already in the app), and near-duplicates whose texts differ only by
  *    case, spacing or final punctuation.
  * 2. Wrong-time triggers: a word trigger that is a common French or English
  *    word fires whenever that word is typed; an instant trigger that starts
@@ -21,7 +21,7 @@
  *    the shipped dictionaries (_shared/dictionary/data/dictionaries), above
  *    the frequency of import_sources.json [advice], generated into
  *    _shared/ui/_generated/hotstring_import_words.js.
- * 3. Better triggers: Ergoptia's own convention ends a trigger with the
+ * 3. Better triggers: the app's own convention ends a trigger with the
  *    magic key (★), which no word contains; a too-short instant trigger is
  *    flagged too.
  * ==============================================================================

@@ -27,25 +27,24 @@ const vm = require('vm');
 const { shared } = require('./paths.cjs');
 
 const UI = shared('ui');
-const FORMATS_DIR = path.join(UI, 'hotstring_import', 'adapters');
 
-/** The readers, in file-name order (the page declares them in that order). */
-function formatScripts() {
+/** The scripts of one folder below ui/, in file-name order. */
+function scriptsOf(folder) {
 	return fs
-		.readdirSync(FORMATS_DIR)
+		.readdirSync(path.join(UI, folder))
 		.filter((name) => name.endsWith('.js'))
 		.sort()
-		.map((name) => `hotstring_import/adapters/${name}`);
+		.map((name) => `${folder}/${name}`);
 }
+
+/** What several readers share, then the readers (the page declares them in that order). */
+const formatScripts = () => [
+	...scriptsOf('hotstring_import/adapters/parts'),
+	...scriptsOf('hotstring_import/adapters')
+];
 
 /** The remap readers, in file-name order. */
-function remapScripts() {
-	return fs
-		.readdirSync(path.join(UI, 'remap_import', 'adapters'))
-		.filter((name) => name.endsWith('.js'))
-		.sort()
-		.map((name) => `remap_import/adapters/${name}`);
-}
+const remapScripts = () => scriptsOf('remap_import/adapters');
 
 /**
  * The modules of the import core, in load order: the vocabularies and the

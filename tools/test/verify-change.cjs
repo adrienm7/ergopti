@@ -36,6 +36,7 @@ const {
 } = require('#paths');
 
 const { execFileSync, spawn, spawnSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -886,7 +887,7 @@ const RULES = [
 	},
 	{
 		gate: 'go-proxy-relay',
-		why: 'the local NTLM/Negotiate relay (apps/ergoptia/docs/design/proxy-auth-relay.md) is proven only under go test',
+		why: 'the local NTLM/Negotiate relay ({ergoptia.docs}/design/proxy-auth-relay.md) is proven only under go test',
 		match: (f) =>
 			f.startsWith(
 				repoExpand('{ergoptia}/_shared/core/network/native/go/native_http/proxyrelay/')

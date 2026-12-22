@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Import Tool Detection
 ; DESCRIPTION:
-; Finds which of the applications Ergoptia imports from keep their data in
+; Finds which of the applications the app imports from keep their data in
 ; their default folder on this computer: the import dialog and the setup wizard
 ; name them, as a page cannot look at the disk itself. The folders are those of
 ; _shared/hotstrings/data/import_sources.json. Mirrors
@@ -18,8 +18,6 @@
 ;    nor the editor ever loses its window to it.
 ; ==============================================================================
 
-; The catalogue, relative to the shared root.
-global IMPORT_DETECTION_CATALOGUE := "\hotstrings\data\import_sources.json"
 ; This driver's key in the catalogue's locations.
 global IMPORT_DETECTION_SYSTEM := "windows"
 
@@ -57,9 +55,9 @@ ImportDetection_Find(Catalogue, EnvFn := EnvGet, ExistFn := FileExist) {
 ; @returns {String} A JSON array of { id, path }, "[]" when nothing was found or
 ;   the look-up failed (logged).
 ImportDetection_PayloadJson(FindFn := ImportDetection_Find) {
-	global _SharedDir, IMPORT_DETECTION_CATALOGUE
+	global _SharedDir
 	try {
-		Found := FindFn.Call(JsonParse(FSReadStrict(_SharedDir . IMPORT_DETECTION_CATALOGUE)))
+		Found := FindFn.Call(JsonParse(FSReadStrict(_SharedDir . "\" . Identifiers.HotstringImport.SOURCES_FILE)))
 	} catch as Err {
 		try LoggerError("Hotstrings", "The installed import sources could not be looked up: {1}.", Err.Message)
 		return "[]"

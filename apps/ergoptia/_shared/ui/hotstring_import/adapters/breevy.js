@@ -10,7 +10,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Timing: t=3 expands at once, t=5 after a word-ending character; t=4
- *    waits for Breevy's trigger key, which Ergoptia has not, and is flagged.
+ *    waits for Breevy's trigger key, which the app has not, and is flagged.
  *    c=0 matches the case exactly.
  * 2. Macros: %(clipboard), %(cursor), %(Key …) with a repeat, the date parts
  *    %(Day) %(Month) %(Year) %(WeekdayName) %(MonthName) %(#Hour) %(Minute)
