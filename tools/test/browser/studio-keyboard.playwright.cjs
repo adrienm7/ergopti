@@ -72,6 +72,7 @@ const PAGES = Object.freeze([
 		path: UI + 'layout_analysis/index.html',
 		// A fresh visit opens « Home », the corpus, the layouts and the settings.
 		ready: '#la-panel-home #la-corpus',
+		folds: '#la-details details, #la-settings',
 		tabs: '#la-tabs',
 		// The result tabs are swept on a link naming a few layouts: a fresh visit
 		// ranks the whole library, some 650 rows of a score and 17 percentile
@@ -95,10 +96,11 @@ const PAGES = Object.freeze([
 		name: 'Typing trainer',
 		path: UI + 'ergotype/index.html',
 		ready: '#tr-input[data-train-state="ready"]',
-		// The layout list and import, the drill, language and error selects, the
-		// system toggle, the typing field, « Start again » and « New text »; the
-		// drawn keyboard is inert (the « Next » line says the key).
-		minStops: 9
+		// The layout list and import, the drill and language selects, the options'
+		// fold, the typing field, « Start again » and « New text »; the drawn
+		// keyboard is inert (the « Next » line says the key).
+		minStops: 8,
+		folds: '.tr-more'
 	}
 ]);
 const VIEWPORT = { width: 1280, height: 900 };
@@ -429,13 +431,13 @@ async function main() {
 					stops >= (target.minStops || 5),
 					target.name + ' must offer its controls to the keyboard'
 				);
-				if (target.name === 'Comparer') {
-					await page.evaluate(() =>
-						document.querySelectorAll('#la-details details, #la-settings').forEach((node) => {
+				if (target.folds) {
+					await page.evaluate((folds) => {
+						document.querySelectorAll(folds).forEach((node) => {
 							node.open = true;
-						})
-					);
-					const unfolded = await check(page, 'Comparer unfolded');
+						});
+					}, target.folds);
+					const unfolded = await check(page, target.name + ' unfolded');
 					assert.ok(unfolded > stops, 'the unfolded settings must add their controls to the walk');
 				}
 				if (target.sweep) {
