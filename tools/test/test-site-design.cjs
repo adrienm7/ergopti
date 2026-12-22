@@ -114,7 +114,7 @@ function contrastProblems(colours, contrast) {
 	return problems;
 }
 
-/** The only scripts of the new pages: the frame's and those of three pages. */
+/** The only scripts of the new pages: the frame's and those of the live parts. */
 function checkScripts() {
 	const components = path.join(SITE, 'lib', 'components', 'site');
 	const files = [...filesOf(components, ['.svelte']), ...filesOf(SITE_PAGES, ['.svelte'])];
@@ -127,14 +127,16 @@ function checkScripts() {
 	assert.deepEqual(
 		scripts,
 		[
+			'site/Downloads.svelte: <script type="module" src={asset(\'js/downloads.js\')}>',
 			'site/EntryFinder.svelte: <script type="module" src={asset(\'js/find.js\')}>',
 			'site/LayeredBoard.svelte: <script type="module" src={asset(\'js/board.js\')}>',
+			'site/TapHold.svelte: <script type="module" src={asset(\'js/taphold.js\')}>',
 			'(site)/+layout.svelte: <script type="module" src={asset(\'js/site.js\')}>',
 			'variables/+page.svelte: <script type="module" src={asset(\'js/variables.js\')}>',
 			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
 			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
 		],
-		'the frame, the layered keyboard, the abbreviations and their variables, the search page and the playground have the only scripts'
+		'the frame, the downloads, the abbreviations and their variables, the layered keyboard, the tap-hold keys, the search page and the playground have the only scripts'
 	);
 }
 
