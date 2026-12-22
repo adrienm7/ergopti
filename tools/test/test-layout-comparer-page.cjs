@@ -1210,7 +1210,7 @@ check(
 	);
 	const css = fs.readFileSync(path.join(PAGE_DIR, 'style.css'), 'utf8');
 	check(
-		css.includes('minmax(min(100%, 240px), 1fr)'),
+		css.includes('minmax(min(100%, 15rem), 1fr)'),
 		'score settings: the weight grid does not reflow to one column at 320 px'
 	);
 	for (let slot = 1; slot <= 6; slot++)
