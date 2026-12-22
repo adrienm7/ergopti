@@ -21,7 +21,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../lib/paths.cjs');
-const { oklchToHex, contrast } = require('../lib/oklch.cjs');
+const { oklchToHex, contrast, veiled } = require('../lib/oklch.cjs');
 const scale = require('../codegen/codegen-web-theme-scale.cjs');
 
 // 1. Colour math: the sRGB corners, CSS Color 4's oklch() of pure red, and
@@ -66,5 +66,17 @@ assert.ok(
 		.some((line) => line.startsWith('light muted on surface')),
 	'a muted text at 62 % lightness must fail its 7:1 contract'
 );
+
+// 5. A category is measured on its own tint: an ink that holds on the bare
+//    ground but not on its veil is refused.
+const washed = structuredClone(source);
+washed.categories.steps.ink.dark = [0.74, 0.1];
+assert.ok(
+	scale
+		.contractFailures(washed, scale.buildScale(washed))
+		.some((line) => line.startsWith('dark red-ink on card')),
+	'a dark ink at 74 % lightness must fail its 7:1 contract'
+);
+assert.equal(veiled('#ff0000', '#ffffff', 0.5), '#ff8080');
 
 console.log('[OK] web theme scale keeps AAA text and 3:1 edges for every base hue, light and dark');

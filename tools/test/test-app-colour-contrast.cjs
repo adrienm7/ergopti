@@ -200,8 +200,6 @@ for (const dark of [false, true]) {
 	}
 }
 
-// 3/ The metrics dashboards' muted text
-const metricsLook = THEME.slice(THEME.indexOf('4/ Metrics look'), THEME.indexOf('5/ Chart look'));
 /**
  * A token's colour, following var() references through a page's own
  * custom properties first, then through the theme.
@@ -212,18 +210,6 @@ function resolve(value, local = '') {
 	const own = local.match(new RegExp('--' + ref[1] + ':\\s*([^;]+);'));
 	return resolve(own ? own[1].trim() : token(THEME, ref[1]), local);
 }
-for (const dark of [false, true]) {
-	const tokens = dark
-		? block(metricsLook, ":root[data-theme='dark']")
-		: block(metricsLook, ':root');
-	const muted = channels(resolve(token(tokens, 'theme-metrics-text-muted')));
-	for (const ground of ['theme-metrics-bg', 'theme-metrics-panel', 'theme-metrics-th-bg'])
-		assert.ok(
-			contrast(muted, channels(resolve(token(tokens, ground)))) >= TEXT_CONTRAST,
-			(dark ? 'dark' : 'light') + ': muted metrics text must be readable on ' + ground
-		);
-}
-
 // 4/ The onboarding and the download window (a11y-cvd-2026-11-18)
 const ONBOARDING_CSS = fs.readFileSync(shared('ui', 'onboarding', 'style.css'), 'utf8');
 const DOWNLOAD_CSS = fs.readFileSync(shared('ui', 'download_window', 'style.css'), 'utf8');
@@ -352,20 +338,35 @@ for (const dark of [false, true]) {
 // layout left the badge unobscured (Chromium on Linux).
 const APPS_CSS = fs.readFileSync(shared('ui', 'metrics_apps', 'style.css'), 'utf8');
 const APPS_DARK = APPS_CSS.slice(APPS_CSS.indexOf('@media (prefers-color-scheme: dark)'));
+/** A wash « rgba(var(--scale-<role>-rgb), <alpha or var(--own)>) » painted on a ground. */
+function washed(value, own, ground, dark) {
+	const wash = value.match(
+		/^rgba\(var\(--(scale-[a-z-]+)-rgb\), (?:var\(--([a-z-]+)\)|([\d.]+))\)$/
+	);
+	assert.ok(wash, 'not a wash of the colour scale: ' + value);
+	const alpha = Number(wash[3] ?? token(own, wash[2]));
+	const hue = channels(themeColour(wash[1], dark));
+	return hue.map((v, i) => v * alpha + ground[i] * (1 - alpha));
+}
 for (const dark of [false, true]) {
 	const mode = dark ? 'dark' : 'light';
 	const light = block(APPS_CSS, ':root');
-	const own = dark ? block(APPS_DARK, ':root') : light;
-	const metrics = dark
-		? block(metricsLook, ":root[data-theme='dark']")
-		: block(metricsLook, ':root');
-	const pageGround = channels(resolve(token(metrics, 'theme-metrics-bg')));
-	const tint = token(own, 'hs-bg').match(/^rgba\(var\(--kpi-hs-rgb\),\s*([\d.]+)\)$/);
-	assert.ok(tint, mode + ': the productivity card is a wash of its hue');
-	const card = paint(`rgba(${token(own, 'kpi-hs-rgb')}, ${tint[1]})`, pageGround);
-	const badge = paint(token(own, 'score-neutral-bg'), card);
-	const text = channels(resolve(token(own, 'score-neutral-color'), own + light));
-	readable(text, badge, mode + ': neutral productivity score');
+	// The dark appearance's own declarations are read first.
+	const own = (dark ? block(APPS_DARK, ':root') : '') + light;
+	const card = washed(
+		token(light, 'hs-bg'),
+		own,
+		channels(themeColour('theme-metrics-bg', dark)),
+		dark
+	);
+	const badge = washed(token(light, 'score-neutral-bg'), own, card, dark);
+	assert.equal(token(light, 'score-neutral-color'), 'var(--text-muted)');
+	assert.equal(token(light, 'text-muted'), 'var(--theme-metrics-text-muted)');
+	readable(
+		channels(themeColour('theme-metrics-text-muted', dark)),
+		badge,
+		mode + ': neutral productivity score'
+	);
 }
 
 // 7/ The shared text tokens at the AAA floor (a11y-aaa-2026-11-24)
@@ -381,7 +382,10 @@ const TEXT_ON_GROUNDS = [
 	['theme-dialog-muted', ['theme-dialog-background', 'theme-dialog-panel']],
 	['theme-dialog-ok', ['theme-dialog-background', 'theme-dialog-panel']],
 	['theme-dialog-fail', ['theme-dialog-background', 'theme-dialog-panel']],
-	['theme-metrics-text-muted', ['theme-metrics-bg', 'theme-metrics-panel', 'theme-metrics-th-bg']],
+	...['theme-metrics-text', 'theme-metrics-text-muted'].map((text) => [
+		text,
+		['bg', 'panel', 'th-bg', 'th-hover', 'td-hover'].map((ground) => 'theme-metrics-' + ground)
+	]),
 	['theme-good-text', ['theme-surface', 'theme-surface-2']],
 	['theme-bad-text', ['theme-surface', 'theme-surface-2']]
 ];

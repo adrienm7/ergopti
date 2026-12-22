@@ -760,13 +760,16 @@ function renderDailyTrajectories(aggData) {
 			options: {
 				responsive: true,
 				maintainAspectRatio: false,
-				plugins: { legend: { labels: { color: ThemeTokens.color('grey-ccc') } } },
+				plugins: { legend: { labels: { color: ThemeTokens.color('metrics-text-muted') } } },
 				scales: {
-					x: { grid: { display: false }, ticks: { color: ThemeTokens.color('grey-888') } },
+					x: {
+						grid: { display: false },
+						ticks: { color: ThemeTokens.color('metrics-text-muted') }
+					},
 					y1: {
 						position: 'left',
 						beginAtZero: true,
-						grid: { color: 'rgba(255,255,255,0.08)' },
+						grid: { color: ThemeTokens.color('metrics-border') },
 						ticks: { color: ThemeTokens.color('blue-dark') }
 					},
 					y2: {
@@ -827,12 +830,15 @@ function renderDailyTrajectories(aggData) {
 					}
 				},
 				scales: {
-					x: { grid: { display: false }, ticks: { color: ThemeTokens.color('grey-888') } },
+					x: {
+						grid: { display: false },
+						ticks: { color: ThemeTokens.color('metrics-text-muted') }
+					},
 					y: {
 						beginAtZero: true,
 						max: 100,
-						grid: { color: 'rgba(255,255,255,0.08)' },
-						ticks: { color: ThemeTokens.color('grey-ccc'), callback: (v) => `${v}%` }
+						grid: { color: ThemeTokens.color('metrics-border') },
+						ticks: { color: ThemeTokens.color('metrics-text-muted'), callback: (v) => `${v}%` }
 					}
 				}
 			}
@@ -861,18 +867,18 @@ function renderDailyTrajectories(aggData) {
 			options: {
 				responsive: true,
 				maintainAspectRatio: false,
-				plugins: { legend: { labels: { color: ThemeTokens.color('grey-ccc') } } },
+				plugins: { legend: { labels: { color: ThemeTokens.color('metrics-text-muted') } } },
 				scales: {
 					x: {
 						grid: { display: false },
-						ticks: { color: ThemeTokens.color('grey-888') },
+						ticks: { color: ThemeTokens.color('metrics-text-muted') },
 						stacked: true
 					},
 					y: {
 						stacked: true,
 						beginAtZero: true,
-						grid: { color: 'rgba(255,255,255,0.08)' },
-						ticks: { color: ThemeTokens.color('grey-ccc'), callback: (v) => `${v}h` }
+						grid: { color: ThemeTokens.color('metrics-border') },
+						ticks: { color: ThemeTokens.color('metrics-text-muted'), callback: (v) => `${v}h` }
 					}
 				}
 			}
@@ -917,14 +923,21 @@ function renderDailyTrajectories(aggData) {
 			options: {
 				responsive: true,
 				maintainAspectRatio: false,
-				plugins: { legend: { labels: { color: ThemeTokens.color('grey-ccc') } } },
+				plugins: { legend: { labels: { color: ThemeTokens.color('metrics-text-muted') } } },
 				scales: {
-					x: { grid: { display: false }, ticks: { color: ThemeTokens.color('grey-888') } },
+					x: {
+						grid: { display: false },
+						ticks: { color: ThemeTokens.color('metrics-text-muted') }
+					},
 					y: {
 						min: 0,
 						max: 24,
-						grid: { color: 'rgba(255,255,255,0.08)' },
-						ticks: { color: ThemeTokens.color('grey-ccc'), stepSize: 4, callback: (v) => `${v}h` }
+						grid: { color: ThemeTokens.color('metrics-border') },
+						ticks: {
+							color: ThemeTokens.color('metrics-text-muted'),
+							stepSize: 4,
+							callback: (v) => `${v}h`
+						}
 					}
 				}
 			}
@@ -980,16 +993,16 @@ function renderRadialTop8(appsArray) {
 		options: {
 			responsive: true,
 			maintainAspectRatio: false,
-			plugins: { legend: { labels: { color: ThemeTokens.color('grey-ccc') } } },
+			plugins: { legend: { labels: { color: ThemeTokens.color('metrics-text-muted') } } },
 			scales: {
 				r: {
 					suggestedMin: 0,
 					suggestedMax: 100,
-					grid: { color: 'rgba(255,255,255,0.08)' },
-					angleLines: { color: 'rgba(255,255,255,0.08)' },
+					grid: { color: ThemeTokens.color('metrics-border') },
+					angleLines: { color: ThemeTokens.color('metrics-border') },
 					pointLabels: { color: ThemeTokens.color('grey-ddd'), font: { size: 11 } },
 					ticks: {
-						color: ThemeTokens.color('grey-888'),
+						color: ThemeTokens.color('metrics-text-muted'),
 						backdropColor: 'transparent',
 						stepSize: 25
 					}
@@ -1050,10 +1063,10 @@ function renderBurstHistogram(aggData) {
 			scales: {
 				y: {
 					beginAtZero: true,
-					grid: { color: 'rgba(255,255,255,0.1)' },
-					ticks: { color: ThemeTokens.color('grey-ccc') }
+					grid: { color: ThemeTokens.color('metrics-border') },
+					ticks: { color: ThemeTokens.color('metrics-text-muted') }
 				},
-				x: { grid: { display: false }, ticks: { color: ThemeTokens.color('grey-ccc') } }
+				x: { grid: { display: false }, ticks: { color: ThemeTokens.color('metrics-text-muted') } }
 			}
 		}
 	});
@@ -1288,18 +1301,18 @@ function renderCpmByHourChart(aggData) {
 			},
 			scales: {
 				x: {
-					ticks: { color: ThemeTokens.color('grey-888'), font: { size: 10 } },
-					grid: { color: 'rgba(255,255,255,0.04)' }
+					ticks: { color: ThemeTokens.color('metrics-text-muted'), font: { size: 10 } },
+					grid: { color: ThemeTokens.color('metrics-border') }
 				},
 				y_chars: {
 					type: 'linear',
 					position: 'left',
-					ticks: { color: ThemeTokens.color('grey-888'), font: { size: 10 } },
-					grid: { color: 'rgba(255,255,255,0.04)' },
+					ticks: { color: ThemeTokens.color('metrics-text-muted'), font: { size: 10 } },
+					grid: { color: ThemeTokens.color('metrics-border') },
 					title: {
 						display: true,
 						text: _t('ui_apps.axis_chars'),
-						color: ThemeTokens.color('grey-888'),
+						color: ThemeTokens.color('metrics-text-muted'),
 						font: { size: 10 }
 					}
 				},

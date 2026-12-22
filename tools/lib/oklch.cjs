@@ -77,10 +77,32 @@ function oklchToHex(L, C, h) {
 	return `#${rgb.map((v) => encode(v).toString(16).padStart(2, '0')).join('')}`;
 }
 
+/**
+ * The three 8-bit channels of a #rrggbb colour.
+ * @param {string} hex
+ * @returns {number[]}
+ */
+function channels(hex) {
+	return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+}
+
+/**
+ * The colour seen where a translucent colour covers an opaque one.
+ * @param {string} over The #rrggbb on top.
+ * @param {string} under The opaque #rrggbb below.
+ * @param {number} alpha The top colour's opacity, 0..1.
+ * @returns {string} Lower-case #rrggbb.
+ */
+function veiled(over, under, alpha) {
+	const below = channels(under);
+	const seen = channels(over).map((c, i) => Math.round(c * alpha + below[i] * (1 - alpha)));
+	return `#${seen.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** WCAG 2 relative luminance of a #rrggbb colour. */
 function luminance(hex) {
-	const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-	const [r, g, b] = channels.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+	const linear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+	const [r, g, b] = channels(hex).map((c) => linear(c / 255));
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
@@ -90,4 +112,4 @@ function contrast(a, b) {
 	return (hi + 0.05) / (lo + 0.05);
 }
 
-module.exports = { oklchToHex, contrast };
+module.exports = { oklchToHex, contrast, channels, veiled };
