@@ -143,7 +143,9 @@ zip: `xvfb-run -a wine AutoHotkey64.exe /ErrorStdOut <run_all.ahk as a Z:\
 path> --only "<slug>"`. Without a display the first window creation fails and
 the script exits silently. Stdout (`FileAppend(..., "*")`) reaches the shell;
 the TAP file lands under the prefix's `drive_c/users/<user>/Temp`. Loading all
-14,500 tests takes about 20 s. This is portable evidence for pure AHK logic
+14,500 tests takes about 20 s. Start it with `env -i` and only PATH, HOME, LANG,
+DISPLAY and WINEPREFIX: with a cloud session's large environment `wineboot`
+aborts on `free(): invalid pointer`. This is portable evidence for pure AHK logic
 only: hooks, SendInput, WebView2, PowerShell workers and real desktop timing
 still need a Windows runner or the maintainer's PC.
 
