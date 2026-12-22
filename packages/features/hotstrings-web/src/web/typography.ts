@@ -157,8 +157,7 @@ export class TypographyEngine {
 	private noteQuote(insert: string): void {
 		const { quote_close, quote_space } = this.state.profile;
 		// The two marks may be the same one: only an opening one awaits what follows.
-		const { provisional } = this.state;
-		const opens = provisional?.kind === 'quote' && provisional.detail === '';
+		const opens = this.state.provisional?.kind === 'quote';
 		if (!opens && insert !== quote_space + quote_close) return;
 		this.state.quoteOpen = this.state.quoteOpenOnLine = opens;
 		this.state.spacedQuote = false;

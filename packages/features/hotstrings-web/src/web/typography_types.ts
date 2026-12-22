@@ -70,7 +70,7 @@ export interface TypographyEdit {
 
 /** A conversion the next character may still take back or complete. */
 export interface Provisional {
-	kind: 'sign' | 'apostrophe' | 'leading' | 'ellipsis' | 'quote';
+	kind: 'sign' | 'apostrophe' | 'leading' | 'ellipsis' | 'quote' | 'closing';
 	/** What the screen holds since the conversion. */
 	tail: string;
 	/** What was typed for it. */
