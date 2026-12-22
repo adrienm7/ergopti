@@ -9,7 +9,7 @@
 			},
 			{
 				"tag": "div",
-				"where": "class=\"overlay\"",
+				"where": "overlay\"",
 				"count": 4,
 				"reason": "The backdrop that dims the window behind a dialog and closes it on a click; the dialog inside it carries the role, and no element means a backdrop."
 			},
