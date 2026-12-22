@@ -208,6 +208,37 @@ or the whole match without a group. Lazy and possessive quantifiers, `(?`,
 back-references and flags are refused when the template loads. A pattern that
 exceeds the step or depth budget refuses the expansion with `regex_too_complex`.
 
+## Several results
+
+One trigger can hold several results, taken by the user from a list at the caret or
+drawn at random:
+
+```toml
+"hi" = { output = "Hello", template = true, alternatives = ["Hi {clipboard}", "Hey"], pick = "choose" }
+```
+
+- `output` is the first result and `alternatives` the others, at most
+  `limits.results_max` in all. A file without the two keys reads as before, and a
+  reader that does not know them still types `output`: nothing is migrated.
+- `pick` is `choose` (the default) or `random`. `random` never types the same result
+  twice in a row: the last one is remembered per entry, in memory, once it was typed.
+- Every result is a template, compiled when the entry loads. The entry is refused
+  as a whole, once, with `alternatives_without_template` (no `template = true`),
+  `bad_alternatives` (no list of texts, an empty text, the same text twice, too many),
+  `bad_pick`, or the parser's own refusal with the place of the broken result.
+- An entry with one output never reaches this code: its mapping, its matching and
+  its typing are unchanged.
+
+`{random:#category}` types a hotstring drawn from a category and `{palette:#category}`
+opens the palette filtered on it. Each is the whole output (`not_whole_output`
+otherwise, in a condition, a repeat or a list of results too), because what it types
+is another hotstring with its own rules.
+
+A preview (`engine.preview`) is one line: the text as it would be typed now, Enter and
+Tab as ↵ and ⇥, any other key in brackets. A variable the registry marks
+`preview: "name"` is not read, drawn or counted: a password, a random value, a counter,
+the selection or an address shows its name between ‹ ›.
+
 ## Refusals
 
 A closed vocabulary (the registry's `parse_refusals` and `render_refusals`). A

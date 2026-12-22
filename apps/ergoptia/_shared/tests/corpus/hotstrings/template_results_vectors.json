@@ -1,0 +1,323 @@
+{
+	"description": "Hotstring entries with several results and the preview of a result (hotstring-templates design document, \"Several results\"). `admit` gives the load-time verdict of a parsed entry: its pick mode and number of results, or the closed refusal reason with the 1-based result it is in. `draw` gives the index drawn from `count` results after `last` when the random source returns `min + offset % (max - min + 1)`: never `last` twice in a row. `preview` gives the one-line preview of a template on Linux at 2026-12-01 09:05:07 with the clipboard holding \"clip\" and no application name. Replayed by the shared Lua engine, the JavaScript port and the AutoHotkey port.",
+	"admit": [
+		{
+			"name": "two-results-choose-by-default",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": ["Hi", "Hey"]
+			},
+			"pick": "choose",
+			"count": 3
+		},
+		{
+			"name": "random-pick",
+			"entry": {
+				"output": "Hello {clipboard}",
+				"template": true,
+				"alternatives": ["Hi"],
+				"pick": "random"
+			},
+			"pick": "random",
+			"count": 2
+		},
+		{
+			"name": "one-secret-result-makes-the-entry-secret",
+			"entry": {
+				"output": "a",
+				"template": true,
+				"alternatives": ["{password}"]
+			},
+			"pick": "choose",
+			"count": 2,
+			"secret": true
+		},
+		{
+			"name": "no-template",
+			"entry": {
+				"output": "Hello",
+				"alternatives": ["Hi"]
+			},
+			"reason": "alternatives_without_template"
+		},
+		{
+			"name": "pick-alone-without-template",
+			"entry": {
+				"output": "Hello",
+				"pick": "random"
+			},
+			"reason": "alternatives_without_template"
+		},
+		{
+			"name": "pick-without-alternatives",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"pick": "random"
+			},
+			"reason": "bad_alternatives"
+		},
+		{
+			"name": "empty-list",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": []
+			},
+			"reason": "bad_alternatives"
+		},
+		{
+			"name": "not-a-list",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": "Hi"
+			},
+			"reason": "bad_alternatives"
+		},
+		{
+			"name": "not-texts",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": ["Hi", 2]
+			},
+			"reason": "bad_alternatives"
+		},
+		{
+			"name": "an-empty-result",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": [""]
+			},
+			"reason": "bad_alternatives"
+		},
+		{
+			"name": "an-empty-first-result",
+			"entry": {
+				"output": "",
+				"template": true,
+				"alternatives": ["Hi"]
+			},
+			"reason": "bad_alternatives"
+		},
+		{
+			"name": "the-same-result-twice",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": ["Hi", "Hello"]
+			},
+			"reason": "bad_alternatives"
+		},
+		{
+			"name": "twenty-results",
+			"entry": {
+				"output": "0",
+				"template": true,
+				"alternatives": [
+					"1",
+					"2",
+					"3",
+					"4",
+					"5",
+					"6",
+					"7",
+					"8",
+					"9",
+					"10",
+					"11",
+					"12",
+					"13",
+					"14",
+					"15",
+					"16",
+					"17",
+					"18",
+					"19"
+				]
+			},
+			"pick": "choose",
+			"count": 20
+		},
+		{
+			"name": "twenty-one-results",
+			"entry": {
+				"output": "0",
+				"template": true,
+				"alternatives": [
+					"1",
+					"2",
+					"3",
+					"4",
+					"5",
+					"6",
+					"7",
+					"8",
+					"9",
+					"10",
+					"11",
+					"12",
+					"13",
+					"14",
+					"15",
+					"16",
+					"17",
+					"18",
+					"19",
+					"20"
+				]
+			},
+			"reason": "bad_alternatives"
+		},
+		{
+			"name": "unknown-pick",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": ["Hi"],
+				"pick": "shuffle"
+			},
+			"reason": "bad_pick"
+		},
+		{
+			"name": "a-broken-result-names-its-place",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": ["Hi", "Hey {nope}"]
+			},
+			"reason": "unknown_variable",
+			"pos": 5,
+			"name_hint": "nope",
+			"result": 3
+		},
+		{
+			"name": "a-result-is-never-a-draw",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": ["{random:#greetings}"]
+			},
+			"reason": "not_whole_output",
+			"pos": 1,
+			"name_hint": "random",
+			"result": 2
+		},
+		{
+			"name": "an-action-has-no-results",
+			"entry": {
+				"output": "Hello",
+				"template": true,
+				"alternatives": ["Hi"],
+				"action": "select_all"
+			},
+			"reason": "template_with_action"
+		}
+	],
+	"draw": [
+		{
+			"count": 3,
+			"offset": 0,
+			"index": 1
+		},
+		{
+			"count": 3,
+			"offset": 2,
+			"index": 3
+		},
+		{
+			"count": 3,
+			"last": 1,
+			"offset": 0,
+			"index": 2
+		},
+		{
+			"count": 3,
+			"last": 1,
+			"offset": 1,
+			"index": 3
+		},
+		{
+			"count": 3,
+			"last": 2,
+			"offset": 0,
+			"index": 1
+		},
+		{
+			"count": 3,
+			"last": 2,
+			"offset": 1,
+			"index": 3
+		},
+		{
+			"count": 3,
+			"last": 3,
+			"offset": 0,
+			"index": 1
+		},
+		{
+			"count": 3,
+			"last": 3,
+			"offset": 1,
+			"index": 2
+		},
+		{
+			"count": 2,
+			"last": 2,
+			"offset": 5,
+			"index": 1
+		},
+		{
+			"count": 1,
+			"last": 1,
+			"offset": 4,
+			"index": 1
+		},
+		{
+			"count": 2,
+			"last": 9,
+			"offset": 1,
+			"index": 2
+		}
+	],
+	"preview": [
+		{
+			"name": "values-in-memory-are-shown",
+			"template": "Dear {clipboard|upper}, {date:YYYY-MM-DD}",
+			"text": "Dear CLIP, 2026-12-01"
+		},
+		{
+			"name": "a-password-shows-its-name",
+			"template": "{password|upper}",
+			"text": "‹password›"
+		},
+		{
+			"name": "a-draw-and-a-counter-are-not-made",
+			"template": "{random} {counter:invoice} {choose:a|b}",
+			"text": "‹random› ‹counter› ‹choose›"
+		},
+		{
+			"name": "the-selection-is-not-copied",
+			"template": "{selection|upper}/{url}",
+			"text": "‹selection›/‹url›"
+		},
+		{
+			"name": "keys-are-signs",
+			"template": "a{enter}b{tab}c{key:mod+v}{wait:2s}{cursor}",
+			"text": "a↵b⇥c[ctrl+v]"
+		},
+		{
+			"name": "line-breaks-stay-on-one-line",
+			"template": "{type:a\\nb}",
+			"text": "a↵b"
+		},
+		{
+			"name": "an-empty-value-has-no-preview",
+			"template": "{app}",
+			"reason": "empty_value"
+		}
+	]
+}

@@ -142,7 +142,15 @@ HsTplCompile(Registry, Template, Os := "") {
 ; @param {Boolean} Acts Set to true when the template presses keys or touches the desktop.
 ; @returns {Array} Maps { name, argument } in first-use order.
 HsTplRequirements(Compiled, &Acts := false) {
-	return HsTplRequirementsOf(Compiled["nodes"], &Acts)
+	return HsTplRequirementsOf("", Compiled["nodes"], &Acts)
+}
+
+; The provider calls a preview needs: only values already in memory.
+; @param {Object} Registry From HsTplRegistry.
+; @param {Map} Compiled A successful HsTplCompile result.
+; @returns {Array} Maps { name, argument }.
+HsTplPreviewRequirements(Registry, Compiled) {
+	return HsTplRequirementsOf(Registry, Compiled["nodes"], , true)
 }
 
 ; Whether a template draws a secret (a password): the driver then keeps its text

@@ -40,6 +40,8 @@ local CLOCK_FORMATS = {
 }
 -- Variables drawn from the operating system's cryptographic generator.
 local RANDOM_TEXTS = { password = true, short_id = true, hex_id = true }
+-- Around the name of a variable a preview does not read.
+local PREVIEW_OPEN, PREVIEW_CLOSE = "‹", "›"
 local PROVIDER_REFUSALS = {
 	permission_missing = "permission_missing", no_browser_url = "no_browser_url", secure_field = "secure_field",
 	cancelled = "cancelled",
@@ -147,6 +149,7 @@ end
 --- The unfiltered value of a variable node.
 local function raw_value(context, node)
 	local name, env = node.name, context.env
+	assert(not node.category, "a draw is resolved by the driver, never rendered")
 	if PROVIDER_VARIABLES[name] then return provider(context, name, nil) end
 	if name == "domain" then return domain_of(provider(context, "url", nil)) end
 	if name == "clipboard_history" then return provider(context, name, string.format("%d", node.n)) end
@@ -194,6 +197,8 @@ end
 --- @return table|nil sink The last filter when it is `paste` or `open`.
 local function evaluate(context, node, lenient)
 	local variable = context.registry.var[node.name]
+	-- A preview names what it must not read or draw: a password, a counter, the selection.
+	if context.env.preview and variable.preview == "name" then return PREVIEW_OPEN .. node.name .. PREVIEW_CLOSE, nil end
 	local raw = raw_value(context, node)
 	local value = raw
 	-- A calculation writes its decimals with a dot until a filter rewrites it.
@@ -318,6 +323,24 @@ end
 -- =============================================
 -- =============================================
 
+--- What a preview shows for an operation that types no text.
+local PREVIEW_MARKS = { enter = "↵", tab = "⇥" }
+
+--- The one-line preview of an operation list: its text, Enter and Tab as signs, any
+--- other key or effect in brackets.
+--- @param ops table
+--- @return string
+function M.describe(ops)
+	local out = {}
+	for index, op in ipairs(ops) do
+		local shown = op.text or op.paste or ""
+		if op.key then shown = PREVIEW_MARKS[op.key] or "[" .. op.key .. "]"
+		elseif op.open or op.workflow then shown = "[" .. (op.open or op.workflow) .. "]" end
+		out[index] = shown:gsub("\r?\n", PREVIEW_MARKS.enter):gsub("\t", PREVIEW_MARKS.tab)
+	end
+	return table.concat(out)
+end
+
 --- Renders parsed nodes into the operation list.
 --- @param registry table From `registry.index`.
 --- @param nodes table The `nodes` of a successful parse.
@@ -342,10 +365,12 @@ end
 
 --- The provider calls a parsed template needs, so a driver can resolve them
 --- (asynchronously if it must) before the synchronous render.
+--- @param registry table From `registry.index`.
 --- @param nodes table
+--- @param preview boolean|nil True lists only what a preview may read.
 --- @return table requirements { { name, argument }... } in first-use order.
 --- @return boolean acts True when the template presses keys or touches the desktop.
-function M.requirements(nodes)
+function M.requirements(registry, nodes, preview)
 	local seen, list, acts = {}, {}, false
 	local function need(name, argument)
 		local key = name .. ":" .. (argument or "")
@@ -356,6 +381,7 @@ function M.requirements(nodes)
 	end
 	local function visit_variable(node)
 		local name = node.name
+		if preview and registry.var[name].preview == "name" then return end
 		if PROVIDER_VARIABLES[name] then need(name, nil)
 		elseif name == "domain" then need("url", nil)
 		elseif name == "clipboard_history" then need(name, string.format("%d", node.n))

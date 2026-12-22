@@ -24,13 +24,16 @@
 --- 3. Counters are committed after the last operation, never before.
 --- 4. A newer expansion, or the daemon stopping, cancels the pending rest of an
 ---    older template (a `wait` in progress).
---- 5. Values are never logged: a variable name, a reason or a length only.
+--- 5. An entry with several results in random mode draws one before anything is
+---    read, and remembers it once it was typed.
+--- 6. Values are never logged: a variable name, a reason or a length only.
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.shim")
 local Timings = require("core.timing.engine.timings")
 local Paths = require("core.fs.engine.paths")
 local Template = require("hotstrings.engine.template")
+local Results = require("hotstrings.engine.template.results")
 local TemplateEntry = require("hotstrings.engine.template.entry")
 local Providers = require("hotstrings.engine.template.providers")
 local Counters = require("hotstrings.engine.template.counters")
@@ -153,7 +156,9 @@ function M.fire(result, destination, deps)
 	if destination == nil then return refuse(Template.PROVIDER_REFUSALS.secure_field, nil, notify) end
 
 	local engine = deps.engine or TemplateEntry.shared_engine(Paths.shared)
-	local requirements = engine.requirements(result.template)
+	local random = deps.random or OsRandom.integer
+	local compiled, mark_typed = Results.take(result.template, random)
+	local requirements = engine.requirements(compiled)
 	local counters_path = deps.counters_path or require("settings.engine.paths").config(Counters.FILE_NAME)
 	local clock = deps.clock or { time = os.time, date = os.date }
 	local now_ms = deps.now_ms or function() return require("core.logger.engine.monotonic").now_ms() end
@@ -173,11 +178,11 @@ function M.fire(result, destination, deps)
 		lang = (deps.language or require("core.i18n.engine.locale").current_locale)(),
 		provider = Template.values_provider(values),
 		uuid = deps.uuid or uuid_v4,
-		random = deps.random or OsRandom.integer,
+		random = random,
 		secure_random = deps.secure_random or OsRandom.integer,
 		counter = function(name) return Counters.next_value(counters_path, name) end,
 	}
-	local rendered = engine.render(result.template, env)
+	local rendered = engine.render(compiled, env)
 	if not rendered.ok then return refuse(rendered.reason, rendered.name, notify) end
 
 	-- One expansion at a time: an older template still waiting is abandoned.
@@ -201,6 +206,7 @@ function M.fire(result, destination, deps)
 		end,
 	})
 	if not outcome.ok then return { ok = false, error = outcome.error } end
+	mark_typed()
 	return { ok = true }
 end
 

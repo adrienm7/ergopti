@@ -57,7 +57,27 @@ function M.new(data)
 	--- @return table requirements { { name, argument }... }
 	--- @return boolean acts True when the template presses keys or touches the desktop.
 	function engine.requirements(compiled)
-		return Renderer.requirements(compiled.nodes)
+		return Renderer.requirements(registry, compiled.nodes)
+	end
+
+	--- The provider calls a preview needs: only values already in memory.
+	--- @param compiled table A successful `compile` result.
+	--- @return table requirements { { name, argument }... }
+	function engine.preview_requirements(compiled)
+		return (Renderer.requirements(registry, compiled.nodes, true))
+	end
+
+	--- One line that shows what a template would type now. A variable the registry marks
+	--- `preview = "name"` (a password, a random draw, a counter, the selection) shows its
+	--- name between ‹ › instead of a value, and nothing is counted or drawn.
+	--- @param compiled table A successful `compile` result.
+	--- @param env table As for `render`.
+	--- @return string|nil text nil when the template would be refused.
+	--- @return string|nil reason The render refusal.
+	function engine.preview(compiled, env)
+		local result = Renderer.render(registry, compiled.nodes, setmetatable({ preview = true }, { __index = env }))
+		if not result.ok then return nil, result.reason end
+		return Renderer.describe(result.ops)
 	end
 
 	--- Whether a template draws a secret (a password): the driver then keeps its

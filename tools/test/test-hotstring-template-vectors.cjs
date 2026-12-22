@@ -31,7 +31,8 @@ const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 const read = (relative) => JSON.parse(fs.readFileSync(shared(relative), 'utf8'));
 const registry = read('hotstrings/data/template_variables.json');
 const corpus = read('tests/corpus/hotstrings/template_vectors.json');
-const { Template } = loadTemplatePage();
+const several = read('tests/corpus/hotstrings/template_results_vectors.json');
+const { Template, Results } = loadTemplatePage();
 const engine = Template.create(registry);
 
 /** The text of a provider value entry (a repeat spec expands). */
@@ -121,6 +122,58 @@ for (const vector of corpus.render) {
 
 assert.strictEqual(engine.compile('a{password|upper}').secret, true, 'a password is secret');
 assert.strictEqual(engine.compile('{short_id}').secret, false, 'an identifier is not');
+
+// 2b. Entries with several results, their draws and their previews.
+for (const vector of several.admit) {
+	// An action is refused by the entry loader before its results are read.
+	if (vector.entry.action !== undefined) continue;
+	const result = Results.compile(engine, vector.entry, { os: 'linux' });
+	if (vector.reason) {
+		assert.deepStrictEqual(
+			[result.ok, result.reason, result.pos, result.name, result.result],
+			[false, vector.reason, vector.pos, vector.name_hint, vector.result],
+			`${vector.name}: refusal`
+		);
+	} else {
+		assert.deepStrictEqual(
+			[result.ok, result.results.length, result.pick, result.secret],
+			[true, vector.count, vector.pick, vector.secret === true],
+			`${vector.name}: admission`
+		);
+	}
+	checked++;
+}
+for (const [index, vector] of several.draw.entries()) {
+	const random = (low, high) => low + (vector.offset % (high - low + 1));
+	assert.strictEqual(
+		Results.draw(vector.count, vector.last, random),
+		vector.index,
+		`draw ${index}`
+	);
+	checked++;
+}
+for (const vector of several.preview) {
+	const compiled = engine.compile(vector.template, { os: 'linux' });
+	const values = { clipboard: 'clip', app: '' };
+	const asked = plain(engine.previewRequirements(compiled)).map((need) => need.name);
+	assert.ok(
+		asked.every((name) => name in values),
+		`${vector.name}: reads ${asked}`
+	);
+	const base = envOf({});
+	const forbidden = () => assert.fail(`${vector.name}: a preview draws nothing`);
+	const result = engine.preview(compiled, {
+		...base,
+		provider: (name) => values[name],
+		random: forbidden,
+		secureRandom: forbidden,
+		uuid: forbidden,
+		counter: forbidden
+	});
+	assert.strictEqual(result.text, vector.text, `${vector.name}: preview`);
+	assert.strictEqual(result.reason, vector.reason, `${vector.name}: preview refusal`);
+	checked++;
+}
 
 // 3. The corpus covers the registry.
 const templates = [...corpus.parse, ...corpus.render].map((vector) => vector.template).join('\n');
