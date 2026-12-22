@@ -7,7 +7,7 @@
 		"footer": {
 			"title": "Site map",
 			"licence": "Free software under the MIT licence.",
-			"privacy": "This site sets no cookie and loads nothing from other sites.",
+			"privacy": "This site sets no cookie and shows no ads.",
 			"theme": "Theme of this page",
 			"theme_auto": "System",
 			"theme_light": "Light",
@@ -91,7 +91,7 @@
 			"hotstrings": "text expansions and corrections, ready to use",
 			"settings": "settings, all optional",
 			"languages": "interface languages",
-			"accounts": "accounts, ads or trackers"
+			"accounts": "accounts, ads or cookies"
 		},
 		"learn": {
 			"title": "Understand your keyboard.",
