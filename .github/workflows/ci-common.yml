@@ -339,6 +339,9 @@ jobs:
       - name: Test the shared hotstring editor turned-off entries
         run: npm run test:browser:hotstrings-turned-off
 
+      - name: Test the shared hotstring editor undo and redo
+        run: npm run test:browser:hotstrings-history
+
       - name: Test shared model browser draft
         run: npm run test:browser:model-browser-draft
 

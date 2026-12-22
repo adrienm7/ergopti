@@ -1746,3 +1746,16 @@ details.tpl-panel.tpl-disabled summary {
 .trig-verdict[data-verdict='off'] {
 	color: var(--sub);
 }
+
+/* ======= Undo and Redo (library_history.js) ======= */
+
+.hs-history {
+	display: flex;
+	gap: 0.375rem;
+}
+
+/* aria-disabled keeps the button reachable; its look says there is nothing to take back. */
+.hs-history-button[aria-disabled='true'] {
+	color: var(--sub);
+	cursor: not-allowed;
+}

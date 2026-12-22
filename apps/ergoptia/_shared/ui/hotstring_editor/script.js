@@ -1872,6 +1872,7 @@ function persist() {
 	});
 	toLua('save', payload);
 	render();
+	LIBRARY_HISTORY.record();
 
 	showSavedNotice();
 }
@@ -1938,6 +1939,7 @@ window.initData = function (d) {
 	document.getElementById('loading').style.display = 'none';
 	document.getElementById('app').style.display = 'flex';
 	render();
+	LIBRARY_HISTORY.start();
 
 	// The tray's « Importer depuis une autre application… » opens the editor here.
 	if (openMode === 'import') HotstringImportWizard.open();
@@ -2866,5 +2868,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	TRIGGER_INSIGHT.wire();
 	TEST_ZONE.wire();
 	LIST_KEYS.wire();
+	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });
