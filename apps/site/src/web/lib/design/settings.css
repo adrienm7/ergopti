@@ -83,12 +83,12 @@
 		padding-inline: 0.75rem;
 	}
 
-	.settings [role='status']:not(:empty) {
+	.settings [role='status']:where(:not(:empty)) {
 		font-weight: 600;
 		margin-block: 0.75rem;
 	}
 
-	.settings-actions {
+	.settings menu {
 		align-items: center;
 		display: flex;
 		flex-wrap: wrap;
@@ -96,7 +96,7 @@
 		margin-block-start: 1rem;
 	}
 
-	.settings-actions a {
+	.settings menu a {
 		align-items: center;
 		display: inline-flex;
 		min-block-size: var(--target);
@@ -173,7 +173,8 @@
 
 	/* Two colours that every colour blindness keeps apart, blue and ochre, in turn from finger to finger. */
 	[data-a11y-colors]
-		:is(
+		.board
+		:where(
 			.keyviz-hand-left:is(.keyviz-finger-pinky, .keyviz-finger-middle),
 			.keyviz-hand-right:is(.keyviz-finger-index, .keyviz-finger-ring)
 		) {
@@ -182,7 +183,8 @@
 	}
 
 	[data-a11y-colors]
-		:is(
+		.board
+		:where(
 			.keyviz-hand-left:is(.keyviz-finger-ring, .keyviz-finger-index),
 			.keyviz-hand-right:is(.keyviz-finger-middle, .keyviz-finger-pinky)
 		) {
