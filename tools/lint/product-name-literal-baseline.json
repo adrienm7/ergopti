@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2544,
-		"total": 14952,
-		"app": 14300,
+		"files": 2535,
+		"total": 14912,
+		"app": 14260,
 		"reverse_dns": 226,
 		"lab": 426
 	},
@@ -4128,30 +4128,6 @@
 		"packages/layout/layouts/catalog/common/index.json": {
 			"app": 24
 		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_ansi.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_plus.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_0/Ergopti_v2_2_0_plus_plus_ansi.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_ansi.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_plus.xkb": {
-			"app": 1
-		},
-		"packages/layout/layouts/catalog/platforms/linux/v2_2_1/Ergopti_v2_2_1_plus_plus_ansi.xkb": {
-			"app": 1
-		},
 		"packages/services/ai/catalog/common/agent.json": {
 			"app": 1
 		},
@@ -4677,7 +4653,7 @@
 			"app": 10
 		},
 		"tools/ci/windows-exe-av-sites.json": {
-			"app": 28
+			"app": 2
 		},
 		"tools/ci/windows-exe-av-surface.cjs": {
 			"app": 3
@@ -5379,9 +5355,6 @@
 		},
 		"tools/lint/hex-literal-baseline.json": {
 			"app": 15
-		},
-		"tools/lint/identifier-literal-baseline.json": {
-			"app": 6
 		},
 		"tools/lint/lint-conventions.js": {
 			"app": 11

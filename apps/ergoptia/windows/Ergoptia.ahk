@@ -471,6 +471,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include settings/engine/migration/transition.ahk
 #Include settings/engine/migration/transition_runtime.ahk
 #Include platform/focus/window_info.ahk
+#Include core/ui/engine/caret_geometry.ahk
 #Include core/process/adapters/uia_worker.ahk
 #Include platform/input/hotkey_registrar.ahk
 #Include ../_shared/shortcuts/data/star_slot.ahk

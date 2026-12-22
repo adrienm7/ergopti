@@ -4139,6 +4139,7 @@
 	"ollama.install_error.cancelled": "Installasjonen av Ollama ble avbrutt. Ingenting ble installert.",
 	"ollama.install_error.unknown": "Ollama kunne ikke installeres av en årsak {@app} ikke gjenkjenner. Ingenting ble installert. Prøv igjen; mislykkes det igjen, send diagnoserapporten.",
 	"ollama.pull_error.disk_full": "%s kunne ikke lastes ned: disken har ikke nok ledig plass til modellen. Frigjør diskplass, og prøv igjen.",
+	"ollama.pull_error.offline": "%s kunne ikke lastes ned: ingen Internett-tilkobling ble funnet. Prøv igjen når du er tilkoblet.",
 	"ollama.error_installer_refused": "{@app}s Ollama-installasjonsprogram avviste sin egen forespørsel, så ingenting ble installert. Start {@app} på nytt og velg Ollama-backend igjen; hvis det fortsetter, send diagnoserapporten.",
 	"ollama.error_runtime_refused": "{@app} kunne ikke bekrefte sin fastlåste Ollama-versjon (utgivelseskatalog eller integritetskontroll), så ingenting ble installert. Send diagnoserapporten.",
 	"ollama.error_dev_catalogue_missing": "Denne utviklerappen har ennå ikke bygget sin fastlåste Ollama fra klonens kildekode, så ingenting ble installert. Kjør tools/dev/run-macos-dev-app.sh på nytt og les årsaken som vises (Go og Xcode-verktøyene kreves).",

@@ -82,7 +82,9 @@ RegistryEarlyGet(Section, Key) {
 		"ui.user_quit_deadline_ms", 12000,
 		"ui.quit_handshake_margin_ms", 2000,
 		"ui.second_launch_poll_ms", 200,
-		"ui.session_file_max_bytes", 4096)
+		"ui.session_file_max_bytes", 4096,
+		"tooltip.caret_layer_memory_ms", 30000,
+		"tooltip.caret_layer_budget_ms", 35)
 	if !Values.Has(Section . "." . Key)
 		throw ValueError("[registry_limits] [" . Section . "]." . Key . " is not projected for early reads")
 	return Values[Section . "." . Key]

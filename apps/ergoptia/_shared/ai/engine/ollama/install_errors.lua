@@ -42,17 +42,26 @@ function M.new(data)
 		end
 		messages[class] = key
 	end
-	-- A full disk is one cause whether the runtime or a model fills it (OLL-14).
-	if type(data.pull) ~= "table" or type(data.pull_messages) ~= "table" then
+	-- A failed pull's own presentation: a full disk is one cause whether the
+	-- runtime or a model fills it (OLL-14), a missing network is no fault.
+	if type(data.pull) ~= "table" or type(data.pull_messages) ~= "table" or type(data.pull_levels) ~= "table" then
 		error("ollama_install_errors.json names no pull classes", 2)
 	end
 	local pull_messages = {}
 	for class, key in pairs(data.pull_messages) do
-		if type(class) ~= "string" or not messages[class] or type(key) ~= "string"
+		if type(class) ~= "string" or class == "" or type(key) ~= "string"
 			or not key:match("^ollama%.pull_error%.[a-z_]+$") then
 			error("ollama_install_errors.json pull message of " .. tostring(class) .. " is malformed", 2)
 		end
 		pull_messages[class] = key
+	end
+	local pull_levels = {}
+	for class in pairs(pull_messages) do
+		local level = data.pull_levels[class]
+		if level ~= "info" and level ~= "error" then
+			error("ollama_install_errors.json pull level of " .. class .. " is malformed", 2)
+		end
+		pull_levels[class] = level
 	end
 	local pulls = {}
 	for pull_class, class in pairs(data.pull) do
@@ -84,16 +93,17 @@ function M.new(data)
 		return key
 	end
 
-	--- The install class and message of a failed model pull, when its pull
-	--- class is one (a full disk); any other pull keeps its generic failure.
+	--- The presentation of a failed model pull whose pull class has one (a full
+	--- disk, a missing network); any other pull keeps its generic failure.
 	--- @param pull_class string A class of ollama_pull_errors.json.
-	--- @return string|nil class
+	--- @return string|nil class The presentation class.
 	--- @return string|nil key The locale key, its %s the model tag.
+	--- @return string|nil level "info" when the cause is no fault, else "error".
 	function classifier.pull_failure(pull_class)
 		if type(pull_class) ~= "string" then error("pull class must be a string", 2) end
 		local class = pulls[pull_class]
-		if not class then return nil, nil end
-		return class, pull_messages[class]
+		if not class then return nil, nil, nil end
+		return class, pull_messages[class], pull_levels[class]
 	end
 
 	return classifier
@@ -116,6 +126,28 @@ function M.fits(asset_bytes, unpacked_bytes, margin_bytes, free_bytes)
 		end
 	end
 	return free_bytes >= asset_bytes + unpacked_bytes + margin_bytes
+end
+
+--- A reader of ollama_install_errors.json that builds its classifier once.
+--- @param resolve function resolve(relative) -> path of a shared file, or nil.
+--- @param read function read(path) -> text, or nil and the reason.
+--- @return function classifier classifier() -> table; an unreadable or malformed
+---   data file raises.
+function M.loader(resolve, read)
+	local classifier = nil
+	return function()
+		if classifier then return classifier end
+		local path = resolve("ai/data/ollama_install_errors.json")
+		if type(path) ~= "string" or path == "" then error("ollama_install_errors.json is not in the shared tree", 2) end
+		local text, reason = read(path)
+		if type(text) ~= "string" then error("ollama_install_errors.json is unreadable: " .. tostring(reason), 2) end
+		local ok, decoded = pcall(require("core.text.engine.json").decode, text)
+		if not ok or type(decoded) ~= "table" then
+			error("ollama_install_errors.json is not JSON: " .. tostring(decoded), 2)
+		end
+		classifier = M.new(decoded)
+		return classifier
+	end
 end
 
 return M

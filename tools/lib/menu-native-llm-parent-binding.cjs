@@ -719,6 +719,7 @@ function closedModuleExport(unit, lex, rootPositions) {
 		WindowTitles: 'core.ui.engine.window_titles',
 		NumberRowPolicy: 'layouts.engine.layout.number_row_policy',
 		ParameterLabel: 'shortcuts.engine.actions.parameter_label',
+		MenuCounts: 'shortcuts.engine.menu_counts',
 		RowDialect: 'menu.engine.row_dialect',
 		RowIcons: 'menu.engine.row_icons',
 		Logger: 'core.logger.engine.shim',

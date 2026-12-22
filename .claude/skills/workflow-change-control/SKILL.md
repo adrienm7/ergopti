@@ -1,6 +1,6 @@
 ---
 name: workflow-change-control
-description: Protect a running multi-agent workflow when requirements change mid-run. Use before stopping, editing, resuming or relaunching a running Workflow; use orchestrate-pass to design a new pass.
+description: Protect a running multi-agent workflow when requirements change mid-run (route the change, measure before stopping, resume unchanged). Use before stopping, editing, resuming or relaunching a running Workflow, or for "ajoute ça au workflow en cours", "arrête le workflow", "resume the run"; use orchestrate-pass to design a new pass.
 ---
 
 # Changing requirements while a workflow runs

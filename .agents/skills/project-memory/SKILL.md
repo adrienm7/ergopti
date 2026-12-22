@@ -1,6 +1,6 @@
 ---
 name: project-memory
-description: Consult or maintain routed project memory without loading unrelated topics. Use for unfamiliar work or durable repository discoveries.
+description: Consult or maintain the routed project memory under docs/memory without loading unrelated topics. Use before unfamiliar work, when a bug may be a documented recurrence, after a durable discovery, or for "note-le dans la mémoire", "qu'est-ce qu'on sait déjà sur", "remember this", "is this a known issue".
 ---
 
 # Project memory

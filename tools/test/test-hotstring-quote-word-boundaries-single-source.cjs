@@ -20,14 +20,14 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const plus = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia');
-const read = (...parts) => fs.readFileSync(path.join(plus, ...parts), 'utf8');
+/** Reads a file below a folder of the paths manifest. */
+const read = (id, ...parts) => fs.readFileSync(repoPaths.abs(id, ...parts), 'utf8');
 
 /** The non-ASCII codepoints of the Windows constant, in hexadecimal. */
 function windowsQuotes() {
-	const source = read('windows', 'hotstrings', 'engine', 'matcher', 'engine_main.ahk');
+	const source = read('ergoptia.windows', 'hotstrings', 'engine', 'matcher', 'engine_main.ahk');
 	const line = /^global HOTSTRINGS_QUOTE_WORD_BOUNDARIES := (.+)$/m.exec(source);
 	assert.ok(line, 'engine_main.ahk declares HOTSTRINGS_QUOTE_WORD_BOUNDARIES');
 	const codes = [...line[1].matchAll(/Chr\(0x([0-9A-Fa-f]+)\)/g)].map((match) =>
@@ -39,7 +39,7 @@ function windowsQuotes() {
 
 /** The codepoints of the Lua table, decoded from its byte escapes. */
 function sharedQuotes() {
-	const source = read('_shared', 'core', 'text', 'engine', 'utils_core.lua');
+	const source = read('ergoptia.shared', 'core', 'text', 'engine', 'utils_core.lua');
 	const body = /M\.HOTSTRING_QUOTE_WORD_BOUNDARIES = \{([\s\S]*?)\n\}/.exec(source);
 	assert.ok(body, 'utils_core.lua declares M.HOTSTRING_QUOTE_WORD_BOUNDARIES');
 	const codes = [];

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site SEO Browser Budget
  * DESCRIPTION:
- * Runs the browser budget of tools/site-seo on a fixture build in headless
+ * Runs the browser budget of {tools}/site-seo on a fixture build in headless
  * Chromium. A plain page passes with CLS 0 and TBT 0; a page that pushes its
  * text down after load is reported for CLS, one that blocks the main thread
  * for TBT, one that loads third-party scripts for third-party requests, so
@@ -19,9 +19,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '../../..');
-const lib = (name) => import(path.join(ROOT, 'tools/site-seo/lib', name));
+const lib = (name) => import(repoPaths.abs('tools', 'site-seo', 'lib', name));
 
 async function main() {
 	const { loadConfig } = await lib('config.js');

@@ -33,6 +33,23 @@
 
 
 
+# =========================================
+# =========================================
+# ======= 0. Platform release status =======
+# =========================================
+# =========================================
+
+# [platform_status.<os>]
+#   The release status of the app on an OS still short of the others, shown
+#   as a badge beside the OS name wherever the site lists the three systems
+#   (tools/codegen/codegen-site-content.cjs reads it; the badge links to that
+#   OS's real parity gaps: the rows of kind not_yet and the unowned ledger).
+#   An OS without an entry carries no badge.
+[platform_status.linux]
+status = "beta"
+
+
+
 # =========================
 # =========================
 # ======= 1. Reasons =======
@@ -213,7 +230,7 @@ technical = "Windows and the Linux notification daemons let no application dismi
 
 [reasons."platform_reason.ai_benchmark_runs_on_macos"]
 kind = "not_yet"
-technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (tools/bench/ai-keystroke measures it from a checkout)."
+technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/engine/runtimes/control.lua; MTPLX and MLX need Apple silicon, and the Windows and Linux drivers have no runtime entry point for their Ollama yet (the ai-keystroke benchmark measures it from a checkout)."
 
 [reasons."platform_reason.privacy_permission_lists_are_macos"]
 kind = "os_concept"

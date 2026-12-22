@@ -28,6 +28,8 @@ const NOT_GENERATORS = {
 	'codegen/new-driver.js': 'scaffolds a new driver tree once, on request',
 	'codegen/codegen-competitors-readme.cjs':
 		'rewrites one marked section of hand-written READMEs; test-competitors.cjs fails when a section is stale',
+	'codegen/codegen-site-history.cjs':
+		'writes the ignored site history from the Git log, which changes with every commit, at build time only',
 	'codegen/codegen-config-schema-metrics.cjs':
 		'patches one block of the hand-written config.schema.json, which Prettier keeps formatting; test-config-schema.cjs fails when that block is stale'
 };
@@ -38,7 +40,7 @@ for (const name of fs.readdirSync(path.join(ROOT, 'tools', 'codegen')).sort()) {
 	if (!/\.(cjs|js)$/.test(name)) continue;
 	const script = 'codegen/' + name;
 	const source = fs.readFileSync(path.join(ROOT, 'tools', 'codegen', name), 'utf8');
-	if (!/\bwriteFile(Sync)?\s*\(/.test(source)) continue;
+	if (!/\b(?:writeFile(?:Sync)?|writeOrCheck)\s*\(/.test(source)) continue;
 	if (registered.has(script) || NOT_GENERATORS[script]) continue;
 	missing.push(script);
 }

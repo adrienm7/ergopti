@@ -1,6 +1,6 @@
 ---
 name: windows-toolchain
-description: Apply this Windows checkout's safe shell, Git, encoding, and Node practices. Use before scripting or committing.
+description: Apply the safe shell, Git, encoding and Node practices of a Windows checkout (commit messages through a file, Get-Content mojibake, LF, npm spawning, the runtime config and log paths, never /validate). Use on Windows before scripting, encoding-sensitive edits, launching AutoHotkey or committing, or for "PowerShell", "Git Bash", "mojibake", "encodage".
 ---
 
 # Working the toolchain on this box

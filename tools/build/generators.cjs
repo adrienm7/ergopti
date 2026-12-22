@@ -45,6 +45,7 @@ const remoteMirrors = require('./build-remote-mirrors.cjs');
 const moduleMounts = require('./build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../lib/commit-scopes.cjs');
 const products = require('../lib/products.cjs');
+const { WEB_GENERATORS } = require('./web-generators.cjs');
 
 /**
  * @type {{script: string, outputs: string[], note?: string}[]}
@@ -265,6 +266,13 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-ledger-rows.cjs',
+		outputs: [
+			'{metrics}/_generated/journal/row_format_data.lua',
+			'{ergoptia}/windows/_generated/ledger_rows.ahk'
+		]
+	},
+	{
 		script: 'codegen/codegen-keystats-tokens.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/tokens_data.lua',
@@ -352,84 +360,8 @@ const GENERATORS = [
 		script: 'codegen/codegen-layout-composer-data-js.cjs',
 		outputs: ['{editor}/_generated/layout_composer/composer_data.js']
 	},
-	{
-		script: 'codegen/codegen-layout-analysis-data-js.cjs',
-		// 13 s of the 19 s the registry takes: the pre-commit regeneration runs it
-		// only when one of its sources is staged.
-		precommitInputs: [
-			'{ergoptia}/_shared/layouts/data/',
-			'{analyzer}/catalog/',
-			'{corpus}/',
-			// textTables() counts the analysers' own skipgrams of each text corpus.
-			'{analyzer}/src/common/analyser_scores.js',
-			// sourceText() reads each corpus file as the engine counts it.
-			'{analyzer}/src/common/shortcut_typing/shortcut_typing.js',
-			'{tools}/codegen/codegen-layout-analysis-data-js.cjs'
-		],
-		outputs: [
-			'{analyzer}/_generated/analysis_data.js',
-			'{analyzer}/_generated/corpus_fr_don_quichotte.js',
-			'{analyzer}/_generated/corpus_fr_swann.js',
-			'{analyzer}/_generated/corpus_en_don_quixote.js',
-			'{analyzer}/_generated/corpus_fr_nemolivier.js',
-			'{analyzer}/_generated/corpus_fr_autonomy.js',
-			'{analyzer}/_generated/corpus_fr_leipzig_news.js',
-			'{analyzer}/_generated/corpus_fr_leipzig_wikipedia.js',
-			'{analyzer}/_generated/corpus_fr_subtitles_words.js',
-			'{analyzer}/_generated/corpus_en_subtitles_words.js',
-			'{analyzer}/_generated/corpus_de_subtitles_words.js',
-			'{analyzer}/_generated/corpus_es_subtitles_words.js',
-			'{analyzer}/_generated/corpus_it_subtitles_words.js',
-			'{analyzer}/_generated/corpus_code_javascript.js',
-			'{analyzer}/_generated/corpus_code_python.js',
-			'{analyzer}/_generated/corpus_code_rust.js',
-			'{analyzer}/_generated/corpus_fr_hugo_miserables.js',
-			'{analyzer}/_generated/corpus_fr_zola_germinal.js',
-			'{analyzer}/_generated/corpus_fr_verne_tour_du_monde.js',
-			'{analyzer}/_generated/corpus_en_austen_pride.js',
-			'{analyzer}/_generated/corpus_fr_tatoeba.js',
-			'{analyzer}/_generated/corpus_en_tatoeba.js',
-			'{analyzer}/_generated/corpus_fr_wikipedia.js',
-			'{analyzer}/_generated/corpus_en_wikipedia.js',
-			'{analyzer}/_generated/corpus_de_fontane_effi_briest.js',
-			'{analyzer}/_generated/corpus_de_kafka_verwandlung.js',
-			'{analyzer}/_generated/corpus_es_cervantes_quijote.js',
-			'{analyzer}/_generated/corpus_es_galdos_marianela.js',
-			'{analyzer}/_generated/corpus_it_collodi_pinocchio.js',
-			'{analyzer}/_generated/corpus_it_de_amicis_ricordi.js',
-			'{analyzer}/_generated/corpus_fr_wikipedia_1m.js',
-			'{analyzer}/_generated/corpus_fr_news_1m.js',
-			'{analyzer}/_generated/corpus_fr_lexique_words.js',
-			'{analyzer}/_generated/corpus_en_wikipedia_1m.js',
-			'{analyzer}/_generated/corpus_en_news_1m.js',
-			'{analyzer}/_generated/corpus_de_wikipedia_1m.js',
-			'{analyzer}/_generated/corpus_es_wikipedia_1m.js',
-			'{analyzer}/_generated/corpus_it_wikipedia_1m.js',
-			'{analyzer}/_generated/corpus_pt_wikipedia_1m.js',
-			'{analyzer}/_generated/corpus_nl_wikipedia_1m.js',
-			'{analyzer}/_generated/corpus_de_news_1m.js',
-			'{analyzer}/_generated/corpus_es_news_1m.js',
-			'{analyzer}/_generated/corpus_it_news_1m.js',
-			'{analyzer}/_generated/corpus_fr_books_words.js',
-			'{analyzer}/_generated/corpus_en_books_words.js',
-			'{analyzer}/_generated/corpus_de_books_words.js',
-			'{analyzer}/_generated/corpus_es_books_words.js',
-			'{analyzer}/_generated/corpus_it_books_words.js',
-			'{analyzer}/_generated/corpus_fr_flaubert_bovary.js',
-			'{analyzer}/_generated/corpus_en_carroll_alice.js',
-			'{analyzer}/_generated/corpus_en_doyle_sherlock.js',
-			'{analyzer}/_generated/corpus_fr_hemon_chapdelaine.js',
-			'{analyzer}/_generated/corpus_fr_renard_poil_de_carotte.js',
-			'{analyzer}/_generated/corpus_fr_philippe_bubu.js',
-			'{analyzer}/_generated/corpus_fr_tatoeba_all.js',
-			'{analyzer}/_generated/corpus_en_tatoeba_all.js',
-			'{analyzer}/_generated/corpus_de_tatoeba_all.js',
-			'{analyzer}/_generated/corpus_es_tatoeba_all.js',
-			'{analyzer}/_generated/corpus_it_tatoeba_all.js',
-			'{analyzer}/_generated/corpus_en_norvig_words.js',
-			'{analyzer}/_generated/corpus_en_taskmaster_chat.js'
-		]
-	},
+	// The data the browser engines of the packages read, in web-generators.cjs.
+	...WEB_GENERATORS,
 	{
 		script: 'codegen/codegen-hotstring-catalogue-js.cjs',
 		outputs: ['{analyzer}/_generated/hotstring_catalogue.js']
@@ -643,6 +575,41 @@ const GENERATORS = [
 			'{site.routes}/ergoptia/behavior-inventory.json',
 			'{docs}/behavior-inventory.md'
 		]
+	},
+	{
+		// Reads the action inventory above, the hotstring catalogue and the
+		// analyzer library, so it runs after their generators.
+		script: 'codegen/codegen-site-content.cjs',
+		outputs: ['{site}/content/data/_generated/site_content.json']
+	},
+	{
+		// 2.5 s of analyses: the pre-commit regeneration runs it only when the
+		// engine, its data or the selection is staged.
+		script: 'codegen/codegen-site-layout-metrics.cjs',
+		precommitInputs: [
+			'{site}/content/data/catalog/layout_metrics_selection.json',
+			'{analyzer}/_generated/',
+			'{analyzer}/src/common/analysis_engine.js',
+			'{i18n}/data/locales/en.json',
+			'{tools}/codegen/codegen-site-layout-metrics.cjs',
+			'{tools.lib}/site-analyzer-data.cjs'
+		],
+		outputs: ['{site}/content/data/_generated/layout_metrics.json']
+	},
+	{
+		// Flattens the two files above and the analyzer's weights and corpus
+		// tables into the {{data:<key>}} table, so it runs after them.
+		script: 'codegen/codegen-site-data-keys.cjs',
+		precommitInputs: [
+			'{site}/content/data/',
+			'{analyzer}/_generated/',
+			'{analyzer}/src/common/analysis_engine.js',
+			'{layouts.registry}/index.json',
+			'{ergoptia.shared}/core/timing/data/constants.toml',
+			'{tools}/codegen/codegen-site-data-keys.cjs',
+			'{tools.lib}/site-analyzer-data.cjs'
+		],
+		outputs: ['{site}/content/data/_generated/data_keys.json']
 	},
 	{
 		// The two manifest projections below were run only by hand, so a
