@@ -520,7 +520,13 @@ async function exerciseBoardRims(page) {
 	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
 	const keys = await page.evaluate((root) => {
 		const host = document.querySelector(root);
-		return [...host.querySelectorAll('.keyviz-key')]
+		// The browser spells a colour one way, however the minifier wrote it.
+		const probe = host.appendChild(document.createElement('span'));
+		const spelled = (colour) => {
+			probe.style.color = colour;
+			return getComputedStyle(probe).color;
+		};
+		const measured = [...host.querySelectorAll('.keyviz-key')]
 			.filter((key) => !/keyviz-(function|dead|blank)\b/.test(key.getAttribute('class')))
 			.map((key) => {
 				const style = getComputedStyle(key);
@@ -528,10 +534,12 @@ async function exerciseBoardRims(page) {
 					id: key.dataset.keyId,
 					face: getComputedStyle(key.querySelector('.keyviz-cap')).fill,
 					rim: getComputedStyle(key.querySelector('.keyviz-shadow')).fill,
-					backdrop: style.getPropertyValue('--keyviz-classic-backdrop').trim(),
+					backdrop: spelled(style.getPropertyValue('--keyviz-classic-backdrop').trim()),
 					lift: Number(style.getPropertyValue('--keyviz-classic-rim-lift'))
 				};
 			});
+		probe.remove();
+		return measured;
 	}, board);
 	assert.ok(keys.length > 40, 'The coloured keys of the board');
 	const numbers = (text) => text.match(/[\d.]+/g).map(Number);
@@ -787,7 +795,9 @@ async function exerciseDeadKeyAcrossVersions(page) {
  */
 async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	const model = await ergoptiModel();
-	await visit(page, origin, basePath, '/ergopti');
+	// A key under the pointer an earlier check left there would be measured hovered.
+	await page.mouse.move(0, 0);
+	await visit(page, origin, basePath, '/ergopti/presentation');
 	await exerciseBoardLook(page);
 	await exerciseBoardMetrics(page);
 	await exerciseBoardRims(page);
