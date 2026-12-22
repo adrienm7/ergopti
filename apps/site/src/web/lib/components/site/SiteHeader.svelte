@@ -13,13 +13,12 @@ shown.
 	import CommunityIcons from '#lib/components/site/CommunityIcons.svelte';
 	import CommunityLinks from '#lib/components/site/CommunityLinks.svelte';
 	import { translator } from '#lib/i18n/index.js';
-	import { HEADER, ROUTES } from '#lib/navigation.js';
+	import { HEADER, ROUTES, isAt, isUnder } from '#lib/navigation.js';
 
 	/** @type {{lang?: string}} The frame's language, on a page in another one. */
 	let { lang } = $props();
 	const { t } = translator();
-	const isCurrent = (route) =>
-		page.url.pathname === route || page.url.pathname.startsWith(`${route}/`);
+	const isCurrent = (route) => isAt(page.route.id, route) || isUnder(page.route.id, route);
 </script>
 
 <CommunityIcons />
