@@ -288,6 +288,14 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-hotstring-families.cjs',
+		outputs: [
+			'{metrics}/_generated/privacy/hotstring_family_data.lua',
+			'{metrics}/_generated/web/metrics_hotstring_families.js',
+			'{ergoptia}/windows/_generated/hotstring_families.ahk'
+		]
+	},
+	{
 		script: 'codegen/codegen-metrics-vault.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/vault_data.lua',

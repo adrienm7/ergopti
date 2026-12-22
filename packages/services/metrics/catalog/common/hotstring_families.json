@@ -1,0 +1,23 @@
+{
+	"_description": "The hotstring families the keystats store in clear (events_hotstring.h_type) and the dashboard ranks. Only a shipped family keeps its name: a group the user made is stored as personal and a pack's as extensions, so no chosen name leaves the sealed columns. The families of the language packs come from the shipped catalogue.",
+	"unclassified": "unknown",
+	"unclassified_groups": ["static", "star", "endchar"],
+	"personal": "personal",
+	"extensions": "extensions",
+	"extension_prefixes": ["ext:", "ext."],
+	"families": [
+		{
+			"id": "autocorrection",
+			"label": "category.autocorrection",
+			"groups": ["dictionary", "dictionary_completion"]
+		},
+		{ "id": "magickey", "label": "category.magic_key" },
+		{ "id": "distances_reduction", "label": "category.distances_reduction" },
+		{ "id": "rolls", "label": "category.rolls" },
+		{ "id": "sfbs_reduction", "label": "category.sfbs_reduction" },
+		{ "id": "dynamic", "label": "category.dynamic_hotstrings", "groups": ["dynamichotstrings"] },
+		{ "id": "repeat_key", "label": "layout_editor.kind.repeat" },
+		{ "id": "personal", "label": "category.personal" },
+		{ "id": "extensions", "label": "hs_config.group_extensions" }
+	]
+}

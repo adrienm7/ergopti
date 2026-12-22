@@ -341,6 +341,33 @@ local QUERIES = {
 			},
 		},
 	},
+	["hotstring.fired"] = {
+		params = { "where", "conjunction", "after", "page_rows" },
+		slots = { { "after", "i", false }, { "page_rows", "i", false } },
+		texts = { "trigger" },
+		templates = {
+			native = {
+				"SELECT rowid AS position, trigger, h_type, net_saved_chars FROM events_hotstring",
+				{ param = "where" },
+				{ param = "conjunction" },
+				"kind='fired' AND rowid>",
+				{ slot = "after", kind = "i", nullable = false },
+				" ORDER BY rowid LIMIT ",
+				{ slot = "page_rows", kind = "i", nullable = false },
+				";",
+			},
+			cli_json = {
+				"SELECT rowid AS position, json_quote(trigger) AS trigger_json, h_type, net_saved_chars FROM events_hotstring",
+				{ param = "where" },
+				{ param = "conjunction" },
+				"kind='fired' AND rowid>",
+				{ slot = "after", kind = "i", nullable = false },
+				" ORDER BY rowid LIMIT ",
+				{ slot = "page_rows", kind = "i", nullable = false },
+				";",
+			},
+		},
+	},
 	["meta.rev"] = {
 		params = {  },
 		slots = {  },

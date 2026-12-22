@@ -1261,6 +1261,28 @@
 				"utc_offset_min": 60
 			},
 			"sql": "INSERT OR IGNORE INTO events_roi (device_id, id, ts, date, kind, app, meta_json, utc_offset_min) VALUES ('device-a', 71, '2026-11-07 10:00:00.000', '2026-11-07', 'new_trigger_candidate', 'Editor''s app', '{\"word\":\"d''apostrophe\\r\\n\\u0000é\",\"occurrences\":5}', 60);"
+		},
+		{
+			"name": "hotstring.fired",
+			"dialect": "native",
+			"values": {
+				"where": " WHERE date >= '2026-01-01' AND app IN ('it''s','Unknown')",
+				"conjunction": " AND ",
+				"after": 400,
+				"page_rows": 200
+			},
+			"sql": "SELECT rowid AS position, trigger, h_type, net_saved_chars FROM events_hotstring WHERE date >= '2026-01-01' AND app IN ('it''s','Unknown') AND kind='fired' AND rowid>400 ORDER BY rowid LIMIT 200;"
+		},
+		{
+			"name": "hotstring.fired",
+			"dialect": "cli_json",
+			"values": {
+				"where": " WHERE date >= '2026-01-01' AND app IN ('it''s','Unknown')",
+				"conjunction": " AND ",
+				"after": 400,
+				"page_rows": 200
+			},
+			"sql": "SELECT rowid AS position, json_quote(trigger) AS trigger_json, h_type, net_saved_chars FROM events_hotstring WHERE date >= '2026-01-01' AND app IN ('it''s','Unknown') AND kind='fired' AND rowid>400 ORDER BY rowid LIMIT 200;"
 		}
 	]
 }
