@@ -744,6 +744,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-derived-cache.cjs"],
 			"repro": "npm run test:derived-cache"
+		},
+		{
+			"id": "js-gate-evidence",
+			"ordinal": 878,
+			"name": "a gate that passed is reused only on the exact commit, history, host and files",
+			"cmd": "node",
+			"args": ["tools/test/test-gate-evidence.cjs"],
+			"repro": "npm run test:gate-evidence"
 		}
 	]
 }

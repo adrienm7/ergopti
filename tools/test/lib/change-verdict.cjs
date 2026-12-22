@@ -138,36 +138,43 @@ function describeVerdict(verdict) {
 // ==================================================
 
 /**
- * Reads the red check ids from the timing journals run-js-suite.cjs writes
- * under RUNNER_TEMP. A check that started and has no result was interrupted
- * and counts as red.
+ * Reads the check ids of the timing journals run-js-suite.cjs writes under
+ * RUNNER_TEMP. A check that started and has no result was interrupted and
+ * counts as red.
+ * @param {string} directory The RUNNER_TEMP given to the runner.
+ * @returns {{red: string[], passed: string[]}} Check ids by outcome.
+ */
+function checksFromJournals(directory) {
+	const outcomes = new Map();
+	for (const entry of fs.existsSync(directory)
+		? fs.readdirSync(directory, { recursive: true, withFileTypes: true })
+		: []) {
+		if (!entry.isFile() || entry.name !== 'timings.ndjson') continue;
+		for (const line of fs
+			.readFileSync(path.join(entry.parentPath, entry.name), 'utf8')
+			.split('\n')) {
+			if (!line.trim()) continue;
+			const row = JSON.parse(line);
+			// A red outlives any other row of its check.
+			if (row.type === 'start' && !outcomes.has(row.check_id)) outcomes.set(row.check_id, 'open');
+			if (row.type === 'result' && outcomes.get(row.check_id) !== 'red')
+				outcomes.set(row.check_id, row.status === 'PASS' ? 'passed' : 'red');
+		}
+	}
+	const ids = [...outcomes.keys()];
+	return {
+		red: ids.filter((id) => outcomes.get(id) !== 'passed'),
+		passed: ids.filter((id) => outcomes.get(id) === 'passed')
+	};
+}
+
+/**
+ * The red check ids of the timing journals.
  * @param {string} directory The RUNNER_TEMP given to the runner.
  * @returns {string[]} Red check ids.
  */
 function redChecksFromJournals(directory) {
-	const red = new Set();
-	const walk = (folder) => {
-		for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-			const full = path.join(folder, entry.name);
-			if (entry.isDirectory()) walk(full);
-			else if (entry.name === 'timings.ndjson') {
-				const started = new Set();
-				const finished = new Set();
-				for (const line of fs.readFileSync(full, 'utf8').split('\n')) {
-					if (!line.trim()) continue;
-					const row = JSON.parse(line);
-					if (row.type === 'start') started.add(row.check_id);
-					if (row.type === 'result') {
-						finished.add(row.check_id);
-						if (row.status !== 'PASS') red.add(row.check_id);
-					}
-				}
-				for (const id of started) if (!finished.has(id)) red.add(id);
-			}
-		}
-	};
-	if (fs.existsSync(directory)) walk(directory);
-	return [...red];
+	return checksFromJournals(directory).red;
 }
 
 // ==================================================
@@ -226,6 +233,7 @@ function createBaseWorktree(repoRoot, baseRef) {
 }
 
 module.exports = {
+	checksFromJournals,
 	classifyFailures,
 	classifyLuaFiles,
 	createBaseWorktree,

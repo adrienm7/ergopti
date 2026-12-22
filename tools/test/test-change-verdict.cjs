@@ -225,7 +225,13 @@ async function judgeLua({ shards, alone = [], base = [] }) {
 	const judged = await judgeLuaRed(
 		'linux',
 		{ files: shards.flatMap((shard) => shard.files).map((file) => prefix + file) },
-		{ status: 1, shards },
+		{
+			status: 1,
+			shards: shards.map(({ files, red }) => ({
+				files: files.map((file) => prefix + file),
+				red: red.map((file) => prefix + file)
+			}))
+		},
 		{
 			lua: async (gate, asked) => {
 				assert.equal(gate, 'linux');
