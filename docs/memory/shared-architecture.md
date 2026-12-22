@@ -337,8 +337,8 @@ Action: size text on `body`, never on `html` or `:root`
 (`test-css-px-to-rem.cjs` refuses it); derive colours from the base hues of
 `_shared/core/ui/data/web_theme_scale.toml` through
 `codegen-web-theme-scale.cjs`, which writes plain hex; do not ship a modern
-colour function or `@layer` to the app windows until the floors move (a
-maintainer decision, see `docs/audits/quality-bar-2026-12-21/inventory.md`).
+colour function or `@layer` to the app windows until the floors move, which the
+maintainer set for the release after v1.3 (`maintainer-decisions.md`).
 
 The app windows are styled by class; an ID in their markup serves the scripts
 and ARIA only. A script sets a state with `classList`, never by assigning
