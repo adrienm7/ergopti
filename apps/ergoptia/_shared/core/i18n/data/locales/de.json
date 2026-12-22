@@ -7641,7 +7641,7 @@
 	"keepawake.library.image_alt": "Schaltfläche {1}",
 	"keepawake.reason.auto_click_wayland": "Wayland erlaubt keiner Anwendung, den Zeiger zu bewegen; verwenden Sie für automatische Klicks eine X11-Sitzung",
 	"keepawake.reason.auto_click_tool_missing": "xdotool ist nicht installiert; installieren Sie es für automatische Klicks",
-	"keepawake.reason.capture_permission_missing": "Die Bildschirmaufnahme ist für {@app} nicht erlaubt: erlauben Sie sie unter Systemeinstellungen › Datenschutz & Sicherheit",
+	"keepawake.reason.capture_permission_missing": "Bildschirmaufnahme für {@app} nicht erlaubt: unter Systemeinstellungen › Datenschutz & Sicherheit erlauben",
 	"keepawake.reason.capture_unavailable": "Der Bildschirm kann hier nicht gelesen werden",
 	"keepawake.reason.ocr_engine_missing": "Keine Texterkennung verfügbar (unter Linux tesseract installieren); Bildziele funktionieren weiterhin",
 	"keepawake.reason.ocr_language_missing": "Für Ihre Sprachen ist keine Texterkennungssprache installiert",

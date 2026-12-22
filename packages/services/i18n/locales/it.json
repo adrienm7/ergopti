@@ -7641,7 +7641,7 @@
 	"keepawake.library.image_alt": "Pulsante {1}",
 	"keepawake.reason.auto_click_wayland": "Wayland non consente ad alcuna applicazione di spostare il puntatore; usa una sessione X11 per i clic automatici",
 	"keepawake.reason.auto_click_tool_missing": "xdotool non è installato; installalo per i clic automatici",
-	"keepawake.reason.capture_permission_missing": "La registrazione dello schermo non è consentita a {@app}: consentila in Impostazioni di Sistema › Privacy e sicurezza",
+	"keepawake.reason.capture_permission_missing": "Registrazione dello schermo non consentita a {@app}: consentila in Impostazioni di Sistema › Privacy e sicurezza",
 	"keepawake.reason.capture_unavailable": "Qui non è possibile leggere lo schermo",
 	"keepawake.reason.ocr_engine_missing": "Nessun riconoscimento del testo disponibile (su Linux, installa tesseract); i bersagli immagine funzionano comunque",
 	"keepawake.reason.ocr_language_missing": "Nessuna lingua di riconoscimento del testo è installata per le tue lingue",
