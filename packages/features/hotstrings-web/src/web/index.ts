@@ -2,7 +2,7 @@
 
 /**
  * The public entry of @ergopti/hotstrings-web: types, TOML files,
- * placeholders, matcher, Backspace undo and the editor model. The Svelte
+ * placeholders, matcher, Backspace undo, typography and the editor model. The Svelte
  * editor is its own entry: `@ergopti/hotstrings-web/HotstringEditor.svelte`.
  */
 
@@ -30,6 +30,13 @@ export {
 	lowerCase,
 	type MatcherOptions
 } from './matcher.js';
+export {
+	TypographyEngine,
+	type TypographyData,
+	type TypographyEdit,
+	type TypographyProfile,
+	type TypographySettings
+} from './typography.js';
 export { DEFAULT_UNDO_WINDOW_MS, ExpansionUndo, type UndoEdit, type UndoRecord } from './undo.js';
 export {
 	DEFAULT_LABELS,
