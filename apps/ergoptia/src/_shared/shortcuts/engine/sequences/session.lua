@@ -158,12 +158,13 @@ end
 
 --- A modifier key went down or up. A modifier pressed and released alone, no
 --- longer than the lone-tap window (tap_holds.lone_modifier_tap_max_ms, the
---- tap-hold engine's own notion of "alone"), is the step of its role. The
---- driver reports only modifiers whose tap-hold has no tap action, so a tap
---- dance or a tap-hold tap never doubles as a step.
+--- tap-hold engine's own notion of "alone"), is the step of its role. A tap the
+--- tap-hold engine claims (the key has a tap action or a tap dance) already did
+--- something: it is never a step, and it ends a run of taps like any other key,
+--- so Right Shift, Left Shift copying, Right Shift is not a double Shift.
 --- @param role string The modifier role (shift, primary, secondary, alt, meta).
 --- @param is_down boolean
---- @param ctx table|nil { app }
+--- @param ctx table|nil { app, claimed = whether the tap-hold engine runs this key's tap }
 --- @return boolean consumed Always false: the modifier already reached the OS.
 function M:modifier(role, is_down, ctx)
 	assert(not self.stopped, "sequence session: modifier after stop")
@@ -176,7 +177,9 @@ function M:modifier(role, is_down, ctx)
 	if self.modifier_down ~= role then return false end
 	local lone = self.modifier_clean and now - self.modifier_at <= self.options.modifier_tap_max_ms
 	self.modifier_down, self.modifier_clean = nil, false
-	if lone and self:is_candidate(role) then self:press(role, ctx) end
+	if lone and self:is_candidate(role) then
+		if ctx and ctx.claimed then self:interrupt() else self:press(role, ctx) end
+	end
 	return false
 end
 
