@@ -11,7 +11,7 @@
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
-		<link rel="stylesheet" href="style.css?v=9" />
+		<link rel="stylesheet" href="style.css?v=10" />
 		<script src="../host_bridge.js"></script>
 		<!-- The pages, their questions and checklists, generated from the
 		     manifest's [onboarding] declaration. -->
@@ -44,8 +44,14 @@
 				<h1 id="config-title"></h1>
 				<p class="desc" id="config-desc"></p>
 				<p class="field-group">
-					<input type="text" id="config-input" placeholder="" aria-labelledby="config-desc" />
-					<button type="button" id="config-browse" class="secondary"></button>
+					<input
+						type="text"
+						id="config-input"
+						class="config-input"
+						placeholder=""
+						aria-labelledby="config-desc"
+					/>
+					<button type="button" id="config-browse" class="config-browse secondary"></button>
 				</p>
 				<p class="hint" id="config-hint"></p>
 			</section>
@@ -141,7 +147,7 @@
 		</main>
 
 		<footer class="btns">
-			<button type="button" class="secondary hidden" id="btn-back"></button>
+			<button type="button" class="btn-back secondary hidden" id="btn-back"></button>
 			<button type="button" class="primary" id="btn-next"></button>
 		</footer>
 
