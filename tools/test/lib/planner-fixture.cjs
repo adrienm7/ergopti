@@ -29,6 +29,7 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/host-capabilities.cjs'),
 	// The Lua shards, the shared job slots, the base runs and their evidence.
 	repoPaths.rel('tools.test', 'lib/change-baseline.cjs'),
+	repoPaths.rel('tools.test', 'lib/file-naming.cjs'),
 	repoPaths.rel('tools.test', 'lib/gate-evidence.cjs'),
 	repoPaths.rel('tools.test', 'lib/job-slots.cjs'),
 	repoPaths.rel('tools.test', 'lib/lua-shards.cjs'),

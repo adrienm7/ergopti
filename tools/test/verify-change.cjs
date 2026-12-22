@@ -47,6 +47,7 @@ const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
 const Features = require('./lib/change-features.cjs');
+const { createNameSearch } = require('./lib/file-naming.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
@@ -1125,18 +1126,6 @@ function trackedFiles() {
 	return trackedCache;
 }
 
-// Layer folders that do not tell two same-named files apart.
-const LAYER_FOLDER_NAMES = new Set([
-	'engine',
-	'adapters',
-	'data',
-	'ui',
-	'native',
-	'ports',
-	'tests'
-]);
-// How far before a shared basename its distinguishing folder may be spelled.
-const FOLDER_PROXIMITY = 80;
 let basenameCache = null;
 /**
  * Counts the tracked files of each basename.
@@ -1167,35 +1156,20 @@ function readTracked(file) {
 	return textCache.get(file);
 }
 
+const nameSearches = new Map();
 /**
- * Whether a text names a file: its basename, or its stem as a whole word when
- * the stem is a compound identifier no prose word spells (a Lua require names
- * only the stem).
- * @param {string} text Source text.
+ * The runnable test files of a driver that name a file.
+ * @param {string} driver windows, macos or linux.
  * @param {string} file Repo-relative path.
- * @returns {boolean} Whether the text refers to the file.
+ * @returns {string[]} Test files, in order.
  */
-function namesFile(text, file) {
-	const base = path.posix.basename(file);
-	if (text.includes(base)) {
-		// A basename many folders share (defaults.toml, init.lua) names this file
-		// only beside the nearest folder that tells it apart, spelled just before it
-		// (a path literal or a path.join argument list).
-		if (!basenameCounts().has(base) || basenameCounts().get(base) < 2) return true;
-		const folder = path.posix
-			.dirname(file)
-			.split('/')
-			.reverse()
-			.find((name) => !LAYER_FOLDER_NAMES.has(name));
-		if (folder === undefined) return false;
-		for (let at = text.indexOf(base); at >= 0; at = text.indexOf(base, at + 1))
-			if (text.slice(Math.max(0, at - FOLDER_PROXIMITY), at).includes(folder)) return true;
-		return false;
-	}
-	const stem = base.replace(/\.[^.]+$/, '');
-	if (stem.length < 8 || !/[_-]/.test(stem)) return false;
-	const escaped = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	return new RegExp(`(?:^|[^A-Za-z0-9_])${escaped}(?:[^A-Za-z0-9_]|$)`).test(text);
+function runnableNaming(driver, file) {
+	const tests = runnableCache.get(driver);
+	if (!nameSearches.has(driver))
+		nameSearches.set(driver, createNameSearch(tests.map(readTracked), basenameCounts));
+	return nameSearches
+		.get(driver)(file)
+		.map((index) => tests[index]);
 }
 
 /**
@@ -1231,7 +1205,6 @@ function driverTestScope(files, changedText) {
 				tracked.filter((file) => Features.isRunnableTest(file, driver))
 			])
 		);
-	const runnable = runnableCache;
 	for (const file of files) {
 		if (file.endsWith('.md')) continue;
 		const ownDriver = DRIVERS.find((driver) => Features.isRunnableTest(file, driver));
@@ -1263,7 +1236,7 @@ function driverTestScope(files, changedText) {
 					selected.add(test);
 			if (fileDomains.size > 0 || !file.startsWith(`${Features.APP_ROOT}/`)) continue;
 			// No feature owns the file: run the tests of this driver that name it.
-			const naming = runnable.get(driver).filter((test) => namesFile(readTracked(test), file));
+			const naming = runnableNaming(driver, file);
 			for (const test of naming) selected.add(test);
 			if (naming.length === 0) unscoped.get(driver).push(file);
 		}
@@ -1294,14 +1267,14 @@ function featureTestsWithSupport(driver, domain, area) {
 	const helpers = Features.featureDriverTests(tracked, domain)
 		.get(driver)
 		.filter((file) => !Features.isRunnableTest(file, driver));
-	if (helpers.length > 0)
-		for (const test of runnableCache.get(driver))
-			if (helpers.some((helper) => namesFile(readTracked(test), helper))) tests.add(test);
+	for (const helper of helpers) for (const test of runnableNaming(driver, helper)) tests.add(test);
 	const result = [...tests];
 	featureTestCache.set(key, result);
 	return result;
 }
 const checkTextCache = new Map();
+// One name search per inventory, over the source of its selectable checks.
+const checkSearches = new WeakMap();
 /**
  * Collects the local source a JS check executes: its file arguments and the
  * relative modules they require, transitively.
@@ -1346,14 +1319,19 @@ function jsChecksForFiles(inventory, files) {
 	// AHK edit asks the JS gate to verify.
 	const jsRule = RULES.find((rule) => rule.gate === 'js');
 	const relevant = files.filter((file) => jsRule.match(file));
-	const ids = [];
-	for (const check of inventory.checks) {
-		if (check.always === true) continue;
-		const text = checkSourceText(check);
-		if (relevant.some((file) => check.args.includes(file) || namesFile(text, file)))
-			ids.push(check.id);
+	if (!checkSearches.has(inventory)) {
+		const checks = inventory.checks.filter((check) => check.always !== true);
+		checkSearches.set(inventory, {
+			checks,
+			naming: createNameSearch(checks.map(checkSourceText), basenameCounts)
+		});
 	}
-	return ids;
+	const { checks, naming } = checkSearches.get(inventory);
+	const named = new Set(relevant.flatMap((file) => naming(file)));
+	const changed = new Set(relevant);
+	return checks
+		.filter((check, index) => named.has(index) || check.args.some((arg) => changed.has(arg)))
+		.map((check) => check.id);
 }
 
 /**
@@ -2320,7 +2298,6 @@ module.exports = {
 	INTERRUPTED_EXIT,
 	driverTestScope,
 	jsChecksForFiles,
-	namesFile,
 	wasInterrupted,
 	judgeRed,
 	judgeLuaRed,
