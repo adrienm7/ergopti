@@ -26,7 +26,7 @@ end
 helpers.describe("tap dance: the fields derive from the one maximum (tap-dance-max)", function()
 	local function section(overrides)
 		local base = { max_tap_count = 7, tap_field = "tap_action_{n}", hold_field = "hold_after_taps_{n}",
-			at_once_keys = { "backspace" } }
+			at_once_keys = { "backspace" }, risky_keys = { "space" } }
 		for key, value in pairs(overrides or {}) do base[key] = value end
 		return base
 	end
@@ -56,7 +56,7 @@ helpers.describe("tap dance: the fields derive from the one maximum (tap-dance-m
 
 	helpers.it("refuses an unusable maximum or template", function()
 		for _, broken in ipairs({ { max_tap_count = 1 }, { max_tap_count = 2.5 }, { max_tap_count = "5" },
-			{ tap_field = "tap_action" }, { hold_field = "tap_action_{n}" }, { at_once_keys = { "delete", "delete" } } }) do
+			{ tap_field = "tap_action" }, { hold_field = "tap_action_{n}" }, { at_once_keys = { "delete", "delete" } }, { risky_keys = "space" } }) do
 			helpers.assert_throws(function() Fields.parse(section(broken)) end)
 		end
 	end)
@@ -373,5 +373,81 @@ helpers.describe("tap dance: the shared file on Linux", function()
 		table.sort(told)
 		helpers.assert_eq(told, { "caps_lock hold_after_taps_" .. MAX .. " " .. MAX,
 			"caps_lock tap_action_" .. (MAX + 1) .. " " .. MAX })
+	end)
+end)
+
+helpers.describe("tap dance: the shipped defaults and the user's file (tap-dance-defaults)", function()
+	local Loader = require("tap_hold.engine.loader")
+	local DEFAULTS = require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml")
+
+	--- Loads `keys` as the user's file over the shipped defaults (inherited or
+	--- not) and returns the keys in force and the risky keys the user was told of.
+	local function load(keys, inherit)
+		local Logger = require("core.logger.engine.shim")
+		local real_notify, real_warn = Loader.notify_risky_dance, Logger.warn
+		local told, warned = {}, {}
+		Loader.notify_risky_dance = function(key_id) told[#told + 1] = key_id end
+		Logger.warn = function(_, format, ...) warned[#warned + 1] = string.format(format, ...) end
+		local ok, loaded = pcall(Loader.load_document, DEFAULTS, { _meta = { schema_version = 1 },
+			tap_hold = { inherit_defaults = inherit, keys = keys } }, nil, "tap_hold.toml")
+		Loader.notify_risky_dance, Logger.warn = real_notify, real_warn
+		if not ok then error(loaded, 0) end
+		return loaded.keys, told, warned
+	end
+
+	helpers.it("Left Shift copies then cuts, Left Ctrl pastes then pastes plain, and both stay modifiers", function()
+		local keys, told = load({}, true)
+		local shift, ctrl = keys.left_shift, keys.left_ctrl
+		helpers.assert_eq({ shift.tap_action, shift.tap_action_2, shift.hold_modifier, shift.hold_after_taps_1 },
+			{ "copy", "cut", "shift", "shift" })
+		helpers.assert_eq({ ctrl.tap_action, ctrl.tap_action_2, ctrl.hold_modifier, ctrl.hold_after_taps_1 },
+			{ "paste", "paste_plain", "ctrl", "ctrl" })
+		helpers.assert_eq(told, {}, "the shipped defaults raise no warning")
+	end)
+
+	helpers.it("ships no tap dance on a key often pressed several times in a row", function()
+		local fields = Loader.tap_dance_fields()
+		for key_id, entry in pairs(Loader.preset_keys(DEFAULTS)) do
+			helpers.assert_true(not (fields.risky[key_id] and Fields.has_slot(fields, entry)), key_id)
+		end
+		for _, key_id in ipairs({ "backspace", "delete", "enter", "space", "tab", "arrow_left", "page_down" }) do
+			helpers.assert_true(fields.risky[key_id] == true, key_id .. " is listed")
+		end
+	end)
+
+	helpers.it("warns of a risky key in the log at each load and tells it once", function()
+		local entry = { tap_action_2 = "copy" }
+		local _, told, warned = load({ delete = entry })
+		helpers.assert_eq(told, { "delete" })
+		helpers.assert_true(table.concat(warned, "\n"):find("'delete' can run by accident", 1, true) ~= nil, "the log names the key")
+		_, told, warned = load({ delete = entry })
+		helpers.assert_eq(told, {}, "one notice per run")
+		helpers.assert_true(table.concat(warned, "\n"):find("'delete' can run by accident", 1, true) ~= nil)
+		_, told = load({ caps_lock = { tap_action = "enter", tap_action_2 = "copy" }, enter = { tap_action = "copy" },
+			tab = { tap_action_2 = "copy", enabled = false } })
+		helpers.assert_eq(told, {}, "nor for another key, a single tap or a key switched off")
+	end)
+
+	helpers.it("keeps the shipped dance only on a key that still does what is shipped", function()
+		helpers.assert_nil(load({ left_shift = { tap_action = "enter" } }, true).left_shift.tap_action_2)
+		helpers.assert_nil(load({ left_shift = { hold_modifier = "" } }, true).left_shift.tap_action_2)
+		helpers.assert_eq(load({ left_shift = { tap_action = "copy" } }, true).left_shift.tap_action_2, "cut")
+		helpers.assert_eq(load({ left_shift = { tap_action = "enter", tap_action_2 = "copy" } }, true).left_shift.tap_action_2, "copy")
+		helpers.assert_nil(load({ left_shift = { tap_action_2 = "" } }, true).left_shift.tap_action_2, "an empty slot switches it off")
+	end)
+
+	helpers.it("a slot switched off in the menu stays off over the inherited defaults", function()
+		with_session("[_meta]\nschema_version = 1\n[tap_hold]\ninherit_defaults = true\n", function(_, s)
+			local shared = package.loaded["tap_hold.engine.writer"]
+			package.loaded["tap_hold.engine.writer"] = nil
+			local Writer = require("tap_hold.engine.writer")
+			package.loaded["tap_hold.engine.writer"] = shared
+			Writer.init({ path = s.tap_path, config_path = s.manager.config_path(), reload = s.manager.reload,
+				is_tap_action = s.manager.is_tap_action, canonical_hold = s.manager.canonical_hold })
+			helpers.assert_true(s.manager.configuration_snapshot().engine.dances[LSHIFT] ~= nil, "shipped")
+			helpers.assert_true(Writer.set_dance_slot("left_shift", "tap_action_2", ""))
+			helpers.assert_true(Writer.set_dance_slot("left_shift", "hold_after_taps_1", ""))
+			helpers.assert_nil(s.manager.configuration_snapshot().engine.dances[LSHIFT], "off, with its wait")
+		end)
 	end)
 end)

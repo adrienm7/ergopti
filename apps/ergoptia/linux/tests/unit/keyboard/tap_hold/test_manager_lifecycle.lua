@@ -104,7 +104,9 @@ os.remove(user_path)
 		local Manager, path
 		local ok, err = xpcall(function()
 			local hook, actions
-			Manager, hook, actions, path = manager(nil, { capture_copy_owner = function()
+			-- An ordinary Left Shift: the shipped one waits for a second tap.
+			local plain_shift = '[tap_hold.keys.left_shift]\ntap_action_2 = ""\nhold_after_taps_1 = ""\n'
+			Manager, hook, actions, path = manager(plain_shift, { capture_copy_owner = function()
 				local selected = field
 				return { current = function() return selected == field end }
 			end })

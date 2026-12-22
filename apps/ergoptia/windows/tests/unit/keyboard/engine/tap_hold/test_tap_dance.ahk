@@ -243,3 +243,55 @@ _TTD_LoaderRefusesOneSlotOnly() {
 	}
 }
 Test("tap dance: a bad slot is refused alone when the file is read (tap-dance-config)", _TTD_LoaderRefusesOneSlotOnly)
+
+
+
+
+
+; =======================================
+; =======================================
+; ======= 6/ The shipped defaults =======
+; =======================================
+; =======================================
+
+; Loads the user file Text over the shipped defaults, counting the notices.
+_TTD_LoadOverDefaults(Text, Told) {
+	global _TapHoldUnknownHoldNotify
+	Path := A_Temp . "\ergopti_tap_dance_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1, 999999) . ".toml"
+	Saved := _TapHoldUnknownHoldNotify
+	_TapHoldUnknownHoldNotify := (Message) => Told.Push(Message)
+	try {
+		FileAppend(Text, Path, "UTF-8-RAW")
+		return LoadTapHoldToml(Path, A_ScriptDir . "\..\..\_shared\tap_hold\data\defaults.toml")["keys"]
+	} finally {
+		_TapHoldUnknownHoldNotify := Saved
+		if FileExist(Path)
+			FileDelete(Path)
+	}
+}
+
+_TTD_ShippedDefaults() {
+	Head := "[_meta]`nschema_version = 1`n[tap_hold]`ninherit_defaults = true`n"
+	Second := TapDanceTapFields()[1], Told := []
+	Keys := _TTD_LoadOverDefaults(Head, Told)
+	AssertEqual("copy cut shift shift", Keys["left_shift"]["tap_action"] . " " . Keys["left_shift"][Second] . " "
+		. Keys["left_shift"]["hold_modifier"] . " " . Keys["left_shift"][TapDanceHoldFields()[1]])
+	AssertEqual("paste paste_plain ctrl", Keys["left_ctrl"]["tap_action"] . " " . Keys["left_ctrl"][Second] . " "
+		. Keys["left_ctrl"]["hold_modifier"])
+	AssertEqual(0, Told.Length, "the shipped defaults raise no warning")
+	Keys := _TTD_LoadOverDefaults(Head . '[tap_hold.keys.left_shift]`ntap_action = "enter"`n', Told)
+	AssertFalse(TapDanceEntryHasSlot(Keys["left_shift"]), "a Left Shift the user changed does not cut on two")
+	Keys := _TTD_LoadOverDefaults(Head . "[tap_hold.keys.left_shift]`n" . Second . ' = ""`n', Told)
+	AssertEqual("", TapDanceSlotValue(Keys["left_shift"], Second), "an empty slot switches the shipped one off")
+}
+Test("tap dance: the shipped Left Shift and Left Ctrl, and their switch off (tap-dance-defaults)", _TTD_ShippedDefaults)
+
+_TTD_RiskyKeyIsTold() {
+	Text := "[_meta]`nschema_version = 1`n[tap_hold.keys.enter]`n" . TapDanceTapFields()[1] . ' = "copy"`n'
+	Told := []
+	_TTD_LoadOverDefaults(Text, Told), _TTD_LoadOverDefaults(Text, Told)
+	AssertEqual(1, Told.Length, "one notice per run")
+	AssertTrue(TapDanceIsRisky("space") && TapDanceIsRisky("backspace") && !TapDanceIsRisky("left_shift"))
+	AssertFalse(TapDanceSupports("alt_gr") || TapDanceSupports("copilot"), "keys Windows sends as several take none")
+}
+Test("tap dance: a key often pressed several times in a row is told (tap-dance-risk)", _TTD_RiskyKeyIsTold)

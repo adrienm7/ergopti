@@ -125,3 +125,21 @@ hold_field = "hold_after_taps_{n}"
 # keeps repeating while it is held, and a second quick press then runs its own
 # action, a word deletion for who chooses one. They ship with no double tap.
 at_once_keys = ["backspace", "delete"]
+# The keys often pressed several times in a row while typing (ids of
+# _shared/layouts/data/keycodes/key_names.json): an action of several taps there
+# can run by accident. Setting one is allowed; the menu says so beside the
+# choice, and a file that holds one is told when it is read. The arrows and the
+# page keys are no tap-hold keys; they are listed for the other counters of taps.
+risky_keys = [
+	"backspace",
+	"delete",
+	"enter",
+	"space",
+	"tab",
+	"arrow_up",
+	"arrow_down",
+	"arrow_left",
+	"arrow_right",
+	"page_up",
+	"page_down",
+]
