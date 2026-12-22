@@ -14,8 +14,8 @@ sources:
   - title: Optimot
     url: https://optimot.fr/
     publisher: optimot.fr
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Optimot's site sums up its goals in three phrases: limit movements, increase

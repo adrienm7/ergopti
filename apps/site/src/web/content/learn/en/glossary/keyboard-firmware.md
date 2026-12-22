@@ -13,16 +13,16 @@ sources:
   - title: Glossary of QMK Terms
     url: https://docs.qmk.fm/reference_glossary
     publisher: QMK Firmware
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Understanding QMK's Code
     url: https://docs.qmk.fm/understanding_qmk
     publisher: QMK Firmware
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: How Keys Are Registered, and Interpreted by Computers
     url: https://docs.qmk.fm/how_keyboards_work
     publisher: QMK Firmware
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Every keyboard has one. QMK's glossary puts it simply: firmware is "the

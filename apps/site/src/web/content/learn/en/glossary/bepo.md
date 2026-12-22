@@ -18,17 +18,33 @@ sources:
   - title: 'French keyboard: a voluntary standard to make it easier to enter all characters'
     url: https://www.afnor.org/en/news/electrotechnologies/french-keyboard-voluntary-standard/
     publisher: AFNOR
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Windows keyboard layouts
     url: https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts
     publisher: Microsoft Learn
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: French (Standard, BÉPO) keyboard layout
+    url: https://kbdlayout.info/KBDFRNB/
+    publisher: kbdlayout.info
+    accessed: 2026-12-22
+  - title: BÉPO
+    url: https://en.wikipedia.org/wiki/B%C3%89PO
+    publisher: Wikipedia
+    accessed: 2026-12-22
+  - title: Les projets
+    url: https://ergodis.org/projets/
+    publisher: Ergodis
+    accessed: 2026-12-22
+  - title: Ergo-L
+    url: https://ergol.org/
+    publisher: ergol.org
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Its name comes from the first keys of its top letter row: `B É P O`. BÉPO
-was started in 2003 by a community of volunteers, and the association Ergodis
-now maintains it.
+was created in 2003 and is supported by a community of enthusiasts. The
+association Ergodis lists it among its projects.
 
 The idea is simple: count which letters French uses most, then put them where
 the fingers rest. The vowels sit on the left hand and the frequent consonants
@@ -40,7 +56,7 @@ In 2019, AFNOR included a version of BÉPO in the French standard NF Z71-300,
 next to the [AFNOR AZERTY](term:afnor-azerty). Windows 11 ships it as
 "French (Standard, BÉPO)", and it is available for Linux and macOS too.
 
-BÉPO inspired later French layouts such as [Optimot](term:optimot),
-[Ergo-L](term:ergo-l) and [Ergopti](term:ergopti), which the BÉPO site itself
-lists as similar projects. Like every optimised layout, it asks you to learn
+Later French layouts build on this experience: members of the BÉPO project
+helped make [Ergo-L](term:ergo-l), and the author of [Ergopti](term:ergopti)
+typed on BÉPO for years. See also [Optimot](term:optimot). Like every optimised layout, it asks you to learn
 to type again, which takes weeks of practice.

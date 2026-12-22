@@ -14,16 +14,16 @@ sources:
   - title: Computer terminal work and the benefit of microbreaks
     url: https://doi.org/10.1016/s0003-6870(00)00071-5
     publisher: McLean et al., Applied Ergonomics (2001)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Microbreak length, performance, and stress in a data entry task
     url: https://stacks.cdc.gov/view/cdc/205111
     publisher: Henning et al., Ergonomics (1989), via CDC Stacks (NIOSH)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Computer Workstations eTool: Neutral Working Postures'
     url: https://www.osha.gov/etools/computer-workstations/positions
     publisher: OSHA
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 The idea is to break long stretches of the same posture with short pauses,

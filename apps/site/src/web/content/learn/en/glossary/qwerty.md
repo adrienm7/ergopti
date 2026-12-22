@@ -14,12 +14,12 @@ sources:
   - title: Improvement in Type-Writing Machines, US patent 79,265 (1868)
     url: https://patents.google.com/patent/US79265A/en
     publisher: Google Patents
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: QWERTY
     url: https://en.wikipedia.org/wiki/QWERTY
     publisher: Wikipedia
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 QWERTY comes from the typewriter. Christopher Latham Sholes, Carlos Glidden

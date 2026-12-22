@@ -14,16 +14,16 @@ sources:
   - title: Touch typing
     url: https://en.wikipedia.org/wiki/Touch_typing
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Ergonomic Keyboard Mods: Wide Mod'
     url: https://colemakmods.github.io/ergonomic-mods/wide.html
     publisher: ColemakMods
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'How We Type: Movement Strategies and Performance in Everyday Typing'
     url: https://userinterfaces.aalto.fi/how-we-type/
     publisher: Aalto University
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 The [home row](term:home-row) is a row of keys; the home position is where

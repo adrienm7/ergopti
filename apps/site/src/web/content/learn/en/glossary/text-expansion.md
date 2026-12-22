@@ -18,16 +18,16 @@ sources:
   - title: Matches Basics
     url: https://espanso.org/docs/matches/basics/
     publisher: Espanso
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Replace text and punctuation in documents on Mac
     url: https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac
     publisher: Apple
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Getting Started
     url: https://espanso.org/docs/
     publisher: Espanso
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Text expansion saves keystrokes on things you type again and again. A text

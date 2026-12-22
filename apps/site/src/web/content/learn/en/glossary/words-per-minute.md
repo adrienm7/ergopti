@@ -14,12 +14,12 @@ sources:
   - title: A Note on Calculating Text Entry Speed
     url: https://www.yorku.ca/mack/RN-TextEntrySpeed.html
     publisher: I. Scott MacKenzie, York University
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Words per minute
     url: https://en.wikipedia.org/wiki/Words_per_minute
     publisher: Wikipedia
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 Real words vary in length, so typing speed uses a fixed "word" of five

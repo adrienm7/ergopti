@@ -22,8 +22,20 @@ sources:
   - title: Compose key
     url: https://en.wikipedia.org/wiki/Compose_key
     publisher: Wikipedia
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: VT220 Programmer Reference Manual, chapter 3
+    url: https://vt100.net/docs/vt220-rm/chapter3.html
+    publisher: Digital Equipment Corporation, via VT100.net
+    accessed: 2026-12-22
+  - title: xkeyboard-config(7) manual page
+    url: https://manpages.debian.org/unstable/xkb-data/xkeyboard-config.7.en.html
+    publisher: Debian manpages
+    accessed: 2026-12-22
+  - title: WinCompose README
+    url: https://raw.githubusercontent.com/samhocevar/wincompose/master/README.md
+    publisher: WinCompose on GitHub
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 The Compose key does not change the next key the way a
@@ -32,17 +44,16 @@ Compose, release it, then type two or more ordinary keys, and the system
 replaces the whole sequence with one character. Compose, `~`, `n` gives `ñ`;
 Compose, `o`, `c` gives `©` in the common English table.
 
-The idea comes from the Compose Character key that Digital Equipment
-Corporation put on its LK201 keyboard in 1983. Today it lives mostly on Linux
+Digital Equipment Corporation's VT220 terminal already had a Compose Character
+key, which started such a sequence. Today it lives mostly on Linux
 and other systems that use the X Window System libraries. The `Compose` manual
 page describes the file format: each line lists the input
 [keysyms](term:keysym) and the result. You can add your own rules in
 `~/.XCompose` and include the system table with `include "%L"`.
 
-PC keyboards have no Compose key, so you pick one in the keyboard settings:
+Most PC keyboards have no Compose key, so you pick one in the keyboard settings:
 often the right Alt, the Menu key or Caps Lock, through an [XKB](term:xkb)
-option. Windows and macOS do not offer a Compose key by default; third-party
-tools add one.
+option. On Windows, a third-party tool such as WinCompose adds one.
 
 Compose is easy to remember (`'` and `e` for `é`) but slower than a direct key
 or a dead key, because every character costs at least three presses.

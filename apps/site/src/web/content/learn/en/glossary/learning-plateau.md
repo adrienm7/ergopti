@@ -15,8 +15,8 @@ sources:
   - title: 'Studies on the Telegraphic Language: The Acquisition of a Hierarchy of Habits (Psychological Review, 1899)'
     url: https://gwern.net/doc/psychology/spaced-repetition/1899-william.pdf
     publisher: Bryan and Harter, Psychological Review, via gwern.net
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 The idea is old. In 1899, psychologists William Lowe Bryan and Noble Harter
@@ -29,12 +29,11 @@ the lower-level habits are close to their best but not yet automatic enough
 to free your attention for higher-level ones. For telegraphers, that meant
 knowing letters and words well before reading whole phrases.
 
-Typing a new layout often feels the same. First you think about each letter;
+Typing a new layout can feel the same. First you think about each letter;
 later, common words and letter pairs start to flow. In between, your
-[speed](term:words-per-minute) can stall for a while. That is normal, and it
-is not proof that you have reached your limit.
+[speed](term:words-per-minute) can stall for a while.
 
 The research behind this is more than a century old and was about telegraphy,
-so take it as a useful picture, not a precise law. Steady practice and
-attention to [accuracy](term:typing-accuracy) are the usual advice for
-getting past it.
+so take it as a useful picture, not a precise law for typing. While you
+practise, keep an eye on your [accuracy](term:typing-accuracy) as well as your
+speed.

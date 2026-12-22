@@ -14,8 +14,8 @@ sources:
   - title: Ergo-L
     url: https://ergol.org/
     publisher: ergol.org
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Ergo-L aims at people who write in French and English and also code. Its

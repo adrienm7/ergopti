@@ -19,6 +19,10 @@ sources:
     url: https://zmk.dev/docs/keymaps/behaviors/layers
     publisher: ZMK Firmware
     accessed: 2026-12-21
+  - title: 'Ergonomic Keyboard Mods: Extend Layer'
+    url: https://colemakmods.github.io/ergonomic-mods/extend.html
+    publisher: ColemakMods
+    accessed: 2026-12-22
 last_reviewed: 2026-12-21
 ---
 
@@ -34,8 +38,8 @@ Ctrl together with an arrow, many navigation layers keep modifiers on the
 other hand, so Shift plus an arrow still selects text.
 
 Firmware such as [QMK](term:qmk) and [ZMK](term:zmk) builds it as an ordinary
-[layer](term:layer), often on a [layer-tap](term:layer-tap) thumb key. Some
-communities call it the "extend" layer.
+[layer](term:layer), often on a [layer-tap](term:layer-tap) thumb key. In the
+Colemak community, it is commonly known as the "Extend" layer.
 
 [Ergoptia](page:ergoptia-features) adds one in software on Windows, macOS and
 Linux. By default on Windows and Linux, holding the left Alt key turns the
