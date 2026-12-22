@@ -83,7 +83,8 @@ function handle_tab_keydown(event) {
 	if (from === -1) return;
 	const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 	let to;
-	if (Object.hasOwn(steps, event.key)) to = (from + steps[event.key] + tabs.length) % tabs.length;
+	if (Object.prototype.hasOwnProperty.call(steps, event.key))
+		to = (from + steps[event.key] + tabs.length) % tabs.length;
 	else if (event.key === 'Home') to = 0;
 	else if (event.key === 'End') to = tabs.length - 1;
 	else return;
@@ -1695,7 +1696,8 @@ function build_searchable_key(raw_key, case_sensitive) {
 	// Add the text label for the exact key (lowercased for case-insensitive search)
 	// so that typing "backspace", "left", "space", etc. finds the matching entries.
 	const exact_sym =
-		app_state.current_tab !== 'w' && Object.hasOwn(CONTROL_KEY_SYMBOLS, raw_key.toLowerCase())
+		app_state.current_tab !== 'w' &&
+		Object.prototype.hasOwnProperty.call(CONTROL_KEY_SYMBOLS, raw_key.toLowerCase())
 			? CONTROL_KEY_SYMBOLS[raw_key.toLowerCase()]
 			: null;
 	if (exact_sym) {
@@ -1993,16 +1995,19 @@ function render_media_keys() {
 			const app_name = metricsManifestLabel(app_key);
 			if (!matches_typing_app_selection(app_name) || !object(app)) return;
 			rows.forEach((row, id) => {
-				if (object(app.media_keys) && Object.hasOwn(app.media_keys, id)) {
+				if (object(app.media_keys) && Object.prototype.hasOwnProperty.call(app.media_keys, id)) {
 					const count = app.media_keys[id];
 					if (!integer(count) || !integer(row.count + count)) row.valid = false;
 					else row.count += count;
 				}
-				if (!object(app.media_hold) || !Object.hasOwn(app.media_hold, id)) return;
+				if (!object(app.media_hold) || !Object.prototype.hasOwnProperty.call(app.media_hold, id))
+					return;
 				const hold = app.media_hold[id];
 				if (
 					!object(hold) ||
-					!['s', 'n', 'm', 'tap', 'hold'].every((key) => Object.hasOwn(hold, key)) ||
+					!['s', 'n', 'm', 'tap', 'hold'].every((key) =>
+						Object.prototype.hasOwnProperty.call(hold, key)
+					) ||
 					Object.keys(hold).some((key) => !['s', 'n', 'm', 'tap', 'hold'].includes(key)) ||
 					!integer(hold.s) ||
 					!integer(hold.n, 1) ||

@@ -51,7 +51,8 @@ const NGRAM_EXPECTED_LEN = { bg: 2, tg: 3, qg: 4, pg: 5, hx: 6, hp: 7 };
  */
 function lowercase_metric_key(key, tab_name) {
 	const lowered = key.toLowerCase();
-	if (tab_name !== 'c' && !Object.hasOwn(NGRAM_EXPECTED_LEN, tab_name)) return lowered;
+	if (tab_name !== 'c' && !Object.prototype.hasOwnProperty.call(NGRAM_EXPECTED_LEN, tab_name))
+		return lowered;
 	if (lowered === key || /^[\x00-\x7F]*$/.test(key)) return lowered;
 	const source_chars = Array.from(key);
 	const lowered_chars = Array.from(lowered);
@@ -152,7 +153,7 @@ function merge_dict(
 
 		if (real_count <= 0) return;
 
-		if (!Object.hasOwn(target, display_k)) {
+		if (!Object.prototype.hasOwnProperty.call(target, display_k)) {
 			// Native text is data even when it names an inherited member or setter.
 			Object.defineProperty(target, display_k, {
 				value: {
@@ -3862,8 +3863,8 @@ function merge_partial_today_data(previous, incoming, partial_types) {
 	}
 	for (const [app, bucket] of Object.entries(previous || {})) {
 		for (const kind of partial_types) {
-			if (!Object.hasOwn(bucket, kind)) continue;
-			if (!Object.hasOwn(merged, app)) merged[app] = Object.create(null);
+			if (!Object.prototype.hasOwnProperty.call(bucket, kind)) continue;
+			if (!Object.prototype.hasOwnProperty.call(merged, app)) merged[app] = Object.create(null);
 			merged[app][kind] = bucket[kind];
 		}
 	}
@@ -3898,14 +3899,19 @@ function request_partial_today_refresh() {
  */
 function receive_range_data(payload, request_id = null) {
 	if (!can_receive_range_data(request_id)) return false;
-	const has_day = Boolean(payload) && Object.hasOwn(payload, 'today_date');
+	const has_day = Boolean(payload) && Object.prototype.hasOwnProperty.call(payload, 'today_date');
 	// Legacy complete payloads have no captured day; never reuse their slots.
 	const day = has_day ? payload.today_date : '';
 	const kinds =
-		payload && Object.hasOwn(payload, 'today_partial_types') ? payload.today_partial_types : [];
+		payload && Object.prototype.hasOwnProperty.call(payload, 'today_partial_types')
+			? payload.today_partial_types
+			: [];
 	if (
 		!Array.isArray(kinds) ||
-		kinds.some((kind) => typeof kind !== 'string' || !Object.hasOwn(app_state.data, kind))
+		kinds.some(
+			(kind) =>
+				typeof kind !== 'string' || !Object.prototype.hasOwnProperty.call(app_state.data, kind)
+		)
 	)
 		throw new TypeError('Invalid partial today table metadata.');
 	if ((has_day || kinds.length) && (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)))

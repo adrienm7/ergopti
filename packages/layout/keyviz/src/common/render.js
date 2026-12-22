@@ -165,7 +165,8 @@ function scaleStep(entry, scale) {
 	if (entry.corner) return 'corner';
 	if (entry.stack) return 'stacked';
 	// A caption (the layout's name on the space bar) is a main legend, shrunk to fit.
-	if (entry.kind === 'caption') return Object.hasOwn(scale, 'caption') ? 'caption' : 'single';
+	if (entry.kind === 'caption')
+		return Object.prototype.hasOwnProperty.call(scale, 'caption') ? 'caption' : 'single';
 	if (entry.slot === 'single') return Array.from(entry.text).length <= 2 ? 'single' : 'word';
 	if (entry.span) return 'merged';
 	return 'slot';
