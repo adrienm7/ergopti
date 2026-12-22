@@ -24,6 +24,8 @@ import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
 import metrics from '../../content/data/_generated/layout_metrics.json';
 
+import { hotstringFamilies } from './hotstring-catalogue.server.js';
+
 export { content };
 
 const LAYOUT = 'ergopti';
@@ -185,14 +187,15 @@ export function best(corpusId, metric, ids) {
  * What a shipped hotstring writes.
  * @param {string} trigger The trigger as the catalogue spells it.
  * @returns {{keys: string[], output: string}} The keys to press and the text.
- * @throws {Error} When the catalogue's examples no longer have it.
+ * @throws {Error} When the catalogue no longer has it.
  */
 export function hotstring(trigger) {
-	for (const family of content.hotstrings.families)
-		for (const section of family.sections)
-			for (const example of section.examples ?? [])
-				if (example.trigger === trigger) return { keys: [...trigger], output: example.output };
-	throw new Error(`site data: no shipped hotstring ${trigger}`);
+	const entries = hotstringFamilies().flatMap(({ sections }) =>
+		sections.flatMap((section) => section.entries)
+	);
+	const found = entries.find(([typed]) => typed === trigger);
+	if (!found) throw new Error(`site data: no shipped hotstring ${trigger}`);
+	return { keys: [...trigger], output: found[1] };
 }
 
 const model = parseKeylayout(keylayout, { convention: 'iso' });
