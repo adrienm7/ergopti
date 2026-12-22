@@ -46,4 +46,34 @@ function load() {
 	return derive(toml.parse(fs.readFileSync(SPEC_FILE, 'utf8')).tap_dance);
 }
 
-module.exports = { SPEC_FILE, derive, load };
+/**
+ * The tap slots a key fills, by number of taps.
+ * @param {Record<string, string>} slots The key's fields.
+ * @returns {[number, string][]} Each count with its action.
+ */
+function filledTaps(slots) {
+	return [...load().taps]
+		.filter(([, field]) => typeof slots[field] === 'string' && slots[field] !== '')
+		.map(([count, field]) => [count, slots[field]]);
+}
+
+/**
+ * What a key's taps do, as one label: the single tap, then each count of its tap
+ * dance (« Copy / ×2 Cut »).
+ * @param {string} single The action of the single tap.
+ * @param {Record<string, string>} slots The key's fields.
+ * @param {(action: string, context: string) => object[]} label The segments of an action's name.
+ * @param {string} context What an error names.
+ * @returns {object[]} Label segments.
+ */
+function tapSegments(single, slots, label, context) {
+	return [
+		...label(single, `${context} tap`),
+		...filledTaps(slots).flatMap(([count, action]) => [
+			{ text: ` / ×${count} ` },
+			...label(action, `${context} ×${count}`)
+		])
+	];
+}
+
+module.exports = { SPEC_FILE, derive, load, filledTaps, tapSegments };

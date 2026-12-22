@@ -28,6 +28,7 @@
 
 const WINDOWS = Object.freeze([
 	...require('./app-windows-fixtures/dialogs.cjs'),
+	...require('./app-windows-fixtures/palettes.cjs'),
 	...require('./app-windows-fixtures/editors.cjs'),
 	...require('./app-windows-fixtures/metrics.cjs')
 ]);

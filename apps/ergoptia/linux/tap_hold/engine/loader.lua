@@ -120,7 +120,7 @@ local dance_fields = nil
 --- @return table See tap_hold.engine.tap_dance_fields M.parse.
 function M.tap_dance_fields()
 	if dance_fields == nil then
-		dance_fields = SharedSpec.read().tap_dance
+		dance_fields = SharedSpec.read(Writer, require("core.fs.engine.paths")).tap_dance
 		for _, field in ipairs(dance_fields.all) do
 			KEY_FIELDS[field] = true
 			BEHAVIOUR_FIELDS[#BEHAVIOUR_FIELDS + 1] = field
@@ -158,7 +158,7 @@ local function holds_mac_modifier(value, hold_picker)
 			for alias, id in pairs(table_of) do aliases[alias:lower()] = id end
 		end
 	end
-	local canonical = require("tap_hold.engine.shared_file").canonical_modifier(SharedSpec.read(), value, aliases)
+	local canonical = require("tap_hold.engine.shared_file").canonical_modifier(SharedSpec.read(Writer, require("core.fs.engine.paths")), value, aliases)
 	if not canonical then return false end
 	for part in canonical:gmatch("[^+]+") do
 		if part == "cmd" or part == "fn" then return true end
@@ -473,7 +473,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 	-- unless the file names that key too (shared_file.toml [thumb_positions]).
 	local placed = {}
 	for key_id, override in pairs(overrides) do
-		local positional = type(key_id) == "string" and require("tap_hold.engine.shared_file").positional_key(SharedSpec.read(), key_id)
+		local positional = type(key_id) == "string" and require("tap_hold.engine.shared_file").positional_key(SharedSpec.read(Writer, require("core.fs.engine.paths")), key_id)
 		if positional and positional ~= key_id and remappable[positional] and overrides[positional] == nil then
 			placed[positional] = override
 		end

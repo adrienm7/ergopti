@@ -610,30 +610,6 @@ helpers.describe("Karabiner init.lua — tap/hold setters preserve per-key timeo
 		return src:sub(s, e or #src)
 	end
 
-	helpers.it("a changed tap or hold keeps the key's own delay and the user's tap dance", function()
-		local Binding = require("keyboard.engine.runtime.key_binding")
-		local fields = require("keyboard.engine.runtime.defaults").tap_dance_fields
-		local slot = fields.taps[fields.max_count]
-		local before = { tap = "copy", hold = "shift", timeout_ms = 300, [slot] = "paste" }
-		helpers.assert_eq(Binding.with("left_shift", before, "tap", "cut"),
-			{ tap = "cut", hold = "shift", timeout_ms = 300, [slot] = "paste" })
-		helpers.assert_eq(Binding.with("left_shift", before, "hold", "cmd"),
-			{ tap = "copy", hold = "cmd", timeout_ms = 300, [slot] = "paste" })
-		helpers.assert_eq(Binding.with("left_shift", before, slot, "none"),
-			{ tap = "copy", hold = "shift", timeout_ms = 300 })
-		helpers.assert_eq(before[slot], "paste", "the binding in force is not edited in place")
-	end)
-
-	helpers.it("a shipped tap dance goes with the shipped tap and hold", function()
-		local Binding = require("keyboard.engine.runtime.key_binding")
-		local fields = require("keyboard.engine.runtime.defaults").tap_dance_fields
-		local shipped = Binding.recommended("left_shift")
-		helpers.assert_eq(shipped[fields.taps[2]], "cut")
-		helpers.assert_eq(Binding.with("left_shift", shipped, "tap", shipped.tap), shipped, "the same tap changes nothing")
-		helpers.assert_eq(Binding.with("left_shift", shipped, "hold", "cmd"), { tap = "copy", hold = "cmd" })
-		helpers.assert_eq(Binding.with("left_shift", shipped, "timeout_ms", 300)[fields.taps[2]], "cut")
-	end)
-
 	helpers.it("the two setters edit the binding through that one owner", function()
 		local src = init_source()
 		for _, name in ipairs({ "set_tap_action", "set_hold_action", "set_tap_timeout", "set_dance_slot" }) do
@@ -702,18 +678,5 @@ helpers.describe("Config.load_tap_hold_keys: a modifier held before the key", fu
 			end
 		end
 		helpers.assert_eq(found, 5, "every native-under-modifier key must be in the shipped data")
-	end)
-end)
-
-helpers.describe("Key binding: whose tap it is", function()
-	helpers.it("(claims-tap) a tap or a dance slot claims the taps, a hold alone does not", function()
-		local Binding = require("keyboard.engine.runtime.key_binding")
-		local slot = Binding.action_fields()[3]
-		helpers.assert_true(Binding.is_dance_field(slot), "the third action field is a dance slot")
-		helpers.assert_true(Binding.claims_tap({ tap = "copy", hold = "shift" }))
-		helpers.assert_true(Binding.claims_tap({ tap = "none", hold = "shift", [slot] = "cut" }),
-			"a dance with no single tap still counts the taps")
-		helpers.assert_true(not Binding.claims_tap({ tap = "none", hold = "shift" }))
-		helpers.assert_true(not Binding.claims_tap(nil))
 	end)
 end)

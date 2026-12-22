@@ -119,6 +119,77 @@ end
 -- ====================================
 -- ====================================
 
+--- Makes a press count only right after the one before it.
+local function follow_previous(manipulator, names, count)
+	manipulator.conditions = append(manipulator.conditions or {}, { is(names.count, count - 1),
+		expression(string.format("%s <= %s", NOW, names.gap_end)) })
+end
+
+--- What a press sets when it goes down: its count, whether its tap is still to
+--- run, and the shortest first press that taps.
+local function start_events(spec, undecided, settled)
+	local names = spec.names
+	local events = { set(names.count, spec.count), set(names.pending, settled and SETTLED or PENDING) }
+	if undecided and spec.count == 1 then events[#events + 1] = set_instant(names.tap_from, spec.first_tap_from_ms) end
+	return events
+end
+
+--- What a press adds when it comes up, after what its own rule releases.
+--- @param press table One press while it is turned into the dance's (M.press).
+--- @return table events
+local function release_events(press)
+	local spec, names, counting, pending, settled = press.spec, press.names, press.counting, press.pending, press.settled
+	local gap = { set_instant(names.gap_end, spec.term_ms) }
+	if spec.at_once then
+		return append(gated(press.tap, { counting, pending }), gated(gap, { counting }), { set(names.pending, SETTLED) },
+			spec.waits and {} or gated({ set(names.count, 0) }, { counting }))
+	end
+	local earlier = gated(press.earlier, { counting, settled })
+	if spec.waits then
+		local tapped = { type = "variable_unless", name = names.pending, value = SETTLED }
+		return append(earlier,
+			spec.early and gated(append(deep_copy(press.tap), { set(names.pending, RAN) }), { counting, pending }) or {},
+			gated(gap, { counting, tapped }), gated({ set(names.count, 0) }, { counting, settled }))
+	end
+	-- The last press: its tap at the release, unless the hold was taken.
+	return append(earlier, gated(press.tap, { counting, pending }), gated(press.forget, { counting }))
+end
+
+--- What a press whose hold is taken at key-down does when it was alone: the
+--- tap, or the wait for the next press.
+--- @param press table See release_events.
+--- @return table events
+local function alone_events(press)
+	local spec, names, tap = press.spec, press.names, press.tap
+	if not spec.waits then return append({}, deep_copy(tap), deep_copy(press.forget)) end
+	local judged = spec.count == 1 and { expression(string.format("%s >= %s", NOW, names.tap_from)) } or {}
+	-- A lone press longer than the timer (the lone modifier tap window) has
+	-- no next press to wait for.
+	local at_release = spec.early and append(deep_copy(tap), { set(names.pending, RAN) }) or { set(names.pending, PENDING) }
+	return append(gated(at_release, append({ press.counting }, judged)),
+		gated(tap, append({ is(names.count, 0) }, judged)))
+end
+
+--- Sets the timer that ends the dance, on another key or by itself: the tap not
+--- yet run, or the taps before a hold that is the key's ordinary one.
+--- @param manipulator table
+--- @param press table See release_events.
+local function set_timer(manipulator, press)
+	local spec, counting = press.spec, press.counting
+	local ending = append({}, gated(press.earlier, { counting, press.settled }),
+		gated(press.tap, { counting, press.pending }), gated(press.forget, { counting }))
+	if spec.holds_at_term then
+		manipulator.to_if_held_down = append(gated(press.earlier, { counting }), deep_copy(press.forget),
+			manipulator.to_if_held_down)
+		manipulator.parameters[HELD_PARAMETER] = spec.term_ms
+	end
+	-- The last press ends at the term: past it the press is its hold. A typing
+	-- key takes that hold on its other timer, set to the same instant, so this
+	-- one runs later and finds the press settled.
+	manipulator.to_delayed_action = { to_if_invoked = deep_copy(ending), to_if_canceled = ending }
+	manipulator.parameters[DELAY_PARAMETER] = (spec.waits or spec.holds_at_term) and M.wait_ms(spec.term_ms) or spec.term_ms
+end
+
 --- Rewrites one ordinary tap-hold manipulator into the press `spec.count` of a
 --- dance, in place.
 ---
@@ -138,79 +209,26 @@ end
 function M.press(manipulator, spec)
 	local names, count, term_ms = spec.names, spec.count, spec.term_ms
 	assert(type(term_ms) == "number" and term_ms > 0 and term_ms % 1 == 0, "a tap dance needs its term in whole ms")
-	local counting, pending, settled = is(names.count, count), is(names.pending, PENDING), is(names.pending, SETTLED)
-	local tapped = { type = "variable_unless", name = names.pending, value = SETTLED }
-	local tap, earlier = manipulator.to_if_alone or {}, spec.earlier_tap or {}
-	local tap_at_down = not spec.has_hold and (spec.at_once or not spec.waits)
-	local forget = { set(names.count, 0), set(names.pending, SETTLED) }
-
-	if count > 1 then
-		manipulator.conditions = manipulator.conditions or {}
-		append(manipulator.conditions, { is(names.count, count - 1),
-			expression(string.format("%s <= %s", NOW, names.gap_end)) })
-	end
+	local press = {
+		spec = spec, names = names, tap = manipulator.to_if_alone or {}, earlier = spec.earlier_tap or {},
+		forget = { set(names.count, 0), set(names.pending, SETTLED) },
+		counting = is(names.count, count), pending = is(names.pending, PENDING), settled = is(names.pending, SETTLED),
+	}
+	if count > 1 then follow_previous(manipulator, names, count) end
 	manipulator.parameters = manipulator.parameters or {}
 
 	-- The last press with nothing left to decide ends the dance at its key-down.
-	if tap_at_down and not spec.waits then
-		manipulator.to = append(forget, manipulator.to)
+	if not spec.has_hold and not spec.waits then
+		manipulator.to = append(press.forget, manipulator.to)
 		return manipulator
 	end
 
 	-- A hold taken at key-down leaves the press undecided until its release.
 	local undecided = spec.has_hold and not spec.holds_at_term
-	local first_press = undecided and count == 1
-	local starts = { set(names.count, count), set(names.pending, (undecided or tap_at_down) and SETTLED or PENDING) }
-	if first_press then starts[#starts + 1] = set_instant(names.tap_from, spec.first_tap_from_ms) end
-	manipulator.to = append(starts, manipulator.to)
-
-	-- The dance ends here, on another key or on the timer: the tap not yet run,
-	-- or the taps before a hold that is the key's ordinary one.
-	local ending = append({}, gated(earlier, { counting, settled }), gated(tap, { counting, pending }),
-		gated(forget, { counting }))
-
-	if undecided then
-		local judged = first_press and { expression(string.format("%s >= %s", NOW, names.tap_from)) } or {}
-		if spec.waits then
-			-- A lone press longer than the timer (the lone modifier tap window) has
-			-- no next press to wait for.
-			local at_release = spec.early and append(deep_copy(tap), { set(names.pending, RAN) }) or { set(names.pending, PENDING) }
-			manipulator.to_if_alone = append(gated(at_release, append({ counting }, judged)),
-				gated(tap, append({ is(names.count, 0) }, judged)))
-		else
-			manipulator.to_if_alone = append({}, deep_copy(tap), deep_copy(forget))
-		end
-	else
-		manipulator.to_if_alone = nil
-	end
-	if spec.holds_at_term then
-		manipulator.to_if_held_down = append(gated(earlier, { counting }), deep_copy(forget),
-			manipulator.to_if_held_down)
-		manipulator.parameters[HELD_PARAMETER] = term_ms
-	end
-
-	-- The last press ends at the term: past it the press is its hold. A typing
-	-- key takes that hold on its other timer, set to the same instant, so this
-	-- one runs later and finds the press settled.
-	manipulator.to_delayed_action = { to_if_invoked = deep_copy(ending), to_if_canceled = ending }
-	manipulator.parameters[DELAY_PARAMETER] = (spec.waits or spec.holds_at_term) and M.wait_ms(term_ms) or term_ms
-
-	local release = manipulator.to_after_key_up or {}
-	if spec.at_once then
-		append(release, gated(tap, { counting, pending }), gated({ set_instant(names.gap_end, term_ms) }, { counting }),
-			{ set(names.pending, SETTLED) })
-		if not spec.waits then append(release, gated({ set(names.count, 0) }, { counting })) end
-	elseif spec.waits then
-		append(release, gated(earlier, { counting, settled }),
-			spec.early and gated(append(deep_copy(tap), { set(names.pending, RAN) }), { counting, pending }) or {},
-			gated({ set_instant(names.gap_end, term_ms) }, { counting, tapped }),
-			gated({ set(names.count, 0) }, { counting, settled }))
-	else
-		-- The last press: its tap at the release, unless the hold was taken.
-		append(release, gated(earlier, { counting, settled }), gated(tap, { counting, pending }),
-			gated(forget, { counting }))
-	end
-	manipulator.to_after_key_up = release
+	manipulator.to = append(start_events(spec, undecided, undecided or not spec.has_hold and spec.at_once), manipulator.to)
+	manipulator.to_if_alone = undecided and alone_events(press) or nil
+	set_timer(manipulator, press)
+	manipulator.to_after_key_up = append(manipulator.to_after_key_up or {}, release_events(press))
 	return manipulator
 end
 

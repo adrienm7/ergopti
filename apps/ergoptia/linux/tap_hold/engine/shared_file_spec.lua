@@ -10,18 +10,20 @@
 --- ==============================================================================
 
 local TomlCodec = require("core.text.engine.toml_codec")
-local Writer = require("core.text.engine.toml_codec.writer")
 local SharedFile = require("tap_hold.engine.shared_file")
 
 local M = {}
 local spec = nil
 
 --- The shared file's spec.
+--- @param writer table The TOML writer, whose reader classifies the file.
+--- @param paths table The driver's paths. Both come from the loader, which is in
+---   the settings' own import cycle.
 --- @return table See tap_hold.shared_file.parse_spec.
-function M.read()
+function M.read(writer, paths)
 	if spec == nil then
-		local path = require("core.fs.engine.paths").shared("tap_hold/data/shared_file.toml")
-		local text, status = Writer.read_classified(path)
+		local path = paths.shared("tap_hold/data/shared_file.toml")
+		local text, status = writer.read_classified(path)
 		if status ~= "ok" or type(text) ~= "string" then
 			error("the shared tap-hold file spec is unreadable: " .. tostring(path), 0)
 		end

@@ -1006,7 +1006,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		if type(core_mods.shortcuts_mod.set_on_pause_change) == "function" then
 			-- « pause 15 » in the hotstring search pauses through this owner.
 			local TimedPause = require("shortcuts.engine.timed_pause_owner")
-			TimedPause.install(require("shortcuts.engine.script_control"))
+			TimedPause.install(function() return require("shortcuts.engine.script_control") end)
 			pcall(core_mods.shortcuts_mod.set_on_pause_change, function(is_paused)
 				-- A pause or resume by hand ends a running timed pause's claim on it.
 				local timed_ok, timed_err = pcall(TimedPause.changed, is_paused == true)

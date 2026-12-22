@@ -1,0 +1,157 @@
+// tools/test/browser/app-windows-fixtures/palettes.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: App Windows Fixtures, Hotstring Search And Sequences
+ * DESCRIPTION:
+ * Fake hosts of the hotstring search and of the shortcut sequence editor. See
+ * app-windows-fixtures.cjs.
+ * ==============================================================================
+ */
+
+'use strict';
+
+// Host functions run in the page from their source.
+module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
+	{
+		id: 'hotstring_palette',
+		bridge: 'hotstring_palette_bridge',
+		host: function (message) {
+			if (message !== 'ready') return;
+			window.receiveHotstringPalette({
+				session: 'hotstring-palette-1',
+				entries: [
+					{
+						id: 'p1',
+						trigger: ',sig',
+						output: 'Best regards',
+						category: 'personal',
+						category_label: 'Personal',
+						personal: true
+					},
+					{
+						id: 's1',
+						trigger: 'cv★',
+						output: 'ça va',
+						category: 'magickey',
+						category_label: 'Magic key'
+					},
+					{
+						id: 's2',
+						trigger: 'eme★',
+						output: 'ème',
+						category: 'magickey',
+						category_label: 'Magic key'
+					}
+				],
+				categories: [
+					{ id: 'magickey', label: 'Magic key' },
+					{ id: 'personal', label: 'Personal' }
+				],
+				history: ['sig'],
+				keys: { modifier: 'ctrl', modifier_label: 'Ctrl+' },
+				clipboard: { concealed: true }
+			});
+		},
+		ready: '#results li[aria-selected="true"]',
+		states: [
+			{
+				name: 'searched',
+				enter: (page) => page.fill('#search', 'eme')
+			},
+			{
+				name: 'category-pills',
+				enter: (page) => page.fill('#search', '#')
+			},
+			{
+				name: 'no-match',
+				enter: (page) => page.fill('#search', 'zzz')
+			},
+			{
+				name: 'new-from-concealed-clipboard',
+				enter: (page) => page.click('#btn-new')
+			}
+		]
+	},
+	{
+		id: 'shortcut_sequences_editor',
+		bridge: 'shortcut_sequences_bridge',
+		host: function (message) {
+			if (message !== 'ready') return;
+			window.receiveShortcutSequences({
+				session: 'shortcut-sequences-1',
+				platform: 'linux',
+				bindings: [
+					{
+						trigger: 'seq-primary_k-w-v',
+						action: 'a',
+						label: 'Split the window',
+						swallow: false,
+						scope: 'only',
+						apps: ['code'],
+						shipped: false,
+						changed: true
+					},
+					{
+						trigger: 'double-primary_k',
+						action: 'b',
+						label: 'Select the line',
+						swallow: false,
+						scope: 'all',
+						apps: [],
+						shipped: false,
+						changed: true
+					},
+					{
+						trigger: 'double-shift',
+						action: 'hotstring_palette',
+						label: 'Search hotstrings',
+						swallow: false,
+						scope: 'all',
+						apps: [],
+						shipped: true,
+						changed: false
+					}
+				],
+				slots: ['primary_m'],
+				claimed: [{ role: 'shift', key: 'left_shift', label: 'Copy' }],
+				free_roles: ['alt', 'meta', 'primary', 'shift'],
+				settings: {
+					double_tap_window_ms: 300,
+					next_key_timeout_ms: 1500,
+					hint_delay_ms: 400,
+					leader: '',
+					unknown_continuation: 'pass',
+					show_hints: true
+				},
+				presets: {
+					double_tap_window_ms: [200, 300, 400, 500],
+					next_key_timeout_ms: [1000, 1500, 2000],
+					hint_delay_ms: [0, 200, 400]
+				},
+				groups: { 'seq-primary_k-w': 'Windows' }
+			});
+		},
+		ready: '#bindings li',
+		states: [
+			{
+				name: 'composing-a-sequence',
+				enter: async (page) => {
+					await page.click('#compose summary');
+					await page.selectOption('#kind', 'sequence');
+					await page.check('#step-0-primary');
+					await page.selectOption('#step-0-key', 'k');
+					await page.selectOption('#step-1-key', 'w');
+				}
+			},
+			{
+				name: 'options-open',
+				enter: (page) => page.click('#binding-0-options')
+			},
+			{
+				name: 'recording',
+				enter: (page) => page.click('#record')
+			}
+		]
+	}
+]);

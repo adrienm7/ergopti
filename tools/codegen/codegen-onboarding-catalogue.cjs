@@ -53,7 +53,7 @@ const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
 const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const KeyNames = require('../lib/key-names.cjs');
-const TapDanceFields = require('../lib/tap-dance-fields.cjs');
+const { tapSegments } = require('../lib/tap-dance-fields.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
@@ -1172,27 +1172,19 @@ function createKarabinerLabels(labels) {
  * @returns {{tap: object[], hold: object[]}} Segments.
  */
 function tapHoldAssignment(platform, key, defaults, labels, karabinerLabel, context) {
-	/** The counts of its tap dance, after the single tap: « Copy / ×2 Cut ». */
-	const dance = (slots, label) =>
-		[...TapDanceFields.load().taps]
-			.filter(([, field]) => typeof slots[field] === 'string' && slots[field] !== '')
-			.flatMap(([taps, field]) => [
-				{ text: ` / ×${taps} ` },
-				...label(slots[field], `${context} ×${taps}`)
-			]);
 	if (platform === 'hs') {
 		const slots = defaults.hs_tap_hold[key];
 		return {
-			tap: [...karabinerLabel(slots.tap, `${context} tap`), ...dance(slots, karabinerLabel)],
+			tap: tapSegments(slots.tap, slots, karabinerLabel, context),
 			hold: karabinerLabel(slots.hold, `${context} hold`)
 		};
 	}
 	const preset = defaults.tap_hold.keys[key];
-	const tap =
-		typeof preset.tap_action === 'string' && preset.tap_action !== ''
-			? [{ key: labels.actionLabelKey(preset.tap_action, `${context} tap`) }]
+	const named = (action, where) =>
+		typeof action === 'string' && action !== ''
+			? [{ key: labels.actionLabelKey(action, where) }]
 			: [{ key: labels.requireKey('tap_hold.tap.none', context) }];
-	tap.push(...dance(preset, (action, where) => [{ key: labels.actionLabelKey(action, where) }]));
+	const tap = tapSegments(preset.tap_action, preset, named, context);
 	let hold;
 	if (typeof preset.hold_layer === 'string' && preset.hold_layer !== '') {
 		hold = [{ key: labels.requireKey(`tap_hold.hold.${preset.hold_layer}_layer`, context) }];

@@ -11,6 +11,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Fakes = require("tests.support.core.page_window_fakes")
 local Json = require("core.text.engine.json")
 
 --- Runs `run` with the palette window over stubbed native owners.
@@ -24,20 +25,7 @@ local function with_window(run)
 	for _, name in ipairs({ "start", "success", "info", "warn", "error", "debug" }) do logger[name] = function() end end
 	local stubs = {
 		["core.logger.engine.logger"] = logger,
-		["core.ui.ui.builder"] = {
-			get_app_geometry = function(app_id) context.geometry = app_id; return { width = 600, height = 480 } end,
-			force_focus = function() context.focused = true; return true end,
-			get_centered_frame = function(width, height) return { x = 0, y = 0, w = width, h = height } end,
-			show_webview = function(options)
-				context.options = options
-				local view = { deleted = 0 }
-				function view:delete() self.deleted = self.deleted + 1; return true end
-				function view:evaluateJavaScript(script) context.scripts[#context.scripts + 1] = script; return self end
-				context.views[#context.views + 1] = view
-				options.on_webview_created(view)
-				return view
-			end,
-		},
+		["core.ui.ui.builder"] = Fakes.builder(context, { width = 600, height = 480 }),
 		["hotstrings.engine.expander"] = {
 			palette_mappings = function()
 				return {
@@ -71,13 +59,7 @@ local function with_window(run)
 		application = { frontmostApplication = function()
 			return { activate = function() context.activated = context.activated + 1 end }
 		end },
-		webview = { windowMasks = { titled = 1, closable = 2, resizable = 8 }, usercontent = { new = function(name)
-			context.bridge = name
-			return { setCallback = function(self, callback)
-				if callback then context.callbacks[#context.callbacks + 1] = callback end
-				return self
-			end }
-		end } },
+		webview = Fakes.webview(context),
 	}, { __index = current_hs })
 	local saved, names = {}, { "hotstrings.ui.hotstring_palette" }
 	for name in pairs(stubs) do names[#names + 1] = name end

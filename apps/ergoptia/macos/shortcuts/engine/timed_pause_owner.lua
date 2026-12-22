@@ -16,31 +16,40 @@ local TimedPause = require("shortcuts.engine.timed_pause")
 
 local M = {}
 local LOG = "timed_pause"
-local _pause = nil
+local _pause, _script_control = nil, nil
 
---- Binds the timed pause to the driver's pause, once the menu follows it.
---- @param script_control table { is_paused, pause_all, resume_all }
+--- Names the driver's pause, which the first timed pause binds to: a menu that
+--- never pauses for a time loads no script control for it.
+--- @param script_control function () -> { is_paused, pause_all, resume_all }
 function M.install(script_control)
-	if type(script_control) ~= "table" then error("the timed pause needs the script control", 2) end
-	if _pause ~= nil then _pause.stop() end
+	if type(script_control) ~= "function" then error("the timed pause needs the script control", 2) end
+	_script_control = script_control
+end
+
+--- The driver's timed pause, built on first use.
+--- @return table
+local function controller()
+	if _pause ~= nil then return _pause end
+	if _script_control == nil then error("the timed pause is not installed", 3) end
+	local ScriptControl = _script_control()
 	local Scheduler = require("core.events.timer_scheduler")
 	_pause = TimedPause.new({
-		is_paused = script_control.is_paused,
-		pause = function() script_control.pause_all() end,
-		resume = function() script_control.resume_all() end,
+		is_paused = ScriptControl.is_paused,
+		pause = function() ScriptControl.pause_all() end,
+		resume = function() ScriptControl.resume_all() end,
 		schedule = Scheduler.after,
 		cancel = Scheduler.cancel,
 		on_resumed = function(minutes) Logger.success(LOG, "Timed pause of %d min over: resumed.", minutes) end,
 	})
+	return _pause
 end
 
 --- Pauses now and resumes after the given minutes.
 --- @param minutes number
 --- @return boolean started
 function M.start(minutes)
-	if _pause == nil then error("the timed pause is not installed", 2) end
 	Logger.start(LOG, "Pausing for %s min…", tostring(minutes))
-	local started = _pause.start(minutes)
+	local started = controller().start(minutes)
 	if started then Logger.success(LOG, "Paused for %d min.", minutes)
 	else Logger.warn(LOG, "The timed pause of %s min was refused.", tostring(minutes)) end
 	return started

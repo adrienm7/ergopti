@@ -37,6 +37,7 @@ local ManifestMenu = require("menu.engine.manifest_menu")
 local Paths       = require("core.fs.engine.paths")
 local KeyCatalog  = require("tap_hold.engine.key_catalog")
 local Defaults    = require("keyboard.engine.runtime.defaults")
+local DanceSlots  = require("tap_hold.ui.dance_slots")
 local CombinationLabels = require("tap_hold.engine.combination_labels")
 local LoneTap     = require("tap_hold.engine.lone_tap")
 local Manifest    = require("menu.engine.manifest_reader")
@@ -504,44 +505,6 @@ local function key_catalog()
 	return _key_catalog
 end
 
---- The tap-dance rows of a key: one per number of taps, then one per number of
---- taps before a hold, as many as the shared maximum allows.
---- @param karabiner table The karabiner module.
---- @param action_index table id → action def map.
---- @param update_menu function|nil Menu refresh callback.
---- @param key_id string Key id of tap_hold_keys.json.
---- @param key_label string Translated key name.
---- @return table rows
-local function dance_slot_rows(karabiner, action_index, update_menu, key_id, key_label)
-	local fields = Defaults.tap_dance_fields
-	local rows = {}
-	local function add(command, field, is_hold, taps)
-		local ok, current = pcall(karabiner.get_dance_slot, key_id, field)
-		if not ok then current = NONE_ACTION_ID end
-		local row = ManifestMenu.command_row("tap_hold_dance_slot_rows", command, {
-			[command] = function()
-				return open_slot_picker(karabiner, { slot = is_hold and "hold" or "tap", id = key_id, field = field,
-					presentation_id = is_hold and "tap_hold_hold_action" or "tap_hold_action",
-					suffix = key_label, getter = "get_dance_slot", setter = "set_dance_slot" }, update_menu)
-			end,
-		}, {
-			["tap_hold_dance_taps"] = function() return tostring(taps) end,
-			["tap_hold_dance_slot_caption"] = function()
-				return current == NONE_ACTION_ID and NONE_DISPLAY or short_action_label(action_index, current)
-			end,
-		})
-		-- A caption one locale breaks costs its row, never the key's tap and hold.
-		if row then
-			rows[#rows + 1] = row
-		else
-			Logger.error(LOG, "The tap-dance row '%s' of '%s' cannot be drawn.", field, key_id)
-		end
-	end
-	for count = 2, fields.max_count do add(ConfigKeys.COMMAND.TAP_HOLD_DANCE_TAP, fields.taps[count], false, count) end
-	for count = 2, fields.max_count do add(ConfigKeys.COMMAND.TAP_HOLD_DANCE_HOLD, fields.holds[count], true, count - 1) end
-	return rows
-end
-
 --- Builds a single tap / hold menu item for one key definition.
 --- @param karabiner   table    The karabiner module.
 --- @param action_index table   id → action def map.
@@ -561,11 +524,7 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 
 	local tap_slbl  = short_action_label(action_index, current_tap)
 	local hold_slbl = short_action_label(action_index, current_hold)
-	local is_active = (current_tap ~= "none" or current_hold ~= "none")
-	for _, field in ipairs(Defaults.tap_dance_fields.all) do
-		local ok_slot, slot = pcall(karabiner.get_dance_slot, kid, field)
-		if ok_slot and type(slot) == "string" and slot ~= "none" then is_active = true end
-	end
+	local is_active = DanceSlots.is_configured(karabiner, kid, current_tap, current_hold)
 
 	-- Per-key tap/hold threshold: the key's own override when it has one, otherwise
 	-- the global delay (no key ships a delay of its own), so no literal is
@@ -648,7 +607,11 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 		["tap_hold_key_dance_is_risky"] = function() return Defaults.tap_dance_risky_keys[kid] == true end,
 	}, {
 		["tap_hold_key_dance_slots"] = function()
-			return dance_slot_rows(karabiner, action_index, update_menu, kid, key_label)
+			return DanceSlots.rows(karabiner, kid, key_label, function(target)
+				return open_slot_picker(karabiner, target, update_menu)
+			end, function(action_id)
+				return action_id == NONE_ACTION_ID and NONE_DISPLAY or short_action_label(action_index, action_id)
+			end)
 		end,
 	})
 	if not key_submenu then return nil end

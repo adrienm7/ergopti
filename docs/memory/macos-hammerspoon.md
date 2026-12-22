@@ -1566,7 +1566,7 @@ Limit: a key whose rule stands before the dance (CapsWord, a running layer or
 key combination, a script chord) types before the pending tap. A click is no
 key-down for Karabiner: it does not run the pending tap early.
 
-Action: keep `tap_dances_first` last among the reorderings, and extend
+Action: keep `tap_dance_build.first` last among the reorderings, and extend
 `karabiner_model.lua` from the pinned source, never from what a test expects.
 
 ### project-karabiner-tap-decisions-are-only-visible-as-events
