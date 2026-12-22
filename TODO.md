@@ -657,9 +657,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `src/common/index` and `src/<os>/index`; generated files only in `_generated/`. Add the `npm run new:module`
       scaffold. Done 2026-12-18: the structure gate (`test-module-structure.cjs`: unknown module-root folders, src/ and
       tests/ shapes, no `core`, unknown root and packages/ folders, shrinking `legacy` list in `manifest/paths.json`),
-      `npm run new:module` and the root npm workspaces. Left: the purity, parity-reason use, cases-replay,
-      entry-point and `_generated/` gates, and requiring a `module.json` in every `packages/<group>/` child, now
-      that `keyviz` has one (63fd8216fa).
+      `npm run new:module` and the root npm workspaces. Done 2026-12-22: the content gate (`test-module-template.cjs`: pure `src/common/`,
+      parity in `module.json` matching the folders, an index file per code folder, generated files in `_generated/` only),
+      whose ledger `tools/test/module-template-ledger.json` lists what is left to fix, with a reason each, and only shrinks.
+      Left: emptying that ledger, the cases-replay gate, and requiring a `module.json` in every `packages/<group>/` child.
 - [ ] **Mutation testing per module at 100 %** (maintainer, 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit

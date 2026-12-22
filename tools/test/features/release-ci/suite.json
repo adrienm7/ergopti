@@ -405,7 +405,7 @@
 		},
 		{
 			"id": "mount-edits-gate",
-			"ordinal": 900,
+			"ordinal": 901,
 			"name": "a commit that edits a module mount without its package is refused, cherry-picks included",
 			"cmd": "node",
 			"args": ["tools/test/test-mount-edits-gate.cjs"],
@@ -413,11 +413,20 @@
 		},
 		{
 			"id": "move-to-package",
-			"ordinal": 901,
+			"ordinal": 902,
 			"name": "a prepared package move refuses what changed since it was prepared and mounts every old folder",
 			"cmd": "node",
 			"args": ["tools/test/test-move-to-package.cjs"],
 			"repro": "npm run test:move-to-package"
+		},
+		{
+			"id": "module-template",
+			"always": true,
+			"ordinal": 903,
+			"name": "module template: pure common code, true OS parity, an index per code folder, generated files in _generated/ only",
+			"cmd": "node",
+			"args": ["tools/test/test-module-template.cjs"],
+			"repro": "npm run test:module-template"
 		}
 	]
 }
