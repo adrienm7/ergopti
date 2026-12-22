@@ -184,18 +184,20 @@ var PLACES = (function () {
 		return true;
 	}
 
+	const STEPS = Object.freeze({
+		'altKey ArrowLeft': -1,
+		'metaKey [': -1,
+		'altKey ArrowRight': 1,
+		'metaKey ]': 1
+	});
+
 	/** Handles the browser's own Back and Forward chords. */
 	function onKey(event) {
 		if (document.querySelector('.overlay.on') || event.target.closest('input, textarea, select'))
 			return;
-		const plainAlt = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-		const plainCmd = event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
-		const step =
-			(plainAlt && event.key === 'ArrowLeft') || (plainCmd && event.key === '[')
-				? -1
-				: (plainAlt && event.key === 'ArrowRight') || (plainCmd && event.key === ']')
-					? 1
-					: 0;
+		// The modifiers held, and no other, then the key.
+		const held = ['ctrlKey', 'altKey', 'metaKey', 'shiftKey'].filter((name) => event[name]);
+		const step = STEPS[[...held, event.key].join(' ')];
 		if (!step) return;
 		event.preventDefault();
 		go(step);
