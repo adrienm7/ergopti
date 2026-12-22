@@ -52,6 +52,20 @@ assert.equal(
 assert.deepEqual(renames, [{ id: 'app', from: 'old/app', to: 'src/app' }]);
 assert.equal(fake.roots.app, 'old/app', 'the plan must not mutate its input');
 
+// A path recorded before two moves is followed through both of them.
+{
+	const twice = planMoves(next, [{ id: 'app.ui', to: 'pkg/ui' }]).next;
+	const formers = repoPaths.formerPaths(twice, repoPaths.resolveIds(twice));
+	assert.equal(repoPaths.currentPath('old/app/ui/page.js', formers), 'pkg/ui/page.js');
+	assert.equal(repoPaths.currentPath('old/app/main.js', formers), 'src/app/main.js');
+	assert.equal(repoPaths.currentPath('old/application/a.js', formers), 'old/application/a.js');
+	const back = [
+		{ old: 'a', now: 'b' },
+		{ old: 'b', now: 'a' }
+	];
+	assert.equal(repoPaths.currentPath('a/x', back), 'a/x', 'a place moved back ends the walk');
+}
+
 // A remote contract moves too: build-remote-mirrors.cjs keeps its frozen copy.
 assert.equal(
 	planMoves(fake, [{ id: 'data.reg', to: 'zz/registry' }]).next.anchors['data.reg'],
