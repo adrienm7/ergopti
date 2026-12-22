@@ -106,9 +106,9 @@
 	}
 
 	/* Two drawings, one per width; the chosen one takes the place of both. */
-	.layered :where(.narrow),
+	.layered :where(.on-narrow),
 	.layered[data-drawn] :where([data-layer]),
-	.layered[data-chosen] :where(figcaption .wide, figcaption .narrow) {
+	.layered[data-chosen] :where(figcaption .on-wide, figcaption .on-narrow) {
 		display: none;
 	}
 
@@ -177,11 +177,11 @@
 			margin-inline: calc(-1 * var(--gutter));
 		}
 
-		.layered :where(.narrow) {
+		.layered :where(.on-narrow) {
 			display: block;
 		}
 
-		.layered :where(.wide) {
+		.layered :where(.on-wide) {
 			display: none;
 		}
 
