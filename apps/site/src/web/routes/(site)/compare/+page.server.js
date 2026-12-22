@@ -1,6 +1,5 @@
 // apps/site/src/web/routes/(site)/compare/+page.server.js
 
-import facts from '../../../content/data/catalog/layouts_facts.json';
 import { catalogueEntries } from '#lib/server/catalogue.server.js';
 import { metricTable, ranking } from '#lib/server/data.server.js';
 import { pageHead } from '#lib/server/head.server.js';
@@ -40,6 +39,6 @@ export function load() {
 				)
 			};
 		}),
-		entries: catalogueEntries('layouts_facts', facts.layouts, facts.retrieved)
+		entries: catalogueEntries(['layout'])
 	};
 }
