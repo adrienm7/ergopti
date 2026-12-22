@@ -727,10 +727,20 @@ shared Lua modules to a package-specific name was dropped: the mount keeps
 `metrics.engine.*` resolving from the shared tree on every driver, worker
 and launcher, and the driver engines keep their own `<os>/metrics/` root, so
 a package-relative name is needed only once a later step removes the mount.
-Left for later steps: the metrics dashboards (they load the shared UI's
-theme, i18n and host bridge by relative path, so they move with the Lab),
-the shared metrics tests and corpora under `_shared/tests/`, and the core and
-settings helpers the engine requires (listed in its README).
+Each driver's engine and adapters joined it on 2026-12-22 behind mounts, once
+the metrics vault had landed, and so did the shared test tables of `metrics`,
+`ai` and `updater` (`tests/common/unit/`). Left for later steps: the metrics
+dashboards (they load the shared UI's theme, i18n and host bridge by relative
+path, so they move with the Lab), the shared metrics Lua tests and the
+`keystats` corpus under `_shared/tests/`, each driver's own tests, and the core
+and settings helpers the engine requires (listed in its README).
+
+Part 2 of the app, rehearsed on 2026-12-22: `move-folder.cjs` moves the four
+roots (`_shared` to `src/common`, each driver to `src/<os>`) in one plan, about
+11,600 pure renames in ten seconds. The shipped layout keeps the name
+`_shared`: the packers and the bundle manifests already map a source to a
+target, and installed Linux updaters probe `_shared/build_stamp.txt` in what
+they download. Only the checkout's resolvers learn the new folder.
 
 Drill readiness of the runtime modules (2026-12-19). The shared
 `hotstrings`, `ai`, `updater` and `i18n` folders have their own anchors and,
@@ -968,6 +978,15 @@ at the relative path the hosts resolve.
   header tests and the module names stay untouched.
 - Point the instructions that say where to edit (skills, READMEs, design
   notes) at the package: an edit made in a mount is overwritten.
+- Prepare a move as data and apply it with
+  `node tools/maintainer/move-to-package.cjs <prepared folder>` (2026-12-22):
+  it keeps the files byte-identical, declares the mounts, carries the ratchet
+  counts and the prose, regenerates and stages one commit. `git log --follow`
+  crosses that commit, so no separate rename commit is needed.
+- A branch born before the move edits the old path, now a copy, and Git reports
+  no conflict. `tools/lint/check-mount-edits.cjs` refuses such an edit in the
+  commit hook and over a pushed range, and
+  `tools/dev/coordinator/backport-mount-edits.cjs` carries it to the package.
 - A mount is removed when its consumers read the package directly: the site
   through an npm workspace import or a public-map entry, the app once
   `apps/<app>` assembles its tree at build time.
