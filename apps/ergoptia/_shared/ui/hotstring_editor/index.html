@@ -8,7 +8,7 @@
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=18" />
+		<link rel="stylesheet" href="style.css?v=19" />
 		<link rel="stylesheet" href="../hotstring_import/wizard.css" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
@@ -22,6 +22,27 @@
 		<main id="app" style="display: none">
 			<header id="hdr">
 				<h1 data-i18n="editor.hotstrings.page_title"></h1>
+				<!-- The hotstrings opened before (places.js). -->
+				<button
+					id="nav-back"
+					class="btn btn-sm btn-s"
+					type="button"
+					data-i18n-title="editor.hotstrings.nav_back"
+					aria-keyshortcuts="Alt+ArrowLeft Meta+["
+					disabled
+				>
+					←
+				</button>
+				<button
+					id="nav-forward"
+					class="btn btn-sm btn-s"
+					type="button"
+					data-i18n-title="editor.hotstrings.nav_forward"
+					aria-keyshortcuts="Alt+ArrowRight Meta+]"
+					disabled
+				>
+					→
+				</button>
 				<button id="compact-btn" class="btn btn-sm btn-s" onclick="toggleCompact()"></button>
 				<button
 					id="import-btn"
@@ -71,8 +92,16 @@
 					hidden
 				></button>
 				<p id="list-count" class="list-count" role="status"></p>
+				<!-- One chip per category, which narrows the list to it (places.js). -->
+				<ul id="category-chips" class="category-chips" hidden></ul>
 			</search>
 			<div id="content">
+				<!-- Replacements without a trigger yet, which no engine sees (editor_store.js). -->
+				<section id="drafts" class="drafts" aria-labelledby="drafts-title" hidden>
+					<h2 id="drafts-title"></h2>
+					<p class="hint" data-i18n="editor.hotstrings.drafts_hint"></p>
+					<ul id="drafts-list"></ul>
+				</section>
 				<!-- The sections in their order, which the user changes. -->
 				<ol id="secs-container"></ol>
 				<p
@@ -465,6 +494,10 @@
 						autocomplete="off"
 					/>
 				</p>
+				<details id="versions" class="versions" hidden>
+					<summary id="versions-title"></summary>
+					<ul id="versions-list"></ul>
+				</details>
 				<footer class="modal-foot">
 					<p class="foot-kbd" data-i18n="editor.hotstrings.kbd_help"></p>
 					<menu class="foot-btns">
@@ -473,6 +506,15 @@
 								class="btn btn-s"
 								onclick="closeModal('entry-modal')"
 								data-i18n="common.cancel"
+							></button>
+						</li>
+						<!-- Shown while the form has a text and no trigger. -->
+						<li id="save-draft-item" hidden>
+							<button
+								id="save-draft"
+								class="btn btn-s"
+								type="button"
+								data-i18n="editor.hotstrings.btn_save_draft"
 							></button>
 						</li>
 						<li>
@@ -593,8 +635,10 @@
 		<script src="list_keys.js?v=2"></script>
 		<script src="clipboard_prefill.js?v=1"></script>
 		<script src="library_export.js?v=1"></script>
+		<script src="editor_store.js?v=1"></script>
+		<script src="places.js?v=1"></script>
 		<script src="../edit_history.js"></script>
 		<script src="library_history.js?v=1"></script>
-		<script src="script.js?v=12"></script>
+		<script src="script.js?v=13"></script>
 	</body>
 </html>

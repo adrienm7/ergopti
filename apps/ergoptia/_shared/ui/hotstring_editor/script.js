@@ -1072,9 +1072,10 @@ function entryMatches(e) {
 }
 
 window.onSearch = function (v) {
-	searchQuery = (v || '').toLowerCase().trim();
+	// « #name » words narrow the list to a category; the rest is the text sought.
+	searchQuery = PLACES.takeCategories((v || '').toLowerCase().trim());
 	const clr = document.getElementById('search-clear');
-	if (clr) clr.style.display = searchQuery ? 'flex' : 'none';
+	if (clr) clr.style.display = (v || '').trim() ? 'flex' : 'none';
 	render(rowsToView());
 };
 
@@ -1093,7 +1094,7 @@ function rowsToView() {
 window.clearSearch = function () {
 	const inp = document.getElementById('search-input');
 	if (inp) inp.value = '';
-	searchQuery = '';
+	searchQuery = PLACES.takeCategories('');
 	const clr = document.getElementById('search-clear');
 	if (clr) clr.style.display = 'none';
 	render(rowsToView());
@@ -1172,8 +1173,12 @@ function render(first = Infinity) {
 	const empty = document.getElementById('empty');
 	const noRes = document.getElementById('no-results');
 	TRIGGER_INSIGHT.refresh();
+	PLACES.drawChips();
+	PLACES.refresh();
 	// The conflicts filter narrows the list as a search does.
 	const searching = searchQuery.length > 0 || TRIGGER_INSIGHT.filtering();
+	// A category shows whole, and like a search it hides the order of the rest.
+	const narrowed = searching || PLACES.narrowed();
 	const drawing = ++lastDrawing;
 
 	empty.style.display = 'none';
@@ -1200,15 +1205,16 @@ function render(first = Infinity) {
 		allEntries.forEach((e, ei) => {
 			if (entryMatches(e)) idx.push(ei);
 		});
-		shownRows += idx.length;
 		totalRows += allEntries.length;
+		if (!PLACES.admits(s)) return;
+		shownRows += idx.length;
 		// While searching, drop sections that have no matching entry entirely.
 		if (searching && idx.length === 0) return;
 		shownSections++;
 
 		const cnt = allEntries.length;
 		// Force-expand while searching so matches are always visible.
-		const exp = searching ? true : isSectionExpanded(s);
+		const exp = narrowed ? true : isSectionExpanded(s);
 
 		// Buttons, not clickable spans: the keyboard folds, edits, deletes and
 		// moves a section as the mouse does (WCAG 2.1.1), and the fold says its
@@ -1218,7 +1224,7 @@ function render(first = Infinity) {
 		html += `<li class="sec-card" id="sc-${si}"><header class="sec-head${open}">`;
 		// Reordering is meaningless on a filtered view, so hide the handle. It
 		// drags with the mouse and moves with the Up and Down arrows.
-		if (!searching) {
+		if (!narrowed) {
 			const move = _t('editor.hotstrings.move_section').replace('{name}', s.description || s.name);
 			html += `<button type="button" class="drag-handle" id="dh-${si}" title="${_t('editor.hotstrings.drag_handle_title') || 'Drag'}" aria-label="${escapeHtml(move)}" aria-keyshortcuts="ArrowUp ArrowDown">☰</button>`;
 		}
@@ -1256,7 +1262,7 @@ function render(first = Infinity) {
 	});
 
 	TRIGGER_INSIGHT.afterRender(shownRows, totalRows);
-	if (searching && shownSections === 0) {
+	if (narrowed && shownSections === 0) {
 		cont.innerHTML = '';
 		if (noRes) noRes.style.display = 'block';
 		return;
@@ -1267,7 +1273,7 @@ function render(first = Infinity) {
 
 	// Drag-to-reorder is only wired in the unfiltered view (handles aren't rendered
 	// while searching, and reordering a partial list would corrupt section order).
-	if (searching) return;
+	if (narrowed) return;
 	D.sections.forEach((_, si) => {
 		const handle = document.getElementById('dh-' + si);
 		const card = document.getElementById('sc-' + si);
@@ -1503,6 +1509,7 @@ function resetEntryForm() {
 	TRIGGER_INSIGHT.showVerdict();
 	TEST_ZONE.reset();
 	CLIPBOARD_PREFILL.reset();
+	EDITOR_STORE.formOpened();
 }
 
 /**
@@ -1519,21 +1526,20 @@ function showAddEntry(si, fromClipboard = true) {
 		_t('editor.hotstrings.add_entry_title') || 'New hotstring — Section « %s »'
 	).replace('%s', secName);
 	resetEntryForm();
+	EDITOR_STORE.showVersions(null);
+	EDITOR_STORE.formOpened();
 	openModal('entry-modal');
 	if (fromClipboard) CLIPBOARD_PREFILL.request();
 	setTimeout(() => document.getElementById('e-trig').focus(), FOCUS_DELAY_MS);
 }
 
-function showEditEntry(si, ei, focusField) {
-	initTemplatePanel();
-	edEntry = { si: si, ei: ei };
-	const e = D.sections[si].entries[ei];
-	const secName = D.sections[si].description || D.sections[si].name;
-	document.getElementById('entry-modal-title').textContent = (
-		_t('editor.hotstrings.edit_entry_title') || 'Edit hotstring — Section « %s »'
-	).replace('%s', secName);
-
-	setTrigContent(document.getElementById('e-trig'), e.trigger || '');
+/**
+ * Puts an entry in the form.
+ * @param {Object} e - The entry, a draft or an earlier version.
+ * @param {{trigger: boolean}} options - False keeps the trigger the form has.
+ */
+function fillEntryForm(e, options) {
+	if (options.trigger) setTrigContent(document.getElementById('e-trig'), e.trigger || '');
 	document.getElementById('cb-template').checked = e.template === true;
 	setEditorContent(document.getElementById('e-out'), e.output || '', e.template === true);
 
@@ -1554,7 +1560,49 @@ function showEditEntry(si, ei, focusField) {
 	refreshTemplateState();
 	TRIGGER_INSIGHT.showVerdict();
 	TEST_ZONE.reset();
+}
+
+/**
+ * Reads the entry the form describes.
+ * @returns {Object} The entry, without a row identity.
+ */
+function readEntryForm() {
+	const entry = {
+		trigger: serializeTrigEditor(document.getElementById('e-trig')),
+		output: serializeEditor(document.getElementById('e-out'), isTemplateMode()),
+		is_word: document.getElementById('cb-word').checked,
+		auto_expand: document.getElementById('cb-auto').checked,
+		is_case_sensitive: document.getElementById('cb-case').checked,
+		final_result: document.getElementById('cb-final').checked,
+		// The box is the user's "case-sensitive": an exact match, not only a
+		// replacement kept as written. Field report of 2026-10-30: a checked
+		// personal "sru" -> "SRU" still fired on a typed "SRU".
+		is_case_sensitive_strict: document.getElementById('cb-case').checked
+	};
+	if (isTemplateMode()) entry.template = true;
+	if (!document.getElementById('cb-enabled').checked) entry.enabled = false;
+	// Optional collision-priority override; omitted when the field is blank
+	// so the entry inherits the personal source default.
+	const prio = parsePrio(document.getElementById('e-prio').value);
+	if (prio !== null) entry.priority = prio;
+	applyActionFields(entry);
+	return entry;
+}
+
+function showEditEntry(si, ei, focusField) {
+	initTemplatePanel();
+	edEntry = { si: si, ei: ei };
+	const e = D.sections[si].entries[ei];
+	const secName = D.sections[si].description || D.sections[si].name;
+	document.getElementById('entry-modal-title').textContent = (
+		_t('editor.hotstrings.edit_entry_title') || 'Edit hotstring — Section « %s »'
+	).replace('%s', secName);
+
+	fillEntryForm(e, { trigger: true });
 	CLIPBOARD_PREFILL.reset();
+	EDITOR_STORE.showVersions(e.trigger);
+	EDITOR_STORE.formOpened();
+	PLACES.visit(si, ei);
 	openModal('entry-modal');
 
 	setTimeout(() => {
@@ -1655,20 +1703,8 @@ function saveEntry(andNew) {
 	// `how` resolves a conflict: { off: true } saves this entry turned off,
 	// { other } turns that other entry off.
 	const executeSave = (how = {}) => {
-		const entry = {
-			trigger: trig,
-			output: out,
-			is_word: document.getElementById('cb-word').checked,
-			auto_expand: document.getElementById('cb-auto').checked,
-			is_case_sensitive: document.getElementById('cb-case').checked,
-			final_result: document.getElementById('cb-final').checked,
-			// The box is the user's "case-sensitive": an exact match, not only a
-			// replacement kept as written. Field report of 2026-10-30: a checked
-			// personal "sru" -> "SRU" still fired on a typed "SRU".
-			is_case_sensitive_strict: document.getElementById('cb-case').checked
-		};
-		if (asTemplate) entry.template = true;
-		if (!enabled || how.off) entry.enabled = false;
+		const entry = readEntryForm();
+		if (how.off) entry.enabled = false;
 		if (how.other) how.other.enabled = false;
 		if (rowIdentityMode) {
 			entry.origin_id =
@@ -1676,13 +1712,9 @@ function saveEntry(andNew) {
 					? 'new:' + ++nextNewRowId
 					: D.sections[edEntry.si].entries[edEntry.ei].origin_id;
 		}
-		// Optional collision-priority override; omitted when the field is blank
-		// so the entry inherits the personal source default.
-		const prio = parsePrio(document.getElementById('e-prio').value);
-		if (prio !== null) entry.priority = prio;
-		applyActionFields(entry);
 
 		const si = edEntry.si;
+		const formerTrigger = edEntry.ei === null ? null : D.sections[si].entries[edEntry.ei].trigger;
 		if (edEntry.ei === null) {
 			D.sections[si].entries.push(entry);
 			// Sections start collapsed; open this one so the new row is visible
@@ -1693,6 +1725,8 @@ function saveEntry(andNew) {
 		D.sections[si].entries.sort(compareTriggers);
 
 		persist();
+		if (formerTrigger !== null) EDITOR_STORE.renamed(formerTrigger, trig);
+		EDITOR_STORE.formSaved();
 
 		if (andNew) {
 			edEntry = { si: si, ei: null };
@@ -1884,6 +1918,7 @@ function persist() {
 	toLua('save', payload);
 	render();
 	LIBRARY_HISTORY.record();
+	EDITOR_STORE.record();
 
 	showSavedNotice();
 }
@@ -1952,6 +1987,8 @@ window.initData = function (d) {
 	document.getElementById('app').style.display = 'flex';
 	render();
 	LIBRARY_HISTORY.start();
+	EDITOR_STORE.start();
+	EDITOR_STORE.load();
 
 	// The tray's « Importer depuis une autre application… » opens the editor here.
 	if (openMode === 'import') HotstringImportWizard.open();
@@ -2882,6 +2919,8 @@ document.addEventListener('DOMContentLoaded', function () {
 	LIST_KEYS.wire();
 	CLIPBOARD_PREFILL.wire();
 	LIBRARY_EXPORT.wire();
+	EDITOR_STORE.wire();
+	PLACES.wire();
 	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });

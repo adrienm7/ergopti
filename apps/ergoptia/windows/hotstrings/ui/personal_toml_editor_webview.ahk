@@ -264,8 +264,8 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 
 ; Receives messages from the page. The frontend JSON-encodes every payload for
 ; the WebView2 channel, so each message is an object {action, data}. Handled
-; actions: save, save_pref, new_clipboard, export_file, window_focus,
-; metrics.backup_now, close.
+; actions: save, save_pref, new_clipboard, export_file, store_read,
+; store_write, window_focus, metrics.backup_now, close.
 _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	if !_HsEdWeb_SessionCurrent(SessionEpoch)
 		return
@@ -298,6 +298,10 @@ _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_NewClipboard, Data), -1)
 	} else if (Action == "export_file") {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_ExportFile, Data), -1)
+	} else if (Action == "store_read") {
+		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_StoreRead), -1)
+	} else if (Action == "store_write") {
+		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_StoreWrite, Data), -1)
 	} else if (Action == "window_focus") {
 		; Set at once, not deferred: the next key typed in the trigger field must
 		; already reach it raw. It only flips a claim, no COM or file work.
@@ -605,6 +609,41 @@ _HsEdWeb_ExportFileJs(Data, PickFn) {
 	}
 	try LoggerSuccess("HsEditor", "Hotstrings exported ({1} character(s)).", StrLen(Content))
 	return "window.exportResult({ok:true,path:" . _HsEdWeb_JsStr(Path) . "})"
+}
+
+; The editor's own file (drafts, earlier versions), beside the personal
+; hotstrings it belongs to. One text the page writes whole; no engine loads it.
+_HsEdWeb_StorePath() {
+	return RegExReplace(PersonalTomlPath(), "i)\.toml$", "") . ".editor.json"
+}
+
+_HsEdWeb_StoreRead() {
+	_HsEdWeb_Eval(_HsEdWeb_StoreReadJs(_HsEdWeb_StorePath()))
+}
+
+; A file that cannot be read is said so, never taken for an empty one.
+_HsEdWeb_StoreReadJs(Path) {
+	Source := FSReadWithStatus(Path)
+	if Source["status"] == FS_STATUS_ERROR {
+		try LoggerError("HsEditor", "The editor's drafts and versions could not be read.")
+		return 'window.editorStore({ok:false,reason:"unreadable"})'
+	}
+	return "window.editorStore({ok:true,content:" . _HsEdWeb_JsStr(Source["content"]) . "})"
+}
+
+_HsEdWeb_StoreWrite(Data, Path := "") {
+	Content := (Data is Map) ? Data.Get("content", "") : ""
+	if !(Content is String) || Content == "" {
+		try LoggerWarn("HsEditor", "A write of the editor's drafts and versions without its text was refused.")
+		return false
+	}
+	if Path == ""
+		Path := _HsEdWeb_StorePath()
+	; Staged beside the file, then moved over it: a crash leaves one whole text.
+	if FSWriteIfUnchanged(Path, Content, FSReadWithStatus(Path))["committed"]
+		return true
+	try LoggerError("HsEditor", "The editor's drafts and versions could not be written.")
+	return false
 }
 
 ; S16 asks before overwriting.

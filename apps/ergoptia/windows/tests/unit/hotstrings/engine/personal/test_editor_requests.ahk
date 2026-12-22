@@ -57,3 +57,23 @@ _HER_Export() {
 		"write_failed")
 }
 Test("personal editor: an export is written where the user chose, or says why not (editor-requests)", _HER_Export)
+
+_HER_Store() {
+	AssertTrue(RegExMatch(_HsEdWeb_StorePath(), "\.editor\.json$"), "no engine loads a JSON file beside the TOML")
+	Path := A_Temp . "\hotstring_store_" . A_ScriptHwnd . "_" . A_TickCount . ".json"
+	try {
+		AssertEqual('window.editorStore({ok:true,content:""})', _HsEdWeb_StoreReadJs(Path), "a file that does not exist yet")
+		Text := '{"é": "★"}`n'
+		AssertTrue(_HsEdWeb_StoreWrite(Map("content", Text), Path))
+		AssertTrue(_HsEdWeb_StoreWrite(Map("content", Text . Text), Path), "a second write replaces the first")
+		AssertEqual("window.editorStore({ok:true,content:" . JsonStringLiteral(Text . Text) . "})", _HsEdWeb_StoreReadJs(Path))
+		AssertFalse(_HsEdWeb_StoreWrite(Map("content", ""), Path), "an empty text never replaces the file")
+		AssertFalse(_HsEdWeb_StoreWrite(Map(), Path))
+		AssertEqual(Text . Text, FileRead(Path, "UTF-8"))
+	} finally {
+		if FileExist(Path)
+			FileDelete(Path)
+	}
+	AssertContains(_HsEdWeb_StoreReadJs(A_Temp), "unreadable", "a path that cannot be read is not an empty file")
+}
+Test("personal editor: drafts and versions live in their own file (editor-requests)", _HER_Store)
