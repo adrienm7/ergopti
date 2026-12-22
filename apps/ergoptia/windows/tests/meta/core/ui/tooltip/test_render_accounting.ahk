@@ -65,7 +65,8 @@ _TRA_EveryResolveExitIsCounted() {
 
 	Returns := _TRA_Count(Combined, "return ")
 	Counted := _TRA_Count(Combined, "_TooltipCountResolveExit(")
-	Assert(Returns >= 6,
+	; The answered UIA probe is one exit: its table names the stage of each source.
+	Assert(Returns >= 5,
 		"the resident resolver plus isolated UIA sub-cascade must still expose every measured position exit (found " . Returns . " exit(s))")
 	Assert(Counted == Returns,
 		"tooltip position resolution has " . Returns . " exit(s) but only " . Counted . " of them record which stage answered. An uncounted exit does not break anything visible — it just makes the distribution in the log quietly wrong, which is how the previous cache-TTL defect stayed invisible until someone reasoned it out from the constants")
@@ -76,7 +77,18 @@ _TRA_EveryResolveExitIsCounted() {
 	Pos := 1
 	while (Pos := RegExMatch(Combined, "_TooltipCountResolveExit\(" . Chr(0x22) . "([a-z_]+)" . Chr(0x22), &M, Pos + 1))
 		Stages[M[1]] := true
-	Assert(Stages.Count == Counted,
+	Table := ""
+	Assert(RegExMatch(UiaBody, "s)static Exits := Map\((.*?)\)", &Table) > 0
+		&& InStr(UiaBody, "Exits[Anchor.Source]") > 0,
+		"the UIA exit must name the stage of the source that answered")
+	Sources := StrSplit(RegExReplace(Table[1], "[\s" . Chr(0x22) . "]"), ",")
+	UiaStages := Map()
+	for Index, Name in Sources
+		if Mod(Index, 2) == 0
+			UiaStages[Name] := true
+	Assert(Sources.Length >= 10 && UiaStages.Count == Sources.Length // 2,
+		"two UIA sources share a stage name, so the log cannot tell which one answered")
+	Assert(Stages.Count + 1 == Counted,
 		"each _TooltipResolvePosition exit must report a DISTINCT stage name (" . Stages.Count . " distinct name(s) for " . Counted . " exit(s)) — two exits sharing a label are indistinguishable in the log, which is the state this test exists to end")
 }
 

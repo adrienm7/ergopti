@@ -103,8 +103,7 @@ _HSP_CategoryLabel(Category) {
  * @returns {Map} { text? } or { concealed: true }.
  */
 HSP_ClipboardPreview() {
-	SecretFormat := DllCall("RegisterClipboardFormat", "Str", CB_TRANSIENT_FORMAT_NAMES[1], "UInt")
-	if SecretFormat && DllCall("IsClipboardFormatAvailable", "UInt", SecretFormat)
+	if CB_HoldsConcealedItem()
 		return Map("concealed", true)
 	Text := CB_Read()
 	return Text == "" ? Map() : Map("text", Text)
@@ -271,7 +270,7 @@ HotstringPalette_Open(Query := "", OpenFn := 0) {
 	if !HasMethod(OpenFn, "Call")
 		OpenFn := (Opts) => WebViewHost.TryOpen("hotstring_palette", Opts)
 	; The window the user typed in, retained before the palette takes the focus.
-	Previous := WinExist("A")
+	Previous := WIGetForegroundHwnd()
 	Ports := Map(
 		"entries", () => HSP_BuildCatalogue(HSE_RegistryByGroup, HSE_DisabledGroups),
 		"insert", (Record) => _HSP_InsertLater(Previous, Record),
@@ -313,22 +312,22 @@ HotstringPalette_Deliver(Host, Session, Message) {
 ; Types one hotstring into the window the palette was opened from, once it is
 ; active again: the palette has closed by then.
 _HSP_InsertLater(Previous, Record) {
-	if !Previous || !WinExist("ahk_id " . Previous) {
+	if !Previous || !WMHandleExists(Previous) {
 		LoggerWarn("HotstringPalette", "Insertion refused: the window the palette was opened from is gone.")
 		return false
 	}
-	SetTimer(_HSP_Insert.Bind(Previous, Record), -TimingsGet("ui", "hotstring_palette_insert_delay_ms"))
+	TimerSetCallback(_HSP_Insert.Bind(Previous, Record), -TimingsGet("ui", "hotstring_palette_insert_delay_ms"))
 	return true
 }
 
 ; Activates the window the user came from, then types the hotstring there.
 _HSP_Insert(Previous, Record) {
-	if !WinExist("ahk_id " . Previous) {
+	if !WMHandleExists(Previous) {
 		LoggerWarn("HotstringPalette", "The window the palette was opened from closed before the insertion.")
 		return
 	}
-	WinActivate("ahk_id " . Previous)
-	if !WinWaitActive("ahk_id " . Previous, , TimingsGet("ui", "hotstring_palette_insert_delay_ms") / 1000) {
+	WMActivate(Previous)
+	if !WMWaitActive(Previous, TimingsGet("ui", "hotstring_palette_insert_delay_ms") / 1000) {
 		LoggerWarn("HotstringPalette", "The window the palette was opened from did not come back: nothing typed.")
 		return
 	}

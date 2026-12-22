@@ -1779,7 +1779,7 @@ if _DriverStartupSmokeDir == ""
 SetTimer(ConfigUnusedKeysOffer.Bind(ConfigurationFile), -MENU_BUILD_DEFER_MS)
 ; The setup wizard's last answer: the import dialog it asked for before the
 ; Reload that applied its answers.
-SetTimer(OnboardingImportRequest_OpenPending.Bind(OpenPersonalEditorImport), -MENU_BUILD_DEFER_MS)
+TimerSetCallback(OnboardingImportRequest_OpenPending.Bind(OpenPersonalEditorImport), -MENU_BUILD_DEFER_MS)
 ; A configuration folder behind the network delays keystrokes; say so once.
 ConfigVolumeWarnIfRemote(_ConfigDir)
 if _LangMenuBuildPending

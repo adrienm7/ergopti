@@ -155,7 +155,7 @@ _TCF_FedPositionHasNoAge(Posts) {
 	UIASW_FollowCaret((Push) => true, 16)
 	Hwnd := A_ScriptHwnd
 	DetectHiddenWindows(true)
-	Origin := _TooltipWindowOrigin(Hwnd)
+	Origin := TooltipRWindowOrigin(Hwnd)
 	Assert(Origin != "", "the script window has a readable place")
 	Fed := Map("feed", UIASW_CaretFeed(), "origin", Origin)
 	Assert(_TooltipPositionLifetime(Fed, Hwnd, 600) > 86400000,

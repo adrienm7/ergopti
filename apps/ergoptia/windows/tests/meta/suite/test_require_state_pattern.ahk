@@ -93,7 +93,16 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 	; projection, keyed by the keystats folder stamp. It starts empty at its
 	; declaration and the editor window fills it after a complete worker read;
 	; an empty cache only means the next read starts a worker.
-	"layouts/ui/layout_manager/editor_window.ahk", true
+	"layouts/ui/layout_manager/editor_window.ahk", true,
+	; _HSP_History — the past searches the palette's up arrow recalls, for the
+	; driver's life. It starts empty at its declaration and only the palette's own
+	; session fills it; an empty list only means there is nothing to recall.
+	"hotstrings/ui/hotstring_palette.ahk", true,
+	; _TimedPauseTimer, _TimedPauseOwned, _TimedPauseMinutes — the running timed
+	; pause. All three start empty at their declaration, TimedPause_Start sets
+	; them and TimedPause_Changed or the timer's end clears them; empty means no
+	; timed pause runs, which every reader accepts.
+	"shortcuts/engine/timed_pause.ahk", true
 )
 
 ; Captured 2026-07-21 after excluding UPPER_SNAKE constants from the state

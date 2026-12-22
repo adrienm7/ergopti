@@ -79,21 +79,14 @@ _TooltipReadPositionReceipt(Hwnd, MonitorFn?, WorkAreaFn?, DpiFn?) {
 ; @returns {Array} { Physical, Driver }; empty on a Windows before 10 1607, or
 ;   when the monitors changed between the two reads: one space is then assumed.
 _TooltipMonitorSpaces() {
-	static DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE := -3
 	PreviousCritical := Critical("On")
 	try {
 		Driver := _TooltipMonitorRects()
-		PreviousContext := 0
-		try PreviousContext := DllCall("User32\SetThreadDpiAwarenessContext",
-			"Ptr", DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE, "Ptr")
-		if !PreviousContext
-			return []
-		try Physical := _TooltipMonitorRects()
-		finally DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", PreviousContext, "Ptr")
+		Physical := TooltipRReadPhysical(_TooltipMonitorRects)
 	} finally {
 		Critical(PreviousCritical)
 	}
-	if (Physical.Length != Driver.Length)
+	if !IsObject(Physical) || Physical.Length != Driver.Length
 		return []
 	Spaces := []
 	for Index, Rect in Physical
@@ -120,19 +113,9 @@ _TooltipMonitorRects() {
 _TooltipPositionLifetime(Cache, Hwnd, SampleMs) {
 	static NEVER_STALE := 0x7FFFFFFF
 	if !IsObject(Cache) || Cache.Get("feed", "") == "" || Cache["feed"] !== UIASW_CaretFeed()
-			|| Cache["origin"] == "" || Cache["origin"] !== _TooltipWindowOrigin(Hwnd)
+			|| Cache["origin"] == "" || Cache["origin"] !== TooltipRWindowOrigin(Hwnd)
 		return SampleMs
 	return NEVER_STALE
-}
-
-; The place and size of a window as one comparable text, "" when unreadable: a
-; window that moves takes its caret along without a caret event.
-_TooltipWindowOrigin(Hwnd) {
-	try {
-		WinGetPos(&X, &Y, &W, &H, "ahk_id " . Hwnd)
-		return X . "," . Y . "," . W . "," . H
-	}
-	return ""
 }
 
 _TooltipPositionReceiptsEqual(Left, Right) {

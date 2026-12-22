@@ -43,7 +43,7 @@ _TooltipOnCaretPush(Push, FocusFn := _TooltipFocusNow) {
 		"Control", Push["Control"],
 		"Environment", _TooltipReadPositionReceipt(Push["Hwnd"]),
 		"Feed", UIASW_CaretFeed(),
-		"Origin", _TooltipWindowOrigin(Push["Hwnd"])))
+		"Origin", TooltipRWindowOrigin(Push["Hwnd"])))
 	_TooltipReleaseWaitingPreview()
 	Moved := _TooltipFollowTo(Anchor)
 	HotPath_LogIfSlow("Tooltip.CaretFollow", Started, "")

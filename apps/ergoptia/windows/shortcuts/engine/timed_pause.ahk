@@ -31,7 +31,7 @@ global _TimedPauseMinutes := 0
  * @param {Integer} Minutes A whole number of minutes within the bounds.
  * @param {Func} ToggleFn Test seam: the suspend toggle, ToggleSuspend by default.
  * @param {Func} SuspendedFn Test seam: () => whether the driver is suspended.
- * @param {Func} ScheduleFn Test seam: (Fn, Ms) => void, SetTimer by default.
+ * @param {Func} ScheduleFn Test seam: (Fn, Ms) => void, TimerSetCallback by default.
  * @returns {Boolean} Whether the timed pause started.
  */
 TimedPause_Start(Minutes, ToggleFn := 0, SuspendedFn := 0, ScheduleFn := 0) {
@@ -42,7 +42,7 @@ TimedPause_Start(Minutes, ToggleFn := 0, SuspendedFn := 0, ScheduleFn := 0) {
 	}
 	ToggleFn := HasMethod(ToggleFn, "Call") ? ToggleFn : ToggleSuspend
 	SuspendedFn := HasMethod(SuspendedFn, "Call") ? SuspendedFn : () => A_IsSuspended
-	ScheduleFn := HasMethod(ScheduleFn, "Call") ? ScheduleFn : (Fn, Ms) => SetTimer(Fn, Ms)
+	ScheduleFn := HasMethod(ScheduleFn, "Call") ? ScheduleFn : TimerSetCallback
 	LoggerInfo("TimedPause", "Pausing for {1} min…", Minutes)
 	TimedPause_Stop(ScheduleFn)
 	Timer := _TimedPause_Fire.Bind(Minutes, ToggleFn, SuspendedFn)
@@ -81,7 +81,7 @@ TimedPause_Changed(Suspended, ScheduleFn := 0) {
 TimedPause_Stop(ScheduleFn := 0) {
 	global _TimedPauseTimer, _TimedPauseOwned
 	if IsObject(_TimedPauseTimer) {
-		ScheduleFn := HasMethod(ScheduleFn, "Call") ? ScheduleFn : (Fn, Ms) => SetTimer(Fn, Ms)
+		ScheduleFn := HasMethod(ScheduleFn, "Call") ? ScheduleFn : TimerSetCallback
 		ScheduleFn.Call(_TimedPauseTimer, 0)
 	}
 	_TimedPauseTimer := 0
