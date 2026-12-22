@@ -77,12 +77,18 @@ local function with_writer_spy(module_name, invoke)
 	if module_name == "hotstrings.ui.hotstring_editor.bridge" then
 		package.loaded["core.ui.ui.webview_manager"] = { current_epoch = function() return 73 end, eval_js = function() return true end }
 	end
+	local loaded_before = {}
+	for name in pairs(package.loaded) do loaded_before[name] = true end
 	package.loaded["core.text.engine.toml_codec.writer"] = fake
 	local ok, err = pcall(function()
 		local handler = helpers.load_module(module_name)
 		invoke(handler)
 	end)
-	-- Restore the real cache before asserting so a failure cannot leak the fake.
+	-- Restore the real cache before asserting so a failure cannot leak the fake. A
+	-- module first loaded here holds the fake writer: the next suite loads its own.
+	for name in pairs(package.loaded) do
+		if not loaded_before[name] then package.loaded[name] = nil end
+	end
 	package.loaded["core.text.engine.toml_codec.writer"] = saved
 	package.loaded["core.ui.ui.webview_manager"] = previous_manager
 	if not ok then error(err, 0) end

@@ -31,8 +31,8 @@ checkEditor('export', async ({ openEditor, label }) => {
 		[['signatures', ['sig★', 'adr★']]],
 		`${label}: the section is written whole`
 	);
-	await page.evaluate(() => window.exportResult({ ok: true, path: '/home/ada/$&.json' }));
-	assert.equal(await note.textContent(), 'Exported to /home/ada/$&.json.');
+	await page.evaluate(() => window.exportResult({ ok: true, path: '/media/ada/$&.json' }));
+	assert.equal(await note.textContent(), 'Exported to /media/ada/$&.json.');
 	await page.evaluate(() => window.exportResult({ ok: false, reason: 'cancelled' }));
 	assert.ok(await note.isHidden(), `${label}: a cancelled dialog says nothing`);
 	await page.evaluate(() => window.exportResult({ ok: false, reason: 'save_failed' }));

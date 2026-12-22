@@ -73,7 +73,7 @@ end
 local function after_close(owner, fn)
 	local delay = require("core.timing.engine.timings").ms("ui", "hotstring_palette_insert_delay_ms") / 1000
 	local front = RunningApplication.frontmost()
-	if owner.frontmost and (not front or front:pid() == hs.processInfo.processID) then
+	if owner.frontmost and (not front or RunningApplication.is_current(front)) then
 		pcall(owner.frontmost.activate, owner.frontmost)
 	end
 	require("core.events.timer_scheduler").after(delay, fn)

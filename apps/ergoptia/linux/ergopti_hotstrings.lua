@@ -4325,7 +4325,7 @@ local function main()
 	privacy_owners.finish_startup()
 	if not privacy_owners.startup_checkpoint() then return end
 	if event_loop.run ~= privacy_owners.startup.await_retirement then error("Startup event-loop ownership changed", 0) end
-	event_loop.defer(require("shortcuts.engine.keyboard_shortcuts").load_ahead)
+	event_loop.defer(function() require("shortcuts.engine.keyboard_shortcuts").load_ahead() end)
 	-- The first preview's fonts and window, before the user is in a word.
 	if tooltip_preview then
 		event_loop.defer(function() RuntimeGuard.call("preview prewarm", tooltip_preview.prewarm) end)
@@ -4336,7 +4336,7 @@ local function main()
 		end)
 	end)
 	-- Typography reads its rules after « ready », only when its switch is on.
-	event_loop.defer(require("hotstrings.engine.dynamic.typography.typography_settings").start_or_report)
+	event_loop.defer(function() require("hotstrings.engine.dynamic.typography.typography_settings").start_or_report() end)
 	-- The dictionary layer starts after « ready » and reads its dictionaries on a
 	-- later turn of its own, only when a switch is on: the boot never waits for
 	-- them ({ergoptia.docs}/design/dictionary-autocorrect.md). A refusal leaves it off.

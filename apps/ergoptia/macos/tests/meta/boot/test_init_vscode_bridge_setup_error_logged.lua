@@ -32,13 +32,23 @@ local function startup_slice(available)
 		ExtensionPacks = { catalogue = function() return {} end },
 		menu = { start = function() facts.menu_calls = facts.menu_calls + 1; return available and {} or nil end },
 		package = { loaded = {} },
-		-- The slice registers the remap capability probe before menu.start; any
-		-- other require is the retired bridge and must never happen.
+		-- The slice registers the remap capability probe and the editor's shortcut
+		-- before menu.start; any other require is the retired bridge and must never
+		-- happen.
 		require = function(name)
 			if name == "tap_hold.ui.tap_holds_status" then
 				return { register_capability = function(facade)
 					helpers.assert_eq(facade, "owned-remap-facade")
 					facts.capability_calls = facts.capability_calls + 1
+				end }
+			end
+			if name == "hotstrings.ui.hotstring_editor.opening" then
+				return { open_from_shortcut = "owned-editor-shortcut" }
+			end
+			if name == "core.ui.ui.window_toggle" then
+				return { set_shortcut = function(page, shortcut)
+					helpers.assert_eq(page, "hotstring_editor")
+					helpers.assert_eq(shortcut, "owned-editor-shortcut")
 				end }
 			end
 			helpers.assert_eq(name, "core.network.engine.vscode_bridge")
