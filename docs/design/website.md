@@ -16,6 +16,13 @@ the stylesheet reads with `:has()`. A tool that needs a script loads it on its
 own page. The cost: the theme choice holds for the open page only, since
 nothing can remember it without a script.
 
+### Search in the browser
+
+`npm run build` ends with Pagefind, which indexes the main content of the new
+pages. The search page has the only script of the group; it loads the index at
+the first search and shows the results as a plain list. No server and no
+third-party service sees a query.
+
 ### Colours solved from two hues
 
 `lib/design/tokens.json` gives a surface a lightness and a text a contrast
@@ -45,16 +52,16 @@ page names what it wants, and the build stops when the data no longer has it.
 
 ## Acceptance criteria
 
-| Criterion                                           | Checked by                                                                     |
-| --------------------------------------------------- | ------------------------------------------------------------------------------ |
-| AAA contrast in both themes, for any hue            | `test:site-design`                                                             |
-| No px, `!important`, typed colour or unlayered rule | `test:site-design`                                                             |
-| No script on a page of the `(site)` group           | `test:site-design`                                                             |
-| No typed release status                             | `test:site-design`                                                             |
-| Every generic element has a reason                  | `test:site-semantic-html`                                                      |
-| Every page is in the accessibility scan             | `test:site-accessibility-ratchet`                                              |
-| No broken internal link                             | the build itself                                                               |
-| Posts dated from the full history                   | `test:site-content`, and the build on a shallow clone                          |
-| LCP 1.0 s at most, CLS 0, TBT 0, INP 50 ms at most  | by hand on three pages; `tools/site-seo` holds the browser gate, not wired yet |
-| Readable without script, images or styles           | by hand on five pages; no gate yet                                             |
-| Correct in very old browsers                        | not checked yet                                                                |
+| Criterion                                                  | Checked by                                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| AAA contrast in both themes, for any hue                   | `test:site-design`                                                             |
+| No px, `!important`, typed colour or unlayered rule        | `test:site-design`                                                             |
+| No script on a page of the `(site)` group, search excepted | `test:site-design`                                                             |
+| No typed release status                                    | `test:site-design`                                                             |
+| Every generic element has a reason                         | `test:site-semantic-html`                                                      |
+| Every page is in the accessibility scan                    | `test:site-accessibility-ratchet`                                              |
+| No broken internal link                                    | the build itself                                                               |
+| Posts dated from the full history                          | `test:site-content`, and the build on a shallow clone                          |
+| LCP 1.0 s at most, CLS 0, TBT 0, INP 50 ms at most         | by hand on three pages; `tools/site-seo` holds the browser gate, not wired yet |
+| Readable without script, images or styles                  | by hand on five pages; no gate yet                                             |
+| Correct in very old browsers                               | not checked yet                                                                |
