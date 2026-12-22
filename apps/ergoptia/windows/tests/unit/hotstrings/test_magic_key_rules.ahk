@@ -102,3 +102,10 @@ _MKR_SparseTrigger() {
 			_IniCache := SavedCache
 	}
 }
+
+; The physical-key registry (130 KB) has several boot owners: decoding it for this
+; rule alone cost the start another decode.
+Test("magic key rules: the physical keys come from the shared decode (shared-json-roots)", () => (
+	Path := _SharedDir . "\layouts\data\keycodes\physical_keys.json",
+	AssertEqual(ObjPtr(JsonParseShared(Path, FSReadStrict(Path))["keys"]), ObjPtr(_MagicKeyPhysicalKeys()),
+		"one decoded registry serves every reader")))
