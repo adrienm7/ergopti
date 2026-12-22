@@ -1457,7 +1457,11 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 		to_events[#to_events + 1] = set_var_event(rollover_hold_var, 0)
 		local native_tap = { { key_code = key_code } }
 		manipulator.to_if_alone = native_tap
-		manipulator.to_delayed_action = { to_if_canceled = native_tap }
+		-- The cancel outlives the key's own release (to_delayed_action.hpp), and
+		-- the release already typed the tap: only a key still down types here.
+		local rolled_tap = deep_copy(native_tap)
+		rolled_tap[1].conditions = { { type = "variable_if", name = var_name, value = 1 } }
+		manipulator.to_delayed_action = { to_if_canceled = rolled_tap }
 		manipulator.to_if_held_down = { set_var_event(rollover_hold_var, 1) }
 		for _, ev in ipairs(marked_hold(key_code, hold_to, marked)) do
 			manipulator.to_if_held_down[#manipulator.to_if_held_down + 1] = deep_copy(ev)
