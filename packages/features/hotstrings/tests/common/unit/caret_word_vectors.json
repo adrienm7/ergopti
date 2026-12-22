@@ -1,0 +1,154 @@
+{
+	"description": "The word at the caret, which starts a new hotstring when nothing is selected. « | » in text marks the caret; cut_before and cut_after say that more text exists beyond the one read; word null means no word. Replayed by the macOS and Linux suites (caret_word_contract.lua) and the Windows suite (test_caret_word.ahk).",
+	"vectors": [
+		{
+			"id": "inside",
+			"text": "the qui|ck fox",
+			"word": "quick"
+		},
+		{
+			"id": "just typed",
+			"text": "the quick|",
+			"word": "quick"
+		},
+		{
+			"id": "at its start",
+			"text": "the |quick fox",
+			"word": "quick"
+		},
+		{
+			"id": "at its end before punctuation",
+			"text": "« quick|», he said",
+			"word": "quick"
+		},
+		{
+			"id": "surrounding punctuation left out",
+			"text": "(“qui|ck”)…",
+			"word": "quick"
+		},
+		{
+			"id": "curly apostrophe",
+			"text": "vu aujourd|’hui.",
+			"word": "aujourd’hui"
+		},
+		{
+			"id": "straight apostrophe, caret after it",
+			"text": "aujourd'|hui",
+			"word": "aujourd'hui"
+		},
+		{
+			"id": "hyphens and an apostrophe",
+			"text": "ou c’est-à-|dire, oui",
+			"word": "c’est-à-dire"
+		},
+		{
+			"id": "non-breaking hyphen",
+			"text": "un porte\u2011avi|ons",
+			"word": "porte\u2011avions"
+		},
+		{
+			"id": "closing quote is not an apostrophe",
+			"text": "‘quick|’ fox",
+			"word": "quick"
+		},
+		{
+			"id": "opening apostrophe left out",
+			"text": "'qui|ck'",
+			"word": "quick"
+		},
+		{
+			"id": "list dash left out",
+			"text": "- qui|ck",
+			"word": "quick"
+		},
+		{
+			"id": "double hyphen ends a word",
+			"text": "quick--fo|x",
+			"word": "fox"
+		},
+		{
+			"id": "combining accent",
+			"text": "un e\u0301te\u0301|",
+			"word": "e\u0301te\u0301"
+		},
+		{
+			"id": "digits and underscore",
+			"text": "var_12| = 3",
+			"word": "var_12"
+		},
+		{
+			"id": "address stops at its sign",
+			"text": "mail jo|hn@example.org",
+			"word": "john"
+		},
+		{
+			"id": "cyrillic",
+			"text": "это сло|во.",
+			"word": "слово"
+		},
+		{
+			"id": "between two spaces",
+			"text": "the | fox",
+			"word": null
+		},
+		{
+			"id": "after a sentence",
+			"text": "The end.|",
+			"word": null
+		},
+		{
+			"id": "after a trailing apostrophe",
+			"text": "the dogs’|",
+			"word": null
+		},
+		{
+			"id": "no-break space is a space",
+			"text": "10\u00a0|",
+			"word": null
+		},
+		{
+			"id": "em dash is punctuation",
+			"text": "un —| deux",
+			"word": null
+		},
+		{
+			"id": "embedded object",
+			"text": "\ufffc|",
+			"word": null
+		},
+		{
+			"id": "word after an embedded object",
+			"text": "\ufffcqui|ck",
+			"word": "quick"
+		},
+		{
+			"id": "line break",
+			"text": "one\n|two",
+			"word": "two"
+		},
+		{
+			"id": "empty field",
+			"text": "|",
+			"word": null
+		},
+		{
+			"id": "cut on the left",
+			"text": "terlo|cutor",
+			"cut_before": true,
+			"word": null
+		},
+		{
+			"id": "cut on the right",
+			"text": "an inter|locut",
+			"cut_after": true,
+			"word": null
+		},
+		{
+			"id": "whole although more text exists",
+			"text": "an inter|val of",
+			"cut_before": true,
+			"cut_after": true,
+			"word": "interval"
+		}
+	]
+}

@@ -1644,7 +1644,8 @@ function commonPlanProblems(files) {
 			integration.steps.findIndex((step) => step.id === 'common-lot') <
 				integration.steps.findIndex((step) => step.name === 'Install native integration tools')
 		);
-		assert.deepEqual(common.jobs['common-e2e'].needs, ['common-integration']);
+		// The E2E jobs run beside them; Build waits for both stages.
+		assert.deepEqual(common.jobs['common-e2e'].needs, ['shared-validation']);
 		const expectedReads = [
 			[ENTRY, '      common_plan: ${{ needs.prepare-common.outputs.plan }}'],
 			[COMMON_BOX, '      matrix: ${{ fromJSON(inputs.common_plan).matrix }}'],
@@ -1701,8 +1702,9 @@ const LUA_TIMING_RETENTION = [
 /** The jobs of its own stage a lot consumer also needs, authored independently of the roles owner. */
 const SAME_STAGE_NEEDS = Object.freeze({
 	'e2e-hs': Object.freeze(['e2e-ollama-build']),
-	// Build waits for both shared UI E2E jobs; the site plan comes from the first.
-	'common-build': Object.freeze(['common-e2e-studio'])
+	// Build waits for both shared UI E2E jobs, whose first plans the site, and
+	// for the Integration lots that run beside them.
+	'common-build': Object.freeze(['common-e2e-studio', 'common-integration'])
 });
 /** Admits only each matrix include and its exact authored stage-plan producer. */
 /** Bind every human-lot output read to its exact adjacent producer and closed field. */
@@ -2610,7 +2612,11 @@ function commonSiteProblems(source) {
 			scan = doc.jobs['common-site-a11y'],
 			test = doc.jobs['common-testbuild'],
 			judge = doc.jobs['common-site-judge'];
-		same(build.needs, ['common-e2e', 'common-e2e-studio'], 'Build after both shared UI E2E jobs');
+		same(
+			build.needs,
+			['common-e2e', 'common-e2e-studio', 'common-integration'],
+			'Build after both shared UI E2E jobs and the Integration lots'
+		);
 		for (const [job, previous, name, timeout] of [
 			[build, 'common-e2e', 'Build', 60],
 			[scan, 'common-build', 'Install and launch', 55],
@@ -3174,13 +3180,18 @@ const SITE_BUILD_REFUSALS = [
 	['missing production testbuild', '  common-testbuild:\n', '  foreign-testbuild:\n'],
 	[
 		'crossed Build dependency',
-		'    needs: [common-e2e, common-e2e-studio]\n',
+		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
 		'    needs: [common-verdict]\n'
 	],
 	[
 		'Build beside the layout editor walk',
-		'    needs: [common-e2e, common-e2e-studio]\n',
-		'    needs: [common-e2e]\n'
+		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
+		'    needs: [common-e2e, common-integration]\n'
+	],
+	[
+		'Build beside the Integration lots',
+		'    needs: [common-e2e, common-e2e-studio, common-integration]\n',
+		'    needs: [common-e2e, common-e2e-studio]\n'
 	],
 	[
 		'crossed accessibility dependency',
@@ -3435,9 +3446,9 @@ function commonProblems(files) {
 			'common-site-judge'
 		],
 		'common-integration': ['shared-validation'],
-		'common-e2e': ['common-integration'],
-		'common-e2e-studio': ['common-integration'],
-		'common-build': ['common-e2e', 'common-e2e-studio'],
+		'common-e2e': ['shared-validation'],
+		'common-e2e-studio': ['shared-validation'],
+		'common-build': ['common-e2e', 'common-e2e-studio', 'common-integration'],
 		'common-site-a11y': ['common-build'],
 		'common-testbuild': ['common-build'],
 		'common-site-judge': ['common-site-a11y', 'common-testbuild']
@@ -3836,8 +3847,8 @@ for (const [what, file, from, to] of [
 	[
 		'Common omits a unit verdict prerequisite',
 		COMMON_BOX,
-		'    needs: [shared-validation]\n',
-		'    needs: [prepare-common]\n'
+		'    needs: [shared-validation]\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n',
+		'    needs: [prepare-common]\n    runs-on: ubuntu-latest\n    timeout-minutes: 60\n'
 	],
 	[
 		'Common browsers bypass exact unit union',
@@ -3892,16 +3903,16 @@ for (const [what, file, from, to] of [
 		'        run: node tools/ci/js-feature-matrix.cjs select unit\n'
 	],
 	[
-		'Common E2E skips the integration lots',
+		'Common E2E waits for no unit lot',
 		COMMON_BOX,
-		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [common-integration]\n",
-		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [shared-validation]\n"
+		"    name: 'E2E tests (Shared UI rendering)'\n    needs: [shared-validation]\n",
+		"    name: 'E2E tests (Shared UI rendering)'\n"
 	],
 	[
-		'Common layout editor E2E skips the integration lots',
+		'Common layout editor E2E waits for no unit lot',
 		COMMON_BOX,
-		"    name: 'E2E tests (Studio layout editor)'\n    needs: [common-integration]\n",
-		"    name: 'E2E tests (Studio layout editor)'\n    needs: [shared-validation]\n"
+		"    name: 'E2E tests (Studio layout editor)'\n    needs: [shared-validation]\n",
+		"    name: 'E2E tests (Studio layout editor)'\n"
 	],
 	[
 		'Common Integration drops its suite',

@@ -484,9 +484,10 @@ a script that pages through past runs reads them side by side
 ### project-macos-lane-runner-budget
 
 Hosted macOS jobs share five concurrent runners across the account; a sixth
-queues. Every lane is strictly sequential (Unit, Integration, E2E, Build,
+queues. Every native lane is strictly sequential (Unit, Integration, E2E, Build,
 Install and launch, Verdict): a failure skips every later stage and no stage
-runs beside another. The macOS Build used to start after Integration beside
+runs beside another. Common alone runs its E2E jobs beside Integration, and
+its Build waits for both. The macOS Build used to start after Integration beside
 E2E and wait in `managed-ollama-handoff.cjs await-qualified` for both
 qualified native inputs (measured 2026-10-20: the lane was bound by the runner
 budget and by long cells, not by test time). It now needs `e2e-hs`, so the wait

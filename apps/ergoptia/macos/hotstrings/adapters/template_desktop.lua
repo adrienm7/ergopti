@@ -116,10 +116,11 @@ end
 
 --- The selected text through the Text actions' copy-and-restore.
 --- @param done function fn(text|nil): nil when nothing was selected.
+--- @param is_selection function|nil See read_copied_selection.
 --- @return boolean started
-function M.selection_copy(done)
+function M.selection_copy(done, is_selection)
 	return require("shortcuts.engine.actions.text").read_copied_selection(SELECTION_PARENT,
-		function(text) done(text) end, function() done(nil) end) == true
+		function(text) done(text) end, function() done(nil) end, nil, is_selection) == true
 end
 
 --- @return string|nil

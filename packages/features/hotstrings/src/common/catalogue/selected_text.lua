@@ -4,7 +4,8 @@
 --- MODULE: Selected Text of a New Hotstring (shared by macOS and Linux)
 --- DESCRIPTION:
 --- The shortcut `open_hotstrings_editor` starts a new hotstring with the text
---- selected when it was pressed. This module holds the rule both Lua drivers
+--- selected when it was pressed, else with the word at the caret
+--- (caret_word.lua). This module holds the rule both Lua drivers
 --- follow; the reading of the selection is each driver's own
 --- (hotstrings/adapters/editor_selection.lua). The Windows driver mirrors it in
 --- hotstrings/ui/hotstring_editor_shortcut.ahk.
@@ -26,9 +27,9 @@ local M = {}
 function M.open_from_shortcut(ports)
 	if ports.in_editor() then return ports.toggle() end
 	local result = true
-	ports.capture(function(text, too_long)
+	ports.capture(function(text, too_long, source)
 		if text or too_long then
-			result = ports.open({ kind = "create", trigger = "", output = text or "", source = "selection",
+			result = ports.open({ kind = "create", trigger = "", output = text or "", source = source or "selection",
 				too_long = too_long })
 		else
 			result = ports.toggle()
@@ -40,9 +41,12 @@ end
 --- Builds the receiver of one capture: it judges the first answer and ignores
 --- the others.
 --- @param options table { max_chars = integer, length = fn(text) -> integer|nil (nil for
----   invalid UTF-8), report = fn(outcome, how) (for the log), done = fn(text|nil, too_long|nil) }
+---   invalid UTF-8), report = fn(outcome, how) (for the log),
+---   done = fn(text|nil, too_long|nil, source|nil) (source "word" for the word at the caret) }
 --- @return function receive fn(text|nil, how, too_long|nil)
 --- @return function is_waiting fn() -> boolean
+--- @return function receive_word fn(around|nil, how): nothing is selected, and
+---   `around` is the text at the caret (caret_word.lua) when the field gave it
 function M.receiver(options)
 	local waiting = true
 	local function receive(text, how, too_long)
@@ -54,7 +58,15 @@ function M.receiver(options)
 		options.report(too_long and "too_long" or (text and "text" or "none"), how)
 		options.done(text, too_long)
 	end
-	return receive, function() return waiting end
+	local function receive_word(around, how)
+		if not waiting then return end
+		local word = around and require("hotstrings.engine.catalogue.caret_word").find(around) or nil
+		if not word then return receive(nil, how) end
+		waiting = false
+		options.report("word", how)
+		options.done(word, nil, "word")
+	end
+	return receive, function() return waiting end, receive_word
 end
 
 return M

@@ -6,10 +6,11 @@
  * DESCRIPTION:
  * The shortcut that opens the editor, pressed while a text is selected in any
  * application, starts a new hotstring with all of that text: it is in the
- * replacement field, and the caret is in the trigger field.
+ * replacement field, and the caret is in the trigger field. With nothing
+ * selected, the word at the caret takes its place.
  *
  * The host reads the selection before this window takes the focus and hands it
- * over as an intent (openIntent in script.js) whose source is "selection".
+ * over as an intent (openIntent in script.js) whose source is "selection" or "word".
  *
  * FEATURES & RATIONALE:
  * 1. The whole text, its line breaks and its last one included, spelled as
@@ -19,6 +20,8 @@
  * 3. A text over the limit is refused in words, never cut. The host refuses it
  *    before it crosses to the page, so the limit is also in the shared timing
  *    constants (hotstrings.editor_selection_max_chars); one check holds the two.
+ * 4. A word is only a proposal: it fills a free form, and never disturbs a form
+ *    in progress, keeps a draft or shows a message. Escape or one click removes it.
  * ==============================================================================
  */
 
@@ -29,6 +32,11 @@ var SELECTED_TEXT = (function () {
 
 	// Beyond this a selection is a document, not a replacement.
 	const MAX_CHARS = 20000;
+	// The line under the field, by what filled it.
+	const FILLED = {
+		selection: 'editor.hotstrings.selection_filled',
+		word: 'editor.hotstrings.word_filled'
+	};
 
 	/** @returns {string} A number of characters as the page's language writes it. */
 	function count(characters) {
@@ -59,7 +67,7 @@ var SELECTED_TEXT = (function () {
 	/** Puts the text, or the reason it is refused, in the open form. */
 	function fillForm(intent) {
 		if (intent.too_long) CLIPBOARD_PREFILL.note(tooLong(), false);
-		else CLIPBOARD_PREFILL.fill(intent.output, _t('editor.hotstrings.selection_filled'));
+		else CLIPBOARD_PREFILL.fill(intent.output, _t(FILLED[intent.source]));
 		document.getElementById('e-trig').focus();
 	}
 
@@ -75,10 +83,10 @@ var SELECTED_TEXT = (function () {
 	}
 
 	/**
-	 * Starts a new hotstring with the selected text.
-	 * @param {{output: string, too_long: (boolean|undefined)}} intent - The selection
+	 * Starts a new hotstring with the selected text or the word at the caret.
+	 * @param {{source: string, output: string, too_long: (boolean|undefined)}} intent - The selection
 	 *   the host read; a text over the limit comes empty, with `too_long` set.
-	 * @returns {boolean} Always true: the opening is settled.
+	 * @returns {boolean} Whether the opening is settled: false for a word no form took.
 	 */
 	function receive(intent) {
 		if (D.sections.length && !openModals.length)
@@ -87,6 +95,7 @@ var SELECTED_TEXT = (function () {
 				fillForm(intent);
 			}, ADD_ENTRY_DELAY_MS);
 		else if (D.sections.length && formIsFree()) fillForm(intent);
+		else if (intent.source === 'word') return false;
 		else keepAside(intent);
 		return true;
 	}
@@ -98,6 +107,9 @@ var SELECTED_TEXT = (function () {
 		)
 			.replace('{selected}', count(MAX_CHARS))
 			.replace('{copied}', count(CLIPBOARD_PREFILL.MAX_CHARS));
+		document.getElementById('new-entry-word').textContent = _t(
+			'editor.hotstrings.new_from_word_hint'
+		);
 	}
 
 	return Object.freeze({ receive, describe, MAX_CHARS });

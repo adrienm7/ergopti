@@ -9,7 +9,8 @@
  * hands it the text that was selected when the shortcut was pressed: all of it
  * is in the replacement of a new hotstring, as literal text, with the caret in
  * the trigger; a form in progress and a library without a section keep the text
- * as a draft; a text over the limit is refused in words. The limit is the one
+ * as a draft; a text over the limit is refused in words. The word at the caret,
+ * which takes its place when nothing was selected, only fills a free form. The limit is the one
  * the drivers read.
  * ==============================================================================
  */
@@ -56,8 +57,12 @@ async function checkTemplateForm(page, label) {
 	);
 	await page.click('#result-remove-0');
 
-	// A template begun by hand is not free: the selection waits as a draft.
+	// A template begun by hand is not free: a word is not proposed there, and
+	// the selection waits as a draft.
 	assert.ok(await page.locator('#cb-template').isChecked());
+	const before = await page.evaluate(() => readEntryForm());
+	assert.equal(await select(page, { output: 'word', source: 'word' }), false);
+	assert.deepEqual(await page.evaluate(() => readEntryForm()), before, `${label}: left as it was`);
 	await select(page, { output: '{date}' });
 	assert.match(await message(page), /kept as a draft/);
 	assert.equal((await drafts(page)).length, 2);
@@ -68,9 +73,8 @@ async function checkTemplateForm(page, label) {
 	await select(page, { output: 'selected' });
 }
 
-checkEditor('selected text', async ({ openEditor, label }) => {
-	const page = await openEditor();
-	await answerStore(page, { ok: true, content: '' });
+/** The selected text in a free form, over a form in progress, and over the limit. */
+async function checkSelection(page, label) {
 	assert.equal(await select(page, { output: TEXT }), true);
 	await page.locator('#entry-modal.on').waitFor();
 	assert.equal(await output(page), SPELLED, `${label}: the whole text, literal`);
@@ -106,7 +110,40 @@ checkEditor('selected text', async ({ openEditor, label }) => {
 	assert.equal(await output(page), '', `${label}: nothing is added`);
 	assert.ok(await page.locator('#clip-clear').isHidden(), 'there is nothing to empty');
 	await page.click('#entry-modal .modal-foot .btn-s');
+}
 
+/** The word at the caret, and what it leaves alone. */
+async function checkWord(page, label) {
+	// The word at the caret: a proposal that one key removes and nothing keeps.
+	const word = { source: 'word', output: 'aujourd’hui' };
+	const kept = (await drafts(page)).length;
+	const saves = (await sent(page, 'save')).length;
+	assert.equal(await select(page, word), true);
+	await page.locator('#entry-modal.on').waitFor();
+	assert.equal(await output(page), 'aujourd’hui');
+	assert.equal(
+		await page.locator('#clip-source').textContent(),
+		'Filled with the word at the cursor.'
+	);
+	await page.waitForTimeout(FORM_FOCUS_SETTLE_MS);
+	assert.equal(await focused(page), 'e-trig');
+	await page.keyboard.press('Escape');
+	assert.equal(await page.locator('.overlay.on').count(), 0, `${label}: Escape, no question asked`);
+	assert.equal((await drafts(page)).length, kept, 'no draft');
+	assert.equal((await sent(page, 'save')).length, saves, 'nothing saved');
+
+	// It never disturbs a form in progress.
+	await page.click('.btn-add');
+	await page.waitForTimeout(FORM_FOCUS_SETTLE_MS);
+	await page.keyboard.type('sig');
+	assert.equal(await select(page, word), false);
+	assert.equal(await output(page), '', `${label}: the form in progress is untouched`);
+	assert.equal(await page.locator('.overlay.on').count(), 1, 'no message');
+	assert.equal((await drafts(page)).length, kept);
+}
+
+/** A text no form can take. */
+async function checkKeptAside(openEditor, label) {
 	// Without a section, and before the host has read the drafts' file.
 	const empty = await openEditor();
 	await empty.evaluate(() => {
@@ -128,7 +165,10 @@ checkEditor('selected text', async ({ openEditor, label }) => {
 	await select(unreadable, { output: 'lost' });
 	assert.match(await message(unreadable), /could not be added/);
 	assert.deepEqual(await sent(unreadable, 'store_write'), [], `${label}: the file is left alone`);
+}
 
+/** The limits and the help. */
+async function checkLimits(page) {
 	// The drivers refuse at the limit the page names, and the help says both limits.
 	const constants = fs.readFileSync(
 		repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml'),
@@ -138,4 +178,14 @@ checkEditor('selected text', async ({ openEditor, label }) => {
 	assert.equal(await page.evaluate(() => SELECTED_TEXT.MAX_CHARS), limit);
 	const help = await page.locator('#new-entry-text').textContent();
 	assert.match(help, /20,000.*5,000/s);
+	assert.match(await page.locator('#new-entry-word').textContent(), /word at the cursor/);
+}
+
+checkEditor('selected text', async ({ openEditor, label }) => {
+	const page = await openEditor();
+	await answerStore(page, { ok: true, content: '' });
+	await checkSelection(page, label);
+	await checkWord(page, label);
+	await checkKeptAside(openEditor, label);
+	await checkLimits(page);
 });

@@ -18,6 +18,7 @@ local Interpreter = require("core.process.interpreter")
 local NativeIdentity = require("platform.focus.atspi_native_identity")
 local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
+local CaretText = require("platform.focus.atspi_caret_text")
 local ProcessLimits = require("ai.engine.policy.process_limits")
 local SystemCommands = require("core.process.engine.system_commands")
 
@@ -77,6 +78,7 @@ local function load_native_backend()
 		void *atspi_accessible_get_text_iface(AtspiAccessible *object);
 		int atspi_text_get_n_selections(void *object, void **error);
 		int atspi_text_get_caret_offset(void *object, void **error);
+		int atspi_text_get_character_count(void *object, void **error);
 		ErgoptiAtspiSelectionRange *atspi_text_get_selection(void *object, int index, void **error);
 		char *atspi_text_get_text(void *object, int start_offset, int end_offset, void **error);
 		typedef struct { int x; int y; int width; int height; } ErgoptiAtspiRect;
@@ -203,6 +205,10 @@ local function load_native_backend()
 		gobject.g_object_unref(text_object)
 		if called and selected then return selected end
 		return nil, called and reason or "selection_unavailable"
+	end
+	-- Only for an explicit action whose field holds no selection.
+	function backend.caret_context(node, limit)
+		return CaretText.read({ atspi = atspi, ffi = ffi, glib = glib, gobject = gobject, release_error = release_error }, node, limit)
 	end
 	-- Offsets only, never text: the resident privacy worker may ask it.
 	function backend.selection_length(node)
@@ -456,10 +462,12 @@ end
 --- Native text is never read by the resident privacy worker.
 --- @param expected table Original exact native field receipt.
 --- @param span table|nil Immutable inserted span with a collapsed expected caret.
+--- @param context_chars number|nil How much text to read around the caret when nothing is selected.
 --- @return table|nil snapshot Exact field, offsets and selected text.
 --- @return boolean conclusive
 --- @return string|nil reason
-function M._get_native_selection_snapshot(expected, span)
+--- @return table|nil around The text at the caret (caret_word.lua), when asked for.
+function M._get_native_selection_snapshot(expected, span, context_chars)
 	if type(expected) ~= "table" then return nil, false end
 	if span and (type(span) ~= "table" or type(span.first) ~= "number" or span.first < 0 or span.first % 1 ~= 0
 		or type(span.last) ~= "number" or span.last <= span.first or span.last % 1 ~= 0
@@ -471,17 +479,18 @@ function M._get_native_selection_snapshot(expected, span)
 		M._release_native_watch_focus(handles)
 		return nil, false
 	end
-	local called, selection, reason = pcall(function()
+	local called, selection, reason, around = pcall(function()
 		local selected, why = backend.selection(handles.focus, span)
+		local context = why == "no_selection" and context_chars and backend.caret_context(handles.focus, context_chars) or nil
 		backend.clear(handles.focus)
 		backend.clear(handles.window)
 		if backend.focused(handles.focus) ~= true or backend.active(handles.window) ~= true or backend.role(handles.focus) ~= role then return nil end
-		if not selected then return nil, why end
+		if not selected then return nil, why, context end
 		return { role = role, bus = identity.native_bus_name, path = identity.native_object_path,
 			first = selected.first, last = selected.last, text = selected.text }
 	end)
 	M._release_native_watch_focus(handles)
-	return called and selection or nil, called, called and reason or "selection_unavailable"
+	return called and selection or nil, called, called and reason or "selection_unavailable", called and around or nil
 end
 
 --- Retains exact native control/frame references for one resident worker.
@@ -704,7 +713,8 @@ local SELECTION_ANSWERS = { no_selection = true, too_long = true }
 --- @param field table Original native field identity.
 --- @param options table Exact owned lifetime and admission callback.
 --- @param callback function Receives a snapshot only after native settlement, or
----   nil and, when the field itself answered, "no_selection" or "too_long".
+---   nil and, when the field itself answered, "no_selection" or "too_long", then
+---   the text at the caret when options.context_chars asked for it.
 --- @return table|nil operation
 function M.start_selection_capture(field, options, callback)
 	if type(field) ~= "table" or type(field.bus) ~= "string" or not field.bus:match("^:%d+%.%d+$")
@@ -729,7 +739,8 @@ function M.start_selection_capture(field, options, callback)
 	local chunks, invalid = {}, false
 	local argv = { Paths.driver_root() .. "/platform/focus/atspi_context_worker.lua",
 		expected.bus, expected.path, tostring(expected.role), Paths.shared_root(), tostring(native.os_getpid()), span and "span" or "selection" }
-	if span then argv[#argv + 1], argv[#argv + 2] = string.format("%.0f", span.first), string.format("%.0f", span.last) end
+	if span then argv[#argv + 1], argv[#argv + 2] = string.format("%.0f", span.first), string.format("%.0f", span.last)
+	elseif options.context_chars then argv[#argv + 1] = string.format("%.0f", options.context_chars) end
 	local operation = OwnedProcess.start(executable, argv, {
 		owner = options.owner, authorized = options.authorized,
 		timeout_ms = timeout,
@@ -747,7 +758,7 @@ function M.start_selection_capture(field, options, callback)
 		local held = decoded and type(frame) == "table" and frame.field or nil
 		local selection = decoded and type(frame) == "table" and frame.selection or nil
 		local answered = type(held) == "table" and held.bus == expected.bus and held.path == expected.path and held.role == expected.role
-		if answered and SELECTION_ANSWERS[frame.reason] then callback(nil, frame.reason); return end
+		if answered and SELECTION_ANSWERS[frame.reason] then callback(nil, frame.reason, CaretText.admit(frame.around)); return end
 		if not answered or type(selection) ~= "table" or selection.bus ~= expected.bus or selection.path ~= expected.path or selection.role ~= expected.role
 			or type(selection.first) ~= "number" or selection.first < 0 or selection.first % 1 ~= 0
 			or type(selection.last) ~= "number" or selection.last <= selection.first or selection.last % 1 ~= 0
