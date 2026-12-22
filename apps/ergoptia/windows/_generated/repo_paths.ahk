@@ -39,6 +39,7 @@ class RepoPaths {
 		"ergoptia.docs", "apps/ergoptia/docs",
 		"ergoptia.extensions", "apps/ergoptia/extensions",
 		"ergoptia.old", "apps/ergoptia/old",
+		"layouts.kalamine", "packages/layout/layouts/docs/history/kalamine",
 		"ai", "apps/ergoptia/_shared/ai",
 		"i18n", "apps/ergoptia/_shared/core/i18n",
 		"updater", "apps/ergoptia/_shared/updater",
