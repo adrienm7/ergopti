@@ -22,7 +22,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk",
 			"symbol": "HSE_UndoExpansion(Undo",
-			"sha256": "0619accd1f897217302e4de9f24186d3f407bf8b7b5d1accfe8ccf53c8c0abcf"
+			"sha256": "4c8dcf42cf339cb27753c5e9e224a760f5e60a2b1c0b10f1485b77d9f2938cf7"
 		},
 		{
 			"id": "macos-repeat",
@@ -71,7 +71,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_PressNative",
-			"sha256": "418d1b3d79a87b7ab99fdc089335d9a2f129f3a3d335147afbfccd08fc9f7722"
+			"sha256": "c7f9fe35e02b5b0ce3b54be5037e0c7d462dc59a20c213e2909b5e4b95a69b93"
 		},
 		{
 			"id": "macos-dead-native",
@@ -99,7 +99,7 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
 			"symbol": "KeylayoutEmulation_Press(Sc, Shift, Caps, Option)",
-			"sha256": "418d1b3d79a87b7ab99fdc089335d9a2f129f3a3d335147afbfccd08fc9f7722"
+			"sha256": "c7f9fe35e02b5b0ce3b54be5037e0c7d462dc59a20c213e2909b5e4b95a69b93"
 		},
 		{
 			"id": "macos-layout-emulation",

@@ -19,7 +19,9 @@
 ---    (core/ui/engine/component_status.lua) that leaves once the step's goal
 ---    holds, as the window's result line would have said it.
 --- 3. The question reuses the window's own button words (layout_manager.btn_*),
----    so the same action reads the same with or without the window.
+---    so the same action reads the same with or without the window. An
+---    installed layout gets one three-way question (Use, Uninstall, Cancel)
+---    rather than a second question chained after Cancel.
 --- 4. After an install or an uninstall a layout that ships hotstrings reloads
 ---    them in place and the emulation follows a changed emulated layout,
 ---    exactly as the window's controller does (layouts/ui/layout_manager/change.lua).
@@ -81,7 +83,7 @@ local STEPS = {
 local _test_deps = nil
 
 --- Replaces the collaborators; tests only (nil restores the daemon's).
---- @param deps table|nil { registry, i18n, notifier, status, ask, daemon_state, emulation, layout_id }
+--- @param deps table|nil { registry, i18n, notifier, status, ask, choose, daemon_state, emulation, layout_id }
 function M._set_deps_for_test(deps)
 	_test_deps = deps
 end
@@ -110,6 +112,7 @@ local function resolve()
 		notifier = require("platform.system.notifier"),
 		status = require("core.ui.engine.component_status"),
 		ask = require("menu.ui.builder.dialogs").ask_yes_no,
+		choose = require("menu.ui.builder.dialogs").ask_choice,
 		daemon_state = require("core.ui.ui.webview_manager").get_daemon_state(),
 		emulation = require("layouts.engine.registry.emulation"),
 		layout_id = default_layout_id(),
@@ -317,13 +320,14 @@ end
 -- =====================================
 -- =====================================
 
---- Offers the layout manager's essential action when its window cannot open:
---- install and activate Ergopti, or activate the installed one, in a native
---- question whose buttons are the window's own (layout_manager.btn_install,
---- layout_manager.btn_select). Removing a layout needs the window, since the
---- tray's install rows are gone (maintainer decision, 2026-12-20). Without a
---- dialog, or while a step runs, a persistent notice names what the window
---- needs (WebKitGTK and lgi). The user always learns what they can do.
+--- Offers the layout manager's essential actions when its window cannot open:
+--- install and activate Ergopti, or activate or uninstall the installed one,
+--- in a native question whose buttons are the window's own
+--- (layout_manager.btn_install, btn_select, btn_uninstall). The tray carries no
+--- layout rows (maintainer decision, 2026-12-20), so this question is the only
+--- window-less way to remove the layout. Without a dialog, or while a step
+--- runs, a persistent notice names what the window needs (WebKitGTK and lgi).
+--- The user always learns what they can do.
 --- @param info table { app_name, component, locale, detail } from the webview manager.
 --- @param deps table|nil
 --- @return boolean delivered Always true: the user received an offer or a notice.
@@ -340,9 +344,14 @@ function M.offer_without_window(info, deps)
 			t(deps, "layout_manager.btn_install"), t(deps, "common.cancel"))
 		if answer == true then M.install_and_activate(deps) end
 	elseif state == "installed" then
-		answer = deps.ask(title, t(deps, "layouts.linux_manager_offer_activate"),
-			t(deps, "layout_manager.btn_select"), t(deps, "common.cancel"))
-		if answer == true then M.activate(deps) end
+		local choice = deps.choose(title, t(deps, "layouts.linux_manager_offer_installed"),
+			t(deps, "layout_manager.btn_select"), t(deps, "layout_manager.btn_uninstall"), t(deps, "common.cancel"))
+		if choice == "ok" then
+			M.activate(deps)
+		elseif choice == "extra" then
+			M.uninstall(deps)
+		end
+		if choice ~= nil then answer = choice ~= "cancel" end
 	end
 	if answer == nil then
 		-- No dialog could ask (or a step runs): the notice still says where to act.

@@ -1,0 +1,179 @@
+{
+	"$schema": "../../../manifest/competitors.schema.json",
+	"schema": 1,
+	"module": "layouts",
+	"competitors": [
+		{
+			"id": "bepo",
+			"product": {
+				"name": "Bépo",
+				"url": "https://bepo.fr/wiki/Accueil",
+				"version": "no version found",
+				"vendor": "Association bépo",
+				"platforms": ["linux", "windows", "macos"],
+				"licence": "open-source",
+				"price": "free",
+				"source": "https://bepo.fr/wiki/Accueil",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "open-licence",
+					"support": "yes",
+					"fact": "The layout is dual-licensed CC-BY-SA and GFDL; programs are GPL.",
+					"source": "https://bepo.fr/wiki/Licence"
+				},
+				{
+					"key": "drivers",
+					"support": "yes",
+					"fact": "Downloads for GNU/Linux and Unix, Windows, macOS and others.",
+					"source": "https://bepo.fr/wiki/Accueil"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "optimot",
+			"product": {
+				"name": "Optimot",
+				"url": "https://optimot.fr/",
+				"version": "Optimot 1.8",
+				"version_source": "https://optimot.fr/",
+				"vendor": "Patrick Jamet",
+				"platforms": ["linux", "macos", "windows"],
+				"licence": "source-available",
+				"price": "free",
+				"source": "https://optimot.fr/pilotes.html",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "open-licence",
+					"support": "partial",
+					"fact": "CC BY-NC-SA: free to modify and share; commercial exploitation has conditions.",
+					"source": "https://optimot.fr/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "ergo-l",
+			"product": {
+				"name": "Ergo-L",
+				"url": "https://ergol.org/",
+				"version": "Ergo-L v1.0.0",
+				"vendor": "Ergo-L project",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "WTFPL",
+				"price": "free",
+				"source": "https://ergol.org/installation/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "drivers",
+					"support": "yes",
+					"fact": "Included in xkeyboard-config 2.42 and later; the Windows installer supports Intel and ARM.",
+					"source": "https://ergol.org/installation/"
+				},
+				{
+					"key": "keyboards",
+					"support": "yes",
+					"fact": "Works on keyboards from 33 to 105 keys.",
+					"source": "https://ergol.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "colemak",
+			"product": {
+				"name": "Colemak",
+				"url": "https://colemak.com/",
+				"version": "no version",
+				"vendor": "Shai Coleman",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "public-domain",
+				"price": "free",
+				"source": "https://colemak.com/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "drivers",
+					"support": "yes",
+					"fact": "Pre-installed on Mac, Linux and Windows newer than Windows 11 24H2; downloads for older Windows.",
+					"source": "https://colemak.com/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "workman",
+			"product": {
+				"name": "Workman",
+				"url": "https://workmanlayout.org/",
+				"version": "no version",
+				"vendor": "workman-layout",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "public-domain",
+				"price": "free",
+				"source": "https://workmanlayout.org/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "open-licence",
+					"support": "yes",
+					"fact": "Free to the public: no licence, permission or fee needed to use or implement it.",
+					"source": "https://raw.githubusercontent.com/workman-layout/Workman/master/LICENSE"
+				},
+				{
+					"key": "shortcut-friendly",
+					"support": "yes",
+					"fact": "ZXCV shortcuts stay reachable with one hand; 21 keys differ from QWERTY.",
+					"source": "https://workmanlayout.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "canary",
+			"product": {
+				"name": "Canary",
+				"url": "https://github.com/Apsu/Canary",
+				"version": "Canary v1.0 (git tag)",
+				"version_source": "https://github.com/Apsu/Canary/tags",
+				"vendor": "Eva Callico",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://raw.githubusercontent.com/Apsu/Canary/main/README.md",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "low-sfb",
+					"support": "yes",
+					"fact": "Designed for almost 0% SFBs and few redirects.",
+					"source": "https://raw.githubusercontent.com/Apsu/Canary/main/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

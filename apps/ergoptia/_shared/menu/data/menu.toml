@@ -1945,6 +1945,17 @@ i18n = "menu.tapholds.owned_identity_refused"
 platforms = ["hs"]
 unavailable = "hide"
 
+# This copy of the app failed the same identity proof (its signature, its
+# embedded module or its running process): reinstalling the remapping engine
+# cannot mend it, so the row names the app's reinstall and no install row
+# follows. Only macOS runs the owned remapping engine.
+[[menu.tap_hold_owned_app_identity_refused_rows]]
+type = "label"
+id = "tap_hold_owned_app_identity_refused"
+i18n = "menu.tapholds.owned_app_identity_refused"
+platforms = ["hs"]
+unavailable = "hide"
+
 [[menu.tap_hold_key_rows]]
 type = "include"
 section = "tap_hold_key_head"

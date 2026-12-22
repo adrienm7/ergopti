@@ -1,0 +1,238 @@
+// tools/site-seo/lib/llms.js
+
+/**
+ * ==============================================================================
+ * MODULE: llms.txt and llms-full.txt
+ * DESCRIPTION:
+ * Generates the llms.txt map (llmstxt.org format: title, summary, sections of
+ * links with their descriptions) and llms-full.txt (the reading text of every
+ * indexable page, as Markdown) from the prerendered pages, so both always
+ * describe the site that is published.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Sections come from path prefixes in the config; the default locale's
+ *    pages are listed by section, each other locale in its own section.
+ * 2. The Markdown keeps what answer engines quote: headings, paragraphs, lists,
+ *    tables, code and links with absolute URLs; navigation, scripts, hidden
+ *    and decorative content are dropped.
+ * 3. llms-full.txt has a size ceiling; going past it fails the build rather
+ *    than truncating a page silently.
+ * ==============================================================================
+ */
+
+import { absoluteUrl, localeOf } from './config.js';
+import { isHidden } from './html.js';
+import { resolveLink } from './site-pages.js';
+import { sitemapPages } from './sitemap.js';
+
+function sectionOf(config, page) {
+	const { locale, neutral } = localeOf(config, page.path);
+	if (locale.code !== config.default_locale) return `Pages in ${locale.hreflang}`;
+	const matching = config.llms.sections.find((section) =>
+		section.prefixes.some((prefix) => neutral === prefix || neutral.startsWith(`${prefix}/`))
+	);
+	if (neutral === '/') return null;
+	return matching ? matching.title : config.llms.other_section;
+}
+
+/**
+ * Builds llms.txt.
+ * @param {Readonly<object>} config The validated configuration.
+ * @param {Array<object>} pages Page records.
+ * @returns {string} The Markdown text.
+ */
+export function buildLlmsTxt(config, pages) {
+	const indexable = sitemapPages(pages);
+	const home = indexable.find((page) => page.path === '/');
+	const order = [
+		...config.llms.sections.map((section) => section.title),
+		config.llms.other_section
+	];
+	const groups = new Map();
+	for (const page of indexable) {
+		const section = sectionOf(config, page);
+		if (section === null) continue;
+		if (!groups.has(section)) groups.set(section, []);
+		groups.get(section).push(page);
+	}
+	const titles = [...groups.keys()].sort((a, b) => {
+		const rank = (title) => (order.includes(title) ? order.indexOf(title) : order.length);
+		return rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0);
+	});
+	const lines = [`# ${config.site_name}`, '', `> ${config.summary}`, ''];
+	if (home)
+		lines.push(`Home page: [${home.title}](${home.url}). Source code: ${config.repository}.`, '');
+	lines.push(
+		`The full text of every page is in [llms-full.txt](${absoluteUrl(config, '/llms-full.txt')}).`,
+		''
+	);
+	for (const title of titles) {
+		lines.push(`## ${title}`, '');
+		for (const page of groups.get(title))
+			lines.push(`- [${page.title}](${page.url}): ${page.description}`);
+		lines.push('');
+	}
+	return lines.join('\n');
+}
+
+const BLOCK_SKIP = new Set([
+	'script',
+	'style',
+	'template',
+	'noscript',
+	'svg',
+	'nav',
+	'header',
+	'footer',
+	'button',
+	'form',
+	'canvas',
+	'select'
+]);
+
+function inline(node, page, config) {
+	if (node.type === 'text') return node.text;
+	if (BLOCK_SKIP.has(node.tag) || isHidden(node)) return '';
+	const inner = node.children.map((child) => inline(child, page, config)).join('');
+	if (node.tag === 'a' && node.attrs.href) {
+		const label = inner.replace(/\s+/g, ' ').trim();
+		if (!label) return '';
+		const resolved = resolveLink(page, node.attrs.href, config);
+		if (resolved === null)
+			return /^https?:/.test(node.attrs.href) ? `[${label}](${node.attrs.href})` : label;
+		const target =
+			absoluteUrl(config, resolved.path) + (resolved.fragment ? `#${resolved.fragment}` : '');
+		return `[${label}](${target})`;
+	}
+	if (node.tag === 'code' || node.tag === 'kbd' || node.tag === 'samp')
+		return inner.trim() ? `\`${inner.trim()}\`` : '';
+	if (node.tag === 'strong' || node.tag === 'b') return inner.trim() ? `**${inner.trim()}**` : '';
+	if (node.tag === 'br') return '\n';
+	if (node.tag === 'img') return node.attrs.alt ? node.attrs.alt : '';
+	return inner;
+}
+
+function rawText(node) {
+	return node.type === 'text' ? node.text : node.children.map(rawText).join('');
+}
+
+function clean(text) {
+	return text
+		.replace(/[ \t\u00a0]+/g, ' ')
+		.replace(/ *\n */g, '\n')
+		.trim();
+}
+
+/**
+ * Converts a page's reading content to Markdown.
+ * @param {Readonly<object>} config The validated configuration.
+ * @param {object} page A page record.
+ * @returns {string} Markdown text.
+ */
+export function pageMarkdown(config, page) {
+	const blocks = [];
+	const walk = (node, listDepth) => {
+		for (const child of node.children) {
+			if (child.type === 'text') {
+				const text = clean(child.text);
+				if (text) blocks.push(text);
+				continue;
+			}
+			if (BLOCK_SKIP.has(child.tag) || isHidden(child)) continue;
+			if (/^h[1-6]$/.test(child.tag)) {
+				const text = clean(inline(child, page, config)).replace(/\n/g, ' ');
+				if (text) blocks.push(`${'#'.repeat(Number(child.tag[1]))} ${text}`);
+			} else if (
+				child.tag === 'p' ||
+				child.tag === 'figcaption' ||
+				child.tag === 'blockquote' ||
+				child.tag === 'dt' ||
+				child.tag === 'dd'
+			) {
+				const text = clean(inline(child, page, config));
+				if (text)
+					blocks.push(child.tag === 'blockquote' ? `> ${text.replace(/\n/g, '\n> ')}` : text);
+			} else if (child.tag === 'ul' || child.tag === 'ol') {
+				const items = child.children.filter((item) => item.type === 'element' && item.tag === 'li');
+				const lines = items
+					.map((item, index) => {
+						const text = clean(inline(item, page, config)).replace(/\n+/g, ' ');
+						return text
+							? `${'  '.repeat(listDepth)}${child.tag === 'ol' ? `${index + 1}.` : '-'} ${text}`
+							: '';
+					})
+					.filter(Boolean);
+				if (lines.length) blocks.push(lines.join('\n'));
+			} else if (child.tag === 'pre') {
+				const code = rawText(child).replace(/^\n+|\s+$/g, '');
+				if (code) blocks.push(`\`\`\`\n${code}\n\`\`\``);
+			} else if (child.tag === 'table') {
+				const rows = [];
+				const collect = (node) => {
+					for (const part of node.children)
+						if (part.type === 'element') {
+							if (part.tag === 'tr')
+								rows.push(
+									part.children
+										.filter(
+											(cell) => cell.type === 'element' && (cell.tag === 'td' || cell.tag === 'th')
+										)
+										.map((cell) =>
+											clean(inline(cell, page, config))
+												.replace(/\n+/g, ' ')
+												.replace(/\|/g, '\\|')
+										)
+								);
+							else collect(part);
+						}
+				};
+				collect(child);
+				if (rows.length) {
+					const width = Math.max(...rows.map((row) => row.length));
+					const pad = (row) => [...row, ...Array(width - row.length).fill('')];
+					blocks.push(
+						[
+							`| ${pad(rows[0]).join(' | ')} |`,
+							`|${' --- |'.repeat(width)}`,
+							...rows.slice(1).map((row) => `| ${pad(row).join(' | ')} |`)
+						].join('\n')
+					);
+				}
+			} else {
+				walk(child, child.tag === 'li' ? listDepth + 1 : listDepth);
+			}
+		}
+	};
+	walk(page.scope, 0);
+	return blocks.join('\n\n');
+}
+
+/**
+ * Builds llms-full.txt.
+ * @param {Readonly<object>} config The validated configuration.
+ * @param {Array<object>} pages Page records.
+ * @returns {string} The Markdown text.
+ * @throws {Error} When the text passes llms.full_max_bytes.
+ */
+export function buildLlmsFullTxt(config, pages) {
+	const parts = [`# ${config.site_name}`, '', `> ${config.summary}`, ''];
+	for (const page of sitemapPages(pages)) {
+		parts.push(
+			'---',
+			'',
+			`Source: ${page.url}`,
+			'',
+			`Title: ${page.title}`,
+			'',
+			pageMarkdown(config, page),
+			''
+		);
+	}
+	const text = parts.join('\n');
+	const bytes = Buffer.byteLength(text, 'utf8');
+	if (bytes > config.llms.full_max_bytes)
+		throw new Error(
+			`site-seo llms-full.txt: ${bytes} bytes is over llms.full_max_bytes (${config.llms.full_max_bytes})`
+		);
+	return text;
+}

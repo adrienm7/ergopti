@@ -18,7 +18,7 @@ global _SKN := {Mode: A_Args[2], Window: 0, Edit: 0, Hook: 0, Received: [], Payl
 global _ALTGR_KANA_FIXUP := _SKN.Mode != "plain"
 global _ALTGR_LAYOUT_PROBE := Map("altgr_vk", 0xDF)
 global _TextSenderKeyIsDown := (Name) => GetKeyState(Name)
-global _AHK_SendInput := _SKN_Replay
+global _AHK_SendBatch := _SKN_Replay
 
 _SKN_Require(Condition, Message) {
 	if !Condition

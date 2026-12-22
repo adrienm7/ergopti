@@ -59,3 +59,15 @@ rest of the shared contract; each driver's updater tests still live in its
   `npm run test:update-channels-contract`.
 - A version rule: change `src/common/data/version.js` and every driver's
   ordering together, with cases in `catalog/common/version_vectors.json`.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[Sparkle](https://sparkle-project.org/)**, compared with Sparkle 2.11.0 on 2026-12-21 (macOS; open-source, free).
+- **[WinSparkle](https://winsparkle.org/)**, compared with WinSparkle 0.9.4 on 2026-12-21 (Windows; open-source, free).
+
+<!-- competitors:end -->

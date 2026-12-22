@@ -1,0 +1,22 @@
+{
+	"$schema": "../../../manifest/competitors.schema.json",
+	"schema": 1,
+	"module": "optimizer",
+	"competitors": [
+		{
+			"id": "genkey",
+			"product_ref": "packages/analysis/analyzer",
+			"features": [
+				{
+					"key": "generate",
+					"support": "yes",
+					"fact": "Analysis, generation, custom weights and heatmap output; used to create Semimak.",
+					"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

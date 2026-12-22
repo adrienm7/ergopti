@@ -34,8 +34,8 @@ M.ENVIRONMENT = DevSourceRoot.ENVIRONMENT
 --- The driver folder inside a clone or a bundle's Resources.
 M.DRIVER_SUBPATH = "/apps/ergoptia/macos"
 
--- The embedded runtime lives at <app>/Contents/Frameworks/Hammerspoon.app.
-local EMBEDDED_RUNTIME_SUFFIX = "/Contents/Frameworks/Hammerspoon.app"
+-- The embedded runtime lives at <app>/Contents/Frameworks/<app.engine_bundle>.
+local EMBEDDED_RUNTIME_SUFFIX = "/Contents/Frameworks/" .. Identifiers.app.engine_bundle
 local LAUNCHER_SUFFIX = "/Contents/MacOS/" .. Identifiers.app.name
 local PAYLOAD_SUFFIX = "/Contents/Resources" .. M.DRIVER_SUBPATH
 

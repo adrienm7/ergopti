@@ -123,6 +123,14 @@ function M.console()
 	return own_window_by_number(number)
 end
 
+--- Hides the console's title: the engine titles its window « Hammerspoon
+--- Console », a program the user never installed (maintainer request of
+--- 2026-12-21: nothing the user sees names the runtime). The window keeps its
+--- title bar and its buttons.
+function M.hide_console_title()
+	hs.console.titleVisibility("hidden")
+end
+
 --- True when the webview's window is the focused window. Only the focused
 --- window is read; no window list is.
 --- @param view userdata|table The hs.webview object.

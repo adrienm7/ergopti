@@ -1,5 +1,7 @@
 # Single-use Shift: Windows, macOS, Linux and shared policy
 
+> Raw evidence this file linked was removed in the documentation cleanup of 2026-12-21; recover it with `git show 6d46dc93:<path>`.
+
 Audited source: `9c565c88c9a1366a2e9b18c1b9d2868509510975`. Date: November 5, 2026.
 
 Four reviewers examined the same module in separate pinned worktrees: Windows,
@@ -24,7 +26,7 @@ stop and stale callbacks. Every retained finding was reread at its original
 source owner during consolidation. Existing tests and earlier TODO/audit roots
 were inspected before treating a candidate as new.
 
-[Custody summary](validation/custody-summary.json) records **132 authenticated
+Custody summary records **132 authenticated
 source claims across 107 distinct source paths**. Claims overlap between
 reviewers; these are file-identity receipts, not 132 independent features or
 execution cases. Coverage totals **90 summary records**: 47 Windows aspect
@@ -60,7 +62,7 @@ additional native scenarios.
 
 Root consolidation additionally executed actual libxkbcommon through the
 original Linux Capture adapter with an explicit standard US keymap. The
-[native-component control](validation/native-inverse.lua) proves that live
+native-component control proves that live
 Caps Lock plus Shift produces `a`, while the detached inverse plan for `A`
 uses the same key plus Shift. It closes the native inverse-builder seam for
 that explicit keymap. It does not execute the whole Engine with physical input,
@@ -230,7 +232,7 @@ input session, not a silent success or proof of a native stuck key.
 
 The decisive trigger is the physical standalone RightCtrl tap. The initial
 fixture admits an otherwise unavailable ordered-pair declaration solely for
-initialization. A [further admission countercheck](validation/public-channel-admission-receipt.json)
+initialization. A further admission countercheck
 removes that declaration override, traps any attempt to load it, and uses an
 empty valid `config.toml` plus the explicitly enabled shipped tap-hold preset.
 Original production feature getters remain intact throughout. Both Lua5.4
@@ -278,7 +280,7 @@ not measured. Abstract magic-priority overlap controls are not reachable new
 user ASCII magic settings under the rare-symbol validator.
 
 macOS exposes a user timeout editor. The earlier root
-[programmatic boundary control](validation/infinity-qualification.lua) executes
+programmatic boundary control executes
 only original state arming; later supplements also execute the actual setter,
 public menu and original persistence. Free-text `1e309` reaches positive
 infinity and is persisted on the measured private path, but the next editor
@@ -361,7 +363,7 @@ baseline, but do not establish semantic adequacy. Earlier diagnostic fixture
 attempts are not acceptance evidence and no production body was changed to make
 a probe pass.
 
-The separate [root replay receipt](validation/root-replay/receipts.json) retains
+The separate root replay receipt retains
 37 successful process exits, their exact programs and output hashes, and
 explicit control assertions. All149 initial frozen role artifacts remained unchanged.
 The132/107 current-and-pinned source check is included. An earlier replay

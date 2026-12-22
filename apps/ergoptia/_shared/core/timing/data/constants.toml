@@ -1781,6 +1781,13 @@ prediction_display_ms = 2000
 # (LauncherLimits.releaseTagCharacters, generated).
 release_tag_characters = 64
 
+# macOS: the hexadecimal length of the per-launch update consent token the
+# launcher hands the embedded runtime, which an install command must carry to
+# skip Sparkle's second prompt. Even: the launcher draws half as many random
+# bytes. HS: updater/adapters/update_launcher.lua. Swift: UpdateConsentToken
+# (LauncherLimits.updateConsentTokenCharacters, generated).
+update_consent_token_characters = 64
+
 # Linux: the pkexec run of the XKB system installer. The password prompt waits
 # for the user and the script compiles the keymap several times: ten minutes,
 # where a stuck child still ends. LX: layouts/engine/registry/system_install.lua.

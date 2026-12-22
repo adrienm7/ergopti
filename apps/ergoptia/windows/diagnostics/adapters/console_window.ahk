@@ -22,6 +22,15 @@ class ConsoleWindowNative {
 		return true
 	}
 
+	; Titles the owned window.
+	; @param {Integer} Hwnd The script window handle.
+	; @param {String} Text The title.
+	; @returns {Boolean}
+	static Title(Hwnd, Text) {
+		WinSetTitle(Text, "ahk_id " . Hwnd)
+		return true
+	}
+
 	; Reads the owned window rectangle in screen coordinates.
 	; @param {Integer} Hwnd The script window handle.
 	; @returns {Object}

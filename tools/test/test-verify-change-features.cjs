@@ -245,6 +245,24 @@ for (const file of [
 ])
 	check(selectGates([file]).has('cross-cutting'), `${file}: cross-cutting checks must run`);
 check(!selectGates([]).has('cross-cutting'), 'an empty change runs nothing');
+// A change the js rule matches drops the cross-cutting gate as covered by js,
+// so the scoped js gate must carry every always-run check itself (until
+// 2026-12-21 it carried none, and a tools/ change ran no ratchet).
+for (const file of [
+	TOOLS_TEST + '/verify-change.cjs',
+	repoExpand('{tools.lib}/literal-ratchet.cjs')
+]) {
+	const gates = selectGates([file]);
+	const ran = new Set([
+		...(gates.get('js')?.checks || []),
+		...(gates.has('cross-cutting') ? always : [])
+	]);
+	const missing = always.filter((id) => !ran.has(id));
+	check(
+		missing.length === 0,
+		`${file}: always-run checks skipped: ${missing.slice(0, 5).join(', ')}`
+	);
+}
 
 // The repository-wide checks whose reds reached dev on 2026-12-16. The selector
 // named the js gate for most of them, but the whole JS suite was not run

@@ -1227,14 +1227,14 @@ _LCT_OfflineRefreshIsInfo() {
 	global _LayoutCatalogueLast, _LOGGER_REPEAT_ENABLED, LAYOUT_CATALOGUE_ERROR_OFFLINE, LAYOUT_CATALOGUE_ERROR_HTTP
 	SavedLast := _LayoutCatalogueLast, PreviousRepeat := _LOGGER_REPEAT_ENABLED
 	_LOGGER_REPEAT_ENABLED := false
-	for Scenario in [Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "offline", "level", "[INFO]"),
+	for Row in [Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "offline", "level", "[INFO]"),
 			Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "", "level", "[WARNING]"),
 			Map("code", LAYOUT_CATALOGUE_ERROR_OFFLINE, "kind", "error", "level", "[WARNING]"),
 			Map("code", LAYOUT_CATALOGUE_ERROR_HTTP, "kind", "", "level", "[WARNING]")] {
 		Captured := [], Done := 0
-		Failure := Map("code", Scenario["code"], "detail", "fixture")
-		if (Scenario["kind"] != "")
-			Failure["kind"] := Scenario["kind"]
+		Failure := Map("code", Row["code"], "detail", "fixture")
+		if (Row["kind"] != "")
+			Failure["kind"] := Row["kind"]
 		LoggerSetTestSink((Line) => Captured.Push(Line))
 		try {
 			_LayoutCatalogueFinishRefresh(Map("source", "bundled", "error", Failure), (*) => Done += 1)
@@ -1247,7 +1247,7 @@ _LCT_OfflineRefreshIsInfo() {
 		for Line in Captured
 			if InStr(Line, "The layout catalogue shows the", true) {
 				Found := true
-				AssertTrue(InStr(Line, Scenario["level"], true) > 0, Scenario["code"] . "/" . Scenario["kind"] . " is logged at " . Scenario["level"] . ": " . Line)
+				AssertTrue(InStr(Line, Row["level"], true) > 0, Row["code"] . "/" . Row["kind"] . " is logged at " . Row["level"] . ": " . Line)
 			}
 		AssertTrue(Found, "the outcome is logged")
 	}

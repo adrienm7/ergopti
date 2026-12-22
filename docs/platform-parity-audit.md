@@ -535,7 +535,8 @@ two dry sweeps, a source-file count, declaration coverage or a green generic CI.
 
 The dead-key delivery records 572 passing JS checks, successful final formatting,
 source/custody checks and independent replays in its
-[qualified local receipt](audits/platform-parity/2026-11-05-dead-keys/validation/verification.json).
+qualified local receipt (`validation/verification.json`, removed on 2026-12-21;
+`git show 6d46dc93:docs/audits/platform-parity/2026-11-05-dead-keys/validation/verification.json`).
 Its initial archive-format failure and correction are preserved there.
 
 [Preflight 42121216727](https://github.com/adrienm7/ergopti/actions/runs/42121216727)

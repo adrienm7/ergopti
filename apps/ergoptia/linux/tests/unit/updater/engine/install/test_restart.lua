@@ -43,7 +43,7 @@ helpers.describe("updater restart: starting the installed version", function()
 		local path = Restarter.cancel_path(4242, "1337", BOOT_ID)
 		helpers.assert_eq(path, require("core.fs.adapters.storage").path() .. ".relay-cancel-4242-1337-" .. BOOT_ID)
 		helpers.assert_eq(Restarter.cancel("relay", { run = run, pid = 4242, start_tick = "1337", boot_id = BOOT_ID }), true)
-		helpers.assert_eq(ran, { "/usr/bin/touch '" .. path .. "'" })
+		helpers.assert_eq(ran, { helpers.program("touch") .. " '" .. path .. "'" })
 		local refused, detail = Restarter.cancel("relay", { run = function() return false end, pid = 4242, start_tick = "1337", boot_id = BOOT_ID })
 		helpers.assert_eq(refused, false)
 		helpers.assert_contains(detail, "marker")
@@ -165,7 +165,7 @@ helpers.describe("updater restart: starting the installed version", function()
 
 	helpers.it("(quit-wins-over-reload) a relay command checks the cancellation marker after the wait", function()
 		local command = Restarter.relay_command(4242, "/home/u/launcher", {}, "/run/user/1/ergopti/relay-cancel-4242", "1337")
-		local wait, check, launch = command:find("/usr/bin/sleep 0.2; done;", 1, true), command:find("relay-cancel-4242", 1, true), command:find("exec ", 1, true)
+		local wait, check, launch = command:find(helpers.program("sleep") .. " 0.2; done;", 1, true), command:find("relay-cancel-4242", 1, true), command:find("exec ", 1, true)
 		helpers.assert_true(wait and check and launch and wait < check and check < launch,
 			"the marker is read after the old daemon exited and before the launcher starts")
 		helpers.assert_nil(Restarter.relay_command(4242, "/home/u/launcher", {}, nil, "1337"):find("relay-cancel", 1, true),

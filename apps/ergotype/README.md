@@ -55,3 +55,17 @@ platform.
 - A setting: add its control to the page's markup in `src/web/page.js`, its
   label in every locale (i18n skill), and keep it in the page's stored
   preferences.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[Monkeytype](https://monkeytype.com/)**, compared with web, no version (repo tag v26.50.0) on 2026-12-21 (web; open-source, free (donations)).
+- **[Keybr](https://www.keybr.com/)**, compared with web, no version on 2026-12-21 (web; open-source, not stated on the pages read).
+- **[10FastFingers](https://10fastfingers.com/)**, compared with web, no version on 2026-12-21 (web; proprietary, free).
+- **[TypingClub](https://www.typingclub.com/)**, compared with web, no version on 2026-12-21 (web; proprietary, free for individuals and schools; optional paid School Edition).
+
+<!-- competitors:end -->

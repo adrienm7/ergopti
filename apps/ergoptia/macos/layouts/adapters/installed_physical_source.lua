@@ -418,12 +418,15 @@ function M.new(dependencies)
 	--- @return table|nil owner
 	--- @return string|nil reason
 	--- @return boolean transient True when a later attempt may succeed.
+	--- @return string|nil code The native refusal token.
+	--- @return string|nil proof The identity proof that failed, when the module names one.
 	local function native_owner()
 		if owner then return owner end
 		local value, reason = resolution()
 		if not value then return nil, reason, false, nil end
 		local candidate, code, check = value.native.acquire()
 		if candidate == nil then
+			local proof = nil
 			local text = M.ACQUIRE_REASONS[code]
 			if text == nil then
 				text = code == nil and M.ACQUIRE_REFUSED or (M.ACQUIRE_REFUSED .. " (" .. tostring(code) .. ")")
@@ -431,6 +434,7 @@ function M.new(dependencies)
 				-- The module names the proof that failed (field report 2026-12-16), so the log tells a stale
 				-- runtime (`runtime`) apart from an app bundle whose seal broke (`app_signature` and the like).
 				text = text .. " (failed proof: " .. check .. ")"
+				proof = check
 				-- The runtime proof does not say which node broke custody: list the tree into the log
 				-- once, so nobody types ls in a Terminal (field report 2026-12-19).
 				if check == "runtime" then
@@ -441,7 +445,7 @@ function M.new(dependencies)
 					require("keyboard.adapters.runtime.launcher_identity_diagnostic").run_once(nil)
 				end
 			end
-			return nil, text, code == "retiring", code
+			return nil, text, code == "retiring", code, proof
 		end
 		owner = candidate
 		live_owners[owner] = true
@@ -464,10 +468,11 @@ function M.new(dependencies)
 	--- @return string|nil reason Why it is not held, from `M.ACQUIRE_REASONS` or the resolution.
 	--- @return boolean transient True only for `M.ACQUIRE_RETIRING`, which a later attempt may pass.
 	--- @return string|nil code The native refusal token (a key of `M.ACQUIRE_REASONS`), nil otherwise.
+	--- @return string|nil proof The failed identity proof (`runtime`, `app_signature`...) when named.
 	function port.acquire()
-		local source, why, transient, code = native_owner()
+		local source, why, transient, code, proof = native_owner()
 		if source ~= nil then return true end
-		return false, why, transient == true, code
+		return false, why, transient == true, code, proof
 	end
 
 	--- The `spawn` port physical_capture expects.

@@ -65,3 +65,16 @@ They still live under `tools/test/` and need only Node on every platform.
 - An export target: change `src/common/layout_composer/target_compiler.js`
   and `src/web/layout_composer/target_export.js`, with a case in
   `tools/test/test-layout-editor-target-exports.cjs`.
+
+## Competitors
+
+<!-- competitors:begin (generated from competitors.json) -->
+
+Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
+run `node tools/codegen/codegen-competitors-readme.cjs`.
+
+- **[Keyboard Layout Editor](https://www.keyboard-layout-editor.com/)**, compared with web, no version on 2026-12-21 (web; source-available, free).
+- **[Microsoft Keyboard Layout Creator](https://www.microsoft.com/en-us/download/details.aspx?id=102134)**, compared with MSKLC 1.4 on 2026-12-21 (Windows; proprietary, free download).
+- **[Ukelele](https://software.sil.org/ukelele/)**, compared with Ukelele 3.7.2 on 2026-12-21 (macOS; proprietary, free (freeware licence)).
+
+<!-- competitors:end -->

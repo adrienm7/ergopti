@@ -157,7 +157,7 @@ helpers.describe("file_watchers subsecond polling", function()
 				local timestamp = tostring(epoch_seconds) .. "." .. fraction
 				local result = os.execute("touch -m -d '@" .. timestamp .. "' " .. quoted_path)
 				helpers.assert_true(result == true or result == 0, "fixed file timestamp must be acknowledged")
-				local pipe = held_popen("/usr/bin/date -r " .. quoted_path .. " +%s.%N", "r")
+				local pipe = held_popen(helpers.program("date") .. " -r " .. quoted_path .. " +%s.%N", "r")
 				helpers.assert_true(pipe ~= nil, "read the actual kernel file timestamp independently")
 				local observed = pipe:read("*a")
 				local closed = pipe:close()
@@ -181,7 +181,7 @@ helpers.describe("file_watchers subsecond polling", function()
 					}
 				end
 				io.popen = function(command, ...)
-					if command:find("/usr/bin/date -r " .. quoted_path .. " ", 1, true) == 1 then
+					if command:find(helpers.program("date") .. " -r " .. quoted_path .. " ", 1, true) == 1 then
 						precision_reads = precision_reads + 1
 					end
 					return held_popen(command, ...)
@@ -213,7 +213,7 @@ helpers.describe("file_watchers subsecond polling", function()
 			io.popen = held_popen
 			package.loaded["core.fs.engine.file_watchers"] = previous_watcher
 			package.loaded["posix"], package.preload["posix"] = previous_posix, previous_preload
-			local removed = os.execute("/usr/bin/rm -rf '" .. dir:gsub("'", "'\\''") .. "'")
+			local removed = os.execute(helpers.program("rm") .. " -rf '" .. dir:gsub("'", "'\\''") .. "'")
 			helpers.assert_true(ok, tostring(err))
 			helpers.assert_true(stopped, tostring(stop_error))
 			helpers.assert_true(removed == true or removed == 0, "owned fixture removal must be acknowledged")
@@ -534,7 +534,7 @@ helpers.describe("file_watchers", function()
 				local now_ms = 1000
 				local dir = make_temp_dir()
 				local sub = dir .. "/sub"
-				os.execute("/usr/bin/mkdir -p '" .. sub:gsub("'", "'\\''") .. "' 2>/dev/null")
+				os.execute(helpers.program("mkdir") .. " -p '" .. sub:gsub("'", "'\\''") .. "' 2>/dev/null")
 				write_file(sub .. "/personal.toml")
 				local fw = helpers.load_module_with_dependency("core.fs.engine.file_watchers", "luv", false)
 				local fired = 0
@@ -555,7 +555,7 @@ helpers.describe("file_watchers", function()
 			helpers.it("personal_dir empty (no .toml files) is a no-op", function()
 				local dir = make_temp_dir()
 				local sub = dir .. "/sub"
-				os.execute("/usr/bin/mkdir -p '" .. sub:gsub("'", "'\\''") .. "' 2>/dev/null")
+				os.execute(helpers.program("mkdir") .. " -p '" .. sub:gsub("'", "'\\''") .. "' 2>/dev/null")
 				write_file(sub .. "/readme.txt", "hello")
 				local fw = helpers.load_module_with_dependency("core.fs.engine.file_watchers", "luv", false)
 				local fired = 0
@@ -755,7 +755,7 @@ helpers.describe("file watcher fixture directories", function()
 		local root = helpers.driver_root()
 		local writable = write_file(dir .. "/init.lua", "return {}")
 		rm_dir(dir)
-		helpers.assert_true(writable, "/usr/bin/mktemp must create a writable directory: " .. dir)
+		helpers.assert_true(writable, helpers.program("mktemp") .. " must create a writable directory: " .. dir)
 		helpers.assert_true(dir:sub(1, 1) == "/" or dir:find("^%a:[/\\]") ~= nil, "the fixture path is absolute: " .. dir)
 		helpers.assert_true(not dir:find("^/tmp/"), "the watcher's /tmp/ filter must not hide the fixture: " .. dir)
 		helpers.assert_true(dir:sub(1, #root + 1) ~= root .. "/",

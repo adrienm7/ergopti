@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Holds the three supply-chain pieces of engineering platform item 9 to the
  * tree they describe:
- * 1. .github/dependabot.yml has one entry per lockfile directory (npm
+ * 1. dependabot.yml has one entry per lockfile directory (npm
  *    package-lock.json, uv.lock, SwiftPM Package.resolved), each against dev,
  *    weekly and grouped, plus the GitHub Actions entry for the workflows and
  *    the composite actions. A lockfile without an entry is never updated, and
@@ -15,7 +15,7 @@
  *    updated at its source.
  * 2. The Scorecard workflow scores main with read-only default permissions
  *    and publishes its results, and the README shows its badge.
- * 3. The release SBOM (tools/build/build-sbom.cjs) builds from the committed
+ * 3. The release SBOM (build-sbom.cjs) builds from the committed
  *    sources, is byte-identical across two builds, refuses a planted asset
  *    without a hash, a bad version and an unknown lockfile version, keeps the
  *    stronger scope of a package two locks list, and the publication action
@@ -32,12 +32,14 @@ const YAML = require('yaml');
 const { repositoryFiles } = require('../lib/modules.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const sbom = require('../build/build-sbom.cjs');
+const products = require('../lib/products.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DEPENDABOT_REL = '.github/dependabot.yml';
-const SCORECARD_REL = '.github/workflows/scorecard.yml';
-const PUBLISH_REL = '.github/actions/publish-release/action.yml';
-const SBOM_ASSET = 'ergoptia-sbom.cdx.json';
+const ROOT = repoPaths.REPO_ROOT;
+const DEPENDABOT_REL = repoPaths.rel('github', 'dependabot.yml');
+const SCORECARD_REL = repoPaths.rel('github.workflows', 'scorecard.yml');
+const PUBLISH_REL = repoPaths.rel('github', 'actions', 'publish-release', 'action.yml');
+const SBOM_ASSET = `${products.name('app', 'slug')}-sbom.cdx.json`;
 const BRANCH = 'dev';
 // The lockfile each ecosystem's entry stands for.
 const LOCKFILES = Object.freeze({
@@ -45,7 +47,7 @@ const LOCKFILES = Object.freeze({
 	'uv.lock': 'uv',
 	'Package.resolved': 'swift'
 });
-const FIXTURES = 'tools/test/fixtures/';
+const FIXTURES = `${repoPaths.rel('tools.test', 'fixtures')}/`;
 const ACTION_DIRECTORIES = Object.freeze(['/', '/.github/actions/*']);
 
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');

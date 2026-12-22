@@ -136,12 +136,12 @@ _TAE_RegisterLine(Line) {
 ; Types Text, then the terminator, into a clean engine holding Line.
 ; @returns {Object} { Bursts: the injected bursts, Actions: the scheduled fields }.
 _TAE_Replay(Line, Text, Terminator) {
-	global _AHK_SendInput, _SendHook, _HotstringRegistrar, _HSE_EntryActionHook, HSE_LastEndChar
+	global _AHK_SendBatch, _SendHook, _HotstringRegistrar, _HSE_EntryActionHook, HSE_LastEndChar
 	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
-	Saved := [_AHK_SendInput, _SendHook, _HotstringRegistrar, _HSE_EntryActionHook, HSE_WORD_TERMINATORS,
+	Saved := [_AHK_SendBatch, _SendHook, _HotstringRegistrar, _HSE_EntryActionHook, HSE_WORD_TERMINATORS,
 		HSE_CONSUMED_DELIMITERS]
 	World := { Bursts: [], Actions: [] }
-	_AHK_SendInput := (Keys) => (World.Bursts.Push(Keys), 1)
+	_AHK_SendBatch := (Keys) => (World.Bursts.Push(Keys), 1)
 	_SendHook := 0
 	_HotstringRegistrar := 0
 	_HSE_EntryActionHook := (Fields) => World.Actions.Push(Fields)
@@ -162,7 +162,7 @@ _TAE_Replay(Line, Text, Terminator) {
 		}
 		return World
 	} finally {
-		_AHK_SendInput := Saved[1], _SendHook := Saved[2], _HotstringRegistrar := Saved[3]
+		_AHK_SendBatch := Saved[1], _SendHook := Saved[2], _HotstringRegistrar := Saved[3]
 		_HSE_EntryActionHook := Saved[4], HSE_WORD_TERMINATORS := Saved[5], HSE_CONSUMED_DELIMITERS := Saved[6]
 		HSE_RegistryClear()
 		HSE_HardReset()

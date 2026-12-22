@@ -1,0 +1,302 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$comment": "The format of every competitors.json, one per module folder (apps/<app>, packages/<group>/<pkg>). tools/lib/competitors.cjs validates each file against this schema with the module registry's schema-subset validator, enforces the cross-file rules (one owner of each product's shared facts, references by id), and renders each README's Competitors section; tools/test/test-competitors.cjs is the gate. The site comparison tables read these files through that loader.",
+	"title": "Module competitors",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schema", "module", "competitors"],
+	"properties": {
+		"$schema": {
+			"type": "string",
+			"description": "Relative path to this schema, for editor completion."
+		},
+		"schema": {
+			"const": 1,
+			"description": "The competitors format version."
+		},
+		"module": {
+			"type": "string",
+			"pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+			"description": "The module this file belongs to: its folder name."
+		},
+		"ergopti": {
+			"type": "array",
+			"description": "Ergopti's own side of the compared features, with the same keys as the competitors' features, so a comparison table has our column too.",
+			"items": {
+				"$ref": "#/$defs/ownFeature"
+			}
+		},
+		"competitors": {
+			"type": "array",
+			"minItems": 1,
+			"description": "The products this module is compared with.",
+			"items": {
+				"oneOf": [
+					{
+						"$ref": "#/$defs/ownerEntry"
+					},
+					{
+						"$ref": "#/$defs/referenceEntry"
+					}
+				]
+			}
+		}
+	},
+	"$defs": {
+		"id": {
+			"type": "string",
+			"pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+			"description": "The product's stable identifier, shared by every module that compares with it."
+		},
+		"url": {
+			"type": "string",
+			"pattern": "^https://[^\\s/]+\\.[^\\s/]+(/[^\\s]*)?$",
+			"description": "An absolute https URL, checked offline for its form only."
+		},
+		"date": {
+			"type": "string",
+			"pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+			"description": "The day a fact was checked, YYYY-MM-DD."
+		},
+		"text": {
+			"type": "string",
+			"minLength": 3
+		},
+		"textList": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/text"
+			}
+		},
+		"support": {
+			"enum": ["yes", "partial", "no"],
+			"description": "Whether the product has the feature."
+		},
+		"platform": {
+			"enum": ["windows", "macos", "linux", "web", "ios", "android", "firmware", "service"],
+			"description": "Where the product runs; service is a hosted bot or service with no app to install."
+		},
+		"product": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["name", "url", "version", "platforms", "licence", "price", "source", "checked"],
+			"description": "The facts about the product itself, the same whatever module compares with it; only the owner entry holds them.",
+			"properties": {
+				"name": {
+					"$ref": "#/$defs/text"
+				},
+				"url": {
+					"$ref": "#/$defs/url"
+				},
+				"version": {
+					"$ref": "#/$defs/version"
+				},
+				"version_source": {
+					"$ref": "#/$defs/url",
+					"description": "Where the compared version was read, when not on source."
+				},
+				"vendor": {
+					"$ref": "#/$defs/text"
+				},
+				"references": {
+					"type": "array",
+					"description": "The pages to come back to (details, testimonials, changelog, articles).",
+					"items": {
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["label", "url"],
+						"properties": {
+							"label": {
+								"$ref": "#/$defs/text"
+							},
+							"url": {
+								"$ref": "#/$defs/url"
+							},
+							"why": {
+								"$ref": "#/$defs/text"
+							}
+						}
+					}
+				},
+				"platforms": {
+					"type": "array",
+					"minItems": 1,
+					"description": "Where the product runs.",
+					"items": {
+						"$ref": "#/$defs/platform"
+					}
+				},
+				"licence": {
+					"enum": ["proprietary", "open-source", "source-available", "public-domain"],
+					"description": "The licence family."
+				},
+				"spdx": {
+					"type": "string",
+					"pattern": "^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$",
+					"description": "The SPDX identifier, for an open-source product."
+				},
+				"price": {
+					"$ref": "#/$defs/text",
+					"description": "The price as the source states it (free, one-time, subscription)."
+				},
+				"source": {
+					"$ref": "#/$defs/url",
+					"description": "Where the platforms, licence and price were read."
+				},
+				"checked": {
+					"$ref": "#/$defs/date",
+					"description": "The day the version and every fact without its own checked date were read."
+				}
+			}
+		},
+		"feature": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["key", "support", "fact", "source"],
+			"description": "One compared feature, stated as a sourced fact about the product's compared version; version and checked override the product's when this fact was read separately.",
+			"properties": {
+				"key": {
+					"$ref": "#/$defs/id"
+				},
+				"support": {
+					"$ref": "#/$defs/support"
+				},
+				"fact": {
+					"$ref": "#/$defs/text"
+				},
+				"source": {
+					"$ref": "#/$defs/url"
+				},
+				"version": {
+					"$ref": "#/$defs/version"
+				},
+				"checked": {
+					"$ref": "#/$defs/date"
+				}
+			}
+		},
+		"ownFeature": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["key", "support", "fact", "source"],
+			"description": "Ergopti's side of one compared feature; source is a repository path or a URL.",
+			"properties": {
+				"key": {
+					"$ref": "#/$defs/id"
+				},
+				"support": {
+					"$ref": "#/$defs/support"
+				},
+				"fact": {
+					"$ref": "#/$defs/text"
+				},
+				"source": {
+					"type": "string",
+					"pattern": "^(https://[^\\s]+|[A-Za-z0-9_.-]+(/[A-Za-z0-9_.@-]+)*)$"
+				}
+			}
+		},
+		"taken": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["what", "ref"],
+			"description": "Something we took from the product, and where it landed.",
+			"properties": {
+				"what": {
+					"$ref": "#/$defs/text"
+				},
+				"ref": {
+					"type": "string",
+					"pattern": "^(branch:[A-Za-z0-9._/-]+|commit:[0-9a-f]{7,40})$",
+					"description": "branch:<name> or commit:<sha>."
+				},
+				"date": {
+					"$ref": "#/$defs/date"
+				}
+			}
+		},
+		"ownerEntry": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "product", "features", "better", "taken", "differences"],
+			"description": "The entry that owns the product's shared facts; exactly one per id in the repository.",
+			"properties": {
+				"id": {
+					"$ref": "#/$defs/id"
+				},
+				"product": {
+					"$ref": "#/$defs/product"
+				},
+				"areas": {
+					"$ref": "#/$defs/textList"
+				},
+				"features": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/feature"
+					}
+				},
+				"better": {
+					"$ref": "#/$defs/textList"
+				},
+				"taken": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/taken"
+					}
+				},
+				"differences": {
+					"$ref": "#/$defs/textList"
+				},
+				"notes": {
+					"$ref": "#/$defs/text"
+				}
+			}
+		},
+		"referenceEntry": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "product_ref", "features", "better", "taken", "differences"],
+			"description": "A module comparing with a product another module owns: the shared facts are read from product_ref, never repeated.",
+			"properties": {
+				"id": {
+					"$ref": "#/$defs/id"
+				},
+				"product_ref": {
+					"type": "string",
+					"pattern": "^(apps/[a-z0-9-]+|packages/[a-z]+/[a-z0-9-]+)$",
+					"description": "The module folder whose competitors.json owns this id."
+				},
+				"areas": {
+					"$ref": "#/$defs/textList"
+				},
+				"features": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/feature"
+					}
+				},
+				"better": {
+					"$ref": "#/$defs/textList"
+				},
+				"taken": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/taken"
+					}
+				},
+				"differences": {
+					"$ref": "#/$defs/textList"
+				},
+				"notes": {
+					"$ref": "#/$defs/text"
+				}
+			}
+		},
+		"version": {
+			"type": "string",
+			"minLength": 3,
+			"description": "The compared version as the source states it (\"Espanso 2.2.1\", \"Circut 1.0\"), or \"web, no version\" for a hosted product checked on a date."
+		}
+	}
+}

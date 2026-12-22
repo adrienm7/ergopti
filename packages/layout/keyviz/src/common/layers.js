@@ -65,13 +65,14 @@ function layerOf(modifiers) {
  * Whether a layer state can be drawn for a layout.
  * @param {object} model - From parseKeylayout.
  * @param {{layer: string, deadKey: string|null}} state
- * @param {{layer?: object|null}} [overlays] - Overlay layers the board offers.
+ * @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
  * @returns {boolean}
  */
 export function layerStateAvailable(model, state, overlays = {}) {
 	if (state.deadKey !== null && !Object.hasOwn(model.deadKeys, state.deadKey)) return false;
 	if (VIEWS.includes(state.layer)) return true;
-	if (state.layer === 'layer') return state.deadKey === null && Object.hasOwn(overlays, 'layer');
+	if (state.layer === 'layer' || Object.hasOwn(overlays, state.layer))
+		return state.deadKey === null && Object.hasOwn(overlays, state.layer);
 	return Object.hasOwn(model.combinations, state.layer);
 }
 
@@ -81,7 +82,7 @@ export function layerStateAvailable(model, state, overlays = {}) {
  * @param {{layer: string, deadKey: string|null}} state - The current state.
  * @param {{modifier?: string, deadKey?: string, escape?: boolean, select?: object}} action -
  *   A modifier key clicked, a dead key clicked, Escape, or a state picked.
- * @param {{layer?: object|null}} [overlays] - Overlay layers the board offers.
+ * @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
  * @returns {{layer: string, deadKey: string|null}}
  * @throws {Error} On an unknown action or modifier.
  */
@@ -117,7 +118,7 @@ export function nextLayerState(model, state, action, overlays = {}) {
 /**
  * The buildViewModel options that draw a layer state.
  * @param {{layer: string, deadKey: string|null}} state
- * @param {{layer?: object|null}} [overlays] - Overlay layers by layer id.
+ * @param {Object<string, object|null>} [overlays] - Overlay layers by layer id.
  * @returns {object} single, slots, deadKey and overlay options (unset ones undefined).
  */
 export function layerStateOptions(state, overlays = {}) {
@@ -128,7 +129,8 @@ export function layerStateOptions(state, overlays = {}) {
 		deadKey: state.deadKey,
 		layerState: state
 	};
-	if (state.layer === 'layer') options.overlay = overlays.layer ?? undefined;
+	if (state.layer === 'layer' || Object.hasOwn(overlays, state.layer))
+		options.overlay = overlays[state.layer] ?? undefined;
 	else if (state.layer === 'base') options.single = 'base';
 	else if (state.layer !== 'all') options.single = state.layer;
 	else if (state.deadKey !== null) options.slots = ['base', 'shift'];
@@ -164,7 +166,7 @@ export function parseLayerStateId(id) {
  * reaches directly.
  * @param {object} model - From parseKeylayout.
  * @param {object} labels - Merged labels (mergeLabels).
- * @param {{layer?: object|null}} [overlays] - Overlay layers the board offers.
+ * @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
  * @param {(terminator: string) => string} deadLegend - The legend of a dead key.
  * @returns {Array<{id: string, label: string, state: object}>}
  */
@@ -184,11 +186,13 @@ export function layerStateChoices(model, labels, overlays, deadLegend) {
 			state: { layer, deadKey: null }
 		});
 	}
-	if (Object.hasOwn(overlays ?? {}, 'layer'))
+	// Every overlay the board offers, in the order the page gives them: the
+	// navigation layer a hold latches, and layers a page only selects.
+	for (const [id, overlay] of Object.entries(overlays ?? {}))
 		choices.push({
-			id: 'layer',
-			label: overlays.layer?.name ?? labels.layers.layer,
-			state: { layer: 'layer', deadKey: null }
+			id,
+			label: overlay?.name ?? labels.layers[id] ?? id,
+			state: { layer: id, deadKey: null }
 		});
 	const states = new Map();
 	for (const cells of Object.values(model.keys))

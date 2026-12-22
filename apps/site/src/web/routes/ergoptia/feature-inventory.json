@@ -1176,6 +1176,36 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.magic_key.text_expansion_emoji_shortcodes",
+		"family": "feature",
+		"labels": {
+			"fr": "hotstrings.magic_key.text_expansion_emoji_shortcodes",
+			"en": "hotstrings.magic_key.text_expansion_emoji_shortcodes"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.magic_key.text_expansion_superscripts",
+		"family": "feature",
+		"labels": {
+			"fr": "hotstrings.magic_key.text_expansion_superscripts",
+			"en": "hotstrings.magic_key.text_expansion_superscripts"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.french_distancesreduction.suffixes_a",
 		"family": "feature",
 		"labels": {

@@ -74,3 +74,31 @@ helpers.describe("former identity notice (rename-ergoptia-macos-regrant)", funct
 		helpers.assert_eq(#state.shown, 1)
 	end)
 end)
+
+helpers.describe("renamed engine notice (TODO 2026-12-21 runtime names)", function()
+	helpers.it("reads the launcher's flag name from the shared identifiers", function()
+		local Identifiers = require("core.text.engine.identifiers")
+		helpers.assert_eq(Notice.ENGINE_RENAME_KEY, Identifiers.macos_notifications.engine_rename_notice_setting)
+	end)
+
+	helpers.it("shows the notice once when the launcher set the flag", function()
+		local state = deps_with(nil)
+		state.settings[Notice.ENGINE_RENAME_KEY] = true
+		helpers.assert_true(Notice.run_engine_rename(state.deps))
+		helpers.assert_eq(#state.shown, 1)
+		helpers.assert_eq(state.shown[1].message, "text:startup.engine_renamed_regrant")
+		helpers.assert_nil(state.settings[Notice.ENGINE_RENAME_KEY], "the flag is cleared")
+		helpers.assert_eq(Notice.run_engine_rename(state.deps), false, "a reload shows nothing")
+		helpers.assert_eq(Notice.run(state.deps), false, "the former identity notice stays separate")
+		helpers.assert_eq(#state.shown, 1)
+	end)
+
+	helpers.it("a refused or raising notification never comes back at the next boot", function()
+		for _, notify in ipairs({ function() return false, "refused" end, function() error("boom") end }) do
+			local state = deps_with(nil, notify)
+			state.settings[Notice.ENGINE_RENAME_KEY] = true
+			helpers.assert_eq(Notice.run_engine_rename(state.deps), false)
+			helpers.assert_nil(state.settings[Notice.ENGINE_RENAME_KEY])
+		end
+	end)
+end)

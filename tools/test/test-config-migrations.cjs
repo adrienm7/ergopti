@@ -226,6 +226,18 @@ function validateOp(op, where) {
 		}
 		if (op.section === op.to_section) fail(where, 'move_chord_action must change section');
 	}
+	if (op.op === 'rebuild_map' && op.member_fields !== undefined) {
+		const fields = op.member_fields;
+		if (!Array.isArray(fields) || fields.length === 0)
+			return fail(where, 'rebuild_map member_fields must be a non-empty array');
+		if (
+			fields.some(
+				(field, index) =>
+					typeof field !== 'string' || !BARE.test(field) || fields.indexOf(field) !== index
+			)
+		)
+			fail(where, 'rebuild_map member_fields must be distinct bare keys');
+	}
 	if (op.op === 'map_value') {
 		if (!Array.isArray(op.map) || op.map.length === 0)
 			return fail(where, 'map_value needs a non-empty map');
@@ -621,6 +633,28 @@ function rebuildMap(model, op) {
 	const names = sectionsAtOrBelow(model, root);
 	if (!names.some((name) => name !== root)) return;
 	if (model.get(op.section)?.has(op.key)) return;
+	if (op.member_fields !== undefined) {
+		// Each section below the map is one member, a table of the declared fields.
+		const fields = new Set(op.member_fields);
+		const records = {};
+		for (const name of names) {
+			const values = model.get(name);
+			if (name === root) {
+				if (values.size > 0) return;
+				continue;
+			}
+			const record = {};
+			for (const [key, value] of values) {
+				if (!fields.has(key) || !isScalar(value)) return;
+				record[key] = value;
+			}
+			records[name.slice(root.length + 1)] = record;
+		}
+		for (const name of names) model.delete(name);
+		if (!model.has(op.section)) model.set(op.section, new Map());
+		model.get(op.section).set(op.key, records);
+		return;
+	}
 	const member = (value) =>
 		isScalar(value) || (Array.isArray(value) && value.every((item) => isScalar(item)));
 	const rebuilt = {};

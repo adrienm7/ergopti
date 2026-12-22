@@ -12,8 +12,8 @@
  * selector, lay out at phone width in light and dark without a sideways page
  * scroll, fit every key label inside its key, override shortcuts per modifier
  * combination through save and reload, keep a corpus the user picked when the
- * app's « Ma frappe » refreshes, and check that no raw locale key is shown in any tool tab of the 21
- * locales. Page errors and requests outside the loopback origin fail the gate.
+ * app's « Ma frappe » refreshes, start from a layout the user saved, and check that no raw locale
+ * key is shown in any tool tab of the 21 locales. Page errors and requests outside the loopback origin fail the gate.
  * ==============================================================================
  */
 
@@ -1128,6 +1128,7 @@ async function exerciseSiteOpensOnErgopti(browser, origin) {
 	await exerciseForeignFiles(page);
 	await exerciseFingeringPerKeyboard(page);
 	await exerciseStartAnyLayout(page);
+	await exerciseStartOwnLayout(page);
 	assert.deepEqual(errors, []);
 	await context.close();
 }
@@ -1176,6 +1177,63 @@ async function exerciseStartAnyLayout(page) {
 	);
 	await tool(page, 'details');
 	assert.equal(await page.inputValue('#le-name'), 'My layout (based on Colemak-DH)');
+}
+
+/**
+ * (editor-start-own-layout) « Start from » lists the layouts the user keeps
+ * (the Comparer's own layouts, here this browser's) above the library, in a
+ * group of their own, and starts a copy of one; before the fix only « Open »
+ * reached a saved layout.
+ * @param {import('playwright').Page} page
+ */
+async function exerciseStartOwnLayout(page) {
+	const ownName = 'Saved test layout';
+	await page.evaluate((name) => {
+		const rows = window.LAYOUT_ANALYSIS_DATA.layouts.find((layout) => layout.id === 'colemak_dh');
+		const key = window.LAYOUT_ANALYSIS_FILES.SETTINGS_KEY;
+		const saved = JSON.parse(window.localStorage.getItem(key) || '{}');
+		const own = { ...rows, id: 'user_saved_test', name };
+		window.localStorage.setItem(key, JSON.stringify({ ...saved, imported: [own] }));
+	}, ownName);
+	await page.click('#le-new');
+	await page.waitForSelector('#le-start-layout optgroup[data-group="own"] option');
+	const groups = await page.$$eval('#le-start-layout optgroup', (nodes) =>
+		nodes.map((node) => ({
+			id: node.dataset.group,
+			label: node.label,
+			names: [...node.querySelectorAll('option')].map((option) => option.textContent)
+		}))
+	);
+	assert.deepEqual(
+		groups.map((group) => [group.id, group.label]),
+		[
+			['own', 'My layouts'],
+			['library', 'Library']
+		],
+		'the saved layouts come first, in a group of their own'
+	);
+	assert.deepEqual(groups[0].names, [ownName]);
+	assert.ok(groups[1].names.length > 100, 'the library is still listed');
+	assert.equal(await page.inputValue('#le-start-layout'), 'own:user_saved_test');
+	await page.fill('#le-start-search', 'saved test');
+	assert.deepEqual(
+		await page.$$eval('#le-start-layout option', (options) =>
+			options.map((option) => option.textContent)
+		),
+		[ownName],
+		'the search reaches the saved layouts'
+	);
+	await page.click('#le-start-library-go');
+	if (await page.locator('#le-confirm-yes').count()) await page.click('#le-confirm-yes');
+	await page.waitForSelector('#le-start', { state: 'detached' });
+	const legend = (code) => page.textContent(`#le-board [data-code="${code}"] .keyviz-legends`);
+	assert.deepEqual(
+		[await legend('KeyE'), await legend('KeyF')],
+		['f', 't'],
+		"the saved layout's letters on the board"
+	);
+	await tool(page, 'details');
+	assert.equal(await page.inputValue('#le-name'), `My layout (based on ${ownName})`);
 }
 
 /**

@@ -471,7 +471,7 @@ SFD_ConfigureUiaWorker(
 #Include ../platform/input/keyboard_hook.ahk
 #Include ../core/ui/ui/editors.ahk
 
-; Lock _AHK_SendText / _AHK_SendInput to no-ops AFTER the adapter has been
+; Lock _AHK_SendText / _AHK_SendBatch to no-ops AFTER the adapter has been
 ; included (the adapter sets them to real lambdas; InstallSendNoOps overwrites
 ; them so no keystroke can escape into the OS during test execution).
 InstallSendNoOps()

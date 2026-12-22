@@ -251,8 +251,11 @@ helpers.describe("installed source port: the closed task set", function()
 		end
 		-- Field report 2026-12-16: « identity » alone could not tell a stale runtime from a broken app seal.
 		world.refuse_code, world.refuse_check = "identity", "app_signature"
-		held, why, transient = port.acquire()
+		local code, proof
+		held, why, transient, code, proof = port.acquire()
 		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity .. " (failed proof: app_signature)")
+		helpers.assert_eq(code, "identity")
+		helpers.assert_eq(proof, "app_signature", "the caller tells a broken app seal from a stale runtime")
 		-- Field report 2026-12-19: the runtime proof names no node, so its refusal lists the tree into the log.
 		-- Field report 2026-12-20: the same proof fails for a refused launcher identity, so its facts are logged too.
 		local diagnosed, launcher_diagnosed = {}, 0
@@ -272,8 +275,9 @@ helpers.describe("installed source port: the closed task set", function()
 		helpers.assert_eq(diagnosed, { require("keyboard.adapters.karabiner.ke_paths").OWNED.RUNTIME_DIR })
 		helpers.assert_eq(launcher_diagnosed, 1, "the runtime proof also logs the launcher's identity facts")
 		world.refuse_check = "not a token"
-		held, why = port.acquire()
+		held, why, transient, code, proof = port.acquire()
 		helpers.assert_eq(why, Source.ACQUIRE_REASONS.identity)
+		helpers.assert_nil(proof, "a malformed proof name is not passed on")
 		world.refuse_check = nil
 		world.refuse_code = "unknown"
 		held, why, transient = port.acquire()
