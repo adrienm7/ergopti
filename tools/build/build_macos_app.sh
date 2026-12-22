@@ -631,6 +631,10 @@ assemble_app() {
 	# tools/test/test-macos-bundle-payload.cjs proves every runtime reference
 	# still resolves in this set.
 	node "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"
+	# The app's Lua carries no comment; every statement keeps its line number, so
+	# a trace names the repository's lines. Before codesign seals the resources.
+	node "$REPO_ROOT/tools/build/compact-lua-payload.cjs" "$app_root" \
+		|| fail "The staged Lua sources could not be compacted."
 	# Generated metadata has actual native archive identities; no catalogue is
 	# committed or inferred from a version. A local build may omit this optional
 	# runtime, but a supplied producer-input directory must qualify both hosts.

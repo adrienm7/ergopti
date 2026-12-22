@@ -303,6 +303,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-bundle-payload.cjs"],
 			"repro": "npm run test:linux-bundle-payload"
+		},
+		{
+			"id": "js-compact-lua-payload",
+			"ordinal": 876,
+			"name": "packaged Lua without comments compiles to the same chunks",
+			"cmd": "node",
+			"args": ["tools/test/test-compact-lua-payload.cjs"],
+			"repro": "npm run test:compact-lua-payload",
+			"platforms": ["linux", "darwin"]
 		}
 	]
 }

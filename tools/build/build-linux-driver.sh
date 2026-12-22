@@ -420,6 +420,11 @@ if [ $MISSING -gt 0 ]; then
 fi
 
 FILE_COUNT=$(find "${BUILD_DIR}" -type f | wc -l)
+# Compared byte for byte above; from here on the bundle's Lua carries no comment.
+# Every statement keeps its line, so a trace names the repository's lines.
+node "${SCRIPT_DIR}/compact-lua-payload.cjs" "${BUILD_DIR}/linux"
+node "${SCRIPT_DIR}/compact-lua-payload.cjs" "${BUILD_DIR}/_shared"
+
 echo "  OK — all ${#REQUIRED_FILES[@]} required files and ${UI_FILE_COUNT} UI assets present (${FILE_COUNT} total files)."
 
 # ============================================================================
