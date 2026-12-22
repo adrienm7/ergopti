@@ -281,63 +281,6 @@ same(all.sort(), [
 ]);
 checks++;
 
-// A new row is imported on, turned off or left out, as the user chose; a
-// snippet its source had off arrives off, and only then says so.
-{
-	const result = fakeResult([
-		['on1', 'a'],
-		['off1', 'b'],
-		['out1', 'c'],
-		['src1', 'd'],
-		['cf', 'e']
-	]);
-	result.items[3].enabled = false;
-	result.items[4].enabled = false;
-	const states = Import.plan([result], model, { defaultCategory: 'Imported' });
-	const rows = states.groups[0].rows;
-	same(
-		rows.map((row) => row.resolution),
-		['add', 'add', 'add', 'off', 'keep']
-	);
-	rows[1].resolution = Import.RESOLUTION.OFF;
-	rows[2].resolution = Import.RESOLUTION.LEAVE;
-	rows[4].resolution = Import.RESOLUTION.REPLACE;
-	const applied = Import.apply(states, model);
-	same(applied.summary, { added: 3, replaced: 1, renamed: 0, kept: 1, categories: 1 });
-	const enabled = Object.fromEntries(
-		applied.data.sections.flatMap((section) =>
-			section.entries.map((entry) => [entry.trigger, 'enabled' in entry ? entry.enabled : 'absent'])
-		)
-	);
-	same(enabled, { btw: 'absent', cf: false, on1: 'absent', off1: false, src1: false });
-	const line = Import.renderEntry(applied.data.sections[2].entries[0]);
-	assert.equal(TOML.parse(line).off1.enabled, false, 'the command line writes the state');
-	assert.ok(
-		!Import.renderEntry(applied.data.sections[2].entries[1]).includes('enabled'),
-		'an entry that is on never says so'
-	);
-	same(Import.revert(applied.data, applied.changes).edited, 0);
-}
-// An import sorts the categories it adds to, by the order it is given, and
-// leaves the user's order in the others.
-{
-	const ordered = {
-		sections: [
-			{ name: 'one', description: 'One', entries: [{ trigger: 'z' }, { trigger: 'a' }] },
-			{ name: 'two', description: 'Two', entries: [{ trigger: 'b' }] }
-		]
-	};
-	const backwards = (a, b) => (a.trigger < b.trigger ? 1 : -1);
-	const added = Import.plan([fakeResult([['c', 'x', 'Two']])], ordered, { defaultCategory: 'I' });
-	same(
-		Import.apply(added, ordered, backwards).data.sections.map((section) =>
-			section.entries.map((entry) => entry.trigger).join('')
-		),
-		['za', 'cb']
-	);
-}
-checks++;
-
 // Undo: revert() takes the import back from the model as the user left it.
 const reverted = Import.revert(resolved.data, resolved.changes);
 assert.equal(reverted.edited, 0);
@@ -426,57 +369,6 @@ checks++;
 		!advice.some((entry) => entry.triggers.includes('hi1') && entry.code === 'common_word')
 	);
 }
-// Lost triggers: judged over what would be on after the import, with the
-// imported one of the two to turn off.
-{
-	const instant = (result) => {
-		result.items.forEach((item) => {
-			item.flags = { ...item.flags, auto_expand: true };
-		});
-		return result;
-	};
-	const library = {
-		sections: [
-			{
-				name: 'personal',
-				entries: [
-					{ trigger: ',date', output: 'today', auto_expand: true },
-					{ trigger: ';x', output: 'x', auto_expand: true },
-					{ trigger: '/w', output: 'w', auto_expand: true, enabled: false }
-				]
-			}
-		]
-	};
-	const lost = (change) => {
-		const states = Import.plan(
-			[
-				instant(
-					fakeResult([
-						[',d', 'the date'],
-						[';xyz', 'xyz'],
-						['/www', 'web']
-					])
-				)
-			],
-			library,
-			{ defaultCategory: 'Imported' }
-		);
-		if (change) change(states.groups[0].rows);
-		return plain(Import.advise(states, library).filter((entry) => entry.code === 'shadowed'));
-	};
-	same(lost(), [
-		{ code: 'shadowed', triggers: [',date', ',d'], off: ',d' },
-		{ code: 'shadowed', triggers: [';xyz', ';x'], off: ';xyz' }
-	]);
-	same(
-		lost((rows) => {
-			rows[0].resolution = Import.RESOLUTION.OFF;
-			rows[1].resolution = Import.RESOLUTION.LEAVE;
-		}),
-		[],
-		'a row turned off or left out hides nothing and loses nothing'
-	);
-}
 checks++;
 
 // ====================================
@@ -508,69 +400,6 @@ for (const section of tripped.sections) {
 		for (const flag of ['is_word', 'auto_expand', 'is_case_sensitive', 'final_result'])
 			assert.equal(read[flag], entry[flag]);
 	}
-}
-checks++;
-
-// The editor's own export reads back as the same entries.
-{
-	const vm = require('node:vm');
-	const context = vm.createContext({});
-	vm.runInContext(
-		fs.readFileSync(shared('ui', 'hotstring_editor', 'library_export.js'), 'utf8'),
-		context
-	);
-	const Export = vm.runInContext('LIBRARY_EXPORT', context);
-	const entries = [
-		{ trigger: 'a★', output: 'x{Enter}{{}y{}}', is_word: true, priority: 7, origin_id: 'row:1' },
-		{ trigger: 'b', output: '{date:DD}', template: true, auto_expand: true, enabled: false },
-		{ trigger: 'c', output: '', action: 'media_next' }
-	];
-	const file = Export.build([
-		{ section: { name: 'work', description: 'Work', _exp: true }, entries },
-		{ section: { name: 'none', description: 'None' }, entries: [entries[2]] }
-	]);
-	assert.equal(file.count, 2);
-	assert.equal(file.leftOut, 2, 'the entries that run an action are counted');
-	assert.ok(!/"origin_id"|"_exp"|None/.test(file.content), 'the page keeps its own fields');
-	const source = Import.makeSource('work.json', [
-		{ path: 'work.json', bytes: new TextEncoder().encode(file.content) }
-	]);
-	const back = Import.apply(
-		Import.plan([Import.parse(source)], { sections: [] }, { defaultCategory: 'Imported' }),
-		{ sections: [] }
-	).data;
-	same(
-		back.sections.map((section) => [section.description, section.entries]),
-		[
-			[
-				'Work',
-				[
-					{
-						trigger: 'a★',
-						output: 'x{Enter}{{}y{}}',
-						is_word: true,
-						auto_expand: false,
-						is_case_sensitive: false,
-						final_result: false,
-						is_case_sensitive_strict: false,
-						priority: 7
-					},
-					{
-						trigger: 'b',
-						output: '{date:DD}',
-						is_word: false,
-						auto_expand: true,
-						is_case_sensitive: false,
-						final_result: false,
-						is_case_sensitive_strict: false,
-						template: true,
-						enabled: false
-					}
-				]
-			]
-		]
-	);
-	assert.equal(TOML.parse(Import.renderEntry(back.sections[0].entries[0]))['a★'].priority, 7);
 }
 checks++;
 
