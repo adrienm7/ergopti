@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} z {total}",
 	"editor.hotstrings.confirm_shadowed": "Tento spouštěč by se nikdy nespustil: „{trigger}“ ({section}) se při psaní spustí dřív. Přesto uložit?",
 	"editor.hotstrings.btn_save_anyway": "Přesto uložit",
+	"editor.hotstrings.clipboard_filled": "Vyplněno ze schránky.",
+	"editor.hotstrings.clipboard_clear": "Vyprázdnit",
 	"editor.hotstrings.test_zone_summary": "Vyzkoušet před uložením",
 	"editor.hotstrings.test_zone_hint": "Napište sem spouštěč jako v kterékoli aplikaci: rozvine se na hotstring tak, jak ho formulář právě popisuje. Proměnné mají ukázkové hodnoty.",
 	"editor.hotstrings.test_zone_label": "Testovací oblast",

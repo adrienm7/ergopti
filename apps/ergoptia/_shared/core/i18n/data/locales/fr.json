@@ -2085,6 +2085,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} sur {total}",
 	"editor.hotstrings.confirm_shadowed": "Ce déclencheur ne partirait jamais : « {trigger} » ({section}) part avant pendant la frappe. L’enregistrer quand même ?",
 	"editor.hotstrings.btn_save_anyway": "Enregistrer quand même",
+	"editor.hotstrings.clipboard_filled": "Rempli depuis le presse-papiers.",
+	"editor.hotstrings.clipboard_clear": "Vider",
 	"editor.hotstrings.test_zone_summary": "Essayer avant d’enregistrer",
 	"editor.hotstrings.test_zone_hint": "Taper le déclencheur ici comme dans n’importe quelle application : il se développe avec le hotstring tel que le formulaire le décrit maintenant. Les variables prennent des valeurs d’exemple.",
 	"editor.hotstrings.test_zone_label": "Zone de test",

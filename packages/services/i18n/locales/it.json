@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} di {total}",
 	"editor.hotstrings.confirm_shadowed": "Questo attivatore non scatterebbe mai: «{trigger}» ({section}) scatta prima mentre lo digita. Salvarlo comunque?",
 	"editor.hotstrings.btn_save_anyway": "Salva comunque",
+	"editor.hotstrings.clipboard_filled": "Compilato dagli appunti.",
+	"editor.hotstrings.clipboard_clear": "Svuota",
 	"editor.hotstrings.test_zone_summary": "Prova prima di salvare",
 	"editor.hotstrings.test_zone_hint": "Digiti qui l’attivatore come in qualsiasi applicazione: si espande con l’hotstring come lo descrive ora il modulo. Le variabili usano valori di esempio.",
 	"editor.hotstrings.test_zone_label": "Area di prova",

@@ -28,6 +28,8 @@ local FileSystem    = require("core.fs.adapters.file_system")
 local DeferredWork  = require("core.timing.engine.deferred_work")
 local ActionEntry   = require("hotstrings.engine.matcher.action_entry")
 local SaveValidation = require("hotstrings.ui.hotstring_editor.save_validation")
+local EditorRequests = require("hotstrings.engine.editor.requests")
+local Clipboard     = require("clipboard.adapters.clipboard")
 local LOG           = "hotstring_editor"
 
 
@@ -575,6 +577,11 @@ local function handle_message(msg, owner)
 		end)
 		return
 	end
+	local webview = _webview
+	if EditorRequests.handle({
+		push = function(function_name, payload) return submit_data(owner, webview, function_name, payload) end,
+		read_clipboard = function() return Clipboard.read_for_display() end,
+	}, action, data) then return end
 
 	if action == "close" then
 		-- Only the shortcut auto-close sends this, right after its save. Closing on

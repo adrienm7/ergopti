@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} de {total}",
 	"editor.hotstrings.confirm_shadowed": "Este gatilho nunca seria acionado: «{trigger}» ({section}) é acionado antes enquanto o digita. Guardar mesmo assim?",
 	"editor.hotstrings.btn_save_anyway": "Guardar mesmo assim",
+	"editor.hotstrings.clipboard_filled": "Preenchido a partir da área de transferência.",
+	"editor.hotstrings.clipboard_clear": "Esvaziar",
 	"editor.hotstrings.test_zone_summary": "Experimentar antes de guardar",
 	"editor.hotstrings.test_zone_hint": "Escreva aqui o gatilho como em qualquer aplicação: expande-se com o hotstring tal como o formulário o descreve agora. As variáveis usam valores de exemplo.",
 	"editor.hotstrings.test_zone_label": "Área de teste",

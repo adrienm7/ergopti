@@ -1759,3 +1759,16 @@ details.tpl-panel.tpl-disabled summary {
 	color: var(--sub);
 	cursor: not-allowed;
 }
+
+/* ======= Clipboard prefill (clipboard_prefill.js) ======= */
+
+.clip-note {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.clip-note[hidden] {
+	display: none;
+}

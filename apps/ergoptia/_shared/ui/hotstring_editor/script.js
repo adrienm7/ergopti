@@ -1500,9 +1500,16 @@ function resetEntryForm() {
 	refreshTemplateState();
 	TRIGGER_INSIGHT.showVerdict();
 	TEST_ZONE.reset();
+	CLIPBOARD_PREFILL.reset();
 }
 
-function showAddEntry(si) {
+/**
+ * Opens the form of a new hotstring.
+ * @param {number} si - Section index.
+ * @param {boolean} [fromClipboard] - False for a copy of another entry, which
+ *   brings its own text.
+ */
+function showAddEntry(si, fromClipboard = true) {
 	initTemplatePanel();
 	edEntry = { si: si, ei: null };
 	const secName = D.sections[si].description || D.sections[si].name;
@@ -1511,6 +1518,7 @@ function showAddEntry(si) {
 	).replace('%s', secName);
 	resetEntryForm();
 	openModal('entry-modal');
+	if (fromClipboard) CLIPBOARD_PREFILL.request();
 	setTimeout(() => document.getElementById('e-trig').focus(), FOCUS_DELAY_MS);
 }
 
@@ -1544,6 +1552,7 @@ function showEditEntry(si, ei, focusField) {
 	refreshTemplateState();
 	TRIGGER_INSIGHT.showVerdict();
 	TEST_ZONE.reset();
+	CLIPBOARD_PREFILL.reset();
 	openModal('entry-modal');
 
 	setTimeout(() => {
@@ -2869,6 +2878,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	TRIGGER_INSIGHT.wire();
 	TEST_ZONE.wire();
 	LIST_KEYS.wire();
+	CLIPBOARD_PREFILL.wire();
 	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });

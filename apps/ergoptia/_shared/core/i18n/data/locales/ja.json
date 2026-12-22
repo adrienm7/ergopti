@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{total} 件中 {shown} 件",
 	"editor.hotstrings.confirm_shadowed": "このトリガーは発動しません：入力中に「{trigger}」({section})が先に発動します。それでも保存しますか？",
 	"editor.hotstrings.btn_save_anyway": "それでも保存",
+	"editor.hotstrings.clipboard_filled": "クリップボードから入力しました。",
+	"editor.hotstrings.clipboard_clear": "空にする",
 	"editor.hotstrings.test_zone_summary": "保存する前に試す",
 	"editor.hotstrings.test_zone_hint": "どのアプリでもするようにここにトリガーを入力すると、フォームの現在の内容どおりにホットストリングが展開されます。変数にはサンプル値が使われます。",
 	"editor.hotstrings.test_zone_label": "テスト領域",

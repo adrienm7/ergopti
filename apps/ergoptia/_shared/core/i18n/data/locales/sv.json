@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} av {total}",
 	"editor.hotstrings.confirm_shadowed": "Den här utlösaren skulle aldrig utlösas: ”{trigger}” ({section}) utlöses först medan du skriver. Spara ändå?",
 	"editor.hotstrings.btn_save_anyway": "Spara ändå",
+	"editor.hotstrings.clipboard_filled": "Ifyllt från urklipp.",
+	"editor.hotstrings.clipboard_clear": "Töm",
 	"editor.hotstrings.test_zone_summary": "Prova innan du sparar",
 	"editor.hotstrings.test_zone_hint": "Skriv utlösaren här som i vilket program som helst: den expanderas med hotstringen så som formuläret beskriver den nu. Variabler får exempelvärden.",
 	"editor.hotstrings.test_zone_label": "Testområde",

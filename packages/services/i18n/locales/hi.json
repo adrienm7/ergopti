@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{total} में से {shown}",
 	"editor.hotstrings.confirm_shadowed": "यह ट्रिगर कभी नहीं चलेगा: टाइप करते समय “{trigger}” ({section}) पहले चल जाता है। फिर भी सहेजें?",
 	"editor.hotstrings.btn_save_anyway": "फिर भी सहेजें",
+	"editor.hotstrings.clipboard_filled": "क्लिपबोर्ड से भरा गया।",
+	"editor.hotstrings.clipboard_clear": "खाली करें",
 	"editor.hotstrings.test_zone_summary": "सहेजने से पहले आज़माएँ",
 	"editor.hotstrings.test_zone_hint": "यहाँ ट्रिगर वैसे ही टाइप करें जैसे किसी भी ऐप में: फ़ॉर्म अभी जैसा बताता है, वैसी हॉटस्ट्रिंग में बदल जाएगा। चर नमूना मान लेते हैं।",
 	"editor.hotstrings.test_zone_label": "परीक्षण क्षेत्र",

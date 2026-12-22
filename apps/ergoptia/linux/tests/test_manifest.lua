@@ -60,6 +60,7 @@ local MODULES = {
 	"tests.unit.platform.input.synthetic_input.test_clipboard_snapshot_restorability",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_transient_hint",
 	"tests.unit.hotstrings.engine.injector.test_ordinary_clipboard_preparation",
+	"tests.unit.hotstrings.ui.hotstring_windows.test_editor_requests",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_write_deadline",
 	"tests.unit.hotstrings.engine.injector.test_selected_output_custody",
 	"tests.unit.platform.focus.atspi.test_inserted_span",

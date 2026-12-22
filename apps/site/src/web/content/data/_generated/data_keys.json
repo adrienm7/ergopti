@@ -43475,11 +43475,11 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1100,
+			"value": 1101,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2448,
+			"value": 2451,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -43487,7 +43487,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2076,
+			"value": 2077,
 			"unit": null
 		},
 		"counts.ui_languages.count": {

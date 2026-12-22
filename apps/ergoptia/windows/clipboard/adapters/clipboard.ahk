@@ -1050,6 +1050,48 @@ CB_Read() {
 	}
 }
 
+; Whether the clipboard carries one of the formats that keep a payload out of
+; the clipboard history (CB_TRANSIENT_FORMAT_NAMES), as password managers mark
+; what they copy. No lock is needed: the check reads the format list alone.
+; @returns {Boolean}
+_CB_IsConcealed() {
+	global CB_TRANSIENT_FORMAT_NAMES
+	for Name in CB_TRANSIENT_FORMAT_NAMES {
+		MarkerFormat := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
+		if !MarkerFormat
+			throw OSError(A_LastError, A_ThisFunc, Name)
+		if DllCall("User32\IsClipboardFormatAvailable", "UInt", MarkerFormat, "Int")
+			return true
+	}
+	return false
+}
+
+; Reads the clipboard to show it to the user, never a password manager's. The
+; formats are checked before the text, so a secret is never read, and again
+; after it, since another application may have copied in between.
+; @param {VarRef} Reason Receives "", "empty", "concealed" or "unreadable".
+; @returns {String} The text, empty with its reason when there is none to show.
+CB_ReadForDisplay(&Reason := "") {
+	Reason := ""
+	try {
+		if _CB_IsConcealed() {
+			Reason := "concealed"
+			return ""
+		}
+		Text := A_Clipboard
+		if _CB_IsConcealed() {
+			Reason := "concealed"
+			return ""
+		}
+	} catch {
+		Reason := "unreadable"
+		return ""
+	}
+	if Text == ""
+		Reason := "empty"
+	return Text
+}
+
 ; Writes Text to the clipboard, replacing any previous content.
 ; @param Text {String} The text to place on the clipboard.
 ; @return {Boolean} True on success, false on error.

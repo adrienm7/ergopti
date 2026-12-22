@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{shown} из {total}",
 	"editor.hotstrings.confirm_shadowed": "Этот триггер никогда не сработает: «{trigger}» ({section}) срабатывает раньше, пока вы печатаете. Всё равно сохранить?",
 	"editor.hotstrings.btn_save_anyway": "Всё равно сохранить",
+	"editor.hotstrings.clipboard_filled": "Заполнено из буфера обмена.",
+	"editor.hotstrings.clipboard_clear": "Очистить",
 	"editor.hotstrings.test_zone_summary": "Попробовать до сохранения",
 	"editor.hotstrings.test_zone_hint": "Наберите здесь триггер, как в любом приложении: он раскроется в хотстроку в том виде, в каком её сейчас описывает форма. Переменные принимают примерные значения.",
 	"editor.hotstrings.test_zone_label": "Тестовая область",

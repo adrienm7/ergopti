@@ -2090,6 +2090,8 @@
 	"editor.hotstrings.list_count_filtered": "{total} içinden {shown}",
 	"editor.hotstrings.confirm_shadowed": "Bu tetikleyici asla tetiklenmez: siz yazarken önce “{trigger}” ({section}) tetiklenir. Yine de kaydedilsin mi?",
 	"editor.hotstrings.btn_save_anyway": "Yine de kaydet",
+	"editor.hotstrings.clipboard_filled": "Panodan dolduruldu.",
+	"editor.hotstrings.clipboard_clear": "Boşalt",
 	"editor.hotstrings.test_zone_summary": "Kaydetmeden önce dene",
 	"editor.hotstrings.test_zone_hint": "Tetikleyiciyi burada herhangi bir uygulamadaki gibi yazın: form şu an nasıl tanımlıyorsa hotstring o şekilde açılır. Değişkenler örnek değerler alır.",
 	"editor.hotstrings.test_zone_label": "Deneme alanı",
