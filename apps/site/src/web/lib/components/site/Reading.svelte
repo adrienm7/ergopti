@@ -1,0 +1,83 @@
+<!-- apps/site/src/web/lib/components/site/Reading.svelte -->
+
+<!--
+A page made to be read: an article, a post or a glossary term, with its serif
+headings, its contents, the words it uses and its sources.
+-->
+
+<script>
+	import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+	import '#lib/design/reading.css';
+	import { resolve } from '$app/paths';
+	import { translator } from '#lib/i18n/index.js';
+	import { ROUTES } from '#lib/navigation.js';
+
+	/** @type {{page: object}} */
+	let { page } = $props();
+	const { t, locale } = translator();
+	const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
+	const day = (iso) => dates.format(new Date(iso));
+</script>
+
+<svelte:head>
+	<link rel="preload" href={serif} as="font" type="font/woff2" crossorigin="anonymous" />
+</svelte:head>
+
+<article class="reading wrap">
+	<header>
+		<p class="crumb"><a href={resolve(ROUTES.learn)}>{t('learn.name')}</a></p>
+		<h1>{page.title}</h1>
+		<p class="summary">{page.summary}</p>
+		<p class="meta">
+			{t('learn.reading', { count: page.minutes })} · {t('learn.reviewed')}
+			<time datetime={page.reviewed}>{day(page.reviewed)}</time>
+		</p>
+	</header>
+
+	{#if page.contents.length}
+		<nav class="contents" aria-labelledby="contents">
+			<details open>
+				<summary id="contents">{t('learn.contents')}</summary>
+				<ol>
+					{#each page.contents as { id, text } (id)}<li><a href="#{id}">{text}</a></li>{/each}
+				</ol>
+			</details>
+		</nav>
+	{/if}
+
+	<div class="prose">{@html page.html}</div>
+
+	<footer>
+		{#if page.terms.length}
+			<section>
+				<h2>{t('learn.terms')}</h2>
+				<ul class="terms">
+					{#each page.terms as term (term.href)}
+						<li><a href={resolve(term.href)}>{term.title}</a></li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+		{#if page.related.length}
+			<section>
+				<h2>{t('learn.related')}</h2>
+				<ul class="next">
+					{#each page.related as other (other.href)}
+						<li><a href={resolve(other.href)}>{other.title}</a></li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+		<section>
+			<h2>{t('learn.sources')}</h2>
+			<ol class="sources">
+				{#each page.sources as source (source.url)}
+					<li>
+						<a href={source.url} rel="external">{source.title}</a>{#if source.publisher}, {source.publisher}{/if},
+						{t('learn.accessed', { date: day(source.accessed) })}
+					</li>
+				{/each}
+			</ol>
+		</section>
+	</footer>
+</article>
