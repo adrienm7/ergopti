@@ -148,14 +148,26 @@ function templateSpellingOf(token) {
 /**
  * The reverse of templateSpellingOf for a template whose box is cleared: a bare
  * {key:left} becomes the command {Left}; {enter} and {tab} already are commands.
+ * A doubled brace becomes the command that types one; the braces inside a tag stay.
  * @param {string} text - A template output.
  * @returns {string} The output with the command keys spelled as commands.
  */
 function commandsFromTemplate(text) {
-	return text.replace(/\{key:([a-z]+)\}/g, (whole, key) => {
-		const token = TOKEN_NAMES.find((name) => name.toLowerCase() === key);
+	return text.replace(/\{\{|\}\}|\{(?:\\.|[^{}\\])*\}/g, (whole) => {
+		if (whole === '{{' || whole === '}}') return '{' + whole[0] + '}';
+		const key = /^\{key:([a-z]+)\}$/.exec(whole);
+		const token = key && TOKEN_NAMES.find((name) => name.toLowerCase() === key[1]);
 		return token ? '{' + token + '}' : whole;
 	});
+}
+
+/**
+ * The braces a plain output types, as a template spells them: {{} is {{ and {}} is }}.
+ * @param {string} text - An output read from a field without the template language.
+ * @returns {string} The same text for a template.
+ */
+function bracesForTemplate(text) {
+	return text.replace(/\{([{}])\}/g, '$1$1');
 }
 
 /**
@@ -1990,7 +2002,9 @@ function onTemplateToggle() {
 	// Read the field in the language it is changing to: a command chip or an
 	// Enter line break becomes the template's own {enter} or {key:left}, never a
 	// {Enter} the template refuses as an unknown variable.
-	const text = on ? serializeEditor(ed, true) : commandsFromTemplate(serializeEditor(ed, false));
+	const text = on
+		? bracesForTemplate(serializeEditor(ed, true))
+		: commandsFromTemplate(serializeEditor(ed, false));
 	setEditorContent(ed, text, on);
 	clearFieldError('e-out', 'out-err');
 	updateCbDescs();
