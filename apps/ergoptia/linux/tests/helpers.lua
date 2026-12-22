@@ -80,6 +80,7 @@ system_commands_double = system_commands_double or (function()
 		end
 		return answers[name]
 	end
+	local ABSENT_DIR = "/nonexistent"
 	-- has() needs a fixture's explicit true; path() and resolve() refuse only
 	-- its explicit false, so the commands a fixture never mentions keep their
 	-- /usr/bin texts.
@@ -104,6 +105,17 @@ system_commands_double = system_commands_double or (function()
 		path = function(name)
 			if declared_absent(name) then error("system_commands: no trusted " .. tostring(name) .. ": absent in this fixture", 2) end
 			return substitutes[name] or answer(name)
+		end,
+		-- The shipped rule over this double's answers: a program a fixture declares
+		-- absent is named in the folder that never exists.
+		ABSENT_DIR = ABSENT_DIR,
+		fill = function(text)
+			local command = text:gsub("@{([%w][%w._+%-]*)}", function(name)
+				if declared_absent(name) then return ABSENT_DIR .. "/" .. name end
+				return substitutes[name] or answer(name)
+			end)
+			if command:find("@{", 1, true) then error("system_commands.fill: malformed program marker in " .. text, 2) end
+			return command
 		end,
 		_reset = function() end,
 		--- Test seam: the host's own path of a program, whatever a fixture declares.

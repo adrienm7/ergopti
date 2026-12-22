@@ -53,39 +53,40 @@ M.RESPONSE_CANCELLED = 1
 M.SCRIPT = table.concat({
 	'interactive=$1; out=$2',
 	'[ -n "$WAYLAND_DISPLAY" ] || exit 1',
-	'command -v gdbus >/dev/null 2>&1 && command -v gio >/dev/null 2>&1 || exit 1',
-	'log=$(mktemp "${TMPDIR:-/tmp}/ergopti-portal.XXXXXXXX") || exit 1',
+	'command -v @{gdbus} >/dev/null 2>&1 && command -v @{gio} >/dev/null 2>&1 || exit 1',
+	'log=$(@{mktemp} "${TMPDIR:-/tmp}/ergopti-portal.XXXXXXXX") || exit 1',
 	'token="ergopti_$$"; monitor=',
-	'trap \'[ -z "$monitor" ] || kill "$monitor" 2>/dev/null; rm -f -- "$log"\' 0',
+	'trap \'[ -z "$monitor" ] || kill "$monitor" 2>/dev/null; @{rm} -f -- "$log"\' 0',
 	'trap \'exit 1\' HUP INT TERM',
-	'gdbus monitor --session --dest org.freedesktop.portal.Desktop >"$log" 2>/dev/null & monitor=$!',
-	'sleep ' .. M.POLL_SECONDS,
-	'gdbus call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop'
+	'@{gdbus} monitor --session --dest org.freedesktop.portal.Desktop >"$log" 2>/dev/null & monitor=$!',
+	'@{sleep} ' .. M.POLL_SECONDS,
+	'@{gdbus} call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop'
 		.. ' --method org.freedesktop.portal.Screenshot.Screenshot ""'
 		.. ' "{\\"handle_token\\": <\\"$token\\">, \\"interactive\\": <$interactive>}" >/dev/null 2>&1 || exit 1',
 	'line=; steps=0',
 	'while [ "$steps" -lt ' .. M.WAIT_STEPS .. ' ]; do',
-	'	line=$(grep -m 1 "/$token: org.freedesktop.portal.Request.Response" "$log") && [ -n "$line" ] && break',
-	'	line=; steps=$((steps + 1)); sleep ' .. M.POLL_SECONDS,
+	'	line=$(@{grep} -m 1 "/$token: org.freedesktop.portal.Request.Response" "$log") && [ -n "$line" ] && break',
+	'	line=; steps=$((steps + 1)); @{sleep} ' .. M.POLL_SECONDS,
 	'done',
 	'[ -n "$line" ] || exit 1',
 	'case "$line" in *"(uint32 ' .. M.RESPONSE_OK .. ',"*) ;; *"(uint32 ' .. M.RESPONSE_CANCELLED .. ',"*) exit 3;; *) exit 1;; esac',
-	'uri=$(printf \'%s\\n\' "$line" | sed -n "s/.*\'uri\': <\'\\([^\']*\\)\'>.*/\\1/p")',
+	'uri=$(printf \'%s\\n\' "$line" | @{sed} -n "s/.*\'uri\': <\'\\([^\']*\\)\'>.*/\\1/p")',
 	'case "$uri" in file://*) ;; *) exit 1;; esac',
 	-- The cascade reserved an empty destination; gio refuses to copy over a file.
-	'rm -f -- "$out"',
-	'gio copy -- "$uri" "$out" >/dev/null 2>&1; copied=$?',
-	'gio remove -- "$uri" >/dev/null 2>&1',
+	'@{rm} -f -- "$out"',
+	'@{gio} copy -- "$uri" "$out" >/dev/null 2>&1; copied=$?',
+	'@{gio} remove -- "$uri" >/dev/null 2>&1',
 	'[ "$copied" -eq 0 ] && [ -s "$out" ]',
 }, "\n")
 
 --- The cascade candidate: the portal step with its mode, expecting the destination
---- as the next argument (the cascade's own `%s`).
+--- as the next argument (the cascade's own `%s`). Its programs are still written
+--- « @{name} »: the cascade that embeds it fills its whole text.
 --- @param interactive boolean True for a region the desktop lets the user draw.
 --- @return string command
 function M.command(interactive)
 	assert(type(interactive) == "boolean", "the portal step is interactive or not")
-	return "sh -c " .. TextUtils.shell_quote(M.SCRIPT) .. " ergopti-portal " .. tostring(interactive)
+	return "/bin/sh -c " .. TextUtils.shell_quote(M.SCRIPT) .. " ergopti-portal " .. tostring(interactive)
 end
 
 return M
