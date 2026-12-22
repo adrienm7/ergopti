@@ -603,8 +603,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       (maintainer decision of 2026-12-20): `src/` left with the registry mirrors and `static/` with
       `static/ergopti/linux` (plan section 9.8 part 3, 2026-12-21). Also done: `video` into
       `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
-      `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
-      core helpers left for later steps (plan 9.8).
+      `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), then each driver's metrics and the shared
+      test tables of `ai`, `updater` and `metrics` (2026-12-22). Left, in order: `gestures` (prepared in
+      `tools/maintainer/package-moves/`), `actions` and `workflows`, `shortcuts`, the driver halves of `tap-hold` and
+      `hotstrings`, the drivers' own tests, then part 2 of the app in a quiet window (plan 9.8 and 9.12).
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
