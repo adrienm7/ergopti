@@ -453,6 +453,15 @@ async function exerciseSections(page, origin, basePath) {
 			.locator('section[id^="ep-"]')
 			.evaluateAll((sections) => sections.map((section) => section.id));
 		assert.deepEqual(shown, ids, 'Ergoptia page renders only its own sections: ' + route);
+		// The contents were once built before the page chose the visitor's system, so one led nowhere.
+		const dead = await page
+			.locator('a.toc-link')
+			.evaluateAll((links) =>
+				links
+					.map((link) => decodeURIComponent(link.hash.slice(1)))
+					.filter((id) => !document.getElementById(id))
+			);
+		assert.deepEqual(dead, [], 'Every entry of the contents leads to its heading: ' + route);
 		assert.equal(await page.locator('nav.subnav a[aria-current="page"]').count(), 1);
 	}
 	await expectSingleFrameLoads(page, origin, basePath, '/ergoptia/hotstrings');
