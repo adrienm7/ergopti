@@ -114,6 +114,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	script_chords             = { "shortcuts.script_control.*" },
 	virtual_keyboard_type     = { "layout.virtual_keyboard" }, -- config-key-literal-ok: a manifest feature selector
 	virtual_keyboard_product  = { "layout.virtual_keyboard" }, -- config-key-literal-ok: a manifest feature selector
+	release_pairs             = { why = "a release shortcut runs in Hammerspoon without Karabiner; the pair only keeps the tap-hold taps tap_holds.enabled owns from running with it" },
 	nav_layer                 = { why = "layers.toml is deployed whenever the integration is on; it has no manifest switch, and the features that enter it reach Karabiner on their own" },
 	game_apps                 = { why = "the games of layout.game_keys_apps only narrow the tap-hold rules tap_holds.enabled owns (frontmost_application_unless); game mode itself runs in Hammerspoon and needs no Karabiner" },
 	caps_lock_level           = { why = "an emulated layout's level on Caps Lock only adds a relay rule while the integration is on; the emulation runs in Hammerspoon without Karabiner, degraded on Caps Lock (platform_reason.caps_lock_level_needs_karabiner_on_macos)" },
