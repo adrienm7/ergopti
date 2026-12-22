@@ -69,7 +69,8 @@ const SITE_ROUTES = Object.freeze([
 	'/download',
 	'/changelog',
 	'/accessibility',
-	'/search'
+	'/search',
+	'/playground'
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
 

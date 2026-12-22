@@ -23,6 +23,7 @@ export const ROUTES = Object.freeze({
 	ai: `${APP}/ai`,
 	settings: `${APP}/settings`,
 	help: `${APP}/help`,
+	playground: '/playground',
 	lab: '/lab',
 	trainer: '/lab/ergotype',
 	learn: '/learn',
@@ -56,6 +57,7 @@ export const HEADER = Object.freeze([
 export const FOOTER = Object.freeze([
 	...HEADER.slice(0, 3),
 	'trainer',
+	'playground',
 	'download',
 	...HEADER.slice(3),
 	'changelog',

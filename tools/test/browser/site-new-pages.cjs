@@ -47,6 +47,8 @@ const APP_SECTIONS = Object.freeze(['expansion', 'features', 'taphold', 'privacy
 const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)].filter(isNewPage);
 // New pages checked for motion, and how long each is watched.
 const STILL_ROUTES = Object.freeze(['/', ROUTE.layout, ROUTE.app, '/learn']);
+/** The pages of the header that have a script of their own. */
+const PAGE_SCRIPTS = Object.freeze({ '/search': ['search.js'] });
 const STILL_MS = 1500;
 
 /** The header menu a route must have: the new pages' or the former frame's. */
@@ -105,8 +107,8 @@ async function expectNewHeader(page, origin, basePath, t, current) {
 	);
 }
 
-/** A new page is a document: no script but the search page's own, no layout that scrolls sideways. */
-async function expectNewPage(page, origin, basePath, t, route) {
+/** A new page is a document: no script but the page's own, no layout that scrolls sideways. */
+async function expectNewPage(page, origin, basePath, t, route, scripts = []) {
 	await visit(page, origin, basePath, route);
 	await expectNewHeader(page, origin, basePath, t, route);
 	const shape = await page.evaluate(() => ({
@@ -122,7 +124,7 @@ async function expectNewPage(page, origin, basePath, t, route) {
 		{
 			headings: 1,
 			main: 1,
-			scripts: route === '/search' ? ['search.js'] : [],
+			scripts,
 			sideways: false
 		},
 		'New page ' + route
@@ -184,7 +186,8 @@ async function exerciseHome(page, origin, basePath) {
 /** The other new pages of the header, and the two product pages' own content. */
 async function exerciseNewPages(page, origin, basePath) {
 	const t = await siteWords();
-	for (const route of NEW_PAGES) await expectNewPage(page, origin, basePath, t, route);
+	for (const route of NEW_PAGES)
+		await expectNewPage(page, origin, basePath, t, route, PAGE_SCRIPTS[route]);
 	await visit(page, origin, basePath, ROUTE.layout);
 	assert.equal(await page.locator('h1').textContent(), t('products.layout'));
 	await expectDrawnLayout(page);
@@ -218,6 +221,27 @@ async function exerciseNewPages(page, origin, basePath) {
 	assert.ok(answer.ok(), 'The first result opens: ' + found);
 }
 
+/** The playground loads its live part on demand, types through the drawn layout and lets the focus go. */
+async function exercisePlayground(page, origin, basePath) {
+	const t = await siteWords();
+	await expectNewPage(page, origin, basePath, t, '/playground', ['playground.js']);
+	await page.getByRole('button', { name: t('playground.start') }).click();
+	const plus = `${products.name('layout', 'slug')}_plus`;
+	const field = page.getByLabel(t('playground.live.field'));
+	await field.waitFor({ state: 'visible' });
+	await page.locator('.board .layer.is-shown').waitFor({ state: 'attached' });
+	const model = await siteLayoutModel(`${plus}/${plus}.keylayout`);
+	await field.focus();
+	await page.keyboard.press('KeyD');
+	assert.equal(await field.inputValue(), model.keys.KeyD.base.text, 'A key types the layout drawn');
+	await page.keyboard.press('Tab');
+	assert.equal(
+		await field.evaluate((node) => node === document.activeElement),
+		false,
+		'Tab leaves the field'
+	);
+}
+
 /** Phone: the tools stacked, the menu a popover that opens, closes and leads to a page. */
 async function exercisePhone(page, origin, basePath, viewport) {
 	const words = await siteWords();
@@ -233,7 +257,8 @@ async function exercisePhone(page, origin, basePath, viewport) {
 		),
 		'Phone stacks the product cards inside the viewport'
 	);
-	for (const route of NEW_PAGES) await expectNewPage(page, origin, basePath, words, route);
+	for (const route of NEW_PAGES)
+		await expectNewPage(page, origin, basePath, words, route, PAGE_SCRIPTS[route]);
 	await visit(page, origin, basePath, '/');
 	const lab = page.locator('#site-menu a[href$="lab"]');
 	assert.equal(await lab.isVisible(), false, 'The new phone menu starts closed');
@@ -355,6 +380,7 @@ module.exports = {
 	exerciseFrame,
 	exerciseHome,
 	exerciseNewPages,
+	exercisePlayground,
 	exercisePhone,
 	exerciseStillness,
 	menuOf,

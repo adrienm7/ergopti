@@ -1047,6 +1047,7 @@ async function exercisePromoFilm(page, origin, basePath) {
 async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseHome(page, origin, basePath);
 	await newPages.exerciseNewPages(page, origin, basePath);
+	await newPages.exercisePlayground(page, origin, basePath);
 	await exerciseSections(page, origin, basePath);
 	await exercisePromoFilm(page, origin, basePath);
 	await exerciseTextReplacements(page, origin, basePath);

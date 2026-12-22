@@ -959,8 +959,16 @@
 			"repro": "npm run test:site-hotstring-overlays"
 		},
 		{
-			"id": "layouts-web-emulation",
+			"id": "site-playground",
 			"ordinal": 865,
+			"name": "the site's playground types what its page says to try through the shipped layouts, tap-hold keys and abbreviations, a feature turned off is absent, every registry layout opens, and Tab always leaves the field",
+			"cmd": "node",
+			"args": ["tools/test/test-site-playground.cjs"],
+			"repro": "npm run test:site-playground"
+		},
+		{
+			"id": "layouts-web-emulation",
+			"ordinal": 866,
 			"name": "the browser's keylayout emulation types every shared keystroke and [layout] option vector as the drivers do, its legends are what a key types from rest, and every registry layout compiles",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/layout/layouts/tests/web/unit/keylayout_emulation.test.js"],
@@ -968,7 +976,7 @@
 		},
 		{
 			"id": "hotstrings-web-catalogue",
-			"ordinal": 866,
+			"ordinal": 867,
 			"name": "the shipped hotstring catalogue in the browser: its projection matches the generator and the manifest defaults, and it replays the output-token, catalogue-regression and family-sample corpora through @ergopti/hotstrings-web",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/features/hotstrings/tests/web/unit/*.test.js"],
@@ -976,7 +984,7 @@
 		},
 		{
 			"id": "emulator-web",
-			"ordinal": 867,
+			"ordinal": 868,
 			"name": "the web emulator routes physical keys through every real adapter (layout, tap-hold, navigation layer, CapsWord, repeat key, shipped hotstrings, metrics) as a visitor types",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -989,7 +997,7 @@
 		},
 		{
 			"id": "layout-analysis-properties",
-			"ordinal": 868,
+			"ordinal": 869,
 			"name": "layout analysis metrics hold under a left-right mirror, a row swap and a reversed text, partition every key bigram and trigram, equal a plain re-count of the Keyboard Layouts Doc definitions and stay near the Ergo-L analyser's published QWERTY values",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-analysis-properties.cjs"],
@@ -997,7 +1005,7 @@
 		},
 		{
 			"id": "site-design",
-			"ordinal": 874,
+			"ordinal": 875,
 			"name": "the site's palette keeps AAA contrast round the hue circle in both themes, its generated colours are fresh, the new pages' styles hold no px, !important, typed colour, ID selector or unlayered rule, ship no script, type no release status, and the code sample on the home page runs",
 			"cmd": "node",
 			"args": ["tools/test/test-site-design.cjs"],
