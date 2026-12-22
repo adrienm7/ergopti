@@ -120,3 +120,8 @@ right_option = "right_ctrl"
 max_tap_count = 5
 tap_field = "tap_action_{n}"
 hold_field = "hold_after_taps_{n}"
+# The keys whose taps run as they are made instead of waiting for the count
+# (maintainer decision of 2026-12-22): Backspace deletes at its first press and
+# keeps repeating while it is held, and a second quick press then runs its own
+# action, a word deletion for who chooses one. They ship with no double tap.
+at_once_keys = ["backspace", "delete"]
