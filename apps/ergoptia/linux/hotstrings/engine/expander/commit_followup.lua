@@ -54,6 +54,8 @@ function M.apply(engine, result, deps)
 		-- The field holds the replacement whether or not the matcher may chain
 		-- off it: the AI context mirrors it, then only the word buffer is dropped.
 		engine:apply_expansion(result)
+		-- The caret has not moved: a quotation around the hotstring stays open.
+		if not result.is_private then require("hotstrings.engine.typography.layer").hold(engine:current_buffer()) end
 		engine:reset(nil, nil, "keep")
 	else
 		engine:apply_expansion(result)

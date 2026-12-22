@@ -2905,6 +2905,55 @@ type = "---"
 type = "list"
 id = "hotstring_dictionary_languages"
 
+# Typography while typing (docs/design/typography.md): its switch, one switch per
+# kind, then a list row whose data is « Règles typographiques » with the two
+# languages. Same rows on the three OS: _shared/hotstrings/engine/typography/rows.lua
+# for macOS and Linux, windows/hotstrings/engine/typography/layer.ahk.
+[[menu.hotstrings_menu]]
+type = "group"
+id = "hotstrings_typography"
+i18n = "menu.hotstrings.typography"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.active"
+i18n = "menu.hotstrings.typography.active"
+
+[[menu.hotstrings_typography_group]]
+type = "---"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.apostrophe"
+i18n = "menu.hotstrings.typography.apostrophe"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.quotes"
+i18n = "menu.hotstrings.typography.quotes"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.spaces"
+i18n = "menu.hotstrings.typography.spaces"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.ellipsis"
+i18n = "menu.hotstrings.typography.ellipsis"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.dashes"
+i18n = "menu.hotstrings.typography.dashes"
+
+[[menu.hotstrings_typography_group]]
+type = "---"
+
+[[menu.hotstrings_typography_group]]
+type = "list"
+id = "hotstring_typography_language"
+
 # No whole-tree « all sections » row (removed 2026-10-17): it switched on the
 # packs of every language and the programmable hotstrings at once. Each
 # category, language, dynamic, personal and extension submenu owns the bulk

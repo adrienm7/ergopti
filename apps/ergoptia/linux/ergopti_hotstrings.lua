@@ -1175,6 +1175,7 @@ local function main()
 		-- A catalogue reload follows a configuration change: the dictionary layer
 		-- reads its switches and languages again.
 		require("dictionary.engine.dictionary_layer").on_config_changed("hotstring catalogue reload")
+		require("hotstrings.engine.typography.typography_settings").refresh("hotstring catalogue reload")
 		if rebuild_tray_menu then rebuild_tray_menu() end
 	end)
 	-- The delays of earlier builds are absolute; the file now stores them as offsets
@@ -1753,7 +1754,9 @@ local function main()
 		-- line a terminal Enter left (reset_after_pause).
 		if WordReset.observe_key(now_ms) then
 			_last_offered = nil
+			local text_before_pause = engine:current_buffer()
 			if engine:reset_after_pause() then
+				require("hotstrings.engine.typography.layer").hold(text_before_pause)
 				Logger.debug(LOG, "Idle pause — the next key starts a new word.")
 			end
 		end
@@ -1884,6 +1887,13 @@ local function main()
 			})
 		end
 
+		-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
+		-- dashes (docs/design/typography.md), never in a field nobody could read.
+		if not result and hotstrings_on then
+			result = require("hotstrings.engine.typography.typography_result").of(ch, engine, _cached_app_id,
+				_metrics_admitted and not secure_focus_guard.blocks_text())
+		end
+
 		-- Ordinary and single-field dynamic expansions share the admitted field.
 		-- Tabs between explicitly configured fields keep their separate protocol.
 		if result and not destination then result = nil end
@@ -1965,7 +1975,7 @@ local function main()
 					end
 					local buffer_before = table.concat(buffer_cps, "", 1,
 						math.max(0, #buffer_cps - (tonumber(result.backspace_count) or 0)))
-					_undoable = not parsed_output and WordReset.backspace_restore_enabled() and {
+					_undoable = not parsed_output and not result.no_undo and WordReset.backspace_restore_enabled() and {
 						-- What the user typed, casing included, not the stored trigger.
 						trigger     = result.typed_trigger,
 						replacement = result.replacement,
@@ -2615,6 +2625,7 @@ local function main()
 				if restored_ok then
 					engine:restore(undo.buffer_before .. restored, undo.boundary_before,
 						math.floor(Monotonic.now_ms()))
+					require("hotstrings.engine.typography.layer").undone(restored)
 				else
 					engine:reset(false)
 				end
@@ -3677,6 +3688,7 @@ local function main()
 			reload_layout_extensions = function() return reload_hotstrings("the layout manager") == true end,
 			on_config_changed = function()
 				require("dictionary.engine.dictionary_layer").on_config_changed("a settings window")
+				require("hotstrings.engine.typography.typography_settings").refresh("a settings window")
 				if rebuild_tray_menu then rebuild_tray_menu() end
 			end,
 			-- A release chosen in the Versions window is installed: the daemon
@@ -4272,6 +4284,11 @@ local function main()
 			require("settings.engine.folder_volume").check(require("settings.engine.paths").get_config_dir(),
 				{ notifier = notifier })
 		end)
+	end)
+	-- Typography reads its rules after « ready », only when its switch is on.
+	event_loop.defer(function()
+		local called, failure = pcall(require("hotstrings.engine.typography.typography_settings").start)
+		if not called then Logger.error(LOG, "The typography layer was not started: %s.", tostring(failure)) end
 	end)
 	-- The dictionary layer starts after « ready » and reads its dictionaries on a
 	-- later turn of its own, only when a switch is on: the boot never waits for

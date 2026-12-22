@@ -1821,6 +1821,111 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.typography.active",
+		"family": "feature",
+		"labels": {
+			"fr": "Corriger la typographie à la frappe",
+			"en": "Correct the typography while typing"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.apostrophe",
+		"family": "setting",
+		"labels": {
+			"fr": "Apostrophes : l' → l’",
+			"en": "Apostrophes: l' → l’"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.quotes",
+		"family": "setting",
+		"labels": {
+			"fr": "Guillemets : \"…\" → « … »",
+			"en": "Quotation marks: \"…\" → « … »"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.spaces",
+		"family": "setting",
+		"labels": {
+			"fr": "Espaces insécables avant ? ! : ;",
+			"en": "No-break spaces before ? ! : ;"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.ellipsis",
+		"family": "setting",
+		"labels": {
+			"fr": "Points de suspension : ... → …",
+			"en": "Ellipsis: ... → …"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.dashes",
+		"family": "setting",
+		"labels": {
+			"fr": "Tirets : -- → —",
+			"en": "Dashes: -- → —"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "hotstrings.typography.language",
+		"family": "setting",
+		"labels": {
+			"fr": "Règles typographiques",
+			"en": "Typographic rules"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "llm.enabled",
 		"family": "feature",
 		"labels": {

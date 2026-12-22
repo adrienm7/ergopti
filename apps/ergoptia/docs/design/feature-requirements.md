@@ -151,6 +151,13 @@ two disagree in either direction.
 | `hotstrings.dictionary.completion`                            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.languages`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.disabled_apps`                         | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.active`                                | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.apostrophe`                            | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.quotes`                                | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.spaces`                                | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.ellipsis`                              | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.dashes`                                | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.typography.language`                              | —               | `evdev`, `uinput`                      | —                    |
 | `llm.enabled`                                                 | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |
 | `llm.onboarding_seen`                                         | n/a             | n/a                                    | `ollama`, `webview2` |
 | `llm.app_profile_overrides`                                   | `mlx`, `ollama` | `evdev`, `ollama`, `uinput`            | `ollama`, `webview2` |

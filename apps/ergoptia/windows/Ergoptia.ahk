@@ -1582,6 +1582,8 @@ TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
 ; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
 ; boot step (apps/ergoptia/docs/design/dictionary-autocorrect.md).
 TimerArmOneShotMs(DictionaryLayer_BootStart, 1)
+; Typography while typing reads its rules only when its switch is on.
+TimerArmOneShotMs(TypographyLayer_BootStart, 1)
 ; The metrics ingest replays the journal into data.sql with a durable append:
 ; armed in the metrics stage, it fired in the middle of the boot (KL_Init).
 if MetricsShortcuts.enabled && !KL_IngestStart()

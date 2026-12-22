@@ -2450,6 +2450,8 @@ if keymap.set_dictionary_settings({
 }) ~= true then
 	error("the dictionary settings did not commit before the keymap ran")
 end
+-- Typography reads its rules now only when its switch is on; a refusal leaves it off.
+keymap.set_typography_settings(require("hotstrings.engine.typography.typography_settings").of_state(boot_saved_prefs))
 Boot.mark("Keymap engine started")
 Boot.stage("UI: karabiner.init")
 

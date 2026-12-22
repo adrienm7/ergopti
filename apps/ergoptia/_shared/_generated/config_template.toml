@@ -568,6 +568,17 @@ disabled_apps = []
 
 
 
+[hotstrings.typography]
+active = false
+apostrophe = true
+quotes = true
+spaces = true
+ellipsis = true
+dashes = true
+language = "fr"
+
+
+
 
 
 [llm]
@@ -1144,6 +1155,7 @@ sections = [
 	"hotstrings.personal.professional_vocabulary",
 	"hotstrings.personal.test",
 	"hotstrings.dictionary",
+	"hotstrings.typography",
 	"llm",
 	"llm.display",
 	"llm.generation",
@@ -1276,6 +1288,7 @@ sections = [
 	"hotstrings.personal.professional_vocabulary",
 	"hotstrings.personal.test",
 	"hotstrings.dictionary",
+	"hotstrings.typography",
 	"llm",
 	"llm.display",
 	"llm.generation",
@@ -1401,6 +1414,7 @@ sections = [
 	"hotstrings.personal.professional_vocabulary",
 	"hotstrings.personal.test",
 	"hotstrings.dictionary",
+	"hotstrings.typography",
 	"llm",
 	"llm.display",
 	"llm.generation",

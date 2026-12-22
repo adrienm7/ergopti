@@ -26,6 +26,7 @@ local text_utils = require("core.text.engine.utils")
 -- codepoints, and neither has to convert for the other.
 local HotstringCore = require("hotstrings.engine.matcher.engine")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local TypographyLayer = require("hotstrings.engine.typography.layer")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("keyboard.engine.composed_text")
 local Cascade = require("hotstrings.engine.matcher.cascade")
@@ -365,7 +366,11 @@ function M.perform_text_replacement(deletes, emit_action, buffer_action, is_fina
 	-- From this point through ownership publication every operation is a bounded
 	-- Lua table mutation. Native clocks, timers, target lookup, callback
 	-- registration and snapshot validation all completed while rollback was exact.
-	if suppress_deadline then _state.commit_suppress_rescan(suppress_deadline) end
+	if suppress_deadline then
+		-- The caret has not moved: a quotation around the hotstring stays open.
+		if not is_private then TypographyLayer.hold(_state.buffer) end
+		_state.commit_suppress_rescan(suppress_deadline)
+	end
 	if paced_owner then SyntheticInput.commit_collected_paced(paced_owner) end
 	if replay_owner then TerminatorReplay.commit_prepared(replay_owner) end
 	-- The replacement is typed output: its delimiters end CapsWord like keys do.
@@ -502,6 +507,7 @@ function M.undo_on_backspace(undo)
 		-- Not final: a final replacement wipes the buffer after this action.
 		false, false, "hotstring", "undo", undo.is_private)
 	if restored ~= true then return false end
+	TypographyLayer.undone(text)
 	if undo.is_private then
 		Logger.info(LOG, "Undo: restored a private trigger (content withheld).")
 	else
@@ -1827,6 +1833,34 @@ function M.try_dictionary_correction(correction, chars, char_len)
 	remember_undo(true, word, injection.text .. (replayed or ""), replayed, false, true,
 		buffer_before, boundary_before)
 	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)
+	return true
+end
+
+--- Sends a typographic edit (hotstrings/engine/typography/typography_output.lua)
+--- as an immediate hotstring; the key typed is held back, not yet on screen.
+--- @param edit table { erase, insert, undoable, opens_word }: the layer's answer.
+--- @param chars string The character typed, the end of `edit.erase` and of the buffer.
+--- @return boolean fired
+function M.apply_typography(edit, chars)
+	if not require_state("apply_typography") then return false end
+	-- After a pause the edit may reach further back than the buffer.
+	local buffer_before = _state.buffer:sub(1, math.max(0, #_state.buffer - #edit.erase))
+	local boundary_before = _state.start_is_word_boundary
+	local deletes = text_utils.utf8_len(edit.erase) - text_utils.utf8_len(chars)
+	local applied = M.perform_text_replacement(deletes,
+		function() return km_utils.emit_text(edit.insert) end,
+		function()
+			_state.buffer = buffer_before .. edit.insert
+			if _state.llm_context_text ~= nil then LlmContext.replace_tail(_state, deletes + text_utils.utf8_len(chars), edit.insert) end
+		end,
+		false, false, "hotstring", "typography", false)
+	if applied ~= true then return false end
+	remember_undo(edit.undoable, edit.erase, edit.insert, nil, false, true, buffer_before, boundary_before)
+	if edit.opens_word then
+		TypographyLayer.hold(_state.buffer)
+		_state.buffer, _state.start_is_word_boundary, _state.start_is_line_start = "", true, false
+		if _state.undoable then _state.undoable.buffer_after = "" end
+	end
 	return true
 end
 

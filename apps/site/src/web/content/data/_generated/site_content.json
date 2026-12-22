@@ -14876,6 +14876,263 @@
 			]
 		},
 		{
+			"path": "hotstrings.typography",
+			"label": "Typography while typing",
+			"label_key": "menu.hotstrings.typography",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"subsections": [],
+			"settings": [
+				{
+					"path": "hotstrings.typography.active",
+					"id": "active",
+					"family": "feature",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Correct the typography while typing",
+					"label_key": "menu.hotstrings.typography.active",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.apostrophe",
+					"id": "apostrophe",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Apostrophes: l' → l’",
+					"label_key": "menu.hotstrings.typography.apostrophe",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.quotes",
+					"id": "quotes",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Quotation marks: \"…\" → « … »",
+					"label_key": "menu.hotstrings.typography.quotes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.spaces",
+					"id": "spaces",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "No-break spaces before ? ! : ;",
+					"label_key": "menu.hotstrings.typography.spaces",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.ellipsis",
+					"id": "ellipsis",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Ellipsis: ... → …",
+					"label_key": "menu.hotstrings.typography.ellipsis",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.dashes",
+					"id": "dashes",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Dashes: -- → —",
+					"label_key": "menu.hotstrings.typography.dashes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typography.language",
+					"id": "language",
+					"family": "setting",
+					"type": "string",
+					"default": "fr",
+					"recommended": "fr",
+					"enum_values": [
+						"fr",
+						"en"
+					],
+					"active_by_default": false,
+					"label": "Typographic rules",
+					"label_key": "menu.hotstrings.typography.language",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				}
+			]
+		},
+		{
 			"path": "llm",
 			"label": null,
 			"label_key": "menu.llm",
@@ -33434,13 +33691,13 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 378,
+		"settings": 385,
 		"settings_per_os": {
-			"windows": 265,
-			"macos": 342,
-			"linux": 323
+			"windows": 272,
+			"macos": 349,
+			"linux": 330
 		},
-		"settings_modules": 38,
+		"settings_modules": 39,
 		"layouts": 6,
 		"ui_languages": [
 			"ar",
@@ -33471,9 +33728,9 @@
 		],
 		"tests": {
 			"js_checks": 897,
-			"windows_ahk_files": 2069,
-			"macos_lua_files": 2431,
-			"linux_lua_files": 1073,
+			"windows_ahk_files": 2070,
+			"macos_lua_files": 2432,
+			"linux_lua_files": 1075,
 			"shared_lua_files": 2
 		}
 	},

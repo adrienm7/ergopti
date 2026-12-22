@@ -34,6 +34,7 @@ M.sections = {
 	["hotstrings.dynamic"] = { description_key = "menu.hotstrings.dynamic", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["hotstrings.personal"] = { description_key = "menu.hotstrings.personal", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["hotstrings.dictionary"] = { description_key = "menu.hotstrings.dictionary", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
+	["hotstrings.typography"] = { description_key = "menu.hotstrings.typography", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["llm"] = { description_key = "menu.llm", platforms = { "ahk", "hs", "linux" }, subsections = { "display", "generation", "models", "profiles", "trigger", "navigation" } },
 	["llm.display"] = { description_key = "menu.llm.display", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["llm.generation"] = { description_key = "menu.llm.generation", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
@@ -424,6 +425,27 @@ M.features = {
 	},
 	{
 		path = "hotstrings.dictionary.disabled_apps", id = "disabled_apps", section = "hotstrings.dictionary", default = {  }, type = "array", description_key = "menu.hotstrings.dictionary.disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.active", id = "active", section = "hotstrings.typography", default = false, type = "boolean", description_key = "menu.hotstrings.typography.active", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
+	},
+	{
+		path = "hotstrings.typography.apostrophe", id = "apostrophe", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.apostrophe", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.quotes", id = "quotes", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.quotes", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.spaces", id = "spaces", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.spaces", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.ellipsis", id = "ellipsis", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.ellipsis", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.dashes", id = "dashes", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.dashes", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.language", id = "language", section = "hotstrings.typography", default = "fr", type = "string", description_key = "menu.hotstrings.typography.language", platforms = { "ahk", "hs", "linux" }, recommended = "fr", family = "setting", enum_values = { "fr", "en" },
 	},
 	{
 		path = "llm.enabled", id = "enabled", section = "llm", default = false, type = "boolean", description_key = "menu.llm.enabled", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
