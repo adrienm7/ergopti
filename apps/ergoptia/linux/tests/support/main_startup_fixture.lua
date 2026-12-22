@@ -278,6 +278,8 @@ function M.run(options)
 			-- The double taps and chord sequences start with the keyboard slots
 			-- (their own cases: tests/unit/shortcuts/sequences).
 			return { start = noop, stop = noop, on_physical = noop, on_key = function() return false end }
+		elseif name == "shortcuts.engine.sequences_start" then
+			return { start = noop }
 		elseif name == "shortcuts.engine.timed_pause_owner" then
 			-- The hotstring search's timed pause binds to the script actions.
 			return { install = noop, changed = noop }
