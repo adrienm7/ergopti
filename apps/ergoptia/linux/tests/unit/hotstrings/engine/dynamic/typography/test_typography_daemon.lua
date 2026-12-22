@@ -13,7 +13,7 @@
 
 local helpers = require("tests.helpers")
 local Engine = require("hotstrings.engine.engine")
-local DaemonCallbacks = require("tests.support.hotstrings.daemon_key_callbacks")
+local DaemonCallbacks = require("tests.support.hotstrings.daemon_callbacks")
 
 local LAYER = "hotstrings.engine.dynamic.typography.layer"
 local CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*"
