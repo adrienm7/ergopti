@@ -24,7 +24,12 @@
 
 <section class="wrap" aria-labelledby="playground-board">
 	<h2 id="playground-board" class="spoken">{t('playground.board')}</h2>
-	<Board svg={data.board} label={t('playground.board')} caption={t('playground.caption')} whole />
+	<Board
+		svg={data.board}
+		label={t('playground.board')}
+		caption={t('playground.caption')}
+		tappable
+	/>
 	<section
 		class="live"
 		aria-label={t('playground.name')}

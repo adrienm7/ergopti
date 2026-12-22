@@ -28,7 +28,6 @@
 		svg={data.svg}
 		label={t('layout.board')}
 		caption={t('layout.caption', { version: data.version })}
-		whole
 	/>
 </div>
 

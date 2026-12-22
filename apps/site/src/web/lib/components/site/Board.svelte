@@ -2,16 +2,16 @@
 
 <!--
 The layout drawn by keyviz, as a picture. keyviz's own colours are set from the
-site's tokens; on a narrow screen the letter keys fill the width and the outer
-modifiers run off its edges.
+site's tokens; a narrow screen shows the whole keyboard, fitted to its width.
+`tappable` keeps the keys a finger wide there, and the board scrolls in its box.
 -->
 
 <script>
 	import '#lib/design/board.css';
 	import Scroller from '#lib/components/site/Scroller.svelte';
 
-	/** @type {{svg: string, label: string, caption: string, whole?: boolean, stage?: boolean}} */
-	let { svg, label, caption, whole = false, stage = false } = $props();
+	/** @type {{svg: string, label: string, caption: string, tappable?: boolean, stage?: boolean}} */
+	let { svg, label, caption, tappable = false, stage = false } = $props();
 </script>
 
 {#snippet drawing()}
@@ -20,8 +20,8 @@ modifiers run off its edges.
 	</div>
 {/snippet}
 
-<figure class="board" class:whole class:stage>
-	{#if whole}
+<figure class="board" class:tappable class:stage>
+	{#if tappable}
 		<Scroller {label}>{@render drawing()}</Scroller>
 	{:else}
 		{@render drawing()}

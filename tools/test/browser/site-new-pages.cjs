@@ -271,23 +271,48 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	// A new page opens the former frame as a document: it settles before it is left.
 	await page.waitForLoadState('networkidle');
 	await expectWholeKeyboard(page, origin, basePath);
+	await expectSketches(page, origin, basePath);
 }
 
-/** The whole keyboard is wider than a phone: its box scrolls to the last key. */
+/** A drawn keyboard is whole on a phone; one to tap keeps finger-wide keys and scrolls. */
 async function expectWholeKeyboard(page, origin, basePath) {
-	await visit(page, origin, basePath, ROUTE.layout);
+	const keys = (selector) =>
+		page.locator(selector).evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const { left, right, width } = node.getBoundingClientRect();
+				return { left, right, width };
+			})
+		);
+	for (const route of ['/', ROUTE.layout]) {
+		await visit(page, origin, basePath, route);
+		const drawn = await keys('.board .keyviz-button');
+		const { width } = page.viewportSize();
+		assert.ok(drawn.length > 0, `${route} draws a keyboard`);
+		assert.deepEqual(
+			drawn.filter((key) => key.left < 0 || key.right > width),
+			[],
+			`${route} shows every key within the screen`
+		);
+	}
+	await visit(page, origin, basePath, '/playground');
 	const reach = await page.locator('.board .scroll').evaluate((box) => {
 		box.scrollLeft = box.scrollWidth;
-		const keys = [...box.querySelectorAll('.keyviz-button')].map((key) =>
-			key.getBoundingClientRect()
-		);
-		return {
-			last: Math.max(...keys.map((key) => key.right)) - box.getBoundingClientRect().right,
-			narrowest: Math.min(...keys.map((key) => key.width))
-		};
+		return box.getBoundingClientRect().right;
 	});
-	assert.ok(reach.last <= 1, `The keyboard's box scrolls to its last key: ${reach.last} px left`);
-	assert.ok(reach.narrowest >= 44, `A key is a finger wide: ${reach.narrowest} px`);
+	const tapped = await keys('.board .keyviz-button');
+	const left = Math.max(...tapped.map((key) => key.right)) - reach;
+	const narrowest = Math.min(...tapped.map((key) => key.width));
+	assert.ok(left <= 1, `The keyboard's box scrolls to its last key: ${left} px left`);
+	assert.ok(narrowest >= 44, `A key is a finger wide: ${narrowest} px`);
+}
+
+/** Every bar of the home page's small drawings has a surface. */
+async function expectSketches(page, origin, basePath) {
+	await visit(page, origin, basePath, '/');
+	const bars = await page
+		.locator('.sketch [style*="--share"]')
+		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
+	assert.ok(bars.length > 0 && Math.min(...bars) > 1, `The bars are drawn: ${bars.join(', ')} px`);
 }
 
 /**

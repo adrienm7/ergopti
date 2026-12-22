@@ -175,6 +175,7 @@
 			display: flex;
 			flex-wrap: wrap;
 			gap: 0.5rem 1rem;
+			inline-size: 100%;
 			margin-block-end: 1.25rem;
 		}
 
