@@ -32,135 +32,152 @@ const SCRIPTS = [...html.matchAll(/<script src="([^"?]+)/g)].map((match) => ({
 	text: fs.readFileSync(path.join(PAGE, match[1]), 'utf8')
 }));
 
-/**
- * Builds a fresh page with every id declared in index.html.
- * @returns {object} Page handle.
- */
-function loadPage() {
-	const elements = new Map();
-	const messages = [];
-
-	function makeElement(tag, id) {
-		const classes = new Set();
-		const listeners = {};
-		const el = {
-			tagName: tag.toUpperCase(),
-			id,
-			// As in a real DOM: an element's text is its children's, and setting it
-			// replaces them.
-			ownText: '',
-			get textContent() {
-				return this.children.length > 0
-					? this.children.map((child) => child.textContent).join('')
-					: this.ownText;
-			},
-			set textContent(value) {
-				this.children = [];
-				this.ownText = String(value);
-			},
-			value: '',
-			placeholder: '',
-			hidden: false,
-			disabled: false,
-			checked: false,
-			indeterminate: false,
-			type: '',
-			name: '',
-			src: '',
-			alt: '',
-			maxLength: -1,
-			scrollTop: 0,
-			style: {},
-			dataset: {},
-			children: [],
-			get className() {
-				return [...classes].join(' ');
-			},
-			set className(value) {
-				classes.clear();
-				String(value)
-					.split(/\s+/)
-					.filter(Boolean)
-					.forEach((name) => classes.add(name));
-			},
-			classList: {
-				add: (...names) => names.forEach((n) => classes.add(n)),
-				remove: (...names) => names.forEach((n) => classes.delete(n)),
-				toggle: (n, force) => {
-					const on = force === undefined ? !classes.has(n) : !!force;
-					if (on) classes.add(n);
-					else classes.delete(n);
-					return on;
-				},
-				contains: (n) => classes.has(n)
-			},
-			addEventListener(type, fn) {
-				(listeners[type] = listeners[type] || []).push(fn);
-			},
-			dispatch(type) {
-				(listeners[type] || []).slice().forEach((fn) => fn({ target: el }));
-			},
-			click() {
-				el.dispatch('click');
-			},
-			appendChild(child) {
-				el.children.push(child);
-				return child;
-			},
-			set innerHTML(_) {
-				el.children = [];
-			},
-			get innerHTML() {
-				return '';
-			},
-			querySelectorAll(selector) {
-				const wanted = selector.split('.').filter(Boolean);
-				const out = [];
-				(function walk(node) {
-					node.children.forEach((child) => {
-						if (wanted.every((n) => child.classList.contains(n))) out.push(child);
-						walk(child);
-					});
-				})(el);
-				return out;
-			},
-			querySelector(selector) {
-				return el.querySelectorAll(selector)[0] || null;
-			},
-			scrollIntoView() {},
-			focus() {},
-			attributes: {},
-			setAttribute(name, value) {
-				el.attributes[name] = String(value);
-			},
-			getAttribute(name) {
-				return Object.prototype.hasOwnProperty.call(el.attributes, name)
-					? el.attributes[name]
-					: null;
-			},
-			removeAttribute(name) {
-				delete el.attributes[name];
-			}
-		};
-		return el;
+/** The classes of a fake element. */
+class FakeClassList {
+	constructor() {
+		this.names = new Set();
 	}
 
+	add(...names) {
+		names.forEach((name) => this.names.add(name));
+	}
+
+	remove(...names) {
+		names.forEach((name) => this.names.delete(name));
+	}
+
+	toggle(name, force) {
+		const on = force === undefined ? !this.names.has(name) : !!force;
+		if (on) this.names.add(name);
+		else this.names.delete(name);
+		return on;
+	}
+
+	contains(name) {
+		return this.names.has(name);
+	}
+}
+
+/** The part of a DOM element the wizard uses. */
+class FakeElement {
+	constructor(tag, id) {
+		Object.assign(this, {
+			tagName: tag.toUpperCase(),
+			id,
+			children: [],
+			ownText: '',
+			listeners: {}
+		});
+		Object.assign(this, { value: '', placeholder: '', type: '', name: '', src: '', alt: '' });
+		Object.assign(this, { hidden: false, disabled: false, checked: false, indeterminate: false });
+		Object.assign(this, { maxLength: -1, scrollTop: 0, style: {}, dataset: {}, attributes: {} });
+		this.classList = new FakeClassList();
+	}
+
+	// As in a real DOM: an element's text is its children's, and setting it
+	// replaces them.
+	get textContent() {
+		return this.children.length > 0
+			? this.children.map((child) => child.textContent).join('')
+			: this.ownText;
+	}
+
+	set textContent(value) {
+		this.children = [];
+		this.ownText = String(value);
+	}
+
+	get className() {
+		return [...this.classList.names].join(' ');
+	}
+
+	set className(value) {
+		this.classList.names = new Set(String(value).split(/\s+/).filter(Boolean));
+	}
+
+	addEventListener(type, fn) {
+		(this.listeners[type] = this.listeners[type] || []).push(fn);
+	}
+
+	dispatch(type) {
+		(this.listeners[type] || []).slice().forEach((fn) => fn({ target: this }));
+	}
+
+	click() {
+		this.dispatch('click');
+	}
+
+	appendChild(child) {
+		this.children.push(child);
+		return child;
+	}
+
+	get innerHTML() {
+		return '';
+	}
+
+	set innerHTML(_) {
+		this.children = [];
+	}
+
+	querySelectorAll(selector) {
+		const wanted = selector.split('.').filter(Boolean);
+		return this.children.flatMap((child) => [
+			...(wanted.every((name) => child.classList.contains(name)) ? [child] : []),
+			...child.querySelectorAll(selector)
+		]);
+	}
+
+	querySelector(selector) {
+		return this.querySelectorAll(selector)[0] || null;
+	}
+
+	scrollIntoView() {}
+
+	focus() {}
+
+	setAttribute(name, value) {
+		this.attributes[name] = String(value);
+	}
+
+	getAttribute(name) {
+		return Object.hasOwn(this.attributes, name) ? this.attributes[name] : null;
+	}
+
+	removeAttribute(name) {
+		delete this.attributes[name];
+	}
+}
+
+/** Every element index.html gives an id, by that id. */
+function declaredElements() {
+	const elements = new Map();
 	for (const match of html.matchAll(/<(\w+)([^>]*)\sid="([^"]+)"([^>]*)>/g)) {
-		const el = makeElement(match[1], match[3]);
+		const el = new FakeElement(match[1], match[3]);
 		const attributes = match[2] + ' ' + match[4];
 		const classMatch = attributes.match(/class="([^"]*)"/);
 		if (classMatch) el.className = classMatch[1];
 		el.checked = /\schecked(\s|$|\/)/.test(attributes);
 		elements.set(match[3], el);
 	}
+	return elements;
+}
+
+/**
+ * Builds a fresh page with every id declared in index.html.
+ * @returns {object} Page handle.
+ */
+function loadPage() {
+	const elements = declaredElements();
+	const messages = [];
 
 	const document = {
 		readyState: 'complete',
 		title: '',
 		getElementById: (id) => elements.get(id) || null,
-		createElement: (tag) => makeElement(tag, ''),
+		createElement: (tag) => new FakeElement(tag, ''),
 		addEventListener() {},
-		documentElement: makeElement('html', '')
+		documentElement: new FakeElement('html', '')
 	};
 	document.documentElement.lang = 'en';
 	document.documentElement.dir = '';

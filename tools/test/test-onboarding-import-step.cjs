@@ -245,7 +245,9 @@ for (const [platform, host] of Object.entries(HOSTS)) {
 // ======= 4/ The texts ===============
 // ====================================
 
-const stepSource = fs.readFileSync(shared('ui', 'onboarding', 'import_step.js'), 'utf8');
+const stepSource = ['import_step_view.js', 'import_step.js']
+	.map((file) => fs.readFileSync(shared('ui', 'onboarding', file), 'utf8'))
+	.join('\n');
 const used = [...stepSource.matchAll(/\bt\('([\w.]+)'\)/g)].map((match) => match[1]);
 assert.ok(used.length >= 9, 'the step reads its texts from the locales');
 used.push('import.onboarding.open_failed');
