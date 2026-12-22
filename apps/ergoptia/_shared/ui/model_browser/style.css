@@ -463,8 +463,6 @@ tbody tr.unavailable td.col-actions {
 	opacity: 1;
 }
 
-tbody tr:focus,
-button:focus-visible,
 /* The sort button reads as the header text it replaces. */
 thead .sort-btn {
 	background: none;
@@ -477,6 +475,8 @@ thead .sort-btn {
 	width: 100%;
 }
 
+/* Drawn inside: the scrolling table would clip a ring around a row. */
+tbody tr:focus-visible,
 thead .sort-btn:focus-visible,
 #backend-filter:focus-visible {
 	outline: 0.125rem solid var(--accent);
