@@ -14,6 +14,7 @@ local Scanner = require("core.text.engine.toml_codec.record_scanner")
 local Keys = require("core.text.engine.toml_codec.key_path")
 local Metadata = require("hotstrings.engine.catalogue.personal_metadata")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local Results = require("hotstrings.engine.template.results")
 local FLAGS = { "is_word", "auto_expand", "is_case_sensitive", "final_result", "is_case_sensitive_strict" }
 
 local function section_name(header)
@@ -46,6 +47,7 @@ local function normalized(entry, normalize)
 	if entry.template == true then result.template = true end
 	-- An entry the user turned off; written only when off.
 	if entry.enabled == false then result.enabled = false end
+	result.alternatives, result.pick = Results.stored(entry, function(text) return normalize(text, true) end)
 	-- An action entry's fields; the default erase_trigger is never written.
 	if entry.action ~= nil then
 		result.action, result.workflow = entry.action, entry.workflow
@@ -54,14 +56,14 @@ local function normalized(entry, normalize)
 	return result
 end
 
-local OWNED = { output = true, template = true, priority = true, action = true, workflow = true, erase_trigger = true,
-	enabled = true }
+local OWNED = { output = true, template = true, alternatives = true, pick = true, priority = true, action = true, workflow = true,
+	erase_trigger = true, enabled = true }
 -- The owned fields an edit may remove: an absent value drops the source's.
-local REMOVABLE = { template = true, priority = true, action = true, workflow = true, erase_trigger = true,
-	enabled = true }
+local REMOVABLE = { template = true, alternatives = true, pick = true, priority = true, action = true, workflow = true,
+	erase_trigger = true, enabled = true }
 for _, field in ipairs(FLAGS) do OWNED[field] = true end
 local OWNED_ORDER = { "output", "is_word", "auto_expand", "is_case_sensitive", "final_result", "is_case_sensitive_strict",
-	"template", "priority", "action", "workflow", "erase_trigger", "enabled" }
+	"template", "alternatives", "pick", "priority", "action", "workflow", "erase_trigger", "enabled" }
 local function render_value(value, record)
 	if not record or type(record.value) ~= "table" then return Codec.encode_value(value) end
 	local keys, members = {}, {}
@@ -88,7 +90,7 @@ local function same_entry(a, b)
 		return false
 	end
 	for _, field in ipairs(FLAGS) do if (a[field] == true) ~= (b[field] == true) then return false end end
-	return true
+	return Results.same(a, b)
 end
 
 --- Builds a candidate from one classified opening source and the whole UI model.
@@ -135,6 +137,7 @@ function M.prepare(source, model, normalize)
 			seen[entry.trigger] = true
 			for _, flag in ipairs(FLAGS) do if entry[flag] ~= nil and type(entry[flag]) ~= "boolean" then return nil, "invalid-personal-row" end end
 			if entry.template ~= nil and type(entry.template) ~= "boolean" then return nil, "invalid-personal-row" end
+			if not Results.saveable(entry) then return nil, "invalid-personal-row" end
 			local _, action_refusal = ActionEntry.fields(entry)
 			if action_refusal then return nil, "invalid-personal-row" end
 		end
@@ -341,12 +344,9 @@ function M.prepare(source, model, normalize)
 		local actual = checked.sections[name]
 		if not actual or #actual.entries ~= #(requested[name].entries or {}) then return nil, "personal-projection-mismatch" end
 		for index, entry in ipairs(requested[name].entries or {}) do
-			local expected = entry
-			if actual.entries[index].output ~= entry.output then
-				expected = {}; for field, value in pairs(entry) do expected[field] = value end
-				expected.output = normalize(entry.output, entry.template == true)
-			end
-			if actual.entries[index].trigger ~= entry.trigger or not same_entry(actual.entries[index], expected) then
+			local found = actual.entries[index]
+			if found.trigger ~= entry.trigger
+				or not same_entry(found, entry) and not same_entry(found, normalized(entry, normalize)) then
 				return nil, "personal-projection-mismatch"
 			end
 		end

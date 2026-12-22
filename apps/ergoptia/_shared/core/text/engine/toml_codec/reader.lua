@@ -294,6 +294,9 @@ local function parse_entry(line, hotstring)
 		-- A personal entry the user turned off (`enabled = false`): the file keeps
 		-- it, the editor shows it, the loaders register nothing. Absent means on.
 		enabled           = result.enabled ~= false,
+		-- The other results of a template and how one is taken: as written, admission checks them.
+		alternatives      = result.alternatives,
+		pick              = result.pick,
 		-- Individual collision-priority override (top of the cascade). nil when
 		-- the entry has no `priority` key, so the loader falls back to the
 		-- section/file/source default via resolve_priority.

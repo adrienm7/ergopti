@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/template/line_tools.ahk
+﻿; hotstrings/engine/template/functions/line_tools.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Template Line Functions
@@ -16,7 +16,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\util.ahk
+#Include %A_LineFile%\..\..\util.ahk
 #Include %A_LineFile%\..\casing.ahk
 
 

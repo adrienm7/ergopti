@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/template/casing.ahk
+﻿; hotstrings/engine/template/functions/casing.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Template Letter Case
@@ -15,7 +15,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\util.ahk
+#Include %A_LineFile%\..\..\util.ahk
 
 
 

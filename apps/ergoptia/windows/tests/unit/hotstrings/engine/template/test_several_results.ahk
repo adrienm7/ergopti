@@ -23,14 +23,7 @@ _TSR_Admit(Vector) {
 	Id := Vector["name"]
 	Entry := Vector["entry"]
 	Refusal := 0
-	Arguments := [Entry["output"], Entry.Get("template", false) ? 1 : 0, Entry.Has("action"), &Refusal]
-	if Entry.Has("alternatives")
-		Arguments.Push(Entry["alternatives"])
-	else if Entry.Has("pick")
-		Arguments.Push(unset)
-	if Entry.Has("pick")
-		Arguments.Push(Entry["pick"])
-	Compiled := HsTplAdmitEntry(Arguments*)
+	Compiled := HsTplAdmitEntry(Entry["output"], Entry.Get("template", false) ? 1 : 0, Entry.Has("action"), &Refusal, Entry)
 	if Vector.Has("reason") {
 		AssertEqual(0, Compiled, Id . ": refused")
 		AssertEqual(Vector["reason"], Refusal["reason"], Id . ": reason")

@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/template/encodings.ahk
+﻿; hotstrings/engine/template/functions/encodings.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Template Encodings
@@ -15,7 +15,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\util.ahk
+#Include %A_LineFile%\..\..\util.ahk
 
 ; Control characters no text holds, used as marks while the HTML is read.
 global HSTPL_PARAGRAPH_MARK := Chr(1)

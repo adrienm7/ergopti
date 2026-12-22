@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/template/numbers.ahk
+﻿; hotstrings/engine/template/functions/numbers.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Template Numbers
@@ -16,7 +16,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\util.ahk
+#Include %A_LineFile%\..\..\util.ahk
 
 
 

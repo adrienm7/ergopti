@@ -720,6 +720,15 @@ _HsEdWeb_InitDataJs() {
 			; An entry turned off in the editor, sent only when off.
 			if (e.Has("enabled") && !e["enabled"])
 				entry .= ",enabled:false"
+			; The other results of the entry and how one is taken.
+			if e.Has("alternatives") {
+				resultsJs := ""
+				for item in e["alternatives"]
+					resultsJs .= (A_Index == 1 ? "" : ",") . _HsEdWeb_JsStr(item)
+				entry .= ",alternatives:[" . resultsJs . "]"
+			}
+			if e.Has("pick")
+				entry .= ",pick:" . _HsEdWeb_JsStr(e["pick"])
 			; An action entry's fields, erase_trigger only when the trigger is kept.
 			if e.Has("action") {
 				entry .= ",action:" . _HsEdWeb_JsStr(e["action"])
