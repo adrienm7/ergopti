@@ -5371,6 +5371,14 @@ restore_exclude = []
 [onboarding]
 order = ["tap_holds", "shortcuts", "gestures", "keyboard_layout", "hotstrings", "typography", "llm", "metrics"]
 
+# The step that closes the wizard: the user types one shipped hotstring in the
+# window and sees it expand (maintainer, 2026-12-22). It is offered when the
+# answers turn that hotstring on, and never asks for anything. A brand name, so
+# it reads the same in every language; its output comes from the hotstring file.
+[onboarding.practice]
+path = { ahk = "hotstrings.magic_key.text_expansion_brands.enabled", hs = "hotstrings.modules.magickey.text_expansion_brands", linux = "hotstrings.modules.magickey.text_expansion_brands" }
+trigger = "gg★"
+
 [onboarding.pages.tap_holds]
 title_key = "menu.tapholds.title"
 question_key = "menu.tapholds.enable"

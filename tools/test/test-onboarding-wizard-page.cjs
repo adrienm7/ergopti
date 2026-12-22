@@ -76,6 +76,8 @@ const APPROVED_ORDER = [
 ];
 
 // The language and folder steps before the pages, the import offer after them.
+// A fresh wizard answers No everywhere, so it has no practice step
+// (test-onboarding-practice-step.cjs).
 const STEP_COUNT = 2 + APPROVED_ORDER.length + 1;
 
 // Each driver's own generated manifest: the independent authority on which
@@ -458,8 +460,8 @@ function cataloguePaths(driver) {
 			if (!page.el('page-question').classList.contains('hidden')) answer(page, true);
 			page.click('btn-next');
 		}
-		page.click('btn-next');
-		const done = page.messages.find((m) => m.action === 'finish');
+		// The import offer, then the practice step the hotstrings' Yes brings.
+		const done = finish(page);
 		assert.ok(
 			done.answers.operations.length > APPROVED_ORDER.length,
 			`${driver}: Yes everywhere imports items`
