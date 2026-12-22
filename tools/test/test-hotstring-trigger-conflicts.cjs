@@ -19,7 +19,9 @@ const path = require('node:path');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const { shared } = require('../lib/paths.cjs');
+
+const UI = shared('ui');
 // The page scripts, run as the page runs them: classic scripts in one global.
 const context = vm.createContext({});
 const load = (file) => vm.runInContext(fs.readFileSync(path.join(UI, file), 'utf8'), context);

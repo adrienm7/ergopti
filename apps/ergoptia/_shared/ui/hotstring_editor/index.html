@@ -8,7 +8,7 @@
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=17" />
+		<link rel="stylesheet" href="style.css?v=18" />
 		<link rel="stylesheet" href="../hotstring_import/wizard.css" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
@@ -89,6 +89,8 @@
 				></p>
 				<p class="hint list-hint" data-i18n="editor.hotstrings.list_keys_hint"></p>
 			</div>
+			<!-- Says where an export was saved, or why not (library_export.js). -->
+			<p id="export-note" class="hint" role="status" hidden></p>
 			<!-- Says where a section moved by the keyboard now stands. -->
 			<p id="move-status" class="theme-sr-only" role="status"></p>
 			<!-- Says how many entries are selected. The bar below is not rendered
@@ -116,6 +118,12 @@
 			>
 				<option value="" data-i18n="editor.hotstrings.bulk_move_placeholder"></option>
 			</select>
+			<button
+				id="bulk-export"
+				class="btn btn-sm btn-s"
+				type="button"
+				data-i18n="editor.hotstrings.export"
+			></button>
 			<button
 				class="btn btn-sm btn-bulk-del"
 				onclick="bulkDel()"
@@ -533,6 +541,7 @@
 		<script src="../hotstring_import/adapters/csv.js"></script>
 		<script src="../hotstring_import/adapters/espanso.js"></script>
 		<script src="../hotstring_import/adapters/macos_text_replacements.js"></script>
+		<script src="../hotstring_import/adapters/own_export.js"></script>
 		<script src="../hotstring_import/adapters/phraseexpress.js"></script>
 		<script src="../hotstring_import/adapters/raycast.js"></script>
 		<script src="../hotstring_import/adapters/rockettypist.js"></script>
@@ -583,8 +592,9 @@
 		<script src="test_zone.js?v=1"></script>
 		<script src="list_keys.js?v=2"></script>
 		<script src="clipboard_prefill.js?v=1"></script>
+		<script src="library_export.js?v=1"></script>
 		<script src="../edit_history.js"></script>
 		<script src="library_history.js?v=1"></script>
-		<script src="script.js?v=11"></script>
+		<script src="script.js?v=12"></script>
 	</body>
 </html>

@@ -1223,10 +1223,12 @@ function render(first = Infinity) {
 			html += `<button type="button" class="drag-handle" id="dh-${si}" title="${_t('editor.hotstrings.drag_handle_title') || 'Drag'}" aria-label="${escapeHtml(move)}" aria-keyshortcuts="ArrowUp ArrowDown">☰</button>`;
 		}
 		const remove = escapeHtml(_t('common.delete'));
+		const exportLabel = escapeHtml(_t('editor.hotstrings.export'));
 		html +=
 			`<button type="button" class="caret${open}" aria-expanded="${exp}" aria-label="${secName}" onclick="togSec(${si})">▶</button>` +
 			`<h2 class="sec-heading"><button type="button" class="sec-title" title="${escapeHtml(_t('editor.hotstrings.click_to_edit'))}" onmousedown="onRowMouseDown(event)" onclick="handleSecTitleClick(event,${si})">${secName}</button></h2>` +
 			`<small class="sec-cnt">(${searching ? idx.length : cnt})</small>` +
+			`<button type="button" class="sec-export btn btn-sm btn-s" aria-label="${exportLabel} ${secName}" onclick="LIBRARY_EXPORT.section(${si})" onmousedown="event.stopPropagation()">${exportLabel}</button>` +
 			`<button type="button" class="sec-del" aria-label="${remove} ${secName}" title="${remove}" onclick="delSec(${si})" onmousedown="event.stopPropagation()">✕</button>`;
 		html += '</header>';
 
@@ -2879,6 +2881,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	TEST_ZONE.wire();
 	LIST_KEYS.wire();
 	CLIPBOARD_PREFILL.wire();
+	LIBRARY_EXPORT.wire();
 	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });

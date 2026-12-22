@@ -55,6 +55,7 @@
 		if (entry.is_case_sensitive_strict === true) line += ', is_case_sensitive_strict = true';
 		if (entry.template === true) line += ', template = true';
 		if (entry.enabled === false) line += ', enabled = false';
+		if (Number.isInteger(entry.priority)) line += `, priority = ${entry.priority}`;
 		return line + ' }';
 	}
 

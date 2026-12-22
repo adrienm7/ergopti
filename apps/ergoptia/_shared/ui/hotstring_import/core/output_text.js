@@ -65,7 +65,11 @@
 	 */
 	function outputText(pieces) {
 		const template = pieces.some((part) => part.kind === 'variable');
-		const text = pieces.map((part) => pieceText(part, template)).join('');
+		return checkedText(pieces.map((part) => pieceText(part, template)).join(''), template);
+	}
+
+	/** An output with the reason its template does not parse, if any. */
+	function checkedText(text, template) {
 		const check = template ? engine().compile(text) : { ok: true };
 		return {
 			output: text,
@@ -74,5 +78,16 @@
 		};
 	}
 
-	Object.assign(parts, { PLAIN_KEY_NAMES, escapeArgument, outputText });
+	/**
+	 * An output already in the application's spelling (its own export), as a builder.
+	 * @param {string} text - The output.
+	 * @param {boolean} template - Whether it is a template, compiled again here.
+	 * @returns {Object} A builder: empty and build().
+	 */
+	const written = (text, template) => ({
+		empty: text === '',
+		build: () => ({ ...checkedText(text, template), lookalikes: [] })
+	});
+
+	Object.assign(parts, { PLAIN_KEY_NAMES, escapeArgument, outputText, written });
 })(HOTSTRING_IMPORT_PARTS);

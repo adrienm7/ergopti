@@ -9,6 +9,7 @@ command line. One parser does both (`_shared/ui/hotstring_import/`, contract in
 
 ## One page per tool
 
+- [Ergoptia's own export (Windows, macOS, Linux)](own_export.md)
 - [Alfred (macOS)](alfred.md)
 - [Raycast (macOS, Windows)](raycast.md)
 - [TextExpander (macOS, Windows)](textexpander.md)

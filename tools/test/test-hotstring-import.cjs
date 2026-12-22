@@ -91,7 +91,8 @@ function summary(result) {
 			category: item.category,
 			lookalikes: item.lookalikes,
 			where: item.where,
-			...(item.enabled === undefined ? {} : { enabled: item.enabled })
+			...(item.enabled === undefined ? {} : { enabled: item.enabled }),
+			...(item.priority === undefined ? {} : { priority: item.priority })
 		})),
 		skipped: result.skipped,
 		warnings: result.warnings
@@ -507,6 +508,69 @@ for (const section of tripped.sections) {
 		for (const flag of ['is_word', 'auto_expand', 'is_case_sensitive', 'final_result'])
 			assert.equal(read[flag], entry[flag]);
 	}
+}
+checks++;
+
+// The editor's own export reads back as the same entries.
+{
+	const vm = require('node:vm');
+	const context = vm.createContext({});
+	vm.runInContext(
+		fs.readFileSync(shared('ui', 'hotstring_editor', 'library_export.js'), 'utf8'),
+		context
+	);
+	const Export = vm.runInContext('LIBRARY_EXPORT', context);
+	const entries = [
+		{ trigger: 'a★', output: 'x{Enter}{{}y{}}', is_word: true, priority: 7, origin_id: 'row:1' },
+		{ trigger: 'b', output: '{date:DD}', template: true, auto_expand: true, enabled: false },
+		{ trigger: 'c', output: '', action: 'media_next' }
+	];
+	const file = Export.build([
+		{ section: { name: 'work', description: 'Work', _exp: true }, entries },
+		{ section: { name: 'none', description: 'None' }, entries: [entries[2]] }
+	]);
+	assert.equal(file.count, 2);
+	assert.equal(file.leftOut, 2, 'the entries that run an action are counted');
+	assert.ok(!/"origin_id"|"_exp"|None/.test(file.content), 'the page keeps its own fields');
+	const source = Import.makeSource('work.json', [
+		{ path: 'work.json', bytes: new TextEncoder().encode(file.content) }
+	]);
+	const back = Import.apply(
+		Import.plan([Import.parse(source)], { sections: [] }, { defaultCategory: 'Imported' }),
+		{ sections: [] }
+	).data;
+	same(
+		back.sections.map((section) => [section.description, section.entries]),
+		[
+			[
+				'Work',
+				[
+					{
+						trigger: 'a★',
+						output: 'x{Enter}{{}y{}}',
+						is_word: true,
+						auto_expand: false,
+						is_case_sensitive: false,
+						final_result: false,
+						is_case_sensitive_strict: false,
+						priority: 7
+					},
+					{
+						trigger: 'b',
+						output: '{date:DD}',
+						is_word: false,
+						auto_expand: true,
+						is_case_sensitive: false,
+						final_result: false,
+						is_case_sensitive_strict: false,
+						template: true,
+						enabled: false
+					}
+				]
+			]
+		]
+	);
+	assert.equal(TOML.parse(Import.renderEntry(back.sections[0].entries[0]))['a★'].priority, 7);
 }
 checks++;
 

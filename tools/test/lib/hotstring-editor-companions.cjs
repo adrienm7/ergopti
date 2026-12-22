@@ -18,7 +18,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const EDITOR = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui/hotstring_editor');
+const { shared } = require('../../lib/paths.cjs');
+
+const EDITOR = shared('ui', 'hotstring_editor');
 const FIRST_AFTER = '../hotstring_template_picker.js';
 const PAGE_SCRIPT = 'script.js';
 

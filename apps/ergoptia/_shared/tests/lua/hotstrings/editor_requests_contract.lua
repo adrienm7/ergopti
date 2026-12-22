@@ -54,6 +54,47 @@ function M.run(helpers)
 			helpers.assert_eq(#pushed, 0)
 		end)
 	end)
+
+	helpers.describe("personal hotstring editor: export", function()
+		--- Exports `data` for a user who picks `path` and a disk that answers `written`.
+		local function export(data, path, written)
+			local answer, proposed, file = nil, nil, nil
+			Requests.handle({
+				push = function(name, payload) answer = { name, payload } end,
+				save_path = function(name) proposed = name; return path end,
+				write_file = function(target, text) file = { target, text }; return written end,
+			}, "export_file", data)
+			return answer, proposed, file
+		end
+		local FILE = { name = "Work.json", content = "{}\n" }
+
+		helpers.it("writes the page's text where the user chose", function()
+			local answer, proposed, file = export(FILE, "/home/ada/Work.json", true)
+			helpers.assert_eq(proposed, "Work.json")
+			helpers.assert_eq(file, { "/home/ada/Work.json", "{}\n" })
+			helpers.assert_eq(answer, { "exportResult", { ok = true, path = "/home/ada/Work.json" } })
+		end)
+
+		helpers.it("writes nothing when the user cancels, and says a refused write", function()
+			local answer, _, file = export(FILE, nil, true)
+			helpers.assert_eq(file, nil)
+			helpers.assert_eq(answer[2], { ok = false, reason = "cancelled" })
+			helpers.assert_eq(export(FILE, "/x", false)[2], { ok = false, reason = "write_failed" })
+		end)
+
+		helpers.it("never lets the proposed name be a folder", function()
+			local _, proposed = export({ name = "../../a\\b:c.json", content = "x" }, nil)
+			helpers.assert_eq(proposed, "__.._a_b_c.json")
+		end)
+
+		helpers.it("refuses an export without its name or its content", function()
+			for _, data in ipairs({ {}, { name = "a.json" }, { name = "", content = "x" }, { name = 1, content = "x" } }) do
+				local answer, proposed = export(data, "/x", true)
+				helpers.assert_eq(answer[2], { ok = false, reason = "bad_request" })
+				helpers.assert_eq(proposed, nil, "no dialog opens")
+			end
+		end)
+	end)
 end
 
 return M

@@ -1772,3 +1772,9 @@ details.tpl-panel.tpl-disabled summary {
 .clip-note[hidden] {
 	display: none;
 }
+
+/* ======= Export (library_export.js) ======= */
+
+#export-note {
+	overflow-wrap: anywhere;
+}
