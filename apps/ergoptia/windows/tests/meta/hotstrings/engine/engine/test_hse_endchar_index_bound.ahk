@@ -1,8 +1,14 @@
 ﻿; tests/meta/hotstrings/engine/engine/test_hse_endchar_index_bound.ahk
 #Requires AutoHotkey v2.0
 
+; The matcher's source, read once for the guards of this file.
+_HSE_EndMatchBody() {
+	static Body := _DriverFuncBody("HSE_FindMatchAtEnd")
+	return Body
+}
+
 Test_HSE_EndCharMatchUsesBoundedFullTriggerIndex() {
-	MatchBody := _DriverFuncBody("HSE_FindMatchAtEnd")
+	MatchBody := _HSE_EndMatchBody()
 	Engine := _DriverDirsConcat("hotstrings/engine/catalogue", "hotstrings/engine/matcher")
 	; _DriverFuncBody returns "" for an unknown name, which would make the
 	; ABSENCE assertion below pass against a driver that no longer has this
@@ -56,12 +62,12 @@ _HSE_AssertBodySliceDeferredToTerminators(MatchBody) {
 	AssertEqual(1, SliceCount, "the function must not copy the trigger body again outside the terminator guard")
 }
 Test_HSE_BodySliceIsDeferredToTerminators() {
-	_HSE_AssertBodySliceDeferredToTerminators(_DriverFuncBody("HSE_FindMatchAtEnd"))
+	_HSE_AssertBodySliceDeferredToTerminators(_HSE_EndMatchBody())
 }
 Test("HSE: the trigger-body slice is only derived on terminators (perf-2026-07-21)", Test_HSE_BodySliceIsDeferredToTerminators)
 
 Test_HSE_BodySliceGuardRejectsMalformedSources() {
-	Body := _DriverFuncBody("HSE_FindMatchAtEnd")
+	Body := _HSE_EndMatchBody()
 	_HSE_AssertBodySliceDeferredToTerminators(Body)
 	Slice := "BodyBuf := SubStr(HSE_Buffer, 1, BufLen - StrLen(JustTypedChar))"
 	Assert(InStr(Body, Slice) > 0, "mutations require the actual body-slice statement")
