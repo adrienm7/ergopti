@@ -1750,7 +1750,13 @@ Lua 5.4 collects while it allocates, so the event tap pays for the garbage it
 makes. The default pacing (step multiplier 100, 8 KB steps) handles about 51 000
 objects per 8 KB allocated: with this driver's 35 to 70 MB heap, four keys in a
 row held 16 to 42 ms per cycle (measured 2026-12-22 on the booted driver).
-`core/lifecycle/engine/collector_pacing.lua` selects the smallest multiplier.
+`core/lifecycle/engine/collector_pacing.lua` selects the smallest
+multiplier Lua applies (any value under 4: Lua divides by four, then applies at
+least 1). What a key pays follows what it allocates, so an expansion (107 KB)
+pays seven times a plain key (15 KB): cut allocations before pacing. A pause of
+150 % keeps the peak and the rate of cycles of Lua's own 200 % with step 4.
+Restarting the collector after each callback is worse: `restart` opens a new
+cycle every time. The boot runs with the collector stopped (`boot_guard.lua`).
 Never call `collectgarbage("collect")` on a running driver, and judge a hot-path
 change by the bytes it allocates per key: `tests/bench/bench_booted_driver.lua
 --probe=keystrokes` prints them, and they do not depend on the machine.

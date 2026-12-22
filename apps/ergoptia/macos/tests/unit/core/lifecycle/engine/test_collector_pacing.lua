@@ -21,6 +21,12 @@ local GARBAGE_OBJECTS = 150000
 local ALLOCATION_BYTES = 1024
 local ALLOCATIONS_MAX = 60000
 local FREED_AT_ONCE_MAX_KB = 512
+-- What one expansion allocates, in small tables, and the most it may free.
+local EXPANSION_OBJECTS = 1500
+local FREED_BY_EXPANSION_MAX_KB = 1024
+-- The peak Lua's own pacing reaches over the same live heap, with a margin.
+local PEAK_GROWTH_MAX = 1.15
+local EXPANSIONS = 2500
 
 --- The most one small allocation frees over a complete cycle.
 --- @return number kilobytes
@@ -61,6 +67,44 @@ helpers.describe("collector pacing (hs-perf-collector-pacing)", function()
 		end)
 		collectgarbage("incremental", 200, 100, 13)
 		collectgarbage(mode)
+		if not ok then error(err, 0) end
+	end)
+
+	helpers.it("asks little of an expansion, and lets the heap grow no further (hs-perf-expansion-tail)", function()
+		--- Allocates as a series of expansions does.
+		--- @return number freed_kb The most one of them freed.
+		--- @return number peak_kb
+		local function expansions()
+			collectgarbage("collect")
+			collectgarbage("collect")
+			local freed, peak = 0, 0
+			for _ = 1, EXPANSIONS do
+				local before = collectgarbage("count")
+				local chain = nil
+				for _ = 1, EXPANSION_OBJECTS do chain = { chain } end
+				local after = collectgarbage("count")
+				freed, peak = math.max(freed, before - after), math.max(peak, after)
+			end
+			return freed, peak
+		end
+		-- A live heap the driver could have, so that a cycle has something to walk.
+		local live = {}
+		for index = 1, GARBAGE_OBJECTS do live[index] = { index } end
+		local mode = collectgarbage("incremental", 200, 4, 13)
+		local ok, err = pcall(function()
+			local former_kb, former_peak = expansions()
+			helpers.assert_true(former_kb > FREED_BY_EXPANSION_MAX_KB,
+				string.format("the former pacing must show what this guards (freed %.0f KB)", former_kb))
+			Pacing.apply()
+			local freed_kb, peak = expansions()
+			helpers.assert_true(freed_kb < FREED_BY_EXPANSION_MAX_KB,
+				string.format("one expansion freed %.0f KB", freed_kb))
+			helpers.assert_true(peak < former_peak * PEAK_GROWTH_MAX,
+				string.format("the heap peaked at %.0f KB instead of %.0f", peak, former_peak))
+		end)
+		collectgarbage("incremental", 200, 100, 13)
+		collectgarbage(mode)
+		helpers.assert_eq(#live, GARBAGE_OBJECTS)
 		if not ok then error(err, 0) end
 	end)
 
