@@ -7783,12 +7783,12 @@ var LAYOUT_ANALYSIS = (function () {
 
 	/**
 	 * A partition's context n-grams on ids, for planContext and the score
-	 * session: the tokens of the table (tableIds), the touchTri and touchBi
+	 * session: the tokens of the table (tableIds), the touchTriAt and touchBiAt
 	 * entries as id columns, every pair they hold (as a first pair, a last
-	 * pair or a touchBi pair) as a pair id, and compressed lists (start,
+	 * pair or a touchBiAt pair) as a pair id, and compressed lists (start,
 	 * items: the items of id x are items[start[x]] … items[start[x + 1] - 1],
-	 * in table order): the touchTri entries by first pair, by last pair, by
-	 * token (each entry once), by multi-way middle; the touchBi entries by
+	 * in table order): the touchTriAt entries by first pair, by last pair, by
+	 * token (each entry once), by multi-way middle; the touchBiAt entries by
 	 * token; the uni entries by token; the rest's entries by token. Holds the
 	 * scratch buffers of the passes (a pass runs to its end before another
 	 * starts). Cached per partition.
@@ -7821,34 +7821,36 @@ var LAYOUT_ANALYSIS = (function () {
 			}
 			return p;
 		};
-		const M3 = parts.touchTri.length;
+		const M3 = parts.touchTriAt.length;
 		const tA = new Int32Array(M3);
 		const tB = new Int32Array(M3);
 		const tC = new Int32Array(M3);
 		const tN = new Float64Array(M3);
 		const tFirst = new Int32Array(M3);
 		const tLast = new Int32Array(M3);
-		parts.touchTri.forEach(([a, b, c, n], i) => {
-			tA[i] = idOf.get(a);
-			tB[i] = idOf.get(b);
-			tC[i] = idOf.get(c);
-			tN[i] = n;
+		for (let i = 0; i < M3; i++) {
+			const at = parts.touchTriAt[i];
+			tA[i] = t.triA[at];
+			tB[i] = t.triB[at];
+			tC[i] = t.triC[at];
+			tN[i] = t.triN[at];
 			tFirst[i] = pairId(tA[i], tB[i]);
 			tLast[i] = pairId(tB[i], tC[i]);
-		});
-		const M2 = parts.touchBi.length;
+		}
+		const M2 = parts.touchBiAt.length;
 		const bA = new Int32Array(M2);
 		const bB = new Int32Array(M2);
 		const bN = new Float64Array(M2);
 		const bPair = new Int32Array(M2);
-		parts.touchBi.forEach(([a, b, n], i) => {
-			bA[i] = idOf.get(a);
-			bB[i] = idOf.get(b);
-			bN[i] = n;
+		for (let i = 0; i < M2; i++) {
+			const at = parts.touchBiAt[i];
+			bA[i] = t.biA[at];
+			bB[i] = t.biB[at];
+			bN[i] = t.biN[at];
 			bPair[i] = pairId(bA[i], bB[i]);
-		});
+		}
 		const P = pairA.length;
-		// The touchBi entry of each pair (the last one, as a Map would keep), or -1.
+		// The touchBiAt entry of each pair (the last one, as a Map would keep), or -1.
 		const pairBi = new Int32Array(P).fill(-1);
 		for (let i = 0; i < M2; i++) pairBi[bPair[i]] = i;
 		const maps = ngramMaps(table);
@@ -8059,7 +8061,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * changed for the walk. Every value is computed by the same code in the
 	 * same order either way, so both give the same state to the last bit.
 	 *
-	 * For each touchTri entry, its middle's way when it has several (pickAt);
+	 * For each touchTriAt entry, its middle's way when it has several (pickAt);
 	 * for each pair, the ways of its multi-way token over the entries that
 	 * start (rightDist) or end (leftDist) with it, with the edge of its
 	 * bigram (the bigram's count less its trigram part, typed the way chosen
@@ -8235,7 +8237,7 @@ var LAYOUT_ANALYSIS = (function () {
 	}
 
 	/**
-	 * One touchTri entry's part of the skipgram tallies: of before (the pair
+	 * One touchTriAt entry's part of the skipgram tallies: of before (the pair
 	 * it ends with, when its last token has several ways) and of after (the
 	 * pair it starts with, when its first token has several).
 	 */
@@ -8518,41 +8520,40 @@ var LAYOUT_ANALYSIS = (function () {
 
 	/**
 	 * The n-grams of a table split by whether they hold a multi-way token:
-	 * touchBi, touchTri go through the context choice, restBi, restTri are
-	 * typed the fast way. Cached per table and set of multi-way tokens.
+	 * touchBiAt, touchTriAt go through the context choice, restBiAt, restTriAt
+	 * are typed the fast way, each the entries' indexes in the table, in its
+	 * order. Cached per table and set of multi-way tokens.
 	 * @param {object} table - A prepared (token) table.
 	 * @param {Set<string>} multi - The multi-way tokens.
-	 * @returns {{touchBi: Array, touchTri: Array, restBi: Array, restTri: Array,
-	 *   restBiAt: Int32Array, restTriAt: Int32Array}} restBiAt, restTriAt: the
-	 *   rest's entry indexes in the table.
+	 * @returns {{touchBiAt: Int32Array, touchTriAt: Int32Array, restBiAt:
+	 *   Int32Array, restTriAt: Int32Array}}
 	 */
 	function partition(table, multi) {
 		const key = Array.from(multi).sort().join(TOKEN_SEP);
 		let byKey = partitionCache.get(table);
 		if (!byKey) partitionCache.set(table, (byKey = new Map()));
-		let out = byKey.get(key);
-		if (out) return out;
-		out = { touchBi: [], restBi: [], touchTri: [], restTri: [] };
-		for (const entry of table.bi)
-			(multi.has(entry[0]) || multi.has(entry[1]) ? out.touchBi : out.restBi).push(entry);
-		for (const entry of table.tri)
-			(multi.has(entry[0]) || multi.has(entry[1]) || multi.has(entry[2])
-				? out.touchTri
-				: out.restTri
-			).push(entry);
-		// The rest again as entry indexes of the table, for walkRest.
+		const kept = byKey.get(key);
+		if (kept) return kept;
 		const t = tableIds(table);
 		const many = new Uint8Array(t.tokens.length);
-		t.tokens.forEach((token, i) => {
-			if (multi.has(token)) many[i] = 1;
-		});
-		const restBiAt = [];
-		const restTriAt = [];
-		for (let i = 0; i < t.biN.length; i++) if (!many[t.biA[i]] && !many[t.biB[i]]) restBiAt.push(i);
-		for (let i = 0; i < t.triN.length; i++)
-			if (!many[t.triA[i]] && !many[t.triB[i]] && !many[t.triC[i]]) restTriAt.push(i);
-		out.restBiAt = Int32Array.from(restBiAt);
-		out.restTriAt = Int32Array.from(restTriAt);
+		for (const token of multi) many[t.idOf.get(token)] = 1;
+		const split = (count, touches) => {
+			const touch = new Int32Array(count);
+			const rest = new Int32Array(count);
+			let touched = 0;
+			let left = 0;
+			for (let i = 0; i < count; i++)
+				if (touches(i)) touch[touched++] = i;
+				else rest[left++] = i;
+			return [touch.slice(0, touched), rest.slice(0, left)];
+		};
+		const { biA, biB, triA, triB, triC } = t;
+		const [touchBiAt, restBiAt] = split(biA.length, (i) => (many[biA[i]] | many[biB[i]]) !== 0);
+		const [touchTriAt, restTriAt] = split(
+			triA.length,
+			(i) => (many[triA[i]] | many[triB[i]] | many[triC[i]]) !== 0
+		);
+		const out = { touchBiAt, touchTriAt, restBiAt, restTriAt };
 		if (byKey.size >= PARTITIONS_PER_TABLE) byKey.clear();
 		byKey.set(key, out);
 		return out;
@@ -8606,7 +8607,7 @@ var LAYOUT_ANALYSIS = (function () {
 			if (st.uniDist[at + i] > 0) walkChar(board, list[i], token, sign * st.uniDist[at + i], visit);
 	}
 
-	/** touchBi entry i of a plan (state st), its count times sign (-1 takes it out). */
+	/** touchBiAt entry i of a plan (state st), its count times sign (-1 takes it out). */
 	function walkTypedPair(st, i, sign, visit) {
 		const m = st.model;
 		const la = st.wl[m.bA[i]];
@@ -8632,7 +8633,7 @@ var LAYOUT_ANALYSIS = (function () {
 		}
 	}
 
-	/** touchTri entry i of a plan (state st), its count times sign (-1 takes it out). */
+	/** touchTriAt entry i of a plan (state st), its count times sign (-1 takes it out). */
 	function walkTypedTriple(st, i, sign, visit) {
 		const m = st.model;
 		const b = m.tB[i];
