@@ -8,6 +8,8 @@
  * search finds an entry by what is typed,
  * without its accents, with an asterisk for ★, and by what is written; it says
  * how many there are, and an emptied field gives the lists back as they were.
+ * The same field on the home page and over every family, and the variables page,
+ * whose field runs the app's own template engine.
  * site-structure.playwright.cjs runs these.
  * ==============================================================================
  */
@@ -78,6 +80,15 @@ async function exerciseLists(page, address) {
 	}
 }
 
+/** Wait until the status says something. */
+function said(page, words) {
+	return page.waitForFunction(
+		({ source }) =>
+			new RegExp(source).test(document.querySelector('.finder [role=status]').textContent),
+		{ source: words.source }
+	);
+}
+
 /** The lists shown, their rows and those of the results. */
 function shown(page) {
 	return page.evaluate(() => {
@@ -95,9 +106,53 @@ function shown(page) {
 	});
 }
 
+/** The field over every family: its own examples find something, and any entry is found. */
+async function exerciseWholeFinder(page, origin, address) {
+	const [{ sections }] = catalogueLists().slice(-1);
+	const [[typed, written]] = sections[0];
+	for (const place of [origin, address]) {
+		await page.goto(place, { waitUntil: 'networkidle' });
+		const status = page.locator('.finder [role=status]');
+		for (const example of await page.locator('.finder button').all()) {
+			await example.click();
+			await status.filter({ hasText: /\d/ }).waitFor();
+			await page.locator('.finder input').fill('');
+			await page.waitForFunction(
+				() => document.querySelector('.finder [role=status]').textContent === ''
+			);
+		}
+		await page.locator('.finder input').fill(typed);
+		await page.locator('.finder td', { hasText: written }).first().waitFor();
+	}
+}
+
+/** The variables page: its list is the registry's, and its field runs the app's engine. */
+async function exerciseVariables(page, address) {
+	await page.goto(`${address}/variables`, { waitUntil: 'networkidle' });
+	const registry = JSON.parse(
+		fs.readFileSync(
+			repoPaths.abs('ergoptia.shared', 'hotstrings/data/template_variables.json'),
+			'utf8'
+		)
+	);
+	assert.deepEqual(
+		(await page.locator('.matrix tbody th').allTextContents()).sort(),
+		[...registry.variables, ...registry.filters].map(({ syntax }) => syntax).sort(),
+		'Every variable and filter is listed'
+	);
+	const output = page.locator('.template output');
+	await output.filter({ hasText: /\S/ }).waitFor();
+	await page.locator('.template textarea').fill('{year}|{calc:6*7}');
+	assert.equal(await output.textContent(), `${new Date().getFullYear()}|42`);
+	await page.locator('.template textarea').fill('{nothing}');
+	assert.match(await output.textContent(), /nothing/, 'A refusal names what is wrong');
+}
+
 async function exerciseEntryFinder(page, origin, basePath) {
 	const address = origin + basePath + LISTS;
 	await exerciseLists(page, address);
+	await exerciseWholeFinder(page, `${origin}${basePath}/`, address);
+	await exerciseVariables(page, address);
 	await page.goto(`${address}/${SEARCHED}`, { waitUntil: 'networkidle' });
 	const before = await shown(page);
 	assert.ok(before.all.length > 0 && before.lists > 0, 'The lists are there without a search');
@@ -107,6 +162,7 @@ async function exerciseEntryFinder(page, origin, basePath) {
 	const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '');
 	for (const query of [typed.replace('★', '*'), plain(written).toUpperCase()]) {
 		await field.fill(query);
+		await said(page, /\d/);
 		const { lists, found, status } = await shown(page);
 		assert.equal(lists, 0, 'The matches take the place of the lists');
 		assert.ok(
@@ -116,6 +172,7 @@ async function exerciseEntryFinder(page, origin, basePath) {
 		assert.match(status, /\d/, 'The number of matches is announced');
 	}
 	await field.fill('a');
+	await said(page, /20/);
 	const many = await shown(page);
 	assert.equal(many.found.length, 20, 'A long result is cut');
 	assert.ok(
@@ -123,10 +180,12 @@ async function exerciseEntryFinder(page, origin, basePath) {
 		'What starts with the search comes first'
 	);
 	await field.fill('zzzz');
+	await said(page, /^\D+$/);
 	const none = await shown(page);
 	assert.deepEqual(none.found, []);
 	assert.notEqual(none.status, '', 'No match is said');
 	await field.fill('');
+	await said(page, /^$/);
 	assert.deepEqual(await shown(page), before, 'An emptied field gives the lists back');
 }
 
