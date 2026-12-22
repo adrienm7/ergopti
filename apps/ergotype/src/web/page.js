@@ -829,10 +829,14 @@
 		 * Puts the keyboard in the typing field, so typing starts at once
 		 * (maintainer, 2026-12-21): on open, when the window comes back to the
 		 * front, and after a new text asked for by a button or Enter. A control
-		 * the visitor is using keeps the focus.
+		 * the visitor is using keeps the focus. Framed in another page (the
+		 * site's tab), the field waits until the visitor enters the frame: a
+		 * frame that took the focus as it loaded would pull a reader down the
+		 * page around it (WCAG 2.4.3, 3.2.1).
 		 */
 		function focusField() {
 			if (field.disabled) return;
+			if (window.parent !== window && !document.hasFocus()) return;
 			const active = document.activeElement;
 			const free = !active || active === document.body || active === field;
 			if (state.focusWanted || free) field.focus();
