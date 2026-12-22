@@ -942,6 +942,8 @@ HotstringPrefixWatcherRebuildIndex() {
 		_extPacks += 1
 	}
 	_buildMs := TickElapsed(_buildStart)
+	; Listed here, on the deferred rebuild, rather than after the first word typed.
+	_NearMissEnds(NewSet)
 	_PrefixIndex := NewIndex
 	_TriggerSet := NewSet
 	; Bundled categories now rebuild from memory (no FileRead, no regex); only
@@ -2653,26 +2655,68 @@ _CheckNearMiss(Buf, Generation := unset, PausedOverride := unset) {
 			Entry.Trigger, Entry.Output, Entry.Category)
 		return
 	}
-	; Edit-distance-1 check — scan triggers of same length ± 1
-	BufLen := StrLen(Word)
-	for trig, Entry in _TriggerSet {
-		tLen := StrLen(trig)
-		if (Abs(tLen - BufLen) > 1)
-			continue
-		if (_EditDistance1(key, trig)) {
-			if _NearMissIsWithheld(Entry)
-				return
-			CanPublish := IsSet(PausedOverride)
-				? _PrefixDeferredCanPublish(Generation, PausedOverride)
-				: _PrefixDeferredCanPublish(Generation)
-			if !CanPublish
-				return
-			try KL_LogHotstringNearMiss("hotstring_near_miss",
-				Entry.Trigger, Entry.Output, Entry.Category)
-			; Only report the first near-miss per reset to avoid spam
-			return
+	; Only report the first near-miss per reset to avoid spam
+	Near := _NearMissFirst(_TriggerSet, key)
+	if Near == ""
+		return
+	Entry := _TriggerSet[Near]
+	if _NearMissIsWithheld(Entry)
+		return
+	CanPublish := IsSet(PausedOverride)
+		? _PrefixDeferredCanPublish(Generation, PausedOverride)
+		: _PrefixDeferredCanPublish(Generation)
+	if !CanPublish
+		return
+	try KL_LogHotstringNearMiss("hotstring_near_miss",
+		Entry.Trigger, Entry.Output, Entry.Category)
+}
+
+; The first trigger, in the set's own order, one edit away from Key.
+;
+; This runs after every word, as the next one starts: comparing the word with the
+; whole catalogue took about 3 ms. One edit cannot touch both ends of a word, so
+; the two texts share their first character or their last one, and only the
+; triggers of a fitting length that do are compared.
+; @param Triggers {Map} Lowercased trigger -> entry.
+; @param Key {String} The typed word, lowercased, two characters or more.
+; @returns {String} The trigger, "" when none is that close.
+_NearMissFirst(Triggers, Key) {
+	Ends := _NearMissEnds(Triggers)
+	Length := StrLen(Key)
+	First := SubStr(Key, 1, 1), Last := SubStr(Key, -1)
+	Best := ""
+	loop 3 {
+		Near := Length + A_Index - 2
+		for Bucket in [Near . "^" . First, Near . "$" . Last]
+			if Ends.Has(Bucket)
+				for Trigger in Ends[Bucket]
+					; A map lists its texts by code unit, which is this comparison.
+					if (Best == "" || StrCompare(Trigger, Best, true) < 0) && Triggers.Has(Trigger)
+							&& _EditDistance1(Key, Trigger)
+						Best := Trigger
+	}
+	return Best
+}
+
+; The triggers of a set by length and end character. It is a property of the set,
+; so the rebuild that swaps the set drops it, and it is built again when the set
+; has grown or shrunk since. A name it lists is checked in the set before use.
+; @param Triggers {Map} Lowercased trigger -> entry.
+; @returns {Map} "<length>^<first>" and "<length>$<last>" -> triggers.
+_NearMissEnds(Triggers) {
+	if Triggers.HasOwnProp("NearMissEnds") && Triggers.NearMissEnds.Count == Triggers.Count
+		return Triggers.NearMissEnds.Buckets
+	Buckets := Map()
+	for Trigger in Triggers {
+		Length := StrLen(Trigger)
+		for Bucket in [Length . "^" . SubStr(Trigger, 1, 1), Length . "$" . SubStr(Trigger, -1)] {
+			if !Buckets.Has(Bucket)
+				Buckets[Bucket] := []
+			Buckets[Bucket].Push(Trigger)
 		}
 	}
+	Triggers.NearMissEnds := { Count: Triggers.Count, Buckets: Buckets }
+	return Buckets
 }
 
 ; Returns true when the Levenshtein distance between a and b is exactly 1.

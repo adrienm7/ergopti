@@ -29,11 +29,11 @@ _NMSB_AssertGatedAndDeferred() {
 	Body := _DriverFuncBody("_CheckNearMiss")
 	Assert(Body != "", "_CheckNearMiss(Buf) must exist")
 	GatePos := InStr(Body, "Keystats.initialized")
-	ScanPos := InStr(Body, "for trig, Entry in _TriggerSet")
+	ScanPos := InStr(Body, "_NearMissFirst(_TriggerSet, key)")
 	Assert(GatePos > 0, "_CheckNearMiss must check Keystats.initialized")
-	Assert(ScanPos > 0, "_CheckNearMiss must scan _TriggerSet for the edit-distance check")
+	Assert(ScanPos > 0, "_CheckNearMiss must look _TriggerSet up for the edit-distance check")
 	Assert(GatePos < ScanPos,
-		"_CheckNearMiss must early-return on !Keystats.initialized BEFORE the O(n) _TriggerSet walk (near-miss-on-hotpath-scan)")
+		"_CheckNearMiss must early-return on !Keystats.initialized BEFORE the _TriggerSet lookup (near-miss-on-hotpath-scan)")
 
 	; _ResetPrefixBuffer must NOT run the scan synchronously on the (Critical) keystroke
 	; thread: it must gate on Keystats.initialized and DEFER via SetTimer, never call
