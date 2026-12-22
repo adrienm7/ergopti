@@ -85,9 +85,9 @@ async function assertDownloadAssetGlobs() {
 			],
 			[at('ergoptia.windows', 'Ergopti_v2.2.0.ahk'), Buffer.from('; fixture')],
 			[at('ergoptia.windows', 'compiled/Ergopti_v2.2.0.exe'), Buffer.from([0x4d, 0x5a, 0xfe])],
-			[at('ergoptia.old', 'kalamine/standard/Ergopti_v2.2.0.toml'), Buffer.from('name="fixture"')],
+			[at('layouts.kalamine', 'standard/Ergopti_v2.2.0.toml'), Buffer.from('name="fixture"')],
 			[
-				at('ergoptia.old', 'kalamine/standard/Ergopti_v9.0.0_analyse.toml'),
+				at('layouts.kalamine', 'standard/Ergopti_v9.0.0_analyse.toml'),
 				Buffer.from('name="analysis"')
 			]
 		];
