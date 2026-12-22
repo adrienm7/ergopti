@@ -759,7 +759,7 @@
 		},
 		{
 			"id": "site-compact-scripts",
-			"ordinal": 877,
+			"ordinal": 878,
 			"name": "the site publishes the shared pages' scripts without comments and spacing, with the same global names, texts and analysis results, and lighter",
 			"cmd": "node",
 			"args": ["tools/test/test-site-compact-scripts.cjs"],
@@ -767,7 +767,7 @@
 		},
 		{
 			"id": "site-locale-packs",
-			"ordinal": 879,
+			"ordinal": 880,
 			"name": "each Lab page the site frames gets a locale file with its own families of keys in every language, complete and within its share of the whole locale",
 			"cmd": "node",
 			"args": ["tools/test/test-site-locale-packs.cjs"],

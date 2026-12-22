@@ -690,7 +690,7 @@
 		},
 		{
 			"id": "js-howto-recipes",
-			"ordinal": 883,
+			"ordinal": 888,
 			"name": "every docs/howto recipe is indexed and names only existing paths and npm scripts",
 			"cmd": "node",
 			"args": ["tools/test/test-howto-recipes.cjs"],
@@ -698,7 +698,7 @@
 		},
 		{
 			"id": "js-shared-config",
-			"ordinal": 886,
+			"ordinal": 891,
 			"name": "lint, format and TypeScript settings live once at the root and every module extends them",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-config.cjs"],
@@ -706,7 +706,7 @@
 		},
 		{
 			"id": "js-deprecations",
-			"ordinal": 887,
+			"ordinal": 892,
 			"name": "a deprecated module export or npm script warns for a whole major version before its removal",
 			"cmd": "node",
 			"args": ["tools/test/test-deprecations.cjs"],
@@ -715,7 +715,7 @@
 		{
 			"id": "agent-skills-references",
 			"always": true,
-			"ordinal": 888,
+			"ordinal": 893,
 			"name": "Agent Skills name only paths, scripts, links and memory entries that exist",
 			"cmd": "node",
 			"args": ["tools/test/test-agent-skills-references.cjs"],
@@ -723,7 +723,7 @@
 		},
 		{
 			"id": "js-parallel-runners",
-			"ordinal": 889,
+			"ordinal": 894,
 			"name": "concurrent JS checks share the host's cores and keep every red of a sequential run",
 			"cmd": "node",
 			"args": ["tools/test/test-parallel-runners.cjs"],
@@ -731,7 +731,7 @@
 		},
 		{
 			"id": "js-lua-shards",
-			"ordinal": 890,
+			"ordinal": 895,
 			"name": "the sharded Lua suites run every listed file and name each red one",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-shards.cjs"],
@@ -739,7 +739,7 @@
 		},
 		{
 			"id": "js-derived-cache",
-			"ordinal": 891,
+			"ordinal": 896,
 			"name": "a cached computation is reused only for the exact inputs that made it",
 			"cmd": "node",
 			"args": ["tools/test/test-derived-cache.cjs"],
@@ -747,7 +747,7 @@
 		},
 		{
 			"id": "js-gate-evidence",
-			"ordinal": 892,
+			"ordinal": 897,
 			"name": "a gate that passed is reused only on the exact commit, history, host and files",
 			"cmd": "node",
 			"args": ["tools/test/test-gate-evidence.cjs"],
