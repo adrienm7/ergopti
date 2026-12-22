@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2533,
-		"total": 14904,
-		"app": 14253,
+		"files": 2514,
+		"total": 14690,
+		"app": 14044,
 		"reverse_dns": 226,
-		"lab": 425
+		"lab": 420
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -3597,10 +3597,6 @@
 		"apps/lab/src/web/layout_try/try_page.js": {
 			"lab": 1
 		},
-		"apps/site/src/web/app.html": {
-			"app": 2,
-			"lab": 1
-		},
 		"apps/site/src/web/lib/components/A11ySettings.svelte": {
 			"app": 3,
 			"lab": 2
@@ -3610,6 +3606,10 @@
 		},
 		"apps/site/src/web/lib/components/Ergoptia.svelte": {
 			"app": 2
+		},
+		"apps/site/src/web/lib/components/LegacyShell.svelte": {
+			"app": 1,
+			"lab": 1
 		},
 		"apps/site/src/web/lib/components/SubNav.svelte": {
 			"app": 1,
@@ -3637,7 +3637,7 @@
 			"app": 5
 		},
 		"apps/site/src/web/lib/js/siteNavigation.js": {
-			"app": 41,
+			"app": 33,
 			"lab": 7
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
@@ -3645,14 +3645,6 @@
 		},
 		"apps/site/src/web/lib/keyboard/controls/KeyboardControlButtonPlus.svelte": {
 			"app": 1
-		},
-		"apps/site/src/web/routes/+layout.svelte": {
-			"app": 1,
-			"lab": 1
-		},
-		"apps/site/src/web/routes/+page.svelte": {
-			"app": 2,
-			"lab": 2
 		},
 		"apps/site/src/web/routes/accessibilite/+page.svelte": {
 			"app": 11,
@@ -3779,20 +3771,8 @@
 		"apps/site/src/web/routes/ergoptia/+layout.svelte": {
 			"app": 10
 		},
-		"apps/site/src/web/routes/ergoptia/+page.server.js": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/+page.svelte": {
-			"app": 11
-		},
-		"apps/site/src/web/routes/ergoptia/AiSection.svelte": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/Compare.svelte": {
 			"app": 8
-		},
-		"apps/site/src/web/routes/ergoptia/Customization.svelte": {
-			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/DriverFrame.svelte": {
 			"app": 2
@@ -3800,26 +3780,11 @@
 		"apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte": {
 			"app": 5
 		},
-		"apps/site/src/web/routes/ergoptia/Faq.svelte": {
-			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/Hero.svelte": {
-			"app": 7
-		},
-		"apps/site/src/web/routes/ergoptia/Hotstrings.svelte": {
-			"app": 2
-		},
 		"apps/site/src/web/routes/ergoptia/KeyboardPower.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/KpiStrip.svelte": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/LangToggle.svelte": {
 			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/LiveSession.svelte": {
-			"app": 2
 		},
 		"apps/site/src/web/routes/ergoptia/LiveWpm.svelte": {
 			"app": 2
@@ -3827,29 +3792,17 @@
 		"apps/site/src/web/routes/ergoptia/MetricsSection.svelte": {
 			"app": 4
 		},
-		"apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/Personas.svelte": {
 			"app": 2
 		},
 		"apps/site/src/web/routes/ergoptia/Platforms.svelte": {
 			"app": 7
 		},
-		"apps/site/src/web/routes/ergoptia/Privacy.svelte": {
-			"app": 2
-		},
-		"apps/site/src/web/routes/ergoptia/Promises.svelte": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/Steps.svelte": {
 			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/StickyCta.svelte": {
 			"app": 3
-		},
-		"apps/site/src/web/routes/ergoptia/TextReplacements.svelte": {
-			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/Trackpad.svelte": {
 			"app": 2
@@ -3860,11 +3813,8 @@
 		"apps/site/src/web/routes/ergoptia/action-platforms.js": {
 			"app": 1
 		},
-		"apps/site/src/web/routes/ergoptia/configuration/+page.server.js": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/configuration/+page.svelte": {
-			"app": 4
+			"app": 2
 		},
 		"apps/site/src/web/routes/ergoptia/countup.js": {
 			"app": 1
@@ -3872,11 +3822,8 @@
 		"apps/site/src/web/routes/ergoptia/ergoptia.css": {
 			"app": 4
 		},
-		"apps/site/src/web/routes/ergoptia/faq-data.js": {
-			"app": 3
-		},
 		"apps/site/src/web/routes/ergoptia/faq/+page.svelte": {
-			"app": 4
+			"app": 2
 		},
 		"apps/site/src/web/routes/ergoptia/fonctionnalites/+page.server.js": {
 			"app": 1
@@ -3884,20 +3831,14 @@
 		"apps/site/src/web/routes/ergoptia/fonctionnalites/+page.svelte": {
 			"app": 4
 		},
-		"apps/site/src/web/routes/ergoptia/hotstrings/+page.server.js": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/hotstrings/+page.svelte": {
-			"app": 4
+			"app": 2
 		},
 		"apps/site/src/web/routes/ergoptia/i18n.svelte.js": {
 			"app": 3
 		},
-		"apps/site/src/web/routes/ergoptia/ia/+page.server.js": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/ia/+page.svelte": {
-			"app": 4
+			"app": 2
 		},
 		"apps/site/src/web/routes/ergoptia/installation/+page.server.js": {
 			"app": 1
@@ -4647,7 +4588,7 @@
 			"app": 5
 		},
 		"tools/ci/site-artifact.cjs": {
-			"app": 10
+			"app": 6
 		},
 		"tools/ci/windows-exe-av-sites.json": {
 			"app": 2
@@ -5431,7 +5372,7 @@
 			"app": 1
 		},
 		"tools/test/browser/site-accessibility.playwright.cjs": {
-			"app": 9,
+			"app": 6,
 			"lab": 2
 		},
 		"tools/test/browser/site-artifact-smoke.playwright.cjs": {
@@ -5440,7 +5381,7 @@
 		},
 		"tools/test/browser/site-structure.playwright.cjs": {
 			"app": 62,
-			"lab": 6
+			"lab": 4
 		},
 		"tools/test/browser/studio-controls.cjs": {
 			"app": 4
@@ -5821,7 +5762,7 @@
 			"app": 1
 		},
 		"tools/test/screen-reader/baseline.json": {
-			"app": 105,
+			"app": 68,
 			"lab": 4
 		},
 		"tools/test/screen-reader/phrases.cjs": {
@@ -5837,7 +5778,7 @@
 			"app": 1
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"app": 213,
+			"app": 118,
 			"lab": 1
 		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
@@ -6521,7 +6462,7 @@
 			"app": 5
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
-			"app": 22
+			"app": 20
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"app": 3
@@ -7332,10 +7273,10 @@
 			"app": 5
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
-			"app": 14
+			"app": 7
 		},
 		"tools/test/test-site-former-routes.cjs": {
-			"app": 12,
+			"app": 9,
 			"lab": 1
 		},
 		"tools/test/test-site-github-release.cjs": {

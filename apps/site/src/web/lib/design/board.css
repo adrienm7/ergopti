@@ -1,0 +1,125 @@
+/* apps/site/src/web/lib/design/board.css */
+
+@import '@ergopti/keyviz/keyviz.css' layer(vendor);
+
+@layer components {
+	.board {
+		--board-overflow: 0%;
+		isolation: isolate;
+		position: relative;
+	}
+
+	/* The fingers' colours, diffused behind the board; the light theme's halo is 0. */
+	.board::before {
+		background: linear-gradient(
+			90deg,
+			var(--glow-1),
+			var(--glow-2),
+			var(--glow-3),
+			var(--glow-4),
+			var(--glow-5),
+			var(--glow-6),
+			var(--glow-7),
+			var(--glow-8)
+		);
+		content: '';
+		inset: -18% calc(-1 * var(--gutter));
+		-webkit-mask: radial-gradient(closest-side, black, transparent);
+		mask: radial-gradient(closest-side, black, transparent);
+		opacity: var(--halo);
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
+	}
+
+	.board .keyviz-root {
+		--keyviz-key-bg: var(--raised);
+		--keyviz-key-border: var(--edge);
+		--keyviz-key-top: transparent;
+		--keyviz-key-top-border: transparent;
+		--keyviz-shadow: var(--edge);
+		--keyviz-text: var(--ink);
+		--keyviz-text-secondary: var(--ink);
+		--keyviz-text-option: var(--ink);
+		--keyviz-dead: var(--ink);
+		--keyviz-dead-bg: var(--raised);
+		--keyviz-function-bg: var(--surface);
+		--keyviz-font: var(--sans);
+		overflow: clip;
+	}
+
+	.board .keyviz {
+		inline-size: calc(100% + 2 * var(--board-overflow));
+		margin-inline: calc(-1 * var(--board-overflow));
+		max-inline-size: none;
+		min-inline-size: 0;
+	}
+
+	.board .keyviz-hand-left.keyviz-finger-pinky {
+		--face: var(--finger-1);
+		--glow: var(--glow-1);
+	}
+	.board .keyviz-hand-left.keyviz-finger-ring {
+		--face: var(--finger-2);
+		--glow: var(--glow-2);
+	}
+	.board .keyviz-hand-left.keyviz-finger-middle {
+		--face: var(--finger-3);
+		--glow: var(--glow-3);
+	}
+	.board .keyviz-hand-left.keyviz-finger-index {
+		--face: var(--finger-4);
+		--glow: var(--glow-4);
+	}
+	.board .keyviz-hand-right.keyviz-finger-index {
+		--face: var(--finger-5);
+		--glow: var(--glow-5);
+	}
+	.board .keyviz-hand-right.keyviz-finger-middle {
+		--face: var(--finger-6);
+		--glow: var(--glow-6);
+	}
+	.board .keyviz-hand-right.keyviz-finger-ring {
+		--face: var(--finger-7);
+		--glow: var(--glow-7);
+	}
+	.board .keyviz-hand-right.keyviz-finger-pinky {
+		--face: var(--finger-8);
+		--glow: var(--glow-8);
+	}
+
+	.board .keyviz-key:not(.keyviz-function) .keyviz-cap {
+		fill: var(--face, var(--raised));
+	}
+
+	.board .keyviz-key:not(.keyviz-function) .keyviz-shadow {
+		fill: var(--glow, var(--edge));
+	}
+
+	.board .keyviz-legend {
+		font-weight: 550;
+	}
+
+	/* Ink, not muted: the halo reaches under it and would take muted text below 7:1. */
+	.board figcaption {
+		color: var(--ink);
+		font-size: var(--text-small);
+		margin-block-start: 1.25rem;
+		text-align: center;
+	}
+
+	@media (max-width: 47.99rem) {
+		.board {
+			--board-overflow: 13%;
+			margin-inline: calc(-1 * var(--gutter));
+		}
+
+		.board::before {
+			inset-inline: 0;
+		}
+
+		.board figcaption {
+			padding-inline: var(--gutter);
+		}
+	}
+}
