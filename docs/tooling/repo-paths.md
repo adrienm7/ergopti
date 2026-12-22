@@ -105,6 +105,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `ergoptia.docs`                  | `apps/ergoptia/docs`                                                     | `{ergoptia}/docs`                                          |
 | `ergoptia.extensions`            | `apps/ergoptia/extensions`                                               | `{ergoptia}/extensions`                                    |
 | `ergoptia.old`                   | `apps/ergoptia/old`                                                      | `{ergoptia}/old`                                           |
+| `layouts.kalamine`               | `packages/layout/layouts/docs/history/kalamine`                          | `{layouts}/docs/history/kalamine`                          |
 | `ai`                             | `apps/ergoptia/_shared/ai`                                               | `{ergoptia.shared}/ai`                                     |
 | `i18n`                           | `apps/ergoptia/_shared/core/i18n`                                        | `{ergoptia.shared}/core/i18n`                              |
 | `updater`                        | `apps/ergoptia/_shared/updater`                                          | `{ergoptia.shared}/updater`                                |
