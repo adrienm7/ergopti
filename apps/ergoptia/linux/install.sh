@@ -321,8 +321,11 @@ _install_payload_links_clear() {
 	# directory itself is checked above; every subsequent entry maps to its
 	# exact destination, including an ancestor that a later entry would use.
 	local -a items=() overwritten=() link_counts=()
-	mapfile -d '' -t items < <(find "$source" -mindepth 1 -print0)
-	wait "$!" || return 1
+	# Each list ends with a marker only when its command succeeded: `wait`
+	# sometimes lost the status of the ended process.
+	mapfile -d '' -t items < <(find "$source" -mindepth 1 -print0 && printf 'complete\0')
+	[ "${#items[@]}" -gt 0 ] && [ "${items[-1]}" = complete ] || return 1
+	unset 'items[-1]'
 	for item in "${items[@]}"; do
 		relative="${item#"$source"/}"
 		target="$destination/$relative"
@@ -339,9 +342,10 @@ _install_payload_links_clear() {
 	[ "${#overwritten[@]}" -gt 0 ] || return 0
 	# One stat process per argument list, in the given order: one per file took
 	# several seconds of every upgrade.
-	mapfile -t link_counts < <(printf '%s\0' "${overwritten[@]}" | /usr/bin/xargs -0 stat -c '%h' --)
-	wait "$!" || return 1
-	[ "${#link_counts[@]}" -eq "${#overwritten[@]}" ] || return 1
+	mapfile -t link_counts < <(
+		printf '%s\0' "${overwritten[@]}" | /usr/bin/xargs -0 stat -c '%h' -- && echo complete
+	)
+	[ "${#link_counts[@]}" -eq $((${#overwritten[@]} + 1)) ] && [ "${link_counts[-1]}" = complete ] || return 1
 	for position in "${!overwritten[@]}"; do
 		links="${link_counts[$position]}"
 		[[ "$links" =~ ^[0-9]+$ ]] || return 1

@@ -295,6 +295,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=4/4"],
 			"repro": "node tools/test/test-linux-install-sandbox.cjs --part=4/4"
+		},
+		{
+			"id": "js-linux-ownership-receipt",
+			"ordinal": 896,
+			"name": "the Linux ownership receipt lists a readable payload every time and refuses any other",
+			"cmd": "node",
+			"args": ["tools/test/test-linux-ownership-receipt.cjs"],
+			"repro": "npm run test:linux-ownership-receipt"
 		}
 	]
 }

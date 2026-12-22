@@ -93,15 +93,23 @@ prefixes=("$OWNERSHIP_DRIVER_TREE" "$OWNERSHIP_SHARED_TREE" "${EXTRA_PREFIXES[@]
 for index in "${!sources[@]}"; do
 	source="${sources[$index]}"
 	prefix="${prefixes[$index]}"
-	mapfile -d '' -t files < <(find "$source" -type f -print0)
-	wait "$!" || ownership_refuse unreadable_source 1
+	# The list ends with a marker only when find succeeded. `wait` cannot tell:
+	# bash sometimes lost the status of the ended process, and one installation
+	# in some two thousand refused for no reason.
+	mapfile -d '' -t files < <(
+		find "$source" -type f -print0 && printf 'complete\0'
+	)
+	[ "${#files[@]}" -gt 0 ] && [ "${files[-1]}" = complete ] || ownership_refuse unreadable_source 1
+	unset 'files[-1]'
 	[ "${#files[@]}" -gt 0 ] || continue
 	# One checksum process per argument list, not per file: thousands of forks
 	# took most of an installation. Each file yields one line in the given order,
 	# whose digest is read by position; its escaped spelling of an unusual name
 	# (a leading backslash marks it) never becomes part of the receipt.
-	mapfile -t checksums < <(printf '%s\0' "${files[@]}" | /usr/bin/xargs -0 sha256sum --)
-	if ! wait "$!" || [ "${#checksums[@]}" -ne "${#files[@]}" ]; then
+	mapfile -t checksums < <(
+		printf '%s\0' "${files[@]}" | /usr/bin/xargs -0 sha256sum -- && echo complete
+	)
+	if [ "${#checksums[@]}" -ne $((${#files[@]} + 1)) ] || [ "${checksums[-1]}" != complete ]; then
 		# Lines no longer match files one to one; only this path pays a process
 		# per file, to name the one that cannot be hashed.
 		for file in "${files[@]}"; do
