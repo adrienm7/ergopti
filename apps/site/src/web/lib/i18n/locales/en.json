@@ -8,12 +8,60 @@
 			"title": "Site map",
 			"licence": "Free software under the MIT licence.",
 			"privacy": "This site sets no cookie and shows no ads.",
-			"counted": "It counts visits with GoatCounter, without following anyone.",
+			"counted": "It counts visits with GoatCounter, and follows nobody.",
 			"theme": "Theme",
 			"theme_system": "System",
 			"theme_light": "Light",
-			"theme_dark": "Dark",
-			"source": "Source code"
+			"theme_dark": "Dark"
+		}
+	},
+	"board": {
+		"layer": "Layer",
+		"failed": "This layer did not load. Check the connection and choose it again.",
+		"groups": { "keys": "Keys", "dead": "Dead keys", "whole": "All" },
+		"layers": {
+			"base": {
+				"name": "The key alone",
+				"caption": "Each key alone, with no other key held. A hatched key is a dead key: it waits for the next letter."
+			},
+			"shift": { "name": "Shift", "caption": "What each key gives while Shift is held." },
+			"option": { "name": "AltGr", "caption": "What each key gives while AltGr is held." },
+			"shift-option": {
+				"name": "AltGr + Shift",
+				"caption": "What each key gives while AltGr and Shift are held."
+			},
+			"caps": { "name": "Caps Lock", "caption": "What each key gives while Caps Lock is on." },
+			"all": {
+				"name": "All on one drawing",
+				"caption": "Bottom left: the key alone. Top left: Shift. Bottom right: AltGr. Top right: both. A hatched part is a dead key: it waits for the next letter."
+			}
+		},
+		"dead_caption": "Dead key “{name}”: what each key gives after it, alone at the bottom and with Shift at the top. An outlined key starts it. A dashed key gives nothing.",
+		"dead": {
+			"circumflex": "Circumflex",
+			"currency": "Currencies",
+			"diaeresis": "Diaeresis",
+			"greek": "Greek letters",
+			"superscript": "Superscripts",
+			"subscript": "Subscripts",
+			"rr": "Double-struck letters"
+		}
+	},
+	"community": {
+		"title": "Get help, take part.",
+		"lead": "Both places are open to everyone. Ask in English or in French.",
+		"github": {
+			"name": "GitHub",
+			"text": "Read the source code, report a problem, suggest an idea. A star helps others find the project.",
+			"note": "Anyone can read. Writing needs a free GitHub account.",
+			"source": "Open the project",
+			"report": "Report a problem"
+		},
+		"discord": {
+			"name": "Discord",
+			"text": "Ask a question, chat with other users, or reach the author directly.",
+			"note": "The server is “bépo | ergodis”, shared by several keyboard layouts. Our channel there is “ergopti”. It needs a Discord account.",
+			"join": "Join the server"
 		}
 	},
 	"reading": {
@@ -143,7 +191,8 @@
 			"features": "Features",
 			"taphold": "Tap-hold",
 			"privacy": "Privacy",
-			"download": "Download"
+			"download": "Download",
+			"community": "Help"
 		},
 		"hero": {
 			"tag": "Type less. Write more.",
@@ -293,8 +342,8 @@
 		"lead": "The most frequent letters sit where your fingers rest. Digits stay on the top row, and Ctrl with A, C, V, X or Z stays on the left hand.",
 		"download": "Install the layout",
 		"try": "Try it in your browser",
-		"board": "The {@layout} keyboard, four characters per key: alone, with Shift, with AltGr, and with both",
-		"caption": "Version {version}. Bottom left: the key alone. Top left: Shift. Bottom right: AltGr. Top right: both. A hatched part is a dead key: it waits for the next letter.",
+		"board": "The {@layout} keyboard",
+		"version": "Version {version}.",
 		"numbers": {
 			"title": "What changes under your fingers.",
 			"lead": "Measured on one million French Wikipedia sentences, next to AZERTY.",
