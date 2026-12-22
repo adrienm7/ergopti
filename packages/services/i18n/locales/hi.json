@@ -7959,7 +7959,6 @@
 	"menu.tapholds.key_dance_hold": "टैप ×%s, फिर होल्ड → %s",
 	"menu.tapholds.key_dance_risk": "⚠ अक्सर लगातार कई बार दबाई जाती है: ये क्रियाएँ गलती से चल सकती हैं",
 	"menu.tapholds.key_dance_several_keys": "इस कुंजी पर नहीं: Windows इसे एक साथ कई कुंजियों के रूप में भेजता है, इसलिए इसके टैप गिने नहीं जा सकते",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "macOS पर नहीं: वहाँ tap-hold Karabiner नियम हैं। Karabiner अगली कुंजी पर प्रतीक्षारत टैप छोड़ देता है। वह उसी कुंजी को दूसरी कुंजी से अलग नहीं पहचानता, इसलिए टैप नहीं गिन सकता।",
 	"menu.metrics.vault_show_code": "नया रिकवरी कोड दिखाएँ…",
 	"menu.metrics.vault_transfer": "मेरे आँकड़े नए कंप्यूटर पर ले जाएँ…",
 	"menu.metrics.vault_import": "आयात करें…",

@@ -73,7 +73,7 @@ local TAP_HOLDS_ON_PINS = {
 	-- (THD-4) and the pair taps under the layer left Command holds lift it
 	-- around their action (THD-1). Then for the lone tap window's new 500 ms
 	-- default and recommendation (issue #115): the modifier keys' tap timeout.
-	recommended = { rules = 28, digest = "60337140ecc14d31" },
+	recommended = { rules = 28, digest = "84f3564648d60532" },
 }
 
 --- Returns the key codes an engine posted at key_down, in order, with the
@@ -434,8 +434,12 @@ helpers.with_fresh_modules({
 			local marked, plain = 0, 0
 			for _, rule in ipairs(rules_of(state)) do
 				for _, manipulator in ipairs(rule.manipulators or {}) do
-					local tap = manipulator.to_if_alone
-					if type(tap) == "table" and #tap > 0 then
+					-- A tap dance keeps its count before the tap it leads to.
+					local tap = {}
+					for _, event in ipairs(type(manipulator.to_if_alone) == "table" and manipulator.to_if_alone or {}) do
+						if not event.set_variable then tap[#tap + 1] = event end
+					end
+					if #tap > 0 then
 						local first = tap[1]
 						local is_marker = first.key_code == sentinel
 							and table.concat(first.modifiers or {}, "+") == table.concat(tag, "+")

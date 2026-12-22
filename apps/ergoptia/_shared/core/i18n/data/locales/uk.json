@@ -7959,7 +7959,6 @@
 	"menu.tapholds.key_dance_hold": "Натискання ×%s, потім утримання → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Часто натискають кілька разів поспіль: ці дії можуть спрацювати випадково",
 	"menu.tapholds.key_dance_several_keys": "Не на цій клавіші: Windows надсилає її як кілька клавіш одразу, тому натискання не можна порахувати",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Не в macOS: там tap-hold — це правила Karabiner. Karabiner відкидає натискання, що очікує, на наступній клавіші. Він не відрізняє ту саму клавішу від іншої, тому не може рахувати натискання.",
 	"menu.metrics.vault_show_code": "Показати новий код відновлення…",
 	"menu.metrics.vault_transfer": "Перенести мою статистику на новий комп’ютер…",
 	"menu.metrics.vault_import": "Імпортувати…",

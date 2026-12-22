@@ -7959,7 +7959,6 @@
 	"menu.tapholds.key_dance_hold": "Trykk ×%s, deretter hold → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Trykkes ofte flere ganger på rad: disse handlingene kan kjøre ved et uhell",
 	"menu.tapholds.key_dance_several_keys": "Ikke på denne tasten: Windows sender den som flere taster på én gang, så trykkene kan ikke telles",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Ikke på macOS: der er tap-holds Karabiner-regler. Karabiner forkaster et ventende trykk ved neste tast. Det skiller ikke samme tast fra en annen tast og kan derfor ikke telle trykk.",
 	"menu.metrics.vault_show_code": "Vis en ny gjenopprettingskode…",
 	"menu.metrics.vault_transfer": "Overfør statistikken min til en ny datamaskin…",
 	"menu.metrics.vault_import": "Importer…",

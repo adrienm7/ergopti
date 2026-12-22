@@ -314,7 +314,8 @@ keys = [
 # Slot encodings:
 #   [hs_tap_hold]  key = { tap = <action_id>, hold = <action_id> }
 #   [hs_combos]    id  = { combo = <action_id>, tap = <action_id>, hold = <action_id> }
-# Action ids reference macos/keyboard/data/actions.json.
+# Action ids reference macos/keyboard/data/actions.json. A key may add the
+# tap-dance fields of shared_file.toml [tap_dance], with the same ids.
 
 [hs_timeouts]
 # There is no tap/hold threshold declared here (it was 250 ms, a second
@@ -338,7 +339,7 @@ combo_symmetric = false
 escape = { tap = "none", hold = "none" }
 tab = { tap = "alt_tab_monitor", hold = "alt" }
 caps_lock = { tap = "return", hold = "cmd" }
-left_shift = { tap = "copy", hold = "shift" }
+left_shift = { tap = "copy", hold = "shift", tap_action_2 = "cut", hold_after_taps_1 = "shift" }
 fn = { tap = "paste", hold = "cmd" }
 left_control = { tap = "cut", hold = "ctrl" }
 left_option = { tap = "delete_fwd", hold = "cmd_shift" }

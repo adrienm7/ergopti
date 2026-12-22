@@ -7959,7 +7959,6 @@
 	"menu.tapholds.key_dance_hold": "Tryck ×%s, sedan håll → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Trycks ofta flera gånger i rad: dessa åtgärder kan köras av misstag",
 	"menu.tapholds.key_dance_several_keys": "Inte på den här tangenten: Windows skickar den som flera tangenter på en gång, så dess tryck kan inte räknas",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Inte på macOS: där är tap-holds Karabiner-regler. Karabiner släpper ett väntande tryck vid nästa tangent. Det skiljer inte samma tangent från en annan tangent och kan därför inte räkna tryck.",
 	"menu.metrics.vault_show_code": "Visa en ny återställningskod…",
 	"menu.metrics.vault_transfer": "Överför min statistik till en ny dator…",
 	"menu.metrics.vault_import": "Importera…",
