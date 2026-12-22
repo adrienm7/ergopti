@@ -47,6 +47,8 @@ M.REASON = {
 	install = "changelog_window.install_error_install",
 	previous_backup = "changelog_window.install_error_previous_backup",
 	unknown_release = "changelog_window.install_error_unknown_release",
+	-- The release states a minimum system above the running one (minimum_system.lua).
+	system = "changelog_window.install_error_system",
 	-- The armed replacement waited for a quit that never came, so nothing was replaced.
 	restart_expired = "changelog_window.install_error_restart_expired",
 	-- A feed-only list names no files and no digests. The macOS window hands the
@@ -348,6 +350,9 @@ function M.new(ports)
 				-- when to retry, so no error window opens over it (#99)
 				Logger.warn(LOG, "Refused to install %s: the window's list came from the Atom feed, "
 					.. "which names no files or digests to verify.", tag)
+			elseif missing == M.REASON.system then
+				-- The page greys the button for it: a request anyway is a stale page
+				Logger.warn(LOG, "Refused to install %s: it needs a newer system than this one.", tag)
 			elseif missing == M.REASON.feed_not_newest then
 				Logger.warn(LOG, "Refused to install %s: from the Atom feed only the channel's newest "
 					.. "release installs, through its detached signature.", tag)
