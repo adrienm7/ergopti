@@ -200,3 +200,30 @@ its Unit and Integration stages and the verdict, about 25 minutes instead of
 59, so a docs-only push should end near 25 minutes and a single-lane push
 when that lane does (Linux about 31, Windows about 36 before its Unit rows
 narrow). Measured runs: below, once dev has run them.
+
+## Changes (2026-12-22): the plan, the JavaScript lots and the E2E column
+
+Run 51073069897 (dev `4c2aef4e`) against run 51036212098, job times from the
+API, in minutes:
+
+| Job or stage                           | Before | After |
+| -------------------------------------- | -----: | ----: |
+| Release plan (every lane waits for it) |    4.5 |   1.4 |
+| Common, Unit stage, runner minutes     |     45 |    22 |
+| Common, Unit stage, longest job        |    9.4 |   4.6 |
+
+The plan fetches the history without file contents and reads the past runs side
+by side; a JavaScript lot uses every core of its runner. The run stopped after
+Common's Unit stage on an unrelated red, so its later stages are not measured.
+
+Two changes follow, not measured yet. Common's E2E jobs start with Integration
+instead of after it. A job no hosted runner took is run once more
+(`.github/workflows/rerun-unstarted.yml`); GitHub reads that workflow from
+main, so it starts working when main holds it.
+
+### Why no run narrows
+
+The planner counts each lane from its own last green verdict. Over the 30
+finished dev pushes from 2026-12-20 14:13 to 2026-12-22 11:38 no lane had one:
+Common, Windows and Linux had a real red in all 30, macOS in 26. Seven runs
+lacked a machine for at least one job; it was the only red of macOS in four.

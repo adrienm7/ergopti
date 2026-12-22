@@ -1,0 +1,146 @@
+// tools/ci/rerun-unstarted.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Re-run of the Jobs GitHub Never Started
+ * DESCRIPTION:
+ * After a red CI run of dev, runs once more the jobs no hosted runner took. In
+ * six of seven runs of 2026-12-21 and 22 GitHub had no arm64 Mac for at least
+ * one job: it was cancelled after 15 minutes without a single step, its lane
+ * was red whatever the code did, and no later run could be narrowed.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Only a job GitHub itself declares not acquired qualifies: cancelled, no
+ *    step, and that annotation. A job that ran and failed is never run again.
+ * 2. Once: only the first attempt of a run is looked at, so a second refusal
+ *    ends there and nothing loops.
+ * 3. A run a newer push follows is left alone: that push tests the same code,
+ *    and a re-run would take its place in the queue.
+ * 4. GitHub re-runs either every failed job of a run or a single one. With a
+ *    real red beside them, only a job that is alone in keeping its lane from
+ *    green is worth its re-run; the others are named as left.
+ * 5. Every decision is written to the run summary with the job names.
+ *
+ * USAGE (rerun-unstarted.yml): RUN_ID=<id> node <this file>
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const { execFileSync } = require('node:child_process');
+const { API_PAGE_SIZE } = require('./github-api-page.cjs');
+const { readGitHubApi } = require('./github-api-read.cjs');
+
+const NOT_ACQUIRED = /not acquired by Runner of type hosted/;
+// Jobs that run whatever happened before them and only report it.
+const REPORTS = / \/ (?:Verdict \(All mandatory results\)|Verify all lanes and original plan)$/;
+const GREEN = new Set(['success', 'skipped', 'neutral']);
+
+/** The lane of a job, the part of its name before the first separator. */
+const laneOf = (job) => job.name.split(' / ')[0];
+
+/**
+ * Decides what to run again.
+ * @param {object} run The completed run (Actions API).
+ * @param {number} newestRun Id of the newest CI run of dev.
+ * @param {object[]} jobs Jobs of its latest attempt.
+ * @param {(job: object) => string[]} annotationsOf Annotation messages of a job.
+ * @returns {{kind: 'none'|'failed-jobs'|'job', reason: string, jobs: object[], left: object[]}}
+ */
+function planRerun(run, newestRun, jobs, annotationsOf) {
+	const none = (reason, left = []) => ({ kind: 'none', reason, jobs: [], left });
+	if (run.event !== 'push' || run.head_branch !== 'dev') return none('not a push to dev');
+	if (run.status !== 'completed' || run.conclusion !== 'failure')
+		return none(`the run ended as ${run.conclusion}`);
+	if (run.run_attempt !== 1) return none('the run was already repeated once');
+	const red = jobs.filter((job) => !GREEN.has(job.conclusion) && !REPORTS.test(job.name));
+	const unstarted = red.filter(
+		(job) =>
+			job.conclusion === 'cancelled' &&
+			job.steps.length === 0 &&
+			annotationsOf(job).some((message) => NOT_ACQUIRED.test(message))
+	);
+	if (unstarted.length === 0) return none('every job got a runner');
+	if (run.id !== newestRun) return none('a newer push tests the same code', unstarted);
+	const failed = red.filter((job) => !unstarted.includes(job));
+	if (failed.length === 0)
+		return {
+			kind: 'failed-jobs',
+			reason: 'no job of the run failed on its own',
+			jobs: unstarted,
+			left: []
+		};
+	const alone = unstarted.find((job) => red.every((o) => o === job || laneOf(o) !== laneOf(job)));
+	const reason = `${failed.length} job(s) ran and failed, and those are never run again`;
+	if (!alone) return none(reason, unstarted);
+	return { kind: 'job', reason, jobs: [alone], left: unstarted.filter((job) => job !== alone) };
+}
+
+/** Renders a decision for the run summary. */
+function describe(run, plan) {
+	const list = (title, jobs) =>
+		jobs.length ? [``, `${title}:`, ``, ...jobs.map((job) => `- ${job.name}`)] : [];
+	return [
+		'## Jobs GitHub never started',
+		'',
+		`CI run [${run.id}](${run.html_url}), attempt ${run.run_attempt}: ${plan.reason}.`,
+		...list('Run again, once', plan.jobs),
+		...list('Never started and not run again', plan.left),
+		''
+	].join('\n');
+}
+
+/** Reads every job of a run's latest attempt. */
+function jobsOf(prefix, id, read) {
+	const jobs = [];
+	for (let page = 1; ; page += 1) {
+		const answer = read(
+			`${prefix}/actions/runs/${id}/jobs?filter=latest&per_page=${API_PAGE_SIZE}&page=${page}`
+		);
+		if (!Array.isArray(answer.jobs)) throw new Error('The CI job listing is malformed.');
+		jobs.push(...answer.jobs);
+		if (answer.jobs.length < API_PAGE_SIZE) return jobs;
+	}
+}
+
+/**
+ * Reads the run, decides and asks GitHub for the re-run.
+ * @param {{repository: string, runId: string}} target
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
+ *   summary: (text: string) => void}} io
+ * @returns {string} The kind of re-run asked for.
+ */
+function rerunUnstarted({ repository, runId }, { read, post, summary }) {
+	if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository || ''))
+		throw new Error('Invalid repository.');
+	if (!/^[1-9][0-9]{0,19}$/.test(runId || '')) throw new Error('Invalid run id.');
+	const prefix = `/repos/${repository}`;
+	const run = read(`${prefix}/actions/runs/${runId}`);
+	const newest = read(`${prefix}/actions/workflows/ci.yml/runs?branch=dev&event=push&per_page=1`)
+		.workflow_runs?.[0];
+	const plan = planRerun(run, newest?.id, jobsOf(prefix, runId, read), (job) =>
+		read(`${prefix}/check-runs/${job.id}/annotations`).map((annotation) => annotation.message)
+	);
+	summary(describe(run, plan));
+	if (plan.kind === 'failed-jobs') post(`${prefix}/actions/runs/${runId}/rerun-failed-jobs`);
+	if (plan.kind === 'job') post(`${prefix}/actions/jobs/${plan.jobs[0].id}/rerun`);
+	return plan.kind;
+}
+
+if (require.main === module)
+	rerunUnstarted(
+		{ repository: process.env.GITHUB_REPOSITORY, runId: process.env.RUN_ID },
+		{
+			read: readGitHubApi,
+			post: (endpoint) =>
+				execFileSync('gh', ['api', '--method', 'POST', endpoint], { stdio: 'inherit' }),
+			summary: (text) => {
+				console.log(text);
+				if (process.env.GITHUB_STEP_SUMMARY)
+					fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+			}
+		}
+	);
+
+module.exports = { rerunUnstarted };
