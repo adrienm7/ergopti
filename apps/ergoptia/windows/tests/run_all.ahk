@@ -1586,6 +1586,7 @@ global _AhkSubDir := ""
 #Include unit/keyboard/engine/tap_hold/test_lone_tap.ahk
 #Include unit/keyboard/engine/tap_hold/test_one_shot_timeout.ahk
 #Include unit/keyboard/engine/tap_hold/test_shared_file.ahk
+#Include unit/keyboard/engine/tap_hold/test_tap_dance.ahk
 #Include unit/keyboard/engine/keys/test_timings_config.ahk
 _LogBootProgress("keystats modules + tests included")
 
