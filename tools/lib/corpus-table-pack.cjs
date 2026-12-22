@@ -63,30 +63,34 @@ function literalText(text, patterns) {
  * The reader of packed tables, written at the head of each corpus file, which so
  * stays one classic script that defines plain token → count objects. The tables
  * are the largest data of every package: their tokens come sorted by count, so
- * the tokens end to end and the steps between the counts are a quarter smaller
- * once compressed than the same table as an object literal.
+ * the steps between the counts are short; and the first characters of the n-grams
+ * apart from the second and third ones compress better than whole n-grams do.
  * ES5 with Array.from: the site serves this file as it is.
  */
 const TABLE_READER = [
 	'/**',
 	' * One table: token → count, in the order of the tokens.',
-	' * @param {number} size - Characters per token; 0 when a space ends each one.',
-	' * @param {string} tokens - Every token, end to end.',
+	' * @param {string[]} columns - The first character of every token, then the',
+	' *   second of every token, and so on; one text of words when they differ in length.',
 	' * @param {string} counts - What to subtract from the count before to get each',
 	' *   count, empty for none; after a leading =, the counts themselves.',
 	' * @returns {object}',
 	' */',
-	'function layoutAnalysisCorpusTable(size, tokens, counts) {',
+	'function layoutAnalysisCorpusTable(columns, counts) {',
 	'\tvar table = {};',
 	'\tvar plain = counts.charAt(0) === "=";',
 	'\tvar steps = (plain ? counts.slice(1) : counts).split(",");',
-	'\tvar parts = size ? Array.from(tokens) : tokens.split(" ");',
+	'\tvar rows = steps.length;',
+	'\tvar words = typeof columns === "string" ? columns.split(" ") : null;',
+	'\t// A column of one code unit per character is read in place.',
+	'\tvar parts = words ? [words] : columns.map(function (column) {',
+	'\t\treturn column.length === rows ? column : Array.from(column);',
+	'\t});',
+	'\tvar first = parts[0], second = parts[1], third = parts[2];',
 	'\tvar count = 0;',
-	'\tfor (var i = 0; i < steps.length; i++) {',
-	'\t\tvar token = size ? "" : parts[i];',
-	'\t\tfor (var j = 0; j < size; j++) token += parts[i * size + j];',
-	'\t\tcount = plain ? Number(steps[i]) : count - Number(steps[i]);',
-	'\t\ttable[token] = count;',
+	'\tfor (var i = 0; i < rows; i++) {',
+	'\t\tcount = plain ? Number(steps[i]) : steps[i] === "" ? count : count - Number(steps[i]);',
+	'\t\ttable[third ? first[i] + second[i] + third[i] : second ? first[i] + second[i] : first[i]] = count;',
 	'\t}',
 	'\treturn table;',
 	'}'
@@ -103,7 +107,8 @@ function tableText(table, patterns) {
 	const entries = Object.entries(table);
 	if (entries.length === 0) return '{}';
 	const sizes = new Set(entries.map(([token]) => Array.from(token).length));
-	const size = sizes.size === 1 && !sizes.has(0) ? [...sizes][0] : 0;
+	// The reader joins three columns at most; anything else is a list of words.
+	const size = sizes.size === 1 && [1, 2, 3].includes([...sizes][0]) ? [...sizes][0] : 0;
 	if (size === 0 && entries.some(([token]) => token === '' || token.includes(' ')))
 		throw new Error('a table of mixed token lengths holds an empty token or a space');
 	const counts = entries.map(([, count]) => count);
@@ -111,8 +116,13 @@ function tableText(table, patterns) {
 	const packed = counts.every(Number.isSafeInteger)
 		? counts.map((count, i) => (i === 0 ? -count : counts[i - 1] - count) || '').join(',')
 		: `=${counts.join(',')}`;
-	const tokens = entries.map(([token]) => token).join(size ? '' : ' ');
-	return `layoutAnalysisCorpusTable(${size},${literalText(tokens, patterns)},${JSON.stringify(packed)})`;
+	const tokens = entries.map(([token]) => token);
+	const columns = size
+		? Array.from({ length: size }, (_, at) =>
+				literalText(tokens.map((token) => Array.from(token)[at]).join(''), patterns)
+			)
+		: [literalText(tokens.join(' '), patterns)];
+	return `layoutAnalysisCorpusTable(${size ? `[${columns.join(',')}]` : columns[0]},${JSON.stringify(packed)})`;
 }
 
 module.exports = { TABLE_READER, tableText };

@@ -27,6 +27,11 @@ for (const table of [
 	{ 'e ': 5, ' e': 5, 'é,': 2 },
 	{ ' ua': 4, 'c b': 4, ' hs': 4, '. a': 4 },
 	{ ab: 45050.87109375, ba: 0.1, cd: 0.1 },
+	// Characters of one and of two code units in a column, an integer key, long
+	// tokens, a line break, and ties in no order at all.
+	{ abc: 1e13, 'é😀a': 40, 'ab ': 36, 123: 35, 'z\n"': 35, aaa: 0 },
+	{ abcd: 2, efgh: 2 },
+	{ zz: 3, aa: 3, bb: 1 },
 	{ completepowershell: 3, uac: 2, plain: 1 },
 	{ a: 1 },
 	{}

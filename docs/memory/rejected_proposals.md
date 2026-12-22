@@ -284,3 +284,8 @@ Measured on the v1.2.1-dev.7 packages (2026-12-22); the size budgets live in
   untested: it needs a proof that `System32\tar.exe` of the oldest supported
   Windows 10 reads it.
 - Removing unused Hammerspoon extensions: a user's own macOS Lua may load them.
+- N-grams sorted by token in the packed corpora: 0.3 MB less than columns in a
+  zip, but rebuilding the order cost up to 64 ms at the first load. Measure such
+  a load once per fresh process: warm repeats hide the cost.
+- Locale files as values without their keys: 1.15 MB less in a zip, but some 38
+  files of the three drivers and the pages read them as JSON, at start-up too.
