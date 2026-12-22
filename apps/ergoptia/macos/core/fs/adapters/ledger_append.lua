@@ -17,6 +17,8 @@ local LOG = "core.fs.adapters.ledger_append"
 local Logger = require("core.logger.engine.logger")
 local busy, lock_debt, publication_debt = false, nil, nil
 local JOURNAL_SUFFIX = ".append-journal.json"
+-- Last bytes of a replaced ledger that its settled journal names.
+local REPLACEMENT_TAIL_BYTES = 256
 
 --- Retries only already-owned native release capabilities.
 --- @return boolean settled
@@ -331,6 +333,56 @@ function M.rollover(path, today_path, offset, previous_date, next_date, reset, o
 		end
 		return resume_rollover(path, receipt, expected, resolved, today_path, group, reset)
 	end, today_path)
+end
+
+--- Replaces the whole ledger by a complete stage beside it, between two appends.
+--- The settled journal then names the new file and its last bytes: without that,
+--- the next append would read the whole ledger again to admit it, and the
+--- journal would keep the last batch as it was before the replacement.
+--- @param path string Canonical local ledger path.
+--- @param stage string Complete replacement, in the same folder.
+--- @param source_size integer Ledger size the stage was made from.
+--- @param stage_size integer Size the stage must have.
+--- @return string|nil outcome "done", or "wait" while an append is pending or the ledger grew.
+--- @return string|nil reason Why the replacement is refused.
+function M.replace(path, stage, source_size, stage_size)
+	assert(absolute(stage) and stage ~= path and integer(source_size) and integer(stage_size), "invalid ledger replacement")
+	local outcome, reason = nil, "the ledger is owned by another operation"
+	owned(path, function(resolved)
+		local receipt, expected, loaded = load_journal(path)
+		if not loaded then
+			reason = "the append journal is unreadable"
+			return false
+		end
+		local source, replacement = attributes(resolved), attributes(stage)
+		if not source or not replacement or replacement.size ~= stage_size then
+			reason = "the ledger or its stage could not be verified"
+			return false
+		end
+		if (receipt and receipt.phase ~= "settled") or source.size ~= source_size then
+			outcome = "wait"
+			return true
+		end
+		local count = math.min(stage_size, REPLACEMENT_TAIL_BYTES)
+		local file = io.open(stage, "rb")
+		local last = file and file:seek("set", stage_size - count) and file:read(count)
+		if file then file:close() end
+		if type(last) ~= "string" or #last ~= count or count == 0 then
+			reason = "the stage could not be read back"
+			return false
+		end
+		local renamed, rename_reason = os.rename(stage, resolved)
+		if not renamed then
+			reason = tostring(rename_reason)
+			return false
+		end
+		outcome = "done"
+		local published = attributes(resolved)
+		if not published then return false end
+		return publish_journal(path, { version = 1, path = path, resolved = resolved, dev = published.dev,
+			ino = published.ino, offset = stage_size - count, batch = last, phase = "settled" }, expected)
+	end)
+	return outcome, outcome == nil and reason or nil
 end
 
 --- Stage names reported by the optional flush mark callback, in order. The
