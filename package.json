@@ -558,6 +558,7 @@
 		"codegen:gesture-emit-actions:hs": "node ./tools/codegen/codegen-gesture-emit-actions-hs.cjs",
 		"codegen:hid-key-identity:hs": "node ./tools/codegen/codegen-hid-key-identity-hs.cjs",
 		"codegen:gesture-emit-actions:linux": "node ./tools/codegen/codegen-gesture-emit-actions-linux.cjs",
+		"codegen:terminal-chords": "node ./tools/codegen/codegen-terminal-chords.cjs",
 		"codegen:action-catalogue": "node ./tools/codegen/codegen-action-catalogue.cjs",
 		"codegen:config-schema-metrics": "node ./tools/codegen/codegen-config-schema-metrics.cjs",
 		"codegen:tap-dance-schema": "node ./tools/codegen/codegen-tap-dance-schema.cjs",

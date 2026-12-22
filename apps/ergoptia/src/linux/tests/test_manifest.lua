@@ -938,6 +938,7 @@ local MODULES = {
 	"tests.unit.gestures.engine.actions.test_system_actions",
 	"tests.unit.platform.system.test_file_manager_folder",
 	"tests.unit.gestures.engine.actions.test_background_commands",
+	"tests.unit.gestures.engine.actions.test_terminal_chords",
 	"tests.unit.gestures.engine.engine.test_dispatch",
 	"tests.unit.gestures.engine.programs.test_lifecycle",
 	"tests.unit.gestures.adapters.test_program_literal_native",

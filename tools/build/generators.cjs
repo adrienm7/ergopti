@@ -550,6 +550,13 @@ const GENERATORS = [
 		outputs: ['{ergoptia.linux}/_generated/gesture_emit_actions.lua']
 	},
 	{
+		script: 'codegen/codegen-terminal-chords.cjs',
+		outputs: [
+			'{ergoptia}/linux/_generated/terminal_chords.lua',
+			'{ergoptia}/windows/_generated/terminal_chords.ahk'
+		]
+	},
+	{
 		// Also splices the availability table between the README's GENERATED markers.
 		script: 'codegen/codegen-action-catalogue.cjs',
 		outputs: [
