@@ -1843,7 +1843,7 @@ end
 --- @return boolean fired
 function M.apply_typography(edit, chars)
 	if not require_state("apply_typography") then return false end
-	-- After a pause the edit may reach further back than the buffer.
+	-- After an idle reset the edit may reach further back than the buffer.
 	local buffer_before = _state.buffer:sub(1, math.max(0, #_state.buffer - #edit.erase))
 	local boundary_before = _state.start_is_word_boundary
 	local deletes = text_utils.utf8_len(edit.erase) - text_utils.utf8_len(chars)

@@ -421,6 +421,7 @@ _DG_DeclaredBuilderExpected(Id) {
 			'"hotstring_disabled_entries",    (*) => _HS_DisabledEntryRows(),',
 			'"hotstring_disabled_apps",       (*) => _HS_DisabledAppRows(),',
 			'"hotstring_dictionary_languages", (*) => DictionaryMenuRows(),',
+			'"hotstring_typography_language", (*) => TypographyMenuRows(),',
 			'"hotstring_categories_standard", (*) => _HS_CategoryRowsStandard(),',
 			'"hotstring_categories_dynamic",  (*) => _HS_CategoryRowsDynamic(),',
 			'"hotstring_languages",           (*) => _HS_LanguageRows(),',
