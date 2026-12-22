@@ -126,6 +126,32 @@ _TTD_TouchedPressIsNoTap() {
 }
 Test("tap dance: a press used with another key is no tap (tap-dance-activity)", _TTD_TouchedPressIsNoTap)
 
+; The hotkey of a pair suppresses its second key, so the dance of the first one
+; heard of nothing and typed its tap after the pair's action.
+_TTD_PairUsesTheKey() {
+	Body(World) {
+		global _TH_PressesTakenByCombination
+		try {
+			AssertEqual("+LCtrl", _TTD_Play(World, ["down", 0, "caps_lock"]))
+			World["now"] := 60
+			_KeyCombinationTakeFirstKey("caps_lock", "escape")
+			AssertEqual("LCtrl", _TTD_Join(TapDanceHeldKeys("caps_lock")), "the pair's action runs without it")
+			AssertEqual("-LCtrl", _TTD_Play(World, ["up", 100, "caps_lock"], ["tick", 400]), "and no tap follows")
+			AssertEqual(0, TapDanceHeldKeys("caps_lock").Length)
+			_TTD_Play(World, ["down", 1000, "caps_lock"], ["up", 1060, "caps_lock"])
+			World["now"] := 1100
+			_KeyCombinationTakeFirstKey("left_alt", "escape")
+			AssertEqual("enter", _TTD_Play(World), "a tap still waiting runs before the pair")
+		} finally {
+			for KeyId in ["caps_lock", "left_alt"]
+				if _TH_PressesTakenByCombination.Has(KeyId)
+					_TH_PressesTakenByCombination.Delete(KeyId)
+		}
+	}
+	_TTD_With(_TTD_Caps(), Body)
+}
+Test("tap dance: a pair struck under the key is its use (tap-dance-pairs)", _TTD_PairUsesTheKey)
+
 _TTD_BackspaceAtOnce() {
 	_TTD_With(Map("backspace", Map(TapDanceTapFields()[1], "ctrl_backspace")), (World) => (
 		AssertTrue(TapDanceKeyEligible("backspace"), "a key set by its double tap alone is configured"),

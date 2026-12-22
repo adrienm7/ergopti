@@ -672,6 +672,16 @@ TapDanceInterrupt() {
 		_TapDanceStep(Dance, "other")
 }
 
+; The keys the dance of a key holds down now, for an action that must run
+; without them (_KeyCombinationRunTap).
+; @param KeyId {String} Canonical tap-hold key id.
+; @returns {Array} AutoHotkey key names, empty when it holds none.
+TapDanceHeldKeys(KeyId) {
+	Dances := _TapDanceState()["dances"]
+	Held := Dances.Has(KeyId) ? Dances[KeyId]["held"] : ""
+	return (Held is Map && Held["mods"] is Array) ? Held["mods"].Clone() : []
+}
+
 ; Something was used while a dance is under way: a key that reached the system,
 ; a click, the wheel, or a key whose own tap-hold took it. Marked at once, and
 ; judged in a thread of its own, never in the hook callback that saw it.

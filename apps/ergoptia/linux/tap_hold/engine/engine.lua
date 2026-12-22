@@ -2111,7 +2111,7 @@ end
 --- Pure first-press eligibility before acquiring any standalone hold. Navigation,
 --- existing owners and native-under-modifier/instant precedence are unchanged.
 function M:combination_first_available(code)
-	if self.layer_depth > 0 or self.undecided or next(self.held) or self.held[code] or self.native_keys[code] or self.instant_down[code]
+	if self.dance_active or self.layer_depth > 0 or self.undecided or next(self.held) or self.held[code] or self.native_keys[code] or self.instant_down[code]
 		or self.layer_keys[code] or self.one_shot_until or self.sticky then return false end
 	local config = self.by_code[code]
 	if config then
@@ -2136,7 +2136,24 @@ function M:combination_release(state)
 	state.emitted, state.layer = {}, false
 	return out
 end
+--- Tells the tap dance under way that a pair took the key struck: that press
+--- never reaches process(), and the dance would type its tap after the pair.
+--- @param now_ms number
+--- @return table rows The dance's decisions, which leave before the pair's.
+function M:combination_interrupt(now_ms)
+	local out = {}
+	interrupt_dance(self, out, now_ms)
+	return out
+end
 function M:combination_lift(code)
+	local dance = self.dances and self.dances[code]
+	if dance and dance.held then
+		local out, frame = {}, { dance = dance, held = dance.held, lifted = { mods = {}, layer = false } }
+		for index = #dance.held.mods, 1, -1 do release(self, out, dance.held.mods[index]) end
+		if dance.held.layer then self.layer_depth = self.layer_depth - 1 end
+		dance.held = frame.lifted
+		return out, frame
+	end
 	local first = self.held[code]
 	if not first or first.undecided then return {}, nil end
 	first.cancelled = true
@@ -2149,6 +2166,14 @@ function M:combination_lift(code)
 end
 function M:combination_restore(frame)
 	local out = {}
+	if frame and frame.dance then
+		-- Its key released meanwhile: nothing is held to give back.
+		if frame.dance.held ~= frame.lifted then return out end
+		for _, code in ipairs(frame.held.mods) do press(self, out, code) end
+		if frame.held.layer then self.layer_depth = self.layer_depth + 1 end
+		frame.dance.held = frame.held
+		return out
+	end
 	if not frame or self.held[frame.code] ~= frame.first then return out end
 	for _, code in ipairs(frame.emitted) do press(self, out, code) end
 	if frame.layer then self.layer_depth = self.layer_depth + 1 end
