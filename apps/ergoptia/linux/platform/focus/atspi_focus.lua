@@ -63,6 +63,8 @@ local function load_native_backend()
 			AtspiAccessible *obj, int child_index, void **error);
 		AtspiStateSet *atspi_accessible_get_state_set(AtspiAccessible *obj);
 		int atspi_state_set_contains(AtspiStateSet *set, int state);
+		typedef struct { void *type; unsigned int references; void *data;
+			AtspiAccessible *accessible; int64_t states; } ErgoptiAtspiStateSet;
 		unsigned int atspi_accessible_get_role(AtspiAccessible *obj, void **error);
 		char *atspi_accessible_get_name(AtspiAccessible *obj, void **error);
 		unsigned int atspi_accessible_get_process_id(AtspiAccessible *obj, void **error);
@@ -111,19 +113,29 @@ local function load_native_backend()
 	function backend.release(node)
 		if node ~= nil then gobject.g_object_unref(node) end
 	end
-	function backend.focused(node)
+	--- Whether the application answers that a node has a state now, read from the
+	--- set's public fields (atspi-stateset.h): atspi_state_set_contains() asks for
+	--- the states just given once more. The set names the node it describes, so
+	--- any other layout fails that check and asks again.
+	--- @return boolean|nil nil when the application gave no answer.
+	local function has_state(node, state)
 		local states = atspi.atspi_accessible_get_state_set(node)
 		if states == nil then return nil end
-		local focused = atspi.atspi_state_set_contains(states, STATE_FOCUSED) ~= 0
+		local answered = ffi.cast("ErgoptiAtspiStateSet *", states)
+		local present
+		if answered.accessible == node then
+			present = tonumber(answered.states % 2 ^ (state + 1)) >= 2 ^ state
+		else
+			present = atspi.atspi_state_set_contains(states, state) ~= 0
+		end
 		gobject.g_object_unref(states)
-		return focused
+		return present
 	end
-	function backend.active(node)
-		local states = atspi.atspi_accessible_get_state_set(node)
-		if states == nil then return nil end
-		local active = atspi.atspi_state_set_contains(states, STATE_ACTIVE) ~= 0
-		gobject.g_object_unref(states)
-		return active
+	function backend.focused(node) return has_state(node, STATE_FOCUSED) end
+	function backend.active(node) return has_state(node, STATE_ACTIVE) end
+	function backend.field_state(field, window)
+		return require("platform.focus.atspi_field_state").of_nodes(field, window,
+			require("core.timing.engine.timings").ms("privacy", "atspi_probe_timeout_ms"))
 	end
 	function backend.role(node)
 		local error_slot = ffi.new("void *[1]")
@@ -518,10 +530,14 @@ end
 function M._check_native_watch_focus(handles)
 	if not handles or not handles.focus or not handles.window then return nil, false end
 	local backend = handles.backend
-	backend.clear(handles.focus)
-	backend.clear(handles.window)
-	if backend.focused(handles.focus) ~= true or backend.active(handles.window) ~= true then return nil, false end
-	local role = backend.role(handles.focus)
+	local answer = backend.field_state and backend.field_state(handles.focus, handles.window)
+	if not answer then
+		backend.clear(handles.focus)
+		backend.clear(handles.window)
+		answer = { focused = backend.focused(handles.focus), active = backend.active(handles.window) }
+	end
+	if answer.focused ~= true or answer.active ~= true then return nil, false end
+	local role = answer.role or backend.role(handles.focus)
 	if type(role) ~= "number" then return nil, false end
 	return { role = role, active_scope = true, native_bus_name = handles.snapshot.native_bus_name,
 		native_object_path = handles.snapshot.native_object_path }, true
