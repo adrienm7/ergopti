@@ -5,6 +5,8 @@
 local uv = require("luv")
 local root = assert(os.getenv("UPDATER_TIME_ROOT"))
 local origin = assert(os.getenv("UPDATER_TIME_ORIGIN"))
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Paths = require("settings.engine.paths")
 Paths.home = function() return root end
 local M = require("updater.engine.manager")

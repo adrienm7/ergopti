@@ -25,6 +25,8 @@ package.loaded.lfs = nil
 assert(not pcall(require, "lfs"), "restricted native C path must exclude optional lfs")
 local baseline = os.getenv("ERGOPTI_NATIVE_FILE_SYSTEM_BASELINE")
 if baseline then package.preload["core.fs.adapters.file_system"] = assert(loadfile(baseline)) end
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Files = require("core.fs.adapters.file_system")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-exists-receipts-XXXXXX"))
 local paths, directories = {}, {}

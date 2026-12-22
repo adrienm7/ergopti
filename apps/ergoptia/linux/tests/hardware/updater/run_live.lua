@@ -37,6 +37,10 @@ local function expect(ok, label)
 	return ok
 end
 
+-- This process owns the trusted command resolver. Its search path is the
+-- installed tree, which ships no test module.
+local SystemCommands = require("core.process.engine.system_commands")
+SystemCommands.init(SystemCommands.production_deps())
 local Updater = require("updater.engine.manager")
 local Json = require("core.text.engine.json")
 local Redact = require("diagnostics.engine.reports.redact")

@@ -8,6 +8,8 @@
 --- Regular-file controls retain successful write/append behavior.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local FileSystem = require("core.fs.adapters.file_system")
 local failures, checks = 0, 0
 local temporary = assert(os.tmpname())

@@ -12,6 +12,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Cipher = require("metrics.engine.privacy.text_cipher")
 local Codec = require("metrics.engine.privacy.text_crypto")
 local Writer = require("metrics.engine.journal.sqlite_writer")

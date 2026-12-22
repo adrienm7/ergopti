@@ -38,6 +38,8 @@ local Vhid = require("keyboard.adapters.runtime.vhid")
 
 local M = {}
 
+local IdentityRefusal = require("keyboard.engine.runtime_install_names").IDENTITY_REFUSAL
+
 local LOG = "remap.runtime_owner"
 
 --- Lifecycle states. `admitted` means every precondition holds and the
@@ -93,10 +95,10 @@ M.REASON = {
 	TIMER_REFUSED = "readiness_timer_refused",
 	-- The capture's identity proof refused the installed runtime (an older or
 	-- damaged install): its reinstall retires and replaces it.
-	IDENTITY_REFUSED = "capture_identity_refused",
+	IDENTITY_REFUSED = IdentityRefusal.RUNTIME,
 	-- The same proof refused this copy of the app (its signature, its embedded
 	-- module or its running process): only reinstalling the app mends it.
-	APP_IDENTITY_REFUSED = "capture_app_identity_refused",
+	APP_IDENTITY_REFUSED = IdentityRefusal.APP,
 }
 local REASON = M.REASON
 

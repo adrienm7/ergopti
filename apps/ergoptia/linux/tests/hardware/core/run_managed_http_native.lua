@@ -15,6 +15,8 @@ local repository = assert(os.getenv("ERGOPTI_HTTP_REPOSITORY"))
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 	.. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Json = require("core.text.engine.json")
 local input = Json.decode(assert(io.stdin:read("*a")))
 local spawn = uv.spawn

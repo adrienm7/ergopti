@@ -22,6 +22,8 @@
 --- Exit 0 = survived and delivered; 1 = a failure; 2 = no environment.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local SignalHandlers = require("core.lifecycle.engine.shutdown.signal_handlers")
 local unreserved = arg[1] == "--unreserved"
 if not unreserved then

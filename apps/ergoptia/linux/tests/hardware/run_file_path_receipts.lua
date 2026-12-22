@@ -3,6 +3,8 @@
 --- Embedded NUL must be refused before C APIs silently select a pathname prefix.
 --- Positive controls retain literal POSIX names. No syscall is simulated.
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local FS = require("core.fs.adapters.file_system")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-paths-XXXXXX"))
 local checks, failures = 0, 0

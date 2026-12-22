@@ -98,6 +98,8 @@ def main():
             windows.append((window, child.pid))
         lua = """
 package.path = './?.lua;../_shared/?.lua;../_shared/?/init.lua;' .. package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require('tests.support.core.system_commands_init')
 local adapter = require('platform.focus.window_info')
 local lifecycle = require('core.process.adapters.lifecycle')
 local transitions = 0

@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local HTTP = require("core.network.adapters.http_client")
 local Curl = require("core.network.adapters.curl_http_client")
 assert(uv.getuid() ~= 0, "native preflight checks require an ordinary user")

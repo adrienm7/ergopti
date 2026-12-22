@@ -8,6 +8,8 @@
 --- Native libxkbcommon replay proves healthy output. No physical device is used.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Layout = require("layouts.adapters.keyboard_layout")
 local Capture = require("layouts.adapters.xkb_capture")
 local Shell = require("core.process.adapters.shell_runner")

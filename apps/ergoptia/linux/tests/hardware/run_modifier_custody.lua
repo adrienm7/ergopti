@@ -9,6 +9,8 @@
 --- This qualifies kernel virtual keyboards, never physical hardware or discovery.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Input = require("platform.input.event")
 local Names = require("platform.input.device_names")
 local Finder = require("hotstrings.engine.device_finder")
