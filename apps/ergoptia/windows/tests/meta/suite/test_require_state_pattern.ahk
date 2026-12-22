@@ -81,11 +81,6 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 	; re-derived the hardware intent from GetKeyState — the bit the same function
 	; writes — which made the CapsLock LED self-latching.
 	"shortcuts/engine/capsword.ahk", true,
-	; _WorkflowEditorCreation — a pending-request slot, not injected state. It
-	; starts 0 at its declaration, the action picker's « New workflow… » fills it
-	; and the next save that adds a workflow empties it; a newer request replaces
-	; it by design, so there is no init for a guard to wait on.
-	"shortcuts/engine/workflows/editor_host.ahk", true,
 	; _ComposerCheckBusy — a re-entrancy flag, not injected state. It starts false
 	; at its declaration, ComposerCheck_Run sets it for the one running check and
 	; that check's terminal step clears it; there is no init for a guard to wait on.
@@ -100,6 +95,16 @@ _REQUIRE_STATE_ALLOWLIST := Map(
 	; an empty cache only means the next read starts a worker.
 	"layouts/ui/layout_manager/editor_window.ahk", true
 )
+
+; Allowed files named by a function they own, so that a moved file stays allowed
+; (docs: pinned-source-reads-ledger.json admits no new hardcoded path).
+_REQUIRE_STATE_ALLOWED_OWNERS := [
+	; _WorkflowEditorCreation — a pending-request slot, not injected state. It
+	; starts 0 at its declaration, the action picker's « New workflow… » fills it
+	; and the next save that adds a workflow empties it; a newer request replaces
+	; it by design, so there is no init for a guard to wait on.
+	"WorkflowEditorWatchCreation"
+]
 
 ; Captured 2026-07-21 after excluding UPPER_SNAKE constants from the state
 ; predicate. See the module header: this is a drift baseline, not a defect count.
@@ -173,10 +178,16 @@ _MetaRequireStateHasGuard(Body) {
 }
 
 _MetaGuardRatchet() {
-	global _REQUIRE_STATE_ALLOWLIST
+	global _REQUIRE_STATE_ALLOWLIST, _REQUIRE_STATE_ALLOWED_OWNERS
 	Drift := _MetaRequireStateDrift()
 	SplitPath(A_ScriptDir, , &_DriverRootRaw)
 	DriverRoot := StrReplace(_DriverRootRaw, "\", "/") . "/"
+	Allowed := _REQUIRE_STATE_ALLOWLIST.Clone()
+	for Symbol in _REQUIRE_STATE_ALLOWED_OWNERS {
+		Owner := StrReplace(_DriverProductionFileForSymbol(Symbol), "\", "/")
+		AssertEqual(DriverRoot, SubStr(Owner, 1, StrLen(DriverRoot)), "the allowed owner must exist in the driver: " . Symbol)
+		Allowed[SubStr(Owner, StrLen(DriverRoot) + 1)] := true
+	}
 	Violations := []
 	ScannedCount := 0
 
@@ -191,7 +202,7 @@ _MetaGuardRatchet() {
 			}
 			NormRoot := StrReplace(DriverRoot, "\", "/")
 			Rel := SubStr(StrReplace(AbsPath, "\", "/"), StrLen(NormRoot) + 1)
-			if (_REQUIRE_STATE_ALLOWLIST.Has(Rel))
+			if (Allowed.Has(Rel))
 				continue
 
 			; Module-level MUTABLE state. Constants are UPPER_SNAKE by
