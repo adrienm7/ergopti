@@ -55,7 +55,7 @@ HOTSTRING_IMPORT.registerSyntax('textblaze', (body, ctx) => {
 			if (whole.startsWith('{=')) return ctx.SKIP.SCRIPT;
 			if (name.startsWith('form')) return ctx.SKIP.FORM;
 			if (name === 'import') return ctx.SKIP.NESTED_SNIPPET;
-			const parts = (rest || '').split(/(?<!\\);/).map((part) => part.trim());
+			const parts = ctx.splitArguments(rest || '', ';').map((part) => part.trim());
 			const settings = Object.fromEntries(
 				parts.slice(1).map((part) => part.split('=').map((side) => side.trim()))
 			);
