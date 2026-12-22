@@ -97,7 +97,7 @@ export const LAYOUT_CODES = Object.freeze(
  * @throws {Error} On an unknown convention.
  */
 export function macCodeTable(convention) {
-	if (!Object.hasOwn(SWAPPED, convention))
+	if (!Object.prototype.hasOwnProperty.call(SWAPPED, convention))
 		throw new Error(`keyviz: unknown key code convention « ${convention} »`);
 	return new Map(FIXED.concat(SWAPPED[convention]).map(([code, mac]) => [mac, code]));
 }

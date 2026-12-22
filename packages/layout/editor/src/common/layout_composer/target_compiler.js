@@ -323,7 +323,9 @@ var LayoutTargetCompiler = (function () {
 	 * @returns {{canonical: object, convention: 'iso', omitted: object[], plan: object}}
 	 */
 	function compile(source, tables, platform, strict = true) {
-		const writer = Object.hasOwn(WRITERS, platform) ? WRITERS[platform] : null;
+		const writer = Object.prototype.hasOwnProperty.call(WRITERS, platform)
+			? WRITERS[platform]
+			: null;
 		if (writer === null) throw new LayoutSource.SourceError('source_platform', String(platform));
 		const plan = writer.plan(source, tables);
 		const compiled = LayoutSourceCompiler.compileCanonical(source, tables, {
