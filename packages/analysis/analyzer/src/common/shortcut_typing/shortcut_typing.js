@@ -1069,6 +1069,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		CASCADE_MAX_ARROWS,
 		PERSONAL_SOURCE,
 		ShortcutTypingError,
+		QUOTE_WORD_BOUNDARIES,
 		isWordChar,
 		catalogueMappings,
 		personalMappings,
