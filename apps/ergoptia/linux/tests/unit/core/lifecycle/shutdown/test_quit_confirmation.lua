@@ -14,7 +14,7 @@ require("tests.lua.core_lifecycle.quit_confirmation_contract")(helpers)
 helpers.describe("Linux tray Quit row (quit-confirmation)", function()
 	helpers.it("asks through the native question and honours its answer", function()
 		local names = { "core.lifecycle.engine.shutdown.quit_confirmation", "menu.ui.builder.dialogs",
-			"menu.ui.builder.feature_notice" }
+			"menu.ui.builder.feature_notice", "menu.ui.builder.quit" }
 		local saved = {}
 		for _, name in ipairs(names) do saved[name] = package.loaded[name] end
 		local stored, answer, asked, quits, notices = true, false, 0, 0, 0
@@ -31,6 +31,8 @@ helpers.describe("Linux tray Quit row (quit-confirmation)", function()
 			end,
 		}
 		package.loaded[names[3]] = { quit_refused = function() notices = notices + 1 end }
+		-- The row binds its dialog at load: a copy another test loaded has its own.
+		package.loaded[names[4]] = nil
 		local ok, err = pcall(function()
 			local row = require("menu.ui.builder.quit").build({ on_quit = function() quits = quits + 1; return true end })
 			local click = row.fn or row.action
