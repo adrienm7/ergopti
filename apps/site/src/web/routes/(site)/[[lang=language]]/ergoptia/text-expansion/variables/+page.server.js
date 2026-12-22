@@ -8,7 +8,7 @@ import { templateList } from '#lib/server/template-variables.server.js';
 /** Every variable and filter an abbreviation can hold. */
 export function load({ params }) {
 	const { t } = translator(params.lang);
-	const { count, families, refusals, names } = templateList(params.lang);
+	const { count, families, refusals, names, scripts } = templateList(params.lang);
 	return {
 		head: pageHead({
 			language: params.lang,
@@ -19,6 +19,7 @@ export function load({ params }) {
 		count,
 		families,
 		refusals,
-		names
+		names,
+		scripts
 	};
 }

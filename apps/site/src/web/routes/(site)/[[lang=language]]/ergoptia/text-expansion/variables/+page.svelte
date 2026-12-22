@@ -56,6 +56,7 @@ what the visitor writes. Without a script the field is not shown.
 		data-owner={asset(publicRoot(paths, 'lab.ui'))}
 		data-refusals={JSON.stringify(data.refusals)}
 		data-names={JSON.stringify(data.names)}
+		data-scripts={JSON.stringify(data.scripts)}
 		data-failed={t('variables.own.failed')}
 	>
 		<label>
