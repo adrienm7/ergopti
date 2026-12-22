@@ -16,19 +16,19 @@
 
 .la-ngrams {
 	display: grid;
-	gap: 16px;
-	grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr));
-	margin: 12px 0;
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(11.875rem, 100%), 1fr));
+	margin: 0.75rem 0;
 }
 
 .la-ngram-card {
 	background: var(--theme-surface);
-	border: 1px solid var(--theme-separator);
-	border-radius: 10px;
-	border-top: 4px solid var(--la-ngram-colour, var(--theme-accent));
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.625rem;
+	border-top: 0.25rem solid var(--la-ngram-colour, var(--theme-accent));
 	/* Its rows fold under a narrow card (section 2). */
 	container-type: inline-size;
-	padding: 10px 12px 12px;
+	padding: 0.625rem 0.75rem 0.75rem;
 }
 
 /* One colour per event, the charts' categorical palette (theme.css). */
@@ -54,13 +54,13 @@
 
 .la-ngram-title {
 	font-size: 0.95em;
-	margin: 0 0 8px;
+	margin: 0 0 0.5rem;
 }
 
 .la-ngram-list {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: 0.25rem;
 	list-style: none;
 	margin: 0;
 	padding: 0;
@@ -78,9 +78,9 @@
 	cursor: pointer;
 	font: inherit;
 	font-size: 0.85em;
-	min-height: 44px;
-	min-width: 44px;
-	padding: 2px 4px;
+	min-height: 2.75rem;
+	min-width: 2.75rem;
+	padding: 0.125rem 0.25rem;
 	text-decoration: underline;
 }
 
@@ -94,22 +94,22 @@
 
 .la-ngram-found {
 	font-size: 0.85em;
-	margin: 2px 0 4px;
+	margin: 0.125rem 0 0.25rem;
 }
 
 /* « Show more » under a card: a full-width link-like button in the card's ink,
    its chevron turning when the list is unfolded. */
 .la-ngram-more {
 	background: transparent;
-	border: 1px dashed var(--theme-separator);
-	border-radius: 8px;
+	border: 0.0625rem dashed var(--theme-separator);
+	border-radius: 0.5rem;
 	color: var(--theme-accent);
 	cursor: pointer;
 	font: inherit;
 	font-size: 0.9em;
-	margin-top: 8px;
+	margin-top: 0.5rem;
 	min-height: var(--theme-target-min);
-	padding: 4px 8px;
+	padding: 0.25rem 0.5rem;
 	width: 100%;
 }
 
@@ -132,11 +132,11 @@
 .la-ngrams-view {
 	align-items: start;
 	display: grid;
-	gap: 16px;
+	gap: 1rem;
 	grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 68.75em) {
 	.la-ngrams-view {
 		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
 	}
@@ -148,7 +148,7 @@
 
 .la-ngrams-board {
 	position: sticky;
-	top: 8px;
+	top: 0.5rem;
 }
 
 /* ============================== */
@@ -161,16 +161,16 @@
 .la-ngram-card .la-ngram {
 	align-items: center;
 	background: transparent;
-	border: 1px solid transparent;
-	border-radius: 8px;
+	border: 0.0625rem solid transparent;
+	border-radius: 0.5rem;
 	color: inherit;
 	cursor: default;
 	display: grid;
 	font: inherit;
-	gap: 8px;
-	grid-template-columns: auto minmax(24px, 1fr) auto;
+	gap: 0.5rem;
+	grid-template-columns: auto minmax(1.5rem, 1fr) auto;
 	min-height: var(--theme-target-min);
-	padding: 3px 6px;
+	padding: 0.1875rem 0.375rem;
 	text-align: left;
 	width: 100%;
 }
@@ -183,7 +183,7 @@
 
 /* A narrow card (a phone, or larger text): the share goes under the keys
    and the bar, so a row never widens the page (WCAG 1.4.10). */
-@container (max-width: 220px) {
+@container (max-width: 13.75em) {
 	.la-ngram-card .la-ngram {
 		grid-template-columns: auto minmax(0, 1fr);
 	}
@@ -198,26 +198,26 @@
 	display: inline-flex;
 	flex-wrap: wrap;
 	font: inherit;
-	gap: 3px;
+	gap: 0.1875rem;
 }
 
 .la-ngram-chip {
 	background: var(--theme-surface-2);
-	border: 1px solid var(--theme-separator);
-	border-bottom-width: 2px;
-	border-radius: 5px;
+	border: 0.0625rem solid var(--theme-separator);
+	border-bottom-width: 0.125rem;
+	border-radius: 0.3125rem;
 	font: inherit;
 	min-width: 1.8em;
-	padding: 0 5px;
+	padding: 0 0.3125rem;
 	text-align: center;
 }
 
 /* The share against the card's heaviest row, in the event's colour. */
 .la-ngram-bar {
 	background: linear-gradient(var(--la-ngram-colour), var(--la-ngram-colour)) 0 50% /
-		var(--la-ngram-share) 6px no-repeat;
-	border-radius: 3px;
-	height: 6px;
+		var(--la-ngram-share) 0.375rem no-repeat;
+	border-radius: 0.1875rem;
+	height: 0.375rem;
 }
 
 .la-ngram-share {
@@ -236,7 +236,7 @@
    (1, 2, 3) in keyviz's corner badge. */
 .la-ngram-key .keyviz-cap {
 	stroke: var(--theme-accent);
-	stroke-width: 4px;
+	stroke-width: 0.25rem;
 }
 
 /* ============================== */
@@ -250,8 +250,8 @@
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 10px;
-	margin: 10px 0 4px;
+	gap: 0.5rem 0.625rem;
+	margin: 0.625rem 0 0.25rem;
 }
 
 .la-image-label {
