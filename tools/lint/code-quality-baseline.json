@@ -1308,8 +1308,8 @@
 		"apps/ergoptia/_shared/ui/hotstring_editor/script.js": {
 			"complex_function": 3,
 			"duplicate_block": 5,
-			"long_file": 23,
-			"long_function": 4
+			"long_file": 22,
+			"long_function": 3
 		},
 		"apps/ergoptia/_shared/ui/hotstring_template.js": {
 			"complex_function": 13,
