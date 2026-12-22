@@ -816,7 +816,7 @@ M.features = {
 		path = "shortcuts.keyboard.meta_space", id = "meta_space", section = "shortcuts.keyboard", default = "none", type = "action", description_key = "menu.shortcuts.keyboard.super_space", platforms = { "ahk", "linux" }, recommended = "none", family = "feature", reason_key = "platform_reason.shortcut_settings_are_stored_per_driver",
 	},
 	{
-		path = "shortcuts.sequences.double-shift", id = "double-shift", section = "shortcuts.sequences", default = "hotstring_palette", type = "action", description_key = "menu.shortcuts.sequences.double_shift", platforms = { "ahk", "hs", "linux" }, recommended = "hotstring_palette", family = "feature", cleared = "none",
+		path = "shortcuts.sequences.release-left_ctrl-left_shift", id = "release-left_ctrl-left_shift", section = "shortcuts.sequences", default = "hotstring_palette", type = "action", description_key = "menu.shortcuts.sequences.release_ctrl_shift", platforms = { "ahk", "hs", "linux" }, recommended = "hotstring_palette", family = "feature", cleared = "none",
 	},
 	{
 		path = "shortcuts.sequence_settings.double_tap_window_ms", id = "double_tap_window_ms", section = "shortcuts.sequence_settings", default = 300, type = "number", description_key = "menu.shortcuts.sequences.double_tap_window", platforms = { "ahk", "hs", "linux" }, recommended = 300, family = "setting", preset_values = { 200, 300, 400, 500 },

@@ -329,6 +329,10 @@ technical = "The Linux daemon converts stored metrics to encrypted form in the b
 kind = "os_concept"
 technical = "Compose sequences come from ~/.XCompose, which GTK 3 reads only in part without an input method; macOS and Windows type through their own layouts."
 
+[reasons."platform_reason.macos_switches_input_sources_with_a_key"]
+kind = "os_concept"
+technical = "Windows reads its layout hotkey from HKCU\\Keyboard Layout\\Toggle and XKB from the grp: options, and both can be Ctrl+Shift alone; the macOS input source shortcut is a key chord or the Globe key."
+
 [reasons."platform_reason.base_layout_is_the_linux_decode_table"]
 kind = "os_concept"
 technical = "The Linux daemon reads raw evdev keycodes and needs the physical layout that produced them; macOS asks TIS for its input sources and Windows installs a layout, so neither has a decode table."

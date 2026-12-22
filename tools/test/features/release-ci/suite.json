@@ -431,7 +431,7 @@
 		{
 			"id": "workflow-relative-paths",
 			"always": true,
-			"ordinal": 930,
+			"ordinal": 932,
 			"name": "every upward path of a workflow step exists from its working directory",
 			"cmd": "node",
 			"args": ["tools/test/test-workflow-relative-paths.cjs"],
@@ -440,7 +440,7 @@
 		{
 			"id": "checkout-climbs",
 			"always": true,
-			"ordinal": 942,
+			"ordinal": 945,
 			"name": "every climb from an application script to the checkout counts the right number of folders",
 			"cmd": "node",
 			"args": ["tools/test/test-checkout-climbs.cjs"],
@@ -448,7 +448,7 @@
 		},
 		{
 			"id": "package-tarballs",
-			"ordinal": 952,
+			"ordinal": 955,
 			"name": "every package prepared for npm installs from its tarball outside the repository, runs its README example and type-checks",
 			"cmd": "node",
 			"args": ["tools/test/test-package-tarballs.cjs"],

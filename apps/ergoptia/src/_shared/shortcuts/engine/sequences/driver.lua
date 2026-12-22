@@ -163,8 +163,10 @@ end
 --- @param driver string "macos" or "linux".
 --- @param sequences table The driver's running shortcuts (suspend).
 --- @param manifest table The driver's manifest reader.
---- @return table ports { driver, slots, manifest_default, manifest_rows, presets, suspend }.
-function M.editor_ports(driver, sequences, manifest)
+--- @param layout_pairs function|nil () -> the modifier pairs the system switches the
+---   keyboard layout with; nil on macOS, which does it with a key of its own.
+--- @return table ports { driver, slots, manifest_default, manifest_rows, presets, suspend, layout_switch }.
+function M.editor_ports(driver, sequences, manifest, layout_pairs)
 	return {
 		driver = driver,
 		slots = M.assigned_slots,
@@ -172,6 +174,7 @@ function M.editor_ports(driver, sequences, manifest)
 		manifest_rows = manifest.declared_section_entries,
 		presets = function(key) return manifest.find_declared_entry_by_path(key).preset_values end,
 		suspend = sequences.suspend,
+		layout_switch = function() return { pairs = layout_pairs and layout_pairs() or {}, stopped = false } end,
 	}
 end
 

@@ -252,12 +252,24 @@ function M.interrupt(self, out, now_ms)
 	if dance then run_dance(self, out, dance, dance.machine:other_down(now_ms), now_ms) end
 end
 
+--- Whether a key is pressed under one it is bound with (left Shift under left
+--- Ctrl): letting both go runs that shortcut, never the key's tap.
+--- @param self table The engine.
+--- @param code integer
+--- @return boolean
+function M.under_partner(self, code)
+	for _, partner in ipairs(self.release_partners[code] or {}) do
+		if self.physical_down[partner] then return true end
+	end
+	return false
+end
+
 --- The key goes down on the first keyboard that holds it.
 local function dance_down(self, out, dance, now_ms)
 	local machine, code = dance.machine, dance.code
 	-- A tap-hold key held under it is used in a chord, as any key makes it.
 	self.ops.cancel_taps(self, code)
-	local blocked = false
+	local blocked = M.under_partner(self, code)
 	for _, needed_up in ipairs(dance.needs_up) do blocked = blocked or self.physical_down[needed_up] == true end
 	self.physical_down[code] = true
 	self.dance_active = dance

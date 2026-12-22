@@ -44,7 +44,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "9d2d0e9f90196ee375c1af14bf07ae370cdf17e6d71331f543dc68e557915049"
+					"sha256": "105f7004012a0bff024efa27892388a0050b574db9edd486580f3a0676725ed6"
 				}
 			]
 		}
@@ -87,7 +87,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "5347dc9181857897cbffff8d0a13160be4341e4c5592a292199e55c2722ea972"
+					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
 				},
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
@@ -99,7 +99,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "9d2d0e9f90196ee375c1af14bf07ae370cdf17e6d71331f543dc68e557915049"
+					"sha256": "105f7004012a0bff024efa27892388a0050b574db9edd486580f3a0676725ed6"
 				}
 			]
 		}
@@ -142,7 +142,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "hotstrings.shortcut_resets_word",
-					"sha256": "5347dc9181857897cbffff8d0a13160be4341e4c5592a292199e55c2722ea972"
+					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
 				}
 			],
 			"linux": [
@@ -154,7 +154,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "9d2d0e9f90196ee375c1af14bf07ae370cdf17e6d71331f543dc68e557915049"
+					"sha256": "105f7004012a0bff024efa27892388a0050b574db9edd486580f3a0676725ed6"
 				}
 			]
 		}
@@ -194,7 +194,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "5347dc9181857897cbffff8d0a13160be4341e4c5592a292199e55c2722ea972"
+					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
 				}
 			],
 			"linux": [
@@ -206,7 +206,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
 					"symbol": "local function _dispatch_post_remap(ev, source)",
-					"sha256": "0d72fef8b32abb418485c154b48658ca7394d3d782c61ae5b8cae13375340268"
+					"sha256": "81f998cb426aff122b582edb00da2503b3ce5727c275669e7524b9604a115563"
 				}
 			]
 		}
@@ -249,7 +249,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "5347dc9181857897cbffff8d0a13160be4341e4c5592a292199e55c2722ea972"
+					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
 				}
 			],
 			"linux": [
@@ -296,7 +296,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "5347dc9181857897cbffff8d0a13160be4341e4c5592a292199e55c2722ea972"
+					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
 				}
 			],
 			"linux": [
@@ -308,7 +308,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
 					"symbol": "local function _dispatch_post_remap(ev, source)",
-					"sha256": "0d72fef8b32abb418485c154b48658ca7394d3d782c61ae5b8cae13375340268"
+					"sha256": "81f998cb426aff122b582edb00da2503b3ce5727c275669e7524b9604a115563"
 				}
 			]
 		}
@@ -348,7 +348,7 @@
 				{
 					"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 					"symbol": "local chars = e:getCharacters(false)",
-					"sha256": "5347dc9181857897cbffff8d0a13160be4341e4c5592a292199e55c2722ea972"
+					"sha256": "0780f6250b21f42ac76da108f8389b096fbb7190e38b7c969e9035a89c67cce9"
 				}
 			],
 			"linux": [
@@ -360,7 +360,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "9d2d0e9f90196ee375c1af14bf07ae370cdf17e6d71331f543dc68e557915049"
+					"sha256": "105f7004012a0bff024efa27892388a0050b574db9edd486580f3a0676725ed6"
 				}
 			]
 		}

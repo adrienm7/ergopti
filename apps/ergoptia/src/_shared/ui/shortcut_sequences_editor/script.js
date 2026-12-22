@@ -28,11 +28,22 @@
 	const Core = window.ShortcutSequences;
 	const Words = window.ShortcutSequenceWords;
 	const { page, t, stepsLabel, triggerLabel } = Words;
-	const { problemText, claimTexts, problemsOf, isDefault, refuses, make, option, fill } = Words;
+	const {
+		problemText,
+		claimTexts,
+		layoutSwitchTexts,
+		timingOptions,
+		problemsOf,
+		isDefault,
+		refuses,
+		make,
+		option,
+		fill
+	} = Words;
 	const { Recorder } = window.ShortcutSequenceRecorder;
 	const post = makeHostBridge('shortcut_sequences_bridge');
-	const { TEXT, NONE } = Words;
-	const { drawStep, readStep } = window.ShortcutSequenceStep;
+	const { TEXT, NONE, RELEASE } = Words;
+	const { drawStep, readStep, drawReleaseKeys, readReleaseKeys } = window.ShortcutSequenceStep;
 	const SEQUENCE = 'sequence';
 	// The settings' keys: each one is its control's id and the leaf the host stores.
 	const LEAF = window.ERGOPTI_CONFIG_KEYS.LEAF;
@@ -145,7 +156,8 @@
 			? []
 			: [
 					...problems.filter((one) => one.trigger === binding.trigger).map(problemText),
-					...claimTexts(binding.trigger)
+					...claimTexts(binding.trigger),
+					...layoutSwitchTexts(binding.trigger)
 				];
 		const buttons = [];
 		if (!Core.parse(binding.trigger).refusal)
@@ -183,18 +195,11 @@
 		return row;
 	}
 
-	/** The options of a timing: its presets, and the stored value when it is another. */
-	function timingOptions(name) {
-		const value = page.state.settings[name];
-		return [...new Set([...page.state.presets[name], value])]
-			.sort((a, b) => a - b)
-			.map((ms) => option(ms, t('ui_apps.value_ms', { n: ms }), ms === value));
-	}
-
 	// ======= Composing from lists =======
 
 	/** Draws the composer for the kind chosen: one step for taps, all for a sequence. */
 	function drawComposer() {
+		if (el('kind').value === RELEASE) return drawReleaseKeys(el('steps'), compose);
 		const count = el('kind').value === SEQUENCE ? Core.DATA.max_steps : 1;
 		fill(
 			el('steps'),
@@ -220,7 +225,8 @@
 			...Core.DATA.tap_kinds.map((_, index) =>
 				option(index + 2, t(TEXT + 'kind.taps', { n: index + 2 }))
 			),
-			option(SEQUENCE, t(TEXT + 'kind.sequence'))
+			option(SEQUENCE, t(TEXT + 'kind.sequence')),
+			option(RELEASE, t(TEXT + 'kind.release'))
 		]);
 		if (chosen) el('kind').value = chosen;
 		drawComposer();
@@ -229,6 +235,10 @@
 	/** Reads the composer into the draft. */
 	function compose() {
 		const kind = el('kind').value;
+		if (kind === RELEASE) {
+			const trigger = Core.id('release', readReleaseKeys());
+			return setDraft(trigger ? { trigger } : null);
+		}
 		const steps = [];
 		for (let index = 0; el(`step-${index}-key`); index++) {
 			const step = readStep('step-' + index);
@@ -274,7 +284,8 @@
 					: displaced.map((one) =>
 							t(TEXT + 'problem.displaces', { other: triggerLabel(one.trigger) })
 						)),
-				...claimTexts(trigger)
+				...claimTexts(trigger),
+				...layoutSwitchTexts(trigger)
 			];
 		} else if (next && next.refusal && next.refusal !== 'cancelled' && next.refusal !== 'empty')
 			texts = [t(TEXT + 'problem.' + next.refusal)];
@@ -325,7 +336,7 @@
 			event,
 			event.timeStamp
 		);
-		if (outcome.cancelled) return stopRecording();
+		if (outcome.cancelled || outcome.released) return stopRecording();
 		if (outcome.step === undefined) return;
 		el('draft').textContent = stepsLabel(recording.recorder.steps);
 		clearTimeout(recording.timer);

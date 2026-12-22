@@ -3317,23 +3317,23 @@ description_key = "menu.shortcuts.keyboard.super_space"
 description_key = "menu.shortcuts.sequences"
 platforms = ["ahk", "hs", "linux"]
 
-# Shift tapped twice alone searches the hotstrings, out of the box (maintainer
-# decision of 2026-12-22, unlike a feature's usual neutral default). "none"
-# switches it off. The user's own bindings are checked first, so this row never
-# displaces one of them. A Shift key whose tap-hold types something on a tap
-# (Left Shift, recommended to copy) keeps that tap and never counts here.
+# Left Ctrl and left Shift pressed together and let go search the hotstrings, out
+# of the box (maintainer decision of 2026-12-22, unlike a feature's usual neutral
+# default). "none" switches it off. The user's own bindings are checked first, so
+# this row never displaces one of them. Neither key's own tap runs with it, and a
+# chord that goes on (Ctrl+Shift+T) is what it was.
 [[features.shortcuts.sequences]]
-id = "double-shift"
+id = "release-left_ctrl-left_shift"
 platforms = ["ahk", "hs", "linux"]
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = "hotstring_palette"
 recommended = "hotstring_palette"
 family = "feature"
 active_by_default = true
-rule_exception = "Maintainer decision of 2026-12-22, for the three drivers: Shift tapped twice alone opens the hotstring search from a fresh install; it types nothing, lets both taps through, and \"none\" switches it off."
+rule_exception = "Maintainer decision of 2026-12-22, for the three drivers: left Ctrl and left Shift let go together open the hotstring search from a fresh install; the two keys reach the application as before, it types nothing, and \"none\" switches it off."
 cleared = "none"
 type = "action"
-description_key = "menu.shortcuts.sequences.double_shift"
+description_key = "menu.shortcuts.sequences.release_ctrl_shift"
 
 [sections.shortcuts.sequence_settings]
 description_key = "menu.shortcuts.sequences"

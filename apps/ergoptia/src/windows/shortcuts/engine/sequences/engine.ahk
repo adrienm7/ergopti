@@ -4,7 +4,8 @@
 ; MODULE: Shortcut Sequence Grammar and Engine
 ; DESCRIPTION:
 ; Parses the trigger ids of the double-tap and chord-sequence shortcuts
-; (ADR 013: double-primary_c, double-shift, seq-primary_k-s, seq-leader-w-v)
+; (ADR 013: double-primary_c, double-shift, seq-primary_k-s, seq-leader-w-v,
+; release-left_ctrl-left_shift)
 ; and decides a timed stream of the steps the driver hooks: let through,
 ; swallow, replay a swallowed first press, fire, wait, cancel. Port of
 ; _shared/shortcuts/engine/sequences/grammar.lua and engine.lua; the corpus
@@ -88,10 +89,29 @@ ShortcutSequenceTooManyTaps(Trigger) {
 		&& Integer(Match[1]) > Data.MaxTaps
 }
 
+; Parses the two keys of a release: physical modifier keys, in the shared order.
+_SeqParseRelease(Keys) {
+	if Keys.Length != 2
+		return Map("refusal", "two keys are released together")
+	Ranks := []
+	for Key in Keys {
+		Rank := 0
+		for Index, Known in ShortcutSequencesData().ReleaseKeys
+			if Known == Key
+				Rank := Index
+		if Rank == 0
+			return Map("refusal", "unknown released key " . Key)
+		Ranks.Push(Rank)
+	}
+	if Ranks[1] >= Ranks[2]
+		return Map("refusal", "released keys out of order or repeated")
+	return Map("kind", "release", "count", 0, "steps", Keys)
+}
+
 /**
  * Parses a trigger id.
  * @param {String} Trigger Candidate trigger id.
- * @returns {Map} Map("kind", "taps"|"sequence", "count", taps (0 for a sequence), "steps", [...]), or Map("refusal", Why).
+ * @returns {Map} Map("kind", "taps"|"sequence"|"release", "count", taps (0 for a sequence), "steps", [...]), or Map("refusal", Why).
  */
 ShortcutSequenceParse(Trigger) {
 	Data := ShortcutSequencesData()
@@ -99,6 +119,8 @@ ShortcutSequenceParse(Trigger) {
 		return Map("refusal", "not a string")
 	Tokens := StrSplit(Trigger, Data.Separator)
 	Head := Tokens.RemoveAt(1)
+	if Head == Data.ReleaseKind
+		return _SeqParseRelease(Tokens)
 	Count := _SeqTapsOfHead(Head)
 	if ShortcutSequenceTooManyTaps(Trigger)
 		return Map("refusal", "a key counts up to " . Data.MaxTaps . " taps")
@@ -128,7 +150,7 @@ ShortcutSequenceParse(Trigger) {
 
 /**
  * Builds a trigger id.
- * @param {String} Kind "taps" or "sequence".
+ * @param {String} Kind "taps", "sequence" or "release".
  * @param {Array} Steps Step strings.
  * @param {Integer} Count How many taps, for "taps".
  * @returns {String} The trigger, or "" when it is refused.
@@ -136,7 +158,7 @@ ShortcutSequenceParse(Trigger) {
 ShortcutSequenceId(Kind, Steps, Count := 0) {
 	Data := ShortcutSequencesData()
 	Head := Kind == "taps" && Count >= 2 && Count <= Data.MaxTaps ? Data.TapKinds[Count - 1]
-		: Kind == "sequence" ? Data.SequenceKind : ""
+		: Kind == "sequence" ? Data.SequenceKind : Kind == "release" ? Data.ReleaseKind : ""
 	if Head == ""
 		return ""
 	Trigger := Head
@@ -348,6 +370,7 @@ class ShortcutSequenceEngine {
 		this.Taps := Map()
 		this.Root := Map("children", Map(), "display", [], "leaves", [], "bindings", [])
 		this.First := Map()
+		this.Released := Map()
 		this.Counter := MultiTapCounter(Opts["double_window_ms"], ShortcutSequencesData().MaxTaps)
 		this.Deferred := ""
 		this.Due := ""
@@ -363,6 +386,12 @@ class ShortcutSequenceEngine {
 					this.First[First] := Map("step", First, "taps", true, "sequence", false, "swallow", false)
 				if Binding["swallow"]
 					this.First[First]["swallow"] := true
+			} else if Binding["kind"] == "release" {
+				; Read by the runtime (release_chord.ahk): no key of it is hooked.
+				Keys := _SeqJoined(Binding["steps"])
+				if !this.Released.Has(Keys)
+					this.Released[Keys] := []
+				this.Released[Keys].Push(Binding)
 			} else {
 				Node := this.Root
 				for Index, Step in Binding["steps"] {
@@ -383,6 +412,20 @@ class ShortcutSequenceEngine {
 	}
 
 	Problems() => this.ProblemList
+
+	; The pairs of modifier keys bound to their release, each [Key, Key].
+	ReleasePairs() {
+		List := []
+		for , Bindings in this.Released
+			List.Push(Bindings[1]["steps"])
+		return List
+	}
+
+	; The binding of a pair released together, "" when none applies there.
+	ReleaseBinding(Pair, App) {
+		Keys := _SeqJoined(Pair)
+		return this.Released.Has(Keys) ? ShortcutSequenceEngine.Pick(this.Released[Keys], App) : ""
+	}
 
 	; The steps the driver must hook, sorted by step.
 	FirstSteps() {

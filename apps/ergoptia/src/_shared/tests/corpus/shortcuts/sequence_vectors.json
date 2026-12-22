@@ -26,7 +26,17 @@
 				"kind": "sequence",
 				"steps": ["alt_space", "g", "s", "t"]
 			},
-			{ "trigger": "seq-shift-space", "kind": "sequence", "steps": ["shift", "space"] }
+			{ "trigger": "seq-shift-space", "kind": "sequence", "steps": ["shift", "space"] },
+			{
+				"trigger": "release-left_ctrl-left_shift",
+				"kind": "release",
+				"steps": ["left_ctrl", "left_shift"]
+			},
+			{
+				"trigger": "release-left_shift-right_shift",
+				"kind": "release",
+				"steps": ["left_shift", "right_shift"]
+			}
 		],
 		"invalid": [
 			"",
@@ -52,7 +62,14 @@
 			"seq-primary_k--s",
 			"seq-shift_primary_k-s",
 			"seq-primary_k-tab",
-			"double-primary_escape"
+			"double-primary_escape",
+			"release-left_shift-left_ctrl",
+			"release-left_ctrl",
+			"release-left_ctrl-left_ctrl",
+			"release-left_ctrl-left_shift-right_ctrl",
+			"release-left_ctrl-left_alt",
+			"release-left_ctrl-s",
+			"double-left_ctrl"
 		],
 		"leaders": {
 			"valid": ["", "alt_space", "shift", "primary_k"],
@@ -181,6 +198,23 @@
 			"bindings": [{ "trigger": "double-primary_space", "action": "a1" }],
 			"accepted": ["double-primary_space"],
 			"problems": [["double-primary_space", "os_reserved", "primary_space"]]
+		},
+		{
+			"id": "a release lives beside the taps and chords of the same modifiers, and only its own twin is refused",
+			"bindings": [
+				{ "trigger": "double-shift", "action": "a1" },
+				{ "trigger": "seq-primary_k-s", "action": "a2" },
+				{ "trigger": "release-left_ctrl-left_shift", "action": "a3" },
+				{ "trigger": "release-left_ctrl-right_shift", "action": "a4" },
+				{ "trigger": "release-left_ctrl-left_shift", "action": "a5" }
+			],
+			"accepted": [
+				"double-shift",
+				"seq-primary_k-s",
+				"release-left_ctrl-left_shift",
+				"release-left_ctrl-right_shift"
+			],
+			"problems": [["release-left_ctrl-left_shift", "duplicate", "release-left_ctrl-left_shift"]]
 		}
 	],
 	"bindings": [
@@ -629,6 +663,12 @@
 				["press", "primary_v", 100, {}, {}],
 				["press", "primary_c", 150, {}, {}]
 			]
+		},
+		{
+			"id": "a release hooks no key",
+			"bindings": [{ "trigger": "release-left_ctrl-left_shift", "action": "a1" }],
+			"first_steps": [],
+			"events": [["press", "shift", 0, {}, {}]]
 		}
 	]
 }

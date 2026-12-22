@@ -20,6 +20,7 @@
 	const Core = window.ShortcutSequences;
 	const TEXT = 'shortcut_sequences.editor.';
 	const NONE = 'none';
+	const RELEASE = 'release';
 	// The keys that read as a sign rather than a name (display.lua SIGNS).
 	const SIGNS = { period: '.', comma: ',', quote: "'", sc029: '²' };
 	// The host's last answer, null until the first one.
@@ -58,12 +59,17 @@
 		);
 	}
 
+	/** The visible name of a physical key (« Left Ctrl »). */
+	const physicalLabel = (key) => keyNameLabel(key, page.state.platform);
+
 	const stepsLabel = (steps) => steps.map(stepLabel).join(', ');
 
 	/** Names a trigger, or shows a malformed one as it is written. */
 	function triggerLabel(trigger) {
 		const parsed = Core.parse(trigger);
 		if (parsed.refusal) return trigger;
+		if (parsed.kind === RELEASE)
+			return t(TEXT + 'released', { keys: parsed.steps.map(physicalLabel).join(' + ') });
 		const keys = stepsLabel(parsed.steps);
 		return parsed.kind === 'taps' ? t(TEXT + 'times', { keys, n: parsed.count }) : keys;
 	}
@@ -98,6 +104,15 @@
 		if (claims.length && !page.state.free_roles.includes(first))
 			texts.push(t(TEXT + 'claimed_all'));
 		return texts;
+	}
+
+	/** What the system does with the two keys of a release: switch the layout. */
+	function layoutSwitchTexts(trigger) {
+		const parsed = Core.parse(trigger);
+		const { pairs, stopped } = page.state.layout_switch;
+		if (parsed.kind !== RELEASE || !pairs.some((pair) => pair.join() === parsed.steps.join()))
+			return [];
+		return [t(TEXT + (stopped ? 'layout_switch.stopped' : 'layout_switch.both'))];
 	}
 
 	/** Every problem of the bindings plus one candidate, by trigger. */
@@ -138,6 +153,14 @@
 	const option = (value, text, selected) =>
 		make('option', { value: String(value), textContent: text, selected: selected === true });
 
+	/** The options of a timing: its presets, and the stored value when it is another. */
+	function timingOptions(name) {
+		const value = page.state.settings[name];
+		return [...new Set([...page.state.presets[name], value])]
+			.sort((a, b) => a - b)
+			.map((ms) => option(ms, t('ui_apps.value_ms', { n: ms }), ms === value));
+	}
+
 	/** Replaces the children of a node. */
 	function fill(node, children) {
 		node.textContent = '';
@@ -147,19 +170,23 @@
 	window.ShortcutSequenceWords = {
 		TEXT,
 		NONE,
+		RELEASE,
 		page,
 		t,
 		roleLabel,
 		keyLabel,
+		physicalLabel,
 		stepsLabel,
 		triggerLabel,
 		problemText,
 		claimTexts,
+		layoutSwitchTexts,
 		problemsOf,
 		isDefault,
 		refuses,
 		make,
 		option,
+		timingOptions,
 		fill
 	};
 }

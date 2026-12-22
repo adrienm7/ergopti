@@ -50,7 +50,7 @@ local SETTINGS = {
 local LIMITS = require("shortcuts.engine.sequences.sequences_data").editor
 
 local REQUIRED_PORTS = { "read", "write", "pick", "label", "slots", "claimed", "manifest_default", "manifest_rows",
-	"presets", "suspend", "push" }
+	"presets", "suspend", "push", "layout_switch" }
 
 local Session = {}
 Session.__index = Session
@@ -103,7 +103,9 @@ end
 ---   { role, key, label? } (the modifiers whose taps a tap-hold runs; no label
 ---   for a dance with no single tap) and the set of the roles with a key left
 ---   free; manifest_default(key); manifest_rows(section); presets(key) -> the
----   offered numbers; suspend(on); push(state) for an answer that comes later.
+---   offered numbers; suspend(on); push(state) for an answer that comes later;
+---   layout_switch() -> { pairs = the modifier pairs the system switches the
+---   keyboard layout with, stopped = whether a shortcut keeps it from doing so }.
 --- @return table session
 function M.new(opts)
 	if type(opts) ~= "table" or type(opts.driver) ~= "string" then
@@ -179,7 +181,7 @@ function Session:state(notice)
 	self.bindings = read_bindings(self, decoded)
 	return { session = self.token, platform = self.ports.driver, bindings = self.bindings, slots = self.ports.slots(),
 		claimed = claimed, free_roles = free_roles, settings = read_settings(self, decoded), presets = presets,
-		groups = groups, notice = notice }
+		layout_switch = self.ports.layout_switch(), groups = groups, notice = notice }
 end
 
 --- The listed binding of a trigger, or nil.

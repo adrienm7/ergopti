@@ -18,7 +18,7 @@
 ---    line never disables the others and is still named in the log.
 --- 3. Bindings are sorted by trigger, so which of two conflicting bindings is
 ---    kept does not depend on the TOML decoder's table order.
---- 4. A trigger the manifest binds out of the box (double-shift) is added when
+--- 4. A trigger the manifest binds out of the box (release-left_ctrl-left_shift) is added when
 ---    the user's table does not name it, after the user's own bindings, so a
 ---    conflict refuses the default and never the user's choice. "none" switches
 ---    a trigger off.

@@ -614,7 +614,7 @@
 		},
 		{
 			"id": "metrics-passive-partition",
-			"ordinal": 946,
+			"ordinal": 952,
 			"name": "metrics windows never subtract lock and sleep from application time",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-passive-partition.cjs"],

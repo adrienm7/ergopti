@@ -3942,11 +3942,11 @@
 		}
 	},
 	{
-		"path": "shortcuts.sequences.double-shift",
+		"path": "shortcuts.sequences.release-left_ctrl-left_shift",
 		"family": "feature",
 		"labels": {
-			"fr": "Double appui sur Maj",
-			"en": "Shift pressed twice"
+			"fr": "Ctrl gauche et Maj gauche relâchées ensemble",
+			"en": "Left Ctrl and left Shift released together"
 		},
 		"platforms": {
 			"windows": true,
