@@ -177,7 +177,7 @@ function M.new(spec)
 		shape = shape,
 		-- A term of 0 ms still counts a tap made in the same millisecond.
 		counter = MultiTap.new({ window_ms = math.max(1, shape.term_ms), max_count = shape.max_count }),
-		phase = "idle", -- idle | down | fired | holding | gap | spent
+		stage = "idle", -- idle | down | fired | holding | gap | spent
 		count = 0,      -- the press being counted, or the taps counted in the gap
 		at_ms = nil,    -- down: its key-down; gap: the release that opened it
 		down_at = nil,  -- the last key-down
@@ -200,7 +200,7 @@ end
 
 -- The dance is over: the next press is a first one.
 local function rest(self)
-	self.phase, self.count, self.at_ms = "idle", 0, nil
+	self.stage, self.count, self.at_ms = "idle", 0, nil
 	self.counter:interrupt()
 end
 
@@ -214,7 +214,7 @@ end
 -- The key came up within a dance that may go on.
 local function open_gap(self, now_ms)
 	if more_after(self.shape, self.count) then
-		self.phase, self.at_ms = "gap", now_ms
+		self.stage, self.at_ms = "gap", now_ms
 		self.counter:released(now_ms)
 	else
 		rest(self)
@@ -225,7 +225,7 @@ end
 -- its release ends nothing more.
 local function finish_tap(self, out, still_down)
 	out[#out + 1] = decision("tap", self.count)
-	if still_down then self.phase, self.at_ms = "spent", nil else rest(self) end
+	if still_down then self.stage, self.at_ms = "spent", nil else rest(self) end
 	return out
 end
 
@@ -247,7 +247,7 @@ local function start_hold(self, out)
 		out[#out + 1] = decision("tap", self.count - 1)
 	end
 	out[#out + 1] = decision("hold", self.count)
-	self.phase, self.at_ms = "holding", nil
+	self.stage, self.at_ms = "holding", nil
 	return out
 end
 
@@ -257,17 +257,17 @@ end
 --- @return table decisions
 function Machine:down(now_ms)
 	local out = {}
-	if self.phase == "fired" then
+	if self.stage == "fired" then
 		self.alone = false
 		return fire_at_once(self, out)
 	end
-	if self.phase == "down" or self.phase == "holding" or self.phase == "spent" then return out end
+	if self.stage == "down" or self.stage == "holding" or self.stage == "spent" then return out end
 	-- The host ticks before each event; a late press still never joins an old run.
-	if self.phase == "gap" and now_ms >= self:deadline() then end_gap(self, out) end
+	if self.stage == "gap" and now_ms >= self:deadline() then end_gap(self, out) end
 	self.count = self.counter:tap(KEY, now_ms)
-	self.phase, self.at_ms, self.down_at, self.alone = "down", now_ms, now_ms, true
+	self.stage, self.at_ms, self.down_at, self.alone = "down", now_ms, now_ms, true
 	if self.shape.at_once and not self.shape.holds[self.count] then
-		self.phase, self.at_ms = "fired", nil
+		self.stage, self.at_ms = "fired", nil
 		return fire_at_once(self, out)
 	end
 	-- The last count, with no hold to tell its press from: its tap now.
@@ -298,12 +298,12 @@ end
 --- @return table decisions
 function Machine:up(now_ms)
 	local out = {}
-	if self.phase == "down" then return end_press(self, out, now_ms) end
-	if self.phase == "fired" and self.alone then
+	if self.stage == "down" then return end_press(self, out, now_ms) end
+	if self.stage == "fired" and self.alone then
 		open_gap(self, now_ms)
 		return out
 	end
-	if self.phase == "holding" then
+	if self.stage == "holding" then
 		out[1] = decision("release", self.count)
 		if self.alone and is_ordinary_hold(self) and now_ms - self.down_at <= self.shape.lone_tap_ms then
 			out[2] = decision("tap", 1)
@@ -319,8 +319,8 @@ end
 function Machine:other_down(now_ms)
 	local out = {}
 	self.alone = false
-	if self.phase == "gap" then return end_gap(self, out) end
-	if self.phase ~= "down" then return out end
+	if self.stage == "gap" then return end_gap(self, out) end
+	if self.stage ~= "down" then return out end
 	if self.shape.holds[self.count] and self.shape.interrupt == "hold" then return start_hold(self, out) end
 	return finish_tap(self, out, true)
 end
@@ -328,8 +328,8 @@ end
 --- The next instant tick() can decide something, or nil.
 --- @return number|nil deadline_ms
 function Machine:deadline()
-	if self.phase == "down" and self.shape.holds[self.count] then return self.at_ms + self.shape.term_ms + 1 end
-	if self.phase == "gap" then return self.at_ms + self.shape.term_ms + 1 end
+	if self.stage == "down" and self.shape.holds[self.count] then return self.at_ms + self.shape.term_ms + 1 end
+	if self.stage == "gap" then return self.at_ms + self.shape.term_ms + 1 end
 	return nil
 end
 
@@ -341,20 +341,20 @@ function Machine:tick(now_ms)
 	local out = {}
 	local due = self:deadline()
 	if not due or now_ms < due then return out end
-	if self.phase == "down" then return start_hold(self, out) end
+	if self.stage == "down" then return start_hold(self, out) end
 	return end_gap(self, out)
 end
 
 --- Whether the machine holds anything: a press, a hold or a gap.
 --- @return boolean
 function Machine:busy()
-	return self.phase ~= "idle"
+	return self.stage ~= "idle"
 end
 
 --- Whether the key is down under this machine (a press, a hold, a spent press).
 --- @return boolean
 function Machine:key_down()
-	return self.phase ~= "idle" and self.phase ~= "gap"
+	return self.stage ~= "idle" and self.stage ~= "gap"
 end
 
 --- Forgets the dance at once (stop, pause, a dialog): a hold under way is
@@ -363,7 +363,7 @@ end
 --- @return table decisions
 function Machine:cancel()
 	local out = {}
-	if self.phase == "holding" then out[1] = decision("release", self.count) end
+	if self.stage == "holding" then out[1] = decision("release", self.count) end
 	rest(self)
 	return out
 end
