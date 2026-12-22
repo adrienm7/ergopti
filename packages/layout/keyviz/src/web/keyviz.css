@@ -10,37 +10,49 @@
  * Legend sizes come from the renderer's type scale, never from here.
  */
 
+/*
+ * Each colour is written once, its light value then its dark one, and two
+ * switches pick the side: a switch set to `initial` hands its var() to the
+ * fallback, an empty one makes it vanish. This works in every engine the app
+ * supports, where light-dark() does not.
+ */
 .keyviz-root {
 	--keyviz-font:
 		system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
-	--keyviz-board-bg: #e4e8ee;
-	--keyviz-board-border: #b9c0cc;
-	--keyviz-key-bg: #ffffff;
-	--keyviz-key-border: #687284;
-	--keyviz-key-top: rgba(255, 255, 255, 0.55);
-	--keyviz-key-top-border: rgba(20, 24, 33, 0.07);
-	--keyviz-key-hover: rgba(255, 255, 255, 0.85);
-	--keyviz-shadow: rgba(20, 24, 33, 0.3);
-	--keyviz-text: #111111;
-	--keyviz-text-secondary: #2b2b2b;
-	--keyviz-text-option: #0a4677;
-	--keyviz-dead: #7a0019;
-	--keyviz-dead-bg: #fff0f3;
-	--keyviz-active-bg: #ffe28a;
-	--keyviz-active-border: #6b5200;
-	--keyviz-function-bg: #e9ecf1;
-	--keyviz-overlay: #00405e;
-	--keyviz-focus: #000000;
-	--keyviz-focus-halo: #ffffff;
-	--keyviz-badge-bg: #0a4677;
-	--keyviz-badge-text: #ffffff;
-	--keyviz-panel-bg: #ffffff;
-	--keyviz-panel-border: #687284;
-	--keyviz-finger-pinky: #ffe3ec;
-	--keyviz-finger-ring: #fff1d6;
-	--keyviz-finger-middle: #e4f6df;
-	--keyviz-finger-index: #e0efff;
-	--keyviz-finger-thumb: #efe6ff;
+	--keyviz-light: initial;
+	--keyviz-dark: ;
+	--keyviz-board-bg: var(--keyviz-light, #e4e8ee) var(--keyviz-dark, #0c1018);
+	--keyviz-board-border: var(--keyviz-light, #b9c0cc) var(--keyviz-dark, #2f3746);
+	--keyviz-key-bg: var(--keyviz-light, #ffffff) var(--keyviz-dark, #232a37);
+	--keyviz-key-border: var(--keyviz-light, #687284) var(--keyviz-dark, #6a7488);
+	--keyviz-key-top: var(--keyviz-light, rgba(255, 255, 255, 0.55))
+		var(--keyviz-dark, rgba(255, 255, 255, 0.045));
+	--keyviz-key-top-border: var(--keyviz-light, rgba(20, 24, 33, 0.07))
+		var(--keyviz-dark, rgba(255, 255, 255, 0.06));
+	--keyviz-key-hover: var(--keyviz-light, rgba(255, 255, 255, 0.85))
+		var(--keyviz-dark, rgba(255, 255, 255, 0.1));
+	--keyviz-shadow: var(--keyviz-light, rgba(20, 24, 33, 0.3))
+		var(--keyviz-dark, rgba(0, 0, 0, 0.65));
+	--keyviz-text: var(--keyviz-light, #111111) var(--keyviz-dark, #f4f4f6);
+	--keyviz-text-secondary: var(--keyviz-light, #2b2b2b) var(--keyviz-dark, #dedee4);
+	--keyviz-text-option: var(--keyviz-light, #0a4677) var(--keyviz-dark, #a9d4ff);
+	--keyviz-dead: var(--keyviz-light, #7a0019) var(--keyviz-dark, #ffb3c0);
+	--keyviz-dead-bg: var(--keyviz-light, #fff0f3) var(--keyviz-dark, #3a1720);
+	--keyviz-active-bg: var(--keyviz-light, #ffe28a) var(--keyviz-dark, #5a4500);
+	--keyviz-active-border: var(--keyviz-light, #6b5200) var(--keyviz-dark, #ffe28a);
+	--keyviz-function-bg: var(--keyviz-light, #e9ecf1) var(--keyviz-dark, #1a202b);
+	--keyviz-overlay: var(--keyviz-light, #00405e) var(--keyviz-dark, #9fe3ff);
+	--keyviz-focus: var(--keyviz-light, #000000) var(--keyviz-dark, #ffffff);
+	--keyviz-focus-halo: var(--keyviz-light, #ffffff) var(--keyviz-dark, #000000);
+	--keyviz-badge-bg: var(--keyviz-light, #0a4677) var(--keyviz-dark, #a9d4ff);
+	--keyviz-badge-text: var(--keyviz-light, #ffffff) var(--keyviz-dark, #000000);
+	--keyviz-panel-bg: var(--keyviz-light, #ffffff) var(--keyviz-dark, #161b25);
+	--keyviz-panel-border: var(--keyviz-light, #687284) var(--keyviz-dark, #8a93a6);
+	--keyviz-finger-pinky: var(--keyviz-light, #ffe3ec) var(--keyviz-dark, #6d102f);
+	--keyviz-finger-ring: var(--keyviz-light, #fff1d6) var(--keyviz-dark, #4b3206);
+	--keyviz-finger-middle: var(--keyviz-light, #e4f6df) var(--keyviz-dark, #104014);
+	--keyviz-finger-index: var(--keyviz-light, #e0efff) var(--keyviz-dark, #0f3766);
+	--keyviz-finger-thumb: var(--keyviz-light, #efe6ff) var(--keyviz-dark, #491f7a);
 	--keyviz-key-min: 46px;
 	color: var(--keyviz-text);
 	font-family: var(--keyviz-font);
@@ -49,99 +61,21 @@
 
 @media (prefers-color-scheme: dark) {
 	.keyviz-root:not([data-theme='light']) {
-		--keyviz-board-bg: #0c1018;
-		--keyviz-board-border: #2f3746;
-		--keyviz-key-bg: #232a37;
-		--keyviz-key-border: #6a7488;
-		--keyviz-key-top: rgba(255, 255, 255, 0.045);
-		--keyviz-key-top-border: rgba(255, 255, 255, 0.06);
-		--keyviz-key-hover: rgba(255, 255, 255, 0.1);
-		--keyviz-shadow: rgba(0, 0, 0, 0.65);
-		--keyviz-text: #f4f4f6;
-		--keyviz-text-secondary: #dedee4;
-		--keyviz-text-option: #a9d4ff;
-		--keyviz-dead: #ffb3c0;
-		--keyviz-dead-bg: #3a1720;
-		--keyviz-active-bg: #5a4500;
-		--keyviz-active-border: #ffe28a;
-		--keyviz-function-bg: #1a202b;
-		--keyviz-overlay: #9fe3ff;
-		--keyviz-focus: #ffffff;
-		--keyviz-focus-halo: #000000;
-		--keyviz-badge-bg: #a9d4ff;
-		--keyviz-badge-text: #000000;
-		--keyviz-panel-bg: #161b25;
-		--keyviz-panel-border: #8a93a6;
-		--keyviz-finger-pinky: #6d102f;
-		--keyviz-finger-ring: #4b3206;
-		--keyviz-finger-middle: #104014;
-		--keyviz-finger-index: #0f3766;
-		--keyviz-finger-thumb: #491f7a;
+		--keyviz-light: ;
+		--keyviz-dark: initial;
 	}
 }
 
 [data-theme='dark'] .keyviz-root,
 .keyviz-root[data-theme='dark'] {
-	--keyviz-board-bg: #0c1018;
-	--keyviz-board-border: #2f3746;
-	--keyviz-key-bg: #232a37;
-	--keyviz-key-border: #6a7488;
-	--keyviz-key-top: rgba(255, 255, 255, 0.045);
-	--keyviz-key-top-border: rgba(255, 255, 255, 0.06);
-	--keyviz-key-hover: rgba(255, 255, 255, 0.1);
-	--keyviz-shadow: rgba(0, 0, 0, 0.65);
-	--keyviz-text: #f4f4f6;
-	--keyviz-text-secondary: #dedee4;
-	--keyviz-text-option: #a9d4ff;
-	--keyviz-dead: #ffb3c0;
-	--keyviz-dead-bg: #3a1720;
-	--keyviz-active-bg: #5a4500;
-	--keyviz-active-border: #ffe28a;
-	--keyviz-function-bg: #1a202b;
-	--keyviz-overlay: #9fe3ff;
-	--keyviz-focus: #ffffff;
-	--keyviz-focus-halo: #000000;
-	--keyviz-badge-bg: #a9d4ff;
-	--keyviz-badge-text: #000000;
-	--keyviz-panel-bg: #161b25;
-	--keyviz-panel-border: #8a93a6;
-	--keyviz-finger-pinky: #6d102f;
-	--keyviz-finger-ring: #4b3206;
-	--keyviz-finger-middle: #104014;
-	--keyviz-finger-index: #0f3766;
-	--keyviz-finger-thumb: #491f7a;
+	--keyviz-light: ;
+	--keyviz-dark: initial;
 }
 
 [data-theme='light'] .keyviz-root,
 .keyviz-root[data-theme='light'] {
-	--keyviz-board-bg: #e4e8ee;
-	--keyviz-board-border: #b9c0cc;
-	--keyviz-key-bg: #ffffff;
-	--keyviz-key-border: #687284;
-	--keyviz-key-top: rgba(255, 255, 255, 0.55);
-	--keyviz-key-top-border: rgba(20, 24, 33, 0.07);
-	--keyviz-key-hover: rgba(255, 255, 255, 0.85);
-	--keyviz-shadow: rgba(20, 24, 33, 0.3);
-	--keyviz-text: #111111;
-	--keyviz-text-secondary: #2b2b2b;
-	--keyviz-text-option: #0a4677;
-	--keyviz-dead: #7a0019;
-	--keyviz-dead-bg: #fff0f3;
-	--keyviz-active-bg: #ffe28a;
-	--keyviz-active-border: #6b5200;
-	--keyviz-function-bg: #e9ecf1;
-	--keyviz-overlay: #00405e;
-	--keyviz-focus: #000000;
-	--keyviz-focus-halo: #ffffff;
-	--keyviz-badge-bg: #0a4677;
-	--keyviz-badge-text: #ffffff;
-	--keyviz-panel-bg: #ffffff;
-	--keyviz-panel-border: #687284;
-	--keyviz-finger-pinky: #ffe3ec;
-	--keyviz-finger-ring: #fff1d6;
-	--keyviz-finger-middle: #e4f6df;
-	--keyviz-finger-index: #e0efff;
-	--keyviz-finger-thumb: #efe6ff;
+	--keyviz-light: initial;
+	--keyviz-dark: ;
 }
 
 /* ======= The board ======= */
