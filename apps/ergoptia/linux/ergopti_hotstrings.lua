@@ -1719,7 +1719,7 @@ local function main()
 		if not _metrics_admitted then keystats.discard_roi() end
 
 		-- Retain this field before preview, metrics or prediction callbacks yield.
-		local destination = secure_focus_guard.capture_text_owner()
+		local destination = secure_focus_guard.capture_text_owner(nil, true)
 
 		-- The preview describes the buffer as it was; the character being typed
 		-- now changes it. It is not hidden here: the request below replaces or
