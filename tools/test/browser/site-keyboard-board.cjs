@@ -792,6 +792,67 @@ async function exerciseDeadKeyAcrossVersions(page) {
 	}
 }
 
+/** The names of the characters, which the magnifier asks for once it shows. */
+const CHARACTER_NAMES = '**/unicode_names.js*';
+
+/** Where the magnifier and its key are; the key must be free, or it could not be clicked. */
+async function expectKeyFree(page, board, id, when) {
+	const [magnifier, key] = await page.evaluate(
+		([root, keyId]) =>
+			[`${root} .keyviz-magnifier`, `${root} [data-key-id="${keyId}"] > .keyviz-button`].map(
+				(selector) => {
+					const { top, bottom } = document.querySelector(selector).getBoundingClientRect();
+					return { top, bottom };
+				}
+			),
+		[board, id]
+	);
+	assert.ok(
+		magnifier.bottom <= key.top || magnifier.top >= key.bottom,
+		`The magnifier leaves ${id} free ${when}: ${JSON.stringify({ magnifier, key })}`
+	);
+}
+
+/**
+ * The magnifier never covers its key: neither when it comes from the far edge
+ * of the board, where it was narrower and so taller, nor when the names of the
+ * characters arrive after it and give it more lines.
+ */
+async function exerciseMagnifierPlace(page, origin, basePath, visit) {
+	const board = '#keyboard_presentation';
+	const hover = (id) => page.locator(`${board} [data-key-id="${id}"]`).hover();
+	const magnifier = page.locator(`${board} .keyviz-magnifier`);
+	let release;
+	const held = new Promise((resolve) => (release = resolve));
+	const hold = async (route) => {
+		await held;
+		await route.continue();
+	};
+	await visit(page, origin, basePath, '/ergopti/presentation');
+	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
+	await page.route(CHARACTER_NAMES, hold);
+	try {
+		await hover('Backslash');
+		await magnifier.waitFor({ state: 'visible' });
+		await expectKeyFree(page, board, 'Backslash', 'before its names');
+		release();
+		await magnifier.locator('.keyviz-mag-name', { hasText: 'CIRCUMFLEX' }).first().waitFor();
+		await expectKeyFree(page, board, 'Backslash', 'with its names');
+		const ids = await page
+			.locator(`${board} [data-key-id]`)
+			.evaluateAll((keys) => keys.map((key) => key.dataset.keyId));
+		assert.ok(ids.length > 0, 'The board has keys to magnify');
+		for (const id of [...ids, ...ids.toReversed()]) {
+			await hover(id);
+			await expectKeyFree(page, board, id, 'after another key');
+		}
+	} finally {
+		release();
+		await page.unroute(CHARACTER_NAMES, hold);
+		await page.mouse.move(0, 0);
+	}
+}
+
 /**
  * Every board interaction of the site's keyboards.
  * @param {import('playwright').Page} page
@@ -801,7 +862,9 @@ async function exerciseDeadKeyAcrossVersions(page) {
  */
 async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	const model = await ergoptiModel();
-	await visit(page, origin, basePath, '/ergopti');
+	// A key under the pointer an earlier check left there would be measured hovered.
+	await page.mouse.move(0, 0);
+	await visit(page, origin, basePath, '/ergopti/presentation');
 	await exerciseBoardLook(page);
 	await exerciseBoardMetrics(page);
 	await exerciseBoardRims(page);
@@ -814,6 +877,7 @@ async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	await visit(page, origin, basePath, '/ergopti/presentation');
 	await exerciseBoardSelectors(page, model);
 	await exerciseBoardWithoutDownloads(page);
+	await exerciseMagnifierPlace(page, origin, basePath, visit);
 }
 
 module.exports = { exerciseKeyboardBoard, walkTo };
