@@ -229,9 +229,13 @@ _THHS_KeyChildren(KeyId) {
 	throw Error("Missing actual key template: " . KeyId)
 }
 
+; The rows the tap dance draws below: one per slot, after a separator and a header.
+_THHS_DanceSlotCount() => TapDanceTapFields().Length + TapDanceHoldFields().Length
+_THHS_DanceRowCount() => 2 + _THHS_DanceSlotCount()
+
 _THHS_KeyHeadRows(KeyId, ExpectedHeadCount := 4) {
 	Rows := _THHS_KeyChildren(KeyId)
-	Assert(Rows.Length == ExpectedHeadCount + 3
+	Assert(Rows.Length == ExpectedHeadCount + 3 + _THHS_DanceRowCount()
 		&& Rows[ExpectedHeadCount + 1].Get("separator", false)
 		&& !Rows[ExpectedHeadCount + 2].Has("items")
 		&& HasMethod(Rows[ExpectedHeadCount + 2].Get("action", 0), "Call")
@@ -475,7 +479,8 @@ _THHS_KeyDelayVisible(TargetPath) {
 	global TapHold
 	TapHold["keys"]["caps_lock"]["time_activation_seconds"] := 0.35
 	Rows := _THHS_KeyChildren("caps_lock")
-	AssertEqual(7, Rows.Length, "Windows exposes the complete head, the genuine per-key delay and its reset")
+	AssertEqual(7 + _THHS_DanceRowCount(), Rows.Length,
+		"Windows exposes the complete head, the genuine per-key delay, its reset and the tap dance")
 	AssertEqual(StrReplace(t("menu.tapholds.key_tap_delay"), "%s", "350 ms"),
 		Rows[6]["label"], "caption reads the key's own duration once it has one")
 	; The delay row opens the prompt itself: the one-row submenu is retired (2026-10-22).
@@ -485,11 +490,11 @@ _THHS_KeyDelayVisible(TargetPath) {
 		"a key with its own delay offers the reset to the global delay")
 	Rendered := Menu()
 	try {
-		AssertEqual(5, _MR_RenderRows(Rendered, Rows, "tap_hold_key_delay_test", 1),
-			"the complete receipt counts five labelled rows and excludes its two separators")
-		AssertEqual(7, DllCall("GetMenuItemCount", "ptr", Rendered.Handle, "int"),
-			"the actual native menu retains all seven physical positions")
-		AssertEqual(Rows[7]["label"], _THHS_LabelAt(Rendered, 6), "the reset to the global delay is last")
+		AssertEqual(4 + _THHS_DanceRowCount(), _MR_RenderRows(Rendered, Rows, "tap_hold_key_delay_test", 1),
+			"the complete receipt counts the labelled rows and excludes the three separators")
+		AssertEqual(7 + _THHS_DanceRowCount(), DllCall("GetMenuItemCount", "ptr", Rendered.Handle, "int"),
+			"the actual native menu retains every physical position")
+		AssertEqual(Rows[7]["label"], _THHS_LabelAt(Rendered, 6), "the reset to the global delay ends the delay rows")
 		AssertEqual(Rows[6]["label"], _THHS_LabelAt(Rendered, 5), "the genuine delay precedes it")
 		Assert(TrayMenuIsSeparatorAt(Rendered, 1), "the original separator remains second")
 		Assert(TrayMenuIsSeparatorAt(Rendered, 4), "the delay tail separator remains fifth")
@@ -575,7 +580,8 @@ _THHS_CorpusKeyChild(TargetPath) {
 	TapHold := Map("keys", Map("caps_lock", Map("tap_action", "copy", "hold_modifier", "ctrl")), "inherit_defaults", false)
 	Rows := _THHS_KeyChildren("caps_lock")
 	Spec := Delay["platforms"]["ahk"]
-	AssertEqual(Spec["key_rows"], Rows.Length, "the Windows key child row count")
+	; The corpus counts the declared rows; the tap dance draws its slots after them.
+	AssertEqual(Spec["key_rows"] + _THHS_DanceSlotCount(), Rows.Length, "the Windows key child row count")
 	AssertEqual(t(Variant["label_key"]), Rows[1]["label"], "the native command opens the child")
 	AssertTrue(Rows[2].Get("separator", false), "the head separator follows it")
 	AssertEqual(StrReplace(t(Expected["tap_label"]), "%s", TapHoldCurrentTapLabel("caps_lock")), Rows[3]["label"])
