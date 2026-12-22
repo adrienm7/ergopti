@@ -441,6 +441,10 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 				enter: (page) => page.fill('#search', 'zzz')
 			},
 			{
+				name: 'actions-of-a-result',
+				enter: (page) => page.press('#search', 'ArrowRight')
+			},
+			{
 				name: 'new-from-concealed-clipboard',
 				enter: (page) => page.click('#btn-new')
 			}

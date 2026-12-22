@@ -18,17 +18,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
+const { loadPaletteSearch } = require('./lib/hotstring-palette-search.cjs');
 
 const shared = require('../lib/repo-paths.cjs').abs('ergoptia.shared');
-const source = fs.readFileSync(path.join(shared, 'ui/hotstring_palette/search.js'), 'utf8');
 const corpus = JSON.parse(
 	fs.readFileSync(path.join(shared, 'tests/corpus/hotstring_palette/search_vectors.json'), 'utf8')
 );
 
-const context = vm.createContext({});
-vm.runInContext(source + '\nthis.HotstringPaletteSearch = HotstringPaletteSearch;', context);
-const Search = context.HotstringPaletteSearch;
+const Search = loadPaletteSearch();
 // The command words the page passes: « pause » and a localized one.
 const PAUSE_WORDS = ['pause', 'pausa'];
 

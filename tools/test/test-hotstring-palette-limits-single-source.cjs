@@ -18,8 +18,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 
+const { loadPaletteSearch } = require('./lib/hotstring-palette-search.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const ROOTS = {
 	_shared: repoPaths.abs('ergoptia.shared'),
@@ -31,12 +31,8 @@ const read = (relative) => {
 	return fs.readFileSync(path.join(ROOTS[tree], ...rest), 'utf8');
 };
 
-const context = vm.createContext({});
-vm.runInContext(
-	read('_shared/ui/hotstring_palette/search.js') + '\nthis.Search = HotstringPaletteSearch;',
-	context
-);
-const page = { history: context.Search.HISTORY_LIMIT, pause: context.Search.PAUSE_MAX_MINUTES };
+const Search = loadPaletteSearch();
+const page = { history: Search.HISTORY_LIMIT, pause: Search.PAUSE_MAX_MINUTES };
 
 /** The one number an assignment pattern finds in a source, or a failure naming it. */
 function value(relative, pattern) {

@@ -29,7 +29,9 @@ const vm = require('node:vm');
 const shared = require('../lib/repo-paths.cjs').abs('ergoptia.shared');
 const page = path.join(shared, 'ui/hotstring_palette');
 const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
-const script = fs.readFileSync(path.join(page, 'script.js'), 'utf8');
+// The page's own scripts, in its order: search.js and its parts, then page/ and script.js.
+const pageScripts = [...html.matchAll(/<script src="([a-z_/]+\.js)"/g)].map((m) => m[1]);
+const script = pageScripts.map((file) => fs.readFileSync(path.join(page, file), 'utf8')).join('\n');
 const LOCALES = path.join(shared, 'core/i18n/data/locales');
 const strings = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
 
@@ -143,8 +145,8 @@ sandbox.addEventListener = (name, callback) =>
 vm.createContext(sandbox);
 for (const file of ['host_bridge.js', 'page_locale.js', 'i18n.js'])
 	vm.runInContext(fs.readFileSync(path.join(shared, 'ui', file), 'utf8'), sandbox);
-vm.runInContext(fs.readFileSync(path.join(page, 'search.js'), 'utf8'), sandbox);
-vm.runInContext(script, sandbox);
+for (const file of pageScripts)
+	vm.runInContext(fs.readFileSync(path.join(page, file), 'utf8'), sandbox, { filename: file });
 
 /** Fires one listener set of an element. */
 function fire(node, name, event = {}) {
@@ -251,6 +253,22 @@ type('');
 key('ArrowDown');
 assert.equal(activeTrigger(), 'cv★');
 assert.equal(elements.search.attributes['aria-activedescendant'], 'result-1');
+
+// The list takes the focus with the same keys, and leaves the field named by itself.
+assert.match(html, /id="results"[^>]*role="listbox"[^>]*tabindex="0"/, 'Tab reaches the list');
+const listKey = (name) => fire(elements.results, 'keydown', { key: name });
+fire(elements.search, 'focus');
+listKey('End');
+assert.equal(activeTrigger(), 'sigle★', 'End names the last result');
+assert.equal(elements.results.attributes['aria-activedescendant'], 'result-3');
+assert.equal(elements.search.attributes['aria-activedescendant'], undefined);
+listKey('ArrowDown');
+assert.equal(activeTrigger(), ',sig', 'the arrows wrap');
+listKey('Home');
+listKey('ArrowDown');
+listKey(' ');
+assert.deepEqual([last().action, last().id], ['insert', 's1'], 'Space inserts from the list');
+release();
 
 // → opens the actions of the active result; its items insert, copy, edit, share.
 key('ArrowRight');

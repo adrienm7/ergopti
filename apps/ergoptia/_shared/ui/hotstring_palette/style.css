@@ -21,6 +21,8 @@
 		--palette-background: var(--theme-dialog-background);
 		--palette-panel: var(--theme-dialog-panel);
 		--palette-border: var(--theme-dialog-border);
+		/* The edge of a control stands 3:1 on the panel (WCAG 1.4.11). */
+		--palette-edge: var(--scale-border);
 		--palette-accent: var(--theme-dialog-accent);
 		--palette-accent-text: var(--theme-dialog-accent-text);
 		--palette-keycap: color-mix(in srgb, var(--palette-panel) 70%, var(--palette-border));
@@ -59,8 +61,13 @@
 		font: inherit;
 	}
 	button {
+		background: var(--palette-panel);
+		border: 0.0625rem solid var(--palette-edge);
+		border-radius: var(--palette-radius);
+		color: var(--palette-text);
 		min-height: var(--palette-target);
 		min-width: var(--palette-target);
+		padding: 0 1rem;
 	}
 }
 
@@ -81,6 +88,8 @@
 		flex: 1;
 		flex-direction: column;
 		min-height: 0;
+		/* The New form is taller than a short window: it scrolls, never shrinks. */
+		overflow: auto;
 		padding: var(--palette-space);
 	}
 	footer {
@@ -92,6 +101,19 @@
 		justify-content: space-between;
 		padding: calc(var(--palette-space) / 2) var(--palette-space);
 	}
+	/* A window this short (a 400 % zoom) has no room for the search above the
+	   results and the hint below them: the whole page scrolls. */
+	@media (max-height: 20rem) {
+		html,
+		body {
+			height: auto;
+			overflow: visible;
+		}
+		main {
+			flex: none;
+			overflow: visible;
+		}
+	}
 }
 
 @layer palette.components {
@@ -99,7 +121,7 @@
 	.create input,
 	.create textarea {
 		background: var(--palette-panel);
-		border: 0.0625rem solid var(--palette-border);
+		border: 0.0625rem solid var(--palette-edge);
 		border-radius: var(--palette-radius);
 		color: var(--palette-text);
 		padding: 0.5rem 0.625rem;
@@ -119,10 +141,7 @@
 		padding: 0;
 	}
 	.pill {
-		background: var(--palette-panel);
-		border: 0.0625rem solid var(--palette-border);
 		border-radius: 1rem;
-		color: var(--palette-text);
 		padding: 0 0.75rem;
 	}
 	.pill.first {
@@ -162,10 +181,9 @@
 		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
+	/* A long output is shortened by rows.js, so every word shown can be read. */
 	.output {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 	}
 	.category {
 		color: var(--palette-muted);
@@ -175,6 +193,7 @@
 		background: var(--palette-keycap);
 		border: 0.0625rem solid var(--palette-border);
 		border-radius: 0.25rem;
+		color: var(--palette-text);
 		font-family: inherit;
 		font-size: 0.85rem;
 		min-width: 3.5ch;
@@ -190,6 +209,7 @@
 	}
 	.create {
 		display: flex;
+		flex: none;
 		flex-direction: column;
 		gap: calc(var(--palette-space) / 2);
 	}
@@ -198,15 +218,14 @@
 	}
 	.buttons {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--palette-space);
 		justify-content: flex-end;
 	}
 	.primary {
 		background: var(--palette-accent);
-		border: 0;
-		border-radius: var(--palette-radius);
+		border-color: transparent;
 		color: var(--palette-accent-text);
-		padding: 0 1rem;
 	}
 	.note,
 	.status,
@@ -229,8 +248,16 @@
 		background: var(--palette-accent);
 		color: var(--palette-accent-text);
 	}
-	.results li.active .category {
+	.active .category {
 		color: inherit;
+	}
+	/* The list names its active result itself: the ring is on that row. */
+	.results:focus-visible {
+		outline: none;
+	}
+	.results:focus-visible .active {
+		outline: 0.125rem solid var(--palette-text);
+		outline-offset: -0.25rem;
 	}
 	.action-list li:focus-visible {
 		outline: 0.125rem solid var(--palette-text);
