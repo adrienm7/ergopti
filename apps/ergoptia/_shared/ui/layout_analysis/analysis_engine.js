@@ -3007,6 +3007,8 @@ var LAYOUT_ANALYSIS = (function () {
 		for (const event of KEY_EVENTS) grouped[event] = opts.keyGroups === true || event === 'sfb';
 		const count = (event, id, n) => groups[event].set(id, (groups[event].get(id) || 0) + n);
 		const blame = {
+			perKey,
+			grouped,
 			pair(event, n, a, b) {
 				perKey[event][a] += n;
 				perKey[event][b] += n;
@@ -3208,6 +3210,17 @@ var LAYOUT_ANALYSIS = (function () {
 	// Its first two keys, its last two keys, are fingers of one hand (hand_run).
 	const TRIPLE_RUN_LEAD = 32;
 	const TRIPLE_RUN_TAIL = 64;
+	// How many values these bits make, and the counters of each class.
+	const TRIPLE_KINDS = 128;
+	const TRIPLE_COUNTERS = {
+		[TRIPLE_SAME_FINGER]: ['same_finger_trigram'],
+		[TRIPLE_ROLL_IN]: ['roll3_in'],
+		[TRIPLE_ROLL_OUT]: ['roll3_out'],
+		[TRIPLE_REDIRECT]: ['redirect'],
+		[TRIPLE_REDIRECT_BAD]: ['redirect', 'redirect_bad'],
+		[TRIPLE_ALTERNATION]: ['alternation'],
+		[TRIPLE_ROLL_MIXED]: ['roll_mixed']
+	};
 	const tripleKindCache = new WeakMap();
 
 	/**
@@ -3425,8 +3438,10 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @param {object} c - From streamCounts().
 	 * @param {Float64Array} keyCount - Presses per key, modifiers included.
 	 * @param {object} unsupportedChars - Character → count, filled.
-	 * @param {{pair: function, triple: function}|null} blame - Receives each bad
-	 *   event's keys (the heatmap), or null.
+	 * @param {{pair: function, triple: function, perKey: object, grouped:
+	 *   object}|null} blame - Receives each bad event's keys (the heatmap), or
+	 *   null: perKey holds each event's count per key, grouped whether an
+	 *   event's key groups are counted too.
 	 * @returns {object} The visitor.
 	 */
 	function streamVisitor(board, c, keyCount, unsupportedChars, blame) {
@@ -3438,6 +3453,16 @@ var LAYOUT_ANALYSIS = (function () {
 		const blame3 = blame ? blame.triple : () => {};
 		const sfbGrades = GRADE_COUNTERS.sfb;
 		const rowJumpGrades = GRADE_COUNTERS.row_jump;
+		// Each class of trigram whose keys are blamed: the events it counts for.
+		const blamed = [];
+		if (blame) {
+			blamed[TRIPLE_REDIRECT] = [blame.perKey.redirect];
+			blamed[TRIPLE_REDIRECT_BAD] = [blame.perKey.redirect, blame.perKey.redirect_bad];
+			blamed[TRIPLE_ALTERNATION] = [blame.perKey.alternation];
+		}
+		const groupsTrigrams = Boolean(
+			blame && (blame.grouped.sfs || blame.grouped.redirect || blame.grouped.redirect_bad)
+		);
 		/** One SFB: its count, its grade's, its travel and its blame. */
 		const sfb = (k1, k2, n) => {
 			const grade = sfbGrades[sfbRowGrade(board, k1, k2)];
@@ -3573,6 +3598,80 @@ var LAYOUT_ANALYSIS = (function () {
 					default:
 						c.roll_mixed += n;
 				}
+			},
+			/**
+			 * Every triple of a table whose counts are whole (walkRest), without a
+			 * call or a sum per key trigram: a count is added to its kind, and the
+			 * kinds to the counters at the end. All are sums of exact integers, so
+			 * their order changes nothing. The travel of the skipgrams is not (mm):
+			 * those trigrams are summed first, in the order they first come, as
+			 * trigram() receives them.
+			 * @param {object} t - From tableIds().
+			 * @param {Int32Array} tri - The triples to walk.
+			 * @param {{first: Int32Array, last: Int32Array, single: Uint8Array}} ends -
+			 *   Each token's first and last key (-1: unsupported), and whether it is one key.
+			 * @param {object} buffers - From summingBuffers(), released.
+			 * @returns {boolean} False when this visitor needs each trigram (it
+			 *   groups them): nothing was counted.
+			 */
+			triples(t, tri, { first, last, single }, { slot, ids, sums }) {
+				if (groupsTrigrams) return false;
+				const { triA, triB, triC, triN } = t;
+				const byKind = new Float64Array(TRIPLE_KINDS);
+				let skips = 0;
+				for (let j = 0; j < tri.length; j++) {
+					const i = tri[j];
+					const b = triB[i];
+					if (single[b] === 0) continue;
+					const k1 = last[triA[i]];
+					const k3 = first[triC[i]];
+					if (k1 < 0 || k3 < 0) continue;
+					const k2 = first[b];
+					const n = triN[i];
+					const at = (k1 * K + k2) * K + k3;
+					let kind = kinds[at];
+					if (kind === 0) kind = kinds[at] = tripleKind(board, k1, k2, k3);
+					byKind[kind] += n;
+					if (kind & TRIPLE_OUT) continue;
+					const events = blamed[kind & TRIPLE_CLASS];
+					if (events !== undefined)
+						for (let e = 0; e < events.length; e++) {
+							const perKey = events[e];
+							perKey[k1] += n;
+							perKey[k2] += n;
+							perKey[k3] += n;
+						}
+					if (kind & TRIPLE_SFS) {
+						let place = slot[at];
+						if (place === 0) {
+							place = slot[at] = ++skips;
+							ids[place] = at;
+							sums[place] = 0;
+						}
+						sums[place] += n;
+					}
+				}
+				for (let place = 1; place <= skips; place++) {
+					const at = ids[place];
+					slot[at] = 0;
+					const k3 = at % K;
+					const k1 = (at / (K * K)) | 0;
+					c.sfs_cost += sums[place] * sameFinger[k1 * K + k3];
+					blame2('sfs', sums[place], k1, k3);
+				}
+				for (let kind = 0; kind < TRIPLE_KINDS; kind++) {
+					const n = byKind[kind];
+					if (n === 0) continue;
+					c.run3 += n;
+					if (kind & TRIPLE_RUN_LEAD) c.run3_lead += n;
+					if (kind & TRIPLE_RUN_TAIL) c.run3_tail += n;
+					if (kind & TRIPLE_RUN_LEAD && kind & TRIPLE_RUN_TAIL) c.run3_all += n;
+					if (kind & TRIPLE_OUT) continue;
+					c.trigrams += n;
+					if (kind & TRIPLE_SFS) c.sfs += n;
+					for (const name of TRIPLE_COUNTERS[kind & TRIPLE_CLASS]) c[name] += n;
+				}
+				return true;
 			}
 		};
 	}
@@ -3949,17 +4048,19 @@ var LAYOUT_ANALYSIS = (function () {
 			}
 			flush();
 			// walkTriple: the key trigram across a one-key middle.
-			const { triA, triB, triC, triN } = t;
-			for (let j = 0; j < tri.length; j++) {
-				const i = tri[j];
-				const b = triB[i];
-				if (single[b] === 0) continue;
-				const a = triA[i];
-				const d = triC[i];
-				if (first[a] < 0 || first[d] < 0) continue;
-				add(K2 + (last[a] * K + first[b]) * K + first[d], triN[i]);
+			if (!visit.triples || !visit.triples(t, tri, { first, last, single }, s)) {
+				const { triA, triB, triC, triN } = t;
+				for (let j = 0; j < tri.length; j++) {
+					const i = tri[j];
+					const b = triB[i];
+					if (single[b] === 0) continue;
+					const a = triA[i];
+					const d = triC[i];
+					if (first[a] < 0 || first[d] < 0) continue;
+					add(K2 + (last[a] * K + first[b]) * K + first[d], triN[i]);
+				}
+				flush();
 			}
-			flush();
 			clean = true;
 		} finally {
 			// A visitor that threw leaves sums behind: those buffers are dropped.
