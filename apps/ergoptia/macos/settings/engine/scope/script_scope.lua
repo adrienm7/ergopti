@@ -16,6 +16,7 @@ local ALIAS_NAMES = {
 	[ConfigKeys.KEY.SCRIPT_READING_FONT] = ConfigKeys.KEY.SCRIPT_READING_FONT,
 	[ConfigKeys.KEY.SCRIPT_READING_SPACING] = ConfigKeys.KEY.SCRIPT_READING_SPACING,
 	[ConfigKeys.KEY.SCRIPT_CONFIRM_QUIT] = ConfigKeys.KEY.SCRIPT_CONFIRM_QUIT,
+	[ConfigKeys.KEY.SCRIPT_DOCK_ICON_WITH_WINDOWS] = ConfigKeys.KEY.SCRIPT_DOCK_ICON_WITH_WINDOWS,
 }
 
 --- Native field owner module of each directly declared script row.
@@ -26,6 +27,7 @@ local NATIVE_OWNERS = {
 	[ConfigKeys.KEY.SCRIPT_READING_FONT] = "core.ui.engine.webview.reading_font",
 	[ConfigKeys.KEY.SCRIPT_READING_SPACING] = "core.ui.engine.webview.reading_spacing",
 	[ConfigKeys.KEY.SCRIPT_CONFIRM_QUIT] = "core.lifecycle.engine.shutdown.quit_confirmation",
+	[ConfigKeys.KEY.SCRIPT_DOCK_ICON_WITH_WINDOWS] = "core.ui.engine.dock_icon",
 }
 
 --- Binds actual legacy native aliases without copying canonical value policy.

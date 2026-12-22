@@ -90,6 +90,24 @@
 		"reason": null
 	},
 	{
+		"path": "script.dock_icon_with_windows",
+		"family": "setting",
+		"labels": {
+			"fr": "Afficher une icône dans le Dock quand une fenêtre est ouverte",
+			"en": "Show an icon in the Dock while a window is open"
+		},
+		"platforms": {
+			"windows": false,
+			"macos": true,
+			"linux": false
+		},
+		"reason_key": "platform_reason.dock_icon_is_macos",
+		"reason": {
+			"fr": "Uniquement sur macOS : la barre des tâches de Windows et le panneau d’un bureau Linux montrent déjà d’eux-mêmes chaque fenêtre ouverte.",
+			"en": "Only on macOS: the Windows taskbar and the panel of a Linux desktop already show each open window by themselves."
+		}
+	},
+	{
 		"path": "script.alt_gr_is_kana_remap",
 		"family": "setting",
 		"labels": {

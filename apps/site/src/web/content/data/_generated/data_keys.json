@@ -43451,7 +43451,7 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 386,
+			"value": 387,
 			"unit": null
 		},
 		"counts.settings_modules": {
@@ -43463,7 +43463,7 @@
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 350,
+			"value": 351,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
@@ -43479,7 +43479,7 @@
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2435,
+			"value": 2436,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {

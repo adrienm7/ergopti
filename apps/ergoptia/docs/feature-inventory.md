@@ -6,8 +6,9 @@ These are complete projections of the shared configuration and action catalogues
 
 Each unchecked row is a triage item, not a confirmed missing feature. To update this queue and the website data, edit the manifest and run `node tools/codegen/codegen-feature-inventory.cjs`; the Linux parity gate checks for stale outputs.
 
-## windows — 115 paths not declared
+## windows — 116 paths not declared
 
+- [ ] `script.dock_icon_with_windows` (setting; declared: macos; reason: `platform_reason.dock_icon_is_macos`)
 - [ ] `hotstrings.enabled` (feature; declared: macos; reason: `platform_reason.hotstrings_master_is_macos_engine`)
 - [ ] `llm.models.user_models` (setting; declared: macos; reason: `platform_reason.llm_saved_user_models_are_macos`)
 - [ ] `llm.models.mlx` (setting; declared: macos; reason: `platform_reason.llm_mlx_is_apple_silicon`)
@@ -172,8 +173,9 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `category_enabled.rolls` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
 - [ ] `category_enabled.magic_key` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
 
-## linux — 60 paths not declared
+## linux — 61 paths not declared
 
+- [ ] `script.dock_icon_with_windows` (setting; declared: macos; reason: `platform_reason.dock_icon_is_macos`)
 - [ ] `script.alt_gr_is_kana_remap` (setting; declared: windows; reason: `platform_reason.alt_gr_is_kana_remap`)
 - [ ] `hotstrings.enabled` (feature; declared: macos; reason: `platform_reason.hotstrings_master_is_macos_engine`)
 - [ ] `llm.onboarding_seen` (setting; declared: windows; reason: `platform_reason.ai_menu_bookkeeping_is_windows`)
@@ -383,6 +385,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `agent_menu.agent_disabled_apps` (hide): Each driver builds this part of the menu from its own parent, frame and child rows, because the native menu toolkits differ (Windows menus, macOS menubar tables, the Linux tray). The other drivers carry the same controls under rows of their own: this is a menu-structure difference, not a missing control.
 - [ ] `configuration_menu.permissions_assistant` (hide): Only on macOS: Windows and Linux have no per-app privacy lists to fill in. On Linux, the first start sets up keyboard access with one password prompt.
 - [ ] `configuration_menu.reading_font` (hide): The Windows and macOS trays draw their menus themselves and can use the reading font. A Linux tray menu crosses the session bus as dbusmenu, whose items carry no font, and the desktop theme draws it: there the row names the windows alone.
+- [ ] `configuration_menu.dock_icon_with_windows` (hide): Only on macOS: the Windows taskbar and the panel of a Linux desktop already show each open window by themselves.
 - [ ] `debug_menu.console` (hide): Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open.
 - [ ] `debug_tests_menu.field_check_key_accounting` (hide): Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open.
 - [ ] `debug_tests_menu.field_check_lease` (hide): Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open.
@@ -648,6 +651,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `agent_menu.agent_disabled_apps` (hide): Each driver builds this part of the menu from its own parent, frame and child rows, because the native menu toolkits differ (Windows menus, macOS menubar tables, the Linux tray). The other drivers carry the same controls under rows of their own: this is a menu-structure difference, not a missing control.
 - [ ] `configuration_menu.permissions_assistant` (hide): Only on macOS: Windows and Linux have no per-app privacy lists to fill in. On Linux, the first start sets up keyboard access with one password prompt.
 - [ ] `configuration_menu.reading_font` (hide): The Windows and macOS trays draw their menus themselves and can use the reading font. A Linux tray menu crosses the session bus as dbusmenu, whose items carry no font, and the desktop theme draws it: there the row names the windows alone.
+- [ ] `configuration_menu.dock_icon_with_windows` (hide): Only on macOS: the Windows taskbar and the panel of a Linux desktop already show each open window by themselves.
 - [ ] `debug_menu.window_spy` (hide): Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open.
 - [ ] `debug_menu.list_vars` (hide): Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open.
 - [ ] `debug_menu.key_history` (hide): Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open.

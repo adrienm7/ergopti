@@ -11,6 +11,7 @@ show_error_dialog = true
 reading_font = "default"
 reading_spacing = "default"
 confirm_quit = false
+dock_icon_with_windows = false
 
 
 

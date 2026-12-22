@@ -810,6 +810,7 @@ function M.generate(ctx, menu_mods, actions)
 					return require("updater.adapters.update_launcher").open_page(require("updater.engine").network_document_url())
 				end,
 				[require("settings.engine.keys").LEAF.CONFIRM_QUIT]           = actions.toggle_confirm_quit,
+				[require("settings.engine.keys").LEAF.DOCK_ICON_WITH_WINDOWS] = actions.toggle_dock_icon,
 			}
 			-- Each macOS privacy grant with its live status and the drag panel.
 			cfg_ctx.commands[require("settings.engine.keys").COMMAND.PERMISSIONS_ASSISTANT] = function()
@@ -818,6 +819,9 @@ function M.generate(ctx, menu_mods, actions)
 			cfg_ctx.state_getters = {
 				confirm_quit_enabled = function()
 					return require("core.lifecycle.engine.shutdown.quit_confirmation").get()
+				end,
+				dock_icon_with_windows_enabled = function()
+					return require("core.ui.engine.dock_icon").get()
 				end,
 			}
 			for key, value in pairs(ctx.state_getters or {}) do cfg_ctx.state_getters[key] = value end

@@ -1618,6 +1618,11 @@ download_progress_frame_ms = 250
 # HS: core/ui/ui/builder.lua.
 webkit_warmup_hold_ms = 5000
 
+# macOS: how often the app looks for a window still open while its Dock icon
+# shows, to remove the icon after the last one closes. No timer runs otherwise.
+# HS: core/ui/engine/dock_icon.lua.
+dock_icon_follow_ms = 1000
+
 # macOS: how often the typing metrics page is polled for its pending messages.
 # HS: metrics/ui/metrics_typing/init.lua.
 metrics_typing_poll_ms = 300

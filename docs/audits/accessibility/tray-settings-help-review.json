@@ -33,6 +33,10 @@
 			"verdict": "self_explained",
 			"why": "its values are durations"
 		},
+		"configuration_menu.dock_icon_with_windows": {
+			"verdict": "self_explained",
+			"why": "says what shows, where and when"
+		},
 		"configuration_menu.confirm_quit": {
 			"verdict": "self_explained",
 			"why": "says what is asked and when, under the « Quitting » header"
