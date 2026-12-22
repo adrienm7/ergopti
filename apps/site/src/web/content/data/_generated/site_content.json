@@ -4792,6 +4792,61 @@
 						"source": "packages/features/hotstrings-web/src/web/matcher.ts"
 					},
 					{
+						"name": "TypographyEngine",
+						"kind": "class",
+						"signature": "TypographyEngine",
+						"description": "The rules with their memory of the current text.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+					},
+					{
+						"name": "TypographyData",
+						"kind": "type",
+						"signature": "TypographyData",
+						"description": "The rule data, typography.json.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+					},
+					{
+						"name": "TypographyEdit",
+						"kind": "type",
+						"signature": "TypographyEdit",
+						"description": "One edit at the caret.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+					},
+					{
+						"name": "TypographyProfile",
+						"kind": "type",
+						"signature": "TypographyProfile",
+						"description": "The spacing and quotes of one language.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+					},
+					{
+						"name": "TypographySettings",
+						"kind": "type",
+						"signature": "TypographySettings",
+						"description": "What the user switched on (hotstrings.typography).",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings-web/src/web/typography.ts"
+					},
+					{
 						"name": "DEFAULT_UNDO_WINDOW_MS",
 						"kind": "value",
 						"signature": "DEFAULT_UNDO_WINDOW_MS",
@@ -42310,9 +42365,9 @@
 		],
 		"tests": {
 			"js_checks": 913,
-			"windows_ahk_files": 2081,
-			"macos_lua_files": 2455,
-			"linux_lua_files": 1105,
+			"windows_ahk_files": 2082,
+			"macos_lua_files": 2456,
+			"linux_lua_files": 1106,
 			"shared_lua_files": 2
 		}
 	},

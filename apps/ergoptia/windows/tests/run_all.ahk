@@ -2647,6 +2647,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_repeat_key_honours_rebuild_fence.ahk
 #Include unit/hotstrings/engine/engine/test_repeat_activation_window.ahk
 #Include unit/hotstrings/engine/engine/test_backspace_undo.ahk
+#Include unit/hotstrings/engine/typography/test_typography.ahk
 #Include unit/core/process/shell_runner/test_legacy_state_machine.ahk
 #Include unit/core/process/shell_runner/test_multiline_arg.ahk
 #Include unit/core/process/shell_runner/test_tree_owned.ahk
