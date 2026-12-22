@@ -788,7 +788,7 @@
 		},
 		{
 			"id": "ahk-reload-while-typing",
-			"ordinal": 930,
+			"ordinal": 931,
 			"name": "typing through a Windows reload loses no key and always leaves a driver (real driver, under Wine)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-while-typing.cjs"],
