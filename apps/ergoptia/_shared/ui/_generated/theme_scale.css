@@ -110,6 +110,28 @@
 	--scale-stone-title: #4d4640;
 	--scale-stone-ink: #48413b;
 	--scale-stone-deep: #45423f;
+	--scale-chart-gain: #2a78d6;
+	--scale-chart-loss: #eb6834;
+	--scale-chart-ramp-low: #e6effb;
+	--scale-chart-ramp-high: #104281;
+	--scale-chart-ramp-edge: #5f86bf;
+	--scale-chart-ramp-ink-strong: #ffffff;
+	--scale-chart-cat-1: #2a78d6;
+	--scale-chart-cat-2: #eb6834;
+	--scale-chart-cat-3: #1baf7a;
+	--scale-chart-cat-4: #eda100;
+	--scale-chart-cat-5: #e87ba4;
+	--scale-chart-cat-6: #008300;
+	--scale-mark-1: #2a78d6;
+	--scale-mark-2: #c4501f;
+	--scale-mark-3: #0b8a5c;
+	--scale-mark-4: #9a6700;
+	--scale-mark-5: #c2457a;
+	--scale-mark-6: #008300;
+	--scale-good-text: #0f5f27;
+	--scale-bad-text: #951a13;
+	--scale-cvd-bad-text: #8a3700;
+	--scale-cvd-good-text: #004a99;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -220,6 +242,28 @@
 		--scale-stone-title: #aba199;
 		--scale-stone-ink: #dcd6d2;
 		--scale-stone-deep: #4b4744;
+		--scale-chart-gain: #3987e5;
+		--scale-chart-loss: #d95926;
+		--scale-chart-ramp-low: #2a3442;
+		--scale-chart-ramp-high: #9ec5f4;
+		--scale-chart-ramp-edge: #6d8fbd;
+		--scale-chart-ramp-ink-strong: #0d1a2b;
+		--scale-chart-cat-1: #3987e5;
+		--scale-chart-cat-2: #d95926;
+		--scale-chart-cat-3: #199e70;
+		--scale-chart-cat-4: #c98500;
+		--scale-chart-cat-5: #d55181;
+		--scale-chart-cat-6: #0ca30c;
+		--scale-mark-1: #3987e5;
+		--scale-mark-2: #d95926;
+		--scale-mark-3: #199e70;
+		--scale-mark-4: #c98500;
+		--scale-mark-5: #d55181;
+		--scale-mark-6: #0ca30c;
+		--scale-good-text: #5fd37a;
+		--scale-bad-text: #ffb3ae;
+		--scale-cvd-bad-text: #ffb877;
+		--scale-cvd-good-text: #9ccaff;
 	}
 }
 
@@ -330,4 +374,26 @@
 	--scale-stone-title: #aba199;
 	--scale-stone-ink: #dcd6d2;
 	--scale-stone-deep: #4b4744;
+	--scale-chart-gain: #3987e5;
+	--scale-chart-loss: #d95926;
+	--scale-chart-ramp-low: #2a3442;
+	--scale-chart-ramp-high: #9ec5f4;
+	--scale-chart-ramp-edge: #6d8fbd;
+	--scale-chart-ramp-ink-strong: #0d1a2b;
+	--scale-chart-cat-1: #3987e5;
+	--scale-chart-cat-2: #d95926;
+	--scale-chart-cat-3: #199e70;
+	--scale-chart-cat-4: #c98500;
+	--scale-chart-cat-5: #d55181;
+	--scale-chart-cat-6: #0ca30c;
+	--scale-mark-1: #3987e5;
+	--scale-mark-2: #d95926;
+	--scale-mark-3: #199e70;
+	--scale-mark-4: #c98500;
+	--scale-mark-5: #d55181;
+	--scale-mark-6: #0ca30c;
+	--scale-good-text: #5fd37a;
+	--scale-bad-text: #ffb3ae;
+	--scale-cvd-bad-text: #ffb877;
+	--scale-cvd-good-text: #9ccaff;
 }

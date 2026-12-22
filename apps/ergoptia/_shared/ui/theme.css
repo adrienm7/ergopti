@@ -88,7 +88,6 @@
 	/* The accessible accent: 8.6:1 under white text, 7.7:1 as text on the light
 	   grey background, where the Apple blue gives 4.0:1 and 3.6:1 (WCAG 1.4.6
 	   enhanced contrast, AAA). */
-	--theme-hue-004a99: #004a99;
 	--theme-hue-0a3a6e: #0a3a6e;
 	--theme-hue-0f172a: #0f172a;
 	--theme-hue-12121e: #12121e;
@@ -219,50 +218,18 @@
    white, so each mark also prints its name or has its table (the relief
    rule). */
 :root {
-	--theme-chart-gain: #2a78d6;
-	--theme-chart-loss: #eb6834;
-	--theme-chart-ramp-low: #e6effb;
-	--theme-chart-ramp-high: #104281;
-	--theme-chart-ramp-edge: #5f86bf;
-	--theme-chart-ramp-ink-strong: #ffffff;
-	--theme-chart-cat-1: #2a78d6;
-	--theme-chart-cat-2: #eb6834;
-	--theme-chart-cat-3: #1baf7a;
-	--theme-chart-cat-4: #eda100;
-	--theme-chart-cat-5: #e87ba4;
-	--theme-chart-cat-6: #008300;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-chart-gain: #3987e5;
-		--theme-chart-loss: #d95926;
-		--theme-chart-ramp-low: #2a3442;
-		--theme-chart-ramp-high: #9ec5f4;
-		--theme-chart-ramp-edge: #6d8fbd;
-		--theme-chart-ramp-ink-strong: #0d1a2b;
-		--theme-chart-cat-1: #3987e5;
-		--theme-chart-cat-2: #d95926;
-		--theme-chart-cat-3: #199e70;
-		--theme-chart-cat-4: #c98500;
-		--theme-chart-cat-5: #d55181;
-		--theme-chart-cat-6: #0ca30c;
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-chart-gain: #3987e5;
-	--theme-chart-loss: #d95926;
-	--theme-chart-ramp-low: #2a3442;
-	--theme-chart-ramp-high: #9ec5f4;
-	--theme-chart-ramp-edge: #6d8fbd;
-	--theme-chart-ramp-ink-strong: #0d1a2b;
-	--theme-chart-cat-1: #3987e5;
-	--theme-chart-cat-2: #d95926;
-	--theme-chart-cat-3: #199e70;
-	--theme-chart-cat-4: #c98500;
-	--theme-chart-cat-5: #d55181;
-	--theme-chart-cat-6: #0ca30c;
+	--theme-chart-gain: var(--scale-chart-gain);
+	--theme-chart-loss: var(--scale-chart-loss);
+	--theme-chart-ramp-low: var(--scale-chart-ramp-low);
+	--theme-chart-ramp-high: var(--scale-chart-ramp-high);
+	--theme-chart-ramp-edge: var(--scale-chart-ramp-edge);
+	--theme-chart-ramp-ink-strong: var(--scale-chart-ramp-ink-strong);
+	--theme-chart-cat-1: var(--scale-chart-cat-1);
+	--theme-chart-cat-2: var(--scale-chart-cat-2);
+	--theme-chart-cat-3: var(--scale-chart-cat-3);
+	--theme-chart-cat-4: var(--scale-chart-cat-4);
+	--theme-chart-cat-5: var(--scale-chart-cat-5);
+	--theme-chart-cat-6: var(--scale-chart-cat-6);
 }
 
 /* The Ergopti Studio mark's own colours (the site image logo/studio.svg), the same
@@ -278,32 +245,12 @@
    in light so each holds 3:1 on the surfaces (3.9:1 at worst on
    --theme-surface-2, 3.5:1 on the dark one); high contrast draws them white. */
 :root {
-	--theme-mark-1: #2a78d6;
-	--theme-mark-2: #c4501f;
-	--theme-mark-3: #0b8a5c;
-	--theme-mark-4: #9a6700;
-	--theme-mark-5: #c2457a;
-	--theme-mark-6: #008300;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-mark-1: #3987e5;
-		--theme-mark-2: #d95926;
-		--theme-mark-3: #199e70;
-		--theme-mark-4: #c98500;
-		--theme-mark-5: #d55181;
-		--theme-mark-6: #0ca30c;
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-mark-1: #3987e5;
-	--theme-mark-2: #d95926;
-	--theme-mark-3: #199e70;
-	--theme-mark-4: #c98500;
-	--theme-mark-5: #d55181;
-	--theme-mark-6: #0ca30c;
+	--theme-mark-1: var(--scale-mark-1);
+	--theme-mark-2: var(--scale-mark-2);
+	--theme-mark-3: var(--scale-mark-3);
+	--theme-mark-4: var(--scale-mark-4);
+	--theme-mark-5: var(--scale-mark-5);
+	--theme-mark-6: var(--scale-mark-6);
 }
 
 :root[data-a11y-contrast='high'] {
@@ -346,20 +293,8 @@
    reach it on the light and dark surfaces. A status also says itself in words
    or with a mark, never by its colour alone (WCAG 1.4.1). */
 :root {
-	--theme-good-text: #0f5f27;
-	--theme-bad-text: #951a13;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root:not([data-theme='light']) {
-		--theme-good-text: #5fd37a;
-		--theme-bad-text: #ffb3ae;
-	}
-}
-
-:root[data-theme='dark'] {
-	--theme-good-text: #5fd37a;
-	--theme-bad-text: #ffb3ae;
+	--theme-good-text: var(--scale-good-text);
+	--theme-bad-text: var(--scale-bad-text);
 }
 
 /* The colour-blind setting of the site (a11y_prefs.js): green and red merge
@@ -367,20 +302,8 @@
    5.5:1 on white, 5.7:1 and 6.8:1 on the dark surface (#2c2c2e). The charts'
    own palettes were already chosen for colour-blind readers. */
 :root[data-a11y-colors='cvd'] {
-	--theme-good-text: var(--theme-hue-004a99);
-	--theme-bad-text: #8a3700;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root[data-a11y-colors='cvd']:not([data-theme='light']) {
-		--theme-good-text: #9ccaff;
-		--theme-bad-text: #ffb877;
-	}
-}
-
-:root[data-a11y-colors='cvd'][data-theme='dark'] {
-	--theme-good-text: #9ccaff;
-	--theme-bad-text: #ffb877;
+	--theme-good-text: var(--scale-cvd-good-text);
+	--theme-bad-text: var(--scale-cvd-bad-text);
 }
 
 /* Windows high contrast (forced colours) drops background colours, which
@@ -661,4 +584,10 @@
 	--theme-good-text: #30d158;
 	--theme-bad-text: #ff6961;
 	color-scheme: dark;
+}
+
+/* The colour-blind pair on those black surfaces: 12:1 for both. */
+:root[data-a11y-contrast='high'][data-a11y-colors='cvd'] {
+	--theme-good-text: #9ccaff;
+	--theme-bad-text: #ffb877;
 }
