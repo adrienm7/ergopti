@@ -73,9 +73,7 @@ _KL_Transfer_Decrypt(Source, Start, Destination, PasswordHex) {
 ; Runs AES-256-CBC over a file from Start to its end. Each slice starts from the
 ; last ciphertext block of the one before; only the last one is padded.
 _KL_Transfer_Cipher(Source, Start, Target, Derived, Encrypt) {
-	Handle := FileOpen(Source, "r")
-	if !IsObject(Handle)
-		throw OSError(A_LastError, -1, "cannot open '" . Source . "'")
+	Handle := KL_TransferFiles_Open(Source)
 	try {
 		Handle.Pos := Start
 		Left := Handle.Length - Start, Iv := Derived[2], Slice := Buffer(KL_TRANSFER_SLICE_BYTES)
@@ -203,7 +201,7 @@ _KL_Transfer_ExportIn(MetricsDir, Path, Work) {
 		} finally Target.Close()
 		KL_TransferFiles_Publish(Stage, Path)
 	} catch as Err {
-		try FileDelete(Stage)
+		KL_TransferFiles_Discard(Stage)
 		throw Err
 	}
 	LoggerSuccess("Keystats", "Statistics of {1} computer(s) exported.", Devices.Length)

@@ -128,7 +128,7 @@ KL_Backup_Now(MetricsDir, ConfigDir) {
 				KL_TransferFiles_Copy(Entry[1], Target . ".part", Entry[3])
 				KL_TransferFiles_Publish(Target . ".part", Target)
 			} catch as Err {
-				try FileDelete(Target . ".part")
+				KL_TransferFiles_Discard(Target . ".part")
 				throw Err
 			}
 			Copied.Push(Current)
