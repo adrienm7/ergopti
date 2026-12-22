@@ -67,9 +67,8 @@ HSP_BuildCatalogue(RegistryByGroup, DisabledGroups) {
 		if DisabledGroups.Has(Group)
 			continue
 		for Spec in Specs {
-			if Spec.HasOwnProp("Action") && Spec.Action != ""
-				continue
-			if Spec.HasOwnProp("Template") && IsObject(Spec.Template)
+			; The names _HSE_WithPreviewOutput gives an action and a template entry.
+			if Spec.HasOwnProp("EntryAction") || Spec.HasOwnProp("EntryTemplate")
 				continue
 			Category := Spec.HasOwnProp("Category") ? Spec.Category : Group
 			Section := Spec.HasOwnProp("Section") ? Spec.Section : ""
