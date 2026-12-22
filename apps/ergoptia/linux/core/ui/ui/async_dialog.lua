@@ -26,9 +26,6 @@ local WindowTitles = require("core.ui.engine.window_titles")
 
 local LOG = "core.ui.ui.async_dialog"
 
--- How long a dialog may stay open, as text_prompt.lua: a day.
-local TIMEOUT_MS = 24 * 60 * 60 * 1000
-
 --- Opens one dialog.
 --- @param title string Already-translated window title, for the log too.
 --- @param words table The host's arguments after its title.
@@ -38,7 +35,7 @@ local function open(title, words, on_result)
 	local interpreter, host = NativeDialog.argv()
 	local args = { host, "--title=" .. WindowTitles.compose(title) }
 	for _, word in ipairs(words) do args[#args + 1] = word end
-	local handle, refusal = Shell.run_async(interpreter, args, { timeout_ms = TIMEOUT_MS }, function(result)
+	local handle, refusal = Shell.run_async(interpreter, args, { timeout_ms = NativeDialog.UNATTENDED_DIALOG_TIMEOUT_MS }, function(result)
 		if result.ok ~= true and result.code ~= NativeDialog.EXIT_CANCELLED then
 			Logger.error(LOG, "The dialog '%s' failed: %s.", tostring(title), tostring(result.error))
 		end
