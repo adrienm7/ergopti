@@ -9,6 +9,9 @@
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.onboarding.install_fixture")
+-- The launcher environment reads this stateless generated module; loading it
+-- before the first snapshot keeps it out of the "residue" the fixtures must not leave.
+require("core.text.engine.identifiers")
 
 local function snapshot()
 	local result = {}
