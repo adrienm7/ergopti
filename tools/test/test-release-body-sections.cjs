@@ -397,6 +397,11 @@ function buildCiBody(
 				.join('\n');
 			continue;
 		}
+		// The minimum system comes from the real generator the step runs.
+		if (/^minimum_system="\$\(node \S+\/release-minimum-system\.cjs line\)"$/.test(trimmed)) {
+			env.minimum_system = require('../build/release-minimum-system.cjs').line();
+			continue;
+		}
 		// The cask token comes from the real generator the step runs.
 		if (trimmed === 'cask="$(node tools/build/homebrew-cask.cjs --token "$CHANNEL")"') {
 			env.cask = require(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs')).tokenForChannel(

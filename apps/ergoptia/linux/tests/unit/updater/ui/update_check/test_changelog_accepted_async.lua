@@ -16,6 +16,7 @@ local function scenario(body)
   local real_manager = require("updater.engine.manager")
   local manager = {
    CHANNELS = real_manager.CHANNELS, release_record = real_manager.release_record,
+   system_refusal = function() return nil end, webkit_version = function() return nil end,
    get_channel = function() return "main" end, installation_kind = function() return "standalone" end,
    download_release = function(record, done, current)
     assert(type(current) == "function" and current() == true)

@@ -17,6 +17,10 @@
 			"task": "Change an updater default (check interval, budgets)",
 			"path": "catalog/common/defaults.json"
 		},
+		{
+			"task": "Raise the oldest system a release runs on",
+			"path": "catalog/common/minimum_system.json"
+		},
 		{ "task": "Change how release versions are ordered", "path": "src/common/data/version.js" },
 		{ "task": "Change the shared release parsing and install engine", "path": "src/common/engine" }
 	]

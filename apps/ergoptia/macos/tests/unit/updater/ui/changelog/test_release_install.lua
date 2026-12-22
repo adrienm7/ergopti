@@ -13,12 +13,14 @@
 
 local helpers = require("tests.helpers")
 local with_changelog = require("tests.support.changelog_fixture").with_changelog
+local MinimumSystem = require("updater.engine.minimum_system")
 
 local LIST_BODY = '[{"tag_name":"v0.0.0-dev.139"}]'
 
 --- The decoded GitHub API list the stubbed decoder returns.
 local function releases()
 	return {
+		{ tag_name = "v0.0.0-dev.142", prerelease = true, assets = {}, body = "Minimum system: macOS 12.3" },
 		{ tag_name = "v0.0.0-dev.141", prerelease = true, assets = {} },
 		{ tag_name = "v0.0.0-dev.140", prerelease = true, assets = {} },
 		{ tag_name = "v0.0.0-dev.139", prerelease = true, assets = {} },
@@ -37,6 +39,8 @@ local function owners(opts)
 		updater = {
 			is_local_source = function() return opts.source == true end,
 			current_version = function() return opts.source and "local" or "0.0.0-dev.140" end,
+			system_version = function() return "11.7.10" end,
+			system_refusal = function(notes) return MinimumSystem.refusal(notes, MinimumSystem.MACOS, "11.7.10") end,
 		},
 		backup = {
 			owner = function()
@@ -349,6 +353,17 @@ helpers.describe("Changelog one-click release install (macOS)", function()
 			post({ action = "install_release", tag = "v0.0.0-dev.99", channel = "dev" })
 			helpers.assert_eq(#events, 0)
 			helpers.assert_true(last_install_message(state):find("install_error_unknown_release", 1, true) ~= nil)
+		end)
+	end)
+
+	-- Without the check a Mac below the floor installed an app macOS refuses to open
+	helpers.it("refuses a release this Mac cannot run, without a backup (minimum-system)", function()
+		with_changelog(function(changelog, state, post)
+			local deps, events = owners()
+			open_listed(changelog, state, post, deps)
+			post({ action = "install_release", tag = "v0.0.0-dev.142", channel = "dev" })
+			helpers.assert_eq(#events, 0)
+			helpers.assert_true(last_install_message(state):find("install_error_system", 1, true) ~= nil)
 		end)
 	end)
 

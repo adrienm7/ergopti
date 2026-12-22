@@ -370,10 +370,11 @@ runs:
         # A dev build must stay a prerelease: GitHub makes every other
         # published release the latest one, and the Windows and Linux stable
         # updaters install /releases/latest.
-        flags=()
-        if [ -n "${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}" ]; then
-            flags+=("--notes" "$ERGOPTI_NATIVE_QUALIFICATION_NOTE")
-        fi
+        # The minimum system stands in the notes from the first second the
+        # release is public: an app that checks before the full body is written
+        # must not offer it to a computer it does not run on.
+        minimum_system=$(node tools/build/release-minimum-system.cjs line)
+        flags=("--notes" "$minimum_system"$'\n\n'"${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}")
         case "$PRERELEASE" in
             true) flags+=("--prerelease") ;;
             false) ;;
@@ -456,10 +457,11 @@ runs:
 
         git -C "$worktree" config user.name "github-actions[bot]"
         git -C "$worktree" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        # The appcast names no channel, so the release's own file is every
-        # target feed, byte for byte.
+        # The appcast names no channel, so the release's own item opens every
+        # target feed. A feed also keeps the newest earlier item of each lower
+        # minimum system, for the Macs the new release no longer runs on.
         for target in "${targets[@]}"; do
-            cp "$feed" "$worktree/$target"
+            node tools/build/release-minimum-system.cjs merge "$feed" "$worktree/$target" "$worktree/$target"
             git -C "$worktree" add -- "$target"
         done
         if ! git -C "$worktree" diff --cached --quiet; then
@@ -479,7 +481,7 @@ runs:
                 --retry 12 --retry-delay 5 --retry-max-time 90 --retry-all-errors \
                 "$published" \
                 > "$RUNNER_TEMP/published-appcast.xml"
-            cmp --silent "$feed" "$RUNNER_TEMP/published-appcast.xml"
+            cmp --silent "$worktree/$target" "$RUNNER_TEMP/published-appcast.xml"
             echo "Published and verified $published"
         done
 
@@ -582,6 +584,9 @@ runs:
         esac
         body_file="$(mktemp)"
         cask="$(node tools/build/homebrew-cask.cjs --token "$CHANNEL")"
+        # Read by the installed apps before they offer this release; its form is
+        # fixed (_shared/updater/data/minimum_system.json).
+        minimum_system="$(node tools/build/release-minimum-system.cjs line)"
         # The downloads come first and the changelog last, folded. A "skip to
         # downloads" link could not work: the releases list page truncates long
         # notes (the anchor after the changelog was not there), and from the
@@ -591,6 +596,8 @@ runs:
         <!-- ergopti:section=intro -->
 
         ## Ergopti $VERSION
+
+        $minimum_system
 
         EOF
         # A fast prerelease says what it skipped before anything else.

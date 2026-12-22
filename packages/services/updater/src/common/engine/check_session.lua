@@ -134,6 +134,8 @@ function M.new(opts)
 			current = answer.current,
 			latest  = answer.latest,
 			others  = answer.others or {},
+			-- A newer release this system cannot run, and what it needs
+			withheld = answer.withheld,
 		}
 		-- An offer read from the Atom feed: the page shows no Update button for it
 		if answer.state == "available" and answer.check_only == true then page.check_only = true end

@@ -143,6 +143,9 @@ function copyManagedPublicationSources(work) {
 	}
 }
 
+// All a full release's first notes hold: the full body is written later.
+const MINIMUM_SYSTEM_LINE = require('../build/release-minimum-system.cjs').line();
+
 const failures = [];
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-release-reruns-'));
 // Also on a thrown setup error, which ends the process before the report.
@@ -276,6 +279,9 @@ function repository(name, branch) {
 		repoPaths.rel('updater', 'data/defaults.json'),
 		repoPaths.rel('updater', 'data/channels.json'),
 		repoPaths.rel('updater', 'data/version.js'),
+		// The notes and the feed state the release's minimum system.
+		repoPaths.rel('tools.build', 'release-minimum-system.cjs'),
+		repoPaths.rel('updater', 'data/minimum_system.json'),
 		repoPaths.rel('lab.ui', 'update_channels.js'),
 		// The preflight names the promotional film through the site's resolver.
 		repoPaths.rel('tools.ci', 'release-media.cjs'),
@@ -1389,7 +1395,9 @@ function preflight(
 		repoPaths.rel('updater', 'data/asset_signing.json'),
 		repoPaths.rel('lab.ui', 'update_channels.js'),
 		repoPaths.rel('updater', 'data/defaults.json'),
-		repoPaths.rel('updater', 'data/channels.json')
+		repoPaths.rel('updater', 'data/channels.json'),
+		repoPaths.rel('tools.build', 'release-minimum-system.cjs'),
+		repoPaths.rel('updater', 'data/minimum_system.json')
 	]) {
 		const target = path.join(cwd, relative);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -1841,8 +1849,9 @@ check(
 	() => {
 		const result = createRelease('true');
 		assert.equal(result.status, 0, result.stdout + result.stderr);
-		assert.ok(
-			!result.args.includes('--notes'),
+		assert.equal(
+			parseCreate(result.args).options.notes,
+			MINIMUM_SYSTEM_LINE,
 			'Full execution cannot borrow fast prerelease notes.'
 		);
 	}
@@ -1856,8 +1865,9 @@ check(
 	() => {
 		const result = createRelease('true', { fastPrerelease: 'true' });
 		assert.equal(result.status, 0, result.stdout + result.stderr);
-		assert.ok(
-			!result.args.includes('--notes'),
+		assert.equal(
+			parseCreate(result.args).options.notes,
+			MINIMUM_SYSTEM_LINE,
 			'Retired fast flags cannot add unqualified bypass notes.'
 		);
 		assert.equal(
@@ -1873,8 +1883,9 @@ check(
 		for (const fastPrerelease of ['', 'TRUE', '1', 'true']) {
 			const valid = createRelease('true', { fastPrerelease });
 			assert.equal(valid.status, 0, valid.stdout + valid.stderr);
-			assert.ok(
-				!valid.args.includes('--notes'),
+			assert.equal(
+				parseCreate(valid.args).options.notes,
+				MINIMUM_SYSTEM_LINE,
 				'Every legacy flag retains full release semantics.'
 			);
 			const refused = createRelease('true', {
@@ -2113,6 +2124,7 @@ check(
 			draft: true,
 			target: head,
 			title: 'Ergopti v0.0.0-dev.30',
+			notes: MINIMUM_SYSTEM_LINE,
 			prerelease: true
 		});
 		assert.deepEqual(
@@ -2131,7 +2143,8 @@ check('a stable release is not a prerelease', () => {
 		repo: REPOSITORY,
 		draft: true,
 		target: head,
-		title: 'Ergopti v0.0.0-dev.30'
+		title: 'Ergopti v0.0.0-dev.30',
+		notes: MINIMUM_SYSTEM_LINE
 	});
 });
 
@@ -2297,6 +2310,25 @@ check('a resumed stable release behind a newer prerelease replaces only the main
 	assert.equal(result.onOrigin, '<appcast>v1.0.11-dev.181</appcast>');
 });
 
+// Without the kept item, raising the macOS floor would leave the Macs below it
+// a feed holding nothing they can install (minimum-system, 2026-12-22).
+check('a release that raises the minimum system keeps the item older systems run', () => {
+	const appcast = (...items) =>
+		`<channel>\n${items
+			.map(
+				([version, minimum]) =>
+					`<item>${version}<sparkle:minimumSystemVersion>${minimum}</sparkle:minimumSystemVersion></item>\n`
+			)
+			.join('')}</channel>`;
+	pushTag('v1.0.11-dev.182', head);
+	const first = publishFeed(appcast(['182', '11.0']), { tag: 'v1.0.11-dev.182' });
+	assert.equal(first.status, 0, first.stdout + first.stderr);
+	pushTag('v1.0.11-dev.183', head);
+	const raised = publishFeed(appcast(['183', '12.3']), { tag: 'v1.0.11-dev.183' });
+	assert.equal(raised.status, 0, raised.stdout + raised.stderr);
+	assert.equal(raised.onOrigin, appcast(['183', '12.3'], ['182', '11.0']));
+});
+
 // The preflight cases below read the dev series of this origin: these feed
 // tags would be newer than every tag they plan.
 for (const tag of [
@@ -2304,7 +2336,9 @@ for (const tag of [
 	'v1.0.10-dev.179',
 	'v1.0.10',
 	'v1.0.10-dev.180',
-	'v1.0.11-dev.181'
+	'v1.0.11-dev.181',
+	'v1.0.11-dev.182',
+	'v1.0.11-dev.183'
 ]) {
 	git(runner, 'push', '--quiet', 'origin', `:refs/tags/${tag}`);
 	git(runner, 'tag', '-d', tag);

@@ -47,6 +47,7 @@ local RepositoryUrl = require("updater.engine.repository_url")
 local Parser = require("updater.engine.release_parser")
 local ReleaseInstall = require("updater.engine.release_install")
 local VersionOrder = require("updater.engine.version_core")
+local MinimumSystem = require("updater.engine.minimum_system")
 local NetworkFailure = require("core.network.engine.failure")
 local Paths = require("core.fs.engine.paths")
 local FileSystem = require("core.fs.adapters.file_system")
@@ -405,7 +406,7 @@ local function restorable_backup()
 end
 
 --- What this build can install, for the page's buttons and restore banner.
---- @return table context { installed, blocked_key, backup }
+--- @return table context { installed, blocked_key, backup, pending, system }
 function M._install_context()
 	local manager = updater()
 	local blocked = install_blocked(manager)
@@ -415,6 +416,7 @@ function M._install_context()
 		backup = restorable_backup(),
 		-- An installed release whose daemon restart was refused, for a window opened later.
 		pending = _install_session and _install_session.pending() or nil,
+		system = { name = MinimumSystem.WEBKITGTK, version = manager and manager.webkit_version() or "" },
 	}
 end
 
@@ -443,9 +445,11 @@ local function find_feed_release(manager, tag, channel)
 	if not list then return nil, ReleaseInstall.REASON.unknown_release end
 	local chunks, tags = Parser.split_releases_array(list), {}
 	for index, chunk in ipairs(chunks) do tags[index] = Parser.parse_tag(chunk) end
-	local best = registry.pick_latest(tags, channel)
-	local newest = best and tags[best] or nil
 	local wanted = VersionOrder.normalize_tag(tag)
+	local best = registry.pick_latest_with(tags, channel, function(index)
+		return manager.system_refusal(chunks[index]) == nil
+	end)
+	local newest = best and tags[best] or nil
 	if not newest or VersionOrder.normalize_tag(newest) ~= wanted
 		or not registry.should_offer(newest, manager.current_version(), channel, manager.installed_channel()) then
 		for _, listed in ipairs(tags) do
@@ -474,7 +478,10 @@ local function find_release(tag, channel)
 	end
 	local wanted = VersionOrder.normalize_tag(tag)
 	for _, chunk in ipairs(Parser.split_releases_array(_last_list.body)) do
-		if VersionOrder.normalize_tag(Parser.parse_tag(chunk)) == wanted then return chunk, nil end
+		if VersionOrder.normalize_tag(Parser.parse_tag(chunk)) == wanted then
+			if manager.system_refusal(chunk) then return nil, ReleaseInstall.REASON.system end
+			return chunk, nil
+		end
 	end
 	return nil, ReleaseInstall.REASON.unknown_release
 end

@@ -59,7 +59,8 @@ local function with_owner(run)
 		package.loaded["core.fs.adapters.json_codec"] = { encode = Json.encode, decode = Json.decode }
 		-- Every fixture release stands for one carrying the macOS archive
 		package.loaded["updater.engine"] = { channels = function() return registry end, GH_OWNER = "adrienm7", GH_REPO = "ergopti",
-			release_carries_platform = function() return true end }
+			release_carries_platform = function() return true end,
+			system_refusal = function() return nil end }
 		package.loaded["updater.adapters.update_launcher"] = {}
 		package.loaded["core.ui.engine.notifications"] = {}
 		package.loaded["core.i18n.engine.i18n"] = {}

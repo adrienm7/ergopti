@@ -163,7 +163,8 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 		_Updater_ScheduleMenuRebuildForRequest(Request)
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
-		UpdateCheck_ShowResult(Request, Map("state", "no_release", "current", Current, "others", Others))
+		UpdateCheck_ShowResult(Request, Map("state", "no_release", "current", Current, "others", Others,
+			"withheld", _Updater_RequestWithheld(Request)))
 		return
 	}
 	Latest := Updater_ParseTagName(Json)
@@ -184,7 +185,7 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
 		UpdateCheck_ShowResult(Request, Map("state", "up_to_date", "current", Current,
-			"latest", Latest, "others", Others))
+			"latest", Latest, "others", Others, "withheld", _Updater_RequestWithheld(Request)))
 		return
 	}
 
@@ -203,7 +204,8 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 		if !_Updater_RequestMayPublish(Request)
 			return UpdateCheck_Abandon(Request)
 		UpdateCheck_ShowResult(Request, Map("state", "available", "current", Current, "latest", Latest,
-			"others", Others, "release", Release, "check_only", true))
+			"others", Others, "release", Release, "check_only", true,
+			"withheld", _Updater_RequestWithheld(Request)))
 		return
 	}
 	if !_Updater_PublishOneClickRelease(Release, Request)

@@ -179,7 +179,7 @@ dark = [0.83, 0.75]
 
 # A filled control (the primary button) keeps one look in both appearances:
 # white on the deep accent. The maintainer rejected a dark variant of dark
-# text on a pale accent (tools/test/test-report-button-contrast.cjs).
+# text on a pale accent (test-report-button-contrast.cjs).
 [[role]]
 name = "accent-fill"
 family = "accent"

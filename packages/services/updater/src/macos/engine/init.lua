@@ -23,6 +23,7 @@ local JsonCodec  = require("core.fs.adapters.json_codec")
 local Channels   = require("updater.engine.channels")
 local Archives   = require("updater.engine.release_assets")
 local Parser     = require("updater.engine.release_parser")
+local MinimumSystem = require("updater.engine.minimum_system")
 local VersionLabel = require("updater.engine.version_label")
 local Snapshot   = require("diagnostics.engine.snapshot")
 local DevSource  = require("core.lifecycle.engine.dev_source")
@@ -131,6 +132,24 @@ function M.release_carries_platform(chunk)
 		if Parser.parse_asset_url(chunk, name) ~= "" then return true end
 	end
 	return false
+end
+
+--- The running macOS version, or nil when the host does not tell it.
+--- @return string|nil version E.g. "12.3.1".
+function M.system_version()
+	local ok, version = pcall(hs.host.operatingSystemVersion)
+	if not ok or type(version) ~= "table" or type(version.major) ~= "number" then
+		Logger.warn(LOG, "The macOS version is unreadable: no release is withheld for its minimum system.")
+		return nil
+	end
+	return string.format("%d.%d.%d", version.major, version.minor or 0, version.patch or 0)
+end
+
+--- Why this Mac cannot run a release, from the minimum system its notes state.
+--- @param notes any The release's notes.
+--- @return table|nil refusal updater.engine.minimum_system refusal(), or nil.
+function M.system_refusal(notes)
+	return MinimumSystem.refusal(notes, MinimumSystem.MACOS, M.system_version())
 end
 
 --- Returns the channel of the running build: the registry channel that owns

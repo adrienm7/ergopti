@@ -352,14 +352,16 @@ function loadPublicationProducer(filename, filesystem) {
 					throw new Error('Native publication tools are forbidden by the contract fixture');
 				}
 			};
-		// The shared identifiers name the release host; they read no fixture file.
+		// The shared identifiers name the release host and the declared floors the
+		// minimum macOS; they read no fixture file.
 		if (
 			[
 				'node:path',
 				'node:crypto',
 				'../lib/paths.cjs',
 				'../lib/identifiers.cjs',
-				'../lib/owned-descriptor-read.cjs'
+				'../lib/owned-descriptor-read.cjs',
+				'./release-minimum-system.cjs'
 			].includes(name)
 		)
 			return resolve(name);

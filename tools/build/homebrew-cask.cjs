@@ -133,7 +133,7 @@ const ZAP_FOLDERS = [
 	])
 ].map((relative) => `~/${relative}`);
 
-// Oldest macOS the bundle declares (LSMinimumSystemVersion 11.0)
+// Oldest macOS the bundle declares (minimum_system.json, pinned by test-minimum-system.cjs)
 const MINIMUM_MACOS = ':big_sur';
 
 /**

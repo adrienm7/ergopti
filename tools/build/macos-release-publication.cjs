@@ -15,6 +15,7 @@ const { resolveArchives } = require('./macos-release-archives.cjs');
 const { shared } = require('../lib/paths.cjs');
 const { hosts } = require('../lib/identifiers.cjs');
 const { readOwnedDescriptor } = require('../lib/owned-descriptor-read.cjs');
+const { minimumOf } = require('./release-minimum-system.cjs');
 
 const RECEIPT = 'macos-publication.json';
 const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -331,6 +332,7 @@ function generateAppcast(env, options = {}) {
       <pubDate>${escape(published)}</pubDate>
       <sparkle:version>${escape(env.ERGOPTI_BUILD)}</sparkle:version>
       <sparkle:shortVersionString>${escape(env.ERGOPTI_VERSION)}</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>${escape(minimumOf('macos'))}</sparkle:minimumSystemVersion>
       <enclosure
         url="${escape(url)}"
         ${selected.fragment}

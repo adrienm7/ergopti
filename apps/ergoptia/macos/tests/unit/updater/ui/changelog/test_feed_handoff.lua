@@ -32,7 +32,8 @@ local function feed()
 	for index, tag in ipairs(FEED_TAGS) do
 		entries[#entries + 1] = string.format('<entry><updated>2026-10-%02dT10:00:00Z</updated>'
 			.. '<link rel="alternate" type="text/html" href="https://github.com/adrienm7/ergopti/releases/tag/%s"/>'
-			.. '<title>%s</title></entry>', 20 - index, tag, tag)
+			.. '<title>%s</title><content type="html">&lt;p&gt;Minimum system: macOS %s&lt;/p&gt;</content></entry>',
+			20 - index, tag, tag, index <= 2 and "12.3" or "11.0")
 	end
 	return '<?xml version="1.0" encoding="UTF-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n'
 		.. table.concat(entries, "\n") .. "\n</feed>\n"
@@ -40,7 +41,7 @@ end
 
 --- Stubbed owners around the real hand-off module; its launcher records every
 --- Sparkle check it is asked for.
---- @param opts table { current, sent = false }
+--- @param opts table { current, sent = false, refusal(notes) }
 --- @return table deps, table checks
 local function owners(opts)
 	opts = opts or {}
@@ -60,6 +61,8 @@ local function owners(opts)
 		updater = {
 			is_local_source = function() return false end,
 			current_version = function() return opts.current or "1.4.1-dev.140" end,
+			system_version = function() return "11.7.10" end,
+			system_refusal = function(notes) return opts.refusal and opts.refusal(notes) or nil end,
 			installed_channel = function() return "dev" end,
 		},
 		backup = { owner = function() return { latest = function() return nil end } end },
@@ -137,6 +140,22 @@ helpers.describe("Versions window feed-only hand-off to Sparkle (macOS)", functi
 					tag .. " keeps the existing warning: " .. message)
 			end
 			helpers.assert_eq(#checks, 0, "Sparkle installs its newest release only: it is never asked")
+		end)
+	end)
+
+	-- Sparkle skips an appcast item this Mac cannot run, so the row it would
+	-- install is the newest one it can (minimum-system)
+	helpers.it("hands over the newest release this Mac can run", function()
+		with_changelog(function(changelog, state, post)
+			local MinimumSystem = require("updater.engine.minimum_system")
+			local deps, checks = owners({ current = "1.4.1-dev.139", refusal = function(notes)
+				return MinimumSystem.refusal(notes, MinimumSystem.MACOS, "11.7.10")
+			end })
+			open_on_feed(changelog, state, post, deps)
+			post({ action = "install_through_updater", tag = "v1.4.1-dev.142", channel = "dev" })
+			helpers.assert_eq(#checks, 0, "this Mac cannot run it")
+			post({ action = "install_through_updater", tag = "v1.4.1-dev.141", channel = "dev" })
+			helpers.assert_eq(table.concat(checks, ","), "dev")
 		end)
 	end)
 

@@ -71,6 +71,8 @@ local UpdateChannels = require("updater.engine.channels")
 local DocumentCsp = require("core.ui.engine.webview.document_csp")
 local ReleaseInstall = require("updater.engine.release_install")
 local VersionOrder = require("updater.engine.version_core")
+local MinimumSystem = require("updater.engine.minimum_system")
+local ReleaseParser = require("updater.engine.release_parser")
 local NetworkFailure = require("core.network.engine.failure")
 
 local LOG = "changelog_window"
@@ -410,7 +412,8 @@ end
 
 --- The release tags of an Atom feed, newest first, read by the shared feed
 --- reader of the update checks. A feed it cannot read lists none, so nothing
---- can be handed to the updater from it.
+--- can be handed to the updater from it; a release this Mac cannot run is left
+--- out, as Sparkle leaves it out of the appcast.
 --- @param body string Feed document text.
 --- @param sources table Release sources (owner, repo).
 --- @return table tags
@@ -421,8 +424,11 @@ local function feed_tags(body, sources)
 		Logger.warn(LOG, "The release feed names no tag the updater could install: %s.", tostring(reason))
 		return tags
 	end
-	-- The reader writes only tags of [A-Za-z0-9._+-], so no JSON escape occurs.
-	for tag in list:gmatch('"tag_name":"([^"]+)"') do tags[#tags + 1] = tag end
+	for _, chunk in ipairs(ReleaseParser.split_releases_array(list)) do
+		if not deps().updater.system_refusal(ReleaseParser.parse_notes(chunk)) then
+			tags[#tags + 1] = ReleaseParser.parse_tag(chunk)
+		end
+	end
 	return tags
 end
 
@@ -547,6 +553,7 @@ local function find_release(tag)
 	local wanted = VersionOrder.normalize_tag(tag)
 	for _, release in ipairs(_last_list.releases) do
 		if type(release) == "table" and VersionOrder.normalize_tag(release.tag_name) == wanted then
+			if deps().updater.system_refusal(release.body) then return nil, ReleaseInstall.REASON.system end
 			return release, nil
 		end
 	end
@@ -741,9 +748,11 @@ local function install_seed()
 		local backup = restorable_backup()
 		local pending = _install_session and _install_session.pending() or nil
 		return string.format("window.__installed_version=%s;window.__install_blocked_key=%s;"
-			.. "window.__restorable_backup=%s;window.__install_pending=%s;window.__feed_install_handoff=true;",
+			.. "window.__restorable_backup=%s;window.__install_pending=%s;window.__feed_install_handoff=true;"
+			.. "window.__running_system=%s;",
 			js_str(deps().updater.current_version()), js_str(blocked or ""),
-			backup and js_value(backup) or "null", pending and js_value(pending) or "null")
+			backup and js_value(backup) or "null", pending and js_value(pending) or "null",
+			js_value({ name = MinimumSystem.MACOS, version = deps().updater.system_version() or "" }))
 	end)
 	if not ok then
 		Logger.error(LOG, "The Versions page gets no install buttons: %s.", tostring(seed))

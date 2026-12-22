@@ -125,6 +125,8 @@ GH_REPO="${GH_REPO:-${UPDATER_REPOSITORY#*/}}"
 # Linux packages.
 APP_COPYRIGHT="$(node "$REPO_ROOT/tools/lib/app-metadata.cjs" field copyright)"
 APP_CATEGORY="$(node "$REPO_ROOT/tools/lib/app-metadata.cjs" field macos-category)"
+# The oldest macOS this build runs on, as its release notes and appcast state it.
+MINIMUM_MACOS="$(node "$REPO_ROOT/tools/build/release-minimum-system.cjs" macos)"
 
 # The outer app prohibits duplicate instances. Give the embedded GUI runtime a
 # dedicated Ergopti-owned identity while keeping it isolated from stock HS.
@@ -440,7 +442,7 @@ assemble_native_runtime() {
 	mkdir -p "$switcher_build"
 	local arch
 	for arch in arm64 x86_64; do
-		xcrun swiftc -O -target "$arch-apple-macosx11.0" "$switcher_source" \
+		xcrun swiftc -O -target "$arch-apple-macosx$MINIMUM_MACOS" "$switcher_source" \
 			-o "$switcher_build/$arch"
 	done
 	lipo -create "$switcher_build/arm64" "$switcher_build/x86_64" \
@@ -744,7 +746,7 @@ generate_info_plist() {
 			<key>CFBundleIconFile</key>               <string>Ergoptia</string>
 			<key>CFBundleDevelopmentRegion</key>      <string>en</string>
 			<key>CFBundleLocalizations</key>          <array>$LAUNCHER_LOCALIZATIONS</array>
-			<key>LSMinimumSystemVersion</key>         <string>11.0</string>
+			<key>LSMinimumSystemVersion</key>         <string>$MINIMUM_MACOS</string>
 			<key>LSUIElement</key>                    <false/>
 			<key>LSMultipleInstancesProhibited</key>  <true/>
 			<key>NSHighResolutionCapable</key>        <true/>

@@ -34,6 +34,7 @@ global RELEASE_INSTALL_REASONS := Map(
 	"verify",          "changelog_window.install_error_verify",
 	"install",         "changelog_window.install_error_install",
 	"unknown_release", "changelog_window.install_error_unknown_release",
+	"system",          "changelog_window.install_error_system",
 	"no_details",      "changelog_window.install_error_no_details",
 	"feed_not_newest", "changelog_window.install_error_feed_not_newest",
 	"feed_signature",  "changelog_window.install_error_feed_signature",
@@ -94,6 +95,9 @@ ReleaseInstall_Start(Tag, Channel, Deps) {
 		; retry, so no error window opens over it (#99, the Lua drivers' twin).
 		if (Reason == RELEASE_INSTALL_REASONS["no_details"]) {
 			try LoggerWarn("ReleaseInstall", "Refused to install {1}: the window's list came from the Atom feed, which names no files or digests to verify.", Tag)
+		} else if (Reason == RELEASE_INSTALL_REASONS["system"]) {
+			; The page greys the button for it: a request anyway is a stale page
+			try LoggerWarn("ReleaseInstall", "Refused to install {1}: it needs a newer system than this one.", Tag)
 		} else if (Reason == RELEASE_INSTALL_REASONS["feed_not_newest"]) {
 			try LoggerWarn("ReleaseInstall", "Refused to install {1}: from the Atom feed only the channel's newest release installs, through its detached signature.", Tag)
 		} else {

@@ -135,14 +135,8 @@ end
 --- The installed WebKitGTK version, when GTK is loaded in this process.
 --- @return string|nil
 local function webkit_version()
-	local ok, lgi = pcall(require, "lgi")
-	if not ok then return nil end
-	local ok_version, version = pcall(function()
-		local WebKit = lgi.WebKit2
-		return string.format("WebKitGTK %d.%d.%d", WebKit.get_major_version(), WebKit.get_minor_version(),
-			WebKit.get_micro_version())
-	end)
-	return ok_version and version or nil
+	local version = require("core.ui.engine.gui_stack").webkit_version()
+	return version and ("WebKitGTK " .. version) or nil
 end
 
 --- The versions a bug report is triaged by.
