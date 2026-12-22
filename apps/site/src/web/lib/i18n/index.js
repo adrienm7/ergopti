@@ -12,7 +12,7 @@
  */
 
 import products from '#manifest/products.json' with { type: 'json' };
-import { createTranslator, fillProducts, productNames, withFrenchSpaces } from './core.js';
+import { createTranslator, productNames, withFrenchSpaces } from './core.js';
 import { DEFAULT_LANGUAGE } from './languages.js';
 import en from './locales/en.json' with { type: 'json' };
 import fr from './locales/fr.json' with { type: 'json' };
@@ -24,15 +24,6 @@ const CATALOGUES = Object.freeze({ en, fr: withFrenchSpaces(fr) });
 const FORMATS = Object.freeze({ en: 'en-GB', fr: 'fr-FR' });
 
 const NAMES = Object.freeze(productNames(products));
-
-/**
- * A text of a data file with its product placeholders filled.
- * @param {string} text Such as « {@app} runs on Linux ».
- * @returns {string} The text with the current names.
- */
-export function fillNames(text) {
-	return fillProducts(text, NAMES);
-}
 
 /**
  * The translator of one locale.
