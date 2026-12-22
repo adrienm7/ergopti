@@ -7,7 +7,7 @@ term: Layer
 aliases: [keyboard layer, keymap layer]
 category: input
 demo: layer-switcher
-summary: A layer is a complete set of key meanings that can be switched on over the normal keys, so the same physical keys type other characters or commands while it is active.
+summary: A layer is a complete set of key meanings that can be switched on over the normal keys. While it is active, the same physical keys type other characters or commands.
 description: What a keyboard layer is, how layers stack and switch in QMK, ZMK and kanata, and how Ergoptia adds one in software.
 related_terms: [base-layer, navigation-layer, symbol-layer, number-layer, layer-tap, shift-level]
 sources:
