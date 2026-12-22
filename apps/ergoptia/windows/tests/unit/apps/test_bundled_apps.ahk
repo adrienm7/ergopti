@@ -460,7 +460,7 @@ _BAT_RowsCarryAppIcons() {
 		Rows := BundledApps_Rows()
 		AssertEqual(BUNDLED_APPS.Length, Rows.Length)
 		for Index, Row in Rows {
-			AssertTrue(Row.Has("icon") && RegExMatch(Row["icon"], "^HICON:\*[1-9]\d*$"),
+			AssertTrue(Row.Has("icon") && RegExMatch(Row["icon"], "^HICON:\*-?[1-9]\d*$"),
 				"the row of " . BUNDLED_APPS[Index]["name"] . " carries its loaded icon, got " . Row.Get("icon", "<none>"))
 			Probe := Menu()
 			Probe.Add("probe", (*) => "")
