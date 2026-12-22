@@ -53,9 +53,6 @@ h2 {
 	font-weight: 600;
 	margin: 0 0 0.625rem;
 }
-.settings[hidden] {
-	display: none;
-}
 .settings {
 	background: var(--panel);
 	border: 0.0625rem solid var(--border);
