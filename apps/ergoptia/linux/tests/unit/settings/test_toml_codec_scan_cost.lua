@@ -23,9 +23,14 @@ local scanner = require("core.text.engine.toml_codec.record_scanner")
 --- @return integer calls, any result
 local function count_string_calls(name, body)
 	local original, calls = string[name], 0
+	-- A handle an earlier file left behind may log from its finalizer, and the
+	-- logger's own string calls would be counted as the scan's.
+	collectgarbage("collect")
+	collectgarbage("stop")
 	string[name] = function(...) calls = calls + 1; return original(...) end
 	local ok, result = pcall(body)
 	string[name] = original
+	collectgarbage("restart")
 	if not ok then error(result, 0) end
 	return calls, result
 end
