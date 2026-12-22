@@ -382,6 +382,18 @@ time_activation_seconds = 0.5
 
 
 
+[hotstrings.french_autocorrection.forgotten_accents]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.forgotten_accents_shared]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
 [hotstrings.french_autocorrection.diaeresis]
 enabled = false
 time_activation_seconds = 0.5

@@ -351,6 +351,18 @@ time_activation_seconds = 0.5
 
 
 
+[hotstrings.french_autocorrection.forgotten_accents]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.forgotten_accents_shared]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
 [hotstrings.french_autocorrection.diaeresis]
 enabled = false
 time_activation_seconds = 0.5
@@ -1121,6 +1133,8 @@ sections = [
 	"hotstrings.magic_key.text_expansion_superscripts",
 	"hotstrings.french_distancesreduction.suffixes_a",
 	"hotstrings.french_autocorrection.circumflex",
+	"hotstrings.french_autocorrection.forgotten_accents",
+	"hotstrings.french_autocorrection.forgotten_accents_shared",
 	"hotstrings.french_autocorrection.diaeresis",
 	"hotstrings.french_autocorrection.ligature_oe",
 	"hotstrings.french_autocorrection.proper_names",
@@ -1254,6 +1268,8 @@ sections = [
 	"hotstrings.magic_key.text_expansion_superscripts",
 	"hotstrings.french_distancesreduction.suffixes_a",
 	"hotstrings.french_autocorrection.circumflex",
+	"hotstrings.french_autocorrection.forgotten_accents",
+	"hotstrings.french_autocorrection.forgotten_accents_shared",
 	"hotstrings.french_autocorrection.diaeresis",
 	"hotstrings.french_autocorrection.ligature_oe",
 	"hotstrings.french_autocorrection.proper_names",
@@ -1380,6 +1396,8 @@ sections = [
 	"hotstrings.magic_key.text_expansion_superscripts",
 	"hotstrings.french_distancesreduction.suffixes_a",
 	"hotstrings.french_autocorrection.circumflex",
+	"hotstrings.french_autocorrection.forgotten_accents",
+	"hotstrings.french_autocorrection.forgotten_accents_shared",
 	"hotstrings.french_autocorrection.diaeresis",
 	"hotstrings.french_autocorrection.ligature_oe",
 	"hotstrings.french_autocorrection.proper_names",

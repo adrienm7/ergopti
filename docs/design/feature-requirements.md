@@ -111,6 +111,8 @@ two disagree in either direction.
 | `hotstrings.magic_key.text_expansion_superscripts`            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_distancesreduction.suffixes_a`             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.circumflex`                 | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.french_autocorrection.forgotten_accents`          | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.french_autocorrection.forgotten_accents_shared`   | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.diaeresis`                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.ligature_oe`                | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.french_autocorrection.proper_names`               | —               | `evdev`, `uinput`                      | —                    |

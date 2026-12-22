@@ -13244,6 +13244,84 @@
 					}
 				},
 				{
+					"path": "hotstrings.french_autocorrection.forgotten_accents",
+					"id": "forgotten_accents",
+					"family": "feature",
+					"type": "feature",
+					"default": {
+						"enabled": false,
+						"time_activation_seconds": 0.5
+					},
+					"recommended": {
+						"enabled": true,
+						"time_activation_seconds": 0.5
+					},
+					"active_by_default": false,
+					"label": "Forgotten accents: etait → était, apres → après",
+					"label_key": "menu.hotstrings.french_autocorrection.forgotten_accents",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.french_autocorrection.forgotten_accents_shared",
+					"id": "forgotten_accents_shared",
+					"family": "feature",
+					"type": "feature",
+					"default": {
+						"enabled": false,
+						"time_activation_seconds": 0.5
+					},
+					"recommended": {
+						"enabled": false,
+						"time_activation_seconds": 0.5
+					},
+					"active_by_default": false,
+					"label": "Forgotten accents on words shared with another language: deja → déjà, tres → très",
+					"label_key": "menu.hotstrings.french_autocorrection.forgotten_accents_shared",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
 					"path": "hotstrings.french_autocorrection.diaeresis",
 					"id": "diaeresis",
 					"family": "feature",
@@ -13981,7 +14059,7 @@
 						"time_activation_seconds": 2
 					},
 					"active_by_default": false,
-					"label": "Polite formulas: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+					"label": "Polite formulas: brec★ = bonne réception, cmcv★ = comme convenu, …",
 					"label_key": "menu.hotstrings.french_magickey.polite_formulas",
 					"platforms": {
 						"windows": {
@@ -31108,7 +31186,7 @@
 			"question",
 			"colon"
 		],
-		"total": 4070,
+		"total": 5299,
 		"families": [
 			{
 				"id": "autocorrection",
@@ -32310,7 +32388,7 @@
 				"languages": [
 					"fr"
 				],
-				"count": 872,
+				"count": 2116,
 				"sections": [
 					{
 						"id": "french_autocorrection.circumflex",
@@ -32343,6 +32421,74 @@
 							{
 								"trigger": "agées",
 								"output": "âgées"
+							}
+						]
+					},
+					{
+						"id": "french_autocorrection.forgotten_accents",
+						"section": "forgotten_accents",
+						"language": "fr",
+						"label": "Forgotten accents: etait → était, apres → après",
+						"priority": 10,
+						"count": 989,
+						"examples": [
+							{
+								"trigger": "abandonnee",
+								"output": "abandonnée"
+							},
+							{
+								"trigger": "academie",
+								"output": "académie"
+							},
+							{
+								"trigger": "acceder",
+								"output": "accéder"
+							},
+							{
+								"trigger": "accelerer",
+								"output": "accélérer"
+							},
+							{
+								"trigger": "acceptee",
+								"output": "acceptée"
+							},
+							{
+								"trigger": "acces",
+								"output": "accès"
+							}
+						]
+					},
+					{
+						"id": "french_autocorrection.forgotten_accents_shared",
+						"section": "forgotten_accents_shared",
+						"language": "fr",
+						"label": "Forgotten accents on words shared with another language: deja → déjà, tres → très",
+						"priority": 10,
+						"count": 256,
+						"examples": [
+							{
+								"trigger": "adrenaline",
+								"output": "adrénaline"
+							},
+							{
+								"trigger": "aimee",
+								"output": "aimée"
+							},
+							{
+								"trigger": "alle",
+								"output": "allé"
+							},
+							{
+								"trigger": "alles",
+								"output": "allés"
+							},
+							{
+								"trigger": "antecedents",
+								"output": "antécédents"
+							},
+							{
+								"trigger": "appetit",
+								"output": "appétit"
 							}
 						]
 					},
@@ -32488,12 +32634,8 @@
 						"language": "fr",
 						"label": "Circumflex on ambiguous words",
 						"priority": 10,
-						"count": 14,
+						"count": 13,
 						"examples": [
-							{
-								"trigger": "apres",
-								"output": "âpres"
-							},
 							{
 								"trigger": "cote",
 								"output": "côte"
@@ -32513,6 +32655,10 @@
 							{
 								"trigger": "males",
 								"output": "mâles"
+							},
+							{
+								"trigger": "palis",
+								"output": "pâlis"
 							}
 						]
 					},
@@ -32839,7 +32985,7 @@
 				"languages": [
 					"fr"
 				],
-				"count": 971,
+				"count": 958,
 				"sections": [
 					{
 						"id": "french_magickey.abbreviations_everyday",
@@ -32847,7 +32993,7 @@
 						"language": "fr",
 						"label": "Everyday abbreviations: c★ = c’est, pex★ = par exemple, …",
 						"priority": 10,
-						"count": 437,
+						"count": 432,
 						"examples": [
 							{
 								"trigger": "+m★",
@@ -32881,7 +33027,7 @@
 						"language": "fr",
 						"label": "Work abbreviations: cdt★ = cordialement, rdv★ = rendez-vous, …",
 						"priority": 10,
-						"count": 124,
+						"count": 120,
 						"examples": [
 							{
 								"trigger": "afr★",
@@ -32915,7 +33061,7 @@
 						"language": "fr",
 						"label": "Technical abbreviations: algo★ = algorithme, config★ = configuration, …",
 						"priority": 10,
-						"count": 82,
+						"count": 79,
 						"examples": [
 							{
 								"trigger": "admin★",
@@ -32947,9 +33093,9 @@
 						"id": "french_magickey.polite_formulas",
 						"section": "polite_formulas",
 						"language": "fr",
-						"label": "Polite formulas: jrvv★ = je reviens vers vous, brec★ = bonne réception, …",
+						"label": "Polite formulas: brec★ = bonne réception, cmcv★ = comme convenu, …",
 						"priority": 10,
-						"count": 35,
+						"count": 34,
 						"examples": [
 							{
 								"trigger": "bjm★",
@@ -33129,7 +33275,7 @@
 				"languages": [
 					"en"
 				],
-				"count": 67,
+				"count": 65,
 				"sections": [
 					{
 						"id": "english_magickey.abbreviations",
@@ -33137,7 +33283,7 @@
 						"language": "en",
 						"label": "English abbreviations",
 						"priority": 10,
-						"count": 67,
+						"count": 65,
 						"examples": [
 							{
 								"trigger": "abt★",
@@ -33160,8 +33306,8 @@
 								"output": "as soon as possible"
 							},
 							{
-								"trigger": "atm★",
-								"output": "at the moment"
+								"trigger": "bc★",
+								"output": "because"
 							}
 						]
 					}
@@ -33419,8 +33565,8 @@
 		}
 	},
 	"counts": {
-		"hotstrings": 4070,
-		"hotstring_sections": 76,
+		"hotstrings": 5299,
+		"hotstring_sections": 78,
 		"hotstring_families": 10,
 		"actions": 302,
 		"actions_per_os": {
@@ -33428,11 +33574,11 @@
 			"macos": 271,
 			"linux": 248
 		},
-		"settings": 379,
+		"settings": 381,
 		"settings_per_os": {
-			"windows": 266,
-			"macos": 343,
-			"linux": 324
+			"windows": 268,
+			"macos": 345,
+			"linux": 326
 		},
 		"settings_modules": 38,
 		"layouts": 6,
@@ -33464,7 +33610,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 874,
+			"js_checks": 875,
 			"windows_ahk_files": 2063,
 			"macos_lua_files": 2423,
 			"linux_lua_files": 1066,
