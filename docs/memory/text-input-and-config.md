@@ -988,7 +988,7 @@ calls the shared display rule instead of substituting ★ itself.
 Besides its data and its saves, the shared page asks its host for the clipboard
 of a new hotstring, a place to save an export, its own file and, on macOS, the
 files of an import. macOS and Linux answer through
-`hotstrings/engine/editor/requests.lua`, Windows through
+`hotstrings/engine/catalogue/editor_requests.lua`, Windows through
 `personal_toml_editor_webview.ahk`; each request gets one answer through a page
 function. Action: add a request to both, with its case in
 `editor_requests_contract.lua` and `test_editor_requests.ahk`.

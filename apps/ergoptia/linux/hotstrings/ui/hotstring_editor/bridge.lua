@@ -49,7 +49,8 @@ local Storage = require("core.fs.adapters.storage")
 local MagicKey = require("hotstrings.engine.magic_key")
 local Json = require("core.text.engine.json")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
-local EditorRequests = require("hotstrings.engine.editor.requests")
+local EditorRequests = require("hotstrings.engine.catalogue.editor_requests")
+local RequestPorts = require("hotstrings.ui.hotstring_editor.request_ports")
 
 local LOG = "bridge.hsEditor"
 local APP_NAME = "hotstring_editor"
@@ -756,48 +757,6 @@ end
 -- =========================================
 -- =========================================
 
---- What the shared request handler reads and answers through.
---- @param state table Daemon state.
---- @return table ports
-local function request_ports(state)
-	return {
-		push = function(function_name, payload)
-			local ok, encoded = pcall(Json.encode, payload)
-			if not ok then
-				Logger.error(LOG, "Could not encode the %s answer.", function_name)
-				return false
-			end
-			return require("core.ui.ui.webview_manager").eval_js(APP_NAME,
-				"if(window." .. function_name .. ") window." .. function_name .. "(" .. encoded .. ")")
-		end,
-		read_clipboard = function() return require("clipboard.adapters.clipboard").read_for_display() end,
-		save_path = function(default_name)
-			local start = require("settings.engine.paths").home() .. "/" .. default_name
-			local path, why = require("apps.ui.chooser").pick_path(require("core.process.adapters.shell_runner"),
-				i18n_label("editor.hotstrings.export"), false, start, nil, { save = true, filter = "*.json" })
-			if not path then Logger.info(LOG, "No export file chosen: %s.", tostring(why)) end
-			return path
-		end,
-		write_file = function(path, text)
-			return require("core.fs.adapters.file_system").write(path, text) == true
-		end,
-		read_store = function()
-			local path = personal_path(state)
-			if not path then return nil, "error" end
-			return require("core.fs.adapters.file_system").read_with_status(EditorRequests.store_path(path))
-		end,
-		write_store = function(text)
-			local path = personal_path(state)
-			if not path then return false end
-			-- write() truncates in place; this publication replaces the file whole.
-			local FileSystem = require("core.fs.adapters.file_system")
-			local target = EditorRequests.store_path(path)
-			local content, status = FileSystem.read_with_status(target)
-			return FileSystem.write_if_unchanged(target, text, { status = status, content = content }) == true
-		end,
-	}
-end
-
 --- Handles an incoming JS message.
 --- @param payload any String or table from host_bridge.js.
 --- @param state table Daemon state.
@@ -897,8 +856,13 @@ function M.on_message(payload, state, context)
 		end)
 		return nil
 	end
-	if EditorRequests.handle(request_ports(), action, data) then return nil end
-	if EditorRequests.handle(request_ports(state), action, data) then return nil end
+	if EditorRequests.handle(RequestPorts.new({
+		push = function(name, answer)
+			return call_page(context, name, answer, "The " .. name .. " answer could not reach the hotstring editor.")
+		end,
+		personal_path = function() return personal_path(state) end,
+		save_title = function() return i18n_label("editor.hotstrings.export") end,
+	}), action, data) then return nil end
 
 	if action == "close" then
 		-- Sent only by the shortcut auto-close. It must retire the exact window

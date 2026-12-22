@@ -19,7 +19,7 @@ _HER_ClipboardOfNewEntry() {
 		Js := _HsEdWeb_NewClipboardJs(Map("max_chars", 50))
 		AssertEqual('window.newEntryClipboard({ok:true,text:' . JsonStringLiteral('He said "hi"') . '})', Js)
 		AssertContains(_HsEdWeb_NewClipboardJs(Map("max_chars", 3)), "too_long")
-		AssertContains(_HsEdWeb_NewClipboardJs(Map()), "bad_request")
+		AssertContains(_HsEdWeb_NewClipboardJs(Map()), "invalid_request")
 		A_Clipboard := ""
 		AssertContains(_HsEdWeb_NewClipboardJs(Map("max_chars", 50)), "empty")
 
@@ -51,10 +51,10 @@ _HER_Export() {
 	}
 	AssertContains(_HsEdWeb_ExportFileJs(File, Pick("")), "cancelled")
 	Asked := Proposed.Length
-	AssertContains(_HsEdWeb_ExportFileJs(Map("name", "a.json"), Pick(Path)), "bad_request")
+	AssertContains(_HsEdWeb_ExportFileJs(Map("name", "a.json"), Pick(Path)), "invalid_request")
 	AssertEqual(Asked, Proposed.Length, "no dialog opens for a refused request")
 	AssertContains(_HsEdWeb_ExportFileJs(File, Pick(A_Temp . "\no-such-folder-" . A_TickCount . "\a.json")),
-		"write_failed")
+		"save_failed")
 }
 Test("personal editor: an export is written where the user chose, or says why not (editor-requests)", _HER_Export)
 

@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/editor/requests.lua
+--- _shared/hotstrings/engine/catalogue/editor_requests.lua
 
 --- ==============================================================================
 --- MODULE: Personal Hotstring Editor Requests (Shared)
@@ -49,7 +49,7 @@ local function new_clipboard(ports, data)
 	local max_chars = data.max_chars
 	if type(max_chars) ~= "number" or max_chars < 1 then
 		Logger.warn(LOG, "A clipboard request without its length limit was refused.")
-		return ports.push("newEntryClipboard", { ok = false, reason = "bad_request" })
+		return ports.push("newEntryClipboard", { ok = false, reason = "invalid_request" })
 	end
 	local text, reason = ports.read_clipboard()
 	if type(text) == "string" and text ~= "" then
@@ -80,7 +80,7 @@ end
 local function export_file(ports, data)
 	if type(data.name) ~= "string" or data.name == "" or type(data.content) ~= "string" then
 		Logger.warn(LOG, "An export without its name or its content was refused.")
-		return ports.push("exportResult", { ok = false, reason = "bad_request" })
+		return ports.push("exportResult", { ok = false, reason = "invalid_request" })
 	end
 	local path = ports.save_path(file_name(data.name))
 	if type(path) ~= "string" or path == "" then
@@ -88,7 +88,7 @@ local function export_file(ports, data)
 	end
 	if ports.write_file(path, data.content) ~= true then
 		Logger.error(LOG, "The hotstring export could not be written.")
-		return ports.push("exportResult", { ok = false, reason = "write_failed" })
+		return ports.push("exportResult", { ok = false, reason = "save_failed" })
 	end
 	Logger.success(LOG, "Hotstrings exported (%d byte(s)).", #data.content)
 	return ports.push("exportResult", { ok = true, path = path })

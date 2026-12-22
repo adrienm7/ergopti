@@ -557,6 +557,13 @@ _HsEdWeb_SavePref(Data) {
 	}
 }
 
+; The page call that says why a request was refused.
+; @param {String} FunctionName The window function the page listens on.
+; @param {String} Reason An id of the closed log vocabulary.
+_HsEdWeb_RefusalJs(FunctionName, Reason) {
+	return "window." . FunctionName . '({"ok":false,"reason":' . _HsEdWeb_JsStr(Reason) . "})"
+}
+
 ; Answers a new hotstring's form with the clipboard text (the page asks when the
 ; user opens the form, _shared/ui/hotstring_editor/clipboard_prefill.js). What a
 ; password manager marked as concealed is refused before it is read, and no
@@ -569,7 +576,7 @@ _HsEdWeb_NewClipboard(Data) {
 ; @returns {String} The page call carrying the text, or why there is none.
 _HsEdWeb_NewClipboardJs(Data) {
 	MaxChars := (Data is Map) ? Data.Get("max_chars", 0) : 0
-	Text := "", Reason := "bad_request"
+	Text := "", Reason := "invalid_request"
 	if (MaxChars is Number) && MaxChars >= 1 {
 		Text := CB_ReadForDisplay(&Reason)
 		; UTF-16 units: a text of rarer characters counts twice, still a long one.
@@ -578,7 +585,7 @@ _HsEdWeb_NewClipboardJs(Data) {
 	}
 	if Reason != "" {
 		try LoggerDebug("HsEditor", "A new hotstring starts empty: clipboard {1}.", Reason)
-		return "window.newEntryClipboard({ok:false,reason:" . _HsEdWeb_JsStr(Reason) . "})"
+		return _HsEdWeb_RefusalJs("newEntryClipboard", Reason)
 	}
 	return "window.newEntryClipboard({ok:true,text:" . _HsEdWeb_JsStr(Text) . "})"
 }
@@ -592,20 +599,19 @@ _HsEdWeb_ExportFile(Data, PickFn := _HsEdWeb_PickExportPath) {
 }
 
 _HsEdWeb_ExportFileJs(Data, PickFn) {
-	Refuse(Reason) => "window.exportResult({ok:false,reason:" . _HsEdWeb_JsStr(Reason) . "})"
 	Name := (Data is Map) ? Data.Get("name", "") : ""
 	Content := (Data is Map) ? Data.Get("content", "") : ""
 	if !(Name is String) || Name == "" || !(Content is String) || Content == "" {
 		try LoggerWarn("HsEditor", "An export without its name or its content was refused.")
-		return Refuse("bad_request")
+		return _HsEdWeb_RefusalJs("exportResult", "invalid_request")
 	}
 	; The page proposes one file name, never a folder.
 	Path := PickFn.Call(RegExReplace(RegExReplace(Name, '[\x00-\x1f/\\:*?"<>|]', "_"), "^[.\s]+", "_"))
 	if Path == ""
-		return Refuse("cancelled")
+		return _HsEdWeb_RefusalJs("exportResult", "cancelled")
 	if !FSWrite(Path, Content) {
 		try LoggerError("HsEditor", "The hotstring export could not be written.")
-		return Refuse("write_failed")
+		return _HsEdWeb_RefusalJs("exportResult", "save_failed")
 	}
 	try LoggerSuccess("HsEditor", "Hotstrings exported ({1} character(s)).", StrLen(Content))
 	return "window.exportResult({ok:true,path:" . _HsEdWeb_JsStr(Path) . "})"
@@ -626,7 +632,7 @@ _HsEdWeb_StoreReadJs(Path) {
 	Source := FSReadWithStatus(Path)
 	if Source["status"] == FS_STATUS_ERROR {
 		try LoggerError("HsEditor", "The editor's drafts and versions could not be read.")
-		return 'window.editorStore({ok:false,reason:"unreadable"})'
+		return _HsEdWeb_RefusalJs("editorStore", "unreadable")
 	}
 	return "window.editorStore({ok:true,content:" . _HsEdWeb_JsStr(Source["content"]) . "})"
 }
