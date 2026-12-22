@@ -141,11 +141,11 @@ _HEWR_LoadFixture() {
 _HEWR_Run(Settings, Event, Probe) {
 	global ScriptInformation, HSE_RegistryByGroup, HotstringGroupConfig
 	global HSE_ArrowResetsWord, HSE_ShortcutResetsWord, HSE_TapHoldResetsWord
-	global _PrefixFocusedControlToken, _PrefixModifierIsDown, _AHK_SendInput
+	global _PrefixFocusedControlToken, _PrefixModifierIsDown, _AHK_SendBatch
 	global TapHold, LayerEnabled, _TH_OwnedModifiers, _HEWR_Section, _HEWR_Sent
 	Saved := { path: ScriptInformation["PersonalTomlPath"], arrow: HSE_ArrowResetsWord,
 		shortcut: HSE_ShortcutResetsWord, taphold: HSE_TapHoldResetsWord,
-		token: _PrefixFocusedControlToken, mods: _PrefixModifierIsDown, send: _AHK_SendInput,
+		token: _PrefixFocusedControlToken, mods: _PrefixModifierIsDown, send: _AHK_SendBatch,
 		taphold_config: TapHold, layer: LayerEnabled, owned: _TH_OwnedModifiers.Clone() }
 	Path := ""
 	try {
@@ -157,7 +157,7 @@ _HEWR_Run(Settings, Event, Probe) {
 		_PrefixFocusedControlToken := 1
 		_PrefixModifierIsDown := (*) => false
 		_HEWR_Sent := []
-		_AHK_SendInput := (Keys) => _HEWR_Sent.Push(Keys)
+		_AHK_SendBatch := (Keys) => _HEWR_Sent.Push(Keys)
 		AssertFalse(IsObject(HSE_FeedChar("a", true)), "« a » alone fires nothing")
 		Event()
 		Match := HSE_FeedChar(Probe, true)
@@ -167,7 +167,7 @@ _HEWR_Run(Settings, Event, Probe) {
 		HSE_ArrowResetsWord := Saved.arrow, HSE_ShortcutResetsWord := Saved.shortcut
 		HSE_TapHoldResetsWord := Saved.taphold
 		_PrefixFocusedControlToken := Saved.token, _PrefixModifierIsDown := Saved.mods
-		_AHK_SendInput := Saved.send, TapHold := Saved.taphold_config, LayerEnabled := Saved.layer
+		_AHK_SendBatch := Saved.send, TapHold := Saved.taphold_config, LayerEnabled := Saved.layer
 		_TH_OwnedModifiers.Clear()
 		for Key, Value in Saved.owned
 			_TH_OwnedModifiers[Key] := Value

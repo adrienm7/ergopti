@@ -171,7 +171,7 @@ local OPS = {
 	merge_into    = { required = { "section", "to_section" }, optional = {} },
 	map_value     = { required = { "section", "key", "map" }, optional = {} },
 	wrap_value    = { required = { "section", "key", "to_key" }, optional = {} },
-	rebuild_map   = { required = { "section", "key" }, optional = {} },
+	rebuild_map   = { required = { "section", "key" }, optional = { "member_fields" } },
 	encode_value  = { required = { "section", "key", "to_section", "to_key", "encoding" }, optional = {} },
 	delete        = { required = { "section" }, optional = { "key" } },
 	delete_when   = { required = { "section", "key", "when_key", "when_value" }, optional = {} },
@@ -509,6 +509,18 @@ local function validate_op(op)
 			if not is_bare_key(op[field]) then return false, "'" .. field .. "' must be an action id" end
 		end
 		if op.section == op.to_section then return false, "move_chord_action must change section" end
+	end
+	if op.op == "rebuild_map" and op.member_fields ~= nil then
+		if not is_array(op.member_fields) or #op.member_fields == 0 then
+			return false, "rebuild_map member_fields must be a non-empty array"
+		end
+		local seen = {}
+		for _, field in ipairs(op.member_fields) do
+			if not is_bare_key(field) or seen[field] then
+				return false, "rebuild_map member_fields must be distinct bare keys"
+			end
+			seen[field] = true
+		end
 	end
 	if op.op == "map_value" then
 		if not is_array(op.map) or #op.map == 0 then return false, "map_value needs a non-empty map" end
@@ -1029,6 +1041,11 @@ end
 --- cannot address (a quoted key, an array of tables) leaves the whole map, so
 --- the driver's outdated-entry warning still names it and a replay is a no-op.
 --- The members keep their source tokens: an empty array stays an array.
+--- With member_fields, each member is a table of those fields (a game's chat
+--- reference): every section below [section.key] is one member, its whole path
+--- below the map its identifier, and its keys its fields. A key outside those
+--- fields, a value that is not a scalar, or a key right under [section.key]
+--- leaves the whole map as it is.
 function APPLY.rebuild_map(sections, op, _, model)
 	local root = op.section .. "." .. op.key
 	local names = sections_at_or_below(sections, root)
@@ -1039,6 +1056,41 @@ function APPLY.rebuild_map(sections, op, _, model)
 	if not nested or (sections[op.section] ~= nil and sections[op.section][op.key] ~= nil) then return end
 	for name in pairs(model and model.opaque_sections or {}) do
 		if name == root or name:sub(1, #root + 1) == root .. "." then return end
+	end
+	--- The source token of one entry, or its encoding when the text has none.
+	local function token(entry)
+		local record = entry.record
+		return (record and record.first == record.last and type(record.value) == "string")
+			and record.value or TomlCodec.encode_value(entry.value)
+	end
+	if op.member_fields ~= nil then
+		local fields = {}
+		for _, field in ipairs(op.member_fields) do fields[field] = true end
+		local records, record_texts = {}, {}
+		for _, name in ipairs(names) do
+			if name == root then
+				if next(sections[name]) ~= nil then return end
+			else
+				local member, record, texts = name:sub(#root + 2), {}, {}
+				for key, entry in pairs(sections[name]) do
+					if not fields[key] or not is_scalar(entry.value) then return end
+					record[key], texts[key] = entry.value, token(entry)
+				end
+				records[member], record_texts[member] = record, texts
+			end
+		end
+		local rows = {}
+		for _, member in ipairs(sorted_keys(records)) do
+			local inner = {}
+			for _, key in ipairs(sorted_keys(records[member])) do
+				inner[#inner + 1] = KeyPath.render({ key }) .. " = " .. record_texts[member][key]
+			end
+			rows[#rows + 1] = KeyPath.render({ member }) .. " = { " .. table.concat(inner, ", ") .. " }"
+		end
+		for _, name in ipairs(names) do sections[name] = nil end
+		if sections[op.section] == nil then sections[op.section] = {} end
+		sections[op.section][op.key] = { value = records, text = "{ " .. table.concat(rows, ", ") .. " }" }
+		return
 	end
 	local members, texts = {}, {}
 	for _, name in ipairs(names) do
@@ -1053,9 +1105,7 @@ function APPLY.rebuild_map(sections, op, _, model)
 				end
 			end
 			members[prefix .. key] = value
-			local record = entry.record
-			texts[prefix .. key] = (record and record.first == record.last and type(record.value) == "string")
-				and record.value or TomlCodec.encode_value(value)
+			texts[prefix .. key] = token(entry)
 		end
 	end
 	local rows = {}

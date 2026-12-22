@@ -34,6 +34,16 @@ M.EVENT = closed("event", {
 	RELEASED = "released",
 })
 
+--- The parts of the install that report progress, each one session origin.
+M.ORIGIN = closed("origin", {
+	ARTIFACT_FETCH = "artifact_fetch",
+	INSTALL = "install",
+	DRIVER_UPDATE = "driver_update",
+	-- The in-place admission that continues the install's session.
+	ADMISSION = "admission",
+	APPROVAL = "approval",
+})
+
 --- The actions a step may note inside itself, in the order the install takes
 --- them; each also names its step-log line (install_step_log.lua).
 M.NOTE = closed("note", {
@@ -41,6 +51,9 @@ M.NOTE = closed("note", {
 	OLD_RUNTIME_RETIRED = "old_runtime_retired",
 	FILES_COPIED = "files_copied",
 	SERVICES_STARTED = "services_started",
+	-- The readmitted owner checking and starting the installed runtime in place
+	-- (ai/ui/owned_runtime_install.lua), after the install's own steps.
+	OWNER_ADMISSION = "owner_admission",
 })
 
 --- The reasons an approval watch ends without the approval.

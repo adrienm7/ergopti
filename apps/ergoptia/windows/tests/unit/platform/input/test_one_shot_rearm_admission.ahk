@@ -203,7 +203,7 @@ _RMPT_ChildSource(KeyId := "right_ctrl") {
 	AssertTrue(Owner != "", "The real synthetic transaction must have an owner")
 	Code .= "#Include " . Owner . "`n"
 	for Name in ["TextPressKey", "_TextSenderNormalizeModifierKey", "_TextSenderModifierPrefix", "_TextSenderKeystroke",
-		"_TextSenderModifierWords", "_TextSenderSustainedKey", "_TextSenderSendInput", "_TextSenderAtSendLevel",
+		"_TextSenderModifierWords", "_TextSenderSustainedKey", "_TextSenderSendBatch", "_TextSenderAtSendLevel",
 		"_SendVerdictSucceeded", "HSE_WordResetFlagCurrent"] {
 		Body := _DriverFuncBody(Name)
 		AssertTrue(Body != "", "The actual unchanged sender dependency must exist: " . Name)

@@ -1,0 +1,104 @@
+{
+	"schema": 1,
+	"competitors": [
+		{
+			"id": "keyboard-layout-editor",
+			"product": {
+				"name": "Keyboard Layout Editor",
+				"url": "https://www.keyboard-layout-editor.com/",
+				"version": "web, no version",
+				"vendor": "Ian Prest",
+				"platforms": ["web"],
+				"licence": "source-available",
+				"price": "free",
+				"source": "https://github.com/ijprest/keyboard-layout-editor",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "physical-layout-editing",
+					"support": "yes",
+					"fact": "Edits the position and appearance of each physical key in the browser.",
+					"source": "https://github.com/ijprest/keyboard-layout-editor"
+				},
+				{
+					"key": "keycap-rendering",
+					"support": "yes",
+					"fact": "Aims to render custom keycap sets as accurately as HTML and CSS allow.",
+					"source": "https://github.com/ijprest/keyboard-layout-editor"
+				},
+				{
+					"key": "installable-output",
+					"support": "no",
+					"fact": "Produces layout pictures and JSON, not an installable keyboard driver.",
+					"source": "https://github.com/ijprest/keyboard-layout-editor"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "msklc",
+			"product": {
+				"name": "Microsoft Keyboard Layout Creator",
+				"url": "https://www.microsoft.com/en-us/download/details.aspx?id=102134",
+				"version": "MSKLC 1.4",
+				"vendor": "Microsoft",
+				"platforms": ["windows"],
+				"licence": "proprietary",
+				"price": "free download",
+				"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "installable-output",
+					"support": "yes",
+					"fact": "Creates layouts from scratch or from a .KLC file and packages them for installation.",
+					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
+				},
+				{
+					"key": "modern-runtime",
+					"support": "partial",
+					"fact": "Lists Windows 10 and older systems and needs .NET Framework 1.0 or 1.1.",
+					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "ukelele",
+			"product": {
+				"name": "Ukelele",
+				"url": "https://software.sil.org/ukelele/",
+				"version": "Ukelele 3.7.2",
+				"vendor": "SIL International",
+				"platforms": ["macos"],
+				"licence": "proprietary",
+				"price": "free (freeware licence)",
+				"source": "https://software.sil.org/ukelele/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "installable-output",
+					"support": "yes",
+					"fact": "Drag-and-drop editing produces .keylayout files without hand-editing XML.",
+					"source": "https://software.sil.org/ukelele/"
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"fact": "Creates dead keys that modify the next character typed.",
+					"source": "https://software.sil.org/ukelele/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

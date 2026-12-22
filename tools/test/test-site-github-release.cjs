@@ -15,6 +15,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const products = require('../lib/products.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { prependObjectMember } = require('./lib/json-text-mutations.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -207,15 +209,16 @@ async function main() {
 		assert.equal(client.assetUrlOrPage(null, client.LINUX_APPIMAGE_ASSET), page);
 	});
 	await check('no app download falls back to "#", as macOS did on v1.2.0', async () => {
-		// v1.2.0 published ErgoptiPlus.app.zip only, so the button by the new name was dead.
+		// v1.2.0 published its macOS app by the former name only, so the button by the new name was dead.
+		const macosAsset = `${products.name('app', 'asset_stem')}.app.zip`;
 		const client = load(async () => ({ ok: true, json: async () => stable }));
 		const release = await client.getRelease();
 		const page = `https://github.com/adrienm7/ergopti/releases/tag/${stable.tag_name}`;
-		assert.equal(client.assetUrlOrPage(release, 'Ergoptia.app.zip'), page);
-		const showcase = path.join(ROOT, 'apps/site/src/web/routes/ergoptia');
+		assert.equal(client.assetUrlOrPage(release, macosAsset), page);
+		const showcase = repoPaths.abs('site.routes', products.name('app', 'route'));
 		for (const name of ['Hero.svelte', 'Platforms.svelte', 'StickyCta.svelte']) {
 			const text = fs.readFileSync(path.join(showcase, name), 'utf8');
-			assert.ok(text.includes("assetUrlOrPage(ui.release, 'Ergoptia.app.zip')"), name);
+			assert.ok(text.includes(`assetUrlOrPage(ui.release, '${macosAsset}')`), name);
 			assert.doesNotMatch(text, /release\?\.url\([^)]*\) \?\? '#'/, name);
 		}
 	});

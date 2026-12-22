@@ -1,0 +1,124 @@
+{
+	"schema": 1,
+	"competitors": [
+		{
+			"id": "monkeytype",
+			"product": {
+				"name": "Monkeytype",
+				"url": "https://monkeytype.com/",
+				"version": "web, no version (repo tag v26.50.0)",
+				"version_source": "https://github.com/monkeytypegame/monkeytype/tags",
+				"vendor": "Monkeytype",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"price": "free (donations)",
+				"source": "https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/README.md",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "customizable",
+					"support": "yes",
+					"fact": "Many test modes, themes and sounds, with a focus mode.",
+					"source": "https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/README.md"
+				},
+				{
+					"key": "history",
+					"support": "yes",
+					"fact": "Accounts save typing-speed history.",
+					"source": "https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keybr",
+			"product": {
+				"name": "Keybr",
+				"url": "https://www.keybr.com/",
+				"version": "web, no version",
+				"vendor": "aradzie",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"price": "not stated on the pages read",
+				"source": "https://raw.githubusercontent.com/aradzie/keybr.com/master/README.md",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "adaptive-lessons",
+					"support": "yes",
+					"fact": "Tracks every keystroke and builds lessons around your weakest keys.",
+					"source": "https://raw.githubusercontent.com/aradzie/keybr.com/master/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "10fastfingers",
+			"product": {
+				"name": "10FastFingers",
+				"url": "https://10fastfingers.com/",
+				"version": "web, no version",
+				"vendor": "10FastFingers, Inc.",
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "free",
+				"source": "https://10fastfingers.com/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "multiplayer",
+					"support": "yes",
+					"fact": "Live races of up to 20 players in 54 languages.",
+					"source": "https://10fastfingers.com/"
+				},
+				{
+					"key": "custom-text",
+					"support": "yes",
+					"fact": "Text Practice and Custom Mode accept your own text and duration.",
+					"source": "https://10fastfingers.com/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "typingclub",
+			"product": {
+				"name": "TypingClub",
+				"url": "https://www.typingclub.com/",
+				"version": "web, no version",
+				"vendor": "edclub",
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "free for individuals and schools; optional paid School Edition",
+				"source": "https://www.typingclub.com/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "adaptive-lessons",
+					"support": "partial",
+					"fact": "Gamified lessons with stars, levels and badges, plus a hand-posture guide.",
+					"source": "https://www.typingclub.com/"
+				},
+				{
+					"key": "alt-layouts",
+					"support": "partial",
+					"fact": "Navigation links Dvorak and one-hand typing courses.",
+					"source": "https://www.typingclub.com/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

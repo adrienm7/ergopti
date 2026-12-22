@@ -1,0 +1,92 @@
+{
+	"_description": "Metrics vault codec vectors (envelope version 2, key ids, recovery codes), computed with Python's hmac and hashlib. The macOS and Linux suites replay them on _shared/metrics/engine/privacy/vault_codec.lua and the JS gate on Node's crypto. Raw bytes are hex.",
+	"marker": "ergopti-enc-v2",
+	"hmac": [
+		{
+			"key": "6b6579",
+			"message": "54686520717569636b2062726f776e20666f78206a756d7073206f76657220746865206c617a7920646f67",
+			"mac": "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"
+		},
+		{
+			"key": "",
+			"message": "",
+			"mac": "b613679a0814d9ec772f95d778c35fc5ff1697c493715653c6c712144292c5ad"
+		},
+		{
+			"key": "6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b",
+			"message": "6c6f6e67206b6579",
+			"mac": "5903eedefe0bba3f15b658715e41d71f1848739bddf19e497e968df5723dcd56"
+		}
+	],
+	"keys": [
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"mac_key": "31bc1bfcc9c9d27ffda6546cfa048811e77cfd75511a9bf4bf296eeb68776149",
+			"key_id": "997ff528eca884ce"
+		},
+		{
+			"data_key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+			"mac_key": "3ad5056cf6674e6b689778325506408d2298e37b15e60342d365aaac06c76b64",
+			"key_id": "b66b91e42bee0a56"
+		},
+		{
+			"data_key": "98ba505c98b78a963b57f3cbb6df019524bad88e3ba56a9434a9f449761c208c",
+			"mac_key": "07bd0b5d460b2827a738d05282f753fabee876d764af98928b2c24801a2779b7",
+			"key_id": "e0d6435b545c9ed3"
+		}
+	],
+	"envelopes": [
+		{
+			"data_key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+			"key_id": "997ff528eca884ce",
+			"iv_hex": "36710664d61b9295e5425ff00d65fbfa",
+			"ciphertext_b64": "Y2lwaGVydGV4dCBieXRlcyAw",
+			"envelope": "ergopti-enc-v2:997ff528eca884ce:36710664d61b9295e5425ff00d65fbfa:Y2lwaGVydGV4dCBieXRlcyAw:63ec7874eb33535dc3a5fa8d99f5eff06828e834fa07229392193a9d90351eec"
+		},
+		{
+			"data_key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+			"key_id": "b66b91e42bee0a56",
+			"iv_hex": "d579f165d6e3669acd0e075cc2e47edf",
+			"ciphertext_b64": "Y2lwaGVydGV4dCBieXRlcyAx",
+			"envelope": "ergopti-enc-v2:b66b91e42bee0a56:d579f165d6e3669acd0e075cc2e47edf:Y2lwaGVydGV4dCBieXRlcyAx:dd6978d6668693e5925081a0ad2af4df76e66ae8c0751119cc8220f94f918263"
+		},
+		{
+			"data_key": "98ba505c98b78a963b57f3cbb6df019524bad88e3ba56a9434a9f449761c208c",
+			"key_id": "e0d6435b545c9ed3",
+			"iv_hex": "c138675bd37c7e49318264abf3637942",
+			"ciphertext_b64": "Y2lwaGVydGV4dCBieXRlcyAy",
+			"envelope": "ergopti-enc-v2:e0d6435b545c9ed3:c138675bd37c7e49318264abf3637942:Y2lwaGVydGV4dCBieXRlcyAy:6ce67aaf73b24618f4a535e3e8f99f9e227864c1124e1842f366707b6e72abc4"
+		}
+	],
+	"recovery": [
+		{
+			"secret": "0000000000000000000000000000000000000000",
+			"code": "0000-0000-0000-0000-0000-0000-0000-0000-JC6R",
+			"typed": "oooo oooo oooo oooo oooo oooo oooo oooo jc6r"
+		},
+		{
+			"secret": "0102030405060708090a0b0c0d0e0f1011121314",
+			"code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZG",
+			"typed": "o4lo 6lo5 or3g g28a lc6o t3gf 2o8h 44rm rqzg"
+		},
+		{
+			"secret": "8c585378513f5f7a2e1456ee54042605fdb89039",
+			"code": "HHC5-6Y2H-7XFQ-MBGM-AVQ5-8116-0QYV-H41S-SBX9",
+			"typed": "hhc5 6y2h 7xfq mbgm avq5 8ll6 oqyv h4ls sbx9"
+		}
+	],
+	"recovery_refused": [
+		{
+			"code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZ0",
+			"reason": "check-mismatch"
+		},
+		{
+			"code": "0410-6105-0R3G-G28A-1C60-T3GF-208H-44RM",
+			"reason": "malformed"
+		},
+		{
+			"code": "U410-6105-0R3G-G28A-1C60-T3GF-208H-44RM-RQZG",
+			"reason": "malformed"
+		}
+	]
+}

@@ -1,0 +1,190 @@
+{
+	"schema": 1,
+	"ergopti": [
+		{
+			"key": "local-models",
+			"support": "yes",
+			"fact": "Runs local models through a managed Ollama runtime, with no account.",
+			"source": "{ergoptia.shared}/ai/data/managed_ollama_runtime.json"
+		}
+	],
+	"competitors": [
+		{
+			"id": "languagetool",
+			"product": {
+				"name": "LanguageTool",
+				"url": "https://languagetool.org/",
+				"version": "LanguageTool 6.6 (offline package)",
+				"version_source": "https://languagetool.org/download",
+				"vendor": "LanguageTooler GmbH",
+				"platforms": ["windows", "macos", "web"],
+				"licence": "open-source",
+				"spdx": "LGPL-2.1-or-later",
+				"price": "Free plan; Premium paid (price not shown); Teams available",
+				"source": "https://languagetool.org/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "grammar-style-check",
+					"support": "yes",
+					"fact": "Checks grammar, spelling, punctuation, casing and style in more than 30 languages and dialects.",
+					"source": "https://languagetool.org/"
+				},
+				{
+					"key": "ai-rewrite",
+					"support": "yes",
+					"fact": "An AI paraphraser rewrites sentences to be more formal, fluent, simple or concise.",
+					"source": "https://languagetool.org/"
+				},
+				{
+					"key": "local-processing",
+					"support": "partial",
+					"fact": "The LGPL core can run as your own local LanguageTool server; the paraphraser is a cloud feature.",
+					"source": "https://github.com/languagetool-org/languagetool"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "grammarly",
+			"product": {
+				"name": "Grammarly",
+				"url": "https://www.grammarly.com/",
+				"version": "current release, no version stated",
+				"vendor": "Grammarly",
+				"platforms": ["windows", "macos", "ios", "android"],
+				"licence": "proprietary",
+				"price": "Free $0/month; Pro $12/member/month billed annually ($30 monthly); Enterprise via sales",
+				"source": "https://www.grammarly.com/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "ai-rewrite",
+					"support": "yes",
+					"fact": "Rewrites a paragraph in one click to improve clarity and flow.",
+					"source": "https://www.grammarly.com/"
+				},
+				{
+					"key": "tone-suggestions",
+					"support": "yes",
+					"fact": "Suggests tone changes that fit the context of the message.",
+					"source": "https://www.grammarly.com/"
+				},
+				{
+					"key": "browser-extensions",
+					"support": "yes",
+					"fact": "Offers extensions for Chrome, Safari, Firefox and Edge, plus a Google Docs integration.",
+					"source": "https://www.grammarly.com/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": ["Grammarly sends text to its cloud; {@app}'s AI runs locally by default."]
+		},
+		{
+			"id": "apple-writing-tools",
+			"product": {
+				"name": "Apple Intelligence Writing Tools",
+				"url": "https://www.apple.com/apple-intelligence/",
+				"version": "Built into macOS 27",
+				"version_source": "https://support.apple.com/guide/mac-help/mchldcd6c260/mac",
+				"vendor": "Apple",
+				"platforms": ["macos", "ios"],
+				"licence": "proprietary",
+				"price": "No price stated; some server features have daily usage limits",
+				"source": "https://www.apple.com/apple-intelligence/",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "grammar-style-check",
+					"support": "yes",
+					"fact": "Checks grammar and spelling and offers suggestions almost anywhere you type.",
+					"source": "https://www.apple.com/apple-intelligence/"
+				},
+				{
+					"key": "ai-rewrite",
+					"support": "yes",
+					"fact": "Rewrites selected text in a different wording or tone and summarizes documents, including in third-party apps.",
+					"source": "https://support.apple.com/guide/mac-help/mchldcd6c260/mac"
+				},
+				{
+					"key": "availability-limits",
+					"support": "partial",
+					"fact": "Needs Apple Intelligence on a compatible device and is not available in every language or region.",
+					"source": "https://support.apple.com/guide/mac-help/mchldcd6c260/mac"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "ollama",
+			"product": {
+				"name": "Ollama",
+				"url": "https://ollama.com/",
+				"version": "Ollama v0.40.25",
+				"version_source": "https://github.com/ollama/ollama/releases/latest",
+				"vendor": "Ollama",
+				"platforms": ["macos", "windows", "linux"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://github.com/ollama/ollama",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "local-models",
+					"support": "yes",
+					"fact": "Runs open models on your own machine and can also reach cloud-hosted releases.",
+					"source": "https://github.com/ollama/ollama"
+				},
+				{
+					"key": "rest-api",
+					"support": "yes",
+					"fact": "Serves an HTTP API on localhost port 11434, with official Python and JavaScript libraries.",
+					"source": "https://github.com/ollama/ollama"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": ["{@app} manages an Ollama runtime itself rather than competing with it."]
+		},
+		{
+			"id": "lm-studio",
+			"product": {
+				"name": "LM Studio",
+				"url": "https://lmstudio.ai/",
+				"version": "LM Studio 0.4.32",
+				"platforms": ["macos", "windows", "linux"],
+				"licence": "proprietary",
+				"price": "free under its terms of use",
+				"source": "https://lmstudio.ai/download",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "local-models",
+					"support": "yes",
+					"fact": "Downloads and runs local models in the app on the MLX and llama.cpp runtimes.",
+					"source": "https://lmstudio.ai/"
+				},
+				{
+					"key": "rest-api",
+					"support": "yes",
+					"fact": "Provides a programmable API with lmstudio-js and lmstudio-python SDKs and a CLI.",
+					"source": "https://lmstudio.ai/download"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

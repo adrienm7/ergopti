@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Deprecation Policy Gate
  * DESCRIPTION:
- * Runs tools/lib/deprecations.cjs on manifest/deprecations.json against the
+ * Runs deprecations.cjs on manifest/deprecations.json against the
  * tree: each deprecated export of a module's public entry and each
  * deprecated root npm script still exists and still warns until its
  * module reaches the removal major, and is gone once it has. Every rule is
@@ -21,9 +21,10 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const deprecations = require('../lib/deprecations.cjs');
 const modules = require('../lib/modules.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT_WARNING = 'node ./tools/dev/deprecated-script.cjs';
+const ROOT = repoPaths.REPO_ROOT;
+const { SCRIPT_WARNING } = deprecations;
 
 /**
  * Says whether an export of a source text exists and warns.
@@ -114,7 +115,7 @@ assert.deepEqual(deprecations.check({ schema: 2 }, tree('1.0.0', '')), [
 ]);
 const unknownScript = spawnSync(
 	process.execPath,
-	[path.join(ROOT, 'tools/dev/deprecated-script.cjs'), 'zz-none'],
+	[repoPaths.abs('tools', 'dev', 'deprecated-script.cjs'), 'zz-none'],
 	{
 		encoding: 'utf8'
 	}

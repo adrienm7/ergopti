@@ -1,6 +1,6 @@
 ---
 name: meta-test
-description: Write resilient AHK tests that inspect driver source. Use when a test scans source instead of calling behavior directly.
+description: Write resilient AHK and Lua tests that inspect driver source (helper reads, no pinned paths, comment-safe positions, registration in run_all.ahk). Use when a test scans source instead of calling behaviour, for a pinned-source-read failure, or for "test qui lit le code source", "meta-test", "source-scanning test".
 ---
 
 # Writing source-scanning meta-tests
@@ -40,7 +40,7 @@ obvious to the next reader.
 ## The same rule on macOS — and it is automated
 
 Lua tests use `helpers.read_driver_source(symbol)`, never
-`helpers.driver_root() .. "modules/foo/bar.lua"`. The twin ratchet is
+`helpers.driver_root() .. "<area>/engine/<file>.lua"`. The twin ratchet is
 `tools/test/test-no-pinned-source-reads-lua.cjs`.
 
 You should not have to think about this: **the pre-commit hook blocks a staged
@@ -92,6 +92,11 @@ AssertEqual(CountOccurrences(Src, "try TapHoldTrack"),
 `tests/run_all.ahk` uses one explicit `#Include` per test file — adding a file to
 the directory is **not** enough. Add its `#Include` or the test never runs, and a
 "passing" suite proves nothing about your fix.
+
+`run_all.ahk` and `test_framework.ahk` are sealed sources of the Windows
+updater cohort: after editing either, commit, then reseal (skill `ahk-driver`,
+"Sealed updater sources"), or `tools/test/test-windows-updater-original-source.cjs`
+fails.
 
 ## Structure
 

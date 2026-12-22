@@ -192,6 +192,11 @@ const RECOVERY = [
 		' Reload the page, or reopen the window, to try again.'
 	],
 	[
+		'layout_editor.error.own_layouts_unavailable',
+		' Reopen « Start from » to try again.',
+		{ key: 'layout_editor.start.title' }
+	],
+	[
 		'layout_editor.error.studio_invalid_layout',
 		' Reload the page, or reopen the window, to try again.'
 	],

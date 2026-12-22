@@ -654,6 +654,18 @@ such a child a filtered command (`pgrep -l -f <pattern>`, `ps -p <pids>`, a
 pipe into awk inside `/bin/sh -c`), never a whole-machine listing. The Linux
 process runner refuses output past 64 KiB (`process_limits.max_output_bytes`).
 
+### project-hs-task-without-streaming-has-no-live-stdin
+
+`hs.task:start` closes the standard input of a task that has neither a
+streaming callback nor input queued by `setInput` (`libtask.m` 1.1.1,
+`task_launch`), and closes it after writing when input was queued. A child
+that lives until its input ends therefore leaves at once: the permission drag
+icon exited with 0 « the standard input closed » 0.1 s after every launch and
+flashed a Dock tile per relaunch (`drag-icon-stdin-open`). Give such a child
+an `on_chunk` in `ShellRunner.spawn`; `set_input` refuses input after the
+launch of a non-streaming task. A streaming task hands stderr to `on_chunk`,
+so read an exit reason there, not only in the completion callback.
+
 ### project-hs-webview-becomes-key-only-with-text-entry
 
 A Hammerspoon webview window becomes key only while it allows text entry
@@ -752,6 +764,13 @@ cause. A Lua caller that must name the cause runs the launcher's
 (the manual update check, UPD-13). The worker's stdout is binary frames, which
 hs.task delivers as text: the adapter redirects them to a private file and reads
 it back with `io.open(path, "rb")`; never parse the frames from task stdout.
+The worker serves GET and HEAD only, and `ManagedHTTPWorkerTests` pins the
+refusal of POST: a POST caller that must name a cause, such as the Test-API
+probe (`ai/engine/api/probe_network_report.lua`), stays on hs.http and,
+when it gets no HTTP answer, has the worker request the endpoint's https origin
+once, without the key, to carry its receipt. A Python helper (the managed
+Ollama installer) prints a closed fact, `native:<reason>` or `curl:<exit>`,
+which `managed_http_protocol.fact_receipt` alone maps to a receipt.
 
 ### project-hs-pathwatcher-start-hides-native-refusal
 
@@ -975,6 +994,19 @@ runtime entry is also needed is unproven: read TCC's attribution on a Mac
 Action: the boot wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
+
+### project-macos-engine-folder-is-pinned-in-the-installed-runtime
+
+The embedded engine's folder and executable are `identifiers.json`
+`app.engine_bundle` and `app.engine_executable` (still `Hammerspoon.app` and
+`Hammerspoon`), read by the launcher, the build scripts and the Lua runtime.
+Two native copies cannot read them: `OwnedRuntimeMaintenanceLineage.hpp`
+(compiled into the owned remap runtime, a separately signed release asset whose
+source is pinned in `core_sdk/sdk_source.py`) and
+`installed_physical_source.mm`. Action: rename the engine only together with a
+rebuilt and republished runtime; the `engine_bundle` kind of
+`identifier-literal-baseline.json` lists every typed copy left. Keep the bundle
+identifier: TCC grants, preferences and the stale-entry reset key on it.
 
 ### project-hs-input-source-single-owner
 
@@ -1532,6 +1564,17 @@ tick of the standard window's checkbox made every later check download
 silently. Action: keep the flag false in the bundle, prove
 `UpdateConsentPolicy` on the live updater before `start()`, and present updates
 through `CatalogUpdateUserDriver`; the standard driver is English-only.
+
+### project-sparkle-install-command-needs-the-consent-token
+
+Any process may open the `ergoptiplus://` scheme, so
+`/install/<channel>/<tag>/<token>` skips Sparkle's prompt only when the token
+equals the one the launcher drew for its own process
+(`UpdateConsentToken`, child variable `ERGOPTI_UPDATE_CONSENT_TOKEN`); a
+well-formed but wrong token becomes a plain check that asks. Action: never add
+a URL verb that consents without it, keep the variable in
+`launcher_environment.lua`'s managed keys so no helper inherits it, and log
+command paths through `UpdaterCommandRouter.loggedPath`.
 
 ### project-sparkle-installer-progress-is-outside-the-user-driver
 

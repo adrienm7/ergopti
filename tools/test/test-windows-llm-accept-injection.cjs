@@ -93,7 +93,7 @@ check(
 const lines = sender.split('\n');
 const ownerStart = lines.findIndex((line) => /^_TextSenderAtSendLevel\(/.test(line));
 const primitiveCall =
-	/(_AHK_SendInput|_AHK_SendText|SenderFn)\.Call\(|HS_RunSyntheticInputTransaction\(/;
+	/(_AHK_SendBatch|_AHK_SendText|SenderFn)\.Call\(|HS_RunSyntheticInputTransaction\(/;
 let primitiveCalls = 0;
 lines.forEach((line, index) => {
 	if (!primitiveCall.test(line)) return;
@@ -110,16 +110,16 @@ check(
 	`expected the funnel's declared send and the direct SendText, found ${primitiveCalls} primitive call(s)`
 );
 check(
-	bodyOf(sender, '_TextSenderSendInput').includes(
-		'_TextSenderAtSendLevel(_AHK_SendInput.Bind(Keys))'
+	bodyOf(sender, '_TextSenderSendBatch').includes(
+		'_TextSenderAtSendLevel(_AHK_SendBatch.Bind(Keys))'
 	),
-	'_TextSenderSendInput must emit an undeclared key through _TextSenderAtSendLevel'
+	'_TextSenderSendBatch must emit an undeclared key through _TextSenderAtSendLevel'
 );
 check(
-	bodyOf(sender, '_TextSenderSendInput').includes(
+	bodyOf(sender, '_TextSenderSendBatch').includes(
 		'_TextSenderAtSendLevel(_AHK_SendEvent.Bind(Keys))'
 	),
-	"_TextSenderSendInput must emit an AltGr layout's RAlt edge through _TextSenderAtSendLevel too"
+	"_TextSenderSendBatch must emit an AltGr layout's RAlt edge through _TextSenderAtSendLevel too"
 );
 check(
 	bodyOf(sender, '_TextSenderRunAtomicOutput').includes('_TextSenderAtSendLevel(SenderFn)'),
@@ -129,7 +129,7 @@ check(
 // 2. A direct text is one Text-mode batch.
 const textSend = bodyOf(sender, 'TextSend');
 check(
-	textSend.includes('_AHK_SendInput.Bind(ErasePrefix . "{Text}" . Text)'),
+	textSend.includes('_AHK_SendBatch.Bind(ErasePrefix . "{Text}" . Text)'),
 	'TextSend must type a direct atomic text as one Text-mode SendInput batch'
 );
 check(

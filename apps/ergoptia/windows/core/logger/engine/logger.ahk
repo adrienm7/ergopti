@@ -976,9 +976,11 @@ LoggerReadAfterFlush(Read, Refuse, Ports := 0, Attempt := 1) {
 
 ; The logger's one native timer call: the flusher's period and a read's retry
 ; (a negative period runs Fn once). The logger loads before the timer
-; scheduler, whose failures it reports, so it cannot schedule through it.
-_LoggerArmTimer(Fn, PeriodMs) {
-	SetTimer(Fn, PeriodMs)
+; scheduler, whose failures it reports, so it cannot schedule through it. The
+; timer inventory (test_fast_timer_inventory.ahk) reads every call of this
+; function as an arming site, so a poller armed here is listed by its own name.
+_LoggerArmTimer(LoggerTimerFn, PeriodMs) {
+	SetTimer(LoggerTimerFn, PeriodMs)
 }
 
 ; An owner under OnExit can only resume once OnExit returns, so such a refusal

@@ -83,8 +83,7 @@ function metaContent(head, selector) {
 /**
  * Whether a site path is outside the pages the gate and the sitemaps cover:
  * an exact excluded path, or below an excluded entry that ends with "/" (the
- * app's web views published under /ergopti_plus/ are app resources, not
- * site pages).
+ * app's web views the public map serves are app resources, not site pages).
  * @param {Readonly<object>} config The validated configuration.
  * @param {string} sitePath A site path.
  * @returns {boolean} True when excluded.

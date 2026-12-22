@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"title": "Positioning notes",
-	"description": "One honest note per competitor. Product names are {@app}, {@layout}, {@lab} or {@trainer}; no figure about the project (the generated files hold them). Checked by tools/test/test-site-content-catalog.cjs.",
+	"description": "One honest note per competitor. Product names are {@app}, {@layout}, {@lab} or {@trainer}; no figure about the project (the generated files hold them). Checked by {tools.test}/test-site-content-catalog.cjs.",
 	"type": "object",
 	"required": ["schema_version", "notes"],
 	"properties": {

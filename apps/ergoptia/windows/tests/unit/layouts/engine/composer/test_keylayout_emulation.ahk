@@ -1002,6 +1002,57 @@ _KLT_ShippedCase() {
 	AssertEqual("register", _KLT_Join(Log), "no download in any case")
 }
 
+Test("keylayout emulation: the layout manager reloads the emulated layout in place (layout-change-in-place)",
+	() => _KLT_WithEmulation(_KLT_ReloadInPlaceCase))
+
+; Linux and macOS reload their emulation in place after the layout manager
+; changed the emulated layout (maintainer decision, 2026-11-25); Windows
+; reloaded the driver, which closed the layout manager. The hotkeys this boot
+; registered stay, the copy is resolved as the boot resolves it.
+_KLT_ReloadInPlaceCase() {
+	global KLE_Model, KLE_Id, KLE_Registered, KLE_BootFailedId
+	SavedRegistered := KLE_Registered, SavedFailed := KLE_BootFailedId
+	Log := []
+	NoFetch := (*) => Log.Push("fetch")
+	try {
+		KeylayoutEmulation_Unload()
+		KLE_BootFailedId := ""
+		KLE_Registered := false
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+			AssertFalse(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch)),
+				"a boot that registered no emulation hotkeys must reload the driver"))
+		AssertFalse(IsObject(KLE_Model))
+		KLE_Registered := true
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+			AssertFalse(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch)),
+				"hotkeys registered for no layout at boot are not this layout's"))
+		_KLT_Load("ergol")
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergopti"), () =>
+			AssertFalse(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch)),
+				"a layout that is not the chosen one is not reloaded"))
+		; Uninstalled, not shipped: the emulation stops and the menu names it.
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+			AssertTrue(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadNothing, NoFetch))))
+		AssertFalse(IsObject(KLE_Model), "an uninstalled layout is no longer emulated")
+		AssertEqual("ergol", KeylayoutEmulation_FailedId())
+		; Installed again: it resumes without registering anything.
+		_KLT_WithLayoutFeatures(_KLT_BootLayout("ergol"), () =>
+			AssertTrue(KeylayoutEmulation_ReloadInPlace("ergol", "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch))))
+		AssertTrue(IsObject(KLE_Model))
+		AssertEqual("ergol", KLE_Id)
+		AssertEqual("", KeylayoutEmulation_FailedId(), "installed again, the failure clears")
+		AssertEqual(0, Log.Length, "the in-place reload never registers nor downloads")
+		Composer := LayoutRegistry_Composer()["id"]
+		_KLT_WithLayoutFeatures(_KLT_BootLayout(Composer), () =>
+			AssertFalse(KeylayoutEmulation_ReloadInPlace(Composer, "C:\cfg\", _KLT_BootDeps(Log, _KLT_ReadRepoLocal, NoFetch)),
+				"the composed layout's source hotkeys follow the boot"))
+	} finally {
+		KeylayoutEmulation_Unload()
+		KLE_Registered := SavedRegistered
+		KLE_BootFailedId := SavedFailed
+	}
+}
+
 ; Capture the actual registration boundary, including names built by concatenation.
 ; Resolve expectations independently from the shared physical-key registry.
 _KLT_ResetKeyCase(Code) {

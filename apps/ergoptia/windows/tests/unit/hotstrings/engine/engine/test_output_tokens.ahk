@@ -59,8 +59,8 @@ _HOT_Record(Keys) {
 ; Fires Typed on a clean engine holding one entry registered the way every loader
 ; registers it, and returns the one burst it sent.
 _HOT_Fire(IsCaseSensitive, Flags, Trigger, Output, Typed, Options := 0) {
-	global _AHK_SendInput, _HOT_Bursts
-	_AHK_SendInput := _HOT_Record
+	global _AHK_SendBatch, _HOT_Bursts
+	_AHK_SendBatch := _HOT_Record
 	_HOT_Bursts := []
 	HSE_RegistryClear()
 	HSE_HardReset()
@@ -152,8 +152,8 @@ Test("hotstring output: an explicit OnlyText is not reinterpreted (hs-output-tok
 	() => _HCA_Run(1, _HOT_ExplicitOptionWinsImpl))
 
 _HOT_CacheRowsImpl() {
-	global _AHK_SendInput, _HOT_Bursts, ScriptInformation
-	_AHK_SendInput := _HOT_Record
+	global _AHK_SendBatch, _HOT_Bursts, ScriptInformation
+	_AHK_SendBatch := _HOT_Record
 	_HOT_Bursts := []
 	HSE_RegistryClear()
 	HSE_HardReset()
@@ -170,8 +170,8 @@ Test("hotstring output: a cached shipped row decodes its code point (hs-output-t
 	() => _HCA_Run(1, _HOT_CacheRowsImpl))
 
 _HOT_CascadeImpl() {
-	global _HCA_Screen, _AHK_SendInput, _HOT_Bursts
-	_AHK_SendInput := _HOT_Record
+	global _HCA_Screen, _AHK_SendBatch, _HOT_Bursts
+	_AHK_SendBatch := _HOT_Record
 	_HOT_Bursts := []
 	HSE_RegisterFromTomlFlags(true, "*?", "ab", "cd", Map("Priority", HSE_PRIORITY_COMMON))
 	HSE_RegisterFromTomlFlags(true, "*?", "cd", "ef{Left}", Map("Priority", HSE_PRIORITY_COMMON))

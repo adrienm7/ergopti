@@ -1,0 +1,123 @@
+{
+	"schema": 1,
+	"competitors": [
+		{
+			"id": "circut",
+			"product_ref": "{hotstrings}",
+			"areas": ["presentation"],
+			"features": [],
+			"better": [
+				"The Little Big Details page, an honest list of non-features and an anchored changelog."
+			],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "linear",
+			"product": {
+				"name": "Linear",
+				"url": "https://linear.app/",
+				"version": "web, no version",
+				"vendor": "Linear",
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "Free $0; Basic $10 and Business $16 per user/month billed yearly",
+				"source": "https://linear.app/",
+				"checked": "2026-12-21"
+			},
+			"areas": ["presentation"],
+			"features": [
+				{
+					"key": "anchored-changelog",
+					"support": "yes",
+					"fact": "Each dated changelog entry has its own permalink, and feature headings have anchors.",
+					"source": "https://linear.app/changelog"
+				},
+				{
+					"key": "changelog-filtering",
+					"support": "yes",
+					"fact": "Category tabs filter the changelog; smaller changes are grouped by product area.",
+					"source": "https://linear.app/changelog"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "raycast",
+			"product_ref": "{hotstrings}",
+			"areas": ["presentation"],
+			"features": [],
+			"better": [
+				"Full on-screen keyboard graphics and realistic interface mockups (seen on raycast.com on 2026-12-21)."
+			],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "stripe-docs",
+			"product": {
+				"name": "Stripe Docs",
+				"url": "https://docs.stripe.com/",
+				"version": "web, no version",
+				"vendor": "Stripe",
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "free to read",
+				"source": "https://docs.stripe.com/",
+				"checked": "2026-12-21"
+			},
+			"areas": ["documentation"],
+			"features": [
+				{
+					"key": "use-case-navigation",
+					"support": "yes",
+					"fact": "The home page routes readers by use case and by product family.",
+					"source": "https://docs.stripe.com/"
+				},
+				{
+					"key": "variant-pages",
+					"support": "yes",
+					"fact": "Guides offer variants per integration and are also available as Markdown.",
+					"source": "https://docs.stripe.com/payments/accept-a-payment"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "teenage-engineering",
+			"product": {
+				"name": "teenage engineering",
+				"url": "https://teenage.engineering/",
+				"version": "web, no version",
+				"vendor": "teenage engineering",
+				"platforms": ["web"],
+				"licence": "proprietary",
+				"price": "free to read",
+				"source": "https://teenage.engineering/",
+				"checked": "2026-12-21"
+			},
+			"areas": ["presentation"],
+			"features": [
+				{
+					"key": "image-led-layout",
+					"support": "yes",
+					"fact": "Visuals lead, with few text blocks.",
+					"source": "https://teenage.engineering/"
+				},
+				{
+					"key": "minimal-typography",
+					"support": "yes",
+					"fact": "Uses uppercase promotional copy and short lowercase navigation labels.",
+					"source": "https://teenage.engineering/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

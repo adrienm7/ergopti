@@ -362,7 +362,6 @@ function M.new(ports)
 		waiters = nil
 		if ok then
 			Logger.success(LOG, "Owned runtime installed and the driver activation requested.")
-			if progress then progress.done() end
 		elseif reason == REASON.CANCELLED then
 			Logger.info(LOG, "Owned runtime install cancelled at the administrator prompt.")
 			if progress then progress.cancelled() end
@@ -376,6 +375,9 @@ function M.new(ports)
 			local called, failure = pcall(waiter, ok, reason, detail, cause)
 			if not called then Logger.error(LOG, "Owned runtime install callback failed: %s.", tostring(failure)) end
 		end
+		-- Ended after the waiters: one that admits the runtime in place continues the session instead
+		-- (install_progress.hand_over), so its admission shows in the same step log.
+		if ok and progress then progress.done() end
 	end
 
 	--- Asks pqrs' manager to activate the driver the package staged.

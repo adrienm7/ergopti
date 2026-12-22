@@ -1,6 +1,6 @@
 {
 	"$schema": "./schema/software_alternatives.schema.json",
-	"_description": "Sourced facts about keyboard remapping, text-expansion, automation, firmware and layout-editing software, for the website's comparison pages. Each fact is {value, source_url, retrieved[, note]}: the value read on source_url on the retrieved date (Europe/Paris), or null with a note when no page read confirmed it. A value is never inferred from a page's silence. « strengths » are short honest notes on where the product is strong. English only; tools/test/test-site-content-catalog.cjs checks the shape.",
+	"_description": "Sourced facts about keyboard remapping, text-expansion, automation, firmware and layout-editing software, for the website's comparison pages. Each fact is {value, source_url, retrieved[, note]}: the value read on source_url on the retrieved date (Europe/Paris), or null with a note when no page read confirmed it. A value is never inferred from a page's silence. « strengths » are short honest notes on where the product is strong. English only; {tools.test}/test-site-content-catalog.cjs checks the shape.",
 	"schema_version": 1,
 	"retrieved": "2026-12-21",
 	"products": [

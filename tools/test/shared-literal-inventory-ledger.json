@@ -19,12 +19,12 @@
 		"reason": "A constant name two or three drivers each declare, measured when Rule A was written; it moves to _shared once.",
 		"entries": [
 			"NS_PER_MS",
-			"MS_PER_SEC",
 			"USER_AGENT",
 			"BINDING_PREFIX",
 			"CATALOGUE_REL_PATH",
 			"MAGIC",
 			"MAX_DEPTH",
+			"MS_PER_SEC",
 			"READY",
 			"AI_ACTION_PREFIX",
 			"CANCELLED",
@@ -638,8 +638,7 @@
 			"SPOTLIGHT_TELEPORT_DURATION_S",
 			"KEYSTROKE_NO_DELAY_US #4",
 			"SURROUND_CLOSE_DELAY_SEC",
-			"TRANSFORM_LOCK_TIMEOUT_SEC",
-			"MS_PER_SEC #2"
+			"TRANSFORM_LOCK_TIMEOUT_SEC"
 		]
 	},
 	"macos.enum_name": {

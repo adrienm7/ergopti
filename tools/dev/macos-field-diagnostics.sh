@@ -82,7 +82,7 @@ field_mac_instances() {
 		[ -n "${path}" ] || continue
 		case "${path}" in
 			*"/Contents/MacOS/${ERGOPTI_APP_NAME}") role=driver; name="${ERGOPTI_APP_NAME}" ;;
-			*"${ERGOPTI_APP_BUNDLE}/Contents/Frameworks/Hammerspoon.app/"*) role=engine; name=Hammerspoon ;;
+			*"${ERGOPTI_APP_BUNDLE}/Contents/Frameworks/${ERGOPTI_APP_ENGINE_BUNDLE}/"*) role=engine; name=Hammerspoon ;;
 			*"/Hammerspoon.app/Contents/MacOS/Hammerspoon") role=remapper; name="Hammerspoon (standalone)" ;;
 			*"${ERGOPTI_APP_NAME}"*|"${FIELD_OWNED_RUNTIME_DIR}"*) role=helper; name="${path##*/}" ;;
 			*) continue ;;
@@ -278,7 +278,7 @@ field_mac_idle_cpu() {
 			"window_ms=$((FIELD_IDLE_SECONDS * 1000))" "percent=${percent}" \
 			"rss_kb=$(ps -p "${pid}" -o rss= 2>/dev/null | tr -d ' ')" "budget_percent=${budget}"
 		case "$(ps -p "${pid}" -o comm= 2>/dev/null)" in
-			*"${ERGOPTI_APP_BUNDLE}/Contents/Frameworks/Hammerspoon.app/"*) hs="${pid}"; hs_percent="${percent}" ;;
+			*"${ERGOPTI_APP_BUNDLE}/Contents/Frameworks/${ERGOPTI_APP_ENGINE_BUNDLE}/"*) hs="${pid}"; hs_percent="${percent}" ;;
 		esac
 	done
 	echo "== busiest processes (top, second sample: CPU %, idle wakeups, energy)"

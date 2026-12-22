@@ -1,6 +1,6 @@
 ---
 name: perf-profiling
-description: Measure a driver before proposing or implementing performance work. Use for AHK, Hammerspoon, latency, hot-path, startup, CPU, or memory audits; also matches "audit perf AHK" and "audit perf Hammerspoon".
+description: Measure a driver before proposing or implementing performance work (resolved log path, provenance, tail latency, one mechanism at a time). Use for AutoHotkey or Hammerspoon latency, hot-path, startup, CPU or memory work, and for "audit perf AHK", "audit perf Hammerspoon", "c'est lent", "le démarrage est lent", "why is typing slow".
 ---
 
 # Performance profiling

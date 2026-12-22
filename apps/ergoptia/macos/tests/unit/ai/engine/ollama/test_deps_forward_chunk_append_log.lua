@@ -25,7 +25,11 @@ helpers.assert_true(
 -- Test 2: append_log must appear inside forward_chunk.
 local fc_pos = src:find("local function forward_chunk", 1, true)
 helpers.assert_true(fc_pos ~= nil, "forward_chunk must exist (lib-deps-3)")
-local fc_body = src:sub(fc_pos, fc_pos + 900)
+-- The whole function, to its closing column-0 end: a fixed window broke when a
+-- protocol line was added at its top.
+local fc_end = src:find("\nend\n", fc_pos, true)
+helpers.assert_true(fc_end ~= nil, "forward_chunk must close (lib-deps-3)")
+local fc_body = src:sub(fc_pos, fc_end)
 local has_append_in_fc = fc_body:find("append_log", 1, true) ~= nil
 helpers.assert_true(
 	has_append_in_fc,

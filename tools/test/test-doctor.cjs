@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Host Doctor Gate
  * DESCRIPTION:
- * `npm run doctor` (tools/dev/doctor.cjs) must find every problem a host can
+ * `npm run doctor` (doctor.cjs) must find every problem a host can
  * have and stay silent on a ready one; mise.toml must pin Lua and LuaJIT and
  * leave Node and Python to their single pins (.node-version, .python-version),
  * which it reads as idiomatic version files.
@@ -18,8 +18,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const doctor = require('../dev/doctor.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const mise = fs.readFileSync(path.join(ROOT, 'mise.toml'), 'utf8');
 const tools = doctor.parseMiseTools(mise);
 assert.deepEqual(

@@ -1,0 +1,135 @@
+{
+	"schema": 1,
+	"competitors": [
+		{
+			"id": "genkey",
+			"product": {
+				"name": "Genkey",
+				"url": "https://semilin.github.io/genkey/",
+				"version": "genkey v1.2.1 (git tag)",
+				"version_source": "https://github.com/semilin/genkey/tags",
+				"vendor": "semilin",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0-or-later",
+				"price": "free",
+				"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "generate",
+					"support": "yes",
+					"fact": "Analysis, generation, custom weights and heatmap output; used to create Semimak.",
+					"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md"
+				},
+				{
+					"key": "maintained",
+					"support": "no",
+					"fact": "No longer actively developed; the author points to Oxeylyzer.",
+					"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md"
+				},
+				{
+					"key": "sfb-definition",
+					"support": "yes",
+					"fact": "SFB% counts same-finger distinct pairs in both orders, without repeats, divided by the keystrokes on the layout's keys rather than by bigrams.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)"
+				},
+				{
+					"key": "word-boundaries",
+					"support": "no",
+					"fact": "Space and newline reset the history, so no n-gram crosses a word boundary.",
+					"source": "https://github.com/semilin/genkey",
+					"version": "genkey @f1f4173 (2024-07-03)"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [],
+			"notes": "On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator."
+		},
+		{
+			"id": "keyboard-layout-analyzer",
+			"product": {
+				"name": "Keyboard Layout Analyzer",
+				"url": "https://patorjk.com/keyboard-layout-analyzer/",
+				"version": "web, no version",
+				"vendor": "patorjk",
+				"platforms": ["web"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "layout-comparison",
+					"support": "yes",
+					"fact": "Compares layouts such as QWERTY, Dvorak, Colemak, AZERTY, Workman and Neo 2.",
+					"source": "https://patorjk.com/keyboard-layout-analyzer/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "ergo-l",
+			"product_ref": "{layouts}",
+			"areas": ["analyzer"],
+			"features": [
+				{
+					"key": "dead-key-modelling",
+					"support": "yes",
+					"fact": "Its analyzer turns each character into its key sequence, dead keys included; Shift and AltGr add no stroke.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)"
+				},
+				{
+					"key": "sfb-definition",
+					"support": "yes",
+					"fact": "SFU and SKU are percentages of all two-key windows, repeats reported separately as SKU.",
+					"source": "https://github.com/Nuclear-Squid/ergol",
+					"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)"
+				}
+			],
+			"better": [
+				"The only analyzer found that models French dead keys, which matters for Ergopti's accented letters."
+			],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "cmini",
+			"product": {
+				"name": "cmini",
+				"url": "https://github.com/Apsu/cmini",
+				"version": "cmini @0db088e (2026-08-23)",
+				"platforms": ["service"],
+				"licence": "open-source",
+				"price": "free",
+				"source": "https://github.com/Apsu/cmini",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "sfb-definition",
+					"support": "yes",
+					"fact": "SFB excludes repeats and space but divides by the sum of all bigrams, repeats and unknown characters included.",
+					"source": "https://github.com/Apsu/cmini"
+				},
+				{
+					"key": "row-aware",
+					"support": "no",
+					"fact": "Has no scissor or LSB stat and uses only each key's finger, not its row, so Colemak and Colemak-DH score the same.",
+					"source": "https://github.com/Apsu/cmini"
+				}
+			],
+			"better": ["The analyzer the AKL community quotes on Discord, with 18 pre-built corpora."],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

@@ -1,0 +1,339 @@
+{
+	"schema": 1,
+	"ergopti": [
+		{
+			"key": "tap-hold",
+			"support": "yes",
+			"fact": "Tap-hold keys, layers and shortcuts are built into the app on Windows, macOS and Linux.",
+			"source": "{ergoptia.shared}/tap_hold"
+		}
+	],
+	"competitors": [
+		{
+			"id": "qmk",
+			"product": {
+				"name": "QMK Firmware",
+				"url": "https://qmk.fm/",
+				"version": "QMK 0.35.2 (git tag)",
+				"version_source": "https://github.com/qmk/qmk_firmware/tags",
+				"vendor": "QMK collaborators",
+				"platforms": ["firmware"],
+				"licence": "open-source",
+				"price": "free",
+				"source": "https://qmk.fm/",
+				"checked": "2026-12-21"
+			},
+			"areas": ["tap-hold"],
+			"features": [
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"fact": "Mod-Tap and Layer-Tap keys with options such as Permissive Hold and Chordal Hold.",
+					"source": "https://docs.qmk.fm/tap_hold"
+				},
+				{
+					"key": "hardware",
+					"support": "yes",
+					"fact": "Supports over 3000 keyboards on Atmel AVR and Arm.",
+					"source": "https://qmk.fm/"
+				}
+			],
+			"better": ["Mature tap-hold tuning (Permissive Hold, Chordal Hold) on the keyboard itself."],
+			"taken": [],
+			"differences": [
+				"QMK needs a programmable keyboard and a firmware build; {@app} runs on any keyboard."
+			]
+		},
+		{
+			"id": "zmk",
+			"product": {
+				"name": "ZMK Firmware",
+				"url": "https://zmk.dev/",
+				"version": "ZMK v0.3",
+				"version_source": "https://zmk.dev/docs/keymaps/behaviors/hold-tap",
+				"vendor": "ZMK Project Contributors",
+				"platforms": ["firmware"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://zmk.dev/",
+				"checked": "2026-12-21"
+			},
+			"areas": ["tap-hold"],
+			"features": [
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"fact": "Hold-tap behaviours; mod-tap defaults to a 200 ms tapping term and hold-preferred.",
+					"source": "https://zmk.dev/docs/keymaps/behaviors/hold-tap"
+				},
+				{
+					"key": "wireless",
+					"support": "yes",
+					"fact": "Wireless-first, built on Zephyr.",
+					"source": "https://zmk.dev/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [
+				"ZMK needs a programmable, usually wireless, keyboard; {@app} runs on any keyboard."
+			]
+		},
+		{
+			"id": "kanata",
+			"product": {
+				"name": "Kanata",
+				"url": "https://github.com/jtroo/kanata",
+				"version": "Kanata v1.13.0 (git tag)",
+				"version_source": "https://github.com/jtroo/kanata/tags",
+				"vendor": "jtroo",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "LGPL-3.0-only",
+				"price": "free",
+				"source": "https://raw.githubusercontent.com/jtroo/kanata/main/README.md",
+				"checked": "2026-12-21"
+			},
+			"areas": ["tap-hold", "remapping"],
+			"features": [
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"fact": "Supports tap-hold, macros and unicode.",
+					"source": "https://raw.githubusercontent.com/jtroo/kanata/main/README.md"
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"fact": "Supports multiple layers.",
+					"source": "https://raw.githubusercontent.com/jtroo/kanata/main/README.md"
+				}
+			],
+			"better": ["One cross-platform config format for layers and tap-hold."],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "kmonad",
+			"product": {
+				"name": "KMonad",
+				"url": "https://github.com/kmonad/kmonad",
+				"version": "KMonad 0.4.5 (git tag)",
+				"version_source": "https://github.com/kmonad/kmonad/tags",
+				"vendor": "David Janssen",
+				"platforms": ["linux", "windows", "macos"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://raw.githubusercontent.com/kmonad/kmonad/master/README.md",
+				"checked": "2026-12-21"
+			},
+			"areas": ["tap-hold", "remapping"],
+			"features": [
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"fact": "Supports layers, multi-tap and tap-hold.",
+					"source": "https://raw.githubusercontent.com/kmonad/kmonad/master/README.md"
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"fact": "Supports layers.",
+					"source": "https://raw.githubusercontent.com/kmonad/kmonad/master/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "keyd",
+			"product": {
+				"name": "keyd",
+				"url": "https://github.com/rvaiya/keyd",
+				"version": "keyd v2.6.0 (git tag)",
+				"version_source": "https://github.com/rvaiya/keyd/tags",
+				"vendor": "Raheman Vaiya",
+				"platforms": ["linux"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://raw.githubusercontent.com/rvaiya/keyd/master/README.md",
+				"checked": "2026-12-21"
+			},
+			"areas": ["tap-hold", "remapping"],
+			"features": [
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"fact": "overload(layer, key), e.g. capslock = overload(control, esc), gives tap/hold.",
+					"source": "https://raw.githubusercontent.com/rvaiya/keyd/master/README.md"
+				},
+				{
+					"key": "wayland",
+					"support": "yes",
+					"fact": "A system-wide daemon at kernel input level, not tied to X11.",
+					"source": "https://raw.githubusercontent.com/rvaiya/keyd/master/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "xremap",
+			"product": {
+				"name": "xremap",
+				"url": "https://github.com/xremap/xremap",
+				"version": "xremap v0.16.6 (git tag)",
+				"version_source": "https://github.com/xremap/xremap/tags",
+				"vendor": "Takashi Kokubun",
+				"platforms": ["linux"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://raw.githubusercontent.com/xremap/xremap/master/README.md",
+				"checked": "2026-12-21"
+			},
+			"areas": ["remapping"],
+			"features": [
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"fact": "Remaps a key differently when pressed alone or held.",
+					"source": "https://raw.githubusercontent.com/xremap/xremap/master/README.md"
+				},
+				{
+					"key": "wayland",
+					"support": "yes",
+					"fact": "Uses evdev/uinput, so it works on X11 and Wayland.",
+					"source": "https://raw.githubusercontent.com/xremap/xremap/master/README.md"
+				},
+				{
+					"key": "app-specific",
+					"support": "yes",
+					"fact": "Supports app-specific and device-specific remapping.",
+					"source": "https://raw.githubusercontent.com/xremap/xremap/master/README.md"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "karabiner-elements",
+			"product": {
+				"name": "Karabiner-Elements",
+				"url": "https://karabiner-elements.pqrs.org/",
+				"version": "Karabiner-Elements 17.0.0",
+				"vendor": "pqrs.org",
+				"platforms": ["macos"],
+				"licence": "public-domain",
+				"spdx": "Unlicense",
+				"price": "free",
+				"source": "https://karabiner-elements.pqrs.org/",
+				"checked": "2026-12-21"
+			},
+			"areas": ["tap-hold", "remapping"],
+			"features": [
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"fact": "Complex modifications offer to_if_alone and to_if_held_down.",
+					"source": "https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to-if-alone/"
+				},
+				{
+					"key": "gui",
+					"support": "yes",
+					"fact": "Simple key mappings can be set up in a GUI.",
+					"source": "https://karabiner-elements.pqrs.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [
+				"{@app} installs a remapping engine only on the user's click (maintainer decision of 2026-12-19)."
+			]
+		},
+		{
+			"id": "powertoys-keyboard-manager",
+			"product": {
+				"name": "PowerToys Keyboard Manager",
+				"url": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager",
+				"version": "PowerToys v0.103.3501 (git tag)",
+				"version_source": "https://github.com/microsoft/PowerToys/tags",
+				"vendor": "Microsoft",
+				"platforms": ["windows"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager",
+				"checked": "2026-12-21"
+			},
+			"areas": ["remapping"],
+			"features": [
+				{
+					"key": "app-specific",
+					"support": "yes",
+					"fact": "Remaps keys and shortcuts, globally or per app.",
+					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
+				},
+				{
+					"key": "tap-hold",
+					"support": "no",
+					"fact": "Remaps keys and shortcuts and sends text; the page lists no tap-hold behaviour.",
+					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "hammerspoon",
+			"product": {
+				"name": "Hammerspoon",
+				"url": "https://www.hammerspoon.org/",
+				"version": "Hammerspoon 2 (beta, JavaScript, macOS 27); Hammerspoon 1.4.27 (Lua)",
+				"vendor": "Hammerspoon contributors",
+				"platforms": ["macos"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "free",
+				"source": "https://www.hammerspoon.org/",
+				"checked": "2026-12-21"
+			},
+			"areas": ["automation"],
+			"features": [
+				{
+					"key": "scripting",
+					"support": "yes",
+					"fact": "Hammerspoon 2 is scripted in JavaScript (JavaScriptCore); Hammerspoon 1 uses Lua.",
+					"source": "https://www.hammerspoon.org/"
+				}
+			],
+			"better": [],
+			"taken": [],
+			"differences": [
+				"The macOS driver is built on Hammerspoon; the comparison is with scripting it by hand."
+			]
+		},
+		{
+			"id": "circut",
+			"product_ref": "{hotstrings}",
+			"areas": ["app polish", "onboarding"],
+			"features": [],
+			"better": ["Didactic onboarding and keyboard-only UI across the whole app."],
+			"taken": [
+				{
+					"what": "App polish",
+					"ref": "branch:circut-polish",
+					"date": "2026-12-21"
+				}
+			],
+			"differences": []
+		}
+	]
+}

@@ -30,11 +30,16 @@ and makes stale details harder to notice.
 - [Maintainer decisions](maintainer-decisions.md) — settled product and
   engineering choices (labels, policies, scope, update and CI layout) that
   should not be raised again; read before proposing a change of behaviour.
-- [Competitors and references](competitors.md) — the products and sites we
-  compare with (Circut and its Little Big Details page first), what we took
-  from them and the links to come back to.
+- Competitors — each module lists the products it is compared with in its own
+  `competitors.json` (schema `manifest/competitors.schema.json`, gate
+  `npm run test:competitors`); read it before working on that module and add
+  what you study or take there, never in a global list.
 - [Rejected proposals](rejected_proposals.md) — measured ideas that should not
   be raised again without changed evidence.
+
+Procedures (how to verify, commit, integrate, release or read a field
+report) live in the skills under `.agents/skills/`; this index holds the
+knowledge those procedures rely on. Route a "how do I" question to a skill.
 
 ## Maintenance
 

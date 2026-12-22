@@ -41,7 +41,7 @@ _NHAB_AssertNativeRoute(Dispatch := unset, Begin := unset) {
 		"native Notepad branch must freeze its literal edit owner")
 	Assert(RegExMatch(Code, "i)\breturn\s+_HSE_BeginOwnedNotepadTransaction\(\s*DeferredOwner\s*,"),
 		"native Notepad branch must return its owned transaction")
-	Assert(!RegExMatch(Code, "i)\b(?:SendInstant|SendInput|SendEvent|SendNewResult)\s*\("),
+	Assert(!RegExMatch(Code, "i)\b(?:SendInstant|SendInput|TextSender_SendBatch|SendEvent|SendNewResult)\s*\("),
 		"native Notepad branch must not execute a keyboard or paste strategy")
 	Assert(!RegExMatch(Code, "i)\b(?:UpdateLastSentCharacter|_LSC[A-Za-z0-9_]*)\s*\("),
 		"native Notepad dispatch must not publish the ring before verified completion")
@@ -75,7 +75,7 @@ _NHAB_NotepadEraseAndPasteAreOneBurst() {
 	Assert(Legacy != "" && Sender != "", "legacy callback send owners must exist")
 	AssertContains(Legacy, "try Pasted := SendInstant(Replacement . EndChar, BackSpaceSeq)",
 		"the separate compatibility callback must retain its indivisible erase/paste burst")
-	AssertContains(Sender, 'SendInput(Prefix . "^v")', "the compatibility sender must retain its single batch")
+	AssertContains(Sender, 'TextSender_SendBatch(Prefix . "^v")', "the compatibility sender must retain its single batch")
 }
 
 _NHAB_RequirePolicyRefusal(Dispatch, Begin, Expected) {

@@ -70,4 +70,5 @@ enum LauncherTimings {
 /// The registry bounds the launcher applies that are not durations.
 enum LauncherLimits {
 	static let releaseTagCharacters = 64
+	static let updateConsentTokenCharacters = 64
 }

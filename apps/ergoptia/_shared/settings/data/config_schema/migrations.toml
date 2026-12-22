@@ -81,7 +81,7 @@
 #       Moves a present scalar into its own [section.key] table as to_key (a
 #       bare `date = true` becomes [section.date] enabled = true). A table, an
 #       array or an absent key is left as is, so a replay changes nothing.
-#   { op = "rebuild_map", section, key }
+#   { op = "rebuild_map", section, key, member_fields? }
 #       Rebuilds the map [section] key that a writer split into nested tables:
 #       an application identifier written bare (com.apple.Safari = ["en"]) is
 #       a dotted key, read back as tables. Every key at or below
@@ -91,6 +91,11 @@
 #       scalar or an array of scalars, a key that is not bare or a record the
 #       text cannot address leaves the whole map as it is (the driver's
 #       outdated-entry warning still names it), so a replay changes nothing.
+#       With member_fields (distinct bare keys), each member is a table of
+#       those fields instead: every section below [section.key] is one member,
+#       its whole path below the map its identifier and its keys its fields; a
+#       key outside the fields, a value that is not a scalar or a key right
+#       under [section.key] leaves the whole map as it is.
 #   { op = "delete", section, key? }
 #       Deletes one key, or without ``key`` a section and every section
 #       below it.
@@ -134,7 +139,7 @@
 # tools/test/test-config-migrations.cjs.
 
 [registry]
-current_version = 29
+current_version = 30
 unstamped_version = 2
 oldest_version = 20
 
@@ -474,9 +479,21 @@ reason = "The macOS preferences save of 1.1.3 to 1.1.5 wrote each application of
 # Windows always quoted these keys and Linux wrote each map as one value, so
 # only macOS files carry the nested shape. game_chat_vision maps an
 # application to a table, which a nested path cannot tell from the
-# identifier's own segments: it is not rebuilt and its warning stays.
+# identifier's own segments: v29_to_v30 rebuilds it from its fields.
 ops = [
 	{ op = "rebuild_map", section = "hotstrings", key = "typed_languages_apps" },
 	{ op = "rebuild_map", section = "layout", key = "game_keys_apps" },
 	{ op = "rebuild_map", section = "layout", key = "game_chat_keys" },
+]
+
+[steps.v29_to_v30]
+from = 29
+to = 30
+drivers = ["hs"]
+reason = "The macOS preferences save of 1.1.3 to 1.1.5 wrote each game of layout.game_chat_vision as its own table, the bundle identifier bare: [layout.game_chat_vision.com.mojang.minecraft] read back as nested tables, so the driver reported the map as outdated and the chat references were lost. Each table below the map is one game, its fields those of a chat reference."
+# v28_to_v29 left this map out: its members are tables, which a nested path
+# cannot tell from the identifier's segments without knowing the reference's
+# fields (_shared/layouts/engine/emulation/game_chat_vision.lua valid_ref).
+ops = [
+	{ op = "rebuild_map", section = "layout", key = "game_chat_vision", member_fields = ["image", "x", "y", "width", "height", "threshold", "detector"] },
 ]

@@ -1,7 +1,7 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"title": "Layout facts",
-	"description": "Sourced descriptive facts about keyboard layouts; metrics are generated, never typed here. Checked by tools/test/test-site-content-catalog.cjs, which names the faulty field.",
+	"description": "Sourced descriptive facts about keyboard layouts; metrics are generated, never typed here. Checked by {tools.test}/test-site-content-catalog.cjs, which names the faulty field.",
 	"type": "object",
 	"required": ["schema_version", "retrieved", "layouts"],
 	"properties": {

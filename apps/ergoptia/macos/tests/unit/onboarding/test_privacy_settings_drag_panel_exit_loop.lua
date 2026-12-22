@@ -16,6 +16,13 @@
 --- ended. These tests drive the real adapter with a child that always exits at
 --- once and assert the launches stop after the configured bound, with one
 --- logged error and a state the assistant reads to fall back to the + path.
+---
+--- Why it exited (drag-icon-stdin-open, launch gate of 2026-12-21): « the
+--- standard input closed », 0.1 s after each start, while the driver ran on for
+--- 17 s. The adapter spawned the role without a streaming callback, and
+--- libtask.m (Hammerspoon 1.1.1, task_launch) closes the standard input of such
+--- a task before it launches it: the role read the end of its input and left.
+--- The fake child below follows that rule.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -32,7 +39,7 @@ local MODULES = {
 --- @param fn function Receives the world record.
 local function with_world(fn)
 	helpers.with_stub_scope(MODULES, function()
-		local w = { now_ms = 0, spawns = 0, errors = {}, pending = {}, live = nil }
+		local w = { now_ms = 0, spawns = 0, errors = {}, pending = {}, inputs = {}, live = nil }
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, fmt, ...) w.errors[#w.errors + 1] = string.format(fmt, ...) end
 		package.loaded["core.logger.engine.logger"] = logger
@@ -41,21 +48,24 @@ local function with_world(fn)
 			resolve = function() return "/Applications/Example.app/Contents/MacOS/Example", nil, {} end,
 		}
 		package.loaded["core.process.adapters.shell_runner"] = {
-			spawn = function(_, _, on_done)
-				local child = { on_done = on_done }
+			spawn = function(_, _, on_done, on_chunk)
+				local child = { on_done = on_done, on_chunk = on_chunk }
 				local handle = {}
 				function handle.start()
 					w.spawns = w.spawns + 1
 					w.live = child
 					-- An hs.task reports its exit on a later run-loop turn, never inside start().
-					if w.always_exit then w.pending[#w.pending + 1] = child end
+					if w.always_exit or on_chunk == nil then w.pending[#w.pending + 1] = child end
 					return true
 				end
 				function handle.terminate()
 					w.pending[#w.pending + 1] = child
 					return true
 				end
-				function handle.set_input() return true end
+				function handle.set_input(text)
+					w.inputs[#w.inputs + 1] = text
+					return on_chunk ~= nil
+				end
 				return handle
 			end,
 		}
@@ -76,6 +86,31 @@ local function max_attempts()
 end
 
 helpers.describe("drag icon exit loop (dock-flicker-2026-12-20)", function()
+	helpers.it("an icon left alone keeps its standard input and stays up (drag-icon-stdin-open)", function()
+		with_world(function(w)
+			for tick = 1, 20 do
+				helpers.assert_true(w.Panel.show(APP, 10, 20 + tick), "the icon runs at tick " .. tick)
+				w.flush()
+				w.now_ms = w.now_ms + 500
+			end
+			helpers.assert_eq(w.spawns, 1, "one launch: the icon never read the end of its input")
+			helpers.assert_eq(#w.inputs, 19, "each move reaches the running icon")
+			helpers.assert_eq(w.errors, {})
+		end)
+	end)
+
+	helpers.it("an exit names what the role last said on its streamed standard error", function()
+		with_world(function(w)
+			helpers.assert_true(w.Panel.show(APP, 10, 20))
+			helpers.assert_eq(w.live.on_chunk(nil, "", "macOS asked the application to terminate\n"), true,
+				"the stream, and with it the input, stays open")
+			w.live.on_chunk(nil, "", "")
+			w.live.on_done(0, "", "")
+			helpers.assert_eq(#w.errors, 1)
+			helpers.assert_contains(w.errors[1], "exited by itself with 0: macOS asked the application to terminate.")
+		end)
+	end)
+
 	helpers.it("an icon that always exits at once is launched a bounded number of times, then never again", function()
 		with_world(function(w)
 			w.always_exit = true

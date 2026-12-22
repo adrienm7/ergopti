@@ -763,6 +763,7 @@ function M.launcher_environment(app_root, home)
 		ERGOPTI_LAUNCHER_BUNDLE_ID = "fr.ergopti.ergoptia",
 		ERGOPTI_LOG_PORT = "49321",
 		ERGOPTI_LOG_TOKEN = string.rep("e2e-token-", 5),
+		ERGOPTI_UPDATE_CONSENT_TOKEN = string.rep("0123456789abcdef", 4),
 		ERGOPTI_LAUNCHER_VERSION = "0.0.0-e2e",
 		ERGOPTI_CONFIG_DIR = bundle .. "/Contents/Resources/apps/ergoptia/macos",
 		ERGOPTI_PATHS_FILE = home .. "/" .. AppDirs.config.macos_paths_file,

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Content Catalogue Gate
  * DESCRIPTION:
- * Holds the hand-edited comparison data of apps/site/src/web/content/data/catalog/ to its
+ * Holds the hand-edited comparison data of {site}/content/data/catalog/ to its
  * contract: every fact names the page it was read on and the day, an
  * unconfirmed fact is null with a note, ids are unique snake_case, each
  * positioning note names a product of a dataset, the layout facts link only
@@ -46,6 +46,25 @@ const ID = /^[a-z0-9][a-z0-9_]*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
+ * Lists the problems of one fact.
+ * @param {object} fact The {value, source_url, retrieved, note} object.
+ * @param {string} retrieved The dataset's retrieval date.
+ * @returns {string[]} Its problems, without its path.
+ */
+function oneFactProblems(fact, retrieved) {
+	const problems = [];
+	if (!Object.hasOwn(fact, 'value')) problems.push('no value');
+	if (typeof fact.source_url !== 'string' || !/^https:\/\/\S+$/.test(fact.source_url))
+		problems.push('source_url is not an https URL');
+	if (typeof fact.retrieved !== 'string' || !DATE.test(fact.retrieved))
+		problems.push('retrieved is not a date');
+	else if (fact.retrieved > retrieved) problems.push(`retrieved after the dataset (${retrieved})`);
+	if (fact.value === null && !(typeof fact.note === 'string' && fact.note.trim()))
+		problems.push('null without a note');
+	return problems;
+}
+
+/**
  * Lists the problems of every fact under a value, by path.
  * @param {any} value The dataset or a part of it.
  * @param {string} where Its path.
@@ -63,15 +82,7 @@ function factProblems(value, where, retrieved, problems) {
 	let seen = 0;
 	if (Object.hasOwn(value, 'value') || Object.hasOwn(value, 'source_url')) {
 		seen = 1;
-		if (!Object.hasOwn(value, 'value')) problems.push(`${where}: no value`);
-		if (typeof value.source_url !== 'string' || !/^https:\/\/\S+$/.test(value.source_url))
-			problems.push(`${where}: source_url is not an https URL`);
-		if (typeof value.retrieved !== 'string' || !DATE.test(value.retrieved))
-			problems.push(`${where}: retrieved is not a date`);
-		else if (value.retrieved > retrieved)
-			problems.push(`${where}: retrieved after the dataset (${retrieved})`);
-		if (value.value === null && !(typeof value.note === 'string' && value.note.trim()))
-			problems.push(`${where}: null without a note`);
+		for (const problem of oneFactProblems(value, retrieved)) problems.push(`${where}: ${problem}`);
 	}
 	for (const [key, child] of Object.entries(value))
 		if (key !== 'value') seen += factProblems(child, `${where}.${key}`, retrieved, problems);

@@ -15,6 +15,7 @@ local Timings = require("core.timing.engine.timings")
 local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
 local AtspiFocus = require("platform.focus.atspi_focus")
+local AtspiCaret = require("platform.focus.atspi_caret")
 local Logger = require("core.logger.engine.shim")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local LOG = "platform.focus.atspi_focus_watch"
@@ -148,8 +149,6 @@ function M.new(options)
 	local receipt, last_at, sequence, request = nil, nil, 0, 0
 	local pending, received = "", false
 	local answered_request, answered_at = -1, nil
-	-- When the latest request was sent, so poll() renews one left unanswered.
-	local requested_at = nil
 	-- The kind of the answer to answered_request: "snapshot", "unknown" or
 	-- "absent" (the focused window is on no application of the bus).
 	local answered_kind = nil
@@ -170,6 +169,7 @@ function M.new(options)
 				and (receipt.bus ~= snapshot.bus or receipt.path ~= snapshot.path or receipt.role ~= snapshot.role))
 		receipt = snapshot
 		AtspiFocus._publish_resident_snapshot(snapshot)
+		if changed then AtspiCaret.publish(nil) end
 		if callback and changed then callback(snapshot) end
 	end
 	local function cleanup()
@@ -214,7 +214,7 @@ function M.new(options)
 		active, ready, failed = true, false, false
 		operation = nil
 		receipt, last_at, sequence, request, pending, received = nil, nil, 0, 0, "", false
-		answered_request, answered_at, answered_kind, requested_at = -1, nil, nil, nil
+		answered_request, answered_at, answered_kind = -1, nil, nil
 		answered_selected = nil
 		watcher.started_at = now_ms()
 		local ok, owned = pcall(create_transport)
@@ -255,6 +255,14 @@ function M.new(options)
 				and type(message.path) == "string" and message.path:match("^/[%w_/]+$") then
 				candidate = { role = message.role, bus = message.bus, path = message.path }
 			end
+		elseif kind == "caret" then
+			-- Geometry of the focused field's caret, never text. Integers in
+			-- screen pixels, a positive height and a non-negative width.
+			for _, field in ipairs({ "x", "y", "w", "h" }) do
+				local value = message[field]
+				if type(value) ~= "number" or value % 1 ~= 0 or math.abs(value) > 1000000 then return false end
+			end
+			if message.h <= 0 or message.w < 0 then return false end
 		elseif kind ~= "ready" and kind ~= "heartbeat" and kind ~= "unknown" and kind ~= "absent" then return false end
 		if kind == "ready" and message.accessibility ~= nil and message.accessibility ~= "enabled"
 			and message.accessibility ~= "enabled_now" and message.accessibility ~= "unavailable" then return false end
@@ -277,6 +285,13 @@ function M.new(options)
 			-- remains healthy. Retire their authority, retaining the exact owner
 			-- so only a new matching admission request can restore the verdict.
 			publish(nil)
+			return true
+		end
+		if kind == "caret" then
+			-- Kept with the field it belongs to; a caret without a live focus
+			-- receipt has no field to belong to.
+			AtspiCaret.publish(receipt and { x = message.x, y = message.y, w = message.w,
+				h = message.h, bus = receipt.bus, path = receipt.path } or nil)
 			return true
 		end
 		if kind == "ready" or message.request ~= request or kind == "heartbeat" then return true end
@@ -334,7 +349,7 @@ function M.new(options)
 	function watcher.invalidate()
 		publish(nil)
 		if not active or failed or not transport then return false end
-		request, requested_at = request + 1, now_ms()
+		request = request + 1
 		if not transport.request(request) then fail("refresh request refused"); return false end
 		return true
 	end
@@ -348,7 +363,7 @@ function M.new(options)
 			and budget_ms % 1 == 0 and budget_ms <= lease_ms), "focus barrier budget refused")
 		watcher.pump()
 		if not ready or failed or not transport then return false end
-		request, requested_at = request + 1, now_ms()
+		request = request + 1
 		if not transport.request(request, selection) then fail("admission request refused"); return false end
 		local deadline = now_ms() + (budget_ms or barrier_ms)
 		while true do
@@ -368,13 +383,14 @@ function M.new(options)
 		return false
 	end
 
-	--- Obtains a causally fresh resident answer before logical input collection.
+	--- Obtains a causally fresh resident answer, off the key path: a physical
+	--- key reads snapshot() and never waits here (decided 2026-11-25).
 	--- Timeout withholds logical collection and never starts a second process.
-	--- An input callback keeps the short default budget, since a physical key
-	--- waits on it. An output boundary may pass a longer one, up to the lease of
-	--- a receipt: the application is then still busy with the keys just sent to
-	--- it, and a refusal there aborts the whole injection.
-	--- @param budget_ms number|nil Answer deadline; nil for the input budget.
+	--- The focus refresh keeps the short default budget, since it runs on the
+	--- loop that reads the keyboard. An output boundary may pass a longer one,
+	--- up to the lease of a receipt: the application is then still busy with
+	--- the keys just sent to it, and a refusal there aborts the whole injection.
+	--- @param budget_ms number|nil Answer deadline; nil for the short default.
 	--- @return table|nil receipt
 	function watcher.barrier(budget_ms)
 		if not await(budget_ms, false) then return nil end
@@ -393,31 +409,6 @@ function M.new(options)
 		return answered_selected
 	end
 
-	--- Answers without waiting, for an input callback once the worker let a
-	--- barrier's budget pass: drains what it sent and returns the receipt of a
-	--- fresh answer to the latest request. With none, one request stays
-	--- outstanding, renewed after a lease, so a later key finds its answer.
-	--- @return table|nil receipt The fresh answer's receipt.
-	--- @return boolean answered Whether the latest request has a fresh answer.
-	function watcher.poll()
-		watcher.pump()
-		if not ready or failed or not transport then return nil, false end
-		if answered_request == request then
-			if answered_at ~= nil and now_ms() - answered_at <= lease_ms then return watcher.snapshot(), true end
-		elseif requested_at ~= nil and now_ms() - requested_at <= lease_ms then
-			return nil, false
-		end
-		request, requested_at = request + 1, now_ms()
-		if not transport.request(request) then fail("admission request refused") end
-		return nil, false
-	end
-
-	--- Whether the latest request has a fresh answer, from RAM only.
-	--- @return boolean answered
-	function watcher.answered()
-		return answered_request == request and answered_at ~= nil and now_ms() - answered_at <= lease_ms
-	end
-
 	--- Returns the last live, exact focused-control receipt without native work.
 	--- @return table|nil receipt
 	function watcher.snapshot()
@@ -426,15 +417,18 @@ function M.new(options)
 	end
 
 	--- Says, from RAM only, what authority the watcher holds over the focus.
+	--- Like snapshot(), it is the worker's last answer while its frames stay
+	--- fresh: a focus event makes the worker send a new one, and a key asks
+	--- for none (decided 2026-11-25).
 	--- @return string "field" (a fresh exact receipt), "absent" (the worker's
-	--- fresh answer to the latest request: the focused window is on no
-	--- application of the bus), "unanswered" (no fresh answer to the latest
-	--- request, or an inconclusive one) or "unavailable" (no running worker).
+	--- last answer to the latest request: the focused window is on no
+	--- application of the bus), "unanswered" (no answer to the latest request,
+	--- or an inconclusive one) or "unavailable" (no running worker).
 	function watcher.authority()
 		if not active or failed or not transport or not ready then return "unavailable" end
 		if watcher.snapshot() then return "field" end
-		if answered_request == request and answered_kind == "absent" and answered_at ~= nil
-			and now_ms() - answered_at <= lease_ms then return "absent" end
+		if answered_request == request and answered_kind == "absent" and last_at ~= nil
+			and now_ms() - last_at <= lease_ms then return "absent" end
 		return "unanswered"
 	end
 

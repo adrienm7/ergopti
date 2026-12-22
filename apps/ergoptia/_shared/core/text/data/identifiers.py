@@ -12,6 +12,8 @@ APP = {
     "exe": "Ergoptia.exe",
     "bundle": "Ergoptia.app",
     "display_name": "Ergoptia",
+    "engine_bundle": "Hammerspoon.app",
+    "engine_executable": "Hammerspoon",
 }
 
 BUNDLE_IDS = {

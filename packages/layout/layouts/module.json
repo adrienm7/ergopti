@@ -2,8 +2,8 @@
 	"schema": 1,
 	"name": "layouts",
 	"kind": "package",
-	"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, and the exports the site serves.",
-	"entry": "catalog/common/index.json",
+	"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, the exports the site serves, and the browser's keylayout emulation.",
+	"entry": "src/web/index.js",
 	"test": "npm test --workspace @ergopti/layouts",
 	"platforms": {
 		"windows": true,
@@ -23,6 +23,10 @@
 		{
 			"task": "Change the layout files the site serves",
 			"path": "catalog/platforms/web"
+		},
+		{
+			"task": "Change how the browser types a layout (the web keylayout emulation)",
+			"path": "src/web/keylayout_emulation.js"
 		}
 	]
 }

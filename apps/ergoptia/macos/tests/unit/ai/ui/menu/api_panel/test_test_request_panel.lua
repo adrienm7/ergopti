@@ -15,6 +15,7 @@ package.loaded["tests.support.ai.ui.api_panel_test_request_fixture"] = nil
 local Fixture = require("tests.support.ai.ui.api_panel_test_request_fixture")
 local fixture_context = Fixture.fixture_context
 local install_doubles = Fixture.install_doubles
+local with_active_entry = Fixture.with_active_entry
 local test_row = Fixture.test_row
 
 
@@ -24,28 +25,9 @@ local test_row = Fixture.test_row
 helpers.describe("API panel test request", function()
 
 	helpers.it("dispatches the shared probe to the active entry", function()
-		helpers.with_fresh_modules({
-			"ai.engine",
-			"core.i18n.engine.i18n",
-			"core.logger.engine.logger",
-			"core.ui.engine.dialog_util",
-			"core.ui.engine.notifications",
-			"menu.engine.manifest_menu",
-			"ai.ui.menu.panels.api_panel",
-		}, function()
-			local entry = {
-				id = "prod", provider = "openai", token = "live-secret",
-				model = "probe-model", label = "Prod",
-				base_url = "https://api.example.invalid/v1",
-			}
-			local spec = {
-				system_prompt = "probe sys", user_text = "ping",
-				temperature = 0, max_tokens = 16,
-			}
-			local _, calls, _ = install_doubles({
-				entries = { entry }, active_id = "prod", spec = spec,
-			})
-			local panel = require("ai.ui.menu.panels.api_panel")
+		with_active_entry(function(world)
+			local panel = world.panel
+			local calls = world.calls
 			local _, rows = panel.build(fixture_context())
 			local row = test_row(rows)
 			helpers.assert_not_nil(row, "the entries menu must offer a test row")
@@ -56,34 +38,15 @@ helpers.describe("API panel test request", function()
 			helpers.assert_eq(calls[1].entry.id, "prod")
 			helpers.assert_eq(calls[1].entry.token, "live-secret",
 				"the probe authenticates with the entry token")
-			helpers.assert_true(calls[1].spec == spec,
+			helpers.assert_true(calls[1].spec == world.spec,
 				"the probe travels with the shared spec object, not a restatement")
 		end)
 	end)
 
 	helpers.it("notifies reply excerpt and latency on success", function()
-		helpers.with_fresh_modules({
-			"ai.engine",
-			"core.i18n.engine.i18n",
-			"core.logger.engine.logger",
-			"core.ui.engine.dialog_util",
-			"core.ui.engine.notifications",
-			"menu.engine.manifest_menu",
-			"ai.ui.menu.panels.api_panel",
-		}, function()
-			local entry = {
-				id = "prod", provider = "openai", token = "live-secret",
-				model = "probe-model", label = "Prod",
-				base_url = "https://api.example.invalid/v1",
-			}
-			local spec = {
-				system_prompt = "probe sys", user_text = "ping",
-				temperature = 0, max_tokens = 16,
-			}
-			local _, calls, notifications = install_doubles({
-				entries = { entry }, active_id = "prod", spec = spec,
-			})
-			local panel = require("ai.ui.menu.panels.api_panel")
+		with_active_entry(function(world)
+			local panel = world.panel
+			local calls, notifications = world.calls, world.notifications
 			local _, rows = panel.build(fixture_context())
 			test_row(rows).action()
 			helpers.assert_eq(#calls, 1)
@@ -105,28 +68,9 @@ helpers.describe("API panel test request", function()
 	end)
 
 	helpers.it("notifies failure without the token", function()
-		helpers.with_fresh_modules({
-			"ai.engine",
-			"core.i18n.engine.i18n",
-			"core.logger.engine.logger",
-			"core.ui.engine.dialog_util",
-			"core.ui.engine.notifications",
-			"menu.engine.manifest_menu",
-			"ai.ui.menu.panels.api_panel",
-		}, function()
-			local entry = {
-				id = "prod", provider = "openai", token = "live-secret",
-				model = "probe-model", label = "Prod",
-				base_url = "https://api.example.invalid/v1",
-			}
-			local spec = {
-				system_prompt = "probe sys", user_text = "ping",
-				temperature = 0, max_tokens = 16,
-			}
-			local _, calls, notifications = install_doubles({
-				entries = { entry }, active_id = "prod", spec = spec,
-			})
-			local panel = require("ai.ui.menu.panels.api_panel")
+		with_active_entry(function(world)
+			local panel = world.panel
+			local calls, notifications = world.calls, world.notifications
 			local _, rows = panel.build(fixture_context())
 			test_row(rows).action()
 			calls[1].on_fail("request_failed")
@@ -141,28 +85,9 @@ helpers.describe("API panel test request", function()
 	end)
 
 	helpers.it("appends the server verdict to the failure notification", function()
-		helpers.with_fresh_modules({
-			"ai.engine",
-			"core.i18n.engine.i18n",
-			"core.logger.engine.logger",
-			"core.ui.engine.dialog_util",
-			"core.ui.engine.notifications",
-			"menu.engine.manifest_menu",
-			"ai.ui.menu.panels.api_panel",
-		}, function()
-			local entry = {
-				id = "prod", provider = "openai", token = "live-secret",
-				model = "probe-model", label = "Prod",
-				base_url = "https://api.example.invalid/v1",
-			}
-			local spec = {
-				system_prompt = "probe sys", user_text = "ping",
-				temperature = 0, max_tokens = 16,
-			}
-			local _, calls, notifications = install_doubles({
-				entries = { entry }, active_id = "prod", spec = spec,
-			})
-			local panel = require("ai.ui.menu.panels.api_panel")
+		with_active_entry(function(world)
+			local panel = world.panel
+			local calls, notifications = world.calls, world.notifications
 			local _, rows = panel.build(fixture_context())
 			test_row(rows).action()
 			calls[1].on_fail("request_failed",
@@ -178,29 +103,32 @@ helpers.describe("API panel test request", function()
 		end)
 	end)
 
+	-- Maintainer report 2026-12-18: an offline Mac got an error notice for its
+	-- API test. The probe's managed-network report picks the surface by kind.
+	for _, case in ipairs({
+		{ kind = "offline", cause = "offline", level = "info" },
+		{ kind = "error", cause = "certificate", level = "error" },
+	}) do
+		helpers.it("offline-api-test: a " .. case.cause .. " probe failure is announced at " .. case.level, function()
+			with_active_entry(function(world)
+				local panel = world.panel
+				local calls, notifications = world.calls, world.notifications
+				local _, rows = panel.build(fixture_context())
+				test_row(rows).action()
+				calls[1].on_fail("request_failed", { status = -1, message = "",
+					network_report = { kind = case.kind, cause = case.cause,
+						message_key = "network.failure." .. case.cause } })
+				helpers.assert_eq(#notifications, 1, "one failure notification must surface")
+				helpers.assert_eq(notifications[1].level, case.level)
+				helpers.assert_eq(notifications[1].body:find("network.failure." .. case.cause, 1, true) ~= nil,
+					case.level == "info", "only an offline report names the network in the notice")
+			end)
+		end)
+	end
+
 	helpers.it("reports the active API entry display name", function()
-		helpers.with_fresh_modules({
-			"ai.engine",
-			"core.i18n.engine.i18n",
-			"core.logger.engine.logger",
-			"core.ui.engine.dialog_util",
-			"core.ui.engine.notifications",
-			"menu.engine.manifest_menu",
-			"ai.ui.menu.panels.api_panel",
-		}, function()
-			local entry = {
-				id = "prod", provider = "openai", token = "live-secret",
-				model = "probe-model", label = "Prod",
-				base_url = "https://api.example.invalid/v1",
-			}
-			local spec = {
-				system_prompt = "probe sys", user_text = "ping",
-				temperature = 0, max_tokens = 16,
-			}
-			install_doubles({
-				entries = { entry }, active_id = "prod", spec = spec,
-			})
-			local panel = require("ai.ui.menu.panels.api_panel")
+		with_active_entry(function(world)
+			local panel, entry = world.panel, world.entry
 			helpers.assert_true(type(panel.active_entry_display_name) == "function",
 				"the panel must expose the entry display name")
 			helpers.assert_eq(panel.active_entry_display_name(), "openai/probe-model",
@@ -218,28 +146,8 @@ helpers.describe("API panel test request", function()
 	end)
 
 	helpers.it("lists Add before the separator", function()
-		helpers.with_fresh_modules({
-			"ai.engine",
-			"core.i18n.engine.i18n",
-			"core.logger.engine.logger",
-			"core.ui.engine.dialog_util",
-			"core.ui.engine.notifications",
-			"menu.engine.manifest_menu",
-			"ai.ui.menu.panels.api_panel",
-		}, function()
-			local entry = {
-				id = "prod", provider = "openai", token = "live-secret",
-				model = "probe-model", label = "Prod",
-				base_url = "https://api.example.invalid/v1",
-			}
-			local spec = {
-				system_prompt = "probe sys", user_text = "ping",
-				temperature = 0, max_tokens = 16,
-			}
-			install_doubles({
-				entries = { entry }, active_id = "prod", spec = spec,
-			})
-			local panel = require("ai.ui.menu.panels.api_panel")
+		with_active_entry(function(world)
+			local panel = world.panel
 			local _, rows = panel.build(fixture_context())
 			local add_at, sep_at = 0, 0
 			for i, row in ipairs(rows) do
@@ -257,28 +165,8 @@ helpers.describe("API panel test request", function()
 	end)
 
 	helpers.it("lists Test before Remove, Delete last", function()
-		helpers.with_fresh_modules({
-			"ai.engine",
-			"core.i18n.engine.i18n",
-			"core.logger.engine.logger",
-			"core.ui.engine.dialog_util",
-			"core.ui.engine.notifications",
-			"menu.engine.manifest_menu",
-			"ai.ui.menu.panels.api_panel",
-		}, function()
-			local entry = {
-				id = "prod", provider = "openai", token = "live-secret",
-				model = "probe-model", label = "Prod",
-				base_url = "https://api.example.invalid/v1",
-			}
-			local spec = {
-				system_prompt = "probe sys", user_text = "ping",
-				temperature = 0, max_tokens = 16,
-			}
-			install_doubles({
-				entries = { entry }, active_id = "prod", spec = spec,
-			})
-			local panel = require("ai.ui.menu.panels.api_panel")
+		with_active_entry(function(world)
+			local panel = world.panel
 			local _, rows = panel.build(fixture_context())
 			local pos = {}
 			for i, row in ipairs(rows) do

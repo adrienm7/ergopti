@@ -696,7 +696,7 @@ helpers.describe("installer-native-exit-receipt", function()
 
 	local function with_listing_child(exit_code, callback)
 		local root = Fixture.scratch()
-		local original_path = os.getenv("PATH")
+		local resolver = package.loaded["core.process.engine.system_commands"]
 		local marker = root .. "/native-listings"
 		local script = "#!/bin/sh\nprintf '%s\\n' \"$1\" >> " .. Shell.quote(marker)
 			.. "\ncase \"$1\" in\n"
@@ -705,11 +705,14 @@ helpers.describe("installer-native-exit-receipt", function()
 			.. "*) exit 91 ;;\nesac\nexit " .. exit_code .. "\n"
 		Fixture.write(root .. "/tar", script)
 		assert(uv.fs_chmod(root .. "/tar", 448))
-		assert(uv.os_setenv("PATH", root .. ":" .. assert(original_path)))
+		-- The installer names tar through the trusted resolver, never through PATH.
+		package.loaded["core.process.engine.system_commands"] = setmetatable({
+			path = function(name) if name == "tar" then return root .. "/tar" end; return resolver.path(name) end,
+		}, { __index = resolver })
 		local ok, err = xpcall(function()
 			callback(helpers.load_module("updater.engine.installer"), root, marker)
 		end, debug.traceback)
-		assert(uv.os_setenv("PATH", original_path))
+		package.loaded["core.process.engine.system_commands"] = resolver
 		Fixture.remove(root)
 		if not ok then error(err, 0) end
 	end

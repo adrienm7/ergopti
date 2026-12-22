@@ -146,6 +146,33 @@ function M.run_alternatives(policy, corpus, helpers)
 	end
 end
 
+--- Registers the one reading of a failed transfer's receipt every caller shares.
+--- @param policy table Decoded canonical managed_network.json.
+--- @param helpers table The driver's test registration and assertion helpers.
+function M.run_report(policy, helpers)
+	local lines = {}
+	local logger = { error = function(tag, message, ...) lines[#lines + 1] = tag .. ": " .. string.format(message, ...) end }
+	local function report(contract, receipt) return Failure.report(contract, receipt, logger, "owner", "registry") end
+	helpers.it("managed network report: a receipt gives the contract's own classification", function()
+		local contract = Failure.new(policy)
+		local receipt = { backend = "dotnet", stage = "tls", failure_provenance = "verified",
+			tls_verification = "enforced", tls_status = "untrusted_certificate" }
+		helpers.assert_eq(report(function() return contract end, receipt), contract.classify(receipt, {}))
+		helpers.assert_eq(lines, {})
+	end)
+	helpers.it("managed network report: no receipt proves no cause and reads no policy", function()
+		local function unread() error("the policy must not be read") end
+		for _, receipt in ipairs({ false, "stderr text", {} }) do helpers.assert_eq(report(unread, receipt), nil) end
+		helpers.assert_eq(report(unread, nil), nil)
+		helpers.assert_eq(lines, {})
+	end)
+	helpers.it("managed network report: a refused receipt is logged once under its owner", function()
+		helpers.assert_eq(report(function() error("the policy is unreadable", 0) end, { backend = "curl" }), nil)
+		helpers.assert_eq(lines,
+			{ "owner: The registry failure receipt could not be classified: the policy is unreadable." })
+	end)
+end
+
 --- Registers both fixed corpora through the caller's existing resource owner.
 --- @param read function Reads and decodes one shared resource relative path.
 --- @param helpers table The driver's test registration and assertion helpers.
@@ -153,6 +180,7 @@ function M.register(read, helpers)
 	local policy = read("core/network/data/managed_network.json")
 	M.run(policy, read("tests/corpus/network/failure_vectors.json"), helpers)
 	M.run_alternatives(policy, read("tests/corpus/network/alternative_capability_vectors.json"), helpers)
+	M.run_report(policy, helpers)
 end
 
 return M

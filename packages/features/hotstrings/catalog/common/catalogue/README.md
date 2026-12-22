@@ -11,7 +11,8 @@ generated code is committed), and the Hammerspoon driver consumes it directly.
 _shared/hotstrings/data/catalogue/
   _index.toml              Category order, and the [languages] packs
   autocorrection.toml      Brands, acronyms, media, data science, LaTeX
-  magickey.toml            Brands and Git with ★, symbols, section-order markers
+  magickey.toml            Brands and Git with ★, symbols, :shortcode: emoji,
+                           section-order markers
   french/                  French language pack (declared in _index.toml)
     autocorrection.toml      circumflex, diaeresis, œ, names, acronyms, elisions,
                              hyphens, typos

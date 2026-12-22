@@ -4,10 +4,11 @@
  * ==============================================================================
  * MODULE: Site Content Generators Gate
  * DESCRIPTION:
- * Holds the website's generated content (apps/site/src/web/content/data/_generated/) to
- * the repository: the extractors of tools/lib/site-content.cjs on planted
- * sources, both committed files against a fresh run, the model's own
- * invariants, and the history generator on a scratch Git repository.
+ * Holds the website's generated content ({site}/content/data/_generated/) to
+ * the repository: the extractors of site-content.cjs and site-js-api.cjs
+ * ({tools.lib}) on planted sources, both committed files against a fresh run,
+ * the model's own invariants, and the history generator on a scratch Git
+ * repository.
  *
  * WHAT IS CHECKED:
  * 1. Extractors: a README cut into title, summary, sections and examples; an
@@ -37,6 +38,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const extract = require('../lib/site-content.cjs');
+const jsApiReader = require('../lib/site-js-api.cjs');
 const siteContent = require('../codegen/codegen-site-content.cjs');
 const layoutMetrics = require('../codegen/codegen-site-layout-metrics.cjs');
 const siteHistory = require('../codegen/codegen-site-history.cjs');
@@ -99,7 +101,7 @@ const ROOT = repoPaths.REPO_ROOT;
 }
 
 {
-	const doc = extract.parseJsDoc(
+	const doc = jsApiReader.parseJsDoc(
 		'*\n * Adds.\n * @param {number} a - First.\n * @param {{b: number}} [opts] Options.\n * @returns {number} The sum.\n * @throws {Error} On NaN.\n ',
 		'f'
 	);
@@ -110,7 +112,7 @@ const ROOT = repoPaths.REPO_ROOT;
 	]);
 	assert.deepEqual(doc.returns, { type: 'number', description: 'The sum.' });
 	assert.deepEqual(doc.throws, ['On NaN.']);
-	assert.throws(() => extract.parseJsDoc('* @madeup x', 'f'), /unknown JSDoc tag @madeup/);
+	assert.throws(() => jsApiReader.parseJsDoc('* @madeup x', 'f'), /unknown JSDoc tag @madeup/);
 }
 
 {
@@ -126,7 +128,7 @@ const ROOT = repoPaths.REPO_ROOT;
 		'p/other.js':
 			'/**\n * B does b.\n * @param {number} n The n.\n */\nfunction b(n) {}\nexport { b };\n/** Not exported. */\nfunction c() {}'
 	};
-	const api = extract.jsApi('p/index.js', (rel) => files[rel] ?? null);
+	const api = jsApiReader.jsApi('p/index.js', (rel) => files[rel] ?? null);
 	assert.equal(api.style, 'esm');
 	assert.deepEqual(api.items.map((item) => item.name).sort(), ['common', 'local', 'renamed']);
 	const renamed = api.items.find((item) => item.name === 'renamed');
@@ -134,13 +136,14 @@ const ROOT = repoPaths.REPO_ROOT;
 	assert.equal(renamed.description, 'B does b.');
 	assert.equal(renamed.source, 'p/other.js');
 	assert.throws(
-		() => extract.jsApi('q.js', (rel) => (rel === 'q.js' ? "export * from './gone.js';" : null)),
+		() =>
+			jsApiReader.jsApi('q.js', (rel) => (rel === 'q.js' ? "export * from './gone.js';" : null)),
 		/cannot read the re-exported/
 	);
 }
 
 {
-	const cjs = extract.exportsOf(
+	const cjs = jsApiReader.exportsOf(
 		'/** A. */\nfunction a() {}\nmodule.exports = Object.freeze({ a, b: helper, c() {} });',
 		'c.cjs'
 	);
@@ -153,7 +156,7 @@ const ROOT = repoPaths.REPO_ROOT;
 			['c', 'c']
 		]
 	);
-	const global = extract.exportsOf(
+	const global = jsApiReader.exportsOf(
 		"var LIB = (function () {\n\t'use strict';\n\tfunction inner() { return { no: 1 }; }\n\treturn { one, two };\n})();",
 		'g.js'
 	);
@@ -163,7 +166,7 @@ const ROOT = repoPaths.REPO_ROOT;
 		['one', 'two'],
 		'only the object the wrapper returns last is public'
 	);
-	assert.throws(() => extract.exportsOf('const x = 1;', 'n.js'), /no export the reader knows/);
+	assert.throws(() => jsApiReader.exportsOf('const x = 1;', 'n.js'), /no export the reader knows/);
 }
 
 {
@@ -199,11 +202,14 @@ for (const [rel, text, generator] of [
 	[dataKeys.OUTPUT, keysText, 'codegen-site-data-keys.cjs']
 ]) {
 	const file = path.join(ROOT, rel);
-	assert.ok(fs.existsSync(file), `${rel} is missing; run node tools/codegen/${generator}`);
+	assert.ok(
+		fs.existsSync(file),
+		`${rel} is missing; run node ${repoPaths.rel('tools.codegen', generator)}`
+	);
 	assert.equal(
 		fs.readFileSync(file, 'utf8'),
 		text,
-		`${rel} is stale; run node tools/codegen/${generator}`
+		`${rel} is stale; run node ${repoPaths.rel('tools.codegen', generator)}`
 	);
 }
 

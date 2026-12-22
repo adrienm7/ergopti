@@ -108,6 +108,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- A metric: compute it in `src/common/analysis_engine.js`, give it a source in\n  `catalog/common/sources.json`, then run `npm run gen`.\n- A layout to the library: add it to `catalog/common/layout_library.json`\n  (or rerun the importer of its collection under `tools/build/`), then run\n  `npm run gen`.\n- A default weight: change `catalog/common/score_weights.json`, then run\n  `npm run gen`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Genkey](https://semilin.github.io/genkey/)**, compared with genkey v1.2.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  - On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.\n- **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-21 (web; open-source, free).\n- **[Ergo-L](https://ergol.org/)**, compared with Ergo-L v1.0.0 on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  Shared facts: [packages/layout/layouts](../../layout/layouts/competitors.json).\n  - Does better: The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.\n- **[cmini](https://github.com/Apsu/cmini)**, compared with cmini @0db088e (2026-08-23) on 2026-12-21 (hosted service; open-source, free).\n  - Does better: The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -2960,6 +2964,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- A search move or constraint: change `src/common/optimizer_core.js` and its\n  cases in `tools/test/test-layout-optimizer-search.cjs`, then run\n  `npm run gen`.\n- A control of the page: change `src/web/optimizer_page.js` and\n  `src/web/index.html`, then run `npm run gen`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Genkey](https://semilin.github.io/genkey/)**, compared with genkey v1.2.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  Shared facts: [packages/analysis/analyzer](../analyzer/competitors.json).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -3464,6 +3472,271 @@
 			}
 		},
 		{
+			"name": "emulator",
+			"package_name": "@ergopti/emulator",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/emulator",
+			"description": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": false,
+					"reason": "The Windows driver runs the app natively; this package only emulates it in a browser."
+				},
+				"macos": {
+					"available": false,
+					"reason": "The macOS driver runs the app natively; this package only emulates it in a browser."
+				},
+				"linux": {
+					"available": false,
+					"reason": "The Linux driver runs the app natively; this package only emulates it in a browser."
+				},
+				"web": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"entry": "packages/features/emulator/src/web/index.js",
+			"test": "npm test --workspace @ergopti/emulator",
+			"where": [
+				{
+					"task": "Change how the web adapters are composed into one emulation",
+					"path": "src/web/emulator.js"
+				},
+				{
+					"task": "Change the demo page the site can embed",
+					"path": "src/web/demo"
+				},
+				{
+					"task": "Change a demo sample text or label",
+					"path": "catalog/languages/english/demo.json"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/emulator",
+				"summary": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "The site lets visitors try Ergoptia without installing it. This package routes\neach physical key event through the web adapters in the drivers' own order and\nreturns the edits a text field must apply. It decides nothing itself: every\nrule belongs to an adapter, and each adapter replays the drivers' shared\ncorpora, so the emulation types what a driver types.\n\n| Step                            | Adapter (package)                                     | Twin of                                     |\n| ------------------------------- | ----------------------------------------------------- | ------------------------------------------- |\n| tap or hold                     | `@ergopti/tap-hold`                                   | the Linux engine (follows Windows)          |\n| navigation layer                | `@ergopti/keyboard-web` `createNavLayer`              | the layer loader on every driver            |\n| layout, dead keys, Ergopti+     | `@ergopti/layouts`                                    | `keylayout_emulation.lua` and its AHK twin  |\n| CapsWord                        | `@ergopti/keyboard-web` `createCapsWord`              | `caps_word_auto_off.lua`, the Linux manager |\n| repeat (magic) key              | `@ergopti/keyboard-web` `repeatKey`                   | Linux `repeat_key.lua`                      |\n| hotstrings, families, Backspace | `@ergopti/hotstrings/web` + `@ergopti/hotstrings-web` | the shared hotstring engine                 |\n| metrics                         | `@ergopti/metrics` `src/web/recorder.js`              | the metrics canon and the analyser          |"
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/web/index.js`.\n\n```js\nimport { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\nimport { applyOps, createEmulator, fromKeyboardEvent } from '@ergopti/emulator';\n\nconst entry = catalogueEntry('ergopti_plus');\nconst typist = createTypist(compileLayout(keylayoutText, entry.keycode_convention));\nconst emulator = createEmulator({\n\ttypist /*, tapHold, nav, capsWord, repeat, hotstrings, recorder */\n});\n\nlet state = { value: '', start: 0, end: 0 };\nfield.addEventListener('keydown', (event) => {\n\tevent.preventDefault(); // the emulation types, never the browser's own layout\n\tconst result = applyOps(state, emulator.keydown(fromKeyboardEvent(event)));\n\tstate = result.state; // write state.value and the selection back to the field\n\tshow(result.rest); // shortcuts, system actions, layer and CapsWord changes\n});\nfield.addEventListener('keyup', (event) =>\n\temulator.keyup({ code: event.code, at: event.timeStamp })\n);\nsetInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thresholds, CapsWord idle\n```\n\n- `createEmulator(parts)`: `typist` is required; every other part is optional,\n  so a page loads only what it demos:\n  - `tapHold: { engine, names }`: `createTapHoldEngine(...)` and `createKeyNames(TAP_HOLD_DATA)`.\n  - `nav`: `createNavLayer({ os, layer })`, entered by a tap-hold `hold_layer`.\n  - `capsWord`: `createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy)`; a tap action\n    `caps_word` or `toggleCapsWord(at)` switches it.\n  - `repeat: { magicKey, delimiterChars, resolve: repeatKey }`.\n  - `hotstrings: { matcher, undo?, expand? }`: a `HotstringMatcher` over\n    `loadCatalogue(...)`, an `ExpansionUndo`, `expandOutput`.\n  - `recorder`: `createRecorder(...)`; it receives every typed, erased, expanded and\n    repeated character.\n- The emulator: `keydown(event)`, `keyup(event)`, `tick(at)`, `pointer(kind, at)`\n  (a click: the typed buffer and a pending dead key are forgotten, CapsWord may end),\n  `toggleCapsWord(at)`, `reset()`, `buffer`, `layer`. Each call returns operations\n  (`OPS`): `insert {text}`, `delete {count}`, `pass {code}` (a key the browser\n  handles: Backspace, Enter, arrows), `key {key, mods}` (a navigation keystroke),\n  `shortcut {mods, char}`, `action {action, labelKey?}`, `layer {layer, active}`,\n  `caps_word {active, reason}`. Times never go back; a bad part throws.\n- `fromKeyboardEvent(event)`: the emulator's event of a browser `KeyboardEvent`\n  (AltGraph read as the layout's AltGr).\n- `applyOps(state, ops)`: applies the operations to `{value, start, end}` as a\n  textarea would (a synthetic keystroke moves no caret) and returns the\n  operations it cannot apply, to show.\n- `textPlanner(model, keyOf)`: how a layout types a text, for the tap-hold\n  one-shot Shift and for scripted demos.\n- `BROWSER_LIMITS`: the features below, by id, with the simulation each takes.\n\n### The demo page\n\n`src/web/demo/` is the smallest working assembly of every adapter, without a\nframework. Run it from the repository root with `npm run demo:emulator` (Vite,\nalready a repository tool, resolves the workspace packages and compiles\n`@ergopti/hotstrings-web`'s TypeScript; `vite.config.js` holds the aliases the\nsite needs too). Its words come from `catalog/languages/english/demo.json`, its\nlook from the custom properties at the top of `demo.css`, which a page maps to\nits own design tokens."
+					},
+					{
+						"heading": "What the browser cannot run",
+						"markdown": "| Id (`BROWSER_LIMITS`)               | Why                                                                 | Faithful simulation                                                       |\n| ----------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------- |\n| `os_shortcuts`                      | Ctrl, Alt, Win chords belong to the browser and the OS              | show the chord (`Ctrl + c`, the layout's character) and its usual meaning |\n| `system_layout_install`             | a page cannot install or select a system layout                     | say the layout is emulated on top of the visitor's own                    |\n| `reserved_browser_keys`             | the browser keeps Ctrl+W, Ctrl+T, Alt+F4, Win, the Alt menu         | note it near the demo; offer an on-screen latch for AltGr                 |\n| `tap_actions_copy_paste_alt_tab`    | copy, paste and window switching act outside the page               | a toast naming the action                                                 |\n| `os_key_repeat`                     | key repeat timing is the OS's                                       | none needed: the browser's repeat events are passed on                    |\n| `macos_karabiner_semantics`         | macOS decides a tap-hold at the next press                          | the demo shows Windows and Linux semantics; say so                        |\n| `window_media_system_layer_actions` | window moves, volume, brightness, Spotlight                         | a toast with the action's label key and the chord the driver sends        |\n| `layer_call_handlers`               | `call:` handlers run native code                                    | a toast with the handler's label                                          |\n| `caps_lock_lock`                    | the real CapsLock state is the OS's                                 | type the layout's CapsLock level while CapsWord is on                     |\n| `dynamic_hotstrings`                | dates, personal information                                         | example values from per-locale data                                       |\n| `selection_clipboard_llm`           | selection, clipboard and AI placeholders                            | example values from per-locale data                                       |\n| `final_result_and_cascade_limit`    | `@ergopti/hotstrings-web` has no `final_result` nor cascade limit   | a note; 54 shipped entries may cascade further than on a driver           |\n| `app_use_and_persistence`           | app-use capture, per-application stats, the keystats store, history | metrics of the visit only, reset on reload                                |"
+					},
+					{
+						"heading": "Data",
+						"markdown": "`catalog/languages/<language>/demo.json`: the demo's sample texts and labels,\none file per language (English now). Every sample must be typable on the demo's\nlayouts. The adapters hold their own data."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm test --workspace @ergopti/emulator\n```\n\n`tests/web/integration/` types through the emulator with every real adapter\n(Ergopti+, the shipped tap-hold preset, the recommended layer, CapsWord, the\nrepeat key, the shipped hotstrings through `@ergopti/hotstrings-web`'s sources,\nloaded with Node's type stripping). It pins the routing; each adapter's parity\nwith the drivers is its own package's test."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- How to add a feature to the emulation: give it a web adapter in its own\n  module (with its corpus parity test), then route its events in\n  `src/web/emulator.js` (or `src/web/typing.js` when it changes the text typed) and add a scenario to `tests/web/integration/`.\n- How to add a demo language: add `catalog/languages/<language>/demo.json`\n  with the same keys as `english/demo.json`.\n- How to record a new browser limit: add it to `src/web/browser_limits.js` and\n  to the table above."
+					}
+				],
+				"examples": [
+					{
+						"section": "Public API",
+						"language": "js",
+						"code": "import { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\nimport { applyOps, createEmulator, fromKeyboardEvent } from '@ergopti/emulator';\n\nconst entry = catalogueEntry('ergopti_plus');\nconst typist = createTypist(compileLayout(keylayoutText, entry.keycode_convention));\nconst emulator = createEmulator({\n\ttypist /*, tapHold, nav, capsWord, repeat, hotstrings, recorder */\n});\n\nlet state = { value: '', start: 0, end: 0 };\nfield.addEventListener('keydown', (event) => {\n\tevent.preventDefault(); // the emulation types, never the browser's own layout\n\tconst result = applyOps(state, emulator.keydown(fromKeyboardEvent(event)));\n\tstate = result.state; // write state.value and the selection back to the field\n\tshow(result.rest); // shortcuts, system actions, layer and CapsWord changes\n});\nfield.addEventListener('keyup', (event) =>\n\temulator.keyup({ code: event.code, at: event.timeStamp })\n);\nsetInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thresholds, CapsWord idle"
+					},
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm test --workspace @ergopti/emulator"
+					}
+				]
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created."
+					]
+				}
+			],
+			"api": {
+				"style": "esm",
+				"items": [
+					{
+						"name": "createEmulator",
+						"kind": "function",
+						"signature": "createEmulator(parts)",
+						"description": "Creates an emulator.",
+						"params": [
+							{
+								"name": "parts",
+								"type": "object",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "parts.typist",
+								"type": "object",
+								"optional": false,
+								"description": "@ergopti/layouts createTypist(...) (required)."
+							},
+							{
+								"name": "parts.tapHold",
+								"type": "{engine: object, names: object}",
+								"optional": true,
+								"description": "@ergopti/tap-hold engine and key names."
+							},
+							{
+								"name": "parts.nav",
+								"type": "object",
+								"optional": true,
+								"description": "@ergopti/keyboard-web createNavLayer(...), for a hold_layer."
+							},
+							{
+								"name": "parts.capsWord",
+								"type": "object",
+								"optional": true,
+								"description": "@ergopti/keyboard-web createCapsWord(policy)."
+							},
+							{
+								"name": "parts.repeat",
+								"type": "{magicKey: string, delimiterChars: unknown, resolve: Function}",
+								"optional": true,
+								"description": "The magic key and keyboard-web's repeatKey."
+							},
+							{
+								"name": "parts.hotstrings",
+								"type": "{matcher: object, undo?: object, expand?: Function}",
+								"optional": true,
+								"description": "A @ergopti/hotstrings-web HotstringMatcher, its ExpansionUndo and expandOutput."
+							},
+							{
+								"name": "parts.recorder",
+								"type": "object",
+								"optional": true,
+								"description": "@ergopti/metrics createRecorder(...)."
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": "keydown, keyup, tick, pointer, toggleCapsWord, reset, buffer, layer."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/emulator/src/web/emulator.js"
+					},
+					{
+						"name": "fromKeyboardEvent",
+						"kind": "function",
+						"signature": "fromKeyboardEvent(event)",
+						"description": "The emulator's event of a browser KeyboardEvent.",
+						"params": [
+							{
+								"name": "event",
+								"type": "KeyboardEvent",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/emulator/src/web/emulator.js"
+					},
+					{
+						"name": "textPlanner",
+						"kind": "function",
+						"signature": "textPlanner(model, keyOf)",
+						"description": "Plans how to type a text with a layout, for the tap-hold one-shot Shift:\nthe key and modifiers of each character, or null when the layout cannot.",
+						"params": [
+							{
+								"name": "model",
+								"type": "object",
+								"optional": false,
+								"description": "The compiled layout."
+							},
+							{
+								"name": "keyOf",
+								"type": "(code: string) => string",
+								"optional": false,
+								"description": "KeyboardEvent.code -> engine key name."
+							}
+						],
+						"returns": {
+							"type": "(text: string) => {key: string, mods: string[]}[] | null",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/emulator/src/web/emulator.js"
+					},
+					{
+						"name": "OPS",
+						"kind": "value",
+						"signature": "OPS",
+						"description": "The operations the emulator emits.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/emulator/src/web/operations.js"
+					},
+					{
+						"name": "applyOps",
+						"kind": "function",
+						"signature": "applyOps(state, ops)",
+						"description": "Applies operations to a text state.",
+						"params": [
+							{
+								"name": "state",
+								"type": "{value: string, start: number, end: number, anchor?: number}",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "ops",
+								"type": "object[]",
+								"optional": false,
+								"description": "The emulator's operations."
+							}
+						],
+						"returns": {
+							"type": "{state: {value: string, start: number, end: number, anchor: number}, rest: object[]}",
+							"description": "The new state, and the operations a text field cannot apply (to show)."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/emulator/src/web/text_field.js"
+					},
+					{
+						"name": "BROWSER_LIMITS",
+						"kind": "value",
+						"signature": "BROWSER_LIMITS",
+						"description": "Every feature that cannot run in a browser.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/emulator/src/web/browser_limits.js"
+					}
+				]
+			}
+		},
+		{
 			"name": "ergotype-engine",
 			"package_name": "@ergopti/ergotype-engine",
 			"kind": "package",
@@ -3630,6 +3903,14 @@
 				{
 					"task": "Add a case every hotstring engine must replay",
 					"path": "tests/common/unit/vectors.json"
+				},
+				{
+					"task": "Change how the browser maps the shipped catalogue onto hotstrings-web",
+					"path": "src/web/catalogue.js"
+				},
+				{
+					"task": "See which families and sections the browser projection holds",
+					"path": "_generated/web/catalogue/index.json"
 				}
 			],
 			"readme": {
@@ -3642,26 +3923,44 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/matcher/init.lua`, the matcher the drivers\nbuild their engine on. The other modules of `src/common/` (templates,\npersonal sources, languages, priorities, extensions) are required by the\ndrivers under the same `hotstrings.engine.` names as before the move."
+						"markdown": "The public entry is `src/common/matcher/init.lua`, the matcher the drivers\nbuild their engine on. The other modules of `src/common/` (templates,\npersonal sources, languages, priorities, extensions) are required by the\ndrivers under the same `hotstrings.engine.` names as before the move.\n\n### Web adapter: `@ergopti/hotstrings/web`\n\n`src/web/index.js` turns the shipped catalogue into the `Hotstring[]` list\n[`@ergopti/hotstrings-web`](../hotstrings-web/README.md)'s `HotstringMatcher`\ntakes. It maps data only: matching, case conforming, word starts, priorities,\nplaceholders and the Backspace undo stay in that engine. It reads the\nprojection of `_generated/web/catalogue/` (see Data), which the caller loads:\n`index.json` first, then only the family files a selection needs.\n\n```js\nimport { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key.\n```\n\n- `defaultSelection(index, mode)`: `mode` `'default'` (what the drivers run\n  out of the box: every bundled section ships off) or `'recommended'` (what\n  « Restore recommended » turns on): a family's switch and its section's\n  manifest row must both be on.\n- `familySections(index, familyId)`: every `\"family.section\"` of a family, to\n  switch a whole family (a menu category or a language pack) on or off.\n- `familiesToLoad(index, selection)`: `[{ id, file, bytes }]`, the files to\n  fetch; `loadCatalogue(index, selection, loadFamily)` fetches them through\n  `loadFamily(file)` and returns the hotstrings.\n- `catalogueHotstrings(index, families, selection)`: the same, synchronously,\n  from family files already loaded (a `Map` or object keyed by family id).\n- `matcherOptions(index)`: `{ terminators, consumed, magicKey }`, the drivers'\n  default end characters (`Terminators.spec.js`) and magic key.\n- Each hotstring is a hotstrings-web `Hotstring` plus `priority` (individual >\n  section > file > source tier), `tags` `[family, \"family.section\"]` and\n  `finalResult: true` for a `final_result` entry.\n- `parseOutput(output, index.outputVocabulary)` and `toMatcherOutput(...)`:\n  the drivers' output grammar (`{U+XXXX}`, `{{}`, `{}}`, `{name N}` keys,\n  line breaks as Enter), ported from `_shared/platform/input/send_input.lua`;\n  a catalogue output that presses a key is refused (none ships).\n- Every function throws on another projection format, an unknown section, a\n  missing family file or a family file that disagrees with the index.\n\nThe site builds with Vite, so it can import `@ergopti/hotstrings-web`'s\nTypeScript sources. That package is outside the npm workspaces, so the site\nneeds a Vite alias (or a workspace entry) for the bare name; a browser cannot\nimport its `src/web/index.ts` without a build (its `./types.js` specifiers name\n`.ts` files)."
 					},
 					{
 						"heading": "Data",
-						"markdown": "`_generated/engine/` holds two tables generated from the catalogue\n(`catalogue/personal_files.lua` and `personal_info/defaults.lua`); never edit\nthem by hand. `tests/common/unit/` holds the cross-driver vectors: JSON tables\nof input and expected result that the Windows, macOS, Linux and browser tests\nreplay."
+						"markdown": "`_generated/engine/` holds two tables generated from the catalogue\n(`catalogue/personal_files.lua` and `personal_info/defaults.lua`); never edit\nthem by hand. `tests/common/unit/` holds the cross-driver vectors: JSON tables\nof input and expected result that the Windows, macOS, Linux and browser tests\nreplay.\n\n`_generated/web/catalogue/` is the browser projection, written by\n`node tools/build/gen-hotstrings-web-catalogue.cjs` from the same assembly as\nthe Studio's catalogue (`tools/codegen/codegen-hotstring-catalogue-js.cjs`:\nthe catalogue, its language packs and the Ergopti extension's bound files)\nand from the feature manifest's defaults; never edit it by hand.\n`index.json` (about 13 kB, 2 kB gzipped) lists every family and section with\nits default and recommended state, priority, entry count, i18n key, language\nand file size, plus the flag bits, end characters, magic key and output key\nvocabulary. Each family is one file of `[trigger, output, flag bits]` rows\n(from 0.8 kB for `english_magickey.json` to 36 kB for `magic_key.json`,\n170 kB in all). `labels.json` holds the catalogue's own multilingual section\nnames, for a section without an i18n key."
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:linux\n```\n\nThe Linux suite runs the engine's unit tests and replays every vector; the\nmacOS suite (`npm run test:hs`) does the same through Hammerspoon's Lua, and\nthe Windows suite replays the vectors through its own engine."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:linux\n```\n\nThe Linux suite runs the engine's unit tests and replays every vector; the\nmacOS suite (`npm run test:hs`) does the same through Hammerspoon's Lua, and\nthe Windows suite replays the vectors through its own engine.\n\nThe web adapter's tests run with Node alone on every platform:\n\n```sh\nnode --test \"packages/features/hotstrings/tests/web/unit/*.test.js\"\n```\n\nThey check that the committed projection is what the generator writes, that\nevery section keeps its manifest state, replay `output_token_vectors.json`\nthrough the output grammar port, and type `catalogue_regression_vectors.json`\nand `family_samples.json` on the projection through hotstrings-web's own\nmatcher, imported from its TypeScript sources (Node strips the types)."
+					},
+					{
+						"heading": "What the browser cannot run",
+						"markdown": "- **Dynamic hotstrings** (`dynamic_hotstrings`: dates, personal-information\n  `@` prefixes) are computed at expansion time from system data and the\n  user's file; the projection ships none. A simulation shows them with fixed\n  example values the page passes (`expandOutput`'s `date` and `values`), from\n  the personal-info first-boot placeholders of\n  `catalog/common/personal_info/defaults.json`, never the visitor's own data.\n- **Rules the drivers apply in code** (`driverRule: true` in the index:\n  `distances_reduction.space_around_symbols`, `rolls.chevron_equal`,\n  `rolls.hashtag_quote`) have no entries; the page says they are not emulated.\n- **Cascades and `final_result`**: hotstrings-web matches the text before the\n  caret, so an output always chains with what follows, without the drivers'\n  `cascade_max_arrows` bound, and a `finalResult` entry's output is matched\n  again (`final_result_vectors.json`: 6 of 10 explicit vectors pass through\n  hotstrings-web; the four that fail need `final_result`).\n- **Time gates and delays** (`time_activation_seconds`, `delay`): the drivers\n  fire a section only within its typing window; the browser fires at once.\n- **Output keys** (`{Left}`, `{Enter}`, a line break): the drivers press real\n  keys; a text field cannot, so such an output is refused (none ships).\n- **The selection, the clipboard and LLM features** (`{selection}`, AI\n  previews and rewrites) read the OS; a page passes an example selection to\n  `expandOutput` or shows a recorded result."
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- A collision or expansion case: add it to `tests/common/unit/vectors.json`;\n  every engine replays it.\n- A template placeholder: add it to `src/common/template/registry.lua` and a\n  case to `tests/common/unit/template_vectors.json`.\n- A matcher rule: change `src/common/matcher/init.lua` and pin it with a\n  vector, since the Windows and browser engines must follow."
+						"markdown": "- A collision or expansion case: add it to `tests/common/unit/vectors.json`;\n  every engine replays it.\n- A template placeholder: add it to `src/common/template/registry.lua` and a\n  case to `tests/common/unit/template_vectors.json`.\n- A matcher rule: change `src/common/matcher/init.lua` and pin it with a\n  vector, since the Windows and browser engines must follow.\n- A hotstring the browser must type the drivers' way: nothing to do on the\n  web side; run `node tools/build/gen-hotstrings-web-catalogue.cjs` (or\n  `npm run gen`) after editing the catalogue, and the drift test fails until\n  the projection is rewritten."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime licence; 14-day free trial without account).\n  - [Little Big Details](https://circut.app/fr/details/): 100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish.\n  - [Testimonials](https://circut.app/fr/testimonials/): What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data.\n  - [Changelog](https://circut.app/versions/): Anchored changelog; 1.0 (build 2000) ended the private beta.\n  - [Launch article](https://jonathanlefevre.com/articles/circut-beta): Why the product exists and how the beta was run (October 2026).\n  - Does better: Craft and polish: 100+ small details documented in one place, each one line.\n  - Does better: The missed-opportunity reminder turns existing snippets into habits.\n  - Does better: Didactic onboarding and migration from nine other tools.\n  - Does better: No truncation in WhatsApp, Messages and Things (reported by users).\n  - Taken: Typing reliability details (branch circut-typing)\n  - Taken: Palette behaviour (branch circut-palette)\n  - Taken: Editor details (branch circut-editor)\n  - Taken: App polish (branch circut-polish)\n  - Taken: Importers from other text expanders (branch migration-importers)\n  - Taken: Shortcut sequences (branch shortcut-sequences)\n  - Deliberate difference: Circut has no streaks or gamification, no AI, no account and no cloud of its own; Ergoptia ships local AI and typing metrics, so compare honestly on those axes.\n  - Deliberate difference: Circut is macOS-only; Ergoptia covers Windows, macOS and Linux.\n- **[Espanso](https://espanso.org/)**, compared with Espanso 2.4.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free (donations)).\n  - Does better: One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.\n  - Deliberate difference: Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.\n- **[TextExpander](https://textexpander.com/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, web, iOS, Android; proprietary, free (5 active snippets); Pro $6/user/month and Business $12/user/month billed annually).\n  - Does better: Team libraries and sharing for companies.\n  - Deliberate difference: TextExpander is a cloud subscription; Ergopti is free and local.\n- **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).\n- **[Typinator](https://www.ergonis.com/products/typinator/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, iOS; proprietary, from $39.99; Basic one-time Mac-only, Advanced/Business yearly).\n- **[Beeftext](https://beeftext.org/)**, compared with Beeftext 16.0 (git tag) on 2026-12-21 (Windows; open-source, free).\n- **[PhraseExpress](https://www.phraseexpress.com/)**, compared with PhraseExpress v18 on 2026-12-21 (Windows, macOS, iOS; proprietary, free for personal use; lifetime Standard/Professional/Enterprise licences).\n- **[Text Blaze](https://blaze.today/)**, compared with web, no version on 2026-12-21 (web, Windows, macOS; proprietary, free; Pro $2.99/month billed yearly; Business $6.99/user/month billed yearly).\n- **[Rocket Typist](https://witt-software.com/rockettypist/)**, compared with Rocket Typist 3.0 on 2026-12-21 (macOS, iOS; proprietary, free up to 10 snippets; Pro one-time in-app purchase (USD 19.95 on macOS)).\n- **[Alfred (snippets)](https://www.alfredapp.com/)**, compared with Alfred 6 on 2026-12-21 (macOS; proprietary, core free; snippets need the Powerpack (£40)).\n- **[Raycast](https://www.raycast.com/)**, compared with Raycast for Windows v2.18.1.0; Mac version not shown on 2026-12-21 (macOS, Windows, iOS; proprietary, free (snippets included); Pro from $8/month).\n- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).\n  - Deliberate difference: The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script.\n- **[macOS text replacements](https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac)**, compared with macOS 27 on 2026-12-21 (macOS; proprietary, free (built into macOS)).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
 					{
+						"section": "Public API",
+						"language": "js",
+						"code": "import { HotstringMatcher, ExpansionUndo, expandOutput } from '@ergopti/hotstrings-web';\nimport { defaultSelection, loadCatalogue, matcherOptions } from '@ergopti/hotstrings/web';\n\nconst index = await (await fetch(`${base}/index.json`)).json();\nconst selection = defaultSelection(index, 'recommended'); // Set of \"family.section\"\nselection.delete('french_autocorrection.typos'); // a visitor switches a section off\nconst list = await loadCatalogue(index, selection, async (file) =>\n\t(await fetch(`${base}/${file}`)).json()\n);\nconst matcher = new HotstringMatcher(list, matcherOptions(index));\nconst undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window\n// Then on each key, exactly as the hotstrings-web README shows: match, apply\n// expandOutput(e.insert), record the undo, clear it on any other key."
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:linux"
+					},
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "node --test \"packages/features/hotstrings/tests/web/unit/*.test.js\""
 					}
 				]
 			},
@@ -4754,6 +5053,1060 @@
 			}
 		},
 		{
+			"name": "keyboard-web",
+			"package_name": "@ergopti/keyboard-web",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/keyboard-web",
+			"description": "The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": false,
+					"reason": "Browser adapter only: the Windows driver runs CapsWord, the navigation layer and the repeat key natively in AutoHotkey."
+				},
+				"macos": {
+					"available": false,
+					"reason": "Browser adapter only: the macOS driver runs CapsWord, the navigation layer and the repeat key natively with Hammerspoon and Karabiner-Elements."
+				},
+				"linux": {
+					"available": false,
+					"reason": "Browser adapter only: the Linux driver runs CapsWord, the navigation layer and the repeat key natively through evdev and uinput."
+				},
+				"web": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"entry": "packages/features/keyboard-web/src/web/index.js",
+			"test": "npm test --workspace @ergopti/keyboard-web",
+			"where": [],
+			"readme": {
+				"title": "@ergopti/keyboard-web",
+				"summary": "The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "The site's emulator (`@ergopti/emulator`) lets a visitor try Ergoptia in the\npage. This package gives it the keyboard rules the drivers run, as pure ES\nmodules fed events with their timestamps: no DOM, no timer, no clock.\n\n- **CapsWord**: the browser port of the shared auto-off policy\n  (`_shared/keyboard/engine/caps_word_auto_off.lua` and its AutoHotkey twin)\n  and the session the Linux manager runs around it.\n- **Navigation layer**: the recommended layer file resolved per OS by the\n  reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.\n- **Repeat and magic key**: the mid-word repeat (`po★` gives `poo`) and the\n  magic key's default character per layout family.\n\nIt leaves the hotstrings to `packages/features/hotstrings` (its composer calls\n`repeatKey()` when nothing matched), the tap-hold decision (which key holds a\nlayer) to `@ergopti/tap-hold`, and typing through a layout to the layout\npackages. It carries no user-facing text: labels are locale keys."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/web/index.js`; nothing else may be imported from\noutside the package.\n\n### CapsWord (`src/web/caps_word.js`, `src/web/caps_word_session.js`)\n\n| Export                                                                   | What it does                                                                                                                                                                     |\n| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `CAPS_WORD_DEFAULTS`                                                     | The `[shortcuts.caps_word]` manifest defaults (frozen).                                                                                                                          |\n| `POINTER_KINDS`, `FIXED_EXIT_KEYS`                                       | The declared pointer kinds and the keys that always end CapsWord.                                                                                                                |\n| `compilePolicy(values, pointerKinds?)`                                   | `{ ok: true, policy }` or `{ ok: false, reason }` with the Lua reasons.                                                                                                          |\n| `endsOnText`, `endsOnKey`, `endsOnPointer`, `idleDelayMs`, `idleExpired` | The policy's rules; an unknown key or kind throws.                                                                                                                               |\n| `terminatorRows()`, `withTerminator(list, key, checked)`                 | The menu rows and a checkbox change in catalogue order.                                                                                                                          |\n| `createCapsWord(policy)`                                                 | One session: `activate(now)`, `deactivate()`, `toggle(now)`, `setPolicy(p)`, `typeText(text, now)`, `pressKey(name, now)`, `pointer(kind)`, `tick(now)`, `deadline()`, `active`. |\n| `capsWordKeyName(event.key)`, `pointerKindOfEvent(event)`                | The browser events in the policy's names.                                                                                                                                        |\n| `capsWordText(text)`                                                     | Capitals, code point by code point, for a page without a CapsLock level.                                                                                                         |\n| `CAPS_WORD_END`                                                          | The stable reasons a session ends with.                                                                                                                                          |\n\n### Navigation layer (`src/web/nav_layer.js`)\n\n| Export                          | What it does                                                                                                                                               |\n| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `NAV_PLATFORMS`, `layerIds(os)` | The OSes and the layer ids of the recommended file.                                                                                                        |\n| `navBinding(os, layer, code)`   | The loader's resolution with its `canonical` form (`keystroke:ctrl+Home`, `call:maximize_window`, `repeat_count:3`, `none`), or `null` for an unbound key. |\n| `navAction(id)`                 | The action's editor `group`, `label_key` and `repeatable`.                                                                                                 |\n| `createNavLayer({ os, layer })` | `enter()`, `leave()`, `press(code)`, `held`, `count`.                                                                                                      |\n| `NAV_EMULATION`                 | What a press says to show: `text`, `announce`, `count` or `none`.                                                                                          |\n\n`press()` returns `{ code, canonical, kind, action, labelKey, group, handler,\nemulation, chords }`, `chords` being what the driver sends with the repeat\ncount applied. A synthetic `KeyboardEvent` moves no caret, so for `text` the\npage applies the chords (or the `action` id) to its own text model.\n\n### Repeat and magic key (`src/web/repeat_key.js`)\n\n| Export                                                                  | What it does                                                                                                         |\n| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |\n| `repeatKey(buffer, magicKey, { delimiterChars, startIsWordBoundary? })` | `{ fires: false }` or `{ fires: true, replacement, backspaceCount: 1 }`. `buffer` includes the magic key just typed. |\n| `defaultDelimiterChars(magicKey)`                                       | The end characters enabled out of the box, the magic key in the consumed slot.                                       |\n| `layoutMagicKey(baseTextOf)`                                            | The layout family's default (`ù`, `;`) or the manifest default.                                                      |\n| `isHotstringWordChar(char)`                                             | The drivers' word-character rule.                                                                                    |\n| `DEFAULT_MAGIC_KEY`, `MAGIC_KEY_MARKER`, `REPEAT_KEY_ENABLED`           | Manifest defaults and the marker hotstring data writes.                                                              |\n\n### Example\n\n```js\nimport {\n\tCAPS_WORD_DEFAULTS,\n\tcompilePolicy,\n\tcreateCapsWord,\n\tcreateNavLayer,\n\tdefaultDelimiterChars,\n\trepeatKey\n} from '@ergopti/keyboard-web';\n\nconst capsWord = createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy);\ncapsWord.activate(event.timeStamp);\ncapsWord.typeText('a', event.timeStamp); // { text: 'A', ended: false, reason: null }\nsetTimeout(() => capsWord.tick(performance.now()), capsWord.deadline() - performance.now());\n\nconst nav = createNavLayer({ os: 'windows', layer: 'nav' });\nnav.enter();\nnav.press('Digit3');\nnav.press('KeyK').chords; // three ArrowLeft chords\n\nrepeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });\n// { fires: true, replacement: 'o', backspaceCount: 1 }\n```"
+					},
+					{
+						"heading": "Data",
+						"markdown": "None hand-edited. `_generated/web/` holds the projections the browser reads\ninstead of the TOML, Lua and classic scripts the drivers read:\n\n- `keyboard_data.js` (`tools/build/gen-keyboard-web-rules.cjs`): the\n  delimiter catalogue (`Terminators.spec.js`), the CapsWord defaults and pointer\n  kinds (`manifest.toml`), the delay declaration (`value_schema.json`), the\n  fixed exit keys (`caps_word_auto_off.lua`) and the magic key families\n  (`magic_key.json`).\n- `text_rules.js` (same generator): the analyzer's `isWordChar` and\n  `layoutMagicChar` (`shortcut_typing.js`), their source text verbatim.\n- `nav_layers.js` (`tools/build/gen-keyboard-web-layers.cjs`):\n  `layers.recommended.toml` resolved per OS by `keymap-layers.cjs`, with each\n  action's group and label key."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "```sh\nnpm test --workspace @ergopti/keyboard-web\nnode tools/test/test-keyboard-web-corpora.cjs\nnode tools/test/test-keyboard-web-generated.cjs\n```\n\n`tests/web/unit/` checks the sessions (CapsWord, layer repeat count, repeat\nrule) from the package alone, under Node on any OS. The two `tools/test/`\ngates replay the shared corpora (`caps_word/auto_off_vectors.json`,\n`hotstrings/repeat_key_vectors.json`, `hotstrings/magic_key_vectors.json`, the\nrecommended-file vectors of `keymap_layers/vectors.json`) and hold every\ngenerated file to its generator and sources."
+					},
+					{
+						"heading": "What the browser cannot run",
+						"markdown": "| Feature                                                                                                                                                        | Why                                                                                | What a faithful simulation shows                                                                                                               |\n| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |\n| Layer actions of the `window`, `media` and `system` groups (maximize, snap, window to monitor, volume, mute, brightness, Spotlight) and every `call:<handler>` | OS shortcuts and native handlers; a page cannot move windows or change the volume. | A toast labelled with the action's `labelKey` (`sg_actions.<id>` or `layer_actions.<id>`), and `canonical` as the chord the driver would send. |\n| Raw keystrokes outside text editing (F2, F12, macOS F-keys, window cycling on Tab)                                                                             | They belong to the focused application or the OS.                                  | A toast naming the chord from `canonical`.                                                                                                     |\n| Line moves and duplicates (`move_line_up`, `duplicate_line_down`)                                                                                              | Editor shortcuts; a plain text field has none.                                     | The page may apply the action id to its text model, else announce it.                                                                          |\n| The wheel and mouse-button layer keys                                                                                                                          | The browser cannot take the mouse for the hold as the Linux hook does.             | Not bound in the emulator.                                                                                                                     |\n| CapsWord's CapsLock lock                                                                                                                                       | The drivers lock the system CapsLock; a page cannot.                               | `active` tells the page to type the layout's CapsLock level, or `capsWordText()`.                                                              |\n| Touchpad gestures on Windows                                                                                                                                   | The system keeps them (`gesture` is not a Windows kind).                           | The browser maps touch input to `gesture` on every OS.                                                                                         |"
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- **A delimiter, a CapsWord default or a magic key family**: change the shared\n  source (`Terminators.spec.js`, `manifest.toml`, `magic_key.json`), then run\n  `node tools/build/gen-keyboard-web-rules.cjs`.\n- **A layer binding or action**: edit `layers.recommended.toml` or\n  `layer_actions.toml`, then run `node tools/build/gen-keyboard-web-layers.cjs`.\n- **A browser key or pointer event**: extend `BROWSER_KEY_NAMES` or the pointer\n  maps in `src/web/caps_word.js`; the module refuses to load when its maps\n  miss a declared kind or exit key."
+					}
+				],
+				"examples": [
+					{
+						"section": "Public API",
+						"language": "js",
+						"code": "import {\n\tCAPS_WORD_DEFAULTS,\n\tcompilePolicy,\n\tcreateCapsWord,\n\tcreateNavLayer,\n\tdefaultDelimiterChars,\n\trepeatKey\n} from '@ergopti/keyboard-web';\n\nconst capsWord = createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy);\ncapsWord.activate(event.timeStamp);\ncapsWord.typeText('a', event.timeStamp); // { text: 'A', ended: false, reason: null }\nsetTimeout(() => capsWord.tick(performance.now()), capsWord.deadline() - performance.now());\n\nconst nav = createNavLayer({ os: 'windows', layer: 'nav' });\nnav.enter();\nnav.press('Digit3');\nnav.press('KeyK').chords; // three ArrowLeft chords\n\nrepeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });\n// { fires: true, replacement: 'o', backspaceCount: 1 }"
+					},
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm test --workspace @ergopti/keyboard-web\nnode tools/test/test-keyboard-web-corpora.cjs\nnode tools/test/test-keyboard-web-generated.cjs"
+					}
+				]
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created as an ES web package: CapsWord, the navigation layer, and the repeat and magic keys, from generated projections of the shared data, replaying the drivers' corpora."
+					]
+				}
+			],
+			"api": {
+				"style": "esm",
+				"items": [
+					{
+						"name": "CAPS_WORD_DEFAULTS",
+						"kind": "value",
+						"signature": "CAPS_WORD_DEFAULTS",
+						"description": "The [shortcuts.caps_word] defaults of the manifest.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "FIXED_EXIT_KEYS",
+						"kind": "value",
+						"signature": "FIXED_EXIT_KEYS",
+						"description": "The editing and navigation keys that always end CapsWord (neutral names).",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "POINTER_KINDS",
+						"kind": "value",
+						"signature": "POINTER_KINDS",
+						"description": "The declared pointer kinds, in manifest order.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "capsWordKeyName",
+						"kind": "function",
+						"signature": "capsWordKeyName(key)",
+						"description": "The neutral key name of a KeyboardEvent.key CapsWord listens to.",
+						"params": [
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "KeyboardEvent.key."
+							}
+						],
+						"returns": {
+							"type": "string|null",
+							"description": "Null for a key CapsWord ignores (it reaches typeText as text)."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "capsWordText",
+						"kind": "function",
+						"signature": "capsWordText(text)",
+						"description": "Capitals for one typed payload, code point by code point. A letter whose\ncapital is several characters (ß) stays as typed, as a CapsLock level does.\nA page that types through a layout should type its CapsLock level instead.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": "Typed characters."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "compilePolicy",
+						"kind": "function",
+						"signature": "compilePolicy(values, pointerKinds = POINTER_KINDS)",
+						"description": "Compiles CapsWord settings into an immutable policy.",
+						"params": [
+							{
+								"name": "values",
+								"type": "{idle_timeout_seconds: number, terminators: string[], pointer: Record<string, boolean>}",
+								"optional": false,
+								"description": ""
+							},
+							{
+								"name": "pointerKinds",
+								"type": "readonly string[]",
+								"optional": true,
+								"description": "Declared pointer kinds (default: the manifest's)."
+							}
+						],
+						"returns": {
+							"type": "{ok: true, policy: object} | {ok: false, reason: string}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "endsOnKey",
+						"kind": "function",
+						"signature": "endsOnKey(policy, key)",
+						"description": "Whether a delimiter key the page handles as a key (Tab, Enter) ends CapsWord.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Built-in delimiter key."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [
+							"On a key that is no built-in delimiter."
+						],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "endsOnPointer",
+						"kind": "function",
+						"signature": "endsOnPointer(policy, kind)",
+						"description": "Whether a pointer event of a declared kind ends CapsWord.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "kind",
+								"type": "string",
+								"optional": false,
+								"description": "Declared pointer kind."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [
+							"On an undeclared kind."
+						],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "endsOnText",
+						"kind": "function",
+						"signature": "endsOnText(policy, text)",
+						"description": "Whether one typed payload ends CapsWord: any of its characters belongs to a\nchecked delimiter (a French spaced punctuation is read character by character).",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "text",
+								"type": "unknown",
+								"optional": false,
+								"description": "Characters of one typed event."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "idleDelayMs",
+						"kind": "function",
+						"signature": "idleDelayMs(policy)",
+						"description": "The inactivity delay in milliseconds, or null when CapsWord never times out.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy."
+							}
+						],
+						"returns": {
+							"type": "number|null",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "idleExpired",
+						"kind": "function",
+						"signature": "idleExpired(policy, lastMs, nowMs)",
+						"description": "Whether the delay has passed since the last keystroke.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "lastMs",
+								"type": "number",
+								"optional": false,
+								"description": "Clock of the last keystroke (or the activation)."
+							},
+							{
+								"name": "nowMs",
+								"type": "number",
+								"optional": false,
+								"description": "Same clock, now."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "isFixedExitKey",
+						"kind": "function",
+						"signature": "isFixedExitKey(key)",
+						"description": "Whether `key` is one of the editing keys that always end CapsWord.",
+						"params": [
+							{
+								"name": "key",
+								"type": "unknown",
+								"optional": false,
+								"description": "Neutral key name (FIXED_EXIT_KEYS spelling)."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "isTerminatorKey",
+						"kind": "function",
+						"signature": "isTerminatorKey(key)",
+						"description": "Whether `key` names a built-in delimiter of the hotstring catalogue.",
+						"params": [
+							{
+								"name": "key",
+								"type": "unknown",
+								"optional": false,
+								"description": "Candidate delimiter key."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "pointerKindOfEvent",
+						"kind": "function",
+						"signature": "pointerKindOfEvent(event)",
+						"description": "The declared pointer kind of a browser pointer event.",
+						"params": [
+							{
+								"name": "event",
+								"type": "{type: string, button?: number, pointerType?: string}",
+								"optional": false,
+								"description": "The event's fields."
+							}
+						],
+						"returns": {
+							"type": "string|null",
+							"description": "Null for an event of no kind (a release, a leave)."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "terminatorRows",
+						"kind": "function",
+						"signature": "terminatorRows()",
+						"description": "The delimiter checkbox rows in catalogue order, separators included.",
+						"params": [],
+						"returns": {
+							"type": "Array<{key: string, labelKey: string} | {separator: true}>",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "validateIdleTimeout",
+						"kind": "function",
+						"signature": "validateIdleTimeout(value)",
+						"description": "Validates the inactivity delay against its value_schema.json declaration.",
+						"params": [
+							{
+								"name": "value",
+								"type": "unknown",
+								"optional": false,
+								"description": "Seconds, 0 = never."
+							}
+						],
+						"returns": {
+							"type": "{ok: true} | {ok: false, reason: string}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "validateTerminators",
+						"kind": "function",
+						"signature": "validateTerminators(value)",
+						"description": "Validates a stored delimiter list.",
+						"params": [
+							{
+								"name": "value",
+								"type": "unknown",
+								"optional": false,
+								"description": "Candidate array of delimiter keys."
+							}
+						],
+						"returns": {
+							"type": "{ok: true} | {ok: false, reason: string}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "withTerminator",
+						"kind": "function",
+						"signature": "withTerminator(list, key, checked)",
+						"description": "The delimiter list with `key` checked or unchecked, in catalogue order.",
+						"params": [
+							{
+								"name": "list",
+								"type": "string[]",
+								"optional": false,
+								"description": "Valid current list."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Built-in delimiter key."
+							},
+							{
+								"name": "checked",
+								"type": "boolean",
+								"optional": false,
+								"description": "Wanted state."
+							}
+						],
+						"returns": {
+							"type": "{ok: true, list: string[]} | {ok: false, reason: string}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "CAPS_WORD_END",
+						"kind": "value",
+						"signature": "CAPS_WORD_END",
+						"description": "Stable reasons a session ends with.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word_session.js"
+					},
+					{
+						"name": "createCapsWord",
+						"kind": "function",
+						"signature": "createCapsWord(policy)",
+						"description": "Creates one CapsWord session owner, off until activate().",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy (compilePolicy().policy)."
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": "The session: activate, deactivate, toggle, setPolicy, typeText, pressKey, pointer, tick, deadline and the `active` flag."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word_session.js"
+					},
+					{
+						"name": "NAV_EMULATION",
+						"kind": "value",
+						"signature": "NAV_EMULATION",
+						"description": "How a page shows one press.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/nav_layer.js"
+					},
+					{
+						"name": "NAV_PLATFORMS",
+						"kind": "value",
+						"signature": "NAV_PLATFORMS",
+						"description": "The OSes a layer resolves for.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/nav_layer.js"
+					},
+					{
+						"name": "createNavLayer",
+						"kind": "function",
+						"signature": "createNavLayer(options)",
+						"description": "Creates the state of one layer: its repeat count while it is held.",
+						"params": [
+							{
+								"name": "options",
+								"type": "{os: string, layer: string}",
+								"optional": false,
+								"description": "The OS emulated and the layer id."
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": "{ enter, leave, held, count, press }."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/nav_layer.js"
+					},
+					{
+						"name": "layerIds",
+						"kind": "function",
+						"signature": "layerIds(os)",
+						"description": "The layer ids of the recommended file on one OS.",
+						"params": [
+							{
+								"name": "os",
+								"type": "string",
+								"optional": false,
+								"description": "windows | macos | linux."
+							}
+						],
+						"returns": {
+							"type": "string[]",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/nav_layer.js"
+					},
+					{
+						"name": "navAction",
+						"kind": "function",
+						"signature": "navAction(id)",
+						"description": "The vocabulary action a binding names, with its editor group and label key.",
+						"params": [
+							{
+								"name": "id",
+								"type": "string",
+								"optional": false,
+								"description": "Action id."
+							}
+						],
+						"returns": {
+							"type": "{group: string, label_key: string, repeatable: boolean}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/nav_layer.js"
+					},
+					{
+						"name": "navBinding",
+						"kind": "function",
+						"signature": "navBinding(os, layerId, code)",
+						"description": "The resolution of one key in a layer, as the reference loader gives it.",
+						"params": [
+							{
+								"name": "os",
+								"type": "string",
+								"optional": false,
+								"description": "windows | macos | linux."
+							},
+							{
+								"name": "layerId",
+								"type": "string",
+								"optional": false,
+								"description": "Layer id (a tap-hold key's hold_layer)."
+							},
+							{
+								"name": "code",
+								"type": "string",
+								"optional": false,
+								"description": "KeyboardEvent.code."
+							}
+						],
+						"returns": {
+							"type": "object|null",
+							"description": "{ canonical, kind, chords?, count?, handler?, repeatable, action }, or null when the key keeps its normal behaviour while the layer is held."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/nav_layer.js"
+					},
+					{
+						"name": "DEFAULT_MAGIC_KEY",
+						"kind": "value",
+						"signature": "DEFAULT_MAGIC_KEY",
+						"description": "The manifest default of hotstrings.trigger_char.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/repeat_key.js"
+					},
+					{
+						"name": "MAGIC_KEY_MARKER",
+						"kind": "value",
+						"signature": "MAGIC_KEY_MARKER",
+						"description": "The character hotstring data writes the magic key with.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/repeat_key.js"
+					},
+					{
+						"name": "REPEAT_KEY_ENABLED",
+						"kind": "value",
+						"signature": "REPEAT_KEY_ENABLED",
+						"description": "The manifest default and recommended value of hotstrings.repeat_key_enabled.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/repeat_key.js"
+					},
+					{
+						"name": "defaultDelimiterChars",
+						"kind": "function",
+						"signature": "defaultDelimiterChars(magicKey)",
+						"description": "The delimiter characters enabled out of the box, the consumed slot (the\nmagic key) holding `magicKey`, as Terminators.updateMagicKey() sets it.",
+						"params": [
+							{
+								"name": "magicKey",
+								"type": "string",
+								"optional": false,
+								"description": "The magic key in effect."
+							}
+						],
+						"returns": {
+							"type": "Set<string>",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/repeat_key.js"
+					},
+					{
+						"name": "isHotstringWordChar",
+						"kind": "value",
+						"signature": "isHotstringWordChar",
+						"description": "",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/repeat_key.js"
+					},
+					{
+						"name": "layoutMagicKey",
+						"kind": "function",
+						"signature": "layoutMagicKey(baseTextOf)",
+						"description": "The default magic key of the layout that types: a family's character when\nevery key it names types that character with no modifier, else the\nmanifest default.",
+						"params": [
+							{
+								"name": "baseTextOf",
+								"type": "(code: string) => (string|null|undefined)",
+								"optional": false,
+								"description": "What a KeyboardEvent.code types at the layout's base level (nothing: null)."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/repeat_key.js"
+					},
+					{
+						"name": "repeatKey",
+						"kind": "function",
+						"signature": "repeatKey(buffer, magicKey, options)",
+						"description": "Decides what a magic key typed after `buffer` produces when no hotstring\nmatched: the character before it doubled, or nothing.",
+						"params": [
+							{
+								"name": "buffer",
+								"type": "string",
+								"optional": false,
+								"description": "The typed buffer INCLUDING the magic key just typed."
+							},
+							{
+								"name": "magicKey",
+								"type": "string",
+								"optional": false,
+								"description": "The magic key in effect."
+							},
+							{
+								"name": "options",
+								"type": "{delimiterChars: Set<string>, startIsWordBoundary?: boolean}",
+								"optional": false,
+								"description": "delimiterChars: the end characters enabled now (a delimiter ends a word); startIsWordBoundary: whether the buffer's own start abuts a word boundary (true unless the buffer may begin inside an older word)."
+							}
+						],
+						"returns": {
+							"type": "{fires: false} | {fires: true, replacement: string, backspaceCount: 1}",
+							"description": "When it fires, erase the magic key (one character) and type `replacement`."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/repeat_key.js"
+					}
+				]
+			}
+		},
+		{
+			"name": "tap-hold",
+			"package_name": "@ergopti/tap-hold",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/tap-hold",
+			"description": "The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": false,
+					"reason": "The Windows driver decides tap-holds in AutoHotkey (keyboard/engine/keys); this package is its browser emulation."
+				},
+				"macos": {
+					"available": false,
+					"reason": "The macOS driver decides tap-holds in Karabiner, at the next key's press; this package emulates the Windows and Linux semantics."
+				},
+				"linux": {
+					"available": false,
+					"reason": "The Linux driver decides tap-holds in its own Lua engine (tap_hold/engine/engine.lua); this package is its browser port."
+				},
+				"web": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"entry": "packages/features/tap-hold/src/web/index.js",
+			"test": "npm test --workspace @ergopti/tap-hold",
+			"where": [],
+			"readme": {
+				"title": "@ergopti/tap-hold",
+				"summary": "The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "The site lets a visitor try Ergoptia's tap-hold keys live. This package is the\nbrowser port of the Linux engine (`apps/ergoptia/linux/tap_hold/engine/engine.lua`),\nwhich follows the Windows hotkeys. It is pure: it takes physical key events and\ntheir time, and returns the key events, actions and layer changes applications\nwould receive. It draws nothing, reads no DOM and never reads the clock. What a\nkey types in a layout, what a catalogue action does and what the navigation\nlayer maps belong to the caller (the layout, actions and layer modules)."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The public entry is `src/web/index.js`.\n\n- `createTapHoldEngine(options)` returns an engine. Options:\n  - `defaults` (required): `TAP_HOLD_DATA`.\n  - `bindings` (required): catalogue id to `{ tap?, hold?, hold_layer?, threshold_ms, enabled? }`,\n    the shape of the shared decision corpus. `tap` is a key (`enter`, `tab`, `backspace`,\n    `escape`, `delete`, `space`, `caps_lock`), `one_shot_shift`, `none` or a catalogue\n    action id; absent, the key types itself. `hold` joins hold-picker modifiers with `+`.\n  - `loneTapMaxMs` (`tap_holds.lone_modifier_tap_max_ms`), `oneShotTimeoutMs`\n    (`tap_holds.sticky_timeout_ms`, 0 = no limit): absent, the shared defaults.\n  - `keyText(key)`, `planText(text)`, `oneShotResult(char)`: required by a one-shot\n    Shift binding. `planText` returns `[{ key, mods: ['shift'|'altgr'] }]` or `null`.\n  - optional `layerMaps(layer, key)`, `tapBlocked(action)`, `capsLocked()`, `titleCase(text)`.\n- `engine.process({ type: 'down'|'up'|'repeat', key, at })` and `engine.tick(at)` return\n  an array of events: `{ type: 'down'|'up'|'repeat', key, handoff? }` (keys that reach\n  applications, the holds' modifiers among them), `{ type: 'action', action, binding }`,\n  `{ type: 'text', text }` (text the layout cannot type), `{ type: 'layer', layer, active }`,\n  `{ type: 'layer_key', layer, key, edge }`, `{ type: 'one_shot_shift', until }` and\n  `{ type: 'mask' }` (where the drivers tap F24 so a lone Alt opens no menu).\n  Call `tick(at)` before each event and from a timer; `at` never goes back.\n- `engine.activity()` (a click or the wheel), `engine.releaseAll()`, `engine.snapshot(at)`,\n  `engine.handles(key)`.\n- `createKeyNames(TAP_HOLD_DATA)`: `keyOfCode(KeyboardEvent.code)`, `codeOfKey(key)`,\n  `modifierRole(key)`. A catalogue key is named by its catalogue id, any other key by its code.\n- `createStrokeReader(TAP_HOLD_DATA).read(events)` gives `{ key, mods }` strokes;\n  `spellStroke` writes them as the corpus does (`ctrl+shift+KeyA`).\n- `recommendedBindings()` (the shipped Ergopti preset), `createOneShotResult(data, magicChar)`,\n  `TAP_HOLD_DATA`, `tapMaxMs`, `titleCase`.\n\n```js\nimport {\n\tTAP_HOLD_DATA,\n\tcreateTapHoldEngine,\n\tcreateKeyNames,\n\trecommendedBindings\n} from '@ergopti/tap-hold';\n\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: recommendedBindings(),\n\tkeyText,\n\tplanText,\n\toneShotResult\n});\nwindow.addEventListener('keydown', (e) => {\n\tconst at = e.timeStamp;\n\tconst key = names.keyOfCode(e.code);\n\tshow([...engine.tick(at), ...engine.process({ type: e.repeat ? 'repeat' : 'down', key, at })]);\n});\nsetInterval(() => show(engine.tick(performance.now())), 20);\n```"
+					},
+					{
+						"heading": "Data",
+						"markdown": "None hand-edited. `_generated/web/tap_hold_data.js` is generated by\n`node tools/build/gen-tap-hold-web-data.cjs` from `_shared/tap_hold/data/defaults.toml`\n(catalogue, rollover keys, hold picker, preset), `_shared/core/timing/data/constants.toml`\n(tap minimum, global delay, one-shot timeout), the value schema and the features manifest\n(lone-tap window bounds and default), `one_shot_shift.json`, and `physical_keys.json` with\nthe Linux engine's `KEY_CODES` (each key's KeyboardEvent.code). Never edit it by hand."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "```sh\nnpm test --workspace @ergopti/tap-hold\n```\n\n`tests/web/unit/` holds every test; they need Node only. `decision_corpus.test.js`\nreplays every vector of `_shared/tests/corpus/tap_hold/decision_vectors.json` (count\npinned by the Lua contract) and `thumb_backspace_vectors.json`, the corpora the Linux\nsuite replays. `engine.test.js` checks the generated data is fresh and the browser-only\nbehaviour."
+					},
+					{
+						"heading": "What the browser cannot run",
+						"markdown": "- True OS modifiers: a hold's Ctrl or Shift exists only inside the page; it never\n  reaches another application or the OS shortcuts (Alt+Tab, Win, the launcher).\n  `alt_tab_monitor`, `copy`, `paste` and every other action are returned as events;\n  the page can only show what they would do.\n- The browser reserves some keys: Ctrl+W, Ctrl+T, Alt+F4, the Win key and Alt menus may\n  never reach the page, so a chord on them cannot be shown.\n- Key repeat belongs to the OS: the page sees the OS's repeat rate, not the drivers'.\n- A timer in a background tab is throttled, so a hold decided by its threshold waits\n  for the next event there.\n- macOS: Karabiner decides a dual-role key at the next key's press and has no rule on\n  the order of the releases. The simulation shows the Windows and Linux semantics and\n  should say so; the corpus lists the macOS differences under `divergences`.\n- Several keyboards sharing one key, the hook's custody journal, sticky modifier\n  actions, the navigation layer's chords and repeat counts, and the Copilot chord\n  (no single key code) are not ported."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- How to add a tap-hold key: add it to `[tap_hold.catalog]` with a `linux` column and to\n  the Linux engine's `KEY_CODES`, then rerun the generator.\n- How to change a rule: change the Windows and Linux engines first, add a vector to\n  `decision_vectors.json` that both Lua and this package replay, then port it:\n  what a binding compiles to in `src/web/bindings.js`, the tap-or-hold decision in\n  `src/web/events.js`, what a tap types in `src/web/taps.js` and the one-shot Shift in\n  `src/web/one_shot.js`."
+					}
+				],
+				"examples": [
+					{
+						"section": "Public API",
+						"language": "js",
+						"code": "import {\n\tTAP_HOLD_DATA,\n\tcreateTapHoldEngine,\n\tcreateKeyNames,\n\trecommendedBindings\n} from '@ergopti/tap-hold';\n\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: recommendedBindings(),\n\tkeyText,\n\tplanText,\n\toneShotResult\n});\nwindow.addEventListener('keydown', (e) => {\n\tconst at = e.timeStamp;\n\tconst key = names.keyOfCode(e.code);\n\tshow([...engine.tick(at), ...engine.process({ type: e.repeat ? 'repeat' : 'down', key, at })]);\n});\nsetInterval(() => show(engine.tick(performance.now())), 20);"
+					},
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm test --workspace @ergopti/tap-hold"
+					}
+				]
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created."
+					]
+				}
+			],
+			"api": {
+				"style": "esm",
+				"items": [
+					{
+						"name": "TAP_HOLD_DATA",
+						"kind": "value",
+						"signature": "TAP_HOLD_DATA",
+						"description": "",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/index.js"
+					},
+					{
+						"name": "createTapHoldEngine",
+						"kind": "function",
+						"signature": "createTapHoldEngine(options)",
+						"description": "Creates a tap-hold engine for one configuration.",
+						"params": [
+							{
+								"name": "options",
+								"type": "EngineOptions",
+								"optional": false,
+								"description": "The configuration."
+							}
+						],
+						"returns": {
+							"type": "TapHoldEngine",
+							"description": "The engine."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/engine.js"
+					},
+					{
+						"name": "TapHoldEngine",
+						"kind": "class",
+						"signature": "TapHoldEngine",
+						"description": "The engine state and its public methods; build it with createTapHoldEngine.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/engine.js"
+					},
+					{
+						"name": "tapMaxMs",
+						"kind": "function",
+						"signature": "tapMaxMs(thresholdMs, loneModifier, windowMs)",
+						"description": "The longest press that still types the tap (lone_tap.lua tap_max_ms).",
+						"params": [
+							{
+								"name": "thresholdMs",
+								"type": "number",
+								"optional": false,
+								"description": "The key's threshold."
+							},
+							{
+								"name": "loneModifier",
+								"type": "boolean",
+								"optional": false,
+								"description": "Whether the key is a modifier pressed alone."
+							},
+							{
+								"name": "windowMs",
+								"type": "number",
+								"optional": false,
+								"description": "The lone tap window, 0 strict."
+							}
+						],
+						"returns": {
+							"type": "number",
+							"description": "Milliseconds."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/events.js"
+					},
+					{
+						"name": "createOneShotResult",
+						"kind": "function",
+						"signature": "createOneShotResult(defaults, magicChar)",
+						"description": "Builds what the one-shot Shift types for a character instead of its capital\n(one_shot_shift.json): the magic key first, then the shared results.",
+						"params": [
+							{
+								"name": "defaults",
+								"type": "Readonly<Record<string, any>>",
+								"optional": false,
+								"description": "The generated TAP_HOLD_DATA."
+							},
+							{
+								"name": "magicChar",
+								"type": "string|null",
+								"optional": false,
+								"description": "The character of the magic key, or null."
+							}
+						],
+						"returns": {
+							"type": "(char: string) => (string|null)",
+							"description": "The lookup."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/one_shot.js"
+					},
+					{
+						"name": "titleCase",
+						"kind": "function",
+						"signature": "titleCase(text)",
+						"description": "Title case of a key's text: the first letter of each word upper, as the\ndrivers' UnicodeCase.title does for the text one key types.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": "The text."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "Its title case."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/one_shot.js"
+					},
+					{
+						"name": "createKeyNames",
+						"kind": "function",
+						"signature": "createKeyNames(defaults)",
+						"description": "Builds the key naming of one data projection.",
+						"params": [
+							{
+								"name": "defaults",
+								"type": "Readonly<Record<string, any>>",
+								"optional": false,
+								"description": "The generated TAP_HOLD_DATA."
+							}
+						],
+						"returns": {
+							"type": "KeyNames",
+							"description": "The naming functions."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/keys.js"
+					},
+					{
+						"name": "createStrokeReader",
+						"kind": "function",
+						"signature": "createStrokeReader(defaults)",
+						"description": "Creates a reader that follows the modifiers across event batches.",
+						"params": [
+							{
+								"name": "defaults",
+								"type": "Readonly<Record<string, any>>",
+								"optional": false,
+								"description": "The generated TAP_HOLD_DATA."
+							}
+						],
+						"returns": {
+							"type": "{read: (events: import('./engine.js').EngineEvent[]) => Stroke[], down: () => string[]}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/strokes.js"
+					},
+					{
+						"name": "spellStroke",
+						"kind": "function",
+						"signature": "spellStroke(stroke)",
+						"description": "Spells a stroke as the corpus does: modifiers then key, joined by \"+\".",
+						"params": [
+							{
+								"name": "stroke",
+								"type": "Stroke",
+								"optional": false,
+								"description": "The stroke."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "The spelling."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/strokes.js"
+					},
+					{
+						"name": "recommendedBindings",
+						"kind": "function",
+						"signature": "recommendedBindings(defaults = TAP_HOLD_DATA)",
+						"description": "The shipped Ergopti tap-hold preset, as engine bindings.",
+						"params": [
+							{
+								"name": "defaults",
+								"type": "Readonly<Record<string, any>>",
+								"optional": true,
+								"description": "The data; TAP_HOLD_DATA when absent."
+							}
+						],
+						"returns": {
+							"type": "Record<string, import('./engine.js').Binding>",
+							"description": "A fresh, mutable copy."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/tap-hold/src/web/index.js"
+					}
+				]
+			}
+		},
+		{
 			"name": "editor",
 			"package_name": "@ergopti/editor",
 			"kind": "package",
@@ -4828,6 +6181,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- An editing operation: change `src/common/layout_editor/editor_model.js`\n  and its cases in `tools/test/test-layout-editor-model.cjs`, then run\n  `npm run gen`.\n- An export target: change `src/common/layout_composer/target_compiler.js`\n  and `src/web/layout_composer/target_export.js`, with a case in\n  `tools/test/test-layout-editor-target-exports.cjs`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Keyboard Layout Editor](https://www.keyboard-layout-editor.com/)**, compared with web, no version on 2026-12-21 (web; source-available, free).\n- **[Microsoft Keyboard Layout Creator](https://www.microsoft.com/en-us/download/details.aspx?id=102134)**, compared with MSKLC 1.4 on 2026-12-21 (Windows; proprietary, free download).\n- **[Ukelele](https://software.sil.org/ukelele/)**, compared with Ukelele 3.7.2 on 2026-12-21 (macOS; proprietary, free (freeware licence)).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -5781,6 +7138,10 @@
 					{
 						"heading": "Licence",
 						"markdown": "MIT, the repository's licence (`LICENSE` at the repository root)."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[KeyCastr](https://github.com/keycastr/keycastr)**, compared with KeyCastr v0.11.1 on 2026-12-21 (macOS; open-source, free).\n- **[Keyviz](https://github.com/mulaRahul/keyviz)**, compared with Keyviz v2.1.2-beta on 2026-12-21 (Windows, macOS, Linux; open-source, free; paid Keyviz Pro tier (price not stated)).\n- **[Carnac](https://github.com/Code52/carnac)**, compared with Carnac 2.3.13 on 2026-12-21 (Windows; open-source, free).\n- **[keymap-drawer](https://github.com/caksoylar/keymap-drawer)**, compared with keymap-drawer v0.23.0 (git tag) on 2026-12-21 (web; open-source, free).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -6888,9 +8249,9 @@
 							},
 							{
 								"name": "overlays",
-								"type": "{layer?: object|null}",
+								"type": "Object<string, object|null>",
 								"optional": true,
-								"description": "Overlay layers the board offers."
+								"description": "Overlay layers the board offers, by layer id."
 							}
 						],
 						"returns": {
@@ -6921,9 +8282,9 @@
 							},
 							{
 								"name": "overlays",
-								"type": "{layer?: object|null}",
+								"type": "Object<string, object|null>",
 								"optional": true,
-								"description": "Overlay layers the board offers."
+								"description": "Overlay layers the board offers, by layer id."
 							},
 							{
 								"name": "deadLegend",
@@ -6975,7 +8336,7 @@
 							},
 							{
 								"name": "overlays",
-								"type": "{layer?: object|null}",
+								"type": "Object<string, object|null>",
 								"optional": true,
 								"description": "Overlay layers by layer id."
 							}
@@ -7014,9 +8375,9 @@
 							},
 							{
 								"name": "overlays",
-								"type": "{layer?: object|null}",
+								"type": "Object<string, object|null>",
 								"optional": true,
-								"description": "Overlay layers the board offers."
+								"description": "Overlay layers the board offers, by layer id."
 							}
 						],
 						"returns": {
@@ -7162,7 +8523,7 @@
 			"group": "layout",
 			"parent": null,
 			"dir": "packages/layout/layouts",
-			"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, and the exports the site serves.",
+			"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, the exports the site serves, and the browser's keylayout emulation.",
 			"version": "0.0.0",
 			"published": false,
 			"install": {
@@ -7187,7 +8548,7 @@
 					"reason": null
 				}
 			},
-			"entry": "packages/layout/layouts/catalog/common/index.json",
+			"entry": "packages/layout/layouts/src/web/index.js",
 			"test": "npm test --workspace @ergopti/layouts",
 			"where": [
 				{
@@ -7201,34 +8562,51 @@
 				{
 					"task": "Change the layout files the site serves",
 					"path": "catalog/platforms/web"
+				},
+				{
+					"task": "Change how the browser types a layout (the web keylayout emulation)",
+					"path": "src/web/keylayout_emulation.js"
 				}
 			],
 			"readme": {
 				"title": "@ergopti/layouts",
-				"summary": "The keyboard layouts Ergopti publishes: the registry the apps download, each\nlayout's .keylayout and Ergopti source, and the exports the site serves.",
+				"summary": "The keyboard layouts Ergopti publishes: the registry the apps download, each\nlayout's .keylayout and Ergopti source, the exports the site serves, and the\nbrowser's keylayout emulation, which types any registry layout as the drivers do.",
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "This package holds layout data only, no code. The apps on Windows, macOS and\nLinux download their layout catalogue from `catalog/common/`, and the website\nserves the KLA exports of `catalog/platforms/web/`. Reading and validating the\nErgopti source format belongs to `@ergopti/format`. Turning a layout into\n`.keylayout`, XKB, KLC or DLL files belongs to `@ergopti/generator`."
+						"markdown": "This package holds the layout data and its web adapter. The apps on Windows,\nmacOS and Linux download their layout catalogue from `catalog/common/`, and the\nwebsite serves the KLA exports of `catalog/platforms/web/`. `src/web/` types a\nregistry layout in the browser: the port of the drivers' keylayout emulation\n(`_shared/layouts/engine/composer/keylayout_emulation.lua`, the macOS and Linux\nengine, and its Windows AutoHotkey twin), held to them by the shared keystroke\ncorpus. Reading and validating the\nErgopti source format belongs to `@ergopti/format`. Turning a layout into\n`.keylayout`, XKB, KLC or DLL files belongs to `@ergopti/generator`."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `catalog/common/index.json`, the generated catalogue: one\nentry per layout with its file, checksum, size, licence and metadata. Each\nlayout folder it names is part of the API too: `<id>/<id>.keylayout`,\n`<id>/meta.toml`, `<id>/manifest.toml` and its extension files. Installed\napps read this folder over raw.githubusercontent.com at the path their\n`registry.folder` names, so moving it cuts the catalogue of every app released\nbefore the move (the maintainer dropped the earlier paths' mirrors on\n2026-12-20), and the site serves it at `/layouts/registry/`."
+						"markdown": "The code entry is `src/web/index.js` (`@ergopti/layouts`), plain ES modules\nwith no DOM access and no clock:\n\n```js\nimport {\n\tCATALOGUE,\n\tcatalogueEntry,\n\tcompileLayout,\n\tcreateTypist,\n\tTYPE,\n\tTYPE_PASS,\n\tSHORTCUT\n} from '@ergopti/layouts';\n\nconst entry = catalogueEntry('ergopti_plus'); // any id of CATALOGUE: ergopti, ergopti_plus, bepo, ergol…\nconst text = await (await fetch(`/layouts/registry/${entry.file}`)).text();\nconst typist = createTypist(compileLayout(text, entry.keycode_convention), {\n\tnumber_row: 'native', // any [layout] setting; the manifest defaults fill the rest\n\tlayout: { emulate_top_row: true }\n});\n\ninput.addEventListener('keydown', (event) => {\n\tconst held = {\n\t\tshift: event.shiftKey,\n\t\tcaps: event.getModifierState('CapsLock'),\n\t\toption: event.getModifierState('AltGraph'),\n\t\tctrl: event.ctrlKey,\n\t\talt: event.altKey && !event.getModifierState('AltGraph'),\n\t\twin: event.metaKey\n\t};\n\tconst { decision, text } = typist.press(\n\t\tevent.code,\n\t\theld,\n\t\tevent.key.length === 1 ? event.key : undefined\n\t);\n\tif (decision === TYPE || decision === TYPE_PASS) insert(text); // TYPE_PASS: then let the key act\n\tif (decision === TYPE) event.preventDefault();\n\t// SHORTCUT: `text` is the character the chord sends (Ctrl+C on the key typing c)\n});\n```\n\n- `CATALOGUE`: the registry's layouts (`id`, `name`, `family`, `version`, `file`,\n  `keycode_convention`, `geometry`, `languages`, `variants`), generated from\n  `catalog/common/index.json`; `catalogueEntry(id)` throws on an unknown id.\n- `compileLayout(text, convention, { composer })`: reads the `.keylayout` with\n  `@ergopti/keyviz`'s `readKeylayout` (one parse for the drawing and the typing)\n  and compiles it; a broken action or chain throws here, never on a key.\n- `createTypist(model, settings)`: `press(code, held, native)` returns\n  `{decision, text}` with `decision` one of `PASS` (the key is not the\n  layout's: let the browser handle it, e.g. Backspace, arrows), `TYPE` (insert\n  `text`, which is `''` while a dead key waits), `TYPE_PASS` (insert `text`,\n  then let the key act) or `SHORTCUT` (a Ctrl, Alt or Win chord: `text` is the\n  character it sends). `legend(code)`, `pending()`, `pendingText()` (the\n  waiting dead key's own character), `reset()`, `flush()`, `configure(settings)`\n  and `numberRow` (the ordering in effect and its refusal reason id).\n- `layoutSettings(overrides)` and `LAYOUT_DEFAULTS`: the `[layout]` settings\n  (`base`, `alt_gr`, `number_row`, `edges`, `layout.emulate_<row>`,\n  `accented`) with the features manifest's defaults.\n- `emulation`: the steps themselves (`compile`, `decide`, `step`, `resolve`,\n  `keyMapIndex`, `numberRowSwaps`, `accentedChoices`…), named as in the Lua\n  module.\n\nErgopti+ is the registry layout `ergopti_plus` (its extra dead keys and the\nmagic key ★ are in its `.keylayout`); the ANSI variants are `ergopti_ansi` and\n`ergopti_plus_ansi`.\n\nThe data entry is `catalog/common/index.json`, the generated catalogue: one\nentry per layout with its file, checksum, size, licence and metadata. Each\nlayout folder it names is part of the API too: `<id>/<id>.keylayout`,\n`<id>/meta.toml`, `<id>/manifest.toml` and its extension files. Installed\napps read this folder over raw.githubusercontent.com at the path their\n`registry.folder` names, so moving it cuts the catalogue of every app released\nbefore the move (the maintainer dropped the earlier paths' mirrors on\n2026-12-20), and the site serves it at `/layouts/registry/`."
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/<id>/`: one folder per registry layout, described in\n  `catalog/common/README.md`. `<id>/sources/*.toml` is the layout in the\n  Ergopti source format (`packages/layout/format/schema/layout-source-format.md`).\n- `catalog/common/index.json`: generated from every `meta.toml` by\n  `npm run build:layouts-index`. Do not edit it.\n- `catalog/platforms/web/kla_iso/` and `catalog/platforms/web/kla_ergodox/`:\n  each Ergopti version exported for Keyboard Layout Analyzer, served by the site\n  under `/layouts/`.\n- `catalog/platforms/macos/bundles/`: the released macOS keyboard-layout\n  bundles (written by `tools/build/generate_macos_keylayouts.py`, one\n  `Ergopti_vX.Y.Z.bundle` per version, zipped in `zipped_bundles/`); the macOS\n  build packages the newest one, and the Linux XKB generator converts them.\n- `catalog/platforms/macos/archive/`: the frozen .keylayout files of older\n  Ergopti versions, which the site draws.\n- `catalog/platforms/windows/`: the KbdEdit installers (`.exe`) and sources\n  (`.kbe`) of each released Ergopti version; the Windows build releases the\n  newest installer.\n\nThe site keeps serving these three folders at their former URLs,\n`/ergopti/macos/bundles/`, `/ergopti/macos/0_old/` and `/ergopti/windows/`,\nthrough entries of the public map of `manifest/paths.json`."
+						"markdown": "- `catalog/common/<id>/`: one folder per registry layout, described in\n  `catalog/common/README.md`. `<id>/sources/*.toml` is the layout in the\n  Ergopti source format (`packages/layout/format/schema/layout-source-format.md`).\n- `catalog/common/index.json`: generated from every `meta.toml` by\n  `npm run build:layouts-index`. Do not edit it.\n- `catalog/platforms/web/kla_iso/` and `catalog/platforms/web/kla_ergodox/`:\n  each Ergopti version exported for Keyboard Layout Analyzer, served by the site\n  under `/layouts/`.\n- `catalog/platforms/macos/bundles/`: the released macOS keyboard-layout\n  bundles (written by `tools/build/generate_macos_keylayouts.py`, one\n  `Ergopti_vX.Y.Z.bundle` per version, zipped in `zipped_bundles/`); the macOS\n  build packages the newest one, and the Linux XKB generator converts them.\n- `catalog/platforms/macos/archive/`: the frozen .keylayout files of older\n  Ergopti versions, which the site draws.\n- `catalog/platforms/windows/`: the KbdEdit installers (`.exe`) and sources\n  (`.kbe`) of each released Ergopti version; the Windows build releases the\n  newest installer.\n\nThe site keeps serving these three folders at their former URLs,\n`/ergopti/macos/bundles/`, `/ergopti/macos/0_old/` and `/ergopti/windows/`,\nthrough entries of the public map of `manifest/paths.json`.\n\n- `_generated/web/emulation_data.js`: the macOS keycode table, the physical-key\n  rows, the `[layout]` defaults and the catalogue the web adapter reads,\n  generated from `_shared/layouts/data/`, the features manifest and\n  `catalog/common/index.json` by `node tools/build/gen-layouts-web-emulation-data.cjs`\n  (`npm run gen`). Do not edit it."
+					},
+					{
+						"heading": "What the browser cannot run",
+						"markdown": "- Installing or selecting a system layout: the page emulates the layout on top\n  of the visitor's own, as the drivers' emulation does; it shows the layout's\n  name and says nothing is installed.\n- A chord's effect: a `SHORTCUT` decision names the character Ctrl, Alt or Win\n  sends (Ctrl+C on the key typing c), but the browser and the OS own the\n  shortcut itself. A faithful simulation shows the chord (`Ctrl + c`) and its\n  usual meaning instead of running it; Cmd/Win/Ctrl + Space stay native.\n- AltGr on macOS and on some keyboards: the browser reports Option or a\n  Ctrl+Alt pair; the page maps them to `option` itself and should offer an\n  on-screen AltGr latch (keyviz's latching modifiers) for visitors without one.\n- What the visitor's own layout types on a key the emulation leaves to the OS\n  (the `native` argument) is only known from `KeyboardEvent.key`."
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm test --workspace @ergopti/layouts\n```\n\n`tests/common/unit/` checks that the catalogue names exactly the layout\nfolders, that each folder holds its `.keylayout` and `meta.toml`, and that every\nsource and KLA export parses. The deeper checks (a source reproduces its\n`.keylayout`, the drivers type what the layout says) are the repository's\nlayout gates, such as `node tools/test/test-layout-sources.cjs`. Neither needs\nanything installed for a given platform."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm test --workspace @ergopti/layouts\n```\n\n`tests/web/unit/` replays the drivers' keystroke corpus\n(`_shared/tests/corpus/layouts/keylayout_vectors.json` and\n`emulation_vectors.json`, also replayed by the Lua contract on macOS and Linux\nand by the Windows emulation) through the web adapter, so the site types what\nevery driver types. `tests/common/unit/` checks that the catalogue names exactly the layout\nfolders, that each folder holds its `.keylayout` and `meta.toml`, and that every\nsource and KLA export parses. The deeper checks (a source reproduces its\n`.keylayout`, the drivers type what the layout says) are the repository's\nlayout gates, such as `node tools/test/test-layout-sources.cjs`. Neither needs\nanything installed for a given platform."
 					},
 					{
 						"heading": "How to add…",
 						"markdown": "- How to add a layout: create `catalog/common/<id>/` with `<id>.keylayout`,\n  `meta.toml` and `manifest.toml` (copy `ergol/`), then run\n  `npm run build:layouts-index`.\n- How to change a layout's source: edit `catalog/common/<id>/sources/<id>.toml`,\n  then rebuild the `.keylayout` with `node tools/layout-source.cjs`.\n- How to publish a KLA export: add the JSON file to\n  `catalog/platforms/web/kla_iso/` or `catalog/platforms/web/kla_ergodox/`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Bépo](https://bepo.fr/wiki/Accueil)**, compared with no version found on 2026-12-21 (Linux, Windows, macOS; open-source, free).\n- **[Optimot](https://optimot.fr/)**, compared with Optimot 1.8 on 2026-12-21 (Linux, macOS, Windows; source-available, free).\n- **[Ergo-L](https://ergol.org/)**, compared with Ergo-L v1.0.0 on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n- **[Colemak](https://colemak.com/)**, compared with no version on 2026-12-21 (Windows, macOS, Linux; public-domain, free).\n- **[Workman](https://workmanlayout.org/)**, compared with no version on 2026-12-21 (Windows, macOS, Linux; public-domain, free).\n- **[Canary](https://github.com/Apsu/Canary)**, compared with Canary v1.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
+					{
+						"section": "Public API",
+						"language": "js",
+						"code": "import {\n\tCATALOGUE,\n\tcatalogueEntry,\n\tcompileLayout,\n\tcreateTypist,\n\tTYPE,\n\tTYPE_PASS,\n\tSHORTCUT\n} from '@ergopti/layouts';\n\nconst entry = catalogueEntry('ergopti_plus'); // any id of CATALOGUE: ergopti, ergopti_plus, bepo, ergol…\nconst text = await (await fetch(`/layouts/registry/${entry.file}`)).text();\nconst typist = createTypist(compileLayout(text, entry.keycode_convention), {\n\tnumber_row: 'native', // any [layout] setting; the manifest defaults fill the rest\n\tlayout: { emulate_top_row: true }\n});\n\ninput.addEventListener('keydown', (event) => {\n\tconst held = {\n\t\tshift: event.shiftKey,\n\t\tcaps: event.getModifierState('CapsLock'),\n\t\toption: event.getModifierState('AltGraph'),\n\t\tctrl: event.ctrlKey,\n\t\talt: event.altKey && !event.getModifierState('AltGraph'),\n\t\twin: event.metaKey\n\t};\n\tconst { decision, text } = typist.press(\n\t\tevent.code,\n\t\theld,\n\t\tevent.key.length === 1 ? event.key : undefined\n\t);\n\tif (decision === TYPE || decision === TYPE_PASS) insert(text); // TYPE_PASS: then let the key act\n\tif (decision === TYPE) event.preventDefault();\n\t// SHORTCUT: `text` is the character the chord sends (Ctrl+C on the key typing c)\n});"
+					},
 					{
 						"section": "Tests",
 						"language": "sh",
@@ -7246,8 +8624,188 @@
 				}
 			],
 			"api": {
-				"style": "data",
-				"items": []
+				"style": "esm",
+				"items": [
+					{
+						"name": "CATALOGUE",
+						"kind": "value",
+						"signature": "CATALOGUE",
+						"description": "",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/index.js"
+					},
+					{
+						"name": "LAYOUT_DEFAULTS",
+						"kind": "value",
+						"signature": "LAYOUT_DEFAULTS",
+						"description": "",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/index.js"
+					},
+					{
+						"name": "MAC_KEYCODES",
+						"kind": "value",
+						"signature": "MAC_KEYCODES",
+						"description": "",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/index.js"
+					},
+					{
+						"name": "PHYSICAL_KEYS",
+						"kind": "value",
+						"signature": "PHYSICAL_KEYS",
+						"description": "",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/index.js"
+					},
+					{
+						"name": "emulation",
+						"kind": "value",
+						"signature": "emulation",
+						"description": "",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/index.js"
+					},
+					{
+						"name": "NUMBER_ROW_MODES",
+						"kind": "value",
+						"signature": "NUMBER_ROW_MODES",
+						"description": "The stored orderings of layout.direct_access_digits.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/number_row_policy.js"
+					},
+					{
+						"name": "ROW_IDS",
+						"kind": "value",
+						"signature": "ROW_IDS",
+						"description": "The rows in registry order: ISO geometry rows 1 (the number row) to 4.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/rows_policy.js"
+					},
+					{
+						"name": "catalogueEntry",
+						"kind": "function",
+						"signature": "catalogueEntry(id)",
+						"description": "The registry entry of a layout.",
+						"params": [
+							{
+								"name": "id",
+								"type": "string",
+								"optional": false,
+								"description": "A registry id (ergopti, bepo, ergol...)."
+							}
+						],
+						"returns": {
+							"type": "{id: string, name: string, family: string, file: string, keycode_convention: string, geometry: string, variants: string[]}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/index.js"
+					},
+					{
+						"name": "compileLayout",
+						"kind": "function",
+						"signature": "compileLayout(text, convention, options)",
+						"description": "Compiles a layout from its .keylayout text.",
+						"params": [
+							{
+								"name": "text",
+								"type": "string",
+								"optional": false,
+								"description": "The .keylayout file's text."
+							},
+							{
+								"name": "convention",
+								"type": "string",
+								"optional": false,
+								"description": "Its keycode_convention (the registry entry's)."
+							},
+							{
+								"name": "options",
+								"type": "{composer?: boolean}",
+								"optional": true,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": "The compiled model the typist runs."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/index.js"
+					},
+					{
+						"name": "layoutSettings",
+						"kind": "function",
+						"signature": "layoutSettings(overrides = {})",
+						"description": "The [layout] settings with the manifest defaults under the caller's values.",
+						"params": [
+							{
+								"name": "overrides",
+								"type": "object",
+								"optional": true,
+								"description": "Any of base, alt_gr, number_row, edges, layout.{emulate_<row>}, accented."
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/index.js"
+					},
+					{
+						"name": "createTypist",
+						"kind": "function",
+						"signature": "createTypist(model, settings)",
+						"description": "A typist for one compiled layout.",
+						"params": [
+							{
+								"name": "model",
+								"type": "object",
+								"optional": false,
+								"description": "compileLayout's model."
+							},
+							{
+								"name": "settings",
+								"type": "object",
+								"optional": true,
+								"description": "layoutSettings overrides."
+							}
+						],
+						"returns": {
+							"type": "{press: Function, legend: Function, reset: Function, pending: Function, pendingText: Function, configure: Function, numberRow: object, model: object}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layouts/src/web/index.js"
+					}
+				]
 			}
 		},
 		{
@@ -7325,6 +8883,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- A model: add it to `catalog/common/models.json` with its size, memory\n  estimate and engines, then run `npm run gen`.\n- A default: change `catalog/common/defaults.json`; never redeclare it in\n  driver code.\n- A remote provider: add it to `catalog/common/api_providers.json`, then run\n  `npm run gen` and `npm run test:llm-provider-retirements`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[LanguageTool](https://languagetool.org/)**, compared with LanguageTool 6.6 (offline package) on 2026-12-21 (Windows, macOS, web; open-source, Free plan; Premium paid (price not shown); Teams available).\n- **[Grammarly](https://www.grammarly.com/)**, compared with current release, no version stated on 2026-12-21 (Windows, macOS, iOS, Android; proprietary, Free $0/month; Pro $12/member/month billed annually ($30 monthly); Enterprise via sales).\n  - Deliberate difference: Grammarly sends text to its cloud; Ergoptia's AI runs locally by default.\n- **[Apple Intelligence Writing Tools](https://www.apple.com/apple-intelligence/)**, compared with Built into macOS 27 on 2026-12-21 (macOS, iOS; proprietary, No price stated; some server features have daily usage limits).\n- **[Ollama](https://ollama.com/)**, compared with Ollama v0.40.25 on 2026-12-21 (macOS, Windows, Linux; open-source, free).\n  - Deliberate difference: Ergoptia manages an Ollama runtime itself rather than competing with it.\n- **[LM Studio](https://lmstudio.ai/)**, compared with LM Studio 0.4.32 on 2026-12-21 (macOS, Windows, Linux; proprietary, free under its terms of use).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -7688,7 +9250,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/db/`: `schema.sql`, `media_schema.sql`, `purge_schema.sql`,\n  `migrations/` and `queries.sql`, the named keystats queries every driver\n  runs.\n- `catalog/common/keystats_tokens.json` and `keystats_roi_lowercase.json`: the\n  n-gram markers and the trigger lowercasing profile the codegens project.\n- `catalog/common/wpm_widget/constants.toml`: the typing-speed widget's canon\n  (its README explains each section).\n- `schema/metrics_manifest_contract.json` and `schema/studio_ngrams.json`: the\n  dashboard manifest contract and the layout editor's « My typing » payload.\n- `_generated/`: `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`,\n  `privacy/roi_policy_core.lua`, `view/studio_ngrams_contract.lua` and the app\n  category aliases (JSON, and `web/` for the dashboards' script), written by\n  `npm run gen`."
+						"markdown": "- `catalog/common/db/`: `schema.sql`, `media_schema.sql`, `purge_schema.sql`,\n  `migrations/` and `queries.sql`, the named keystats queries every driver\n  runs.\n- `catalog/common/ledger_rows.json`: the ledger row rule (when a typing row\n  closes, which keystroke metadata it keeps), generated by\n  `tools/codegen/codegen-ledger-rows.cjs` into\n  `_generated/journal/row_format_data.lua` and the Windows driver's\n  `_generated/ledger_rows.ahk`; `src/common/journal/row_format.lua` applies it.\n- `catalog/common/keystats_tokens.json` and `keystats_roi_lowercase.json`: the\n  n-gram markers and the trigger lowercasing profile the codegens project.\n- `catalog/common/wpm_widget/constants.toml`: the typing-speed widget's canon\n  (its README explains each section).\n- `schema/metrics_manifest_contract.json` and `schema/studio_ngrams.json`: the\n  dashboard manifest contract and the layout editor's « My typing » payload.\n- `_generated/`: `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`,\n  `privacy/roi_policy_core.lua`, `view/studio_ngrams_contract.lua` and the app\n  category aliases (JSON, and `web/` for the dashboards' script), written by\n  `npm run gen`."
 					},
 					{
 						"heading": "Tests",
@@ -7697,6 +9259,14 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- A shared metrics module: add it under `src/common/`, keep it pure (take any\n  file, clock or zone from the caller), then run `npm run gen`.\n- A named query: add it to `catalog/common/db/queries.sql`, then run\n  `npm run gen` (it rewrites `_generated/queries.lua` and the Windows table).\n- A column or table: change `catalog/common/db/schema.sql` and add a\n  migration under `catalog/common/db/migrations/`.\n- A dashboard helper script: add it under `src/web/` and declare its\n  single-file mount in manifest/paths.json `mounts`."
+					},
+					{
+						"heading": "Web recorder",
+						"markdown": "The website's emulation records what a visitor types with the same metrics a\ndriver captures, so a simulated session shows the speed, the corrections and\nthe layout analysis the app would show. Four ES modules under `src/web/`,\npure (no DOM, no clock, no storage), fed events with the caller's\ntimestamps:\n\n- `recorder.js`: `createRecorder({ wpm, ngramsFromText, timings, geometry })`.\n- `page_text.js`: `createPageText(ngramsFromText)`, the text on the page and its\n  n-gram tables.\n- `live_wpm.js`: `createLiveWpm(timings, wpm)`, the port of\n  `src/common/wpm/live_wpm.lua` (record, retract, the readout).\n- `session_events.js`: `createSessionTracker(timings)`, the port of\n  `src/common/system/session_events.lua`.\n\nThe recorder reuses, never restates:\n\n- `wpm`: the metrics canon `METRICS_WPM` of `src/web/metrics_wpm.js`, a\n  classic script. A page loads it with a `<script>` tag before its module\n  and passes `globalThis.METRICS_WPM`; the tests load it in a vm context, as\n  `test-metrics-wpm-canon.cjs` does.\n- `ngramsFromText`: the analyser's counter, `LAYOUT_ANALYSIS.ngramsFromText`\n  (`@ergopti/analyzer`, also a classic script loaded after its\n  `_generated/analysis_data.js`). The recorder keeps the page text and\n  delegates every count to it.\n- `timings`: `RECORDER_TIMINGS` of `_generated/web/recorder_timings.js`, the\n  `[keystats]` timings of `_shared/core/timing/data/constants.toml` written by\n  `node tools/build/gen-metrics-web-recorder-timings.cjs`.\n- `geometry`: the keyviz geometry the page draws (`getGeometry('iso')`…);\n  each key's `hand` and `finger` give the per-finger counts.\n\n```js\nimport { getGeometry } from '@ergopti/keyviz';\nimport { createRecorder } from './src/web/recorder.js';\nimport { RECORDER_TIMINGS } from './_generated/web/recorder_timings.js';\n\nconst recorder = createRecorder({\n\twpm: globalThis.METRICS_WPM,\n\tngramsFromText: globalThis.LAYOUT_ANALYSIS.ngramsFromText,\n\ttimings: RECORDER_TIMINGS,\n\tgeometry: getGeometry('iso')\n});\nrecorder.record({ kind: 'char', code: 'KeyD', text: 'd', at: event.timeStamp });\nrecorder.record({ kind: 'backspace', code: 'Backspace', at: later });\nrecorder.record({ kind: 'hotstring', code: null, text: replacement, deletes: 3, at: later });\nrecorder.record({ kind: 'repeat', code: 'KeyQ', text: 'l', at: later });\nrecorder.tick(now); // as a driver's idle watcher, for the session events\nconst report = LAYOUT_ANALYSIS.analyse(layout, recorder.ngrams());\n```\n\nAn event is `{ kind, at, code, text, deletes }`: `kind` is `char` (a key\nthat typed `text`, empty for a pending dead key), `backspace` (erases one\ncharacter), `hotstring` (the driver's output `text` after erasing `deletes`\ncharacters, `code` null) or `repeat` (the repeat key typing `text`); `code`\nis the physical `KeyboardEvent.code`, `at` milliseconds that never go back.\nAnything else throws.\n\nWhat it returns:\n\n- `text()`: the page text, corrections and expansions applied.\n- `ngrams()`: `{ chars, bigrams, trigrams, breaks }` of the page text, the\n  shape `analyse()` takes and the store's « final » tables mean. A pause of\n  `max_keystroke_delay_ms` or more cuts the chain, as `walker.lua` does.\n- `liveWpm(at)`: the readout of the WPM widget (produced text over the\n  sliding window, 0 after `wpm_idle_reset_ms`).\n- `summary()`: `keystrokes`, `typedChars`, `backspaces`, `erasedChars`,\n  `perKey`, `perFinger` (`\"left.index\"`…), `unplaced` (codes off the board),\n  `hotstrings` `{ uses, chars, erased, savedChars }` (`savedChars` is\n  `events_hotstring.net_saved_chars`: output less trigger), `repeats`\n  `{ uses, chars, savedKeystrokes }`, and `wpm`, a typing entry's speed: the\n  keys that typed or erased text over their delays, each capped at\n  `max_keystroke_delay_ms` (Linux `keystats.lua`, macOS `log_manager.lua`).\n- `sessionEvents()`: `session_start`, `idle_start`, `idle_end`,\n  `session_end` with their `at` and `duration_ms`, as `events_session`\n  stores them.\n\nThe tests (`node --test \"packages/services/metrics/tests/web/unit/*.test.js\"`)\nreplay the shared corpora `corpus/keystats/wpm_vectors.json`,\n`corpus/keystats/session_events_vectors.json` and\n`corpus/metrics/live_wpm_produced_text_vectors.json`, and check that a French\ncorpus typed with typos, corrections and a hotstring scores in `analyse()`\nexactly as the analyser's own count of the final text.\n\n### What the browser cannot run\n\n- App-use capture: the focused application, its window titles, app switches\n  and categories come from the OS. A simulation shows one application (the\n  page) and no switch.\n- Per-application statistics: every count belongs to that one application.\n- The keystats SQLite store: no rows, journals, flushes, migrations,\n  maintenance, Export or Purge. The summary is the data a store row would\n  hold; the dashboards' history views need a store.\n- Persistence across sessions: the recorder lives as long as the page; a\n  reload starts a fresh run. A simulation shows the current run only, never a\n  history.\n- The walker's day tables (hourly activity, bursts, streaks, error cascades,\n  the n-gram families beyond trigrams, the privacy of private windows and\n  trigger ROI): the recorder keeps what a live run shows.\n- Pointer input: the session tracker takes it, but the emulation feeds key\n  presses only, so pointer activity neither keeps a session alive nor ends an\n  idle span.\n- OS timing: the browser's event times stand in for the driver's monotonic\n  clock, and key repeat, input latency and the widget's burst visibility\n  (`wpm/activity.lua`) belong to the OS and the widget."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[WhatPulse](https://whatpulse.org/)**, compared with WhatPulse 7.0.2 on 2026-12-21 (Windows, macOS, Linux; proprietary, free plan; Premium tier (price not stated)).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -7704,6 +9274,11 @@
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:metrics-shared-purity"
+					},
+					{
+						"section": "Web recorder",
+						"language": "js",
+						"code": "import { getGeometry } from '@ergopti/keyviz';\nimport { createRecorder } from './src/web/recorder.js';\nimport { RECORDER_TIMINGS } from './_generated/web/recorder_timings.js';\n\nconst recorder = createRecorder({\n\twpm: globalThis.METRICS_WPM,\n\tngramsFromText: globalThis.LAYOUT_ANALYSIS.ngramsFromText,\n\ttimings: RECORDER_TIMINGS,\n\tgeometry: getGeometry('iso')\n});\nrecorder.record({ kind: 'char', code: 'KeyD', text: 'd', at: event.timeStamp });\nrecorder.record({ kind: 'backspace', code: 'Backspace', at: later });\nrecorder.record({ kind: 'hotstring', code: null, text: replacement, deletes: 3, at: later });\nrecorder.record({ kind: 'repeat', code: 'KeyQ', text: 'l', at: later });\nrecorder.tick(now); // as a driver's idle watcher, for the session events\nconst report = LAYOUT_ANALYSIS.analyse(layout, recorder.ngrams());"
 					}
 				]
 			},
@@ -7712,6 +9287,8 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
+						"Added the ledger row format 2 (`catalog/common/ledger_rows.json`, `src/common/journal/row_format.lua`): one rule cuts the typing ledger into rows on Windows, macOS and Linux, and each keystroke keeps only the metadata a reader uses.",
+						"Added the pure codec of the metrics vault (`src/common/privacy/vault_codec.lua`): the version 2 envelope that names its key and carries an HMAC, key ids, and the recovery code. No driver writes version 2 envelopes yet.",
 						"Created from the shared metrics engine, its data and its dashboard helpers, served to the app at their old paths by generated mounts."
 					]
 				}
@@ -7953,6 +9530,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- A channel: add it to `catalog/common/channels.json` and its cases to\n  `catalog/common/channel_vectors.json`, then run `npm run gen` and\n  `npm run test:update-channels-contract`.\n- A version rule: change `src/common/data/version.js` and every driver's\n  ordering together, with cases in `catalog/common/version_vectors.json`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Sparkle](https://sparkle-project.org/)**, compared with Sparkle 2.11.0 on 2026-12-21 (macOS; open-source, free).\n- **[WinSparkle](https://winsparkle.org/)**, compared with WinSparkle 0.9.4 on 2026-12-21 (Windows; open-source, free).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -8153,6 +9734,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- A setting: add its control to the page's markup in `src/web/page.js`, its\n  label in every locale (i18n skill), and keep it in the page's stored\n  preferences."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Monkeytype](https://monkeytype.com/)**, compared with web, no version (repo tag v26.50.0) on 2026-12-21 (web; open-source, free (donations)).\n- **[Keybr](https://www.keybr.com/)**, compared with web, no version on 2026-12-21 (web; open-source, not stated on the pages read).\n- **[10FastFingers](https://10fastfingers.com/)**, compared with web, no version on 2026-12-21 (web; proprietary, free).\n- **[TypingClub](https://www.typingclub.com/)**, compared with web, no version on 2026-12-21 (web; proprietary, free for individuals and schools; optional paid School Edition).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -8252,6 +9837,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- A control of the editor page: change `src/web/layout_editor/index.html`\n  and `editor_page.js`, then run `npm run gen`.\n- A measure of the try page: change `src/common/layout_try/typing.js` and\n  its cases in `tools/test/test-studio-try.cjs`, then run `npm run gen`."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-21 (web; open-source, free).\n  Shared facts: [packages/analysis/analyzer](../../packages/analysis/analyzer/competitors.json).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -8343,6 +9932,10 @@
 					{
 						"heading": "How to add…",
 						"markdown": "- How to add a page: create `src/web/routes/<url>/+page.svelte`, and link it\n  from `src/web/lib/js/siteNavigation.js` when it belongs in the menu.\n- How to add an image, a video or a document: put it in\n  `src/web/static/img/`, `media/` or `documents/`; it is served at `/img/…`,\n  `/media/…` or `/documents/…`.\n- How to rename a page: keep its old URL in `LEGACY_PAGES` of\n  `src/web/lib/js/siteNavigation.js`, which `test-site-former-routes.cjs`\n  checks."
+					},
+					{
+						"heading": "Competitors",
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime licence; 14-day free trial without account).\n  Shared facts: [packages/features/hotstrings](../../packages/features/hotstrings/competitors.json).\n  - [Little Big Details](https://circut.app/fr/details/): 100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish.\n  - [Testimonials](https://circut.app/fr/testimonials/): What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data.\n  - [Changelog](https://circut.app/versions/): Anchored changelog; 1.0 (build 2000) ended the private beta.\n  - [Launch article](https://jonathanlefevre.com/articles/circut-beta): Why the product exists and how the beta was run (October 2026).\n  - Does better: The Little Big Details page, an honest list of non-features and an anchored changelog.\n- **[Linear](https://linear.app/)**, compared with web, no version on 2026-12-21 (web; proprietary, Free $0; Basic $10 and Business $16 per user/month billed yearly).\n- **[Raycast](https://www.raycast.com/)**, compared with Raycast for Windows v2.18.1.0; Mac version not shown on 2026-12-21 (macOS, Windows, iOS; proprietary, free (snippets included); Pro from $8/month).\n  Shared facts: [packages/features/hotstrings](../../packages/features/hotstrings/competitors.json).\n  - Does better: Full on-screen keyboard graphics and realistic interface mockups (seen on raycast.com on 2026-12-21).\n- **[Stripe Docs](https://docs.stripe.com/)**, compared with web, no version on 2026-12-21 (web; proprietary, free to read).\n- **[teenage engineering](https://teenage.engineering/)**, compared with web, no version on 2026-12-21 (web; proprietary, free to read).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -11427,6 +13020,84 @@
 					"active_by_default": false,
 					"label": null,
 					"label_key": "menu.hotstrings.magic_key.text_expansion_symbols_typst",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.magic_key.text_expansion_emoji_shortcodes",
+					"id": "text_expansion_emoji_shortcodes",
+					"family": "feature",
+					"type": "feature",
+					"default": {
+						"enabled": false,
+						"time_activation_seconds": 2
+					},
+					"recommended": {
+						"enabled": true,
+						"time_activation_seconds": 2
+					},
+					"active_by_default": false,
+					"label": null,
+					"label_key": "menu.hotstrings.magic_key.text_expansion_emoji_shortcodes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.magic_key.text_expansion_superscripts",
+					"id": "text_expansion_superscripts",
+					"family": "feature",
+					"type": "feature",
+					"default": {
+						"enabled": false,
+						"time_activation_seconds": 2
+					},
+					"recommended": {
+						"enabled": false,
+						"time_activation_seconds": 2
+					},
+					"active_by_default": false,
+					"label": null,
+					"label_key": "menu.hotstrings.magic_key.text_expansion_superscripts",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -29398,12 +31069,12 @@
 			"question",
 			"colon"
 		],
-		"total": 3402,
+		"total": 3824,
 		"families": [
 			{
 				"id": "autocorrection",
 				"languages": [],
-				"count": 173,
+				"count": 210,
 				"sections": [
 					{
 						"id": "autocorrection.brands_consumer",
@@ -29411,8 +31082,16 @@
 						"language": null,
 						"label": "Consumer brands and services",
 						"priority": 10,
-						"count": 65,
+						"count": 90,
 						"examples": [
+							{
+								"trigger": "airbnb",
+								"output": "Airbnb"
+							},
+							{
+								"trigger": "airpods",
+								"output": "AirPods"
+							},
 							{
 								"trigger": "avec excel",
 								"output": "avec Excel"
@@ -29428,14 +31107,6 @@
 							{
 								"trigger": "avec word",
 								"output": "avec Word"
-							},
-							{
-								"trigger": "capgemini",
-								"output": "CapGemini"
-							},
-							{
-								"trigger": "chatgpt",
-								"output": "ChatGPT"
 							}
 						]
 					},
@@ -29445,7 +31116,7 @@
 						"language": null,
 						"label": "Software and development tools",
 						"priority": 10,
-						"count": 19,
+						"count": 30,
 						"examples": [
 							{
 								"trigger": "autohotkey",
@@ -29547,7 +31218,7 @@
 						"language": null,
 						"label": "International acronyms",
 						"priority": 10,
-						"count": 19,
+						"count": 20,
 						"examples": [
 							{
 								"trigger": "asa",
@@ -30310,7 +31981,7 @@
 			{
 				"id": "magic_key",
 				"languages": [],
-				"count": 1341,
+				"count": 1726,
 				"sections": [
 					{
 						"id": "magic_key.repeat_corrections",
@@ -30479,6 +32150,74 @@
 							{
 								"trigger": "$aleph$",
 								"output": "א"
+							}
+						]
+					},
+					{
+						"id": "magic_key.text_expansion_emoji_shortcodes",
+						"section": "text_expansion_emoji_shortcodes",
+						"language": null,
+						"label": "Emoji by code: :tada:→🎉, :fete:→🎉, :+1:→👍",
+						"priority": 10,
+						"count": 313,
+						"examples": [
+							{
+								"trigger": ":+1:",
+								"output": "👍"
+							},
+							{
+								"trigger": ":-1:",
+								"output": "👎"
+							},
+							{
+								"trigger": ":100:",
+								"output": "💯"
+							},
+							{
+								"trigger": ":airplane:",
+								"output": "✈️"
+							},
+							{
+								"trigger": ":alarm_clock:",
+								"output": "⏰"
+							},
+							{
+								"trigger": ":alien:",
+								"output": "👽"
+							}
+						]
+					},
+					{
+						"id": "magic_key.text_expansion_superscripts",
+						"section": "text_expansion_superscripts",
+						"language": null,
+						"label": "Superscripts and subscripts: m^2→m², CO:sub2:→CO₂",
+						"priority": 10,
+						"count": 72,
+						"examples": [
+							{
+								"trigger": ":exp(:",
+								"output": "⁽"
+							},
+							{
+								"trigger": ":exp):",
+								"output": "⁾"
+							},
+							{
+								"trigger": ":exp+:",
+								"output": "⁺"
+							},
+							{
+								"trigger": ":exp-:",
+								"output": "⁻"
+							},
+							{
+								"trigger": ":exp0:",
+								"output": "⁰"
+							},
+							{
+								"trigger": ":exp1:",
+								"output": "¹"
 							}
 						]
 					}
@@ -31607,8 +33346,8 @@
 		}
 	},
 	"counts": {
-		"hotstrings": 3402,
-		"hotstring_sections": 73,
+		"hotstrings": 3824,
+		"hotstring_sections": 75,
 		"hotstring_families": 10,
 		"actions": 302,
 		"actions_per_os": {
@@ -31616,11 +33355,11 @@
 			"macos": 271,
 			"linux": 248
 		},
-		"settings": 376,
+		"settings": 378,
 		"settings_per_os": {
-			"windows": 263,
-			"macos": 340,
-			"linux": 321
+			"windows": 265,
+			"macos": 342,
+			"linux": 323
 		},
 		"settings_modules": 38,
 		"layouts": 6,
@@ -31652,10 +33391,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 854,
-			"windows_ahk_files": 2059,
-			"macos_lua_files": 2418,
-			"linux_lua_files": 1058,
+			"js_checks": 874,
+			"windows_ahk_files": 2063,
+			"macos_lua_files": 2423,
+			"linux_lua_files": 1065,
 			"shared_lua_files": 2
 		}
 	},
@@ -31690,7 +33429,9 @@
 			"menu.hotstrings.dynamic.ssn_prefixes",
 			"menu.hotstrings.dynamic.text_expansion_personal_information",
 			"menu.hotstrings.magic_key.repeat_corrections",
+			"menu.hotstrings.magic_key.text_expansion_emoji_shortcodes",
 			"menu.hotstrings.magic_key.text_expansion_emojis",
+			"menu.hotstrings.magic_key.text_expansion_superscripts",
 			"menu.hotstrings.magic_key.text_expansion_symbols",
 			"menu.hotstrings.magic_key.text_expansion_symbols_typst",
 			"menu.hotstrings.personal",

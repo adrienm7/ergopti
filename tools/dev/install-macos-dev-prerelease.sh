@@ -145,11 +145,11 @@ while IFS= read -r other; do
 	log "Another copy shares the app's identity: $other; unregistering it (its files stay)."
 	pkill -f "^$other/Contents/" >/dev/null 2>&1 || true
 	"$LSREGISTER" -u "$other" >/dev/null 2>&1 || true
-	[ -d "$other/Contents/Frameworks/Hammerspoon.app" ] \
-		&& { "$LSREGISTER" -u "$other/Contents/Frameworks/Hammerspoon.app" >/dev/null 2>&1 || true; }
+	[ -d "$other/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" ] \
+		&& { "$LSREGISTER" -u "$other/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" >/dev/null 2>&1 || true; }
 done <<<"$others"
 "$LSREGISTER" -f "$APP" || fail "LaunchServices refused to register $APP."
-"$LSREGISTER" -f "$APP/Contents/Frameworks/Hammerspoon.app" \
+"$LSREGISTER" -f "$APP/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" \
 	|| fail "LaunchServices refused to register the embedded Hammerspoon."
 
 # The launcher hands this clone to its Lua only after proving it (fieldRunRoot in main.swift).

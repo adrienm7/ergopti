@@ -174,7 +174,7 @@
 			"status": "pending"
 		},
 		"analysis.weights.sfb": {
-			"description": "Default weight of `sfb`, packages/analysis/analyzer/catalog/common/score_weights.json weights.sfb (configuration, not a measurement).",
+			"description": "Default weight of `sfb`, {analyzer}/catalog/common/score_weights.json weights.sfb (configuration, not a measurement).",
 			"status": "pending"
 		},
 		"analysis.weights.sfb_distance": {
@@ -250,7 +250,7 @@
 			"status": "pending"
 		},
 		"layout.ergopti.version": {
-			"description": "Current Ergopti layout version, packages/layout/layouts/catalog/common/index.json entry `ergopti`.version.",
+			"description": "Current Ergopti layout version, {layouts.registry}/index.json entry `ergopti`.version.",
 			"status": "pending"
 		},
 		"platforms.ergoptia.linux.badge": {
@@ -1075,6 +1075,138 @@
 		},
 		"analysis.optim7_v30.finger_load_li.fr_wikipedia_1m": {
 			"description": "optim7_v30 left index finger's share of presses (%) from analyse() finger loads on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings. Layout: the archived Optim7 v30 ISO file docs/history/layouts/0_old/iso/Optim7.iso v30.json (KLA format; v29 is the last snapshot with E on the left index, v30 is named 'Retour à AIEU'); needs the generator to load it.",
+			"status": "pending"
+		},
+		"tap_hold.ergoptia.default_activation_ms": {
+			"description": "Ergoptia's default tap-hold delay in ms, from {ergoptia.shared}/core/timing/data/constants.toml [tap_hold] default_activation_ms (corpus-independent)",
+			"status": "pending"
+		},
+		"analysis.qwerty.mark.en_wikipedia_1m": {
+			"description": "qwerty `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.mark.fr_wikipedia_1m": {
+			"description": "qwerty `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.mark.en_wikipedia_1m": {
+			"description": "azerty `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.mark.fr_wikipedia_1m": {
+			"description": "azerty `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.mark.en_wikipedia_1m": {
+			"description": "dvorak `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.dvorak.mark.fr_wikipedia_1m": {
+			"description": "dvorak `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.mark.en_wikipedia_1m": {
+			"description": "colemak `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak.mark.fr_wikipedia_1m": {
+			"description": "colemak `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.mark.en_wikipedia_1m": {
+			"description": "colemak_dh `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.colemak_dh.mark.fr_wikipedia_1m": {
+			"description": "colemak_dh `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.mark.en_wikipedia_1m": {
+			"description": "workman `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.workman.mark.fr_wikipedia_1m": {
+			"description": "workman `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.mark.en_wikipedia_1m": {
+			"description": "bepo `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.bepo.mark.fr_wikipedia_1m": {
+			"description": "bepo `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.mark.en_wikipedia_1m": {
+			"description": "ergol `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergol.mark.fr_wikipedia_1m": {
+			"description": "ergol `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.mark.en_wikipedia_1m": {
+			"description": "optimot `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.optimot.mark.fr_wikipedia_1m": {
+			"description": "optimot `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.mark.en_wikipedia_1m": {
+			"description": "ergopti `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.ergopti.mark.fr_wikipedia_1m": {
+			"description": "ergopti `mark` (index on QWERTY = 100, markIndex) from analyse()/score() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.sfs.en_wikipedia_1m": {
+			"description": "QWERTY `sfs` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.pinky_load.en_wikipedia_1m": {
+			"description": "QWERTY `pinky_load` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.home_row.en_wikipedia_1m": {
+			"description": "QWERTY `home_row` (%) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.qwerty.distance.en_wikipedia_1m": {
+			"description": "QWERTY `distance` (mm per character) from analyse() on the English Wikipedia corpus (en_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"analysis.azerty.dead_key_usage.fr_wikipedia_1m": {
+			"description": "AZERTY `dead_key_usage` (%) from analyse() on the French Wikipedia corpus (fr_wikipedia_1m), ISO, default settings.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.e_acute": {
+			"description": "Share (%) of the corpus characters that are é (case-folded, accents kept distinct), fr_wikipedia_1m unigram table; same method as corpus.fr_wikipedia_1m.char_share.e.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.e_grave": {
+			"description": "Same for è.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.a_grave": {
+			"description": "Same for à.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.e_circumflex": {
+			"description": "Same for ê.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.c_cedilla": {
+			"description": "Same for ç.",
+			"status": "pending"
+		},
+		"corpus.fr_wikipedia_1m.char_share.oe": {
+			"description": "Same for the ligature œ (U+0153).",
+			"status": "pending"
+		},
+		"platforms.ergoptia.linux.badge": {
+			"description": "Ergoptia's Linux maturity from the code's platform parity matrix ({ergoptia.shared}/settings/data/features/platform_parity.toml), rendered after « Linux » as a badge (e.g. « beta ») that links to the generated list of Linux's known gaps; never typed by hand.",
 			"status": "pending"
 		}
 	}

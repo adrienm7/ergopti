@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Layout Metrics Generator
  * DESCRIPTION:
- * Writes apps/site/src/web/content/data/_generated/layout_metrics.json, the metrics the
+ * Writes {site}/content/data/_generated/layout_metrics.json, the metrics the
  * website's layout comparison shows: each layout of the content catalogue's
  * selection measured on each of its English and French corpora by the
  * analyzer the Comparer runs (@ergopti/analyzer, default settings), with each
@@ -23,20 +23,21 @@
  * 4. Fail fast: an id the library or the corpus list lacks stops the build.
  *
  * USAGE:
- *   node tools/codegen/codegen-site-layout-metrics.cjs          write the dataset
- *   node tools/codegen/codegen-site-layout-metrics.cjs --check  fail when it is stale
+ *   node {tools.codegen}/codegen-site-layout-metrics.cjs          write the dataset
+ *   node {tools.codegen}/codegen-site-layout-metrics.cjs --check  fail when it is stale
  * ==============================================================================
  */
 
 'use strict';
 
-const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { writeOrCheck } = require('../lib/generated-file.cjs');
 const products = require('../lib/products.cjs');
+const { ANALYZER_ENGINE, loadAnalyzer, readText } = require('../lib/site-analyzer-data.cjs');
 
-const ROOT = repoPaths.REPO_ROOT;
+/** This generator, as its output and its messages name it. */
+const SCRIPT = repoPaths.rel('tools.codegen', path.basename(__filename));
 
 /** The hand-edited selection of layouts and corpora. */
 const SELECTION = repoPaths.rel('site', 'content/data/catalog/layout_metrics_selection.json');
@@ -54,18 +55,6 @@ const MARK_DIGITS = 1;
 const FINGER_SHARE_DIGITS = 2;
 
 /**
- * Reads a repository text file.
- * @param {string} rel Its path.
- * @returns {string} The text.
- * @throws {Error} When the file is missing.
- */
-function read(rel) {
-	const file = path.join(ROOT, rel);
-	if (!fs.existsSync(file)) throw new Error(`${rel}: missing`);
-	return fs.readFileSync(file, 'utf8');
-}
-
-/**
  * Rounds a value to a number of decimals, keeping a non-number as is.
  * @param {number} value The value.
  * @param {number} digits The decimals.
@@ -78,42 +67,14 @@ function round(value, digits) {
 }
 
 /**
- * Loads the analyzer as the Comparer page does, with the corpus tables asked for.
- * @param {string[]} corpusIds The built-in corpora to load.
- * @returns {{engine: object, data: object, tables: Record<string, object>}} The engine,
- *   its data and the n-gram table of each corpus.
- * @throws {Error} On a corpus without its generated table.
- */
-function loadAnalyzer(corpusIds) {
-	const sandbox = {};
-	vm.createContext(sandbox);
-	for (const rel of [
-		repoPaths.rel('analyzer', '_generated/analysis_data.js'),
-		repoPaths.rel('analyzer', 'src/common/analysis_engine.js')
-	])
-		vm.runInContext(read(rel), sandbox, { filename: rel });
-	for (const id of corpusIds) {
-		const rel = repoPaths.rel('analyzer', `_generated/corpus_${id}.js`);
-		vm.runInContext(read(rel), sandbox, { filename: rel });
-	}
-	const tables = vm.runInContext('LAYOUT_ANALYSIS_CORPORA', sandbox);
-	for (const id of corpusIds) if (!tables[id]) throw new Error(`${id}: no n-gram table`);
-	return {
-		engine: vm.runInContext('LAYOUT_ANALYSIS', sandbox),
-		data: vm.runInContext('LAYOUT_ANALYSIS_DATA', sandbox),
-		tables
-	};
-}
-
-/**
  * Builds the dataset.
  * @returns {object} The dataset.
  * @throws {Error} On an unknown layout or corpus id.
  */
 function buildDataset() {
-	const selection = JSON.parse(read(SELECTION));
+	const selection = JSON.parse(readText(SELECTION));
 	const en = products.fillCatalogue(
-		JSON.parse(read(repoPaths.rel('i18n', 'data/locales/en.json')))
+		JSON.parse(readText(repoPaths.rel('i18n', 'data/locales/en.json')))
 	);
 	const { engine, data, tables } = loadAnalyzer(selection.corpora);
 	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
@@ -167,8 +128,8 @@ function buildDataset() {
 	});
 	return {
 		schema_version: SCHEMA_VERSION,
-		generator: 'tools/codegen/codegen-site-layout-metrics.cjs',
-		engine: repoPaths.rel('analyzer', 'src/common/analysis_engine.js'),
+		generator: SCRIPT,
+		engine: ANALYZER_ENGINE,
 		method:
 			'Each value is analyse() of the layout on the corpus n-gram table with the Comparer defaults (keyboard, weights, fingering). The mark is an index on the score where QWERTY reads 100 on that corpus: higher is better.',
 		layouts: selection.layouts.map((id) => {
@@ -197,18 +158,6 @@ function render() {
 	return `${JSON.stringify(buildDataset(), null, '\t')}\n`;
 }
 
-if (require.main === module) {
-	const text = render();
-	const file = path.join(ROOT, OUTPUT);
-	if (process.argv.includes('--check')) {
-		if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text) {
-			console.error(`${OUTPUT} is stale; run node tools/codegen/codegen-site-layout-metrics.cjs`);
-			process.exit(1);
-		}
-	} else {
-		fs.mkdirSync(path.dirname(file), { recursive: true });
-		fs.writeFileSync(file, text);
-	}
-}
+if (require.main === module) writeOrCheck({ output: OUTPUT, script: SCRIPT, render });
 
 module.exports = Object.freeze({ OUTPUT, SELECTION, SCHEMA_VERSION, buildDataset, render });

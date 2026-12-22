@@ -31,10 +31,10 @@ _TSSIF_FailSecondModifierAndRollback(Keys) {
 }
 
 _TSSIF_AdapterMethodsContainSendInputFailure() {
-    global _AHK_SendInput
-    Previous := _AHK_SendInput
+    global _AHK_SendBatch
+    Previous := _AHK_SendBatch
     try {
-        _AHK_SendInput := _TSSIF_AlwaysFail
+        _AHK_SendBatch := _TSSIF_AlwaysFail
         Err := "", ContractThrew := false
         try {
             TextEraseChars(1)
@@ -46,18 +46,18 @@ _TSSIF_AdapterMethodsContainSendInputFailure() {
         AssertFalse(ContractThrew,
             "TextEraseChars/TextPressKey must contain injected SendInput failures: " . Err)
     } finally {
-        _AHK_SendInput := Previous
+        _AHK_SendBatch := Previous
     }
 }
 Test("TextSender: keyboard-facing SendInput failures are contained",
     _TSSIF_AdapterMethodsContainSendInputFailure)
 
 _TSSIF_HoldFailureRollsBackEarlierModifiers() {
-	global _AHK_SendInput, _TSSIF_SentKeys
-    Previous := _AHK_SendInput
+	global _AHK_SendBatch, _TSSIF_SentKeys
+    Previous := _AHK_SendBatch
     try {
 		_TSSIF_SentKeys := []
-		_AHK_SendInput := _TSSIF_FailSecondModifier
+		_AHK_SendBatch := _TSSIF_FailSecondModifier
         Ok := TextPressKey(["LCtrl", "LShift"], "Down")
         AssertEqual(false, Ok, "a failed modifier Down transaction must report failure")
 		AssertEqual("{LCtrl Down}", _TSSIF_SentKeys[1], "the first modifier should be sent before the injected failure")
@@ -65,18 +65,18 @@ _TSSIF_HoldFailureRollsBackEarlierModifiers() {
 		AssertEqual("{LCtrl Up}", _TSSIF_SentKeys[3], "a failed multi-key Down must roll back earlier modifiers in reverse order")
 		AssertEqual(3, _TSSIF_SentKeys.Length, "rollback must not issue unrelated key injections")
     } finally {
-        _AHK_SendInput := Previous
+        _AHK_SendBatch := Previous
     }
 }
 Test("TextSender: failed multi-modifier Down rolls back already-held keys",
     _TSSIF_HoldFailureRollsBackEarlierModifiers)
 
 _TSSIF_HoldRollbackFailureIsReportedToOwner() {
-	global _AHK_SendInput, _TSSIF_SentKeys
-	Previous := _AHK_SendInput
+	global _AHK_SendBatch, _TSSIF_SentKeys
+	Previous := _AHK_SendBatch
 	try {
 		_TSSIF_SentKeys := []
-		_AHK_SendInput := _TSSIF_FailSecondModifierAndRollback
+		_AHK_SendBatch := _TSSIF_FailSecondModifierAndRollback
 		Outcome := {}
 		Ok := TextPressKey(["LCtrl", "LShift"], "Down", false, Outcome)
 		AssertEqual(false, Ok,
@@ -88,7 +88,7 @@ _TSSIF_HoldRollbackFailureIsReportedToOwner() {
 		AssertEqual("LCtrl", Outcome.RollbackFailedKeys[1],
 			"the exact earlier Down whose rollback failed must remain identifiable")
 	} finally {
-		_AHK_SendInput := Previous
+		_AHK_SendBatch := Previous
 	}
 }
 Test("TextSender AHK-03: failed modifier rollback is reported to its owner",
@@ -139,3 +139,31 @@ _TSSIF_DirectSendTextFailureIsContained() {
 }
 Test("TextSender: a direct-mode SendText failure is contained, reported and logged",
 	_TSSIF_DirectSendTextFailureIsContained)
+
+; The driver's default send mode is Event, for the gestures' Click; a batch send
+; switches to the Input mode for its own call and gives the thread its mode
+; back, also when the send throws (text-sender-batch-mode).
+_TSSIF_BatchSendScopesInputMode() {
+	Seen := []
+	Record(Keys) => Seen.Push(Keys . "@" . A_SendMode)
+	Fail(Keys) {
+		Seen.Push(Keys . "@" . A_SendMode)
+		throw Error("injected batch failure")
+	}
+	Previous := A_SendMode
+	SendMode("Event")
+	try {
+		TextSender_SendBatch("{Text}ab", Record)
+		AssertEqual("{Text}ab@Input", Seen[1], "the batch goes out in the Input mode")
+		AssertEqual("Event", A_SendMode, "the thread gets its Event mode back")
+		Threw := false
+		try TextSender_SendBatch("^v", Fail)
+		catch as Err
+			Threw := Err.Message == "injected batch failure"
+		AssertTrue(Threw, "a failed send reaches the caller unchanged")
+		AssertEqual("^v@Input", Seen[2])
+		AssertEqual("Event", A_SendMode, "a failed send restores the mode too")
+	} finally SendMode(Previous)
+}
+Test("TextSender: a batch send scopes the Input mode to its own call (text-sender-batch-mode)",
+	_TSSIF_BatchSendScopesInputMode)
