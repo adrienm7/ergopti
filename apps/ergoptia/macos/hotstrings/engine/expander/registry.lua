@@ -52,7 +52,6 @@ local _state = nil  -- Injected via M.init(); required before all public functio
 -- that touches it. Dropped by sort_mappings, which is the one funnel every
 -- registration, removal and group toggle passes through.
 local _classify_cache = {}
-local _roi_trigger_index = nil
 
 local _sort_deferred = false
 local _sort_pending  = false
@@ -359,7 +358,6 @@ local function rebuild_tail_indexes()
 			lbucket[#lbucket + 1] = m
 		end
 	end
-	_roi_trigger_index = TriggerRoi.trigger_index(_state.mappings)
 	_state.mappings_by_tail_char      = tail_idx
 	_state.mappings_by_star_tail_char = star_idx
 	_state.mappings_by_first_char     = first_idx
@@ -500,7 +498,6 @@ end
 function M.drop_classify_cache()
 	Groups.note_registry_mutation("cache")
 	_classify_cache = {}
-	_roi_trigger_index = nil
 	return true
 end
 
@@ -570,8 +567,8 @@ end
 --- @return boolean|nil Nil while a registry mutation has not committed its indexes.
 function M.is_known_trigger(word)
 	if not _state or _sort_deferred or _sort_pending then return nil end
-	if not _roi_trigger_index then _roi_trigger_index = TriggerRoi.trigger_index(_state.mappings) end
-	return TriggerRoi.known_trigger(_roi_trigger_index, word)
+	if type(word) ~= "string" then return nil end
+	return TriggerRoi.known_among(M.mappings_for_tail(tail_codepoint(word), word), word)
 end
 
 --- Returns true when `str` matches a registered trigger exactly.
