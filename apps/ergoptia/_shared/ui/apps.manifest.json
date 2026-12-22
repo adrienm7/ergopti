@@ -27,6 +27,14 @@
 			"min_height": 320,
 			"vhost": "ergopti.configcleanup"
 		},
+		"hotstring_palette": {
+			"title_key": "hotstring_palette.title",
+			"width": 600,
+			"height": 480,
+			"min_width": 400,
+			"min_height": 320,
+			"vhost": "ergopti.hotstringpalette"
+		},
 		"action_picker": {
 			"title_key": "dialog.action_picker.label",
 			"width": 460,

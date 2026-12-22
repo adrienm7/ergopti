@@ -132,6 +132,8 @@ class _OSRA_Hook {
 	__New(Primary := false) {
 		this.Primary := Primary, this.Starts := 0, this.Stops := 0, this.Waits := 0
 		this.Input := "", this.EndKey := "", this.EndReason := "", this.EndMods := ""
+		; Assigned by a second tap only: the first limit travels in the options.
+		this.Timeout := 0
 	}
 	KeyOpt(Keys, Options) {
 		_OSRA_Require(Keys == "{BackSpace}{Enter}{Delete}{Escape}{Tab}" && Options == "ES", "the real one-shot control end keys must remain unchanged")
@@ -197,7 +199,7 @@ _OSRA_CreateHook(Options, EndKeys) {
 }
 
 _OSRA_SecondTimer() {
-	global _OSRA, OneShotShiftEnabled, _TH_TapHoldTrackState
+	global _OSRA, OneShotShiftEnabled, _TH_TapHoldTrackState, ONE_SHOT_SHIFT_TIMEOUT_SEC
 	try {
 		_OSRA.TimerCalls += 1
 		_OSRA_Require(_OSRA_SecondRouteCriterion(), "the distinct RCtrl hotkey must be admitted by its real criterion")
@@ -208,6 +210,8 @@ _OSRA_SecondTimer() {
 		_OSRA_SecondRoute()
 		_OSRA_Require(_SIHO_Owners.Has(_OSRA.FirstToken) && _SIHO_Owners[_OSRA.FirstToken]["hook"] == _OSRA.Hooks[1], "the refused route must retain the exact first hook")
 		_OSRA_Require(OneShotShiftEnabled == (_OSRA.Mode != "incumbent-disabled"), "a refused rearm must preserve the incumbent's enabled or explicitly disabled state")
+		_OSRA_Require(_OSRA.Hooks[1].Timeout == (_OSRA.Mode == "incumbent-disabled" ? 0 : ONE_SHOT_SHIFT_TIMEOUT_SEC),
+			"a second tap must restart the whole time limit of a waiting one-shot, and never revive a cancelled one")
 		_OSRA_Require(TapHoldTapInDispatch() == "" && !_TH_TapHoldTrackState.Has("right_ctrl"), "the genuine dispatcher must restore provenance and consume its own press")
 	} catch as Err {
 		_OSRA.Failure := Err

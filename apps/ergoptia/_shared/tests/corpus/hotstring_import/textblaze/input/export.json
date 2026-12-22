@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "Support",
+			"snippets": [
+				{ "name": "Greeting", "shortcut": "/hi", "text": "Hello,{key: enter}{cursor}" },
+				{ "name": "Due", "shortcut": "/due", "text": "Due {time: dddd, MMMM Do; shift=+3D}" },
+				{ "name": "Ask", "shortcut": "/ask", "text": "Name: {formtext: name=n}" },
+				{ "name": "Calc", "shortcut": "/calc", "text": "{=1+1}" }
+			]
+		}
+	]
+}

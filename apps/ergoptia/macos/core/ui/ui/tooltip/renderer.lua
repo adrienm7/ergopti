@@ -22,6 +22,7 @@ local SharedTint   = require("core.ui.engine.tooltip.tint")
 local SystemA11y   = require("core.ui.adapters.system_accessibility")
 local SharedLayout = require("core.ui.engine.tooltip.layout")
 local AxCaret      = require("core.ui.adapters.ax_caret")
+local CaretFollow  = require("core.ui.ui.tooltip.caret_follow")
 local CategoryGlyph = require("hotstrings.engine.category_glyph")
 
 -- Corner arc radius for ALL tooltip rounding (single + stacked canvases). Read
@@ -294,8 +295,9 @@ end
 function M.resolve_placement()
 	local pid = AXResponsiveness.frontmost_pid()
 	local askable = AXResponsiveness.is_askable(pid)
-	local anchor, unanswered = nil, false
-	if askable then anchor, unanswered = AxCaret.resolve(pid, Config.layout.max_caret_height) end
+	local anchor, unanswered, caret_element = nil, false, nil
+	if askable then anchor, unanswered, caret_element = AxCaret.resolve(pid, Config.layout.max_caret_height) end
+	CaretFollow.set_field(pid, caret_element)
 	if unanswered and pid ~= nil then
 		AXResponsiveness.mark_unanswered(pid)
 		Logger.debug(LOG, "Frontmost application (PID %s) left an Accessibility read unanswered; tooltip placed without it for %d s.",
@@ -391,6 +393,10 @@ function M.position_below_stack(stacked, canvas, screen_frame)
 	y = math.max(screen_frame.y + margin, math.min(y, screen_frame.y + screen_frame.h - canvas.h - margin))
 	return { x = x, y = y }
 end
+
+-- The canvases follow the caret they were placed at while they are on screen.
+CaretFollow.attach(M)
+M.follow_caret = CaretFollow.follow
 
 --- The visible hotstring canvas frame the standard canvas continues, or nil.
 --- @return table|nil
@@ -550,6 +556,7 @@ function M.render(blocks, state, start_watchers_callback)
 		M.canvas:frame({ x = pos_x, y = pos_y, w = canvas_width, h = canvas_height })
 		M.canvas[2].frame = { x = 0, y = 0, w = canvas_width, h = canvas_height }
 		if not show_canvas_verified(M.canvas, "tooltip canvas") then return false end
+		CaretFollow.note_placed("standard", { w = canvas_width, h = canvas_height }, screen_frame, stack_frame ~= nil)
 		-- A canvas is invisible to VoiceOver: the prediction is spoken when it runs.
 		M.announce(M.announcement_for_blocks(blocks))
 
@@ -584,6 +591,7 @@ end
 --- @return boolean hidden Whether the canvas and stable zone reached hidden state.
 function M.hide()
 	SystemA11y.forget_announcement()
+	CaretFollow.note_removed("standard")
 	if M.canvas == nil then return true end
 	local hidden = hide_canvas_verified(M.canvas, "tooltip canvas")
 	local model_info_cleared = M.set_element_text(M.ELEM_MODEL_INFO, nil)
@@ -856,26 +864,10 @@ function M.render_stacked(rows, state, start_watchers_callback)
 		-- Resolve position (same anchor cascade as render()).
 		local anchor, screen_frame = M.resolve_placement()
 
-		local pos_x, pos_y
-		if anchor then
-			if anchor.type == "caret" then
-				pos_x = anchor.x + Config.layout.caret_offset_x
-				pos_y = anchor.y + (anchor.h or 0) + Config.layout.caret_offset_y
-			else
-				pos_x = anchor.x - canvas_width / 2
-				pos_y = anchor.y + Config.layout.window_offset_y
-				if pos_y + total_height > screen_frame.y + screen_frame.h then
-					pos_y = anchor.y - total_height - Config.layout.window_offset_y
-				end
-			end
-		else
-			pos_x = screen_frame.x + (screen_frame.w - canvas_width) / 2
-			pos_y = screen_frame.y + screen_frame.h - total_height - Config.layout.window_offset_y
-		end
-		pos_x = math.max(screen_frame.x + Config.layout.screen_margin,
-			math.min(pos_x, screen_frame.x + screen_frame.w - canvas_width - Config.layout.screen_margin))
-		pos_y = math.max(screen_frame.y + Config.layout.screen_margin,
-			math.min(pos_y, screen_frame.y + screen_frame.h - total_height - Config.layout.screen_margin))
+		-- The shared placement, as render(): this copy of it had missed the flip
+		-- above the caret's line and covered the text at the bottom of a screen.
+		local placed = M.compute_position(anchor, { w = canvas_width, h = total_height }, screen_frame)
+		local pos_x, pos_y = placed.x, placed.y
 
 		M.stacked_canvas:frame({ x = pos_x, y = pos_y, w = canvas_width, h = total_height })
 
@@ -991,6 +983,7 @@ function M.render_stacked(rows, state, start_watchers_callback)
 		M.stacked_canvas[border_idx].frame = { x = 0, y = 0, w = canvas_width, h = total_height }
 
 		if not show_canvas_verified(M.stacked_canvas, "stacked tooltip canvas") then return false end
+		CaretFollow.note_placed("stacked", { w = canvas_width, h = total_height }, screen_frame)
 		-- A canvas is invisible to VoiceOver: the preview is spoken when it runs.
 		M.announce(M.announcement_for_stacked(rows))
 		if type(start_watchers_callback) == "function" then start_watchers_callback() end
@@ -1012,6 +1005,7 @@ end
 --- @return boolean hidden Whether the native stacked surface reached hidden state.
 function M.hide_stacked()
 	SystemA11y.forget_announcement()
+	CaretFollow.note_removed("stacked")
 	return hide_canvas_verified(M.stacked_canvas, "stacked tooltip canvas")
 end
 

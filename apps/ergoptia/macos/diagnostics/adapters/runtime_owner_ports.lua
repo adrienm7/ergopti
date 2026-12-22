@@ -403,6 +403,9 @@ function M.new()
 		artifact = {
 			pinned = pinned_artifact,
 			fetch = M.fetch_artifact,
+			installed_matches = function(payload, callback)
+				require("keyboard.adapters.runtime.artifact_fetch").installed_matches(payload, exec, callback)
+			end,
 		},
 		capture = require("diagnostics.adapters.runtime_capture_port").new(),
 		timer = require("core.events.timer_scheduler"),

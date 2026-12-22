@@ -1,0 +1,46 @@
+{
+	"fileFormatVersion": 9,
+	"groups": [{ "uuid": "{g1}", "name": "Mail", "description": "", "enabled": true }],
+	"combos": [
+		{
+			"uuid": "{c1}",
+			"name": "Thanks",
+			"keyword": "!thx",
+			"snippet": "Thanks!\n#{cursor}",
+			"matchingMode": 1,
+			"enabled": true,
+			"group": "{g1}"
+		},
+		{
+			"uuid": "{c2}",
+			"name": "Stamp",
+			"keyword": "!now",
+			"snippet": "#{dateTime:+1d:dddd d MMMM yyyy HH\\:mm}",
+			"matchingMode": 2,
+			"enabled": true
+		},
+		{
+			"uuid": "{c3}",
+			"name": "Paste",
+			"keyword": "!p",
+			"snippet": "#{clipboard}#{key:enter:2}",
+			"matchingMode": 0,
+			"enabled": true
+		},
+		{
+			"uuid": "{c4}",
+			"name": "Ask",
+			"keyword": "!ask",
+			"snippet": "Hi #{input:Name}",
+			"enabled": true
+		},
+		{ "uuid": "{c5}", "name": "Off", "keyword": "!off", "snippet": "never", "enabled": false },
+		{
+			"uuid": "{c6}",
+			"name": "Legacy",
+			"comboText": "!old",
+			"substitutionText": "old format",
+			"useLooseMatch": true
+		}
+	]
+}

@@ -13,6 +13,10 @@
 ; The worker process loads no registry: the values it needs are generated here,
 ; so its start parses one small file and reads none.
 #Include %A_LineFile%\..\..\..\..\_generated\registry_limits.ahk
+; DllCall unloads a library it had to load as soon as it returns, and the
+; accessible object Oleacc hands out runs Oleacc's own code: kept loaded, or the
+; next call on that object reads freed memory and ends the process.
+#DllLoad "Oleacc.dll"
 
 
 
@@ -54,8 +58,38 @@ global UIASW_CARET_HINT_BASE := UIASW_MAX_TEXT_CHARS + 16
 ; request that reaches that deadline kills the worker and silences UIA for the
 ; process, a worse outcome than one coarse placement.
 global UIASW_CARET_LAYER_BUDGET_MS := RegistryEarlyGet("tooltip", "caret_layer_budget_ms")
+; The caret feed: once subscribed, the worker sends the caret rectangle by
+; itself each time the system announces a caret move, so the driver neither
+; polls nor waits for idle time. Requests keep their own message; the feed has
+; its own, versioned in its registered name and in each payload.
+global UIASW_FOLLOW_PROTOCOL_VERSION := 1
+; The WM_COPYDATA tag of a pushed caret. 0 is the ready handshake and request
+; generations count up from 1, so the largest positive value is never one.
+global UIASW_CARET_PUSH_TAG := 0x7FFFFFFF
+; A push the driver did not take in time is replaced by the newest one, later.
+global UIASW_FOLLOW_RETRY_MS := RegistryEarlyGet("tooltip", "caret_follow_retry_ms")
+
+; The worker's caret feed. Nothing here runs in the driver.
+class UIASWFollowState {
+	static parent_hwnd := 0
+	; The driver's subscription, 0 when there is none.
+	static generation := 0
+	static interval_ms := 0
+	static callback := 0
+	static foreground_hook := 0
+	; The hooks of the process that owns the focus, and its id.
+	static process_hooks := []
+	static process_id := 0
+	static rescope := true
+	static armed := false
+	static last_flush_tick := 0
+	; The last payload the driver answered, so an unmoved caret is not sent again.
+	static sent := ""
+}
 
 class UIASWWorkerState {
+	; A request is being answered: the feed waits rather than lengthen it.
+	static busy := false
 	; A ready send can arrive while the parent is temporarily uninterruptible.
 	; Retry until its WM_COPYDATA handler returns the explicit acknowledgement;
 	; the parent startup watchdog remains the final bound.
@@ -65,6 +99,14 @@ class UIASWWorkerState {
 UIASW_RequestMessage() {
 	static MessageId := DllCall("User32\RegisterWindowMessageW",
 		"Str", "Ergopti.UIA.Selection.Request.v1", "UInt")
+	return MessageId
+}
+
+; wParam is the subscription's generation, lParam its shortest interval between
+; two pushes in milliseconds, 0 to unsubscribe.
+UIASW_FollowMessage() {
+	static MessageId := DllCall("User32\RegisterWindowMessageW",
+		"Str", "Ergopti.UIA.Caret.Follow.v1", "UInt")
 	return MessageId
 }
 
@@ -171,6 +213,16 @@ UIAW_PostRequest(WorkerHwnd, RequestGeneration, MaxTextChars) {
 		"Ptr", MaxTextChars, "Int") != 0
 }
 
+; Asks the worker to push caret moves, or to stop with an interval of 0. Posted:
+; the driver never waits for the worker.
+UIAW_PostFollow(WorkerHwnd, FollowGeneration, IntervalMs) {
+	if !WorkerHwnd
+		return false
+	return DllCall("User32\PostMessageW", "Ptr", WorkerHwnd,
+		"UInt", UIASW_FollowMessage(), "UPtr", FollowGeneration,
+		"Ptr", IntervalMs, "Int") != 0
+}
+
 
 
 
@@ -220,6 +272,7 @@ UIASW_WorkerMain() {
 
 	UIASWWorkerState.ready_acknowledged := false
 	OnMessage(UIASW_RequestMessage(), UIASW_WorkerHandleRequest.Bind(ParentHwnd))
+	OnMessage(UIASW_FollowMessage(), UIASW_WorkerHandleFollow.Bind(ParentHwnd))
 	while DllCall("User32\IsWindow", "Ptr", ParentHwnd, "Int") {
 		if !UIASWWorkerState.ready_acknowledged {
 			UIASWWorkerState.ready_acknowledged := UIASW_WorkerSendReady(
@@ -232,6 +285,17 @@ UIASW_WorkerMain() {
 	ExitApp(0)
 }
 
+; Reads and answers in physical pixels. AutoHotkey is only system DPI aware, so
+; Windows would scale the window rectangles of a monitor of another scale while
+; MSAA and UIA answer pixels, and the plausibility test would compare the two.
+; Set on each entry: a message handler starts in the DPI context its window was
+; created in. Windows before 10 1607 has one space and no such function.
+UIASW_WorkerUsePhysicalPixels() {
+	static DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE := -3
+	try DllCall("User32\SetThreadDpiAwarenessContext",
+		"Ptr", DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE, "Ptr")
+}
+
 UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, ReceiverHwnd) {
 	global UIASW_MAX_TEXT_CHARS, UIASW_PASSWORD_REQUEST_CODE
 	global UIASW_BOUNDS_REQUEST_CODE, UIASW_URL_REQUEST_CODE
@@ -241,66 +305,70 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 			"failed`n0`n0`nInvalid request code.")
 		return 0
 	}
-	StartHwnd := DllCall("User32\GetForegroundWindow", "Ptr")
-	StartControl := WIGetFocusedControlToken()
-	Status := "empty"
-	Body := ""
+	UIASWWorkerState.busy := true
 	try {
-		if !IsSet(UIA)
-			throw Error("UIA library is unavailable.")
-		; The one focused-element read of the worker. The address request reads the
-		; browser window instead: its address bar is not focused while the user
-		; types in the page.
-		Element := (RequestCode = UIASW_URL_REQUEST_CODE) ? 0 : UIA.GetFocusedElement()
-		if (RequestCode = UIASW_URL_REQUEST_CODE) {
-			Body := UIASW_WorkerBrowserAddress(StartHwnd)
-			Status := (Body == "denied") ? "denied" : (Body == "" ? "no_url" : "ok")
-			if (Status == "denied")
-				Body := ""
-		} else if (RequestCode = UIASW_PASSWORD_REQUEST_CODE) {
-			ElementId := Element.RuntimeId
-			if !(ElementId is String) || ElementId = ""
-				throw Error("Focused UIA element has no RuntimeId.")
-			Secure := Element.GetCurrentPropertyValue(UIA.Property.IsPassword)
-			Body := (Secure ? "1" : "0") . "`n" . ElementId
-			Status := "ok"
-		} else if (UIASW_CaretHintFromCode(RequestCode) != -1) {
-			Body := UIASW_WorkerCaretBounds(Element, StartHwnd,
-				UIASW_CaretHintFromCode(RequestCode))
-			Status := "ok"
-		} else {
-			MaxTextChars := Min(Max(1, RequestCode), UIASW_MAX_TEXT_CHARS)
-			if !Element.IsTextPatternAvailable {
-				Status := "no_text_pattern"
+		UIASW_WorkerUsePhysicalPixels()
+		StartHwnd := DllCall("User32\GetForegroundWindow", "Ptr")
+		StartControl := WIGetFocusedControlToken()
+		Status := "empty"
+		Body := ""
+		try {
+			if !IsSet(UIA)
+				throw Error("UIA library is unavailable.")
+			; The one focused-element read of the worker. The address request reads the
+			; browser window instead: its address bar is not focused while the user
+			; types in the page.
+			Element := (RequestCode = UIASW_URL_REQUEST_CODE) ? 0 : UIA.GetFocusedElement()
+			if (RequestCode = UIASW_URL_REQUEST_CODE) {
+				Body := UIASW_WorkerBrowserAddress(StartHwnd)
+				Status := (Body == "denied") ? "denied" : (Body == "" ? "no_url" : "ok")
+				if (Status == "denied")
+					Body := ""
+			} else if (RequestCode = UIASW_PASSWORD_REQUEST_CODE) {
+				ElementId := Element.RuntimeId
+				if !(ElementId is String) || ElementId = ""
+					throw Error("Focused UIA element has no RuntimeId.")
+				Secure := Element.GetCurrentPropertyValue(UIA.Property.IsPassword)
+				Body := (Secure ? "1" : "0") . "`n" . ElementId
+				Status := "ok"
+			} else if (UIASW_CaretHintFromCode(RequestCode) != -1) {
+				Body := UIASW_WorkerCaretBounds(Element, StartHwnd,
+					UIASW_CaretHintFromCode(RequestCode))
+				Status := "ok"
 			} else {
-				Pattern := Element.GetPattern("Text")
-				Ranges := Pattern.GetSelection()
-				if (Ranges.Length > 0) {
-					Body := Ranges[1].GetText(MaxTextChars)
-					; GetText stops at the cap without saying so, so a result that
-					; fills it may be only the head of a longer selection. The output
-					; replaces the WHOLE selection, so such a capture is withheld
-					; ("empty") and the caller takes its complete-selection route.
-					if (StrLen(Body) >= MaxTextChars)
-						Body := ""
-					if (Body != "" && !RegExMatch(Body, "^(\r\n|\r|\n)+$"))
-						Status := "ok"
+				MaxTextChars := Min(Max(1, RequestCode), UIASW_MAX_TEXT_CHARS)
+				if !Element.IsTextPatternAvailable {
+					Status := "no_text_pattern"
+				} else {
+					Pattern := Element.GetPattern("Text")
+					Ranges := Pattern.GetSelection()
+					if (Ranges.Length > 0) {
+						Body := Ranges[1].GetText(MaxTextChars)
+						; GetText stops at the cap without saying so, so a result that
+						; fills it may be only the head of a longer selection. The output
+						; replaces the WHOLE selection, so such a capture is withheld
+						; ("empty") and the caller takes its complete-selection route.
+						if (StrLen(Body) >= MaxTextChars)
+							Body := ""
+						if (Body != "" && !RegExMatch(Body, "^(\r\n|\r|\n)+$"))
+							Status := "ok"
+					}
 				}
 			}
+		} catch as Err {
+			Status := "failed"
+			Body := StrReplace(StrReplace(Err.Message, "`r", " "), "`n", " ")
 		}
-	} catch as Err {
-		Status := "failed"
-		Body := StrReplace(StrReplace(Err.Message, "`r", " "), "`n", " ")
-	}
-	EndHwnd := DllCall("User32\GetForegroundWindow", "Ptr")
-	EndControl := WIGetFocusedControlToken()
-	if !StartHwnd || !StartControl || StartHwnd != EndHwnd || StartControl != EndControl {
-		Status := "stale"
-		Body := ""
-	}
-	Payload := Status . "`n" . StartHwnd . "`n" . StartControl . "`n" . Body
-	UIASW_WorkerSendResult(ParentHwnd, RequestGeneration, Payload)
-	return 0
+		EndHwnd := DllCall("User32\GetForegroundWindow", "Ptr")
+		EndControl := WIGetFocusedControlToken()
+		if !StartHwnd || !StartControl || StartHwnd != EndHwnd || StartControl != EndControl {
+			Status := "stale"
+			Body := ""
+		}
+		Payload := Status . "`n" . StartHwnd . "`n" . StartControl . "`n" . Body
+		UIASW_WorkerSendResult(ParentHwnd, RequestGeneration, Payload)
+		return 0
+	} finally UIASWWorkerState.busy := false
 }
 
 ; The caret rectangle of the focused field, as the bounds payload: left, top,
@@ -310,8 +378,9 @@ UIASW_WorkerHandleRequest(ParentHwnd, RequestGeneration, RequestCode, Msg, Recei
 ; @param {Object} Element - The focused UIA element.
 ; @param {Integer} TopHwnd - The foreground window, whose frame bounds the caret.
 ; @param {String} Hint - The source to ask first, or "".
+; @param {Func} ReadFn - (Layer, Element, TopHwnd) => one source's rectangle.
 ; @returns {String}
-UIASW_WorkerCaretBounds(Element, TopHwnd, Hint) {
+UIASW_WorkerCaretBounds(Element, TopHwnd, Hint, ReadFn := UIASW_WorkerCaretFrom) {
 	global UIASW_CARET_LAYERS, UIASW_CARET_LAYER_BUDGET_MS
 	Frame := 0
 	try {
@@ -327,7 +396,7 @@ UIASW_WorkerCaretBounds(Element, TopHwnd, Hint) {
 		if (A_TickCount - StartTick >= UIASW_CARET_LAYER_BUDGET_MS)
 			break
 		Rect := 0
-		try Rect := UIASW_WorkerCaretFrom(Layer, Element, TopHwnd)
+		try Rect := ReadFn.Call(Layer, Element, TopHwnd)
 		if IsObject(Rect) && CaretGeomIsPlausible(Rect, Frame, MaxHeight > 0 ? MaxHeight : Rect.H)
 			return Rect.X . "`n" . Rect.Y . "`n" . (Rect.X + Max(1, Rect.W)) . "`n"
 				. (Rect.Y + Rect.H) . "`n" . Layer
@@ -362,17 +431,20 @@ UIASW_WorkerCaretFrom(Layer, Element, TopHwnd) {
 ; of a collapsed range with nothing or a zero-height box; the neighbouring
 ; characters' boxes stand in (caret_geometry.ahk). The previous character is
 ; dropped when it is a line break: its box lies on the line above the caret.
-UIASW_WorkerRangeCaret(Range) {
+; @param {Object} Names - The UIA enumerations, the vendored library's by default.
+UIASW_WorkerRangeCaret(Range, Names := 0) {
+	if !IsObject(Names)
+		Names := UIA
 	Caret := UIASW_WorkerRangeBox(Range, false)
 	if CaretGeomIsUsableBox(Caret)
 		return CaretGeomRectFromBoxes(Caret, 0, 0)
 	Previous := 0
 	Before := Range.Clone()
-	if Before.MoveEndpointByUnit(UIA.TextPatternRangeEndpoint.Start, UIA.TextUnit.Character, -1)
+	if Before.MoveEndpointByUnit(Names.TextPatternRangeEndpoint.Start, Names.TextUnit.Character, -1)
 			&& !RegExMatch(Before.GetText(1), "^[\r\n]")
 		Previous := UIASW_WorkerRangeBox(Before, true)
 	After := Range.Clone()
-	After.MoveEndpointByUnit(UIA.TextPatternRangeEndpoint.End, UIA.TextUnit.Character, 1)
+	After.MoveEndpointByUnit(Names.TextPatternRangeEndpoint.End, Names.TextUnit.Character, 1)
 	return CaretGeomRectFromBoxes(0, Previous, UIASW_WorkerRangeBox(After, false))
 }
 
@@ -514,19 +586,212 @@ UIASW_WorkerBrowserAddress(Hwnd) {
 	return ""
 }
 
+; Subscribes the driver to caret moves, or unsubscribes it (interval 0).
+; @param {Integer} FollowGeneration - The driver's subscription.
+; @param {Integer} IntervalMs - Shortest time between two pushes; 0 stops.
+UIASW_WorkerHandleFollow(ParentHwnd, FollowGeneration, IntervalMs, Msg, ReceiverHwnd) {
+	static EVENT_SYSTEM_FOREGROUND := 0x0003
+	UIASW_WorkerStopFollow()
+	if (FollowGeneration <= 0 || IntervalMs <= 0)
+		return 0
+	UIASWFollowState.parent_hwnd := ParentHwnd
+	UIASWFollowState.generation := FollowGeneration
+	UIASWFollowState.interval_ms := IntervalMs
+	if !UIASWFollowState.callback
+		UIASWFollowState.callback := CallbackCreate(UIASW_WorkerOnWinEvent, "F", 7)
+	UIASWFollowState.foreground_hook := UIASW_WorkerHookEvent(EVENT_SYSTEM_FOREGROUND, 0)
+	UIASWFollowState.rescope := true
+	UIASW_WorkerArmFollow(1)
+	return 0
+}
+
+; Removes every hook and forgets the subscription. The callback stays: it is
+; allocated once for the worker's life.
+UIASW_WorkerStopFollow() {
+	UIASWFollowState.generation := 0
+	UIASWFollowState.sent := ""
+	SetTimer(UIASW_WorkerFlushFollow, 0)
+	UIASWFollowState.armed := false
+	if UIASWFollowState.foreground_hook
+		DllCall("User32\UnhookWinEvent", "Ptr", UIASWFollowState.foreground_hook)
+	UIASWFollowState.foreground_hook := 0
+	UIASW_WorkerDropProcessHooks()
+}
+
+UIASW_WorkerDropProcessHooks() {
+	for Hook in UIASWFollowState.process_hooks
+		DllCall("User32\UnhookWinEvent", "Ptr", Hook)
+	UIASWFollowState.process_hooks := []
+	UIASWFollowState.process_id := 0
+}
+
+; An out-of-context hook of one event, of one process or of all (0): Windows
+; queues its events to this worker, and nothing is loaded into the application.
+; @returns {Integer} The hook, 0 when Windows refuses it.
+UIASW_WorkerHookEvent(Event, ProcessId) {
+	static WINEVENT_OUTOFCONTEXT := 0
+	return DllCall("User32\SetWinEventHook", "UInt", Event, "UInt", Event, "Ptr", 0,
+		"Ptr", UIASWFollowState.callback, "UInt", ProcessId, "UInt", 0,
+		"UInt", WINEVENT_OUTOFCONTEXT, "Ptr")
+}
+
+; Follows the process that owns the focus only: location changes of every other
+; process (animations, the mouse pointer) then never reach the worker.
+UIASW_WorkerScopeFollow() {
+	static EVENT_OBJECT_FOCUS := 0x8005, EVENT_OBJECT_LOCATIONCHANGE := 0x800B
+	ProcessId := 0
+	Control := WIGetFocusedControlToken()
+	if Control
+		DllCall("User32\GetWindowThreadProcessId", "Ptr", Control, "UInt*", &ProcessId, "UInt")
+	if (ProcessId && ProcessId = UIASWFollowState.process_id)
+		return
+	UIASW_WorkerDropProcessHooks()
+	if !ProcessId
+		return
+	for Event in [EVENT_OBJECT_FOCUS, EVENT_OBJECT_LOCATIONCHANGE] {
+		Hook := UIASW_WorkerHookEvent(Event, ProcessId)
+		if Hook
+			UIASWFollowState.process_hooks.Push(Hook)
+	}
+	UIASWFollowState.process_id := ProcessId
+}
+
+; WinEventProc. It only notes that something moved: the caret is read once the
+; interval allows it, however many events arrive meanwhile.
+UIASW_WorkerOnWinEvent(Hook, Event, Hwnd, ObjectId, ChildId, EventThread, EventTime) {
+	static EVENT_SYSTEM_FOREGROUND := 0x0003, EVENT_OBJECT_LOCATIONCHANGE := 0x800B
+	static OBJID_CARET := 0xFFFFFFF8
+	HotPath_NoteWinEvent()
+	Event &= 0xFFFFFFFF
+	if (Event = EVENT_OBJECT_LOCATIONCHANGE && (ObjectId & 0xFFFFFFFF) != OBJID_CARET)
+		return
+	if (Event = EVENT_SYSTEM_FOREGROUND)
+		UIASWFollowState.rescope := true
+	UIASW_WorkerArmFollow()
+}
+
+; Arms one read, at once after a quiet interval and at its end otherwise.
+; @param {Integer} DelayMs - A fixed delay, or 0 for the bounded rate.
+UIASW_WorkerArmFollow(DelayMs := 0) {
+	if (!UIASWFollowState.generation || UIASWFollowState.armed)
+		return
+	UIASWFollowState.armed := true
+	if (DelayMs <= 0)
+		DelayMs := Max(1, UIASWFollowState.interval_ms
+			- (A_TickCount - UIASWFollowState.last_flush_tick))
+	SetTimer(UIASW_WorkerFlushFollow, -DelayMs)
+}
+
+; Reads the caret the events announced and pushes it when it moved.
+UIASW_WorkerFlushFollow() {
+	global UIASW_CARET_PUSH_TAG, UIASW_FOLLOW_RETRY_MS
+	UIASWFollowState.armed := false
+	Generation := UIASWFollowState.generation
+	if !Generation
+		return
+	UIASWFollowState.last_flush_tick := A_TickCount
+	if UIASWWorkerState.busy {
+		UIASW_WorkerArmFollow()
+		return
+	}
+	UIASW_WorkerUsePhysicalPixels()
+	if UIASWFollowState.rescope {
+		UIASWFollowState.rescope := false
+		UIASW_WorkerScopeFollow()
+	}
+	Payload := UIASW_WorkerCaretPush(Generation)
+	; The read may have pumped messages: a subscription change owns the next push.
+	if (Payload == "" || Payload == UIASWFollowState.sent
+			|| Generation != UIASWFollowState.generation)
+		return
+	Answer := UIASW_WorkerSendText(UIASWFollowState.parent_hwnd, UIASW_CARET_PUSH_TAG, Payload)
+	if (Answer < 0)
+		UIASW_WorkerArmFollow(UIASW_FOLLOW_RETRY_MS)
+	else if (Generation = UIASWFollowState.generation)
+		UIASWFollowState.sent := Payload
+}
+
+; The payload of one push: protocol version, subscription, window, control, then
+; the four coordinates and their source, or nothing more when the focused field
+; has no caret, so the driver drops the one it keeps.
+; @returns {String} "" when the focus changed during the read: its own event
+;   brings the next one.
+UIASW_WorkerCaretPush(Generation) {
+	global UIASW_FOLLOW_PROTOCOL_VERSION
+	TopHwnd := DllCall("User32\GetForegroundWindow", "Ptr")
+	Control := WIGetFocusedControlToken()
+	if !TopHwnd || !Control
+		return ""
+	; The system's own caret first: the kernel answers it without a message to the
+	; application, so a busy one cannot hold the worker. Chromium and Electron draw
+	; their caret themselves and expose it through MSAA only.
+	Source := "gui_caret"
+	Rect := UIASW_WorkerGuiCaret()
+	if !IsObject(Rect) {
+		Source := "msaa_caret"
+		try Rect := UIASW_WorkerMsaaCaret(TopHwnd)
+	}
+	Frame := 0
+	try {
+		WinGetPos(&Wx, &Wy, &Ww, &Wh, "ahk_id " . TopHwnd)
+		if (Ww > 0 && Wh > 0)
+			Frame := { X: Wx, Y: Wy, W: Ww, H: Wh }
+	}
+	if (TopHwnd != DllCall("User32\GetForegroundWindow", "Ptr")
+			|| Control != WIGetFocusedControlToken())
+		return ""
+	Head := UIASW_FOLLOW_PROTOCOL_VERSION . "`n" . Generation . "`n" . TopHwnd . "`n" . Control . "`n"
+	if !IsObject(Rect) || !IsObject(Frame) || !CaretGeomIsPlausible(Rect, Frame, Frame.H)
+		return Head
+	return Head . Rect.X . "`n" . Rect.Y . "`n" . (Rect.X + Max(1, Rect.W)) . "`n"
+		. (Rect.Y + Rect.H) . "`n" . Source
+}
+
+; The Win32 caret of the foreground thread { X, Y, W, H } in screen pixels, or 0
+; when the application has none.
+UIASW_WorkerGuiCaret() {
+	static InfoSize := A_PtrSize == 8 ? 72 : 48
+	static CaretHwndOffset := 8 + 5 * A_PtrSize
+	static RectOffset := 8 + 6 * A_PtrSize
+	Info := Buffer(InfoSize, 0)
+	NumPut("UInt", InfoSize, Info, 0)
+	if !DllCall("User32\GetGUIThreadInfo", "UInt", 0, "Ptr", Info, "Int")
+		return 0
+	CaretHwnd := NumGet(Info, CaretHwndOffset, "Ptr")
+	; The caret rectangle is in client coordinates of its window: its two corners
+	; are one POINT each.
+	if !CaretHwnd || !DllCall("User32\ClientToScreen", "Ptr", CaretHwnd, "Ptr", Info.Ptr + RectOffset, "Int")
+			|| !DllCall("User32\ClientToScreen", "Ptr", CaretHwnd, "Ptr", Info.Ptr + RectOffset + 8, "Int")
+		return 0
+	Rect := { X: NumGet(Info, RectOffset, "Int"), Y: NumGet(Info, RectOffset + 4, "Int") }
+	; A right-to-left window mirrors x: the corners may come back swapped.
+	Right := NumGet(Info, RectOffset + 8, "Int")
+	Rect.W := Abs(Right - Rect.X)
+	Rect.X := Min(Rect.X, Right)
+	Rect.H := NumGet(Info, RectOffset + 12, "Int") - Rect.Y
+	return CaretGeomIsUsableBox(Rect) ? Rect : 0
+}
+
 UIASW_WorkerSendResult(ParentHwnd, RequestGeneration, Payload) {
+	return UIASW_WorkerSendText(ParentHwnd, RequestGeneration, Payload) >= 0
+}
+
+; Sends one text to the driver over WM_COPYDATA, bounded by UIASW_SEND_TIMEOUT_MS.
+; @returns {Integer} The driver's answer, -1 when it did not answer in time.
+UIASW_WorkerSendText(ParentHwnd, Tag, Payload) {
 	global UIASW_SEND_TIMEOUT_MS
 	Data := Buffer((StrLen(Payload) + 1) * 2, 0)
 	StrPut(Payload, Data, "UTF-16")
 	StructSize := (A_PtrSize = 8) ? 24 : 12
 	CopyData := Buffer(StructSize, 0)
-	NumPut("UPtr", RequestGeneration, CopyData, 0)
+	NumPut("UPtr", Tag, CopyData, 0)
 	NumPut("UInt", Data.Size, CopyData, A_PtrSize)
 	NumPut("Ptr", Data.Ptr, CopyData, (A_PtrSize = 8) ? 16 : 8)
 	Result := 0
-	return DllCall("User32\SendMessageTimeoutW",
+	Sent := DllCall("User32\SendMessageTimeoutW",
 		"Ptr", ParentHwnd, "UInt", 0x004A,
 		"UPtr", A_ScriptHwnd, "Ptr", CopyData.Ptr,
 		"UInt", 0x0003, "UInt", UIASW_SEND_TIMEOUT_MS,
-		"UPtr*", &Result, "Ptr") != 0
+		"UPtr*", &Result, "Ptr")
+	return Sent ? Result : -1
 }

@@ -159,7 +159,7 @@ UpdateLastSentCharacter(Character) {
 ; every SendInput reinstalls AutoHotkey's hook in front of the native owner, and
 ; with another AutoHotkey hook it falls back to SendEvent anyway. A hotstring's
 ; own output is the opposite case and already a SendInput (see
-; project-hotstring-output-is-final in docs/memory/windows-ahk.md).
+; project-hotstring-output-is-final in {ergoptia.docs}/memory/windows-ahk.md).
 ; Profiled because this is the FIRST stage of every remapped keystroke and the
 ; only one that had no segment at all: an "OnChar" line that looked slow could
 ; equally have been a slow SendEvent that had already finished before OnChar

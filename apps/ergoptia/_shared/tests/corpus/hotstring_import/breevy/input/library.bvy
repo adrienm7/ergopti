@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Breevy n="All Abbreviations / Folders">
+	<f n="Mail">
+		<a a="sig|sign" d="Signature" e="Regards,&#10;%(cursor)Ada" c="1" t="5"/>
+		<a a="cpy" d="Copy all" e="%(Key Ctrl+A)%(Key Ctrl+C)" c="0" t="3"/>
+	</f>
+	<a a="today" d="Today" e="%(Day)/%(Month)/%(Year)" t="4"/>
+	<a a="hi" d="Ask" e="Hi %(Input name)"/>
+	<p a="np" p="C:\Windows\notepad.exe"/>
+	<a a="broken" d="no expansion"/>
+</Breevy>

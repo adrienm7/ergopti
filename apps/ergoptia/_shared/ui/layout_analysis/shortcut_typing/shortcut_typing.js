@@ -10,7 +10,7 @@
  * as written. The one definition the Studio pages (the Comparer's « Typed with
  * the Ergopti+ shortcuts » corpus option) and the Node tests share; the
  * codegen reads its flag bits to write the catalogue it reads. No DOM, no fetch.
- * docs/design/layout-analysis.md, « Typed with the Ergopti+ shortcuts ».
+ * packages/analysis/analyzer/docs/layout-analysis.md, « Typed with the Ergopti+ shortcuts ».
  *
  * FEATURES & RATIONALE:
  * 1. The drivers' rules: the shared Lua engine's (hotstrings/engine/matcher)
@@ -153,12 +153,18 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	}
 
 	/**
+	 * utils_core.lua HOTSTRING_QUOTE_WORD_BOUNDARIES: the curly double quotes, the
+	 * French opening guillemet and the two no-break spaces open a word.
+	 */
+	const QUOTE_WORD_BOUNDARIES = new Set(['\u201C', '\u201D', '\u00AB', '\u00A0', '\u202F']);
+
+	/**
 	 * utils_core.lua is_hotstring_word_char: an is_word trigger fires only
-	 * after a character that is not one of these. Every non-ASCII code point
+	 * after a character that is not one of these. Every other non-ASCII code point
 	 * counts, the apostrophe ’ and the magic key included, as on macOS and Linux.
 	 */
 	function isWordChar(c) {
-		if (!c) return false;
+		if (!c || QUOTE_WORD_BOUNDARIES.has(c)) return false;
 		if (c.codePointAt(0) > 127) return true;
 		return c === '@' || /^[A-Za-z0-9_]$/.test(c);
 	}
@@ -1063,6 +1069,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		CASCADE_MAX_ARROWS,
 		PERSONAL_SOURCE,
 		ShortcutTypingError,
+		QUOTE_WORD_BOUNDARIES,
 		isWordChar,
 		catalogueMappings,
 		personalMappings,

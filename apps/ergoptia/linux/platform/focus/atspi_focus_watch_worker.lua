@@ -252,10 +252,34 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	end
 	-- A caret move is read from an idle callback, off the event callback: the
 	-- extents calls may deliver further callbacks synchronously, as GetState does.
+	-- A read costs three bus calls, so a program that moves its caret in a loop
+	-- is read at most once per [tooltip] caret_follow_min_interval_ms; the last
+	-- move of a burst is always read.
+	local caret_interval_ms = require("core.timing.engine.timings").ms("tooltip", "caret_follow_min_interval_ms")
+	local caret_read_at = nil
 	local function schedule_caret()
 		if caret_source == nil then
-			caret_source = glib.g_idle_add(caret_callback, nil)
+			local now = Monotonic.now_ms()
+			local wait_ms = caret_read_at and math.ceil(caret_interval_ms - (now - caret_read_at)) or 0
+			if wait_ms > 0 then
+				caret_read_at = now + wait_ms
+				caret_source = glib.g_timeout_add(wait_ms, caret_callback, nil)
+			else
+				caret_read_at = now
+				caret_source = glib.g_idle_add(caret_callback, nil)
+			end
 			assert(caret_source ~= 0, "native caret refresh scheduling failed")
+		end
+	end
+	-- The field whose caret was last located. The daemon drops the caret with
+	-- each focus change, and a field that just took the focus sends no caret
+	-- move until the user types: its caret is read once with its receipt.
+	local located_handles, located_generation = nil, nil
+	local function publish_and_locate()
+		publish()
+		if handles and (handles ~= located_handles or focus_generation ~= located_generation) then
+			located_handles, located_generation = handles, focus_generation
+			schedule_caret()
 		end
 	end
 	local ok, error_message = pcall(function()
@@ -272,7 +296,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			idle_source = nil
 			local accepted = pcall(function()
 				dirty = false
-				publish()
+				publish_and_locate()
 				if needs_scan then schedule() end
 			end)
 			if not accepted then abort() end
@@ -353,7 +377,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				local bus = atspi.atspi_get_a11y_bus()
 				assert(tonumber(ffi.C.getppid()) == parent_pid and bus ~= nil
 					and dbus.dbus_connection_get_is_connected(bus) ~= 0, "focus listener authority ended")
-				if dirty then dirty = false; publish() else emit("heartbeat") end
+				if dirty then dirty = false; publish_and_locate() else emit("heartbeat") end
 				if needs_scan then schedule() end
 			end)
 			if not accepted then abort(); timer = nil; return 0 end
@@ -362,7 +386,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 		timer = glib.g_timeout_add(heartbeat_ms, timer_callback, nil)
 		assert(timer ~= 0, "AT-SPI listener timer refused")
 		dirty = false
-		publish()
+		publish_and_locate()
 		glib.g_main_loop_run(loop)
 	end)
 	if timer then glib.g_source_remove(timer) end

@@ -275,7 +275,9 @@ function literalPrograms({ value, before, after }, functions = new Set()) {
 	const owned = OWNED_SUFFIX.exec(value);
 	if (owned && /\.\.\s*$/.test(before)) programs.push(owned[1]);
 	for (const match of value.matchAll(/\bcommand -v ([a-z][a-z0-9._+-]*)/g)) programs.push(match[1]);
-	const call = /([A-Za-z_][\w.:]*)\s*\(\s*$/.exec(before);
+	// Only text that ends in an opening parenthesis names a callee; asking the
+	// pattern of every other prefix cost most of the inventory's time.
+	const call = before.trimEnd().endsWith('(') ? /([A-Za-z_][\w.:]*)\s*\(\s*$/.exec(before) : null;
 	const callee = call ? call[1] : '';
 	const argv = /^\s*,\s*\{/.test(after);
 	if (PROGRAM_WORD.test(value)) {

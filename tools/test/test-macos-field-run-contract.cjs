@@ -37,6 +37,7 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawn, spawnSync } = require('node:child_process');
+const { runChecks } = require('./lib/concurrent-checks.cjs');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 
@@ -95,14 +96,6 @@ if (process.platform === 'win32') {
 
 const spec = JSON.parse(fs.readFileSync(path.join(ROOT, SPEC_PATH), 'utf8'));
 const collector = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
-let checks = 0;
-
-/** Runs one named check. */
-async function check(name, body) {
-	await body();
-	checks++;
-	console.log(`PASS ${name}`);
-}
 
 /** Reads a dotted key of the declaration, as plutil -extract does. */
 function specValue(keyPath, document = spec) {
@@ -455,9 +448,11 @@ function reportFolder(paths) {
 	return path.join(reports, folders[0]);
 }
 
-(async () => {
-	try {
-		await check('declares a step for every Debug field check and the person verdicts', () => {
+// Each scenario owns its fixture and mostly waits: they run side by side.
+runChecks(
+	'macOS field run contract',
+	async (check) => {
+		check('declares a step for every Debug field check and the person verdicts', () => {
 			const source = fs.readFileSync(path.join(ROOT, CHECKS_PATH), 'utf8');
 			const table = source.match(/M\.checks = \{([^}]*)\}/);
 			assert(table, 'field_check_checks.lua has no M.checks table');
@@ -490,7 +485,10 @@ function reportFolder(paths) {
 				assert(spec.verdicts.includes(step.person), `${step.id} names an undeclared verdict`);
 			// The maintainer reads what each step proves in the declaration, and its
 			// codes and reading notes in the macOS memory's field run entry.
-			const memory = fs.readFileSync(path.join(ROOT, 'docs/memory/macos-hammerspoon.md'), 'utf8');
+			const memory = fs.readFileSync(
+				repoPaths.abs('ergoptia.docs', 'memory/macos-hammerspoon.md'),
+				'utf8'
+			);
 			const stepDetails = memory.slice(
 				memory.indexOf('### project-macos-field-run-step-details'),
 				memory.indexOf('\n## ', memory.indexOf('### project-macos-field-run-step-details'))
@@ -533,7 +531,7 @@ function reportFolder(paths) {
 				);
 		});
 
-		await check(
+		check(
 			'the request deadline covers every step and ends before the collector stops waiting',
 			() => {
 				const grace = Number(collector.match(/^FIELD_RUN_GRACE_SECONDS=(\d+)$/m)?.[1]);
@@ -589,7 +587,7 @@ function reportFolder(paths) {
 			}
 		);
 
-		await check('names every literal step of the field checks in the report', () => {
+		check('names every literal step of the field checks in the report', () => {
 			// The field report names a step by its field_check.step.<id> label; a
 			// missing one prints the closed code (TODO, 196 of them on 2026-11-24).
 			const english = fillCatalogue(
@@ -612,7 +610,7 @@ function reportFolder(paths) {
 			assert(seen > 200, `too few steps parsed: ${seen}`);
 			assert.deepEqual([...missing], [], 'field check steps without a field_check.step label');
 		});
-		await check('the collector reads every name it uses from the declaration', () => {
+		check('the collector reads every name it uses from the declaration', () => {
 			const used = [...collector.matchAll(/spec_value ([\w.]+)/g)].map((match) => match[1]);
 			for (const key of [
 				'folder',
@@ -636,7 +634,7 @@ function reportFolder(paths) {
 
 		// Field report 2026-11-05: a recommended slot macOS still took could not
 		// be read against the Mac's own gesture settings.
-		await check('the collector reads the Trackpad and Dock gesture keys, read only', () => {
+		check('the collector reads the Trackpad and Dock gesture keys, read only', () => {
 			const start = collector.indexOf('step trackpad_gestures ');
 			assert(start >= 0, 'the collector has no trackpad_gestures step');
 			const end = collector.indexOf("'\n", collector.indexOf("sh -c '", start) + 7);
@@ -661,7 +659,7 @@ function reportFolder(paths) {
 			);
 		});
 
-		await check('a managed Mac installs the dev prerelease with one administrator password', () => {
+		check('a managed Mac installs the dev prerelease with one administrator password', () => {
 			const installer = fs.readFileSync(
 				path.join(ROOT, 'tools/dev/install-macos-dev-prerelease.sh'),
 				'utf8'
@@ -730,7 +728,7 @@ function reportFolder(paths) {
 			}
 		});
 
-		await check('a reload during the run requests it again instead of ending the report', () => {
+		check('a reload during the run requests it again instead of ending the report', () => {
 			// The maintainer reloaded from the menu while nothing seemed to happen (field report 2026-11-05)
 			assert.match(collector, /^FIELD_RUN_RELOAD_RETRIES=2$/m);
 			assert.match(collector, /plutil -extract cause\.kind raw/);
@@ -748,95 +746,87 @@ function reportFolder(paths) {
 
 		// The 2026-11-15 report could not say whether a release and a developer
 		// app ran at once, nor which process spent the idle CPU no timer explained.
-		await check(
-			'the collector samples the instances and adds the machine facts, each bounded',
-			() => {
-				assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/field-report-steps\.sh"$/m);
-				assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/macos-field-diagnostics\.sh"$/m);
-				for (const [name, fn] of [
-					['instances_start', 'field_mac_instances start'],
-					['remappers', 'field_mac_remappers'],
-					['permissions', 'field_mac_permissions'],
-					['input_devices', 'field_mac_input_devices'],
-					['environment', 'field_mac_environment'],
-					['services', 'field_mac_services'],
-					['app_folders', 'field_mac_app_folders'],
-					['instances_before_run', 'field_mac_instances before_run'],
-					['instances_end', 'field_mac_instances end'],
-					['unified_log', 'field_mac_unified_log']
-				])
-					assert.match(
-						collector,
-						new RegExp(`^bstep ${name} \\d+ ${fn}\\b`, 'm'),
-						`${name} is bounded`
-					);
+		check('the collector samples the instances and adds the machine facts, each bounded', () => {
+			assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/field-report-steps\.sh"$/m);
+			assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/macos-field-diagnostics\.sh"$/m);
+			for (const [name, fn] of [
+				['instances_start', 'field_mac_instances start'],
+				['remappers', 'field_mac_remappers'],
+				['permissions', 'field_mac_permissions'],
+				['input_devices', 'field_mac_input_devices'],
+				['environment', 'field_mac_environment'],
+				['services', 'field_mac_services'],
+				['app_folders', 'field_mac_app_folders'],
+				['instances_before_run', 'field_mac_instances before_run'],
+				['instances_end', 'field_mac_instances end'],
+				['unified_log', 'field_mac_unified_log']
+			])
 				assert.match(
 					collector,
-					/^bstep idle_cpu \$\(\(FIELD_IDLE_SECONDS \+ 40\)\) field_mac_idle_cpu/m
+					new RegExp(`^bstep ${name} \\d+ ${fn}\\b`, 'm'),
+					`${name} is bounded`
 				);
-				// The sampler runs exactly around the field run, and every helper dies with the collector.
-				const sampler = collector.indexOf('field_sampler_start field_mac_instances');
-				assert(sampler > 0 && sampler < collector.indexOf('run_field_run 2>&1 | tee'));
-				assert(
-					collector.indexOf('field_sampler_stop') > collector.indexOf('run_field_run 2>&1 | tee')
-				);
-				assert.match(
-					collector,
-					/on_interrupt\(\) \{\n\ttrap '' INT TERM HUP\n\tinterrupted=true\n\tfield_steps_stop_background/
-				);
-				assert.match(
-					collector,
-					/^\tfield_report_facts mac\n\t# Last: it also reads/m,
-					'the facts precede the analysis'
-				);
-				// The heartbeat of every wait: readiness, the run, the steps.
-				assert.match(collector, /waiting for the app's readiness/);
-				assert.match(
-					collector,
-					/field run still running: \$\{seen_count\} of \$\{requested_total\} step results/
-				);
-				const diagnostics = fs.readFileSync(path.join(ROOT, DIAGNOSTICS), 'utf8');
-				// The shell function log() would shadow macOS log(1).
-				assert.match(diagnostics, /\/usr\/bin\/log show --style compact --start/);
-				assert.doesNotMatch(diagnostics, /^\tlog show/m);
-				// Read only: the TCC databases are opened read-only and never written.
-				assert.match(diagnostics, /sqlite3 -readonly/);
-				assert.doesNotMatch(diagnostics, /tccutil|defaults write|INSERT|UPDATE access/);
-				const steps = fs.readFileSync(path.join(ROOT, STEPS_LIB), 'utf8');
-				assert.match(
-					steps,
-					/^FIELD_HEARTBEAT_SECONDS="\$\{FIELD_HEARTBEAT_SECONDS_OVERRIDE:-15\}"$/m
-				);
-				assert.match(steps, /kill -TERM "\$\{FIELD_STEP_BOUNDED\}"/, 'a bound stops its step');
-				assert.match(
-					steps,
-					/while sleep "\$\{FIELD_HEARTBEAT_SECONDS\}" <\/dev\/null >\/dev\/null 2>&1; do/
-				);
-			}
-		);
+			assert.match(
+				collector,
+				/^bstep idle_cpu \$\(\(FIELD_IDLE_SECONDS \+ 40\)\) field_mac_idle_cpu/m
+			);
+			// The sampler runs exactly around the field run, and every helper dies with the collector.
+			const sampler = collector.indexOf('field_sampler_start field_mac_instances');
+			assert(sampler > 0 && sampler < collector.indexOf('run_field_run 2>&1 | tee'));
+			assert(
+				collector.indexOf('field_sampler_stop') > collector.indexOf('run_field_run 2>&1 | tee')
+			);
+			assert.match(
+				collector,
+				/on_interrupt\(\) \{\n\ttrap '' INT TERM HUP\n\tinterrupted=true\n\tfield_steps_stop_background/
+			);
+			assert.match(
+				collector,
+				/^\tfield_report_facts mac\n\t# Last: it also reads/m,
+				'the facts precede the analysis'
+			);
+			// The heartbeat of every wait: readiness, the run, the steps.
+			assert.match(collector, /waiting for the app's readiness/);
+			assert.match(
+				collector,
+				/field run still running: \$\{seen_count\} of \$\{requested_total\} step results/
+			);
+			const diagnostics = fs.readFileSync(path.join(ROOT, DIAGNOSTICS), 'utf8');
+			// The shell function log() would shadow macOS log(1).
+			assert.match(diagnostics, /\/usr\/bin\/log show --style compact --start/);
+			assert.doesNotMatch(diagnostics, /^\tlog show/m);
+			// Read only: the TCC databases are opened read-only and never written.
+			assert.match(diagnostics, /sqlite3 -readonly/);
+			assert.doesNotMatch(diagnostics, /tccutil|defaults write|INSERT|UPDATE access/);
+			const steps = fs.readFileSync(path.join(ROOT, STEPS_LIB), 'utf8');
+			assert.match(
+				steps,
+				/^FIELD_HEARTBEAT_SECONDS="\$\{FIELD_HEARTBEAT_SECONDS_OVERRIDE:-15\}"$/m
+			);
+			assert.match(steps, /kill -TERM "\$\{FIELD_STEP_BOUNDED\}"/, 'a bound stops its step');
+			assert.match(
+				steps,
+				/while sleep "\$\{FIELD_HEARTBEAT_SECONDS\}" <\/dev\/null >\/dev\/null 2>&1; do/
+			);
+		});
 
 		// The tester must never run the reset by hand: an --installed run
 		// removes an unfinished install's leftovers before it installs.
-		await check(
-			'an --installed run resets an unfinished owned runtime install before installing',
-			() => {
-				const reset = collector.indexOf(
-					'bash "${REPO_ROOT}/tools/dev/reset-macos-owned-runtime.sh"'
-				);
-				const install = collector.indexOf(
-					'bash "${REPO_ROOT}/tools/dev/install-macos-dev-prerelease.sh"'
-				);
-				assert(reset > 0 && reset < install, 'the reset runs before the install');
-				assert(
-					reset > collector.indexOf('if [ "${installed}" = true ]; then'),
-					'only for --installed'
-				);
-				const todo = fs.readFileSync(path.join(ROOT, 'TODO-tests-macos.md'), 'utf8');
-				assert.doesNotMatch(todo, /Run\s+`tools\/dev\/reset-macos-owned-runtime\.sh` first/);
-			}
-		);
+		check('an --installed run resets an unfinished owned runtime install before installing', () => {
+			const reset = collector.indexOf('bash "${REPO_ROOT}/tools/dev/reset-macos-owned-runtime.sh"');
+			const install = collector.indexOf(
+				'bash "${REPO_ROOT}/tools/dev/install-macos-dev-prerelease.sh"'
+			);
+			assert(reset > 0 && reset < install, 'the reset runs before the install');
+			assert(
+				reset > collector.indexOf('if [ "${installed}" = true ]; then'),
+				'only for --installed'
+			);
+			const todo = fs.readFileSync(path.join(ROOT, 'TODO-tests-macos.md'), 'utf8');
+			assert.doesNotMatch(todo, /Run\s+`tools\/dev\/reset-macos-owned-runtime\.sh` first/);
+		});
 
-		await check('the collector runs the shell checklist steps from their own file', () => {
+		check('the collector runs the shell checklist steps from their own file', () => {
 			assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/macos-field-shell-checks\.sh"$/m);
 			assert.match(
 				collector,
@@ -855,7 +845,7 @@ function reportFolder(paths) {
 			);
 		});
 
-		await check("the collector summarizes the run's own crash reports without paths", () => {
+		check("the collector summarizes the run's own crash reports without paths", () => {
 			assert.match(
 				collector,
 				/^step crash_summaries python3 "\$\{REPO_ROOT\}\/tools\/dev\/field-ips-summary\.py" --since "\$\{run_started_epoch\}" \\\n\t"\$\{HOME\}\/Library\/Logs\/DiagnosticReports"$/m
@@ -944,88 +934,85 @@ function reportFolder(paths) {
 			);
 		});
 
-		await check(
-			'the collector recompiles a stale compiled AppleScript and only a stale one',
-			() => {
-				assert.match(
-					collector,
-					/^step scpt_recompile python3 "\$\{REPO_ROOT\}\/tools\/dev\/recompile-applescripts\.py" "\$\{REPO_ROOT\}"$/m
-				);
-				assert.match(collector, /git add -u -- '\*\.scpt'/);
-				const repo = fs.mkdtempSync(path.join(scratch, 'scpt-'));
-				const bin = fs.mkdtempSync(path.join(scratch, 'scpt-bin-'));
-				// osacompile writes a marker then the source, and fails under FAIL;
-				// osadecompile prints it back with its own indentation, CR line ends
-				// and its own spelling of "thru", as the real tool respells the
-				// source (Encryptor's roundtrip_mismatch, field report 2026-11-08).
-				shim(
-					bin,
-					'osacompile',
-					'[ -z "$FAIL" ] || exit 3\n[ "$1" = -o ] || exit 64\n{ echo COMPILED; cat "$3"; } > "$2"'
-				);
-				shim(
-					bin,
-					'osadecompile',
-					'head -1 "$1" | grep -qx COMPILED || exit 1\ntail -n +2 "$1" | sed -e "s/^ */\t/" -e "s/thru/through/" | tr "\\n" "\\r"'
-				);
-				const folder = path.join(repo, 'Stale App.app');
-				fs.mkdirSync(folder);
-				fs.writeFileSync(
-					path.join(folder, 'main.applescript'),
-					'on run\n  -- keystats\n  return text 1 thru 2 of "kept"\nend run\n'
-				);
-				fs.writeFileSync(
-					path.join(folder, 'main.scpt'),
-					'COMPILED\non run\n  -- metrics\n  return text 1 thru 2 of "kept"\nend run\n'
-				);
-				fs.writeFileSync(path.join(repo, 'fresh.applescript'), 'say text 1 thru 2 of "hi"\n');
-				fs.writeFileSync(
-					path.join(repo, 'fresh.scpt'),
-					'COMPILED\n    say text 1 thru 2 of "hi"\n\n'
-				);
-				fs.writeFileSync(path.join(repo, 'lonely.applescript'), 'beep\n');
-				git(repo, 'init', '-q');
-				git(repo, 'add', '.');
-				const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
-				const tool = path.join(ROOT, 'tools/dev/recompile-applescripts.py');
-				const refused = spawnSync('python3', [tool, repo], {
-					encoding: 'utf8',
-					env: { ...env, FAIL: '1' }
-				});
-				assert.equal(refused.status, 1, refused.stdout + refused.stderr);
-				assert.match(refused.stdout, /^scpt_failed:Stale App\.app\/main\.scpt:osacompile_exit_3$/m);
-				assert.match(refused.stdout, /^scpt_recompiled:0$/m);
-				assert.match(
-					fs.readFileSync(reportFile(folder, 'main.scpt'), 'utf8'),
-					/metrics/,
-					'a source that does not compile never replaces the script'
-				);
-				const result = spawnSync('python3', [tool, repo], { encoding: 'utf8', env });
-				assert.equal(result.status, 0, result.stdout + result.stderr);
-				assert.match(result.stdout, /^recompiled Stale App\.app\/main\.scpt$/m);
-				assert.match(
-					result.stdout,
-					/^up_to_date fresh\.scpt$/m,
-					'the decompiler respelling the source is not a change'
-				);
-				assert.match(result.stdout, /^scpt_recompiled:1$/m);
-				assert.doesNotMatch(
-					result.stdout,
-					/lonely/,
-					'a source without a compiled script is not compiled'
-				);
-				assert.match(fs.readFileSync(reportFile(folder, 'main.scpt'), 'utf8'), /keystats/);
-				assert.deepEqual(
-					fs.readdirSync(folder).sort(),
-					['main.applescript', 'main.scpt'],
-					'no temporary file left'
-				);
-				const again = spawnSync('python3', [tool, repo], { encoding: 'utf8', env });
-				assert.match(again.stdout, /^scpt_recompiled:0$/m);
-			}
-		);
+		check('the collector recompiles a stale compiled AppleScript and only a stale one', () => {
+			assert.match(
+				collector,
+				/^step scpt_recompile python3 "\$\{REPO_ROOT\}\/tools\/dev\/recompile-applescripts\.py" "\$\{REPO_ROOT\}"$/m
+			);
+			assert.match(collector, /git add -u -- '\*\.scpt'/);
+			const repo = fs.mkdtempSync(path.join(scratch, 'scpt-'));
+			const bin = fs.mkdtempSync(path.join(scratch, 'scpt-bin-'));
+			// osacompile writes a marker then the source, and fails under FAIL;
+			// osadecompile prints it back with its own indentation, CR line ends
+			// and its own spelling of "thru", as the real tool respells the
+			// source (Encryptor's roundtrip_mismatch, field report 2026-11-08).
+			shim(
+				bin,
+				'osacompile',
+				'[ -z "$FAIL" ] || exit 3\n[ "$1" = -o ] || exit 64\n{ echo COMPILED; cat "$3"; } > "$2"'
+			);
+			shim(
+				bin,
+				'osadecompile',
+				'head -1 "$1" | grep -qx COMPILED || exit 1\ntail -n +2 "$1" | sed -e "s/^ */\t/" -e "s/thru/through/" | tr "\\n" "\\r"'
+			);
+			const folder = path.join(repo, 'Stale App.app');
+			fs.mkdirSync(folder);
+			fs.writeFileSync(
+				path.join(folder, 'main.applescript'),
+				'on run\n  -- keystats\n  return text 1 thru 2 of "kept"\nend run\n'
+			);
+			fs.writeFileSync(
+				path.join(folder, 'main.scpt'),
+				'COMPILED\non run\n  -- metrics\n  return text 1 thru 2 of "kept"\nend run\n'
+			);
+			fs.writeFileSync(path.join(repo, 'fresh.applescript'), 'say text 1 thru 2 of "hi"\n');
+			fs.writeFileSync(
+				path.join(repo, 'fresh.scpt'),
+				'COMPILED\n    say text 1 thru 2 of "hi"\n\n'
+			);
+			fs.writeFileSync(path.join(repo, 'lonely.applescript'), 'beep\n');
+			git(repo, 'init', '-q');
+			git(repo, 'add', '.');
+			const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+			const tool = path.join(ROOT, 'tools/dev/recompile-applescripts.py');
+			const refused = spawnSync('python3', [tool, repo], {
+				encoding: 'utf8',
+				env: { ...env, FAIL: '1' }
+			});
+			assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+			assert.match(refused.stdout, /^scpt_failed:Stale App\.app\/main\.scpt:osacompile_exit_3$/m);
+			assert.match(refused.stdout, /^scpt_recompiled:0$/m);
+			assert.match(
+				fs.readFileSync(reportFile(folder, 'main.scpt'), 'utf8'),
+				/metrics/,
+				'a source that does not compile never replaces the script'
+			);
+			const result = spawnSync('python3', [tool, repo], { encoding: 'utf8', env });
+			assert.equal(result.status, 0, result.stdout + result.stderr);
+			assert.match(result.stdout, /^recompiled Stale App\.app\/main\.scpt$/m);
+			assert.match(
+				result.stdout,
+				/^up_to_date fresh\.scpt$/m,
+				'the decompiler respelling the source is not a change'
+			);
+			assert.match(result.stdout, /^scpt_recompiled:1$/m);
+			assert.doesNotMatch(
+				result.stdout,
+				/lonely/,
+				'a source without a compiled script is not compiled'
+			);
+			assert.match(fs.readFileSync(reportFile(folder, 'main.scpt'), 'utf8'), /keystats/);
+			assert.deepEqual(
+				fs.readdirSync(folder).sort(),
+				['main.applescript', 'main.scpt'],
+				'no temporary file left'
+			);
+			const again = spawnSync('python3', [tool, repo], { encoding: 'utf8', env });
+			assert.match(again.stdout, /^scpt_recompiled:0$/m);
+		});
 
-		await check(
+		check(
 			'the input-source probe answers every question it declares, without the v4 defects',
 			() => {
 				const probe = fs.readFileSync(
@@ -1066,7 +1053,7 @@ function reportFolder(paths) {
 			}
 		);
 
-		await check(
+		check(
 			'a ready app built from the current launcher is reused, a newer launcher rebuilds it',
 			async () => {
 				const current = fixture('current');
@@ -1117,118 +1104,115 @@ function reportFolder(paths) {
 			}
 		);
 
-		await check(
-			'the collector requests every step, waits for done and copies the results',
-			async () => {
-				const paths = fixture('done');
-				const driver = startDriver(paths, 'done');
-				try {
-					await waitFor(driver.readyPath);
-					const result = await runCollector(paths);
-					assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-					const request = JSON.parse(fs.readFileSync(driver.record, 'utf8'));
-					assert.deepEqual(Object.keys(request).sort(), [
-						'deadline_seconds',
-						'request_id',
-						'schema',
-						'steps'
-					]);
-					assert.equal(request.schema, spec.schema);
-					// The developer app is signed ad hoc, so the owned runtime would refuse to
-					// install: the steps that need the signed app wait for --installed.
-					const signedOnly = spec.steps.filter((step) => step.signed_app).map((step) => step.id);
-					assert.deepEqual(signedOnly, [
-						'field_owned_install',
-						'owned_install_reload',
-						'field_owned_start',
-						// Guided checks of the installed copy (TODO two copies, installed app)
-						'guided_two_copies_accessibility',
-						'guided_installed_app'
-					]);
-					assert.deepEqual(
-						request.steps,
-						spec.steps.filter((step) => !step.signed_app).map((step) => step.id)
-					);
-					assert.match(result.stdout, /the Karabiner runtime install steps are left out/);
-					assert.equal(request.deadline_seconds, spec.deadline_seconds.default);
-					assert.match(request.request_id, new RegExp(spec.request_id_pattern));
-					const folder = reportFolder(paths);
-					const done = JSON.parse(
-						fs.readFileSync(reportFile(folder, 'field_run', spec.files.done), 'utf8')
-					);
-					assert.equal(done.request_id, request.request_id);
-					assert(fs.existsSync(reportFile(folder, 'field_run/01_field_lease.json')));
-					assert.match(
-						fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8'),
-						/^field_run\s+exit=0$/m
-					);
-					// The maintainer scans the output for the marks, not the words.
-					assert.match(result.stdout, /✅ field run 01_field_lease: pass/);
-					assert.match(result.stdout, /Field run summary: ✅ \d+ pass, ❌ \d+ fail, \d+ other\./);
-					// The machine facts, the timing and the live progress (2026-11-17).
-					const stepsText = fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8');
-					for (const name of [
-						'instances_start',
-						'remappers',
-						'permissions',
-						'input_devices',
-						'environment',
-						'services',
-						'app_folders',
-						'instances_before_run',
-						'instances_end',
-						'idle_cpu',
-						'unified_log'
-					])
-						assert.match(stepsText, new RegExp(`^${name}\\s+exit=\\d+$`, 'm'), `step ${name}`);
-					assert.match(stepsText, /^facts\s+exit=0$/m);
-					assert.match(result.stdout, /^\[field-report\] ▶ step 1\/\d+ versions$/m, 'step k/N');
-					assert.match(result.stdout, /^\[field-report\] {3}✅ versions \(\d+ s\)$/m);
-					assert.match(
-						result.stdout,
-						/^\[field-report\] {3}\.\.\. idle_cpu still running \(\d+ s\)/m,
-						'heartbeat'
-					);
-					assert.match(result.stdout, /waiting for you: keep your hands off the keyboard/);
-					assert.match(
-						fs.readFileSync(reportFile(folder, 'instances_start.txt'), 'utf8'),
-						/^fact\tsample\tphase=start\tt=\d+$/m
-					);
-					const env = JSON.parse(fs.readFileSync(reportFile(folder, 'env.json'), 'utf8'));
-					assert.equal(env.os, 'mac');
-					assert(
-						env.remappers.some((row) => row.name === 'Karabiner-Elements'),
-						'Karabiner is always named'
-					);
-					const times = fs.readFileSync(reportFile(folder, 'step_times.tsv'), 'utf8');
-					assert.match(times, /^versions\tcollector\t\d+\t\d+\t\d+\t30$/m);
-					assert.match(times, /^field_run\tphase\t\d+\t\d+\t0\t\d+$/m);
-					assert.match(
-						fs.readFileSync(reportFile(folder, 'timeline.txt'), 'utf8'),
-						/^## Slowest steps$/m
-					);
-					assert.match(
-						fs.readFileSync(reportFile(folder, 'analysis.md'), 'utf8'),
-						/^## Slowest steps$/m
-					);
-					// The analysis runs even without a day log, on the probes' verdicts.
-					assert.match(result.stdout, /Check verdicts summary: ✅ \d+ pass, ❌ \d+ fail, /);
-					assert.match(result.stdout, /Log analysis: \d+ error group\(s\)/);
-					assert.match(
-						fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8'),
-						/^analysis\s+exit=0$/m
-					);
-					const committed = git(paths.clone, 'show', '--name-only', '--format=', 'HEAD');
-					assert.match(committed, /field_run\/done\.json/);
-					assert.match(committed, /\/analysis\.md$/m);
-					assert.match(committed, /\/analysis\.json$/m);
-				} finally {
-					driver.child.kill();
-				}
+		check('the collector requests every step, waits for done and copies the results', async () => {
+			const paths = fixture('done');
+			const driver = startDriver(paths, 'done');
+			try {
+				await waitFor(driver.readyPath);
+				const result = await runCollector(paths);
+				assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+				const request = JSON.parse(fs.readFileSync(driver.record, 'utf8'));
+				assert.deepEqual(Object.keys(request).sort(), [
+					'deadline_seconds',
+					'request_id',
+					'schema',
+					'steps'
+				]);
+				assert.equal(request.schema, spec.schema);
+				// The developer app is signed ad hoc, so the owned runtime would refuse to
+				// install: the steps that need the signed app wait for --installed.
+				const signedOnly = spec.steps.filter((step) => step.signed_app).map((step) => step.id);
+				assert.deepEqual(signedOnly, [
+					'field_owned_install',
+					'owned_install_reload',
+					'field_owned_start',
+					// Guided checks of the installed copy (TODO two copies, installed app)
+					'guided_two_copies_accessibility',
+					'guided_installed_app'
+				]);
+				assert.deepEqual(
+					request.steps,
+					spec.steps.filter((step) => !step.signed_app).map((step) => step.id)
+				);
+				assert.match(result.stdout, /the Karabiner runtime install steps are left out/);
+				assert.equal(request.deadline_seconds, spec.deadline_seconds.default);
+				assert.match(request.request_id, new RegExp(spec.request_id_pattern));
+				const folder = reportFolder(paths);
+				const done = JSON.parse(
+					fs.readFileSync(reportFile(folder, 'field_run', spec.files.done), 'utf8')
+				);
+				assert.equal(done.request_id, request.request_id);
+				assert(fs.existsSync(reportFile(folder, 'field_run/01_field_lease.json')));
+				assert.match(
+					fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8'),
+					/^field_run\s+exit=0$/m
+				);
+				// The maintainer scans the output for the marks, not the words.
+				assert.match(result.stdout, /✅ field run 01_field_lease: pass/);
+				assert.match(result.stdout, /Field run summary: ✅ \d+ pass, ❌ \d+ fail, \d+ other\./);
+				// The machine facts, the timing and the live progress (2026-11-17).
+				const stepsText = fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8');
+				for (const name of [
+					'instances_start',
+					'remappers',
+					'permissions',
+					'input_devices',
+					'environment',
+					'services',
+					'app_folders',
+					'instances_before_run',
+					'instances_end',
+					'idle_cpu',
+					'unified_log'
+				])
+					assert.match(stepsText, new RegExp(`^${name}\\s+exit=\\d+$`, 'm'), `step ${name}`);
+				assert.match(stepsText, /^facts\s+exit=0$/m);
+				assert.match(result.stdout, /^\[field-report\] ▶ step 1\/\d+ versions$/m, 'step k/N');
+				assert.match(result.stdout, /^\[field-report\] {3}✅ versions \(\d+ s\)$/m);
+				assert.match(
+					result.stdout,
+					/^\[field-report\] {3}\.\.\. idle_cpu still running \(\d+ s\)/m,
+					'heartbeat'
+				);
+				assert.match(result.stdout, /waiting for you: keep your hands off the keyboard/);
+				assert.match(
+					fs.readFileSync(reportFile(folder, 'instances_start.txt'), 'utf8'),
+					/^fact\tsample\tphase=start\tt=\d+$/m
+				);
+				const env = JSON.parse(fs.readFileSync(reportFile(folder, 'env.json'), 'utf8'));
+				assert.equal(env.os, 'mac');
+				assert(
+					env.remappers.some((row) => row.name === 'Karabiner-Elements'),
+					'Karabiner is always named'
+				);
+				const times = fs.readFileSync(reportFile(folder, 'step_times.tsv'), 'utf8');
+				assert.match(times, /^versions\tcollector\t\d+\t\d+\t\d+\t30$/m);
+				assert.match(times, /^field_run\tphase\t\d+\t\d+\t0\t\d+$/m);
+				assert.match(
+					fs.readFileSync(reportFile(folder, 'timeline.txt'), 'utf8'),
+					/^## Slowest steps$/m
+				);
+				assert.match(
+					fs.readFileSync(reportFile(folder, 'analysis.md'), 'utf8'),
+					/^## Slowest steps$/m
+				);
+				// The analysis runs even without a day log, on the probes' verdicts.
+				assert.match(result.stdout, /Check verdicts summary: ✅ \d+ pass, ❌ \d+ fail, /);
+				assert.match(result.stdout, /Log analysis: \d+ error group\(s\)/);
+				assert.match(
+					fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8'),
+					/^analysis\s+exit=0$/m
+				);
+				const committed = git(paths.clone, 'show', '--name-only', '--format=', 'HEAD');
+				assert.match(committed, /field_run\/done\.json/);
+				assert.match(committed, /\/analysis\.md$/m);
+				assert.match(committed, /\/analysis\.json$/m);
+			} finally {
+				driver.child.kill();
 			}
-		);
+		});
 
-		await check(
+		check(
 			'the collector prints a guided prompt once and ends on one verdict per TODO point',
 			async () => {
 				const paths = fixture('guided');
@@ -1271,7 +1255,7 @@ function reportFolder(paths) {
 			}
 		);
 
-		await check(
+		check(
 			'the probe runs after-logout first when an earlier run left its marker, and says why it skipped otherwise',
 			async () => {
 				for (const withMarker of [true, false]) {
@@ -1308,63 +1292,57 @@ function reportFolder(paths) {
 			}
 		);
 
-		await check(
-			'a request the app never takes is withdrawn when the collector gives up',
-			async () => {
-				const paths = fixture('never-accepted');
-				paths.env.FIELD_RUN_ACCEPT_SECONDS_OVERRIDE = '2';
-				const driver = startScriptedDriver(paths, 'never');
-				try {
-					await waitFor(driver.readyPath);
-					const result = await runCollector(paths);
-					assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-					const folder = reportFolder(paths);
-					assert.match(
-						fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8'),
-						/^field_run\s+exit=1$/m
-					);
-					assert.match(
-						fs.readFileSync(reportFile(folder, 'field_run.txt'), 'utf8'),
-						/request withdrawn/
-					);
-					assert.equal(
-						fs.existsSync(driver.requestPath),
-						false,
-						'no request is left for the app to run unobserved'
-					);
-				} finally {
-					driver.child.kill();
-				}
+		check('a request the app never takes is withdrawn when the collector gives up', async () => {
+			const paths = fixture('never-accepted');
+			paths.env.FIELD_RUN_ACCEPT_SECONDS_OVERRIDE = '2';
+			const driver = startScriptedDriver(paths, 'never');
+			try {
+				await waitFor(driver.readyPath);
+				const result = await runCollector(paths);
+				assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+				const folder = reportFolder(paths);
+				assert.match(
+					fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8'),
+					/^field_run\s+exit=1$/m
+				);
+				assert.match(
+					fs.readFileSync(reportFile(folder, 'field_run.txt'), 'utf8'),
+					/request withdrawn/
+				);
+				assert.equal(
+					fs.existsSync(driver.requestPath),
+					false,
+					'no request is left for the app to run unobserved'
+				);
+			} finally {
+				driver.child.kill();
 			}
-		);
+		});
 
-		await check(
-			'acceptance waits across a developer app that restarts after its readiness',
-			async () => {
-				const paths = fixture('restarted');
-				// Shorter than the time the stand-in takes from the request to its acceptance:
-				// only a budget that restarts with the new readiness lets the run through.
-				paths.env.FIELD_RUN_ACCEPT_SECONDS_OVERRIDE = '4';
-				const driver = startScriptedDriver(paths, 'restart');
-				try {
-					await waitFor(driver.readyPath);
-					const result = await runCollector(paths);
-					assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-					const folder = reportFolder(paths);
-					assert.match(
-						fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8'),
-						/^field_run\s+exit=0$/m
-					);
-					const text = fs.readFileSync(reportFile(folder, 'field_run.txt'), 'utf8');
-					assert.match(text, /published its readiness again/);
-					assert(fs.existsSync(reportFile(folder, 'field_run/01_field_lease.json')));
-				} finally {
-					driver.child.kill();
-				}
+		check('acceptance waits across a developer app that restarts after its readiness', async () => {
+			const paths = fixture('restarted');
+			// Shorter than the time the stand-in takes from the request to its acceptance:
+			// only a budget that restarts with the new readiness lets the run through.
+			paths.env.FIELD_RUN_ACCEPT_SECONDS_OVERRIDE = '4';
+			const driver = startScriptedDriver(paths, 'restart');
+			try {
+				await waitFor(driver.readyPath);
+				const result = await runCollector(paths);
+				assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+				const folder = reportFolder(paths);
+				assert.match(
+					fs.readFileSync(reportFile(folder, 'steps.txt'), 'utf8'),
+					/^field_run\s+exit=0$/m
+				);
+				const text = fs.readFileSync(reportFile(folder, 'field_run.txt'), 'utf8');
+				assert.match(text, /published its readiness again/);
+				assert(fs.existsSync(reportFile(folder, 'field_run/01_field_lease.json')));
+			} finally {
+				driver.child.kill();
 			}
-		);
+		});
 
-		await check(
+		check(
 			'started on dev, the collector reports on a field branch derived from dev and names its base',
 			async () => {
 				const paths = fixture('from-dev', { onDev: true });
@@ -1400,7 +1378,7 @@ function reportFolder(paths) {
 			}
 		);
 
-		await check(
+		check(
 			'without --push the report is saved locally and git is left alone (no branch, commit or push)',
 			async () => {
 				const paths = fixture('local', { onDev: true });
@@ -1439,7 +1417,7 @@ function reportFolder(paths) {
 			}
 		);
 
-		await check('a refusal is reported and the other steps still run and commit', async () => {
+		check('a refusal is reported and the other steps still run and commit', async () => {
 			const paths = fixture('refused');
 			const driver = startDriver(paths, 'refuse');
 			try {
@@ -1464,7 +1442,7 @@ function reportFolder(paths) {
 			}
 		});
 
-		await check('Ctrl-C during the field run still commits its results and logs', async () => {
+		check('Ctrl-C during the field run still commits its results and logs', async () => {
 			const paths = fixture('interrupted');
 			// LogsDirPath moves the day logs; the launcher's own log stays in the default folder
 			const defaultLogs = path.join(paths.home, ...appDirs.segments('logs.macos', 'macos'));
@@ -1580,11 +1558,6 @@ function reportFolder(paths) {
 				driver.child.kill();
 			}
 		});
-	} finally {
-		fs.rmSync(scratch, { recursive: true, force: true });
-	}
-	console.log(`[OK] macOS field run contract (${checks} checks).`);
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
-});
+	},
+	() => fs.rmSync(scratch, { recursive: true, force: true })
+);

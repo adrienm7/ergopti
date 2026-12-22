@@ -128,6 +128,7 @@ end
 --- The first row of the About submenu for an identity, in French.
 --- @param Updater table The facade whose identity the menu reads.
 --- @return string title
+--- @return table row The rendered row.
 local function version_row(Updater)
 	package.loaded["updater.ui.menu_about"] = nil
 	local About = helpers.load_with_stubs("updater.ui.menu_about")
@@ -138,7 +139,7 @@ local function version_row(Updater)
 		start_at_login = function() error("Building About must not change startup.") end,
 		uninstall = function() error("Building About must not uninstall the application.") end,
 	}).submenu
-	return rows[1].title
+	return rows[1].title, rows[1]
 end
 
 
@@ -214,6 +215,17 @@ helpers.describe("menu_about: the version row names the build and its commit", f
 				if line:find("stamp read exploded", 1, true) then raised[#raised + 1] = line end
 			end
 			helpers.assert_eq(#raised, 1, "the raise is logged once as an error: " .. table.concat(errors, " | "))
+		end)
+	end)
+
+	-- Circut-inspired: the version names a build, and a click opens its notes.
+	helpers.it("the version row opens the release notes instead of being greyed", function()
+		helpers.with_stub_scope(FIXTURE_MODULES, function()
+			local Updater = load_updater(false, "1.2.3")
+			Updater.build_identity = function() return { kind = "release", version = "1.2.3", commit = SHORT } end
+			local _, row = version_row(Updater)
+			helpers.assert_true(row.disabled ~= true, "the version row is not greyed")
+			helpers.assert_eq(type(row.fn), "function", "a click on the version row does something")
 		end)
 	end)
 

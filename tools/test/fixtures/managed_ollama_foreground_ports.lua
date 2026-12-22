@@ -96,6 +96,7 @@ function M.new(root, production, options)
 		["diagnostics.engine.adapter_errors"] = "_shared/diagnostics/engine/adapter_errors.lua",
 		["ai.adapters.managed_ollama_daemon"] = "macos/ai/adapters/managed_ollama_daemon.lua",
 		["core.process.adapters.owned_program_runner"] = "macos/core/process/adapters/owned_program_runner.lua",
+		["_generated.registry_limits"] = "macos/_generated/registry_limits.lua",
 		["core.lifecycle.engine.core.ollama_runtime_choice"] = "_shared/core/lifecycle/engine/core/ollama_runtime_choice.lua",
 		["core.lifecycle.engine.core.managed_ollama_daemon_receipt"] = "_shared/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
 		["core.lifecycle.engine.core.managed_ollama_daemon_lifecycle"] = "_shared/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua",

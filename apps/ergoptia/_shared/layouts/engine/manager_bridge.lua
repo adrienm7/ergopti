@@ -547,7 +547,7 @@ end
 ---   { scope = "all" | "none" | "listed", ids?, reason? }; the registry offers
 ---   install_system(id, on_done) and add_source(id, on_done) for the layouts it
 ---   declares (M.capability_covers), and the page greys the others with reason.
---- deps.registry also offers the composer (docs/design/layout-composer.md) as
+--- deps.registry also offers the composer (packages/layout/editor/docs/layout-composer.md) as
 ---   composer_open(on_done) and composer_save(payload, on_done)
 ---   (_shared/layouts/engine/composer/composer.lua); a registry without them
 ---   refuses those composer messages.

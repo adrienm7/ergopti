@@ -148,10 +148,13 @@ if (localeFiles.length < 21) {
 	errors.push(`found ${localeFiles.length} locale catalogue(s), expected the full set of 21`);
 }
 
+const catalogues = localeFiles.map((file) => ({
+	file,
+	json: fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')))
+}));
 for (const key of reasonKeys) {
 	const missing = [];
-	for (const file of localeFiles) {
-		const json = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, file), 'utf8')));
+	for (const { file, json } of catalogues) {
 		const value = json[key];
 		if (typeof value !== 'string' || value.trim() === '') missing.push(file.slice(0, -5));
 	}

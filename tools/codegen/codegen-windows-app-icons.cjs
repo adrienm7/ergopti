@@ -161,15 +161,13 @@ async function render(svgPath) {
 }
 
 /**
- * Tells whether an existing .ico holds the rendered pictures within PIXEL_TOLERANCE.
- * @param {string} icoPath Existing output.
+ * Tells whether decoded pictures hold the rendered ones within PIXEL_TOLERANCE.
+ * @param {{size: number, png: Buffer}[]} current Pictures of an existing output.
  * @param {{size: number, raw: Buffer}[]} rendered Fresh rendering.
  * @returns {Promise<boolean>}
  */
-async function isCurrent(icoPath, rendered) {
-	if (!fs.existsSync(icoPath)) return false;
+async function samePictures(current, rendered) {
 	const sharp = require('sharp');
-	const current = unpackIco(fs.readFileSync(icoPath));
 	if (current.length !== rendered.length) return false;
 	for (let i = 0; i < rendered.length; i++) {
 		if (current[i].size !== rendered[i].size) return false;
@@ -179,6 +177,17 @@ async function isCurrent(icoPath, rendered) {
 			if (Math.abs(raw[k] - rendered[i].raw[k]) > PIXEL_TOLERANCE) return false;
 	}
 	return true;
+}
+
+/**
+ * Tells whether an existing .ico holds the rendered pictures.
+ * @param {string} icoPath Existing output.
+ * @param {{size: number, raw: Buffer}[]} rendered Fresh rendering.
+ * @returns {Promise<boolean>}
+ */
+async function isCurrent(icoPath, rendered) {
+	if (!fs.existsSync(icoPath)) return false;
+	return samePictures(unpackIco(fs.readFileSync(icoPath)), rendered);
 }
 
 async function main() {
@@ -203,7 +212,7 @@ async function main() {
 	console.log('[OK] Windows bundled app icons are current.');
 }
 
-module.exports = { SIZES, appId, appIcons, packIco, unpackIco };
+module.exports = { SIZES, appId, appIcons, packIco, unpackIco, samePictures };
 
 if (require.main === module)
 	main().catch((err) => {

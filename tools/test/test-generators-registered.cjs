@@ -73,6 +73,37 @@ const format = hook.indexOf('node tools/lint/format.cjs --staged');
 assert.ok(regen !== -1, 'the pre-commit hook regenerates the projections of staged sources');
 assert.ok(format !== -1 && regen < format, 'the hook regenerates before it formats');
 
+// The article data keys are drawn from the site content, a generated file: a
+// commit that changes the second must regenerate the first.
+const { mustRun } = require('../dev/regen-staged.cjs');
+const byName = (name) => GENERATORS.find((g) => g.script === `codegen/${name}.cjs`);
+const dataKeys = byName('codegen-site-data-keys');
+const siteContent = byName('codegen-site-content').outputs;
+const staged = [path.posix.join('tools', byName('codegen-site-content').script)];
+assert.equal(
+	mustRun(dataKeys, staged, () => siteContent),
+	true,
+	'a regenerated input counts'
+);
+assert.equal(
+	mustRun(dataKeys, staged, () => []),
+	false,
+	'nothing else runs it'
+);
+assert.equal(
+	mustRun({ ...dataKeys, precommitSkip: 'no host tool' }, staged, () => siteContent),
+	false
+);
+assert.equal(
+	mustRun(byName('codegen-site-content'), staged, () => []),
+	true,
+	'a source root'
+);
+assert.equal(
+	mustRun(byName('codegen-site-content'), ['README.md'], () => []),
+	false
+);
+
 console.log(
 	`[OK] ${registered.size} generators registered, the pre-commit hook regenerates before formatting.`
 );

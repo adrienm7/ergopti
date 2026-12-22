@@ -15,7 +15,7 @@
  *    products.json app.former (tools/lib/products.cjs formerFolders), so the
  *    gate follows a rename with no list of its own.
  * 2. Owners Only: the TOML, its generated files, the migration modules, their
- *    tests and vectors, the handoff, the TODO item and the TODO-tests checks
+ *    tests and vectors, the TODO item and the TODO-tests checks
  *    may name the old folders; history (docs/audits) is not rewritten. Every
  *    other tracked text file is read.
  * 3. Hand Spellings Follow the Root: the shell, Python and Go helpers that
@@ -58,7 +58,6 @@ const OWNERS = new Set([
 	'apps/ergoptia/linux/tests/unit/settings/migration/test_legacy_folder_migration.lua',
 	'apps/ergoptia/windows/settings/engine/migration/legacy_folder_migration.ahk',
 	'apps/ergoptia/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration.ahk',
-	'docs/tooling/one-folder-name-handoff.md',
 	// The decision and the rename plan name the former owned runtime folder
 	// they retired (dated records, never rewritten).
 	'docs/memory/maintainer-decisions.md',
@@ -201,10 +200,12 @@ function divergentSpellings() {
 	];
 }
 
+const EVERY_NAME = /ergopti/i;
 /** Every line of a text that spells an old or a divergent folder. */
 function findings(text, rows) {
 	const out = [];
 	text.split('\n').forEach((line, index) => {
+		if (!EVERY_NAME.test(line)) return;
 		for (const row of rows) {
 			const hit = row.allowed
 				? [...line.matchAll(row.pattern)].some((match) => !row.allowed(match.groups))
@@ -216,6 +217,13 @@ function findings(text, rows) {
 }
 
 const rows = oldSpellings();
+// Every old and current name holds this word, so a line without it spells none.
+assert.ok(
+	[...FORMER, ...FORMER_XDG, data.app.linux_folder_name, data.app.folder_name].every((name) =>
+		EVERY_NAME.test(name)
+	) && rows.every((row) => EVERY_NAME.test(row.pattern.source.replace(/\[(\w)\w\]/g, '$1'))),
+	'a folder name without the common word would never be looked for'
+);
 
 // 6. Cannot pass vacuously: every spelling is caught in a planted line, and
 // the owned runtime and the new names are not.

@@ -90,9 +90,9 @@ _SMB_ExtensionBoundary() {
 		AssertEqual(MenuSectionTitle(t(Corpus["caption_key"])), Rows[2]["label"])
 		AssertTrue(Rows[2]["disabled"])
 		AssertFalse(Rows[2].Has("action"))
-		; Its title counts its entries (maintainer, 2026-12-21): the greyed
-		; « empty » row of an extension that built nothing is not one.
-		AssertEqual("Boundary fixture (0)", Rows[3]["label"])
+		; An extension that built nothing keeps its bare name: only a populated
+		; one counts its entries (maintainer, 2026-12-21).
+		AssertEqual("Boundary fixture", Rows[3]["label"])
 		AssertEqual(1, DllCall("GetMenuItemCount", "ptr", Rows[3]["submenu"].Handle, "int"))
 		AssertEqual(t("menu.extensions.empty"), _CTC_LabelAt(Rows[3]["submenu"], 0))
 		Native := Menu()
@@ -106,7 +106,7 @@ _SMB_ExtensionBoundary() {
 		AssertEqual(MenuSectionTitle(t(Corpus["published_marker_key"])), Rows[2]["label"],
 			"the actual native provider consumes its current declared heading")
 		AssertTrue(Rows[2]["disabled"])
-		AssertEqual("Boundary fixture (0)", Rows[3]["label"])
+		AssertEqual("Boundary fixture", Rows[3]["label"])
 		Definition.Delete(Corpus["section"])
 		AssertEqual(0, ReadRows().Length, "a withdrawn boundary has no native fallback")
 		Definition[Corpus["section"]] := [Map("type", "command", "id", "unowned_extension_boundary", "i18n", Corpus["caption_key"])]
@@ -116,7 +116,7 @@ _SMB_ExtensionBoundary() {
 		Rows := ReadRows()
 		AssertEqual(3, Rows.Length, "repair retains the same real source allocator")
 		AssertEqual(MenuSectionTitle(t(Corpus["caption_key"])), Rows[2]["label"])
-		AssertEqual("Boundary fixture (0)", Rows[3]["label"])
+		AssertEqual("Boundary fixture", Rows[3]["label"])
 		Assert(FileExist(Root . "\boundary-missing-builder\shortcuts\menu.ahk"), "presentation preserves the source")
 	} finally {
 		Definition[Corpus["section"]] := Frame

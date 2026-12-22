@@ -1,0 +1,11 @@
+;; A hand-made Kanata configuration.
+(defcfg process-unmapped-keys yes)
+(defsrc caps a s spc ralt tab)
+(defalias
+  cap (tap-hold 200 200 esc lctl)
+  hra (tap-hold-release 200 200 a lsft)
+  nav (tap-hold 200 200 spc (layer-while-held nav))
+  hyp (tap-hold 200 200 tab (multi lctl lsft lalt))
+)
+(deflayer base @cap @hra s @nav (macro h i) @hyp)
+(deflayer nav _ _ _ _ _ _)

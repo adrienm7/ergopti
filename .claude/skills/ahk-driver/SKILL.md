@@ -91,7 +91,7 @@ InputHook callbacks, `SetTimer` ticks and `OnMessage` handlers keep firing while
 suspended. Every one of those paths needs an explicit `A_IsSuspended` guard, or
 the driver keeps acting while the user believes it is paused.
 
-See `project-suspend-pause-invariant` in `docs/memory/windows-ahk.md`.
+See `project-suspend-pause-invariant` in `apps/ergoptia/docs/memory/windows-ahk.md`.
 
 ## Other traps
 
@@ -139,7 +139,7 @@ something to regenerate.
 ## Guard the whole class
 
 Per `project-ahk-invariant-incomplete-application` in
-`docs/memory/windows-ahk.md`, the
+`apps/ergoptia/docs/memory/windows-ahk.md`, the
 recurring failure here is not the missing guard — it is the ONE sibling site that
 was missed. When you fix one of the above, grep for every other occurrence of the
 same pattern and fix them together.

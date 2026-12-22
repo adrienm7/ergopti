@@ -27,6 +27,14 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/change-verdict.cjs'),
 	repoPaths.rel('tools.test', 'lib/host-prerequisites.cjs'),
 	repoPaths.rel('tools.test', 'lib/host-capabilities.cjs'),
+	// The Lua shards, the shared job slots, the base runs and their evidence.
+	repoPaths.rel('tools.test', 'lib/change-baseline.cjs'),
+	repoPaths.rel('tools.test', 'lib/file-naming.cjs'),
+	repoPaths.rel('tools.test', 'lib/gate-evidence.cjs'),
+	repoPaths.rel('tools.test', 'lib/job-slots.cjs'),
+	repoPaths.rel('tools.test', 'lib/lua-shards.cjs'),
+	repoPaths.rel('tools.test', 'lib/unit-durations.cjs'),
+	repoPaths.rel('tools.test', 'run-linux-lua.cjs'),
 	// The CI change impact planner owns the file-to-lane rule verify-change uses,
 	// and plans each lane's Unit scope.
 	repoPaths.rel('tools.ci', 'change-impact.cjs'),

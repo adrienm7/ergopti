@@ -7,7 +7,7 @@
 --- many pixels a toolkit draws per logical unit. A library image of the
 --- anti-sleep auto-clicker records it when a button is captured, and the
 --- matcher resizes the image by the ratio of the scale it is matched at to it
---- (docs/design/screen-vision.md).
+--- ({ergoptia.docs}/design/screen-vision.md).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Four explicit sources, in this order, the first that answers wins:

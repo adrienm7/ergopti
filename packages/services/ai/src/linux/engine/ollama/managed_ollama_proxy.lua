@@ -37,7 +37,7 @@
 ---    reason instead of launching a daemon that would fail its first pull.
 --- 5. Logs name the outcome only: never an origin URL or the proxy.
 --- 6. A plain http relay the plan selected is probed once for the registry
----    (docs/design/proxy-auth-relay.md): a proxy that demands an NTLM or
+---    ({ergoptia.docs}/design/proxy-auth-relay.md): a proxy that demands an NTLM or
 ---    Negotiate sign-in the daemon cannot give is answered by Ergopti's local
 ---    relay, proven by the probe's own sign-in; the stage then names that relay
 ---    so the daemon starts under it. A refused sign-in starts the daemon without

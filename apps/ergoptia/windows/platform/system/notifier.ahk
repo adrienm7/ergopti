@@ -72,7 +72,7 @@ _NotifierKindToFlag(Kind) {
 NotifierSend(Message, Opts, DisplayFn := 0) {
 	global _NotifierDisplaySink, NOTIFIER_MUTE_FLAG
 	; A notice whose caller names no title shows the product name of the port
-	; contract, which docs/design/studio-glossary.md keeps the same in every
+	; contract, which apps/lab/docs/studio-glossary.md keeps the same in every
 	; locale. "ErgoptiPlus" is the program file's name, never a label.
 	Title := Identifiers.App.DISPLAY_NAME
 	Level := "info"

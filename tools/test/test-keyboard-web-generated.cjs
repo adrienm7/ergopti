@@ -91,6 +91,23 @@ test('the text rules are the analyzer functions and answer as it does', async ()
 	const flat = (fn) => fn.toString().replace(/\s+/g, ' ');
 	assert.equal(flat(rules.isHotstringWordChar), flat(typing.isWordChar));
 	assert.equal(flat(rules.layoutMagicChar), flat(typing.layoutMagicChar));
-	for (const c of ['a', 'Z', '0', '_', '@', 'é', '★', '’', ' ', '\n', '-', "'", '(', '', 'ab'])
+	for (const c of [
+		'a',
+		'Z',
+		'0',
+		'_',
+		'@',
+		'é',
+		'★',
+		'’',
+		' ',
+		'\n',
+		'-',
+		"'",
+		'(',
+		'',
+		'ab',
+		...typing.QUOTE_WORD_BOUNDARIES
+	])
 		assert.equal(rules.isHotstringWordChar(c), typing.isWordChar(c), JSON.stringify(c));
 });
