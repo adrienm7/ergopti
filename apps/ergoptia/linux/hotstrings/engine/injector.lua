@@ -46,6 +46,7 @@ local OutputTransaction = require("hotstrings.engine.output_transaction")
 local ModifierBroker = require("platform.input.modifier_broker")
 local broker_for_channel = ModifierBroker.for_channel
 local NumberPolicy = require("core.text.engine.number_policy")
+local InsertionPolicy = require("hotstrings.engine.matcher.insertion_policy")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.injector"
@@ -89,6 +90,9 @@ local _erase_pacing = nil
 -- (set_inline_completion); nil until the daemon installs it, which erases
 -- the exact count.
 local _inline_completion = nil
+-- Answers the insertion rule of the focused application (set_insertion_rule);
+-- nil until the daemon installs it, which types what the layout can type.
+local _insertion_rule = nil
 
 
 -- =========================================
@@ -219,7 +223,8 @@ end
 --- @param count integer Number of Backspace strokes to send.
 local require_publication
 
---- @param paced boolean|nil True paces each stroke for a terminal (erase_paced).
+--- @param paced boolean|number|nil True paces each stroke for a terminal, a number
+---   waits that many milliseconds after each one (erase_paced).
 local function send_backspaces(tx, count, paced)
 	if count < 1 then return end
 	-- The single erase choke-point of every replacement (inject, inject_fields,
@@ -229,7 +234,8 @@ local function send_backspaces(tx, count, paced)
 	-- A terminal or TUI prompt may judge every Backspace against one stale
 	-- render: Windows (IsTerminalApp) and macOS (prepare_collected_paced) wait
 	-- [debounce] terminal_hotstring_key_delay_ms after each one (HSE-001).
-	local delay_ms = paced == true and require("core.timing.engine.timings").ms("debounce", "terminal_hotstring_key_delay_ms") or nil
+	local delay_ms = paced == true and require("core.timing.engine.timings").ms("debounce", "terminal_hotstring_key_delay_ms")
+		or type(paced) == "number" and paced or nil
 	for _ = 1, count do
 		must_emit(tx, EvdevCodes.KEY_BACKSPACE, EVDEV_VALUE_DOWN, "backspace down")
 		must_emit(tx, EvdevCodes.KEY_BACKSPACE, EVDEV_VALUE_UP, "backspace up")
@@ -243,9 +249,13 @@ end
 --- ([debounce] terminal_hotstring_key_delay_ms); any other application reads
 --- the virtual keyboard's events in order, so the pause only delayed the text.
 --- Without a pacing port (tests, tools) every erase pauses once, as before.
---- @return boolean|nil paced True for a target the erase must be paced for
----   (a failing port included), false for one it need not be, nil without a port.
-local function erase_paced()
+--- An application that loses fast keys is paced by its own insertion rule.
+--- @param rule table|nil The insertion rule of the focused application.
+--- @return boolean|number|nil paced True for a target the erase must be paced for
+---   (a failing port included), its rule's delay for an application that loses
+---   fast keys, false for one it need not be, nil without a port.
+local function erase_paced(rule)
+	if rule and rule.paced then return rule.key_delay_ms end
 	if not _erase_pacing then return nil end
 	local asked, wanted = pcall(_erase_pacing)
 	if not asked then
@@ -276,8 +286,10 @@ end
 --- @param tx table Output transaction.
 --- @param text string
 --- @param prepared table|nil Exact ordinary replacement plan retained before erasure.
+--- @param key_delay_ms integer|nil Wait after each character, for an application
+---   that loses fast keys.
 --- @return boolean True when the whole string was typed.
-local function send_text_native(tx, text, prepared)
+local function send_text_native(tx, text, prepared, key_delay_ms)
 	if not (_uinput and _uinput.is_open()) then return false end
 	if not prepared and not KeyboardLayout.is_ready() then return false end
 
@@ -333,6 +345,7 @@ local function send_text_native(tx, text, prepared)
 			for i = #step.mods, 1, -1 do
 				must_emit(tx, MODIFIER_CODES[step.mods[i]], EVDEV_VALUE_UP, "layout modifier up")
 			end
+			if key_delay_ms and key_delay_ms > 0 then sleep_ms(key_delay_ms) end
 		end
 	end)
 	if caps then
@@ -348,8 +361,9 @@ end
 --- @param text string Text to deliver.
 --- @param is_private boolean|nil True when the text must not be logged.
 --- @param prepared table|nil The prepared replacement, nil for an explicit paste.
+--- @param has_fallback boolean|nil True when the caller types the text after a refusal.
 --- @return boolean True when the paste was issued.
-local function send_text_by_clipboard(tx, text, is_private, prepared)
+local function send_text_by_clipboard(tx, text, is_private, prepared, has_fallback)
 	-- Clipboard restores its saved bytes even when admission fails. Retain the
 	-- original refusal across its protected cleanup so healthy input is not
 	-- emergency-stopped merely because a destination changed during an I/O.
@@ -385,6 +399,7 @@ local function send_text_by_clipboard(tx, text, is_private, prepared)
 		return true
 	end
 	if tx.is_failed() then error(tx.error() or "clipboard paste chord failed", 0) end
+	if has_fallback then return false end
 
 	-- Reached only when the layout cannot type it AND there is no clipboard tool.
 	-- Said loudly: the trigger has already been erased, so the user has lost text
@@ -418,8 +433,9 @@ end
 --- @param text string
 --- @param is_private boolean|nil True when `text` is PII and must not be logged.
 --- @param prepared table|nil Admitted ordinary replacement route; nil for other text phases.
+--- @param key_delay_ms integer|nil Wait after each typed character.
 --- @return boolean True when the whole payload was delivered.
-local function send_text(tx, text, is_private, prepared)
+local function send_text(tx, text, is_private, prepared, key_delay_ms)
 	if prepared and prepared.clipboard_paste then
 		if not prepared.clipboard_paste(tx.channel()) then
 			-- A wire failure during the chord already marked the transaction; this
@@ -430,7 +446,7 @@ local function send_text(tx, text, is_private, prepared)
 		return true
 	end
 	if not prepared or prepared.native then
-		if send_text_native(tx, text, prepared) then return true end
+		if send_text_native(tx, text, prepared, key_delay_ms) then return true end
 		if prepared then error("prepared native replacement is no longer available", 0) end
 	end
 
@@ -496,11 +512,12 @@ end
 --- @param text string Whole replacement payload.
 --- @param publication table|nil Retained programmable publication owner.
 --- @param owner table|nil Shared original owner for a complete field set.
+--- @param paste boolean|nil True to paste a text the layout could type.
 --- @return table prepared Exact route and original channel ownership.
-local function prepare_replacement(text, publication, owner)
+local function prepare_replacement(text, publication, owner, paste)
 	owner = owner or capture_replacement_owner()
 	local channel, open, emit, ready = owner.channel, owner.open, owner.emit, owner.ready
-	local available, paste = owner.available, owner.paste
+	local available, paste_text = owner.available, owner.paste
 	local broker, binding, output_current = owner.broker, owner.binding, owner.output_current
 	local stage_factory, paste_key, shortcut = owner.stage, owner.paste_key, owner.shortcut
 	local prepared = { channel = channel }
@@ -516,7 +533,7 @@ local function prepare_replacement(text, publication, owner)
 		if broker and (broker.output_current ~= output_current or type(binding) ~= "function" or binding(broker) ~= true) then
 			error("replacement output owner is no longer current", 0)
 		end
-		if prepared.native == false and (Clipboard.is_available ~= available or Clipboard.paste_text ~= paste) then
+		if prepared.native == false and (Clipboard.is_available ~= available or Clipboard.paste_text ~= paste_text) then
 			error("clipboard preparation is no longer current", 0)
 		end
 		if clip and (Clipboard.new_paste_stage ~= stage_factory or Clipboard.paste_keycode ~= paste_key
@@ -530,7 +547,7 @@ local function prepare_replacement(text, publication, owner)
 	if type(open) ~= "function" or open() ~= true then error("uinput channel is not open", 0) end
 	seal()
 	local offered, blocker
-	if ready() then
+	if not paste and ready() then
 		seal()
 		offered, blocker, prepared.receipt = layout_plan(text)
 		seal()
@@ -985,6 +1002,31 @@ function M.set_erase_pacing(fn)
 	return true
 end
 
+--- Installs the port answering the insertion rule of the focused application
+--- (matcher/insertion_policy.lua); nil types whatever the layout can type.
+--- @param fn function|nil fn() -> table|nil rule.
+--- @return boolean accepted
+function M.set_insertion_rule(fn)
+	if fn ~= nil and type(fn) ~= "function" then
+		Logger.error(LOG, "set_insertion_rule(): a function or nil is required, got %s.", type(fn))
+		return false
+	end
+	_insertion_rule = fn
+	return true
+end
+
+--- The insertion rule of this output. A failing port types as before it existed.
+--- @return table|nil rule
+local function insertion_rule()
+	if not _insertion_rule then return nil end
+	local asked, rule = pcall(_insertion_rule)
+	if not asked then
+		Logger.error(LOG, "The insertion rule port failed: %s; typing the text.", tostring(rule))
+		return nil
+	end
+	return rule
+end
+
 --- The Backspaces an erase of `erase` characters needs when the focused field
 --- holds `selected` characters selected after the caret. A browser's address
 --- bar completes « abc » to « abc|def.com » with the suffix selected; the first
@@ -1058,6 +1100,175 @@ local function notify_output(text, is_private, physical_input)
 	if not ok then Logger.error(LOG, "The output observer failed: %s.", private_failure(err, is_private)) end
 end
 
+-- The Left arrow, from the control-key names (one source for the code): the
+-- tone actions re-select the text they typed with Shift+Left.
+local KEY_LEFT = nil
+for code, name in pairs(EvdevCodes.CONTROL_NAME_OF) do
+	if name == "left" then KEY_LEFT = code end
+end
+if not KEY_LEFT then error("platform.input.evdev_codes names no Left arrow") end
+
+-- Defined below; inject() plays its steps when the clipboard is refused.
+local play_steps
+
+--- Presses one key of a parsed output, or one atom of a template, whose text the
+--- insertion policy handed back untouched.
+--- @param tx table Output transaction.
+--- @param key table A key token of send_input.parse_output, or a template atom.
+--- @param publication table|nil
+local function press_output_key(tx, key, publication)
+	if key.paste then
+		require_publication(publication, false)
+		if not send_text_by_clipboard(tx, key.paste, true, nil) then error(tx.error(), 0) end
+		return
+	elseif key.terminator then
+		require_publication(publication, false)
+		send_terminator(tx, key.terminator)
+		return
+	elseif key.chord then
+		for _, code in ipairs(key.chord.mods) do must_emit(tx, code, EVDEV_VALUE_DOWN, "template modifier down") end
+		must_emit(tx, key.chord.key, EVDEV_VALUE_DOWN, "template key down")
+		must_emit(tx, key.chord.key, EVDEV_VALUE_UP, "template key up")
+		for index = #key.chord.mods, 1, -1 do
+			must_emit(tx, key.chord.mods[index], EVDEV_VALUE_UP, "template modifier up")
+		end
+	else
+		local code, count = KEY_LEFT, key.left
+		if key.entry then code, count = key.entry.linux, key.count end
+		for _ = 1, count do
+			must_emit(tx, code, EVDEV_VALUE_DOWN, "output key down")
+			must_emit(tx, code, EVDEV_VALUE_UP, "output key up")
+		end
+	end
+	-- What a key does is asynchronous in most toolkits (the same reason as a
+	-- field Tab): text sent at once could land before it took effect.
+	sleep_ms(INTER_PHASE_DELAY_MS)
+end
+
+-- The modifier held with Enter to type a line break, by its policy name.
+local BREAK_MODIFIER_CODES = {
+	shift = EvdevCodes.KEY_LEFTSHIFT, alt = EvdevCodes.KEY_LEFTALT, ctrl = EvdevCodes.KEY_LEFTCTRL,
+}
+
+--- Presses the chord of one line break.
+--- @param tx table Output transaction.
+--- @param chord string A key of InsertionPolicy.BREAK_MODIFIERS.
+local function press_line_break(tx, chord)
+	local modifier = BREAK_MODIFIER_CODES[InsertionPolicy.BREAK_MODIFIERS[chord]]
+	if modifier then must_emit(tx, modifier, EVDEV_VALUE_DOWN, "line break modifier down") end
+	must_emit(tx, EvdevCodes.KEY_ENTER, EVDEV_VALUE_DOWN, "line break down")
+	must_emit(tx, EvdevCodes.KEY_ENTER, EVDEV_VALUE_UP, "line break up")
+	if modifier then must_emit(tx, modifier, EVDEV_VALUE_UP, "line break modifier up") end
+	sleep_ms(INTER_PHASE_DELAY_MS)
+end
+
+--- Plays the steps of an insertion plan as one transaction: erases the trigger,
+--- then types, pastes and presses in order. A paste the clipboard refuses is
+--- typed in its place.
+--- @param label string Diagnostic operation name.
+--- @param backspace_count integer Characters to erase before the first step.
+--- @param steps table Steps of InsertionPolicy.plan.
+--- @param rule table The insertion rule of the focused application.
+--- @param is_private boolean|nil True when the text is PII and must not be logged.
+--- @param replay_terminator string|nil Exact non-consumed carrier to type last.
+--- @param publication table|nil Retained full-phase and cached-key admission guards.
+--- @param on_payload_attempt function|nil Called before the first key of the payload.
+--- @return table result { ok, error, cleanup_ok, payload_attempted }.
+play_steps = function(label, backspace_count, steps, rule, is_private, replay_terminator, publication, on_payload_attempt)
+	-- Every text that may be typed is planned before the erase, the typed form of
+	-- a paste included; `field_of` finds the plan of a step.
+	local values, field_of = {}, {}
+	local function plan_fields(list)
+		for _, step in ipairs(list) do
+			if step.route == InsertionPolicy.PASTE then
+				plan_fields(step.typed)
+			elseif step.text then
+				values[#values + 1] = step.text
+				field_of[step] = #values
+			end
+		end
+	end
+	plan_fields(steps)
+	local owner = capture_replacement_owner()
+	retire_clipboard()
+	-- A count only: this log is kept for 14 days and the text may be a secret.
+	Logger.trace(LOG, "%s: bc=%d, %d step(s)…", label, backspace_count, #steps)
+	local checked, prepared, fields = pcall(prepare_fields, values, owner, publication)
+	if not checked then
+		Logger.error(LOG, "Cannot prepare the output of %s before erasure (content withheld).", label)
+		return { ok = false, error = private_failure(prepared, true), failed_phase = "replacement preflight", cleanup_ok = true }
+	end
+
+	local typed, payload_attempted = {}, false
+	local function play(tx, list)
+		for _, step in ipairs(list) do
+			if step.line_break then
+				press_line_break(tx, step.line_break)
+				typed[#typed + 1] = "\n"
+			elseif step.key then
+				press_output_key(tx, step.key, publication)
+			elseif step.route == InsertionPolicy.PASTE then
+				require_publication(publication, false)
+				if rule.paced then sleep_ms(rule.pre_paste_ms) end
+				if send_text_by_clipboard(tx, step.text, is_private, nil, true) then
+					typed[#typed + 1] = step.text
+				else
+					play(tx, step.typed)
+				end
+			else
+				local field = field_of[step]
+				prepared.activate(field)
+				if not send_text(tx, step.text, is_private, fields[field], rule.key_delay_ms) then error(tx.error(), 0) end
+				fields[field].delivered = true
+				typed[#typed + 1] = step.text
+			end
+		end
+	end
+	local result = run_transaction(label, function(tx)
+		if backspace_count > 0 then
+			local paced = erase_paced(rule)
+			send_backspaces(tx, backspace_count, paced)
+			erase_pause(paced)
+		end
+		require_publication(publication, false)
+		play(tx, steps)
+		if replay_terminator and replay_terminator ~= "" then
+			require_publication(publication, false)
+			send_terminator(tx, replay_terminator)
+		end
+	end, publication, prepared, function(_, phase)
+		if phase == Errors.REPLACEMENT_KEY_DOWN or phase == Errors.CLIPBOARD_PASTE_CHORD then
+			payload_attempted = true
+			if on_payload_attempt then on_payload_attempt() end
+		end
+	end, is_private)
+	result.payload_attempted = payload_attempted
+
+	if result.ok then
+		Logger.done(LOG, "%s: done (bc=%d).", label, backspace_count)
+		notify_output(table.concat(typed) .. (replay_terminator or ""), is_private)
+	end
+	return result
+end
+
+--- Plays the parts of an output that may press keys. One text alone goes through
+--- inject(), which prepares its clipboard before anything is erased.
+--- @param label string Diagnostic operation name.
+--- @param backspace_count integer
+--- @param parts table Parts of InsertionPolicy.plan.
+--- @param rule table The insertion rule of the focused application.
+--- @param is_private boolean|nil
+--- @param replay_terminator string|nil
+--- @param publication table|nil
+--- @return table result { ok, error, cleanup_ok }.
+local function play_output(label, backspace_count, parts, rule, is_private, replay_terminator, publication)
+	local steps = InsertionPolicy.plan(rule, parts)
+	if #steps == 1 and steps[1].text and _insertion_rule then
+		return M.inject(backspace_count, steps[1].text, is_private, replay_terminator, publication)
+	end
+	return play_steps(label, backspace_count, steps, rule, is_private, replay_terminator, publication)
+end
+
 --- Performs a hotstring injection: erases the trigger then types the replacement.
 ---
 --- This is the primary entry point called by the daemon on each match.
@@ -1070,6 +1281,7 @@ end
 --- @param replay_terminator string|nil Exact non-consumed carrier to type last.
 --- @param publication table|nil Retained full-phase and cached-key admission guards.
 --- @param physical_input boolean|nil A consumed physical key, only without edits or private output.
+--- @return table result { ok, error, cleanup_ok, payload_attempted }.
 function M.inject(backspace_count, replacement_text, is_private, replay_terminator, publication, on_payload_attempt, physical_input)
 	if type(backspace_count) ~= "number" or type(replacement_text) ~= "string"
 			or (replay_terminator ~= nil and type(replay_terminator) ~= "string") then
@@ -1087,6 +1299,15 @@ function M.inject(backspace_count, replacement_text, is_private, replay_terminat
 		return { ok = false, error = "invalid arguments", cleanup_ok = true }
 	end
 
+	-- A key the layout emulation types is a keystroke, never an expansion.
+	local rule = physical_input ~= true and insertion_rule() or nil
+	local steps = rule and InsertionPolicy.plan_text(rule, replacement_text) or nil
+	local pasted = steps and #steps == 1 and steps[1].route == InsertionPolicy.PASTE
+	-- A text is one step, unless it holds line breaks alone.
+	if steps and steps[1] and steps[1].line_break then
+		return play_steps("inject()", backspace_count, steps, rule, is_private, replay_terminator, publication, on_payload_attempt)
+	end
+
 	local owner = capture_replacement_owner()
 	-- One TRACE per replacement, private or not; its DONE is "inject(): done".
 	local trace_format, trace_text = "inject(): bc=%d text='%s'…", replacement_text
@@ -1095,13 +1316,22 @@ function M.inject(backspace_count, replacement_text, is_private, replay_terminat
 	end
 	Logger.trace(LOG, trace_format, backspace_count, trace_text)
 	retire_clipboard()
-	local checked, prepared = pcall(prepare_replacement, replacement_text, publication, owner)
+	local text = pasted and steps[1].text or replacement_text
+	local checked, prepared = pcall(prepare_replacement, text, publication, owner, pasted)
+	local ready, preparation_error = true, nil
+	if checked then ready, preparation_error = pcall(prepared.prepare_clipboard) end
+	if pasted and not (checked and ready) and (checked and preparation_error or prepared) ~= Errors.PROGRAMMABLE_PUBLICATION_STALE then
+		-- Nothing is erased yet: another family borrows the clipboard, or it holds
+		-- what could not be put back. Typed, its line breaks still never send.
+		if checked then prepared.close_clipboard() end
+		Logger.debug(LOG, "The clipboard cannot be borrowed; typing the replacement instead.")
+		return play_steps("inject()", backspace_count, steps[1].typed, rule, is_private, replay_terminator, publication, on_payload_attempt)
+	end
 	if not checked then
 		if is_private then Logger.error(LOG, "Cannot prepare a private replacement before erasure (content withheld).")
 		else Logger.error(LOG, "Cannot deliver '%s' before erasing its trigger: %s.", replacement_text, tostring(prepared)) end
 		return { ok = false, error = private_failure(prepared, is_private), failed_phase = "replacement preflight", cleanup_ok = true }
 	end
-	local ready, preparation_error = pcall(prepared.prepare_clipboard)
 	if not ready then
 		prepared.close_clipboard()
 		return { ok = false, error = private_failure(preparation_error, is_private),
@@ -1112,15 +1342,17 @@ function M.inject(backspace_count, replacement_text, is_private, replay_terminat
 	local ran, result = pcall(run_transaction, "inject()", function(tx)
 		-- Phase 1: erase the trigger (and terminator if consumed).
 		if backspace_count > 0 then
-			local paced = erase_paced()
+			local paced = erase_paced(rule)
 			send_backspaces(tx, backspace_count, paced)
 			-- A terminal processes the deletions before the text arrives.
 			erase_pause(paced)
+			-- Some fields paste before they have finished deleting.
+			if pasted and rule.paced then sleep_ms(rule.pre_paste_ms) end
 		end
 
 		require_publication(publication, false)
 		-- Phase 2: type the replacement.
-		if not send_text(tx, replacement_text, is_private, prepared) then error(tx.error(), 0) end
+		if not send_text(tx, text, is_private, prepared, rule and rule.key_delay_ms) then error(tx.error(), 0) end
 		-- The terminator owns its own plan. The replacement's completed receipt
 		-- no longer fences that later phase; channel/publication seals still do.
 		prepared.delivered = true
@@ -1288,64 +1520,10 @@ function M.inject_tokens(backspace_count, tokens, is_private, replay_terminator,
 			type(backspace_count), type(tokens))
 		return { ok = false, error = "invalid arguments", cleanup_ok = true }
 	end
-	local values = {}
-	for _, token in ipairs(tokens) do
-		if token.kind == "text" then values[#values + 1] = token.value end
-	end
-	local owner = capture_replacement_owner()
-	retire_clipboard()
-	-- A count only: this log is kept for 14 days and the text may be a secret.
-	Logger.trace(LOG, "inject_tokens(): bc=%d, %d token(s)…", backspace_count, #tokens)
-	local checked, prepared, fields = pcall(prepare_fields, values, owner, publication)
-	if not checked then
-		Logger.error(LOG, "Cannot prepare a replacement with keys before erasure (content withheld).")
-		return { ok = false, error = private_failure(prepared, is_private), failed_phase = "replacement preflight", cleanup_ok = true }
-	end
-
-	local result = run_transaction("inject_tokens()", function(tx)
-		if backspace_count > 0 then
-			local paced = erase_paced()
-			send_backspaces(tx, backspace_count, paced)
-			erase_pause(paced)
-		end
-		require_publication(publication, false)
-		local field = 0
-		for _, token in ipairs(tokens) do
-			if token.kind == "text" then
-				field = field + 1
-				prepared.activate(field)
-				if not send_text(tx, token.value, is_private, fields[field]) then error(tx.error(), 0) end
-				fields[field].delivered = true
-			else
-				for _ = 1, token.count do
-					must_emit(tx, token.entry.linux, EVDEV_VALUE_DOWN, "output key down")
-					must_emit(tx, token.entry.linux, EVDEV_VALUE_UP, "output key up")
-				end
-				-- What the key does is asynchronous in most toolkits (the same reason
-				-- as a field Tab): text sent at once could land before the caret moved.
-				sleep_ms(INTER_PHASE_DELAY_MS)
-			end
-		end
-		if replay_terminator and replay_terminator ~= "" then
-			require_publication(publication, false)
-			send_terminator(tx, replay_terminator)
-		end
-	end, publication, prepared, nil, is_private)
-
-	if result.ok then
-		Logger.done(LOG, "inject_tokens(): done (bc=%d).", backspace_count)
-		notify_output(table.concat(values) .. (replay_terminator or ""), is_private)
-	end
-	return result
+	local rule = insertion_rule() or InsertionPolicy.PLAIN_RULE
+	return play_output("inject_tokens()", backspace_count, InsertionPolicy.parts(tokens), rule, is_private,
+		replay_terminator, publication)
 end
-
--- The Left arrow, from the control-key names (one source for the code): the
--- tone actions re-select the text they typed with Shift+Left.
-local KEY_LEFT = nil
-for code, name in pairs(EvdevCodes.CONTROL_NAME_OF) do
-	if name == "left" then KEY_LEFT = code end
-end
-if not KEY_LEFT then error("platform.input.evdev_codes names no Left arrow") end
 
 -- Code point ranges that extend the character before them instead of starting
 -- a new one: combining marks, variation selectors, emoji skin tones and tag
@@ -1444,64 +1622,20 @@ function M.inject_template(backspace_count, atoms, publication)
 			type(backspace_count), type(atoms))
 		return { ok = false, error = "invalid arguments", cleanup_ok = true }
 	end
-	local values = {}
-	for _, atom in ipairs(atoms) do
-		if atom.text then values[#values + 1] = atom.text end
-	end
-	local owner = capture_replacement_owner()
-	retire_clipboard()
-	Logger.trace(LOG, "inject_template(): bc=%d, %d atom(s)…", backspace_count, #atoms)
-	local checked, prepared, fields = pcall(prepare_fields, values, owner, publication)
-	if not checked then
-		Logger.error(LOG, "Cannot prepare a template output before erasure (content withheld).")
-		return { ok = false, error = private_failure(prepared, true), failed_phase = "replacement preflight", cleanup_ok = true }
-	end
-
-	local result = run_transaction("inject_template()", function(tx)
-		if backspace_count > 0 then
-			local paced = erase_paced()
-			send_backspaces(tx, backspace_count, paced)
-			erase_pause(paced)
+	local parts, terminator = {}, nil
+	for index, atom in ipairs(atoms) do
+		if atom.text then
+			parts[#parts + 1] = { text = atom.text }
+		elseif atom.line_break then
+			parts[#parts + 1] = { line_break = true }
+		elseif atom.terminator and index == #atoms then
+			terminator = atom.terminator
+		else
+			parts[#parts + 1] = { key = atom }
 		end
-		require_publication(publication, false)
-		local field = 0
-		for _, atom in ipairs(atoms) do
-			if atom.text then
-				field = field + 1
-				prepared.activate(field)
-				if not send_text(tx, atom.text, true, fields[field]) then error(tx.error(), 0) end
-				fields[field].delivered = true
-			elseif atom.paste then
-				require_publication(publication, false)
-				if not send_text_by_clipboard(tx, atom.paste, true, nil) then error(tx.error(), 0) end
-			elseif atom.chord then
-				for _, code in ipairs(atom.chord.mods) do must_emit(tx, code, EVDEV_VALUE_DOWN, "template modifier down") end
-				must_emit(tx, atom.chord.key, EVDEV_VALUE_DOWN, "template key down")
-				must_emit(tx, atom.chord.key, EVDEV_VALUE_UP, "template key up")
-				for index = #atom.chord.mods, 1, -1 do
-					must_emit(tx, atom.chord.mods[index], EVDEV_VALUE_UP, "template modifier up")
-				end
-				-- What a shortcut does is asynchronous in most toolkits: the next
-				-- atom could otherwise land before it took effect.
-				sleep_ms(INTER_PHASE_DELAY_MS)
-			elseif atom.left then
-				for _ = 1, atom.left do
-					must_emit(tx, KEY_LEFT, EVDEV_VALUE_DOWN, "template cursor left down")
-					must_emit(tx, KEY_LEFT, EVDEV_VALUE_UP, "template cursor left up")
-				end
-				sleep_ms(INTER_PHASE_DELAY_MS)
-			elseif atom.terminator then
-				require_publication(publication, false)
-				send_terminator(tx, atom.terminator)
-			end
-		end
-	end, publication, prepared, nil, true)
-
-	if result.ok then
-		Logger.done(LOG, "inject_template(): done (bc=%d).", backspace_count)
-		notify_output(table.concat(values), true)
 	end
-	return result
+	local rule = insertion_rule() or InsertionPolicy.PLAIN_RULE
+	return play_output("inject_template()", backspace_count, parts, rule, true, terminator, publication)
 end
 
 return M

@@ -62,6 +62,7 @@ local Engine = require("hotstrings.engine.engine")
 local Monotonic = require("core.logger.engine.monotonic")
 local BackspaceRestore = require("hotstrings.engine.backspace_restore")
 local Reminder = require("hotstrings.engine.matcher.reminder")
+local InsertionPolicy = require("hotstrings.engine.matcher.insertion_policy")
 local ConfigKeys = require("settings.engine.keys")
 local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 
@@ -95,22 +96,6 @@ local ARROWS = { up = true, down = true, left = true, right = true }
 -- daemon's focus boundary. None of them is governed by an option.
 local UNGOVERNED_CHORDS = { backspace = true, delete = true, home = true, ["end"] = true,
 	pageup = true, pagedown = true, insert = true, tab = true }
-
--- Terminal emulators, by the last dot-separated part of their lowercase
--- application id or WM_CLASS ("org.gnome.Terminal" -> "terminal"). Their line
--- editor submits on Enter and ignores a Backspace at the start of the prompt.
-local TERMINAL_APPS = {
-	terminal = true, ["gnome-terminal"] = true, ["gnome-terminal-server"] = true,
-	["gnome-terminal-"] = true, -- Linux /proc/<pid>/comm truncates at 15 bytes.
-	console = true, kgx = true, ptyxis = true, konsole = true, yakuake = true,
-	kitty = true, alacritty = true, foot = true, footclient = true, wezterm = true,
-	["wezterm-gui"] = true, ghostty = true, tilix = true, terminator = true,
-	["xfce4-terminal"] = true, ["mate-terminal"] = true, lxterminal = true,
-	qterminal = true, xterm = true, uxterm = true, urxvt = true, rxvt = true,
-	st = true, ["st-256color"] = true, sakura = true, terminology = true,
-	guake = true, tilda = true, blackbox = true, contour = true, tabby = true,
-	hyper = true, warp = true, ["deepin-terminal"] = true, ["cool-retro-term"] = true,
-}
 
 -- Browsers, whose Ctrl+L selects the whole address of the address bar.
 local BROWSER_APPS = {
@@ -568,11 +553,12 @@ local function app_key(app_id)
 	return app_id:lower():match("([^%.]+)$")
 end
 
---- Whether the focused application is a terminal emulator.
+--- Whether the focused application is a terminal emulator, whose line editor
+--- submits on Enter and ignores a Backspace at the start of the prompt.
 --- @param app_id string|nil Focused application id or WM_CLASS.
 --- @return boolean
 function M.is_terminal_app(app_id)
-	return TERMINAL_APPS[app_key(app_id)] == true
+	return InsertionPolicy.shipped("linux").rule(app_id).id == "terminal"
 end
 
 --- Whether the focused application is a known browser, whose address bar

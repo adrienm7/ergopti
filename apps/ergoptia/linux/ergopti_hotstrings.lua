@@ -1352,6 +1352,10 @@ local function main()
 	injector.set_erase_pacing(function()
 		return _cached_app_id == nil or WordReset.is_terminal_app(_cached_app_id)
 	end)
+	-- Typed, paced or pasted, per application and per text (insertion_policy.lua).
+	injector.set_insertion_rule(function()
+		return require("hotstrings.engine.matcher.insertion_policy").shipped("linux").rule(_cached_app_id)
+	end)
 	-- A browser's address bar selects its inline completion after the caret;
 	-- the focus worker counts it (offsets, never text) only when a replacement
 	-- fires in a known browser, so no other application pays the read.

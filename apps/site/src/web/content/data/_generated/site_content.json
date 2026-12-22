@@ -42325,10 +42325,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 899,
+			"js_checks": 900,
 			"windows_ahk_files": 2072,
-			"macos_lua_files": 2442,
-			"linux_lua_files": 1086,
+			"macos_lua_files": 2443,
+			"linux_lua_files": 1088,
 			"shared_lua_files": 2
 		}
 	},
