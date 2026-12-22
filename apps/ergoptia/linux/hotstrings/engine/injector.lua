@@ -328,13 +328,15 @@ local function send_text_native(tx, text, prepared, key_delay_ms)
 	-- on Ergopti, whose type maps Lock to its own level, other keys change too.
 	-- So the lock is released for the replacement and restored after it —
 	-- restored even when an emit fails, or the user is left with CapsLock off.
+	-- The one full admission of a typed text, before its first key of any kind:
+	-- the callers ask for none of their own right before this.
+	require_publication(tx.publication, false)
 	local caps = XkbCapture.caps_locked()
 	if caps then
 		press(EvdevCodes.KEY_CAPSLOCK, "capslock release down")
 		must_emit(tx, EvdevCodes.KEY_CAPSLOCK, EVDEV_VALUE_UP, "capslock release up")
 	end
 	local ok_typed, typed_err = pcall(function()
-		require_publication(tx.publication, false)
 		for _, step in ipairs(plan) do
 			for _, mod in ipairs(step.mods) do
 				press(MODIFIER_CODES[mod], "layout modifier down")
@@ -1314,8 +1316,9 @@ function M.inject(backspace_count, replacement_text, is_private, replay_terminat
 			if pasted and rule.paced then sleep_ms(rule.pre_paste_ms) end
 		end
 
-		require_publication(publication, false)
-		-- Phase 2: type the replacement.
+		-- Phase 2: type the replacement. Only a prepared paste is admitted here:
+		-- typing and the late clipboard route each ask as they start.
+		if prepared.clipboard_paste then require_publication(publication, false) end
 		if not send_text(tx, text, is_private, prepared, rule and rule.key_delay_ms) then error(tx.error(), 0) end
 		-- The terminator owns its own plan. The replacement's completed receipt
 		-- no longer fences that later phase; channel/publication seals still do.
