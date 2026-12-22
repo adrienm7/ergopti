@@ -108,8 +108,9 @@ const luaCount = Number(
 		[])[1]
 );
 const ahkCount = Number(
-	(read(windows('tests/meta/corpus/test_corpus_tap_dance.ahk')).match(/_CTD_CASE_COUNT := (\d+)/) ||
-		[])[1]
+	(read(windows('tests/unit/keyboard/engine/tap_hold/test_tap_dance_corpus.ahk')).match(
+		/_CTD_CASE_COUNT := (\d+)/
+	) || [])[1]
 );
 if (luaCount !== cases || ahkCount !== cases)
 	errors.push(

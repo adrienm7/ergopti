@@ -17,11 +17,6 @@
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\utils.ahk
 #Include %A_LineFile%\..\..\engine\sequences\runtime.ahk
 
-; The longest text a page may send for a group name or an application, and the
-; most applications one scope lists (editor.lua TEXT_MAX_BYTES, APPS_MAX).
-global SEQUENCE_EDITOR_TEXT_MAX := 200
-global SEQUENCE_EDITOR_APPS_MAX := 50
-
 ; The settings the page edits: leaf -> dotted key.
 _SequenceEditorSettings() {
 	static Settings := Map(
@@ -48,8 +43,7 @@ _SequenceEditorSettingFits(Leaf, Value) {
 
 ; Whether a page text can be stored: one short line.
 _SequenceEditorIsText(Value) {
-	global SEQUENCE_EDITOR_TEXT_MAX
-	return (Value is String) && Value != "" && StrLen(Value) <= SEQUENCE_EDITOR_TEXT_MAX && !RegExMatch(Value, "[[:cntrl:]]")
+	return (Value is String) && Value != "" && StrLen(Value) <= ShortcutSequencesData().EditorTextMax && !RegExMatch(Value, "[[:cntrl:]]")
 }
 
 /**
@@ -117,7 +111,6 @@ class ShortcutSequencesEditorSession {
 	; The bindings the page lists: the user's rows, switched-off ones included,
 	; then the shipped triggers left as they are.
 	ReadBindings(Cache) {
-		global SHORTCUT_SEQUENCES_NO_ACTION
 		Raw := this.Section(Cache, ConfigKey.SHORTCUTS_SEQUENCES)
 		Shipped := Map()
 		for Row in this.Ports["rows"].Call()
@@ -128,7 +121,7 @@ class ShortcutSequencesEditorSession {
 			Action := Binding["action"]
 			Scope := Binding.Get("scope", "all")
 			List.Push(Map("trigger", Binding["trigger"], "action", Action,
-				"label", Action != SHORTCUT_SEQUENCES_NO_ACTION && Action != "" ? this.Ports["label"].Call(Action) : "",
+				"label", Action != ShortcutSequencesData().NoAction && Action != "" ? this.Ports["label"].Call(Action) : "",
 				"swallow", Binding.Get("swallow", false) == true, "scope", Scope == "" ? "all" : Scope,
 				"apps", Binding.Get("apps", []), "shipped", Shipped.Has(Binding["trigger"]), "changed", Changed))
 		}
@@ -136,7 +129,7 @@ class ShortcutSequencesEditorSession {
 			Add(Binding, true)
 		for Trigger, _ in Raw {
 			if !Listed.Has(Trigger)
-				Add(Map("trigger", Trigger, "action", SHORTCUT_SEQUENCES_NO_ACTION), true)
+				Add(Map("trigger", Trigger, "action", ShortcutSequencesData().NoAction), true)
 		}
 		for Row in this.Ports["rows"].Call() {
 			if !Listed.Has(Row["id"])
@@ -180,14 +173,13 @@ class ShortcutSequencesEditorSession {
 
 	; Why the driver would refuse a trigger beside the user's own bindings, or "".
 	RefusalOf(Trigger) {
-		global SHORTCUT_SEQUENCES_NO_ACTION
 		if ShortcutSequenceTooManyTaps(Trigger)
 			return "too_many_taps"
 		if ShortcutSequenceParse(Trigger).Has("refusal")
 			return "invalid"
 		List := []
 		for Binding in this.Bindings {
-			if Binding["changed"] && Binding["trigger"] != Trigger && Binding["action"] != SHORTCUT_SEQUENCES_NO_ACTION
+			if Binding["changed"] && Binding["trigger"] != Trigger && Binding["action"] != ShortcutSequencesData().NoAction
 				List.Push(Map("trigger", Binding["trigger"], "action", Binding["action"],
 					"scope", Binding["scope"], "apps", Binding["apps"]))
 		}
@@ -223,17 +215,16 @@ class ShortcutSequencesEditorSession {
 
 	; Opens the action picker for a trigger, then binds what it returns.
 	OnAssign(Message) {
-		global SHORTCUT_SEQUENCES_NO_ACTION
 		Trigger := Message.Get("trigger", "")
 		if !(Trigger is String)
 			return ""
 		Existing := this.BindingOf(Trigger)
-		if Existing == "" || Existing["action"] == SHORTCUT_SEQUENCES_NO_ACTION {
+		if Existing == "" || Existing["action"] == ShortcutSequencesData().NoAction {
 			if this.RefusalOf(Trigger) != ""
 				return this.State("refused")
 		} else if ShortcutSequenceParse(Trigger).Has("refusal")
 			return ""
-		Current := Existing == "" ? SHORTCUT_SEQUENCES_NO_ACTION : Existing["action"]
+		Current := Existing == "" ? ShortcutSequencesData().NoAction : Existing["action"]
 		if this.CallPort("pick", Trigger, Current, (Action) => this.OnPicked(Trigger, Action)) != true
 			return this.State("picker_refused")
 		return ""
@@ -241,14 +232,13 @@ class ShortcutSequencesEditorSession {
 
 	; « None » in the picker unbinds: a row of the user's own goes away.
 	OnPicked(Trigger, Action) {
-		global SHORTCUT_SEQUENCES_NO_ACTION
 		if this.Closed || !(Action is String) || Action == ""
 			return false
 		Now := this.BindingOf(Trigger)
-		if Action == SHORTCUT_SEQUENCES_NO_ACTION && !(Now != "" && Now["shipped"])
+		if Action == ShortcutSequencesData().NoAction && !(Now != "" && Now["shipped"])
 			Row := { Section: ConfigKey.SHORTCUTS_SEQUENCES, Key: Trigger, Delete: 1 }
 		else
-			Row := this.BindingRow(Trigger, Action == SHORTCUT_SEQUENCES_NO_ACTION ? Action
+			Row := this.BindingRow(Trigger, Action == ShortcutSequencesData().NoAction ? Action
 				: ShortcutSequenceBindingValue(Action, Now == "" ? Map() : Now))
 		State := this.Commit([Row])
 		this.Ports["push"].Call(State)
@@ -257,12 +247,11 @@ class ShortcutSequencesEditorSession {
 
 	; Unbinds a trigger, or switches a shipped one off.
 	OnRemove(Message) {
-		global SHORTCUT_SEQUENCES_NO_ACTION
 		Binding := this.BindingOf(Message.Get("trigger", ""))
 		if Binding == ""
 			return ""
 		return this.Commit([Binding["shipped"]
-			? { Section: ConfigKey.SHORTCUTS_SEQUENCES, Key: Binding["trigger"], Value: SHORTCUT_SEQUENCES_NO_ACTION }
+			? { Section: ConfigKey.SHORTCUTS_SEQUENCES, Key: Binding["trigger"], Value: ShortcutSequencesData().NoAction }
 			: { Section: ConfigKey.SHORTCUTS_SEQUENCES, Key: Binding["trigger"], Delete: 1 }])
 	}
 
@@ -276,11 +265,10 @@ class ShortcutSequencesEditorSession {
 
 	; Changes what a binding does with its first presses and where it works.
 	OnOptions(Message) {
-		global SHORTCUT_SEQUENCES_NO_ACTION, SEQUENCE_EDITOR_APPS_MAX
 		Binding := this.BindingOf(Message.Get("trigger", ""))
 		Swallow := Message.Get("swallow", ""), Scope := Message.Get("scope", ""), Apps := Message.Get("apps", "")
-		if Binding == "" || Binding["action"] == SHORTCUT_SEQUENCES_NO_ACTION || !(Swallow is Integer)
-			|| !(Apps is Array) || Apps.Length > SEQUENCE_EDITOR_APPS_MAX
+		if Binding == "" || Binding["action"] == ShortcutSequencesData().NoAction || !(Swallow is Integer)
+			|| !(Apps is Array) || Apps.Length > ShortcutSequencesData().EditorAppsMax
 			|| !(Scope is String) || !_SeqListHas(ShortcutSequencesData().ScopeModes, Scope)
 			return ""
 		for App in Apps {

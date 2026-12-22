@@ -15,7 +15,7 @@ local COMMAND = require("settings.engine.keys").COMMAND
 
 local M = {}
 local LOG = "menu.tap_holds"
-local NONE = "none"
+local NONE = require("tap_hold.engine.tap_dance_fields").NO_ACTION
 
 --- The action of one slot, "none" when it is empty or cannot be read.
 local function slot_of(karabiner, key_id, field)

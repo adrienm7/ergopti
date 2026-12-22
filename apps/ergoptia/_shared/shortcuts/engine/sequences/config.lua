@@ -31,7 +31,7 @@ local M = {}
 local KEY, LEAF = Keys.KEY, Keys.LEAF
 
 -- The action of a trigger that is switched off, as in every binding table.
-M.NO_ACTION = "none"
+M.NO_ACTION = require("shortcuts.engine.sequences.sequences_data").no_action
 
 --- The parameter-store identity of a sequence binding (keyboard__<slot> twin).
 --- @param trigger string

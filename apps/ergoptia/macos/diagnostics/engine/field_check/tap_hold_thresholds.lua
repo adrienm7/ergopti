@@ -24,13 +24,12 @@
 
 local Report = require("diagnostics.engine.field_check.report")
 local TapDanceRules = require("keyboard.engine.runtime.tap_dance_rules")
+local Names = require("keyboard.engine.runtime.karabiner_names")
 
 local M = {}
 
 local PASS, FAIL, INFO, SKIP = Report.STATE_PASS, Report.STATE_FAIL, Report.STATE_INFO, Report.STATE_SKIP
 
-local TAP_PARAMETER = "basic.to_if_alone_timeout_milliseconds"
-local HELD_PARAMETER = "basic.to_if_held_down_threshold_milliseconds"
 
 --- Compares the managed tap manipulators of a decoded configuration with the
 --- expected delays.
@@ -55,8 +54,8 @@ function M.compare(config, expected, tag)
 					if key and type(manipulator.to_if_alone) == "table" then
 						result.checked = result.checked + 1
 						local parameters = type(manipulator.parameters) == "table" and manipulator.parameters or {}
-						local actual = parameters[TAP_PARAMETER]
-						local held = parameters[HELD_PARAMETER]
+						local actual = parameters[Names.alone_timeout]
+						local held = parameters[Names.held_threshold]
 						local wanted = key.ms
 						if TapDanceRules.is_later_press(manipulator) then
 							wanted = assert(key.term_ms, "the key's own delay is required for a tap dance")

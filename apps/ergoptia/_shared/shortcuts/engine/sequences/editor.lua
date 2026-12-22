@@ -45,10 +45,9 @@ local SETTINGS = {
 	[LEAF.UNKNOWN_CONTINUATION] = KEY.SHORTCUTS_SEQUENCE_SETTINGS_UNKNOWN_CONTINUATION,
 	[LEAF.SHOW_HINTS] = KEY.SHORTCUTS_SEQUENCE_SETTINGS_SHOW_HINTS,
 }
--- The longest text a page may send for a group name or an application, in bytes.
-M.TEXT_MAX_BYTES = 200
--- The most applications one scope lists.
-M.APPS_MAX = 50
+-- What a page may send: the longest group or application name, in bytes, and
+-- the most applications one scope lists.
+local LIMITS = require("shortcuts.engine.sequences.sequences_data").editor
 
 local REQUIRED_PORTS = { "read", "write", "pick", "label", "slots", "claimed", "manifest_default", "manifest_rows",
 	"presets", "suspend", "push" }
@@ -61,7 +60,7 @@ local _serial = 0
 
 --- Whether a page text can be stored: one short line.
 local function is_text(value)
-	return type(value) == "string" and value ~= "" and #value <= M.TEXT_MAX_BYTES and not value:find("[%c]")
+	return type(value) == "string" and value ~= "" and #value <= LIMITS.text_max and not value:find("[%c]")
 end
 
 --- Whether a value is admitted for a setting, by its declaration; the leader and
@@ -289,7 +288,7 @@ end
 function HANDLERS.options(self, message)
 	local binding = binding_of(self, message.trigger)
 	if binding == nil or binding.action == Config.NO_ACTION or type(message.swallow) ~= "boolean"
-		or type(message.apps) ~= "table" or #message.apps > M.APPS_MAX then return nil end
+		or type(message.apps) ~= "table" or #message.apps > LIMITS.apps_max then return nil end
 	local known = false
 	for _, mode in ipairs(Grammar.data.scope_modes) do known = known or mode == message.scope end
 	if not known then return nil end

@@ -47,9 +47,6 @@ global SHORTCUT_SEQUENCES_KEY_OF_NAME := Map("space", "space", "enter", "enter",
 ; =====================================
 ; =====================================
 
-; The action of a trigger that is switched off, as in every binding table.
-global SHORTCUT_SEQUENCES_NO_ACTION := "none"
-
 /**
  * Reads the bindings: the user's own, then the triggers the manifest binds out
  * of the box and the user's table does not name, so a conflict refuses the
@@ -59,7 +56,6 @@ global SHORTCUT_SEQUENCES_NO_ACTION := "none"
  * @returns {Array} Maps { trigger, action, swallow?, scope?, apps?, shipped? }.
  */
 ShortcutSequencesReadBindings(Cache, Rows := 0) {
-	global SHORTCUT_SEQUENCES_NO_ACTION
 	if !(Rows is Array)
 		Rows := ManifestFeaturesForSection(ConfigKey.SHORTCUTS_SEQUENCES)
 	Raw := (Cache is Map) ? Cache.Get(ConfigKey.SHORTCUTS_SEQUENCES, "") : ""
@@ -78,11 +74,11 @@ ShortcutSequencesReadBindings(Cache, Rows := 0) {
 		} else {
 			Binding := Map("trigger", Trigger, "action", Value is String ? Value : "")
 		}
-		if Binding["action"] != SHORTCUT_SEQUENCES_NO_ACTION
+		if Binding["action"] != ShortcutSequencesData().NoAction
 			Bindings.Push(Binding)
 	}
 	for Row in Rows {
-		if !Raw.Has(Row["id"]) && Row["default"] != SHORTCUT_SEQUENCES_NO_ACTION
+		if !Raw.Has(Row["id"]) && Row["default"] != ShortcutSequencesData().NoAction
 			Bindings.Push(Map("trigger", Row["id"], "action", Row["default"], "shipped", true))
 	}
 	return Bindings

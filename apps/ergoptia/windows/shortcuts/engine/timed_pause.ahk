@@ -13,10 +13,13 @@
 ; through TimedPause_Changed.
 ; ==============================================================================
 
-; The bounds of a timed pause, in minutes: the palette's (search.js
-; PAUSE_MAX_MINUTES), pinned by the palette limits single-source test.
-global TIMED_PAUSE_MIN_MINUTES := 1
-global TIMED_PAUSE_MAX_MINUTES := 1440
+/**
+ * Whether a timed pause may last this long: the bounds are the registry's.
+ * @param {Any} Minutes
+ * @returns {Boolean}
+ */
+TimedPause_Admits(Minutes) => (Minutes is Integer) && Minutes >= TimingsGet("ui", "timed_pause_min_minutes")
+	&& Minutes <= TimingsGet("ui", "timed_pause_max_minutes")
 
 ; The running timer (a BoundFunc, or 0), and whether the suspension in force is
 ; the one it ends (false until the suspension it asked for has settled).
@@ -34,7 +37,7 @@ global _TimedPauseMinutes := 0
  */
 TimedPause_Start(Minutes, ToggleFn := 0, SuspendedFn := 0, ScheduleFn := 0) {
 	global _TimedPauseTimer, _TimedPauseOwned, _TimedPauseMinutes
-	if !(Minutes is Integer) || Minutes < TIMED_PAUSE_MIN_MINUTES || Minutes > TIMED_PAUSE_MAX_MINUTES {
+	if !TimedPause_Admits(Minutes) {
 		LoggerWarn("TimedPause", "The timed pause of {1} min was refused.", String(Minutes))
 		return false
 	}

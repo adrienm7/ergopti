@@ -31,6 +31,7 @@
 
 local M = {}
 
+local Names = require("keyboard.engine.runtime.karabiner_names")
 local deep_copy = require("core.text.engine.table_util").deep_copy_with_keys
 
 -- What the pending variable says of the press being counted: no tap (yet), a tap
@@ -38,15 +39,11 @@ local deep_copy = require("core.text.engine.table_util").deep_copy_with_keys
 local SETTLED, PENDING, RAN = 0, 1, 2
 
 -- The Karabiner clock, refreshed before each expression is read.
-local NOW = "system.now.milliseconds"
+local NOW = Names.clock
 
 -- How many terms after its key-down a press's timer ends the dance: the longest
 -- press that is still a tap, then the longest gap.
 local TERMS_PER_PRESS = 2
-
-local DELAY_PARAMETER = "basic.to_delayed_action_delay_milliseconds"
-local HELD_PARAMETER  = "basic.to_if_held_down_threshold_milliseconds"
-local ALONE_PARAMETER = "basic.to_if_alone_timeout_milliseconds"
 
 
 
@@ -181,13 +178,13 @@ local function set_timer(manipulator, press)
 	if spec.holds_at_term then
 		manipulator.to_if_held_down = append(gated(press.earlier, { counting }), deep_copy(press.forget),
 			manipulator.to_if_held_down)
-		manipulator.parameters[HELD_PARAMETER] = spec.term_ms
+		manipulator.parameters[Names.held_threshold] = spec.term_ms
 	end
 	-- The last press ends at the term: past it the press is its hold. A typing
 	-- key takes that hold on its other timer, set to the same instant, so this
 	-- one runs later and finds the press settled.
 	manipulator.to_delayed_action = { to_if_invoked = deep_copy(ending), to_if_canceled = ending }
-	manipulator.parameters[DELAY_PARAMETER] = (spec.waits or spec.holds_at_term) and M.wait_ms(spec.term_ms) or spec.term_ms
+	manipulator.parameters[Names.delayed_action] = (spec.waits or spec.holds_at_term) and M.wait_ms(spec.term_ms) or spec.term_ms
 end
 
 --- Rewrites one ordinary tap-hold manipulator into the press `spec.count` of a
@@ -256,7 +253,7 @@ end
 --- @param ms number Whole milliseconds.
 function M.set_tap_timeout(manipulator, ms)
 	manipulator.parameters = manipulator.parameters or {}
-	manipulator.parameters[ALONE_PARAMETER] = ms
+	manipulator.parameters[Names.alone_timeout] = ms
 end
 
 return M

@@ -20,6 +20,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+const toml = require('smol-toml');
+
 const repoPaths = require('../lib/repo-paths.cjs');
 const ROOTS = {
 	_shared: repoPaths.abs('ergoptia.shared'),
@@ -45,6 +47,8 @@ function value(relative, pattern) {
 	return match[1];
 }
 
+// Windows reads its limits from the registry; the page cannot, so both are compared.
+const registry = toml.parse(read('_shared/core/timing/data/constants.toml')).ui;
 const session = '_shared/hotstrings/engine/catalogue/palette_session.lua';
 const catalogue = '_shared/hotstrings/engine/catalogue/palette_catalogue.lua';
 const timed = '_shared/shortcuts/engine/timed_pause.lua';
@@ -56,27 +60,28 @@ assert.equal(
 	page.history,
 	'Lua session history'
 );
+assert.equal(registry.hotstring_palette_history_entries, page.history, 'registry history');
+value(ahkPalette, /TimingsGet\("ui", "(hotstring_palette_history_entries)"\)/);
 assert.equal(
-	Number(value(ahkPalette, /^global HSP_HISTORY_LIMIT := (\d+)$/m)),
-	page.history,
-	'Windows history'
+	Number(value(session, /^M\.HISTORY_ENTRY_MAX_BYTES = (\d+)$/m)),
+	registry.hotstring_palette_search_characters,
+	'the longest past search'
 );
+value(ahkPalette, /TimingsGet\("ui", "(hotstring_palette_search_characters)"\)/);
 assert.equal(
 	Number(value(session, /^M\.PAUSE_MAX_MINUTES = (\d+)$/m)),
 	page.pause,
 	'Lua session pause'
 );
 assert.equal(Number(value(timed, /^M\.MAX_MINUTES = (\d+)$/m)), page.pause, 'Lua timed pause');
-assert.equal(
-	Number(value(ahkTimed, /^global TIMED_PAUSE_MAX_MINUTES := (\d+)$/m)),
-	page.pause,
-	'Windows pause'
-);
+assert.equal(registry.timed_pause_max_minutes, page.pause, 'registry pause');
 assert.equal(
 	Number(value(timed, /^M\.MIN_MINUTES = (\d+)$/m)),
-	Number(value(ahkTimed, /^global TIMED_PAUSE_MIN_MINUTES := (\d+)$/m)),
+	registry.timed_pause_min_minutes,
 	'the shortest pause'
 );
+value(ahkTimed, /TimingsGet\("ui", "(timed_pause_min_minutes)"\)/);
+value(ahkTimed, /TimingsGet\("ui", "(timed_pause_max_minutes)"\)/);
 assert.equal(
 	value(catalogue, /^M\.PRIVATE_MASK = "([^"]+)"$/m),
 	value(ahkPalette, /^global HSP_PRIVATE_MASK := "([^"]+)"$/m),

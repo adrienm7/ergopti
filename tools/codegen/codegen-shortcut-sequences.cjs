@@ -79,6 +79,10 @@ for (const driver of DRIVERS) {
 }
 if (!Number.isInteger(grammar.max_steps) || grammar.max_steps < 2)
 	throw new Error('max_steps must be a whole number of at least 2');
+for (const name of ['text_max', 'apps_max'])
+	if (!Number.isInteger(grammar.editor?.[name]) || grammar.editor[name] < 1)
+		throw new Error(`editor.${name} must be a whole number of at least 1`);
+if (!/^[a-z_]+$/.test(grammar.no_action)) throw new Error('no_action must name an action');
 
 const model = {
 	separator,
@@ -92,6 +96,8 @@ const model = {
 	leader_token: grammar.leader_token,
 	cancel_key: grammar.cancel_key,
 	max_steps: grammar.max_steps,
+	no_action: grammar.no_action,
+	editor: grammar.editor,
 	unknown_continuation: grammar.unknown_continuation,
 	scope_modes: grammar.scope_modes,
 	keys,
@@ -138,6 +144,8 @@ const lua = [
 	`\tleader_token = ${q(model.leader_token)},`,
 	`\tcancel_key = ${q(model.cancel_key)},`,
 	`\tmax_steps = ${model.max_steps},`,
+	`\tno_action = ${q(model.no_action)},`,
+	`\teditor = { text_max = ${model.editor.text_max}, apps_max = ${model.editor.apps_max} },`,
 	`\tunknown_continuation = ${luaList(model.unknown_continuation)},`,
 	`\tscope_modes = ${luaList(model.scope_modes)},`,
 	`\tkeys = ${luaList(model.keys)},`,
@@ -166,6 +174,9 @@ const ahk = [
 	`\t\tLeaderToken: ${ahkString(model.leader_token)},`,
 	`\t\tCancelKey: ${ahkString(model.cancel_key)},`,
 	`\t\tMaxSteps: ${model.max_steps},`,
+	`\t\tNoAction: ${ahkString(model.no_action)},`,
+	`\t\tEditorTextMax: ${model.editor.text_max},`,
+	`\t\tEditorAppsMax: ${model.editor.apps_max},`,
 	`\t\tUnknownContinuation: ${ahkArray(model.unknown_continuation)},`,
 	`\t\tScopeModes: ${ahkArray(model.scope_modes)},`,
 	`\t\tKeys: ${ahkArray(model.keys)},`,

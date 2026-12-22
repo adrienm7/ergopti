@@ -1657,6 +1657,20 @@ custom_modifier_settle_poll_ms = 1
 # cannot read from here, by tools/test/test-keystats-timings-single-source.cjs.
 studio_history_steps = 200
 
+# Past searches the hotstring palette keeps, and the longest one a page may send
+# back. Pinned to HISTORY_LIMIT of _shared/ui/hotstring_palette/search.js, which
+# a page script cannot read from here, and to
+# _shared/hotstrings/engine/catalogue/palette_session.lua.
+# AHK: hotstrings/ui/hotstring_palette.ahk.
+hotstring_palette_history_entries = 20
+hotstring_palette_search_characters = 200
+
+# The shortest and longest timed pause (« pause 15 »), in minutes. Pinned to
+# PAUSE_MAX_MINUTES of the palette page and to _shared/shortcuts/engine/timed_pause.lua.
+# AHK: shortcuts/engine/timed_pause.ahk.
+timed_pause_min_minutes = 1
+timed_pause_max_minutes = 1440
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Logger

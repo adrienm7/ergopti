@@ -19,6 +19,9 @@
 
 local M = {}
 
+-- The action of an empty slot, as every tap-hold file and picker writes it.
+M.NO_ACTION = "none"
+
 local PLACEHOLDER = "{n}"
 
 --- The field of `taps` taps in a template.
