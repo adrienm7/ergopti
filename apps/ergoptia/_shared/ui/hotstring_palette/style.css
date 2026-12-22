@@ -96,6 +96,7 @@
 		border-top: 0.0625rem solid var(--palette-border);
 		display: flex;
 		flex: none;
+		flex-wrap: wrap;
 		gap: var(--palette-space);
 		justify-content: space-between;
 		padding: calc(var(--palette-space) / 2) var(--palette-space);
@@ -171,9 +172,14 @@
 		overflow-wrap: anywhere;
 	}
 	.output {
+		/* Three lines tell a long text apart from the others; the rest is cut. */
+		-webkit-box-orient: vertical;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
 		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
+		/* A reading font draws below its line: the cut must stay clear of it. */
+		padding-block: 0.4em;
 	}
 	.category {
 		color: var(--palette-muted);
@@ -227,6 +233,10 @@
 	.status {
 		margin-top: calc(var(--palette-space) / 2);
 	}
+	.hint {
+		/* The button stays beside it while the line keeps a readable width. */
+		flex: 1 1 16rem;
+	}
 }
 
 @layer palette.states {
@@ -254,6 +264,31 @@
 		background: var(--palette-accent);
 		border-color: var(--palette-accent-text);
 		color: var(--palette-accent-text);
+	}
+	/* A narrow or short view (a large text size, a strong zoom): each row stacks
+	   its parts and the page scrolls as a whole, so nothing is cut. */
+	@media (width <= 30rem), (height <= 20rem) {
+		html,
+		body {
+			height: auto;
+			overflow: auto;
+		}
+		.results,
+		main {
+			flex: none;
+			overflow: visible;
+		}
+		.results li {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+		.output,
+		.category {
+			grid-column: 1 / -1;
+		}
+		.keycap {
+			grid-column: 2;
+			grid-row: 1;
+		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.keycap {

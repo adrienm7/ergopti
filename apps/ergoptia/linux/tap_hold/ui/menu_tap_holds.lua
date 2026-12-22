@@ -316,7 +316,7 @@ local function _build_tap_holds(ctx)
 	-- What the tap-dance rows need of this menu (dance_slots.lua).
 	local dance_ports = {
 		tap_holds = th, options = options, gestures = ctx.gestures, translate = i18n_safe, changed = changed,
-		edit_guard = edit_guard, menu = ManifestMenu, key_label = _tap_hold_key_label, action_label = _tap_hold_action_label,
+		edit_guard = edit_guard, key_label = _tap_hold_key_label, action_label = _tap_hold_action_label,
 	}
 
 	--- The rows of one hand: its keys in the shared catalogue's order, each

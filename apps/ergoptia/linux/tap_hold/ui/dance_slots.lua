@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.shim")
+local ManifestMenu = require("menu.engine.manifest_menu")
 local HoldOptions = require("tap_hold.engine.hold_options")
 local COMMAND = require("settings.engine.keys").COMMAND
 local LOG = "tap_hold.ui.dance_slots"
@@ -80,7 +81,7 @@ end
 --- The tap-dance rows of a key, as many as the shared maximum allows.
 --- @param ports table { tap_holds = the manager, options = its hold options,
 ---   gestures, translate(key), changed(ok), edit_guard(setter_name) -> guard, setter,
----   menu = the manifest renderer, key_label(entry), action_label(id, gestures) }.
+---   key_label(entry), action_label(id, gestures) }.
 --- @param catalog_entry table The key's entry of the manager's key_catalog().
 --- @param entry table The key's fields in force.
 --- @param active boolean Whether the key is configured and on.
@@ -91,7 +92,7 @@ function M.rows(ports, catalog_entry, entry, active)
 	local function add(command, field, is_hold, taps)
 		local slot = { entry = catalog_entry, field = field, is_hold = is_hold,
 			current = active and type(entry[field]) == "string" and entry[field] or "" }
-		rows[#rows + 1] = assert(ports.menu.command_row("tap_hold_dance_slot_rows", command, {
+		rows[#rows + 1] = assert(ManifestMenu.command_row("tap_hold_dance_slot_rows", command, {
 			[command] = function() return pick(ports, slot) end,
 		}, {
 			["tap_hold_dance_taps"] = function() return tostring(taps) end,

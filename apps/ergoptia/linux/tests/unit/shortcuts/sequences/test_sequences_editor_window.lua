@@ -38,6 +38,8 @@ local function with_window(body, run)
 	replace("tap_hold.ui.menu_tap_holds", { _tap_hold_action_label = function(tap) return "tap " .. tap end })
 	local ok, detail = xpcall(function()
 		local Window = require("shortcuts.ui.sequences_editor")
+		helpers.assert_eq(Window.bridge_name, require("core.ui.ui.webkit_host").APP_BRIDGES.shortcut_sequences_editor,
+			"the manager opens no page whose host names another bridge")
 		helpers.assert_true(Window.open())
 		Window.on_message("ready", nil, { epoch = 3 })
 		helpers.assert_eq(#host.scripts, 0, "a message of another page is ignored")
