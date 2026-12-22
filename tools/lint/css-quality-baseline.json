@@ -2,13 +2,13 @@
 	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 98,
-		"total": 7722,
+		"total": 7573,
 		"specificity": 373,
 		"unlayered": 3846,
 		"colour": 1170,
 		"important": 126,
 		"id_selector": 55,
-		"px": 2152
+		"px": 2003
 	},
 	"files": {
 		"apps/ergoptia/_shared/ui/action_picker/style.css": {
@@ -458,7 +458,6 @@
 			"unlayered": 20
 		},
 		"packages/analysis/analyzer/src/web/analysis_panel.css": {
-			"px": 60,
 			"unlayered": 61
 		},
 		"packages/analysis/analyzer/src/web/board/keyviz_board.css": {
@@ -466,18 +465,15 @@
 			"unlayered": 1
 		},
 		"packages/analysis/analyzer/src/web/board/worst_groups.css": {
-			"px": 45,
 			"specificity": 3,
 			"unlayered": 34
 		},
 		"packages/analysis/analyzer/src/web/fingering_editor.css": {
-			"px": 18,
 			"specificity": 2,
 			"unlayered": 19
 		},
 		"packages/analysis/analyzer/src/web/info_popover.css": {
 			"colour": 1,
-			"px": 26,
 			"unlayered": 12
 		},
 		"packages/analysis/analyzer/src/web/style.css": {
