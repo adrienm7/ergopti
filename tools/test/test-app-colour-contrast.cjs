@@ -85,15 +85,13 @@ function token(declarations, name) {
 
 /** The chart look's tokens of one theme, the surface and text resolved. */
 function theme(dark) {
-	const chart = THEME.slice(THEME.indexOf('5/ Chart look'));
 	const scale = dark ? block(THEME, ":root[data-theme='dark']") : THEME;
-	const tokens = dark ? block(chart, ":root[data-theme='dark']") : block(chart, ':root');
 	return {
 		surface: token(scale, 'scale-card'),
 		text: token(scale, 'scale-strong'),
-		low: token(tokens, 'theme-chart-ramp-low'),
-		edge: token(tokens, 'theme-chart-ramp-edge'),
-		cats: [1, 2, 3, 4].map((n) => token(tokens, 'theme-chart-cat-' + n))
+		low: token(scale, 'scale-chart-ramp-low'),
+		edge: token(scale, 'scale-chart-ramp-edge'),
+		cats: [1, 2, 3, 4].map((n) => token(scale, 'scale-chart-cat-' + n))
 	};
 }
 
@@ -317,6 +315,17 @@ for (const [id, selectors] of Object.entries(DARK_WINDOWS)) {
 		const ratio = contrast(paint(prop(text, 'color'), windowGround, DARK_THEME), back);
 		assert.ok(ratio >= ENHANCED_CONTRAST, `${id} ${selector}: ${ratio.toFixed(2)}:1`);
 	}
+}
+
+// The colour-blind setting under high contrast: that look's green and red won
+// over the blue and orange pair in a light appearance, the two hues the setting
+// exists to avoid.
+{
+	const pair = block(THEME, ":root[data-a11y-contrast='high'][data-a11y-colors='cvd']");
+	const [good, bad] = ['good', 'bad'].map((name) => channels(token(pair, `theme-${name}-text`)));
+	assert.ok(good[2] > good[0] && bad[0] > bad[2], 'a better value is blue, a worse one orange');
+	for (const colour of [good, bad])
+		assert.ok(contrast(colour, channels('#000000')) >= ENHANCED_CONTRAST, 'on black');
 }
 
 // 5/ The score settings' section marks (studio-section-marks): the sections'

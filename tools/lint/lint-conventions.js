@@ -677,12 +677,14 @@ function checkMacOsPathIntegrity() {
 // The files that own a colour. Every other source file reaches a colour through a
 // theme token (var(--theme-*)) or the generated native palette.
 const THEME_OWNER_FILES = new Set([
-	repoExpand('{ergoptia.shared}/ui/theme.css'),
-	// The colour scale, computed from its base hues by codegen-web-theme-scale.cjs.
-	repoExpand('{ergoptia.shared}/ui/_generated/theme_scale.css'),
-	repoExpand('{ergoptia.shared}/core/ui/data/native_theme.toml'),
-	repoExpand('{ergoptia.shared}/core/ui/engine/native_theme_data.lua'),
-	repoExpand('{ergoptia.windows}/_generated/native_theme.ahk')
+	repoExpand('{ergoptia}/_shared/ui/theme.css'),
+	// The colour scale's source (its validated palettes are pairs of colours) and
+	// the sheet codegen-web-theme-scale.cjs computes from it.
+	repoExpand('{ergoptia}/_shared/core/ui/data/web_theme_scale.toml'),
+	repoExpand('{ergoptia}/_shared/ui/_generated/theme_scale.css'),
+	repoExpand('{ergoptia}/_shared/core/ui/data/native_theme.toml'),
+	repoExpand('{ergoptia}/_shared/core/ui/engine/native_theme_data.lua'),
+	repoExpand('{ergoptia}/windows/_generated/native_theme.ahk')
 ]);
 const HEX_BASELINE_PATH = join(REPO_ROOT, repoExpand('{tools}/lint/hex-literal-baseline.json'));
 
