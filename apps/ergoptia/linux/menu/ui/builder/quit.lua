@@ -13,6 +13,9 @@ local Logger = require("core.logger.engine.shim")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
+local ask_yes_no = require("menu.ui.builder.dialogs").ask_yes_no
+local plain_markup = require("menu.ui.builder.dialogs").plain_markup
+
 local LOG = "menu.ui.builder.quit"
 
 --- Builds the quit item.
@@ -29,8 +32,7 @@ local function _build_quit(ctx)
 			-- A user who answers the question with Cancel gets no notice either.
 			local answer = require("core.lifecycle.engine.shutdown.quit_confirmation").run({
 				ask = function(title, text, quit_label, cancel_label)
-					local Dialogs = require("menu.ui.builder.dialogs")
-					return Dialogs.ask_yes_no(title, Dialogs.plain_markup(text), quit_label, cancel_label)
+					return ask_yes_no(title, plain_markup(text), quit_label, cancel_label)
 				end,
 				get = i18n_safe,
 				quit = ctx.on_quit,

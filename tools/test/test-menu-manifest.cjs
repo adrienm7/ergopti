@@ -7934,6 +7934,7 @@ console.log(
 			'-',
 			title('header_network'),
 			locale['menu.debug.proxy_override'],
+			locale['menu.configuration.network_connections'],
 			'-',
 			title('header_accessibility'),
 			// The reading choices show their current value after the title.
@@ -7942,7 +7943,10 @@ console.log(
 					locale['menu.configuration.' + id] +
 					(code === 'fr' ? ' : ' : ': ') +
 					locale['menu.configuration.' + id + '.default']
-			)
+			),
+			'-',
+			title('header_quit'),
+			locale['menu.configuration.confirm_quit']
 			// The « Anti-veille » submenu left for the Shortcuts menu on 2026-12-20.
 		]);
 	}

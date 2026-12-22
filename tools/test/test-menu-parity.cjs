@@ -6661,6 +6661,7 @@ function languageParentSource(source, driver) {
 			'-',
 			title('header_network'),
 			locale['menu.debug.proxy_override'],
+			locale['menu.configuration.network_connections'],
 			'-',
 			title('header_accessibility'),
 			locale['common.label_value']
@@ -6668,7 +6669,10 @@ function languageParentSource(source, driver) {
 				.replace('{2}', locale['menu.configuration.reading_font.default']),
 			locale['common.label_value']
 				.replace('{1}', locale['menu.configuration.reading_spacing'])
-				.replace('{2}', locale['menu.configuration.reading_spacing.default'])
+				.replace('{2}', locale['menu.configuration.reading_spacing.default']),
+			'-',
+			title('header_quit'),
+			locale['menu.configuration.confirm_quit']
 			// The « Anti-veille » submenu left for the Shortcuts menu on 2026-12-20.
 		]);
 		assert.deepEqual(hand[code].macos_only, [locale['menu.global.permissions_assistant']]);
