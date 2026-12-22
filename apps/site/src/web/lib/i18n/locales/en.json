@@ -597,7 +597,7 @@
 		"status": {
 			"title": "Where we are",
 			"text": [
-				"Partly conformant. Work started on 16 November 2026. The gaps we know of are listed below."
+				"Partly conformant, by our own checks: nobody outside the project has audited it. Work started on 16 November 2026. The gaps we know of are listed below."
 			]
 		},
 		"site": {
