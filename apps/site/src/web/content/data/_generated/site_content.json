@@ -33421,10 +33421,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 876,
+			"js_checks": 877,
 			"windows_ahk_files": 2068,
 			"macos_lua_files": 2426,
-			"linux_lua_files": 1068,
+			"linux_lua_files": 1069,
 			"shared_lua_files": 2
 		}
 	},

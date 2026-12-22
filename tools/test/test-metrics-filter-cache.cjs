@@ -4,10 +4,6 @@
  * MODULE: Metrics Filter Projection Cache Regression Tests
  * DESCRIPTION:
  * Exercises the scripts loaded by the real dashboards, including native updates.
- *
- * Its callers give it a 4 GB heap: each of about a thousand pages stays alive
- * while a promise job of its own waits for the event loop, which this
- * synchronous file never turns, and together they reach Node's 2 GB default.
  * ==============================================================================
  */
 
@@ -20,17 +16,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
+const { createShardedTests } = require('./support/sharded-tests.cjs');
 const { installThemeTokens } = require('./support/theme-tokens.cjs');
 const root = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
-let passed = 0;
-
-function test(name, callback) {
-	callback();
-	passed++;
-	console.log(`ok ${name}`);
-}
-
+const { test, assertQueued, run } = createShardedTests(__filename);
 function appsFixture(realRender = false) {
 	const context = vm.createContext({
 		window: {},
@@ -450,7 +440,7 @@ test('typing NONE empties actual raw and hotstring SFB computations', () => {
 	assert.equal(vm.runInContext('Object.keys(_sfb_heatmap_full.sfb_by_kc).length', f.context), 0);
 });
 
-assert.equal(passed, 12, 'all original seven and five selection regressions must execute');
+assertQueued(12, 'all original seven and five selection regressions must execute');
 
 // Date labels are untrusted even when a manifest key cannot be parsed.
 {
@@ -514,7 +504,7 @@ assert.equal(passed, 12, 'all original seven and five selection regressions must
 			assert.ok(element.innerHTML.includes('11/10/2026'));
 	});
 }
-assert.equal(passed, 13, 'the twelve existing controls and the date sink chain must execute');
+assertQueued(13, 'the twelve existing controls and the date sink chain must execute');
 
 // Replay host data through real aggregation before inspecting its HTML display.
 {
@@ -562,7 +552,7 @@ assert.equal(passed, 13, 'the twelve existing controls and the date sink chain m
 		assert.ok(tbody.innerHTML.includes('>2</td>'));
 	});
 }
-assert.equal(passed, 14, 'the thirteen prior controls and the aggregate sink chain must execute');
+assertQueued(14, 'the thirteen prior controls and the aggregate sink chain must execute');
 
 // A page script no page loads is dead code that still gets tested, linted and
 // baselined (metrics_apps/script.js, a 3600-line copy of the split modules, was
@@ -577,7 +567,7 @@ test('every script of the metrics apps dashboard is loaded by its page', () => {
 		assert.ok(page.includes(`src="${name}"`), `metrics_apps/${name} is loaded by no page`);
 	}
 });
-assert.equal(passed, 15, 'the orphan script check must execute');
+assertQueued(15, 'the orphan script check must execute');
 
 // The actual page derives streaks from local calendar dates, not 24-hour buckets.
 const { loadMetricsAppsPage } = require('./support/metrics-apps-page.cjs');
@@ -756,8 +746,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		});
 	}
 }
-assert.equal(
-	passed,
+assertQueued(
 	15 + 3 * streakCases.length,
 	'all previous and local-calendar page controls must execute'
 );
@@ -895,8 +884,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		});
 	}
 }
-assert.equal(
-	passed,
+assertQueued(
 	15 + 3 * (streakCases.length + drilldownCases.length),
 	'all previous, calendar and drilldown controls must execute'
 );
@@ -1003,7 +991,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(periodAnchors.length, 7, 'every calendar boundary vector must execute');
-assert.equal(passed, 162, 'all prior and calendar-period page controls must execute');
+assertQueued(162, 'all prior and calendar-period page controls must execute');
 
 const goalCases = [
 	{
@@ -1095,7 +1083,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(goalCases.length, 3, 'every daily-goal lifecycle vector must execute');
-assert.equal(passed, 171, 'all query, calendar and daily-goal controls must execute');
+assertQueued(171, 'all query, calendar and daily-goal controls must execute');
 
 const civilZones = ['Pacific/Apia', 'America/Havana', 'America/Santiago', 'America/Los_Angeles'];
 for (const host of ['windows', 'macos', 'linux']) {
@@ -1226,7 +1214,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 }
 assert.equal(civilZones.length, 4);
 assert.equal(annualCases.length, 4);
-assert.equal(passed, 195, 'all recorded-date, real-clock and timezone controls must execute');
+assertQueued(195, 'all recorded-date, real-clock and timezone controls must execute');
 const replacementDateCases = [
 	{
 		name: 'removed selected day',
@@ -1289,7 +1277,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(replacementDateCases.length, 4);
-assert.equal(passed, 207, 'all full-snapshot selection lifecycle controls must execute');
+assertQueued(207, 'all full-snapshot selection lifecycle controls must execute');
 const timelineCases = [
 	{
 		name: 'same month/day across years',
@@ -1354,7 +1342,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(timelineCases.length, 3);
-assert.equal(passed, 216, 'all chronological timeline and hourly controls must execute');
+assertQueued(216, 'all chronological timeline and hourly controls must execute');
 const windowTitleCases = ['constructor', 'toString', '__proto__', 'Ordinary document'];
 for (const host of ['windows', 'macos', 'linux']) {
 	for (const title of windowTitleCases) {
@@ -1411,7 +1399,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(windowTitleCases.length, 4);
-assert.equal(passed, 228, 'all native title dictionary and rendering controls must execute');
+assertQueued(228, 'all native title dictionary and rendering controls must execute');
 const { loadMetricsTypingPage } = require('./support/metrics-apps-page.cjs');
 function publishTypingPage(page, host, manifest) {
 	assert.equal(
@@ -1557,11 +1545,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		});
 	}
 }
-assert.equal(
-	passed,
-	279,
-	'all apps controls and full loaded typing-page calendar controls must execute'
-);
+assertQueued(279, 'all apps controls and full loaded typing-page calendar controls must execute');
 
 const typingGridDates = ['2026-10-26T12:00:00Z', '2026-10-25T12:00:00Z', '2026-10-28T12:00:00Z'];
 for (const host of ['windows', 'macos', 'linux']) {
@@ -1612,7 +1596,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingGridDates.length, 3);
-assert.equal(passed, 288, 'all weekday-boundary calendar grid controls must execute');
+assertQueued(288, 'all weekday-boundary calendar grid controls must execute');
 const typingWindowCases = [
 	{ name: 'older archive', extra: '2020-01-01' },
 	{ name: 'future day', extra: '2026-10-29' },
@@ -1690,7 +1674,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingWindowCases.length, 8);
-assert.equal(passed, 312, 'all annual summary, normalization and date-edge controls must execute');
+assertQueued(312, 'all annual summary, normalization and date-edge controls must execute');
 const typingMonthCases = [
 	{
 		name: 'three months into ordinary February',
@@ -1788,7 +1772,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingMonthCases.length, 8);
-assert.equal(passed, 336, 'all quick-range month boundary controls must execute');
+assertQueued(336, 'all quick-range month boundary controls must execute');
 const quickRangeTag = read('metrics_typing/index.html').match(
 	/<select\b[^>]*\bid="quick_range"[^>]*>([\s\S]*?)<\/select>/
 )[0];
@@ -1871,7 +1855,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	});
 }
 assert.equal(quickPresets.length, 8, 'all actual quick actions must participate');
-assert.equal(passed, 363, 'all quick-action, manual-edit and placeholder controls must execute');
+assertQueued(363, 'all quick-action, manual-edit and placeholder controls must execute');
 const typingHourWindows = [
 	{
 		name: 'UTC year midnight',
@@ -2148,8 +2132,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	});
 }
 assert.equal(typingHourWindows.length, 9);
-assert.equal(
-	passed,
+assertQueued(
 	393,
 	'all date-qualified hour-window, precision and stale-response controls must execute'
 );
@@ -2336,8 +2319,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingLiveCases.length, 8);
-assert.equal(
-	passed,
+assertQueued(
 	417,
 	'all fresh-manifest chart, metadata and native-query ownership controls must execute'
 );
@@ -2420,7 +2402,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingHeatmapCases.length, 6);
-assert.equal(passed, 435, 'all app-modal, Unknown-policy and scoped heatmap controls must execute');
+assertQueued(435, 'all app-modal, Unknown-policy and scoped heatmap controls must execute');
 
 const typingDailyDateCases = [
 	{
@@ -2582,8 +2564,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingDailyDateCases.length, 7);
-assert.equal(
-	passed,
+assertQueued(
 	456,
 	'all archived-day, daylight-saving and timezone daily chart controls must execute'
 );
@@ -2658,7 +2639,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(ribbonCategoryCases.length, 5);
-assert.equal(passed, 471, 'all native ribbon category literal-text controls must execute');
+assertQueued(471, 'all native ribbon category literal-text controls must execute');
 
 /** Supplies DOM traversal/mutation ports over text from the actual native app table. */
 function typingFindPage(host) {
@@ -2824,11 +2805,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingFindRecoveryCases.length, 4);
-assert.equal(
-	passed,
-	483,
-	'all missing-search, stale-DOM and navigation recovery controls must execute'
-);
+assertQueued(483, 'all missing-search, stale-DOM and navigation recovery controls must execute');
 
 const typingFindUnicodeCases = [
 	{
@@ -2926,11 +2903,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingFindUnicodeCases.length, 8);
-assert.equal(
-	passed,
-	507,
-	'all Unicode expansion, context and unchanged-offset controls must execute'
-);
+assertQueued(507, 'all Unicode expansion, context and unchanged-offset controls must execute');
 
 const typingHeaderSearchCases = [
 	{ query: 'A', sensitive: false, key: 'a', count: 12 },
@@ -2988,7 +2961,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingHeaderSearchCases.length, 8);
-assert.equal(passed, 531, 'all case-mode, Unicode and absent-query table controls must execute');
+assertQueued(531, 'all case-mode, Unicode and absent-query table controls must execute');
 
 const nativeWordTokens = ['ordinary', 'constructor', 'toString', '__proto__', 'hasOwnProperty'];
 for (const host of ['windows', 'macos', 'linux']) {
@@ -3077,11 +3050,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(nativeWordTokens.length, 5);
-assert.equal(
-	passed,
-	591,
-	'all historical/live native token identity and prototype controls must execute'
-);
+assertQueued(591, 'all historical/live native token identity and prototype controls must execute');
 
 const typingTokenPresentationCases = [
 	{ tab: 'w_bg', token: 'one two', words: ['one', 'two'], modifiers: 0, controls: 0, arrows: 1 },
@@ -3166,11 +3135,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingTokenPresentationCases.length, 8);
-assert.equal(
-	passed,
-	639,
-	'all native word, shortcut and modifier presentation controls must execute'
-);
+assertQueued(639, 'all native word, shortcut and modifier presentation controls must execute');
 
 const ordinaryControlWords = ['space', 'enter', 'Tab', 'return', 'escape', 'left'];
 for (const host of ['windows', 'macos', 'linux']) {
@@ -3263,8 +3228,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(ordinaryControlWords.length, 6);
-assert.equal(
-	passed,
+assertQueued(
 	711,
 	'all literal-word versus physical-control display and search controls must execute'
 );
@@ -3358,11 +3322,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingReplacementAppScopes.length, 4);
-assert.equal(
-	passed,
-	747,
-	'all native empty/replaced app-scope and later discovery controls must execute'
-);
+assertQueued(747, 'all native empty/replaced app-scope and later discovery controls must execute');
 
 const typingEmptySelectionStarts = ['empty', 'application', 'system-only'];
 for (const host of ['windows', 'macos', 'linux']) {
@@ -3433,8 +3393,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 	}
 }
 assert.equal(typingEmptySelectionStarts.length, 3);
-assert.equal(
-	passed,
+assertQueued(
 	756,
 	'all explicit empty NONE/ALL, subset and native-clear caption controls must execute'
 );
@@ -3481,7 +3440,6 @@ const typingCaptionCatalogues = fs
 	}));
 assert.ok(typingCaptionCatalogues.some((locale) => locale.name === 'en.json'));
 assert.ok(typingCaptionCatalogues.some((locale) => locale.name === 'fr.json'));
-let typingCaptionLocaleApplications = 0;
 for (const host of ['windows', 'macos', 'linux']) {
 	for (const mode of ['none', 'all', 'subset']) {
 		test(`${host} ${mode} app-filter caption survives every locale application`, () => {
@@ -3505,6 +3463,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 			assert.equal(vm.runInContext('app_state.app_selection_mode', page.context), mode);
 			const selection = JSON.stringify(Array.from(page.context.get_app_selection_request_apps()));
 			const posts = page.posts.length;
+			let applications = 0;
 			for (const locale of typingCaptionCatalogues) {
 				for (const key of ['ui_typing.apps_none', 'ui_typing.apps_all', 'ui_typing.apps_some'])
 					assert.equal(
@@ -3537,8 +3496,9 @@ for (const host of ['windows', 'macos', 'linux']) {
 					posts,
 					'a locale repaint must not restart a native range query'
 				);
-				typingCaptionLocaleApplications++;
+				applications++;
 			}
+			assert.equal(applications, typingCaptionCatalogues.length);
 			assert.equal(
 				page.diagnostics.some((entry) => entry.level === 'error'),
 				false
@@ -3546,8 +3506,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		});
 	}
 }
-assert.equal(typingCaptionLocaleApplications, typingCaptionCatalogues.length * 9);
-assert.equal(passed, 765, 'all native app-filter modes and every locale transition must execute');
+assertQueued(765, 'all native app-filter modes and every locale transition must execute');
 
 const nativeWordProjection = JSON.parse(
 	fs.readFileSync(
@@ -3627,8 +3586,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		}
 	}
 }
-assert.equal(
-	passed,
+assertQueued(
 	885,
 	'all native completed-word histories, case modes and host ingress paths must execute'
 );
@@ -3697,7 +3655,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		}
 	}
 }
-assert.equal(passed, 993, 'all original-marker and ordinary-error precision controls must execute');
+assertQueued(993, 'all original-marker and ordinary-error precision controls must execute');
 
 for (const host of ['windows', 'macos', 'linux']) {
 	for (const sensitive of [false, true]) {
@@ -3733,7 +3691,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		});
 	}
 }
-assert.equal(passed, 999, 'all native and derived precision ownership paths must execute');
+assertQueued(999, 'all native and derived precision ownership paths must execute');
 
 const nativeAppIdentityNames = [
 	'Editor.exe',
@@ -3834,11 +3792,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 }
 assert.equal(nativeAppIdentityNames.length, 5);
 assert.equal(nativeAppIdentityFlows.length, 3);
-assert.equal(
-	passed,
-	1044,
-	'all native app identity, switch direction and refresh controls must execute'
-);
+assertQueued(1044, 'all native app identity, switch direction and refresh controls must execute');
 
 for (const host of ['windows', 'macos', 'linux']) {
 	for (const name of nativeAppIdentityNames) {
@@ -3890,7 +3844,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		}
 	}
 }
-assert.equal(passed, 1074, 'all native-empty-map badge, scope and refresh controls must execute');
+assertQueued(1074, 'all native-empty-map badge, scope and refresh controls must execute');
 
 const nativeUnicodeProjection = JSON.parse(
 	fs.readFileSync(
@@ -3953,11 +3907,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		}
 	}
 }
-assert.equal(
-	passed,
-	1134,
-	'all native Unicode, case mode, host and history/live controls must execute'
-);
+assertQueued(1134, 'all native Unicode, case mode, host and history/live controls must execute');
 
 const nativeCaseProjection = JSON.parse(
 	fs.readFileSync(
@@ -4017,11 +3967,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		}
 	}
 }
-assert.equal(
-	passed,
-	1194,
-	'all native case-boundary and unchanged word-fold histories must execute'
-);
+assertQueued(1194, 'all native case-boundary and unchanged word-fold histories must execute');
 
 test('fixed-token lowercase preserves every Unicode scalar arity', () => {
 	const fixture = typingFixture();
@@ -4059,8 +4005,7 @@ test('metric-key case policy preserves Greek context, dotless I and full-text wo
 	}
 	assert.equal(lower('Ctrl+S', 'sc'), 'ctrl+s');
 });
-assert.equal(
-	passed,
+assertQueued(
 	1196,
 	'native case-boundary regressions and Unicode scalar policy controls must execute'
 );
@@ -4123,11 +4068,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 		}
 	}
 }
-assert.equal(
-	passed,
-	1214,
-	'all native structured endpoint, subset and refresh controls must execute'
-);
+assertQueued(1214, 'all native structured endpoint, subset and refresh controls must execute');
 
 test('reserved app labels remain distinct from system data in both dashboards', () => {
 	const f = appsFixture();
@@ -5385,4 +5326,4 @@ for (const host of ['linux', 'macos', 'windows'])
 			else process.env.TZ = previousTimezone;
 		}
 	});
-console.log(`${passed} passed, 0 failed.`);
+run();

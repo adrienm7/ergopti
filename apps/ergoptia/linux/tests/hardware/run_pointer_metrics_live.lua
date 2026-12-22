@@ -31,6 +31,8 @@
 --- Exit 0 = every check held; 1 = a failure; 2 = no environment.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local EvdevCodes = require("platform.input.evdev_codes")
 local InputEvent = require("platform.input.event")
 local Shell = require("core.process.adapters.shell_runner")

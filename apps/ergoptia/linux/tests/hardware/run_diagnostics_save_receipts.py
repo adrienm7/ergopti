@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Json = require("core.text.engine.json")
 local function shared(path)
  local file = assert(io.open("../_shared/"..path, "rb"))

@@ -37,6 +37,8 @@ FOLDER = json.loads(
 # prepared onto that name before the store is used, then reports it. rename()
 # keeps the inode, so the parent still compares the exact identity it made.
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local prepared = os.getenv("ERGOPTI_PREPARED_STAGE")
 if prepared then
 	local store = require("settings.engine.paths").default_config_dir() .. "/storage.json"

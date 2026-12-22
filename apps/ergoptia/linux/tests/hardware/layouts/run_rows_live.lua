@@ -120,6 +120,8 @@ setenv("XDG_CURRENT_DESKTOP", nil)
 -- the installer runs here on the runner's interpreter instead of asking.
 local runner_python = (capture("command -v python3 2>/dev/null"):gsub("%s+$", ""))
 package.loaded["layouts.engine.managed_python"] = { ensure = function(_, done) done(true, runner_python) end }
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Registry = require("layouts.engine.registry.registry")
 
 

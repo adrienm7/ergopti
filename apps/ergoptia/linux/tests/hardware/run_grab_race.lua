@@ -38,6 +38,8 @@
 --- Exit 0 = every assertion held. 1 = a failure. 2 = this machine cannot host it.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local InputEvent   = require("platform.input.event")
 local EvdevCodes   = require("platform.input.evdev_codes")
 local UinputWriter = require("platform.input.uinput_writer")

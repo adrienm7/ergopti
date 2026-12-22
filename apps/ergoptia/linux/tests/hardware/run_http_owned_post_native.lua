@@ -11,6 +11,8 @@
 --- Actual curl owned POST bytes, source fencing, close ACKs and group retirement.
 local driver,shared,descendant_marker=assert(arg[1]),assert(arg[2]),arg[3]
 package.path=driver..'/?.lua;'..driver..'/?/init.lua;'..shared..'/?.lua;'..shared..'/?/init.lua;'..package.path
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local uv=require('luv');require('core.lifecycle.engine.compat.utf8').install()
 local holds,acks,spawned,pids={}, {},0,{}
 local native_exits = {}

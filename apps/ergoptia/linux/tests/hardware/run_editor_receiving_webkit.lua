@@ -120,6 +120,8 @@ local function chmod(folder_mode, file_mode)
 	assert(sh("chmod " .. folder_mode .. " " .. quote(PERSONAL_DIR)), "the personal folder mode must change")
 end
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local HotstringsConfig = require("hotstrings.engine.catalogue.config")
 assert(HotstringsConfig.init(nil, PERSONAL_DIR, nil) == true, "the real hotstrings configuration must initialize")
 assert(HotstringsConfig.get_config_dir() == PERSONAL_DIR, "the editor must edit the owned personal folder")

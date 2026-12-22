@@ -61,6 +61,8 @@ mkdir -p "${WORK}/bin"
 gcc -Wall -Wextra -Werror -O1 -o "${WORK}/bin/lswt" "${TESTS}/foreign_toplevel_probe.c" -lwayland-client \
 	|| { echo "ENVIRONMENT: the foreign-toplevel probe does not build" >&2; exit 2; }
 export PATH="${WORK}/bin:${PATH}"
+# The driver never consults PATH: the probe stands in for lswt by its folder.
+export ERGOPTI_FIXTURE_COMMANDS="${WORK}/bin"
 command -v lswt >/dev/null 2>&1 || missing "the built lswt probe"
 export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
 unset DISPLAY WAYLAND_DISPLAY SWAYSOCK HYPRLAND_INSTANCE_SIGNATURE

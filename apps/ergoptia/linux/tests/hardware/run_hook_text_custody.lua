@@ -11,6 +11,8 @@
 --- Run from the Linux driver root with LuaJIT, a live X11 keymap and /dev/uinput.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 
 local Names = require("platform.input.device_names")

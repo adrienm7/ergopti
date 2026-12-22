@@ -24,6 +24,10 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver. Its search path is the
+-- installed tree, which ships no test module.
+local SystemCommands = require("core.process.engine.system_commands")
+SystemCommands.init(SystemCommands.production_deps())
 local Installer = require("updater.engine.installer")
 local Budget = require("updater.engine.install_budget")
 local Shell = require("core.process.adapters.shell_runner")

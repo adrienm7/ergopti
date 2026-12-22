@@ -74,6 +74,8 @@ end
 
 print("=== 1/ the models Ollama reports ===")
 require("tests.support.live_preferences").ensure_directory()
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Profiles = require("ai.engine.settings.profiles")
 Profiles.init({})
 assert(Profiles.enable() == true, "the live prediction fixture must explicitly grant AI consent")

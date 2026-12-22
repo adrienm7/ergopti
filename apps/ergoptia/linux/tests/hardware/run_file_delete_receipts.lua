@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local FileSystem = require("core.fs.adapters.file_system")
 assert(uv.getuid() ~= 0, "permission regressions require an ordinary user")
 local root = assert(uv.fs_mkdtemp("/tmp/ergopti-file-delete-XXXXXX"))

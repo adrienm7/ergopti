@@ -17,6 +17,8 @@ if not ok_luv then
 	io.stderr:write("ENVIRONMENT: native lua-luv for this Lua ABI is required\n")
 	os.exit(2)
 end
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 
 local Http = require("core.network.adapters.http_client")

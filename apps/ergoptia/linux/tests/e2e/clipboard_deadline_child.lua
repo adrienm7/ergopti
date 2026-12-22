@@ -37,7 +37,9 @@ local okay, detail = xpcall(function()
 	assert(uv.os_unsetenv("DISPLAY"))
 	assert(uv.os_setenv("WAYLAND_DISPLAY", "ergopti-private-fixture"))
 	assert(uv.os_setenv("XDG_SESSION_TYPE", "wayland"))
-	assert(uv.os_setenv("PATH", root .. ":" .. assert(os.getenv("PATH"))))
+	-- The private backends stand in for the two clipboard programs.
+	assert(uv.os_setenv("ERGOPTI_FIXTURE_COMMANDS", root))
+	require("tests.support.core.system_commands_init")
 	local Shell = require("core.process.adapters.shell_runner")
 	local current, delayed = Shell.quote(root .. "/current"), Shell.quote(root .. "/delayed")
 	-- A text-only selection: the stage lists the advertised types before it

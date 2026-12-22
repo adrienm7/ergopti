@@ -8,6 +8,8 @@
 
 -- Independent real-SQLite public cache proof. Software output only.
 local uv=require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local root=assert(uv.fs_mkdtemp("/tmp/ergopti-cache-independent-XXXXXX"))
 for _, name in ipairs({"CONFIG","DATA","CACHE","STATE"}) do assert(uv.os_setenv("XDG_"..name.."_HOME",root.."/"..name:lower())) end

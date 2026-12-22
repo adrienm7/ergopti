@@ -8,6 +8,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local Json = require("core.text.engine.json")
 local Clock = require("core.logger.engine.monotonic")

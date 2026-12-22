@@ -45,6 +45,8 @@ end
 -- native adapters and cannot issue an input lease or certify a kernel outcome.
 if arg and arg[1] == "--classifier" then return { frames_match = frames_match } end
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 -- Cold Hook construction pins the genuine first Reader authority before any
 -- backend or fixture callback. Transport observation below grants no authority.
 local Hook = require("platform.input.keyboard_hook")

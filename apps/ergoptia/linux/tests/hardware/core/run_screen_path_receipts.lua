@@ -10,6 +10,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Screen = require("platform.system.screen_capture")
 assert(uv.getuid() ~= 0, "permission receipts require an ordinary user")
 assert(os.getenv("DISPLAY"), "an owned virtual X11 display is required")

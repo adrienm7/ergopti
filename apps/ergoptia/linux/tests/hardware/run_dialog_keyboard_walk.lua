@@ -32,6 +32,8 @@ package.path = here .. "/?.lua;" .. here .. "/?/init.lua;" .. here .. "/../_shar
 	.. "/../_shared/?/init.lua;" .. package.path
 
 local ffi = require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Host = require("core.ui.ui.dialog_host")
 
 assert(os.getenv("DISPLAY"), "the keyboard walk needs an X display (run it under xvfb-run)")

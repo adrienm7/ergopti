@@ -55,7 +55,7 @@
 			"ordinal": 56,
 			"name": "metrics filter projection caches and native invalidation",
 			"cmd": "node",
-			"args": ["--max-old-space-size=4096", "tools/test/test-metrics-filter-cache.cjs"],
+			"args": ["tools/test/test-metrics-filter-cache.cjs"],
 			"repro": "npm run test:metrics-filter-cache"
 		},
 		{
@@ -587,6 +587,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-vault-codec.cjs"],
 			"repro": "node tools/test/test-metrics-vault-codec.cjs"
+		},
+		{
+			"id": "metrics-formatter-reuse",
+			"ordinal": 874,
+			"name": "the typing dashboard builds one date formatter for its calendar and one number formatter per style",
+			"cmd": "node",
+			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],
+			"repro": "npm run test:metrics-formatter-reuse"
 		}
 	]
 }

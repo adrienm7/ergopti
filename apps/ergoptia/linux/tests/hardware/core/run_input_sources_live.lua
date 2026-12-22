@@ -73,6 +73,8 @@ local function write_config(on_pause, on_resume)
 	handle:close()
 end
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local InputSourceSwitch = require("layouts.adapters.input_source_switch")
 local PauseSwitch = require("layouts.engine.emulation.pause_layout_switch")
 local Rows = require("layouts.ui.menu.active_layout_rows")

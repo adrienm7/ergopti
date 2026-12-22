@@ -43451,7 +43451,7 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 379,
+			"value": 378,
 			"unit": null
 		},
 		"counts.settings_modules": {
@@ -43459,27 +43459,27 @@
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 324,
+			"value": 323,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 343,
+			"value": 342,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
-			"value": 266,
+			"value": 265,
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 876,
+			"value": 874,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1068,
+			"value": 1066,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2426,
+			"value": 2423,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -43487,7 +43487,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2068,
+			"value": 2063,
 			"unit": null
 		},
 		"counts.ui_languages.count": {

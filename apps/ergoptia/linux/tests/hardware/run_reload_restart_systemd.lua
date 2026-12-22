@@ -21,6 +21,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver in each of its roles.
+require("tests.support.core.system_commands_init")
 local ffi = require("ffi")
 
 ffi.cdef([[
@@ -167,7 +169,8 @@ handle:write("#!/bin/sh\n",
 	"exit 0\n")
 handle:close()
 assert(uv.fs_chmod(manager, 448))
-setenv("PATH", scratch .. "/bin:" .. (os.getenv("PATH") or ""))
+-- Each daemon generation inherits the stand-in manager.
+setenv("ERGOPTI_FIXTURE_COMMANDS", scratch .. "/bin")
 
 local function pids()
 	local list = {}

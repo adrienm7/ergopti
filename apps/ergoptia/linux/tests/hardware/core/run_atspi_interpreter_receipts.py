@@ -17,6 +17,8 @@ import time
 
 WORKER = r"""
 package.path = assert(os.getenv("ERGOPTI_ATSPI_PACKAGE_PATH"))
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local A = require("platform.focus.atspi_focus")
 local expected = tonumber(os.getenv("ERGOPTI_ATSPI_EXPECTED_ROLE"))
 local direct, conclusive = A._get_native_snapshot()

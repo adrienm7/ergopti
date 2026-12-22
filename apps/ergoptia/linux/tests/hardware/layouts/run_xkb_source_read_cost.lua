@@ -23,6 +23,8 @@
 
 local ffi = require("ffi")
 local luv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Runtime = require("_generated.native_runtime")
 
 -- A read is two state round trips and two synchronizing drains once the text

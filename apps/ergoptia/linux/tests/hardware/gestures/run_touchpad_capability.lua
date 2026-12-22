@@ -32,6 +32,8 @@
 --- the test, which is a property of the machine and not of the code.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Finder = require("gestures.adapters.touchpad_finder")
 
 local UINPUT_PATH = "/dev/uinput"

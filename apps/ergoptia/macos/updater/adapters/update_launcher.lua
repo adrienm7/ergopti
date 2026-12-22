@@ -42,7 +42,7 @@ local CHANNEL_ID_PATTERN = "^[a-z][a-z0-9_]*$"
 local RELEASE_TAG_PATTERN = "^v%d[%w%.%-]*$"
 -- Set by the launcher for this process only (launcherChildEnvironment);
 -- core/lifecycle/engine/launcher_environment.lua keeps it from helpers.
-local CONSENT_TOKEN_ENVIRONMENT = "ERGOPTI_UPDATE_CONSENT_TOKEN"
+local CONSENT_TOKEN_ENVIRONMENT = require("core.text.engine.identifiers").macos_host.update_consent_token_env
 
 --- Whether a value is a release tag the launcher's install command accepts.
 --- @param tag any

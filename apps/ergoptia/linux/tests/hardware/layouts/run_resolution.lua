@@ -37,6 +37,8 @@
 --- Exit 0 = every assertion held. 1 = a failure. 2 = xkbcli is not installed.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local KeyboardLayout = require("layouts.adapters.keyboard_layout")
 
 -- Below this many typable characters the driver treats a keymap as a failed
