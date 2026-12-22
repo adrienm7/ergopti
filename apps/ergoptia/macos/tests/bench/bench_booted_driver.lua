@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Boots the real init.lua of a staged application with the recommended preset,
 --- through the installed-application scenario harness (tests/e2e/boot), then runs
---- one probe of tests/bench/probes on the live driver and prints its figures.
+--- one probe (tests/bench/probe_*.lua) on the live driver and prints its figures.
 ---
 --- USAGE (from the driver root; USER must name an account, as on a Mac):
 ---     USER=tester lua5.4 tests/bench/bench_booted_driver.lua --probe=keystrokes

@@ -1,4 +1,4 @@
---- tests/bench/probes/keystrokes.lua
+--- tests/bench/probe_keystrokes.lua
 
 --- ==============================================================================
 --- MODULE: Keystroke Probe

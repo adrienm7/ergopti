@@ -1,4 +1,4 @@
---- tests/bench/probes/idle.lua
+--- tests/bench/probe_idle.lua
 
 --- ==============================================================================
 --- MODULE: Idle Probe

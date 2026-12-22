@@ -221,7 +221,7 @@ elseif ACTION == "type_for_wpm" then
 elseif ACTION:match("^bench_[%l_]+$") then
 	-- A benchmark of the booted driver, reached only by tests/bench: the probe
 	-- drives the taps and the clock and records its figures as E2E_BENCH lines.
-	dofile(REPO_DRIVER .. "/tests/bench/probes/" .. ACTION:sub(#"bench_" + 1) .. ".lua")({
+	dofile(REPO_DRIVER .. "/tests/bench/probe_" .. ACTION:sub(#"bench_" + 1) .. ".lua")({
 		world = World, hs = hs, idle = idle, app_root = RESOURCES,
 		report = function(line) World.record("BENCH", line) end,
 	})

@@ -10,7 +10,7 @@
 --- 1. Only started timers and taps are listed. A session that types for hours arms
 ---    hundreds of thousands of timers and opens hundreds of taps; a loop that
 ---    kept the finished ones would measure itself instead of the driver.
---- 2. Two optional observers serve the benchmarks (tests/bench/probes):
+--- 2. Two optional observers serve the benchmarks (tests/bench/probe_*.lua):
 ---    world.trace_timer_owners names the code that armed each timer, and
 ---    world.on_timer(timer, cpu_sec) sees every callback.
 --- ==============================================================================
