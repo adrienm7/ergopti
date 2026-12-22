@@ -241,9 +241,12 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
 
+  # The E2E jobs run beside the Integration lots: they take nothing from them,
+  # and the wait cost the run the longer of the two. Build needs both stages, so
+  # a red Integration still builds and publishes no site.
   common-e2e:
     name: 'E2E tests (Shared UI rendering)'
-    needs: [common-integration]
+    needs: [shared-validation]
     if: inputs.site
     # Pinned: the locked Playwright (1.58.2) supports Ubuntu up to 24.04, and
     # ubuntu-latest moved to 26.04 (2026-11), where its browser install refuses
@@ -396,7 +399,7 @@ jobs:
   # shared UI tests, and Build waits for both.
   common-e2e-studio:
     name: 'E2E tests (Studio layout editor)'
-    needs: [common-integration]
+    needs: [shared-validation]
     if: inputs.site
     # Pinned like the shared UI job: the locked Playwright (1.58.2) supports
     # Ubuntu up to 24.04 (tools/test/test-ubuntu-ci-acquisition.cjs).
@@ -424,7 +427,7 @@ jobs:
 
   common-build:
     name: 'Build'
-    needs: [common-e2e, common-e2e-studio]
+    needs: [common-e2e, common-e2e-studio, common-integration]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:

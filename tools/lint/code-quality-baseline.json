@@ -3,8 +3,8 @@
 	"totals": {
 		"files": 4216,
 		"total": 18685,
-		"complex_function": 3191,
-		"long_function": 5071,
+		"complex_function": 3190,
+		"long_function": 5070,
 		"dead_export": 907,
 		"duplicate_block": 3428,
 		"long_file": 5835,
@@ -1608,7 +1608,7 @@
 		},
 		"apps/ergoptia/linux/core/lifecycle/engine/driver_control.lua": {
 			"complex_function": 2,
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/linux/core/lifecycle/engine/installation.lua": {
 			"import_cycle": 1
@@ -5830,7 +5830,7 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/macos/core/lifecycle/engine/driver_control.lua": {
-			"duplicate_block": 3
+			"duplicate_block": 2
 		},
 		"apps/ergoptia/macos/core/lifecycle/engine/launcher_environment.lua": {
 			"complex_function": 1
@@ -12468,7 +12468,6 @@
 		},
 		"packages/services/ai/src/common/engine/api/access_tokens.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"packages/services/ai/src/common/engine/api/base_url.lua": {
@@ -13004,7 +13003,7 @@
 			"long_function": 1
 		},
 		"packages/services/metrics/src/common/privacy/text_crypto.lua": {
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"packages/services/metrics/src/common/privacy/text_migration_core.lua": {
 			"dead_export": 3
@@ -13411,7 +13410,7 @@
 			"complex_function": 4,
 			"dead_export": 2,
 			"long_file": 4,
-			"long_function": 3
+			"long_function": 2
 		},
 		"tools/ci/package-publication-plan.cjs": {
 			"complex_function": 1
@@ -14055,7 +14054,7 @@
 			"complex_function": 1
 		},
 		"tools/test/browser/app-windows-accessibility.playwright.cjs": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"duplicate_block": 5,
 			"long_file": 7,
 			"long_function": 5
@@ -15399,7 +15398,7 @@
 			"long_function": 29
 		},
 		"tools/test/test-native-http-clock-evidence.cjs": {
-			"long_file": 11,
+			"long_file": 10,
 			"long_function": 4
 		},
 		"tools/test/test-native-menu-rows.cjs": {
@@ -15797,7 +15796,7 @@
 		},
 		"tools/test/verify-change.cjs": {
 			"complex_function": 4,
-			"dead_export": 4,
+			"dead_export": 3,
 			"import_cycle": 1,
 			"long_file": 19,
 			"long_function": 4

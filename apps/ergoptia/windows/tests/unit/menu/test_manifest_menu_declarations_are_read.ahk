@@ -335,23 +335,24 @@ _MM_WithCaptionLayout(Body) {
 _MM_HardwareLocaleState() {
 	global _I18nLocale, _I18nCache, _I18nCacheLoaded, _I18nActiveCacheIdentity, _I18nMissWarned
 	global _I18nCacheEn, _I18nCacheEnLoaded, _I18nCacheFr, _I18nCacheFrLoaded
-	global _I18nFallbacksWarmed, _I18nFlagExistsCache
+	global _I18nFallbacksWarmed, _I18nFlagExistsCache, _I18nConfiguredLocale
 	return [_I18nLocale, _I18nCache, _I18nCacheLoaded, _I18nActiveCacheIdentity, _I18nMissWarned,
 		_I18nCacheEn, _I18nCacheEnLoaded, _I18nCacheFr, _I18nCacheFrLoaded,
-		_I18nFallbacksWarmed, _I18nFlagExistsCache]
+		_I18nFallbacksWarmed, _I18nFlagExistsCache, _I18nConfiguredLocale]
 }
 
 /** Restores the exact translation objects and flags retained before the fixture. */
 _MM_RestoreHardwareLocale(State) {
 	global _I18nLocale, _I18nCache, _I18nCacheLoaded, _I18nActiveCacheIdentity, _I18nMissWarned
 	global _I18nCacheEn, _I18nCacheEnLoaded, _I18nCacheFr, _I18nCacheFrLoaded
-	global _I18nFallbacksWarmed, _I18nFlagExistsCache
+	global _I18nFallbacksWarmed, _I18nFlagExistsCache, _I18nConfiguredLocale
 	_I18nLocale := State[1]
 	_I18nCache := State[2], _I18nCacheLoaded := State[3], _I18nActiveCacheIdentity := State[4]
 	_I18nMissWarned := State[5]
 	_I18nCacheEn := State[6], _I18nCacheEnLoaded := State[7]
 	_I18nCacheFr := State[8], _I18nCacheFrLoaded := State[9]
 	_I18nFallbacksWarmed := State[10], _I18nFlagExistsCache := State[11]
+	_I18nConfiguredLocale := State[12]
 }
 
 /**
@@ -379,6 +380,18 @@ _MM_WithHardwareLocale(Code, Body) {
 		_MM_RestoreHardwareLocale(Saved)
 	}
 }
+
+; I18nInit also records the configured locale. Left behind, it made every full
+; save of a later test write locale = "fr": nine snapshot tests failed once the
+; two files ran in one process (found under Wine; the CI splits them).
+_MM_HardwareLocaleLeavesNoChoice() {
+	Before := I18nConfiguredLocale()
+	Other := Before == "fr" ? "en" : "fr"
+	_MM_WithHardwareLocale(Other, () => AssertEqual(Other, I18nConfiguredLocale(), "the fixture configures its locale"))
+	AssertEqual(Before, I18nConfiguredLocale(), "the fixture restores the configured locale it found")
+}
+Test("inert caption layout: the locale fixture restores the configured locale (fixture-configured-locale)",
+	_MM_HardwareLocaleLeavesNoChoice)
 
 _MM_CaptionLayoutRows() {
 	for Code in ["en", "fr"]

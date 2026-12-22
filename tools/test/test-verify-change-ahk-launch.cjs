@@ -24,7 +24,8 @@ let status = 2;
 const context = vm.createContext({
 	module: { exports: {} },
 	__dirname,
-	process,
+	// The Windows launch: a Linux host runs these gates under Wine instead.
+	process: { ...process, platform: 'win32' },
 	console: { log: (line) => output.push(line), error: (line) => output.push(line) },
 	require(name) {
 		if (name === 'node:fs')

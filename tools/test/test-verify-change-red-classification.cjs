@@ -55,6 +55,9 @@ function reportCli(failedScript, full = true, files = ['docs/audits/performance/
 	function load(name) {
 		// The planner's host guard probes the real host; these cases pin red classification only.
 		if (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };
+		// A host with Wine must neither run the suite nor change the classification under test.
+		if (name === './lib/wine-gate.cjs')
+			return { run: () => ({ skipped: 'no Wine in this fixture' }) };
 		if (name === 'node:fs') return { ...fs, existsSync: () => false };
 		// The range's changed paths, as Git's inventory reader returns them.
 		if (name === '../lib/git-paths.cjs') return { gitPaths: () => [...files] };

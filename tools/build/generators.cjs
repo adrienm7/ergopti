@@ -281,6 +281,13 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-metrics-vault.cjs',
+		outputs: [
+			'{metrics}/_generated/privacy/vault_data.lua',
+			'{ergoptia}/windows/_generated/metrics_vault.ahk'
+		]
+	},
+	{
 		script: 'codegen/codegen-keystats-tokens.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/tokens_data.lua',

@@ -825,6 +825,7 @@ InstallSendNoOps()
 #Include ../metrics/engine/shortcuts.ahk
 #Include ../metrics/ui/menu/metrics.ahk
 #Include ../metrics/ui/menu/actions.ahk
+#Include ../metrics/ui/menu/vault.ahk
 #Include unit/metrics/engine/metrics/test_shortcut_named_key.ahk
 #Include unit/settings/engine/persistence/test_shortcuts_types.ahk
 #Include unit/metrics/engine/metrics/test_preferences_global_barrier.ahk
@@ -1384,11 +1385,15 @@ global _AhkSubDir := ""
 ; keystats_text_cipher.ahk (KL_Enc_* at-rest encryption) is pure definitions
 ; with no top-level hotkeys, and keystats_sql.ahk now calls it, so it must load
 ; before the SQL builders.
+#Include ../metrics/engine/privacy/vault.ahk
 #Include ../metrics/engine/privacy/text_cipher.ahk
 ; keystats_text_migration.ahk (the data.sql rewrite that converts rows stored
 ; before the setting changed) is likewise pure definitions: its only side effect
 ; is armed by a timer from KL_Init, which the runner never calls.
 #Include ../metrics/engine/privacy/text_migration.ahk
+#Include ../metrics/adapters/transfer_files.ahk
+#Include ../metrics/engine/transfer/transfer.ahk
+#Include ../metrics/engine/transfer/backup.ahk
 #Include ../metrics/engine/journal/sql.ahk
 #Include unit/metrics/engine/journal/test_ingest_encryption_retry.ahk
 #Include unit/metrics/engine/journal/test_ingest_network_quiet.ahk
@@ -1435,6 +1440,8 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/journal/test_sql.ahk
 #Include unit/metrics/engine/journal/test_sql_literal_controls.ahk
 #Include unit/metrics/engine/privacy/test_text_cipher.ahk
+#Include unit/metrics/engine/privacy/test_vault.ahk
+#Include unit/metrics/engine/privacy/test_transfer.ahk
 #Include unit/metrics/engine/journal/test_sealing.ahk
 #Include unit/metrics/engine/privacy/test_text_migration.ahk
 #Include unit/settings/engine/migration/test_native_write.ahk

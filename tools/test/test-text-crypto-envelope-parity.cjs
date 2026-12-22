@@ -152,15 +152,37 @@ for (const rel of [
 const seal = read('_shared/metrics/engine/journal/seal.lua');
 const journal = read('windows/metrics/engine/journal/journal.ahk');
 if (seal && journal) {
-	const luaFields = (seal.match(/M\.FIELDS\s*=\s*\{([^}]*)\}/) || [])[1];
-	const ahkFields = (journal.match(/KL_JOURNAL_SEALED_FIELDS\s*:=\s*\[([^\]]*)\]/) || [])[1];
-	const names = (list) => (list ? list.match(/"[^"]*"/g).join(',') : undefined);
-	if (!luaFields || !ahkFields) {
-		errors.push('journal sealing: M.FIELDS or KL_JOURNAL_SEALED_FIELDS could not be parsed.');
-	} else if (names(luaFields) !== names(ahkFields)) {
+	// Which text fields each event type seals, as { type: 'field,field' }: both
+	// drivers name a shared list first, then map the types to a list or to its name.
+	const fieldsByType = (body, listPattern, entryPattern) => {
+		const names = (list) => (list.match(/"[^"]*"/g) || []).join(',');
+		const lists = new Map([...body.matchAll(listPattern)].map((m) => [m[1], names(m[2])]));
+		const types = [...body.matchAll(entryPattern)].map((m) => [
+			m[1],
+			lists.get(m[2]) ?? names(m[2])
+		]);
+		return Object.fromEntries(types.sort(([x], [y]) => (x < y ? -1 : 1)));
+	};
+	const luaFields = fieldsByType(
+		(seal.match(/M\.FIELDS\s*=[\s\S]*?M\.VAULT_FIELDS\s*=\s*\{[\s\S]*?\n\}/) || [''])[0],
+		/^(?:local )?([\w.]+)\s*=\s*\{([^{}=]*)\}/gm,
+		/(?<=[\t ])(\w+) = ([\w.]+|\{[^}]*\})(?=,)/g
+	);
+	const ahkFields = fieldsByType(
+		(journal.match(/_KL_JournalSealedFields\(\) \{[\s\S]*?\n\}/) || [''])[0],
+		/(\w+) := \[([^\]]*)\]/g,
+		/"(\w+)", (\w+|\[[^\]]*\])(?=[,)])/g
+	);
+	const typed = 'typing' in luaFields && 'llm_accepted' in luaFields && luaFields.typing !== '';
+	if (!typed || Object.keys(ahkFields).length === 0) {
+		errors.push('journal sealing: M.VAULT_FIELDS or _KL_JournalSealedFields could not be parsed.');
+	} else if (JSON.stringify(luaFields) !== JSON.stringify(ahkFields)) {
 		errors.push(
-			`journal sealing: Windows seals [${names(ahkFields)}] but the shared list is [${names(luaFields)}].`
+			`journal sealing: Windows seals ${JSON.stringify(ahkFields)} but the shared list is ${JSON.stringify(luaFields)}.`
 		);
+	}
+	if (Object.values(luaFields).some((fields) => fields === '')) {
+		errors.push('journal sealing: an event type of M.VAULT_FIELDS names no field.');
 	}
 	const luaMark = luaConst(seal, 'MARK');
 	if (!luaMark || !journal.includes(`"${luaMark}"`)) {

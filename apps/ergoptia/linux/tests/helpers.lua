@@ -837,6 +837,7 @@ local MODULE_FAMILIES = {
 		"metrics.engine.ledger",
 		"metrics.engine.pointer_metrics",
 		"metrics.engine.privacy.roi_policy",
+		"metrics.engine.journal.device_ledger",
 		"metrics.engine.journal.sqlite_child",
 		"metrics.engine.journal.sqlite_command",
 		"metrics.engine.reader.sqlite_reader",
@@ -848,6 +849,7 @@ local MODULE_FAMILIES = {
 		"metrics.engine.tap_click_sources",
 		"metrics.engine.privacy.text_cipher",
 		"metrics.engine.privacy.text_migration",
+		"metrics.engine.privacy.vault_pass",
 	},
 	["modules.shortcuts"] = {
 		"shortcuts.engine.accented_shortcuts",

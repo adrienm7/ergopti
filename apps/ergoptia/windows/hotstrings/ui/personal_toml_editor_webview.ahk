@@ -264,7 +264,7 @@ _HsEdWeb_TryOpen(DefaultSection := "", &FailureReason := "") {
 
 ; Receives messages from the page. The frontend JSON-encodes every payload for
 ; the WebView2 channel, so each message is an object {action, data}. Handled
-; actions: save, save_pref, window_focus, close.
+; actions: save, save_pref, window_focus, metrics.backup_now, close.
 _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 	if !_HsEdWeb_SessionCurrent(SessionEpoch)
 		return
@@ -291,11 +291,23 @@ _HsEdWeb_OnWebMessage(SessionEpoch, Handler, Args) {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_SavePref, Data), -1)
 	} else if (Action == "close") {
 		SetTimer(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_Close), -1)
+	} else if (Action == "metrics.backup_now") {
+		TimerArmNextTick(_HsEdWeb_SessionCall.Bind(SessionEpoch, _HsEdWeb_BackupNow, SessionEpoch))
 	} else if (Action == "window_focus") {
 		; Set at once, not deferred: the next key typed in the trigger field must
 		; already reach it raw. It only flips a claim, no COM or file work.
 		_HsEdWeb_SetRecording(Data)
 	}
+}
+
+; Makes the statistics copy now and hands the page its result
+; (metrics/engine/transfer/backup.ahk describes it).
+_HsEdWeb_BackupNow(SessionEpoch) {
+	global _ConfigDir
+	Result := KL_Backup_Now(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
+	; The copy lets other threads run: the window may have closed since
+	if _HsEdWeb_SessionCurrent(SessionEpoch)
+		_HsEdWeb_Eval("if(window.metricsBackupResult)metricsBackupResult(" . KL_Backup_ResultJson(Result) . ")")
 }
 
 ; The page sends window_focus for its trigger field only

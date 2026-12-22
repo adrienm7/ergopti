@@ -26,10 +26,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const {
+	UNNAMED,
+	failuresOfLog,
 	luaRuntime,
 	planShards,
 	redFiles,
-	redModulesOfLog,
+	redNames,
 	runLuaShards,
 	suiteOrder
 } = require('./lib/lua-shards.cjs');
@@ -84,20 +86,28 @@ for (const [why, status, receipt] of [
 ])
 	assert.deepEqual(redFiles(pair, status, receipt), pair, `${why} leaves the whole shard red`);
 
-assert.deepEqual(
+const failures = failuresOfLog(
 	[
-		...redModulesOfLog(
-			[
-				'# lua_timing {"kind":"case","module":"tests.a","status":"pass"}',
-				'# lua_timing {"kind":"case","module":"tests.b","status":"fail"}',
-				'  FAIL tests.c — left a test double',
-				'  FAIL a case name — its text'
-			].join('\n')
-		)
-	],
-	['tests.b', 'tests.c'],
-	'a base log names its red modules by failed rows and end-of-module checks'
+		'# lua_timing {"kind":"case","module":"tests.a","name":"fine","status":"pass"}',
+		'# lua_timing {"kind":"case","module":"tests.b","name":"first","status":"fail"}',
+		'# lua_timing {"kind":"case","module":"tests.b","name":"second","status":"fail"}',
+		'# lua_timing {"kind":"case","module":"tests.b","name":"first","status":"fail"}',
+		'# lua_timing {"kind":"module","module":"","name":"tests.d","status":"fail"}',
+		'  FAIL tests.c — left table: 0x55d0c8 behind',
+		'  FAIL a case name — its text'
+	].join('\n')
 );
+assert.deepEqual(
+	Object.fromEntries(failures),
+	{
+		'tests.b': ['first', 'second'],
+		'tests.d': ['tests.d'],
+		'tests.c': ['left table: 0x behind']
+	},
+	'a log names each failed case, load and end-of-module check of its red modules'
+);
+assert.deepEqual(redNames('tests/b.lua', failures), ['first', 'second']);
+assert.deepEqual(redNames('tests/e.lua', failures), [UNNAMED], 'a death still has a name');
 
 // ==================================================
 // ==================================================

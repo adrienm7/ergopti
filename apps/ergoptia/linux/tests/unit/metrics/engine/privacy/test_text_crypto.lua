@@ -192,15 +192,15 @@ end)
 -- =========================================
 
 helpers.describe("text_crypto — the commands", function()
-	helpers.it("never re-derives the key on a per-value command", function()
-		-- THE performance trap. -pbkdf2 at 600 000 iterations costs about half a
-		-- second; on the per-value path that is the difference between a working
-		-- keystats and an unusable one.
-		for _, cmd in ipairs({ TextCrypto.encrypt_command(KEY, IV), TextCrypto.decrypt_command(KEY, IV) }) do
-			helpers.assert_true(cmd:find("pbkdf2", 1, true) == nil,
-				"per-value commands must use the cached key, never re-derive it")
-			helpers.assert_contains(cmd, "-K " .. KEY, "the cached key must be passed directly")
+	helpers.it("composes no command that would carry the derived key", function()
+		-- openssl takes a raw key only as its -K argument, which any process of the
+		-- user reads in the process table: each driver ciphers in its own process.
+		local names = {}
+		for name, member in pairs(TextCrypto) do
+			if type(member) == "function" and name:find("command", 1, true) then names[#names + 1] = name end
 		end
+		helpers.assert_eq(table.concat(names, ","), "derive_key_command")
+		helpers.assert_nil(TextCrypto.derive_key_command("stdin"):find("-K ", 1, true))
 	end)
 
 	helpers.it("derives with a high iteration count exactly where it is affordable", function()
@@ -214,13 +214,6 @@ helpers.describe("text_crypto — the commands", function()
 		local cmd, reason = TextCrypto.derive_key_command("pass:hunter2")
 		helpers.assert_nil(cmd, "-pass pass:<secret> publishes the key to every local account")
 		helpers.assert_type(reason, "string")
-	end)
-
-	helpers.it("refuses a malformed key or IV instead of encrypting with it", function()
-		helpers.assert_nil((TextCrypto.encrypt_command("tooshort", IV)))
-		helpers.assert_nil((TextCrypto.encrypt_command(KEY, "tooshort")))
-		helpers.assert_nil((TextCrypto.encrypt_command(string.rep("zz", 32), IV)), "z is not hex")
-		helpers.assert_nil((TextCrypto.decrypt_command(nil, IV)))
 	end)
 
 	helpers.it("parses the derived key and rejects junk", function()

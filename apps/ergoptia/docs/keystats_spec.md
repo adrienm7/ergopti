@@ -189,7 +189,7 @@ moment de générer les INSERT statements.
 `WPM_WINDOW_MS=15000` · `WPM_MIN_DURATION_MS=2000` ·
 `IDLE_CHECK_INTERVAL_SEC=10` · `MAINTENANCE_INTERVAL_SEC=5` ·
 `SYSTEM_LOAD_POLL_INTERVAL_MS=300000` · `SYNTH_MATCH_DELAY_MS=3` ·
-`AUTO_FLUSH_IDLE_MS=120000` · `MAX_KEYSTROKE_DELAY_MS=5000` ·
+`LEDGER_ROW_IDLE_CUT_MS=5000` · `LEDGER_ROW_MAX_EVENTS=256` · `MAX_KEYSTROKE_DELAY_MS=5000` ·
 `THINK_PAUSE_THRESHOLD_MS=2000` · `WPM_MAX_EVENT_DELAY_MS=5000` ·
 `BURST_GAP_MS=1000` · `MIN_BURST_FOR_CPM=10` · `SESSION_GAP_MS=300000` ·
 `BURST_LENGTH_BUCKETS={1,5,10,20,50,100,200,500}` ·
@@ -197,6 +197,22 @@ moment de générer les INSERT statements.
 `UI_PAUSE_BUCKETS_MS={1000,2000,3000,5000,10000,20000,30000,60000}` ·
 `SESSION_DURATIONS_CAP=100` · `TRIGGER_LOOKBACK_LEN=50` ·
 `WIN_TITLES_CAP=100`.
+
+The ledger row rule (row format 2) is one catalog for the three drivers:
+`packages/services/metrics/catalog/common/ledger_rows.json`, generated into
+`_shared/metrics/engine/journal/row_format_data.lua` and
+`windows/_generated/ledger_rows.ahk`. An `events_typing` row closes after a
+boundary marker (Enter, Tab, Esc, the arrows, Home, End, Page Up, Page Down,
+Delete, F1-F12), when it holds 256 keystrokes, when the typing context changes,
+and before a keystroke that follows 5 s of silence; a row with no keystroke
+closes 5 s after it opened. A row is dated by its first keystroke, whenever it is
+written, and a keystroke of another local day opens a new row. A space or a full stop does not close a row, and
+neither does the Windows 200 ms flush tick nor the Linux 5 s tick. Each
+keystroke is `[token, delay_ms, meta]`, and `meta` holds only `s` (1 on a
+synthetic keystroke), `st`, `kc`, `sk` and `erase`; a row of format 1 also
+carries `c`, `ss`, `r`, `m`, `d`, `dk` and `cp`, which no reader uses. The
+corpus `_shared/tests/corpus/keystats/ledger_row_vectors.json` pins the rule on
+the three drivers and bounds a row's `events_json` to 30 bytes a keystroke.
 
 Constantes ingest / cache :
 
@@ -819,7 +835,7 @@ PRAGMA foreign_keys = OFF;
 
 -- === ingest batch 2026-05-08 09:14:23.456 (lines 1..) ===
 BEGIN TRANSACTION;
-INSERT OR IGNORE INTO events_typing (device_id, id, ts, date, app, title, url, field_role, layout, document_path, is_fullscreen, in_meeting, mouse_clicks, mouse_scrolls, mouse_distance_px, pause_before_ms, battery_level, audio_volume, wpm, text, rich_text, events_json) VALUES ('abc-123-def-456', 1, '2026-05-08 09:14:21.123', '2026-05-08', 'Safari', 'GitHub', NULL, 'Unknown', 'Ergopti', NULL, 0, 0, 0, 0, 0, 4250, 78, 0.5, 92.5, 'hello', 'hello', '[["h",0,{"s":false,"st":"none","c":false,"ss":"right","r":"h","m":"","h":67,"d":0,"dk":false,"cp":false,"kc":4}]]');
+INSERT OR IGNORE INTO events_typing (device_id, id, ts, date, app, title, url, field_role, layout, document_path, is_fullscreen, in_meeting, mouse_clicks, mouse_scrolls, mouse_distance_px, pause_before_ms, battery_level, audio_volume, wpm, text, rich_text, events_json) VALUES ('abc-123-def-456', 1, '2026-05-08 09:14:21.123', '2026-05-08', 'Safari', 'GitHub', NULL, 'Unknown', 'Ergopti', NULL, 0, 0, 0, 0, 0, 4250, 78, 0.5, 92.5, 'hello', 'hello', '[["h",0,{"kc":4}]]');
 INSERT OR IGNORE INTO agg_app_day (device_id, date, app, chars, time_ms, ...) VALUES ('abc-123-def-456', '2026-05-08', 'Safari', 5, 320, ...) ON CONFLICT(device_id, date, app) DO UPDATE SET chars = chars + excluded.chars, time_ms = time_ms + excluded.time_ms;
 INSERT OR REPLACE INTO ngram_chars (device_id, date, app, token, c, td, cd, e, esrc_json) VALUES ('abc-123-def-456', '2026-05-08', 'Safari', 'h', 1, 0, 0, 0, '{}') ON CONFLICT(device_id, date, app, token) DO UPDATE SET c = c + 1;
 COMMIT;
@@ -1048,12 +1064,15 @@ l'utilisateur ne tape pas.
 - `view_cache` cap : 50 MB total. LRU eviction. Pour référence :
   un JSON de dashboard top-100 bigrams sur 1 an pèse <100 KB → 500
   vues différentes peuvent cohabiter avant éviction.
-- `db.sqlite` croissance : ~5-10 MB / mois pour un user typique
-  (typing data tables compresseraient bien mais SQLite ne compresse pas
-  par défaut — VACUUM nightly suffit).
-- `data.sql` : ~même volume que db.sqlite mais en texte (plus gros,
-  ~2-3×). Compresse comme un texte (Git pack files efficaces, ratio
-  > 5:1).
+- `data.sql`: a typing row costs about 300 bytes of SQL around its
+  keystrokes and about 28 bytes of `events_json` a keystroke (more once
+  encrypted, the envelope being base64). Under row format 1 the cut decided
+  the size: Windows wrote a row every 200 ms flush, about 400 bytes a
+  keystroke (10 GB a year at 100k keys a day), and macOS wrote one row a word
+  with about 95 bytes of metadata a keystroke. Under format 2 a row is a line
+  of typing, so the row overhead spreads over its keystrokes; the corpus bound
+  above holds the per-keystroke part. The aggregate upserts of each ingest
+  batch come on top. The former "5-10 MB a month" figure is obsolete.
 
 ---
 

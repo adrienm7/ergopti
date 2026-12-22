@@ -1055,9 +1055,12 @@ local function handle_key(event_obj)
 
 		local delay = CoreState.last_time > 0 and math.floor(now - CoreState.last_time) or 0
 		CoreState.last_time = now
-		-- The shared row rule: a keystroke after a silence of the idle cut opens
-		-- a new row, before its character touches the buffer or its text.
-		if RowFormat.cuts_before(#CoreState.buffer_events, delay) then
+		-- The shared row rule: a keystroke after a silence of the idle cut, or of
+		-- another day than the row's first one, opens a new row before its
+		-- character touches the buffer or its text.
+		local open_count = #CoreState.buffer_events
+		if open_count > 0 and RowFormat.cuts_before(open_count, delay,
+			Timestamp.day(CoreState.buffer_started_epoch), Timestamp.day(Timestamp.now_epoch())) then
 			LogManager.flush_buffer()
 			CoreState.last_time = now
 		end
@@ -1277,9 +1280,22 @@ function M.set_options(opts)
 	CoreState.options = type(opts) == "table" and opts or {}
 
 	local TextCipher = require("metrics.engine.privacy.text_cipher")
-	local want = CoreState.options.encrypt == true
+	-- The metrics vault (option « Coffre + code ») decides which envelope the
+	-- cipher writes; a vault that exists keeps encryption on even while it is
+	-- locked, so the cipher refuses typed text instead of storing it in clear.
+	local Vault = require("metrics.engine.privacy.vault")
+	require("metrics.adapters.transfer_host").attach(M.vault_opened)
+	if not Vault.keyring() then
+		-- The Keychain answers later: rows stored before the vault are sealed then
+		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher, function(state)
+			if state == "unlocked" then require("metrics.engine.privacy.text_migration").resume_for_posture(true) end
+		end)
+		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
+	end
+	local vault_present = Vault.keyring() ~= nil and Vault.keyring().state() ~= "absent"
+	local want = CoreState.options.encrypt == true or vault_present
 	if CoreState.options.encrypt ~= false and TextCipher.prepare_roi_encryption() ~= true then return false end
-	if want and not TextCipher.is_available() then
+	if want and not vault_present and not TextCipher.is_available() then
 		Logger.error(LOG, "At-rest encryption is configured on but no key can be derived — staying off.")
 		want = false
 	end
@@ -1293,6 +1309,13 @@ function M.set_options(opts)
 
 	Logger.debug(LOG, "Options updated (at-rest encryption: %s).", tostring(want))
 	return true
+end
+
+--- Applies a vault that was just created or opened: typed text may be collected
+--- again under it, and the rows stored before it are sealed.
+--- @return boolean
+function M.vault_opened()
+	return M.set_options(CoreState.options)
 end
 
 --- Copies only plain configuration data, never native handles or metrics records.
@@ -1426,7 +1449,8 @@ function M.apply_configuration(config)
 		return false
 	end
 	if cipher.set_enabled(enabled, config.options.encrypt) ~= true then return false end
-	if cipher.is_enabled() ~= enabled then return false end
+	-- A vault stays on whatever a restored or recommended configuration says
+	if cipher.vault_state() == "absent" and cipher.is_enabled() ~= enabled then return false end
 	CoreState.options = copy_configuration(config.options)
 	sync_roi_text()
 	CoreState.disabled_apps = _physical_configuration_binding
@@ -2509,6 +2533,7 @@ function M.start(script_control)
 					invoke_runtime_callback(runtime_generation, "Maintenance timer", function()
 						Watchers.perform_maintenance()
 						tick_roi()
+						require("metrics.adapters.transfer_host").daily()
 					end)
 				end, function(candidate) _maintenance_timer = candidate end)
 			if not maintenance_committed then

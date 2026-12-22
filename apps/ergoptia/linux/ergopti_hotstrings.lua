@@ -2520,13 +2520,17 @@ local function main()
 		-- own privacy verdict, or the current one for an auto-repeat, which
 		-- publishes no physical transition. Recorded before the undo below, which
 		-- returns: the press deleted a character whatever the daemon does next.
+		-- Escape, the arrows, the navigation and function keys go the same way:
+		-- each is a marker of the typing ledger and closes its row, as on
+		-- Windows and macOS (keystats.row_marker).
 		-- The code table is required here, not at file scope: main() and this
 		-- callback sit near LuaJIT's 60-upvalue limit.
-		if key_name == "backspace" then
+		local marker = keystats.row_marker(key_name, detail)
+		if key_name == "backspace" or marker then
 			local admission = physical_privacy_admission
 			physical_privacy_admission = nil
 			local admitted
-			if admission and admission.code == require("platform.input.evdev_codes").KEY_BACKSPACE then
+			if admission and require("platform.input.evdev_codes").CONTROL_NAME_OF[admission.code] == key_name then
 				admitted = admission.allowed
 			else
 				admitted = not secure_focus_guard.blocks_text()
@@ -2538,7 +2542,11 @@ local function main()
 				else
 					keystats.unsuppress()
 				end
-				keystats.record_correction(app_id, math.floor(Monotonic.now_ms()))
+				if marker then
+					keystats.record_marker(app_id, marker, math.floor(Monotonic.now_ms()), admission and admission.code)
+				else
+					keystats.record_correction(app_id, math.floor(Monotonic.now_ms()))
+				end
 			end
 		end
 

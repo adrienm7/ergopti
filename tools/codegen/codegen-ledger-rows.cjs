@@ -15,9 +15,9 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { publish } = require('../lib/generated-outputs.cjs');
 
-const ROOT = repoPaths.REPO_ROOT;
-const SOURCE = path.join(ROOT, repoPaths.rel('metrics', 'catalog', 'common', 'ledger_rows.json'));
+const SOURCE = repoPaths.abs('metrics', 'catalog', 'common', 'ledger_rows.json');
 // Written into the metrics package; its mount serves the file at the engine path.
 const LUA = repoPaths.rel('metrics', '_generated', 'journal', 'row_format_data.lua');
 const AHK = repoPaths.rel('ergoptia.windows', '_generated', 'ledger_rows.ahk');
@@ -99,22 +99,4 @@ function ahk() {
 }
 
 validate(data);
-const outputs = { [LUA]: lua(), [AHK]: ahk() };
-
-if (process.argv.includes('--check')) {
-	const stale = Object.keys(outputs).filter((file) => {
-		const target = path.join(ROOT, file);
-		return !fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== outputs[file];
-	});
-	if (stale.length > 0) {
-		console.error(`Stale ledger row format data: ${stale.join(', ')}.`);
-		process.exit(1);
-	}
-	console.log('[OK] Ledger row format data is current.');
-} else {
-	for (const [file, content] of Object.entries(outputs)) {
-		fs.mkdirSync(path.dirname(path.join(ROOT, file)), { recursive: true });
-		fs.writeFileSync(path.join(ROOT, file), content, 'utf8');
-	}
-	console.log('[OK] Generated ledger row format data.');
-}
+publish('ledger row format constants', { [LUA]: lua(), [AHK]: ahk() });

@@ -139,13 +139,28 @@ the general process port's decoding contract to repair one fixture.
 
 On a Linux host without Windows, Ubuntu's Wine 9 (`wine`, `wine64`) plus
 `xvfb` runs the headless unit suite with the official AutoHotkey 2.0.26 x64
-zip: `xvfb-run -a wine AutoHotkey64.exe /ErrorStdOut <run_all.ahk as a Z:\
-path> --only "<slug>"`. Without a display the first window creation fails and
-the script exits silently. Stdout (`FileAppend(..., "*")`) reaches the shell;
-the TAP file lands under the prefix's `drive_c/users/<user>/Temp`. Loading all
-14,500 tests takes about 20 s. This is portable evidence for pure AHK logic
-only: hooks, SendInput, WebView2, PowerShell workers and real desktop timing
-still need a Windows runner or the maintainer's PC.
+zip. `tools/test/run-ahk-wine-suite.cjs` drives it (the gates of
+`verify-change` use it): load check, batches over several desktops, replay of a
+crashed file, one budget; `tools/test/lib/wine-host.cjs` owns the pin, the
+prefixes and the displays. Without a display the first window creation fails and
+the script exits silently. Two runs must never share a prefix (#SingleInstance
+Force kills the first) nor a display (clipboard and focus belong to it).
+On 2026-12-22 (4 cores, Wine 9.0) the load check took 9 s, the end-to-end corpus
+31 s and the whole suite 27 min: 16,839 passed, 852 failed, and a second run
+failed the same tests but 13. `tools/test/ahk-wine-ledger.json` gives each its
+cause. Half come from one gap: Wine exports `SystemTimeToTzSpecificLocalTimeEx`
+from kernelbase and not from kernel32, so every dated metrics event throws. The
+rest needs PowerShell, national layouts, mandatory file locks or UI Automation,
+which still need a Windows runner or the maintainer's PC. The installer adds the
+official Windows `curl.exe`, which Windows ships and Wine lacks: it turned 55 of
+the 60 curl reds green.
+
+One process per batch of the runner's order also shows what the CI's split by
+module hides: a fixture that left the configured locale behind broke nine
+snapshot tests in another module's file.
+`--isolate` runs each file in its own process: a red that disappears there is a
+leak, not a Wine limit. That is how a deferred submenu left busy by a failed
+diagnostic sample was found, a defect of the driver itself.
 
 ### project-ahk-session-tests-need-no-resident-driver
 

@@ -253,6 +253,13 @@ local function _manifest_metrics_rows(ctx, k)
 		return committed
 	end
 	getters["metrics_encrypt_enabled"] = privacy("encrypt")
+	local TransferHost = require("metrics.engine.transfer.host")
+	getters["metrics_vault_absent"] = TransferHost.vault_absent
+	TransferHost.set_on_changed(ctx.on_menu_changed)
+	--- One vault row: the service is built when a row is used, not with the menu.
+	local function vault(name)
+		return function() TransferHost.service().commands[name]() end
+	end
 	render_ctx.state_getters = getters
 	-- The category switch, the submenu's first row: appindicator binds item.fn
 	-- only on a row with no submenu, so the parent cannot carry it.
@@ -338,6 +345,8 @@ local function _manifest_metrics_rows(ctx, k)
 		collection = { toggle = toggle_collection },
 		scope = { restore = restore_metrics_scope },
 		encryption = { toggle = toggle("encrypt", k.set_encrypt_enabled) },
+		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
+			backup = vault("backup") },
 		filters = filter_port,
 		windows = { typing = open_window("metrics_typing"), apps = open_window("metrics_apps") },
 		wpm_widget = wpm_widget_port,

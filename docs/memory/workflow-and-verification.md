@@ -470,12 +470,24 @@ a check of many independent cases over the queue with `openShare`
 `package.loaded` entries must restore the absent ones too
 (`helpers.keep_loaded`): in shards no earlier file may have loaded them.
 
+A page test whose scenarios each open their own page runs them over one browser
+per core with `runScenarios` (`tools/test/lib/browser-scenarios.cjs`); read its
+printed times first, since one scenario that walks every locale alone sets the
+length of the run. Registered generators start through
+`tools/build/run-generator.cjs`, which writes a file only when it changes. An
+identity taken from `PATH` must leave out what Git and npm prepend: the pre-push
+hook sees another `PATH` than the shell that pushed. A CI job that needs the
+history for its commits fetches it with `--filter=blob:none` (104 to 13 s), and
+a script that pages through past runs reads them side by side
+(`readGitHubApis`).
+
 ### project-macos-lane-runner-budget
 
 Hosted macOS jobs share five concurrent runners across the account; a sixth
-queues. Every lane is strictly sequential (Unit, Integration, E2E, Build,
+queues. Every native lane is strictly sequential (Unit, Integration, E2E, Build,
 Install and launch, Verdict): a failure skips every later stage and no stage
-runs beside another. The macOS Build used to start after Integration beside
+runs beside another. Common alone runs its E2E jobs beside Integration, and
+its Build waits for both. The macOS Build used to start after Integration beside
 E2E and wait in `managed-ollama-handoff.cjs await-qualified` for both
 qualified native inputs (measured 2026-10-20: the lane was bound by the runner
 budget and by long cells, not by test time). It now needs `e2e-hs`, so the wait

@@ -100,7 +100,13 @@ async function main(argv) {
 			JSON.stringify(
 				outcome.skipped
 					? outcome
-					: { shards: outcome.shards.map(({ files: list, red }) => ({ files: list, red })) }
+					: {
+							shards: outcome.shards.map(({ files: list, red, names }) => ({
+								files: list,
+								red,
+								names
+							}))
+						}
 			),
 			'utf8'
 		);

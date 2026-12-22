@@ -22,6 +22,7 @@ local function with_collector(body)
 		preferences.set = function() state.writes = state.writes + 1; return true end
 		package.loaded["metrics.engine.preferences"] = preferences
 		package.loaded["metrics.engine.privacy.text_cipher"] = {
+			vault_state = function() return "absent" end,
 			is_enabled = function() return state.cipher end,
 			is_available = function() return state.available end,
 			set_enabled = function(value)

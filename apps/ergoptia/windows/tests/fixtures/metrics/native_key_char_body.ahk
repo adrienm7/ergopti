@@ -130,6 +130,11 @@ _KID_Exercise() {
 		ExpectedText := _KID.Mode == "letter" ? "a" : _KID.Mode == "enter" ? "`n" : _KID.Mode == "tab" ? "`t" : "keep"
 		_KSD_Require(StrReplace(_KID.Edit.Value, "`r`n", "`n") == ExpectedText,
 			"The exact native input must produce its independently expected receiver contents.")
+		; Enter and Tab close the ledger row they end: it then waits for the flush
+		Row := Keystats._retry_snapshots.Length ? Keystats._retry_snapshots[1]
+			: {Events: Keystats.buffer_events, Text: Keystats.buffer_text}
+		_KSD_Require(Keystats._retry_snapshots.Length == 0 || Keystats.buffer_events.Length == 0,
+			"One keystroke cannot reach both a closed row and an open one.")
 		Tokens := ""
 		Recorded := KeystatsRecordedRows()
 		_KSD_Require(Recorded.Broken == "", "The accepted keystroke must follow the shared row rule: " . Recorded.Broken)

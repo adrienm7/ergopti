@@ -596,6 +596,16 @@ function M.write(text)
 	return write_backend_checked(b, text)
 end
 
+--- Writes a private text the user asked for: clipboard managers are asked not to
+--- keep it, where the session's clipboard can carry that request.
+--- @param text string
+--- @return boolean
+function M.write_transient(text)
+	local b = backend()
+	if not b then return false end
+	return write_transient_checked(b, text)
+end
+
 
 
 

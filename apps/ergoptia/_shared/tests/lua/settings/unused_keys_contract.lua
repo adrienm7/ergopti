@@ -29,7 +29,6 @@ local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 
 local STAMP = "20990101-000000"
-local _sequence = 0
 
 
 
@@ -42,14 +41,16 @@ local _sequence = 0
 -- ===============================
 
 --- A fresh absolute config path inside the host's scratch directory. The
---- backup lands next to it, so no directory has to be created.
---- @return string
+--- backup lands next to it, so no directory has to be created. The system
+--- reserves the name: the test processes run side by side, and LuaJIT draws the
+--- same random numbers in each, so a clock and a draw named one file for two.
+--- @return string path
+--- @return string reservation The file that keeps the name taken, for the caller to remove.
 local function new_config_path()
 	local base = os.getenv("TMPDIR") or os.getenv("TEMP") or os.getenv("TMP") or "/tmp"
 	base = NativePath.without_trailing_separators(base)
-	_sequence = _sequence + 1
-	return string.format("%s/ergopti_unused_keys_%d_%d_%d.toml", base, os.time(),
-		math.random(100000, 999999), _sequence)
+	local reservation = os.tmpname()
+	return base .. "/ergopti_unused_keys_" .. reservation:match("[^/\\]+$") .. ".toml", reservation
 end
 
 local function write_bytes(path, content)
@@ -71,7 +72,7 @@ end
 --- @param content string|nil Initial config bytes; nil leaves the file absent.
 --- @param body function body(path).
 local function with_config(content, body)
-	local path = new_config_path()
+	local path, reservation = new_config_path()
 	if content then write_bytes(path, content) end
 	local ok, err = pcall(body, path)
 	-- Linux stages under this process's name (CFD-1), macOS under `.tmp`.
@@ -81,6 +82,7 @@ local function with_config(content, body)
 		os.remove(file .. ".tmp")
 		if has_owner then os.remove(StageOwner.stage_path(file)) end
 	end
+	os.remove(reservation)
 	if not ok then error(err, 0) end
 end
 

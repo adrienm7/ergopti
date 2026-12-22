@@ -51,6 +51,9 @@ const { createNameSearch } = require('./lib/file-naming.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
+const WineGate = require('./lib/wine-gate.cjs');
+const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
+const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
 const commitScopes = require('../lib/commit-scopes.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -1506,7 +1509,8 @@ const GATE_COMMANDS = {
 	'windows-exe-surface': { npm: 'test:windows-exe-av-surface', coveredBy: 'js' },
 	js: { npm: 'test:js' },
 	'macos-tooltip-canvas': { npm: 'test:macos-tooltip-canvas' },
-	'swift-launcher': { npm: 'test:macos-swift-launcher' },
+	// Its runner exits 0 elsewhere, which read as a pass of a test that never ran.
+	'swift-launcher': { npm: 'test:macos-swift-launcher', platform: 'darwin' },
 	'xkb-python': { npm: 'test:xkb' },
 	hs: { npm: 'test:hs' },
 	'hs-e2e': { npm: 'test:hs:e2e', windowsDeferral: WSL_E2E_DEFERRAL },
@@ -1529,12 +1533,12 @@ const GATE_COMMANDS = {
 	'linux-runtime-native': { npm: 'test:linux:runtime-native' },
 	'linux-portable-network-native': { npm: 'test:linux:portable-network-native' },
 	'linux-fd-sha256-native': { npm: 'test:linux:fd-sha256-native' },
-	'ahk-parse': { npm: 'test:ahk-parse' },
+	'ahk-parse': { npm: 'test:ahk-parse', wine: 'load-check' },
 	// Both run a subset of test:js, so a selected js gate makes them duplicates.
 	'cross-cutting': { npm: 'test:js:always', coveredBy: 'js' },
 	'feature-js': { npm: 'test:js', checks: true, coveredBy: 'js' },
-	'ahk-suite': { ahk: 'run_all.ahk' },
-	'ahk-e2e': { ahk: 'e2e/run_e2e.ahk' }
+	'ahk-suite': { ahk: 'run_all.ahk', wine: 'suite' },
+	'ahk-e2e': { ahk: 'e2e/run_e2e.ahk', wine: 'e2e' }
 };
 
 /**
@@ -1591,9 +1595,10 @@ function startLuaFiles(gate, files) {
 		child.on('close', (status, signal) => {
 			const outcome = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : {};
 			const inRepo = (names) => names.map((name) => `${Features.APP_ROOT}/${driver}/${name}`);
-			const shards = outcome.shards?.map(({ files: ran, red }) => ({
+			const shards = outcome.shards?.map(({ files: ran, red, names }) => ({
 				files: inRepo(ran),
-				red: inRepo(red)
+				red: inRepo(red),
+				names: Object.fromEntries(red.map((file) => [inRepo([file])[0], names[file]]))
 			}));
 			resolve({
 				status,
@@ -1635,6 +1640,8 @@ function runGate(gate, info = {}) {
 		return {
 			skipped: `${gate} requires ${spec.platform}; mandatory native CI remains unexecuted here`
 		};
+	if (spec.wine && process.platform !== 'win32')
+		return WineGate.run(gate, spec.wine, info.files, gateRoot);
 	if (Array.isArray(info.files)) {
 		if (info.files.length === 0)
 			return {
@@ -1660,7 +1667,7 @@ function runGate(gate, info = {}) {
 		return info.checks
 			? runJsChecks('test:js', [`--checks=${info.checks.join(',')}`, '--jobs=auto'])
 			: runJsChecks(spec.npm);
-	if (spec.npm) return runNpm(spec.npm);
+	if (spec.npm) return runNpm(spec.npm, [], sourceBoundEnvironment(gate, gateRoot));
 	const ahk = findAhk();
 	if (!ahk) return { skipped: 'AutoHotkey v2 not installed on this machine' };
 	// Parser errors occur before script-level diagnostics can run. Keep both
@@ -1715,23 +1722,6 @@ function runGate(gate, info = {}) {
 	);
 	for (const error of manifest.errors.slice(0, 20)) console.error(`  - ${error}`);
 	return result.status === 0 ? { ...result, status: 1 } : result;
-}
-
-// The exit status of a run stopped by Ctrl+C or a kill, as a shell reports SIGINT.
-const INTERRUPTED_EXIT = 130;
-// Exit statuses of a child stopped from outside: 128 + SIGINT, SIGTERM or
-// SIGKILL from a POSIX shell, and Windows' STATUS_CONTROL_C_EXIT.
-const INTERRUPTED_STATUSES = new Set([130, 137, 143, 0xc000013a]);
-
-/**
- * Whether a gate was stopped from outside rather than failing on its own; the
- * run must then end at once with a failing status, so that a pre-push hook that
- * is interrupted never lets the push through.
- * @param {object} result spawnSync-like result.
- * @returns {boolean} Whether the gate was interrupted.
- */
-function wasInterrupted(result) {
-	return Boolean(result.signal) || INTERRUPTED_STATUSES.has(result.status);
 }
 
 /**
@@ -1989,23 +1979,28 @@ async function luaFilesRedAlone(gate, files) {
 		lists: inDriver(driver, files).map((file) => [file]),
 		jobs: hostJobs()
 	});
-	return files.filter((_, index) => shards[index].red.length > 0);
+	return new Map(
+		files.flatMap((file, index) => {
+			const [red] = shards[index].red;
+			return red === undefined ? [] : [[file, shards[index].names[red]]];
+		})
+	);
 }
 
 /**
- * Turns a red Lua gate into the verdict of change-verdict.cjs, file by file:
+ * Turns a red Lua gate into the verdict of change-verdict.cjs, test by test:
  * only the red files are re-run, alone and on the base.
  * @param {string} gate Lua gate name.
  * @param {object} info Its selection.
  * @param {object} res Its red result, with the shards that ran.
  * @param {object} baseline baselineContext().
- * @param {(gate: string, files: string[]) => Promise<string[]>} [redAlone]
- *   Re-runs files on the change; answers those red alone.
+ * @param {(gate: string, files: string[]) => Promise<Map<string, string[]>>} [redAlone]
+ *   Re-runs files on the change; answers the failing tests of those red alone.
  * @returns {Promise<object>} A red result, or one carrying preExisting.
  */
 async function judgeLuaRed(gate, info, res, baseline, redAlone = luaFilesRedAlone) {
 	// A runner that died before its report leaves every file of the change red.
-	const shards = res.shards || [{ files: info.files, red: info.files }];
+	const shards = res.shards || [{ files: info.files, red: info.files, names: {} }];
 	// A red run whose shards are all green failed outside any file: it blocks.
 	if (shards.every((shard) => shard.red.length === 0)) return res;
 	return conclude(
@@ -2014,7 +2009,7 @@ async function judgeLuaRed(gate, info, res, baseline, redAlone = luaFilesRedAlon
 		await Verdict.classifyLuaFiles({
 			shards,
 			redAlone: (files) => redAlone(gate, files),
-			baseline: (lists) => baseline.lua(gate, lists)
+			baseline: (questions) => baseline.lua(gate, questions)
 		})
 	);
 }
@@ -2029,8 +2024,8 @@ function conclude(gate, res, verdict) {
 
 /**
  * Turns a red gate into the verdict of change-verdict.cjs: JS gates per red
- * check (missing prerequisite, re-run alone, base), other gates as a whole
- * (base). Only reds the change introduced keep the gate red.
+ * check (missing prerequisite, re-run alone, base), a gate run under Wine per
+ * test, other gates as a whole (base). Only reds the change introduced keep the gate red.
  * @param {string} gate Gate name.
  * @param {object} info Its selection.
  * @param {object} res Its red result.
@@ -2040,7 +2035,9 @@ function conclude(gate, res, verdict) {
  */
 function judgeRed(gate, info, res, baseline, proven = () => {}) {
 	let verdict;
-	if (JS_GATES.has(gate) && res.journal) {
+	if (res.wine)
+		verdict = WineGate.judge(gate, GATE_COMMANDS[gate].wine, res.wine, REPO_ROOT, baseline.wine);
+	else if (JS_GATES.has(gate) && res.journal) {
 		const red = Verdict.redChecksFromJournals(res.journal);
 		// A red run that names no red check failed outside any check: it blocks.
 		if (red.length === 0) return res;

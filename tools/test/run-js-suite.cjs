@@ -21,7 +21,9 @@
  *    queue, longest first (unit-durations.json), under one timing journal.
  *    Fixed round-robin shares left two runners idle while the third ended with
  *    the slow checks. Each check prints its whole receipt when it ends, so
- *    receipts never interleave.
+ *    receipts never interleave. A check that plants files in the real tree
+ *    ("exclusive" in its suite.json entry) runs alone after all the others:
+ *    one of them once listed such a file and found it gone.
  * ==============================================================================
  */
 
@@ -29,6 +31,9 @@
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
+// A check that runs Python must not write caches into the source folders that
+// another one copies or lists at the same time.
+process.env.PYTHONDONTWRITEBYTECODE = '1';
 
 const { execFile, spawnSync } = require('child_process');
 const path = require('path');
@@ -184,16 +189,22 @@ function runSuite() {
 
 	const results = [];
 	if (JOBS > 1) {
-		runPool(
-			checks.map((check, index) => ({
-				seconds: expectedSeconds('js', check.id),
-				run: () => runConcurrently(check, index + 1)
-			})),
-			JOBS
-		).then(conclude, (error) => {
-			console.error(error);
-			process.exit(1);
-		});
+		const units = checks.map((check, index) => ({
+			exclusive: check.exclusive === true,
+			seconds: expectedSeconds('js', check.id),
+			run: () => runConcurrently(check, index + 1)
+		}));
+		const pool = (exclusive, jobs) =>
+			runPool(
+				units.filter((unit) => unit.exclusive === exclusive),
+				jobs
+			);
+		pool(false, JOBS)
+			.then(() => pool(true, 1))
+			.then(conclude, (error) => {
+				console.error(error);
+				process.exit(1);
+			});
 		return;
 	}
 	for (const check of checks) {
