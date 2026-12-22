@@ -51,6 +51,9 @@ _PersonalTomlTypedEntry(Line, LineIndex) {
 		; template that is not a boolean stays foreign source, preserved as is.
 		if Value.Has("template") && !(Value["template"] is TOML_Bool)
 			return false
+		; So does a list that holds anything but texts.
+		if !HsTplResultsSaveable(Value)
+			return false
 		if Value.Has("priority") && !HotstringsTryPriority(Value["priority"], &Priority)
 			return false
 		Entry := Map("trigger", Parts[1], "output", Value["output"],
@@ -61,6 +64,9 @@ _PersonalTomlTypedEntry(Line, LineIndex) {
 			Entry[Field] := Value[Field].Value
 		if Value.Has("template")
 			Entry["template"] := Value["template"].Value
+		for Field in ["alternatives", "pick"]
+			if Value.Has(Field)
+				Entry[Field] := Value[Field]
 		; The editor's shape: erase_trigger only when the trigger is kept.
 		if IsObject(Action) {
 			Entry["action"] := Action["action"]
@@ -92,6 +98,13 @@ _PersonalTomlEntryValue(Entry, Previous := 0) {
 		Value["template"] := TOML_Bool(true)
 	else if Value.Has("template") && !(Value["template"] is TOML_Bool && !Value["template"].Value)
 		Value.Delete("template")
+	; The other results are the editor's: removing the last one drops the list.
+	for Field in ["alternatives", "pick"] {
+		if Value.Has(Field)
+			Value.Delete(Field)
+		if Entry.Has(Field) && !(Entry[Field] is Array && !Entry[Field].Length)
+			Value[Field] := Entry[Field]
+	}
 	if Entry.Get("priority", "") != ""
 		Value["priority"] := Entry["priority"]
 	else if Value.Has("priority")
@@ -114,23 +127,42 @@ _PersonalTomlEntryValue(Entry, Previous := 0) {
 	return Value
 }
 
+; The other results as the file stores them, spelled like a template output.
+_PersonalTomlNormaliseResults(Texts) {
+	Stored := []
+	for Item in Texts
+		Stored.Push(NormaliseOutput(Item, true))
+	return Stored
+}
+
+; Whether a row read back holds the other results and the mode of the wanted row.
+_PersonalTomlSameResults(Entry, Actual) {
+	if Entry.Get("pick", "") != Actual.Get("pick", "")
+		return false
+	Wanted := Entry.Get("alternatives", [])
+	Found := Actual.Get("alternatives", [])
+	return TOML_SameValue(Wanted, Found) || TOML_SameValue(_PersonalTomlNormaliseResults(Wanted), Found)
+}
+
 _PersonalTomlRenderEntry(Entry, Original := 0) {
 	Previous := Original is Object ? Original.Value : 0
 	Value := _PersonalTomlEntryValue(Entry, Previous)
 	if Original is Object && TOML_SameValue(Value, Previous)
 		return Original.Text
 	Value["output"] := NormaliseOutput(Value["output"], Entry.Get("template", false) ? true : false)
+	if Value.Has("alternatives")
+		Value["alternatives"] := _PersonalTomlNormaliseResults(Value["alternatives"])
 	; Known fields keep the native reader's canonical order. Unknown fields
 	; remain typed data, including nested inline tables and literal dotted keys.
 	Members := []
 	for Field in ["output", "is_word", "auto_expand", "is_case_sensitive", "final_result",
-			"is_case_sensitive_strict", "template", "priority", "action", "workflow", "erase_trigger"] {
+			"is_case_sensitive_strict", "template", "alternatives", "pick", "priority", "action", "workflow", "erase_trigger"] {
 		if Value.Has(Field)
 			Members.Push(Field . " = " . TOML_RenderValue(Value[Field]))
 	}
 	for Field, Child in Value {
 		if !InStr("|output|is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict|template"
-				. "|priority|action|workflow|erase_trigger|", "|" . Field . "|")
+				. "|alternatives|pick|priority|action|workflow|erase_trigger|", "|" . Field . "|")
 			Members.Push(TOML_RenderKey(Field) . " = " . TOML_RenderValue(Child))
 	}
 	Tail := "`n"
@@ -358,6 +390,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 			if Entry.Get("is_case_sensitive_strict", false) != Actual[Index].Get("is_case_sensitive_strict", false)
 					|| (Entry.Get("template", false) ? true : false) != (Actual[Index].Get("template", false) ? true : false)
 					|| Entry.Get("priority", "") != Actual[Index].Get("priority", "")
+					|| !_PersonalTomlSameResults(Entry, Actual[Index])
 				throw ValueError("personal-projection-mismatch")
 		}
 	}

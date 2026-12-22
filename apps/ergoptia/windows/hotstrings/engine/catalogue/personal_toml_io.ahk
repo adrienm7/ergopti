@@ -1166,6 +1166,11 @@ _PersonalTomlModelFieldsAreValid(Data, CanonicalOrder, &Detail) {
 					. " has a non-Boolean template"
 				return false
 			}
+			if !HsTplResultsSaveable(Entry) {
+				Detail := "invalid-personal-row: section '" . SectionName . "' entry " . EntryIndex
+					. " has results that are not a list of texts"
+				return false
+			}
 			if Entry.Has("is_case_sensitive_strict")
 					and (!(Entry["is_case_sensitive_strict"] is Integer)
 						or (Entry["is_case_sensitive_strict"] != 0
@@ -2527,8 +2532,8 @@ ReloadPersonalSection(Data, SectionName, FeatureConfig) {
 				; A template entry is admitted as at boot (HS_EntryApplyAction):
 				; compiled once, or skipped with its reason, never typed with its braces.
 				Compiled := 0
-				if E.Get("template", false) {
-					Compiled := HsTplAdmitEntry(E["output"], E["template"], E.Has("action"), &TemplateRefusal)
+				if E.Get("template", false) || HsTplHasSeveral(E) {
+					Compiled := HsTplAdmitEntry(E["output"], E.Get("template", 0), E.Has("action"), &TemplateRefusal, E)
 					if !IsObject(Compiled) {
 						try LoggerWarn("PersonalToml", "Section [{1}]: a template entry is skipped ({2} at {3}); it is never typed with its braces.",
 							SectionName, TemplateRefusal["reason"], TemplateRefusal["pos"])

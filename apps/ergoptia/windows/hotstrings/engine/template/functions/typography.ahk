@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/template/typography.ahk
+﻿; hotstrings/engine/template/functions/typography.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Template Typography
@@ -13,7 +13,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\util.ahk
+#Include %A_LineFile%\..\..\util.ahk
 #Include %A_LineFile%\..\casing.ahk
 
 ; The spaces French typography replaces: plain, no-break, narrow no-break, thin.

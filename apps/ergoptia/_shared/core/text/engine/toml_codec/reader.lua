@@ -291,6 +291,9 @@ local function parse_entry(line, hotstring)
 		final_result      = result.final_result      or false,
 		-- Opt-in output template (docs/design/hotstring-templates.md): absent means false.
 		template          = result.template == true,
+		-- The other results of a template and how one is taken: as written, admission checks them.
+		alternatives      = result.alternatives,
+		pick              = result.pick,
 		-- Individual collision-priority override (top of the cascade). nil when
 		-- the entry has no `priority` key, so the loader falls back to the
 		-- section/file/source default via resolve_priority.

@@ -26,12 +26,12 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\util.ahk
 #Include %A_LineFile%\..\regex.ahk
-#Include %A_LineFile%\..\casing.ahk
-#Include %A_LineFile%\..\line_tools.ahk
-#Include %A_LineFile%\..\encodings.ahk
-#Include %A_LineFile%\..\typography.ahk
-#Include %A_LineFile%\..\numbers.ahk
-#Include %A_LineFile%\..\number_words.ahk
+#Include %A_LineFile%\..\functions\casing.ahk
+#Include %A_LineFile%\..\functions\line_tools.ahk
+#Include %A_LineFile%\..\functions\encodings.ahk
+#Include %A_LineFile%\..\functions\typography.ahk
+#Include %A_LineFile%\..\functions\numbers.ahk
+#Include %A_LineFile%\..\functions\number_words.ahk
 
 
 

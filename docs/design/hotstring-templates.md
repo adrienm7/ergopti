@@ -226,6 +226,8 @@ drawn at random:
   as a whole, once, with `alternatives_without_template` (no `template = true`),
   `bad_alternatives` (no list of texts, an empty text, the same text twice, too many),
   `bad_pick`, or the parser's own refusal with the place of the broken result.
+- The three writers keep the order of the list, spell a raw line break as `{enter}` like
+  the output, and drop the two keys when the last other result is removed.
 - An entry with one output never reaches this code: its mapping, its matching and
   its typing are unchanged.
 
@@ -702,6 +704,8 @@ refusals and commit rule (`template-expansion`). The personal TOML path, in
 - `personal-template: an untouched template = false row keeps its text (personal-template)`
 - `personal-template: a saved template keeps its lowercase tokens (personal-template)`
 - `personal-template: the editor bridge sends the flag back to the page (personal-template)`
+- `personal-template: the loader reads several results and refuses a broken list (personal-template)`
+- `personal-template: several results round-trip and an edit keeps their order (personal-template)`
 
 `tools/test/test-hotstring-template-windows-gate.cjs` pins the shipped state
 (no pending executor, the editor enabled on Windows, every Windows host of the

@@ -575,6 +575,15 @@ _HsEdWeb_InitDataJs() {
 			; The opt-in output template, sent only when set so the page writes it back.
 			if (e.Has("template") && e["template"])
 				entry .= ",template:true"
+			; The other results of the entry and how one is taken.
+			if e.Has("alternatives") {
+				resultsJs := ""
+				for item in e["alternatives"]
+					resultsJs .= (A_Index == 1 ? "" : ",") . _HsEdWeb_JsStr(item)
+				entry .= ",alternatives:[" . resultsJs . "]"
+			}
+			if e.Has("pick")
+				entry .= ",pick:" . _HsEdWeb_JsStr(e["pick"])
 			; An action entry's fields, erase_trigger only when the trigger is kept.
 			if e.Has("action") {
 				entry .= ",action:" . _HsEdWeb_JsStr(e["action"])

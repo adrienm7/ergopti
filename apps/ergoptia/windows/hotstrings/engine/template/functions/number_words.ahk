@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/template/number_words.ahk
+﻿; hotstrings/engine/template/functions/number_words.ahk
 
 ; ==============================================================================
 ; MODULE: Hotstring Template Numbers in Words
@@ -16,7 +16,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\util.ahk
+#Include %A_LineFile%\..\..\util.ahk
 #Include %A_LineFile%\..\numbers.ahk
 
 

@@ -27,6 +27,30 @@
 ; ============================
 ; ============================
 
+; Whether an entry names the keys this module reads.
+; @param {Map} Entry The entry, or 0.
+; @returns {Boolean}
+HsTplHasSeveral(Entry) {
+	return Entry is Map && (Entry.Has("alternatives") || Entry.Has("pick"))
+}
+
+; Whether the two keys hold values the personal file can store: a list of texts and a mode.
+; @param {Map} Entry A row of the editor model.
+; @returns {Boolean}
+HsTplResultsSaveable(Entry) {
+	if (Entry.Has("pick") && !(Entry["pick"] is String))
+		return false
+	if !Entry.Has("alternatives")
+		return true
+	if !(Entry["alternatives"] is Array)
+		return false
+	for Item in Entry["alternatives"] {
+		if !(IsSet(Item) && Item is String)
+			return false
+	}
+	return true
+}
+
 ; The results of an entry as texts, or "" when the list is malformed: it must
 ; hold texts, none empty and none written twice.
 _HsTplResultTexts(Output, Alternatives, Limits) {
@@ -47,7 +71,7 @@ _HsTplResultTexts(Output, Alternatives, Limits) {
 ; @param {Object} Registry From HsTplRegistry.
 ; @param {String} Output The first result.
 ; @param {Any} Alternatives The other results; anything but a list of texts is refused.
-; @param {Any} Pick "choose", "random", or "" when the entry names none.
+; @param {Any} Pick "choose" or "random"; anything else is refused.
 ; @param {String} Os The system whose availability is checked.
 ; @returns {Map} ok = true with results, pick and secret, or ok = false with reason,
 ;   and pos, name and result (its 1-based place) when one text is broken.
@@ -57,7 +81,7 @@ HsTplCompileResults(Registry, Output, Alternatives, Pick, Os) {
 		return Map("ok", false, "reason", "bad_alternatives")
 	Mode := ""
 	for Known in Registry.Data["pick_modes"] {
-		if ((Pick is String) && Known == (Pick == "" ? "choose" : Pick))
+		if ((Pick is String) && Known == Pick)
 			Mode := Known
 	}
 	if (Mode == "")

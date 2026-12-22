@@ -291,6 +291,8 @@ local function build_payload(state, open_mode, parsed, opening)
 						final_result      = e.final_result == true,
 						is_case_sensitive_strict = e.is_case_sensitive_strict == true,
 						template          = e.template == true,
+						alternatives      = e.alternatives,
+						pick              = e.pick,
 						-- Omitted rather than defaulted when absent: nil means "inherit
 						-- the source default", and writing a number here would silently
 						-- pin every entry to whatever that default happened to be.
@@ -491,6 +493,8 @@ local function save_all(state, data, context)
 						final_result      = e.final_result == true,
 						is_case_sensitive_strict = e.is_case_sensitive_strict == true,
 						template          = e.template == true,
+						alternatives      = e.alternatives,
+						pick              = e.pick,
 						priority          = type(e.priority) == "number" and e.priority or nil,
 						action            = e.action,
 						workflow          = e.workflow,
