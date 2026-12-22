@@ -98,7 +98,9 @@ helpers.describe("download window transfer progress", function()
 		package.loaded["updater.ui.download_window.install_progress"] = nil
 		if not ok then error(err, 0) end
 	end)
+end)
 
+helpers.describe("download window install failure", function()
 	-- Maintainer report 2026-12-18: a failed Ollama install showed the page's
 	-- unknown cause, since its curl receipt never reached the bridge.
 	for _, case in ipairs({

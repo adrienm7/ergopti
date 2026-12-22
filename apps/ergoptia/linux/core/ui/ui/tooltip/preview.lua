@@ -34,6 +34,7 @@ local HexColor = require("core.ui.engine.color_hex")
 local Timings = require("core.timing.engine.timings")
 local Caret = require("core.ui.engine.tooltip.caret")
 local AtspiFocus = require("platform.focus.atspi_focus")
+local AtspiCaret = require("platform.focus.atspi_caret")
 
 local LOG = "core.ui.ui.tooltip.preview"
 
@@ -212,7 +213,7 @@ end
 function M.resolve_anchor()
 	-- 1. The focused field's caret, as the resident AT-SPI worker last read it.
 	if DisplayServer.is_x11() then
-		local caret = AtspiFocus.cached_caret()
+		local caret = AtspiCaret.cached(AtspiFocus.cached_snapshot())
 		local max_height = _style and _style.positioning.max_caret_height or nil
 		if caret and max_height and Caret.is_plausible(caret, nil, max_height) then
 			note_anchor_rung("caret")

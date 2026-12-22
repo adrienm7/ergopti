@@ -13,23 +13,15 @@
 local M = {}
 local InstallErrors = require("ai.engine.ollama.install_errors")
 
-local _classifier = nil
-
 --- The shared classifier; an unreadable or malformed data file raises.
 --- @return table classifier
-function M.classifier()
-	if _classifier then return _classifier end
-	local path = require("core.fs.engine.paths").shared("ai/data/ollama_install_errors.json")
-	if not path then error("ollama_install_errors.json is not in the shared tree", 2) end
-	local data, status = require("core.text.engine.toml_codec.writer").read_classified(path)
-	if status ~= "ok" or type(data) ~= "string" then
-		error("ollama_install_errors.json is unreadable: " .. tostring(status), 2)
-	end
-	local ok, decoded = pcall(require("core.text.engine.json").decode, data)
-	if not ok then error("ollama_install_errors.json is not JSON: " .. tostring(decoded), 2) end
-	_classifier = InstallErrors.new(decoded)
-	return _classifier
-end
+M.classifier = InstallErrors.loader(
+	function(relative) return require("core.fs.engine.paths").shared(relative) end,
+	function(path)
+		local text, status = require("core.text.engine.toml_codec.writer").read_classified(path)
+		if status ~= "ok" then return nil, status end
+		return text
+	end)
 
 --- The locale key and class of one failed repair result.
 --- @param result table { ok = false, error, install_failure? } from the repair controller.
@@ -78,6 +70,27 @@ function M.network_report(result)
 			function(path) return require("core.fs.adapters.file_system").read(path) end)
 	end
 	return _network_contract().classify(receipt, {})
+end
+
+--- How a failed repair is told: its message, and a calm level when its curl
+--- receipt proves the network missing. A receipt the contract refuses is
+--- logged and proves nothing.
+--- @param result table { ok = false, error, install_failure?, failure_receipt? }.
+--- @param logger table The driver's logger.
+--- @param tag string The caller's log tag.
+--- @return table notice { key, class, cause, level }: the locale key, the install
+---   class or nil, the network cause or "none", and "info" or "error".
+function M.repair_notice(result, logger, tag)
+	local key, class = M.for_result(result)
+	local reported, report = pcall(M.network_report, result)
+	if not reported then
+		logger.error(tag, "The Ollama install failure receipt could not be classified: %s.", tostring(report))
+	end
+	if not reported or type(report) ~= "table" then
+		return { key = key, class = class, cause = "none", level = "error" }
+	end
+	return { key = key, class = class, cause = tostring(report.cause),
+		level = report.kind == "offline" and "info" or "error" }
 end
 
 --- The locale key, presentation class and log level of a failed model pull

@@ -98,11 +98,13 @@ need Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests.
 
 The website's emulation records what a visitor types with the same metrics a
 driver captures, so a simulated session shows the speed, the corrections and
-the layout analysis the app would show. Three ES modules under `src/web/`,
+the layout analysis the app would show. Four ES modules under `src/web/`,
 pure (no DOM, no clock, no storage), fed events with the caller's
 timestamps:
 
 - `recorder.js`: `createRecorder({ wpm, ngramsFromText, timings, geometry })`.
+- `page_text.js`: `createPageText(ngramsFromText)`, the text on the page and its
+  n-gram tables.
 - `live_wpm.js`: `createLiveWpm(timings, wpm)`, the port of
   `src/common/wpm/live_wpm.lua` (record, retract, the readout).
 - `session_events.js`: `createSessionTracker(timings)`, the port of

@@ -849,6 +849,7 @@ return {
 	"tests.unit.ai.engine.prediction.test_control_retirement",
 	"tests.unit.ai.engine.prediction.test_injection_owner",
 	"tests.unit.ai.engine.ollama.test_model_download",
+	"tests.unit.ai.engine.ollama.test_model_pull_errors",
 	"tests.unit.ai.engine.ollama.test_model_delete",
 	"tests.unit.ai.engine.ollama.test_model_warmup",
 	"tests.unit.ai.engine.ollama.test_runtime_uninstall",

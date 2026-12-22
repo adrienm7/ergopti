@@ -10,8 +10,8 @@
  * ==============================================================================
  */
 
-/** How a simulation shows a feature it cannot run. */
-export const SIMULATIONS = Object.freeze({
+// How a simulation shows a feature it cannot run.
+const SIMULATIONS = Object.freeze({
 	TOAST: 'toast', // name the action (its label key) and the chord the driver sends
 	CHORD: 'chord', // show the chord and its usual meaning instead of running it
 	EXAMPLE: 'example', // type an example value from per-locale data

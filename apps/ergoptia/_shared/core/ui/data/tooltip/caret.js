@@ -136,11 +136,10 @@ function learnedCaretLayer(entry, nowMs, ttlMs) {
 // ===============================================
 
 /**
- * The vectors every driver replays.
+ * Vectors of caretRectFromBoxes(): which box stands in for the caret.
  * @returns {object[]}
  */
-function caretTestVectors() {
-	const frame = { x: 100, y: 100, w: 1200, h: 800 };
+function rangeVectors() {
 	return [
 		{
 			id: 'range_caret_box',
@@ -179,7 +178,17 @@ function caretTestVectors() {
 			op: 'range',
 			input: { caret: null, previous: { x: 0, y: 0, w: 0, h: 0 }, next: null },
 			expected: null
-		},
+		}
+	];
+}
+
+/**
+ * Vectors of caretRectIsPlausible(): which rectangles may place the tooltip.
+ * @returns {object[]}
+ */
+function plausibleVectors() {
+	const frame = { x: 100, y: 100, w: 1200, h: 800 };
+	return [
 		{
 			id: 'plausible_inside_window',
 			description: 'A caret inside the focused window is used.',
@@ -207,7 +216,16 @@ function caretTestVectors() {
 			op: 'plausible',
 			input: { rect: { x: 0, y: 0, w: 0, h: 20 }, frame: null, maxHeight: 80 },
 			expected: false
-		},
+		}
+	];
+}
+
+/**
+ * Vectors of orderCaretLayers(): the source asked first.
+ * @returns {object[]}
+ */
+function orderVectors() {
+	return [
 		{
 			id: 'order_default',
 			description: 'Without memory the driver order is kept.',
@@ -228,7 +246,16 @@ function caretTestVectors() {
 			op: 'order',
 			input: { layers: ['native', 'msaa'], learned: 'atspi' },
 			expected: ['native', 'msaa']
-		},
+		}
+	];
+}
+
+/**
+ * Vectors of learnedCaretLayer(): how long a source is remembered.
+ * @returns {object[]}
+ */
+function memoryVectors() {
+	return [
 		{
 			id: 'memory_fresh',
 			description: 'A source remembered within the TTL is returned.',
@@ -244,6 +271,14 @@ function caretTestVectors() {
 			expected: null
 		}
 	];
+}
+
+/**
+ * The vectors every driver replays.
+ * @returns {object[]}
+ */
+function caretTestVectors() {
+	return [...rangeVectors(), ...plausibleVectors(), ...orderVectors(), ...memoryVectors()];
 }
 
 /**
@@ -267,12 +302,4 @@ function runCaretVector(vector) {
 	}
 }
 
-module.exports = {
-	isUsableBox,
-	caretRectFromBoxes,
-	caretRectIsPlausible,
-	orderCaretLayers,
-	learnedCaretLayer,
-	caretTestVectors,
-	runCaretVector
-};
+module.exports = { caretTestVectors, runCaretVector };

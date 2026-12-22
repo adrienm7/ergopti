@@ -9,7 +9,7 @@
  * without a keystroke, a checked word delimiter, a checked pointer kind, or
  * one of the editing keys that always end it. The policy is the browser port
  * of _shared/keyboard/engine/caps_word_auto_off.lua (macOS, Linux) and of its
- * AutoHotkey twin; the session follows linux/shortcuts/engine/manager.lua.
+ * AutoHotkey twin; caps_word_session.js runs a session with it.
  *
  * FEATURES & RATIONALE:
  * 1. One catalogue: delimiters, defaults, pointer kinds, the delay's bounds
@@ -18,9 +18,9 @@
  * 2. Same answers: the policy replays the drivers' corpus
  *    caps_word/auto_off_vectors.json (tools/test/test-keyboard-web-corpora.cjs).
  * 3. Pure: no DOM, no timer, no clock. Every call that needs the time takes
- *    it as a parameter; the page schedules tick() at deadline().
- * 4. Fail fast: an unknown delimiter key, an undeclared pointer kind, a
- *    missing clock reading or a second activation throws.
+ *    it as a parameter.
+ * 4. Fail fast: an unknown delimiter key, an undeclared pointer kind or
+ *    a missing clock reading throws.
  * 5. The browser's own names: KeyboardEvent.key and pointer events map to the
  *    neutral names the policy speaks, and the map must cover exactly the
  *    declared kinds and fixed exit keys or the module refuses to load.
@@ -46,23 +46,15 @@ export const POINTER_KINDS = deepFreeze([...CAPS_WORD.pointer_kinds]);
 /** The editing and navigation keys that always end CapsWord (neutral names). */
 export const FIXED_EXIT_KEYS = deepFreeze([...CAPS_WORD.fixed_exit_keys]);
 
-/** Stable reasons a session ends with. */
-export const CAPS_WORD_END = deepFreeze({
-	SWITCHED_OFF: 'switched_off',
-	IDLE: 'idle_timeout',
-	DELIMITER: 'delimiter',
-	DELIMITER_KEY: 'delimiter_key',
-	FIXED_EXIT_KEY: 'fixed_exit_key',
-	CAPS_LOCK: 'caps_lock',
-	POINTER: 'pointer'
-});
-
 // Built-in delimiter key -> its characters, from the catalogue only.
 const CHARS_BY_KEY = new Map(
 	TERMINATORS.filter((def) => !def.separator).map((def) => [def.key, def.chars])
 );
 const FIXED_EXIT_SET = new Set(FIXED_EXIT_KEYS);
 const IDLE = CAPS_WORD.idle_declaration;
+
+/** The neutral name of the CapsLock key. */
+export const CAPS_LOCK_KEY = 'caps_lock';
 
 // The neutral name of each KeyboardEvent.key this module listens to: the
 // browser's twin of the Linux hook's key names. Backspace keeps CapsWord.
@@ -81,9 +73,8 @@ const BROWSER_KEY_NAMES = Object.freeze({
 	Tab: 'tab',
 	Enter: 'enter',
 	Backspace: 'backspace',
-	CapsLock: 'caps_lock'
+	CapsLock: CAPS_LOCK_KEY
 });
-const CAPS_LOCK_KEY = 'caps_lock';
 
 // PointerEvent.button -> declared pointer kind; any other button is "other".
 const BUTTON_KIND = Object.freeze({ 0: 'left_click', 1: 'middle_click', 2: 'right_click' });
@@ -165,6 +156,27 @@ export function validateTerminators(value) {
 }
 
 /**
+ * Reads the choice of each declared pointer kind.
+ * @param {unknown} pointer Pointer kind -> whether it ends CapsWord.
+ * @param {readonly string[]} pointerKinds Declared pointer kinds.
+ * @returns {{ok: true, kinds: Map<string, boolean>} | {ok: false, reason: string}}
+ */
+function compilePointer(pointer, pointerKinds) {
+	if (pointer === null || typeof pointer !== 'object')
+		return { ok: false, reason: 'invalid_pointer' };
+	const kinds = new Map();
+	for (const kind of pointerKinds) {
+		if (typeof kind !== 'string' || kind === '' || kinds.has(kind))
+			return { ok: false, reason: 'invalid_pointer_kinds' };
+		if (typeof pointer[kind] !== 'boolean') return { ok: false, reason: 'invalid_pointer' };
+		kinds.set(kind, pointer[kind]);
+	}
+	for (const kind of Object.keys(pointer))
+		if (!kinds.has(kind)) return { ok: false, reason: 'unknown_pointer_kind' };
+	return { ok: true, kinds };
+}
+
+/**
  * Compiles CapsWord settings into an immutable policy.
  * @param {{idle_timeout_seconds: number, terminators: string[], pointer: Record<string, boolean>}} values
  * @param {readonly string[]} [pointerKinds] Declared pointer kinds (default: the manifest's).
@@ -179,18 +191,8 @@ export function compilePolicy(values, pointerKinds = POINTER_KINDS) {
 	if (!idle.ok) return idle;
 	const list = validateTerminators(values.terminators);
 	if (!list.ok) return list;
-	const pointer = values.pointer;
-	if (pointer === null || typeof pointer !== 'object')
-		return { ok: false, reason: 'invalid_pointer' };
-	const kinds = new Map();
-	for (const kind of pointerKinds) {
-		if (typeof kind !== 'string' || kind === '' || kinds.has(kind))
-			return { ok: false, reason: 'invalid_pointer_kinds' };
-		if (typeof pointer[kind] !== 'boolean') return { ok: false, reason: 'invalid_pointer' };
-		kinds.set(kind, pointer[kind]);
-	}
-	for (const kind of Object.keys(pointer))
-		if (!kinds.has(kind)) return { ok: false, reason: 'unknown_pointer_kind' };
+	const pointer = compilePointer(values.pointer, pointerKinds);
+	if (!pointer.ok) return pointer;
 	const chars = new Set();
 	for (const key of values.terminators) for (const char of CHARS_BY_KEY.get(key)) chars.add(char);
 	const seconds = values.idle_timeout_seconds;
@@ -198,14 +200,14 @@ export function compilePolicy(values, pointerKinds = POINTER_KINDS) {
 		idleMs: seconds > 0 ? Math.floor(seconds * MS_PER_SECOND + 0.5) : null,
 		keys: new Set(values.terminators),
 		chars,
-		pointer: kinds
+		pointer: pointer.kinds
 	});
 	POLICIES.add(policy);
 	return { ok: true, policy };
 }
 
 /** Throws unless `policy` came from compilePolicy(). */
-function requirePolicy(policy) {
+export function requirePolicy(policy) {
 	if (!POLICIES.has(policy)) throw new TypeError('caps_word: a compiled policy is required');
 }
 
@@ -358,122 +360,4 @@ export function capsWordText(text) {
 		out += Array.from(upper).length === 1 ? upper : char;
 	}
 	return out;
-}
-
-// ==========================
-// ======= 6/ Session =======
-// ==========================
-
-function requireClock(nowMs) {
-	if (typeof nowMs !== 'number' || !Number.isFinite(nowMs))
-		throw new TypeError('caps_word: a clock reading in milliseconds is required');
-}
-
-const NOT_ENDED = Object.freeze({ ended: false, reason: null });
-
-/**
- * Creates one CapsWord session owner, off until activate().
- * @param {object} policy Compiled policy (compilePolicy().policy).
- * @returns {object} The session: activate, deactivate, toggle, setPolicy,
- *   typeText, pressKey, pointer, tick, deadline and the `active` flag.
- */
-export function createCapsWord(policy) {
-	requirePolicy(policy);
-	let current = policy;
-	let active = false;
-	let lastMs = null;
-
-	const end = (reason) => {
-		active = false;
-		lastMs = null;
-		return Object.freeze({ ended: true, reason });
-	};
-	// Stamps a keystroke, ending the session first when the delay before it ran out.
-	const stamp = (nowMs) => {
-		requireClock(nowMs);
-		if (idleExpired(current, lastMs, nowMs)) return end(CAPS_WORD_END.IDLE);
-		lastMs = nowMs;
-		return null;
-	};
-
-	return Object.freeze({
-		/** Whether CapsWord is on: the page types the CapsLock level meanwhile. */
-		get active() {
-			return active;
-		},
-		/** Switches CapsWord on. @param {number} nowMs @throws {Error} When already on. */
-		activate(nowMs) {
-			requireClock(nowMs);
-			if (active) throw new Error('caps_word: the session is already active');
-			active = true;
-			lastMs = nowMs;
-		},
-		/** Switches CapsWord off. @param {string} [reason] @returns {{ended: boolean, reason: string|null}} */
-		deactivate(reason = CAPS_WORD_END.SWITCHED_OFF) {
-			return active ? end(reason) : NOT_ENDED;
-		},
-		/** Menu, shortcut or tap action. @param {number} nowMs @returns {boolean} Whether it is now on. */
-		toggle(nowMs) {
-			if (active) end(CAPS_WORD_END.SWITCHED_OFF);
-			else this.activate(nowMs);
-			return active;
-		},
-		/** Applies new settings to the running session, as Linux does. @param {object} next */
-		setPolicy(next) {
-			requirePolicy(next);
-			current = next;
-		},
-		/**
-		 * One typed payload: a checked delimiter ends CapsWord and is typed as is;
-		 * anything else is typed in capitals while CapsWord is on.
-		 * @param {string} text Characters of one typed event.
-		 * @param {number} nowMs Clock reading.
-		 * @returns {{text: string, ended: boolean, reason: string|null}}
-		 */
-		typeText(text, nowMs) {
-			if (typeof text !== 'string') throw new TypeError('caps_word: text must be a string');
-			if (!active) return { text, ...NOT_ENDED };
-			const idle = stamp(nowMs);
-			if (idle) return { text, ...idle };
-			if (endsOnText(current, text)) return { text, ...end(CAPS_WORD_END.DELIMITER) };
-			return { text: capsWordText(text), ...NOT_ENDED };
-		},
-		/**
-		 * One key that types no text, by its neutral name (capsWordKeyName()).
-		 * @param {string} name Neutral key name.
-		 * @param {number} nowMs Clock reading.
-		 * @returns {{ended: boolean, reason: string|null}}
-		 */
-		pressKey(name, nowMs) {
-			if (typeof name !== 'string' || name === '')
-				throw new TypeError('caps_word: key name required');
-			if (!active) return NOT_ENDED;
-			if (name === CAPS_LOCK_KEY) return end(CAPS_WORD_END.CAPS_LOCK);
-			const idle = stamp(nowMs);
-			if (idle) return idle;
-			if (isFixedExitKey(name)) return end(CAPS_WORD_END.FIXED_EXIT_KEY);
-			if (isTerminatorKey(name) && endsOnKey(current, name))
-				return end(CAPS_WORD_END.DELIMITER_KEY);
-			return NOT_ENDED;
-		},
-		/**
-		 * A pointer event of a declared kind (pointerKindOfEvent()).
-		 * @param {string|null} kind Declared kind, null for an event of no kind.
-		 * @returns {{ended: boolean, reason: string|null}}
-		 */
-		pointer(kind) {
-			if (!active || kind === null) return NOT_ENDED;
-			return endsOnPointer(current, kind) ? end(CAPS_WORD_END.POINTER) : NOT_ENDED;
-		},
-		/** The timer's check. @param {number} nowMs @returns {{ended: boolean, reason: string|null}} */
-		tick(nowMs) {
-			requireClock(nowMs);
-			if (!active || !idleExpired(current, lastMs, nowMs)) return NOT_ENDED;
-			return end(CAPS_WORD_END.IDLE);
-		},
-		/** When to call tick(): a clock reading, or null when nothing will expire. */
-		deadline() {
-			return active && current.idleMs !== null ? lastMs + current.idleMs : null;
-		}
-	});
 }

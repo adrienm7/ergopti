@@ -34,8 +34,6 @@ local _native_backend = nil
 local _native_attempted = false
 local _command_runner_for_test = nil
 local _last_snapshot = nil
--- The resident worker's latest caret rectangle, with the identity of its field.
-local _last_caret = nil
 
 
 
@@ -543,20 +541,6 @@ function M._native_watch_selection_length(handles)
 	return length
 end
 
---- The caret rectangle of the retained focused field, from geometry only: the
---- left edge of the character after the caret, or the right edge of the one
---- before it at the end of the text (_shared/core/ui/engine/tooltip/caret.lua).
---- @param handles table|nil Worker-owned native references.
---- @return table|nil rect { x, y, w = 0, h } in screen pixels.
-function M._native_watch_caret_rect(handles)
-	if not handles or not handles.focus or type(handles.backend) ~= "table"
-		or type(handles.backend.caret_boxes) ~= "function" then return nil end
-	local after, before = handles.backend.caret_boxes(handles.focus)
-	local rect = require("core.ui.engine.tooltip.caret").rect_from_boxes(after, before, nil)
-	if not rect then return nil end
-	return { x = rect.x, y = rect.y, w = 0, h = rect.h }
-end
-
 --- Releases every GObject owned by the resident worker's exact focus receipt.
 --- @param handles table|nil Worker-owned native references.
 function M._release_native_watch_focus(handles)
@@ -782,24 +766,6 @@ end
 function M._publish_resident_snapshot(snapshot)
 	_last_snapshot = snapshot and copy_snapshot({ role = snapshot.role, active_scope = true,
 		native_bus_name = snapshot.bus, native_object_path = snapshot.path, attributes = {} }) or nil
-end
-
---- Shares the resident worker's latest caret rectangle of the focused field.
---- It is kept with the identity of the field it was read in, so a caret of a
---- field that lost the focus is never returned for another one.
---- @param caret table|nil { x, y, w, h, bus, path }, or nil to clear it.
-function M._publish_resident_caret(caret)
-	_last_caret = caret and { x = caret.x, y = caret.y, w = caret.w, h = caret.h,
-		bus = caret.bus, path = caret.path } or nil
-end
-
---- The caret rectangle of the field that holds the focus now, from RAM only.
---- @return table|nil rect { x, y, w, h } in screen pixels.
-function M.cached_caret()
-	local caret, snapshot = _last_caret, _last_snapshot
-	if not caret or not snapshot or snapshot.native_bus_name ~= caret.bus
-		or snapshot.native_object_path ~= caret.path then return nil end
-	return { x = caret.x, y = caret.y, w = caret.w, h = caret.h }
 end
 
 --- Installs an ownership-compatible tree backend for tests.

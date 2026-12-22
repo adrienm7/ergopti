@@ -27,23 +27,33 @@
  * 3. Pure: no DOM, no clock, no fetch. The caller hands it the canonical form
  *    and the shared tables (the generated web data of this package).
  * 4. Fail fast: an unknown convention, a broken action or chain raises at
- *    compile time, never on a key.
+ *    compile time (keylayout_model.js), never on a key.
  * ==============================================================================
  */
 
-import { ROW_IDS, emulatesRow, rowKeys } from './rows_policy.js';
+import {
+	NEUTRAL,
+	comboKey,
+	compile,
+	keyMapIndex,
+	macCodes,
+	printable,
+	resolve,
+	step
+} from './keylayout_model.js';
 import {
 	edgesAvailability,
 	effectiveNumberRow,
 	numberRowAvailability
 } from './number_row_policy.js';
+import { ROW_IDS, emulatesRow, rowKeys } from './rows_policy.js';
+
+// The steps of the model a caller of the emulation needs beside the session's.
+export { NEUTRAL, comboKey, compile, keyMapIndex, macCodes, printable, resolve, step };
 
 // ============================
 // ======= 1/ Constants =======
 // ============================
-
-/** The dead-key state of a layout at rest (Apple TN2056). */
-export const NEUTRAL = 'none';
 
 /** What a press decides. */
 export const PASS = 'pass'; // the OS types the key itself
@@ -51,11 +61,8 @@ export const TYPE = 'type'; // the press is consumed and the text (maybe '') typ
 export const TYPE_PASS = 'type_pass'; // the text is typed, then the key itself reaches the OS
 export const SHORTCUT = 'shortcut'; // the chord keeps its modifiers on the key typing the text
 
-// Longest baseMapSet chain followed, as the Windows parser.
-const MAX_BASE_DEPTH = 8;
-
-/** Keys that end a pending dead key without typing through the layout. */
-export const DEAD_RESET_KEYS = Object.freeze(
+// Keys that end a pending dead key without typing through the layout.
+const DEAD_RESET_KEYS = Object.freeze(
 	new Set([
 		'Backspace',
 		'Escape',
@@ -73,8 +80,8 @@ export const DEAD_RESET_KEYS = Object.freeze(
 	])
 );
 
-/** The space bar's chords stay native: Cmd/Win/Ctrl+Space are system shortcuts. */
-export const NATIVE_CHORD_KEYS = Object.freeze(new Set(['Space']));
+// The space bar's chords stay native: Cmd/Win/Ctrl+Space are system shortcuts.
+const NATIVE_CHORD_KEYS = Object.freeze(new Set(['Space']));
 
 /** The ten digit keys, 1 to 0, and the three edge keys of the number row. */
 export const DIGIT_KEYS = Object.freeze([
@@ -91,289 +98,11 @@ export const DIGIT_KEYS = Object.freeze([
 ]);
 export const EDGE_KEYS = Object.freeze(['Backquote', 'Minus', 'Equal']);
 
-// The eight Shift/CapsLock/Option combinations, in the order levels are keyed.
-const COMBOS = [];
-for (const shift of [false, true])
-	for (const caps of [false, true])
-		for (const option of [false, true]) COMBOS.push({ shift, caps, option });
-
-/**
- * The level key of a combination: "s", "c" and "o" for each modifier held.
- * @param {boolean} shift
- * @param {boolean} caps
- * @param {boolean} option
- * @returns {string}
- */
-export function comboKey(shift, caps, option) {
-	return (shift ? 's' : '') + (caps ? 'c' : '') + (option ? 'o' : '');
-}
-
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
 // ============================
-// ======= 2/ Text Helpers ====
+// ======= 2/ Chords ==========
 // ============================
-
-// C0 and C1 control characters (Kalamine marks unused keys with U+0010).
-const CONTROL = /[\u0000-\u001f\u007f-\u009f]/u;
-
-/**
- * Whether a text types something visible: not empty and free of control characters.
- * @param {unknown} text
- * @returns {boolean}
- */
-export function printable(text) {
-	return typeof text === 'string' && text !== '' && !CONTROL.test(text);
-}
-
-// ============================
-// ======= 3/ Compilation =====
-// ============================
-
-/**
- * The keyMap index the layout selects when exactly `pressed` modifiers are down.
- * @param {object} model - A compiled model.
- * @param {Record<string, boolean>} pressed - Modifier tokens held (shift, caps, option, command, control).
- * @returns {number}
- */
-export function keyMapIndex(model, pressed) {
-	for (const select of model.selects) {
-		for (const modifier of select.modifiers) {
-			let matches = true;
-			for (const name of modifier.required)
-				if (!pressed[name]) {
-					matches = false;
-					break;
-				}
-			if (matches)
-				for (const name of Object.keys(pressed))
-					if (pressed[name] && !modifier.required.has(name) && !modifier.optional.has(name)) {
-						matches = false;
-						break;
-					}
-			if (matches) return select.index;
-		}
-	}
-	return model.defaultIndex;
-}
-
-function keyEntry(model, index, code) {
-	let set = model.mapSet;
-	let at = index;
-	for (let depth = 0; depth < MAX_BASE_DEPTH; depth += 1) {
-		const maps = model.sets.get(set);
-		if (maps === undefined) throw new Error(`The .keylayout keyMapSet '${set}' is not defined.`);
-		const keys = maps.get(at);
-		const entry = keys && keys.get(code);
-		if (entry !== undefined) return entry;
-		const bases = model.bases.get(set);
-		const base = bases && bases.get(at);
-		if (base === undefined) return null;
-		set = base.set;
-		at = base.index;
-	}
-	throw new Error('The .keylayout keyMap base chain is too deep.');
-}
-
-const NONE = Object.freeze({ kind: 'none', text: '', state: '', action: '' });
-
-/**
- * What `code` types in keyMap `index` from the neutral state.
- * @param {object} model
- * @param {number} index
- * @param {number} code - macOS key code.
- * @returns {{kind: 'none'|'text'|'dead', text: string, state: string, action: string}}
- */
-export function resolve(model, index, code) {
-	const entry = keyEntry(model, index, code);
-	if (entry === null) return NONE;
-	if (entry.output !== undefined) {
-		if (printable(entry.output)) return { kind: 'text', text: entry.output, state: '', action: '' };
-		return NONE;
-	}
-	const action = model.actions.get(entry.action);
-	if (action === undefined)
-		throw new Error(`A .keylayout key uses the undefined action '${entry.action}'.`);
-	const when = action.get(NEUTRAL);
-	if (when === undefined) return { kind: 'none', text: '', state: '', action: entry.action };
-	if (when.next !== '') {
-		const alone = model.terminators.get(when.next);
-		return {
-			kind: 'dead',
-			text: alone !== undefined && alone !== '' ? alone : entry.action,
-			state: when.next,
-			action: entry.action
-		};
-	}
-	if (printable(when.output))
-		return { kind: 'text', text: when.output, state: '', action: entry.action };
-	return { kind: 'none', text: '', state: '', action: entry.action };
-}
-
-/**
- * One keystroke of the dead-key state machine, as macOS runs it.
- * @param {object} model
- * @param {string} state - Current state (NEUTRAL at rest).
- * @param {number} index - keyMap index of the modifiers held.
- * @param {number} code - macOS key code.
- * @returns {[string, string]} The text to type ('' while a dead key is pending), the next state.
- */
-export function step(model, state, index, code) {
-	let pending = '';
-	if (state !== NEUTRAL) {
-		const entry = keyEntry(model, index, code);
-		if (entry !== null && entry.action !== undefined) {
-			const action = model.actions.get(entry.action);
-			const when = action && action.get(state);
-			if (when !== undefined) {
-				const output = printable(when.output) ? when.output : '';
-				return [output, when.next !== '' ? when.next : NEUTRAL];
-			}
-		}
-		const terminator = model.terminators.get(state);
-		pending = printable(terminator) ? terminator : '';
-	}
-	const resolved = resolve(model, index, code);
-	if (resolved.kind === 'dead') return [pending, resolved.state];
-	return [pending + resolved.text, NEUTRAL];
-}
-
-// Native base characters address the layout's actions by their neutral output,
-// never by the physical position: a key left to the OS still completes a
-// pending dead key.
-function buildCompositions(model) {
-	const result = new Map();
-	for (const [id, action] of model.actions) {
-		const neutral = action.get(NEUTRAL);
-		if (neutral === undefined || neutral.next !== '' || !printable(neutral.output)) continue;
-		const text = neutral.output;
-		for (const [state, when] of action) {
-			if (state === NEUTRAL) continue;
-			if (!result.has(state)) result.set(state, new Map());
-			const previous = result.get(state).get(text);
-			if (
-				previous !== undefined &&
-				(previous.output !== when.output || previous.next !== when.next)
-			)
-				throw new Error(
-					`The layout has an ambiguous native composition of '${text}' in state ${state} (action ${id}).`
-				);
-			result.get(state).set(text, { output: when.output, next: when.next });
-		}
-	}
-	return result;
-}
-
-/**
- * The macOS key code each physical key has under a layout's keycode convention.
- * @param {{conventions: string[], keys: {code: string, mac: number|Record<string, number>}[]}} keycodes
- *   The decoded _shared/layouts/data/mac_keycodes.json (or its web projection).
- * @param {string} convention - "iso" or "ansi".
- * @returns {Map<string, number>} KeyboardEvent.code -> macOS key code.
- */
-export function macCodes(keycodes, convention) {
-	if (!keycodes || !Array.isArray(keycodes.conventions) || !Array.isArray(keycodes.keys))
-		throw new Error('The emulation needs the shared macOS keycode table.');
-	if (!keycodes.conventions.includes(convention))
-		throw new Error(`Unknown keycode convention '${convention}'.`);
-	const codes = new Map();
-	for (const key of keycodes.keys) {
-		const mac =
-			key && typeof key.mac === 'object' && key.mac !== null ? key.mac[convention] : key && key.mac;
-		if (!key || typeof key.code !== 'string' || typeof mac !== 'number')
-			throw new Error('The macOS keycode table holds a malformed key.');
-		codes.set(key.code, mac);
-	}
-	return codes;
-}
-
-/**
- * Compiles a canonical .keylayout into the lookup model the keystroke path walks.
- * @param {object} canonical - Schema-1 canonical form (keyviz readKeylayout).
- * @param {object} keycodes - The macOS keycode table.
- * @param {string} convention - The layout's keycode_convention.
- * @param {{composer?: boolean}} [options] - composer: the composed layout,
- *   whose Ctrl and Alt chords read their own keyMap.
- * @returns {object} The compiled model.
- */
-export function compile(canonical, keycodes, convention, options = {}) {
-	if (!canonical || canonical.schema !== 1)
-		throw new Error('The emulation needs a canonical .keylayout (schema 1).');
-	const model = {
-		name: canonical.name,
-		mapSet: canonical.map_set,
-		defaultIndex: canonical.default_index,
-		selects: [],
-		sets: new Map(),
-		bases: new Map(),
-		actions: new Map(),
-		terminators: new Map(),
-		levels: {},
-		macCodes: null,
-		compositions: null
-	};
-	for (const select of canonical.selects)
-		model.selects.push({
-			index: select.index,
-			modifiers: select.modifiers.map((modifier) => ({
-				required: new Set(modifier.required),
-				optional: new Set(modifier.optional)
-			}))
-		});
-	for (const set of canonical.key_map_sets) {
-		const maps = new Map();
-		model.sets.set(set.id, maps);
-		for (const keyMap of set.key_maps) {
-			const keys = new Map();
-			maps.set(keyMap.index, keys);
-			for (const key of keyMap.keys)
-				keys.set(
-					key.code,
-					key.output !== undefined ? { output: key.output } : { action: key.action }
-				);
-			if (keyMap.base !== undefined) {
-				if (!model.bases.has(set.id)) model.bases.set(set.id, new Map());
-				model.bases
-					.get(set.id)
-					.set(keyMap.index, { set: keyMap.base.set, index: keyMap.base.index });
-			}
-		}
-	}
-	for (const action of canonical.actions) {
-		const states = new Map();
-		model.actions.set(action.id, states);
-		for (const when of action.whens)
-			states.set(when.state, { output: when.output ?? '', next: when.next ?? '' });
-	}
-	for (const terminator of canonical.terminators)
-		model.terminators.set(terminator.state, terminator.output);
-	model.macCodes = macCodes(keycodes, convention);
-	for (const combo of COMBOS) {
-		const pressed = {};
-		if (combo.shift) pressed.shift = true;
-		if (combo.caps) pressed.caps = true;
-		if (combo.option) pressed.option = true;
-		model.levels[comboKey(combo.shift, combo.caps, combo.option)] = keyMapIndex(model, pressed);
-	}
-	model.levels.command = keyMapIndex(model, { command: true });
-	// A registry layout types every chord from its Command level; the composed
-	// layout selects a keyMap of its own for Ctrl and Alt.
-	model.levels.win = model.levels.command;
-	model.levels.ctrl = model.levels.command;
-	model.levels.alt = model.levels.command;
-	if (options && options.composer === true) {
-		const ctrl = keyMapIndex(model, { control: true });
-		if (ctrl !== model.defaultIndex) model.levels.ctrl = ctrl;
-		const alt = keyMapIndex(model, { option: true, command: true });
-		if (alt !== model.defaultIndex) model.levels.alt = alt;
-	}
-	// Resolve every key of every level once: a broken action or chain raises
-	// here, at load, never inside a key handler.
-	for (const index of Object.values(model.levels))
-		for (const code of model.macCodes.values()) resolve(model, index, code);
-	model.compositions = buildCompositions(model);
-	return model;
-}
 
 // The first code point of a text.
 function firstCodePoint(text) {
@@ -388,7 +117,7 @@ function firstCodePoint(text) {
  * @param {'ctrl'|'alt'|'win'} modifier
  * @returns {string} One character, or '' when the layout types none or a dead key there.
  */
-export function shortcutChar(model, code, modifier) {
+function shortcutChar(model, code, modifier) {
 	const mac = model.macCodes.get(code);
 	const index = model.levels[modifier];
 	if (mac === undefined || index === undefined) return '';
@@ -398,7 +127,7 @@ export function shortcutChar(model, code, modifier) {
 }
 
 // ============================
-// ======= 4/ Session =========
+// ======= 3/ Session =========
 // ============================
 
 /**
@@ -460,6 +189,13 @@ export function newSession(model, rows) {
 	return { model, rows, state: NEUTRAL, config: null };
 }
 
+/** Whether a choice of an accented shortcut is resolved: its letter, or none picked. */
+function isResolvedChoice(choice) {
+	if (!choice || typeof choice !== 'object') return false;
+	const { letter } = choice;
+	return letter === undefined || letter === null || typeof letter === 'string';
+}
+
 /**
  * The chord character of each accented letter: the letter the user picked, else
  * the layout's own letter for it.
@@ -476,11 +212,7 @@ export function accentedChoices(choices, letters, layoutLetters) {
 	const accented = {};
 	for (const [id, letter] of Object.entries(letters)) {
 		const choice = choices[id];
-		if (
-			!choice ||
-			typeof choice !== 'object' ||
-			(choice.letter !== undefined && choice.letter !== null && typeof choice.letter !== 'string')
-		)
+		if (!isResolvedChoice(choice))
 			throw new Error(`The accented shortcut ${id} has no resolved choice.`);
 		const picked = choice.letter ?? (layoutLetters ? layoutLetters[id] : undefined);
 		if (picked !== undefined && picked !== null) accented[letter] = picked;
@@ -595,7 +327,7 @@ function rowEmulated(session, code) {
  * @param {boolean} win
  * @returns {{char: string|null, emulated: boolean}}
  */
-export function chordChar(session, code, ctrl, alt, win) {
+function chordChar(session, code, ctrl, alt, win) {
 	const config = configured(session);
 	if (!(ctrl || alt || win) || !session.model.macCodes.has(code))
 		return { char: null, emulated: false };

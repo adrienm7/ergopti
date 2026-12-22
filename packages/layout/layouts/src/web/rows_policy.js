@@ -29,6 +29,21 @@ export const ROW_IDS = Object.freeze(['number_row', 'top_row', 'home_row', 'bott
 // ======= 2/ Policy ==========
 // ============================
 
+// Whether a registry entry is an alphanumeric key with no layout-independent Send name.
+function isCharacterKey(key) {
+	if (!key || typeof key !== 'object') return false;
+	const send = key.ahk_send;
+	const named = send !== undefined && send !== null && send !== '';
+	return !named && key.kind === 'key' && key.group === 'alphanumeric';
+}
+
+// The key's place on the ISO board, or null off the emulated rows.
+function isoPlace(key) {
+	const iso = key.geometry && key.geometry.iso;
+	if (!iso || typeof iso.row !== 'number') return null;
+	return iso.row >= 1 && iso.row <= ROW_IDS.length ? iso : null;
+}
+
 /**
  * The character keys of each emulated row, left to right.
  * @param {{keys: Record<string, object>}} registry - The decoded physical-key registry
@@ -40,20 +55,8 @@ export function rowKeys(registry) {
 		throw new Error('The layout rows need the physical-key registry.');
 	const columns = Object.fromEntries(ROW_IDS.map((row) => [row, []]));
 	for (const [code, key] of Object.entries(registry.keys)) {
-		if (!key || typeof key !== 'object') continue;
-		const send = key.ahk_send;
-		const character = send === undefined || send === null || send === '';
-		const iso = key.geometry && key.geometry.iso;
-		if (
-			character &&
-			key.kind === 'key' &&
-			key.group === 'alphanumeric' &&
-			iso &&
-			typeof iso.row === 'number' &&
-			iso.row >= 1 &&
-			iso.row <= ROW_IDS.length
-		)
-			columns[ROW_IDS[iso.row - 1]].push({ col: iso.col, code });
+		const iso = isCharacterKey(key) && isoPlace(key);
+		if (iso) columns[ROW_IDS[iso.row - 1]].push({ col: iso.col, code });
 	}
 	const rows = {};
 	for (const [row, entries] of Object.entries(columns))

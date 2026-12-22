@@ -15,6 +15,7 @@ local Timings = require("core.timing.engine.timings")
 local OwnedProcess = require("core.process.adapters.owned_process")
 local Paths = require("core.fs.engine.paths")
 local AtspiFocus = require("platform.focus.atspi_focus")
+local AtspiCaret = require("platform.focus.atspi_caret")
 local Logger = require("core.logger.engine.shim")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local LOG = "platform.focus.atspi_focus_watch"
@@ -168,7 +169,7 @@ function M.new(options)
 				and (receipt.bus ~= snapshot.bus or receipt.path ~= snapshot.path or receipt.role ~= snapshot.role))
 		receipt = snapshot
 		AtspiFocus._publish_resident_snapshot(snapshot)
-		if changed then AtspiFocus._publish_resident_caret(nil) end
+		if changed then AtspiCaret.publish(nil) end
 		if callback and changed then callback(snapshot) end
 	end
 	local function cleanup()
@@ -289,7 +290,7 @@ function M.new(options)
 		if kind == "caret" then
 			-- Kept with the field it belongs to; a caret without a live focus
 			-- receipt has no field to belong to.
-			AtspiFocus._publish_resident_caret(receipt and { x = message.x, y = message.y, w = message.w,
+			AtspiCaret.publish(receipt and { x = message.x, y = message.y, w = message.w,
 				h = message.h, bus = receipt.bus, path = receipt.path } or nil)
 			return true
 		end

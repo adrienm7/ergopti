@@ -92,6 +92,8 @@ const SOURCE_FILE =
 // A bare file name is checked only for source code; user files (paths.toml,
 // tap_hold.toml) are runtime names, not repository files.
 const BARE_SOURCE_FILE = /^[\w-][\w.-]*\.(?:lua|ahk|cjs|mjs|js|py|sh|ps1|swift)$/;
+// The npm commands a code span may name beside the scripts of package.json.
+const NPM_COMMANDS = ['ci', 'install', 'run', 'test', 'exec'];
 // A placeholder or a glob names a family of paths, not one file.
 const PLACEHOLDER = /[*<>{}$|]/;
 
@@ -163,13 +165,94 @@ function memorySlugs(root) {
 	return slugs;
 }
 
+/** The problems of one front-matter description. */
+function descriptionProblems(description) {
+	const problems = [];
+	if (!description) problems.push('empty description');
+	// Without a YAML parser the front matter stays a plain scalar subset
+	// that every client reads the same way.
+	if (/: | #|\\/.test(description) || /^[[\]{}>|*&!%@`'"]/.test(description))
+		problems.push(
+			'description is not a plain YAML scalar (": ", " #", "\\" or a leading indicator)'
+		);
+	if (description.length > DESCRIPTION_MAX_CHARS)
+		problems.push(`description is ${description.length} characters (max ${DESCRIPTION_MAX_CHARS})`);
+	return problems;
+}
+
+/** The problems of one skill's SKILL.md: its front matter and its length. */
+function skillFileProblems(skillFile, name) {
+	if (!fs.existsSync(skillFile)) return ['missing'];
+	const front = parseFrontMatter(fs.readFileSync(skillFile, 'utf8'));
+	if (!front) return ['no front matter'];
+	const problems = [];
+	for (const key of front.fields.keys())
+		if (!ALLOWED_FRONT_MATTER_KEYS.has(key)) problems.push(`front-matter key not allowed: ${key}`);
+	const skillName = front.fields.get('name');
+	if (skillName !== name) problems.push(`name "${skillName}" differs from its folder`);
+	if (!NAME_PATTERN.test(name) || name.length > NAME_MAX_CHARS)
+		problems.push(`invalid skill name "${name}"`);
+	problems.push(...descriptionProblems(front.fields.get('description') || ''));
+	if (front.bodyLines > BODY_MAX_LINES)
+		problems.push(
+			`body is ${front.bodyLines} lines (max ${BODY_MAX_LINES}); move detail to references/`
+		);
+	return problems;
+}
+
+/** The problem of the path or source file name a token quotes, null when it resolves. */
+function pathProblem(token, file, known) {
+	const plain = /^[\w./-]+$/.test(token);
+	const rooted = ROOT_PREFIXES.some((prefix) => token.startsWith(prefix));
+	const nested = token.includes('/') && (rooted || SOURCE_FILE.test(token));
+	if (plain && (nested || token.startsWith('tests/')) && !pathExists(known.root, file, token))
+		return `path does not exist: ${token}`;
+	if (BARE_SOURCE_FILE.test(token) && !known.tracked.basenames.has(token))
+		return `no tracked file is named ${token}`;
+	return null;
+}
+
+/** The problems of the npm scripts, paths and memory entries one code span names. */
+function spanProblems(span, file, known) {
+	const problems = [];
+	for (const match of span.matchAll(/npm (?:run )?(?:-s )?([\w:.-]+)/g))
+		if (!NPM_COMMANDS.includes(match[1]) && !known.scripts[match[1]])
+			problems.push(`unknown npm script "${match[1]}"`);
+	for (const raw of span.split(/\s+/)) {
+		const token = cleanToken(raw);
+		if (!token || PLACEHOLDER.test(token)) continue;
+		if (SCRIPT_TOKEN.test(token) && !known.scripts[token])
+			problems.push(`unknown npm script "${token}"`);
+		const stalePath = pathProblem(token, file, known);
+		if (stalePath) problems.push(stalePath);
+		if (MEMORY_SLUG.test(token) && !known.slugs.has(token) && !known.skillNames.has(token))
+			problems.push(`memory entry not found: ${token}`);
+	}
+	return problems;
+}
+
+/** The problems of every reference one Markdown file makes. */
+function referenceProblems(file, known) {
+	const text = fs.readFileSync(file, 'utf8');
+	const problems = codeSpans(text).flatMap((span) => spanProblems(span, file, known));
+	for (const [, link] of text.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+		if (/^[a-z]+:/.test(link)) continue;
+		if (!fs.existsSync(path.resolve(path.dirname(file), link)))
+			problems.push(`broken link ${link}`);
+	}
+	for (const match of text.matchAll(/\bskills? `([a-z0-9-]+)`|\bthe `([a-z0-9-]+)` skill/g)) {
+		const name = match[1] || match[2];
+		if (!known.skillNames.has(name)) problems.push(`unknown skill "${name}"`);
+	}
+	return problems;
+}
+
 /**
  * Audit the skill catalogue of one repository.
  * @param {string} root Repository root.
  * @returns {string[]} One message per stale or invalid reference.
  */
 function auditSkills(root = DEFAULT_ROOT) {
-	const problems = [];
 	const skillsRoot = path.join(root, SKILLS_DIR);
 	const skillNames = new Set(
 		fs
@@ -177,86 +260,28 @@ function auditSkills(root = DEFAULT_ROOT) {
 			.filter((entry) => entry.isDirectory())
 			.map((entry) => entry.name)
 	);
-	const scripts = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts;
-	const slugs = memorySlugs(root);
-	const tracked = trackedFiles(root);
-	const files = [
+	const known = {
+		root,
+		skillNames,
+		scripts: JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts,
+		slugs: memorySlugs(root),
+		tracked: trackedFiles(root)
+	};
+	const problems = [];
+	const report = (file, found) => {
+		const where = path.relative(root, file);
+		for (const problem of found) problems.push(`${where}: ${problem}`);
+	};
+	for (const name of skillNames) {
+		const skillFile = path.join(skillsRoot, name, 'SKILL.md');
+		report(skillFile, skillFileProblems(skillFile, name));
+	}
+	for (const file of [
 		path.join(root, 'AGENTS.md'),
 		path.join(root, 'docs', 'memory', 'README.md'),
 		...listMarkdown(skillsRoot)
-	];
-
-	for (const name of skillNames) {
-		const skillFile = path.join(skillsRoot, name, 'SKILL.md');
-		const where = path.relative(root, skillFile);
-		if (!fs.existsSync(skillFile)) {
-			problems.push(`${where}: missing`);
-			continue;
-		}
-		const front = parseFrontMatter(fs.readFileSync(skillFile, 'utf8'));
-		if (!front) {
-			problems.push(`${where}: no front matter`);
-			continue;
-		}
-		for (const key of front.fields.keys())
-			if (!ALLOWED_FRONT_MATTER_KEYS.has(key))
-				problems.push(`${where}: front-matter key not allowed: ${key}`);
-		const skillName = front.fields.get('name');
-		if (skillName !== name) problems.push(`${where}: name "${skillName}" differs from its folder`);
-		if (!NAME_PATTERN.test(name) || name.length > NAME_MAX_CHARS)
-			problems.push(`${where}: invalid skill name "${name}"`);
-		const description = front.fields.get('description') || '';
-		if (!description) problems.push(`${where}: empty description`);
-		// Without a YAML parser the front matter stays a plain scalar subset
-		// that every client reads the same way.
-		if (/: | #|\\/.test(description) || /^[[\]{}>|*&!%@`'"]/.test(description))
-			problems.push(
-				`${where}: description is not a plain YAML scalar (": ", " #", "\\" or a leading indicator)`
-			);
-		if (description.length > DESCRIPTION_MAX_CHARS)
-			problems.push(
-				`${where}: description is ${description.length} characters (max ${DESCRIPTION_MAX_CHARS})`
-			);
-		if (front.bodyLines > BODY_MAX_LINES)
-			problems.push(
-				`${where}: body is ${front.bodyLines} lines (max ${BODY_MAX_LINES}); move detail to references/`
-			);
-	}
-
-	for (const file of files) {
-		const where = path.relative(root, file);
-		const text = fs.readFileSync(file, 'utf8');
-		for (const span of codeSpans(text)) {
-			for (const match of span.matchAll(/npm (?:run )?(?:-s )?([\w:.-]+)/g))
-				if (!['ci', 'install', 'run', 'test', 'exec'].includes(match[1]) && !scripts[match[1]])
-					problems.push(`${where}: unknown npm script "${match[1]}"`);
-			for (const raw of span.split(/\s+/)) {
-				const token = cleanToken(raw);
-				if (!token || PLACEHOLDER.test(token)) continue;
-				if (SCRIPT_TOKEN.test(token) && !scripts[token])
-					problems.push(`${where}: unknown npm script "${token}"`);
-				const plain = /^[\w./-]+$/.test(token);
-				const rooted = ROOT_PREFIXES.some((prefix) => token.startsWith(prefix));
-				const nested = token.includes('/') && (rooted || SOURCE_FILE.test(token));
-				if (plain && (nested || token.startsWith('tests/')) && !pathExists(root, file, token))
-					problems.push(`${where}: path does not exist: ${token}`);
-				else if (BARE_SOURCE_FILE.test(token) && !tracked.basenames.has(token))
-					problems.push(`${where}: no tracked file is named ${token}`);
-				if (MEMORY_SLUG.test(token) && !slugs.has(token) && !skillNames.has(token))
-					problems.push(`${where}: memory entry not found: ${token}`);
-			}
-		}
-		for (const match of text.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
-			const link = match[1];
-			if (/^[a-z]+:/.test(link)) continue;
-			if (!fs.existsSync(path.resolve(path.dirname(file), link)))
-				problems.push(`${where}: broken link ${link}`);
-		}
-		for (const match of text.matchAll(/\bskills? `([a-z0-9-]+)`|\bthe `([a-z0-9-]+)` skill/g)) {
-			const name = match[1] || match[2];
-			if (!skillNames.has(name)) problems.push(`${where}: unknown skill "${name}"`);
-		}
-	}
+	])
+		report(file, referenceProblems(file, known));
 	return [...new Set(problems)];
 }
 

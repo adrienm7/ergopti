@@ -28,7 +28,7 @@ packages. It carries no user-facing text: labels are locale keys.
 The public entry is `src/web/index.js`; nothing else may be imported from
 outside the package.
 
-### CapsWord (`src/web/caps_word.js`)
+### CapsWord (`src/web/caps_word.js`, `src/web/caps_word_session.js`)
 
 | Export                                                                   | What it does                                                                                                                                                                     |
 | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

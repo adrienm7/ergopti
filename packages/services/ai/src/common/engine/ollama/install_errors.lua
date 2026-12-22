@@ -128,4 +128,26 @@ function M.fits(asset_bytes, unpacked_bytes, margin_bytes, free_bytes)
 	return free_bytes >= asset_bytes + unpacked_bytes + margin_bytes
 end
 
+--- A reader of ollama_install_errors.json that builds its classifier once.
+--- @param resolve function resolve(relative) -> path of a shared file, or nil.
+--- @param read function read(path) -> text, or nil and the reason.
+--- @return function classifier classifier() -> table; an unreadable or malformed
+---   data file raises.
+function M.loader(resolve, read)
+	local classifier = nil
+	return function()
+		if classifier then return classifier end
+		local path = resolve("ai/data/ollama_install_errors.json")
+		if type(path) ~= "string" or path == "" then error("ollama_install_errors.json is not in the shared tree", 2) end
+		local text, reason = read(path)
+		if type(text) ~= "string" then error("ollama_install_errors.json is unreadable: " .. tostring(reason), 2) end
+		local ok, decoded = pcall(require("core.text.engine.json").decode, text)
+		if not ok or type(decoded) ~= "table" then
+			error("ollama_install_errors.json is not JSON: " .. tostring(decoded), 2)
+		end
+		classifier = M.new(decoded)
+		return classifier
+	end
+end
+
 return M

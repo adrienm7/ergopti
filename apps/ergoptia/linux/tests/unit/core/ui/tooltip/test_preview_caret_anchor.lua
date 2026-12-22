@@ -14,11 +14,12 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
--- The two modules these cases pin, loaded fresh for each case: another test
--- may leave a double of either in package.loaded, and the watcher must publish
--- into the very module the preview reads.
-local FRESH = { "platform.focus.atspi_focus", "platform.focus.atspi_focus_watch", "core.ui.ui.tooltip.preview" }
-local AtspiFocus = nil
+-- The modules these cases pin, loaded fresh for each case: another test may
+-- leave a double of one in package.loaded, and the watcher must publish into
+-- the very modules the preview reads.
+local FRESH = { "platform.focus.atspi_focus", "platform.focus.atspi_caret", "platform.focus.atspi_focus_watch",
+	"core.ui.ui.tooltip.preview" }
+local AtspiFocus, AtspiCaret = nil, nil
 
 --- Runs one case over freshly loaded owners, restoring the previous ones.
 --- @param body function
@@ -26,6 +27,7 @@ local function fresh(body)
 	local saved = {}
 	for _, name in ipairs(FRESH) do saved[name] = package.loaded[name]; package.loaded[name] = nil end
 	AtspiFocus = require("platform.focus.atspi_focus")
+	AtspiCaret = require("platform.focus.atspi_caret")
 	local ok, err = pcall(body)
 	for _, name in ipairs(FRESH) do package.loaded[name] = saved[name] end
 	if not ok then error(err, 0) end
@@ -74,14 +76,14 @@ helpers.describe("AT-SPI caret feed (caret-tooltip)", function()
 		local state = watch_fixture()
 		state.message("caret", { x = 400, y = 300, w = 0, h = 18 })
 		helpers.assert_true(state.watch.pump())
-		local caret = AtspiFocus.cached_caret()
+		local caret = AtspiCaret.cached(AtspiFocus.cached_snapshot())
 		helpers.assert_type(caret, "table", "the caret of the focused field is published")
 		helpers.assert_eq(caret.x, 400)
 		helpers.assert_eq(caret.h, 18)
 		state.path = "/field/two"
 		state.message("snapshot")
 		state.watch.pump()
-		helpers.assert_nil(AtspiFocus.cached_caret(), "another field's focus drops the previous caret")
+		helpers.assert_nil(AtspiCaret.cached(AtspiFocus.cached_snapshot()), "another field's focus drops the previous caret")
 		state.watch.stop()
 	end) end)
 
@@ -89,19 +91,19 @@ helpers.describe("AT-SPI caret feed (caret-tooltip)", function()
 		local state = watch_fixture()
 		state.message("caret", { x = 400, y = 300, w = 0, h = 0 })
 		state.watch.pump()
-		helpers.assert_nil(AtspiFocus.cached_caret(), "a zero-height caret is never published")
+		helpers.assert_nil(AtspiCaret.cached(AtspiFocus.cached_snapshot()), "a zero-height caret is never published")
 		state.watch.stop()
 	end) end)
 
 	helpers.it("reads the caret from the character after it, else the one before", function() fresh(function()
 		local boxes = { after = { x = 0, y = 0, w = 0, h = 0 }, before = { x = 390, y = 302, w = 9, h = 18 } }
 		local handles = { focus = {}, backend = { caret_boxes = function() return boxes.after, boxes.before end } }
-		local rect = AtspiFocus._native_watch_caret_rect(handles)
+		local rect = AtspiCaret.native_rect(handles)
 		helpers.assert_eq(rect.x, 399, "at the end of the text the previous character's right edge stands in")
 		boxes.after = { x = 120, y = 340, w = 8, h = 18 }
-		rect = AtspiFocus._native_watch_caret_rect(handles)
+		rect = AtspiCaret.native_rect(handles)
 		helpers.assert_eq(rect.x, 120, "the next character's left edge is the caret")
-		helpers.assert_nil(AtspiFocus._native_watch_caret_rect({ focus = {}, backend = {} }),
+		helpers.assert_nil(AtspiCaret.native_rect({ focus = {}, backend = {} }),
 			"a backend without caret geometry answers nothing")
 	end) end)
 end)
@@ -110,16 +112,16 @@ helpers.describe("preview caret rung (caret-tooltip)", function()
 	--- One resolve_anchor over freshly loaded owners.
 	local function anchor_with_fresh(x11, caret)
 		local saved_display = package.loaded["core.ui.engine.display_server"]
-		local saved_cached = AtspiFocus.cached_caret
+		local saved_cached = AtspiCaret.cached
 		package.loaded["core.ui.engine.display_server"] = { is_x11 = function() return x11 end,
 			is_wayland = function() return not x11 end }
-		AtspiFocus.cached_caret = function() return caret end
+		AtspiCaret.cached = function() return caret end
 		local ok, result = pcall(function()
 			local preview = require("core.ui.ui.tooltip.preview")
 			preview.init({ style = { positioning = { window_bottom_inset = 0, max_caret_height = 80 } } })
 			return preview.resolve_anchor()
 		end)
-		AtspiFocus.cached_caret = saved_cached
+		AtspiCaret.cached = saved_cached
 		package.loaded["core.ui.engine.display_server"] = saved_display
 		if not ok then error(result, 0) end
 		return result

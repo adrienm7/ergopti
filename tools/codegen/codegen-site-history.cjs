@@ -119,6 +119,45 @@ function lastUpdated(root, rel) {
 }
 
 /**
+ * Reads one front matter scalar, plain or quoted.
+ * @param {string} raw The text after the key or the dash.
+ * @returns {string} The value.
+ */
+function frontMatterScalar(raw) {
+	const value = raw.trim();
+	if (/^'.*'$/.test(value)) return value.slice(1, -1).replace(/''/g, "'");
+	if (/^".*"$/.test(value)) return JSON.parse(value);
+	return value;
+}
+
+/** Appends one line of a `changelog` block to its versions. */
+function readChangelogLine(line, changelog, where) {
+	const item = /^\s+-\s+(.+)$/.exec(line);
+	if (!item) throw new Error(`${where}: unreadable changelog line « ${line} »`);
+	changelog.push(frontMatterScalar(item[1]));
+}
+
+/** Reads one line of a `history` block: a new entry, or a field of the last one. */
+function readHistoryLine(line, history, where) {
+	const item = /^\s+-\s+(path|text):\s*(.+)$/.exec(line);
+	const field = /^\s+(path|text):\s*(.+)$/.exec(line);
+	if (item) history.push({ [item[1]]: frontMatterScalar(item[2]) });
+	else if (field && history.length)
+		history[history.length - 1][field[1]] = frontMatterScalar(field[2]);
+	else throw new Error(`${where}: unreadable history line « ${line} »`);
+}
+
+/** Throws on a history entry without its path or text, or a changelog that is no version. */
+function checkFrontMatterHistory({ history, changelog }, where) {
+	for (const entry of history)
+		if (typeof entry.path !== 'string' || typeof entry.text !== 'string')
+			throw new Error(`${where}: a history entry needs both path and text`);
+	for (const version of changelog)
+		if (!CHANGELOG_VERSION.test(version))
+			throw new Error(`${where}: changelog « ${version} » is not a version`);
+}
+
+/**
  * Reads the `history` and `changelog` blocks of a post's front matter: the
  * two shapes the Learn content writes, read strictly rather than through a
  * general YAML parser.
@@ -130,12 +169,6 @@ function lastUpdated(root, rel) {
 function frontMatterHistory(text, where) {
 	const match = /^---\n([\s\S]*?)\n---\n/.exec(text.replace(/\r\n/g, '\n'));
 	if (!match) throw new Error(`${where}: no front matter`);
-	const scalar = (raw) => {
-		const value = raw.trim();
-		if (/^'.*'$/.test(value)) return value.slice(1, -1).replace(/''/g, "'");
-		if (/^".*"$/.test(value)) return JSON.parse(value);
-		return value;
-	};
 	const history = [];
 	const changelog = [];
 	let block = null;
@@ -146,27 +179,12 @@ function frontMatterHistory(text, where) {
 			if (block === 'changelog' && top[2].startsWith('['))
 				changelog.push(...JSON.parse(top[2]).map(String));
 			else if (block && top[2]) throw new Error(`${where}: ${block} must be a list`);
-			continue;
+		} else if (block && line.trim()) {
+			if (block === 'changelog') readChangelogLine(line, changelog, where);
+			else readHistoryLine(line, history, where);
 		}
-		if (!block || !line.trim()) continue;
-		if (block === 'changelog') {
-			const item = /^\s+-\s+(.+)$/.exec(line);
-			if (!item) throw new Error(`${where}: unreadable changelog line « ${line} »`);
-			changelog.push(scalar(item[1]));
-			continue;
-		}
-		const item = /^\s+-\s+(path|text):\s*(.+)$/.exec(line);
-		const field = /^\s+(path|text):\s*(.+)$/.exec(line);
-		if (item) history.push({ [item[1]]: scalar(item[2]) });
-		else if (field && history.length) history[history.length - 1][field[1]] = scalar(field[2]);
-		else throw new Error(`${where}: unreadable history line « ${line} »`);
 	}
-	for (const entry of history)
-		if (typeof entry.path !== 'string' || typeof entry.text !== 'string')
-			throw new Error(`${where}: a history entry needs both path and text`);
-	for (const version of changelog)
-		if (!CHANGELOG_VERSION.test(version))
-			throw new Error(`${where}: changelog « ${version} » is not a version`);
+	checkFrontMatterHistory({ history, changelog }, where);
 	return { history, changelog };
 }
 

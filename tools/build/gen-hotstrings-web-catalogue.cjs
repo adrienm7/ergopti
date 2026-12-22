@@ -252,6 +252,6 @@ function main() {
 	console.log(`[gen] ${files.size} file(s), ${total} bytes → ${path.relative(REPO_ROOT, OUT_DIR)}`);
 }
 
-module.exports = { build, OUT_DIR, INDEX_FILE, LABELS_FILE, FORMAT };
+module.exports = { build, OUT_DIR, FORMAT };
 
 if (require.main === module) main();

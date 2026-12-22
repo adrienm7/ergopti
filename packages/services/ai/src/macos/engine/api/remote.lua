@@ -3181,69 +3181,18 @@ function M.request_decisions(provider_id, model, state, questions, on_answers, o
 	end)
 end
 
--- The managed-network contract and the launcher worker of the Test-API
--- probe's receipt, created at the first unanswered probe.
-local _probe_network_contract = nil
-local _probe_worker = nil
+-- The network report of an unanswered Test-API probe, loaded at the first one.
+local _probe_network_report = nil
 
---- The canonical managed-network contract, read once with plain io.
---- @return table contract
-local function probe_network_contract()
-	if not _probe_network_contract then
-		_probe_network_contract = require("core.network.engine.failure").canonical_loader(
-			function(rel) return require("core.fs.engine.paths").shared(rel) end,
-			function(path)
-				local handle = io.open(path, "rb")
-				if not handle then return nil end
-				local raw = handle:read("*a")
-				handle:close()
-				return raw
-			end)
-	end
-	return _probe_network_contract()
-end
-
---- Hands an unanswered Test-API probe its managed-network report, then
---- delivers it (maintainer report 2026-12-18). The probe is a POST on hs.http,
---- which gives no native receipt of a failed transfer, and the launcher's
---- worker serves GET and HEAD only (ManagedHTTPWorker.swift); so the worker
---- requests the endpoint's origin once, without the key, and its typed receipt
---- becomes detail.network_report. An answered probe, a probe that got an HTTP
---- status, or a non-https endpoint is delivered as it is.
+--- Adds the managed-network report to a Test-API probe's failure detail.
 --- @param base string|nil The entry's resolved base URL.
 --- @param detail any The probe's failure detail { reason, status, message }.
 --- @param deliver function deliver(detail), called exactly once.
 local function with_network_report(base, detail, deliver)
-	local origin = type(base) == "string" and base:match("^(https://[^/%?#]+)") or nil
-	if type(detail) ~= "table" or (tonumber(detail.status) or 0) > 0 or not origin then return deliver(detail) end
-	if not _probe_worker then
-		_probe_worker = require("core.network.adapters.managed_http_worker").new({
-			timeout_sec = math.max(1, REQUEST_TIMEOUT_MS // 1000),
-			classify = function(receipt) return probe_network_contract().classify(receipt, {}) end,
-		})
-	end
-	local delivered = false
-	local function once(value)
-		if delivered then return end
-		delivered = true
-		deliver(value)
-	end
-	local called, sent = pcall(_probe_worker.get, origin .. "/", {}, function(result)
-		local receipt = type(result) == "table" and (tonumber(result.status) or 0) == 0 and result.failure_receipt or nil
-		if type(receipt) == "table" and next(receipt) ~= nil then
-			local classified, report = pcall(function() return probe_network_contract().classify(receipt, {}) end)
-			if classified then detail.network_report = report
-			else Logger.error(LOG, "The API test probe's network receipt could not be classified: %s.", tostring(report)) end
-		end
-		once(detail)
-	end)
-	if not called or sent ~= true then
-		Logger.error(LOG, "The API test probe's reachability check was refused: %s.",
-			tostring(called and "not dispatched" or sent))
-		once(detail)
-	end
+	_probe_network_report = _probe_network_report
+		or require("ai.engine.api.probe_network_report").new(REQUEST_TIMEOUT_MS)
+	return _probe_network_report(base, detail, deliver)
 end
-M.__with_network_report_for_test = with_network_report
 
 --- Sends the shared decisions probe (api_providers.json decisions_test,
 --- verbatim) to one explicit decisions entry: it succeeds when the answer

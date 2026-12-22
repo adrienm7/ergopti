@@ -128,7 +128,7 @@ with the drivers is its own package's test.
 
 - How to add a feature to the emulation: give it a web adapter in its own
   module (with its corpus parity test), then route its events in
-  `src/web/emulator.js` and add a scenario to `tests/web/integration/`.
+  `src/web/emulator.js` (or `src/web/typing.js` when it changes the text typed) and add a scenario to `tests/web/integration/`.
 - How to add a demo language: add `catalog/languages/<language>/demo.json`
   with the same keys as `english/demo.json`.
 - How to record a new browser limit: add it to `src/web/browser_limits.js` and

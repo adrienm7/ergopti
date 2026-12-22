@@ -76,7 +76,9 @@ helpers.describe("Managed Ollama install errors (ollama-install-errors)", functi
 		helpers.assert_eq(message, expected)
 		helpers.assert_true(message ~= refused, "the network words are not the refused runtime's")
 	end)
+end)
 
+helpers.describe("Managed Ollama install without a network (ollama-install-errors)", function()
 	-- Maintainer report 2026-12-18: an offline Mac's runtime download logged
 	-- ERROR lines although nothing had failed. The helper's typed network fact,
 	-- not its evidence words, decides the level; the window still names the cause.
@@ -126,7 +128,9 @@ helpers.describe("Managed Ollama install errors (ollama-install-errors)", functi
 		helpers.assert_eq(Messages.network_report("native:unheard_of"), nil, "an unnamed reason proves nothing")
 		helpers.assert_eq(Messages.network_report(nil), nil)
 	end)
+end)
 
+helpers.describe("Managed Ollama install failure words (ollama-install-errors)", function()
 	helpers.it("a full disk names the disk", function()
 		local message, expected = failure_for(78,
 			"OLLAMA_INSTALLING\nOLLAMA_INSTALL_FAILURE phase=install reason=install_disk_full\n",

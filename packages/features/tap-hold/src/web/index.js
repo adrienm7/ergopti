@@ -19,13 +19,9 @@
 import { TAP_HOLD_DATA } from '../../_generated/web/tap_hold_data.js';
 
 export { TAP_HOLD_DATA };
-export {
-	createTapHoldEngine,
-	TapHoldEngine,
-	createOneShotResult,
-	titleCase,
-	tapMaxMs
-} from './engine.js';
+export { createTapHoldEngine, TapHoldEngine } from './engine.js';
+export { tapMaxMs } from './events.js';
+export { createOneShotResult, titleCase } from './one_shot.js';
 export { createKeyNames } from './keys.js';
 export { createStrokeReader, spellStroke } from './strokes.js';
 

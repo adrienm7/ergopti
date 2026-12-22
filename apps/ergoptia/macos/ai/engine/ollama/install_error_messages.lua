@@ -14,25 +14,24 @@
 local M = {}
 local InstallErrors = require("ai.engine.ollama.install_errors")
 
-local _classifier = nil
+--- One shared data file, with plain io: the shared pure-Lua decoder reads it
+--- next, as Linux does, and no value here is one hs.json would type differently.
+--- @param path string
+--- @return string|nil text
+--- @return string|nil reason Why the file could not be opened.
+local function read_text(path)
+	local handle, reason = io.open(path, "rb")
+	if not handle then return nil, reason end
+	local text = handle:read("*a")
+	handle:close()
+	return text
+end
 
 --- The shared classifier; an unreadable or malformed data file raises.
 --- @return table classifier
-function M.classifier()
-	if _classifier then return _classifier end
-	local path = require("core.fs.engine.paths").shared("ai/data/ollama_install_errors.json")
-	if type(path) ~= "string" or path == "" then error("ollama_install_errors.json is not in the shared tree", 2) end
-	-- The shared pure-Lua decoder, as Linux reads the same file: the classes
-	-- hold no value hs.json would type differently.
-	local handle, open_error = io.open(path, "rb")
-	if not handle then error("ollama_install_errors.json is unreadable: " .. tostring(open_error), 2) end
-	local raw = handle:read("*a")
-	handle:close()
-	local ok, decoded = pcall(require("core.text.engine.json").decode, raw)
-	if not ok or type(decoded) ~= "table" then error("ollama_install_errors.json is not JSON: " .. tostring(decoded), 2) end
-	_classifier = InstallErrors.new(decoded)
-	return _classifier
-end
+M.classifier = InstallErrors.loader(
+	function(relative) return require("core.fs.engine.paths").shared(relative) end,
+	read_text)
 
 --- The locale key and class of one install failure.
 --- @param evidence string The words after OLLAMA_INSTALL_FAILURE.
@@ -59,19 +58,27 @@ function M.network_report(fact)
 	local receipt = require("core.network.engine.managed_http_protocol").fact_receipt(fact)
 	if next(receipt) == nil then return nil end
 	if not _network_contract then
-		-- Read as the classes above are, with plain io: the policy holds no value
-		-- hs.json would type differently.
 		_network_contract = require("core.network.engine.failure").canonical_loader(
-			function(rel) return require("core.fs.engine.paths").shared(rel) end,
-			function(path)
-				local handle = io.open(path, "rb")
-				if not handle then return nil end
-				local raw = handle:read("*a")
-				handle:close()
-				return raw
-			end)
+			function(rel) return require("core.fs.engine.paths").shared(rel) end, read_text)
 	end
 	return _network_contract().classify(receipt, {})
+end
+
+--- Whether the network fact of a failed download proves the network missing,
+--- which is no fault (maintainer report 2026-12-18). A fact the contract
+--- refuses is logged and proves nothing.
+--- @param fact string|nil `native:<reason>` or `curl:<exit>`.
+--- @param logger table The driver's logger.
+--- @param tag string The caller's log tag.
+--- @return boolean missing
+function M.network_is_missing(fact, logger, tag)
+	local reported, report = pcall(M.network_report, fact)
+	if not reported then
+		logger.error(tag, "The Ollama install network fact %s could not be classified: %s.",
+			tostring(fact), tostring(report))
+		return false
+	end
+	return type(report) == "table" and report.kind == "offline"
 end
 
 --- The locale key, presentation class and log level of a failed model pull

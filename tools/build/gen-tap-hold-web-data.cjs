@@ -173,6 +173,63 @@ function bounds(schema, key) {
 // ============================
 
 /**
+ * The catalogue keys of the `linux` column with the W3C code of each.
+ * @param {object[]} keys The keys of [tap_hold.catalog].
+ * @returns {{id: string, hand: string, code: string}[]} The projected catalogue.
+ */
+function projectCatalog(keys) {
+	const evdevOf = linuxKeyCodes();
+	const codeOf = codeOfEvdev();
+	const catalog = [];
+	for (const entry of keys) {
+		if (!entry.linux) continue;
+		const evdev = evdevOf.get(entry.linux);
+		if (evdev === undefined) fail(`catalogue key ${entry.id}: KEY_CODES has no '${entry.linux}'`);
+		const code = codeOf.get(evdev);
+		if (!code) fail(`catalogue key ${entry.id}: physical_keys.json has no evdev ${evdev}`);
+		catalog.push({ id: entry.id, hand: entry.hand, code });
+	}
+	return catalog;
+}
+
+/**
+ * The modifier each modifier position is, by catalogue id (or by code for a
+ * position the catalogue does not hold).
+ * @param {{id: string, code: string}[]} catalog The projected catalogue.
+ * @param {string[]} modifiers The hold-picker modifiers.
+ * @returns {Record<string, {role: string, code: string}>} The modifier keys.
+ */
+function projectModifierKeys(catalog, modifiers) {
+	const idOfCode = new Map(catalog.map((entry) => [entry.code, entry.id]));
+	const modifierKeys = {};
+	for (const [code, role] of Object.entries(MODIFIER_ROLE_OF_CODE)) {
+		if (!modifiers.includes(role)) fail(`modifier role ${role} is not a hold-picker modifier`);
+		modifierKeys[idOfCode.get(code) || code] = { role, code };
+	}
+	return modifierKeys;
+}
+
+/**
+ * The shipped preset, as the bindings the web engine takes.
+ * @param {Record<string, object>} keys The [tap_hold.keys.*] tables.
+ * @param {Set<string>} catalogIds The projected catalogue's ids.
+ * @param {number} threshold The default activation time, in ms.
+ * @returns {Record<string, object>} The binding of each preset key.
+ */
+function projectPreset(keys, catalogIds, threshold) {
+	const preset = {};
+	for (const [id, key] of Object.entries(keys)) {
+		if (!catalogIds.has(id)) fail(`preset key ${id} is not a catalogue key`);
+		const binding = { threshold_ms: threshold };
+		if (typeof key.tap_action === 'string') binding.tap = key.tap_action;
+		if (typeof key.hold_modifier === 'string') binding.hold = key.hold_modifier;
+		if (typeof key.hold_layer === 'string') binding.hold_layer = key.hold_layer;
+		preset[id] = binding;
+	}
+	return preset;
+}
+
+/**
  * Builds the projection from the shared sources.
  * @returns {object} The data the web engine reads.
  */
@@ -182,40 +239,17 @@ function collect() {
 	const schema = JSON.parse(read(SOURCES.valueSchema));
 	const manifest = parseToml(read(SOURCES.manifest));
 	const oneShot = JSON.parse(read(SOURCES.oneShot));
-	const evdevOf = linuxKeyCodes();
-	const codeOf = codeOfEvdev();
 
-	const catalog = [];
-	for (const entry of defaults.catalog.keys) {
-		if (!entry.linux) continue;
-		const evdev = evdevOf.get(entry.linux);
-		if (evdev === undefined) fail(`catalogue key ${entry.id}: KEY_CODES has no '${entry.linux}'`);
-		const code = codeOf.get(evdev);
-		if (!code) fail(`catalogue key ${entry.id}: physical_keys.json has no evdev ${evdev}`);
-		catalog.push({ id: entry.id, hand: entry.hand, code });
-	}
-	const idOfCode = new Map(catalog.map((entry) => [entry.code, entry.id]));
+	const catalog = projectCatalog(defaults.catalog.keys);
 	const modifiers = defaults.hold_picker.modifiers;
-	const modifierKeys = {};
-	for (const [code, role] of Object.entries(MODIFIER_ROLE_OF_CODE)) {
-		if (!modifiers.includes(role)) fail(`modifier role ${role} is not a hold-picker modifier`);
-		modifierKeys[idOfCode.get(code) || code] = { role, code };
-	}
+	const modifierKeys = projectModifierKeys(catalog, modifiers);
 	const catalogIds = new Set(catalog.map((entry) => entry.id));
 	for (const id of defaults.rollover.keys) {
 		if (!catalogIds.has(id)) fail(`rollover key ${id} is not a catalogue key`);
 	}
 
 	const defaultThreshold = wholeMs(timing, 'default_activation_ms', 'constants.toml [tap_hold]');
-	const preset = {};
-	for (const [id, key] of Object.entries(defaults.keys)) {
-		if (!catalogIds.has(id)) fail(`preset key ${id} is not a catalogue key`);
-		const binding = { threshold_ms: defaultThreshold };
-		if (typeof key.tap_action === 'string') binding.tap = key.tap_action;
-		if (typeof key.hold_modifier === 'string') binding.hold = key.hold_modifier;
-		if (typeof key.hold_layer === 'string') binding.hold_layer = key.hold_layer;
-		preset[id] = binding;
-	}
+	const preset = projectPreset(defaults.keys, catalogIds, defaultThreshold);
 
 	const lone = tapHoldFeature(manifest, LEAF.LONE_MODIFIER_TAP_MAX_MS);
 	const loneBounds = bounds(schema, KEY.TAP_HOLDS_LONE_MODIFIER_TAP_MAX_MS);

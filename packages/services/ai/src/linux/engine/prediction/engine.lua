@@ -4050,19 +4050,11 @@ function M.enable(on_changed)
 					if type(result) ~= "table" or result.ok ~= false or result.error == "runtime_cancelled" then return end
 					-- An install failure names its class (disk, network, checksum...): the
 					-- shared classes of _shared/ai/data/ollama_install_errors.json (OLL-05).
-					local message_key, install_class = require("ai.engine.ollama.install_error_messages").for_result(result)
 					-- A transfer whose curl receipt proves the network missing is no
 					-- fault (maintainer report 2026-12-18): INFO and a calm notice.
-					local reported, report = pcall(require("ai.engine.ollama.install_error_messages").network_report, result)
-					if not reported then
-						Logger.error(LOG, "The Ollama install failure receipt could not be classified: %s.", tostring(report))
-						report = nil
-					end
-					local offline = type(report) == "table" and report.kind == "offline"
-					local log_failure = offline and Logger.info or Logger.error
-					log_failure(LOG, "Local Ollama repair refused; its native cleanup owner remains retained until acknowledgment: %s (install class %s: %s; network cause %s).",
-						tostring(result.error), tostring(install_class), tostring(result.install_failure),
-						type(report) == "table" and tostring(report.cause) or "none")
+					local notice = require("ai.engine.ollama.install_error_messages").repair_notice(result, Logger, LOG)
+					Logger[notice.level](LOG, "Local Ollama repair refused; its native cleanup owner remains retained until acknowledgment: %s (install class %s: %s; network cause %s).",
+						tostring(result.error), tostring(notice.class), tostring(result.install_failure), notice.cause)
 					-- An open model page showed « running » after a failure: it is
 					-- redrawn from the repair state noted above.
 					if not frame.cancelled and _runtime_request == frame and _runtime_owner == owner
@@ -4072,8 +4064,8 @@ function M.enable(on_changed)
 					if not owner.source.diagnostic_current(handle) then
 						Logger.warn(LOG, "The local Ollama repair failed after its source changed; the failure is still shown.")
 					end
-					local delivered = require("platform.system.notifier").send(I18n.get(message_key), {
-						title = I18n.get("ollama.fail_title"), level = offline and "info" or "error",
+					local delivered = require("platform.system.notifier").send(I18n.get(notice.key), {
+						title = I18n.get("ollama.fail_title"), level = notice.level,
 					})
 					if delivered ~= true then Logger.warn(LOG, "The local Ollama failure notice was not delivered.") end
 				end)

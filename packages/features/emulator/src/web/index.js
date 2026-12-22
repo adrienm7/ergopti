@@ -10,6 +10,7 @@
  * ==============================================================================
  */
 
-export { OPS, createEmulator, fromKeyboardEvent, textPlanner } from './emulator.js';
+export { createEmulator, fromKeyboardEvent, textPlanner } from './emulator.js';
+export { OPS } from './operations.js';
 export { applyOps } from './text_field.js';
 export { BROWSER_LIMITS } from './browser_limits.js';

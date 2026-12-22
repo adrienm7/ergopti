@@ -39,6 +39,7 @@ local LOG           = "menu_shortcuts"
 -- Option key), the same one the tray shows beside Suspend, Reload and Quit.
 local ScriptChordLabels = require("menu.ui.script_chord_labels")
 local Labels = require("menu.engine.labels")
+local MenuCounts = require("shortcuts.engine.menu_counts")
 local SHORTCUT_TOGGLE_CLAIM = "feature_toggle"
 local shortcut_toggle_debt = nil
 local shortcut_row_debt = {}
@@ -831,18 +832,6 @@ function M.build(ctx)
 	-- `list` since 2026-08-07: the separator, the header and one row per
 	-- extension are the renderer's now, and only the submenu each extension
 	-- declares for itself stays this driver's.
-	--- How many entries an extension's admitted menu rows hold, separators and
-	--- greyed rows aside, as Windows and Linux count them.
-	--- @param rows table|nil The admitted rows of one extension.
-	--- @return number count
-	local function extension_entry_count(rows)
-		local count = 0
-		for _, row in ipairs(type(rows) == "table" and rows or {}) do
-			if row.separator ~= true and row.disabled ~= true then count = count + 1 end
-		end
-		return count
-	end
-
 	local function extension_shortcut_rows()
 		local items = {}
 		local ext_menu_items = {}
@@ -896,7 +885,7 @@ function M.build(ctx)
 				-- and greyed rows aside (maintainer, 2026-12-21, as every Shortcuts
 				-- submenu counts).
 				-- It reads the rows the admission produced, never the raw items.
-				row.label = row.label .. " (" .. Labels.fmt_count(extension_entry_count(row.items)) .. ")"
+				row.label = row.label .. " (" .. Labels.fmt_count(MenuCounts.extension_entries(row.items)) .. ")"
 				items[#items + 1] = row
 			end
 		end
@@ -1068,19 +1057,11 @@ function M.build(ctx)
 		end
 		return count
 	end
-	sc_ctx.state_getters["personal_shortcuts_total"] = function()
-		local Personal, count = require("shortcuts.engine.personal_features"), 0
-		for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
-			if part.checked == true then count = count + 1 end
-		end
-		return count
-	end
+	sc_ctx.state_getters["personal_shortcuts_total"] = MenuCounts.personal_parts
 	-- « Anti-veille (n) »: the presets its list holds, the user's own included;
 	-- « CapsWord (n) »: the delimiters and pointer kinds that end it, the rows
 	-- its submenu ticks (maintainer, 2026-12-21), as on Windows and Linux.
-	sc_ctx.state_getters["keep_awake_total"] = function()
-		return #require("shortcuts.engine.actions.auto_click").preset_rows()
-	end
+	sc_ctx.state_getters["keep_awake_total"] = MenuCounts.awake_preset_count
 	sc_ctx.state_getters["caps_word_auto_off_total"] = function()
 		return require("keyboard.ui.menu_caps_word").enabled_count()
 	end

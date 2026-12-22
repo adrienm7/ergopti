@@ -18,8 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import test from 'node:test';
-import { createRequire } from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';
 import {
 	TAP_HOLD_DATA,
@@ -39,41 +38,34 @@ import {
 	repeatKey
 } from '@ergopti/keyboard-web';
 import { OPS, applyOps, createEmulator, textPlanner } from '../../../src/web/index.js';
+import demoServer from '../../../vite.config.js';
 
 // ============================
 // ======= 1/ Fixtures ========
 // ============================
 
-const MARKER = path.join('manifest', 'paths.json');
-let root = path.dirname(fileURLToPath(import.meta.url));
-while (!fs.existsSync(path.join(root, MARKER))) {
-	const parent = path.dirname(root);
-	if (parent === root) throw new Error('no repository above this test');
-	root = parent;
-}
-const repoPaths = createRequire(path.join(root, 'package.json'))('#paths');
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+// The shipped files, where the demo page's own server resolves them.
+const { alias } = demoServer.resolve;
 const DEMO = JSON.parse(
-	fs.readFileSync(
-		path.join(HERE, '..', '..', '..', 'catalog', 'languages', 'english', 'demo.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(alias['#emulator-languages'], 'english', 'demo.json'), 'utf8')
 );
 
 const entry = catalogueEntry('ergopti_plus');
 const model = compileLayout(
-	fs.readFileSync(path.join(repoPaths.abs('layouts.registry'), entry.file), 'utf8'),
+	fs.readFileSync(path.join(alias['#layouts-registry'], entry.file), 'utf8'),
 	entry.keycode_convention
 );
 const names = createKeyNames(TAP_HOLD_DATA);
 const plan = textPlanner(model, (code) => code);
 
 const hotstringsWeb = (name) =>
-	import(pathToFileURL(repoPaths.abs('hotstrings_web', 'src', 'web', `${name}.ts`)).href);
+	import(
+		pathToFileURL(path.join(path.dirname(alias['@ergopti/hotstrings-web']), `${name}.ts`)).href
+	);
 const { HotstringMatcher } = await hotstringsWeb('matcher');
 const { ExpansionUndo } = await hotstringsWeb('undo');
 const hotstringsAdapter = await import('@ergopti/hotstrings/web');
-const catalogueDir = repoPaths.abs('hotstrings', '_generated', 'web', 'catalogue');
+const catalogueDir = alias['#hotstrings-catalogue'];
 const index = JSON.parse(fs.readFileSync(path.join(catalogueDir, 'index.json'), 'utf8'));
 
 async function matcher() {
@@ -86,7 +78,7 @@ async function matcher() {
 
 function recorder() {
 	const context = vm.createContext({});
-	const wpmFile = repoPaths.abs('metrics', 'src', 'web', 'metrics_wpm.js');
+	const wpmFile = path.join(alias['#metrics-web'], 'metrics_wpm.js');
 	vm.runInContext(fs.readFileSync(wpmFile, 'utf8'), context);
 	return { wpm: vm.runInContext('METRICS_WPM', context) };
 }

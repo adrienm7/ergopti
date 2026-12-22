@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * The site's Learn section (articles, glossary terms, posts) is Markdown with
  * YAML front-matter that the site renders and turns into JSON-LD. Its contract
- * is the README of the content folder; this gate enforces it so a page cannot
- * ship without a plain summary, a source, a review date, or with a link, a
+ * is the README of the content folder; this gate enforces it (the checker is
+ * lib/learn-content-check.cjs) so a page cannot ship without a plain summary, a source, a review date, or with a link, a
  * demo hook or a data key that resolves to nothing.
  *
  * WHAT IS CHECKED, for every Markdown file under <locale>/<kind>/:
@@ -32,231 +32,15 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const YAML = require('yaml');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { KINDS, checkFile } = require('./lib/learn-content-check.cjs');
 
 const ROOT = path.join(repoPaths.REPO_ROOT, repoPaths.rel('site.learn'));
-
-// The folder of each content type, and the link scheme naming it.
-const KINDS = { articles: 'article', glossary: 'term', posts: 'post' };
-const SCHEME_KIND = { article: 'articles', term: 'glossary', post: 'posts' };
-const TERM_CATEGORIES = new Set([
-	'metrics',
-	'ergonomics',
-	'hardware',
-	'operating-systems',
-	'input',
-	'text-expansion',
-	'layouts',
-	'typing'
-]);
-const REQUIRED = [
-	'type',
-	'slug',
-	'locale',
-	'title',
-	'summary',
-	'description',
-	'sources',
-	'last_reviewed'
-];
-const REQUIRED_TERM = ['term', 'category'];
-const SUMMARY_MAX = 320;
-// Typed dates: a post's date is computed at build from the Git history of its
-// `history` entries and the changelog, so no page may spell one.
-const DATE_KEYS = ['published', 'date', 'date_published', 'datePublished', 'updated', 'modified'];
-const DESCRIPTION_MIN = 50;
-const DESCRIPTION_MAX = 160;
-// The page title of an article or a post (a term's page adds the glossary's name).
-const TITLE_MIN = 10;
-const TITLE_MAX = 65;
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Reads one JSON registry of the content folder. */
 function readJson(name) {
 	return JSON.parse(fs.readFileSync(path.join(ROOT, name), 'utf8'));
-}
-
-/**
- * Splits a Markdown file into its parsed front-matter and its body.
- * @param {string} text The file's content.
- * @returns {{data: object, body: string}}
- */
-function splitFrontMatter(text) {
-	const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
-	if (!match) throw new Error('no front-matter block between --- lines at the top');
-	const data = YAML.parse(match[1], { schema: 'core' });
-	if (!data || typeof data !== 'object' || Array.isArray(data)) {
-		throw new Error('the front-matter is not a mapping');
-	}
-	return { data, body: match[2] };
-}
-
-/** True for a real calendar date written YYYY-MM-DD, not after today. */
-function isPastDate(value, today) {
-	if (typeof value !== 'string' || !DATE.test(value)) return false;
-	const date = new Date(`${value}T00:00:00Z`);
-	return (
-		!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value && value <= today
-	);
-}
-
-/**
- * Checks one content file.
- * @param {object} file `{kind, locale, name, text}`.
- * @param {object} known `{slugs: {articles, glossary, posts}, pages, demos, dataKeys, today}`.
- * @returns {string[]} The problems found, empty when the file is valid.
- */
-function checkFile(file, known) {
-	const problems = [];
-	let data;
-	let body;
-	try {
-		({ data, body } = splitFrontMatter(file.text));
-	} catch (error) {
-		return [error.message];
-	}
-	const type = KINDS[file.kind];
-	const required = type === 'term' ? REQUIRED.concat(REQUIRED_TERM) : REQUIRED;
-	for (const key of required) {
-		if (data[key] === undefined || data[key] === null || data[key] === '') {
-			problems.push(`missing ${key}`);
-		}
-	}
-	if (data.type !== undefined && data.type !== type)
-		problems.push(`type ${data.type} in ${file.kind}/`);
-	const slug = file.name.replace(/\.md$/, '');
-	if (!SLUG.test(slug)) problems.push(`file name ${file.name} is not a slug`);
-	if (data.slug !== undefined && data.slug !== slug)
-		problems.push(`slug ${data.slug} is not the file name`);
-	if (data.locale !== undefined && data.locale !== file.locale)
-		problems.push(`locale ${data.locale} in ${file.locale}/`);
-	for (const key of ['title', 'summary', 'description']) {
-		if (data[key] !== undefined && typeof data[key] !== 'string')
-			problems.push(`${key} is not a string`);
-	}
-	if (typeof data.summary === 'string') {
-		if (data.summary.length > SUMMARY_MAX) problems.push(`summary over ${SUMMARY_MAX} characters`);
-		if (/[*_`[\]]|\]\(/.test(data.summary)) problems.push('summary holds Markdown');
-		if (type === 'term' && !/\.$/.test(data.summary.trim()))
-			problems.push('a term summary is a sentence ending with a period');
-	}
-	if (
-		typeof data.description === 'string' &&
-		(data.description.length < DESCRIPTION_MIN || data.description.length > DESCRIPTION_MAX)
-	) {
-		problems.push(`description not ${DESCRIPTION_MIN}–${DESCRIPTION_MAX} characters`);
-	}
-	if (typeof data.title === 'string') {
-		const min = type === 'term' ? 1 : TITLE_MIN;
-		if (data.title.length < min || data.title.length > TITLE_MAX) {
-			problems.push(`title not ${min}–${TITLE_MAX} characters`);
-		}
-	}
-	if (data.last_reviewed !== undefined && !isPastDate(String(data.last_reviewed), known.today)) {
-		problems.push(`last_reviewed ${data.last_reviewed} is not a past YYYY-MM-DD date`);
-	}
-	if (data.sources !== undefined) {
-		if (!Array.isArray(data.sources) || data.sources.length === 0)
-			problems.push('sources is not a non-empty list');
-		else {
-			data.sources.forEach((source, index) => {
-				if (!source || typeof source.title !== 'string' || !source.title)
-					problems.push(`source ${index + 1} has no title`);
-				if (!source || typeof source.url !== 'string' || !/^https:\/\/\S+$/.test(source.url)) {
-					problems.push(`source ${index + 1} has no https url`);
-				}
-				if (!source || !isPastDate(String(source.accessed), known.today)) {
-					problems.push(`source ${index + 1} has no past accessed date`);
-				}
-			});
-		}
-	}
-	if (type === 'term') {
-		if (data.category !== undefined && !TERM_CATEGORIES.has(data.category))
-			problems.push(`unknown category ${data.category}`);
-		if (
-			data.aliases !== undefined &&
-			!(Array.isArray(data.aliases) && data.aliases.every((a) => typeof a === 'string'))
-		) {
-			problems.push('aliases is not a list of strings');
-		}
-		if (data.demo !== undefined && !known.demos.has(data.demo))
-			problems.push(`unknown demo ${data.demo}`);
-	}
-	for (const key of DATE_KEYS) {
-		if (data[key] !== undefined)
-			problems.push(`${key} is a typed date; dates come from the Git history at build`);
-	}
-	if (type === 'post') {
-		if (!Array.isArray(data.history) || data.history.length === 0)
-			problems.push('a post needs a history list');
-		else {
-			data.history.forEach((entry, index) => {
-				const text =
-					entry && typeof entry.path === 'string' ? known.readRepoFile(entry.path) : null;
-				if (text === null) problems.push(`history ${index + 1} names no repository file`);
-				else if (
-					!entry ||
-					typeof entry.text !== 'string' ||
-					!entry.text ||
-					!text.includes(entry.text)
-				) {
-					problems.push(`history ${index + 1} text is not in ${entry.path}`);
-				}
-			});
-		}
-		if (data.changelog !== undefined) {
-			if (
-				!Array.isArray(data.changelog) ||
-				!data.changelog.every((v) => /^\d+\.\d+(?:\.\d+)?$/.test(String(v)))
-			) {
-				problems.push('changelog is not a list of versions');
-			}
-		}
-	} else if (data.history !== undefined || data.changelog !== undefined) {
-		problems.push('only a post has a history or a changelog list');
-	}
-	for (const term of data.related_terms ?? []) {
-		if (!linkable(known, 'glossary', term)) problems.push(`related term ${term} does not exist`);
-	}
-	if (type === 'term' && Array.isArray(data.related_terms) && data.related_terms.includes(slug)) {
-		problems.push('a term lists itself as related');
-	}
-	for (const reference of data.related ?? []) {
-		const [scheme, target] = String(reference).split(':');
-		const kind = SCHEME_KIND[scheme];
-		if (!kind || kind === 'glossary' || !linkable(known, kind, target))
-			problems.push(`related ${reference} does not exist`);
-	}
-	for (const page of data.pages ?? []) {
-		if (!known.pages.has(page)) problems.push(`unknown page ${page}`);
-	}
-	if (typeof body === 'string') {
-		for (const [, scheme, target] of body.matchAll(/\]\((term|article|post|page):([^)\s#]*)/g)) {
-			const exists =
-				scheme === 'page' ? known.pages.has(target) : linkable(known, SCHEME_KIND[scheme], target);
-			if (!exists) problems.push(`link ${scheme}:${target} does not exist`);
-		}
-		for (const [, key] of body.matchAll(/\{\{data:([^}]*)\}\}/g)) {
-			if (!known.dataKeys.has(key)) problems.push(`data key ${key} is not in data-keys.json`);
-		}
-		for (const [line] of body.matchAll(/^::demo.*$/gm)) {
-			const name = /^::demo\{name="([^"]+)"\}$/.exec(line.trim());
-			if (!name) problems.push(`malformed demo line ${line}`);
-			else if (!known.demos.has(name[1])) problems.push(`unknown demo ${name[1]}`);
-		}
-		if (type === 'article') {
-			for (const [, heading] of body.matchAll(/^## (.+)$/gm)) {
-				if (!heading.trim().endsWith('?')) problems.push(`heading "${heading}" is not a question`);
-			}
-		}
-		if (/^# /m.test(body))
-			problems.push('the body has a first-level heading; the title is the page heading');
-	}
-	return problems;
 }
 
 /** Every content file of the folder, grouped for the checks. */
@@ -301,11 +85,6 @@ function readRepoFile(rel) {
 /** The planned slugs of planned.json as sets, per content folder. */
 function plannedSets(planned) {
 	return Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, new Set(planned[kind] ?? [])]));
-}
-
-/** True when a slug is written or planned in one content folder. */
-function linkable(known, kind, slug) {
-	return known.slugs[kind].has(slug) || known.planned[kind].has(slug);
 }
 
 /** The registries and slugs one locale's files are checked against. */
@@ -521,6 +300,4 @@ function main() {
 	);
 }
 
-if (require.main === module) main();
-
-module.exports = { checkFile, splitFrontMatter };
+main();

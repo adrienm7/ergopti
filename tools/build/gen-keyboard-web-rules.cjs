@@ -248,7 +248,7 @@ function build() {
 	return { [OUT_DATA]: data, [OUT_RULES]: rules };
 }
 
-module.exports = { build, OUT_DATA, OUT_RULES };
+module.exports = { build, OUT_RULES };
 
 if (require.main === module) {
 	for (const [out, text] of Object.entries(build())) {

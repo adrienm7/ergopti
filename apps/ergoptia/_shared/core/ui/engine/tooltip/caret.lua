@@ -39,7 +39,7 @@ end
 --- width, and not the all-zero origin providers return for "unknown".
 --- @param box table|nil { x, y, w, h }
 --- @return boolean
-function M.is_usable_box(box)
+local function is_usable_box(box)
 	if type(box) ~= "table" then return false end
 	if not (is_finite(box.x) and is_finite(box.y) and is_finite(box.w) and is_finite(box.h)) then return false end
 	if box.h <= 0 or box.w < 0 then return false end
@@ -52,13 +52,13 @@ end
 --- @param next_box table|nil Box of the character after.
 --- @return table|nil { x, y, w = 0, h, from }
 function M.rect_from_boxes(caret, previous, next_box)
-	if M.is_usable_box(caret) then
+	if is_usable_box(caret) then
 		return { x = caret.x, y = caret.y, w = 0, h = caret.h, from = "caret" }
 	end
-	if M.is_usable_box(previous) then
+	if is_usable_box(previous) then
 		return { x = previous.x + previous.w, y = previous.y, w = 0, h = previous.h, from = "previous" }
 	end
-	if M.is_usable_box(next_box) then
+	if is_usable_box(next_box) then
 		return { x = next_box.x, y = next_box.y, w = 0, h = next_box.h, from = "next" }
 	end
 	return nil
@@ -70,7 +70,7 @@ end
 --- @param max_height number Shared max_caret_height, in the rect's units.
 --- @return boolean
 function M.is_plausible(rect, frame, max_height)
-	if not M.is_usable_box(rect) or rect.h > max_height then return false end
+	if not is_usable_box(rect) or rect.h > max_height then return false end
 	if type(frame) ~= "table" or type(frame.x) ~= "number" then return true end
 	local slack = max_height
 	local mid_y = rect.y + rect.h / 2

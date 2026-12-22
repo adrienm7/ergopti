@@ -36,7 +36,6 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/products.cjs');
 const { loadModules } = require('../lib/modules.cjs');
@@ -45,6 +44,8 @@ const { loadInventory } = require('../test/lib/js-feature-inventory.cjs');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
 const { withSectionReasons } = require('./codegen-feature-inventory.cjs');
 const extract = require('../lib/site-content.cjs');
+const { jsApi } = require('../lib/site-js-api.cjs');
+const { hotstrings, layouts } = require('../lib/site-analyzer-data.cjs');
 const platformParity = require('./codegen-platform-parity.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -57,9 +58,6 @@ const SCHEMA_VERSION = 1;
 
 /** The feature manifest's driver ids, by OS. */
 const OS = Object.freeze({ windows: 'ahk', macos: 'hs', linux: 'linux' });
-
-/** How many entries of each hotstring section the model quotes as examples. */
-const HOTSTRING_EXAMPLES = 6;
 
 // ================================
 // ======= 1/ Shared readers =======
@@ -138,7 +136,7 @@ function availability(drivers, reasonKey, en, where, gaps) {
  * @returns {{style: string, items: object[]}} The API.
  */
 function apiOf(rel) {
-	if (/\.(c?js|mjs|ts)$/.test(rel)) return extract.jsApi(rel, readRepo);
+	if (/\.(c?js|mjs|ts)$/.test(rel)) return jsApi(rel, readRepo);
 	if (rel.endsWith('.lua')) return extract.luaApi(readRepo(rel), rel);
 	// A data entry (JSON, HTML) exports its content, not functions.
 	return { style: 'data', items: [] };
@@ -277,106 +275,8 @@ function actions() {
 	});
 }
 
-// ==============================
-// ======= 5/ Hotstrings =======
-// ==============================
-
-/**
- * The hotstring families and sections a user can enable, with examples.
- * @returns {object} The catalogue summary.
- */
-function hotstrings() {
-	const rel = repoPaths.rel('analyzer', '_generated/hotstring_catalogue.js');
-	const sandbox = {};
-	vm.createContext(sandbox);
-	vm.runInContext(readRepo(rel), sandbox, { filename: rel });
-	const catalogue = JSON.parse(JSON.stringify(sandbox.LAYOUT_HOTSTRING_CATALOGUE));
-	const families = new Map();
-	for (const section of catalogue.sections) {
-		if (!families.has(section.group)) families.set(section.group, []);
-		families.get(section.group).push({
-			id: section.id,
-			section: section.section,
-			language: section.language,
-			label: section.label.en,
-			priority: section.priority,
-			count: section.entries.length,
-			examples: section.entries
-				.slice(0, HOTSTRING_EXAMPLES)
-				.map(([trigger, output]) => ({ trigger, output }))
-		});
-	}
-	return {
-		source: rel,
-		marker: catalogue.marker,
-		terminators: catalogue.terminators.map((terminator) => terminator.key),
-		total: catalogue.sections.reduce((sum, section) => sum + section.entries.length, 0),
-		families: [...families].map(([id, sections]) => ({
-			id,
-			languages: [...new Set(sections.map((section) => section.language).filter(Boolean))].sort(),
-			count: sections.reduce((sum, section) => sum + section.count, 0),
-			sections
-		}))
-	};
-}
-
-// ===========================
-// ======= 6/ Layouts =======
-// ===========================
-
-/**
- * The layout registry: each layout with its variants and layers.
- * @returns {object[]} The layouts.
- */
-function layouts() {
-	const indexRel = repoPaths.rel('layouts.registry', 'index.json');
-	const index = readJson(indexRel);
-	const analysis = layoutLibrary();
-	return index.layouts.map((layout) => {
-		const analysed = analysis.get(layout.id);
-		if (!analysed) throw new Error(`${indexRel}: ${layout.id} is not in the analyzer library`);
-		const levels = [0, 1, 2, 3].filter((level) =>
-			Object.values(analysed.rows).some((cell) => cell[level] !== null && cell[level] !== undefined)
-		);
-		return {
-			id: layout.id,
-			name: layout.name,
-			family: layout.family,
-			version: layout.version,
-			author: layout.author,
-			licence: layout.licence,
-			homepage: layout.homepage,
-			languages: layout.languages,
-			variants: layout.variants,
-			platforms: layout.platforms,
-			keycode_convention: layout.keycode_convention,
-			layers: levels.map((level) => analysis.layerIds[level]),
-			dead_keys: Object.keys(analysed.dead || {}).length,
-			keys: Object.keys(analysed.rows).length
-		};
-	});
-}
-
-/**
- * The analyzer's layout library, by id, loaded as the Comparer loads it.
- * @returns {Map<string, object> & {layerIds: string[]}} The layouts.
- */
-function layoutLibrary() {
-	const sandbox = {};
-	vm.createContext(sandbox);
-	for (const rel of [
-		repoPaths.rel('analyzer', '_generated/analysis_data.js'),
-		repoPaths.rel('analyzer', 'src/common/analysis_engine.js')
-	])
-		vm.runInContext(readRepo(rel), sandbox, { filename: rel });
-	const engine = vm.runInContext('LAYOUT_ANALYSIS', sandbox);
-	const library = new Map(engine.libraryLayouts().map((layout) => [layout.id, layout]));
-	library.layerIds = [...engine.LAYER_IDS];
-	return library;
-}
-
 // =================================
-// ======= 7/ Platform status =======
+// ======= 5/ Platform status =======
 // =================================
 
 /**
@@ -427,7 +327,7 @@ function platformStatus(en) {
 }
 
 // ==========================
-// ======= 8/ Counts =======
+// ======= 6/ Counts =======
 // ==========================
 
 /**
@@ -477,7 +377,7 @@ function counts({ modules, actionRows, hotstringSummary, layoutRows }) {
 }
 
 // ==========================
-// ======= 9/ Output =======
+// ======= 7/ Output =======
 // ==========================
 
 /**

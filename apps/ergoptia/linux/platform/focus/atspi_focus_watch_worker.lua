@@ -150,6 +150,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local gobject = ffi.load("libgobject-2.0.so.0")
 	local dbus = ffi.load("libdbus-1.so.3")
 	local Focus = require("platform.focus.atspi_focus")
+	local AtspiCaret = require("platform.focus.atspi_caret")
 	local Json = require("core.text.engine.json")
 	local Monotonic = require("core.logger.engine.monotonic")
 	local timeout_ms = require("core.timing.engine.timings").ms("privacy", "atspi_probe_timeout_ms")
@@ -281,7 +282,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			caret_source = nil
 			local accepted = pcall(function()
 				if publishing or not handles then return end
-				local caret = Focus._native_watch_caret_rect(handles)
+				local caret = AtspiCaret.native_rect(handles)
 				if caret then emit("caret", nil, caret) end
 			end)
 			if not accepted then abort() end

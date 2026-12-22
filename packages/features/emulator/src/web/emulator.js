@@ -19,8 +19,8 @@
  * 2. Injected parts: each feature is optional and passed in, so a page loads
  *    only what it demos and the TypeScript hotstring engine stays the page's
  *    import (it needs a build step).
- * 3. Own text buffer, as the drivers: hotstrings and the repeat key read what
- *    the emulator typed since the last caret move, never the field.
+ * 3. This module routes the events; typing.js turns a key's text into edits,
+ *    with its own text buffer as the drivers.
  * 4. Pure: no DOM and no clock; every event carries its time.
  * 5. Output is a list of operations a page applies: insert, delete, pass,
  *    key (a navigation keystroke), shortcut, action, layer, caps_word.
@@ -28,39 +28,13 @@
  */
 
 import { SHORTCUT, TYPE, TYPE_PASS, emulation } from '@ergopti/layouts';
-import { capsWordKeyName } from '@ergopti/keyboard-web';
+import { OPS } from './operations.js';
+import { forget, keyWithoutText, reportCapsWord, typeText } from './typing.js';
 
 // ============================
 // ======= 1/ Constants =======
 // ============================
 
-/** The operations the emulator emits. */
-export const OPS = Object.freeze({
-	INSERT: 'insert', // { text }: insert at the caret
-	DELETE: 'delete', // { count }: delete count UTF-16 units before the caret
-	PASS: 'pass', // { code }: let the browser handle the physical key
-	KEY: 'key', // { key, mods }: a keystroke the page applies (arrows, Home, selection)
-	SHORTCUT: 'shortcut', // { mods, char }: a chord the OS would receive
-	ACTION: 'action', // { action, labelKey? }: a system action, to show not run
-	LAYER: 'layer', // { layer, active }
-	CAPS_WORD: 'caps_word' // { active, reason }
-});
-
-// Keys whose press moves the caret or the focus: the typed buffer is forgotten,
-// as the drivers reset theirs on a caret move.
-const BUFFER_RESET_KEYS = new Set([
-	'ArrowLeft',
-	'ArrowRight',
-	'ArrowUp',
-	'ArrowDown',
-	'Home',
-	'End',
-	'PageUp',
-	'PageDown',
-	'Escape'
-]);
-// The keys the hotstring matcher reads as end keys by their name.
-const MATCHER_KEY_NAMES = Object.freeze({ Enter: 'Enter', Tab: 'Tab', Space: ' ' });
 // The tap-hold hold-picker roles, as layout modifier flags.
 const ROLE_FLAGS = Object.freeze({
 	shift: 'shift',
@@ -70,10 +44,292 @@ const ROLE_FLAGS = Object.freeze({
 	win: 'win'
 });
 const CAPS_WORD_ACTION = 'caps_word';
+// The modifiers a chord names, in the order it spells them.
+const CHORD_MODIFIERS = Object.freeze(['ctrl', 'alt', 'win', 'shift']);
 
 // ============================
-// ======= 2/ Emulator ========
+// ======= 2/ State ===========
 // ============================
+
+/**
+ * The emulator's state: its parts, the typed buffer (typing.js TypingState)
+ * and what the tap-hold engine holds.
+ * @typedef {object} EmulatorState
+ * @property {string} buffer - The text typed since the last caret move.
+ * @property {number} lastAt - The time of the last event.
+ * @property {Set<string>} held - The roles of the modifiers the holds put down.
+ * @property {string|null} layer - The layer held.
+ * @property {object} typist
+ * @property {{engine: object, names: object}} [tapHold]
+ * @property {object} [nav]
+ * @property {object} [capsWord]
+ * @property {object} [repeat]
+ * @property {object} [hotstrings]
+ * @property {object} [recorder]
+ */
+
+/**
+ * The parts of an emulator, refused when one cannot work.
+ * @param {object} parts - createEmulator's argument.
+ * @returns {object} The parts.
+ */
+function requireParts(parts) {
+	if (!parts || !parts.typist || typeof parts.typist.press !== 'function')
+		throw new Error('emulator: a layout typist is required');
+	const { typist, tapHold, nav, capsWord, repeat, hotstrings, recorder } = parts;
+	if (tapHold && (!tapHold.engine || !tapHold.names))
+		throw new Error('emulator: tap-hold needs its engine and key names');
+	if (hotstrings && (!hotstrings.matcher || typeof hotstrings.matcher.match !== 'function'))
+		throw new Error('emulator: hotstrings need a matcher');
+	if (repeat && (typeof repeat.magicKey !== 'string' || typeof repeat.resolve !== 'function'))
+		throw new Error('emulator: the repeat key needs the magic key and its rule');
+	return { typist, tapHold, nav, capsWord, repeat, hotstrings, recorder };
+}
+
+/**
+ * Moves the emulator's time forward.
+ * @param {EmulatorState} state
+ * @param {number} at
+ * @throws {Error} On a time that is no number or goes back.
+ */
+function clock(state, at) {
+	if (typeof at !== 'number' || !Number.isFinite(at))
+		throw new TypeError('emulator: a time is required');
+	if (at < state.lastAt) throw new Error('emulator: time went back');
+	state.lastAt = at;
+}
+
+// ============================
+// ======= 3/ Routing =========
+// ============================
+
+/**
+ * The physical side of a key press, which every event it causes shares.
+ * @typedef {object} Press
+ * @property {Record<string, boolean>} modifiers - The modifiers the hand holds.
+ * @property {string} [native] - What the visitor's own layout types.
+ * @property {number} at
+ */
+
+/**
+ * The operations of a navigation layer action.
+ * @param {EmulatorState} state
+ * @param {object} action - nav.press()'s answer.
+ * @param {object[]} ops
+ */
+function navOps(state, action, ops) {
+	if (action.emulation === 'text') {
+		forget(state);
+		for (const chord of action.chords)
+			ops.push({ op: OPS.KEY, key: chord.key, mods: chord.mods || [] });
+	} else if (action.emulation === 'announce')
+		ops.push({
+			op: OPS.ACTION,
+			action: action.action || action.canonical,
+			labelKey: action.labelKey
+		});
+}
+
+/**
+ * One key reaching applications, after the tap-hold decision.
+ * @param {EmulatorState} state
+ * @param {string} code
+ * @param {Press} press
+ * @param {object[]} ops
+ */
+function logicalDown(state, code, { modifiers, native, at }, ops) {
+	if (state.layer !== null && state.nav) {
+		const action = state.nav.press(code);
+		if (action !== null) {
+			navOps(state, action, ops);
+			return;
+		}
+	}
+	const flags = { ...modifiers };
+	for (const role of state.held) flags[ROLE_FLAGS[role]] = true;
+	const { decision, text } = state.typist.press(code, flags, native);
+	if (decision === TYPE || decision === TYPE_PASS) {
+		typeText(state, text, code, at, ops);
+		if (decision === TYPE_PASS) keyWithoutText(state, code, at, ops);
+		return;
+	}
+	const mods = CHORD_MODIFIERS.filter((name) => flags[name]);
+	if (decision === SHORTCUT) ops.push({ op: OPS.SHORTCUT, mods, char: text });
+	else if (flags.ctrl || flags.alt || flags.win)
+		ops.push({ op: OPS.SHORTCUT, mods, char: null, code });
+	else keyWithoutText(state, code, at, ops);
+}
+
+/**
+ * Switches CapsWord.
+ * @param {EmulatorState} state
+ * @param {number} at
+ * @param {object[]} ops
+ */
+function toggleCapsWord(state, at, ops) {
+	if (!state.capsWord) throw new Error('emulator: no CapsWord session');
+	const active = state.capsWord.toggle(at);
+	ops.push({ op: OPS.CAPS_WORD, active, reason: null });
+}
+
+/**
+ * A key the tap-hold engine puts down or repeats: a hold's modifier, or a key
+ * applications receive.
+ * @param {EmulatorState} state
+ * @param {object} event
+ * @param {Press} press
+ * @param {object[]} ops
+ */
+function engineKeyDown(state, event, press, ops) {
+	const { names } = state.tapHold;
+	const role = names.modifierRole(event.key);
+	if (role !== null) state.held.add(role);
+	else logicalDown(state, names.codeOfKey(event.key), press, ops);
+}
+
+// What each event of the tap-hold engine does; any other type shows nothing.
+const ON_ENGINE_EVENT = Object.freeze({
+	down: engineKeyDown,
+	repeat: engineKeyDown,
+	up(state, event) {
+		const role = state.tapHold.names.modifierRole(event.key);
+		if (role !== null) state.held.delete(role);
+	},
+	text(state, event, press, ops) {
+		typeText(state, event.text, null, press.at, ops);
+	},
+	layer(state, event, press, ops) {
+		state.layer = event.active ? event.layer : null;
+		if (state.nav) event.active ? state.nav.enter() : state.nav.leave();
+		ops.push({ op: OPS.LAYER, layer: event.layer, active: event.active });
+	},
+	layer_key(state, event, press, ops) {
+		if (event.edge !== 'down' || !state.nav) return;
+		const action = state.nav.press(state.tapHold.names.codeOfKey(event.key));
+		if (action !== null) navOps(state, action, ops);
+	},
+	action(state, event, press, ops) {
+		if (event.action === CAPS_WORD_ACTION && state.capsWord) toggleCapsWord(state, press.at, ops);
+		else ops.push({ op: OPS.ACTION, action: event.action });
+	}
+});
+
+/**
+ * Turns the tap-hold engine's events into logical presses.
+ * @param {EmulatorState} state
+ * @param {object[]} events
+ * @param {Press} press
+ * @param {object[]} ops
+ */
+function routeEngineEvents(state, events, press, ops) {
+	for (const event of events)
+		if (Object.hasOwn(ON_ENGINE_EVENT, event.type))
+			ON_ENGINE_EVENT[event.type](state, event, press, ops);
+}
+
+/**
+ * Hands one physical event to the tap-hold engine, after the time it lets pass.
+ * @param {EmulatorState} state
+ * @param {'down'|'up'|'repeat'} type
+ * @param {string} code
+ * @param {Press} press
+ * @param {object[]} ops
+ */
+function decideTapHold(state, type, code, press, ops) {
+	const { engine, names } = state.tapHold;
+	const { at } = press;
+	const key = names.keyOfCode(code);
+	routeEngineEvents(state, [...engine.tick(at), ...engine.process({ type, key, at })], press, ops);
+}
+
+/** The press of an event no key goes down with. */
+const releasedAt = (at) => ({ modifiers: {}, native: undefined, at });
+
+// ============================
+// ======= 4/ Emulator ========
+// ============================
+
+/**
+ * A physical key went down.
+ * @param {EmulatorState} state
+ * @param {{code: string, key?: string, at: number, repeat?: boolean, shift?: boolean,
+ *   caps?: boolean, option?: boolean, ctrl?: boolean, alt?: boolean, win?: boolean}} event
+ * @returns {object[]} The operations to apply.
+ */
+function keydown(state, event) {
+	const { code, key, at, repeat, shift, caps, option, ctrl, alt, win } = event;
+	clock(state, at);
+	const ops = [];
+	const press = {
+		modifiers: {
+			shift: !!shift,
+			caps: !!caps,
+			option: !!option,
+			ctrl: !!ctrl,
+			alt: !!alt,
+			win: !!win
+		},
+		native: typeof key === 'string' && [...key].length === 1 ? key : undefined,
+		at
+	};
+	if (state.tapHold) decideTapHold(state, repeat ? 'repeat' : 'down', code, press, ops);
+	else logicalDown(state, code, press, ops);
+	return ops;
+}
+
+/**
+ * A physical key came up.
+ * @param {EmulatorState} state
+ * @param {{code: string, at: number}} event
+ * @returns {object[]} The operations to apply.
+ */
+function keyup(state, { code, at }) {
+	clock(state, at);
+	const ops = [];
+	if (state.tapHold) decideTapHold(state, 'up', code, releasedAt(at), ops);
+	return ops;
+}
+
+/**
+ * The page's timer: tap-hold thresholds and the CapsWord idle timeout.
+ * @param {EmulatorState} state
+ * @param {number} at
+ * @returns {object[]} The operations to apply.
+ */
+function tick(state, at) {
+	const { tapHold, capsWord, recorder } = state;
+	clock(state, at);
+	const ops = [];
+	if (tapHold) routeEngineEvents(state, tapHold.engine.tick(at), releasedAt(at), ops);
+	if (capsWord && capsWord.active) reportCapsWord(capsWord.tick(at), ops);
+	if (recorder) recorder.tick(at);
+	return ops;
+}
+
+/**
+ * A click or another pointer event: the caret may move, CapsWord may end.
+ * @param {EmulatorState} state
+ * @param {string|null} kind - keyboard-web pointerKindOfEvent(event).
+ * @param {number} at
+ * @returns {object[]} The operations to apply.
+ */
+function pointer(state, kind, at) {
+	clock(state, at);
+	const ops = [];
+	reset(state);
+	if (state.tapHold) state.tapHold.engine.activity();
+	if (state.capsWord) reportCapsWord(state.capsWord.pointer(kind), ops);
+	return ops;
+}
+
+/**
+ * Forgets the typed buffer and any pending dead key (a new field).
+ * @param {EmulatorState} state
+ */
+function reset(state) {
+	forget(state);
+	state.typist.reset();
+}
 
 /**
  * Creates an emulator.
@@ -87,304 +343,44 @@ const CAPS_WORD_ACTION = 'caps_word';
  * @param {{matcher: object, undo?: object, expand?: Function}} [parts.hotstrings] -
  *   A @ergopti/hotstrings-web HotstringMatcher, its ExpansionUndo and expandOutput.
  * @param {object} [parts.recorder] - @ergopti/metrics createRecorder(...).
- * @returns {object} keydown, keyup, tick, pointer, toggleCapsWord, reset, buffer.
+ * @returns {object} keydown, keyup, tick, pointer, toggleCapsWord, reset, buffer, layer.
  */
 export function createEmulator(parts) {
-	if (!parts || !parts.typist || typeof parts.typist.press !== 'function')
-		throw new Error('emulator: a layout typist is required');
-	const { typist, tapHold, nav, capsWord, repeat, hotstrings, recorder } = parts;
-	if (tapHold && (!tapHold.engine || !tapHold.names))
-		throw new Error('emulator: tap-hold needs its engine and key names');
-	if (hotstrings && (!hotstrings.matcher || typeof hotstrings.matcher.match !== 'function'))
-		throw new Error('emulator: hotstrings need a matcher');
-	if (repeat && (typeof repeat.magicKey !== 'string' || typeof repeat.resolve !== 'function'))
-		throw new Error('emulator: the repeat key needs the magic key and its rule');
-
-	let buffer = '';
-	let lastAt = -Infinity;
-	// Modifiers the tap-hold holds put down, by role.
-	const held = new Map();
-	let layer = null;
-
-	function clock(at) {
-		if (typeof at !== 'number' || !Number.isFinite(at))
-			throw new TypeError('emulator: a time is required');
-		if (at < lastAt) throw new Error('emulator: time went back');
-		lastAt = at;
-	}
-
-	function record(event) {
-		if (recorder) recorder.record(event);
-	}
-
-	function forget() {
-		buffer = '';
-		if (hotstrings && hotstrings.undo) hotstrings.undo.clear();
-	}
-
-	// Types one character through the repeat key and the hotstring matcher.
-	function typeChar(char, code, at, ops) {
-		if (repeat && char === repeat.magicKey) {
-			const result = repeat.resolve(buffer + char, repeat.magicKey, {
-				delimiterChars: repeat.delimiterChars
-			});
-			const expansion = hotstrings ? hotstrings.matcher.match(buffer, char) : null;
-			if (!expansion && result.fires) {
-				buffer += result.replacement;
-				ops.push({ op: OPS.INSERT, text: result.replacement });
-				record({ kind: 'repeat', at, code, text: result.replacement });
-				return;
-			}
-			if (expansion) return expand(expansion, char, code, at, ops);
-		}
-		const expansion = hotstrings ? hotstrings.matcher.match(buffer, char) : null;
-		if (expansion) return expand(expansion, char, code, at, ops);
-		if (hotstrings && hotstrings.undo) hotstrings.undo.clear();
-		buffer += char;
-		ops.push({ op: OPS.INSERT, text: char });
-		record({ kind: 'char', at, code, text: char });
-	}
-
-	function expand(expansion, typed, code, at, ops) {
-		const output = hotstrings.expand ? hotstrings.expand(expansion.insert).text : expansion.insert;
-		const tail = expansion.consumedKey || typed.length !== 1 ? '' : typed;
-		const text = output + tail;
-		buffer = buffer.slice(0, buffer.length - expansion.deleteCount) + text;
-		if (expansion.deleteCount > 0) ops.push({ op: OPS.DELETE, count: expansion.deleteCount });
-		ops.push({ op: OPS.INSERT, text });
-		if (hotstrings.undo) hotstrings.undo.record({ trigger: expansion.restore, insert: text, at });
-		record({ kind: 'hotstring', at, code: null, text, deletes: expansion.deleteCount });
-	}
-
-	// The text of one press through CapsWord, then character by character.
-	function typeText(text, code, at, ops) {
-		let out = text;
-		if (capsWord && capsWord.active && text !== '') {
-			const result = capsWord.typeText(text, at);
-			out = result.text;
-			if (result.ended) ops.push({ op: OPS.CAPS_WORD, active: false, reason: result.reason });
-		}
-		if (out === '') {
-			record({ kind: 'char', at, code, text: '' });
-			return;
-		}
-		for (const char of out) typeChar(char, code, at, ops);
-	}
-
-	function backspace(code, at, ops) {
-		const edit = hotstrings && hotstrings.undo ? hotstrings.undo.backspace(at) : null;
-		if (edit) {
-			ops.push({ op: OPS.DELETE, count: edit.deleteCount }, { op: OPS.INSERT, text: edit.insert });
-			buffer = buffer.slice(0, buffer.length - edit.deleteCount) + edit.insert;
-			record({ kind: 'hotstring', at, code: null, text: edit.insert, deletes: edit.deleteCount });
-			return;
-		}
-		buffer = buffer.slice(0, -1);
-		ops.push({ op: OPS.PASS, code });
-		record({ kind: 'backspace', at, code });
-	}
-
-	// A key that types no text: CapsWord's exit keys, the matcher's end keys.
-	function keyWithoutText(code, at, ops) {
-		const name = capsWordKeyName(code);
-		if (capsWord && capsWord.active && name !== null) {
-			const ended = capsWord.pressKey(name, at);
-			if (ended.ended) ops.push({ op: OPS.CAPS_WORD, active: false, reason: ended.reason });
-		}
-		if (code === 'Backspace') return backspace(code, at, ops);
-		if (hotstrings && Object.hasOwn(MATCHER_KEY_NAMES, code) && code !== 'Space') {
-			const expansion = hotstrings.matcher.match(buffer, MATCHER_KEY_NAMES[code]);
-			if (expansion) {
-				expand(expansion, MATCHER_KEY_NAMES[code], code, at, ops);
-				if (!expansion.consumedKey) ops.push({ op: OPS.PASS, code });
-				forget();
-				return;
-			}
-		}
-		if (BUFFER_RESET_KEYS.has(code) || code === 'Enter' || code === 'Tab') forget();
-		ops.push({ op: OPS.PASS, code });
-	}
-
-	function modifiers(physical) {
-		const flags = { ...physical };
-		for (const role of held.keys()) flags[ROLE_FLAGS[role]] = true;
-		return flags;
-	}
-
-	// One key reaching applications, after the tap-hold decision.
-	function logicalDown(code, physical, native, at, ops) {
-		if (layer !== null && nav) {
-			const action = nav.press(code);
-			if (action !== null) return navOps(action, ops);
-		}
-		const flags = modifiers(physical);
-		const { decision, text } = typist.press(code, flags, native);
-		if (decision === SHORTCUT) {
-			const mods = ['ctrl', 'alt', 'win', 'shift'].filter((name) => flags[name]);
-			ops.push({ op: OPS.SHORTCUT, mods, char: text });
-			return;
-		}
-		if (decision === TYPE || decision === TYPE_PASS) {
-			typeText(text, code, at, ops);
-			if (decision === TYPE_PASS) keyWithoutText(code, at, ops);
-			return;
-		}
-		if (flags.ctrl || flags.alt || flags.win) {
-			const mods = ['ctrl', 'alt', 'win', 'shift'].filter((name) => flags[name]);
-			ops.push({ op: OPS.SHORTCUT, mods, char: null, code });
-			return;
-		}
-		keyWithoutText(code, at, ops);
-	}
-
-	function navOps(action, ops) {
-		if (action.emulation === 'text') {
-			forget();
-			for (const chord of action.chords)
-				ops.push({ op: OPS.KEY, key: chord.key, mods: chord.mods || [] });
-		} else if (action.emulation === 'announce')
-			ops.push({
-				op: OPS.ACTION,
-				action: action.action || action.canonical,
-				labelKey: action.labelKey
-			});
-	}
-
-	// The tap-hold engine's events, turned into logical presses.
-	function tapHoldEvents(events, physical, native, at, ops) {
-		const { names } = tapHold;
-		for (const event of events) {
-			if (event.type === 'down' || event.type === 'repeat') {
-				const role = names.modifierRole(event.key);
-				if (role !== null) held.set(role, true);
-				else logicalDown(names.codeOfKey(event.key), physical, native, at, ops);
-			} else if (event.type === 'up') {
-				const role = names.modifierRole(event.key);
-				if (role !== null) held.delete(role);
-			} else if (event.type === 'text') typeText(event.text, null, at, ops);
-			else if (event.type === 'layer') {
-				layer = event.active ? event.layer : null;
-				if (nav) event.active ? nav.enter() : nav.leave();
-				ops.push({ op: OPS.LAYER, layer: event.layer, active: event.active });
-			} else if (event.type === 'layer_key' && event.edge === 'down' && nav) {
-				const action = nav.press(names.codeOfKey(event.key));
-				if (action !== null) navOps(action, ops);
-			} else if (event.type === 'action') {
-				if (event.action === CAPS_WORD_ACTION && capsWord) toggleCapsWord(at, ops);
-				else ops.push({ op: OPS.ACTION, action: event.action });
-			}
-		}
-	}
-
-	function toggleCapsWord(at, ops = []) {
-		if (!capsWord) throw new Error('emulator: no CapsWord session');
-		const active = capsWord.toggle(at);
-		ops.push({ op: OPS.CAPS_WORD, active, reason: null });
-		return ops;
-	}
-
+	/** @type {EmulatorState} */
+	const state = {
+		...requireParts(parts),
+		buffer: '',
+		lastAt: -Infinity,
+		held: new Set(),
+		layer: null
+	};
 	return Object.freeze({
-		/**
-		 * A physical key went down.
-		 * @param {{code: string, key?: string, at: number, repeat?: boolean, shift?: boolean,
-		 *   caps?: boolean, option?: boolean, ctrl?: boolean, alt?: boolean, win?: boolean}} event
-		 * @returns {object[]} The operations to apply.
-		 */
-		keydown(event) {
-			clock(event.at);
+		keydown: (event) => keydown(state, event),
+		keyup: (event) => keyup(state, event),
+		tick: (at) => tick(state, at),
+		pointer: (kind, at) => pointer(state, kind, at),
+		/** Switches CapsWord (a menu or a tap action). @param {number} at @returns {object[]} */
+		toggleCapsWord(at) {
 			const ops = [];
-			const physical = {
-				shift: !!event.shift,
-				caps: !!event.caps,
-				option: !!event.option,
-				ctrl: !!event.ctrl,
-				alt: !!event.alt,
-				win: !!event.win
-			};
-			const native =
-				typeof event.key === 'string' && [...event.key].length === 1 ? event.key : undefined;
-			if (tapHold) {
-				const key = tapHold.names.keyOfCode(event.code);
-				const events = [
-					...tapHold.engine.tick(event.at),
-					...tapHold.engine.process({ type: event.repeat ? 'repeat' : 'down', key, at: event.at })
-				];
-				tapHoldEvents(events, physical, native, event.at, ops);
-			} else logicalDown(event.code, physical, native, event.at, ops);
+			clock(state, at);
+			toggleCapsWord(state, at, ops);
 			return ops;
 		},
-		/**
-		 * A physical key came up.
-		 * @param {{code: string, at: number}} event
-		 * @returns {object[]}
-		 */
-		keyup(event) {
-			clock(event.at);
-			const ops = [];
-			if (tapHold) {
-				const key = tapHold.names.keyOfCode(event.code);
-				const events = [
-					...tapHold.engine.tick(event.at),
-					...tapHold.engine.process({ type: 'up', key, at: event.at })
-				];
-				tapHoldEvents(events, {}, undefined, event.at, ops);
-			}
-			return ops;
-		},
-		/**
-		 * The page's timer: tap-hold thresholds and the CapsWord idle timeout.
-		 * @param {number} at
-		 * @returns {object[]}
-		 */
-		tick(at) {
-			clock(at);
-			const ops = [];
-			if (tapHold) tapHoldEvents(tapHold.engine.tick(at), {}, undefined, at, ops);
-			if (capsWord && capsWord.active) {
-				const ended = capsWord.tick(at);
-				if (ended.ended) ops.push({ op: OPS.CAPS_WORD, active: false, reason: ended.reason });
-			}
-			if (recorder) recorder.tick(at);
-			return ops;
-		},
-		/**
-		 * A click or another pointer event: the caret may move, CapsWord may end.
-		 * @param {string|null} kind - keyboard-web pointerKindOfEvent(event).
-		 * @param {number} at
-		 * @returns {object[]}
-		 */
-		pointer(kind, at) {
-			clock(at);
-			const ops = [];
-			forget();
-			typist.reset();
-			if (tapHold) tapHold.engine.activity();
-			if (capsWord) {
-				const ended = capsWord.pointer(kind);
-				if (ended.ended) ops.push({ op: OPS.CAPS_WORD, active: false, reason: ended.reason });
-			}
-			return ops;
-		},
-		/** Switches CapsWord (a menu or a tap action). */
-		toggleCapsWord: (at) => {
-			clock(at);
-			return toggleCapsWord(at);
-		},
-		/** Forgets the typed buffer and any pending dead key (a new field). */
-		reset() {
-			forget();
-			typist.reset();
-		},
+		reset: () => reset(state),
 		/** What the emulator typed since the last caret move. */
 		get buffer() {
-			return buffer;
+			return state.buffer;
 		},
 		/** The layer held, or null. */
 		get layer() {
-			return layer;
+			return state.layer;
 		}
 	});
 }
+
+// ============================
+// ======= 5/ Helpers =========
+// ============================
 
 /**
  * The emulator's event of a browser KeyboardEvent.

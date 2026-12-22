@@ -841,16 +841,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 			local signal_name = ExitSignal.name(exit_code)
 			-- A download whose network fact proves the network missing is no fault
 			-- (maintainer report 2026-12-18): INFO, the window still names the cause.
-			local offline = false
-			if _observed_network_fact then
-				local reported, report = pcall(InstallErrorMessages.network_report, _observed_network_fact)
-				if not reported then
-					Logger.error(LOG, "The Ollama install network fact %s could not be classified: %s.",
-						_observed_network_fact, tostring(report))
-				else
-					offline = type(report) == "table" and report.kind == "offline"
-				end
-			end
+			local offline = InstallErrorMessages.network_is_missing(_observed_network_fact, Logger, LOG)
 			log_failure_evidence(exit_code, signal_name, offline)
 			local install_key, install_class
 			if _observed_install_failure then

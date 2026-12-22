@@ -34,6 +34,7 @@ local Calendar = require("metrics.engine.calendar")
 local Logger   = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local RowFormat = require("metrics.engine.journal.row_format")
+local OpenRows = require("metrics.engine.journal.open_rows")
 -- Whether the keyboard is quiet: the tick touches <config> only then.
 local InputActivity = require("core.events.input_activity")
 local Perf = require("core.logger.engine.perf_counters")
@@ -3462,52 +3463,17 @@ local function warn_flush_unavailable()
 	end
 end
 
---- Takes each application's open row out of a periodic flush, so the 5 s tick
---- no longer cuts a row in two: a row is flushed once the shared row rule
---- closed it or it has been idle for the cut. An explicit flush, and the final
---- one at stop, take every row.
---- @param periodic boolean Whether the flush is the periodic tick's.
---- @return table held Open run by application id.
-local function hold_open_runs(periodic)
-	local held = {}
-	if not periodic or _flush_stopping then return held end
-	local now_ms = Monotonic.now_ms()
-	for app_id, stream in pairs(_pending_typing_events) do
-		local runs = stream.runs
-		for index = 1, #runs - 1 do runs[index].closed = true end
-		local last = runs[#runs]
-		if last and not last.closed then
-			local since = last.last_key_ms or last.opened_ms
-			if type(since) == "number" and not RowFormat.is_idle(now_ms - since) then
-				held[app_id] = table.remove(runs)
-			else
-				last.closed = true
-			end
-		end
-	end
-	return held
-end
-
---- Puts held open runs back at the end of their applications' streams.
---- @param held table Result of hold_open_runs().
-local function reinstall_open_runs(held)
-	for app_id, run in pairs(held) do
-		local stream = _pending_typing_events[app_id]
-		if not stream then stream = { runs = {} }; _pending_typing_events[app_id] = stream end
-		stream.runs[#stream.runs + 1] = run
-	end
-end
-
 local function dispatch_flush(periodic)
 	if SqliteWriter.flush_transport_available() ~= true then
 		_last_flush_committed = false
 		warn_flush_unavailable()
 		return false
 	end
-	local held = hold_open_runs(periodic == true)
+	local held = periodic == true and not _flush_stopping
+		and OpenRows.hold(_pending_typing_events, Monotonic.now_ms()) or {}
 	local captured, snapshot, reason = pcall(capture_flush)
 	if not captured or not snapshot then
-		reinstall_open_runs(held)
+		OpenRows.reinstall(_pending_typing_events, held)
 		Logger.error(LOG, "SQLite flush preparation refused; pending source remains retained.")
 		return false
 	end
@@ -3518,7 +3484,7 @@ local function dispatch_flush(periodic)
 		and #payload.raw.network == 0 and #payload.raw.clipboard == 0 and #payload.raw.roi == 0
 		and #payload.raw.window_topo == 0 and #payload.raw.av == 0
 		and #payload.upserts == 0 then
-		reinstall_open_runs(held)
+		OpenRows.reinstall(_pending_typing_events, held)
 		_last_flush_committed = true
 		prune_calendar(snapshot.calendar)
 		return true
@@ -3528,7 +3494,7 @@ local function dispatch_flush(periodic)
 	local state = { snapshot = snapshot }
 	_flush_state = state -- Reserve before any reentrant external allocation.
 	_pending_typing_events, _pending_hotstring_events = {}, {}
-	reinstall_open_runs(held)
+	OpenRows.reinstall(_pending_typing_events, held)
 	_pending_shortcut_events, _pending_app_switch_events = {}, {}
 	_pending_llm_events = {}
 	_raw_pending.network, _raw_pending.window_topo, _raw_pending.av = {}, {}, {}

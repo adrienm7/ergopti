@@ -113,5 +113,7 @@ behaviour.
 - How to add a tap-hold key: add it to `[tap_hold.catalog]` with a `linux` column and to
   the Linux engine's `KEY_CODES`, then rerun the generator.
 - How to change a rule: change the Windows and Linux engines first, add a vector to
-  `decision_vectors.json` that both Lua and this package replay, then port it in
-  `src/web/engine.js`.
+  `decision_vectors.json` that both Lua and this package replay, then port it:
+  what a binding compiles to in `src/web/bindings.js`, the tap-or-hold decision in
+  `src/web/events.js`, what a tap types in `src/web/taps.js` and the one-shot Shift in
+  `src/web/one_shot.js`.

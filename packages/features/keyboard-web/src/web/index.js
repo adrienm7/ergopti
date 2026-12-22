@@ -21,13 +21,11 @@
 
 export {
 	CAPS_WORD_DEFAULTS,
-	CAPS_WORD_END,
 	FIXED_EXIT_KEYS,
 	POINTER_KINDS,
 	capsWordKeyName,
 	capsWordText,
 	compilePolicy,
-	createCapsWord,
 	endsOnKey,
 	endsOnPointer,
 	endsOnText,
@@ -41,6 +39,8 @@ export {
 	validateTerminators,
 	withTerminator
 } from './caps_word.js';
+
+export { CAPS_WORD_END, createCapsWord } from './caps_word_session.js';
 
 export {
 	NAV_EMULATION,

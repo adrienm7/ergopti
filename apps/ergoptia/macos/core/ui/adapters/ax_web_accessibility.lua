@@ -65,6 +65,17 @@ local function set_true(element, attribute)
 	return result ~= nil, err
 end
 
+--- The application element of a process, when its attributes can be set.
+--- @param ax_engine table hs.axuielement.
+--- @param pid number The application's pid.
+--- @return userdata|table|nil app
+local function settable_application(ax_engine, pid)
+	if type(ax_engine) ~= "table" or type(ax_engine.applicationElementForPID) ~= "function" then return nil end
+	local found, app = pcall(ax_engine.applicationElementForPID, pid)
+	if not found or type(app) ~= "table" and type(app) ~= "userdata" then return nil end
+	return type(app.setAttributeValue) == "function" and app or nil
+end
+
 --- Turns on the accessibility tree of a web-content application, once.
 --- @param pid number The frontmost application's pid.
 --- @param ax_engine table hs.axuielement.
@@ -76,10 +87,8 @@ function M.ensure(pid, ax_engine, bundle_id, unanswered_error)
 	if _asked[pid] then return "asked_before" end
 	if _asked_count >= MAX_ASKED then _asked, _asked_count = {}, 0 end
 	_asked[pid], _asked_count = true, _asked_count + 1
-	if type(ax_engine) ~= "table" or type(ax_engine.applicationElementForPID) ~= "function" then return "unsupported" end
-	local found, app = pcall(ax_engine.applicationElementForPID, pid)
-	if not found or type(app) ~= "table" and type(app) ~= "userdata" then return "unsupported" end
-	if type(app.setAttributeValue) ~= "function" then return "unsupported" end
+	local app = settable_application(ax_engine, pid)
+	if not app then return "unsupported" end
 	local set, err = set_true(app, "AXManualAccessibility")
 	if set then
 		Logger.info(LOG, "Accessibility tree of %s turned on (AXManualAccessibility), so its caret can be read.",

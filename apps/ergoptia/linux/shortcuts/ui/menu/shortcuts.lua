@@ -29,6 +29,8 @@ local assign_parameterized_action = require("menu.ui.builder.dialogs").assign_pa
 local open_action_picker = require("menu.ui.builder.dialogs").open_action_picker
 local slot_binding_rows = require("menu.ui.builder.dialogs").slot_binding_rows
 
+local MenuCounts = require("shortcuts.engine.menu_counts")
+
 local LOG = "shortcuts.ui.menu.shortcuts"
 
 --- Keeps private executable/argv data out of persistent menu presentation.
@@ -119,10 +121,7 @@ local function _extension_shortcut_rows()
 						-- « <extension> (n) »: the admitted entries of its menu,
 						-- separators and greyed rows aside (maintainer, 2026-12-21,
 						-- as every Shortcuts submenu counts), never the raw items.
-						local entries = 0
-						for _, row in ipairs(external_rows) do
-							if row.separator ~= true and row.disabled ~= true then entries = entries + 1 end
-						end
+						local entries = MenuCounts.extension_entries(external_rows)
 						rows[#rows + 1] = { label = (pack.name or id) .. " (" .. entries .. ")", items = external_rows }
 					end
 				end
@@ -921,31 +920,13 @@ local function _build_shortcuts(ctx)
 		end
 		return count
 	end
-	sc_ctx.state_getters["personal_shortcuts_total"] = function()
-		local Personal, count = require("shortcuts.engine.personal_features"), 0
-		for _, part in ipairs(Personal.is_initialised() and Personal.rows() or {}) do
-			if part.checked == true then count = count + 1 end
-		end
-		return count
-	end
+	sc_ctx.state_getters["personal_shortcuts_total"] = MenuCounts.personal_parts
 	-- « Anti-veille (n) »: the presets its list holds, the user's own included;
 	-- « CapsWord (n) »: the delimiters and pointer kinds that end it, the rows
 	-- its submenu ticks (maintainer, 2026-12-21), as on Windows and macOS.
-	sc_ctx.state_getters["keep_awake_total"] = function()
-		return #require("shortcuts.engine.actions.auto_click").preset_rows()
-	end
+	sc_ctx.state_getters["keep_awake_total"] = MenuCounts.awake_preset_count
 	sc_ctx.state_getters["caps_word_auto_off_total"] = function()
-		local AutoOff = require("shortcuts.engine.caps_word_auto_off")
-		local Policy = require("keyboard.engine.caps_word_auto_off")
-		local settings, on, count = AutoOff.settings(), {}, 0
-		for _, key in ipairs(settings.terminators) do on[key] = true end
-		for _, row in ipairs(Policy.terminator_rows()) do
-			if not row.separator and on[row.key] then count = count + 1 end
-		end
-		for _, entry in ipairs(AutoOff.pointer_kind_rows()) do
-			if entry.available and settings.pointer[entry.kind] == true then count = count + 1 end
-		end
-		return count
+		return require("shortcuts.engine.caps_word_auto_off").enabled_count()
 	end
 	-- The manifest's `feature` row for wrap-on-type, drawn where the manifest
 	-- hangs it (just above the wrap-symbol picker). Its label is the feature's

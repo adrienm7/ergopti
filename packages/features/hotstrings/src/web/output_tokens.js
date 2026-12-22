@@ -116,6 +116,30 @@ function readGroup(inner, vocabulary) {
 // ============================
 
 /**
+ * Reads the token that starts at a special character.
+ * @param {string} output - The output as the catalogue holds it.
+ * @param {number} at - The index of a brace, a line break or a tab.
+ * @param {{maxRepeat: number, byName: Map<string, string>}} words - The indexed vocabulary.
+ * @returns {{token: {text: string}|{key: string, count: number}, next: number}}
+ *   The token and the index that follows it.
+ */
+function readSpecial(output, at, words) {
+	if (output[at] === '\t') return { token: { key: 'tab', count: 1 }, next: at + 1 };
+	if (output[at] !== '{')
+		return {
+			token: { key: 'enter', count: 1 },
+			next: at + (output.startsWith('\r\n', at) ? 2 : 1)
+		};
+	if (output.startsWith('{{}', at)) return { token: { text: '{' }, next: at + 3 };
+	if (output.startsWith('{}}', at)) return { token: { text: '}' }, next: at + 3 };
+	const close = output.indexOf('}', at);
+	const group = close === -1 ? null : readGroup(output.slice(at + 1, close), words);
+	if (group) return { token: group, next: close + 1 };
+	// Only the brace: what follows may still hold a real token.
+	return { token: { text: '{' }, next: at + 1 };
+}
+
+/**
  * Parses a hotstring output into what it types and what it presses.
  * @param {string} output - The output as the catalogue holds it.
  * @param {{maxRepeat: number, keys: string[][]}} vocabulary - index.json outputVocabulary.
@@ -127,56 +151,27 @@ export function parseOutput(output, vocabulary) {
 	const words = indexVocabulary(vocabulary);
 	if (typeof output !== 'string') throw new TypeError('output tokens: an output must be a string');
 	const tokens = [];
-	let typed = '';
-	let hasKeys = false;
-	const pushText = (text) => {
-		typed += text;
+	const push = (token) => {
 		const last = tokens[tokens.length - 1];
-		if (last && 'text' in last) last.text += text;
-		else tokens.push({ text });
-	};
-	const pushKey = (key, count) => {
-		hasKeys = true;
-		tokens.push({ key, count });
+		if ('text' in token && last && 'text' in last) last.text += token.text;
+		else tokens.push(token);
 	};
 	let index = 0;
 	while (index < output.length) {
 		SPECIAL.lastIndex = index;
 		const found = SPECIAL.exec(output);
-		if (!found) {
-			pushText(output.slice(index));
-			break;
-		}
-		const at = found.index;
-		if (at > index) pushText(output.slice(index, at));
-		const char = output[at];
-		index = at + 1;
-		if (char === '\t') pushKey('tab', 1);
-		else if (char === '\r' || char === '\n') {
-			if (char === '\r' && output[index] === '\n') index += 1;
-			pushKey('enter', 1);
-		} else if (output.startsWith('{{}', at)) {
-			pushText('{');
-			index = at + 3;
-		} else if (output.startsWith('{}}', at)) {
-			pushText('}');
-			index = at + 3;
-		} else {
-			const close = output.indexOf('}', index);
-			const group = close === -1 ? null : readGroup(output.slice(index, close), words);
-			if (group && 'text' in group) {
-				pushText(group.text);
-				index = close + 1;
-			} else if (group) {
-				pushKey(group.key, group.count);
-				index = close + 1;
-			} else {
-				// Only the brace: what follows may still hold a real token.
-				pushText('{');
-			}
-		}
+		const at = found ? found.index : output.length;
+		if (at > index) push({ text: output.slice(index, at) });
+		if (!found) break;
+		const { token, next } = readSpecial(output, at, words);
+		push(token);
+		index = next;
 	}
-	return { tokens, text: typed, hasKeys };
+	return {
+		tokens,
+		text: tokens.map((token) => ('text' in token ? token.text : '')).join(''),
+		hasKeys: tokens.some((token) => 'key' in token)
+	};
 }
 
 /**
