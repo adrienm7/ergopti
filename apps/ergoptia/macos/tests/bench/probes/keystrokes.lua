@@ -64,6 +64,7 @@ return function(ctx)
 		function event.getProperty() return 0 end
 		function event.setProperty(self) return self end
 		function event.timestamp() return hs.timer.absoluteTime() end
+		if ctx.wrap_event then ctx.wrap_event(event) end
 		return event
 	end
 
