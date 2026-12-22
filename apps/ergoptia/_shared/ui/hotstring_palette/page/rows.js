@@ -19,9 +19,11 @@
 	// A longer output is cut here, its start telling one result from another.
 	var OUTPUT_PREVIEW_CHARS = 120;
 
-	/** An element with its class and text; user text keeps its own direction. */
-	function part(tag, className, text, isolated) {
-		var node = document.createElement(tag);
+	/**
+	 * Gives an element its class and text; user text keeps its own direction. The
+	 * caller creates the element, so the semantic markup gate reads which tag it is.
+	 */
+	function part(node, className, text, isolated) {
 		node.className = className;
 		node.textContent = text;
 		if (isolated) node.dir = 'auto';
@@ -45,11 +47,15 @@
 		var output = String(entry.output);
 		if (output.length > OUTPUT_PREVIEW_CHARS) output = output.slice(0, OUTPUT_PREVIEW_CHARS) + '…';
 		var category = entry.personal === true ? t('hotstring_palette.personal') : entry.category_label;
-		row.appendChild(part('span', 'trigger', entry.trigger, true));
-		row.appendChild(part('span', 'output', output, true));
-		row.appendChild(part('span', 'category', category));
+		row.appendChild(part(document.createElement('span'), 'trigger', entry.trigger, true));
+		row.appendChild(part(document.createElement('span'), 'output', output, true));
+		row.appendChild(part(document.createElement('span'), 'category', category));
 		if (index < page.digits.length) {
-			var keycap = part('kbd', 'keycap', page.state.keys.modifier_label + page.digits[index]);
+			var keycap = part(
+				document.createElement('kbd'),
+				'keycap',
+				page.state.keys.modifier_label + page.digits[index]
+			);
 			keycap.setAttribute('aria-hidden', 'true');
 			row.appendChild(keycap);
 		}
