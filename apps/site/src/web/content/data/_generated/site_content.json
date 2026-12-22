@@ -33413,7 +33413,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 890,
+			"js_checks": 891,
 			"windows_ahk_files": 2068,
 			"macos_lua_files": 2430,
 			"linux_lua_files": 1072,

@@ -15,6 +15,7 @@ const fs = require('fs');
 const { execFileSync } = require('child_process');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { derived } = require('../lib/derived-cache.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const toml = require('smol-toml');
 const { loadFeatureModel } = require('../build/build-features-manifest.js');
@@ -350,8 +351,24 @@ function render(
 	};
 }
 
-/** Format owned outputs without applying the manual formatter's ignore policy. */
+/**
+ * Format owned outputs without applying the manual formatter's ignore policy.
+ * One output takes the formatter about half a second and one verification asks
+ * for the same ones dozens of times, so the text is kept per formatter version,
+ * configuration and source.
+ */
 function formatOwnedOutput(source, filepath) {
+	const formatter = JSON.parse(
+		fs.readFileSync(require.resolve('prettier/package.json'), 'utf8')
+	).version;
+	const configuration = fs.readFileSync(path.join(ROOT, '.prettierrc'), 'utf8');
+	return derived('formatted-outputs', [formatter, configuration, filepath, source], () =>
+		runFormatter(source, filepath)
+	);
+}
+
+/** Runs the formatter over one text. */
+function runFormatter(source, filepath) {
 	return execFileSync(
 		process.execPath,
 		[

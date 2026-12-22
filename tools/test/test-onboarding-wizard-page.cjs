@@ -101,10 +101,18 @@ const DRIVER_MANIFESTS = {
  * @returns {Object<string, string>}
  */
 function locale(code) {
-	return fillCatalogue(
-		JSON.parse(fs.readFileSync(path.join(LOCALE_DIR, code + '.json'), 'utf8').replace(/^﻿/, ''))
-	);
+	if (!locales.has(code))
+		locales.set(
+			code,
+			fillCatalogue(
+				JSON.parse(
+					fs.readFileSync(path.join(LOCALE_DIR, code + '.json'), 'utf8').replace(/^\ufeff/, '')
+				)
+			)
+		);
+	return { ...locales.get(code) };
 }
+const locales = new Map();
 
 /**
  * Counts non-overlapping occurrences of needle in haystack.

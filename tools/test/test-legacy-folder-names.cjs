@@ -200,10 +200,12 @@ function divergentSpellings() {
 	];
 }
 
+const EVERY_NAME = /ergopti/i;
 /** Every line of a text that spells an old or a divergent folder. */
 function findings(text, rows) {
 	const out = [];
 	text.split('\n').forEach((line, index) => {
+		if (!EVERY_NAME.test(line)) return;
 		for (const row of rows) {
 			const hit = row.allowed
 				? [...line.matchAll(row.pattern)].some((match) => !row.allowed(match.groups))
@@ -215,6 +217,13 @@ function findings(text, rows) {
 }
 
 const rows = oldSpellings();
+// Every old and current name holds this word, so a line without it spells none.
+assert.ok(
+	[...FORMER, ...FORMER_XDG, data.app.linux_folder_name, data.app.folder_name].every((name) =>
+		EVERY_NAME.test(name)
+	) && rows.every((row) => EVERY_NAME.test(row.pattern.source.replace(/\[(\w)\w\]/g, '$1'))),
+	'a folder name without the common word would never be looked for'
+);
 
 // 6. Cannot pass vacuously: every spelling is caught in a planted line, and
 // the owned runtime and the new names are not.

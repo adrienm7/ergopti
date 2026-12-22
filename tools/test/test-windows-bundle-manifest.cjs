@@ -818,6 +818,26 @@ function pageReferences(shipped) {
 	return refs;
 }
 
+const WHOLE_PATH = new RegExp(`^${PATH_TOKEN.source}$`);
+const dataPathsOf = new Map();
+/**
+ * The path values one data file quotes, read once: every audited selection
+ * asks for the same files.
+ * @param {string} arc - Bundle path of a JSON or TOML file.
+ * @returns {string[]} Path values, with forward slashes.
+ */
+function dataPaths(arc) {
+	if (!dataPathsOf.has(arc)) {
+		const paths = [];
+		for (const quoted of read(universe.get(arc)).matchAll(/"((?:[^"\\\n]|\\.)*)"|'([^'\n]*)'/g)) {
+			const m = WHOLE_PATH.exec((quoted[1] !== undefined ? quoted[1] : quoted[2]).trim());
+			if (m) paths.push(m[2].replace(/\\/g, '/'));
+		}
+		dataPathsOf.set(arc, paths);
+	}
+	return dataPathsOf.get(arc);
+}
+
 /**
  * String values of shipped JSON and TOML data that are a file path, resolved
  * against the data file's folder (the registry index names its .keylayout files
@@ -828,18 +848,13 @@ function pageReferences(shipped) {
  */
 function dataReferences(shipped) {
 	const refs = [];
-	const wholePath = new RegExp(`^${PATH_TOKEN.source}$`);
 	for (const arc of shipped) {
 		if (!/\.(?:json|toml)$/.test(arc)) continue;
 		// The audit rejects every foreign/compile-only payload independently.
 		// Such mutation inputs are not Windows data and may have no source file.
 		if (neverRuntime(arc)) continue;
-		const text = read(universe.get(arc));
-		for (const quoted of text.matchAll(/"((?:[^"\\\n]|\\.)*)"|'([^'\n]*)'/g)) {
-			const value = (quoted[1] !== undefined ? quoted[1] : quoted[2]).trim();
-			const m = wholePath.exec(value);
-			if (!m) continue;
-			const target = normalise(`${path.posix.dirname(arc)}/${m[2].replace(/\\/g, '/')}`);
+		for (const value of dataPaths(arc)) {
+			const target = normalise(`${path.posix.dirname(arc)}/${value}`);
 			if (target && universe.has(target) && !neverRuntime(target)) refs.push({ from: arc, target });
 		}
 	}
@@ -900,6 +915,32 @@ for (const [raw, expected, nonPath] of [
 		assert.equal(pattern.dynamic, true, 'real root-anchored dynamic path coverage remains active');
 }
 
+let arcsByName = null;
+/**
+ * The bundle paths that are a token or end with it as whole segments.
+ * @param {string} token - Normalised path or file name.
+ * @returns {string[]} Bundle paths, in universe order.
+ */
+function arcsNamed(token) {
+	arcsByName ??= Map.groupBy(universeArcs, (arc) => path.posix.basename(arc));
+	return (arcsByName.get(path.posix.basename(token)) || []).filter(
+		(arc) => arc === token || arc.endsWith(`/${token}`)
+	);
+}
+
+let folders = null;
+/** Every folder of the universe, once, in universe order. */
+function universeFolders() {
+	folders ??= [
+		...new Set(
+			universeArcs
+				.map((arc) => arc.split('/'))
+				.flatMap((segs) => segs.slice(0, -1).map((_, k) => segs.slice(0, k + 1).join('/')))
+		)
+	];
+	return folders;
+}
+
 /**
  * Runs every check against one selection.
  * @param {Set<string>} shipped - Bundle paths of the selection.
@@ -924,7 +965,7 @@ function audit(shipped, refs) {
 		// still names the file.
 		const token = normalise(lit.token.replace(/^(?:\.{1,2}\/)+/, ''));
 		if (!token) continue;
-		const matches = universeArcs.filter((arc) => arc === token || arc.endsWith(`/${token}`));
+		const matches = arcsNamed(token);
 		if (matches.length === 0) continue;
 		const runtime = matches.filter((arc) => !neverRuntime(arc));
 		if (runtime.length === 0) {
@@ -954,12 +995,7 @@ function audit(shipped, refs) {
 			else if (!pattern.dynamic) problems.push(`${where}, a ${neverRuntime(arc)} file`);
 		}
 		if (files.length > 0) continue;
-		const dirs = new Set(
-			universeArcs
-				.map((arc) => arc.split('/'))
-				.flatMap((segs) => segs.slice(0, -1).map((_, k) => segs.slice(0, k + 1).join('/')))
-				.filter((dir) => re.test(dir))
-		);
+		const dirs = new Set(universeFolders().filter((dir) => re.test(dir)));
 		// Defining a directory root global reads nothing; the chains built on it
 		// do (_DriverDir has none).
 		if (chain.definesRoot) continue;
@@ -1042,6 +1078,8 @@ if (selection && refs) {
 			);
 		universe.set(arcnameOf(f.source), f.source);
 		universeArcs.push(arcnameOf(f.source));
+		arcsByName = null;
+		folders = null;
 	}
 	const shipped = new Set(selection.files.map((f) => f.arcname));
 	for (const f of selection.files) {

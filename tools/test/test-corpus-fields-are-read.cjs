@@ -107,16 +107,15 @@ for (const base of [...readerRoots, ...importReaderRoots]) {
 			// are consumers whose names say nothing about a corpus.
 			else if (/\.(lua|ahk|cjs|js)$/.test(e.name)) {
 				if (path.resolve(p) === path.resolve(__filename)) continue;
+				const text = fs.readFileSync(p, 'utf8');
 				files.push({
 					rel: path.relative(SP, p).split(path.sep).join('/'),
+					text,
 					// This invocation owns an immutable source snapshot; classify its lines once.
-					lines: fs
-						.readFileSync(p, 'utf8')
-						.split(/\r?\n/)
-						.filter((line) => {
-							const t = line.trimStart();
-							return !t.startsWith('--') && !t.startsWith(';') && !t.startsWith('//');
-						})
+					lines: text.split(/\r?\n/).filter((line) => {
+						const t = line.trimStart();
+						return !t.startsWith('--') && !t.startsWith(';') && !t.startsWith('//');
+					})
 				});
 			}
 		}
@@ -144,7 +143,12 @@ function isRead(field, files) {
 		new RegExp(`\\['${f}'\\]`),
 		new RegExp(`Has\\("${f}"\\)`)
 	];
-	return files.some(({ lines }) => lines.some((line) => patterns.some((p) => p.test(line))));
+	// Every pattern spells the field itself: only the lines holding it can match.
+	return files.some(
+		({ text, lines }) =>
+			text.includes(field) &&
+			lines.some((line) => line.includes(field) && patterns.some((p) => p.test(line)))
+	);
 }
 
 let scanned = 0;
