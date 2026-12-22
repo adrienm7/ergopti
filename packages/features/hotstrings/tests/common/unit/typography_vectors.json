@@ -54,7 +54,7 @@
 		{
 			"name": "English leaves a no-break space alone",
 			"settings": {
-				"language": "english"
+				"language": "en"
 			},
 			"typed": "a\u00a0 b",
 			"screen": "a\u00a0 b"
@@ -128,6 +128,11 @@
 			"name": "a pause before the sign",
 			"typed": "Tu viens ⏸? Oui",
 			"screen": "Tu viens\u202f? Oui"
+		},
+		{
+			"name": "a sign given back after a pause stays",
+			"typed": "Tu viens ⏸?⌫ Oui ?",
+			"screen": "Tu viens ? Oui\u202f?"
 		},
 		{
 			"name": "a caret moved elsewhere forgets the quotation",
@@ -302,7 +307,7 @@
 		{
 			"name": "English quotes, apostrophes and dashes",
 			"settings": {
-				"language": "english"
+				"language": "en"
 			},
 			"typed": "It's \"fine\" -- really... isn't it? \"Yes: 'ok' and '70s\"",
 			"screen": "It’s “fine” — really… isn’t it? “Yes: ‘ok’ and ’70s”"
@@ -310,7 +315,7 @@
 		{
 			"name": "English takes no space before a sign",
 			"settings": {
-				"language": "english"
+				"language": "en"
 			},
 			"typed": "Wait ! Why ? This: that ; end",
 			"screen": "Wait ! Why ? This: that ; end"

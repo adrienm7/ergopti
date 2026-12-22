@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The rules of docs/design/typography.md: given the text before the caret and the
 ; character just typed, the edit that makes them typographic. A port of
-; _shared/hotstrings/engine/typography.lua, held to it by
+; _shared/hotstrings/engine/typography/init.lua, held to it by
 ; _shared/tests/corpus/hotstrings/typography_vectors.json.
 ;
 ; FEATURES & RATIONALE:
@@ -111,7 +111,8 @@ Typography_Typed(Engine, Char, Before, StartKnown) {
 	Engine.Last := 0
 	if !IsObject(Engine.Provisional) && !Engine.Concerned.Has(Char)
 		return ""
-	Text := StartKnown ? Engine.Held . Before : Before
+	; What a reset forgot, then the buffer, until the buffer alone fills the context.
+	Text := StrLen(Before) < Engine.Limit ? Engine.Held . Before : Before
 	Edit := _Typography_Settle(Engine, Char, Text)
 	if !IsObject(Edit)
 		Edit := _Typography_Convert(Engine, Char, Text, StartKnown)
@@ -123,6 +124,10 @@ Typography_Typed(Engine, Char, Before, StartKnown) {
 		Engine.Provisional := 0
 		return ""
 	}
+	; After a pause the edit may reach into the held text: the buffer that
+	; follows it then holds that part.
+	if StrLen(Edit.Erase) > StrLen(Before) + StrLen(Char)
+		Engine.Held := Remaining
 	Engine.Last := { Before: SubStr(Remaining, -TYPOGRAPHY_PLACE_CHARS), Erase: Edit.Erase,
 		IsWhole: StrLen(Remaining) < TYPOGRAPHY_PLACE_CHARS }
 	return Edit

@@ -29,7 +29,7 @@
 		";": ""
 	},
 	"languages": {
-		"french": {
+		"fr": {
 			"quote_open": "«",
 			"quote_close": "»",
 			"quote_space": "\u00a0",
@@ -38,7 +38,7 @@
 			"sign_spaces": { "?": "\u202f", "!": "\u202f", ";": "\u202f", ":": "\u00a0" },
 			"leading_apostrophe": ""
 		},
-		"english": {
+		"en": {
 			"quote_open": "“",
 			"quote_close": "”",
 			"quote_space": "",
