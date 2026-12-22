@@ -238,7 +238,7 @@ local function post_other(engine, phase, event)
 	if type(variable) == "table" and variable.value ~= nil then
 		engine.variables[variable.name] = variable.value
 	elseif type(variable) == "table" and variable.expression ~= nil then
-		engine.variables[variable.name] = evaluate(variable.expression, engine.variables, engine.now)
+		engine.variables[variable.name] = Conditions.evaluate(variable.expression, engine.variables, engine.now)
 	end
 	record(engine, phase, event)
 end
