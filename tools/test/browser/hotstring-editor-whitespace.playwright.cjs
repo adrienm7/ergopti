@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium, webkit } = require('playwright');
+const { exerciseSearch } = require('./hotstring-editor-search.cjs');
 
 (async () => {
 	const names = (process.env.ERGOPTI_HOTSTRING_EDITOR_BROWSERS || 'chromium,webkit').split(',');
@@ -67,6 +68,7 @@ const { chromium, webkit } = require('playwright');
 			);
 			assert.equal(layout.text, 'First\nSecond', 'the expansion text remains unchanged');
 			console.log(name + ': hotstring output editor displays literal newlines');
+			await exerciseSearch(browser, name);
 		} finally {
 			await browser.close();
 		}
