@@ -71,6 +71,19 @@ global _HSE_EntryActionHook := 0
 ; catalogue's previous-character gates read (GetLastSentCharacterAt(-4)).
 global _HSE_UNDO_LSC_UNITS := 4
 
+; Test seam: () => Boolean, 0 for the desktop's focused field.
+global _HSE_SecureFieldProbe := 0
+
+; Whether the focused field takes no expansion (SFD_WithholdsExpansion).
+; @returns {Boolean}
+HSE_ExpansionWithheld() {
+		global _HSE_SecureFieldProbe
+		if HasMethod(_HSE_SecureFieldProbe, "Call")
+				return _HSE_SecureFieldProbe.Call() ? true : false
+		; IsSet-guarded: a headless runner may load the matcher without the detector.
+		return IsSet(SFD_WithholdsExpansion) && SFD_WithholdsExpansion()
+}
+
 /** Known terminal executables need no cross-process caption to select pacing. */
 _HSE_OutputHostNeedsTitle(Exe) {
 		global HSE_TERMINAL_INPUT_EXES
@@ -1594,6 +1607,12 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 		; A new fire attempt ends the previous expansion's undo, whatever it does.
 		HSE_Undoable := ""
 		if (Spec == "") {
+				return false
+		}
+		; Nothing expands in a password field or a password manager, whatever fired
+		; it: a hotstring, the repeat key, the dictionary or the user's own code.
+		if HSE_ExpansionWithheld() {
+				HotPath_RecordLatency("HSE.Refused.secure_field", 0, 5)
 				return false
 		}
 		; « Ne plus jamais corriger ce mot » offers the last bundled entry fired, and

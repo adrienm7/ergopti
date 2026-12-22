@@ -1578,6 +1578,8 @@ HSE_DeferredRegistrationStart()
 ; (maintainer decision, 4 December 2026). Built before ready it held the boot
 ; thread about 250 ms (field log, 3 December 2026).
 TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
+; Off the boot path too: the hotstrings learn which field holds a password.
+TimerArmOneShotMs(SFD_StartFieldWatch.Bind(() => IsCategoryGated("Hotstrings")), 1)
 ; The dictionary layer reads its data and, when one of its switches is on, loads
 ; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
 ; boot step (apps/ergoptia/docs/design/dictionary-autocorrect.md).

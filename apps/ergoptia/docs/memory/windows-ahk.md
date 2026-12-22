@@ -95,6 +95,20 @@ followed. Action: never hook a high-rate object event system-wide; read the
 state at the moment it matters (the caption is compared at read time) or scope
 the hook to one process.
 
+### project-expansions-ask-the-field-when-they-fire
+
+A hotstring expanded inside a password until 2026-12-22, unlike macOS and Linux.
+`HSE_DispatchMatch` asks `SFD_WithholdsExpansion` when an expansion is about to
+fire, never per key: a cached process name, one window class and one style, no
+wait. Do not gate it on `SFD_IsSecureField`: that answers « secure » for a field
+nobody read, which every browser field is after a focus change, so hotstrings
+would die there (« window mode », maintainer 2026-11-25). An unread field expands,
+except in a control whose last field read was a password (`SFD_PASSWORD_LATCH`,
+moved only by a verdict that names its element). A focus change asks the UIA worker
+for the new field once (`SFD_StartFieldWatch`), so a password field is usually known
+before the first trigger; typing without the 250 ms pause the probe waits for stays
+unread. No tray row names it: opening the tray menu moves the focus off the field.
+
 ### project-config-folder-io-is-on-the-hook-path
 
 The configuration folder can be a network share (`ConfigDirPath`), and the

@@ -75,12 +75,12 @@
 				{
 					"file": "apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk",
 					"symbol": "_OnPrefixKeyDown",
-					"sha256": "426a476d15901378059153b76c6595d7932aa143c95a2c4891a87bca3918a8c8"
+					"sha256": "38c0f821727ea511fcc1645fd9feccb045c110c9a85d1ff18b477de58713e60d"
 				},
 				{
 					"file": "apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk",
 					"symbol": "HSE_UndoExpansion(Undo",
-					"sha256": "2f376fdd269db0d960b4abc93e71efc03672f922c91652f692ee5eb367ee03ff"
+					"sha256": "10ccffb3eee6c1a89ba3ec7c571d78a226b23a4ef2ed119af37f5564f9a048d3"
 				}
 			],
 			"macos": [

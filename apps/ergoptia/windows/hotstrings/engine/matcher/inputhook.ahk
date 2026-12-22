@@ -2018,6 +2018,9 @@ HotstringEndKeyCompletes(Char) {
 	Decision := HSE_PreviewNextDecision(HSE_Buffer, Char)
 	if !IsObject(Decision) or Decision.EndChar == ""
 		return false
+	; In a password field the key stays the application's: nothing would expand.
+	if HSE_ExpansionWithheld()
+		return false
 	; The Notepad worker verifies the end character it erases, which is not there.
 	; A prediction on screen keeps Tab: it is what the user is accepting.
 	Host := OutputHostResolve(_HSE_OutputHostNeedsTitle)
@@ -2874,8 +2877,16 @@ _PrefixRenderFlush(Generation := unset) {
 	; messages (a key-down or OnChar callback): without a segment of its own, its
 	; unsegmented time was billed to that callback as own time.
 	RenderStarted := HotPath_Now()
-	try
-		_LookupAndRender()
+	try {
+		; A password field shows no suggestion of what it would not expand.
+		if HSE_ExpansionWithheld() {
+			if TooltipIsVisible() {
+				TooltipHide("SecureField", true)
+				_NotifySuggestionDismissed()
+			}
+		} else
+			_LookupAndRender()
+	}
 	catch as Err
 		try LoggerError("PrefixWatcher", "Deferred render failed: {1}.", Err.Message)
 	HotPath_LogIfSlow("Prefix.RenderFlush", RenderStarted)
