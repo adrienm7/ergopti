@@ -4249,6 +4249,10 @@ local function main()
 			Logger.error(LOG, "Shortcut assignments could not be loaded before the first key: %s.", tostring(failure))
 		end
 	end)
+	-- The first preview's fonts and window, before the user is in a word.
+	if tooltip_preview then
+		event_loop.defer(function() RuntimeGuard.call("preview prewarm", tooltip_preview.prewarm) end)
+	end
 	-- A configuration folder on a network share makes every file access wait
 	-- for the network: say so at each start, which also follows a folder
 	-- change (the paths editor and the onboarding restart the daemon).

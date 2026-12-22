@@ -29,6 +29,7 @@ local Logger = require("core.logger.engine.shim")
 local Renderer = require("core.ui.adapters.graphics_renderer")
 local Scheduler = require("core.events.timer_scheduler")
 local PlacementFrames = require("core.ui.ui.tooltip.placement_frames")
+local Prewarm = require("core.ui.ui.tooltip.prewarm")
 local DisplayServer = require("core.ui.engine.display_server")
 local HexColor = require("core.ui.engine.color_hex")
 local Timings = require("core.timing.engine.timings")
@@ -42,6 +43,10 @@ local LOG = "core.ui.ui.tooltip.preview"
 -- and macOS. Drawing on every character ran the anchor lookup
 -- and the cairo draw inside the keystroke's own handling.
 local RENDER_THROTTLE_SEC = Timings.ms("tooltip", "preview_render_throttle_ms") / 1000
+
+-- What the prewarm measures and paints off screen: a label, a glyph and a text,
+-- so Pango opens the main font and its symbol fallback.
+local PREWARM_ROWS = { { text = "Aa", label = "a", glyph = "✎" } }
 
 -- How many candidates a preview shows. Beyond this the panel is taller than it
 -- is useful and covers the text it annotates.
@@ -651,6 +656,18 @@ function M.request(candidates, kind, on_drawn)
 		return false
 	end
 	_pending_timer = handle
+	return true
+end
+
+--- Does the first preview's one-time work while nobody types (tooltip/prewarm.lua).
+--- @return boolean started False with every preview off or nothing to draw with.
+function M.prewarm()
+	if not _style or not (_enabled.star or _enabled.autocorrect or _enabled.ai) then return false end
+	if not Renderer.is_available() then return false end
+	Prewarm.start({
+		function() Renderer.paint_offscreen(PREWARM_ROWS, { style = _style }) end,
+		Renderer.realize_window,
+	})
 	return true
 end
 
