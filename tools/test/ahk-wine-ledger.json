@@ -8,7 +8,7 @@
 			"why": "Wine ships a powershell.exe that does nothing and exits 0: no worker script runs."
 		},
 		"host-programs": {
-			"why": "Windows programs a real machine has and a prefix lacks: node.exe, git.exe, tar.exe and the .NET compiler."
+			"why": "Windows programs a real machine has and a prefix lacks: git.exe, tar.exe and the .NET compiler, with the libraries the Windows build makes with it."
 		},
 		"file-locks": {
 			"why": "Linux locks are advisory: the write, read or rename that a locked range or a handle opened without sharing refuses on Windows succeeds."
@@ -61,6 +61,12 @@
 		"file-identity": {
 			"why": "Linux may give a new file the number of the one just deleted, so a replaced file can keep the identity the test expects to change.",
 			"unstable": true
+		},
+		"native-dialogs": {
+			"why": "Wine's own message box, folder picker and file dialog answer differently: default button, starting folder and shell view."
+		},
+		"webview2": {
+			"why": "No WebView2 runtime is installed: a test that opens the real browser stops when it creates its controller."
 		}
 	},
 	"tests": {
@@ -168,6 +174,15 @@
 				"llm menu: the IA submenu is built at its first open (llm-menu-built-at-first-open)": "thread-cycles"
 			}
 		},
+		"unit/ai/prediction": {
+			"test_failed_prediction_owner.ahk": {
+				"Debounce source privacy: allowed-stays retains native typed provenance (llm-debounce-source-privacy)": "injected-input",
+				"Debounce password source privacy: plain-stays retains actual secure-field provenance (llm-debounce-password-source-privacy)": "injected-input",
+				"Debounce private rolling context: excluded-switches-typed never taints fresh allowed native input (llm-debounce-private-retyped-context)": "injected-input",
+				"Debounce private rolling context: password-switches-typed never taints fresh allowed native input (llm-debounce-private-retyped-context)": "injected-input",
+				"Native prefix style privacy: style-plain-prefix retains actual capture-time style (llm-prefix-native-style-privacy)": "injected-input"
+			}
+		},
 		"unit/ai/servers": {
 			"test_curl_literal_paths.ahk": {
 				"curl command: exclamation paths stay literal (curl-literal-paths)": "console-bytes",
@@ -251,12 +266,12 @@
 				"bundle: a successful extraction leaves no workspace (bundle-workspace-happy-path)": "host-programs"
 			},
 			"test_dev_source.ahk": {
-				"dev source: native Windows interpreter choices refuse fallback before process effects (windows-dev-interpreter-native)": "host-programs"
+				"dev source: native Windows interpreter choices refuse fallback before process effects (windows-dev-interpreter-native)": "powershell"
 			}
 		},
 		"unit/core/lifecycle/engine/shutdown": {
 			"test_uninstall.ahk": {
-				"Uninstall native policy: actual Windows CLI executes the removal and startup controls (uninstall-native-policy-cli)": "host-programs"
+				"Uninstall native policy: actual Windows CLI executes the removal and startup controls (uninstall-native-policy-cli)": "powershell"
 			}
 		},
 		"unit/core/logger": {
@@ -358,25 +373,31 @@
 			}
 		},
 		"unit/core/ui/webview": {
+			"test_action_picker_native_engine.ahk": {
+				"Action picker native WebView: current close and reopen preserve the real page and private browser (action-picker-native-engine)": "webview2"
+			},
 			"test_changelog_restore_authority.ahk": {
 				"Changelog restore authority: actual click and terminal default writer dirty-pending (changelog-restore-authority)": "rename-by-handle",
 				"Changelog restore authority: actual click and terminal default writer healthy (changelog-restore-authority)": "rename-by-handle",
 				"Changelog restore authority: actual click and terminal default writer pending (changelog-restore-authority)": "rename-by-handle",
 				"Changelog restore authority: real pending writer refusal precedes publication and remains recoverable (changelog-restore-settlement-failure)": "rename-by-handle",
 				"Changelog restore authority: whole native reload owner and retained recovery (changelog-restore-authority-native-lifecycle)": "rename-by-handle"
+			},
+			"test_model_browser_close_pause_owner.ahk": {
+				"Model browser page close: the page's Escape closes the window and writes nothing (pck-19)": "unexplained"
+			},
+			"test_model_browser_startup_owner.ahk": {
+				"Model browser startup: reopen preserves its native owner (model-browser-startup-owner)": "unexplained",
+				"Model browser startup: teardown-reopen preserves its native owner (model-browser-startup-owner)": "unexplained"
 			}
 		},
 		"unit/core/ui/windows": {
-			"test_manager_present_window.ahk": {
-				"windows: generated title policies execute with empty, quoted and semicolon prefixes (shared-window-titles)": "host-programs"
-			},
 			"test_native_dialog_titles.ahk": {
-				"native dialogs: actual captions and results follow customized shared policy (shared-window-titles)": "host-programs",
-				"native file picker: actual captions, filters and results follow customized shared policy (shared-window-titles)": "host-programs",
-				"native folder picker: actual captions, leases and retirement follow customized shared policy (shared-window-titles)": "host-programs"
+				"native dialogs: actual captions and results follow customized shared policy (shared-window-titles)": "native-dialogs",
+				"native folder picker: actual captions, leases and retirement follow customized shared policy (shared-window-titles)": "native-dialogs"
 			},
 			"test_native_file_filter_behavior.ahk": {
-				"native file filter: real shell items and All Files expose a no-filter mutation (shared-window-titles)": "host-programs"
+				"native file filter: real shell items and All Files expose a no-filter mutation (shared-window-titles)": "native-dialogs"
 			}
 		},
 		"unit/diagnostics/adapters/crash_report": {
@@ -399,16 +420,55 @@
 		},
 		"unit/diagnostics/engine/control": {
 			"test_driver_control_cli.ahk": {
-				"Driver control CLI: actual Windows result admission requires native PowerShell (control-cli-native-result)": "host-programs",
-				"Driver control CLI: actual Windows session admission requires native PowerShell (control-cli-native-session)": "host-programs"
+				"Driver control CLI: actual Windows result admission requires native PowerShell (control-cli-native-result)": "powershell",
+				"Driver control CLI: actual Windows session admission requires native PowerShell (control-cli-native-session)": "powershell"
 			}
 		},
 		"unit/diagnostics/ui/healthcheck": {
+			"test_collection_lifetime.ahk": {
+				"Diagnostics collection lifetime: current terminal owner remains retained (healthcheck-collection-lifetime)": "host-programs",
+				"Diagnostics collection lifetime: public successor releases retired owner (healthcheck-collection-lifetime)": "host-programs",
+				"Diagnostics collection admission: preserve a foreign request (healthcheck-session-namespace)": "host-programs",
+				"Diagnostics collection admission: refuse an existing empty namespace (healthcheck-session-namespace)": "host-programs",
+				"Diagnostics collection admission: create a fresh diagnostics parent (healthcheck-session-namespace)": "host-programs"
+			},
+			"test_collection_publish_owner.ahk": {
+				"Diagnostics collection: current terminal publication retains its exact owner (healthcheck-collection-publish-owner)": "host-programs",
+				"Diagnostics collection: successor survives an old terminal publication (healthcheck-collection-publish-owner)": "host-programs"
+			},
 			"test_logging.ahk": {
 				"diagnostics: the emitted snapshot is one INFO line carrying every field": "unexplained"
+			},
+			"test_pac_boundaries.ahk": {
+				"PAC boundary: exact one MiB UTF8 remains admitted by source and diagnostics (diagnostics-pac-byte-boundary)": "powershell",
+				"PAC boundary: UTF16 source bytes include BOM in their limit (diagnostics-pac-byte-boundary)": "powershell",
+				"PAC boundary: UTF16 normalization has its own UTF8 byte limit (diagnostics-pac-byte-boundary)": "powershell"
+			},
+			"test_pac_encoding.ahk": {
+				"PAC encoding: valid UTF16LE retains Unicode and legitimate replacement scalars (diagnostics-pac-encoding)": "powershell",
+				"PAC encoding: valid UTF16BE retains Unicode and legitimate replacement scalars (diagnostics-pac-encoding)": "powershell",
+				"PAC encoding: malformed UTF16LE remains refused by source and diagnostics (diagnostics-pac-encoding)": "powershell",
+				"PAC encoding: malformed UTF16BE remains refused by source and diagnostics (diagnostics-pac-encoding)": "powershell"
+			},
+			"test_pac_response.ahk": {
+				"PAC diagnostics: legitimate UTF-8 replacement scalar remains usable (diagnostics-pac-response)": "powershell",
+				"PAC diagnostics: oversized UTF-8 body respects actual worker byte limit (diagnostics-pac-response)": "powershell",
+				"PAC diagnostics: current ASCII source remains usable (diagnostics-pac-response)": "powershell",
+				"PAC diagnostics: malformed UTF-8 remains refused (diagnostics-pac-response)": "powershell"
+			},
+			"test_report_durable.ahk": {
+				"Diagnostics attachment: save native-lock requires complete native bytes (healthcheck-report-durable)": "file-locks",
+				"Diagnostics attachment: report native-lock requires complete native bytes (healthcheck-report-durable)": "file-locks",
+				"Diagnostics attachment: native lock exposes buffered false acceptance (healthcheck-report-durable)": "file-locks"
 			}
 		},
 		"unit/gestures/engine": {
+			"test_powershell_path_encoding.ahk": {
+				"Gesture PowerShell path: onboarding unicode=0 preserves the produced result identity (gesture-powershell-path-encoding)": "powershell",
+				"Gesture PowerShell path: onboarding unicode=1 preserves the produced result identity (gesture-powershell-path-encoding)": "powershell",
+				"Gesture PowerShell path: restart unicode=0 preserves the produced result identity (gesture-powershell-path-encoding)": "powershell",
+				"Gesture PowerShell path: restart unicode=1 preserves the produced result identity (gesture-powershell-path-encoding)": "powershell"
+			},
 			"test_restart_worker_device_tree.ahk": {
 				"gestures: a refused touchpad restart publishes its reason (touchpad-restart-nested-devices)": "powershell",
 				"gestures: a touchpad whose devices nest restarts as a success (touchpad-restart-nested-devices)": "powershell"
@@ -536,6 +596,9 @@
 			}
 		},
 		"unit/metrics/adapters": {
+			"test_apps_dom_native.ahk": {
+				"Metrics Apps native DOM: pick and edit round-trip through real dialogs, store and projection workers (metrics-apps-dom-native)": "webview2"
+			},
 			"test_live_restart_native.ahk": {
 				"metrics-master-live-20261212: keystats drains and opens again in one process": "unexplained"
 			}
@@ -582,6 +645,10 @@
 		"unit/metrics/engine/metrics": {
 			"test_history_seed.ahk": {
 				"metrics history seed: old-day (metrics-history-seed)": "unexplained"
+			},
+			"test_native_sender_identity.ahk": {
+				"Metrics native sender: the current COM core reaches the real refresh host (metrics-native-sender-identity)": "webview2",
+				"Metrics native sender: another COM core at the same URL is refused before the current core succeeds (metrics-native-other-core)": "webview2"
 			},
 			"test_range_date_types.ahk": {
 				"metrics range: calendar case 4 (metrics-range-calendar)": "win32-details",
@@ -648,10 +715,6 @@
 				"KLR rebuild: failed recovery preserves the image and retries (klr-rebuild-publication)": "file-identity",
 				"KLR rebuild: replaced ledger renews the reusable image immediately (klr-rebuild-publication)": "file-identity",
 				"KLR rebuild: resident recovery cannot publish a disk image (klr-rebuild-publication)": "file-identity"
-			},
-			"test_manifest_contract.ahk": {
-				"Keystats live projection: chars retains visible same-day typing inventory through the genuine frontend (klr-live-deep-inventory)": "host-programs",
-				"Keystats live projection: deep retains visible same-day typing inventory through the genuine frontend (klr-live-deep-inventory)": "host-programs"
 			}
 		},
 		"unit/metrics/ui": {
@@ -805,6 +868,9 @@
 				"updater curl capture: held native namespace prevents rename and preserves partial retirement retry": "powershell",
 				"updater curl capture: public handle-rename receiving distinguishes empty controls from held descendants": "powershell",
 				"updater curl capture: transplanted original file identities cannot borrow a foreign directory": "powershell"
+			},
+			"test_install_phase_owner.ahk": {
+				"Updater staging: actual child streams enforce parent identities and preserve refused bytes (updater-staging-native-custody)": "powershell"
 			},
 			"test_managed_failure.ahk": {
 				"Updater managed failure: actual owned filesystem refusal (updater-managed-failure)": "powershell"
