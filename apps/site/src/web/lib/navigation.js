@@ -70,6 +70,8 @@ export const TRY_LAYOUT = '/lab/essayer?layout=ergopti';
 export const REPOSITORY = 'https://github.com/adrienm7/ergopti';
 export const ISSUES = `${REPOSITORY}/issues`;
 export const LATEST_RELEASE = `${REPOSITORY}/releases/latest`;
+/** The same release as data: its files and their sizes. */
+export const RELEASE_API = 'https://api.github.com/repos/adrienm7/ergopti/releases/latest';
 
 /** The Discord server « bépo | ergodis », shared by several layouts; ours is its « ergopti » channel. */
 export const DISCORD = 'https://discord.gg/ptxRzBqcQP';
