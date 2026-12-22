@@ -115,6 +115,7 @@ script, the page says so and leads to the lists.
 			align-items: center;
 			display: flex;
 			min-block-size: var(--target);
+			overflow-wrap: anywhere;
 		}
 	}
 </style>
