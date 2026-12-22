@@ -3,33 +3,52 @@
 <script>
 	import { resolve } from '$app/paths';
 	import AppPages from '#lib/components/site/AppPages.svelte';
+	import EntryFinder from '#lib/components/site/EntryFinder.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
+	import Section from '#lib/components/site/Section.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t, list } = translator();
-	const HOW = ['correction', 'magic', 'preview'];
+	const { t } = translator();
+	const IDEAS = {
+		how: ['correction', 'magic', 'preview'],
+		own: ['select', 'files', 'variables'],
+		limits: ['passwords', 'games', 'dictionary']
+	};
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
 
+{#snippet ideas(section)}
+	<ul class="features">
+		{#each IDEAS[section] as id (id)}
+			<li>
+				<h3>{t(`expansion.${section}.items.${id}.title`)}</h3>
+				<p>{t(`expansion.${section}.items.${id}.text`)}</p>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
 <PageTitle title={t('expansion.heading')} lead={t('expansion.lead', { count: data.count })} />
 <AppPages />
+<EntryFinder source="{resolve(ROUTES.expansion)}/entries.json" />
 
-<section class="band wrap">
-	<h2>{t('expansion.families.title')}</h2>
-	<p class="lead">{t('expansion.families.lead')}</p>
-	<ul class="notes">
-		{#each data.families as { id, lang, count, examples } (id)}
+<Section
+	tone="alt"
+	kicker={t('expansion.families.kicker')}
+	title={t('expansion.families.title')}
+	lead={t('expansion.families.lead')}
+>
+	<ul class="families">
+		{#each data.families as { id, lang, count, example: [typed, written] } (id)}
 			<li class="card">
 				<h3>{t(`expansion.families.${id}.name`)}</h3>
 				<p>{t(`expansion.families.${id}.text`)}</p>
-				<ul class="examples" {lang}>
-					{#each examples as [typed, written] (typed)}
-						<li><kbd>{typed}</kbd> <span aria-hidden="true">→</span> <samp>{written}</samp></li>
-					{/each}
-				</ul>
+				<p class="example" {lang}>
+					<kbd>{typed}</kbd> <span aria-hidden="true">→</span> <samp>{written}</samp>
+				</p>
 				<a
 					class="more"
 					href={resolve(`${ROUTES.expansion}/${id}`)}
@@ -40,77 +59,61 @@
 			</li>
 		{/each}
 	</ul>
-</section>
+</Section>
 
-<section class="band alt">
-	<div class="wrap">
-		<h2>{t('expansion.how.title')}</h2>
-		<ul class="features">
-			{#each HOW as id (id)}
-				<li>
-					<h3>{t(`expansion.how.items.${id}.title`)}</h3>
-					<p>{t(`expansion.how.items.${id}.text`)}</p>
-				</li>
-			{/each}
-		</ul>
-	</div>
-</section>
+<Section kicker={t('expansion.how.kicker')} title={t('expansion.how.title')}
+	>{@render ideas('how')}</Section
+>
 
-<section class="band wrap own">
-	<h2>{t('expansion.own.title')}</h2>
-	<p class="lead">{t('expansion.own.lead')}</p>
-	<ul>
-		{#each list('expansion.own.steps') as step (step)}<li>{step}</li>{/each}
-	</ul>
-	<p>{t('expansion.own.note')}</p>
-	<h2>{t('expansion.dictionary.title')}</h2>
-	<p>{t('expansion.dictionary.text')}</p>
-</section>
+<Section
+	tone="alt"
+	kicker={t('expansion.own.kicker')}
+	title={t('expansion.own.title')}
+	lead={t('expansion.own.lead')}
+>
+	{@render ideas('own')}
+	<p class="next-page">
+		<a class="more" href={resolve(ROUTES.variables)}
+			>{t('expansion.own.link', { count: data.variables })}</a
+		>
+	</p>
+</Section>
+
+<Section kicker={t('expansion.limits.kicker')} title={t('expansion.limits.title')}
+	>{@render ideas('limits')}</Section
+>
 
 <style>
 	@layer page {
-		h2 {
-			font-size: var(--title);
+		.families {
+			display: grid;
+			gap: var(--gap);
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+			margin-block-start: var(--gap-large);
 		}
 
-		.lead {
-			margin-block-start: 1rem;
-			max-inline-size: 42rem;
+		.families li {
+			align-content: start;
+			display: grid;
+			gap: 0.5rem;
 		}
 
-		.notes {
-			padding-block-end: 0;
+		.families .example {
+			color: var(--ink);
 		}
 
-		.examples {
-			list-style: none;
-			padding-inline-start: 0;
-		}
-
-		.examples kbd {
+		kbd {
 			font-family: var(--mono);
 			font-weight: 600;
 		}
 
-		.examples samp {
+		samp {
 			font-family: inherit;
 		}
 
-		.own ul {
-			display: grid;
-			gap: 0.75rem;
-			list-style: disc;
-			margin-block: 1.5rem;
-			padding-inline-start: 1.25rem;
-		}
-
-		.own h2 ~ h2 {
-			font-size: var(--title-small);
-			margin-block: 3rem 0.75rem;
-		}
-
-		.own > :is(p, ul) {
-			max-inline-size: 38rem;
+		.next-page {
+			margin-block-start: 2.5rem;
+			text-align: center;
 		}
 	}
 </style>

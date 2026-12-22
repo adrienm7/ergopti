@@ -246,6 +246,13 @@
 			"reason": "The label text of a sub-navigation link, a flex item next to its icon."
 		},
 		{
+			"file": "apps/site/src/web/lib/components/site/Section.svelte",
+			"element": "div.wrap",
+			"count": 1,
+			"kind": "layout",
+			"reason": "The page column inside the full-width band of a section."
+		},
+		{
 			"file": "apps/site/src/web/lib/keyboard/SiteKeyboard.svelte",
 			"element": "div.site-keyboard",
 			"count": 1,
@@ -1402,20 +1409,6 @@
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/+page.svelte",
-			"element": "div.wrap",
-			"count": 5,
-			"kind": "layout",
-			"reason": "The centred column of its full-width band; the band is the section, header, nav or footer around it."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
-			"element": "div.intro",
-			"count": 3,
-			"kind": "layout",
-			"reason": "Centres a section's heading and its lead above the content; both sit in the section already."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
 			"element": "div.sketch",
 			"count": 1,
 			"kind": "decorative",
@@ -1455,27 +1448,6 @@
 			"count": 1,
 			"kind": "decorative",
 			"reason": "The caret before the next letter of that line."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
-			"element": "div.charts",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The grid of the French and English rankings, each a figure."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
-			"element": "div.honest",
-			"count": 1,
-			"kind": "layout",
-			"reason": "Sets the paragraph on what others do better apart, under its own heading."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/+page.svelte",
-			"element": "div (none)",
-			"count": 2,
-			"kind": "layout",
-			"reason": "The text column of a two-column band."
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/ergoptia/+page.svelte",
@@ -1549,13 +1521,6 @@
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/ergoptia/settings/+page.svelte",
-			"element": "div.wrap",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The centred column of its full-width band; the band is the section around it."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/ergoptia/text-expansion/+page.svelte",
 			"element": "div.wrap",
 			"count": 1,
 			"kind": "layout",

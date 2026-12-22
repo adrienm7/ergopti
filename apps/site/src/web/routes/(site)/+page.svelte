@@ -1,24 +1,26 @@
 <!-- apps/site/src/web/routes/(site)/+page.svelte -->
 
 <script>
-	import Community from '#lib/components/site/Community.svelte';
 	import { resolve } from '$app/paths';
-	import sample from '../../content/samples/draw-layout.txt?raw';
 	import Board from '#lib/components/site/Board.svelte';
+	import Community from '#lib/components/site/Community.svelte';
+	import EntryFinder from '#lib/components/site/EntryFinder.svelte';
 	import Keys from '#lib/components/site/Keys.svelte';
 	import Ranking from '#lib/components/site/Ranking.svelte';
+	import Section from '#lib/components/site/Section.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t, number } = translator();
-	const percent = (value) => number(value, { minimumFractionDigits: 2 });
+	const { t, number, list } = translator();
 	const TOOLS = [
 		{ id: 'layout', route: ROUTES.layout },
 		{ id: 'app', route: ROUTES.app },
 		{ id: 'lab', route: ROUTES.lab },
 		{ id: 'trainer', route: ROUTES.trainer }
 	];
+	const LIMITS = ['phone', 'cloud', 'signature', 'packages'];
+	const percent = (value) => number(value, { minimumFractionDigits: 2 });
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -30,6 +32,9 @@
 		<a class="button" href="{resolve(ROUTES.app)}#download">{t('home.hero.download')}</a>
 		<a class="more" href={resolve(ROUTES.layout)}>{t('home.hero.layout')}</a>
 	</div>
+	<ul class="promises">
+		{#each list('app.privacy.none') as promise (promise)}<li>{promise}</li>{/each}
+	</ul>
 	<Board
 		stage
 		svg={data.svg}
@@ -38,122 +43,124 @@
 	/>
 </div>
 
-<section class="band alt">
-	<div class="wrap">
-		<div class="intro">
-			<h2>{t('home.tools.title')}</h2>
-			<p class="lead">{t('home.tools.lead')}</p>
-		</div>
-		<ul class="tools">
-			{#each TOOLS as { id, route } (id)}
-				<li class="card">
-					<div class="sketch" aria-hidden="true">
-						{#if id === 'layout'}
-							<Keys keys={data.homeRow} />
-						{:else if id === 'app'}
-							<Keys keys={data.expansion.keys} /><samp class="typed">{data.expansion.output}</samp>
-						{:else if id === 'lab'}
-							<span class="columns">
-								{#each data.french as row (row.id)}<span
-										class:ours={row.ours}
-										style="--share: {row.share}%"
-									></span>{/each}
-							</span>
-						{:else}
-							<span class="typed"
-								><span class="done">{t('home.hero.title').slice(0, 13)}</span><span class="next"
-									>{t('home.hero.title').slice(13, 14)}</span
-								>{t('home.hero.title').slice(14)}</span
-							>
-						{/if}
-					</div>
-					<p class="kind">{t(`home.tools.${id}.kind`)}</p>
-					<h3>{t(`products.${id}`)}</h3>
-					<p>{t(`home.tools.${id}.text`)}</p>
-					<a class="more" href={resolve(route)}>{t(`home.tools.${id}.link`)}</a>
-				</li>
-			{/each}
-		</ul>
-	</div>
-</section>
+<Section
+	tone="alt"
+	kicker={t('home.tools.kicker')}
+	title={t('home.tools.title')}
+	lead={t('home.tools.lead')}
+>
+	<ul class="tools">
+		{#each TOOLS as { id, route } (id)}
+			<li class="card">
+				<div class="sketch" aria-hidden="true">
+					{#if id === 'layout'}
+						<Keys keys={data.homeRow} />
+					{:else if id === 'app'}
+						<Keys keys={data.expansion.keys} /><samp class="typed">{data.expansion.output}</samp>
+					{:else if id === 'lab'}
+						<span class="columns">
+							{#each data.french as row (row.id)}<span
+									class:ours={row.ours}
+									style="--share: {row.share}%"
+								></span>{/each}
+						</span>
+					{:else}
+						<span class="typed"
+							><span class="done">{t('home.hero.title').slice(0, 13)}</span><span class="next"
+								>{t('home.hero.title').slice(13, 14)}</span
+							>{t('home.hero.title').slice(14)}</span
+						>
+					{/if}
+				</div>
+				<p class="kind">{t(`home.tools.${id}.kind`)}</p>
+				<h3>{t(`products.${id}`)}</h3>
+				<p>{t(`home.tools.${id}.text`)}</p>
+				<a class="more" href={resolve(route)}>{t(`home.tools.${id}.link`)}</a>
+			</li>
+		{/each}
+	</ul>
+</Section>
 
-<section class="band">
-	<div class="wrap">
-		<div class="intro">
-			<h2>{t('home.measure.title')}</h2>
-			<p class="lead">{t('home.measure.lead')}</p>
-		</div>
-		<div class="charts">
-			<Ranking
-				title={t('home.measure.french')}
-				note={t('home.measure.corpus')}
-				rows={data.french}
-			/>
-			<Ranking
-				title={t('home.measure.english')}
-				note={t('home.measure.corpus')}
-				rows={data.english}
-			/>
-		</div>
+<Section
+	kicker={t('home.expansion.kicker')}
+	title={t('home.expansion.title')}
+	lead={t('home.expansion.lead')}
+>
+	<EntryFinder source="{resolve(ROUTES.expansion)}/entries.json" />
+	<p class="next-page">
+		<a class="more" href={resolve(ROUTES.expansion)}
+			>{t('home.expansion.link', { count: data.entries })}</a
+		>
+	</p>
+</Section>
+
+<Section
+	tone="alt"
+	kicker={t('home.measure.kicker')}
+	title={t('home.measure.title')}
+	lead={t('home.measure.lead')}
+>
+	<article class="chart">
+		<Ranking title={t('home.measure.french')} note={t('home.measure.corpus')} rows={data.french} />
 		{#if data.sfb}
-			<div class="honest">
-				<h3>{t('home.measure.honest_title')}</h3>
-				<p>
-					{t('home.measure.honest', {
-						...data.sfb,
-						ours: percent(data.sfb.ours),
-						theirs: percent(data.sfb.theirs)
-					})}
-				</p>
-				<a class="more" href={resolve(ROUTES.scoring)}>{t('home.measure.link')}</a>
-			</div>
+			<p class="honest">
+				{t('home.measure.honest', {
+					...data.sfb,
+					ours: percent(data.sfb.ours),
+					theirs: percent(data.sfb.theirs)
+				})}
+			</p>
 		{/if}
-	</div>
-</section>
+		<p class="actions">
+			<a class="more" href={resolve(ROUTES.compare)}>{t('home.measure.all')}</a>
+			<a class="more" href={resolve(ROUTES.scoring)}>{t('home.measure.link')}</a>
+		</p>
+	</article>
+</Section>
 
-<section class="band night">
-	<div class="wrap">
-		<div class="intro"><h2>{t('home.facts.title')}</h2></div>
-		<ul class="facts">
-			{#each Object.entries(data.facts) as [id, value] (id)}
-				<li><strong>{number(value)}</strong> {t(`home.facts.${id}`)}</li>
-			{/each}
-		</ul>
-	</div>
-</section>
+<Section
+	tone="night"
+	kicker={t('home.figures.kicker')}
+	title={t('home.figures.title')}
+	lead={t('home.figures.lead')}
+>
+	<ul class="figures">
+		{#each Object.entries(data.counts) as [id, value] (id)}
+			<li class="card"><strong>{number(value)}</strong> {t(`home.figures.${id}`)}</li>
+		{/each}
+		{#each data.figures as { id, value, unit, conditions } (id)}
+			<li class="card">
+				<strong>{number(value)} {unit}</strong>
+				{t(`home.figures.${id}`)} <small>{conditions}</small>
+			</li>
+		{/each}
+	</ul>
+</Section>
 
-<section class="band">
-	<div class="wrap split">
-		<div>
-			<h2>{t('home.learn.title')}</h2>
-			<p class="lead">{t('home.learn.lead')}</p>
-			<a class="more" href={resolve(ROUTES.learn)}>{t('home.learn.link')}</a>
-		</div>
-		<ul class="articles">
-			{#each data.articles as article (article.href)}
-				<li>
-					<h3><a class="title-link" href={resolve(article.href)}>{article.title}</a></h3>
-					<p>{article.summary}</p>
-				</li>
-			{/each}
-		</ul>
-	</div>
-</section>
+<Section kicker={t('home.limits.kicker')} title={t('home.limits.title')}>
+	<ul class="features pairs">
+		{#each LIMITS as id (id)}
+			<li>
+				<h3>{t(`home.limits.items.${id}.title`)}</h3>
+				<p>{t(`home.limits.items.${id}.text`)}</p>
+			</li>
+		{/each}
+	</ul>
+</Section>
 
-<section class="band alt">
-	<div class="wrap split code">
-		<div>
-			<h2>{t('home.developers.title')}</h2>
-			<p class="lead">{t('home.developers.lead', { count: data.packages })}</p>
-			<p class="small">{t('home.developers.pending')}</p>
-			<a class="more" href={resolve(ROUTES.developers)}>{t('home.developers.link')}</a>
-		</div>
-		<figure class="night">
-			<figcaption>{t('home.developers.code_title')}</figcaption>
-			<pre><code>{sample}</code></pre>
-		</figure>
-	</div>
-</section>
+<Section
+	tone="alt"
+	kicker={t('home.learn.kicker')}
+	title={t('home.learn.title')}
+	lead={t('home.learn.lead')}
+>
+	<ul class="articles">
+		{#each data.articles as article (article.href)}
+			<li><a class="more" href={resolve(article.href)}>{article.title}</a></li>
+		{/each}
+		<li><a class="more" href={resolve(ROUTES.learn)}>{t('home.learn.link')}</a></li>
+	</ul>
+</Section>
 
 <Community />
 
@@ -231,38 +238,43 @@
 			padding-block-start: 0.75rem;
 		}
 
-		.charts {
-			display: grid;
-			gap: 3rem 4rem;
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-			margin-block-start: var(--gap-large);
+		.promises {
+			color: var(--muted);
+			display: flex;
+			flex-wrap: wrap;
+			font-size: var(--text-small);
+			gap: 0.25rem 1.5rem;
+			justify-content: center;
+			margin-block: 2rem;
+		}
+
+		.next-page {
+			text-align: center;
+		}
+
+		.chart {
+			margin: var(--gap-large) auto 0;
+			max-inline-size: 36rem;
 		}
 
 		.honest {
-			border-inline-start: 0.1875rem solid var(--accent);
-			margin-block-start: var(--gap-large);
-			max-inline-size: 38rem;
-			padding-inline-start: 1.5rem;
-		}
-
-		.honest p {
 			color: var(--muted);
-			margin-block-start: 0.5rem;
+			margin-block: 2rem 1rem;
 		}
 
-		.facts {
+		.figures {
 			display: grid;
-			gap: 2rem;
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+			gap: var(--gap);
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 			margin-block-start: var(--gap-large);
 		}
 
-		.facts li {
+		.figures li {
 			color: var(--muted);
 			text-align: center;
 		}
 
-		.facts strong {
+		.figures strong {
 			color: var(--ink);
 			display: block;
 			font-family: var(--display);
@@ -271,64 +283,16 @@
 			line-height: 1.1;
 		}
 
-		.split {
-			display: grid;
-			gap: var(--gap-large);
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-		}
-
-		.split h2 {
-			font-size: var(--title);
-		}
-
-		.split .lead {
-			margin-block: 1rem;
-		}
-
-		.articles li {
-			border-block-start: var(--hairline) solid var(--line);
-			padding-block: 1.5rem;
-		}
-
-		.articles h3 {
-			font-size: var(--title-small);
-		}
-
-		.articles a {
-			color: var(--ink);
-		}
-
-		.articles a:hover {
-			color: var(--accent);
-		}
-
-		.articles p {
-			color: var(--muted);
-			margin-block-start: 0.5rem;
-		}
-
-		.code {
-			align-items: center;
-		}
-
-		.code figure {
-			border: var(--hairline) solid var(--line);
-			border-radius: var(--radius);
-			overflow: hidden;
-		}
-
-		.code figcaption {
-			border-block-end: var(--hairline) solid var(--line);
-			color: var(--muted);
+		.figures small {
+			display: block;
 			font-size: var(--text-small);
-			padding: 0.75rem 1.5rem;
 		}
 
-		.code pre {
-			line-height: 1.7;
-			overflow-wrap: anywhere;
-			padding: 1.5rem;
-			white-space: pre-wrap;
+		.articles {
+			display: grid;
+			justify-items: center;
+			margin-block-start: 2rem;
+			text-align: center;
 		}
 	}
 </style>

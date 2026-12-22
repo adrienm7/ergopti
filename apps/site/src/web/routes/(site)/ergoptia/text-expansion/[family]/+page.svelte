@@ -1,7 +1,6 @@
 <!-- apps/site/src/web/routes/(site)/ergoptia/text-expansion/[family]/+page.svelte -->
 
 <script>
-	import { asset } from '$app/paths';
 	import EntryFinder from '#lib/components/site/EntryFinder.svelte';
 	import Opening from '#lib/components/site/Opening.svelte';
 	import { translator } from '#lib/i18n/index.js';
@@ -11,10 +10,7 @@
 	const { t, number } = translator();
 </script>
 
-<svelte:head>
-	{@html data.head}
-	<script type="module" src={asset('js/find.js')}></script>
-</svelte:head>
+<svelte:head>{@html data.head}</svelte:head>
 
 <Opening
 	title={data.name}

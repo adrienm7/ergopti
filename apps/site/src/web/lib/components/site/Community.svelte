@@ -3,6 +3,7 @@
 <!-- « Get help, take part »: what each place is for, and where each link lands. -->
 
 <script>
+	import Section from '#lib/components/site/Section.svelte';
 	import { translator } from '#lib/i18n/index.js';
 	import { DISCORD, ISSUES, REPOSITORY } from '#lib/navigation.js';
 
@@ -13,11 +14,12 @@
 	};
 </script>
 
-<section class="band wrap" id="community">
-	<header class="intro">
-		<h2>{t('community.title')}</h2>
-		<p class="lead">{t('community.lead')}</p>
-	</header>
+<Section
+	id="community"
+	kicker={t('community.kicker')}
+	title={t('community.title')}
+	lead={t('community.lead')}
+>
 	<ul class="places">
 		{#each Object.entries(PLACES) as [id, links] (id)}
 			<li class="card">
@@ -35,7 +37,7 @@
 			</li>
 		{/each}
 	</ul>
-</section>
+</Section>
 
 <style>
 	@layer page {
