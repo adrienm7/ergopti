@@ -23,13 +23,14 @@
 local luv = require("luv")
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
+local Shell = require("core.process.adapters.shell_runner")
 
 local READ_BUDGET_MS = 1
 local READS = 50
 
 if not os.getenv("DBUS_SESSION_BUS_ADDRESS") or not pcall(require, "lgi")
-	or not require("core.process.adapters.shell_runner").has_command("gsettings")
-	or os.execute("gsettings list-keys org.gnome.desktop.a11y.interface > /dev/null 2>&1") ~= 0 then
+	or not Shell.has_command("gsettings")
+	or not Shell.run("gsettings list-keys org.gnome.desktop.a11y.interface > /dev/null 2>&1") then
 	io.stderr:write("ENVIRONMENT: lgi, gsettings with GNOME's schemas and a session bus are needed\n")
 	os.exit(2)
 end
@@ -39,7 +40,7 @@ local Settings = require("core.ui.adapters.system_accessibility")
 
 --- Changes one setting as the desktop's own panel would.
 local function set(schema, key, value)
-	assert(os.execute("gsettings set " .. schema .. " " .. key .. " " .. value) == 0, "gsettings refused " .. key)
+	assert(Shell.run("gsettings set " .. schema .. " " .. key .. " " .. value), "gsettings refused " .. key)
 end
 
 local now = 0
