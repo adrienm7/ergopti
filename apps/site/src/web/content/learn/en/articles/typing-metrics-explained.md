@@ -9,44 +9,52 @@ sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson, Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/
     publisher: Aalto University
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Observations on Typing from 136 Million Keystrokes, full paper (PDF)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
     publisher: Aalto University
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Ergo-L analyser
     url: https://ergol.org/stats/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak Mod-DH
     url: https://colemakmods.github.io/mod-dh/
     publisher: Colemak Mods
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Workman Keyboard Layout Philosophy
     url: https://workmanlayout.org/
     publisher: OJ Bucao
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Oxeylyzer
     url: https://github.com/O-X-E-Y/oxeylyzer
     publisher: GitHub
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: genkey
     url: https://github.com/semilin/genkey
     publisher: GitHub
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: keycraft
     url: https://github.com/rbscholtus/keycraft
     publisher: GitHub
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard Layout Analyzer
     url: https://patorjk.com/keyboard-layout-analyzer/
     publisher: patorjk.com
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Typewriter keyboard, US patent 2,040,248 (August Dvorak and William L. Dealey)
     url: https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/2040248
     publisher: United States Patent and Trademark Office
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: Monkeytype About page source
+    url: https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/frontend/src/ts/components/pages/AboutPage.tsx
+    publisher: Monkeytype on GitHub
+    accessed: 2026-12-22
+  - title: Keyboard Layout Analyzer scoring code (analyzer.js)
+    url: https://patorjk.com/keyboard-layout-analyzer/js/analyzer.js
+    publisher: patorjk.com
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 related_terms:
   - same-finger-bigram
   - same-finger-skipgram
@@ -285,7 +293,9 @@ These measure the typist, not the layout.
 - **[Accuracy](term:typing-accuracy)** and error rate: the same study measures
   the uncorrected error rate as the edit distance between the text shown and
   the text typed, divided by the longer length. Its average was 1.167%.
-  Typing tests often also count errors you fixed with Backspace.
+  Typing tests may count differently: Monkeytype defines accuracy as the
+  percentage of correctly pressed keys, so an error you fixed with Backspace
+  still counts.
 
 A [typing test](term:typing-test) gives these numbers for one person on one
 day. Analysers estimate effort for any typist. The two answer different

@@ -9,56 +9,60 @@ sources:
   - title: Repetitive strain injury (RSI)
     url: https://www.nhs.uk/conditions/repetitive-strain-injury-rsi/
     publisher: NHS
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Carpal tunnel syndrome
     url: https://www.nhs.uk/conditions/carpal-tunnel-syndrome/
     publisher: NHS
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Carpal Tunnel Syndrome
     url: https://medlineplus.gov/carpaltunnelsyndrome.html
     publisher: MedlinePlus, US National Library of Medicine
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: About Ergonomics and Work-Related Musculoskeletal Disorders
     url: https://www.cdc.gov/niosh/ergonomics/about/index.html
     publisher: NIOSH, CDC
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Upper limb disorders
     url: https://www.hse.gov.uk/msd/uld/index.htm
     publisher: Health and Safety Executive
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Display screen equipment, good posture
     url: https://www.hse.gov.uk/msd/dse/good-posture.htm
     publisher: Health and Safety Executive
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Display screen equipment, work routine and breaks
     url: https://www.hse.gov.uk/msd/dse/work-routine.htm
     publisher: Health and Safety Executive
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Computer Workstations eTool: Keyboards'
     url: https://www.osha.gov/etools/computer-workstations/components/keyboards
     publisher: OSHA
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Little evidence that common workplace ergonomics help with pain (news, 28 October 2026)
     url: https://www.cochrane.org/news/little-evidence-common-workplace-ergonomics-help-pain
     publisher: Cochrane
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Hoe VC et al. (2018), Ergonomic interventions for preventing work-related musculoskeletal disorders of the upper limb and neck among office workers, Cochrane Database of Systematic Reviews (abstract, PMID 30350850)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30350850&resultType=core&format=json
     publisher: Europe PMC
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: O'Connor D et al. (2012), Ergonomic positioning or equipment for treating carpal tunnel syndrome, Cochrane Database of Systematic Reviews (abstract, PMID 22259003)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:22259003&resultType=core&format=json
     publisher: Europe PMC
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Baker NA, Cidboy EL (2006), The effect of three alternative keyboard designs on forearm pronation, wrist extension, and ulnar deviation, a meta-analysis (abstract, PMID 16541983)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:16541983&resultType=core&format=json
     publisher: Europe PMC
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Tittiranonda P et al. (1999), Effect of four computer keyboards in computer users with upper extremity musculoskeletal disorders (abstract, PMID 10332518)
     url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:10332518&resultType=core&format=json
     publisher: Europe PMC
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: 'Cochrane review CD014644.pub2, ergonomic interventions for work-related complaints of the arm, neck or shoulder (abstract)'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1002/14651858.CD014644.pub2%22&resultType=core&format=json
+    publisher: Europe PMC
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 related_terms:
   - repetitive-strain-injury
   - carpal-tunnel-syndrome

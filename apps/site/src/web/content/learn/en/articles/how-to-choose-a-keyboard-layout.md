@@ -9,11 +9,11 @@ sources:
   - title: Windows keyboard layouts
     url: https://learn.microsoft.com/en-us/globalization/windows-keyboard-layouts
     publisher: Microsoft Learn
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Manage the input and display language settings in Windows
     url: https://support.microsoft.com/en-us/windows/manage-the-input-and-display-language-settings-in-windows-12a10cb4-8626-9b77-0ccb-5013e0c7c7a2
     publisher: Microsoft Support
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard shortcuts in Windows
     url: https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec
     publisher: Microsoft Support
@@ -21,7 +21,7 @@ sources:
   - title: Write in another language on Mac
     url: https://support.apple.com/guide/mac-help/use-input-sources-to-type-in-other-languages-mchlp1406/mac
     publisher: Apple Support
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Mac keyboard shortcuts
     url: https://support.apple.com/en-us/102650
     publisher: Apple Support
@@ -37,11 +37,11 @@ sources:
   - title: Colemak
     url: https://colemak.com/
     publisher: colemak.com
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak Mod-DH
     url: https://colemakmods.github.io/mod-dh/
     publisher: Colemak Mods
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Workman Keyboard Layout Philosophy
     url: https://workmanlayout.org/
     publisher: OJ Bucao
@@ -53,16 +53,28 @@ sources:
   - title: Ergo-L
     url: https://ergol.org/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Optimot
     url: https://optimot.fr/
     publisher: Patrick Jamet
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Analysis of Alternative Keyboards Using Learning Curves (Anderson, Mirka, Joines, Kaber, Human Factors 51(1), 2009)
     url: https://stacks.cdc.gov/view/cdc/216747
     publisher: CDC Stacks
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: 'French keyboard: a voluntary standard to make it easier to enter all characters'
+    url: https://www.afnor.org/en/news/electrotechnologies/french-keyboard-voluntary-standard/
+    publisher: AFNOR
+    accessed: 2026-12-22
+  - title: United States-Dvorak keyboard
+    url: https://learn.microsoft.com/en-us/globalization/keyboards/kbddv
+    publisher: Microsoft Learn
+    accessed: 2026-12-22
+  - title: 'Analysis of Alternative Keyboards Using Learning Curves, full accepted manuscript (Anderson et al.)'
+    url: https://dr.lib.iastate.edu/server/api/core/bitstreams/ec373572-340a-49ba-be66-a29c8bee9d3b/content
+    publisher: Iowa State University Digital Repository
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 related_terms:
   - keyboard-layout
   - qwerty
@@ -161,8 +173,8 @@ Colemak-DH moves D and H out of the hard-to-reach centre columns.
 If you write mostly French, you need easy access to `é`, `è`, `à`, `ç`, `ê`,
 `œ`, the French quotation marks [« »](term:guillemets) and, ideally, the
 [narrow no-break space](term:narrow-no-break-space). [BÉPO](term:bepo) is
-based on a statistical study of French. AFNOR standardised it in 2019 as an
-annex of NF Z71-300, the French keyboard standard that also defines a new
+based on a statistical study of French. In 2019, AFNOR's NF Z71-300, the
+French keyboard standard, included it as one of its two layouts, next to a new
 [AZERTY](term:afnor-azerty).
 
 If you write both, look at layouts designed for the pair:
@@ -264,8 +276,9 @@ Be honest about the goal.
 
 Also count the cost. The same study timed sixteen participants who already
 typed on QWERTY on a short passage: about 40 seconds on QWERTY, and still 181
-seconds on Dvorak after five practice trials. The drop is temporary, but it is real, and it is larger the
-more letters move.
+seconds on Dvorak after five practice trials. The drop is real. The authors
+conclude that winning the speed back takes considerably longer on Dvorak than
+on a split keyboard that keeps the QWERTY letters.
 
 ## How do I compare layouts fairly?
 
