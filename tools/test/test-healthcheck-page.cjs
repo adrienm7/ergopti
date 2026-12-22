@@ -1223,13 +1223,13 @@ for (const [driver, collects] of [
 // The deep-test output sits in the fixed toolbar: it must scroll in a bounded box
 // or it pushes the report tables out of view (issue #101).
 const pageCss = fs.readFileSync(path.join(PAGE, 'style.css'), 'utf8');
-const deepResultsRule = /#deep-results\s*\{[^}]*\}/.exec(pageCss);
+const deepResultsRule = /\.deep-results\s*\{[^}]*\}/.exec(pageCss);
 if (
 	!deepResultsRule ||
 	!/max-height:/.test(deepResultsRule[0]) ||
 	!/overflow-y:\s*auto/.test(deepResultsRule[0])
 )
-	fail('#deep-results must have a max-height and scroll inside the toolbar');
+	fail('.deep-results must have a max-height and scroll inside the toolbar');
 
 // The toolbar is not part of the scrolling report, so everything it gained since
 // (the day log section and its preview, issue #101 again) must stay bounded:
@@ -1247,7 +1247,7 @@ if (!toolbarHtml) fail('index.html must keep its <header class="toolbar">');
 const toolbarPres = toolbarHtml ? [...toolbarHtml[1].matchAll(/<pre\b[^>]*\bid="([^"]+)"/g)] : [];
 if (toolbarPres.length < 2) fail('the toolbar scan found fewer <pre> boxes than the page holds');
 for (const [, id] of toolbarPres) {
-	if (!isBounded(cssRule(`#${id}`)))
+	if (!isBounded(cssRule(`.${id}`)))
 		fail(`#${id} sits in the fixed toolbar and must have a max-height and scroll on its own`);
 }
 
