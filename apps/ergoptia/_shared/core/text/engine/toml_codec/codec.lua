@@ -1139,11 +1139,18 @@ end
 local SHAPE_MEMO_ENTRIES = 4
 local _shape_memo = SourceMemo.new(SHAPE_MEMO_ENTRIES)
 
+-- One boot decodes config.toml in six independent owners and the tap-hold
+-- defaults in two, with other files between them.
+local DOCUMENT_MEMO_ENTRIES = 4
+local _document_memo = SourceMemo.new(DOCUMENT_MEMO_ENTRIES)
+
 --- Decodes a document with the established untagged Lua value model.
 --- @param content string TOML source.
 --- @return table|nil document
 function M.decode(content)
-	return decode_document(content)
+	-- A failed decode answers nil, which the memo repeats rather than keeps.
+	if type(content) ~= "string" then return decode_document(content) end
+	return (_document_memo.fetch(content, false, function() return decode_document(content) end))
 end
 
 --- Decodes exact source and retains parsed array identities and numeric tokens.
