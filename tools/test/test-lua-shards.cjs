@@ -30,12 +30,14 @@ const {
 	planShards,
 	redFiles,
 	redModulesOfLog,
-	runLuaShards
+	runLuaShards,
+	suiteOrder
 } = require('./lib/lua-shards.cjs');
 const { expectedSeconds } = require('./lib/unit-durations.cjs');
-const { abs } = require('../lib/repo-paths.cjs');
+const { APP_ROOT } = require('./lib/change-features.cjs');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
-const SHARED = path.join(abs('ergoptia'), '_shared').replaceAll('\\', '/');
+const SHARED = path.join(REPO_ROOT, APP_ROOT, '_shared').replaceAll('\\', '/');
 
 // ==================================================
 // ==================================================
@@ -55,6 +57,19 @@ for (const driver of ['macos', 'linux']) {
 	assert.ok(shards.every((shard) => shard.files.length > 0));
 	assert.ok(expectedSeconds(driver, 'tests.unit.unlisted') > 0);
 }
+
+// The Linux runner follows its manifest whatever the list says: a shard replayed
+// on the base must name the same earlier files.
+const LINUX = path.join(REPO_ROOT, APP_ROOT, 'linux');
+const manifest = [
+	...fs
+		.readFileSync(path.join(LINUX, 'tests', 'test_manifest.lua'), 'utf8')
+		.matchAll(/^\s*"(tests\.[^"]+)"/gm)
+].map((match) => `${match[1].replaceAll('.', '/')}.lua`);
+assert.ok(manifest.length > 1000, 'the Linux manifest lists the suite');
+assert.notDeepEqual(manifest, [...manifest].sort(), 'its order is its own');
+assert.deepEqual(suiteOrder('linux', LINUX, [...manifest].sort()), manifest);
+assert.deepEqual(suiteOrder('macos', '/unread', ['b', 'a', 'c']), ['a', 'b', 'c']);
 
 const pair = ['tests/a.lua', 'tests/b.lua'];
 assert.deepEqual(redFiles(pair, 0, 'modules 2\ncomplete\n'), []);

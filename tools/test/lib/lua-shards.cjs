@@ -269,6 +269,5 @@ module.exports = {
 	redFiles,
 	redModulesOfLog,
 	runLuaShards,
-	runShard,
 	suiteOrder
 };

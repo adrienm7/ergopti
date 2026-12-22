@@ -32,6 +32,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/products.cjs');
+const { deepFreeze, memoizeBySource } = require('../lib/script-source.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 const { html, loadPage } = require('./lib/onboarding-page.cjs');
 
@@ -95,24 +96,11 @@ const DRIVER_MANIFESTS = {
 	}
 };
 
-/**
- * Reads one locale file as a flat key -> string map.
- * @param {string} code
- * @returns {Object<string, string>}
- */
-function locale(code) {
-	if (!locales.has(code))
-		locales.set(
-			code,
-			fillCatalogue(
-				JSON.parse(
-					fs.readFileSync(path.join(LOCALE_DIR, code + '.json'), 'utf8').replace(/^\ufeff/, '')
-				)
-			)
-		);
-	return { ...locales.get(code) };
-}
-const locales = new Map();
+/** One locale file as a flat, frozen key -> string map, read once. */
+const locale = memoizeBySource((code) => {
+	const text = fs.readFileSync(path.join(LOCALE_DIR, `${code}.json`), 'utf8');
+	return deepFreeze(fillCatalogue(JSON.parse(text.replace(/^\ufeff/, ''))));
+});
 
 /**
  * Counts non-overlapping occurrences of needle in haystack.

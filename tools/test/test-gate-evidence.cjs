@@ -26,6 +26,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const Evidence = require('./lib/gate-evidence.cjs');
+const { writeJournal } = require('./lib/journal-fixture.cjs');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-evidence-'));
 const root = path.join(work, 'repo');
@@ -111,19 +112,7 @@ function damagedStore() {
 /** Only what ran and passed is proven, and only the rest runs again. */
 function units() {
 	const journal = path.join(work, 'journal');
-	fs.mkdirSync(journal, { recursive: true });
-	fs.writeFileSync(
-		path.join(journal, 'timings.ndjson'),
-		[
-			{ type: 'start', check_id: 'ok' },
-			{ type: 'result', check_id: 'ok', status: 'PASS' },
-			{ type: 'start', check_id: 'red' },
-			{ type: 'result', check_id: 'red', status: 'FAIL' },
-			{ type: 'start', check_id: 'killed' }
-		]
-			.map((row) => JSON.stringify(row))
-			.join('\n')
-	);
+	writeJournal(journal);
 	const proven = Evidence.provenUnits;
 	assert.deepEqual(proven('js', { checks: [] }, { status: 1, journal }), ['ok']);
 	assert.deepEqual(proven('cross-cutting', {}, { status: null, signal: 'SIGTERM', journal }), []);

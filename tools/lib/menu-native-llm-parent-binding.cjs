@@ -1,7 +1,7 @@
 // A finite source obligation for the actual macOS completed outer IA parent.
 // This is necessary source evidence, not proof of physical native execution.
 'use strict';
-const { deepFreeze, memoizeBySource, scriptTokens } = require('./script-source.cjs');
+const { deepFreeze, luaBlocks, memoizeBySource, scriptTokens } = require('./script-source.cjs');
 const { COMMAND, KEY } = require('./_generated/config_keys.cjs');
 const { isDeepStrictEqual } = require('node:util');
 
@@ -543,52 +543,24 @@ function nativeTopLevelProjection(unit, lex) {
 // they open. A unit is only read, except for its own statementPositions memo.
 const lexPublication = memoizeBySource((text) => {
 	const tokens = scriptTokens(text, '.lua'),
-		scopes = [],
-		stack = [],
-		closes = new Map(),
+		blocks = luaBlocks(tokens),
 		firstTokenPositions = new Map();
-	let awaitingDo = 0;
-	for (let at = 0; at < tokens.length; at++) {
-		const token = tokens[at];
-		// Each unit owns one immutable token snapshot. Index possible starts
-		// while computing scopes so new queries do not rescan unrelated code.
+	if (!blocks) return null;
+	// Index possible starts once so new queries do not rescan unrelated code.
+	tokens.forEach((token, at) => {
 		if (!firstTokenPositions.has(token.kind)) firstTokenPositions.set(token.kind, new Map());
 		const values = firstTokenPositions.get(token.kind);
 		if (!values.has(token.value)) values.set(token.value, []);
 		values.get(token.value).push(at);
-		scopes[at] = stack.length;
-		// A closing Lua label is followed by structural code, not a method name.
-		// Actual Builder.load_top_level ends its native loop after ::continue::.
-		const afterLabel =
-			tokens[at - 1]?.value === ':' &&
-			tokens[at - 2]?.value === ':' &&
-			tokens[at - 3]?.kind === 'identifier' &&
-			tokens[at - 4]?.value === ':' &&
-			tokens[at - 5]?.value === ':';
-		if (token.kind !== 'identifier' || (['.', ':'].includes(tokens[at - 1]?.value) && !afterLabel))
-			continue;
-		if (['function', 'if', 'for', 'while', 'repeat'].includes(token.value)) {
-			stack.push({ word: token.value, at });
-			if (['for', 'while'].includes(token.value)) awaitingDo++;
-		} else if (token.value === 'do') {
-			if (awaitingDo) awaitingDo--;
-			else stack.push({ word: 'do', at });
-		} else if (['end', 'until'].includes(token.value)) {
-			const block = stack.pop();
-			if (!block || (token.value === 'until') !== (block.word === 'repeat')) return null;
-			closes.set(block.at, at);
-		}
-	}
-	return stack.length
-		? null
-		: Object.freeze({
-				text,
-				tokens,
-				scopes: Object.freeze(scopes),
-				closes,
-				firstTokenPositions,
-				statementPositions: new Map()
-			});
+	});
+	return Object.freeze({
+		text,
+		tokens,
+		scopes: Object.freeze(blocks.scopes),
+		closes: blocks.closes,
+		firstTokenPositions,
+		statementPositions: new Map()
+	});
 });
 
 /** Parses bounded executable Lua scopes; quoted/comment decoys never supply a body. */

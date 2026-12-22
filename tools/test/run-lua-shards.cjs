@@ -8,8 +8,8 @@
  * writes which files are red for verify-change.
  *
  * USAGE:
- *     node tools/test/run-lua-shards.cjs --driver=macos --files=<list>
- *     node tools/test/run-lua-shards.cjs --driver=linux --all
+ *     node run-lua-shards.cjs --driver=macos --files=<list>
+ *     node run-lua-shards.cjs --driver=linux --all
  *
  * The list holds one path relative to the driver per line. --all runs every
  * tracked test file. --report=<json> receives { shards: [{ files, red }] }, or
@@ -25,13 +25,12 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { rel } = require('#paths');
 const { gitPaths } = require('../lib/git-paths.cjs');
-const { isRunnableTest } = require('./lib/change-features.cjs');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { APP_ROOT, isRunnableTest } = require('./lib/change-features.cjs');
 const { hostJobs } = require('./lib/job-slots.cjs');
 const { TIMING_PREFIX, runLuaShards } = require('./lib/lua-shards.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = ['macos', 'linux'];
 
 /** Parses the command line. */
@@ -59,7 +58,7 @@ function selectedFiles(options, prefix) {
 			.split(/\r?\n/)
 			.map((line) => line.trim())
 			.filter(Boolean);
-	return gitPaths(ROOT, ['ls-files', '-z', '--', prefix])
+	return gitPaths(REPO_ROOT, ['ls-files', '-z', '--', prefix])
 		.filter((file) => isRunnableTest(file, options.driver))
 		.map((file) => file.slice(prefix.length))
 		.sort();
@@ -67,13 +66,13 @@ function selectedFiles(options, prefix) {
 
 async function main(argv) {
 	const options = parseArguments(argv);
-	const prefix = `${rel('ergoptia')}/${options.driver}/`;
+	const prefix = `${APP_ROOT}/${options.driver}/`;
 	const files = selectedFiles(options, prefix);
 	const started = Date.now();
 	let done = 0;
 	const outcome = await runLuaShards({
 		driver: options.driver,
-		driverRoot: path.join(ROOT, prefix),
+		driverRoot: path.join(REPO_ROOT, prefix),
 		files,
 		jobs: options.jobs,
 		onShard(shard) {

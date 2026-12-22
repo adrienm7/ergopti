@@ -156,8 +156,7 @@ function readKey(lines, marker, keyIndent, what) {
  * prove its own check can fail.
  * @param {string} source Workflow YAML.
  * @param {string} rel The path to report.
- * @returns {Array<{id: string, file: string, line: number, body: string}>} Frozen:
- *   the mutation controls slice the same unchanged workflows hundreds of times.
+ * @returns {Array<{id: string, file: string, line: number, body: string}>} Frozen, one per text.
  */
 function jobsOfText(source, rel) {
 	return slicedJobs(`${rel}\n${source}`);
@@ -168,7 +167,6 @@ const slicedJobs = memoizeBySource((key) => {
 	return deepFreeze(sliceJobs(key.slice(at + 1), key.slice(0, at)));
 });
 
-/** Slices one workflow text into its jobs; see jobsOfText(). */
 function sliceJobs(source, rel) {
 	const lines = source.split('\n');
 	const jobsAt = lines.findIndex((line) => /^jobs:\s*$/.test(line));
@@ -284,7 +282,6 @@ function steps(body) {
 
 const slicedSteps = memoizeBySource((body) => deepFreeze(sliceSteps(body)));
 
-/** Slices one job body into its steps; see steps(). */
 function sliceSteps(body) {
 	const lines = body.split('\n');
 	const at = lines.findIndex((line) => /^ {4}steps:\s*$/.test(line));

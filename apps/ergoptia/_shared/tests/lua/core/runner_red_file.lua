@@ -4,8 +4,8 @@
 --- MODULE: Lua Runner Red-Module Receipt
 --- DESCRIPTION:
 --- Writes how many test modules a run loaded and which of them are red, for a
---- caller that re-runs the red ones alone. The Lua shard runner of
---- tools/test/ passes its path with --red-file=.
+--- caller that re-runs the red ones alone. The Lua shard runner
+--- (run-lua-shards.cjs) passes its path with --red-file=.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The receipt ends with a "complete" line. A run that died, or whose verdict

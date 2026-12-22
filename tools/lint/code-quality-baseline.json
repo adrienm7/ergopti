@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4219,
-		"total": 18709,
-		"complex_function": 3195,
-		"long_function": 5074,
-		"dead_export": 914,
-		"duplicate_block": 3434,
-		"long_file": 5839,
+		"total": 18694,
+		"complex_function": 3191,
+		"long_function": 5071,
+		"dead_export": 912,
+		"duplicate_block": 3430,
+		"long_file": 5837,
 		"import_cycle": 253
 	},
 	"files": {
@@ -13253,7 +13253,7 @@
 			"long_function": 1
 		},
 		"tools/bench/ai-keystroke/suite.cjs": {
-			"dead_export": 3,
+			"dead_export": 2,
 			"long_function": 1
 		},
 		"tools/bench/linux-input-dispatch.lua": {
@@ -13552,7 +13552,7 @@
 			"complex_function": 10,
 			"dead_export": 1,
 			"long_file": 12,
-			"long_function": 2
+			"long_function": 1
 		},
 		"tools/codegen/codegen-linux-menu-icons.cjs": {
 			"dead_export": 1
@@ -13861,8 +13861,7 @@
 			"long_function": 1
 		},
 		"tools/lib/linux-menu-parts.cjs": {
-			"complex_function": 5,
-			"duplicate_block": 1,
+			"complex_function": 4,
 			"long_file": 2,
 			"long_function": 2
 		},
@@ -13884,7 +13883,6 @@
 		},
 		"tools/lib/menu-native-download-binding.cjs": {
 			"complex_function": 3,
-			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"tools/lib/menu-native-layout-binding.cjs": {
@@ -13893,15 +13891,15 @@
 			"long_function": 1
 		},
 		"tools/lib/menu-native-llm-parent-binding.cjs": {
-			"complex_function": 22,
+			"complex_function": 21,
 			"dead_export": 1,
-			"duplicate_block": 5,
+			"duplicate_block": 4,
 			"long_file": 26,
-			"long_function": 14
+			"long_function": 13
 		},
 		"tools/lib/menu-native-personal-info-binding.cjs": {
-			"complex_function": 4,
-			"duplicate_block": 2,
+			"complex_function": 3,
+			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -15083,7 +15081,7 @@
 		},
 		"tools/test/test-linux-field-report-contract.cjs": {
 			"duplicate_block": 4,
-			"long_file": 3,
+			"long_file": 2,
 			"long_function": 3
 		},
 		"tools/test/test-linux-flatpak-preflight.cjs": {
@@ -15809,11 +15807,11 @@
 			"long_function": 1
 		},
 		"tools/test/verify-change.cjs": {
-			"complex_function": 5,
-			"dead_export": 5,
+			"complex_function": 4,
+			"dead_export": 4,
 			"import_cycle": 1,
-			"long_file": 20,
-			"long_function": 5
+			"long_file": 19,
+			"long_function": 4
 		}
 	}
 }

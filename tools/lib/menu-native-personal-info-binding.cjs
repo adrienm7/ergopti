@@ -3,7 +3,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { memoizeBySource, scriptTokens } = require('./script-source.cjs');
+const { luaBlocks, memoizeBySource, scriptTokens } = require('./script-source.cjs');
 
 const SHARED_PATH = path.resolve(
 	__dirname,
@@ -323,44 +323,16 @@ function lex(source, base = 0) {
 }
 const scopeSource = memoizeBySource((source) => {
 	const tokens = scriptTokens(source, '.lua'),
-		stack = [],
-		scopes = [],
-		closes = new Map(),
+		blocks = luaBlocks(tokens);
+	if (!blocks) return null;
+	const { scopes, functions: depth, closes } = blocks,
 		fields = [],
-		tables = [],
-		depth = [];
-	let awaitingDo = 0,
-		functionDepth = 0;
-	for (let at = 0; at < tokens.length; at++) {
-		scopes[at] = stack.length;
-		depth[at] = functionDepth;
-		fields[at] = tables.at(-1)?.functionDepth === functionDepth;
-		const token = tokens[at];
-		if (token.kind === 'symbol' && token.value === '{') tables.push({ functionDepth });
+		tables = [];
+	tokens.forEach((token, at) => {
+		fields[at] = tables.at(-1) === depth[at];
+		if (token.kind === 'symbol' && token.value === '{') tables.push(depth[at]);
 		if (token.kind === 'symbol' && token.value === '}') tables.pop();
-		const afterLabel =
-			tokens[at - 1]?.value === ':' &&
-			tokens[at - 2]?.value === ':' &&
-			tokens[at - 3]?.kind === 'identifier' &&
-			tokens[at - 4]?.value === ':' &&
-			tokens[at - 5]?.value === ':';
-		if (token.kind !== 'identifier' || (['.', ':'].includes(tokens[at - 1]?.value) && !afterLabel))
-			continue;
-		if (['function', 'if', 'for', 'while', 'repeat'].includes(token.value)) {
-			stack.push({ word: token.value, at });
-			if (['for', 'while'].includes(token.value)) awaitingDo++;
-			if (token.value === 'function') functionDepth++;
-		} else if (token.value === 'do') {
-			if (awaitingDo) awaitingDo--;
-			else stack.push({ word: 'do', at });
-		} else if (token.value === 'end' || token.value === 'until') {
-			const block = stack.pop();
-			if (!block || (token.value === 'until') !== (block.word === 'repeat')) return null;
-			if (block.word === 'function') functionDepth--;
-			closes.set(block.at, at);
-		}
-	}
-	if (stack.length) return null;
+	});
 	return { source, tokens, scopes, closes, fields, depth, starts: valuePositions(tokens) };
 });
 /** Where each token value occurs, so a search starts only at real candidates. */

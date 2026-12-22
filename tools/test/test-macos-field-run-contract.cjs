@@ -37,7 +37,7 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawn, spawnSync } = require('node:child_process');
-const { concurrentChecks } = require('./lib/concurrent-checks.cjs');
+const { runChecks } = require('./lib/concurrent-checks.cjs');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 
@@ -96,8 +96,6 @@ if (process.platform === 'win32') {
 
 const spec = JSON.parse(fs.readFileSync(path.join(ROOT, SPEC_PATH), 'utf8'));
 const collector = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
-// Each scenario owns its fixture and mostly waits: they run side by side.
-const { check, settled } = concurrentChecks();
 
 /** Reads a dotted key of the declaration, as plutil -extract does. */
 function specValue(keyPath, document = spec) {
@@ -450,9 +448,10 @@ function reportFolder(paths) {
 	return path.join(reports, folders[0]);
 }
 
-(async () => {
-	let checks;
-	try {
+// Each scenario owns its fixture and mostly waits: they run side by side.
+runChecks(
+	'macOS field run contract',
+	async (check) => {
 		check('declares a step for every Debug field check and the person verdicts', () => {
 			const source = fs.readFileSync(path.join(ROOT, CHECKS_PATH), 'utf8');
 			const table = source.match(/M\.checks = \{([^}]*)\}/);
@@ -1559,14 +1558,6 @@ function reportFolder(paths) {
 				driver.child.kill();
 			}
 		});
-		checks = await settled();
-	} finally {
-		// A check that threw at once must not remove the fixtures of running ones.
-		await settled().catch(() => {});
-		fs.rmSync(scratch, { recursive: true, force: true });
-	}
-	console.log(`[OK] macOS field run contract (${checks} checks).`);
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
-});
+	},
+	() => fs.rmSync(scratch, { recursive: true, force: true })
+);

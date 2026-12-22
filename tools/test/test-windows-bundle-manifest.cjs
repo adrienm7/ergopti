@@ -41,6 +41,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { scriptTokens } = require('../lib/script-source.cjs');
+const { indexArcs, quotedPaths } = require('./lib/bundle-paths.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/codegen-repo-paths.cjs');
@@ -532,6 +533,7 @@ const universe = new Map(
 		.map((rel) => [arcnameOf(rel), rel])
 );
 const universeArcs = [...universe.keys()];
+const universeIndex = indexArcs(universeArcs);
 
 // =================================================
 // =================================================
@@ -818,25 +820,10 @@ function pageReferences(shipped) {
 	return refs;
 }
 
-const WHOLE_PATH = new RegExp(`^${PATH_TOKEN.source}$`);
-const dataPathsOf = new Map();
-/**
- * The path values one data file quotes, read once: every audited selection
- * asks for the same files.
- * @param {string} arc - Bundle path of a JSON or TOML file.
- * @returns {string[]} Path values, with forward slashes.
- */
-function dataPaths(arc) {
-	if (!dataPathsOf.has(arc)) {
-		const paths = [];
-		for (const quoted of read(universe.get(arc)).matchAll(/"((?:[^"\\\n]|\\.)*)"|'([^'\n]*)'/g)) {
-			const m = WHOLE_PATH.exec((quoted[1] !== undefined ? quoted[1] : quoted[2]).trim());
-			if (m) paths.push(m[2].replace(/\\/g, '/'));
-		}
-		dataPathsOf.set(arc, paths);
-	}
-	return dataPathsOf.get(arc);
-}
+// One read per data file: every audited selection asks for the same ones.
+const dataPaths = quotedPaths(new RegExp(`^${PATH_TOKEN.source}$`), (arc) =>
+	read(universe.get(arc))
+);
 
 /**
  * String values of shipped JSON and TOML data that are a file path, resolved
@@ -915,32 +902,6 @@ for (const [raw, expected, nonPath] of [
 		assert.equal(pattern.dynamic, true, 'real root-anchored dynamic path coverage remains active');
 }
 
-let arcsByName = null;
-/**
- * The bundle paths that are a token or end with it as whole segments.
- * @param {string} token - Normalised path or file name.
- * @returns {string[]} Bundle paths, in universe order.
- */
-function arcsNamed(token) {
-	arcsByName ??= Map.groupBy(universeArcs, (arc) => path.posix.basename(arc));
-	return (arcsByName.get(path.posix.basename(token)) || []).filter(
-		(arc) => arc === token || arc.endsWith(`/${token}`)
-	);
-}
-
-let folders = null;
-/** Every folder of the universe, once, in universe order. */
-function universeFolders() {
-	folders ??= [
-		...new Set(
-			universeArcs
-				.map((arc) => arc.split('/'))
-				.flatMap((segs) => segs.slice(0, -1).map((_, k) => segs.slice(0, k + 1).join('/')))
-		)
-	];
-	return folders;
-}
-
 /**
  * Runs every check against one selection.
  * @param {Set<string>} shipped - Bundle paths of the selection.
@@ -965,7 +926,7 @@ function audit(shipped, refs) {
 		// still names the file.
 		const token = normalise(lit.token.replace(/^(?:\.{1,2}\/)+/, ''));
 		if (!token) continue;
-		const matches = arcsNamed(token);
+		const matches = universeIndex.named(token);
 		if (matches.length === 0) continue;
 		const runtime = matches.filter((arc) => !neverRuntime(arc));
 		if (runtime.length === 0) {
@@ -995,7 +956,7 @@ function audit(shipped, refs) {
 			else if (!pattern.dynamic) problems.push(`${where}, a ${neverRuntime(arc)} file`);
 		}
 		if (files.length > 0) continue;
-		const dirs = new Set(universeFolders().filter((dir) => re.test(dir)));
+		const dirs = new Set(universeIndex.folders().filter((dir) => re.test(dir)));
 		// Defining a directory root global reads nothing; the chains built on it
 		// do (_DriverDir has none).
 		if (chain.definesRoot) continue;
@@ -1078,8 +1039,6 @@ if (selection && refs) {
 			);
 		universe.set(arcnameOf(f.source), f.source);
 		universeArcs.push(arcnameOf(f.source));
-		arcsByName = null;
-		folders = null;
 	}
 	const shipped = new Set(selection.files.map((f) => f.arcname));
 	for (const f of selection.files) {

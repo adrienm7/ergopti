@@ -36,10 +36,10 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawn, spawnSync } = require('node:child_process');
-const { concurrentChecks } = require('./lib/concurrent-checks.cjs');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
+const { runChecks } = require('./lib/concurrent-checks.cjs');
 
 // Before any module-level probe: the analyser description below spawns python3,
 // which on Windows is the Store alias and would throw before this skip.
@@ -98,8 +98,6 @@ const LOG_FILES = {
 	bootstrap: appDir('bootstrap_log'),
 	crashes: appDir('crash_reports_dir')
 };
-// Each scenario owns its fixture and mostly waits: they run side by side.
-const { check, settled } = concurrentChecks();
 
 const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-linux-field-')));
 
@@ -301,9 +299,10 @@ function read(folder, name) {
 	return fs.readFileSync(reportFile(folder, name), 'utf8');
 }
 
-(async () => {
-	let checks;
-	try {
+// Each scenario owns its fixture and mostly waits: they run side by side.
+runChecks(
+	'Linux field report collector',
+	async (check) => {
 		check('the field report names come from the shared identifiers', () => {
 			assert.deepEqual(Object.keys(names).sort(), [
 				'base_config_key',
@@ -689,14 +688,6 @@ function read(folder, name) {
 			assert.match(result.stdout, /Saved locally in .*: nothing was committed or pushed\./);
 			assert.match(result.stdout, /Attach that folder .* to an issue/);
 		});
-		checks = await settled();
-	} finally {
-		// A check that threw at once must not remove the fixtures of running ones.
-		await settled().catch(() => {});
-		fs.rmSync(scratch, { recursive: true, force: true });
-	}
-	console.log(`[OK] Linux field report collector (${checks} checks).`);
-})().catch((error) => {
-	console.error(error);
-	process.exitCode = 1;
-});
+	},
+	() => fs.rmSync(scratch, { recursive: true, force: true })
+);

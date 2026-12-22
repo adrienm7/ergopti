@@ -451,6 +451,25 @@ touching the pushed files, the hook rebases the clean current branch and
 pushes it itself (the nested hook reuses the verdict), then stops the stale
 push with exit 1: read its last line before treating that as a failure.
 
+### project-gate-speed-mechanisms
+
+Measured 2026-12-22 on four cores: all JS checks took 33.5 minutes in three
+fixed shares and the macOS Lua suite 22.5 minutes in one process. What made
+the difference, in order: removing repeated work inside a few checks (14 of 869
+held half the time), one longest-first queue over the cores, Lua shards, and
+never running again what passed on the same commit. Before adding a check or
+when one grows: profile it (`node --cpu-prof`), look for one text scanned,
+parsed or formatted again per item, and share it with `memoizeBySource`
+(`tools/lib/script-source.cjs`, frozen results) or, for a pure computation that
+several processes repeat, `derived` (`tools/lib/derived-cache.cjs`, keyed on
+its data and code). A shell script that starts a process per file is slow for
+users too: `install.sh`, `ownership.sh` and `uninstall.sh` hash in batches. Deal
+a check of many independent cases over the queue with `openShare`
+(`lib/check-shares.cjs`), and run cases that mostly wait side by side with
+`runChecks` (`lib/concurrent-checks.cjs`). A test fixture that saves
+`package.loaded` entries must restore the absent ones too
+(`helpers.keep_loaded`): in shards no earlier file may have loaded them.
+
 ### project-macos-lane-runner-budget
 
 Hosted macOS jobs share five concurrent runners across the account; a sixth

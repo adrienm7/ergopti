@@ -55,6 +55,7 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
+const { openShare } = require('./lib/check-shares.cjs');
 const { isLocalWindowsHost, reportNotExecuted } = require('./lib/host-capabilities.cjs');
 // The application's XDG folder, which install.sh seeds under the config root.
 const APP_FOLDER = require('../lib/products.cjs').name('app', 'folder');
@@ -70,34 +71,8 @@ if (isLocalWindowsHost()) {
 }
 
 const ROOT = path.resolve(__dirname, '..', '..');
-
-// --part=k/n runs one of n interleaved shares of the cases: each case installs
-// a whole tree, so the suite's workers take the shares side by side. Without
-// it every case runs.
-const PART = /^--part=([1-9])\/([1-9])$/.exec(process.argv[2] || '--part=1/1');
-assert(PART && Number(PART[1]) <= Number(PART[2]), `unknown argument ${process.argv[2]}`);
-const [share, shares] = [Number(PART[1]), Number(PART[2])];
-let cases = 0;
-let executed = 0;
-
-/** Runs one case when it belongs to this share. */
-function sandboxCase(body) {
-	if (cases++ % shares !== share - 1) return;
-	executed++;
-	body();
-}
-
-/** A share proves nothing unless the inventory runs the others too. */
-function requireEveryShare() {
-	const inventory = require('./lib/js-feature-inventory.cjs').loadInventory(ROOT).checks;
-	const registered = inventory
-		.filter((check) => check.args[0] === repoPaths.rel('tools.test', path.basename(__filename)))
-		.map((check) => check.args.slice(1).join(' '))
-		.sort();
-	const expected = Array.from({ length: shares }, (_, index) => `--part=${index + 1}/${shares}`);
-	assert.deepEqual(registered, expected, 'the inventory runs every share exactly once');
-}
-if (shares > 1) requireEveryShare();
+// Each case installs a whole tree, so the suite's workers share them.
+const { run: sandboxCase, conclude } = openShare(__filename, process.argv[2]);
 const INSTALLER = path.join(ROOT, 'apps', 'ergoptia', 'linux', 'install.sh');
 
 function bashPath(value) {
@@ -378,91 +353,90 @@ function verifyOwnership(run, contents, prefix = path.join(run.home, '.local'), 
 
 // A durable launcher must use the same physical prefix as removal, independent
 // of where installation and the later desktop or terminal launch happen.
-if (process.platform === 'linux')
+const PREFIX_CASES = [
+	{ prefix: 'staging/../relative Applications' },
+	{ prefix: 'alias\\with spaces', alias: true },
+	{ prefix: 'prefix with trailing newline\n', noService: true }
+];
+for (const candidate of process.platform === 'linux' ? PREFIX_CASES : [])
 	sandboxCase(() => {
-		for (const candidate of [
-			{ prefix: 'staging/../relative Applications' },
-			{ prefix: 'alias\\with spaces', alias: true },
-			{ prefix: 'prefix with trailing newline\n', noService: true }
-		]) {
-			const run = runInstaller({
-				desktopProvided: true,
-				prefixArgument: candidate.prefix,
-				fromHome: true,
-				noService: candidate.noService,
-				seed(home) {
-					if (candidate.alias) {
-						const target = path.join(home, 'physical prefix');
-						fs.mkdirSync(target, { mode: 0o700 });
-						fs.symlinkSync(target, path.join(home, candidate.prefix), 'dir');
-					}
-				}
-			});
-			try {
-				assert.equal(run.status, 0, run.output.slice(-1800));
-				const selected = path.join(run.home, candidate.prefix);
-				const prefix = fs.realpathSync(selected);
-				const wrapper = path.join(prefix, 'bin/ergopti-hotstrings');
-				const fullReceipt = verifyOwnership(run, undefined, prefix, !candidate.noService);
-				// c7b743's full-content layer above validates every installed digest.
-				// This layer isolates prefix ownership with a faithful small receipt;
-				// the complete uninstaller's per-file cost is not a prefix invariant.
-				const ownerPaths = new Set([
-					'linux/ergopti_hotstrings.lua',
-					'_shared/core/i18n/data/locales/en.json',
-					'bin/ergopti-hotstrings',
-					'@wrapper',
-					'@unit',
-					'@autostart'
-				]);
-				const receipt = fullReceipt.split('\n').filter((row) => ownerPaths.has(row.split('\t')[1]));
-				fs.writeFileSync(
-					path.join(prefix, 'lib/ergopti/.ergopti-owned-files'),
-					receipt.join('\n') + '\n'
-				);
+		const run = runInstaller({
+			desktopProvided: true,
+			prefixArgument: candidate.prefix,
+			fromHome: true,
+			noService: candidate.noService,
+			seed(home) {
 				if (candidate.alias) {
-					assert.equal(
-						fs.statSync(prefix).mode & 0o777,
-						0o700,
-						'normalization preserves an existing private prefix mode'
-					);
-					fs.unlinkSync(selected);
+					const target = path.join(home, 'physical prefix');
+					fs.mkdirSync(target, { mode: 0o700 });
+					fs.symlinkSync(target, path.join(home, candidate.prefix), 'dir');
 				}
-				const environment = {
-					HOME: bashPath(run.home),
-					XDG_CONFIG_HOME: bashPath(run.configRoot),
-					PATH: `${bashPath(run.stubs)}:/usr/bin:/bin`
-				};
-				const launched = spawnSync(bashExecutable(), [bashPath(wrapper), '--help'], {
+			}
+		});
+		try {
+			assert.equal(run.status, 0, run.output.slice(-1800));
+			const selected = path.join(run.home, candidate.prefix);
+			const prefix = fs.realpathSync(selected);
+			const wrapper = path.join(prefix, 'bin/ergopti-hotstrings');
+			const fullReceipt = verifyOwnership(run, undefined, prefix, !candidate.noService);
+			// c7b743's full-content layer above validates every installed digest.
+			// This layer isolates prefix ownership with a faithful small receipt;
+			// the complete uninstaller's per-file cost is not a prefix invariant.
+			const ownerPaths = new Set([
+				'linux/ergopti_hotstrings.lua',
+				'_shared/core/i18n/data/locales/en.json',
+				'bin/ergopti-hotstrings',
+				'@wrapper',
+				'@unit',
+				'@autostart'
+			]);
+			const receipt = fullReceipt.split('\n').filter((row) => ownerPaths.has(row.split('\t')[1]));
+			fs.writeFileSync(
+				path.join(prefix, 'lib/ergopti/.ergopti-owned-files'),
+				receipt.join('\n') + '\n'
+			);
+			if (candidate.alias) {
+				assert.equal(
+					fs.statSync(prefix).mode & 0o777,
+					0o700,
+					'normalization preserves an existing private prefix mode'
+				);
+				fs.unlinkSync(selected);
+			}
+			const environment = {
+				HOME: bashPath(run.home),
+				XDG_CONFIG_HOME: bashPath(run.configRoot),
+				PATH: `${bashPath(run.stubs)}:/usr/bin:/bin`
+			};
+			const launched = spawnSync(bashExecutable(), [bashPath(wrapper), '--help'], {
+				cwd: run.stubs,
+				env: environment,
+				encoding: 'utf8',
+				timeout: 15000
+			});
+			assert.equal(launched.status, 0, `prefix-launch-from-other-cwd: ${launched.stderr}`);
+			const checked = spawnSync(
+				bashExecutable(),
+				[
+					bashPath(path.join(path.dirname(INSTALLER), 'uninstall.sh')),
+					'--prefix',
+					bashPath(prefix),
+					'--check'
+				],
+				{
 					cwd: run.stubs,
 					env: environment,
 					encoding: 'utf8',
 					timeout: 15000
-				});
-				assert.equal(launched.status, 0, `prefix-launch-from-other-cwd: ${launched.stderr}`);
-				const checked = spawnSync(
-					bashExecutable(),
-					[
-						bashPath(path.join(path.dirname(INSTALLER), 'uninstall.sh')),
-						'--prefix',
-						bashPath(prefix),
-						'--check'
-					],
-					{
-						cwd: run.stubs,
-						env: environment,
-						encoding: 'utf8',
-						timeout: 15000
-					}
-				);
-				assert.equal(
-					checked.status,
-					0,
-					`prefix-uninstall-owner: ${checked.stderr || checked.error?.message || checked.signal}`
-				);
-			} finally {
-				run.cleanup();
-			}
+				}
+			);
+			assert.equal(
+				checked.status,
+				0,
+				`prefix-uninstall-owner: ${checked.stderr || checked.error?.message || checked.signal}`
+			);
+		} finally {
+			run.cleanup();
 		}
 	});
 
@@ -771,6 +745,23 @@ sandboxCase(() => {
 	}
 });
 
+/** Root cause 1: the tap-holds run in the daemon; nothing kanata is installed. */
+function requireNoKanata(run) {
+	if (fs.existsSync(path.join(run.home, '.config', 'systemd', 'user', 'kanata.service'))) {
+		errors.push('install.sh still writes a kanata.service although the daemon runs the tap-holds');
+	}
+	if (fs.existsSync(path.join(run.home, '.config', 'kanata'))) {
+		errors.push(
+			'install.sh still writes a kanata configuration although the daemon runs the tap-holds'
+		);
+	}
+	if (run.calls.some((call) => call.startsWith('curl') || /kanata/.test(call))) {
+		errors.push(
+			`install.sh still downloads or manages kanata: ${run.calls.filter((c) => c.startsWith('curl') || /kanata/.test(c)).join(' | ')}`
+		);
+	}
+}
+
 // ── A first install, with no remapper to fetch ─────────────────────────────
 sandboxCase(() => {
 	const run = runInstaller({ desktopProvided: false });
@@ -822,22 +813,7 @@ sandboxCase(() => {
 		if (!fs.existsSync(extension)) {
 			errors.push('a checkout install does not ship the Ergopti extension of the layout registry');
 		}
-		// Root cause 1: the tap-holds run in the daemon; nothing kanata is installed.
-		if (fs.existsSync(path.join(run.home, '.config', 'systemd', 'user', 'kanata.service'))) {
-			errors.push(
-				'install.sh still writes a kanata.service although the daemon runs the tap-holds'
-			);
-		}
-		if (fs.existsSync(path.join(run.home, '.config', 'kanata'))) {
-			errors.push(
-				'install.sh still writes a kanata configuration although the daemon runs the tap-holds'
-			);
-		}
-		if (run.calls.some((call) => call.startsWith('curl') || /kanata/.test(call))) {
-			errors.push(
-				`install.sh still downloads or manages kanata: ${run.calls.filter((c) => c.startsWith('curl') || /kanata/.test(c)).join(' | ')}`
-			);
-		}
+		requireNoKanata(run);
 		// Root cause 2: both desktop backends were requested and re-probed.
 		for (const pkg of ['libayatana-appindicator3-1', 'gir1.2-webkit2-4.1']) {
 			if (
@@ -1611,13 +1587,13 @@ for (const kind of ['owned', 'modified', 'owned-disabled'])
 		}
 	});
 
-assert(executed > 0, 'a share without a case proves nothing');
+const executed = conclude();
 if (errors.length > 0) {
 	console.error('\x1b[31m[FAIL] install.sh does not leave a working first install:\x1b[0m');
 	for (const error of errors) console.error(`  - ${error}`);
 	process.exit(1);
 }
 console.log(
-	`\x1b[32m[OK] ${executed} of ${cases} case(s): ` +
+	`\x1b[32m[OK] ${executed}: ` +
 		'install.sh finishes with no remapper to fetch, installs the tray and window backends, and survives a missing optional package.\x1b[0m'
 );

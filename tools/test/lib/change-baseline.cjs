@@ -58,6 +58,134 @@ function inDriver(driver, files) {
 }
 
 /**
+ * The base checkout of a change, created on first use.
+ * @param {string} repoRoot Checkout of the change.
+ * @param {string} baseRef Base commit of the change.
+ * @param {Record<string, string>} repoIds The change's resolved path ids.
+ * @returns {{root: () => string|null, place: (file: string) => string, dispose: () => void}}
+ *   root() is null when the base cannot be checked out, which proves nothing;
+ *   place() is where a file of the change sits in the base.
+ */
+function baseCheckout(repoRoot, baseRef, repoIds) {
+	let base = null;
+	let baseIds = null;
+	let unavailable = false;
+	const root = () => {
+		if (base === null && !unavailable) {
+			console.log(
+				`verify-change: checking ${baseRef} out to re-run the red results on the base...`
+			);
+			try {
+				base = Verdict.createBaseWorktree(repoRoot, baseRef);
+			} catch (error) {
+				unavailable = true;
+				console.error(
+					`verify-change: the base cannot be checked out (${error.message}); its reds block.`
+				);
+			}
+		}
+		return base && base.root;
+	};
+	return {
+		root,
+		place(file) {
+			baseIds ??= resolveIds(
+				JSON.parse(fs.readFileSync(path.join(base.root, MANIFEST_REL), 'utf8'))
+			);
+			return path.join(base.root, basePath(file, repoIds, baseIds));
+		},
+		dispose() {
+			if (base !== null) base.dispose();
+			base = null;
+		}
+	};
+}
+
+/**
+ * Runs JS checks on the base.
+ * @param {string} baseRoot Base checkout.
+ * @param {string[]} ids Check ids.
+ * @returns {{failed: string[], unknown: string[]}} A check the base lacks is unknown there.
+ */
+function runBaseChecks(baseRoot, ids) {
+	const inBase = (...parts) => path.join(baseRoot, ...repoRel('tools.test', ...parts).split('/'));
+	const { loadInventory } = require(inBase('lib', 'js-feature-inventory.cjs'));
+	const inventory = new Set(loadInventory(baseRoot).checks.map((check) => check.id));
+	const present = ids.filter((id) => inventory.has(id));
+	const unknown = ids.filter((id) => !inventory.has(id));
+	if (present.length === 0) return { failed: [], unknown };
+	const journal = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-change-base-js-'));
+	spawnSync(process.execPath, [inBase('run-js-suite.cjs'), `--checks=${present.join(',')}`], {
+		cwd: baseRoot,
+		stdio: 'inherit',
+		env: { ...isolatedGitEnv(), RUNNER_TEMP: journal }
+	});
+	return { failed: Verdict.redChecksFromJournals(journal), unknown };
+}
+
+/**
+ * Runs lists of test files of a Lua suite on the base, each list in its own
+ * runner process.
+ * @param {object} checkout baseCheckout(), checked out.
+ * @param {string} driver macos or linux.
+ * @param {string[][]} lists Repo-relative test files of the change.
+ * @returns {Promise<{red: string[], unknown: boolean}[]>} One result per list;
+ *   one the base cannot run whole is unknown there.
+ */
+async function runBaseLuaLists(checkout, driver, lists) {
+	const unknown = { red: [], unknown: true };
+	const app = checkout.place(Features.APP_ROOT);
+	const selects = fs.existsSync(
+		path.join(app, '_shared', 'tests', 'lua', 'core', 'runner_files.lua')
+	);
+	const runnable = lists.map(
+		(files) => selects && files.every((file) => fs.existsSync(checkout.place(file)))
+	);
+	if (!runnable.includes(true)) return lists.map(() => unknown);
+	const outcome = await runLuaShards({
+		driver,
+		driverRoot: path.join(app, driver),
+		lists: lists.filter((_, index) => runnable[index]).map((files) => inDriver(driver, files)),
+		jobs: hostJobs(),
+		receipt: false
+	});
+	if (outcome.skipped) return lists.map(() => unknown);
+	const ran = [...outcome.shards];
+	return lists.map((files, index) => {
+		if (!runnable[index]) return unknown;
+		const shard = ran.shift();
+		if (shard.status === null) return unknown;
+		const named = redModulesOfLog(shard.output);
+		const red = files.filter((_, at) => named.has(moduleOf(shard.files[at])));
+		// A lone file's exit status is its verdict even when no line names it.
+		return { red: files.length === 1 && shard.status !== 0 ? [...files] : red, unknown: false };
+	});
+}
+
+/**
+ * Whether the base can run a whole gate of the change.
+ * @param {object} checkout baseCheckout(), checked out.
+ * @param {string|undefined} script The npm script the gate runs.
+ * @param {object} info Its selection.
+ * @returns {boolean}
+ */
+function baseHasGate(checkout, script, info) {
+	const baseRoot = checkout.root();
+	if (script) {
+		const manifest = JSON.parse(fs.readFileSync(path.join(baseRoot, 'package.json'), 'utf8'));
+		if (!manifest.scripts?.[script]) return false;
+	}
+	if (!Array.isArray(info.files)) return true;
+	// A listed AutoHotkey suite needs the files and a runner that takes a list.
+	const framework = checkout.place(`${Features.APP_ROOT}/windows/tests/test_framework.ahk`);
+	return (
+		info.files.every((file) => fs.existsSync(checkout.place(file))) &&
+		fs.existsSync(framework) &&
+		fs.readFileSync(framework, 'utf8').includes('_AHK_FILES_LIST')
+	);
+}
+
+/**
  * The runners of a base commit.
  * @param {object} options
  * @param {string} options.root Checkout of the change.
@@ -70,46 +198,12 @@ function inDriver(driver, files) {
  *   Runs a whole gate in a checkout.
  * @returns {{js: Function, lua: Function, gate: Function, dispose: () => void}}
  */
-function baselineContext({
-	root: repoRoot,
-	baseRef,
-	ids: repoIds,
-	driverOfGate,
-	npmScriptOf,
-	runGateIn
-}) {
-	let base = null;
-	let baseIds = null;
-	// A base that cannot be checked out proves nothing: every red then blocks.
-	let unavailable = null;
-	const root = () => {
-		if (unavailable) throw unavailable;
-		if (base === null) {
-			console.log(
-				`verify-change: checking ${baseRef} out to re-run the red results on the base...`
-			);
-			try {
-				base = Verdict.createBaseWorktree(repoRoot, baseRef);
-			} catch (error) {
-				unavailable = error;
-				console.error(
-					`verify-change: the base cannot be checked out (${error.message}); its reds block.`
-				);
-				throw error;
-			}
-		}
-		return base.root;
-	};
-	/** A file of the change at its place in the base. */
-	const inBase = (baseRoot, file) => {
-		if (baseIds === null)
-			baseIds = resolveIds(JSON.parse(fs.readFileSync(path.join(baseRoot, MANIFEST_REL), 'utf8')));
-		return path.join(baseRoot, basePath(file, repoIds, baseIds));
-	};
+function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptOf, runGateIn }) {
+	const checkout = baseCheckout(root, baseRef, repoIds);
 	// What is already known of this base commit is not run there again.
 	let results = null;
-	const known = () => (results ??= Evidence.openBaseResults({ root: repoRoot, base: baseRef }));
-	/** Records which units were red on the base, and returns them all by name. */
+	const known = () => (results ??= Evidence.openBaseResults({ root, base: baseRef }));
+	/** Keeps which of the units that ran were red. */
 	const remember = (gate, ran, red) => {
 		if (ran.length > 0)
 			known().record(
@@ -117,122 +211,14 @@ function baselineContext({
 				Object.fromEntries(ran.map((unit) => [unit, red.includes(unit) ? 'red' : 'green']))
 			);
 	};
-	const runners = {
-		/** Runs JS checks on the base; a check the base lacks is unknown there. */
-		js(ids) {
-			let baseRoot;
-			try {
-				baseRoot = root();
-			} catch {
-				return { failed: [], unknown: ids };
-			}
-			const { loadInventory } = require(
-				path.join(baseRoot, ...repoRel('tools.test', 'lib', 'js-feature-inventory.cjs').split('/'))
-			);
-			const inventory = new Set(loadInventory(baseRoot).checks.map((check) => check.id));
-			const present = ids.filter((id) => inventory.has(id));
-			const unknown = ids.filter((id) => !inventory.has(id));
-			if (present.length === 0) return { failed: [], unknown };
-			const journal = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-change-base-js-'));
-			spawnSync(
-				process.execPath,
-				[
-					path.join(baseRoot, ...repoRel('tools.test', 'run-js-suite.cjs').split('/')),
-					`--checks=${present.join(',')}`
-				],
-				{
-					cwd: baseRoot,
-					stdio: 'inherit',
-					env: { ...isolatedGitEnv(), RUNNER_TEMP: journal }
-				}
-			);
-			return { failed: Verdict.redChecksFromJournals(journal), unknown };
-		},
-		/**
-		 * Runs lists of test files of a Lua gate on the base, each list in its own
-		 * runner process. A list the base cannot run whole is unknown there.
-		 * @param {string} gate Lua gate name.
-		 * @param {string[][]} lists Repo-relative test files of the change.
-		 * @returns {Promise<{red: string[], unknown: boolean}[]>} One result per list.
-		 */
-		async lua(gate, lists) {
-			const unknown = { red: [], unknown: true };
-			let baseRoot;
-			try {
-				baseRoot = root();
-			} catch {
-				return lists.map(() => unknown);
-			}
-			const app = inBase(baseRoot, Features.APP_ROOT);
-			const runnable =
-				fs.existsSync(path.join(app, '_shared', 'tests', 'lua', 'core', 'runner_files.lua')) &&
-				lists.map((files) => files.every((file) => fs.existsSync(inBase(baseRoot, file))));
-			if (!runnable || !runnable.includes(true)) return lists.map(() => unknown);
-			const driver = driverOfGate[gate];
-			const outcome = await runLuaShards({
-				driver,
-				driverRoot: path.join(app, driver),
-				lists: lists.filter((_, index) => runnable[index]).map((files) => inDriver(driver, files)),
-				jobs: hostJobs(),
-				receipt: false
-			});
-			if (outcome.skipped) return lists.map(() => unknown);
-			const ran = [...outcome.shards];
-			return lists.map((files, index) => {
-				if (!runnable[index]) return unknown;
-				const shard = ran.shift();
-				if (shard.status === null) return unknown;
-				const named = redModulesOfLog(shard.output);
-				const red = files.filter((_, at) => named.has(moduleOf(shard.files[at])));
-				// A lone file's exit status is its verdict even when no line names it.
-				return {
-					red: files.length === 1 && shard.status !== 0 ? [...files] : red,
-					unknown: false
-				};
-			});
-		},
-		/** Runs one whole gate on the base; one the base cannot run is unknown there. */
-		gate(gate, info) {
-			const unknown = { failed: [], unknown: [gate] };
-			let baseRoot;
-			try {
-				baseRoot = root();
-			} catch {
-				return unknown;
-			}
-			if (
-				Array.isArray(info.files) &&
-				info.files.some((file) => !fs.existsSync(inBase(baseRoot, file)))
-			)
-				return unknown;
-			const script = npmScriptOf(gate, info);
-			if (script) {
-				const scripts =
-					JSON.parse(fs.readFileSync(path.join(baseRoot, 'package.json'), 'utf8')).scripts || {};
-				if (!scripts[script]) return unknown;
-			}
-			if (Array.isArray(info.files)) {
-				const framework = path.join(
-					inBase(baseRoot, Features.APP_ROOT),
-					'windows',
-					'tests',
-					'test_framework.ahk'
-				);
-				if (
-					!fs.existsSync(framework) ||
-					!fs.readFileSync(framework, 'utf8').includes('_AHK_FILES_LIST')
-				)
-					return unknown;
-			}
-			const outcome = runGateIn(baseRoot, gate, info);
-			if (outcome === null) return unknown;
-			return { failed: outcome === 'red' ? [gate] : [], unknown: [] };
-		}
-	};
 	return {
 		js(ids) {
 			const asked = ids.filter((id) => known().get('js', id) === null);
-			const ran = asked.length > 0 ? runners.js(asked) : { failed: [], unknown: [] };
+			let ran = { failed: [], unknown: [] };
+			if (asked.length > 0)
+				ran = checkout.root()
+					? runBaseChecks(checkout.root(), asked)
+					: { failed: [], unknown: asked };
 			remember(
 				'js',
 				asked.filter((id) => !ran.unknown.includes(id)),
@@ -246,13 +232,15 @@ function baselineContext({
 		async lua(gate, lists) {
 			const unitOf = (files) => files.join('\n');
 			const asked = lists.filter((files) => known().get(gate, unitOf(files)) === null);
-			const ran = asked.length > 0 ? await runners.lua(gate, asked) : [];
+			const ran =
+				asked.length > 0 && checkout.root()
+					? await runBaseLuaLists(checkout, driverOfGate[gate], asked)
+					: asked.map(() => ({ red: [], unknown: true }));
 			// The verdict on a list is about its last file, the one that was red.
-			const redLast = (index) => ran[index].red.includes(asked[index].at(-1));
 			remember(
 				gate,
 				asked.filter((_, index) => !ran[index].unknown).map(unitOf),
-				asked.filter((_, index) => redLast(index)).map(unitOf)
+				asked.filter((files, index) => ran[index].red.includes(files.at(-1))).map(unitOf)
 			);
 			return lists.map((files) => {
 				const outcome = known().get(gate, unitOf(files));
@@ -261,17 +249,17 @@ function baselineContext({
 		},
 		gate(gate, info) {
 			const unit = (info.files || [Evidence.WHOLE]).join('\n');
+			const unknown = { failed: [], unknown: [gate] };
 			if (known().get(gate, unit) === null) {
-				const ran = runners.gate(gate, info);
-				if (ran.unknown.length > 0) return ran;
-				remember(gate, [unit], ran.failed.length > 0 ? [unit] : []);
+				if (!checkout.root() || !baseHasGate(checkout, npmScriptOf(gate, info), info))
+					return unknown;
+				const outcome = runGateIn(checkout.root(), gate, info);
+				if (outcome === null) return unknown;
+				remember(gate, [unit], outcome === 'red' ? [unit] : []);
 			}
 			return { failed: known().get(gate, unit) === 'red' ? [gate] : [], unknown: [] };
 		},
-		dispose() {
-			if (base !== null) base.dispose();
-			base = null;
-		}
+		dispose: checkout.dispose
 	};
 }
 

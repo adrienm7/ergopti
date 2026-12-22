@@ -79,4 +79,29 @@ function concurrentChecks(log = console.log) {
 	};
 }
 
-module.exports = { LIMIT, concurrentChecks };
+/**
+ * Runs a test made of checks, removes its fixtures once every case ended, even
+ * when one threw at once, and reports the outcome as the process's own.
+ * @param {string} title What the test covers.
+ * @param {(check: (name: string, body: () => void|Promise<void>) => void) => Promise<void>} body
+ *   Names the checks.
+ * @param {() => void} cleanup Removes the fixtures.
+ * @returns {Promise<void>}
+ */
+async function runChecks(title, body, cleanup) {
+	const { check, settled } = concurrentChecks();
+	try {
+		try {
+			await body(check);
+			console.log(`[OK] ${title} (${await settled()} checks).`);
+		} finally {
+			await settled().catch(() => {});
+			cleanup();
+		}
+	} catch (error) {
+		console.error(error);
+		process.exitCode = 1;
+	}
+}
+
+module.exports = { LIMIT, concurrentChecks, runChecks };

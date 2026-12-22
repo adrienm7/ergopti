@@ -196,4 +196,56 @@ function scriptTokens(source, extension) {
 	return cachedScan(source, extension).code;
 }
 
-module.exports = { deepFreeze, memoizeBySource, stripComments, scriptTokens };
+// The words that open a Lua block; `do` opens one only outside a loop's head.
+const LUA_OPENERS = new Set(['function', 'if', 'for', 'while', 'repeat']);
+
+/** Whether the token at `at` is a field or method name, so never a block word. */
+function isMemberName(tokens, at) {
+	if (!['.', ':'].includes(tokens[at - 1]?.value)) return false;
+	// A closing Lua label is followed by structural code, not a method name.
+	// Actual Builder.load_top_level ends its native loop after ::continue::.
+	const afterLabel =
+		tokens[at - 1].value === ':' &&
+		tokens[at - 2]?.value === ':' &&
+		tokens[at - 3]?.kind === 'identifier' &&
+		tokens[at - 4]?.value === ':' &&
+		tokens[at - 5]?.value === ':';
+	return !afterLabel;
+}
+
+/**
+ * Nests the block words of Lua tokens.
+ * @param {{kind: string, value: string}[]} tokens Lua code tokens.
+ * @returns {{scopes: number[], functions: number[], closes: Map<number, number>}|null}
+ *   Per token its open blocks and open functions, and the closing token of each
+ *   opening one; null when the blocks do not balance.
+ */
+function luaBlocks(tokens) {
+	const open = [];
+	const [scopes, functions, closes] = [[], [], new Map()];
+	// A loop's head ends with the `do` that belongs to it.
+	let heads = 0;
+	let depth = 0;
+	/** Closes the innermost block; false when `word` cannot close it. */
+	const close = (word, at) => {
+		const block = open.pop();
+		if (!block || (word === 'until') !== (block.word === 'repeat')) return false;
+		if (block.word === 'function') depth--;
+		closes.set(block.at, at);
+		return true;
+	};
+	for (const [at, { kind, value }] of tokens.entries()) {
+		scopes[at] = open.length;
+		functions[at] = depth;
+		if (kind !== 'identifier' || isMemberName(tokens, at)) continue;
+		if (value === 'do' && heads > 0) heads--;
+		else if (value === 'do' || LUA_OPENERS.has(value)) {
+			open.push({ word: value, at });
+			if (value === 'for' || value === 'while') heads++;
+			if (value === 'function') depth++;
+		} else if ((value === 'end' || value === 'until') && !close(value, at)) return null;
+	}
+	return open.length ? null : { scopes, functions, closes };
+}
+
+module.exports = { deepFreeze, luaBlocks, memoizeBySource, stripComments, scriptTokens };

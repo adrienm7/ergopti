@@ -274,7 +274,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-2",
-			"ordinal": 9001,
+			"ordinal": 892,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 2 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=2/4"],
@@ -282,7 +282,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-3",
-			"ordinal": 9002,
+			"ordinal": 893,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 3 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=3/4"],
@@ -290,7 +290,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-4",
-			"ordinal": 9003,
+			"ordinal": 894,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 4 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=4/4"],

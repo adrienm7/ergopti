@@ -27,6 +27,7 @@ const path = require('node:path');
 const Verdict = require('./lib/change-verdict.cjs');
 const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
+const { writeJournal } = require('./lib/journal-fixture.cjs');
 const { APP_ROOT } = require('./lib/change-features.cjs');
 const { judgeRed, judgeLuaRed, classifyGateResult, basePath } = require('./verify-change.cjs');
 
@@ -160,19 +161,7 @@ try {
 
 const journal = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-verdict-journal-'));
 try {
-	fs.mkdirSync(path.join(journal, 'runner'));
-	fs.writeFileSync(
-		path.join(journal, 'runner', 'timings.ndjson'),
-		[
-			{ type: 'start', check_id: 'ok' },
-			{ type: 'result', check_id: 'ok', status: 'PASS' },
-			{ type: 'start', check_id: 'red' },
-			{ type: 'result', check_id: 'red', status: 'FAIL' },
-			{ type: 'start', check_id: 'killed' }
-		]
-			.map((row) => JSON.stringify(row))
-			.join('\n')
-	);
+	writeJournal(path.join(journal, 'runner'));
 	assert.deepEqual(
 		Verdict.redChecksFromJournals(journal).sort(),
 		['killed', 'red'],

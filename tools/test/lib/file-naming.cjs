@@ -134,4 +134,4 @@ function createNameSearch(texts, basenameCounts, before = SEARCHES_BEFORE_INDEX)
 	};
 }
 
-module.exports = { createNameSearch, namesFile };
+module.exports = { createNameSearch };
