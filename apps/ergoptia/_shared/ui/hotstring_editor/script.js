@@ -275,6 +275,20 @@ function openModal(id) {
 }
 
 /**
+ * Gives the focus to a form's first field once its dialog is drawn, unless the
+ * user has moved it since: a field clicked in the meantime would lose it, and
+ * what is being typed there would go on in another field.
+ * @param {() => void} give - Focuses the field.
+ * @param {number} delay - Milliseconds the dialog takes to be drawn.
+ */
+function focusUnlessMoved(give, delay) {
+	const holder = document.activeElement;
+	setTimeout(() => {
+		if (document.activeElement === holder || document.activeElement === document.body) give();
+	}, delay);
+}
+
+/**
  * Hides a dialog, resets its form state, and gives the focus back to the
  * element that opened it when that element is still on the page.
  * @param {string} id - The modal container ID.
@@ -1287,7 +1301,7 @@ function showAddSec() {
 	document.getElementById('sec-desc').value = '';
 	clearSecErrors();
 	openModal('sec-modal');
-	setTimeout(() => idEl.focus(), FOCUS_DELAY_MS);
+	focusUnlessMoved(() => idEl.focus(), FOCUS_DELAY_MS);
 }
 
 function showEditSec(si) {
@@ -1302,7 +1316,7 @@ function showEditSec(si) {
 	document.getElementById('sec-desc').value = s.description || '';
 	clearSecErrors();
 	openModal('sec-modal');
-	setTimeout(() => document.getElementById('sec-desc').focus(), FOCUS_DELAY_MS);
+	focusUnlessMoved(() => document.getElementById('sec-desc').focus(), FOCUS_DELAY_MS);
 }
 
 function saveSec() {
@@ -1507,7 +1521,7 @@ function showAddEntry(si, fromClipboard = true) {
 	EDITOR_STORE.formOpened();
 	openModal('entry-modal');
 	if (fromClipboard) CLIPBOARD_PREFILL.request();
-	setTimeout(() => document.getElementById('e-trig').focus(), FOCUS_DELAY_MS);
+	focusUnlessMoved(() => document.getElementById('e-trig').focus(), FOCUS_DELAY_MS);
 }
 
 function showEditEntry(si, ei, focusField) {
@@ -1526,27 +1540,7 @@ function showEditEntry(si, ei, focusField) {
 	PLACES.visit(si, ei);
 	openModal('entry-modal');
 
-	setTimeout(() => {
-		let el = null;
-		if (focusField === 'out') el = document.getElementById('e-out');
-		else if (focusField === 'trig') el = document.getElementById('e-trig');
-		else if (focusField === 'prio') el = document.getElementById('e-prio');
-		else if (focusField && focusField.indexOf('cb-') === 0)
-			el = document.getElementById(focusField);
-		else el = document.getElementById('e-trig');
-
-		if (el) {
-			el.focus();
-			if (el.isContentEditable && window.getSelection && document.createRange) {
-				const range = document.createRange();
-				range.selectNodeContents(el);
-				range.collapse(false);
-				const sel = window.getSelection();
-				sel.removeAllRanges();
-				sel.addRange(range);
-			}
-		}
-	}, 80);
+	focusUnlessMoved(() => focusEntryField(focusField), FOCUS_DELAY_MS);
 }
 
 function delEntryStop(e, si, ei) {
