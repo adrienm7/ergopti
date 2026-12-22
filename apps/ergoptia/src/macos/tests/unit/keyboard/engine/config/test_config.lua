@@ -634,6 +634,19 @@ helpers.describe("Karabiner init.lua — tap/hold setters preserve per-key timeo
 		helpers.assert_eq(Binding.with("left_shift", shipped, "timeout_ms", 300)[fields.taps[2]], "cut")
 	end)
 
+	helpers.it("a key that dances is told apart from its single tap (tap-dance-query)", function()
+		local Binding = require("keyboard.engine.runtime.key_binding")
+		local fields = require("keyboard.engine.runtime.defaults").tap_dance_fields
+		for _, field in ipairs(fields.all) do
+			helpers.assert_eq(Binding.has_dance({ tap = "none", hold = "none", [field] = "copy" }), true, field)
+			helpers.assert_eq(Binding.has_dance({ tap = "none", hold = "none", [field] = "none" }), false, field)
+		end
+		helpers.assert_eq(Binding.has_dance({ tap = "copy", hold = "shift", timeout_ms = 300 }), false)
+		helpers.assert_eq(Binding.has_dance(nil), false)
+		helpers.assert_true(fn_body(init_source(), "has_tap_dance"):find(".has_dance(_state.tap_hold_config[key_id])", 1, true) ~= nil,
+			"the module asks the binding in force")
+	end)
+
 	helpers.it("the two setters edit the binding through that one owner", function()
 		local src = init_source()
 		for _, name in ipairs({ "set_tap_action", "set_hold_action", "set_tap_timeout", "set_dance_slot" }) do
