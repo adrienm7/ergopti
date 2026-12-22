@@ -13,8 +13,10 @@
 /* ==================================== */
 /* ==================================== */
 
-/* The import dialog's sheet stands in its own layer, above this reset. */
-@layer editor.reset, editor.import;
+/* The import dialog's sheet stands in its own layer, above this reset and the
+   buttons, and the editor's features above both. A rule outside a layer wins
+   over all of them. */
+@layer editor.reset, editor.base, editor.import, editor.features;
 
 @layer editor.reset {
 	:root {
@@ -41,6 +43,55 @@
 		box-sizing: border-box;
 		margin: 0;
 		padding: 0;
+	}
+}
+
+@layer editor.base {
+	.btn {
+		border: none;
+		border-radius: 0.4375rem;
+		cursor: pointer;
+		font-size: 0.75rem;
+		font-weight: 500;
+		padding: 0.3125rem 0.75rem;
+		transition: filter 0.1s;
+	}
+
+	.btn:hover {
+		filter: brightness(0.9);
+	}
+
+	.btn-p {
+		background: var(--theme-accent-fill);
+		color: var(--theme-white);
+	}
+
+	.btn-s {
+		background: var(--tag-bg);
+		color: var(--text);
+	}
+
+	.btn-sm {
+		font-size: 0.71875rem;
+		padding: 0.25rem 0.625rem;
+	}
+
+	.tag {
+		background: var(--tag-bg);
+		border-radius: 0.25rem;
+		color: var(--sub);
+		font-size: 0.625rem;
+		padding: 0.0625rem 0.3125rem;
+	}
+
+	.tag-prio {
+		background: var(--accent, var(--theme-blue));
+		color: var(--theme-white);
+	}
+
+	.tag.on {
+		background: var(--tag-on);
+		color: var(--tag-on-c);
 	}
 }
 
@@ -453,19 +504,6 @@ body {
 	padding: 0 0.3125rem;
 }
 
-.tag {
-	background: var(--tag-bg);
-	border-radius: 0.25rem;
-	color: var(--sub);
-	font-size: 0.625rem;
-	padding: 0.0625rem 0.3125rem;
-}
-
-.tag.on {
-	background: var(--tag-on);
-	color: var(--tag-on-c);
-}
-
 .e-del {
 	align-items: center;
 	background: none;
@@ -582,35 +620,6 @@ body {
 
 .search-clear:hover {
 	color: var(--text);
-}
-
-.btn {
-	border: none;
-	border-radius: 0.4375rem;
-	cursor: pointer;
-	font-size: 0.75rem;
-	font-weight: 500;
-	padding: 0.3125rem 0.75rem;
-	transition: filter 0.1s;
-}
-
-.btn:hover {
-	filter: brightness(0.9);
-}
-
-.btn-p {
-	background: var(--theme-accent-fill);
-	color: var(--theme-white);
-}
-
-.btn-s {
-	background: var(--tag-bg);
-	color: var(--text);
-}
-
-.btn-sm {
-	font-size: 0.71875rem;
-	padding: 0.25rem 0.625rem;
 }
 
 /* ==================================== */
@@ -756,11 +765,6 @@ body {
 }
 
 /* Distinct accent fill so the priority chip reads apart from the boolean flags. */
-.tag-prio {
-	background: var(--accent, var(--theme-blue));
-	color: var(--theme-white);
-}
-
 .cbs {
 	display: grid;
 	gap: 0.5rem 1rem;
@@ -817,6 +821,8 @@ body {
 .modal-foot {
 	align-items: center;
 	display: flex;
+	/* Three ways out of a conflict beside Cancel: they wrap in a narrow window. */
+	flex-wrap: wrap;
 	justify-content: space-between;
 	margin-top: 0.9375rem;
 }
@@ -1654,195 +1660,202 @@ details.tpl-panel.tpl-disabled summary {
 	white-space: pre-wrap;
 }
 
-/* ======= Trigger insight (trigger_insight.js) ======= */
+@layer editor.features {
+	/* ======= Trigger insight (trigger_insight.js) ======= */
 
-/* The verdict says its meaning in words; the colour only repeats it. */
-.trig-verdict {
-	color: var(--sub);
-	font-size: 0.75rem;
-	margin: 0.25rem 0 0;
-	min-height: 1lh;
-}
+	/* The verdict says its meaning in words; the colour only repeats it. */
+	.trig-verdict {
+		color: var(--sub);
+		font-size: 0.75rem;
+		margin: 0.25rem 0 0;
+		min-height: 1lh;
+	}
 
-.trig-verdict[data-verdict='taken'],
-.trig-verdict[data-verdict='shadowed'],
-.trig-verdict[data-verdict='shadows'] {
-	/* Small text: the danger red is below 7:1 (WCAG 1.4.6). */
-	color: var(--warning-text);
-}
+	.trig-verdict[data-verdict='taken'],
+	.trig-verdict[data-verdict='shadowed'],
+	.trig-verdict[data-verdict='shadows'] {
+		/* Small text: the danger red is below 7:1 (WCAG 1.4.6). */
+		color: var(--warning-text);
+	}
 
-.trig-suggestions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.375rem;
-	list-style: none;
-	margin: 0.25rem 0 0;
-	padding: 0;
-}
+	.trig-suggestions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem;
+		list-style: none;
+		margin: 0.25rem 0 0;
+		padding: 0;
+	}
 
-.trig-suggestion[data-verdict='taken'],
-.trig-suggestion[data-verdict='shadowed'] {
-	text-decoration: line-through;
-}
+	.trig-suggestion[data-verdict='taken'],
+	.trig-suggestion[data-verdict='shadowed'] {
+		text-decoration: line-through;
+	}
 
-.tag-conflict {
-	background: var(--warning-bg);
-	color: var(--warning-text);
-}
+	.tag-conflict {
+		background: var(--warning-bg);
+		color: var(--warning-text);
+	}
 
-.conflicts-filter[aria-pressed='true'] {
-	background: var(--warning-bg);
-	color: var(--warning-text);
-}
+	.conflicts-filter[aria-pressed='true'] {
+		background: var(--warning-bg);
+		color: var(--warning-text);
+	}
 
-.list-count {
-	color: var(--sub);
-	flex-shrink: 0;
-	font-size: 0.75rem;
-	margin: 0;
-	white-space: nowrap;
-}
-/* ======= Visible non-breaking spaces (space_marks.js) ======= */
+	.list-count {
+		color: var(--sub);
+		flex-shrink: 0;
+		font-size: 0.75rem;
+		margin: 0;
+		white-space: nowrap;
+	}
 
-/* The space itself is drawn at no width; its glyph stands in for it. */
-.ws {
-	background: var(--tag-bg);
-	border-radius: 0.2em;
-	color: var(--sub);
-	font-size: 0;
-}
+	/* ======= Visible non-breaking spaces (space_marks.js) ======= */
 
-.ws::before {
-	content: attr(data-glyph);
-	font-size: 0.8125rem;
-	padding: 0 0.0625em;
-}
+	/* The space itself is drawn at no width; its glyph stands in for it. */
+	.ws {
+		background: var(--tag-bg);
+		border-radius: 0.2em;
+		color: var(--sub);
+		font-size: 0;
+	}
 
-/* ======= Test zone (test_zone.js) ======= */
+	.ws::before {
+		content: attr(data-glyph);
+		font-size: 0.8125rem;
+		padding: 0 0.0625em;
+	}
 
-.test-zone {
-	margin: 0.5rem 0 0.75rem;
-}
+	/* ======= Test zone (test_zone.js) ======= */
 
-.test-input {
-	font: inherit;
-	width: 100%;
-}
+	.test-zone {
+		margin: 0.5rem 0 0.75rem;
+	}
 
-/* ======= List keyboard (list_keys.js) ======= */
+	.test-input {
+		font: inherit;
+		width: 100%;
+	}
 
-.list-hint {
-	margin-top: 0.75rem;
-}
+	/* ======= List keyboard (list_keys.js) ======= */
 
-/* ======= Turned-off entries ======= */
+	.list-hint {
+		margin-top: 0.75rem;
+	}
 
-/* A turned-off row reads as set aside, at full contrast; its « Off » tag says
-   so in words. */
-.entry-row.off .e-out {
-	font-style: italic;
-}
+	/* ======= Turned-off entries ======= */
 
-.trig-verdict[data-verdict='off'] {
-	color: var(--sub);
-}
+	/* A turned-off row reads as set aside, at full contrast; its « Off » tag says
+	   so in words. */
+	.off .e-out {
+		font-style: italic;
+	}
 
-/* ======= Undo and Redo (library_history.js) ======= */
+	.trig-verdict[data-verdict='off'] {
+		color: var(--sub);
+	}
 
-.hs-history {
-	display: flex;
-	gap: 0.375rem;
-}
+	/* ======= Undo and Redo (library_history.js) ======= */
 
-/* aria-disabled keeps the button reachable; its look says there is nothing to take back. */
-.hs-history-button[aria-disabled='true'] {
-	color: var(--sub);
-	cursor: not-allowed;
-}
+	.hs-history {
+		display: flex;
+		gap: 0.375rem;
+	}
 
-/* ======= Clipboard prefill (clipboard_prefill.js) ======= */
+	/* aria-disabled keeps the button reachable; its look says there is nothing to take back. */
+	.hs-history-button[aria-disabled='true'] {
+		color: var(--sub);
+		cursor: not-allowed;
+	}
 
-.clip-note {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
-}
+	/* ======= Clipboard prefill (clipboard_prefill.js) ======= */
 
-.clip-note[hidden] {
-	display: none;
-}
+	.clip-note {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
 
-/* ======= Export (library_export.js) ======= */
+	.clip-note[hidden] {
+		display: none;
+	}
 
-#export-note {
-	overflow-wrap: anywhere;
-}
+	/* ======= Export (library_export.js) ======= */
 
-/* ======= Categories, drafts and earlier versions (places.js, editor_store.js) ======= */
+	.page-note {
+		margin: 0;
+		overflow-wrap: anywhere;
+		padding: 0.5rem 1rem;
+	}
 
-.category-chips {
-	display: flex;
-	flex-basis: 100%;
-	flex-wrap: wrap;
-	gap: 0.375rem;
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
+	/* Rendered while empty, so that the reader announces what comes. */
+	.page-note:empty {
+		padding: 0;
+	}
 
-.category-chips[hidden] {
-	display: none;
-}
+	/* ======= Categories, drafts and earlier versions (places.js, editor_store.js) ======= */
 
-.chip[aria-pressed='true'] {
-	background: var(--tag-bg);
-	font-weight: 600;
-}
+	.category-chips {
+		display: flex;
+		flex-basis: 100%;
+		flex-wrap: wrap;
+		gap: 0.375rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
 
-.drafts h2 {
-	font-size: 0.8125rem;
-	margin: 0;
-}
+	.category-chips[hidden] {
+		display: none;
+	}
 
-.drafts ul,
-.versions ul {
-	list-style: none;
-	margin: 0.25rem 0 0.75rem;
-	padding: 0;
-}
+	.chip[aria-pressed='true'] {
+		background: var(--tag-bg);
+		font-weight: 600;
+	}
 
-.drafts li,
-.versions li {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem 0.75rem;
-}
+	.drafts h2 {
+		font-size: 0.8125rem;
+		margin: 0;
+	}
 
-.draft-open {
-	background: none;
-	border: none;
-	color: inherit;
-	cursor: pointer;
-	flex: 1;
-	font: inherit;
-	overflow-wrap: anywhere;
-	text-align: start;
-}
+	.drafts ul,
+	.versions ul {
+		list-style: none;
+		margin: 0.25rem 0 0.75rem;
+		padding: 0;
+	}
 
-.versions samp {
-	flex: 1;
-	font: inherit;
-	overflow-wrap: anywhere;
-}
+	.drafts li,
+	.versions li {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+	}
 
-.chip {
-	overflow-wrap: anywhere;
-	white-space: normal;
-}
+	.draft-open {
+		background: none;
+		border: none;
+		color: inherit;
+		cursor: pointer;
+		flex: 1;
+		font: inherit;
+		overflow-wrap: anywhere;
+		text-align: start;
+	}
 
-/* Three ways out of a conflict beside Cancel: they wrap in a narrow window. */
-#confirm-modal .modal-foot {
-	flex-wrap: wrap;
+	.versions samp {
+		flex: 1;
+		font: inherit;
+		overflow-wrap: anywhere;
+	}
+
+	/* The theme breaks a button's long word only at the button's own width. */
+	.chip {
+		max-width: 100%;
+		min-width: 0;
+		white-space: normal;
+	}
 }

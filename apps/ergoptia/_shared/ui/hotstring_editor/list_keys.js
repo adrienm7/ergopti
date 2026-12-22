@@ -69,6 +69,22 @@ var LIST_KEYS = (function () {
 		TRIGGER_INSIGHT.showVerdict();
 	}
 
+	/**
+	 * Where a navigation key moves the focus.
+	 * @param {string} key - The key.
+	 * @param {boolean} mod - Whether Ctrl or Command is held.
+	 * @param {number} at - The row the focus is on.
+	 * @param {number} last - The last row.
+	 * @returns {?number} The row, or null for another key.
+	 */
+	function focusTarget(key, mod, at, last) {
+		if (key === 'Home' || (mod && key === 'ArrowUp')) return 0;
+		if (key === 'End' || (mod && key === 'ArrowDown')) return last;
+		if (key === 'ArrowUp') return at - 1;
+		if (key === 'ArrowDown') return at + 1;
+		return null;
+	}
+
 	/** Handles a key on a trigger button of the list. */
 	function onKey(event) {
 		const button = event.target;
@@ -76,19 +92,14 @@ var LIST_KEYS = (function () {
 		const list = buttons();
 		const at = list.indexOf(button);
 		const mod = event.ctrlKey || event.metaKey;
-		let handled = true;
-		if (event.key === 'ArrowDown') focusAt(mod ? list.length - 1 : at + 1);
-		else if (event.key === 'ArrowUp') focusAt(mod ? 0 : at - 1);
-		else if (event.key === 'Home') focusAt(0);
-		else if (event.key === 'End') focusAt(list.length - 1);
-		else if (event.key === 'Delete' || (event.metaKey && event.key === 'Backspace')) {
-			const { si, ei } = indicesOf(button);
+		const target = focusTarget(event.key, mod, at, list.length - 1);
+		const { si, ei } = indicesOf(button);
+		if (target !== null) focusAt(target);
+		else if (event.key === 'Delete' || (event.metaKey && event.key === 'Backspace'))
 			delEntry(si, ei, () => focusAt(at));
-		} else if (mod && (event.key === 'd' || event.key === 'D')) {
-			const { si, ei } = indicesOf(button);
-			duplicate(si, ei);
-		} else handled = false;
-		if (handled) event.preventDefault();
+		else if (mod && event.key.toLowerCase() === 'd') duplicate(si, ei);
+		else return;
+		event.preventDefault();
 	}
 
 	/** Wires the list once the page is ready. */
