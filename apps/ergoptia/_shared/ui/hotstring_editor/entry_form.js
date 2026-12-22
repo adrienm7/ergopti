@@ -40,6 +40,7 @@ function fillEntryForm(e, options) {
 	document.getElementById('e-prio').value = typeof e.priority === 'number' ? e.priority : '';
 	selectActionValue(actionValueOf(e));
 	document.getElementById('cb-erase').checked = e.erase_trigger !== false;
+	resultsForm().fill(e);
 	updateActionFields();
 
 	clearEntryErrors();
@@ -68,7 +69,10 @@ function readEntryForm() {
 		// personal "sru" -> "SRU" still fired on a typed "SRU".
 		is_case_sensitive_strict: document.getElementById('cb-case').checked
 	};
-	if (isTemplateMode()) entry.template = true;
+	if (isTemplateMode()) {
+		entry.template = true;
+		resultsForm().read(entry);
+	}
 	if (!document.getElementById('cb-enabled').checked) entry.enabled = false;
 	// Optional collision-priority override; omitted when the field is blank
 	// so the entry inherits the personal source default.
@@ -149,6 +153,9 @@ function entryIsValid(entry) {
 		const check = templateModel().validate(entry.output, hostOs());
 		if (!check.ok)
 			return refuseEntry('e-out', 'out-err', templateModel().describeRefusal(check, _t));
+		const refused = resultsForm().count() > 0 ? resultRefusal(entry.output) : null;
+		if (refused !== null) return refuseEntry('e-out', 'out-err', refused);
+		if (!resultsForm().check()) return false;
 	}
 	return true;
 }
