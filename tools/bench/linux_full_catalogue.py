@@ -36,6 +36,9 @@ ROLLOVER = 0.003
 # Longer than [adapters] idle_quiet_after_ms, after which the loop sleeps.
 QUIET_SECONDS = 7
 
+# A trigger of the shipped catalogue that fires on its own last letter.
+TRIGGER = "tldr"
+
 ENABLE_ALL = """
 require("core.lifecycle.engine.compat.utf8").install()
 local catalogue = require("hotstrings.engine.catalogue.config")
@@ -87,6 +90,30 @@ def _roll(session, bench, count):
     return latencies
 
 
+def _expand(session, bench, count):
+    """A shipped trigger's last key to the first and to the last character sent.
+
+    The two waits for the application (the field is confirmed before the erase
+    and again before the text) are most of it.
+    """
+    first, last = [], []
+    for _ in range(count):
+        session.tap(bench.KEYBOARD, KEY_SPACE, hold=0.02, gap=0.12)
+        for letter in TRIGGER[:-1]:
+            session.tap(bench.KEYBOARD, CODES[letter], hold=0.02, gap=0.1)
+        cursor = session.cursor()
+        written = session.press_at(CODES[TRIGGER[-1]], 1)
+        time.sleep(0.02)
+        session.press_at(CODES[TRIGGER[-1]], 0)
+        bench.wait_quiet(session, cursor, quiet=0.2)
+        rows = session.rows_after(cursor)
+        erased = [index for index, (_, row) in enumerate(rows) if row == "K 14 0"]
+        if erased and erased[-1] + 1 < len(rows):
+            first.append((rows[erased[-1] + 1][0] - written) * 1000)
+            last.append((rows[-1][0] - written) * 1000)
+    return first, last
+
+
 def _usage(pid):
     """(CPU seconds, voluntary context switches) of the daemon so far."""
     with open("/proc/%d/stat" % pid) as handle:
@@ -121,11 +148,14 @@ def run(session, bench, keys):
     session.tap(bench.KEYBOARD, KEY_SPACE)
     time.sleep(1.0)
     presses, releases = _type(session, bench, keys)
+    first, last = _expand(session, bench, max(10, keys // 10))
     report = {
         "spawn_to_ready_ms": round(ready, 1),
         "press_to_output_ms": bench.summarize(presses),
         "release_to_output_ms": bench.summarize(releases),
         "rollover_to_output_ms": bench.summarize(_roll(session, bench, keys // 2)),
+        "trigger_to_first_character_ms": bench.summarize(first),
+        "trigger_to_last_character_ms": bench.summarize(last),
         "idle": _idle(session, 8),
     }
     bench.stop_daemon(session)

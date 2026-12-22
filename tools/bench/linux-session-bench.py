@@ -471,6 +471,15 @@ def budget_rows(report):
             1.5,
             "a key claims its own admission and waits for nothing",
         ),
+        # 12.1 ms before 2026-12-22 (five round trips per confirmation of the
+        # field, looked for every millisecond), 7.0 after. The number of round
+        # trips is held exactly by test_field_state.lua; this holds the whole path.
+        (
+            "expansion: last trigger key to first character (median)",
+            median_of(full, "trigger_to_first_character_ms"),
+            15,
+            "one round trip per confirmation of the field",
+        ),
         # A count per second, 133 before 2026-12-22, about 25 after.
         (
             "idle daemon: wake-ups per second",
