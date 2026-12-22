@@ -4347,6 +4347,10 @@ local function main()
 				local owner = gestures
 				RuntimeGuard.call("gesture pump", owner.pump, owner.stop_reading)
 			end
+			-- After the keys of this tick: a visible tooltip follows the caret.
+			if privacy_owners.watch.take_caret_move() then
+				RuntimeGuard.call("tooltip caret follow", require("core.ui.ui.tooltip.preview").follow_caret)
+			end
 			if privacy_owners.menu_rebuild then
 				local owner = privacy_owners.menu_rebuild
 				RuntimeGuard.call("tray menu rebuild", owner.pump, owner.stop)

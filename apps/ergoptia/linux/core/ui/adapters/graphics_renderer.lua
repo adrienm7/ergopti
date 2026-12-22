@@ -86,6 +86,9 @@ local _showing = false
 local _surface_rows = nil
 local _style = nil
 local _size = { w = 0, h = 0 }
+-- The screen frame of the last draw, and the window's top-left corner.
+local _screen = nil
+local _position = nil
 
 --- Binds lgi and the GTK namespaces, or records that it cannot.
 --- @return table|nil { lgi, Gtk, Gdk, cairo, Pango, PangoCairo }
@@ -707,6 +710,23 @@ function M.paint_offscreen(rows, opts)
 	return { image = image, size = size, metrics = metrics, style = style, background = background }
 end
 
+--- Moves the window to its place for an anchor, in the drawn size and frame.
+--- @param window userdata
+--- @param anchor table|nil
+--- @return boolean placed
+local function place(window, anchor)
+	local position = Layout.compute_position(anchor, _size, _screen, {
+		caret_offset_x  = _style.positioning.caret_offset_x,
+		caret_offset_y  = _style.positioning.caret_offset_y,
+		window_offset_y = _style.positioning.window_offset_y,
+		screen_margin   = _style.layout.screen_margin,
+	})
+	local x, y = math.floor(position.x + 0.5), math.floor(position.y + 0.5)
+	if window:move(x, y) == false then return false end
+	_position = { x = x, y = y }
+	return true
+end
+
 local function show_owned(rows, opts)
 	local g = bind()
 	if not g or type(rows) ~= "table" or #rows == 0 then return false end
@@ -717,18 +737,12 @@ local function show_owned(rows, opts)
 	local desktop, style, size, metrics, background = prepare(g, rows, opts)
 	_style = style
 	_size = size
+	_screen = opts.screen
 
 	_surface_rows = { rows = rows, metrics = metrics, background = background }
 
-	local position = Layout.compute_position(opts.anchor, size, opts.screen, {
-		caret_offset_x  = _style.positioning.caret_offset_x,
-		caret_offset_y  = _style.positioning.caret_offset_y,
-		window_offset_y = _style.positioning.window_offset_y,
-		screen_margin   = _style.layout.screen_margin,
-	})
-
 	if window:resize(math.floor(size.w + 0.5), math.floor(size.h + 0.5)) == false then return false end
-	if window:move(math.floor(position.x + 0.5), math.floor(position.y + 0.5)) == false then return false end
+	if not place(window, opts.anchor) then return false end
 	M.describe_window(window, g.Atk, rows, desktop.screen_reader)
 	if window:show_all() == false then return false end
 	make_click_through(window)
@@ -743,6 +757,29 @@ function M.show(rows, opts)
 	_showing = false
 	if not called then error(result, 0) end
 	return result
+end
+
+--- Moves the visible preview to another anchor, without redrawing it. The
+--- screen frame is the one it was drawn in: asking for it again would run a
+--- command on every caret move.
+--- @param anchor table { type, x, y, h }
+--- @return boolean placed False when nothing is on screen or the move failed.
+function M.move(anchor)
+	if _destroying or _hiding or _showing or not _surface_rows or not M.is_visible() then return false end
+	local before = _position
+	local called, placed = pcall(place, _window, anchor)
+	if not called or placed ~= true then
+		_position = before
+		Logger.error(LOG, "The preview could not follow the caret: %s", tostring(placed))
+		return false
+	end
+	return true
+end
+
+--- Where the window was last placed.
+--- @return table|nil { x, y }
+function M.position()
+	return _position and { x = _position.x, y = _position.y } or nil
 end
 
 --- Hides the preview.
