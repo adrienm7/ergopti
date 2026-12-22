@@ -1478,6 +1478,8 @@ local function main()
 		-- The tray greys every feature row while paused and its title row
 		-- resumes; without a rebuild here the menu kept showing the old state.
 		on_pause_change = function(paused)
+			-- A pause or resume by hand ends a running timed pause's claim on it.
+			require("shortcuts.engine.timed_pause_owner").changed(paused == true)
 			if privacy_owners.end_wrap_selection then privacy_owners.end_wrap_selection() end
 			if paused then keystats.cancel_hold_intervals() end
 			keystats.discard_roi()
@@ -1517,6 +1519,8 @@ local function main()
 	})
 	-- Every Reload trigger restarts with this live pause (perform_reload).
 	privacy_owners.script_actions = script_actions
+	-- « pause 15 » in the hotstring palette ends its pause through this owner.
+	require("shortcuts.engine.timed_pause_owner").install(script_actions)
 
 	local pause_restored, pause_detail = require("core.lifecycle.engine.reload.restart_pause").restore(script_actions)
 	if not pause_restored then
@@ -3720,6 +3724,18 @@ local function main()
 			end
 		end,
 	})
+	-- The wizard's last answer: the import dialog it asked for before this restart.
+	if webview_manager and opts.tray == true and not opts.dry_run then
+		require("onboarding.engine.import_request").open_pending(require("core.fs.adapters.storage"),
+			function() return require("hotstrings.ui.hotstring_editor.bridge").open_import(webview_manager) == true end,
+			function()
+				if notifier and ok_i18n and i18n_mod then
+					notifier.send(i18n_mod.get("import.onboarding.open_failed"), {
+						title = i18n_mod.get("common.error_title"), level = "error",
+					})
+				end
+			end)
+	end
 
 	if not privacy_owners.startup_checkpoint() then return end
 	if updater then
@@ -4259,7 +4275,7 @@ local function main()
 	end)
 	-- The dictionary layer starts after « ready » and reads its dictionaries on a
 	-- later turn of its own, only when a switch is on: the boot never waits for
-	-- them (docs/design/dictionary-autocorrect.md). A refusal leaves it off.
+	-- them ({ergoptia.docs}/design/dictionary-autocorrect.md). A refusal leaves it off.
 	event_loop.defer(function()
 		local started, failure = pcall(function()
 			local Layer = require("dictionary.engine.dictionary_layer")
@@ -4346,6 +4362,10 @@ local function main()
 			if gestures and type(gestures.pump) == "function" then
 				local owner = gestures
 				RuntimeGuard.call("gesture pump", owner.pump, owner.stop_reading)
+			end
+			-- After the keys of this tick: a visible tooltip follows the caret.
+			if privacy_owners.watch.take_caret_move() then
+				RuntimeGuard.call("tooltip caret follow", require("core.ui.ui.tooltip.preview").follow_caret)
 			end
 			if privacy_owners.menu_rebuild then
 				local owner = privacy_owners.menu_rebuild

@@ -17,16 +17,16 @@ sources:
   - title: Glossary of QMK Terms
     url: https://docs.qmk.fm/reference_glossary
     publisher: QMK Firmware
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Understanding QMK's Code
     url: https://docs.qmk.fm/understanding_qmk
     publisher: QMK Firmware
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Split Keyboard
     url: https://docs.qmk.fm/features/split_keyboard
     publisher: QMK Firmware
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 QMK describes itself as "an open source community centered around developing
@@ -45,7 +45,7 @@ most common platform, with ChibiOS for others. It also supports
 
 What QMK cannot do is choose characters. It sends key codes, and the
 computer's [keyboard layout](term:keyboard-layout) still turns them into
-letters. People who use a layout such as [Ergopti](term:ergopti) on a QMK
-board usually keep the layout installed in the system and use QMK for
-layers and thumb keys. [ZMK](term:zmk) is the main alternative for wireless
+letters. To use a layout such as [Ergopti](term:ergopti) on a QMK board, you can
+keep the layout installed in the system and use QMK for layers and thumb
+keys. [ZMK](term:zmk) is the main alternative for wireless
 keyboards.

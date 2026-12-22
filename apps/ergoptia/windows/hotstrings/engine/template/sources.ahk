@@ -6,7 +6,7 @@
 ; Resolves the provider variables of a hotstring output template (clipboard,
 ; selection, url, title, app, user, host, locale, lang, battery,
 ; clipboard_history, pi, file) before the shared renderer runs, under the one
-; prefetch deadline of docs/design/hotstring-templates.md. Each value is text;
+; prefetch deadline of packages/features/hotstrings/docs/hotstring-templates.md. Each value is text;
 ; a source Windows cannot give is a reason of the registry's vocabulary.
 ;
 ; FEATURES & RATIONALE:

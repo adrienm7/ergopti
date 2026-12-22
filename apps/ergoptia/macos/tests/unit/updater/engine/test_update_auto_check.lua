@@ -893,6 +893,24 @@ helpers.describe("updater.auto_check (macOS): the manual check answers the updat
 		helpers.assert_eq(ctx.values[ctx.state_key].failures, 1)
 	end)
 
+	-- Circut-inspired: a failed check says when one last succeeded, and after
+	-- a week of failures what may block them, instead of only the error.
+	helpers.it("tells when a check last succeeded and flags a week of failures", function()
+		local week_ago = T0 - 9 * 86400
+		local ctx = build({ now = T0, record = { seed = SEED, last_check_at = T0 - 600,
+			last_success_at = week_ago, failures = 20 },
+			responses = { { ok = false, status = 0, error = "timed out" } } })
+		local answers = check_now(ctx, "dev")
+		helpers.assert_eq(answers[1].last_success_at, week_ago, "the last success is named")
+		helpers.assert_eq(answers[1].stale, true, "nine days of failures past a daily interval are flagged")
+		local fresh = build({ now = T0, record = { seed = SEED, last_check_at = T0 - 600,
+			last_success_at = T0 - 3600, failures = 0 },
+			responses = { { ok = false, status = 0, error = "timed out" } } })
+		local recent = check_now(fresh, "dev")
+		helpers.assert_eq(recent[1].last_success_at, T0 - 3600)
+		helpers.assert_eq(recent[1].stale, false, "an hour-old success is not flagged")
+	end)
+
 	helpers.it("stores the fields it reads from a listed release with its ETag", function()
 		local ctx = build({ now = T0, record = { seed = SEED },
 			responses = { { ok = true, status = 200, body = LIST, headers = { ETag = '"v1"' } } } })

@@ -4,13 +4,13 @@
 			{
 				"tag": "div",
 				"where": "class=\"radio-row\"",
-				"count": 1,
+				"count": 2,
 				"reason": "Lays the Yes and No cards side by side under the fieldset's legend; the fieldset already groups them, the row only places them"
 			},
 			{
 				"tag": "span",
 				"where": "class=\"radio-label\"",
-				"count": 2,
+				"count": 4,
 				"reason": "The text of a radio's label, set by the script beside the radio inside the same label and styled by the radio's checked state"
 			},
 			{

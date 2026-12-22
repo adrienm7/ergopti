@@ -16,6 +16,7 @@ local hs = hs
 local Bindings          = require("shortcuts.engine.bindings")
 local LayerWheel        = require("shortcuts.engine.layer_wheel")
 local ScriptControl     = require("shortcuts.engine.script_control")
+require("shortcuts.engine.timed_pause_owner").install(ScriptControl)
 local KeyboardShortcuts = require("shortcuts.engine.keyboard_shortcuts")
 local GestureActions    = require("gestures.engine.actions")
 local HotkeyRegistrar   = require("platform.input.hotkey_registrar")

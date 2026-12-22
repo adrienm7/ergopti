@@ -33,9 +33,14 @@ describe('case helpers', () => {
 		expect(foldCase('ας')).toBe('ασ');
 	});
 
-	it('reads ASCII letters, digits, _, @ and every non-ASCII character as word characters', () => {
-		for (const ch of ['a', 'Z', '5', '_', '@', 'é', '★']) expect(isWordChar(ch)).toBe(true);
+	it('reads ASCII letters, digits, _, @ and non-ASCII characters as word characters', () => {
+		for (const ch of ['a', 'Z', '5', '_', '@', 'é', '★', '»']) expect(isWordChar(ch)).toBe(true);
 		for (const ch of [' ', '.', '-', "'", '\n', '\u007f']) expect(isWordChar(ch)).toBe(false);
+	});
+
+	it('opens a word after a curly quote, an opening guillemet and a no-break space', () => {
+		for (const ch of ['\u201C', '\u201D', '\u00AB', '\u00A0', '\u202F'])
+			expect(isWordChar(ch)).toBe(false);
 	});
 
 	it('ships the default terminators of Ergopti', () => {
@@ -267,6 +272,15 @@ describe('case rules', () => {
 		expect(matcher.match('Ppt', ' ')?.insert).toBe('PowerPoint {cursor} ');
 		expect(matcher.match('PPT', ' ')?.insert).toBe('POWERPOINT {cursor} ');
 		expect(matcher.match('pPt', ' ')).toBeNull();
+	});
+
+	it('keeps a letter whose capital is longer, as the desktop engines do', () => {
+		const matcher = new HotstringMatcher([hs('str', 'straße {x} ß'), hs('ß', 'ßa')]);
+		expect(matcher.match('STR', ' ')?.insert).toBe('STRAßE {x} ß ');
+		expect(matcher.match('ß', ' ')?.insert).toBe('ßa ');
+		const sharp = new HotstringMatcher([hs('aß', 'ok')]);
+		expect(sharp.match('Aß', ' ')?.insert).toBe('Ok ');
+		expect(sharp.match('ASS', ' ')).toBeNull();
 	});
 
 	it('accepts a trigger typed in another case than the trigger itself', () => {

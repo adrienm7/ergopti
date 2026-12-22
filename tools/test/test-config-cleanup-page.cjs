@@ -154,8 +154,12 @@ assert.equal(messages.at(-1).action, 'close');
 const css = fs.readFileSync(path.join(page, 'style.css'), 'utf8');
 const statusRule = /#status \{([^}]*)\}/.exec(css)[1];
 assert.ok(!/max-height|overflow:\s*auto/.test(statusRule), 'the status message must not scroll');
+// The browser hides [hidden] unless a rule gives the element a display of its own.
+const showsPanel = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some(
+	([, selector, body]) => /\.settings(?![\w-]|\[hidden\])/.test(selector) && /\bdisplay:/.test(body)
+);
 assert.ok(
-	/\.settings\[hidden\]\s*\{\s*display:\s*none/.test(css),
+	!showsPanel || /\.settings\[hidden\]\s*\{\s*display:\s*none/.test(css),
 	'a hidden list panel takes no room'
 );
 const sources = html + fs.readFileSync(path.join(page, 'script.js'), 'utf8');

@@ -8,6 +8,7 @@ import plistlib
 import subprocess
 import unittest
 
+import macos_engine
 import hs_delayed_timer_probe as probe
 
 
@@ -238,10 +239,9 @@ class DiagnosticPolicyTests(unittest.TestCase):
             probe.INSTALLED_EXECUTABLE,
             str(probe.executable_path(Path("/Applications/Ergoptia.app"))),
         )
+        engine = (macos_engine.BUNDLE_RELATIVE, "Contents/MacOS", macos_engine.EXECUTABLE_NAME)
         self.assertTrue(
-            probe.INSTALLED_EXECUTABLE.replace("\\", "/").endswith(
-                "Hammerspoon.app/Contents/MacOS/Hammerspoon"
-            )
+            probe.INSTALLED_EXECUTABLE.replace("\\", "/").endswith("/" + "/".join(engine))
         )
 
 

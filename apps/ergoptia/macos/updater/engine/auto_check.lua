@@ -724,15 +724,25 @@ function M.new(opts)
 		end
 		local function fail(reason, detail, evidence)
 			if answered or request_generation ~= manual_generation then return end
+			local recorded = nil
 			if request_sequence >= published_sequence then
 				published_sequence = request_sequence
 				local previous = load_record()
-				if previous then save_record(Schedule.record_check(previous, opts.now(), false)) end
+				if previous then
+					recorded = Schedule.record_check(previous, opts.now(), false)
+					save_record(recorded)
+				end
 			end
 			-- An exhausted rate limit (UPD-06) and a proxy, offline or certificate
 			-- cause the launcher's worker proved natively (UPD-13) are named in
 			-- the window; the API attempt's evidence stands when the feed fails too
 			local result = CheckResult.failure(base, reason, detail, check_evidence(evidence))
+			-- When a check last succeeded, and whether a week of failures may
+			-- point at a firewall; an unreadable record was logged by its reader
+			local record = recorded or load_record()
+			if record then
+				CheckResult.with_health(result, Schedule.check_health(record, opts.now(), owner.interval(), timing))
+			end
 			-- An offline Mac is no fault: INFO keeps the errors file for real ones
 			if result.state == "offline" then
 				Logger.info(LOG, "Manual update check on channel '%s': offline, GitHub unreachable (%s).",

@@ -10,6 +10,7 @@ local helpers = require("tests.helpers")
 local Coordinator = require("core.lifecycle.engine.shutdown.coordinator")
 local Gate = require("platform.input.capture_gate")
 local Onboarding = require("onboarding.ui.startup")
+local ImportRequest = require("onboarding.engine.import_request")
 
 --- Runs actual Main startup statements through its first real idle callback.
 --- @param options table|nil Controlled refusal and synchronous native callback.
@@ -97,7 +98,7 @@ function M.run(options)
 		return assert(load(body, "actual Main startup sequence", "t", env))
 	end
 	local noop = function() end
-	env.privacy_owners = { watch = { pump = noop } }
+	env.privacy_owners = { watch = { pump = noop, take_caret_move = function() return false end } }
 	env.shutdown = Coordinator.new({
 		pre_wait = { { name = "prepared services", wait_for_ack = true, stop = function()
 			record("services.stop")
@@ -304,6 +305,13 @@ function M.run(options)
 				opts.open = function() return nil, "controlled missing config", 2 end
 				return Onboarding.run(opts)
 			end }
+		elseif name == "core.fs.adapters.storage" then
+			-- An empty store: the wizard asked for no import before this start.
+			return { get = function(_, default) return default end,
+				delete = function() error("nothing pending may be deleted", 0) end }
+		elseif name == "onboarding.engine.import_request" then
+			-- The real request over that store (its own cases: test_import_request).
+			return ImportRequest
 		end
 		error("Unexpected startup dependency: " .. tostring(name), 0)
 	end

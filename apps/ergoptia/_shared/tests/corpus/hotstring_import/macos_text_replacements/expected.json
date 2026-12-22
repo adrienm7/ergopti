@@ -1,0 +1,45 @@
+[
+	{
+		"source": "Text Substitutions.plist",
+		"format": "macos_text_replacements",
+		"items": [
+			{
+				"trigger": "omw",
+				"output": "on my way!",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "Text Substitutions.plist#1"
+			},
+			{
+				"trigger": "fc",
+				"output": "Fish & chips {{}menu{}}",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "Text Substitutions.plist#2"
+			}
+		],
+		"skipped": [
+			{
+				"code": "no_trigger",
+				"label": "",
+				"where": "Text Substitutions.plist#3",
+				"detail": null
+			}
+		],
+		"warnings": []
+	}
+]

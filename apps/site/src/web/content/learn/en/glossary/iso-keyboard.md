@@ -14,20 +14,20 @@ sources:
   - title: ISO/IEC 9995
     url: https://en.wikipedia.org/wiki/ISO/IEC_9995
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard layout
     url: https://en.wikipedia.org/wiki/Keyboard_layout
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: HID Usage Tables 1.5
     url: https://www.usb.org/sites/default/files/hut1_5.pdf
     publisher: USB Implementers Forum
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Virtual-Key Codes (Winuser.h)
     url: https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
     publisher: Microsoft Learn
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 "ISO" here means the shape of the board, not the letters on it. French

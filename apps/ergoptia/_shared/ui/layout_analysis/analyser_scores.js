@@ -11,7 +11,7 @@
  * global score. Each scorer is reimplemented from the analyser's published
  * source or results (formulas only, no code copied); the formula, constants,
  * revision read, licence and fidelity of each are in
- * docs/design/layout-analysis.md, section « Other analysers ».
+ * packages/analysis/analyzer/docs/layout-analysis.md, section « Other analysers ».
  *
  * FEATURES & RATIONALE:
  * 1. One engine: every scorer reads the corpus's cached, layout-independent
@@ -568,7 +568,7 @@ var LAYOUT_ANALYSER_SCORES = (function () {
 
 	/**
 	 * KLAnext, reconstructed from its output on texts written to isolate each
-	 * term (docs/design/analyser-scores.md): over the characters of the text
+	 * term (packages/analysis/analyzer/docs/analyser-scores.md): over the characters of the text
 	 * (Enter, Tab and the characters it cannot type included), the weighted
 	 * distance with a fixed cost per press, the weighted same-finger presses
 	 * (repeats included) and the square of the weighted share of presses on the

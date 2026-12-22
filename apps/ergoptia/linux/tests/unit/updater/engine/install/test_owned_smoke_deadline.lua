@@ -19,6 +19,7 @@ local uv = require("luv")
 local Installer = require("updater.engine.installer")
 local Fixture = require("tests.support.updater.engine.installer_native_fixture")
 local Budget = require("updater.engine.install_budget")
+local NativeTimer = require("core.timing.engine.native_timer")
 
 local function now() return uv.hrtime() / 1e6 end
 
@@ -61,26 +62,29 @@ local function install_with_wrapper(body, budget_ms, owner_body)
 	local heartbeat = assert(uv.new_timer())
 	local last_tick = nil
 	outcome.max_gap_ms = 0
-	heartbeat:start(10, 10, function()
+	-- Armed through the owner that refreshes libuv's clock: the loop last ran in
+	-- an earlier test file, and on a slow runner that was over 10 s ago, so a raw
+	-- watchdog was already due and stopped the loop under the install. The
+	-- install then answered during the next case and stopped that one too.
+	assert(NativeTimer.start(uv, heartbeat, 10, 10, function()
 		local tick = now()
 		if last_tick then outcome.max_gap_ms = math.max(outcome.max_gap_ms, tick - last_tick) end
 		last_tick, outcome.ticks = tick, outcome.ticks + 1
-	end)
+	end))
 	local watchdog = assert(uv.new_timer())
-	watchdog:start(10000, 0, function() uv.stop() end)
+	assert(NativeTimer.start(uv, watchdog, 10000, 0, function() uv.stop() end))
 	-- Started from a timer, as the daemon's update window does: a child run
 	-- synchronously would otherwise finish before the loop could observe it.
 	local starter = assert(uv.new_timer())
 	local operation
-	uv.update_time()
-	starter:start(30, 0, function()
+	assert(NativeTimer.start(uv, starter, 30, 0, function()
 		local started = now()
 		operation = assert(Installer.install_owned({ factory = factory, reservation = reservation,
 			context = f.context, expected_version = "1.2.3" }, function(ok, detail)
 			outcome.ok, outcome.detail, outcome.elapsed_ms = ok, detail, now() - started
 			uv.stop()
 		end))
-	end)
+	end))
 	uv.run("default")
 	heartbeat:stop(); heartbeat:close(); watchdog:stop(); watchdog:close(); starter:close()
 	uv.run("nowait")

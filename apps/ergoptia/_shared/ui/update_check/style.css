@@ -34,7 +34,6 @@ body {
 	background: var(--background);
 	color: var(--text);
 	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-	font-size: 13px;
 	height: 100%;
 	margin: 0;
 	padding: 0;
@@ -44,6 +43,9 @@ body {
 	align-items: center;
 	display: flex;
 	flex-direction: column;
+	/* The 13 px text sits on the body only: the root keeps the browser
+	   size, which every rem of the app windows is written against. */
+	font-size: 0.8125rem;
 	text-align: center;
 }
 
@@ -55,26 +57,26 @@ main {
 	flex-direction: column;
 	justify-content: center;
 	overflow: auto;
-	padding: 16px 20px 4px;
+	padding: 1rem 1.25rem 0.25rem;
 	text-align: center;
 	width: 100%;
 }
 
 p {
-	margin: 0;
+	margin: 0 0 var(--paragraph-gap, 0);
 }
 
 .line1 {
-	font-size: 20px;
+	font-size: 1.25rem;
 	font-weight: 600;
-	margin-bottom: 6px;
+	margin-bottom: 0.375rem;
 	overflow-wrap: anywhere;
 }
 
 .state-checking .line1,
 .state-loading .line1,
 .state-error .line1 {
-	font-size: 15px;
+	font-size: 0.9375rem;
 }
 
 .state-error .line1 {
@@ -83,31 +85,45 @@ p {
 
 .line2 {
 	color: var(--muted);
-	margin-bottom: 8px;
+	margin-bottom: 0.5rem;
 	overflow-wrap: anywhere;
 }
 
 .logged {
 	color: var(--muted);
-	font-size: 12px;
-	margin-bottom: 8px;
+	font-size: 0.75rem;
+	margin-bottom: 0.5rem;
 	overflow-wrap: anywhere;
 }
 
+/* A layer of its own: the page's rules are unlayered and win over it. */
+@layer update-check.health {
+	.health {
+		color: var(--muted);
+		font-size: 0.9rem;
+		--paragraph-gap: 0.6rem;
+		overflow-wrap: anywhere;
+	}
+
+	.health.stale {
+		color: var(--fail);
+	}
+}
+
 .others {
-	border-top: 1px solid var(--border);
+	border-top: 0.0625rem solid var(--border);
 	list-style: none;
-	margin: 10px 0 0;
-	padding: 8px 0 0;
+	margin: 0.625rem 0 0;
+	padding: 0.5rem 0 0;
 }
 
 .others li {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 0.375rem;
 	justify-content: center;
-	margin: 2px 0;
+	margin: 0.125rem 0;
 }
 
 /* The line names the other channel's release beside its switch button. */
@@ -116,8 +132,8 @@ p {
 }
 
 .status {
-	font-size: 12px;
-	margin-top: 8px;
+	font-size: 0.75rem;
+	margin-top: 0.5rem;
 	min-height: 1em;
 }
 
@@ -139,12 +155,12 @@ p {
 	animation: spin 0.9s linear infinite;
 	appearance: none;
 	background: transparent;
-	border: 3px solid var(--border);
+	border: 0.1875rem solid var(--border);
 	border-radius: 50%;
 	border-top-color: var(--accent);
-	height: 22px;
-	margin-bottom: 12px;
-	width: 22px;
+	height: 1.375rem;
+	margin-bottom: 0.75rem;
+	width: 1.375rem;
 }
 
 .spinner::-webkit-progress-bar,
@@ -169,19 +185,19 @@ p {
 .buttons {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 	justify-content: center;
-	padding: 10px 16px 16px;
+	padding: 0.625rem 1rem 1rem;
 }
 
 button {
 	background: transparent;
-	border: 1px solid var(--border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--border);
+	border-radius: 0.375rem;
 	color: var(--text);
 	cursor: pointer;
 	font: inherit;
-	padding: 6px 14px;
+	padding: 0.375rem 0.875rem;
 }
 
 button.primary {
@@ -193,12 +209,12 @@ button.primary {
 button.link {
 	border: none;
 	color: var(--accent);
-	padding: 2px 4px;
+	padding: 0.125rem 0.25rem;
 	text-decoration: underline;
 }
 
 .state-available #btn-whats-new {
-	margin-bottom: 4px;
+	margin-bottom: 0.25rem;
 }
 
 /* ===========================================================================
@@ -207,12 +223,12 @@ button.link {
  * =========================================================================== */
 
 .notes {
-	border-top: 1px solid var(--border);
+	border-top: 0.0625rem solid var(--border);
 	box-sizing: border-box;
-	margin-top: 10px;
-	max-height: 170px;
+	margin-top: 0.625rem;
+	max-height: 10.625rem;
 	overflow-y: auto;
-	padding: 8px 4px 0;
+	padding: 0.5rem 0.25rem 0;
 	text-align: start;
 	width: 100%;
 }
@@ -269,7 +285,7 @@ button.link {
 
 #release-notes code {
 	background: var(--border);
-	border-radius: 3px;
+	border-radius: 0.1875rem;
 	font-family: Consolas, 'SF Mono', monospace;
 	font-size: 0.92em;
 	padding: 0.1em 0.35em;
@@ -277,7 +293,7 @@ button.link {
 
 #release-notes pre {
 	background: var(--border);
-	border-radius: 4px;
+	border-radius: 0.25rem;
 	overflow-x: auto;
 	padding: 0.5em 0.8em;
 }
@@ -288,7 +304,7 @@ button.link {
 }
 
 #release-notes blockquote {
-	border-inline-start: 3px solid var(--border);
+	border-inline-start: 0.1875rem solid var(--border);
 	color: var(--muted);
 	margin: 0.4em 0;
 	padding: 0.1em 0.8em;
@@ -303,7 +319,7 @@ button.link {
 }
 
 #release-notes a:hover {
-	text-decoration-thickness: 2px;
+	text-decoration-thickness: 0.125rem;
 }
 
 #release-notes table {
@@ -313,7 +329,7 @@ button.link {
 
 #release-notes th,
 #release-notes td {
-	border: 1px solid var(--border);
+	border: 0.0625rem solid var(--border);
 	padding: 0.2em 0.5em;
 	text-align: start;
 }

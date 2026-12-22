@@ -105,37 +105,72 @@ function scan(source, extension) {
 	return tokens;
 }
 
-// The menu guards tokenize the same driver files thousands of times in one
-// process. A bounded cache keeps each scan private: callers edit the tokens
-// they receive (menu-native-startup-binding.cjs adds lineBefore), so every
-// call returns fresh token objects and an edit never reaches another caller.
-const SCAN_CACHE_SOURCE_BYTES = 8 * 1024 * 1024;
-const scanCache = new Map();
-let scanCacheBytes = 0;
+const DEFAULT_SOURCE_BYTES = 8 * 1024 * 1024;
 
-/** Returns the shared scan of one source, computing it at most once while cached. */
-function cachedScan(source, extension) {
-	const mode = extension === '.ahk' ? 'ahk' : 'lua';
-	const entries = scanCache.get(source);
-	if (entries) {
-		// Refresh the entry so the least recently used source is evicted first.
-		scanCache.delete(source);
-		scanCache.set(source, entries);
-		if (entries[mode]) return entries[mode];
-	}
-	const all = scan(source, extension);
-	const scanned = { all, code: all.filter((token) => token.kind !== 'comment') };
-	if (entries) entries[mode] = scanned;
-	else {
-		scanCache.set(source, { [mode]: scanned });
-		scanCacheBytes += source.length;
-		for (const [oldest] of scanCache) {
-			if (scanCacheBytes <= SCAN_CACHE_SOURCE_BYTES || oldest === source) break;
-			scanCache.delete(oldest);
-			scanCacheBytes -= oldest.length;
+/**
+ * Wraps a pure function of one text, so that it runs once per text. The menu
+ * guards read the same driver files, and hundreds of altered copies of them,
+ * thousands of times in one process. The key is the whole text; the least
+ * recently read texts leave first; every caller receives the same frozen value.
+ * @template T
+ * @param {(source: string) => T} compute Function returning frozen data.
+ * @param {number} [bound] Length of the texts remembered, all together.
+ * @returns {(source: string) => T}
+ */
+function memoizeBySource(compute, bound = DEFAULT_SOURCE_BYTES) {
+	const entries = new Map();
+	let held = 0;
+	return (source) => {
+		const known = entries.get(source);
+		if (known) {
+			// Read again: it becomes the last to leave.
+			entries.delete(source);
+			entries.set(source, known);
+			return known.value;
 		}
-	}
-	return scanned;
+		const value = compute(source);
+		entries.set(source, { value });
+		held += source.length;
+		for (const [oldest] of entries) {
+			if (held <= bound || oldest === source) break;
+			entries.delete(oldest);
+			held -= oldest.length;
+		}
+		return value;
+	};
+}
+
+/**
+ * Freezes a tree of plain objects and arrays.
+ * @template T
+ * @param {T} value Root of the tree.
+ * @returns {T} The same root.
+ */
+function deepFreeze(value) {
+	if (value === null || typeof value !== 'object' || Object.isFrozen(value)) return value;
+	Object.freeze(value);
+	for (const child of Object.values(value)) deepFreeze(child);
+	return value;
+}
+
+// The menu guards tokenize the same driver files thousands of times in one
+// process. Every caller reads one frozen scan per source: copying each token
+// for each call took most of their time, and an edit throws instead of
+// reaching another caller. One text reads differently in each language.
+const frozenScan = (extension) => (source) => {
+	const all = scan(source, extension);
+	for (const token of all) Object.freeze(token);
+	return Object.freeze({
+		all: Object.freeze(all),
+		code: Object.freeze(all.filter((token) => token.kind !== 'comment'))
+	});
+};
+const ahkScan = memoizeBySource(frozenScan('.ahk'));
+const luaScan = memoizeBySource(frozenScan('.lua'));
+
+/** Returns the shared scan of one source. */
+function cachedScan(source, extension) {
+	return extension === '.ahk' ? ahkScan(source) : luaScan(source);
 }
 
 /** Removes comments without interpreting markers inside strings or other comments. */
@@ -152,15 +187,65 @@ function stripComments(source, extension) {
 	return result + source.slice(previous);
 }
 
-/** Returns code/literal/directive tokens, excluding comments and whitespace. */
+/**
+ * Returns code/literal/directive tokens, excluding comments and whitespace.
+ * The array and its tokens are frozen and shared: a caller that adds to them
+ * builds its own.
+ */
 function scriptTokens(source, extension) {
-	// Every code token has exactly these fields, in this order.
-	return cachedScan(source, extension).code.map(({ kind, value, start, end }) => ({
-		kind,
-		value,
-		start,
-		end
-	}));
+	return cachedScan(source, extension).code;
 }
 
-module.exports = { stripComments, scriptTokens };
+// The words that open a Lua block; `do` opens one only outside a loop's head.
+const LUA_OPENERS = new Set(['function', 'if', 'for', 'while', 'repeat']);
+
+/** Whether the token at `at` is a field or method name, so never a block word. */
+function isMemberName(tokens, at) {
+	if (!['.', ':'].includes(tokens[at - 1]?.value)) return false;
+	// A closing Lua label is followed by structural code, not a method name.
+	// Actual Builder.load_top_level ends its native loop after ::continue::.
+	const afterLabel =
+		tokens[at - 1].value === ':' &&
+		tokens[at - 2]?.value === ':' &&
+		tokens[at - 3]?.kind === 'identifier' &&
+		tokens[at - 4]?.value === ':' &&
+		tokens[at - 5]?.value === ':';
+	return !afterLabel;
+}
+
+/**
+ * Nests the block words of Lua tokens.
+ * @param {{kind: string, value: string}[]} tokens Lua code tokens.
+ * @returns {{scopes: number[], functions: number[], closes: Map<number, number>}|null}
+ *   Per token its open blocks and open functions, and the closing token of each
+ *   opening one; null when the blocks do not balance.
+ */
+function luaBlocks(tokens) {
+	const open = [];
+	const [scopes, functions, closes] = [[], [], new Map()];
+	// A loop's head ends with the `do` that belongs to it.
+	let heads = 0;
+	let depth = 0;
+	/** Closes the innermost block; false when `word` cannot close it. */
+	const close = (word, at) => {
+		const block = open.pop();
+		if (!block || (word === 'until') !== (block.word === 'repeat')) return false;
+		if (block.word === 'function') depth--;
+		closes.set(block.at, at);
+		return true;
+	};
+	for (const [at, { kind, value }] of tokens.entries()) {
+		scopes[at] = open.length;
+		functions[at] = depth;
+		if (kind !== 'identifier' || isMemberName(tokens, at)) continue;
+		if (value === 'do' && heads > 0) heads--;
+		else if (value === 'do' || LUA_OPENERS.has(value)) {
+			open.push({ word: value, at });
+			if (value === 'for' || value === 'while') heads++;
+			if (value === 'function') depth++;
+		} else if ((value === 'end' || value === 'until') && !close(value, at)) return null;
+	}
+	return open.length ? null : { scopes, functions, closes };
+}
+
+module.exports = { deepFreeze, luaBlocks, memoizeBySource, stripComments, scriptTokens };

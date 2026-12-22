@@ -113,7 +113,7 @@ runs this tree through `install/launch.sh`, the packages' entry point, with the
 tray, the same config folder and the native archive backend built into `bin/`.
 It stops an installed `ergopti-hotstrings` user unit first. A saved `.lua` of
 the driver or of `_shared` restarts the daemon, and so does the tray's
-Reload; the updater stays off. See `docs/design/developer-mode.md`.
+Reload; the updater stays off. See `apps/ergoptia/docs/design/developer-mode.md`.
 
 ## Running the tests
 

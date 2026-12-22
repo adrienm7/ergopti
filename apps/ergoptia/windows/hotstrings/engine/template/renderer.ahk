@@ -383,7 +383,7 @@ _HsTplRenderList(Context, Nodes) {
 ; @param {Object} Registry From HsTplRegistry.
 ; @param {Array} Nodes The nodes of a successful parse.
 ; @param {Object} Env Os, Now, Timestamp, Lang, Provider, Uuid, Random, SecureRandom, Counter
-;   (docs/design/hotstring-templates.md, "The env contract").
+;   (packages/features/hotstrings/docs/hotstring-templates.md, "The env contract").
 ; @returns {Map} ok = true with ops and commits, or ok = false with reason and name.
 HsTplRenderNodes(Registry, Nodes, Env) {
 	if (!IsObject(Env) || !Env.HasProp("Os") || !(Env.Os is String) || !Env.HasProp("Provider")

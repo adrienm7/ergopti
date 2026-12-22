@@ -344,7 +344,7 @@ end
 --- Renders parsed nodes into the operation list.
 --- @param registry table From `registry.index`.
 --- @param nodes table The `nodes` of a successful parse.
---- @param env table The injected providers (see docs/design/hotstring-templates.md).
+--- @param env table The injected providers (see packages/features/hotstrings/docs/hotstring-templates.md).
 --- @return table result { ok = true, ops, commits } or { ok = false, reason, name }
 function M.render(registry, nodes, env)
 	assert(type(env) == "table" and type(env.os) == "string" and type(env.provider) == "function",

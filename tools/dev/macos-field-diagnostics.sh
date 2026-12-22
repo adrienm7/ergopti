@@ -82,7 +82,9 @@ field_mac_instances() {
 		[ -n "${path}" ] || continue
 		case "${path}" in
 			*"/Contents/MacOS/${ERGOPTI_APP_NAME}") role=driver; name="${ERGOPTI_APP_NAME}" ;;
-			*"${ERGOPTI_APP_BUNDLE}/Contents/Frameworks/${ERGOPTI_APP_ENGINE_BUNDLE}/"*) role=engine; name=Hammerspoon ;;
+			# Any engine folder: a release from before the engine's rename can run beside this build.
+			*"${ERGOPTI_APP_BUNDLE}/Contents/Frameworks/Sparkle.framework/"*) role=helper; name="${path##*/}" ;;
+			*"${ERGOPTI_APP_BUNDLE}/Contents/Frameworks/"*".app/Contents/MacOS/"*) role=engine; name="${ERGOPTI_APP_ENGINE_EXECUTABLE}" ;;
 			*"/Hammerspoon.app/Contents/MacOS/Hammerspoon") role=remapper; name="Hammerspoon (standalone)" ;;
 			*"${ERGOPTI_APP_NAME}"*|"${FIELD_OWNED_RUNTIME_DIR}"*) role=helper; name="${path##*/}" ;;
 			*) continue ;;

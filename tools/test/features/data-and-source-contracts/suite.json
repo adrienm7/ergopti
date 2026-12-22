@@ -1285,7 +1285,7 @@
 		},
 		{
 			"id": "js-new-scaffolds",
-			"ordinal": 855,
+			"ordinal": 859,
 			"name": "npm run new:locale-key, new:hotstring, new:geometry and new:action plan files every gate accepts and refuse invalid requests",
 			"cmd": "node",
 			"args": ["tools/test/test-new-scaffolds.cjs"],
@@ -1294,7 +1294,7 @@
 		{
 			"id": "js-0568",
 			"always": true,
-			"ordinal": 856,
+			"ordinal": 860,
 			"name": "every user-facing module lists its competitors in a schema-valid competitors.json, each product's shared facts have one source, and README sections match the data",
 			"cmd": "node",
 			"args": ["tools/test/test-competitors.cjs"],
@@ -1303,7 +1303,7 @@
 		{
 			"id": "css-quality-ratchet",
 			"always": true,
-			"ordinal": 857,
+			"ordinal": 862,
 			"name": "every stylesheet only moves toward the quality bar (no hard-coded colour, px, !important, ID selector, heavy selector or unlayered rule; ratcheted per file)",
 			"cmd": "node",
 			"args": ["tools/test/test-css-quality-ratchet.cjs"],
@@ -1312,7 +1312,7 @@
 		{
 			"id": "code-quality-ratchet",
 			"always": true,
-			"ordinal": 859,
+			"ordinal": 863,
 			"name": "every JavaScript, TypeScript and Lua file only moves toward the quality bar (file and function length, complexity, clones, import cycles, dead exports; ratcheted per file)",
 			"cmd": "node",
 			"args": ["tools/test/test-code-quality-ratchet.cjs"],
@@ -1320,7 +1320,7 @@
 		},
 		{
 			"id": "site-content-generators",
-			"ordinal": 860,
+			"ordinal": 864,
 			"name": "the website content model and layout metrics match their generators, their extractors read README, changelog and API, and the history generator refuses a shallow clone",
 			"cmd": "node",
 			"args": ["tools/test/test-site-content.cjs"],
@@ -1328,11 +1328,20 @@
 		},
 		{
 			"id": "site-content-catalog",
-			"ordinal": 861,
+			"ordinal": 865,
 			"name": "every comparison fact of the website catalogue names its source and date, nulls carry a note, and each positioning note names a known product",
 			"cmd": "node",
 			"args": ["tools/test/test-site-content-catalog.cjs"],
 			"repro": "npm run test:site-content-catalog"
+		},
+		{
+			"id": "markdown-links",
+			"always": true,
+			"ordinal": 867,
+			"name": "every intra-repository Markdown link names a tracked path",
+			"cmd": "node",
+			"args": ["tools/test/test-markdown-links.cjs"],
+			"repro": "npm run test:markdown-links"
 		}
 	]
 }

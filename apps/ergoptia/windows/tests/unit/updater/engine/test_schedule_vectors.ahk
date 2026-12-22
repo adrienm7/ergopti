@@ -117,3 +117,16 @@ _UpdSchedTest_DelayVectors() {
 		AssertEqual(V["expect"], UpdateSchedule_DelayUntil(V["due_at"], V["now"]), "delay vector " . V["id"])
 }
 Test("Update schedule: every timer is bounded by the re-evaluation period", _UpdSchedTest_DelayVectors)
+
+_UpdSchedTest_HealthVectors() {
+	Vectors := _UpdSchedTest_Vectors()["health"]
+	AssertTrue(Vectors.Length >= 8, "health vectors: >=8 expected")
+	for _, V in Vectors {
+		Sanitized := UpdateSchedule_SanitizeState(V["state"])
+		AssertEqual(0, Sanitized.Dropped.Length, "health vector " . V["id"] . " holds a valid state")
+		Health := UpdateSchedule_CheckHealth(Sanitized.State, V["now"], V["interval"])
+		AssertEqual(V["expect"]["stale"] ? true : false, Health.Stale, "health vector " . V["id"] . " stale")
+		AssertEqual(V["expect"].Get("last_success_at", ""), Health.LastSuccessAt, "health vector " . V["id"] . " last success")
+	}
+}
+Test("Update schedule: a week of failed checks is reported like the shared vectors", _UpdSchedTest_HealthVectors)

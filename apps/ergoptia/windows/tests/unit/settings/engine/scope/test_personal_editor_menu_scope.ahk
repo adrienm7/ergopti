@@ -83,7 +83,8 @@ _HSCS_PersonalEditorSharedLabel() {
 	Root := _MR_GetManifestRoot()
 	Assert(Root is Map)
 	Declaration := Root["personal_hotstring_commands"]
-	AssertEqual(1, Declaration.Length)
+	AssertEqual(2, Declaration.Length, "the editor, then the import from another application")
+	AssertEqual("personal_hotstring_import", Declaration[2]["id"])
 	Item := Declaration[1], Before := Item["i18n"], Built := Menu()
 	try {
 		Item["i18n"] := "menu.hotstrings.shortcut_none"
@@ -96,6 +97,16 @@ _HSCS_PersonalEditorSharedLabel() {
 	}
 }
 Test("shared-personal-editor: the actual native provider follows a changed shared label", _HSCS_PersonalEditorSharedLabel)
+
+; The personal_editor list holds the rows that exist, the editor first.
+_HSCS_PersonalEditorRowsKeepOrder() {
+	Editor := _HS_PersonalEditorRow((*) => true), Import := _HS_PersonalImportRow((*) => true)
+	Rows := _HS_PersonalEditorRows(Editor, Import)
+	AssertEqual(2, Rows.Length)
+	Assert(Rows[1] == Editor && Rows[2] == Import, "the editor, then the import from another application")
+	AssertEqual(0, _HS_PersonalEditorRows(0, 0).Length, "a missing opener adds no row")
+}
+Test("shared-personal-editor: the import row follows the editor row", _HSCS_PersonalEditorRowsKeepOrder)
 
 ; A pause stops typing, not configuration (EDD-1): the editor row reads no
 ; suspension, so a suspended driver still opens it (edd1-paused-writes). The
@@ -241,18 +252,21 @@ _HSCS_PersonalFrameStatement(Code, Pattern) {
 _HSCS_PersonalFrameDelegation(Body) {
 	Capture := _HSCS_PersonalFrameStatement(Body,
 		'm)^[ \t]*(EditorRow)[ \t]*:=[ \t]*_HS_PersonalEditorRow\(\(\*\)[ \t]*=>[ \t]*OpenPersonalEditor\(\)\)')
+	; The import from another application opens the same editor on its dialog.
+	Import := _HSCS_PersonalFrameStatement(Body,
+		'm)^[ \t]*(ImportRow)[ \t]*:=[ \t]*_HS_PersonalImportRow\(\(\*\)[ \t]*=>[ \t]*OpenPersonalEditorImport\(\)\)')
 	Controls := _HSCS_PersonalFrameStatement(Body,
 		'm)^[ \t]*(Controls)[ \t]*:=[ \t]*MenuRenderer_TemplateRows\("hotstring_personal_controls_frame",')
 	Editor := _HSCS_PersonalFrameStatement(Body,
-		'"personal_editor",[ \t]*\(\*\)[ \t]*=>[ \t]*(EditorRow)[ \t]+is[ \t]+Map[ \t]*\?[ \t]*\[EditorRow\][ \t]*:[ \t]*\[\]')
+		'"personal_editor",[ \t]*\(\*\)[ \t]*=>[ \t]*(_HS_PersonalEditorRows)\(EditorRow,[ \t]*ImportRow\)')
 	Content := _HSCS_PersonalFrameStatement(Body,
 		'm)^[ \t]*(PersonalRows)[ \t]*:=[ \t]*MenuRenderer_TemplateRows\("hotstring_personal_content_frame",')
 	Binding := _HSCS_PersonalFrameStatement(Body,
 		'"personal_controls",[ \t]*\(\*\)[ \t]*=>[ \t]*(Controls)(?:[ \t]*,)')
 	Render := _HSCS_PersonalFrameStatement(Body,
 		'm)^[ \t]*(_HS_CategoryMenu)\("Personal",[ \t]*"",[ \t]*PersonalRows,')
-	return Capture && Controls && Editor && Content && Binding && Render
-		&& Capture < Controls && Controls < Editor && Editor < Content && Content < Binding && Binding < Render
+	return Capture && Import && Controls && Editor && Content && Binding && Render
+		&& Capture < Import && Import < Controls && Controls < Editor && Editor < Content && Content < Binding && Binding < Render
 }
 
 ; Quote each actual source line separately: native PCRE masks short physical
@@ -273,8 +287,10 @@ _HSCS_PersonalFrameGuardRefuses(Kind) {
 	AssertTrue(_HSCS_PersonalFrameDelegation(Body), "the genuine native producer is admitted before mutation")
 	if Kind == "capture"
 		Mutant := StrReplace(Body, "EditorRow := _HS_PersonalEditorRow", "EditorRow := _HS_MissingEditorRow")
+	else if Kind == "import"
+		Mutant := StrReplace(Body, "ImportRow := _HS_PersonalImportRow", "ImportRow := _HS_MissingImportRow")
 	else if Kind == "provider"
-		Mutant := StrReplace(Body, '"personal_editor", (*) => EditorRow is Map ? [EditorRow] : []', '"personal_editor", (*) => []')
+		Mutant := StrReplace(Body, '"personal_editor", (*) => _HS_PersonalEditorRows(EditorRow, ImportRow)', '"personal_editor", (*) => []')
 	else if Kind == "controls"
 		Mutant := StrReplace(Body, 'MenuRenderer_TemplateRows("hotstring_personal_controls_frame",', 'MenuRenderer_TemplateRows("foreign_personal_controls",')
 	else if Kind == "content"
@@ -297,5 +313,5 @@ _HSCS_PersonalFrameGuardRefuses(Kind) {
 	Assert(Mutant != Body, "the actual owner is changed by the independent source control")
 	AssertFalse(_HSCS_PersonalFrameDelegation(Mutant), "missing or data-only frame delegation has no executable authority")
 }
-for _HSCS_PersonalFrameKind in ["capture", "provider", "controls", "content", "binding", "render", "quoted", "commented"]
+for _HSCS_PersonalFrameKind in ["capture", "import", "provider", "controls", "content", "binding", "render", "quoted", "commented"]
 	Test("shared-personal-frame: refuses " . _HSCS_PersonalFrameKind, _HSCS_PersonalFrameGuardRefuses.Bind(_HSCS_PersonalFrameKind))

@@ -11,8 +11,10 @@
 --- ==============================================================================
 
 local uv = require("luv")
--- This process owns the trusted command resolver (no test helpers here).
-require("tests.support.core.system_commands_init")
+-- This process owns the trusted command resolver. Its search path is the
+-- installed tree, which ships no test module.
+local SystemCommands = require("core.process.engine.system_commands")
+SystemCommands.init(SystemCommands.production_deps())
 local Json = require("core.text.engine.json")
 
 -- The parent passes the launcher's LUA_PATH; a module resolved elsewhere would

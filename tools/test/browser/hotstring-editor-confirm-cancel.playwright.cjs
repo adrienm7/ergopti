@@ -20,12 +20,8 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const {
-	APP_FOLDER,
-	APP_SERVE_ROOT,
-	serveStatic,
-	installFakeHost
-} = require('../lib/app-window-host.cjs');
+const { APP_FOLDER, APP_SERVE_ROOT, serveStatic } = require('../lib/app-window-host.cjs');
+const { openFilledEditor } = require('../lib/filled-editor-page.cjs');
 const editors = require('./app-windows-fixtures/editors.cjs');
 
 const STATIC_ROOT = APP_SERVE_ROOT;
@@ -45,21 +41,8 @@ const DECLINES = {
 };
 
 /** Opens the filled editor and returns the page. */
-async function openEditor(browser, origin, family) {
-	const page = await browser.newPage({ viewport: { width: 900, height: 760 } });
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	await page.addInitScript(installFakeHost, {
-		bridge: TARGET.bridge,
-		family,
-		locale: 'fr',
-		host: null
-	});
-	await page.goto(origin + PAGE);
-	await TARGET.fill(page);
-	await page.locator(TARGET.ready).first().waitFor();
-	return { page, errors };
-}
+const openEditor = (browser, origin, family) =>
+	openFilledEditor(browser, origin + PAGE, TARGET, family);
 
 /** Types an entry whose trigger already exists and asks to save it. */
 async function raiseDuplicateWarning(page) {

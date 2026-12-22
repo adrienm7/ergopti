@@ -22,7 +22,7 @@
 ;    fetches it however it must, then HsTplRender runs synchronously on the
 ;    fetched values (HsTplValuesProvider).
 ;
-; Contract: docs/design/hotstring-templates.md. The driver's providers and its
+; Contract: packages/features/hotstrings/docs/hotstring-templates.md. The driver's providers and its
 ; executor are not here.
 ; Depends on JsonParse (core/text/engine/json.ahk), FSReadStrict
 ; (core/fs/adapters/file_system.ahk) and _SharedDir.

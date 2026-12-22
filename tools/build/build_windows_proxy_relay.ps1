@@ -1,5 +1,5 @@
 # tools/build/build_windows_proxy_relay.ps1
-# Builds ergopti-proxy-relay.exe (docs/design/proxy-auth-relay.md) reproducibly
+# Builds ergopti-proxy-relay.exe ({ergoptia.docs}/design/proxy-auth-relay.md) reproducibly
 # from the repository's Go sources; binary and source identity travel together.
 #
 # The Windows sign-in is SSPI through secur32.dll, standard library only, so the

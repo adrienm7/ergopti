@@ -1,0 +1,101 @@
+[
+	{
+		"source": "acor_fr-FR.dat",
+		"format": "autocorrect",
+		"items": [
+			{
+				"trigger": "ca va",
+				"output": "ça va",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["AutoCorrect fr-FR"],
+				"lookalikes": [],
+				"where": "DocumentList.xml#1"
+			},
+			{
+				"trigger": "(c)",
+				"output": "©",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["AutoCorrect fr-FR"],
+				"lookalikes": [],
+				"where": "DocumentList.xml#2"
+			},
+			{
+				"trigger": "<--",
+				"output": "←",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["AutoCorrect fr-FR"],
+				"lookalikes": [],
+				"where": "DocumentList.xml#4"
+			}
+		],
+		"skipped": [
+			{
+				"code": "unsupported_kind",
+				"label": "fmt",
+				"where": "DocumentList.xml#3",
+				"detail": null
+			}
+		],
+		"warnings": []
+	},
+	{
+		"source": "office_autocorrect.txt",
+		"format": "autocorrect",
+		"items": [
+			{
+				"trigger": "teh",
+				"output": "the",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["AutoCorrect"],
+				"lookalikes": [],
+				"where": "office_autocorrect.txt:2"
+			},
+			{
+				"trigger": "adn",
+				"output": "and",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["AutoCorrect"],
+				"lookalikes": [],
+				"where": "office_autocorrect.txt:3"
+			}
+		],
+		"skipped": [],
+		"warnings": [
+			{
+				"code": "unreadable_line",
+				"where": "office_autocorrect.txt:4",
+				"detail": null
+			}
+		]
+	}
+]

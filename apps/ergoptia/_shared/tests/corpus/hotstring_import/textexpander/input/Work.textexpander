@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>groupInfo</key>
+	<dict>
+		<key>groupName</key>
+		<string>Work snippets</string>
+	</dict>
+	<key>snippetsTE2</key>
+	<array>
+		<dict>
+			<key>abbreviation</key><string>;addr</string>
+			<key>abbreviationMode</key><integer>0</integer>
+			<key>label</key><string>Address</string>
+			<key>plainText</key><string>12 Main Street%key:tab%Springfield</string>
+			<key>snippetType</key><integer>0</integer>
+		</dict>
+		<dict>
+			<key>abbreviation</key><string>;dt</string>
+			<key>abbreviationMode</key><integer>2</integer>
+			<key>plainText</key><string>Due %@+7D%A %e %B %Y, 100% sure</string>
+			<key>snippetType</key><integer>1</integer>
+		</dict>
+		<dict>
+			<key>abbreviation</key><string>;q</string>
+			<key>abbreviationMode</key><integer>1</integer>
+			<key>plainText</key><string>"%clipboard"%|</string>
+			<key>snippetType</key><integer>0</integer>
+		</dict>
+		<dict>
+			<key>abbreviation</key><string>;hi</string>
+			<key>plainText</key><string>Hi %filltext:name=name%</string>
+			<key>snippetType</key><integer>0</integer>
+		</dict>
+		<dict>
+			<key>abbreviation</key><string>;ip</string>
+			<key>plainText</key><string>curl ifconfig.me</string>
+			<key>snippetType</key><integer>3</integer>
+		</dict>
+	</array>
+</dict>
+</plist>

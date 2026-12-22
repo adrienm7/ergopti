@@ -9,7 +9,7 @@
 --- `notify`, `beep`, `open`, `workflow`, `cursor`) through the driver's own
 --- output path. The expander (hotstrings/engine/expander/expander.lua) calls
 --- `resolve` before it touches the screen and `begin` once the render succeeded;
---- docs/design/hotstring-templates.md, "The operation executor contract", is the
+--- packages/features/hotstrings/docs/hotstring-templates.md, "The operation executor contract", is the
 --- specification.
 ---
 --- FEATURES & RATIONALE:

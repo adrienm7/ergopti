@@ -172,6 +172,8 @@ jobs:
       # retry, since one network error here stops every lane. An attempt can
       # fail after it has completed the clone, and --unshallow refuses a
       # complete clone, so it is passed only while the clone is still shallow.
+      # File contents are most of the history and the plan reads almost none:
+      # --filter=blob:none leaves them out, and Git fetches those a diff needs.
       # A third failure, or a clone still shallow afterwards, fails the step
       # rather than planning from a partial history, which would number a tag
       # that is already taken and publish nothing, silently.
@@ -184,7 +186,7 @@ jobs:
               if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
                   unshallow=(--unshallow)
               fi
-              if git fetch --prune "${unshallow[@]}" --tags origin; then
+              if git fetch --prune --filter=blob:none "${unshallow[@]}" --tags origin; then
                   break
               fi
               if [ "$attempt" = 3 ]; then

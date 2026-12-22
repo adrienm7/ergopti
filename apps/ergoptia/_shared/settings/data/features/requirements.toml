@@ -8,12 +8,12 @@
 # nothing external). tools/test/test-feature-requirements.cjs derives the same
 # lists from the code and fails in both directions: a feature that reaches a
 # requirement without declaring it, and a declared requirement nothing reaches.
-# docs/design/feature-requirements.md is the generated table
+# {ergoptia.docs}/design/feature-requirements.md is the generated table
 # (tools/codegen/codegen-feature-requirements.cjs).
 #
 # What is in the vocabulary: a component a feature reaches that the OS does not
 # provide by itself (an application, a runtime, an optional program — the PIN and
-# OPT rows of docs/design/owned-runtimes.md), or a kernel interface the user must
+# OPT rows of {ergoptia.docs}/design/owned-runtimes.md), or a kernel interface the user must
 # open to Ergopti (evdev, uinput). What is not: what the whole driver needs
 # whatever feature is on (Hammerspoon and its Accessibility grant, the
 # AutoHotkey runtime, LuaJIT, GTK and WebKitGTK), the OS's own tools
@@ -204,6 +204,8 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 "hotstrings/engine/injector.lua" = ["hotstrings.**", "llm.**", "layout.emulated_layout", "layout.ergopti_base", "layout.ergopti_alt_gr", "layout.ergopti_variant", "layout.emulate_number_row", "layout.emulate_top_row", "layout.emulate_home_row", "layout.emulate_bottom_row"]
 # The template executor presses its keys and types its text through the injector.
 "hotstrings/engine/template/runner.lua" = ["hotstrings.**"]
+# The palette presses the keys of a hotstring chosen in its window.
+"hotstrings/ui/hotstring_palette.lua" = ["hotstrings.**"]
 "hotstrings/engine/dynamic/" = ["hotstrings.dynamic.*"]
 "shortcuts/engine/manager.lua" = ["shortcuts.**"]
 "tap_hold/engine/manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]

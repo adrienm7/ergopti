@@ -4,7 +4,7 @@
 --- MODULE: Template Desktop Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Every operating system call of the hotstring output templates
---- (docs/design/hotstring-templates.md) on macOS: the frontmost application and
+--- (packages/features/hotstrings/docs/hotstring-templates.md) on macOS: the frontmost application and
 --- window, the browser address (AppleScript through the owned shell runner,
 --- Accessibility for Firefox), the clipboard and the selection, the user, the
 --- machine, the locale, the battery, the personal folder, a notification, a

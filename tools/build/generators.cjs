@@ -221,6 +221,14 @@ const GENERATORS = [
 		outputs: ['{ergoptia}/_shared/ui/_generated/hotstring_template_registry.js']
 	},
 	{
+		script: 'codegen/codegen-hotstring-import-sources.cjs',
+		outputs: [
+			'{ergoptia}/_shared/ui/_generated/hotstring_import_sources.js',
+			'{ergoptia}/_shared/ui/_generated/remap_import_catalog.js',
+			'{ergoptia}/_shared/ui/_generated/hotstring_import_words.js'
+		]
+	},
+	{
 		script: 'codegen/codegen-slot-roles.cjs',
 		outputs: [
 			'{ergoptia}/_shared/shortcuts/engine/slot_roles_data.lua',
@@ -307,6 +315,10 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-touchpad-registry.cjs',
 		outputs: ['{ergoptia}/windows/_generated/touchpad_registry.ahk']
+	},
+	{
+		script: 'codegen/codegen-web-theme-scale.cjs',
+		outputs: ['{ergoptia}/_shared/ui/_generated/theme_scale.css']
 	},
 	{
 		script: 'codegen/codegen-native-theme.cjs',
@@ -532,7 +544,7 @@ const GENERATORS = [
 	{
 		// Splices the tables between the document's GENERATED markers; the prose stays.
 		script: 'codegen/codegen-owned-runtimes.cjs',
-		outputs: ['{docs}/design/owned-runtimes.md']
+		outputs: ['{ergoptia.docs}/design/owned-runtimes.md']
 	},
 	{
 		script: 'codegen/codegen-keystats-roi-case.cjs',
@@ -563,13 +575,13 @@ const GENERATORS = [
 	{
 		script: 'codegen/codegen-feature-inventory.cjs',
 		outputs: [
-			'{docs}/feature-inventory.md',
+			'{ergoptia.docs}/feature-inventory.md',
 			'{site.routes}/ergoptia/feature-inventory.json',
 			'{site.routes}/ergoptia/action-inventory.json',
 			'{site.routes}/ergoptia/menu-gaps.json',
 			'{site.routes}/ergoptia/input-inventory.json',
 			'{site.routes}/ergoptia/behavior-inventory.json',
-			'{docs}/behavior-inventory.md'
+			'{ergoptia.docs}/behavior-inventory.md'
 		]
 	},
 	{
@@ -612,11 +624,11 @@ const GENERATORS = [
 		// manifest change shipped them stale: the parity table broke the Linux
 		// parity check on dev (2026-11-23).
 		script: 'codegen/codegen-feature-requirements.cjs',
-		outputs: ['{docs}/design/feature-requirements.md']
+		outputs: ['{ergoptia.docs}/design/feature-requirements.md']
 	},
 	{
 		script: 'codegen/codegen-platform-parity.cjs',
-		outputs: ['{docs}/platform-parity-table.md']
+		outputs: ['{ergoptia.docs}/platform-parity-table.md']
 	},
 	{
 		// The only binary output: it is rewritten only when its decoded pixels change.
@@ -636,6 +648,21 @@ const GENERATORS = [
 			'{tools}/codegen/codegen-windows-app-icons.cjs'
 		],
 		outputs: ['{site_img}/apps/app-cloner.ico', '{site_img}/apps/encryptor.ico']
+	},
+	{
+		// Binary too: the pause badge on the paused tray logos, rewritten only when pixels change.
+		script: 'codegen/codegen-tray-paused-icons.cjs',
+		precommitInputs: [
+			'{site_img}/logo/logo_simple.svg',
+			'{site_img}/logo/logo_simple_disabled.png',
+			'{site_img}/logo/logo_black.png',
+			'{tools}/codegen/codegen-tray-paused-icons.cjs'
+		],
+		outputs: [
+			'{ergoptia}/_shared/tray/data/ergopti_tray_paused.png',
+			'{ergoptia}/_shared/tray/data/ergopti_tray_black.png',
+			'{site_img}/logo/logo_simple_disabled.ico'
+		]
 	},
 	{
 		// The Linux tray's row images: flag copies and app icons rendered at 32 px.

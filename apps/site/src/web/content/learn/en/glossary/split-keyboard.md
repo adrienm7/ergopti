@@ -13,20 +13,24 @@ sources:
   - title: Ergonomic keyboard
     url: https://en.wikipedia.org/wiki/Ergonomic_keyboard
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Split Keyboard
     url: https://docs.qmk.fm/features/split_keyboard
     publisher: QMK Firmware
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Split Keyboards
     url: https://zmk.dev/docs/features/split-keyboards
     publisher: ZMK Firmware
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'ZSA Moonlander: Next-gen Ergonomics'
     url: https://www.zsa.io/moonlander
     publisher: ZSA Technology Labs
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: 'Computer Workstations eTool: Keyboards'
+    url: https://www.osha.gov/etools/computer-workstations/components/keyboards
+    publisher: OSHA
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 On a one-piece keyboard, both hands meet in the middle, so the wrists often
@@ -46,7 +50,8 @@ halves send it key positions, often over Bluetooth.
 Splits often come with a [columnar stagger](term:columnar-stagger) and a
 [thumb cluster](term:thumb-cluster), but they do not have to. They change
 only the hardware: your [keyboard layout](term:keyboard-layout) stays the
-same. Research on comfort is mixed, so talk to a health professional if
+same. OSHA notes that research does not conclusively show alternative
+keyboards prevent discomfort or injury, so talk to a health professional if
 typing hurts. The article
 [What are ortholinear and split keyboards?](article:what-are-ortholinear-and-split-keyboards)
 and [Typing ergonomics and RSI](article:typing-ergonomics-and-rsi) go further.

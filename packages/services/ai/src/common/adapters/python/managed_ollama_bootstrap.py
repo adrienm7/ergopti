@@ -226,7 +226,7 @@ class NetworkSnapshot:
 
         The macOS sign-in relay replaces the proxy the daemon selects with its
         loopback route, or removes every proxy after a refused sign-in
-        (docs/design/proxy-auth-relay.md, "macOS managed daemon").
+        ({ergoptia.docs}/design/proxy-auth-relay.md, "macOS managed daemon").
 
         Args:
             changes: Captured variable name (one the policy captures) to its new

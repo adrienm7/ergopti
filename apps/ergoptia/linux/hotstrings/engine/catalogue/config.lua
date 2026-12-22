@@ -48,6 +48,7 @@ local Languages = require("hotstrings.engine.languages")
 local BulkScope = require("hotstrings.engine.bulk_scope")
 local ChoiceCatalogue = require("hotstrings.engine.choice_catalogue")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
+local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
 local PersonalAdoption = require("settings.engine.preferences.personal_file_adoption")
 local ManifestReader = require("menu.engine.manifest_reader")
 local Preferences = require("hotstrings.engine.matcher.preferences")
@@ -2726,6 +2727,26 @@ end
 -- ======= 7/ Queries ======================
 -- =========================================
 -- =========================================
+
+--- The live hotstrings as the palette lists them (_shared/hotstrings/engine/
+--- palette/catalogue.lua): only the enabled ones, each with what it types.
+--- @return table Array of { trigger, output, group, section, is_private, personal, kind, record }.
+function M.palette_mappings()
+	local list = {}
+	for _, mapping in ipairs(_live_mappings) do
+		local kind = "text"
+		if mapping.action ~= nil or mapping.workflow ~= nil then kind = "action"
+		elseif mapping.template == true then kind = "template"
+		elseif mapping.has_key_tokens == true then kind = "keys" end
+		list[#list + 1] = {
+			trigger = mapping.trigger, output = mapping.replacement, group = mapping.group,
+			section = mapping.section, is_private = mapping.is_private == true,
+			personal = mapping.group == PERSONAL_CATEGORY or mapping.personal_source ~= nil,
+			kind = kind, record = mapping,
+		}
+	end
+	return list
+end
 
 function M.mapping_count() return #_mappings end
 function M.parse_error_count() return _parse_errors end

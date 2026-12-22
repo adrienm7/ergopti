@@ -10,7 +10,8 @@
 		<script src="../a11y_prefs.js"></script>
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
-		<link rel="stylesheet" href="style.css?v=8" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
+		<link rel="stylesheet" href="style.css?v=10" />
 		<script src="../host_bridge.js"></script>
 		<!-- The pages, their questions and checklists, generated from the
 		     manifest's [onboarding] declaration. -->
@@ -104,6 +105,39 @@
 					<div class="checklist-body" id="page-checklist-body"></div>
 				</details>
 			</section>
+
+			<!-- The offer to import from another application (import_step.js). -->
+			<section class="step hidden" id="step-import">
+				<h1 id="import-title"></h1>
+				<p class="desc" id="import-desc"></p>
+				<section
+					class="tools-found hidden"
+					id="import-detected"
+					aria-labelledby="import-detected-label"
+				>
+					<h2 class="question-label" id="import-detected-label"></h2>
+					<ul class="tool-names" id="import-detected-list"></ul>
+				</section>
+				<fieldset class="question">
+					<legend class="question-label" id="import-question-label"></legend>
+					<div class="radio-row">
+						<label class="radio-card">
+							<input type="radio" name="import" value="yes" id="import-yes" />
+							<span class="radio-label" id="import-yes-label"></span>
+						</label>
+						<label class="radio-card">
+							<input type="radio" name="import" value="no" id="import-no" checked />
+							<span class="radio-label" id="import-no-label"></span>
+						</label>
+					</div>
+				</fieldset>
+				<p class="warning hidden" id="import-hotstrings-off"></p>
+				<p class="hint" id="import-later"></p>
+				<details class="checklist tools-supported">
+					<summary id="import-supported-summary"></summary>
+					<ul class="tool-names" id="import-supported-list"></ul>
+				</details>
+			</section>
 		</main>
 
 		<footer class="btns">
@@ -111,6 +145,10 @@
 			<button type="button" class="primary" id="btn-next"></button>
 		</footer>
 
-		<script src="script.js?v=14"></script>
+		<!-- The names of the applications the import step lists. -->
+		<script src="../_generated/hotstring_import_sources.js"></script>
+		<script src="import_step_view.js?v=1"></script>
+		<script src="import_step.js?v=1"></script>
+		<script src="script.js?v=15"></script>
 	</body>
 </html>

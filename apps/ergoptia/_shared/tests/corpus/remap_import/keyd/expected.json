@@ -1,0 +1,101 @@
+{
+	"items": [
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "escape",
+				"hold_modifier": "ctrl"
+			},
+			"key": "caps_lock",
+			"tap": "escape",
+			"hold": {
+				"modifiers": ["ctrl"]
+			},
+			"kind": "tap_hold",
+			"where": "default.conf:5"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "",
+				"hold_layer": "nav"
+			},
+			"key": "space",
+			"tap": "space",
+			"hold": {
+				"layer": "nav"
+			},
+			"kind": "tap_hold",
+			"where": "default.conf:6"
+		},
+		{
+			"maps": false,
+			"reason": "key_not_in_catalog",
+			"setting": null,
+			"key": "a",
+			"tap": "a",
+			"hold": {
+				"modifiers": ["shift"]
+			},
+			"kind": "tap_hold",
+			"where": "default.conf:7"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"hold_layer": "nav"
+			},
+			"key": "alt_gr",
+			"hold": {
+				"layer": "nav"
+			},
+			"kind": "tap_hold",
+			"where": "default.conf:8"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "one_shot_shift",
+				"hold_modifier": ""
+			},
+			"key": "left_shift",
+			"tap": "one_shot_shift",
+			"kind": "remap",
+			"where": "default.conf:9"
+		},
+		{
+			"maps": false,
+			"reason": "combo",
+			"setting": null,
+			"key": "j+k",
+			"kind": "combo",
+			"where": "default.conf:10"
+		},
+		{
+			"maps": true,
+			"reason": null,
+			"setting": {
+				"tap_action": "caps_lock",
+				"hold_modifier": ""
+			},
+			"key": "escape",
+			"tap": "caps_lock",
+			"kind": "remap",
+			"where": "default.conf:11"
+		},
+		{
+			"maps": false,
+			"reason": "shortcut",
+			"setting": null,
+			"key": "h",
+			"kind": "shortcut",
+			"where": "default.conf:14",
+			"label": "nav"
+		}
+	],
+	"fragment": "[tap_hold.keys.caps_lock]\ntap_action = \"escape\"\nhold_modifier = \"ctrl\"\n\n[tap_hold.keys.space]\ntap_action = \"\"\nhold_layer = \"nav\"\n\n[tap_hold.keys.alt_gr]\nhold_layer = \"nav\"\n\n[tap_hold.keys.left_shift]\ntap_action = \"one_shot_shift\"\nhold_modifier = \"\"\n\n[tap_hold.keys.escape]\ntap_action = \"caps_lock\"\nhold_modifier = \"\"\n"
+}

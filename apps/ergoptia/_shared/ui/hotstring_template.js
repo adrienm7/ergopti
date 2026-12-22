@@ -26,7 +26,7 @@
  *    the sibling scripts hotstring_template_text.js, _numbers.js, _dates.js and
  *    _results.js, loaded before this one.
  *
- * Contract: docs/design/hotstring-templates.md.
+ * Contract: packages/features/hotstrings/docs/hotstring-templates.md.
  * ==============================================================================
  */
 

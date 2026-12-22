@@ -4,7 +4,7 @@
 --- MODULE: Screen Vision Service (macOS)
 --- DESCRIPTION:
 --- The macOS implementation of the screen vision service
---- (docs/design/screen-vision.md). Capture, image matching and Vision text
+--- ({ergoptia.docs}/design/screen-vision.md). Capture, image matching and Vision text
 --- recognition run in the signed launcher's headless worker
 --- (launcher/Sources/ErgoptiPlus/ScreenVisionWorker.swift); this module sends
 --- it one JSON request per call and reads one JSON answer. Text targets are

@@ -93,6 +93,7 @@ local RunnerContract = require("tests.runner_contract")
 local TEST_MANIFEST = require("tests.test_manifest")
 local ModuleGroups = require("tests.support.module_groups")
 local RunnerFiles = require("tests.lua.core.runner_files")
+local RunnerRedFile = require("tests.lua.core.runner_red_file")
 
 -- --only <substr> / --only=<substr>: run only test cases whose name contains the
 -- substring, so a single behaviour can be re-run in isolation.
@@ -100,9 +101,11 @@ local RunnerFiles = require("tests.lua.core.runner_files")
 -- CI can shard the suite. The groups partition the manifest exactly.
 -- --files=<list>: run the listed test files (paths relative to the driver root),
 -- the tests of the features a change touches (or ERGOPTI_TEST_FILES, below).
+-- --red-file=<path>: write which modules are red (runner_red_file.lua).
 local only_filter = nil
 local module_group = nil
 local files_list = nil
+local red_file = nil
 if arg then
 	for i = 1, #arg do
 		if type(arg[i]) == "string" and arg[i]:match("^%-%-files=") then
@@ -111,6 +114,8 @@ if arg then
 				io.stderr:write("tests/run.lua: --files requires a list file\n")
 				os.exit(2)
 			end
+		elseif type(arg[i]) == "string" and arg[i]:match("^%-%-red%-file=.") then
+			red_file = arg[i]:gsub("^%-%-red%-file=", "")
 		elseif arg[i] == "--module" or (type(arg[i]) == "string" and arg[i]:match("^%-%-module=")) then
 			if arg[i] == "--module" then
 				module_group = arg[i + 1]
@@ -278,6 +283,9 @@ end)
 local dialogs_escaped = require("tests.support.dialog_host_guard").report(function(line)
 	io.stderr:write("tests/run.lua: " .. line)
 end)
+
+RunnerRedFile.publish(red_file, total_modules, r,
+	notices_escaped or dialogs_escaped or helpers.timing_failed())
 
 if r.failed > 0 then
 	for _, f in ipairs(r.failures) do

@@ -170,9 +170,15 @@ _TooltipClampRect(X, Y, W, H, L, Top, R, B, Margin) {
 		}
 }
 
-; Physical pixels per layout unit. Tooltip sizes are layout units (the Gui is
-; DPI-scaled) while caret, UIA, window and monitor coordinates are physical, so
-; every size or offset crossing that boundary goes through this one factor.
+; Driver pixels per layout unit. Tooltip sizes are layout units (the Gui is
+; DPI-scaled) while window and monitor coordinates are this process's pixels, so
+; every size or offset crossing that boundary goes through this one factor. It is
+; the same on every monitor: AutoHotkey is system DPI aware, so on a monitor of
+; another scale Windows gives scaled coordinates and scales the drawn window
+; back. The size on the glass therefore already follows the monitor that holds
+; the caret, and that monitor's own DPI here would count its scale twice. What
+; crosses the two spaces is the caret, read in physical pixels by the worker:
+; see CaretGeomToDriver.
 _TooltipDpiScale() {
 		return A_ScreenDPI / 96
 }
@@ -2261,7 +2267,7 @@ _TooltipParseUiaBounds(Status, Result) {
 		if (Parts.Length = 5) {
 				Source := Parts.Pop()
 				if !(Source = "element" || Source = "msaa_caret" || Source = "uia_caret"
-						|| Source = "uia_selection")
+						|| Source = "uia_selection" || Source = "gui_caret")
 						return 0
 		}
 		if (Parts.Length != 4)
@@ -2280,32 +2286,28 @@ _TooltipParseUiaBounds(Status, Result) {
 		return { l: Values[1], t: Values[2], r: Values[3], b: Values[4], Source: Source }
 }
 
-_TooltipPositionFromUiaBounds(Rect) {
-		global _TOOLTIP_OFFSET_BELOW, _TOOLTIP_OFFSET_RIGHT
+; The anchor of one worker rectangle, in this process's coordinates.
+; @param Rect {Object} As _TooltipParseUiaBounds, physical pixels.
+; @returns {Object} { Type, X, Y, H, Source }.
+_TooltipAnchorFromUiaBounds(Rect) {
 		global _TOOLTIP_MAX_CARET_HEIGHT_PX
-		W := Rect.r - Rect.l
-		H := Rect.b - Rect.t
 		Source := Rect.HasOwnProp("Source") ? Rect.Source : "element"
-		; UIA rects are physical pixels; the shared threshold is layout units. A
-		; caret source taller than a caret is the field, so it falls to the box.
-		if (H < _TOOLTIP_MAX_CARET_HEIGHT_PX * _TooltipDpiScale()) {
-				if (Source = "msaa_caret") {
-						_TooltipCountResolveExit("msaa_caret")
-						return { Type: "caret", X: Rect.l, Y: Rect.t, H: H, Source: Source }
-				}
-				if (Source = "uia_caret") {
-						_TooltipCountResolveExit("uia_caret_range")
-						return { Type: "caret", X: Rect.l, Y: Rect.t, H: H, Source: Source }
-				}
-				if (Source = "uia_selection") {
-						_TooltipCountResolveExit("uia_selection")
-						return { Type: "caret", X: Rect.l, Y: Rect.t, H: H, Source: Source }
-				}
-				_TooltipCountResolveExit("uia_caret")
-				return { Type: "caret", X: Rect.l, Y: Rect.t, H: H, Source: Source }
-		}
-		_TooltipCountResolveExit("uia_box")
-		return { Type: "input_box", X: Rect.l + W // 2, Y: Rect.b, H: 0 }
+		Box := CaretGeomToDriver({ X: Rect.l, Y: Rect.t, W: Rect.r - Rect.l, H: Rect.b - Rect.t },
+				_TooltipMonitorSpaces())
+		; The shared threshold is layout units. A caret source taller than a caret
+		; is the field, so it falls to the box.
+		if (Box.H < _TOOLTIP_MAX_CARET_HEIGHT_PX * _TooltipDpiScale())
+				return { Type: "caret", X: Box.X, Y: Box.Y, H: Box.H, Source: Source }
+		return { Type: "input_box", X: Box.X + Box.W / 2, Y: Box.Y + Box.H, H: 0, Source: Source }
+}
+
+; The same for one answered probe, counted under the exit of its source.
+_TooltipPositionFromUiaBounds(Rect) {
+		static Exits := Map("msaa_caret", "msaa_caret", "uia_caret", "uia_caret_range",
+				"uia_selection", "uia_selection", "gui_caret", "caret", "element", "uia_caret")
+		Anchor := _TooltipAnchorFromUiaBounds(Rect)
+		_TooltipCountResolveExit(Anchor.Type = "caret" ? Exits[Anchor.Source] : "uia_box")
+		return Anchor
 }
 
 _TooltipOnUiaBoundsTerminal(Status, Context, Result,
@@ -2409,7 +2411,8 @@ _TooltipResolvePosition(DeferUia := false) {
 		CachedPosition := _TooltipPositionCache
 		CacheNowTick := A_TickCount
 		if _TooltipPositionCacheCanReuse(CachedPosition, ActiveHwnd,
-				CurrentEnvironment, CacheNowTick, TOOLTIP_POSITION_CACHE_MS,
+				CurrentEnvironment, CacheNowTick,
+				_TooltipPositionLifetime(CachedPosition, ActiveHwnd, TOOLTIP_POSITION_CACHE_MS),
 				WIGetFocusedControlToken()) {
 				_TooltipCountResolveExit("cache")
 				return { Type: CachedPosition["type"],
@@ -2493,7 +2496,11 @@ _TooltipCachePosition(Hwnd, Pos, Context := 0) {
 				"h", Pos.H,
 				"tick", A_TickCount,
 				"environment", Context is Map ? Context["Environment"]
-					: _TooltipReadPositionReceipt(Hwnd)
+					: _TooltipReadPositionReceipt(Hwnd),
+				; Which caret feed wrote it, and where the window was then
+				; (_TooltipPositionLifetime); empty for a sampled position.
+				"feed", Context is Map ? Context.Get("Feed", "") : "",
+				"origin", Context is Map ? Context.Get("Origin", "") : ""
 		)
 		return Pos
 }

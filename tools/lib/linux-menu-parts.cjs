@@ -24,7 +24,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { scriptTokens } = require('./script-source.cjs');
+const { luaBlocks, scriptTokens } = require('./script-source.cjs');
 
 const LINUX_MENU_ROOT = 'linux/menu/ui/builder/builder.lua';
 // The closed set of part modules, by module name. Each section's builder
@@ -74,42 +74,18 @@ function partFile(moduleName) {
 /** Lexes Lua with each token's block depth; null on unbalanced blocks. */
 function lex(source) {
 	if (typeof source !== 'string') return null;
-	const tokens = scriptTokens(source, '.lua');
-	const depth = [],
-		braces = [],
-		stack = [],
-		brackets = [],
-		closes = new Map();
-	let awaitingDo = 0;
-	for (let at = 0; at < tokens.length; at++) {
-		const token = tokens[at];
-		depth[at] = stack.length;
+	const tokens = scriptTokens(source, '.lua'),
+		blocks = luaBlocks(tokens);
+	const braces = [],
+		brackets = [];
+	tokens.forEach((token, at) => {
 		braces[at] = brackets.at(-1);
-		if (token.kind === 'symbol' && ['{', '(', '['].includes(token.value))
-			brackets.push(token.value);
-		if (token.kind === 'symbol' && ['}', ')', ']'].includes(token.value)) brackets.pop();
-		// A closing label (::continue::) is followed by a keyword, not a method name.
-		const afterLabel =
-			tokens[at - 1]?.value === ':' &&
-			tokens[at - 2]?.value === ':' &&
-			tokens[at - 3]?.kind === 'identifier' &&
-			tokens[at - 4]?.value === ':' &&
-			tokens[at - 5]?.value === ':';
-		if (token.kind !== 'identifier' || (['.', ':'].includes(tokens[at - 1]?.value) && !afterLabel))
-			continue;
-		if (['function', 'if', 'for', 'while', 'repeat'].includes(token.value)) {
-			stack.push({ word: token.value, at });
-			if (['for', 'while'].includes(token.value)) awaitingDo++;
-		} else if (token.value === 'do') {
-			if (awaitingDo) awaitingDo--;
-			else stack.push({ word: 'do', at });
-		} else if (token.value === 'end' || token.value === 'until') {
-			const block = stack.pop();
-			if (!block || (token.value === 'until') !== (block.word === 'repeat')) return null;
-			closes.set(block.at, at);
-		}
-	}
-	return stack.length || brackets.length ? null : { source, tokens, depth, braces, closes };
+		if (token.kind !== 'symbol') return;
+		if (['{', '(', '['].includes(token.value)) brackets.push(token.value);
+		if (['}', ')', ']'].includes(token.value)) brackets.pop();
+	});
+	if (!blocks || brackets.length) return null;
+	return { source, tokens, depth: blocks.scopes, braces, closes: blocks.closes };
 }
 
 /** Whether the tokens at `at` spell `statement`, string bytes included. */

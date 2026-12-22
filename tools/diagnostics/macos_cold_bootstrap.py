@@ -16,6 +16,7 @@ import time
 
 from hs274_hammerspoon import native_lifecycle
 import macos_app_dirs as app_dirs
+import macos_engine
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 PREFIX = Path("apps/ergoptia")
@@ -269,7 +270,7 @@ def receive_owned(app, output, expected_sha):
     subprocess.run(["/usr/bin/ditto", str(app), str(copied)], check=True)
     subprocess.run(["/usr/bin/codesign", "--verify", "--strict", "--deep", str(copied)], check=True)
     helper = copied / "Contents/MacOS/Ergoptia"
-    hammerspoon = copied / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+    hammerspoon = macos_engine.engine_executable(copied)
     if not helper.is_file() or not hammerspoon.is_file():
         raise RuntimeError("Signed native launcher and embedded Hammerspoon are required")
     resources = copied / "Contents/Resources"
@@ -284,7 +285,7 @@ def receive_owned(app, output, expected_sha):
         raise RuntimeError(
             "Cold application was not built from the pinned official Hammerspoon archive"
         )
-    info = copied / "Contents/Frameworks/Hammerspoon.app/Contents/Info.plist"
+    info = macos_engine.engine_bundle(copied) / "Contents/Info.plist"
     if plistlib.loads(info.read_bytes())["CFBundleShortVersionString"] != "1.1.1":
         raise RuntimeError("Cold native Hammerspoon version differs")
     source_hashes = {}

@@ -35,6 +35,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 // The application's folder names (manifest/products.json via app_dirs).
 const { folderName } = require('./lib/app-dirs.cjs');
+const { makeDocument } = require('./support/dialog-page-dom.cjs');
 const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -99,75 +100,11 @@ const en = locales.en;
 // =============================
 // =============================
 
-/** One element: the few properties and methods the page touches. */
-function element(id, tag) {
-	return {
-		id,
-		tagName: (tag || 'div').toUpperCase(),
-		textContent: '',
-		className: '',
-		type: '',
-		disabled: false,
-		hidden: false,
-		listeners: {},
-		childNodes: [],
-		get firstChild() {
-			return this.childNodes[0] || null;
-		},
-		appendChild(child) {
-			this.childNodes.push(child);
-			return child;
-		},
-		removeChild(child) {
-			this.childNodes = this.childNodes.filter((node) => node !== child);
-			return child;
-		},
-		addEventListener(type, handler) {
-			(this.listeners[type] = this.listeners[type] || []).push(handler);
-		},
-		dispatch(type) {
-			for (const handler of this.listeners[type] || []) handler({ target: this });
-		}
-	};
-}
-
-/** Builds the document of index.html, element ids and states read from the real file. */
-function makeDocument() {
-	const html = fs.readFileSync(path.join(PAGE, 'index.html'), 'utf8');
-	const elements = {};
-	for (const match of html.matchAll(/<(\w+)([^>]*)\bid="([^"]+)"([^>]*)>/g)) {
-		const el = element(match[3], match[1]);
-		const attributes = match[2] + match[4];
-		el.disabled = /\bdisabled\b/.test(attributes);
-		el.hidden = /\bhidden\b/.test(attributes);
-		elements[match[3]] = el;
-	}
-	const listeners = {};
-	return {
-		elements,
-		listeners,
-		body: element('body', 'body'),
-		// a11y_prefs.js writes the reading preferences on the root (none here).
-		documentElement: { setAttribute() {}, removeAttribute() {}, getAttribute: () => null },
-		readyState: 'complete',
-		addEventListener(type, handler) {
-			(listeners[type] = listeners[type] || []).push(handler);
-		},
-		createElement: (tag) => element('', tag),
-		getElementById(id) {
-			return elements[id] || null;
-		},
-		querySelectorAll() {
-			return [];
-		}
-	};
-}
-
 /** Loads the page into a sandbox and returns what the host sees of it. */
 function loadPage(strings) {
 	const posted = [];
 	const logged = [];
-	const document = makeDocument();
+	const document = makeDocument(PAGE);
 	const pageConsole = {
 		log: console.log,
 		warn: console.warn,
@@ -424,6 +361,52 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 	expect(el.logged.hidden, 'offline names a log file');
 	expect(el['btn-update'].hidden, 'offline offers an update');
 	expect(el.others.hidden, 'offline lists other channels it never read');
+	expect(el.health.hidden, 'a failure without the check record claims a last success');
+
+	// A failed check says when one last succeeded and flags a week of failures
+	// (the shared schedule's check_health, Circut-inspired)
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		last_success_at: 1700000000,
+		stale: true
+	});
+	expect(!el.health.hidden, 'a week of failed checks is not shown');
+	expect(/\bstale\b/.test(el.health.className), 'a week of failed checks is not flagged');
+	expect(
+		el.health.textContent.includes(en['update_check.stale_failures']) &&
+			el.health.textContent.startsWith(en['update_check.last_success'].split('{date}')[0]),
+		`the health line reads "${el.health.textContent}"`
+	);
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		stale: true
+	});
+	expect(
+		el.health.textContent.startsWith(en['update_check.never_succeeded']),
+		`a check that never succeeded reads "${el.health.textContent}"`
+	);
+	receive({
+		type: 'state',
+		state: 'offline',
+		channel: 'dev',
+		current: 'v0.0.0-dev.144',
+		reason_key: 'update_check.offline',
+		last_success_at: 1700000000,
+		stale: false
+	});
+	expect(!/\bstale\b/.test(el.health.className), 'a recent success is flagged');
+	expect(
+		!el.health.textContent.includes(en['update_check.stale_failures']),
+		'a recent success names a firewall'
+	);
 
 	// An unavailable service says to try later, without Report or log
 	receive({

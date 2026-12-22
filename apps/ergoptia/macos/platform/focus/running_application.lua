@@ -85,6 +85,14 @@ function M.all()
 	return application.runningApplications() or {}
 end
 
+--- Returns the application in front, which a caller may activate again later.
+--- @return userdata|table|nil app The frontmost application, or nil.
+function M.frontmost()
+	local application = application_namespace()
+	if not application or type(application.frontmostApplication) ~= "function" then return nil end
+	return application.frontmostApplication()
+end
+
 --- Returns the application object of the running Hammerspoon process.
 --- @return userdata|table|nil app This process as an application, or nil.
 function M.current()

@@ -14,16 +14,16 @@ sources:
   - title: Touch typing
     url: https://en.wikipedia.org/wiki/Touch_typing
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Workman Keyboard Layout Philosophy
     url: https://workmanlayout.org/
     publisher: workmanlayout.org
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Disposition de clavier bépo
     url: https://bepo.fr/wiki/Accueil
     publisher: bepo.fr
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 Think of it as the base camp of your fingers. In

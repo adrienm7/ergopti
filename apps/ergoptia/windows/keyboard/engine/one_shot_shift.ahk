@@ -49,9 +49,12 @@ OneShotShift() {
 		}
 		try {
 				OwnerToken := SIHO_StartOwned(ihvText, "one-shot-shift", true)
-				; Refusing a second exclusive capture leaves the admitted latch alone.
-				if !OwnerToken
+				; Refusing a second exclusive capture leaves the admitted latch alone;
+				; a one-shot already waiting only gets its whole time limit again.
+				if !OwnerToken {
+						OneShotShiftRestart()
 						return
+				}
 				try {
 						; Start may pump teardown. Publish only the exact admitted frame.
 						PreviousCritical := Critical("On")
@@ -131,6 +134,25 @@ OneShotShift() {
 						SendNewResult(Scalar)
 				}
 		}
+}
+
+; Gives a one-shot Shift still waiting for its key its whole time limit again, as
+; a second tap does on macOS and Linux (their arm refreshes the deadline).
+; AutoHotkey restarts the timer when Timeout is assigned to a hook in progress.
+; A one-shot cancelled by OneShotShiftFix stays cancelled, and 0 (no time limit)
+; has nothing to restart.
+; @returns {Boolean} True when a waiting one-shot was restarted.
+OneShotShiftRestart() {
+		global OneShotShiftEnabled
+		TimeoutMs := TapHoldValidOneShotTimeoutMs(TapHoldOneShotTimeoutMs())
+		PreviousCritical := Critical("On")
+		try {
+				Hook := SIHO_HookOf("one-shot-shift")
+				if A_IsSuspended || !IsObject(Hook) || !OneShotShiftEnabled || TimeoutMs == 0
+						return false
+				Hook.Timeout := TimeoutMs / 1000
+				return true
+		} finally Critical(PreviousCritical)
 }
 
 OneShotShiftFix() {

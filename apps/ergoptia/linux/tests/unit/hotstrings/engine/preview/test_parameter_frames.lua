@@ -82,7 +82,8 @@ helpers.describe("complete shared Hotstrings parameter frames", function()
 			end
 			helpers.assert_eq(delay_index, #corpus.linux_delays_ms, "every expansion delay row carries its value")
 			local preview = assert(find(rows, i18n.get(corpus.parents.preview))).menu
-			helpers.assert_eq(#preview, #corpus.preview.linux + 1, "the presence provider draws its two native rows")
+			-- The presence provider draws two rows; the placement one draws none here.
+			helpers.assert_eq(#preview, #corpus.preview.linux, "the presence provider draws its two native rows")
 			for index, key in ipairs({ "tooltip_magic", "tooltip_autocorrect", "tooltip_ai" }) do
 				helpers.assert_eq(preview[index].title, i18n.get("menu.hotstrings." .. key))
 			end
@@ -97,6 +98,23 @@ helpers.describe("complete shared Hotstrings parameter frames", function()
 			helpers.assert_eq(word[#word - 1].title, "-")
 			helpers.assert_eq(word[#word].title, i18n.get("menu.hotstrings.add_delimiter"))
 		end)
+	end)
+	helpers.it("says why the bubbles are not at the caret, under Wayland only (caret-tooltip)", function()
+		local DisplayServer = require("core.ui.engine.display_server")
+		for _, session in ipairs({ "wayland", "x11" }) do
+			DisplayServer._set_for_test(session)
+			local ok, err = pcall(with_frames, function(rows, i18n)
+				local row = find(rows, i18n.get("menu.hotstrings.tooltip_caret_wayland"))
+				if session == "x11" then
+					helpers.assert_nil(row, "an X11 session places the bubbles at the caret")
+					return
+				end
+				helpers.assert_eq(row.disabled, true, "the row is a statement, not a switch")
+				helpers.assert_nil(row.fn)
+			end)
+			DisplayServer._set_for_test(nil)
+			if not ok then error(err, 0) end
+		end
 	end)
 	helpers.it("keeps retained Linux parameter parents while bulk commands refuse a held pause", function()
 		with_frames(function(rows, i18n, context)

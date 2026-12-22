@@ -91,6 +91,10 @@ return {
 		counters_file = "template_counters.json",
 		borrower = "hotstring_template",
 	},
+	hotstring_import = {
+		request_key = "onboarding_import_request",
+		sources_file = "hotstrings/data/import_sources.json",
+	},
 	linux_launchers = {
 		package = "/usr/bin/ergoptia",
 		flatpak = "/app/bin/ergoptia",

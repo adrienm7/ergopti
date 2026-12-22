@@ -6,8 +6,10 @@
 		<script src="../a11y_prefs.js"></script>
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
 		<script src="../theme_tokens.js"></script>
-		<link rel="stylesheet" href="style.css?v=11" />
+		<link rel="stylesheet" href="style.css?v=12" />
+		<link rel="stylesheet" href="../hotstring_import/wizard.css" />
 		<script src="../_generated/identifiers.js"></script>
 		<script src="../i18n.js"></script>
 		<script src="../host_bridge.js"></script>
@@ -21,6 +23,13 @@
 			<header id="hdr">
 				<h1 data-i18n="editor.hotstrings.page_title"></h1>
 				<button id="compact-btn" class="btn btn-sm btn-s" onclick="toggleCompact()"></button>
+				<button
+					id="import-btn"
+					class="btn btn-sm btn-s"
+					type="button"
+					onclick="HotstringImportWizard.open()"
+					data-i18n="import.button"
+				></button>
 				<button
 					class="btn btn-sm btn-p"
 					onclick="showAddSec()"
@@ -403,6 +412,10 @@
 			</section>
 		</div>
 
+		<!-- The import readers load in the order of the Node loader hotstring-import.cjs,
+		     which runs the same scripts for npm run migrate (test-hotstring-import). -->
+		<script src="../vendor/js-yaml.min.js"></script>
+		<script src="../vendor/fflate.umd.js"></script>
 		<script src="../_generated/hotstring_template_registry.js"></script>
 		<script src="../hotstring_template_text.js"></script>
 		<script src="../hotstring_template_numbers.js"></script>
@@ -410,6 +423,98 @@
 		<script src="../hotstring_template_results.js"></script>
 		<script src="../hotstring_template.js"></script>
 		<script src="../hotstring_template_picker.js"></script>
+		<script src="../_generated/hotstring_import_sources.js"></script>
+		<script src="../hotstring_import/core/vocabulary.js"></script>
+		<script src="../hotstring_import/core/dependencies.js"></script>
+		<script src="../hotstring_import/core/registry.js"></script>
+		<script src="../hotstring_import/core/advisor.js"></script>
+		<script src="../hotstring_import/readers/bytes.js"></script>
+		<script src="../hotstring_import/readers/files.js"></script>
+		<script src="../hotstring_import/readers/delimited.js"></script>
+		<script src="../hotstring_import/readers/spreadsheet.js"></script>
+		<script src="../hotstring_import/readers/entities.js"></script>
+		<script src="../hotstring_import/readers/html.js"></script>
+		<script src="../hotstring_import/readers/plist_scanner.js"></script>
+		<script src="../hotstring_import/readers/plist.js"></script>
+		<script src="../hotstring_import/readers/rtf.js"></script>
+		<script src="../hotstring_import/readers/table_row.js"></script>
+		<script src="../hotstring_import/readers/table.js"></script>
+		<script src="../hotstring_import/readers/date_dialects.js"></script>
+		<script src="../hotstring_import/readers/dates.js"></script>
+		<script src="../hotstring_import/core/output_text.js"></script>
+		<script src="../hotstring_import/core/output.js"></script>
+		<script src="../hotstring_import/core/collector.js"></script>
+		<script src="../hotstring_import/core/translate.js"></script>
+		<script src="../hotstring_import/core/structure.js"></script>
+		<script src="../hotstring_import/core/diagnose.js"></script>
+		<script src="../hotstring_import/core/parsing.js"></script>
+		<script src="../hotstring_import/plan/names.js"></script>
+		<script src="../hotstring_import/plan/plan.js"></script>
+		<script src="../hotstring_import/plan/import_model.js"></script>
+		<script src="../hotstring_import/plan/apply.js"></script>
+		<script src="../hotstring_import/plan/revert.js"></script>
+		<script src="../hotstring_import/plan/toml.js"></script>
+		<script src="../hotstring_import/core.js"></script>
+		<script src="../hotstring_import/adapters/parts/autohotkey_script.js"></script>
+		<script src="../hotstring_import/adapters/parts/autohotkey_send.js"></script>
+		<script src="../hotstring_import/adapters/parts/espanso_match.js"></script>
+		<script src="../hotstring_import/adapters/parts/espanso_variables.js"></script>
+		<script src="../hotstring_import/adapters/parts/textexpander_macros.js"></script>
+		<script src="../hotstring_import/adapters/alfred.js"></script>
+		<script src="../hotstring_import/adapters/atext.js"></script>
+		<script src="../hotstring_import/adapters/autocorrect.js"></script>
+		<script src="../hotstring_import/adapters/autohotkey.js"></script>
+		<script src="../hotstring_import/adapters/autokey.js"></script>
+		<script src="../hotstring_import/adapters/beeftext.js"></script>
+		<script src="../hotstring_import/adapters/breevy.js"></script>
+		<script src="../hotstring_import/adapters/circut.js"></script>
+		<script src="../hotstring_import/adapters/csv.js"></script>
+		<script src="../hotstring_import/adapters/espanso.js"></script>
+		<script src="../hotstring_import/adapters/macos_text_replacements.js"></script>
+		<script src="../hotstring_import/adapters/phraseexpress.js"></script>
+		<script src="../hotstring_import/adapters/raycast.js"></script>
+		<script src="../hotstring_import/adapters/rockettypist.js"></script>
+		<script src="../hotstring_import/adapters/textblaze.js"></script>
+		<script src="../hotstring_import/adapters/textexpander.js"></script>
+		<script src="../hotstring_import/adapters/typinator.js"></script>
+		<script src="../_generated/hotstring_import_words.js"></script>
+		<script src="../hotstring_import/plan/advise_texts.js"></script>
+		<script src="../hotstring_import/plan/advise_triggers.js"></script>
+		<script src="../hotstring_import/advice.js"></script>
+		<script src="../_generated/remap_import_catalog.js"></script>
+		<script src="../remap_import/core/vocabulary.js"></script>
+		<script src="../remap_import/core/sexp.js"></script>
+		<script src="../remap_import/core/settings.js"></script>
+		<script src="../remap_import/core/judge.js"></script>
+		<script src="../remap_import/core/parsing.js"></script>
+		<script src="../remap_import/core/report.js"></script>
+		<script src="../remap_import/core.js"></script>
+		<script src="../remap_import/adapters/autohotkey_remaps.js"></script>
+		<script src="../remap_import/adapters/kanata.js"></script>
+		<script src="../remap_import/adapters/karabiner.js"></script>
+		<script src="../remap_import/adapters/keyd.js"></script>
+		<script src="../remap_import/adapters/powertoys.js"></script>
+		<script src="../remap_import/adapters/qmk.js"></script>
+		<script src="../remap_import/adapters/xremap.js"></script>
+		<script src="../remap_import/adapters/zmk.js"></script>
+		<script src="../hotstring_import/wizard/page.js"></script>
+		<script src="../hotstring_import/wizard/found.js"></script>
+		<script src="../hotstring_import/wizard/entries.js"></script>
+		<script src="../hotstring_import/wizard/sources.js"></script>
+		<script src="../hotstring_import/wizard/reading.js"></script>
+		<script src="../hotstring_import/wizard/planning.js"></script>
+		<script src="../hotstring_import/wizard/ways_in.js"></script>
+		<script src="../hotstring_import/wizard/dialog.js"></script>
+		<script src="../hotstring_import/wizard/table.js"></script>
+		<script src="../hotstring_import/wizard/rows.js"></script>
+		<script src="../hotstring_import/wizard/group_parts.js"></script>
+		<script src="../hotstring_import/wizard/group.js"></script>
+		<script src="../hotstring_import/wizard/advice_actions.js"></script>
+		<script src="../hotstring_import/wizard/advice.js"></script>
+		<script src="../hotstring_import/wizard/remaps.js"></script>
+		<script src="../hotstring_import/wizard/preview.js"></script>
+		<script src="../hotstring_import/wizard/finish.js"></script>
+		<script src="../hotstring_import/wizard.js"></script>
 		<script src="script.js?v=5"></script>
 	</body>
 </html>

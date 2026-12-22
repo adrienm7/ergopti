@@ -348,7 +348,7 @@ local function relay_executable()
 end
 
 --- Probes the relay the route plan selected for the registry, as the daemon's
---- start would (docs/design/proxy-auth-relay.md). The answer is the shared
+--- start would ({ergoptia.docs}/design/proxy-auth-relay.md). The answer is the shared
 --- policy's: not needed, required with its scheme, or a closed refusal.
 --- @param upstream string Plain http relay (policy.upstream()).
 --- @param callback function fn(answer|nil, reason|nil).

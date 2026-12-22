@@ -122,7 +122,9 @@ const EARLY_AHK_KEYS = [
 	['adapters', 'uia_worker_spawn_idle_ms'],
 	['keystats', 'warm_max_memory_load_pct'],
 	['tooltip', 'caret_layer_memory_ms'],
-	['tooltip', 'caret_layer_budget_ms']
+	['tooltip', 'caret_layer_budget_ms'],
+	['tooltip', 'caret_follow_min_interval_ms'],
+	['tooltip', 'caret_follow_retry_ms']
 ];
 for (const [section, key] of EARLY_AHK_KEYS) {
 	const value = registry[section]?.[key];

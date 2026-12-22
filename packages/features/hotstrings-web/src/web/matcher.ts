@@ -123,8 +123,16 @@ export function foldCase(text: string): string {
 	return codePoints(text).map(foldPoint).join('');
 }
 
+/**
+ * The non-ASCII characters that open a word: the curly double quotes, the French
+ * opening guillemet and the two no-break spaces, as the desktop engines
+ * (HOTSTRING_QUOTE_WORD_BOUNDARIES in utils_core.lua).
+ */
+const QUOTE_WORD_BOUNDARIES = '\u201C\u201D\u00AB\u00A0\u202F';
+
 /** Whether a code point continues a word for the word-start rule. */
 export function isWordChar(cp: string): boolean {
+	if (QUOTE_WORD_BOUNDARIES.includes(cp)) return false;
 	if (cp.charCodeAt(0) > 127) return true;
 	// Stryker disable next-line Regex: this receives one code point, and both unanchored variants accept exactly the same single characters; a lone surrogate already returned above.
 	return cp === '@' || /^[A-Za-z0-9_]$/.test(cp);
@@ -132,21 +140,35 @@ export function isWordChar(cp: string): boolean {
 
 const PLACEHOLDER = /\{\{|\}\}|\{[^{}]*\}/g;
 
+/**
+ * Upper-cases one code point, keeping it when upper-casing changes its length:
+ * ß stays ß, as in the desktop engines, never SS.
+ */
+function upperPoint(cp: string): string {
+	const upper = cp.toUpperCase();
+	return upper.length === cp.length ? upper : cp;
+}
+
+/** Upper-cases a string code point by code point. */
+function upperCase(text: string): string {
+	return codePoints(text).map(upperPoint).join('');
+}
+
 /** Upper-cases an output outside its placeholders (repl_upper). */
 function upperOutput(output: string): string {
 	let result = '';
 	let last = 0;
 	for (const match of output.matchAll(PLACEHOLDER)) {
-		result += output.slice(last, match.index).toUpperCase() + match[0];
+		result += upperCase(output.slice(last, match.index)) + match[0];
 		last = match.index + match[0].length;
 	}
-	return result + output.slice(last).toUpperCase();
+	return result + upperCase(output.slice(last));
 }
 
 /** Upper-cases an output's first code point (repl_title). */
 function titleOutput(output: string): string {
 	const first = codePoints(output)[0] ?? '';
-	return first.toUpperCase() + output.slice(first.length);
+	return upperPoint(first) + output.slice(first.length);
 }
 
 /**
@@ -156,9 +178,9 @@ function titleOutput(output: string): string {
 function conform(output: string, typed: string, lower: string): string | null {
 	if (typed === lower) return output;
 	const points = codePoints(lower);
-	const title = points[0]!.toUpperCase() + points.slice(1).join('');
+	const title = upperPoint(points[0]!) + points.slice(1).join('');
 	if (typed === title) return titleOutput(output);
-	if (typed === lower.toUpperCase()) return upperOutput(output);
+	if (typed === upperCase(lower)) return upperOutput(output);
 	return null;
 }
 

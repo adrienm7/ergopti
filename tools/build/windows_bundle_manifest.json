@@ -152,7 +152,7 @@
 		{
 			"name": "owned-runtimes-registry",
 			"globs": ["apps/ergoptia/_shared/core/network/data/owned_runtimes.json"],
-			"why": "The decided owned-runtime rows that generate docs/design/owned-runtimes.md and feed the macOS and Linux spawn inventory test; no driver reads it at run time."
+			"why": "The decided owned-runtime rows that generate {ergoptia.docs}/design/owned-runtimes.md and feed the macOS and Linux spawn inventory test; no driver reads it at run time."
 		},
 		{
 			"name": "shared-config-template",

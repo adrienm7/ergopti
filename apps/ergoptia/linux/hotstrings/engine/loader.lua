@@ -76,7 +76,7 @@ local _source_snapshots = {}
 local _source_receipts = setmetatable({}, { __mode = "k" })
 
 --- Whether this driver executes the operation list of a template entry
---- (hotstrings/engine/template/runner.lua, docs/design/hotstring-templates.md).
+--- (hotstrings/engine/template/runner.lua, packages/features/hotstrings/docs/hotstring-templates.md).
 --- Off, a `template = true` entry is refused at load rather than typed with its
 --- braces.
 local LINUX_TEMPLATE_EXECUTOR = true
