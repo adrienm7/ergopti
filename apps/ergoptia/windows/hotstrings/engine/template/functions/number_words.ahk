@@ -157,10 +157,10 @@ _HsTplWholeWords(Words, Digits, &ScaleEnds := false) {
 	while (Scale >= 0) {
 		Last := StrLen(Digits) - 3 * Scale
 		First := Max(1, Last - 2)
-		Number := Integer(SubStr(Digits, First, Last - First + 1))
-		if (Number > 0) {
-			Piece := Words["rules"] == "fr" ? _HsTplFrenchGroup(Words, Number, Scale)
-				: _HsTplEnglishGroup(Words, Number, Scale, Out != "")
+		Triple := Integer(SubStr(Digits, First, Last - First + 1))
+		if (Triple > 0) {
+			Piece := Words["rules"] == "fr" ? _HsTplFrenchGroup(Words, Triple, Scale)
+				: _HsTplEnglishGroup(Words, Triple, Scale, Out != "")
 			Out .= (Out != "" ? " " : "") . Piece
 			ScaleEnds := Scale > 1
 		}
@@ -223,17 +223,17 @@ _HsTplWriteWords(IsAmount, Registry, Filter, Value, Context, &Reason) {
 		Reason := "unsupported_language"
 		return ""
 	}
-	Number := HsTplNumberRead(IsAmount ? _HsTplWithoutEuro(Value) : Value, Registry.Limits,
+	Parsed := HsTplNumberRead(IsAmount ? _HsTplWithoutEuro(Value) : Value, Registry.Limits,
 		Filter.mark != "" ? Filter.mark : Context.mark, &Reason)
 	if (Reason != "")
 		return ""
 	if !IsAmount
-		return _HsTplNumberInWords(Words, Number)
-	if RegExMatch(SubStr(Number.decimals, 3), "[1-9]") {
+		return _HsTplNumberInWords(Words, Parsed)
+	if RegExMatch(SubStr(Parsed.decimals, 3), "[1-9]") {
 		Reason := "number_out_of_range"
 		return ""
 	}
-	return _HsTplAmountInWords(Words, HsTplNumberRound(Number, 2))
+	return _HsTplAmountInWords(Words, HsTplNumberRound(Parsed, 2))
 }
 
 ; The functions of this module: name -> Func(Registry, Filter, Value, Context, &Reason).

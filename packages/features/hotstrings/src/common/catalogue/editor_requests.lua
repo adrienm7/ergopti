@@ -26,6 +26,7 @@
 local Base64 = require("core.lifecycle.engine.compat.base64")
 local Json = require("core.text.engine.json")
 local Logger = require("core.logger.engine.shim")
+local NativePath = require("core.fs.engine.native_path")
 -- LuaJIT has no utf8 library.
 local utf8_length = require("core.lifecycle.engine.compat.utf8").len
 
@@ -128,7 +129,7 @@ local function import_pick(ports)
 	end
 	local files, unread = {}, {}
 	for _, path in ipairs(ports.pick_files()) do
-		local name = path:match("([^/]+)$") or path
+		local name = NativePath.basename(path) or path
 		local content = ports.read_file(path)
 		if type(content) == "string" then
 			files[#files + 1] = { name = name, data = Base64.encode(content) }

@@ -1569,22 +1569,22 @@ CB_FormatContains(Name, Needle) {
 	PreviousCritical := Critical("On")
 	Opened := false, Handle := 0, Pointer := 0
 	try {
-		Format := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
-		if !Format || !DllCall("User32\IsClipboardFormatAvailable", "UInt", Format, "Int")
+		FormatId := DllCall("User32\RegisterClipboardFormatW", "Str", Name, "UInt")
+		if !FormatId || !DllCall("User32\IsClipboardFormatAvailable", "UInt", FormatId, "Int")
 			return false
 		Opened := CB_OpenClipboardWithin(A_ScriptHwnd)
 		if !Opened
 			return false
-		Handle := DllCall("User32\GetClipboardData", "UInt", Format, "Ptr")
+		Handle := DllCall("User32\GetClipboardData", "UInt", FormatId, "Ptr")
 		Pointer := Handle ? DllCall("Kernel32\GlobalLock", "Ptr", Handle, "Ptr") : 0
 		if !Pointer
 			return false
 		Units := DllCall("Kernel32\GlobalSize", "Ptr", Handle, "UPtr") // 2, At := 0
 		while At < Units {
-			Run := StrGet(Pointer + 2 * At, Units - At, "UTF-16")
-			if InStr(Run, Needle, true)
+			Piece := StrGet(Pointer + 2 * At, Units - At, "UTF-16")
+			if InStr(Piece, Needle, true)
 				return true
-			At += StrLen(Run) + 1
+			At += StrLen(Piece) + 1
 		}
 		return false
 	} finally {

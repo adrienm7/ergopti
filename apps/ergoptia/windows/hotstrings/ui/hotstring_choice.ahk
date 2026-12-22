@@ -140,9 +140,9 @@ HotstringPalette_Pick(Catalogue, Chosen, Cancelled, OpenFn := 0) {
 	Ports := _HSP_Ports(Previous, "")
 	Ports["entries"] := () => Catalogue
 	Ports["insert"] := (Record) => (Answer.Choose(Record), true)
-	Edit := Ports["edit"], Create := Ports["create"]
-	Ports["edit"] := (Args*) => (Answer.Settle(), Edit.Call(Args*))
-	Ports["create"] := (Args*) => (Answer.Settle(), Create.Call(Args*))
+	EditEntry := Ports["edit"], CreateEntry := Ports["create"]
+	Ports["edit"] := (Args*) => (Answer.Settle(), EditEntry.Call(Args*))
+	Ports["create"] := (Args*) => (Answer.Settle(), CreateEntry.Call(Args*))
 	return _HSP_Present(HotstringPaletteSession(Ports), Answer, Map(), OpenFn)
 }
 

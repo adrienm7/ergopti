@@ -199,13 +199,13 @@ HsTplLocaleFor(Registry, Tag) {
 }
 
 _HsTplFormatNumber(Registry, Filter, Value, Context, &Reason) {
-	Number := HsTplNumberRead(Value, Registry.Limits, Filter.mark != "" ? Filter.mark : Context.mark, &Reason)
+	Parsed := HsTplNumberRead(Value, Registry.Limits, Filter.mark != "" ? Filter.mark : Context.mark, &Reason)
 	if (Reason != "")
 		return ""
 	if (Filter.decimals !== "")
-		Number := HsTplNumberRound(Number, Filter.decimals)
+		Parsed := HsTplNumberRound(Parsed, Filter.decimals)
 	Locale := HsTplLocaleFor(Registry, Filter.language != "" ? Filter.language : Context.lang)
-	return HsTplNumberWrite(Number, Locale["number"])
+	return HsTplNumberWrite(Parsed, Locale["number"])
 }
 
 ; The functions of this module: name -> Func(Registry, Filter, Value, Context, &Reason).

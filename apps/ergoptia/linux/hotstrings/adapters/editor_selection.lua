@@ -29,6 +29,7 @@ local Logger = require("core.logger.engine.shim")
 local SelectedText = require("hotstrings.engine.catalogue.selected_text")
 local Timings = require("core.timing.engine.timings")
 local Utf8 = require("core.lifecycle.engine.compat.utf8")
+local trim = require("core.text.engine.utils_core").trim
 
 local LOG = "hotstrings.adapters.editor_selection"
 
@@ -55,7 +56,7 @@ local _daemon = nil
 local function agrees(published, accessible)
 	local from = 1
 	for piece in (accessible .. EMBEDDED_OBJECT):gmatch("(.-)" .. EMBEDDED_OBJECT) do
-		local trimmed = piece:match("^%s*(.-)%s*$")
+		local trimmed = trim(piece)
 		if trimmed ~= "" then
 			local _, last = published:find(trimmed, from, true)
 			if not last then return false end
