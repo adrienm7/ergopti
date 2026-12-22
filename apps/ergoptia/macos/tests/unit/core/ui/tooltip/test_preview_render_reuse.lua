@@ -136,7 +136,7 @@ helpers.describe("llm_bridge: preview renders are throttled", function()
 	end)
 end)
 
-require("tests.lua.core.tooltip_draw_throttle_contract").register(helpers, helpers.shared, PreviewFixture.open)
+require("tests.lua.core_ui.tooltip_draw_throttle_contract").register(helpers, helpers.shared, PreviewFixture.open)
 
 
 

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The real prediction bridge over a clock the test advances and a surface that
 --- records what reaches it, for the tests of when a hotstring preview is drawn.
---- Its handle is the `open` of tests/lua/core/tooltip_draw_throttle_contract.lua.
+--- Its handle is the `open` of tests/lua/core_ui/tooltip_draw_throttle_contract.lua.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

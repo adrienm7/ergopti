@@ -1,4 +1,4 @@
---- _shared/tests/lua/core/tooltip_draw_throttle_contract.lua
+--- _shared/tests/lua/core_ui/tooltip_draw_throttle_contract.lua
 
 --- ==============================================================================
 --- MODULE: Preview Draw Throttle Contract

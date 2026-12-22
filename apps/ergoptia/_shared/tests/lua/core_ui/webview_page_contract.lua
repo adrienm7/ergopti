@@ -1,4 +1,4 @@
---- _shared/tests/lua/core/webview_page_contract.lua
+--- _shared/tests/lua/core_ui/webview_page_contract.lua
 
 --- ==============================================================================
 --- MODULE: Webview Page Assembly Contract

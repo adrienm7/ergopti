@@ -14,7 +14,7 @@ local CONTRACTS = {
 	"tests.lua.hotstrings.matcher_key_cost_contract",
 	"tests.lua.core_text.toml_decode_memo_contract",
 	"tests.lua.core_text.toml_entry_reader_contract",
-	"tests.lua.core.webview_page_contract",
+	"tests.lua.core_ui.webview_page_contract",
 }
 
 --- Registers every contract.

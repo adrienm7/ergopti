@@ -1,4 +1,4 @@
---- _shared/tests/lua/core/tooltip_caret_contract.lua
+--- _shared/tests/lua/core_ui/tooltip_caret_contract.lua
 
 --- ==============================================================================
 --- MODULE: Tooltip Caret Geometry Contract
