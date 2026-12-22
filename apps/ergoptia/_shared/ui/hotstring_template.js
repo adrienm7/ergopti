@@ -1270,34 +1270,22 @@ var HOTSTRING_TEMPLATE = (function () {
 
 		/** Folds accents, lowers the case and joins the runs with a separator. */
 		function joined(value, separator) {
-			const folded = chars(value.toLowerCase())
-				.map((character) => fold.get(character) || character)
-				.join('');
-			return folded
-				.replace(/[^a-z0-9]+/g, separator)
-				.replace(new RegExp('^' + separator + '+'), '')
-				.replace(new RegExp(separator + '+$'), '');
-		}
-
-		function slug(value) {
-			return joined(value, '-');
+			const folded = chars(value.toLowerCase()).map((char) => fold.get(char) || char);
+			const text = folded.join('').replace(/[^a-z0-9]+/g, separator);
+			return text.replace(new RegExp(`^${separator}|${separator}$`, 'g'), '');
 		}
 
 		/** Lowers the text, then capitalises the first letter of each sentence. */
 		function sentence(value) {
 			let start = true;
-			return chars(value.toLowerCase())
-				.map((character) => {
-					const cased = character.toUpperCase() !== character;
-					if (start && cased) {
-						start = false;
-						return character.toUpperCase();
-					}
-					if (character === '.' || character === '!' || character === '?') start = true;
-					else if (cased || /^[0-9]$/.test(character)) start = false;
-					return character;
-				})
-				.join('');
+			const place = (character) => {
+				const upper = character.toUpperCase();
+				const shown = start ? upper : character;
+				if ('.!?'.includes(character)) start = true;
+				else if (upper !== character || /[0-9]/.test(character)) start = false;
+				return shown;
+			};
+			return chars(value.toLowerCase()).map(place).join('');
 		}
 
 		function between(value, first, last) {
@@ -1336,7 +1324,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			}
 			if (name === 'urlencode') return { value: urlEncode(value) };
 			if (name === 'urldecode') return { value: urlDecode(value) };
-			if (name === 'slug') return { value: slug(value) };
+			if (name === 'slug') return { value: joined(value, '-') };
 			if (name === 'snake') return { value: joined(value, '_') };
 			if (name === 'sentence') return { value: sentence(value) };
 			if (name === 'reverse') return { value: chars(value).reverse().join('') };
