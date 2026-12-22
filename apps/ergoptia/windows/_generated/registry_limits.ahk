@@ -80,7 +80,8 @@ RegistryEarlyGet(Section, Key) {
 		"adapters.uia_worker_spawn_idle_ms", 1500,
 		"keystats.warm_max_memory_load_pct", 85,
 		"tooltip.caret_layer_memory_ms", 30000,
-		"tooltip.caret_layer_budget_ms", 35)
+		"tooltip.caret_layer_budget_ms", 35,
+		"tooltip.caret_follow_min_interval_ms", 16)
 	if !Values.Has(Section . "." . Key)
 		throw ValueError("[registry_limits] [" . Section . "]." . Key . " is not projected for early reads")
 	return Values[Section . "." . Key]
