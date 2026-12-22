@@ -23,11 +23,12 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const suite = require('./run-ahk-wine-suite.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
 const wine = require('./lib/wine-host.cjs');
+const { pinnedNodeVersion } = require('./lib/host-toolchain.cjs');
 const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs');
 const { FORWARDS, completeKernel32 } = require('./lib/wine-kernel32.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
-const LEDGER_CEILING = 416;
+const LEDGER_CEILING = 412;
 
 // ==================================================
 // ==================================================
@@ -358,5 +359,10 @@ try {
 } finally {
 	fs.rmSync(dllFolder, { recursive: true, force: true });
 }
+
+// The Windows tests start node.exe as the CI does: with the repository's version.
+const { windows_node: windowsNode } = require('../dev/cloud-host-pins.json');
+assert.equal(windowsNode.version, pinnedNodeVersion(), 'windows_node must follow .node-version');
+assert.ok(windowsNode.url.includes(`/v${windowsNode.version}/`), 'the address is of that version');
 
 console.log(`Wine suite: result reading, verdicts, ${entries} ledger entries and the gate passed.`);

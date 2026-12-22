@@ -8,7 +8,7 @@
 			"why": "Wine ships a powershell.exe that does nothing and exits 0: no worker script runs."
 		},
 		"host-programs": {
-			"why": "Windows programs a real machine has and a prefix lacks: node.exe, git.exe, tar.exe and the .NET compiler."
+			"why": "Windows programs a real machine has and a prefix lacks: git.exe, tar.exe and the .NET compiler."
 		},
 		"file-locks": {
 			"why": "Linux locks are advisory: the write, read or rename that a locked range or a handle opened without sharing refuses on Windows succeeds."
@@ -61,6 +61,9 @@
 		"file-identity": {
 			"why": "Linux may give a new file the number of the one just deleted, so a replaced file can keep the identity the test expects to change.",
 			"unstable": true
+		},
+		"native-dialogs": {
+			"why": "Wine's own message box, folder picker and file dialog answer differently: default button, starting folder and shell view."
 		}
 	},
 	"tests": {
@@ -251,12 +254,12 @@
 				"bundle: a successful extraction leaves no workspace (bundle-workspace-happy-path)": "host-programs"
 			},
 			"test_dev_source.ahk": {
-				"dev source: native Windows interpreter choices refuse fallback before process effects (windows-dev-interpreter-native)": "host-programs"
+				"dev source: native Windows interpreter choices refuse fallback before process effects (windows-dev-interpreter-native)": "powershell"
 			}
 		},
 		"unit/core/lifecycle/engine/shutdown": {
 			"test_uninstall.ahk": {
-				"Uninstall native policy: actual Windows CLI executes the removal and startup controls (uninstall-native-policy-cli)": "host-programs"
+				"Uninstall native policy: actual Windows CLI executes the removal and startup controls (uninstall-native-policy-cli)": "powershell"
 			}
 		},
 		"unit/core/logger": {
@@ -367,16 +370,12 @@
 			}
 		},
 		"unit/core/ui/windows": {
-			"test_manager_present_window.ahk": {
-				"windows: generated title policies execute with empty, quoted and semicolon prefixes (shared-window-titles)": "host-programs"
-			},
 			"test_native_dialog_titles.ahk": {
-				"native dialogs: actual captions and results follow customized shared policy (shared-window-titles)": "host-programs",
-				"native file picker: actual captions, filters and results follow customized shared policy (shared-window-titles)": "host-programs",
-				"native folder picker: actual captions, leases and retirement follow customized shared policy (shared-window-titles)": "host-programs"
+				"native dialogs: actual captions and results follow customized shared policy (shared-window-titles)": "native-dialogs",
+				"native folder picker: actual captions, leases and retirement follow customized shared policy (shared-window-titles)": "native-dialogs"
 			},
 			"test_native_file_filter_behavior.ahk": {
-				"native file filter: real shell items and All Files expose a no-filter mutation (shared-window-titles)": "host-programs"
+				"native file filter: real shell items and All Files expose a no-filter mutation (shared-window-titles)": "native-dialogs"
 			}
 		},
 		"unit/diagnostics/adapters/crash_report": {
@@ -399,8 +398,8 @@
 		},
 		"unit/diagnostics/engine/control": {
 			"test_driver_control_cli.ahk": {
-				"Driver control CLI: actual Windows result admission requires native PowerShell (control-cli-native-result)": "host-programs",
-				"Driver control CLI: actual Windows session admission requires native PowerShell (control-cli-native-session)": "host-programs"
+				"Driver control CLI: actual Windows result admission requires native PowerShell (control-cli-native-result)": "powershell",
+				"Driver control CLI: actual Windows session admission requires native PowerShell (control-cli-native-session)": "powershell"
 			}
 		},
 		"unit/diagnostics/ui/healthcheck": {
@@ -648,10 +647,6 @@
 				"KLR rebuild: failed recovery preserves the image and retries (klr-rebuild-publication)": "file-identity",
 				"KLR rebuild: replaced ledger renews the reusable image immediately (klr-rebuild-publication)": "file-identity",
 				"KLR rebuild: resident recovery cannot publish a disk image (klr-rebuild-publication)": "file-identity"
-			},
-			"test_manifest_contract.ahk": {
-				"Keystats live projection: chars retains visible same-day typing inventory through the genuine frontend (klr-live-deep-inventory)": "host-programs",
-				"Keystats live projection: deep retains visible same-day typing inventory through the genuine frontend (klr-live-deep-inventory)": "host-programs"
 			}
 		},
 		"unit/metrics/ui": {

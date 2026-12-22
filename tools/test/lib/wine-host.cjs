@@ -21,6 +21,8 @@
  *
  * 4. Windows ships System32\curl.exe and Wine does not. The prefix receives the
  *    pinned official build, so the tests of the driver's transfers run for real.
+ *    It also receives the official node.exe of the repository's own version,
+ *    which the Windows CI has and several tests start as a child.
  *
  * USAGE:  node wine-host.cjs --install | --status
  * ==============================================================================
@@ -41,6 +43,7 @@ const INTERPRETER = 'AutoHotkey64.exe';
 const TEMPLATE = 'prefix';
 const STAMP = 'prefix-contents';
 const CURL = 'curl.exe';
+const NODE = 'node.exe';
 const PRIVATE_SERVER = '/usr/lib/x86_64-linux-gnu/wine/wineserver';
 const WINEBOOT_TIMEOUT_MS = 180000;
 const DISPLAY_TIMEOUT_MS = 15000;
@@ -57,17 +60,19 @@ function pinnedRuntime() {
 }
 
 /**
- * Reads the Windows curl a prefix receives.
- * @returns {{version: string, asset: string, url: string, sha256: string}} The pin.
+ * Reads the Windows programs a prefix receives.
+ * @returns {Record<'curl'|'node', {version: string, asset: string, url: string, sha256: string}>}
  */
-function pinnedCurl() {
+function pinnedPrograms() {
 	const file = repoPaths.abs('tools', 'dev', 'cloud-host-pins.json');
-	return JSON.parse(fs.readFileSync(file, 'utf8')).windows_curl;
+	const pins = JSON.parse(fs.readFileSync(file, 'utf8'));
+	return { curl: pins.windows_curl, node: pins.windows_node };
 }
 
-/** @returns {string} What the cached prefix must hold: its Wine, its curl and the completed exports. */
+/** @returns {string} What the cached prefix must hold: its Wine, its programs and the completed exports. */
 function prefixContents(version) {
-	return `${version} curl ${pinnedCurl().version} kernel32 ${Object.values(FORWARDS).join(' ')}`;
+	const { curl, node } = pinnedPrograms();
+	return `${version} curl ${curl.version} node ${node.version} kernel32 ${Object.values(FORWARDS).join(' ')}`;
 }
 
 /** @returns {string} The per-user folder holding the archive and the prefix. */
@@ -245,7 +250,9 @@ function install() {
 	const stamp = path.join(prefix, STAMP);
 	const wanted = prefixContents(version);
 	if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8').trim() !== wanted) {
-		const curl = fetchPinned(pinnedCurl());
+		const programs = pinnedPrograms();
+		const curl = fetchPinned(programs.curl);
+		const node = fetchPinned(programs.node);
 		fs.rmSync(prefix, { recursive: true, force: true });
 		const { display, child } = startDisplay();
 		try {
@@ -258,6 +265,7 @@ function install() {
 		}
 		const system = path.join(prefix, 'drive_c', 'windows', 'system32');
 		must('unzip', ['-q', '-j', curl, `*/bin/${CURL}`, '-d', system]);
+		fs.copyFileSync(node, path.join(system, NODE));
 		completeKernel32(path.join(system, 'kernel32.dll'));
 		fs.writeFileSync(stamp, `${wanted}\n`);
 	}
