@@ -18,7 +18,9 @@
  * 2. work no longer wanted stops at the next turn and can go on later from
  *    where it was, each item done once and in order;
  * 3. the panel ranks in slices, never with a loop of its own, and scores the
- *    other analysers the same way, one at a time.
+ *    other analysers the same way, one at a time;
+ * 4. the « Other analysers » tab scores one analyser and fingering at a time,
+ *    into what a whole layout scored at once gives.
  * ==============================================================================
  */
 
@@ -67,8 +69,8 @@ async function slices(count, cost) {
 	return { seen, budget: turn.SLICE_MS };
 }
 
-async function main() {
-	// 1/ Bounded slices
+/** 1/ A slice ends at its budget, whatever its items cost. */
+async function boundedSlices() {
 	for (const cost of [1, 5, 24, 120]) {
 		const { seen, budget } = await slices(60, cost);
 		assert.ok(budget < 50, 'a slice stays under the 50 ms of a long task');
@@ -79,8 +81,10 @@ async function main() {
 			);
 		if (cost >= budget) assert.equal(seen.length, 60, 'a turn after each expensive item');
 	}
+}
 
-	// 2/ Stop, then go on
+/** 2/ Work stops when it is no longer wanted, and goes on later. */
+async function resumableWork() {
 	const { clock, turn } = load();
 	const done = [];
 	const work = (i) => {
@@ -104,8 +108,10 @@ async function main() {
 	// The error is one of the script's own realm.
 	await assert.rejects(turn.inSlices(3, work, {}), { name: 'TypeError' });
 	await assert.rejects(turn.inSlices(-1, work, { wanted: () => true }), { name: 'TypeError' });
+}
 
-	// 3/ The panel's ranking
+/** 3/ The editor's panel ranks and scores in slices. */
+function panelSlices() {
 	const panel = fs.readFileSync(path.join(PAGE_DIR, 'analysis_panel.js'), 'utf8');
 	const ranking = panel.match(/function scoreRanking\([^)]*\) \{[\s\S]*?\n\t\t\}/);
 	assert.ok(ranking, 'analysis_panel.js lost scoreRanking');
@@ -123,6 +129,42 @@ async function main() {
 		1,
 		'the other analysers are scored in one place'
 	);
+}
+
+/** 4/ The other analysers' tab scores one analyser at a time, with the same scores. */
+function analyserTab() {
+	const tab = fs.readFileSync(path.join(PAGE_DIR, 'analyser_tab.js'), 'utf8');
+	assert.ok(!tab.includes('scoreAll('), 'the tab never scores a whole layout in one go');
+	const page = {};
+	page.window = page;
+	vm.createContext(page);
+	for (const file of ['_generated/analysis_data.js', 'analysis_engine.js', 'analyser_scores.js'])
+		vm.runInContext(fs.readFileSync(path.join(PAGE_DIR, file), 'utf8'), page);
+	const same = vm.runInContext(
+		`(() => {
+			const S = LAYOUT_ANALYSER_SCORES;
+			const E = LAYOUT_ANALYSIS;
+			const table = E.prepareNgrams(E.ngramsFromText('the quick brown fox jumps over the lazy dog'));
+			const [layout] = E.libraryLayouts();
+			const parts = {};
+			for (const { id } of S.analysers()) {
+				parts[id] = {};
+				for (const fingering of ['official', 'custom'])
+					parts[id][fingering] = S.score(id, layout, table, { keyboard: 'iso', fingering });
+			}
+			const whole = JSON.stringify(S.scoreAll(layout, table, { keyboard: 'iso' }));
+			return JSON.stringify(parts) === whole;
+		})()`,
+		page
+	);
+	assert.ok(same, 'the analysers scored one by one give the scores of a whole layout');
+}
+
+async function main() {
+	await boundedSlices();
+	await resumableWork();
+	panelSlices();
+	analyserTab();
 	console.log('test-lab-page-turns: slices bounded by time, resumable, used by the panel.');
 }
 
