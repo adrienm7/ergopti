@@ -10,6 +10,9 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0+
+; The worker process loads no registry: the values it needs are generated here,
+; so its start parses one small file and reads none.
+#Include %A_LineFile%\..\..\..\..\_generated\registry_limits.ahk
 
 
 
@@ -50,7 +53,7 @@ global UIASW_CARET_HINT_BASE := UIASW_MAX_TEXT_CHARS + 16
 ; leaving the element read inside the parent's UIASW_DEADLINE_MS (60 ms): a
 ; request that reaches that deadline kills the worker and silences UIA for the
 ; process, a worse outcome than one coarse placement.
-global UIASW_CARET_LAYER_BUDGET_MS := 35
+global UIASW_CARET_LAYER_BUDGET_MS := RegistryEarlyGet("tooltip", "caret_layer_budget_ms")
 
 class UIASWWorkerState {
 	; A ready send can arrive while the parent is temporarily uninterruptible.
@@ -394,9 +397,9 @@ UIASW_WorkerMsaaCaret(TopHwnd) {
 	static Activated := Map()
 	FocusHwnd := UIASW_WorkerFocusHwnd(TopHwnd)
 	for Hwnd in (FocusHwnd && FocusHwnd != TopHwnd) ? [FocusHwnd, TopHwnd] : [TopHwnd] {
-		Class := ""
-		try Class := WinGetClass("ahk_id " . Hwnd)
-		if !Activated.Has(Hwnd) && InStr(Class, "Chrome_") = 1 {
+		WindowClass := ""
+		try WindowClass := WinGetClass("ahk_id " . Hwnd)
+		if !Activated.Has(Hwnd) && InStr(WindowClass, "Chrome_") = 1 {
 			Activated[Hwnd] := true
 			try {
 				Client := UIASW_WorkerAccessible(Hwnd, OBJID_CLIENT)
@@ -462,13 +465,13 @@ UIASW_WorkerAccInvisible(Accessible) {
 UIASW_WorkerAccLocation(Accessible) {
 	Child := Buffer(24, 0)
 	NumPut("UShort", 3, Child, 0) ; VT_I4, lVal 0 = CHILDID_SELF
-	L := 0, T := 0, W := 0, H := 0
+	Left := 0, Top := 0, Width := 0, Height := 0
 	if (A_PtrSize = 8)
-		ComCall(22, Accessible, "Int*", &L, "Int*", &T, "Int*", &W, "Int*", &H, "Ptr", Child)
+		ComCall(22, Accessible, "Int*", &Left, "Int*", &Top, "Int*", &Width, "Int*", &Height, "Ptr", Child)
 	else
-		ComCall(22, Accessible, "Int*", &L, "Int*", &T, "Int*", &W, "Int*", &H,
+		ComCall(22, Accessible, "Int*", &Left, "Int*", &Top, "Int*", &Width, "Int*", &Height,
 			"Int64", NumGet(Child, 0, "Int64"), "Int64", NumGet(Child, 8, "Int64"))
-	return { X: L, Y: T, W: W, H: H }
+	return { X: Left, Y: Top, W: Width, H: Height }
 }
 
 ; The address of the page a browser window shows: "" when there is none,

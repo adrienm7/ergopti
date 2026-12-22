@@ -68,9 +68,16 @@ Test("tooltip caret: the worker payload names the caret source that answered (ca
 	_TCS_PayloadSourceIsParsed)
 
 _TCS_CaretSourcesAnchorAtTheCaret() {
-	global _TooltipResolveExits
+	global _TooltipResolveExits, _TOOLTIP_MAX_CARET_HEIGHT_PX, _SharedDir
 	Saved := _TooltipResolveExits.Clone()
+	SavedMaxHeight := _TOOLTIP_MAX_CARET_HEIGHT_PX
+	; This headless harness does not run UiStyle_LoadSharedConst: at its boot
+	; sentinel 0 the threshold refuses every caret, so the shipped value is read
+	; from the constants.toml the driver reads.
+	_TOOLTIP_MAX_CARET_HEIGHT_PX := Integer(IniCacheGet(
+		ParseTomlFile(_SharedDir . "\core\ui\data\tooltip\constants.toml"), "positioning", "max_caret_height"))
 	try {
+		Assert(_TOOLTIP_MAX_CARET_HEIGHT_PX > 18, "constants.toml declares the caret height threshold")
 		for Pair in [["msaa_caret", "msaa_caret"], ["uia_caret", "uia_caret_range"],
 				["uia_selection", "uia_selection"]] {
 			Before := _TooltipResolveExits.Get(Pair[2], 0)
@@ -85,6 +92,7 @@ _TCS_CaretSourcesAnchorAtTheCaret() {
 		Anchor := _TooltipPositionFromUiaBounds({ l: 0, t: 100, r: 1200, b: 900, Source: "element" })
 		AssertEqual("input_box", Anchor.Type, "an element rectangle stays the coarse box")
 	} finally {
+		_TOOLTIP_MAX_CARET_HEIGHT_PX := SavedMaxHeight
 		_TooltipResolveExits := Saved
 	}
 }

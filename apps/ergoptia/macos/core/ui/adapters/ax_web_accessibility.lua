@@ -26,6 +26,7 @@
 local M = {}
 local Logger = require("core.logger.engine.logger")
 local LOG = "ax_web_accessibility"
+local Timings = require("core.timing.engine.timings")
 
 -- Chromium browsers that predate AXManualAccessibility answer only VoiceOver's
 -- switch. Electron applications all accept AXManualAccessibility.
@@ -43,7 +44,7 @@ local CHROMIUM_BROWSERS = {
 
 -- Bound of the set of applications already asked: a long session that meets
 -- many processes starts the set again rather than growing it without end.
-local MAX_ASKED = 64
+local MAX_ASKED = Timings.count("tooltip", "web_accessibility_max_asked_apps")
 
 local _asked = {}
 local _asked_count = 0
