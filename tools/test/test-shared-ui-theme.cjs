@@ -207,8 +207,11 @@ assert.ok(linked > 0, 'no shared page links the theme');
 		/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme='light'\]\) \{([^}]*)\}/g
 	);
 	const chosen = bodies(/:root\[data-theme='dark'\] \{([^}]*--(?:theme|scale)-[^}]*)\}/g);
-	if (system.length < 4)
-		failures.push(`only ${system.length} dark block(s) yield to a chosen light theme`);
+	if (system.length === 0) failures.push('no dark block yields to a chosen light theme');
+	// The generated scale owns every flip: a colour of theme.css reads it, or is
+	// the same in both appearances.
+	if (/prefers-color-scheme/.test(themeCss))
+		failures.push('theme.css: a dark block of its own; give the colour to web_theme_scale.toml');
 	if (/@media \(prefers-color-scheme: dark\) \{\s*:root \{/.test(themeCss))
 		failures.push('a dark block ignores the chosen theme');
 	if (JSON.stringify(system) !== JSON.stringify(chosen))
