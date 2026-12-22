@@ -31,7 +31,9 @@ const NOT_GENERATORS = {
 	'codegen/codegen-site-history.cjs':
 		'writes the ignored site history from the Git log, which changes with every commit, at build time only',
 	'codegen/codegen-config-schema-metrics.cjs':
-		'patches one block of the hand-written config.schema.json, which Prettier keeps formatting; test-config-schema.cjs fails when that block is stale'
+		'patches one block of the hand-written config.schema.json, which Prettier keeps formatting; test-config-schema.cjs fails when that block is stale',
+	'codegen/codegen-tap-dance-schema.cjs':
+		'patches one block of the hand-written tap_hold.schema.json; test-tap-dance-fields-single-source.cjs fails when that block is stale'
 };
 
 const registered = new Set(GENERATORS.map((g) => g.script));

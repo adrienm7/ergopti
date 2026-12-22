@@ -357,6 +357,44 @@ local function _build_tap_holds(ctx)
 		return true
 	end
 
+	--- What a tap-dance slot does now, as its row shows it.
+	--- @param value string The slot's value, "" when empty.
+	--- @param is_hold boolean Whether the slot is a hold.
+	--- @return string
+	local function dance_slot_label(value, is_hold)
+		if value == "" then return "—" end
+		if is_hold then
+			for _, option in ipairs(options) do
+				if option.kind ~= "none" and option.id == value then return HoldOptions.label(option, i18n_safe, "linux") end
+			end
+		end
+		return _tap_hold_action_label(value, ctx.gestures)
+	end
+
+	--- The tap-dance rows of a key: one per number of taps, then one per number
+	--- of taps before a hold, as many as the shared maximum allows.
+	--- @param catalog_entry table The key's entry of the manager's key_catalog().
+	--- @param entry table The key's fields in force.
+	--- @param active boolean Whether the key is configured and on.
+	--- @return table
+	local function dance_slot_rows(catalog_entry, entry, active)
+		local Keys = require("settings.engine.keys")
+		local fields = th.tap_dance_fields()
+		local rows = {}
+		local function add(command, field, is_hold, taps)
+			local value = active and type(entry[field]) == "string" and entry[field] or ""
+			rows[#rows + 1] = assert(ManifestMenu.command_row("tap_hold_dance_slot_rows", command, {
+				[command] = function() return pick_dance(catalog_entry, field, is_hold, value) end,
+			}, {
+				["tap_hold_dance_taps"] = function() return tostring(taps) end,
+				["tap_hold_dance_slot_caption"] = function() return dance_slot_label(value, is_hold) end,
+			}), "the tap-dance slot rows are not declared")
+		end
+		for count = 2, fields.max_count do add(Keys.COMMAND.TAP_HOLD_DANCE_TAP, fields.taps[count], false, count) end
+		for count = 2, fields.max_count do add(Keys.COMMAND.TAP_HOLD_DANCE_HOLD, fields.holds[count], true, count - 1) end
+		return rows
+	end
+
 	--- The rows of one hand: its keys in the shared catalogue's order, each
 	--- with its disable, tap, hold and delay rows. The manifest draws the two
 	--- hand headers and the separator between the hands around them.
@@ -379,53 +417,14 @@ local function _build_tap_holds(ctx)
 			local global_ms = math.floor(th.global_seconds() * 1000 + 0.5)
 			local ms = own_delay and math.floor((tonumber(entry.time_activation_seconds) or 0) * 1000 + 0.5) or global_ms
 
-			-- The tap-dance slots: { command, field, is_hold, caption getter }.
-			local dance_rows = {}
-			local dance_fields = th.tap_dance_fields()
 			local Keys = require("settings.engine.keys")
-			for count, suffix in pairs({ [2] = "DOUBLE_TAP", [3] = "TRIPLE_TAP", [4] = "QUADRUPLE_TAP" }) do
-				dance_rows[#dance_rows + 1] = { Keys.COMMAND["TAP_HOLD_KEY_" .. suffix], dance_fields.taps[count], false }
-			end
-			for count, suffix in pairs({ [2] = "HOLD_AFTER_TAP", [3] = "HOLD_AFTER_DOUBLE_TAP", [4] = "HOLD_AFTER_TRIPLE_TAP" }) do
-				dance_rows[#dance_rows + 1] = { Keys.COMMAND["TAP_HOLD_KEY_" .. suffix], dance_fields.holds[count], true }
-			end
-			local commands = {}
-			local getters = {}
-			for _, row in ipairs(dance_rows) do
-				local command, field, is_hold = row[1], row[2], row[3]
-				local value = active and type(entry[field]) == "string" and entry[field] or ""
-				commands[command] = function() return pick_dance(catalog_entry, field, is_hold, value) end
-				getters[command .. "_caption"] = function()
-					if value == "" then return "—" end
-					if is_hold then
-						for _, option in ipairs(options) do
-							if option.kind ~= "none" and option.id == value then
-								return HoldOptions.label(option, i18n_safe, "linux")
-							end
-						end
-					end
-					return _tap_hold_action_label(value, ctx.gestures)
-				end
-			end
 			local key_rows = ManifestMenu.template_rows("tap_hold_key_rows", {
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_NATIVE] = function() changed(Writer.set_native(key_id)) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = function() pick_tap(catalog_entry, tap) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return pick_hold(catalog_entry, hold) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY] = function() return ask_delay(key_id, ms, global_ms) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY_USE_GLOBAL] = function() return reset_delay(key_id) end,
-				[Keys.COMMAND.TAP_HOLD_KEY_DOUBLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_DOUBLE_TAP],
-				[Keys.COMMAND.TAP_HOLD_KEY_TRIPLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_TRIPLE_TAP],
-				[Keys.COMMAND.TAP_HOLD_KEY_QUADRUPLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_QUADRUPLE_TAP],
-				[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TAP],
-				[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_DOUBLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_DOUBLE_TAP],
-				[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TRIPLE_TAP] = commands[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TRIPLE_TAP],
 			}, {
-				["tap_hold_key_double_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_DOUBLE_TAP .. "_caption"],
-				["tap_hold_key_triple_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_TRIPLE_TAP .. "_caption"],
-				["tap_hold_key_quadruple_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_QUADRUPLE_TAP .. "_caption"],
-				["tap_hold_key_hold_after_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TAP .. "_caption"],
-				["tap_hold_key_hold_after_double_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_DOUBLE_TAP .. "_caption"],
-				["tap_hold_key_hold_after_triple_tap_caption"] = getters[Keys.COMMAND.TAP_HOLD_KEY_HOLD_AFTER_TRIPLE_TAP .. "_caption"],
 				["tap_hold_key_configured"] = function() return configured end,
 				["tap_hold_key_tap_caption"] = function() return tap_label end,
 				["tap_hold_key_hold_caption"] = function() return hold_label end,
@@ -436,9 +435,10 @@ local function _build_tap_holds(ctx)
 				["tap_hold_key_global_delay_caption"] = function() return global_ms .. " ms" end,
 				["tap_hold_key_delay_is_global"] = function() return not own_delay end,
 				["tap_hold_key_delay_has_override"] = function() return own_delay end,
-			}, {})
+			}, {
+				["tap_hold_key_dance_slots"] = function() return dance_slot_rows(catalog_entry, entry, active) end,
+			})
 			if key_rows then
-
 				rows[#rows + 1] = {
 					label = _tap_hold_key_label(catalog_entry) .. "  :  "
 						.. (configured and (tap_label .. "  /  " .. hold_label) or "—"),

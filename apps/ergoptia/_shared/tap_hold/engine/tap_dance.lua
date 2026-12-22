@@ -4,10 +4,11 @@
 --- MODULE: Tap Dance (shared)
 --- DESCRIPTION:
 --- The pure decision machine of one tap-dance key: a key that does one thing
---- tapped once, others tapped two, three or four times, and holds after zero
---- to three taps (« tap then hold »). Events and the time come in; decisions
---- come out. The host engine runs them: it types a tap, or holds a modifier, a
---- layer or an action.
+--- tapped once, others tapped several times, and other holds after some taps
+--- (« tap then hold »). Events and the time come in; decisions come out. The
+--- host engine runs them: it types a tap, or holds a modifier, a layer or an
+--- action. How many taps a dance counts is the caller's max_count, read from
+--- shared_file.toml [tap_dance] (tap_dance_fields.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. The earliest unambiguous moment. A release waits for another tap only
@@ -50,10 +51,6 @@ local M = {}
 -- ===================================
 -- ===================================
 
---- The most taps a dance counts: QMK and ZMK users rarely go past four, and
---- every count is a menu row on three drivers.
-M.MAX_COUNT = 4
-
 --- What another key does while the dance key is down on a count with a hold.
 M.INTERRUPT = { hold = true, tap = true }
 
@@ -70,7 +67,7 @@ end
 --- `holds[n]` are any truthy value the host understands (an action): only
 --- their presence counts here. Count 1's tap always exists (the key's own
 --- tap, a native key at least); count 1's hold is the key's ordinary hold.
---- @param spec table { taps = {[n]=action}, holds = {[n]=action}, term_ms, interrupt }
+--- @param spec table { taps = {[n]=action}, holds = {[n]=action}, term_ms, interrupt, max_count }
 --- @return table shape { taps, holds, term_ms, interrupt, last }
 function M.shape(spec)
 	if type(spec) ~= "table" then error("a tap dance needs a table", 2) end
@@ -80,13 +77,16 @@ function M.shape(spec)
 	if not M.INTERRUPT[spec.interrupt] then
 		error("a tap dance's interrupt is 'hold' or 'tap', not " .. tostring(spec.interrupt), 2)
 	end
+	if not whole(spec.max_count) or spec.max_count < 2 then
+		error("a tap dance needs max_count, the shared maximum of taps", 2)
+	end
 	local slots, last = { taps = {}, holds = {} }, 1
 	for _, name in ipairs({ "taps", "holds" }) do
 		local source = spec[name] or {}
 		if type(source) ~= "table" then error("a tap dance's " .. name .. " must be a table", 2) end
 		for count, action in pairs(source) do
-			if not whole(count) or count < 1 or count > M.MAX_COUNT then
-				error(string.format("a tap dance counts 1 to %d taps, not %s", M.MAX_COUNT, tostring(count)), 2)
+			if not whole(count) or count < 1 or count > spec.max_count then
+				error(string.format("a tap dance counts 1 to %d taps, not %s", spec.max_count, tostring(count)), 2)
 			end
 			if action then
 				slots[name][count] = action
@@ -94,7 +94,8 @@ function M.shape(spec)
 			end
 		end
 	end
-	return { taps = slots.taps, holds = slots.holds, term_ms = spec.term_ms, interrupt = spec.interrupt, last = last }
+	return { taps = slots.taps, holds = slots.holds, term_ms = spec.term_ms, interrupt = spec.interrupt,
+		max_count = spec.max_count, last = last }
 end
 
 --- Whether a dance has anything past the single tap and hold: without it the

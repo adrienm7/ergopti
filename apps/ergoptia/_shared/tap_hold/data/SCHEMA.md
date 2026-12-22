@@ -74,17 +74,19 @@ schema v22 is warned once as outdated and never read.
 | `time_activation_seconds` | number  | The key's own delay, in seconds. Absent: the global delay.                                                                  |
 | `enabled`                 | boolean | `false` switches the key off on every driver; a driver that rebinds the key removes it.                                     |
 
-The tap-dance fields (every driver; their names are `shared_file.toml`
-`[tap_dance]`, the machine is `_shared/tap_hold/engine/tap_dance.lua`):
+The tap-dance fields (every driver; the machine is
+`_shared/tap_hold/engine/tap_dance.lua`). `{n}` is a number of taps, and the
+most a dance counts is `max_tap_count` in `shared_file.toml` `[tap_dance]`, the
+one place it is written:
 
-| Field                   | Type   | Meaning                                                                                         |
-| ----------------------- | ------ | ----------------------------------------------------------------------------------------------- |
-| `double_tap_action`     | string | The action of two quick taps, what `tap_action` takes. Absent: the single tap, twice.           |
-| `triple_tap_action`     | string | The action of three quick taps.                                                                 |
-| `quadruple_tap_action`  | string | The action of four quick taps.                                                                  |
-| `hold_after_tap`        | string | The hold of a tap then a hold: a hold-picker id (`ctrl+shift`, `nav`) or a tap action run once. |
-| `hold_after_double_tap` | string | The hold after two taps.                                                                        |
-| `hold_after_triple_tap` | string | The hold after three taps.                                                                      |
+| Field                 | Type   | Meaning                                                                                                                          |
+| --------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `tap_action_{n}`      | string | The action of `{n}` quick taps, from 2 to the maximum: what `tap_action` takes. Absent: the single tap, that many times.         |
+| `hold_after_taps_{n}` | string | The hold after `{n}` taps, from 1 to one less than the maximum: a hold-picker id (`ctrl+shift`, `nav`) or a tap action run once. |
+
+A field with a number outside its range is refused when the file is read: the
+log and a notice name the key, the field and the maximum, and the rest of the
+key applies.
 
 The key's threshold is the term of every count: a press longer than it is a
 hold, a gap longer than it ends the dance. A key with none of these fields
