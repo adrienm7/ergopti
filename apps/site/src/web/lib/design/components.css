@@ -36,6 +36,21 @@
 		white-space: nowrap;
 	}
 
+	/* The notice of a copy of the site, such as the development one. */
+	.copy {
+		background: var(--tint);
+		color: var(--ink);
+		font-size: var(--text-small);
+		padding: 0.25rem var(--gutter);
+		text-align: center;
+	}
+
+	.copy a {
+		align-items: center;
+		display: inline-flex;
+		min-block-size: var(--target);
+	}
+
 	.top {
 		background: var(--surface);
 		font-size: var(--text-small);
@@ -122,8 +137,8 @@
 		gap: 0.5rem;
 	}
 
-	/* The popover is the menu of a narrow screen only. */
-	@media (min-width: 68rem) {
+	/* The popover is the menu of a screen where the longest menu, the French one, does not fit. */
+	@media (min-width: 80rem) {
 		.menu {
 			background: none;
 			border: 0;
@@ -138,7 +153,7 @@
 		}
 	}
 
-	@media (max-width: 67.99rem) {
+	@media (max-width: 79.99rem) {
 		.top-row {
 			column-gap: 0.5rem;
 		}

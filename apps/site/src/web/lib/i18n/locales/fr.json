@@ -13,6 +13,10 @@
 			"theme_system": "Système",
 			"theme_light": "Clair",
 			"theme_dark": "Sombre"
+		},
+		"copy": {
+			"text": "Version de développement : elle peut être cassée ou en avance sur l’application.",
+			"link": "Aller au site"
 		}
 	},
 	"languages": {
@@ -201,7 +205,7 @@
 		},
 		"figures": {
 			"kicker": "L’application",
-			"title": "Complète, et facultative.",
+			"title": "Complète, à la carte.",
 			"lead": "Activez ce dont vous avez besoin. Le reste ne se montre pas.",
 			"hotstrings": "abréviations et corrections, prêtes à l’emploi",
 			"settings": "réglages, tous facultatifs",
@@ -244,7 +248,8 @@
 			"title": "Quelques lettres. Une phrase entière.",
 			"lead": "Tapez une abréviation puis la touche magique, ★. Le texte est là, dans n’importe quel programme. Les corrections se font sans aucune touche.",
 			"becomes": "devient",
-			"link": "Les {count} entrées"
+			"link": "Les {count} entrées",
+			"shown": ["svp★", "rdv★", "gpo★", "coeur"]
 		},
 		"features": {
 			"kicker": "Et aussi",
@@ -631,7 +636,38 @@
 				"Choisissez {@layout} dans les réglages de clavier de votre bureau."
 			]
 		},
-		"file": "Télécharger pour {system}"
+		"file": "Télécharger pour {system}",
+		"problems": {
+			"kicker": "En cas de souci",
+			"title": "Les problèmes connus, et que faire.",
+			"lead": "Toujours bloqué ? Posez votre question plus bas, en français ou en anglais.",
+			"items": {
+				"absent": {
+					"question": "La disposition n’est pas dans la liste",
+					"answer": "Redémarrez l’ordinateur, ou au moins votre session : chaque système lit ses dispositions au démarrage. Sur Windows, cherchez dans le menu … de votre langue, puis Ajouter un clavier. Sur un Mac, regardez sous Français, puis sous Autres."
+				},
+				"excel": {
+					"question": "Excel vide la cellule quand je tape +",
+					"answer": "Cela arrive sur Windows quand + est tapé avec AltGr. Laissez {@app} émuler la disposition : Excel reçoit alors le caractère lui-même."
+				},
+				"variant": {
+					"question": "Quelle version choisir sur un Mac ?",
+					"answer": "{@layout}, la version standard, ou {@layout_plus} si vous voulez la touche ★. Évitez celle qui porte deux + : ses touches mortes en plus ne fonctionnent pas sur l’écran de verrouillage, où vous pourriez ne plus réussir à taper votre mot de passe."
+				},
+				"command": {
+					"question": "Y a-t-il plus rapide sur Linux ?",
+					"answer": "Oui, une seule commande. Elle demande la version voulue, l’installe, vérifie qu’elle fonctionne, et s’arrête si ce n’est pas le cas. Elle demande votre mot de passe d’administrateur."
+				},
+				"diagnose": {
+					"question": "La disposition ne fonctionne pas sur Linux",
+					"answer": "Lancez cette commande. Elle ne modifie rien et affiche un rapport sur votre système : joignez-le à votre question."
+				},
+				"deadkeys": {
+					"question": "Les touches mortes ne font rien dans certains programmes sur Linux",
+					"answer": "Sous Wayland, certains programmes ne lisent pas le fichier qui décrit les touches mortes. Visual Studio Code en fait partie. Nous ne connaissons pas de remède complet : les lettres qui ont leur touche, comme é et ê, ne sont pas concernées."
+				}
+			}
+		}
 	},
 	"accessibility": {
 		"title": "Déclaration d’accessibilité",
