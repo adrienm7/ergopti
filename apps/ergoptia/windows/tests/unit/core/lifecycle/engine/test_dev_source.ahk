@@ -353,7 +353,7 @@ Test("dev source: a developer run uses the installed paths.toml and the Reload p
 ; native success receipt requires all real PowerShell 5.1 entry controls.
 _DST_NativeInterpreterPolicy() {
 	global _DriverDir, _SR_TreeOwnedTasks, _SR_TreeCaptureDebts
-	Repo := FSResolveDirectoryPath(_DriverDir . "\..\..\..")
+	Repo := RepoPaths.RepoRoot()
 	Script := Repo . "\tools\test\test-windows-dev-script.cjs"
 	AssertTrue(FileExist(Script), "the registered actual developer launcher CLI must exist")
 	Observed := {Calls: 0, Code: -1, Output: ""}
