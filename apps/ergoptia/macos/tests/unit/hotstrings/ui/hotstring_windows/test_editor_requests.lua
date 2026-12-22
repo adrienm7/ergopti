@@ -62,3 +62,32 @@ helpers.describe("macOS clipboard shown to the user", function()
 		helpers.assert_eq(reason, "empty")
 	end)
 end)
+
+helpers.describe("macOS panel of the import dialog", function()
+	--- Runs the panel over an AppleScript that answers `ok`, `result`.
+	local function choose(ok, result)
+		local saved, script = _G.hs, nil
+		_G.hs = setmetatable({ osascript = { applescript = function(source)
+			script = source
+			return ok, result
+		end } }, { __index = saved or require("tests.stubs.hs") })
+		package.loaded["core.ui.adapters.file_panel"] = nil
+		local called, paths = pcall(function() return require("core.ui.adapters.file_panel").choose_files("Files") end)
+		_G.hs = saved
+		package.loaded["core.ui.adapters.file_panel"] = nil
+		return called, paths, script
+	end
+
+	helpers.it("answers several paths, and none for a cancelled panel", function()
+		local called, paths, script = choose(true, { "/a/x.zip", "/b/y.csv" })
+		helpers.assert_true(called)
+		helpers.assert_eq(paths, { "/a/x.zip", "/b/y.csv" })
+		helpers.assert_true(script:find("setAllowsMultipleSelection:true", 1, true) ~= nil)
+		local _, none = choose(true, {})
+		helpers.assert_eq(none, {})
+	end)
+
+	helpers.it("raises when the panel cannot open, never a silent cancellation", function()
+		helpers.assert_eq((choose(false, nil)), false)
+	end)
+end)

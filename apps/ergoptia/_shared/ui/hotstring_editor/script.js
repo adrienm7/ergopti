@@ -1962,7 +1962,15 @@ window.HotstringEditorPort = Object.freeze({
 	closeModal,
 	t: _t,
 	platform: hostOs,
-	importDetected: () => importDetected
+	importDetected: () => importDetected,
+	// Asks a host whose web view opens no file input for the files; it answers
+	// window.importFiles. False where the page's own input works.
+	pickFiles() {
+		if (D.file_picker !== true) return false;
+		toLua('import_pick', {});
+		return true;
+	},
+	hostPicksFiles: () => D.file_picker === true
 });
 
 window.initData = function (d) {

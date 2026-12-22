@@ -163,6 +163,24 @@ async function checkEngine(playwright, origin, { engine, family }) {
 			rows,
 			`${label}: undo takes the whole import back`
 		);
+		// A host whose web view opens no file input (macOS) picks and reads the files.
+		await page.evaluate(() => {
+			D.file_picker = true;
+		});
+		await page.locator('#import-drop button').first().click();
+		assert.equal(
+			await page.evaluate(
+				() => window.__hostMessages.filter((m) => m && m.action === 'import_pick').length
+			),
+			1
+		);
+		await page.evaluate(
+			(data) =>
+				window.importFiles({ ok: true, files: [{ name: 'host.csv', data }], unread: ['b.zip'] }),
+			Buffer.from('trigger,output\nhst,é ★\n').toString('base64')
+		);
+		assert.match(await group('host.csv').textContent(), /hst.*é ★/);
+		assert.match(await page.textContent('#import-status'), /b\.zip/);
 		assert.deepEqual(errors, [], `${label}: no page error`);
 		await page.close();
 		console.log(`  ✓  ${label}`);

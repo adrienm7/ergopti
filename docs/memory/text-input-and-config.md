@@ -907,3 +907,23 @@ key (maintainer's decisions of 2026-11-21 and 2026-11-22,
 user-chosen, detected or layout-declared physical source. Its layout default and its « ★ (ù) » display live in
 `packages/features/hotstrings/catalog/common/magic_key.json`; a driver that shows the magic key
 calls the shared display rule instead of substituting ★ itself.
+
+## Personal hotstring editor
+
+### project-hotstring-editor-host-requests
+
+Besides its data and its saves, the shared page asks its host for the clipboard
+of a new hotstring, a place to save an export, its own file and, on macOS, the
+files of an import. macOS and Linux answer through
+`hotstrings/engine/editor/requests.lua`, Windows through
+`personal_toml_editor_webview.ahk`; each request gets one answer through a page
+function. Action: add a request to both, with its case in
+`editor_requests_contract.lua` and `test_editor_requests.ahk`.
+
+A clipboard shown to the user goes through `read_for_display()` /
+`CB_ReadForDisplay()`, never `read()`: they refuse a password manager's content
+before reading it, by the markers the drivers put on their own payloads, and
+check again after the read.
+
+Drafts and earlier versions live in `<personal file>.editor.json`, which no
+engine loads. Never put a draft in the TOML: engines refuse an empty trigger.
