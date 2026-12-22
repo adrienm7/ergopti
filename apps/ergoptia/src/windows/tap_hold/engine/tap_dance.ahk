@@ -111,9 +111,9 @@ class TapDanceMachine {
 		}
 		this.TermMs := TermMs, this.Interrupt := Interrupt, this.AtOnce := !!AtOnce
 		this.LoneTapMs := LoneTapMs, this.TapMinMs := TapMinMs, this.Early := Early
-		; Phase: idle, down, fired, holding, gap or spent. Alone: no other key
+		; Stage: idle, down, fired, holding, gap or spent. Alone: no other key
 		; since the last key-down, DownAt.
-		this.Phase := "idle", this.Count := 0, this.AtMs := 0, this.DownAt := 0, this.Alone := false
+		this.Stage := "idle", this.Count := 0, this.AtMs := 0, this.DownAt := 0, this.Alone := false
 		; One counter for every run of taps of the driver (multi_tap.ahk). A term of
 		; 0 ms still counts a tap made in the same millisecond.
 		this.Counter := MultiTapCounter(Max(1, TermMs), MaxCount)
@@ -142,14 +142,14 @@ class TapDanceMachine {
 	}
 
 	_Rest() {
-		this.Phase := "idle", this.Count := 0, this.AtMs := 0
+		this.Stage := "idle", this.Count := 0, this.AtMs := 0
 		this.Counter.Interrupt()
 	}
 
 	; The key came up within a dance that may go on.
 	_OpenGap(NowMs) {
 		if this._MoreAfter(this.Count) {
-			this.Phase := "gap", this.AtMs := NowMs
+			this.Stage := "gap", this.AtMs := NowMs
 			this.Counter.Released(NowMs)
 		} else
 			this._Rest()
@@ -158,7 +158,7 @@ class TapDanceMachine {
 	_FinishTap(Out, StillDown) {
 		this._Decide(Out, "tap", this.Count)
 		if StillDown
-			this.Phase := "spent", this.AtMs := 0
+			this.Stage := "spent", this.AtMs := 0
 		else
 			this._Rest()
 		return Out
@@ -179,25 +179,25 @@ class TapDanceMachine {
 		if (this.Count > 1 && this._IsOrdinaryHold() && !this.AtOnce && !this.Early.Has(this.Count - 1))
 			this._Decide(Out, "tap", this.Count - 1)
 		this._Decide(Out, "hold", this.Count)
-		this.Phase := "holding", this.AtMs := 0
+		this.Stage := "holding", this.AtMs := 0
 		return Out
 	}
 
 	Down(NowMs) {
 		Out := []
-		if (this.Phase == "fired") {
+		if (this.Stage == "fired") {
 			this.Alone := false
 			return this._Decide(Out, "tap", this.Count)
 		}
-		if (this.Phase == "down" || this.Phase == "holding" || this.Phase == "spent")
+		if (this.Stage == "down" || this.Stage == "holding" || this.Stage == "spent")
 			return Out
 		; The host ticks before each event; a late press still never joins an old run.
-		if (this.Phase == "gap" && NowMs >= this.Deadline())
+		if (this.Stage == "gap" && NowMs >= this.Deadline())
 			this._EndGap(Out)
 		this.Count := this.Counter.Tap("key", NowMs)
-		this.Phase := "down", this.AtMs := NowMs, this.DownAt := NowMs, this.Alone := true
+		this.Stage := "down", this.AtMs := NowMs, this.DownAt := NowMs, this.Alone := true
 		if (this.AtOnce && !this.Holds.Has(this.Count)) {
-			this.Phase := "fired", this.AtMs := 0
+			this.Stage := "fired", this.AtMs := 0
 			return this._Decide(Out, "tap", this.Count)
 		}
 		if (this.Count >= this.Last && !this.Holds.Has(this.Count))
@@ -207,22 +207,22 @@ class TapDanceMachine {
 
 	Up(NowMs) {
 		Out := []
-		if (this.Phase == "holding") {
+		if (this.Stage == "holding") {
 			this._Decide(Out, "release", this.Count)
 			if (this.Alone && this._IsOrdinaryHold() && NowMs - this.DownAt <= this.LoneTapMs)
 				this._Decide(Out, "tap", 1)
 			this._Rest()
 			return Out
 		}
-		if (this.Phase == "fired" && this.Alone) {
+		if (this.Stage == "fired" && this.Alone) {
 			this._OpenGap(NowMs)
 			return Out
 		}
-		if (this.Phase == "spent" || this.Phase == "fired") {
+		if (this.Stage == "spent" || this.Stage == "fired") {
 			this._Rest()
 			return Out
 		}
-		if (this.Phase != "down")
+		if (this.Stage != "down")
 			return Out
 		if (this.Count == 1 && this.Holds.Has(1) && NowMs - this.DownAt < this.TapMinMs) {
 			this._Rest()
@@ -242,9 +242,9 @@ class TapDanceMachine {
 	OtherDown(NowMs) {
 		Out := []
 		this.Alone := false
-		if (this.Phase == "gap")
+		if (this.Stage == "gap")
 			return this._EndGap(Out)
-		if (this.Phase != "down")
+		if (this.Stage != "down")
 			return Out
 		if (this.Holds.Has(this.Count) && this.Interrupt == "hold")
 			return this._StartHold(Out)
@@ -253,7 +253,7 @@ class TapDanceMachine {
 
 	; The next instant Tick can decide something, or "" for none.
 	Deadline() {
-		if (this.Phase == "down" && this.Holds.Has(this.Count)) || this.Phase == "gap"
+		if (this.Stage == "down" && this.Holds.Has(this.Count)) || this.Stage == "gap"
 			return this.AtMs + this.TermMs + 1
 		return ""
 	}
@@ -263,18 +263,18 @@ class TapDanceMachine {
 		Due := this.Deadline()
 		if (Due == "" || NowMs < Due)
 			return Out
-		if (this.Phase == "down")
+		if (this.Stage == "down")
 			return this._StartHold(Out)
 		return this._EndGap(Out)
 	}
 
-	Busy() => this.Phase != "idle"
+	Busy() => this.Stage != "idle"
 
-	KeyDown() => this.Phase != "idle" && this.Phase != "gap"
+	KeyDown() => this.Stage != "idle" && this.Stage != "gap"
 
 	Cancel() {
 		Out := []
-		if (this.Phase == "holding")
+		if (this.Stage == "holding")
 			this._Decide(Out, "release", this.Count)
 		this._Rest()
 		return Out
@@ -489,9 +489,9 @@ TapDanceHoldsKeysBack() {
 	if (Dance == "")
 		return false
 	Machine := Dance["machine"]
-	if (Machine.Phase == "gap")
+	if (Machine.Stage == "gap")
 		return !Machine.AtOnce
-	return Machine.Phase == "down" && !(Dance["eager_down"] && Machine.Count == 1)
+	return Machine.Stage == "down" && !(Dance["eager_down"] && Machine.Count == 1)
 }
 
 ; Runs one event: "down", "up", "other" or "tick". Events are queued and run in
@@ -542,7 +542,7 @@ _TapDanceRunEvent(Dance, Op, At) {
 			IsPress := !Machine.KeyDown()
 			State["active"] := Dance
 			Decisions := Machine.Down(At)
-			if (IsPress && Machine.Phase == "down" && Dance["eager"] && Dance["holds"].Has(Machine.Count)
+			if (IsPress && Machine.Stage == "down" && Dance["eager"] && Dance["holds"].Has(Machine.Count)
 					&& Dance["holds"][Machine.Count].Has("mods")) {
 				_TapDancePressHold(Dance, Dance["holds"][Machine.Count])
 				Dance["eager_down"] := true

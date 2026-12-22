@@ -263,7 +263,7 @@ local function dance_down(self, out, dance, now_ms)
 	self.dance_active = dance
 	local decisions = machine:down(now_ms)
 	local spec = dance.holds[machine.count]
-	if dance.eager and machine.phase == "down" and spec and spec.mods then
+	if dance.eager and machine.stage == "down" and spec and spec.mods then
 		press_dance_hold(self, out, dance, spec)
 		dance.eager_down = true
 	end
@@ -295,7 +295,7 @@ function M.key(self, dance, value, now_ms, receipt)
 	local generation = type(receipt) == "table" and receipt.generation or 0
 	if value == REPEAT then
 		-- Only an at-once key repeats, on the keyboard that holds it.
-		if dance.shape.at_once and dance.sources[source] == generation and dance.machine.phase == "fired" then
+		if dance.shape.at_once and dance.sources[source] == generation and dance.machine.stage == "fired" then
 			run_dance(self, out, dance, dance.machine:down(now_ms), now_ms)
 		end
 	elseif value == DOWN then

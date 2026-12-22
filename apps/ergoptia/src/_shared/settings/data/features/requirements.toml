@@ -212,6 +212,7 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 "gestures/engine/combo_emitter.lua" = ["gestures.**"]
 
 [detection.linux.uinput.plumbing]
+"hotstrings/ui/hotstring_palette.lua" = "the hotstring search types an entry of any category, whose own feature declares the requirement"
 "layouts/adapters/" = "the evdev and uinput adapters the owners call"
 "platform/input/" = "the evdev and uinput adapters the owners call"
 "ergopti_hotstrings.lua" = "the daemon entry point that wires the owners"
