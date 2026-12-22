@@ -182,7 +182,7 @@
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/layout.ahk",
 					"symbol": "DeadKey(Mapping)",
-					"sha256": "435cc536fa8fe48849566a7dcd7eb822b4954c6fb57e40f521fe0c71565396af"
+					"sha256": "ab8a06548174206d347e79975da258c361c16834f3db76447cc58c641506adea"
 				},
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
@@ -237,7 +237,7 @@
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/layout.ahk",
 					"symbol": "DeadKey(Mapping)",
-					"sha256": "435cc536fa8fe48849566a7dcd7eb822b4954c6fb57e40f521fe0c71565396af"
+					"sha256": "ab8a06548174206d347e79975da258c361c16834f3db76447cc58c641506adea"
 				},
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
@@ -284,7 +284,7 @@
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/layout.ahk",
 					"symbol": "DeadKey(Mapping)",
-					"sha256": "435cc536fa8fe48849566a7dcd7eb822b4954c6fb57e40f521fe0c71565396af"
+					"sha256": "ab8a06548174206d347e79975da258c361c16834f3db76447cc58c641506adea"
 				},
 				{
 					"file": "apps/ergoptia/windows/layouts/engine/keylayout/emulation.ahk",
