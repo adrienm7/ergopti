@@ -132,14 +132,30 @@ end
 
 helpers.describe("tap-holds end to end: the shipped defaults", function()
 
+	-- The tap waits for a second one until the key's delay has passed.
 	helpers.it("copies on a Shift tap and pastes on a left Ctrl tap", function()
 		with_session(nil, function(s)
 			local down, up = tap(LSHIFT, 0)
 			s.drive({ down, up })
 			assert_balanced(s.last)
+			helpers.assert_eq(#s.actions, 0, "a second tap may still come")
 			local cdown, cup = tap(LCTRL, 1000)
 			s.drive({ cdown, cup })
+			helpers.assert_eq(table.concat(s.actions, ","), "copy")
+			s.drive({ tap(KEY_A, 2000) })
 			helpers.assert_eq(table.concat(s.actions, ","), "copy,paste")
+		end)
+	end)
+
+	helpers.it("cuts on two Shift taps and pastes plain on two left Ctrl taps", function()
+		with_session(nil, function(s)
+			for index, code in ipairs({ LSHIFT, LCTRL }) do
+				local at = index * 1000
+				s.drive({ tap(code, at) })
+				s.drive({ tap(code, at + 180) })
+				assert_balanced(s.last)
+			end
+			helpers.assert_eq(table.concat(s.actions, ","), "cut,paste_plain", "no copy nor paste before them")
 		end)
 	end)
 
@@ -347,7 +363,8 @@ helpers.describe("tap-holds end to end: a tray change is live", function()
 	helpers.it("uses a key's own delay", function()
 		-- With the lone tap window off: by default a Shift pressed alone taps up
 		-- to 500 ms whatever its own delay (test_tap_hold_lone_tap_window).
-		with_session("[tap_hold]\nlone_modifier_tap_max_ms = 0\n", function(s)
+		with_session("[tap_hold]\nlone_modifier_tap_max_ms = 0\n"
+			.. '[tap_hold.keys.left_shift]\ntap_action_2 = ""\nhold_after_taps_1 = ""\n', function(s)
 			s.drive({ { LSHIFT, DOWN, 0 }, { LSHIFT, UP, 500 } })
 			helpers.assert_eq(#s.actions, 0, "500 ms is a hold at the default 350 ms")
 			helpers.assert_true(s.writer.set_threshold("left_shift", 0.6))
@@ -374,7 +391,8 @@ helpers.describe("tap-holds end to end: a tray change is live", function()
 			helpers.assert_eq(#s.actions, 0)
 			scope("recommended", { tap_holds = { enabled = true } })
 			s.drive({ tap(LSHIFT, 1000) })
-			helpers.assert_eq(s.actions[1], "copy")
+			s.drive({ tap(LSHIFT, 1180) })
+			helpers.assert_eq(s.actions[1], "cut", "the restored preset holds the double tap")
 		end)
 	end)
 

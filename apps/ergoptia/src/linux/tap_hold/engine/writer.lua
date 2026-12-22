@@ -582,7 +582,10 @@ function M.set_dance_slot(key_id, field, value, guard)
 	end
 	return commit(key_id .. " " .. field .. " = " .. (stored == "" and "<none>" or stored), function(document, shapes)
 		local entry = key_entry(document, key_id, shapes)
-		entry[field] = stored ~= "" and stored or nil
+		-- An empty slot is absent, except over inherited defaults: absent, the
+		-- shipped slot would come back, as an empty hold does in set_hold.
+		local inherits = document.tap_hold.inherit_defaults == true
+		entry[field] = (stored ~= "" or inherits) and stored or nil
 		entry.enabled = nil
 	end, guard)
 end

@@ -1948,12 +1948,6 @@ local function tick_dance(self, rows, now_ms)
 	end
 end
 
---- When the hook must call M:tick for the active dance, or nil.
---- @return number|nil deadline_ms
-function M:dance_deadline()
-	return self.dance_active and self.dance_active.machine:deadline() or nil
-end
-
 --- A click, its release or a wheel turn: it makes every held tap-hold key a
 --- chord.
 function M:activity()

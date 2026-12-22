@@ -2020,6 +2020,12 @@ section = "tap_hold_key_delay_tail"
 [[menu.tap_hold_key_rows]]
 type = "include"
 section = "tap_hold_key_dance_tail"
+present_when = "tap_hold_key_takes_dance"
+
+[[menu.tap_hold_key_rows]]
+type = "include"
+section = "tap_hold_key_no_dance_tail"
+present_when = "tap_hold_key_lacks_dance"
 
 # A tap dance (_shared/tap_hold/engine/tap_dance.lua): the action of several
 # quick taps and the hold after some taps. The driver draws the list from
@@ -2040,9 +2046,43 @@ platforms = ["ahk", "linux"]
 unavailable = "hide"
 
 [[menu.tap_hold_key_dance_tail]]
+type = "include"
+section = "tap_hold_key_dance_risk_rows"
+present_when = "tap_hold_key_dance_is_risky"
+
+[[menu.tap_hold_key_dance_tail]]
 type = "list"
 id = "tap_hold_key_dance_slots"
 platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+# On a key often pressed several times in a row (risky_keys in
+# _shared/tap_hold/data/shared_file.toml), above the choice it warns about.
+[[menu.tap_hold_key_dance_risk_rows]]
+type = "label"
+id = "tap_hold_key_dance_risk"
+i18n = "menu.tapholds.key_dance_risk"
+platforms = ["ahk", "linux"]
+unavailable = "hide"
+
+# AltGr (a Left Ctrl and a Right Alt) and the Copilot key (Win, Shift and F23)
+# reach the Windows driver as several keys, which no pair of hotkeys can count.
+[[menu.tap_hold_key_no_dance_tail]]
+type = "---"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_no_dance_tail]]
+type = "section_header"
+i18n = "menu.tapholds.key_dance_header"
+platforms = ["ahk"]
+unavailable = "hide"
+
+[[menu.tap_hold_key_no_dance_tail]]
+type = "label"
+id = "tap_hold_key_no_dance_reason"
+i18n = "menu.tapholds.key_dance_several_keys"
+platforms = ["ahk"]
 unavailable = "hide"
 
 # One slot, drawn once per count: a tap row opens the picker of what that many

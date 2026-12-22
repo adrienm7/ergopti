@@ -435,6 +435,10 @@ local function _build_tap_holds(ctx)
 				["tap_hold_key_global_delay_caption"] = function() return global_ms .. " ms" end,
 				["tap_hold_key_delay_is_global"] = function() return not own_delay end,
 				["tap_hold_key_delay_has_override"] = function() return own_delay end,
+				-- The engine reads every key it remaps as one evdev key, AltGr included.
+				["tap_hold_key_takes_dance"] = function() return true end,
+				["tap_hold_key_lacks_dance"] = function() return false end,
+				["tap_hold_key_dance_is_risky"] = function() return th.tap_dance_fields().risky[key_id] == true end,
 			}, {
 				["tap_hold_key_dance_slots"] = function() return dance_slot_rows(catalog_entry, entry, active) end,
 			})
