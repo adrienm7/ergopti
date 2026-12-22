@@ -14,7 +14,7 @@ local M = {}
 
 -- The case count, pinned so a truncated corpus fails instead of shrinking the
 -- contract. windows/tests/meta/corpus/test_corpus_tap_dance.ahk pins it too.
-M.CASE_COUNT = 37
+M.CASE_COUNT = 40
 
 local OPS = { down = true, up = true, other_down = true, tick = true, cancel = true }
 
@@ -38,7 +38,9 @@ function M.spec(dance, max_count)
 	for _, count in ipairs(dance.taps) do taps[count] = "tap_" .. count end
 	for _, count in ipairs(dance.holds) do holds[count] = "hold_" .. count end
 	for _, count in ipairs(dance.same_hold or {}) do holds[count] = holds[1] end
-	return { taps = taps, holds = holds, term_ms = dance.term_ms, interrupt = dance.interrupt,
+	local early = {}
+	for _, count in ipairs(dance.early or {}) do early[count] = true end
+	return { taps = taps, early = early, holds = holds, term_ms = dance.term_ms, interrupt = dance.interrupt,
 		max_count = max_count, at_once = dance.at_once, lone_tap_ms = dance.lone_tap_ms, tap_min_ms = dance.tap_min_ms }
 end
 

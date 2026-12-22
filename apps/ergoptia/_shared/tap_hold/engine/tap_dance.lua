@@ -44,7 +44,10 @@
 ---    when it is made, the dance only counts them, and an auto-repeat runs it
 ---    again. Its counts add up (one character, then a word), so nothing has to
 ---    be taken back.
---- 8. Pure and clock-injected: no timer, no IO, no logging. The host asks
+--- 8. A count in `early` runs its tap at its release and the dance goes on
+---    counting: the taps that may follow leave no trace of it (Copy, then Cut;
+---    tap_dance_fields.early_taps). It is never run again.
+--- 9. Pure and clock-injected: no timer, no IO, no logging. The host asks
 ---    deadline() for the next instant it must call tick(). The same machine
 ---    runs on Linux; Windows ports it in AutoHotkey, and both replay
 ---    _shared/tests/corpus/tap_dance/vectors.json.
@@ -80,7 +83,7 @@ end
 --- Count 1's tap always exists (the key's own tap, a native key at least);
 --- count 1's hold is the key's ordinary hold.
 --- @param spec table { taps = {[n]=action}, holds = {[n]=action}, term_ms, interrupt, max_count,
----   at_once = boolean|nil, lone_tap_ms = number|nil, tap_min_ms = number|nil }
+---   at_once = boolean|nil, early = {[n]=true}|nil, lone_tap_ms = number|nil, tap_min_ms = number|nil }
 --- @return table shape The same fields, checked, plus `last`, the last count with an action.
 function M.shape(spec)
 	if type(spec) ~= "table" then error("a tap dance needs a table", 2) end
@@ -101,6 +104,7 @@ function M.shape(spec)
 	if spec.at_once ~= nil and type(spec.at_once) ~= "boolean" then
 		error("a tap dance's at_once is true or false", 2)
 	end
+	if spec.early ~= nil and type(spec.early) ~= "table" then error("a tap dance's early is a set of counts", 2) end
 	local slots, last = { taps = {}, holds = {} }, 1
 	for _, name in ipairs({ "taps", "holds" }) do
 		local source = spec[name] or {}
@@ -116,7 +120,7 @@ function M.shape(spec)
 		end
 	end
 	return { taps = slots.taps, holds = slots.holds, term_ms = spec.term_ms, interrupt = spec.interrupt,
-		max_count = spec.max_count, at_once = spec.at_once == true, lone_tap_ms = spec.lone_tap_ms or 0,
+		max_count = spec.max_count, at_once = spec.at_once == true, early = spec.early or {}, lone_tap_ms = spec.lone_tap_ms or 0,
 		tap_min_ms = spec.tap_min_ms or 0, last = last }
 end
 
@@ -179,7 +183,8 @@ local function decision(kind, count)
 	return { kind = kind, count = count }
 end
 
--- A press of an at_once key runs its tap and the dance goes on counting.
+-- A tap runs as it is made (an at_once key, an early count) and the dance goes
+-- on counting.
 local function fire_at_once(self, out)
 	out[#out + 1] = decision("tap", self.count)
 	return out
@@ -203,7 +208,7 @@ end
 
 -- The gap ends the dance: with the taps counted, unless they already ran.
 local function end_gap(self, out)
-	if not self.shape.at_once then return finish_tap(self, out, false) end
+	if not self.shape.at_once and not self.shape.early[self.count] then return finish_tap(self, out, false) end
 	self.phase, self.count, self.at_ms = "idle", 0, nil
 	return out
 end
@@ -214,7 +219,8 @@ local function is_ordinary_hold(self)
 end
 
 local function start_hold(self, out)
-	if self.count > 1 and is_ordinary_hold(self) and not self.shape.at_once then
+	if self.count > 1 and is_ordinary_hold(self) and not self.shape.at_once
+		and not self.shape.early[self.count - 1] then
 		out[#out + 1] = decision("tap", self.count - 1)
 	end
 	out[#out + 1] = decision("hold", self.count)
@@ -272,7 +278,7 @@ function Machine:up(now_ms)
 		self.phase, self.count, self.at_ms = "idle", 0, nil
 		return out
 	end
-	if self.shape.at_once then
+	if self.shape.at_once or self.shape.early[self.count] then
 		fire_at_once(self, out)
 		open_gap(self, now_ms)
 		return out

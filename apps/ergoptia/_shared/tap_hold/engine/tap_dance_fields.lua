@@ -49,13 +49,24 @@ local function key_set(section, name)
 	return set
 end
 
+--- [tap_dance.superseded_by] as sets, checked.
+local function superseded_sets(section)
+	if type(section.superseded_by) ~= "table" then
+		error("shared tap-hold file spec: [tap_dance] needs superseded_by", 0)
+	end
+	local sets = {}
+	for action in pairs(section.superseded_by) do sets[action] = key_set(section.superseded_by, action) end
+	return sets
+end
+
 --- Validates [tap_dance] and derives its fields.
 --- @param section table The decoded [tap_dance].
 --- @return table fields `{ max_count, taps = { [n] = field }, holds = { [n] =
 ---   field }, all = { field }, prefixes = { tap, hold } }`. `taps[n]` is the
 ---   action of n taps; `holds[n]` is the hold of press n, after n - 1 taps.
 ---   Also `at_once`, the set of the key ids whose taps never wait, and
----   `risky`, the set of those often pressed several times in a row.
+---   `risky`, the set of those often pressed several times in a row, and
+---   `superseded_by`, for an action the set of the later ones that undo it.
 function M.parse(section)
 	if type(section) ~= "table" then error("shared tap-hold file spec: [tap_dance] is missing", 0) end
 	local max_count = section.max_tap_count
@@ -67,7 +78,8 @@ function M.parse(section)
 		error("shared tap-hold file spec: [tap_dance] needs two distinct field names", 0)
 	end
 	local fields = { max_count = max_count, taps = {}, holds = {}, all = {}, prefixes = prefixes,
-		at_once = key_set(section, "at_once_keys"), risky = key_set(section, "risky_keys") }
+		at_once = key_set(section, "at_once_keys"), risky = key_set(section, "risky_keys"),
+		superseded_by = superseded_sets(section) }
 	for count = 2, max_count do
 		fields.taps[count] = field_name(section.tap_field, count)
 		fields.all[#fields.all + 1] = fields.taps[count]
@@ -98,6 +110,31 @@ function M.classify(fields, name)
 		end
 	end
 	return nil
+end
+
+--- The counts whose tap runs as soon as it is made: every later count of the
+--- dance has a tap that supersedes it. A hold that is not the key's ordinary one
+--- takes the place of the taps before it, so a dance with one has none.
+--- @param fields table See M.parse.
+--- @param taps table The action of each count that has one, the single tap's at 1.
+--- @param holds table The hold of each count that has one, equal values being the
+---   same hold, the key's ordinary one at 1.
+--- @return table early Set of counts.
+function M.early_taps(fields, taps, holds)
+	local early, last = {}, 1
+	for count, hold in pairs(holds) do
+		if hold ~= holds[1] then return early end
+		last = math.max(last, count)
+	end
+	for count in pairs(taps) do last = math.max(last, count) end
+	for count, action in pairs(taps) do
+		local superseders, superseded = fields.superseded_by[action], count < last
+		for later = count + 1, last do
+			superseded = superseded and superseders ~= nil and superseders[taps[later]] == true
+		end
+		if superseded then early[count] = true end
+	end
+	return early
 end
 
 --- Whether a key entry has a tap-dance slot.

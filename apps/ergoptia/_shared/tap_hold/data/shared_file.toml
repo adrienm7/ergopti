@@ -143,3 +143,10 @@ risky_keys = [
 	"page_up",
 	"page_down",
 ]
+
+# The actions that leave no trace once a later one has run, each with those
+# later ones: Copy then Cut leaves what Cut alone leaves. A tap whose every
+# later count supersedes it runs as soon as it is made instead of waiting for the
+# count. Paste is not here: pasted twice, the text is there twice.
+[tap_dance.superseded_by]
+copy = ["cut"]
