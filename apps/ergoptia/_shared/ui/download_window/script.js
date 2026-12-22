@@ -241,7 +241,7 @@ function resetUI() {
 	document.getElementById('eta-container').style.display = 'none';
 	// Emptied, not hidden: the status stays rendered so its next text is said.
 	document.getElementById('done-msg').textContent = '';
-	document.getElementById('done-msg').className = '';
+	document.getElementById('done-msg').classList.remove('ok', 'error');
 	document.getElementById('stats-fallback').style.display = 'block';
 
 	const logArea = document.getElementById('log-area');
@@ -455,7 +455,8 @@ function done(isSuccess, message, errorKind) {
 	const doneMessageElement = document.getElementById('done-msg');
 	doneMessageElement.textContent =
 		message || (isSuccess ? _t('download_window.done_success') : _t('download_window.done_failed'));
-	doneMessageElement.className = isSuccess ? 'ok' : 'error';
+	doneMessageElement.classList.toggle('ok', isSuccess);
+	doneMessageElement.classList.toggle('error', !isSuccess);
 
 	if (!isSuccess) {
 		const retryBtn = document.getElementById('btn-retry');
