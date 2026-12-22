@@ -2256,6 +2256,8 @@
 	"hotstring_template.filter.urlencode": "वेब पते के लिए एन्कोड करता है",
 	"hotstring_template.filter.urldecode": "वेब पता डिकोड करता है",
 	"hotstring_template.filter.slug": "url-अनुकूल-स्लग बनाता है",
+	"hotstring_template.filter.snake": "snake_case_नाम बनाता है",
+	"hotstring_template.filter.sentence": "वाक्य की तरह लिखता है। बड़े अक्षर ठीक करता है",
 	"hotstring_template.filter.reverse": "अक्षरों को उलट देता है",
 	"hotstring_template.filter.length": "अक्षर गिनता है",
 	"hotstring_template.filter.replace": "A को B से बदलता है",

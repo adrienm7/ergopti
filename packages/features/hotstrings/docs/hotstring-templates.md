@@ -101,7 +101,7 @@ text may follow, once, outside a repeat).
 ### Filters
 
 `upper lower title capitalize trim squash first_line line:N lines:N word:N
-urlencode urldecode slug reverse length replace:A,B regex:PATTERN between:START,END
+urlencode urldecode slug snake sentence reverse length replace:A,B regex:PATTERN between:START,END
 default:TEXT or_raw truncate:N pad:N[,CHAR] prefix:TEXT suffix:TEXT store:NAME hide
 paste open`. `paste` and `open` send the value to the clipboard path or the
 browser and must come last.

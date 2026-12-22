@@ -2251,6 +2251,8 @@
 	"hotstring_template.filter.urlencode": "Encodes for a web address",
 	"hotstring_template.filter.urldecode": "Decodes a web address",
 	"hotstring_template.filter.slug": "Makes a url-friendly-slug",
+	"hotstring_template.filter.snake": "Makes a snake_case_name",
+	"hotstring_template.filter.sentence": "Writes it as a sentence. Fixes ALL CAPS",
 	"hotstring_template.filter.reverse": "Reverses the characters",
 	"hotstring_template.filter.length": "Counts the characters",
 	"hotstring_template.filter.replace": "Replaces A with B",

@@ -2256,6 +2256,8 @@
 	"hotstring_template.filter.urlencode": "Koder til en webadresse",
 	"hotstring_template.filter.urldecode": "Afkoder en webadresse",
 	"hotstring_template.filter.slug": "Laver en url-venlig-slug",
+	"hotstring_template.filter.snake": "Laver et navn_i_snake_case",
+	"hotstring_template.filter.sentence": "Skriver det som en sætning. Retter VERSALER",
 	"hotstring_template.filter.reverse": "Vender tegnene om",
 	"hotstring_template.filter.length": "Tæller tegnene",
 	"hotstring_template.filter.replace": "Erstatter A med B",

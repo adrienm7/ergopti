@@ -2256,6 +2256,8 @@
 	"hotstring_template.filter.urlencode": "Kodar för en webbadress",
 	"hotstring_template.filter.urldecode": "Avkodar en webbadress",
 	"hotstring_template.filter.slug": "Skapar en url-vänlig-slug",
+	"hotstring_template.filter.snake": "Skapar ett namn_i_snake_case",
+	"hotstring_template.filter.sentence": "Skriver det som en mening. Rättar VERSALER",
 	"hotstring_template.filter.reverse": "Vänder på tecknen",
 	"hotstring_template.filter.length": "Räknar tecknen",
 	"hotstring_template.filter.replace": "Ersätter A med B",

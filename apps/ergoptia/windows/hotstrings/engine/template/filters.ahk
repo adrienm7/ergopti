@@ -111,13 +111,37 @@ _HsTplUrlDecode(Source) {
 	return Length == 0 ? "" : StrGet(Decoded, Length, "UTF-8")
 }
 
-_HsTplSlug(Registry, Source) {
+; Folds accents, lowers the case and joins the runs of letters and digits with
+; Separator: "-" for slug, "_" for snake (the shared filters.lua joined()).
+_HsTplSlug(Registry, Source, Separator := "-") {
 	Fold := _HsTplFoldTable(Registry)
 	Out := ""
 	for Character in HsTplChars(StrLower(Source))
 		Out .= Fold.Get(Character, Character)
-	Out := RegExReplace(Out, "[^a-z0-9]+", "-")
-	return RegExReplace(RegExReplace(Out, "^-+"), "-+\z")
+	Out := RegExReplace(Out, "[^a-z0-9]+", Separator)
+	Edge := (Separator == "-") ? "-" : Separator
+	return RegExReplace(RegExReplace(Out, "^" . Edge . "+"), Edge . "+\z")
+}
+
+; Lowers the text, then capitalises its first letter and the first letter after
+; each « . », « ! » or « ? » (the shared filters.lua sentence_case()). The case
+; tests are case-sensitive (!==): AutoHotkey's != ignores case.
+_HsTplSentence(Source) {
+	Out := ""
+	Start := true
+	for Character in HsTplChars(StrLower(Source)) {
+		Cased := StrUpper(Character) !== Character
+		if (Start && Cased) {
+			Character := StrUpper(Character)
+			Start := false
+		} else if (Character == "." || Character == "!" || Character == "?") {
+			Start := true
+		} else if (Cased || IsDigit(Character)) {
+			Start := false
+		}
+		Out .= Character
+	}
+	return Out
 }
 
 _HsTplBetween(Source, First, Last) {
@@ -205,6 +229,10 @@ HsTplFilterApply(Registry, Filter, Value, &Reason := "") {
 		return _HsTplUrlDecode(Value)
 	if (Name == "slug")
 		return _HsTplSlug(Registry, Value)
+	if (Name == "snake")
+		return _HsTplSlug(Registry, Value, "_")
+	if (Name == "sentence")
+		return _HsTplSentence(Value)
 	if (Name == "reverse") {
 		Characters := HsTplChars(Value)
 		Out := ""

@@ -69,12 +69,36 @@ local function url_decode(value)
 	return (value:gsub("%%(%x%x)", function(hex) return string.char(tonumber(hex, 16)) end))
 end
 
-local function slug(registry, value)
+--- Folds accents, lowers the case and joins the runs of letters and digits.
+--- @param separator string "-" for slug, "_" for snake.
+local function joined(registry, value, separator)
 	local fold = fold_table(registry)
 	local out = {}
 	for _, character in ipairs(Util.chars(Case.lower(value))) do out[#out + 1] = fold[character] or character end
-	local text = table.concat(out):gsub("[^a-z0-9]+", "-")
-	return (text:gsub("^%-+", ""):gsub("%-+$", ""))
+	local text = table.concat(out):gsub("[^a-z0-9]+", separator)
+	local edge = separator == "-" and "%-" or separator
+	return (text:gsub("^" .. edge .. "+", ""):gsub(edge .. "+$", ""))
+end
+
+local function slug(registry, value) return joined(registry, value, "-") end
+
+--- Lowers the text, then capitalises its first letter and the first letter
+--- after each « . », « ! » or « ? »: a text typed in capitals reads as prose.
+local function sentence_case(value)
+	local out, start = {}, true
+	for _, character in ipairs(Util.chars(Case.lower(value))) do
+		local cased = Case.upper(character) ~= character
+		if start and cased then
+			character = Case.upper(character)
+			start = false
+		elseif character == "." or character == "!" or character == "?" then
+			start = true
+		elseif cased or character:match("^%d$") then
+			start = false
+		end
+		out[#out + 1] = character
+	end
+	return table.concat(out)
 end
 
 local function between(value, first, last)
@@ -142,6 +166,8 @@ function M.apply(registry, filter, value)
 	if name == "urlencode" then return UtilsCore.percent_encode(value) end
 	if name == "urldecode" then return url_decode(value) end
 	if name == "slug" then return slug(registry, value) end
+	if name == "snake" then return joined(registry, value, "_") end
+	if name == "sentence" then return sentence_case(value) end
 	if name == "reverse" then
 		local characters = Util.chars(value)
 		local out = {}
