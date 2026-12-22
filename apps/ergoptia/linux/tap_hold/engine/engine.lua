@@ -42,8 +42,8 @@
 --- 6. A key whose hold is a modifier taken at key-down, pressed alone, still
 ---    taps up to lone_tap_max_ms (tap_holds.lone_modifier_tap_max_ms, shared
 ---    rule in tap_hold.lone_tap); 0 keeps the strict threshold.
---- 7. A key with a tap-dance slot (double to quadruple tap, a hold after one
----    to three taps) is decided by the shared machine (tap_hold.tap_dance),
+--- 7. A key with a tap-dance slot (the action of several taps, or a hold
+---    after some taps) is decided by the shared machine (tap_hold.tap_dance),
 ---    in front of everything above (section 3/). Its term is the key's
 ---    threshold; a typing key types its tap when another key is struck under
 ---    it, any other key takes its hold. A key without a slot never reaches
@@ -275,14 +275,15 @@ local function modifier_codes(key_id, value, left_forced)
 	return codes
 end
 
--- The tap-dance fields of counts 2 to 4, as the loader hands them over
--- (_shared/tap_hold/data/shared_file.toml [tap_dance]). The engine is given
+-- The tap-dance fields, as the loader derives them from
+-- _shared/tap_hold/data/shared_file.toml [tap_dance]. The engine is given
 -- them so it reads no file.
 local function dance_field_names(options)
 	local names = options.tap_dance_fields
 	if names == nil then return nil end
-	if type(names) ~= "table" or type(names.taps) ~= "table" or type(names.holds) ~= "table" then
-		error("tap_dance_fields must be the loader's { taps, holds }", 3)
+	if type(names) ~= "table" or type(names.taps) ~= "table" or type(names.holds) ~= "table"
+		or type(names.max_count) ~= "number" then
+		error("tap_dance_fields must be the loader's { taps, holds, max_count }", 3)
 	end
 	return names
 end
@@ -335,7 +336,7 @@ build_dances = function(self, options, roll_keys)
 			local interrupt = roll_keys[key_id] and "tap" or "hold"
 			local shape = TapDance.shape({ taps = taps, holds = holds,
 				term_ms = math.floor((tonumber(config.time_activation_seconds) or 0) * 1000 + 0.5),
-				interrupt = interrupt })
+				interrupt = interrupt, max_count = names.max_count })
 			if TapDance.is_dance(shape) then
 				dances = dances or {}
 				dances[code] = {

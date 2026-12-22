@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Tap-Holds — Tap Dance
 ; DESCRIPTION:
-; A key that does one thing tapped once, others tapped two, three or four
-; times, and holds after zero to three taps. The decision machine is the port
-; of _shared/tap_hold/engine/tap_dance.lua, which the Linux engine runs; both
+; A key that does one thing tapped once, others tapped several times, and other
+; holds after some taps, up to TapDanceMaxCount() taps (loader.ahk, the shared
+; [tap_dance] max_tap_count). The decision machine is the port of _shared/tap_hold/engine/tap_dance.lua, which the Linux engine runs; both
 ; replay _shared/tests/corpus/tap_dance/vectors.json
 ; (tests/meta/corpus/test_corpus_tap_dance.ahk).
 ;
@@ -76,20 +76,20 @@ TapDanceHas(TapHold, KeyId) {
 ; The pure machine of one key. Taps and Holds map a count to any non-empty
 ; value (its action); Interrupt is "hold" or "tap". Every method returns an
 ; Array of decisions, each Map("kind", "tap"|"hold"|"release", "count", N).
+; MaxCount is the most taps a dance counts, TapDanceMaxCount() in the driver.
 class TapDanceMachine {
-	; The most taps a dance counts, as the shared machine's MAX_COUNT.
-	static MaxCount := 4
-
-	__New(Taps, Holds, TermMs, Interrupt) {
+	__New(Taps, Holds, TermMs, Interrupt, MaxCount) {
 		if !(TermMs is Integer) || TermMs < 0
 			throw ValueError("A tap dance needs its term in whole ms.", -1, TermMs)
 		if (Interrupt != "hold" && Interrupt != "tap")
 			throw ValueError("A tap dance's interrupt is 'hold' or 'tap'.", -1, Interrupt)
+		if !(MaxCount is Integer) || MaxCount < 2
+			throw ValueError("A tap dance needs the shared maximum of taps.", -1, MaxCount)
 		this.Taps := Map(), this.Holds := Map(), this.Last := 1
 		for Name, Source in Map("taps", Taps, "holds", Holds) {
 			for Count, Action in Source {
-				if !(Count is Integer) || Count < 1 || Count > TapDanceMachine.MaxCount
-					throw ValueError("A tap dance counts 1 to 4 taps.", -1, Count)
+				if !(Count is Integer) || Count < 1 || Count > MaxCount
+					throw ValueError("A tap dance counts 1 to " . MaxCount . " taps.", -1, Count)
 				if !Action
 					continue
 				if (Name == "taps")
@@ -272,7 +272,7 @@ _TapDanceFor(TapHold, KeyId) {
 	Interrupt := TAPHOLD_ROLL_KEYS.Has(KeyId) ? "tap" : "hold"
 	TermMs := Round(TapHoldDuration(TapHold, KeyId) * 1000)
 	Dance := Map("print", Print, "key", KeyId, "taps", TapSlots, "holds", HoldSlots,
-		"machine", TapDanceMachine(Taps, Holds, TermMs, Interrupt),
+		"machine", TapDanceMachine(Taps, Holds, TermMs, Interrupt, TapDanceMaxCount()),
 		"eager", Interrupt == "hold" && HoldSlots.Has(1) && HoldSlots[1].Has("mods"),
 		"eager_down", false, "held", "")
 	State["dances"][KeyId] := Dance

@@ -2211,10 +2211,24 @@
 			"unavailable": "hide"
 		},
 		{
+			"type": "list",
+			"id": "tap_hold_key_dance_slots",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"tap_hold_dance_slot_rows": [
+		{
 			"type": "command",
-			"id": "tap_hold_key_double_tap",
-			"i18n": "menu.tapholds.key_double_tap",
-			"caption_getter": "tap_hold_key_double_tap_caption",
+			"id": "tap_hold_dance_tap",
+			"i18n": "menu.tapholds.key_dance_tap",
+			"caption_getters": [
+				"tap_hold_dance_taps",
+				"tap_hold_dance_slot_caption"
+			],
 			"platforms": [
 				"ahk",
 				"linux"
@@ -2223,53 +2237,12 @@
 		},
 		{
 			"type": "command",
-			"id": "tap_hold_key_triple_tap",
-			"i18n": "menu.tapholds.key_triple_tap",
-			"caption_getter": "tap_hold_key_triple_tap_caption",
-			"platforms": [
-				"ahk",
-				"linux"
+			"id": "tap_hold_dance_hold",
+			"i18n": "menu.tapholds.key_dance_hold",
+			"caption_getters": [
+				"tap_hold_dance_taps",
+				"tap_hold_dance_slot_caption"
 			],
-			"unavailable": "hide"
-		},
-		{
-			"type": "command",
-			"id": "tap_hold_key_quadruple_tap",
-			"i18n": "menu.tapholds.key_quadruple_tap",
-			"caption_getter": "tap_hold_key_quadruple_tap_caption",
-			"platforms": [
-				"ahk",
-				"linux"
-			],
-			"unavailable": "hide"
-		},
-		{
-			"type": "command",
-			"id": "tap_hold_key_hold_after_tap",
-			"i18n": "menu.tapholds.key_hold_after_tap",
-			"caption_getter": "tap_hold_key_hold_after_tap_caption",
-			"platforms": [
-				"ahk",
-				"linux"
-			],
-			"unavailable": "hide"
-		},
-		{
-			"type": "command",
-			"id": "tap_hold_key_hold_after_double_tap",
-			"i18n": "menu.tapholds.key_hold_after_double_tap",
-			"caption_getter": "tap_hold_key_hold_after_double_tap_caption",
-			"platforms": [
-				"ahk",
-				"linux"
-			],
-			"unavailable": "hide"
-		},
-		{
-			"type": "command",
-			"id": "tap_hold_key_hold_after_triple_tap",
-			"i18n": "menu.tapholds.key_hold_after_triple_tap",
-			"caption_getter": "tap_hold_key_hold_after_triple_tap_caption",
 			"platforms": [
 				"ahk",
 				"linux"
