@@ -36,7 +36,7 @@ button.la-note-info {
 	background: var(--theme-surface);
 	border: 0.0625rem solid var(--theme-separator);
 	border-radius: 0.5rem;
-	box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 20%);
+	box-shadow: 0 0.25rem 1rem rgba(var(--scale-shadow-rgb), 0.2);
 	/* A <dialog>: its own placement (left and top from the script) and size,
 	   none of the browser's centring. The width the script sets includes the
 	   padding and border, as on the Comparer (whose page sizes every box so):
