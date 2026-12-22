@@ -4723,3 +4723,46 @@ from the file (`npm run gen:competitors-readme`), the site comparison tables rea
 `tools/lib/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
+
+## The source reorganisation is a priority and does not wait for v1.3 (2026-12-22)
+
+The orchestrator had proposed to finish moving the app's features into packages after v1.3, because about ten branches
+were editing those files. The maintainer answered to do it as soon as possible and to mark it as a priority in
+`TODO.md`. Action: move the modules no branch touches at once, and each other module as soon as its branches have
+landed; do not postpone the moves to a release.
+
+## The first preview is drawn at once (2026-12-22)
+
+The preview bubble used to wait 30 ms (`preview_render_throttle_ms`) before every draw. The maintainer chose to draw
+the first one at once on Windows, macOS and Linux and to keep the wait only between two draws, so fast typing still
+does not flicker. This replaces the earlier choice to wait before each draw. Action: do not add a delay before a first
+preview.
+
+## Typography while typing is offered during onboarding and off by default (2026-12-22)
+
+Apostrophe, quotes, no-break spaces, ellipsis and dashes are converted as the user types only once they turn it on. The
+first-run wizard offers it in one click with an example. Action: do not enable it for new users without that answer.
+
+## The app keeps every analysis corpus offline (2026-12-22)
+
+Shipping only French, English and code would save about 2.2 MB in a zip package. The maintainer kept all 61 corpora, so
+that every language works without a network. Action: shrink them by lossless packing only; do not propose downloading
+them on demand again.
+
+## Website: blue accent, one idea per block, contact without an address (2026-12-22)
+
+The maintainer chose the blue accent, kept the finger colours that start from it, and approved the plain model of the
+home and text expansion pages for every other page: one idea per block, little text, details on their own pages. Visits
+are counted by GoatCounter, without cookies, on the public site only. The legal pages give the publisher's name, no
+postal address, telephone or e-mail: contact goes through GitHub issues, its private form and the Discord channel.
+They stay a draft until the maintainer has read them. Action: never publish a personal address found in Git or in a
+screenshot.
+
+## Shortcuts, updates and macOS choices (2026-12-22)
+
+- The hotstring search opens when left Ctrl and left Shift are released together; a double Shift was refused.
+- The update choice has two modes, « Me prévenir » and « Ne pas vérifier »: never an automatic installation, and no
+  help bubble on the rows. The Quit question starts on No.
+- The embedded macOS engine is renamed, and the macOS floor rises to 12.3, only after v1.3.
+- The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
+- A job GitHub never started is run again once, with a token limited to that; a job that ran and failed never is.

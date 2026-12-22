@@ -11,6 +11,15 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Priority: finish the source reorganisation (maintainer, 2026-12-22)
+
+- [ ] **Move the app's features into packages, as soon as possible, without waiting for v1.3.** The roots are done
+      (`src/` and `static/` are gone, 17 packages hold their code by OS), but most files still live in
+      `apps/ergoptia/{windows,macos,linux,_shared}`: the macOS and Linux halves of hotstrings, shortcuts, gestures,
+      tap-hold, clipboard, dictionary, keyboard and the metrics windows. Target and order: the structure plan and its
+      `steps.md`. One module per batch, first those no branch in flight touches, then each other one as soon as its
+      branches have landed. Details and the finished moves: « Restructure batches after v1.2.0 » below.
+
 ## Handover 2026-12-08 (Windows session, read first; checked 2026-12-09 09:40 Paris)
 
 State: v1.1.3 is the latest release (published 2026-12-09 02:07 Paris). Branch `a11y/tool-limits-plain-language` holds
