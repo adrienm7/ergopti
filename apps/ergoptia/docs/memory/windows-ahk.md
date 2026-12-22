@@ -263,6 +263,22 @@ otherwise), and a change to the IA or agent menu is checked by the smoke's
 `ai-and-agent-off` fixture, which boots both graphs and compares their menus.
 `tools/dev/bench-ahk-startup.cjs --ai-off-interleave` pairs their boots.
 
+About two thirds of the parse remains in the shipped executable: merging the
+669 included files into one, as Ahk2Exe does, took `/validate` from 1,045 to
+710 ms under Wine (110 ms for an empty script), and removing the comments took
+another 20 ms (2026-12-22). The rest is the opening of the files.
+
+### project-wine-times-that-are-not-the-driver
+
+Three waits in a Wine measurement belong to the harness (2026-12-22):
+`ShowWindow(SW_HIDE)` waits 2 s for a window manager the bare X server lacks,
+so hiding a preview takes 4 s; the startup smoke pumps for 650 ms in place of
+the onboarding, inside « Tray reset + onboarding »; `SendInput` costs about
+7 ms a character in a five-line script too. To time an expansion, stand in for
+`_AHK_SendBatch` and measure up to its call. A thread that polls for a preview
+must lower its priority below `PREVIEW_RENDER_TIMER_PRIORITY`, or the render
+timer never runs.
+
 ### project-ahk-v2-static-unset-unreadable
 
 An unset static is not a safe sentinel when reading it raises. Initialize
