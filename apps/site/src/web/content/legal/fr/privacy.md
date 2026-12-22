@@ -16,7 +16,7 @@ En bref : ni compte, ni cookie, ni publicité, et rien n’est vendu ni partagé
 
 **Les journaux du serveur.** GitHub, l’hébergeur, enregistre l’adresse IP de chaque visiteur pour la sécurité. Il en fixe la durée de conservation : voir [sa documentation](https://docs.github.com/fr/pages/getting-started-with-github-pages/what-is-github-pages) et [sa déclaration de confidentialité](https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement). GitHub est une société américaine : ces données peuvent être traitées aux États-Unis.
 
-**Les pages de téléchargement** demandent aussi à GitHub la dernière version et la taille de ses fichiers, ce qui lui montre votre adresse IP.
+**Les pages qui proposent un téléchargement** demandent aussi à GitHub la dernière version et la taille de ses fichiers, ce qui lui montre votre adresse IP.
 
 ## Ce qui reste sur votre appareil
 
@@ -49,7 +49,7 @@ Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effa
 
 Vous pouvez demander quelles données nous avons sur vous, et les faire corriger ou effacer. Vous pouvez aussi vous opposer à leur usage ou le faire limiter. En pratique, nous n’avons rien qui nomme un visiteur : nous ne pouvons donc souvent pas retrouver « vos » données.
 
-Pour faire une demande :
+Pour exercer ces droits, écrivez-nous par le [formulaire privé de GitHub](site:private) ou par un message privé à l’éditeur sur [Discord](site:discord). Dites ce que vous voulez : voir vos données, les corriger, les effacer, ou vous opposer à leur usage. Ne le demandez pas dans un ticket public, que tout le monde peut lire. Nous répondons dans le mois. Il n’y a pas d’adresse électronique.
 
 {contact}
 
