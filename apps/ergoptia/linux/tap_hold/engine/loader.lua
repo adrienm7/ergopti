@@ -129,26 +129,18 @@ end
 -- The tap-dance field lists, read once from the shared spec.
 local dance_fields = nil
 
---- The tap-dance fields of a key, from the shared spec: `taps[n]` and
---- `holds[n]` name the field of count n (2 to 4), `all` lists the six. The
---- first call also admits them as key fields and behaviour fields.
---- @return table { taps = { [n] = field }, holds = { [n] = field }, all = { field } }
+--- The tap-dance fields of a key, derived from the shared maximum
+--- (tap_dance_fields.lua): `taps[n]` and `holds[n]` name the fields of count n,
+--- `all` lists them. The first call also admits them as key fields and
+--- behaviour fields.
+--- @return table See tap_hold.engine.tap_dance_fields M.parse.
 function M.tap_dance_fields()
 	if dance_fields == nil then
-		local spec = shared_file_spec().tap_dance
-		local fields = { taps = {}, holds = {}, all = {} }
-		for index = 1, 3 do
-			fields.taps[index + 1] = spec.tap_fields[index]
-			fields.holds[index + 1] = spec.hold_fields[index]
+		dance_fields = shared_file_spec().tap_dance
+		for _, field in ipairs(dance_fields.all) do
+			KEY_FIELDS[field] = true
+			BEHAVIOUR_FIELDS[#BEHAVIOUR_FIELDS + 1] = field
 		end
-		for _, list in ipairs({ spec.tap_fields, spec.hold_fields }) do
-			for _, field in ipairs(list) do
-				fields.all[#fields.all + 1] = field
-				KEY_FIELDS[field] = true
-				BEHAVIOUR_FIELDS[#BEHAVIOUR_FIELDS + 1] = field
-			end
-		end
-		dance_fields = fields
 	end
 	return dance_fields
 end
@@ -180,6 +172,32 @@ end
 
 -- The key and value pairs already told, so a reload does not tell them again.
 local told_unknown_holds = {}
+
+--- Tells the user that a field of their file counts more taps than a dance
+--- can. The Windows loader tells the same notice (_TapHoldReportDanceLimit).
+--- Replaced in tests.
+--- @param key_id string Tap-hold key id.
+--- @param field string The refused field, as written.
+--- @param max_count integer The shared maximum.
+function M.notify_dance_limit(key_id, field, max_count)
+	require("tap_hold.engine.tap_dance_notice").notify_limit(key_id, field, max_count, "linux",
+		{ level = "warning" }, Logger, LOG)
+end
+
+-- The key and field pairs already told, as told_unknown_holds.
+local told_dance_limits = {}
+
+--- Refuses a tap-dance field no dance counts, naming the limit: the rest of
+--- the key applies.
+local function refuse_dance_field(user_file, key_id, field)
+	local fields = M.tap_dance_fields()
+	Logger.error(LOG, "'%s': [tap_hold.keys.%s] %s is refused — a tap dance counts at most %d taps, so this file may name %s.",
+		user_file, key_id, field, fields.max_count, table.concat(fields.all, ", "))
+	local told = key_id .. "|" .. field
+	if told_dance_limits[told] then return end
+	told_dance_limits[told] = true
+	M.notify_dance_limit(key_id, field, fields.max_count)
+end
 
 --- Whether a refused hold_modifier holds a macOS modifier (cmd, fn): a file
 --- carried from a Mac is right, this keyboard has no such key, and the
@@ -554,6 +572,8 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 					-- The shared file's macOS-only hold (_shared/tap_hold/data/SCHEMA.md).
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, field },
 						"a macOS hold action; the key keeps its tap and holds nothing here")
+				elseif require("tap_hold.engine.tap_dance_fields").classify(M.tap_dance_fields(), field) then
+					refuse_dance_field(user_file, key_id, field)
 				else
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, tostring(field) },
 						"no tap-hold key has this field")

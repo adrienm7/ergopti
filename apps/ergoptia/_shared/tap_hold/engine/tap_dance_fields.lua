@@ -1,0 +1,86 @@
+--- _shared/tap_hold/engine/tap_dance_fields.lua
+
+--- ==============================================================================
+--- MODULE: Tap-Dance Fields (shared)
+--- DESCRIPTION:
+--- Derives the tap-dance fields of a [tap_hold.keys.<id>] entry from
+--- [tap_dance] of _shared/tap_hold/data/shared_file.toml: how many taps a dance
+--- counts, the field of each count, and what a field name outside that range is.
+---
+--- FEATURES & RATIONALE:
+--- 1. One number. max_tap_count is the only place the maximum is written, so
+---    raising it adds the fields, the menu rows and the accepted configuration
+---    together; no list of names is kept in step by hand.
+--- 2. A field past the maximum is told apart from an unknown field, so the
+---    loader names the limit instead of saying the field does not exist.
+--- 3. Pure: the caller decodes the file. windows/tap_hold/engine/loader.ahk
+---    ports it (TapDanceSpec).
+--- ==============================================================================
+
+local M = {}
+
+local PLACEHOLDER = "{n}"
+
+--- The field of `taps` taps in a template.
+local function field_name(template, taps)
+	return (template:gsub("{n}", function() return tostring(taps) end))
+end
+
+--- The fixed text around the number of a template, checked.
+local function split_template(section, name)
+	local template = section[name]
+	if type(template) ~= "string" or not template:match("^[a-z][a-z_]*_{n}$") then
+		error("shared tap-hold file spec: [tap_dance] " .. name .. " needs a field name ending in " .. PLACEHOLDER, 0)
+	end
+	return template:sub(1, #template - #PLACEHOLDER)
+end
+
+--- Validates [tap_dance] and derives its fields.
+--- @param section table The decoded [tap_dance].
+--- @return table fields `{ max_count, taps = { [n] = field }, holds = { [n] =
+---   field }, all = { field }, prefixes = { tap, hold } }`. `taps[n]` is the
+---   action of n taps; `holds[n]` is the hold of press n, after n - 1 taps.
+function M.parse(section)
+	if type(section) ~= "table" then error("shared tap-hold file spec: [tap_dance] is missing", 0) end
+	local max_count = section.max_tap_count
+	if type(max_count) ~= "number" or max_count % 1 ~= 0 or max_count < 2 then
+		error("shared tap-hold file spec: [tap_dance] max_tap_count is a whole number from 2", 0)
+	end
+	local prefixes = { tap = split_template(section, "tap_field"), hold = split_template(section, "hold_field") }
+	if prefixes.tap == prefixes.hold then
+		error("shared tap-hold file spec: [tap_dance] needs two distinct field names", 0)
+	end
+	local fields = { max_count = max_count, taps = {}, holds = {}, all = {}, prefixes = prefixes }
+	for count = 2, max_count do
+		fields.taps[count] = field_name(section.tap_field, count)
+		fields.all[#fields.all + 1] = fields.taps[count]
+	end
+	for count = 2, max_count do
+		fields.holds[count] = field_name(section.hold_field, count - 1)
+		fields.all[#fields.all + 1] = fields.holds[count]
+	end
+	return fields
+end
+
+--- What a field name is to a tap dance.
+--- @param fields table See M.parse.
+--- @param name any A field of a key entry.
+--- @return string|nil kind "tap" or "hold" when the name has the form of a
+---   tap-dance field, nil otherwise.
+--- @return integer|nil count The press it configures, nil when no dance counts it.
+--- @return string|nil digits The number as written.
+function M.classify(fields, name)
+	if type(name) ~= "string" then return nil end
+	for _, kind in ipairs({ "tap", "hold" }) do
+		local prefix = fields.prefixes[kind]
+		local digits = name:sub(1, #prefix) == prefix and name:sub(#prefix + 1):match("^%d+$") or nil
+		if digits then
+			local slots = kind == "tap" and fields.taps or fields.holds
+			local count = tonumber(digits) + (kind == "hold" and 1 or 0)
+			return kind, slots[count] == name and count or nil, digits
+		end
+	end
+	return nil
+end
+
+return M
