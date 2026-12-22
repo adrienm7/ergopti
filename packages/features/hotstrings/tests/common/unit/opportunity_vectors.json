@@ -315,11 +315,16 @@
 			}
 		},
 		{
-			"name": "after a narrow no-break space the matcher sees no word start",
+			"name": "after an opening guillemet and its narrow no-break space",
 			"buffer": "« c'était ",
 			"hand_typed": 10,
 			"start_is_boundary": true,
-			"expected": null
+			"expected": {
+				"trigger": "ct★",
+				"typed": "c'était",
+				"erase": 8,
+				"erasable": true
+			}
 		},
 		{
 			"name": "the text before was expanded, the word was typed",

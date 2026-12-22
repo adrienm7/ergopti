@@ -225,13 +225,15 @@ HotstringOpportunity_Find(Index, Buffer, HandTyped, StartIsBoundary, IsBlocked :
 	Stop := Last - 1
 	Closing := 0
 	Tail := Chars[Last]
+	; Where the matcher itself lets a word start, or the advice would not hold.
+	Boundaries := _HSE_WordBoundarySet()
 	while (Stop >= First) {
 		Found := 0
 		Typed := ""
 		Start := Stop
 		while (Start >= Max(First, Stop - Index.Longest + 1)) {
 			Typed := Chars[Start] . Typed
-			if (Start > 1 ? !HSE_IsWordChar(Chars[Start - 1]) : StartIsBoundary) {
+			if (Start > 1 ? _HSE_CharOpensWord(Chars[Start - 1], Boundaries) : StartIsBoundary) {
 				Producer := _HotstringOpportunity_Producer(Index, _HotstringOpportunity_Normalised(Typed), IsBlocked)
 				if IsObject(Producer)
 					Found := { Trigger: Producer.Trigger, Typed: Typed, Tail: Tail, Erase: Last - Start + 1,
