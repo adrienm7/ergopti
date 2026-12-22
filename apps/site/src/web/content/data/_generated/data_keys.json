@@ -43451,27 +43451,27 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 386,
+			"value": 387,
 			"unit": null
 		},
 		"counts.settings_modules": {
-			"value": 39,
+			"value": 40,
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 331,
+			"value": 332,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 350,
+			"value": 351,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
-			"value": 273,
+			"value": 274,
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 911,
+			"value": 912,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {

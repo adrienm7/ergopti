@@ -6,13 +6,13 @@
 --- driver's unit gate. macOS and Linux register it; the AutoHotkey port and the
 --- page script replay the same files, so the three engines cannot drift.
 --- @param helpers table Actual driver assertion helpers.
---- @param modules table { Grammar, Engine, MultiTap }.
+--- @param modules table { Grammar, Engine, MultiTap, Config }.
 --- @param fixture table { driver = "macos"|"linux", corpus = table, multi_tap = table }.
 return function(helpers, modules, fixture)
 	local Grammar, Engine, MultiTap = modules.Grammar, modules.Engine, modules.MultiTap
 	local corpus, driver = fixture.corpus, fixture.driver
 	assert(corpus.version == 1 and #corpus.vectors >= 25 and #corpus.checks >= 9
-		and #corpus.grammar.valid >= 9 and #corpus.grammar.invalid >= 16,
+		and #corpus.bindings >= 5 and #corpus.grammar.valid >= 9 and #corpus.grammar.invalid >= 16,
 		"sequence corpus must keep its independent inventory")
 	assert(fixture.multi_tap.version == 1 and #fixture.multi_tap.vectors >= 5,
 		"multi-tap corpus must keep its independent inventory")
@@ -149,6 +149,25 @@ return function(helpers, modules, fixture)
 			helpers.assert_true(engine:is_hooked("x"), "every key reaches a waiting sequence")
 			helpers.assert_eq(engine:next_deadline(), 1500)
 		end)
+
+		for _, vector in ipairs(corpus.bindings) do
+			helpers.it("(sequences) reads the bindings: " .. vector.id, function()
+				local read = modules.Config.bindings({ shortcuts = { sequences = vector.table } },
+					function(section)
+						helpers.assert_eq(section, "shortcuts.sequences")
+						return vector.rows
+					end)
+				local seen = {}
+				for index, binding in ipairs(read) do seen[index] = { binding.trigger, binding.action } end
+				helpers.assert_eq(seen, vector.expected, vector.id)
+				if vector.problems then
+					local _, problems = Engine.check(read, {})
+					local named = {}
+					for index, problem in ipairs(problems) do named[index] = { problem.trigger, problem.kind, problem.other } end
+					helpers.assert_eq(named, vector.problems, vector.id)
+				end
+			end)
+		end
 
 		for _, vector in ipairs(fixture.multi_tap.vectors) do
 			helpers.it("(multi-tap) " .. vector.id, function()

@@ -3144,9 +3144,32 @@ description_key = "menu.shortcuts.keyboard.super_space"
 
 # The double-tap and chord-sequence shortcuts (ADR 013): the bindings are the
 # free [shortcuts.sequences] table (trigger id -> action id or inline table),
-# these rows say how they are decided. The timings' values when absent are the
+# whose rows here are the triggers bound out of the box; the sequence_settings
+# rows say how they are decided. The timings' values when absent are the
 # timing registry's [shortcut_sequences] entries, pinned equal by the
 # shortcut sequences corpus gate.
+[sections.shortcuts.sequences]
+description_key = "menu.shortcuts.sequences"
+platforms = ["ahk", "hs", "linux"]
+
+# Shift tapped twice alone searches the hotstrings, out of the box (maintainer
+# decision of 2026-12-22, unlike a feature's usual neutral default). "none"
+# switches it off. The user's own bindings are checked first, so this row never
+# displaces one of them. A Shift key whose tap-hold types something on a tap
+# (Left Shift, recommended to copy) keeps that tap and never counts here.
+[[features.shortcuts.sequences]]
+id = "double-shift"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "hotstring_palette"
+recommended = "hotstring_palette"
+family = "feature"
+active_by_default = true
+rule_exception = "Maintainer decision of 2026-12-22, for the three drivers: Shift tapped twice alone opens the hotstring search from a fresh install; it types nothing, lets both taps through, and \"none\" switches it off."
+cleared = "none"
+type = "action"
+description_key = "menu.shortcuts.sequences.double_shift"
+
 [sections.shortcuts.sequence_settings]
 description_key = "menu.shortcuts.sequences"
 platforms = ["ahk", "hs", "linux"]

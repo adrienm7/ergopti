@@ -7792,6 +7792,7 @@
 	"menu.shortcuts.sequences.leader": "Vedoucí klávesa",
 	"menu.shortcuts.sequences.unknown_continuation": "Když sekvence dostane neznámou klávesu",
 	"menu.shortcuts.sequences.show_hints": "Zobrazit možné další klávesy, když sekvence čeká",
+	"menu.shortcuts.sequences.double_shift": "Dvojí stisk klávesy Shift",
 	"menu.shortcuts.sequences.hint_delay": "Prodleva před zobrazením možných dalších kláves",
 	"shortcut_sequences.waiting": "{keys} … čeká na další klávesu (Esc zruší)",
 	"shortcut_sequences.unknown": "{keys} není zkratka.",

@@ -7792,6 +7792,7 @@
 	"menu.shortcuts.sequences.leader": "Leader key",
 	"menu.shortcuts.sequences.unknown_continuation": "When a sequence gets a key it does not know",
 	"menu.shortcuts.sequences.show_hints": "List the possible next keys while a sequence waits",
+	"menu.shortcuts.sequences.double_shift": "Shift pressed twice",
 	"menu.shortcuts.sequences.hint_delay": "Delay before the possible next keys are listed",
 	"shortcut_sequences.waiting": "{keys} … waiting for the next key (Esc cancels)",
 	"shortcut_sequences.unknown": "{keys} is not a shortcut.",

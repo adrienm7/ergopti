@@ -7792,6 +7792,7 @@
 	"menu.shortcuts.sequences.leader": "المفتاح القائد",
 	"menu.shortcuts.sequences.unknown_continuation": "عندما يتلقى التسلسل مفتاحًا غير معروف",
 	"menu.shortcuts.sequences.show_hints": "عرض المفاتيح التالية الممكنة أثناء انتظار التسلسل",
+	"menu.shortcuts.sequences.double_shift": "نقرتان على Shift",
 	"menu.shortcuts.sequences.hint_delay": "التأخير قبل عرض المفاتيح التالية الممكنة",
 	"shortcut_sequences.waiting": "{keys} … في انتظار المفتاح التالي (Esc للإلغاء)",
 	"shortcut_sequences.unknown": "{keys} ليس اختصارًا.",

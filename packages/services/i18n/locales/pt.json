@@ -7792,6 +7792,7 @@
 	"menu.shortcuts.sequences.leader": "Tecla líder",
 	"menu.shortcuts.sequences.unknown_continuation": "Quando uma sequência recebe uma tecla desconhecida",
 	"menu.shortcuts.sequences.show_hints": "Listar as teclas seguintes possíveis enquanto uma sequência espera",
+	"menu.shortcuts.sequences.double_shift": "Pressionar Shift duas vezes",
 	"menu.shortcuts.sequences.hint_delay": "Atraso antes de listar as teclas seguintes possíveis",
 	"shortcut_sequences.waiting": "{keys} … à espera da tecla seguinte (Esc cancela)",
 	"shortcut_sequences.unknown": "{keys} não é um atalho.",

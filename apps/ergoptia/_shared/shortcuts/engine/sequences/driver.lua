@@ -21,12 +21,12 @@ local Session = require("shortcuts.engine.sequences.session")
 local M = {}
 
 local REQUIRED = {
-	"driver", "decoded", "manifest_default", "modifier_tap_max_ms", "now", "schedule", "execute",
+	"driver", "decoded", "manifest_default", "manifest_rows", "modifier_tap_max_ms", "now", "schedule", "execute",
 	"replay", "show_text", "hide_text", "notify", "translate", "action_label", "logger", "tag",
 }
 
 --- Builds a session.
---- @param spec table { driver, decoded, slots?, manifest_default(key), modifier_tap_max_ms,
+--- @param spec table { driver, decoded, slots?, manifest_default(key), manifest_rows(section), modifier_tap_max_ms,
 ---   now(), schedule(fn, delay_ms), execute(action, binding_id), replay(step), show_text(title, body),
 ---   hide_text(), notify(title, message), translate(key), action_label(action), logger, tag }.
 --- @return table session
@@ -38,6 +38,7 @@ function M.session(spec)
 	end
 	local options = Config.options(spec.decoded, {
 		driver = spec.driver, slots = spec.slots, manifest_default = spec.manifest_default,
+		manifest_rows = spec.manifest_rows,
 	})
 	options.modifier_tap_max_ms = spec.modifier_tap_max_ms
 	local leader = options.leader ~= "" and options.leader or nil

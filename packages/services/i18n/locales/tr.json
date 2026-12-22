@@ -7792,6 +7792,7 @@
 	"menu.shortcuts.sequences.leader": "Lider tuşu",
 	"menu.shortcuts.sequences.unknown_continuation": "Bir dizi bilinmeyen bir tuş aldığında",
 	"menu.shortcuts.sequences.show_hints": "Bir dizi beklerken olası sonraki tuşları listele",
+	"menu.shortcuts.sequences.double_shift": "Shift tuşuna iki kez basma",
 	"menu.shortcuts.sequences.hint_delay": "Olası sonraki tuşlar listelenmeden önceki gecikme",
 	"shortcut_sequences.waiting": "{keys} … sonraki tuş bekleniyor (Esc iptal eder)",
 	"shortcut_sequences.unknown": "{keys} bir kısayol değil.",

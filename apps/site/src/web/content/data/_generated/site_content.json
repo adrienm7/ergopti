@@ -19097,6 +19097,61 @@
 			]
 		},
 		{
+			"path": "shortcuts.sequences",
+			"label": "Double taps and sequences",
+			"label_key": "menu.shortcuts.sequences",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"subsections": [],
+			"settings": [
+				{
+					"path": "shortcuts.sequences.double-shift",
+					"id": "double-shift",
+					"family": "feature",
+					"type": "action",
+					"default": "hotstring_palette",
+					"recommended": "hotstring_palette",
+					"active_by_default": true,
+					"label": "Shift pressed twice",
+					"label_key": "menu.shortcuts.sequences.double_shift",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				}
+			]
+		},
+		{
 			"path": "shortcuts.sequence_settings",
 			"label": "Double taps and sequences",
 			"label_key": "menu.shortcuts.sequences",
@@ -42497,13 +42552,13 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 386,
+		"settings": 387,
 		"settings_per_os": {
-			"windows": 273,
-			"macos": 350,
-			"linux": 331
+			"windows": 274,
+			"macos": 351,
+			"linux": 332
 		},
-		"settings_modules": 39,
+		"settings_modules": 40,
 		"layouts": 6,
 		"ui_languages": [
 			"ar",
@@ -42533,7 +42588,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 911,
+			"js_checks": 912,
 			"windows_ahk_files": 2079,
 			"macos_lua_files": 2456,
 			"linux_lua_files": 1106,

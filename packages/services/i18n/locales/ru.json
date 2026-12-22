@@ -7792,6 +7792,7 @@
 	"menu.shortcuts.sequences.leader": "Клавиша-лидер",
 	"menu.shortcuts.sequences.unknown_continuation": "Когда последовательность получает неизвестную клавишу",
 	"menu.shortcuts.sequences.show_hints": "Показывать возможные следующие клавиши, пока последовательность ждёт",
+	"menu.shortcuts.sequences.double_shift": "Двойное нажатие Shift",
 	"menu.shortcuts.sequences.hint_delay": "Задержка перед показом возможных следующих клавиш",
 	"shortcut_sequences.waiting": "{keys} … ожидание следующей клавиши (Esc — отмена)",
 	"shortcut_sequences.unknown": "{keys} — не сочетание клавиш.",

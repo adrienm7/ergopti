@@ -7792,6 +7792,7 @@
 	"menu.shortcuts.sequences.leader": "लीडर कुंजी",
 	"menu.shortcuts.sequences.unknown_continuation": "जब किसी अनुक्रम को अज्ञात कुंजी मिले",
 	"menu.shortcuts.sequences.show_hints": "अनुक्रम के प्रतीक्षा करते समय संभावित अगली कुंजियाँ दिखाएँ",
+	"menu.shortcuts.sequences.double_shift": "Shift को दो बार दबाना",
 	"menu.shortcuts.sequences.hint_delay": "संभावित अगली कुंजियाँ दिखाने से पहले की देरी",
 	"shortcut_sequences.waiting": "{keys} … अगली कुंजी की प्रतीक्षा (Esc रद्द करता है)",
 	"shortcut_sequences.unknown": "{keys} कोई शॉर्टकट नहीं है।",

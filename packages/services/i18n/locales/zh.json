@@ -7792,6 +7792,7 @@
 	"menu.shortcuts.sequences.leader": "引导键",
 	"menu.shortcuts.sequences.unknown_continuation": "序列收到未知按键时",
 	"menu.shortcuts.sequences.show_hints": "序列等待时列出可按的下一个键",
+	"menu.shortcuts.sequences.double_shift": "按两次 Shift",
 	"menu.shortcuts.sequences.hint_delay": "列出可按下一个键之前的延迟",
 	"shortcut_sequences.waiting": "{keys} … 等待下一个键（Esc 取消）",
 	"shortcut_sequences.unknown": "{keys} 不是快捷键。",

@@ -7792,6 +7792,7 @@
 	"menu.shortcuts.sequences.leader": "מקש מוביל",
 	"menu.shortcuts.sequences.unknown_continuation": "כאשר רצף מקבל מקש לא מוכר",
 	"menu.shortcuts.sequences.show_hints": "הצגת המקשים הבאים האפשריים בזמן שרצף ממתין",
+	"menu.shortcuts.sequences.double_shift": "לחיצה כפולה על Shift",
 	"menu.shortcuts.sequences.hint_delay": "השהיה לפני הצגת המקשים הבאים האפשריים",
 	"shortcut_sequences.waiting": "{keys} … ממתין למקש הבא (Esc לביטול)",
 	"shortcut_sequences.unknown": "{keys} אינו קיצור דרך.",

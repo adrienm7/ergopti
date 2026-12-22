@@ -3726,6 +3726,21 @@
 		}
 	},
 	{
+		"path": "shortcuts.sequences.double-shift",
+		"family": "feature",
+		"labels": {
+			"fr": "Double appui sur Maj",
+			"en": "Shift pressed twice"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "shortcuts.sequence_settings.double_tap_window_ms",
 		"family": "setting",
 		"labels": {
