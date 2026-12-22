@@ -34,6 +34,7 @@ const { shared } = require('../lib/paths.cjs');
 const UI = shared('ui');
 const THEME = path.join(UI, 'theme.css');
 const THEME_LINK = '<link rel="stylesheet" href="../theme.css" />';
+const SCALE_LINK = '<link rel="stylesheet" href="../_generated/theme_scale.css" />';
 
 /** Text without CSS block comments. */
 function code(css) {
@@ -166,6 +167,10 @@ for (const entry of fs.readdirSync(UI, { withFileTypes: true })) {
 		failures.push(`${entry.name}/index.html: links the theme after another stylesheet`);
 	}
 	if (themeAt !== -1) linked += 1;
+	// The looks of theme.css read the generated scale: without it a page has no
+	// colour at all (the Studio's five framed pages, 2026-12-22).
+	if (themeAt !== -1 && links[themeAt + 1] !== SCALE_LINK)
+		failures.push(`${entry.name}/index.html: links the theme without ${SCALE_LINK} right after it`);
 	// A page whose scripts read tokens loads the theme and theme_tokens.js, in that order.
 	const scripts = [...html.matchAll(/<script\b[^>]*src="([^"?#]+)"/g)].map((m) =>
 		path.posix.normalize(path.posix.join(entry.name, m[1]))
