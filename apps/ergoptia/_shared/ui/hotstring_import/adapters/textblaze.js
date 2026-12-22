@@ -20,6 +20,56 @@
  */
 
 /* global HOTSTRING_IMPORT */
+HOTSTRING_IMPORT.registerSyntax('textblaze', (body, ctx) => {
+	const KEYS = {
+		enter: 'enter',
+		tab: 'tab',
+		esc: 'escape',
+		escape: 'escape',
+		left: 'left',
+		right: 'right',
+		up: 'up',
+		down: 'down',
+		home: 'home',
+		end: 'end',
+		backspace: 'backspace',
+		delete: 'delete',
+		space: 'space'
+	};
+	const UNITS = { s: 's', m: 'min', h: 'h', D: 'd', W: 'w', M: 'm', Y: 'y' };
+
+	/** {time: format; shift=+1D}. */
+	const time = (format, settings, builder) => {
+		const shift = /^([+-]\d+)([smhDWMY])$/.exec(settings.shift || '');
+		if (settings.shift && !shift) return ctx.SKIP.UNSUPPORTED_VARIABLE;
+		const offset = shift ? `${shift[1]}${UNITS[shift[2]]}` : '';
+		builder.date('datetime', format || 'YYYY-MM-DD', 'moment', offset);
+		return true;
+	};
+
+	return ctx.translate(
+		body,
+		/\{=[^{}]*\}|\{([\w-]+)\s*(?::((?:\\.|[^{}\\])*))?\}/g,
+		(found, builder) => {
+			const [whole, name, rest] = found;
+			if (whole.startsWith('{=')) return ctx.SKIP.SCRIPT;
+			if (name.startsWith('form')) return ctx.SKIP.FORM;
+			if (name === 'import') return ctx.SKIP.NESTED_SNIPPET;
+			const parts = (rest || '').split(/(?<!\\);/).map((part) => part.trim());
+			const settings = Object.fromEntries(
+				parts.slice(1).map((part) => part.split('=').map((side) => side.trim()))
+			);
+			const key = name === 'key' ? KEYS[parts[0].toLowerCase()] : null;
+			if (name === 'time') return time(parts[0], settings, builder);
+			if (name === 'clipboard') builder.variable('clipboard');
+			else if (name === 'cursor') builder.cursor();
+			else if (key) builder.key(key);
+			else return ctx.SKIP.UNSUPPORTED_VARIABLE;
+			return true;
+		}
+	);
+});
+
 HOTSTRING_IMPORT.registerFormat({
 	id: 'textblaze',
 
@@ -33,59 +83,7 @@ HOTSTRING_IMPORT.registerFormat({
 	},
 
 	parse(source, ctx, collect) {
-		const KEYS = {
-			enter: 'enter',
-			tab: 'tab',
-			esc: 'escape',
-			escape: 'escape',
-			left: 'left',
-			right: 'right',
-			up: 'up',
-			down: 'down',
-			home: 'home',
-			end: 'end',
-			backspace: 'backspace',
-			delete: 'delete',
-			space: 'space'
-		};
-		const UNITS = { s: 's', m: 'min', h: 'h', D: 'd', W: 'w', M: 'm', Y: 'y' };
-		const translate = (body) =>
-			ctx.translate(
-				body,
-				/\{=[^{}]*\}|\{([\w-]+)\s*(?::((?:\\.|[^{}\\])*))?\}/g,
-				(found, builder) => {
-					const [whole, name, rest] = found;
-					if (whole.startsWith('{=')) return ctx.SKIP.SCRIPT;
-					const parts = (rest || '').split(/(?<!\\);/).map((part) => part.trim());
-					const settings = Object.fromEntries(
-						parts.slice(1).map((part) => part.split('=').map((side) => side.trim()))
-					);
-					if (name === 'clipboard') builder.variable('clipboard');
-					else if (name === 'cursor') builder.cursor();
-					else if (name === 'key') {
-						const key = KEYS[(parts[0] || '').toLowerCase()];
-						if (!key) return ctx.SKIP.UNSUPPORTED_VARIABLE;
-						builder.key(key);
-					} else if (name === 'time') {
-						const shift = /^([+-]\d+)([smhDWMY])$/.exec(settings.shift || '');
-						if (settings.shift && !shift) return ctx.SKIP.UNSUPPORTED_VARIABLE;
-						const translated = ctx.translateDate(parts[0] || 'YYYY-MM-DD', 'moment');
-						translated.lookalikes.forEach((code) => builder.lookalike(code));
-						const format = translated.format.replace(
-							/[\\{}|,=~]/g,
-							(character) => '\\' + character
-						);
-						builder.variable(
-							'datetime',
-							shift ? `${shift[1]}${UNITS[shift[2]]},${format}` : format,
-							true
-						);
-					} else if (name.startsWith('form')) return ctx.SKIP.FORM;
-					else if (name === 'import') return ctx.SKIP.NESTED_SNIPPET;
-					else return ctx.SKIP.UNSUPPORTED_VARIABLE;
-					return true;
-				}
-			);
+		const translate = (body) => ctx.syntax('textblaze', body);
 		for (const file of source.files) {
 			if (file.extension !== 'json') {
 				ctx.readTable(file, collect, {

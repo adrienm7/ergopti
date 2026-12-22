@@ -47,6 +47,31 @@ function remapScripts() {
 		.map((name) => `remap_import/adapters/${name}`);
 }
 
+/**
+ * The modules of the import core, in load order: the vocabularies and the
+ * dependencies first, core.js, which publishes them, last.
+ */
+const CORE_SCRIPTS = [
+	...['vocabulary', 'dependencies', 'registry', 'advisor'].map((name) => `core/${name}`),
+	...['bytes', 'files', 'delimited', 'spreadsheet', 'entities', 'html'].map(
+		(name) => `readers/${name}`
+	),
+	...['plist_scanner', 'plist', 'rtf', 'table', 'date_dialects', 'dates'].map(
+		(name) => `readers/${name}`
+	),
+	...['output_text', 'output', 'collector', 'translate', 'diagnose', 'parsing'].map(
+		(name) => `core/${name}`
+	),
+	...['names', 'plan', 'import_model', 'apply', 'revert', 'toml'].map((name) => `plan/${name}`),
+	'core'
+].map((name) => `hotstring_import/${name}.js`);
+
+/** The modules of the remap core, core.js, which publishes them, last. */
+const REMAP_CORE_SCRIPTS = [
+	...['vocabulary', 'sexp', 'judge', 'parsing', 'report'].map((name) => `core/${name}`),
+	'core'
+].map((name) => `remap_import/${name}.js`);
+
 /** Every script the import needs, relative to _shared/ui, in page order. */
 function scripts() {
 	return [
@@ -55,12 +80,14 @@ function scripts() {
 		'_generated/hotstring_template_registry.js',
 		'hotstring_template.js',
 		'_generated/hotstring_import_sources.js',
-		'hotstring_import/core.js',
+		...CORE_SCRIPTS,
 		...formatScripts(),
 		'_generated/hotstring_import_words.js',
+		'hotstring_import/plan/advise_texts.js',
+		'hotstring_import/plan/advise_triggers.js',
 		'hotstring_import/advice.js',
 		'_generated/remap_import_catalog.js',
-		'remap_import/core.js',
+		...REMAP_CORE_SCRIPTS,
 		...remapScripts()
 	];
 }

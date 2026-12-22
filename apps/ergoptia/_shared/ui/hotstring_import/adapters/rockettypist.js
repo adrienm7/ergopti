@@ -18,6 +18,64 @@
  */
 
 /* global HOTSTRING_IMPORT */
+HOTSTRING_IMPORT.registerSyntax('rockettypist', (body, ctx) => {
+	const KEYS = {
+		tab: 'tab',
+		return: 'enter',
+		enter: 'enter',
+		escape: 'escape',
+		left: 'left',
+		right: 'right',
+		up: 'up',
+		down: 'down',
+		delete: 'backspace',
+		forwarddelete: 'delete',
+		space: 'space'
+	};
+	const DAY_UNITS = { days: 'd', weeks: 'w', months: 'm', years: 'y' };
+
+	/** The dynamic date: its parts become a date, a time or both, shifted by whole units. */
+	const date = (args, builder) => {
+		const amount = Number(args.math || 0);
+		const unit = DAY_UNITS[args.mathType || 'days'];
+		const timed = args.timeLength && args.timeLength !== 'none';
+		const dated = args.dateLength === 'none' ? 'time' : 'datetime';
+		builder.lookalike(ctx.LOOKALIKE.DATE_TOKEN_APPROXIMATED);
+		const shift = amount && unit ? `${amount > 0 ? '+' : ''}${amount}${unit}` : undefined;
+		builder.variable(timed ? dated : 'date', shift, true);
+		return true;
+	};
+	const form = () => ctx.SKIP.FORM;
+	const HANDLERS = {
+		specialKey(args, builder) {
+			const key = KEYS[String(args.value || '').toLowerCase()];
+			return key ? Boolean(builder.key(key)) : ctx.SKIP.UNSUPPORTED_VARIABLE;
+		},
+		date,
+		snippet: () => ctx.SKIP.NESTED_SNIPPET,
+		textfield: form,
+		options: form,
+		textarea: form,
+		datepicker: form,
+		checkbox: form
+	};
+
+	return ctx.translate(body, /%(clipboard|cursor)%|%(\w+)((?::[^%]*)?):\2%/g, (found, builder) => {
+		const [, simple, name, rest] = found;
+		if (simple === 'clipboard') return Boolean(builder.variable('clipboard'));
+		if (simple === 'cursor') return Boolean(builder.cursor());
+		if (!Object.prototype.hasOwnProperty.call(HANDLERS, name)) return ctx.SKIP.UNSUPPORTED_VARIABLE;
+		const args = Object.fromEntries(
+			(rest || '')
+				.slice(1)
+				.split(':')
+				.filter(Boolean)
+				.map((part) => part.split('='))
+		);
+		return HANDLERS[name](args, builder);
+	});
+});
+
 HOTSTRING_IMPORT.registerFormat({
 	id: 'rockettypist',
 
@@ -32,57 +90,6 @@ HOTSTRING_IMPORT.registerFormat({
 	},
 
 	parse(source, ctx, collect) {
-		const KEYS = {
-			tab: 'tab',
-			return: 'enter',
-			enter: 'enter',
-			escape: 'escape',
-			left: 'left',
-			right: 'right',
-			up: 'up',
-			down: 'down',
-			delete: 'backspace',
-			forwarddelete: 'delete',
-			space: 'space'
-		};
-		const DAY_UNITS = { days: 'd', weeks: 'w', months: 'm', years: 'y' };
-		const translate = (body) =>
-			ctx.translate(body, /%(clipboard|cursor)%|%(\w+)((?::[^%]*)?):\2%/g, (found, builder) => {
-				const [, simple, name, rest] = found;
-				if (simple === 'clipboard') builder.variable('clipboard');
-				else if (simple === 'cursor') builder.cursor();
-				else {
-					const args = Object.fromEntries(
-						(rest || '')
-							.slice(1)
-							.split(':')
-							.filter(Boolean)
-							.map((part) => part.split('='))
-					);
-					if (name === 'specialKey') {
-						const key = KEYS[String(args.value || '').toLowerCase()];
-						if (!key) return ctx.SKIP.UNSUPPORTED_VARIABLE;
-						builder.key(key);
-					} else if (name === 'date') {
-						const amount = Number(args.math || 0);
-						const unit = DAY_UNITS[args.mathType || 'days'];
-						const variable =
-							args.timeLength && args.timeLength !== 'none'
-								? args.dateLength === 'none'
-									? 'time'
-									: 'datetime'
-								: 'date';
-						builder.lookalike(ctx.LOOKALIKE.DATE_TOKEN_APPROXIMATED);
-						if (amount && unit)
-							builder.variable(variable, `${amount > 0 ? '+' : ''}${amount}${unit}`, true);
-						else builder.variable(variable);
-					} else if (name === 'snippet') return ctx.SKIP.NESTED_SNIPPET;
-					else if (['textfield', 'options', 'textarea', 'datepicker', 'checkbox'].includes(name))
-						return ctx.SKIP.FORM;
-					else return ctx.SKIP.UNSUPPORTED_VARIABLE;
-				}
-				return true;
-			});
 		const read = (snippet, category, where) => {
 			if (!snippet || typeof snippet !== 'object')
 				return collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
@@ -90,7 +97,7 @@ HOTSTRING_IMPORT.registerFormat({
 			if (snippet.executesAsJavaScript === true || snippet.executesAsJavaScript === 1)
 				return collect.skip(ctx.SKIP.SCRIPT, trigger || snippet.title, where);
 			if (snippet.formatted) collect.warn(ctx.WARN.RICH_TEXT_FLATTENED, where);
-			const translated = translate(String(snippet.plainText || ''));
+			const translated = ctx.syntax('rockettypist', String(snippet.plainText || ''));
 			collect.item({
 				trigger,
 				builder: translated.builder,

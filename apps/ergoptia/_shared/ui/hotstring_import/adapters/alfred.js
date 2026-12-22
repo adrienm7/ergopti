@@ -30,6 +30,41 @@ HOTSTRING_IMPORT.registerSyntax('alfred', (body, ctx) => {
 	const UNITS = { Y: 'y', M: 'm', D: 'd', h: 'h', m: 'min', s: 's' };
 	const pattern =
 		/\{(clipboard|cursor|date|time|datetime|isodate|random|snippet)((?:\.\w+)*)((?:\s+[+-]\d+[YMDhms])*)(?::([^{}]*))?\}/g;
+
+	/** {clipboard} and {clipboard:N}, the Nth entry of the history. */
+	const clipboard = (builder, piped, argument) => {
+		if (argument === undefined || argument === '0') builder.variable(`clipboard${piped}`);
+		else if (/^\d+$/.test(argument)) {
+			builder.variable(`clipboard_history:${argument}${piped}`);
+			builder.lookalike(ctx.LOOKALIKE.CLIPBOARD_HISTORY);
+		} else return ctx.SKIP.UNSUPPORTED_VARIABLE;
+		return true;
+	};
+
+	/** {random:UUID} and {random:a,b,c}. */
+	const random = (builder, argument) => {
+		if (argument && argument.toUpperCase() === 'UUID') builder.variable('uuid');
+		else if (argument && argument.includes(','))
+			builder.variable('choose', argument.split(',').map(ctx.escapeArgument).join('|'), true);
+		else return ctx.SKIP.UNSUPPORTED_VARIABLE;
+		return true;
+	};
+
+	/** {date}, {time}, {datetime} and {isodate}, with their shift and format. */
+	const date = (builder, name, arithmetic, argument) => {
+		const offset = [...arithmetic.matchAll(/([+-]\d+)([YMDhms])/g)]
+			.map((match) => match[1] + UNITS[match[2]])
+			.join('');
+		const variable = name === 'isodate' ? 'date' : name;
+		if (name === 'isodate' && argument === undefined)
+			builder.variable(variable, offset ? `${offset},YYYY-MM-DD` : 'YYYY-MM-DD', true);
+		else if (argument === undefined || STYLES.has(argument)) {
+			if (argument !== undefined) builder.lookalike(ctx.LOOKALIKE.DATE_TOKEN_APPROXIMATED);
+			builder.variable(variable, offset || undefined, true);
+		} else builder.date(variable, argument, 'icu', offset);
+		return true;
+	};
+
 	return ctx.translate(body, pattern, (found, builder) => {
 		const [, name, dotted, arithmetic, argument] = found;
 		const filters = dotted
@@ -43,55 +78,17 @@ HOTSTRING_IMPORT.registerSyntax('alfred', (body, ctx) => {
 			return true;
 		}
 		if (name === 'snippet') return ctx.SKIP.NESTED_SNIPPET;
-		if (name === 'clipboard') {
-			if (argument === undefined || argument === '0') builder.variable(`clipboard${piped}`);
-			else if (/^\d+$/.test(argument)) {
-				builder.variable(`clipboard_history:${argument}${piped}`);
-				builder.lookalike(ctx.LOOKALIKE.CLIPBOARD_HISTORY);
-			} else return ctx.SKIP.UNSUPPORTED_VARIABLE;
-			return true;
-		}
-		if (name === 'random') {
-			if (argument && argument.toUpperCase() === 'UUID') builder.variable('uuid');
-			else if (argument && argument.includes(','))
-				builder.variable('choose', argument.split(',').map(ctx.escapeArgument).join('|'), true);
-			else return ctx.SKIP.UNSUPPORTED_VARIABLE;
-			return true;
-		}
-		const offset = [...arithmetic.matchAll(/([+-]\d+)([YMDhms])/g)]
-			.map((match) => match[1] + UNITS[match[2]])
-			.join('');
-		const variable = name === 'isodate' ? 'date' : name;
-		if (name === 'isodate' && argument === undefined) {
-			builder.variable(variable, offset ? `${offset},YYYY-MM-DD` : 'YYYY-MM-DD', true);
-			return true;
-		}
-		if (argument === undefined || STYLES.has(argument)) {
-			if (argument !== undefined) builder.lookalike(ctx.LOOKALIKE.DATE_TOKEN_APPROXIMATED);
-			if (offset) builder.variable(variable, offset, true);
-			else builder.variable(variable);
-			return true;
-		}
-		const translated = ctx.translateDate(argument, 'icu');
-		translated.lookalikes.forEach((code) => builder.lookalike(code));
-		const format = translated.format.replace(/[\\{}|,=~]/g, (character) => '\\' + character);
-		builder.variable(variable, offset ? `${offset},${format}` : format, true);
-		return true;
+		if (name === 'clipboard') return clipboard(builder, piped, argument);
+		if (name === 'random') return random(builder, argument);
+		return date(builder, name, arithmetic, argument);
 	});
 });
 
-HOTSTRING_IMPORT.registerFormat({
-	id: 'alfred',
+(function () {
+	'use strict';
 
-	detect(source) {
-		return source.files.some(
-			(file) => file.extension === 'json' && /"alfredsnippet"\s*:/.test(file.text)
-		)
-			? 0.99
-			: 0;
-	},
-
-	parse(source, ctx, collect) {
+	/** The info.plist of each folder: the prefix and the suffix of its keywords. */
+	function folderInfos(source, ctx, collect) {
 		const folders = new Map();
 		for (const file of source.files) {
 			if (file.name !== 'info.plist') continue;
@@ -101,39 +98,65 @@ HOTSTRING_IMPORT.registerFormat({
 				collect.warn(ctx.WARN.UNREADABLE_ENTRY, file.path);
 			}
 		}
-		const exported = source.name.replace(/\.alfredsnippets$/i, '');
-		for (const file of source.files) {
-			if (file.extension !== 'json') continue;
-			let snippet;
-			try {
-				snippet = JSON.parse(file.text).alfredsnippet;
-			} catch (_) {
-				snippet = null;
-			}
-			if (!snippet) {
-				collect.warn(ctx.WARN.UNREADABLE_ENTRY, file.path);
-				continue;
-			}
-			const folder = file.path.includes('/')
-				? file.path.slice(0, file.path.lastIndexOf('/') + 1)
-				: '';
-			const info = folders.get(folder) || {};
-			const collection = folder ? folder.replace(/\/$/, '').split('/').pop() : exported;
-			const keyword = String(snippet.keyword || '');
-			const translated = ctx.syntax('alfred', String(snippet.snippet || ''));
-			const manual = snippet.dontautoexpand === true;
-			collect.item({
-				trigger: keyword
-					? `${info.snippetkeywordprefix || ''}${keyword}${info.snippetkeywordsuffix || ''}`
-					: '',
-				builder: translated.builder,
-				skip: translated.skip,
-				// Alfred matches a keyword with its capitalisation.
-				flags: { is_word: manual, auto_expand: !manual, is_case_sensitive: true },
-				label: snippet.name || '',
-				category: collection ? [collection] : [],
-				where: file.path
-			});
+		return folders;
+	}
+
+	/** The snippet a JSON file holds, or null. */
+	function snippetOf(file) {
+		try {
+			return JSON.parse(file.text).alfredsnippet || null;
+		} catch (_) {
+			return null;
 		}
 	}
-});
+
+	/** The collector entry of one snippet. */
+	function entryOf(snippet, info, ctx) {
+		const keyword = String(snippet.keyword || '');
+		const translated = ctx.syntax('alfred', String(snippet.snippet || ''));
+		const manual = snippet.dontautoexpand === true;
+		return {
+			trigger: keyword
+				? `${info.snippetkeywordprefix || ''}${keyword}${info.snippetkeywordsuffix || ''}`
+				: '',
+			builder: translated.builder,
+			skip: translated.skip,
+			// Alfred matches a keyword with its capitalisation.
+			flags: { is_word: manual, auto_expand: !manual, is_case_sensitive: true },
+			label: snippet.name || ''
+		};
+	}
+
+	HOTSTRING_IMPORT.registerFormat({
+		id: 'alfred',
+
+		detect(source) {
+			return source.files.some(
+				(file) => file.extension === 'json' && /"alfredsnippet"\s*:/.test(file.text)
+			)
+				? 0.99
+				: 0;
+		},
+
+		parse(source, ctx, collect) {
+			const folders = folderInfos(source, ctx, collect);
+			const exported = source.name.replace(/\.alfredsnippets$/i, '');
+			for (const file of source.files) {
+				if (file.extension !== 'json') continue;
+				const snippet = snippetOf(file);
+				if (!snippet) {
+					collect.warn(ctx.WARN.UNREADABLE_ENTRY, file.path);
+					continue;
+				}
+				const folder = file.path.slice(0, file.path.lastIndexOf('/') + 1);
+				const collection = folder ? folder.replace(/\/$/, '').split('/').pop() : exported;
+				collect.item(
+					Object.assign(entryOf(snippet, folders.get(folder) || {}, ctx), {
+						category: collection ? [collection] : [],
+						where: file.path
+					})
+				);
+			}
+		}
+	});
+})();

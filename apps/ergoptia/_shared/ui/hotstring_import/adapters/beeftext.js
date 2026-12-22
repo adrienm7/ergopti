@@ -23,111 +23,132 @@
  */
 
 /* global HOTSTRING_IMPORT */
-HOTSTRING_IMPORT.registerFormat({
-	id: 'beeftext',
+HOTSTRING_IMPORT.registerSyntax('beeftext', (body, ctx) => {
+	const UNITS = { y: 'y', M: 'm', w: 'w', d: 'd', h: 'h', m: 'min', s: 's' };
+	const KEYS = {
+		enter: 'enter',
+		return: 'enter',
+		tab: 'tab',
+		escape: 'escape',
+		esc: 'escape',
+		left: 'left',
+		right: 'right',
+		up: 'up',
+		down: 'down',
+		home: 'home',
+		end: 'end',
+		backspace: 'backspace',
+		delete: 'delete',
+		space: 'space'
+	};
 
-	detect(source) {
-		return source.files.some(
-			(file) =>
-				file.extension === 'json' &&
-				/"combos"\s*:/.test(file.text) &&
-				/"(keyword|comboText)"\s*:/.test(file.text)
-		)
-			? 0.99
-			: 0;
-	},
+	/** #{date:…}, #{time:…} and #{dateTime:…}, with their shift and format. */
+	const date = (name, args, builder) => {
+		const variable = name === 'dateTime' ? 'datetime' : name;
+		const format = args.length ? args[args.length - 1] : '';
+		const shift = args.length > 1 ? args[0] : '';
+		const offsets = [...shift.matchAll(/([+-]\d+)([yMwdhms])/g)]
+			.map((match) => match[1] + UNITS[match[2]])
+			.join('');
+		if (!format && !offsets) builder.variable(variable);
+		else builder.date(variable, format || 'yyyy-MM-dd HH:mm', 'icu', offsets);
+		return true;
+	};
+	const nested = () => ctx.SKIP.NESTED_SNIPPET;
+	const HANDLERS = {
+		clipboard: (name, args, builder) => Boolean(builder.variable('clipboard')),
+		cursor: (name, args, builder) => Boolean(builder.cursor()),
+		date,
+		time: date,
+		dateTime: date,
+		key(name, args, builder) {
+			const key = KEYS[(args[0] || '').toLowerCase()];
+			if (!key) return ctx.SKIP.UNSUPPORTED_VARIABLE;
+			builder.key(key, Number(args[1]) || 1);
+			return true;
+		},
+		delay: (name, args, builder) =>
+			Boolean(builder.variable('wait', `${Number(args[0]) || 0}ms`, true)),
+		input: () => ctx.SKIP.FORM,
+		combo: nested,
+		upper: nested,
+		lower: nested,
+		trim: nested,
+		envVar: () => ctx.SKIP.SCRIPT
+	};
 
-	parse(source, ctx, collect) {
-		const LOOSE = 2;
-		const UNITS = { y: 'y', M: 'm', w: 'w', d: 'd', h: 'h', m: 'min', s: 's' };
-		const KEYS = {
-			enter: 'enter',
-			return: 'enter',
-			tab: 'tab',
-			escape: 'escape',
-			esc: 'escape',
-			left: 'left',
-			right: 'right',
-			up: 'up',
-			down: 'down',
-			home: 'home',
-			end: 'end',
-			backspace: 'backspace',
-			delete: 'delete',
-			space: 'space'
-		};
-		const translate = (body) =>
-			ctx.translate(body, /#\{(\w+)((?::(?:\\.|[^}\\])*)?)\}/g, (found, builder) => {
-				const [, name, rest] = found;
-				const args = rest
-					? rest
-							.slice(1)
-							.split(/(?<!\\):/)
-							.map((part) => part.replace(/\\(.)/g, '$1'))
-					: [];
-				if (name === 'clipboard') builder.variable('clipboard');
-				else if (name === 'cursor') builder.cursor();
-				else if (['date', 'time', 'dateTime'].includes(name)) {
-					const variable = name === 'dateTime' ? 'datetime' : name;
-					const format = args.length ? args[args.length - 1] : '';
-					const shift = args.length > 1 ? args[0] : '';
-					const offsets = [...shift.matchAll(/([+-]\d+)([yMwdhms])/g)]
-						.map((match) => match[1] + UNITS[match[2]])
-						.join('');
-					if (!format && !offsets) builder.variable(variable);
-					else {
-						const translated = ctx.translateDate(format || 'yyyy-MM-dd HH:mm', 'icu');
-						translated.lookalikes.forEach((code) => builder.lookalike(code));
-						const escaped = translated.format.replace(
-							/[\\{}|,=~]/g,
-							(character) => '\\' + character
-						);
-						builder.variable(variable, offsets ? `${offsets},${escaped}` : escaped, true);
-					}
-				} else if (name === 'key') {
-					const key = KEYS[(args[0] || '').toLowerCase()];
-					if (!key) return ctx.SKIP.UNSUPPORTED_VARIABLE;
-					builder.key(key, Number(args[1]) || 1);
-				} else if (name === 'delay') builder.variable('wait', `${Number(args[0]) || 0}ms`, true);
-				else if (name === 'input') return ctx.SKIP.FORM;
-				else if (['combo', 'upper', 'lower', 'trim'].includes(name)) return ctx.SKIP.NESTED_SNIPPET;
-				// #{envVar:…}, and the variable that runs a shell script, known by its
-				// start: the shipped bundle spells that shell's name only where it
-				// starts it (the antivirus surface gate).
-				else if (name === 'envVar' || name.startsWith('power')) return ctx.SKIP.SCRIPT;
-				else return ctx.SKIP.UNSUPPORTED_VARIABLE;
-				return true;
-			});
-		for (const file of source.files) {
-			if (file.extension !== 'json') continue;
-			let document;
-			try {
-				document = JSON.parse(file.text);
-			} catch (_) {
-				collect.warn(ctx.WARN.UNREADABLE_ENTRY, file.path);
-				continue;
-			}
-			const groups = new Map((document.groups || []).map((group) => [group.uuid, group.name]));
-			(document.combos || []).forEach((combo, index) => {
-				const where = `${file.path}#${index + 1}`;
-				if (!combo || typeof combo !== 'object')
-					return collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
-				const trigger = String(combo.keyword !== undefined ? combo.keyword : combo.comboText || '');
-				if (combo.enabled === false) return collect.skip(ctx.SKIP.DISABLED, trigger, where);
-				const loose = combo.matchingMode === LOOSE || combo.useLooseMatch === true;
-				const translated = translate(
-					String(combo.snippet !== undefined ? combo.snippet : combo.substitutionText || '')
-				);
-				collect.item({
-					trigger,
-					builder: translated.builder,
-					skip: translated.skip,
-					flags: { is_word: !loose, auto_expand: true },
-					label: combo.name || '',
-					category: groups.get(combo.group) ? [groups.get(combo.group)] : [],
-					where
-				});
-			});
-		}
-	}
+	return ctx.translate(body, /#\{(\w+)((?::(?:\\.|[^}\\])*)?)\}/g, (found, builder) => {
+		const [, name, rest] = found;
+		const args = rest
+			? rest
+					.slice(1)
+					.split(/(?<!\\):/)
+					.map((part) => part.replace(/\\(.)/g, '$1'))
+			: [];
+		if (Object.prototype.hasOwnProperty.call(HANDLERS, name))
+			return HANDLERS[name](name, args, builder);
+		// The variable that runs a shell script, known by its start: the shipped
+		// bundle spells that shell's name only where it starts it (the antivirus
+		// surface gate).
+		return name.startsWith('power') ? ctx.SKIP.SCRIPT : ctx.SKIP.UNSUPPORTED_VARIABLE;
+	});
 });
+
+(function () {
+	'use strict';
+
+	const LOOSE = 2;
+
+	/** Hands one combo to the collector. */
+	function readCombo(combo, groups, where, ctx, collect) {
+		if (!combo || typeof combo !== 'object') return collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
+		const trigger = String(combo.keyword !== undefined ? combo.keyword : combo.comboText || '');
+		if (combo.enabled === false) return collect.skip(ctx.SKIP.DISABLED, trigger, where);
+		const loose = combo.matchingMode === LOOSE || combo.useLooseMatch === true;
+		const translated = ctx.syntax(
+			'beeftext',
+			String(combo.snippet !== undefined ? combo.snippet : combo.substitutionText || '')
+		);
+		collect.item({
+			trigger,
+			builder: translated.builder,
+			skip: translated.skip,
+			flags: { is_word: !loose, auto_expand: true },
+			label: combo.name || '',
+			category: groups.get(combo.group) ? [groups.get(combo.group)] : [],
+			where
+		});
+	}
+
+	HOTSTRING_IMPORT.registerFormat({
+		id: 'beeftext',
+
+		detect(source) {
+			return source.files.some(
+				(file) =>
+					file.extension === 'json' &&
+					/"combos"\s*:/.test(file.text) &&
+					/"(keyword|comboText)"\s*:/.test(file.text)
+			)
+				? 0.99
+				: 0;
+		},
+
+		parse(source, ctx, collect) {
+			for (const file of source.files) {
+				if (file.extension !== 'json') continue;
+				let document;
+				try {
+					document = JSON.parse(file.text);
+				} catch (_) {
+					collect.warn(ctx.WARN.UNREADABLE_ENTRY, file.path);
+					continue;
+				}
+				const groups = new Map((document.groups || []).map((group) => [group.uuid, group.name]));
+				(document.combos || []).forEach((combo, index) =>
+					readCombo(combo, groups, `${file.path}#${index + 1}`, ctx, collect)
+				);
+			}
+		}
+	});
+})();

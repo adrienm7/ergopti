@@ -20,81 +20,83 @@
  */
 
 /* global HOTSTRING_IMPORT */
-HOTSTRING_IMPORT.registerFormat({
-	id: 'autokey',
+HOTSTRING_IMPORT.registerSyntax('autokey', (body, ctx) =>
+	ctx.translate(body, /<(cursor|date|script|file|system)\b([^>]*)>/g, (found, builder) => {
+		if (found[1] === 'cursor') builder.cursor();
+		else if (found[1] === 'date') {
+			const format = /format\s*=\s*"([^"]*)"/.exec(found[2]);
+			builder.date('date', format ? format[1] : '%c', 'strftime');
+		} else return ctx.SKIP.SCRIPT;
+		return true;
+	})
+);
 
-	detect(source) {
-		return source.files.some(
-			(file) =>
-				/(^|\/)\.[^/]+\.json$/.test(file.path) &&
-				/"abbreviation"\s*:/.test(file.text) &&
-				/"type"\s*:\s*"(phrase|script)"/.test(file.text)
-		)
-			? 0.95
-			: 0;
-	},
+(function () {
+	'use strict';
 
-	parse(source, ctx, collect) {
-		const byPath = new Map(source.files.map((file) => [file.path, file]));
-		for (const file of source.files) {
-			const sidecar = /^(.*?)(?:^|\/)\.([^/]+)\.json$/.exec(file.path);
-			if (!sidecar || /(^|\/)\.folder\.json$/.test(file.path)) continue;
-			const folder = file.path.includes('/') ? file.path.slice(0, file.path.lastIndexOf('/')) : '';
-			const where = file.path;
-			let meta;
-			try {
-				meta = JSON.parse(file.text);
-			} catch (_) {
-				collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
-				continue;
-			}
-			const name = sidecar[2];
-			const abbreviation = meta.abbreviation || {};
-			const triggers = Array.isArray(abbreviation.abbreviations) ? abbreviation.abbreviations : [];
-			const category = folder.split('/').filter((segment) => segment && segment !== 'data');
-			if (meta.type === 'script') {
-				collect.skip(ctx.SKIP.SCRIPT, triggers[0] || meta.description || name, where);
-				continue;
-			}
-			const body = byPath.get(`${folder ? folder + '/' : ''}${name}.txt`);
-			if (!body) {
-				collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
-				continue;
-			}
-			const translated = ctx.translate(
-				body.text,
-				/<(cursor|date|script|file|system)\b([^>]*)>/g,
-				(found, builder) => {
-					if (found[1] === 'cursor') {
-						builder.cursor();
-						return true;
-					}
-					if (found[1] === 'date') {
-						const format = /format\s*=\s*"([^"]*)"/.exec(found[2]);
-						builder.date('date', format ? format[1] : '%c', 'strftime');
-						return true;
-					}
-					return ctx.SKIP.SCRIPT;
-				}
-			);
-			if (!triggers.length) {
-				collect.skip(ctx.SKIP.NO_TRIGGER, meta.description || name, where);
-				continue;
-			}
-			for (const trigger of triggers)
-				collect.item({
-					trigger: String(trigger),
-					builder: translated.builder,
-					skip: translated.skip,
-					flags: {
-						is_word: abbreviation.triggerInside !== true,
-						auto_expand: abbreviation.immediate === true,
-						is_case_sensitive: abbreviation.ignoreCase === false
-					},
-					label: meta.description || name,
-					category,
-					where
-				});
+	/** The description file of a snippet, or null (a warning) when it cannot be read. */
+	function readMeta(file, ctx, collect) {
+		try {
+			const meta = JSON.parse(file.text);
+			if (meta) return meta;
+		} catch (_) {
+			// Reported below, as an empty description is.
 		}
+		collect.warn(ctx.WARN.UNREADABLE_ENTRY, file.path);
+		return null;
 	}
-});
+
+	/** Hands the triggers of one description to the collector. */
+	function readSnippet({ meta, name, folder, body, where }, ctx, collect) {
+		const abbreviation = meta.abbreviation || {};
+		const triggers = Array.isArray(abbreviation.abbreviations) ? abbreviation.abbreviations : [];
+		const label = meta.description || name;
+		if (meta.type === 'script') return collect.skip(ctx.SKIP.SCRIPT, triggers[0] || label, where);
+		if (!body) return collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
+		const translated = ctx.syntax('autokey', body.text);
+		if (!triggers.length) return collect.skip(ctx.SKIP.NO_TRIGGER, label, where);
+		for (const trigger of triggers)
+			collect.item({
+				trigger: String(trigger),
+				builder: translated.builder,
+				skip: translated.skip,
+				flags: {
+					is_word: abbreviation.triggerInside !== true,
+					auto_expand: abbreviation.immediate === true,
+					is_case_sensitive: abbreviation.ignoreCase === false
+				},
+				label,
+				category: folder.split('/').filter((segment) => segment && segment !== 'data'),
+				where
+			});
+	}
+
+	HOTSTRING_IMPORT.registerFormat({
+		id: 'autokey',
+
+		detect(source) {
+			return source.files.some(
+				(file) =>
+					/(^|\/)\.[^/]+\.json$/.test(file.path) &&
+					/"abbreviation"\s*:/.test(file.text) &&
+					/"type"\s*:\s*"(phrase|script)"/.test(file.text)
+			)
+				? 0.95
+				: 0;
+		},
+
+		parse(source, ctx, collect) {
+			const byPath = new Map(source.files.map((file) => [file.path, file]));
+			for (const file of source.files) {
+				const sidecar = /^(.*?)(?:^|\/)\.([^/]+)\.json$/.exec(file.path);
+				if (!sidecar || /(^|\/)\.folder\.json$/.test(file.path)) continue;
+				const meta = readMeta(file, ctx, collect);
+				if (!meta) continue;
+				const name = sidecar[2];
+				const folder = file.path.slice(0, Math.max(0, file.path.lastIndexOf('/')));
+				const body = byPath.get(`${folder ? folder + '/' : ''}${name}.txt`);
+				readSnippet({ meta, name, folder, body, where: file.path }, ctx, collect);
+			}
+		}
+	});
+})();

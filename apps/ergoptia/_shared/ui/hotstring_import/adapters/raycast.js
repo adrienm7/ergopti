@@ -20,6 +20,69 @@
  */
 
 /* global HOTSTRING_IMPORT */
+HOTSTRING_IMPORT.registerSyntax('raycast', (body, ctx) => {
+	const MODIFIERS = {
+		uppercase: 'upper',
+		lowercase: 'lower',
+		trim: 'trim',
+		'percent-encode': 'urlencode'
+	};
+	const UNITS = { m: 'min', h: 'h', d: 'd', w: 'w', M: 'm', y: 'y' };
+	const pattern = /\{([\w-]+)((?:\s+\w+\s*=\s*(?:"[^"]*"|[^\s"|}]+))*)\s*((?:\|\s*[\w-]+\s*)*)\}/g;
+	const argumentsOf = (text) => {
+		const result = {};
+		for (const match of text.matchAll(/(\w+)\s*=\s*(?:"([^"]*)"|([^\s"|}]+))/g))
+			result[match[1]] = match[2] === undefined ? match[3] : match[2];
+		return result;
+	};
+
+	/** {date}, {time}, {datetime} and {day}, with their offset and format. */
+	const date = (name, args, piped, builder) => {
+		const offset = /^([+-]\d+)([mhdwMy])$/.exec(args.offset || '');
+		if (args.offset && !offset) return ctx.SKIP.UNSUPPORTED_VARIABLE;
+		const prefix = offset ? `${offset[1]}${UNITS[offset[2]]}` : '';
+		if (name === 'day') {
+			if (prefix) return ctx.SKIP.UNSUPPORTED_VARIABLE;
+			builder.variable('weekday');
+		} else if (args.format) builder.date(name, args.format, 'icu', prefix);
+		else builder.variable(name, prefix || undefined, true);
+		return true;
+	};
+	const piping = (name, args, piped, builder) => Boolean(builder.variable(name + piped));
+	const HANDLERS = {
+		cursor: (name, args, piped, builder) => Boolean(builder.cursor()),
+		argument: () => ctx.SKIP.FORM,
+		snippet: () => ctx.SKIP.NESTED_SNIPPET,
+		clipboard(name, args, piped, builder) {
+			const offset = Number(args.offset || 0);
+			if (offset > 0) {
+				builder.variable(`clipboard_history:${offset + 1}${piped}`);
+				builder.lookalike(ctx.LOOKALIKE.CLIPBOARD_HISTORY);
+			} else builder.variable(`clipboard${piped}`);
+			return true;
+		},
+		selection: piping,
+		uuid: piping,
+		date,
+		time: date,
+		datetime: date,
+		day: date
+	};
+
+	return ctx.translate(body, pattern, (found, builder) => {
+		const [, name, rawArguments, rawModifiers] = found;
+		const filters = rawModifiers
+			.split('|')
+			.map((part) => part.trim())
+			.filter(Boolean)
+			.map((part) => MODIFIERS[part]);
+		if (filters.some((filter) => !filter) || !Object.prototype.hasOwnProperty.call(HANDLERS, name))
+			return ctx.SKIP.UNSUPPORTED_VARIABLE;
+		const piped = filters.map((filter) => '|' + filter).join('');
+		return HANDLERS[name](name, argumentsOf(rawArguments), piped, builder);
+	});
+});
+
 HOTSTRING_IMPORT.registerFormat({
 	id: 'raycast',
 
@@ -40,75 +103,6 @@ HOTSTRING_IMPORT.registerFormat({
 	},
 
 	parse(source, ctx, collect) {
-		const MODIFIERS = {
-			uppercase: 'upper',
-			lowercase: 'lower',
-			trim: 'trim',
-			'percent-encode': 'urlencode'
-		};
-		const UNITS = { m: 'min', h: 'h', d: 'd', w: 'w', M: 'm', y: 'y' };
-		const argumentsOf = (text) => {
-			const result = {};
-			for (const match of text.matchAll(/(\w+)\s*=\s*(?:"([^"]*)"|([^\s"|}]+))/g))
-				result[match[1]] = match[2] === undefined ? match[3] : match[2];
-			return result;
-		};
-		const translate = (body) =>
-			ctx.translate(
-				body,
-				/\{([\w-]+)((?:\s+\w+\s*=\s*(?:"[^"]*"|[^\s"|}]+))*)\s*((?:\|\s*[\w-]+\s*)*)\}/g,
-				(found, builder) => {
-					const [, name, rawArguments, rawModifiers] = found;
-					const args = argumentsOf(rawArguments);
-					const filters = rawModifiers
-						.split('|')
-						.map((part) => part.trim())
-						.filter(Boolean)
-						.map((part) => MODIFIERS[part]);
-					if (filters.some((filter) => !filter)) return ctx.SKIP.UNSUPPORTED_VARIABLE;
-					const piped = filters.map((filter) => '|' + filter).join('');
-					if (name === 'cursor') {
-						builder.cursor();
-						return true;
-					}
-					if (name === 'argument') return ctx.SKIP.FORM;
-					if (name === 'snippet') return ctx.SKIP.NESTED_SNIPPET;
-					if (name === 'clipboard') {
-						const offset = Number(args.offset || 0);
-						if (offset > 0) {
-							builder.variable(`clipboard_history:${offset + 1}${piped}`, undefined);
-							builder.lookalike(ctx.LOOKALIKE.CLIPBOARD_HISTORY);
-						} else builder.variable(`clipboard${piped}`);
-						return true;
-					}
-					if (name === 'selection' || name === 'uuid') {
-						builder.variable(name + piped);
-						return true;
-					}
-					if (['date', 'time', 'datetime', 'day'].includes(name)) {
-						const offset = /^([+-]\d+)([mhdwMy])$/.exec(args.offset || '');
-						if (args.offset && !offset) return ctx.SKIP.UNSUPPORTED_VARIABLE;
-						const prefix = offset ? `${offset[1]}${UNITS[offset[2]]}` : '';
-						if (name === 'day') {
-							if (prefix) return ctx.SKIP.UNSUPPORTED_VARIABLE;
-							builder.variable('weekday');
-							return true;
-						}
-						if (args.format) {
-							const translated = ctx.translateDate(args.format, 'icu');
-							translated.lookalikes.forEach((code) => builder.lookalike(code));
-							const format = translated.format.replace(
-								/[\\{}|,=~]/g,
-								(character) => '\\' + character
-							);
-							builder.variable(name, prefix ? `${prefix},${format}` : format, true);
-						} else if (prefix) builder.variable(name, prefix, true);
-						else builder.variable(name);
-						return true;
-					}
-					return ctx.SKIP.UNSUPPORTED_VARIABLE;
-				}
-			);
 		let rows;
 		try {
 			rows = JSON.parse(source.files[0].text);
@@ -120,7 +114,7 @@ HOTSTRING_IMPORT.registerFormat({
 			const where = `${source.files[0].path}#${index + 1}`;
 			if (!row || typeof row.text !== 'string')
 				return collect.warn(ctx.WARN.UNREADABLE_ENTRY, where);
-			const translated = translate(row.text);
+			const translated = ctx.syntax('raycast', row.text);
 			collect.item({
 				trigger: String(row.keyword || ''),
 				builder: translated.builder,

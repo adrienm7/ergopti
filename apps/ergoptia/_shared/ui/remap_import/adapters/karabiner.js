@@ -12,7 +12,102 @@
  * ==============================================================================
  */
 
-/* global REMAP_IMPORT */
+/* global REMAP_IMPORT, REMAP_IMPORT_PARTS */
+REMAP_IMPORT_PARTS.KARABINER_KEYS = {
+	escape: 'escape',
+	tab: 'tab',
+	caps_lock: 'caps_lock',
+	left_shift: 'left_shift',
+	right_shift: 'right_shift',
+	left_control: 'left_ctrl',
+	right_control: 'right_ctrl',
+	left_option: 'left_alt',
+	right_option: 'alt_gr',
+	left_command: 'win',
+	right_command: 'right_win',
+	spacebar: 'space',
+	return_or_enter: 'enter',
+	delete_or_backspace: 'backspace',
+	delete_forward: 'delete',
+	fn: 'fn',
+	application: 'context_menu',
+	up_arrow: 'up',
+	down_arrow: 'down',
+	left_arrow: 'left',
+	right_arrow: 'right',
+	home: 'home',
+	end: 'end',
+	page_up: 'page_up',
+	page_down: 'page_down'
+};
+REMAP_IMPORT_PARTS.KARABINER_MODS = {
+	control: 'ctrl',
+	left_control: 'ctrl',
+	right_control: 'ctrl',
+	shift: 'shift',
+	left_shift: 'shift',
+	right_shift: 'shift',
+	option: 'alt',
+	left_option: 'alt',
+	right_option: 'alt_gr',
+	command: 'win',
+	left_command: 'win',
+	right_command: 'win'
+};
+
+(function (parts) {
+	'use strict';
+
+	const key = (event) =>
+		event && event.key_code ? parts.KARABINER_KEYS[event.key_code] || event.key_code : null;
+
+	/** The kind of a manipulator Ergoptia cannot reproduce, with its reason, or null. */
+	function refusal(manipulator, { KIND, REASON }) {
+		const { from = {}, to = [], to_if_alone: alone = [], to_if_held_down: held = [] } = manipulator;
+		const sent = [...to, ...alone];
+		const conditional = (manipulator.conditions || []).some((condition) =>
+			/application|device|input_source/.test(condition.type)
+		);
+		if (conditional) return { kind: KIND.TAP_HOLD, reason: REASON.APP_SPECIFIC };
+		if (from.simultaneous) return { kind: KIND.COMBO, key: from.simultaneous.map(key).join('+') };
+		if (from.pointing_button || sent.some((event) => event.pointing_button || event.mouse_key))
+			return { kind: KIND.TAP_HOLD, reason: REASON.MOUSE };
+		if ([...sent, ...held].some((event) => event.shell_command || event.select_input_source))
+			return { kind: KIND.MACRO };
+		if (((from.modifiers && from.modifiers.mandatory) || []).length) return { kind: KIND.SHORTCUT };
+		return to.length > 1 || alone.length > 1 ? { kind: KIND.MACRO } : null;
+	}
+
+	/** What a held event does: the layer its variable names, or its modifiers. */
+	function holdOf(event) {
+		if (!event) return null;
+		if (event.set_variable) return { layer: String(event.set_variable.name) };
+		const own = parts.KARABINER_MODS[event.key_code] ? [event.key_code] : [];
+		const modifiers = [...(event.modifiers || []), ...own].map(
+			(name) => parts.KARABINER_MODS[name] || name
+		);
+		return { modifiers: modifiers.length ? modifiers : [key(event)] };
+	}
+
+	/** The remap a basic manipulator makes. */
+	parts.readKarabiner = (manipulator, ctx) => {
+		const refused = refusal(manipulator, ctx);
+		const from = key(manipulator.from || {});
+		if (refused) return { key: from, ...refused };
+		const { to = [], to_if_alone: alone = [], to_if_held_down: held = [] } = manipulator;
+		const tap = alone.length ? alone[0] : to[0];
+		if (tap && (tap.modifiers || []).length) return { key: from, kind: ctx.KIND.SHORTCUT };
+		const hold = holdOf(held.length ? held[0] : alone.length ? to[0] : null);
+		return {
+			key: from,
+			tap: tap ? key(tap) : undefined,
+			hold,
+			kind: hold ? ctx.KIND.TAP_HOLD : ctx.KIND.REMAP
+		};
+	};
+	parts.karabinerKey = key;
+})(REMAP_IMPORT_PARTS);
+
 REMAP_IMPORT.registerFormat({
 	id: 'karabiner',
 
@@ -23,118 +118,7 @@ REMAP_IMPORT.registerFormat({
 	},
 
 	parse(source, ctx) {
-		const KEYS = {
-			escape: 'escape',
-			tab: 'tab',
-			caps_lock: 'caps_lock',
-			left_shift: 'left_shift',
-			right_shift: 'right_shift',
-			left_control: 'left_ctrl',
-			right_control: 'right_ctrl',
-			left_option: 'left_alt',
-			right_option: 'alt_gr',
-			left_command: 'win',
-			right_command: 'right_win',
-			spacebar: 'space',
-			return_or_enter: 'enter',
-			delete_or_backspace: 'backspace',
-			delete_forward: 'delete',
-			fn: 'fn',
-			application: 'context_menu',
-			up_arrow: 'up',
-			down_arrow: 'down',
-			left_arrow: 'left',
-			right_arrow: 'right',
-			home: 'home',
-			end: 'end',
-			page_up: 'page_up',
-			page_down: 'page_down'
-		};
-		const MODS = {
-			control: 'ctrl',
-			left_control: 'ctrl',
-			right_control: 'ctrl',
-			shift: 'shift',
-			left_shift: 'shift',
-			right_shift: 'shift',
-			option: 'alt',
-			left_option: 'alt',
-			right_option: 'alt_gr',
-			command: 'win',
-			left_command: 'win',
-			right_command: 'win'
-		};
-		const key = (event) =>
-			event && event.key_code ? KEYS[event.key_code] || event.key_code : null;
-		const read = (manipulator, where, label) => {
-			const from = manipulator.from || {};
-			const to = manipulator.to || [];
-			const alone = manipulator.to_if_alone || [];
-			const held = manipulator.to_if_held_down || [];
-			if (
-				(manipulator.conditions || []).some((condition) =>
-					/application|device|input_source/.test(condition.type)
-				)
-			)
-				return ctx.add({
-					key: key(from),
-					kind: ctx.KIND.TAP_HOLD,
-					reason: ctx.REASON.APP_SPECIFIC,
-					where,
-					label
-				});
-			if (from.simultaneous)
-				return ctx.add({
-					key: (from.simultaneous || []).map(key).join('+'),
-					kind: ctx.KIND.COMBO,
-					where,
-					label
-				});
-			if (
-				from.pointing_button ||
-				[...to, ...alone].some((event) => event.pointing_button || event.mouse_key)
-			)
-				return ctx.add({
-					key: key(from),
-					kind: ctx.KIND.TAP_HOLD,
-					reason: ctx.REASON.MOUSE,
-					where,
-					label
-				});
-			if (
-				[...to, ...alone, ...held].some((event) => event.shell_command || event.select_input_source)
-			)
-				return ctx.add({ key: key(from), kind: ctx.KIND.MACRO, where, label });
-			const mandatory = (from.modifiers && from.modifiers.mandatory) || [];
-			if (mandatory.length)
-				return ctx.add({ key: key(from), kind: ctx.KIND.SHORTCUT, where, label });
-			if (to.length > 1 || alone.length > 1)
-				return ctx.add({ key: key(from), kind: ctx.KIND.MACRO, where, label });
-			const holdEvents = held.length ? held : alone.length ? to : [];
-			const tapEvent = alone.length ? alone[0] : to[0];
-			let hold = null;
-			if (holdEvents.length) {
-				const event = holdEvents[0];
-				if (event.set_variable) hold = { layer: String(event.set_variable.name) };
-				else {
-					const modifiers = [
-						...(event.modifiers || []),
-						...(MODS[event.key_code] ? [event.key_code] : [])
-					].map((name) => MODS[name] || name);
-					hold = modifiers.length ? { modifiers } : { modifiers: [key(event)] };
-				}
-			}
-			if (tapEvent && (tapEvent.modifiers || []).length)
-				return ctx.add({ key: key(from), kind: ctx.KIND.SHORTCUT, where, label });
-			ctx.add({
-				key: key(from),
-				tap: tapEvent ? key(tapEvent) : undefined,
-				hold,
-				kind: hold ? ctx.KIND.TAP_HOLD : ctx.KIND.REMAP,
-				where,
-				label
-			});
-		};
+		const { karabinerKey, readKarabiner } = REMAP_IMPORT_PARTS;
 		for (const file of source.files) {
 			let document;
 			try {
@@ -151,19 +135,19 @@ REMAP_IMPORT.registerFormat({
 			for (const profile of profiles) {
 				(profile.simple_modifications || []).forEach((modification, index) =>
 					ctx.add({
-						key: key(modification.from),
-						tap: key((modification.to || [])[0] || modification.to),
+						key: karabinerKey(modification.from),
+						tap: karabinerKey((modification.to || [])[0] || modification.to),
 						kind: ctx.KIND.REMAP,
 						where: `${file.path}#simple${index + 1}`
 					})
 				);
 				((profile.complex_modifications || {}).rules || []).forEach((rule, ruleIndex) =>
 					(rule.manipulators || []).forEach((manipulator, index) =>
-						read(
-							manipulator,
-							`${file.path}#rule${ruleIndex + 1}.${index + 1}`,
-							rule.description || ''
-						)
+						ctx.add({
+							...readKarabiner(manipulator, ctx),
+							where: `${file.path}#rule${ruleIndex + 1}.${index + 1}`,
+							label: rule.description || ''
+						})
 					)
 				);
 			}
