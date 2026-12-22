@@ -11,7 +11,7 @@
 
 	import 'modern-normalize';
 
-	import { afterUpdate, onMount } from 'svelte';
+	import { afterUpdate, onMount, tick } from 'svelte';
 	import { detectDev } from '#lib/js/isDev.js';
 	import { page } from '$app/state';
 	import { discordLink } from '#lib/stores_infos.js';
@@ -73,6 +73,9 @@
 			scrollSmoothDuration: 300,
 			orderedList: false
 		});
+		// The section around this frame mounts after it and may then show other
+		// content (the visitor's system), which this frame's own updates do not see.
+		tick().then(decorate);
 		// AOS reads where each section stands when it starts. A page that grows
 		// afterwards (late data, images, frames) moved its sections past the
 		// points that reveal them, and they stayed invisible however far one
@@ -82,7 +85,8 @@
 		return () => relayout.disconnect();
 	});
 
-	afterUpdate(() => {
+	/** Give the page's headings their ids and effects, and its table of contents their links. */
+	function decorate() {
 		wrapKbdWithPunctuation(document);
 
 		// Home, overviews and Lab have no table of contents to feed.
@@ -97,7 +101,9 @@
 
 		AOS.init({ mirror: true, offset: 0, anchorPlacement: 'top-bottom', disable: reducedMotion });
 		tocbot.refresh();
-	});
+	}
+
+	afterUpdate(decorate);
 
 	let zIndex = -999;
 	let affiche = 'none';
