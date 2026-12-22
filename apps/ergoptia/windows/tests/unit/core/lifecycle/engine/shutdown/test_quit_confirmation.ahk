@@ -72,3 +72,23 @@ _TQC_BootVector(Raw, Expected) {
 	AssertEqual(Expected, QuitConfirmation_IsEnabled(), "config.toml holds " . String(Raw))
 }
 Test("quit confirmation: the boot reads config.toml (quit-confirmation-boot)", _TQC_BootReadsTheSetting)
+
+_TQC_RefusedSave() {
+	Counts := Map("notify", 0, "rebuild", 0)
+	_TQC_With(false, _TQC_RefusedSaveBody.Bind(Counts))
+	AssertEqual(1, Counts["notify"], "the user is told")
+	AssertEqual(0, Counts["rebuild"], "the menu keeps the tick it had")
+}
+
+_TQC_RefusedSaveBody(Counts) {
+	Refuse(*) => false
+	AssertFalse(QuitConfirmation_SetEnabled(true, Refuse, _TQC_Notified.Bind(Counts, "notify"),
+		_TQC_Notified.Bind(Counts, "rebuild")))
+	AssertFalse(QuitConfirmation_IsEnabled(), "a choice config.toml refused is not published")
+}
+
+_TQC_Notified(Counts, Name, *) {
+	Counts[Name] += 1
+	return true
+}
+Test("quit confirmation: a refused save changes nothing (quit-confirmation-refused)", _TQC_RefusedSave)

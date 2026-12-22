@@ -141,6 +141,19 @@ _Updater_CheckStateWrite(Key, Value) {
 	return ST_Set(Key, Value)
 }
 
+; @returns {String} The About row that says when the automatic check last ran.
+Updater_MenuLastCheckLabel() {
+	return Updater_LastCheckRowLabel(_Updater_CheckState())
+}
+
+; What the update-check window says of the check record.
+; @returns {Object|Integer} UpdateSchedule_CheckHealth's answer, 0 for an unreadable record.
+Updater_CheckHealthNow() {
+	global UPDATER_CHECK_INTERVAL
+	Record := _Updater_CheckState()
+	return Record is Map ? UpdateSchedule_CheckHealth(Record, _Updater_EpochNow(), UPDATER_CHECK_INTERVAL) : 0
+}
+
 ; Returns the persisted check record, loading it once. An invalid field is
 ; dropped with a warning; a missing install seed is created and saved. The last
 ; notified release is restored so a restart does not announce it again.

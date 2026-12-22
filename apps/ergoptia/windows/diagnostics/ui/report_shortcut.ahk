@@ -21,8 +21,6 @@
 
 ; The chord, as the hotkey and the layout emulation (_RemapEmit) spell it.
 global REPORT_SHORTCUT_CHORD := "^+r"
-; The tick of the last report the shortcut started, 0 for none.
-global _ReportShortcutLast := 0
 
 ; Registers the hotkey, live only while one of this process's windows is active.
 ; @param HotkeyFn {Func} Test seam.
@@ -61,10 +59,11 @@ ReportShortcut_Press(*) {
 }
 
 _ReportShortcut_Start(Now, RepeatMs, StartFn) {
-	global _ReportShortcutLast
-	if _ReportShortcutLast && Now - _ReportShortcutLast < RepeatMs
+	; The tick of the last report the shortcut started, 0 for none.
+	static Last := 0
+	if Last && Now - Last < RepeatMs
 		return false
-	_ReportShortcutLast := Now
+	Last := Now
 	LoggerInfo("ReportShortcut", "Bug report requested by the shortcut of the application's own windows.")
 	StartFn.Call()
 	return true

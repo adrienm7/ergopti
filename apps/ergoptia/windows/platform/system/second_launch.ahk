@@ -1,4 +1,4 @@
-﻿; core/lifecycle/second_launch.ahk
+﻿; platform/system/second_launch.ahk
 
 ; ==============================================================================
 ; MODULE: Second Launch Native Adapter

@@ -277,11 +277,9 @@ _UpdateCheck_ReleaseNotes(Release) {
 ; record was logged by its reader and leaves the answer without it.
 ; @param State {Map} A failed answer's window state; it is modified.
 _UpdateCheck_AddHealth(State) {
-	global UPDATER_CHECK_INTERVAL
-	Record := _Updater_CheckState()
-	if !(Record is Map)
+	Health := Updater_CheckHealthNow()
+	if !IsObject(Health)
 		return
-	Health := UpdateSchedule_CheckHealth(Record, _Updater_EpochNow(), UPDATER_CHECK_INTERVAL)
 	State["stale"] := Health.Stale
 	if (Health.LastSuccessAt != "")
 		State["last_success_at"] := Health.LastSuccessAt
