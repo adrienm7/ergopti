@@ -29,7 +29,7 @@
 						data-i18n="healthcheck.toolbar.open_logs"
 					></button>
 				</li>
-				<li id="collection-controls">
+				<li id="collection-controls" class="collection-controls">
 					<button
 						type="button"
 						id="btn-collect-windows"
@@ -60,7 +60,12 @@
 						data-i18n="healthcheck.collection.open"
 						hidden
 					></button>
-					<p id="collection-progress" role="status" aria-live="polite"></p>
+					<p
+						id="collection-progress"
+						class="collection-progress"
+						role="status"
+						aria-live="polite"
+					></p>
 				</li>
 				<li class="toolbar-center">
 					<button
@@ -107,7 +112,7 @@
 			</p>
 			<section id="day-log" class="day-log">
 				<p class="details">
-					<input type="checkbox" id="chk-day-log" disabled />
+					<input type="checkbox" id="chk-day-log" class="chk-day-log" disabled />
 					<label for="chk-day-log" data-i18n="healthcheck.day_log.checkbox"></label>
 				</p>
 				<p class="hint" data-i18n="healthcheck.day_log.hint"></p>
@@ -119,15 +124,25 @@
 						data-i18n="healthcheck.day_log.preview_title"
 					></summary>
 					<!-- Scroll boxes are keyboard stops, so the keyboard scrolls them (WCAG 2.1.1). -->
-					<pre id="day-log-preview-text" tabindex="0" aria-labelledby="day-log-preview-title"></pre>
+					<pre
+						id="day-log-preview-text"
+						class="day-log-preview-text"
+						tabindex="0"
+						aria-labelledby="day-log-preview-title"
+					></pre>
 				</details>
 			</section>
 			<p id="deep-progress" role="status" aria-live="polite"></p>
-			<pre id="deep-results" tabindex="0" aria-labelledby="deep-tests-label"></pre>
+			<pre
+				id="deep-results"
+				class="deep-results"
+				tabindex="0"
+				aria-labelledby="deep-tests-label"
+			></pre>
 			<p id="status" class="status info" role="status" aria-live="polite"></p>
 		</header>
-		<main id="content"></main>
-		<details id="preview">
+		<main id="content" class="content"></main>
+		<details id="preview" class="preview">
 			<summary data-i18n="healthcheck.preview.title"></summary>
 			<p class="hint" data-i18n="healthcheck.preview.hint"></p>
 			<pre id="preview-text"></pre>
