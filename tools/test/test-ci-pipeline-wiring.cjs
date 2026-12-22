@@ -2690,7 +2690,10 @@ function commonSiteProblems(source) {
 			same(
 				job.steps.slice(0, 3),
 				[
-					{ uses: 'actions/checkout@v4' },
+					// Only the job that builds needs the history the pages are dated from.
+					job === build
+						? { uses: 'actions/checkout@v4', with: { 'fetch-depth': 0 } }
+						: { uses: 'actions/checkout@v4' },
 					{
 						uses: 'actions/setup-node@v4',
 						with: { 'node-version-file': '.node-version', cache: 'npm' }

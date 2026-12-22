@@ -472,6 +472,9 @@ jobs:
       ERGOPTI_SITE_SOURCE_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The site dates its pages from the Git history and refuses a shallow clone.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
