@@ -1225,3 +1225,50 @@ helpers.describe("hotstring journal retains the replayed terminator", function()
     end)
   end
 end)
+
+helpers.describe("keystats cuts rows by the shared row rule (ledger-row-format)", function()
+  it("the periodic flush keeps an open row and writes it once closed or idle", function()
+    local RowFormat = require("metrics.engine.journal.row_format")
+    local Monotonic = require("core.logger.engine.monotonic")
+    local previous_writer = package.loaded["metrics.engine.journal.sqlite_writer"]
+    local previous_now = Monotonic.now_ms
+    local rows = {}
+    package.loaded["metrics.engine.journal.sqlite_writer"] = setmetatable({
+      insert_typing_events = function(_, events)
+        for _, row in ipairs(events) do rows[#rows + 1] = row end
+        return true
+      end,
+    }, { __index = function() return function() return true end end })
+    require("tests.support.core.sqlite_flush_fake").attach(package.loaded["metrics.engine.journal.sqlite_writer"])
+    local now = 1000
+    Monotonic.now_ms = function() return now end
+    local ok, err = pcall(function()
+      package.loaded["core.fs.adapters.storage"] = Fakes.storage()
+      package.loaded["metrics.engine.keystats"] = nil
+      local kl = require("metrics.engine.keystats")
+      kl.init({})
+      require("tests.support.metrics.consent_fixture").enable(kl)
+      kl.on_keydown("a", 1000, "code")
+      kl.on_keydown("b", 1100, "code")
+      now = 1200
+      kl.flush_periodic()
+      helpers.assert_eq(#rows, 0, "the 5 s tick must not cut the open row")
+      kl.on_keydown("\n", 1300, "code")
+      now = 1400
+      kl.flush_periodic()
+      helpers.assert_eq(#rows, 1, "Enter closes the row")
+      helpers.assert_true(rows[1].events_json:find('"[ENTER]"', 1, true) ~= nil, "Enter is the shared marker")
+      helpers.assert_eq(select(2, rows[1].events_json:gsub("%],", "")) + 1, 3, "the row holds the three keys")
+      kl.on_keydown("c", 1500, "code")
+      now = 1500 + RowFormat.IDLE_CUT_MS
+      kl.flush_periodic()
+      helpers.assert_eq(#rows, 2, "a row idle for the cut is written")
+      kl.on_keydown("d", now + 10, "code")
+      kl.flush()
+      helpers.assert_eq(#rows, 3, "an explicit flush writes the open row")
+    end)
+    Monotonic.now_ms = previous_now
+    package.loaded["metrics.engine.journal.sqlite_writer"] = previous_writer
+    if not ok then error(err, 0) end
+  end)
+end)
