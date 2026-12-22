@@ -63,7 +63,7 @@ local function fixture(body, world)
 		is_initialized = function() return true end,
 		is_active = function() return next(tap_actions) ~= nil end,
 		lone_tap_max_ms = function() return 500 end,
-		get_tap_action = function(id) return tap_actions[id] end,
+		claims_tap = function(id) return tap_actions[id] ~= nil end,
 	})
 	local Sequences = require("shortcuts.engine.sequences")
 	Sequences.start({

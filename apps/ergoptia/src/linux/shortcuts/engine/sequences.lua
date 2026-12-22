@@ -100,16 +100,13 @@ function M.combo_of(step)
 	return table.concat(parts, "+")
 end
 
---- Whether a physical modifier is a tap-hold key with a tap of its own.
+--- Whether a physical modifier is a tap-hold key with a tap or a tap dance of its own.
 local function has_tap_action(code)
 	local ok, Manager = pcall(require, "tap_hold.engine.manager")
 	if not ok or not Manager.is_initialized() or not Manager.is_active() then return false end
 	local Engine = require("tap_hold.engine.engine")
 	for id, key_code in pairs(Engine.KEY_CODES) do
-		if key_code == code then
-			local tap = Manager.get_tap_action(id)
-			return tap ~= nil and tap ~= ""
-		end
+		if key_code == code then return Manager.claims_tap(id) end
 	end
 	return false
 end
