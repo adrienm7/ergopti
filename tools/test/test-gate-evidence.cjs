@@ -179,6 +179,36 @@ function baseResults() {
 	assert.notEqual(Evidence.hostFingerprint({ PATH: tools }), without, 'an installed tool shows');
 }
 
+/** The pre-push hook of a machine is that machine, whatever Git and npm add to PATH. */
+function hookIsThisHost() {
+	const seen = path.join(work, 'seen.txt');
+	const probe = path.join(work, 'probe.cjs');
+	const library = JSON.stringify(require.resolve('./lib/gate-evidence.cjs'));
+	fs.writeFileSync(
+		probe,
+		`require('node:fs').writeFileSync(${JSON.stringify(seen)},` +
+			`require(${library}).hostFingerprint() + '\\n' + process.env.PATH);`
+	);
+	const read = () => fs.readFileSync(seen, 'utf8').split('\n');
+	execFileSync(process.execPath, [probe]);
+	const [here, folders] = read();
+
+	const hooks = path.join(work, 'hooks');
+	fs.mkdirSync(hooks);
+	fs.mkdirSync(path.join(root, 'node_modules', '.bin'), { recursive: true });
+	fs.writeFileSync(
+		path.join(root, 'package.json'),
+		JSON.stringify({ scripts: { probe: `node ${JSON.stringify(probe)}` } })
+	);
+	fs.writeFileSync(path.join(hooks, 'pre-commit'), '#!/bin/sh\nnpm run --silent probe\n', {
+		mode: 0o755
+	});
+	git('-c', `core.hooksPath=${hooks}`, 'commit', '-q', '--allow-empty', '-m', 'hook');
+	const [inHook, hookFolders] = read();
+	assert.notEqual(hookFolders, folders, 'the fixture must see the PATH a hook gets');
+	assert.equal(inHook, here, 'a hook must find what this host proved');
+}
+
 try {
 	fs.mkdirSync(root);
 	git('init', '-q', '-b', 'dev');
@@ -191,6 +221,7 @@ try {
 	damagedStore();
 	units();
 	baseResults();
+	hookIsThisHost();
 } finally {
 	fs.rmSync(work, { recursive: true, force: true });
 }
