@@ -6,7 +6,7 @@ title: Wrist extension
 term: Wrist extension
 aliases: [dorsiflexion, wrist bent up, wrist hyperextension]
 category: ergonomics
-summary: Wrist extension is the backward bend of the wrist that lifts the back of the hand toward the forearm, common when typing on a keyboard that is too low or tilted up.
+summary: Wrist extension is the backward bend of the wrist that lifts the back of the hand toward the forearm. It is common when typing on a keyboard that is too low or tilted up.
 description: What wrist extension is, what causes it at a keyboard, and what studies say about keyboard slope.
 related_terms: [neutral-wrist-posture, ulnar-deviation, tenting, carpal-tunnel-syndrome]
 sources:

@@ -6,7 +6,7 @@ title: Carpal tunnel syndrome
 term: Carpal tunnel syndrome
 aliases: [CTS, median nerve entrapment, median nerve compression]
 category: ergonomics
-summary: Carpal tunnel syndrome is a condition in which the median nerve is squeezed where it passes through the wrist, causing numbness, tingling, weakness or pain in the hand and fingers.
+summary: Carpal tunnel syndrome is a condition in which the median nerve is squeezed where it passes through the wrist. It causes numbness, tingling, weakness or pain in the hand and fingers.
 description: What carpal tunnel syndrome is, its symptoms and causes according to the NHS and MedlinePlus, and what is known about typing.
 related_terms: [repetitive-strain-injury, wrist-extension, ulnar-deviation, neutral-wrist-posture]
 related: [article:typing-ergonomics-and-rsi]

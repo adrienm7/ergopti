@@ -143,6 +143,9 @@ export function validateConfig(source, manifests) {
 		fail('indexnow.key must be 8-128 letters, digits or dashes');
 	requireString(config.indexnow.endpoint, 'indexnow.endpoint');
 	requirePositiveInteger(config.indexnow.max_urls, 'indexnow.max_urls');
+	// Empty until the counter's account exists; then its code, the account's subdomain.
+	if (!/^[a-z0-9-]{0,63}$/.test(config.statistics?.goatcounter_code ?? '?'))
+		fail('statistics.goatcounter_code must be a GoatCounter code, or empty');
 	const image = config.share_image;
 	requireString(image?.directory, 'share_image.directory');
 	requirePositiveInteger(image.width, 'share_image.width');
