@@ -2137,9 +2137,6 @@
 		"apps/video/src/common/styles.ts": {
 			"hop": 3
 		},
-		"packages/analysis/analyzer/_generated/corpus_fr_88milsms_chat.js": {
-			"slash": 1
-		},
 		"packages/analysis/analyzer/catalog/common/analyser_models.json": {
 			"slash": 1
 		},

@@ -9,7 +9,7 @@
 		"windows": "The Windows driver runs its own AutoHotkey engine, which stays in the app and replays this module's vectors.",
 		"macos": true,
 		"linux": true,
-		"web": "The browser runs @ergopti/hotstrings-web, which replays this module's vectors."
+		"web": true
 	},
 	"where": [
 		{ "task": "Change how a typed trigger is matched", "path": "src/common/matcher/init.lua" },
