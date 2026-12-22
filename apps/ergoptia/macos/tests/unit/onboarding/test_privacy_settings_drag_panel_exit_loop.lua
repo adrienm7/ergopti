@@ -32,7 +32,7 @@ local APP = "/Library/Application Support/Example/Runtime/Helper.app"
 local MODULES = {
 	"onboarding.adapters.privacy_settings_drag_panel", "core.process.adapters.shell_runner",
 	"keyboard.adapters.karabiner.lease_helper", "core.logger.engine.logger", "core.events.timer_scheduler",
-	"core.process.engine.relaunch_breaker",
+	"core.process.engine.relaunch_breaker", "updater.engine.release_installer",
 }
 
 --- Loads the real adapter over a fake clock, logger and process runner.
@@ -47,8 +47,10 @@ local function with_world(fn)
 		package.loaded["keyboard.adapters.karabiner.lease_helper"] = {
 			resolve = function() return "/Applications/Example.app/Contents/MacOS/Example", nil, {} end,
 		}
+		package.loaded["updater.engine.release_installer"] = { launcher_pid = function() return "4242" end }
 		package.loaded["core.process.adapters.shell_runner"] = {
-			spawn = function(_, _, on_done, on_chunk)
+			spawn = function(_, argv, on_done, on_chunk)
+				w.argv = argv
 				local child = { on_done = on_done, on_chunk = on_chunk }
 				local handle = {}
 				function handle.start()
@@ -94,6 +96,8 @@ helpers.describe("drag icon exit loop (dock-flicker-2026-12-20)", function()
 				w.now_ms = w.now_ms + 500
 			end
 			helpers.assert_eq(w.spawns, 1, "one launch: the icon never read the end of its input")
+			helpers.assert_eq(table.concat(w.argv, "|", #w.argv - 1), "--launcher|4242",
+				"the icon knows the launcher a quit is passed on to (drag-icon-passes-quit-on)")
 			helpers.assert_eq(#w.inputs, 19, "each move reaches the running icon")
 			helpers.assert_eq(w.errors, {})
 		end)

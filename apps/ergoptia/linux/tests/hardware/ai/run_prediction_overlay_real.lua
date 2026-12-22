@@ -16,6 +16,8 @@
 --- Exit 0 = assertions passed; 1 = regression; 2 = missing GTK/LGI/X11 environment.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 
 --- Refuses an environment that cannot exercise the native surface.

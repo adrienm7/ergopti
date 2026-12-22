@@ -18,6 +18,21 @@ const uiRoot = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui');
 const { themeProperties } = require('./theme-tokens.cjs');
 const { scriptElements } = require('../lib/html-scan.cjs');
 
+/** Runs a function once per argument: the sources do not change while a test runs. */
+function once(load) {
+	const results = new Map();
+	return (key) => {
+		if (!results.has(key)) results.set(key, load(key));
+		return results.get(key);
+	};
+}
+
+const readSource = once((file) => fs.readFileSync(file, 'utf8'));
+// Compiled once, run in each page's own context.
+const compiledFile = once((filename) => new vm.Script(readSource(filename), { filename }));
+// As text: each page parses its own copy, which it may change.
+const catalogueText = once((file) => JSON.stringify(fillCatalogue(JSON.parse(readSource(file)))));
+
 /**
  * The custom properties a page's computed root style answers in the light
  * appearance: theme.css's, then the page's own style.css first :root block,
@@ -26,7 +41,7 @@ const { scriptElements } = require('../lib/html-scan.cjs');
  * @param {string} app The page's folder under _shared/ui.
  * @returns {Map<string, string>} Each property name and its declared value.
  */
-function rootProperties(app) {
+function readRootProperties(app) {
 	const properties = themeProperties();
 	const css = fs
 		.readFileSync(path.join(uiRoot, app, 'style.css'), 'utf8')
@@ -37,6 +52,8 @@ function rootProperties(app) {
 		properties.set(match[1], match[2].trim());
 	return properties;
 }
+
+const rootProperties = once(readRootProperties);
 
 /**
  * Loads the real page declarations; timers, network and canvas remain browser ports.
@@ -186,13 +203,8 @@ function loadMetricsPage(app, host, afterScript, ports = {}) {
 			}
 		},
 		_i18n_locale: 'fr',
-		_i18n_strings: fillCatalogue(
-			JSON.parse(
-				fs.readFileSync(
-					path.resolve(path.dirname(page), '../../core/i18n/data/locales/fr.json'),
-					'utf8'
-				)
-			)
+		_i18n_strings: JSON.parse(
+			catalogueText(path.resolve(path.dirname(page), '../../core/i18n/data/locales/fr.json'))
 		)
 	});
 	context.window = context;
@@ -212,13 +224,13 @@ function loadMetricsPage(app, host, afterScript, ports = {}) {
 			}
 		};
 	const scripts = [];
-	const html = fs.readFileSync(page, 'utf8');
+	const html = readSource(page);
 	for (const element of scriptElements(html)) {
 		const src = /\bsrc="([^"]+)"/.exec(element.attributes);
 		const filename = src ? path.resolve(path.dirname(page), src[1]) : `${page}#inline`;
-		const code = src ? fs.readFileSync(filename, 'utf8') : element.body;
 		scripts.push(src ? src[1] : '#inline');
-		vm.runInContext(code, context, { filename, timeout: 1000 });
+		const script = src ? compiledFile(filename) : new vm.Script(element.body, { filename });
+		script.runInContext(context, { timeout: 1000 });
 		if (afterScript) afterScript(scripts[scripts.length - 1], context);
 	}
 	return {

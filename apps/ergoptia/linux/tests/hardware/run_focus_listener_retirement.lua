@@ -10,6 +10,8 @@ local root = assert(arg[1])
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. root .. "/../_shared/?.lua;"
 	.. root .. "/../_shared/?/init.lua;" .. package.path
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Json = require("core.text.engine.json")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 

@@ -9,6 +9,8 @@
 --- ==============================================================================
 
 local uv = require("luv")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local HTTP = require("core.network.adapters.http_client")
 assert(uv.getuid() ~= 0, "native body limit checks require an ordinary user")
 local owner = "native-buffered-body-limit"

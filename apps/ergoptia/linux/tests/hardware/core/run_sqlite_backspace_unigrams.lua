@@ -7,6 +7,8 @@
 --- markers retain canonical source counts without claiming physical input.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local uv=require('luv'); local Clock=require('core.logger.engine.monotonic'); local J=require('core.text.engine.json')
 local profile=assert(uv.fs_mkdtemp('/tmp/ergopti-backspace-native-XXXXXX'))

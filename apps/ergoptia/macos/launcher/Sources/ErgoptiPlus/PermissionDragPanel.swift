@@ -32,30 +32,43 @@
 //    2026-12-20). The assistant bounds the relaunches of an icon that keeps
 //    exiting (privacy_settings_drag_panel.lua), so a cause the role cannot
 //    help ends in the + path, never in a Dock tile flashing in a loop.
+// 7. A quit meant for the app reaches the app: the role runs from the app's own
+//    bundle, so « quit <bundle id> » (a script, an updater, a second launch) may
+//    be delivered to this process instead of the launcher. The icon used to
+//    end on it, logged as an error, while the app kept running. It now passes
+//    the quit on to the launcher its assistant named, and leaves with it.
 // ==============================================================================
 
 import AppKit
+import Carbon
 
 /// The arguments of one panel.
 struct PermissionDragPanelRequest: Equatable {
 	let appPath: String
 	let origin: CGPoint
+	/// The launcher a quit is passed on to; nil in a source run, which has none.
+	var launcherPid: pid_t?
 
-	/// Parses `--permission-drag-panel --app <path> --at <x>,<y>`, in any order.
+	/// Parses `--permission-drag-panel --app <path> --at <x>,<y> [--launcher <pid>]`, in any order.
 	static func parse(_ arguments: [String]) -> PermissionDragPanelRequest? {
-		guard arguments.count == 6, arguments[1] == PermissionDragPanel.flag else { return nil }
+		guard arguments.count == 6 || arguments.count == 8, arguments[1] == PermissionDragPanel.flag else { return nil }
 		var values: [String: String] = [:]
 		var index = 2
 		while index + 1 < arguments.count {
 			let key = arguments[index]
-			guard ["--app", "--at"].contains(key), values[key] == nil else { return nil }
+			guard ["--app", "--at", "--launcher"].contains(key), values[key] == nil else { return nil }
 			values[key] = arguments[index + 1]
 			index += 2
 		}
 		guard let app = values["--app"], app.hasPrefix("/"), app.hasSuffix(".app"),
 			let at = values["--at"], let origin = PermissionDragPanelPlacement.point(at)
 		else { return nil }
-		return PermissionDragPanelRequest(appPath: app, origin: origin)
+		var launcherPid: pid_t?
+		if let text = values["--launcher"] {
+			guard let pid = pid_t(text), pid > 1 else { return nil }
+			launcherPid = pid
+		}
+		return PermissionDragPanelRequest(appPath: app, origin: origin, launcherPid: launcherPid)
 	}
 }
 
@@ -148,8 +161,13 @@ enum PermissionDragPanel {
 		app.setActivationPolicy(.accessory)
 		signal(SIGTERM, SIG_DFL)
 		let controller = PermissionDragPanelController(request: request, parent: getppid())
-		// Queued before run(): it runs inside the loop, once the application finished launching.
-		DispatchQueue.main.async { controller.show() }
+		let quitOwner = PermissionDragPanelQuitOwner(passOn: { passQuitOn(to: request.launcherPid) })
+		// Queued before run(): it runs inside the loop, once the application finished launching and AppKit
+		// installed its own quit handler, which this one replaces.
+		DispatchQueue.main.async {
+			quitOwner.install()
+			controller.show()
+		}
 		FileHandle.standardInput.readabilityHandler = { handle in
 			let data = handle.availableData
 			if data.isEmpty {
@@ -162,8 +180,21 @@ enum PermissionDragPanel {
 		app.delegate = delegate
 		app.run()
 		report("the application run loop ended")
-		withExtendedLifetime((controller, delegate)) {}
+		withExtendedLifetime((controller, delegate, quitOwner)) {}
 		return 0
+	}
+
+	/// Asks the launcher to quit, as the quit this process received meant.
+	/// - Parameters:
+	///   - launcherPid: The launcher the assistant named, if any.
+	///   - application: Reads one running application.
+	/// - Returns: Whether the launcher took the request.
+	static func passQuitOn(to launcherPid: pid_t?,
+		application: (pid_t) -> NSRunningApplication? = { NSRunningApplication(processIdentifier: $0) }) -> Bool {
+		guard let launcherPid, let launcher = application(launcherPid) else { return false }
+		// A pid can be reused once the launcher is gone: only the app's own launcher is asked.
+		guard launcher.bundleIdentifier == kErgoptiBundleId else { return false }
+		return launcher.terminate()
 	}
 }
 
@@ -171,6 +202,29 @@ enum PermissionDragPanel {
 final class PermissionDragPanelTerminationReporter: NSObject, NSApplicationDelegate {
 	func applicationWillTerminate(_ notification: Notification) {
 		PermissionDragPanel.report("macOS asked the application to terminate")
+	}
+}
+
+/// Answers the quit requests of the role. It lives on the main thread, where Apple events are dispatched.
+final class PermissionDragPanelQuitOwner: NSObject, @unchecked Sendable {
+	private let passOn: () -> Bool
+
+	/// - Parameter passOn: Asks the launcher to quit; false when no launcher took it.
+	init(passOn: @escaping () -> Bool) {
+		self.passOn = passOn
+		super.init()
+	}
+
+	/// Replaces AppKit's quit handler.
+	func install() {
+		NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(handleQuit(_:withReplyEvent:)),
+			forEventClass: AEEventClass(kCoreEventClass), andEventID: AEEventID(kAEQuitApplication))
+	}
+
+	/// Answers one quit request. A quit the launcher took keeps the icon until its assistant lets go, so the
+	/// assistant never sees an icon that exited by itself; any other ends the role.
+	@objc func handleQuit(_ event: NSAppleEventDescriptor, withReplyEvent reply: NSAppleEventDescriptor) {
+		if !passOn() { NSApplication.shared.terminate(nil) }
 	}
 }
 

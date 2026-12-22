@@ -10,6 +10,8 @@
 
 local uv = require("luv")
 local ffi = require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Writer = require("metrics.engine.journal.sqlite_writer")
 ffi.cdef[[
 typedef struct sqlite3 sqlite3;

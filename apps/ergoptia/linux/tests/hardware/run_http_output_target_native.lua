@@ -10,6 +10,8 @@
 --- Actual loopback curl, parent-only file writes, original native ownership ACKs.
 --- No proxy/TLS/updater/digest/installer qualification follows from loopback.
 local uv, ffi = require("luv"), require("ffi")
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Output = require("updater.engine.archive_output")
 local Target = require("core.network.engine.http_output_target")
 local Core = require("core.network.adapters.curl_http_client")

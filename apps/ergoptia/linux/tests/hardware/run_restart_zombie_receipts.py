@@ -17,6 +17,8 @@ import time
 
 
 WORKER = r"""
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local R = require("updater.engine.restarter")
 -- The relay holds only the process it was started for: the production reader
 -- captures the target's kernel start tick, as the restart does before dispatch.

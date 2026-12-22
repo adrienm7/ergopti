@@ -70,6 +70,9 @@ if not ok_webkit then
 end
 if not ok_webkit or not WebKit then abort("WebKit2GTK is not available to lgi.") end
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
+
 -- The editor retains the source displayed by initData before it may save. A
 -- fresh test HOME has no user directory to borrow, so provide our own real file.
 local personal_directory = nil

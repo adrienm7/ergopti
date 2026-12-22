@@ -51,6 +51,8 @@ package.path = driver_root .. "/?.lua;" .. driver_root .. "/?/init.lua;" .. driv
 for _, tool in ipairs({ "xdotool", "openssl" }) do
 	if os.execute("command -v " .. tool .. " >/dev/null 2>&1") ~= 0 then abort(tool .. " is missing.") end
 end
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
 local uv = require("luv")
 local quote = require("core.text.engine.utils_core").shell_quote

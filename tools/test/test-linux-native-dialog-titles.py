@@ -325,6 +325,8 @@ try:
                         + "logger.error=function() errors=errors+1 end;package.loaded['core.logger.engine.shim']=logger\n"
                         + "assert(os.getenv(require('core.ui.ui.dialog_host').GUARD_VARIABLE)==nil,"
                         + "'the native profile must start an unguarded dialog host')\n"
+                        # This process owns the trusted command resolver (no test helpers here).
+                        + "require('tests.support.core.system_commands_init')\n"
                         + "local releases, restores = 0, 0\n"
                         + "package.loaded['platform.input.keyboard_hook'] = {while_released=function(fn) releases=releases+1; local result={fn()}; restores=restores+1; return unpack(result) end}\n"
                         + "local shell=require('core.process.adapters.shell_runner')\n"

@@ -11,6 +11,8 @@
 --- ==============================================================================
 
 local uv = require('luv')
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 require('core.lifecycle.engine.compat.utf8').install()
 local Writer = require('metrics.engine.journal.sqlite_writer')
 local Reader = require('metrics.engine.reader.sqlite_reader')

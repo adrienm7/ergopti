@@ -70,6 +70,32 @@ function number_locale() {
 	return typeof window !== 'undefined' && window._i18n_locale ? window._i18n_locale : undefined;
 }
 
+/** How a number is written: every digit, or compact with one decimal. */
+const NUMBER_OPTIONS = {
+	exact: { maximumFractionDigits: 20 },
+	compact: { notation: 'compact', maximumFractionDigits: 1 }
+};
+
+// The formatters built so far, by locale and style: a dashboard writes
+// thousands of numbers and building a formatter costs far more than using it.
+const number_formatters = new Map();
+
+/**
+ * The formatter of a style in the interface language.
+ * @param {'exact'|'compact'} style
+ * @returns {Intl.NumberFormat}
+ */
+function number_formatter(style) {
+	const locale = number_locale();
+	const key = `${style} ${locale}`;
+	let formatter = number_formatters.get(key);
+	if (!formatter) {
+		formatter = new Intl.NumberFormat(locale, NUMBER_OPTIONS[style]);
+		number_formatters.set(key, formatter);
+	}
+	return formatter;
+}
+
 /**
  * Formats a value in the interface language: exact below a million, compact
  * (one decimal, « 1.2M », « 1,2 M », « 1,2 Md »…) from a million on.
@@ -78,10 +104,7 @@ function number_locale() {
  */
 function format_number_parts(value) {
 	const abbreviated = Math.abs(value) >= 1_000_000;
-	const options = abbreviated
-		? { notation: 'compact', maximumFractionDigits: 1 }
-		: { maximumFractionDigits: 20 };
-	return { text: new Intl.NumberFormat(number_locale(), options).format(value), abbreviated };
+	return { text: number_formatter(abbreviated ? 'compact' : 'exact').format(value), abbreviated };
 }
 
 /**
@@ -105,9 +128,7 @@ function format_number_plain(num) {
  * @returns {string} HTML span with tooltip.
  */
 function wrap_exact_tooltip(display, exact) {
-	const exact_str = new Intl.NumberFormat(number_locale(), { maximumFractionDigits: 20 }).format(
-		Number(exact)
-	);
+	const exact_str = number_formatter('exact').format(Number(exact));
 	return `<data class="num-tooltip" value="${Number(exact)}" title="${exact_str}">${display}</data>`;
 }
 

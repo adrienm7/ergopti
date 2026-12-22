@@ -8,6 +8,8 @@
 --- compiler, files and libxkbcommon are native. No physical input is exercised.
 --- ==============================================================================
 
+-- This process owns the trusted command resolver (no test helpers here).
+require("tests.support.core.system_commands_init")
 local Rmlvo = require("layouts.engine.xkb_rmlvo")
 local Shell = require("core.process.adapters.shell_runner")
 local Layout = require("layouts.adapters.keyboard_layout")
