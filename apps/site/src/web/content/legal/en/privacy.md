@@ -16,7 +16,7 @@ In short: no account, no cookie, no advertising, and nothing sold or shared. {pu
 
 **Server logs.** GitHub, the host, records the IP address of every visitor for security. It decides how long it keeps it: see [its documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and [its privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). GitHub is an American company, so this data can be processed in the United States.
 
-**Some French pages** also ask GitHub for the latest version number, which shows GitHub your IP address.
+**The download pages** also ask GitHub for the latest version and the size of its files, which shows GitHub your IP address.
 
 ## What stays on your device
 
