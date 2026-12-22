@@ -730,6 +730,20 @@ async function exercisePhone(page, origin, basePath) {
 		await Promise.all([page.waitForURL(origin + basePath + '/lab'), lab.click()]);
 		// A new page opens the former frame as a document: it settles before it is left.
 		await page.waitForLoadState('networkidle');
+		// The whole keyboard is wider than a phone: its box scrolls to the last key.
+		await visit(page, origin, basePath, '/ergopti');
+		const reach = await page.locator('.board .scroll').evaluate((box) => {
+			box.scrollLeft = box.scrollWidth;
+			const keys = [...box.querySelectorAll('.keyviz-button')].map((key) =>
+				key.getBoundingClientRect()
+			);
+			return {
+				last: Math.max(...keys.map((key) => key.right)) - box.getBoundingClientRect().right,
+				narrowest: Math.min(...keys.map((key) => key.width))
+			};
+		});
+		assert.ok(reach.last <= 1, `The keyboard's box scrolls to its last key: ${reach.last} px left`);
+		assert.ok(reach.narrowest >= 44, `A key is a finger wide: ${reach.narrowest} px`);
 		await visit(page, origin, basePath, '/ergoptia/installation');
 		const menuHeight = () => page.locator('#menu').evaluate((menu) => menu.clientHeight);
 		assert.equal(await menuHeight(), 0, 'Phone menu starts folded');
