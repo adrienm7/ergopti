@@ -389,6 +389,11 @@ runs:
         echo "  Flatpak -> build/linux/Ergoptia-linux-x86_64.flatpak ($(du -h build/linux/Ergoptia-linux-x86_64.flatpak | cut -f1))"
         node tools/build/linux-release-aliases.cjs make build/linux Ergoptia-linux-x86_64.flatpak
 
+    # package-size-budgets.json: a package that grew past its budget fails here.
+    - name: Check the package sizes
+      shell: bash
+      run: node tools/ci/check-package-sizes.cjs linux
+
     - name: Upload packages
       # The one Linux artifact of the run: the smoke jobs below install from
       # it, and on a release run ci.yml's release job attaches every file in
