@@ -340,6 +340,13 @@ Action: size text on `body`, never on `html` or `:root`
 colour function or `@layer` to the app windows until the floors move, which the
 maintainer set for the release after v1.3 (`maintainer-decisions.md`).
 
+The Lab, trainer, analyzer and optimizer pages follow the same rule, and the
+website shows them in frames, so their root stays 16 px there too. `keyviz.css`
+does not: the website loads it into its own pages, whose root is 14 to 18 px, so
+it keeps px until that root is the browser's. In a container query, `em` is the
+container's font size: write its breakpoints in `rem`, a media query's in `em`
+(`css-px-to-rem.cjs` does both).
+
 The app windows are styled by class; an ID in their markup serves the scripts
 and ARIA only. A script sets a state with `classList`, never by assigning
 `className` on an element fetched by its ID, which would erase the class it is
