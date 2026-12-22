@@ -25,17 +25,14 @@ body {
 }
 
 :root {
-	/* The wizard has one appearance, light, whatever the system's: its surfaces
-	   are palette whites. The semantic accent turns to the dark appearance's
-	   blue under a dark system and fell to 3.4:1 on them (WCAG 1.4.3), so the
-	   page keeps the light accent, 5.6:1 or more on them. */
-	--onboarding-accent: var(--theme-hue-004a99);
+	/* The wizard has one appearance, light, whatever the system's: index.html
+	   says data-theme="light" on the root, which keeps the colour scale light. */
 	color-scheme: light;
 }
 
 body {
-	background: var(--theme-page-background);
-	color: var(--theme-grey-333);
+	background: var(--scale-page);
+	color: var(--scale-text);
 	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
 	font-size: 0.875rem;
 	/* The outer page never scrolls: the step region does, so the footer
@@ -101,7 +98,7 @@ body {
    one were 1.4:1 and 2.0:1. */
 .step-dot {
 	background: transparent;
-	border: 0.09375rem solid var(--theme-hue-48484c);
+	border: 0.09375rem solid var(--scale-muted);
 	border-radius: 0.25rem;
 	height: 0.5rem;
 	transition:
@@ -111,14 +108,14 @@ body {
 }
 
 .step-dot.active {
-	background: var(--onboarding-accent);
-	border-color: var(--onboarding-accent);
+	background: var(--scale-accent);
+	border-color: var(--scale-accent);
 	width: 1.25rem;
 }
 
 .step-dot.done {
-	background: var(--onboarding-accent);
-	border-color: var(--onboarding-accent);
+	background: var(--scale-accent);
+	border-color: var(--scale-accent);
 }
 
 /* =============================== */
@@ -128,14 +125,14 @@ body {
 /* =============================== */
 
 h1 {
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	font-size: 1.0625rem;
 	font-weight: 600;
 	margin: 0 0 0.375rem;
 }
 
 .desc {
-	color: var(--theme-hue-48484c);
+	color: var(--scale-muted);
 	font-size: 0.78125rem;
 	line-height: 1.55;
 	margin: 0 0 0.875rem;
@@ -144,7 +141,7 @@ h1 {
 
 .hint {
 	/* #888 was 3.3:1 on the page. */
-	color: var(--theme-hue-48484c);
+	color: var(--scale-muted);
 	font-size: 0.6875rem;
 	font-style: italic;
 	line-height: 1.5;
@@ -152,10 +149,10 @@ h1 {
 }
 
 .warning {
-	background: var(--theme-hue-fff8e1);
-	border: 0.0625rem solid var(--theme-hue-f0c040);
+	background: rgba(var(--scale-amber-series-rgb), 0.1);
+	border: 0.0625rem solid rgba(var(--scale-amber-series-rgb), 0.5);
 	border-radius: 0.375rem;
-	color: var(--theme-hue-5c3800);
+	color: var(--scale-amber-ink);
 	font-size: 0.6875rem;
 	line-height: 1.5;
 	margin: 0 0 0.75rem;
@@ -164,10 +161,10 @@ h1 {
 }
 
 .note {
-	background: var(--theme-hue-eef4ff);
-	border: 0.0625rem solid var(--theme-hue-c6d8f5);
+	background: var(--scale-accent-soft);
+	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.35);
 	border-radius: 0.375rem;
-	color: var(--theme-hue-2a4a7a);
+	color: var(--scale-accent);
 	font-size: 0.75rem;
 	line-height: 1.5;
 	margin: 0 0 0.75rem;
@@ -182,15 +179,15 @@ h1 {
 /* ====================================== */
 
 .lang-list {
-	border: 0.0625rem solid var(--theme-grey-e0e0e0);
+	border: 0.0625rem solid var(--scale-card-edge);
 	border-radius: 0.5rem;
 }
 
 .lang-item {
 	align-items: center;
-	background: var(--theme-white);
+	background: var(--scale-card);
 	border: none;
-	border-bottom: 0.0625rem solid var(--theme-grey-f0f0f0);
+	border-bottom: 0.0625rem solid var(--scale-card-edge);
 	border-radius: 0;
 	color: inherit;
 	cursor: pointer;
@@ -214,15 +211,15 @@ h1 {
 }
 
 .lang-item:hover {
-	background: var(--theme-hue-f0f4ff);
+	background: var(--scale-row-hover);
 }
 
 .lang-item.selected {
-	background: var(--theme-hue-e8f0ff);
+	background: var(--scale-accent-soft);
 }
 
 .lang-item.selected .lang-name {
-	color: var(--onboarding-accent);
+	color: var(--scale-accent);
 	font-weight: 600;
 }
 
@@ -247,25 +244,23 @@ h1 {
 }
 
 .reading-choice {
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	font-size: 0.8125rem;
 }
 
-.reading-prefs select,
-.language-list select {
-	background: var(--theme-white);
-	border: 0.09375rem solid var(--theme-grey-d0d0d0);
+.reading-prefs select {
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-border);
 	border-radius: 0.4375rem;
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	font: inherit;
 	padding: 0.3125rem 0.5rem;
 }
 
-.reading-prefs select:focus-visible,
-.language-list select:focus-visible {
-	border-color: var(--theme-blue);
-	box-shadow: 0 0 0 0.1875rem rgba(0, 122, 255, 0.15);
-	outline: 0.125rem solid var(--theme-blue);
+.reading-prefs select:focus-visible {
+	border-color: var(--scale-accent);
+	box-shadow: 0 0 0 0.1875rem var(--scale-accent-soft);
+	outline: 0.125rem solid var(--scale-accent);
 }
 
 /* PNG flag (Windows path) sized to sit on the emoji baseline. */
@@ -277,7 +272,7 @@ h1 {
 }
 
 .lang-name {
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	font-size: 0.8125rem;
 }
 
@@ -294,11 +289,11 @@ h1 {
 }
 
 .config-input {
-	background: var(--theme-white);
-	border: 0.09375rem solid var(--theme-grey-d0d0d0);
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-border);
 	border-inline-end: none;
 	border-radius: 0.4375rem 0 0 0.4375rem;
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	flex: 1;
 	font-family: inherit;
 	font-size: 0.78125rem;
@@ -311,8 +306,8 @@ h1 {
 }
 
 .config-input:focus {
-	border-color: var(--theme-blue);
-	box-shadow: 0 0 0 0.1875rem rgba(0, 122, 255, 0.15);
+	border-color: var(--scale-accent);
+	box-shadow: 0 0 0 0.1875rem var(--scale-accent-soft);
 	z-index: 1;
 }
 
@@ -346,7 +341,7 @@ legend {
 }
 
 .question-label {
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	font-size: 0.8125rem;
 	font-weight: 600;
 	margin: 0 0 0.5rem;
@@ -369,8 +364,8 @@ legend {
 
 .radio-card {
 	align-items: center;
-	background: var(--theme-white);
-	border: 0.09375rem solid var(--theme-grey-e0e0e0);
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-card-edge);
 	border-radius: 0.5rem;
 	cursor: pointer;
 	display: flex;
@@ -382,12 +377,12 @@ legend {
 }
 
 .radio-card:hover {
-	background: var(--theme-hue-f5f8ff);
-	border-color: var(--theme-hue-a0bfff);
+	background: var(--scale-row-hover);
+	border-color: var(--scale-accent);
 }
 
 .radio-card input[type='radio'] {
-	accent-color: var(--theme-blue);
+	accent-color: var(--scale-accent);
 	flex-shrink: 0;
 	height: 1rem;
 	margin: 0;
@@ -395,12 +390,12 @@ legend {
 }
 
 .radio-card input[type='radio']:checked + .radio-label {
-	color: var(--onboarding-accent);
+	color: var(--scale-accent);
 	font-weight: 500;
 }
 
 .radio-label {
-	color: var(--theme-grey-333);
+	color: var(--scale-text);
 	flex: 1 1 auto;
 	font-size: 0.8125rem;
 	line-height: 1.4;
@@ -420,10 +415,10 @@ legend {
 }
 
 .magic-input {
-	background: var(--theme-white);
-	border: 0.09375rem solid var(--theme-grey-d0d0d0);
+	background: var(--scale-card);
+	border: 0.09375rem solid var(--scale-border);
 	border-radius: 0.4375rem;
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	font-family: 'SF Mono', Monaco, Consolas, monospace;
 	font-size: 0.8125rem;
 	outline: none;
@@ -433,13 +428,13 @@ legend {
 }
 
 .magic-input:focus {
-	border-color: var(--theme-blue);
-	box-shadow: 0 0 0 0.1875rem rgba(0, 122, 255, 0.15);
+	border-color: var(--scale-accent);
+	box-shadow: 0 0 0 0.1875rem var(--scale-accent-soft);
 }
 
 .magic-input.invalid {
-	border-color: var(--theme-hue-dd1111);
-	box-shadow: 0 0 0 0.1875rem rgba(221, 17, 17, 0.15);
+	border-color: var(--scale-fail);
+	box-shadow: 0 0 0 0.1875rem rgba(var(--scale-red-series-rgb), 0.15);
 }
 
 /* The refused trigger is said in words, not only by the red edge. */
@@ -457,15 +452,15 @@ legend {
 /* ====================================== */
 
 .checklist {
-	background: var(--theme-white);
-	border: 0.0625rem solid var(--theme-grey-e0e0e0);
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-card-edge);
 	border-radius: 0.5rem;
 	margin: 0 0 0.75rem;
 	padding: 0.5rem 0.75rem;
 }
 
 .checklist summary {
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	cursor: pointer;
 	font-size: 0.78125rem;
 	font-weight: 600;
@@ -498,7 +493,7 @@ legend {
 }
 
 .check-row input[type='checkbox'] {
-	accent-color: var(--theme-blue);
+	accent-color: var(--scale-accent);
 	flex-shrink: 0;
 	height: 1rem;
 	margin: 0.0625rem 0 0;
@@ -506,11 +501,11 @@ legend {
 }
 
 .check-row input[type='checkbox']:disabled + .check-label {
-	color: var(--theme-grey-999);
+	color: var(--scale-muted);
 }
 
 .check-label {
-	color: var(--theme-grey-333);
+	color: var(--scale-text);
 	font-size: 0.78125rem;
 	line-height: 1.4;
 }
@@ -518,7 +513,7 @@ legend {
 /* The separator between a trigger and its action: the arrows inside gesture
    and action labels must never read as it. */
 .value-separator {
-	color: var(--onboarding-accent);
+	color: var(--scale-accent);
 	font-weight: 700;
 }
 
@@ -563,13 +558,13 @@ button:hover {
 
 .primary {
 	/* White on the system blue was 4.0:1. */
-	background: var(--theme-accent-fill);
-	color: var(--theme-white);
+	background: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
 }
 
 .secondary {
-	background: var(--theme-grey-e0e0e0);
-	color: var(--theme-grey-333);
+	background: var(--scale-head-hover);
+	color: var(--scale-text);
 }
 
 /* The Back button sits on the left, Next / Finish on the right. */
@@ -585,13 +580,13 @@ button:hover {
 
 /* Windows touchpad registration panel of the gestures page. */
 .gesture-register {
-	border-top: 0.0625rem solid var(--theme-grey-e8e8e8);
+	border-top: 0.0625rem solid var(--scale-card-edge);
 	margin: 0 0 0.75rem;
 	padding-top: 0.75rem;
 }
 
 .register-section {
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	font-size: 0.75rem;
 	font-weight: 600;
 	margin: 0 0 0.625rem;
