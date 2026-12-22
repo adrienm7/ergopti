@@ -101,16 +101,16 @@ function RealBackend.available()
 	return SqliteWriter.get_db() ~= nil
 end
 
-function RealBackend.count(device_id)
-	return SqliteWriter.count_typing_rows(device_id)
+function RealBackend.count(device_id, table_name)
+	return SqliteWriter.count_sealed_rows(device_id, table_name)
 end
 
-function RealBackend.fetch(device_id, after_id, limit)
-	return SqliteWriter.fetch_typing_batch(device_id, after_id, limit)
+function RealBackend.fetch(device_id, after_id, limit, table_name)
+	return SqliteWriter.fetch_sealed_batch(device_id, after_id, limit, table_name)
 end
 
-function RealBackend.apply(device_id, updates)
-	return SqliteWriter.apply_typing_updates(device_id, updates)
+function RealBackend.apply(device_id, updates, table_name)
+	return SqliteWriter.apply_sealed_updates(device_id, updates, table_name)
 end
 
 function RealBackend.clear_rich_text(device_id)

@@ -27,7 +27,6 @@ local M = {}
 local json = require("hs.json")
 local LedgerAppend = require("core.fs.adapters.ledger_append")
 local JournalSeal = require("metrics.engine.journal.seal")
-local TextCrypto = require("metrics.engine.privacy.text_crypto")
 local TextCipher = require("metrics.engine.privacy.text_cipher")
 local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
 
@@ -315,7 +314,6 @@ end
 local _UNSEAL_PORTS = {
 	cipher = TextCipher,
 	decode = json.decode,
-	is_envelope = function(value) return TextCrypto.unwrap(value) ~= nil end,
 }
 
 --- Reports whether this exact entry belongs to a previously started append receipt.

@@ -108,7 +108,7 @@ local function child()
  local ok = publish(db, devices)
  current = db
  local read_db = (case == 'rollback' or case == 'fencerollback') and other or db
- if case == 'rollback' or case == 'fencerollback' then assert(writer.get_db() == nil and writer.apply_typing_updates('device', {}) == false) end
+ if case == 'rollback' or case == 'fencerollback' then assert(writer.get_db() == nil and writer.apply_sealed_updates('device', {}) == false) end
  local count = 0
  for r in read_db:nrows("SELECT c FROM ngram_chars WHERE device_id='device' AND token='x'") do count = r.c end
  local old = 0

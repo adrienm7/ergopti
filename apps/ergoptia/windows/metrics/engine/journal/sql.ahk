@@ -180,6 +180,7 @@ KL_BuildInsertHotstring(e, id, kind) {
     Slots["replacement"] := String(KL_GetMap(e, "replacement", ""))
     KL_SlotNullableText(Slots, "h_type", KL_GetMap(e, "h_type", ""))
     KL_SlotNullableNumber(Slots, "net_saved_chars", KL_GetMap(e, "net_saved_chars", ""))
+    KL_Mig_SealSlots(Slots, "events_hotstring", id)
     Sql := KeystatsQuery("events.hotstring", Slots)
     return Sql . (kind = "fired" ? KLHotstringUnits.DeclarationSql(Keystats.device_id) : "")
 }
@@ -213,6 +214,7 @@ KL_BuildInsertLlm(e, id, kind) {
         KL_SlotNullableNumber(Slots, Name, KL_GetMap(e, Name, ""))
     for Field in KL_LlmAccountingFields()
         KL_SlotNullableNumber(Slots, Field, KL_GetMap(e, Field, ""))
+    KL_Mig_SealSlots(Slots, "events_llm", id)
     return KeystatsQuery("events.llm", Slots)
 }
 
@@ -307,13 +309,16 @@ KL_BuildInsertKindRow(Table, Kind, e, id, Excluded) {
             meta[k] := v
     }
     Time := KL_EventTime(e)
+    Slots := Map("meta_json", KL_JsonEncode(meta))
+    if KL_MIG_TABLES.Has(Table)
+        KL_Mig_SealSlots(Slots, Table, id)
     return Format(
         "INSERT OR IGNORE INTO {1} (device_id, id, ts, date, kind, app, meta_json, utc_offset_min) VALUES ({2}, {3}, {4}, {5}, {6}, {7}, {8}, {9});",
         Table, Keystats._device_id_lit, id,
         KL_SqlStr(Time["ts"]), KL_SqlStr(Time["date"]),
         KL_SqlStr(Kind),
         KL_SqlStr(KL_GetMap(e, "app", "Unknown")),
-        KL_SqlJson(meta),
+        KL_SqlStr(Slots["meta_json"]),
         Time["utc_offset_min"]
     )
 }
