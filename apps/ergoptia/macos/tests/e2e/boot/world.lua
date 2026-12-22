@@ -961,6 +961,28 @@ local function install_natives(hs, env, arch, machine_root)
 			pid = function() return 4243 end,
 		}
 	end
+	-- The window server delivers to started taps only. The stub keeps every tap
+	-- ever built, so a long typing session would scan hundreds of dead ones.
+	local taps, new_tap = hs.eventtap.__taps, hs.eventtap.new
+	hs.eventtap.new = function(...)
+		local tap = new_tap(...)
+		taps[#taps] = nil
+		local start, stop, listed = tap.start, tap.stop, false
+		tap.start = function(self)
+			if not listed then listed = true; taps[#taps + 1] = tap end
+			return start(self)
+		end
+		tap.stop = function(self)
+			if listed then
+				listed = false
+				for index, candidate in ipairs(taps) do
+					if candidate == tap then table.remove(taps, index); break end
+				end
+			end
+			return stop(self)
+		end
+		return tap
+	end
 	hs.accessibilityState = function() return true end
 	hs.settings.getKeys = function()
 		local keys = {}
