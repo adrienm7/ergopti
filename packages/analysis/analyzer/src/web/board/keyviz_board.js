@@ -284,18 +284,21 @@ var LAYOUT_KEYVIZ = (function () {
 	/** The keyviz words from the shared catalogue's keyviz.* keys. */
 	function labels() {
 		const strings = window._i18n_strings || {};
-		const family = (prefix) =>
-			Object.fromEntries(
-				Object.keys(strings)
-					.filter((key) => key.startsWith(prefix))
-					.map((key) => [key.slice(prefix.length), strings[key]])
-			);
-		const out = {
-			layers: family('keyviz.layer.'),
-			legends: family('keyviz.legend.'),
-			hands: family('keyviz.hand.'),
-			fingers: family('keyviz.finger.')
+		const out = { layers: {}, legends: {}, hands: {}, fingers: {} };
+		const families = {
+			layer: out.layers,
+			legend: out.legends,
+			hand: out.hands,
+			finger: out.fingers
 		};
+		// One pass: the catalogue holds every string of the application, and a
+		// board is drawn at each refresh of its page.
+		for (const key in strings) {
+			if (!key.startsWith('keyviz.')) continue;
+			const [, name, ...rest] = key.split('.');
+			if (rest.length > 0 && Object.prototype.hasOwnProperty.call(families, name))
+				families[name][rest.join('.')] = strings[key];
+		}
 		for (const [name, value] of Object.entries(keyviz().DEFAULT_LABELS)) {
 			if (typeof value !== 'string') continue;
 			const snake =
