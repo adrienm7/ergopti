@@ -1350,16 +1350,20 @@ _PrefixTakeUndoOnKeyDown(VK) {
 	return HSE_UndoExpansion(Undo)
 }
 
+; Whether a key relocates the focus under Ctrl without an OnChar.
+; @param VK {Integer} The key going down.
+; @returns {Boolean}
+_PrefixIsFocusChordVK(VK) {
+	return VK == 0x46   ; F — Find box
+		or VK == 0x4C   ; L — browser address/location control
+}
+
 ; Handle the two genuine Ctrl chords proven to relocate focus without OnChar.
 ; AltGr synthesizes Ctrl on a standard layout, so RAlt/SC138 ownership is
 ; resolved by the caller (_PrefixAltGrMasksCtrl) and excludes that path.
 ; @return {Boolean} True when the chord consumed the context-reset decision.
 _PrefixHandleCtrlContextChord(VK, CtrlHeld, AltGrHeld) {
-	static RelocatingVKs := Map(
-		0x46, true,  ; F — Find box
-		0x4C, true   ; L — browser address/location control
-	)
-	if (!CtrlHeld or AltGrHeld or !RelocatingVKs.Has(VK))
+	if (!CtrlHeld or AltGrHeld or !_PrefixIsFocusChordVK(VK))
 		return false
 	; Focus usually moves only after this keydown callback returns. Publish an
 	; unknown token now; the next OnChar binds the new control generation.
@@ -1896,16 +1900,22 @@ _OnPrefixKeyDown(IH, VK, SC) {
 		; keyboard state since the InputHook does not surface modifier flags.
 		; Ctrl+F and Ctrl+L move the focus to another control: they always
 		; publish an unknown focus token.
-		CtrlHeld := KS_IsDown("Control")
-		AltGrHeld := _PrefixAltGrMasksCtrl(KS_IsDown("RAlt"), KS_IsDown("SC138"))
-		if _PrefixHandleCtrlContextChord(VK, CtrlHeld, AltGrHeld)
-			return
-		if KS_IsContextResetKey(VK) || (!_PrefixIsModifierVK(VK) && _PrefixShortcutModifierHeld())
-			_PrefixRevokeIncompleteFragments()
+		; Only those two keys read the modifiers for it.
+		if _PrefixIsFocusChordVK(VK) {
+			CtrlHeld := KS_IsDown("Control")
+			AltGrHeld := _PrefixAltGrMasksCtrl(KS_IsDown("RAlt"), KS_IsDown("SC138"))
+			if _PrefixHandleCtrlContextChord(VK, CtrlHeld, AltGrHeld)
+				return
+		}
 		; An arrow key is an arrow under any modifier: it belongs to
 		; hotstrings.arrow_resets_word, in the ResetVKs branch below.
 		IsArrow := (VK >= 0x25 and VK <= 0x28)
-		if (!IsArrow and !_PrefixIsModifierVK(VK) and _PrefixShortcutModifierHeld()) {
+		; One reading of the modifiers decides the whole key: it takes a dozen
+		; key-state calls, on every character typed.
+		ShortcutHeld := !IsArrow and !_PrefixIsModifierVK(VK) and _PrefixShortcutModifierHeld()
+		if KS_IsContextResetKey(VK) || ShortcutHeld
+			_PrefixRevokeIncompleteFragments()
+		if ShortcutHeld {
 			if (VK == 0x08) {
 				; Ctrl+Backspace deletes the word before the caret, by an amount
 				; this watcher cannot observe: both buffers are wiped whatever the
