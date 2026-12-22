@@ -633,6 +633,7 @@
 			SHORTCUTS_TOGGLE: "shortcuts_toggle",
 			SHORTCUT_CHATGPT_EDITOR: "shortcut_chatgpt_editor",
 			SHORTCUT_RESETS_WORD: "shortcut_resets_word",
+			SHORTCUT_SEQUENCES_OPEN: "shortcut_sequences_open",
 			SHORTCUT_WRAP_ON_TYPE: "shortcut_wrap_on_type",
 			SHOW_APPS: "show_apps",
 			SHOW_ERROR_DIALOG: "show_error_dialog",

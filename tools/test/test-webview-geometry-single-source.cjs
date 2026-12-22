@@ -248,6 +248,7 @@ const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',
 	hotstring_palette: 'hotstrings/ui/hotstring_palette.lua',
+	shortcut_sequences_editor: 'shortcuts/ui/sequences_editor.lua',
 	action_picker: 'shortcuts/ui/action_picker/init.lua',
 	hotstrings_config_window: 'hotstrings/ui/hotstrings_config_window/init.lua',
 	prompt_editor: 'ai/ui/prompt_editor/init.lua',
@@ -398,6 +399,14 @@ const WINDOWS_APPS = {
 		file: 'hotstrings/ui/hotstring_palette.ahk',
 		// The WebViewHost base sizes the window from the manifest entry.
 		checks: () => [/WebViewHost\.TryOpen\(\s*"hotstring_palette"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
+	},
+	shortcut_sequences_editor: {
+		file: 'shortcuts/ui/sequences_editor.ahk',
+		// The WebViewHost base sizes the window from the manifest entry.
+		checks: () => [
+			/WebViewHost\.TryOpen\(\s*"shortcut_sequences_editor"/,
+			/^(?![\s\S]*_Geometry\(\)\s*\{)/
+		]
 	},
 	keep_awake_library: {
 		file: 'shortcuts/engine/keep_awake_library_window.ahk',

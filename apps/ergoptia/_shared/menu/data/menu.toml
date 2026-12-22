@@ -1666,6 +1666,14 @@ id = "keyboard_slots"
 # default there and every general catalogue assignment remains opt-in.
 platforms = ["ahk", "hs", "linux"]
 
+# The double taps and the sequences (ADR 013), edited in their own window
+# (_shared/ui/shortcut_sequences_editor): a trigger is recorded as it is pressed
+# or composed from lists, which no menu row can do.
+[[menu.shortcuts_menu]]
+type = "command"
+id = "shortcut_sequences_open"
+i18n = "menu.shortcuts.sequences.open"
+
 # « Combinaisons de touches »: every combination of two tap-hold keys, in one
 # group with a first-row switch of its own. Its rows are
 # key_combinations_group. Linux owns ordered tap/hold and same-device
