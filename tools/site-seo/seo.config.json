@@ -44,7 +44,7 @@
 		"endpoint": "https://api.indexnow.org/indexnow",
 		"max_urls": 10000
 	},
-	"statistics": { "goatcounter_code": "" },
+	"statistics": { "goatcounter_code": "ergopti" },
 	"share_image": {
 		"directory": "og",
 		"width": 1200,

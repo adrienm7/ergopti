@@ -7,20 +7,21 @@
  * What a visitor sets on the new pages and finds again on the next one: the
  * theme of the footer and the reading settings of the header, whose fields are
  * those a11y_prefs.js knows. Also the anchors of the former one-page site, and
- * the visit counter, driven here with an endpoint of our own because the site
- * has no code yet. site-structure.playwright.cjs runs these.
+ * what the visit counter sends, and when. site-structure.playwright.cjs runs these.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
+const seo = require('#site-seo/seo.config.json');
 const products = require('../../lib/products.cjs');
 
 const LAYOUT_ROUTE = `/${products.name('layout', 'route')}`;
 const FORMER_ANCHOR = 'keyboard_frequences';
 const FORMER_SECTIONS = `${LAYOUT_ROUTE}/presentation`;
-const COUNTER = 'https://counter.invalid/count';
+const SITE = seo.origin;
+const COUNTER = `https://${seo.statistics.goatcounter_code}.goatcounter.com/count`;
 /** Long enough for an idle page to have sent a visit it should not send. */
 const QUIET_MS = 1500;
 
@@ -98,42 +99,55 @@ async function exerciseFormerAnchor(page, address) {
 	await page.locator(`#${FORMER_ANCHOR}`).waitFor({ state: 'attached' });
 }
 
-/** The counter sends one visit, without a cookie, and none for a driven browser. */
-async function exerciseCounter(page, address) {
+/**
+ * On the published site a page view is one request to the counter and to no
+ * other host; a copy of the site, a driven browser and one that asks not to be
+ * tracked send none. The published origin is answered from the served build.
+ */
+async function exerciseCounter(page, origin, basePath) {
+	const context = await page.context().browser().newContext({ serviceWorkers: 'block' });
 	const visits = [];
-	await page.route(`${COUNTER}*`, (route) => {
-		visits.push(new URL(route.request().url()).searchParams);
-		return route.fulfill({ status: 200, body: '' });
+	await context.route('**/*', async (route) => {
+		const url = new URL(route.request().url());
+		if (url.origin === new URL(COUNTER).origin) {
+			visits.push({ visit: url.searchParams, headers: await route.request().allHeaders() });
+			return route.fulfill({ status: 200, body: '' });
+		}
+		if (url.origin === origin) return route.continue();
+		assert.equal(url.origin, SITE, 'No other host is asked');
+		return route.fulfill({
+			response: await route.fetch({ url: origin + url.pathname + url.search })
+		});
 	});
-	const start = () =>
-		page.evaluate(
-			([src, endpoint]) => {
-				const script = document.createElement('script');
-				Object.assign(script, { type: 'module', src });
-				script.dataset.endpoint = endpoint;
-				document.body.append(script);
-			},
-			[address('/js/statistics.js'), COUNTER]
-		);
-	await page.goto(address(LAYOUT_ROUTE), { waitUntil: 'networkidle' });
-	assert.equal(await page.locator('script[data-endpoint]').count(), 0, 'No code, no counter');
-	await page.evaluate(() =>
-		Object.defineProperty(navigator, 'webdriver', { configurable: true, value: true })
-	);
-	await start();
-	await page.waitForTimeout(QUIET_MS);
-	assert.deepEqual(visits, [], 'A driven browser is not a visit');
-
-	await page.goto(address(LAYOUT_ROUTE), { waitUntil: 'networkidle' });
-	await page.evaluate(() =>
-		Object.defineProperty(navigator, 'webdriver', { configurable: true, value: false })
-	);
-	const sent = page.waitForRequest((request) => request.url().startsWith(COUNTER));
-	await start();
-	assert.equal((await (await sent).allHeaders()).cookie, undefined, 'No cookie is sent');
-	assert.deepEqual([...visits[0].keys()], ['p', 't'], 'Only the page is told');
-	assert.equal(visits[0].get('p'), new URL(address(LAYOUT_ROUTE)).pathname);
-	await page.unroute(`${COUNTER}*`);
+	const view = async (address, state) => {
+		const visitor = await context.newPage();
+		await visitor.addInitScript((values) => {
+			for (const [name, value] of Object.entries(values))
+				Object.defineProperty(Navigator.prototype, name, { get: () => value });
+		}, state);
+		await visitor.goto(address, { waitUntil: 'networkidle' });
+		await visitor.waitForTimeout(QUIET_MS);
+		await visitor.close();
+		return visits.splice(0);
+	};
+	try {
+		const reader = { webdriver: false };
+		if (basePath !== '') {
+			assert.deepEqual(await view(`${SITE}${basePath}/`, reader), [], 'The preview counts none');
+			return;
+		}
+		assert.deepEqual(await view(`${origin}/`, reader), [], 'A copy of the site counts none');
+		assert.deepEqual(await view(`${SITE}/`, { webdriver: true }), [], 'A driven browser: none');
+		for (const refusal of [{ globalPrivacyControl: true }, { doNotTrack: '1' }])
+			assert.deepEqual(await view(`${SITE}/`, { ...reader, ...refusal }), [], 'A refusal holds');
+		const [{ visit, headers }, ...more] = await view(SITE + LAYOUT_ROUTE, reader);
+		assert.deepEqual(more, [], 'One page view is one visit');
+		assert.deepEqual([...visit.keys()], ['p', 't', 's'], 'Only the page and the screen are told');
+		assert.equal(visit.get('p'), LAYOUT_ROUTE);
+		assert.equal(headers.cookie, undefined, 'No cookie is sent');
+	} finally {
+		await context.close();
+	}
 }
 
 /** Every preference check, on one page that keeps its storage from step to step. */
@@ -142,7 +156,7 @@ async function exercisePreferences(page, origin, basePath) {
 	await exerciseTheme(page, address);
 	await exerciseReadingSettings(page, address);
 	await exerciseFormerAnchor(page, address);
-	await exerciseCounter(page, address);
+	await exerciseCounter(page, origin, basePath);
 }
 
 module.exports = { exercisePreferences };
