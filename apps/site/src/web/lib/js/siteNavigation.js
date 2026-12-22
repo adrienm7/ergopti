@@ -87,11 +87,6 @@ export const ERGOPTIA_PAGES = Object.freeze([
 		summary: 'Pour qui, ce qu’il ajoute à la disposition Ergopti et comment il se compare.'
 	}),
 	Object.freeze({
-		route: '/ergoptia/hotstrings',
-		label: 'Hotstrings',
-		summary: 'Expansions, corrections et vos propres hotstrings.'
-	}),
-	Object.freeze({
 		route: '/ergoptia/fonctionnalites',
 		label: 'Fonctionnalités',
 		summary: 'Tap-holds, raccourcis, gestes trackpad et métriques de frappe.'
@@ -145,6 +140,7 @@ const APP = ERGOPTIA_PAGES[0].route;
 
 /** The app's former French sub-pages, by the English page that replaced each. */
 const REPLACED_APP_PAGES = Object.freeze({
+	hotstrings: `${APP}/text-expansion`,
 	ia: `${APP}/ai`,
 	configuration: `${APP}/settings`,
 	faq: `${APP}/help`
@@ -158,8 +154,8 @@ const ERGOPTI_PLUS_ANCHORS = Object.freeze({
 	'ep-pourqui': '/ergoptia/presentation',
 	'ep-ergopti': '/ergoptia/presentation',
 	'ep-comparatif': '/ergoptia/presentation',
-	'ep-hotstrings': '/ergoptia/hotstrings',
-	'ep-perso-hotstrings': '/ergoptia/hotstrings',
+	'ep-hotstrings': `${APP}/text-expansion`,
+	'ep-perso-hotstrings': `${APP}/text-expansion`,
 	'ep-ia': `${APP}/ai`,
 	'ep-tapholds': '/ergoptia/fonctionnalites',
 	'ep-raccourcis': '/ergoptia/fonctionnalites',

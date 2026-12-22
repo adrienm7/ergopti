@@ -81,14 +81,8 @@ const UNFOLDED_DISCLOSURES = Object.freeze({
 	// The drawing's table and its legend, which a reader unfolds under the board.
 	'/ergopti/presentation': 'details.keyviz-details, details.keyviz-key-legend',
 	'/ergoptia/ai': 'details.providers',
-	'/ergoptia/text-expansion/french-autocorrection': 'details.part',
-	'/ergoptia/hotstrings': 'details.rep-group'
+	'/ergoptia/text-expansion/french-autocorrection': 'details.part'
 });
-// The pages whose scan alone takes minutes (the text replacements' thousands
-// of unfolded cells, each measured on its pixels): CI scans each of them in
-// its own shard per language and scheme (planShards), so no job outlasts
-// its time limit.
-const SLOW_ROUTES = Object.freeze(['/ergoptia/hotstrings']);
 // A phone, for the reflow checks (WCAG 1.4.10 asks for 320 CSS pixels).
 const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 // The Studio bar's reflow widths: the smallest phone, a common phone, a tablet.
@@ -1021,9 +1015,8 @@ function siteWork(routes, readingOnly, readingModes, locales) {
 
 /**
  * The CI shards of the whole scan (siteWork), so no job outlasts its time
- * limit and none lengthens the run: per language and scheme, every page but
- * the slow ones; per language, the reading checks; the behaviour checks
- * alone; and each slow page (SLOW_ROUTES) in one language and one scheme.
+ * limit and none lengthens the run: per language and scheme, every page;
+ * per language, the reading checks; and the behaviour checks alone.
  * One shard per language used to hold both schemes, the reading checks and
  * the behaviour checks: about 30 minutes for English (run 49261451964:
  * 8.5 per scheme, 7.4 of behaviour checks, 5.6 of reading), the longest job
@@ -1042,10 +1035,7 @@ function planShards() {
 	for (const locale of Object.keys(SCAN_LOCALES)) {
 		for (const scheme of COLOR_SCHEMES)
 			shards['pages-' + locale + '-' + scheme] = {
-				scans: whole.scans.filter(
-					(scan) =>
-						scan.locale === locale && scan.scheme === scheme && !SLOW_ROUTES.includes(scan.route)
-				),
+				scans: whole.scans.filter((scan) => scan.locale === locale && scan.scheme === scheme),
 				exercise: false,
 				reading: []
 			};
@@ -1056,14 +1046,6 @@ function planShards() {
 		};
 	}
 	shards.behaviour = { scans: [], exercise: true, reading: [] };
-	for (const route of SLOW_ROUTES)
-		for (const locale of Object.keys(SCAN_LOCALES))
-			for (const scheme of COLOR_SCHEMES)
-				shards[[path.posix.basename(route), locale, scheme].join('-')] = {
-					scans: [{ locale, route, scheme }],
-					exercise: false,
-					reading: []
-				};
 	return shards;
 }
 
@@ -1570,7 +1552,6 @@ module.exports = {
 	EXERCISE_LOCALE,
 	BASELINE_FILES,
 	UNFOLDED_DISCLOSURES,
-	SLOW_ROUTES,
 	NAVIGATION_REGIONS,
 	navigationFindings,
 	rowKey,

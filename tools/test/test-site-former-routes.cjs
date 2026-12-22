@@ -41,7 +41,7 @@ const APP = `/${products.name('app', 'route')}`;
 const OLD_APP = '/ergopti-plus';
 const APP_SUB_PAGES = ['presentation', 'hotstrings', 'fonctionnalites', 'installation'];
 // The app pages an English page of the new site replaced, under both names of the section.
-const REPLACED = { ia: 'ai', configuration: 'settings', faq: 'help' };
+const REPLACED = { hotstrings: 'text-expansion', ia: 'ai', configuration: 'settings', faq: 'help' };
 const FORMER = Object.freeze({
 	[OLD_APP]: APP,
 	...Object.fromEntries(APP_SUB_PAGES.map((sub) => [`${OLD_APP}/${sub}`, `${APP}/${sub}`])),

@@ -23,7 +23,7 @@ import { resolve } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
 import { aiModelCount } from '#lib/server/ai-catalogue.server.js';
 import { readJson, readLocale, repoPaths } from '#lib/server/driver-files.server.js';
-import { HOTSTRINGS_ROOT, loadTextReplacements } from '#lib/server/hotstring-catalogue.server.js';
+import { HOTSTRINGS_ROOT } from '#lib/server/hotstring-catalogue.server.js';
 
 // Repo-rooted paths (process.cwd() is the repo root at build time).
 const SHARED_ROOT = resolve(process.cwd(), 'apps/ergoptia/_shared');
@@ -341,14 +341,12 @@ export function overviewData() {
 	};
 }
 
-/** Hotstrings sub-page: the catalogue categories, the ★ replacements and the editor frames. */
+/** The catalogue's categories and their total, for the promotional film. */
 export function hotstringsData() {
 	const hotstrings = loadHotstringCategories();
 	return {
 		hotstringCategories: hotstrings.categories,
-		hotstringTotal: hotstrings.total,
-		textReplacements: loadTextReplacements(),
-		...frames()
+		hotstringTotal: hotstrings.total
 	};
 }
 

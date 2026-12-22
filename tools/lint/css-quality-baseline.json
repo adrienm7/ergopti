@@ -1,14 +1,14 @@
 {
 	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 90,
-		"total": 10662,
-		"colour": 1330,
+		"files": 83,
+		"total": 10292,
+		"colour": 1297,
 		"id_selector": 455,
-		"px": 4643,
-		"specificity": 377,
-		"unlayered": 3731,
-		"important": 126
+		"px": 4433,
+		"specificity": 375,
+		"unlayered": 3607,
+		"important": 125
 	},
 	"files": {
 		"apps/ergoptia/_shared/ui/action_picker/style.css": {
@@ -361,39 +361,16 @@
 			"px": 18,
 			"unlayered": 15
 		},
-		"apps/site/src/web/routes/ergoptia/Hero.svelte": {
-			"colour": 14,
-			"px": 79,
-			"unlayered": 39
-		},
-		"apps/site/src/web/routes/ergoptia/Hotstrings.svelte": {
-			"colour": 10,
-			"px": 57,
-			"unlayered": 37
-		},
 		"apps/site/src/web/routes/ergoptia/KeyboardPower.svelte": {
 			"colour": 12,
 			"px": 48,
 			"specificity": 1,
 			"unlayered": 39
 		},
-		"apps/site/src/web/routes/ergoptia/KpiStrip.svelte": {
-			"colour": 3,
-			"px": 9,
-			"specificity": 1,
-			"unlayered": 7
-		},
 		"apps/site/src/web/routes/ergoptia/LangToggle.svelte": {
 			"colour": 1,
 			"px": 11,
 			"unlayered": 6
-		},
-		"apps/site/src/web/routes/ergoptia/LiveSession.svelte": {
-			"colour": 2,
-			"important": 1,
-			"px": 21,
-			"specificity": 1,
-			"unlayered": 8
 		},
 		"apps/site/src/web/routes/ergoptia/LiveWpm.svelte": {
 			"colour": 10,
@@ -409,11 +386,6 @@
 			"specificity": 5,
 			"unlayered": 51
 		},
-		"apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte": {
-			"colour": 2,
-			"px": 19,
-			"unlayered": 13
-		},
 		"apps/site/src/web/routes/ergoptia/Personas.svelte": {
 			"colour": 2,
 			"px": 6,
@@ -425,11 +397,6 @@
 			"px": 58,
 			"specificity": 2,
 			"unlayered": 64
-		},
-		"apps/site/src/web/routes/ergoptia/Promises.svelte": {
-			"colour": 2,
-			"px": 6,
-			"unlayered": 5
 		},
 		"apps/site/src/web/routes/ergoptia/PromoFilm.svelte": {
 			"colour": 1,
@@ -445,10 +412,6 @@
 			"colour": 2,
 			"px": 12,
 			"unlayered": 5
-		},
-		"apps/site/src/web/routes/ergoptia/TextReplacements.svelte": {
-			"px": 19,
-			"unlayered": 15
 		},
 		"apps/site/src/web/routes/ergoptia/Trackpad.svelte": {
 			"colour": 4,

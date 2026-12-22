@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2524,
-		"total": 14794,
-		"app": 14147,
+		"files": 2516,
+		"total": 14705,
+		"app": 14058,
 		"reverse_dns": 226,
 		"lab": 421
 	},
@@ -3640,7 +3640,7 @@
 			"app": 5
 		},
 		"apps/site/src/web/lib/js/siteNavigation.js": {
-			"app": 36,
+			"app": 33,
 			"lab": 7
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
@@ -3783,23 +3783,11 @@
 		"apps/site/src/web/routes/ergoptia/ErgoptiExclusives.svelte": {
 			"app": 5
 		},
-		"apps/site/src/web/routes/ergoptia/Hero.svelte": {
-			"app": 7
-		},
-		"apps/site/src/web/routes/ergoptia/Hotstrings.svelte": {
-			"app": 2
-		},
 		"apps/site/src/web/routes/ergoptia/KeyboardPower.svelte": {
 			"app": 2
 		},
-		"apps/site/src/web/routes/ergoptia/KpiStrip.svelte": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/LangToggle.svelte": {
 			"app": 1
-		},
-		"apps/site/src/web/routes/ergoptia/LiveSession.svelte": {
-			"app": 2
 		},
 		"apps/site/src/web/routes/ergoptia/LiveWpm.svelte": {
 			"app": 2
@@ -3807,26 +3795,17 @@
 		"apps/site/src/web/routes/ergoptia/MetricsSection.svelte": {
 			"app": 4
 		},
-		"apps/site/src/web/routes/ergoptia/PersonalHotstrings.svelte": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/Personas.svelte": {
 			"app": 2
 		},
 		"apps/site/src/web/routes/ergoptia/Platforms.svelte": {
 			"app": 7
 		},
-		"apps/site/src/web/routes/ergoptia/Promises.svelte": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/Steps.svelte": {
 			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/StickyCta.svelte": {
 			"app": 3
-		},
-		"apps/site/src/web/routes/ergoptia/TextReplacements.svelte": {
-			"app": 1
 		},
 		"apps/site/src/web/routes/ergoptia/Trackpad.svelte": {
 			"app": 2
@@ -3855,11 +3834,8 @@
 		"apps/site/src/web/routes/ergoptia/fonctionnalites/+page.svelte": {
 			"app": 4
 		},
-		"apps/site/src/web/routes/ergoptia/hotstrings/+page.server.js": {
-			"app": 1
-		},
 		"apps/site/src/web/routes/ergoptia/hotstrings/+page.svelte": {
-			"app": 4
+			"app": 2
 		},
 		"apps/site/src/web/routes/ergoptia/i18n.svelte.js": {
 			"app": 3
@@ -4615,7 +4591,7 @@
 			"app": 5
 		},
 		"tools/ci/site-artifact.cjs": {
-			"app": 7
+			"app": 6
 		},
 		"tools/ci/windows-exe-av-sites.json": {
 			"app": 2
@@ -5399,7 +5375,7 @@
 			"app": 1
 		},
 		"tools/test/browser/site-accessibility.playwright.cjs": {
-			"app": 8,
+			"app": 6,
 			"lab": 2
 		},
 		"tools/test/browser/site-artifact-smoke.playwright.cjs": {
@@ -5789,7 +5765,7 @@
 			"app": 1
 		},
 		"tools/test/screen-reader/baseline.json": {
-			"app": 71,
+			"app": 68,
 			"lab": 4
 		},
 		"tools/test/screen-reader/phrases.cjs": {
@@ -5805,7 +5781,7 @@
 			"app": 1
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"app": 180,
+			"app": 125,
 			"lab": 1
 		},
 		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
@@ -6489,7 +6465,7 @@
 			"app": 5
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
-			"app": 22
+			"app": 20
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"app": 3
@@ -7303,7 +7279,7 @@
 			"app": 5
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
-			"app": 12
+			"app": 7
 		},
 		"tools/test/test-site-former-routes.cjs": {
 			"app": 9,

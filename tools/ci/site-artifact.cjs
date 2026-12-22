@@ -50,7 +50,6 @@ const SITE_ROUTES = Object.freeze([
 	'/ergopti/informations',
 	'/ergoptia',
 	'/ergoptia/presentation',
-	'/ergoptia/hotstrings',
 	'/ergoptia/fonctionnalites',
 	'/ergoptia/installation',
 	...APP_PAGES,

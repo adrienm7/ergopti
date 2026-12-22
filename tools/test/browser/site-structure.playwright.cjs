@@ -53,7 +53,7 @@ const STUDIO_TABS = Object.freeze([
 // Where the layout version selector must and must not be.
 const VERSION_SELECTOR = Object.freeze({
 	present: ['/ergopti/presentation', '/ergopti/benchmarks'],
-	absent: ['/', '/ergopti', '/ergoptia', '/ergoptia/hotstrings', '/lab']
+	absent: ['/', '/ergopti', '/ergoptia', '/lab']
 });
 // The floating button that shows the Ergopti layout belongs to the layout
 // pages only (maintainer, 2026-11-14).
@@ -77,7 +77,6 @@ const REFERENCE_KEYBOARD = Object.freeze({
 // for another one's demos, frames and images.
 const ERGOPTI_PLUS_SECTIONS = Object.freeze({
 	'/ergoptia/presentation': ['ep-pourqui', 'ep-ergopti', 'ep-comparatif'],
-	'/ergoptia/hotstrings': ['ep-hotstrings', 'ep-remplacements', 'ep-perso-hotstrings'],
 	'/ergoptia/fonctionnalites': ['ep-tapholds', 'ep-raccourcis', 'ep-trackpad', 'ep-metriques'],
 	'/ergoptia/installation': ['ep-demarrer', 'ep-telecharger']
 });
@@ -107,7 +106,9 @@ const REDIRECTS = Object.freeze([
 	['/ergopti-plus', '/ergoptia'],
 	['/ergopti-plus/', '/ergoptia'],
 	['/ergopti-plus/presentation', '/ergoptia/presentation'],
-	['/ergopti-plus/hotstrings', '/ergoptia/hotstrings'],
+	['/ergopti-plus/hotstrings', '/ergoptia/text-expansion'],
+	['/ergoptia/hotstrings', '/ergoptia/text-expansion'],
+	['/ergopti-plus#ep-hotstrings', '/ergoptia/text-expansion#ep-hotstrings'],
 	['/ergopti-plus/ia', '/ergoptia/ai'],
 	['/ergoptia/ia', '/ergoptia/ai'],
 	['/ergopti-plus/fonctionnalites', '/ergoptia/fonctionnalites'],
@@ -121,11 +122,6 @@ const REDIRECTS = Object.freeze([
 	['/ergopti-plus#ep-faq', '/ergoptia/help#ep-faq'],
 	['/ergopti-plus#ep-demo', '/ergoptia#ep-demo']
 ]);
-// The hotstring catalogue the drivers load, which the Hotstrings page lists.
-const HOTSTRINGS_CATALOGUE = path.resolve(
-	__dirname,
-	'../../../apps/ergoptia/_shared/hotstrings/data/catalogue'
-);
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 
@@ -297,7 +293,7 @@ async function exerciseSections(page, origin, basePath) {
 		await expectLiveContents(page, route);
 		assert.equal(await page.locator('nav.subnav a[aria-current="page"]').count(), 1);
 	}
-	await expectSingleFrameLoads(page, origin, basePath, '/ergoptia/hotstrings');
+	await expectSingleFrameLoads(page, origin, basePath, '/ergoptia/fonctionnalites');
 	// The Ergoptia version (the release the page resolved) shows on its pages.
 	await page.locator('.ep-version', { hasText: /^Ergoptia v\d/ }).waitFor();
 
@@ -817,110 +813,6 @@ async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
 	await page.locator('#keyboard-layer-presentation').selectOption('Visuel');
 }
 
-/**
- * The ★ replacements of the magic key catalogue, read here straight from the
- * TOML files the drivers load: the language-neutral file then each language
- * pack _index.toml declares for it, every section table in sections_order.
- * @returns {Array<{section: string, title: {fr: string, en: string}, rows: string[][]}>}
- */
-function catalogueReplacements() {
-	const { parse } = require('smol-toml');
-	const read = (file) => parse(fs.readFileSync(path.join(HOTSTRINGS_CATALOGUE, file), 'utf8'));
-	const index = read('_index.toml');
-	const files = ['magickey.toml'];
-	for (const pack of index.languages.order)
-		if (index.languages[pack].categories_order.includes('magickey'))
-			files.push(pack + '/magickey.toml');
-	return files.flatMap((file) => {
-		const doc = read(file);
-		const tables = Object.keys(doc).filter((key) => key !== '_meta');
-		const ordered = doc._meta.sections_order.filter((name) => tables.includes(name));
-		assert.deepEqual([...ordered].sort(), [...tables].sort(), file + ': every table is ordered');
-		return ordered.map((section) => ({
-			section,
-			title: doc._meta.sections[section],
-			rows: doc[section].flatMap((table) =>
-				Object.entries(table).map(([trigger, entry]) => [trigger, entry.output])
-			)
-		}));
-	});
-}
-
-/**
- * The Hotstrings page lists every section and every entry of the magic key
- * catalogue (maintainer, 2026-11-22), each section a disclosure that opens
- * from the keyboard, and its search narrows the list to the matches.
- */
-async function exerciseTextReplacements(page, origin, basePath) {
-	const expected = catalogueReplacements();
-	assert.ok(expected.length > 0 && expected.every((group) => group.rows.length > 0));
-	await visit(page, origin, basePath, '/ergoptia/hotstrings');
-	const region = page.locator('#ep-remplacements');
-	const read = () =>
-		region.locator('details.rep-group').evaluateAll((groups) =>
-			groups.map((group) => ({
-				section: group.dataset.section,
-				hidden: group.hidden,
-				label: group.querySelector('summary .rep-label').textContent,
-				rows: [...group.querySelectorAll('tbody tr')].map((row) =>
-					[...row.cells].map((cell) => cell.textContent)
-				)
-			}))
-		);
-	const lang = await page.evaluate(() => document.documentElement.lang);
-	assert.deepEqual(
-		await read(),
-		expected.map((group) => ({
-			section: group.section,
-			hidden: false,
-			label: group.title[lang],
-			rows: group.rows
-		})),
-		'Every ★ replacement of the catalogue is listed, section by section'
-	);
-	const headers = await region
-		.locator('table.rep-table')
-		.first()
-		.evaluate((table) => ({
-			caption: table.caption?.textContent ?? '',
-			scopes: [...table.tHead.rows[0].cells].map((cell) => cell.tagName + ':' + cell.scope)
-		}));
-	assert.equal(headers.caption, expected[0].title[lang], 'Each table is captioned');
-	assert.deepEqual(headers.scopes, ['TH:col', 'TH:col'], 'Each table has column headers');
-
-	// The disclosure opens from the keyboard.
-	const first = region.locator('details.rep-group').first();
-	await first.locator('summary').focus();
-	await page.keyboard.press('Enter');
-	assert.equal(await first.evaluate((group) => group.open), true, 'Enter opens a section');
-
-	// A search keeps only the matching rows and unfolds their sections.
-	const [trigger, output] = expected.at(-1).rows[0];
-	await region.getByRole('searchbox').fill(trigger);
-	const found = (await read()).filter((group) => !group.hidden);
-	assert.ok(found.length > 0, 'The search finds the entry');
-	for (const group of found)
-		for (const row of group.rows)
-			assert.ok((row[0] + '\n' + row[1]).toLowerCase().includes(trigger.toLowerCase()));
-	assert.ok(
-		found.some((group) => group.rows.some((row) => row[0] === trigger && row[1] === output)),
-		'The searched entry is listed'
-	);
-	assert.ok(
-		await region
-			.locator(`details.rep-group[data-section="${expected.at(-1).section}"]`)
-			.evaluate((group) => group.open),
-		'The matching section unfolds'
-	);
-	// The live output says how many remain (a short count, so no thousands separator).
-	const remaining = found.reduce((sum, group) => sum + group.rows.length, 0);
-	assert.ok(remaining < 1000);
-	assert.match(
-		await region.locator('output').textContent(),
-		new RegExp('^\\s*' + remaining + '\\D')
-	);
-}
-
 /** The whole structure check, in one browser page. */
 /**
  * The presentation page's film, in its two states. A release of the page's
@@ -1054,7 +946,6 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseSections(page, origin, basePath);
 	await exercisePromoFilm(page, origin, basePath);
-	await exerciseTextReplacements(page, origin, basePath);
 	await exerciseDeadKeyLegends(page, origin, basePath);
 	await exerciseGeneratedKeyboard(page, origin, basePath);
 	await exerciseOtherLayoutKeyboard(page, origin, basePath);

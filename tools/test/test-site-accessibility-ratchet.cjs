@@ -401,30 +401,6 @@ function checkNoButtonInLink() {
 }
 
 /**
- * The Ergopti+ hero demo cycles on its own for longer than five seconds, so
- * it offers a pause (WCAG 2.2.2): the button exists, stops the cycle and
- * starts it again, and the page translates its words.
- */
-function checkHeroPause() {
-	const hero = fs.readFileSync(
-		path.join(ROOT, 'apps/site/src/web/routes/ergoptia/Hero.svelte'),
-		'utf8'
-	);
-	assert.match(
-		hero,
-		/class="demo-pause"[^>]*onclick=\{togglePause\}/,
-		'The hero has a pause button'
-	);
-	assert.match(hero, /if \(!cycles \|\| paused\) \{/, 'A pause stops the cycle');
-	const english = fs.readFileSync(
-		path.join(ROOT, 'apps/site/src/web/routes/ergoptia/locales/en.js'),
-		'utf8'
-	);
-	for (const words of ['Mettre la démo en pause', 'Relancer la démo'])
-		assert.ok(english.includes(`'${words}'`), 'English for ' + words);
-}
-
-/**
  * The reading ratchet (site-reading.cjs): its rows are counted per page,
  * reading mode, frame and check, the Studio frames are measured like the
  * page but for the site header, its baseline only names audited pages, known
@@ -752,8 +728,7 @@ function checkUnfoldedDisclosures() {
 		[`${APP}/text-expansion/french-autocorrection`]: repoPaths.rel(
 			'site.routes',
 			`(site)${APP}/text-expansion/[family]/+page.svelte`
-		),
-		'/ergoptia/hotstrings': 'apps/site/src/web/routes/ergoptia/TextReplacements.svelte'
+		)
 	};
 	assert.deepEqual(
 		Object.keys(scan.UNFOLDED_DISCLOSURES).sort(),
@@ -782,8 +757,7 @@ function checkUnfoldedDisclosures() {
 
 /**
  * The CI shards (planShards): together they hold the whole scan exactly once,
- * each slow page alone per language and scheme, and the judge requires every
- * shard's file, refuses a foreign or changed one, and settles the hidden
+ * and the judge requires every shard's file, refuses a foreign or changed one, and settles the hidden
  * elements of one shard by what another rendered, as one whole scan does.
  */
 function checkShards() {
@@ -799,12 +773,6 @@ function checkShards() {
 		whole.scans.length,
 		scan.AUDITED_ROUTES.length * scan.COLOR_SCHEMES.length * Object.keys(scan.SCAN_LOCALES).length
 	);
-	for (const route of scan.SLOW_ROUTES) {
-		assert.ok(scan.AUDITED_ROUTES.includes(route), 'Slow route not audited: ' + route);
-		for (const shard of Object.values(shards))
-			if (shard.scans.some((item) => item.route === route))
-				assert.equal(shard.scans.length, 1, 'A slow page is scanned alone: ' + route);
-	}
 	// No shard is the run's longest job again: the page scans, the reading
 	// checks and the behaviour checks of one language each have their own
 	// shards, and a page scan shard holds one language in one scheme.
@@ -941,7 +909,6 @@ checkStatementTarget();
 checkRouteCoverage();
 checkPreferences();
 checkNoButtonInLink();
-checkHeroPause();
 checkReadingRatchet();
 checkNoJustifiedText();
 checkHeaderOffset();

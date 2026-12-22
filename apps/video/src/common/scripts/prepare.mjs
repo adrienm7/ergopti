@@ -130,12 +130,15 @@ function isLink(path) {
 async function loadSiteFacts() {
 	const loaders = join(repoFolder('site.routes'), 'ergoptia', 'site-data.server.js');
 	const models = join(repoFolder('site.lib'), 'server', 'ai-catalogue.server.js');
+	const catalogue = join(repoFolder('site.lib'), 'server', 'hotstring-catalogue.server.js');
 	const previous = process.cwd();
 	process.chdir(REPO_ROOT);
 	try {
 		const data = await import(pathToFileURL(loaders).href);
 		const ai = await import(pathToFileURL(models).href);
+		const { hotstringFamilies } = await import(pathToFileURL(catalogue).href);
 		return {
+			families: hotstringFamilies(),
 			...data.overviewData(),
 			...data.hotstringsData(),
 			...ai.aiData(),
@@ -432,12 +435,14 @@ const wrapSymbols = {
 	groups: wrapCatalogue.groups.map((g) => ({ label: t(g.i18n), pairs: g.pairs }))
 };
 // ======= Best-of abbreviations (the site's showcase list) =======
-// The ★ replacements the sales page's hotstrings section shows (its
-// textReplacements). Outputs come from the driver files; an entry the driver
+// The ★ replacements the site lists, family by family. Outputs come from the driver files; an entry the driver
 // no longer ships is left out and reported, since the list belongs to the site.
 const bestOfTriggers = [
 	...new Set(
-		site.textReplacements.flatMap((section) => section.entries.map(([trigger]) => trigger))
+		site.families
+			.filter(({ category }) => category === 'magickey')
+			.flatMap(({ sections }) => sections)
+			.flatMap(({ entries }) => entries.map(([trigger]) => trigger))
 	)
 ];
 const bestOfMissing = bestOfTriggers.filter((trigger) => !index.has(trigger));

@@ -590,7 +590,6 @@ function table(results) {
 }
 
 module.exports = {
-	LiveSession,
 	sleep,
 	processesMatching,
 	runningAutoHotkeyScripts,

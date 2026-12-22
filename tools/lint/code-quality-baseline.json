@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4223,
-		"total": 18733,
+		"files": 4222,
+		"total": 18731,
 		"complex_function": 3195,
 		"long_function": 5076,
-		"dead_export": 920,
+		"dead_export": 919,
 		"duplicate_block": 3450,
-		"long_file": 5839,
+		"long_file": 5838,
 		"import_cycle": 253
 	},
 	"files": {
@@ -12119,9 +12119,6 @@
 		"apps/site/src/web/routes/ergoptia/locales/en.js": {
 			"long_file": 3
 		},
-		"apps/site/src/web/routes/ergoptia/state.svelte.js": {
-			"dead_export": 1
-		},
 		"apps/video/src/common/lib/data.ts": {
 			"dead_export": 3
 		},
@@ -14189,7 +14186,7 @@
 		"tools/test/browser/site-structure.playwright.cjs": {
 			"dead_export": 8,
 			"duplicate_block": 1,
-			"long_file": 8,
+			"long_file": 7,
 			"long_function": 1
 		},
 		"tools/test/browser/studio-controls.cjs": {
