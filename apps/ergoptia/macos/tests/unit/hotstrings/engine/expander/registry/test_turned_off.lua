@@ -1,4 +1,4 @@
---- apps/ergoptia/macos/tests/unit/hotstrings/engine/expander/registry/test_turned_off.lua
+--- tests/unit/hotstrings/engine/expander/registry/test_turned_off.lua
 
 --- ==============================================================================
 --- MODULE: Turned-Off Personal Entries at Load (macOS)
