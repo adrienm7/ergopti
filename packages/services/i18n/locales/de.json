@@ -4488,8 +4488,6 @@
 	"onboarding.typography.question": "Typografie beim Tippen korrigieren?",
 	"onboarding.typography.typed": "Getippter Text",
 	"onboarding.typography.shown": "Ergebnis",
-	"onboarding.typography.rules_fr": "Französische Regeln",
-	"onboarding.typography.rules_en": "Englische Regeln",
 	"onboarding.typography.hotstrings_off": "Hotstrings sind in einem früheren Schritt ausgeschaltet: Die Typografie wird erst korrigiert, wenn Hotstrings eingeschaltet sind.",
 	"onboarding.warning_label": "Hinweis",
 	"onboarding.welcome.heading": "Sprache",

@@ -4488,8 +4488,6 @@
 	"onboarding.typography.question": "¿Corregir la tipografía al escribir?",
 	"onboarding.typography.typed": "Texto escrito",
 	"onboarding.typography.shown": "Resultado",
-	"onboarding.typography.rules_fr": "Reglas francesas",
-	"onboarding.typography.rules_en": "Reglas inglesas",
 	"onboarding.typography.hotstrings_off": "Los hotstrings están desactivados en un paso anterior: la tipografía solo se corregirá cuando se activen.",
 	"onboarding.warning_label": "Atención",
 	"onboarding.welcome.heading": "Idioma",

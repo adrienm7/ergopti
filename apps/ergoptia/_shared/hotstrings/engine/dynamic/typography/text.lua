@@ -137,16 +137,34 @@ function M.is_truncated(self, count)
 	return count >= self.rules.data.context_chars
 end
 
+--- What a quote can follow, once the quotes of the language stand on their own
+--- side: “ opens in English and closes in German. A mark that does both closes.
+--- @param rules table The compiled data.
+--- @param profile table The language.
+--- @return table before_opening, table before_closing Sets of characters.
+function M.quote_sides(rules, profile)
+	local opening, closing = {}, {}
+	for char in pairs(rules.before_opening) do opening[char] = true end
+	for char in pairs(rules.before_closing) do closing[char] = true end
+	for char in (profile.quote_open .. profile.inner_open):gmatch(CODEPOINT) do
+		opening[char], closing[char] = true, nil
+	end
+	for char in (profile.quote_close .. profile.inner_close):gmatch(CODEPOINT) do
+		opening[char], closing[char] = nil, true
+	end
+	return opening, closing
+end
+
 --- Whether a quotation or a leading apostrophe can start after `prev`.
 function M.opens_word(self, prev, start_known)
 	if prev == nil then return start_known end
 	return prev == " " or prev == "\t" or M.LINE_BREAKS[prev] == true or self.rules.no_break[prev] == true
-		or self.rules.before_opening[prev] == true
+		or self.before_opening[prev] == true
 end
 
 --- Whether a quote right after `prev` closes; left alone there, it is an inch mark.
 function M.closes_after(self, prev)
-	return M.is_letter(self, prev) or M.is_digit(prev) or (prev ~= nil and self.rules.before_closing[prev] == true)
+	return M.is_letter(self, prev) or M.is_digit(prev) or (prev ~= nil and self.before_closing[prev] == true)
 end
 
 return M

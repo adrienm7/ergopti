@@ -4488,8 +4488,6 @@
 	"onboarding.typography.question": "לתקן את הטיפוגרפיה בזמן ההקלדה?",
 	"onboarding.typography.typed": "הטקסט שהוקלד",
 	"onboarding.typography.shown": "תוצאה",
-	"onboarding.typography.rules_fr": "כללים צרפתיים",
-	"onboarding.typography.rules_en": "כללים אנגליים",
 	"onboarding.typography.hotstrings_off": "ה־hotstrings כבויים בשלב קודם: הטיפוגרפיה תתוקן רק לאחר הפעלתם.",
 	"onboarding.warning_label": "אזהרה",
 	"onboarding.welcome.heading": "שפה",

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The optional parts of a first-run wizard page that ask one question of a
  * scope: naming that scope, and two parts of its control that the onboarding
- * catalogue codegen declares from the manifest: starting from the wizard's
+ * catalogue codegen declares from the manifest: offering every interface
  * language, and showing what each choice makes of a typed text. The page draws
  * both (_shared/ui/onboarding/control_example.js).
  * ==============================================================================
@@ -17,18 +17,26 @@
 const fs = require('node:fs');
 const { shared } = require('./paths.cjs');
 
+/** Decodes a JSON file of the shared tree. */
+const readShared = (file) => JSON.parse(fs.readFileSync(shared(...file.split('/')), 'utf8'));
+
 /**
- * Lets a control start from the wizard's language: from the choice of that
- * language, or from the declared fallback when the language has none.
- * @param {object} control Control descriptor.
- * @param {object} declared Its declaration.
+ * The choices of a language setting that follows the wizard's language: each
+ * interface language under its own name, in the order of the menus.
+ * @param {object} feature The manifest feature.
  * @param {string} where Error context.
+ * @returns {object[]} Choices with the paths they write.
  */
-function addLocaleStart(control, declared, where) {
-	if (declared.locale_fallback === undefined) return;
-	if (!control.choices.some((choice) => choice.value === declared.locale_fallback))
-		throw new Error(`${where} locale_fallback is none of its choices`);
-	control.locale_fallback = declared.locale_fallback;
+function languageChoices(feature, where) {
+	const { locales } = readShared('core/i18n/data/locale_names.json');
+	const { order } = readShared('core/i18n/data/locale_order.json');
+	if (JSON.stringify(feature.enum_values) !== JSON.stringify(order))
+		throw new Error(`${where} must offer every interface language, in the order of the menus`);
+	return order.map((value) => ({
+		value,
+		name: locales[value].name,
+		writes: { [feature.path]: value }
+	}));
 }
 
 /**
@@ -46,7 +54,7 @@ function addExamples(control, declared, labels, where) {
 		typed_key: labels.requireKey(typed_key, where),
 		shown_key: labels.requireKey(shown_key, where)
 	};
-	const { languages } = JSON.parse(fs.readFileSync(shared(...data.split('/')), 'utf8'));
+	const { languages } = readShared(data);
 	for (const choice of control.choices) {
 		const example = languages[choice.value] && languages[choice.value].example;
 		if (!example || typeof example.typed !== 'string' || typeof example.shown !== 'string')
@@ -66,4 +74,4 @@ function scopeOfPage(id, page) {
 	return page.scope === undefined ? id : page.scope;
 }
 
-module.exports = { addExamples, addLocaleStart, scopeOfPage };
+module.exports = { addExamples, languageChoices, scopeOfPage };

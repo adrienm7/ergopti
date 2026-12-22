@@ -4488,8 +4488,6 @@
 	"onboarding.typography.question": "Yazarken tipografi düzeltilsin mi?",
 	"onboarding.typography.typed": "Yazılan metin",
 	"onboarding.typography.shown": "Sonuç",
-	"onboarding.typography.rules_fr": "Fransızca kuralları",
-	"onboarding.typography.rules_en": "İngilizce kuralları",
 	"onboarding.typography.hotstrings_off": "Hotstrings önceki bir adımda kapatıldı: tipografi ancak hotstrings açıldığında düzeltilir.",
 	"onboarding.warning_label": "Uyarı",
 	"onboarding.welcome.heading": "Dil",

@@ -17,6 +17,7 @@
  */
 
 import { isCode } from './typography_code.js';
+import { quoteSides } from './typography_text.js';
 import { dispatch, settle, type TypographyRule } from './typography_rules.js';
 import type {
 	TypographyData,
@@ -56,6 +57,7 @@ export class TypographyEngine {
 			data,
 			settings,
 			profile,
+			...quoteSides(data, profile),
 			provisional: null,
 			spacedQuote: false,
 			quoteOpen: false,
@@ -153,8 +155,10 @@ export class TypographyEngine {
 
 	/** Remembers whether a quotation is open, for a text longer than the context. */
 	private noteQuote(insert: string): void {
-		const { quote_open, quote_close, quote_space } = this.state.profile;
-		const opens = insert === quote_open + quote_space;
+		const { quote_close, quote_space } = this.state.profile;
+		// The two marks may be the same one: only an opening one awaits what follows.
+		const { provisional } = this.state;
+		const opens = provisional?.kind === 'quote' && provisional.detail === '';
 		if (!opens && insert !== quote_space + quote_close) return;
 		this.state.quoteOpen = this.state.quoteOpenOnLine = opens;
 		this.state.spacedQuote = false;

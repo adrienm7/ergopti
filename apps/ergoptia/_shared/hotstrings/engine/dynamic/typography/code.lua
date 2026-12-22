@@ -28,6 +28,9 @@ function M.open_quotes(self, chars, count)
 			outer_on_line, inner, straight, straight_on_line = false, 0, false, false
 		elseif char == profile.quote_open or char == profile.quote_close then
 			outer = char == profile.quote_open
+			if outer and profile.quote_open == profile.quote_close then
+				outer = Text.opens_word(self, chars[index - 1], true)
+			end
 			outer_on_line = outer
 		elseif char == profile.inner_open then
 			inner = inner + 1

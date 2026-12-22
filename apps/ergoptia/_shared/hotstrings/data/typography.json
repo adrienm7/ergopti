@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"description": "Typography while typing (design page typography.md): every character, marker and list the rules read. Each string of characters is a set of single characters. `letters` holds inclusive code point ranges. `languages`: the quotes with the space inside them, the inner quotes (empty: the outer ones again), the no-break space each sign takes before it (absent: none) and what a leading apostrophe before a letter becomes (empty: unchanged). `code`: what marks a word, a line or a string literal as code. `excluded` adds to _shared/dictionary/data/excluded_apps.json, with the same identities. Replayed by typography_vectors.json. `example`: what the first-run wizard shows of each language, typed and shown.",
+	"description": "Typography while typing (design page typography.md): every character, marker and list the rules read. Each string of characters is a set of single characters. `letters` holds inclusive code point ranges. `before_opening` and `before_closing`: what a quote can follow; the engines move the quotes of the language to their own side. `languages`, one per interface language: the quotes with the space inside them, the inner quotes (empty: the outer ones again, single quotes having their own key), the no-break space each sign takes before it (absent: none), what a leading apostrophe before a letter becomes (empty: unchanged), the dash, `glued_quotes` (no space separates a quotation from the text before it), `quote_in_word` (the mark also stands inside a word, as in Hebrew acronyms) and the `example` the first-run wizard shows, typed and shown. The quotes come from Unicode CLDR 49; the design page names the exceptions. `code`: what marks a word, a line or a string literal as code. `excluded` adds to _shared/dictionary/data/excluded_apps.json, with the same identities. Replayed by typography_vectors.json.",
 	"category": "autocorrection",
 	"section": "typography",
 	"context_chars": 256,
@@ -10,16 +10,18 @@
 		[192, 214],
 		[216, 246],
 		[248, 591],
-		[880, 8191]
+		[880, 8191],
+		[12353, 12543],
+		[13312, 40959],
+		[44032, 55203]
 	],
 	"apostrophe": "’",
 	"ellipsis": "…",
-	"dash": "—",
 	"no_break": "  ",
 	"signs": "?!:;",
-	"before_opening": "(«“‘’—–",
-	"before_closing": ".,?!…)]»”’%€$°*",
-	"sentence_ends": ".?!…",
+	"before_opening": "(«“‘’—–¿¡（「『",
+	"before_closing": ".,?!…)]»”’%€$°*。，、！？）」』",
+	"sentence_ends": ".?!…؟。！？।",
 	"before_spaced_sign": ".)]»”’…%€$°*+\"'",
 	"before_glued_sign": ")»”’…%€$°",
 	"after_sign": {
@@ -29,6 +31,70 @@
 		";": ""
 	},
 	"languages": {
+		"da": {
+			"quote_open": "“",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "–",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "Hun sagde \"ja\"... Og gik.",
+				"shown": "Hun sagde “ja”… Og gik."
+			}
+		},
+		"de": {
+			"quote_open": "„",
+			"quote_close": "“",
+			"quote_space": "",
+			"inner_open": "‚",
+			"inner_close": "‘",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "–",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "Wie geht's? \"Gut\"... Oder?",
+				"shown": "Wie geht’s? „Gut“… Oder?"
+			}
+		},
+		"en": {
+			"quote_open": "“",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "‘",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "It's a \"detail\"... Right?",
+				"shown": "It’s a “detail”… Right?"
+			}
+		},
+		"es": {
+			"quote_open": "«",
+			"quote_close": "»",
+			"quote_space": "",
+			"inner_open": "“",
+			"inner_close": "”",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "Dijo \"sí\"... ¿Verdad?",
+				"shown": "Dijo «sí»… ¿Verdad?"
+			}
+		},
 		"fr": {
 			"quote_open": "«",
 			"quote_close": "»",
@@ -42,12 +108,111 @@
 				":": " "
 			},
 			"leading_apostrophe": "",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
 			"example": {
 				"typed": "L'important, c'est le \"détail\"... Non ?",
 				"shown": "L’important, c’est le « détail »… Non ?"
 			}
 		},
-		"en": {
+		"it": {
+			"quote_open": "«",
+			"quote_close": "»",
+			"quote_space": "",
+			"inner_open": "“",
+			"inner_close": "”",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "L'ha detto: \"sì\"... Vero?",
+				"shown": "L’ha detto: «sì»… Vero?"
+			}
+		},
+		"nl": {
+			"quote_open": "“",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "’",
+			"dash": "–",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "'s Avonds zei ze \"ja\"...",
+				"shown": "’s Avonds zei ze “ja”…"
+			}
+		},
+		"no": {
+			"quote_open": "«",
+			"quote_close": "»",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "–",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "Hun sa \"ja\"... Og gikk.",
+				"shown": "Hun sa «ja»… Og gikk."
+			}
+		},
+		"pl": {
+			"quote_open": "„",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "«",
+			"inner_close": "»",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "–",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "Powiedziała \"tak\"... I wyszła.",
+				"shown": "Powiedziała „tak”… I wyszła."
+			}
+		},
+		"pt": {
+			"quote_open": "“",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "Ela disse \"sim\"... Não foi?",
+				"shown": "Ela disse “sim”… Não foi?"
+			}
+		},
+		"sv": {
+			"quote_open": "”",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "’",
+			"dash": "–",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "Hon sa \"ja\"... Och gick.",
+				"shown": "Hon sa ”ja”… Och gick."
+			}
+		},
+		"tr": {
 			"quote_open": "“",
 			"quote_close": "”",
 			"quote_space": "",
@@ -55,9 +220,156 @@
 			"inner_close": "",
 			"sign_spaces": {},
 			"leading_apostrophe": "‘",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
 			"example": {
-				"typed": "It's a \"detail\"... Right?",
-				"shown": "It’s a “detail”… Right?"
+				"typed": "Ankara'da \"evet\" dedi...",
+				"shown": "Ankara’da “evet” dedi…"
+			}
+		},
+		"cs": {
+			"quote_open": "„",
+			"quote_close": "“",
+			"quote_space": "",
+			"inner_open": "‚",
+			"inner_close": "‘",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "–",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "Řekla: \"Ano\"... A odešla.",
+				"shown": "Řekla: „Ano“… A odešla."
+			}
+		},
+		"ru": {
+			"quote_open": "«",
+			"quote_close": "»",
+			"quote_space": "",
+			"inner_open": "„",
+			"inner_close": "“",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "Она сказала \"да\"... И ушла.",
+				"shown": "Она сказала «да»… И ушла."
+			}
+		},
+		"uk": {
+			"quote_open": "«",
+			"quote_close": "»",
+			"quote_space": "",
+			"inner_open": "„",
+			"inner_close": "“",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "У п'ятницю сказала \"так\"...",
+				"shown": "У п’ятницю сказала «так»…"
+			}
+		},
+		"he": {
+			"quote_open": "”",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "–",
+			"glued_quotes": false,
+			"quote_in_word": true,
+			"example": {
+				"typed": "היא אמרה \"כן\"... והלכה.",
+				"shown": "היא אמרה ”כן”… והלכה."
+			}
+		},
+		"ar": {
+			"quote_open": "«",
+			"quote_close": "»",
+			"quote_space": "",
+			"inner_open": "“",
+			"inner_close": "”",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "قالت: \"نعم\"... ثم ذهبت.",
+				"shown": "قالت: «نعم»… ثم ذهبت."
+			}
+		},
+		"hi": {
+			"quote_open": "“",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "‘",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "उसने कहा \"हाँ\"... और चली गई।",
+				"shown": "उसने कहा “हाँ”… और चली गई।"
+			}
+		},
+		"zh": {
+			"quote_open": "“",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "‘",
+			"dash": "—",
+			"glued_quotes": true,
+			"quote_in_word": false,
+			"example": {
+				"typed": "她说\"好\"...",
+				"shown": "她说“好”…"
+			}
+		},
+		"ja": {
+			"quote_open": "「",
+			"quote_close": "」",
+			"quote_space": "",
+			"inner_open": "『",
+			"inner_close": "』",
+			"sign_spaces": {},
+			"leading_apostrophe": "",
+			"dash": "—",
+			"glued_quotes": true,
+			"quote_in_word": false,
+			"example": {
+				"typed": "彼女は\"はい\"と言った...",
+				"shown": "彼女は「はい」と言った…"
+			}
+		},
+		"ko": {
+			"quote_open": "“",
+			"quote_close": "”",
+			"quote_space": "",
+			"inner_open": "",
+			"inner_close": "",
+			"sign_spaces": {},
+			"leading_apostrophe": "‘",
+			"dash": "—",
+			"glued_quotes": false,
+			"quote_in_word": false,
+			"example": {
+				"typed": "그녀는 \"네\"라고 했다...",
+				"shown": "그녀는 “네”라고 했다…"
 			}
 		}
 	},

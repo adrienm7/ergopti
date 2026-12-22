@@ -15,7 +15,8 @@ import {
 	isTruncated,
 	lettersBefore,
 	lineStart,
-	LINE_BREAKS
+	LINE_BREAKS,
+	opensWord
 } from './typography_text.js';
 import type { TypographyState } from './typography_types.js';
 
@@ -46,7 +47,10 @@ export function openQuotes(state: TypographyState, text: string): OpenQuotes {
 		if (isIn(LINE_BREAKS, char)) {
 			Object.assign(open, { outerOnLine: false, inner: 0, straight: false, straightOnLine: false });
 		} else if (char === quote_open || char === quote_close) {
-			open.outer = open.outerOnLine = char === quote_open;
+			open.outer = open.outerOnLine =
+				quote_open === quote_close
+					? opensWord(state, text.charAt(i - 1), true)
+					: char === quote_open;
 		} else if (char === inner_open) open.inner++;
 		else if (char === inner_close) open.inner = Math.max(0, open.inner - 1);
 		else if (char === '"' && (open.straight || !closesAfter(state, text.charAt(i - 1)))) {
@@ -59,7 +63,7 @@ export function openQuotes(state: TypographyState, text: string): OpenQuotes {
 
 /** Whether a quote right after `prev` closes; left alone there, it is an inch mark. */
 export const closesAfter = (state: TypographyState, prev: string): boolean =>
-	endsProse(state.data, prev, state.data.before_closing);
+	endsProse(state.data, prev, state.beforeClosing);
 
 /** The `{` still open, for a text that ends with a brace or is short; a smiley's is not one. */
 export function openBraces(state: TypographyState, text: string): number {

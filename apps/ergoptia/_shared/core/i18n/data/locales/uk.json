@@ -4488,8 +4488,6 @@
 	"onboarding.typography.question": "Виправляти типографіку під час набору?",
 	"onboarding.typography.typed": "Набраний текст",
 	"onboarding.typography.shown": "Результат",
-	"onboarding.typography.rules_fr": "Французькі правила",
-	"onboarding.typography.rules_en": "Англійські правила",
 	"onboarding.typography.hotstrings_off": "Hotstrings вимкнено на одному з попередніх кроків: типографіка виправлятиметься лише після їх увімкнення.",
 	"onboarding.warning_label": "Увага",
 	"onboarding.welcome.heading": "Мова",

@@ -774,13 +774,15 @@ function _renderControls(page, state) {
 	box.innerHTML = '';
 	controls.forEach(function (control) {
 		// A fieldset: the control's choices are one group, named by its legend.
-		// A lone checkbox is no group: its row names it, in a plain block.
-		var group = document.createElement(control.kind === 'check' ? 'div' : 'fieldset');
+		// A lone checkbox or list is no group: its label names it, in a plain block.
+		var group = document.createElement(control.kind === 'choice' ? 'fieldset' : 'div');
 		group.className = 'control-group';
 		group.dataset.control = control.id;
 		var availability = _controlState(control);
 		var disabled = !availability.available || !state.answer;
-		if (control.kind === 'check') {
+		if (control.kind === 'language') {
+			OnboardingControlExample.addList(group, _t(control.label_key), control, state, disabled);
+		} else if (control.kind === 'check') {
 			group.appendChild(
 				_checkRow(
 					{ text: _t(control.label_key) },

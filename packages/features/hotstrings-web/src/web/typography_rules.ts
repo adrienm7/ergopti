@@ -42,6 +42,11 @@ export type TypographyRule = (
 	char: string
 ) => TypographyEdit | null;
 
+/** The detail of a provisional quote that closes. */
+const CLOSING = 'close';
+/** From here on, scripts whose words no space separates, and their punctuation. */
+const FIRST_WIDE = '\u3000';
+
 const edit = (kind: TypographyEdit['kind'], erase: string, insert: string): TypographyEdit => ({
 	kind,
 	erase,
@@ -62,7 +67,8 @@ const SETTLE: Record<
 		if (!isLetter(data, char) || profile.leading_apostrophe === '') return false;
 		return edit('apostrophe', held.tail + char, profile.leading_apostrophe + char);
 	},
-	quote: (_state, _held, char) => char === '"',
+	// « "" » is no quotation, and in Hebrew a letter shows the mark stood inside a word.
+	quote: ({ data }, held, char) => (held.detail === CLOSING ? isLetter(data, char) : char === '"'),
 	apostrophe: ({ data }, _held, char) => isIn(data.code.after_apostrophe, char),
 	ellipsis: ({ data }, held, char) =>
 		isIn(data.code.after_ellipsis, char) ||
@@ -86,6 +92,7 @@ export function settle(state: TypographyState, char: string, text: string): Typo
 	const verdict = SETTLE[held.kind](state, held, char);
 	if (typeof verdict === 'object') return verdict;
 	if (!verdict) return null;
+	if (held.kind === 'quote') state.quoteOpen = state.quoteOpenOnLine = held.detail === CLOSING;
 	return {
 		kind: 'restore',
 		erase: held.tail + char,
@@ -123,14 +130,13 @@ function openingQuote(
 	text: string,
 	open: OpenQuotes
 ): TypographyEdit | null {
-	const { quote_open, quote_close, quote_space, inner_open } = state.profile;
+	const { quote_open, quote_space, inner_open } = state.profile;
 	if (opensCode(state, text)) return null;
 	// The user puts spaces inside the quotes: this one closes. A quotation
 	// opened in an earlier paragraph closes only where a sentence ends.
 	const endsSentence = isIn(state.data.sentence_ends, text.slice(-2, -1));
 	const closes = open.outerOnLine || (open.outer && endsSentence);
-	if (text.endsWith(' ') && state.spacedQuote && closes)
-		return edit('quotes', ' "', quote_space + quote_close);
+	if (text.endsWith(' ') && state.spacedQuote && closes) return closingQuote(state, ' "');
 	if (open.outerOnLine && inner_open !== '')
 		return open.inner > 0 ? null : edit('quotes', '"', inner_open);
 	const insert = quote_open + quote_space;
@@ -138,16 +144,27 @@ function openingQuote(
 	return edit('quotes', '"', insert);
 }
 
+/** The quote that closes the quotation; `erase` is what the user typed for it. */
+function closingQuote(state: TypographyState, erase: string): TypographyEdit {
+	const insert = state.profile.quote_space + state.profile.quote_close;
+	if (state.profile.quote_in_word)
+		state.provisional = { kind: 'quote', tail: insert, original: erase, detail: CLOSING };
+	return edit('quotes', erase, insert);
+}
+
 /** `"`: opens or closes according to what precedes it. */
 const quote: TypographyRule = (state, text, startKnown) => {
-	const { quote_close, quote_space, inner_close } = state.profile;
+	const { inner_close, glued_quotes } = state.profile;
 	const prev = text.slice(-1);
 	const open = openQuotes(state, text);
 	if (open.straightOnLine) return null;
-	if (opensWord(state, prev, startKnown)) return openingQuote(state, text, open);
-	if (!closesAfter(state, prev)) return null;
+	const opensGlued = glued_quotes && !open.outer && prev >= FIRST_WIDE;
+	if (opensGlued || opensWord(state, prev, startKnown)) return openingQuote(state, text, open);
+	// « 'word'" »: single quotes left straight end inside the quotation.
+	const closes = closesAfter(state, prev) || (prev === "'" && open.outerOnLine);
+	if (!closes) return null;
 	if (inner_close !== '' && open.inner > 0) return edit('quotes', '"', inner_close);
-	return open.outer ? edit('quotes', '"', quote_space + quote_close) : null;
+	return open.outer ? closingQuote(state, '"') : null;
 };
 
 /** A space of any kind after `«` and its own space: the user's habit, not doubled. */
@@ -232,7 +249,7 @@ const spaceRule: TypographyRule = (state, text, startKnown) => {
 	const prev = text.slice(-1);
 	if (prev === '-')
 		return state.settings.dashes && isDash(text, startKnown)
-			? edit('dashes', '-- ', `${state.data.dash} `)
+			? edit('dashes', '-- ', `${state.profile.dash} `)
 			: null;
 	if (isIn(state.data.no_break, prev)) return afterQuote(state, text, startKnown, ' ');
 	if (!state.settings.spaces) return null;

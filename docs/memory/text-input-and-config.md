@@ -712,7 +712,9 @@ final hotstring, Enter), so every such reset calls the layer's `hold`, and every
 caret move its `forget`; and a no-break space counts as a letter for the matchers,
 so after `«` and its space the buffer restarts at a word start (`opens_word`). The
 settings leaf is `active`, because Windows reads a section with an `enabled` leaf
-as one alpha feature. A rule change goes to the three engines with a vector.
+as one alpha feature. A rule change goes to the three engines with a vector. The marks
+are data, per language: “ closes in German, so never test a quote against a fixed
+set, use the engine's `before_opening` and `before_closing`.
 
 ## Configuration and serialization
 

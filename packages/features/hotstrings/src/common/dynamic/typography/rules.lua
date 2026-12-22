@@ -16,6 +16,12 @@ local M = {}
 
 local is_letter, is_digit = Text.is_letter, Text.is_digit
 
+-- The detail of a provisional quote that closes.
+local CLOSING = "close"
+-- The first byte from U+3000 on: scripts whose words no space separates, and
+-- their punctuation.
+local FIRST_WIDE_BYTE = 0xE3
+
 local function edit_of(kind, erase, insert)
 	return { kind = kind, erase = erase, insert = insert, undoable = true }
 end
@@ -39,7 +45,9 @@ function SETTLE.leading(self, held, char)
 	return mark ~= "" and edit_of("apostrophe", held.tail .. char, mark .. char)
 end
 
-function SETTLE.quote(_, _, char)
+--- « "" » is no quotation, and in Hebrew a letter shows the mark stood inside a word.
+function SETTLE.quote(self, held, char)
+	if held.detail == CLOSING then return is_letter(self, char) end
 	return char == '"'
 end
 
@@ -74,6 +82,10 @@ function M.settle(self, char, text)
 	if text:sub(-#held.tail) ~= held.tail then return nil end
 	local verdict = SETTLE[held.kind](self, held, char)
 	if verdict ~= true then return verdict or nil end
+	if held.kind == "quote" then
+		self.quote_open = held.detail == CLOSING
+		self.quote_open_on_line = self.quote_open
+	end
 	return { kind = "restore", erase = held.tail .. char, insert = held.original .. char, undoable = false }
 end
 
@@ -111,6 +123,15 @@ local function opens_code(self, chars, count)
 		and table.concat(chars, "", Text.word_start(self, chars, count - 1), count - 1):find("^%-+%a") ~= nil
 end
 
+--- The quote that closes the quotation; `erase` is what the user typed for it.
+local function closing_quote(self, erase)
+	local insert = self.profile.quote_space .. self.profile.quote_close
+	if self.profile.quote_in_word then
+		self.provisional = { kind = "quote", tail = insert, original = erase, detail = CLOSING }
+	end
+	return edit_of("quotes", erase, insert)
+end
+
 --- `"` where a word can start.
 local function opening_quote(self, chars, count, open)
 	local profile = self.profile
@@ -119,7 +140,7 @@ local function opening_quote(self, chars, count, open)
 	-- opened in an earlier paragraph closes only where a sentence ends.
 	local ends_sentence = self.rules.sentence_ends[chars[count - 1] or ""] == true
 	if chars[count] == " " and self.spaced_quote and (open.outer_on_line or (open.outer and ends_sentence)) then
-		return edit_of("quotes", ' "', profile.quote_space .. profile.quote_close)
+		return closing_quote(self, ' "')
 	end
 	if open.outer_on_line and profile.inner_open ~= "" then
 		return open.inner == 0 and edit_of("quotes", '"', profile.inner_open) or nil
@@ -134,10 +155,14 @@ local function quote(self, chars, count, start_known)
 	local profile, prev = self.profile, chars[count]
 	local open = Code.open_quotes(self, chars, count)
 	if open.straight_on_line then return nil end
-	if Text.opens_word(self, prev, start_known) then return opening_quote(self, chars, count, open) end
-	if not Text.closes_after(self, prev) then return nil end
+	local opens_glued = profile.glued_quotes and not open.outer and prev ~= nil and prev:byte(1) >= FIRST_WIDE_BYTE
+	if opens_glued or Text.opens_word(self, prev, start_known) then
+		return opening_quote(self, chars, count, open)
+	end
+	-- « 'word'" »: single quotes left straight end inside the quotation.
+	if not Text.closes_after(self, prev) and not (prev == "'" and open.outer_on_line) then return nil end
 	if profile.inner_close ~= "" and open.inner > 0 then return edit_of("quotes", '"', profile.inner_close) end
-	return open.outer and edit_of("quotes", '"', profile.quote_space .. profile.quote_close) or nil
+	return open.outer and closing_quote(self, '"') or nil
 end
 
 --- A space of any kind after `«` and its own space: the user's habit, not doubled.
@@ -250,7 +275,7 @@ local function space_rule(self, chars, count, start_known)
 	if prev == nil then return nil end
 	if prev == "-" then
 		local dash = self.settings.dashes and is_dash(chars, count, start_known)
-		return dash and edit_of("dashes", "-- ", self.rules.data.dash .. " ") or nil
+		return dash and edit_of("dashes", "-- ", self.profile.dash .. " ") or nil
 	end
 	if self.rules.no_break[prev] then return after_quote(self, chars, count, " ") end
 	if not self.settings.spaces or not self.rules.signs[prev] then return nil end

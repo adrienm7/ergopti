@@ -4488,8 +4488,6 @@
 	"onboarding.typography.question": "Corriger la typographie à la frappe ?",
 	"onboarding.typography.typed": "Texte tapé",
 	"onboarding.typography.shown": "Résultat",
-	"onboarding.typography.rules_fr": "Règles françaises",
-	"onboarding.typography.rules_en": "Règles anglaises",
 	"onboarding.typography.hotstrings_off": "Les hotstrings sont désactivés à une étape précédente : la typographie ne sera corrigée qu’une fois les hotstrings activés.",
 	"onboarding.warning_label": "Attention",
 	"onboarding.welcome.heading": "Langue",

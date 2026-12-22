@@ -4783,7 +4783,8 @@ Apostrophe, quotes, no-break spaces, ellipsis and dashes are converted as the us
 first-run wizard offers it in one click with an example, on Windows, macOS and Linux (`docs/design/typography.md`).
 Code typed outside an editor may change in 0.5 to 2.3 % of its lines: accepted for an optional feature, provided the
 setting says so, which its menu label and the wizard page do. Action: do not enable it for new users without that
-answer, and keep that sentence when the texts are rewritten.
+answer, and keep that sentence when the texts are rewritten. The same day the maintainer asked for the rules of all 21
+interface languages: the wizard starts from the ones of its own language.
 
 ## The app keeps every analysis corpus offline (2026-12-22)
 
