@@ -32,6 +32,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { exerciseMagnifierPlace } = require('./site-keyboard-magnifier.cjs');
 
 const ERGOPTI_FILE = 'ergopti/ergopti.keylayout';
 // The height of the legend and table disclosures' line under a site board.
@@ -801,7 +802,9 @@ async function exerciseDeadKeyAcrossVersions(page) {
  */
 async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	const model = await ergoptiModel();
-	await visit(page, origin, basePath, '/ergopti');
+	// A key under the pointer an earlier check left there would be measured hovered.
+	await page.mouse.move(0, 0);
+	await visit(page, origin, basePath, '/ergopti/presentation');
 	await exerciseBoardLook(page);
 	await exerciseBoardMetrics(page);
 	await exerciseBoardRims(page);
@@ -814,6 +817,7 @@ async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	await visit(page, origin, basePath, '/ergopti/presentation');
 	await exerciseBoardSelectors(page, model);
 	await exerciseBoardWithoutDownloads(page);
+	await exerciseMagnifierPlace(page, origin, basePath, visit);
 }
 
 module.exports = { exerciseKeyboardBoard, walkTo };
