@@ -121,3 +121,51 @@ helpers.describe("typing request response delivery", function()
 		end)
 	end)
 end)
+
+helpers.describe("typing hotstring usage delivery", function()
+	-- The driver's cipher: the read must be handed this one.
+	local CIPHER = {}
+
+	--- Asks the dashboard for the usage of one range and settles its job.
+	local function ask(context, evaluations)
+		package.loaded["hs.json"].decode = function()
+			return { action = "hotstring_usage", start_date = "2026-01-01", end_date = "2026-01-31", apps = { "Éditeur" }, request_id = 4 }
+		end
+		context.poll()
+		evaluations[1].done("request", nil)
+		evaluations[2].done(true)
+		helpers.with_stub_scope({ "metrics.engine.privacy.text_cipher" }, function()
+			package.loaded["metrics.engine.privacy.text_cipher"] = CIPHER
+			context.settle_jobs()
+		end)
+	end
+
+	helpers.it("(hotstring-ranking) answers the page alone and saves no trigger", function()
+		with_delivery(function(_, context, _, errors, _, evaluations, filesystem)
+			local asked, saved = nil, 0
+			filesystem.write = function() saved = saved + 1 return true end
+			package.loaded["metrics.engine.reader.sqlite_reader"].read_hotstring_usage = function(_, query, cipher)
+				asked = query
+				helpers.assert_true(cipher == CIPHER, "the triggers are opened by the driver's own cipher")
+				return { rows = { { trigger = "SECRET", family = "magickey", uses = 2, saved_chars = 8 } },
+					unreadable = 0, locked = false, incomplete = false }
+			end
+			ask(context, evaluations)
+			helpers.assert_eq(asked, { start_date = "2026-01-01", end_date = "2026-01-31", apps = { "Éditeur" } })
+			helpers.assert_eq(#evaluations, 3)
+			helpers.assert_true(evaluations[3].code:find("window.receive_hotstring_usage({", 1, true) ~= nil)
+			helpers.assert_true(evaluations[3].code:find('"trigger":"SECRET"', 1, true) ~= nil)
+			helpers.assert_true(evaluations[3].code:sub(-3) == ",4)", "the answer names its request")
+			helpers.assert_eq(saved, 0, "the ranking never reaches the snapshot")
+			helpers.assert_eq(#errors, 0, table.concat(errors, " | "))
+		end)
+	end)
+
+	helpers.it("(hotstring-ranking) a failed read answers null", function()
+		with_delivery(function(_, context, _, _, _, evaluations)
+			package.loaded["metrics.engine.reader.sqlite_reader"].read_hotstring_usage = function() error("unreadable") end
+			ask(context, evaluations)
+			helpers.assert_eq(evaluations[3].code, "window.receive_hotstring_usage(null,4)")
+		end)
+	end)
+end)

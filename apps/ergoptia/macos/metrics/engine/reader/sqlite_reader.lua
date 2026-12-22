@@ -120,6 +120,25 @@ local function _rows(db, sql, pacer)
 	end
 end
 
+--- Builds the filter of a range over a table with `date` and `app` columns.
+--- @param start_date string|nil Inclusive first day.
+--- @param end_date string|nil Inclusive last day.
+--- @param apps table|nil Selected applications; none or an empty list means all.
+--- @return string where Empty, or " WHERE …".
+local function range_filter(start_date, end_date, apps)
+	local clauses = {}
+	if start_date and start_date ~= "" then clauses[#clauses + 1] = "date >= " .. _q(start_date) end
+	if end_date and end_date ~= "" then clauses[#clauses + 1] = "date <= " .. _q(end_date) end
+	if apps and #apps > 0 then
+		local quoted = {}
+		for _, app in ipairs(apps) do quoted[#quoted + 1] = _q(app) end
+		-- A transport bucket the page cannot select: it follows every selection
+		quoted[#quoted + 1] = _q("Unknown")
+		clauses[#clauses + 1] = "app IN (" .. table.concat(quoted, ",") .. ")"
+	end
+	return #clauses > 0 and (" WHERE " .. table.concat(clauses, " AND ")) or ""
+end
+
 --- Shifts an ISO calendar date without using the current machine's timezone.
 --- Device data can include dates skipped by a local timezone transition.
 local function shift_day(date_str, direction)
@@ -732,25 +751,8 @@ local function _accumulate_ngrams(db, out, start_date, end_date, selected_apps, 
 	local function query(label, fn, query_pacer)
 		if _safe_query(label, fn, query_pacer) ~= true then complete = false end
 	end
-	local function build_filter(extra_app)
-		local clauses = {}
-		if start_date and start_date ~= "" then
-			table.insert(clauses, "date >= " .. _q(start_date))
-		end
-		if end_date and end_date ~= "" then
-			table.insert(clauses, "date <= " .. _q(end_date))
-		end
-		if extra_app and #extra_app > 0 then
-			local quoted = {}
-			for _, a in ipairs(extra_app) do table.insert(quoted, _q(a)) end
-			table.insert(quoted, _q("Unknown"))
-			table.insert(clauses, "app IN (" .. table.concat(quoted, ",") .. ")")
-		end
-		return (#clauses > 0) and (" WHERE " .. table.concat(clauses, " AND ")) or ""
-	end
-
 	local app_filter = (selected_apps and #selected_apps > 0) and selected_apps or nil
-	local where = build_filter(app_filter)
+	local where = range_filter(start_date, end_date, app_filter)
 
 	-- The catalogue's ngram.tokens (shared with Linux) groups by token and
 	-- esrc_json, so multi-device rows are not collapsed via MIN(esrc_json): each
@@ -1073,6 +1075,41 @@ function M.read_range_split_today(sqlite_path, start_date, end_date, selected_ap
 	return { historical = historical, today = today_idx }, history_complete == true and today_complete == true
 end
 
+
+
+
+
+
+--- Counts the hotstrings that fired in a range, by trigger and family. The result
+--- holds the triggers in clear, so its owner must not write it to disk.
+--- @param sqlite_path string Path to db.sqlite.
+--- @param query table { start_date, end_date, apps } of the page's selection.
+--- @param cipher table The text cipher { decrypt, vault_state }.
+--- @param pacer table Pacer from `infra.paced_job`.
+--- @return table usage { rows, unreadable, locked, incomplete }
+function M.read_hotstring_usage(sqlite_path, query, cipher, pacer)
+	local where = range_filter(query.start_date, query.end_date, query.apps)
+	local read = require("metrics.engine.view.hotstring_usage").read({
+		cipher = cipher,
+		page_rows = require("core.timing.engine.timings").count("keystats", "hotstring_usage_page_rows"),
+		page = function(after, page_rows)
+			-- Opened per page: a pause must not keep a handle on a store the writer may replace
+			local db = _open(sqlite_path)
+			if not db then return {}, false end
+			local rows = {}
+			local accepted = _safe_query("hotstring usage", function()
+				for row in db:nrows(Queries.render("hotstring.fired", "native", { where = where,
+					conjunction = where == "" and " WHERE " or " AND ", after = after, page_rows = page_rows })) do
+					rows[#rows + 1] = row
+				end
+			end)
+			db:close()
+			return rows, accepted
+		end,
+	})
+	while read.step() do pacer.pause() end
+	return read.usage()
+end
 
 
 
