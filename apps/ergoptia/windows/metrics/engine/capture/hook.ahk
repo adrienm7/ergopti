@@ -126,6 +126,7 @@ class KLHook {
 		static flush_timer := unset  ; bound function reference for SetTimer
 		static context_timer := unset  ; bound ref for the memory-only context projection
 		static live_push_timer := unset  ; one-shot debounce for KLWV_NotifyIngest
+		static live_push_activity := 0  ; row_activity_tick the live push was last armed for
 		static last_tick := 0        ; A_TickCount of the last captured event
 
 		; Last admitted OnKeyDown hints within this capture/logger lifecycle.
@@ -1044,10 +1045,18 @@ KL_Hook_Tick() {
 		if HasOpen && Keystats.row_activity_tick = 0
 				Keystats.row_activity_tick := A_TickCount
 		LiveDue := HasOpen && KL_LedgerRowIsIdle(TickElapsed64(Keystats.row_activity_tick))
-		if !LiveDue && Keystats._retry_snapshots.Length = 0
+		FlushDue := LiveDue || Keystats._retry_snapshots.Length > 0
+		; An open row that received a keystroke since the last arming extends the
+		; debounce without being published: otherwise a row closed inside a burst
+		; pushes while the user still types, and the end of the burst never does.
+		FreshActivity := HasOpen && Keystats.row_activity_tick != KLHook.live_push_activity
+		if !FlushDue && !FreshActivity
 				return
-		try KL_FlushBuffer(, , !LiveDue)
-		; Re-arm the debounce timer so the dashboard sees the flush within
+		if HasOpen
+				KLHook.live_push_activity := Keystats.row_activity_tick
+		if FlushDue
+				try KL_FlushBuffer(, , !LiveDue)
+		; Re-arm the debounce timer so the dashboard is refreshed
 		; LIVE_PUSH_DEBOUNCE_MS after the last keystroke in the burst.
 		; Using a negative period turns SetTimer into a one-shot; re-calling
 		; it before it fires resets the countdown, coalescing burst activity.

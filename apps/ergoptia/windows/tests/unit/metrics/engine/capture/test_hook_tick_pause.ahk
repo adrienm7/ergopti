@@ -25,6 +25,8 @@ _KLHTP_PausedTickFlushesNothing() {
 	SavedDeferred := _Stub_FlushBufferDeferred
 	SavedEvents := Keystats.buffer_events
 	SavedActivity := Keystats.row_activity_tick
+	SavedPushActivity := KLHook.live_push_activity
+	SavedRetry := Keystats._retry_snapshots
 	HadTimer := KLHook.HasOwnProp("live_push_timer")
 	SavedTimer := HadTimer ? KLHook.live_push_timer : 0
 	WasSuspended := A_IsSuspended
@@ -36,6 +38,8 @@ _KLHTP_PausedTickFlushesNothing() {
 		Keystats.row_activity_tick := A_TickCount - LEDGER_ROW_IDLE_CUT_MS
 		; A fresh debounce slot shows whether the paused tick armed one.
 		KLHook.live_push_timer := 0
+		KLHook.live_push_activity := 0
+		Keystats._retry_snapshots := []
 		_Stub_FlushBufferCalls := 0
 		Suspend(true)
 		KL_Hook_Tick()
@@ -44,13 +48,24 @@ _KLHTP_PausedTickFlushesNothing() {
 		Suspend(false)
 		KL_Hook_Tick()
 		AssertEqual(1, _Stub_FlushBufferCalls, "positive control: a running tick flushes the buffer once")
+		AssertTrue(IsObject(KLHook.live_push_timer), "positive control: a running tick that flushes arms the live push")
 		_Stub_FlushBufferCalls := 0
-		Keystats.row_activity_tick := A_TickCount
+		Keystats.row_activity_tick := A_TickCount - 1
 		_KLHTP_CancelLivePush()
 		KLHook.live_push_timer := 0
 		KL_Hook_Tick()
 		AssertEqual(0, _Stub_FlushBufferCalls, "a running tick leaves a row typed into a moment ago open")
 		AssertTrue(IsObject(KLHook.live_push_timer), "positive control: a running tick arms the live push")
+		; The debounce counts from the last keystroke: a tick without a new one
+		; must not push the refresh further away.
+		_KLHTP_CancelLivePush()
+		KLHook.live_push_timer := 0
+		KL_Hook_Tick()
+		AssertFalse(IsObject(KLHook.live_push_timer), "a tick without new activity leaves the running debounce alone")
+		Keystats.row_activity_tick += 1
+		KL_Hook_Tick()
+		AssertEqual(0, _Stub_FlushBufferCalls, "a new keystroke still leaves its row open")
+		AssertTrue(IsObject(KLHook.live_push_timer), "a new keystroke re-arms the live push")
 	} finally {
 		if A_IsSuspended != WasSuspended
 			Suspend(WasSuspended)
@@ -60,6 +75,8 @@ _KLHTP_PausedTickFlushesNothing() {
 		_Stub_FlushBufferDeferred := SavedDeferred
 		Keystats.buffer_events := SavedEvents
 		Keystats.row_activity_tick := SavedActivity
+		KLHook.live_push_activity := SavedPushActivity
+		Keystats._retry_snapshots := SavedRetry
 		if HadTimer
 			KLHook.live_push_timer := SavedTimer
 		else
