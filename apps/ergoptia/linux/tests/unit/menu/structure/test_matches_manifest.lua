@@ -414,6 +414,11 @@ local function full_context()
 			-- The shared builder, so every hold picker holds at least « none ».
 			hold_options  = function() return require("tap_hold.engine.hold_options").build({}) end,
 			tap_actions   = function() return {} end,
+			tap_dance_fields = function() return require("tap_hold.engine.loader").tap_dance_fields() end,
+			-- Without the delays every key's submenu was refused, and nothing here
+			-- looked at the rows inside one.
+			global_seconds = function() return 0 end,
+			has_own_delay = function() return false end,
 			-- The shipped catalogue, so both hand lists have their rows.
 			key_catalog   = function()
 				return require("tap_hold.engine.key_catalog").load(

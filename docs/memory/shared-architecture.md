@@ -848,6 +848,27 @@ has no rule on the order of the releases. Action: a new typing key joins the
 shared list, and on Windows the block of `tap_hold_roll_keys.ahk`;
 `tap-hold-roll-is-a-tap-2026-10-01` holds both engines.
 
+### project-a-tap-dance-is-decided-by-one-machine
+
+`_shared/tap_hold/engine/tap_dance.lua` decides a key that counts its taps;
+`TapDanceMachine` (`windows/tap_hold/engine/tap_dance.ahk`) ports it and both
+replay `_shared/tests/corpus/tap_dance/vectors.json`. Four traps of the hosts
+around it, each a bug found once:
+
+- An action the dance counted before a key must leave before that key. The Linux
+  hook ran it after the rows, so a copy found the selection already replaced;
+  the engine now puts it in the rows (`{ tap, binding }`) at its place.
+- A hold equal to the key's ordinary one after a tap is no gesture: without
+  `hold_after_taps_1` the last count of Left Shift fires at its key-down, and a
+  capital typed right after a copy would cut.
+- On Windows an exact hotkey beats a wildcard: the roll block's `SC039::` took
+  the second Space of a dance as another key. A typing key needs an exact
+  hotkey of its own in `keyboard/adapters/tap_dance_keys.ahk`.
+- A press under way belongs to its dance until its key-up, whatever the
+  configuration says meanwhile, or the modifier it holds stays down.
+
+Action: a new rule goes into the corpus first, then both machines.
+
 ### project-key-combinations-have-their-own-gate
 
 The modifier combinations are the Shortcuts group `key_combinations_group`

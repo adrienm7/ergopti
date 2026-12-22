@@ -243,6 +243,7 @@ graph TD
         WINDOWS_startup_commands["StartupCommands.ahk"]
         WINDOWS_storage["Storage.ahk"]
         WINDOWS_system_programs["SystemPrograms.ahk"]
+        WINDOWS_tap_dance_keys["TapDanceKeys.ahk"]
         WINDOWS_template_desktop["TemplateDesktop.ahk"]
         WINDOWS_terminal_output_custody["TerminalOutputCustody.ahk"]
         WINDOWS_terminal_output_preview["TerminalOutputPreview.ahk"]

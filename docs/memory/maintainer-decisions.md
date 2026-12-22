@@ -5,6 +5,34 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Tap dance: five taps, two shipped double taps, none on Backspace (2026-12-22)
+
+Decided by the maintainer on 2026-12-22.
+
+- A key counts up to five taps, and the number is written once:
+  `max_tap_count` in `_shared/tap_hold/data/shared_file.toml` `[tap_dance]`.
+  The fields, menu rows, JSON Schema, messages and tests derive from it, a field
+  past it is refused when the file is read, and
+  `test-tap-dance-fields-single-source.cjs` refuses another copy.
+- Shipped: Left Shift taps Copy, taps twice Cut, holds Shift; Left Ctrl taps
+  Paste, taps twice Paste without formatting, holds Ctrl. The single tap of
+  those two keys therefore waits one key delay (201 ms after the release at the
+  shipped 200 ms, measured on the Linux engine; it was 0 ms). Each slot is
+  switched off in the key's own submenu, which gives the immediate tap back. A
+  file written before this keeps what it says; « Restore recommended values »
+  brings the double taps.
+- Backspace and Delete ship no double tap. Word deletion on two taps is the
+  user's choice, and then the first press still deletes at once and repeats
+  while held (`at_once_keys`): their taps are never held back.
+- An action of several taps on a key often pressed several times in a row
+  (`risky_keys`) is allowed and told: a line above the choice in the menu, a
+  WARNING at each load, one notice per run. The shipped defaults raise none.
+- macOS ships Left Control tapping Cut and Fn tapping Paste (`[hs_tap_hold]`),
+  which this choice contradicts; it is unchanged until the maintainer settles it
+  with the other differences of PAR-17.
+
+Action: never add a wait to Backspace, and never type the maximum again.
+
 ## The first hotstring preview is drawn at once (2026-12-22)
 
 Decided by the maintainer on 2026-12-22, relayed by the coordinating session, on

@@ -389,11 +389,15 @@ helpers.describe("tap-hold config: the wizard's report of a folder", function()
 			.. '[tap_hold.keys.caps_lock]\ntime_activation_seconds = 0.35\ntap_action = "enter"\nhold_modifier = "ctrl"\n'
 			.. '[tap_hold.keys.left_alt]\ntime_activation_seconds = 0.3\ntap_action = "backspace"\nhold_layer = "nav"\n'
 			.. '[tap_hold.keys.left_ctrl]\ntap_action = "paste"\nhold_modifier = "ctrl"\n'
+			.. 'tap_action_2 = "paste_plain"\nhold_after_taps_1 = "ctrl"\n'
+			.. '[tap_hold.keys.left_shift]\ntap_action = "copy"\nhold_modifier = "shift"\n'
 			.. '[tap_hold.keys.tab]\nenabled = false\n')
 		helpers.assert_eq(result, { enabled = true, keys = {
 			caps_lock = "recommended",
 			left_alt = "customised",
 			left_ctrl = "recommended",
+			-- The preset before its double tap: kept as the user's own, never overwritten.
+			left_shift = "customised",
 			tab = "customised",
 		} }, "a key with another delay or turned off is the user's own setting; one that behaves as the preset is not")
 	end)

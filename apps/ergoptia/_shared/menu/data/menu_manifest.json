@@ -2189,7 +2189,13 @@
 		},
 		{
 			"type": "include",
-			"section": "tap_hold_key_dance_tail"
+			"section": "tap_hold_key_dance_tail",
+			"present_when": "tap_hold_key_takes_dance"
+		},
+		{
+			"type": "include",
+			"section": "tap_hold_key_no_dance_tail",
+			"present_when": "tap_hold_key_lacks_dance"
 		}
 	],
 	"tap_hold_key_dance_tail": [
@@ -2211,11 +2217,54 @@
 			"unavailable": "hide"
 		},
 		{
+			"type": "include",
+			"section": "tap_hold_key_dance_risk_rows",
+			"present_when": "tap_hold_key_dance_is_risky"
+		},
+		{
 			"type": "list",
 			"id": "tap_hold_key_dance_slots",
 			"platforms": [
 				"ahk",
 				"linux"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"tap_hold_key_dance_risk_rows": [
+		{
+			"type": "label",
+			"id": "tap_hold_key_dance_risk",
+			"i18n": "menu.tapholds.key_dance_risk",
+			"platforms": [
+				"ahk",
+				"linux"
+			],
+			"unavailable": "hide"
+		}
+	],
+	"tap_hold_key_no_dance_tail": [
+		{
+			"type": "---",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.tapholds.key_dance_header",
+			"platforms": [
+				"ahk"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "label",
+			"id": "tap_hold_key_no_dance_reason",
+			"i18n": "menu.tapholds.key_dance_several_keys",
+			"platforms": [
+				"ahk"
 			],
 			"unavailable": "hide"
 		}

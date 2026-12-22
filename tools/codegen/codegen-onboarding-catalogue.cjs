@@ -53,6 +53,7 @@ const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
 const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const KeyNames = require('../lib/key-names.cjs');
+const TapDanceFields = require('../lib/tap-dance-fields.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
@@ -1183,6 +1184,12 @@ function tapHoldAssignment(platform, key, defaults, labels, karabinerLabel, cont
 		typeof preset.tap_action === 'string' && preset.tap_action !== ''
 			? [{ key: labels.actionLabelKey(preset.tap_action, `${context} tap`) }]
 			: [{ key: labels.requireKey('tap_hold.tap.none', context) }];
+	// The counts of its tap dance, after the single tap: « Copy / ×2 Cut ».
+	for (const [taps, field] of TapDanceFields.load().taps) {
+		if (typeof preset[field] !== 'string' || preset[field] === '') continue;
+		tap.push({ text: ` / ×${taps} ` });
+		tap.push({ key: labels.actionLabelKey(preset[field], `${context} ×${taps}`) });
+	}
 	let hold;
 	if (typeof preset.hold_layer === 'string' && preset.hold_layer !== '') {
 		hold = [{ key: labels.requireKey(`tap_hold.hold.${preset.hold_layer}_layer`, context) }];

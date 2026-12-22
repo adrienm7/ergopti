@@ -590,6 +590,9 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 		["tap_hold_key_global_delay_caption"] = function() return fmt_delay(global_ms) end,
 		["tap_hold_key_delay_is_global"] = function() return per_key_ms == nil end,
 		["tap_hold_key_delay_has_override"] = function() return per_key_ms ~= nil end,
+		-- No key takes a tap dance here (hidden_row_reasons.json says why).
+		["tap_hold_key_takes_dance"] = function() return false end,
+		["tap_hold_key_lacks_dance"] = function() return false end,
 	})
 	if not key_submenu then return nil end
 
