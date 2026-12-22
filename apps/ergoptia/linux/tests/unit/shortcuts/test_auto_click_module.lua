@@ -79,6 +79,10 @@ helpers.describe("anti-sleep auto-clicker module (Linux)", function()
 				return { report_problem = function(part) parts[#parts + 1] = part; return true end }
 			end }
 			ShellRunner._set_runner(function() return false end)
+			-- The tool probe asks the trusted resolver, never the shell runner: a
+			-- host with xdotool would otherwise start the run.
+			local SystemCommands = require("core.process.engine.system_commands")
+			SystemCommands._set_available(function() return nil end)
 			local ok, err = pcall(function()
 				local started, reason = AutoClick.start({ auto_click = true, templates = {},
 					text_targets = { { id = "allow", variants = { "Allow" }, max_distance = 1 } } })
@@ -86,6 +90,7 @@ helpers.describe("anti-sleep auto-clicker module (Linux)", function()
 				helpers.assert_true(reason == "auto_click_tool_missing" or reason == "auto_click_wayland", tostring(reason))
 				helpers.assert_eq(table.concat(parts, ","), "capture,ocr", "both parts were checked for the tray")
 			end)
+			SystemCommands._set_available(nil)
 			ShellRunner._reset_runner()
 			package.loaded["platform.system.vision.session"] = saved
 			if not ok then error(err, 0) end
