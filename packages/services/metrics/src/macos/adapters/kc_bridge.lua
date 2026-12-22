@@ -172,7 +172,7 @@ local function build_managed_output_set(tap_hold_config, available_actions)
 	local new_set  = {}
 
 	for _key_id, cfg in pairs(tap_hold_config) do
-		for _, field in ipairs(KeyBinding.ACTION_FIELDS) do
+		for _, field in ipairs(KeyBinding.action_fields()) do
 			local slot_id = KeyBinding.action(cfg, field)
 			if slot_id ~= "none" then
 				local act = action_index[slot_id]

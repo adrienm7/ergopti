@@ -150,6 +150,7 @@ return function(run, dependencies)
 				sticky_timeout_ms = 1000,
 				simultaneous_threshold_ms = 50,
 				combo_symmetric = false,
+				tap_dance_fields = { all = {}, max_count = 1 }, tap_dance_risky_keys = {}, tap_hold = {},
 			}
 			package.loaded["keyboard.engine.runtime.config"] = {
 				-- The boot reads this when a file names no runtime (a first launch).
