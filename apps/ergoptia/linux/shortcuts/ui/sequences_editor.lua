@@ -17,7 +17,6 @@
 --- 3. Works while paused, as every configuration window does (EDD-1).
 --- ==============================================================================
 
-local M = {}
 local Logger = require("core.logger.engine.shim")
 local SessionWindow = require("core.ui.ui.session_window")
 local Editor = require("shortcuts.engine.sequences.editor")
@@ -26,6 +25,9 @@ local Driver = require("shortcuts.engine.sequences.driver")
 local Display = require("shortcuts.engine.sequences.display")
 local Manifest = require("menu.engine.manifest_reader")
 local I18n = require("core.i18n.engine.i18n")
+
+-- The manager opens a page only for the bridge its host names.
+local M = { bridge_name = Editor.BRIDGE_NAME }
 local LOG = Editor.APP_ID
 local DRIVER = "linux"
 
