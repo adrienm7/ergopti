@@ -58,6 +58,18 @@ return function(helpers)
 		end
 	end)
 
+	helpers.it("repository_url: the network document opens on the installed version's tag (network-document-url)", function()
+		local Json = require("core.text.engine.json")
+		local handle = assert(io.open(helpers.driver_root() .. "/../_shared/updater/data/network_document_vectors.json", "rb"))
+		local vectors = assert(Json.decode(handle:read("*a"))).document_url
+		handle:close()
+		helpers.assert_true(#vectors >= 5, "the shared vectors must load")
+		for _, vector in ipairs(vectors) do
+			helpers.assert_eq(RepositoryUrl.document_url(OWNER, REPO, vector.identity, RepositoryUrl.NETWORK_DOCUMENT),
+				(vector.expected:gsub("{root}", function() return ROOT end)), vector.id)
+		end
+	end)
+
 	helpers.it("repository_url: refuses anything but strings and a malformed repository identity", function()
 		for _, value in ipairs({ 1, true, {}, function() end }) do
 			helpers.assert_eq(RepositoryUrl.is_repository_url(value, OWNER, REPO), false)

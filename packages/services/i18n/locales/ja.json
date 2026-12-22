@@ -3338,6 +3338,7 @@
 	"menu.configuration.header_reset": "リセット",
 	"menu.configuration.header_files": "ファイルとウィザード",
 	"menu.configuration.header_network": "ネットワーク",
+	"menu.configuration.network_connections": "ネットワーク接続…",
 	"menu.configuration.header_accessibility": "アクセシビリティ",
 	"menu.configuration.reading_font": "ウィンドウとメニューのフォント",
 	"menu.configuration.reading_font_windows_only": "ウィンドウのフォント（メニューはデスクトップのテーマに従います）",

@@ -3338,6 +3338,7 @@
 	"menu.configuration.header_reset": "Сброс",
 	"menu.configuration.header_files": "Файлы и мастер",
 	"menu.configuration.header_network": "Сеть",
+	"menu.configuration.network_connections": "Сетевые подключения…",
 	"menu.configuration.header_accessibility": "Специальные возможности",
 	"menu.configuration.reading_font": "Шрифт окон и меню",
 	"menu.configuration.reading_font_windows_only": "Шрифт окон (меню следуют теме рабочего стола)",

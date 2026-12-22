@@ -3338,6 +3338,7 @@
 	"menu.configuration.header_reset": "Herstellen",
 	"menu.configuration.header_files": "Bestanden en assistent",
 	"menu.configuration.header_network": "Netwerk",
+	"menu.configuration.network_connections": "Netwerkverbindingen…",
 	"menu.configuration.header_accessibility": "Toegankelijkheid",
 	"menu.configuration.reading_font": "Lettertype van de vensters en menu's",
 	"menu.configuration.reading_font_windows_only": "Lettertype van de vensters (menu's volgen het bureaubladthema)",

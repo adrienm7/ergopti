@@ -1,0 +1,84 @@
+// tools/test/test-network-connections-document.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Network Connections Document Guard
+ * DESCRIPTION:
+ * Holds docs/network-connections.md, the page the Configuration menu opens, to
+ * the hosts the code declares: a host added to the data without a word to the
+ * user is a promise broken in silence.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Data, not a scan of the sources: the shared host list, the AI providers
+ *    and their sign-in addresses, the update and layout addresses, the planned
+ *    download origins and the reachability name are each read from their owner.
+ * 2. The storage account in the Ollama address is not spelled in the document,
+ *    which says it may change; its domain must be named.
+ * 3. Self-tests on a missing host before it may pass a tree.
+ *
+ * USAGE:  node tools/test/test-network-connections-document.cjs
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const DOCUMENT = 'docs/network-connections.md';
+const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(SHARED, relative), 'utf8'));
+const hostOf = (url) => url.replace(/^https:\/\//, '').split('/')[0];
+
+/**
+ * The hosts a document does not name.
+ * @param {string} text The document.
+ * @param {string[]} hosts The declared hosts.
+ * @returns {string[]}
+ */
+function missing(text, hosts) {
+	return hosts.filter((host) => !text.includes(`\`${host}\``));
+}
+
+/**
+ * Every external host the shared data declares.
+ * @returns {string[]}
+ */
+function declaredHosts() {
+	const { providers } = readJson('ai/data/api_providers.json');
+	const addresses = Object.values(providers).flatMap((provider) => [
+		provider.base_url,
+		provider.auth?.token_url
+	]);
+	const origins = Object.values(readJson('core/network/data/route_origins.json').clients).flat();
+	const layouts = readJson('layouts/data/defaults.json');
+	const templates = JSON.stringify(layouts).match(/https:\/\/[^"]+/g) ?? [];
+	const updates =
+		JSON.stringify(readJson('updater/data/defaults.json')).match(/https:\/\/[^"\s]+/g) ?? [];
+	const transitions = fs.readFileSync(
+		path.join(SHARED, 'metrics', 'engine', 'system', 'network_transitions.lua'),
+		'utf8'
+	);
+	const probe = transitions.match(/NCSI_HOST\s*=\s*"([^"]+)"/);
+	if (!probe) throw new Error('the reachability name is no longer declared where it was');
+	const hosts = [
+		...Object.values(readJson('core/text/data/identifiers.json').hosts),
+		...[...addresses, ...origins, ...templates, ...updates].filter(Boolean).map(hostOf),
+		probe[1]
+	].map((host) => host.replace(/^[0-9a-f]{32}\./, ''));
+	return [...new Set(hosts)].filter((host) => host !== '');
+}
+
+if (missing('only `a.example`', ['a.example', 'b.example']).join() !== 'b.example')
+	throw new Error('self-test: a missing host is not reported');
+if (missing('see xa.example', ['a.example']).length !== 1)
+	throw new Error('self-test: a longer name passes for the host');
+
+const hosts = declaredHosts();
+if (hosts.length < 50) throw new Error(`only ${hosts.length} declared hosts found`);
+const absent = missing(fs.readFileSync(path.join(ROOT, DOCUMENT), 'utf8'), hosts);
+for (const host of absent)
+	console.error(`[ERROR] ${DOCUMENT} does not name ${host}, which the shared data declares`);
+if (absent.length > 0) process.exit(1);
+console.log(`[OK] ${DOCUMENT} names the ${hosts.length} external hosts the shared data declares`);

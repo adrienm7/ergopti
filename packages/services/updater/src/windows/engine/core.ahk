@@ -2629,6 +2629,21 @@ Updater_OpenReleasesPage(*) {
 	return _Updater_OpenManualUrl(Updater_ReleasesPageUrl)
 }
 
+; The document that lists every host the application contacts, as the installed
+; version shipped it. AHK port of repository_url.lua document_url.
+; @param Identity {Map} Updater_BuildIdentity().
+; @returns {String} On the release's own tag, else on the development branch.
+Updater_NetworkDocumentUrl(Identity := Updater_BuildIdentity()) {
+	Revision := (Identity["kind"] == "release" && Identity["version"] != "")
+		? "v" . RegExReplace(Identity["version"], "^v") : "dev"
+	return RegExReplace(Updater_ReleasesPageUrl(), "/releases$") . "/blob/" . Revision . "/docs/network-connections.md"
+}
+
+; Configuration > Network: opens that document in the browser.
+Updater_OpenNetworkDocument(*) {
+	return _Updater_OpenManualUrl(() => Updater_NetworkDocumentUrl())
+}
+
 
 
 ; ====================================

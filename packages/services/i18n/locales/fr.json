@@ -3333,6 +3333,7 @@
 	"menu.configuration.header_reset": "Réinitialisation",
 	"menu.configuration.header_files": "Fichiers et assistant",
 	"menu.configuration.header_network": "Réseau",
+	"menu.configuration.network_connections": "Connexions réseau…",
 	"menu.configuration.header_accessibility": "Accessibilité",
 	"menu.configuration.reading_font": "Police des fenêtres et menus",
 	"menu.configuration.reading_font_windows_only": "Police des fenêtres (les menus suivent le thème du bureau)",

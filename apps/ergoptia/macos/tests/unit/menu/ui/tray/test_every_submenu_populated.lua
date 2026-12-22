@@ -410,6 +410,7 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 			"-",
 			header("menu.configuration.header_network"),
 			i18n.get("menu.debug.proxy_override"),
+			i18n.get("menu.configuration.network_connections"),
 			"-",
 			header("menu.configuration.header_accessibility"),
 		}

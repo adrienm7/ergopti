@@ -1297,6 +1297,11 @@
 			"i18n": "menu.debug.proxy_override"
 		},
 		{
+			"type": "command",
+			"id": "network_connections",
+			"i18n": "menu.configuration.network_connections"
+		},
+		{
 			"type": "---"
 		},
 		{

@@ -33784,8 +33784,8 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 899,
-			"windows_ahk_files": 2074,
+			"js_checks": 900,
+			"windows_ahk_files": 2075,
 			"macos_lua_files": 2435,
 			"linux_lua_files": 1078,
 			"shared_lua_files": 2

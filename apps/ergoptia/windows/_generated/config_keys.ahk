@@ -568,6 +568,7 @@ class MenuCommand {
 	static MENUBAR_COLORS := "menubar_colors"
 	static MENUBAR_ICON := "menubar_icon"
 	static METRICS_TOGGLE := "metrics_toggle"
+	static NETWORK_CONNECTIONS := "network_connections"
 	static NUMBER_ROW_EDGES := "number_row_edges"
 	static NUMBER_ROW_MODE := "number_row_mode"
 	static OPEN_ERROR_LOG := "open_error_log"

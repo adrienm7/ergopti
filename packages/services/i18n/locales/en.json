@@ -3333,6 +3333,7 @@
 	"menu.configuration.header_reset": "Reset",
 	"menu.configuration.header_files": "Files and wizard",
 	"menu.configuration.header_network": "Network",
+	"menu.configuration.network_connections": "Network connections…",
 	"menu.configuration.header_accessibility": "Accessibility",
 	"menu.configuration.reading_font": "Font of the windows and menus",
 	"menu.configuration.reading_font_windows_only": "Font of the windows (menus follow the desktop theme)",

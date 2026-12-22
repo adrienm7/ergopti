@@ -3338,6 +3338,7 @@
 	"menu.configuration.header_reset": "Resetowanie",
 	"menu.configuration.header_files": "Pliki i kreator",
 	"menu.configuration.header_network": "Sieć",
+	"menu.configuration.network_connections": "Połączenia sieciowe…",
 	"menu.configuration.header_accessibility": "Dostępność",
 	"menu.configuration.reading_font": "Czcionka okien i menu",
 	"menu.configuration.reading_font_windows_only": "Czcionka okien (menu korzystają z motywu pulpitu)",
