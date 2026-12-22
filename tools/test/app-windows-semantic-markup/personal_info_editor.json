@@ -9,7 +9,7 @@
 			},
 			{
 				"tag": "div",
-				"where": "id=\"rows\" role=\"group\"",
+				"where": "class=\"rows\" role=\"group\"",
 				"count": 1,
 				"reason": "The rows group, named by ARIA after the window's heading, which is not a legend of its own."
 			}
