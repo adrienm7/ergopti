@@ -17,7 +17,11 @@
 
 	function onConfirm() {
 		if (!state.planned) return;
-		const applied = HOTSTRING_IMPORT.apply(state.planned, HotstringEditorPort.data());
+		const applied = HOTSTRING_IMPORT.apply(
+			state.planned,
+			HotstringEditorPort.data(),
+			HotstringEditorPort.compare
+		);
 		HotstringEditorPort.replace(applied.data);
 		state.lastImport = applied;
 		const { summary } = applied;
@@ -35,7 +39,11 @@
 
 	function onUndo() {
 		if (!state.lastImport) return;
-		const reverted = HOTSTRING_IMPORT.revert(HotstringEditorPort.data(), state.lastImport.changes);
+		const reverted = HOTSTRING_IMPORT.revert(
+			HotstringEditorPort.data(),
+			state.lastImport.changes,
+			HotstringEditorPort.compare
+		);
 		HotstringEditorPort.replace(reverted.data);
 		state.lastImport = null;
 		document.getElementById('import-undo').hidden = true;

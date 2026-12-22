@@ -25,7 +25,8 @@
 			result,
 			/**
 			 * Adds a snippet.
-			 * @param {Object} entry - { trigger, builder, skip, flags, category: string[], label, where }.
+			 * @param {Object} entry - { trigger, builder, skip, flags, category: string[], label, where,
+			 *   enabled } where `enabled: false` is a snippet turned off in the source.
 			 */
 			item(entry) {
 				const trigger = typeof entry.trigger === 'string' ? entry.trigger : '';
@@ -40,7 +41,7 @@
 					{ is_word: true, auto_expand: false, is_case_sensitive: false, final_result: false },
 					entry.flags || {}
 				);
-				result.items.push({
+				const item = {
 					trigger,
 					output: built.output,
 					template: built.template,
@@ -49,7 +50,10 @@
 					label: entry.label || '',
 					where: entry.where || '',
 					lookalikes: built.lookalikes
-				});
+				};
+				// Like the personal file, an item says `enabled` only when it is off.
+				if (entry.enabled === false) item.enabled = false;
+				result.items.push(item);
 			},
 			/** Records a snippet that is not imported. */
 			skip(code, label, where, detail) {

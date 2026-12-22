@@ -26,7 +26,7 @@
 	}
 
 	/** Puts a replaced row back; returns whether the user gave its trigger another one since. */
-	function takeBackRemove(next, change) {
+	function takeBackRemove(next, change, compare) {
 		const inUse = next.sections.some((section) =>
 			(section.entries || []).some((entry) => entry.trigger === change.trigger)
 		);
@@ -39,7 +39,7 @@
 		const restored = Object.assign({}, change.entry);
 		delete restored.origin_id;
 		section.entries.push(restored);
-		section.entries.sort(parts.byTrigger);
+		section.entries.sort(compare);
 		return false;
 	}
 
@@ -59,14 +59,15 @@
 	 * left as the user made it and counted, never overwritten.
 	 * @param {Object} data - The current model.
 	 * @param {Array<Object>} changes - apply().changes.
+	 * @param {function(Object, Object): number} [compare] - The editor's order of entries.
 	 * @returns {{data: Object, edited: number}} The model without the import.
 	 */
-	function revert(data, changes) {
+	function revert(data, changes, compare) {
 		const next = parts.copyOf(data);
 		next.sections = next.sections || [];
 		let edited = 0;
 		for (const change of changes.slice().reverse())
-			if (TAKE_BACK[change.op](next, change)) edited++;
+			if (TAKE_BACK[change.op](next, change, compare || parts.byTrigger)) edited++;
 		return { data: next, edited };
 	}
 

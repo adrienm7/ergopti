@@ -5,29 +5,31 @@
  * MODULE: Hotstring Import Wizard — Rows of a Source
  * DESCRIPTION:
  * The table of a source's hotstrings: new, already there or in conflict, with
- * the choice a conflict needs, the category and the translations to check.
+ * the choice each row takes, the category and the translations to check.
  * ==============================================================================
  */
 
-/* global HOTSTRING_IMPORT_WIZARD_PARTS, HotstringEditorPort */
+/* global HOTSTRING_IMPORT, HOTSTRING_IMPORT_WIZARD_PARTS, HotstringEditorPort */
 (function (parts) {
 	'use strict';
 
 	const { el, t } = parts;
 
 	const OUTPUT_PREVIEW_CHARS = 80;
-	// Each id has its import.col.* or import.resolution.* key.
+	// Each id has its import.col.* key.
 	const ROW_COLUMNS = ['status', 'trigger', 'output', 'category', 'resolution'];
-	const RESOLUTIONS = ['keep', 'replace', 'rename'];
+	const { RESOLUTION } = HOTSTRING_IMPORT;
+	const NEW_CHOICES = [RESOLUTION.ADD, RESOLUTION.OFF, RESOLUTION.LEAVE];
+	const TAKEN_CHOICES = [RESOLUTION.KEEP, RESOLUTION.REPLACE, RESOLUTION.RENAME];
 
-	/** The choice of a row that conflicts. */
+	/** What happens to a row. */
 	function resolutionField(row, id) {
-		if (row.status === 'new') return el('span', { text: '—' });
 		const change = (event) => {
 			row.resolution = event.target.value;
 			parts.draw();
 		};
-		const options = RESOLUTIONS.map((value) =>
+		const choices = row.status === 'new' ? NEW_CHOICES : TAKEN_CHOICES;
+		const options = choices.map((value) =>
 			el('option', {
 				value,
 				selected: row.resolution === value,
@@ -62,6 +64,7 @@
 			const checks = row.item.lookalikes.map((code) =>
 				el('li', { text: t('import.lookalike.' + code) })
 			);
+			if (row.item.enabled === false) checks.push(el('li', { text: t('import.turned_off') }));
 			return el(
 				'tr',
 				{ className: `import-row ${row.status}`, 'data-importRow': `${groupIndex}:${rowIndex}` },
