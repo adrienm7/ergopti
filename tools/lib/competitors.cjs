@@ -162,6 +162,12 @@ function duplicates(values) {
 }
 
 /**
+ * A path template: `{id}` alone or starting a path. A fact may quote a
+ * product's own `{clipboard}` or `{cursor}` slot, which stays as written.
+ */
+const PATH_TEMPLATE = /\{([\w.]+)\}(?=\/)|^\{([\w.]+)\}$/g;
+
+/**
  * Fills the `{id}` path templates and `{@name}` product placeholders of a
  * parsed file, so no file types a repository path or a product name and every
  * reader sees the resolved text.
@@ -170,10 +176,23 @@ function duplicates(values) {
  * @throws {Error} On an unknown path id or product placeholder.
  */
 function resolveText(value) {
-	if (typeof value === 'string') return productNames.fillText(repoPaths.expand(value));
+	if (typeof value === 'string')
+		return productNames.fillText(
+			value.replace(PATH_TEMPLATE, (_, start, whole) => repoPaths.rel(start || whole))
+		);
 	if (Array.isArray(value)) return value.map(resolveText);
 	if (value === null || typeof value !== 'object') return value;
 	return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, resolveText(v)]));
+}
+
+/**
+ * Tells whether an entry owns a product that must state its price and does not.
+ * @param {object} entry A competitor entry.
+ * @returns {boolean} True when the price is missing and required.
+ */
+function lacksPrice(entry) {
+	const product = entry.product;
+	return Boolean(product) && product.category !== 'layout' && product.price === undefined;
 }
 
 /**
@@ -225,6 +244,8 @@ function validateCompetitors(sources, { schema, required }) {
 		for (const entry of file.competitors) {
 			for (const key of duplicates(entry.features.map((f) => f.key)))
 				problems.push(`${label}: ${entry.id} feature « ${key} » is listed twice`);
+			if (lacksPrice(entry))
+				problems.push(`${label}: ${entry.id} missing « price »; only a layout may omit it`);
 			if (entry.product)
 				for (const url of duplicates((entry.product.references || []).map((r) => r.url)))
 					problems.push(`${label}: ${entry.id} reference ${url} is listed twice`);
@@ -404,6 +425,16 @@ function ownRevision(root = repoPaths.REPO_ROOT) {
 }
 
 /**
+ * States a product's licence and price as far as they are known.
+ * @param {object} product The product block.
+ * @returns {string} The licence, then the price when stated.
+ */
+function terms(product) {
+	const licence = product.licence || 'licence not stated';
+	return product.price ? `${licence}, ${product.price}` : licence;
+}
+
+/**
  * Renders the Competitors section of one module's README.
  * @param {ReturnType<typeof validateCompetitors>[number]} module The module's file.
  * @param {Map<string, object>} byId The product blocks by id.
@@ -426,8 +457,9 @@ function renderReadmeSection(module, byId) {
 			})
 			.join(', ');
 		lines.push(
-			`- **[${p.name}](${p.url})**, compared with ${p.version} on ${p.checked} (${platforms}; ${p.licence}, ${p.price}).`
+			`- **[${p.name}](${p.url})**, compared with ${p.version} on ${p.checked} (${platforms}; ${terms(p)}).`
 		);
+		if (entry.summary) lines.push(`  - ${entry.summary}`);
 		if (entry.product_ref !== undefined)
 			lines.push(
 				`  Shared facts: [${entry.product_ref}](${path.posix.relative(module.dir, entry.product_ref)}/${COMPETITORS_FILE}).`

@@ -590,7 +590,7 @@
 		},
 		{
 			"id": "metrics-formatter-reuse",
-			"ordinal": 877,
+			"ordinal": 876,
 			"name": "the typing dashboard builds one date formatter for its calendar and one number formatter per style",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],

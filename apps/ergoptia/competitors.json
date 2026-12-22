@@ -48,7 +48,13 @@
 						"url": "https://getreuer.info/posts/keyboards/achordion/index.html",
 						"why": "Userspace predecessor of Chordal Hold"
 					}
-				]
+				],
+				"category": "firmware",
+				"strengths": [
+					"Feature-complete open keyboard firmware: layers, mod-tap, combos, tap dance and more.",
+					"Works identically on every host OS because the logic runs on the keyboard."
+				],
+				"notes": ["Also lists Leader Key, Unicode, Key Overrides, Caps Word, Auto Shift."]
 			},
 			"areas": ["tap-hold", "layers", "combos", "firmware"],
 			"features": [
@@ -123,6 +129,36 @@
 					"support": "yes",
 					"fact": "Caps Word turns off after 5000 ms of idle time by default.",
 					"source": "https://docs.qmk.fm/features/caps_word"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Key remapping: yes.",
+					"source": "https://docs.qmk.fm/"
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"fact": "Layers: yes.",
+					"source": "https://docs.qmk.fm/"
+				},
+				{
+					"key": "combos-chords",
+					"support": "yes",
+					"fact": "Combos chords: yes.",
+					"source": "https://docs.qmk.fm/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "QMK Configurator for basic keymaps; advanced use edits the source.",
+					"source": "https://docs.qmk.fm/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: C source (keymap.c) or QMK Configurator / JSON",
+					"source": "https://docs.qmk.fm/"
 				}
 			],
 			"better": [
@@ -133,7 +169,9 @@
 				"Lets a tap then a hold repeat the tap key.",
 				"Sends the modifier speculatively for mod-click.",
 				"Offers a leader key, tap dance and a one-shot tap toggle.",
-				"Publishes millisecond timeline tables for each decision mode."
+				"Publishes millisecond timeline tables for each decision mode.",
+				"Works identically on any computer with no software installed, including locked-down machines.",
+				"The richest feature set for custom keyboards."
 			],
 			"taken": [
 				{
@@ -145,8 +183,10 @@
 				"QMK needs a programmable keyboard and a firmware build; {@app} runs on any keyboard.",
 				"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.",
 				"Buffers every event until the tap-hold decision.",
-				"Exact behaviour at exactly the term boundary is not documented."
-			]
+				"Exact behaviour at exactly the term boundary is not documented.",
+				"{@app} needs no programmable keyboard: it brings layers and tap-holds to any built-in or office keyboard, plus text features firmware cannot offer."
+			],
+			"summary": "Keyboard firmware: the logic runs on the keyboard itself."
 		},
 		{
 			"id": "zmk",
@@ -183,7 +223,13 @@
 						"url": "https://zmk.dev/docs/features/studio",
 						"why": "Runtime keymap editing"
 					}
-				]
+				],
+				"category": "firmware",
+				"strengths": [
+					"Modern MIT-licensed firmware built for wireless keyboards.",
+					"Runtime keymap editing through ZMK Studio."
+				],
+				"notes": ["Built on Zephyr; designed with wireless support."]
 			},
 			"areas": ["tap-hold", "layers", "combos", "firmware"],
 			"features": [
@@ -258,6 +304,36 @@
 					"support": "yes",
 					"fact": "A caps word behavior is built in.",
 					"source": "https://zmk.dev/docs/keymaps/behaviors/caps-word"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Key remapping: yes.",
+					"source": "https://zmk.dev/"
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"fact": "Layers: yes.",
+					"source": "https://zmk.dev/docs/keymaps/behaviors/layers"
+				},
+				{
+					"key": "combos-chords",
+					"support": "yes",
+					"fact": "Combos chords: yes.",
+					"source": "https://zmk.dev/docs/keymaps/combos"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "ZMK Studio edits keymap layers without reflashing.",
+					"source": "https://zmk.dev/docs/features/studio"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: Devicetree (.keymap)",
+					"source": "https://zmk.dev/docs/keymaps/behaviors/hold-tap"
 				}
 			],
 			"better": [
@@ -266,7 +342,8 @@
 				"Has a prior-idle rule.",
 				"Lets a tap then a hold repeat the tap key.",
 				"Offers tap dance.",
-				"Shows a diagram comparing its flavours against the term."
+				"Shows a diagram comparing its flavours against the term.",
+				"Runs on the keyboard, so nothing is installed on the host; runtime keymap editing with ZMK Studio."
 			],
 			"taken": [
 				{
@@ -277,8 +354,10 @@
 			"differences": [
 				"ZMK needs a programmable, usually wireless, keyboard; {@app} runs on any keyboard.",
 				"Runs in keyboard firmware, wireless first, with runtime edits only through the alpha ZMK Studio.",
-				"The hold-tap page prose gives 125 ms for prior idle where its example code gives 150 ms."
-			]
+				"The hold-tap page prose gives 125 ms for prior idle where its example code gives 150 ms.",
+				"{@app} works on ordinary keyboards and adds hotstrings, predictions and metrics on the computer."
+			],
+			"summary": "Firmware for wireless custom keyboards."
 		},
 		{
 			"id": "kanata",
@@ -315,7 +394,15 @@
 						"url": "https://malpern.github.io/KeyPath/guides/home-row-mods/",
 						"why": "GUI over Kanata with typing-feel presets"
 					}
-				]
+				],
+				"category": "remapper",
+				"released": "2026-12-18",
+				"strengths": [
+					"One configuration file runs on Windows, macOS and Linux.",
+					"Rich firmware-like behaviour in software: layers, tap-hold, chords v2, macros, leader sequences and unicode output.",
+					"Actively released and LGPL-licensed."
+				],
+				"notes": ["Inspired by KMonad, cross-platform on Linux, macOS and Windows."]
 			},
 			"areas": ["tap-hold", "remapping", "layers", "combos"],
 			"features": [
@@ -390,6 +477,36 @@
 					"support": "partial",
 					"fact": "On Linux a tap-hold can make an earlier, still-held letter auto-repeat, with a documented workaround.",
 					"source": "https://github.com/jtroo/kanata/discussions/422"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Key remapping: yes.",
+					"source": "https://github.com/jtroo/kanata"
+				},
+				{
+					"key": "combos-chords",
+					"support": "yes",
+					"fact": "Documented as 'Input chords / combos (v2)' (defchordsv2); older per-layer chords v1 also exist.",
+					"source": "https://raw.githubusercontent.com/jtroo/kanata/main/docs/config.adoc"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "no",
+					"fact": "Not built in; the TCP server allows external tools to switch layers based on the active application.",
+					"source": "https://raw.githubusercontent.com/jtroo/kanata/main/docs/config.adoc"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "no",
+					"fact": "No built-in GUI; community tools such as kanata-tray and an online simulator exist.",
+					"source": "https://github.com/jtroo/kanata"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: Lisp-like S-expression (.kbd). Guide: 'The configuration file uses S-expression syntax from Lisps.'",
+					"source": "https://raw.githubusercontent.com/jtroo/kanata/main/docs/config.adoc"
 				}
 			],
 			"better": [
@@ -397,7 +514,9 @@
 				"Supports home-row mods on letter keys.",
 				"Has opposite-hand and prior-idle rules.",
 				"Has an online simulator to test a configuration.",
-				"Reloads its configuration live."
+				"Reloads its configuration live.",
+				"One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.",
+				"Small, focused and quick to set up for people who like configuration files."
 			],
 			"taken": [
 				{
@@ -408,8 +527,11 @@
 			"differences": [
 				"Its opposite-hand variant taps on timeout by default, unlike the hold-on-timeout of most tools.",
 				"On Windows, Win+L locks before its hook can act, and the issue was closed as not planned.",
-				"Global options such as prior idle and concurrency combine with per-action ones."
-			]
+				"Global options such as prior idle and concurrency combine with per-action ones.",
+				"{@app} adds what a remapper does not cover: hotstrings and autocorrection, local AI predictions, typing metrics and trackpad gestures, set from a menu.",
+				"Its behaviour is tested per OS in the repository's own suites."
+			],
+			"summary": "The closest cross-platform alternative for layers and tap-hold."
 		},
 		{
 			"id": "kmonad",
@@ -431,7 +553,14 @@
 						"url": "https://github.com/kmonad/kmonad/blob/master/keymap/tutorial.kbd",
 						"why": "Tap-hold variants with press and release notation"
 					}
-				]
+				],
+				"category": "remapper",
+				"released": "2026-05-03",
+				"strengths": [
+					"Mature, MIT-licensed software remapper with QMK-style layers, tap-hold and multi-tap buttons.",
+					"Runs on Linux, Windows and macOS from a single config language."
+				],
+				"notes": ["Written in Haskell; the project that inspired Kanata."]
 			},
 			"areas": ["tap-hold", "remapping", "layers"],
 			"features": [
@@ -488,14 +617,33 @@
 					"support": "partial",
 					"fact": "Taps are emitted with zero duration, and pause or around helpers are suggested when an app drops them.",
 					"source": "https://github.com/kmonad/kmonad/blob/master/keymap/tutorial.kbd"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Key remapping: yes.",
+					"source": "https://github.com/kmonad/kmonad"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: Lisp-like S-expression (.kbd). Tutorial: configuration language 'styled on various lisps'.",
+					"source": "https://github.com/kmonad/kmonad/blob/master/keymap/tutorial.kbd"
 				}
 			],
-			"better": ["Supports home-row mods on letter keys."],
+			"better": [
+				"Supports home-row mods on letter keys.",
+				"QMK-style layers and multi-tap buttons from a single config language on every system.",
+				"MIT licence and a long track record."
+			],
 			"taken": [],
 			"differences": [
 				"Its tutorial uses a compact press and release notation that maps directly to tests.",
-				"It has no opposite-hand rule."
-			]
+				"It has no opposite-hand rule.",
+				"{@app} is an end-user application with menus and defaults rather than a configuration language.",
+				"It bundles text features (hotstrings, predictions) that KMonad leaves to other tools."
+			],
+			"summary": "A mature remapper in the same family as Kanata."
 		},
 		{
 			"id": "keyd",
@@ -522,6 +670,16 @@
 						"url": "https://github.com/rvaiya/keyd",
 						"why": "Device ids and application mapper"
 					}
+				],
+				"category": "remapper",
+				"released": "2026-12-19",
+				"strengths": [
+					"Lightweight system daemon that works on X11, Wayland and the console alike.",
+					"Simple INI-like config with layers, overload (tap/hold), chords and macros."
+				],
+				"notes": [
+					"Linux-only daemon working at the evdev level, so it also works in a virtual terminal and under Wayland.",
+					"Unicode output requires the bundled compose file and the default US layout on the display server."
 				]
 			},
 			"areas": ["tap-hold", "remapping", "layers"],
@@ -585,17 +743,52 @@
 					"support": "yes",
 					"fact": "An ids section restricts a configuration to chosen devices.",
 					"source": "https://github.com/rvaiya/keyd"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Key remapping: yes.",
+					"source": "https://github.com/rvaiya/keyd"
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"fact": "Layers: yes.",
+					"source": "https://github.com/rvaiya/keyd"
+				},
+				{
+					"key": "combos-chords",
+					"support": "yes",
+					"fact": "'Chording' section; default chord interval 50 ms.",
+					"source": "https://github.com/rvaiya/keyd/blob/master/docs/keyd.scdoc"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Experimental, via keyd-application-mapper and ~/.config/keyd/app.conf.",
+					"source": "https://github.com/rvaiya/keyd"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: INI-like ([section] key = value). The project does not name the format INI.",
+					"source": "https://github.com/rvaiya/keyd"
 				}
 			],
 			"better": [
 				"Supports home-row mods on letter keys through lettermod.",
-				"Has a prior-idle rule."
+				"Has a prior-idle rule.",
+				"Works on X11, Wayland and the console with very little overhead.",
+				"A short INI-like file is enough for layers, overloads and chords."
 			],
 			"taken": [],
 			"differences": [
 				"Runs as a Linux daemon below the display server, so it works under Wayland.",
-				"Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing."
-			]
+				"Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing.",
+				"{@app} covers Windows and macOS with the same feature set, and adds hotstrings, predictions and metrics.",
+				"Its Linux driver is still an alpha; keyd is the more proven choice on Linux today."
+			],
+			"summary": "The lightweight Linux daemon many Linux users already run."
 		},
 		{
 			"id": "xremap",
@@ -622,7 +815,13 @@
 						"url": "https://docs.rs/crate/xremap/0.15.7/source/src/config/modmap_operator.rs",
 						"why": "Timeout default from source"
 					}
-				]
+				],
+				"category": "remapper",
+				"strengths": [
+					"Application-aware remapping on Linux, including Wayland.",
+					"Emacs-style shortcut remaps and modes in a compact YAML file."
+				],
+				"notes": ["Supports X11 and Wayland."]
 			},
 			"areas": ["remapping", "tap-hold"],
 			"features": [
@@ -679,13 +878,42 @@
 					"support": "partial",
 					"fact": "Application-specific rules exist, but GNOME and KDE Wayland need extra integrations.",
 					"source": "https://github.com/xremap/xremap"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Key remapping: yes.",
+					"source": "https://github.com/xremap/xremap"
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"fact": "Via modes that switch keymaps on and off.",
+					"source": "https://github.com/xremap/xremap"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Application-specific remapping by window class or title.",
+					"source": "https://github.com/xremap/xremap"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: YAML (JSON-compatible)",
+					"source": "https://github.com/xremap/xremap"
 				}
 			],
-			"better": [],
+			"better": [
+				"Per-application remapping that works on Wayland.",
+				"Emacs-style shortcut modes in a compact YAML file."
+			],
 			"taken": [],
 			"differences": [
-				"Emits the tap before the interrupting key instead of buffering, so event order differs from buffering engines."
-			]
+				"Emits the tap before the interrupting key instead of buffering, so event order differs from buffering engines.",
+				"{@app} brings the same keyboard and text features to all three systems from one menu."
+			],
+			"summary": "An application-aware remapper for Linux."
 		},
 		{
 			"id": "karabiner-elements",
@@ -721,6 +949,17 @@
 						"url": "https://gregorias.github.io/posts/home-row-mods-karabiner-elements",
 						"why": "Community approach and its limits"
 					}
+				],
+				"category": "remapper",
+				"released": "2026-11-26",
+				"strengths": [
+					"The de facto standard low-level key remapper on macOS, free and public domain.",
+					"Complex modifications cover tap-alone, simultaneous keys, variables and frontmost-application conditions in one JSON rule system.",
+					"Simple remaps need no file editing thanks to the GUI, and ready-made rules can be imported."
+				],
+				"notes": [
+					"Public-domain (Unlicense) licence.",
+					"Official site lists macOS 13 Ventura through macOS 27, Intel and Apple Silicon."
 				]
 			},
 			"areas": ["tap-hold", "remapping"],
@@ -784,16 +1023,59 @@
 					"support": "yes",
 					"fact": "The configuration file is watched and reloaded on change.",
 					"source": "https://karabiner-elements.pqrs.org/docs/json/location/"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Key remapping: yes.",
+					"source": "https://karabiner-elements.pqrs.org/"
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"fact": "No native layer object; layers are built with set_variable plus variable_if conditions in complex modifications.",
+					"source": "https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to/set-variable/"
+				},
+				{
+					"key": "combos-chords",
+					"support": "yes",
+					"fact": "'simultaneous' matches keys pressed within 50 ms.",
+					"source": "https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/from/simultaneous/"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Per application rules: yes.",
+					"source": "https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/conditions/frontmost-application/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Simple key mappings in the GUI; complex modifications are JSON rules, importable from an online library.",
+					"source": "https://karabiner-elements.pqrs.org/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI + JSON",
+					"source": "https://karabiner-elements.pqrs.org/"
 				}
 			],
-			"better": ["Reloads its configuration live from a watched JSON file."],
+			"better": [
+				"Reloads its configuration live from a watched JSON file.",
+				"A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.",
+				"Public-domain licence and a long, stable release history."
+			],
 			"taken": [],
 			"differences": [
 				"{@app} installs a remapping engine only on the user's click (maintainer decision of 2026-12-19).",
 				"It offers primitives rather than a tap-hold decision model.",
 				"to_if_alone sends down and up together, so a tapped key cannot auto-repeat.",
-				"{@app}'s macOS driver builds on Karabiner rules plus Hammerspoon."
-			]
+				"{@app}'s macOS driver builds on Karabiner rules plus Hammerspoon.",
+				"{@app} ships ready-made features (hotstrings, tap-holds, layers, gestures) configured from one menu instead of hand-written rules.",
+				"The same features run on Windows and Linux too."
+			],
+			"summary": "The reference remapper on macOS; {@app} builds on it there rather than replacing it."
 		},
 		{
 			"id": "powertoys-keyboard-manager",
@@ -820,6 +1102,16 @@
 						"url": "https://devblogs.microsoft.com/commandline/?p=11854",
 						"why": "Tap-alone remaps"
 					}
+				],
+				"category": "remapper",
+				"strengths": [
+					"Official Microsoft tool with a simple GUI editor; remaps apply immediately without a restart.",
+					"Covers key, shortcut, text, app-launch and URL actions, with per-app shortcut targeting."
+				],
+				"notes": [
+					"Does not work on the sign-in screen or password screens; elevated windows need PowerToys run as administrator.",
+					"Win+L and Ctrl+Alt+Del cannot be remapped; AltGr remapping is a known issue.",
+					"Cannot distinguish between multiple keyboards."
 				]
 			},
 			"areas": ["remapping"],
@@ -871,14 +1163,61 @@
 					"support": "yes",
 					"fact": "Remaps follow the physical key after an input-language change.",
 					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Key remapping: yes.",
+					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
+				},
+				{
+					"key": "combos-chords",
+					"support": "yes",
+					"fact": "'Chords' here are modifier + two sequential non-modifier keys (e.g. Shift+Ctrl+V, U), not simultaneous-key combos.",
+					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Shortcut remaps can be limited to a process name.",
+					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
+				},
+				{
+					"key": "text-expansion",
+					"support": "no",
+					"fact": "A key or shortcut can insert Unicode text, but there is no abbreviation-triggered expansion.",
+					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Gui configuration: yes.",
+					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI",
+					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
+				},
+				{
+					"key": "keyboard-layout-install",
+					"support": "no",
+					"fact": "Docs: remapping only works while PowerToys runs; it is not an OS layout.",
+					"source": "https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager"
 				}
 			],
-			"better": [],
+			"better": [
+				"Official, signed and easy: a GUI remap applies immediately.",
+				"Part of a suite many Windows users already install."
+			],
 			"taken": [],
 			"differences": [
 				"Microsoft advises against using it in games because it affects frame rate.",
-				"Other hooking applications can break it until it is toggled."
-			]
+				"Other hooking applications can break it until it is toggled.",
+				"{@app} goes beyond one-to-one remaps: tap-holds, layers, hotstrings, predictions and metrics, and the same on macOS and Linux."
+			],
+			"summary": "Microsoft's own, simple remapping tool."
 		},
 		{
 			"id": "hammerspoon",
@@ -909,6 +1248,14 @@
 						"url": "https://github.com/Hammerspoon/hammerspoon/issues/1103",
 						"why": "Taps stopping after garbage collection"
 					}
+				],
+				"category": "automation",
+				"strengths": [
+					"Scriptable bridge to macOS APIs, suited to fully custom keyboard engines.",
+					"Free and MIT-licensed."
+				],
+				"notes": [
+					"Hammerspoon 2 is a separate app with its own configuration; Hammerspoon 1 remains available."
 				]
 			},
 			"areas": ["automation", "remapping", "scripting"],
@@ -948,14 +1295,36 @@
 					"support": "partial",
 					"fact": "An event tap stops silently when its Lua object is garbage-collected.",
 					"source": "https://github.com/Hammerspoon/hammerspoon/issues/1103"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "hs.eventtap can intercept, delete and replace keyboard events.",
+					"source": "https://www.hammerspoon.org/docs/hs.eventtap.html"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "no",
+					"fact": "Configured by scripts.",
+					"source": "https://www.hammerspoon.org/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: Lua script (Hammerspoon 1) / JavaScript (Hammerspoon 2)",
+					"source": "https://www.hammerspoon.org/"
 				}
 			],
-			"better": [],
+			"better": [
+				"Anything macOS exposes can be scripted, for people who want to build their own tools."
+			],
 			"taken": [],
 			"differences": [
 				"The macOS driver is built on Hammerspoon; the comparison is with scripting it by hand.",
-				"It is a scripting platform, and {@app}'s macOS driver itself runs on it."
-			]
+				"It is a scripting platform, and {@app}'s macOS driver itself runs on it.",
+				"{@app} is a finished, tested application on top of it, with the same features on Windows and Linux."
+			],
+			"summary": "The scripting bridge {@app} uses on macOS."
 		},
 		{
 			"id": "circut",
@@ -1019,6 +1388,172 @@
 			"differences": [
 				"It is {@app}'s own Windows engine; a low-level hook that exceeds the system timeout is removed silently, so tap-hold timers must not block the callback."
 			]
+		},
+		{
+			"id": "bettertouchtool",
+			"product": {
+				"name": "BetterTouchTool",
+				"url": "https://folivora.ai/",
+				"version": "BetterTouchTool 6.1247",
+				"platforms": ["macos"],
+				"licence": "proprietary",
+				"price": "$15 one-time (2 years of updates); $25 lifetime",
+				"source": "https://folivora.ai/buy",
+				"checked": "2026-12-21",
+				"category": "automation",
+				"released": "2026-12-21",
+				"version_source": "https://folivora.ai/releases",
+				"strengths": [
+					"One affordable app for keyboard, trackpad and mouse customisation on macOS.",
+					"Conditional, per-app actions and tap/hold shortcuts without writing code."
+				],
+				"notes": ["Also customises trackpad gestures and mouse buttons."]
+			},
+			"features": [
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Shortcut-level remapping, Hyper Key, left/right Command distinction.",
+					"source": "https://folivora.ai/"
+				},
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"fact": "A key can have two shortcuts depending on tap or hold.",
+					"source": "https://folivora.ai/"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Global or per-app setup and conditional actions.",
+					"source": "https://folivora.ai/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Gui configuration: yes.",
+					"source": "https://folivora.ai/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI",
+					"source": "https://folivora.ai/"
+				},
+				{
+					"key": "ai-features",
+					"support": "yes",
+					"fact": "Custom AI agents per app using OpenAI, Anthropic or a local model.",
+					"source": "https://folivora.ai/"
+				}
+			],
+			"better": [
+				"Keyboard, trackpad, mouse and Touch Bar customisation in one polished app, without code.",
+				"A low one-time price."
+			],
+			"taken": [],
+			"differences": [
+				"{@app} is free and open source, and its gestures, tap-holds and hotstrings also run on Windows and Linux."
+			],
+			"summary": "An all-in-one input customiser for macOS."
+		},
+		{
+			"id": "keyboard-maestro",
+			"product": {
+				"name": "Keyboard Maestro",
+				"url": "https://www.keyboardmaestro.com/main/",
+				"version": "Keyboard Maestro 11.1.1",
+				"platforms": ["macos"],
+				"licence": "proprietary",
+				"price": "$36 one-time",
+				"source": "https://www.keyboardmaestro.com/main/",
+				"checked": "2026-12-21",
+				"category": "automation",
+				"strengths": [
+					"Deep macOS automation with a visual macro editor and many trigger types.",
+					"One-time price with no subscription."
+				]
+			},
+			"features": [
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"fact": "Hot Key trigger can fire on press, long press (v10+), release, repeat and multi-tap.",
+					"source": "https://wiki.keyboardmaestro.com/trigger/Hot_Key"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Macro Groups can target or exclude specific applications.",
+					"source": "https://wiki.keyboardmaestro.com/manual/Macro_Groups"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Typed String trigger runs a macro on a typed key sequence.",
+					"source": "https://wiki.keyboardmaestro.com/trigger/Typed_String"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Gui configuration: yes.",
+					"source": "https://www.keyboardmaestro.com/main/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI (macro editor)",
+					"source": "https://www.keyboardmaestro.com/main/"
+				}
+			],
+			"better": [
+				"Visual macros with many triggers and actions, far beyond typing.",
+				"A one-time price with no subscription."
+			],
+			"taken": [],
+			"differences": [
+				"{@app} stays focused on typing and is free, open source and cross-platform."
+			],
+			"summary": "A deep macOS automation tool."
+		},
+		{
+			"id": "interception-tools",
+			"product": {
+				"name": "Interception Tools",
+				"url": "https://gitlab.com/interception/linux/tools",
+				"version": "Interception Tools 0.6.8",
+				"platforms": ["linux"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0",
+				"price": "Free",
+				"source": "https://gitlab.com/interception/linux/tools",
+				"checked": "2026-12-21",
+				"category": "remapper",
+				"released": "2021-11-21",
+				"version_source": "https://gitlab.com/interception/linux/tools/-/tags",
+				"strengths": [
+					"Minimal, composable evdev pipeline that plugins build on.",
+					"Works below the display server, so it is independent of X11 or Wayland."
+				],
+				"notes": [
+					"Not a KMonad sibling: a separate GitLab project, described as 'a minimal composable infrastructure on top of libudev and libevdev'.",
+					"Most recent tag is from 2021."
+				]
+			},
+			"features": [
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Through composable plugins piped between input and output devices.",
+					"source": "https://gitlab.com/interception/linux/tools"
+				}
+			],
+			"better": ["Composable, tiny and independent of the display server."],
+			"taken": [],
+			"differences": [
+				"{@app} is a complete application rather than a building block, on all three systems."
+			],
+			"summary": "A minimal evdev pipeline for Linux plugins."
 		}
 	]
 }

@@ -572,7 +572,6 @@
 		"test:keyboard-web-corpora": "node ./tools/test/test-keyboard-web-corpora.cjs",
 		"test:keyboard-web-generated": "node ./tools/test/test-keyboard-web-generated.cjs",
 		"test:site-content": "node ./tools/test/test-site-content.cjs",
-		"test:site-content-catalog": "node ./tools/test/test-site-content-catalog.cjs",
 		"codegen:site-content": "node ./tools/codegen/codegen-site-content.cjs",
 		"codegen:site-layout-metrics": "node ./tools/codegen/codegen-site-layout-metrics.cjs",
 		"site-content:history": "node ./tools/codegen/codegen-site-history.cjs",

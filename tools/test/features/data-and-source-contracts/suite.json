@@ -1329,17 +1329,9 @@
 			"repro": "npm run test:site-content"
 		},
 		{
-			"id": "site-content-catalog",
-			"ordinal": 865,
-			"name": "every comparison fact of the website catalogue names its source and date, nulls carry a note, and each positioning note names a known product",
-			"cmd": "node",
-			"args": ["tools/test/test-site-content-catalog.cjs"],
-			"repro": "npm run test:site-content-catalog"
-		},
-		{
 			"id": "markdown-links",
 			"always": true,
-			"ordinal": 867,
+			"ordinal": 866,
 			"name": "every intra-repository Markdown link names a tracked path",
 			"cmd": "node",
 			"args": ["tools/test/test-markdown-links.cjs"],

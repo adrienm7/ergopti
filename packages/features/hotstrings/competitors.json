@@ -196,7 +196,15 @@
 						"url": "https://espanso.org/docs/install/linux/",
 						"why": "evdev and Wayland caveats"
 					}
-				]
+				],
+				"category": "text-expander",
+				"released": "2026-09-02",
+				"strengths": [
+					"Free, open-source text expander that runs on Windows, macOS and Linux.",
+					"Plain YAML matches are easy to version-control and share via the Espanso Hub.",
+					"Forms, scripts and app-specific configurations go beyond simple replacements."
+				],
+				"notes": ["Cross-platform, written in Rust."]
 			},
 			"features": [
 				{
@@ -282,6 +290,30 @@
 					"support": "partial",
 					"fact": "Expansion is blocked while a macOS app holds Secure Input, and the menu-bar icon changes to show it.",
 					"source": "https://espanso.org/docs/troubleshooting/secure-input/"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Per application rules: yes.",
+					"source": "https://espanso.org/docs/configuration/app-specific-configurations/"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Also forms, shell/script extensions and shareable packages on Espanso Hub.",
+					"source": "https://espanso.org/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "no",
+					"fact": "Configuration is by YAML files; a search bar exists but no settings editor was found.",
+					"source": "https://github.com/espanso/espanso"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: YAML",
+					"source": "https://github.com/espanso/espanso"
 				}
 			],
 			"better": [
@@ -290,7 +322,9 @@
 				"Offers fill-in forms that ask for fields during expansion.",
 				"Has a search bar to pick a snippet by name.",
 				"Supports regex triggers.",
-				"Switches automatically to clipboard paste for long replacements."
+				"Switches automatically to clipboard paste for long replacements.",
+				"A shared package hub and plain YAML files that are easy to version and share.",
+				"Forms, scripts and per-app configurations for advanced snippets."
 			],
 			"taken": [
 				{
@@ -303,9 +337,12 @@
 				"Plain triggers fire inside words by default; {@app} sets word-start rules per catalogue entry.",
 				"The output of an expansion never triggers another match.",
 				"Linux support reads evdev and writes uinput, and Wayland is labelled experimental.",
-				"Non-US layouts must be declared in keyboard_layout on Linux."
+				"Non-US layouts must be declared in keyboard_layout on Linux.",
+				"{@app} ships curated French and English hotstring catalogues and autocorrection out of the box, tuned for typing flow rather than snippet libraries.",
+				"It also handles keys (tap-holds, layers) and gestures, which Espanso does not."
 			],
-			"areas": ["text expansion"]
+			"areas": ["text expansion"],
+			"summary": "The leading open-source cross-platform text expander."
 		},
 		{
 			"id": "textexpander",
@@ -336,6 +373,14 @@
 						"url": "https://textexpander.com/learn/using/snippets/more-advanced-functions",
 						"why": "Cursor macro, fill-ins and script snippets"
 					}
+				],
+				"category": "text-expander",
+				"strengths": [
+					"Polished, team-oriented snippet sharing across Mac, Windows, Chrome and iOS.",
+					"Built-in AI help for writing and finding snippets."
+				],
+				"notes": [
+					"Free plan with no time limit; new accounts get a 30-day preview of advanced features."
 				]
 			},
 			"features": [
@@ -404,20 +449,49 @@
 					"support": "yes",
 					"fact": "Snippets can contain fill-in fields, optional sections and a cursor position macro.",
 					"source": "https://textexpander.com/learn/using/snippets/more-advanced-functions"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Text expansion: yes.",
+					"source": "https://textexpander.com/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Snippets are managed in the app/web interface.",
+					"source": "https://textexpander.com/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI (cloud-synced snippets)",
+					"source": "https://textexpander.com/"
+				},
+				{
+					"key": "ai-features",
+					"support": "yes",
+					"fact": "TextExpander AI creates and edits snippets through conversation and suggests snippets.",
+					"source": "https://textexpander.com/"
 				}
 			],
 			"better": [
 				"Team libraries and sharing for companies.",
 				"Offers fill-in fields inside snippets.",
-				"Has a snippet search UI."
+				"Has a snippet search UI.",
+				"Team sharing, administration and a polished cross-device experience, including mobile.",
+				"Built-in AI help to write and find snippets."
 			],
 			"taken": [],
 			"differences": [
 				"TextExpander is a cloud subscription; Ergopti is free and local.",
 				"It is a cloud-account product aimed at teams.",
-				"A 2026 community report describes part of the trigger left behind on macOS 26.4."
+				"A 2026 community report describes part of the trigger left behind on macOS 26.4.",
+				"{@app} is free, open source and local-first: no account, and typing data stays on the machine.",
+				"It runs on Linux, which TextExpander does not."
 			],
-			"areas": ["text expansion"]
+			"areas": ["text expansion"],
+			"summary": "A commercial snippet manager aimed at teams."
 		},
 		{
 			"id": "atext",
@@ -448,7 +522,11 @@
 						"url": "https://techyorker.com/products/atext/",
 						"why": "Price figures"
 					}
-				]
+				],
+				"category": "text-expander",
+				"released": "2024-07-09",
+				"strengths": ["Very low-cost text expander covering both Windows and macOS."],
+				"notes": ["Syncs snippets between Windows and macOS."]
 			},
 			"features": [
 				{
@@ -504,15 +582,38 @@
 					"support": "yes",
 					"fact": "Snippets sync through Dropbox, iCloud, OneDrive or Google Drive.",
 					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Text expansion: yes.",
+					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Gui configuration: yes.",
+					"source": "https://www.trankynam.com/atext/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI",
+					"source": "https://www.trankynam.com/atext/"
 				}
 			],
 			"better": [
 				"Can insert long text through the clipboard automatically.",
-				"Has a snippet search hotkey."
+				"Has a snippet search hotkey.",
+				"Inexpensive and simple on both Windows and macOS."
 			],
 			"taken": [],
-			"differences": ["Boundary and expansion rules are set per group rather than per entry."],
-			"areas": ["text expansion"]
+			"differences": [
+				"Boundary and expansion rules are set per group rather than per entry.",
+				"{@app} is free, open source, available on Linux, and ships curated catalogues instead of an empty snippet list."
+			],
+			"areas": ["text expansion"],
+			"summary": "A very low-cost text expander."
 		},
 		{
 			"id": "typinator",
@@ -548,6 +649,10 @@
 						"url": "https://tidbits.com/?p=14842",
 						"why": "Regex abbreviations"
 					}
+				],
+				"category": "text-expander",
+				"strengths": [
+					"System-wide expansion of text, images, dates, formulas and code on Mac, Windows and iOS."
 				]
 			},
 			"features": [
@@ -598,18 +703,39 @@
 					"support": "yes",
 					"fact": "A Windows version 1.0 shipped on 2026-11-30.",
 					"source": "https://ergonis.com/de/typinator/download/"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Text expansion: yes.",
+					"source": "https://www.ergonis.com/products/typinator/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Gui configuration: yes.",
+					"source": "https://www.ergonis.com/products/typinator/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI",
+					"source": "https://www.ergonis.com/products/typinator/"
 				}
 			],
 			"better": [
 				"Supports regex abbreviations on Mac.",
 				"Imports snippets from aText and TextExpander.",
-				"Offers fill-in forms."
+				"Offers fill-in forms.",
+				"Expands rich content (images, formulas, dates) and runs on iOS."
 			],
 			"taken": [],
 			"differences": [
-				"The Windows release is new, and its feature parity with the Mac version is not documented."
+				"The Windows release is new, and its feature parity with the Mac version is not documented.",
+				"{@app} is free and open source, runs on Linux, and also handles keys and gestures."
 			],
-			"areas": ["text expansion"]
+			"areas": ["text expansion"],
+			"summary": "A commercial text expander for Mac, Windows and iOS."
 		},
 		{
 			"id": "beeftext",
@@ -641,6 +767,12 @@
 						"url": "https://www.pcworld.com/article/3629630/beeftext-free-windows-text-tool-will-change-the-way-you-type.html",
 						"why": "Summary of the user manual and release notes"
 					}
+				],
+				"category": "text-expander",
+				"released": "2022-12-31",
+				"strengths": ["Free, MIT-licensed, simple GUI text expander for Windows."],
+				"notes": [
+					"README says the project is in maintenance mode: major fixes only, no new features."
 				]
 			},
 			"features": [
@@ -685,15 +817,35 @@
 					"support": "yes",
 					"fact": "A clipboard placeholder inserts the clipboard as plain text and is ignored when the clipboard holds no text.",
 					"source": "https://github.com/xmichelo/Beeftext/wiki"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Text expansion: yes.",
+					"source": "https://beeftext.org/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Screenshots show a GUI for creating combos.",
+					"source": "https://beeftext.org/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI",
+					"source": "https://beeftext.org/"
 				}
 			],
-			"better": [],
+			"better": ["Very simple GUI for a personal snippet list."],
 			"taken": [],
 			"differences": [
 				"It has been in maintenance mode since about June 2023, with fixes for Windows breakage only.",
-				"It never types the output, unlike {@app} which types keystrokes."
+				"It never types the output, unlike {@app} which types keystrokes.",
+				"{@app} adds curated catalogues, autocorrection and key features, and runs on macOS and Linux."
 			],
-			"areas": ["text expansion"]
+			"areas": ["text expansion"],
+			"summary": "A free, simple text expander for Windows."
 		},
 		{
 			"id": "phraseexpress",
@@ -719,7 +871,13 @@
 						"url": "https://phraseexpress.com/faq",
 						"why": "Output methods and licensing (search extract)"
 					}
-				]
+				],
+				"category": "text-expander",
+				"strengths": [
+					"Feature-rich expander with free personal use and one-time commercial licences.",
+					"Integrates many cloud and local AI models."
+				],
+				"notes": ["Personal use is free; professional use requires a licence after 30 days."]
 			},
 			"features": [
 				{
@@ -775,12 +933,45 @@
 					"support": "yes",
 					"fact": "Output goes through simulated keystrokes or the clipboard, with a per-phrase output target.",
 					"source": "https://phraseexpress.com/faq"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Text expansion: yes.",
+					"source": "https://www.phraseexpress.com/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Gui configuration: yes.",
+					"source": "https://www.phraseexpress.com/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI",
+					"source": "https://www.phraseexpress.com/"
+				},
+				{
+					"key": "ai-features",
+					"support": "yes",
+					"fact": "Summarise/rewrite phrases with cloud or local language models.",
+					"source": "https://www.phraseexpress.com/"
 				}
 			],
-			"better": ["Can ask for confirmation before expanding.", "Offers fill-in forms."],
+			"better": [
+				"Can ask for confirmation before expanding.",
+				"Offers fill-in forms.",
+				"Free for personal use with many integrations, including cloud and local AI models.",
+				"Mature tooling for organisations."
+			],
 			"taken": [],
-			"differences": ["The macOS edition supports only a subset of the Windows features."],
-			"areas": ["text expansion"]
+			"differences": [
+				"The macOS edition supports only a subset of the Windows features.",
+				"{@app} is open source, local-first and also on Linux, with keyboard features beyond text."
+			],
+			"areas": ["text expansion"],
+			"summary": "A feature-rich commercial text expander."
 		},
 		{
 			"id": "text-blaze",
@@ -956,7 +1147,13 @@
 						"url": "https://www.raycast.com/pricing",
 						"why": "Free and Pro plans"
 					}
-				]
+				],
+				"category": "launcher",
+				"strengths": [
+					"Snippets with auto-expansion are free inside a launcher many people already use.",
+					"Dynamic placeholders and per-app exclusions out of the box."
+				],
+				"notes": ["A launcher; snippets are one core feature among many."]
 			},
 			"features": [
 				{
@@ -1012,18 +1209,53 @@
 					"support": "yes",
 					"fact": "A cursor placeholder sets the caret position after expansion.",
 					"source": "https://manual.raycast.com/snippets.md"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "Snippet expansion can be disabled in listed applications.",
+					"source": "https://manual.raycast.com/snippets"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Keyword auto-expansion with dynamic placeholders such as {clipboard}, {cursor}, {date}.",
+					"source": "https://manual.raycast.com/snippets"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Gui configuration: yes.",
+					"source": "https://manual.raycast.com/snippets"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: GUI",
+					"source": "https://manual.raycast.com/snippets"
+				},
+				{
+					"key": "ai-features",
+					"support": "yes",
+					"fact": "AI is in paid plans only; the free plan has no AI.",
+					"source": "https://www.raycast.com/core-features/ai"
 				}
 			],
 			"better": [
 				"Imports snippets from several other expanders.",
 				"Excludes password managers by default.",
-				"Has a snippet search window."
+				"Has a snippet search window.",
+				"Snippets live inside a launcher with many other productivity extensions.",
+				"Dynamic placeholders and per-app exclusions with no setup."
 			],
 			"taken": [],
 			"differences": [
-				"Snippets are part of a launcher, and in-word expansion differs between Mac and Windows."
+				"Snippets are part of a launcher, and in-word expansion differs between Mac and Windows.",
+				"{@app} focuses on typing itself: hotstrings, autocorrection, predictions, tap-holds and metrics.",
+				"It is open source and runs on Linux."
 			],
-			"areas": ["text expansion"]
+			"areas": ["text expansion"],
+			"summary": "A launcher whose snippets come free with it."
 		},
 		{
 			"id": "autohotkey",
@@ -1064,7 +1296,15 @@
 						"url": "https://github.com/evilC/TapHoldManager",
 						"why": "Community tap-hold library used by the remapper entry"
 					}
-				]
+				],
+				"category": "automation",
+				"released": "2026-12-19",
+				"strengths": [
+					"Complete Windows automation language: remaps, hotkeys, hotstrings and arbitrary logic in one script.",
+					"Per-window context via #HotIf.",
+					"Free, GPL-licensed, with a large community and long history."
+				],
+				"notes": ["A full scripting language, not only a remapper."]
 			},
 			"features": [
 				{
@@ -1138,9 +1378,36 @@
 					"support": "yes",
 					"fact": "Hotstrings ignore input sent by AutoHotkey itself by default because replacements are sent at level 0.",
 					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "key-remapping",
+					"support": "yes",
+					"fact": "Key remapping: yes.",
+					"source": "https://www.autohotkey.com/docs/v2/misc/Remap.htm"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"fact": "#HotIf restricts remappings to specified windows.",
+					"source": "https://www.autohotkey.com/docs/v2/misc/Remap.htm"
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"fact": "Hotstrings 'expand abbreviations as you type them'.",
+					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: AutoHotkey script (.ahk)",
+					"source": "https://www.autohotkey.com/docs/v2/misc/Remap.htm"
 				}
 			],
-			"better": [],
+			"better": [
+				"A complete scripting language: anything scriptable on Windows can be built with it.",
+				"A very large community and decades of examples."
+			],
 			"taken": [
 				{
 					"what": "Hotstring case-conformance and word-boundary vectors",
@@ -1152,9 +1419,11 @@
 				"The ending-character set is global rather than per entry.",
 				"Abbreviations are limited to 40 characters, and the first matching definition wins.",
 				"Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.",
-				"It is {@app}'s own Windows engine, so its hotstring semantics shape the Windows driver."
+				"It is {@app}'s own Windows engine, so its hotstring semantics shape the Windows driver.",
+				"{@app} is a finished, tested application on top of it: no script to write, and the same features on macOS and Linux."
 			],
-			"areas": ["text expansion", "remapping"]
+			"areas": ["text expansion", "remapping"],
+			"summary": "The Windows automation language {@app} itself uses on Windows."
 		},
 		{
 			"id": "macos-text-replacements",

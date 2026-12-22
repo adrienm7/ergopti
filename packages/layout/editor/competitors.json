@@ -49,7 +49,16 @@
 				"licence": "proprietary",
 				"price": "free download",
 				"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout-editor",
+				"released": "2024-07-15",
+				"strengths": [
+					"Produces real, installable Windows keyboard layouts.",
+					"Official Microsoft tool, used as the installer back end by Kalamine."
+				],
+				"notes": [
+					"System requirements still list .NET Framework 1.0/1.1 and old Windows versions alongside Windows 10."
+				]
 			},
 			"features": [
 				{
@@ -63,11 +72,32 @@
 					"support": "partial",
 					"fact": "Lists Windows 10 and older systems and needs .NET Framework 1.0 or 1.1.",
 					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Gui configuration: yes.",
+					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: .klc (GUI editor)",
+					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
+				},
+				{
+					"key": "keyboard-layout-install",
+					"support": "yes",
+					"fact": "Packages layouts 'for subsequent deployment and installation'.",
+					"source": "https://www.microsoft.com/en-us/download/details.aspx?id=102134"
 				}
 			],
-			"better": [],
+			"better": ["Produces native, installable Windows layouts with an official tool."],
 			"taken": [],
-			"differences": []
+			"differences": [
+				"{@lab} edits and analyses layouts in the browser and exports them for every system."
+			],
+			"summary": "Microsoft's official tool for real Windows layouts."
 		},
 		{
 			"id": "ukelele",
@@ -80,7 +110,13 @@
 				"licence": "proprietary",
 				"price": "free (freeware licence)",
 				"source": "https://software.sil.org/ukelele/",
-				"checked": "2026-12-21"
+				"checked": "2026-12-21",
+				"category": "layout-editor",
+				"released": "2026-12-01",
+				"strengths": [
+					"The reference GUI editor for native macOS .keylayout files, including dead keys."
+				],
+				"notes": ["Developed by John Brownie at SIL; supports dead keys."]
 			},
 			"features": [
 				{
@@ -94,11 +130,80 @@
 					"support": "yes",
 					"fact": "Creates dead keys that modify the next character typed.",
 					"source": "https://software.sil.org/ukelele/"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"fact": "Drag-and-drop editor.",
+					"source": "https://software.sil.org/ukelele/"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: .keylayout XML (GUI editor)",
+					"source": "https://software.sil.org/ukelele/"
+				},
+				{
+					"key": "keyboard-layout-install",
+					"support": "yes",
+					"fact": "Can move layouts into and out of the installation folders (Keyboard Juggler functionality merged since 3.3).",
+					"source": "https://software.sil.org/ukelele/"
 				}
 			],
-			"better": [],
+			"better": ["The most complete editor for macOS .keylayout files, dead keys included."],
 			"taken": [],
-			"differences": []
+			"differences": ["{@lab} works on every system and measures a layout as it is edited."],
+			"summary": "The reference editor for native macOS layouts."
+		},
+		{
+			"id": "kalamine",
+			"product": {
+				"name": "Kalamine",
+				"url": "https://github.com/OneDeadKey/kalamine",
+				"version": "Kalamine 0.40",
+				"platforms": ["windows", "macos", "linux"],
+				"licence": "open-source",
+				"spdx": "MIT",
+				"price": "Free",
+				"source": "https://github.com/OneDeadKey/kalamine",
+				"checked": "2026-12-21",
+				"category": "layout-editor",
+				"released": "2026-04-19",
+				"version_source": "https://pypi.org/pypi/kalamine/json",
+				"strengths": [
+					"One text source generates native layouts for Windows, macOS, Linux and the web.",
+					"Free and MIT-licensed, with a Linux installer command built in."
+				],
+				"notes": [
+					"Outputs .ahk, .klc, .keylayout, XKB keymap/symbols, JSON and SVG from one TOML file."
+				]
+			},
+			"features": [
+				{
+					"key": "gui-configuration",
+					"support": "no",
+					"fact": "Text-based (TOML).",
+					"source": "https://github.com/OneDeadKey/kalamine"
+				},
+				{
+					"key": "config-format",
+					"support": "yes",
+					"fact": "Config format: TOML",
+					"source": "https://github.com/OneDeadKey/kalamine"
+				},
+				{
+					"key": "keyboard-layout-install",
+					"support": "yes",
+					"fact": "xkalamine installs XKB layouts on Linux; on Windows wkalamine builds MSKLC setup packages (MSKLC required); macOS .keylayout output is installed by copying.",
+					"source": "https://raw.githubusercontent.com/OneDeadKey/kalamine/main/README.rst"
+				}
+			],
+			"better": [
+				"One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence."
+			],
+			"taken": [],
+			"differences": ["{@lab} adds visual editing, analysis on real corpora and optimisation."],
+			"summary": "A cross-platform layout generator from one text source."
 		}
 	]
 }

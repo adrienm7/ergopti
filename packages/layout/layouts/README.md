@@ -180,53 +180,69 @@ Facts, sources and dates live in [competitors.json](competitors.json); edit it, 
 run `node tools/codegen/codegen-competitors-readme.cjs`.
 
 - **[Bépo](https://bepo.fr/wiki/Accueil)**, compared with no version found on 2026-12-21 (Linux, Windows, macOS; open-source, free).
+  - The most established French ergonomic layout.
   - [History](https://bepo.fr/wiki/Historique): Project timeline
   - [Ergo-L comparison](https://ergol.org/bepo/): Independent criticism of pinky and index load
   - [Statistics](https://bepo.fr/wiki/Statistiques): Published row and hand shares
   - Does better: It is standardised by AFNOR and has a long-established community and association behind it.
   - Does better: Its written placement rules (paired characters adjacent, capitals on Shift) give a durable, documented design method.
+  - Does better: A long-running community, standardised by AFNOR (1.1) and built into Linux and Windows 11.
+  - Does better: Widely supported by trainers and tools.
   - Deliberate difference: Bépo puts digits on Shift, while Ergopti gives digits in direct access.
   - Deliberate difference: Bépo is optimised for French only, while Ergopti also optimises English and code.
   - Deliberate difference: Bépo places m, z, w and ç in the right outer columns, while Ergopti was designed to lower outer-column use.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/bepo.md
+  - Deliberate difference: Ergopti keeps the common shortcuts on the left hand and the digits on the top row; compare both on the generated metrics.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/bepo.md Design rationale and criticisms: packages/layout/layouts/docs/research/bepo.md
 - **[Optimot](https://optimot.fr/)**, compared with Optimot 1.8 on 2026-12-21 (Linux, macOS, Windows; source-available, free).
+  - A French layout designed to answer criticisms of Bépo.
   - [Presentation](https://optimot.fr/presentation.html)
   - [Release notes](https://optimot.fr/release-notes.html): Version history
   - [Ergo-L comparison](https://ergol.org/bepo/): Independent right-pinky measurement
   - Does better: It reaches about 2,500 characters through dead keys, a far larger repertoire than Ergopti's.
   - Does better: It offers official variants for ortholinear and split boards.
+  - Does better: A very large character repertoire for scientific and literary text.
   - Deliberate difference: Optimot puts symbols first on the number row, while Ergopti gives digits in direct access.
   - Deliberate difference: Optimot is under CC BY-NC-SA (version not recorded in the research), while Ergopti is under MIT.
   - Deliberate difference: Ergopti began in 2022 as Optim7, a direct derivative of Optimot.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/optimot.md
+  - Deliberate difference: Ergopti is MIT-licensed, where Optimot's licence restricts commercial use.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/optimot.md Design rationale and criticisms: packages/layout/layouts/docs/research/optimot.md
 - **[Ergo-L](https://ergol.org/)**, compared with Ergo-L v1.0.0 on 2026-12-21 (Windows, macOS, Linux; open-source, free).
+  - A modern French layout built for shortcuts and compact keyboards.
   - [Presentation](https://ergol.org/presentation/): SFU tables and design goals
   - [Analysis article](https://ergol.org/articles/analyse_et_optimisation/): Method and analyser critique
   - [Repository](https://github.com/Nuclear-Squid/ergol): Source, corpus and analyser
   - Does better: It fits compact boards of 33 keys thanks to its one-key-from-home rule.
   - Does better: It ships in xkeyboard-config, so Linux users need no driver install.
   - Does better: It publishes a downloadable corpus and an open analyser that make its figures reproducible.
+  - Does better: Built into Linux, with installers for Windows and macOS; designed for compact boards.
   - Deliberate difference: Ergo-L reaches accents through one dead key, while Ergopti gives direct French accented letters.
   - Deliberate difference: Ergo-L targets compact boards, while Ergopti targets full ISO keyboards with a seventh right-hand column.
   - Deliberate difference: The authors concede that dedicated English layouts do better at English.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/ergo-l.md
+  - Deliberate difference: Ergopti and Ergo-L make different trade-offs; the generated metrics compare them on the same corpora.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/ergo-l.md Design rationale and criticisms: packages/layout/layouts/docs/research/ergo-l.md
 - **[Colemak](https://colemak.com/)**, compared with no version on 2026-12-21 (Windows, macOS, Linux; public-domain, free).
+  - The most popular English alternative layout.
   - [FAQ](https://colemak.com/FAQ): Design claims and conceded limits
   - [Workman author critique](https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/): D/H centre-column criticism
   - Does better: It ships natively in the major operating systems, so users need no driver install.
   - Does better: It moves only 17 keys from QWERTY, so migration is far cheaper than for Ergopti.
   - Does better: It is the third most popular English touch-typing layout, with a large community.
+  - Does better: Low switching cost from QWERTY and built into all three systems.
   - Deliberate difference: Colemak is English only, while Ergopti targets French, English and code.
   - Deliberate difference: Both keep the left-hand shortcuts, but Colemak does it by staying close to QWERTY.
   - Deliberate difference: Platform list relies on Wikipedia, a secondary source.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/colemak.md
+  - Deliberate difference: Ergopti is designed for French and English together.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/colemak.md Design rationale and criticisms: packages/layout/layouts/docs/research/colemak.md
 - **[Workman](https://workmanlayout.org/)**, compared with no version on 2026-12-21 (Windows, macOS, Linux; public-domain, free).
+  - An English layout that penalises lateral stretches.
   - [Original post](https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/): Design philosophy and comments
   - [carpalx thread](https://mk.bcgsc.ca/carpalx/docs/workman-thread.txt): carpalx effort comparison
   - Does better: Its hand-centred effort model with strong penalties on lateral index stretches is simple and reusable.
+  - Does better: Built into Linux; a clear design rationale.
   - Deliberate difference: Workman is English only and moves the shortcut letters that Ergopti keeps on the left.
   - Deliberate difference: The research did not record official installers, so no platform is listed.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/workman.md
+  - Deliberate difference: Ergopti is designed for French and English together.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/workman.md Design rationale and criticisms: packages/layout/layouts/docs/research/workman.md
 - **[Canary](https://github.com/Apsu/Canary)**, compared with Canary v1.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).
   - [Releases](https://github.com/Apsu/Canary/releases): v1.0 with community OS builds
   - [Layouts Wiki entry](https://layouts.wiki/layouts/english/2022/canary/): Uniform statistics
@@ -234,7 +250,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: It publishes a separate official form per board type (row-stagger with Angle Mod and ortholinear).
   - Deliberate difference: Canary is English only, while Ergopti targets French and English.
   - Deliberate difference: Canary was made by a community collaboration, while Ergopti has a single designer.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/canary.md
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/canary.md Design rationale and criticisms: packages/layout/layouts/docs/research/canary.md
 - **[Engram](https://engram-layouts.xyz/)**, compared with Engram-en v2025.10.31 on 2026-12-21 (Windows, macOS, Linux, web, iOS, Android; open-source, free).
   - [Engram-en page](https://engram-layouts.xyz/engram-en)
   - [Zenodo archive](https://zenodo.org/records/22074579): Archived code and data
@@ -244,15 +260,18 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: Engram is designed first for ortholinear boards, while Ergopti targets full ISO keyboards.
   - Deliberate difference: Engram has no French version, while Ergopti is French first.
   - Deliberate difference: Distributed through Keyman; the research did not list the platforms, so none is listed.
-  - The former engram.dev domain now serves an online casino; never link it. Design rationale and criticisms: packages/layout/layouts/docs/research/engram.md
+  - The former engram.dev domain now serves an online casino; never link it. Design rationale and criticisms: packages/layout/layouts/docs/research/engram.md Design rationale and criticisms: packages/layout/layouts/docs/research/engram.md
 - **[Colemak Mod-DH](https://colemakmods.github.io/mod-dh/)**, compared with no version on 2026-12-21 (Windows, macOS, Linux, Android; public-domain, free).
+  - Colemak with less centre-column use.
   - [Typing effort model](https://colemakmods.github.io/mod-dh/model.html): Effort grid that justifies the mod
   - [Ergo mods](https://dreymar.colemak.org/ergo-mods.html): CurlAngle standard for row-stagger
   - Does better: It separates physical geometry (staggered, Angle-modded or matrix) from the letter assignment in its published variants.
   - Does better: It ships in xkeyboard-config and several firmware formats, so it is easy to install.
+  - Does better: Variants for many keyboard shapes ship with Linux.
   - Deliberate difference: Colemak Mod-DH is English only, while Ergopti targets French and English.
   - Deliberate difference: Its effort model was written by its own author, who acknowledges the bias.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/colemak-dh.md
+  - Deliberate difference: Ergopti covers French characters natively.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/colemak-dh.md Design rationale and criticisms: packages/layout/layouts/docs/research/colemak-dh.md
 - **[Graphite](https://github.com/rdavison/graphite-layout)**, compared with no version on 2026-12-21 (macOS; open-source, free).
   - [Layouts Wiki entry](https://layouts.wiki/layouts/english/2023/graphite/)
   - [Commit history](https://github.com/rdavison/graphite-layout/commits/main): Initial commit and macOS bundle
@@ -261,7 +280,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: Graphite is English only, while Ergopti targets French and English.
   - Deliberate difference: Graphite keeps QWERTY Shift pairs, while Ergopti uses its own AltGr symbol layer.
   - Deliberate difference: Only a macOS bundle is recorded in the research.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/graphite.md
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/graphite.md Design rationale and criticisms: packages/layout/layouts/docs/research/graphite.md
 - **[Hands Down](https://sites.google.com/alanreiser.com/handsdown)**, compared with no version on 2026-12-21 (keyboard firmware, macOS; open-source, free).
   - [QMK implementations](https://github.com/moutis/HandsDown): the repository itself is GPL-3.0
   - [Hands Down Neu](https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu): Recommended family
@@ -271,13 +290,78 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: Hands Down's full benefit needs programmable firmware, while Ergopti works as an OS-level layout.
   - Deliberate difference: Hands Down is English first, while Ergopti is French first.
   - Deliberate difference: Firmware is listed as the official form; the OS bundles are not detailed per system in the research.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/hands-down.md
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/hands-down.md Design rationale and criticisms: packages/layout/layouts/docs/research/hands-down.md
 - **[Halmak](https://github.com/MadRabbit/halmak)**, compared with Halmak 2.2 on 2026-12-21 (macOS, Linux, Android; open-source, free).
   - [keyboard-genetics](https://github.com/MadRabbit/keyboard-genetics): Generator that produced it
   - [Layouts Wiki entry](https://layouts.wiki/layouts/english/2010s/halmak/)
   - Does better: It has the lowest finger travel of 36 layouts in The Typing Cat comparison, 69.2 m.
   - Deliberate difference: Halmak's fitness ignores rolls, redirects and skipgrams, while Ergopti scores them.
   - Deliberate difference: Halmak breaks the left-hand shortcuts, which Ergopti keeps.
-  - Design rationale and criticisms: packages/layout/layouts/docs/research/halmak.md
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/halmak.md Design rationale and criticisms: packages/layout/layouts/docs/research/halmak.md
+- **[Bépo 1.1 (AFNOR NF Z71-300)](https://bepo.fr/wiki/Version_1.1)**, compared with Bépo 1.1 (AFNOR NF Z71-300) 1.1rc2 on 2026-12-21 (Windows, Linux; licence not stated).
+  - Bépo 1.1, part of the French standard NF Z71-300.
+  - Does better: Built into Windows 11 and Linux: no driver needed there.
+  - Deliberate difference: Ergopti needs its own driver on each system.
+- **[AZERTY (French traditional)](https://en.wikipedia.org/wiki/AZERTY)**, compared with no version found on 2026-12-21 (Windows, macOS, Linux; licence not stated).
+  - The French default.
+  - Does better: Already on every keyboard and computer in France: nothing to learn or install.
+  - Deliberate difference: Ergopti is designed for comfort; the generated metrics show the difference in same-finger bigrams and travel.
+- **[AZERTY AFNOR (NF Z71-300)](https://norme-azerty.fr/)**, compared with AZERTY AFNOR (NF Z71-300) NF Z71-300 on 2026-12-21 (Windows, macOS, Linux; licence not stated).
+  - The improved AZERTY of the French standard.
+  - [AFNOR press kit](https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf): Publication date and scope
+  - [2017 draft for public enquiry](https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf): Optimisation method annex
+  - Does better: Letters and digits stay in place, so switching costs almost nothing; built into Windows 11 and Linux.
+  - Does better: It is an official French standard, so it carries institutional legitimacy and vendor recognition that Ergopti lacks.
+  - Does better: It keeps every AZERTY letter in place, so learning it costs almost nothing for AZERTY typists.
+  - Deliberate difference: Ergopti changes the letters to reduce effort, which takes relearning.
+  - Deliberate difference: AZERTY AFNOR does not move letters, while Ergopti reorganises all letters to cut same-finger bigrams.
+  - Deliberate difference: Accented capitals still need AltGr+Shift, while Ergopti gives direct French accented letters.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/azerty-afnor.md
+- **[QWERTY (US)](https://en.wikipedia.org/wiki/QWERTY)**, compared with no version found on 2026-12-21 (Windows, macOS, Linux; licence not stated).
+  - The global reference.
+  - Does better: Universal, and assumed by shortcuts and programming documentation.
+  - Deliberate difference: Ergopti types French natively and keeps shortcuts on the left hand.
+- **[QWERTY US-International](https://en.wikipedia.org/wiki/QWERTY)**, compared with no version found on 2026-12-21 (Windows, macOS, Linux; licence not stated).
+  - QWERTY with accents through dead keys.
+  - Does better: No relearning for QWERTY typists, built into every system.
+  - Deliberate difference: Ergopti types accented letters directly.
+- **[QWERTY-Lafayette](https://qwerty-lafayette.org/)**, compared with QWERTY-Lafayette 0.9 on 2026-12-21 (Windows, macOS, Linux; open-source).
+  - QWERTY adapted for French.
+  - Does better: Keeps the QWERTY letters, with drivers for all three systems.
+  - Deliberate difference: Ergopti reorganises the letters for French and English comfort.
+- **[Dvorak](https://en.wikipedia.org/wiki/Dvorak_keyboard_layout)**, compared with no version found on 2026-12-21 (Windows, macOS, Linux; licence not stated).
+  - The oldest ergonomic alternative.
+  - [US patent 2,040,248](https://patents.google.com/patent/US2040248): Original 1932 filing
+  - [The Fable of the Keys](https://ideas.repec.org/a/ucp/jlawec/v33y1990i1p1-25.html): Main critique of its evidence
+  - Does better: Standardised by ANSI and built into every system.
+  - Does better: It is an ANSI standard with decades of history and wide recognition.
+  - Deliberate difference: Ergopti is designed for French and keeps common shortcuts in reach.
+  - Deliberate difference: Dvorak is English only, while Ergopti targets French and English.
+  - Deliberate difference: Dvorak buys high alternation at the cost of few rolls, while Ergopti maximises rolls without sacrificing alternation.
+  - Deliberate difference: The research did not cover which systems ship it, so no platform is listed.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/dvorak.md
+- **[Neo 2](https://neo-layout.org/)**, compared with Neo 2 2 on 2026-12-21 (Windows, macOS, Linux; licence not stated).
+- **[Arensito](https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard)**, compared with no version found on 2026-12-21 (Linux; licence not stated, free).
+  - [Development history](https://www.pvv.ntnu.no/~hakonhal/main.cgi/keyboard/arensito_devel)
+  - [Comparison applet](https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard/compare): Author's distance comparison
+  - Does better: It optimises the programming-symbol layer as its own problem with its own code corpus, placing symbols by what follows them.
+  - Deliberate difference: Arensito needs a contoured keyboard with thumb clusters, while Ergopti targets ordinary ISO keyboards.
+  - Deliberate difference: Arensito is English only and has been unmaintained since 2004.
+  - Deliberate difference: Linux is listed because the author ships an xmodmap file; no other driver was found.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/arensito.md
+- **[Gallium](https://github.com/GalileoBlues/Gallium)**, compared with no version found on 2026-12-21 (Windows, macOS, Linux; licence not stated, free).
+  - [Layouts Wiki entry](https://layouts.wiki/layouts/english/2023/gallium/): Uniform statistics
+  - [Kanata configuration](https://raw.githubusercontent.com/GalileoBlues/Gallium/main/Kanata/Gallium.cfg)
+  - Does better: It offers official column-stagger and row-stagger variants, a pattern that serves both laptops and split keyboards.
+  - Deliberate difference: Gallium is English only, while Ergopti targets French and English.
+  - Deliberate difference: Gallium puts more work on pinky and ring fingers than Colemak, per its README.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/gallium.md
+- **[Maltron letter layout](https://maltron.com/the-maltron-letter-layout-advantage.html)**, compared with no version found on 2026-12-21 (keyboard firmware; licence not stated, sold with PCD Maltron keyboards).
+  - [Malt 1977 paper, p. 6:7](https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_007.pdf): Comparison tables with Dvorak
+  - [Maltron history](https://www.maltron.com/maltron-history.html)
+  - Does better: It was designed together with its own contoured keyboard, so layout and hardware match.
+  - Does better: Its 1977 paper is a rare primary source with explicit requirements and full comparison tables.
+  - Deliberate difference: Maltron needs a thumb E key, while Ergopti works on standard ISO keyboards.
+  - Design rationale and criticisms: packages/layout/layouts/docs/research/maltron.md
 
 <!-- competitors:end -->
