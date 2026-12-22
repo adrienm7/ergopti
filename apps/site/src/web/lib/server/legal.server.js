@@ -32,6 +32,9 @@ const CONNECTIONS = 'network-connections.md';
 /** The legal pages, by the name in their address. */
 export const LEGAL_PAGES = Object.freeze(['notice', 'privacy', 'licences']);
 
+/** Whether the publisher has confirmed the pages; if not, each says it is a draft. */
+export const LEGAL_REVIEWED = facts.reviewed;
+
 /** The sentences that depend on a fact, per language. */
 const SENTENCES = {
 	en: {
@@ -57,9 +60,13 @@ function source(language, name) {
 	return language === 'fr' ? text.replace(DOUBLE_SIGNS, NO_BREAK_SPACE) : text;
 }
 
-/** Fill every {placeholder}; an unknown or empty one stops the build. */
+/** A placeholder of the text, or the start of an address: « {publisher} », « (site:issues ». */
+const PLACEHOLDER = /\{([\w.]+)\}|(?<=\]\()site:(\w+)/g;
+
+/** Fill every placeholder; an unknown or empty one stops the build. */
 function fill(text, values) {
-	return text.replace(/\{([\w.]+)\}/g, (placeholder, name) => {
+	return text.replace(PLACEHOLDER, (placeholder, word, address) => {
+		const name = word ?? address;
 		const value = values[name];
 		if (typeof value !== 'string') throw new Error(`legal: ${placeholder} has no value`);
 		return value;
