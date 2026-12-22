@@ -4097,6 +4097,17 @@ and says why (`second_launch.*`). A launch that does not start never ends
 silently. Action: keep the restart pinned by `testASecondLauncherAsksTheRunningOneToQuitAndTakesOver` and
 `test_second_launch_restarts_the_running_daemon`.
 
+## Only the menu's Quit row may ask first, off by default (2026-12-22, agent decision)
+
+`script.confirm_quit` (« Demander avant de quitter », Configuration menu) makes
+the Quit row ask before quitting on the three drivers. Off by default, by
+analogy with the 2026-12-20 decision that a row naming its action needs no second
+prompt; to review by the maintainer. The script_quit shortcut and gesture, a
+logoff, a shutdown, an update, a reload and a second launch never ask. Action: a
+new way out of the application calls the driver's own quit, never
+`quit_confirmation`; a click during the Windows start goes through
+`QuitConfirmation_FromTray` like the drawn row.
+
 ## Agent decisions of 2026-11-11 to 2026-11-13 validated as they are (2026-11-13)
 
 Structured import keeps action/state names and modifier tokens; the editor

@@ -35,6 +35,7 @@ two disagree in either direction.
 | `script.show_error_dialog`                                    | —               | —                                      | `webview2`           |
 | `script.reading_font`                                         | —               | —                                      | —                    |
 | `script.reading_spacing`                                      | —               | —                                      | —                    |
+| `script.confirm_quit`                                         | —               | —                                      | —                    |
 | `script.alt_gr_is_kana_remap`                                 | n/a             | n/a                                    | —                    |
 | `hotstrings.enabled`                                          | —               | n/a                                    | n/a                  |
 | `hotstrings.dynamic.enabled`                                  | —               | `evdev`, `uinput`                      | —                    |

@@ -445,6 +445,20 @@ enum_values = ["default", "wide"]
 description_key = "menu.configuration.reading_spacing"
 platforms = ["ahk", "hs", "linux"]
 
+# Whether the menu's Quit row asks first (Configuration menu). Off by default: a
+# row that names its action is the decision (maintainer, 2026-12-20), and the
+# next start undoes a quit. Only that row asks: the shortcut and gesture action,
+# a logoff, a shutdown, an update, a reload and a second launch never do.
+[[features.script]]
+id = "confirm_quit"
+requires = { macos = [], linux = [], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.configuration.confirm_quit"
+platforms = ["ahk", "hs", "linux"]
+
 # "auto" reads the AltGr family from the layout; true and false force it when
 # that probe is wrong. It is a parameter, not an activation: it tells the driver
 # which key the layout's AltGr is and changes no input by itself, so an empty

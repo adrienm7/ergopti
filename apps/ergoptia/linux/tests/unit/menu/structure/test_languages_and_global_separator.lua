@@ -136,6 +136,9 @@ helpers.describe("tray layout (linux): language header and global separator", fu
 				:gsub("{2}", i18n.get("menu.configuration.reading_font.default"))),
 			(i18n.get("common.label_value"):gsub("{1}", i18n.get("menu.configuration.reading_spacing"))
 				:gsub("{2}", i18n.get("menu.configuration.reading_spacing.default"))),
+			"-",
+			title("menu.configuration.header_quit"),
+			i18n.get("menu.configuration.confirm_quit"),
 			-- No « Anti-veille »: it moved to the Shortcuts menu on 2026-12-20.
 		}, " | "), "Uninstall moved to the Version / Updates submenu; the download proxy moved here from Debug")
 		-- The folders editor, as on the other two drivers, not the file manager.

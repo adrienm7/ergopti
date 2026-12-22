@@ -681,6 +681,8 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include vendor/WebView2.ahk
 BootProfile_Stamp("WebView and metrics UI state initialised")
 #Include core/ui/engine/webview/utils.ahk
+; Before the boot reads its setting: this include seeds the unread value.
+#Include core/lifecycle/engine/shutdown/quit_confirmation.ahk
 #Include core/network/adapters/failure_host.ahk
 #Include updater/ui/download_window/session.ahk
 #Include updater/ui/download_window/init.ahk
@@ -911,6 +913,7 @@ LoggerInit()
 ErrorDialog_Init(_IniCache)
 ; The windows' font and spacing, read before any window can open
 ReadingPrefs_Init(_IniCache)
+QuitConfirmation_Init(_IniCache)
 ; The native menus take the Windows 11 corners and the system's dark mode
 ; before the tray is first shown, and the tray menu draws in that font too
 TrayMenuStyle_Init()

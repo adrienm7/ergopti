@@ -296,6 +296,7 @@ local MODULES = {
 	"tests.unit.settings.scope.test_composition",
 	"tests.unit.settings.scope.test_reset_failure",
 	"tests.unit.menu.test_feature_notice",
+	"tests.unit.core.lifecycle.shutdown.test_quit_confirmation",
 	"tests.unit.core.lifecycle.shutdown.test_quit_request",
 	"tests.unit.core.lifecycle.test_typed_input_withheld",
 	"tests.unit.settings.scope.test_transaction",

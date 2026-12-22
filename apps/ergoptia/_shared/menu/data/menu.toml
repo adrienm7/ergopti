@@ -1191,6 +1191,19 @@ path = "script.reading_spacing"
 show_current_choice = true
 current_choice_label_value = true
 
+[[menu.configuration_menu]]
+type = "---"
+
+[[menu.configuration_menu]]
+type = "section_header"
+i18n = "menu.configuration.header_quit"
+
+[[menu.configuration_menu]]
+type = "check"
+id = "confirm_quit"
+i18n = "menu.configuration.confirm_quit"
+checked_when = ["confirm_quit_enabled"]
+
 # The same groups on every driver, each under its title (maintainer,
 # 2026-12-03): « Bugs et suggestions » (reporting a bug, suggesting a feature),
 # then the logs, then « Diagnostic », which holds the diagnostics window, the
