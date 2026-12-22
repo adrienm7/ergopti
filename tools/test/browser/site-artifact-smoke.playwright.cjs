@@ -14,8 +14,9 @@ const { SITE_ROUTES } = artifact;
 // carry the reference keyboard; their « Essayer » link opens Ergopti Studio's
 // « Essayer » tab on Ergopti, whose frame carries the emulator (maintainer,
 // 2026-11-21); each product's installation page carries its downloads.
+// The section's overview is a new page, with neither: its former sub-pages keep both.
 const LAYOUT_SECTION = '/ergopti';
-const NAVIGATION_FROM = '/ergopti';
+const NAVIGATION_FROM = '/ergopti/presentation';
 const EMULATION_ROUTE = '/lab/essayer';
 const EMULATION_TARGET = EMULATION_ROUTE + '?layout=ergopti';
 const EMULATION_FRAME = 'main iframe.studio-frame';
@@ -23,9 +24,9 @@ const NAVIGATION_LINK = 'nav.subnav a[href$="lab/essayer?layout=ergopti"]';
 const LAYOUT_DOWNLOADS_ROUTE = '/ergopti/installation';
 const PLUS_DOWNLOADS_ROUTE = '/ergoptia/installation';
 
-/** Whether a site route belongs to the Disposition Ergopti section. */
+/** Whether a site route is a former page of the Disposition Ergopti section. */
 function isLayoutRoute(route) {
-	return route === LAYOUT_SECTION || route.startsWith(LAYOUT_SECTION + '/');
+	return route.startsWith(LAYOUT_SECTION + '/');
 }
 
 const FIXTURE_TAG = 'v0.0.0-smoke-fixture';
@@ -67,7 +68,12 @@ const MIME = Object.freeze({
 	'.pdf': 'application/pdf',
 	'.mp4': 'video/mp4',
 	// The film's captions; GitHub Pages serves them as text/vtt too.
-	'.vtt': 'text/vtt; charset=utf-8'
+	'.vtt': 'text/vtt; charset=utf-8',
+	// The search index; GitHub Pages has no type for its files either.
+	'.pagefind': 'application/octet-stream',
+	'.pf_meta': 'application/octet-stream',
+	'.pf_index': 'application/octet-stream',
+	'.pf_fragment': 'application/octet-stream'
 });
 
 /** Decode the raw request path before URL normalization can hide traversal. */

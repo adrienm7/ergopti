@@ -638,7 +638,10 @@ function checkTargetMinimum() {
  * page and frame runs the label and timed-notice collectors.
  */
 function checkCognitive() {
-	assert.deepEqual(scan.NAVIGATION_REGIONS, { header: '#page > header', footer: '#page > footer' });
+	assert.deepEqual(scan.NAVIGATION_REGIONS, {
+		header: '#page > header, header.top',
+		footer: '#page > footer, footer.foot'
+	});
 	const links = (names) => ({
 		lang: 'fr',
 		links: names.map((name) => ({ href: '/' + name, name }))

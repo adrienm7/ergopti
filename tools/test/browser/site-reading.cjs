@@ -43,8 +43,9 @@ const OVERLAP_MIN_SHARE = 0.25;
 const OVERLAP_MIN_WIDTH_PX = 2;
 // Sub-pixel rounding of text boxes against their container.
 const CLIP_TOLERANCE_PX = 1;
-// The site header (Header.svelte), sticky at the top of the window.
-const SITE_HEADER_SELECTOR = '#page > header';
+// The site header: the former frame's (Header.svelte), sticky at the top of the
+// window, or the new frame's (SiteHeader.svelte).
+const SITE_HEADER_SELECTOR = '#page > header, header.top';
 // The reflow widths (WCAG 1.4.10 names 320 CSS pixels; 375 is a common phone)
 // and the phone's height in CSS pixels.
 const REFLOW_WIDTHS = Object.freeze([320, 375]);

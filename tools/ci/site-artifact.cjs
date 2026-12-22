@@ -47,10 +47,28 @@ const SITE_ROUTES = Object.freeze([
 	'/ergoptia/configuration',
 	'/ergoptia/installation',
 	'/ergoptia/faq',
+	'/ergoptia/text-expansion',
+	'/ergoptia/text-expansion/french-autocorrection',
+	'/ergoptia/ai',
+	'/ergoptia/settings',
+	'/ergoptia/help',
 	'/lab',
 	'/lab/comparer',
 	'/lab/essayer',
-	'/lab/ergotype'
+	'/lab/ergotype',
+	'/compare',
+	'/compare/apps',
+	'/compare/trainers',
+	'/developers',
+	'/developers/keyviz',
+	'/learn',
+	'/learn/blog',
+	'/learn/glossary',
+	'/learn/what-are-home-row-mods',
+	'/download',
+	'/changelog',
+	'/accessibility',
+	'/search'
 ]);
 const SITE_BROWSERS = Object.freeze(['chromium', 'webkit']);
 

@@ -40,6 +40,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { isNewPage } = require('../lib/site-frames.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const reading = require('./site-reading.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
@@ -58,22 +59,11 @@ const AUDITED_ROUTES = Object.freeze([
 	'/lab/optimiser',
 	'/accessibilite',
 	'/404',
-	'/accessibility',
-	'/changelog',
-	'/compare',
-	'/compare/apps',
-	'/compare/trainers',
-	'/developers',
-	'/developers/keyviz',
-	'/download',
-	'/learn',
-	'/learn/blog',
 	'/learn/blog/rolls-or-alternation',
-	'/learn/glossary',
-	'/learn/glossary/same-finger-bigram',
-	'/learn/what-are-home-row-mods',
-	'/search'
+	'/learn/glossary/same-finger-bigram'
 ]);
+// A page of the former frame, for the checks of its menu.
+const FORMER_PAGE = '/ergoptia/faq';
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 // The site's languages, each scanned with its own baselines: the browser
@@ -102,7 +92,12 @@ const PHONE_VIEWPORT = Object.freeze({ width: 320, height: 800 });
 const STUDIO_BAR_WIDTHS = Object.freeze([320, 375, 768]);
 // The site's repeated navigation regions (WCAG 3.2.3, 3.2.4): the header
 // and, but on the Studio pages, the footer.
-const NAVIGATION_REGIONS = Object.freeze({ header: '#page > header', footer: '#page > footer' });
+// Each in the former frame (LegacyShell) and in the new one (SiteHeader, SiteFooter): the
+// check compares pages of one language, so the French and the English frame each with itself.
+const NAVIGATION_REGIONS = Object.freeze({
+	header: '#page > header, header.top',
+	footer: '#page > footer, footer.foot'
+});
 // The three ratchets of each language: axe and the behaviour checks (nodes
 // per page, scheme, frame and rule), the reading checks (site-reading.cjs:
 // offending elements per page, reading mode, frame and check) and
@@ -135,8 +130,9 @@ const PREFERENCES_KEY = 'ergopti-a11y-preferences';
 const FRAME_QUIET_MS = 500;
 // Longest a frame may stay busy (aria-busy="true") before the scan fails.
 const BUSY_TIMEOUT_MS = 60000;
-// Longer than one demo of the Ergoptia hero (typing, preview, result: about 3.5 s).
-const HERO_CYCLE_MS = 4500;
+// New pages checked for motion, and how long each is watched.
+const STILL_ROUTES = Object.freeze(['/', '/ergopti', '/ergoptia', '/learn']);
+const STILL_MS = 1500;
 
 /**
  * Key of one counted violation row.
@@ -455,6 +451,39 @@ function navigationFindings(pages, locale) {
 }
 
 /**
+ * The new pages' frame on a narrow screen, by the keyboard alone: the skip link
+ * comes first and leads to the content, the menu opens from its button, takes
+ * the focus next and gives it back when Escape closes it.
+ */
+async function exerciseNewFrame(page, origin, basePath, walked) {
+	await page.goto(origin + basePath + '/', { waitUntil: 'networkidle' });
+	const focused = () =>
+		page.evaluate(() => ({
+			id: document.activeElement.id,
+			classes: document.activeElement.className
+		}));
+	await page.keyboard.press('Tab');
+	assert.match((await focused()).classes, /\bskip\b/, 'The skip link is the first keyboard stop');
+	await page.keyboard.press('Enter');
+	assert.equal((await focused()).id, 'content', 'The skip link leads to the content');
+	const firstLink = page.locator('#site-menu a').first();
+	assert.equal(await firstLink.isVisible(), false, 'A closed menu hides its links');
+	await page.focus('.menu-button');
+	await page.keyboard.press('Enter');
+	await firstLink.waitFor({ state: 'visible' });
+	await noteRendered(walked, '/', page.mainFrame(), page, origin, basePath);
+	await page.keyboard.press('Tab');
+	assert.equal(
+		await firstLink.evaluate((link) => link === document.activeElement),
+		true,
+		'The open menu is the next keyboard stop'
+	);
+	await page.keyboard.press('Escape');
+	await firstLink.waitFor({ state: 'hidden' });
+	assert.match((await focused()).classes, /\bmenu-button\b/, 'Closing gives the focus back');
+}
+
+/**
  * What a scan cannot see: the keyboard reaches the skip link first and opens
  * the narrow-screen menu, the settings dialog has no violation of its own, and
  * a setting reaches the Studio frame, survives a reload and resets.
@@ -499,13 +528,14 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await page.keyboard.press('Escape');
 		// A narrow screen: the menu opens from the keyboard and hides its links when closed.
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto(origin + basePath + '/', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + FORMER_PAGE, { waitUntil: 'networkidle' });
 		const firstLink = page.locator('#menu-pages > a').first();
 		assert.equal(await firstLink.isVisible(), false, 'A closed menu hides its links');
 		await page.focus('#menu-btn');
 		await page.keyboard.press('Space');
 		await firstLink.waitFor({ state: 'visible' });
-		await noteRendered(walked, '/', page.mainFrame(), page, origin, basePath);
+		await noteRendered(walked, FORMER_PAGE, page.mainFrame(), page, origin, basePath);
+		await exerciseNewFrame(page, origin, basePath, walked);
 	} finally {
 		await page.close();
 	}
@@ -810,33 +840,43 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 }
 
 /**
- * The Ergoptia hero demo, with motion allowed, cycles on its own; its pause
- * button stops it on the shown result (WCAG 2.2.2) and starts it again.
+ * The new pages move nothing by themselves (WCAG 2.2.2), motion allowed: no
+ * animation runs once a page has loaded, no media plays, and the page looks
+ * the same after a while. A demo that moved would need a pause button.
  */
-async function exerciseHeroPause(context, origin, basePath, inflight) {
+async function exerciseStillness(context, origin, basePath, inflight) {
 	const page = await context.newPage();
 	try {
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto(origin + basePath + '/ergoptia', { waitUntil: 'networkidle' });
+		for (const route of STILL_ROUTES) {
+			await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
+			await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+			const moving = await page.evaluate(() => [
+				...document.getAnimations().map((animation) => 'animation ' + animation.playState),
+				...Array.from(document.querySelectorAll('video, audio'))
+					.filter((media) => media.autoplay || !media.paused)
+					.map((media) => media.tagName + ' plays by itself')
+			]);
+			assert.deepEqual(moving, [], 'Nothing moves by itself on ' + route);
+			const shown = await page.screenshot();
+			await page.waitForTimeout(STILL_MS);
+			assert.ok(shown.equals(await page.screenshot()), route + ' looks the same after a while');
+		}
+	} finally {
+		await page.close();
+	}
+}
+
+/** The former app pages say the language they are read in, and switch it (WCAG 3.1.1). */
+async function exerciseLanguageSwitch(context, origin, basePath, inflight) {
+	const page = await context.newPage();
+	try {
+		await page.goto(origin + basePath + FORMER_PAGE, { waitUntil: 'networkidle' });
 		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
-		// The page follows the browser's language, English on the runner, and
-		// the demo's labels are translated: the check reads the French page.
-		await page.getByRole('button', { name: 'FR', exact: true }).click();
-		await page.waitForFunction(() => document.documentElement.lang === 'fr');
-		const pause = page.locator('.demo-pause');
-		await pause.click();
-		await page.locator('.demo-pause', { hasText: 'Relancer la démo' }).waitFor();
-		const shown = await page.locator('.demo-typed').textContent();
-		await page.waitForTimeout(HERO_CYCLE_MS);
-		assert.equal(await page.locator('.demo-typed').textContent(), shown, 'A paused demo stays');
-		await pause.click();
-		await page.locator('.demo-pause', { hasText: 'Mettre la démo en pause' }).waitFor();
-		// Read in English, the document says so (WCAG 3.1.1), then French again.
-		const lang = () => page.evaluate(() => document.documentElement.lang);
-		await page.getByRole('button', { name: 'EN', exact: true }).click();
-		await page.waitForFunction(() => document.documentElement.lang === 'en');
-		await page.getByRole('button', { name: 'FR', exact: true }).click();
-		assert.equal(await lang(), 'fr', 'The French page is French again');
+		for (const lang of ['fr', 'en', 'fr']) {
+			await page.getByRole('button', { name: lang.toUpperCase(), exact: true }).click();
+			await page.waitForFunction((code) => document.documentElement.lang === code, lang);
+		}
 	} finally {
 		await page.close();
 	}
@@ -933,7 +973,13 @@ async function scanReading(browser, origin, basePath, routes, mode, locale) {
 					await page.locator('main').first().waitFor({ state: 'visible' });
 					await smoke.settleFrames(page);
 					await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
-					if (settings.preferences)
+					// A new page has no settings dialog: the reader's own browser gives it the
+					// same conditions, text at the setting's size and the wide spacing.
+					if (settings.preferences && isNewPage(route))
+						await page.addStyleTag({
+							content: `html { font-size: ${settings.preferences.text}%; } ${reading.TEXT_SPACING_CSS}`
+						});
+					else if (settings.preferences)
 						assert.equal(
 							await page.evaluate(() => document.documentElement.getAttribute('data-a11y-text')),
 							settings.preferences.text,
@@ -1139,7 +1185,8 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 					const walked = { htmlcsSource: sources.htmlcs, scans: raw.htmlcsScans };
 					await exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked);
 					await exerciseStudio(context, origin, basePath, inflight, axeSource, walked);
-					await exerciseHeroPause(context, origin, basePath, inflight);
+					await exerciseStillness(context, origin, basePath, inflight);
+					await exerciseLanguageSwitch(context, origin, basePath, inflight);
 				});
 			// The pixel measure must still fail low contrast on a long page
 			// before its counts are trusted (no false green); the behaviour
