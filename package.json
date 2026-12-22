@@ -847,6 +847,7 @@
 		"test:browser:hotstrings-trigger-insight": "node ./tools/test/browser/hotstring-editor-trigger-insight.playwright.cjs",
 		"test:browser:hotstrings-test-zone": "node ./tools/test/browser/hotstring-editor-test-zone.playwright.cjs",
 		"test:browser:hotstrings-turned-off": "node ./tools/test/browser/hotstring-editor-turned-off.playwright.cjs",
+		"test:browser:hotstrings-history": "node ./tools/test/browser/hotstring-editor-history.playwright.cjs",
 		"test:browser:prompt-editor-initialization": "node ./tools/test/browser/prompt-editor-initialization.playwright.cjs",
 		"test:browser:keep-awake-library-add": "node ./tools/test/browser/keep-awake-library-add.playwright.cjs",
 		"test:browser:personal-info-editor": "node ./tools/test/browser/personal-info-editor.playwright.cjs",

@@ -161,6 +161,10 @@ async function checkEngine(playwright, origin, { engine, family }) {
 		({ page, errors } = await openEditor(browser, origin, family));
 		await page.click('.btn-add');
 		await page.locator('#entry-modal.on').waitFor();
+		// The form puts the focus on the trigger a moment after it opens.
+		await page.waitForFunction(
+			() => document.activeElement && document.activeElement.id === 'e-trig'
+		);
 		await page.click('#e-trig');
 		await page.keyboard.type('zz');
 		await page.click('#e-out');
