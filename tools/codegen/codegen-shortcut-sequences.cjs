@@ -82,6 +82,8 @@ if (!Number.isInteger(grammar.max_steps) || grammar.max_steps < 2)
 for (const key of grammar.release_keys)
 	if (key.includes(separator) || seen.has(key))
 		throw new Error(`release key "${key}" is not a physical modifier key`);
+for (const key of Object.keys(grammar.key_signs))
+	if (!seen.has(key)) throw new Error(`key_signs names "${key}", which is no step key`);
 for (const name of ['text_max', 'apps_max'])
 	if (!Number.isInteger(grammar.editor?.[name]) || grammar.editor[name] < 1)
 		throw new Error(`editor.${name} must be a whole number of at least 1`);
@@ -106,6 +108,7 @@ const model = {
 	unknown_continuation: grammar.unknown_continuation,
 	scope_modes: grammar.scope_modes,
 	keys,
+	key_signs: grammar.key_signs,
 	// What each role's key is called on each driver; a role with no key is absent.
 	role_keys: Object.fromEntries(
 		DRIVERS.map((d) => [
@@ -156,6 +159,9 @@ const lua = [
 	`\tunknown_continuation = ${luaList(model.unknown_continuation)},`,
 	`\tscope_modes = ${luaList(model.scope_modes)},`,
 	`\tkeys = ${luaList(model.keys)},`,
+	`\tkey_signs = { ${Object.entries(model.key_signs)
+		.map(([key, sign]) => `${key} = ${q(sign)}`)
+		.join(', ')} },`,
 	'\tos_reserved = {',
 	...DRIVERS.map((d) => `\t\t${d} = ${luaList(model.os_reserved[d])},`),
 	'\t},',
@@ -189,6 +195,7 @@ const ahk = [
 	`\t\tUnknownContinuation: ${ahkArray(model.unknown_continuation)},`,
 	`\t\tScopeModes: ${ahkArray(model.scope_modes)},`,
 	`\t\tKeys: ${ahkArray(model.keys)},`,
+	`\t\tKeySigns: Map(${Object.entries(model.key_signs).flat().map(ahkString).join(', ')}),`,
 	`\t\tOsReserved: Map(${DRIVERS.map((d) => `${ahkString(d)}, ${ahkArray(model.os_reserved[d])}`).join(', ')})`,
 	'\t}',
 	'\treturn Data',

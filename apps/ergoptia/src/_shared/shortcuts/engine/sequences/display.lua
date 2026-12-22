@@ -21,12 +21,9 @@ local SlotRoles = require("shortcuts.engine.slot_roles")
 
 local M = {}
 
--- The keys a step can carry that read as a sign rather than a name.
-local SIGNS = { period = ".", comma = ",", quote = "'", sc029 = "²" }
-
 --- The visible name of a key id.
 local function key_label(driver, key, translate)
-	if SIGNS[key] then return SIGNS[key] end
+	if Grammar.data.key_signs[key] then return Grammar.data.key_signs[key] end
 	if #key == 1 then return key:upper() end
 	return KeyNames.label(key, driver, translate)
 end
