@@ -123,9 +123,11 @@ local KEY_A = 30
 --- (a code of false only advances the clock; a fourth value names the
 --- keyboard, "a" by default) and returns what the desktop receives as
 --- "code:value" rows, the actions run, and both in the order they left.
-local function with_session(text, body)
+--- `config` is the user's config.toml, for the key combinations.
+local function with_session(text, body, config)
 	local Fixture = require("tests.support.core.input_owner_fixture")
-	Fixture.with_manager_session({ tap_hold_text = text, nav_fixture = true,
+	Fixture.with_manager_session({ tap_hold_text = text, nav_fixture = true, public_chords = config ~= nil,
+		before_manager = config and function(s) s.bytes = config end or nil,
 		action_names = { "caps_word", "copy", "cut", "paste", "paste_plain", "select_all", "ctrl_backspace" } }, function(s)
 		-- Each action keeps how many keys had left when it ran.
 		setmetatable(s.actions, { __newindex = function(actions, index, action)
@@ -291,6 +293,27 @@ helpers.describe("tap dance: a key that is also a modifier (tap-dance-modifier)"
 end)
 
 helpers.describe("tap dance: the typing keys (tap-dance-typing)", function()
+	helpers.it("(tap-dance-pairs) a pair struck under the key is its use: no tap of it follows", function()
+		local dance = HEAD .. '[tap_hold.keys.caps_lock]\ntap_action = "paste"\nhold_modifier = "ctrl"\n'
+			.. 'tap_action_2 = "cut"\nhold_after_taps_1 = "ctrl"\n'
+		local pairs_config = '[shortcuts.key_combination_taps]\ncaps_lock_then_escape = "copy"\n'
+		with_session(dance, function(drive)
+			local _, actions, ordered = drive({ { CAPS, DOWN, 1000 }, { ESC, DOWN, 1060 }, { ESC, UP, 1100 },
+				{ CAPS, UP, 1200 }, { false, 0, 3000 } })
+			helpers.assert_eq(actions, "copy")
+			helpers.assert_eq(ordered, "29:1 29:0 copy 29:1 29:0", "the pair runs without the held Ctrl, then gets it back")
+			-- After a first tap, that tap leaves before the pair and is no cut.
+			_, actions = drive({ { CAPS, DOWN, 4000 }, { CAPS, UP, 4060 }, { CAPS, DOWN, 4120 }, { ESC, DOWN, 4160 },
+				{ ESC, UP, 4200 }, { CAPS, UP, 4300 }, { false, 0, 6000 } })
+			helpers.assert_eq(actions, "paste copy")
+			-- A pair struck once the hold is taken.
+			_, actions, ordered = drive({ { CAPS, DOWN, 7000 }, { false, 0, 7400 }, { ESC, DOWN, 7500 }, { ESC, UP, 7540 },
+				{ CAPS, UP, 7600 }, { false, 0, 9000 } })
+			helpers.assert_eq(actions, "copy")
+			helpers.assert_eq(ordered, "29:1 29:0 copy 29:1 29:0")
+		end, pairs_config)
+	end)
+
 	helpers.it("a Tab under a held Alt is the key itself, at once", function()
 		with_session(HEAD .. '[tap_hold.keys.tab]\ntap_action_2 = "copy"\n', function(drive)
 			local rows = drive({ { LALT, DOWN, 0 }, { TAB, DOWN, 40 }, { TAB, UP, 60 } })

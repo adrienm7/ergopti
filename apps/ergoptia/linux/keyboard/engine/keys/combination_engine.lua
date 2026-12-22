@@ -12,7 +12,7 @@ local input_issuers = setmetatable({}, { __mode = "k" })
 local input_receipts = setmetatable({}, { __mode = "k" })
 local engine_input_ports = { arm = Engine.arm_one_shot, state = Engine.input_arm_state, clear = Engine.clear_input_arm }
 local BASE_INPUT_PORT_NAMES = { "process", "tick", "activity", "handles", "release_all", "take_custody", "output_holder",
-	"combination_hold", "combination_release", "combination_first_available", "combination_lift", "combination_restore", "arm_one_shot", "input_arm_state", "clear_input_arm",
+	"combination_hold", "combination_release", "combination_interrupt", "combination_first_available", "combination_lift", "combination_restore", "arm_one_shot", "input_arm_state", "clear_input_arm",
 	"set_roll_origin_capture", "commit_roll_origin", "take_roll_origins" }
 local OWNER_INPUT_PORT_NAMES = { "process", "tick", "activity", "activate", "configure", "set_tap_holds_enabled",
 	"begin_delivery", "end_delivery", "release_all", "ack_retirement", "take_custody", "output_holder" }
@@ -303,6 +303,7 @@ local function revoke_event(code, source)
 		if isolated and value == 0 then presses[code] = nil end
 		if not result.consumed then return base_ports.process(base, code, value, at_ms, receipt) end
 		local rows, action, binding, lifted, action_guard = {}, nil, nil, nil, guard
+		if value == 1 then append(rows, base_ports.combination_interrupt(base, at_ms)) end
 		for _, effect in ipairs(result.effects) do
 			local exact = token(effect)
 			if effect.kind == "take_first" then
