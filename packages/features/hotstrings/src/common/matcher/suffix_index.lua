@@ -122,12 +122,14 @@ function M.new(mappings, text_of)
 	return index
 end
 
---- The mappings whose text `typed` may end with, in collision order.
+--- Walks an index backwards over a typed text.
 --- @param index table Built by M.new.
---- @param typed string
---- @return table|nil mappings A fresh array, or nil when nothing can match.
-function M.candidates(index, typed)
-	local node, last = index.root, #typed
+--- @param last integer Position of the text's end, 0 for an empty text.
+--- @param previous function (text, position) -> character, next position.
+--- @param typed any The text, in the representation `previous` reads.
+--- @return table|nil mappings
+local function walk(index, last, previous, typed)
+	local node = index.root
 	-- Positions of the bucket, merged in ascending order: the collision order.
 	local found, sources = nil, 0
 	while true do
@@ -138,15 +140,43 @@ function M.candidates(index, typed)
 			for _, position in ipairs(reached) do found[#found + 1] = position end
 		end
 		if node.pending or last == 0 then break end
-		local first = character_start(typed, last)
-		node = node.branches[fold(typed:sub(first, last))]
+		local character
+		character, last = previous(typed, last)
+		node = node.branches[fold(character)]
 		if not node then break end
-		last = first - 1
 	end
 	if not found then return nil end
 	if sources > 1 then table.sort(found) end
 	for slot, position in ipairs(found) do found[slot] = index.mappings[position] end
 	return found
+end
+
+--- The character of a string ending at byte `last`, and the byte before it.
+local function previous_in_string(text, last)
+	local first = character_start(text, last)
+	return text:sub(first, last), first - 1
+end
+
+--- The character of an array of characters at `last`, and the slot before it.
+local function previous_in_array(characters, last)
+	return characters[last], last - 1
+end
+
+--- The mappings whose text `typed` may end with, in collision order.
+--- @param index table Built by M.new.
+--- @param typed string
+--- @return table|nil mappings A fresh array, or nil when nothing can match.
+function M.candidates(index, typed)
+	return walk(index, #typed, previous_in_string, typed)
+end
+
+--- The same for a text held as an array of characters.
+--- @param index table Built by M.new.
+--- @param characters table Array of UTF-8 characters.
+--- @param last integer Index of the text's last character.
+--- @return table|nil mappings A fresh array, or nil when nothing can match.
+function M.candidates_before(index, characters, last)
+	return walk(index, last, previous_in_array, characters)
 end
 
 return M
