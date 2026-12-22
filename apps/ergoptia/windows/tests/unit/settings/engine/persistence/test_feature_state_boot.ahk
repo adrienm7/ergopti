@@ -272,5 +272,6 @@ for Fixture in [
 		_FeatureStateBootRunCaptured.Bind(Fixture))
 
 for _FSBOOT_AdmissionCase in ["raw_boot_category_signed_one", "raw_boot_category_true", "raw_boot_category_false",
-		"raw_boot_idle_boolean", "raw_boot_idle_zero", "raw_boot_idle_number"]
+		"raw_boot_idle_boolean", "raw_boot_idle_zero", "raw_boot_idle_number",
+		"raw_boot_reminder_strict", "raw_boot_reminder_unknown", "raw_boot_reminder_boolean"]
 	Test("Feature-state real boot source admission: " . _FSBOOT_AdmissionCase, _FeatureStateBootRunCaptured.Bind(_FSBOOT_AdmissionCase))
