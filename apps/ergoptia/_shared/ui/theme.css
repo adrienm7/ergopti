@@ -100,7 +100,6 @@
 	--theme-grey-b0b0b0: #b0b0b0;
 	--theme-grey-bbb: #bbbbbb;
 	--theme-grey-d0d0d0: #d0d0d0;
-	--theme-grey-e8e8e8: #e8e8e8;
 	--theme-grey-f0f0f0: #f0f0f0;
 	--theme-grey-f1f1f1: #f1f1f1;
 	--theme-grey-f3f3f3: #f3f3f3;
@@ -130,7 +129,6 @@
 	--theme-hue-262629: #262629;
 	--theme-hue-2a2000: #2a2000;
 	--theme-hue-2a2a2d: #2a2a2d;
-	--theme-hue-2a4a7a: #2a4a7a;
 	--theme-hue-2d2d30: #2d2d30;
 	--theme-hue-2d4a63: #2d4a63;
 	--theme-hue-2f3137: #2f3137;
@@ -164,12 +162,10 @@
 	--theme-hue-9973f2: #9973f2;
 	--theme-hue-9ae6ac: #9ae6ac;
 	--theme-hue-9ccaff: #9ccaff;
-	--theme-hue-a0bfff: #a0bfff;
 	--theme-hue-a8d8ff: #a8d8ff;
 	--theme-hue-aec6cf: #aec6cf;
 	--theme-hue-af52de: #af52de;
 	--theme-hue-c4c4ca: #c4c4ca;
-	--theme-hue-c6d8f5: #c6d8f5;
 	--theme-hue-c8c8cc: #c8c8cc;
 	--theme-hue-cb99c9: #cb99c9;
 	--theme-hue-ccdddd: #ccdddd;
@@ -179,19 +175,15 @@
 	--theme-hue-d4d4d6: #d4d4d6;
 	--theme-hue-d9b3f7: #d9b3f7;
 	--theme-hue-dceaff: #dceaff;
-	--theme-hue-dd1111: #dd1111;
 	--theme-hue-ddeeff: #ddeeff;
 	--theme-hue-e3f1e4: #e3f1e4;
 	--theme-hue-e8e8ed: #e8e8ed;
-	--theme-hue-e8f0ff: #e8f0ff;
 	--theme-hue-e8f4ff: #e8f4ff;
 	--theme-hue-ebebee: #ebebee;
 	--theme-hue-ececf0: #ececf0;
-	--theme-hue-eef4ff: #eef4ff;
 	--theme-hue-eef6ee: #eef6ee;
 	--theme-hue-f0c040: #f0c040;
 	--theme-hue-f0dcc0: #f0dcc0;
-	--theme-hue-f0f4ff: #f0f4ff;
 	--theme-hue-f2bf4d: #f2bf4d;
 	--theme-hue-f5f8ff: #f5f8ff;
 	--theme-hue-fbeceb: #fbeceb;
@@ -204,7 +196,6 @@
 	--theme-hue-ffe5e3: #ffe5e3;
 	--theme-hue-fff1d6: #fff1d6;
 	--theme-hue-fff3e0: #fff3e0;
-	--theme-hue-fff8e1: #fff8e1;
 	--theme-hue-fff8ee: #fff8ee;
 }
 
