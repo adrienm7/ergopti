@@ -20,6 +20,7 @@ local Logger     = require("core.logger.engine.logger")
 local Paths      = require("core.fs.engine.paths")
 local FileSystem = require("core.fs.adapters.file_system")
 local JsonCodec  = require("core.fs.adapters.json_codec")
+local HostSystem = require("updater.adapters.host_system")
 local Channels   = require("updater.engine.channels")
 local Archives   = require("updater.engine.release_assets")
 local Parser     = require("updater.engine.release_parser")
@@ -137,12 +138,7 @@ end
 --- The running macOS version, or nil when the host does not tell it.
 --- @return string|nil version E.g. "12.3.1".
 function M.system_version()
-	local ok, version = pcall(hs.host.operatingSystemVersion)
-	if not ok or type(version) ~= "table" or type(version.major) ~= "number" then
-		Logger.warn(LOG, "The macOS version is unreadable: no release is withheld for its minimum system.")
-		return nil
-	end
-	return string.format("%d.%d.%d", version.major, version.minor or 0, version.patch or 0)
+	return HostSystem.version()
 end
 
 --- Why this Mac cannot run a release, from the minimum system its notes state.
