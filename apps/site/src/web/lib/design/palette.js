@@ -154,7 +154,8 @@ export function palette(tokens, theme, hues = tokens.hues) {
 
 /**
  * The stylesheet declaring both themes: light, dark by system preference, and
- * the visitor's own choice in the footer, which needs no script.
+ * the visitor's own choice: kept (data-theme, js/site.js), or without a script
+ * the footer's checked radio button.
  * @param {object} tokens The parsed tokens.json.
  * @returns {string} CSS.
  */
@@ -165,7 +166,8 @@ export function tokensCss(tokens) {
 		);
 		return `${indent}${selector} {\n${indent}\tcolor-scheme: ${theme};\n${indent}\t--halo: ${tokens.halo[theme]};\n${lines.join('\n')}\n${indent}}`;
 	};
-	const chosen = (theme) => `:root:has([name='theme'][value='${theme}']:checked)`;
+	const chosen = (theme) =>
+		`:root:is([data-theme='${theme}'], :not([data-theme]):has([name='theme'][value='${theme}']:checked))`;
 	return [
 		'@layer tokens {',
 		block(':root', 'light'),
