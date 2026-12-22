@@ -1048,6 +1048,17 @@ function M.get_tap_action(key_id)
 	return key and key.id == key_id and key.tap or nil
 end
 
+--- Whether a key of the currently active engine has a tap dance. Its native tap
+--- may be all get_tap_action() reports, so a caller that reads the key's own
+--- lone taps asks this too.
+--- @param key_id string Canonical shared tap-hold key id.
+--- @return boolean
+function M.has_tap_dance(key_id)
+	if not M.is_active() or type(key_id) ~= "string" or not _engine.dances then return false end
+	local dance = _engine.dances[Engine.KEY_CODES[key_id]]
+	return dance ~= nil and dance.id == key_id
+end
+
 --- Captures an editor's original configuration, independently of input authority.
 --- Disabled features, an absent user file and a pause remain editable: a pause
 --- stops typing, not configuration (EDD-1). The reload of an edit made while
