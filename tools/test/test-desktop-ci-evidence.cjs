@@ -950,7 +950,7 @@ function checkCore(
 		'Retain captured JS integration failure output'
 	])
 		assert.equal(pipeline.stepField(pipeline.step(integration, name), 'if'), 'always()');
-	assert.deepEqual(pipeline.needsOf(browser), ['common-integration']);
+	assert.deepEqual(pipeline.needsOf(browser), ['shared-validation']);
 	// The change impact plan may skip the site chain; the Common verdict admits
 	// that skip only against the persisted plan (common-site-verdict.cjs).
 	assert.equal(pipeline.field(browser, 'if'), 'inputs.site');
