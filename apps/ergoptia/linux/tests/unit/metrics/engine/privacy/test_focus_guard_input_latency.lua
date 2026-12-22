@@ -74,6 +74,7 @@ local function fixture(options)
 				return epoch == state.epoch and role ~= PASSWORD_ROLE and protected ~= true
 			end,
 			isSecureField = function() return false end,
+			getVerdict = function() return "insecure" end,
 		},
 		keystats = { set_secure_field = function() end, is_context_protected = function() return state.protected end },
 		-- KDE Wayland has no window query: no context capture is dispatched.
@@ -141,6 +142,28 @@ helpers.describe("focus guard: physical key latency", function()
 			helpers.assert_eq(answer.mode .. "/" .. answer.reason, "field/field_admitted",
 				"press " .. index .. " stays in the field mode")
 		end
+	end)
+
+	helpers.it("(key-owner-no-wait) gives each key its text destination while the worker is silent", function()
+		local state = fixture({ joins = true })
+		join_field(state)
+		local pauses, requests = state.pauses, #state.requests
+		for index = 1, PRESSES do
+			helpers.assert_true(state.guard.text_automation())
+			helpers.assert_type(state.guard.capture_text_owner(nil, true), "table",
+				"key " .. index .. " keeps its destination, so its trigger can still expand")
+		end
+		helpers.assert_eq(state.pauses, pauses, "a key never waits for the worker")
+		helpers.assert_eq(#state.requests, requests, "a key sends the worker no query")
+	end)
+
+	helpers.it("(key-owner-no-wait) the daemon's character callback claims the admitted receipt", function()
+		local source = helpers.read_driver_unit("local function handle_char(")
+		local first = assert(source:find("\tlocal function handle_char(", 1, true), "handle_char not found")
+		local last = assert(source:find("\n\ton_char = input_capture_gate.guard(handle_char)", first, true))
+		local body = source:sub(first, last)
+		helpers.assert_contains(body, "secure_focus_guard.capture_text_owner(nil, true)")
+		helpers.assert_nil(body:find("capture_text_owner()", 1, true), "an unclaimed capture waits on every character")
 	end)
 
 	helpers.it("(focus-key-no-wait) never waits for a slow worker's answer either", function()
