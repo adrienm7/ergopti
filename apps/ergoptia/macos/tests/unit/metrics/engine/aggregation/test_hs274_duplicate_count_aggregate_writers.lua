@@ -176,6 +176,7 @@ helpers.describe("HS-274 actual aggregate and disabled-app policy writers (wp3)"
 			package.loaded["metrics.engine.privacy.text_cipher"] = {
 				is_available = function() return ports.available end,
 				is_enabled = function() return ports.encrypted end,
+				vault_state = function() return "absent" end,
 				set_enabled = function(value) if ports.accept_cipher then ports.encrypted = value end; return ports.accept_cipher end,
 				prepare_roi_encryption = function() return true end,
 				abandon_roi_encryption = function() return true end,

@@ -20,6 +20,7 @@ global SubMenus := Map()
 #Include ../../layouts/ui/menu/layout.ahk
 #Include ../../hotstrings/ui/menu/hotstrings.ahk
 #Include ../../metrics/ui/menu/actions.ahk
+#Include ../../metrics/ui/menu/vault.ahk
 
 ; Runs the auto-configure — success is already indicated by the green status label in the UI,
 ; so only failures surface a blocking dialog (the user must know something went wrong).

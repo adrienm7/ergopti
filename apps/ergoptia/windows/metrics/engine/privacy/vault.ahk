@@ -312,8 +312,13 @@ KL_Vault_ParseRecoveryCode(Code, &Reason := "") {
 
 ; Wraps the folder key under a wrapping key as one envelope of its hex text.
 _KL_Vault_Seal(WrapKey, FolderKey) {
+	return _KL_Vault_SealText(WrapKey, KL_Vault_Hex(FolderKey))
+}
+
+; Seals one short text under a 32-byte key.
+_KL_Vault_SealText(WrapKey, Text) {
 	Iv := CryptoRandomBytes(KL_VAULT_IV_BYTES)
-	Plain := _KL_Vault_Utf8(KL_Vault_Hex(FolderKey))
+	Plain := _KL_Vault_Utf8(Text)
 	Cipher := CryptoAesCbc(WrapKey, Iv, Plain.Ptr, Plain.Size, true)
 	if !(Cipher is Buffer)
 		throw OSError(0, -1, "AES refused")
@@ -321,16 +326,27 @@ _KL_Vault_Seal(WrapKey, FolderKey) {
 	return KL_Vault_Wrap(KL_Vault_KeyId(WrapKey), KL_Vault_Hex(Iv), CryptoBase64Encode(Cipher), KL_Vault_MacKey(WrapKey))
 }
 
-; Opens one wrapped copy of the folder key; "" with a reason when it cannot.
-_KL_Vault_Open(WrapKey, Envelope, FolderId, &Reason) {
+; Opens what _KL_Vault_SealText sealed; "" with a reason when it cannot.
+_KL_Vault_OpenText(WrapKey, Envelope, &Reason) {
 	WrapId := KL_Vault_KeyId(WrapKey), MacKey := KL_Vault_MacKey(WrapKey)
 	Fields := KL_Vault_Unwrap(Envelope, (Id) => Id == WrapId ? MacKey : "", &Reason)
 	if !(Fields is Map)
 		return ""
 	Cipher := CryptoBase64Decode(Fields["ciphertext_b64"])
 	Plain := Cipher.Size ? CryptoAesCbc(WrapKey, KL_Vault_Unhex(Fields["iv_hex"]), Cipher.Ptr, Cipher.Size, false) : ""
-	Key := (Plain is Buffer && Plain.UsedSize == KL_VAULT_KEY_BYTES * 2)
-		? KL_Vault_Unhex(StrGet(Plain.Ptr, Plain.UsedSize, "UTF-8")) : ""
+	if !(Plain is Buffer) || !Plain.UsedSize {
+		Reason := "decrypt-failed"
+		return ""
+	}
+	return StrGet(Plain.Ptr, Plain.UsedSize, "UTF-8")
+}
+
+; Opens one wrapped copy of the folder key; "" with a reason when it cannot.
+_KL_Vault_Open(WrapKey, Envelope, FolderId, &Reason) {
+	Text := _KL_Vault_OpenText(WrapKey, Envelope, &Reason)
+	if Text == ""
+		return ""
+	Key := StrLen(Text) == KL_VAULT_KEY_BYTES * 2 ? KL_Vault_Unhex(Text) : ""
 	if !(Key is Buffer) {
 		Reason := "decrypt-failed"
 		return ""
@@ -695,21 +711,27 @@ KL_Vault_Create(&Reason := "") {
 	return Recovery[2]
 }
 
+; The folder key of a parsed file, opened with a recovery code, or "" with a reason.
+_KL_Vault_Recover(File, Code, &Reason) {
+	Secret := KL_Vault_ParseRecoveryCode(Code, &Reason)
+	if !(Secret is Buffer)
+		return ""
+	WrapKey := KL_Vault_Pbkdf2(Secret, KL_Vault_Unhex(File["recovery"]["salt"]), File["recovery"]["iterations"])
+	Key := _KL_Vault_Open(WrapKey, File["recovery"]["envelope"], File["folder_id"], &Reason)
+	if !(Key is Buffer) && Reason == "unknown-key"
+		Reason := "wrong-code"
+	return Key
+}
+
 ; Opens the vault with a recovery code and adds this device's copy.
 ; @param Reason {VarRef} Why not: "malformed", "check-mismatch", "wrong-code", …
 KL_Vault_UnlockWithRecovery(Code, &Reason := "") {
 	File := _KL_Vault_CurrentFile(&Reason, &Lost)
 	if !(File is Map)
 		return false
-	Secret := KL_Vault_ParseRecoveryCode(Code, &Reason)
-	if !(Secret is Buffer)
+	Key := _KL_Vault_Recover(File, Code, &Reason)
+	if !(Key is Buffer)
 		return false
-	WrapKey := KL_Vault_Pbkdf2(Secret, KL_Vault_Unhex(File["recovery"]["salt"]), File["recovery"]["iterations"])
-	Key := _KL_Vault_Open(WrapKey, File["recovery"]["envelope"], File["folder_id"], &Reason)
-	if !(Key is Buffer) {
-		Reason := Reason == "unknown-key" ? "wrong-code" : Reason
-		return false
-	}
 	Wrapping := _KL_Vault_DeviceKey(true, &Reason)
 	if !(Wrapping is Buffer)
 		return false
@@ -752,6 +774,83 @@ KL_Vault_RenewRecovery(&Reason := "") {
 		return ""
 	LoggerSuccess("Keystats", "Metrics vault: a new recovery code replaces the previous one.")
 	return Recovery[2]
+}
+
+; The part of the vault file that travels with a transfer: everything but the
+; device lines, which open nothing on another computer. "" with a reason.
+KL_Vault_TransferText(&Reason := "") {
+	if KL_VAULT_State != "unlocked" {
+		Reason := "locked"
+		return ""
+	}
+	File := _KL_Vault_CurrentFile(&Reason, &Lost)
+	if !(File is Map)
+		return ""
+	if File["folder_id"] != KL_VAULT_FolderId {
+		Reason := "key-mismatch"
+		return ""
+	}
+	File["devices"] := Map(), File["order"] := []
+	return KL_Vault_SerializeFile(File)
+}
+
+; Seals one short text under the folder key, or "" with a reason.
+KL_Vault_SealText(Text, &Reason := "") {
+	if KL_VAULT_State != "unlocked" {
+		Reason := "locked"
+		return ""
+	}
+	return _KL_Vault_SealText(KL_VAULT_FolderKey, Text)
+}
+
+; Opens the vault part of a transfer with its recovery code. Nothing changes on
+; this device until KL_Vault_Adopt.
+; @return {Map|String} file and key, or "" with a reason.
+KL_Vault_OpenTransfer(Text, Code, &Reason := "") {
+	File := KL_Vault_ParseFile(Text, &Reason)
+	if !(File is Map)
+		return ""
+	Key := _KL_Vault_Recover(File, Code, &Reason)
+	return (Key is Buffer) ? Map("file", File, "key", Key) : ""
+}
+
+; What KL_Vault_SealText sealed on the computer of an opened transfer, or "".
+KL_Vault_OpenTransferText(Transfer, Envelope, &Reason := "") {
+	return _KL_Vault_OpenText(Transfer["key"], Envelope, &Reason)
+}
+
+; Makes the transferred rows readable here: the transferred vault becomes this
+; device's when it has none, otherwise its key joins this vault as a former key.
+; @return {Boolean} False with a reason.
+KL_Vault_Adopt(Transfer, &Reason := "") {
+	Reason := ""
+	if KL_VAULT_State == "locked" {
+		Reason := "locked"
+		return false
+	}
+	Wrapping := _KL_Vault_DeviceKey(true, &Reason)
+	if !(Wrapping is Buffer)
+		return false
+	File := Transfer["file"], Key := Transfer["key"], Id := KL_Vault_KeyId(Wrapping)
+	_KL_Vault_AddLine(File, "devices", "order", Id, _KL_Vault_Seal(Wrapping, Key))
+	if KL_VAULT_State == "unlocked" {
+		Own := _KL_Vault_CurrentFile(&Reason, &Lost)
+		if !(Own is Map)
+			return false
+		if Own["folder_id"] != KL_VAULT_FolderId {
+			Reason := "key-mismatch"
+			return false
+		}
+		if !_KL_Vault_KeepFormer(Own, KL_VAULT_FolderKey, File, Wrapping, &Changed, &Reason)
+			return false
+		if !Changed
+			return true
+		File := Own, Key := KL_VAULT_FolderKey
+	}
+	if !_KL_Vault_Publish(File, &Reason)
+		return false
+	_KL_Vault_Unlock(Key, File)
+	return true
 }
 
 ; The MAC key of a folder key this device opened, else "".

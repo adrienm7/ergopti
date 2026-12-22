@@ -505,6 +505,7 @@ function M.clipboard(opts)
 	-- owner's TIMESTAMP does; unavailable is the Wayland answer.
 	fake.counter = 0
 	function fake.write(text) fake.contents = tostring(text) ; fake.counter = fake.counter + 1 ; return true end
+	fake.write_transient = fake.write
 	-- The transient hint: armed once, as the daemon's boot does.
 	function fake.arm_transient_hint()
 		if fake.transient_armed then error("the transient clipboard hint is already armed", 2) end

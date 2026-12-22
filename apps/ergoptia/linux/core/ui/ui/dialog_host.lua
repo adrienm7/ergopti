@@ -58,6 +58,8 @@ local M = {}
 -- The test guard's variable names (_shared/core/text/data/identifiers.json).
 local LinuxDesktop = require("core.text.engine.identifiers").linux_desktop
 
+local FileChooser = require("core.ui.ui.dialog_file_chooser")
+
 --- Exit statuses the callers read.
 M.EXIT_ACCEPTED = 0
 M.EXIT_CANCELLED = 1
@@ -73,7 +75,7 @@ M.KINDS = { question = true, info = true, warning = true, error = true, entry = 
 local VALUE_OPTIONS = { title = true, text = true, ["ok-label"] = true, ["cancel-label"] = true,
 	["extra-button"] = true,
 	["entry-text"] = true, column = true, ["print-column"] = true, ["hide-column"] = true,
-	filename = true, ["file-filter"] = true, width = true, height = true, accept = true }
+	filename = true, ["file-filter"] = true, width = true, height = true, accept = true, ["text-file"] = true }
 
 --- The answers an entry may restrict itself to (--accept=NAME): OK stays
 --- disabled until the field holds one. A wrap symbol is exactly one
@@ -86,7 +88,7 @@ M.ACCEPT_RULES = {
 
 -- Options that are switches.
 local FLAG_OPTIONS = { ["no-markup"] = true, ["default-cancel"] = true, ["hide-text"] = true,
-	["hide-header"] = true, directory = true }
+	["hide-header"] = true, directory = true, save = true, ["confirm-overwrite"] = true }
 
 -- GTK enumerations (gtk/gtkenums.h, gtk/gtkdialog.h, gtk/gtkmessagedialog.h).
 local GTK_DIALOG_MODAL = 1
@@ -95,7 +97,6 @@ local GTK_BUTTONS_NONE = 0
 local GTK_RESPONSE_OK, GTK_RESPONSE_CANCEL = -5, -6
 -- GTK leaves positive response ids to the application: the question's third button.
 local GTK_RESPONSE_EXTRA = 1
-local GTK_FILE_CHOOSER_ACTION_OPEN, GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER = 0, 2
 local GTK_WIN_POS_CENTER = 1
 local G_TYPE_STRING = 16 * 4
 
@@ -161,6 +162,10 @@ function M.parse(argv)
 	if request.options["extra-button"] ~= nil then
 		if request.kind ~= "question" then return nil, "--extra-button applies to a question only" end
 		if request.options["extra-button"] == "" then return nil, "--extra-button needs a label" end
+	end
+	if request.options["text-file"] ~= nil and request.options.text ~= nil then return nil, "--text and --text-file" end
+	if request.options.save and (request.kind ~= "file-selection" or request.options.directory) then
+		return nil, "--save applies to a file only"
 	end
 	if request.options.accept ~= nil then
 		if request.kind ~= "entry" then return nil, "--accept applies to an entry only" end
@@ -284,6 +289,8 @@ local DECLARATIONS = [[
 	GtkWidget* gtk_file_chooser_dialog_new(const char *title, GtkWidget *parent, int action, const char *first, ...);
 	gboolean   gtk_file_chooser_set_filename(GtkWidget *chooser, const char *filename);
 	gboolean   gtk_file_chooser_set_current_folder(GtkWidget *chooser, const char *folder);
+	void       gtk_file_chooser_set_current_name(GtkWidget *chooser, const char *name);
+	void       gtk_file_chooser_set_do_overwrite_confirmation(GtkWidget *chooser, gboolean confirm);
 	char*      gtk_file_chooser_get_filename(GtkWidget *chooser);
 	void       gtk_file_chooser_add_filter(GtkWidget *chooser, void *filter);
 	void*      gtk_file_filter_new(void);
@@ -546,44 +553,22 @@ local function run_list(lib, request)
 	return M.EXIT_ACCEPTED, answer
 end
 
---- Runs a file or folder chooser.
+--- Runs a file or folder chooser (dialog_file_chooser.lua).
 --- @param lib table
 --- @param request table
 --- @return number status, string|nil answer
 local function run_file(lib, request)
-	local ffi, gtk = lib.ffi, lib.gtk
-	local folder = request.options.directory == true
-	local dialog = gtk.gtk_file_chooser_dialog_new(M.window_title(request), nil,
-		folder and GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER or GTK_FILE_CHOOSER_ACTION_OPEN,
-		label(lib, request.options["cancel-label"], "_Cancel"), ffi.cast("int", GTK_RESPONSE_CANCEL),
-		label(lib, request.options["ok-label"], folder and "_Select" or "_Open"), ffi.cast("int", GTK_RESPONSE_OK),
-		ffi.cast("void *", nil))
-	frame(lib, dialog, request)
-	gtk.gtk_dialog_set_default_response(dialog, GTK_RESPONSE_OK)
-	local seed = request.options.filename
-	if seed ~= nil and seed ~= "" then
-		-- A trailing slash names a folder to open in, as zenity reads it.
-		if seed:sub(-1) == "/" then gtk.gtk_file_chooser_set_current_folder(dialog, seed)
-		else gtk.gtk_file_chooser_set_filename(dialog, seed) end
-	end
 	local filter = request.options["file-filter"]
-	if filter ~= nil then
-		local name, patterns = M.file_filter(filter)
-		local native = gtk.gtk_file_filter_new()
-		gtk.gtk_file_filter_set_name(native, name)
-		for _, pattern in ipairs(patterns) do gtk.gtk_file_filter_add_pattern(native, pattern) end
-		gtk.gtk_file_chooser_add_filter(dialog, native)
-	end
-	local response = gtk.gtk_dialog_run(dialog)
-	local answer
-	if response == GTK_RESPONSE_OK then
-		local chosen = gtk.gtk_file_chooser_get_filename(dialog)
-		if chosen ~= nil then
-			answer = ffi.string(chosen)
-			lib.glib.g_free(chosen)
-		end
-	end
-	gtk.gtk_widget_destroy(dialog)
+	local filter_name, patterns = nil, nil
+	if filter ~= nil then filter_name, patterns = M.file_filter(filter) end
+	local answer = FileChooser.run(lib, {
+		title = M.window_title(request),
+		folder = request.options.directory == true, save = request.options.save == true,
+		confirm_overwrite = request.options["confirm-overwrite"] == true,
+		ok_label = request.options["ok-label"], cancel_label = request.options["cancel-label"],
+		seed = request.options.filename, filter_name = filter_name, patterns = patterns,
+	}, { label = label, frame = function(dialog) frame(lib, dialog, request) end,
+		response_ok = GTK_RESPONSE_OK, response_cancel = GTK_RESPONSE_CANCEL })
 	if answer == nil then return M.EXIT_CANCELLED end
 	return M.EXIT_ACCEPTED, answer
 end
@@ -596,6 +581,21 @@ end
 -- ======= 3/ Entry ==========
 -- ===========================
 -- ===========================
+
+--- What runs each kind that is not a message.
+local RUNNERS = { entry = run_entry, list = run_list, ["file-selection"] = run_file }
+
+--- Reads a --text-file and deletes it: a text no argument may hold, because every
+--- account of the computer can list the arguments of a running program.
+--- @param path string A private file the caller wrote for this one dialog.
+--- @return string|nil
+local function take_text(path)
+	local handle = io.open(path, "rb")
+	if not handle then return nil end
+	local text = handle:read("*a")
+	handle:close()
+	return os.remove(path) and text or nil
+end
 
 --- Runs one dialog from a command line and reports its exit status.
 --- @param argv table The arguments, without the program name.
@@ -610,21 +610,21 @@ function M.main(argv, io_out, io_err, binder)
 		err:write("ergopti dialog: ", refusal, "\n")
 		return M.EXIT_USAGE
 	end
+	if request.options["text-file"] then
+		local text = take_text(request.options["text-file"])
+		if not text then
+			err:write("ergopti dialog: the --text-file cannot be read and removed\n")
+			return M.EXIT_IO_ERROR
+		end
+		request.options.text = text
+	end
 	local lib, reason = (binder or bind)()
 	if not lib then
 		err:write("ergopti dialog: ", reason, "\n")
 		return M.EXIT_UNAVAILABLE
 	end
-	local status, answer
-	if MESSAGE_TYPES[request.kind] then
-		status, answer = run_message(lib, request)
-	elseif request.kind == "entry" then
-		status, answer = run_entry(lib, request)
-	elseif request.kind == "list" then
-		status, answer = run_list(lib, request)
-	else
-		status, answer = run_file(lib, request)
-	end
+	local run = MESSAGE_TYPES[request.kind] and run_message or RUNNERS[request.kind]
+	local status, answer = run(lib, request)
 	if answer ~= nil then
 		local called, written = pcall(out.write, out, answer, "\n")
 		local flushed, accepted = pcall(out.flush, out)

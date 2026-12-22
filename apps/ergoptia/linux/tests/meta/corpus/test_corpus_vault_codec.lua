@@ -20,4 +20,4 @@ local aes = {
 	decrypt = function(key_hex, iv_hex, payload) return Native.decrypt(key_hex, iv_hex, Native.decode_base64(payload)) end,
 }
 
-require("tests.lua.metrics.vault_codec_contract").register(helpers, { vectors = vectors, aes = aes })
+require("tests.lua.metrics.vault_codec_contract").register(helpers, { vectors = vectors, aes = aes, decode_base64 = Native.decode_base64 })

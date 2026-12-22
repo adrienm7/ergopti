@@ -2151,6 +2151,19 @@ system_install_output_bytes = 262144
 ledger_verify_step_bytes = 524288
 ledger_import_step_bytes = 262144
 
+# The vault's copy of a stored ledger, in slices so the event loop stays free:
+# bytes read per block, bytes copied between two saved resume points, and the
+# last bytes of the replaced file its append journal names.
+# Lua: _shared/metrics/engine/journal/ledger_rewrite.lua.
+# HS: metrics/engine/privacy/text_migration.lua, core/fs/adapters/ledger_append.lua.
+ledger_rewrite_block_bytes = 65536
+ledger_rewrite_checkpoint_bytes = 4194304
+ledger_rewrite_tail_bytes = 256
+
+# Longest header a statistics transfer file may have: a few vault lines.
+# Lua: _shared/metrics/engine/transfer/transfer_file.lua.
+transfer_header_bytes = 65536
+
 # Longest phase line the trusted network wrapper prints before its child runs
 # (a fixed prefix and a short refusal code); a longer one marks the admission
 # invalid. HS: ai/engine/api/opaque_network_admission.lua.
