@@ -712,6 +712,7 @@ function M.sqlite_writer(opts)
 
 	function fake.is_available() return available end
 	function fake.flush_transport_available() return available end
+	function fake.release_flush_transport() return true end
 	function fake.has_private_file_debt() return false end
 	function fake.open_db(path) fake.path = path ; if not available then return false, "sqlite_unavailable" end; return true end
 	function fake.ensure_token_encoding() return true end

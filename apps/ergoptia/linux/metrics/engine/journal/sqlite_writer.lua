@@ -583,6 +583,15 @@ function M.flush_transport_available()
 	return require("core.fs.engine.sqlite_batch_process").is_available() == true
 end
 
+--- Ends the worker that ran the flushes, which holds the store open. The end is
+--- observed on the event loop: call again until it is acknowledged.
+--- @return boolean ended True when no flush process is left.
+function M.release_flush_transport()
+	local Process = require("core.fs.engine.sqlite_batch_process")
+	if not Process.is_available() then return true end
+	return Process.close(require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms"))
+end
+
 --- Reserves a private, unique folder for this attempt. Earlier backups are
 --- retained: their existence does not prove they describe the current store.
 local function reserve_migration_backup()
@@ -877,6 +886,8 @@ function M.close_db()
 	_db_path = nil
 	_bootstrapped = false
 	_persistent_child = false
+	-- The flush worker holds the store open too; it ends on the event loop.
+	M.release_flush_transport()
 	-- The child holds the store open: end it and wait for it.
 	SqliteChild.close(require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms"))
 	Logger.debug(LOG, "SQLite database closed.")
@@ -2167,13 +2178,12 @@ function M.start_flush(device_id, payload)
 	end
 	count = math.max(1, count)
 	local operation, state = {}, { phase = "reservation", child = nil, stopped = false, done = false }
-	local owner = "sqlite-flush:" .. tostring(operation)
 	local sql, token, first_id
 
 	local function dispatch(phase, body)
 		state.phase = phase
 		state.read_safe = false
-		local called, child = pcall(Process.start, path, body, { owner = owner, timeout_ms = timeout_ms })
+		local called, child = pcall(Process.start, path, body, { timeout_ms = timeout_ms })
 		if not called then state.phase = "uncertain"; return end
 		state.child = child
 		if not child then state.phase = phase .. "_retry" end

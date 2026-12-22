@@ -104,7 +104,7 @@ check("a damaged app category file refuses the complete public dashboard", funct
 	assert(refused == nil and reason == "app category file unavailable",
 		"a damaged category source must refuse the dashboard, never read it as empty")
 end)
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned(file_path)
 	local stat = assert(uv.fs_lstat(file_path))
 	if stat.type == "directory" then

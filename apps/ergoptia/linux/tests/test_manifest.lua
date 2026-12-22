@@ -384,6 +384,7 @@ local MODULES = {
 	"tests.unit.core.lifecycle.test_runtime_guard",
 	"tests.unit.core.lifecycle.shutdown.test_coordinator",
 	"tests.unit.metrics.engine.storage.test_sqlite_batch_process",
+	"tests.unit.metrics.engine.storage.test_sqlite_frame",
 	"tests.unit.settings.preferences.test_script_settings",
 	"tests.unit.core.lifecycle.test_xkb_rmlvo",
 	"tests.unit.core.logger.test_contract",

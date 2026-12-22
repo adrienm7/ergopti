@@ -80,7 +80,7 @@ if not rawget(_G, "jit") then
 	assert(scalar("SELECT COUNT(*) FROM events_typing;") == 0)
 end
 pass("shutdown acknowledges exact physical retirement independently of refused business persistence")
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 local function remove(path)
 	if assert(uv.fs_lstat(path)).type == "directory" then
 		for name in uv.fs_scandir_next, assert(uv.fs_scandir(path)) do remove(path .. "/" .. name) end
