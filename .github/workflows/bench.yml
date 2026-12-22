@@ -4,6 +4,11 @@
 # Runs on every push to main; fails if p95 latency exceeds 5 ms or regresses
 # more than 20% versus the stored baseline in scripts/bench-baseline.json.
 # Not triggered on PRs to avoid slowing the review cycle.
+#
+# macOS booted driver benchmark (tests/bench/bench_booted_driver.lua): the real
+# init.lua with the recommended preset, native calls doubled. Its budgets are
+# the bytes one key allocates and the wake-ups of an idle minute, which do not
+# depend on the runner; the times it prints do, and gate nothing.
 
 name: bench
 
@@ -36,3 +41,44 @@ jobs:
 
       - name: Run hotstring benchmark
         run: npm run bench:hotstring
+
+  macos-driver-bench:
+    name: macOS booted driver (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    # The Apple silicon runner is there for its times: the harness is qualified
+    # on Linux, where the budgets gate.
+    continue-on-error: ${{ matrix.runner != 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-15]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lua 5.4 (Linux)
+        if: runner.os == 'Linux'
+        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-filesystem lua-luv
+
+      - name: Install Lua 5.4 (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install lua@5.4 luarocks
+          luarocks --lua-version 5.4 --lua-dir "$(brew --prefix lua@5.4)" --tree "$RUNNER_TEMP/rocks" install luafilesystem
+          luarocks --lua-version 5.4 --lua-dir "$(brew --prefix lua@5.4)" --tree "$RUNNER_TEMP/rocks" install luv
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -s "$(brew --prefix lua@5.4)/bin/lua" "$RUNNER_TEMP/bin/lua5.4"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "LUA_CPATH=$RUNNER_TEMP/rocks/lib/lua/5.4/?.so;;" >> "$GITHUB_ENV"
+
+      - name: Resolve the driver folder
+        run: |
+          echo "MACOS_DRIVER=$(node -p "require('./tools/lib/repo-paths.cjs').ids['ergoptia.macos']")" >> "$GITHUB_ENV"
+
+      - name: Type on the booted driver
+        run: lua5.4 "$MACOS_DRIVER/tests/bench/bench_booted_driver.lua" --probe=keystrokes --max-key-bytes=20000
+
+      - name: Leave the booted driver idle
+        run: lua5.4 "$MACOS_DRIVER/tests/bench/bench_booted_driver.lua" --probe=idle --max-wakeups=400
