@@ -37,16 +37,9 @@ local deep_copy = require("core.text.engine.table_util").deep_copy_with_keys
 -- to run, or a tap that already ran at its release and still counts.
 local SETTLED, PENDING, RAN = 0, 1, 2
 
--- The Karabiner clock, refreshed before each expression is read.
-local NOW = "system.now.milliseconds"
-
 -- How many terms after its key-down a press's timer ends the dance: the longest
 -- press that is still a tap, then the longest gap.
 local TERMS_PER_PRESS = 2
-
-local DELAY_PARAMETER = "basic.to_delayed_action_delay_milliseconds"
-local HELD_PARAMETER  = "basic.to_if_held_down_threshold_milliseconds"
-local ALONE_PARAMETER = "basic.to_if_alone_timeout_milliseconds"
 
 
 
@@ -73,9 +66,14 @@ local function set(name, value)
 	return { set_variable = { name = name, value = value } }
 end
 
+-- An expression on the Karabiner clock, which is refreshed before each one is read.
+local function against_clock(operator, operand)
+	return string.format("system.now.milliseconds %s %s", operator, operand)
+end
+
 -- Sets a variable to an instant `ms` from now.
 local function set_instant(name, ms)
-	return { set_variable = { name = name, expression = string.format("%s + %d", NOW, ms) } }
+	return { set_variable = { name = name, expression = against_clock("+", string.format("%d", ms)) } }
 end
 
 local function is(name, value)
@@ -130,7 +128,7 @@ end
 --- @return table events
 local function lone_release(press, tap)
 	if not press.waits then return append({}, deep_copy(tap), forget(press.names)) end
-	local judged = press.count == 1 and { expression(string.format("%s >= %s", NOW, press.names.tap_from)) } or {}
+	local judged = press.count == 1 and { expression(against_clock(">=", press.names.tap_from)) } or {}
 	-- A lone press longer than the timer (the lone modifier tap window) has no
 	-- next press to wait for.
 	local at_release = press.early and append(deep_copy(tap), { set(press.names.pending, RAN) })
@@ -178,14 +176,14 @@ end
 --- A press after the first counts only while the gap of the one before is open.
 local function follow_previous(manipulator, names, count)
 	manipulator.conditions = append(manipulator.conditions or {}, { is(names.count, count - 1),
-		expression(string.format("%s <= %s", NOW, names.gap_end)) })
+		expression(against_clock("<=", names.gap_end)) })
 end
 
 --- A typing key takes its hold at the term, the taps before it first.
 local function hold_at_term(manipulator, press, when)
 	manipulator.to_if_held_down = append(gated(press.earlier_tap, { when.counting }), forget(press.names),
 		manipulator.to_if_held_down)
-	manipulator.parameters[HELD_PARAMETER] = press.term_ms
+	manipulator.parameters["basic.to_if_held_down_threshold_milliseconds"] = press.term_ms
 end
 
 --- Ends the dance on another key or on the timer: with the tap not yet run, or
@@ -197,7 +195,7 @@ local function end_when_over(manipulator, press, tap, when)
 	local ending = append({}, gated(press.earlier_tap, { when.counting, when.settled }),
 		gated(tap, { when.counting, when.pending }), gated(forget(press.names), { when.counting }))
 	manipulator.to_delayed_action = { to_if_invoked = deep_copy(ending), to_if_canceled = ending }
-	manipulator.parameters[DELAY_PARAMETER] = (press.waits or press.holds_at_term) and M.wait_ms(press.term_ms) or press.term_ms
+	manipulator.parameters["basic.to_delayed_action_delay_milliseconds"] = (press.waits or press.holds_at_term) and M.wait_ms(press.term_ms) or press.term_ms
 end
 
 --- Rewrites one ordinary tap-hold manipulator into one press of a dance, in
@@ -264,7 +262,7 @@ end
 --- @param ms number Whole milliseconds.
 function M.set_tap_timeout(manipulator, ms)
 	manipulator.parameters = manipulator.parameters or {}
-	manipulator.parameters[ALONE_PARAMETER] = ms
+	manipulator.parameters["basic.to_if_alone_timeout_milliseconds"] = ms
 end
 
 return M
