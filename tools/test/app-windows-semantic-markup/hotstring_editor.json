@@ -50,7 +50,7 @@
 				"reason": "Lays a checkbox and its words on one line inside their label, where only phrasing content is allowed and no phrasing element means a line."
 			}
 		],
-		"script.js": [
+		"entry_row.js": [
 			{
 				"tag": "div",
 				"where": "class=\"e-trig\"",
