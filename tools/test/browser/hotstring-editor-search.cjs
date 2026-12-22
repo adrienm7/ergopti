@@ -8,12 +8,14 @@
  * size of the shipped catalogue. Run by hotstring-editor-whitespace.playwright.cjs.
  *
  * ROOT CAUSE:
- * Every key had every matching row laid out, off the screen included: over 4 s for one key on a slow processor (2026-12-22).
+ * Every key built every matching row again and had them all laid out, off the
+ * screen included: over 4 s for one key on a slow processor (2026-12-22).
  *
  * WHAT IT PROVES, without a clock:
- * 1. whatever way a query was reached, the list is the one drawn from nothing
+ * 1. a longer query keeps the rows that still match, the same elements;
+ * 2. whatever way a query was reached, the list is the one drawn from nothing
  *    for it, and no row comes back selected;
- * 2. a row out of view is not laid out where the engine can skip it, and is
+ * 3. a row out of view is not laid out where the engine can skip it, and is
  *    still named for assistive technology.
  * ==============================================================================
  */
@@ -93,6 +95,8 @@ async function exerciseSearch(browser, name) {
 		await page.focus('#search-input');
 		for (const key of KEYS) {
 			await page.evaluate(() => {
+				const rows = document.querySelectorAll('.entry-row');
+				window.__before = new Set(rows);
 				const box = document.querySelector('.entry-cb');
 				if (box) box.checked = true;
 			});
@@ -100,11 +104,15 @@ async function exerciseSearch(browser, name) {
 			const step = await page.evaluate(() => {
 				const list = document.getElementById('secs-container');
 				const none = document.getElementById('no-results');
+				const rows = [...document.querySelectorAll('.entry-row')];
 				const shown = { html: list.innerHTML, none: none.style.display };
+				const kept = rows.filter((row) => window.__before.has(row)).length;
 				const checked = document.querySelectorAll('.entry-cb:checked').length;
 				window.render();
 				return {
 					query: document.getElementById('search-input').value,
+					rows: rows.length,
+					kept,
 					checked,
 					same: shown.html === list.innerHTML && shown.none === none.style.display
 				};
@@ -112,6 +120,8 @@ async function exerciseSearch(browser, name) {
 			const label = `${name}: « ${step.query} »`;
 			assert.ok(step.same, `${label} shows what a list drawn from nothing shows`);
 			assert.equal(step.checked, 0, `${label}: no row comes back selected`);
+			if (key !== 'Backspace' && step.query.length > 1)
+				assert.equal(step.kept, step.rows, `${label} keeps the rows that still match`);
 		}
 		await page.fill('#search-input', '');
 		const last = `tr${(SECTIONS - 1) * ENTRIES + ENTRIES - 1}★`;
@@ -134,7 +144,7 @@ async function exerciseSearch(browser, name) {
 		await page.close();
 		server.close();
 	}
-	console.log(`${name}: the hotstring editor's search skips the rows out of view`);
+	console.log(`${name}: the hotstring editor's search keeps its rows and skips the unseen ones`);
 }
 
 module.exports = { exerciseSearch };
