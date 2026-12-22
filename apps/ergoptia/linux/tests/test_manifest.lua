@@ -715,6 +715,7 @@ return {
 	"tests.unit.hotstrings.engine.catalogue.test_scope_overrides",
 	"tests.unit.hotstrings.engine.catalogue.test_override_parser",
 	"tests.unit.hotstrings.engine.catalogue.test_category_glyph",
+	"tests.unit.hotstrings.engine.test_import_sources",
 	"tests.unit.dictionary.test_dictionary_contract",
 	"tests.unit.dictionary.test_dictionary_layer",
 	"tests.unit.dictionary.test_dictionary_settings",

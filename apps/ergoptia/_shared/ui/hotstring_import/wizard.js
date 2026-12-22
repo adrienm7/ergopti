@@ -27,11 +27,15 @@
  * 5. Keyboard and screen readers: a labelled dialog that keeps the focus
  *    (the editor's openModal), native buttons, inputs and tables with
  *    headers, and every change announced in a status line.
- * 6. A file two readers share (an AutoHotkey script with hotstrings and
+ * 6. The tools the driver found on this computer come first, each with the
+ *    folder to choose: the driver only tested that it exists, and nothing in
+ *    it is read before the user chooses it.
+ * 7. A file two readers share (an AutoHotkey script with hotstrings and
  *    remaps) gets both reports.
  *
  * The editor exposes HotstringEditorPort (data, replace, openModal,
- * closeModal, t, platform); nothing here reaches into its internals.
+ * closeModal, t, platform, importDetected); nothing here reaches into its
+ * internals.
  * ==============================================================================
  */
 
@@ -91,6 +95,30 @@ var HotstringImportWizard = (function () {
 
 	function announce(message) {
 		document.getElementById('import-status').textContent = message;
+	}
+
+	/**
+	 * Copies a text and says whether it worked. A page without a secure address
+	 * (the macOS window) has no clipboard API: a selected field copies there.
+	 * @param {string} text - What to copy.
+	 * @param {string} done - The message once it is copied.
+	 */
+	async function copy(text, done) {
+		try {
+			await navigator.clipboard.writeText(text);
+			announce(done);
+		} catch (_) {
+			const opener = document.activeElement;
+			const field = el('textarea', { className: 'theme-sr-only', 'aria-hidden': 'true' });
+			field.value = text;
+			// Inside the dialog: the rest of the page is inert and takes no selection.
+			document.getElementById(MODAL_ID).append(field);
+			field.select();
+			const copied = document.execCommand('copy');
+			field.remove();
+			if (opener) opener.focus();
+			announce(copied ? done : t('import.copy_failed'));
+		}
 	}
 
 	// ====================================
@@ -180,6 +208,11 @@ var HotstringImportWizard = (function () {
 				[
 					el('h2', { id: 'import-title', text: t('import.title') }),
 					el('p', { className: 'import-intro', text: t('import.intro') }),
+					el('section', {
+						id: 'import-detected',
+						className: 'import-detected',
+						'aria-labelledby': 'import-detected-title'
+					}),
 					drop,
 					paste,
 					whereToFind(),
@@ -216,6 +249,39 @@ var HotstringImportWizard = (function () {
 		document.body.append(modal);
 	}
 
+	/** The tools the driver found here, each with the folder or file to choose. */
+	function drawDetected() {
+		const found = HotstringEditorPort.importDetected()
+			.map((entry) => ({ path: entry.path, tool: HOTSTRING_IMPORT.catalogueEntry(entry.id) }))
+			.filter((entry) => entry.tool);
+		const section = document.getElementById('import-detected');
+		section.hidden = !found.length;
+		if (!found.length) return section.replaceChildren();
+		section.replaceChildren(
+			el('h3', { id: 'import-detected-title', text: t('import.detected.title') }),
+			el('p', { text: t('import.detected.hint') }),
+			el(
+				'ul',
+				{},
+				found.map(({ tool, path }) =>
+					el('li', {}, [
+						el('strong', { text: tool.name }),
+						' ',
+						el('code', { dir: 'ltr', text: path }),
+						' ',
+						el('button', {
+							type: 'button',
+							className: 'btn btn-sm btn-s',
+							text: t('import.detected.copy_path'),
+							'aria-label': `${t('import.detected.copy_path')} ${tool.name}`,
+							on: { click: () => copy(path, t('import.detected.path_copied')) }
+						})
+					])
+				)
+			)
+		);
+	}
+
 	/** The default data folders of the tools on this OS, from the catalogue. */
 	function whereToFind() {
 		const platform = HotstringEditorPort.platform();
@@ -241,6 +307,7 @@ var HotstringImportWizard = (function () {
 
 	function open() {
 		build();
+		drawDetected();
 		HotstringEditorPort.openModal(MODAL_ID);
 		announce('');
 	}

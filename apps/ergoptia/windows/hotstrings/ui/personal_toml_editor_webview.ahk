@@ -643,6 +643,8 @@ _HsEdWeb_InitDataJs() {
 		. ",platform:" . _HsEdWeb_JsStr("windows")
 		. ",actions:" . _HsEdWeb_ChoicesJs(GestureHotstringActionChoices())
 		. ",workflows:" . _HsEdWeb_ChoicesJs(_HsEdWeb_WorkflowChoices())
+		; The tools the import dialog names first: existence checks only.
+		. ",import_detected:" . ImportDetection_PayloadJson()
 		. "})"
 	return js
 }
