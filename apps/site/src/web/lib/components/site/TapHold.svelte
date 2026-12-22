@@ -7,11 +7,11 @@ answers with what a tap or a hold does, after the app's own delay.
 
 <script>
 	import { asset } from '$app/paths';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 
 	/** @type {{threshold: number}} */
 	let { threshold } = $props();
-	const { t } = translator();
+	const { t } = pageTranslator();
 	const KEYS = ['caps', 'alt'];
 	const ROLES = ['tap', 'hold'];
 </script>

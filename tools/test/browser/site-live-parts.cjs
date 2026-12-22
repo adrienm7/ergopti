@@ -7,8 +7,8 @@
  * The small live parts of the product pages: the tap-hold keys answer a tap and
  * a hold as the app does, each download button says what its file weighs in the
  * release GitHub describes and keeps its link when GitHub does not answer, and
- * the address of a question opens its answer. The legal pages say they are a
- * draft until their facts say the publisher reviewed them.
+ * the address of a question opens its answer. The footer leads to
+ * the legal pages only once their facts say the publisher approved them.
  * site-structure.playwright.cjs runs these.
  * ==============================================================================
  */
@@ -129,17 +129,17 @@ async function exerciseQuestions(page, address) {
 	);
 }
 
-/** Each legal page is marked as a draft, and left out of search engines, until it is reviewed. */
-async function exerciseLegalDraft(page, address) {
+/** The footer lists the legal pages only once their publisher approved them. */
+async function exerciseLegalPages(page, address) {
 	const { reviewed } = require(repoPaths.abs('site', 'content/legal/facts.json'));
-	for (const language of ['', '/fr'])
-		for (const name of ['notice', 'privacy', 'licences']) {
-			await page.goto(`${address}${language}/legal/${name}`);
-			const marked = await page.locator('.legal .draft').isVisible();
-			const robots = await page.locator('meta[name=robots]').getAttribute('content');
-			assert.equal(marked, !reviewed, `${language}/legal/${name} says whether it is a draft`);
-			if (!reviewed) assert.match(robots, /noindex/, `${language}/legal/${name} is not indexed`);
-		}
+	for (const language of ['', '/fr']) {
+		await page.goto(`${address}${language}/accessibility`);
+		assert.equal(
+			await page.locator('a[href*="legal/"]').count(),
+			reviewed ? 3 : 0,
+			`The footer of ${language || '/'} lists the legal pages only once approved`
+		);
+	}
 }
 
 async function exerciseLiveParts(page, origin, basePath) {
@@ -153,7 +153,7 @@ async function exerciseLiveParts(page, origin, basePath) {
 		await context.close();
 	}
 	await exerciseQuestions(page, address);
-	await exerciseLegalDraft(page, address);
+	await exerciseLegalPages(page, address);
 }
 
 module.exports = { exerciseLiveParts };

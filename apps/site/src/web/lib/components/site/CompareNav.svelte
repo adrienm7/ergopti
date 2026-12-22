@@ -3,12 +3,11 @@
 <!-- The three comparisons, with the current one marked. -->
 
 <script>
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES, isAt } from '#lib/navigation.js';
 
-	const { t } = translator();
+	const { t, link } = pageTranslator();
 	const PAGES = [
 		{ id: 'layouts', route: ROUTES.compare },
 		{ id: 'apps', route: ROUTES.compareApps },
@@ -20,7 +19,7 @@
 	<ul>
 		{#each PAGES as { id, route } (id)}
 			<li>
-				<a href={resolve(route)} aria-current={isAt(page.route.id, route) ? 'page' : undefined}
+				<a {...link(route)} aria-current={isAt(page.route.id, route) ? 'page' : undefined}
 					>{t(`compare.subnav.${id}`)}</a
 				>
 			</li>

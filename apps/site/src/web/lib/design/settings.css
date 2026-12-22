@@ -21,6 +21,10 @@
 		padding: 0;
 	}
 
+	.language + :where(.settings-button) {
+		margin-inline-start: 0;
+	}
+
 	.settings-button:hover {
 		color: var(--ink);
 	}

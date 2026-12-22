@@ -10,6 +10,7 @@
  */
 
 import products from '#manifest/products.json' with { type: 'json' };
+import legal from '../content/legal/facts.json' with { type: 'json' };
 
 /** The section of the app's pages. */
 const APP = `/${products.products.app.current.route}`;
@@ -46,8 +47,19 @@ export const ROUTES = Object.freeze({
 	scoring: '/learn/blog/how-ergopti-scores-a-layout'
 });
 
-/** The folder of the pages that share the site's frame: a route's file has it, its address does not. */
-const GROUP = '/(site)';
+/** The folders a route's file has and its address does not: the site's frame, then its languages. */
+const GROUPS = /^\/\(site\)(?:\/\[\[lang=language\]\])?/;
+
+/**
+ * The address of a route's file, without a language.
+ * @param {string|null} id The page's `route.id`.
+ * @param {Record<string, string>} [params] What stands for each [parameter] of the address.
+ * @returns {string} Such as « /ergopti ».
+ */
+export function addressOf(id, params = {}) {
+	const address = id?.replace(GROUPS, '') || '/';
+	return address.replace(/\[(\w+)\]/g, (parameter, name) => params[name] ?? parameter);
+}
 
 /**
  * Whether a page is at a route. The route's file says so whatever the base path of the build.
@@ -56,7 +68,7 @@ const GROUP = '/(site)';
  * @returns {boolean} True on that page alone, not under it.
  */
 export function isAt(id, route) {
-	return id === GROUP + route;
+	return addressOf(id) === route;
 }
 
 /**
@@ -66,7 +78,7 @@ export function isAt(id, route) {
  * @returns {boolean} True on the pages below it, not on its own.
  */
 export function isUnder(id, route) {
-	return id?.startsWith(`${GROUP}${route}/`) ?? false;
+	return addressOf(id).startsWith(`${route}/`);
 }
 
 /** The header's pages, in order. */
@@ -83,8 +95,14 @@ export const FOOTER = Object.freeze([
 	'changelog'
 ]);
 
+/** Whether the publisher has approved the legal pages: until then the site has none. */
+export const LEGAL_PUBLISHED = legal.reviewed;
+
 /** The footer's legal pages, in order. */
-export const LEGAL = Object.freeze(['notice', 'privacy', 'licences', 'accessibility']);
+export const LEGAL = Object.freeze([
+	...(LEGAL_PUBLISHED ? ['notice', 'privacy', 'licences'] : []),
+	'accessibility'
+]);
 
 /** The former Lab tab where a layout is tried without installing it. */
 export const TRY_LAYOUT = '/lab/essayer?layout=ergopti';

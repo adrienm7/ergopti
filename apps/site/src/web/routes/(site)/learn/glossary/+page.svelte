@@ -1,13 +1,12 @@
 <!-- apps/site/src/web/routes/(site)/learn/glossary/+page.svelte -->
 
 <script>
-	import { resolve } from '$app/paths';
 	import Opening from '#lib/components/site/Opening.svelte';
-	import { translator } from '#lib/i18n/index.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t } = translator();
+	const { t, link } = pageTranslator();
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -32,7 +31,7 @@
 		<dl>
 			{#each terms as term (term.href)}
 				<div id={term.href.split('/').at(-1)}>
-					<dt><a class="title-link" href={resolve(term.href)}>{term.title}</a></dt>
+					<dt><a class="title-link" {...link(term.href)}>{term.title}</a></dt>
 					<dd>{term.summary}</dd>
 				</div>
 			{/each}

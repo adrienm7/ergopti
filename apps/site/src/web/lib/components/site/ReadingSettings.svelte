@@ -10,14 +10,13 @@ dialog, fills it and applies each change; its button shows only when it can.
 	import { asset, resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import paths from '#manifest/paths.json' with { type: 'json' };
-	import { translator } from '#lib/i18n/index.js';
+	import { DEFAULT_LANGUAGE } from '#lib/i18n/languages.js';
+	import { pageTranslator } from '#lib/i18n/page.js';
 	import { READING_ATTRIBUTE } from '#lib/js/earlyPreferences.js';
-	import { ROUTES } from '#lib/navigation.js';
+	import { ROUTES, isAt } from '#lib/navigation.js';
 	import { publicRoot } from '#lib/publicRoot.js';
 
-	/** @type {{lang?: string}} The dialog's language, on a page in another one. */
-	let { lang } = $props();
-	const { t } = translator();
+	const { t, link, language } = pageTranslator();
 	const LISTS = {
 		font: ['default', 'hyperlegible', 'dyslexic'],
 		text: ['100', '125', '150', '200']
@@ -36,14 +35,15 @@ dialog, fills it and applies each change; its button shows only when it can.
 
 <dialog
 	class="settings"
-	{lang}
 	aria-labelledby="settings-title"
 	closedby="any"
 	data-owner={asset(`${publicRoot(paths, 'lab.ui')}/a11y_prefs.js`)}
 	data-prefix={READING_ATTRIBUTE}
 	data-refused={t('reading.refused')}
 	data-missing={t('reading.missing')}
-	data-former={page.route.id === '/(site)' ? resolve(FORMER_SECTIONS) : undefined}
+	data-former={isAt(page.route.id, ROUTES.home) && language === DEFAULT_LANGUAGE
+		? resolve(FORMER_SECTIONS)
+		: undefined}
 >
 	<form method="dialog">
 		<h2 id="settings-title">{t('reading.title')}</h2>
@@ -64,7 +64,7 @@ dialog, fills it and applies each change; its button shows only when it can.
 		<menu>
 			<li><button class="button" type="submit">{t('reading.close')}</button></li>
 			<li><button type="reset">{t('reading.reset')}</button></li>
-			<li><a href={resolve(ROUTES.accessibility)}>{t('nav.accessibility')}</a></li>
+			<li><a {...link(ROUTES.accessibility)}>{t('nav.accessibility')}</a></li>
 		</menu>
 	</form>
 </dialog>
