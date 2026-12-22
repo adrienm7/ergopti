@@ -82,9 +82,10 @@
 	margin: 0;
 }
 
-.la-fingering-map {
-	flex: none;
-	min-width: 480px;
+/* A key to give a finger is a target: a pitch of 3.1rem draws the 44 px of
+   WCAG 2.5.5 (this sheet loads after the heat maps' own in the Comparer). */
+.la-fingering-map .keyviz-root {
+	--keyviz-key-min: 3.1rem;
 }
 
 /* A keyviz board (board/keyviz_board.js), each key printed with its finger,
