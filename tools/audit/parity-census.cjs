@@ -37,9 +37,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
 const readline = require('node:readline');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = 'apps/ergoptia/';
+const BASE = `${TREES_REL}/`;
 const CAMPAIGNS_DIR = 'docs/audits/platform-parity';
 // One name per driver plus _shared: a bare name past that is a common file
 // name (init.lua, README) and says nothing about the campaign's scope.

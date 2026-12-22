@@ -30,21 +30,14 @@ const fs = require('fs');
 const path = require('path');
 const identifiers = require('../lib/identifiers.cjs');
 const { expandIdentifiers } = require('../lib/shell-identifiers.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_ROOT = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED_ROOT = repoPaths.abs('ergoptia.shared');
 const DEFAULTS = path.join(SHARED_ROOT, 'updater', 'data', 'defaults.json');
-const AHK_CORE = path.join(ROOT, 'apps', 'ergoptia', 'windows', 'updater', 'engine', 'core.ahk');
-const LUA_UPDATER = path.join(ROOT, 'apps', 'ergoptia', 'macos', 'updater', 'engine', 'init.lua');
-const LINUX_UPDATER = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'linux',
-	'updater',
-	'engine',
-	'manager.lua'
-);
+const AHK_CORE = repoPaths.abs('ergoptia.windows', 'updater/engine/core.ahk');
+const LUA_UPDATER = repoPaths.abs('ergoptia.macos', 'updater/engine/init.lua');
+const LINUX_UPDATER = repoPaths.abs('ergoptia.linux', 'updater/engine/manager.lua');
 
 let exitCode = 0;
 
@@ -118,14 +111,7 @@ if (!ahkRepoM) {
 // The AHK default and presets come from the generated schedule data
 // (windows/_generated/update_schedule.ahk, kept fresh by
 // test-update-schedule-contract.cjs), never from a literal in the updater.
-const AHK_SCHEDULE_DATA = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'windows',
-	'_generated',
-	'update_schedule.ahk'
-);
+const AHK_SCHEDULE_DATA = repoPaths.abs('ergoptia.windows', '_generated/update_schedule.ahk');
 if (
 	!/UPDATER_DEFAULT_INTERVAL\s*:=\s*UpdateSchedule_Timing\(\)\["default_check_interval_sec"\]/.test(
 		ahkSrc
@@ -151,15 +137,7 @@ if (
 
 // The first background check used to fire min(30000 ms, interval) after every
 // boot, a literal no gate pinned. The delay now comes from the shared schedule.
-const AHK_SELF_UPDATE = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'windows',
-	'updater',
-	'engine',
-	'self_update.ahk'
-);
+const AHK_SELF_UPDATE = repoPaths.abs('ergoptia.windows', 'updater/engine/self_update.ahk');
 const selfUpdateSrc = fs.readFileSync(AHK_SELF_UPDATE, 'utf8');
 const startBody = selfUpdateSrc.match(/\nUpdater_StartBackgroundChecks\([^)]*\) \{([\s\S]*?)\n\}/);
 if (!startBody) {
@@ -183,10 +161,7 @@ for (const [label, source] of [
 	['windows/updater/engine/core.ahk', ahkSrc],
 	[
 		'windows/menu/ui/builder/menu_init.ahk',
-		fs.readFileSync(
-			path.join(ROOT, 'apps', 'ergoptia', 'windows', 'menu', 'ui', 'builder', 'menu_init.ahk'),
-			'utf8'
-		)
+		fs.readFileSync(repoPaths.abs('ergoptia.windows', 'menu/ui/builder/menu_init.ahk'), 'utf8')
 	],
 	['linux/updater/engine/manager.lua', fs.readFileSync(LINUX_UPDATER, 'utf8')]
 ]) {
@@ -328,15 +303,7 @@ if (!macFallback) {
 // The macOS cadence is the Lua driver's (updater/engine/auto_check.lua), which
 // reads the shared timing through the shared schedule port; the identity facade
 // keeps no timing literal of its own.
-const MAC_AUTO_CHECK = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'macos',
-	'updater',
-	'engine',
-	'auto_check.lua'
-);
+const MAC_AUTO_CHECK = repoPaths.abs('ergoptia.macos', 'updater/engine/auto_check.lua');
 if (/start_background_checks|default_check_interval_sec|boot_check_delay_sec/.test(luaSrc)) {
 	fail(
 		'macOS identity facade must not carry update-check timing; auto_check.lua reads the shared schedule'
@@ -538,11 +505,11 @@ if (/\bDOWNLOAD_TIMEOUT_MS\b/.test(fs.readFileSync(LINUX_UPDATER, 'utf8'))) {
 		pass('the release archive bounds are declared once in the shared defaults');
 	}
 	const macInstaller = fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/macos/updater/engine/release_installer.lua'),
+		repoPaths.abs('ergoptia.macos', 'updater/engine/release_installer.lua'),
 		'utf8'
 	);
 	const macStage = fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/macos/updater/adapters/release_stage.sh'),
+		repoPaths.abs('ergoptia.macos', 'updater/adapters/release_stage.sh'),
 		'utf8'
 	);
 	if (

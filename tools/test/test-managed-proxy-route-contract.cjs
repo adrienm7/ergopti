@@ -22,9 +22,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
-const driver = path.join(root, 'apps', 'ergoptia', 'macos');
+const driver = repoPaths.abs('ergoptia.macos');
 const sources = path.join(driver, 'launcher', 'Sources', 'ErgoptiPlus');
 const read = (file) => fs.readFileSync(file, 'utf8');
 const posix = (file) => file.split(path.sep).join('/');
@@ -47,23 +48,10 @@ const swiftTests = read(
 );
 const policyText = read(path.join(driver, 'ai', 'engine', 'network-retry.sh'));
 const proxyPolicy = JSON.parse(
-	read(
-		path.join(root, 'apps', 'ergoptia', '_shared', 'core', 'network', 'data', 'proxy_policy.json')
-	)
+	read(repoPaths.abs('ergoptia.shared', 'core/network/data/proxy_policy.json'))
 );
 const stages = JSON.parse(
-	read(
-		path.join(
-			root,
-			'apps',
-			'ergoptia',
-			'_shared',
-			'core',
-			'network',
-			'data',
-			'native_http_failure_stages.json'
-		)
-	)
+	read(repoPaths.abs('ergoptia.shared', 'core/network/data/native_http_failure_stages.json'))
 ).stages;
 
 // ===========================================================
@@ -110,18 +98,7 @@ check('its failure stages exist in the shared closed inventory', () => {
 // inventory without a row in the Go replay, which then never proved them.
 check('the Go transport replays every shared failure stage with an allowed reason', () => {
 	const goTest = read(
-		path.join(
-			root,
-			'apps',
-			'ergoptia',
-			'_shared',
-			'core',
-			'network',
-			'native',
-			'go',
-			'native_http',
-			'failure_stage_test.go'
-		)
+		repoPaths.abs('ergoptia.shared', 'core/network/native/go/native_http/failure_stage_test.go')
 	);
 	const table =
 		/func TestAllowedFailureStagesPreserveReasonAndPhysicalRetirement[\s\S]*?\n\t\}\n/.exec(goTest);
@@ -137,7 +114,7 @@ check('the Go transport replays every shared failure stage with an allowed reaso
 
 check('the TCP list-walk deadline comes from the shared LLM timing', () => {
 	const timing = require('smol-toml').parse(
-		read(path.join(root, 'apps/ergoptia/_shared/core/timing/data/constants.toml'))
+		read(repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml'))
 	).llm.managed_proxy_probe_timeout_ms;
 	const generated = read(path.join(sources, 'LauncherTimings.generated.swift'));
 	assert.ok(
@@ -405,7 +382,7 @@ try {
 	// ===== 3/ The per-origin route plan, shell twin ============
 	// ===========================================================
 
-	const shared = path.join(root, 'apps', 'ergoptia', '_shared');
+	const shared = repoPaths.abs('ergoptia.shared');
 	const sharedJson = (...parts) => JSON.parse(read(path.join(shared, ...parts)));
 	const origins = sharedJson('core', 'network', 'data', 'route_origins.json');
 	const vectors = sharedJson('tests', 'corpus', 'network', 'route_plan_vectors.json');

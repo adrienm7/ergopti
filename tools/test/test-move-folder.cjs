@@ -57,7 +57,7 @@ assert.equal(fake.roots.app, 'old/app', 'the plan must not mutate its input');
 	const twice = planMoves(next, [{ id: 'app.ui', to: 'pkg/ui' }]).next;
 	const formers = repoPaths.formerPaths(twice, repoPaths.resolveIds(twice));
 	assert.equal(repoPaths.currentPath('old/app/ui/page.js', formers), 'pkg/ui/page.js');
-	assert.equal(repoPaths.currentPath('old/app/main.js', formers), 'src/app/main.js');
+	assert.equal(repoPaths.currentPath('old/app/main.js', formers), `${next.roots.app}/main.js`);
 	assert.equal(repoPaths.currentPath('old/application/a.js', formers), 'old/application/a.js');
 	const back = [
 		{ old: 'a', now: 'b' },
