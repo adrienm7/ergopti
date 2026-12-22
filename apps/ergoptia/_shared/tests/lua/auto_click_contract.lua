@@ -22,10 +22,15 @@ local M = {}
 local Json = require("core.text.engine.json")
 local Matcher = require("shortcuts.engine.keep_awake.auto_click_matcher")
 local Policy = require("shortcuts.engine.keep_awake.auto_click_policy")
+local Menu = require("shortcuts.engine.keep_awake.menu")
 local TextTarget = require("shortcuts.engine.keep_awake.text_target")
 local Presets = require("shortcuts.engine.keep_awake.presets")
 local Session = require("shortcuts.engine.keep_awake.auto_click_session")
 local OcrCapture = require("shortcuts.engine.ocr_capture")
+
+-- What a panel can show of one tray row, in characters.
+local LONGEST_ROW = 120
+local REASON_PREFIX = "keepawake.reason."
 
 local PARK_MILLER_MULTIPLIER = 16807
 local PARK_MILLER_MODULUS = 2147483647
@@ -455,6 +460,31 @@ function M.register(helpers, options)
 			end)
 		end
 	end)
+	helpers.describe("keep-awake reason rows: " .. options.driver, function()
+		-- A reason shows only on a machine that lacks the tool or the grant, so a
+		-- walk of the real tray misses it on a complete host. Windows draws the
+		-- same texts behind the same dot.
+		for _, locale in ipairs(read_json(options.shared, "core/i18n/data/locale_order.json").order) do
+			helpers.it("every reason fits a tray row in " .. locale, function()
+				local strings = require("core.i18n.engine.product_names").fill_catalogue(
+					read_json(options.shared, "core/i18n/data/locales/" .. locale .. ".json"))
+				local seen, long = 0, {}
+				for key in pairs(strings) do
+					if key:sub(1, #REASON_PREFIX) == REASON_PREFIX then
+						seen = seen + 1
+						local rows = Menu.status_rows({ text = function(name) return strings[name] end, clicks = 0,
+							problems = { key:sub(#REASON_PREFIX + 1) } })
+						local label = rows[#rows].label
+						local _, count = label:gsub("[%z\1-\127\194-\244][\128-\191]*", "")
+						if count > LONGEST_ROW then long[#long + 1] = count .. " " .. label end
+					end
+				end
+				helpers.assert_true(seen >= 6, "the reasons of the catalogue were read: " .. seen)
+				helpers.assert_eq(table.concat(long, "\n"), "", "a reason wider than a panel can show")
+			end)
+		end
+	end)
+
 	require("tests.lua.shortcuts.keep_awake_library_host_contract").register(helpers, options.shared)
 end
 

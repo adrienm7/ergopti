@@ -381,7 +381,7 @@
 		},
 		{
 			"id": "js-supply-chain",
-			"ordinal": 849,
+			"ordinal": 851,
 			"name": "Dependabot watches every lockfile, Scorecard scores main and the release carries a reproducible SBOM",
 			"cmd": "node",
 			"args": ["tools/test/test-supply-chain.cjs"],

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Studio Editor UX Browser Cases
  * DESCRIPTION:
- * The cases of the Studio editor's UX study (docs/audits/layout-analysers/
+ * The cases of the Studio editor's UX study (packages/analysis/analyzer/docs/layout-analysers/
  * ux-study.md, section 6), driven in Chromium by layout-editor.playwright.cjs
  * on its loopback server. Each case carries the slug of its item so a failure
  * names it. The site's standalone editor opens on a copy of Ergopti from a

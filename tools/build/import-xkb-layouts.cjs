@@ -21,7 +21,7 @@
  * FEATURES & RATIONALE:
  * 1. Every level: the seven levels a Neo key states (XKB levels 1 to 7:
  *    none, Shift, Mod3, Shift+Mod3, Mod4, Shift+Mod4, Mod3+Mod4) become the
- *    layout's own levels (docs/design/layout-analysis.md, « Levels »), the
+ *    layout's own levels (packages/analysis/analyzer/docs/layout-analysis.md, « Levels »), the
  *    Mod3 and Mod4 keys read from the variant's includes (ISO_Level3_Shift,
  *    ISO_Level5_Shift), each held by the other hand when the board has it.
  *    Optimot keeps the four default levels (AltGr on AltRight); its fifth

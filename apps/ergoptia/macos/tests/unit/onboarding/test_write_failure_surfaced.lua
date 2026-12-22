@@ -31,6 +31,7 @@ end
 -- A valid finish payload whose rows reach the writer.
 local ANSWERS = {
 	locale = "en",
+	import_now = false,
 	config_dir = "",
 	operations = { { path = "llm.enabled", value = true }, { path = "hotstrings.trigger_char", value = "ù" } },
 }
@@ -309,7 +310,7 @@ local function with_canonical_finish(scenario, fresh_writer_after_inverse)
 					-- module identities are still live. Recovery never hides the failure.
 					f.refuse_unlock = false
 					local recovered, recovery_error = pcall(state.finish,
-						{ locale = "unavailable-locale", config_dir = "", operations = {} })
+						{ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 					if not recovered then
 						error(scenario_error .. "\nPrivate native cleanup attempt raised: " .. tostring(recovery_error), 0)
 					end
@@ -361,13 +362,13 @@ helpers.describe("wizard genuine canonical admitted native Finish with private p
 			local previous_unlocks = f.unlocks
 			-- An invalid new request performs no forward publication. The receiving
 			-- gate first settles the original continuation and actual admitted inverse.
-			f.state.finish({ locale = "unavailable-locale", config_dir = "", operations = {} })
+			f.state.finish({ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 			helpers.assert_eq(f.files.read_with_status(f.path), f.before)
 			helpers.assert_true(f.unlocks > previous_unlocks, "the genuine inverse must cross the native admitted publisher")
 			helpers.assert_eq(f.state.notifications, 0)
 			helpers.assert_eq(f.state.deferred, 0)
 			local settled_unlocks = f.unlocks
-			f.state.finish({ locale = "unavailable-locale", config_dir = "", operations = {} })
+			f.state.finish({ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 			helpers.assert_eq(f.files.read_with_status(f.path), f.before)
 			helpers.assert_eq(f.unlocks, settled_unlocks, "accepted cleanup and inverse must not repeat")
 		end)
@@ -391,13 +392,13 @@ helpers.describe("wizard canonical successor inverse helper cohort", function()
 			helpers.assert_eq(f.onboarding.run(f.path .. ".other"), false)
 			f.refuse_unlock = false
 			local previous_unlocks = f.unlocks
-			f.state.finish({ locale = "unavailable-locale", config_dir = "", operations = {} })
+			f.state.finish({ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 			helpers.assert_eq(f.files.read_with_status(f.path), f.before,
 				"the registered destination admits its genuine new-cohort inverse after exact cleanup")
 			helpers.assert_true(f.unlocks > previous_unlocks,
 				"the actual inverse must reach the canonical admitted native publisher")
 			local settled_unlocks = f.unlocks
-			f.state.finish({ locale = "unavailable-locale", config_dir = "", operations = {} })
+			f.state.finish({ locale = "unavailable-locale", import_now = false, config_dir = "", operations = {} })
 			helpers.assert_eq(f.files.read_with_status(f.path), f.before)
 			helpers.assert_eq(f.unlocks, settled_unlocks, "accepted physical cleanup and inverse cannot replay")
 			helpers.assert_eq(f.state.notifications, 0)

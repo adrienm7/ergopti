@@ -36,32 +36,32 @@ sources:
   - title: Keyboard layouts doc, 3rd edition (chapter 6, Scissors)
     url: https://docs.google.com/document/d/1W0jhfqJI2ueJ2FNseR4YAFpNfsUM-_FlREHbpNGmC2o
     publisher: AKL community
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Oxeylyzer README (Scissors)
     url: https://raw.githubusercontent.com/O-X-E-Y/oxeylyzer/main/README.md
     publisher: O-X-E-Y (Oxeylyzer)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Ergo-L layout analyser source (layout-analyzer.js)
     url: https://raw.githubusercontent.com/Nuclear-Squid/ergol/main/code/layout-analyzer.js
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Glossaire (Ciseau)
     url: https://ergol.org/ressources/glossaire/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Analyseur
     url: https://ergol.org/stats/
     publisher: Ergo-L
     accessed: 2026-12-21
   - title: Layout analysis engine (Metrics)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Informations sur la disposition Ergopti
     url: https://ergopti.fr/ergopti/informations
     publisher: Ergopti
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 Your fingers are not the same length. When a short finger reaches up while a

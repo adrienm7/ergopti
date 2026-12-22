@@ -39,19 +39,19 @@ sources:
   - title: Hands Down Neu
     url: https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu
     publisher: Alan Reiser (Hands Down)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Hands Down, More Variations (Polyglot)
     url: https://sites.google.com/alanreiser.com/handsdown/home/more-variations
     publisher: Alan Reiser (Hands Down)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Focal keyboard layout README
     url: https://raw.githubusercontent.com/Keyhabit/Focal-keyboard-layout/main/README.md
     publisher: Keyhabit (Focal)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Combos
     url: https://docs.qmk.fm/features/combo
     publisher: QMK Firmware documentation
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Repeat Key
     url: https://docs.qmk.fm/features/repeat_key
     publisher: QMK Firmware documentation
@@ -69,7 +69,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Magic and repeat keys in the layout model
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/magic-and-repeat-keys.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/layout/format/docs/magic-and-repeat-keys.md
     publisher: Ergopti repository
     accessed: 2026-12-21
 last_reviewed: 2026-12-21
@@ -121,11 +121,10 @@ bigram disappears, and you type a comfortable roll. The rule only works
 because the replaced pair is much rarer than the one it produces.
 
 **H-digraph combos** go further. `TH`, `SH`, `CH`, `WH`, `GH` and `PH` are each
-typed by pressing two neighbouring keys at once. Reiser writes that these
+typed by pressing two keys at once. Reiser writes that these
 combos remove about 80 % of the `H` presses on the right pinky, the weak spot
 of Neu, where `HE`, `HI` and `THE` were his "Achilles heel". The same page also
-lists command combos for undo, cut, copy and paste, so those shortcuts no
-longer pin letters in place.
+lists command combos for undo, cut, copy and paste.
 
 For French, the Polyglot page proposes combos on the home row: `IE` gives `é`,
 `EO` gives `è`, `IO` gives `ê`, `OA` gives `à` and `SN` gives `ç`. It is one more

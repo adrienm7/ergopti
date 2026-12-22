@@ -13,7 +13,7 @@ edit one layout source and export it to each system. This package holds that
 editing and compiling code, the same on Windows, macOS, Linux and the site:
 the editor model, the source compiler and emulation table, the target
 compilers, and the layer editor model. The design is in
-[docs/design/layout-composer.md](../../../docs/design/layout-composer.md).
+[packages/layout/editor/docs/layout-composer.md](docs/layout-composer.md).
 
 The app and the site still read these files from the `layout_editor/`,
 `layout_composer/` and `layer_editor/` folders of the app's shared UI tree:

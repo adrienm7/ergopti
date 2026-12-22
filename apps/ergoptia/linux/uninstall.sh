@@ -107,6 +107,34 @@ uninstall_record() {
 	printf '%s path=%q\n' "$record" "$3" >&2
 }
 
+# Hashes files in one process per argument list instead of one per file, which
+# took most of an uninstallation, and fills FILE_DIGESTS in the given order.
+# Fails unless every file was read: a digest is matched to its file by place.
+FILE_DIGESTS=()
+hash_files() {
+	FILE_DIGESTS=()
+	[ "$#" -gt 0 ] || return 0
+	local position line
+	mapfile -t FILE_DIGESTS < <(printf '%s\0' "$@" | /usr/bin/xargs -0 sha256sum --)
+	wait "$!" || return 1
+	[ "${#FILE_DIGESTS[@]}" -eq "$#" ] || return 1
+	for position in "${!FILE_DIGESTS[@]}"; do
+		# A leading backslash only marks an escaped spelling of the name.
+		line="${FILE_DIGESTS[$position]#\\}"
+		FILE_DIGESTS[$position]="${line%% *}"
+	done
+}
+
+# Whether a folder is its own physical path, asked once per folder while the
+# sources are admitted and nothing has been changed yet.
+declare -A DIRECT_FOLDERS=()
+is_direct_folder() {
+	if [ -z "${DIRECT_FOLDERS["$1"]:-}" ]; then
+		[ "$(cd -- "$1" && pwd -P)" = "$1" ] || return 1
+		DIRECT_FOLDERS["$1"]=true
+	fi
+}
+
 # A source refusal keeps the existing startup diagnostic shape on every path.
 uninstall_invalid_source() {
 	local record="[uninstall] code=invalid-source"
@@ -275,7 +303,8 @@ finish_uninstall() {
 }
 
 prepare_uninstall_snapshots() {
-	local index original actual candidate
+	local index original candidate
+	local -a copies=()
 	# Refused allocation output cannot grant ownership of a recovery directory.
 	if ! candidate="$(mktemp -d "$LIBRARY/.ergopti-uninstall.XXXXXX")"; then return 1; fi
 	UNINSTALL_RECOVERY="$candidate"
@@ -286,8 +315,15 @@ prepare_uninstall_snapshots() {
 	for index in "${!SNAPSHOT_SOURCES[@]}"; do
 		original="${SNAPSHOT_SOURCES[$index]}"
 		cp -p -- "$original" "$UNINSTALL_RECOVERY/$index"
-		actual="$(sha256sum < "$UNINSTALL_RECOVERY/$index")"
-		if [ "${actual%% *}" != "${SNAPSHOT_DIGESTS[$index]}" ]; then
+		copies+=("$UNINSTALL_RECOVERY/$index")
+	done
+	if ! hash_files "${copies[@]}"; then
+		uninstall_record snapshot-refused snapshot "$UNINSTALL_RECOVERY"
+		exit 1
+	fi
+	for index in "${!SNAPSHOT_SOURCES[@]}"; do
+		original="${SNAPSHOT_SOURCES[$index]}"
+		if [ "${FILE_DIGESTS[$index]}" != "${SNAPSHOT_DIGESTS[$index]}" ]; then
 			uninstall_record snapshot-refused original "$original"
 			exit 1
 		fi
@@ -480,6 +516,8 @@ AUTOSTART="$CONFIG_ROOT/autostart/ergopti-hotstrings.desktop"
 [ -f "$MANIFEST" ] && [ ! -L "$MANIFEST" ] && [ -s "$MANIFEST" ] || { ergopti_msg uninstall.manifest_missing >&2; exit 1; }
 OWNED=()
 OWNED_DIGESTS=()
+RECEIPT_FILES=()
+RECEIPT_DIGESTS=()
 REMOVE_UNIT=false
 declare -A SEEN=()
 while IFS=$'\t' read -r digest relative || [ -n "$digest$relative" ]; do
@@ -504,18 +542,22 @@ while IFS=$'\t' read -r digest relative || [ -n "$digest$relative" ]; do
 	fi
 	if "$SOURCE_PRESENT"; then
 		[ ! -L "$owned" ] && [ -f "$owned" ] \
-			&& [ "$(cd -- "$(dirname -- "$owned")" && pwd -P)" = "$(dirname -- "$owned")" ] \
+			&& is_direct_folder "${owned%/*}" \
 			|| { ergopti_msg uninstall.owned_file_replaced >&2; exit 1; }
-		actual="$(sha256sum < "$owned")"
-		# A modified shipped file might contain personal data. Keep it, just as
-		# we keep files absent from the installer's payload manifest.
-		if [ "${actual%% *}" = "$digest" ]; then
-			OWNED+=("$owned")
-			OWNED_DIGESTS+=("$digest")
-			if [ "$owned" = "$UNIT" ]; then REMOVE_UNIT=true; fi
-		fi
+		RECEIPT_FILES+=("$owned")
+		RECEIPT_DIGESTS+=("$digest")
 	fi
 done < "$MANIFEST"
+hash_files "${RECEIPT_FILES[@]}" || exit 1
+for position in "${!RECEIPT_FILES[@]}"; do
+	# A modified shipped file might contain personal data. Keep it, just as
+	# we keep files absent from the installer's payload manifest.
+	if [ "${FILE_DIGESTS[$position]}" = "${RECEIPT_DIGESTS[$position]}" ]; then
+		OWNED+=("${RECEIPT_FILES[$position]}")
+		OWNED_DIGESTS+=("${RECEIPT_DIGESTS[$position]}")
+		if [ "${RECEIPT_FILES[$position]}" = "$UNIT" ]; then REMOVE_UNIT=true; fi
+	fi
+done
 
 for entry in "$UNIT" "$AUTOSTART"; do
 	if admit_source_path "$entry"; then :

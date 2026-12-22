@@ -43,6 +43,13 @@ local function mock_source_observations()
 	})
 end
 
+--- Replaces the windows the load hands the hotstrings to.
+local function mock_windows()
+	for _, window in ipairs({ "hotstring_editor", "hotstring_palette" }) do
+		mock("hotstrings.ui." .. window, { init = function() end })
+	end
+end
+
 helpers.describe("infra/personal_hotstrings — load contract", function()
 	helpers.it("registers personal first, then extensions in stem order, skipping the canonical file", function()
 		mock_source_observations()
@@ -60,7 +67,7 @@ helpers.describe("infra/personal_hotstrings — load contract", function()
 			end,
 			source_priority = function(_) return nil end,
 		})
-		mock("hotstrings.ui.hotstring_editor", { init = function() end })
+		mock_windows()
 		mock("settings.engine.paths", {
 			get = function(key)
 				if key == "PersonalTomlPath" then return "/fake/hot/personal_hotstrings.toml" end
@@ -132,7 +139,7 @@ helpers.describe("infra/personal_hotstrings — load contract", function()
 			load_toml = function(_, _) return true end,
 			source_priority = function(_) return nil end,
 		})
-		mock("hotstrings.ui.hotstring_editor", { init = function() end })
+		mock_windows()
 		mock("settings.engine.paths", {
 			get = function(key)
 				if key == "PersonalTomlPath" then return "/fake/hot/personal_hotstrings.toml" end
@@ -185,7 +192,7 @@ helpers.describe("infra/personal_hotstrings — load contract", function()
 			load_toml = function(_, _) return true end,
 			source_priority = function(_) return nil end,
 		})
-		mock("hotstrings.ui.hotstring_editor", { init = function() end })
+		mock_windows()
 		mock("settings.engine.paths", {
 			get = function(key)
 				if key == "PersonalTomlPath" then return "/fake/hot/personal_hotstrings.toml" end

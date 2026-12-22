@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The AI runtime (ai/graph.ahk and every file it is the first to include) is
  * about a seventh of the Windows driver's parse. Leaving it out of the parse
- * while the AI is off (docs/design/windows-ai-parse-split.md) needs every
+ * while the AI is off ({ergoptia.docs}/design/windows-ai-parse-split.md) needs every
  * reference the rest of the driver makes into it to be known and answered.
  * ai/graph_off.ahk answers them with the AI off; this gate requires every
  * one to name a symbol the off port defines, with the runtime's parameters.

@@ -35,7 +35,7 @@ sources:
     publisher: Ergopti
     accessed: 2026-12-21
   - title: Layout analysis engine (Built-in corpora, blendNgrams)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Built-in corpora list (corpora.json)
@@ -91,12 +91,12 @@ text, the [n-grams](term:n-gram), and then asks how a layout would type them.
 The post on [how we measure SFB](post:how-we-measure-sfb) shows the steps.
 
 So anything that changes the counts changes the result. Ergopti's own
-benchmarks page gives three French examples. A corpus with lots of dialogue has
-many "je". A more formal one has more `z`, because of the polite "vous" forms
-(the verb ending `-ez`). A corpus about trains has more `w`, because of
-"wagon". Its conclusion is the right one: treat benchmark results as general
-trends. A layout that is better by a small margin on one corpus is not better
-by that margin in general.
+benchmarks page gives three French examples. A corpus with lots of dialogue
+has many "je". A more formal one has more `z`, because of the polite "vous"
+forms. A corpus about trains has more `w`, because of "wagon". Its conclusion
+is the right one: treat benchmark results as general trends. A layout that is
+better by a small margin on one corpus is not better by that margin in
+general.
 
 ## The corpora behind published numbers
 

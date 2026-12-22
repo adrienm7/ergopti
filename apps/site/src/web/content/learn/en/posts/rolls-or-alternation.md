@@ -37,60 +37,60 @@ sources:
   - title: 'Science: Digraphic Typewriter'
     url: https://time.com/archive/6752998/science-digraphic-typewriter/
     publisher: TIME, 10 July 1933
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Dvorak keyboard layout (secondary)
     url: https://en.wikipedia.org/wiki/Dvorak_keyboard_layout
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard design in the electronic era, p. 6:3 (Tables 1 to 3)
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_003.pdf
     publisher: Lillian G. Malt, PIRA Eurotype Forum (hosted by Maltron)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard design in the electronic era, p. 6:4 (Table 4)
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_004.pdf
     publisher: Lillian G. Malt, PIRA Eurotype Forum (hosted by Maltron)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard design in the electronic era, p. 6:6 (requirements)
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_006.pdf
     publisher: Lillian G. Malt, PIRA Eurotype Forum (hosted by Maltron)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Typing Data: Preliminary Analysis'
     url: https://mathematicalmulticore.wordpress.com/2011/11/27/typing-data-preliminary-analysis/
     publisher: Michael Dickens (Mathematical Multicore)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'New Keyboard Layout Project: Have We Been Mistaken All Along?'
     url: https://mathematicalmulticore.wordpress.com/2010/06/24/new-keyboard-layout-project-have-we-been-mistaken-all-along/
     publisher: Michael Dickens (Mathematical Multicore)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Typing optimiser costs (values.c)
     url: https://raw.githubusercontent.com/michaeldickens/Typing/master/values.c
     publisher: Michael Dickens
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: A different philosophy in designing keyboard layouts
     url: https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/
     publisher: OJ Bucao (Workman)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak FAQ
     url: https://colemak.com/FAQ
     publisher: Colemak
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard layouts doc, 3rd edition (chapter 8, trigram stats)
     url: https://docs.google.com/document/d/1W0jhfqJI2ueJ2FNseR4YAFpNfsUM-_FlREHbpNGmC2o
     publisher: AKL community
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Glossaire (SHB, SHU)
     url: https://ergol.org/ressources/glossaire/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Oxeylyzer README (Inrolls and Outrolls)
     url: https://raw.githubusercontent.com/O-X-E-Y/oxeylyzer/main/README.md
     publisher: O-X-E-Y (Oxeylyzer)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Informations sur la disposition Ergopti
     url: https://ergopti.fr/ergopti/informations
     publisher: Ergopti
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 Should your two hands take turns, or should one hand type a few letters in a

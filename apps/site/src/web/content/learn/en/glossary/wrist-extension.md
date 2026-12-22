@@ -13,16 +13,16 @@ sources:
   - title: 'Computer Workstations eTool: Keyboards'
     url: https://www.osha.gov/etools/computer-workstations/components/keyboards
     publisher: OSHA
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Effect of Wrist Posture on Carpal Tunnel Pressure while Typing
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2649727/
     publisher: Rempel, Keir and Bach, Journal of Orthopaedic Research (2008), via PubMed Central
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Effects of Split Keyboard Geometry on Upper Body Postures
     url: https://stacks.cdc.gov/view/cdc/216459
     publisher: Rempel et al., Ergonomics (2009), via CDC Stacks
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Rest your forearm on a desk, palm down, and lift the back of your hand

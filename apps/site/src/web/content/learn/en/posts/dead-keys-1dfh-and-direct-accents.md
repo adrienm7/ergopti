@@ -42,7 +42,7 @@ sources:
   - title: Optimot, caractères et touches mortes
     url: https://optimot.fr/touches-mortes.html
     publisher: Optimot
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Optimot ISO layout file (KLAnext format)
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/layout/layouts/catalog/platforms/web/kla_iso/others/optimot.fr.iso.json
     publisher: Ergopti repository
@@ -54,15 +54,15 @@ sources:
   - title: Présentation (Ergo-L)
     url: https://ergol.org/presentation/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Glossaire (Ergo-L)
     url: https://ergol.org/ressources/glossaire/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Ergo-L layout source (keymaps/fr/ergol.toml)
     url: https://raw.githubusercontent.com/Nuclear-Squid/ergol/main/keymaps/fr/ergol.toml
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Autocritiques (Ergopti information page source)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/autocritiques.svelte
     publisher: Ergopti repository
@@ -71,7 +71,15 @@ sources:
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml
     publisher: Ergopti repository
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+  - title: xkeyboard-config symbols/fr (variants bepo and bepo_afnor)
+    url: https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/raw/master/symbols/fr
+    publisher: freedesktop.org
+    accessed: 2026-12-22
+  - title: Compose key (Wikipedia, secondary)
+    url: https://en.wikipedia.org/wiki/Compose_key
+    publisher: Wikipedia
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 A French typist needs é, è, à, ê and ç many times a day. A keyboard has only
@@ -92,8 +100,9 @@ same-finger moves and learning.
   extra press per accented letter, but one dead key can serve many letters.
 
 A [Compose key](term:compose-key) is a cousin of the dead key: you type a
-short sequence, like Compose, `'`, `e`. It is mostly an operating-system
-feature, not part of a layout.
+short sequence, like Compose, `'`, `e`. It comes from the operating system or an
+add-on tool more than from the layout: it is most used on Linux
+([Wikipedia](https://en.wikipedia.org/wiki/Compose_key)).
 
 ::demo{name="dead-key-demo"}
 
@@ -101,14 +110,13 @@ feature, not part of a layout.
 
 BÉPO puts the frequent accented letters on their own keys: é, è, à and ê, with
 ç on its own key too. For everything else it has a large set of dead keys. The
-bépo wiki's dead-key page lists one direct dead key (the circumflex), 17 on
-AltGr, 5 on AltGr+Shift and 11 more reached by pressing a dead key twice
+circumflex is the only direct one. Many more sit on AltGr and AltGr+Shift,
+and some are reached by pressing a dead key twice
 ([Touches mortes](https://bepo.fr/wiki/Touches_mortes)).
 
 Its designers explain why AltGr comes before dead keys for many characters:
-AltGr exists on every keyboard, it uses the right thumb, "a strong, mobile
-finger" that current layouts barely use, and unlike a dead key it does not
-need two presses for one letter
+AltGr exists on every keyboard, it is pressed by the strong right thumb, and
+unlike a dead key it adds no extra keystroke
 ([bépo presentation](https://bepo.fr/wiki/Pr%C3%A9sentation)). So BÉPO
 reaches œ as AltGr + o and ù as AltGr + u.
 
@@ -200,7 +208,7 @@ It depends on your keyboard and your texts:
 2. **A compact or split board with few keys**: one dead key keeps every letter
    close, as Ergo-L shows.
 3. **Many languages or symbols**: multi-table dead keys, like Optimot's or
-   BÉPO's, reach thousands of characters from a few keys.
+   BÉPO's, reach many characters from a few keys.
 
 Try them on your own text in [Compare layouts in Ergopti Lab](page:lab-compare).
 

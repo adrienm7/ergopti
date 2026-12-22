@@ -48,19 +48,19 @@ sources:
   - title: keyboard-genetics src/stats.js
     url: https://raw.githubusercontent.com/kaievns/keyboard-genetics/master/src/stats.js
     publisher: kaievns/keyboard-genetics
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Focal README
     url: https://raw.githubusercontent.com/Keyhabit/Focal-keyboard-layout/main/README.md
     publisher: Keyhabit
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Focal comparison sheet (image, copied in a pull-request fork)
     url: https://raw.githubusercontent.com/Roang-zero1/Focal-keyboard-layout/main/images/ULC-Ultimate-Layout-Comparison-xlsx--Excel-13072024-223126.jpg
     publisher: Keyhabit (copied by Roang-zero1)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Focal versus Gallium comparison (image, copied in a pull-request fork)
     url: https://raw.githubusercontent.com/Roang-zero1/Focal-keyboard-layout/main/images/HNM-ZYFCW-comparison-xlsx--Excel-13072024-220440.jpg
     publisher: Keyhabit (copied by Roang-zero1)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Graphite README
     url: https://raw.githubusercontent.com/rdavison/graphite-layout/main/README.md
     publisher: rdavison/graphite-layout
@@ -74,7 +74,7 @@ sources:
     publisher: semi (semilin)
     accessed: 2026-12-21
   - title: Layout analysis engine
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
 last_reviewed: 2026-12-21
@@ -155,8 +155,9 @@ screenshot and three spreadsheet tables. The text adds two short notes.
 The tables are honest in one way: each row says where its value came from, as
 "[source: Oxey's]" or "[source: Keysolve]". The overall sheet also shows the
 designer's category weights, which add up to 100: same-finger bigrams 25%,
-skipgrams 10%, "pinkies off home" 20%, inward rolls 10%, and several categories
-at 0%, such as lateral stretches, centre columns and total redirects.
+skipgrams 10%, "pinkies off home" 20%, inward rolls 10%, the ratio of rolls
+to redirects 20%, scissoring 15%, and several categories at 0%, such as
+lateral stretches, centre columns and total redirects.
 
 That openness about weights is useful. It tells you what the layout was built
 to win. But pictures have limits:

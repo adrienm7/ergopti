@@ -24,6 +24,9 @@
 ---    the windows were never built for.
 --- 4. The words come from the shared catalogue in the user's language; the
 ---    component names are product names and stay as they are.
+--- 5. A drawing module also asks display_absent. lgi refuses GTK without a
+---    display once only: the refusal leaves the namespace loaded, so the next
+---    require succeeds, and the first window then aborts the whole daemon.
 --- ==============================================================================
 
 local M = {}
@@ -125,6 +128,16 @@ function M.windows_missing(load_lgi)
 	local loaded, namespace = pcall(lgi.require, M.WEBKIT_NAMESPACE, M.WEBKIT_VERSION)
 	if not loaded or namespace == nil then return M.WEBKIT_COMPONENT, "webkit" end
 	return nil
+end
+
+--- Whether GTK has no display to draw on, whatever its require answered.
+--- @param lgi table The loaded lgi.
+--- @return boolean
+function M.display_absent(lgi)
+	if type(lgi.require) ~= "function" then return false end
+	local loaded, gdk = pcall(lgi.require, "Gdk", "3.0")
+	if not loaded or type(gdk) ~= "table" or not gdk.Display then return false end
+	return gdk.Display.get_default() == nil
 end
 
 --- The distribution family /etc/os-release describes.

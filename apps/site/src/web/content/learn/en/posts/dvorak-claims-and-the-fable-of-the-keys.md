@@ -34,32 +34,32 @@ sources:
   - title: US2040248A, Typewriter keyboard (Dvorak and Dealey)
     url: https://patents.google.com/patent/US2040248
     publisher: Google Patents
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'Science: Digraphic Typewriter (TIME, 10 July 1933)'
     url: https://time.com/archive/6752998/science-digraphic-typewriter/
     publisher: TIME
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Typing Errors (Reason, June 1996)
     url: https://reason.com/archives/1996/06/01/typing-errors
     publisher: Reason
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Fable of the Keys (Journal of Law and Economics, 1990), RePEc record
     url: https://ideas.repec.org/a/ucp/jlawec/v33y1990i1p1-25.html
     publisher: RePEc
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: A comparative experiment in Simplified Keyboard retraining and Standard Keyboard supplementary training (GSA, 1956)
     url: https://archive.org/details/AComparativeExperimentInSimplifiedKeyboardRetrainingAndStandardKeyboardSupplementaryTraining
     publisher: Internet Archive
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Dvorak keyboard layout (Wikipedia, secondary)
     url: https://en.wikipedia.org/wiki/Dvorak_keyboard_layout
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak FAQ
     url: https://colemak.com/FAQ
     publisher: colemak.com
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Dvorak is the most famous alternative to QWERTY, and for decades it came with
@@ -107,9 +107,9 @@ summarise it in _Reason_
 - The report claimed retraining costs would be paid back within ten days.
 
 The authors raise several problems. The report lists no authors; according
-to a later government report, Dvorak himself ran it, while holding the
-patent. How the QWERTY group was chosen is not explained, and its typists'
-test scores are not reported. For three QWERTY typists who started at zero,
+to Earle Strong, who ran the later government study, Dvorak himself conducted
+it, and Dvorak held the patent. How the QWERTY group was chosen is not
+explained, and its typists' IQ and dexterity scores are not reported. For three QWERTY typists who started at zero,
 the start and end speeds were averaged over four tests, which, the authors
 say, roughly halved the measured QWERTY gain.
 
@@ -151,9 +151,9 @@ group. In a 1973 Western Electric study, six typists ended 2.6% faster after
 
 The paper is about economics, not ergonomics. It does not say Dvorak is
 uncomfortable or bad. It says the big speed numbers were never shown by a
-fair test. On comfort, Wikipedia notes that some users report relief from
-[repetitive strain injury](term:repetitive-strain-injury) after switching,
-but that no scientific study has verified it. If typing hurts, talk to a
+fair test. On comfort, Wikipedia reports that some users with
+[repetitive strain injury](term:repetitive-strain-injury) say switching
+helped. Those are users' reports, not a controlled study. If typing hurts, talk to a
 health professional; see
 [Typing ergonomics and RSI](article:typing-ergonomics-and-rsi).
 
@@ -207,8 +207,8 @@ So a layout project, Ergopti included, should:
 
 - Dvorak's design goals came from careful letter counts, and they still make
   sense.
-- The 1944 Navy study behind the big speed claims has serious problems, and a
-  later report says Dvorak himself ran it.
+- The 1944 Navy study behind the big speed claims has serious problems, and
+  Earle Strong reported that Dvorak himself ran it.
 - The 1956 GSA study found no gain, and has its own critics.
 - "The Fable of the Keys" (1990) argued that QWERTY is not a proven case of a
   worse standard winning.

@@ -36,19 +36,19 @@ sources:
   - title: Dossier de presse « Clavier informatique » (2 April 2019)
     url: https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf
     publisher: AFNOR
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: NF Z 71-300, draft for public enquiry (June 2017)
     url: https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf
     publisher: AFNOR (copy hosted by lafibre.info)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Vers une norme française pour les claviers informatiques
     url: https://www.culture.gouv.fr/Thematiques/Langue-francaise-et-langues-de-France/Nos-missions/Innover-dans-le-domaine-des-langues-et-du-numerique/Les-technologies-de-la-langue-et-la-normalisation/Vers-une-norme-francaise-pour-les-claviers-informatiques
     publisher: Ministère de la Culture
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Claviers « azerty » amélioré et bépo, retour en détail sur la norme volontaire de l'AFNOR
     url: https://next.ink/article/67118/claviers-azerty-ameliore-et-bepo-retour-en-detail-sur-norme-volontaire-afnor
     publisher: Next
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Norme AZERTY
     url: https://norme-azerty.fr/
     publisher: norme-azerty.fr
@@ -56,7 +56,7 @@ sources:
   - title: La norme française de dispositions de clavier a été publiée
     url: https://linuxfr.org/news/la-norme-francaise-de-dispositions-de-clavier-a-ete-publiee
     publisher: LinuxFr.org
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: xkeyboard-config symbols/fr (variants afnor and basic)
     url: https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/raw/master/symbols/fr
     publisher: freedesktop.org
@@ -65,7 +65,7 @@ sources:
     url: https://bepo.fr/wiki/Historique
     publisher: bepo.fr
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 On 2 April 2019, AFNOR, the French standards body, published NF Z71-300, the
@@ -104,9 +104,10 @@ characters, for different uses.
 
 ## How the AZERTY annex was optimised
 
-The draft's annex on the "modernised AZERTY" explains the method. It was
-written by human-computer interaction researchers who worked with the
-commission.
+The draft's annex on the "modernised AZERTY" explains the method. According to
+the press kit, human-computer interaction researchers at Aalto University ran
+the optimisation, with help from researchers at Inria Lille, the Max Planck
+Institute for Informatics and ETH Zurich.
 
 1. **Fix the letters and digits.** The 26 letters and the digits 0–9 stayed in
    their AZERTY slots. Only special characters moved: scenarios with up to 122

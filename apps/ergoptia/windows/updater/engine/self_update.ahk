@@ -141,6 +141,18 @@ _Updater_CheckStateWrite(Key, Value) {
 	return ST_Set(Key, Value)
 }
 
+/**
+ * When a check last succeeded, and whether a week of failures may point at a
+ * firewall (UpdateSchedule_CheckHealth), for the update window. It reads the
+ * schedule's record and never decides or starts a check.
+ * @returns {Object|String} { Stale, LastSuccessAt }, or "" when the record cannot be read.
+ */
+Updater_CheckHealth() {
+	global UPDATER_CHECK_INTERVAL
+	Record := _Updater_CheckState()
+	return Record is Map ? UpdateSchedule_CheckHealth(Record, _Updater_EpochNow(), UPDATER_CHECK_INTERVAL) : ""
+}
+
 ; Returns the persisted check record, loading it once. An invalid field is
 ; dropped with a warning; a missing install seed is created and saved. The last
 ; notified release is restored so a restart does not announce it again.

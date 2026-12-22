@@ -65,7 +65,7 @@ KS_IsUp(KeyName) {
 ; The native press ledger, bound once the owner's DLL has started; 0 before. It
 ; answers what AutoHotkey cannot see: a press the owner captured or consumed, or
 ; replayed with its marker, never reaches the physical state (see the "Native
-; press ledger" section of docs/design/windows-input-hooks.md).
+; press ledger" section of {ergoptia.docs}/design/windows-input-hooks.md).
 ; @param Bind {Func} Optional: replaces the query, taking a scan code and giving
 ;        an object with flags and sequence.
 ; @return {Func|Integer} The query, or 0 while no owner has started.

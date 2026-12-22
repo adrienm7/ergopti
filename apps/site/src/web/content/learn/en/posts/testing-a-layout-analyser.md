@@ -36,7 +36,7 @@ history:
     text: 'Findings of the property tests'
 sources:
   - title: Layout analysis engine (Model, Metrics)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Hand-computed metric vectors
@@ -44,7 +44,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Study of the public keyboard layout analysers (Fidelity of the reproductions)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/audits/layout-analysers/report.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysers/report.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergo-L analyser source (layout-analyzer.js)
@@ -55,6 +55,14 @@ sources:
     url: https://ergol.org/stats/
     publisher: Ergo-L
     accessed: 2026-12-21
+  - title: 'Metamorphic Testing: A New Approach for Generating Next Test Cases'
+    url: https://arxiv.org/abs/2002.12543
+    publisher: T. Y. Chen, S. C. Cheung, S. M. Yiu (HKUST-CS98-01)
+    accessed: 2026-12-22
+  - title: Oxeylyzer README (Alternates and Alternates Sfs)
+    url: https://raw.githubusercontent.com/O-X-E-Y/oxeylyzer/main/README.md
+    publisher: O-X-E-Y (Oxeylyzer)
+    accessed: 2026-12-22
   - title: Keyboard Layouts Doc (Markdown port)
     url: https://raw.githubusercontent.com/aoi-buh/Keyboard-Layouts-Doc/main/README.md
     publisher: aoi-buh
@@ -88,10 +96,12 @@ wrong on rare pairs, which a toy text never contains.
 ## Layer 2: tests that know what must not change
 
 For whole texts, we cannot work out the answer by hand. But we often know how
-the answer must behave when we change the input in a controlled way. Testers
-call this metamorphic testing. Our property test runs it on the first chapter
-of _Alice's Adventures in Wonderland_, lower-cased to the 30 keys of the main
-letter block, with QWERTY and Colemak-DH placed on that block.
+the answer must behave when we change the input in a controlled way. T. Y.
+Chen and colleagues named this [metamorphic
+testing](https://arxiv.org/abs/2002.12543). Our property test runs it on the
+first chapter of _Alice's Adventures in Wonderland_, lower-cased to the 30
+keys of the main letter block, with QWERTY and Colemak-DH placed on that
+block.
 
 ### The mirror
 

@@ -35,7 +35,7 @@ sources:
   - title: Semimak
     url: https://www.semilin.dev/blog/semimak
     publisher: semi (semilin)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Reflection on Semimak, 3 months later
     url: https://www.semilin.dev/blog/reflection-on-semimak
     publisher: semi (semilin)
@@ -47,7 +47,7 @@ sources:
   - title: genkey config.toml
     url: https://raw.githubusercontent.com/semilin/genkey/master/config.toml
     publisher: semilin/genkey
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Workman Keyboard Layout Philosophy
     url: https://workmanlayout.org/
     publisher: OJ Bucao
@@ -73,7 +73,7 @@ sources:
     publisher: GalileoBlues/Gallium
     accessed: 2026-12-21
   - title: Layout analysis engine (Metrics, fingering profiles, ideal finger load)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Analysis model (ideal_finger_load, same_finger_factor)
@@ -200,15 +200,15 @@ Ergopti's analyser uses both kinds of weight, and makes both visible.
 
 **A target load.** Each finger has an ideal share of the presses (thumbs
 aside). The `finger_imbalance` metric is half the sum of the gaps between each
-finger's real share and its ideal. The default targets, from the analyser's
-model file:
+finger's real share and its ideal. The default targets are in the analyser's model
+file. Here is where Ergopti's load falls on the French Wikipedia sample:
 
-| Finger | Ideal share (left)                           | Ideal share (right)                          | Ergopti, French Wikipedia (left)                         | Ergopti, French Wikipedia (right)                        |
-| ------ | -------------------------------------------- | -------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------- |
-| Pinky  | {{data:analysis.model.ideal_finger_load.lp}} | {{data:analysis.model.ideal_finger_load.rp}} | {{data:analysis.ergopti.finger_load_lp.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rp.fr_wikipedia_1m}} |
-| Ring   | {{data:analysis.model.ideal_finger_load.lr}} | {{data:analysis.model.ideal_finger_load.rr}} | {{data:analysis.ergopti.finger_load_lr.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rr.fr_wikipedia_1m}} |
-| Middle | {{data:analysis.model.ideal_finger_load.lm}} | {{data:analysis.model.ideal_finger_load.rm}} | {{data:analysis.ergopti.finger_load_lm.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rm.fr_wikipedia_1m}} |
-| Index  | {{data:analysis.model.ideal_finger_load.li}} | {{data:analysis.model.ideal_finger_load.ri}} | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_ri.fr_wikipedia_1m}} |
+| Finger | Left                                                     | Right                                                    |
+| ------ | -------------------------------------------------------- | -------------------------------------------------------- |
+| Pinky  | {{data:analysis.ergopti.finger_load_lp.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rp.fr_wikipedia_1m}} |
+| Ring   | {{data:analysis.ergopti.finger_load_lr.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rr.fr_wikipedia_1m}} |
+| Middle | {{data:analysis.ergopti.finger_load_lm.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_rm.fr_wikipedia_1m}} |
+| Index  | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_ri.fr_wikipedia_1m}} |
 
 On that corpus, Ergopti's finger imbalance is
 {{data:analysis.ergopti.finger_imbalance.fr_wikipedia_1m}}.

@@ -16,6 +16,7 @@
 #Include reload/successor.ahk
 #Include reload/deferral.ahk
 #Include transition.ahk
+#Include %A_LineFile%\..\..\..\..\shortcuts\engine\timed_pause.ahk
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 
 ActivateEdit(*) {
@@ -1882,6 +1883,9 @@ UpdateTrayIcon() {
 				try A_TrayMenu.Uncheck(MenuSuspend)
 				TrayApplyStateIcon(false, IconPath)
 		}
+		; Every suspension change passes here: a resume by hand ends a timed
+		; pause's claim on the suspension (shortcuts/engine/timed_pause.ahk).
+		TimedPause_Changed(A_IsSuspended)
 		; The icon tells the pause to the eye; the tooltip, which a screen
 		; reader reads as the icon's name, tells it in words, and says when
 		; the state's logo file is missing (TRAY-05).

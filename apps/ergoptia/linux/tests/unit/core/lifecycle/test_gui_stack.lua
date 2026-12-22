@@ -213,6 +213,42 @@ helpers.describe("gui_stack: the desktop toolkit is checked at start", function(
 		helpers.assert_true(check ~= nil and icon ~= nil and check < icon, "the start check precedes the tray icon")
 	end)
 
+	helpers.it("draws nothing when lgi hands GTK over without a display (gtk-second-require)", function()
+		-- lgi refuses GTK without a display once; the second require answers the
+		-- half-initialised namespace, whose first window aborts the process.
+		local display, built = nil, 0
+		local namespaces = {
+			Gtk = { Window = function() built = built + 1; error("GTK would abort here") end },
+			Gdk = { Display = { get_default = function() return display end } }, Pango = {}, PangoCairo = {},
+		}
+		local lgi = { cairo = {}, GLib = {}, WebKit2 = {}, require = function(name)
+			return namespaces[name] or error("no typelib for " .. name)
+		end }
+		local saved, preload = package.loaded.lgi, package.preload.lgi
+		package.loaded.lgi = lgi
+		local ok, err = pcall(function()
+			local Stack = helpers.load_module("core.ui.engine.gui_stack")
+			helpers.assert_eq(Stack.display_absent(lgi), true, "no display")
+			for _, name in ipairs({ "core.ui.adapters.graphics_renderer", "metrics.adapters.wpm_surface" }) do
+				helpers.assert_eq(helpers.load_module(name).is_available(), false, name .. " cannot draw")
+			end
+			local spotlight = helpers.load_module("core.ui.adapters.spotlight_overlay")
+			helpers.assert_nil(spotlight.pointer(), "the spotlight binds nothing")
+			local webview = helpers.load_module("core.ui.ui.webview_manager")
+			webview.init()
+			helpers.assert_eq(webview.native_available(), false, "no window opens")
+			display = {}
+			helpers.assert_eq(Stack.display_absent(lgi), false, "a display is there")
+			webview.init()
+			helpers.assert_eq(webview.native_available(), true, "windows open on a display")
+			helpers.assert_eq(built, 0, "no window was built without one")
+		end)
+		package.loaded.lgi, package.preload.lgi = saved, preload
+		for _, name in ipairs({ "core.ui.adapters.graphics_renderer", "metrics.adapters.wpm_surface",
+			"core.ui.adapters.spotlight_overlay", "core.ui.ui.webview_manager" }) do package.loaded[name] = nil end
+		if not ok then error(err, 0) end
+	end)
+
 	helpers.it("every locale words the three refusal texts with the component slot (owned-runtimes-gui-stack)", function()
 		local Json = require("core.text.engine.json")
 		for _, code in ipairs({ "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", "ja", "ko", "nl", "no",

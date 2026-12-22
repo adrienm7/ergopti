@@ -32,6 +32,12 @@
  * `.lua`, `.ahk`, `.cjs` and `.js` under the three suites, their shared Lua
  * replay helpers and `tools/`.
  *
+ * AN EXPORT FIXTURE'S READER IS ITS IMPORTER:
+ * The files under `<import corpus>/<format>/input/` are other tools' exports:
+ * they cannot carry `field_semantics`, and the replay hands them whole to the
+ * shipped reader (_shared/ui/*_import/adapters). For those files alone, that
+ * reader counts as a consumer: a field it ignores is still reported.
+ *
  * WHY "DOCUMENTED" IS A VALID ANSWER:
  * `field_semantics` already existed for this — `backspace_count` is documented
  * there because its name reads as physical when the value is logical. The rule
@@ -77,6 +83,9 @@ function corpora(dir, acc = []) {
 // inert while a gate was asserting on it. Shared Lua replay helpers execute
 // through both native suites; excluding them hides real input-field consumers.
 const readerFiles = [];
+// The shipped import readers, consumers of the export fixtures only.
+const importReaderFiles = [];
+const IMPORT_CORPORA = ['hotstring_import', 'remap_import'];
 const readerRoots = [
 	path.join(SP, 'windows', 'tests'),
 	path.join(SP, 'macos', 'tests'),
@@ -84,8 +93,10 @@ const readerRoots = [
 	path.join(SP, '_shared', 'tests', 'lua'),
 	path.join(ROOT, 'tools')
 ];
-for (const base of readerRoots) {
+const importReaderRoots = IMPORT_CORPORA.map((name) => path.join(SP, '_shared', 'ui', name));
+for (const base of [...readerRoots, ...importReaderRoots]) {
 	if (!fs.existsSync(base)) continue;
+	const files = importReaderRoots.includes(base) ? importReaderFiles : readerFiles;
 	(function walk(dir) {
 		for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
 			const p = path.join(dir, e.name);
@@ -96,16 +107,15 @@ for (const base of readerRoots) {
 			// are consumers whose names say nothing about a corpus.
 			else if (/\.(lua|ahk|cjs|js)$/.test(e.name)) {
 				if (path.resolve(p) === path.resolve(__filename)) continue;
-				readerFiles.push({
+				const text = fs.readFileSync(p, 'utf8');
+				files.push({
 					rel: path.relative(SP, p).split(path.sep).join('/'),
+					text,
 					// This invocation owns an immutable source snapshot; classify its lines once.
-					lines: fs
-						.readFileSync(p, 'utf8')
-						.split(/\r?\n/)
-						.filter((line) => {
-							const t = line.trimStart();
-							return !t.startsWith('--') && !t.startsWith(';') && !t.startsWith('//');
-						})
+					lines: text.split(/\r?\n/).filter((line) => {
+						const t = line.trimStart();
+						return !t.startsWith('--') && !t.startsWith(';') && !t.startsWith('//');
+					})
 				});
 			}
 		}
@@ -119,8 +129,13 @@ if (readerFiles.length < MIN_READERS) {
 	);
 }
 
+/** Whether a corpus file is another tool's export, replayed whole through its reader. */
+function isExportFixture(rel) {
+	return IMPORT_CORPORA.some((name) => rel.startsWith(`_shared/tests/corpus/${name}/`));
+}
+
 /** True when any replay reads the named field outside a comment. */
-function isRead(field) {
+function isRead(field, files) {
 	const f = field.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 	const patterns = [
 		new RegExp(`\\.${f}\\b`), // v.terminator
@@ -128,7 +143,12 @@ function isRead(field) {
 		new RegExp(`\\['${f}'\\]`),
 		new RegExp(`Has\\("${f}"\\)`)
 	];
-	return readerFiles.some(({ lines }) => lines.some((line) => patterns.some((p) => p.test(line))));
+	// Every pattern spells the field itself: only the lines holding it can match.
+	return files.some(
+		({ text, lines }) =>
+			text.includes(field) &&
+			lines.some((line) => line.includes(field) && patterns.some((p) => p.test(line)))
+	);
 }
 
 let scanned = 0;
@@ -167,7 +187,8 @@ for (const abs of corpora(CORPUS_DIR)) {
 		if (UNIVERSAL.has(field)) continue;
 		checkedFields++;
 		if (documented.has(field)) continue;
-		if (isRead(field)) continue;
+		if (isRead(field, readerFiles)) continue;
+		if (isExportFixture(rel) && isRead(field, importReaderFiles)) continue;
 		errors.push(
 			`${rel}: every vector carries "${field}" and no driver replay reads it. It reads as an ` +
 				'input, so the next person to edit a vector will change it and see nothing happen. Feed it ' +

@@ -17,7 +17,8 @@ local function frame_rows()
 	for _, entry in ipairs(assert(manifest.hotstrings_preview_frame, "the manifest declares the preview frame")) do
 		if entry.type == "---" then
 			count = count + 1
-		else
+		-- A row restricted to one platform states why, and draws no switch.
+		elseif not entry.platforms then
 			local stem = assert(entry.id:match("^parameter_(preview_.+)$"), entry.id)
 			local rows = manifest[stem .. "_control"] or manifest[stem .. "_controls"]
 			helpers.assert_type(rows, "table", entry.id .. " must name a manifest control list")

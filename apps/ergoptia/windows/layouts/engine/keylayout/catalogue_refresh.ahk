@@ -79,7 +79,7 @@ _LayoutCatalogueNotifyRefresh(Callbacks, Outcome) {
  *   shipped registry folder when omitted.
  * @param {Boolean} LocalSource - A run from a clone: it reads the published registry like a
  *   release unless the clone's registry folder differs from HEAD (maintainer decision of
- *   2026-10-31, docs/design/developer-mode.md); defaults to the updater's source mode.
+ *   2026-10-31, {ergoptia.docs}/design/developer-mode.md); defaults to the updater's source mode.
  */
 LayoutCatalogue_Refresh(LocalDir, OnDone, Transport := 0, Bundled := unset, LocalSource := unset) {
 	if !IsSet(Bundled)

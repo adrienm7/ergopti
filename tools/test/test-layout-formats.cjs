@@ -291,7 +291,7 @@ const QWERTY_CODE = {
 	"'": 'Quote'
 };
 // The ErgoDox finger keys KLA's QWERTY gives no character take the model's
-// board-only codes (board_only_keys, docs/design/layout-analysis.md « ErgoDox
+// board-only codes (board_only_keys, packages/analysis/analyzer/docs/layout-analysis.md « ErgoDox
 // keys »): the outer columns, the inner 1.5-unit keys, the Shift keys'
 // tapped character (40, 53) and the row below the letters.
 const KLA_ERGODOX_BOARD_ONLY =
@@ -697,7 +697,7 @@ for (const [name, result] of [
 const kbeFiles = [
 	path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'bepo', 'kbdedit'),
 	repoPaths.abs('layouts.windows_installers'),
-	repoPaths.abs('docs', 'history', 'layouts', 'windows', '0_old')
+	repoPaths.abs('layouts', 'docs', 'history', 'windows', '0_old')
 ].flatMap((dir) =>
 	fs
 		.readdirSync(dir)

@@ -33,7 +33,7 @@ sources:
   - title: Halmak README
     url: https://raw.githubusercontent.com/kaievns/halmak/master/README.md
     publisher: Nikolay Nemshilov (kaievns/halmak)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard Genetics README
     url: https://raw.githubusercontent.com/kaievns/keyboard-genetics/master/README.md
     publisher: Nikolay Nemshilov (kaievns/keyboard-genetics)
@@ -53,7 +53,7 @@ sources:
   - title: keyboard-genetics src/genome.js
     url: https://raw.githubusercontent.com/kaievns/keyboard-genetics/master/src/genome.js
     publisher: kaievns/keyboard-genetics
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Graphite README
     url: https://raw.githubusercontent.com/rdavison/graphite-layout/main/README.md
     publisher: rdavison/graphite-layout
@@ -61,13 +61,13 @@ sources:
   - title: Gallium README
     url: https://raw.githubusercontent.com/GalileoBlues/Gallium/main/README.md
     publisher: GalileoBlues/Gallium
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Recurva README
     url: https://raw.githubusercontent.com/GalileoBlues/Recurva/main/README.md
     publisher: GalileoBlues/Recurva
     accessed: 2026-12-21
   - title: Layout optimizer (Model, Search, Change penalty, Existing layouts)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-optimizer.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/optimizer/docs/layout-optimizer.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Informations sur la disposition Ergopti (genesis, changelog)
@@ -134,9 +134,9 @@ that number in detail.
 What did the search get right? Exactly what it measured: effort-weighted
 travel. What did it miss? Rolls, skipgrams and redirects were not in the
 fitness. Several independent analysers later gave Halmak a much higher
-same-finger rate than recent community layouts. The search also moved `C` and
-`V`, which breaks the copy and paste shortcuts. Nothing in the score knew about
-shortcuts.
+same-finger rate than recent community layouts. The layout also swaps `C` and
+`V` against QWERTY, which breaks the copy and paste shortcuts. Nothing in the
+score knew about shortcuts.
 
 ## Graphite: the analyser wins on letters, the human on punctuation
 

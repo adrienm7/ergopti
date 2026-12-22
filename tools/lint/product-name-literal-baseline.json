@@ -62,7 +62,7 @@
 			"app": 2
 		},
 		".prettierignore": {
-			"app": 25
+			"app": 24
 		},
 		".signpath/artifact-configuration.xml": {
 			"app": 5
@@ -3219,9 +3219,6 @@
 		"apps/ergoptia/windows/tests/meta/suite/test_priority_baseline_single_source.ahk": {
 			"app": 4
 		},
-		"apps/ergoptia/windows/tests/meta/suite/test_require_state_pattern.ahk": {
-			"lab": 1
-		},
 		"apps/ergoptia/windows/tests/meta/suite/test_run_all_include_integrity.ahk": {
 			"app": 3
 		},
@@ -5411,7 +5408,7 @@
 			"app": 1
 		},
 		"tools/test/desktop-ci-evidence.cjs": {
-			"app": 5
+			"app": 3
 		},
 		"tools/test/features/distribution-and-updates/suite.json": {
 			"app": 4
@@ -6066,7 +6063,7 @@
 			"app": 1
 		},
 		"tools/test/test-desktop-ci-evidence.cjs": {
-			"app": 28
+			"app": 26
 		},
 		"tools/test/test-desktop-navigation-vectors-shared.cjs": {
 			"app": 1
@@ -6753,9 +6750,6 @@
 			"app": 2
 		},
 		"tools/test/test-macos-hammerspoon-cache.cjs": {
-			"app": 1
-		},
-		"tools/test/test-macos-launch-qualification.cjs": {
 			"app": 1
 		},
 		"tools/test/test-macos-launcher-localizations.cjs": {
@@ -7527,7 +7521,7 @@
 			"app": 1
 		},
 		"tools/test/test-verify-change-full-plan.cjs": {
-			"app": 32
+			"app": 31
 		},
 		"tools/test/test-verify-change-git-paths.cjs": {
 			"app": 2

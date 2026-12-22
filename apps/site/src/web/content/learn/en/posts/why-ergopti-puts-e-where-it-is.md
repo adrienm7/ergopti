@@ -62,11 +62,11 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Archived Optim7 layout files (ErgoDox)
-    url: https://github.com/adrienm7/ergopti/tree/dev/docs/history/layouts/0_old/ergodox
+    url: https://github.com/adrienm7/ergopti/tree/dev/packages/layout/layouts/docs/history/0_old/ergodox
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Archived Optim7 layout files (ISO)
-    url: https://github.com/adrienm7/ergopti/tree/dev/docs/history/layouts/0_old/iso
+    url: https://github.com/adrienm7/ergopti/tree/dev/packages/layout/layouts/docs/history/0_old/iso
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Optimot
@@ -89,6 +89,10 @@ sources:
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/informations/changelog.svelte
     publisher: Ergopti repository
     accessed: 2026-12-21
+  - title: xkeyboard-config symbols/fr (variants bepo and bepo_afnor)
+    url: https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/raw/master/symbols/fr
+    publisher: freedesktop.org
+    accessed: 2026-12-22
 last_reviewed: 2026-12-21
 ---
 
@@ -123,7 +127,8 @@ Ergopti did not invent the A I E U order. Here are the home rows of BÉPO 1.1,
 of [Optimot](term:optimot), of the first Optim7 snapshot and of Ergopti, read
 from each layout's own files. The left side runs from the pinky to the index,
 then the inner index key; the right side runs from the inner index key, then
-index to pinky.
+index to pinky. The Optimot file is the
+ISO file kept in the Ergopti repository; it states no version number.
 
 | Layout    | Left home row | Right home row | E is under      |
 | --------- | ------------- | -------------- | --------------- |
@@ -195,7 +200,7 @@ other placements the page lists as compromises are gathered in
 [Ergopti's known compromises in key placement](post:ergopti-known-compromises-in-key-placement).
 
 To see the load on each finger, the analyser reports the left index's share of
-presses as {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} and the
+the non-thumb presses as {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} and the
 left middle finger's as {{data:analysis.ergopti.finger_load_lm.fr_wikipedia_1m}}
 on the French sample. See [finger load](term:finger-load) for what these
 shares mean.
@@ -213,7 +218,7 @@ that split, and its cost for shortcuts such as Ctrl+C, are told in
 Ergopti began as **Optim7**, a set of variants of
 [Optimot](https://optimot.fr) (see [How Ergopti began](post:how-ergopti-began)).
 The repository
-keeps many Optim7 layout files in `docs/history/layouts/`. Their names and
+keeps many Optim7 layout files in `packages/layout/layouts/docs/history/`. Their names and
 contents add a few facts:
 
 - In the archived ISO files, E is on the left middle finger's home key in
@@ -237,20 +242,18 @@ special ★ key, and É moved to the left ring finger.
 
 The author's notes give reasons, not numbers. Our analyser can add numbers
 today. The table below measures each layout file on the same French and
-English Wikipedia samples. Optim7 v29 is the last snapshot with E on the
-index; v30 is the one named "back to AIEU".
+English Wikipedia samples. The archived Optim7 snapshots are not in the
+analyser's library, so they have no figures here. The load column is the left
+index's share of the non-thumb presses.
 
-| Layout                  | SFB, French                                      | SFB, English                                     | Inward rolls, French                                 | Left index load, French                                     |
-| ----------------------- | ------------------------------------------------ | ------------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------------------- |
-| BÉPO                    | {{data:analysis.bepo.sfb.fr_wikipedia_1m}}       | {{data:analysis.bepo.sfb.en_wikipedia_1m}}       | {{data:analysis.bepo.roll_in.fr_wikipedia_1m}}       | {{data:analysis.bepo.finger_load_li.fr_wikipedia_1m}}       |
-| Optimot                 | {{data:analysis.optimot.sfb.fr_wikipedia_1m}}    | {{data:analysis.optimot.sfb.en_wikipedia_1m}}    | {{data:analysis.optimot.roll_in.fr_wikipedia_1m}}    | {{data:analysis.optimot.finger_load_li.fr_wikipedia_1m}}    |
-| Optim7 v29 (E on index) | {{data:analysis.optim7_v29.sfb.fr_wikipedia_1m}} | {{data:analysis.optim7_v29.sfb.en_wikipedia_1m}} | {{data:analysis.optim7_v29.roll_in.fr_wikipedia_1m}} | {{data:analysis.optim7_v29.finger_load_li.fr_wikipedia_1m}} |
-| Optim7 v30 (AIEU)       | {{data:analysis.optim7_v30.sfb.fr_wikipedia_1m}} | {{data:analysis.optim7_v30.sfb.en_wikipedia_1m}} | {{data:analysis.optim7_v30.roll_in.fr_wikipedia_1m}} | {{data:analysis.optim7_v30.finger_load_li.fr_wikipedia_1m}} |
-| Ergopti                 | {{data:analysis.ergopti.sfb.fr_wikipedia_1m}}    | {{data:analysis.ergopti.sfb.en_wikipedia_1m}}    | {{data:analysis.ergopti.roll_in.fr_wikipedia_1m}}    | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}}    |
+| Layout  | SFB, French                                   | SFB, English                                  | Inward rolls, French                              | Left index load, French                                  |
+| ------- | --------------------------------------------- | --------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
+| BÉPO    | {{data:analysis.bepo.sfb.fr_wikipedia_1m}}    | {{data:analysis.bepo.sfb.en_wikipedia_1m}}    | {{data:analysis.bepo.roll_in.fr_wikipedia_1m}}    | {{data:analysis.bepo.finger_load_li.fr_wikipedia_1m}}    |
+| Optimot | {{data:analysis.optimot.sfb.fr_wikipedia_1m}} | {{data:analysis.optimot.sfb.en_wikipedia_1m}} | {{data:analysis.optimot.roll_in.fr_wikipedia_1m}} | {{data:analysis.optimot.finger_load_li.fr_wikipedia_1m}} |
+| Ergopti | {{data:analysis.ergopti.sfb.fr_wikipedia_1m}} | {{data:analysis.ergopti.sfb.en_wikipedia_1m}} | {{data:analysis.ergopti.roll_in.fr_wikipedia_1m}} | {{data:analysis.ergopti.finger_load_li.fr_wikipedia_1m}} |
 
 Read it with care. These are our analyser's numbers on our samples; another
-tool, or another text, gives other values. And v29 and v30 are whole
-snapshots: other keys may differ between them besides the vowels.
+tool, or another text, gives other values.
 
 ## What the analysers miss
 

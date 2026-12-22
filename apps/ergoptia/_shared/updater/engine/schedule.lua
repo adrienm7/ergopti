@@ -104,6 +104,9 @@ function M.validate_timing(timing)
 	if not is_count(timing.reevaluate_sec) or timing.reevaluate_sec == 0 then
 		return nil, "reevaluate_sec must be positive"
 	end
+	if not is_count(timing.stale_success_sec) or timing.stale_success_sec == 0 then
+		return nil, "stale_success_sec must be positive"
+	end
 	return true, nil
 end
 
@@ -282,6 +285,37 @@ end
 --- @return number seconds
 function M.delay_until(due_at, now, timing)
 	return math.max(0, math.min(due_at - now, timing.reevaluate_sec))
+end
+
+
+
+
+-- ===========================
+-- ===========================
+-- ======= 5/ Health =========
+-- ===========================
+-- ===========================
+
+--- Whether update checks have kept failing long enough to tell the user: the
+--- last check failed and none succeeded for stale_success_sec past the check
+--- interval, or ever. The interval is added so a monthly schedule is not
+--- called stale after one missed check; with automatic checks off (interval 0)
+--- a week without a successful manual check is enough.
+--- @param state table Sanitized record.
+--- @param now number Wall clock (epoch seconds).
+--- @param interval number Automatic check interval in seconds (0 = never).
+--- @param timing table defaults.json timing.
+--- @return table health { stale = boolean, last_success_at = number|nil }
+function M.check_health(state, now, interval, timing)
+	local last_success = state.last_success_at
+	local health = { stale = false, last_success_at = last_success }
+	if (state.failures or 0) == 0 then return health end
+	if last_success == nil then
+		health.stale = true
+	elseif now >= last_success then
+		health.stale = now - last_success >= timing.stale_success_sec + interval
+	end
+	return health
 end
 
 return M

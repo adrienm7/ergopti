@@ -3,7 +3,7 @@ type: post
 slug: keeping-shortcuts-on-the-left
 locale: en
 title: Keeping Ctrl+Z, X, C and V on the left hand
-summary: Undo, cut, copy and paste sit under the left hand on QWERTY, so the right hand can stay on the mouse. Colemak and Ergo-L keep them there, Halmak let its optimiser move them, and Ergopti and Hands Down found other ways. Keeping shortcuts costs some freedom in letter placement, and we measure it.
+summary: Undo, cut, copy and paste sit under the left hand on QWERTY, so the right hand can stay on the mouse. Colemak and Ergo-L keep them there, Halmak moves them, and Ergopti and Hands Down found other ways. Keeping shortcuts costs some freedom in letter placement, and we measure it.
 description: How Colemak, Halmak, Ergo-L, Hands Down and Ergopti treat the Ctrl+Z, X, C and V shortcuts, what each gives up, and how our shortcut metric scores it.
 related_terms:
   - keyboard-layout
@@ -38,27 +38,31 @@ sources:
   - title: Colemak, Easy to learn (Compatible shortcuts)
     url: https://colemak.com/Easy_to_learn
     publisher: Colemak
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak FAQ
     url: https://colemak.com/FAQ
     publisher: Colemak
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Halmak keyboard layout README
     url: https://raw.githubusercontent.com/kaievns/halmak/master/README.md
     publisher: Nikolay Nemshilov (Halmak)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
+  - title: keyboard-genetics src/genome.js
+    url: https://raw.githubusercontent.com/kaievns/keyboard-genetics/master/src/genome.js
+    publisher: kaievns/keyboard-genetics
+    accessed: 2026-12-22
   - title: In Search of the Ultimate Keyboard Layout
     url: https://jwulf.github.io/blog/2019/11/ultimate-keyboard
     publisher: Josh Wulf
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Présentation (Ergo-L)
     url: https://ergol.org/presentation/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Hands Down Neu
     url: https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu
     publisher: Alan Reiser (Hands Down)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: One-handed use of Ergopti (French)
     url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergopti/presentation/utilisation_une_main.svelte
     publisher: Ergopti repository
@@ -68,11 +72,11 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Study of the public keyboard layout analysers (section 17, Shortcut letters)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/audits/layout-analysers/report.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysers/report.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Layout analysis engine (Metrics, shortcut_left)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
 last_reviewed: 2026-12-21
@@ -101,8 +105,8 @@ much that freedom is worth.
 
 Colemak, released in 2006, made learnability a central goal. Its "Easy to
 learn" page lists compatible shortcuts first: Ctrl+Z, X, C, V, B, W and A on
-Windows, and their Command versions on the Mac, all stay in their QWERTY
-places. Colemak's FAQ explains why, in its critique of Dvorak: "It's not
+Windows, and Command+Z, X, C, V, B, Q, M and H on the Mac, all stay in their
+QWERTY places. Colemak's FAQ explains why, in its critique of Dvorak: "It's not
 comfortable to use Ctrl-Z/X/C/V shortcuts with the left hand while holding the
 mouse with the right hand. Colemak conserves those shortcuts in their QWERTY
 positions."
@@ -113,13 +117,14 @@ criticised choice, and Colemak Mod-DH moved them
 ([why Mod-DH moved D and H](post:why-colemak-dh-moved-d-and-h)). The
 constraint did not cause that alone, but it narrowed the options.
 
-## Halmak: let the optimiser decide
+## Halmak: shortcuts not protected
 
-Halmak was produced by a genetic algorithm in its author's
-`keyboard-genetics` project, and its README calls it "an AI designed keyboard
-layout". The optimiser was free to move every key. In the README's Karabiner
-mapping, the QWERTY `C` key types `v`, the `V` key types `c`, and `x` moves to
-the right hand, onto QWERTY's comma key.
+Halmak was produced by a genetic algorithm in its author's `keyboard-genetics`
+project, and its README calls it "an AI designed keyboard layout". Shortcuts
+were not a rule of the search: the generator's current file even locks `C`
+onto QWERTY's `V` key. In the README's Karabiner mapping, the QWERTY `C` key
+types `v`, the `V` key types `c`, and `x` moves to the right hand, onto
+QWERTY's comma key.
 
 Josh Wulf, a developer who switched to Halmak, described the result in 2019.
 The Mac version kept QWERTY shortcut positions in some apps but not in
@@ -181,14 +186,14 @@ are ordered by how universal each shortcut is. `C`, `V`, `X` and `Z` get 10;
 `A` and `S` (select all, save) get 8; find, redo, new tab and close get 6; and
 so on down to `J` and `M` at 1.
 
-Here is how some layouts read on that metric:
+Here is how some layouts read on that metric, on the English Wikipedia sample,
+except Ergo-L and Ergopti, on the French one:
 
 | Layout  | `shortcut_left`                                           |
 | ------- | --------------------------------------------------------- |
 | QWERTY  | {{data:analysis.qwerty.shortcut_left.en_wikipedia_1m}} %  |
 | Colemak | {{data:analysis.colemak.shortcut_left.en_wikipedia_1m}} % |
 | Dvorak  | {{data:analysis.dvorak.shortcut_left.en_wikipedia_1m}} %  |
-| Halmak  | {{data:analysis.halmak.shortcut_left.en_wikipedia_1m}} %  |
 | Ergo-L  | {{data:analysis.ergol.shortcut_left.fr_wikipedia_1m}} %   |
 | Ergopti | {{data:analysis.ergopti.shortcut_left.fr_wikipedia_1m}} % |
 
@@ -201,10 +206,10 @@ whole point is that the left hand is not the right one.
 
 ## What to take away
 
-- Shortcuts follow letters, so moving `Z`, `X`, `C` and `V` moves undo, cut, copy
-  and paste.
-- Colemak keeps them in place; Ergo-L keeps them on the left; Halmak let its
-  optimiser move them, and users noticed.
+- Shortcuts follow letters, so moving `Z`, `X`, `C` and `V` moves undo, cut,
+  copy and paste.
+- Colemak keeps them in place; Ergo-L keeps them on the left; Halmak moves
+  them, and a user noticed.
 - Hands Down and Ergopti take the shortcuts off the letters, with combos or a
   Ctrl layer on other keys.
 - If you use the mouse a lot, check where your shortcuts land before you

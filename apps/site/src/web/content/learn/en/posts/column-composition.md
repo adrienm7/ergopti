@@ -53,7 +53,7 @@ sources:
     publisher: Ergopti
     accessed: 2026-12-21
   - title: Layout analysis engine (Model, Built-in corpora)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
 last_reviewed: 2026-12-21
@@ -171,48 +171,19 @@ need a column too. The post on
 [what French needs from a layout](post:what-french-needs-from-a-layout) covers
 the wider picture.
 
-Here is the same kind of table, measured by our analyser on the French
-Wikipedia corpus (one million sentences from the Leipzig collection, shipped
-with Ergopti Lab). Each share counts both orders of the pair, letters
-case-folded, accents kept:
+French frequencies give a few hints:
 
-| Pair     | Bigram share (both orders)                            | Skipgram share (both orders)                            |
-| -------- | ----------------------------------------------------- | ------------------------------------------------------- |
-| `q`, `u` | {{data:corpus.fr_wikipedia_1m.pair_bigram_share.q_u}} | {{data:corpus.fr_wikipedia_1m.pair_skipgram_share.q_u}} |
-| `o`, `u` | {{data:corpus.fr_wikipedia_1m.pair_bigram_share.o_u}} | {{data:corpus.fr_wikipedia_1m.pair_skipgram_share.o_u}} |
-| `a`, `i` | {{data:corpus.fr_wikipedia_1m.pair_bigram_share.a_i}} | {{data:corpus.fr_wikipedia_1m.pair_skipgram_share.a_i}} |
-| `i`, `e` | {{data:corpus.fr_wikipedia_1m.pair_bigram_share.i_e}} | {{data:corpus.fr_wikipedia_1m.pair_skipgram_share.i_e}} |
-| `e`, `u` | {{data:corpus.fr_wikipedia_1m.pair_bigram_share.e_u}} | {{data:corpus.fr_wikipedia_1m.pair_skipgram_share.e_u}} |
-| `e`, `é` | {{data:corpus.fr_wikipedia_1m.pair_bigram_share.e_é}} | {{data:corpus.fr_wikipedia_1m.pair_skipgram_share.e_é}} |
-
-And Recurva's English pairs on the English Wikipedia corpus, measured the same
-way:
-
-| Pair     | Bigram share (both orders)                            | Skipgram share (both orders)                            |
-| -------- | ----------------------------------------------------- | ------------------------------------------------------- |
-| `r`, `l` | {{data:corpus.en_wikipedia_1m.pair_bigram_share.r_l}} | {{data:corpus.en_wikipedia_1m.pair_skipgram_share.r_l}} |
-| `h`, `l` | {{data:corpus.en_wikipedia_1m.pair_bigram_share.h_l}} | {{data:corpus.en_wikipedia_1m.pair_skipgram_share.h_l}} |
-| `n`, `l` | {{data:corpus.en_wikipedia_1m.pair_bigram_share.n_l}} | {{data:corpus.en_wikipedia_1m.pair_skipgram_share.n_l}} |
-| `r`, `n` | {{data:corpus.en_wikipedia_1m.pair_bigram_share.r_n}} | {{data:corpus.en_wikipedia_1m.pair_skipgram_share.r_n}} |
-
-Do not compare these values with Recurva's own figures. Its corpus is Shai,
-ours is Wikipedia, and its README does not name the tool that counted them.
-Different tools also divide by different totals. Only the order of the pairs
-within one table means something.
-
-Reading the French table, a few things follow from the definitions alone:
-
-- **`q` and `u` should almost never share a finger.** In French, `q` is nearly
-  always followed by `u`, so that pair alone would make most `q` presses an SFB.
+- **`q` and `u` should not share a finger.** In the French Wikipedia sample
+  shipped with Ergopti Lab, `q` is almost always followed by `u`, so that pair
+  alone would make most `q` presses an SFB.
 - **Vowel pairs are the real puzzle.** Many layouts group the vowels on one
-  hand, so some vowels must share a finger. French `ou`, `ai` and `ie` are
-  common pairs, and the table shows what each would cost on one finger.
+  hand, so some vowels must share a finger. Count pairs such as `ou`, `ai` and
+  `ie` before you decide which.
 - **`é` is a letter, not a decoration.** It sits next to `e` in words such as
   "créée", so `e` and `é` on one finger is a column choice with a real cost.
 
-We are not drawing a finished French layout here. The table gives the
-ingredients. You can count your own pairs on any text with the analyser's
-counter:
+We are not drawing a finished French layout here. You can count your own pairs
+on any text with the analyser's counter:
 
 ::demo{name="ngram-counter"}
 

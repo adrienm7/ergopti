@@ -14,16 +14,16 @@ sources:
   - title: Ergonomic keyboard
     url: https://en.wikipedia.org/wiki/Ergonomic_keyboard
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'ZSA Moonlander: Next-gen Ergonomics'
     url: https://www.zsa.io/moonlander
     publisher: ZSA Technology Labs
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'The Voyager: A powerful, low-profile, split ergonomic keyboard'
     url: https://www.zsa.io/voyager
     publisher: ZSA Technology Labs
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Your middle finger is longer than your pinky. On a normal keyboard both rest on
@@ -40,8 +40,8 @@ along its column, without the sideways shift of a
 Voyager, states that "columnar keyboards make it easier to reach above and
 below the home row".
 
-Column stagger usually comes with a [split keyboard](term:split-keyboard) and
+Column stagger often comes with a [split keyboard](term:split-keyboard) and
 a [thumb cluster](term:thumb-cluster). It changes which movements feel
 awkward. For example, a [scissor](term:scissor), where two adjacent fingers
 reach rows in opposite directions, can feel different than on a standard board.
-A layout score measured on one geometry does not transfer directly to another.
+Do not assume that a layout score measured on one geometry holds on another.

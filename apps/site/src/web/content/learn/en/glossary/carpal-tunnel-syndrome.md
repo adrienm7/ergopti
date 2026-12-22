@@ -14,16 +14,16 @@ sources:
   - title: Carpal Tunnel Syndrome
     url: https://medlineplus.gov/carpaltunnelsyndrome.html
     publisher: MedlinePlus, US National Library of Medicine
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Carpal tunnel syndrome
     url: https://www.nhs.uk/conditions/carpal-tunnel-syndrome/
     publisher: NHS
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Effect of Wrist Posture on Carpal Tunnel Pressure while Typing
     url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2649727/
     publisher: Rempel, Keir and Bach, Journal of Orthopaedic Research (2008), via PubMed Central
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 The carpal tunnel is a narrow passage between the wrist bones and a ligament.
@@ -40,7 +40,7 @@ What about typing? MedlinePlus says researchers are not sure whether long-term
 typing or computer use leads to carpal tunnel syndrome. A lab study found that
 pressure in the carpal tunnel was lowest near a
 [neutral wrist posture](term:neutral-wrist-posture) and rose with
-[wrist extension](term:wrist-extension) and sideways bending, but its authors
+[wrist extension](term:wrist-extension) and with bending toward the thumb, but its authors
 call the evidence linking typing to the condition mixed.
 
 It can usually be diagnosed and treated. If you have these symptoms, see a

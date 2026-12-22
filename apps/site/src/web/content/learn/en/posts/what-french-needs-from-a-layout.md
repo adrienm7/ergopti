@@ -42,15 +42,15 @@ sources:
   - title: Dossier de presse « Clavier informatique » (2 April 2019)
     url: https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf
     publisher: AFNOR
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Présentation (Ergo-L)
     url: https://ergol.org/presentation/
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Optimot, caractères et touches mortes
     url: https://optimot.fr/touches-mortes.html
     publisher: Optimot
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Optimot ISO layout file (KLAnext format)
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/layout/layouts/catalog/platforms/web/kla_iso/others/optimot.fr.iso.json
     publisher: Ergopti repository
@@ -62,7 +62,7 @@ sources:
   - title: Ergo-L layout source (keymaps/fr/ergol.toml)
     url: https://raw.githubusercontent.com/Nuclear-Squid/ergol/main/keymaps/fr/ergol.toml
     publisher: Ergo-L
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Ergopti layout source (ergopti.toml)
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml
     publisher: Ergopti repository
@@ -74,8 +74,16 @@ sources:
   - title: Reflection on Semimak, 3 months later
     url: https://www.semilin.dev/blog/reflection-on-semimak
     publisher: semilin
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: Non-breaking space (Wikipedia, secondary)
+    url: https://en.wikipedia.org/wiki/Non-breaking_space
+    publisher: Wikipedia
+    accessed: 2026-12-22
+  - title: bépo layout source (bepo.toml)
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/layout/layouts/catalog/common/bepo/sources/bepo.toml
+    publisher: Ergopti repository
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Most famous keyboard layouts were designed for English. French uses the same
@@ -93,11 +101,12 @@ come è ({{data:corpus.fr_wikipedia_1m.char_share.è}}), à
 ({{data:corpus.fr_wikipedia_1m.char_share.ê}}), ç
 ({{data:corpus.fr_wikipedia_1m.char_share.ç}}) and œ
 ({{data:corpus.fr_wikipedia_1m.char_share.œ}}). The apostrophe is
-{{data:corpus.fr_wikipedia_1m.char_share.apostrophe}}.
+{{data:corpus.fr_wikipedia_1m.char_share.'}} as the straight mark and
+{{data:corpus.fr_wikipedia_1m.char_share.’}} as the curly one.
 
 The bépo project published similar counts long ago. On the bépo wiki, the
 Thomas Tempé corpus (1,616,343 characters) gives é 1.807%, more than many
-letters of the alphabet, and the apostrophe 1.359%
+letters of the alphabet
 ([Fréquence des caractères](https://bepo.fr/wiki/Fréquence_des_caractères)).
 Different corpora give different shares, but the order is stable: é is a
 common letter in French, not a rare symbol. See
@@ -119,25 +128,25 @@ or impossible to type on keyboards sold in France
   at the start of the next line.
 - **Ÿ**, rare but real, as in the town name L'Haÿ-les-Roses.
 
-French typesetters often use a thinner version, the
-[narrow no-break space](term:narrow-no-break-space), before ; ! and ?. Either
-way, it is a character English never needs.
+French typography uses a thinner version, the
+[narrow no-break space](term:narrow-no-break-space), before ; ! and ?
+([Wikipedia](https://en.wikipedia.org/wiki/Non-breaking_space)). Either way, it is a character English never needs.
 
 ## Apostrophes and contractions
 
 French elides vowels all the time: l'ami, d'accord, qu'il, j'ai, c'est. That
 makes the apostrophe a frequent key, and it creates letter pairs across the
 apostrophe that an analyser should see. Q is a special case too: in our French
-sample, {{data:corpus.fr_wikipedia_1m.q_followed_by_u_share}} of all q are
-followed by u. A French layout cannot treat `qu` as a rare pair.
+sample, q is almost always followed by u. A French layout cannot treat `qu`
+as a rare pair.
 
 English has a mild version of this problem. The author of Semimak, an English
 layout, reported three months after release that words like _you're_,
 _you'll_ and _I'll_ gave bad [same-finger bigrams](term:same-finger-bigram)
 on the left ring finger, and published a variant to fix them
 ([Reflection on Semimak](https://www.semilin.dev/blog/reflection-on-semimak)).
-In French the apostrophe is far more frequent, so the same kind of mistake
-costs more.
+French elides all the time, so a French layout has every reason to check the
+same kind of pair.
 
 ## How French layouts reach these characters
 
@@ -160,8 +169,10 @@ through one [dead key](term:dead-key). They state the cost themselves: 2.5% to
 each approach are the topic of
 [Dead keys, 1DFH and direct accents](post:dead-keys-1dfh-and-direct-accents).
 
-The space before punctuation gets two kinds of answers too. BÉPO 1.1 and
-Ergo-L both put the narrow no-break space on Shift+Space. BÉPO's
+The space before punctuation gets two kinds of answers too. Ergo-L and the
+AFNOR edition of BÉPO put the narrow no-break space on Shift+Space. BÉPO 1.1
+puts the ordinary no-break space there, and the narrow one on
+Shift+AltGr+Space. BÉPO's
 presentation page also notes that ; : ! and ? are on Shift, so the typist stays on one level
 ([bépo wiki](https://bepo.fr/wiki/Pr%C3%A9sentation)). Ergopti's Shift layer
 goes one step further: it types ; : ? and ! with a no-break space already in

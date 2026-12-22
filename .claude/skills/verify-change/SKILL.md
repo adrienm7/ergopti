@@ -45,14 +45,24 @@ Two selections are added to the file rules:
   runners take the list with `run_all.ahk --files=<list>` and
   `tests/run.lua --files=<list>` (paths relative to `apps/ergoptia/windows/tests/` or
   the Lua driver root). The JS gate runs the feature checks and the checks whose
-  script (or a module it requires directly) names a changed file, over three
-  runners. On Windows both Lua suites run in WSL with the Linux PATH only (the
+  script (or a module it requires directly) names a changed file. On Windows both Lua suites run in WSL with the Linux PATH only (the
   appended Windows PATH makes every `command -v` probe crawl); without WSL they
   are skipped with that reason. The Lua end-to-end runners are deferred to CI
   on Windows (through WSL they took 10 to 52 min), and the format gate checks the
   change's own files (`format.cjs --check-changed`; the whole tree took 9 min).
   The complete suites run in CI and with `--all`. A tap-hold change ran 458
   AHK tests in about 4 min on the maintainer's PC.
+- **One queue over the cores**: the JS checks run over one queue, longest first
+  (`unit-durations.json`, which only orders them; refresh it from full runs
+  with `node tools/test/update-unit-durations.cjs <journals and logs>`), and
+  the Lua files in short shards (`run-lua-shards.cjs`), all under the same job
+  slots (`tools/test/lib/job-slots.cjs`). To run a complete Lua suite the same way:
+  `node tools/test/run-lua-shards.cjs --driver=macos --all` (or `linux`).
+- **What passed on this commit is not run again**: on a committed, clean tree
+  each unit that ran and passed is kept for that exact commit, history, host
+  and set of changed files (`tools/test/lib/gate-evidence.cjs`), so the pre-push hook only
+  runs what is left and a red run repeats only its reds. `--fresh` ignores it.
+  Commit before you verify: an uncommitted tree leaves no evidence.
 - **Only reds the change introduced block** (scoped runs, so the pre-push
   hook too): a red JS check whose declared host prerequisite (`"requires"` in
   its suite.json entry: `python3`, `pwsh`, `symlink`, `git-long-paths`,
@@ -60,7 +70,10 @@ Two selections are added to the file rules:
   reported as not run here; the other red checks are re-run alone, then on the
   base of the change in a temporary worktree (`tools/test/lib/change-verdict.cjs`);
   a red also red on the base is pre-existing and reported. Only a red that is
-  green or absent on the base blocks. Other gates are re-run whole on the base.
+  green or absent on the base blocks. Lua suites are judged file by file the
+  same way: a red file is excused only when that same file is red on the base.
+  Other gates are re-run whole on the base. Each base answer is kept for that
+  base commit.
   Hosted CI never skips a prerequisite. Declare `"requires"` on a check that
   needs a host tool, rather than reading its error text.
 - **Interrupting it fails it**: a gate stopped by Ctrl+C or a kill ends the run

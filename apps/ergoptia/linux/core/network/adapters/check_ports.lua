@@ -82,7 +82,7 @@ local function native()
 		end,
 		-- The origins the managed Ollama daemon contacts, and the shared selection rules.
 		ollama_origins = function() return require("core.network.engine.route_origins").client("ollama") end,
-		-- The sign-in relay the daemon's start probes (docs/design/proxy-auth-relay.md).
+		-- The sign-in relay the daemon's start probes ({ergoptia.docs}/design/proxy-auth-relay.md).
 		relay = function() return require("core.network.engine.proxy_auth_relay") end,
 		selection = function(receipt)
 			local policy, reason = require("core.network.engine.proxy_policy").load()

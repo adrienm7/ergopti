@@ -765,24 +765,9 @@ local function strip_exit_sentinels(value)
 	for _, nested in pairs(value) do strip_exit_sentinels(nested) end
 end
 
---- Recursively compares two values for structural equality.
---- Lua table iteration order is non-deterministic, so hs.json.encode(a) ==
---- hs.json.encode(b) can produce false negatives when two logically identical
---- tables happen to iterate in different key orders (karabiner-generator-json-dedup).
---- @param a any First value.
---- @param b any Second value.
---- @return boolean
-local function deep_equal(a, b)
-	if type(a) ~= type(b) then return false end
-	if type(a) ~= "table" then return a == b end
-	for k, v in pairs(a) do
-		if not deep_equal(v, b[k]) then return false end
-	end
-	for k in pairs(b) do
-		if a[k] == nil then return false end
-	end
-	return true
-end
+-- Structural equality: two encoded JSON texts of one table can differ by their
+-- key order (karabiner-generator-json-dedup).
+local deep_equal = TableUtil.deep_equal
 
 --- Returns true when two karabiner_to arrays are structurally identical.
 --- Used to detect tap == hold (in which case to_if_alone is omitted).
@@ -1457,7 +1442,11 @@ local function build_tap_hold_rule(key_def, tap_action, hold_action, tap_timeout
 		to_events[#to_events + 1] = set_var_event(rollover_hold_var, 0)
 		local native_tap = { { key_code = key_code } }
 		manipulator.to_if_alone = native_tap
-		manipulator.to_delayed_action = { to_if_canceled = native_tap }
+		-- The cancel outlives the key's own release (to_delayed_action.hpp), and
+		-- the release already typed the tap: only a key still down types here.
+		local rolled_tap = deep_copy(native_tap)
+		rolled_tap[1].conditions = { { type = "variable_if", name = var_name, value = 1 } }
+		manipulator.to_delayed_action = { to_if_canceled = rolled_tap }
 		manipulator.to_if_held_down = { set_var_event(rollover_hold_var, 1) }
 		for _, ev in ipairs(marked_hold(key_code, hold_to, marked)) do
 			manipulator.to_if_held_down[#manipulator.to_if_held_down + 1] = deep_copy(ev)

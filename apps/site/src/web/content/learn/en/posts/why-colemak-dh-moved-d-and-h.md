@@ -37,48 +37,48 @@ sources:
   - title: Colemak, Easy to learn
     url: https://colemak.com/Easy_to_learn
     publisher: Colemak
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak FAQ
     url: https://colemak.com/FAQ
     publisher: Colemak
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: A different philosophy in designing keyboard layouts
     url: https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/
     publisher: OJ Bucao (Workman)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Colemak Mod-DH
     url: https://colemakmods.github.io/mod-dh/
     publisher: ColemakMods
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Typing Effort Model
     url: https://colemakmods.github.io/mod-dh/model.html
     publisher: ColemakMods
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Comparison of layouts
     url: https://colemakmods.github.io/mod-dh/compare.html
     publisher: ColemakMods
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Mod-DH for Colemak (forum thread)
     url: https://forum.colemak.com/post/15897
     publisher: Colemak forum
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Ergo mods
     url: https://dreymar.colemak.org/ergo-mods.html
     publisher: DreymaR's Big Bag of Keyboard Tricks
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Workman Keyboard Layout???? (forum thread)
     url: https://forum.colemak.com/post/6772
     publisher: Colemak forum
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Informations sur la disposition Ergopti
     url: https://ergopti.fr/ergopti/informations
     publisher: Ergopti
     accessed: 2026-12-21
   - title: Layout analysis engine (Metrics)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 Colemak is one of the most popular alternatives to QWERTY. Yet its most
@@ -92,7 +92,8 @@ D and H should go, and what that means for French.
 
 [Colemak](term:colemak), released by Shai Coleman in 2006, was built to be
 easy to learn for QWERTY typists. Its "Easy to learn" page lists the rules:
-keys stay "a key or two away from their QWERTY position", only two keys
+keys stay "a key or two away from their QWERTY position"
+(except E, P and Y), only two keys
 change hands, and shortcuts such as Ctrl+Z, X, C and V stay where they are.
 
 Under those rules, `H` stays on its QWERTY key and `D` moves one key, to

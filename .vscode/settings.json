@@ -142,6 +142,7 @@
 		"maintainer",
 		"menu",
 		"metrics",
+		"migrate",
 		"network",
 		"onboarding",
 		"optimizer",

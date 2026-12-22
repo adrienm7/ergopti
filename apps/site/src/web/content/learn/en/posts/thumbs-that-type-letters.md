@@ -37,15 +37,15 @@ sources:
   - title: L. G. Malt, Keyboard design in the electronic era (PIRA, 1977), p. 6:6
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_006.pdf
     publisher: PCD Maltron
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: L. G. Malt, Keyboard design in the electronic era (PIRA, 1977), p. 6:7 (Tables 6 to 10)
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_007.pdf
     publisher: PCD Maltron
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Maltron History
     url: https://www.maltron.com/maltron-history.html
     publisher: PCD Maltron
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Maltron letter layout advantage
     url: https://maltron.com/the-maltron-letter-layout-advantage.html
     publisher: PCD Maltron
@@ -53,29 +53,29 @@ sources:
   - title: Ergonomic keyboard layouts (Malt)
     url: https://deskthority.net/wiki/Ergonomic_keyboard_layouts
     publisher: Deskthority wiki
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Pressing E with the thumb
     url: https://precondition.github.io/pressing-e-with-the-thumb
     publisher: Precondition
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Hands Down (home)
     url: https://sites.google.com/alanreiser.com/handsdown/home
     publisher: Alan Reiser (Hands Down)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Hands Down Neu
     url: https://sites.google.com/alanreiser.com/handsdown/home/hands-down-neu
     publisher: Alan Reiser (Hands Down)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: The Arensito keyboard layout
     url: https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard
     publisher: Håkon Hallingstad
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Development of the Arensito
     url: https://www.pvv.ntnu.no/~hakonhal/main.cgi/keyboard/arensito_devel
     publisher: Håkon Hallingstad
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Layout analysis engine (thumb keys)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: One-handed use of Ergopti (French)
@@ -120,7 +120,7 @@ figures, from 1977; we look at how far they can be reproduced in
 
 The catch is the hardware. Maltron keyboards have a [thumb cluster](term:thumb-cluster),
 with several keys under each thumb. A standard keyboard has one space bar.
-That is why Maltron remained a niche layout, even though PCD still offers it.
+So the Maltron letter layout needs a keyboard built for it.
 
 ## Hands Down: a consonant, not a vowel
 
@@ -162,9 +162,9 @@ editing keys, and the eight home-row fingers kept the letters.
 
 This is a real alternative. A thumb that types a letter cannot also hold a
 modifier or a [layer](term:layer) key without a [tap-hold](term:tap-hold)
-trick, and many split-keyboard users already give their thumbs those jobs.
-Precondition's essay on thumb `E` also quotes a user who found that, with `E`
-on the thumb, "the rolls don't feel as satisfying".
+trick, and many split-keyboard users already give their thumbs those jobs. The
+author of Precondition's essay on thumb `E` gave up the thumb `E` on Colemak,
+partly because "the rolls don't feel as satisfying".
 
 ## What a thumb letter does to the numbers
 
@@ -190,12 +190,8 @@ key. Two different keys of one thumb in a row count as a thumb same-finger
 pair, including the space and a thumb letter on the same thumb. On a board
 with no thumb key, the layout is reported as incomplete.
 
-On our English Wikipedia corpus, on the ErgoDox board, Hands Down Neu
-measures {{data:analysis.hands_down_neu.sfb.en_wikipedia_1m}} % SFB and Hands
-Down Gold {{data:analysis.hands_down_gold.sfb.en_wikipedia_1m}} %. Their hand
-imbalance reads {{data:analysis.hands_down_neu.hand_imbalance.en_wikipedia_1m}} %
-and {{data:analysis.hands_down_gold.hand_imbalance.en_wikipedia_1m}} %. You can
-compare them yourself in the [Lab](page:lab-compare).
+Hands Down Neu and Hands Down Gold are in the analyser's library. You can
+compare them yourself on the ErgoDox board in the [Lab](page:lab-compare).
 
 ## And Ergopti?
 

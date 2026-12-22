@@ -13,20 +13,28 @@ sources:
   - title: Latin-1 Supplement code chart (U+0080–U+00FF)
     url: https://www.unicode.org/charts/PDF/U0080.pdf
     publisher: Unicode Consortium
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: La typographie française
     url: https://www.debian.org/international/french/typographie
     publisher: Debian French translation team
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Espacement avant et après les signes de ponctuation et les symboles
     url: https://vitrinelinguistique.oqlf.gouv.qc.ca/22039/la-typographie/espacement/espacement-avant-et-apres-les-signes-de-ponctuation-et-les-symboles
     publisher: Office québécois de la langue française
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: 'French keyboard: a voluntary standard to make it easier to enter all characters'
     url: https://www.afnor.org/en/news/electrotechnologies/french-keyboard-voluntary-standard/
     publisher: AFNOR
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+  - title: French (Standard, AZERTY) keyboard layout
+    url: https://kbdlayout.info/KBDFRNA/
+    publisher: kbdlayout.info
+    accessed: 2026-12-22
+  - title: French (Standard, BÉPO) keyboard layout
+    url: https://kbdlayout.info/KBDFRNB/
+    publisher: kbdlayout.info
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 Unicode encodes them as U+00AB `«` (left-pointing double angle quotation

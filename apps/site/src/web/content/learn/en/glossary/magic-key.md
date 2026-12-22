@@ -18,8 +18,8 @@ sources:
   - title: Keyboard Layouts (README)
     url: https://raw.githubusercontent.com/Ikcelaks/keyboard_layouts/main/README.md
     publisher: Ikcelaks on GitHub
-    accessed: 2026-12-21
-last_reviewed: 2026-12-21
+    accessed: 2026-12-22
+last_reviewed: 2026-12-22
 ---
 
 A normal key always types the same thing. A magic key reads the previous

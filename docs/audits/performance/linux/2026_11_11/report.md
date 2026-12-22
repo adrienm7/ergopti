@@ -167,7 +167,7 @@ dump-keymap-x11` (absent before libxkbcommon 1.8) and then `xkbcomp`.
    keymap proof made cheap in round 1.
 4. **Bytecode stays a proposal.** An experimental searcher measured the
    process start to the boot clock at 110-130 ms against 170-240 ms from
-   source: `docs/design/linux-bytecode-package.md` sets out the staleness
+   source: `apps/ergoptia/docs/design/linux-bytecode-package.md` sets out the staleness
    contract to decide.
 
 ## Round 3 (2026-11-13): the metrics store open

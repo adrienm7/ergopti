@@ -19,7 +19,8 @@
  *            ui_builder.get_app_geometry("<id>") at open time. The module must
  *            NOT hardcode a numeric size (no `get_centered_frame(<number>` and no
  *            `math.min(<number>, math.floor(...)` clamp). Adding a literal back
- *            fails this test.
+ *            fails this test. A window hosted by core/ui/ui/session_window.lua
+ *            passes its app id there instead, and that host resolves it.
  *   Windows — migrated hosts consume the manifest owner at open time; the
  *            remaining geometry literals must equal the manifest for that app. The expected strings are
  *            BUILT from the manifest at test time, so if the manifest changes the
@@ -52,6 +53,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { parse: parseToml } = require('smol-toml');
+const { delegatesToSessionHost, luaCode } = require('./lib/session-window-geometry.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = 'apps/ergoptia';
@@ -87,6 +89,10 @@ function resolvesMacosGeometry(source, id) {
 		})
 	);
 }
+
+// The shared macOS host of the pages driven by a portable session: it resolves the
+// geometry of the app id its caller passes.
+const MACOS_SESSION_HOST = 'core/ui/ui/session_window.lua';
 
 const geometryFixtures = [
 	['direct', 'local geo = ui_builder.get_app_geometry("prompt_editor")', true],
@@ -241,6 +247,7 @@ for (const [name, source] of [
 const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',
+	hotstring_palette: 'hotstrings/ui/hotstring_palette.lua',
 	action_picker: 'shortcuts/ui/action_picker/init.lua',
 	hotstrings_config_window: 'hotstrings/ui/hotstrings_config_window/init.lua',
 	prompt_editor: 'ai/ui/prompt_editor/init.lua',
@@ -386,6 +393,11 @@ const WINDOWS_APPS = {
 		file: 'layouts/ui/emulation_picker.ahk',
 		// The WebViewHost base sizes the window from the manifest entry.
 		checks: () => [/WebViewHost\.TryOpen\(\s*"emulation_picker"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
+	},
+	hotstring_palette: {
+		file: 'hotstrings/ui/hotstring_palette.ahk',
+		// The WebViewHost base sizes the window from the manifest entry.
+		checks: () => [/WebViewHost\.TryOpen\(\s*"hotstring_palette"/, /^(?![\s\S]*_Geometry\(\)\s*\{)/]
 	},
 	keep_awake_library: {
 		file: 'shortcuts/engine/keep_awake_library_window.ahk',
@@ -573,6 +585,17 @@ for (const [driver, language, owner, expected] of [
 }
 
 // ---- macOS defer checks --------------------------------------------------
+const sessionHost = luaCode(
+	fs.readFileSync(path.join(ROOT, SP, 'macos', MACOS_SESSION_HOST), 'utf8')
+);
+if (
+	!/\bui_builder\.get_app_geometry\(self\.app_id\)/.test(sessionHost) ||
+	/get_centered_frame\(\s*\d/.test(sessionHost)
+)
+	errors.push(`macos/${MACOS_SESSION_HOST}: must size its window from the caller's app id`);
+/** Reads a shared Lua module by its require name. */
+const readShared = (name) =>
+	fs.readFileSync(path.join(ROOT, SP, '_shared', `${name.split('.').join('/')}.lua`), 'utf8');
 for (const [id, rel] of Object.entries(MACOS_MODULES)) {
 	if (!apps[id]) {
 		errors.push(`manifest is missing app id "${id}" (referenced by macOS ${rel})`);
@@ -580,7 +603,7 @@ for (const [id, rel] of Object.entries(MACOS_MODULES)) {
 	}
 	const abs = path.join(ROOT, SP, 'macos', rel);
 	const src = fs.readFileSync(abs, 'utf8');
-	if (!resolvesMacosGeometry(src, id)) {
+	if (!resolvesMacosGeometry(src, id) && !delegatesToSessionHost(src, id, readShared)) {
 		errors.push(`macos/${rel}: must resolve geometry via ui_builder.get_app_geometry("${id}")`);
 	}
 	if (/get_centered_frame\(\s*\d/.test(src)) {

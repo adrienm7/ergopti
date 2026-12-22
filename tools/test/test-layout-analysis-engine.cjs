@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * _shared/ui/layout_analysis/analysis_engine.js measures a layout on n-gram
  * counts for the site's /studio page and the app's Ergopti Studio. This gate
- * holds it to the definitions of docs/design/layout-analysis.md.
+ * holds it to the definitions of packages/analysis/analyzer/docs/layout-analysis.md.
  *
  * WHAT IS CHECKED:
  * 1. Metrics: every reference vector of
@@ -3853,7 +3853,7 @@ if (typeof E.layoutSimilarity === 'function' && typeof E.similarMarkGap === 'fun
 // ===================================================
 
 // (analyser-ideas) The metrics, floors and reference added after the analyser
-// study (docs/audits/layout-analysers/report.md, section 10): each weighed by
+// study (packages/analysis/analyzer/docs/layout-analysers/report.md, section 10): each weighed by
 // hand on QWERTY ISO, where E to D is 0.25 u across and 1 u down (19.6363 mm).
 {
 	const qwerty = byId.get('qwerty');

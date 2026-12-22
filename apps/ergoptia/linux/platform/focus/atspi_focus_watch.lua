@@ -22,28 +22,6 @@ local LOG = "platform.focus.atspi_focus_watch"
 local MAX_FOCUS_OUTPUT_BYTES = require("ai.engine.policy.process_limits").defaults().max_output_bytes
 local MAX_FRAMES = 128
 
--- The command that turns the session's accessibility switch back off. The
--- worker turns it on when it finds it off ("enabled_now"); every application
--- then publishes its accessibility tree for the rest of the session, which
--- costs memory and CPU for nothing once Ergopti has stopped.
-local A11Y_RESTORE_ARGS = { "call", "--session", "--timeout", "2", "--dest", "org.a11y.Bus",
-	"--object-path", "/org/a11y/bus", "--method", "org.freedesktop.DBus.Properties.Set",
-	"org.a11y.Status", "IsEnabled", "<false>" }
-
---- Turns the session's accessibility switch back off through gdbus.
---- @return boolean restored
---- @return string|nil reason Why it could not be restored.
-local function restore_accessibility_switch()
-	local ShellRunner = require("core.process.adapters.shell_runner")
-	if not ShellRunner.has_command("gdbus", true) then return false, "gdbus is not installed" end
-	local words = { "gdbus" }
-	for _, argument in ipairs(A11Y_RESTORE_ARGS) do words[#words + 1] = ShellRunner.quote(argument) end
-	if ShellRunner.run(table.concat(words, " ") .. " >/dev/null 2>&1") ~= true then
-		return false, "the accessibility bus refused the change"
-	end
-	return true
-end
-
 --- Allocates only daemon-owned FIFO endpoints with close-on-exec descriptors.
 --- @return table transport
 local function native_transport()
@@ -137,7 +115,7 @@ function M.new(options)
 	local now_ms = options.now_ms or Monotonic.now_ms
 	local create_transport = options.create_transport or native_transport
 	local start_process = options.start_process or OwnedProcess.start
-	local restore_accessibility = options.restore_accessibility or restore_accessibility_switch
+	local restore_accessibility = options.restore_accessibility or require("platform.focus.atspi_switch").restore
 	local lease_ms = Timings.ms("privacy", "atspi_probe_timeout_ms")
 	local barrier_ms = Timings.ms("privacy", "focus_barrier_timeout_ms")
 	local pause = options.pause or function()
@@ -162,6 +140,10 @@ function M.new(options)
 	-- on ("enabled") only because this one turned it on.
 	local switched_on = false
 	local cleanup_ok = true
+	-- Whether a caret frame arrived since take_caret_move() last answered.
+	local caret_moved = false
+	-- The field of the last receipt, which the published caret belongs to.
+	local caret_field = nil
 
 	local function publish(snapshot)
 		local changed = (receipt == nil) ~= (snapshot == nil)
@@ -169,7 +151,13 @@ function M.new(options)
 				and (receipt.bus ~= snapshot.bus or receipt.path ~= snapshot.path or receipt.role ~= snapshot.role))
 		receipt = snapshot
 		AtspiFocus._publish_resident_snapshot(snapshot)
-		if changed then AtspiCaret.publish(nil) end
+		-- The caret goes with its field, not with one receipt: a refresh withdraws
+		-- the receipt and then confirms the same field, whose worker has no caret
+		-- move to report again. AtspiCaret.cached() answers for the live receipt only.
+		if snapshot and (caret_field == nil or caret_field.bus ~= snapshot.bus or caret_field.path ~= snapshot.path) then
+			AtspiCaret.publish(nil)
+			caret_field, caret_moved = { bus = snapshot.bus, path = snapshot.path }, false
+		end
 		if callback and changed then callback(snapshot) end
 	end
 	local function cleanup()
@@ -216,6 +204,8 @@ function M.new(options)
 		receipt, last_at, sequence, request, pending, received = nil, nil, 0, 0, "", false
 		answered_request, answered_at, answered_kind = -1, nil, nil
 		answered_selected = nil
+		-- A new worker reads the caret itself: none of an earlier one is kept.
+		caret_field, caret_moved = nil, false
 		watcher.started_at = now_ms()
 		local ok, owned = pcall(create_transport)
 		if not ok or type(owned) ~= "table" then fail("transport unavailable"); return false end
@@ -292,6 +282,7 @@ function M.new(options)
 			-- receipt has no field to belong to.
 			AtspiCaret.publish(receipt and { x = message.x, y = message.y, w = message.w,
 				h = message.h, bus = receipt.bus, path = receipt.path } or nil)
+			caret_moved = receipt ~= nil
 			return true
 		end
 		if kind == "ready" or message.request ~= request or kind == "heartbeat" then return true end
@@ -342,6 +333,17 @@ function M.new(options)
 		local fresh = last_at ~= nil and now_ms() - last_at <= lease_ms
 		if not fresh then publish(nil) end
 		return ready and not failed and fresh
+	end
+
+	--- Whether the focused field's caret moved since the last call. Frames only
+	--- set this flag: they are drained on the keystroke path too (barrier), where
+	--- no window may be moved. The event loop asks here once its keys are
+	--- pumped, and however many moves were drained make one tooltip move.
+	--- @return boolean moved
+	function watcher.take_caret_move()
+		local moved = caret_moved
+		caret_moved = false
+		return moved
 	end
 
 	--- Invalidates locally before requesting a fresh resident traversal.

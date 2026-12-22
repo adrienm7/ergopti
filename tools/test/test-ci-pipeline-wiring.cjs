@@ -310,7 +310,9 @@ const COMMON_FORMAT_CHECKS = [
 // fetch the plan used to get from it, since one network error here stops
 // every lane; --unshallow is passed only while the clone is still shallow,
 // because an attempt can fail after completing it and --unshallow refuses a
-// complete clone. A third failure, or a clone still shallow, fails the step.
+// complete clone. The history comes without file contents, which are most of
+// it: the plan reads commits, tags and trees, and Git fetches the few contents
+// a diff asks for. A third failure, or a clone still shallow, fails the step.
 const DEEPEN_STEP = 'Deepen history for the release plan';
 const DEEPEN_SCRIPT = [
 	'set -euo pipefail',
@@ -319,7 +321,7 @@ const DEEPEN_SCRIPT = [
 	'    if [ "$(git rev-parse --is-shallow-repository)" = true ]; then',
 	'        unshallow=(--unshallow)',
 	'    fi',
-	'    if git fetch --prune "${unshallow[@]}" --tags origin; then',
+	'    if git fetch --prune --filter=blob:none "${unshallow[@]}" --tags origin; then',
 	'        break',
 	'    fi',
 	'    if [ "$attempt" = 3 ]; then',
@@ -2198,8 +2200,8 @@ for (const [what, from, to] of [
 	],
 	[
 		'the deepening fetch without --tags',
-		' --prune "${unshallow[@]}" --tags origin; then\n',
-		' --prune "${unshallow[@]}" origin; then\n'
+		' --filter=blob:none "${unshallow[@]}" --tags origin; then\n',
+		' --filter=blob:none "${unshallow[@]}" origin; then\n'
 	],
 	[
 		'the deepening fetch tried once',

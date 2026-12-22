@@ -1,7 +1,7 @@
 # tools/test/managed_ollama_proxy_relay_test.py
 """The macOS managed daemon's sign-in relay decision, with injected processes.
 
-docs/design/proxy-auth-relay.md, "macOS managed daemon". The probe reader is
+{ergoptia.docs}/design/proxy-auth-relay.md, "macOS managed daemon". The probe reader is
 pinned to the shared vectors the Go relay and the Lua policy read; the decision
 and the snapshot rewrite run against real files and the real shared policy.
 """

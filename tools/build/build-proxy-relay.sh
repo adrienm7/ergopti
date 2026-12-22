@@ -2,7 +2,7 @@
 # tools/build/build-proxy-relay.sh
 #
 # Builds ergopti-proxy-relay, the local NTLM/Negotiate relay
-# (docs/design/proxy-auth-relay.md), from the repository's Go sources.
+# ({ergoptia.docs}/design/proxy-auth-relay.md), from the repository's Go sources.
 #
 # The relay is standard-library only, so the build is offline: GOTOOLCHAIN=local
 # never downloads a toolchain and GOPROXY=off never fetches a module. cgo is on

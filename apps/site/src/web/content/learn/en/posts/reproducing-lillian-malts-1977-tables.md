@@ -37,40 +37,40 @@ sources:
   - title: Keyboard design in the electronic era, p. 6:1
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_001.pdf
     publisher: Lillian G. Malt, PIRA Eurotype Forum (hosted by Maltron)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard design in the electronic era, p. 6:4
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_004.pdf
     publisher: Lillian G. Malt, PIRA Eurotype Forum (hosted by Maltron)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard design in the electronic era, p. 6:6 (requirements and corpus)
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_006.pdf
     publisher: Lillian G. Malt, PIRA Eurotype Forum (hosted by Maltron)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard design in the electronic era, p. 6:7 (Tables 6 to 10)
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_007.pdf
     publisher: Lillian G. Malt, PIRA Eurotype Forum (hosted by Maltron)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Keyboard design in the electronic era, p. 6:8 (conclusion and references)
     url: https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_008.pdf
     publisher: Lillian G. Malt, PIRA Eurotype Forum (hosted by Maltron)
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Maltron History
     url: https://www.maltron.com/maltron-history.html
     publisher: PCD Maltron
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Maltron keyboard (secondary)
     url: https://en.wikipedia.org/wiki/Maltron_keyboard
     publisher: Wikipedia
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Pressing E with the thumb
     url: https://precondition.github.io/pressing-e-with-the-thumb
     publisher: Precondition
-    accessed: 2026-12-21
+    accessed: 2026-12-22
   - title: Layout analysis engine (Metrics)
-    url: https://github.com/adrienm7/ergopti/blob/dev/docs/design/layout-analysis.md
+    url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysis.md
     publisher: Ergopti repository
     accessed: 2026-12-21
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 Most layout statistics you find online come from a tool, a text and a setting
@@ -109,9 +109,10 @@ for the drop in same-finger keying and hurdles.
 This choice matters for reproduction. A standard keyboard has no free thumb
 key for a letter, so most analysers cannot even place Maltron's `E`. Our
 library holds a Maltron entry with `E` on a thumb key next to the space, so
-the engine can type it. Precondition's essay on thumb `E` lists what the
-choice costs on today's boards: that thumb key can no longer be a modifier
-or a layer key, and the wide space bar has to go.
+the engine can type it. Precondition's essay on thumb `E` shows what the
+choice costs on today's boards: long space bars have to go and, as a reader
+quoted there notes, that thumb key is no longer free for a modifier or a layer
+shift.
 
 ## The tables
 
@@ -151,19 +152,21 @@ corpus is not among them. So we measure on the closest corpora we do ship:
 an English news sample and an English Wikipedia sample. They are modern, and
 they are not the same mix of genres.
 
-| Home-row usage (our engine) | English news                                  | English Wikipedia                                  |
-| --------------------------- | --------------------------------------------- | -------------------------------------------------- |
-| QWERTY                      | {{data:analysis.qwerty.home_row.en_news_1m}}  | {{data:analysis.qwerty.home_row.en_wikipedia_1m}}  |
-| Dvorak                      | {{data:analysis.dvorak.home_row.en_news_1m}}  | {{data:analysis.dvorak.home_row.en_wikipedia_1m}}  |
-| Maltron                     | {{data:analysis.maltron.home_row.en_news_1m}} | {{data:analysis.maltron.home_row.en_wikipedia_1m}} |
+| Home-row usage (our engine) | English news                                 | English Wikipedia                                 |
+| --------------------------- | -------------------------------------------- | ------------------------------------------------- |
+| QWERTY                      | {{data:analysis.qwerty.home_row.en_news_1m}} | {{data:analysis.qwerty.home_row.en_wikipedia_1m}} |
+| Dvorak                      | {{data:analysis.dvorak.home_row.en_news_1m}} | {{data:analysis.dvorak.home_row.en_wikipedia_1m}} |
+
+The tables here give no Maltron figures. Maltron is in the analyser's library,
+so you can measure it in the [Lab](page:lab-compare).
 
 ### Gap 2: what is a "home row" when a letter sits on the thumb?
 
 Malt's Table 6 counts "letters keyed on the home row". The paper does not say
 whether the thumb `E` counts as a home-row letter. Our `home_row` metric
 counts presses on the home row of the board, and a thumb key is not on it. If
-Malt counted the thumb as home, our Maltron figure will read lower for that
-reason alone, while QWERTY and Dvorak, which have no thumb letter, are not
+Malt counted the thumb as home, a Maltron figure from our engine will read
+lower for that reason alone, while QWERTY and Dvorak, which have no thumb letter, are not
 affected. This is the first thing to check when the numbers disagree.
 
 ### Gap 3: what was counted, and over what?
@@ -174,11 +177,10 @@ gives raw counts, not percentages, and does not say whether a doubled letter
 (`ll`) counts as "keying twice in succession". Our engine keeps the two
 apart:
 
-| Our engine, English news | Same-finger bigram                       | Same-key repeat                             |
-| ------------------------ | ---------------------------------------- | ------------------------------------------- |
-| QWERTY                   | {{data:analysis.qwerty.sfb.en_news_1m}}  | {{data:analysis.qwerty.repeat.en_news_1m}}  |
-| Dvorak                   | {{data:analysis.dvorak.sfb.en_news_1m}}  | {{data:analysis.dvorak.repeat.en_news_1m}}  |
-| Maltron                  | {{data:analysis.maltron.sfb.en_news_1m}} | {{data:analysis.maltron.repeat.en_news_1m}} |
+| Our engine, English news | Same-finger bigram                      | Same-key repeat                            |
+| ------------------------ | --------------------------------------- | ------------------------------------------ |
+| QWERTY                   | {{data:analysis.qwerty.sfb.en_news_1m}} | {{data:analysis.qwerty.repeat.en_news_1m}} |
+| Dvorak                   | {{data:analysis.dvorak.sfb.en_news_1m}} | {{data:analysis.dvorak.repeat.en_news_1m}} |
 
 Dividing Malt's counts by the 5,930,220 keystrokes gives rough rates (our
 arithmetic on Malt's printed numbers): about 4.6 per 100 keystrokes for
@@ -187,10 +189,11 @@ _ratios_ first, not the exact values.
 
 ### Gap 4: the keyboard itself
 
-Malt counted on the Maltron keyboard for Maltron, and on standard keyboards
-for the other two. The punctuation set behind "most used punctuation" is not
-listed. These details change shares at the edges, which is why a
-reproduction test needs a tolerance, not an exact match.
+Malt's full-hand figures use all ten digits for the PCD-Maltron keyboard and
+nine for QWERTY and Dvorak, which leave the left thumb idle. The pages we read
+do not list the punctuation behind "most used punctuation". These details
+change shares at the edges, which is why a reproduction test needs a
+tolerance, not an exact match.
 
 ## What a match would prove, and what it would not
 

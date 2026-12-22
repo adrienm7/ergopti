@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Dictionary Layer
 ; DESCRIPTION:
-; The runtime of the offline dictionary layer (docs/design/dictionary-autocorrect.md)
+; The runtime of the offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md)
 ; on Windows: which dictionaries are loaded and when, and the two questions the
 ; hotstring engine asks it, the correction of a finished word and the
 ; completion of the word being typed. The decisions themselves belong to the

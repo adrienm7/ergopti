@@ -4,7 +4,7 @@
 --- MODULE: Dictionary Layer (macOS)
 --- DESCRIPTION:
 --- The macOS owner of the offline dictionary layer of
---- docs/design/dictionary-autocorrect.md: it holds the shared engine
+--- {ergoptia.docs}/design/dictionary-autocorrect.md: it holds the shared engine
 --- (_shared/dictionary/engine/) and answers, for the word the keymap just
 --- finished or is typing, the correction or the completion the engine gives in
 --- the window in front. The keymap sends a correction as a hotstring

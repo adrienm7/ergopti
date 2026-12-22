@@ -598,21 +598,33 @@ TestHSE_ApostropheActsAsWordBoundaryStraight() {
 Test("HSE ASCII apostrophe acts as word boundary (l'ia + space fires)",
     TestHSE_ApostropheActsAsWordBoundaryStraight)
 
-TestHSE_ApostropheActsAsWordBoundaryTypographic() {
-    HSE_TestReset()
-    HSE_Register("", "ia", () => 0)
-    ; Same as above but with the typographic apostrophe (Chr 0x2019).
-    HSE_FeedChar("l")
-    HSE_FeedChar(Chr(0x2019))
-    HSE_FeedChar("i")
-    HSE_FeedChar("a")
-    Match := HSE_FeedChar(" ")
-    AssertTrue(Match != "",
-        "trigger fires after l’ia + space — typographic apostrophe is a word boundary")
-    AssertEqual("ia", Match.Trigger)
+; The typographic apostrophe ships disabled among the word delimiters: it is a
+; word character until the user enables it, on the three OSes.
+TestHSE_TypographicApostropheOpensAWordOnceEnabled() {
+    global HSE_WORD_TERMINATORS
+    Saved := HSE_WORD_TERMINATORS
+    try {
+        for Enabled in [false, true] {
+            HSE_WORD_TERMINATORS := HSE_TerminatorDefaultWordDelimiters() . (Enabled ? Chr(0x2019) : "")
+            HSE_TestReset()
+            HSE_Register("", "ia", () => 0)
+            for Char in ["l", Chr(0x2019), "i", "a"]
+                HSE_FeedChar(Char)
+            Match := HSE_FeedChar(" ")
+            if Enabled {
+                AssertTrue(IsObject(Match), "l’ia + space fires once the user enables the delimiter")
+                AssertEqual("ia", Match.Trigger)
+            } else {
+                AssertEqual("", Match, "l’ia + space does not fire on the shipped delimiters")
+            }
+        }
+    } finally {
+        HSE_WORD_TERMINATORS := Saved
+        HSE_TestReset()
+    }
 }
-Test("HSE typographic apostrophe acts as word boundary (l’ia + space fires)",
-    TestHSE_ApostropheActsAsWordBoundaryTypographic)
+Test("HSE typographic apostrophe opens a word only once enabled (l’ia + space)",
+    TestHSE_TypographicApostropheOpensAWordOnceEnabled)
 
 TestHSE_CaseInsensitiveMatchesAnyCase() {
     HSE_TestReset()
