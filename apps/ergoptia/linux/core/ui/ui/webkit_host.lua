@@ -309,6 +309,44 @@ end
 -- 4. i18n injection (mirrors ui_builder.lua i18n_boot)
 -- ============================================================================
 
+-- The last encoded seed and a private copy of the strings it was made from.
+local _seed = nil
+
+--- Whether two flat string maps hold exactly the same entries.
+--- @param a table
+--- @param b table
+--- @return boolean
+local function same_entries(a, b)
+	for key, value in pairs(a) do
+		if b[key] ~= value then return false end
+	end
+	for key in pairs(b) do
+		if a[key] == nil then return false end
+	end
+	return true
+end
+
+--- The statement seeding these strings, encoded again only when one of them
+--- differs from the last window's. Encoding every interface string took half of
+--- the time a window opening holds the input loop, for the same bytes each time.
+--- The entries themselves are compared, so no locale change can be missed.
+--- @param strings table Flat key → string catalogue.
+--- @return string|nil statement
+--- @return string|nil error Exact reason when the catalogue cannot be seeded.
+local function seed_statement(strings)
+	if type(strings) == "table" and _seed and same_entries(strings, _seed.strings) then
+		return _seed.statement
+	end
+	-- Required here, like the CSP module: tooling loads this module before
+	-- _shared is on the path, and never seeds strings
+	local statement, seed_err = require("core.ui.engine.webview.i18n_seed").statement(strings)
+	if not statement then return nil, seed_err end
+	local copy = {}
+	for key, value in pairs(strings) do copy[key] = value end
+	_seed = { strings = copy, statement = statement }
+	return statement
+end
+
 --- Builds the i18n bootstrap <script> tag to inject before the closing </head>.
 --- Injects window.__i18n_base and window._i18n_locale so the browser-side
 --- i18n.js fetch() resolves locale JSON files correctly even when the HTML
@@ -326,9 +364,7 @@ function M.build_i18n_boot_script(locales_dir, active_locale, strings)
 
 	local seed = ""
 	if strings ~= nil then
-		-- Required here, like the CSP module: tooling loads this module before
-		-- _shared is on the path, and never seeds strings
-		local statement, seed_err = require("core.ui.engine.webview.i18n_seed").statement(strings)
+		local statement, seed_err = seed_statement(strings)
 		if statement then
 			seed = statement
 		else
