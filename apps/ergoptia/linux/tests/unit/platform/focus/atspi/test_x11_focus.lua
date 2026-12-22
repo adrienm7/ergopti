@@ -39,6 +39,8 @@ local function scripted(state)
 			if not state.pointer then return nil end
 			return state.pointer[1], state.pointer[2]
 		end,
+		selection_owner = function(selection) return selection == 1 and state.primary_owner or nil end,
+		client_window_mask = function() return 0x1fffff end,
 		intern = function(name) state.interns = state.interns + 1; return atoms[name] end,
 		property = function(window, property)
 			if window == 1 and property == atoms._NET_ACTIVE_WINDOW then
@@ -111,6 +113,15 @@ helpers.describe("x11_focus: what the server is asked and how it is read", funct
 		local id, _, _, reason = untitled.query()
 		helpers.assert_nil(id)
 		helpers.assert_nil(reason, "an untitled window is an answer, not a transport failure")
+	end)
+
+	helpers.it("knows whether the active window's application published the selection", function()
+		local own, other = 0x04400000, 0x04600000
+		for owner, expected in pairs({ [own + 0x2a] = true, [other + 0x2a] = false, [0] = false }) do
+			local focus = bound({ active = own + 7, windows = {}, primary_owner = owner })
+			helpers.assert_eq(focus.active_window_owns_primary(), expected, string.format("owner %x", owner))
+		end
+		helpers.assert_eq(bound({ active = nil, windows = {}, primary_owner = own }).active_window_owns_primary(), false)
 	end)
 
 	helpers.it("interns each atom once per connection", function()
