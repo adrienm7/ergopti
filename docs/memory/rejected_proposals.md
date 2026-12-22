@@ -268,3 +268,19 @@ Accessibility read that no Hammerspoon API makes asynchronous and that the
 TTL is the fail-closed fence for a missed focus or title event in a password
 context, so a longer cache trades that safety for less main-thread time.
 Reconsider only with a native asynchronous focused-window source.
+
+## Smaller packages through minified JSON, larger squashfs blocks or a packer
+
+Measured on the v1.2.1-dev.7 packages (2026-12-22); the size budgets live in
+`package-size-budgets.json`, beside the check the packaging jobs run.
+
+- Minified JSON and locales at packaging: 20 kB in a zip or a tar.xz, because
+  indentation already compresses away. It would also break the shell checks that
+  look for `"uuid": "…"` in the desktop extensions' `metadata.json`.
+- 1 MiB squashfs blocks for the AppImage: 0.4 MB less than 512 KiB, but reading
+  the driver's modules through the mount takes twice as long.
+- A packer such as UPX on the exe: antivirus engines and company proxies flag it.
+  A stronger archive format for the embedded bundle is not rejected, only
+  untested: it needs a proof that `System32\tar.exe` of the oldest supported
+  Windows 10 reads it.
+- Removing unused Hammerspoon extensions: a user's own macOS Lua may load them.
