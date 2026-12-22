@@ -518,9 +518,21 @@ function oklabLightness([red, green, blue]) {
 async function exerciseBoardRims(page) {
 	const board = '#keyboard_presentation';
 	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
-	const keys = await page.evaluate((root) => {
+	const keys = await page.evaluate(async (root) => {
 		const host = document.querySelector(root);
-		return [...host.querySelectorAll('.keyviz-key')]
+		// The key the pointer just left still fades back to its own colour.
+		await Promise.allSettled(
+			host.getAnimations({ subtree: true }).map((animation) => animation.finished)
+		);
+		// The custom property keeps its source spelling, which the build shortens
+		// (#08235d for rgb(8, 35, 93)): the browser reads it as a colour.
+		const probe = document.body.appendChild(document.createElement('span'));
+		const resolved = (color) => {
+			probe.style.color = '';
+			probe.style.color = color;
+			return probe.style.color && getComputedStyle(probe).color;
+		};
+		const rows = [...host.querySelectorAll('.keyviz-key')]
 			.filter((key) => !/keyviz-(function|dead|blank)\b/.test(key.getAttribute('class')))
 			.map((key) => {
 				const style = getComputedStyle(key);
@@ -528,10 +540,12 @@ async function exerciseBoardRims(page) {
 					id: key.dataset.keyId,
 					face: getComputedStyle(key.querySelector('.keyviz-cap')).fill,
 					rim: getComputedStyle(key.querySelector('.keyviz-shadow')).fill,
-					backdrop: style.getPropertyValue('--keyviz-classic-backdrop').trim(),
+					backdrop: resolved(style.getPropertyValue('--keyviz-classic-backdrop').trim()),
 					lift: Number(style.getPropertyValue('--keyviz-classic-rim-lift'))
 				};
 			});
+		probe.remove();
+		return rows;
 	}, board);
 	assert.ok(keys.length > 40, 'The coloured keys of the board');
 	const numbers = (text) => text.match(/[\d.]+/g).map(Number);
