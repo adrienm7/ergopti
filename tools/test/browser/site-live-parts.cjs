@@ -129,6 +129,21 @@ async function exerciseQuestions(page, address) {
 	);
 }
 
+/** The variables page runs the app's template engine, all its scripts, on what the visitor writes. */
+async function exerciseTemplateField(page, address) {
+	for (const language of ['', '/fr']) {
+		await page.goto(`${address}${language}${APP}/text-expansion/variables`);
+		const output = page.locator('.template output');
+		await page.waitForFunction(() => document.querySelector('.template output').textContent);
+		await page.locator('.template textarea').fill('{calc:6*7|number_words:en}');
+		assert.equal(
+			await output.textContent(),
+			'forty-two',
+			`${language || '/'} works out a template`
+		);
+	}
+}
+
 /** The footer lists the legal pages only once their publisher approved them. */
 async function exerciseLegalPages(page, address) {
 	const { reviewed } = require(repoPaths.abs('site', 'content/legal/facts.json'));
@@ -153,6 +168,7 @@ async function exerciseLiveParts(page, origin, basePath) {
 		await context.close();
 	}
 	await exerciseQuestions(page, address);
+	await exerciseTemplateField(page, address);
 	await exerciseLegalPages(page, address);
 }
 
