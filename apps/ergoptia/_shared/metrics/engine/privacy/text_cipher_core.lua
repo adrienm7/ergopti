@@ -106,7 +106,7 @@ function M.new(ports)
 	end
 
 	--- Opens one version 2 envelope; "" when it cannot be read.
-	local function decrypt_v2(value)
+	local function decrypt_v2(value, quiet)
 		local called, fields, reason = pcall(VaultCodec.unwrap, value,
 			vault and vault.mac_key_for or function() return nil end, digest)
 		if not called then
@@ -114,6 +114,7 @@ function M.new(ports)
 			return ""
 		end
 		if not fields then
+			if quiet then return "" end
 			if reason == "mac-mismatch" or reason == "malformed" then
 				Logger.error(LOG, "A vault value failed its integrity check (%s) — refused.", reason)
 			else
@@ -243,16 +244,18 @@ function M.new(ports)
 
 	--- Decrypts one stored value.
 	--- @param value any Stored column value.
+	--- @param quiet boolean|nil True for a reader of many rows, which counts the
+	---   values it cannot open and logs them once instead of a line per row.
 	--- @return any The plaintext, or the value unchanged when it is not an envelope.
-	function cipher.decrypt(value)
-		if VaultCodec.is_envelope(value) then return decrypt_v2(value) end
+	function cipher.decrypt(value, quiet)
+		if VaultCodec.is_envelope(value) then return decrypt_v2(value, quiet) end
 		local iv, payload = TextCrypto.unwrap(value)
 		if not iv then return value end
 		if not ports.ready("decrypt") then return "" end
 
 		local key = ensure_key()
 		if not key then
-			Logger.warn(LOG, "Encrypted row cannot be read: no key on this machine.")
+			if not quiet then Logger.warn(LOG, "Encrypted row cannot be read: no key on this machine.") end
 			return ""
 		end
 
