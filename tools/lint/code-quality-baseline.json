@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4179,
-		"total": 18509,
+		"files": 4178,
+		"total": 18502,
 		"complex_function": 3182,
-		"long_function": 4967,
+		"long_function": 4966,
 		"dead_export": 900,
-		"duplicate_block": 3414,
-		"long_file": 5833,
+		"duplicate_block": 3409,
+		"long_file": 5832,
 		"import_cycle": 213
 	},
 	"files": {
@@ -13341,19 +13341,16 @@
 			"long_function": 1
 		},
 		"tools/codegen/codegen-gesture-emit-actions-hs.cjs": {
-			"duplicate_block": 3
+			"duplicate_block": 2
 		},
 		"tools/codegen/codegen-gesture-emit-actions-linux.cjs": {
-			"duplicate_block": 3
+			"duplicate_block": 2
 		},
 		"tools/codegen/codegen-gesture-emit-actions.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/codegen/codegen-glossary.cjs": {
 			"dead_export": 1
-		},
-		"tools/codegen/codegen-hid-key-identity-hs.cjs": {
-			"duplicate_block": 1
 		},
 		"tools/codegen/codegen-hotstring-catalogue-js.cjs": {
 			"complex_function": 1,
@@ -15283,7 +15280,6 @@
 			"long_file": 1
 		},
 		"tools/test/test-physical-keys-registry.cjs": {
-			"duplicate_block": 1,
 			"long_file": 5
 		},
 		"tools/test/test-platform-restrictions-explained.cjs": {
@@ -15318,8 +15314,7 @@
 			"long_function": 4
 		},
 		"tools/test/test-release-install-contract.cjs": {
-			"duplicate_block": 1,
-			"long_function": 1
+			"duplicate_block": 1
 		},
 		"tools/test/test-release-notes-assets-are-uploaded.cjs": {
 			"long_file": 1
@@ -15469,7 +15464,7 @@
 		},
 		"tools/test/test-tap-hold-key-catalog-single-source.cjs": {
 			"complex_function": 3,
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 1
 		},
 		"tools/test/test-timings-registry-liveness.cjs": {

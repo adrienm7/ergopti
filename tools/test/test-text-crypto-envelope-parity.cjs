@@ -25,14 +25,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const errors = [];
 
 function read(rel) {
-	const full = path.join(SP, rel);
+	const full = appPath(rel);
 	if (!fs.existsSync(full)) {
 		errors.push(`${rel}: expected file is missing — update this gate or restore the file.`);
 		return null;

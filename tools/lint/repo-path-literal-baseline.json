@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2233,
-		"total": 10719,
-		"slash": 9121,
-		"hop": 976,
-		"piecewise": 583,
+		"files": 2225,
+		"total": 10603,
+		"slash": 9111,
+		"hop": 968,
+		"piecewise": 485,
 		"backslash": 39
 	},
 	"files": {
@@ -3134,7 +3134,6 @@
 		},
 		"tools/codegen/codegen-action-catalogue.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 7
 		},
 		"tools/codegen/codegen-adapter-errors.cjs": {
@@ -3142,7 +3141,6 @@
 		},
 		"tools/codegen/codegen-app-dirs.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-bootstrap-retry.cjs": {
@@ -3157,7 +3155,6 @@
 		},
 		"tools/codegen/codegen-config-migration-ops.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/codegen/codegen-config-schema-metrics.cjs": {
@@ -3187,22 +3184,18 @@
 		},
 		"tools/codegen/codegen-gesture-emit-actions-hs.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-gesture-emit-actions-linux.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-gesture-emit-actions.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-hid-key-identity-hs.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-hotstring-catalogue-js.cjs": {
@@ -3215,7 +3208,6 @@
 		},
 		"tools/codegen/codegen-identifiers.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 3
 		},
 		"tools/codegen/codegen-kbd-setup-stub-js.cjs": {
@@ -3270,7 +3262,6 @@
 		},
 		"tools/codegen/codegen-linux-shell-messages.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-llm-profiles-data-ahk.cjs": {
@@ -3278,12 +3269,10 @@
 		},
 		"tools/codegen/codegen-locale-tables.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-log-export.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-macos-app-icon.cjs": {
@@ -3332,7 +3321,6 @@
 		},
 		"tools/codegen/codegen-registry-constants.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-repo-paths.cjs": {
@@ -3349,7 +3337,6 @@
 		},
 		"tools/codegen/codegen-touchpad-registry.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-unicode-case.cjs": {
@@ -3362,17 +3349,14 @@
 		},
 		"tools/codegen/codegen-update-channels.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-update-schedule.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/codegen/codegen-value-schema.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 3
 		},
 		"tools/codegen/codegen-window-titles.cjs": {
@@ -3981,7 +3965,7 @@
 		},
 		"tools/lib/feature-requirements.cjs": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/lib/git-bash.cjs": {
 			"slash": 2
@@ -4254,7 +4238,6 @@
 		},
 		"tools/test/find-false-greens.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/fixtures/ci-scoped-full-branches.json": {
@@ -4433,10 +4416,6 @@
 		},
 		"tools/test/lib/locale-set.cjs": {
 			"hop": 1
-		},
-		"tools/test/lib/menu-row-text.cjs": {
-			"hop": 1,
-			"piecewise": 1
 		},
 		"tools/test/lib/page-images.cjs": {
 			"slash": 1
@@ -4836,12 +4815,10 @@
 		},
 		"tools/test/test-action-catalogue-codegen.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-action-catalogue-shared-projection.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-action-chord-notation.cjs": {
 			"hop": 1,
@@ -4852,8 +4829,7 @@
 			"slash": 1
 		},
 		"tools/test/test-action-labels-have-locale-keys.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-action-picker-bridge.cjs": {
 			"slash": 9
@@ -4863,7 +4839,7 @@
 		},
 		"tools/test/test-action-picker-parameter-editor.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 4
 		},
 		"tools/test/test-adapter-reachability.cjs": {
@@ -5013,16 +4989,12 @@
 			"hop": 1,
 			"slash": 13
 		},
-		"tools/test/test-app-switch-labels.cjs": {
-			"hop": 1
-		},
 		"tools/test/test-app-windows-accessibility-ratchet.cjs": {
 			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/test-app-windows-keep-their-frame.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-app-windows-semantic-markup.cjs": {
 			"hop": 1,
@@ -5051,8 +5023,7 @@
 			"slash": 22
 		},
 		"tools/test/test-auto-click-resize-vectors.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-automation-query-ci-publisher.cjs": {
 			"slash": 7
@@ -5070,8 +5041,7 @@
 			"piecewise": 1
 		},
 		"tools/test/test-capsword-fixed-exits-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-cascade-arrow-bounds.cjs": {
 			"slash": 1
@@ -5088,8 +5058,7 @@
 			"slash": 1
 		},
 		"tools/test/test-changelog-network-resilience.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-changelog-release-install.cjs": {
 			"hop": 1,
@@ -5104,8 +5073,7 @@
 			"slash": 6
 		},
 		"tools/test/test-chord-refused-actions-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-ci-full-default.cjs": {
 			"slash": 36
@@ -5204,8 +5172,7 @@
 			"hop": 1
 		},
 		"tools/test/test-desktop-navigation-vectors-shared.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-dev-release-qualification.cjs": {
 			"hop": 1,
@@ -5217,11 +5184,9 @@
 			"slash": 16
 		},
 		"tools/test/test-diagnostic-snapshot-parity.cjs": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/test/test-diagnostic-ui-integrity.cjs": {
-			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/test/test-diagnostics-redaction-vectors.cjs": {
@@ -5273,7 +5238,6 @@
 		},
 		"tools/test/test-driver-tree-parity.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/test/test-duplicate-constant-names.cjs": {
@@ -5391,8 +5355,7 @@
 			"slash": 2
 		},
 		"tools/test/test-french-punctuation.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-gate-scripts-are-wired.cjs": {
 			"slash": 9
@@ -5408,20 +5371,17 @@
 			"slash": 6
 		},
 		"tools/test/test-gesture-defaults-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-gesture-row-reason-length.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-gesture-slots-single-source.cjs": {
 			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-git-mv-resilience.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-glossary-matches-code.cjs": {
@@ -5496,8 +5456,7 @@
 			"piecewise": 1
 		},
 		"tools/test/test-hotstring-buffer-cap-parity.cjs": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/test/test-hotstring-catalogue-collisions.cjs": {
 			"hop": 1,
@@ -5540,8 +5499,7 @@
 			"slash": 1
 		},
 		"tools/test/test-hotstring-flag-support-per-driver.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-hotstring-language-packs.cjs": {
 			"hop": 1,
@@ -5549,8 +5507,7 @@
 			"slash": 1
 		},
 		"tools/test/test-hotstring-output-tokens.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-hotstring-telemetry-is-deferred.cjs": {
 			"hop": 1,
@@ -5563,8 +5520,7 @@
 			"slash": 2
 		},
 		"tools/test/test-hotstrings-bridge-parity.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-hotstrings-config-number-input.cjs": {
 			"hop": 2
@@ -5633,8 +5589,7 @@
 			"piecewise": 1
 		},
 		"tools/test/test-karabiner-namespace-is-merged.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-karabiner-package-manifest.cjs": {
 			"slash": 1
@@ -5650,23 +5605,18 @@
 			"slash": 1
 		},
 		"tools/test/test-keep-awake-text-names-no-key.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-key-legend.cjs": {
 			"slash": 1
 		},
 		"tools/test/test-keyboard-hook-guard-contract.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-keyboard-operability.cjs": {
 			"hop": 1,
 			"slash": 4
-		},
-		"tools/test/test-keyboard-slot-recommended-bindings.cjs": {
-			"hop": 1
 		},
 		"tools/test/test-keyboard-slot-surface-is-live.cjs": {
 			"hop": 1,
@@ -5711,12 +5661,11 @@
 			"slash": 1
 		},
 		"tools/test/test-keystats-timings-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-keystats-token-encoding.cjs": {
 			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-keystats-write-catalogue.cjs": {
 			"hop": 1,
@@ -5806,12 +5755,11 @@
 			"slash": 1
 		},
 		"tools/test/test-layout-supersession-declared.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-layouts-defaults-single-source.cjs": {
 			"hop": 2,
-			"piecewise": 3
+			"piecewise": 2
 		},
 		"tools/test/test-layouts-registry.cjs": {
 			"hop": 1,
@@ -5938,8 +5886,7 @@
 			"slash": 2
 		},
 		"tools/test/test-linux-llm-defaults-single-source.cjs": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/test/test-linux-managed-http-ci-registration.cjs": {
 			"slash": 35
@@ -6095,12 +6042,10 @@
 			"piecewise": 1
 		},
 		"tools/test/test-llm-nav-chord-contract.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-llm-no-prompt-content-in-logs.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-llm-privacy-defaults-cross-driver.cjs": {
@@ -6109,8 +6054,7 @@
 			"slash": 4
 		},
 		"tools/test/test-llm-prompt-actions-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-llm-prompt-keys-single-source.cjs": {
 			"hop": 1,
@@ -6120,8 +6064,7 @@
 			"hop": 1
 		},
 		"tools/test/test-llm-stop-sequences-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-llm-test-request-single-source.cjs": {
 			"hop": 1,
@@ -6149,7 +6092,7 @@
 		},
 		"tools/test/test-log-export-contract.cjs": {
 			"hop": 1,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/test-log-file-names-single-source.cjs": {
 			"hop": 1,
@@ -6162,21 +6105,17 @@
 		},
 		"tools/test/test-logger-lifecycle-pairing.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-logger-scalars-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 4
 		},
 		"tools/test/test-lua-closure-before-local.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-lua-features-manifest-projection.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs": {
 			"hop": 1,
@@ -6337,7 +6276,6 @@
 		},
 		"tools/test/test-magic-key-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-managed-bootstrap-policy.cjs": {
@@ -6385,8 +6323,7 @@
 			"slash": 3
 		},
 		"tools/test/test-manual-prediction-refusals-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-max-tokens-single-source.cjs": {
 			"hop": 1,
@@ -6394,8 +6331,7 @@
 			"slash": 4
 		},
 		"tools/test/test-menu-action-handler-bijection.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-menu-category-coverage.cjs": {
 			"hop": 5,
@@ -6407,8 +6343,7 @@
 			"slash": 1
 		},
 		"tools/test/test-menu-enable-disable-all-retired.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-menu-first-group.cjs": {
 			"hop": 1,
@@ -6432,8 +6367,7 @@
 			"piecewise": 1
 		},
 		"tools/test/test-menu-manifest-single-reader.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-menu-manifest.cjs": {
 			"hop": 2,
@@ -6462,8 +6396,7 @@
 			"piecewise": 6
 		},
 		"tools/test/test-menu-rows-outside-renderer.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-menu-settings-help-review.cjs": {
 			"hop": 3,
@@ -6475,21 +6408,17 @@
 			"piecewise": 1
 		},
 		"tools/test/test-menu-titles-single-key.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-menu-toggle-registered.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-menu-top-level-parity.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-menu-unavailable-rows.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-metrics-app-fallback-icon-unicode.cjs": {
@@ -6531,8 +6460,7 @@
 			"hop": 1
 		},
 		"tools/test/test-metrics-maintenance.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-metrics-manifest-contract.cjs": {
 			"hop": 1,
@@ -6565,18 +6493,12 @@
 		"tools/test/test-mlx-download-trust-activation.cjs": {
 			"slash": 2
 		},
-		"tools/test/test-model-browser-host-actions.cjs": {
-			"hop": 1
-		},
 		"tools/test/test-model-browser-session.cjs": {
 			"hop": 2
 		},
 		"tools/test/test-model-identity-single-source.cjs": {
 			"hop": 1,
 			"slash": 4
-		},
-		"tools/test/test-model-selector-page.cjs": {
-			"hop": 1
 		},
 		"tools/test/test-move-folder.cjs": {
 			"hop": 2,
@@ -6607,8 +6529,7 @@
 			"slash": 7
 		},
 		"tools/test/test-nav-layer-recommended-golden.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-network-field-check-parity.cjs": {
 			"hop": 1,
@@ -6619,7 +6540,7 @@
 		},
 		"tools/test/test-new-driver-scaffold.cjs": {
 			"hop": 1,
-			"piecewise": 6,
+			"piecewise": 5,
 			"slash": 5
 		},
 		"tools/test/test-no-fallback-literals.cjs": {
@@ -6658,9 +6579,6 @@
 		"tools/test/test-number-row-current-test-causal.cjs": {
 			"slash": 1
 		},
-		"tools/test/test-number-row-full-capture.cjs": {
-			"hop": 1
-		},
 		"tools/test/test-ollama-port-single-source.cjs": {
 			"hop": 1,
 			"slash": 6
@@ -6682,11 +6600,10 @@
 			"piecewise": 1
 		},
 		"tools/test/test-onboarding-wizard-page.cjs": {
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-open-target-vectors-shared.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-opensuse-ci-origin.cjs": {
 			"hop": 1,
@@ -6707,7 +6624,7 @@
 		},
 		"tools/test/test-packaging-paths-exist.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 7
 		},
 		"tools/test/test-page-direction.cjs": {
@@ -6738,8 +6655,7 @@
 			"piecewise": 1
 		},
 		"tools/test/test-physical-keys-registry.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-pinned-reads-shared-helpers.cjs": {
 			"slash": 1
@@ -6752,8 +6668,7 @@
 			"piecewise": 1
 		},
 		"tools/test/test-port-adapter-matrix.cjs": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/test/test-port-compliance.cjs": {
 			"slash": 21
@@ -6778,8 +6693,7 @@
 			"slash": 7
 		},
 		"tools/test/test-prompt-builder-constants-parity.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-prompt-editor-bridge.cjs": {
 			"slash": 2
@@ -6806,16 +6720,11 @@
 			"piecewise": 1
 		},
 		"tools/test/test-reason-keys-are-readable.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-rebuild-sqlite-bridge.py": {
 			"hop": 1,
 			"slash": 1
-		},
-		"tools/test/test-recommended-defaults-rule.cjs": {
-			"hop": 1,
-			"piecewise": 1
 		},
 		"tools/test/test-release-body-sections.cjs": {
 			"hop": 2,
@@ -6823,8 +6732,7 @@
 			"slash": 6
 		},
 		"tools/test/test-release-install-contract.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-release-notes-assets-are-uploaded.cjs": {
 			"hop": 1,
@@ -6878,8 +6786,7 @@
 			"slash": 1
 		},
 		"tools/test/test-script-chords-three-os.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-script-source.cjs": {
 			"slash": 1
@@ -6889,12 +6796,10 @@
 		},
 		"tools/test/test-secure-apps-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-send-input-vectors-shared.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-shared-contract-gate-coverage.cjs": {
 			"hop": 1,
@@ -6918,12 +6823,11 @@
 			"slash": 3
 		},
 		"tools/test/test-shared-lua-helpers-single-use.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-shared-pages-never-show-raw-keys.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 3
 		},
 		"tools/test/test-shared-root-resolvers.cjs": {
@@ -7004,8 +6908,7 @@
 			"slash": 1
 		},
 		"tools/test/test-source-run-single-owner.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-source-trees-are-scanned.cjs": {
 			"hop": 1,
@@ -7013,7 +6916,6 @@
 		},
 		"tools/test/test-space-wrap-toggle-retired.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-sqlite-event-id-single-source.cjs": {
@@ -7141,16 +7043,13 @@
 			"slash": 10
 		},
 		"tools/test/test-tap-hold-defaults-lifecycle.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-tap-hold-hold-options-parity.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-tap-hold-key-catalog-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-tap-hold-namespace-correspondence.cjs": {
 			"hop": 1,
@@ -7166,7 +7065,6 @@
 		},
 		"tools/test/test-tap-keys-single-source.cjs": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-temperature-single-source.cjs": {
@@ -7174,20 +7072,13 @@
 			"slash": 4
 		},
 		"tools/test/test-terminator-labels-localized.cjs": {
-			"hop": 1,
-			"piecewise": 1
-		},
-		"tools/test/test-test-prediction-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-text-case-vectors-shared.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-text-crypto-envelope-parity.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-text-escape.cjs": {
 			"slash": 1
@@ -7213,12 +7104,10 @@
 			"slash": 2
 		},
 		"tools/test/test-tooltip-positioning-reach.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-tooltip-style-single-source.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-tooltip-timing-single-source.cjs": {
 			"hop": 1,
@@ -7274,7 +7163,7 @@
 		},
 		"tools/test/test-update-schedule-contract.cjs": {
 			"hop": 1,
-			"piecewise": 2,
+			"piecewise": 1,
 			"slash": 1
 		},
 		"tools/test/test-updater-constants-single-source.cjs": {
@@ -7291,15 +7180,14 @@
 			"piecewise": 1
 		},
 		"tools/test/test-user-action-vectors-shared.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-utf8-compat.lua": {
 			"slash": 6
 		},
 		"tools/test/test-value-schema.cjs": {
 			"hop": 1,
-			"piecewise": 2
+			"piecewise": 1
 		},
 		"tools/test/test-verify-change-ahk-registration.cjs": {
 			"slash": 1
@@ -7319,8 +7207,7 @@
 			"slash": 1
 		},
 		"tools/test/test-visible-text-is-localized.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-walker-constants-single-source.cjs": {
 			"hop": 1,
@@ -7378,8 +7265,7 @@
 			"slash": 6
 		},
 		"tools/test/test-windows-diagnostic-progress-reader.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-windows-exe-av-surface.cjs": {
 			"backslash": 1,
@@ -7395,8 +7281,7 @@
 			"slash": 8
 		},
 		"tools/test/test-windows-hotstring-preview-shows.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-windows-key-combination-cohorts.cjs": {
 			"slash": 13
@@ -7472,8 +7357,7 @@
 			"slash": 4
 		},
 		"tools/test/test-windows-rewrite-prompt-wiring.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-windows-route-plan.cjs": {
 			"hop": 1,
@@ -7488,8 +7372,7 @@
 			"slash": 6
 		},
 		"tools/test/test-windows-script-chords-follow-their-slot.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-windows-sendinput-consumers.cjs": {
 			"hop": 1,
@@ -7509,7 +7392,7 @@
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
 			"hop": 1,
-			"piecewise": 2
+			"piecewise": 1
 		},
 		"tools/test/test-wpm-chars-per-word-single-source.cjs": {
 			"hop": 1,
@@ -7521,12 +7404,10 @@
 			"slash": 7
 		},
 		"tools/test/test-wpm-constants-single-source.cjs": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/test/test-wrap-pair-vectors-shared.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/test/test-xkb-row-options.cjs": {
 			"hop": 1,

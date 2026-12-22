@@ -100,11 +100,12 @@ const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
 
 const { nativeLayoutRowOwnership } = require('../lib/menu-native-layout-binding.cjs');
 const { namesCommandConstant } = require('../lib/menu-command-constant.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
 const manifest = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );
 
 const EXT = { ahk: '.ahk', hs: '.lua', linux: '.lua' };
@@ -125,13 +126,11 @@ function driverSource(driver) {
 				nativeSources.push({ rel: p, src });
 			}
 		}
-	})(path.join(SP, DIR[driver]));
+	})(appPath(DIR[driver]));
 	return {
 		nativeSources,
 		text: out
-			.concat(
-				delegatedMenuSources(nativeSources, path.join(SP, '_shared')).map((source) => source.src)
-			)
+			.concat(delegatedMenuSources(nativeSources, appPath('_shared')).map((source) => source.src))
 			.join('\n')
 	};
 }
@@ -585,10 +584,10 @@ function reachedInertTemplateRows(nativeSources, extension, definitions, platfor
 			? shortcutConstructionReaderEvidence(
 					definitions,
 					nativeSources.find(
-						(native) => native.rel === path.join(SP, 'windows/shortcuts/ui/menu/shortcuts.ahk')
+						(native) => native.rel === appPath('windows/shortcuts/ui/menu/shortcuts.ahk')
 					)?.src,
 					nativeSources.find(
-						(native) => native.rel === path.join(SP, 'windows/menu/engine/manifest_menu.ahk')
+						(native) => native.rel === appPath('windows/menu/engine/manifest_menu.ahk')
 					)?.src
 				)
 			: null;
@@ -834,7 +833,7 @@ function reachedInertTemplateRows(nativeSources, extension, definitions, platfor
 }
 
 const english = fillCatalogue(
-	JSON.parse(fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8'))
+	JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
 );
 const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : undefined);
 {
@@ -970,7 +969,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 			nativeTemplateBinding(changed, '.ahk', 'actual_frame', 'actual_command', 1),
 			false
 		);
-	const mac = fs.readFileSync(path.join(SP, 'macos/hotstrings/ui/menu/management.lua'), 'utf8');
+	const mac = fs.readFileSync(appPath('macos/hotstrings/ui/menu/management.lua'), 'utf8');
 	assert.equal(
 		nativeTemplateBinding(mac, '.lua', 'hotstrings_magic_trigger_frame', 'magic_key_change', 1),
 		true
@@ -985,7 +984,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 		),
 		false
 	);
-	const linux = readSourceFile(path.join(SP, 'linux/menu/ui/builder/builder.lua'));
+	const linux = readSourceFile(appPath('linux/menu/ui/builder/builder.lua'));
 	assert.equal(
 		nativeTemplateBinding(linux, '.lua', 'hotstrings_magic_trigger_frame', 'magic_key_change', 1),
 		true
@@ -1035,8 +1034,8 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 		]
 	])
 		assert.equal(nativeTemplateBinding(linux.replace(from, to), '.lua', section, key, port), false);
-	const win = fs.readFileSync(path.join(SP, 'windows/hotstrings/ui/menu/hotstrings.ahk'), 'utf8'),
-		editor = fs.readFileSync(path.join(SP, 'windows/core/ui/ui/editors.ahk'), 'utf8');
+	const win = fs.readFileSync(appPath('windows/hotstrings/ui/menu/hotstrings.ahk'), 'utf8'),
+		editor = fs.readFileSync(appPath('windows/core/ui/ui/editors.ahk'), 'utf8');
 	assert.equal(
 		nativeTemplateBinding(win, '.ahk', 'hotstrings_magic_trigger_frame', 'magic_key_change', 1, [
 			{ src: win },
@@ -1066,12 +1065,9 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 // Genuine current native Layout row owners, with independent non-vacuity controls.
 {
 	const { nativeLayoutRowOwnership } = require('../lib/menu-native-layout-binding.cjs');
-	const source = fs.readFileSync(
-		path.join(SP, 'macos/layouts/ui/menu/keyboard_layout.lua'),
-		'utf8'
-	);
+	const source = fs.readFileSync(appPath('macos/layouts/ui/menu/keyboard_layout.lua'), 'utf8');
 	const english = fillCatalogue(
-		JSON.parse(fs.readFileSync(path.join(SP, '_shared/core/i18n/data/locales/en.json'), 'utf8'))
+		JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
 	);
 	const caption = (key) => (Object.hasOwn(english, key) ? english[key] : undefined);
 	const behavior = [['layout_native_record_choice', 'layout_native_select']];
@@ -1541,7 +1537,7 @@ for (const ownerPath of [
 	'windows/shortcuts/ui/menu/shortcuts.ahk',
 	'windows/menu/engine/manifest_menu.ahk'
 ]) {
-	const target = path.join(SP, ownerPath);
+	const target = appPath(ownerPath);
 	const original = src.ahk.nativeSources.find((native) => native.rel === target);
 	assert(original && original.src !== '', 'the actual production Source owner exists');
 	const withdrawn = src.ahk.nativeSources.map((native) =>

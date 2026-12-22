@@ -24,10 +24,10 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SOURCE = path.join(SP, '_shared/core/logger/data/log_export.toml');
+const SOURCE = appPath('_shared/core/logger/data/log_export.toml');
 
 /** Prints a refusal and stops before any output is written. */
 function fail(message) {
@@ -144,8 +144,8 @@ function emitAhk() {
 }
 
 const targets = [
-	[path.join(SP, '_shared/core/logger/engine/log_export_data.lua'), emitLua()],
-	[path.join(SP, 'windows/_generated/log_export_data.ahk'), emitAhk()]
+	[appPath('_shared/core/logger/engine/log_export_data.lua'), emitLua()],
+	[appPath('windows/_generated/log_export_data.ahk'), emitAhk()]
 ];
 
 for (const [abs, content] of targets) {

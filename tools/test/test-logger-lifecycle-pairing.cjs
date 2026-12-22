@@ -27,9 +27,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const Pairing = require('../lib/logger-lifecycle-pairing.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 /** Counts of one snippet, as "start/success/trace/done". */
 function counts(text, extension) {
@@ -145,7 +145,7 @@ const TREES = [
 const violations = [];
 const exemptUsed = new Set();
 for (const [tree, extension] of TREES) {
-	const result = Pairing.censusTree(path.join(DRIVERS, tree), extension, tree);
+	const result = Pairing.censusTree(appPath(tree), extension, tree);
 	assert.ok(result.producers > 0, `${tree}: the census must inspect actual lifecycle producers`);
 	violations.push(...result.violations);
 	for (const key of result.exemptUsed) exemptUsed.add(key);

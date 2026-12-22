@@ -47,7 +47,6 @@ const {
 } = require('./generated-linux-native-artifacts.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const BUILD_DIR = path.join(ROOT, 'tools', 'build');
 
 // Floors: five build scripts today, naming dozens of source paths between them.
@@ -142,6 +141,7 @@ assert.deepEqual(
 // linux/xkb_system/. A path under one of them must exist at its source folder,
 // named by the paths manifest.
 const pathsManifest = require('../lib/repo-paths.cjs');
+const { appPath } = require('../lib/paths.cjs');
 const FROM_LAYOUT_FOLDERS = [
 	['linux/xkb_generation/', pathsManifest.abs('ergopti.linux.xkb_generation')],
 	['linux/xkb_installation/', pathsManifest.abs('ergopti.linux.xkb_installation')],
@@ -416,7 +416,7 @@ for (const name of scripts) {
 			const fromLayout = layoutSource(rel);
 			const full = repositoryStatic
 				? path.join(ROOT, rel.slice('linux/'.length))
-				: (fromLayout ?? path.join(SP, rel));
+				: (fromLayout ?? appPath(rel));
 			if (!fs.existsSync(full)) {
 				errors.push(
 					`tools/build/${name}:${i + 1}: copies "${rel}", which does not exist at ` +

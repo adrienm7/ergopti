@@ -25,10 +25,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const read = (rel) => fs.readFileSync(path.join(SP, rel), 'utf8');
+const read = (rel) => fs.readFileSync(appPath(rel), 'utf8');
 
 const errors = [];
 const document = JSON.parse(read('_shared/data/secure_apps.json'));

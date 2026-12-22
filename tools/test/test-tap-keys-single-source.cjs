@@ -25,16 +25,16 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const KEYS = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'tap_keys.json');
-const MANIFEST = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
-const AHK_LOGIC = path.join(SP, 'windows', 'keyboard', 'engine', 'tap_keys.ahk');
-const AHK_HOTKEYS = path.join(SP, 'windows', 'shortcuts', 'engine', 'tap_keys.ahk');
-const AHK_ENTRY = path.join(SP, 'windows', 'Ergoptia.ahk');
-const AHK_WIN = path.join(SP, 'windows', 'shortcuts', 'engine', 'win.ahk');
-const EN = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
+const KEYS = appPath('_shared', 'shortcuts', 'data', 'actions', 'tap_keys.json');
+const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
+const AHK_LOGIC = appPath('windows', 'keyboard', 'engine', 'tap_keys.ahk');
+const AHK_HOTKEYS = appPath('windows', 'shortcuts', 'engine', 'tap_keys.ahk');
+const AHK_ENTRY = appPath('windows', 'Ergoptia.ahk');
+const AHK_WIN = appPath('windows', 'shortcuts', 'engine', 'win.ahk');
+const EN = appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
 
 const errors = [];
 let checks = 0;

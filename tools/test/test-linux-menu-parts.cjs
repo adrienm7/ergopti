@@ -23,6 +23,7 @@ const {
 	readLinuxMenuSources
 } = require('../lib/linux-menu-parts.cjs');
 const { splitQuit, quitWiringCases, verifyQuitSplit } = require('./lib/linux-menu-split.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const SP = path.join(__dirname, '..', '..', 'apps', 'ergoptia');
 const shape = (source) =>
@@ -164,11 +165,11 @@ assert.equal(
 	'the Linux root has the macOS root name'
 );
 assert.ok(
-	fs.existsSync(path.join(SP, 'macos/menu/ui/builder/builder.lua')),
+	fs.existsSync(appPath('macos/menu/ui/builder/builder.lua')),
 	'the macOS root it mirrors exists'
 );
 assert.ok(
-	!fs.existsSync(path.join(SP, 'linux/ui/menu/menu_builder.lua')),
+	!fs.existsSync(appPath('linux/ui/menu/menu_builder.lua')),
 	'the pre-split root file is gone'
 );
 const oldRootReaders = [];
@@ -182,7 +183,7 @@ const oldRootReaders = [];
 		)
 			oldRootReaders.push(path.relative(SP, full));
 	}
-})(path.join(SP, 'linux'));
+})(appPath('linux'));
 assert.deepEqual(oldRootReaders, [], 'no Linux source loads the pre-split root name');
 controls += 1;
 

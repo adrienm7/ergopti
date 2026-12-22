@@ -28,8 +28,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const Generator = require('../codegen/codegen-action-catalogue.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const LUA = process.env.LUA || 'lua';
 const DRIVER_ROOTS = { hs: 'macos', linux: 'linux' };
@@ -70,7 +70,7 @@ function runLua(driverRoot, body) {
 		SERIALIZER +
 		body;
 	const result = spawnSync(LUA, ['-'], {
-		cwd: path.join(SP, driverRoot),
+		cwd: appPath(driverRoot),
 		input: source,
 		encoding: 'utf8',
 		timeout: 20000
@@ -119,7 +119,7 @@ function expectedCatalogue(model) {
 }
 
 const registry = Generator.parseRegistry(
-	fs.readFileSync(path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml'), 'utf8')
 );
 let checks = 0;
 

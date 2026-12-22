@@ -68,12 +68,12 @@ const path = require('path');
 const toml = require('smol-toml');
 const LogVocabulary = require('../lib/log-vocabulary-scan.cjs');
 const { allOutputs } = require('../build/generators.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const registry = toml.parse(
-	fs.readFileSync(path.join(SP, '_shared/core/timing/data/constants.toml'), 'utf8')
+	fs.readFileSync(appPath('_shared/core/timing/data/constants.toml'), 'utf8')
 );
 
 const errors = [];
@@ -87,7 +87,7 @@ if (!registry.logger) {
 }
 
 function read(rel) {
-	return fs.readFileSync(path.join(SP, rel), 'utf8');
+	return fs.readFileSync(appPath(rel), 'utf8');
 }
 
 /**

@@ -61,10 +61,10 @@
 require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const WIN = path.join(SP, 'windows');
+const WIN = appPath('windows');
 
 const errors = [];
 let checks = 0;
@@ -205,7 +205,7 @@ for (const [test, needle] of Object.entries(TESTS)) {
 
 // 2. The built-in order is the shared registry's id list.
 const profileIds = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'ai', 'data', 'profiles.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'ai', 'data', 'profiles.json'), 'utf8')
 ).map((profile) => profile.id);
 const validation = read('ai/engine/api/option_validation.ahk');
 const orderBlock =

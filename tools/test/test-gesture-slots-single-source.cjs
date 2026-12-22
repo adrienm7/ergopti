@@ -23,11 +23,11 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const fs = require('fs');
 const path = require('path');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps/ergoptia');
 function read(rel) {
-	return fs.readFileSync(path.join(SP, rel), 'utf8');
+	return fs.readFileSync(appPath(rel), 'utf8');
 }
 
 // Ordered string list from the [slots] section's `key = [ "a", "b", … ]` array.
@@ -176,7 +176,7 @@ try {
 try {
 	const LABEL_FAMILY =
 		/^(gesture\.slots|menu\.gestures|menu\.gestures\.modes|menu\.gestures\.sensitivities)\.(tap|swipe)_(\d)(?:_[a-z_]+)?$/;
-	const localesDir = path.join(SP, '_shared/core/i18n/data/locales');
+	const localesDir = appPath('_shared/core/i18n/data/locales');
 	for (const file of fs.readdirSync(localesDir).filter((name) => name.endsWith('.json'))) {
 		const data = fillCatalogue(JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8')));
 		const owners = new Map();

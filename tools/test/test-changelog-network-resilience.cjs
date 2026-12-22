@@ -21,24 +21,21 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'apps', 'ergoptia');
-const SHARED_UI = path.join(PLUS, '_shared', 'ui');
+const SHARED_UI = appPath('_shared', 'ui');
 const CHANGELOG = path.join(SHARED_UI, 'changelog');
 const DEFAULTS = JSON.parse(
-	fs.readFileSync(path.join(PLUS, '_shared', 'updater', 'data', 'defaults.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'updater', 'data', 'defaults.json'), 'utf8')
 );
 const FEED = fs.readFileSync(
-	path.join(PLUS, '_shared', 'tests', 'corpus', 'updater', 'releases_feed.atom'),
+	appPath('_shared', 'tests', 'corpus', 'updater', 'releases_feed.atom'),
 	'utf8'
 );
 const EN = fillCatalogue(
 	JSON.parse(
-		fs.readFileSync(
-			path.join(PLUS, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'),
-			'utf8'
-		)
+		fs.readFileSync(appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	)
 );
 const RELEASES_PAGE = 'https://github.com/adrienm7/ergopti/releases';
@@ -278,17 +275,17 @@ function checkSharedBudgets() {
 	);
 	// AHK cannot read JSON at include time; its literals are pinned here.
 	const ahkChangelog = fs.readFileSync(
-		path.join(PLUS, 'windows', 'updater', 'ui', 'changelog', 'init.ahk'),
+		appPath('windows', 'updater', 'ui', 'changelog', 'init.ahk'),
 		'utf8'
 	);
 	const ahkHttp = fs.readFileSync(
-		path.join(PLUS, 'windows', 'core', 'network', 'adapters', 'http_client.ahk'),
+		appPath('windows', 'core', 'network', 'adapters', 'http_client.ahk'),
 		'utf8'
 	);
 	// A URL template is built from the generated host constants: resolve them
 	// against identifiers.json, so the pin still compares the whole URL.
 	const hosts = JSON.parse(
-		fs.readFileSync(path.join(PLUS, '_shared', 'core', 'text', 'data', 'identifiers.json'), 'utf8')
+		fs.readFileSync(appPath('_shared', 'core', 'text', 'data', 'identifiers.json'), 'utf8')
 	).hosts;
 	const ahkUrlTemplate = (source, name) => {
 		const match = new RegExp(

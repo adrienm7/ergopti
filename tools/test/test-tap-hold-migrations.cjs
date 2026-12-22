@@ -34,7 +34,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
-const { shared } = require('../lib/paths.cjs');
+const { shared, appPath } = require('../lib/paths.cjs');
 
 const REGISTRY_PATH = shared('tap_hold/data/migrations.toml');
 const DEFAULTS_PATH = shared('tap_hold/data/defaults.toml');
@@ -226,14 +226,13 @@ for (const outcome of OUTCOMES)
 
 // -- 5. The marker is retired on Linux and Windows --------------------------------
 
-const driversRoot = path.dirname(shared(''));
 for (const file of [
 	'linux/tap_hold/engine/loader.lua',
 	'linux/tap_hold/engine/writer.lua',
 	'windows/tap_hold/engine/loader.ahk',
 	'windows/tap_hold/engine/writer.ahk'
 ]) {
-	const source = fs.readFileSync(path.join(driversRoot, file), 'utf8');
+	const source = fs.readFileSync(appPath(file), 'utf8');
 	assert(
 		!/explicit_delays\s*=\s*true|\.explicit_delays|"explicit_delays"/.test(source),
 		`${file} still reads or writes explicit_delays`

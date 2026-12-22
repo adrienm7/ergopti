@@ -31,12 +31,13 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const registry = toml.parse(
-	fs.readFileSync(path.join(SP, '_shared/core/fs/data/paths/app_dirs.toml'), 'utf8')
+	fs.readFileSync(appPath('_shared/core/fs/data/paths/app_dirs.toml'), 'utf8')
 );
 const FILES = registry.logs.files;
 const UNIFIED = FILES.unified_prefix;
@@ -50,10 +51,10 @@ const GENERATED_OWNERS = [
 ];
 
 const SCANNED_ROOTS = [
-	{ dir: path.join(SP, 'macos'), rel: 'apps/ergoptia/macos' },
-	{ dir: path.join(SP, 'windows'), rel: 'apps/ergoptia/windows' },
-	{ dir: path.join(SP, 'linux'), rel: 'apps/ergoptia/linux' },
-	{ dir: path.join(SP, '_shared'), rel: 'apps/ergoptia/_shared' },
+	{ dir: appPath('macos'), rel: 'apps/ergoptia/macos' },
+	{ dir: appPath('windows'), rel: 'apps/ergoptia/windows' },
+	{ dir: appPath('linux'), rel: 'apps/ergoptia/linux' },
+	{ dir: appPath('_shared'), rel: 'apps/ergoptia/_shared' },
 	{ dir: path.join(ROOT, 'tools', 'codegen'), rel: 'tools/codegen' }
 ];
 
@@ -187,7 +188,7 @@ const floors = [];
 if (scannedFiles < 500) floors.push(`only ${scannedFiles} source files were scanned`);
 if (scannedLiterals < 20000) floors.push(`only ${scannedLiterals} string literals were scanned`);
 for (const owner of GENERATED_OWNERS) {
-	const content = fs.readFileSync(path.join(SP, owner), 'utf8');
+	const content = fs.readFileSync(appPath(owner), 'utf8');
 	if (!content.includes(ERRORS) || !content.includes(UNIFIED)) {
 		floors.push(`${owner} no longer carries the log prefixes it owns`);
 	}
@@ -230,16 +231,16 @@ console.log(
 function assertManagedWindowsRuntimeContract() {
 	const assert = require('node:assert/strict');
 	const vm = require('node:vm');
-	const source = fs.readFileSync(path.join(SP, '_shared/core/fs/data/paths/app_dirs.toml'), 'utf8');
+	const source = fs.readFileSync(appPath('_shared/core/fs/data/paths/app_dirs.toml'), 'utf8');
 	const generator = fs.readFileSync(path.join(ROOT, 'tools/codegen/codegen-app-dirs.cjs'), 'utf8');
 	const declared = toml.parse(source);
 	const nativeFunction = 'AppDirsWindowsManagedOllamaFolderName';
-	const targets = GENERATED_OWNERS.map((p) => path.join(SP, p));
+	const targets = GENERATED_OWNERS.map((p) => appPath(p));
 	function generate(input) {
 		const writes = new Map();
 		const messages = [];
 		let refusal = false;
-		const sourcePath = path.join(SP, '_shared/core/fs/data/paths/app_dirs.toml');
+		const sourcePath = appPath('_shared/core/fs/data/paths/app_dirs.toml');
 		const filesystem = {
 			readFileSync(filename, encoding) {
 				assert.equal(filename, sourcePath);
@@ -295,7 +296,7 @@ function assertManagedWindowsRuntimeContract() {
 	const healthy = generate(source);
 	assert(!healthy.refusal);
 	assert.equal(healthy.writes.size, 3);
-	const ahk = healthy.writes.get(path.join(SP, 'windows/_generated/app_dirs.ahk'));
+	const ahk = healthy.writes.get(appPath('windows/_generated/app_dirs.ahk'));
 	assert(ahk.startsWith('\uFEFF'));
 	assert(!ahk.includes('\r'));
 	const managedFolder = declared.runtime.windows.managed_ollama_folder_name;
@@ -318,11 +319,11 @@ function assertManagedWindowsRuntimeContract() {
 	);
 	for (const legacy of legacyFolders)
 		assert.notEqual(managedFolder.toLowerCase(), legacy.toLowerCase());
-	assert.equal(ahk, fs.readFileSync(path.join(SP, 'windows/_generated/app_dirs.ahk'), 'utf8'));
+	assert.equal(ahk, fs.readFileSync(appPath('windows/_generated/app_dirs.ahk'), 'utf8'));
 	for (const file of GENERATED_OWNERS.filter((p) => !p.endsWith('.ahk'))) {
 		assert.equal(
-			healthy.writes.get(path.join(SP, file)),
-			fs.readFileSync(path.join(SP, file), 'utf8'),
+			healthy.writes.get(appPath(file)),
+			fs.readFileSync(appPath(file), 'utf8'),
 			'Existing macOS/Linux paths remain unchanged.'
 		);
 	}
@@ -385,9 +386,7 @@ function assertManagedWindowsRuntimeContract() {
 		const result = generate(toml.stringify(candidate));
 		assert(!result.refusal, `Valid managed root was refused: ${value}.`);
 		assert(
-			result.writes
-				.get(path.join(SP, 'windows/_generated/app_dirs.ahk'))
-				.includes(`return "${value}"`)
+			result.writes.get(appPath('windows/_generated/app_dirs.ahk')).includes(`return "${value}"`)
 		);
 	}
 	console.log(
@@ -405,7 +404,7 @@ function assertManagedWindowsRuntimeContract() {
 	};
 	for (const [file, expected] of Object.entries(generatedLists)) {
 		assert(
-			healthy.writes.get(path.join(SP, file)).includes(expected),
+			healthy.writes.get(appPath(file)).includes(expected),
 			`${file} must carry the declared retired topical log names.`
 		);
 	}

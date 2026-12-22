@@ -22,12 +22,13 @@ const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { scriptTokens } = require('../lib/script-source.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const manifest = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared/menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('_shared/menu/data/menu_manifest.json'), 'utf8')
 );
 const {
 	hotstringScopePublication,
@@ -197,7 +198,7 @@ const errors = [];
  * @returns {string|null}
  */
 function read(driver, file) {
-	const full = path.join(SP, file);
+	const full = appPath(file);
 	if (!fs.existsSync(full)) {
 		errors.push(
 			`${driver}: ${file} is gone — this gate compares nothing until the anchor is updated`

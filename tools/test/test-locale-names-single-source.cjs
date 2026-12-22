@@ -38,10 +38,11 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const DATA = path.join(SP, '_shared');
+const DATA = appPath('_shared');
 const SITE_LOADER = fs.readFileSync(
 	path.join(repoPaths.abs('site'), 'routes', 'ergoptia', 'site-data.server.js'),
 	'utf8'
@@ -144,7 +145,7 @@ function walk(dir, acc = []) {
 
 let scanned = 0;
 for (const driver of ['macos', 'linux', 'windows']) {
-	for (const abs of walk(path.join(SP, driver))) {
+	for (const abs of walk(appPath(driver))) {
 		const rel = path.relative(SP, abs).split(path.sep).join('/');
 		if (GENERATED.has(rel)) continue;
 		scanned++;
