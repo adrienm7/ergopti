@@ -1,0 +1,18 @@
+{
+	"format": "personal-hotstrings/1",
+	"sections": [
+		{
+			"name": "signatures",
+			"description": "Signatures",
+			"entries": [
+				{ "trigger": "sig★", "output": "Regards,{Enter}Ada {{}x{}}", "is_word": true, "priority": 80 },
+				{ "trigger": "today★", "output": "{date:DD/MM/YYYY}{cursor}", "template": true, "auto_expand": true, "enabled": false },
+				{ "trigger": "bad★", "output": "{nope}", "template": true },
+				{ "trigger": "act★", "output": "", "action": "media_next" },
+				{ "trigger": "Exact", "output": "exact", "is_case_sensitive": true, "final_result": true },
+				{ "trigger": 3 }
+			]
+		},
+		null
+	]
+}

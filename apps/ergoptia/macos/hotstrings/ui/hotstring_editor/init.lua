@@ -30,6 +30,7 @@ local ActionEntry   = require("hotstrings.engine.matcher.action_entry")
 local SaveValidation = require("hotstrings.ui.hotstring_editor.save_validation")
 local EditorRequests = require("hotstrings.engine.editor.requests")
 local Clipboard     = require("clipboard.adapters.clipboard")
+local FilePanel     = require("core.ui.adapters.file_panel")
 local LOG           = "hotstring_editor"
 
 
@@ -573,6 +574,10 @@ local function handle_message(msg, owner)
 	if EditorRequests.handle({
 		push = function(function_name, payload) return submit_data(owner, webview, function_name, payload) end,
 		read_clipboard = function() return Clipboard.read_for_display() end,
+		save_path = function(default_name)
+			return FilePanel.save_file(i18n.get("editor.hotstrings.export"), default_name)
+		end,
+		write_file = function(path, text) return FileSystem.write(path, text) == true end,
 	}, action, data) then return end
 
 	if action == "close" then

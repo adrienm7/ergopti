@@ -4,7 +4,8 @@
 ; MODULE: Personal Hotstring Editor Requests Tests
 ; DESCRIPTION:
 ; What the shared editor page asks the Windows host for beyond its data: the
-; clipboard text of a new hotstring. The real clipboard is written, marked the
+; clipboard text of a new hotstring, and an export saved where the user chooses.
+; The real clipboard is written, marked the
 ; way a password manager marks it, and read back: a marked content is refused
 ; before it is read and never travels to the page.
 ; ==============================================================================
@@ -33,3 +34,26 @@ _HER_ClipboardOfNewEntry() {
 }
 Test("personal editor: a new hotstring gets the clipboard text, never a password manager's (editor-requests)",
 	_HER_ClipboardOfNewEntry)
+
+_HER_Export() {
+	Path := A_Temp . "\hotstring_export_" . A_ScriptHwnd . "_" . A_TickCount . ".json"
+	Proposed := []
+	Pick(Answer) => (Name) => (Proposed.Push(Name), Answer)
+	File := Map("name", '..\Tra:vail?.json', "content", '{"é★": 1}`n')
+	try {
+		Js := _HsEdWeb_ExportFileJs(File, Pick(Path))
+		AssertEqual("window.exportResult({ok:true,path:" . JsonStringLiteral(Path) . "})", Js)
+		AssertEqual('{"é★": 1}`n', FileRead(Path, "UTF-8"), "the page's text is written as it is")
+		AssertEqual("__Tra_vail_.json", Proposed[1], "the proposed name never names a folder")
+	} finally {
+		if FileExist(Path)
+			FileDelete(Path)
+	}
+	AssertContains(_HsEdWeb_ExportFileJs(File, Pick("")), "cancelled")
+	Asked := Proposed.Length
+	AssertContains(_HsEdWeb_ExportFileJs(Map("name", "a.json"), Pick(Path)), "bad_request")
+	AssertEqual(Asked, Proposed.Length, "no dialog opens for a refused request")
+	AssertContains(_HsEdWeb_ExportFileJs(File, Pick(A_Temp . "\no-such-folder-" . A_TickCount . "\a.json")),
+		"write_failed")
+}
+Test("personal editor: an export is written where the user chose, or says why not (editor-requests)", _HER_Export)

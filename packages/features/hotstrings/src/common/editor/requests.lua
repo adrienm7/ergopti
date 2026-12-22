@@ -5,7 +5,8 @@
 --- DESCRIPTION:
 --- The macOS and Linux answer to what the personal hotstring editor
 --- (_shared/ui/hotstring_editor, bridge hsEditor) asks its host for beyond its
---- own data: the clipboard text for a new hotstring.
+--- own data: the clipboard text for a new hotstring, and an export saved where
+--- the user chooses.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One reply per request, through the page function the request names, so a
@@ -14,7 +15,9 @@
 ---    opens the form of a new hotstring. Content its owner marked as concealed (a
 ---    password manager) is refused by the adapter before it is read, and no
 ---    clipboard text ever reaches the log.
---- 3. The driver owns the clipboard and the page (ports).
+--- 3. An export goes only to the path the user picked in the native dialog; the
+---    page proposes a name, which can never name a folder.
+--- 4. The driver owns the clipboard, the dialog, the disk and the page (ports).
 --- ==============================================================================
 
 local Logger = require("core.logger.engine.shim")
@@ -59,7 +62,34 @@ local function new_clipboard(ports, data)
 	return ports.push("newEntryClipboard", { ok = true, text = text })
 end
 
-local HANDLERS = { new_clipboard = new_clipboard }
+--- Turns a proposed name into one file name every system accepts.
+--- @param name string
+--- @return string
+local function file_name(name)
+	return (name:gsub('[%c/\\:*?"<>|]', "_"):gsub("^[%.%s]+", "_"))
+end
+
+--- Saves an export where the user chooses.
+--- @param ports table
+--- @param data table { name = string, content = string }
+local function export_file(ports, data)
+	if type(data.name) ~= "string" or data.name == "" or type(data.content) ~= "string" then
+		Logger.warn(LOG, "An export without its name or its content was refused.")
+		return ports.push("exportResult", { ok = false, reason = "bad_request" })
+	end
+	local path = ports.save_path(file_name(data.name))
+	if type(path) ~= "string" or path == "" then
+		return ports.push("exportResult", { ok = false, reason = "cancelled" })
+	end
+	if ports.write_file(path, data.content) ~= true then
+		Logger.error(LOG, "The hotstring export could not be written.")
+		return ports.push("exportResult", { ok = false, reason = "write_failed" })
+	end
+	Logger.success(LOG, "Hotstrings exported (%d byte(s)).", #data.content)
+	return ports.push("exportResult", { ok = true, path = path })
+end
+
+local HANDLERS = { new_clipboard = new_clipboard, export_file = export_file }
 
 
 
@@ -71,7 +101,8 @@ local HANDLERS = { new_clipboard = new_clipboard }
 -- ===================================
 
 --- Answers one page message when it is one of these requests.
---- @param ports table { push = fn(function_name, payload), read_clipboard = fn() -> text|nil, reason }.
+--- @param ports table { push = fn(function_name, payload), read_clipboard = fn() -> text|nil, reason,
+---   save_path = fn(default_name) -> path|nil, write_file = fn(path, text) -> boolean }.
 --- @param action any The message's action.
 --- @param data any The message's data.
 --- @return boolean handled

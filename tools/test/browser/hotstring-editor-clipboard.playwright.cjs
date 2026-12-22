@@ -25,6 +25,7 @@ const editors = require('./app-windows-fixtures/editors.cjs');
 
 const PAGE = `/${APP_FOLDER}/_shared/ui/hotstring_editor/index.html`;
 const TARGET = editors.find((window) => window.id === 'hotstring_editor');
+const FORM_FOCUS_SETTLE_MS = 300;
 const ENGINES = [
 	{ engine: 'chromium', family: 'windows' },
 	{ engine: 'webkit', family: 'macos' }
@@ -101,6 +102,8 @@ async function checkEngine(playwright, origin, { engine, family }) {
 		// A late answer never replaces what was typed.
 		await page.click('.btn-add');
 		await page.locator('#entry-modal.on').waitFor();
+		// The form moves the focus to the trigger once more, 80 ms after it opens.
+		await page.waitForTimeout(FORM_FOCUS_SETTLE_MS);
 		await page.click('#e-out');
 		await page.keyboard.type('mine');
 		assert.equal(await answer(page, { ok: true, text: 'clipboard' }), false);

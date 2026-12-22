@@ -53,6 +53,7 @@
 				};
 				// Like the personal file, an item says `enabled` only when it is off.
 				if (entry.enabled === false) item.enabled = false;
+				if (Number.isInteger(entry.priority)) item.priority = entry.priority;
 				result.items.push(item);
 			},
 			/** Records a snippet that is not imported. */
