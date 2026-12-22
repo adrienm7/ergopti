@@ -4760,12 +4760,13 @@ var LAYOUT_ANALYSIS = (function () {
 			const m = now.model;
 			const t = m.t;
 			// One stamp per entry of the partition: each entry is walked once.
+			const rest = restLists(m);
 			m.walkStamp = m.walkStamp === UINT32_LAST ? 1 : m.walkStamp + 1;
 			if (m.walkStamp === 1)
-				for (const list of [m.walkUni, m.walkRestBi, m.walkRestTri, m.walkBi, m.walkTri])
+				for (const list of [m.walkUni, rest.walkBi, rest.walkTri, m.walkBi, m.walkTri])
 					list.fill(0);
 			const mark = m.walkStamp;
-			const { uniAt, restBiOf, restTriOf, biOf, byFirst, byLast, pairBi } = m;
+			const { uniAt, biOf, byFirst, byLast, pairBi } = m;
 			const token = (u) => {
 				for (let k = uniAt.start[u]; k < uniAt.start[u + 1]; k++) {
 					const i = uniAt.items[k];
@@ -4780,11 +4781,11 @@ var LAYOUT_ANALYSIS = (function () {
 			const best = (st, u) => (st.wl[u] ? st.wl[u][0] : undefined);
 			for (let j = 0; j < dirty.size; j++) {
 				const u = dirty.list[j];
-				for (let k = restBiOf.start[u]; k < restBiOf.start[u + 1]; k++) {
-					const r = restBiOf.items[k];
-					if (m.walkRestBi[r] === mark) continue;
-					m.walkRestBi[r] = mark;
-					const i = m.restBiAt[r];
+				for (let k = rest.biOf.start[u]; k < rest.biOf.start[u + 1]; k++) {
+					const r = rest.biOf.items[k];
+					if (rest.walkBi[r] === mark) continue;
+					rest.walkBi[r] = mark;
+					const i = rest.biAt[r];
 					// Plain reads: destructuring a fresh array costs more than the walk.
 					const a = t.biA[i];
 					const b = t.biB[i];
@@ -4792,11 +4793,11 @@ var LAYOUT_ANALYSIS = (function () {
 					walkPair(best(was, a), best(was, b), -n, visit);
 					walkPair(best(now, a), best(now, b), n, visit);
 				}
-				for (let k = restTriOf.start[u]; k < restTriOf.start[u + 1]; k++) {
-					const r = restTriOf.items[k];
-					if (m.walkRestTri[r] === mark) continue;
-					m.walkRestTri[r] = mark;
-					const i = m.restTriAt[r];
+				for (let k = rest.triOf.start[u]; k < rest.triOf.start[u + 1]; k++) {
+					const r = rest.triOf.items[k];
+					if (rest.walkTri[r] === mark) continue;
+					rest.walkTri[r] = mark;
+					const i = rest.triAt[r];
 					const a = t.triA[i];
 					const b = t.triB[i];
 					const d = t.triC[i];
@@ -7883,6 +7884,71 @@ var LAYOUT_ANALYSIS = (function () {
 	const contextModelCache = new WeakMap();
 
 	/**
+	 * Lists items under the ids they hold, compressed: the items of id x are
+	 * items[start[x]] … items[start[x + 1] - 1], in increasing order.
+	 * @param {number} size - How many ids there are.
+	 * @param {number} count - How many items there are.
+	 * @param {function(number, function(number): void): void} idsOf - Calls its
+	 *   second argument with each id item i goes under.
+	 * @returns {{start: Int32Array, items: Int32Array}} The lists.
+	 */
+	function listsBy(size, count, idsOf) {
+		const start = new Int32Array(size + 1);
+		const measure = (x) => {
+			start[x + 1]++;
+		};
+		for (let i = 0; i < count; i++) idsOf(i, measure);
+		for (let x = 0; x < size; x++) start[x + 1] += start[x];
+		const items = new Int32Array(start[size]);
+		const next = start.slice(0, size);
+		let item = 0;
+		const place = (x) => {
+			items[next[x]++] = item;
+		};
+		for (; item < count; item++) idsOf(item, place);
+		return { start, items };
+	}
+
+	/** listsBy()'s ids of an n-gram's tokens, given as one column per place: each once. */
+	function distinct(a, b, c) {
+		return (i, add) => {
+			add(a[i]);
+			if (b[i] !== a[i]) add(b[i]);
+			if (c && c[i] !== a[i] && c[i] !== b[i]) add(c[i]);
+		};
+	}
+
+	/**
+	 * A context model's n-grams of no multi-way token, for the score session's
+	 * walk: their indexes in the table, the lists of them by token, and one
+	 * stamp per entry. Made the first time a session walks the model: a plain
+	 * analysis walks the whole table without them.
+	 * @param {object} model - From contextModel().
+	 * @returns {{biAt: Int32Array, triAt: Int32Array, biOf: object, triOf:
+	 *   object, walkBi: Uint32Array, walkTri: Uint32Array}} The lists.
+	 */
+	function restLists(model) {
+		if (model.rest) return model.rest;
+		const { t, T, many } = model;
+		const biAt = t.allBi.filter((i) => !many[t.biA[i]] && !many[t.biB[i]]);
+		const triAt = t.allTri.filter((i) => !many[t.triA[i]] && !many[t.triB[i]] && !many[t.triC[i]]);
+		const column = (at, of) => Int32Array.from(at, (i) => of[i]);
+		model.rest = {
+			biAt,
+			triAt,
+			biOf: listsBy(T, biAt.length, distinct(column(biAt, t.biA), column(biAt, t.biB))),
+			triOf: listsBy(
+				T,
+				triAt.length,
+				distinct(column(triAt, t.triA), column(triAt, t.triB), column(triAt, t.triC))
+			),
+			walkBi: new Uint32Array(biAt.length),
+			walkTri: new Uint32Array(triAt.length)
+		};
+		return model.rest;
+	}
+
+	/**
 	 * A partition's context n-grams on ids, for planContext and the score
 	 * session: the tokens of the table (tableIds), the touchTriAt and touchBiAt
 	 * entries as id columns, every pair they hold (as a first pair, a last
@@ -7958,49 +8024,11 @@ var LAYOUT_ANALYSIS = (function () {
 		const pairTotal = new Float64Array(P);
 		for (let p = 0; p < P; p++)
 			pairTotal[p] = maps.bi.get(tokens[pairA[p]] + TOKEN_SEP + tokens[pairB[p]]) || 0;
-		const lists = (size) => Array.from({ length: size }, () => []);
-		const byFirst = lists(P);
-		const byLast = lists(P);
-		const triOf = lists(T);
-		const middleOf = lists(T);
-		for (let i = 0; i < M3; i++) {
-			byFirst[tFirst[i]].push(i);
-			byLast[tLast[i]].push(i);
-			triOf[tA[i]].push(i);
-			if (tB[i] !== tA[i]) triOf[tB[i]].push(i);
-			if (tC[i] !== tA[i] && tC[i] !== tB[i]) triOf[tC[i]].push(i);
-			if (many[tB[i]]) middleOf[tB[i]].push(i);
-		}
-		const biOf = lists(T);
-		for (let i = 0; i < M2; i++) {
-			biOf[bA[i]].push(i);
-			if (bB[i] !== bA[i]) biOf[bB[i]].push(i);
-		}
-		const uniAt = lists(T);
-		const uniCount = new Float64Array(T);
-		for (let i = 0; i < t.uniId.length; i++) {
-			uniAt[t.uniId[i]].push(i);
-			uniCount[t.uniId[i]] += t.uniN[i];
-		}
-		const restBiOf = lists(T);
-		parts.restBiAt.forEach((at, j) => {
-			restBiOf[t.biA[at]].push(j);
-			if (t.biB[at] !== t.biA[at]) restBiOf[t.biB[at]].push(j);
-		});
-		const restTriOf = lists(T);
-		parts.restTriAt.forEach((at, j) => {
-			const [a, b, c] = [t.triA[at], t.triB[at], t.triC[at]];
-			restTriOf[a].push(j);
-			if (b !== a) restTriOf[b].push(j);
-			if (c !== a && c !== b) restTriOf[c].push(j);
-		});
-		const compressed = (all) => {
-			const start = new Int32Array(all.length + 1);
-			for (let x = 0; x < all.length; x++) start[x + 1] = start[x] + all[x].length;
-			const items = new Int32Array(start[all.length]);
-			all.forEach((list, x) => items.set(list, start[x]));
-			return { start, items };
+		const single = (column, wanted) => (i, add) => {
+			if (!wanted || wanted[column[i]]) add(column[i]);
 		};
+		const uniCount = new Float64Array(T);
+		for (let i = 0; i < t.uniId.length; i++) uniCount[t.uniId[i]] += t.uniN[i];
 		model = {
 			table,
 			t,
@@ -8024,17 +8052,16 @@ var LAYOUT_ANALYSIS = (function () {
 			bPair,
 			pairBi,
 			pairTotal,
-			byFirst: compressed(byFirst),
-			byLast: compressed(byLast),
-			triOf: compressed(triOf),
-			middleOf: compressed(middleOf),
-			biOf: compressed(biOf),
-			uniAt: compressed(uniAt),
+			byFirst: listsBy(P, M3, single(tFirst)),
+			byLast: listsBy(P, M3, single(tLast)),
+			triOf: listsBy(T, M3, distinct(tA, tB, tC)),
+			middleOf: listsBy(T, M3, single(tB, many)),
+			biOf: listsBy(T, M2, distinct(bA, bB)),
+			uniAt: listsBy(T, t.uniId.length, single(t.uniId)),
 			uniCount,
-			restBiOf: compressed(restBiOf),
-			restTriOf: compressed(restTriOf),
-			restBiAt: parts.restBiAt,
-			restTriAt: parts.restTriAt,
+			// The n-grams of no multi-way token, by token: only a score session
+			// reads them (restLists).
+			rest: null,
 			// planContext's stamp (one per plan) and memos: a pair's side costs
 			// per way, valid for the plan whose stamp they carry; slot P holds
 			// those of a pair outside the model (plan.choose).
@@ -8062,8 +8089,6 @@ var LAYOUT_ANALYSIS = (function () {
 			// The score session's walk: one stamp per entry, so each is walked once.
 			walkStamp: 0,
 			walkUni: new Uint32Array(t.uniId.length),
-			walkRestBi: new Uint32Array(parts.restBiAt.length),
-			walkRestTri: new Uint32Array(parts.restTriAt.length),
 			walkBi: new Uint32Array(M2),
 			walkTri: new Uint32Array(M3)
 		};
@@ -8620,14 +8645,12 @@ var LAYOUT_ANALYSIS = (function () {
 	const PARTITIONS_PER_TABLE = 64;
 
 	/**
-	 * The n-grams of a table split by whether they hold a multi-way token:
-	 * touchBiAt, touchTriAt go through the context choice, restBiAt, restTriAt
-	 * are typed the fast way, each the entries' indexes in the table, in its
-	 * order. Cached per table and set of multi-way tokens.
+	 * The n-grams of a table that hold a multi-way token, which go through the
+	 * context choice (the others are typed the fast way): their indexes in
+	 * the table, in its order. Cached per table and set of multi-way tokens.
 	 * @param {object} table - A prepared (token) table.
 	 * @param {Set<string>} multi - The multi-way tokens.
-	 * @returns {{touchBiAt: Int32Array, touchTriAt: Int32Array, restBiAt:
-	 *   Int32Array, restTriAt: Int32Array}}
+	 * @returns {{touchBiAt: Int32Array, touchTriAt: Int32Array}} The pairs, the triples.
 	 */
 	function partition(table, multi) {
 		const key = Array.from(multi).sort().join(TOKEN_SEP);
@@ -8638,23 +8661,11 @@ var LAYOUT_ANALYSIS = (function () {
 		const t = tableIds(table);
 		const many = new Uint8Array(t.tokens.length);
 		for (const token of multi) many[t.idOf.get(token)] = 1;
-		const split = (count, touches) => {
-			const touch = new Int32Array(count);
-			const rest = new Int32Array(count);
-			let touched = 0;
-			let left = 0;
-			for (let i = 0; i < count; i++)
-				if (touches(i)) touch[touched++] = i;
-				else rest[left++] = i;
-			return [touch.slice(0, touched), rest.slice(0, left)];
+		const { allBi, allTri, biA, biB, triA, triB, triC } = t;
+		const out = {
+			touchBiAt: allBi.filter((i) => (many[biA[i]] | many[biB[i]]) !== 0),
+			touchTriAt: allTri.filter((i) => (many[triA[i]] | many[triB[i]] | many[triC[i]]) !== 0)
 		};
-		const { biA, biB, triA, triB, triC } = t;
-		const [touchBiAt, restBiAt] = split(biA.length, (i) => (many[biA[i]] | many[biB[i]]) !== 0);
-		const [touchTriAt, restTriAt] = split(
-			triA.length,
-			(i) => (many[triA[i]] | many[triB[i]] | many[triC[i]]) !== 0
-		);
-		const out = { touchBiAt, touchTriAt, restBiAt, restTriAt };
 		if (byKey.size >= PARTITIONS_PER_TABLE) byKey.clear();
 		byKey.set(key, out);
 		return out;
@@ -8681,8 +8692,10 @@ var LAYOUT_ANALYSIS = (function () {
 		const t = tableIds(table);
 		for (let i = 0; i < t.uniId.length; i++)
 			walkTypedToken(board, st, t.uniId[i], t.uniN[i], 1, visit);
-		const seqs = t.tokens.map((token) => plan.best.get(token));
-		walkRest(board, t, seqs, plan.parts.restBiAt, plan.parts.restTriAt, visit);
+		// The n-grams that hold no multi-way token: those tokens have no sequence here.
+		const { many } = st.model;
+		const seqs = t.tokens.map((token, u) => (many[u] ? undefined : plan.best.get(token)));
+		walkRest(board, t, seqs, t.allBi, t.allTri, visit);
 		for (let i = 0; i < st.model.M2; i++) walkTypedPair(st, i, 1, visit);
 		for (let i = 0; i < st.model.M3; i++) walkTypedTriple(st, i, 1, visit);
 	}
