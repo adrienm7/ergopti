@@ -27,9 +27,11 @@ Decided by the maintainer on 2026-12-22.
 - An action of several taps on a key often pressed several times in a row
   (`risky_keys`) is allowed and told: a line above the choice in the menu, a
   WARNING at each load, one notice per run. The shipped defaults raise none.
-- macOS ships Left Control tapping Cut and Fn tapping Paste (`[hs_tap_hold]`),
-  which this choice contradicts; it is unchanged until the maintainer settles it
-  with the other differences of PAR-17.
+- macOS ships Left Shift with the same double tap; its lone copy runs two key
+  delays after the key-down (400 ms), the first instant no second tap can
+  count. Left Control still taps Cut and Fn, at the place of Left Ctrl, taps
+  Paste once only (`[hs_tap_hold]`): Karabiner's catalogue has no paste without
+  formatting. Both wait for the maintainer, with the other differences of PAR-17.
 
 Action: never add a wait to Backspace, and never type the maximum again.
 

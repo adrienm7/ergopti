@@ -610,19 +610,37 @@ helpers.describe("Karabiner init.lua — tap/hold setters preserve per-key timeo
 		return src:sub(s, e or #src)
 	end
 
-	helpers.it("set_tap_action carries timeout_ms across the entry rebuild", function()
-		local src = init_source()
-		helpers.assert_true(src ~= nil, "init.lua must be readable")
-		local body = fn_body(src, "set_tap_action")
-		helpers.assert_true(body:find("timeout_ms", 1, true) ~= nil,
-			"set_tap_action must preserve timeout_ms when rebuilding the entry")
+	helpers.it("a changed tap or hold keeps the key's own delay and the user's tap dance", function()
+		local Binding = require("keyboard.engine.runtime.key_binding")
+		local fields = require("keyboard.engine.runtime.defaults").tap_dance_fields
+		local slot = fields.taps[fields.max_count]
+		local before = { tap = "copy", hold = "shift", timeout_ms = 300, [slot] = "paste" }
+		helpers.assert_eq(Binding.with("left_shift", before, "tap", "cut"),
+			{ tap = "cut", hold = "shift", timeout_ms = 300, [slot] = "paste" })
+		helpers.assert_eq(Binding.with("left_shift", before, "hold", "cmd"),
+			{ tap = "copy", hold = "cmd", timeout_ms = 300, [slot] = "paste" })
+		helpers.assert_eq(Binding.with("left_shift", before, slot, "none"),
+			{ tap = "copy", hold = "shift", timeout_ms = 300 })
+		helpers.assert_eq(before[slot], "paste", "the binding in force is not edited in place")
 	end)
 
-	helpers.it("set_hold_action carries timeout_ms across the entry rebuild", function()
+	helpers.it("a shipped tap dance goes with the shipped tap and hold", function()
+		local Binding = require("keyboard.engine.runtime.key_binding")
+		local fields = require("keyboard.engine.runtime.defaults").tap_dance_fields
+		local shipped = Binding.recommended("left_shift")
+		helpers.assert_eq(shipped[fields.taps[2]], "cut")
+		helpers.assert_eq(Binding.with("left_shift", shipped, "tap", shipped.tap), shipped, "the same tap changes nothing")
+		helpers.assert_eq(Binding.with("left_shift", shipped, "hold", "cmd"), { tap = "copy", hold = "cmd" })
+		helpers.assert_eq(Binding.with("left_shift", shipped, "timeout_ms", 300)[fields.taps[2]], "cut")
+	end)
+
+	helpers.it("the two setters edit the binding through that one owner", function()
 		local src = init_source()
-		local body = fn_body(src, "set_hold_action")
-		helpers.assert_true(body:find("timeout_ms", 1, true) ~= nil,
-			"set_hold_action must preserve timeout_ms when rebuilding the entry")
+		for _, name in ipairs({ "set_tap_action", "set_hold_action", "set_tap_timeout", "set_dance_slot" }) do
+			local body = fn_body(src, name)
+			helpers.assert_true(body:find('require("keyboard.engine.runtime.key_binding")', 1, true) ~= nil
+				and body:find(".with(key_id, candidate.tap_hold_config[key_id]", 1, true) ~= nil, name)
+		end
 	end)
 end)
 

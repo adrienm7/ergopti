@@ -142,7 +142,7 @@ helpers.describe("the remap owner imports the wizard's checked keys", function()
 		with_fixture(function(fixture)
 			local remap = importing_remap(fixture)
 			local paths = wizard_settings({
-				left_shift = { tap = "copy", hold = "shift" },
+				left_shift = require("keyboard.engine.runtime.key_binding").recommended("left_shift"),
 				caps_lock = { tap = "return", hold = "cmd", timeout_ms = 300 },
 				escape = { tap = "none", hold = "none" },
 			})

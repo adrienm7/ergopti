@@ -36,6 +36,7 @@ local InitGuard = require("core.lifecycle.engine.init_guard")
 local NativePath = require("core.fs.engine.native_path")
 local TimerScheduler = require("core.events.timer_scheduler")
 local TextUtils = require("core.text.engine.utils_core")
+local KeyBinding = require("keyboard.engine.runtime.key_binding")
 local TableUtil = require("core.text.engine.table_util")
 local LOG     = "keystats.kc_bridge"
 
@@ -160,7 +161,7 @@ end
 
 --- Builds _managed_output_kcs from the current tap_hold_config and actions.
 --- Called once at init; re-called after KE regeneration when the config changes.
---- @param tap_hold_config table Map of key_id → {tap, hold} action ids.
+--- @param tap_hold_config table Map of key_id → binding (keyboard/engine/runtime/key_binding.lua).
 --- @param available_actions table List of action definitions from actions.json.
 local function build_managed_output_set(tap_hold_config, available_actions)
 	local action_index = {}
@@ -171,7 +172,8 @@ local function build_managed_output_set(tap_hold_config, available_actions)
 	local new_set  = {}
 
 	for _key_id, cfg in pairs(tap_hold_config) do
-		for _, slot_id in ipairs({ cfg.tap or "none", cfg.hold or "none" }) do
+		for _, field in ipairs(KeyBinding.ACTION_FIELDS) do
+			local slot_id = KeyBinding.action(cfg, field)
 			if slot_id ~= "none" then
 				local act = action_index[slot_id]
 				if act then
@@ -372,7 +374,7 @@ end
 
 --- Rebuilds the output suppression set after the user changes their KE config.
 --- Should be called by keyboard/engine/init.lua after M.apply_config().
---- @param tap_hold_config table Map of key_id → {tap, hold} action ids.
+--- @param tap_hold_config table Map of key_id → binding (keyboard/engine/runtime/key_binding.lua).
 --- @param available_actions table List of action definitions from actions.json.
 --- @return boolean refreshed True only after the replacement set is published.
 function M.refresh_managed_set(tap_hold_config, available_actions)
@@ -579,7 +581,7 @@ end
 --- starts watching KC_LOG_PATH for new physical key events.
 --- @param core_state table The shared keystats CoreState table.
 --- @param log_manager table The LogManager module reference.
---- @param tap_hold_config table Map of key_id → {tap, hold} action ids.
+--- @param tap_hold_config table Map of key_id → binding (keyboard/engine/runtime/key_binding.lua).
 --- @param available_actions table List of action definitions from actions.json.
 --- @param may_persist_fn function Canonical root enable/pause/privacy predicate.
 function M.init(core_state, log_manager, tap_hold_config, available_actions, may_persist_fn)

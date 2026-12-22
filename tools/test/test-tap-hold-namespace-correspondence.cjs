@@ -47,6 +47,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const TapDanceFields = require('../lib/tap-dance-fields.cjs');
+
 const ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULTS = path.join(ROOT, 'apps/ergoptia/_shared/tap_hold/data/defaults.toml');
 
@@ -109,8 +111,22 @@ const KNOWN_DIVERGENCES = {
 		reason:
 			'both name the navigation layer — [tap_hold.keys.*] refers to it by its layer id, ' +
 			'[hs_tap_hold] by the action that activates it. One vocabulary, two levels of indirection'
+	},
+	'left_ctrl.tap_action_2': {
+		pc: 'paste_plain',
+		mac: null,
+		reason: "Karabiner's action catalogue has no paste without formatting"
+	},
+	'left_ctrl.hold_after_taps_1': {
+		pc: 'ctrl',
+		mac: null,
+		reason: 'Fn ships no double tap, so nothing follows its single one'
 	}
 };
+
+// The tap-dance slots a key of either namespace may carry.
+const { taps: DANCE_TAPS, holds: DANCE_HOLDS } = TapDanceFields.load();
+const DANCE_FIELDS = [...DANCE_TAPS.values(), ...DANCE_HOLDS.values()];
 
 // macOS keys with no PC counterpart. A Mac bottom row simply carries more keys,
 // so this is expected — but it is declared, so a key ADDED to one namespace and
@@ -153,6 +169,8 @@ function parsePcKeys() {
 			tap: tap ? tap[1] : null,
 			hold: holdMod ? holdMod[1] : holdLayer ? holdLayer[1] : null
 		};
+		for (const field of DANCE_FIELDS)
+			out[m[1]][field] = body.match(new RegExp(`^${field}\\s*=\\s*"([^"]*)"`, 'm'))?.[1] ?? null;
 	}
 	return out;
 }
@@ -165,10 +183,12 @@ function parseMacKeys() {
 	const out = {};
 	const section = src.match(/^\[hs_tap_hold\]([\s\S]*?)(?=^\[)/m);
 	if (!section) return out;
-	const re = /^([a-z_]+)\s*=\s*\{\s*tap\s*=\s*"([^"]*)"\s*,\s*hold\s*=\s*"([^"]*)"\s*\}/gm;
+	const re = /^([a-z_]+)\s*=\s*\{\s*tap\s*=\s*"([^"]*)"\s*,\s*hold\s*=\s*"([^"]*)"([^}\n]*)\}/gm;
 	let m;
 	while ((m = re.exec(section[1])) !== null) {
 		out[m[1]] = { tap: m[2], hold: m[3] };
+		for (const field of DANCE_FIELDS)
+			out[m[1]][field] = m[4].match(new RegExp(`\\b${field}\\s*=\\s*"([^"]*)"`))?.[1] ?? null;
 	}
 	return out;
 }
@@ -211,14 +231,17 @@ for (const { pc: pcKey, mac: macKey } of CORRESPONDENCE) {
 		continue;
 	}
 
-	for (const slot of ['tap', 'hold']) {
+	for (const slot of ['tap', 'hold', ...DANCE_FIELDS]) {
 		const key = `${pcKey}.${slot}`;
 		const a = pc[pcKey][slot];
 		const b = mac[macKey][slot];
 		const known = KNOWN_DIVERGENCES[key];
 
+		// A tap-dance slot neither side ships is no difference.
+		if (a === null && b === null && DANCE_FIELDS.includes(slot)) continue;
 		if (a === null || b === null) {
-			if (!known)
+			if (known && known.pc === a && known.mac === b) usedDivergences.add(key);
+			else
 				errors.push(
 					`${key}: one side declares no ${slot} action (${a} vs ${b}) and nothing records why`
 				);

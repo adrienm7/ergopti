@@ -7660,6 +7660,5 @@
 	"menu.tapholds.key_dance_tap": "Dotknięcie ×%s → %s",
 	"menu.tapholds.key_dance_hold": "Dotknięcie ×%s, potem przytrzymanie → %s",
 	"menu.tapholds.key_dance_risk": "⚠ Często naciskany kilka razy z rzędu: te akcje mogą uruchomić się przypadkiem",
-	"menu.tapholds.key_dance_several_keys": "Nie na tym klawiszu: Windows wysyła go jako kilka klawiszy naraz, więc jego dotknięć nie da się policzyć",
-	"platform_reason.tap_dance_needs_its_own_karabiner_rules": "Nie w macOS: tam tap-holdy to reguły Karabinera. Karabiner porzuca oczekujące dotknięcie przy następnym klawiszu. Nie odróżnia tego samego klawisza od innego, więc nie może liczyć dotknięć."
+	"menu.tapholds.key_dance_several_keys": "Nie na tym klawiszu: Windows wysyła go jako kilka klawiszy naraz, więc jego dotknięć nie da się policzyć"
 }
