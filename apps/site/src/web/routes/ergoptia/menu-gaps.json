@@ -3054,7 +3054,7 @@
 		"path": "linux_component_problems.component_problem_screen_vision_ocr",
 		"visibility": "hide",
 		"labels": {
-			"fr": "Aucune reconnaissance de texte n’est disponible (sous Linux, installer tesseract) ; les cibles en image fonctionnent toujours",
+			"fr": "Aucune reconnaissance de texte (sous Linux, installer tesseract) ; les cibles en image fonctionnent toujours",
 			"en": "No text recognition is available (on Linux, install tesseract); image targets still work"
 		},
 		"platforms": { "windows": false, "macos": false, "linux": true },
