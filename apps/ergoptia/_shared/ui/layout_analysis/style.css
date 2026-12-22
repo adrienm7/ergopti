@@ -877,10 +877,10 @@ body:has(> main.layout-analysis) {
 	width: 100%;
 }
 
-/* A figure's keys shrink with its card down to a cap of 2.75 rem, the target
-   of WCAG 2.5.5, before the board scrolls; its table holds every value. */
+/* A figure's keys shrink with its card down to the 24 px targets of WCAG
+   2.5.8 before the board scrolls; its table holds every value. */
 .la-heatmap .keyviz-root {
-	--keyviz-key-min: 2.875rem;
+	--keyviz-key-min: 1.5rem;
 }
 
 /* A key against another layout (a key on the heat scale is board/keyviz_board.css's):
