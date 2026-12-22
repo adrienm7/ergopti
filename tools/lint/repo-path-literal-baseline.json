@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2237,
-		"total": 10725,
-		"slash": 9123,
-		"hop": 979,
+		"files": 2236,
+		"total": 10649,
+		"slash": 9048,
+		"hop": 978,
 		"piecewise": 584,
 		"backslash": 39
 	},
@@ -2083,6 +2083,9 @@
 		"apps/site/src/web/lib/components/Header.svelte": {
 			"slash": 1
 		},
+		"apps/site/src/web/lib/components/LegacyShell.svelte": {
+			"slash": 2
+		},
 		"apps/site/src/web/lib/css/accessibility.css": {
 			"slash": 1
 		},
@@ -2106,9 +2109,6 @@
 		},
 		"apps/site/src/web/lib/js/tryLink.js": {
 			"slash": 1
-		},
-		"apps/site/src/web/routes/+layout.svelte": {
-			"slash": 2
 		},
 		"apps/site/src/web/routes/accessibilite/+page.svelte": {
 			"slash": 1
@@ -2147,7 +2147,7 @@
 			"slash": 1
 		},
 		"apps/site/src/web/routes/ergoptia/site-data.server.js": {
-			"slash": 5
+			"slash": 4
 		},
 		"apps/site/src/web/routes/studio/+page.js": {
 			"slash": 1
@@ -4230,9 +4230,6 @@
 		"tools/test/browser/site-artifact-smoke.playwright.cjs": {
 			"slash": 3
 		},
-		"tools/test/browser/site-structure.playwright.cjs": {
-			"hop": 1
-		},
 		"tools/test/browser/studio-controls.cjs": {
 			"hop": 1,
 			"piecewise": 1,
@@ -4789,7 +4786,7 @@
 			"slash": 2
 		},
 		"tools/test/site-semantic-html-allowlist.json": {
-			"slash": 302
+			"slash": 235
 		},
 		"tools/test/structure-folder-bounds-ledger.json": {
 			"slash": 2
@@ -5847,7 +5844,7 @@
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
 			"hop": 1,
-			"slash": 49
+			"slash": 47
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
 			"hop": 1,
@@ -6988,7 +6985,7 @@
 			"slash": 4
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
-			"slash": 13
+			"slash": 8
 		},
 		"tools/test/test-site-directory-redirect.cjs": {
 			"slash": 3

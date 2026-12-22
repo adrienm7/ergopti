@@ -10,6 +10,7 @@ sub-pages. The page map is siteNavigation.js.
 -->
 
 <script>
+	import LegacyShell from '#lib/components/LegacyShell.svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import SubNav from '#lib/components/SubNav.svelte';
@@ -26,5 +27,7 @@ sub-pages. The page map is siteNavigation.js.
 	);
 </script>
 
-<SubNav label="Pages de la Disposition Ergopti" {items} />
-{@render children()}
+<LegacyShell>
+	<SubNav label="Pages de la Disposition Ergopti" {items} />
+	{@render children()}
+</LegacyShell>
