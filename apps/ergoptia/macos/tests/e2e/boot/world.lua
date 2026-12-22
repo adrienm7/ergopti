@@ -128,12 +128,33 @@ local function install_timers(hs)
 	local clock_ns = epoch * 1000000000
 	local timers = {}
 	local sequence = 0
+	--- The first caller outside the timer plumbing, as "file:line".
+	local function timer_owner()
+		for level = 3, 12 do
+			local info = debug.getinfo(level, "Sl")
+			if info == nil then return nil end
+			if not info.short_src:find("timer_scheduler", 1, true) and not info.short_src:find("logger", 1, true)
+				and not info.short_src:find("world.lua", 1, true) and info.what ~= "C" then
+				return (info.source:gsub("^.*ergoptia/", "")) .. ":" .. info.currentline
+			end
+		end
+		return nil
+	end
 	local function new_timer(interval, fn, repeats)
 		sequence = sequence + 1
 		local timer = { interval = interval or 0, fn = fn, repeats = repeats, active = false, seq = sequence }
+		-- Only a started timer is listed: a session that types for hours arms
+		-- hundreds of thousands, and the run loop holds none that has fired.
+		local function list()
+			if not timer.listed then
+				timer.listed = true
+				timers[#timers + 1] = timer
+			end
+			timer.active = true
+		end
 		function timer:start(delay)
 			if delay ~= nil then self.interval = delay end
-			self.active = true
+			list()
 			self.due = clock_ns + math.floor((self.interval or 0) * 1e9)
 			return self
 		end
@@ -142,13 +163,13 @@ local function install_timers(hs)
 		timer.isRunning = timer.running
 		function timer:nextTrigger() return self.active and (self.due - clock_ns) / 1e9 or nil end
 		function timer:setNextTrigger(seconds)
-			self.active = true
+			list()
 			self.due = clock_ns + math.floor(seconds * 1e9)
 			return self
 		end
 		function timer:setDelay(delay) self.interval = delay; return self end
 		function timer:fire() if self.fn then self.fn(self) end return self end
-		timers[#timers + 1] = timer
+		if M.trace_timer_owners then timer.origin = timer_owner() end
 		return timer
 	end
 	hs.timer.new = function(interval, fn) return new_timer(interval, fn, true) end
@@ -169,6 +190,17 @@ local function install_timers(hs)
 		local fired = 0
 		while fired < max_fires do
 			local best = nil
+			local kept = 0
+			for index = 1, #timers do
+				local timer = timers[index]
+				timers[index] = nil
+				if timer.active then
+					kept = kept + 1
+					timers[kept] = timer
+				else
+					timer.listed = false
+				end
+			end
 			for _, timer in ipairs(timers) do
 				if timer.active and timer.due <= stop_at and (best == nil or timer.due < best.due
 					or (timer.due == best.due and timer.seq < best.seq)) then
@@ -183,8 +215,11 @@ local function install_timers(hs)
 				best.active = false
 			end
 			fired = fired + 1
+			local started = M.on_timer and os.clock()
 			local ok, err = xpcall(function() best.fn(best) end, debug.traceback)
 			if not ok then record("TIMER_RAISED", err) end
+			-- A benchmark's observer of the run loop (tests/bench/probes/idle.lua).
+			if M.on_timer then M.on_timer(best, os.clock() - started) end
 			if after_each then after_each() end
 		end
 		if clock_ns < stop_at then clock_ns = stop_at end
