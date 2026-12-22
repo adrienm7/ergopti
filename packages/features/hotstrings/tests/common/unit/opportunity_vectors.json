@@ -1,6 +1,7 @@
 {
-	"description": "The hotstring a user could have typed for a text they typed by hand (packages/features/hotstrings/src/common/matcher/opportunity.lua and windows/hotstrings/engine/matcher/opportunity.ahk). `hand_typed` counts the buffer's last code points typed one by one; `erase` counts code points, the white space included; `expected` null means nothing is offered.",
+	"description": "The hotstring a user could have typed for a text they typed by hand (opportunity.lua, and opportunity.ahk on Windows). `hand_typed` counts the buffer's last code points typed one by one; `erase` counts code points, the white space included; `expected` null means nothing is offered.",
 	"min_saved_chars": 2,
+	"max_closing_marks": 4,
 	"entries": [
 		{
 			"trigger": "ct★",

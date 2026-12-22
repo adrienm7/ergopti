@@ -19,13 +19,13 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local KeymapWorld = require("tests.support.keymap_world")
 -- The preview renders one throttle window after a keystroke: drained with the
 -- zero-delay work, while a row's own TTL timer stays armed.
 local PREVIEW_RENDER_SEC = require("core.timing.engine.timings").sec("tooltip", "preview_render_throttle_ms")
 
 local STAR = utf8.char(0x2605)
 local CHECK_MARK = utf8.char(0x2713)
-local KEYCODE_LETTER = 0
 
 
 
@@ -100,59 +100,6 @@ local function install_collaborators(effects)
 	package.loaded["core.ui.adapters.tooltip_renderer"] = { hide = function() return true end }
 end
 
---- Finds the real key-down tap installed by modules.keymap.
---- @param hs_stub table Hammerspoon stub.
---- @return table|nil
-local function find_keydown_tap(hs_stub)
-	for _, tap in ipairs(hs_stub.eventtap.__taps) do
-		if #tap.types == 1 and tap.types[1] == hs_stub.eventtap.event.types.keyDown then return tap end
-	end
-	return nil
-end
-
---- Builds one physical character event.
---- @param character string Event text.
---- @return table
-local function physical_key(character)
-	return {
-		getProperty = function() return 0 end,
-		getFlags = function() return { cmd = false, ctrl = false, alt = false, shift = false } end,
-		getKeyCode = function() return KEYCODE_LETTER end,
-		getCharacters = function() return character end,
-	}
-end
-
---- Holds the unrelated AX boundary in its already-classified normal state.
---- @return function restore
-local function force_normal_window()
-	local Utils = package.loaded["hotstrings.engine.expander.utils"]
-	helpers.assert_not_nil(Utils, "the real keymap must load its window-classification module")
-	local original_ignored = Utils.is_ignored_window
-	local original_secure = Utils.is_secure_field
-	Utils.is_ignored_window = function() return false, 0 end
-	Utils.is_secure_field = function() return false, 0 end
-	return function()
-		Utils.is_ignored_window = original_ignored
-		Utils.is_secure_field = original_secure
-	end
-end
-
---- Drains only zero-delay work; production deliberately keeps a future TTL timer.
---- @param hs_stub table Hammerspoon stub.
-local function drain_immediate_timers(hs_stub)
-	for _ = 1, 32 do
-		local snapshot = {}
-		for _, timer in ipairs(hs_stub.timer.__timers) do
-			if timer.running and (timer.delay == 0 or timer.delay == PREVIEW_RENDER_SEC) then snapshot[#snapshot + 1] = timer end
-		end
-		if #snapshot == 0 then return end
-		for _, timer in ipairs(snapshot) do
-			if timer.running then timer:fire() end
-		end
-	end
-	error("immediate timer queue did not settle", 0)
-end
-
 
 
 
@@ -169,7 +116,7 @@ helpers.describe("the bubble never proposes a key doubling (no-repeat-preview)",
 		install_collaborators(effects)
 		local Keymap = helpers.load_with_stubs("hotstrings.engine.expander")
 		local hs_stub = _G.hs
-		local restore_normal_window = force_normal_window()
+		local restore_normal_window = KeymapWorld.hold_field(false)
 		local now = 100
 		hs_stub.timer.secondsSinceEpoch = function() return now end
 
@@ -186,12 +133,12 @@ helpers.describe("the bubble never proposes a key doubling (no-repeat-preview)",
 		Keymap.set_preview_autocorrect_enabled(true)
 		Keymap.set_repeat_feature_enabled(true)
 
-		local tap = find_keydown_tap(hs_stub)
+		local tap = KeymapWorld.keydown_tap(hs_stub)
 		helpers.assert_not_nil(tap, "the real keymap must install one key-down eventtap")
 		local function press(character)
 			now = now + 0.01
-			local consumed = tap.fn(physical_key(character))
-			drain_immediate_timers(hs_stub)
+			local consumed = tap.fn(KeymapWorld.key_event(character))
+			KeymapWorld.drain(hs_stub, PREVIEW_RENDER_SEC)
 			return consumed
 		end
 

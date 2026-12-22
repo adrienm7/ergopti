@@ -29,7 +29,8 @@ _CHO_Entries() {
 }
 
 _CHO_Index(Rows) {
-	Job := HotstringOpportunity_NewBuild(_CHO_Entries(), _CHO_Corpus()["min_saved_chars"])
+	Job := HotstringOpportunity_NewBuild(_CHO_Entries(), _CHO_Corpus()["min_saved_chars"],
+		_CHO_Corpus()["max_closing_marks"])
 	while !HotstringOpportunity_BuildStep(Job, Rows)
 		continue
 	return Job.Index

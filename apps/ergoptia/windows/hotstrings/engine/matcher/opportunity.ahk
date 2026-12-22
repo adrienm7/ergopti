@@ -24,11 +24,6 @@
 
 #Requires AutoHotkey v2.0
 
-; How many closing marks, with the space French puts before « ! », may stand
-; between a word and the white space that ends it.
-global HOTSTRING_OPPORTUNITY_MAX_CLOSING := 4
-
-
 
 
 
@@ -43,10 +38,12 @@ global HOTSTRING_OPPORTUNITY_MAX_CLOSING := 4
 ;   "conform"), OneChar, Priority, Seq, IsPrivate, Opaque, Spec }. Opaque is a
 ;   template, an action or an output that is not plain text.
 ; @param MinSaved {Integer} Characters a trigger must save.
+; @param MaxClosing {Integer} Closing marks, with the space French puts before
+;   « ! », allowed between a word and the white space that ends it.
 ; @returns {Object} The job for HotstringOpportunity_BuildStep; its Index once done.
-HotstringOpportunity_NewBuild(Entries, MinSaved) {
+HotstringOpportunity_NewBuild(Entries, MinSaved, MaxClosing) {
 	return { Entries: Entries, MinSaved: MinSaved, Phase: 1, Next: 1, Holders: Map(),
-		Index: { ByOutput: Map(), Longest: 0, Size: 0 } }
+		Index: { ByOutput: Map(), Longest: 0, Size: 0, MaxClosing: MaxClosing } }
 }
 
 ; Advances a build by at most Rows entries.
@@ -216,10 +213,9 @@ _HotstringOpportunity_Producer(Index, Text, IsBlocked) {
 ; @returns {Object|Integer} { Trigger, Typed, Tail (the closing marks and the
 ;   white space), Erase (characters of both), Erasable, Entry }, or 0.
 HotstringOpportunity_Find(Index, Buffer, HandTyped, StartIsBoundary, IsBlocked := 0) {
-	global HOTSTRING_OPPORTUNITY_MAX_CLOSING
 	if (Index.Size == 0 || HandTyped < 2)
 		return 0
-	Wanted := Min(HandTyped, Index.Longest + HOTSTRING_OPPORTUNITY_MAX_CLOSING + 1) + 1
+	Wanted := Min(HandTyped, Index.Longest + Index.MaxClosing + 1) + 1
 	Chars := _HotstringOpportunity_Tail(Buffer, Wanted)
 	Last := Chars.Length
 	if (Last == 0 || !HotstringOpportunity_IsWordEnd(Chars[Last]))
@@ -246,7 +242,7 @@ HotstringOpportunity_Find(Index, Buffer, HandTyped, StartIsBoundary, IsBlocked :
 		if IsObject(Found)
 			return Found
 		Mark := Chars[Stop]
-		if (Closing == HOTSTRING_OPPORTUNITY_MAX_CLOSING || !(_HotstringOpportunity_IsClosingMark(Mark)
+		if (Closing == Index.MaxClosing || !(_HotstringOpportunity_IsClosingMark(Mark)
 				|| (Closing > 0 && HotstringOpportunity_IsWordEnd(Mark))))
 			return 0
 		Tail := Mark . Tail

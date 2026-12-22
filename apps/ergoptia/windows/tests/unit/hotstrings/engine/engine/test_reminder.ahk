@@ -253,7 +253,7 @@ TestReminder_ModeIsValidated() {
 		AssertTrue(HSE_ValidReminderMode(Mode), Mode)
 	for Value in ["Strict", "", true, 1]
 		AssertFalse(HSE_ValidReminderMode(Value))
-	; The loader (feature_state.ahk) is not part of this harness. Until it has run,
+	; The loader is proven by test_feature_state_boot.ahk. Until it has run,
 	; the engine reads the manifest default.
 	Saved := HSE_ReminderMode
 	try {

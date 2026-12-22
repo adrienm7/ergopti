@@ -35,8 +35,6 @@
 
 ; Registry entries read per timer turn of the index build: a few milliseconds.
 global HOTSTRING_REMINDER_SLICE_ROWS := 200
-; A long text is cut in the banner: its beginning is enough to recognise it.
-global HOTSTRING_REMINDER_NOTICE_MAX_UNITS := 40
 
 ; The one state of this module (HotstringReminder_Reset).
 global _HotstringReminder := _HotstringReminder_NewState()
@@ -120,7 +118,8 @@ _HotstringReminder_BuildStep(State, Job) {
 	try {
 		if !IsObject(Job.Build)
 			Job.Build := HotstringOpportunity_NewBuild(_HotstringReminder_Entries(),
-				TimingsGet("hotstrings", "reminder_min_saved_chars"))
+				TimingsGet("hotstrings", "reminder_min_saved_chars"),
+				TimingsGet("hotstrings", "reminder_max_closing_marks"))
 		if !HotstringOpportunity_BuildStep(Job.Build, HOTSTRING_REMINDER_SLICE_ROWS) {
 			State.ScheduleFn.Call(_HotstringReminder_BuildStep.Bind(State, Job))
 			return
@@ -226,7 +225,7 @@ _HotstringReminder_Ready(Char) {
 ; @param HandUnits {Integer} Its trailing UTF-16 units typed by hand.
 ; @returns {Boolean} True when the text was erased.
 _HotstringReminder_Judge(Buffer, HandUnits) {
-	global _HotstringReminder, HSE_StartIsWordBoundary, HOTSTRING_REMINDER_NOTICE_MAX_UNITS
+	global _HotstringReminder, HSE_StartIsWordBoundary
 	State := _HotstringReminder
 	if (HandUnits < 2)
 		return false
@@ -249,8 +248,9 @@ _HotstringReminder_Judge(Buffer, HandUnits) {
 		State.Silent[Trigger] := A_TickCount
 	LoggerDebug("HotstringReminder", "Missed hotstring: {1}, {2} character(s) typed.",
 		Erased ? "erased" : "reminded", Found.Erase)
-	Typed := StrLen(Found.Typed) > HOTSTRING_REMINDER_NOTICE_MAX_UNITS
-		? TextHeadWithinUnits(Found.Typed, HOTSTRING_REMINDER_NOTICE_MAX_UNITS) . Chr(0x2026) : Found.Typed
+	MaxChars := TimingsGet("hotstrings", "reminder_notice_max_chars")
+	Typed := StrLen(Found.Typed) > MaxChars
+		? TextHeadWithinUnits(Found.Typed, MaxChars) . Chr(0x2026) : Found.Typed
 	Text := Format(t(Erased ? "hotstring_reminder.notice_erased" : "hotstring_reminder.notice"), Typed, Found.Trigger)
 	; Off the key callback: the banner builds a window.
 	State.ScheduleFn.Call(() => State.NoticeFn.Call(Text))

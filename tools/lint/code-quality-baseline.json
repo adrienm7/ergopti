@@ -1,12 +1,12 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4228,
-		"total": 18766,
+		"files": 4226,
+		"total": 18755,
 		"complex_function": 3197,
-		"long_function": 5079,
+		"long_function": 5077,
 		"dead_export": 931,
-		"duplicate_block": 3464,
+		"duplicate_block": 3455,
 		"long_file": 5842,
 		"import_cycle": 253
 	},
@@ -1390,7 +1390,7 @@
 		},
 		"apps/ergoptia/_shared/ui/metrics_typing/data.js": {
 			"complex_function": 11,
-			"duplicate_block": 4,
+			"duplicate_block": 2,
 			"long_file": 35,
 			"long_function": 16
 		},
@@ -4104,10 +4104,6 @@
 		"apps/ergoptia/linux/tests/unit/diagnostics/ui/test_window_title.lua": {
 			"long_function": 3
 		},
-		"apps/ergoptia/linux/tests/unit/dictionary/test_dictionary_daemon.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
-		},
 		"apps/ergoptia/linux/tests/unit/gestures/adapters/actions/test_workspace_switcher.lua": {
 			"duplicate_block": 1,
 			"long_function": 2
@@ -4360,7 +4356,6 @@
 			"duplicate_block": 2
 		},
 		"apps/ergoptia/linux/tests/unit/hotstrings/engine/injector/test_backspace_restore.lua": {
-			"duplicate_block": 1,
 			"long_function": 3
 		},
 		"apps/ergoptia/linux/tests/unit/hotstrings/engine/injector/test_destination.lua": {
@@ -4395,14 +4390,11 @@
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/linux/tests/unit/hotstrings/engine/injector/test_repeat_main_commit.lua": {
-			"duplicate_block": 1
-		},
 		"apps/ergoptia/linux/tests/unit/hotstrings/engine/injector/test_terminator_contract.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/linux/tests/unit/hotstrings/engine/injector/test_undo_owner.lua": {
-			"duplicate_block": 3,
+			"duplicate_block": 2,
 			"long_function": 2
 		},
 		"apps/ergoptia/linux/tests/unit/hotstrings/engine/injector/test_untypable_text.lua": {
@@ -9270,8 +9262,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/dictionary/test_dictionary_keymap.lua": {
-			"duplicate_block": 2,
-			"long_function": 2
+			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/gestures/adapters/test_native_app_switcher.lua": {
 			"long_function": 1
@@ -9705,7 +9696,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/engine/expander/preview/test_cross_kind_winner.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_function": 3
 		},
 		"apps/ergoptia/macos/tests/unit/hotstrings/engine/expander/preview/test_masks_secrets.lua": {
