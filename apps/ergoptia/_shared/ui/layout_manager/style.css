@@ -24,8 +24,8 @@ body {
 }
 
 body {
-	background: var(--theme-page-background);
-	color: var(--theme-grey-333);
+	background: var(--scale-page);
+	color: var(--scale-text);
 	display: flex;
 	flex-direction: column;
 	font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
@@ -35,7 +35,7 @@ body {
 }
 
 h1 {
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	flex-shrink: 0;
 	font-size: 1rem;
 	font-weight: 600;
@@ -45,7 +45,7 @@ h1 {
 /* Muted lines take the system's secondary label grey: 4.7:1 on the page and
    5.1:1 on a card, where #888 and #777 held 3.5:1 and 4.5:1 at best. */
 .subtitle {
-	color: var(--theme-hue-48484c);
+	color: var(--scale-muted);
 	flex-shrink: 0;
 	font-size: 0.6875rem;
 	margin: 0 0 0.625rem;
@@ -66,7 +66,7 @@ h1 {
 }
 
 .catalogue-status {
-	color: var(--theme-hue-48484c);
+	color: var(--scale-muted);
 	flex-grow: 1;
 	font-size: 0.6875rem;
 	margin: 0;
@@ -74,13 +74,13 @@ h1 {
 
 .catalogue-status.is-error,
 .result.is-error {
-	color: var(--theme-hue-8a1a14);
+	color: var(--scale-red-ink);
 }
 
 .result {
-	background: var(--theme-hue-eef6ee);
+	background: rgba(var(--scale-green-series-rgb), 0.1);
 	border-radius: 0.375rem;
-	color: var(--theme-hue-154218);
+	color: var(--scale-green-ink);
 	flex-shrink: 0;
 	font-size: 0.75rem;
 	margin: 0 0 0.5rem;
@@ -88,7 +88,7 @@ h1 {
 }
 
 .result.is-error {
-	background: var(--theme-hue-fbeceb);
+	background: rgba(var(--scale-red-series-rgb), 0.1);
 }
 
 /* ============================= */
@@ -110,8 +110,8 @@ h1 {
 }
 
 .layout {
-	background: var(--theme-white);
-	border: 0.0625rem solid var(--theme-grey-e0e0e0);
+	background: var(--scale-card);
+	border: 0.0625rem solid var(--scale-card-edge);
 	border-radius: 0.5rem;
 	flex-shrink: 0;
 	padding: 0.5625rem 0.75rem;
@@ -126,7 +126,7 @@ h1 {
 
 /* An h2 for the outline, sized as the card's title. */
 .layout-name {
-	color: var(--theme-label);
+	color: var(--scale-strong);
 	font-size: 0.8125rem;
 	font-weight: 600;
 	margin: 0;
@@ -141,9 +141,9 @@ h1 {
 }
 
 .badge {
-	background: var(--theme-hue-ececf0);
+	background: var(--scale-head-hover);
 	border-radius: 0.625rem;
-	color: var(--theme-hue-48484c);
+	color: var(--scale-muted);
 	font-size: 0.625rem;
 	padding: 0.125rem 0.5rem;
 }
@@ -151,22 +151,22 @@ h1 {
 .badge-installed,
 .badge-builtin,
 .badge-provided {
-	background: var(--theme-hue-e3f1e4);
-	color: var(--theme-hue-154218);
+	background: rgba(var(--scale-green-series-rgb), 0.1);
+	color: var(--scale-green-ink);
 }
 
 .badge-update {
-	background: var(--theme-hue-fff1d6);
-	color: var(--theme-hue-5c3800);
+	background: rgba(var(--scale-amber-series-rgb), 0.1);
+	color: var(--scale-amber-ink);
 }
 
 .badge-active {
-	background: var(--theme-hue-dceaff);
-	color: var(--theme-hue-0a3a6e);
+	background: var(--scale-accent-soft);
+	color: var(--scale-accent);
 }
 
 .layout-meta {
-	color: var(--theme-hue-48484c);
+	color: var(--scale-muted);
 	display: flex;
 	flex-wrap: wrap;
 	font-size: 0.6875rem;
@@ -198,7 +198,7 @@ h1 {
 
 /* The secondary greys hold 7:1 on a card and on the page (WCAG 1.4.6). */
 .busy {
-	color: var(--theme-hue-48484c);
+	color: var(--scale-muted);
 	flex-grow: 1;
 	font-size: 0.6875rem;
 	font-style: italic;
@@ -207,14 +207,14 @@ h1 {
 
 /* Why a greyed action cannot run on this system, beside its button. */
 .action-reason {
-	color: var(--theme-hue-48484c);
+	color: var(--scale-muted);
 	flex-basis: 100%;
 	font-size: 0.6875rem;
 	margin: 0;
 }
 
 .empty {
-	color: var(--theme-grey-888);
+	color: var(--scale-muted);
 	font-size: 0.75rem;
 	text-align: center;
 }
@@ -225,12 +225,11 @@ h1 {
 /* ============================== */
 /* ============================== */
 
-/* White on the accent fill holds 4.5:1; on the system blue it held 4.0:1. */
 button {
-	background: var(--theme-accent-fill);
+	background: var(--scale-accent-fill);
 	border: none;
 	border-radius: 0.375rem;
-	color: var(--theme-white);
+	color: var(--scale-on-accent-fill);
 	cursor: pointer;
 	font-size: 0.75rem;
 	padding: 0.3125rem 0.75rem;
@@ -243,20 +242,19 @@ button:disabled {
 
 button.secondary,
 button.link {
-	background: var(--theme-gray5);
-	color: var(--theme-label);
+	background: var(--scale-head-hover);
+	color: var(--scale-strong);
 }
 
-/* The light accent, 5.9:1 on a card; the system blue held 4.0:1. */
 button.link {
 	background: transparent;
-	color: var(--theme-hue-004a99);
+	color: var(--scale-accent);
 	padding: 0.3125rem 0.375rem;
 }
 
 button.danger {
-	background: var(--theme-gray5);
-	color: var(--theme-hue-8a1a14);
+	background: var(--scale-head-hover);
+	color: var(--scale-red-ink);
 }
 
 .btns {
@@ -266,55 +264,4 @@ button.danger {
 	gap: 0.375rem;
 	justify-content: flex-end;
 	margin-top: 0.625rem;
-}
-
-/* =============================== */
-/* =============================== */
-/* ======= 5/ Dark Mode ========== */
-/* =============================== */
-/* =============================== */
-
-@media (prefers-color-scheme: dark) {
-	body {
-		background: var(--theme-grey-1e1e1e);
-		color: var(--theme-grey-ddd);
-	}
-
-	h1,
-	.layout-name {
-		color: var(--theme-page-background);
-	}
-
-	.layout {
-		background: var(--theme-grey-2a2a2c);
-		border-color: var(--theme-gray4-dark);
-	}
-
-	.catalogue-status {
-		color: var(--theme-grey-ccc);
-	}
-
-	button.secondary,
-	button.danger {
-		background: var(--theme-gray4-dark);
-		color: var(--theme-page-background);
-	}
-
-	button.danger {
-		color: var(--theme-hue-ffc4bf);
-	}
-
-	/* On the dark card the meta grey, the pale blue and the pale red all hold
-	   7:1 (WCAG 1.4.6). */
-	.subtitle,
-	.layout-meta,
-	.busy,
-	.action-reason,
-	.empty {
-		color: var(--theme-grey-ccc);
-	}
-
-	button.link {
-		color: var(--theme-hue-a8d8ff);
-	}
 }
