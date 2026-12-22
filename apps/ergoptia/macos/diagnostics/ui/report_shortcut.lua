@@ -44,13 +44,13 @@ function M.start(report, ports)
 	assert(_watcher == nil, "the bug report shortcut cannot start twice")
 	ports = ports or {}
 	local Front = require("hotstrings.adapters.front_application")
-	local own = ports.own_bundle or (hs.processInfo and hs.processInfo.bundleID)
+	local own = ports.own_bundle or Front.own_bundle_id()
 	if type(own) ~= "string" or own == "" then
 		Logger.error(LOG, "The application's own bundle identifier is unreadable; %s stays off.", CHORD)
 		return false
 	end
 	local press = require("diagnostics.engine.report_shortcut").new({
-		now = ports.now or function() return hs.timer.absoluteTime() / 1e6 end,
+		now = ports.now or function() return require("core.events.timer_scheduler").now_ns() / 1e6 end,
 		repeat_ms = ports.repeat_ms or require("core.timing.engine.timings").ms("ui", "bug_report_shortcut_repeat_ms"),
 		report = report,
 	})
