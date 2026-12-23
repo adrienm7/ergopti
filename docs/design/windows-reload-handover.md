@@ -76,10 +76,19 @@ beside the previous driver. It owns nothing until one call, `ReloadTakeOver`:
    suspension. Then it waits for the previous process to end, keys served, before
    it opens the metrics, the tray and everything that has one owner.
 
-Under Wine, 63 reloads with a key every 15 ms: from the request to the served keys,
-55 ms in the median and 87 ms at most, where an ordinary reload takes 1.3 to 1.4 s.
-The benchmark's own figure is 0.3 s: Wine's taskbar takes the focus when a tray icon
-appears, and the pressed key reaches nobody meanwhile.
+Four hosted Windows machines, 2026-12-23, 20 reloads of each kind:
+
+| figure, median (worst)                      | ordinary          | prepared        |
+| ------------------------------------------- | ----------------- | --------------- |
+| a key every 120 ms: between two served keys | 0.91 s (1.74 s)   | 0.27 s (0.34 s) |
+| the same pace: presses that came out plain  | 102 in 20 reloads | 2 in 20 reloads |
+| the same pace: presses that never came out  | 3                 | 1               |
+| a key every 15 ms: between two served keys  | 1.31 s (4.94 s)   | 0.23 s (0.78 s) |
+| from the exit to the next driver's hooks    | 1.28 s, fast pace | 0.05 s          |
+
+At 120 ms between two presses, 0.12 s of the 0.27 is the pace itself. The rest is
+the first key, answered while the new driver opens its log and its tray. The one
+0.78 s had an exit of 0.42 s, not explained.
 
 ### Today's path is the same call, made earlier
 
