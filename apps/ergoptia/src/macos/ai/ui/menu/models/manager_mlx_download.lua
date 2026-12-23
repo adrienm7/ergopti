@@ -1223,7 +1223,7 @@ function M.install(ctx)
 			py:write("_model_cache = os.path.join(_hub_dir, " .. string.format("%q", safe_repo_bash) .. ")\n")
 			-- Snapshot existing blobs before the download starts so the watcher only counts NEW ones.
 			-- This prevents pre-cached or previously-downloaded blobs from inflating the counter.
-			-- huggingface_hub writes each file to blobs/<hash>.incomplete and renames it to
+			-- huggingface_hub writes each file to blobs/<hash>.<id>.incomplete and renames it to
 			-- blobs/<hash> once complete: only a name without that suffix is a finished file.
 			py:write("_blobs_dir = os.path.join(_model_cache, 'blobs')\n")
 			py:write("def _finished_blob(_fn):\n")
@@ -1344,6 +1344,9 @@ function M.install(ctx)
 			f:write("  echo 'Cache incomplet détecté, nettoyage...'\n")
 			f:write("  /bin/rm -rf \"$HUB_DIR/" .. safe_repo_bash .. "\"\n")
 			f:write("fi\n")
+			-- huggingface_hub 2 never takes up the partial file of a cancelled download again: it
+			-- is lost space, which the size watcher would count as progress.
+			f:write("[ ! -d \"$HUB_DIR/" .. safe_repo_bash .. "/blobs\" ] || /usr/bin/find \"$HUB_DIR/" .. safe_repo_bash .. "/blobs\" -type f -name '*.incomplete' -delete\n")
 			f:write("echo 'Démarrage du téléchargement de " .. clean_repo .. "...'\n")
 			-- nohup shields SIGHUP; Python's os.setpgrp() escapes NSTask process-group kill
 			f:write("/usr/bin/nohup \"$PYTHON_BIN\" -u " .. py_path .. " >> " .. _log_path .. " 2>&1 &\n")
