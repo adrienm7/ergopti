@@ -54,6 +54,9 @@ const TYPES_DIR = 'types';
 /** Where a TypeScript package is compiled to, inside the package. */
 const DIST_DIR = 'dist';
 
+/** An entry with declarations to write: a script, not a style, a data file or a folder. */
+const SCRIPT_ENTRY = /\.(js|mjs|ts)$/;
+
 /**
  * Runs a Node script and rejects with its output when it fails. Asynchronous,
  * so that the gate checks several packages at once.
@@ -170,10 +173,12 @@ function joinClassicScripts(stage, { scripts, global: name, data }) {
  * Compiles the stage: declarations for a JavaScript entry (beside a joined
  * one), JavaScript and declarations for a TypeScript one.
  * @param {string} stage The staged package.
- * @param {string} entry The entry to compile, relative to the package.
+ * @param {string[]} entries The entries to compile, relative to the package, the
+ *   main one first: it says how all of them are compiled.
  * @returns {Promise<void>}
  */
-async function compile(stage, entry) {
+async function compile(stage, entries) {
+	const [entry] = entries;
 	const typescript = entry.endsWith('.ts');
 	const joined = entry.startsWith(`${DIST_DIR}/`);
 	const root = typescript || joined ? path.posix.dirname(entry) : '.';
@@ -184,7 +189,7 @@ async function compile(stage, entry) {
 			: `--allowJs --emitDeclarationOnly --rootDir ${root} --outDir ${joined ? DIST_DIR : TYPES_DIR}`
 	];
 	const tsc = require.resolve('typescript/bin/tsc');
-	await runNode(tsc, [entry, '--ignoreConfig', ...options.join(' ').split(' ')], stage);
+	await runNode(tsc, [...entries, '--ignoreConfig', ...options.join(' ').split(' ')], stage);
 	if (!typescript) return;
 	// tsc leaves the components and their hand-written declarations behind.
 	for (const name of fs.readdirSync(path.join(stage, root)))
@@ -226,8 +231,8 @@ async function packPackage(
 	if (!pkg.publishConfig || !pkg.publishConfig.exports)
 		throw new Error(`${pkg.name}: not prepared, its package.json has no publishConfig.exports`);
 	const { classicScripts } = pkg.publishConfig;
-	const source = exportTargets(pkg.exports)[0];
-	if (!classicScripts && !source) throw new Error(`${pkg.name}: "exports" names no entry`);
+	const sources = exportTargets(pkg.exports).filter((target) => SCRIPT_ENTRY.test(target));
+	if (!classicScripts && !sources.length) throw new Error(`${pkg.name}: "exports" names no entry`);
 	const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-pack-'));
 	try {
 		fs.cpSync(dir, stage, {
@@ -235,10 +240,10 @@ async function packPackage(
 			filter: (source) => !LEFT_OUT.has(path.relative(dir, source))
 		});
 		fs.copyFileSync(license, path.join(stage, 'LICENSE'));
-		const entry = classicScripts
-			? joinClassicScripts(stage, classicScripts)
-			: source.replace(/^\.\//, '');
-		await compile(stage, entry);
+		const entries = classicScripts
+			? [joinClassicScripts(stage, classicScripts)]
+			: sources.map((source) => source.replace(/^\.\//, ''));
+		await compile(stage, entries);
 		const published = publishedManifest(pkg);
 		fs.writeFileSync(
 			path.join(stage, 'package.json'),
