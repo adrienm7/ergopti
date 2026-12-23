@@ -108,10 +108,16 @@ class ReloadPreparedFiles {
 	; @param Excluded {Array}
 	; @returns {Map} Path to size.
 	static List(Folder, Excluded) {
-		Found := Map()
+		Found := Map(), Skipped := []
+		; The loop below names every folder in its long form, whatever form Folder has
+		; (« RUNNER~1 »), so the folders to skip are read the same way.
+		for Name in Excluded {
+			Loop Files, RTrim(Name, "\/"), "D"
+				Skipped.Push(A_LoopFileFullPath . "\")
+		}
 		Loop Files, Folder . "\*", "FR" {
-			for Skipped in Excluded {
-				if InStr(A_LoopFileFullPath, RTrim(Skipped, "\") . "\") == 1
+			for Prefix in Skipped {
+				if InStr(A_LoopFileFullPath, Prefix) == 1
 					continue 2
 			}
 			Found[A_LoopFileFullPath] := A_LoopFileSize

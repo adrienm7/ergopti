@@ -40,6 +40,25 @@ _RPF_NothingChanged() {
 }
 Test("reload prepared files: the same bytes are no change (reload-handover-byte-proof)", _RPF_NothingChanged)
 
+; Windows gives a temporary folder its short form: every prepared reload of a hosted
+; machine once took the metrics for changed files.
+_RPF_AnExcludedFolderHasSeveralNames() {
+	_RPF_With(_RPF_CheckNames)
+}
+_RPF_CheckNames(Dir, *) {
+	Short := Dir
+	Loop Files, Dir, "D"
+		Short := A_LoopFileShortPath
+	for Folder in [Dir, Short, StrReplace(Dir, "\", "/")] {
+		for Excluded in [Dir . "\metrics", Short . "\metrics\", StrReplace(Dir, "\", "/") . "/METRICS/"] {
+			for Path in ReloadPreparedFiles.List(Folder, [Excluded, Dir . "\absent"])
+				Assert(!InStr(Path, "data.sql"), Excluded . " must be skipped below " . Folder)
+		}
+	}
+}
+Test("reload prepared files: an excluded folder is skipped under each of its names (reload-handover-short-path)",
+	_RPF_AnExcludedFolderHasSeveralNames)
+
 _RPF_EveryChangeIsSeen() {
 	for What, Alter in Map(
 		"\config.toml", (Dir) => _RPF_Rewrite(Dir . "\config.toml", "two"),
