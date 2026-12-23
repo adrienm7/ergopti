@@ -51,7 +51,7 @@ what the visitor writes. Without a script the field is not shown.
 	title={t('variables.own.title')}
 	lead={t('variables.own.lead')}
 >
-	<form
+	<section
 		class="template"
 		data-owner={asset(publicRoot(paths, 'lab.ui'))}
 		data-refusals={JSON.stringify(data.refusals)}
@@ -65,7 +65,7 @@ what the visitor writes. Without a script the field is not shown.
 		</label>
 		<p><strong>{t('variables.own.result')}</strong></p>
 		<output></output>
-	</form>
+	</section>
 </Section>
 
 <Section
