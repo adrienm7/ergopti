@@ -60,17 +60,32 @@ assert.deepEqual(familiesOf({ view: 'all', kind: 'remap' }), ['tap_hold']);
 for (const entry of reader.entries)
 	assert.ok(view.VIEWS.includes(view.viewOf(entry)), `${entry.family} has a view`);
 
-// Eight links are all drawn; one more, and only the chosen one is.
-const pairs = [...'ABCDEFGHI'].map((letter) =>
+assert.equal(reader.countOf('press'), 1, 'a key with a tap and a hold is one key');
+assert.equal(reader.countOf('combination'), 1, 'a combination of two keys is one combination');
+assert.equal(reader.countOf('remap'), 1, 'a setting switched off is not counted');
+
+// Three links are all drawn; one more, and only the ones pointed at are.
+const pairs = [...'ABCD'].map((letter) =>
 	row('pair', ['caps_lock', `Key${letter}`], { action: 'copy' })
 );
-const linksOf = (rows, chosen = {}) => {
-	const { links } = readerOf(rows);
-	return plain(links({ chosen: null, code: null, ...chosen })).map(({ number }) => number);
-};
-assert.deepEqual(linksOf(pairs.slice(0, 8)), [1, 2, 3, 4, 5, 6, 7, 8]);
+const linksOf = (rows, pointed = {}) =>
+	plain(readerOf(rows).links({ entry: null, key: null, ...pointed })).map(({ number }) => number);
+assert.deepEqual(linksOf(pairs.slice(0, 3)), [1, 2, 3]);
 assert.deepEqual(linksOf(pairs), []);
-assert.deepEqual(linksOf(pairs, { code: 'KeyI' }), [9], 'the number stays the one of the list');
+assert.deepEqual(linksOf(pairs, { key: 'KeyD' }), [4], 'the number stays the one of the list');
+assert.deepEqual(linksOf(pairs, { key: 'CapsLock' }), [1, 2, 3, 4]);
+assert.deepEqual(linksOf(pairs.slice(0, 3), { key: 'KeyZ' }), [], 'a key in no combination');
+const worn = readerOf(pairs).numbersByKey();
+assert.deepEqual(plain(worn.get('CapsLock')), [1, 2, 3, 4], 'a key wears all its numbers');
+assert.deepEqual(plain(worn.get('KeyB')), [2]);
+
+const mixed = readerOf([pairs[0], row('chord', ['KeyS', 'KeyN'], { action: 'copy' }), pairs[1]]);
+assert.deepEqual(
+	plain([...mixed.numbers().values()]),
+	[1, 2, 3],
+	'the numbers follow the list, grouped by family'
+);
+assert.deepEqual(plain(mixed.numbersByKey().get('KeyS')), [3]);
 
 // A label takes the middle of its key: half its width, a third of its height.
 const LABEL = { width: 0.25, height: 0.15 };
@@ -91,7 +106,7 @@ for (const form of ['iso', 'ansi', 'apple_iso', 'jis', 'abnt']) {
 		for (const to of keys) {
 			if (from === to) continue;
 			for (const index of [0, 1, 2]) {
-				const { points } = routes.route(geometry, [from.id, to.id], index);
+				const points = routes.route(geometry, [from.id, to.id], index);
 				routed += 1;
 				points.slice(1).forEach((point, at) => {
 					const under = keys.find((key) => covers(key, points[at], point));

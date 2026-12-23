@@ -49,6 +49,21 @@ local function set(value)
 	return type(value) == "string" and value ~= "" and value ~= NONE
 end
 
+--- The layout in use: what the emulation types, and on the keys it leaves alone
+--- (a row switched off) what the system's layout does, so no key looks empty.
+--- @param system string|nil The name of the system's layout.
+--- @param base table What it types unshifted: W3C code -> text, or { dead = its accent }.
+--- @param emulated string|nil The emulated layout's id.
+--- @param levels table|nil keylayout_emulation M.levels' shape; nil without emulation.
+--- @return string name
+--- @return table levels
+function M.over_system(system, base, emulated, levels)
+	if levels == nil then return system or "", { base = base } end
+	for code, cell in pairs(levels.base or {}) do base[code] = cell end
+	levels.base = base
+	return emulated, levels
+end
+
 --- Starts a snapshot.
 --- @param opts table { os, paused, layout = the layout's name, levels = keylayout_emulation
 ---   M.levels' shape, label = function(action) -> its label, hold_label = function(modifiers)

@@ -146,6 +146,22 @@ function M.register(helpers, shared)
 			end
 		end)
 
+		helpers.it("(keyboard-map-levels) every character key of the layout is given on its first level", function()
+			local live = session("ergopti")
+			local levels = Emulation.levels(live)
+			local missing = {}
+			for code in ("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote "
+				.. "IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal"):gmatch("%S+") do
+				local cell = levels.base[code]
+				if cell == nil then missing[#missing + 1] = code end
+				helpers.assert_eq(type(cell) == "table" and cell.dead or cell, Emulation.legend(live, code), code)
+			end
+			helpers.assert_eq(table.concat(missing, " "), "", "a key the layout has must not look empty")
+			helpers.assert_eq(levels.base.Digit1 ~= nil and levels.shift.Digit1 ~= nil and levels.altgr.KeyQ ~= nil, true)
+			helpers.assert_nil(Emulation.levels(session("ergopti", { emulate_top_row = false })).base.KeyQ,
+				"a row switched off is the system layout's")
+		end)
+
 		helpers.it("(leh-001-emulated-legends) a legend is what the key types unshifted from rest", function()
 			local checked = 0
 			for _, case in ipairs({

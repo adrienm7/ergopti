@@ -29,8 +29,10 @@ const KeyboardMapView = (function () {
 		combinations: COMBINATIONS,
 		shortcuts: ['shortcut', 'script', 'gesture']
 	});
-	// More links than this at once hide one another: only the chosen one is drawn.
-	const MOST_LINKS = 8;
+	// More links than this at once cross one another: only the ones pointed at are drawn.
+	const MOST_LINKS = 3;
+	// A key pressed two ways, or replaced, is one key; the other kinds count their settings.
+	const COUNTED_BY_KEY = Object.freeze(['remap', 'press', 'repeat']);
 
 	const entriesOf = (on, code) => on.byCode.get(code) || [];
 
@@ -90,14 +92,38 @@ const KeyboardMapView = (function () {
 	/** The number of each combination, the same on its link and in the list. */
 	const numbers = (on) => new Map(on.combinations.map((entry, index) => [entry.id, index + 1]));
 
-	/** The combinations drawn as links: all, or the chosen ones when there are too many. */
-	function links(on, { chosen, code }) {
-		const picked = (entry) => entry.id === chosen || (code !== null && entry.codes.includes(code));
+	/** The combinations of two known keys, each with its number. */
+	function linkable(on) {
 		const number = numbers(on);
-		const all = on.combinations
+		return on.combinations
 			.filter((entry) => entry.codes.length === 2 && !entry.codes.includes(null))
-			.map((entry) => ({ entry, number: number.get(entry.id), picked: picked(entry) }));
-		return all.length > MOST_LINKS ? all.filter((link) => link.picked) : all;
+			.map((entry) => ({ entry, number: number.get(entry.id) }));
+	}
+
+	/** The combinations drawn as links: the ones pointed at, else all while they are few. */
+	function links(on, { entry: chosen, key }) {
+		const all = linkable(on);
+		const pointed = all.filter(
+			({ entry }) => entry.id === chosen || (key !== null && entry.codes.includes(key))
+		);
+		if (chosen !== null || key !== null) return pointed;
+		return all.length > MOST_LINKS ? [] : all;
+	}
+
+	/** The numbers each key wears: those of its combinations. */
+	function numbersByKey(on) {
+		const found = new Map();
+		for (const { entry, number } of linkable(on))
+			for (const code of entry.codes) found.set(code, [...(found.get(code) || []), number]);
+		return found;
+	}
+
+	/** How many keys, or settings, are of a kind: what its name counts. */
+	function countOf(on, kind) {
+		const mine = on.entries.filter((entry) => entry.on && kindOf(on, entry) === kind);
+		return COUNTED_BY_KEY.includes(kind)
+			? new Set(mine.map((entry) => entry.codes[0])).size
+			: mine.length;
 	}
 
 	const READS = {
@@ -108,6 +134,8 @@ const KeyboardMapView = (function () {
 		modifierSets,
 		listed,
 		numbers,
+		numbersByKey,
+		countOf,
 		links
 	};
 
@@ -122,7 +150,10 @@ const KeyboardMapView = (function () {
 		for (const entry of entries)
 			for (const code of new Set(entry.codes))
 				if (code) byCode.set(code, [...(byCode.get(code) || []), entry]);
-		const combinations = entries.filter((entry) => COMBINATIONS.includes(entry.family));
+		// In the order the list groups them, so that its numbers follow one another.
+		const combinations = COMBINATIONS.flatMap((family) =>
+			entries.filter((entry) => entry.family === family)
+		);
 		/** The layers the entries fill, in their order. */
 		const layers = [...new Set(entries.filter((e) => e.layer).map((e) => e.layer))];
 		const on = { entries, byCode, combinations };

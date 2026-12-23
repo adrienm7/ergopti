@@ -1089,7 +1089,7 @@
 		},
 		"layer_short.backspace": {
 			"reason": "keyboard-key-name",
-			"locales": ["cs", "it", "ja", "nl", "pl", "pt", "ru", "uk"]
+			"locales": ["cs", "he", "it", "ja", "nl", "pl", "ru", "uk"]
 		},
 		"layer_short.delete": {
 			"reason": "keyboard-key-name",
@@ -2518,7 +2518,7 @@
 		},
 		"sg_actions.backspace": {
 			"reason": "keyboard-key-name",
-			"locales": ["cs", "it", "ja", "ko", "nl", "pl", "pt", "ru", "uk"]
+			"locales": ["cs", "he", "it", "ja", "ko", "nl", "pl", "ru", "uk"]
 		},
 		"sg_actions.caps_lock": {
 			"reason": "keyboard-key-name",
@@ -5043,6 +5043,10 @@
 		"ui_typing.page_filters": {
 			"reason": "loanword-or-cognate",
 			"locales": ["nl"]
+		},
+		"keyboard_map.nav_short": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "fr"]
 		}
 	}
 }

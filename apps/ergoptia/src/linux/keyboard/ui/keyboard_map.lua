@@ -46,8 +46,6 @@ local window = SessionWindow.new({ app_id = KeyboardMap.APP_ID, name = "keyboard
 --- @return table levels keylayout_emulation M.levels' shape.
 local function layout()
 	local Emulation = require("layouts.engine.registry.emulation")
-	local levels = Emulation.levels()
-	if levels ~= nil then return Emulation.status().id, levels end
 	local Keymap = require("layouts.adapters.keyboard_layout")
 	local KeyboardShortcuts = require("shortcuts.engine.keyboard_shortcuts")
 	local base = {}
@@ -55,7 +53,7 @@ local function layout()
 		local symbol, code = Keymap.base_symbol(evdev), KeyboardShortcuts.physical_code(evdev)
 		if symbol ~= nil and code ~= nil then base[code] = symbol.dead and { dead = symbol.text } or symbol.text end
 	end
-	return Keymap.layout_name() or "", { base = base }
+	return KeyboardMap.over_system(Keymap.layout_name(), base, Emulation.status().id, Emulation.levels())
 end
 
 

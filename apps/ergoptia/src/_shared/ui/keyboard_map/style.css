@@ -67,8 +67,18 @@ h1 {
 	margin: 0;
 }
 
-select,
-.search {
+.form {
+	align-items: center;
+	display: flex;
+	gap: 0.75rem;
+	margin: 0;
+}
+
+.drawing [hidden] {
+	display: none;
+}
+
+select {
 	background: var(--scale-raised);
 	border: 0.0625rem solid var(--scale-border);
 	border-radius: 0.5rem;
@@ -375,22 +385,16 @@ svg.km-mark {
 }
 
 .km-links .km-head {
-	fill: var(--km-combination);
-}
-
-.km-links circle {
 	fill: var(--scale-text);
-	stroke: var(--scale-card);
-	stroke-width: 2;
 }
 
-.km-links text {
+.km-numbers circle {
+	fill: var(--scale-text);
+}
+
+.km-numbers text {
 	fill: var(--scale-card);
 	font-weight: 700;
-}
-
-.km-faint {
-	opacity: 0.25;
 }
 
 /* ---------- The list ---------- */
@@ -406,20 +410,6 @@ svg.km-mark {
 h2 {
 	font-size: 1.25rem;
 	margin: 0 0 0.5rem;
-}
-
-.find label {
-	display: block;
-	font-weight: 600;
-}
-
-.search {
-	width: 100%;
-}
-
-.search::placeholder {
-	color: var(--scale-muted);
-	opacity: 1;
 }
 
 .entries {

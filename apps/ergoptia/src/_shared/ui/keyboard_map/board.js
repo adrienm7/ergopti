@@ -36,6 +36,7 @@ const KeyboardMapBoard = (function () {
 		super: 'win'
 	});
 
+	const NO_BREAK_SPACE = '\u00A0';
 	// The codes of the keys that type a character, which only the layout names.
 	const CHARACTER_KEY =
 		/^(?:Key[A-Z]|Digit\d|Intl\w+|Bracket\w+|Backquote|Backslash|Minus|Equal|Semicolon|Quote|Comma|Period|Slash)$/;
@@ -93,10 +94,12 @@ const KeyboardMapBoard = (function () {
 		return action ? VIEW_KINDS[shown.state.view] || kinds[0] : null;
 	}
 
-	/** What a key's own keycap shows; nothing where the driver could not read it. */
+	/** What a key's own keycap shows: bare, never absent, where the driver could not read it. */
 	function labelOf(shown, code) {
 		const text = shown.say.shortName(code);
-		return text === code && CHARACTER_KEY.test(code) ? {} : { caption: text, captionSize: 'word' };
+		return text === code && CHARACTER_KEY.test(code)
+			? { caption: NO_BREAK_SPACE }
+			: { caption: text, captionSize: 'word' };
 	}
 
 	/** A key: its label, its look and its whole name. */
@@ -134,24 +137,39 @@ const KeyboardMapBoard = (function () {
 		);
 	}
 
-	/** The links and marks over the keys. */
-	function over(shown, board, geometry, codes) {
+	const geometryOf = (shown, form) =>
+		LAYOUT_KEYVIZ.shippedGeometry(form, { functionRow: shown.state.functionRow });
+
+	/** The marks, the numbers and the warnings on the keys. */
+	function mark(shown, board, geometry, codes) {
 		const all = shown.state.view === 'all';
 		const linked = shown.state.view === 'combinations';
-		const links = linked
-			? shown.reader.links({ chosen: shown.state.entry, code: shown.state.key })
-			: [];
-		const some = links.some((link) => link.picked);
 		KeyboardMapMarks.draw(board, geometry, {
 			marks: new Map(all ? codes.map((code) => [code, shown.reader.kindsOf(code)]) : []),
-			warned: new Set(all ? codes.filter((code) => warned(shown, code)) : []),
-			links: links.map(({ entry, number, picked }) => ({
-				codes: entry.codes,
-				number,
-				ordered: !UNORDERED.includes(entry.family),
-				faint: some && !picked
-			}))
+			numbers: linked ? shown.reader.numbersByKey() : new Map(),
+			warned: new Set(all ? codes.filter((code) => warned(shown, code)) : [])
 		});
+	}
+
+	/**
+	 * Links the keys of the combinations pointed at; of the ones chosen, or of the few there
+	 * are, once nothing is.
+	 * @param {object} shown - As draw()'s.
+	 * @param {Element} board
+	 * @param {string} form - The geometry drawn.
+	 * @param {{entry: string|null, key: string|null}|null} pointed
+	 */
+	function link(shown, board, form, pointed) {
+		if (shown.state.view !== 'combinations') return;
+		const links = shown.reader.links(pointed || shown.state);
+		KeyboardMapMarks.link(
+			board,
+			geometryOf(shown, form),
+			links.map(({ entry }) => ({
+				codes: entry.codes,
+				ordered: !UNORDERED.includes(entry.family)
+			}))
+		);
 	}
 
 	/**
@@ -163,8 +181,7 @@ const KeyboardMapBoard = (function () {
 	 * @returns {Set<string>} The codes drawn.
 	 */
 	function draw(shown, board, form, onKey) {
-		const { functionRow } = shown.state;
-		const geometry = LAYOUT_KEYVIZ.shippedGeometry(form, { functionRow });
+		const geometry = geometryOf(shown, form);
 		const codes = geometry.keys.filter((key) => key.code).map((key) => key.id);
 		const level =
 			shown.state.view === 'layers' && LEVEL_NAMES[shown.state.layer] ? shown.state.layer : null;
@@ -182,9 +199,10 @@ const KeyboardMapBoard = (function () {
 				keys: level ? keys : Object.fromEntries(keys)
 			}
 		});
-		over(shown, board, geometry, codes);
+		mark(shown, board, geometry, codes);
+		link(shown, board, form, null);
 		return new Set(codes);
 	}
 
-	return { draw };
+	return { draw, link };
 })();

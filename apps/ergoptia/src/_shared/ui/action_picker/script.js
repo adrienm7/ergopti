@@ -398,7 +398,15 @@ function render() {
 }
 
 function matches(actionEntry, q) {
-	return (actionEntry.label || '').toLowerCase().normalize('NFC').indexOf(q) !== -1;
+	return [actionEntry.label, alsoCalled(actionEntry.id)].some(function (name) {
+		return (name || '').toLowerCase().normalize('NFC').indexOf(q) !== -1;
+	});
+}
+
+// Another name an action is searched by, never shown: a key is looked for by
+// what it does as well as by its name (« Suppr. arrière » for Backspace).
+function alsoCalled(id) {
+	return id === 'backspace' ? pageString('dialog.action_picker.also_backspace') : '';
 }
 
 // The action entry an id names, or null.

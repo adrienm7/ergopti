@@ -5,14 +5,14 @@
  * MODULE: Keyboard Map Marks
  * DESCRIPTION:
  * What « My keyboard » draws over keyviz's keys: one small mark per kind of
- * behaviour, a warning on a key with a conflict, and the numbered links between
- * the keys of a combination.
+ * behaviour, a warning on a key with a conflict, the numbers of the combinations
+ * it is in, and the links between the keys of a combination.
  *
  * FEATURES & RATIONALE:
  * 1. A kind has a shape of its own, the same on the keys, the filters and the
  *    list: a colour alone never carries a meaning.
- * 2. A link runs between the keys (routes.js), and its number is the one the
- *    list gives.
+ * 2. A link runs between the keys (routes.js); the numbers on the keys are the
+ *    ones the list gives, so a combination is found without its link.
  * 3. Everything here is hidden from assistive technology: the key's name and
  *    the list say it in words.
  * ==============================================================================
@@ -37,7 +37,8 @@ const KeyboardMapMarks = (function () {
 	// Sizes and places, in key units.
 	const MARK = Object.freeze({ size: 0.2, step: 0.25, y: 0.6 });
 	const WARNING = Object.freeze({ right: 0.2, top: 0.08, half: 0.15, height: 0.27, text: 0.2 });
-	const LINK = Object.freeze({ head: 0.17, badge: 0.17, text: 0.22 });
+	const NUMBER = Object.freeze({ size: 0.14, step: 0.3, y: 0.68, text: 0.19 });
+	const LINK = Object.freeze({ head: 0.17 });
 
 	/** An SVG element. */
 	function svg(tag, attributes, children) {
@@ -91,16 +92,14 @@ const KeyboardMapMarks = (function () {
 		]);
 	}
 
-	const linkGroup = (faint, parts) => svg('g', faint ? { class: 'km-faint' } : {}, parts);
-
 	/** One link's line, and its arrow when the order matters. */
-	function line({ points, ordered, faint }, unit) {
+	function line({ points, ordered }, unit) {
 		const way = `M${points.map(({ x, y }) => `${x} ${y}`).join('L')}`;
 		const [before, end] = points.slice(-2);
 		const angle = Math.atan2(end.y - before.y, end.x - before.x);
 		const wing = (turn) =>
 			`L${end.x - LINK.head * unit * Math.cos(angle + turn)} ${end.y - LINK.head * unit * Math.sin(angle + turn)}`;
-		return linkGroup(faint, [
+		return svg('g', {}, [
 			svg('path', { class: 'km-halo', d: way }),
 			svg('path', { class: 'km-line', d: way }),
 			ordered
@@ -109,17 +108,25 @@ const KeyboardMapMarks = (function () {
 		]);
 	}
 
-	/** One link's number. */
-	function badge({ at, number, faint }, unit) {
-		const text = svg('text', {
-			x: at.x,
-			y: at.y,
-			'font-size': LINK.text * unit,
-			'text-anchor': 'middle',
-			'dominant-baseline': 'central'
-		});
-		text.textContent = String(number);
-		return linkGroup(faint, [svg('circle', { cx: at.x, cy: at.y, r: LINK.badge * unit }), text]);
+	/** The numbers of a key's combinations, under its label; the last says when more follow. */
+	function keyNumbers(numbers, width, unit) {
+		const most = Math.max(1, Math.floor(width / (NUMBER.step * unit)));
+		const shown = numbers.length > most ? [...numbers.slice(0, most - 1), '…'] : numbers;
+		const start = width / 2 - (NUMBER.step * unit * (shown.length - 1)) / 2;
+		return over(
+			'km-numbers',
+			shown.flatMap((number, index) => {
+				const at = { x: start + index * NUMBER.step * unit, y: NUMBER.y * unit };
+				const text = svg('text', {
+					...at,
+					'font-size': NUMBER.text * unit,
+					'text-anchor': 'middle',
+					'dominant-baseline': 'central'
+				});
+				text.textContent = String(number);
+				return [svg('circle', { cx: at.x, cy: at.y, r: NUMBER.size * unit }), text];
+			})
+		);
 	}
 
 	/** Where key units start in the board's own space, read from a key it draws. */
@@ -135,31 +142,55 @@ const KeyboardMapMarks = (function () {
 	}
 
 	/**
-	 * Draws over a board just drawn; an earlier drawing of this module is replaced.
+	 * Draws on the keys of a board just drawn.
 	 * @param {Element} board - Holds keyviz's SVG.
 	 * @param {object} geometry - The one it was drawn with.
-	 * @param {{marks: Map<string, string[]>, warned: Set<string>, links: object[]}} what
+	 * @param {{marks: Map<string, string[]>, numbers: Map<string, number[]>, warned: Set<string>}} what
 	 */
-	function draw(board, geometry, { marks, warned, links }) {
+	function draw(board, geometry, { marks, numbers, warned }) {
 		const root = board.querySelector('svg.keyviz');
-		for (const old of root.querySelectorAll('.km-over')) old.remove();
 		const { gap, unit } = KEYVIZ.DRAWING;
-		const add = (id, drawing) => {
-			const { w } = geometry.keys.find((key) => key.id === id);
-			root.querySelector(`[data-key-id="${id}"]`).append(drawing(((w || 1) - gap) * unit, unit));
+		const put = (id, drawing, place) => {
+			const key = geometry.keys.find((each) => each.id === id);
+			if (key)
+				place(
+					root.querySelector(`[data-key-id="${id}"]`),
+					drawing(((key.w || 1) - gap) * unit, unit)
+				);
 		};
+		const add = (id, drawing) => put(id, drawing, (key, drawn) => key.append(drawn));
 		for (const [id, kinds] of marks)
 			if (kinds.length) add(id, (width) => keyMarks(kinds, width, unit));
+		// The numbers lie over the whole board, so that no link hides one.
+		for (const [id, list] of numbers)
+			put(
+				id,
+				(width) => keyNumbers(list, width, unit),
+				(key, drawn) => {
+					drawn.setAttribute('transform', key.getAttribute('transform'));
+					root.append(drawn);
+				}
+			);
 		for (const id of warned) add(id, warning);
-		const place = placer(root, geometry, unit);
-		const drawn = links.flatMap(({ codes, ...look }, index) => {
-			const way = KeyboardMapRoutes.route(geometry, codes, index);
-			return way ? [{ ...look, points: way.points.map(place), at: place(way.number) }] : [];
-		});
-		// The numbers lie over every line, so none is hidden by another link.
-		const parts = [line, badge].flatMap((part) => drawn.map((link) => part(link, unit)));
-		if (parts.length) root.append(over('km-links', parts));
 	}
 
-	return { draw, mark };
+	/**
+	 * Draws the links over the keys, in place of the ones before.
+	 * @param {Element} board
+	 * @param {object} geometry
+	 * @param {{codes: string[], ordered: boolean}[]} links
+	 */
+	function link(board, geometry, links) {
+		const root = board.querySelector('svg.keyviz');
+		for (const old of root.querySelectorAll('.km-links')) old.remove();
+		const { unit } = KEYVIZ.DRAWING;
+		const place = placer(root, geometry, unit);
+		const drawn = links.flatMap(({ codes, ordered }, index) => {
+			const points = KeyboardMapRoutes.route(geometry, codes, index);
+			return points ? [line({ points: points.map(place), ordered }, unit)] : [];
+		});
+		if (drawn.length) root.insertBefore(over('km-links', drawn), root.querySelector('.km-numbers'));
+	}
+
+	return { draw, link, mark };
 })();
