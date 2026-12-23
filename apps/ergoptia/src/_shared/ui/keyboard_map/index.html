@@ -8,6 +8,7 @@
 		<script src="../page_locale.js"></script>
 		<link rel="stylesheet" href="../theme.css" />
 		<link rel="stylesheet" href="../_generated/theme_scale.css" />
+		<link rel="stylesheet" href="../search_field.css" />
 		<link rel="stylesheet" href="../keyviz.css" />
 		<link rel="stylesheet" href="style.css" />
 		<script src="../host_bridge.js"></script>
@@ -28,8 +29,10 @@
 		<header>
 			<h1 data-i18n="keyboard_map.window_title"></h1>
 			<p id="layout" class="layout"></p>
-			<label for="form" data-i18n="keyviz.geometry_selector"></label>
-			<select id="form"></select>
+			<p class="form">
+				<label for="form" data-i18n="keyviz.geometry_selector"></label>
+				<select id="form"></select>
+			</p>
 		</header>
 		<main>
 			<p id="message" class="message" role="status"></p>
@@ -42,6 +45,7 @@
 					<ul id="kinds" class="kinds"></ul>
 					<p id="note"></p>
 					<figure id="board" class="board"></figure>
+					<p id="sideways" data-i18n="keyboard_map.sideways" hidden></p>
 					<p id="missing" class="missing"></p>
 					<p>
 						<input type="checkbox" id="function-row" />
@@ -55,18 +59,11 @@
 				</section>
 				<section id="list" class="list" aria-labelledby="list-title">
 					<h2 id="list-title" tabindex="-1"></h2>
-					<section role="search" id="find" class="find" aria-labelledby="search-label">
+					<section class="search-field" role="search" aria-labelledby="search-label">
 						<label for="search" id="search-label" data-i18n="keyboard_map.search.label"></label>
-						<input
-							type="search"
-							id="search"
-							class="search"
-							autocomplete="off"
-							spellcheck="false"
-							data-i18n-placeholder="keyboard_map.search.placeholder"
-						/>
-						<output for="search" id="found" class="found"></output>
+						<input type="search" id="search" autocomplete="off" spellcheck="false" />
 					</section>
+					<output for="search" id="found" class="found"></output>
 					<article id="entries" class="entries"></article>
 				</section>
 			</article>

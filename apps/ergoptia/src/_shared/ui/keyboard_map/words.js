@@ -130,7 +130,11 @@ const KeyboardMapWords = (function () {
 
 	/** An entry's sign, short words and whole name, for a drawn key. */
 	function caption(of, entry) {
-		if (entry.opens) return { words: layerName(of, entry.opens), name: effect(of, entry) };
+		if (entry.opens) {
+			const words =
+				entry.opens === NAV_LAYER ? t('keyboard_map.nav_short') : layerName(of, entry.opens);
+			return { words, name: effect(of, entry) };
+		}
 		const action = entry.binding === undefined ? entry.action : entry.binding;
 		if (LAYER_EDITOR_DATA.actions[action])
 			return LayerModel.actionCaption(action, LAYER_EDITOR_DATA, translate);

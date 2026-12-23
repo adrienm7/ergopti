@@ -44,8 +44,6 @@ local window = SessionWindow.new({ app_id = KeyboardMap.APP_ID, bridge = Keyboar
 --- @return table levels keylayout_emulation M.levels' shape.
 local function layout()
 	local Emulation = require("layouts.engine.registry.emulation")
-	local levels = Emulation.levels()
-	if levels ~= nil then return Emulation.status().id, levels end
 	local KeyboardShortcuts = require("shortcuts.engine.keyboard_shortcuts")
 	local base = {}
 	for keycode = 0, LAST_KEYCODE do
@@ -53,7 +51,7 @@ local function layout()
 		-- A named key reads by its name there (« return »), never by one character.
 		if type(character) == "string" and utf8.len(character) == 1 and code ~= nil then base[code] = character end
 	end
-	return hs.keycodes.currentLayout() or "", { base = base }
+	return KeyboardMap.over_system(hs.keycodes.currentLayout(), base, Emulation.status().id, Emulation.levels())
 end
 
 

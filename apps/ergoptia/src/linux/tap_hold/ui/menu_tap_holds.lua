@@ -346,8 +346,8 @@ local function _build_tap_holds(ctx)
 			SettingEditors.offer({ family = "tap_hold", key = key_id, slot = "hold" }, edit_hold)
 			local key_rows = ManifestMenu.template_rows("tap_hold_key_rows", {
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_NATIVE] = function() changed(Writer.set_native(key_id)) end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = edit_tap,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = edit_hold,
+				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = function() return edit_tap() end,
+				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return edit_hold() end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY] = function() return ask_delay(key_id, ms, global_ms) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY_USE_GLOBAL] = function() return reset_delay(key_id) end,
 			}, {

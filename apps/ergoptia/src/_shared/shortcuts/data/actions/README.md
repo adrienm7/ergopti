@@ -206,9 +206,9 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `alt_tab_monitor` | ◱ Previous window — this screen | yes | yes | yes (session:x11, tool:timeout, tool:xdotool, tool:xrandr, tool:xprop, tool:xwininfo, tool:sha256sum) |
 | `cmd_shift_tab` | ⇥ Least recent app — all screens | no, R3; use `app_switcher` | yes | no, R3; use `app_switcher` |
 | `copy` | ⎘ Copy | yes | no, R5 | yes |
-| `paste` | ⎘ Paste | yes | no, R5 | yes |
-| `paste_plain` | ⎘ Paste without formatting | yes | yes | yes |
-| `cut` | ⎘ Cut | yes | no, R5 | yes |
+| `paste` | ⎀ Paste | yes | no, R5 | yes |
+| `paste_plain` | ⎀ Paste without formatting | yes | yes | yes |
+| `cut` | ✂ Cut | yes | no, R5 | yes |
 | `undo` | ↩ Undo | yes | no, R5 | yes |
 | `redo` | ↪ Redo | yes | no, R5 | yes |
 | `select_all` | ⬚ Select all | yes | no, R5 | yes |
@@ -262,8 +262,8 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `arrow_down` | ↓ Arrow Down | yes | yes | yes |
 | `arrow_left` | ← Arrow Left | yes | yes | yes |
 | `arrow_right` | → Arrow Right | yes | yes | yes |
-| `word_prev` | W ← Previous word | yes | yes | yes |
-| `word_next` | W → Next word | yes | yes | yes |
+| `word_prev` | ↞ Previous word | yes | yes | yes |
+| `word_next` | ↠ Next word | yes | yes | yes |
 | `line_up` | ↕ ↑ Previous line | yes | yes | yes |
 | `line_down` | ↕ ↓ Next line | yes | yes | yes |
 | `line_start` | ⇤ Line start | yes | yes | yes |
@@ -276,12 +276,12 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `end` | ⇲ End | yes | yes | yes |
 | `page_up` | ⇞ Page Up | yes | yes | yes |
 | `page_down` | ⇟ Page Down | yes | yes | yes |
-| `sel_up` | ✎ ↑ Select Up | yes | yes | yes |
-| `sel_down` | ✎ ↓ Select Down | yes | yes | yes |
-| `sel_left` | ✎ ← Select Left | yes | yes | yes |
-| `sel_right` | ✎ → Select Right | yes | yes | yes |
-| `sel_word_prev` | ✎ W ← Sel. prev. word | yes | yes | yes |
-| `sel_word_next` | ✎ W → Sel. next word | yes | yes | yes |
+| `sel_up` | ⬚ ↑ Select Up | yes | yes | yes |
+| `sel_down` | ⬚ ↓ Select Down | yes | yes | yes |
+| `sel_left` | ⬚ ← Select Left | yes | yes | yes |
+| `sel_right` | ⬚ → Select Right | yes | yes | yes |
+| `sel_word_prev` | ⬚ ↞ Sel. prev. word | yes | yes | yes |
+| `sel_word_next` | ⬚ ↠ Sel. next word | yes | yes | yes |
 | `select_word` | ▭ Select word | yes | yes | yes |
 | `select_line` | ☰ Select line | yes | yes | yes |
 | `selection_uppercase` | AA Uppercase | yes | yes | yes |
@@ -437,11 +437,11 @@ actions that do the same on that OS. The modifier + key shortcuts
 | --- | --- | --- | --- | --- |
 | `tabs` | ⧉ Tabs | no, R24; use `tab_prev`, `tab_next` | yes | no, R24; use `tab_prev`, `tab_next` |
 | `char` | A Characters | no, R24; use `arrow_left`, `arrow_right` | yes | no, R24; use `arrow_left`, `arrow_right` |
-| `char_sel` | ✎ A Sel. Characters | no, R24; use `sel_left`, `sel_right` | yes | no, R24; use `sel_left`, `sel_right` |
+| `char_sel` | ⬚ A Sel. Characters | no, R24; use `sel_left`, `sel_right` | yes | no, R24; use `sel_left`, `sel_right` |
 | `line_arrow` | ↕ Lines (Arrows) | no, R24; use `arrow_up`, `arrow_down` | yes | no, R24; use `arrow_up`, `arrow_down` |
-| `line_sel` | ✎ ↕ Sel. Lines | no, R24; use `sel_up`, `sel_down` | yes | no, R24; use `sel_up`, `sel_down` |
-| `words` | W Words | no, R24; use `word_prev`, `word_next` | yes | no, R24; use `word_prev`, `word_next` |
-| `words_sel` | ✎ W Sel. Words | no, R24; use `sel_word_prev`, `sel_word_next` | yes | no, R24; use `sel_word_prev`, `sel_word_next` |
+| `line_sel` | ⬚ ↕ Sel. Lines | no, R24; use `sel_up`, `sel_down` | yes | no, R24; use `sel_up`, `sel_down` |
+| `words` | ↞↠ Words | no, R24; use `word_prev`, `word_next` | yes | no, R24; use `word_prev`, `word_next` |
+| `words_sel` | ⬚ ↞↠ Sel. Words | no, R24; use `sel_word_prev`, `sel_word_next` | yes | no, R24; use `sel_word_prev`, `sel_word_next` |
 | `windows` | ◱ Windows | no, R24; use `win_prev`, `win_next` | yes | no, R24; use `win_prev`, `win_next` |
 | `spaces` | ▢ Spaces | no, R24; use `desktop_prev`, `desktop_next` | yes | no, R24; use `desktop_prev`, `desktop_next` |
 | `volume` | 🔊 Volume | no, R24; use `vol_down`, `vol_up` | yes | no, R24; use `vol_down`, `vol_up` |

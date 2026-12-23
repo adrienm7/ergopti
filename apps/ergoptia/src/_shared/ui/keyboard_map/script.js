@@ -44,6 +44,8 @@
 	const post = makeHostBridge('keyboard_map_bridge');
 	const $ = (id) => document.getElementById(id);
 	let map = null;
+	// What the board and the list last showed.
+	let shown = null;
 	const state = {
 		view: 'all',
 		layer: null,
@@ -120,9 +122,8 @@
 			);
 	}
 
-	/** The kinds present, each a filter that says how many keys have it. */
+	/** The kinds present, each a filter that says how many there are. */
 	function drawKinds(reader) {
-		const codes = [...new Set(reader.entries.flatMap((entry) => entry.codes.filter(Boolean)))];
 		const button = (kind, count) =>
 			el(
 				'button',
@@ -142,7 +143,7 @@
 		$('kinds').hidden = state.view !== 'all';
 		$('kinds').replaceChildren(
 			...KeyboardMapView.KINDS.flatMap((kind) => {
-				const count = codes.filter((code) => reader.kindsOf(code).includes(kind)).length;
+				const count = reader.countOf(kind);
 				return count ? [el('li', {}, button(kind, count))] : [];
 			})
 		);
@@ -182,7 +183,7 @@
 		const { kind, entry } = (document.activeElement && document.activeElement.dataset) || {};
 		const reader = KeyboardMapView.reader(map, state);
 		const say = speaker(map, reader.holders);
-		const shown = { map, reader, say, state };
+		shown = { map, reader, say, state };
 		$('layout').textContent = map.layout;
 		$('message').textContent = map.paused ? t('keyboard_map.paused') : '';
 		drawNarrowing(reader, say);
@@ -198,8 +199,26 @@
 		$('list-title').textContent = title;
 		$('found').textContent = count;
 		$('entries').replaceChildren(...nodes);
+		sayWhole();
 		if (kind) focusOn(`[data-kind="${kind}"]`);
 		if (entry) focusOn(`[data-entry="${entry}"]`);
+	}
+
+	/** Links the keys of what is pointed at, or of what is chosen once nothing is. */
+	const point = (pointed) => KeyboardMapBoard.link(shown, $('board'), formShown(), pointed);
+
+	/** Follows the pointer and the focus over the keys or the lines of the list. */
+	function follow(area, find) {
+		const at = ({ target }) => point(find(target));
+		for (const event of ['pointerover', 'focusin']) area.addEventListener(event, at);
+		for (const event of ['pointerleave', 'focusout'])
+			area.addEventListener(event, () => point(null));
+	}
+
+	/** Says that the keyboard scrolls when the window is too narrow to show it whole. */
+	function sayWhole() {
+		const root = $('board').querySelector('.keyviz-board');
+		$('sideways').hidden = root.scrollWidth <= root.clientWidth;
 	}
 
 	function set(changes) {
@@ -264,6 +283,15 @@
 			set({ functionRow: target.checked });
 			remember();
 		});
+		follow($('board'), (target) => {
+			const key = target.closest('[data-key-id]');
+			return key && { entry: null, key: key.dataset.keyId };
+		});
+		follow($('entries'), (target) => {
+			const line = target.closest('li');
+			return line && { entry: line.querySelector('[data-entry]').dataset.entry, key: null };
+		});
+		window.addEventListener('resize', () => map && sayWhole());
 		$('off').addEventListener('change', ({ target }) => set({ off: target.checked }));
 		$('views').addEventListener('change', ({ target }) => {
 			set({ [target.name]: target.value, key: null, entry: null, kind: null });

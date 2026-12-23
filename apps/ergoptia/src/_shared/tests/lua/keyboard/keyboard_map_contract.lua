@@ -82,6 +82,15 @@ function M.register(helpers)
 			helpers.assert_eq(Editors.open({ family = {} }), false, "a malformed reference opens nothing")
 		end)
 
+		helpers.it("(keyboard-map-levels) the system's layout fills the keys the emulation leaves alone", function()
+			local name, levels = KeyboardMap.over_system("French", { KeyQ = "a", KeyW = "z" }, "ergopti",
+				{ base = { KeyQ = "b" }, shift = {} })
+			helpers.assert_eq(name, "ergopti")
+			helpers.assert_eq(levels.base.KeyQ, "b")
+			helpers.assert_eq(levels.base.KeyW, "z")
+			helpers.assert_eq((KeyboardMap.over_system("French", {}, nil, nil)), "French")
+		end)
+
 		helpers.it("(keyboard-map-snapshot) a session answers ready and refresh, and nothing once closed", function()
 			local asked, edited = 0, 0
 			local session = KeyboardMap.session({

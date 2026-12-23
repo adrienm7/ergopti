@@ -237,32 +237,42 @@ _KeyboardMap_PutCell(Cells, Code, Found) {
 
 /**
  * What the layout in use types on each key: the four levels of the emulated
- * registry layout or of the built-in Ergopti one, or the first level of the
- * system's, the only one Windows is asked for.
+ * registry layout or of the built-in Ergopti one, over the first level of the
+ * system's, the only one Windows is asked for: a key the emulation leaves alone
+ * (a row switched off) shows what it types.
  * @returns {Map} Level -> W3C code -> text, or Map("dead", accent).
  */
 _KeyboardMap_Levels() {
-	global KLE_Model, KLE_KeyCodes, KLE_LevelIndex, ERGOPTI_SPEC
+	global ERGOPTI_SPEC
 	Keys := _KeyboardMap_Keys().Native
-	if BuiltinNumberRowIsActive() && IsObject(ERGOPTI_SPEC)
-		return KeyboardMap_BuiltinLevels(ERGOPTI_SPEC, ErgoptiLayout_PlusIsActive(), Keys)
-	Levels := Map()
-	if KeylayoutEmulation_LayerIsActive(ConfigLeaf.ERGOPTI_BASE) {
-		for Level in [["base", false, false], ["shift", true, false], ["altgr", false, true], ["shift_altgr", true, true]] {
-			Index := KLE_LevelIndex[_KLE_ComboKey(Level[2], false, Level[3])]
-			Levels[Level[1]] := Cells := Map()
-			for Code, Sc in Keys
-				if KLE_KeyCodes.Has(Sc) && LayoutRowIsEmulated(Sc)
-					_KeyboardMap_PutCell(Cells, Code, Keylayout_Resolve(KLE_Model, Index, KLE_KeyCodes[Sc]))
-		}
-		return Levels
-	}
-	Typed := KLPF_KeycodeLayout()
-	Levels["base"] := Cells := Map()
+	Typed := KLPF_SystemKeycodeLayout()
+	Base := Map()
 	for Code, Sc in Keys {
 		Scan := RegExMatch(Sc, "^SC0([0-9A-F]{2})$", &Found) ? String(Integer("0x" . Found[1])) : ""
 		if Typed.Has(Scan)
-			Cells[Code] := Typed[Scan]
+			Base[Code] := Typed[Scan]
+	}
+	Levels := Map()
+	if BuiltinNumberRowIsActive() && IsObject(ERGOPTI_SPEC)
+		Levels := KeyboardMap_BuiltinLevels(ERGOPTI_SPEC, ErgoptiLayout_PlusIsActive(), Keys)
+	else if KeylayoutEmulation_LayerIsActive(ConfigLeaf.ERGOPTI_BASE)
+		Levels := _KeyboardMap_RegistryLevels(Keys)
+	for Code, Cell in Levels.Get("base", Map())
+		Base[Code] := Cell
+	Levels["base"] := Base
+	return Levels
+}
+
+; The four levels of the emulated registry layout, W3C code -> what it types.
+_KeyboardMap_RegistryLevels(Keys) {
+	global KLE_Model, KLE_KeyCodes, KLE_LevelIndex
+	Levels := Map()
+	for Level in [["base", false, false], ["shift", true, false], ["altgr", false, true], ["shift_altgr", true, true]] {
+		Index := KLE_LevelIndex[_KLE_ComboKey(Level[2], false, Level[3])]
+		Levels[Level[1]] := Cells := Map()
+		for Code, Sc in Keys
+			if KLE_KeyCodes.Has(Sc) && LayoutRowIsEmulated(Sc)
+				_KeyboardMap_PutCell(Cells, Code, Keylayout_Resolve(KLE_Model, Index, KLE_KeyCodes[Sc]))
 	}
 	return Levels
 }

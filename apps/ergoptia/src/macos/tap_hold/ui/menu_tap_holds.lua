@@ -549,8 +549,8 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 	SettingEditors.offer({ family = "tap_hold", key = kid, slot = "tap" }, pick_tap)
 	SettingEditors.offer({ family = "tap_hold", key = kid, slot = "hold" }, pick_hold)
 	local key_submenu = ManifestMenu.template_rows("tap_hold_key_rows", {
-		[ConfigKeys.COMMAND.TAP_HOLD_KEY_TAP] = pick_tap,
-		[ConfigKeys.COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = pick_hold,
+		[ConfigKeys.COMMAND.TAP_HOLD_KEY_TAP] = function() return pick_tap() end,
+		[ConfigKeys.COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return pick_hold() end,
 		-- The delay row opens the native dialog itself; persistence keeps its owner.
 		[ConfigKeys.COMMAND.TAP_HOLD_KEY_DELAY] = function()
 			hs.focus()

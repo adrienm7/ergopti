@@ -136,6 +136,20 @@ _KMAP_BuiltinLevels() {
 }
 Test("keyboard map: the built-in layout gives its four levels (keyboard-map-levels)", _KMAP_BuiltinLevels)
 
+; Each key the real Ergopti layouts type on is shown: none looks empty.
+_KMAP_RealLayouts() {
+	Keys := PhysicalSlots.Load().Native
+	for Plus in [false, true] {
+		Base := KeyboardMap_BuiltinLevels(_EKT_Spec(), Plus, Keys)["base"]
+		Missing := ""
+		for Code in StrSplit("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal", " ")
+			if !Base.Has(Code)
+				Missing .= Code . " "
+		AssertEqual("", Missing, "a key the layout has must not look empty")
+	}
+}
+Test("keyboard map: every character key of the built-in layouts is shown (keyboard-map-levels)", _KMAP_RealLayouts)
+
 _KMAP_Messages() {
 	Calls := []
 	Ports := Map("send", () => Calls.Push("send"), "edit", (Ref) => Calls.Push(Ref["family"]), "close", () => Calls.Push("close"))

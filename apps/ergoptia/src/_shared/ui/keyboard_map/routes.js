@@ -21,10 +21,8 @@ const KeyboardMapRoutes = (function () {
 
 	// How far a link enters its keys, below or above their label.
 	const ENTER = 0.17;
-	// The space between two lanes of one gap, and where on its longest stretch
-	// each link's number sits, so that the numbers of neighbours keep apart.
+	// The space between two lanes of one gap.
 	const LANE = 0.09;
-	const NUMBER_AT = Object.freeze([0.5, 0.3, 0.7]);
 
 	const middleOf = (key) => key.x + (key.w || 1) / 2;
 	const bottomOf = (key) => key.y + (key.h || 1);
@@ -72,28 +70,17 @@ const KeyboardMapRoutes = (function () {
 		];
 	}
 
-	/** Where a link's number sits: on its longest stretch. */
-	function numberAt(points, index) {
-		const lengths = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y));
-		const longest = lengths.indexOf(Math.max(...lengths));
-		const [a, b] = [points[longest], points[longest + 1]];
-		const share = NUMBER_AT[index % NUMBER_AT.length];
-		return { x: a.x + (b.x - a.x) * share, y: a.y + (b.y - a.y) * share };
-	}
-
 	/**
 	 * The way of one link.
 	 * @param {{family: string, keys: object[]}} geometry - keyviz's.
 	 * @param {string[]} codes - The two keys.
 	 * @param {number} index - The link's rank among those drawn.
-	 * @returns {{points: {x: number, y: number}[], number: {x: number, y: number}}|null}
-	 *   null when the keyboard lacks one of the keys.
+	 * @returns {{x: number, y: number}[]|null} null when the keyboard lacks one of the keys.
 	 */
 	function route(geometry, codes, index) {
 		const [from, to] = codes.map((code) => geometry.keys.find((key) => key.id === code));
 		if (!from || !to) return null;
-		const points = way(geometry, from, to, laneOf(index));
-		return { points, number: numberAt(points, index) };
+		return way(geometry, from, to, laneOf(index));
 	}
 
 	function way({ family, keys }, from, to, lane) {

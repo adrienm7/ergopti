@@ -25863,7 +25863,7 @@
 		{
 			"path": "sg_actions.paste",
 			"kind": "single",
-			"label": "⎘ Paste",
+			"label": "⎀ Paste",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -25885,7 +25885,7 @@
 		{
 			"path": "sg_actions.cut",
 			"kind": "single",
-			"label": "⎘ Cut",
+			"label": "✂ Cut",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -26869,7 +26869,7 @@
 		{
 			"path": "sg_actions.word_prev",
 			"kind": "single",
-			"label": "W ← Previous word",
+			"label": "↞ Previous word",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -26891,7 +26891,7 @@
 		{
 			"path": "sg_actions.word_next",
 			"kind": "single",
-			"label": "W → Next word",
+			"label": "↠ Next word",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -27177,7 +27177,7 @@
 		{
 			"path": "sg_actions.sel_up",
 			"kind": "single",
-			"label": "✎ ↑ Select Up",
+			"label": "⬚ ↑ Select Up",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -27199,7 +27199,7 @@
 		{
 			"path": "sg_actions.sel_down",
 			"kind": "single",
-			"label": "✎ ↓ Select Down",
+			"label": "⬚ ↓ Select Down",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -27221,7 +27221,7 @@
 		{
 			"path": "sg_actions.sel_left",
 			"kind": "single",
-			"label": "✎ ← Select Left",
+			"label": "⬚ ← Select Left",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -27243,7 +27243,7 @@
 		{
 			"path": "sg_actions.sel_right",
 			"kind": "single",
-			"label": "✎ → Select Right",
+			"label": "⬚ → Select Right",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -27265,7 +27265,7 @@
 		{
 			"path": "sg_actions.sel_word_prev",
 			"kind": "single",
-			"label": "✎ W ← Sel. prev. word",
+			"label": "⬚ ↞ Sel. prev. word",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -27287,7 +27287,7 @@
 		{
 			"path": "sg_actions.sel_word_next",
 			"kind": "single",
-			"label": "✎ W → Sel. next word",
+			"label": "⬚ ↠ Sel. next word",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -29944,7 +29944,7 @@
 		{
 			"path": "sg_actions.paste_plain",
 			"kind": "single",
-			"label": "⎘ Paste without formatting",
+			"label": "⎀ Paste without formatting",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -31022,7 +31022,7 @@
 		{
 			"path": "ax_actions.char_sel",
 			"kind": "axis",
-			"label": "✎ A Sel. Characters",
+			"label": "⬚ A Sel. Characters",
 			"platforms": {
 				"windows": {
 					"available": false,
@@ -31078,7 +31078,7 @@
 		{
 			"path": "ax_actions.line_sel",
 			"kind": "axis",
-			"label": "✎ ↕ Sel. Lines",
+			"label": "⬚ ↕ Sel. Lines",
 			"platforms": {
 				"windows": {
 					"available": false,
@@ -31106,7 +31106,7 @@
 		{
 			"path": "ax_actions.words",
 			"kind": "axis",
-			"label": "W Words",
+			"label": "↞↠ Words",
 			"platforms": {
 				"windows": {
 					"available": false,
@@ -31134,7 +31134,7 @@
 		{
 			"path": "ax_actions.words_sel",
 			"kind": "axis",
-			"label": "✎ W Sel. Words",
+			"label": "⬚ ↞↠ Sel. Words",
 			"platforms": {
 				"windows": {
 					"available": false,
@@ -31502,7 +31502,7 @@
 		{
 			"path": "layers.actions.sel_up",
 			"kind": "layer_actions",
-			"label": "✎ ↑ Select Up",
+			"label": "⬚ ↑ Select Up",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -31524,7 +31524,7 @@
 		{
 			"path": "layers.actions.sel_down",
 			"kind": "layer_actions",
-			"label": "✎ ↓ Select Down",
+			"label": "⬚ ↓ Select Down",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -31546,7 +31546,7 @@
 		{
 			"path": "layers.actions.sel_left",
 			"kind": "layer_actions",
-			"label": "✎ ← Select Left",
+			"label": "⬚ ← Select Left",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -31568,7 +31568,7 @@
 		{
 			"path": "layers.actions.sel_right",
 			"kind": "layer_actions",
-			"label": "✎ → Select Right",
+			"label": "⬚ → Select Right",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -31590,7 +31590,7 @@
 		{
 			"path": "layers.actions.word_prev",
 			"kind": "layer_actions",
-			"label": "W ← Previous word",
+			"label": "↞ Previous word",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -31612,7 +31612,7 @@
 		{
 			"path": "layers.actions.word_next",
 			"kind": "layer_actions",
-			"label": "W → Next word",
+			"label": "↠ Next word",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -31634,7 +31634,7 @@
 		{
 			"path": "layers.actions.sel_word_prev",
 			"kind": "layer_actions",
-			"label": "✎ W ← Sel. prev. word",
+			"label": "⬚ ↞ Sel. prev. word",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -31656,7 +31656,7 @@
 		{
 			"path": "layers.actions.sel_word_next",
 			"kind": "layer_actions",
-			"label": "✎ W → Sel. next word",
+			"label": "⬚ ↠ Sel. next word",
 			"platforms": {
 				"windows": {
 					"available": true,
