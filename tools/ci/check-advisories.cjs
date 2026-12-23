@@ -5,7 +5,8 @@
  * MODULE: Known Advisories Of The Pinned Dependencies
  * DESCRIPTION:
  * Asks osv.dev about every version the repository pins: the npm and uv lock
- * files, the Swift packages, the Go toolchain, uv and the managed Python. GitHub's own alerts read
+ * files, the Swift packages, the Go toolchain, uv, the managed Python, Ollama
+ * and the libraries shipped as Windows binaries. GitHub's own alerts read
  * the default branch, weeks behind dev, and no ecosystem of theirs covers the
  * standard library our relay is compiled with.
  *
@@ -25,6 +26,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
+const identifiers = require('../lib/identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -32,6 +34,12 @@ const REGISTER = path.join(__dirname, '../data/accepted-advisories.json');
 const OSV = 'https://api.osv.dev/v1';
 // The most queries osv.dev takes in one batch.
 const BATCH = 1000;
+
+// The third-party libraries shipped as Windows binaries that osv.dev knows.
+const BINARIES = [
+	['Bitnami', 'sqlite', 'sqlite3.dll'],
+	['NuGet', 'Microsoft.Web.WebView2', '64bit', 'WebView2Loader.dll']
+];
 
 /** Tracked files that end with a name. */
 function tracked(name) {
@@ -66,6 +74,14 @@ function swiftPackages(text) {
 		]);
 }
 
+/** The product version a Windows binary carries in its resources. */
+function binaryVersion(file) {
+	const text = fs.readFileSync(path.join(ROOT, file)).toString('utf16le');
+	const version = /ProductVersion\0+(\d+(?:\.\d+)+)\0/.exec(text)?.[1];
+	if (!version) throw new Error(`${file} carries no product version`);
+	return version;
+}
+
 /** Every pinned dependency, once, with the files that pin it. */
 function pinnedDependencies() {
 	const pins = new Map();
@@ -86,6 +102,14 @@ function pinnedDependencies() {
 	add('PyPI', python, [['uv', release.uv_release]]);
 	const [{ major, minor, patch }] = Object.values(release.downloads);
 	add('Bitnami', python, [['python', `${major}.${minor}.${patch}`]]);
+	const ollama = repoPaths.rel('ai', 'data', 'ollama_release.json');
+	add('Go', ollama, [
+		[`${identifiers.hosts.github}/ollama/ollama`, JSON.parse(read(ollama)).version]
+	]);
+	for (const [ecosystem, name, ...parts] of BINARIES) {
+		const file = repoPaths.rel('ergoptia.windows', 'vendor', ...parts);
+		add(ecosystem, file, [[name, binaryVersion(file)]]);
+	}
 	return [...pins.values()];
 }
 
@@ -99,22 +123,27 @@ async function ask(route, body) {
 	return response.json();
 }
 
-/** The releases that fix a package in one advisory. */
-function fixedReleases(advisory, name) {
+/** The values an advisory gives a package for one kind of range event. */
+function eventsOf(advisory, name, kind) {
 	return (advisory.affected ?? [])
 		.filter((one) => one.package?.name === name)
 		.flatMap((one) => one.ranges ?? [])
 		.flatMap((range) => range.events)
-		.flatMap((event) => (event.fixed ? [event.fixed] : []));
+		.flatMap((event) => (event[kind] ? [event[kind]] : []));
 }
 
+const isBefore = (one, other) => one.localeCompare(other, 'en', { numeric: true }) < 0;
+
 /**
- * What somebody can act on. Python fixes some flaws in its newer branches only,
- * so for the interpreter an advisory counts once its own branch has the fix.
+ * What touches the version we pin. The binaries' feed also lists flaws of other
+ * branches and other distributions, without a fix for ours: there an advisory
+ * counts once our branch of Python, or any SQLite, has the fix. The Go feed
+ * leaves some ranges open that GitHub's own record of the flaw closes.
  */
-function actionable({ ecosystem, name, version, fixed }) {
-	if (ecosystem !== 'Bitnami' || name !== 'python') return true;
-	const branch = version.replace(/\d+$/, '');
+function actionable({ ecosystem, name, version, fixed, lastAffected = [] }) {
+	if (lastAffected.length && lastAffected.every((last) => isBefore(last, version))) return false;
+	if (ecosystem !== 'Bitnami') return true;
+	const branch = name === 'python' ? version.replace(/\d+$/, '') : '';
 	return fixed.some((release) => release.startsWith(branch));
 }
 
@@ -140,10 +169,20 @@ async function advisoriesOf(pins) {
 		});
 	}
 	const details = new Map();
-	for (const id of new Set(found.map((one) => one.id))) details.set(id, await ask(`vulns/${id}`));
+	const reviewed = new Map();
+	for (const id of new Set(found.map((one) => one.id))) {
+		const advisory = await ask(`vulns/${id}`);
+		details.set(id, advisory);
+		const alias = id.startsWith('GO-') && advisory.aliases?.find((one) => one.startsWith('GHSA-'));
+		if (alias) reviewed.set(id, await ask(`vulns/${alias}`));
+	}
 	return found
 		.filter(({ id }) => !details.get(id).withdrawn)
-		.map((one) => ({ ...one, fixed: fixedReleases(details.get(one.id), one.name) }))
+		.map((one) => ({
+			...one,
+			fixed: eventsOf(details.get(one.id), one.name, 'fixed'),
+			lastAffected: eventsOf(reviewed.get(one.id) ?? {}, one.name, 'last_affected')
+		}))
 		.filter(actionable);
 }
 
