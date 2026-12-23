@@ -281,6 +281,43 @@ _UCHRealTypedCallbacks() {
 Test("programmable hotstrings: real callbacks own actions and preserve true false zero and multiline text", _UCHRealTypedCallbacks)
 
 
+/** A worker whose stage cleanup is interrupted by the job poll, as a busy disk lets happen. */
+class _UCHInterruptedWorker extends UserHotstringWorker {
+	Cleanup() {
+		this.interruptions += 1
+		if this.interruptions == 1
+			_UserHotstringsPoll()
+		return super.Cleanup()
+	}
+}
+
+; The poll timer reached a worker between the result it had stored and the end
+; of its cleanup, took the result for one still owed and delivered it as well:
+; under load the callback of one worker answered twice.
+_UCHPollDuringCleanupDeliversOnce() {
+	global _UserHotstringsJobs
+	Answers := []
+	Worker := _UCHInterruptedWorker(Map("path", "", "present", false, "content", ""), "execute", "typed",
+		(Code, Out, Err) => (Answers.Push(Out), true))
+	Worker.interruptions := 0
+	_UserHotstringsJobs[Worker] := Worker
+	try {
+		AssertTrue(Worker.Finish(0, "result", ""), "the interrupted worker still completes")
+		AssertTrue(Worker.interruptions >= 1, "the poll ran while the worker cleaned its stage")
+		AssertEqual(1, Answers.Length, "one worker answers once")
+		AssertEqual("result", Answers[1])
+		AssertFalse(_UserHotstringsJobs.Has(Worker), "a completed worker is owed nothing")
+		_UserHotstringsPoll()
+		AssertEqual(1, Answers.Length, "a later poll finds no result to deliver again")
+	} finally {
+		if _UserHotstringsJobs.Has(Worker)
+			_UserHotstringsJobs.Delete(Worker)
+	}
+}
+Test("programmable hotstrings: a poll during the stage cleanup delivers the result once (user-code-double-delivery)",
+	_UCHPollDuringCleanupDeliversOnce)
+
+
 /** Publishes a descendant PID only after its exclusive writer has closed. */
 _UCHFixtureChildSource(PidPath) {
 	PendingPath := PidPath . ".pending"
