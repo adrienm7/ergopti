@@ -497,6 +497,16 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && github.event_name == 'workflow_dispatch' && !inputs.release && env.MACOS_STAGE_SCENARIO != 'xctest') }}"
 				},
 				{
+					"name": "Name the qualified Apple silicon inputs after their sources",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_ARCHITECTURE == 'arm64' && github.event_name != 'pull_request' && success()) }}",
+					"id": "reusable-inputs"
+				},
+				{
+					"name": "Keep the qualified Apple silicon inputs for later runs",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_ARCHITECTURE == 'arm64' && github.event_name != 'pull_request' && success()) }}"
+				},
+				{
 					"name": "Observe independent native Apple Shortcuts SDK preflight and discovery",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (!cancelled() && github.event_name == 'workflow_dispatch' && !inputs.release && env.MACOS_STAGE_SCENARIO != 'xctest') }}",
 					"timeout-minutes": 2,
@@ -822,6 +832,7 @@
 				},
 				{
 					"name": "Await both source-qualified native producer inputs",
+					"id": "qualified-inputs",
 					"if": "${{ steps.stage-admission.outcome == 'success' }}",
 					"timeout-minutes": 40
 				},
