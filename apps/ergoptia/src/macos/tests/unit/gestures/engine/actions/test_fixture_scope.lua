@@ -7,9 +7,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
--- Stateless generated constants every owner now reads; loaded before any snapshot so they are
--- not mistaken for residue of the fixture under test.
+-- Stateless modules every owner now reads (generated constants, the window opener); loaded
+-- before any snapshot so they are not mistaken for residue of the fixture under test.
 require("settings.engine.keys")
+require("core.ui.engine.window_opener")
 local Fixture = require("tests.support.gestures.actions_fixture")
 
 local function snapshot()
