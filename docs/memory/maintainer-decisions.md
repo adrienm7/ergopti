@@ -4867,3 +4867,10 @@ The app's trees move into `apps/ergoptia/src/` now, and the shared one keeps the
 chose `common`, without an underscore, as its final name, in one atomic rename after v1.3 that covers the packages too
 (`docs/plans/restructure-by-product.md`, section 9.8, and `TODO.md`). Action: never write a resolver that accepts both
 names, and do not rename the checkout's folder alone.
+
+## The import-cycle baseline was corrected upward once (2026-12-23)
+
+Moving a feature into its package hid its import cycles from the code quality ratchet, which could not follow a Lua
+name through a module mount: 105 files left the count without one cycle being broken. The maintainer accepted one
+correction to the true count (213 to 318 files). Action: this is not a precedent. The baseline only shrinks from here,
+and `tools/test/test-code-quality-ratchet.cjs` fails when a mount hides a cycle.

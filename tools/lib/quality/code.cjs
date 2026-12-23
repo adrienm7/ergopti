@@ -97,7 +97,7 @@ function localCounts(facts) {
  * @param {Map<string, Iterable<string>>} wordsByFile File -> identifiers it spells.
  * @returns {Record<string, Record<string, number>>}
  */
-function crossFile(facts, wordsByFile) {
+function crossFile(facts, wordsByFile, places) {
 	const out = {};
 	const add = (file, kind, n) => {
 		if (!n) return;
@@ -107,7 +107,7 @@ function crossFile(facts, wordsByFile) {
 	for (const [file, f] of facts)
 		for (const [k, n] of Object.entries(localCounts(f))) add(file, k, n);
 	for (const [file, n] of clones(facts)) add(file, 'duplicate_block', n);
-	for (const file of cycleMembers(importGraph(facts))) add(file, 'import_cycle', 1);
+	for (const file of cycleMembers(importGraph(facts, places))) add(file, 'import_cycle', 1);
 	for (const [file, n] of deadExports(facts, wordsByFile)) add(file, 'dead_export', n);
 	return out;
 }
