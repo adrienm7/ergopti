@@ -1,33 +1,32 @@
 # .github/workflows/rerun-unstarted.yml
 #
 # GitHub sometimes has no hosted Mac for a job: it cancels it after 15 minutes
-# without running a step, and the lane is red for no reason of the code. After
-# a red CI run of dev, this runs those jobs once more, never one that ran and
-# failed (tools/ci/rerun-unstarted.cjs decides and names them in the summary).
-# GitHub reads a workflow_run workflow from the default branch: it takes effect
-# once main holds it.
+# without running a step, and the lane is red for no reason of the code. Beside
+# each push to dev, this waits for its CI run to end, then runs those jobs once
+# more, never one that ran and failed (tools/ci/rerun-unstarted.cjs decides and
+# names them in the summary).
+# It starts with the push, not on workflow_run: GitHub reads that kind from the
+# default branch alone, and main only moves with a release, so it never ran.
+# A newer push replaces the wait: it tests the same code.
 
 name: 'Re-run jobs GitHub never started'
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [dev]
 
 permissions:
   contents: read
 
 concurrency:
-  group: rerun-unstarted-${{ github.event.workflow_run.id }}
-  cancel-in-progress: false
+  group: rerun-unstarted-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   rerun:
-    name: 'Run them once more'
-    if: ${{ github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1 }}
+    name: 'Wait for CI, then run them once more'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 355
     permissions:
       contents: read
       # Reads the jobs and asks for their re-run.
@@ -35,7 +34,6 @@ jobs:
       # Reads why GitHub cancelled a job.
       checks: read
     steps:
-      # The default branch's own copy, never the code of the run it judges.
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -47,5 +45,5 @@ jobs:
       - name: Run again the jobs no runner took
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_SHA: ${{ github.sha }}
         run: node tools/ci/rerun-unstarted.cjs

@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const YAML = require('yaml');
 const { rel, abs } = require('../lib/repo-paths.cjs');
 const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
-const { rerunUnstarted } = require('../ci/rerun-unstarted.cjs');
+const { rerunUnstarted, completedRun } = require('../ci/rerun-unstarted.cjs');
 
 const PREFIX = '/repos/o/r';
 const RUN = { id: 7, event: 'push', head_branch: 'dev', status: 'completed', html_url: 'u' };
@@ -87,6 +87,20 @@ for (const jobs of [
 	assert.match(left.text, /ran and failed[^]*Never started and not run again:[^]*Tooltip canvas/);
 }
 
+// The cell that receives a build no Mac made is red for that alone: it goes with it.
+const build = unstarted('macOS / E2E tests (Managed Ollama build (macOS 15, Apple silicon))');
+const receiving = job('macOS / E2E tests (Managed Ollama (macOS 15, Apple silicon))', 'failure', 9);
+const chain = judge({ jobs: [green, build, receiving, verdict('macOS')] });
+assert.deepEqual(chain.posts, [`${PREFIX}/actions/runs/7/rerun-failed-jobs`]);
+assert.ok(chain.text.includes(`- ${receiving.name}`), 'the receiving cell is named');
+// It counts as a red of its own when its build did run, or when the other one is missing.
+const intel = unstarted('macOS / E2E tests (Managed Ollama build (macOS 15, Intel))');
+for (const jobs of [
+	[job(build.name, 'success'), receiving, macA],
+	[intel, receiving]
+])
+	assert.deepEqual(judge({ jobs }).posts, [], 'a real red beside a missing machine is left');
+
 // Whatever is not exactly that runs nothing again.
 for (const [why, options] of [
 	['a second attempt', { run: { run_attempt: 2 }, jobs: [macA] }],
@@ -108,28 +122,57 @@ for (const [repository, runId] of [
 ])
 	assert.throws(() => rerunUnstarted({ repository, runId }, {}), /Invalid/);
 
-// The workflow: after a red push run of dev, with the least a re-run needs.
+/** Waits for a run whose successive states are given; returns its id and the pauses. */
+async function wait(states) {
+	const seen = [];
+	let pauses = 0;
+	const id = await completedRun(
+		{ repository: 'o/r', sha: 'a'.repeat(40) },
+		{
+			read: (endpoint) => {
+				seen.push(endpoint);
+				const status = states[Math.min(seen.length, states.length) - 1];
+				return { workflow_runs: status ? [{ id: 7, status }] : [] };
+			},
+			pause: async () => void (pauses += 1)
+		}
+	);
+	assert.ok(seen.every((endpoint) => endpoint.includes(`head_sha=${'a'.repeat(40)}`)));
+	return { id, pauses };
+}
+
+async function waits() {
+	assert.deepEqual(await wait([null, 'queued', 'in_progress', 'completed']), {
+		id: '7',
+		pauses: 3
+	});
+	assert.equal((await wait([null])).id, null, 'a push without a CI run ends the wait');
+	await assert.rejects(wait(['in_progress']), /did not end in time/);
+	await assert.rejects(completedRun({ repository: 'o/r', sha: 'dev' }, {}), /Invalid source/);
+	console.log('[OK] only jobs GitHub never started run again, once, and each is named.');
+}
+waits().catch((error) => {
+	console.error(error);
+	process.exitCode = 1;
+});
+
+// The workflow: beside each push of dev, with the least a re-run needs.
 const file = rel('github.workflows', 'rerun-unstarted.yml');
 const workflow = YAML.parse(
 	fs.readFileSync(abs('github.workflows', 'rerun-unstarted.yml'), 'utf8')
 );
 assert.deepEqual(workflow.on, {
-	workflow_run: { workflows: ['CI'], types: ['completed'], branches: ['dev'] }
+	push: { branches: ['dev'] }
 });
+assert.equal(workflow.concurrency['cancel-in-progress'], true, 'a newer push replaces the wait');
 assert.deepEqual(workflow.permissions, { contents: 'read' }, file);
 assert.deepEqual(Object.keys(workflow.jobs), ['rerun']);
 const { rerun } = workflow.jobs;
 assert.deepEqual(rerun.permissions, { contents: 'read', actions: 'write', checks: 'read' });
-assert.match(rerun.if, /run_attempt == 1/);
 const [checkout] = rerun.steps;
-assert.deepEqual(
-	checkout.with,
-	{ 'persist-credentials': false },
-	'only trusted code is checked out'
-);
+assert.deepEqual(checkout.with, { 'persist-credentials': false }, 'the checkout keeps no token');
 assert.deepEqual(
 	rerun.steps.filter((step) => step.env).map((step) => step.run),
 	[`node ${rel('tools.ci', 'rerun-unstarted.cjs')}`],
 	'one step alone holds the token'
 );
-console.log('[OK] only jobs GitHub never started run again, once, and each is named.');
