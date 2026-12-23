@@ -133,6 +133,7 @@ end
 
 -- webkit_host provides HTML building and bridge name registry.
 local webkit_host = require("core.ui.ui.webkit_host")
+local SystemAppearance = require("core.ui.adapters.system_appearance")
 
 -- The shared JSON codec for page messages, replies and the geometry manifest.
 -- This used dkjson, loaded optionally, which is neither shipped nor installed:
@@ -1289,6 +1290,7 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		local WebKit2 = _lgi.WebKit2
 		local GLib    = _lgi.GLib
 
+		SystemAppearance.poll()
 		-- Read geometry from the single-source manifest.
 		local geometry = _read_app_geometry(app_name)
 		local place, position = _placements[app_name], nil
@@ -1400,9 +1402,9 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 
 		attempt.webview = webview
 		if webview == nil or webview == false then return false, "native acquisition revoked" end
+		SystemAppearance.paint_canvas(_lgi, webview)
 		if observe_child(attempt, app_name, window_epoch) ~= true then return false, "native child observer refused" end
 		if attempt.cancelled then return false, "native acquisition revoked" end
-
 
 		local document_entry = nil
 		if DOCUMENT_APPS[app_name] then
@@ -1470,7 +1472,6 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 				return false, "document admission unavailable"
 			end
 		end
-
 
 		-- Load the inline HTML with an explicit base URI.
 		--
@@ -1579,6 +1580,7 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 				assert(type(event_loop.add_idle_handler) == "function", "GTK event pump unavailable")
 				local accepted = event_loop.add_idle_handler(function()
 					poll_documents()
+					SystemAppearance.poll()
 					-- An open window paints and answers on this cadence; without
 					-- one the loop may sleep longer.
 					if next(_gtk_windows) == nil then
@@ -1719,6 +1721,9 @@ function M.init()
 	local native_probe_ready
 	_gtk_available, native_probe_ready = _probe_gtk()
 	Logger.info(LOG, "WebView manager initialised (GTK available: %s).", tostring(_gtk_available))
+	if _gtk_available then
+		SystemAppearance.ensure_started(_lgi, require("core.events.loop"), require("core.timing.engine.timings"))
+	end
 	if _native_query_generation == query_generation then _native_ready = _gtk_available == true and native_probe_ready == true end
 end
 
