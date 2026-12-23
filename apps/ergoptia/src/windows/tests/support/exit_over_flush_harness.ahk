@@ -91,7 +91,32 @@ ExitKeysMustServeFirst(*) {
 	return false
 }
 ExitKeyRelease(*) {
+	Suspend(true)
 	return true
+}
+ExitKeyReleaseHoldsSuspend(*) {
+	return A_IsSuspended ? true : false
+}
+_LLM_NavEventOwnerApplyExternalSuspendTransition(*) {
+	return _EOF_Count("pauses")
+}
+_SuspendRestoreFromMarker(*) {
+	return false
+}
+_TrayRootServiceRetainedWork(*) {
+	return false
+}
+Ergopti_OnSuspendEnter(*) {
+	return true
+}
+Ergopti_OnSuspendResume(*) {
+	return true
+}
+UpdateTrayIcon(*) {
+	return true
+}
+LifecycleTransitionNeedsCompensation(*) {
+	return false
 }
 KeyboardHookGuard_AnswerUntilQuiet(*) {
 	return true
@@ -163,6 +188,8 @@ _LifecycleForceReleaseHeldInput(*) {
 }
 ; The keep-awake stop that credits a running session at exit (SNU-11).
 StopActivitySimulation(*) {
+	; Any step of a teardown may let a timer run, and the suspend watchdog ticks for ever.
+	_SuspendStateWatchdog()
 	return true
 }
 KL_Stop(*) {
@@ -333,6 +360,7 @@ _EOF_Receipt(Exited) {
 		. " updater=" . _EOF_State.Get("updater-retry", 0)
 		. " quit_layout=" . _EOF_State.Get("quit-layout", 0)
 		. " focus_stops=" . _EOF_State.Get("focus-stop", 0)
+		. " pauses=" . _EOF_State.Get("pauses", 0)
 		. " hooks_gone=" . _EOF_State.Get("hooks-gone", 0)
 		. " hooks_back=" . _EOF_State.Get("hooks-back", 0)
 		. " error=" . _EOF_State.Get("last_error", "")

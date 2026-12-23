@@ -926,6 +926,11 @@ SuspendWatchdogStart() {
 
 _SuspendStateWatchdog() {
 		global _LastSuspendState
+		; An accepted exit suspends the hotkeys to let every key through. That is no
+		; pause: its teardown, error window and menu rebuild would hold the exit for
+		; seconds, and the keys of the next driver with it.
+		if ExitKeyReleaseHoldsSuspend()
+				return
 		; Serialize the transition. This runs both from a 500 ms repeating timer and
 		; directly on each toggle; AHK pseudo-threads are interruptible, so a rapid
 		; double-toggle could otherwise interrupt Ergopti_OnSuspendEnter's teardown with
