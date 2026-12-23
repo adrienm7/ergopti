@@ -607,8 +607,19 @@
 		"subnav": {
 			"label": "Comparisons",
 			"layouts": "Layouts",
+			"analyzers": "Analyzers",
+			"optimizers": "Optimizers",
 			"apps": "Apps",
 			"trainers": "Typing trainers"
+		},
+		"families": {
+			"kicker": "The tools too",
+			"title": "Not only layouts.",
+			"lead": "The programs around the keyboard, each with what it does well and what it lacks.",
+			"analyzers": "They measure a layout on a text.",
+			"optimizers": "They search for a better layout.",
+			"apps": "They expand text, remap keys or automate.",
+			"trainers": "They teach a layout and train the fingers."
 		},
 		"layouts": {
 			"title": "Keyboard layouts compared: Bépo, Colemak, Dvorak, AZERTY",
@@ -642,6 +653,43 @@
 				"lead": "We chose the weights of the score, so read the measures too. Bold marks the best value of a column."
 			},
 			"facts_lead": "From their own pages, with the day we read them."
+		},
+		"analyzers": {
+			"title": "Keyboard layout analyzers compared, with what each lacks",
+			"description": "Tools that measure a keyboard layout, side by side: what each one measures, its strengths, its weaknesses, its last change and which to choose for which use.",
+			"heading": "Tools that measure a layout.",
+			"lead": "An analyzer types a text on a layout and says what it asks of the fingers.",
+			"next": "Tools that search for a layout"
+		},
+		"optimizers": {
+			"title": "Keyboard layout optimizers compared, with their limits",
+			"description": "Programs that search for a better keyboard layout: how each one searches, its strengths, its weaknesses, its last change and which to choose for which use.",
+			"heading": "Tools that search for a layout.",
+			"lead": "An optimizer moves keys, measures, and keeps what scores best. It finds what its measures reward, no more.",
+			"next": "Tools that measure a layout"
+		},
+		"family": {
+			"choose": {
+				"kicker": "In short",
+				"title": "Which one for which use.",
+				"lead": "The first is ours. The others are in alphabetical order."
+			},
+			"table_lead": "A dash means that we found no answer, not that the feature is missing.",
+			"each": {
+				"kicker": "One by one",
+				"title": "Strengths and weaknesses.",
+				"lead": "From each tool’s own pages and code, with the day we read them. An error? Tell us on GitHub."
+			},
+			"ours": "Made by us",
+			"strengths": "Strengths",
+			"weaknesses": "Weaknesses",
+			"changed": "last change: {date}",
+			"licences": {
+				"proprietary": "closed source",
+				"open_source": "open source",
+				"source_available": "source available",
+				"public_domain": "public domain"
+			}
 		},
 		"apps": {
 			"title": "Keyboard apps compared: Kanata, AutoHotkey, Espanso and more",
@@ -693,7 +741,18 @@
 			"statistics_history": "Statistics",
 			"accounts_required": "Needs an account",
 			"ads": "Ads",
-			"multiplayer": "Races"
+			"multiplayer": "Races",
+			"in_browser": "In the browser",
+			"own_text": "Your own text",
+			"french_text": "French text",
+			"dead_keys": "Dead keys",
+			"modifier_cost": "Counts Shift",
+			"layout_editing": "Move keys",
+			"tunable_weights": "Change the weights",
+			"single_score": "One score",
+			"share_link": "Link to share",
+			"desktop_app": "Desktop window",
+			"pinned_keys": "Pin keys"
 		},
 		"os": {
 			"windows": "Windows",
@@ -706,7 +765,8 @@
 			"bsd": "BSD",
 			"freebsd": "FreeBSD",
 			"firmware": "Keyboard firmware",
-			"any": "Any"
+			"any": "Any",
+			"service": "Online service"
 		},
 		"honest": {
 			"kicker": "Honestly",

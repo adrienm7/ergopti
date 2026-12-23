@@ -607,8 +607,19 @@
 		"subnav": {
 			"label": "Comparaisons",
 			"layouts": "Dispositions",
+			"analyzers": "Analyseurs",
+			"optimizers": "Optimiseurs",
 			"apps": "Applications",
 			"trainers": "Entraînement"
+		},
+		"families": {
+			"kicker": "Les outils aussi",
+			"title": "Pas seulement les dispositions.",
+			"lead": "Les programmes autour du clavier, avec ce que chacun fait bien et ce qui lui manque.",
+			"analyzers": "Ils mesurent une disposition sur un texte.",
+			"optimizers": "Ils cherchent une meilleure disposition.",
+			"apps": "Elles remplacent du texte, changent des touches ou automatisent.",
+			"trainers": "Ils apprennent une disposition et entraînent les doigts."
 		},
 		"layouts": {
 			"title": "Dispositions de clavier comparées : bépo, Ergo-L, AZERTY",
@@ -642,6 +653,43 @@
 				"lead": "Nous avons choisi les poids de la note : les mesures méritent donc d’être lues aussi. Le gras marque la meilleure valeur d’une colonne."
 			},
 			"facts_lead": "D’après leurs propres pages, avec le jour où nous les avons lues."
+		},
+		"analyzers": {
+			"title": "Analyseurs de disposition de clavier : le comparatif",
+			"description": "Les outils qui mesurent une disposition de clavier : ce que chacun mesure, ses forces, ses faiblesses, sa dernière modification et lequel choisir.",
+			"heading": "Les outils qui mesurent une disposition.",
+			"lead": "Un analyseur tape un texte sur une disposition et dit ce qu’elle demande aux doigts.",
+			"next": "Les outils qui cherchent une disposition"
+		},
+		"optimizers": {
+			"title": "Optimiseurs de disposition de clavier : le comparatif",
+			"description": "Les programmes qui cherchent une meilleure disposition de clavier : leur façon de chercher, leurs forces, leurs faiblesses et lequel choisir.",
+			"heading": "Les outils qui cherchent une disposition.",
+			"lead": "Un optimiseur déplace des touches, mesure, et garde ce qui obtient la meilleure note. Il trouve ce que ses mesures récompensent, rien de plus.",
+			"next": "Les outils qui mesurent une disposition"
+		},
+		"family": {
+			"choose": {
+				"kicker": "En bref",
+				"title": "Lequel pour quel usage.",
+				"lead": "Le premier est le nôtre. Les autres suivent l’ordre alphabétique."
+			},
+			"table_lead": "Un tiret signifie que nous n’avons pas trouvé la réponse, pas que la fonction manque.",
+			"each": {
+				"kicker": "Un par un",
+				"title": "Forces et faiblesses.",
+				"lead": "D’après les pages et le code de chaque outil, avec le jour de lecture. Une erreur ? Elle se signale sur GitHub."
+			},
+			"ours": "Notre outil",
+			"strengths": "Forces",
+			"weaknesses": "Faiblesses",
+			"changed": "dernière modification : {date}",
+			"licences": {
+				"proprietary": "code fermé",
+				"open_source": "code ouvert",
+				"source_available": "code consultable",
+				"public_domain": "domaine public"
+			}
 		},
 		"apps": {
 			"title": "Applications de clavier comparées : Kanata, AutoHotkey, Espanso",
@@ -693,7 +741,18 @@
 			"statistics_history": "Statistiques",
 			"accounts_required": "Compte obligatoire",
 			"ads": "Publicité",
-			"multiplayer": "Courses"
+			"multiplayer": "Courses",
+			"in_browser": "Dans le navigateur",
+			"own_text": "Texte personnel",
+			"french_text": "Texte français",
+			"dead_keys": "Touches mortes",
+			"modifier_cost": "Compte Maj",
+			"layout_editing": "Déplacer des touches",
+			"tunable_weights": "Poids modifiables",
+			"single_score": "Note unique",
+			"share_link": "Lien de partage",
+			"desktop_app": "Fenêtre de bureau",
+			"pinned_keys": "Touches fixées"
 		},
 		"os": {
 			"windows": "Windows",
@@ -706,7 +765,8 @@
 			"bsd": "BSD",
 			"freebsd": "FreeBSD",
 			"firmware": "Micrologiciel de clavier",
-			"any": "Tous"
+			"any": "Tous",
+			"service": "Service en ligne"
 		},
 		"honest": {
 			"kicker": "En toute franchise",

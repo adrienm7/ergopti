@@ -8,10 +8,11 @@
 	import Scroller from '#lib/components/site/Scroller.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
-	import { ROUTES } from '#lib/navigation.js';
+	import { COMPARISONS, ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
 	const { t, number, link } = pageTranslator();
+	const families = Object.entries(COMPARISONS).filter(([, route]) => route !== ROUTES.compare);
 	const language = (table) => t(`compare.layouts.languages.${table.language}`);
 </script>
 
@@ -109,8 +110,31 @@
 	<Catalogue entries={data.entries} />
 </Section>
 
+<Section
+	tone="alt"
+	kicker={t('compare.families.kicker')}
+	title={t('compare.families.title')}
+	lead={t('compare.families.lead')}
+>
+	<ul class="families">
+		{#each families as [id, route] (id)}
+			<li>
+				<a class="more" {...link(route)}>{t(`compare.subnav.${id}`)}</a>
+				<p>{t(`compare.families.${id}`)}</p>
+			</li>
+		{/each}
+	</ul>
+</Section>
+
 <style>
 	@layer page {
+		.families {
+			display: grid;
+			gap: var(--gap-large);
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+			margin-block-start: var(--gap);
+		}
+
 		.rankings {
 			display: grid;
 			gap: var(--gap-large);
@@ -120,6 +144,11 @@
 
 		.pairs {
 			margin-block-start: 2rem;
+		}
+
+		/* Two short lines in a narrow column: justified, their words would drift apart. */
+		.families p {
+			text-align: start;
 		}
 
 		h3 {

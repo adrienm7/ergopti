@@ -12,8 +12,10 @@
  */
 
 import { withFrenchSpaces } from '../i18n/core.js';
+import products from '#manifest/products.json' with { type: 'json' };
 import { translator } from '../i18n/index.js';
 import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
+import { ROUTES } from '../navigation.js';
 import { content } from './data.server.js';
 
 /** The module that compares the presentation of web sites, not products. */
@@ -92,4 +94,76 @@ export function catalogueEntries(lang, categories, shown = []) {
 	const lost = shown.find((id) => entries.every(({ features }) => features[id] === null));
 	if (lost) throw new Error(`comparisons: no product says anything of ${lost}`);
 	return entries.sort((a, b) => a.name.localeCompare(b.name, language));
+}
+
+/** The product of ours each family of tools compares with, by its module, and where it runs. */
+const OURS = { analyzer: 'lab', optimizer: 'lab' };
+/** Every tool of ours is free and its source is public. */
+const OUR_TERMS = { licence: 'open-source', price: 'free' };
+const OUR_PLATFORMS = ['web', 'windows', 'macos', 'linux'];
+
+/** The features a table shows, each « yes », « partial », « no » or null. */
+function supportOf(features, shown) {
+	const support = new Map(features.map(({ key, support: has }) => [wordKey(key), has]));
+	return Object.fromEntries(shown.map((id) => [id, support.get(id) ?? null]));
+}
+
+/** What a page says of a product after its name. */
+const judgementOf = ({ description, strengths, weaknesses, best_for: best }, say) => ({
+	description: say(description),
+	strengths: strengths.map(say),
+	weaknesses: weaknesses.map(say),
+	best: say(best)
+});
+
+/** Our own tool of a family, by the rules of the others. */
+function ourTool(module, shown, { t, say }) {
+	const ours = content.comparison_ours.find((entry) => entry.module === module);
+	return {
+		...judgementOf(ours, say),
+		id: 'ours',
+		name: products.products[OURS[module]].current.display,
+		ours: true,
+		route: ROUTES[OURS[module]],
+		licence: OUR_TERMS.licence,
+		price: say(OUR_TERMS.price),
+		systems: OUR_PLATFORMS.map((platform) => t(`compare.os.${platform}`)),
+		features: supportOf(ours.features, shown)
+	};
+}
+
+/**
+ * The tools of one family, ours first: what each does, its strengths, its weaknesses, the use
+ * it is right for, and whether it is still changing.
+ * @param {string|undefined} lang The language of the page's address, none for the default one.
+ * @param {string} module The module whose competitors.json holds the family.
+ * @param {string[]} shown The features the page compares, by the keys of its words.
+ * @returns {object[]} The tools, the others in alphabetical order.
+ * @throws {Error} When no tool of the family has one of the features.
+ */
+export function familyTools(lang, module, shown) {
+	const language = lang ?? DEFAULT_LANGUAGE;
+	const { t } = translator(language);
+	const say = sayIn(language);
+	const tools = content.comparisons.flatMap((product) => {
+		const said = product.modules.find((entry) => entry.module === module);
+		if (!said || !product.description) return [];
+		return {
+			...judgementOf(product, say),
+			id: product.id,
+			name: product.name,
+			url: product.url,
+			systems: product.platforms.map((platform) => t(`compare.os.${platform}`)),
+			features: supportOf(said.features, shown),
+			licence: product.licence ?? null,
+			price: say(product.price),
+			activity: product.activity ?? null,
+			read: product.checked,
+			sources: sourcesOf(product, said.features)
+		};
+	});
+	const lost = shown.find((id) => tools.every(({ features }) => features[id] === null));
+	if (lost) throw new Error(`comparisons: no ${module} says anything of ${lost}`);
+	const others = tools.sort((a, b) => a.name.localeCompare(b.name, language));
+	return [ourTool(module, shown, { t, say }), ...others];
 }
