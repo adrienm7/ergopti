@@ -118,6 +118,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	nav_layer                 = { why = "layers.toml is deployed whenever the integration is on; it has no manifest switch, and the features that enter it reach Karabiner on their own" },
 	game_apps                 = { why = "the games of layout.game_keys_apps only narrow the tap-hold rules tap_holds.enabled owns (frontmost_application_unless); game mode itself runs in Hammerspoon and needs no Karabiner" },
 	caps_lock_level           = { why = "an emulated layout's level on Caps Lock only adds a relay rule while the integration is on; the emulation runs in Hammerspoon without Karabiner, degraded on Caps Lock (platform_reason.caps_lock_level_needs_karabiner_on_macos)" },
+	control_signals_heard     = { why = "whether an event tap hears the F19/F20 and menu-key signals (the Accessibility permission); it only removes signals nobody hears, and switches no feature" },
 }
 
 -- The modules that reach Karabiner without this generator: through the remap
@@ -678,6 +679,49 @@ local function strip_exit_sentinels(value)
 		for index, item in ipairs(kept) do value[index] = item end
 	end
 	for _, nested in pairs(value) do strip_exit_sentinels(nested) end
+end
+
+--- Whether a Karabiner event only tells the driver something: the navigation
+--- layer's entry and exit, a tagged control, or a tap-hold's modifier marker.
+--- @param event any One entry of a `to` list.
+--- @return boolean
+local function is_driver_signal(event)
+	if type(event) ~= "table" then return false end
+	return event.key_code == LAYER_NAV_SENTINEL_NAME or event.key_code == LAYER_EXIT_SENTINEL_NAME
+		or (event.key_code == TAP_HOLD_MODIFIER_SENTINEL_NAME and event["repeat"] == false)
+end
+
+--- Removes the driver signals from every output of the final rules. The keymap
+--- tap deletes them before an application sees them; while the taps wait for
+--- the Accessibility permission nothing does, and an application takes the
+--- unknown key for typing (it replaces a selection) or opens its context menu.
+--- @param rules table Final rules, whose manipulators are replaced by copies.
+local function strip_driver_signals(rules)
+	local function strip(value)
+		for key, nested in pairs(value) do
+			-- `from` holds the keys the user presses, never an output.
+			if type(nested) == "table" and key ~= "from" then
+				local before = #nested
+				if before > 0 then
+					local kept = {}
+					for _, item in ipairs(nested) do
+						if not is_driver_signal(item) then kept[#kept + 1] = item end
+					end
+					if #kept ~= before then
+						-- An output that was only a signal is no output: an empty list
+						-- would be encoded as an object.
+						nested = #kept > 0 and kept or nil
+						value[key] = nested
+					end
+				end
+				if nested then strip(nested) end
+			end
+		end
+	end
+	for _, rule in ipairs(rules) do
+		rule.manipulators = deep_copy(rule.manipulators or {})
+		strip(rule.manipulators)
+	end
 end
 
 -- Structural equality: two encoded JSON texts of one table can differ by their
@@ -2765,7 +2809,13 @@ function M.build_karabiner_json(
 	-- graphs first instead of accidentally hiding the decoder's identity error.
 	local control_graph_valid, control_graph_err = validate_managed_rule_graph(all_rules)
 	if not control_graph_valid then return nil, control_graph_err end
-	rewrite_control_output(all_rules)
+	-- Without the event taps no signal is heard: the one-shot Shift stays
+	-- Karabiner's own sticky modifier, and no signal key reaches an application.
+	if state.control_signals_heard == false then
+		strip_driver_signals(all_rules)
+	else
+		rewrite_control_output(all_rules)
+	end
 
 	-- A single deployed config contains both pause states. Pause and resume only
 	-- toggle the generation-scoped variable; they never rewrite karabiner.json
