@@ -1186,6 +1186,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-answer-charts.cjs"],
 			"repro": "npm run test:answer-charts"
+		},
+		{
+			"id": "layout-licences",
+			"ordinal": 953,
+			"name": "layout analysis: every layout names its licence, linked to its text, or says none is known",
+			"cmd": "node",
+			"args": ["tools/test/test-layout-licences.cjs"],
+			"repro": "npm run test:layout-licences"
 		}
 	]
 }

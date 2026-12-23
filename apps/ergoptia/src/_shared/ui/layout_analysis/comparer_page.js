@@ -1081,6 +1081,7 @@
 		<p class="la-muted">
 			<small id="la-details-credit" class="la-details-credit"></small>
 			<a id="la-details-link" target="_blank" rel="noopener" hidden></a>
+			<small id="la-details-licence" class="la-details-credit"></small>
 		</p>
 		<p class="la-field la-versus">
 			<label for="la-versus" data-i18n="layout_analysis.details.versus"></label>
@@ -6637,6 +6638,36 @@
 			simplicity.append(body);
 		}
 
+		/** Who made a layout, its site, and under which licence it is published. */
+		function renderCredit(layout) {
+			$('la-details-credit').textContent =
+				layout.authors.length > 0
+					? t('layout_analysis.details.by', { authors: layout.authors.join(', ') })
+					: layout.source
+						? t('layout_analysis.details.from', { source: layout.source })
+						: '';
+			const link = $('la-details-link');
+			link.hidden = !layout.url;
+			link.href = layout.url || '#';
+			link.textContent = layout.url;
+			INFO.routeLink(link);
+			const line = $('la-details-licence');
+			line.textContent = '';
+			// A layout the visitor loaded is theirs: the page says nothing of its licence.
+			if (layout.origin === 'user') return;
+			const source = DATA.library_sources[layout.source];
+			const licence = DATA.licences[layout.licence || (source && source.licence_id)];
+			if (licence) {
+				const text = el('a', '', t('layout_analysis.details.licence', { licence: licence.name }));
+				text.href = licence.url;
+				text.target = '_blank';
+				text.rel = 'noopener';
+				INFO.routeLink(text);
+				line.append(text);
+			} else line.append(t('layout_analysis.details.licence_unknown'));
+			if (source && source.reencoded) line.append(` · ${t('layout_analysis.details.reencoded')}`);
+		}
+
 		/** One layout's contributions, finger load and every metric. */
 		function renderDetails() {
 			const section = $('la-details');
@@ -6648,18 +6679,7 @@
 				rank: result.rank
 			});
 			const layout = layoutOf(result.layout.id);
-			const credit = $('la-details-credit');
-			credit.textContent =
-				layout.authors.length > 0
-					? t('layout_analysis.details.by', { authors: layout.authors.join(', ') })
-					: layout.source
-						? t('layout_analysis.details.from', { source: layout.source })
-						: '';
-			const link = $('la-details-link');
-			link.hidden = !layout.url;
-			link.href = layout.url || '#';
-			link.textContent = layout.url;
-			INFO.routeLink(link);
+			renderCredit(layout);
 			fillVersus(result);
 			renderHeatmap(result);
 			renderWorst(result);
