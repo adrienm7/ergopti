@@ -26,6 +26,7 @@
 
 #Include %A_LineFile%\..\..\..\..\_generated\identifiers.ahk
 #Include %A_LineFile%\..\..\..\..\core\ui\engine\webview\reading_preferences.ahk
+#Include %A_LineFile%\..\..\..\..\core\ui\adapters\page_background.ahk
 
 #Requires AutoHotkey v2.0
 
