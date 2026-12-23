@@ -155,6 +155,10 @@
 		"macos": "macOS",
 		"linux": "Linux"
 	},
+	"stages": {
+		"alpha": "alpha",
+		"beta": "beta"
+	},
 	"nav": {
 		"label": "Main",
 		"layout": "Layout",

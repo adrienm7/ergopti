@@ -51,7 +51,7 @@ The installer is idempotent; any pre-existing `~/.hammerspoon/init.lua` is backe
 up first. **Don't run stock Hammerspoon and the bundled `Ergoptia.app` at the
 same time** — they compete for the same event taps.
 
-## Linux driver (alpha)
+## Linux driver
 
 The daemon lives in [`apps/ergoptia/src/linux/`](../apps/ergoptia/src/linux/)
 (entry: `ergopti_hotstrings.lua`, launcher: `install/ergopti-hotstrings`). It runs

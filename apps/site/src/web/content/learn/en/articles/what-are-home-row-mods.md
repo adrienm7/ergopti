@@ -317,7 +317,7 @@ macOS and Linux. It is worth being precise about what it does:
   the order of the releases. It is a tap when the key comes up first or when you
   are rolling on to a second key. It is a hold when the key pressed under it
   comes up first. That is the same idea as permissive hold. On Windows the
-  engine is built on AutoHotkey; on Linux, still in alpha, it reads the keyboard
+  engine is built on AutoHotkey; on Linux {{data:platforms.ergoptia.linux.badge}}, it reads the keyboard
   through the kernel's evdev interface and writes through uinput.
 - **macOS.** Ergoptia generates rules for Karabiner-Elements, which handles the
   keys below the level of applications. Karabiner cannot decide from the order

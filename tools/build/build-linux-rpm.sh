@@ -249,6 +249,8 @@ Ergoptia is a cross-platform keyboard optimizer that provides an intelligent
 hotstring engine, keystroke metrics, and AI-assisted text expansion. It runs
 as a user daemon on Linux via systemd.
 
+$(node "$APP_METADATA" field linux-stage)
+
 %prep
 %setup -q
 

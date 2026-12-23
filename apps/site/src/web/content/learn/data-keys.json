@@ -253,8 +253,16 @@
 			"description": "Current Ergopti layout version, {layouts.registry}/index.json entry `ergopti`.version.",
 			"status": "generated"
 		},
+		"platforms.ergoptia.windows.badge": {
+			"description": "The release stage of Ergoptia on Windows, declared in manifest/platforms.json: written after « Windows », it shows « (beta) », and nothing once stable; never typed by hand.",
+			"status": "generated"
+		},
+		"platforms.ergoptia.macos.badge": {
+			"description": "The release stage of Ergoptia on macOS, declared in manifest/platforms.json: written after « macOS », it shows « (beta) », and nothing once stable; never typed by hand.",
+			"status": "generated"
+		},
 		"platforms.ergoptia.linux.badge": {
-			"description": "Ergoptia's Linux maturity from the code's platform parity matrix ({ergoptia.shared}/settings/data/features/platform_parity.toml), rendered after « Linux » as a badge (e.g. « beta ») that links to the generated list of Linux's known gaps; never typed by hand.",
+			"description": "The release stage of Ergoptia on Linux, declared in manifest/platforms.json: written after « Linux », it shows « (beta) », and nothing once stable; never typed by hand.",
 			"status": "generated"
 		},
 		"tap_hold.ergoptia.default_activation_ms": {

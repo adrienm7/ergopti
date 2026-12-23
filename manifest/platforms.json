@@ -1,0 +1,22 @@
+{
+	"_comment": "The release stage of the app on each system, declared here and nowhere else. Change the stage of a system, then run `npm run gen:platform-stages` and `npm run gen`: the README files, the site (data key platforms.<app slug>.<system>.badge), the release notes and the Linux package descriptions follow. stages holds the closed list: notice is the sentence shown where there is room for one, and a stage without a notice shows nothing beside a system's name. tools/lib/platform-stages.cjs reads this file; tools/test/test-platform-stages.cjs refuses a stage typed beside a system anywhere else.",
+	"schema": 1,
+	"stages": {
+		"alpha": {
+			"meaning": "An early version: features are missing, and others can break or change.",
+			"notice": "The {system} version is an alpha: features are missing, and others can break or change."
+		},
+		"beta": {
+			"meaning": "Usable every day, but tested on fewer computers than a stable version, with a few known gaps.",
+			"notice": "The {system} version is a beta: it is usable every day, but it has been tested on fewer computers and has a few known gaps."
+		},
+		"stable": {
+			"meaning": "The normal state: nothing is shown beside the name of the system."
+		}
+	},
+	"systems": {
+		"windows": { "name": "Windows", "stage": "stable" },
+		"macos": { "name": "macOS", "stage": "stable" },
+		"linux": { "name": "Linux", "stage": "beta" }
+	}
+}

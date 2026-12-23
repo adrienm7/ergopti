@@ -21,6 +21,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse as parseToml } from 'smol-toml';
+import siteEnglish from '#lib/i18n/locales/en.json' with { type: 'json' };
+import siteFrench from '#lib/i18n/locales/fr.json' with { type: 'json' };
 import { aiModelCount } from '#lib/server/ai-catalogue.server.js';
 import { readJson, readLocale, repoPaths } from '#lib/server/driver-files.server.js';
 import { HOTSTRINGS_ROOT } from '#lib/server/hotstring-catalogue.server.js';
@@ -35,6 +37,8 @@ const UI_ROOT = resolve(SHARED_ROOT, 'ui');
 const LOCALES_ROOT = resolve(SHARED_ROOT, 'core/i18n/data/locales');
 // Canonical language display order — single source shared with the drivers.
 const LOCALE_ORDER_PATH = resolve(SHARED_ROOT, 'core/i18n/data/locale_order.json');
+// What the site generates from the drivers and the manifests.
+const SITE_CONTENT = repoPaths.abs('site', 'content/data/_generated/site_content.json');
 const LOCALE_NAMES_PATH = resolve(SHARED_ROOT, 'core/i18n/data/locale_names.json');
 
 // ================================================
@@ -357,5 +361,9 @@ export function featuresData() {
 
 /** Installation sub-page: the bundled macOS apps of the platform list. */
 export function installationData() {
-	return { macosApps: loadMacosApps() };
+	const { status } = readJson(SITE_CONTENT).platforms.linux;
+	return {
+		macosApps: loadMacosApps(),
+		linuxStage: status && { fr: siteFrench.stages[status], en: siteEnglish.stages[status] }
+	};
 }

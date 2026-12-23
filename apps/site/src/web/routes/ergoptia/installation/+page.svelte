@@ -29,4 +29,4 @@ Sub-page of the Ergoptia section; it loads only its own sections. The shell
 <h1 class="ep-subpage-title">{t('Installation')}</h1>
 
 <Steps />
-<Platforms macosApps={data.macosApps} />
+<Platforms macosApps={data.macosApps} linuxStage={data.linuxStage} />

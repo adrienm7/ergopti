@@ -788,7 +788,7 @@
 				"Runs as a Linux daemon below the display server, so it works under Wayland.",
 				"Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing.",
 				"{@app} covers Windows and macOS with the same feature set, and adds hotstrings, predictions and metrics.",
-				"Its Linux driver is still an alpha; keyd is the more proven choice on Linux today."
+				"Its Linux driver is younger; keyd is the more proven choice on Linux today."
 			],
 			"summary": "The lightweight Linux daemon many Linux users already run."
 		},

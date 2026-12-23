@@ -35,8 +35,6 @@ export default {
 	// ── <head> ─────────────────────────────────────────────────────────────
 	'Ergoptia — la frappe augmentée, gratuite et locale':
 		'Ergoptia — augmented typing, free and local',
-	'Ergoptia transforme votre frappe en temps réel : {n} expansions et corrections, prédictions IA 100 % locales ({m} modèles), tap-holds, gestes trackpad, métriques de frappe. Gratuit et open-source, sur Windows et macOS (Linux en alpha).':
-		'Ergoptia transforms your typing in real time: {n} expansions and corrections, 100% local AI predictions ({m} models), tap-holds, trackpad gestures, typing metrics. Free and open-source, on Windows and macOS (Linux in alpha).',
 
 	// ── Navigation ───────────────────────────────────────────────────────────
 	'Pour qui ?': 'Who for?',
@@ -68,11 +66,9 @@ export default {
 	'Gratuit · Open-source · Aucun compte, aucune télémétrie':
 		'Free · Open-source · No account, no telemetry',
 	'Télécharger pour macOS': 'Download for macOS',
-	'Télécharger pour Linux (alpha)': 'Download for Linux (alpha)',
 	'Télécharger pour Windows': 'Download for Windows',
 	'Afficher les fenêtres au style Windows': 'Show the windows in Windows style',
 	'Afficher les fenêtres au style macOS': 'Show the windows in macOS style',
-	'Afficher les fenêtres au style Linux (alpha)': 'Show the windows in Linux style (alpha)',
 	'Découvrir les fonctionnalités': 'Discover the features',
 
 	// ── Promises ─────────────────────────────────────────────────────────────
@@ -169,8 +165,6 @@ export default {
 	'Chaque fonctionnalité se désactive d’un clic dans le menu, et l’application se retire comme n’importe quelle autre. Vos données (base SQLite locale) vous appartiennent et partent avec.':
 		'Every feature switches off with one click in the menu, and the application removes like any other. Your data (a local SQLite database) is yours and leaves with it.',
 	'Windows, macOS ou Linux ?': 'Windows, macOS or Linux?',
-	'Windows, macOS et Linux partagent de nombreuses fonctionnalités. Leur disponibilité, leurs conditions et certains comportements diffèrent selon le système : consultez les inventaires ci-dessous et l’audit de parité du dépôt. Le pilote Linux reste en alpha.':
-		'Windows, macOS and Linux share many features. Availability, requirements and some behaviors differ by system: see the inventories below and the repository parity audit. The Linux driver remains in alpha.',
 
 	// ── Comparison ───────────────────────────────────────────────────────────
 	'Autocorr. native': 'Native autocorrect',

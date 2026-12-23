@@ -37,6 +37,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { shared } = require('./paths.cjs');
+const { stageOf } = require('./platform-stages.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE = shared('core', 'text', 'data', 'app_metadata.json');
@@ -102,6 +103,7 @@ function readMetadata(root = ROOT) {
 	if (!/^[a-z0-9.-]+\.[a-z]+$/.test(domain)) fail(`CNAME is not a bare domain: "${domain}".`);
 	const { github } = JSON.parse(fs.readFileSync(DEFAULTS, 'utf8'));
 	const identifiers = JSON.parse(fs.readFileSync(IDENTIFIERS, 'utf8'));
+	const linuxStage = stageOf('linux').notice;
 	const repository = `https://${identifiers.hosts.github}/${github.owner}/${github.repo}`;
 	return Object.freeze({
 		...readLicense(root),
@@ -109,7 +111,9 @@ function readMetadata(root = ROOT) {
 		publisher: data.publisher,
 		maintainer: `${readLicense(root).holder} <${data.maintainer_email}>`,
 		summary: data.summary,
-		description: Object.freeze([...data.description]),
+		// Only the Linux packages print the long description.
+		description: Object.freeze([...data.description, ...(linuxStage ? [linuxStage] : [])]),
+		linuxStage,
 		macosCategory: data.macos_category,
 		freedesktopCategories: Object.freeze([...data.freedesktop_categories]),
 		keywords: Object.freeze([...data.keywords]),

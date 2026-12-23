@@ -241,9 +241,8 @@ function putSiteContent(put, content, slug) {
 	const source = repoPaths.rel('site', `${GENERATED}/site_content.json`);
 	put(`hotstrings.${slug}.count`, content.counts.hotstrings, null, source, 'hotstrings');
 	for (const [os, platform] of Object.entries(content.platforms)) {
-		// An OS without a declared status carries no badge, so no key.
-		if (platform.status === null) continue;
-		put(`platforms.${slug}.${os}.badge`, platform.status, null, source, 'platforms');
+		// A stable system has nothing to show, and the texts that quote it stay valid.
+		put(`platforms.${slug}.${os}.badge`, platform.status ?? '', null, source, 'platforms');
 		put(`platforms.${slug}.${os}.gaps.count`, platform.gaps.length, null, source, 'platforms');
 	}
 	const flatten = (prefix, value) => {

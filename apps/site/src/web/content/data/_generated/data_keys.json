@@ -43574,6 +43574,22 @@
 			"value": 3,
 			"unit": null
 		},
+		"platforms.ergoptia.macos.badge": {
+			"value": "",
+			"unit": null
+		},
+		"platforms.ergoptia.macos.gaps.count": {
+			"value": 2,
+			"unit": null
+		},
+		"platforms.ergoptia.windows.badge": {
+			"value": "",
+			"unit": null
+		},
+		"platforms.ergoptia.windows.gaps.count": {
+			"value": 1,
+			"unit": null
+		},
 		"tap_hold.ergoptia.default_activation_ms": {
 			"value": 200,
 			"unit": "ms"

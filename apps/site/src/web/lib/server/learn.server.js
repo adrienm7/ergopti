@@ -24,7 +24,7 @@ import history from '../../content/data/_history/site_history.json';
 import glossarySet from '../../content/learn/en/glossary-set.json';
 import pages from '../../content/learn/pages.json';
 import { translator } from '../i18n/index.js';
-import { dataValue } from './data.server.js';
+import { dataValue, requiredValue } from './data.server.js';
 
 const { t, number } = translator();
 const files = import.meta.glob('../../content/learn/en/*/*.md', {
@@ -41,6 +41,8 @@ const WORDS_PER_MINUTE = 220;
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const DEMO_LINE = /^::demo\{name="[^"]+"\}$/gm;
 const DATA_VALUE = /\{\{data:([^}]+)\}\}/g;
+/** The release stage of the app after the name of a system, with the blank between them. */
+const STAGE_VALUE = /\s*\{\{data:(platforms\.[^}]+\.badge)\}\}/g;
 
 const entries = new Map(
 	Object.entries(files).map(([file, text]) => {
@@ -92,6 +94,12 @@ function printValue(key) {
 	return typeof value === 'number' ? number(value) : value;
 }
 
+/** A release stage in brackets after the name of its system, and nothing once stable. */
+function printStage(key) {
+	const stage = requiredValue(key);
+	return stage && ` (${t(`stages.${stage}`)})`;
+}
+
 /**
  * Render a body.
  * @param {string} source The Markdown.
@@ -129,7 +137,10 @@ function render(source) {
 			}
 		}
 	});
-	const text = source.replace(DEMO_LINE, '').replace(DATA_VALUE, (_, key) => printValue(key));
+	const text = source
+		.replace(DEMO_LINE, '')
+		.replace(STAGE_VALUE, (_, key) => printStage(key))
+		.replace(DATA_VALUE, (_, key) => printValue(key));
 	return { html: marked.parse(text), contents };
 }
 

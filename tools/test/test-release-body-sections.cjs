@@ -61,6 +61,7 @@ const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'actio
 const BODY_STEP = 'Write release body with platform sections';
 const qualification = require('../ci/dev-release-qualification.cjs');
 const signing = require('../ci/windows-stable-signing.cjs');
+const { stageOf } = require('../lib/platform-stages.cjs');
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
 const EN = fillCatalogue(
@@ -399,6 +400,11 @@ function buildCiBody(
 			continue;
 		}
 		// The minimum system comes from the real generator the step runs.
+		const stage = /^([a-z]+)_stage="\$\(node \S+\/platform-stages\.cjs notice \1\)"$/.exec(trimmed);
+		if (stage) {
+			env[`${stage[1]}_stage`] = stageOf(stage[1]).notice;
+			continue;
+		}
 		if (/^minimum_system="\$\(node \S+\/release-minimum-system\.cjs line\)"$/.test(trimmed)) {
 			env.minimum_system = require('../build/release-minimum-system.cjs').line();
 			continue;

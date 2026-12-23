@@ -5,7 +5,7 @@
 MODULE: Ergoptia Page — Platforms & Download
 DESCRIPTION:
 The three-driver story, a configuration inventory projected from the shared
-manifest, the Linux alpha disclaimer, and the download call-to-action.
+manifest, the release stage of Linux, and the download call-to-action.
 
 A declaration does not prove runtime behavior or the absence of an equivalent
 under another configuration path.
@@ -25,8 +25,10 @@ under another configuration path.
 	import menuGaps from './menu-gaps.json';
 	import behaviors from './behavior-inventory.json';
 
-	/** @type {{macosApps: Array<{id: string, name: string, description: string, descriptionEn: string}>}} */
-	let { macosApps } = $props();
+	/** @type {{macosApps: Array<{id: string, name: string, description: string, descriptionEn: string}>, linuxStage: {fr: string, en: string}|null}} */
+	let { macosApps, linuxStage } = $props();
+	/** The release stage of the Linux version, null once it is stable. */
+	const stage = $derived(linuxStage && localized(linuxStage.fr, linuxStage.en));
 
 	// The five inventory tables hold thousands of cells: each one renders only
 	// while its panel is open, so the page does not build them up front.
@@ -69,7 +71,9 @@ under another configuration path.
 							<th>
 								<i class="icon-linux" aria-hidden="true"></i>
 								<span class="os-name">Linux</span>
-								<span class="os-driver">Lua · alpha</span>
+								<span class="os-driver"
+									>Lua{#if stage}{` · ${stage}`}{/if}</span
+								>
 							</th>
 						</tr>
 					</thead>
@@ -151,7 +155,9 @@ under another configuration path.
 							<th>
 								<i class="icon-linux" aria-hidden="true"></i>
 								<span class="os-name">Linux</span>
-								<span class="os-driver">Lua · alpha</span>
+								<span class="os-driver"
+									>Lua{#if stage}{` · ${stage}`}{/if}</span
+								>
 							</th>
 						</tr>
 					</thead>
@@ -197,7 +203,9 @@ under another configuration path.
 							<th>
 								<i class="icon-linux" aria-hidden="true"></i>
 								<span class="os-name">Linux</span>
-								<span class="os-driver">Lua · alpha</span>
+								<span class="os-driver"
+									>Lua{#if stage}{` · ${stage}`}{/if}</span
+								>
 							</th>
 						</tr>
 					</thead>
@@ -243,7 +251,9 @@ under another configuration path.
 							<th>
 								<i class="icon-linux" aria-hidden="true"></i>
 								<span class="os-name">Linux</span>
-								<span class="os-driver">Lua · alpha</span>
+								<span class="os-driver"
+									>Lua{#if stage}{` · ${stage}`}{/if}</span
+								>
 							</th>
 						</tr>
 					</thead>
@@ -393,7 +403,9 @@ under another configuration path.
 					href={urlLinux}
 					download={!!ui.release}
 				>
-					<i class="icon-linux" aria-hidden="true"></i><span>Linux <small>(alpha)</small></span>
+					<i class="icon-linux" aria-hidden="true"></i><span
+						>Linux{#if stage}{' '}<small>({stage})</small>{/if}</span
+					>
 				</a>
 			</div>
 			<p class="cta-brew">

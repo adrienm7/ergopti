@@ -43,6 +43,7 @@ const siteContent = require('../codegen/codegen-site-content.cjs');
 const layoutMetrics = require('../codegen/codegen-site-layout-metrics.cjs');
 const siteHistory = require('../codegen/codegen-site-history.cjs');
 const dataKeys = require('../codegen/codegen-site-data-keys.cjs');
+const { stageOf } = require('../lib/platform-stages.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
@@ -246,16 +247,10 @@ for (const entry of [...model.packages, ...model.apps]) {
 }
 assert.ok(model.packages.length > 0 && model.apps.length > 0);
 {
-	// The badge is the status platform_parity.toml declares, never typed elsewhere.
-	const parity = require('smol-toml').parse(
-		fs.readFileSync(
-			repoPaths.abs('ergoptia.shared', 'settings/data/features/platform_parity.toml'),
-			'utf8'
-		)
-	);
+	// The badge is the stage the platforms manifest declares, never typed elsewhere.
 	for (const os of ['windows', 'macos', 'linux']) {
 		const platform = model.platforms[os];
-		assert.equal(platform.status, parity.platform_status?.[os]?.status ?? null, `${os}: status`);
+		assert.equal(platform.status, stageOf(os).shown, `${os}: status`);
 		for (const gap of platform.gaps)
 			assert.ok(
 				gap.reason || gap.finding,
@@ -304,7 +299,7 @@ for (const corpus of metrics.corpora) {
 	assert.equal(table.keys['counts.hotstrings'].value, model.counts.hotstrings);
 	for (const [os, platform] of Object.entries(model.platforms)) {
 		const badge = Object.entries(table.keys).find(([key]) => key.endsWith(`.${os}.badge`));
-		assert.equal(badge ? badge[1].value : null, platform.status, `${os}: badge key`);
+		assert.equal(badge ? badge[1].value : null, platform.status ?? '', `${os}: badge key`);
 	}
 	assert.deepEqual(
 		table.keys[`analysis.${result.layout}.finger_load_li.${corpus.id}`].value,

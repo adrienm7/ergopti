@@ -517,6 +517,7 @@
 		"watch:ahk:uninstall": "node ./tools/dev/uninstall-ahk-watcher.js",
 		"gen:diagram": "node ./tools/codegen/gen-architecture-diagram.cjs",
 		"gen:where": "node ./tools/codegen/codegen-where.cjs",
+		"gen:platform-stages": "node ./tools/codegen/codegen-platform-stages.cjs",
 		"gen:glossary": "node ./tools/codegen/codegen-glossary.cjs",
 		"gen:commit-scopes": "node ./tools/codegen/codegen-commit-scopes.cjs",
 		"lint:commit-scopes": "node ./tools/lint/check-commit-scopes.cjs",

@@ -236,10 +236,16 @@ async function main() {
 	await checkLanguages();
 
 	const catalogues = filesOf(path.join(SITE, 'lib', 'i18n', 'locales'), ['.json']);
+	// Only the words of the stages themselves may stand in a catalog, under `stages`.
+	const withoutStages = (key, value) => (key === 'stages' ? undefined : value);
+	const textOf = (file) => {
+		const text = fs.readFileSync(file, 'utf8');
+		return file.endsWith('.json') ? JSON.stringify(JSON.parse(text, withoutStages)) : text;
+	};
 	for (const file of [...catalogues, ...filesOf(group, ['.svelte', '.js'])])
 		assert.doesNotMatch(
-			fs.readFileSync(file, 'utf8'),
-			/\b(?:alpha|beta)\b/i,
+			textOf(file),
+			/\b(?:alpha|beta|bêta)(?!\w)/i,
 			`${path.relative(SITE, file)} types a release status`
 		);
 

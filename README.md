@@ -33,12 +33,12 @@ the free, local-first typing-automation suite that works on any layout.**
 
 ## Install
 
-| What                      | How                                                                                                                                                          |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The Ergopti layout        | The per-OS files at [ergopti.fr/utilisation](https://ergopti.fr/utilisation), or the [online emulator](https://ergopti.fr/utilisation#clavier_emulation)     |
-| Ergoptia on Windows       | `Ergoptia.exe` from the [latest release](https://github.com/adrienm7/ergopti/releases/latest); see the [Windows driver](apps/ergoptia/src/windows/README.md) |
-| Ergoptia on macOS         | `brew tap adrienm7/ergopti && brew install --cask ergoptia`, or the release's `Ergoptia.app.zip`; see the [macOS driver](apps/ergoptia/src/macos/README.md)  |
-| Ergoptia on Linux (alpha) | The release's `.deb`, `.rpm`, AppImage or Flatpak; see the [Linux driver](apps/ergoptia/src/linux/README.md)                                                 |
+| What                                                        | How                                                                                                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The Ergopti layout                                          | The per-OS files at [ergopti.fr/utilisation](https://ergopti.fr/utilisation), or the [online emulator](https://ergopti.fr/utilisation#clavier_emulation)     |
+| Ergoptia on Windows<!-- stage:windows --><!-- /stage -->    | `Ergoptia.exe` from the [latest release](https://github.com/adrienm7/ergopti/releases/latest); see the [Windows driver](apps/ergoptia/src/windows/README.md) |
+| Ergoptia on macOS<!-- stage:macos --><!-- /stage -->        | `brew tap adrienm7/ergopti && brew install --cask ergoptia`, or the release's `Ergoptia.app.zip`; see the [macOS driver](apps/ergoptia/src/macos/README.md)  |
+| Ergoptia on Linux<!-- stage:linux --> (beta)<!-- /stage --> | The release's `.deb`, `.rpm`, AppImage or Flatpak; see the [Linux driver](apps/ergoptia/src/linux/README.md)                                                 |
 
 No feature needs administrator rights. On macOS, the key-remapping engine is
 installed only when a feature that needs it is turned on.

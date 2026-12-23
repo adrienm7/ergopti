@@ -30,7 +30,7 @@ FEATURES & RATIONALE:
 	let { actionGroups } = $props();
 
 	// Map the page's OS toggle to the catalog's platform tags. Linux only
-	// gets the cross-platform entries (its gesture engine is still alpha).
+	// gets the cross-platform entries.
 	let platformTag = $derived(
 		ui.osStyle === 'macos' ? 'hs' : ui.osStyle === 'windows' ? 'ahk' : null
 	);

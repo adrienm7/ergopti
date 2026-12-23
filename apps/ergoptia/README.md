@@ -14,15 +14,15 @@ unchanged; its split into the module template (`src/{common,windows,macos,linux}
 ([section 9.8](../../docs/plans/restructure-by-product.md)). Until then the
 paths manifest lists it in `legacy`, which the structure gate reads.
 
-| Folder            | What it holds                                                                    |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `src/_shared/`    | Code, data, locales and WebView windows every driver reads                       |
-| `src/windows/`    | The Windows driver; see its [README](src/windows/README.md)                      |
-| `src/macos/`      | The macOS driver and its native launcher; see its [README](src/macos/README.md)  |
-| `src/linux/`      | The Linux driver (alpha); see its [README](src/linux/README.md)                  |
-| `src/extensions/` | Extension packs the drivers enumerate beside `src/_shared/`                      |
-| `docs/`           | Architecture, ADRs, security notes and the test strategy of the app              |
-| `old/`            | Former releases the site's version history and the layout comparisons still read |
+| Folder            | What it holds                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `src/_shared/`    | Code, data, locales and WebView windows every driver reads                                                         |
+| `src/windows/`    | The Windows driver<!-- stage:windows --><!-- /stage -->; see its [README](src/windows/README.md)                   |
+| `src/macos/`      | The macOS driver<!-- stage:macos --><!-- /stage --> and its native launcher; see its [README](src/macos/README.md) |
+| `src/linux/`      | The Linux driver<!-- stage:linux --> (beta)<!-- /stage -->; see its [README](src/linux/README.md)                  |
+| `src/extensions/` | Extension packs the drivers enumerate beside `src/_shared/`                                                        |
+| `docs/`           | Architecture, ADRs, security notes and the test strategy of the app                                                |
+| `old/`            | Former releases the site's version history and the layout comparisons still read                                   |
 
 Some folders of `_shared/` are module mounts: generated copies of package
 code (manifest/paths.json `mounts`). Edit the package, never the mount.
@@ -129,7 +129,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: Runs as a Linux daemon below the display server, so it works under Wayland.
   - Deliberate difference: Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing.
   - Deliberate difference: Ergoptia covers Windows and macOS with the same feature set, and adds hotstrings, predictions and metrics.
-  - Deliberate difference: Its Linux driver is still an alpha; keyd is the more proven choice on Linux today.
+  - Deliberate difference: Its Linux driver is younger; keyd is the more proven choice on Linux today.
 - **[xremap](https://github.com/xremap/xremap)**, compared with xremap v0.16.6 (git tag) on 2026-12-21 (Linux; open-source, free).
   - An application-aware remapper for Linux.
   - [Multi-purpose key reference](https://github.com/xremap/xremap/blob/master/doc/reference_multipurpose_key.md): Decision phases and interrupts

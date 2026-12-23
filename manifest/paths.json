@@ -622,6 +622,10 @@
 			"path": "manifest/paths.json"
 		},
 		{
+			"task": "Change the release stage of a system (alpha, beta, stable)",
+			"path": "manifest/platforms.json"
+		},
+		{
 			"task": "Change a product name",
 			"path": "manifest/products.json"
 		},

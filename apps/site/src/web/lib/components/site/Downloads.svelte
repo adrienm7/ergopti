@@ -24,7 +24,7 @@ from the release itself, and sends macOS straight to its file.
 		<li class="card">
 			<h3>
 				{t(`platforms.${id}`)}
-				{#if status}<span class="badge">{status}</span>{/if}
+				{#if status}<span class="badge">{t(`stages.${status}`)}</span>{/if}
 			</h3>
 			<p>{t(`app.download.${id}.detail`)}</p>
 			{#if id === ASKS}
