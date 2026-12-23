@@ -42,6 +42,7 @@ local KeyboardLayout = require("layouts.adapters.keyboard_layout")
 local layout_plan, layout_plan_current, layout_plan_view = KeyboardLayout.plan, KeyboardLayout.plan_current, KeyboardLayout.plan_view
 local XkbCapture = require("layouts.adapters.xkb_capture")
 local Clipboard = require("clipboard.adapters.clipboard")
+local OwedRestore = require("clipboard.adapters.owed_restore")
 local OutputTransaction = require("hotstrings.engine.output_transaction")
 local ModifierBroker = require("platform.input.modifier_broker")
 local broker_for_channel = ModifierBroker.for_channel
@@ -117,11 +118,13 @@ local CLIPBOARD_PASTE_PHASE = "clipboard paste"
 --- logged and given up, never kept as output debt. Holding it made one
 --- refused restore on KDE Plasma's Wayland stop the keyboard, then refuse the
 --- final and the startup output retirement, a crash loop (2026-11-25).
-local function retire_clipboard()
+--- @param delivered boolean|nil True after a delivered paste, whose clipboard may go back later.
+local function retire_clipboard(delivered)
+	OwedRestore.settle()
 	local close = _clipboard_cleanup
 	if not close then return end
 	_clipboard_cleanup = nil
-	local checked, closed = pcall(close)
+	local checked, closed = pcall(close, delivered)
 	if not checked or closed ~= true then
 		Logger.error(LOG, "The clipboard restoration did not settle; it is given up so typing goes on.")
 	end
@@ -615,8 +618,8 @@ local function prepare_replacement(text, publication, owner, paste)
 		clip_prepare, clip_paste, clip_close = clip.prepare, clip.paste, clip.close
 		assert(type(clip_prepare) == "function" and type(clip_paste) == "function" and type(clip_close) == "function",
 			"invalid clipboard stage")
-		owned_close = function()
-			if clip_close() ~= true then return false end
+		owned_close = function(delivered)
+			if clip_close(delivered) ~= true then return false end
 			clip_closed = true
 			return true
 		end
@@ -626,17 +629,17 @@ local function prepare_replacement(text, publication, owner, paste)
 		prepared.current()
 		prepared.clipboard_paste = function(output)
 			prepared.source_current()
-			local pasted = clip_paste(output)
+			local pasted = clip_paste(output, true) -- Until the application took the text.
 			if admission_error then error(admission_error, 0) end
 			prepared.source_current()
 			return pasted == true
 		end
 		return true
 	end
-	--- Cleanup uses the captured owner even after its public APIs are replaced.
-	function prepared.close_clipboard()
+	--- Cleanup uses the captured owner even after its public APIs are replaced; `delivered` as in retire_clipboard.
+	function prepared.close_clipboard(delivered)
 		if not clip or clip_closed then return true end
-		if _clipboard_cleanup == owned_close then retire_clipboard() end
+		if _clipboard_cleanup == owned_close then retire_clipboard(delivered) end
 		return true
 	end
 	return prepared
@@ -1335,7 +1338,7 @@ function M.inject(backspace_count, replacement_text, is_private, replay_terminat
 		end
 	end, is_private, physical_input == true and backspace_count == 0 and not is_private and replay_terminator == nil)
 	-- Best effort: the replacement was delivered whatever the restoration does.
-	pcall(prepared.close_clipboard)
+	pcall(prepared.close_clipboard, ran and result.ok == true)
 	if not ran then
 		result = { ok = false, error = "output transaction raised before its cleanup receipt", failed_phase = "output transaction",
 			cleanup_ok = false, native_cleanup_ok = false }
