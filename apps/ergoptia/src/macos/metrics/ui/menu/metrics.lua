@@ -557,6 +557,7 @@ function M.build(ctx)
 	local dyn_handlers = {}
 
 	local list_providers = {
+		metrics_accessibility = require("menu.ui.builder.accessibility_rows").provider("metrics_menu", "metrics_accessibility"),
 		exclude_apps = rows_exclude_apps,
 	}
 
@@ -766,6 +767,7 @@ function M.build(ctx)
 	if not rawequal(root, current_root) or not rawequal(top, current_top)
 		or not rawequal(section, current_section) or not rawequal(parent, current_parent)
 		or not metrics_parent_unchanged(parent, fields) then return nil end
+	require("menu.ui.builder.accessibility_rows").decorate(projected)
 	return projected
 end
 

@@ -1342,6 +1342,12 @@
 			"not_testable": "The icon is drawn by Finder and Quick Look, which no run captures. The grid-shaped master is checked at build (test-macos-app-icon-shape)."
 		},
 		{
+			"id": "boot_without_accessibility",
+			"title": "The app without the Accessibility permission",
+			"checks": [],
+			"not_testable": "Needs Accessibility withdrawn and granted by hand in System Settings while the app runs; a field run needs Accessibility to run at all. The whole boot, the grant and the removal are replayed on a simulated Mac (tests/e2e/boot, boot-without-accessibility), and the launch gate boots the packaged app without the permission."
+		},
+		{
 			"id": "accessibility_guidance_app",
 			"title": "Accessibility guidance names Ergoptia.app",
 			"checks": [],
