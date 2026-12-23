@@ -59,6 +59,8 @@ function reportCli(failedScript, full = true, files = ['docs/audits/performance/
 		if (name === './lib/wine-gate.cjs')
 			return { run: () => ({ skipped: 'no Wine in this fixture' }) };
 		if (name === 'node:fs') return { ...fs, existsSync: () => false };
+		// It reads real commits; this fixture's range names none.
+		if (name === '../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };
 		// The range's changed paths, as Git's inventory reader returns them.
 		if (name === '../lib/git-paths.cjs') return { gitPaths: () => [...files] };
 		if (name === 'node:child_process')

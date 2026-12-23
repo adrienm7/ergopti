@@ -6,12 +6,13 @@
 	"entry": "src/common/matcher/init.lua",
 	"test": "npm run test:linux",
 	"platforms": {
-		"windows": "The Windows driver runs its own AutoHotkey engine, which stays in the app and replays this module's vectors.",
+		"windows": true,
 		"macos": true,
 		"linux": true,
-		"web": "The browser runs @ergopti/hotstrings-web, which replays this module's vectors."
+		"web": true
 	},
 	"where": [
+		{ "task": "Change how a driver types an expansion", "path": "src" },
 		{ "task": "Change how a typed trigger is matched", "path": "src/common/matcher/init.lua" },
 		{ "task": "Change a hotstring template placeholder", "path": "src/common/template" },
 		{

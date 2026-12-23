@@ -55,6 +55,9 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.ci', 'js-feature-matrix.cjs'),
 	// The closed commit scope list, which verify-change checks over a pushed range.
 	repoPaths.rel('tools.lib', 'commit-scopes.cjs'),
+	// The mount edit check of a pushed range, and the mounts it reads.
+	repoPaths.rel('tools.lint', 'check-mount-edits.cjs'),
+	repoPaths.rel('tools.build', 'build-module-mounts.cjs'),
 	repoPaths.rel('tools.lib', 'modules.cjs'),
 	repoPaths.rel('tools.lib', 'module-structure.cjs'),
 	repoPaths.rel('tools.lib', 'git-paths.cjs')

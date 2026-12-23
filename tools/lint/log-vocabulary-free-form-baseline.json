@@ -1,8 +1,8 @@
 {
 	"_comment": "Free-form reason and phase literals per driver source file: prose or runtime-built values that cannot join a closed enum. Counts may only go down; lower them with node tools/test/test-logger-scalars-single-source.cjs --shrink.",
 	"phase": {
-		"apps/ergoptia/windows/metrics/engine/journal/prefetch.ahk": 2,
-		"apps/ergoptia/windows/settings/engine/migration/transition.ahk": 1
+		"apps/ergoptia/windows/settings/engine/migration/transition.ahk": 1,
+		"packages/services/metrics/src/windows/engine/journal/prefetch.ahk": 2
 	},
 	"reason": {
 		"packages/services/ai/src/macos/adapters/python_interpreter.lua": 3,
@@ -24,7 +24,7 @@
 		"apps/ergoptia/windows/core/lifecycle/engine/lifecycle.ahk": 1,
 		"apps/ergoptia/windows/diagnostics/engine/reports/snapshot.ahk": 1,
 		"apps/ergoptia/windows/keyboard/engine/keys/constants.ahk": 2,
-		"apps/ergoptia/windows/metrics/engine/reader/rebuild.ahk": 1,
+		"packages/services/metrics/src/windows/engine/reader/rebuild.ahk": 1,
 		"apps/ergoptia/windows/platform/input/hook_dispatcher.ahk": 1,
 		"apps/ergoptia/windows/updater/ui/changelog/init.ahk": 3
 	}

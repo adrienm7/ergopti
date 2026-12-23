@@ -24,7 +24,7 @@ within each group. Cross-references appear as **→ Term**.
 A **→ Hotstring** expansion mode where the expansion fires the instant the
 full trigger is typed, without waiting for a **→ Terminator** keystroke. Enabled
 by the `auto` flag on a hotstring entry. Implemented in
-`apps/ergoptia/macos/hotstrings/engine/expander/expander.lua` and
+`packages/features/hotstrings/src/macos/engine/expander/expander.lua` and
 `apps/ergoptia/windows/lib/hotstrings/hotstring_engine.ahk`.
 
 **Buffer (Typing Buffer)**
@@ -157,7 +157,7 @@ key, or combining vowel + modifier into a single typed sequence. Stored in
 **Dynamic Hotstrings**
 Hotstrings whose replacement is computed at expansion time rather than being
 a static string. Implemented in
-`apps/ergoptia/macos/hotstrings/engine/dynamic/`. Examples include
+`packages/features/hotstrings/src/macos/engine/dynamic/`. Examples include
 the `{date}` and `{time}` template tokens.
 
 **`final` Flag**
@@ -334,7 +334,7 @@ corrected tail words, orange for new continuation words, and no colour (gray)
 for unchanged text. Implemented by `process_prediction` in the shared Lua canon
 `packages/services/ai/src/common/engine/api/parser_core.lua` (Hammerspoon shim `modules/llm/parser.lua`, AHK port
 `packages/services/ai/src/windows/engine/api/parser.ahk`), pinned cross-driver by
-`_shared/tests/corpus/llm/process_prediction_vectors.json`. (Superseded the
+`packages/services/ai/tests/common/unit/process_prediction_vectors.json`. (Superseded the
 removed `TokenParser.js` word-level reference, 2026-06-13.)
 
 ---
