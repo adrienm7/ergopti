@@ -61,6 +61,7 @@ function _series_rgb(token) {
  * app_state.hourly_series — far more informative than a single daily data point.
  */
 function render_charts() {
+	_fill_precision_info();
 	if (typeof Chart === 'undefined') return;
 
 	const rgb_ia = _series_rgb('--kpi-llm-rgb');
@@ -336,6 +337,23 @@ function day_speed(d) {
 }
 
 /**
+ * Fills the (i) beside the precision chart's title with its formula, even
+ * while its view is closed: an empty button has no name.
+ */
+function _fill_precision_info() {
+	const ms = parseInt(document.getElementById('pause_threshold')?.value, 10) || 5000;
+	const thresh_label =
+		ms >= 99999000
+			? _t('ui_typing.precision_no_filter')
+			: ms >= 60000
+				? `${ms / 60000}\u00a0min`
+				: `${ms / 1000}\u00a0s`;
+	const tip = _t('ui_typing.tooltip_precision_formula').replace('{thresh}', thresh_label);
+	document.getElementById('precision_info').innerHTML =
+		`${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${tip}</small>`;
+}
+
+/**
  * @param {string[]} sorted_keys - Sorted date keys from time_series.
  * @param {string}   rgb_prc     - CSS RGB string for precision color.
  * @param {Date|null} x_min      - Shared x-axis lower bound (aligns with speed chart).
@@ -345,22 +363,6 @@ function _render_precision_chart(sorted_keys, rgb_prc, x_min = null, x_max = nul
 	if (precision_chart_instance) precision_chart_instance.destroy();
 	const elem = document.getElementById('precision_chart');
 	if (!elem) return;
-
-	// Populate the (i) tooltip next to the chart title with the formula details.
-	const info_el = document.getElementById('precision_info');
-	if (info_el && typeof INFO_SVG === 'string') {
-		const NBSP = String.fromCharCode(160);
-		const ui_thresh_ms =
-			parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000;
-		const thresh_label =
-			ui_thresh_ms >= 99999000
-				? _t('ui_typing.precision_no_filter')
-				: ui_thresh_ms >= 60000
-					? `${ui_thresh_ms / 60000}${NBSP}min`
-					: `${ui_thresh_ms / 1000}${NBSP}s`;
-		const tip = _t('ui_typing.tooltip_precision_formula').replace('{thresh}', thresh_label);
-		info_el.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${tip}</small>`;
-	}
 
 	const precision_pts = sorted_keys
 		.map((k) => ({ x: new Date(parseDateKey(k)), y: day_precision(app_state.time_series[k]) }))

@@ -19,6 +19,9 @@
  * 3. The detail cards lost their information button when the translations were
  *    applied, because the button sat inside the translated title. The page is
  *    translated again before it is read, and each card must keep its mark.
+ * 4. The precision chart filled its mark itself, over several days only: over
+ *    one day, or while its view was closed, it was a button without a name (WCAG
+ *    4.1.2). Every mark has its words as soon as the window is filled.
  * ==============================================================================
  */
 
@@ -98,6 +101,19 @@ function readView([name, selector]) {
 	};
 }
 
+/**
+ * The information marks without a word, read before any view is opened: a mark
+ * filled by its chart alone had no name until then.
+ */
+async function wordlessMarks(page, where) {
+	const marks = await page.$$eval('.stat-inline-tooltip', (all) =>
+		all
+			.filter((mark) => !mark.textContent.trim())
+			.map((mark) => mark.id || mark.closest('[id^="view_"]').id)
+	);
+	return marks.map((id) => `${where}: the mark ${id} has no words`);
+}
+
 async function main() {
 	const server = await serveStatic(STATIC_ROOT, 0);
 	const origin = 'http://127.0.0.1:' + server.address().port;
@@ -126,6 +142,7 @@ async function main() {
 				const where = scheme + ' / ' + variant.name;
 				await page.evaluate(() => window.i18n_apply(window._i18n_strings));
 				assert.deepEqual(errors, [], where + ': the page threw');
+				failures.push(...(await wordlessMarks(page, where)));
 				const views = await page.$$eval('[id^="view_"]', (all) =>
 					all.map((view) => view.id.slice('view_'.length))
 				);
