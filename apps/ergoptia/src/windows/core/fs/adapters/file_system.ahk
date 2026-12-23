@@ -1253,6 +1253,27 @@ FSSameBytesStrict(PathA, PathB) {
 	return _FSSameBuffers(FSReadBytesStrict(PathA), FSReadBytesStrict(PathB))
 }
 
+; Whether a file holds exactly these bytes.
+; @param Path {String}
+; @param Bytes {Buffer}
+; @return {Boolean} Throws when the file cannot be read.
+FSHoldsBytes(Path, Bytes) {
+	return _FSSameBuffers(FSReadBytesStrict(Path), Bytes)
+}
+
+; When a file was last written.
+; @param Path {String}
+; @return {Integer} A UTC FILETIME; throws when the file cannot be opened.
+FSWriteFiletime(Path) {
+	Reader := FSOpenStrict(Path, "r")
+	try {
+		Snapshot := FSHandleSnapshot(Reader.Handle)
+		if !Snapshot["ok"]
+			throw OSError(A_LastError, A_ThisFunc, Path)
+		return (Snapshot["write_high"] << 32) | Snapshot["write_low"]
+	} finally Reader.Close()
+}
+
 _FSSameBuffers(A, B) {
 	if (A.Size != B.Size)
 		return false
