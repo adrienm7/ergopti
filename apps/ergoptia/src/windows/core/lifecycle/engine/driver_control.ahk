@@ -377,6 +377,9 @@ DriverControl_Now() {
 
 /** Owns one session: its token, files and the endpoint that rings it. */
 class DriverControlSession {
+	; What each published file does with its bytes: nothing waits for the disk.
+	FlushFn := DriverControl_LeaveUnflushed
+
 	/**
 	 * @param {Map} Spec Checked declaration.
 	 * @param {String} Folder Control folder.
@@ -602,7 +605,7 @@ class DriverControlSession {
 		; A deterministic sibling name does not grant ownership of its occupant.
 		; Retain the exclusively created stage through publication and cleanup.
 		if !FSWriteReplaceOwned(Target, Text, ".tmp-" . this.Pid, &Detail,
-				0, 0, 0, true, , DriverControl_LeaveUnflushed)
+				0, 0, 0, true, , this.FlushFn)
 			throw Error("The driver control " . Kind . " file could not be published: " . Detail)
 	}
 }
