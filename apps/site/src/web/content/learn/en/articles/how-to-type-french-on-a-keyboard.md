@@ -86,7 +86,15 @@ sources:
     url: https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-vkkeyscanexa
     publisher: Microsoft Learn
     accessed: 2026-12-22
-last_reviewed: 2026-12-22
+  - title: French keyboard layouts, chart of Unicode CLDR 43 (Apple's French layout among them)
+    url: https://www.unicode.org/cldr/charts/43/keyboards/layouts/fr.html
+    publisher: Unicode Consortium
+    accessed: 2026-12-23
+  - title: AZERTY
+    url: https://fr.wikipedia.org/wiki/AZERTY
+    publisher: Wikipedia
+    accessed: 2026-12-23
+last_reviewed: 2026-12-23
 related_terms:
   - dead-key
   - altgr
@@ -122,6 +130,22 @@ French needs about a dozen letters that English does not: é, è, ê, à, ç, ù
 plus « » quotes and a special space. On a French AZERTY keyboard the common lowercase accents have
 their own keys. The rest come from a dead key, the AltGr key, a Compose key, or a layout designed for
 French.
+
+## Which keys type É, œ and « »?
+
+| Character | Mac, French layout              | Linux, "French (alt.)" | AFNOR AZERTY (Windows 11, Linux) | Older AZERTY on Windows   |
+| --------- | ------------------------------- | ---------------------- | -------------------------------- | ------------------------- |
+| É         | Caps Lock, then é               | AltGr + Shift + é      | AltGr + Shift + é                | none                      |
+| È         | Option + K, or Caps Lock then è | AltGr + Shift + è      | AltGr + Shift + è                | AltGr + è, then Shift + E |
+| À         | Caps Lock, then à               | AltGr + Shift + à      | AltGr + Shift + à                | AltGr + è, then Shift + A |
+| Ç         | Option + ç                      | AltGr + Shift + ç      | AltGr + Shift + C                | none                      |
+| œ         | Option + O                      | AltGr + O              | AltGr + O                        | none                      |
+| æ         | Option + A                      | AltGr + A              | AltGr + A                        | none                      |
+| «         | Option + è                      | AltGr + W              | its own key                      | none                      |
+| »         | Option + Shift + è              | AltGr + X              | its own key                      | none                      |
+
+Each key is named by what it prints on that keyboard. "None" means that the layout has no key for
+the character: the ways below, or software, take over.
 
 ## Which accented letters does French use, and how often?
 
