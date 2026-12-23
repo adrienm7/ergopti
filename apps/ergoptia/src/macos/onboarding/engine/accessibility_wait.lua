@@ -29,11 +29,13 @@
 ---    back to the reset, which a lone copy needs.
 --- 4. No relaunch and no reload: trust is polled, and the boot continues as
 ---    soon as it is granted. The user is never asked to reload a runtime whose
----    menu they do not know. A bounded deadline keeps an ignored request from
----    leaving a process with no input and no menu running forever.
---- 5. Never a dead end: the prompt and the steps can be dismissed, and there
----    is no menu yet to bring them back. Opening ErgoptiPlus again while the
----    wait runs asks macOS for its prompt and shows the steps again.
+---    menu they do not know.
+--- 5. No deadline: the user may refuse, or grant it the next day. The wait
+---    used to end the app after ten minutes, since it left a process with no
+---    menu; it now shows its own menu-bar item (ui/accessibility_menu.lua),
+---    which names the missing permission and quits.
+--- 6. Never a dead end: the prompt and the steps can be dismissed. The menu's
+---    rows (show_steps) and opening ErgoptiPlus again bring them back.
 --- ==============================================================================
 
 local M = {}
@@ -43,7 +45,6 @@ local Logger = require("core.logger.engine.logger")
 local LOG = "accessibility_wait"
 
 M.POLL_SECONDS = 1
-M.DEADLINE_SECONDS = 600
 
 local _active = nil
 
@@ -65,7 +66,7 @@ local function validate(opts)
 			error("accessibility_wait.start: permission." .. name .. " must be a function", 3)
 		end
 	end
-	for _, name in ipairs({ "every", "cancel", "defer", "watch_reopen", "show_guide", "on_trusted", "on_timeout" }) do
+	for _, name in ipairs({ "every", "cancel", "defer", "watch_reopen", "show_guide", "on_trusted" }) do
 		if type(opts[name]) ~= "function" then
 			error("accessibility_wait.start: " .. name .. " must be a function", 3)
 		end
@@ -140,7 +141,6 @@ local function reset_then_prompt(permission, state, opts)
 	Logger.start(LOG, "Resetting the Accessibility entry of %s…", bundle_id)
 	local started = permission.reset_grant(bundle_id, function(ok, detail)
 		state.reset_pending = false
-		if state.finished then return end
 		if ok then
 			Logger.success(LOG, "Accessibility entry of %s reset.", bundle_id)
 			if opts.reset_memory.set(opts.install_identity) ~= true then
@@ -166,10 +166,6 @@ end
 --- @param opts table Wait options (show_guide, install_identity, reset_memory).
 local function check_copies_then_reset(permission, state, opts)
 	local started, start_err = permission.other_copies(function(paths, detail)
-		if state.finished then
-			state.reset_pending = false
-			return
-		end
 		if type(paths) ~= "table" then
 			Logger.warn(LOG, "Other copies of the app could not be listed (%s); resetting as for a lone copy.",
 				tostring(detail))
@@ -196,7 +192,7 @@ end
 --- Ends the active wait exactly once.
 --- @param state table The active wait.
 --- @param opts table Wait options.
---- @param continuation function on_trusted or on_timeout.
+--- @param continuation function on_trusted.
 local function finish(state, opts, continuation)
 	if state.finished then return end
 	state.finished = true
@@ -230,17 +226,15 @@ end
 ---        opens ErgoptiPlus again), show_guide(copies) -> close|nil (shows the
 ---        steps that add and turn on the app; copies lists the other copies
 ---        that can hold the switch, empty for a lone copy), on_trusted(),
----        on_timeout(elapsed_seconds),
 ---        install_identity (this install's code identity), reset_memory
 ---        {get() -> identity|nil, set(identity) -> ok} (the install whose stale
----        entry was last reset), poll_seconds?, deadline_seconds?}.
+---        entry was last reset), poll_seconds?}.
 --- @return boolean started True when the poll timer is armed.
 --- @return string|nil detail Exact refusal when started is false.
 function M.start(opts)
 	validate(opts)
 	if _active ~= nil then return false, "an Accessibility wait is already running" end
 	local poll_seconds = opts.poll_seconds or M.POLL_SECONDS
-	local deadline_seconds = opts.deadline_seconds or M.DEADLINE_SECONDS
 	local state = { finished = false, elapsed = 0, query_failed = false, reset_pending = true }
 
 	local timer, committed = opts.every(poll_seconds, function()
@@ -258,22 +252,22 @@ function M.start(opts)
 			state.query_failed = true
 			Logger.warn(LOG, "Accessibility state query failed while waiting: %s.", tostring(detail))
 		end
-		if state.elapsed >= deadline_seconds then
-			Logger.error(LOG, "Accessibility still not granted after %d s.", state.elapsed)
-			finish(state, opts, function() opts.on_timeout(state.elapsed) end)
-		end
 	end)
 	if committed ~= true then return false, "Accessibility poll timer did not arm" end
 	state.timer = timer
 	_active = state
 
-	Logger.info(LOG, "Waiting for the Accessibility permission (up to %d s)…", deadline_seconds)
-	local stop_watch, watch_err = opts.watch_reopen(function()
+	Logger.info(LOG, "Waiting for the Accessibility permission, for as long as the user needs…")
+	state.ask_again = function()
 		if state.finished then return end
-		Logger.info(LOG, "ErgoptiPlus was opened again while waiting; asking macOS for its prompt again.")
 		prompt_user(opts.permission)
 		-- Before the first prompt, the probe's answer shows the steps itself.
 		if state.guided then guide_user(state, opts) end
+	end
+	local stop_watch, watch_err = opts.watch_reopen(function()
+		if state.finished then return end
+		Logger.info(LOG, "ErgoptiPlus was opened again while waiting; asking macOS for its prompt again.")
+		state.ask_again()
 	end)
 	if type(stop_watch) == "function" then
 		state.stop_reopen_watch = stop_watch
@@ -281,6 +275,14 @@ function M.start(opts)
 		Logger.warn(LOG, "Reopening ErgoptiPlus will not ask for the prompt again: %s.", tostring(watch_err))
 	end
 	check_copies_then_reset(opts.permission, state, opts)
+	return true
+end
+
+--- Asks macOS for its prompt and shows the steps again, from the wait's menu.
+--- @return boolean asked False when no wait runs.
+function M.ask_again()
+	if _active == nil then return false end
+	_active.ask_again()
 	return true
 end
 

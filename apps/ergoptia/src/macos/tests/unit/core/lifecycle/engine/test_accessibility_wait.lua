@@ -65,14 +65,12 @@ local function harness(overrides)
 			return function() event("close_guide") end
 		end,
 		on_trusted = function() event("trusted") end,
-		on_timeout = function(elapsed) event("timeout:" .. tostring(elapsed)) end,
 		install_identity = "0.0.0-dev.162:16777230:4242",
 		reset_memory = {
 			get = function() return h.remembered end,
 			set = function(identity) event("remember:" .. identity); h.remembered = identity; return true end,
 		},
 		poll_seconds = 1,
-		deadline_seconds = 3,
 	}
 	--- @param name string Event to look up.
 	--- @return integer|nil index
@@ -229,12 +227,34 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		helpers.assert_true(h.index("trusted") ~= nil)
 	end)
 
-	helpers.it("gives up with the elapsed time at the deadline", function()
+	-- The wait ended the app after ten minutes; every update to a renamed build
+	-- goes through it, and a user can be away or decide later.
+	helpers.it("waits as long as the user needs, then resumes (accessibility-wait-no-deadline)", function()
 		local h = harness()
 		h.wait.start(h.opts)
-		h.ticks(); h.ticks(); h.ticks()
-		helpers.assert_true(h.index("timeout:3") ~= nil, table.concat(h.events, ","))
+		h.reset_done(true)
+		for _ = 1, 24 * 60 * 60 do h.ticks() end
+		helpers.assert_eq(h.wait.is_waiting(), true)
 		helpers.assert_eq(h.index("trusted"), nil)
+		h.trusted = true
+		h.ticks()
+		helpers.assert_eq(count_prefix(h, "trusted"), 1)
+		helpers.assert_eq(h.wait.is_waiting(), false)
+	end)
+
+	helpers.it("shows the prompt and the steps again from the menu, only while it waits", function()
+		local h = harness()
+		helpers.assert_eq(h.wait.ask_again(), false)
+		h.wait.start(h.opts)
+		h.reset_done(true)
+		helpers.assert_eq(count_prefix(h, "guide:"), 1)
+		helpers.assert_eq(h.wait.ask_again(), true)
+		helpers.assert_eq(count_prefix(h, "prompt"), 2)
+		helpers.assert_eq(count_prefix(h, "guide:"), 2)
+		h.trusted = true
+		h.ticks()
+		helpers.assert_eq(h.wait.ask_again(), false)
+		helpers.assert_eq(count_prefix(h, "prompt"), 2)
 	end)
 
 	helpers.it("refuses a second concurrent wait and invalid options", function()
@@ -332,18 +352,6 @@ helpers.describe("accessibility wait (accessibility-wait-resumes)", function()
 		h.trusted = true
 		h.ticks()
 		helpers.assert_true(h.index("trusted") ~= nil)
-	end)
-
-	helpers.it("ignores a probe that answers after the wait ended", function()
-		local h = harness()
-		h.copies_pending = true
-		h.opts.deadline_seconds = 1
-		h.wait.start(h.opts)
-		h.ticks()
-		helpers.assert_true(h.index("timeout:1") ~= nil, table.concat(h.events, ","))
-		h.copies_done({ "/Applications/Ergoptia.app" })
-		helpers.assert_nil(h.index("prompt"), "a finished wait prompts nothing")
-		helpers.assert_eq(h.reset_done, nil)
 	end)
 
 	helpers.it("reports a timer that did not arm without side effects", function()
