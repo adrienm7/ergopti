@@ -55,6 +55,8 @@ function M.register(helpers, paths)
 				helpers.assert_eq(result.symbols_text, vector.symbols, vector.name .. " symbols")
 				helpers.assert_eq(result.compose_text, vector.compose, vector.name .. " compose")
 				helpers.assert_eq(#result.unplaced, 0, vector.name .. " places every key")
+				helpers.assert_eq(table.concat(result.unheld_states, ","), table.concat(vector.unheld_states or {}, ","),
+					vector.name .. " names the modes that do not hold")
 			end
 		end)
 

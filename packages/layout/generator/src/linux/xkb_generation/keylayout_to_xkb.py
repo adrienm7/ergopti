@@ -40,6 +40,9 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 
 # Key type every generated key uses; defined by data/xkb_types.txt.
 TYPE_NAME = "ERGOPTI_SEVEN_LEVEL"
+# The dead keys a sequence may chain in a layout whose dead keys loop; bépo, the
+# longest chains of the registry, has no loop and keeps all of its own.
+LOOPING_CHAIN_KEYS = 2
 
 # The seven levels of that type, each described by the macOS modifiers that
 # produce the same characters. The order is the order of the XKB levels.
@@ -627,6 +630,10 @@ class Conversion:
         # character keys are the table's extra_keys. Reported, so a registry layout
         # that has one fails its conversion test instead of losing keys.
         self.unplaced: List[int] = []
+        # Dead-key states a key types in without leaving the dead key (Optimot
+        # stays in superscript). A Compose sequence ends with what it types, so
+        # on Linux such a key works once and the mode does not hold.
+        self.unheld_states: List[str] = []
 
 
 class _Converter:
@@ -731,7 +738,9 @@ class _Converter:
         circumflex dead key inside its science dead key). The base keysym
         stays first when a key sends it, so those lines keep their historical
         form; a dead key also using the action adds its own trigger, and an
-        action no key uses (untypable on macOS too) keeps its base keysym.
+        action no key uses (untypable on macOS too) keeps its base keysym,
+        unless a key sends that keysym: the action is then the keypad's, whose
+        dead-key results are not the main key's (Optimot).
         A ``base_level_only`` key (Ergopti+'s magic key ★) also adds the
         keysym its base level sends: inside a dead state macOS types the
         action's output for it, so ^ then ★ gives what ^ then j gives.
@@ -739,7 +748,7 @@ class _Converter:
         typed = self._keysyms_typing_action(action_id)
         base = self.base_keysym(action_id)
         if not typed:
-            return [base]
+            return [] if base in self._sent_keysyms else [base]
         if base not in typed:
             return list(typed)
         extra = set(self.dead_triggers.values())
@@ -795,7 +804,49 @@ class _Converter:
                     if keysym and keysym not in found:
                         found.append(keysym)
             self._action_keysyms = by_action
+            self._sent_keysyms = {keysym for found in by_action.values() for keysym in found}
         return self._action_keysyms.get(action_id, [])
+
+    def _silent_chains(self) -> Dict[str, List[str]]:
+        """Dead-key state -> the states a key enters from it typing nothing."""
+        chains: Dict[str, List[str]] = {}
+        for action_id in sorted(self.layout.actions):
+            if not self._keysyms_typing_action(action_id):
+                continue
+            for state, (output, next_state) in self.layout.actions[action_id].whens.items():
+                if state != "none" and next_state and not is_printable(output):
+                    chains.setdefault(state, []).append(next_state)
+        return chains
+
+    def _longest_sequences(self, direct: Sequence[str]) -> Optional[Dict[str, int]]:
+        """How many keys a sequence entering each state may hold, None for any.
+
+        A layout whose dead keys lead back to one another (Optimot: acute, grave,
+        acute...) has endless sequences. Every sequence of LOOPING_CHAIN_KEYS keys
+        is then kept, and the shortest ones of a state none of those enters.
+        """
+        chains = self._silent_chains()
+        shortest = {state: 1 for state in direct}
+        queue = list(direct)
+        for state in queue:
+            for entered in chains.get(state, ()):
+                if entered not in shortest:
+                    shortest[entered] = shortest[state] + 1
+                    queue.append(entered)
+        # What is left once the states nothing left enters are removed is a loop.
+        waiting = {state: 0 for state in shortest}
+        for state in shortest:
+            for entered in chains.get(state, ()):
+                waiting[entered] += 1
+        free = [state for state in shortest if waiting[state] == 0]
+        for state in free:
+            for entered in chains.get(state, ()):
+                waiting[entered] -= 1
+                if waiting[entered] == 0:
+                    free.append(entered)
+        if len(free) == len(shortest):
+            return None
+        return {state: max(LOOPING_CHAIN_KEYS, keys) for state, keys in shortest.items()}
 
     def dead_sequences(self) -> Dict[str, List[List[str]]]:
         """Keysym sequences entering each dead-key state, chains included."""
@@ -809,7 +860,10 @@ class _Converter:
                         bucket.append(sequence)
         sequences = {state: list(seqs) for state, seqs in direct.items()}
         # A chained dead key is an action that, inside state P, moves to state
-        # S. Iterate to a fixed point so chains of any length are found.
+        # S. Iterate to a fixed point so chains of any length are found. An
+        # action that also types something is no chain: a longer sequence would
+        # hide its text, and one that stays in P would chain without end.
+        longest = self._longest_sequences(sorted(direct))
         changed = True
         rounds = 0
         while changed:
@@ -819,10 +873,16 @@ class _Converter:
             changed = False
             for action_id in sorted(self.layout.actions):
                 action = self.layout.actions[action_id]
-                for state, (_output, next_state) in action.whens.items():
+                for state, (output, next_state) in action.whens.items():
                     if state == "none" or not next_state or state not in sequences:
                         continue
+                    if is_printable(output):
+                        if state not in self.result.unheld_states:
+                            self.result.unheld_states.append(state)
+                        continue
                     for prefix in list(sequences[state]):
+                        if longest is not None and len(prefix) >= longest[next_state]:
+                            continue
                         for keysym in self._keysyms_typing_action(action_id):
                             candidate = prefix + [keysym]
                             bucket = sequences.setdefault(next_state, [])
@@ -879,6 +939,7 @@ class _Converter:
     def compose(self) -> str:
         sequences = self.dead_sequences()
         self.result.dead_sequences = sequences
+        self.result.unheld_states.sort()
         dead_texts = {self.layout.terminators.get(state, "") for state in self.dead_triggers}
         lines: List[str] = []
         for text, keysym in self.borrowed.items():
@@ -1154,6 +1215,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         for path in write_package(result, args.out, args.layout_id):
             print(path)
+        if result.unheld_states:
+            print(
+                "keylayout_to_xkb: these dead keys type one character on Linux and do not hold: %s"
+                % ", ".join(result.unheld_states),
+                file=sys.stderr,
+            )
     except (OSError, KeylayoutError, KeyError, ValueError) as error:
         print("keylayout_to_xkb: %s" % error, file=sys.stderr)
         return 3
