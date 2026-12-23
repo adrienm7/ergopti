@@ -10,6 +10,9 @@
  * ==============================================================================
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import vm from 'node:vm';
 import {
 	buildViewModel,
 	getGeometry,
@@ -24,6 +27,7 @@ import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
 import metrics from '../../content/data/_generated/layout_metrics.json';
 
+import { repoPaths } from './driver-files.server.js';
 import { hotstringFamilies } from './hotstring-catalogue.server.js';
 
 export { content };
@@ -209,6 +213,24 @@ export const layoutVersion = byId(content.layouts, LAYOUT).version;
  */
 export function homeRow() {
 	return HOME_KEYS.map((code) => model.keys[code].base.text);
+}
+
+/**
+ * The letters under the resting fingers on a usual layout.
+ * @param {string} id The layout, as the layout editor names it.
+ * @returns {string[]} Eight characters, left pinky to right pinky.
+ * @throws {Error} When a resting key of that layout types no character.
+ */
+export function referenceHomeRow(id) {
+	// The usual layouts no file of ours holds: a classic script of the layout editor.
+	const composer = repoPaths.abs('editor', 'src', 'common', 'layout_composer');
+	const script = readFileSync(join(composer, 'reference_layouts.js'), 'utf8');
+	const layouts = vm.runInNewContext(`${script}\nLAYOUT_COMPOSER_REFERENCE;`);
+	return HOME_KEYS.map((code) => {
+		const [base] = layouts[id].rows[code];
+		if (typeof base !== 'string') throw new Error(`site data: ${id} types nothing on ${code}`);
+		return base;
+	});
 }
 
 /**
