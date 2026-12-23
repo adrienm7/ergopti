@@ -10,7 +10,8 @@
 # labels and versions, and each cell's admission refuses a runner of another
 # version): the E2E cells, the cold cell and most launch lots run on macOS 15
 # (Apple silicon macos-15, Intel macos-15-intel); the E2E launcher cell, Build
-# and the last Apple silicon launch lot on macOS 26 (macos-latest). The Swift
+# and the last Apple silicon launch lot on macOS 26 (macos-latest; the first two
+# macos-26-intel outside a release). The Swift
 # launcher XCTest classes the Managed Ollama cells run on macOS 15 run again
 # in the launcher cell on macOS 26: that repetition is
 # deliberate cross-version coverage, not duplicated work; do not deduplicate
@@ -2332,13 +2333,16 @@ jobs:
     # receipts those cells uploaded. It builds, packages and signs; the
     # launcher XCTest and the native probes of macOS 26 are the E2E cell
     # "Launcher XCTest and native probes (macOS 26)".
+    # Outside a release both run on Intel, which GitHub had when Apple silicon was
+    # missing: the application is universal, and the two images have the same macOS
+    # and Xcode (DEV_BUILD_RUNNER of macos-stage-roles.cjs).
     permissions:
       contents: read
       actions: read
     needs:
       - e2e-ollama-build
       - e2e-hs
-    runs-on: macos-latest
+    runs-on: ${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}
     timeout-minutes: 45
     outputs:
       scenarios: ${{ steps.profile.outputs.scenarios }}
@@ -2477,14 +2481,14 @@ jobs:
       - name: Record actual stage role outcome
         if: always()
         env:
-          MACOS_STAGE_CELL: '{"role":"package-macos","runner":"macos-latest","architecture":"host","timeout_minutes":45,"scenario":""}'
+          MACOS_STAGE_CELL: ${{ format('{{"role":"package-macos","runner":"{0}","architecture":"host","timeout_minutes":45,"scenario":""}}', inputs.release && 'macos-latest' || 'macos-26-intel') }}
           MACOS_STAGE_RESULT: ${{ job.status }}
         run: node tools/ci/macos-stage-roles.cjs record build "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: macos-stage-build-package-macos-macos-latest-default-${{ github.run_id }}
+          name: macos-stage-build-package-macos-${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}-default-${{ github.run_id }}
           path: ${{ runner.temp }}/macos-stage-output/receipt.json
           if-no-files-found: error
           retention-days: 7
