@@ -22,14 +22,16 @@ local LOG = "karabiner"
 --- @param field string The refused field.
 --- @param max_count number The most taps a dance counts.
 function M.notify_limit(key_id, field, max_count)
-	require("tap_hold.engine.tap_dance_notice").notify_limit(key_id, field, max_count, "macos", { kind = "warn" }, Logger, LOG)
+	require("tap_hold.engine.tap_dance_notice").notify_limit(key_id, field, max_count, "macos", { kind = "warn" },
+		require("core.i18n.engine.i18n").get, Logger, LOG)
 end
 
 --- Tells the user that a tap dance is set on a key often pressed several times
 --- in a row. Windows and Linux tell the same notice. Replaced in tests.
 --- @param key_id string Shared key id.
 function M.notify_risky(key_id)
-	require("tap_hold.engine.tap_dance_notice").notify_risky(key_id, "macos", { kind = "warn" }, Logger, LOG)
+	require("tap_hold.engine.tap_dance_notice").notify_risky(key_id, "macos", { kind = "warn" },
+		require("core.i18n.engine.i18n").get, Logger, LOG)
 end
 
 -- The refused slots and the risky keys already told, so a reload does not

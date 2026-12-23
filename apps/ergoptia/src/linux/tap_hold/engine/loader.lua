@@ -57,6 +57,9 @@ local LoneTap = require("tap_hold.engine.lone_tap")
 local ValueCheck = require("settings.engine.value_check")
 local DanceConfig = require("tap_hold.engine.dance_config")
 
+-- Loaded when a notice needs it: most files earn none.
+local function translate(key) return require("core.i18n.engine.i18n").get(key) end
+
 -- The shared value schema declarations of the global and per-key delays.
 local GLOBAL_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS
 local KEY_DELAY_KEY = ValueCheck.KEY.TAP_HOLD_KEYS_ANY_TIME_ACTIVATION_SECONDS
@@ -497,7 +500,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 					-- The shared file's macOS-only hold (_shared/tap_hold/data/SCHEMA.md).
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, field },
 						"a macOS hold action; the key keeps its tap and holds nothing here")
-				elseif DanceConfig.refuses(user_file, key_id, field, M.tap_dance_fields()) then
+				elseif DanceConfig.refuses(user_file, key_id, field, M.tap_dance_fields(), translate) then
 					-- Told: a count no dance has.
 				else
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, tostring(field) },
@@ -527,7 +530,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 			if set_by_user[field] then return user_file, true end
 			return defaults_path, false
 		end, global_seconds)
-		DanceConfig.warn_if_risky(user_file, key_id, keys[key_id], M.tap_dance_fields())
+		DanceConfig.warn_if_risky(user_file, key_id, keys[key_id], M.tap_dance_fields(), translate)
 	end
 
 	return {

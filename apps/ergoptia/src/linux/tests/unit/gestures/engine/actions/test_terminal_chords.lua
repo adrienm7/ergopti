@@ -26,7 +26,7 @@ local function with_manager(body)
 	}
 	local ok, err = pcall(function()
 		local manager = helpers.load_module("gestures.engine.manager")
-		helpers.load_module("gestures.engine.terminal_chords").watch(function() return app end)
+		helpers.load_module("gestures.engine.terminal_chords").watch(function() return app end, WordReset.is_terminal_app)
 		body(function(action, app_id)
 			app, pressed = app_id, {}
 			local answer = manager.execute_action(action, "tap_hold")
@@ -83,7 +83,7 @@ helpers.describe("Copy, Cut and Paste in a terminal (terminal-copy-never-interru
 		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
 		local source = file:read("*a")
 		file:close()
-		helpers.assert_contains(source, 'require("gestures.engine.terminal_chords").watch(function() return _cached_app_id end)')
+		helpers.assert_contains(source, 'require("gestures.engine.terminal_chords").watch(function() return _cached_app_id end, WordReset.is_terminal_app)')
 		helpers.assert_contains(source, "copies_once = function() return WordReset.is_terminal_app(_cached_app_id) end")
 	end)
 

@@ -95,4 +95,10 @@ helpers.describe("What macOS tells of a tap dance in tap_hold.toml", function()
 			helpers.assert_true(shipped > 0)
 		end)
 	end)
+
+	helpers.it("the notices reach the notifier with their text filled (tap-dance-notice-text)", function()
+		local Notices = require("tap_hold.engine.dance_notices")
+		require("tests.lua.keyboard.tap_dance_notice_contract").run(helpers, Notices.notify_limit, Notices.notify_risky,
+			require("core.i18n.engine.i18n"))
+	end)
 end)

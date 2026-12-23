@@ -507,23 +507,7 @@ local UNAVAILABLE_REASON_KEYS = {
 --- The page each tray command opens, by manifest command id. A row whose page
 --- cannot open is drawn greyed with the missing component's reason; the
 --- webview manager tests hold every page here to a registered one.
-M.TRAY_COMMAND_PAGES = {
-	about_changelog = "changelog",
-	config_folder = "paths_editor",
-	edit_nav_layer = "layout_editor_window",
-	ergopti_studio = "layout_editor_window",
-	hotstrings_config_window = "hotstrings_config_window", -- config-key-literal-ok: the page directory, named like its row
-	layout_manager = "layout_manager", -- config-key-literal-ok: the page directory, named like its row
-	llm_model_selector = "model_browser",
-	personal_hotstring_open_editor = "hotstring_editor",
-	personal_hotstring_import = "hotstring_editor",
-	setup_wizard = "onboarding",
-	show_apps = "metrics_apps",
-	show_typing = "metrics_typing",
-	[require("settings.engine.keys").COMMAND.TYPING_TRAINER] = "ergotype",
-	[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = "hotstring_palette",
-	[require("settings.engine.keys").COMMAND.SHORTCUT_SEQUENCES_OPEN] = "shortcut_sequences_editor",
-}
+M.TRAY_COMMAND_PAGES = require("core.ui.ui.tray_command_pages")
 
 --- Why a page cannot open now: nil while windows can open, or when its bridge
 --- delivers it without one (on_window_unavailable: the diagnostics, the layout

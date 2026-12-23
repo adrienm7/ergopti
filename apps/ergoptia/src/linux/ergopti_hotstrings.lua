@@ -1445,7 +1445,7 @@ local function main()
 	-- hotstrings.arrow_resets_word and the AI navigation preference, and an
 	-- Enter or Tab ends CapsWord when it is a checked delimiter.
 	if action_catalogue then
-		require("gestures.engine.terminal_chords").watch(function() return _cached_app_id end)
+		require("gestures.engine.terminal_chords").watch(function() return _cached_app_id end, WordReset.is_terminal_app)
 		action_catalogue.set_effect_observer(function(_, combo)
 			if WordReset.apply_emitted_combo(engine, combo) == "word_start" then _undoable = nil end
 			local delimiter = WordReset.delimiter_key(combo)
