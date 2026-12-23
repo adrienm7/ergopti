@@ -46,7 +46,7 @@ const {
 const AppDirs = require('../test/lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const WINDOWS = path.join(ROOT, 'apps/ergoptia/windows');
+const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
 
 /**
  * Where a boot under LOCALAPPDATA=<fixture> reads its paths.toml and writes its logs.

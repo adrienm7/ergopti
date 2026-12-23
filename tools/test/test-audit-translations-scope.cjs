@@ -23,7 +23,7 @@ const path = require('node:path');
 const audit = require('../lint/audit-translations.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const drivers = path.join(ROOT, 'apps', 'ergoptia');
+const drivers = path.join(ROOT, 'apps', 'ergoptia', 'src');
 
 // 1. Every driver and the shared tree are in the scan plan.
 const plan = audit.scanPlan().map((entry) => path.relative(drivers, entry.file).split(path.sep)[0]);

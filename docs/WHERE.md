@@ -9,14 +9,14 @@ this file is current and that every path below exists.
 
 ## Tasks
 
-- Change the tray menu: [`apps/ergoptia/_shared/menu/data/menu.toml`](../apps/ergoptia/_shared/menu/data/menu.toml)
-- Add a feature setting or change its default: [`apps/ergoptia/_shared/settings/data/features/manifest.toml`](../apps/ergoptia/_shared/settings/data/features/manifest.toml)
-- Change code shared by every platform: [`apps/ergoptia/_shared`](../apps/ergoptia/_shared)
-- Change the Windows app (AutoHotkey): [`apps/ergoptia/windows`](../apps/ergoptia/windows)
-- Change the macOS app (Hammerspoon): [`apps/ergoptia/macos`](../apps/ergoptia/macos)
-- Change the Linux app: [`apps/ergoptia/linux`](../apps/ergoptia/linux)
+- Change the tray menu: [`apps/ergoptia/src/_shared/menu/data/menu.toml`](../apps/ergoptia/src/_shared/menu/data/menu.toml)
+- Add a feature setting or change its default: [`apps/ergoptia/src/_shared/settings/data/features/manifest.toml`](../apps/ergoptia/src/_shared/settings/data/features/manifest.toml)
+- Change code shared by every platform: [`apps/ergoptia/src/_shared`](../apps/ergoptia/src/_shared)
+- Change the Windows app (AutoHotkey): [`apps/ergoptia/src/windows`](../apps/ergoptia/src/windows)
+- Change the macOS app (Hammerspoon): [`apps/ergoptia/src/macos`](../apps/ergoptia/src/macos)
+- Change the Linux app: [`apps/ergoptia/src/linux`](../apps/ergoptia/src/linux)
 - Change the layout's sources and builds: [`packages/layout/layouts`](../packages/layout/layouts)
-- Change the Lab (editor, analyzer, generator): [`apps/ergoptia/_shared/ui`](../apps/ergoptia/_shared/ui)
+- Change the Lab (editor, analyzer, generator): [`apps/ergoptia/src/_shared/ui`](../apps/ergoptia/src/_shared/ui)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
 - Change a product name: [`manifest/products.json`](../manifest/products.json)

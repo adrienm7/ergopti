@@ -17,13 +17,13 @@ SHA = "a" * 40
 NONCE = "b" * 32
 # These literal expected values are authored independently from runner constants.
 EXPECTED_FILES = (
-    "apps/ergoptia/macos/core/process/adapters/program_providers.lua",
-    "apps/ergoptia/macos/core/fs/engine/dir.lua",
-    "apps/ergoptia/_shared/apps/engine/program_providers.lua",
-    "apps/ergoptia/_shared/shortcuts/data/actions/program_providers.json",
-    "apps/ergoptia/_shared/settings/engine/program_parameter.lua",
-    "apps/ergoptia/_shared/core/text/engine/json.lua",
-    "apps/ergoptia/_shared/core/lifecycle/engine/compat/utf8.lua",
+    "apps/ergoptia/src/macos/core/process/adapters/program_providers.lua",
+    "apps/ergoptia/src/macos/core/fs/engine/dir.lua",
+    "apps/ergoptia/src/_shared/apps/engine/program_providers.lua",
+    "apps/ergoptia/src/_shared/shortcuts/data/actions/program_providers.json",
+    "apps/ergoptia/src/_shared/settings/engine/program_parameter.lua",
+    "apps/ergoptia/src/_shared/core/text/engine/json.lua",
+    "apps/ergoptia/src/_shared/core/lifecycle/engine/compat/utf8.lua",
     "tools/diagnostics/macos_owned_process.py",
 )
 EXPECTED_FULL = (

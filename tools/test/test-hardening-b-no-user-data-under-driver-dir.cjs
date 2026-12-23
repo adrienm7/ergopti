@@ -5,7 +5,7 @@
  * MODULE: No User Data Under The Driver Folder (hardening-b-installed-layout)
  * DESCRIPTION:
  * Installed, the macOS driver runs from inside the signed application bundle
- * (hs.configdir is Contents/Resources/apps/ergoptia/macos) and the Linux
+ * (hs.configdir is Contents/Resources/apps/ergoptia/src/macos) and the Linux
  * driver from its install prefix. Both are the package: read-only, replaced by
  * every update. A path a production module builds from the driver folder must
  * therefore name something the package ships; the user's files belong in the

@@ -35,10 +35,10 @@ try {
 	fs.mkdirSync(installed, { recursive: true });
 	fs.mkdirSync(stubs);
 	const script = path.join(installed, 'start_at_login.sh');
-	fs.copyFileSync(path.join(root, 'apps/ergoptia/linux/install/start_at_login.sh'), script);
+	fs.copyFileSync(path.join(root, 'apps/ergoptia/src/linux/install/start_at_login.sh'), script);
 	for (const helper of ['desktop_entry.sh', 'config_home.sh']) {
 		fs.copyFileSync(
-			path.join(root, 'apps/ergoptia/linux/install', helper),
+			path.join(root, 'apps/ergoptia/src/linux/install', helper),
 			path.join(installed, helper)
 		);
 	}
@@ -782,7 +782,7 @@ try {
 					'package.path="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;"..package.path; io.write(require("settings.engine.paths").config_home())'
 				],
 				{
-					cwd: path.join(root, 'apps/ergoptia/linux'),
+					cwd: path.join(root, 'apps/ergoptia/src/linux'),
 					env: { ...process.env, ...variables },
 					encoding: 'utf8',
 					timeout: 10000
@@ -862,7 +862,7 @@ try {
 			[
 				path.join(root, 'tools/build/copy-tracked-tree.cjs'),
 				root,
-				path.join(root, 'apps/ergoptia/linux/install'),
+				path.join(root, 'apps/ergoptia/src/linux/install'),
 				staged
 			],
 			{ encoding: 'utf8', timeout: 10000 }
@@ -870,7 +870,7 @@ try {
 		assert.equal(copied.status, 0, copied.stderr || copied.error?.message);
 		assert.deepEqual(
 			fs.readFileSync(path.join(staged, 'config_home.sh')),
-			fs.readFileSync(path.join(root, 'apps/ergoptia/linux/install/config_home.sh')),
+			fs.readFileSync(path.join(root, 'apps/ergoptia/src/linux/install/config_home.sh')),
 			'the canonical shell resolver reaches actual tracked staging unchanged'
 		);
 		const builder = fs.readFileSync(path.join(root, 'tools/build/build-linux-driver.sh'), 'utf8');

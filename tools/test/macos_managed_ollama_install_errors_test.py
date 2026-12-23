@@ -21,8 +21,8 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-SHARED = ROOT / "apps/ergoptia/_shared"
-RUNTIME = ROOT / "apps/ergoptia/macos/ai/engine/ollama/managed_ollama_runtime.py"
+SHARED = ROOT / "apps/ergoptia/src/_shared"
+RUNTIME = ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_runtime.py"
 
 
 def load_runtime():

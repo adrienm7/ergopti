@@ -320,15 +320,15 @@ async function run({
 			'tools/test/run-linux-managed-http-native.cjs',
 			'tools/test/run-linux-updater-archive-native.cjs',
 			'tools/test/run-linux-updater-temp-native.cjs',
-			'apps/ergoptia/linux/updater/native/archive_publication.c',
-			'apps/ergoptia/linux/updater/native/archive_publication.h',
-			'apps/ergoptia/linux/' + NAMESPACE,
-			'apps/ergoptia/linux/' + CAPTURE,
-			'apps/ergoptia/linux/' + CRYPTO,
-			'apps/ergoptia/linux/core/network/engine/openssl_digest.lua',
+			'apps/ergoptia/src/linux/updater/native/archive_publication.c',
+			'apps/ergoptia/src/linux/updater/native/archive_publication.h',
+			'apps/ergoptia/src/linux/' + NAMESPACE,
+			'apps/ergoptia/src/linux/' + CAPTURE,
+			'apps/ergoptia/src/linux/' + CRYPTO,
+			'apps/ergoptia/src/linux/core/network/engine/openssl_digest.lua',
 			'tools/test/prepare-linux-lua54-native-provider.cjs',
 			'tools/test/fixtures/lua54-provider-entry.c',
-			...Object.values(FIXTURES).map((file) => 'apps/ergoptia/linux/tests/hardware/' + file)
+			...Object.values(FIXTURES).map((file) => 'apps/ergoptia/src/linux/tests/hardware/' + file)
 		];
 		const ownerRoot = path.join(work, 'owner'),
 			identities = {};
@@ -447,8 +447,8 @@ async function run({
 			}
 			sourceCurrent();
 		}
-		const driver = path.join(clone, 'apps/ergoptia/linux');
-		const shared = path.join(clone, 'apps/ergoptia/_shared');
+		const driver = path.join(clone, 'apps/ergoptia/src/linux');
+		const shared = path.join(clone, 'apps/ergoptia/src/_shared');
 		const sourceDirectory = path.join(driver, 'updater/native');
 		const outputDirectory = path.join(driver, 'bin');
 		const generated = path.join(outputDirectory, 'libergopti_archive_publication.so');
@@ -582,7 +582,7 @@ async function run({
 			status: 'passed',
 			exit: capture.status,
 			signal: capture.signal,
-			source_sha256: identities['apps/ergoptia/linux/' + CAPTURE],
+			source_sha256: identities['apps/ergoptia/src/linux/' + CAPTURE],
 			library_sha256: nativeSha,
 			executable_sha256: captureExecutable.sha256,
 			admitted_checks: 4,
@@ -619,8 +619,8 @@ async function run({
 				status: 'passed',
 				exit: crypto.status,
 				signal: crypto.signal,
-				source_sha256: identities['apps/ergoptia/linux/' + CRYPTO],
-				module_sha256: identities['apps/ergoptia/linux/core/network/engine/openssl_digest.lua'],
+				source_sha256: identities['apps/ergoptia/src/linux/' + CRYPTO],
+				module_sha256: identities['apps/ergoptia/src/linux/core/network/engine/openssl_digest.lua'],
 				interpreter_sha256: runtime.sha256,
 				admitted_checks: 3,
 				skipped: 0,

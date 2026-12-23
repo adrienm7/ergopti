@@ -39,7 +39,7 @@ const vm = require('vm');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const REGISTRY_PATH = path.join(SHARED, 'updater', 'data', 'channels.json');
 const MATCHER_PATH = path.join(SHARED, 'ui', 'update_channels.js');
 const VERSION_PATH = path.join(SHARED, 'updater', 'data', 'version.js');

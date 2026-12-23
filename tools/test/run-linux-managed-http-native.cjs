@@ -592,7 +592,7 @@ async function run({
 		)
 			refuse();
 		const dependency = path.join(snapshot, 'dependencies');
-		const driver = path.join(dependency, 'apps/ergoptia/linux');
+		const driver = path.join(dependency, 'apps/ergoptia/src/linux');
 		const hardware = path.join(driver, 'tests/hardware');
 		const env = {
 			...baseEnv,

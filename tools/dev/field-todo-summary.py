@@ -83,25 +83,25 @@ def fill_products(value):
 TARGETS = {
     "macos": {
         "section": "To confirm on the Mac",
-        "coverage": "apps/ergoptia/macos/diagnostics/data/field_todo_coverage.json",
-        "specs": ["apps/ergoptia/macos/diagnostics/data/field_run.json"],
+        "coverage": "apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json",
+        "specs": ["apps/ergoptia/src/macos/diagnostics/data/field_run.json"],
         "results": ["field_run"],
         "doc": "docs/tooling/macos-field-report-coverage.md",
     },
     "linux": {
         "section": "To confirm on Linux",
-        "coverage": "apps/ergoptia/linux/diagnostics/data/field_todo_coverage.json",
+        "coverage": "apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json",
         "specs": [
-            "apps/ergoptia/linux/diagnostics/data/field_run_steps.json",
-            "apps/ergoptia/linux/diagnostics/data/field_guided_steps.json",
+            "apps/ergoptia/src/linux/diagnostics/data/field_run_steps.json",
+            "apps/ergoptia/src/linux/diagnostics/data/field_guided_steps.json",
         ],
         "results": ["field_run", "field_guided"],
         "doc": "docs/tooling/linux-field-report-coverage.md",
     },
     "windows": {
         "section": "To confirm on the Windows PC",
-        "coverage": "apps/ergoptia/windows/diagnostics/data/field_todo_coverage.json",
-        "specs": ["apps/ergoptia/windows/diagnostics/data/field_run_steps.json"],
+        "coverage": "apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json",
+        "specs": ["apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json"],
         "results": ["field_run"],
         "doc": "docs/tooling/windows-field-report-coverage.md",
     },

@@ -562,8 +562,8 @@ references it rewrites.
 | G-tree         | `node tools/test/test-driver-tree-parity.cjs` (its baselines and `features.json` `tree` fields follow the step)                     |
 | G-bounds       | `node tools/test/test-structure-folder-bounds.cjs` (lower the baseline with the step)                                               |
 | G-js           | `node tools/test/run-js-suite.cjs` for the rewritten tools and repository tests                                                     |
-| G-macos        | `cd apps/ergoptia/macos && lua tests/run.lua`                                                                                       |
-| G-linux        | `cd apps/ergoptia/linux && luajit tests/run.lua` and `--module=integration`                                                         |
+| G-macos        | `cd apps/ergoptia/src/macos && lua tests/run.lua`                                                                                   |
+| G-linux        | `cd apps/ergoptia/src/linux && luajit tests/run.lua` and `--module=integration`                                                     |
 | G-windows      | the Windows lane of `ci-windows.yml` (the maintainer's PC for live checks)                                                          |
 | G-ahk-encoding | `npm run test:ahk-encoding` (BOM and LF of every rewritten `.ahk`)                                                                  |
 | G-packaging    | `test-windows-bundle-manifest.cjs`, `test-macos-bundle-layout.cjs`, `test-features-manifest-no-drift.cjs`, the Linux install matrix |

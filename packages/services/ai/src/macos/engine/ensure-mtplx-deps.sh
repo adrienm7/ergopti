@@ -4,7 +4,7 @@
 # ==============================================================================
 # SCRIPT: Ensure MTPLX Python Dependencies
 # DESCRIPTION:
-# Provisions the MTPLX virtualenv (apps/ergoptia/macos/.venv-mtplx in a
+# Provisions the MTPLX virtualenv (apps/ergoptia/src/macos/.venv-mtplx in a
 # checkout, Application Support/Ergoptia/mtplx-venv under the launcher) from
 # the pinned project ai/engine/runtimes/mtplx_python (pyproject.toml and its
 # hashed uv.lock). ai/engine/runtimes/mtplx.lua runs it when the user presses

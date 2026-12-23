@@ -11,7 +11,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
     "managed_network_check",
-    ROOT / "apps/ergoptia/macos/ai/engine/bootstrap/managed_network_check.py",
+    ROOT / "apps/ergoptia/src/macos/ai/engine/bootstrap/managed_network_check.py",
 )
 NETWORK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NETWORK)

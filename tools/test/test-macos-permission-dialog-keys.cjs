@@ -28,7 +28,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE = path.join(ROOT, 'apps/ergoptia/macos/onboarding/ui/permission_dialog/init.lua');
+const SOURCE = path.join(ROOT, 'apps/ergoptia/src/macos/onboarding/ui/permission_dialog/init.lua');
 
 /**
  * Decodes the Lua double-quoted literals and the M.BRIDGE references of one

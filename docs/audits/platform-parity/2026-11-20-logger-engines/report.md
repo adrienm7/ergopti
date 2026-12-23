@@ -59,7 +59,7 @@ Checked and kept:
 
 Each fix has a regression red on the old code. The shared rules are replayed
 from one corpus,
-[`parity_vectors.json`](../../../../apps/ergoptia/_shared/tests/corpus/logger/parity_vectors.json),
+[`parity_vectors.json`](../../../../apps/ergoptia/src/_shared/tests/corpus/logger/parity_vectors.json),
 by `tests/meta/corpus/test_corpus_logger_parity.ahk` (Windows),
 `tests/meta/corpus/test_corpus_logger_parity.lua` (macOS and Linux, through
 `_shared/tests/corpus/logger/parity_replay.lua`) and

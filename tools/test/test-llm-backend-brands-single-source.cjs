@@ -26,7 +26,7 @@ const path = require('node:path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const brands = JSON.parse(
 	fs.readFileSync(appPath('_shared', 'ai', 'data', 'backends.json'), 'utf8')
 );

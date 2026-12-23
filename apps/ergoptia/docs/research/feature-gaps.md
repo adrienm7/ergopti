@@ -24,7 +24,7 @@ Scales:
 ## 1. Tap-hold and layers
 
 What Ergoptia has: tap-holds on the edge and thumb keys of
-`apps/ergoptia/_shared/tap_hold/data/defaults.toml` (`[tap_hold.catalog]`),
+`apps/ergoptia/src/_shared/tap_hold/data/defaults.toml` (`[tap_hold.catalog]`),
 a per-key threshold, a release-order decision for typing keys
 (`[tap_hold.rollover]`), an opt-in lone-modifier tap window
 (`lone_modifier_tap_max_ms`), one-shot Shift, caps word, chords

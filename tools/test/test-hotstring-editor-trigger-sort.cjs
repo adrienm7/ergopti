@@ -23,7 +23,7 @@ const vm = require('node:vm');
 
 const SCRIPT = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/_shared/ui/hotstring_editor/entry_form.js'
+	'../../apps/ergoptia/src/_shared/ui/hotstring_editor/entry_form.js'
 );
 
 const source = fs.readFileSync(SCRIPT, 'utf8');

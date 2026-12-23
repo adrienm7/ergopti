@@ -38,7 +38,7 @@ const path = require('path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const APP = path.join(ROOT, 'apps', 'ergoptia');
+const APP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const DEFAULTS = path.join(APP, '_shared', 'tap_hold', 'data', 'defaults.toml');
 const REGISTRY = path.join(APP, '_shared', 'core', 'timing', 'data', 'constants.toml');
 const read = (...parts) => readSourceFile(path.join(APP, ...parts));
@@ -242,6 +242,7 @@ const MACOS_DEFAULTS = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'keyboard',
 	'engine',

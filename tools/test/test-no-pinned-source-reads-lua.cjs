@@ -51,7 +51,7 @@ const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'macos');
+const DRIVER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
 const TESTS_DIR = path.join(DRIVER_ROOT, 'tests');
 
 // macOS test FILES naming a driver source path, once a frozen count. Drive

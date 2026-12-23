@@ -23,7 +23,7 @@ packages/services/i18n/locales/
 ```
 
 The drivers read a generated, byte-identical mount of this folder at
-`apps/ergoptia/_shared/core/i18n/data/locales/` (restructure plan
+`apps/ergoptia/src/_shared/core/i18n/data/locales/` (restructure plan
 section 9.12): edit the package, never the mount, and run `npm run gen`.
 The Windows driver keeps its gitignored self-healing `*.tsv` fast-parse cache
 beside the mount — never edit it, never commit it.

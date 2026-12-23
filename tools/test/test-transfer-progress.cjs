@@ -33,7 +33,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const EN = fillCatalogue(
 	JSON.parse(fs.readFileSync(path.resolve(UI, '../core/i18n/data/locales/en.json'), 'utf8'))
 );

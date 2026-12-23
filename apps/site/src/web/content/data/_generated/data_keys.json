@@ -43605,6 +43605,6 @@
 		"hotstrings": "apps/site/src/web/content/data/_generated/site_content.json",
 		"layout": "packages/layout/layouts/catalog/common/index.json",
 		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
-		"tap_hold": "apps/ergoptia/_shared/core/timing/data/constants.toml"
+		"tap_hold": "apps/ergoptia/src/_shared/core/timing/data/constants.toml"
 	}
 }

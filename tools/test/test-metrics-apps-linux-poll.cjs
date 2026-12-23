@@ -20,7 +20,7 @@ const vm = require('vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 const assert = require('node:assert/strict');
 
-const PAGE = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/metrics_apps/index.html');
+const PAGE = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/metrics_apps/index.html');
 const html = fs.readFileSync(PAGE, 'utf8');
 const start = html.lastIndexOf('(function () {', html.indexOf('function apply_prefetch(blob)'));
 const end = html.indexOf('})();', start);

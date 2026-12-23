@@ -117,7 +117,7 @@ class ActualAliasControls(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         source = (
             root
-            / "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c"
+            / "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedImageAliasCompatibility.c"
         )
         include = source.parent / "include"
         binary = Path(cls.build.name) / "alias-library"

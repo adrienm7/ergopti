@@ -25,7 +25,10 @@ const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = path.join(ROOT, 'tools/dev/run-windows-dev.ps1');
 const IDENTIFIERS = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
+	fs.readFileSync(
+		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		'utf8'
+	)
 );
 const source = fs.readFileSync(SCRIPT, 'utf8');
 let checks = 0;
@@ -46,7 +49,7 @@ check('reads the developer variable from the shared identifiers', () => {
 });
 
 check("starts the clone's Ergoptia.ahk with AutoHotkey v2 x64", () => {
-	assert.match(source, /'apps\\ergoptia\\windows'/);
+	assert.match(source, /'apps\\ergoptia\\src\\windows'/);
 	assert.match(source, /Join-Path \$DriverDir \$Identifiers\.app\.ahk/);
 	assert.match(source, /AutoHotkey\\v2\\AutoHotkey64\.exe/);
 	assert.match(source, /Start-Process -FilePath \$Interpreter/);
@@ -60,7 +63,7 @@ check('asks a running ErgoptiPlus to close and never forces it', () => {
 
 check('the driver reads the same variable name it is handed', () => {
 	const driver = fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/windows/core/lifecycle/engine/dev_source.ahk'),
+		path.join(ROOT, 'apps/ergoptia/src/windows/core/lifecycle/engine/dev_source.ahk'),
 		'utf8'
 	);
 	assert.match(driver, /Data\["dev_source"\]\["environment"\]/);
@@ -204,7 +207,7 @@ try {
 					} else {
 						const receipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'));
 						const clone = path.join(directory, 'clone space é');
-						const driver = path.join(clone, 'apps/ergoptia/windows');
+						const driver = path.join(clone, 'apps/ergoptia/src/windows');
 						const expected = ['explicit-existing', 'environment-existing'].includes(scenario)
 							? path.join(directory, 'requested interpreter.exe')
 							: scenario === 'default-user'

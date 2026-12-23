@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
 const { scriptTokens, stripComments } = require('../lib/script-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 
 const errors = [];
 let scanned = 0;

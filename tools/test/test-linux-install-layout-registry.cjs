@@ -33,7 +33,7 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const DRIVER = appPath('linux');
 const SHARED = appPath('_shared');
 const INSTALLER = path.join(DRIVER, 'install.sh');

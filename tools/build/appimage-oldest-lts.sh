@@ -38,8 +38,8 @@ OLDEST_LTS_IMAGE="ubuntu:22.04"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
 # The external hosts are declared once in _shared/core/text/data/identifiers.json.
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$PROJECT_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$PROJECT_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 BUILD_ROOT="$PROJECT_ROOT/build/linux"
 SELF="tools/build/appimage-oldest-lts.sh"
 SMOKE_USER="catalogue"
@@ -63,7 +63,7 @@ build_owned_luaposix() {
 	{ read -r url; read -r commit; } < <(python3 -c '
 import json, sys
 source = json.load(open(sys.argv[1]))["network_runtime"]["portable"]["flatpak_sources"]["luaposix"]
-print(source["url"]); print(source["commit"])' apps/ergoptia/_shared/core/network/data/linux_native_runtime.json)
+print(source["url"]); print(source["commit"])' apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json)
 	work="$(mktemp -d)"
 	git -c advice.detachedHead=false clone -q "$url" "$work/luaposix"
 	git -C "$work/luaposix" -c advice.detachedHead=false checkout -q "$commit"
@@ -214,7 +214,7 @@ user_smoke() {
 	[ -S "$bus" ] || { echo "ENVIRONMENT: the session bus never started" >&2; return 2; }
 
 	ready="$work/sni-ready"
-	python3 apps/ergoptia/linux/tests/hardware/menu/sni_host.py --ready-file "$ready" \
+	python3 apps/ergoptia/src/linux/tests/hardware/menu/sni_host.py --ready-file "$ready" \
 		--timeout 60 --settle 3 --min-labels 2 --expect-icon-file > "$work/sni.json" &
 	host=$!
 	for _ in $(seq 1 40); do [ -f "$ready" ] && break; sleep 0.25; done

@@ -1,19 +1,19 @@
 {
 	"_comment": "Typed copies of the hosts, bundle ids, service labels and ErgoptiPlus file names declared in _shared/core/text/data/identifiers.json, per driver source file and kind, on code lines. Counts may only go down; lower them with node tools/test/test-repo-url-single-source.cjs --shrink.",
 	"files": {
-		"apps/ergoptia/macos/launcher/Package.swift": {
+		"apps/ergoptia/src/macos/launcher/Package.swift": {
 			"host": 1
 		},
-		"apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift": {
+		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimePublisherIdentity.swift": {
 			"bundle_id_or_label": 7
 		},
-		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift": {
+		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift": {
 			"engine_bundle": 3
 		},
-		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LauncherInstanceOwnershipTests.swift": {
+		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherInstanceOwnershipTests.swift": {
 			"engine_bundle": 1
 		},
-		"apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift": {
+		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift": {
 			"bundle_id_or_label": 8
 		},
 		"tools/bench/macos-metrics/run.py": {

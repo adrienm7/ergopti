@@ -29,7 +29,7 @@ FLAGS = {
     "complete",
 }
 # One consumer view per native field owner the Script scope binds
-# (apps/ergoptia/macos/settings/engine/scope/script_scope.lua).
+# (apps/ergoptia/src/macos/settings/engine/scope/script_scope.lua).
 VIEW_FIELDS = {
     "locale",
     "locale_backend",

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Generates both the AHK v2 and Hammerspoon Lua implementations of the
  * Terminators port contract from the single source of truth defined in
- * apps/ergoptia/_shared/core/text/data/domain/Terminators.spec.js. Running this script
+ * apps/ergoptia/src/_shared/core/text/data/domain/Terminators.spec.js. Running this script
  * ensures both drivers start from identical catalogue data and expose the
  * same isTerminator / isConsumed / setEnabled / isEnabled / updateMagicKey /
  * addCustom / all() API surface.
@@ -148,7 +148,7 @@ function generateAhk() {
 	}).join(',\n');
 
 	return [
-		`; apps/ergoptia/windows/_generated/terminators.ahk`,
+		`; apps/ergoptia/src/windows/_generated/terminators.ahk`,
 		`; AUTO-GENERATED from _shared/core/text/data/domain/Terminators.spec.js.`,
 		`; DO NOT EDIT BY HAND — run \`npm run codegen:terminators\` to refresh.`,
 		`#Requires AutoHotkey v2.0`,
@@ -414,7 +414,7 @@ function generateJs() {
 // ==================================================
 // ==================================================
 
-const AHK_OUT = path.join(ROOT, 'apps/ergoptia/windows/_generated/terminators.ahk');
+const AHK_OUT = path.join(ROOT, 'apps/ergoptia/src/windows/_generated/terminators.ahk');
 const LUA_OUT = shared('layouts/engine/layers/terminators_catalogue.lua');
 const JS_OUT = shared('ui/_generated/terminators.js');
 

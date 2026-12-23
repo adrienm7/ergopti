@@ -22,6 +22,7 @@ const SOURCE_PATH = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'apps',
 	'App Cloner.app',

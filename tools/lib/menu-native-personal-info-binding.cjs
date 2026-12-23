@@ -11,6 +11,7 @@ const SHARED_PATH = path.resolve(
 	'..',
 	'apps',
 	'ergoptia',
+	'src',
 	'_shared',
 	'menu',
 	'engine',

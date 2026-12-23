@@ -31,7 +31,7 @@ const OUT_BEHAVIORS = repoPaths.rel('site.routes', 'ergoptia/behavior-inventory.
 const OUT_BEHAVIOR_MD = repoPaths.rel('ergoptia.docs', 'behavior-inventory.md');
 const OS = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 
-const OUT_HIDDEN_REASONS = 'apps/ergoptia/_shared/menu/data/hidden_row_reasons.json';
+const OUT_HIDDEN_REASONS = 'apps/ergoptia/src/_shared/menu/data/hidden_row_reasons.json';
 
 /**
  * The relative link from a generated Markdown file to a repository file.
@@ -398,21 +398,27 @@ function outputs() {
 	);
 	const actions = toml.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/_shared/shortcuts/data/actions/actions.toml'),
+			path.join(ROOT, 'apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml'),
 			'utf8'
 		)
 	);
 	const menu = JSON.parse(
-		fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/menu/data/menu_manifest.json'), 'utf8')
+		fs.readFileSync(
+			path.join(ROOT, 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json'),
+			'utf8'
+		)
 	);
 	const layers = toml.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/_shared/layouts/data/layer_actions.toml'),
+			path.join(ROOT, 'apps/ergoptia/src/_shared/layouts/data/layer_actions.toml'),
 			'utf8'
 		)
 	);
 	const tapHolds = toml.parse(
-		fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/tap_hold/data/defaults.toml'), 'utf8')
+		fs.readFileSync(
+			path.join(ROOT, 'apps/ergoptia/src/_shared/tap_hold/data/defaults.toml'),
+			'utf8'
+		)
 	);
 	const model = loadFeatureModel();
 	return render(

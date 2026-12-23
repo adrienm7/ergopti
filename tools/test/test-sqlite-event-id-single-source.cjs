@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { scriptTokens, stripComments } = require('../lib/script-source.cjs');
 
-const root = path.resolve(__dirname, '../../apps/ergoptia');
+const root = path.resolve(__dirname, '../../apps/ergoptia/src');
 const policy = stripComments(
 	fs.readFileSync(path.join(root, '_shared/core/fs/engine/sqlite/event_id_policy.lua'), 'utf8'),
 	'.lua'

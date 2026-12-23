@@ -427,6 +427,7 @@ check(
 			REPO_ROOT,
 			'apps',
 			'ergoptia',
+			'src',
 			'windows',
 			'layouts',
 			'ui',

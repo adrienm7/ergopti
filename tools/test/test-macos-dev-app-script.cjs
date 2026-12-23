@@ -28,11 +28,11 @@ const GUARDIAN_LABEL = require('../lib/identifiers.cjs').service_labels.macos_re
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/run-macos-dev-app.sh';
-const IDENTIFIERS = 'apps/ergoptia/_shared/core/text/data/identifiers.sh';
+const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
 // The runner names the launcher log through the field report's folder reader.
 const FIELD_PATHS = [
 	'tools/dev/field-report-paths.py',
-	'apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml',
+	'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml',
 	// The folder name is the products manifest's (2026-12-16).
 	'manifest/products.json'
 ];
@@ -60,8 +60,8 @@ function fixture(name) {
 		fs.mkdirSync(path.dirname(path.join(clone, relative)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), path.join(clone, relative));
 	}
-	fs.mkdirSync(path.join(clone, 'apps/ergoptia/macos'), { recursive: true });
-	fs.writeFileSync(path.join(clone, 'apps/ergoptia/macos/init.lua'), '-- driver\n');
+	fs.mkdirSync(path.join(clone, 'apps/ergoptia/src/macos'), { recursive: true });
+	fs.writeFileSync(path.join(clone, 'apps/ergoptia/src/macos/init.lua'), '-- driver\n');
 	fs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });
 	// The real build records the clone root in Info.plist; the shim plist holds it raw.
 	fs.writeFileSync(
@@ -133,7 +133,7 @@ try {
 			calls(paths),
 			`build ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS=native\ncatalogue\nopen ${app}\n`
 		);
-		assert.match(result.stdout, /Lua runs from .*clone with space\/apps\/ergoptia\/macos/);
+		assert.match(result.stdout, /Lua runs from .*clone with space\/apps\/ergoptia\/src\/macos/);
 		// The launcher log is named where the launcher writes it (app_dirs.toml).
 		const launcherLog = path.join(
 			paths.home,

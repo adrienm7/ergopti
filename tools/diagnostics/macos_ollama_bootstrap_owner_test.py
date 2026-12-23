@@ -35,10 +35,12 @@ def load(name, path):
     return module
 
 
-BOOT = load("bootstrap_owner", ROOT / "apps/ergoptia/macos/ai/adapters/ollama_bootstrap_owner.py")
+BOOT = load(
+    "bootstrap_owner", ROOT / "apps/ergoptia/src/macos/ai/adapters/ollama_bootstrap_owner.py"
+)
 PROXY = load(
     "bootstrap_proxy",
-    SOURCE / "apps/ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py",
+    SOURCE / "apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py",
 )
 
 

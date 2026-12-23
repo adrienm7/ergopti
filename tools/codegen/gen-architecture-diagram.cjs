@@ -34,13 +34,13 @@ const { REPO_ROOT, shared, appPath } = require('../lib/paths.cjs');
 // Paths derive from the canonical shared-tree resolver (tools/lib/paths.cjs) so a
 // future tree rename is a one-token edit there. The reorg moved
 // static/drivers/{autohotkey,hammerspoon,_shared/{ports,domain}} to
-// apps/ergoptia/{windows,macos,_shared/core/{ports,domain}}; the old
+// apps/ergoptia/src/{windows,macos,_shared/core/{ports,domain}}; the old
 // hardcoded constants here (plus a ROOT that resolved to tools/ rather than the
 // repo root) pointed at nothing, so the diagram silently regenerated empty.
 const PORTS_DIR = shared('core', 'ports');
 const DOMAIN_DIR = shared('core', 'text', 'data', 'domain');
 const OUT_FILE = path.join(REPO_ROOT, 'apps', 'ergoptia', 'docs', 'architecture.md');
-const DRIVERS_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia');
+const DRIVERS_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src');
 
 // Prefix used in Mermaid node IDs to avoid reserved-keyword collisions
 const PREFIX_PORT = 'P_';

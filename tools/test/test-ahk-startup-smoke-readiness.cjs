@@ -81,7 +81,7 @@ async function observe(source, root, scenario) {
 				if (name === 'fs' && scenario === 'forwarder-failure') {
 					const forwarder = path.join(
 						root,
-						'apps/ergoptia/windows/_generated/personal_shortcuts.ahk'
+						'apps/ergoptia/src/windows/_generated/personal_shortcuts.ahk'
 					);
 					return {
 						...fs,
@@ -101,7 +101,7 @@ async function observe(source, root, scenario) {
 					return {
 						createStartupCodeFixture(container) {
 							if (scenario === 'setup-failure') throw new Error('inert setup failure');
-							const windows = path.join(container, 'apps/ergoptia/windows');
+							const windows = path.join(container, 'apps/ergoptia/src/windows');
 							fs.mkdirSync(path.join(windows, '_generated'), { recursive: true });
 							return {
 								windows,

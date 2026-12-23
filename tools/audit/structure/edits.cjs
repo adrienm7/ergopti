@@ -45,7 +45,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// A one-word module name in a table field the load-site rule cannot tell
 		// from an error record's module tag.
-		file: 'apps/ergoptia/_shared/lua/test/byte_limits_contract.lua',
+		file: 'apps/ergoptia/src/_shared/lua/test/byte_limits_contract.lua',
 		empties: '_shared/lua',
 		from: '{ module = "program_providers", field = "MAX_CATALOGUE_BYTES"',
 		to: '{ module = "apps.engine.program_providers", field = "MAX_CATALOGUE_BYTES"'
@@ -83,14 +83,14 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The resolver's synthetic source, spelled one separator at a time:
 		// S04 moves the resolver to core/fs/engine, so its source path does too.
-		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_paths_shared_root_layouts.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/config/test_paths_shared_root_layouts.lua',
 		moves: 'linux/infra/paths.lua',
 		from: '\t\t\tlocal source = "@" .. case.prefix .. separator .. "linux" .. separator .. "infra" .. separator .. "paths.lua"',
 		to: '\t\t\tlocal source = "@" .. case.prefix .. separator .. "linux" .. separator .. "core" .. separator .. "fs"\n\t\t\t\t.. separator .. "engine" .. separator .. "paths.lua"'
 	},
 	{
 		// The same relative launch, named in the file's header.
-		file: 'apps/ergoptia/linux/tests/unit/infra/i18n/test_locale_path_layouts.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/i18n/test_locale_path_layouts.lua',
 		moves: 'linux/infra/locale.lua',
 		from: '---   - a checkout launch ("./infra/locale.lua") read nothing at all.',
 		to: '---   - a checkout launch ("./core/i18n/engine/locale.lua") read nothing at all.'
@@ -98,7 +98,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The locale resolver loaded as if installed (a package root, a relative
 		// checkout): S05 moves it to core/i18n/engine, and so do its layouts.
-		file: 'apps/ergoptia/linux/tests/unit/infra/i18n/test_locale_path_layouts.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/i18n/test_locale_path_layouts.lua',
 		moves: 'linux/infra/locale.lua',
 		from: '\t\t{ name = "a system package (/usr/lib/ergopti)", chunk = "/usr/lib/ergopti/infra/locale.lua" },\n\t\t{ name = "a relative checkout launch", chunk = "./infra/locale.lua" },',
 		to: '\t\t{ name = "a system package (/usr/lib/ergopti)", chunk = "/usr/lib/ergopti/core/i18n/engine/locale.lua" },\n\t\t{ name = "a relative checkout launch", chunk = "./core/i18n/engine/locale.lua" },'
@@ -114,7 +114,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The feature requirements name the WebView2 host helpers by their file
 		// name prefix; S12 moves the three of them into core/ui/engine/webview.
-		file: 'apps/ergoptia/_shared/settings/data/features/requirements.toml',
+		file: 'apps/ergoptia/src/_shared/settings/data/features/requirements.toml',
 		moves: 'windows/infra/webview_utils.ahk',
 		from: '"infra/webview_" = "the WebView2 host helpers the windows share"',
 		to: '"core/ui/engine/webview/" = "the WebView2 host helpers the windows share"'
@@ -162,7 +162,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The Windows runner's CI lots are path patterns over the suite; the
 		// TOML tests belong to config-updater. S10 moves all thirty of them to
 		// unit/core/text/toml, which the core lot's pattern would take.
-		file: 'apps/ergoptia/windows/tests/test_framework.ahk',
+		file: 'apps/ergoptia/src/windows/tests/test_framework.ahk',
 		moves: 'windows/tests/unit/infra/toml/test_toml_writer_admission.ahk',
 		from: '["config-updater", "^unit/infra/(config|toml)/|',
 		to: '["config-updater", "^unit/infra/config/|^unit/core/text/toml/|'
@@ -171,7 +171,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The literal AppDir contract runs workers from the driver root as its
 		// working directory (./adapters/x.lua); the plan reads ./ from the
 		// fixture's own folder. S09 moves the SQLite worker under core/process.
-		file: 'apps/ergoptia/linux/tests/fixtures/literal_appdir_contract.py',
+		file: 'apps/ergoptia/src/linux/tests/fixtures/literal_appdir_contract.py',
 		moves: 'linux/adapters/sqlite_process_worker.lua',
 		from: '"./adapters/sqlite_process_worker.lua",',
 		to: '"./core/process/adapters/sqlite_process_worker.lua",'
@@ -179,7 +179,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The owned dialog host test pins the installed command line, under
 		// /usr/lib/ergopti, the Linux driver root; S12 moves the host.
-		file: 'apps/ergoptia/linux/tests/unit/ui/webview/test_dialog_host.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/ui/webview/test_dialog_host.lua',
 		moves: 'linux/ui/dialog_host.lua',
 		from: '"</opt/ergopti/runtime/bin/luajit> </usr/lib/ergopti/ui/dialog_host.lua>"',
 		to: '"</opt/ergopti/runtime/bin/luajit> </usr/lib/ergopti/core/ui/ui/dialog_host.lua>"'
@@ -243,7 +243,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The read interlock child copies the reader adapter's ports sibling by
 		// its bare name beside the copied adapter; S04 renames it ports.ahk.
-		file: 'apps/ergoptia/windows/tests/unit/adapters/test_file_read_activity.ahk',
+		file: 'apps/ergoptia/src/windows/tests/unit/adapters/test_file_read_activity.ahk',
 		moves: 'windows/adapters/file_system_ports.ahk',
 		from: '\tFileCopy(AdapterDir . "\\file_system_ports.ahk", PublishedDir . "\\file_system_ports.ahk")',
 		to: '\tFileCopy(AdapterDir . "\\ports.ahk", PublishedDir . "\\ports.ahk")'
@@ -267,13 +267,13 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The Linux evdev and uinput plumbing names the adapters/ folder that
 		// held the reader, hook and writer; S15 moves all three into
 		// platform/input, and adapters/ then reaches neither requirement.
-		file: 'apps/ergoptia/_shared/settings/data/features/requirements.toml',
+		file: 'apps/ergoptia/src/_shared/settings/data/features/requirements.toml',
 		moves: 'linux/adapters/uinput_writer.lua',
 		from: '[detection.linux.evdev.plumbing]\n"adapters/" = "the evdev and uinput adapters the owners call"',
 		to: '[detection.linux.evdev.plumbing]\n"platform/input/" = "the evdev and uinput adapters the owners call"'
 	},
 	{
-		file: 'apps/ergoptia/_shared/settings/data/features/requirements.toml',
+		file: 'apps/ergoptia/src/_shared/settings/data/features/requirements.toml',
 		moves: 'linux/adapters/uinput_writer.lua',
 		from: '[detection.linux.uinput.plumbing]\n"adapters/" = "the evdev and uinput adapters the owners call"',
 		// adapters/ still holds the XKB source probe, which reaches uinput too.
@@ -283,19 +283,19 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The literal AppDir contract runs the AT-SPI workers from the driver
 		// root (cwd), so "./adapters/x.lua" is relative to the process, not to
 		// the fixture; S14 moves both workers into platform/focus.
-		file: 'apps/ergoptia/linux/tests/fixtures/literal_appdir_contract.py',
+		file: 'apps/ergoptia/src/linux/tests/fixtures/literal_appdir_contract.py',
 		moves: 'linux/adapters/atspi_context_worker.lua',
 		from: "io.popen('luajit ./adapters/atspi_context_worker.lua bus / 0 '",
 		to: "io.popen('luajit ./platform/focus/atspi_context_worker.lua bus / 0 '"
 	},
 	{
-		file: 'apps/ergoptia/linux/tests/fixtures/literal_appdir_contract.py',
+		file: 'apps/ergoptia/src/linux/tests/fixtures/literal_appdir_contract.py',
 		moves: 'linux/adapters/atspi_context_worker.lua',
 		from: '"./adapters/atspi_context_worker.lua",',
 		to: '"./platform/focus/atspi_context_worker.lua",'
 	},
 	{
-		file: 'apps/ergoptia/linux/tests/fixtures/literal_appdir_contract.py',
+		file: 'apps/ergoptia/src/linux/tests/fixtures/literal_appdir_contract.py',
 		moves: 'linux/adapters/atspi_focus_watch_worker.lua',
 		from: '"./adapters/atspi_focus_watch_worker.lua",',
 		to: '"./platform/focus/atspi_focus_watch_worker.lua",'
@@ -304,14 +304,14 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The OS-purity ratchets exempt adapters/ by folder; S02 and S03 put three
 		// adapters in core/ without one, S06 folds the driver control adapter into
 		// core/lifecycle (the singleton pass), and S03 adds core/ to the scan.
-		file: 'apps/ergoptia/windows/tests/meta/suite/test_ahk_os_purity_ratchet.ahk',
+		file: 'apps/ergoptia/src/windows/tests/meta/suite/test_ahk_os_purity_ratchet.ahk',
 		moves: 'windows/adapters/boot_clock.ahk',
 		from: '; Every .ahk file under the given driver subdirectories, recursively, with\n; adapters/ excluded \u2014 OS calls there are the legitimate isolation layer.',
 		to: '; Every .ahk file under the given driver subdirectories, recursively, with\n; adapters/ excluded \u2014 OS calls there are the legitimate isolation layer. The\n; crypto adapter (S02), the boot clock and timer scheduler (S03) and the\n; driver control adapter (S06), the one adapter of core/lifecycle, live in\n; core/ outside any adapters/ folder: they stay the same isolation layer.'
 	},
 	{
 		// The same exemption, in the ratchets' file walk.
-		file: 'apps/ergoptia/windows/tests/meta/suite/test_ahk_os_purity_ratchet.ahk',
+		file: 'apps/ergoptia/src/windows/tests/meta/suite/test_ahk_os_purity_ratchet.ahk',
 		moves: 'windows/adapters/boot_clock.ahk',
 		from: '\t\t\tif InStr(A_LoopFilePath, "\\adapters\\") || _AOPR_IsUiSource(A_LoopFilePath)\n\t\t\t\tcontinue',
 		to: '\t\t\tif InStr(A_LoopFilePath, "\\adapters\\") || _AOPR_IsUiSource(A_LoopFilePath)\n\t\t\t\t|| RegExMatch(A_LoopFilePath, "\\\\core\\\\(?:crypto\\\\crypto|events\\\\(?:boot_clock|timer_scheduler)|lifecycle\\\\driver_control)\\.ahk$")\n\t\t\t\tcontinue'
@@ -320,14 +320,14 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The input probe's child drops the probe's relative includes, which named
 		// only adapters/ until S03 moved its clock to core/events: any relative
 		// include is the probe's own, and the count stays its two.
-		file: 'apps/ergoptia/windows/tests/unit/infra/input_probe/test_input_probe_rival_owner.ahk',
+		file: 'apps/ergoptia/src/windows/tests/unit/infra/input_probe/test_input_probe_rival_owner.ahk',
 		moves: 'windows/adapters/boot_clock.ahk',
 		from: '\tBody := RegExReplace(Body, "m)^#Include\\s+\\.\\./adapters/\\S+\\R", "", &RelativeIncludes)',
 		to: '\tBody := RegExReplace(Body, "m)^#Include\\s+\\.\\./\\S+\\R", "", &RelativeIncludes)'
 	},
 	{
 		// The same relative includes of the probe, in the entry owner's child.
-		file: 'apps/ergoptia/windows/tests/unit/infra/input_probe/test_input_probe_entry_owner.ahk',
+		file: 'apps/ergoptia/src/windows/tests/unit/infra/input_probe/test_input_probe_entry_owner.ahk',
 		moves: 'windows/adapters/boot_clock.ahk',
 		from: '\tSource := RegExReplace(Source, "m)^#Include\\s+\\.\\./adapters/\\S+\\R", "")',
 		to: '\tSource := RegExReplace(Source, "m)^#Include\\s+\\.\\./\\S+\\R", "")'
@@ -343,7 +343,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The hs.fs.dir guard exempts the one wrapper by its file stem; S04
 		// renames macos/infra/fs_dir.lua to core/fs/engine/dir.lua.
-		file: 'apps/ergoptia/macos/tests/meta/lua_safety/test_fs_dir_iterator_contract.lua',
+		file: 'apps/ergoptia/src/macos/tests/meta/lua_safety/test_fs_dir_iterator_contract.lua',
 		moves: 'macos/infra/fs_dir.lua',
 		from: '\t\t\tif not path:find("fs_dir", 1, true) then',
 		to: '\t\t\tif not path:find("/fs/engine/dir.lua", 1, true) then'
@@ -351,14 +351,14 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The staged driver root's folders, one argument per folder, for the
 		// resolver copy S04 moves to core/fs/engine.
-		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_paths_shared_root_layouts.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/config/test_paths_shared_root_layouts.lua',
 		moves: 'linux/infra/paths.lua',
 		from: '\tmkdir_chain(FIXTURE_BASE, case, "ergopti", "infra")',
 		to: '\tmkdir_chain(FIXTURE_BASE, case, "ergopti", "core", "fs", "engine")'
 	},
 	{
 		// The comment naming the resolver's relative load path.
-		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_paths_shared_root_layouts.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/config/test_paths_shared_root_layouts.lua',
 		moves: 'linux/infra/paths.lua',
 		from: '\t\t-- both load infra/paths.lua as "./infra/paths.lua". The root it derived',
 		to: '\t\t-- both load core/fs/engine/paths.lua as "./core/fs/engine/paths.lua". The root it derived'
@@ -367,35 +367,35 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The config migration's adapter identity vectors: synthetic sources
 		// (a cwd of /r/linux, package roots under /usr/lib/ergopti) whose driver
 		// adapter S04 moves to core/fs/adapters, inputs and answers alike.
-		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_config_migrate.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/config/test_config_migrate.lua',
 		moves: 'linux/adapters/file_system.lua',
 		from: '\t\t\t{ "@./adapters/file_system.lua", "/r/linux", "@/r/linux/adapters/file_system.lua" },',
 		to: '\t\t\t{ "@./core/fs/adapters/file_system.lua", "/r/linux", "@/r/linux/core/fs/adapters/file_system.lua" },'
 	},
 	{
 		// The same vectors, continued.
-		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_config_migrate.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/config/test_config_migrate.lua',
 		moves: 'linux/adapters/file_system.lua',
 		from: '\t\tlocal before = sibling("@./adapters/file_system.lua", "linux/adapters/file_system.lua",',
 		to: '\t\tlocal before = sibling("@./core/fs/adapters/file_system.lua", "linux/core/fs/adapters/file_system.lua",'
 	},
 	{
 		// The same vectors, continued.
-		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_config_migrate.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/config/test_config_migrate.lua',
 		moves: 'linux/adapters/file_system.lua',
 		from: '\t\t\thelpers.assert_eq(sibling("@./adapters/file_system.lua", "macos/adapters/file_system.lua",',
 		to: '\t\t\thelpers.assert_eq(sibling("@./core/fs/adapters/file_system.lua", "macos/core/fs/adapters/file_system.lua",'
 	},
 	{
 		// The same vectors, continued.
-		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_config_migrate.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/config/test_config_migrate.lua',
 		moves: 'linux/adapters/file_system.lua',
 		from: '\t\thelpers.assert_eq(inside("@/repo/apps/ergoptia/linux/adapters/file_system.lua", own_checkout, "linux"), true)\n\t\thelpers.assert_eq(inside("@/usr/lib/ergopti/adapters/file_system.lua", own_package, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/.mount_Ergo12/usr/lib/ergopti/adapters/file_system.lua", own_appimage, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/elsewhere/adapters/file_system.lua", own_package, "linux"), false,',
 		to: '\t\thelpers.assert_eq(inside("@/repo/apps/ergoptia/linux/core/fs/adapters/file_system.lua", own_checkout, "linux"), true)\n\t\thelpers.assert_eq(inside("@/usr/lib/ergopti/core/fs/adapters/file_system.lua", own_package, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/.mount_Ergo12/usr/lib/ergopti/core/fs/adapters/file_system.lua", own_appimage, "linux"), true)\n\t\thelpers.assert_eq(inside("@/tmp/elsewhere/core/fs/adapters/file_system.lua", own_package, "linux"), false,'
 	},
 	{
 		// The same vectors, continued.
-		file: 'apps/ergoptia/linux/tests/unit/infra/config/test_config_migrate.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/infra/config/test_config_migrate.lua',
 		moves: 'linux/adapters/file_system.lua',
 		from: '\t\thelpers.assert_eq(inside("@/repo/apps/ergoptia/macos/adapters/file_system.lua", own_checkout, "linux"), false)',
 		to: '\t\thelpers.assert_eq(inside("@/repo/apps/ergoptia/macos/core/fs/adapters/file_system.lua", own_checkout, "linux"), false)'
@@ -406,8 +406,8 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// features, so the one source folder becomes the two it lands in.
 		file: 'tools/diagnostics/macos_ollama_serve_command_receiving_test.py',
 		empties: '_shared/python',
-		from: '                "apps/ergoptia/_shared/python",',
-		to: '                "apps/ergoptia/_shared/ai/adapters/python",\n                "apps/ergoptia/_shared/core/network/adapters",'
+		from: '                "apps/ergoptia/src/_shared/python",',
+		to: '                "apps/ergoptia/src/_shared/ai/adapters/python",\n                "apps/ergoptia/src/_shared/core/network/adapters",'
 	},
 	{
 		// The bundle guard's needle for the daemon authority's shared load: the
@@ -442,11 +442,11 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		file: 'tools/test/test-port-compliance.cjs',
 		moves: 'windows/adapters/crypto.ahk',
-		from: "const AHK_ADAPTERS_DIR = path.join(ROOT, 'apps/ergoptia/windows/adapters');",
+		from: "const AHK_ADAPTERS_DIR = path.join(ROOT, 'apps/ergoptia/src/windows/adapters');",
 		to:
 			'const AHK_ADAPTERS_DIRS = [\n' +
-			"\tpath.join(ROOT, 'apps/ergoptia/windows/adapters'),\n" +
-			"\tpath.join(ROOT, 'apps/ergoptia/windows/core/crypto')\n" +
+			"\tpath.join(ROOT, 'apps/ergoptia/src/windows/adapters'),\n" +
+			"\tpath.join(ROOT, 'apps/ergoptia/src/windows/core/crypto')\n" +
 			'];'
 	},
 	{
@@ -485,7 +485,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// file into keyboard/engine, which is, and its banner was never balanced.
 		// The fix lands with the move, so the cohort receipt pinning it is
 		// requalified there.
-		file: 'apps/ergoptia/windows/platform/remap/altgr_criteria.ahk',
+		file: 'apps/ergoptia/src/windows/platform/remap/altgr_criteria.ahk',
 		moves: 'windows/platform/remap/altgr_criteria.ahk',
 		from: '; ==============================================\n; ==============================================\n; ======= 1/ AltGr tap-hold owner criteria =====\n; ==============================================\n; ==============================================\n',
 		to: '; ================================================\n; ================================================\n; ======= 1/ AltGr tap-hold owner criteria =======\n; ================================================\n; ================================================\n'
@@ -495,7 +495,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// file into keyboard/engine, which is, and its first section followed
 		// #Requires with no blank line. The fix lands with the move, so the cohort
 		// receipt pinning it is requalified there.
-		file: 'apps/ergoptia/windows/platform/remap/one_shot_shift.ahk',
+		file: 'apps/ergoptia/src/windows/platform/remap/one_shot_shift.ahk',
 		moves: 'windows/platform/remap/one_shot_shift.ahk',
 		from: '#Requires AutoHotkey v2.0\n; ====',
 		to: '#Requires AutoHotkey v2.0\n\n\n\n\n\n; ===='
@@ -505,7 +505,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// file into tap_hold/engine, which is, and one section had four blank lines
 		// before it. The fix lands with the move, so the cohort receipt pinning it
 		// is requalified there.
-		file: 'apps/ergoptia/windows/platform/remap/tap_hold_loader.ahk',
+		file: 'apps/ergoptia/src/windows/platform/remap/tap_hold_loader.ahk',
 		moves: 'windows/platform/remap/tap_hold_loader.ahk',
 		from: '\treturn Resolved\n}\n\n\n\n\n; =========================================',
 		to: '\treturn Resolved\n}\n\n\n\n\n\n; ========================================='
@@ -515,7 +515,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// file into tap_hold/engine, which is, and its first section followed the
 		// includes with one blank line. The fix lands with the move, so the cohort
 		// receipt pinning it is requalified there.
-		file: 'apps/ergoptia/windows/platform/remap/tap_hold_writer.ahk',
+		file: 'apps/ergoptia/src/windows/platform/remap/tap_hold_writer.ahk',
 		moves: 'windows/platform/remap/tap_hold_writer.ahk',
 		// Anchored after the include, which earlier steps respell.
 		from: 'native_number.ahk\n\n; ===========================\n; ======',
@@ -525,7 +525,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The neutral category's expected tail names the bundled hotstrings
 		// root by its last folder; S01 makes that root hotstrings/data/catalogue.
 		// No file has the tail, so no path rule can follow it.
-		file: 'apps/ergoptia/windows/tests/unit/modules/hotstrings/catalogue/test_hotstring_language_packs.ahk',
+		file: 'apps/ergoptia/src/windows/tests/unit/modules/hotstrings/catalogue/test_hotstring_language_packs.ahk',
 		moves: '_shared/modules/hotstrings/_index.toml',
 		from: 'AssertTrue(SubStr(Neutral, -StrLen("\\hotstrings\\autocorrection.toml")) == "\\hotstrings\\autocorrection.toml",',
 		to: 'AssertTrue(SubStr(Neutral, -StrLen("\\catalogue\\autocorrection.toml")) == "\\catalogue\\autocorrection.toml",'
@@ -534,7 +534,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The section order vectors name a bundled file by its tail under the
 		// shared hotstrings root, which S01 moves to hotstrings/data/catalogue.
 		// The folder alone would read as the driver's own modules/hotstrings.
-		file: 'apps/ergoptia/windows/tests/unit/infra/config/scope/test_hotstring_category_scope.ahk',
+		file: 'apps/ergoptia/src/windows/tests/unit/infra/config/scope/test_hotstring_category_scope.ahk',
 		moves: '_shared/modules/hotstrings/_index.toml',
 		from: 'Wanted := "\\modules\\hotstrings\\" . (Vector',
 		to: 'Wanted := "\\hotstrings\\data\\catalogue\\" . (Vector'
@@ -551,7 +551,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The manifest reader climbs one named folder per level to its driver;
 		// S19 moves it from infra/ into menu/engine/, one level deeper.
-		file: 'apps/ergoptia/macos/infra/manifest_reader.lua',
+		file: 'apps/ergoptia/src/macos/infra/manifest_reader.lua',
 		moves: 'macos/infra/manifest_reader.lua',
 		from: 'local infra_dir = NativePath.dirname(source) or source\nlocal driver_dir = NativePath.dirname(infra_dir) or infra_dir',
 		to: 'local engine_dir = NativePath.dirname(source) or source\nlocal feature_dir = NativePath.dirname(engine_dir) or engine_dir\nlocal driver_dir = NativePath.dirname(feature_dir) or feature_dir'
@@ -559,7 +559,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The manifest reader climbs one named folder per level to its driver;
 		// S19 moves it from infra/ into menu/engine/, one level deeper.
-		file: 'apps/ergoptia/linux/infra/manifest_reader.lua',
+		file: 'apps/ergoptia/src/linux/infra/manifest_reader.lua',
 		moves: 'linux/infra/manifest_reader.lua',
 		from: 'local infra_dir = NativePath.dirname(source) or source\nlocal driver_dir = NativePath.dirname(infra_dir) or infra_dir',
 		to: 'local engine_dir = NativePath.dirname(source) or source\nlocal feature_dir = NativePath.dirname(engine_dir) or engine_dir\nlocal driver_dir = NativePath.dirname(feature_dir) or feature_dir'
@@ -567,7 +567,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The lease helper finds its driver by the names of the folders it sits
 		// in; S28 moves it from platform/remap to keyboard/adapters/karabiner.
-		file: 'apps/ergoptia/macos/platform/remap/lease_helper.lua',
+		file: 'apps/ergoptia/src/macos/platform/remap/lease_helper.lua',
 		moves: 'macos/platform/remap/lease_helper.lua',
 		from: '\tlocal remap = NativePath.dirname(source)\n\tlocal platform = remap and NativePath.basename(remap) == "remap" and NativePath.dirname(remap) or nil\n\tif not platform or NativePath.basename(platform) ~= "platform" then return nil end\n\treturn NativePath.dirname(platform)',
 		to: '\tlocal karabiner = NativePath.dirname(source)\n\tlocal adapters = karabiner and NativePath.basename(karabiner) == "karabiner" and NativePath.dirname(karabiner) or nil\n\tlocal keyboard = adapters and NativePath.basename(adapters) == "adapters" and NativePath.dirname(adapters) or nil\n\tif not keyboard or NativePath.basename(keyboard) ~= "keyboard" then return nil end\n\treturn NativePath.dirname(keyboard)'
@@ -575,7 +575,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The webview manager finds its driver by the folder it sits in; S12
 		// moves it from ui/ to core/ui/ui/, two levels deeper.
-		file: 'apps/ergoptia/linux/ui/webview_manager.lua',
+		file: 'apps/ergoptia/src/linux/ui/webview_manager.lua',
 		moves: 'linux/ui/webview_manager.lua',
 		from: '\tif NativePath.basename(src) ~= "ui" then return "." end\n\treturn NativePath.dirname(src) or "."',
 		to: '\tif NativePath.basename(src) ~= "ui" then return "." end\n\tlocal feature = NativePath.dirname(src) or ""\n\tif NativePath.basename(feature) ~= "ui" then return "." end\n\tlocal core = NativePath.dirname(feature) or ""\n\tif NativePath.basename(core) ~= "core" then return "." end\n\treturn NativePath.dirname(core) or "."'
@@ -583,7 +583,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The remap core reads the keyboard data beside it; S28 moves the core
 		// into keyboard/engine and the data into keyboard/data.
-		file: 'apps/ergoptia/macos/platform/remap/init.lua',
+		file: 'apps/ergoptia/src/macos/platform/remap/init.lua',
 		moves: 'macos/platform/remap/data/tap_hold_keys.json',
 		from: 'or "./") .. "data/"',
 		to: 'or "./") .. "../data/"'
@@ -591,7 +591,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The tap-hold file reads the same data from platform/remap until S34
 		// moves it to tap_hold/engine, as deep: both reach keyboard/data alike.
-		file: 'apps/ergoptia/macos/platform/remap/tap_hold_file.lua',
+		file: 'apps/ergoptia/src/macos/platform/remap/tap_hold_file.lua',
 		moves: 'macos/platform/remap/data/tap_hold_keys.json',
 		from: 'or "./") .. "data/"',
 		to: 'or "./") .. "../../keyboard/data/"'
@@ -599,7 +599,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The tray source reader read every section from ui/menu/; the sections
 		// leave it for their features from S18 on, so it finds each by name.
-		file: 'apps/ergoptia/linux/tests/helpers.lua',
+		file: 'apps/ergoptia/src/linux/tests/helpers.lua',
 		moves: 'linux/ui/menu/menu_configuration.lua',
 		from: '\tlocal directory = M.driver_root() .. "/ui/menu/"\n\tlocal function read(name)\n\t\tlocal handle = assert(io.open(directory .. name .. ".lua", "rb"))\n\t\tlocal text = assert(handle:read("*a"))\n\t\tassert(handle:close())\n\t\treturn text\n\tend\n\t-- A part may bind another part (the dialogs), which the root no longer names.\n\tlocal texts, seen, index = { read("builder") }, {}, 1\n\twhile texts[index] do\n\t\tfor name in texts[index]:gmatch(\'require%("ui%.menu%.(menu_[a-z_]+)"%)\') do\n\t\t\tif not seen[name] then\n\t\t\t\tseen[name] = true\n\t\t\t\ttexts[#texts + 1] = read(name)\n\t\t\tend\n\t\tend',
 		to: '\tlocal root = M.driver_root()\n\tlocal search = root .. "/?.lua;" .. root .. "/?/init.lua"\n\tlocal function read(path)\n\t\tlocal handle = assert(io.open(path, "rb"))\n\t\tlocal text = assert(handle:read("*a"))\n\t\tassert(handle:close())\n\t\treturn text\n\tend\n\t-- A part may bind another part (the dialogs), which the root no longer names.\n\t-- The sections live in their features\' folders: each is found by its module\n\t-- name; a menu module outside the driver (a shared one) is not a section.\n\tlocal texts, seen, index = { read(assert(package.searchpath("ui.menu.builder", search))) }, {}, 1\n\twhile texts[index] do\n\t\tfor name in texts[index]:gmatch(\'require%("([%w_%.]*menu[%w_%.]*)"%)\') do\n\t\t\tlocal path = not seen[name] and package.searchpath(name, search)\n\t\t\tseen[name] = true\n\t\t\tif path then texts[#texts + 1] = read(path) end\n\t\tend'
@@ -607,7 +607,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The flush bridge test names each dashboard bridge by its app folder;
 		// S30 moves both under metrics/ui.
-		file: 'apps/ergoptia/linux/tests/unit/ui/metrics/test_metrics_flush_bridge.lua',
+		file: 'apps/ergoptia/src/linux/tests/unit/ui/metrics/test_metrics_flush_bridge.lua',
 		moves: 'linux/ui/metrics_apps/bridge.lua',
 		from: 'H.load_module("ui." .. app .. ".bridge")',
 		to: 'H.load_module("metrics.ui." .. app .. ".bridge")'
@@ -632,7 +632,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The launcher test climbs from the locales folder to _shared by count;
 		// S01 moves the locales two levels deeper, into core/i18n/data.
-		file: 'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/CatalogUpdateUserDriverTests.swift',
+		file: 'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/CatalogUpdateUserDriverTests.swift',
 		moves: '_shared/data/locales/en.json',
 		from: '\t\tlet manifestURL = URL(fileURLWithPath: localesDirectory)\n\t\t\t.deletingLastPathComponent().deletingLastPathComponent()\n\t\t\t.appendingPathComponent("ui/apps.manifest.json")',
 		to: '\t\tlet manifestURL = URL(fileURLWithPath: localesDirectory)\n\t\t\t.deletingLastPathComponent().deletingLastPathComponent()\n\t\t\t.deletingLastPathComponent().deletingLastPathComponent()\n\t\t\t.appendingPathComponent("ui/apps.manifest.json")'
@@ -640,7 +640,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		// The XI2 receiver derives the shared Lua root from the logger shim's
 		// path; S01 moves the shim to core/logger/engine under _shared itself.
-		file: 'apps/ergoptia/linux/tests/hardware/xi2_luajit_receiver.lua',
+		file: 'apps/ergoptia/src/linux/tests/hardware/xi2_luajit_receiver.lua',
 		moves: '_shared/lua/logger/shim.lua',
 		from: 'logger_source:match("^(.*)/logger/shim%.lua$")',
 		to: 'logger_source:match("^(.*)/core/logger/engine/shim%.lua$")'
@@ -680,20 +680,20 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		file: 'tools/build/windows_bundle_manifest.json',
 		empties: '_shared/core/config_schema',
-		from: '"globs": ["apps/ergoptia/_shared/core/**"],',
+		from: '"globs": ["apps/ergoptia/src/_shared/core/**"],',
 		to:
-			'"globs": [\n\t\t\t\t"apps/ergoptia/_shared/core/features.json",\n' +
-			'\t\t\t\t"apps/ergoptia/_shared/core/ports/**",\n' +
-			'\t\t\t\t"apps/ergoptia/_shared/core/text/data/domain/**",\n' +
-			'\t\t\t\t"apps/ergoptia/_shared/settings/data/config_schema/**"\n\t\t\t],'
+			'"globs": [\n\t\t\t\t"apps/ergoptia/src/_shared/core/features.json",\n' +
+			'\t\t\t\t"apps/ergoptia/src/_shared/core/ports/**",\n' +
+			'\t\t\t\t"apps/ergoptia/src/_shared/core/text/data/domain/**",\n' +
+			'\t\t\t\t"apps/ergoptia/src/_shared/settings/data/config_schema/**"\n\t\t\t],'
 	},
 	{
 		file: 'tools/build/windows_bundle_manifest.json',
 		empties: '_shared/modules',
-		from: '"globs": ["apps/ergoptia/_shared/modules/**/*.js"],',
+		from: '"globs": ["apps/ergoptia/src/_shared/modules/**/*.js"],',
 		to:
-			'"globs": [\n\t\t\t\t"apps/ergoptia/_shared/core/network/data/*.js",\n' +
-			'\t\t\t\t"apps/ergoptia/_shared/core/ui/data/tooltip/*.js",\n' +
+			'"globs": [\n\t\t\t\t"apps/ergoptia/src/_shared/core/network/data/*.js",\n' +
+			'\t\t\t\t"apps/ergoptia/src/_shared/core/ui/data/tooltip/*.js",\n' +
 			'\t\t\t\t"' +
 			repoPaths.rel('updater', 'data/*.js') +
 			'"\n\t\t\t],'
@@ -703,8 +703,8 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// keeps its exclusion, and **/*.lua covers the rest.
 		file: 'tools/build/windows_bundle_manifest.json',
 		empties: '_shared/lua',
-		from: '"globs": ["apps/ergoptia/_shared/lua/**", "**/*.lua"],',
-		to: '"globs": ["**/*.lua", "apps/ergoptia/_shared/keyboard/engine/chord/vectors.json"],'
+		from: '"globs": ["apps/ergoptia/src/_shared/lua/**", "**/*.lua"],',
+		to: '"globs": ["**/*.lua", "apps/ergoptia/src/_shared/keyboard/engine/chord/vectors.json"],'
 	},
 	{
 		// The standalone layout editor fetches its Lua sources from the shared
@@ -720,12 +720,12 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// shared file one, selecting every suite. The new homes of exactly them.
 		file: 'tools/test/verify-change.cjs',
 		empties: '_shared/core/config_schema',
-		from: "\t\tf.startsWith('apps/ergoptia/_shared/core/') ||\n",
+		from: "\t\tf.startsWith('apps/ergoptia/src/_shared/core/') ||\n",
 		to:
-			"\t\tf === 'apps/ergoptia/_shared/core/features.json' ||\n" +
-			"\t\tf.startsWith('apps/ergoptia/_shared/core/ports/') ||\n" +
-			"\t\tf.startsWith('apps/ergoptia/_shared/core/text/data/domain/') ||\n" +
-			"\t\tf.startsWith('apps/ergoptia/_shared/settings/data/config_schema/') ||\n"
+			"\t\tf === 'apps/ergoptia/src/_shared/core/features.json' ||\n" +
+			"\t\tf.startsWith('apps/ergoptia/src/_shared/core/ports/') ||\n" +
+			"\t\tf.startsWith('apps/ergoptia/src/_shared/core/text/data/domain/') ||\n" +
+			"\t\tf.startsWith('apps/ergoptia/src/_shared/settings/data/config_schema/') ||\n"
 	},
 	{
 		// The gate coverage test probes a contract under each of those trees;
@@ -754,8 +754,8 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 	{
 		file: 'tools/build/windows_bundle_manifest.json',
 		empties: '_shared/python',
-		from: '"apps/ergoptia/_shared/python/**",',
-		to: '"apps/ergoptia/_shared/ai/adapters/python/**",'
+		from: '"apps/ergoptia/src/_shared/python/**",',
+		to: '"apps/ergoptia/src/_shared/ai/adapters/python/**",'
 	}
 ];
 
@@ -768,7 +768,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
  */
 const SYNTHETIC_PATHS = [
 	{
-		file: 'apps/ergoptia/_shared/lua/test/module_source_identity_contract.lua',
+		file: 'apps/ergoptia/src/_shared/lua/test/module_source_identity_contract.lua',
 		why: 'module_source_identity.sibling() derives one fake source from another'
 	}
 ];
@@ -832,7 +832,7 @@ const PUBLISHED_RECORDS = [
 		why: 'the staged-tree checks of the released v1.0.9 and v1.0.10-dev.175 updaters'
 	},
 	{
-		prefix: 'apps/ergoptia/linux/tests/hardware/desktop/receipts/',
+		prefix: 'apps/ergoptia/src/linux/tests/hardware/desktop/receipts/',
 		why: 'receipts of past hardware runs at a named base commit'
 	}
 ];
@@ -902,7 +902,7 @@ const MODULE_MEMBER_FILES = [
 const DERIVED_PINS = [
 	{
 		file: 'tools/test/fixtures/personal-section-owner-counterexamples.cjs',
-		source: 'apps/ergoptia/macos/ui/menu/menu_hotstrings_custom.lua',
+		source: 'apps/ergoptia/src/macos/ui/menu/menu_hotstrings_custom.lua',
 		why:
 			'it pins the producer, read through the config-key source view, with its ' +
 			'section row restored to ORIGINAL_SECTION_ROW',
@@ -925,8 +925,8 @@ const DERIVED_PINS = [
 		// relay builder computes it. A step that rewrites only their comments,
 		// the module path kept (apply-step.cjs GO_MODULE_PATH), builds the same
 		// binary (checked with the pinned Go on S01), so the pin follows them.
-		file: 'apps/ergoptia/windows/vendor/ergopti-proxy-relay.json',
-		source: 'apps/ergoptia/_shared/go/native_http/go.mod',
+		file: 'apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.json',
+		source: 'apps/ergoptia/src/_shared/go/native_http/go.mod',
 		why: 'source_fingerprint is the identity of the relay sources the committed binary was built from',
 		derive(_goMod, holder, _lib, goModPath) {
 			const fs = require('node:fs');
@@ -952,7 +952,7 @@ const DERIVED_PINS = [
 		// step moves the sources and rewrites only their comments and the
 		// builder's paths; no __FILE__ and no debug record reach the /Brepro
 		// DLL, and every Windows CI lane recompiles and tests the moved sources.
-		file: 'apps/ergoptia/windows/vendor/ergopti_nav_owner.manifest.json',
+		file: 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json',
 		source: 'tools/build/build_windows_nav_owner.ps1',
 		why: 'source_fingerprint_sha256 is the identity of the sources and recipe the tracked DLL was built from',
 		derive(builder, holder, _lib, builderPath) {
@@ -1039,7 +1039,7 @@ const REQUALIFIED_PINS = [
 // never to the shared tree the file lives in.
 const DRIVER_SECTION_FILES = [
 	{
-		file: 'apps/ergoptia/_shared/modules/features/requirements.toml',
+		file: 'apps/ergoptia/src/_shared/modules/features/requirements.toml',
 		why: 'the owner and plumbing selectors of each driver are folders or file prefixes of that driver'
 	}
 ];

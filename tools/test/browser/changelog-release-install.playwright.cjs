@@ -31,7 +31,7 @@ const { execFileSync } = require('child_process');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const PAGE = path.join(SHARED, 'ui', 'changelog', 'index.html');
 const EN = fillCatalogue(
 	JSON.parse(

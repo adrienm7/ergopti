@@ -6,9 +6,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = 'apps/ergoptia/_shared/core/network/data/linux_native_runtime.json';
-const IDENTIFIERS = 'apps/ergoptia/_shared/core/text/data/identifiers.json';
-const LUA_OUTPUT = 'apps/ergoptia/linux/_generated/native_runtime.lua';
+const SOURCE = 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json';
+const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.json';
+const LUA_OUTPUT = 'apps/ergoptia/src/linux/_generated/native_runtime.lua';
 const MANAGERS = ['apt', 'dnf', 'zypper', 'pacman', 'xbps', 'apk'];
 const KEYS = ['xkbcommon', 'xkbcommon_x11', 'x11', 'x11_xcb'];
 const NETWORK_KEYS = ['gio', 'gobject', 'glib'];
@@ -488,7 +488,7 @@ function render(data, read) {
 			? `\t\tapt:${data.archive_digest_runtime.soname}) return 1 ;;`
 			: `\t\tapt:${data.archive_digest_runtime.soname}) _available_apt_runtime_package ${data.archive_digest_runtime.package_alternatives.apt.join(' ')} ;;`
 	);
-	const installer = 'apps/ergoptia/linux/install.sh';
+	const installer = 'apps/ergoptia/src/linux/install.sh';
 	const buildRows = MANAGERS.map((manager) => {
 		const packages = data.archive_build_packages[manager];
 		return packages === null

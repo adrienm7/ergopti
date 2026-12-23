@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const ENTRY = path.join(WINDOWS, 'Ergoptia.ahk');
 const CONFIG_IO = path.join(WINDOWS, 'settings', 'engine', 'io.ahk');
 const ERROR_NET = path.join(WINDOWS, 'diagnostics', 'engine', 'reports', 'error_net.ahk');

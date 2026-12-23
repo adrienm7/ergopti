@@ -12,7 +12,7 @@ idea (maintainer rule: read it for ideas, never copy its code or templates).
 
 `npm run codegen:windows-keyboard-layout` reads the layout through the shared Lua
 parser and writes `kbdergop.c`, `.h`, `.rc` and `.def` to
-`apps/ergoptia/windows/layouts/native/`. Never edit them:
+`apps/ergoptia/src/windows/layouts/native/`. Never edit them:
 change the `.keylayout` or `packages/layout/generator/src/common/windows-keyboard-layout.cjs`, then
 regenerate. The DLL name, language and Windows labels come from
 `_shared/layouts/data/windows_system_layout.json`.
@@ -37,7 +37,7 @@ or KbdEdit, is a build output: `node tools/codegen/codegen-windows-keyboard-layo
 `tools/build/build_windows_keyboard_layout.ps1` (Windows, Visual Studio with the
 x64/x86 and ARM64 C++ tools and a Windows SDK) compiles `amd64`, `arm64`, `x86` and
 `wow64` (x86 with 64-bit table pointers, `BUILD_WOW6432`, for SysWOW64) into
-`apps/ergoptia/windows/vendor/keyboard_layout/<build>/kbdergop.dll` with a
+`apps/ergoptia/src/windows/vendor/keyboard_layout/<build>/kbdergop.dll` with a
 `build_receipt.json`. `-PackagePath <zip>` also writes the stand-alone package,
 `Ergopti_windows_layout.zip` (`release_asset` of `windows_system_layout.json`). CI
 builds it in the Windows package job and uploads it with `assets-windows`, so every

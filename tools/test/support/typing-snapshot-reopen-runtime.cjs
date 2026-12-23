@@ -24,7 +24,7 @@ function nativeSnapshots() {
 		'C:/Program Files (x86)/AutoHotkey/v2/AutoHotkey.exe'
 	].find((candidate) => fs.existsSync(candidate));
 	assert.ok(ahk, 'native snapshot verification requires AutoHotkey v2 on Windows');
-	const runner = path.resolve(__dirname, '../../../apps/ergoptia/windows/tests/run_all.ahk');
+	const runner = path.resolve(__dirname, '../../../apps/ergoptia/src/windows/tests/run_all.ahk');
 	const legacy = path.join(path.dirname(runner), 'test_results.txt');
 	// The runner owns its explicit temporary receipt; prior checkout evidence is retained.
 	const prior = fs.existsSync(legacy) ? fs.readFileSync(legacy) : null;

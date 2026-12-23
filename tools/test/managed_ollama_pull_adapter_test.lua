@@ -2,8 +2,8 @@
 --- Injected task/FS boundary controls, never native Hammerspoon evidence.
 local source = debug.getinfo(1, "S").source:sub(2)
 local root = assert(source:match("^(.*)/tools/test/managed_ollama_pull_adapter_test%.lua$"))
-package.path = root .. "/apps/ergoptia/macos/?.lua;"
-	.. root .. "/apps/ergoptia/_shared/?.lua;" .. package.path
+package.path = root .. "/apps/ergoptia/src/macos/?.lua;"
+	.. root .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
 local APP = require("core.fs.engine.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
@@ -26,7 +26,7 @@ package.loaded["core.fs.adapters.file_system"] = {
 	end,
 }
 _G.hs = { host = { uuid = function() return NONCE end } }
-local Adapter = assert(loadfile(root .. "/apps/ergoptia/macos/ai/adapters/managed_ollama_pull.lua"))()
+local Adapter = assert(loadfile(root .. "/apps/ergoptia/src/macos/ai/adapters/managed_ollama_pull.lua"))()
 local assertions = 0
 local function check(value, expected)
 	assert(value == expected); assertions = assertions + 1

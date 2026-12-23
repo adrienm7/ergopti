@@ -7,7 +7,7 @@ privileged helper, with the runtime products sealed in its
 `<owner>/production_runtime_package/Ergoptia-Runtime-Installer.app`. This
 tool turns that helper into the one downloadable artifact of ADR 011 (WP5) and
 writes the `runtime.*` pin of
-`apps/ergoptia/macos/vendor/remap-runtime/manifest.json`. The launcher
+`apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json`. The launcher
 stages the helper of the verified download for the administrator install, so
 the artifact is the helper itself, never the loose products.
 
@@ -54,7 +54,7 @@ FILE_PREFIX = _PRODUCTS["app.file_stem"] + "-Remap-Runtime-"
 FILE_SUFFIX = ".tar.gz"
 RELEASE_TAG_PREFIX = "remap-runtime-v"
 # The GitHub owner and repository have one declaration, the updater defaults.
-SHARED = Path(__file__).resolve().parents[2] / "apps/ergoptia/_shared"
+SHARED = Path(__file__).resolve().parents[2] / "apps/ergoptia/src/_shared"
 UPDATER_DEFAULTS = SHARED / "updater/data/defaults.json"
 # The GitHub host has one declaration too, the shared identifiers.
 GITHUB_HOST = json.loads((SHARED / "core/text/data/identifiers.json").read_text(encoding="utf-8"))[
@@ -88,7 +88,7 @@ ALLOWED_MODES = (0o755, 0o644)
 ALLOWED_DIRECTORY_MODES = (0o755, 0o700)
 MAX_MEMBERS = 2048
 MAX_TOTAL_BYTES = 512 * 1024 * 1024
-MANIFEST_RELATIVE = "apps/ergoptia/macos/vendor/remap-runtime/manifest.json"
+MANIFEST_RELATIVE = "apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json"
 PIN_KEYS = ("version", "file_name", "source_url", "sha256", "size")
 
 

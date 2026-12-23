@@ -36,7 +36,7 @@ function currentSchemaVersion() {
 		fs.readFileSync(
 			path.join(
 				__dirname,
-				'../../apps/ergoptia/_shared/settings/data/config_schema/migrations.toml'
+				'../../apps/ergoptia/src/_shared/settings/data/config_schema/migrations.toml'
 			),
 			'utf8'
 		)

@@ -173,7 +173,7 @@ echo "  Payload check: all ${#REQUIRED_PAYLOAD[@]} required file(s) present"
 # executable alone is not ELF closure.
 python3 "$SCRIPT_DIR/stage-linux-network-runtime.py" \
   --appdir "$APPDIR" \
-  --catalogue "$PROJECT_ROOT/apps/ergoptia/_shared/core/network/data/linux_native_runtime.json" \
+  --catalogue "$PROJECT_ROOT/apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json" \
   --template "$SCRIPT_DIR/templates/linux-portable-runtime-env.sh"
 
 # A core dump of the bundled luajit names only its GNU build-id: the stager

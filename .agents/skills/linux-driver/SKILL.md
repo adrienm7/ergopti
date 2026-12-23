@@ -1,6 +1,6 @@
 ---
 name: linux-driver
-description: Apply the Linux driver's LuaJIT, evdev, uinput, command-resolver and tap-hold engine invariants. Use when writing, editing, or reviewing Lua under apps/ergoptia/linux, or for "corrige le driver Linux", "bug Linux", "fix the Linux daemon", "tap-hold on Linux".
+description: Apply the Linux driver's LuaJIT, evdev, uinput, command-resolver and tap-hold engine invariants. Use when writing, editing, or reviewing Lua under apps/ergoptia/src/linux, or for "corrige le driver Linux", "bug Linux", "fix the Linux daemon", "tap-hold on Linux".
 ---
 
 # Linux driver foot-guns
@@ -8,7 +8,7 @@ description: Apply the Linux driver's LuaJIT, evdev, uinput, command-resolver an
 Universal code rules live in `AGENTS.md`; the strict convention lint is the
 formatting authority. This file covers what has actually gone wrong, or is
 provably wrong today, in the Linux driver. Paths are relative to
-`apps/ergoptia/linux/`. A skill is read as current, so verify a claim before
+`apps/ergoptia/src/linux/`. A skill is read as current, so verify a claim before
 acting on it and correct this file when it is wrong; the stale-reference gate
 (`npm run test:agent-skills-references`) catches moved paths, not changed
 behaviour.

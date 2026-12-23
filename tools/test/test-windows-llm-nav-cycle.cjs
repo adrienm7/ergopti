@@ -45,7 +45,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 
 const errors = [];
 let checks = 0;
@@ -73,6 +73,7 @@ const REGISTRY = JSON.parse(
 			ROOT,
 			'apps',
 			'ergoptia',
+			'src',
 			'_shared',
 			'layouts',
 			'data',

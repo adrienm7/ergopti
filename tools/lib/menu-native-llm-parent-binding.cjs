@@ -221,7 +221,7 @@ const FACADE_CAPTURE_CURRENT_BODY = `
 	return true`;
 const FACADE_CAPTURE_PATH = require('node:path').join(
 	__dirname,
-	'../../apps/ergoptia/_shared/core/lifecycle/engine/facade_capture.lua'
+	'../../apps/ergoptia/src/_shared/core/lifecycle/engine/facade_capture.lua'
 );
 
 /** The shared FacadeCapture module still performs every raw custody check, unshadowed. */

@@ -20,12 +20,15 @@ const context = vm.createContext({
 context.window = context;
 // The page reads the shared value contract that its HTML loads first.
 vm.runInContext(
-	fs.readFileSync(path.join(__dirname, '../../apps/ergoptia/_shared/ui/value_check.js'), 'utf8'),
+	fs.readFileSync(
+		path.join(__dirname, '../../apps/ergoptia/src/_shared/ui/value_check.js'),
+		'utf8'
+	),
 	context
 );
 vm.runInContext(
 	fs.readFileSync(
-		path.join(__dirname, '../../apps/ergoptia/_shared/ui/hotstrings_config_window/script.js'),
+		path.join(__dirname, '../../apps/ergoptia/src/_shared/ui/hotstrings_config_window/script.js'),
 		'utf8'
 	),
 	context

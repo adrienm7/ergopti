@@ -46,7 +46,7 @@ const { createStartupDiagnostics } = require('./lib/ahk-startup-diagnostics.cjs'
 const AppDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const ENTRY = path.join(WINDOWS, 'Ergoptia.ahk');
 // The smoke tree mirrors %LOCALAPPDATA%: its logs are <tree>\<logs.windows segments>.
 const SMOKE_LOGS = AppDirs.segments('logs.windows', 'windows');
@@ -54,6 +54,7 @@ const CORPUS = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'_shared',
 	'tests',
 	'corpus',

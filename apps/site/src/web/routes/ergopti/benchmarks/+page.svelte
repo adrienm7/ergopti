@@ -22,7 +22,7 @@
 		versionValue = value;
 	});
 
-	// The live comparison is the Lab's own Comparer (apps/ergoptia/_shared/ui/
+	// The live comparison is the Lab's own Comparer (apps/ergoptia/src/_shared/ui/
 	// layout_analysis): the shared layout library, the shared engine and the shared
 	// corpora, with no list or metric of its own here. It opens on a French corpus on
 	// an ISO keyboard; every choice stays the visitor's.

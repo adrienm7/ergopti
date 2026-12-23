@@ -51,9 +51,9 @@ copy_tree() {
 	node "${SCRIPT_DIR}/copy-tracked-tree.cjs" "${REPO_ROOT}" "$src" "$dst" "$@"
 }
 
-LINUX_SRC="${REPO_ROOT}/apps/ergoptia/linux"
-SHARED_SRC="${REPO_ROOT}/apps/ergoptia/_shared"
-SHARED_RELATIVE="apps/ergoptia/_shared"
+LINUX_SRC="${REPO_ROOT}/apps/ergoptia/src/linux"
+SHARED_SRC="${REPO_ROOT}/apps/ergoptia/src/_shared"
+SHARED_RELATIVE="apps/ergoptia/src/_shared"
 # What the bundle leaves out of both trees, with the reason for each group.
 BUNDLE_MANIFEST="${SCRIPT_DIR}/linux-bundle-manifest.json"
 # A caller that runs several builds at once gives each its own output directory.
@@ -189,7 +189,7 @@ echo "--- Copying the .keylayout converter ---"
 # The layout manager installs a converted layout in the user XKB tree without
 # sudo (user_layout_installer.py and the modules it imports). The file list has
 # one owner, install/xkb_helpers.sh, which a checkout install.sh runs too.
-# shellcheck source=../../apps/ergoptia/linux/install/xkb_helpers.sh
+# shellcheck source=../../apps/ergoptia/src/linux/install/xkb_helpers.sh
 source "${LINUX_SRC}/install/xkb_helpers.sh"
 stage_xkb_helpers "${REPO_ROOT}" "${BUILD_DIR}/linux"
 

@@ -92,6 +92,7 @@ const APP_DIRS_SWIFT = path.join(
 	'..',
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'launcher',
 	'Sources',

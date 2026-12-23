@@ -35,7 +35,7 @@ function read(rel) {
 	return fs.readFileSync(path.join(ROOT, rel), 'utf8');
 }
 
-const canon = read('apps/ergoptia/_shared/metrics/data/wpm_widget/constants.toml');
+const canon = read('apps/ergoptia/src/_shared/metrics/data/wpm_widget/constants.toml');
 const factorMatch = canon.match(/^unit_strip_darken_factor\s*=\s*([\d.]+)/m);
 const errors = [];
 if (!factorMatch) {
@@ -89,7 +89,7 @@ if (darkenHex('#fff', FACTOR) !== null)
 	errors.push('a shorthand colour must be refused, not darkened');
 
 // ── The two real implementations ─────────────────────────────────────────────
-const model = read('apps/ergoptia/_shared/metrics/engine/wpm_widget_model.lua');
+const model = read('apps/ergoptia/src/_shared/metrics/engine/wpm_widget_model.lua');
 const luaStart = model.indexOf('function M.darken_hex(');
 const luaBody = luaStart === -1 ? '' : model.slice(luaStart, model.indexOf('\nend\n', luaStart));
 if (!luaBody) errors.push('model.lua has no darken_hex');
@@ -100,7 +100,7 @@ if (/1 - /.test(luaBody))
 if (!model.includes('M.darken_hex(background, c.unit_strip_darken_factor)'))
 	errors.push("model.lua must darken the strip by the canon's [compact] factor");
 
-const ahk = read('apps/ergoptia/windows/metrics/ui/wpm/widget.ahk');
+const ahk = read('apps/ergoptia/src/windows/metrics/ui/wpm/widget.ahk');
 const ahkStart = ahk.indexOf('_WPMWidget_DarkenHex(hex) {');
 const ahkBody = ahkStart === -1 ? '' : ahk.slice(ahkStart, ahk.indexOf('\n}\n', ahkStart));
 if (!ahkBody) errors.push('wpm_widget.ahk has no _WPMWidget_DarkenHex');
@@ -110,7 +110,7 @@ if ((ahkBody.match(/Round\(Integer\("0x" \. SubStr\(hex, \d, 2\)\) \* f\)/g) || 
 	errors.push('_WPMWidget_DarkenHex must Round(channel * f) on each of the three channels');
 }
 if (
-	!read('apps/ergoptia/windows/metrics/ui/wpm/config.ahk').includes(
+	!read('apps/ergoptia/src/windows/metrics/ui/wpm/config.ahk').includes(
 		'_WPMWidget_Need(wpm_c, "compact", "unit_strip_darken_factor"'
 	)
 ) {
@@ -119,9 +119,9 @@ if (
 
 // ── No private copies left in the Lua readouts ───────────────────────────────
 for (const rel of [
-	'apps/ergoptia/macos/metrics/ui/wpm/widget.lua',
-	'apps/ergoptia/linux/metrics/ui/wpm/widget.lua',
-	'apps/ergoptia/linux/metrics/adapters/wpm_surface.lua'
+	'apps/ergoptia/src/macos/metrics/ui/wpm/widget.lua',
+	'apps/ergoptia/src/linux/metrics/ui/wpm/widget.lua',
+	'apps/ergoptia/src/linux/metrics/adapters/wpm_surface.lua'
 ]) {
 	if (/local function [_a-z]*darken/.test(read(rel)))
 		errors.push(`${rel} keeps a darkening of its own`);

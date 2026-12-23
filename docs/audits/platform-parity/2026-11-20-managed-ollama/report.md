@@ -68,7 +68,7 @@ Checked and kept:
 
 Each fix has a regression red on the old code. The pull classes are replayed
 from one corpus,
-[`ollama_pull_error_vectors.json`](../../../../apps/ergoptia/_shared/tests/corpus/llm/ollama_pull_error_vectors.json),
+[`ollama_pull_error_vectors.json`](../../../../apps/ergoptia/src/_shared/tests/corpus/llm/ollama_pull_error_vectors.json),
 by `windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ahk` and
 `linux/tests/unit/ai/engine/ollama/test_model_download.lua`.
 

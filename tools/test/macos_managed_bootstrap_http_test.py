@@ -24,7 +24,7 @@ from tools.lib.git_bash import bash_executable  # noqa: E402 (direct-file test n
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated path projection)
 
-SOURCE = ROOT / "apps/ergoptia/macos/ai/engine/managed_bootstrap_http.py"
+SOURCE = ROOT / "apps/ergoptia/src/macos/ai/engine/managed_bootstrap_http.py"
 SPEC = importlib.util.spec_from_file_location("bootstrap_under_test", SOURCE)
 BOOTSTRAP = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BOOTSTRAP)
@@ -481,7 +481,7 @@ function /usr/sbin/scutil() {
 """
 
     def test_private_json_preserves_independent_control_and_unicode_vectors(self):
-        script = ROOT / "apps/ergoptia/macos/ai/engine/network-retry.sh"
+        script = ROOT / "apps/ergoptia/src/macos/ai/engine/network-retry.sh"
         for value in ("plain", 'quote"back\\slash', "line\nreturn\rtab\t", "\x01\x1f", "é日本🙂"):
             with self.subTest(value=repr(value)):
                 result = subprocess.run(
@@ -520,7 +520,7 @@ function /usr/sbin/scutil() {
             )
             for name in ("https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"):
                 environment.pop(name, None)
-            script = ROOT / "apps/ergoptia/macos/ai/engine/network-retry.sh"
+            script = ROOT / "apps/ergoptia/src/macos/ai/engine/network-retry.sh"
             command = 'set -u; source "$1"; managed_bootstrap_launcher_available() { return 0; }; '
             command += 'managed_bootstrap_download "$2" "$3" "$4" 5 resumable --replace-owner'
             owner = subprocess.Popen(
@@ -547,7 +547,7 @@ function /usr/sbin/scutil() {
             self.assertEqual(captured["size"], 5)
 
     def test_explicit_all_proxy_aliases_survive_native_static_settings_without_lookup(self):
-        script = ROOT / "apps/ergoptia/macos/ai/engine/network-retry.sh"
+        script = ROOT / "apps/ergoptia/src/macos/ai/engine/network-retry.sh"
         cases = [
             (
                 {"ALL_PROXY": "http://upper.invalid:3111"},
@@ -622,7 +622,7 @@ printf '%s\n' "${all_proxy:-}" "${ALL_PROXY:-}" "$OPAQUE_NETWORK_INHERITED_HTTPS
                     self.assertEqual(result.stderr, "")
 
     def test_automatic_configuration_logs_only_fixed_actual_helper_availability(self):
-        script = ROOT / "apps/ergoptia/macos/ai/engine/network-retry.sh"
+        script = ROOT / "apps/ergoptia/src/macos/ai/engine/network-retry.sh"
         with tempfile.TemporaryDirectory(prefix="ergopti-system-pac-log-") as folder:
             snapshot = Path(folder) / "snapshot"
             snapshot.write_text(
@@ -680,7 +680,7 @@ apply_system_network
                         self.assertNotIn(private, result.stdout + result.stderr)
 
     def test_missing_native_helper_refuses_before_curl_or_successor_without_private_pac_logs(self):
-        script = ROOT / "apps/ergoptia/macos/ai/engine/network-retry.sh"
+        script = ROOT / "apps/ergoptia/src/macos/ai/engine/network-retry.sh"
         with tempfile.TemporaryDirectory(prefix="ergopti-system-pac-refusal-") as folder:
             directory = Path(folder)
             snapshot = directory / "snapshot"
@@ -749,7 +749,7 @@ class BootstrapFailureObservationTests(unittest.TestCase):
     """Actual transport/error producer with recording process/descriptor ports."""
 
     def engine(self):
-        source = ROOT / "apps/ergoptia/macos/core/network/adapters/native_http.py"
+        source = ROOT / "apps/ergoptia/src/macos/core/network/adapters/native_http.py"
         spec = importlib.util.spec_from_file_location("bootstrap_recording_engine", source)
         engine = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(engine)

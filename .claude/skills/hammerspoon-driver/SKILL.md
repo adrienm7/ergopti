@@ -1,6 +1,6 @@
 ---
 name: hammerspoon-driver
-description: Apply the macOS driver's Hammerspoon and Lua invariants (hs.task GC pins, local-before-closure, async callback errors, hs.fs.dir, the purity ledger, controlled quit, absolute command paths). Use when writing, editing, or reviewing Lua under apps/ergoptia/macos, or for "corrige le driver macOS", "bug Hammerspoon", "fix the macOS driver".
+description: Apply the macOS driver's Hammerspoon and Lua invariants (hs.task GC pins, local-before-closure, async callback errors, hs.fs.dir, the purity ledger, controlled quit, absolute command paths). Use when writing, editing, or reviewing Lua under apps/ergoptia/src/macos, or for "corrige le driver macOS", "bug Hammerspoon", "fix the macOS driver".
 ---
 
 # Hammerspoon driver foot-guns
@@ -9,7 +9,7 @@ Universal code rules live in `AGENTS.md`; the strict convention lint is the
 formatting authority. This skill covers only the Hammerspoon and Lua semantics
 that have actually broken this driver — every item below is a bug we shipped,
 and most of them shipped **green**. Paths are relative to
-`apps/ergoptia/macos/`; symbols are named instead of line numbers, which drift.
+`apps/ergoptia/src/macos/`; symbols are named instead of line numbers, which drift.
 
 The unit suite never loads `init.lua` (running it needs a live Hammerspoon), so
 boot-path logic is only reachable through static source tests — that is why so

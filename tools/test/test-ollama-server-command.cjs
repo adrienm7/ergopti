@@ -10,8 +10,8 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'macos');
-const SHARED_LUA_ROOT = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
+const SHARED_LUA_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const PORT = 45678;
 
 function toBashPath(filePath) {
@@ -28,7 +28,17 @@ function shellQuote(value) {
 /** The [adapters] proxy relay deadlines of the real timings registry, as a Lua table literal. */
 function luaTimings() {
 	const toml = fs.readFileSync(
-		path.join(ROOT, 'apps', 'ergoptia', '_shared', 'core', 'timing', 'data', 'constants.toml'),
+		path.join(
+			ROOT,
+			'apps',
+			'ergoptia',
+			'src',
+			'_shared',
+			'core',
+			'timing',
+			'data',
+			'constants.toml'
+		),
 		'utf8'
 	);
 	const section = toml.split(/^\[adapters\]$/m)[1].split(/^\[/m)[0];

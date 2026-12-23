@@ -35,7 +35,7 @@ const path = require('node:path');
 const { md4 } = require('../lib/md4.cjs');
 
 /** The release asset names, shared with the release assembly and the site. */
-const APPIMAGE_ASSET = require('../../apps/ergoptia/_shared/updater/data/defaults.json')
+const APPIMAGE_ASSET = require('../../apps/ergoptia/src/_shared/updater/data/defaults.json')
 	.release_assets.linux_appimage;
 const ZSYNC_ASSET = `${APPIMAGE_ASSET}.zsync`;
 /** gh-releases-zsync|owner|repository|release|asset glob (the glob matches the .zsync asset). */

@@ -82,7 +82,7 @@ assertIsExtensionsTree('canonical tree', CANONICAL);
 
 // ─── 1. Windows: the single resolver ─────────────────────────────────────────
 
-const entry = read('apps/ergoptia/windows/Ergoptia.ahk');
+const entry = read('apps/ergoptia/src/windows/Ergoptia.ahk');
 if (!entry) {
 	errors.push('windows/Ergoptia.ahk is unreadable.');
 } else {
@@ -122,8 +122,8 @@ if (!entry) {
 // ─── 2. Windows: no second derivation ────────────────────────────────────────
 
 const AHK_READ_SITES = [
-	'apps/ergoptia/windows/shortcuts/ui/menu/shortcuts.ahk',
-	'apps/ergoptia/windows/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk'
+	'apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk',
+	'apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk'
 ];
 
 for (const rel of AHK_READ_SITES) {
@@ -244,8 +244,8 @@ function catalogueRouteErrors(input) {
 
 const catalogue = {
 	entry: entry || '',
-	owner: read('apps/ergoptia/windows/hotstrings/engine/catalogue/extension_packs.ahk') || '',
-	menu: read('apps/ergoptia/windows/hotstrings/ui/menu/hotstrings.ahk') || ''
+	owner: read('apps/ergoptia/src/windows/hotstrings/engine/catalogue/extension_packs.ahk') || '',
+	menu: read('apps/ergoptia/src/windows/hotstrings/ui/menu/hotstrings.ahk') || ''
 };
 for (const failure of catalogueRouteErrors(catalogue))
 	errors.push(`Windows catalogue: ${failure}.`);
@@ -295,7 +295,7 @@ if (catalogueRouteErrors(catalogue).length === 0)
 // hotstring_counter.lua and menu_shortcuts.lua left this list when they
 // stopped walking the tree: both read the packs the boot catalogue discovered
 // (section 3b), so the bundled tree has one resolver there too.
-const MAC_SITES = ['apps/ergoptia/macos/init.lua'];
+const MAC_SITES = ['apps/ergoptia/src/macos/init.lua'];
 
 const MAC_DRIVER_ROOT = appPath('macos');
 let macSitesSeen = 0;
@@ -330,8 +330,8 @@ if (macSitesSeen === 0) {
 // Both Lua drivers discover packs from the shared root's sibling, the one anchor
 // their path owners already probe. Resolved from the real _shared directory.
 const LUA_DISCOVERY_OWNERS = [
-	'apps/ergoptia/macos/hotstrings/engine/catalogue/extension_packs.lua',
-	'apps/ergoptia/linux/core/fs/engine/paths.lua'
+	'apps/ergoptia/src/macos/hotstrings/engine/catalogue/extension_packs.lua',
+	'apps/ergoptia/src/linux/core/fs/engine/paths.lua'
 ];
 for (const rel of LUA_DISCOVERY_OWNERS) {
 	const src = read(rel);
@@ -389,9 +389,9 @@ if (!bundler || !bundleManifest) {
 // ─── 5. Ratchet: the pre-reorg literal must not come back ────────────────────
 
 const RATCHET_TREES = [
-	'apps/ergoptia/windows',
-	'apps/ergoptia/macos',
-	'apps/ergoptia/linux',
+	'apps/ergoptia/src/windows',
+	'apps/ergoptia/src/macos',
+	'apps/ergoptia/src/linux',
 	'tools'
 ];
 const RATCHET_EXTS = new Set(['.ahk', '.lua', '.py', '.js', '.cjs', '.mjs', '.sh']);
@@ -413,7 +413,7 @@ function collect(relDir, out = []) {
 }
 
 // Matches the dead prefix in either slash style, but not the live
-// apps/ergoptia/extensions.
+// apps/ergoptia/src/extensions.
 const DEAD_RE = /static[\\/]extensions/;
 
 // Comment markers per language. The ratchet must look at CODE only: this file

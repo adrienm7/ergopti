@@ -63,7 +63,7 @@
 		},
 		"linux-simultaneous-native": {
 			"kind": "command",
-			"path": "apps/ergoptia/linux/tests/hardware/run_daemon_live.sh",
+			"path": "apps/ergoptia/src/linux/tests/hardware/run_daemon_live.sh",
 			"args": [
 				"python3",
 				"tests/hardware/core/run_native_subreaper.py",

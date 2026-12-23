@@ -178,7 +178,7 @@ link is given but its availability was not checked. The Ergo-L corpora are
 downloadable from the Ergo-L repository (`corpus/fr.txt`, `corpus/en.txt`,
 Project Gutenberg texts) [17][18]. As a cross-check, Ergopti's own analyser
 records bépo at SFB 2.553% on its Don Quichotte French corpus
-(`apps/ergoptia/_shared/tests/corpus/layout_analysis/library_golden.json`,
+(`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`,
 corpus `fr_don_quichotte`), matching the published 2.55% to rounding.
 
 ## Known weaknesses and criticisms

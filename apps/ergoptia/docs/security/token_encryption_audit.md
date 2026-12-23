@@ -222,7 +222,7 @@ if (A_PtrSize != 8)
 
 ### 5.3 Linux driver (future work)
 
-The Linux driver (`apps/ergoptia/linux/`) does not yet have an
+The Linux driver (`apps/ergoptia/src/linux/`) does not yet have an
 `api_token_crypto` module. When it is added, the recommended backend is
 **`secret-tool`** from the `libsecret` package (ships with GNOME; available as
 `libsecret-tools` on Debian/Ubuntu):

@@ -22,7 +22,7 @@ Status words:
 ## 1. Tap-hold decisions
 
 The vectors are in
-`apps/ergoptia/_shared/tests/corpus/tap_hold/decision_vectors.json`, replayed
+`apps/ergoptia/src/_shared/tests/corpus/tap_hold/decision_vectors.json`, replayed
 by `windows/tests/meta/corpus/test_corpus_tap_hold_decisions.ahk`,
 `macos/tests/meta/corpus/test_corpus_tap_hold_decisions.lua` and
 `linux/tests/meta/corpus/test_corpus_tap_hold_decisions.lua`.
@@ -49,7 +49,7 @@ by `windows/tests/meta/corpus/test_corpus_tap_hold_decisions.ahk`,
 
 ## 2. Hotstrings
 
-The vectors are in `apps/ergoptia/_shared/tests/corpus/hotstrings/vectors.json`
+The vectors are in `apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json`
 (matching, case, word boundary), replayed by
 `windows/tests/meta/corpus/test_corpus_hotstrings.ahk`,
 `macos/tests/meta/corpus/test_corpus_hotstrings.lua` and

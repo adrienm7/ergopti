@@ -6,8 +6,8 @@
 const crypto = require('node:crypto');
 const { fillText } = require('./products.cjs');
 const { validateChildTemplates, validateMenuAvailability } = require('./menu-row-availability.cjs');
-const SOURCE = 'apps/ergoptia/_shared/menu/data/startup_tray.toml';
-const OUTPUT = 'apps/ergoptia/_shared/menu/data/startup_tray_projection.ahk';
+const SOURCE = 'apps/ergoptia/src/_shared/menu/data/startup_tray.toml';
+const OUTPUT = 'apps/ergoptia/src/_shared/menu/data/startup_tray_projection.ahk';
 function refuse() {
 	throw new Error('Canonical startup projection refused.');
 }

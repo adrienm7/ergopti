@@ -380,7 +380,7 @@ class PermissionAdmissionControls(unittest.TestCase):
     def test_source_census_explicitly_enrolls_decoder_and_independent_tests(self):
         import run_signed_query_probe as probe
 
-        native = "apps/ergoptia/macos/launcher/Sources/Main.swift"
+        native = "apps/ergoptia/src/macos/launcher/Sources/Main.swift"
         with patch.object(probe.subprocess, "check_output", return_value=(native + "\n").encode()):
             selected = probe.source_paths(Path("unused"), "a" * 40)
         self.assertEqual(
@@ -391,8 +391,8 @@ class PermissionAdmissionControls(unittest.TestCase):
                 "tools/diagnostics/program_actions/permission_observation.py",
                 "tools/diagnostics/program_actions/test_permission_observation.py",
                 "tools/diagnostics/macos_owned_process.py",
-                "apps/ergoptia/macos/shortcuts/adapters/apple_shortcuts_native.lua",
-                "apps/ergoptia/macos/shortcuts/adapters/apple_shortcuts.lua",
+                "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
+                "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
             },
         )
 
@@ -434,11 +434,11 @@ class PermissionMainAdmissionControls(unittest.TestCase):
                 "import os\n" + owner_code
             ).encode()
             for relative in (
-                "apps/ergoptia/macos/shortcuts/adapters/apple_shortcuts.lua",
-                "apps/ergoptia/macos/shortcuts/adapters/apple_shortcuts_native.lua",
+                "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
+                "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
             ):
                 inputs[relative] = b"controlled tracked adapter"
-            native = "apps/ergoptia/macos/launcher/Sources/Main.swift"
+            native = "apps/ergoptia/src/macos/launcher/Sources/Main.swift"
             inputs[native] = b"controlled tracked native input"
             for relative, raw in inputs.items():
                 destination = root / relative

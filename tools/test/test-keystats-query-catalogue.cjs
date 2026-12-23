@@ -30,7 +30,7 @@ const path = require('node:path');
 const Codegen = require('../codegen/codegen-keystats-queries.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const FIXTURE = path.join(SHARED, 'tests', 'corpus', 'keystats', 'query_fixture.sql');
 const EXPECTED = path.join(SHARED, 'tests', 'corpus', 'keystats', 'query_results.json');
 

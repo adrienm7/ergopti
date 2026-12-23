@@ -14,7 +14,7 @@
  * On macOS -- the platform that suite exists for -- TEMP and TMP are normally
  * unset and TMPDIR is the one that is set, so every one of those expressions
  * resolved to ".". The suite wrote .toml fixtures straight into
- * apps/ergoptia/macos/, and one of them left a stable
+ * apps/ergoptia/src/macos/, and one of them left a stable
  * `.ergoptiplus-write-lock-v1` sidecar behind: a zero-byte file that shows up in
  * `git status` looking like real work, and that nothing ever cleans up.
  *
@@ -34,7 +34,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
-const TEST_TREES = ['apps/ergoptia/macos/tests', 'apps/ergoptia/linux/tests'];
+const TEST_TREES = ['apps/ergoptia/src/macos/tests', 'apps/ergoptia/src/linux/tests'];
 
 // A scratch-directory expression that can resolve to the working directory.
 // Matches `or "."` and `or './…'` used as the last resort of a getenv chain.

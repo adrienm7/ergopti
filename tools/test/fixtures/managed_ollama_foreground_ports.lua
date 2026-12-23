@@ -7,14 +7,14 @@ M.BINARY, M.LOG, M.PORT = "/private/owned/ollama", "/private/logs/today.log", 45
 M.LAUNCH = "exec /native/python -I /source/serve.py"
 
 function M.new(root, production, options)
-	package.path = production .. "/apps/ergoptia/macos/?.lua;"
-		.. production .. "/apps/ergoptia/_shared/?.lua;"
-		.. production .. "/apps/ergoptia/_shared/?/init.lua;" .. package.path
-	local path = root .. "/apps/ergoptia/macos/ai/ui/menu/models/manager_ollama.lua"
+	package.path = production .. "/apps/ergoptia/src/macos/?.lua;"
+		.. production .. "/apps/ergoptia/src/_shared/?.lua;"
+		.. production .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
+	local path = root .. "/apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua"
 	local file = assert(io.open(path, "rb")); local source = assert(file:read("*a")); assert(file:close())
 	local body = assert(source:match("\t\tstart_restart = function%(%)\n(.-)\n\t\tend\n\n\t\tstart_probe"),
 		"The canonical manager must delegate restart through its owned foreground callback")
-	local text_utils = assert(loadfile(production .. "/apps/ergoptia/macos/core/text/engine/utils.lua"))()
+	local text_utils = assert(loadfile(production .. "/apps/ergoptia/src/macos/core/text/engine/utils.lua"))()
 	local BINARY, LOG, PORT, LAUNCH = M.BINARY, M.LOG, M.PORT, M.LAUNCH
 	local state = { calls = {}, tasks = {}, errors = {}, retries = 0, pull_calls = 0,
 		operation = {}, live = true, notices = {} }
@@ -105,7 +105,7 @@ function M.new(root, production, options)
 		if modules[name] then return modules[name] end
 		if cache[name] then return cache[name] end
 		local relative = assert(owned_paths[name], "Unexpected restart receiving dependency: " .. name)
-		local value = assert(loadfile(root .. "/apps/ergoptia/" .. relative, "t", environment))()
+		local value = assert(loadfile(root .. "/apps/ergoptia/src/" .. relative, "t", environment))()
 		cache[name] = value
 		return value
 	end

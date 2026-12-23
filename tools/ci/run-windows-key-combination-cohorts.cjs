@@ -276,8 +276,8 @@ function receivePublishedPac(checkout, sourcePins, producerOutcome) {
 		demand(fs.lstatSync(target).isFile(), 'PAC receipt/source must be regular.');
 		return fs.readFileSync(target);
 	};
-	const vendor = 'apps/ergoptia/windows/vendor/ergopti_network_pac';
-	const build = 'apps/ergoptia/windows/build/native/network_pac/';
+	const vendor = 'apps/ergoptia/src/windows/vendor/ergopti_network_pac';
+	const build = 'apps/ergoptia/src/windows/build/native/network_pac/';
 	const captured = {};
 	const image = (relative) => {
 		const bytes = read(relative);
@@ -312,15 +312,15 @@ function receivePublishedPac(checkout, sourcePins, producerOutcome) {
 		'Original PAC source fingerprint differs.'
 	);
 	const sourceFiles = [
-		'apps/ergoptia/_shared/core/network/data/linux_native_runtime.json',
-		'apps/ergoptia/_shared/core/network/data/proxy_policy.json',
-		'apps/ergoptia/_shared/updater/data/defaults.json',
-		'apps/ergoptia/_shared/core/network/data/pac_helpers.js',
-		'apps/ergoptia/_shared/core/network/native/pac_runtime.c',
-		'apps/ergoptia/_shared/core/network/native/pac_runtime.h',
-		'apps/ergoptia/windows/shortcuts/native/ergopti_network_pac_platform.c',
-		'apps/ergoptia/windows/shortcuts/native/ergopti_network_pac_platform.h',
-		'apps/ergoptia/windows/shortcuts/native/ergopti_network_pac.c',
+		'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json',
+		'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json',
+		'apps/ergoptia/src/_shared/updater/data/defaults.json',
+		'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js',
+		'apps/ergoptia/src/_shared/core/network/native/pac_runtime.c',
+		'apps/ergoptia/src/_shared/core/network/native/pac_runtime.h',
+		'apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac_platform.c',
+		'apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac_platform.h',
+		'apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac.c',
 		'tools/build/build_windows_nav_owner.ps1',
 		'tools/build/build_windows_network_pac.ps1',
 		'tools/build/prepare_network_pac_sources.py'

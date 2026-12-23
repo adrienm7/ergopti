@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const ENTRY = path.join(WINDOWS, 'Ergoptia.ahk');
 const GRAPH = path.join(WINDOWS, 'ai', 'graph.ahk');
 const PORT = path.join(WINDOWS, 'ai', 'graph_off.ahk');

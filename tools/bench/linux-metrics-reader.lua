@@ -2,8 +2,8 @@
 -- Synthetic production-reader probe; no daemon, WebKit, or painted-frame claim.
 local root, database = assert(arg[1]), assert(arg[2])
 local days, apps, events = assert(tonumber(arg[3])), assert(tonumber(arg[4])), assert(tonumber(arg[5]))
-package.path = root .. '/apps/ergoptia/linux/?.lua;'
-	.. root .. '/apps/ergoptia/_shared/?.lua;' .. package.path
+package.path = root .. '/apps/ergoptia/src/linux/?.lua;'
+	.. root .. '/apps/ergoptia/src/_shared/?.lua;' .. package.path
 package.loaded['core.logger.engine.shim'] = {
 	debug = function() end, info = function() end,
 	warn = function(_, message) io.stderr:write(tostring(message), '\n') end,

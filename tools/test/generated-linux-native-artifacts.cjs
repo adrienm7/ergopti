@@ -22,7 +22,7 @@ const { PACKAGE_TREES } = require('../lib/paths.cjs');
 
 const DRIVER = 'tools/build/build-linux-driver.sh';
 const BUILDER = 'tools/build/build-linux-native-output.sh';
-const NATIVE_SOURCE = 'apps/ergoptia/linux/updater/native/';
+const NATIVE_SOURCE = 'apps/ergoptia/src/linux/updater/native/';
 const OUTPUT = 'linux/bin/libergopti_archive_publication.so';
 const INPUTS = [
 	DRIVER,
@@ -32,7 +32,7 @@ const INPUTS = [
 ];
 const DEFAULT_OUTPUT = 'OUTPUT_DIR="${REPO_ROOT}/build/linux/linux/bin"';
 const RELAY_BUILDER = 'tools/build/build-proxy-relay.sh';
-const RELAY_SOURCE = 'apps/ergoptia/_shared/core/network/native/go/native_http/';
+const RELAY_SOURCE = 'apps/ergoptia/src/_shared/core/network/native/go/native_http/';
 const RELAY_OUTPUT = 'linux/bin/ergopti-proxy-relay';
 const RELAY_GENERATE =
 	'bash "${SCRIPT_DIR}/build-proxy-relay.sh" --output "${BUILD_DIR}/linux/bin/ergopti-proxy-relay"';
@@ -86,7 +86,7 @@ function classifyGeneratedNativeArtifacts(sources) {
 		refused();
 	for (const fragment of [
 		'set -euo pipefail',
-		'SOURCE_DIR="${REPO_ROOT}/apps/ergoptia/linux/updater/native"',
+		'SOURCE_DIR="${REPO_ROOT}/apps/ergoptia/src/linux/updater/native"',
 		DEFAULT_OUTPUT,
 		'for source_name in archive_publication.c archive_publication.h; do',
 		'[[ -f "${SOURCE_DIR}/${source_name}" && ! -L "${SOURCE_DIR}/${source_name}" ]]',
@@ -124,7 +124,7 @@ function classifyGeneratedNativeArtifacts(sources) {
 		refused();
 	for (const fragment of [
 		'set -euo pipefail',
-		'SOURCE_DIR="${REPO_ROOT}/apps/ergoptia/_shared/core/network/native/go/native_http"',
+		'SOURCE_DIR="${REPO_ROOT}/apps/ergoptia/src/_shared/core/network/native/go/native_http"',
 		'[[ ! -e "$OUTPUT" && ! -L "$OUTPUT" ]]',
 		'export GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-mod=readonly GOWORK=off CGO_ENABLED=1',
 		'go build -trimpath -buildvcs=false -ldflags=\'-s -w\' -o "$STAGE" ./cmd/ergopti-proxy-relay',

@@ -200,7 +200,7 @@ const folderOwnerSources = Object.fromEntries(
 	}).map(([name, relative]) => [
 		name,
 		fs
-			.readFileSync(path.join(repository, 'apps/ergoptia/windows', relative), 'utf8')
+			.readFileSync(path.join(repository, 'apps/ergoptia/src/windows', relative), 'utf8')
 			.replace(/^\uFEFF/, '')
 	])
 );
@@ -374,7 +374,7 @@ const nativePolicySource = [
 ]
 	.map((file) =>
 		fs.readFileSync(
-			path.join(repository, 'apps/ergoptia/windows/tests/unit/core/ui/windows', file),
+			path.join(repository, 'apps/ergoptia/src/windows/tests/unit/core/ui/windows', file),
 			'utf8'
 		)
 	)
@@ -864,7 +864,7 @@ console.log(
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-title-audit-'));
 const sourcePath = (platform) =>
-	`apps/ergoptia/${platform}/ui/error_dialog/init.${platform === 'windows' ? 'ahk' : 'lua'}`;
+	`apps/ergoptia/src/${platform}/ui/error_dialog/init.${platform === 'windows' ? 'ahk' : 'lua'}`;
 function put(relative, content) {
 	const target = path.join(root, relative);
 	fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -907,28 +907,28 @@ const cases = [
 		'Ui_FileSelect(Options := "", RootDir := "", Title := "", Filter := "") {\nreturn FileSelect(Options, RootDir, WindowTitle(Title), Filter)\n}',
 		0,
 		'actual file picker delegate owns the third argument',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_FileSelect(Options, RootDir, Title, Filter) {\nreturn FileSelect(Options, RootDir, Title, Filter)\n}',
 		1,
 		'file picker owner cannot drop policy',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_FileSelect(Options, RootDir, Title, Filter) {\nreturn FileSelect(Options, WindowTitle(Title), Title, Filter)\n}',
 		1,
 		'file picker policy on the root path does not own the caption',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Other(Options, RootDir, Title, Filter) {\nreturn FileSelect(Options, RootDir, WindowTitle(Title), Filter)\n}',
 		1,
 		'another file picker function cannot duplicate the native owner',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	['windows', 'MsgBox("Body", "Tools")', 1, 'raw message box has no caption owner'],
 	[
@@ -1002,56 +1002,56 @@ const cases = [
 		'Ui_MsgBox(Text := "", Title := "", Options := "") {\nreturn MsgBox(Text, WindowTitle(Title), Options)\n}',
 		0,
 		'actual native message delegate owns its caption',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_InputBox(Prompt := "", Title := "", Options := "", Default := "") {\nreturn InputBox(Prompt, WindowTitle(Title), Options, Default)\n}',
 		0,
 		'actual native input delegate owns its caption',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_InputBox(Prompt := "", Title := "", Options := "", Default := "") {\nCaption := WindowTitle(Title)\nOpen := true, OpenCaption := Caption\ntry return InputBox(Prompt, Caption, Options, Default)\n}',
 		0,
 		'the one-at-a-time input delegate names its composed caption once',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_InputBox(Prompt := "", Title := "", Options := "", Default := "") {\nCaption := WindowTitle(Title)\nCaption := Title\nreturn InputBox(Prompt, Caption, Options, Default)\n}',
 		1,
 		'a named caption reassigned after its composition bypasses the shared caption',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_InputBox(Prompt := "", Title := "", Options := "", Default := "") {\nCaption := WindowTitle(Title) . " (2)"\nreturn InputBox(Prompt, Caption, Options, Default)\n}',
 		1,
 		'a named caption extended after its composition bypasses the shared caption',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_InputBox(Prompt := "", Title := "", Options := "", Default := "") {\nCaption := Title\nreturn InputBox(Prompt, Caption, Options, Default)\n}',
 		1,
 		'a named caption never composed bypasses the shared caption',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_MsgBox(Text, Title, Options) {\nreturn MsgBox(Text, Title, Options)\n}',
 		1,
 		'central delegate itself cannot drop policy',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Other(Text, Title, Options) {\nreturn MsgBox(Text, WindowTitle(Title), Options)\n}',
 		1,
 		'other function in owner file cannot bypass central delegate',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
@@ -1064,42 +1064,42 @@ const cases = [
 		'Bundle_Init() {\n' + 'MsgBox("Fatal", "ErgoptiPlus")\n'.repeat(6) + '}',
 		1,
 		'all six former bootstrap exceptions now require shared policy',
-		'apps/ergoptia/windows/core/lifecycle/engine/bundle.ahk'
+		'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk'
 	],
 	[
 		'windows',
 		'Bundle_Init() {\n' + 'MsgBox("Fatal", "ErgoptiPlus")\n'.repeat(7) + '}',
 		1,
 		'additional bootstrap native calls cannot bypass shared policy',
-		'apps/ergoptia/windows/core/lifecycle/engine/bundle.ahk'
+		'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk'
 	],
 	[
 		'windows',
 		'ErgoptiGlobalErrorHandler(Exc, Mode) {\nMsgBox("Fatal", "Ergoptia — erreur de démarrage")\n}',
 		1,
 		'the original startup error caption no longer bypasses policy',
-		'apps/ergoptia/windows/diagnostics/engine/reports/error_net.ahk'
+		'apps/ergoptia/src/windows/diagnostics/engine/reports/error_net.ahk'
 	],
 	[
 		'windows',
 		'Bundle_Init() {\n' + 'Ui_MsgBox("Fatal", "")\n'.repeat(6) + '}',
 		0,
 		'all six bundle startup calls use the shared owner',
-		'apps/ergoptia/windows/core/lifecycle/engine/bundle.ahk'
+		'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk'
 	],
 	[
 		'windows',
 		'ErgoptiGlobalErrorHandler(Exc, Mode) {\nUi_MsgBox("Fatal", "erreur de démarrage")\n}',
 		0,
 		'the startup error supplies a brandless caption',
-		'apps/ergoptia/windows/diagnostics/engine/reports/error_net.ahk'
+		'apps/ergoptia/src/windows/diagnostics/engine/reports/error_net.ahk'
 	],
 	[
 		'windows',
 		'Other() {\nMsgBox("Fatal", "ErgoptiPlus")\n}',
 		1,
 		'bootstrap file cannot authorize another native owner',
-		'apps/ergoptia/windows/diagnostics/engine/reports/error_net.ahk'
+		'apps/ergoptia/src/windows/diagnostics/engine/reports/error_net.ahk'
 	],
 	[
 		'windows',
@@ -1256,28 +1256,28 @@ const cases = [
 		'Ui_DirSelect(RootDir, Options, Prompt, Title, OwnerHwnd) {\nreturn _Ui_FolderSelect(RootDir, Options, Prompt, WindowTitle(Title), OwnerHwnd)\n}',
 		0,
 		'folder wrapper owns exactly the fourth caption argument',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_DirSelect(RootDir, Options, Prompt, Title, OwnerHwnd) {\nreturn _Ui_FolderSelect(RootDir, Options, WindowTitle(Prompt), Title, OwnerHwnd)\n}',
 		1,
 		'composing the folder body cannot substitute for caption policy',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Ui_DirSelect(RootDir, Options, Prompt, Title, OwnerHwnd) {\nreturn DirSelect(RootDir, Options, WindowTitle(Title))\n}',
 		1,
 		'the builtin folder dialog does not expose a chrome caption argument',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
 		'Other(Title) {\nreturn _Ui_FolderSelect("", 3, "Select folder", WindowTitle(Title), 0)\n}',
 		1,
 		'a differently owned native folder call cannot bypass the caption wrapper',
-		'apps/ergoptia/windows/core/ui/engine/native_dialogs.ahk'
+		'apps/ergoptia/src/windows/core/ui/engine/native_dialogs.ahk'
 	],
 	[
 		'windows',
@@ -1320,7 +1320,7 @@ try {
 			'core/lifecycle/engine/bundle.ahk',
 			'diagnostics/engine/reports/error_net.ahk'
 		])
-			fs.rmSync(path.join(root, 'apps/ergoptia/windows', relative), { force: true });
+			fs.rmSync(path.join(root, 'apps/ergoptia/src/windows', relative), { force: true });
 		for (const other of ['windows', 'macos', 'linux'])
 			put(sourcePath(other), other === platform && !override ? source : '');
 		if (override) put(override, source);

@@ -26,8 +26,8 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 
 fail() { printf '[dev-prerelease] REFUSED: %s\n' "$*" >&2; exit 1; }
 log() { printf '[dev-prerelease] %s\n' "$*"; }
@@ -37,14 +37,14 @@ log() { printf '[dev-prerelease] %s\n' "$*"; }
 bash "$REPO_ROOT/tools/dev/macos-accept-xcode-license.sh" || fail "Xcode's license is not accepted."
 APP="/Applications/$ERGOPTI_APP_BUNDLE"
 # The repository comes from the updater defaults, the one source of every GitHub link.
-DEFAULTS="$REPO_ROOT/apps/ergoptia/_shared/updater/data/defaults.json"
+DEFAULTS="$REPO_ROOT/apps/ergoptia/src/_shared/updater/data/defaults.json"
 repository="$(/usr/bin/python3 -c 'import json,sys; g=json.load(open(sys.argv[1]))["github"]; print(g["owner"] + "/" + g["repo"])' "$DEFAULTS")" \
 	|| fail "the updater defaults name no GitHub repository."
 ARCHIVE="$ERGOPTI_APP_BUNDLE.zip"
 # Git and the download links, not the REST API: behind a company proxy the shared
 # address exhausts the API's anonymous quota (a 403 in a field report).
 REMOTE="https://${ERGOPTI_HOST_GITHUB}/$repository"
-MANIFEST="$REPO_ROOT/apps/ergoptia/macos/vendor/remap-runtime/manifest.json"
+MANIFEST="$REPO_ROOT/apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json"
 as_admin=
 work="$(mktemp -d "${TMPDIR:-/tmp}/ergopti-dev-prerelease.XXXXXX")"
 trap 'rm -rf "$work"' EXIT

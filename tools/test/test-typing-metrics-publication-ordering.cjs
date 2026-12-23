@@ -17,7 +17,7 @@ const {
 	actualLuaPublications,
 	actualLuaFallback
 } = require('./support/typing-publication-fixture.cjs');
-const root = path.resolve(__dirname, '../../apps/ergoptia');
+const root = path.resolve(__dirname, '../../apps/ergoptia/src');
 const source = fs.readFileSync(path.join(root, '_shared/ui/metrics_typing/data.js'), 'utf8');
 const stateSource = fs.readFileSync(path.join(root, '_shared/ui/metrics_typing/state.js'), 'utf8');
 const watchdog = stateSource.match(/const RANGE_REQUEST_WATCHDOG_MS = ([\d_]+);/);

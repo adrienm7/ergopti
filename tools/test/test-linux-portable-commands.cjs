@@ -20,7 +20,7 @@
  * that is neither in every minimal image, installed by the CI image preparation,
  * nor declared as a runtime dependency.
  *
- * WHAT IS INVENTORIED (apps/ergoptia/linux, tracked files only):
+ * WHAT IS INVENTORIED (apps/ergoptia/src/linux, tracked files only):
  *   - Lua: io.popen and os.execute (also through pcall and a local alias), the
  *     ShellRunner helpers (run, exec, exec_line, exec_checked, with_stdin,
  *     exec_stdin, with_exact_stdin, exec_exact_stdin take a shell string;
@@ -90,7 +90,7 @@ const { spawnSync } = require('child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LINUX_DIR = 'apps/ergoptia/linux';
+const LINUX_DIR = 'apps/ergoptia/src/linux';
 
 // Placeholder for a part of a command that is not a literal.
 const DYN = '\u0001';

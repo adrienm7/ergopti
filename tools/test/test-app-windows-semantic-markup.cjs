@@ -33,7 +33,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const scanner = require('./lib/semantic-markup.cjs');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const LISTS = path.join(__dirname, 'app-windows-semantic-markup');
 // The shared helpers' list, for the files under _shared/ui/ itself.
 const SHARED_LIST = '_shared';

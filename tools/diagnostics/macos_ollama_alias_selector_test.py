@@ -29,7 +29,7 @@ FIXTURE = load(
 )
 CALLER = load(
     "alias_selection_caller",
-    ROOT / "apps/ergoptia/macos/ai/engine/ollama/managed_ollama_pull.py",
+    ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_pull.py",
 )
 
 

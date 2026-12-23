@@ -41,7 +41,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LINUX = path.join(ROOT, 'apps', 'ergoptia', 'linux');
+const LINUX = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
 const READER = path.join(LINUX, 'install', 'messages.sh');
 const CATALOGUES = path.join(LINUX, '_generated', 'shell_messages');
 const SCRIPT_ROOTS = ['install.sh', 'uninstall.sh', 'install'];
