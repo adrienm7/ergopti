@@ -195,6 +195,11 @@ Test("Config binding identity: keyboard parameters are judged against the publis
 ; parameter, and each read rebuilt the slot catalogue to judge retirement, about 4 ms,
 ; even with nothing stored: 180 ms of one menu build (2026-12-15). An absent parameter
 ; now reads "" at once; a stored one on a retired binding still reads neutral.
+_CKBI_ReadAbsent(Binding) {
+	loop 100
+		GestureGetActionParameter(Binding, "open_url")
+}
+
 TestConfigKeyboardBindingIdentity_AbsentParameterSkipsTheJudgement() {
 	global GestureActionParameters
 	Saved := GestureActionParameters
@@ -203,11 +208,11 @@ TestConfigKeyboardBindingIdentity_AbsentParameterSkipsTheJudgement() {
 		GestureActionParameters.CaseSense := "On"
 		Binding := GestureBindingId("keyboard", _CKBI_CurrentSlots()[1])
 		AssertEqual("current", TomlConfigParameterBindingStatus(Binding), "control: a published binding")
-		Started := PerfClockTicks()
-		loop 100
-			AssertEqual("", GestureGetActionParameter(Binding, "open_url"))
-		ElapsedMs := (PerfClockTicks() - Started) * 1000 / PerfClockFrequency()
-		Assert(ElapsedMs < 50, "100 absent parameters read without judging the binding (" . Round(ElapsedMs) . " ms)")
+		AssertEqual("", GestureGetActionParameter(Binding, "open_url"))
+		; 100 absent reads against one judgement: a read that judged would cost 100.
+		Cost := TestCostRatio(_CKBI_ReadAbsent.Bind(Binding), () => TomlConfigParameterBindingStatus(Binding))
+		Assert(Cost < 20, "100 absent parameters are read without judging the binding, at the cost of "
+			. Round(Cost, 1) . " judgement(s)")
 		GestureActionParameters["keyboard__primary_f1__open_url"] := "https://example.invalid/"
 		AssertEqual("", GestureGetActionParameter("keyboard__primary_f1", "open_url"), "a retired binding still reads neutral")
 		GestureActionParameters[Binding . "__open_url"] := "https://example.invalid/"

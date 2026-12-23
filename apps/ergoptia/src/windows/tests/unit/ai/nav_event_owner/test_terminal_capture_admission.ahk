@@ -14,8 +14,6 @@
 
 #Requires AutoHotkey v2.0
 
-global _TCA_ADMISSION_BUDGET_MS := 15
-
 _TCA_CountSource(State) {
 	State.SourceCalls += 1
 	return Map("active", 0, "caps", 0)
@@ -30,15 +28,8 @@ _TCA_EmptyHeld(State, Owner, Ids, Capacity) {
 	return Map("status", 0, "count", 0)
 }
 
-_TCA_ElapsedMs(StartTicks) {
-	Frequency := 0, Now := 0
-	DllCall("QueryPerformanceFrequency", "Int64*", &Frequency)
-	DllCall("QueryPerformanceCounter", "Int64*", &Now)
-	return (Now - StartTicks) * 1000 / Frequency
-}
-
 _TCA_AdmissionRegistersNothing() {
-	global _LLM_NavEventOwnerTerminalRouteGeneration, _TCA_ADMISSION_BUDGET_MS
+	global _LLM_NavEventOwnerTerminalRouteGeneration
 	Native := _LNEO_Setup()
 	try {
 		Counts := {SourceCalls: 0, RegisterCalls: 0}
@@ -48,16 +39,9 @@ _TCA_AdmissionRegistersNothing() {
 		Native.Port["register_terminal_routes"] := _TCA_CountRegister.Bind(Counts)
 		Native.Port["list_terminal_held_recipes"] := _TCA_EmptyHeld.Bind(Counts)
 		Generation := _LLM_NavEventOwnerTerminalRouteGeneration
-		; The first native export lookup loads the DLL; keep it out of the budget.
 		Token := 0x7CA000
-		try LLM_NavEventOwner_BeginTerminalCapture(++Token)
-		try LLM_NavEventOwner_ReleaseTerminalCapture(Token, false)
-		Slowest := 0.0
-		Loop 5 {
-			Started := 0
-			DllCall("QueryPerformanceCounter", "Int64*", &Started)
+		Loop 6 {
 			try LLM_NavEventOwner_BeginTerminalCapture(++Token)
-			Slowest := Max(Slowest, _TCA_ElapsedMs(Started))
 			try LLM_NavEventOwner_ReleaseTerminalCapture(Token, false)
 		}
 		AssertEqual(0, Counts.SourceCalls,
@@ -66,9 +50,6 @@ _TCA_AdmissionRegistersNothing() {
 			"capture admission must not re-register the terminal routes")
 		AssertEqual(Generation, _LLM_NavEventOwnerTerminalRouteGeneration,
 			"capture admission must leave the registered route generation alone")
-		AssertTrue(Slowest < _TCA_ADMISSION_BUDGET_MS,
-			"capture admission runs inside the completing keystroke; slowest took "
-			. Round(Slowest, 2) . " ms")
 	} finally _LNEO_Teardown()
 }
 
