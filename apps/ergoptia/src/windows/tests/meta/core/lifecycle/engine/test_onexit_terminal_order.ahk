@@ -73,9 +73,19 @@ _OTO_RefusalKeepsGestureHookLive() {
 	Assert(HeldPos > RecoveryPos && KeysPos > HeldPos && KeysPos < FirstIrreversiblePos
 			&& KeysPos < InStr(ShutdownBody, "UninstallCommit(", true),
 		"an accepted exit must release its keys before any teardown, those held for a game first")
-	AnswerPos := InStr(ShutdownBody, "KeyboardHookGuard_AnswerNow()", true)
+	AnswerPos := InStr(ShutdownBody, "KeyboardHookGuard_AnswerUntilQuiet()", true)
 	Assert(AnswerPos > KeysPos && AnswerPos < InStr(ShutdownBody, "LLM_NavEventOwner_Stop(", true),
 		"the keyboard hook must be answered before its thread is joined")
+	LetThroughPos := InStr(ShutdownBody, "ExitKeysLetThrough()", true)
+	Assert(LetThroughPos > 0 && LetThroughPos < InStr(ShutdownBody, "_LifecycleLogExitRequest(", true)
+			&& LetThroughPos < LeftPos,
+		"no hook may take a key once the exit has begun (exit-key-release)")
+	Assert(InStr(ShutdownBody, "ExitKeysLetThrough()", true, -1) > InStr(ShutdownBody, "MenuDispatcher_Shutdown()", true),
+		"the hooks the teardown installed again must go before AutoHotkey ends them")
+	WaitPos := InStr(ShutdownBody, "ExitKeysMustServeFirst()", true)
+	Assert(WaitPos > ClaimPos && WaitPos < FullSavePos, "a key already taken is looked for before any durable gate")
+	Assert(InStr(_DriverFuncBody("_LifecycleRefuseShutdown"), "ExitKeysServeAgain()", true) > 0,
+		"a refused exit must serve the keys again")
 	IrreversibleTail := SubStr(ShutdownBody, FirstIrreversiblePos)
 	Assert(!RegExMatch(IrreversibleTail, _SHUTDOWN_REFUSAL_PATTERN),
 		"no refusal may strand the driver after the first irreversible teardown")

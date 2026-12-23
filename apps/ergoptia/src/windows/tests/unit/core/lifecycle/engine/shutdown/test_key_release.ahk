@@ -44,6 +44,45 @@ _KRX_KeepsAPause() {
 }
 Test("exit key release: a pause stays a pause (exit-key-release)", _KRX_KeepsAPause)
 
+_KRX_LetsKeysThrough() {
+	Asked := []
+	AssertTrue(ExitKeysLetThrough(() => (Asked.Push("remove"), true)), "the hooks are gone")
+	AssertFalse(ExitKeysLetThrough(() => false), "a hook that stays is said")
+	ExitKeysServeAgain((Install) => Asked.Push("install " . Install))
+	AssertEqual("remove", Asked[1])
+	AssertEqual("install 0", Asked[2],
+		"a refused exit asks AutoHotkey for the hooks its hotkeys need, and forces none")
+}
+Test("exit key release: an exit takes no key, a refused one serves them again (exit-key-release)", _KRX_LetsKeysThrough)
+
+_KRX_ServesTheKeyInHand() {
+	State := ExitKeyReleaseNew()
+	AssertFalse(ExitKeysMustServeFirst(() => false, State), "nothing waits")
+	Waits := 0
+	loop 10
+		Waits += ExitKeysMustServeFirst(() => true, State)
+	AssertEqual(3, Waits, "typing cannot hold a reload back for ever")
+}
+Test("exit key release: a key already taken is served first, a few times at most (exit-key-release)", _KRX_ServesTheKeyInHand)
+
+_KRX_SeesAQueuedHotkey() {
+	static AHK_HOTSTRING := 0x401, PM_REMOVE := 1, Msg := Buffer(A_PtrSize == 8 ? 48 : 28, 0)
+	PreviousCritical := Critical("On")
+	try {
+		AssertFalse(_ExitKeysQueued(), "no hotkey is queued")
+		; To the thread, with no window: nothing can dispatch it.
+		DllCall("User32\PostThreadMessageW", "UInt", DllCall("Kernel32\GetCurrentThreadId", "UInt"),
+			"UInt", AHK_HOTSTRING, "Ptr", 0, "Ptr", 0)
+		AssertTrue(_ExitKeysQueued(), "a queued one is seen")
+		AssertTrue(_ExitKeysQueued(), "and stays queued")
+	} finally {
+		DllCall("User32\PeekMessageW", "Ptr", Msg, "Ptr", -1, "UInt", AHK_HOTSTRING,
+			"UInt", AHK_HOTSTRING, "UInt", PM_REMOVE, "Int")
+		Critical(PreviousCritical)
+	}
+}
+Test("exit key release: a hotkey the hook posted is seen in the queue (exit-key-release)", _KRX_SeesAQueuedHotkey)
+
 ; How often the last drain of the system events treated the driver as paused.
 _KRX_DrainPauses() {
 	Counted := { pauses: 0 }

@@ -1063,6 +1063,9 @@ _LifecycleRefuseShutdown(Gate, RequireNativeRetirement := false, ReloadRetry := 
 	}
 	_LifecycleShutdownVetoAttempts += 1
 	if Honored {
+		try ExitKeysServeAgain()
+		catch as Err
+			try LoggerError("Lifecycle", "The hooks could not be installed again after a refused exit: {1}.", Err.Message)
 		; The successor that asked is now waiting on this window. Unless the same
 		; reload will be retried, stop it and hand the transition back, or it
 		; prompts until someone answers.
@@ -1246,6 +1249,13 @@ _LifecycleLogExitRequest(Reason, Code) {
 Ergopti_OnShutdown(reason, code) {
 		global _LifecycleShutdownReason, _LifecycleAiShutdownAttempt
 		global _LifecycleReloadExitRetrying, _LifecycleExitRetryReason
+		; First: a key the hook took from here on would never be served.
+		try {
+			if !ExitKeysLetThrough()
+				LoggerWarn("Lifecycle", "The keyboard hook could not be removed for the exit; a key may be lost.")
+		} catch as Err {
+			try LoggerError("Lifecycle", "The hooks could not be removed for the exit: {1}.", Err.Message)
+		}
 		if _LifecycleReloadExitRetrying {
 			_LifecycleReloadExitRetrying := false
 			reason := "Reload"
@@ -1330,6 +1340,17 @@ Ergopti_OnShutdown(reason, code) {
 			try _Updater_DeferExitIntentRetry()
 			try _Updater_DeferRecoveryHandoffRetry()
 			return _LifecycleRefuseShutdown("a synthetic modifier release is still pending")
+		}
+		KeyWaits := false
+		if (TerminalHandoff is Map) {
+			try KeyWaits := ExitKeysMustServeFirst()
+			catch as Err
+				try LoggerError("Lifecycle", "The keys already taken could not be looked for: {1}.", Err.Message)
+		}
+		if KeyWaits {
+			try LoggerInfo("Lifecycle", "Reload deferred while a key it interrupted is served.")
+			return _LifecycleRefuseShutdown("a key already taken is not served yet", false,
+				_LifecycleReloadRetry(() => true, code))
 		}
 		; Registry retirement can refuse after native admission is fenced. Keep
 		; its gate inside both compensation scopes so refusal returns the exact
@@ -1689,7 +1710,7 @@ Ergopti_OnShutdown(reason, code) {
 		}
 		; This stop joins the native hook's thread, which a key asked about at the very
 		; moment of the release would still hold.
-		try KeyboardHookGuard_AnswerNow()
+		try KeyboardHookGuard_AnswerUntilQuiet()
 		try LLM_NavEventOwner_Stop(false, true)
 		try TooltipReleaseRenderResources()
 		try MenuPopulation_Shutdown()
@@ -1779,6 +1800,11 @@ Ergopti_OnShutdown(reason, code) {
 		try MenuDispatcher_Shutdown()
 		catch as Err
 			try LoggerError("Lifecycle", "Registered menu teardown failed: {1}.", Err.Message)
+		; Last: the suspension and the stopped input hooks installed the hook again. Left to
+		; AutoHotkey, its end waits 500 ms for a key that waits for this thread.
+		try ExitKeysLetThrough()
+		catch as Err
+			try LoggerError("Lifecycle", "The hooks could not be removed at the end of the exit: {1}.", Err.Message)
 		return 0
 		} finally {
 			if OwnShutdownBundle

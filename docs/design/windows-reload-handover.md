@@ -39,12 +39,29 @@ the user and offers another try.
 **Keys lost during the exit.** `Ergopti_OnShutdown` runs on the thread that answers
 the `#HotIf` criteria. A key struck meanwhile waits for that answer inside
 AutoHotkey's hook, up to a second for each question (`g_HotExprTimeout`), and
-`LLM_NavEventOwner_Stop` waits for its own hook thread, which is behind that key. As
-soon as the exit is accepted, the driver now suspends its hotkeys and answers the
-question already asked (`ExitKeyRelease`): the key passes plain and holds nothing.
-At a typing pace on hosted Windows, 2 presses lost in 20 reloads, 34 in 30 before.
-The suspension is not a pause: what the exit still saves asks
-`ExitKeyReleaseHoldsSuspend`.
+`LLM_NavEventOwner_Stop` waits for its own hook thread, which is behind that key.
+Suspending the hotkeys once the exit was accepted stopped most of it: at a typing
+pace on hosted Windows, 2 presses lost in 20 reloads, 34 in 30 before.
+
+The rest hid in the gates the exit asks first. They take 30 ms on a fast machine and
+hundreds on a loaded one, with the hook still in place: it took the key, posted its
+hotkey to a thread that ended, and the press came out nowhere. With the gates held
+back 300 ms, one press was lost at each reload; the user's key also waited for the
+whole of it. Three things close it:
+
+- The exit removes the hooks in its first statement (`ExitKeysLetThrough`). Every
+  key then passes as typed, at once. A refused exit installs them again.
+- No hook can take another key by then, so one look at the queue tells whether a
+  hotkey was already posted. The reload then waits 20 ms for it, three times at most
+  (`ExitKeysMustServeFirst`).
+- The exit removes the hooks again in its last statement: the suspension and the
+  stopped input hooks had installed them, and AutoHotkey's own removal waits 500 ms
+  for a key that waits for this thread. With a key every 15 ms under Wine, the median
+  exit fell from 754 to 266 ms.
+
+Suspending first would be simpler, but the gates save what an active driver knows,
+and most of them read a suspension as the user's pause. The later suspension is not
+one either: what the exit still saves asks `ExitKeyReleaseHoldsSuspend`.
 
 ## The change: a late switch, not a split boot
 

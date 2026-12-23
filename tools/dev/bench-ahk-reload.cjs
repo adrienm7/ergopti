@@ -62,10 +62,6 @@ const LAST_KEYS = 5;
 // Longer than a reload's boot, shorter than the time the last driver stays.
 const HOLD_MS = 3000;
 const HOLD_SETTLE_MS = 300;
-// A press is lost until its character comes.
-const LOST_BY = { p: 1, c: -1 };
-// A press still without its character after this is lost, not late.
-const LATE_MS = 1000;
 const RELOAD_TIMEOUT_MS = 30_000;
 // Both scripts end themselves after this, whatever the driver refuses: a benchmark
 // leaves no driver behind.
@@ -153,6 +149,13 @@ Lines := []
 Panel := Gui("+AlwaysOnTop")
 Field := Panel.AddEdit("w300 h60")
 OnMessage(0x102, (Char, *) => Lines.Push("c " . A_TickCount . " " . Char))
+; Installed before every driver's, this hook gets each key after theirs: it sees what
+; leaves them, whichever window has the focus. Held modifiers are no press.
+Seen := InputHook("V L0")
+Seen.KeyOpt("{All}", "N")
+Seen.KeyOpt("{LShift}{RShift}{LCtrl}{RCtrl}{LAlt}{RAlt}{LWin}{RWin}{CapsLock}", "-N")
+Seen.OnKeyDown := (*) => Lines.Push("h " . A_TickCount)
+Seen.Start()
 Panel.Show()
 WinActivate(Panel)
 WinWaitActive(Panel, , 5)
@@ -219,61 +222,42 @@ ExitApp()
 }
 
 /**
- * Reads the typist's report, and tells the press the focus took away with it: the
- * last one before the window lost the focus, when no character came for it.
- * @param {string} report
- * @returns {{kind: string, tick: number, code: string, unfocused: number}[]}
- *   `unfocused` is 1 on the event that lost such a press.
- */
-function readEvents(report) {
-	let waiting = [];
-	let focused = true;
-	return report
-		.split('\n')
-		.filter((line) => line.trim())
-		.map((line) => {
-			const [kind, text, code] = line.trim().split(' ');
-			const tick = Number(text);
-			waiting = kind === 'r' ? [] : waiting.filter((press) => tick - press < LATE_MS);
-			const unfocused = Number(kind === 'b' && focused && waiting.length > 0);
-			if (kind === 'p') waiting.push(tick);
-			if (kind === 'c' || unfocused) waiting.shift();
-			if (kind === 'b' || kind === 'p') focused = kind === 'p';
-			return { kind, tick, code, unfocused };
-		});
-}
-
-/**
  * Reads the typist's report: for each reload, the longest time without a served
  * key, how many presses came out untransformed, how many never came out, and
  * whether AutoHotkey asked about the previous instance.
  * @param {string} report Lines « r tick » (a reload was asked), « p tick » (a
- *   press), « c tick code » (a character), « d tick » (AutoHotkey asked whether to
- *   keep waiting), « x tick text » (another dialog), « b tick » (the window had lost
- *   the focus).
- * @returns {{unserved_ms: number, raw: number, lost: number, unfocused: number, asked: boolean}[]}
- *   A press made just as another window took the focus is `unfocused`, not lost: Wine's
- *   taskbar does so when a tray icon appears. One press at most for each time.
+ *   press), « h tick » (a key left the driver's hook), « c tick code » (a character),
+ *   « d tick » (AutoHotkey asked whether to keep waiting), « x tick text » (another
+ *   dialog), « b tick » (the window had lost the focus).
+ * @returns {{unserved_ms: number, raw: number, lost: number, asked: boolean}[]}
+ *   A press is lost when neither the hook behind the driver's nor the window saw it:
+ *   the first misses keys once Windows drops it, the second when another window has
+ *   the focus.
  */
 function readGaps(report) {
 	const reloads = [];
 	// The typist starts before the driver: its first character is the plain one.
 	const plain = /^c \d+ (\d+)$/m.exec(report)?.[1];
 	let served = 0;
-	for (const { kind, tick, code, unfocused } of readEvents(report)) {
-		if (kind === 'r') reloads.push({ unserved_ms: 0, raw: 0, lost: 0, unfocused: 0, asked: false });
+	for (const line of report.split('\n').filter((text) => text.trim())) {
+		const [kind, text, code] = line.trim().split(' ');
+		const tick = Number(text);
+		if (kind === 'r')
+			reloads.push({ unserved_ms: 0, raw: 0, asked: false, seen: { p: 0, h: 0, c: 0 } });
 		const isServed = kind === 'c' && code !== plain;
 		const reload = reloads.at(-1);
 		if (reload) {
-			reload.lost += (LOST_BY[kind] ?? 0) - unfocused;
-			reload.unfocused += unfocused;
+			if (kind in reload.seen) reload.seen[kind]++;
 			reload.raw += Number(kind === 'c' && !isServed);
 			reload.asked ||= kind === 'd';
 			if (isServed) reload.unserved_ms = Math.max(reload.unserved_ms, tick - served);
 		}
 		if (isServed) served = tick;
 	}
-	return reloads;
+	return reloads.map(({ seen, ...reload }) => ({
+		...reload,
+		lost: Math.max(0, seen.p - Math.max(seen.h, seen.c))
+	}));
 }
 
 /**

@@ -5,56 +5,85 @@
  * MODULE: Typing Through A Windows Reload
  * DESCRIPTION:
  * Reloads the real driver under Wine while another process presses a key every
- * few milliseconds. A key struck during the previous driver's exit used to wait
- * for the thread that ran it, and the exit for that key: presses were lost at each
- * reload (2026-12-23). Wine has no WebView2, so the crash that once left no driver
- * is not covered here.
+ * few milliseconds, and counts the presses that came out nowhere.
+ *
+ * FEATURES & RATIONALE:
+ * 1. A press the hook takes during the exit starts a hotkey on a thread that ends.
+ *    Two to five were lost at each reload (2026-12-23), then one at each reload whose
+ *    exit was slow: a fast machine hid it, and a loaded one lost two.
+ * 2. The second run therefore holds the exit back where it asks its gates. The driver
+ *    that kept its hook there loses a press at every reload of that run.
+ * 3. Wine has no WebView2, so the crash that once left no driver is not covered here.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+const { runReloads } = require('../dev/bench-ahk-reload.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');
 
 const LABEL = 'typing through a Windows reload';
-const BENCHMARK = path.join(__dirname, '../dev/bench-ahk-reload.cjs');
 const RELOADS = 3;
-const TIMEOUT_MS = 240_000;
-// Two to five presses were lost at each reload before the fix. One in the whole run
-// is left to the instant between the last hotkey and its suspension.
+const EVERY_MS = 120;
+// In a whole run: the instant a hook goes away can still take one press with it.
 const LOST_AT_MOST = 1;
+// The first gate of the exit, and more than a loaded PC takes to pass them all.
+const LIFECYCLE = 'core/lifecycle/engine/lifecycle.ahk';
+const FIRST_GATE = '\t\tLeftHoldReleased := false\n';
+const SLOW_GATES_MS = 600;
+
+/**
+ * Makes the exit of a private copy of the driver slow, before its first gate.
+ * @param {string} windows
+ */
+function slowGates(windows) {
+	const file = path.join(windows, LIFECYCLE);
+	const source = fs.readFileSync(file, 'utf8');
+	assert.equal(source.split(FIRST_GATE).length, 2, `${LIFECYCLE} must hold its first gate once`);
+	fs.writeFileSync(
+		file,
+		source.replace(
+			FIRST_GATE,
+			() => `${FIRST_GATE}\t\tDllCall("Sleep", "UInt", ${SLOW_GATES_MS})\n`
+		)
+	);
+}
+
+async function main() {
+	const session = wine.openSession(1);
+	Object.assign(process.env, session.desktops[0].env, { ERGOPTI_AHK_EXE: session.ahk });
+	try {
+		for (const [exit, alter] of [
+			['as shipped', undefined],
+			[`held back ${SLOW_GATES_MS} ms`, slowGates]
+		]) {
+			const { gaps, served } = await runReloads(
+				{ reloads: RELOADS, every: EVERY_MS, prepared: false, wine: true },
+				alter
+			);
+			const report = gaps.map((gap) => JSON.stringify(gap)).join('\n');
+			const lost = gaps.reduce((sum, gap) => sum + gap.lost, 0);
+			assert(lost <= LOST_AT_MOST, `exit ${exit}: ${lost} presses came out nowhere:\n${report}`);
+			assert(
+				gaps.every((gap) => !gap.asked),
+				`AutoHotkey asked whether to wait for the previous driver:\n${report}`
+			);
+			assert(served, 'the last driver must serve the keys');
+			console.log(`[OK] ${LABEL}, exit ${exit}: ${RELOADS} reloads, ${lost} press(es) lost.`);
+		}
+	} finally {
+		session.dispose();
+	}
+}
 
 const missing = wine.unavailable();
-if (missing) {
-	reportNotExecuted(LABEL, missing);
-	process.exit(0);
-}
-
-const session = wine.openSession(1);
-const { env } = session.desktops[0];
-try {
-	const run = spawnSync(process.execPath, [BENCHMARK, `--reloads=${RELOADS}`, '--wine'], {
-		env: { ...env, ERGOPTI_AHK_EXE: session.ahk },
-		encoding: 'utf8',
-		timeout: TIMEOUT_MS
+if (missing) reportNotExecuted(LABEL, missing);
+else
+	main().catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
 	});
-	assert.equal(run.status, 0, `every reload must end with a driver:\n${run.stdout}${run.stderr}`);
-	const reloads = run.stdout
-		.trim()
-		.split('\n')
-		.map((line) => JSON.parse(line));
-	assert.equal(reloads.length, RELOADS);
-	const lost = reloads.reduce((sum, reload) => sum + reload.lost, 0);
-	assert(lost <= LOST_AT_MOST, `${lost} presses came out nowhere:\n${run.stdout}`);
-	assert(
-		reloads.every((reload) => !reload.asked),
-		`AutoHotkey asked whether to wait for the previous driver:\n${run.stdout}`
-	);
-	console.log(`[OK] ${LABEL}: ${RELOADS} reloads, ${lost} press(es) lost.`);
-} finally {
-	session.dispose();
-}

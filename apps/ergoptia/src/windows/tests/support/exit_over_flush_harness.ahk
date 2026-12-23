@@ -81,10 +81,19 @@ _ConfigFullSaveSettleTerminal(*) {
 _Updater_RecoveryMayEnterTerminalShutdown(*) {
 	return true
 }
+ExitKeysLetThrough(*) {
+	return true
+}
+ExitKeysServeAgain(*) {
+	return true
+}
+ExitKeysMustServeFirst(*) {
+	return false
+}
 ExitKeyRelease(*) {
 	return true
 }
-KeyboardHookGuard_AnswerNow(*) {
+KeyboardHookGuard_AnswerUntilQuiet(*) {
 	return true
 }
 KL_BeginShutdown(*) {

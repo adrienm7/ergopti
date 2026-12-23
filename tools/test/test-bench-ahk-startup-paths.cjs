@@ -243,16 +243,20 @@ assert.deepEqual(
 			...pressed([95, 100], 232),
 			'r 110',
 			'p 111',
-			'p 112', // two presses without a character, then the focus leaves twice
-			'b 113',
-			'b 114',
-			...pressed([115], 232)
+			'h 111', // the driver let it through, to a window that had taken the focus
+			'b 112',
+			...pressed([115], 232),
+			'h 115',
+			'r 120',
+			...pressed([121, 122], 232), // the hook behind the driver's is gone
+			'p 123' // and this one came out nowhere
 		].join('\n')
 	),
 	[
-		{ unserved_ms: 40, raw: 2, lost: 1, unfocused: 0, asked: true },
-		{ unserved_ms: 15, raw: 0, lost: 0, unfocused: 0, asked: false },
-		{ unserved_ms: 15, raw: 0, lost: 1, unfocused: 1, asked: false }
+		{ unserved_ms: 40, raw: 2, lost: 1, asked: true },
+		{ unserved_ms: 15, raw: 0, lost: 0, asked: false },
+		{ unserved_ms: 15, raw: 0, lost: 0, asked: false },
+		{ unserved_ms: 6, raw: 0, lost: 1, asked: false }
 	]
 );
 const at = (ms, text) => `2026-12-22 10:00:0${ms} [INFO] [Lifecycle] ${text}`;
