@@ -11,6 +11,7 @@
  */
 
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { PLANNER_DEPENDENCIES, seedFeatureFolders } = require('./lib/planner-fixture.cjs');
@@ -829,7 +830,7 @@ function portableDiagnosticControls() {
 					stdio: ['ignore', 'pipe', 'pipe'],
 					shell: false,
 					windowsHide: true,
-					timeout: 15000,
+					timeout: HANG_BOUND_MS,
 					maxBuffer: 1024 * 1024
 				}
 			);

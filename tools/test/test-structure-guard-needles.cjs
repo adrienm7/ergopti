@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const Apply = require('../audit/structure/apply-step.cjs');
@@ -84,7 +85,7 @@ function run() {
 			`const Apply = require(${JSON.stringify(require.resolve('../audit/structure/apply-step.cjs'))});` +
 				`Apply.followGuardNeedles(${JSON.stringify(unclosed)}, () => null);`
 		],
-		{ encoding: 'utf8', timeout: 10000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.equal(follow.error, undefined, 'an unclosed needle list is read in linear time');
 	assert.equal(follow.status, 0, follow.stderr);

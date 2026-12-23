@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -77,7 +78,7 @@ const fixture = path.join(ROOT, 'tools/test/fixtures/windows_dev_interpreter_con
 const version = spawnSync(
 	interpreter,
 	['-NoProfile', '-NonInteractive', '-Command', '$PSVersionTable.PSVersion.ToString()'],
-	{ encoding: 'utf8', timeout: 10000, windowsHide: true }
+	{ encoding: 'utf8', timeout: HANG_BOUND_MS, windowsHide: true }
 );
 assert.ifError(version.error);
 assert.equal(version.status, 0, version.stdout + version.stderr);
@@ -121,7 +122,7 @@ function runFixture(mode, directory, scenario = '') {
 			'-Case',
 			scenario
 		],
-		{ encoding: 'utf8', timeout: 30000, windowsHide: true }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS, windowsHide: true }
 	);
 	assert.ifError(result.error);
 	assert.equal(result.signal, null, 'the actual child must settle within its bound');

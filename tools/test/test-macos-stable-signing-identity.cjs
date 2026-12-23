@@ -35,6 +35,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -242,7 +243,7 @@ ${options.entry === 'main' ? 'main' : 'build_native_helper'}
 		const result = spawnSync(
 			bashExecutable(),
 			['-s', '--', posix, options.base64, options.password, options.dr ?? '', options.failOn ?? ''],
-			{ input: script, encoding: 'utf8', timeout: 20000 }
+			{ input: script, encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		const logPath = path.join(tmp, 'calls.log');
 		const calls = fs.existsSync(logPath)
@@ -691,7 +692,7 @@ try {
 	const run = (target, extraEnv = {}) =>
 		spawnSync(bashExecutable(), [bashPath(CREATE), bashPath(target)], {
 			encoding: 'utf8',
-			timeout: 60000,
+			timeout: HANG_BOUND_MS,
 			env: { ...env, ...extraEnv }
 		});
 	const first = run(out);

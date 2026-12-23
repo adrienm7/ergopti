@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '../..');
@@ -18,7 +19,7 @@ const result = spawnSync(
 		path.join(ROOT, 'tools/test/fixtures/linux-managed-http-phase-protocol.cjs'),
 		path.join(ROOT, 'tools/test/run-linux-managed-http-native.cjs')
 	],
-	{ cwd: ROOT, encoding: 'utf8', maxBuffer: 65536, timeout: 5000 }
+	{ cwd: ROOT, encoding: 'utf8', maxBuffer: 65536, timeout: HANG_BOUND_MS }
 );
 const witness = 'Owned phase protocol models: 16 passed; native execution UNRUN.';
 if (

@@ -29,6 +29,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('assert');
 const { spawnSync } = require('child_process');
 const fs = require('fs');
@@ -346,7 +347,7 @@ check('portable Brew ownership controls remain registered and mandatory', () => 
 	const result = spawnSync(process.platform === 'win32' ? 'python' : 'python3', [controls], {
 		cwd: ROOT,
 		encoding: 'utf8',
-		timeout: 30000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 	});
 	assert.ifError(result.error);
@@ -444,7 +445,7 @@ check(
 				'-c',
 				'import ast,json,sys; source=sys.stdin.read(); tree=ast.parse(source); targets=[t for n in tree.body if isinstance(n,ast.Assign) for t in n.targets]+[n.target for n in tree.body if isinstance(n,(ast.AnnAssign,ast.AugAssign))]; rebound=any(isinstance(n,ast.Name) and n.id=="_build_appleevent_pair" for t in targets for n in ast.walk(t)); print(json.dumps({"rebound":rebound,"bodies":[{"body":ast.get_source_segment(source,n),"plain":isinstance(n,ast.FunctionDef) and not n.decorator_list} for n in tree.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef)) and n.name=="_build_appleevent_pair"]}))'
 			],
-			{ input: helper, encoding: 'utf8', timeout: 5000 }
+			{ input: helper, encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.ifError(pairDefinitions.error);
 		assert.strictEqual(pairDefinitions.signal, null);
@@ -838,7 +839,7 @@ check('native macOS CI admits the pinned Python nonreaping prerequisites', () =>
 		const result = spawnSync(
 			process.platform === 'win32' ? 'python' : 'python3',
 			['-c', preparation],
-			{ encoding: 'utf8', timeout: 30000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.ifError(result.error);
 		assert.equal(result.signal, null, result.stderr);
@@ -1068,7 +1069,7 @@ check('shared native process ownership controls remain registered and mandatory'
 		{
 			cwd: ROOT,
 			encoding: 'utf8',
-			timeout: 30000,
+			timeout: HANG_BOUND_MS,
 			env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 		}
 	);

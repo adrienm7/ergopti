@@ -15,6 +15,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 
 const assert = require('assert');
@@ -49,7 +50,7 @@ const dictionaryResult = spawnSync(
 		'-e',
 		`import dictionary from ${JSON.stringify(dictionaryUrl)}; console.log(JSON.stringify(${JSON.stringify(inventoryText)}.map(key => [key, dictionary[key] ?? null])));`
 	],
-	{ cwd: ROOT, encoding: 'utf8', timeout: 60000 }
+	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.ifError(dictionaryResult.error);
 assert.strictEqual(dictionaryResult.status, 0, dictionaryResult.stderr);

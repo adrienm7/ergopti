@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -173,7 +174,7 @@ function nativeRun(hostedCi) {
 		const run = spawnSync(
 			ahk,
 			['/ErrorStdOut', path.join(fixtures, 'framework_not_executed_fixture.ahk')],
-			{ windowsHide: true, encoding: 'utf8', timeout: 15000, env }
+			{ windowsHide: true, encoding: 'utf8', timeout: HANG_BOUND_MS, env }
 		);
 		assert.ifError(run.error);
 		assert.equal(

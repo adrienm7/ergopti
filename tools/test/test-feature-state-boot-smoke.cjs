@@ -33,6 +33,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -82,7 +83,11 @@ if (!ahk) {
 }
 
 for (const fx of FIXTURES) {
-	const r = spawnSync(ahk, [HARNESS, fx], { cwd: HARNESS_DIR, encoding: 'utf8', timeout: 120000 });
+	const r = spawnSync(ahk, [HARNESS, fx], {
+		cwd: HARNESS_DIR,
+		encoding: 'utf8',
+		timeout: HANG_BOUND_MS
+	});
 	if (r.status !== 0) {
 		const out = ((r.stdout || '') + (r.stderr || '')).trim().split('\n').slice(-6).join('\n      ');
 		errors.push(

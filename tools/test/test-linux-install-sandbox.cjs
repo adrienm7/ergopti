@@ -42,6 +42,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
@@ -276,7 +277,7 @@ function runInstaller(scenario) {
 			env,
 			cwd: scenario.fromHome ? home : undefined,
 			encoding: 'utf8',
-			timeout: 60000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	const calls = fs.existsSync(callLog)
@@ -417,7 +418,7 @@ for (const candidate of process.platform === 'linux' ? PREFIX_CASES : [])
 				cwd: run.stubs,
 				env: environment,
 				encoding: 'utf8',
-				timeout: 15000
+				timeout: HANG_BOUND_MS
 			});
 			assert.equal(launched.status, 0, `prefix-launch-from-other-cwd: ${launched.stderr}`);
 			const checked = spawnSync(
@@ -432,7 +433,7 @@ for (const candidate of process.platform === 'linux' ? PREFIX_CASES : [])
 					cwd: run.stubs,
 					env: environment,
 					encoding: 'utf8',
-					timeout: 15000
+					timeout: HANG_BOUND_MS
 				}
 			);
 			assert.equal(
@@ -1247,14 +1248,14 @@ sandboxCase(() => {
 		const updated = spawnSync(bashExecutable(), [bashPath(INSTALLER), '--no-service'], {
 			env: run.env,
 			encoding: 'utf8',
-			timeout: 60000
+			timeout: HANG_BOUND_MS
 		});
 		assert.equal(updated.status, 0, updated.stderr);
 		verifyOwnership(run);
 		const uninstall = spawnSync(
 			bashExecutable(),
 			[bashPath(path.join(path.dirname(INSTALLER), 'uninstall.sh')), '--check'],
-			{ env: run.env, encoding: 'utf8', timeout: 60000 }
+			{ env: run.env, encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(uninstall.status, 0, uninstall.stderr);
 		const unit = path.join(run.configRoot, 'systemd/user/ergopti-hotstrings.service');
@@ -1262,7 +1263,7 @@ sandboxCase(() => {
 		const modified = spawnSync(
 			bashExecutable(),
 			[bashPath(path.join(path.dirname(INSTALLER), 'uninstall.sh')), '--check'],
-			{ env: run.env, encoding: 'utf8', timeout: 60000 }
+			{ env: run.env, encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.notEqual(modified.status, 0, 'a modified service must not be claimed');
 		assert.match(fs.readFileSync(unit, 'utf8'), /# user modification/);

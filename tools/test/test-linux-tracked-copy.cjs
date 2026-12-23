@@ -6,6 +6,7 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -38,7 +39,7 @@ try {
 			fs.writeFileSync(sentinel, 'user data\n');
 			const result = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: checkout }
 			});
 			assert.notEqual(result.status, 0);
@@ -46,7 +47,7 @@ try {
 			const output = path.join(checkout, 'build/linux');
 			const permitted = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: output }
 			});
 			assert.notEqual(permitted.status, 0, 'the fake checkout has no source copier');
@@ -70,7 +71,10 @@ try {
 				assert.ok(rootLine.includes(variable), `${filename} has a checkout root`);
 				const probe = path.join(checkout, 'tools/build', `probe-${filename}`);
 				fs.writeFileSync(probe, `${lines[position]}\n${rootLine}\nprintf '%s\\0' "$${variable}"\n`);
-				const resolved = spawnSync('/bin/bash', [probe], { encoding: 'utf8', timeout: 10000 });
+				const resolved = spawnSync('/bin/bash', [probe], {
+					encoding: 'utf8',
+					timeout: HANG_BOUND_MS
+				});
 				assert.equal(resolved.status, 0, resolved.stderr);
 				assert.equal(resolved.stdout, `${checkout}\0`, `${filename} preserves the root bytes`);
 			}
@@ -97,7 +101,7 @@ try {
 			fs.writeFileSync(sentinel, 'keep\n');
 			const result = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: target }
 			});
 			assert.notEqual(result.status, 0, `${kind} must be refused`);
@@ -119,7 +123,7 @@ try {
 			fs.writeFileSync(sentinel, 'other checkout\n');
 			const result = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: target }
 			});
 			assert.notEqual(result.status, 0);
@@ -143,7 +147,7 @@ try {
 			fs.writeFileSync(sentinel, 'other checkout\n');
 			const result = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, ERGOPTI_LINUX_BUILD_DIR: target }
 			});
 			assert.notEqual(result.status, 0);
@@ -170,7 +174,7 @@ try {
 						: path.join(kind === 'other-alias' ? path.join(parent, 'alias') : sibling, 'new');
 			const result = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: target }
 			});
 			assert.notEqual(result.status, 0);
@@ -186,7 +190,7 @@ try {
 			fs.writeFileSync(builder, subject);
 			const result = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: target }
 			});
 			assert.notEqual(result.status, 0);
@@ -219,7 +223,7 @@ try {
 		{
 			input: script,
 			encoding: 'utf8',
-			timeout: 60000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	const elapsed = performance.now() - began;
@@ -368,7 +372,7 @@ try {
 					'set -euo pipefail\nPATH="$3"\nSKIP_SMOKE="$1"\nBUILD_DIR="$2"\n' +
 					subject.slice(smokeStart),
 				encoding: 'utf8',
-				timeout: 15000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					PATH: bashPath(smokeBin),
@@ -430,7 +434,7 @@ try {
 			input:
 				'set -euo pipefail\nLUA_BIN="$2"\nBUILD_DIR="$1"\n' + subject.slice(helpStart, helpEnd),
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: { ...process.env, HOME: scratch }
 		});
 		assert.equal(
@@ -444,7 +448,7 @@ try {
 		const relativeHelp = spawnSync(bashExecutable(), ['-s', '--', helpRoot], {
 			input: 'set -euo pipefail\nLUA_BIN=lua\nBUILD_DIR="$1"\n' + subject.slice(helpStart, helpEnd),
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			cwd: scratch,
 			env: { ...process.env, HOME: scratch, PATH: 'relative-bin:/usr/bin:/bin' }
 		});
@@ -471,7 +475,7 @@ try {
 					subject.slice(helperStart, helperEnd) +
 					"\n_lua_with_path \"assert(require('packaging_path_probe') == 'exact staged bytes'); print('staged module loaded')\"\n",
 				encoding: 'utf8',
-				timeout: 15000,
+				timeout: HANG_BOUND_MS,
 				cwd: scratch,
 				env: { ...process.env, PATH: 'relative-bin:/usr/bin:/bin' }
 			});

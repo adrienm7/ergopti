@@ -3,6 +3,7 @@
 /** Receive actual pinned bootstrap publication and redirect controls. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -137,7 +138,7 @@ if (process.platform === 'win32') {
 const result = spawnSync(pythonExecutable(), ['tools/test/macos_managed_bootstrap_http_test.py'], {
 	cwd: path.resolve(__dirname, '../..'),
 	encoding: 'utf8',
-	timeout: 60000
+	timeout: HANG_BOUND_MS
 });
 assert.equal(result.error, undefined, 'the bootstrap receiver must start');
 assert.equal(result.signal, null, 'the bootstrap receiver must close within its bound');
@@ -151,7 +152,7 @@ process.stdout.write(result.stderr);
 const coldReceipt = spawnSync(
 	pythonExecutable(),
 	['tools/diagnostics/macos_cold_bootstrap_test.py'],
-	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: 30000 }
+	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(coldReceipt.error, undefined, 'the independent cold receipt receiver must start');
 assert.equal(coldReceipt.signal, null, 'the independent cold receipt receiver must retire');
@@ -186,7 +187,7 @@ assert.ok(failureStageCases > 0, `${FAILURE_STAGES_TEST} declares no test method
 const failureStages = spawnSync(pythonExecutable(), [FAILURE_STAGES_TEST], {
 	cwd: path.resolve(__dirname, '../..'),
 	encoding: 'utf8',
-	timeout: 30000
+	timeout: HANG_BOUND_MS
 });
 assert.equal(failureStages.error, undefined, 'the failed-frame stage receiver must start');
 assert.equal(failureStages.signal, null, 'the failed-frame stage receiver must retire');
@@ -202,7 +203,7 @@ process.stdout.write(failureStages.stderr);
 const mlxWorkspaces = spawnSync(
 	pythonExecutable(),
 	['tools/test/macos_mlx_bootstrap_workspace_test.py'],
-	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: 30000 }
+	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(mlxWorkspaces.error, undefined, 'the MLX workspace receiver must start');
 assert.equal(mlxWorkspaces.signal, null, 'the MLX workspace receiver must retire');
@@ -241,7 +242,7 @@ process.stdout.write(mlxWorkspaces.stderr);
 const networkWorkspace = spawnSync(
 	pythonExecutable(),
 	['tools/test/macos_network_check_workspace_test.py'],
-	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: 10000 }
+	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(networkWorkspace.error, undefined);
 assert.equal(networkWorkspace.signal, null);

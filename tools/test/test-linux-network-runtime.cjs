@@ -2,6 +2,7 @@
 
 /** Exercises mandatory network runtime admission; real native probes are opt-in. */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -76,7 +77,7 @@ function portable() {
 					],
 					{
 						encoding: 'utf8',
-						timeout: 10000,
+						timeout: HANG_BOUND_MS,
 						env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, INVENTORY_PARTIAL: partial }
 					}
 				);
@@ -120,7 +121,7 @@ function portable() {
 						destination,
 						'/usr/lib/ergopti'
 					],
-					{ encoding: 'utf8', timeout: 10000 }
+					{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 				);
 				if (kind === 'inside') {
 					assert.equal(result.status, 0, result.stderr);
@@ -167,7 +168,7 @@ function portable() {
 							destination,
 							'/usr/lib/ergopti'
 						],
-						{ encoding: 'utf8', timeout: 10000 }
+						{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 					);
 					assert.notEqual(result.status, 0, linked);
 					assert.match(result.stderr, /not a direct directory/);
@@ -204,7 +205,7 @@ function portable() {
 					destination,
 					'/usr/lib/ergopti'
 				],
-				{ encoding: 'utf8', timeout: 10000 }
+				{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 			assert.equal(result.status, 0, result.stderr);
 			assert.equal(
@@ -235,7 +236,7 @@ function portable() {
 				const script = `set -euo pipefail\n${failure}() { return 71; }\n${block}`;
 				const result = spawnSync(bashExecutable(), ['-c', script], {
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: { ...process.env, LIB_DIR: library, NATIVE_LUV_STAGE: stage }
 				});
 				assert.notEqual(result.status, 0, `${failure} must fail publication`);
@@ -266,7 +267,7 @@ function portable() {
 				const stub = failure === 'write' ? 'printf() { return 71; }' : 'mv() { return 71; }';
 				const result = spawnSync(bashExecutable(), ['-c', `set -euo pipefail\n${stub}\n${block}`], {
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						...process.env,
 						LIB_DIR: library,
@@ -286,7 +287,7 @@ function portable() {
 			fs.writeFileSync(path.join(library, 'linux/native_modules/luv.so'), 'luv module');
 			const success = spawnSync(bashExecutable(), ['-c', `set -euo pipefail\n${block}`], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					LIB_DIR: library,
@@ -369,7 +370,7 @@ function portable() {
 							JSON.stringify(installed) +
 							'\n_native_output_bin_parents\n',
 						encoding: 'utf8',
-						timeout: 5000
+						timeout: HANG_BOUND_MS
 					});
 					assert.ifError(result.error);
 					assert.equal(result.signal, null);
@@ -401,7 +402,7 @@ function portable() {
 							revision,
 							'-DLUA_BUILD_TYPE=System'
 						],
-						{ encoding: 'utf8', timeout: 5000 }
+						{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 					);
 					assert.ifError(result.error);
 					assert.equal(result.signal, null);
@@ -544,7 +545,7 @@ function portable() {
 								`_install_required_package() { printf 'INSTALL %s %s\\n' "$1" "$2"; return ${installStatus}; }\n` +
 								'_ensure_native_output_toolchain\n',
 							encoding: 'utf8',
-							timeout: 5000
+							timeout: HANG_BOUND_MS
 						});
 						assert.ifError(result.error);
 						assert.equal(result.signal, null);
@@ -690,7 +691,7 @@ function portable() {
 					` return ${packageStatus}\n}\n_ensure_network_runtime\n`,
 				cwd: path.join(root, 'unrelated cwd'),
 				encoding: 'utf8',
-				timeout: 5000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					PATH: bashPath(bin),
@@ -777,7 +778,7 @@ function native() {
 		console.log('SKIP actual Linux native runtime: non-Linux host');
 		return;
 	}
-	const available = spawnSync('luajit', ['-v'], { encoding: 'utf8', timeout: 5000 });
+	const available = spawnSync('luajit', ['-v'], { encoding: 'utf8', timeout: HANG_BOUND_MS });
 	assert.ifError(available.error);
 	assert.equal(available.status, 0);
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-installed-network-'));
@@ -819,7 +820,7 @@ function native() {
 			const result = spawnSync('luajit', [probe, shared], {
 				cwd,
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				maxBuffer: 1024,
 				env: nativeEnvironment(extra)
 			});
@@ -881,7 +882,7 @@ function native() {
 						{
 							cwd,
 							encoding: 'utf8',
-							timeout: 10000,
+							timeout: HANG_BOUND_MS,
 							maxBuffer: 1024,
 							input: JSON.stringify({ url: 'https://owned-probe.invalid/' }),
 							env: nativeEnvironment(isolated)

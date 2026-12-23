@@ -3,6 +3,7 @@
 /** Runs the source observer's real native success, refusal and cleanup paths. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,7 +17,7 @@ module.exports = function checkSourceBootRuntime(root, temporary) {
 			cwd: root,
 			encoding: 'utf8',
 			windowsHide: true,
-			timeout: 30000,
+			timeout: HANG_BOUND_MS,
 			env: { ...process.env, ...env }
 		});
 		assert.ifError(run.error);

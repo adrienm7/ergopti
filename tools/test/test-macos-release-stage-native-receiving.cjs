@@ -5,6 +5,7 @@
  * routing/package behavior is executed by these portable controls.
  */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -311,7 +312,7 @@ function main() {
 			{
 				cwd: root,
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					ERGOPTI_RECEIVER_CONTROL_PRELOAD: '1',

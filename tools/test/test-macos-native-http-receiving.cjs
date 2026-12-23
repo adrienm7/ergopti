@@ -3,6 +3,7 @@
 /** Run the actual owned-pipe receiver and shared routing controls. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -36,7 +37,7 @@ const expectedCases = process.platform === 'win32' ? 2 : 10;
 const result = spawnSync(
 	pythonExecutable(),
 	['apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py', selection],
-	{ cwd: root, encoding: 'utf8', timeout: 60000 }
+	{ cwd: root, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(result.error, undefined, 'the receiving interpreter must start');
 assert.equal(result.signal, null, 'the receiving process must finish within its bound');
@@ -59,7 +60,7 @@ for (const [script, expected] of portableOwners) {
 	const owner = spawnSync(pythonExecutable(), [script], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 60000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(owner.error, undefined, 'the independent fixture owner must start');
 	assert.equal(owner.signal, null, 'the independent fixture owner must retire');

@@ -35,6 +35,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -761,7 +762,7 @@ if (windowsSmokeStep !== null) {
 		const result = spawnSync(
 			process.platform === 'win32' ? 'python' : 'python3',
 			['-c', program, catalogPath],
-			{ encoding: 'utf8', timeout: 5000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		try {
 			if (
@@ -2583,7 +2584,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 				const fifo = path.join(privateRoot, name + '.fifo');
 				const create = spawnSync('/usr/bin/mkfifo', [fifo], {
 					encoding: 'utf8',
-					timeout: 1500,
+					timeout: HANG_BOUND_MS,
 					killSignal: 'SIGKILL'
 				});
 				assert.ifError(create.error);
@@ -2592,7 +2593,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 				const child = spawnSync(
 					process.execPath,
 					['-e', script, JSON.stringify([filename, source, helperSource, fifo])],
-					{ encoding: 'utf8', timeout: 1500, killSignal: 'SIGKILL', maxBuffer: 4096 }
+					{ encoding: 'utf8', timeout: HANG_BOUND_MS, killSignal: 'SIGKILL', maxBuffer: 4096 }
 				);
 				fifoChildren++;
 				assert.ifError(child.error);

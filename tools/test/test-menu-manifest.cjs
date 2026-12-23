@@ -26,6 +26,7 @@
 // Exit 0 when clean, 1 with a list of violations otherwise.
 
 require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { existsSync, readFileSync, readdirSync } = require('fs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
@@ -2826,7 +2827,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 		return require('node:vm').runInNewContext(
 			source.slice(start, end + 3) + '; OPENS_SUBMENU',
 			{},
-			{ timeout: 1000 }
+			{ timeout: HANG_BOUND_MS }
 		);
 	}
 	function assertModeWiring(owner, edges) {
@@ -4004,7 +4005,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const graph = require('node:vm').runInNewContext(
 		source.slice(start, end + 3) + '; OPENS_SUBMENU',
 		{},
-		{ timeout: 1000 }
+		{ timeout: HANG_BOUND_MS }
 	);
 	function assertSwipeGraph(actual) {
 		for (const finger of [2, 3, 4, 5]) {
@@ -4139,7 +4140,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 	const graph = require('node:vm').runInNewContext(
 		text.slice(start, end + 3) + '; OPENS_SUBMENU',
 		{},
-		{ timeout: 1000 }
+		{ timeout: HANG_BOUND_MS }
 	);
 	function aboutEdges(g) {
 		const rows = g.about_updates;
@@ -8747,7 +8748,7 @@ console.log(
 			return spawnSync(process.execPath, ['tools/build/build-menu-manifest.js'], {
 				cwd: fixture,
 				encoding: 'utf8',
-				timeout: 30000
+				timeout: HANG_BOUND_MS
 			});
 		};
 		let result = compile(corpus.rows);

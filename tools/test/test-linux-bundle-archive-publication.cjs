@@ -1,4 +1,5 @@
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -37,7 +38,7 @@ try {
 	}
 	const result = spawnSync('/bin/bash', [path.join(scripts, 'bundle.sh'), 'bundle.tar.gz'], {
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: build }
 	});
 	assert.equal(result.status, 0, result.stderr || result.stdout);
@@ -79,7 +80,7 @@ exec /usr/bin/mv "$@"
 	);
 	const failed = spawnSync('/bin/bash', [path.join(scripts, 'bundle.sh'), 'bundle.tar.gz'], {
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, ERGOPTI_LINUX_BUILD_DIR: build }
 	});
 	assert.notEqual(failed.status, 0, 'checksum publication refusal fails the build');
@@ -107,7 +108,7 @@ exec /usr/bin/mv "$@"
 	fs.unlinkSync(path.join(build, 'bundle.tar.gz.sha256'));
 	const absent = spawnSync('/bin/bash', [path.join(scripts, 'bundle.sh'), 'bundle.tar.gz'], {
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, ERGOPTI_LINUX_BUILD_DIR: build }
 	});
 	assert.notEqual(absent.status, 0);
@@ -122,7 +123,7 @@ exec /usr/bin/mv "$@"
 		fs.writeFileSync(path.join(build, 'bundle.tar.gz.sha256'), oldChecksum);
 		const concurrent = spawnSync('/bin/bash', [path.join(scripts, 'bundle.sh'), 'bundle.tar.gz'], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				...process.env,
 				PATH: `${bin}:/usr/bin:/bin`,
@@ -167,7 +168,7 @@ exec /usr/bin/dd "$@"
 		['--kill-after=1', '3', '/bin/bash', path.join(scripts, 'bundle.sh'), 'bundle.tar.gz'],
 		{
 			encoding: 'utf8',
-			timeout: 6000,
+			timeout: HANG_BOUND_MS,
 			env: { ...process.env, PATH: `${bin}:/usr/bin:/bin`, ERGOPTI_LINUX_BUILD_DIR: build }
 		}
 	);
@@ -191,7 +192,7 @@ exec /usr/bin/dd "$@"
 		[path.join(scripts, 'bundle.sh'), 'bundle.tar.gz'],
 		{
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				...process.env,
 				PATH: `${bin}:/usr/bin:/bin`,

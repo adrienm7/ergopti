@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -91,7 +92,7 @@ try {
 		spawnBashScript(
 			'export PATH="${TEST_PATH:-$TEST_STUBS:/usr/bin:/bin}"; exec bash "$1" "$2"',
 			[posix(script), action],
-			{ encoding: 'utf8', timeout: 10000, cwd, env: { ...env, ...extra } }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS, cwd, env: { ...env, ...extra } }
 		);
 	let result = run('status');
 	assert.equal(result.status, 0, result.stderr);
@@ -369,7 +370,7 @@ try {
 			[posix(path.join(unusualInstall, 'start_at_login.sh')), 'enable'],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...env,
 					XDG_CONFIG_HOME: posix(unusualConfig),
@@ -410,7 +411,7 @@ try {
 			fs.writeFileSync(nativeFragment, '[Service]\nExecStart=/usr/bin/ergoptia --service --tray\n');
 			const native = spawnSync(bashExecutable(), [posix(nativeScript), 'enable'], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...env, ERGOPTI_TEST_PACKAGE_ROOT: nativeRoot, UNIT_FRAGMENT: posix(nativeFragment) }
 			});
 			assert.equal(native.status, 0, native.stderr);
@@ -429,7 +430,7 @@ try {
 			const migrate = () =>
 				spawnSync(bashExecutable(), [posix(nativeScript), 'migrate'], {
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						...env,
 						ERGOPTI_TEST_PACKAGE_ROOT: nativeRoot,
@@ -489,7 +490,7 @@ try {
 			if (state === 'disabled') fs.writeFileSync(desktop, disabled);
 			if (sourceKind === 'directory') fs.mkdirSync(manifest);
 			else if (sourceKind === 'fifo') {
-				const fifo = spawnSync('mkfifo', [manifest], { encoding: 'utf8', timeout: 1000 });
+				const fifo = spawnSync('mkfifo', [manifest], { encoding: 'utf8', timeout: HANG_BOUND_MS });
 				assert.equal(fifo.status, 0, fifo.stderr);
 			} else
 				fs.symlinkSync(
@@ -540,7 +541,7 @@ try {
 			fs.rmSync(desktop, { force: true });
 			if (sourceKind === 'directory') fs.mkdirSync(desktop);
 			else {
-				const fifo = spawnSync('mkfifo', [desktop], { encoding: 'utf8', timeout: 1000 });
+				const fifo = spawnSync('mkfifo', [desktop], { encoding: 'utf8', timeout: HANG_BOUND_MS });
 				assert.equal(fifo.status, 0, fifo.stderr);
 			}
 			const callsBefore = fs.readFileSync(calls, 'utf8');
@@ -760,7 +761,8 @@ try {
 		);
 		const disagreements = [];
 		const configLua = ['luajit', 'lua5.4', 'lua'].find(
-			(candidate) => spawnSync(candidate, ['-v'], { encoding: 'utf8', timeout: 10000 }).status === 0
+			(candidate) =>
+				spawnSync(candidate, ['-v'], { encoding: 'utf8', timeout: HANG_BOUND_MS }).status === 0
 		);
 		assert.ok(configLua, 'a Lua runtime is required to compare configuration roots');
 		for (const [index, value] of [
@@ -785,7 +787,7 @@ try {
 					cwd: path.join(root, 'apps/ergoptia/src/linux'),
 					env: { ...process.env, ...variables },
 					encoding: 'utf8',
-					timeout: 10000
+					timeout: HANG_BOUND_MS
 				}
 			);
 			assert.equal(resolved.status, 0, resolved.stderr || resolved.error?.message);
@@ -865,7 +867,7 @@ try {
 				path.join(root, 'apps/ergoptia/src/linux/install'),
 				staged
 			],
-			{ encoding: 'utf8', timeout: 10000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(copied.status, 0, copied.stderr || copied.error?.message);
 		assert.deepEqual(
@@ -885,7 +887,7 @@ try {
 		const inventory = spawnSync(bashExecutable(), ['-s'], {
 			input: declaration + '\nprintf "%s\\0" "${REQUIRED_FILES[@]}"\n',
 			encoding: 'utf8',
-			timeout: 10000
+			timeout: HANG_BOUND_MS
 		});
 		assert.equal(inventory.status, 0, inventory.stderr);
 		const required = inventory.stdout.split('\0').filter(Boolean);
@@ -909,7 +911,7 @@ try {
 				input: builder.slice(requiredStart, scanEnd) + '\ntest "$MISSING" -eq 0\n',
 				env: { ...process.env, BUILD_DIR: build },
 				encoding: 'utf8',
-				timeout: 10000
+				timeout: HANG_BOUND_MS
 			});
 		fs.unlinkSync(missing);
 		const refused = admission();

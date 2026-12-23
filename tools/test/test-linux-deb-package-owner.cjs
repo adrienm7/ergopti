@@ -8,6 +8,7 @@
  */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -29,7 +30,7 @@ function run(script, args, env) {
 		env,
 		encoding: 'utf8',
 		maxBuffer: 4 * 1024 * 1024,
-		timeout: 120000
+		timeout: HANG_BOUND_MS
 	});
 }
 
