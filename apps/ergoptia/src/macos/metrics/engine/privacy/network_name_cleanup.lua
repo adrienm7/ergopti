@@ -39,9 +39,6 @@ local STAGE_SUFFIX = ".network-names"
 --- The pause between two slices, and between two looks at a busy ledger.
 local SLICE_GAP_SEC, BUSY_GAP_SEC = 0.05, 5
 
---- Time one slice may hold the run loop.
-local SLICE_BUDGET_MS = VaultData.slice_budget_ms
-
 -- The cleanup in flight: { rewrite, file, ledger_done, handle } or nil.
 local _job = nil
 
@@ -79,7 +76,7 @@ local function step_ledger(ledger)
 		_job.file = file
 		_job.rewrite = require("metrics.engine.journal.ledger_rewrite").new({
 			convert = NetworkName.statement_converter(Crypto.sha256),
-			files = files, now_ms = now_ms, budget_ms = SLICE_BUDGET_MS,
+			files = files, now_ms = now_ms, budget_ms = VaultData.slice_budget_ms,
 		})
 	end
 	local status, reason = _job.rewrite.step()
