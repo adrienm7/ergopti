@@ -10913,7 +10913,9 @@
 					"family": "setting",
 					"type": "array",
 					"default": [],
-					"recommended": [],
+					"recommended": [
+						"en"
+					],
 					"enum_values": [
 						"de",
 						"en",

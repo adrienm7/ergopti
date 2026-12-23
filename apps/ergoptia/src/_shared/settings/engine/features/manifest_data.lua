@@ -127,7 +127,7 @@ M.features = {
 		path = "hotstrings.reminder_mode", id = "reminder_mode", section = "hotstrings", default = "off", type = "enum", description_key = "menu.hotstrings.reminder_mode", platforms = { "ahk", "hs", "linux" }, recommended = "off", family = "setting", enum_values = { "off", "reminder", "strict" },
 	},
 	{
-		path = "hotstrings.typed_languages", id = "typed_languages", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.typed_languages", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting", enum_values = { "de", "en", "es", "fr", "it" },
+		path = "hotstrings.typed_languages", id = "typed_languages", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.typed_languages", platforms = { "ahk", "hs", "linux" }, recommended = { "en" }, family = "setting", enum_values = { "de", "en", "es", "fr", "it" },
 	},
 	{
 		path = "hotstrings.typed_languages_apps", id = "typed_languages_apps", section = "hotstrings", default = {  }, type = "map", description_key = "menu.hotstrings.typed_languages_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",

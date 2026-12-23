@@ -2579,7 +2579,7 @@
 											"en"
 										],
 										"default": [],
-										"recommended": false,
+										"recommended": true,
 										"member": "en",
 										"members": [
 											"de",
@@ -5216,7 +5216,7 @@
 											"en"
 										],
 										"default": [],
-										"recommended": false,
+										"recommended": true,
 										"member": "en",
 										"members": [
 											"de",
@@ -7262,7 +7262,7 @@
 											"en"
 										],
 										"default": [],
-										"recommended": false,
+										"recommended": true,
 										"member": "en",
 										"members": [
 											"de",
