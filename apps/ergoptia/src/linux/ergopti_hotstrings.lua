@@ -3934,9 +3934,13 @@ local function main()
 			})
 			local field_kept = focus_effect == "kept"
 			_undoable = nil
-			if tooltip_preview then tooltip_preview.hide() end
-			if llm_overlay then llm_overlay.hide() end
-			if not field_kept then engine:reset(focus_effect == "word_start", nil, nil, "elsewhere") end
+			-- A kept field keeps what is offered for its text: an editor renames its
+			-- window at the first key, which hid the preview and the prediction.
+			if not field_kept then
+				if tooltip_preview then tooltip_preview.hide() end
+				if llm_overlay then llm_overlay.hide() end
+				engine:reset(focus_effect == "word_start", nil, nil, "elsewhere")
+			end
 			_cached_app_id = (type(appName) == "string" and appName ~= "" and appName) or nil
 			_polled_window.app, _polled_window.title = _cached_app_id, type(windowTitle) == "string" and windowTitle or nil
 			require("layouts.engine.game_keys_focus").follow_focus(_cached_app_id)

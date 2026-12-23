@@ -44,7 +44,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "ae7d7afb1bc91b50e0a6366ecbd4fd431f6b2de35c6eacacd7334179138503e2"
+					"sha256": "f3ae69f32fba4958e0c822f7c1ea2face07980cf2eced0a8402c85188bd11196"
 				}
 			]
 		}
@@ -99,7 +99,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "ae7d7afb1bc91b50e0a6366ecbd4fd431f6b2de35c6eacacd7334179138503e2"
+					"sha256": "f3ae69f32fba4958e0c822f7c1ea2face07980cf2eced0a8402c85188bd11196"
 				}
 			]
 		}
@@ -154,7 +154,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "ae7d7afb1bc91b50e0a6366ecbd4fd431f6b2de35c6eacacd7334179138503e2"
+					"sha256": "f3ae69f32fba4958e0c822f7c1ea2face07980cf2eced0a8402c85188bd11196"
 				}
 			]
 		}
@@ -360,7 +360,7 @@
 				{
 					"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 					"symbol": "local undo = _undoable",
-					"sha256": "ae7d7afb1bc91b50e0a6366ecbd4fd431f6b2de35c6eacacd7334179138503e2"
+					"sha256": "f3ae69f32fba4958e0c822f7c1ea2face07980cf2eced0a8402c85188bd11196"
 				}
 			]
 		}

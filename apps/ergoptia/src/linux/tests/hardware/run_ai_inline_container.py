@@ -109,6 +109,12 @@ def requests(log):
     return [json.loads(line) for line in log.read_text().splitlines() if line.strip()]
 
 
+def user_text(row):
+    """What one logged request tells the model the user typed."""
+    messages = json.loads(row["body"])["messages"]
+    return "\n".join(m["content"] for m in messages if m["role"] == "user")
+
+
 def proof():
     session = cs.Session("x11", [{"event": 90, "name": KEYBOARD, "kind": "keyboard"}])
     try:
@@ -155,6 +161,17 @@ def proof():
             print("  editor holds: %r" % (session.editor_state()[0],))
         cs.check(
             len(requests(log)) > before, "the pause after the word asked the API for a prediction"
+        )
+        # mousepad marks its window title modified at the first key. The field was
+        # withdrawn there: the request lost the "b", and was never sent at all
+        # when the new check outlasted the word.
+        cs.check(
+            all("bonjour" in user_text(row) for row in requests(log)[before:]),
+            "the request holds the whole word, the key that renamed the window included",
+        )
+        cs.check(
+            "application is still being identified" not in session.log_text(),
+            "the field was never withdrawn while the word was typed",
         )
         cs.check(
             all(row["authorization"] == "Bearer " + bearer for row in requests(log)),

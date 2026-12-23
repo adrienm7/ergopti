@@ -12,7 +12,12 @@ end
 --- DESCRIPTION:
 --- Runs libatspi outside the input process. Focus notifications publish unknown
 --- before any potentially blocking traversal. The private pipe contains only
---- role, native identity and monotonic lifecycle receipts, never accessible text.
+--- role, native identity, monotonic lifecycle receipts and the active window's
+--- new title, never a field's text or name.
+--- A new title of that window keeps the focused field: an editor marks its
+--- document modified at the first key and a page counts its messages while one
+--- types. The title is sent with the field it belongs to, for the daemon to
+--- judge its private-window rule again.
 --- A selection request ("S<n>", sent only when a replacement fires in a browser)
 --- adds the focused field's selected length, a count read from offsets.
 --- Besides focus, activation and the active frame's name, the focused control's
@@ -172,7 +177,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local registered = {}
 
 	local accessibility, session_signals = nil, false
-	local function emit(kind, snapshot, caret)
+	local function emit(kind, snapshot, caret, title)
 		sequence = sequence + 1
 		local message = { kind = kind, sequence = sequence, request = request, at_ms = Monotonic.now_ms() }
 		if kind == "ready" then message.accessibility, message.session_signals = accessibility, session_signals end
@@ -185,6 +190,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 			message.bus = snapshot.native_bus_name
 			message.path = snapshot.native_object_path
 			message.selected = snapshot.selected
+			message.title = title
 		end
 		local encoded = Json.encode(message) .. "\n"
 		assert(ffi.C.write(descriptor, encoded, #encoded) == #encoded, "private focus pipe write failed")
@@ -192,6 +198,18 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local handles = nil
 	local needs_scan = true
 	local focus_generation, publishing = 0, false
+	-- A window title is one short line. A longer name is not cut, which could lose
+	-- the words that tell a private window: the receipt is withdrawn instead.
+	local MAX_TITLE_BYTES = 2048
+	--- Sends the active window's new title with the field it holds.
+	--- @param generation number The focus generation the name event came in.
+	--- @return boolean sent
+	local function emit_title(generation)
+		local title = Focus._native_watch_window_title(handles)
+		if generation ~= focus_generation or not handles or not title or #title > MAX_TITLE_BYTES then return false end
+		emit("title", handles.snapshot, nil, title)
+		return true
+	end
 	-- The request that asked the selected length too ("S<n>"), nil for none.
 	local selection_request = nil
 	--- Adds the selected length to the answer of a selection request only.
@@ -327,8 +345,10 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 				end
 				-- Names of child controls or background windows do not change the
 				-- active frame policy. Compare native objects, never label text.
-				if kind == "object:property-change:accessible-name"
-					and (not handles or handles.window ~= native.source) then return end
+				if kind == "object:property-change:accessible-name" then
+					if not handles or handles.window ~= native.source then return end
+					if emit_title(focus_generation) then schedule(); return end
+				end
 				-- The receipt carries the focused control's role: only that
 				-- control's role change can make it stale. Without a retained
 				-- control a scan is already pending.

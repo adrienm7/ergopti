@@ -400,7 +400,7 @@ Action: name the problem from that answer (compositor_focus_worker
 A physical key never waits for the focus worker (maintainer, 2026-11-25,
 re-landed 2026-12-21): the guard's key checks (`text_automation()`,
 `blocks_text()`) read `watch.snapshot()`, the last receipt the worker sent.
-Its listener sends one on every AT-SPI focus, activation, active-frame name and
+Its listener sends one on every AT-SPI focus, activation and
 focused-control role event (`object:property-change:accessible-role`: a GTK
 entry hidden into a password field keeps its object and sends no focus event),
 and its heartbeats keep that receipt's lease. Chromium and Electron answer a
@@ -740,6 +740,21 @@ on 2026-12-22, 215 MB in 30,000 keys). Action: when a weak-keyed table's value
 can reach its key, hold that link through a `__mode = "v"` table, and test with
 `collectgarbage()` twice and a weak census. To find a leak, count table entries
 by path from the registry at two moments of the same run and compare.
+
+### project-linux-window-retitle-is-no-focus-change
+
+An editor renames its window at the first key ("\*name", modified) and a page
+counts its messages while one types. The worker used to answer that name event
+with "unknown": the guard withdrew the field, emptied the typed text and
+cancelled the prediction until a helper process had identified the application
+again, so the first letter was always lost and, when that took longer than the
+word (a slow CI host, 2026-11-25 to 2026-12-13), so was the prediction. It
+looked like our own preview window taking the focus; the event's process was
+the editor's. The worker now sends the title with its field, and the guard
+judges the private-window rule in RAM (`focus_guard` INVARIANTS 8).
+Action: to find what withdraws a field, log each AT-SPI event with the process
+of its source; to reproduce a race with the identification, delay
+`atspi_context_worker` by less than its deadline instead of repeating runs.
 
 ### project-linux-focus-confirmation-round-trips
 

@@ -21,7 +21,7 @@ function M.new(source)
 		local file = assert(io.open(helpers.driver_root() .. "/platform/focus/atspi_focus_watch_worker.lua", "r"))
 		source = file:read("*a"); file:close()
 	end
-	local emit = assert(source:match('(\tlocal function emit%(kind, snapshot, caret%).-)\n\tlocal handles = nil'), "worker emit body missing")
+	local emit = assert(source:match('(\tlocal function emit%(kind, snapshot, caret, title%).-)\n\tlocal handles = nil'), "worker emit body missing")
 	local publish = assert(source:match('(\tlocal handles = nil.-)\n\tlocal function abort'), "worker publisher body missing")
 	local schedule = assert(source:match('(\tlocal function schedule%(%).-)\n\tlocal ok, error_message'), "worker scheduler body missing")
 	local event = assert(source:match('(\t\tevent_callback = ffi%.cast.-)\n\t\tlistener = atspi%.atspi_event_listener_new'), "worker event body missing")
@@ -42,6 +42,7 @@ function M.new(source)
 			return true
 		end,
 		role = function(node) return node.role end,
+		name = function(node) return node.name end,
 		selection_length = function(node) state.selection_reads = state.selection_reads + 1; return node.selected end,
 		caret_boxes = function(node) state.caret_reads = state.caret_reads + 1; return node.after, node.before end,
 		release = function() state.released = state.released + 1 end,
@@ -56,6 +57,7 @@ function M.new(source)
 		_check_native_watch_focus = Focus._check_native_watch_focus,
 		_release_native_watch_focus = Focus._release_native_watch_focus,
 		_native_watch_selection_length = Focus._native_watch_selection_length,
+		_native_watch_window_title = Focus._native_watch_window_title,
 		_get_native_watch_snapshot = function()
 			state.scans = state.scans + 1
 			local captured = state.current
@@ -96,6 +98,12 @@ function M.new(source)
 		api.focus({ type = "object:state-changed:focused", source = fields[name] })
 	end
 	function state.child_name() api.focus({ type = "object:property-change:accessible-name", source = fields.B }) end
+	--- Gives the active window a new title, as an editor does at the first key,
+	--- and sends its name event.
+	function state.retitle(title)
+		window.name = title
+		api.focus({ type = "object:property-change:accessible-name", source = window })
+	end
 	--- Changes a control's role on the same native object, as GTK does when an
 	--- entry is hidden into a password field, and sends its role event.
 	function state.role_change(name, role)

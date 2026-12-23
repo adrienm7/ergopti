@@ -170,6 +170,14 @@ function M.new(options)
 		end
 		if callback and changed then callback(snapshot) end
 	end
+	--- Passes the active window's new title on with the live receipt it belongs
+	--- to. A title of another field than the receipt's means the focus moved: the
+	--- receipt is withdrawn, as for any focus change.
+	local function publish_title(message)
+		if not receipt then return end
+		if message.bus ~= receipt.bus or message.path ~= receipt.path then publish(nil); return end
+		if callback then callback({ role = receipt.role, bus = receipt.bus, path = receipt.path }, message.title) end
+	end
 	local function cleanup()
 		if operation and not operation:is_settled() then return false end
 		if transport then
@@ -199,7 +207,8 @@ function M.new(options)
 	end
 
 	--- Registers the single privacy owner before starting the native listener.
-	--- @param listener function Receives a detached native receipt or nil.
+	--- @param listener function Receives a detached native receipt or nil; with a
+	---   second argument, the receipt is unchanged and its window took that title.
 	function watcher.on_change(listener)
 		assert(callback == nil and not active and type(listener) == "function", "focus watcher listener already initialized")
 		callback = listener
@@ -263,6 +272,8 @@ function M.new(options)
 				if type(value) ~= "number" or value % 1 ~= 0 or math.abs(value) > 1000000 then return false end
 			end
 			if message.h <= 0 or message.w < 0 then return false end
+		elseif kind == "title" then
+			if not ready or type(message.title) ~= "string" then return false end
 		elseif kind ~= "ready" and kind ~= "heartbeat" and kind ~= "unknown" and kind ~= "absent" and kind ~= "session_left" then return false end
 		if kind == "ready" and message.accessibility ~= nil and message.accessibility ~= "enabled"
 			and message.accessibility ~= "enabled_now" and message.accessibility ~= "unavailable" then return false end
@@ -297,6 +308,7 @@ function M.new(options)
 			caret_moved = receipt ~= nil
 			return true
 		end
+		if kind == "title" then publish_title(message); return true end
 		if kind == "ready" or message.request ~= request or kind == "heartbeat" then return true end
 		answered_request, answered_at, answered_kind = request, message.at_ms, kind
 		answered_selected = kind == "snapshot" and message.selected or nil
