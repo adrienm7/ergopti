@@ -918,6 +918,14 @@
 				if (TABS.includes(tab)) out.tab = tab;
 				else console.warn(`layout comparer: the link names no tab ${tab}`);
 			}
+			// A tab of the Optimiser's bar: its view, on the text and keyboard chosen there.
+			const handed = window.LAYOUT_ANALYSIS_SHARED_VIEW.take('comparer');
+			if (handed) {
+				if (TABS.includes(handed.view)) out.tab = handed.view;
+				if (known.some((c) => c.id === handed.corpus && c.id !== CUSTOM_ID))
+					out.corpus = handed.corpus;
+				if (DATA.model.keyboards[handed.keyboard]) out.keyboard = handed.keyboard;
+			}
 			for (const name of ['px', 'py']) {
 				const id = query.get(name);
 				if (id === null) continue;
@@ -8037,6 +8045,12 @@
 			if (button.getAttribute('aria-expanded') !== 'true') button.click();
 		}
 
+		/** Shows a view on the text and keyboard the Optimiser was on ({view, corpus, keyboard}). */
+		function useShared(shared) {
+			window.LAYOUT_ANALYSIS_SHARED_VIEW.choose($('la-corpus'), $('la-keyboard'), shared);
+			chooseTab(shared.view, true);
+		}
+
 		/** Takes over the tabs, the search, the answers and the side sheets. */
 		function wireFrame() {
 			const answer = window.LAYOUT_ANALYSIS_ANSWERS.create({
@@ -8077,12 +8091,19 @@
 				analysers: () => (analysers ? analysers.summary() : null)
 			});
 			frame = AnswerPage.wire({
+				root,
 				answer,
 				onShow,
 				measures: FIGURES_SOUGHT,
 				found: (count) => t('ui_typing.page_found', { count: format(count, 0) })
 			});
 			wireSides();
+			window.LAYOUT_ANALYSIS_SHARED_VIEW.wire(
+				root,
+				'optimizer',
+				() => ({ corpus: state.corpus, keyboard: state.keyboard }),
+				HOST.openOptimizer
+			);
 			chooseTab(state.tab, false);
 		}
 
@@ -8182,7 +8203,7 @@
 				if (state.tab === 'analysers') frame.refresh();
 			}
 		});
-		mounted = { setCorpus, addLayouts, compare, setFormat, onResults, openSheet };
+		mounted = { setCorpus, addLayouts, compare, setFormat, onResults, openSheet, useShared };
 		return mounted;
 	}
 
@@ -8199,6 +8220,7 @@
 		compare: (list) => instance().compare(list),
 		setFormat: (id) => instance().setFormat(id),
 		openSheet: (id) => instance().openSheet(id),
+		useShared: (shared) => instance().useShared(shared),
 		onResults: (listener) => instance().onResults(listener),
 		// The metrics each themed tab charts, read by the Studio browser test.
 		tabMetrics: () => JSON.parse(JSON.stringify(TAB_METRICS))

@@ -5024,6 +5024,10 @@
 		"layout_analysis.group.ranking": {
 			"reason": "loanword-or-cognate",
 			"locales": ["pl"]
+		},
+		"layout_editor.studio.tab.compare": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "nl", "no"]
 		}
 	}
 }

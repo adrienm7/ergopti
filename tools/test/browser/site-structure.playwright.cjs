@@ -50,7 +50,7 @@ const MENU = Object.freeze([
 // and the typing try (maintainer, 2026-11-21).
 const STUDIO_TABS = Object.freeze([
 	['/lab', 'Éditer'],
-	['/lab/comparer', 'Comparer'],
+	['/lab/comparer', 'Analyser'],
 	['/lab/optimiser', 'Optimiser'],
 	['/lab/essayer', 'Essayer'],
 	// The typing trainer's tab shows its product name (manifest/products.json).

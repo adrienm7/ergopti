@@ -19,7 +19,7 @@
  */
 async function openView(page, view) {
 	// A narrow page shows an open sheet alone.
-	if (!(await page.locator('.page-main').isVisible())) await closeSheet(page);
+	if (!(await page.locator('#la-results').isVisible())) await closeSheet(page);
 	const tab = await page.locator(`#view_${view}`).getAttribute('data-tab');
 	await page.locator(`#la-group-${tab}`).click();
 	await page.locator(`#la-tab-${view}`).click();
@@ -29,13 +29,13 @@ async function openView(page, view) {
 /** The names of every view, in the order of the tabs. */
 function viewNames(page) {
 	return page
-		.locator('.page-view')
+		.locator('[id^="view_"]')
 		.evaluateAll((views) => views.map((view) => view.id.slice('view_'.length)));
 }
 
 /** The name of the view on screen. */
 async function shownView(page) {
-	const id = await page.locator('.page-view:not([hidden])').getAttribute('id');
+	const id = await page.locator('[id^="view_"]:not([hidden])').getAttribute('id');
 	return id.slice('view_'.length);
 }
 

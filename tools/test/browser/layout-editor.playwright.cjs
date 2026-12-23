@@ -522,7 +522,9 @@ async function exerciseStudioLayout(browser, origin) {
 	// The optimizer's « Edit in Compare » opens the sheet of the score settings,
 	// whichever view the Comparer shows.
 	await openView(page, 'overview');
-	await page.click('#studio-tab-optimize');
+	await page.click('#la-group-optimize');
+	assert.equal(await page.isVisible('#studio-optimizer'), true, 'a tab of the same bar');
+	assert.equal(await page.inputValue('#lo-corpus'), await page.inputValue('#la-corpus'));
 	await page.click('#lo-settings-edit');
 	assert.equal(await page.isVisible('#la-side-score'), true, 'the score settings are shown');
 	assert.equal(await shownView(page), 'overview', 'beside the view they change');
@@ -1914,18 +1916,24 @@ async function exerciseComparerHome(browser, origin) {
 		}));
 		assert.deepEqual(
 			frame.tabs.map(({ id }) => id),
-			['la-group-ranking', 'la-group-layout', 'la-group-duel', 'la-group-measures']
+			[
+				'la-group-ranking',
+				'la-group-layout',
+				'la-group-duel',
+				'la-group-measures',
+				'la-group-optimize'
+			]
 		);
 		assert.deepEqual(
 			frame.tabs.map(({ current }) => current),
-			['page', null, null, null],
+			['page', null, null, null, null],
 			`${colorScheme}: the ranking is the current tab`
 		);
 		assert.ok(
 			frame.tabs.every(({ name }) => name),
 			'each tab is named by its text'
 		);
-		assert.equal(new Set(frame.tabs.map(({ hue }) => hue)).size, 4, 'each tab has its own hue');
+		assert.equal(new Set(frame.tabs.map(({ hue }) => hue)).size, 5, 'each tab has its own hue');
 		assert.equal(frame.sheets, 0, 'no sheet is open at first');
 		assert.ok(frame.first, 'the tabs lead the page');
 		assert.notEqual(frame.answer, '', 'the block says the answer');
@@ -2032,7 +2040,10 @@ async function exerciseStudioBar(browser, origin) {
 						id: tab.id,
 						name: tab.textContent.trim(),
 						hidden: icon && icon.getAttribute('aria-hidden') === 'true',
-						controls: Boolean(document.getElementById(tab.getAttribute('aria-controls'))),
+						controls: tab
+							.getAttribute('aria-controls')
+							.split(' ')
+							.every((id) => document.getElementById(id)),
 						tabIndex: tab.tabIndex,
 						selected: tab.getAttribute('aria-selected') === 'true',
 						weight: Number(style.fontWeight),
@@ -2052,10 +2063,9 @@ async function exerciseStudioBar(browser, origin) {
 			bar.tabs.map((tab) => [tab.id, tab.name, tab.hidden, tab.controls]),
 			[
 				['studio-tab-edit', 'Edit', true, true],
-				['studio-tab-compare', 'Compare', true, true],
-				['studio-tab-optimize', 'Optimize', true, true]
+				['studio-tab-compare', 'Analyse', true, true]
 			],
-			'three tabs, each with a hidden icon, named by its text, controlling its panel'
+			'two tabs, each with a hidden icon, named by its text, controlling its panels'
 		);
 		for (const tab of bar.tabs) {
 			assert.ok(tab.icon >= 3, `${colorScheme} ${tab.id}: icon ${tab.icon}`);
@@ -2074,7 +2084,29 @@ async function exerciseStudioBar(browser, origin) {
 		assert.equal(await page.getAttribute('#studio-tab-compare', 'aria-selected'), 'true');
 		assert.equal(await page.isVisible('#studio-comparer'), true, 'the arrow opens its panel');
 		await page.keyboard.press('End');
-		assert.equal(await page.evaluate(() => document.activeElement.id), 'studio-tab-optimize');
+		assert.equal(await page.evaluate(() => document.activeElement.id), 'studio-tab-compare');
+		// The Optimiser is a tab of the analyser's bar: the Lab's own tab stays the
+		// analyser's, and comes back to the page left.
+		await page.click('#la-group-optimize');
+		assert.equal(await page.isVisible('#studio-optimizer'), true);
+		// (optimizer-in-window) Its bar is the Comparer's own, and its answer is
+		// written at once: the window's styles made boxes of the tabs, and the
+		// block stayed empty until a text was read.
+		const looks = await page.evaluate(() =>
+			['la', 'lo'].map((prefix) => {
+				const style = getComputedStyle(document.getElementById(`${prefix}-group-duel`));
+				return [style.borderTopWidth, style.padding, style.minHeight];
+			})
+		);
+		assert.deepEqual(looks[1], looks[0], 'one bar, one look');
+		assert.notEqual(await page.textContent('#lo-answer-title'), '');
+		assert.equal(await page.getAttribute('#studio-tab-compare', 'aria-selected'), 'true');
+		await page.click('#studio-tab-edit');
+		await page.click('#studio-tab-compare');
+		assert.equal(await page.isVisible('#studio-optimizer'), true, 'back on the page left');
+		await page.click('#lo-group-ranking');
+		assert.equal(await page.isVisible('#view_overview'), true, 'the bar leads back');
+		await page.focus('#studio-tab-compare');
 		await page.keyboard.press('Home');
 		assert.equal(await page.evaluate(() => document.activeElement.id), 'studio-tab-edit');
 		// 320 px: the tabs wrap under the name, none hidden, no sideways scroll.
