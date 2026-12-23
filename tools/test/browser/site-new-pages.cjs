@@ -274,6 +274,20 @@ async function exercisePlayground(page, origin, basePath) {
 	);
 }
 
+/** The keyboard package's page draws its layout without a script, then mounts the package itself. */
+async function exerciseKeyboardPackage(page, origin, basePath) {
+	await visit(page, origin, basePath, '/developers/keyviz');
+	const stage = page.locator('[data-live-board]');
+	await stage.scrollIntoViewIfNeeded();
+	await stage.locator('.keyviz-geometry-control select').waitFor({ state: 'visible' });
+	const model = await siteLayoutModel('ergopti/ergopti.keylayout');
+	const legend = () => stage.locator('[data-key-id="KeyA"] .keyviz-legend').first().textContent();
+	await stage.locator('.keyviz-layer-control select').selectOption('shift');
+	assert.equal(await legend(), model.keys.KeyA.shift.text, 'The live board shows the layer chosen');
+	await stage.locator('.keyviz-geometry-control select').selectOption('split_3x6_3');
+	await stage.locator('svg.keyviz-geometry-split_3x6_3').waitFor({ state: 'attached' });
+}
+
 /** Phone: the tools stacked, the menu a popover that opens, closes and leads to a page. */
 async function exercisePhone(page, origin, basePath, viewport) {
 	const words = await siteWords();
@@ -416,6 +430,7 @@ module.exports = {
 	exerciseHome,
 	exerciseNewPages,
 	exercisePlayground,
+	exerciseKeyboardPackage,
 	exercisePhone,
 	exerciseStillness,
 	menuOf,

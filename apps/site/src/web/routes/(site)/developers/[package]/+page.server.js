@@ -1,13 +1,15 @@
 // apps/site/src/web/routes/(site)/developers/[package]/+page.server.js
 
 import { error } from '@sveltejs/kit';
-import { content } from '#lib/server/data.server.js';
+import { board, content } from '#lib/server/data.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { renderReadme } from '#lib/server/readme.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { REPOSITORY, ROUTES } from '#lib/navigation.js';
 
 const { t } = translator();
+/** The package that draws keyboards, whose page shows one. */
+const DRAWS = 'keyviz';
 const DESCRIPTION_MAX = 165;
 const DESCRIPTION_MIN = 50;
 
@@ -37,6 +39,7 @@ export function load({ params }) {
 			description: summary(entry)
 		}),
 		name: entry.package_name,
+		board: entry.name === DRAWS ? board({ single: 'base' }) : null,
 		description: entry.description,
 		source: `${REPOSITORY}/tree/dev/${entry.dir}`,
 		sections: entry.readme.sections.map(({ heading, markdown }) => ({

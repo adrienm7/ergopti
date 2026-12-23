@@ -707,9 +707,6 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 		Object.assign(keys, ERGODOX_KEYS);
 	}
 	if (plus && models.tapHold) Object.assign(keys, models.tapHold[type]);
-	// The half-height arrows of an Apple board do nothing here and are too small
-	// to aim at (WCAG 2.5.5): they are drawn, not offered as buttons.
-	for (const key of geometry.keys) if (key.h < 1) keys[key.id] = { figure: true };
 	// The plus variant offers its navigation layer (the page loads its labels)
 	// and its hotstring layers, named by the locale's layer words.
 	const overlays = {};

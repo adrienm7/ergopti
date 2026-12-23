@@ -637,6 +637,13 @@
 			"throws": "Throws",
 			"optional": "optional"
 		},
+		"keyviz": {
+			"title": "Try it.",
+			"lead": "Choose a keyboard and a layer. A press on Shift, on Option or on a dead key shows what it gives.",
+			"layout": "{@layout}",
+			"drawing": "The {@layout} layout drawn on a compact Mac keyboard",
+			"other": "This is a library for web pages. It is not Keyviz, the desktop app that shows the keys you press."
+		},
 		"code_title": "Draw any layout as an accessible SVG",
 		"start": {
 			"kicker": "Start here",

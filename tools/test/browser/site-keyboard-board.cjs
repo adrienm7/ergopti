@@ -348,6 +348,38 @@ function computed(page, selector, property) {
 	);
 }
 
+/** The board is a compact Mac keyboard (maintainer, 2026-12-23): its bottom row, and no function row. */
+async function exerciseMacBottomRow(page, board) {
+	for (const [key, word] of [
+		['ControlLeft', 'Ctrl'],
+		['AltLeft', 'Option'],
+		['MetaLeft', '⌘'],
+		['MetaRight', '⌘'],
+		['AltRight', 'Option']
+	])
+		await expectLegend(page, board, key, word, `The bottom row reads ${word}`);
+	for (const absent of ['ControlRight', 'ContextMenu', 'Escape', 'F1'])
+		assert.equal(
+			await page.locator(`${board} [data-key-id="${absent}"]`).count(),
+			0,
+			`A compact Mac keyboard drawn without its function row has no ${absent}`
+		);
+	for (const half of ['ArrowUp', 'ArrowDown'])
+		assert.equal(
+			await page.locator(`${board} [data-key-id="${half}"] > .keyviz-button`).getAttribute('role'),
+			'img',
+			`${half} is too small to be a button`
+		);
+	const spaceUnits = await page.evaluate((root) => {
+		const width = (id) =>
+			document.querySelector(`${root} [data-key-id="${id}"] .keyviz-cap`).getBoundingClientRect()
+				.width;
+		return width('Space') / width('KeyA');
+	}, board);
+	// Five keys and the four gaps between them, a gap being 0.1 of a unit.
+	assert.ok(Math.abs(spaceUnits - 4.9 / 0.9) < 0.05, `A space bar of five keys: ${spaceUnits}`);
+}
+
 /**
  * The presentation board has the first site's look, its downloads in a bar
  * above the frame; high contrast switches it to the contrast look and back.
@@ -380,34 +412,7 @@ async function exerciseBoardLook(page) {
 		/^"?Noto Sans"?/,
 		'The light type is Noto Sans'
 	);
-	for (const [key, word] of [
-		['ControlLeft', 'Ctrl'],
-		['AltLeft', 'Option'],
-		['MetaLeft', '⌘'],
-		['MetaRight', '⌘'],
-		['AltRight', 'Option']
-	])
-		await expectLegend(page, board, key, word, `The bottom row reads ${word}`);
-	for (const absent of ['ControlRight', 'ContextMenu', 'Escape', 'F1'])
-		assert.equal(
-			await page.locator(`${board} [data-key-id="${absent}"]`).count(),
-			0,
-			`A compact Mac keyboard drawn without its function row has no ${absent}`
-		);
-	for (const half of ['ArrowUp', 'ArrowDown'])
-		assert.equal(
-			await page.locator(`${board} [data-key-id="${half}"] > .keyviz-button`).getAttribute('role'),
-			'img',
-			`${half} is too small to be a button`
-		);
-	const spaceUnits = await page.evaluate((root) => {
-		const width = (id) =>
-			document.querySelector(`${root} [data-key-id="${id}"] .keyviz-cap`).getBoundingClientRect()
-				.width;
-		return width('Space') / width('KeyA');
-	}, board);
-	// Five keys and the four gaps between them, a gap being 0.1 of a unit.
-	assert.ok(Math.abs(spaceUnits - 4.9 / 0.9) < 0.05, `A space bar of five keys: ${spaceUnits}`);
+	await exerciseMacBottomRow(page, board);
 
 	// The downloads show by default, in a bar above the frame and outside it.
 	const toolbar = page.locator(`${board} .keyviz-toolbar`);

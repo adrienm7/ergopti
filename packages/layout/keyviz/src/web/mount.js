@@ -36,6 +36,7 @@ import { renderSvgParts, renderTable } from '../common/render.js';
 import { deadKeyText } from '../common/text.js';
 import { LOOKS, checkLook } from '../common/legends.js';
 import { getGeometry } from '../common/geometries/index.js';
+import { withFigures } from '../common/geometry.js';
 import {
 	INITIAL_LAYER_STATE,
 	layerStateChoices,
@@ -304,10 +305,14 @@ export function mountKeyviz(container, config) {
 	function drawOptions() {
 		const { layer, deadKey } = state.layerState;
 		const look = currentLook();
+		// A page that listens to its keys may want a press on the smallest ones too.
+		const own = state.onKey || state.onMove;
+		const keys = own ? state.options.keys : withFigures(state.geometry, state.options.keys);
+		const options = { ...state.options, keys };
 		// A board left on every slot keeps the options its page gave it.
 		if (controlled() || (layer === 'all' && deadKey === null))
-			return { ...state.options, look, layerState: state.layerState };
-		return { ...state.options, look, ...layerStateOptions(state.layerState, overlays()) };
+			return { ...options, look, layerState: state.layerState };
+		return { ...options, look, ...layerStateOptions(state.layerState, overlays()) };
 	}
 
 	function renderToolbar() {
