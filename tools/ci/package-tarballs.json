@@ -1,71 +1,91 @@
 {
-	"_comment": "What each prepared package (a package.json with a publishConfig) puts on npm: the exact files of its tarball and the size it may not exceed. tools/test/test-package-tarballs.cjs packs every one and compares, so a file never enters or leaves a published package unnoticed.",
+	"_comment": "What each prepared package (a package.json with a publishConfig) puts on npm: the exact files of its tarball and the size it may not exceed. The gate test-package-tarballs.cjs packs every one and compares, so a file never enters or leaves a published package unnoticed.",
 	"packages": {
 		"@ergopti/hotstrings-web": {
 			"max_bytes": 38000,
-			"files": [
-				"CHANGELOG.md",
-				"LICENSE",
-				"README.md",
-				"dist/HotstringEditor.svelte",
-				"dist/HotstringEditor.svelte.d.ts",
-				"dist/editor_model.d.ts",
-				"dist/editor_model.js",
-				"dist/index.d.ts",
-				"dist/index.js",
-				"dist/matcher.d.ts",
-				"dist/matcher.js",
-				"dist/placeholders.d.ts",
-				"dist/placeholders.js",
-				"dist/toml.d.ts",
-				"dist/toml.js",
-				"dist/toml_reader.d.ts",
-				"dist/toml_reader.js",
-				"dist/types.d.ts",
-				"dist/types.js",
-				"dist/typography.d.ts",
-				"dist/typography.js",
-				"dist/typography_code.d.ts",
-				"dist/typography_code.js",
-				"dist/typography_rules.d.ts",
-				"dist/typography_rules.js",
-				"dist/typography_text.d.ts",
-				"dist/typography_text.js",
-				"dist/typography_types.d.ts",
-				"dist/typography_types.js",
-				"dist/undo.d.ts",
-				"dist/undo.js",
-				"package.json"
-			]
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"dist": {
+					"HotstringEditor.svelte": true,
+					"HotstringEditor.svelte.d.ts": true,
+					"editor_model.d.ts": true,
+					"editor_model.js": true,
+					"index.d.ts": true,
+					"index.js": true,
+					"matcher.d.ts": true,
+					"matcher.js": true,
+					"placeholders.d.ts": true,
+					"placeholders.js": true,
+					"toml.d.ts": true,
+					"toml.js": true,
+					"toml_reader.d.ts": true,
+					"toml_reader.js": true,
+					"types.d.ts": true,
+					"types.js": true,
+					"typography.d.ts": true,
+					"typography.js": true,
+					"typography_code.d.ts": true,
+					"typography_code.js": true,
+					"typography_rules.d.ts": true,
+					"typography_rules.js": true,
+					"typography_text.d.ts": true,
+					"typography_text.js": true,
+					"typography_types.d.ts": true,
+					"typography_types.js": true,
+					"undo.d.ts": true,
+					"undo.js": true
+				},
+				"package.json": true
+			}
 		},
 		"@ergopti/tap-hold": {
 			"max_bytes": 30000,
-			"files": [
-				"CHANGELOG.md",
-				"LICENSE",
-				"README.md",
-				"_generated/web/tap_hold_data.js",
-				"package.json",
-				"src/web/bindings.js",
-				"src/web/engine.js",
-				"src/web/events.js",
-				"src/web/index.js",
-				"src/web/keys.js",
-				"src/web/one_shot.js",
-				"src/web/output.js",
-				"src/web/strokes.js",
-				"src/web/taps.js",
-				"types/_generated/web/tap_hold_data.d.ts",
-				"types/src/web/bindings.d.ts",
-				"types/src/web/engine.d.ts",
-				"types/src/web/events.d.ts",
-				"types/src/web/index.d.ts",
-				"types/src/web/keys.d.ts",
-				"types/src/web/one_shot.d.ts",
-				"types/src/web/output.d.ts",
-				"types/src/web/strokes.d.ts",
-				"types/src/web/taps.d.ts"
-			]
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"_generated": {
+					"web": {
+						"tap_hold_data.js": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"web": {
+						"bindings.js": true,
+						"engine.js": true,
+						"events.js": true,
+						"index.js": true,
+						"keys.js": true,
+						"one_shot.js": true,
+						"output.js": true,
+						"strokes.js": true,
+						"taps.js": true
+					}
+				},
+				"types": {
+					"_generated": {
+						"web": {
+							"tap_hold_data.d.ts": true
+						}
+					},
+					"src": {
+						"web": {
+							"bindings.d.ts": true,
+							"engine.d.ts": true,
+							"events.d.ts": true,
+							"index.d.ts": true,
+							"keys.d.ts": true,
+							"one_shot.d.ts": true,
+							"output.d.ts": true,
+							"strokes.d.ts": true,
+							"taps.d.ts": true
+						}
+					}
+				}
+			}
 		}
 	}
 }
