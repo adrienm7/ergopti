@@ -222,8 +222,7 @@ runs:
     # The code-signing certificate reaches this step on a release run only.
     # With it every build keeps one code identity, so the TCC and Login Items
     # grants survive an update; without it the build signs ad hoc and every
-    # update costs users each permission. A release still builds without it
-    # until the secrets exist, but says so with a warning on the run.
+    # update costs users each permission, so a release refuses to build.
     - name: Build Ergoptia.app
       shell: bash
       env:
@@ -245,7 +244,8 @@ runs:
       run: |
         set -euo pipefail
         if [ "$ERGOPTI_RELEASE" = true ] && [ -z "$MACOS_SIGNING_CERTIFICATE_BASE64" ]; then
-            echo "::warning title=Ad hoc signature::This release is signed ad hoc: no MACOS_SIGNING_CERTIFICATE_BASE64 secret. macOS will not carry the Accessibility, Screen Recording, Automation and Login Items grants over to it. Create the secrets with tools/build/create_macos_signing_identity.sh."
+            echo "::error title=Ad hoc signature::a release build needs the MACOS_SIGNING_CERTIFICATE_BASE64 secret: without the certificate of the published applications, macOS asks every user for each permission again."
+            exit 1
         fi
         if [ -z "$SPARKLE_PUBLIC_KEY" ]; then
             if [ "$ERGOPTI_RELEASE" = true ]; then
@@ -268,6 +268,14 @@ runs:
         if-no-files-found: warn
         retention-days: 7
         path: ${{ runner.temp }}/macos-application-build.log
+
+    # Another update key orphans every installed copy, and another certificate,
+    # or none, costs every user each macOS permission: a release that differs
+    # from the published applications stops here (macos-update-identity.json).
+    - name: Refuse an update key or certificate the installed copies do not know
+      if: ${{ inputs.release == 'true' }}
+      shell: bash
+      run: node tools/build/macos-update-identity.cjs app build/macos/Ergoptia.app
 
     - name: Record signed CI archive source
       shell: bash
@@ -328,6 +336,9 @@ runs:
         node tools/build/macos-release-aliases.cjs sign build/macos/aliases "$SIGN_UPDATE" /tmp/sparkle_priv.key
         # The alias signatures publish beside the primary ones (one _*.sig upload path).
         cp build/macos/aliases/_ErgoptiPlus.app.zip.sig build/macos/aliases/_ErgoptiPlus.app.tar.xz.sig build/macos/
+        # sign_update checks a signature with the private key that made it; the
+        # installed copies check it with the published public key.
+        node tools/build/macos-update-identity.cjs archives build/macos build/macos/aliases
         echo "Declared Sparkle archive signatures and exact publication receipt written."
 
     - name: Generate Sparkle appcast
