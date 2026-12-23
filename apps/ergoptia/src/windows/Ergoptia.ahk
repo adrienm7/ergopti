@@ -490,6 +490,10 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include clipboard/adapters/clipboard.ahk
 #Include core/events/timer_scheduler.ahk
 #Include core/fs/adapters/file_system.ahk
+if !ReloadTakeOver_IsDone() {
+	FSWriteGate.Fn := ReloadTakeOver_BeforeWrite
+	ReloadTakeOver_Own(() => FSWriteGate.Fn := 0)
+}
 ; Crash-safe multi-file config transitions bind strict Windows-only filesystem
 ; operations at this integration boundary; the portable core remains OS-free.
 #Include settings/engine/migration/transition.ahk
@@ -856,6 +860,8 @@ BootProfile_Stamp("Safe tray and startup commands installed")
 ; run never reaches I18nInit: its wizard reloads the driver. Its icon brings the
 ; wizard forward, so it appears now, in the language the wizard opens in.
 if !FileExist(ConfigurationFile) {
+		; The wizard that follows has a tray icon and waits for the user.
+		ReloadTakeOver("no configuration yet")
 		_InstallSafeBootstrapTray(TrayBootstrapInertLabel(ONBOARDING_FIRST_RUN_LOCALE))
 		TrayRevealNamed(_Onboarding_Translate(ONBOARDING_FIRST_RUN_LOCALE, "accessibility.tray_tip"),
 				_DriverRevealTrayIcon)
@@ -1160,7 +1166,7 @@ EnsurePersonalShortcutsFile(Path, AllowReload := true, WriterFn := 0,
 				try {
 						Dir := RegExReplace(Path, "\\[^\\]+$", "")
 						if (Dir != "" and !DirExist(Dir)) {
-								DirCreate(Dir)
+								FSEnsureDirectoryStrict(Dir)
 						}
 						Template := PersonalShortcutsTemplate()
 						; A complete same-directory stage is published atomically. The old
@@ -1188,7 +1194,7 @@ EnsurePersonalShortcutsFile(Path, AllowReload := true, WriterFn := 0,
 		} else {
 				StubDir := A_ScriptDir . "\_generated"
 		}
-		try DirCreate(StubDir)
+		try FSEnsureDirectoryStrict(StubDir)
 		StubPath := StubDir . "\personal_shortcuts.ahk"
 		DesiredStub := "; Auto-generated forwarding stub — do not edit.`n"
 				. "; Forwards to the user's personal shortcuts file located at:`n"

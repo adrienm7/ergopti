@@ -10,11 +10,13 @@
  * registry value, no keyboard hook, no tray icon, no lock and no child process.
  *
  * FEATURES & RATIONALE:
- * 1. Two boots: the first, ordinary, writes what a first start writes. Only the
- *    second is judged, as a reload always follows a finished boot.
+ * 1. A first, ordinary boot writes what a first start writes. Only the next ones
+ *    are judged, as a reload always follows a finished boot.
  * 2. Folders are compared with their modification times, so a file written and
  *    deleted at once is seen too.
  * 3. The same boot then takes over and must end up ready: what waited is started.
+ * 4. Whatever makes a boot write must take over first. Each need is set up in the
+ *    real configuration, and the boot must name it before anything changed.
  * ==============================================================================
  */
 
@@ -32,6 +34,7 @@ const { interpreterPath, launchCommand } = require('../dev/bench-ahk-keystroke.c
 const { STARTUP_SCRATCH_REMOVAL } = require('./lib/ahk-startup-fixture.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');
+const products = require('../lib/products.cjs');
 
 const LABEL = 'a Windows boot that has not taken over yet';
 const BOOT_TIMEOUT_MS = 90_000;
@@ -39,8 +42,8 @@ const BOOT_TIMEOUT_MS = 90_000;
 const PREPARED_PUMP_MS = 1500;
 const POLL_MS = 100;
 const SCRIPT = 'ergopti_prepared_boot.ahk';
-const TAKE_OVER_FIRST = '\nReloadTakeOver("boot")\n';
-const TAKE_OVER_LAST = '\nReloadTakeOver("prepared")\n';
+const TAKE_OVER_MODULE = 'core/lifecycle/engine/reload/take_over.ahk';
+const PREPARED = 'prepared';
 
 /**
  * Every file and folder below the roots, with what a write would change.
@@ -87,9 +90,9 @@ _PreparedBootTick() {
 		EnvGet("ERGOPTI_PREPARED_BOOT_READY"))
 	SetTimer(() => ExitApp(), -1000)
 }
-_PreparedBootReport() {
+_PreparedBootReport(Reason) {
 	Pumped := A_TickCount
-	while A_TickCount - Pumped < ${PREPARED_PUMP_MS}
+	while Reason == "${PREPARED}" && A_TickCount - Pumped < ${PREPARED_PUMP_MS}
 		Sleep(20)
 	KeyHistory()
 	Seen := RegExMatch(ControlGetText("Edit1", A_ScriptHwnd), "m)^Keybd hook:\\s*(\\w+)", &Hook)
@@ -98,9 +101,11 @@ _PreparedBootReport() {
 	for Process in ComObjGet("winmgmts:").ExecQuery("SELECT Name, ParentProcessId FROM Win32_Process")
 		if Process.ParentProcessId = ProcessExist()
 			Children .= Process.Name . ","
-	FileAppend("icon=" . !A_IconHidden . "\`nlock=" . (_DriverMutexHandle ? 1 : 0) . "\`nhook="
+	FileAppend("reason=" . Reason . "\`nicon=" . !A_IconHidden . "\`nlock=" . (_DriverMutexHandle ? 1 : 0) . "\`nhook="
 		. (Seen ? Hook[1] : "unread") . "\`nchildren=" . Children . "\`nsuspended=" . A_IsSuspended . "\`n",
 		EnvGet("ERGOPTI_PREPARED_BOOT_REPORT"))
+	if Reason != "${PREPARED}"
+		ProcessClose(ProcessExist())
 	Go := EnvGet("ERGOPTI_PREPARED_BOOT_GO")
 	while !FileExist(Go)
 		Sleep(20)
@@ -181,20 +186,92 @@ function readFacts(text) {
 }
 
 /**
- * Holds the take-over back to its last place, where the boot reports first.
+ * Holds the take-over back until the boot needs it, where the boot reports first.
  * @param {string} windows The private copy of the driver.
  */
 function delayTakeOver(windows) {
-	const entry = path.join(windows, app.ahk);
-	let source = fs.readFileSync(entry, 'utf8');
-	for (const [call, instead] of [
-		[TAKE_OVER_FIRST, '\nSuspend(true)\n'],
-		[TAKE_OVER_LAST, `\n_PreparedBootReport()${TAKE_OVER_LAST}`]
+	for (const [file, statement, instead] of [
+		[app.ahk, '\nReloadTakeOver("boot")\n', '\nSuspend(true)\n'],
+		[
+			TAKE_OVER_MODULE,
+			'\tState["stage"] := "taking"\n',
+			'\t_PreparedBootReport(Reason)\n\tState["stage"] := "taking"\n'
+		]
 	]) {
-		assert.equal(source.split(call).length, 2, `the entry must hold « ${call.trim()} » once`);
-		source = source.replace(call, () => instead);
+		const place = path.join(windows, file);
+		const source = fs.readFileSync(place, 'utf8');
+		assert.equal(
+			source.split(statement).length,
+			2,
+			`${file} must hold « ${statement.trim()} » once`
+		);
+		fs.writeFileSync(
+			place,
+			source.replace(statement, () => instead)
+		);
 	}
-	fs.writeFileSync(entry, source);
+}
+
+/**
+ * What makes a boot write, or wait for the user: each sets the need up and names the
+ * reason the boot must give.
+ * @param {string} fixture The driver's application-data folder.
+ * @returns {{need: string, arrange: () => void, reason: RegExp}[]}
+ */
+function needs(fixture) {
+	const config = path.join(fixture, 'config');
+	const settings = path.join(config, 'autohotkey', 'config.toml');
+	const missing = (...names) => fs.rmSync(path.join(config, ...names));
+	return [
+		{
+			need: 'the personal information file is missing',
+			arrange: () => missing('personal_info.toml'),
+			reason: /^a write to .*\\personal_info\.toml/
+		},
+		{
+			need: 'the personal hotstrings file is missing',
+			arrange: () => missing('hotstrings', 'personal_hotstrings.toml'),
+			reason: /^a write to .*\\personal_hotstrings\.toml/
+		},
+		{
+			need: 'the personal shortcuts file is missing',
+			arrange: () => missing('autohotkey', 'personal_shortcuts.ahk'),
+			reason: /^a write to .*\\personal_shortcuts\.ahk/
+		},
+		{
+			need: 'the tap-hold file has an older schema',
+			arrange: () =>
+				fs.writeFileSync(
+					path.join(config, 'autohotkey', 'tap_hold.toml'),
+					'[keys.capslock]\ntap = "backspace"\n'
+				),
+			reason: /^a write to .*\\tap_hold\./
+		},
+		{
+			need: 'the configuration has an older schema',
+			arrange: () => {
+				const text = fs.readFileSync(settings, 'utf8');
+				const [line, version] = /^schema_version = (\d+)$/m.exec(text) || [];
+				assert(line, 'the saved configuration must carry its schema');
+				fs.writeFileSync(settings, text.replace(line, `schema_version = ${version - 1}`));
+			},
+			reason: /^a write to .*\\config\./
+		},
+		{
+			need: 'a folder of a former name is left',
+			arrange: () => {
+				const former = path.join(fixture, products.formerFolders()[0].file_stem);
+				fs.mkdirSync(former);
+				fs.writeFileSync(path.join(former, 'kept.txt'), 'mine');
+			},
+			reason: /^a write to .*kept\.txt/
+		},
+		{
+			need: 'there is no configuration yet',
+			arrange: () => fs.rmSync(settings),
+			reason: /^no configuration yet$/
+		}
+	];
 }
 
 async function main() {
@@ -240,7 +317,7 @@ async function main() {
 		assert.deepEqual(registry(env), keys, 'a prepared boot must leave the registry alone');
 		assert.deepEqual(
 			prepared,
-			{ icon: '0', lock: '0', hook: 'no', children: '', suspended: '1' },
+			{ reason: PREPARED, icon: '0', lock: '0', hook: 'no', children: '', suspended: '1' },
 			'a prepared boot must own nothing that only one driver may own'
 		);
 		fs.writeFileSync(second.go, '');
@@ -252,7 +329,24 @@ async function main() {
 			screenReaderFlag(keys),
 			'the session must get its screen reader flag back'
 		);
-		console.log(`[OK] ${LABEL}: it owns nothing, then takes over and is ready.`);
+
+		const saved = path.join(scratch, 'saved');
+		fs.cpSync(fixture, saved, { recursive: true, preserveTimestamps: true });
+		const all = needs(fixture);
+		for (const [index, { need, arrange, reason }] of all.entries()) {
+			arrange();
+			const untouched = snapshot(roots);
+			const { report } = boot(`need-${index}`);
+			const early = readFacts(await waitForFile(report));
+			assert.match(early.reason, reason, `${need}: the boot must take over for it`);
+			assert.deepEqual(changes(untouched, snapshot(roots)), [], `${need}: nothing before that`);
+			await until(() => !driverRuns(scratch), `${need}: the driver did not end`);
+			fs.rmSync(fixture, { recursive: true });
+			fs.cpSync(saved, fixture, { recursive: true, preserveTimestamps: true });
+		}
+		console.log(
+			`[OK] ${LABEL}: it owns nothing, takes over before ${all.length} needs to write, then takes over and is ready.`
+		);
 	} finally {
 		session.dispose();
 		code.close();

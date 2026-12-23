@@ -14,7 +14,10 @@
 ;    call later (the reload hand-over's design note); there is no second path.
 ; 2. Any step may call it. The first call decides and names its reason; the
 ;    others do nothing.
-; 3. An owner that fails throws out of the call: the boot ends as it would have
+; 3. A file is a reason too. Until the call, the first write, move or deletion makes
+;    it (FSWriteGate): a migration that is due or a file to create then happens as in
+;    an ordinary boot, and no writer has to know it runs beside another driver.
+; 4. An owner that fails throws out of the call: the boot ends as it would have
 ;    where the owner is written.
 ; ==============================================================================
 
@@ -32,6 +35,14 @@ _ReloadTakeOverState() {
  */
 ReloadTakeOverNew() {
 	return Map("stage", "preparing", "reason", "", "owners", [])
+}
+
+/**
+ * Takes over before a file changes: the gate of a boot that still prepares.
+ * @param {String} Path The file or folder about to change.
+ */
+ReloadTakeOver_BeforeWrite(Path) {
+	ReloadTakeOver("a write to " . Path)
 }
 
 /**

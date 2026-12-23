@@ -74,6 +74,7 @@ global LEGACY_FOLDER_PATHS_REFUSALS := Map(
 ; @param To {String} New path, known to be free.
 ; @returns {String} "" when renamed, else the error message.
 LegacyFolderRenameInto(From, To) {
+		FSAdmitWrite(From)
 		SplitPath(To, , &Parent)
 		try {
 				if (Parent != "" && !DirExist(Parent))
@@ -137,6 +138,7 @@ LegacyFolderMoveEntry(From, To, Backup, Report) {
 				; An empty folder created ahead of the migration holds no data.
 				Freed := false
 				if LegacyFolderIsEmptyDir(To) {
+						FSAdmitWrite(To)
 						try {
 								DirDelete(To, false)
 								Freed := true
@@ -197,6 +199,7 @@ LegacyFolderMergeEntries(FromDir, ToDir, BackupDir, Report, Left := "") {
 LegacyFolderRemoveIfEmpty(Dir, Report) {
 		if !LegacyFolderIsEmptyDir(Dir)
 				return
+		FSAdmitWrite(Dir)
 		try {
 				DirDelete(Dir, false)
 		} catch as DeleteError {
@@ -616,6 +619,7 @@ LegacyFolderReadShortcut(Path) {
 ; @param Path {String} The new .lnk, known to be free.
 ; @param Fields {Map}
 LegacyFolderWriteShortcut(Path, Fields) {
+		FSAdmitWrite(Path)
 		SplitPath(Path, , &Dir)
 		DirCreate(Dir)
 		; A blank icon number or run state is left out: FileCreateShortcut takes a
@@ -692,6 +696,7 @@ LegacyFolderMigrateClones(Name, LocalAppData, Root, ProgramsDir, Report, Ports :
 				Moved := false
 				try {
 						if (Id != "" && DirExist(OldProfile)) {
+								FSAdmitWrite(OldProfile)
 								DirCreate(NewProfiles)
 								DirMove(OldProfile, NewProfile)
 								Moved := true
@@ -777,6 +782,7 @@ LegacyFolderMigrateRegistry(Report, Copy := LegacyFolderCopyRegistryKey) {
 				Old := OldApp . "\Storage"
 				if !Reg_KeyExists(Old)
 						continue
+				FSAdmitWrite(Old)
 				try {
 						Copy.Call(Old, Current)
 						RegDeleteKey(Old)
