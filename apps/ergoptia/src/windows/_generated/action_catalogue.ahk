@@ -236,6 +236,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "open_layout_manager" })
 	Items.Push({ Kind: "action", Id: "open_typing_trainer" })
 	Items.Push({ Kind: "action", Id: "open_layer_editor" })
+	Items.Push({ Kind: "action", Id: "open_keyboard_map" })
 	Items.Push({ Kind: "action", Id: "open_model_browser" })
 	Items.Push({ Kind: "action", Id: "open_changelog" })
 	Items.Push({ Kind: "action", Id: "open_healthcheck" })
@@ -359,6 +360,7 @@ GestureActionCatalogueData() {
 	Actions["open_hotstrings_editor"] := { Family: "sg", LabelKey: "sg_actions.open_hotstrings_editor", Parameter: "", Confirm: false }
 	Actions["open_hotstrings_settings"] := { Family: "sg", LabelKey: "sg_actions.open_hotstrings_settings", Parameter: "", Confirm: false }
 	Actions["open_key_history"] := { Family: "sg", LabelKey: "sg_actions.open_key_history", Parameter: "", Confirm: false }
+	Actions["open_keyboard_map"] := { Family: "sg", LabelKey: "sg_actions.open_keyboard_map", Parameter: "", Confirm: false }
 	Actions["open_layer_editor"] := { Family: "sg", LabelKey: "sg_actions.open_layer_editor", Parameter: "", Confirm: false }
 	Actions["open_layout_manager"] := { Family: "sg", LabelKey: "sg_actions.open_layout_manager", Parameter: "", Confirm: false }
 	Actions["open_list_vars"] := { Family: "sg", LabelKey: "sg_actions.open_list_vars", Parameter: "", Confirm: false }

@@ -410,6 +410,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `open_layout_manager` | ⌨ Keyboard layouts | yes | yes | yes |
 | `open_typing_trainer` | ⌨️ Typing practice (Ergotype) | yes | yes | yes |
 | `open_layer_editor` | 🧭 Navigation layer | yes | yes | yes |
+| `open_keyboard_map` | ⌨ My keyboard | yes | yes | yes |
 | `open_model_browser` | 🤖 Model catalogue | yes | yes | yes |
 | `open_changelog` | 📜 Releases | yes | yes | yes |
 | `open_healthcheck` | 🩺 System diagnostics | yes | yes | yes |

@@ -48,6 +48,10 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "fr", "no"]
 		},
+		"keyboard_map.conflict.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
 		"menu.caps_word.title": {
 			"reason": "brand-or-feature-name",
 			"locales": "*"

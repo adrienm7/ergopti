@@ -1466,6 +1466,8 @@ ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 #Include layouts/ui/layout_manager/init.ahk
 #Include layouts/ui/layout_manager/editor_window.ahk
 #Include layouts/ui/typing_trainer_window.ahk
+#Include keyboard/engine/keyboard_map.ahk
+#Include keyboard/ui/keyboard_map_window.ahk
 #Include layouts/ui/layout_manager/composer.ahk
 #Include layouts/ui/layout_manager/composer_check.ahk
 #Include layouts/ui/layout_manager/source_store.ahk

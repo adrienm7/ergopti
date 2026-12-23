@@ -545,6 +545,7 @@ M.COMMAND = strict("COMMAND", {
 	KEYBOARD_GROUP_ADD_CTRL = "keyboard_group_add_ctrl",
 	KEYBOARD_GROUP_ADD_CTRL_SHIFT = "keyboard_group_add_ctrl_shift",
 	KEYBOARD_GROUP_ADD_OPTION = "keyboard_group_add_option",
+	KEYBOARD_MAP = "keyboard_map",
 	KEY_COMBINATIONS_TOGGLE = "key_combinations_toggle",
 	KEY_COMBINATION_CLEAR = "key_combination_clear",
 	KEY_HISTORY = "key_history",

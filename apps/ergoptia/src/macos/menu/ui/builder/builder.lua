@@ -764,6 +764,8 @@ function M.generate(ctx, menu_mods, actions)
 			return module_rows("shortcuts", setmetatable({ actions = actions, keep_awake_rows = keep_awake_rows },
 				{ __index = ctx }))
 		end,
+		-- What every key does now, drawn: its own window, from what the engines hold.
+		[require("settings.engine.keys").COMMAND.KEYBOARD_MAP] = function() return require("menu.ui.keyboard_map").rows() end,
 		["tap_holds"]       = function() return module_rows("tap_holds") end,
 		["gestures"]        = function() return module_rows("gestures") end,
 		-- Ergopti Studio opens the layout editor window, the same one as the

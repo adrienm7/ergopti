@@ -26,6 +26,7 @@ local i18n          = require("core.i18n.engine.i18n")
 local LabelValue = require("core.i18n.engine.label_value")
 local MenuUtils     = require("menu.ui.builder.utils")
 local ManifestMenu  = require("menu.engine.manifest_menu")
+local SettingEditors = require("keyboard.engine.setting_editors")
 local WrapMutation  = require("menu.engine.wrap_mutation")
 local ShortcutUtils = require("shortcuts.ui.menu.utils")
 local KeyboardSlots = require("layouts.ui.menu.keyboard_slots")
@@ -792,12 +793,14 @@ function M.build(ctx)
 				for _, slot in ipairs(script_control.script_chord_slots()) do
 					local current = state.script_control_shortcuts[slot.id] or "none"
 					local slot_label = ScriptChordLabels.label(slot.id, holder)
+					local function pick() choose_script_action(slot.id, slot_label) end
+					SettingEditors.offer({ family = "script", slot = slot.id }, pick)
 					-- A setting: it runs while paused and takes effect on resume, so the
 					-- chord that resumes stays the one active at pause time (EDD-1, the
 					-- maintainer's decision of 2026-11-14; script_control defers it).
 					rows[#rows + 1] = {
 						label    = string.format("%s → %s", slot_label, get_label(current, slot.id)),
-						action   = function() choose_script_action(slot.id, slot_label) end,
+						action   = pick,
 					}
 				end
 				return rows

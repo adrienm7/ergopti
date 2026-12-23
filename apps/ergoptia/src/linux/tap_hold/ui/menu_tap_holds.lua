@@ -17,6 +17,7 @@ if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
 local prompt_text_async = require("menu.ui.builder.dialogs").prompt_text_async
 local show_error = require("menu.ui.builder.dialogs").show_error
+local SettingEditors = require("keyboard.engine.setting_editors")
 local plain_markup = require("menu.ui.builder.dialogs").plain_markup
 
 local LOG = "tap_hold.ui.menu_tap_holds"
@@ -339,10 +340,14 @@ local function _build_tap_holds(ctx)
 			local global_ms = math.floor(th.global_seconds() * 1000 + 0.5)
 			local ms = own_delay and math.floor((tonumber(entry.time_activation_seconds) or 0) * 1000 + 0.5) or global_ms
 
+			local function edit_tap() pick_tap(catalog_entry, tap) end
+			local function edit_hold() return pick_hold(catalog_entry, hold) end
+			SettingEditors.offer({ family = "tap_hold", key = key_id, slot = "tap" }, edit_tap)
+			SettingEditors.offer({ family = "tap_hold", key = key_id, slot = "hold" }, edit_hold)
 			local key_rows = ManifestMenu.template_rows("tap_hold_key_rows", {
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_NATIVE] = function() changed(Writer.set_native(key_id)) end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = function() pick_tap(catalog_entry, tap) end,
-				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function() return pick_hold(catalog_entry, hold) end,
+				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_TAP] = edit_tap,
+				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = edit_hold,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY] = function() return ask_delay(key_id, ms, global_ms) end,
 				[require("settings.engine.keys").COMMAND.TAP_HOLD_KEY_DELAY_USE_GLOBAL] = function() return reset_delay(key_id) end,
 			}, {

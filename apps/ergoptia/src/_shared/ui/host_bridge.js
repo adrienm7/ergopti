@@ -24,6 +24,7 @@
 //   hotstring_palette_bridge  — _shared/ui/hotstring_palette
 //   hotstrings_config_bridge  — _shared/ui/hotstrings_config_window
 //   hsOnboarding              — _shared/ui/onboarding
+//   keyboard_map_bridge       — _shared/ui/keyboard_map
 //   layout_editor_window_bridge — _shared/ui/layout_editor_window
 //   hsPaths                   — _shared/ui/paths_editor
 //   hsWorkflows               — _shared/ui/user_workflows

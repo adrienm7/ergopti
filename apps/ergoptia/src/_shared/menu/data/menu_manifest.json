@@ -269,6 +269,12 @@
 			"reason_key": "platform_reason.tray_top_level_rows_are_each_drivers"
 		},
 		{
+			"type": "command",
+			"id": "keyboard_map",
+			"i18n": "menu.keyboard_map.title",
+			"boot_deferred": true
+		},
+		{
 			"type": "group",
 			"id": "tap_holds",
 			"i18n": "menu.tapholds.title",

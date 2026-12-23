@@ -31,6 +31,7 @@ const WINDOWS = Object.freeze([
 	...require('./app-windows-fixtures/pickers.cjs'),
 	...require('./app-windows-fixtures/onboarding.cjs'),
 	...require('./app-windows-fixtures/editors.cjs'),
+	...require('./app-windows-fixtures/keyboard.cjs'),
 	...require('./app-windows-fixtures/metrics.cjs')
 ]);
 

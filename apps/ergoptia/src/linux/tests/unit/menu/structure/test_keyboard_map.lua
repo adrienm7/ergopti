@@ -1,0 +1,81 @@
+--- tests/unit/menu/structure/test_keyboard_map.lua
+
+--- ==============================================================================
+--- MODULE: My Keyboard (Linux)
+--- DESCRIPTION:
+--- keyboard/ui/keyboard_map.lua gives the page what this daemon's engines hold:
+--- each owner is asked through the getter its own menu uses, a pause and each
+--- feature's switch turn its rows off, and the characters come from the
+--- emulation, else from the session's keymap.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+
+require("tests.lua.keyboard.keyboard_map_contract").register(helpers)
+
+local LABELS = { backspace = "⌫ Backspace", caps_word = "CapsWord", copy = "Copy", none = "∅" }
+
+--- Every owner the window reads, stubbed.
+local function stubs(opts)
+	return {
+		["tap_hold.engine.manager"] = {
+			feature_enabled = function() return true end,
+			key_catalog = function() return { { id = "left_alt" }, { id = "caps_lock" } } end,
+			keys = function() return { left_alt = { tap_action = "backspace", hold_layer = "nav" } } end,
+			hold_options = function() return { { id = "nav", kind = "layer" }, { id = "ctrl", kind = "modifier" } } end,
+			nav_layer = function() return { KeyA = "copy" } end,
+		},
+		["gestures.engine.manager"] = {
+			get_action_label = function(action) return LABELS[action] end,
+			is_enabled = function() return true end,
+			get_all_actions = function() return { swipe_3_up = "copy", swipe_3_down = "none" } end,
+			slot_label = function(slot) return "gesture " .. slot end,
+		},
+		["shortcuts.engine.key_combinations"] = {
+			is_enabled = function() return opts.pairs_on ~= false end,
+			get_action = function(pair) return pair == "left_alt_then_caps_lock" and "caps_word" or "none" end,
+			get_hold = function(pair) return pair == "left_alt_then_caps_lock" and "nav" or "none" end,
+			-- Symmetric: the pair in the other order owns the chord.
+			chord_pair = function() return "caps_lock_then_left_alt" end,
+			get_chord = function() return "copy" end,
+		},
+		["shortcuts.engine.keyboard_shortcuts"] = {
+			get_assignments = function() return { primary_g = "copy" } end,
+			physical_slot_descriptor = function() return nil end,
+			physical_code = function(evdev) return ({ [16] = "KeyQ", [26] = "BracketLeft", [41] = "Backquote" })[evdev] end,
+		},
+		["shortcuts.engine.script_chords"] = {
+			slots = function() return { { id = "script_altgr_enter" } } end,
+			get_action = function() return "backspace" end,
+			-- Resuming runs during the pause.
+			slot_runs = function() return true end,
+		},
+		["shortcuts.engine.tap_keys"] = {
+			keys = function() return { { id = "number_row_left", linux = 41 } } end,
+			get_action = function() return "copy" end,
+		},
+		["shortcuts.engine.manager"] = { is_enabled = function() return true end },
+		["layouts.engine.registry.emulation"] = {
+			levels = function() return opts.levels end,
+			status = function() return { id = "ergopti" } end,
+		},
+		["layouts.adapters.keyboard_layout"] = {
+			base_symbol = function(evdev)
+				return ({ [16] = { text = "a", dead = false }, [26] = { text = "^", dead = true } })[evdev]
+			end,
+			layout_name = function() return "French" end,
+		},
+	}
+end
+
+--- The window's snapshot.
+local function snapshot(opts)
+	local Map = helpers.load_module("keyboard.ui.keyboard_map")
+	return Map.snapshot({ is_paused = function() return opts.paused == true end })
+end
+
+require("tests.lua.keyboard.keyboard_map_contract").register_window(helpers, {
+	os = "linux", stubs = stubs, snapshot = snapshot, primary = "ctrl", tap_holds = 2,
+	system = { code = "KeyQ", text = "a" },
+	check_system = function(found) helpers.assert_eq(found.levels.base.BracketLeft.dead, "^") end,
+})

@@ -40,6 +40,7 @@ local PAGES = {
 	hotstrings_config_window = { module = "hotstrings.ui.hotstrings_config_window", open = "open" },
 	layout_manager           = { module = "layouts.ui.layout_manager", open = "open" },
 	typing_trainer           = { module = "layouts.ui.ergotype", open = "open" },
+	keyboard_map             = { module = "keyboard.ui.keyboard_map", open = "open" },
 	-- Ergopti Studio opened on the source's navigation layer (open_layer_editor).
 	studio_nav               = { module = "layouts.ui.layout_manager", window = "editor_window", close = "close_editor" },
 	model_browser            = { module = "ai.ui.model_browser" },
@@ -142,6 +143,15 @@ local function open_page(page, spec, mod)
 		return false
 	end
 	return result ~= false
+end
+
+--- Opens a page, or brings the open one to the front: what a menu row does,
+--- which never closes a window.
+--- @param page string A PAGES id whose module opens and presents itself.
+--- @return boolean opened
+function M.show(page)
+	local spec = PAGES[page] or error("window_toggle.show: unknown page '" .. tostring(page) .. "'", 2)
+	return open_page(page, spec, require(spec.module))
 end
 
 --- Toggles one page: closed opens it, hidden or covered presents it,

@@ -57,6 +57,7 @@ test('an action replaces the characters and says its whole name', () => {
 	const view = viewWith(ACTION);
 	assert.ok(renderMagnifier(view, keyOf(view), () => null).includes('Sélectionner jusqu'));
 	assert.equal(keyOf(viewWith({ words: 'Dupli\u00ADquer' })).name, 'Dupliquer');
+	assert.equal(keyOf(viewWith(ACTION)).legends[0].slot, 'single', 'the whole key is its place');
 });
 
 test('the sign, the lines and the corner are drawn apart, inside the key, unsqueezed', () => {
@@ -75,6 +76,20 @@ test('the sign, the lines and the corner are drawn apart, inside the key, unsque
 	const [sign, first, second] = texts;
 	assert.ok(sign.y + sign.size / 2 <= first.y - first.size / 2 + 1, 'the sign clears the words');
 	assert.ok(second.y - first.y >= first.size, 'the lines do not touch');
+});
+
+test('what a key does while held is a band under its one line of words', () => {
+	const view = viewWith({ ...ACTION, held: 'Navigation' });
+	const markup = renderSvg(view).split('data-key-id="KeyQ"')[1].split('</g></g>')[0];
+	const [, y, height] = /keyviz-action-band"[^>]* y="([\d.]+)"[^>]* height="([\d.]+)"/.exec(markup);
+	const texts = drawn(view);
+	assert.deepEqual(
+		texts.map(({ part }) => part),
+		['sign', 'words', 'corner', 'held']
+	);
+	const [, words, , held] = texts;
+	assert.ok(words.y + words.size / 2 <= Number(y) + 1, 'the band clears the words');
+	assert.ok(held.y > Number(y) && held.y < Number(y) + Number(height), 'its words are inside');
 });
 
 test('on a key more than a unit high, the legend stays in the middle', () => {
