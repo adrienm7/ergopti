@@ -70,6 +70,7 @@
 		{
 			"id": "js-0025",
 			"ordinal": 37,
+			"always": true,
 			"name": "AHK suite manifest rejects early completion before the slow tail",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-suite-manifest.cjs"],
