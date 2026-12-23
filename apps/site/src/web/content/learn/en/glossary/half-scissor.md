@@ -7,7 +7,7 @@ term: 'Half scissor'
 aliases: ['HSB', 'half scissor bigram', 'half-scissor bigram']
 category: metrics
 demo: scissor-visualiser
-summary: 'A half scissor is a same-hand bigram like a scissor but with the two keys only one row apart, such as the longer finger pressing the home row while the shorter one reaches the top row.'
+summary: 'A half scissor is a same-hand bigram like a scissor but with the two keys only one row apart. For example, the longer finger presses the home row while the shorter one reaches the top row.'
 description: 'What a half scissor is, how it differs from a full scissor, and how Ergopti counts it.'
 related_terms: [scissor, row-jump, pinky-ring-bigram, lateral-stretch-bigram]
 sources:

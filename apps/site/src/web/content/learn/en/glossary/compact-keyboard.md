@@ -6,7 +6,7 @@ title: Compact keyboard
 term: Compact keyboard
 aliases: [small keyboard, tenkeyless, TKL, reduced keyboard]
 category: hardware
-summary: A compact keyboard has fewer keys than a full-size board, dropping parts such as the number pad or the function row and reaching the missing keys through layers or other shortcuts.
+summary: A compact keyboard has fewer keys than a full-size board. It drops parts such as the number pad or the function row. You reach the missing keys through layers or other shortcuts.
 description: What a compact keyboard is, from tenkeyless boards to very small ergonomic ones, and how layers make up for the missing keys.
 related_terms:
   [layer, thumb-cluster, split-keyboard, ortholinear-keyboard, navigation-layer, number-layer]

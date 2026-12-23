@@ -135,10 +135,10 @@
 	const ACCURACIES = { full: 1, fast: 0.99 };
 	// Workers at most, and the threads left to the page.
 	const MAX_WORKERS = 8;
-	// Size of one key unit of a drawn board, in pixels, at most: 47 px draws
+	// Size of one key unit of a drawn board, in pixels, at most: 51 px draws
 	// the 44 px target of WCAG 2.5.5 wherever the board has the room (keyviz
 	// shrinks it with the page down to style.css's --keyviz-key-min).
-	const KEY_UNIT_MAX = 47;
+	const KEY_UNIT_MAX = 51;
 	// The classes of a board's marks (style.css).
 	const CHANGED_CLASS = 'lo-changed';
 	// The library layouts most alike to the optimized one the result lists.
@@ -289,7 +289,7 @@
 	</div>
 	<section id="lo-panel-pins" class="lo-tab-panel" role="tabpanel" aria-labelledby="lo-tab-pins">
 		<p class="lo-muted" data-i18n="layout_optimizer.pins.help"></p>
-		<div class="lo-board-box"><div id="lo-pin-board" class="lo-board"></div></div>
+		<div class="lo-board-box"><div id="lo-pin-board" class="lo-board lo-pin-board"></div></div>
 	</section>
 	<section id="lo-panel-shortcuts" class="lo-tab-panel" role="tabpanel" aria-labelledby="lo-tab-shortcuts" hidden>
 		<p class="lo-muted" data-i18n="layout_optimizer.qwerty.help"></p>

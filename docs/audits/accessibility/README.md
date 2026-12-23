@@ -674,13 +674,14 @@ that hides its overflow (up to the first one that scrolls);
 quarter of the shorter one's height, each cut to what its scrolling
 ancestors show (rotated text, the corner banner, is left out: its client
 rects are its upright bounding box); `justified-text`, a block laid out
-justified; `line-length`, a paragraph, list item or quote of 120 characters
+justified that is not running text in a column of 28 rem or more, or any once
+the reader aligns text to the start; `line-length`, a paragraph, list item or quote of 120 characters
 or more with a line of more than 80 characters (counted per laid-out line).
 Elements are counted per page, mode and check in
 `site-reading-baseline.json`, ratcheted like the axe rows;
 `test-site-accessibility-ratchet.cjs` checks the modes' values and the
-baseline's rows without a browser, and refuses `text-align: justify` in the
-sources.
+baseline's rows without a browser, and keeps `text-align: justify` in its two
+sheets (paragraphs on a wide screen, chosen by the maintainer on 2026-12-23).
 
 | Mode and check          | Before | After |
 | ----------------------- | -----: | ----: |

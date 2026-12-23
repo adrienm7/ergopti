@@ -144,14 +144,16 @@ global DRIVER_MUTEX_NAME := "Local\ErgoptiaDriver"
 ; instance, so two never deadlock): a stale ErgoptiPlus.exe of a release up to
 ; 1.1.x yields to this driver instead of hooking the keyboard beside it.
 global DRIVER_MUTEX_NAMES := [DRIVER_MUTEX_NAME, LEGACY_DRIVER_MUTEX_NAME]
-; A reload successor only waits for the instance that started it, which closes by
-; itself and reports a refused reload: asking it to quit would end both. A
-; rollback recovery copy never replaces a driver that runs.
+; A rollback recovery copy never replaces a driver that runs: it waits this long.
 global DRIVER_MUTEX_WAIT_MS := 3000
-; Any other launch waits for the running copy's controlled exit, as on macOS and Linux.
+; Any other launch waits for the running copy's controlled exit, as on macOS and
+; Linux. A reload successor only waits: asking the instance that started it to quit
+; would end both. It gets here once that instance accepted its exit and closed its
+; window, so nobody else serves the keys any more, and leaving would leave no driver.
 global DRIVER_TAKEOVER_WAIT_MS := RegistryEarlyGet("ui", "user_quit_deadline_ms")
 	+ RegistryEarlyGet("ui", "quit_handshake_margin_ms")
 global _DriverOnlyWaits := _ReloadInheritedLaunchTick != "" || _UpdaterRecoveryDescriptor is Map
+global _DriverAfterReload := _ReloadInheritedLaunchTick != ""
 global _SecondLaunchReason := ""
 global _DriverMutexHandle := 0
 global _DriverMutexWait := 0xFFFFFFFF
@@ -172,12 +174,21 @@ if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
 		else {
 			; Take ownership, waiting (bounded) for any previous owner to release it.
 			_DriverMutexWait := DllCall("WaitForSingleObject", "Ptr", _DriverMutexHandle,
-				"UInt", _DriverOnlyWaits ? DRIVER_MUTEX_WAIT_MS : 0, "UInt")
+				"UInt", _DriverOnlyWaits && !_DriverAfterReload ? DRIVER_MUTEX_WAIT_MS : 0, "UInt")
 			if (_DriverMutexWait == SECOND_LAUNCH_STILL_OWNED && !_DriverOnlyWaits) {
 				; AutoHotkey armed the static hotkeys at load. Without this, this copy
 				; would swallow their keys for the whole wait, beside the live owner.
 				Suspend(true)
 				_SecondLaunchResult := SecondLaunch_TakeOver(
+					SecondLaunch_Ports(_DriverMutexHandle), DRIVER_TAKEOVER_WAIT_MS)
+				_DriverMutexWait := _SecondLaunchResult["wait"]
+				_SecondLaunchReason := _SecondLaunchResult["reason"]
+				if (_SecondLaunchReason == "")
+					Suspend(false)
+			} else if (_DriverMutexWait == SECOND_LAUNCH_STILL_OWNED && _DriverAfterReload) {
+				; The same release: the previous instance no longer answers its keys.
+				Suspend(true)
+				_SecondLaunchResult := SecondLaunch_AwaitExit(
 					SecondLaunch_Ports(_DriverMutexHandle), DRIVER_TAKEOVER_WAIT_MS)
 				_DriverMutexWait := _SecondLaunchResult["wait"]
 				_SecondLaunchReason := _SecondLaunchResult["reason"]
@@ -215,19 +226,21 @@ if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
 			try {
 				_MutexOutcome := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
 					? SecondLaunch_YieldLine(_DriverMutexName == LEGACY_DRIVER_MUTEX_NAME,
-						_DriverOnlyWaits ? DRIVER_MUTEX_WAIT_MS : DRIVER_TAKEOVER_WAIT_MS)
+						_DriverOnlyWaits && !_DriverAfterReload ? DRIVER_MUTEX_WAIT_MS : DRIVER_TAKEOVER_WAIT_MS)
 					: SecondLaunch_LockFailureLine(_DriverMutexWait, _DriverMutexError)
 				_MutexSeverity := (_DriverMutexDecision = DRIVER_MUTEX_YIELD)
 					? "WARNING" : "ERROR"
 				LoggerAppendBootstrapLine(_MutexSeverity, "ErgoptiPlus", _MutexOutcome)
 			}
-			; Never a silent end. A reload, an update and its recovery are watched by
-			; the instance or the swap worker that started them, which reports their
-			; end: a dialog here would only hold it.
-			if (!_DriverOnlyWaits && _UpdaterInheritedBootReadyName == "") {
+			; Never a silent end. An update and its recovery are watched by the swap
+			; worker that started them, which reports their end: a dialog here would only
+			; hold it. The instance a reload came from watches nothing any more.
+			if ((!_DriverOnlyWaits || _DriverAfterReload) && _UpdaterInheritedBootReadyName == "") {
 				Suspend(true)
-				SecondLaunch_ShowRefusal(_DriverMutexDecision = DRIVER_MUTEX_YIELD
-					? _SecondLaunchReason : SecondLaunchText.REASON_LOCK_FAILED)
+				; After a reload no driver is left: another try is one click away.
+				if SecondLaunch_ShowRefusal(_DriverMutexDecision = DRIVER_MUTEX_YIELD
+						? _SecondLaunchReason : SecondLaunchText.REASON_LOCK_FAILED, _DriverAfterReload)
+					SecondLaunch_Relaunch()
 			}
 			ExitApp(_DriverMutexDecision = DRIVER_MUTEX_YIELD ? 0 : 1)
 		}
@@ -1350,6 +1363,7 @@ TapKeysReadConfig(_IniCache)
 KeyCombinationsReadConfig(_IniCache)
 TapHoldLoneTapReadConfig(_IniCache)
 TapHoldOneShotTimeoutReadConfig(_IniCache)
+#Include core/lifecycle/engine/shutdown/key_release.ahk
 #Include core/lifecycle/engine/shutdown/quit_admission.ahk
 #Include core/lifecycle/engine/lifecycle.ahk
 ; Cleanup must own windows before the configured menu admits diagnostic clicks.

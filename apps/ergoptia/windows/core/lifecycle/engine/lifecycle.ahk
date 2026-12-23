@@ -1593,6 +1593,17 @@ Ergopti_OnShutdown(reason, code) {
 			return _LifecycleRefuseShutdown("the recovery handoff failed before terminal teardown")
 		}
 		ShutdownTerminal := true
+		; First, before anything that takes time: a key struck during the teardown
+		; would wait for this thread, and the teardown for that key. A key the
+		; emulation holds for a game gets its up before its release hotkey is gone.
+		if IsSet(GameKeys_ReleaseAll) {
+			try GameKeys_ReleaseAll()
+			catch as Err
+				try LoggerError("Lifecycle", "The keys held for a game could not be released: {1}.", Err.Message)
+		}
+		try ExitKeyRelease()
+		catch as Err
+			try LoggerError("Lifecycle", "The keys could not be released before the teardown: {1}.", Err.Message)
 		try LoggerInfo("Lifecycle", "Exit accepted: reason={1} code={2}; no gate refused it.", reason, code)
 		try UninstallCommit(reason)
 		catch as Err
@@ -1666,6 +1677,9 @@ Ergopti_OnShutdown(reason, code) {
 		} catch as Err {
 			try LoggerError("Lifecycle", "Keyboard hook guard teardown failed: {1}.", Err.Message)
 		}
+		; This stop joins the native hook's thread, which a key asked about at the very
+		; moment of the release would still hold.
+		try KeyboardHookGuard_AnswerNow()
 		try LLM_NavEventOwner_Stop(false, true)
 		try TooltipReleaseRenderResources()
 		try MenuPopulation_Shutdown()

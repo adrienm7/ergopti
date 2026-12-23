@@ -445,6 +445,14 @@ KeyboardHookGuard_ServeHook(NowMs := unset, PeekFn := 0) {
 	return true
 }
 
+/**
+ * Answers the keyboard hook now, whatever the serve interval and with no guard
+ * running: for the exit, which stops the guard and must not leave a key waiting.
+ */
+KeyboardHookGuard_AnswerNow() {
+	_KeyboardHookGuardPeekSent()
+}
+
 ; Delivers the messages other threads sent to this one, and only those.
 _KeyboardHookGuardPeekSent() {
 	; PM_NOREMOVE (0) with PM_QS_SENDMESSAGE (QS_SENDMESSAGE 0x40, shifted 16).

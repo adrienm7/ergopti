@@ -1,0 +1,424 @@
+// tools/test/browser/site-new-pages.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: New Site Pages Checks
+ * DESCRIPTION:
+ * What the browser jobs ask of the new pages (the (site) route group), shared
+ * by the structure job and the accessibility job: the header and its phone
+ * menu, the home page's tools, the drawn keyboard, the theme choice, the
+ * search, the reading conditions and that nothing moves by itself.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const products = require('../../lib/products.cjs');
+const { isNewPage } = require('../lib/site-frames.cjs');
+const smoke = require('./site-artifact-smoke.playwright.cjs');
+
+const ROUTE = Object.freeze(
+	Object.fromEntries(['layout', 'app', 'lab'].map((id) => [id, `/${products.name(id, 'route')}`]))
+);
+// The new pages' header, by the names of the site's navigation.js, and
+// the sections of the two product pages, in order. Their words come from the catalogue.
+const NEW_HEADER = Object.freeze([
+	['layout', ROUTE.layout],
+	['app', ROUTE.app],
+	['lab', ROUTE.lab],
+	['learn', '/learn'],
+	['compare', '/compare'],
+	['search', '/search']
+]);
+const HOME_CARDS = Object.freeze([
+	['layout', ROUTE.layout],
+	['app', ROUTE.app],
+	['lab', ROUTE.lab],
+	['trainer', `${ROUTE.lab}/${products.name('trainer', 'route')}`]
+]);
+const APP_SECTIONS = Object.freeze([
+	'expansion',
+	'taphold',
+	'features',
+	'privacy',
+	'download',
+	'community'
+]);
+/** The pages about the app, which each of them lists. */
+const APP_PAGES = Object.freeze(['', '/text-expansion', '/ai', '/settings', '/help']);
+// The new pages this check visits: the home page and those of the header.
+const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)].filter(isNewPage);
+// New pages checked for motion, and how long each is watched.
+const STILL_ROUTES = Object.freeze(['/', ROUTE.layout, ROUTE.app, '/learn']);
+/** The scripts of every new page: the kept look before the first paint, then the settings. */
+const FRAME_SCRIPTS = Object.freeze(['inline', 'site.js']);
+/** The visit counter's, which the development site does not have. */
+const COUNTER_SCRIPTS = Object.freeze(['statistics.js']);
+/** The pages of the header that have a script of their own. */
+const PAGE_SCRIPTS = Object.freeze({
+	'/': ['find.js'],
+	'/search': ['search.js'],
+	[ROUTE.layout]: ['board.js'],
+	[ROUTE.app]: ['taphold.js', 'downloads.js']
+});
+const STILL_MS = 1500;
+
+/** The header menu a route must have: the new pages' or the former frame's. */
+function menuOf(route) {
+	return isNewPage(route) ? '#site-menu' : '#menu-pages';
+}
+
+/** Visit a route and wait for the header of its frame. */
+async function visit(page, origin, basePath, route) {
+	const response = await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
+	assert.ok(response?.ok(), 'Route refused: ' + route);
+	await page.locator(menuOf(route)).waitFor({ state: 'attached' });
+}
+
+/**
+ * The layout model a site keyboard draws, read here from the same .keylayout
+ * by the same package, so the drawing is checked against the file itself.
+ * The site serves the registry as it is (manifest/paths.json public map), so
+ * the registry folder is the file the site serves, built or not.
+ * @param {string} file - A path under the layout registry.
+ * @returns {Promise<object>}
+ */
+async function siteLayoutModel(file) {
+	const { parseKeylayout } = await import('@ergopti/keyviz');
+	const text = fs.readFileSync(repoPaths.abs('layouts.registry', file), 'utf8');
+	return parseKeylayout(text, { convention: 'iso' });
+}
+
+/** The new pages' words: the site's own catalogue, read as the pages read it. */
+async function siteWords() {
+	const lib = (file) => pathToFileURL(path.join(repoPaths.abs('site.lib'), file)).href;
+	const { createTranslator, productNames } = await import(lib('i18n/core.js'));
+	const catalogue = JSON.parse(
+		fs.readFileSync(path.join(repoPaths.abs('site.lib'), 'i18n/locales/en.json'), 'utf8')
+	);
+	return createTranslator('en-GB', catalogue, productNames(products.manifest)).t;
+}
+
+/** The new header: every section in order, by name, the current one marked. */
+async function expectNewHeader(page, origin, basePath, t, current) {
+	const entries = await page.locator('#site-menu > ul:first-of-type a').evaluateAll((links) =>
+		links.map((link) => ({
+			name: link.textContent.trim(),
+			href: link.href,
+			current: link.getAttribute('aria-current') === 'page'
+		}))
+	);
+	assert.deepEqual(
+		entries,
+		NEW_HEADER.map(([id, route]) => ({
+			name: t(`nav.${id}`),
+			href: origin + basePath + route,
+			current: route === current
+		})),
+		'New header: every section, the current one marked'
+	);
+	for (const place of ['#site-menu', '.foot'])
+		assert.deepEqual(
+			await page
+				.locator(`${place} .community-links a`)
+				.evaluateAll((links) => links.map((link) => [link.textContent.trim(), link.href])),
+			[
+				[t('community.github.name'), 'https://github.com/adrienm7/ergopti'],
+				[t('community.discord.name'), 'https://discord.gg/ptxRzBqcQP']
+			],
+			`GitHub and Discord by name in ${place}`
+		);
+}
+
+/** A new page is a document: no script but the frame's and the page's own, no layout that scrolls sideways. */
+async function expectNewPage(page, origin, basePath, t, route, scripts = []) {
+	await visit(page, origin, basePath, route);
+	await expectNewHeader(page, origin, basePath, t, route);
+	const robots = await page.locator('meta[name=robots]').getAttribute('content');
+	assert.equal(robots.includes('noindex'), basePath !== '', 'Only the site itself is indexed');
+	assert.equal(await page.locator('.copy').count(), basePath === '' ? 0 : 1, 'A copy says so');
+	const shape = await page.evaluate(() => ({
+		headings: document.querySelectorAll('h1').length,
+		main: document.querySelectorAll('main#content').length,
+		scripts: [...document.scripts]
+			.filter((script) => script.type !== 'application/ld+json')
+			.map((script) => (script.src ? new URL(script.src).pathname.split('/').at(-1) : 'inline')),
+		sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth
+	}));
+	assert.deepEqual(
+		shape,
+		{
+			headings: 1,
+			main: 1,
+			scripts: [...(basePath === '' ? COUNTER_SCRIPTS : []), ...FRAME_SCRIPTS, ...scripts],
+			sideways: false
+		},
+		'New page ' + route
+	);
+}
+
+/** Bounding boxes of the home page cards, after checking their names and targets. */
+async function homeCards(page, origin, basePath, t) {
+	const rows = await page.locator('.tools > li').evaluateAll((cards) =>
+		cards.map((card) => ({
+			name: card.querySelector('h3').textContent.trim(),
+			href: card.querySelector('a').href,
+			box: card.getBoundingClientRect().toJSON()
+		}))
+	);
+	assert.deepEqual(
+		rows.map(({ name, href }) => ({ name, href })),
+		HOME_CARDS.map(([id, route]) => ({
+			name: t(`products.${id}`),
+			href: origin + basePath + route
+		})),
+		'Home presents the four tools in order'
+	);
+	return rows.map((row) => row.box);
+}
+
+/** The letters a drawn board shows, by key id order, against the layout's own file. */
+async function expectDrawnLayout(page) {
+	const { visibleText } = await import('@ergopti/keyviz');
+	const model = await siteLayoutModel('ergopti/ergopti.keylayout');
+	const drawn = await page
+		.locator('.board .keyviz-key:not(.keyviz-function) .keyviz-legend')
+		.allTextContents();
+	const expected = Object.values(model.keys)
+		.map((cells) => cells.base)
+		.filter((cell) => cell?.kind === 'text' && cell.text.trim())
+		.map((cell) => visibleText(cell.text));
+	assert.ok(expected.length >= 40, 'The layout file has its characters');
+	for (const text of expected)
+		assert.ok(drawn.includes(text), `The board shows « ${text} » of the layout's file`);
+}
+
+/** Home: the title, the board drawn from the layout's file and the four tools. */
+async function exerciseHome(page, origin, basePath) {
+	const t = await siteWords();
+	await expectNewPage(page, origin, basePath, t, '/', PAGE_SCRIPTS['/']);
+	assert.equal(await page.locator('h1').textContent(), t('home.hero.title'));
+	await expectDrawnLayout(page);
+	const boxes = await homeCards(page, origin, basePath, t);
+	assert.ok(
+		boxes[0].y === boxes[1].y && boxes[2].y === boxes[3].y && boxes[2].y > boxes[0].y,
+		'Desktop shows the four tools two by two'
+	);
+}
+
+/** The other new pages of the header, and the two product pages' own content. */
+async function exerciseNewPages(page, origin, basePath) {
+	const t = await siteWords();
+	for (const route of NEW_PAGES)
+		await expectNewPage(page, origin, basePath, t, route, PAGE_SCRIPTS[route]);
+	await visit(page, origin, basePath, ROUTE.layout);
+	assert.equal(await page.locator('h1').textContent(), t('products.layout'));
+	await expectDrawnLayout(page);
+	await visit(page, origin, basePath, ROUTE.app);
+	const ids = await page
+		.locator('main section[id]')
+		.evaluateAll((sections) => sections.map((section) => section.id));
+	assert.deepEqual(ids, [...APP_SECTIONS], 'The app page shows its sections in order');
+	const local = await page
+		.locator('main nav a')
+		.evaluateAll((links) => links.map((link) => link.href));
+	assert.deepEqual(
+		local,
+		APP_PAGES.map((page) => origin + basePath + ROUTE.app + page),
+		'The app page leads to the other pages about the app'
+	);
+	// The theme choice needs no script: the page repaints from its radio alone.
+	const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+	await page.locator('.themes label', { hasText: t('site.footer.theme_light') }).click();
+	const light = await ground();
+	await page.locator('.themes label', { hasText: t('site.footer.theme_dark') }).click();
+	assert.notEqual(await ground(), light, 'The dark choice repaints the page');
+	// The search answers from its index and keeps the query in the address.
+	await visit(page, origin, basePath, '/search');
+	await page.locator('#query').fill('kanata');
+	await page.locator('search ol a').first().waitFor({ state: 'visible' });
+	assert.match(await page.locator('search [role=status]').textContent(), /\d/);
+	assert.equal(new URL(page.url()).searchParams.get('q'), 'kanata');
+	const found = await page
+		.locator('search ol a')
+		.first()
+		.evaluate((link) => link.href);
+	assert.ok(found.startsWith(origin + basePath + '/'), 'A result stays in this site: ' + found);
+	const answer = await page.request.get(found);
+	assert.ok(answer.ok(), 'The first result opens: ' + found);
+}
+
+/** The playground loads its live part on demand, types through the drawn layout and lets the focus go. */
+async function exercisePlayground(page, origin, basePath) {
+	const t = await siteWords();
+	await expectNewPage(page, origin, basePath, t, '/playground', ['playground.js']);
+	await page.getByRole('button', { name: t('playground.start') }).click();
+	const plus = `${products.name('layout', 'slug')}_plus`;
+	const field = page.getByLabel(t('playground.live.field'));
+	await field.waitFor({ state: 'visible' });
+	await page.locator('.board .layer.is-shown').waitFor({ state: 'attached' });
+	const model = await siteLayoutModel(`${plus}/${plus}.keylayout`);
+	await field.focus();
+	await page.keyboard.press('KeyD');
+	assert.equal(await field.inputValue(), model.keys.KeyD.base.text, 'A key types the layout drawn');
+	await page.keyboard.press('Tab');
+	assert.equal(
+		await field.evaluate((node) => node === document.activeElement),
+		false,
+		'Tab leaves the field'
+	);
+}
+
+/** Phone: the tools stacked, the menu a popover that opens, closes and leads to a page. */
+async function exercisePhone(page, origin, basePath, viewport) {
+	const words = await siteWords();
+	await visit(page, origin, basePath, '/');
+	const boxes = await homeCards(page, origin, basePath, words);
+	assert.ok(
+		boxes.every(
+			(box, index) =>
+				Math.abs(box.x - boxes[0].x) < 1 &&
+				box.x >= 0 &&
+				box.x + box.width <= viewport.width &&
+				(index === 0 || box.y > boxes[index - 1].y)
+		),
+		'Phone stacks the product cards inside the viewport'
+	);
+	for (const route of NEW_PAGES)
+		await expectNewPage(page, origin, basePath, words, route, PAGE_SCRIPTS[route]);
+	await visit(page, origin, basePath, '/');
+	const lab = page.locator('#site-menu a[href$="lab"]');
+	assert.equal(await lab.isVisible(), false, 'The new phone menu starts closed');
+	await page.locator('.menu-button').click();
+	await lab.waitFor({ state: 'visible' });
+	await page.keyboard.press('Escape');
+	await lab.waitFor({ state: 'hidden' });
+	await page.locator('.menu-button').click();
+	await Promise.all([page.waitForURL(origin + basePath + ROUTE.lab), lab.click()]);
+	// A new page opens the former frame as a document: it settles before it is left.
+	await page.waitForLoadState('networkidle');
+	await expectWholeKeyboard(page, origin, basePath);
+	await expectSketches(page, origin, basePath);
+}
+
+/** A drawn keyboard is whole on a phone; one to tap keeps finger-wide keys and scrolls. */
+async function expectWholeKeyboard(page, origin, basePath) {
+	// The faces: a dead key's hatch is longer than its key and clipped by it.
+	const faces = () =>
+		page.locator('.board .keyviz-key .keyviz-cap').evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const { left, right, width } = node.getBoundingClientRect();
+				return { left, right, width };
+			})
+		);
+	for (const route of ['/', ROUTE.layout]) {
+		await visit(page, origin, basePath, route);
+		const drawn = await faces();
+		const { width } = page.viewportSize();
+		assert.ok(drawn.length > 0, `${route} draws a keyboard`);
+		assert.deepEqual(
+			drawn.filter((key) => key.left < 0 || key.right > width),
+			[],
+			`${route} shows every key within the screen`
+		);
+	}
+	await visit(page, origin, basePath, '/playground');
+	const reach = await page.locator('.board .scroll').evaluate((box) => {
+		box.scrollLeft = box.scrollWidth;
+		return box.getBoundingClientRect().right;
+	});
+	const tapped = await faces();
+	const left = Math.max(...tapped.map((key) => key.right)) - reach;
+	const narrowest = Math.min(...tapped.map((key) => key.width));
+	assert.ok(left <= 1, `The keyboard's box scrolls to its last key: ${left} px left`);
+	assert.ok(narrowest >= 44, `A key is a finger wide: ${narrowest} px`);
+}
+
+/** Every bar of the home page's small drawings has a surface. */
+async function expectSketches(page, origin, basePath) {
+	await visit(page, origin, basePath, '/');
+	const bars = await page
+		.locator('.sketch [style*="--share"]')
+		.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
+	assert.ok(bars.length > 0 && Math.min(...bars) > 1, `The bars are drawn: ${bars.join(', ')} px`);
+}
+
+/**
+ * The new pages' frame on a narrow screen, by the keyboard alone: the skip link
+ * comes first and leads to the content, the menu opens from its button, takes
+ * the focus next and gives it back when Escape closes it.
+ * @param {() => Promise<void>} onOpen Runs while the menu is open.
+ */
+async function exerciseFrame(page, origin, basePath, onOpen) {
+	await page.goto(origin + basePath + '/', { waitUntil: 'networkidle' });
+	const focused = () =>
+		page.evaluate(() => ({
+			id: document.activeElement.id,
+			classes: document.activeElement.className
+		}));
+	await page.keyboard.press('Tab');
+	assert.match((await focused()).classes, /\bskip\b/, 'The skip link is the first keyboard stop');
+	await page.keyboard.press('Enter');
+	assert.equal((await focused()).id, 'content', 'The skip link leads to the content');
+	const firstLink = page.locator('#site-menu a').first();
+	assert.equal(await firstLink.isVisible(), false, 'A closed menu hides its links');
+	await page.focus('.menu-button');
+	await page.keyboard.press('Enter');
+	await firstLink.waitFor({ state: 'visible' });
+	await onOpen();
+	await page.keyboard.press('Tab');
+	assert.equal(
+		await firstLink.evaluate((link) => link === document.activeElement),
+		true,
+		'The open menu is the next keyboard stop'
+	);
+	await page.keyboard.press('Escape');
+	await firstLink.waitFor({ state: 'hidden' });
+	assert.match((await focused()).classes, /\bmenu-button\b/, 'Closing gives the focus back');
+}
+
+/**
+ * The new pages move nothing by themselves (WCAG 2.2.2), motion allowed: no
+ * animation runs once a page has loaded, no media plays, and the page looks
+ * the same after a while. A demo that moved would need a pause button.
+ */
+async function exerciseStillness(context, origin, basePath, inflight, quietMs) {
+	const page = await context.newPage();
+	try {
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		for (const route of STILL_ROUTES) {
+			await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
+			await smoke.settleNetwork(inflight, { quietMs });
+			const moving = await page.evaluate(() => [
+				...document.getAnimations().map((animation) => 'animation ' + animation.playState),
+				...Array.from(document.querySelectorAll('video, audio'))
+					.filter((media) => media.autoplay || !media.paused)
+					.map((media) => media.tagName + ' plays by itself')
+			]);
+			assert.deepEqual(moving, [], 'Nothing moves by itself on ' + route);
+			const shown = await page.screenshot();
+			await page.waitForTimeout(STILL_MS);
+			assert.ok(shown.equals(await page.screenshot()), route + ' looks the same after a while');
+		}
+	} finally {
+		await page.close();
+	}
+}
+
+module.exports = {
+	HOME_CARDS,
+	exerciseFrame,
+	exerciseHome,
+	exerciseNewPages,
+	exercisePlayground,
+	exercisePhone,
+	exerciseStillness,
+	menuOf,
+	siteLayoutModel,
+	visit
+};

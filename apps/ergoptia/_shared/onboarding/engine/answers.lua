@@ -30,6 +30,7 @@
 local M = {}
 
 local Json = require("core.text.engine.json")
+local TableUtil = require("core.text.engine.table_util")
 local Utf8 = require("core.lifecycle.engine.compat.utf8")
 
 -- The catalogue format this module reads; the generator emits the same number.
@@ -179,10 +180,9 @@ end
 --- @return boolean
 local function is_member_list(value, allowed)
 	if type(value) ~= "table" then return false end
-	local left, count = {}, 0
+	local left = {}
 	for _, member in ipairs(allowed) do left[member] = true end
-	for _ in pairs(value) do count = count + 1 end
-	if count ~= #value then return false end
+	if TableUtil.count(value) ~= #value then return false end
 	for _, member in ipairs(value) do
 		if not left[member] then return false end
 		left[member] = nil

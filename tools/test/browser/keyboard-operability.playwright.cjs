@@ -36,6 +36,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
+const { TRAINER_ROUTE, focusProblems, visitorKeepsFocus } = require('./focus-on-open.cjs');
 const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
 const { walkProblems } = require('../lib/keyboard-walk.cjs');
 const operability = require('../lib/keyboard-operability.cjs');
@@ -465,8 +466,6 @@ async function withContext(browser, origin, viewport, visit) {
 					headers: { 'Access-Control-Allow-Origin': '*' },
 					body: JSON.stringify(fixture)
 				});
-			const external = smoke.authoredExternalFixture(url);
-			if (external !== null) return route.fulfill({ status: 200, ...external });
 			return route.abort();
 		});
 		await visit(context, inflight);
@@ -495,16 +494,9 @@ async function checkSite(site, basePath, chromium, routes = ROUTES) {
 				for (const route of routes) {
 					const { page, errors } = await openRoute(context, inflight, origin, basePath, route);
 					try {
-						// Nothing takes the focus while the page loads: a frame that
-						// focused its own field pulled the reader down the page
-						// (WCAG 2.4.3, 3.2.1).
-						const moved = await page.evaluate(() =>
-							document.activeElement && document.activeElement !== document.body
-								? document.activeElement.tagName.toLowerCase() +
-									(document.activeElement.id ? '#' + document.activeElement.id : '')
-								: null
-						);
-						const problems = moved ? [`the page moves the focus to ${moved} while it loads`] : [];
+						const problems = await focusProblems(page, route);
+						if (route === TRAINER_ROUTE)
+							problems.push(...(await visitorKeepsFocus(context, origin + basePath)));
 						problems.push(...(await operabilityOf(page)));
 						const walked = await walkPage(page);
 						problems.push(...walked.problems);
@@ -527,6 +519,7 @@ async function checkSite(site, basePath, chromium, routes = ROUTES) {
 					problems.push(...(await exerciseWidgets(page.mainFrame(), page)));
 					results.set(route + ' (phone)', problems);
 					console.log(`  ${route} (phone): ${problems.length} problem(s)`);
+					for (const problem of problems) console.log('    ' + problem);
 				} finally {
 					await page.close();
 				}

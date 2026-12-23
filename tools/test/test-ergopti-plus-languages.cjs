@@ -45,17 +45,10 @@ const OTHER_TRANSLATED = [
 // Components that show no prose of their own, so need no translation.
 const NO_PROSE = {
 	'DriverFrame.svelte': 'a window frame: a file path, sizes and an iframe with its own language',
-	'WindowChrome.svelte': 'a window title bar: a file name and window buttons',
-	'KpiStrip.svelte': 'numbers and labels its parent translates'
+	'WindowChrome.svelte': 'a window title bar: a file name and window buttons'
 };
 // Keys spelled the same in French and English (the French text is right in English).
-const SAME_IN_ENGLISH = new Set([
-	'Configuration',
-	'FAQ',
-	'Hotstrings',
-	'Installation',
-	'Auditable'
-]);
+const SAME_IN_ENGLISH = new Set(['Configuration', 'FAQ', 'Installation', 'Auditable']);
 const I18N_IMPORT = /i18n\.svelte\.js/;
 
 /** The markup of a component without its script, style, head and comments. */
@@ -170,7 +163,10 @@ assert.deepEqual(
 
 // 1/ Every Ergoptia component translates.
 const components = fs.readdirSync(DIR).filter((name) => name.endsWith('.svelte'));
-assert.ok(components.length > 15, 'The Ergoptia components are found');
+assert.ok(
+	components.includes('Platforms.svelte') && components.length > 10,
+	'The Ergoptia components are found'
+);
 const sources = components.map((name) => [name, fs.readFileSync(path.join(DIR, name), 'utf8')]);
 assert.deepEqual(
 	frenchOnlyComponents(sources),
