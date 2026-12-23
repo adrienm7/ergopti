@@ -15,7 +15,9 @@
 --- 2. Same Dot As Tap-Holds: the glyph is the shared manifest's health_dot
 ---    (menu/ui/title_status.lua), as on the AI and Tap-Holds titles; no dot
 ---    while Ergopti is paused, like them.
---- 3. Unchecked Focus: no dot, only its own greyed reason row, while the
+--- 3. Missing Permission: the warning dot while the taps wait for the
+---    Accessibility permission; the submenu's own row says so.
+--- 4. Unchecked Focus: no dot, only its own greyed reason row, while the
 ---    front application has left the focused element unreadable for
 ---    text_automation_notice_after_ms, so hotstrings follow the window mode
 ---    without the password-field check. Hotstrings still expand there, and a
@@ -45,14 +47,20 @@ local unreachable = "unreachable"
 -- says it alone (maintainer, 2026-12-14).
 local NOT_WORKING = { taps_down = true }
 
+-- The taps wait for the Accessibility permission: the user has a step to take.
+local WAITING = { accessibility = true }
+
 --- The conditions the Hotstrings submenu names, in its row order.
 --- @param keymap table|nil The keymap engine (hotstrings/engine/expander).
 --- @param paused boolean Whether Ergopti is paused.
 --- @param now_ns number|nil Monotonic nanoseconds (a test seam).
---- @return table conditions "taps_down" and "focus_unchecked" while they hold.
+--- @return table conditions "accessibility" alone while the taps wait for the
+---   permission, else "taps_down" and "focus_unchecked" while they hold.
 function M.conditions(keymap, paused, now_ns)
 	local conditions = {}
 	if paused == true or type(keymap) ~= "table" then return conditions end
+	-- While the taps wait for the permission no other condition can be read.
+	if not require("keyboard.adapters.event_tap_gate").is_open() then return { "accessibility" } end
 	if type(keymap.taps_down) == "function" then
 		local ok, down = pcall(keymap.taps_down)
 		if not ok then
@@ -79,7 +87,7 @@ end
 --- @param paused boolean Whether Ergopti is paused.
 --- @param now_ns number|nil Monotonic nanoseconds (a test seam).
 --- @return string|nil status "unreachable" while hotstrings cannot expand (a
----   tap down); nil draws no dot, also while they work degraded (focus_unchecked).
+---   tap down), "warming" while they wait for the permission; nil draws no dot, also while they work degraded (focus_unchecked).
 --- @return string|nil signature The conditions joined, so a watch repaints when they change.
 function M.read(keymap, paused, now_ns)
 	local conditions = M.conditions(keymap, paused, now_ns)
@@ -87,6 +95,7 @@ function M.read(keymap, paused, now_ns)
 	local status = nil
 	for _, condition in ipairs(conditions) do
 		if NOT_WORKING[condition] then status = unreachable end
+		if WAITING[condition] then status = "warming" end
 	end
 	return status, table.concat(conditions, ",")
 end

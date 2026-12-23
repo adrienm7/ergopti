@@ -549,6 +549,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	for condition in tostring(signature or ""):gmatch("[^,]+") do holds[condition] = true end
 
 	local providers = {
+		["hotstrings_accessibility"]      = require("menu.ui.builder.accessibility_rows").provider("hotstrings_menu", "hotstrings_accessibility"),
 		-- Greyed under the switch while a typing tap is down: what stopped and what to check
 		["hotstrings_taps_down"]          = function()
 			if not holds.taps_down then return {} end
@@ -787,6 +788,7 @@ function M.generate(ctx, menu_mods, actions)
 			})
 			return row and { row } or {}
 		end,
+		[require("settings.engine.keys").COMMAND.ACCESSIBILITY_MISSING] = require("menu.ui.builder.accessibility_rows").missing_rows,
 		["apps"]            = function() return module_rows("apps") end,
 		["configuration"]   = function()
 			local root, top, section, parent, fields = configuration_source(ManifestMenu, "hs")

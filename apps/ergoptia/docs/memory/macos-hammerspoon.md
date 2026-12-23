@@ -50,15 +50,16 @@ Add a scenario to `SCENARIOS` there for every new launch failure that depends
 on existing user state: `--print-matrix` derives both profiles from it, and
 only `RELEASE_ONLY_SCENARIOS` stay out of the `ci` profile. Hosted runners
 cannot grant Accessibility without interactive approval, so healthy scenarios
-omit config.toml and complete at the first-run wizard; post-onboarding success
-and the menu Quit row remain outside the gate. v0.0.0-dev.128 passed them all
+omit config.toml and complete at the first-run wizard; `configured_symlink` alone
+has one, and its boot must complete without the permission
+(project-macos-boot-without-accessibility). The menu Quit row remains outside the
+gate. v0.0.0-dev.128 passed them all
 and still vanished for a user with config.toml: the untrusted packaged runtime
 (its own identity, never asked because onboarding was skipped) died at the
 first eventtap, and the launcher took the exit status 0 after logger readiness
 for a Quit. Never infer a clean exit from Hammerspoon's status: every fatal Lua
 path writes `diagnostics/adapters/boot_fatal.lua`'s report, which the launcher turns into
-a modal alert. `configured_symlink` now requires that named refusal, and
-`plain_open` launches without `open -n`. Logs left the configuration folder
+a modal alert, and `plain_open` launches without `open -n`. Logs left the configuration folder
 (2026-09): `symlink_logs` keeps a legacy linked `hammerspoon/logs` that must
 stay untouched, `symlink_logs_dir` points LogsDirPath through a link and checks
 the picked folder keeps its permissions, and `dangling_logs` is a LogsDirPath
@@ -982,6 +983,25 @@ certificate hash. Action: sign every object through `sign_code` in
 costs every user one re-grant), and read the requirement the release log
 prints before blaming the driver for a lost grant.
 
+### project-macos-boot-without-accessibility
+
+The boot never waits for the Accessibility permission (2026-12-23). macOS enables
+no event tap of an untrusted process and says nothing, so one refused tap used to
+roll back its owner's transaction and the whole boot. Every tap is now built by
+`keyboard/adapters/event_tap_gate.lua`: closed, it records the starts, answers
+`isEnabled()` with what the owner asked for (so no saved switch is demoted and no
+watchdog complains), and starts them in order with the grant.
+`onboarding/engine/accessibility_monitor.lua` reads the permission every second,
+opens the gate with a grant and closes it with a removal: a live tap of an
+untrusted process can hold the keys and the clicks. Action for new code: build a
+tap through the gate (`{ waits = false }` when it serves one action), never with
+`hs.eventtap.new`; re-read in `on_change` what was missed meanwhile. A hotkey
+waits too, or it would swallow a key for an action macOS refuses, unless it passes
+`without_accessibility`. While closed, the remap rules send no F19, F20 or menu
+key signal (`state.control_signals_heard`): nothing would delete them before the
+application in front. Windows asks no permission for its hook and the Linux
+installer grants the input devices first, so neither has a gate.
+
 ### project-macos-accessibility-grant-names-the-app
 
 The launcher opens the embedded runtime (`Contents/Frameworks/Hammerspoon.app`)
@@ -991,7 +1011,7 @@ not trust the driver, which started only once `Ergoptia.app` itself was
 added with + and turned on, with "Hammerspoon" left on too. Whether the
 runtime entry is also needed is unproven: read TCC's attribution on a Mac
 (`tools/diagnostics/hs274_accessibility_diagnostics.py`) before narrowing it.
-Action: the boot wait always shows `ui/permission_dialog` steps naming the
+Action: the guided wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
 
@@ -2275,7 +2295,7 @@ keeps a new app only once its boot reports ready, as the Windows swap waits
 for its boot-ready event: it opens the app with `open --env
 ERGOPTI_UPDATER_BOOT_READY=<tmp>/ergopti-boot-ready.<x>/ready`, waits up to 60
 s for `updater/engine/boot_ready.lua` to write the launcher pid there (boot
-complete, the Accessibility wait or onboarding), then checks that pid after a
+complete, with or without the Accessibility permission, or onboarding), then checks that pid after a
 0.75 s probation. A build that never reports, reports garbage or quits is
 stopped (its pid, else every `$app/Contents/` process except the rename-lock
 role), moved to `$app.failed-<pid>` and the previous app is put back and opened

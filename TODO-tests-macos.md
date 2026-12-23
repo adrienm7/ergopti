@@ -452,10 +452,17 @@ Hands needed:
 - [ ] <!-- field-point: app_icon_quick_look --> **Rounded app icon (b4fe070880, 2026-11-23):** in Finder and Quick Look
       on macOS 26, ErgoptiPlus.app shows its icon in macOS's own rounded shape, not shrunk onto a white rounded plate;
       on macOS 11-15 it renders the same.
+- [ ] <!-- field-point: boot_without_accessibility --> **The app without the Accessibility permission (2026-12-23):** (1)
+      withdraw the permission and start Ergoptia: the full menu is there, its first row offers the steps, Hotstrings,
+      Shortcuts, Gestures and Metrics carry the yellow dot and say they wait; keep-awake, a tap-hold, the AI model page and
+      the windows work; a Ctrl tap-hold opens no context menu and the navigation layer types nothing in a text field. (2)
+      Grant it: within two seconds hotstrings, shortcuts and gestures work, with no restart. (3) Remove it while typing:
+      the keyboard and the mouse never freeze, a notice names the permission, the rows wait again; grant it again. (4) The
+      same from v1.2.0 updated in place, whose grant macOS drops: every switch keeps its saved value.
 - [ ] <!-- field-point: accessibility_guidance_app --> **Accessibility guidance names ErgoptiPlus.app (aa02ca84ba,
       2026-11-23):** with Accessibility withdrawn, start Ergopti: the wait shows the steps (open the pane, +,
       Cmd+Shift+G to the path of ErgoptiPlus.app, Open, the switch on), says the driver starts by itself, and once the
-      switch is on the boot resumes with no reload.
+      switch is on the waiting features start with no reload.
 - [ ] <!-- field-point: tap_holds_greyed_without_runtime --> **Tap-Holds greyed behind the runtime fix (0a8d589985,
       2026-11-23):** with the owned runtime not installed, its service stopped or its driver incompatible, open
       Tap-Holds: only the explanation and the fix row (install, service repair, driver update) are live, every other row

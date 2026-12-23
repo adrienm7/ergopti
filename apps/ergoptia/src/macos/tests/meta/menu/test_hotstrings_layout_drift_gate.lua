@@ -67,6 +67,9 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- Windows renderer used to insert this separator itself, beside the switch it
 	-- also inserted by hand, and the Lua drivers drew none.
 	"---",
+	-- What waits for the macOS Accessibility permission (2026-12-23); empty once
+	-- it is granted.
+	"list:hotstrings_accessibility",
 	-- Why nothing expands while a typing event tap stays disabled, right under
 	-- the switch's head (maintainer, 2026-11-25); macOS only, empty while the
 	-- taps run.
