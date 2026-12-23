@@ -32,7 +32,7 @@ func deferredDevReleaseTestFiles() -> [String] {
 		return []
 	}
 	var repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-	for _ in 0..<4 { repository.deleteLastPathComponent() }
+	for _ in 0..<5 { repository.deleteLastPathComponent() }
 	let policyFilename: String
 	if selected == "stable-v1-20261009-macos-native-deferred" {
 		policyFilename = "stable_release_qualification_exception.json"

@@ -10,7 +10,7 @@ import XCTest
 final class NativeAppClonerDockUpdateTests: XCTestCase {
 	private static var repositoryURL: URL {
 		var root = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { root.deleteLastPathComponent() }
+		for _ in 0..<8 { root.deleteLastPathComponent() }
 		return root
 	}
 

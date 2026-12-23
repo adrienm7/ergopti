@@ -15,12 +15,12 @@ POSITIVE_PATH = "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
 FIXED_SOURCE_PINS = {
     CORE_PATH: "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab",
     POSITIVE_PATH: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-    "tools/diagnostics/generate_number_row_source_composition.py": "b3f5ea2f40737d8f82c020d1531fb1e9c4d70471dcbf53f8b3d7ef14a7b9250d",
-    "tools/diagnostics/prepare_number_row_native_causal.py": "4a2cab34152f1e98673a7024a5a892ce62443d4987b3afd0347c3abf647b9a73",
-    "tools/diagnostics/test_number_row_native_causal.py": "8c8b17daf3f996b3a2e193bf168953fd1f28225532f003a59b24e6d67f55d71a",
+    "tools/diagnostics/generate_number_row_source_composition.py": "1475d989c341b74fbce3874bde074560dc844463a2dde0c78ad0fd1c2f77aec8",
+    "tools/diagnostics/prepare_number_row_native_causal.py": "40c43ead836f8d6d39d9df7f560a0582ecc5bff9d5f97ea3937e4e3018c2ce7f",
+    "tools/diagnostics/test_number_row_native_causal.py": "4ec314515689ef82530ecd6be1f8132111b3304fb2a6c1f333c1f7aa2744bde2",
     "tools/diagnostics/test_number_row_source_composition.py": "c4db17ad866e9a6206ea5476185c05940aca5dac041395a3ba3b9d0ef8f08818",
     "tools/diagnostics/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
-    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "c5b3c284b84783f69ca855389f5271afb8a7c68faa3aab57c0d37e9669aa9150",
+    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "55e02e8d6cc6b2d234d3dc0ecdee792f13854ad778a82c9f13609dfb5da8f27a",
     "tools/diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw": "2e69bd4901a50172c5e5bcba0ca0af1947bca699618d67af81085d8446b8d52e",
 }
 
