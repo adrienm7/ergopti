@@ -138,6 +138,7 @@ global _ReloadSuccessorStartTick := A_TickCount
 #Include platform/system/second_launch.ahk
 #Include core/lifecycle/engine/reload/second_launch.ahk
 #Include core/lifecycle/engine/reload/single_instance_gate.ahk
+#Include core/lifecycle/engine/reload/take_over.ahk
 #Include core/lifecycle/engine/legacy_exe_rename.ahk
 global DRIVER_MUTEX_NAME := "Local\ErgoptiaDriver"
 ; The former driver's mutex is held too, after this one (the same order in every
@@ -154,10 +155,7 @@ global DRIVER_TAKEOVER_WAIT_MS := RegistryEarlyGet("ui", "user_quit_deadline_ms"
 	+ RegistryEarlyGet("ui", "quit_handshake_margin_ms")
 global _DriverOnlyWaits := _ReloadInheritedLaunchTick != "" || _UpdaterRecoveryDescriptor is Map
 global _DriverAfterReload := _ReloadInheritedLaunchTick != ""
-global _SecondLaunchReason := ""
 global _DriverMutexHandle := 0
-global _DriverMutexWait := 0xFFFFFFFF
-global _DriverMutexError := 0
 global _DriverMutexDecision := DRIVER_MUTEX_EXEMPT
 ; A copy that ran under the former name started this one and still holds the
 ; mutex until it exits (core/lifecycle/engine/legacy_exe_rename.ahk).
@@ -165,7 +163,14 @@ global _LegacyRenameRetirePath := ""
 global _LegacyRenameOutcome := ""
 if (A_IsCompiled && !_DriverIsDetachedWorker && _DriverStartupSmokeDir == "")
 	_LegacyRenameRetirePath := LegacyRename_TakeInheritedRetire(&_LegacyRenameOutcome)
-if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "") {
+if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "")
+	ReloadTakeOver_Own(_DriverTakeSingleOwnership)
+ReloadTakeOver("boot")
+; Becomes the only driver, or ends this process.
+_DriverTakeSingleOwnership() {
+	global _DriverMutexHandle, _DriverMutexDecision
+	_DriverMutexError := 0
+	_SecondLaunchReason := ""
 	for _DriverMutexName in DRIVER_MUTEX_NAMES {
 		_DriverMutexWait := 0xFFFFFFFF
 		_DriverMutexHandle := DllCall("CreateMutexW", "Ptr", 0, "Int", 0, "Str", _DriverMutexName, "Ptr")
@@ -757,7 +762,7 @@ if BundledApp_IsInvocation()
 #Include layouts/ui/layout_manager/kbd_register_core.ahk
 if KbdRegister_IsInvocation()
 	KbdRegister_Main()
-KLPF_InitializeCleanup()
+ReloadTakeOver_Own(KLPF_InitializeCleanup)
 
 ; The download progress window the updater shares with the Ollama installer.
 #Include ai/engine/ollama/webview.ahk
@@ -905,7 +910,8 @@ I18nInit(_IniCache)
 ; then the icon: never French rows or the file name for a user of another
 ; language (the Linux daemon had the same order bug, test_i18n_is_ready_before_the_tray).
 _InstallNativeStartupTray(ObjBindMethod(_TrayStartupCommands, "Request"))
-TrayRevealNamed(TrayStateTipText(A_IsSuspended), _DriverRevealTrayIcon)
+; Two icons side by side would be two drivers for the user.
+ReloadTakeOver_Own(() => TrayRevealNamed(TrayStateTipText(A_IsSuspended), _DriverRevealTrayIcon))
 BootProfile_Stamp("Config parsed (TOML + i18n)")
 
 ; Resolve _ALTGR_KANA_FIXUP: TOML override (ScriptInformation["AltGrIsKanaRemap"])
@@ -924,7 +930,9 @@ BootProfile_Stamp("Hotstring engine initialised")
 
 ; Initialise the logger now that the ini cache is built and ScriptInformation
 ; reflects user overrides — LoggerInit reads [Script] LogLevel from the ini.
-LoggerInit()
+; It opens the log files and deletes the old ones, so it is the owner's; the lines
+; written before wait in the queue.
+ReloadTakeOver_Own(LoggerInit)
 ; Right after the logger: every later ERROR of the boot can open the error
 ; window, which waits for the driver to be ready before it shows
 ErrorDialog_Init(_IniCache)
@@ -952,8 +960,11 @@ try Updater_LoadChannel()
 try Updater_LoadCheckInterval()
 ; Schedule the background update poller. No-op in dev / source mode, or
 ; when the user has chosen "never" — those checks happen inside the helper.
-try Updater_StartBackgroundChecks()
-try Updater_InitTrayNotifyHandler()
+_DriverStartUpdateChecks() {
+	try Updater_StartBackgroundChecks()
+	try Updater_InitTrayNotifyHandler()
+}
+ReloadTakeOver_Own(_DriverStartUpdateChecks)
 LoggerStart("ErgoptiPlus", "Booting ErgoptiPlus driver (pid={1}, script='{2}')…", DriverPid, bootScriptName)
 ; Boot phase profiling — emits one INFO line per phase so a slow start can be
 ; diagnosed from the log alone (see core/logger/engine/boot_profiler.ahk).
@@ -1089,7 +1100,7 @@ HotstringsDelimitersBoot()
 TapHoldMigrateFile(_ConfigDir . _AhkSubDir . "tap_hold.toml", _SharedDir . "\tap_hold\data\defaults.toml")
 global TapHold := LoadTapHoldToml(_ConfigDir . _AhkSubDir . "tap_hold.toml",
 	_SharedDir . "\tap_hold\data\defaults.toml")
-GestureSystemRetireDismissals()
+ReloadTakeOver_Own(GestureSystemRetireDismissals)
 BootProfile_StageEnd("configuration", Format("{1} config.toml value(s) applied, {2} tap-hold key(s)",
 	_BootConfigApplied, (TapHold is Map && TapHold.Has("keys")) ? TapHold["keys"].Count : 0))
 
@@ -1379,14 +1390,21 @@ global _DriverBootTailPending := true
 global _DriverMenuReady := false
 ; Commands clicked while the previous instance's reload was pending are replayed
 ; first, once input is ready (menu/engine/reload_replay.ahk).
-MenuStartupCommands_Begin(() => _DriverReady && _LLM_Menu_RuntimeActivated, MenuReloadReplay_Consume())
+; The previous instance writes them as it ends.
+_DriverReplayMenuCommands() {
+	MenuStartupCommands_Begin(() => _DriverReady && _LLM_Menu_RuntimeActivated, MenuReloadReplay_Consume())
+}
+ReloadTakeOver_Own(_DriverReplayMenuCommands)
 _TrayRootBootDetailsPending := true
 ; This canonicalizer is optional once a terminal transition owns the old boot.
 ; Recheck after refusal because schema admission and queue setup can yield.
-if !_ConfigWriteTerminalIsActive() && ConfigFullStateCanPersist() {
-	if !_ConfigQueueFullSave(CONFIG_FULL_SAVE_BOOT_DELAY_MS, 0, false) && !_ConfigWriteTerminalIsActive()
-		ConfigReportPersistenceFailure("the boot full-configuration save wake-up")
+_DriverQueueBootFullSave() {
+	if !_ConfigWriteTerminalIsActive() && ConfigFullStateCanPersist() {
+		if !_ConfigQueueFullSave(CONFIG_FULL_SAVE_BOOT_DELAY_MS, 0, false) && !_ConfigWriteTerminalIsActive()
+			ConfigReportPersistenceFailure("the boot full-configuration save wake-up")
+	}
 }
+ReloadTakeOver_Own(_DriverQueueBootFullSave)
 
 ; HookDispatcher owns the process-wide mouse Hotkeys consumed by four independent
 ; features (hotstring prefix-watcher click-reset, CapsWord cancel, gesture
@@ -1396,15 +1414,18 @@ if !_ConfigWriteTerminalIsActive() && ConfigFullStateCanPersist() {
 ; HookDispatcher.Stop() is called by Ergopti_OnShutdown (already registered via
 ; OnExit) — do NOT register a second anonymous OnExit lambda here; double-Stop
 ; can trigger a "hook already released" error on some AHK builds.
-BootProfile_StageBegin("keyboard hook")
-if !HookDispatcher.Start() {
+_DriverStartKeyboardHook() {
+	BootProfile_StageBegin("keyboard hook")
+	if !HookDispatcher.Start() {
 		; The shared hook is the driver’s keyboard ownership boundary. Publishing
 		; readiness without it would create a half-boot where menu/UI state looks
 		; healthy but remaps and hook consumers silently never receive input.
 		LoggerError("ErgoptiPlus", "Startup aborted: unified keyboard hook could not start.")
 		ExitApp(1)
+	}
+	BootProfile_StageEnd("keyboard hook", "unified hook armed")
 }
-BootProfile_StageEnd("keyboard hook", "unified hook armed")
+ReloadTakeOver_Own(_DriverStartKeyboardHook)
 
 #Include core/ui/ui/editors.ahk
 
@@ -1501,7 +1522,7 @@ BootProfile_Mark("Layout/shortcuts/tap-holds + AltGr registered")
 ; observing keystrokes, so a Reload that landed mid-AltGr cannot leave this fresh
 ; process stuck on the AltGr layer for the first keystrokes (transient
 ; « AltGr bloqué »). See _ReleasePhantomModifiers in core/lifecycle/engine/lifecycle.ahk.
-_ReleasePhantomModifiers()
+ReloadTakeOver_Own(_ReleasePhantomModifiers)
 ; Every trigger registers before ready except the autocorrection (0.3-0.6 s;
 ; maintainer decision of 12 December 2026: about a second without it after each
 ; load) and the emoji and symbol sections (about 1,600 rows): their sequence
@@ -1522,6 +1543,8 @@ else {
 	LoggerWarn("Hotstrings", "Common autocorrection is unavailable after override admission refusal; unrelated hotstrings were registered.")
 	BootProfile_Mark("Hotstrings registered (common autocorrection unavailable)")
 }
+; The last point where the keys can be taken: from here on they are served.
+ReloadTakeOver("prepared")
 BootProfile_StageBegin("prefix watcher")
 HotstringPrefixWatcherInit()
 ; Install the shared low-level keyboard arbiter after the prefix InputHook. Its
