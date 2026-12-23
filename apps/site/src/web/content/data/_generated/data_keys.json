@@ -43451,7 +43451,7 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 393,
+			"value": 400,
 			"unit": null
 		},
 		"counts.settings_modules": {
@@ -43459,19 +43459,19 @@
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 337,
+			"value": 344,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 357,
+			"value": 364,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
-			"value": 279,
+			"value": 286,
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 945,
+			"value": 949,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {

@@ -43335,11 +43335,11 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 393,
+		"settings": 400,
 		"settings_per_os": {
-			"windows": 279,
-			"macos": 357,
-			"linux": 337
+			"windows": 286,
+			"macos": 364,
+			"linux": 344
 		},
 		"settings_modules": 41,
 		"layouts": 6,
@@ -43371,10 +43371,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 945,
-			"windows_ahk_files": 2094,
-			"macos_lua_files": 2469,
-			"linux_lua_files": 1122,
+			"js_checks": 949,
+			"windows_ahk_files": 2101,
+			"macos_lua_files": 2479,
+			"linux_lua_files": 1133,
 			"shared_lua_files": 2
 		}
 	},
