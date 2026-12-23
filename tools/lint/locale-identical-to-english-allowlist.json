@@ -2009,10 +2009,6 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["de", "nl"]
 		},
-		"layout_manager.meta_licence": {
-			"reason": "loanword-or-cognate",
-			"locales": ["cs"]
-		},
 		"layout_manager.meta_version": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "fr", "sv"]
@@ -5009,10 +5005,6 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "fr"]
 		},
-		"layout_analysis.title": {
-			"reason": "loanword-or-cognate",
-			"locales": ["da", "de", "nl", "no"]
-		},
 		"layout_analysis.tab.overview": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "fr", "nl"]
@@ -5028,10 +5020,6 @@
 		"layout_analysis.group.ranking": {
 			"reason": "loanword-or-cognate",
 			"locales": ["pl"]
-		},
-		"layout_editor.studio.tab.compare": {
-			"reason": "loanword-or-cognate",
-			"locales": ["da", "de", "nl", "no"]
 		}
 	}
 }
