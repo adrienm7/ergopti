@@ -27,6 +27,7 @@
 
 local Logger = require("core.logger.engine.logger")
 local Codec = require("core.text.engine.toml_codec")
+local TableUtil = require("core.text.engine.table_util")
 local Writer = require("core.text.engine.toml_codec.writer")
 local FileSystem = require("core.fs.adapters.file_system")
 local ConfigPaths = require("settings.engine.paths")
@@ -281,10 +282,8 @@ end
 --- the tap-hold id of the ones that have one, in a fixed order.
 --- @return table modifiers
 function M.modifiers()
-	local codes, list = {}, {}
-	for code in pairs(ROLE_OF_MODIFIER_KEYCODE) do codes[#codes + 1] = code end
-	table.sort(codes)
-	for _, code in ipairs(codes) do
+	local list = {}
+	for _, code in ipairs(TableUtil.sorted_keys(ROLE_OF_MODIFIER_KEYCODE)) do
 		list[#list + 1] = { role = ROLE_OF_MODIFIER_KEYCODE[code], key = TAP_HOLD_ID_OF_KEYCODE[code] }
 	end
 	return list
