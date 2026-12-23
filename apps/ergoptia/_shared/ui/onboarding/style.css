@@ -24,12 +24,6 @@ body {
 	margin: 0;
 }
 
-:root {
-	/* The wizard has one appearance, light, whatever the system's: index.html
-	   says data-theme="light" on the root, which keeps the colour scale light. */
-	color-scheme: light;
-}
-
 body {
 	background: var(--scale-page);
 	color: var(--scale-text);
