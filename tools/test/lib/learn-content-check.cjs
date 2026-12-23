@@ -264,7 +264,8 @@ function bodyReferenceProblems(body, known) {
 function headingProblems(body, type) {
 	const problems = [];
 	if (type === 'article')
-		for (const [, heading] of body.matchAll(/^## (.+)$/gm))
+		// A reworded heading keeps its published anchor in {#…}, which nobody reads.
+		for (const [, heading] of body.matchAll(/^## (.+?)(?: \{#[a-z0-9-]+\})?$/gm))
 			if (!heading.trim().endsWith('?')) problems.push(`heading "${heading}" is not a question`);
 	if (/^# /m.test(body))
 		problems.push('the body has a first-level heading; the title is the page heading');

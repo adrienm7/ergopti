@@ -68,6 +68,9 @@ function resolve(reference) {
 	return entry ? { href: entry.href, title: entry.data.term ?? entry.data.title } : null;
 }
 
+/** `## Title {#anchor}`: a heading reworded after its address was published keeps it. */
+const KEPT_ANCHOR = /^(.*?) \{#([a-z0-9-]+)\}$/;
+
 /**
  * The anchor of a heading.
  * @param {string} text The heading's plain text.
@@ -100,9 +103,10 @@ function render(source) {
 	const marked = new Marked({
 		renderer: {
 			heading({ tokens, depth, text }) {
-				const id = anchor(text);
-				const html = this.parser.parseInline(tokens);
-				if (depth === 2) contents.push({ id, text });
+				const [, title, kept] = text.match(KEPT_ANCHOR) ?? [null, text, null];
+				const id = kept ?? anchor(title);
+				const html = this.parser.parseInline(tokens).replace(KEPT_ANCHOR, '$1');
+				if (depth === 2) contents.push({ id, text: title });
 				return `<h${depth} id="${id}">${html}</h${depth}>\n`;
 			},
 			link({ href, tokens }) {
