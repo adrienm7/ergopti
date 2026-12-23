@@ -153,6 +153,7 @@ async function checkTarball(packed, dependencies, expected) {
 		await install(project, [packed.file, ...dependencies]);
 		const installed = path.join(project, 'node_modules', ...packed.name.split('/'));
 		const pkg = JSON.parse(fs.readFileSync(path.join(installed, 'package.json'), 'utf8'));
+		assert.match(String(pkg.gitHead), /^[0-9a-f]{40}$/, `${packed.name} names no commit`);
 		checkPrivacy(installed, packed.files, packed.name);
 		await checkEntries(project, installed, pkg);
 		await checkExample(project, installed, packed.name);
