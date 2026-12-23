@@ -287,6 +287,7 @@ function M.new(opts)
 		lone_tap_max_ms = LoneTap.validate(options.lone_tap_max_ms),
 		one_shot_timeout_ms = OneShotTimeout.validate(options.one_shot_timeout_ms),
 		tap_blocked = options.tap_blocked, release_partners = options.release_partners or {},
+		partners_live = options.partners_live or function() return true end,
 		key_text = options.key_text,
 		plan_text = options.plan_text,
 		one_shot_result = options.one_shot_result,

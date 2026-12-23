@@ -35,8 +35,7 @@ local BindingIdentity = require("settings.engine.publication.binding_identity")
 local BindingPublication = require("settings.engine.publication.binding_publication")
 local original_combination_catalogue = BindingIdentity.combination_binding_catalogue
 local original_engine_constructor = Engine.new
--- Key code -> the codes under which its tap is a shortcut's (set_release_pairs).
-local _release_partners = {}
+local ReleasePartners = require("tap_hold.engine.release_partners")
 local original_config_load, original_config_document = Config.load, Config.load_document
 local NativeCatalogue = require("_generated.action_catalogue")
 local PairModule = require("keyboard.engine.keys.combination_engine")
@@ -679,8 +678,7 @@ local function _build(loaded, boot)
 		roll_keys = loaded.roll_keys,
 		-- The tap-dance fields of _shared/tap_hold/data/shared_file.toml [tap_dance].
 		tap_dance_fields = loaded.tap_dance_fields,
-		-- One table for the daemon's life: set_release_pairs fills it in place.
-		release_partners = _release_partners,
+		release_partners = ReleasePartners.by_code, partners_live = ReleasePartners.live,
 		nav_layer = nav_layer,
 		tap_min_ms = Timings.ms("tap_hold", "tap_min_duration_ms"),
 		-- config.toml's [tap_holds] lone_modifier_tap_max_ms, or the manifest's default.
@@ -1077,11 +1075,11 @@ function M.claims_tap(key_id)
 	return (M.get_tap_action(key_id) or "") ~= "" or M.has_tap_dance(key_id)
 end
 
---- Names the pairs of keys whose release together runs a shortcut: a key pressed
---- under its partner runs no tap, or one gesture would act twice.
+--- Names the pairs of keys whose release together runs a shortcut (release_partners.lua).
 --- @param pairs_bound table Array of { key id, key id }.
-function M.set_release_pairs(pairs_bound)
-	require("tap_hold.engine.dance_keys").fill_partners(_release_partners, Engine.KEY_CODES, pairs_bound)
+--- @param shortcuts_on function () -> boolean, asked at each such tap.
+function M.set_release_pairs(pairs_bound, shortcuts_on)
+	ReleasePartners.set(Engine.KEY_CODES, pairs_bound, shortcuts_on)
 end
 
 --- Captures an editor's original configuration, independently of input authority.

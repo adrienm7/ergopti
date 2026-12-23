@@ -77,8 +77,12 @@ local REPLAY_KEY = { space = "space", enter = "return", period = ".", comma = ",
 local _tooltip_cleanup = nil
 -- The modifier keys down now, by physical id.
 local _modifiers_down = {}
--- The pairs bound to their release, as the deployed Karabiner rules must know them.
+-- The pairs bound to their release.
 local _release_pairs = {}
+-- Whether the Shortcuts switch is on: off, the two keys of a pair tap as usual.
+local _feature_on = true
+-- The pairs the Karabiner rules were last built with, nil before the first build.
+local _built_pairs = nil
 
 --- Reads the decoded config.toml ({} when absent); raises on an unreadable file.
 --- @return table decoded
@@ -187,39 +191,63 @@ local Owner = require("shortcuts.engine.sequences.driver").owner({
 	required = { "execute", "press", "notify", "app", "active", "action_label" },
 })
 
---- Keeps the pairs of the running session and, when they changed, has the
---- Karabiner rules built again: Karabiner runs the taps of the two keys.
---- @param first boolean Whether the shortcuts just started: the boot deploys the rules itself.
-local function follow_release_pairs(first)
-	local before = _release_pairs
-	_release_pairs, _modifiers_down = Owner.session():release_pairs(), {}
-	local function text(list)
-		local names = {}
-		for index, pair in ipairs(list) do names[index] = table.concat(pair, "+") end
-		return table.concat(names, " ")
-	end
-	if first or text(before) == text(_release_pairs) then return end
-	local Keyboard = package.loaded["keyboard.engine.init"] or package.loaded["keyboard.engine"]
-	if type(Keyboard) ~= "table" or not Keyboard.get_enabled() then return end
-	DeferredWork.after(0, function() Keyboard.regenerate() end, "release pair rules")
+--- One text for a list of pairs.
+local function pairs_text(list)
+	local names = {}
+	for index, pair in ipairs(list) do names[index] = table.concat(pair, "+") end
+	return table.concat(names, " ")
 end
 
---- The pairs of keys bound to their release together.
+--- The pairs of keys bound to their release together, none while Shortcuts is off.
 --- @return table pairs Array of { physical id, physical id }.
-function M.release_pairs() return _release_pairs end
+function M.release_pairs() return _feature_on and _release_pairs or {} end
+
+--- The same pairs, for the Karabiner rules being built: Karabiner runs the taps
+--- of the two keys, so follow_release_pairs compares with what they hold.
+--- @return table pairs
+function M.pairs_for_rules()
+	_built_pairs = M.release_pairs()
+	return _built_pairs
+end
+
+--- Has the Karabiner rules built again when they hold other pairs. Compared once
+--- the caller is done: applying the settings switches Shortcuts off and on again.
+local function follow_release_pairs()
+	DeferredWork.after(0, function()
+		if _built_pairs == nil or pairs_text(_built_pairs) == pairs_text(M.release_pairs()) then return end
+		local Keyboard = package.loaded["keyboard.engine.init"] or package.loaded["keyboard.engine"]
+		if type(Keyboard) ~= "table" or not Keyboard.get_enabled() then return end
+		Keyboard.regenerate()
+	end, "release pair rules")
+end
+
+--- Reads the pairs of the running session.
+local function read_release_pairs()
+	_release_pairs, _modifiers_down = Owner.session():release_pairs(), {}
+	follow_release_pairs()
+end
+
+--- Follows the Shortcuts switch; a pause of the script is no switch.
+--- @param on boolean
+function M.set_feature(on)
+	assert(type(on) == "boolean", "shortcut sequences: the switch is a boolean")
+	if on == _feature_on then return end
+	_feature_on = on
+	follow_release_pairs()
+end
 
 --- Starts the adapter; a second start is refused.
 --- @param deps table { execute(action, binding_id), press(key, modifiers), notify(title, message),
 ---   app() -> string|nil, active() -> boolean, action_label(action) -> string }.
 function M.start(deps)
 	Owner.start(deps)
-	follow_release_pairs(true)
+	read_release_pairs()
 end
 
 --- Rebuilds the session after a configuration change.
 function M.reload()
 	Owner.reload()
-	if Owner.session() ~= nil then follow_release_pairs(false) end
+	if Owner.session() ~= nil then read_release_pairs() end
 end
 
 --- Stops the adapter; start() may run again.
