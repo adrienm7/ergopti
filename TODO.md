@@ -603,8 +603,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       (maintainer decision of 2026-12-20): `src/` left with the registry mirrors and `static/` with
       `static/ergopti/linux` (plan section 9.8 part 3, 2026-12-21). Also done: `video` into
       `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
-      `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
-      core helpers left for later steps (plan 9.8).
+      `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), then each driver's metrics and the shared
+      test tables of `ai`, `updater` and `metrics` (2026-12-22). Left, in order: `gestures` (prepared in
+      `tools/maintainer/package-moves/`), `actions` and `workflows`, `shortcuts`, the driver halves of `tap-hold` and
+      `hotstrings`, the drivers' own tests, then part 2 of the app in a quiet window (plan 9.8 and 9.12).
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
@@ -675,9 +677,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `src/common/index` and `src/<os>/index`; generated files only in `_generated/`. Add the `npm run new:module`
       scaffold. Done 2026-12-18: the structure gate (`test-module-structure.cjs`: unknown module-root folders, src/ and
       tests/ shapes, no `core`, unknown root and packages/ folders, shrinking `legacy` list in `manifest/paths.json`),
-      `npm run new:module` and the root npm workspaces. Left: the purity, parity-reason use, cases-replay,
-      entry-point and `_generated/` gates, and requiring a `module.json` in every `packages/<group>/` child, now
-      that `keyviz` has one (63fd8216fa).
+      `npm run new:module` and the root npm workspaces. Done 2026-12-22: the content gate (`test-module-template.cjs`: pure `src/common/`,
+      parity in `module.json` matching the folders, an index file per code folder, generated files in `_generated/` only),
+      whose ledger `tools/test/module-template-ledger.json` lists what is left to fix, with a reason each, and only shrinks.
+      Left: emptying that ledger, the cases-replay gate, and requiring a `module.json` in every `packages/<group>/` child.
 - [ ] **Mutation testing per module at 100 %** (maintainer, 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit

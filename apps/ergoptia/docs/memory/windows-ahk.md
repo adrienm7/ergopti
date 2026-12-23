@@ -161,16 +161,22 @@ the script exits silently. Two runs must never share a prefix (#SingleInstance
 Force kills the first) nor a display (clipboard and focus belong to it).
 On 2026-12-22 (4 cores, Wine 9.0) the load check took 9 s, the end-to-end corpus
 31 s and the whole suite about half an hour. `tools/test/ahk-wine-ledger.json`
-gives the cause of each test Wine cannot pass. It fell from 855 to 416 entries
+gives the cause of each test Wine cannot pass. It fell from 855 to 412 entries
 that day, mostly through the prefix rather than the tests:
 
 - Windows' own `curl.exe`, which Wine lacks, turned 55 tests green;
+- the official `node.exe` turned 4 green and showed what the other tests that
+  start it really lack: PowerShell, or a Wine dialog that answers as Windows';
 - two time-zone exports kernel32 has on Windows and not in Wine 9 or 10 turned 340
   green. `tools/test/lib/wine-kernel32.cjs` forwards them to Wine's functions
   without the « Ex » suffix. Wine declares the « Ex » names in kernelbase too, but
   as stubs that abort: finding a name in a DLL does not prove it is implemented.
   The forward applies this year's daylight rules to every year, so a test of
   another year's rules still needs Windows.
+
+The reader of `run_all.ahk` first missed the 233 test files another test file
+includes. Measured the same day, they added 38 entries (450): tests that had
+always been red under Wine, seen by a change's own run and not by `--all`.
 
 Look for such a shared cause before listing tests one by one. What is left needs
 PowerShell, national layouts, mandatory file locks or UI Automation, hence a

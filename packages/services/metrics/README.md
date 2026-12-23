@@ -2,8 +2,9 @@
 
 # @ergopti/metrics
 
-The metrics engine the drivers share: typing and app-use capture, the
-keystats store's SQL and queries, privacy, WPM and the dashboard helpers.
+Typing and app-use metrics: the shared engine, the keystats store's SQL and
+queries, privacy, WPM, the dashboard helpers and each driver's capture and
+store.
 
 ## Purpose
 
@@ -12,13 +13,15 @@ into one local keystats store, and show it in the metrics dashboards and the
 typing-speed widget. This package holds what the drivers share for that: the
 pure Lua engine (capture, aggregation, privacy, the walker, WPM), the SQL
 schema and named queries every driver runs, the token and contract data, and
-the small scripts the dashboards load. Each driver keeps its own engine for
-what touches its system (`<os>/metrics/` in the app); the Windows app has its
-own AutoHotkey engine and reads only this package's SQL, data and scripts.
+the small scripts the dashboards load. `src/<os>/` holds each driver's side:
+the capture, the store and what touches its system. The Windows side is an
+AutoHotkey engine of its own, which reads the shared SQL, data and scripts. The
+metrics menus, the widget and the dashboards are views and stay in the app.
 
 The app still reads these files at their old paths in its shared tree:
-`_shared/metrics/engine/`, `_shared/metrics/data/` and five
-`_shared/ui/metrics_*.js` scripts are generated mounts of this package
+`_shared/metrics/engine/`, `_shared/metrics/data/`, five
+`_shared/ui/metrics_*.js` scripts and each driver's `metrics/engine/` and
+`metrics/adapters/` are generated mounts of this package
 (manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files
 here, never the mount; `npm run gen` and the pre-commit hook rewrite it. The
 Lua files keep their first-line header and their module names
@@ -118,8 +121,9 @@ npm run test:metrics-shared-purity
 
 The engine's behaviour is tested by the drivers that run it: the macOS and
 Linux Lua suites (`lua tests/run.lua` in each driver folder), and the shared
-contracts and corpora still under the app's `_shared/tests/` (`lua/metrics/`,
-`corpus/keystats/`, `corpus/metrics/`), which the three drivers replay. They
+cases of `tests/common/unit/` with those still under the app's
+`_shared/tests/` (`lua/metrics/`, `corpus/keystats/`), which the three drivers
+replay. They
 need Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests.
 
 ## How to add…

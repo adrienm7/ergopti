@@ -101,7 +101,7 @@ function realLayouts() {
 	};
 	walk(REGISTRY);
 	walk(repoPaths.abs('layouts.macos_bundles'));
-	walk(repoPaths.abs('ergoptia.old', 'kalamine'));
+	walk(repoPaths.abs('layouts.kalamine'));
 	found.push(path.join(SHARED, 'tests', 'corpus', 'layouts', 'composer', 'composed.keylayout'));
 	return found.sort();
 }

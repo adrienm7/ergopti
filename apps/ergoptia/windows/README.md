@@ -13,7 +13,7 @@ The Windows implementation of ErgoptiPlus.
 > Two name collisions to know before navigating: `layouts/engine/` is the
 > **physical layout remap** here and the **hotstring expansion engine** on macOS;
 > `settings/engine/registry.ahk` is a **Windows-registry** wrapper while
-> `macos/hotstrings/engine/expander/registry.lua` is the **hotstring registry**.
+> `packages/features/hotstrings/src/macos/engine/expander/registry.lua` is the **hotstring registry**.
 
 ## Entry point
 

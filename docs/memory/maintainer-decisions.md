@@ -354,7 +354,7 @@ channel that holds its own platform's files and skips the newer ones, logged
 at info level, never as a warning or error. The rule is
 `pick_latest_with(tags, id, carries)` in `packages/services/updater/src/common/engine/channels.lua`
 and `UpdateChannels_PickLatestWith` in `packages/services/updater/src/windows/engine/channels.ahk`,
-both replaying `_shared/tests/corpus/updater/platform_pick_vectors.json`.
+both replaying `packages/services/updater/tests/common/unit/platform_pick_vectors.json`.
 Linux's predicate is the bundle or the AppImage by name, macOS's the archives
 of `release_install.macos_archives`, Windows's the bundle executable. A feed
 list names no assets, so it keeps the channel's newest tag. A release that
@@ -1586,7 +1586,7 @@ the earlier choice of no cache for the Linux parse.
 
 The maintainer chose the persistent child of
 `apps/ergoptia/docs/design/linux-sqlite-persistent-child.md`:
-`linux/metrics/engine/journal/sqlite_child.lua`, used by `sqlite_writer.lua`'s `_exec`
+`packages/services/metrics/src/linux/engine/journal/sqlite_child.lua`, used by `sqlite_writer.lua`'s `_exec`
 and `_query_output` (so `query_rows`, `get_meta`, the store boot) when
 `open_db` gets `{ persistent_child = true }`, which only the daemon passes
 (`keystats.init({ persistent_sqlite = true })`). Its contract:
@@ -1685,7 +1685,7 @@ from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
 (`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
 `KL_LogHotstring`, the `_HotstringDispatch` fallback and the AI commit.
 Windows and Linux replay
-`_shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json`. The
+`packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json`. The
 dashboards' saved-keystrokes figures are unchanged: they measure savings, not
 speed.
 
@@ -3816,7 +3816,7 @@ answers 400 "API key not valid"). The request also sends no further variant;
 it ends. Every other failure keeps the shared retry policy (extra tokens,
 higher temperature). One verdict serves the drivers: `llm/failure_class.lua`
 for macOS and Linux, `LLM_ApiCommon_IsAuthenticationFailure` for Windows, both
-replaying `_shared/tests/corpus/llm/auth_failure_vectors.json`.
+replaying `packages/services/ai/tests/common/unit/auth_failure_vectors.json`.
 
 rule and `test_gesture_axis_slots.lua` pins it from evdev frames. macOS applies the same rule
 (`resolveSwipeSlot` in `macos/gestures/engine/engine.lua`, on the commit and
@@ -4316,7 +4316,7 @@ kept on 2026-11-24 only stop a file from dropping.
 The maintainer answered the agent decisions pending on 2026-11-25.
 
 - **Linux hotstrings without an accessibility field verdict:** keep the « window » mode described in
-  `linux/metrics/engine/focus_guard.lua` (INVARIANTS 6), including switching `org.a11y.Status IsEnabled` on and
+  `packages/services/metrics/src/linux/engine/focus_guard.lua` (INVARIANTS 6), including switching `org.a11y.Status IsEnabled` on and
   the tray row for a lasting reason (without the red dot since 2026-12-14,
   see « Degraded but working hotstrings draw no status dot »).
 - **macOS unreadable AX focus, as Linux.** Asked whether macOS should get the
@@ -4728,7 +4728,7 @@ to the screen edge. Its default place is now the strip right of a bottom Dock,
 exactly the Dock's height (top and bottom on the Dock's, within 1 pt), as wide
 as its mode at that height but at most `[dock].max_gap_fraction` of the strip
 (`wpm_widget_model.dock_placement`, the Dock frame from
-`macos/metrics/adapters/dock_frame.lua` through Accessibility). A side,
+`packages/services/metrics/src/macos/adapters/dock_frame.lua` through Accessibility). A side,
 auto-hidden or other-screen Dock, or a strip under `[dock].min_width`, falls
 back to the visible frame's corner at the canon size. Windows and Linux know no
 Dock frame and their taskbar or panel spans the screen with the tray and clock

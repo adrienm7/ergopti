@@ -3,17 +3,18 @@
 	"schema": 1,
 	"name": "metrics",
 	"kind": "package",
-	"description": "The metrics engine the drivers share: typing and app-use capture, the keystats store's SQL and queries, privacy, WPM and the dashboard helpers.",
+	"description": "Typing and app-use metrics: the shared engine, the keystats store's SQL and queries, privacy, WPM, the dashboard helpers and each driver's capture and store.",
 	"entry": "src/common/metrics.lua",
 	"test": "npm run test:metrics-shared-purity",
 	"platforms": {
-		"windows": "The Windows app runs its own AutoHotkey metrics engine; it reads this package's SQL, data and dashboard helpers but none of its Lua.",
+		"windows": true,
 		"macos": true,
 		"linux": true,
 		"web": true
 	},
 	"where": [
 		{ "task": "Change the shared metrics engine (macOS, Linux)", "path": "src/common" },
+		{ "task": "Change how the Windows app records metrics", "path": "src/windows/engine" },
 		{ "task": "Change the keystats database schema or a named query", "path": "catalog/common/db" },
 		{
 			"task": "Change the typing-speed widget's canon",

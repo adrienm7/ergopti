@@ -53,7 +53,8 @@ npm run test:llm-model-single-source
 The single-source gates of the catalogue (`test:llm-stop-sequences-single-source`,
 `test:llm-backend-brands-single-source`, `test:ollama-port-single-source`)
 and each driver's ai tests, which still live in its `tests/` folder, cover
-the rest. The Node gates need only Node; each driver's tests run on its own
+the rest. `tests/common/unit/` holds the cases every driver replays (requests,
+replies, local servers, temperatures, prompts). The Node gates need only Node; each driver's tests run on its own
 system.
 
 ## How to add…

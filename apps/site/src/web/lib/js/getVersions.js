@@ -67,13 +67,15 @@ export function getFilteredFileVersions(name, versionPrefix = null) {
 			files = import.meta.glob('/packages/layout/layouts/catalog/platforms/web/kla_ergodox/*.json');
 			break;
 		case 'kalamine_1dk':
-			files = import.meta.glob('/apps/ergoptia/old/kalamine/1dk/*.toml');
+			files = import.meta.glob('/packages/layout/layouts/docs/history/kalamine/1dk/*.toml');
 			break;
 		case 'kalamine_analyse':
-			files = import.meta.glob('/apps/ergoptia/old/kalamine/standard/*_analyse.toml');
+			files = import.meta.glob(
+				'/packages/layout/layouts/docs/history/kalamine/standard/*_analyse.toml'
+			);
 			break;
 		case 'kalamine_standard':
-			files = import.meta.glob('/apps/ergoptia/old/kalamine/standard/*.toml', {
+			files = import.meta.glob('/packages/layout/layouts/docs/history/kalamine/standard/*.toml', {
 				query: '?url',
 				import: 'default'
 			});

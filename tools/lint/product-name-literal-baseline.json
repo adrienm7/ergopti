@@ -438,12 +438,6 @@
 		"apps/ergoptia/_shared/tests/corpus/layouts/source/ergopti_emulation.json": {
 			"app": 10
 		},
-		"apps/ergoptia/_shared/tests/corpus/llm/agent_vectors.json": {
-			"app": 4
-		},
-		"apps/ergoptia/_shared/tests/corpus/llm/remote_formats_vectors.json": {
-			"app": 2
-		},
 		"apps/ergoptia/_shared/tests/corpus/logger/log_export_vectors.json": {
 			"app": 31
 		},
@@ -471,32 +465,11 @@
 		"apps/ergoptia/_shared/tests/corpus/menus/windows_agent_fixed_captions_original.json": {
 			"app": 2
 		},
-		"apps/ergoptia/_shared/tests/corpus/metrics/studio_ngrams_snapshot_vectors.json": {
-			"lab": 1
-		},
 		"apps/ergoptia/_shared/tests/corpus/native_presentations/original_captions.json": {
 			"app": 2
 		},
 		"apps/ergoptia/_shared/tests/corpus/tap_hold_shared_file/linux_written.toml": {
 			"app": 1
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/asset_signature_vectors.json": {
-			"app": 4
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/feed_install_vectors.json": {
-			"app": 3
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/release_archives.json": {
-			"app": 49
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/release_body_vectors.json": {
-			"app": 4
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/release_parser_vectors.json": {
-			"app": 72
-		},
-		"apps/ergoptia/_shared/tests/corpus/updater/releases_feed.atom": {
-			"app": 2
 		},
 		"apps/ergoptia/_shared/tests/lua/core/log_export_contract.lua": {
 			"app": 1
@@ -629,9 +602,6 @@
 		"apps/ergoptia/linux/gestures/engine/manager.lua": {
 			"lab": 1
 		},
-		"apps/ergoptia/linux/hotstrings/engine/loader.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/linux/install/build_native_luv.sh": {
 			"app": 1
 		},
@@ -735,15 +705,6 @@
 		},
 		"apps/ergoptia/linux/menu/ui/ergopti_studio.lua": {
 			"lab": 5
-		},
-		"apps/ergoptia/linux/metrics/engine/keystats.lua": {
-			"lab": 4
-		},
-		"apps/ergoptia/linux/metrics/engine/reader/sqlite_reader.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/linux/metrics/engine/studio_snapshot.lua": {
-			"lab": 4
 		},
 		"apps/ergoptia/linux/metrics/ui/wpm/tray_readout.lua": {
 			"app": 2
@@ -1398,9 +1359,6 @@
 		"apps/ergoptia/macos/gestures/engine/system_actions.lua": {
 			"app": 2
 		},
-		"apps/ergoptia/macos/hotstrings/engine/expander/init.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/macos/init.lua": {
 			"app": 11
 		},
@@ -1738,19 +1696,6 @@
 		},
 		"apps/ergoptia/macos/menu/ui/init.lua": {
 			"app": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/journal/log_manager.lua": {
-			"app": 1,
-			"lab": 3
-		},
-		"apps/ergoptia/macos/metrics/engine/journal/sqlite_writer.lua": {
-			"app": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/reader/sqlite_reader.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/macos/metrics/engine/studio_snapshot.lua": {
-			"lab": 2
 		},
 		"apps/ergoptia/macos/metrics/ui/metrics_typing/init.lua": {
 			"lab": 1
@@ -2743,24 +2688,6 @@
 		"apps/ergoptia/windows/gestures/engine/system_actions.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/windows/hotstrings/engine/catalogue/config.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/catalogue/personal_toml_io.ahk": {
-			"app": 3
-		},
-		"apps/ergoptia/windows/hotstrings/engine/dynamic/user_code.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/hotstrings/engine/matcher/engine.ahk": {
-			"app": 4
-		},
-		"apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/hotstrings/hotstrings.ahk": {
-			"app": 3
-		},
 		"apps/ergoptia/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"app": 1
 		},
@@ -2845,31 +2772,6 @@
 		},
 		"apps/ergoptia/windows/menu/ui/tray_menu.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/capture/hook.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/capture/sensors.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/journal/maintenance.ahk": {
-			"lab": 4
-		},
-		"apps/ergoptia/windows/metrics/engine/journal/prefetch.ahk": {
-			"app": 1,
-			"lab": 3
-		},
-		"apps/ergoptia/windows/metrics/engine/reader/db.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/reader/ngrams.ahk": {
-			"lab": 15
-		},
-		"apps/ergoptia/windows/metrics/engine/view/ui.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/windows/metrics/engine/view/webview.ahk": {
-			"lab": 2
 		},
 		"apps/ergoptia/windows/metrics/ui/wpm/tray_readout.ahk": {
 			"app": 1
@@ -3634,7 +3536,7 @@
 			"app": 2
 		},
 		"apps/site/src/web/lib/js/getVersions.js": {
-			"app": 5
+			"app": 2
 		},
 		"apps/site/src/web/lib/js/siteNavigation.js": {
 			"app": 33,
@@ -3987,6 +3889,30 @@
 			"app": 1,
 			"lab": 2
 		},
+		"packages/features/hotstrings/src/linux/engine/loader.lua": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/macos/engine/expander/init.lua": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/catalogue/config.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/catalogue/personal_toml_io.ahk": {
+			"app": 3
+		},
+		"packages/features/hotstrings/src/windows/engine/dynamic/user_code.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/windows/engine/matcher/engine.ahk": {
+			"app": 4
+		},
+		"packages/features/hotstrings/src/windows/engine/matcher/engine_main.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/src/windows/hotstrings.ahk": {
+			"app": 3
+		},
 		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
 			"app": 1
 		},
@@ -4126,6 +4052,12 @@
 		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
 			"app": 1
 		},
+		"packages/services/ai/tests/common/unit/agent_vectors.json": {
+			"app": 4
+		},
+		"packages/services/ai/tests/common/unit/remote_formats_vectors.json": {
+			"app": 2
+		},
 		"packages/services/i18n/locales/ar.json": {
 			"app": 2
 		},
@@ -4201,6 +4133,56 @@
 		"packages/services/metrics/src/common/view/studio_ngrams.lua": {
 			"lab": 14
 		},
+		"packages/services/metrics/src/linux/engine/keystats.lua": {
+			"lab": 4
+		},
+		"packages/services/metrics/src/linux/engine/reader/sqlite_reader.lua": {
+			"lab": 1
+		},
+		"packages/services/metrics/src/linux/engine/studio_snapshot.lua": {
+			"lab": 4
+		},
+		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
+			"app": 1,
+			"lab": 3
+		},
+		"packages/services/metrics/src/macos/engine/journal/sqlite_writer.lua": {
+			"app": 1
+		},
+		"packages/services/metrics/src/macos/engine/reader/sqlite_reader.lua": {
+			"lab": 1
+		},
+		"packages/services/metrics/src/macos/engine/studio_snapshot.lua": {
+			"lab": 2
+		},
+		"packages/services/metrics/src/windows/engine/capture/hook.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/src/windows/engine/capture/sensors.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/src/windows/engine/journal/maintenance.ahk": {
+			"lab": 4
+		},
+		"packages/services/metrics/src/windows/engine/journal/prefetch.ahk": {
+			"app": 1,
+			"lab": 3
+		},
+		"packages/services/metrics/src/windows/engine/reader/db.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/src/windows/engine/reader/ngrams.ahk": {
+			"lab": 15
+		},
+		"packages/services/metrics/src/windows/engine/view/ui.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/src/windows/engine/view/webview.ahk": {
+			"lab": 2
+		},
+		"packages/services/metrics/tests/common/unit/studio_ngrams_snapshot_vectors.json": {
+			"lab": 1
+		},
 		"packages/services/updater/catalog/common/defaults.json": {
 			"app": 8
 		},
@@ -4229,6 +4211,24 @@
 			"app": 5
 		},
 		"packages/services/updater/src/windows/engine/self_update.ahk": {
+			"app": 2
+		},
+		"packages/services/updater/tests/common/unit/asset_signature_vectors.json": {
+			"app": 4
+		},
+		"packages/services/updater/tests/common/unit/feed_install_vectors.json": {
+			"app": 3
+		},
+		"packages/services/updater/tests/common/unit/release_archives.json": {
+			"app": 49
+		},
+		"packages/services/updater/tests/common/unit/release_body_vectors.json": {
+			"app": 4
+		},
+		"packages/services/updater/tests/common/unit/release_parser_vectors.json": {
+			"app": 72
+		},
+		"packages/services/updater/tests/common/unit/releases_feed.atom": {
 			"app": 2
 		},
 		"tools/audit/census-log-vocabulary.cjs": {
@@ -5301,7 +5301,7 @@
 			"app": 1
 		},
 		"tools/lint/log-vocabulary-free-form-baseline.json": {
-			"app": 15
+			"app": 13
 		},
 		"tools/locale/translate_radio_labels.ps1": {
 			"app": 19
@@ -6422,9 +6422,6 @@
 			"app": 1
 		},
 		"tools/test/test-layout-extension-payload.cjs": {
-			"app": 1
-		},
-		"tools/test/test-layout-formats.cjs": {
 			"app": 1
 		},
 		"tools/test/test-layout-manager-page.cjs": {

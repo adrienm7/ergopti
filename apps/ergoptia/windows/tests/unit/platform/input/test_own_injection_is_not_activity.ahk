@@ -64,3 +64,21 @@ _OIA_DispatcherIgnoresTheDriversOwnOutput() {
 }
 Test("own injection: the dispatcher's InputHook ignores the driver's own output (own-injection-activity-2026-09-25)",
 	_OIA_DispatcherIgnoresTheDriversOwnOutput)
+
+; The last input came at tick 50. The clock moves on right before the first idle
+; read, as a tick between the two reads does.
+_OIA_EpochIgnoresATickBetweenItsReads() {
+	Clock := {Now: 100, IdleReads: 0}
+	Idle() {
+		Clock.IdleReads += 1
+		if Clock.IdleReads == 1
+			Clock.Now += 16
+		return Clock.Now - 50
+	}
+	AssertEqual(50, KS_GetPhysicalInputEpoch(() => Clock.Now, Idle), "a clock tick is not a new input")
+	AssertEqual(2, Clock.IdleReads, "the torn pair must be read again")
+	AssertEqual(50, KS_GetPhysicalInputEpoch(() => Clock.Now, Idle))
+	AssertEqual(3, Clock.IdleReads, "a whole pair is read once")
+}
+Test("Physical input epoch: a clock tick between its reads never moves it (physical-epoch-tick-race)",
+	_OIA_EpochIgnoresATickBetweenItsReads)

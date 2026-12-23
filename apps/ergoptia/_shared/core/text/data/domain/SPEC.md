@@ -42,7 +42,7 @@ port them faithfully and validate against their test vectors.
 > (`TokenParser.js`, a word-level prefix diff). That was superseded by the
 > 2-tier intra-word semantic diff `process_prediction`, whose canonical home is
 > `packages/services/ai/src/common/engine/api/parser_core.lua` (AHK port `packages/services/ai/src/windows/engine/api/parser.ahk`),
-> pinned cross-driver by `_shared/tests/corpus/llm/process_prediction_vectors.json`.
+> pinned cross-driver by `packages/services/ai/tests/common/unit/process_prediction_vectors.json`.
 > `TokenParser.js` was removed (2026-06-13) as superseded, orphaned dead code.
 
 ---
