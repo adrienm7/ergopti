@@ -327,6 +327,18 @@ for (const [id, selectors] of Object.entries(FOLLOWING_WINDOWS)) {
 	}
 }
 
+// A field's example text: the browsers' own grey was 2.4:1 to 4.6:1, and axe does
+// not measure it. It is readable on every surface a field can have.
+{
+	const example = prop(block(THEME, ':where(input, textarea)::placeholder'), 'color');
+	for (const source of APPEARANCES)
+		for (const surface of ['canvas', 'panel', 'card', 'inset', 'raised']) {
+			const back = channels(token(source, 'scale-' + surface));
+			const ratio = contrast(paint(example, undefined, source), back);
+			assert.ok(ratio >= ENHANCED_CONTRAST, `example text on ${surface}: ${ratio.toFixed(2)}:1`);
+		}
+}
+
 // The colour-blind setting under high contrast: that look's green and red won
 // over the blue and orange pair in a light appearance, the two hues the setting
 // exists to avoid.
