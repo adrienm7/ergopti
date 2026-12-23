@@ -454,6 +454,7 @@ const STATUS_DRIVERS = { keyboard_core_status: ['ahk'] };
 const APPROVED_TOP_LEVEL = [
 	'keyboard_core_status',
 	SEPARATOR,
+	'keyboard_map',
 	'tap_holds',
 	'shortcuts',
 	'gestures',

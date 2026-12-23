@@ -496,6 +496,7 @@ local OPEN_WINDOW = {
 	["open_layout_manager"]      = ConfigKeys.COMMAND.LAYOUT_MANAGER,
 	-- The navigation layer is edited in Ergopti Studio, on the source's nav layer.
 	["open_layer_editor"]        = "layout_editor_window",
+	["open_keyboard_map"]        = ConfigKeys.COMMAND.KEYBOARD_MAP,
 	["open_model_browser"]       = "model_browser",
 	["open_changelog"]           = "changelog",
 	["open_healthcheck"]         = ConfigKeys.COMMAND.HEALTHCHECK,
@@ -506,6 +507,10 @@ local OPEN_WINDOW = {
 --- diagnostics window starts its probes in its bridge's open().
 local OPEN_WINDOW_OPENER = {
 	[ConfigKeys.COMMAND.HEALTHCHECK] = function() return require("diagnostics.ui.healthcheck.bridge").open() end,
+	-- Its bridge prepares the session the page asks for.
+	[ConfigKeys.COMMAND.KEYBOARD_MAP] = function()
+		return require("core.ui.ui.webview_manager").open_app(ConfigKeys.COMMAND.KEYBOARD_MAP)
+	end,
 	-- Opened by open_layer_editor only, so on its navigation layer.
 	["layout_editor_window"] = function()
 		return require("layouts.ui.layout_manager.bridge").open_editor_window(require("core.ui.ui.webview_manager"),

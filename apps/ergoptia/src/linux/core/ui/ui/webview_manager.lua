@@ -358,7 +358,6 @@ end
 --- those four (`dl`, `token`, `hotstrings_config`) were names with a working
 --- bridge and no page, and the one that was actually called opened the hotstring
 --- delays-and-colours window as "Error: app 'hotstrings_config' not found".
----
 local BRIDGE_MODULES = {
 	config_cleanup        = "settings.ui.cleanup",
 	action_picker         = "shortcuts.ui.action_picker.bridge",
@@ -366,6 +365,7 @@ local BRIDGE_MODULES = {
 	download_window       = "updater.ui.download_window.bridge",
 	emulation_picker      = "layouts.ui.emulation_picker",
 	ergotype              = "layouts.ui.ergotype",
+	keyboard_map          = "keyboard.ui.keyboard_map",
 	error_dialog          = "diagnostics.ui.error_dialog",
 	field_report          = "diagnostics.ui.field_check.field_report",
 	healthcheck           = "diagnostics.ui.healthcheck.bridge",
@@ -375,8 +375,7 @@ local BRIDGE_MODULES = {
 	-- which gave that name a working bridge and no page: resolve_app_dir() looks
 	-- for _shared/ui/<name>/index.html and there is no _shared/ui/hotstrings_config,
 	-- so every caller using it got a window rendering "Error: app not found" while
-	-- the bridge behind it was perfectly healthy. A half-registered name is worse
-	-- than an unregistered one — it looks supported at the only place anyone checks.
+	-- the bridge behind it was healthy. A half-registered name is worse than none.
 	hotstrings_config_window = "hotstrings.ui.hotstrings_config_window.bridge",
 	metrics_apps          = "metrics.ui.metrics_apps.bridge",
 	metrics_typing        = "metrics.ui.metrics_typing.bridge",

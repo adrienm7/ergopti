@@ -426,6 +426,7 @@ _MI_StageQuit() => 0
 _MI_StageKeyboardCoreStatus() => 0
 _MI_StageErgoptiStudio() => 0
 _MI_StageTypingTrainer() => 0
+_MI_StageKeyboardMap() => 0
 _MI_StageDebug() => 0
 _MI_StageMetrics() {
  global _LMPC_State

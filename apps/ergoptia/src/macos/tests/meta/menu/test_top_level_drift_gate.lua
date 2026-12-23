@@ -36,6 +36,7 @@ local TITLE_KEYS = {
 	keyboard_layout = "menu.layout.title",
 	ergopti_studio  = "menu.studio.title",
 	typing_trainer  = "menu.typing_trainer.title",
+	keyboard_map    = "menu.keyboard_map.title",
 	hotstrings      = "menu.hotstrings.title",
 	llm             = "menu.llm.title",
 	agent           = "menu.agent.title",

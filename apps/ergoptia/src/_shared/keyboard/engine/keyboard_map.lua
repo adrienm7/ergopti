@@ -1,0 +1,285 @@
+--- _shared/keyboard/engine/keyboard_map.lua
+
+--- ==============================================================================
+--- MODULE: Keyboard Map Snapshot (Shared)
+--- DESCRIPTION:
+--- Builds the snapshot « My keyboard » draws (_shared/ui/keyboard_map/model.js
+--- describes its rows) for the macOS and Linux drivers; the Windows twin is
+--- keyboard/engine/keyboard_map.ahk. A driver hands over what its engines hold
+--- in memory, one call per setting; nothing here reads a file, so the window
+--- shows what runs and not what a file says.
+---
+--- FEATURES & RATIONALE:
+--- 1. An unset slot ("" or "none") adds no row, so a driver passes every slot
+---    it knows without asking which one is set.
+--- 2. A row says what it is, never what it means: the page finds the conflicts.
+--- 3. The labels of the actions used travel once, in the user's language, from
+---    the driver's own resolver.
+--- ==============================================================================
+
+local M = {}
+
+local PhysicalSlots = require("shortcuts.engine.physical_slots")
+local SettingEditors = require("keyboard.engine.setting_editors")
+local SlotRoles = require("shortcuts.engine.slot_roles")
+local TableUtil = require("core.text.engine.table_util")
+
+M.SCHEMA = 1
+-- The page's identity, read by every host: its folder under _shared/ui/ and
+-- apps.manifest.json key, and the bridge it posts to (host_bridge.js).
+-- config-key-literal-ok: the page directory, named like its row
+M.APP_ID = "keyboard_map"
+M.BRIDGE_NAME = "keyboard_map_bridge"
+M.RECEIVE = "receiveKeyboardMap"
+
+local NONE = "none"
+local NAV_LAYER = "nav"
+-- The family of a layer's keys: the layer is edited whole, in a window of its own.
+local LAYER = "layer"
+-- The order a tap-hold key's repeated taps are read in (tap_hold/data/SCHEMA.md).
+local MOST_TAPS = 5
+-- Slot suffixes that name a character by a word.
+local CHARACTER_OF = { period = ".", comma = ",", quote = "'", star = "★" }
+
+local Builder = {}
+Builder.__index = Builder
+
+--- Whether a slot holds something.
+local function set(value)
+	return type(value) == "string" and value ~= "" and value ~= NONE
+end
+
+--- Starts a snapshot.
+--- @param opts table { os, paused, layout = the layout's name, levels = keylayout_emulation
+---   M.levels' shape, label = function(action) -> its label, hold_label = function(modifiers)
+---   -> the name of held modifiers such as "ctrl+shift" }
+--- @return table builder
+function M.new(opts)
+	if type(opts) ~= "table" or type(opts.label) ~= "function" or type(opts.hold_label) ~= "function" then
+		error("The keyboard map needs its label functions.", 2)
+	end
+	return setmetatable({ opts = opts, rows = {}, labels = {} }, Builder)
+end
+
+--- What opens a row's editor: the layer's window, or the picker its menu row offers; nil for none.
+local function editor(ref)
+	return ref ~= nil and (ref.family == LAYER or SettingEditors.has(ref)) and ref or nil
+end
+
+--- Adds a row that runs an action.
+--- @param row table A row without its action.
+--- @param action string Action id; an unset one adds nothing.
+--- @param on boolean Whether it runs now.
+--- @param ref any What opens its editor, given back by the page; nil for none.
+function Builder:add(row, action, on, ref)
+	if not set(action) then return end
+	if self.labels[action] == nil then self.labels[action] = self.opts.label(action) end
+	row.action, row.on, row.ref = action, on == true, editor(ref)
+	self.rows[#self.rows + 1] = row
+end
+
+--- Adds a hold: a layer to open, modifiers, or an action held.
+--- @param row table A row without its effect.
+--- @param hold table { layer, modifier, action }, the first one set counting.
+--- @param on boolean
+--- @param ref any
+function Builder:add_hold(row, hold, on, ref)
+	row.hold = true
+	if set(hold.layer) then
+		row.opens, row.on, row.ref = hold.layer, on == true, editor(ref)
+		self.rows[#self.rows + 1] = row
+	elseif set(hold.modifier) then
+		local action = "hold:" .. hold.modifier
+		self.labels[action] = self.opts.hold_label(hold.modifier)
+		self:add(row, action, on, ref)
+	else
+		self:add(row, hold.action, on, ref)
+	end
+end
+
+--- Adds a tap-hold key: its taps, its holds, its repeated taps.
+--- @param key string Shared key id (caps_lock…).
+--- @param fields table The key's fields as the engine runs them (tap_hold/data/SCHEMA.md).
+--- @param on boolean Whether the feature runs now.
+function Builder:tap_hold(key, fields, on)
+	local live = on and fields.enabled ~= false
+	local function ref(slot) return { family = "tap_hold", key = key, slot = slot } end
+	self:add({ family = "tap_hold", keys = { key } }, fields.tap_action, live, ref("tap"))
+	self:add_hold({ family = "tap_hold", keys = { key } },
+		{ layer = fields.hold_layer, modifier = fields.hold_modifier, action = fields.hold_action }, live, ref("hold"))
+	for count = 2, MOST_TAPS do
+		self:add({ family = "tap_hold", keys = { key }, taps = count }, fields["tap_action_" .. count], live)
+		self:add_hold({ family = "tap_hold", keys = { key }, taps = count },
+			{ modifier = fields["hold_after_taps_" .. count] }, live)
+	end
+end
+
+--- Adds an ordered pair of keys: its tap, its hold, and the two pressed together.
+--- @param first string Shared key id held first.
+--- @param second string
+--- @param slots table { tap, hold = { layer, modifier, action }, chord }
+--- @param on boolean
+function Builder:pair(first, second, slots, on)
+	local function row(family) return { family = family, keys = { first, second } } end
+	local function ref(slot) return { family = "pair", first = first, second = second, slot = slot } end
+	self:add(row("pair"), slots.tap, on, ref("tap"))
+	self:add_hold(row("pair"), slots.hold or {}, on, ref("hold"))
+	self:add(row("chord"), slots.chord, on, ref("chord"))
+end
+
+--- Adds a chord that manages the app (AltGr with a key).
+--- @param slot string script_altgr_<key>.
+--- @param action string
+--- @param on boolean
+function Builder:script(slot, action, on)
+	self:add({ family = "script", keys = { "alt_gr", (slot:gsub("^script_altgr_", "")) } }, action, on,
+		{ family = "script", slot = slot })
+end
+
+--- Adds a number-row key that runs an action when tapped alone.
+--- @param id string tap_keys.json id.
+--- @param code string Its physical key, a W3C code.
+--- @param action string
+--- @param on boolean
+function Builder:tap_key(id, code, action, on)
+	self:add({ family = "key", keys = { code } }, action, on, { family = "tap_key", id = id })
+end
+
+--- Adds a key that always does something else, by a rule no menu changes.
+--- @param keys string[] Key ids: one for a replaced key, two for a held pair.
+--- @param action string
+--- @param on boolean
+function Builder:fixed(keys, action, on)
+	self:add({ family = #keys == 1 and "key" or "fixed", keys = keys }, action, on)
+end
+
+--- The keys and modifiers of a shortcut slot.
+--- @return string[] keys, string[] modifiers
+local function slot_parts(os, slot, physical)
+	if PhysicalSlots.is_namespace(slot) then
+		local found = physical(slot)
+		local modifiers = {}
+		for _, name in ipairs(PhysicalSlots.modifiers()) do
+			if found.mods[name] then modifiers[#modifiers + 1] = name end
+		end
+		return { found.code }, modifiers
+	end
+	local native = SlotRoles.native(os, slot)
+	local character = CHARACTER_OF[native.key] or (#native.key == 1 and native.key) or nil
+	return { character and "char:" .. character or native.key }, native.modifiers
+end
+
+--- Adds a keyboard shortcut.
+--- @param slot string Slot id (primary_g, physical…).
+--- @param action string
+--- @param on boolean
+--- @param physical function(slot) -> { code, mods } of a slot named by its physical key.
+function Builder:shortcut(slot, action, on, physical)
+	if not set(action) then return end
+	local keys, modifiers = slot_parts(self.opts.os, slot, physical)
+	self:add({ family = "shortcut", keys = keys, modifiers = modifiers }, action, on,
+		{ family = "shortcut", slot = slot })
+end
+
+--- Adds every keyboard shortcut.
+--- @param assignments table slot -> action.
+--- @param on boolean
+--- @param physical function As shortcut()'s.
+function Builder:shortcuts(assignments, on, physical)
+	for _, slot in ipairs(TableUtil.sorted_keys(assignments)) do
+		self:shortcut(slot, assignments[slot], on, physical)
+	end
+end
+
+--- Adds the number-row keys.
+--- @param tap_keys table shortcuts.engine.tap_keys.
+--- @param on boolean
+--- @param code_of function(key) -> the W3C code of a key of tap_keys.keys().
+function Builder:tap_keys(tap_keys, on, code_of)
+	for _, key in ipairs(tap_keys.keys()) do self:tap_key(key.id, code_of(key), tap_keys.get_action(key.id), on) end
+end
+
+--- Adds every key of the navigation layer, as the user's file writes it: the
+--- page names a binding as the layer editor does.
+--- @param written table key code -> binding value.
+--- @param on boolean
+function Builder:layer(written, on)
+	for _, code in ipairs(TableUtil.sorted_keys(written)) do
+		self.rows[#self.rows + 1] = { family = "layer", layer = NAV_LAYER, keys = { code }, binding = written[code],
+			on = on == true, ref = editor({ family = LAYER }) }
+	end
+end
+
+--- Adds a gesture, whose name the driver gives.
+--- @param slot string
+--- @param where string Its name.
+--- @param action string
+--- @param on boolean
+function Builder:gesture(slot, where, action, on)
+	self:add({ family = "gesture", keys = {}, where = where }, action, on, { family = "gesture", slot = slot })
+end
+
+--- Adds every gesture.
+--- @param assignments table slot -> action.
+--- @param on boolean
+--- @param label function(slot) -> its name.
+function Builder:gestures(assignments, on, label)
+	for _, slot in ipairs(TableUtil.sorted_keys(assignments)) do
+		self:gesture(slot, label(slot), assignments[slot], on)
+	end
+end
+
+--- The snapshot, ready to be encoded.
+--- @return table snapshot
+function Builder:snapshot()
+	local opts = self.opts
+	return { schema = M.SCHEMA, os = opts.os, paused = opts.paused == true, layout = opts.layout or "",
+		levels = opts.levels or {}, labels = self.labels, rows = self.rows }
+end
+
+
+
+
+-- ==================================
+-- ==================================
+-- ======= Page messages ============
+-- ==================================
+-- ==================================
+
+local Session = {}
+Session.__index = Session
+
+--- Opens the session of one window (core.ui.ui.session_window).
+--- @param opts table { snapshot = function() -> table, edit_layer = function() -> opens the layer's editor }
+--- @return table session
+function M.session(opts)
+	if type(opts) ~= "table" or type(opts.snapshot) ~= "function" or type(opts.edit_layer) ~= "function" then
+		error("The keyboard map window needs its snapshot and edit_layer ports.", 2)
+	end
+	return setmetatable({ opts = opts, closed = false }, Session)
+end
+
+--- Handles one page message.
+--- @param payload any "ready", or { action = "refresh" | "edit" | "close", ref }.
+--- @return table|nil reply The snapshot to push.
+--- @return boolean close Whether the host closes the window.
+function Session:handle(payload)
+	if self.closed then return nil, false end
+	local action = type(payload) == "table" and payload.action or payload
+	if action == "ready" or action == "refresh" then return self.opts.snapshot(), false end
+	if action == "close" then
+		self.closed = true
+		return nil, true
+	end
+	if action == "edit" and type(payload.ref) == "table" then
+		if payload.ref.family == LAYER then self.opts.edit_layer() else SettingEditors.open(payload.ref) end
+	end
+	return nil, false
+end
+
+--- Ends the session: later messages are refused.
+function Session:close()
+	self.closed = true
+end
+
+return M

@@ -36,6 +36,7 @@ local ACTIONS = {
 	{ "open_changelog", "changelog" },
 	{ "open_healthcheck", "healthcheck" },
 	{ "open_typing_trainer", "ergotype" },
+	{ "open_keyboard_map", "keyboard_map" },
 }
 
 local _failures, _checks = 0, 0

@@ -65,6 +65,7 @@ local MS_PER_SECOND = 1000
 -- Weak-key values never retain their engine key (including the bare engine).
 -- A source observation is configured-map provenance, not Hook installation.
 local nav_builds = setmetatable({}, { __mode = "k" })
+local nav_maps = setmetatable({}, { __mode = "k" })
 local original_nav_load, original_nav_capture = NavLayer.load, NavLayer.capture_source_observation
 local original_shared_root = Paths.shared_root
 local original_input_arm_state = Engine.input_arm_state
@@ -732,6 +733,7 @@ local function _build(loaded, boot)
 	-- A nonempty wrapped route remains explicitly unsupported. No record value
 	-- retains the engine key, so retirement works on LuaJIT's weak-key collector.
 	nav_builds[engine] = nav_record
+	nav_maps[engine] = nav_layer
 	Logger.info(LOG, "Tap-holds loaded: %d key(s), feature %s.", count, loaded.enabled and "on" or "off")
 	return loaded, one_shot, engine, combinations
 end
@@ -1025,6 +1027,14 @@ end
 function M.keys()
 	_require_init()
 	return _loaded.keys
+end
+
+--- What the navigation layer in force puts on each key, as the user's file
+--- writes it, for the keyboard map window.
+--- @return table written key code -> binding value.
+function M.nav_layer()
+	local map = nav_maps[_engine]
+	return map and require("keyboard.engine.layers.nav_layer").written(map) or {}
 end
 
 --- The GLOBAL delay in seconds: what a key with no delay of its own waits before

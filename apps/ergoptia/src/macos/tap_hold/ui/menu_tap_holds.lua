@@ -51,6 +51,7 @@ local ValueCheck = require("settings.engine.value_check")
 local TitleStatus = require("menu.ui.title_status")
 local TapHoldsStatus = require("tap_hold.ui.tap_holds_status")
 local Timings = require("core.timing.engine.timings")
+local SettingEditors = require("keyboard.engine.setting_editors")
 
 -- The title's status dot outlives the build that painted it: the runtime turns
 -- ready or fails later, so the shared watch repaints it (menu/ui/title_status.lua).
@@ -537,15 +538,19 @@ local function build_one_tap_hold_item(karabiner, action_index, update_menu, ena
 	-- Show "—" when nothing is configured on this key
 	local combo_label = is_bare and NONE_DISPLAY or (tap_slbl .. "  /  " .. hold_slbl)
 
+	local function pick_tap()
+		return open_slot_picker(karabiner, { slot = "tap", id = kid, presentation_id = "tap_hold_action",
+			suffix = key_label, getter = "get_tap_action", setter = "set_tap_action" }, update_menu)
+	end
+	local function pick_hold()
+		return open_slot_picker(karabiner, { slot = "hold", id = kid, presentation_id = "tap_hold_hold_action",
+			suffix = key_label, getter = "get_hold_action", setter = "set_hold_action" }, update_menu)
+	end
+	SettingEditors.offer({ family = "tap_hold", key = kid, slot = "tap" }, pick_tap)
+	SettingEditors.offer({ family = "tap_hold", key = kid, slot = "hold" }, pick_hold)
 	local key_submenu = ManifestMenu.template_rows("tap_hold_key_rows", {
-		[ConfigKeys.COMMAND.TAP_HOLD_KEY_TAP] = function()
-			return open_slot_picker(karabiner, { slot = "tap", id = kid, presentation_id = "tap_hold_action",
-				suffix = key_label, getter = "get_tap_action", setter = "set_tap_action" }, update_menu)
-		end,
-		[ConfigKeys.COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = function()
-			return open_slot_picker(karabiner, { slot = "hold", id = kid, presentation_id = "tap_hold_hold_action",
-				suffix = key_label, getter = "get_hold_action", setter = "set_hold_action" }, update_menu)
-		end,
+		[ConfigKeys.COMMAND.TAP_HOLD_KEY_TAP] = pick_tap,
+		[ConfigKeys.COMMAND.TAP_HOLD_KEY_HOLD_ACTION] = pick_hold,
 		-- The delay row opens the native dialog itself; persistence keeps its owner.
 		[ConfigKeys.COMMAND.TAP_HOLD_KEY_DELAY] = function()
 			hs.focus()
@@ -740,13 +745,13 @@ local function build_one_combo_item(karabiner, action_index, update_menu, combo_
 	local slots = {}
 	for _, slot in ipairs(CombinationLabels.SLOT_ORDER) do
 		local spec = slot_rows[slot]
-		slots[#slots + 1] = {
-			label  = string.format(i18n.get(spec.caption), labels[slot]),
-			action = function()
-				return open_slot_picker(karabiner, { slot = spec.slot, id = spec.id, presentation_id = spec.presentation_id,
-					suffix = pair_label, getter = spec.getter, setter = spec.setter }, update_menu)
-			end,
-		}
+		local function pick()
+			return open_slot_picker(karabiner, { slot = spec.slot, id = spec.id, presentation_id = spec.presentation_id,
+				suffix = pair_label, getter = spec.getter, setter = spec.setter }, update_menu)
+		end
+		local keys = combo_def.from.simultaneous
+		SettingEditors.offer({ family = "pair", first = keys[1].key_code, second = keys[2].key_code, slot = slot }, pick)
+		slots[#slots + 1] = { label = string.format(i18n.get(spec.caption), labels[slot]), action = pick }
 	end
 
 	local render_ctx = {

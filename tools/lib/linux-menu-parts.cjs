@@ -45,6 +45,7 @@ const PART_MODULES = new Set([
 	'menu.ui.builder.keep_awake',
 	'menu.ui.ergopti_studio',
 	'menu.ui.typing_trainer',
+	'menu.ui.keyboard_map',
 	'gestures.ui.menu.gestures',
 	'hotstrings.ui.menu.hotstrings',
 	'settings.ui.menu.language',

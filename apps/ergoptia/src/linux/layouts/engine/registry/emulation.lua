@@ -206,6 +206,11 @@ function M.legend_for_evdev(evdev)
 	return code ~= nil and M.legend(code) or nil
 end
 
+--- What the running emulation types on every key, level by level, for the
+--- keyboard map window (keylayout_emulation.lua M.levels).
+--- @return table|nil levels nil when the emulation is off.
+function M.levels() return _status.active and _session and Emulation.levels(_session) or nil end
+
 --- Whether a configuration has the emulation type the base layer, without
 --- loading its layout: the magic key's layout default then falls back to the
 --- manifest default, since no emulated layout is an AZERTY or a QWERTY.

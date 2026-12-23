@@ -13,7 +13,9 @@
  *    place, and shows a hyphen there; Chinese and Japanese break anywhere.
  * 2. Words that do not fit at the smallest size end with an ellipsis: the
  *    key's name, tooltip and magnifier keep the whole text.
- * 3. A key less than a unit high shows its sign alone, or one line of words.
+ * 3. What a key does while held is a filled band at its bottom, so the short and
+ *    the long press read apart without colour. The short one keeps one line.
+ * 4. A key less than a unit high shows its sign alone, or one line of words.
  * ==============================================================================
  */
 
@@ -45,6 +47,14 @@ const ACTION = Object.freeze({
 	corner: 0.16,
 	cornerX: 0.14,
 	cornerY: 0.15,
+	// With a band below: the sign, one line of words, then the band.
+	signBandY: 0.18,
+	wordsBandY: 0.45,
+	wordsBandAloneY: 0.32,
+	bandY: 0.62,
+	bandHeight: 0.26,
+	bandInset: 0.05,
+	bandRadius: 0.06,
 	// The room the corner takes on each side of a centred sign.
 	cornerRoom: 0.2,
 	padding: 0.05
@@ -197,7 +207,7 @@ export function fitWords(words, room, most) {
 }
 
 /** The sign, centred between the corner and its mirror. */
-function signText({ sign, corner }, { box, short, room, words }, measure) {
+function signText({ sign, corner, held }, { box, short, room, words }, measure) {
 	if (!sign) return [];
 	const signRoom = corner && !short ? room - 2 * ACTION.cornerRoom : room;
 	const size = Math.min(
@@ -210,15 +220,23 @@ function signText({ sign, corner }, { box, short, room, words }, measure) {
 			part: 'sign',
 			text: sign,
 			x: box.w / 2,
-			y: words ? ACTION.signY : alone,
+			y: held && !short ? ACTION.signBandY : words ? ACTION.signY : alone,
 			size: Math.max(ACTION.signMinimum, size)
 		}
 	];
 }
 
+/** One line of words at a height. */
+function oneLine(part, words, box, room, y) {
+	const { size, lines } = fitWords(words, room, 1);
+	return [{ part, text: lines[0], x: box.w / 2, y, size }];
+}
+
 /** The words' lines, centred in the space the sign leaves. */
-function wordTexts({ sign }, { box, short, room, words }) {
+function wordTexts({ sign, held }, { box, short, room, words }) {
 	if (!words) return [];
+	if (held && !short)
+		return oneLine('words', words, box, room, sign ? ACTION.wordsBandY : ACTION.wordsBandAloneY);
 	const [most, centre] = sign
 		? [ACTION.lines, ACTION.wordsY]
 		: [ACTION.linesAlone, ACTION.wordsAloneY];
@@ -233,9 +251,21 @@ function wordTexts({ sign }, { box, short, room, words }) {
 	}));
 }
 
+/** The band that says what the key does while held, and its words. */
+function bandOf(held, box, unit, lower) {
+	const y = ACTION.bandY + lower;
+	const width = box.w - 2 * ACTION.bandInset;
+	const at = { x: ACTION.bandInset, y, width, height: ACTION.bandHeight, rx: ACTION.bandRadius };
+	const attributes = Object.entries(at).map(([name, value]) => `${name}="${n(value * unit)}"`);
+	return {
+		rect: `<rect class="keyviz-action-band" ${attributes.join(' ')}/>`,
+		texts: oneLine('held', held, box, width - ACTION.bandInset, y + ACTION.bandHeight / 2)
+	};
+}
+
 /**
  * The SVG texts of an action legend.
- * @param {{sign: string, words: string, corner: string}} action
+ * @param {{sign: string, words: string, corner: string, held: string}} action
  * @param {{w: number, h: number, r?: number}} box - The key's drawn size, in
  *   key units (its first row, for an ISO Enter), and its rotation.
  * @param {number} unit - Pixels per key unit.
@@ -264,6 +294,8 @@ export function renderActionLegend(action, box, unit, measure) {
 			y: ACTION.cornerY,
 			size: ACTION.corner
 		});
+	const band = action.held && !short ? bandOf(action.held, box, unit, lower) : null;
+	if (band) texts.push(...band.texts);
 	const markup = texts.map(
 		({ part, text, x, y, size }) =>
 			`<text class="keyviz-legend keyviz-kind-action keyviz-action-${part}" x="${n(x * unit)}" ` +
@@ -273,5 +305,5 @@ export function renderActionLegend(action, box, unit, measure) {
 	const turned = box.r
 		? ` transform="rotate(${n(-box.r)} ${n((box.w / 2) * unit)} ${n((box.h / 2) * unit)})"`
 		: '';
-	return `<g class="keyviz-action"${turned}>${markup.join('')}</g>`;
+	return `<g class="keyviz-action"${turned}>${band ? band.rect : ''}${markup.join('')}</g>`;
 }

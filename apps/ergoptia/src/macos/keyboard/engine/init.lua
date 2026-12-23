@@ -4950,6 +4950,14 @@ function M.claims_tap(key_id)
 	return require("keyboard.engine.runtime.key_binding").claims_tap(_state.tap_hold_config[key_id])
 end
 
+--- What the navigation layer of the last build puts on each key, as the
+--- user's file writes it, for the keyboard map window.
+--- @return table written key code -> binding value.
+function M.get_nav_layer()
+	if not require_state("get_nav_layer") then return {} end
+	return _state.nav_layer and _state.nav_layer.written or {}
+end
+
 --- Returns the current hold action id for a key.
 --- @param key_id string Key id as defined in tap_hold_keys.json.
 --- @return string action_id

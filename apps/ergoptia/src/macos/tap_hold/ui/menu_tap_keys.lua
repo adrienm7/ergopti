@@ -28,6 +28,7 @@ local ActionPicker      = require("shortcuts.ui.action_picker")
 local ShortcutUtils     = require("shortcuts.ui.menu.utils")
 local KeyboardSlots     = require("layouts.ui.menu.keyboard_slots")
 local TapKeys           = require("shortcuts.engine.tap_keys")
+local SettingEditors = require("keyboard.engine.setting_editors")
 local Bindings          = require("shortcuts.engine.bindings")
 
 local LOG = "menu.tap_keys"
@@ -173,10 +174,12 @@ function M.provide_rows(ctx, disabled)
 			or i18n.get("menu.shortcuts.tap_keys.unassigned")
 		action_label = ParameterLabel.for_binding(action_label, gestures, TapKeys.binding_id(key.id), action)
 		local name = TapKeys.display_name(key.id, i18n)
+		local function pick() choose_action_for(key.id, name, ctx) end
+		SettingEditors.offer({ family = "tap_key", id = key.id }, pick)
 		rows[#rows + 1] = {
 			label    = LabelValue.compose(i18n.get, name, action_label),
 			disabled = disabled or nil,
-			action   = function() choose_action_for(key.id, name, ctx) end,
+			action   = pick,
 		}
 	end
 	return rows

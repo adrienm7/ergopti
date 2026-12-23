@@ -23,6 +23,7 @@ local i18n          = require("core.i18n.engine.i18n")
 local WindowTitles  = require("core.ui.engine.window_titles")
 local LabelValue = require("core.i18n.engine.label_value")
 local ManifestMenu  = require("menu.engine.manifest_menu")
+local SettingEditors = require("keyboard.engine.setting_editors")
 local ActionPicker  = require("shortcuts.ui.action_picker")
 local shortcut_utils = require("shortcuts.ui.menu.utils")
 local Logger         = require("core.logger.engine.logger")
@@ -431,13 +432,14 @@ function M.build(ctx)
 			and i18n.get("menu.gestures.mode_incremental")
 			or  i18n.get("menu.gestures.mode_single")
 
+		local function pick() open_action_chooser(slot, names(), current) end
+		SettingEditors.offer({ family = "gesture", slot = slot }, pick)
 		local slot_commands = {
 			[require("settings.engine.keys").COMMAND.GESTURE_SLOT_CHANGE_ACTION] = function()
 				-- A refused schedule is reported; an accepted one only opens the
 				-- picker later, so it is not a publication receipt.
 				if DeferredWork.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"),
-					function() open_action_chooser(slot, names(), current) end,
-					"menu_gestures.action_chooser") ~= true then return false end
+					pick, "menu_gestures.action_chooser") ~= true then return false end
 			end,
 		}
 		local slot_getters = {

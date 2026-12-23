@@ -698,7 +698,9 @@ var KEYVIZ = (function(exports) {
 	*    place, and shows a hyphen there; Chinese and Japanese break anywhere.
 	* 2. Words that do not fit at the smallest size end with an ellipsis: the
 	*    key's name, tooltip and magnifier keep the whole text.
-	* 3. A key less than a unit high shows its sign alone, or one line of words.
+	* 3. What a key does while held is a filled band at its bottom, so the short and
+	*    the long press read apart without colour. The short one keeps one line.
+	* 4. A key less than a unit high shows its sign alone, or one line of words.
 	* ==============================================================================
 	*/
 	const SOFT_HYPHEN = "­";
@@ -724,6 +726,13 @@ var KEYVIZ = (function(exports) {
 		corner: .16,
 		cornerX: .14,
 		cornerY: .15,
+		signBandY: .18,
+		wordsBandY: .45,
+		wordsBandAloneY: .32,
+		bandY: .62,
+		bandHeight: .26,
+		bandInset: .05,
+		bandRadius: .06,
 		cornerRoom: .2,
 		padding: .05
 	});
@@ -858,7 +867,7 @@ var KEYVIZ = (function(exports) {
 		};
 	}
 	/** The sign, centred between the corner and its mirror. */
-	function signText({ sign, corner }, { box, short, room, words }, measure) {
+	function signText({ sign, corner, held }, { box, short, room, words }, measure) {
 		if (!sign) return [];
 		const signRoom = corner && !short ? room - 2 * ACTION.cornerRoom : room;
 		const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / Math.max(measure(sign), wordEms(sign)));
@@ -867,13 +876,25 @@ var KEYVIZ = (function(exports) {
 			part: "sign",
 			text: sign,
 			x: box.w / 2,
-			y: words ? ACTION.signY : alone,
+			y: held && !short ? ACTION.signBandY : words ? ACTION.signY : alone,
 			size: Math.max(ACTION.signMinimum, size)
 		}];
 	}
+	/** One line of words at a height. */
+	function oneLine(part, words, box, room, y) {
+		const { size, lines } = fitWords(words, room, 1);
+		return [{
+			part,
+			text: lines[0],
+			x: box.w / 2,
+			y,
+			size
+		}];
+	}
 	/** The words' lines, centred in the space the sign leaves. */
-	function wordTexts({ sign }, { box, short, room, words }) {
+	function wordTexts({ sign, held }, { box, short, room, words }) {
 		if (!words) return [];
+		if (held && !short) return oneLine("words", words, box, room, sign ? ACTION.wordsBandY : ACTION.wordsBandAloneY);
 		const [most, centre] = sign ? [ACTION.lines, ACTION.wordsY] : [ACTION.linesAlone, ACTION.wordsAloneY];
 		const { size, lines } = fitWords(words, room, short ? 1 : most);
 		const middle = short ? box.h / 2 : centre;
@@ -885,9 +906,25 @@ var KEYVIZ = (function(exports) {
 			size
 		}));
 	}
+	/** The band that says what the key does while held, and its words. */
+	function bandOf(held, box, unit, lower) {
+		const y = ACTION.bandY + lower;
+		const width = box.w - 2 * ACTION.bandInset;
+		const at = {
+			x: ACTION.bandInset,
+			y,
+			width,
+			height: ACTION.bandHeight,
+			rx: ACTION.bandRadius
+		};
+		return {
+			rect: `<rect class="keyviz-action-band" ${Object.entries(at).map(([name, value]) => `${name}="${n$1(value * unit)}"`).join(" ")}/>`,
+			texts: oneLine("held", held, box, width - ACTION.bandInset, y + ACTION.bandHeight / 2)
+		};
+	}
 	/**
 	* The SVG texts of an action legend.
-	* @param {{sign: string, words: string, corner: string}} action
+	* @param {{sign: string, words: string, corner: string, held: string}} action
 	* @param {{w: number, h: number, r?: number}} box - The key's drawn size, in
 	*   key units (its first row, for an ISO Enter), and its rotation.
 	* @param {number} unit - Pixels per key unit.
@@ -914,8 +951,10 @@ var KEYVIZ = (function(exports) {
 			y: ACTION.cornerY,
 			size: ACTION.corner
 		});
+		const band = action.held && !short ? bandOf(action.held, box, unit, lower) : null;
+		if (band) texts.push(...band.texts);
 		const markup = texts.map(({ part, text, x, y, size }) => `<text class="keyviz-legend keyviz-kind-action keyviz-action-${part}" x="${n$1(x * unit)}" y="${n$1(y * unit)}" font-size="${n$1(size * unit)}" text-anchor="middle" dominant-baseline="central">${escapeXml(text)}</text>`);
-		return `<g class="keyviz-action"${box.r ? ` transform="rotate(${n$1(-box.r)} ${n$1(box.w / 2 * unit)} ${n$1(box.h / 2 * unit)})"` : ""}>${markup.join("")}</g>`;
+		return `<g class="keyviz-action"${box.r ? ` transform="rotate(${n$1(-box.r)} ${n$1(box.w / 2 * unit)} ${n$1(box.h / 2 * unit)})"` : ""}>${band ? band.rect : ""}${markup.join("")}</g>`;
 	}
 	Object.freeze([
 		"caps",
@@ -1118,14 +1157,14 @@ var KEYVIZ = (function(exports) {
 	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
 	*   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
 	*   text such as the layout's name, as large as fits, or with `captionSize: 'word'` the
-	*   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a
-	*   sign over short words (soft hyphens say where one breaks), its whole name when the words
-	*   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
-	*   properties (`--name` to a string or number: a heat value the page's stylesheet
-	*   turns into a colour); `name` and `description` replace the key's accessible
-	*   name and description (what the key means on the page, such as its value on a
-	*   heat map); `pressed` makes the key a toggle button pressed or not (a key the
-	*   page selects); `badge` is a short mark drawn in the key's top left corner (the
+	*   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner, held}: a
+	*   sign over short words (soft hyphens say where one breaks), its whole name when they
+	*   shorten it, the key's usual character in its corner and what it does while held on a
+	*   filled band; `style` gives the key's group CSS custom properties (`--name` to a string
+	*   or number: a heat value the page's stylesheet turns into a colour); `name` and
+	*   `description` replace the key's accessible name and description (what the key means on
+	*   the page, such as its value on a heat map); `pressed` makes the key a toggle button
+	*   pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the
 	*   order a key is typed in), hidden from assistive technology: the page says it;
 	*   `figure` draws the key as an image and not as a control, out of the board's
 	*   arrow path: a key too small to aim at that does nothing on the page;
@@ -1298,20 +1337,22 @@ var KEYVIZ = (function(exports) {
 		"sign",
 		"words",
 		"name",
-		"corner"
+		"corner",
+		"held"
 	];
 	/** The one legend of a key that runs an action. */
 	function actionLegend(action) {
-		const words = action.words ?? "";
+		const { sign = "", words = "", corner = "", held = "" } = action;
 		return {
 			slot: "single",
 			kind: "action",
-			text: action.sign || wholeWords(words),
+			text: sign || wholeWords(words),
 			name: action.name ?? wholeWords(words),
 			action: {
-				sign: action.sign ?? "",
+				sign,
 				words,
-				corner: action.corner ?? ""
+				corner,
+				held
 			}
 		};
 	}

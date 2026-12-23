@@ -1077,6 +1077,26 @@ KeyCombinationShowPairMenu(PairId, PairLabel, ShowFn := 0) {
 	PairMenu.Show()
 }
 
+; Opens the shared action picker of one slot of a pair, on what it holds now.
+; @param PairId {String} A pair id.
+; @param PairLabel {String} « First + Second », in the picker's title.
+; @param Slot {String} "tap", "hold" or "chord".
+; @returns {Any} What the picker returns.
+KeyCombinationOpenPicker(PairId, PairLabel, Slot) {
+	switch Slot {
+		case "tap":
+			return ShowActionPicker(PairLabel, KeyCombinationTapOf(PairId),
+				(ActionName) => SetKeyCombinationTap(PairId, ActionName), false, KeyCombinationBindingId(PairId))
+		case "hold":
+			return KeyCombinationShowHoldPicker(PairId, PairLabel)
+		case "chord":
+			return ShowActionPicker(t("menu.shortcuts.key_combinations_chord_title_prefix") . PairLabel,
+				KeyCombinationChordOf(PairId), (ActionName) => SetKeyCombinationChord(PairId, ActionName),
+				false, KeyCombinationBindingId(KeyCombinationChordOwnerPair(PairId)), 0, KeyCombinationChordPickerItems())
+	}
+	throw ValueError("A key pair has no such slot.", -1, Slot)
+}
+
 ; The list provider of the manifest's "key_combination_slots" entry: the tap
 ; slot and the hold slot, which both open the shared action picker, the hold
 ; on the shared hold options (the maintainer's decision of 2026-10-22).
@@ -1084,18 +1104,15 @@ KeyCombinationShowPairMenu(PairId, PairLabel, ShowFn := 0) {
 ; @param PairLabel {String} « First + Second », the title of the action picker.
 ; @returns {Array} Two rows.
 KeyCombinationSlotRows(PairId, PairLabel) {
-	TapRow := Map("action", (*) => ShowActionPicker(PairLabel, KeyCombinationTapOf(PairId),
-		(ActionName) => SetKeyCombinationTap(PairId, ActionName), false, KeyCombinationBindingId(PairId)))
+	TapRow := Map("action", (*) => KeyCombinationOpenPicker(PairId, PairLabel, "tap"))
 	TapRow["label"] := StrReplace(t("menu.shortcuts.key_combinations_hold_tap"), "%s", _KeyCombinationTapLabel(PairId))
-	HoldRow := Map("action", (*) => KeyCombinationShowHoldPicker(PairId, PairLabel))
+	HoldRow := Map("action", (*) => KeyCombinationOpenPicker(PairId, PairLabel, "hold"))
 	HoldRow["label"] := StrReplace(t("menu.shortcuts.key_combinations_hold_hold"), "%s", _KeyCombinationHoldLabel(PairId))
 	; AltGr cannot be part of a chord (section 6, point 5): its row says so.
 	if !KeyCombinationChordPairIsAllowed(PairId)
 		return [TapRow, HoldRow, Map("label", StrReplace(t("menu.shortcuts.key_combinations_chord"), "%s", t("dialog.action_picker.disabled")),
 			"disabled", true, "disabled_reason_key", "menu.shortcuts.key_combinations_chord_no_altgr")]
-	ChordRow := Map("action", (*) => ShowActionPicker(t("menu.shortcuts.key_combinations_chord_title_prefix") . PairLabel,
-		KeyCombinationChordOf(PairId), (ActionName) => SetKeyCombinationChord(PairId, ActionName),
-		false, KeyCombinationBindingId(KeyCombinationChordOwnerPair(PairId)), 0, KeyCombinationChordPickerItems()))
+	ChordRow := Map("action", (*) => KeyCombinationOpenPicker(PairId, PairLabel, "chord"))
 	ChordRow["label"] := StrReplace(t("menu.shortcuts.key_combinations_chord"), "%s", _KeyCombinationChordLabel(PairId))
 	return [TapRow, HoldRow, ChordRow]
 }

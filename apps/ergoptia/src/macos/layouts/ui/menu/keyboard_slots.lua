@@ -38,6 +38,7 @@ local ShortcutUtils = require("shortcuts.ui.menu.utils")
 local KbShortcuts  = require("shortcuts.engine")
 local InputSourceConflict = require("shortcuts.engine.input_source_conflict")
 local ManifestMenu = require("menu.engine.manifest_menu")
+local SettingEditors = require("keyboard.engine.setting_editors")
 local Labels       = require("menu.engine.labels")
 local ShellRunner  = require("core.process.adapters.shell_runner")
 local dialog       = require("core.ui.engine.dialog_util")
@@ -305,10 +306,12 @@ local function build_group_rows(group, ctx, disabled, fixed_rows)
 			action_label = ParameterLabel.for_binding(gestures.get_action_label(slot.action) or slot.action,
 				gestures, KbShortcuts.keyboard_binding_id(slot.id), slot.action)
 		end
+		local function pick() choose_action_for(slot.id, ctx) end
+		SettingEditors.offer({ family = "shortcut", slot = slot.id }, pick)
 		assigned[#assigned + 1] = {
 			label    = LabelValue.compose(i18n.get, KbShortcuts.get_keyboard_slot_label(slot.id), action_label),
 			disabled = disabled or nil,
-			action   = function() choose_action_for(slot.id, ctx) end,
+			action   = pick,
 		}
 	end
 

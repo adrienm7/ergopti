@@ -1121,6 +1121,12 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.open_keyboard_map",
+		"labels": { "fr": "⌨ Mon clavier", "en": "⌨ My keyboard" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
 		"path": "sg_actions.open_model_browser",
 		"labels": { "fr": "🤖 Catalogue de modèles", "en": "🤖 Model catalogue" },
 		"platforms": { "windows": true, "macos": true, "linux": true },

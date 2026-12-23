@@ -710,4 +710,9 @@ function M.start(ports)
 	return M.reload()
 end
 
+--- What the running emulation types on every key, level by level, for the
+--- keyboard map window (keylayout_emulation.lua M.levels).
+--- @return table|nil levels nil when the emulation is off.
+function M.levels() return _status.active and _session and Emulation.levels(_session) or nil end
+
 return M

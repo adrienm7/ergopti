@@ -181,7 +181,7 @@
 	"tree:keyboard/adapters": "macos+windows",
 	"tree:keyboard/data": "macos",
 	"tree:keyboard/engine": "linux+macos+windows",
-	"tree:keyboard/ui": "linux+macos",
+	"tree:keyboard/ui": "linux+macos+windows",
 	"tree:launcher": "macos",
 	"tree:launcher/Sources": "macos",
 	"tree:launcher/Tests": "macos",

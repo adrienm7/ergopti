@@ -10,6 +10,7 @@ local Features = require("menu.engine.manifest_reader")
 local Codec = require("core.text.engine.toml_codec")
 local CombinationLabels = require("tap_hold.engine.combination_labels")
 local LabelValue = require("core.i18n.engine.label_value")
+local SettingEditors = require("keyboard.engine.setting_editors")
 local M = {}
 
 --- Whether the chord slot of the ordered pairs is declared on this build.
@@ -152,6 +153,17 @@ function M.build(ctx,ui)
 			return edit({{section=Shared.HOLD_SECTION,key=pair,value=value}},source)
 		end)
 	end
+	-- What opens a pair's chord; none for a pair with a key no chord takes.
+	local function chord_editor(pair,label,chord)
+		return pair and function() return pick(pair,label,chord,"combo") end or nil
+	end
+	-- Offers a pair's pickers to the window that shows it, as its rows open them.
+	local function offer_editors(first,second,editors)
+		if not editable then return end
+		for slot,open in next,editors do
+			SettingEditors.offer({family="pair",first=first,second=second,slot=slot},open)
+		end
+	end
 	-- The Windows layout (maintainer decision KCD-8 of 2026-11-21, shared in
 	-- tap_hold.engine.combination_labels): one submenu per first key, ticked
 	-- when any of its pairs is set, then one row per pair and its summary,
@@ -170,6 +182,10 @@ function M.build(ctx,ui)
 					local tap_label=action_label(tap)
 					local chosen=hold_option(hold)
 					local hold_label=chosen and HoldOptions.label(chosen,t,"linux") or t("tap_hold.hold.none")
+					local editors={tap=function() return pick(pair,label,tap) end,
+						hold=function() return pick_hold(pair,label,hold) end,
+						chord=chord_editor(chord_pair,label,chord)}
+					offer_editors(first.id,second.id,editors)
 					local sub=renderer.build("key_combination_pair_menu","KeyCombinations",nil,nil,{
 						commands={[require("settings.engine.keys").COMMAND.KEY_COMBINATION_CLEAR]=function()
 							local rows={{section=Shared.TAP_SECTION,key=pair,delete=true},{section=Shared.HOLD_SECTION,key=pair,delete=true}}
@@ -178,12 +194,12 @@ function M.build(ctx,ui)
 						end},state_getters={key_combination_pair_assigned=function() return assigned end}},
 						{["key_combination_slots"]=function() local slots={
 							{label=string.format(t("menu.shortcuts.key_combinations_hold_tap"),tap_label),disabled=not editable,
-								action=function() return pick(pair,label,tap) end},
-							{label=string.format(t("menu.shortcuts.key_combinations_hold_hold"),hold_label),disabled=not editable,action=function() return pick_hold(pair,label,hold) end},
+								action=editors.tap},
+							{label=string.format(t("menu.shortcuts.key_combinations_hold_hold"),hold_label),disabled=not editable,action=editors.hold},
 						}
 						if chord_pair then slots[#slots+1]={
 							label=string.format(t("menu.shortcuts.key_combinations_chord"),action_label(chord)),disabled=not editable,
-							action=function() return pick(chord_pair,label,chord,"combo") end}
+							action=editors.chord}
 						end
 						return slots
 					end})
