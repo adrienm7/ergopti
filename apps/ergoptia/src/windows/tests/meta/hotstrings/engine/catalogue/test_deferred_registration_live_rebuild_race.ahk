@@ -21,8 +21,8 @@ _DRLR_AssertCancelOnLiveRebuild() {
 ; The behaviour is pinned by (hotstring-deferred-rank): a slice after a registry
 ; clear registers nothing. This keeps the guard on the slice itself.
 _DRLR_AssertGuardInDeferred() {
-	Body := _DriverFuncBody("HSE_DeferredRegistrationSlice")
-	Assert(Body != "", "HSE_DeferredRegistrationSlice must exist in the driver source")
+	Body := _DriverFuncBody("_HSE_DeferredSliceUnderCritical")
+	Assert(Body != "", "the body of a deferred slice must exist in the driver source")
 	
 	GuardIdx := InStr(Body, "HSE_SeqReservationCurrent(Job.Segments[")
 	Assert(GuardIdx > 0 and GuardIdx < InStr(Body, "HSE_SeqReservationOpen("),
