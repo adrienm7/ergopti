@@ -8,7 +8,8 @@
 --- the languages in which a word fires it (tools/build/tag-hotstring-conflicts.cjs).
 --- The user lists the languages they also type (hotstrings.typed_languages),
 --- globally and per application (hotstrings.typed_languages_apps), and an entry
---- whose tag meets the list in force never fires nor previews. Single entries
+--- whose tag meets the list in force never fires nor previews, unless the words
+--- before it show another language (matcher/sentence_language.lua). Single entries
 --- the user turned off (hotstrings.disabled_entries, "<group>/<section>/<trigger>")
 --- are not loaded at all.
 --- macOS and Linux run this module; Windows runs its twin in

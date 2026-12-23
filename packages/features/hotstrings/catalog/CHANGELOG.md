@@ -18,3 +18,5 @@
 - English autocorrection gains a section of common misspellings (`recieve` →
   `receive`, `definately` → `definitely`). The list was written for this
   project; public word lists only served to check it, and none is copied.
+- `common/function_words.json`: the small words of five languages that say which
+  one a sentence is written in.

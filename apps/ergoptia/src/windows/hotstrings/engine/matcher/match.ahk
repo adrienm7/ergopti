@@ -582,9 +582,11 @@ _HSE_WordBoundaryAllows(Buf, Spec, ObservedLength := 0) {
 		; cascade) passes this gate, so a language-blocked entry is refused here and
 		; a lower one can still win (hotstrings/engine/catalogue/language_conflicts.ahk).
 		; hotstrings.personal_only_apps: a pack entry is out there the same way.
-		if _HSE_BlockedHere(Spec)
-				return false
+		; A language-blocked one passes where the sentence is in another language
+		; (sentence_language.ahk).
 		MatchedLength := ObservedLength ? ObservedLength : Spec.Length
+		if _HSE_BlockedHere(Spec) and !_HSE_SentenceReleases(Buf, Spec, MatchedLength)
+				return false
 		; HSE_WORD_BOUNDARIES, not HSE_WORD_TERMINATORS. A quote does not terminate
 		; a trigger body but it does open a word, and the preview anchors on exactly
 		; this set — gating on the narrower terminator set is what made a quote-opened
@@ -718,6 +720,19 @@ _HSE_BlockedHere(Spec) {
 		return _HSE_LanguageBlocks(Spec) or (HSE_PersonalOnly and !HotstringSpecIsPersonal(Spec))
 }
 
+; Whether a blocked candidate may act all the same: only its languages keep it
+; out, and the sentence before it is in another one.
+; @param Buf {String} The text that ends with the trigger.
+; @param Spec {Object}
+; @param MatchedLength {Integer} The trigger's length in Buf.
+; @returns {Boolean}
+_HSE_SentenceReleases(Buf, Spec, MatchedLength) {
+		global HSE_PersonalOnly
+		if HSE_PersonalOnly and !HotstringSpecIsPersonal(Spec)
+				return false
+		return SentenceLanguage_Releases(SubStr(Buf, 1, StrLen(Buf) - MatchedLength), Spec.ConflictMask)
+}
+
 ; Whether a candidate is out for the languages in force: its ConflictMask (only
 ; a tagged entry has one) meets the mask of the window in front.
 _HSE_LanguageBlocks(Spec) {
@@ -731,3 +746,5 @@ _HSE_LanguageBlocks(Spec) {
 				State.mask := State.resolve.Call(Hwnd), State.hwnd := Hwnd
 		return (Spec.ConflictMask & State.mask) != 0
 }
+
+#Include %A_LineFile%\..\..\expander\sentence_language.ahk

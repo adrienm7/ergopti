@@ -42,6 +42,7 @@ const moduleMounts = require('./build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../lib/commit-scopes.cjs');
 const products = require('../lib/products.cjs');
 const { WEB_GENERATORS } = require('./web-generators.cjs');
+const { HOTSTRING_GENERATORS } = require('./hotstring-generators.cjs');
 const { SHORTCUT_GENERATORS } = require('./shortcut-generators.cjs');
 
 /**
@@ -142,27 +143,7 @@ const GENERATORS = [
 			'{tools}/build/templates/linux-portable-runtime-env.sh'
 		]
 	},
-	{
-		script: 'codegen/codegen-personal-file-descriptors.cjs',
-		outputs: [
-			'{hotstrings}/_generated/engine/catalogue/personal_files.lua',
-			'{ergoptia.windows}/_generated/personal_file_descriptors.ahk'
-		]
-	},
-	{
-		script: 'codegen/codegen-personal-info-defaults.cjs',
-		outputs: [
-			'{hotstrings}/_generated/engine/personal_info/defaults.lua',
-			'{ergoptia.windows}/_generated/personal_info_defaults.ahk'
-		]
-	},
-	{
-		script: 'codegen/codegen-insertion-policy.cjs',
-		outputs: [
-			'{hotstrings}/_generated/engine/matcher/insertion_policy_data.lua',
-			'{ergoptia.windows}/_generated/insertion_policy_data.ahk'
-		]
-	},
+	...HOTSTRING_GENERATORS,
 	{
 		script: 'codegen/codegen-window-titles.cjs',
 		outputs: [
