@@ -249,10 +249,12 @@ const typingContext = {
 		mpm_include_llm: true
 	}),
 	format_number: (value) => String(value),
+	percent_text: (value, digits = 1) => `${value.toFixed(digits)}%`,
 	get_trend_svg: () => '',
 	_t: (key) => key,
 	INFO_SVG: '',
-	render_charts: () => {}
+	render_charts: () => {},
+	write_speed_card: () => {}
 };
 typingContext.metricsManifestLabel = compileFunction(
 	read(repoPaths.rel('lab.ui', 'metrics_manifest_keys.js')),

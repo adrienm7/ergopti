@@ -4,19 +4,19 @@
 			{
 				"tag": "span",
 				"where": "class=\"stat-unit\"",
-				"count": 24,
+				"count": 18,
 				"reason": "Unit after a number (activations, km, %, words): smaller and muted inside the value; HTML has no element that marks a unit."
 			},
 			{
 				"tag": "span",
 				"where": "class=\"stat-value-line\"",
-				"count": 4,
+				"count": 1,
 				"reason": "One line of the speed value inside its paragraph, which holds only phrasing content; the line needs its own flex layout."
 			},
 			{
 				"tag": "span",
 				"where": "<span>",
-				"count": 7,
+				"count": 4,
 				"reason": "Keeps a number and its unit together as one item of the value paragraph’s flex row."
 			},
 			{
@@ -27,32 +27,14 @@
 			},
 			{
 				"tag": "span",
-				"where": "min-width:",
-				"count": 3,
-				"reason": "Number beside a drawn bar, aligned in a fixed width; it is the bar’s value in words."
-			},
-			{
-				"tag": "span",
 				"where": "${signal_color}",
 				"count": 1,
 				"reason": "Colour of the health signal word; the word itself states the signal, the colour only repeats it."
 			},
 			{
 				"tag": "div",
-				"where": "display:flex;align-items:center;gap:6px;",
-				"count": 3,
-				"reason": "Lays a drawn bar and its number out on one line of a table cell; placement only."
-			},
-			{
-				"tag": "div",
-				"where": "flex:1;height:8px",
-				"count": 3,
-				"reason": "Drawn proportion bar beside the number that states it (its track or fill); a meter element cannot take this look in WebView2, WebKit and WebKitGTK alike."
-			},
-			{
-				"tag": "div",
 				"where": "height:100%;width:",
-				"count": 5,
+				"count": 2,
 				"reason": "Drawn proportion bar beside the number that states it (its track or fill); a meter element cannot take this look in WebView2, WebKit and WebKitGTK alike."
 			},
 			{
@@ -78,6 +60,30 @@
 				"where": "class=\"loader-spinner\"",
 				"count": 1,
 				"reason": "Spinning loading mark drawn by CSS, hidden from assistive technology beside the loading text it decorates."
+			},
+			{
+				"tag": "div",
+				"where": "class=\"bar-line\"",
+				"count": 1,
+				"reason": "Lays a drawn bar and its number out on one line of a table cell; placement only."
+			},
+			{
+				"tag": "div",
+				"where": "class=\"bar-track\"",
+				"count": 1,
+				"reason": "Drawn proportion bar beside the number that states it (its track); a meter element cannot take this look in WebView2, WebKit and WebKitGTK alike."
+			},
+			{
+				"tag": "div",
+				"where": "width:${percent}%;",
+				"count": 1,
+				"reason": "Fill of the drawn proportion bar; the number beside it states its length."
+			},
+			{
+				"tag": "span",
+				"where": "${style}",
+				"count": 1,
+				"reason": "Number beside a drawn bar, aligned in a fixed width; it is the bar’s value in words."
 			}
 		],
 		"format.js": [
@@ -105,24 +111,6 @@
 		"index.html": [
 			{
 				"tag": "div",
-				"where": "class=\"filters-bar\"",
-				"count": 1,
-				"reason": "Lays its children out in one wrapping row; it is placement only and carries no meaning to name."
-			},
-			{
-				"tag": "div",
-				"where": "class=\"filter-group-",
-				"count": 2,
-				"reason": "Keeps one group of filter controls together inside the wrapping filter row; placement only."
-			},
-			{
-				"tag": "div",
-				"where": "class=\"stats-grid\"",
-				"count": 1,
-				"reason": "Grid that places the three KPI sections side by side and wraps them; placement only."
-			},
-			{
-				"tag": "div",
 				"where": "class=\"split-col\"",
 				"count": 62,
 				"reason": "Groups one term and its value inside the dl, the one grouping element HTML allows between a dl and its dt and dd."
@@ -136,38 +124,20 @@
 			{
 				"tag": "div",
 				"where": "class=\"chart-row-block-canvas\"",
-				"count": 2,
+				"count": 3,
 				"reason": "Sizing box of a chart canvas: Chart.js measures this relatively positioned parent to size its drawing, which carries the name."
 			},
 			{
 				"tag": "div",
-				"where": "min-height: 0; position: relative",
-				"count": 1,
-				"reason": "Sizing box of a chart canvas: Chart.js measures this relatively positioned parent to size its drawing, which carries the name."
-			},
-			{
-				"tag": "div",
-				"where": "flex-wrap: wrap;",
-				"count": 1,
-				"reason": "Places the precision and the speed chart sections side by side; placement only."
-			},
-			{
-				"tag": "div",
-				"where": "align-items: baseline; gap: 10px",
+				"where": "class=\"chart-title\"",
 				"count": 3,
 				"reason": "Keeps a chart's heading, its information mark and its gesture hint on one baseline; an hgroup may not hold the mark's button."
 			},
 			{
 				"tag": "div",
-				"where": "class=\"heatmaps-row\"",
+				"where": "class=\"heatmaps-row",
 				"count": 1,
 				"reason": "Lays its children out in one wrapping row; it is placement only and carries no meaning to name."
-			},
-			{
-				"tag": "div",
-				"where": "flex-direction: column; align-items: center",
-				"count": 1,
-				"reason": "Stacks the SFB heatmap under its toggle and centres both; placement only."
 			},
 			{
 				"tag": "div",
@@ -178,14 +148,8 @@
 			{
 				"tag": "div",
 				"where": "_container\"",
-				"count": 4,
+				"count": 3,
 				"reason": "Mount point the renderer fills with a captioned figure; the figure carries the meaning, the box only places it."
-			},
-			{
-				"tag": "div",
-				"where": "class=\"expanded-kpi-row\"",
-				"count": 13,
-				"reason": "Row that lays one or more KPI sections side by side and wraps them; placement only."
 			},
 			{
 				"tag": "div",

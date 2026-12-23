@@ -39,7 +39,9 @@ const PAGE_SCRIPT = ROOT + '_shared/ui/healthcheck/script.js';
 const LAYOUT_MANAGER = ROOT + '_shared/ui/layout_manager/script.js';
 const APPS_HELPERS = ROOT + '_shared/ui/metrics_apps/helpers.js';
 const APPS_CHARTS = ROOT + '_shared/ui/metrics_apps/charts.js';
-const TYPING_CHARTS = ROOT + '_shared/ui/metrics_typing/charts.js';
+const TYPING_AXES = ROOT + '_shared/ui/metrics_typing/time_axis.js';
+const TYPING_ANSWERS = ROOT + '_shared/ui/metrics_typing/answers/answers.js';
+const TYPING_ANSWER_PARTS = ROOT + '_shared/ui/metrics_typing/answers/answer_parts.js';
 const CATALOGUE_AHK = ROOT + 'windows/layouts/engine/keylayout/catalogue.ahk';
 const CATALOGUE_LUA = ROOT + '_shared/layouts/engine/composer/catalogue.lua';
 const TRY_PAGE = ROOT + '_shared/ui/layout_try/try_page.js';
@@ -427,10 +429,36 @@ module.exports = [
 			)
 	},
 	{
+		prefix: 'ui_typing.answer.',
+		files: [TYPING_ANSWERS, TYPING_ANSWER_PARTS],
+		source:
+			'the sentences metrics_typing/answers/answers.js names: in answer_text, and in the two builders that take a sentence and its chart as ids',
+		keys: () => {
+			const script = ctx.read(TYPING_ANSWERS) + ctx.read(TYPING_ANSWER_PARTS);
+			const units = allOf(
+				script,
+				/answer_most_typed\(\s*answer_top\([^\n]*\),\s*'\w+',\s*'(\w+)'/g,
+				'most typed unit'
+			);
+			const sources = allOf(script, /answer_source\('(\w+)'/g, 'text source');
+			return ctx.keysOf('ui_typing.answer.', [
+				...allOf(script, /answer_text\(\s*'(\w+)'/g, 'sentence'),
+				...allOf(
+					script,
+					/answer_most_typed\(\s*answer_top\([^\n]*\),\s*'(\w+)'/g,
+					'most typed sentence'
+				),
+				...units,
+				...sources,
+				...[...units, ...sources].map((id) => `${id}_chart`)
+			]);
+		}
+	},
+	{
 		prefix: 'ui_typing.day_',
-		files: [TYPING_CHARTS],
-		source: 'the weekday indexes days_fr maps in metrics_typing/charts.js',
-		keys: () => ctx.keysOf('ui_typing.day_', mappedIndexes(TYPING_CHARTS, 'days_fr'))
+		files: [TYPING_AXES],
+		source: 'the weekday indexes days_fr maps in metrics_typing/time_axis.js',
+		keys: () => ctx.keysOf('ui_typing.day_', mappedIndexes(TYPING_AXES, 'days_fr'))
 	},
 	{
 		prefix: 'ui_typing.heatmap_day_',
@@ -444,9 +472,9 @@ module.exports = [
 	},
 	{
 		prefix: 'ui_typing.month_',
-		files: [TYPING_CHARTS],
-		source: 'the month indexes months_fr maps in metrics_typing/charts.js',
-		keys: () => ctx.keysOf('ui_typing.month_', mappedIndexes(TYPING_CHARTS, 'months_fr'))
+		files: [TYPING_AXES],
+		source: 'the month indexes months_fr maps in metrics_typing/time_axis.js',
+		keys: () => ctx.keysOf('ui_typing.month_', mappedIndexes(TYPING_AXES, 'months_fr'))
 	},
 	{
 		prefix: 'layout_try.level.',

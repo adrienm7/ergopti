@@ -9,16 +9,12 @@
  * what they touch, regenerate, diff, restore).
  *
  * WHY OUTPUTS ARE DECLARED AND NOT GUESSED:
- * The drift gate used to name two files by hand and fell four behind. The fix
- * was to snapshot whole `_generated/` directories instead — better, but still a
- * guess, and a wrong one for the generators that write OUTSIDE those
- * directories. Measured: build-domain.cjs writes twelve files, three of which
- * (`_shared/layouts/engine/layers/terminators_catalogue.lua`,
- * `_shared/menu/data/menu_manifest.json` and `{docs}/architecture.md` from its
- * sibling) live nowhere near a `_generated/` folder. Adding that generator to a
- * directory-scoped gate would silently overwrite them in the working tree and
- * never restore them — exactly the bug the directory scan was introduced to fix,
- * one layer up.
+ * The drift gate used to name two files by hand and fell four behind, then to
+ * snapshot whole `_generated/` directories, which misses the generators that
+ * write elsewhere: build-domain.cjs writes twelve files, three of them far from
+ * any `_generated/` folder (`_shared/layouts/engine/layers/terminators_catalogue.lua`,
+ * `_shared/menu/data/menu_manifest.json` and `{docs}/architecture.md`). A
+ * directory-scoped gate would overwrite those and never restore them.
  *
  * So each entry states its own outputs, measured by running the generator and
  * recording which files it wrote. A generator that gains an output updates this

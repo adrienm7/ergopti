@@ -23,7 +23,6 @@ const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
 const data = read(repoPaths.rel('lab.ui', 'metrics_typing/data.js'));
 const html = read(repoPaths.rel('lab.ui', 'metrics_typing/index.html'));
-const main = read(repoPaths.rel('lab.ui', 'metrics_typing/main.js'));
 const state = read(repoPaths.rel('lab.ui', 'metrics_typing/state.js'));
 const host = read('apps/ergoptia/src/windows/metrics/engine/view/webview.ahk');
 const worker = read('apps/ergoptia/src/windows/metrics/engine/journal/prefetch.ahk');
@@ -96,10 +95,17 @@ assert.match(
 	/window\.complete_range_request\(payload\.request_id, payload\.status\)/,
 	'WebView2 terminal envelopes must release only their owning request'
 );
+// A top-level function of a classic script is a property of window: the page
+// must keep loading that file as one, and the function must stay unwrapped.
 assert.match(
-	main,
-	/window\.complete_range_request = complete_range_request/,
+	data,
+	/^function complete_range_request\(/m,
 	'the native WebView script must be able to reach the shared terminal function'
+);
+assert.match(
+	html,
+	/<script src="data\.js"><\/script>/,
+	'the file of the shared terminal function must stay a classic script'
 );
 assert.match(
 	macos,

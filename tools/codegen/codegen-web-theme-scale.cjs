@@ -175,7 +175,7 @@ function render(scale) {
 		properties(scale.dark, '\t\t'),
 		'\t}\n}',
 		'',
-		`:root[data-theme='dark'] {\n${properties(scale.dark, '\t')}\n}`,
+		`:root[data-a11y-contrast='high'],\n:root[data-theme='dark'] {\n${properties(scale.dark, '\t')}\n}`,
 		''
 	].join('\n');
 }

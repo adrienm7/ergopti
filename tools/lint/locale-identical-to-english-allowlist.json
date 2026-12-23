@@ -5011,6 +5011,34 @@
 		"karabiner.install_progress.log.duration": {
 			"reason": "unit-or-abbreviation",
 			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv"]
+		},
+		"ui_typing.page_data": {
+			"reason": "loanword-or-cognate",
+			"locales": ["cs", "da", "no", "sv"]
+		},
+		"ui_typing.page_ai": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["cs", "da", "he", "hi", "ja", "ko", "nl", "sv", "zh"]
+		},
+		"ui_typing.page_hotstrings": {
+			"reason": "brand-or-feature-name",
+			"locales": ["da", "de", "es", "he", "hi", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.answer.app": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "es", "it", "nl", "no", "pt", "sv"]
+		},
+		"ui_typing.answer.signal": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"ui_typing.page_records": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "nl"]
+		},
+		"ui_typing.page_filters": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
 		}
 	}
 }

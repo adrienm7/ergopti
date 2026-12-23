@@ -9,25 +9,15 @@
  * and the frontend rendering modules.
  *
  * FEATURES & RATIONALE:
- * 1. WPM Bug Fix (pauses_raw): The previous formula subtracted a pause EVENT
- *    COUNT from the character count, which is dimensionally incorrect and
- *    caused WPM with hotstrings to equal WPM without hotstrings. The fix uses
- *    all typed characters divided by app.time (which already excludes think
- *    pauses as tracked by log_manager).
+ * 1. Speed: every typed character over app.time, which leaves out the pauses.
  * 2. KPI Isolation: compute_manifest_metrics() is the ONLY place that updates
- *    the global WPM/CPM KPI card. render_current_tab() must never touch it.
- * 3. Live Updates: receive_live_update() batches rapid updates via a 10ms
- *    timer to avoid thrashing the renderer during active typing.
- * 4. Pre-Fetch Fast Path: On first load, process_manifest() checks for
- *    window._prefetch_data injected by Lua and renders the table immediately,
- *    skipping the initial poll round-trip to the backend entirely.
- * 5. Source Mode: All KPIs and table data read source flags from
- *    get_source_mode_flags() (defined in filters.js) so that every number
- *    consistently reflects the selected "Sans Ergopti+ / + Hotstrings / + IA"
- *    view mode.
- * 6. Repetitions KPI: render_repetitions_kpi() counts 2-key same-character
- *    bigrams (e.g. "aa", "ll") in the current filtered data to show whether
- *    the user relies on the ★ repeat key or types doublings manually.
+ *    the speed card. render_current_tab() must never touch it.
+ * 3. Live Updates: receive_live_update() batches rapid updates, so typing never
+ *    thrashes the renderer.
+ * 4. Pre-Fetch Fast Path: process_manifest() renders window._prefetch_data at
+ *    once, without a first round-trip to the host.
+ * 5. Source Mode: every number reads get_source_mode_flags() (filters.js), so
+ *    all follow the chosen sources.
  * ==============================================================================
  */
 
@@ -553,7 +543,7 @@ function compute_manifest_metrics() {
 
 	let hs_pct = global_hs_suggested > 0 ? (global_hs_triggers / global_hs_suggested) * 100 : 0;
 	if (hs_pct > 100) hs_pct = 100;
-	document.getElementById('hs_acc_pct').innerHTML = `${format_number(hs_pct.toFixed(1))}%`;
+	document.getElementById('hs_acc_pct').innerHTML = `${percent_text(hs_pct, 1)}`;
 	document.getElementById('hs_acc_raw').innerHTML =
 		`(${format_number(global_hs_triggers)} / ${format_number(global_hs_suggested)})`;
 	document.getElementById('hs_trend').innerHTML = get_trend_svg(
@@ -569,23 +559,12 @@ function compute_manifest_metrics() {
 
 	let llm_pct = global_llm_suggested > 0 ? (global_llm_triggers / global_llm_suggested) * 100 : 0;
 	if (llm_pct > 100) llm_pct = 100;
-	document.getElementById('llm_acc_pct').innerHTML = `${format_number(llm_pct.toFixed(1))}%`;
+	document.getElementById('llm_acc_pct').innerHTML = `${percent_text(llm_pct, 1)}`;
 	document.getElementById('llm_acc_raw').innerHTML =
 		`(${format_number(global_llm_triggers)} / ${format_number(global_llm_suggested)})`;
 	document.getElementById('llm_trend').innerHTML = get_trend_svg(
 		llm_points.map((p) => p.y).filter((y) => y > 0)
 	);
-
-	// What each figure of the two cards counts, as on every other card.
-	for (const [id, key] of [
-		['hs_info', 'ui_typing.tooltip_hs'],
-		['llm_info', 'ui_typing.tooltip_llm']
-	]) {
-		const info = document.getElementById(id);
-		if (info && typeof INFO_SVG === 'string') {
-			info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t(key)}</small>`;
-		}
-	}
 
 	// --- Render global WPM KPI card (ONLY place allowed to write this KPI) ---
 	document.getElementById('wpm_trend').innerHTML = get_trend_svg(
@@ -594,34 +573,17 @@ function compute_manifest_metrics() {
 
 	const manifest_cpm = global_time_ms > 0 ? wpm_chars_total / (global_time_ms / 60000) : 0;
 	const manifest_wpm = manifest_cpm / 5;
+	app_state.average_wpm = manifest_wpm;
 
-	const wpm_val_elem = document.getElementById('wpm_val');
-	if (wpm_val_elem) {
-		wpm_val_elem.innerHTML =
-			`<span class="stat-value-line">` +
-			`<span>${format_number(manifest_wpm.toFixed(1))} <span class="stat-unit">${_t('ui_typing.unit_mpm')}</span></span>` +
-			`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}<small class="tooltiptext">${_t('ui_typing.tooltip_mpm')}</small></button>` +
-			`</span>` +
-			`<span class="stat-value-line" style="font-size:0.65em;margin-top:5px;">` +
-			`<span>${format_number(manifest_cpm.toFixed(0))} <span class="stat-unit">${_t('ui_typing.unit_cpm')}</span></span>` +
-			`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}<small class="tooltiptext">${_t('ui_typing.tooltip_cpm_simple')}</small></button>` +
-			`</span>`;
-	}
-
-	const global_details = document.getElementById('global_details');
-	if (global_details) {
-		global_details.innerHTML =
-			`<li style="margin-top:5px;">` +
-			`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(global_raw_chars)}</strong>` +
-			` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.cpm_unit_raw_chars')}</span>` +
-			`</li>` +
-			`<li style="margin-top:3px;">` +
-			`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(global_output_chars)}</strong>` +
-			` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.cpm_unit_output_chars')}</span>` +
-			`</li>`;
-	}
+	write_speed_card(
+		manifest_cpm,
+		[_t('ui_typing.tooltip_mpm'), _t('ui_typing.tooltip_cpm_simple')],
+		global_raw_chars,
+		global_output_chars
+	);
 
 	render_charts();
+	app_state.on_render?.();
 }
 
 // ============================================
@@ -629,6 +591,37 @@ function compute_manifest_metrics() {
 // ======= 3/ Local Filter Application =======
 // ============================================
 // ============================================
+
+/**
+ * Writes the speed card: words and characters per minute, each with its help,
+ * and the characters typed and obtained.
+ * @param {number} cpm
+ * @param {[string, string]} tips - The help of each unit, in HTML.
+ * @param {number} typed
+ * @param {number} obtained
+ */
+function write_speed_card(cpm, tips, typed, obtained) {
+	const speed = (value, unit, tip, style) =>
+		`<span class="stat-value-line"${style}><span>${value} <span class="stat-unit">${_t(unit)}</span></span>` +
+		`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}<small class="tooltiptext">${tip}</small></button></span>`;
+	const characters = (count, unit) =>
+		`<li><strong>${format_number(count)}</strong> <span class="stat-unit">${_t(unit)}</span></li>`;
+	set_html(
+		'wpm_val',
+		speed(number_text(cpm / 5, 1), 'ui_typing.unit_mpm', tips[0], '') +
+			speed(
+				format_number(cpm.toFixed(0)),
+				'ui_typing.unit_cpm',
+				tips[1],
+				' style="font-size:0.65em;margin-top:5px;"'
+			)
+	);
+	set_html(
+		'global_details',
+		characters(typed, 'ui_typing.cpm_unit_raw_chars') +
+			characters(obtained, 'ui_typing.cpm_unit_output_chars')
+	);
+}
 
 /**
  * Recomputes the global speed KPI (CPM/MPM) honestly using the precise
@@ -785,9 +778,7 @@ function recompute_speed_kpi() {
 		return;
 	}
 	const output_wpm = output_cpm / 5;
-
-	const wpm_val_elem = document.getElementById('wpm_val');
-	if (!wpm_val_elem) return;
+	app_state.average_wpm = output_wpm;
 
 	const thresh_label =
 		pause_thresh >= 99999000
@@ -826,30 +817,13 @@ function recompute_speed_kpi() {
 				)
 				.replace('{chars_total}', format_number(chars_total));
 
-	wpm_val_elem.innerHTML =
-		`<span class="stat-value-line">` +
-		`<span>${format_number(output_wpm.toFixed(1))} <span class="stat-unit">${_t('ui_typing.unit_mpm')}</span></span>` +
-		`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${formula_tooltip}</small></button>` +
-		`</span>` +
-		`<span class="stat-value-line" style="font-size:0.65em;margin-top:5px;">` +
-		`<span>${format_number(output_cpm.toFixed(0))} <span class="stat-unit">${_t('ui_typing.unit_cpm')}</span></span>` +
-		`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${formula_tooltip}</small></button>` +
-		`</span>`;
-
-	const global_details = document.getElementById('global_details');
-	if (global_details) {
-		const total_trig = totals.hs_input_chars + totals.llm_input_chars;
-		const output_chars = totals.manual_chars + totals.hs_chars + totals.llm_chars - total_trig;
-		global_details.innerHTML =
-			`<li style="margin-top:5px;">` +
-			`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(totals.manual_chars)}</strong>` +
-			` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.cpm_unit_raw_chars')}</span>` +
-			`</li>` +
-			`<li style="margin-top:3px;">` +
-			`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(output_chars)}</strong>` +
-			` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.cpm_unit_output_chars')}</span>` +
-			`</li>`;
-	}
+	const typed = totals.hs_input_chars + totals.llm_input_chars;
+	write_speed_card(
+		output_cpm,
+		[formula_tooltip, formula_tooltip],
+		totals.manual_chars,
+		totals.manual_chars + totals.hs_chars + totals.llm_chars - typed
+	);
 }
 
 /**
@@ -1040,6 +1014,7 @@ function apply_local_filters() {
 	render_wellness_kpi();
 	recompute_speed_kpi();
 	render_current_tab();
+	app_state.on_render?.();
 }
 
 /**
@@ -1124,7 +1099,7 @@ function render_repetitions_kpi() {
 			(total_count > 0
 				? `<span>${format_number(rep_pct.toFixed(1))}<span class="stat-unit">%</span></span>`
 				: '—') +
-			`<button type="button" class="tooltip stat-inline-tooltip" style="color:var(--kpi-rep-color);">${INFO_SVG}` +
+			`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}` +
 			`<small class="tooltiptext">${_t('ui_typing.tooltip_rep_pct')}</small>` +
 			`</button>`;
 	}
@@ -1134,7 +1109,7 @@ function render_repetitions_kpi() {
 	if (pct_el) pct_el.innerHTML = `${format_number(rep_count)} ${_t('ui_typing.rep_doublings')}`;
 
 	const hs_pct_el = document.getElementById('rep_hs_pct');
-	if (hs_pct_el) hs_pct_el.innerHTML = `${format_number(rep_hs_pct.toFixed(1))}%`;
+	if (hs_pct_el) hs_pct_el.innerHTML = `${percent_text(rep_hs_pct, 1)}`;
 
 	const hs_raw_el = document.getElementById('rep_hs_raw');
 	if (hs_raw_el) hs_raw_el.innerHTML = `(${format_number(rep_hs)})`;
@@ -1146,16 +1121,41 @@ function render_repetitions_kpi() {
 // ===== 4.1) Doublings Table Rendering =====
 // ==========================================
 
+/** Writes markup into an element that the page may not have. */
+function set_html(id, html) {
+	const el = document.getElementById(id);
+	if (el) el.innerHTML = html;
+}
+
 /**
- * Returns a sort direction indicator arrow for a column header cell.
- * @param {string} col         - The column identifier to label.
- * @param {string} active_col  - The currently active sort column.
- * @param {boolean} sort_asc   - Whether the current sort is ascending.
- * @returns {string} Unicode arrow string appended to the column title.
+ * The head of a sortable table. It takes the catalogue's keys, never words:
+ * three tables showed French titles in every language.
+ * @param {string} handler - The page's function that a title calls with its column.
+ * @param {string} sorted - The sorted column.
+ * @param {boolean} ascending
+ * @param {Array<[string, string, string=]>} columns - Column, key of its title, alignment.
+ * @returns {string} HTML.
  */
-function _sort_arrow(col, active_col, sort_asc) {
-	if (col !== active_col) return '\u00A0\u2195';
-	return sort_asc ? '\u00A0\u2191' : '\u00A0\u2193';
+function sortable_head(handler, sorted, ascending, columns) {
+	const cells = columns.map(([column, key, align = 'start']) => {
+		const order = column === sorted ? ` aria-sort="${ascending ? 'ascending' : 'descending'}"` : '';
+		const arrow = !order ? '\u00A0↕' : ascending ? '\u00A0↑' : '\u00A0↓';
+		return (
+			`<th scope="col" style="text-align:${align}"${order}>` +
+			`<button type="button" class="th-sort" onclick="${handler}('${column}')">` +
+			`${_t(key)}${arrow}</button></th>`
+		);
+	});
+	return `<thead><tr>${cells.join('')}</tr></thead>`;
+}
+
+/** A proportion drawn beside the number that states it. */
+function bar_with_words(percent, colour, words, style = '') {
+	return (
+		`<div class="bar-line"><div class="bar-track">` +
+		`<div style="width:${percent}%;background:${colour}"></div></div>` +
+		`<span style="${style}">${words}</span></div>`
+	);
 }
 
 /**
@@ -1173,11 +1173,6 @@ function render_rep_table() {
 		if (typeof va === 'string') return _rep_sort_asc ? va.localeCompare(vb) : vb.localeCompare(va);
 		return _rep_sort_asc ? va - vb : vb - va;
 	});
-
-	const h_key = `${_t('ui_typing.rep_table_bigram')}${_sort_arrow('key', _rep_sort_col, _rep_sort_asc)}`;
-	const h_total = `${_t('ui_typing.rep_table_total')}${_sort_arrow('total', _rep_sort_col, _rep_sort_asc)}`;
-	const h_manual = `${_t('ui_typing.rep_table_manual')}${_sort_arrow('manual', _rep_sort_col, _rep_sort_asc)}`;
-	const h_star = `${_t('ui_typing.rep_table_via_star')}${_sort_arrow('star', _rep_sort_col, _rep_sort_asc)}`;
 
 	let rows_html;
 	if (sorted.length === 0) {
@@ -1201,12 +1196,12 @@ function render_rep_table() {
 	}
 
 	container.innerHTML = `<table class="ekpi-table">
-			<thead><tr>
-				<th><button type="button" class="th-sort" onclick="sort_rep_table('key')">${h_key}</button></th>
-				<th style="text-align:end"><button type="button" class="th-sort" onclick="sort_rep_table('total')">${h_total}</button></th>
-				<th style="text-align:end"><button type="button" class="th-sort" onclick="sort_rep_table('manual')">${h_manual}</button></th>
-				<th style="text-align:end"><button type="button" class="th-sort" onclick="sort_rep_table('star')">${h_star}</button></th>
-			</tr></thead>
+			${sortable_head('sort_rep_table', _rep_sort_col, _rep_sort_asc, [
+				['key', 'ui_typing.rep_table_bigram'],
+				['total', 'ui_typing.rep_table_total', 'end'],
+				['manual', 'ui_typing.rep_table_manual', 'end'],
+				['star', 'ui_typing.rep_table_via_star', 'end']
+			])}
 			<tbody>${rows_html}</tbody>
 		</table>`;
 }
@@ -1437,6 +1432,7 @@ function render_sfb_kpi() {
 
 	const val_el = document.getElementById('sfb_val');
 	const sfb_pct = bigram_total > 0 ? (sfb_total / bigram_total) * 100 : 0;
+	app_state.sfb_share = bigram_total > 0 ? sfb_pct : null;
 
 	// Primary KPI: raw SFB rate with raw count below
 	if (val_el) {
@@ -1444,7 +1440,7 @@ function render_sfb_kpi() {
 			(bigram_total > 0
 				? `<span>${format_number(sfb_pct.toFixed(1))}<span class="stat-unit">%</span></span>`
 				: '—') +
-			`<button type="button" class="tooltip stat-inline-tooltip" style="color:var(--kpi-sfb-color);">${INFO_SVG}` +
+			`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}` +
 			`<small class="tooltiptext">${_t('ui_typing.tooltip_sfb_pct')}</small>` +
 			`</button>`;
 	}
@@ -1458,13 +1454,13 @@ function render_sfb_kpi() {
 		const avoided_pct = bigram_total > 0 ? (sfb_avoided_hs / bigram_total) * 100 : 0;
 		avoided_el.innerHTML =
 			sfb_avoided_hs > 0
-				? `${format_number(sfb_avoided_hs)} ${_t('ui_typing.sfb_avoided')} (${format_number(avoided_pct.toFixed(1))}%)`
+				? `${format_number(sfb_avoided_hs)} ${_t('ui_typing.sfb_avoided')} (${percent_text(avoided_pct, 1)})`
 				: _t('ui_typing.sfb_avoided_none');
 	}
 
 	// Render the SFB heatmap with its own toggle state (independent of the
 	// SFB-block button above).
-	_render_sfb_heatmap_with_toggle();
+	draw_in_view('keyboard', 'same_finger', _render_sfb_heatmap_with_toggle);
 
 	render_sfb_table();
 }
@@ -1533,11 +1529,6 @@ function render_sfb_table() {
 		return _sfb_sort_asc ? va - vb : vb - va;
 	});
 
-	const h_pair = `${_t('ui_typing.sfb_table_pair')}${_sort_arrow('pair', _sfb_sort_col, _sfb_sort_asc)}`;
-	const h_count = `${_t('ui_typing.rep_table_total')}${_sort_arrow('count', _sfb_sort_col, _sfb_sort_asc)}`;
-	const h_finger = `${_t('ui_typing.sfb_table_finger')}${_sort_arrow('finger', _sfb_sort_col, _sfb_sort_asc)}`;
-	const h_hand = `${_t('ui_typing.sfb_table_hand')}${_sort_arrow('hand', _sfb_sort_col, _sfb_sort_asc)}`;
-
 	let rows_html;
 	if (sorted.length === 0) {
 		rows_html = `<tr><td colspan="4" style="text-align:center;padding:12px;color:var(--text-muted);">${_t('ui_typing.sfb_no_data')}</td></tr>`;
@@ -1560,12 +1551,12 @@ function render_sfb_table() {
 	}
 
 	container.innerHTML = `<table class="ekpi-table">
-			<thead><tr>
-				<th><button type="button" class="th-sort" onclick="sort_sfb_table('pair')">${h_pair}</button></th>
-				<th style="text-align:end"><button type="button" class="th-sort" onclick="sort_sfb_table('count')">${h_count}</button></th>
-				<th><button type="button" class="th-sort" onclick="sort_sfb_table('finger')">${h_finger}</button></th>
-				<th style="text-align:center"><button type="button" class="th-sort" onclick="sort_sfb_table('hand')">${h_hand}</button></th>
-			</tr></thead>
+			${sortable_head('sort_sfb_table', _sfb_sort_col, _sfb_sort_asc, [
+				['pair', 'ui_typing.sfb_table_pair'],
+				['count', 'ui_typing.rep_table_total', 'end'],
+				['finger', 'ui_typing.sfb_table_finger'],
+				['hand', 'ui_typing.sfb_table_hand', 'center']
+			])}
 			<tbody>${rows_html}</tbody>
 		</table>`;
 }
@@ -1745,9 +1736,9 @@ function render_distance_kpi() {
 	const hand_balance_el = document.getElementById('dist_hand_balance');
 	if (hand_balance_el) {
 		if (total_strokes > 0) {
-			const pct_g = ((strokes_left / total_strokes) * 100).toFixed(1);
-			const pct_d = ((strokes_right / total_strokes) * 100).toFixed(1);
-			hand_balance_el.innerHTML = `${pct_g}% / ${pct_d}%`;
+			const pct_g = percent_text((strokes_left / total_strokes) * 100, 1);
+			const pct_d = percent_text((strokes_right / total_strokes) * 100, 1);
+			hand_balance_el.innerHTML = `${pct_g} / ${pct_d}`;
 		} else {
 			hand_balance_el.innerHTML = '—';
 		}
@@ -1778,7 +1769,7 @@ function render_distance_kpi() {
 		const unit_str = `${format_number(total_km.toFixed(3))} <span class="stat-unit">km</span>`;
 		dist_val_el.innerHTML =
 			`<span>${unit_str}</span>` +
-			`<button type="button" class="tooltip stat-inline-tooltip" style="color:var(--kpi-dist-color);">${INFO_SVG}` +
+			`<button type="button" class="tooltip stat-inline-tooltip">${INFO_SVG}` +
 			`<small class="tooltiptext" style="text-align:start;">${FINGER_DISTANCE_TOOLTIP_HTML}</small>` +
 			`</button>`;
 	}
@@ -1795,7 +1786,7 @@ function render_distance_kpi() {
 
 	const dist_top_el = document.getElementById('dist_top_finger');
 	if (dist_top_el && max_finger) {
-		const label = _finger_label(max_finger);
+		const label = finger_full_name(max_finger);
 		const km = max_dist_mm / 1_000_000;
 		dist_top_el.innerHTML = `${label}\u00A0: ${format_number(km.toFixed(2))}\u00A0km`;
 	}
@@ -1823,11 +1814,6 @@ function render_dist_table() {
 		return _dist_sort_asc ? va - vb : vb - va;
 	});
 
-	const h_name = `Doigt${_sort_arrow('label', _dist_sort_col, _dist_sort_asc)}`;
-	const h_hand = `Main${_sort_arrow('hand', _dist_sort_col, _dist_sort_asc)}`;
-	const h_usage = `Charge${_sort_arrow('usage_pct', _dist_sort_col, _dist_sort_asc)}`;
-	const h_km = `Km parcourus${_sort_arrow('km', _dist_sort_col, _dist_sort_asc)}`;
-
 	let rows_html;
 	if (sorted.length === 0) {
 		rows_html = `<tr><td colspan="4" style="text-align:center;padding:12px;color:var(--text-muted);">${_t('ui_typing.no_data')}</td></tr>`;
@@ -1839,19 +1825,14 @@ function render_dist_table() {
 			.slice(0, 10)
 			.map((d) => {
 				const km_str = `${format_number(d.km.toFixed(4))} km`;
-				const pct_str = `${d.usage_pct.toFixed(1)}%`;
+				const pct_str = `${percent_text(d.usage_pct, 1)}`;
 				const bar_width = Math.round((d.usage_pct / max_pct) * 100);
-				const bar_color = d.left ? 'rgb(34, 211, 238)' : 'rgb(245, 158, 11)';
+				const bar_color = d.left ? 'var(--subject-mark)' : 'var(--subject-second)';
 				return `<tr>
 				<td>${d.label}</td>
 				<td style="text-align:center;">${d.hand}</td>
 				<td style="font-variant-numeric:tabular-nums;">
-					<div style="display:flex;align-items:center;gap:6px;">
-						<div style="flex:1;height:8px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;min-width:40px;">
-							<div style="height:100%;width:${bar_width}%;background:${bar_color};"></div>
-						</div>
-						<span style="min-width:42px;text-align:end;">${pct_str}</span>
-					</div>
+					${bar_with_words(bar_width, bar_color, pct_str)}
 				</td>
 				<td style="text-align:end;font-variant-numeric:tabular-nums;">${km_str}</td>
 			</tr>`;
@@ -1860,12 +1841,12 @@ function render_dist_table() {
 	}
 
 	container.innerHTML = `<table class="ekpi-table">
-			<thead><tr>
-				<th><button type="button" class="th-sort" onclick="sort_dist_table('label')">${h_name}</button></th>
-				<th style="text-align:center"><button type="button" class="th-sort" onclick="sort_dist_table('hand')">${h_hand}</button></th>
-				<th><button type="button" class="th-sort" onclick="sort_dist_table('usage_pct')">${h_usage}</button></th>
-				<th style="text-align:end"><button type="button" class="th-sort" onclick="sort_dist_table('km')">${h_km}</button></th>
-			</tr></thead>
+			${sortable_head('sort_dist_table', _dist_sort_col, _dist_sort_asc, [
+				['label', 'ui_typing.sfb_table_finger'],
+				['hand', 'ui_typing.sfb_table_hand', 'center'],
+				['usage_pct', 'ui_typing.page_load'],
+				['km', 'ui_typing.unit_km', 'end']
+			])}
 			<tbody>${rows_html}</tbody>
 		</table>`;
 }
@@ -1918,7 +1899,7 @@ function render_avg_words_kpi() {
 	}
 
 	sub_el.innerHTML =
-		`<strong style="color:var(--kpi-wpm-ink);font-size:1.1em;">${format_number(total_words)}</strong>` +
+		`<strong style="color:var(--subject-accent);font-size:1.1em;">${format_number(total_words)}</strong>` +
 		` <span class="stat-unit" style="font-size:0.9em;">${_t('ui_typing.unit_words_typed')}</span>`;
 }
 
@@ -2054,11 +2035,11 @@ function render_ergo_bigram_kpi() {
 			shb += count;
 			if (cls.roll_in) {
 				roll_in += count;
-				top_roll_in.push({ pair: k, count, kind: 'Roul. int.' });
+				top_roll_in.push({ pair: k, count, kind: _t('ui_typing.lbl_roll_in') });
 			}
 			if (cls.roll_out) {
 				roll_out += count;
-				top_roll_out.push({ pair: k, count, kind: 'Roul. ext.' });
+				top_roll_out.push({ pair: k, count, kind: _t('ui_typing.lbl_roll_out') });
 			}
 			if (cls.lsb) {
 				lsb += count;
@@ -2066,30 +2047,20 @@ function render_ergo_bigram_kpi() {
 			}
 			if (cls.scissor) {
 				scissor += count;
-				top_scissor.push({ pair: k, count, kind: 'Ciseau' });
+				top_scissor.push({ pair: k, count, kind: _t('ui_typing.lbl_scissors') });
 			}
 		}
 	});
 
 	const pct = (n) => (total > 0 ? (n / total) * 100 : 0);
 
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	set('ergo_shu_val', `${pct(shb).toFixed(1)}<span class="stat-unit">% SHU</span>`);
-	set('ergo_roll_in_pct', `${pct(roll_in).toFixed(1)}%`);
-	set('ergo_roll_out_pct', `${pct(roll_out).toFixed(1)}%`);
-	set('ergo_lsb_pct', `${pct(lsb).toFixed(2)}%`);
-	set('ergo_scissor_pct', `${pct(scissor).toFixed(2)}%`);
+	set_html('ergo_shu_val', `${number_text(pct(shb), 1)}<span class="stat-unit">% SHU</span>`);
+	set_html('ergo_roll_in_pct', `${percent_text(pct(roll_in), 1)}`);
+	set_html('ergo_roll_out_pct', `${percent_text(pct(roll_out), 1)}`);
+	set_html('ergo_lsb_pct', `${percent_text(pct(lsb), 2)}`);
+	set_html('ergo_scissor_pct', `${percent_text(pct(scissor), 2)}`);
 
 	show_card_state('ergo_bigram', total > 0);
-
-	// Info tooltip — concise glossary so users can self-serve the meaning.
-	const info = document.getElementById('ergo_bigram_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_ergo_bigram')}</small>`;
-	}
 
 	// Build a sortable detail table — the 12 worst pairs from each "bad" group
 	// plus the 12 best inward rolls so the user sees what to celebrate too.
@@ -2123,22 +2094,25 @@ function render_ergo_bigram_table() {
 		return _ergo_bg_sort_asc ? cmp : -cmp;
 	});
 
-	const arrow = (col) => (_ergo_bg_sort_col === col ? (_ergo_bg_sort_asc ? ' ▲' : ' ▼') : '');
 	const rows = sorted
 		.map(
 			(d) =>
 				`<tr><td>${escape_html(d.pair)}</td>` +
 				`<td style="text-align:end;">${format_number(d.count)}</td>` +
-				`<td style="text-align:center;color:var(--text-muted);">${d.kind}</td></tr>`
+				`<td style="text-align:center;color:var(--text-muted);">${escape_html(d.kind)}</td></tr>`
 		)
 		.join('');
 
-	container.innerHTML =
-		`<table class="ekpi-table"><thead><tr>` +
-		`<th style="cursor:pointer;"><button type="button" class="th-sort" onclick="sort_ergo_bigram_table('pair')">Bigramme${arrow('pair')}</button></th>` +
-		`<th style="cursor:pointer;text-align:end;"><button type="button" class="th-sort" onclick="sort_ergo_bigram_table('count')">Occurrences${arrow('count')}</button></th>` +
-		`<th style="cursor:pointer;text-align:center;"><button type="button" class="th-sort" onclick="sort_ergo_bigram_table('kind')">Type${arrow('kind')}</button></th>` +
-		`</tr></thead><tbody>${rows}</tbody></table>`;
+	container.innerHTML = `<table class="ekpi-table">${sortable_head(
+		'sort_ergo_bigram_table',
+		_ergo_bg_sort_col,
+		_ergo_bg_sort_asc,
+		[
+			['pair', 'ui_typing.errors_table_bigram'],
+			['count', 'ui_typing.errors_table_occ', 'end'],
+			['kind', 'ui_typing.col_kind', 'center']
+		]
+	)}<tbody>${rows}</tbody></table>`;
 }
 
 /**
@@ -2251,34 +2225,25 @@ function render_ergo_trigram_kpi() {
 		}
 		if (cls.redir) {
 			redir += count;
-			top_redir.push({ seq: k, count, kind: 'Redirection' });
+			top_redir.push({ seq: k, count, kind: _t('ui_typing.lbl_redir') });
 		}
 		if (cls.bad_redir) {
 			bad_redir += count;
-			top_bad_redir.push({ seq: k, count, kind: 'Mauv. redir.' });
+			top_bad_redir.push({ seq: k, count, kind: _t('ui_typing.lbl_bad_redir') });
 		}
 	});
 
 	const pct = (n) => (total > 0 ? (n / total) * 100 : 0);
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	set(
+	set_html(
 		'ergo_trigram_val',
-		`${pct(redir).toFixed(2)}<span class="stat-unit">% ${_t('ui_typing.lbl_redir')}</span>`
+		`${number_text(pct(redir), 2)}<span class="stat-unit">% ${_t('ui_typing.lbl_redir')}</span>`
 	);
-	set('ergo_sfs_pct', `${pct(sfs).toFixed(2)}%`);
-	set('ergo_sks_pct', `${pct(sks).toFixed(2)}%`);
-	set('ergo_redir_pct', `${pct(redir).toFixed(2)}%`);
-	set('ergo_bad_redir_pct', `${pct(bad_redir).toFixed(2)}%`);
+	set_html('ergo_sfs_pct', `${percent_text(pct(sfs), 2)}`);
+	set_html('ergo_sks_pct', `${percent_text(pct(sks), 2)}`);
+	set_html('ergo_redir_pct', `${percent_text(pct(redir), 2)}`);
+	set_html('ergo_bad_redir_pct', `${percent_text(pct(bad_redir), 2)}`);
 
 	show_card_state('ergo_trigram', total > 0);
-
-	const info = document.getElementById('ergo_trigram_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_ergo_trigram')}</small>`;
-	}
 
 	const top_n = (arr, n) => arr.sort((a, b) => b.count - a.count).slice(0, n);
 	_ergo_tg_data = []
@@ -2308,22 +2273,25 @@ function render_ergo_trigram_table() {
 		return _ergo_tg_sort_asc ? cmp : -cmp;
 	});
 
-	const arrow = (col) => (_ergo_tg_sort_col === col ? (_ergo_tg_sort_asc ? ' ▲' : ' ▼') : '');
 	const rows = sorted
 		.map(
 			(d) =>
 				`<tr><td>${escape_html(d.seq)}</td>` +
 				`<td style="text-align:end;">${format_number(d.count)}</td>` +
-				`<td style="text-align:center;color:var(--text-muted);">${d.kind}</td></tr>`
+				`<td style="text-align:center;color:var(--text-muted);">${escape_html(d.kind)}</td></tr>`
 		)
 		.join('');
 
-	container.innerHTML =
-		`<table class="ekpi-table"><thead><tr>` +
-		`<th style="cursor:pointer;"><button type="button" class="th-sort" onclick="sort_ergo_trigram_table('seq')">Trigramme${arrow('seq')}</button></th>` +
-		`<th style="cursor:pointer;text-align:end;"><button type="button" class="th-sort" onclick="sort_ergo_trigram_table('count')">Occurrences${arrow('count')}</button></th>` +
-		`<th style="cursor:pointer;text-align:center;"><button type="button" class="th-sort" onclick="sort_ergo_trigram_table('kind')">Type${arrow('kind')}</button></th>` +
-		`</tr></thead><tbody>${rows}</tbody></table>`;
+	container.innerHTML = `<table class="ekpi-table">${sortable_head(
+		'sort_ergo_trigram_table',
+		_ergo_tg_sort_col,
+		_ergo_tg_sort_asc,
+		[
+			['seq', 'ui_typing.tab_trigrams'],
+			['count', 'ui_typing.errors_table_occ', 'end'],
+			['kind', 'ui_typing.col_kind', 'center']
+		]
+	)}<tbody>${rows}</tbody></table>`;
 }
 
 function sort_ergo_trigram_table(col) {
@@ -2381,20 +2349,16 @@ function render_errors_kpi() {
 	});
 
 	const overall_rate = total_count > 0 ? (total_errs / total_count) * 100 : 0;
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	set(
+	set_html(
 		'errors_val',
-		`${overall_rate.toFixed(2)}<span class="stat-unit">${_t('ui_typing.unit_global_rate')}</span>`
+		`${number_text(overall_rate, 2)}<span class="stat-unit">${_t('ui_typing.unit_global_rate')}</span>`
 	);
-	set('errors_total', format_number(total_errs));
+	set_html('errors_total', format_number(total_errs));
 
 	const worst = rows.slice().sort((a, b) => b.rate - a.rate)[0];
-	set(
+	set_html(
 		'errors_worst',
-		worst ? `${escape_html(worst.pair)} (${(worst.rate * 100).toFixed(1)}%)` : '—'
+		worst ? `${escape_html(worst.pair)} (${percent_text(worst.rate * 100, 1)})` : '—'
 	);
 
 	// Cascade / recovery aggregates from the per-app fields populated Lua-side.
@@ -2408,23 +2372,16 @@ function render_errors_kpi() {
 		rec_sum += app.recovery_time_sum_ms || 0;
 		rec_count += app.recovery_time_count || 0;
 	});
-	set(
+	set_html(
 		'errors_cascades',
 		cascade_count > 0 ? `${format_number(cascade_count)} (max ${cascade_max} BS)` : '—'
 	);
-	set(
+	set_html(
 		'errors_recovery',
-		rec_count > 0
-			? `${(rec_sum / rec_count).toFixed(0)} ms (${format_number(rec_count)} corrections)`
-			: '—'
+		rec_count > 0 ? `${number_text(rec_sum / rec_count)} ms (× ${format_number(rec_count)})` : '—'
 	);
 
 	show_card_state('errors', total_errs > 0);
-
-	const info = document.getElementById('errors_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_errors')}</small>`;
-	}
 
 	_err_data = rows;
 	render_errors_table();
@@ -2448,25 +2405,28 @@ function render_errors_table() {
 		})
 		.slice(0, 20);
 
-	const arrow = (col) => (_err_sort_col === col ? (_err_sort_asc ? ' ▲' : ' ▼') : '');
 	const rows = sorted
 		.map(
 			(d) =>
 				`<tr><td>${escape_html(d.pair)}</td>` +
 				`<td style="text-align:end;">${format_number(d.count)}</td>` +
-				`<td style="text-align:end;color:var(--ekpi-errors-ink);">${format_number(d.errors)}</td>` +
-				`<td style="text-align:end;font-variant-numeric:tabular-nums;color:var(--ekpi-errors-ink);"><b>${(d.rate * 100).toFixed(1)}%</b></td>` +
+				`<td style="text-align:end;">${format_number(d.errors)}</td>` +
+				`<td style="text-align:end;font-variant-numeric:tabular-nums;"><b>${percent_text(d.rate * 100, 1)}</b></td>` +
 				`</tr>`
 		)
 		.join('');
 
-	container.innerHTML =
-		`<table class="ekpi-table"><thead><tr>` +
-		`<th style="cursor:pointer;"><button type="button" class="th-sort" onclick="sort_errors_table('pair')">${_t('ui_typing.errors_table_bigram')}${arrow('pair')}</button></th>` +
-		`<th style="cursor:pointer;text-align:end;"><button type="button" class="th-sort" onclick="sort_errors_table('count')">${_t('ui_typing.errors_table_occ')}${arrow('count')}</button></th>` +
-		`<th style="cursor:pointer;text-align:end;"><button type="button" class="th-sort" onclick="sort_errors_table('errors')">${_t('ui_typing.errors_table_errors')}${arrow('errors')}</button></th>` +
-		`<th style="cursor:pointer;text-align:end;"><button type="button" class="th-sort" onclick="sort_errors_table('rate')">${_t('ui_typing.errors_table_rate')}${arrow('rate')}</button></th>` +
-		`</tr></thead><tbody>${rows}</tbody></table>`;
+	container.innerHTML = `<table class="ekpi-table">${sortable_head(
+		'sort_errors_table',
+		_err_sort_col,
+		_err_sort_asc,
+		[
+			['pair', 'ui_typing.errors_table_bigram'],
+			['count', 'ui_typing.errors_table_occ', 'end'],
+			['errors', 'ui_typing.errors_table_errors', 'end'],
+			['rate', 'ui_typing.errors_table_rate', 'end']
+		]
+	)}<tbody>${rows}</tbody></table>`;
 }
 
 function sort_errors_table(col) {
@@ -2484,26 +2444,6 @@ function sort_errors_table(col) {
 // ======= 6.W/ HS / IA ROI KPI Rendering =======
 // ===============================================
 // ===============================================
-
-/**
- * An estimate of saved time, short enough for a card or a table cell.
- * @param {number} ms - Milliseconds.
- * @returns {string}
- */
-function format_saved_duration(ms) {
-	const fixed = (value, digits) =>
-		new Intl.NumberFormat(number_locale(), {
-			minimumFractionDigits: digits,
-			maximumFractionDigits: digits
-		}).format(value);
-	if (ms < 1000) return `${Math.round(ms)} ms`;
-	const sec = ms / 1000;
-	if (sec < 60) return `${fixed(sec, 1)} s`;
-	const min = sec / 60;
-	if (min < 60) return `${fixed(min, 1)} min`;
-	const hr = min / 60;
-	return `${fixed(hr, 2)} h`;
-}
 
 /**
  * Surfaces the productivity gain from hotstrings and IA: net characters saved
@@ -2571,36 +2511,27 @@ function render_roi_kpi() {
 	const avg_ms_per_char = manual_chars > 0 ? manual_time_ms / manual_chars : 0;
 	const time_saved_ms = total_saved * avg_ms_per_char;
 
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	set(
+	set_html(
 		'roi_val',
 		`${format_number(total_saved)}<span class="stat-unit">${_t('ui_typing.unit_chars_saved')}</span>`
 	);
-	set('roi_time_saved', total_saved > 0 ? format_saved_duration(time_saved_ms) : '—');
-	set(
+	set_html('roi_time_saved', total_saved > 0 ? duration_text(time_saved_ms) : '—');
+	set_html(
 		'roi_hs_saved',
 		`${format_number(hs_saved)} (${hs_triggers} ${_t('ui_typing.unit_triggers')})`
 	);
-	set(
+	set_html(
 		'roi_llm_saved',
 		`${format_number(llm_saved)} (${llm_triggers} ${_t('ui_typing.unit_triggers')})`
 	);
-	set(
+	set_html(
 		'roi_llm_acc',
 		llm_suggested > 0
-			? `${((llm_triggers / llm_suggested) * 100).toFixed(1)}% (${llm_triggers}/${llm_suggested})`
+			? `${percent_text((llm_triggers / llm_suggested) * 100, 1)} (${llm_triggers}/${llm_suggested})`
 			: '—'
 	);
 
 	show_card_state('roi', hs_chars + llm_chars > 0);
-
-	const info = document.getElementById('roi_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_roi')}</small>`;
-	}
 }
 
 // ===============================================
@@ -2649,25 +2580,22 @@ function render_lexical_kpi() {
 	const richness = total_words > 0 ? (unique_words / total_words) * 100 : 0;
 	const avg_len = total_words > 0 ? total_chars / total_words : 0;
 
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	set(
+	set_html(
 		'lexical_val',
-		`${richness.toFixed(1)}<span class="stat-unit">${escape_html(_t('ui_typing.unit_richness'))}</span>`
+		`${number_text(richness, 1)}<span class="stat-unit">${escape_html(_t('ui_typing.unit_richness'))}</span>`
 	);
-	set('lexical_unique', format_number(unique_words));
-	set('lexical_total', format_number(total_words));
-	set('lexical_avg_len', `${avg_len.toFixed(2)} ${escape_html(_t('ui_typing.col_chars'))}`);
-	set('lexical_top', top_word ? `${escape_html(top_word)} (${format_number(top_count)})` : '—');
+	set_html('lexical_unique', format_number(unique_words));
+	set_html('lexical_total', format_number(total_words));
+	set_html(
+		'lexical_avg_len',
+		`${number_text(avg_len, 2)} ${escape_html(_t('ui_typing.col_chars'))}`
+	);
+	set_html(
+		'lexical_top',
+		top_word ? `${escape_html(top_word)} (${format_number(top_count)})` : '—'
+	);
 
 	show_card_state('lexical', total_words > 0);
-
-	const info = document.getElementById('lexical_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_lexical')}</small>`;
-	}
 
 	// Histogram of word lengths — horizontal bars normalised to the max bucket.
 	const container = document.getElementById('lexical_distribution_container');
@@ -2686,8 +2614,8 @@ function render_lexical_kpi() {
 			`<tr>` +
 				`<td style="text-align:end;font-variant-numeric:tabular-nums;color:var(--text-muted);width:42px;">${label} ${escape_html(_t('ui_typing.col_chars'))}</td>` +
 				`<td style="padding:2px 6px;">` +
-				`<div style="height:10px;background:rgba(255,255,255,0.05);border-radius:5px;overflow:hidden;">` +
-				`<div style="height:100%;width:${pct}%;background:rgb(251, 191, 36);"></div>` +
+				`<div style="height:10px;background:var(--subject-tint);border-radius:5px;overflow:hidden;">` +
+				`<div style="height:100%;width:${pct}%;background:var(--subject-mark);"></div>` +
 				`</div>` +
 				`</td>` +
 				`<td style="text-align:end;font-variant-numeric:tabular-nums;width:60px;">${format_number(n)}</td>` +
@@ -2780,28 +2708,19 @@ function render_rhythm_kpi() {
 	const std_delay = Math.sqrt(variance);
 	const cv = mean_delay > 0 ? std_delay / mean_delay : 0;
 
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	set(
+	set_html(
 		'rhythm_val',
 		`${format_number(max_cpm.toFixed(0))}<span class="stat-unit">${_t('ui_typing.unit_cpm_burst')}</span>`
 	);
-	set(
+	set_html(
 		'rhythm_max_chars',
 		max_chars > 0 ? `${format_number(max_chars)} ${escape_html(_t('ui_typing.col_chars'))}` : '—'
 	);
-	set('rhythm_count', format_number(total_bursts));
-	set('rhythm_mean_delay', inter_count > 0 ? `${mean_delay.toFixed(0)} ms` : '—');
-	set('rhythm_cv', inter_count > 0 ? cv.toFixed(2) : '—');
+	set_html('rhythm_count', format_number(total_bursts));
+	set_html('rhythm_mean_delay', inter_count > 0 ? `${number_text(mean_delay)} ms` : '—');
+	set_html('rhythm_cv', inter_count > 0 ? number_text(cv, 2) : '—');
 
 	show_card_state('rhythm', total_bursts > 0);
-
-	const info = document.getElementById('rhythm_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_rhythm')}</small>`;
-	}
 
 	const container = document.getElementById('rhythm_distribution_container');
 	if (!container) return;
@@ -2821,8 +2740,8 @@ function render_rhythm_kpi() {
 				`<tr>` +
 				`<td style="text-align:end;font-variant-numeric:tabular-nums;color:var(--text-muted);width:78px;">${label}</td>` +
 				`<td style="padding:2px 6px;">` +
-				`<div style="height:10px;background:rgba(255,255,255,0.05);border-radius:5px;overflow:hidden;">` +
-				`<div style="height:100%;width:${pct}%;background:rgb(56, 189, 248);"></div>` +
+				`<div style="height:10px;background:var(--subject-tint);border-radius:5px;overflow:hidden;">` +
+				`<div style="height:100%;width:${pct}%;background:var(--subject-mark);"></div>` +
 				`</div>` +
 				`</td>` +
 				`<td style="text-align:end;font-variant-numeric:tabular-nums;width:60px;">${format_number(n)}</td>` +
@@ -2840,16 +2759,6 @@ function render_rhythm_kpi() {
 // ======= 6.T/ Sessions KPI Rendering =======
 // =================================================
 // =================================================
-
-function _fmt_duration_ms(ms) {
-	if (ms < 1000) return `${Math.round(ms)} ms`;
-	const sec = ms / 1000;
-	if (sec < 60) return `${sec.toFixed(1)} s`;
-	const min = sec / 60;
-	if (min < 60) return `${min.toFixed(1)} min`;
-	const hr = min / 60;
-	return `${hr.toFixed(2)} h`;
-}
 
 /**
  * Surfaces session-level diagnostics: a "session" is a block of typing with no
@@ -2870,30 +2779,21 @@ function render_sessions_kpi() {
 	});
 	const avg_ms = count > 0 ? total_active_ms / count : 0;
 
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	set(
+	set_html(
 		'sessions_val',
 		`${format_number(count)}<span class="stat-unit">${_t('ui_typing.unit_sessions')}</span>`
 	);
-	set('sessions_total_time', count > 0 ? _fmt_duration_ms(total_active_ms) : '—');
-	set('sessions_longest_time', longest_ms > 0 ? _fmt_duration_ms(longest_ms) : '—');
-	set(
+	set_html('sessions_total_time', count > 0 ? duration_text(total_active_ms) : '—');
+	set_html('sessions_longest_time', longest_ms > 0 ? duration_text(longest_ms) : '—');
+	set_html(
 		'sessions_longest_chars',
 		longest_chars > 0
 			? `${format_number(longest_chars)} ${escape_html(_t('ui_typing.col_chars'))}`
 			: '—'
 	);
-	set('sessions_avg_time', avg_ms > 0 ? _fmt_duration_ms(avg_ms) : '—');
+	set_html('sessions_avg_time', avg_ms > 0 ? duration_text(avg_ms) : '—');
 
 	show_card_state('sessions', count > 0);
-
-	const info = document.getElementById('sessions_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_sessions')}</small>`;
-	}
 }
 
 // =================================================
@@ -2985,44 +2885,35 @@ function render_records_kpi() {
 		});
 	};
 
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	set(
+	set_html(
 		'records_val',
 		`${format_number(max_cpm.toFixed(0))}<span class="stat-unit">${_t('ui_typing.unit_cpm_record')}</span>`
 	);
-	set(
+	set_html(
 		'records_burst_chars',
 		max_burst > 0
 			? `${format_number(max_burst)} ${escape_html(_t('ui_typing.col_chars'))} (${escape_html(max_burst_app)})`
 			: '—'
 	);
-	set(
+	set_html(
 		'records_session',
 		max_session_ms > 0
-			? `${_fmt_duration_ms(max_session_ms)} (${localized_short_date(max_session_date)})`
+			? `${duration_text(max_session_ms)} (${localized_short_date(max_session_date)})`
 			: '—'
 	);
-	set(
+	set_html(
 		'records_best_day',
 		best_day_chars > 0
 			? `${format_number(best_day_chars)} ${escape_html(_t('ui_typing.col_chars'))} (${localized_short_date(best_day)})`
 			: '—'
 	);
-	set(
+	set_html(
 		'records_streak',
 		streak_max > 0 ? `${escape_html(_t('ui_apps.label_days'))} ${streak_max}` : '—'
 	);
 
 	const has_data = max_burst > 0 || max_session_ms > 0 || best_day_chars > 0;
 	show_card_state('records', has_data);
-
-	const info = document.getElementById('records_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_records')}</small>`;
-	}
 }
 
 // =================================================
@@ -3032,11 +2923,11 @@ function render_records_kpi() {
 // =================================================
 
 const CHARMIX_CATEGORIES = [
-	{ key: 'letter', labelKey: 'ui_typing.charmix_letters', color: 'rgb(96,165,250)' },
-	{ key: 'digit', labelKey: 'ui_typing.charmix_digits', color: 'rgb(251,191,36)' },
-	{ key: 'punct', labelKey: 'ui_typing.charmix_punct', color: 'rgb(248,113,113)' },
-	{ key: 'space', labelKey: 'ui_typing.charmix_spaces', color: 'rgb(74,222,128)' },
-	{ key: 'other', labelKey: 'ui_typing.charmix_other', color: 'rgb(168,162,158)' }
+	{ key: 'letter', labelKey: 'ui_typing.charmix_letters' },
+	{ key: 'digit', labelKey: 'ui_typing.charmix_digits' },
+	{ key: 'punct', labelKey: 'ui_typing.charmix_punct' },
+	{ key: 'space', labelKey: 'ui_typing.charmix_spaces' },
+	{ key: 'other', labelKey: 'ui_typing.charmix_other' }
 ];
 
 /**
@@ -3057,31 +2948,10 @@ function render_charmix_kpi() {
 	});
 	const grand = totals.letter + totals.digit + totals.punct + totals.space + totals.other;
 
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	const fmt_pct = (n) => (grand > 0 ? `${((n / grand) * 100).toFixed(1)}%` : '—');
-	set(
-		'charmix_letter',
-		grand > 0 ? `${format_number(totals.letter)} (${fmt_pct(totals.letter)})` : '—'
-	);
-	set(
-		'charmix_digit',
-		grand > 0 ? `${format_number(totals.digit)} (${fmt_pct(totals.digit)})` : '—'
-	);
-	set(
-		'charmix_punct',
-		grand > 0 ? `${format_number(totals.punct)} (${fmt_pct(totals.punct)})` : '—'
-	);
-	set(
-		'charmix_space',
-		grand > 0 ? `${format_number(totals.space)} (${fmt_pct(totals.space)})` : '—'
-	);
-	set(
-		'charmix_other',
-		grand > 0 ? `${format_number(totals.other)} (${fmt_pct(totals.other)})` : '—'
-	);
+	Object.entries(totals).forEach(([kind, count]) => {
+		const share = grand > 0 ? percent_text((count / grand) * 100, 1) : '';
+		set_html(`charmix_${kind}`, share ? `${format_number(count)} (${share})` : '—');
+	});
 
 	// Headline: the dominant category and its share, gives an instant "type of
 	// content" cue (e.g. "73% lettres" → prose).
@@ -3094,19 +2964,14 @@ function render_charmix_kpi() {
 			dominant = c;
 		}
 	});
-	set(
+	set_html(
 		'charmix_val',
 		dominant && grand > 0
-			? `${((dom_n / grand) * 100).toFixed(0)}<span class="stat-unit">% ${escape_html(_t(dominant.labelKey).toLowerCase())}</span>`
+			? `${number_text((dom_n / grand) * 100)}<span class="stat-unit">% ${escape_html(_t(dominant.labelKey).toLowerCase())}</span>`
 			: `—`
 	);
 
 	show_card_state('charmix', grand > 0);
-
-	const info = document.getElementById('charmix_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_charmix')}</small>`;
-	}
 
 	// Stacked horizontal bar — segments proportional to each category's share,
 	// labelled inline when the segment is wide enough to fit text.
@@ -3120,21 +2985,16 @@ function render_charmix_kpi() {
 		const n = totals[c.key] || 0;
 		const pct = (n / grand) * 100;
 		const category = escape_html(_t(c.labelKey));
-		const label = pct >= 6 ? `${category} ${pct.toFixed(0)}%` : '';
-		const tooltip = `${category} ${pct.toFixed(2)}%`;
+		const label = pct >= 6 ? `${category} ${percent_text(pct, 0)}` : '';
+		const tooltip = `${category} ${percent_text(pct, 2)}`;
 		return { ...c, n, pct, label, tooltip };
 	}).filter((s) => s.pct > 0);
 	const bar_html = segments
-		.map(
-			(s) =>
-				`<div title="${s.tooltip}" ` +
-				`style="flex-basis:${s.pct}%;background:${s.color};display:flex;align-items:center;justify-content:center;` +
-				`color:${ThemeTokens.color('hue-0f172a')};font-size:11px;font-weight:600;overflow:hidden;white-space:nowrap;">${s.label}</div>`
-		)
+		.map((s) => `<div title="${s.tooltip}" ` + `style="flex-basis:${s.pct}%">${s.label}</div>`)
 		.join('');
 	container.innerHTML =
 		`<p style="font-size:11px;color:var(--text-muted);margin:8px 0 4px 0;">${_t('ui_typing.label_charmix_dist').replace('%s', format_number(grand))}</p>` +
-		`<div role="img" aria-label="${segments.map((s) => s.tooltip).join(', ')}" style="display:flex;height:24px;border-radius:6px;overflow:hidden;">${bar_html}</div>`;
+		`<div role="img" class="char-mix" aria-label="${segments.map((s) => s.tooltip).join(', ')}">${bar_html}</div>`;
 }
 
 // =================================================
@@ -3202,11 +3062,7 @@ function render_apps_kpi() {
 			switches_out: a.switches_out
 		}));
 
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-	set(
+	set_html(
 		'apps_val',
 		`${format_number(_apps_data.length)}<span class="stat-unit">${_t('ui_typing.unit_active_apps')}</span>`
 	);
@@ -3221,13 +3077,15 @@ function render_apps_kpi() {
 	// Headline: fastest app (CPM) — only consider apps with ≥ 200 chars to avoid
 	// crowning a 3-keystroke fluke.
 	const fastest = _apps_data.filter((d) => d.chars >= 200).sort((a, b) => b.cpm - a.cpm)[0];
-	set(
+	set_html(
 		'apps_fastest',
-		fastest ? `${escape_html(fastest.name)} (${fastest.cpm.toFixed(0)} CPM)` : '—'
+		fastest
+			? `${escape_html(fastest.name)} (${number_text(fastest.cpm)} ${_t('ui_typing.unit_cpm')})`
+			: '—'
 	);
 
 	const top_vol = _apps_data.slice().sort((a, b) => b.chars - a.chars)[0];
-	set(
+	set_html(
 		'apps_top_volume',
 		top_vol
 			? `${escape_html(top_vol.name)} (${format_number(top_vol.chars)} ${escape_html(_t('ui_typing.col_chars'))})`
@@ -3246,7 +3104,7 @@ function render_apps_kpi() {
 		});
 	});
 	const top_pair = Array.from(pair_count.values()).sort((a, b) => b.count - a.count)[0];
-	set(
+	set_html(
 		'apps_top_pair',
 		top_pair
 			? `${escape_html(top_pair.endpoints.join(' ↔ '))} (${format_number(top_pair.count)}×)`
@@ -3256,14 +3114,14 @@ function render_apps_kpi() {
 	// Layouts seen — sorted by usage, top 3 to keep the value compact
 	const layouts_sorted = Object.entries(layouts_total).sort((a, b) => b[1] - a[1]);
 	if (layouts_sorted.length === 0) {
-		set('apps_layouts', '—');
+		set_html('apps_layouts', '—');
 	} else {
 		const txt = layouts_sorted
 			.slice(0, 3)
 			.map(([id, n]) => `${escape_html(id)} (${format_number(n)}×)`)
 			.join(', ');
 		const more = layouts_sorted.length > 3 ? ` +${layouts_sorted.length - 3}` : '';
-		set('apps_layouts', txt + more);
+		set_html('apps_layouts', txt + more);
 	}
 
 	// Modifier with the highest mean hold — only consider entries with ≥ 5
@@ -3281,20 +3139,15 @@ function render_apps_kpi() {
 	});
 	if (top_mod) {
 		const label = KC_LABELS_LOCAL[top_mod.kc] || `kc${top_mod.kc}`;
-		set(
+		set_html(
 			'apps_top_mod_hold',
 			`${escape_html(label)} <span style="color:var(--text-muted);font-weight:400;">${Math.round(top_mod.mean)} ms (max ${top_mod.m})</span>`
 		);
 	} else {
-		set('apps_top_mod_hold', '—');
+		set_html('apps_top_mod_hold', '—');
 	}
 
 	show_card_state('apps', true);
-
-	const info = document.getElementById('apps_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_apps')}</small>`;
-	}
 
 	render_apps_table();
 }
@@ -3317,13 +3170,7 @@ function render_apps_table() {
 		})
 		.slice(0, 12);
 
-	const arrow = (col) => (_apps_sort_col === col ? (_apps_sort_asc ? ' ▲' : ' ▼') : '');
 	const max_chars = Math.max(...sorted.map((d) => d.chars));
-	const fmt_dur = (ms) => {
-		if (ms < 60_000) return `${(ms / 1000).toFixed(0)} s`;
-		if (ms < 3600_000) return `${(ms / 60_000).toFixed(1)} min`;
-		return `${(ms / 3600_000).toFixed(2)} h`;
-	};
 	const rows = sorted
 		.map((d) => {
 			const bar_pct = max_chars > 0 ? Math.round((d.chars / max_chars) * 100) : 0;
@@ -3331,27 +3178,26 @@ function render_apps_table() {
 				`<tr>` +
 				`<td>${escape_html(d.name)}</td>` +
 				`<td style="font-variant-numeric:tabular-nums;">` +
-				`<div style="display:flex;align-items:center;gap:6px;">` +
-				`<div style="flex:1;height:8px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;min-width:40px;">` +
-				`<div style="height:100%;width:${bar_pct}%;background:rgb(232, 121, 249);"></div>` +
-				`</div>` +
-				`<span style="min-width:64px;text-align:end;">${format_number(d.chars)}</span>` +
-				`</div>` +
+				bar_with_words(bar_pct, 'var(--subject-mark)', format_number(d.chars)) +
 				`</td>` +
-				`<td style="text-align:end;font-variant-numeric:tabular-nums;">${d.cpm > 0 ? d.cpm.toFixed(0) : '—'}</td>` +
-				`<td style="text-align:end;font-variant-numeric:tabular-nums;color:var(--text-muted);">${fmt_dur(d.time_ms)}</td>` +
+				`<td style="text-align:end;font-variant-numeric:tabular-nums;">${d.cpm > 0 ? number_text(d.cpm) : '—'}</td>` +
+				`<td style="text-align:end;font-variant-numeric:tabular-nums;color:var(--text-muted);">${duration_text(d.time_ms)}</td>` +
 				`</tr>`
 			);
 		})
 		.join('');
 
-	container.innerHTML =
-		`<table class="ekpi-table"><thead><tr>` +
-		`<th style="cursor:pointer;"><button type="button" class="th-sort" onclick="sort_apps_table('name')">${_t('ui_typing.col_app')}${arrow('name')}</button></th>` +
-		`<th style="cursor:pointer;"><button type="button" class="th-sort" onclick="sort_apps_table('chars')">${_t('ui_typing.col_chars')}${arrow('chars')}</button></th>` +
-		`<th style="cursor:pointer;text-align:end;"><button type="button" class="th-sort" onclick="sort_apps_table('cpm')">${_t('ui_typing.unit_cpm')}${arrow('cpm')}</button></th>` +
-		`<th style="cursor:pointer;text-align:end;"><button type="button" class="th-sort" onclick="sort_apps_table('time_ms')">${_t('ui_typing.col_active_time')}${arrow('time_ms')}</button></th>` +
-		`</tr></thead><tbody>${rows}</tbody></table>`;
+	container.innerHTML = `<table class="ekpi-table">${sortable_head(
+		'sort_apps_table',
+		_apps_sort_col,
+		_apps_sort_asc,
+		[
+			['name', 'ui_typing.col_app'],
+			['chars', 'ui_typing.col_chars'],
+			['cpm', 'ui_typing.unit_cpm', 'end'],
+			['time_ms', 'ui_typing.col_active_time', 'end']
+		]
+	)}<tbody>${rows}</tbody></table>`;
 }
 
 function sort_apps_table(col) {
@@ -3443,19 +3289,6 @@ function render_wellness_kpi() {
 	});
 
 	const active_ratio = app_time_ms > 0 ? (active_time_ms / app_time_ms) * 100 : 0;
-	const set = (id, html) => {
-		const el = document.getElementById(id);
-		if (el) el.innerHTML = html;
-	};
-
-	// Format ms → "Xh Ym" / "Xm Ys" / "Xs" for compact display
-	const fmt_dur = (ms) => {
-		if (!ms || ms <= 0) return '—';
-		const s = Math.floor(ms / 1000);
-		if (s >= 3600) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
-		if (s >= 60) return `${Math.floor(s / 60)}m ${s % 60}s`;
-		return `${s}s`;
-	};
 
 	// Headline: a colour-coded "wellness signal". Red when long sessions or
 	// extreme finger streaks dominate; green when balanced.
@@ -3473,33 +3306,34 @@ function render_wellness_kpi() {
 			signal_color = 'color:var(--ekpi-roi-ink);';
 		}
 	}
-	set('wellness_val', `<span style="${signal_color}">${signal_label}</span>`);
+	set_html('wellness_val', `<span style="${signal_color}">${signal_label}</span>`);
 
-	set('wellness_active_ratio', app_time_ms > 0 ? `${active_ratio.toFixed(1)}%` : '—');
-	set('wellness_finger_streak', max_finger_streak > 0 ? `${max_finger_streak} touches` : '—');
-	set('wellness_hand_streak', max_hand_streak > 0 ? `${max_hand_streak} touches` : '—');
-	set('wellness_long_sessions', `${long_sessions}`);
-	set(
+	set_html('wellness_active_ratio', app_time_ms > 0 ? `${percent_text(active_ratio, 1)}` : '—');
+	set_html(
+		'wellness_finger_streak',
+		max_finger_streak > 0 ? `${max_finger_streak} ${_t('ui_typing.unit_keyspressed')}` : '—'
+	);
+	set_html(
+		'wellness_hand_streak',
+		max_hand_streak > 0 ? `${max_hand_streak} ${_t('ui_typing.unit_keyspressed')}` : '—'
+	);
+	set_html('wellness_long_sessions', `${long_sessions}`);
+	set_html(
 		'wellness_autorepeat',
 		auto_repeat > 0
-			? `${format_number(auto_repeat)} (${((auto_repeat / Math.max(1, total_chars)) * 100).toFixed(2)}%)`
+			? `${format_number(auto_repeat)} (${percent_text((auto_repeat / Math.max(1, total_chars)) * 100, 2)})`
 			: '—'
 	);
-	set(
+	set_html(
 		'wellness_focus_latency',
 		focus_lat_count > 0
 			? `${Math.round(focus_lat_sum_ms / focus_lat_count)} ms <span style="color:var(--text-muted);font-weight:400;">(n=${focus_lat_count})</span>`
 			: '—'
 	);
-	set('wellness_passive_ms', passive_ms > 0 ? fmt_dur(passive_ms) : '—');
+	set_html('wellness_passive_ms', passive_ms > 0 ? duration_text(passive_ms) : '—');
 
 	const has_data = total_chars > 0 || total_strokes > 0;
 	show_card_state('wellness', has_data);
-
-	const info = document.getElementById('wellness_info');
-	if (info && typeof INFO_SVG === 'string') {
-		info.innerHTML = `${INFO_SVG}<small class="tooltiptext" style="text-align:start;">${_t('ui_typing.tooltip_wellness')}</small>`;
-	}
 
 	// Cumulative finger load: horizontal bar showing each finger's share of
 	// strokes, colour-coded by hand. Highlights chronic asymmetry over the
@@ -3527,21 +3361,16 @@ function render_wellness_kpi() {
 		const pct = total_strokes > 0 ? (n / total_strokes) * 100 : 0;
 		const bar_pct = max_load > 0 ? (n / max_load) * 100 : 0;
 		const label = finger_bare_name(f);
-		const hand_color = finger_hand(f) === 'left' ? 'rgb(34, 211, 238)' : 'rgb(245, 158, 11)';
+		const hand_color = finger_hand(f) === 'left' ? 'var(--subject-mark)' : 'var(--subject-second)';
 		// Colour cells with > 18% of total load in red — well above the ~12.5%
 		// expected for an even 8-finger distribution.
-		const text_color = pct > 18 ? 'color:rgb(248,113,113);font-weight:600;' : '';
+		const text_color = pct > 18 ? 'color:var(--scale-red-ink);font-weight:600;' : '';
 		return (
 			`<tr>` +
 			`<td style="color:var(--text-muted);width:90px;">${label}</td>` +
 			`<td style="text-align:center;width:24px;">${finger_hand_letter(f)}</td>` +
 			`<td style="padding:2px 6px;">` +
-			`<div style="display:flex;align-items:center;gap:6px;">` +
-			`<div style="flex:1;height:8px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;min-width:40px;">` +
-			`<div style="height:100%;width:${bar_pct}%;background:${hand_color};"></div>` +
-			`</div>` +
-			`<span style="min-width:48px;text-align:end;${text_color}">${pct.toFixed(1)}%</span>` +
-			`</div>` +
+			bar_with_words(bar_pct, hand_color, percent_text(pct, 1), text_color) +
 			`</td>` +
 			`<td style="text-align:end;font-variant-numeric:tabular-nums;width:80px;">${format_number(n)}</td>` +
 			`</tr>`

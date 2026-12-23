@@ -19,7 +19,7 @@
 // 4. Drawn for the width it is given: the names that do not fit are left out of
 //    the picture, never out of the table.
 //
-// Classic script, WebView2 87 and macOS 11. Needs dom_utils.js.
+// Classic script, WebView2 87 and macOS 11. Needs answer_drawing.js.
 // ==============================================================================
 
 var AnswerCharts = (function () {
@@ -29,8 +29,16 @@ var AnswerCharts = (function () {
 	// Geometry in the drawing's own units, one unit per CSS pixel at 100 %.
 	var PLOT_TOP = 20;
 	var PLOT_BOTTOM = 26;
-	var AXIS_GAP = 8;
-	var LETTER = 7.5;
+	var AXIS_GAP = AnswerDrawing.AXIS_GAP;
+	var LETTER = AnswerDrawing.LETTER;
+	// The height of a line of names, of a row, and the space under a written figure.
+	var LINE = 16;
+	var ROW = 28;
+	var FIGURE_GAP = 9;
+	// What the ground of a written figure keeps clear on each side of it.
+	var GROUND_EDGE = 4;
+	// The most a row's name may take of the width.
+	var ROW_NAMES = 0.45;
 	var COLUMN_SHARE = 0.62;
 	var COLUMN_WIDEST = 40;
 	var COLUMN_RADIUS = 4;
@@ -41,115 +49,140 @@ var AnswerCharts = (function () {
 	var DONUT_GAP = 0.014;
 	// Below this share a slice has no room for its label beside it.
 	var DONUT_LABEL_SHARE = 0.035;
-	var NICE_STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
-	/** The smallest round number at or above a value. */
-	function roundUp(value) {
-		if (!(value > 0)) return 1;
-		var power = Math.pow(10, Math.floor(Math.log10(value)));
-		for (var i = 0; i < NICE_STEPS.length; i++)
-			if (NICE_STEPS[i] * power >= value * (1 - 1e-9)) return NICE_STEPS[i] * power;
-		throw new Error('answer_charts.js: no round number above ' + value);
-	}
+	var fixed = AnswerDrawing.fixed;
+	var requireNumbers = AnswerDrawing.requireNumbers;
+	var text = AnswerDrawing.text;
+	var figure = AnswerDrawing.figure;
+	var grid = AnswerDrawing.grid;
+	var roomFor = AnswerDrawing.roomFor;
+	var roundUp = AnswerDrawing.roundUp;
 
-	function fixed(value) {
-		return String(Math.round(value * 10) / 10);
-	}
-
-	function requireNumbers(values) {
-		if (!values.length || !values.every(Number.isFinite))
-			throw new Error('answer_charts.js: a chart needs finite numbers');
-	}
-
-	/** One text of a drawing. */
-	function text(x, y, words, options) {
-		var o = options || {};
+	/** One column, its top corners round. */
+	function columnMark(middle, wide, top, base) {
+		var radius = Math.min(COLUMN_RADIUS, wide / 2, base - top);
+		var r = fixed(radius);
 		return (
-			'<text x="' +
-			fixed(x) +
-			'" y="' +
-			fixed(y) +
-			'"' +
-			(o.anchor ? ' text-anchor="' + o.anchor + '"' : '') +
-			(o.strong ? ' class="strong"' : '') +
-			'>' +
-			escapeHtml(words) +
-			'</text>'
-		);
-	}
-
-	/** The figure around a drawing: its picture, then its values as a table. */
-	function figure(kind, chart, width, height, marks) {
-		if (!chart.label || !chart.head || !chart.valuesLabel)
-			throw new Error(
-				'answer_charts.js: a chart needs its label, its table head and its values label'
-			);
-		var rows = chart.points
-			.map(function (point) {
-				return (
-					'<tr><th scope="row">' +
-					escapeHtml(point.name) +
-					'</th><td>' +
-					escapeHtml(chart.format(point.value)) +
-					'</td></tr>'
-				);
-			})
-			.join('');
-		return (
-			'<figure class="answer-chart is-' +
-			kind +
-			'"><svg role="img" aria-label="' +
-			escapeHtml(chart.label) +
-			'" viewBox="0 0 ' +
-			fixed(width) +
+			'<path class="mark" d="M' +
+			fixed(middle - wide / 2) +
 			' ' +
-			fixed(height) +
-			'">' +
-			marks +
-			'</svg><details><summary>' +
-			escapeHtml(chart.valuesLabel) +
-			'</summary><table><thead><tr><th scope="col">' +
-			escapeHtml(chart.head[0]) +
-			'</th><th scope="col">' +
-			escapeHtml(chart.head[1]) +
-			'</th></tr></thead><tbody>' +
-			rows +
-			'</tbody></table></details></figure>'
+			fixed(base) +
+			('V' + fixed(top + radius)) +
+			('q0-' + r + ' ' + r + '-' + r) +
+			('h' + fixed(wide - radius * 2)) +
+			('q' + r + ' 0 ' + r + ' ' + r) +
+			('V' + fixed(base) + 'Z"/>')
 		);
 	}
 
-	/** The horizontal lines of a plot and the value of each, written at the start. */
-	function grid(ticks, y, left, right, format) {
-		return ticks
-			.map(function (tick) {
-				return (
-					'<line x1="' +
-					fixed(left) +
-					'" x2="' +
-					fixed(right) +
-					'" y1="' +
-					fixed(y(tick)) +
-					'" y2="' +
-					fixed(y(tick)) +
-					'"/>' +
-					text(left - AXIS_GAP, y(tick) + 5, format(tick), { anchor: 'end' })
-				);
-			})
-			.join('');
+	/**
+	 * The names under an ordered axis: as many as fit, the first and the last kept.
+	 * The last one is held inside the drawing.
+	 * @returns {string[][]} One list of lines per point, empty where none is written.
+	 */
+	function thinned(points, left, step, width, scale) {
+		var last = points.length - 1;
+		var middle = function (i) {
+			return Math.min(left + step * (i + 0.5), width - (i === last ? half(i) : 0));
+		};
+		var half = function (i) {
+			return roomFor([points[i].name], scale) / 2;
+		};
+		var free = -Infinity;
+		return points.map(function (point, i) {
+			var from = middle(i) - half(i);
+			var to = middle(i) + half(i) + AXIS_GAP;
+			var fits = from >= free && middle(i) + half(i) <= width + LETTER * 2;
+			var clear = i === last || to <= middle(last) - half(last);
+			if (!fits || !clear) return [];
+			free = to;
+			return [point.name];
+		});
 	}
 
-	/** The room the longest of some words takes, letters as wide as the block writes them. */
-	function roomFor(words, scale) {
-		return (
-			Math.max.apply(
-				null,
-				words.map(function (word) {
-					return String(word).length;
+	/**
+	 * The names of categories, on two lines at most.
+	 * @returns {string[][]|null} Null when a name does not fit its column.
+	 */
+	function wrapped(points, step, scale) {
+		var most = Math.floor((step - AXIS_GAP / 2) / (LETTER * scale));
+		var all = points.map(function (point) {
+			return point.name.split(' ').reduce(
+				function (lines, word) {
+					var line = (lines[lines.length - 1] + ' ' + word).trim();
+					if (line.length <= most) lines[lines.length - 1] = line;
+					else lines.push(word);
+					return lines;
+				},
+				['']
+			);
+		});
+		var fit = all.every(function (lines) {
+			return (
+				lines.length <= 2 &&
+				lines.every(function (line) {
+					return line.length && line.length <= most;
 				})
-			) *
-			LETTER *
-			scale
-		);
+			);
+		});
+		return fit ? all : null;
+	}
+
+	/** The same values as bars, one per line: every name has its room. */
+	function rows(chart, size) {
+		var scale = size.letters || 1;
+		var values = chart.points.map(function (point) {
+			return point.value;
+		});
+		var targets = chart.target ? chart.target.values : [];
+		var top = Math.max.apply(null, values.concat(targets));
+		var names = chart.points.map(function (point) {
+			return point.name;
+		});
+		// A long name goes above its bar, whole, rather than beside it and cut.
+		var beside = roomFor(names, scale) + AXIS_GAP;
+		var above = beside > size.width * ROW_NAMES;
+		var left = above ? 0 : beside;
+		var right = size.width - roomFor(values.map(chart.format), scale) - AXIS_GAP;
+		var head = above ? LINE * scale : 0;
+		var line = ROW * scale + head;
+		var x = function (value) {
+			return left + (value / top) * (right - left);
+		};
+		var marks = '';
+		values.forEach(function (value, i) {
+			var y = line * i;
+			var bar = y + head;
+			var thick = line - head;
+			var base = bar + thick / 2 + 5;
+			marks +=
+				text(0, above ? y + head : base, names[i], {}) +
+				'<rect class="mark" x="' +
+				fixed(left) +
+				'" y="' +
+				fixed(bar + thick * 0.2) +
+				'" width="' +
+				fixed(x(value) - left) +
+				'" height="' +
+				fixed(thick * 0.6) +
+				'" rx="3"/>';
+			if (chart.target)
+				marks +=
+					'<line class="target" x1="' +
+					fixed(x(targets[i])) +
+					'" x2="' +
+					fixed(x(targets[i])) +
+					'" y1="' +
+					fixed(bar + 2) +
+					'" y2="' +
+					fixed(y + line - 2) +
+					'"/>';
+			marks += text(size.width, base, chart.format(value), {
+				anchor: 'end',
+				strong: true
+			});
+		});
+		return figure('rows', chart, size.width, line * values.length, marks);
 	}
 
 	/**
@@ -163,6 +196,9 @@ var AnswerCharts = (function () {
 	 * @param {function(number): string} [chart.axis] - Writes one value of the axis.
 	 * @param {{name: string, values: number[]}} [chart.target] - A mark over each column.
 	 * @param {boolean} [chart.every] - Whether each column carries its value.
+	 * @param {boolean} [chart.ordered] - Whether the names follow an order (days,
+	 *     hours) and may be thinned out; the names of categories are all written, and
+	 *     become rows where their columns are too narrow for them.
 	 * @param {{width: number, height: number, letters?: number}} size
 	 * @returns {string} Markup.
 	 */
@@ -178,44 +214,32 @@ var AnswerCharts = (function () {
 		var ticks = [0, top / 2, top];
 		var left = roomFor(ticks.map(axis), scale) + AXIS_GAP * 2;
 		var step = (size.width - left) / values.length;
+		var names = chart.ordered
+			? thinned(chart.points, left, step, size.width, scale)
+			: wrapped(chart.points, step, scale);
+		if (!names) return rows(chart, size);
+		var lines = Math.max.apply(
+			null,
+			names.map(function (name) {
+				return name.length;
+			})
+		);
 		var y = function (value) {
-			return PLOT_TOP + (1 - value / top) * (size.height - PLOT_TOP - PLOT_BOTTOM);
+			var bottom = PLOT_BOTTOM + Math.max(0, lines - 1) * LINE * scale;
+			return PLOT_TOP + (1 - value / top) * (size.height - PLOT_TOP - bottom);
 		};
-		var names = chart.points.map(function (point) {
-			return point.name;
-		});
-		var skip = Math.max(1, Math.ceil((roomFor(names, scale) + AXIS_GAP) / step));
 		var highest = values.indexOf(Math.max.apply(null, values));
 		var wide = Math.min(COLUMN_WIDEST, step * COLUMN_SHARE);
+		// A written figure stays inside the plot, off the values of its axis.
+		var held = function (middle, words) {
+			var half = roomFor([words], scale) / 2;
+			return Math.max(left + half, Math.min(size.width - half, middle));
+		};
 		var marks = grid(ticks, y, left, size.width, axis);
 		values.forEach(function (value, i) {
 			var middle = left + step * (i + 0.5);
 			if (value > 0) {
-				var radius = Math.min(COLUMN_RADIUS, wide / 2, y(0) - y(value));
-				marks +=
-					'<path class="mark" d="M' +
-					fixed(middle - wide / 2) +
-					' ' +
-					fixed(y(0)) +
-					'V' +
-					fixed(y(value) + radius) +
-					'q0-' +
-					fixed(radius) +
-					' ' +
-					fixed(radius) +
-					'-' +
-					fixed(radius) +
-					'h' +
-					fixed(wide - radius * 2) +
-					'q' +
-					fixed(radius) +
-					' 0 ' +
-					fixed(radius) +
-					' ' +
-					fixed(radius) +
-					'V' +
-					fixed(y(0)) +
-					'Z"/>';
+				marks += columnMark(middle, wide, y(value), y(0));
 			}
 			if (chart.target)
 				marks +=
@@ -229,14 +253,29 @@ var AnswerCharts = (function () {
 					fixed(y(targets[i])) +
 					'"/>';
 			var written = chart.format(value);
-			if (i === highest || (chart.every && step > roomFor([written], scale)))
-				// Above the column and above its target, so that neither crosses the figure.
-				marks += text(middle, y(Math.max(value, targets[i] || 0)) - 6, written, {
-					anchor: 'middle',
-					strong: true
-				});
-			if (i % skip === 0 && middle + roomFor([names[i]], scale) / 2 <= size.width + LETTER)
-				marks += text(middle, size.height - 6, names[i], { anchor: 'middle' });
+			var room = roomFor([written], scale);
+			if (i === highest || (chart.every && step > room)) {
+				// Above the column; above its target too, which would cross it.
+				var aim = targets[i] || 0;
+				var foot = y(Math.max(value, aim)) - FIGURE_GAP;
+				var at = held(middle, written);
+				marks +=
+					'<rect class="ground" x="' +
+					fixed(at - room / 2 - GROUND_EDGE) +
+					'" y="' +
+					fixed(foot - 12 * scale) +
+					'" width="' +
+					fixed(room + GROUND_EDGE * 2) +
+					'" height="' +
+					fixed(LINE * scale) +
+					'"/>' +
+					text(at, foot, written, { anchor: 'middle', strong: true });
+			}
+			names[i].forEach(function (words, row) {
+				var below = (lines - 1 - row) * LINE * scale;
+				var at = Math.min(middle, size.width - roomFor([words], scale) / 2);
+				marks += text(at, size.height - 6 - below, words, { anchor: 'middle' });
+			});
 		});
 		return figure('columns', chart, size.width, size.height, marks);
 	}

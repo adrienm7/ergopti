@@ -50,6 +50,7 @@ const { sequenceTotal } = require('./lib/demo-sequences.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 // ==============================================
 // ==============================================
@@ -62,6 +63,16 @@ const PROJECT_DIR = path.resolve(__dirname, '..', '..');
 const OUTPUT_DIR = path.resolve(option('out', path.join(PROJECT_DIR, repoRel('site_demo'))));
 const TYPING_OUTPUT = path.join(OUTPUT_DIR, 'metrics_typing_prefetch.json');
 const APPS_OUTPUT = path.join(OUTPUT_DIR, 'metrics_apps_prefetch.json');
+
+const LIBRARY = vm.createContext({});
+vm.runInContext(
+	fs.readFileSync(
+		path.join(PROJECT_DIR, repoRel('analyzer'), '_generated', 'analysis_data.js'),
+		'utf8'
+	),
+	LIBRARY
+);
+const ERGOPTI = LIBRARY.LAYOUT_ANALYSIS_DATA.layouts.find(({ id }) => id === 'ergopti');
 
 // Length of the demo history window, and its last day (today by default).
 const DAYS_TOTAL = Number(option('days', '90'));
@@ -615,54 +626,28 @@ const SHORTCUT_BIGRAM_WEIGHTS = {
 	'cmd+shift+p→cmd+p': 15
 };
 
-// Reverse map of _shared KEYCODE_NAMES: printable label -> macOS keycode.
-// Only keys the heatmap can colour are listed; accented letters have no
-// physical key of their own on the reference layout and are omitted.
-const CHAR_TO_KEYCODE = {
-	a: 0,
-	s: 1,
-	d: 2,
-	f: 3,
-	h: 4,
-	g: 5,
-	z: 6,
-	x: 7,
-	c: 8,
-	v: 9,
-	b: 11,
-	q: 12,
-	w: 13,
-	e: 14,
-	r: 15,
-	y: 16,
-	t: 17,
-	o: 31,
-	u: 32,
-	i: 34,
-	p: 35,
-	l: 37,
-	j: 38,
-	k: 40,
-	n: 45,
-	m: 46,
-	1: 18,
-	2: 19,
-	3: 20,
-	4: 21,
-	6: 22,
-	5: 23,
-	9: 25,
-	7: 26,
-	8: 28,
-	0: 29,
-	';': 41,
-	"'": 39,
-	',': 43,
-	'/': 44,
-	'.': 47,
-	'-': 27,
-	'=': 24
-};
+// The demo types on Ergopti: what each key of its Mac types without a modifier,
+// read from the layout library, by macOS key code (an ISO board).
+const DEAD_KEY_SIGNS = { s1_circumflex: '^', s3_diaeresis: '¨' };
+const PHYSICAL_KEYS = JSON.parse(
+	fs.readFileSync(
+		path.join(PROJECT_DIR, repoRel('ergoptia.shared'), 'layouts/data/keycodes/physical_keys.json'),
+		'utf8'
+	)
+).keys;
+// An Apple ISO board numbers these two the other way round.
+const ISO_KEYCODES = { Backquote: 10, IntlBackslash: 50 };
+const KEYCODE_LAYOUT = Object.fromEntries(
+	Object.entries(ERGOPTI.rows)
+		.filter(([code]) => code !== 'Space')
+		.map(([code, [cell]]) => [
+			ISO_KEYCODES[code] ?? PHYSICAL_KEYS[code].hs,
+			typeof cell === 'string' ? cell : DEAD_KEY_SIGNS[cell.dead]
+		])
+);
+const CHAR_TO_KEYCODE = Object.fromEntries(
+	Object.entries(KEYCODE_LAYOUT).map(([keycode, char]) => [char, Number(keycode)])
+);
 
 // Non-letter keycodes referenced directly when building the kc heatmap dict
 const KEYCODE_SPACE = 49;
@@ -1269,7 +1254,9 @@ function build_historical(totals, avg_delay_ms) {
 		sc: sc_dict,
 		sc_bg: sc_bg_dict,
 		w_bg: w_bg_dict,
-		kc: kc_dict
+		kc: kc_dict,
+		// The demo Mac has the physical capture on: the heatmap of presses reads it.
+		kc_physical: kc_dict
 	};
 }
 
@@ -1293,9 +1280,10 @@ function build_today_bucket(historical, scale) {
 		sc: {},
 		sc_bg: {},
 		w_bg: {},
-		kc: {}
+		kc: {},
+		kc_physical: {}
 	};
-	['c', 'bg', 'tg', 'w', 'sc', 'kc'].forEach((tab) => {
+	['c', 'bg', 'tg', 'w', 'sc', 'kc', 'kc_physical'].forEach((tab) => {
 		Object.entries(historical[tab]).forEach(([token, item]) => {
 			const c = stochastic_round(item.c * scale);
 			if (c === 0) return;
@@ -1561,7 +1549,7 @@ function main() {
 		// renderer needs no scancode translation and keycode_layout may be
 		// empty (it falls back to the built-in KEYCODE_NAMES labels).
 		driver_meta: { os: 'mac', heatmap_id: 'kc' },
-		keycode_layout: {},
+		keycode_layout: KEYCODE_LAYOUT,
 		_prefetch_data: { historical, today: today_buckets }
 	};
 

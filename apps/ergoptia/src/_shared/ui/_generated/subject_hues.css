@@ -309,7 +309,8 @@
 	}
 }
 
-:root[data-theme='dark'] .subject-blue {
+:root[data-theme='dark'] .subject-blue,
+:root[data-a11y-contrast='high'] .subject-blue {
 	--subject-block: #1d3c79;
 	--subject-block-ink: #ffffff;
 	--subject-block-muted: #d0d4dc;
@@ -328,7 +329,8 @@
 	--subject-heat-5: #21468f;
 }
 
-:root[data-theme='dark'] .subject-orange {
+:root[data-theme='dark'] .subject-orange,
+:root[data-a11y-contrast='high'] .subject-orange {
 	--subject-block: #af4700;
 	--subject-block-ink: #ffffff;
 	--subject-block-muted: #ffffff;
@@ -347,7 +349,8 @@
 	--subject-heat-5: #7b3000;
 }
 
-:root[data-theme='dark'] .subject-red {
+:root[data-theme='dark'] .subject-red,
+:root[data-a11y-contrast='high'] .subject-red {
 	--subject-block: #83191f;
 	--subject-block-ink: #ffffff;
 	--subject-block-muted: #e4d9d8;
@@ -366,7 +369,8 @@
 	--subject-heat-5: #822426;
 }
 
-:root[data-theme='dark'] .subject-violet {
+:root[data-theme='dark'] .subject-violet,
+:root[data-a11y-contrast='high'] .subject-violet {
 	--subject-block: #4f2371;
 	--subject-block-ink: #ffffff;
 	--subject-block-muted: #cdcad2;
@@ -385,7 +389,8 @@
 	--subject-heat-5: #5d337f;
 }
 
-:root[data-theme='dark'] .subject-black {
+:root[data-theme='dark'] .subject-black,
+:root[data-a11y-contrast='high'] .subject-black {
 	--subject-block: #dddee2;
 	--subject-block-ink: #0c0d12;
 	--subject-block-muted: #444545;
@@ -404,7 +409,8 @@
 	--subject-heat-5: #484a53;
 }
 
-:root[data-theme='dark'] .subject-green {
+:root[data-theme='dark'] .subject-green,
+:root[data-a11y-contrast='high'] .subject-green {
 	--subject-block: #134d1a;
 	--subject-block-ink: #ffffff;
 	--subject-block-muted: #d6dcd5;
@@ -423,7 +429,8 @@
 	--subject-heat-5: #025b15;
 }
 
-:root[data-theme='dark'] .subject-yellow {
+:root[data-theme='dark'] .subject-yellow,
+:root[data-a11y-contrast='high'] .subject-yellow {
 	--subject-block: #facc08;
 	--subject-block-ink: #0f0d08;
 	--subject-block-muted: #0f0d08;
@@ -442,7 +449,8 @@
 	--subject-heat-5: #5b4800;
 }
 
-:root[data-theme='dark'] .subject-teal {
+:root[data-theme='dark'] .subject-teal,
+:root[data-a11y-contrast='high'] .subject-teal {
 	--subject-block: #00585c;
 	--subject-block-ink: #ffffff;
 	--subject-block-muted: #e6f2f2;

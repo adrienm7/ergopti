@@ -16,11 +16,14 @@ helpers.describe("metrics_typing: vendor scripts do not block first paint", func
 		local html = fh:read("*a")
 		fh:close()
 		for _, file in ipairs({
-			"chart.umd.js", "chartjs-adapter-date-fns.bundle.min.js",
-			"hammer.min.js", "chartjs-plugin-zoom.min.js",
+			"chart.umd.js", "hammer.min.js", "chartjs-plugin-zoom.min.js",
 		}) do
 			helpers.assert_true(html:find('<script defer src="../vendor/' .. file, 1, true) ~= nil,
 				"local dependency must be deferred: " .. file)
+		end
+		for tag in html:gmatch('<script[^>]*src="%.%./vendor/[^>]*>') do
+			helpers.assert_true(tag:find("<script defer ", 1, true) == 1,
+				"no chart dependency may hold the page back: " .. tag)
 		end
 		helpers.assert_true(html:find("cdn.jsdelivr.net", 1, true) == nil,
 			"the privileged page must not execute remote dependencies")

@@ -30,6 +30,7 @@ const PRESSES = { 0: { count: 90, time: 0 }, 38: { count: 10, time: 0 } };
 /** Renders the finger cards in one language; returns the balance and both tables. */
 function render(locale) {
 	const page = loadMetricsTypingPage();
+	vm.runInContext(`window._i18n_locale = '${locale}'`, page.context);
 	Object.assign(
 		page.context._i18n_strings,
 		JSON.parse(fs.readFileSync(path.join(LOCALES, `${locale}.json`), 'utf8'))
@@ -41,30 +42,35 @@ function render(locale) {
 	);
 	const html = (id) => page.elements.get(id).innerHTML;
 	return {
-		balance: html('dist_hand_balance'),
+		balance: html('dist_hand_balance').replace(/\s/g, ' '),
 		// Each row as « finger|hand|… », the cells' own words.
 		rows: ['dist_fingers_container', 'wellness_finger_load_container'].map((id) =>
 			[...html(id).matchAll(/<tr>([\s\S]*?)<\/tr>/g)]
 				.map((row) =>
 					[...row[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)]
-						.map((cell) => cell[1].replace(/<[^>]*>/g, '').trim())
+						.map((cell) =>
+							cell[1]
+								.replace(/<[^>]*>/g, '')
+								.replace(/\s/g, ' ')
+								.trim()
+						)
 						.join('|')
 				)
-				.filter((row) => /9?0\.0%/.test(row) && !/\|0\.0%/.test(row))
+				.filter((row) => /[19]0[.,]0 ?%/.test(row))
 		)
 	};
 }
 
 const french = render('fr');
-assert.equal(french.balance, '90.0% / 10.0%', 'the left hand comes first and typed 90 of 100');
+assert.equal(french.balance, '90,0 % / 10,0 %', 'the left hand comes first and typed 90 of 100');
 for (const rows of french.rows) {
 	if (!rows.length) continue;
 	assert.ok(
-		rows.some((row) => row.startsWith('Auriculaire|G|90.0%')),
+		rows.some((row) => row.startsWith('Auriculaire|G|90,0 %')),
 		rows.join(' ; ')
 	);
 	assert.ok(
-		rows.some((row) => row.startsWith('Index|D|10.0%')),
+		rows.some((row) => row.startsWith('Index|D|10,0 %')),
 		rows.join(' ; ')
 	);
 }

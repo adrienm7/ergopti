@@ -412,6 +412,8 @@ test('typing NONE empties actual raw and hotstring SFB computations', () => {
 	f.context.SFB_COLUMNS = { 1: 'index_left' };
 	f.context._finger_label = () => 'Index G';
 	f.context.format_number = String;
+	f.context.draw_in_view = (view, name, draw) => draw();
+	f.context.percent_text = (value, digits) => `${value.toFixed(digits)}%`;
 	f.context._t = (key) => key;
 	f.context.INFO_SVG = '';
 	f.context.render_sfb_table = () => {};
@@ -1580,11 +1582,11 @@ for (const host of ['windows', 'macos', 'linux']) {
 						step,
 						'weeks use the same cell gap as consecutive weekdays'
 					);
-				const svgWidth = Number(html.match(/<svg width="(\d+)"/)[1]);
+				const svgWidth = Number(html.match(/<svg viewBox="0 0 (\d+) \d+"/)[1]);
 				assert.equal(
 					svgWidth,
 					xs[0] + xs.length * step,
-					'the SVG width includes exactly the visible week columns'
+					'the drawing includes exactly the visible week columns'
 				);
 				assert.equal(
 					page.diagnostics.some((entry) => entry.level === 'error'),
@@ -1640,7 +1642,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 					);
 					const html = page.elements.get('activity_calendar_container').innerHTML;
 					const cells = Array.from(
-						html.matchAll(/<rect[^>]*fill="([^"]+)"[^>]*><title>([^<]+)<\/title>/g)
+						html.matchAll(/<rect[^>]*class="(heat-[1-6])"[^>]*><title>([^<]+)<\/title>/g)
 					);
 					const recentColour = cells.find((match) => match[2].includes(' — 20 '))?.[1];
 					assert.ok(recentColour, 'the baseline recorded day has a real rendered cell');
@@ -1947,6 +1949,8 @@ function typingChartPage(host, now, owners = ['wpm_chart', 'precision_chart']) {
 		canvas.getContext = () => ({ owner: id });
 		page.elements.set(id, canvas);
 	}
+	// The page does this once parsed, Chart.js being deferred (main.js).
+	page.context.register_chart_parts();
 	page.dayTickPlugin = page.context.Chart.registry.plugins.get('day_tick_renderer');
 	page.linearScale = page.context.Chart.registry.getScale('linear');
 	const chartDefaults = page.context.Chart.defaults;
@@ -3216,10 +3220,14 @@ for (const host of ['windows', 'macos', 'linux']) {
 					assert.ok(
 						page.elements
 							.get('metrics_table_body')
-							.innerHTML.includes('shortcut-key-control">Space</kbd>'),
+							.innerHTML.includes(
+								`shortcut-key-control">${page.context._t('key_name.space')}</kbd>`
+							),
 						'the characters tab retains the actual keyboard Space marker'
 					);
-					assert.ok(page.context.build_searchable_key(' ', true).includes('Space'));
+					assert.ok(
+						page.context.build_searchable_key(' ', true).includes(page.context._t('key_name.space'))
+					);
 					assert.equal(
 						page.diagnostics.some((entry) => entry.level === 'error'),
 						false
@@ -5109,9 +5117,9 @@ for (const host of ['windows', 'macos', 'linux']) {
 		page.elements.get('date_end').value = '2026-10-01';
 		page.context.render_charmix_kpi();
 		const html = page.elements.get('charmix_bar_container').innerHTML;
-		assert.match(html, /title="&lt;digits-label&gt; 1\.00%"/);
+		assert.match(html, /title="&lt;digits-label&gt; 1,00\s%"/);
 		assert.doesNotMatch(html, /<digits-label>/);
-		assert.match(html, /title="&lt;letters-label&gt; 99\.00%"/);
+		assert.match(html, /title="&lt;letters-label&gt; 99,00\s%"/);
 		assert.match(page.elements.get('charmix_val').innerHTML, /&lt;letters-label&gt;/);
 		assert.doesNotMatch(html, /<letters-label>/);
 	});

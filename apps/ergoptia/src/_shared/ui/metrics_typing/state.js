@@ -72,6 +72,16 @@ const app_state = {
 		kc_physical: {}
 	},
 	time_series: {},
+	// The selection's words per minute, as the speed card writes it.
+	average_wpm: 0,
+	// The share of pairs typed with one finger, as the SFB card writes it, or null.
+	sfb_share: null,
+	// The view on screen (main.js), or null while the page has none: all is drawn.
+	shown_view: null,
+	// Whether the heatmaps draw Escape and F1 to F12.
+	function_row: false,
+	// Told after each render, so that the answer block follows (main.js).
+	on_render: null,
 	hourly_series: {},
 	minute5_series: {},
 	available_apps: [],
@@ -218,8 +228,12 @@ const CONTROL_KEY_LABELS = new Set([
 // confused with a dead-key character the user actually typed (e.g. ⌫ could be
 // a dead key output, "BackSpace" is unambiguous).
 const CONTROL_KEY_SYMBOLS = {
-	'[bs]': 'BackSpace',
-	backspace: 'BackSpace',
+	get '[bs]'() {
+		return _t('key_name.backspace');
+	},
+	get backspace() {
+		return _t('key_name.backspace');
+	},
 	escape: 'Escape',
 	'[esc]': 'Escape',
 	return: 'Return',
@@ -248,9 +262,16 @@ const CONTROL_KEY_SYMBOLS = {
 	'[pagedown]': 'PageDown',
 	capslock: 'CapsLock',
 	'[caps]': 'CapsLock',
-	space: 'Space',
-	' ': 'Space',
-	'[space]': 'Space',
+	// Named in the interface language, which lands after this file runs.
+	get space() {
+		return _t('key_name.space');
+	},
+	get ' '() {
+		return _t('key_name.space');
+	},
+	get '[space]'() {
+		return _t('key_name.space');
+	},
 	'\u00A0': 'NBSP',
 	'\u202F': 'NNBSP',
 	'[f1]': 'F1',

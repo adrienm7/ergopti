@@ -16,7 +16,7 @@
  *    web_theme_scale.toml and on the answer block, 3:1 for marks and edges.
  *    A ground too light for white text at 7:1 declares itself `large`: its
  *    sheet makes every text of the block large, and
- *    app-windows-large-text.playwright.cjs measures it on the drawn page.
+ *    app-windows-accessibility.playwright.cjs measures it on the drawn page.
  * 3. Fail fast: a missed contrast, a hue twice in a window, or two neighbour
  *    tabs a colour-blind reader confuses stop the build.
  *
@@ -204,7 +204,10 @@ function rules(hues, indent) {
 
 /** The dark rules under a chosen appearance: same classes, below the root. */
 const chosen = (hues) =>
-	rules(hues, '').replace(/^\.subject-/gm, ":root[data-theme='dark'] .subject-");
+	rules(hues, '').replace(
+		/^\.subject-[a-z]+/gm,
+		(name) => `:root[data-theme='dark'] ${name},\n:root[data-a11y-contrast='high'] ${name}`
+	);
 
 /** The stylesheet text. */
 function render({ light, dark }) {

@@ -56,7 +56,6 @@
 	--theme-grey-888: #888888;
 	--theme-grey-999: #999999;
 	--theme-grey-aaa: #aaaaaa;
-	--theme-grey-ccc: #cccccc;
 	--theme-grey-ddd: #dddddd;
 	--theme-grey-444: #444444;
 	--theme-grey-666: #666666;
@@ -79,8 +78,6 @@
 	--theme-hue-00c7be: #00c7be;
 	--theme-hue-e588f8: #e588f8;
 	--theme-hue-f87171: #f87171;
-	--theme-hue-0d0d1a: #0d0d1a;
-	--theme-hue-0d1a0d: #0d1a0d;
 	--theme-hue-f4a460: #f4a460;
 
 	/* The colours a single page or script spelled before the palette held every page
@@ -93,13 +90,7 @@
 	   grey background, where the Apple blue gives 4.0:1 and 3.6:1 (WCAG 1.4.6
 	   enhanced contrast, AAA). */
 	--theme-hue-0a3a6e: #0a3a6e;
-	--theme-hue-0f172a: #0f172a;
-	--theme-hue-12121e: #12121e;
-	--theme-hue-1a1a2e: #1a1a2e;
-	--theme-hue-1a2e1a: #1a2e1a;
 	--theme-hue-1a4bbf: #1a4bbf;
-	--theme-hue-1e1608: #1e1608;
-	--theme-hue-1e2e1e: #1e2e1e;
 	--theme-hue-2a2000: #2a2000;
 	--theme-hue-333335: #333335;
 	--theme-hue-3b82f6: #3b82f6;
@@ -272,7 +263,7 @@
    stop is light enough for the dark heat ink at 7:1 or more wherever the
    scale is read (WCAG 1.4.6; under the near-black #1d1d1f the red end,
    #f0605e, read 5.2:1: the ink is black and the red #ff6e6e, 7.7:1), in
-   both themes, so the stops are the same in both; the keys keep their 1 px edge against the surface, and every figure keeps its legend
+   both themes, so both use the same stops; the keys keep their 1 px edge against the surface, and every figure keeps its legend
    (0 to its largest value), its tooltips and its table, so no value is told
    by colour alone (tools/test/test-heat-scale.cjs). */
 :root {

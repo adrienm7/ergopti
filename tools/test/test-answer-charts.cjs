@@ -20,7 +20,7 @@ const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const context = vm.createContext({});
-for (const file of ['dom_utils.js', 'answer_charts.js'])
+for (const file of ['dom_utils.js', 'answer_drawing.js', 'answer_charts.js'])
 	vm.runInContext(fs.readFileSync(path.join(repoPaths.abs('lab.ui'), file), 'utf8'), context);
 const { AnswerCharts } = context;
 
@@ -68,7 +68,10 @@ assert.ok(
 );
 
 // Narrow: fewer names in the picture, all in the table.
-const many = chart(Array.from({ length: 30 }, (_, i) => i + 1));
+const many = chart(
+	Array.from({ length: 30 }, (_, i) => i + 1),
+	{ ordered: true }
+);
 const narrow = AnswerCharts.columns(many, { width: 320, height: 200 });
 assert.ok(count(narrow, /<text[^>]*>Day \d+<\/text>/g) < 10);
 assert.equal(count(narrow, /<th scope="row">/g), 30);
@@ -77,6 +80,22 @@ assert.ok(
 		count(AnswerCharts.columns(many, { width: 900, height: 200 }), /<text[^>]*>Day/g),
 	'larger letters leave room for fewer names'
 );
+
+assert.match(narrow, /<text[^>]*>Day 30<\/text>/, 'the last day keeps its name');
+
+// Categories: every name is written, on two lines, then as rows.
+const apps = {
+	...chart([3, 2, 1]),
+	points: ['Visual Studio Code', 'Mail', 'Terminal'].map((name, i) => ({ name, value: 3 - i }))
+};
+const two = AnswerCharts.columns(apps, { width: 380, height: 200 });
+assert.ok(two.includes('>Visual Studio<') && two.includes('>Code<'), two);
+const rowed = AnswerCharts.columns(apps, { width: 300, height: 200, letters: 1.45 });
+assert.match(rowed, /class="is-rows"/);
+for (const { name, value } of apps.points) {
+	assert.ok(rowed.includes(`>${name}<`), `${name} is written`);
+	assert.ok(rowed.includes(`class="strong">${value} c<`), `${name} carries its value`);
+}
 
 // Line: its own bounds, written; its last value named; names that overlap left out.
 const line = AnswerCharts.line(

@@ -111,12 +111,7 @@ const ALLOWED = [
 		text: '%s\\t' + file + '\\n',
 		reason: 'digest and installed path emitted by the ownership manifest serializer'
 	})),
-	...['Space', 'BackSpace'].map((text) => ({
-		file: '_shared/ui/metrics_typing/format.js',
-		sink: 'html text',
-		text,
-		reason: 'the keycap chip of a [[SPACE]] or [[BS]] token in a typed sequence, as the key reads'
-	})),
+
 	{
 		file: 'linux/install.sh',
 		sink: 'echo',

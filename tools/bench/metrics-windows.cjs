@@ -5,8 +5,8 @@
  * MODULE: Metrics Windows Speed Measure
  * DESCRIPTION:
  * Opens the two metrics windows (typing, screen time) in Chromium on one year of
- * synthetic data and reports, per window, the median time to its first figure
- * and to its largest one, the longest uninterrupted task and the elements drawn.
+ * synthetic data and reports, per window, the median time to its first figure,
+ * the longest uninterrupted task and the elements drawn.
  * Compares two source trees when asked, which is the only sound comparison: the
  * same browser, machine and data, the runs of both trees alternating.
  *
@@ -88,7 +88,7 @@ function serve(checkout, data) {
 
 /**
  * Opens one window once.
- * @returns {Promise<{first: number, largest: number, longest: number, elements: number}>}
+ * @returns {Promise<{first: number, longest: number, elements: number}>}
  */
 async function open(browser, origin, app) {
 	const context = await browser.newContext({ viewport: VIEWPORT, locale: 'fr-FR' });
@@ -96,14 +96,11 @@ async function open(browser, origin, app) {
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.addInitScript(() => {
-		window.__speed = { longest: 0, largest: 0, first: 0 };
+		window.__speed = { longest: 0, first: 0 };
 		new PerformanceObserver((list) => {
 			for (const entry of list.getEntries())
 				window.__speed.longest = Math.max(window.__speed.longest, entry.duration);
 		}).observe({ entryTypes: ['longtask'] });
-		new PerformanceObserver((list) => {
-			for (const entry of list.getEntries()) window.__speed.largest = entry.startTime;
-		}).observe({ type: 'largest-contentful-paint', buffered: true });
 		// The first figure of the content: a number no filter or date field holds.
 		const look = () => {
 			const content = document.querySelector('main') || document.body;
@@ -152,7 +149,7 @@ async function open(browser, origin, app) {
 function report(samples, compared) {
 	let slower = 0;
 	for (const [app, trees] of Object.entries(samples))
-		for (const field of ['first', 'largest', 'longest', 'elements']) {
+		for (const field of ['first', 'longest', 'elements']) {
 			const of = (tree) => Math.round(median(trees[tree].map((each) => each[field])));
 			const unit = field === 'elements' ? '' : ' ms';
 			const present = of('present');
