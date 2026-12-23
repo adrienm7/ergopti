@@ -236,8 +236,8 @@ enum FormerIdentityMigration {
 		}
 	}
 
-	/// Renames a former bundle and starts the renamed copy. Returns true when this process must exit because the
-	/// renamed (or newer) copy was asked to start; false when it keeps running from where it is.
+	/// Renames a former bundle, or finds a newer copy, and ends this process so that copy opens in its place
+	/// (CopyHandover). Returns false when it keeps running from where it is.
 	/// - Parameter bundle: The running bundle.
 	@MainActor
 	static func renameAndRelaunchIfNeeded(bundle: Bundle = .main) -> Bool {
@@ -259,7 +259,7 @@ enum FormerIdentityMigration {
 			if let failure = trashBundle(retire) {
 				return keepFormerName(retire, reason: "\(retire) could not be moved to the Trash: \(failure)")
 			}
-			return startCopy(start)
+			CopyHandover.exitAndOpen(start)
 		case let .rename(from, to):
 			return rename(from: from, to: to)
 		}
@@ -272,7 +272,7 @@ enum FormerIdentityMigration {
 			return keepFormerName(from, reason: "the rename to \(to) failed: \(failure)")
 		}
 		LauncherLog.write("former bundle rename succeeded: starting \(to)")
-		return startCopy(to)
+		CopyHandover.exitAndOpen(to)
 	}
 
 	/// Logs and records a rename that cannot happen; the app keeps running under its former name.
@@ -280,16 +280,5 @@ enum FormerIdentityMigration {
 		LauncherLog.write("former bundle rename failed: \(reason); the app keeps running from \(path)")
 		recordRenameFailure(reason)
 		return false
-	}
-
-	@MainActor
-	private static func startCopy(_ path: String) -> Bool {
-		let configuration = NSWorkspace.OpenConfiguration()
-		configuration.createsNewApplicationInstance = true
-		NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: configuration) { _, error in
-			if let error { LauncherLog.write("the renamed app could not be started: \(error.localizedDescription)") }
-			Darwin.exit(error == nil ? 0 : 1)
-		}
-		return true
 	}
 }
