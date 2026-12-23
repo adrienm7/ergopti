@@ -264,6 +264,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../_generated/terminators.ahk
 #Include ../core/text/engine/toml/loader.ahk
 #Include ../hotstrings/engine/catalogue/extension_packs.ahk
+#Include ../hotstrings/engine/catalogue/extension_live.ahk
 #Include ../hotstrings/engine/catalogue/cache.ahk
 #Include ../core/text/engine/toml/config_loader.ahk
 #Include ../settings/engine/migration/migrate.ahk
@@ -1033,6 +1034,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_extension_menu.ahk
 #Include unit/layouts/engine/registry/test_extension_refresh.ahk
 #Include unit/hotstrings/engine/catalogue/test_ergopti_extension_hotstrings.ahk
+#Include unit/hotstrings/engine/catalogue/test_extension_live.ahk
 #Include ../layouts/ui/layout_manager/init.ahk
 #Include ../layouts/ui/layout_manager/editor_window.ahk
 #Include ../layouts/ui/typing_trainer_window.ahk

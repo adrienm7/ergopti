@@ -481,12 +481,9 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       Wayland: installing Ergopti from the layout manager restarted the daemon and closed the window, and logged a
       spurious « WebKit process for 'layout_manager' terminated » ERROR. Linux now reloads the layout's hotstring
       extension, the emulation and the tray in place (`layouts/ui/layout_manager/change.lua`); macOS reloads only when
-      the extension packs on disk changed. Left: (a) on the tester's machine, install then uninstall Ergopti from the
+      the extension packs on disk changed; Windows applies the changed packs live. Left: on the tester's machine, install then uninstall Ergopti from the
       layout manager: the window stays open with the result line, the tray follows, Ergopti's hotstrings still expand
-      and the log has no « Restarting the daemon » line; (b) Windows still reloads after installing a layout with an
-      extension or the emulated one (`_LayMgrWeb_After`, `windows/layouts/ui/layout_manager/init.ahk`): apply the same rule
-      there (compare the packs found now with `_HotstringExtensionPacks`, reload the emulation in place), which needs
-      a Windows session to run the AHK suite.
+      and the log has no « Restarting the daemon » line.
 
 - [ ] **[LATER] Legacy Linux updater probes.** `tools/build/add-linux-legacy-update-probes.sh` adds
       `_shared/data/locales/en.json` and an empty `_shared/lua/` to the release tarball so pre-move updaters (v1.0.9

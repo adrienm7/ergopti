@@ -946,11 +946,10 @@ _LayMgrWeb_SelectionOperations(Id, Path, Expected, SnapshotFn) {
 ; and files as macOS compares its generations (extension_packs.same): an
 ; unchanged catalogue needs no reload, the case of an Ergopti layout whose pack
 ; ships with the app. Only a layout that had loaded packs or whose installed
-; record names an extension can change them, so no other layout scans. A changed one still reloads the driver: on Windows the
-; packs seed the feature map before the boot configuration applies and the
-; bound categories route once at boot (HotstringExtensions_Prepare), so there is
-; no live applier, and the successor discovers the committed roots, even for a
-; layout that is not selected. A changed emulated layout reloads its emulation
+; record names an extension can change them, so no other layout scans. A changed one
+; is applied live (HotstringExtensions_ApplyLive); a refusal or an error reloads
+; the driver, whose boot discovers the committed roots, even for a layout that is
+; not selected. A changed emulated layout reloads its emulation
 ; in place and the tray follows; a boot that cannot (KeylayoutEmulation_ReloadInPlace)
 ; reloads the driver. A launch acknowledgement is deliberately separate from
 ; terminal completion.
@@ -968,12 +967,17 @@ _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
 	}
 	Installed := LayoutCatalogue_ReadInstalled(LocalDir)
 	MayChangePacks := HadPacks || (Installed.Has(Id) && Installed[Id].Has("extension"))
+	PacksChanged := false, PacksApplied := false
 	try {
-		PacksChanged := MayChangePacks
-			&& !LayoutManager_SamePacks(Committed, Options.Get("scan", _LayMgrWeb_ScanPacks).Call())
+		if MayChangePacks {
+			Found := Options.Get("scan", _LayMgrWeb_ScanPacks).Call()
+			PacksChanged := !LayoutManager_SamePacks(Committed, Found)
+			if PacksChanged
+				PacksApplied := Options.Get("apply_packs", _LayMgrWeb_ApplyPacks).Call(Found) == true
+		}
 	} catch as Err {
 		; The boot that follows reads the packs again and reports the damaged one.
-		LoggerError("LayoutManager", "The extension packs could not be read again after the '{1}' layout changed ({2}); reloading.",
+		LoggerError("LayoutManager", "The extension packs could not be applied after the '{1}' layout changed ({2}); reloading.",
 			Id, Err.Message)
 		PacksChanged := true
 	}
@@ -982,7 +986,9 @@ _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
 	; installing it again resumes it. Neither path ever reinstalls it.
 	if Selected && Action == "uninstall"
 		LoggerInfo("LayoutManager", "The emulated '{1}' layout was uninstalled; it stays chosen and is no longer emulated.", Id)
-	if !PacksChanged {
+	if !PacksChanged || PacksApplied {
+		if PacksApplied
+			LoggerSuccess("LayoutManager", "The '{1}' layout's extension packs were applied without a reload.", Id)
 		if !Selected {
 			OnDone.Call(true)
 			return true
@@ -995,7 +1001,7 @@ _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
 		}
 		LoggerInfo("LayoutManager", "The emulation of '{1}' cannot change in this process; reloading.", Id)
 	} else {
-		LoggerInfo("LayoutManager", "The extension packs on disk changed with the '{1}' layout; reloading.", Id)
+		LoggerInfo("LayoutManager", "The '{1}' layout's extension packs need a boot; reloading.", Id)
 	}
 	Refused(Reason) {
 		LoggerError("LayoutManager", "Runtime refresh refused after catalogue publication: {1}.", Reason)
@@ -1012,6 +1018,10 @@ _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
 
 ; The packs the extension roots hold now, as the next boot discovers them.
 _LayMgrWeb_ScanPacks() => HotstringExtensions_Scan(_HotstringExtensions_CurrentRoots())
+
+; Uses the packs found now in this process; the menu forgets the ones it listed.
+_LayMgrWeb_ApplyPacks(Packs) => HotstringExtensions_ApplyLive(Packs,
+	() => (_HS_InvalidatePersonalCache(), _HS_InvalidateCaches(), RebuildHotstringsLive()))
 
 /**
  * Whether two discovered pack lists hold the same packs, folders and files, the
