@@ -134,4 +134,47 @@
 		background: var(--accent);
 		color: var(--bg);
 	}
+
+	/* ======= Justified paragraphs ======= */
+
+	/* Running text fills its lines where its column holds about 55 characters: a phone,
+	   enlarged text and the few lines of a card keep it at the start, as does the reader's
+	   own setting (WCAG 1.4.8). */
+	main,
+	main :where(.stories > li) {
+		container-type: inline-size;
+	}
+
+	@container (min-width: 28rem) {
+		main
+			:where(p, li, dd):where(
+				:not(
+					.card,
+					.card *,
+					.features *,
+					.stories > li,
+					.crumb,
+					.providers li,
+					.ranking li,
+					.releases *,
+					nav li,
+					.intro *,
+					.opening *,
+					.page-title *,
+					.hero *,
+					figcaption *
+				)
+			) {
+			/* Long words break, or the gaps between short lines' words would be wide. */
+			hyphenate-limit-chars: 9 4 4;
+			hyphens: auto;
+			text-align: justify;
+		}
+
+		/* A name, a link, a key and a piece of code stay whole; a link laid out as a box, too. */
+		main :where(.ranking, a, code, kbd, samp, strong) {
+			hyphens: manual;
+			text-align: start;
+		}
+	}
 }

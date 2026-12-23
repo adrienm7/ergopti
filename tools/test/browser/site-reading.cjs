@@ -31,6 +31,9 @@
 
 // WCAG 1.4.8 (AAA, cheap at AA): no more than 80 characters per line.
 const MAX_LINE_CHARACTERS = 80;
+// The narrowest column whose text may be justified, in rem: about 55 characters. Under it
+// the gaps between the words grow too wide to follow a line.
+const MIN_JUSTIFIED_REM = 28;
 // A paragraph shorter than this cannot show a long line worth measuring.
 const MIN_MEASURED_CHARACTERS = 120;
 // Plain language (WCAG 3.1.5): a sentence of this many words or more is cut
@@ -453,14 +456,27 @@ function measureReading(options) {
 		}
 		found['text-overlap'] = Array.from(overlapping.keys()).sort();
 	}
-	// Justification is laid out by blocks: an inline element only inherits it.
-	if (options.checks.includes('justified-text'))
+	// Justification is laid out by blocks: an inline element only inherits it. Running text
+	// may be justified in a column that holds enough words, unless the reader refused it.
+	if (options.checks.includes('justified-text')) {
+		const root = document.documentElement;
+		const enough = options.justifiedRem * parseFloat(getComputedStyle(root).fontSize);
 		found['justified-text'] = textElements
 			.filter((element) => {
 				const style = getComputedStyle(element);
-				return /justify/.test(style.textAlign) && !/^(inline|contents)/.test(style.display);
+				if (!/justify/.test(style.textAlign) || /^(inline|contents)/.test(style.display))
+					return false;
+				// A text on one line has no gap to widen: a key, a button or a link inherits it unseen.
+				const text = document.createRange();
+				text.selectNodeContents(element);
+				const bottoms = Array.from(text.getClientRects(), ({ bottom }) => bottom);
+				if (Math.max(...bottoms) - Math.min(...bottoms) < parseFloat(style.fontSize)) return false;
+				const running = element.matches('p, li, dd, blockquote');
+				const { width } = element.getBoundingClientRect();
+				return !running || root.hasAttribute('data-a11y-align') || width < enough;
 			})
 			.map(describe);
+	}
 	if (options.checks.includes('line-length')) {
 		const long = [];
 		for (const element of document.querySelectorAll(
@@ -698,6 +714,7 @@ function optionsFor(mode) {
 	return {
 		checks: [...settings.checks],
 		maxLine: MAX_LINE_CHARACTERS,
+		justifiedRem: MIN_JUSTIFIED_REM,
 		minMeasured: MIN_MEASURED_CHARACTERS,
 		maxSentenceWords: MAX_SENTENCE_WORDS,
 		exclude: [],

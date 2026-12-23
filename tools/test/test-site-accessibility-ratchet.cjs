@@ -11,7 +11,7 @@
  * is audited, the visitor's accessibility preferences survive blocked
  * storage and refuse unknown values ({lab.ui}/a11y_prefs.js),
  * the reading ratchet (site-reading.cjs) applies the WCAG 1.4.12 values and
- * names only known rows, no source justifies text, and nothing outside the
+ * names only known rows, only two sheets justify text, and nothing outside the
  * header offsets by its minimum height instead of its measured one, and
  * HTML_CodeSniffer runs from its exactly pinned package on disk, with its
  * own well-formed ratchet. The site's stylesheet gives every control the
@@ -545,13 +545,16 @@ function checkReadingRatchet() {
 	assert.throws(() => reading.optionsFor('huge'), /Unknown reading mode/);
 }
 
+/** The two sheets that justify running text in wide columns, one per site frame. */
+const JUSTIFYING_SHEETS = Object.freeze(['lib/css/typography.css', 'lib/design/base.css']);
+
 /**
- * No justified text anywhere on the site (WCAG 1.4.8): the uneven word gaps
- * make « rivers » that dyslexic readers lose their line in. The browser gate
- * counts justified blocks on the built pages; this one refuses the rule in the
- * sources, where it is cheaper to see.
+ * Only running text in a wide column is justified (maintainer, 2026-12-23), and
+ * the reader's setting takes it back (WCAG 1.4.8): the uneven word gaps make
+ * « rivers » that dyslexic readers lose their line in. The browser gate judges
+ * the columns of the built pages; this one keeps the rule in its two sheets.
  */
-function checkNoJustifiedText() {
+function checkJustifiedText() {
 	const offenders = [];
 	const walk = (directory) => {
 		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -559,13 +562,15 @@ function checkNoJustifiedText() {
 			if (entry.isDirectory()) walk(full);
 			else if (/\.(css|svelte)$/.test(entry.name)) {
 				const source = fs.readFileSync(full, 'utf8');
-				for (const match of source.matchAll(/text-align\s*:\s*justify|text-justify\s*:/g))
-					offenders.push(path.relative(ROOT, full) + ' @' + match.index);
+				for (const _ of source.matchAll(
+					/text-align\s*:\s*justify|--prose-align\s*:\s*justify|text-justify\s*:/g
+				))
+					offenders.push(path.relative(repoPaths.abs('site'), full).split(path.sep).join('/'));
 			}
 		}
 	};
 	walk(repoPaths.abs('site'));
-	assert.deepEqual(offenders, [], 'Justified text on the site');
+	assert.deepEqual(offenders.sort(), [...JUSTIFYING_SHEETS], 'Justified text on the site');
 }
 
 /**
@@ -914,8 +919,8 @@ checkRouteCoverage();
 checkPreferences();
 checkNoButtonInLink();
 checkReadingRatchet();
-checkNoJustifiedText();
+checkJustifiedText();
 checkHeaderOffset();
 console.log(
-	'ok - site accessibility ratchet, both languages, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, no justified text, header offset, unfolded disclosures, CI shards and cognitive checks'
+	'ok - site accessibility ratchet, both languages, 44 px targets, baseline, HTML_CodeSniffer, statement target, page coverage, preferences, links, hero pause, reading ratchet, justified text in its two sheets, header offset, unfolded disclosures, CI shards and cognitive checks'
 );
