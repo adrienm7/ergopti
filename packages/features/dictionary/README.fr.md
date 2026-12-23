@@ -36,7 +36,7 @@ applications où l’utilisateur ne veut aucune correction.
 
 ## Données
 
-<!-- translates: f87a82f45458 -->
+<!-- translates: f861b6490bc0 -->
 
 - `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par
   les trois pilotes.
@@ -62,7 +62,7 @@ s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: f84a08dd9123 -->
+<!-- translates: e1b500b0d674 -->
 
 - Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à
   `tools/build/build-dictionaries.cjs` à la lire, puis reconstruire.

@@ -8,7 +8,7 @@ Pour taper dans une page web comme si un logiciel remappait le clavier. Une disp
 
 ## Rôle
 
-<!-- translates: 82a81c7a8a38 -->
+<!-- translates: 0b53c6f7c2fe -->
 
 Le site permet d’essayer Ergoptia sans l’installer. Ce paquet fait passer chaque
 événement de touche physique par les adaptateurs web, dans l’ordre même des

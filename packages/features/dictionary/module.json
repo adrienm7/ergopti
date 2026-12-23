@@ -9,7 +9,7 @@
 		"windows": true,
 		"macos": true,
 		"linux": true,
-		"web": "The site has no typing engine that corrects words; its hotstring pages show the catalogue only."
+		"web": "The site has no typing engine that corrects words; its hotstring pages show the catalog only."
 	},
 	"where": [
 		{
@@ -21,7 +21,7 @@
 			"path": "catalog/common/excluded_apps.json"
 		},
 		{
-			"task": "Read a word list's source and licence",
+			"task": "Read a word list's source and license",
 			"path": "catalog/common/dictionaries/sources.json"
 		},
 		{

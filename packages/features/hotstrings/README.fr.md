@@ -8,7 +8,7 @@ Le moteur de hotstrings commun aux pilotes macOS et Linux : reconnaissance des a
 
 ## Rôle
 
-<!-- translates: 8e6afd9c5aca -->
+<!-- translates: c17a62ce9231 -->
 
 Un hotstring remplace une abréviation tapée par son texte développé. Les pilotes macOS et Linux
 partagent ce moteur en Lua. Il reconnaît les abréviations et règle leurs conflits, puis gère les
@@ -32,7 +32,7 @@ hotstrings est un paquet imbriqué, `@ergopti/hotstrings-catalog`
 
 ## API publique
 
-<!-- translates: 73892d4f5099 -->
+<!-- translates: 8e11c3ee9682 -->
 
 Le point d’entrée public est `src/common/matcher/init.lua`, le module de reconnaissance sur
 lequel les pilotes construisent leur moteur. Les pilotes chargent les autres modules de
@@ -96,7 +96,7 @@ désignent des fichiers `.ts`.
 
 ## Données
 
-<!-- translates: 98072940399c -->
+<!-- translates: 6c11bfa2606f -->
 
 `_generated/engine/` contient deux tables générées à partir du catalogue
 (`catalogue/personal_files.lua` et `personal_info/defaults.lua`), qui ne se modifient jamais à la
@@ -174,7 +174,7 @@ ses sources TypeScript (Node en retire les types).
 
 ## Comment ajouter…
 
-<!-- translates: 276b33092112 -->
+<!-- translates: 01a014d542c0 -->
 
 - Un cas de conflit ou de développement : l’ajouter à `tests/common/unit/vectors.json`, que
   rejouent tous les moteurs.

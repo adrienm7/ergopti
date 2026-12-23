@@ -37,7 +37,7 @@ where the user wants nothing corrected.
   build and by the three drivers.
 - `catalog/common/charset.txt`: the letters, their capitals and their base form.
 - `catalog/common/excluded_apps.json`: where the layer stays silent.
-- `catalog/common/dictionaries/`: the word lists with their sources, licences and
+- `catalog/common/dictionaries/`: the word lists with their sources, licenses and
   notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and
   `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.
 
@@ -55,7 +55,7 @@ folder and run on its own system.
 
 ## How to add…
 
-- A language: add its source and licence to
+- A language: add its source and license to
   `catalog/common/dictionaries/sources.json`, teach
   `tools/build/build-dictionaries.cjs` to read it, then rebuild.
 - A rule: change `src/common/engine/` and `src/windows/engine/dictionary.ahk`
@@ -70,7 +70,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 
 - **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).
   Shared facts: [packages/features/hotstrings](../hotstrings/competitors.json).
-  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behaviour
+  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behavior
   - [aText site](https://www.trankynam.com/atext/): Auto-correction and sync features
   - [Third-party listing](https://techyorker.com/products/atext/): Price figures
   - Deliberate difference: Our layer looks every word up in a word list and corrects a letter or an accent.

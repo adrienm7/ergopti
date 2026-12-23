@@ -2,6 +2,6 @@
 	"name": "@ergopti/hotstrings-catalog",
 	"version": "0.0.0",
 	"private": true,
-	"description": "The hotstring catalogue every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields.",
+	"description": "The hotstring catalog every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields.",
 	"license": "MIT"
 }

@@ -50,7 +50,7 @@ it "almost impossible" to write correct French on a keyboard sold there.
 Capitals with accents and the quotation marks `« »` were missing.
 
 The ministry turned to AFNOR, the French standards body, in 2015. A public
-enquiry drew more than 3,000 comments in 2017. The standard, NF Z71-300, came
+inquiry drew more than 3,000 comments in 2017. The standard, NF Z71-300, came
 out on April 2, 2019. It holds two layouts: this improved [AZERTY](term:azerty),
 and [Bépo](term:bepo).
 
