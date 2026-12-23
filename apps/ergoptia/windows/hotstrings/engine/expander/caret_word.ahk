@@ -22,17 +22,48 @@ CaretWord_Find(Around) {
 	loop parse Around["after"]
 		_CaretWord_Add(Following, A_LoopField)
 	Characters.Push(Following*)
+	_CaretWord_Bounds(Characters, Caret, &First, &Last)
+	if (Last < First || First == 1 && Around["cut_before"] || Last == Characters.Length && Around["cut_after"])
+		return ""
+	return _CaretWord_Join(Characters, First, Last)
+}
+
+; Finds the last word of a text, by the same rule.
+; @param {String} Text
+; @param {Boolean} CutBefore Whether more text exists before it.
+; @returns {Object|Integer} Word, Before and After (the text on each side of it),
+;   Length in characters; 0 when there is none.
+CaretWord_Last(Text, CutBefore) {
+	Characters := []
+	loop parse Text
+		_CaretWord_Add(Characters, A_LoopField)
+	Caret := Characters.Length
+	while Caret > 0 && !_CaretWord_IsWord(Characters, Caret)
+		Caret -= 1
+	if !Caret
+		return 0
+	_CaretWord_Bounds(Characters, Caret, &First, &Last)
+	if (First == 1 && CutBefore)
+		return 0
+	return { Word: _CaretWord_Join(Characters, First, Last), Before: _CaretWord_Join(Characters, 1, First - 1),
+		After: _CaretWord_Join(Characters, Last + 1, Characters.Length), Length: Last - First + 1 }
+}
+
+; The bounds of the word a position is inside or touches; Last is under First
+; when there is none.
+_CaretWord_Bounds(Characters, Caret, &First, &Last) {
 	First := Caret + 1, Last := Caret
 	while First > 1 && _CaretWord_Belongs(Characters, First - 1)
 		First -= 1
 	while Last < Characters.Length && _CaretWord_Belongs(Characters, Last + 1)
 		Last += 1
-	if (Last < First || First == 1 && Around["cut_before"] || Last == Characters.Length && Around["cut_after"])
-		return ""
-	Word := ""
-	loop Last - First + 1
-		Word .= Characters[First + A_Index - 1]
-	return Word
+}
+
+_CaretWord_Join(Characters, First, Last) {
+	Text := ""
+	loop Max(0, Last - First + 1)
+		Text .= Characters[First + A_Index - 1]
+	return Text
 }
 
 ; Adds one UTF-16 unit, joining the second half of a pair to the first.

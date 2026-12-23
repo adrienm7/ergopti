@@ -18,19 +18,19 @@ Edit `_shared/settings/data/features/behaviors.json` after reviewing the named o
 
 ## hotstrings.repeat_fallback
 
-- windows: [apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk](../windows/hotstrings/engine/matcher/engine_main.ahk) — `HSE_TryRepeatKey(MagicKey)`, SHA-256 `bf05436ab15f938b05999ef973d0d8e9fd011f8c98f8ee5cd86cad259f4cf808`.
+- windows: [apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk](../windows/hotstrings/engine/matcher/engine_main.ahk) — `HSE_TryRepeatKey(MagicKey)`, SHA-256 `507527362d0e9be7bbbe84df42142cbac04e0b0c5ed3076546150acab55f3ab2`.
 - macos: [apps/ergoptia/macos/hotstrings/engine/expander/expander.lua](../macos/hotstrings/engine/expander/expander.lua) — `function M.try_repeat_feature`, SHA-256 `7defd91aa1827a9499152a90a2578b6083a99842d642e8fdbcd9b128d8418888`.
 - linux: [apps/ergoptia/linux/hotstrings/engine/repeat_key.lua](../linux/hotstrings/engine/repeat_key.lua) — `function M.resolve`, SHA-256 `fdb04b78a2858b8745045e5331bb96d7a08cbea67cd41ebd9a812bd3da2d4516`; [apps/ergoptia/linux/ergopti_hotstrings.lua](../linux/ergopti_hotstrings.lua) — `local undo = _undoable`, SHA-256 `8e653101b740e7cd436b8f5a76dedc9d9a436e9f0a376205867f6196edff566f`.
 
 ## hotstrings.backspace_restore
 
-- windows: [apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk](../windows/hotstrings/engine/matcher/inputhook.ahk) — `_OnPrefixKeyDown`, SHA-256 `ad8d9c2a2c31920a4031483a0bfeb8f198035fcae44284333181ebf06c45332a`; [apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk](../windows/hotstrings/engine/matcher/dispatch.ahk) — `HSE_UndoExpansion(Undo`, SHA-256 `e55df47d6e1783eb6b813536376bce78e735e9b6cc8f720331c923bf6e93d8b4`.
+- windows: [apps/ergoptia/windows/hotstrings/engine/matcher/inputhook.ahk](../windows/hotstrings/engine/matcher/inputhook.ahk) — `_OnPrefixKeyDown`, SHA-256 `66b112a85628b56676ede2afe5fb0d8f1a77d3248fc0382d731b6b91eb59054d`; [apps/ergoptia/windows/hotstrings/engine/matcher/dispatch.ahk](../windows/hotstrings/engine/matcher/dispatch.ahk) — `HSE_UndoExpansion(Undo`, SHA-256 `3a7a73546a8cea22956edfcb8b70b3eadb5441b35c9b8219850baf22f8c983aa`.
 - macos: [apps/ergoptia/macos/hotstrings/engine/expander/init.lua](../macos/hotstrings/engine/expander/init.lua) — `hotstrings.shortcut_resets_word`, SHA-256 `5347dc9181857897cbffff8d0a13160be4341e4c5592a292199e55c2722ea972`; [apps/ergoptia/macos/hotstrings/engine/expander/expander.lua](../macos/hotstrings/engine/expander/expander.lua) — `function M.undo_on_backspace`, SHA-256 `7defd91aa1827a9499152a90a2578b6083a99842d642e8fdbcd9b128d8418888`.
 - linux: [apps/ergoptia/linux/ergopti_hotstrings.lua](../linux/ergopti_hotstrings.lua) — `local undo = _undoable`, SHA-256 `8e653101b740e7cd436b8f5a76dedc9d9a436e9f0a376205867f6196edff566f`.
 
 ## hotstrings.repeat_activation_window
 
-- windows: [apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk](../windows/hotstrings/engine/matcher/engine_main.ahk) — `HSE_TryRepeatKey(MagicKey)`, SHA-256 `bf05436ab15f938b05999ef973d0d8e9fd011f8c98f8ee5cd86cad259f4cf808`.
+- windows: [apps/ergoptia/windows/hotstrings/engine/matcher/engine_main.ahk](../windows/hotstrings/engine/matcher/engine_main.ahk) — `HSE_TryRepeatKey(MagicKey)`, SHA-256 `507527362d0e9be7bbbe84df42142cbac04e0b0c5ed3076546150acab55f3ab2`.
 - macos: [apps/ergoptia/macos/hotstrings/engine/expander/expander.lua](../macos/hotstrings/engine/expander/expander.lua) — `function M.try_repeat_feature`, SHA-256 `7defd91aa1827a9499152a90a2578b6083a99842d642e8fdbcd9b128d8418888`; [apps/ergoptia/macos/hotstrings/engine/expander/init.lua](../macos/hotstrings/engine/expander/init.lua) — `hotstrings.shortcut_resets_word`, SHA-256 `5347dc9181857897cbffff8d0a13160be4341e4c5592a292199e55c2722ea972`.
 - linux: [apps/ergoptia/linux/hotstrings/engine/repeat_key.lua](../linux/hotstrings/engine/repeat_key.lua) — `function M.resolve`, SHA-256 `fdb04b78a2858b8745045e5331bb96d7a08cbea67cd41ebd9a812bd3da2d4516`; [apps/ergoptia/linux/ergopti_hotstrings.lua](../linux/ergopti_hotstrings.lua) — `local undo = _undoable`, SHA-256 `8e653101b740e7cd436b8f5a76dedc9d9a436e9f0a376205867f6196edff566f`.
 
