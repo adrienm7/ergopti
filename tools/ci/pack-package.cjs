@@ -18,7 +18,11 @@
  *    declarations (dist/), because Node refuses TypeScript below node_modules.
  * 3. Two export maps: the repository reads the sources through "exports";
  *    "publishConfig.exports" is what npm receives, and replaces it here.
- * 4. A package is prepared when its package.json has a publishConfig. It stays
+ * 4. Classic scripts (globals the app's pages load with <script>) become one ES
+ *    module, their scripts joined in the order a page loads them. Their data
+ *    keeps only what "publishConfig.classicScripts.data.keep" names, so what
+ *    may not be redistributed stays out unless someone writes its name there.
+ * 5. A package is prepared when its package.json has a publishConfig. It stays
  *    "private" until the maintainer releases it; packing never changes that.
  *
  * USAGE:
@@ -33,6 +37,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
+const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const execFileAsync = promisify(execFile);
@@ -111,20 +116,72 @@ function fileTree(files) {
 }
 
 /**
- * Compiles the stage: declarations for a JavaScript entry, JavaScript and
- * declarations for a TypeScript one.
+ * Keeps the named parts of a data object.
+ * @param {object} data The whole data.
+ * @param {Record<string, true|string[]>} keep Key to true for the whole value,
+ *   or to the ids kept of a list.
+ * @returns {object} The kept part, in the order of keep.
+ */
+function keepData(data, keep) {
+	return Object.fromEntries(
+		Object.entries(keep).map(([key, wanted]) => {
+			if (!(key in data)) throw new Error(`the data has no « ${key} »`);
+			if (wanted === true) return [key, data[key]];
+			const kept = wanted.map((id) => {
+				const item = data[key].find((candidate) => candidate.id === id);
+				if (!item) throw new Error(`« ${key} » of the data has no « ${id} »`);
+				return item;
+			});
+			return [key, kept];
+		})
+	);
+}
+
+/**
+ * Joins classic scripts into one ES module, whose named exports are the
+ * members of their global.
  * @param {string} stage The staged package.
- * @param {string} entry The repository's public entry, relative to the package.
+ * @param {{scripts: string[], global: string, data?: {script: string, global: string,
+ *   keep: Record<string, true|string[]>}}} classic What publishConfig declares.
+ * @returns {string} The module's path inside the package.
+ */
+function joinClassicScripts(stage, { scripts, global: name, data }) {
+	const read = (rel) => fs.readFileSync(path.join(stage, rel), 'utf8');
+	const context = vm.createContext({});
+	const parts = scripts.map(read);
+	if (data) {
+		vm.runInContext(read(data.script), context);
+		const kept = keepData(vm.runInContext(data.global, context), data.keep);
+		parts.unshift(`const ${data.global} = ${JSON.stringify(kept)};\n`);
+	}
+	const probe = vm.createContext({});
+	vm.runInContext(parts.join('\n'), probe);
+	const members = vm.runInContext(`Object.keys(${name})`, probe);
+	const entry = `${DIST_DIR}/index.mjs`;
+	fs.mkdirSync(path.join(stage, DIST_DIR), { recursive: true });
+	fs.writeFileSync(
+		path.join(stage, entry),
+		`${parts.join('\n')}\nexport const { ${members.join(', ')} } = ${name};\n`
+	);
+	return entry;
+}
+
+/**
+ * Compiles the stage: declarations for a JavaScript entry (beside a joined
+ * one), JavaScript and declarations for a TypeScript one.
+ * @param {string} stage The staged package.
+ * @param {string} entry The entry to compile, relative to the package.
  * @returns {Promise<void>}
  */
 async function compile(stage, entry) {
 	const typescript = entry.endsWith('.ts');
-	const root = typescript ? path.posix.dirname(entry) : '.';
+	const joined = entry.startsWith(`${DIST_DIR}/`);
+	const root = typescript || joined ? path.posix.dirname(entry) : '.';
 	const options = [
 		'--target ES2022 --module NodeNext --lib ES2022,DOM --declaration --skipLibCheck',
 		typescript
 			? `--strict --rootDir ${root} --outDir ${DIST_DIR}`
-			: `--allowJs --emitDeclarationOnly --rootDir ${root} --outDir ${TYPES_DIR}`
+			: `--allowJs --emitDeclarationOnly --rootDir ${root} --outDir ${joined ? DIST_DIR : TYPES_DIR}`
 	];
 	const tsc = require.resolve('typescript/bin/tsc');
 	await runNode(tsc, [entry, '--ignoreConfig', ...options.join(' ').split(' ')], stage);
@@ -141,8 +198,13 @@ async function compile(stage, entry) {
  * @returns {object} The published one.
  */
 function publishedManifest(pkg) {
-	const { exports: publicExports, ...publishConfig } = pkg.publishConfig;
+	const { exports: publicExports, classicScripts, ...publishConfig } = pkg.publishConfig;
 	const published = { ...pkg, exports: publicExports, publishConfig };
+	// The repository's entry is one of the scripts the module was joined from.
+	if (classicScripts) {
+		delete published.main;
+		published.type = 'module';
+	}
 	for (const field of REPOSITORY_FIELDS) delete published[field];
 	return published;
 }
@@ -163,8 +225,9 @@ async function packPackage(
 	const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
 	if (!pkg.publishConfig || !pkg.publishConfig.exports)
 		throw new Error(`${pkg.name}: not prepared, its package.json has no publishConfig.exports`);
-	const entry = exportTargets(pkg.exports)[0];
-	if (!entry) throw new Error(`${pkg.name}: "exports" names no entry`);
+	const { classicScripts } = pkg.publishConfig;
+	const source = exportTargets(pkg.exports)[0];
+	if (!classicScripts && !source) throw new Error(`${pkg.name}: "exports" names no entry`);
 	const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-pack-'));
 	try {
 		fs.cpSync(dir, stage, {
@@ -172,7 +235,10 @@ async function packPackage(
 			filter: (source) => !LEFT_OUT.has(path.relative(dir, source))
 		});
 		fs.copyFileSync(license, path.join(stage, 'LICENSE'));
-		await compile(stage, entry.replace(/^\.\//, ''));
+		const entry = classicScripts
+			? joinClassicScripts(stage, classicScripts)
+			: source.replace(/^\.\//, '');
+		await compile(stage, entry);
 		const published = publishedManifest(pkg);
 		fs.writeFileSync(
 			path.join(stage, 'package.json'),

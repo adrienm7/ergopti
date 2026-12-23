@@ -281,6 +281,46 @@ async function selfTest(work) {
 }
 
 /**
+ * Proves that joined classic scripts export their global's members, and that
+ * their data holds what the package names and nothing else.
+ * @param {string} work A temporary folder.
+ * @returns {Promise<void>}
+ */
+async function selfTestClassicScripts(work) {
+	const pack = async (keep) => {
+		const dir = fs.mkdtempSync(path.join(work, 'classic-'));
+		const classicScripts = {
+			scripts: ['engine.js'],
+			global: 'ENGINE',
+			data: { script: 'data.js', global: 'DATA', keep }
+		};
+		const target = './dist/index.mjs';
+		const pkg = { name: 'zz-classic', version: '0.1.0', files: ['dist'] };
+		pkg.publishConfig = { exports: { '.': target }, classicScripts };
+		fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
+		fs.writeFileSync(
+			path.join(dir, 'data.js'),
+			"var DATA = { list: [{ id: 'ours' }, { id: 'theirs' }], secret: 1, unit: 2 };\n"
+		);
+		fs.writeFileSync(
+			path.join(dir, 'engine.js'),
+			'var ENGINE = { ids: () => DATA.list.map((item) => item.id), keys: () => Object.keys(DATA) };\n'
+		);
+		const project = fs.mkdtempSync(path.join(work, 'classic-user-'));
+		await install(project, [(await Packer.packPackage(dir, dir)).file]);
+		const file = path.join(project, 'use.mjs');
+		fs.writeFileSync(
+			file,
+			"import { ids, keys } from 'zz-classic';\nconsole.log(ids().join(), keys().join());\n"
+		);
+		return Packer.runNode(file, [], project);
+	};
+	assert.equal(await pack({ unit: true, list: ['ours'] }), 'ours unit,list\n');
+	await assert.rejects(pack({ gone: true }), /has no « gone »/);
+	await assert.rejects(pack({ list: ['gone'] }), /has no « gone »/);
+}
+
+/**
  * Proves that each kind of dead link is refused, and its live twin accepted.
  * @param {string} work A temporary folder.
  * @returns {void}
@@ -323,7 +363,7 @@ function selfTestLinks(work) {
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tarballs-'));
 	try {
 		selfTestLinks(work);
-		await selfTest(work);
+		await Promise.all([selfTest(work), selfTestClassicScripts(work)]);
 		const all = new Map();
 		for (const { dir, kind } of loadModules(repoPaths.REPO_ROOT)) {
 			if (kind === 'app') continue;

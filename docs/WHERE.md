@@ -42,7 +42,7 @@ Runs local and remote language models for text prediction: the model catalogue, 
 
 ### analyzer
 
-Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer. (package, `@ergopti/analyzer`)
+Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY. (package, `@ergopti/analyzer`)
 
 - The module: [`packages/analysis/analyzer`](../packages/analysis/analyzer)
 - Change a layout analysis metric: [`packages/analysis/analyzer/src/common/analysis_engine.js`](../packages/analysis/analyzer/src/common/analysis_engine.js)

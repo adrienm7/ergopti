@@ -40,8 +40,8 @@
 			"group": "analysis",
 			"parent": null,
 			"dir": "packages/analysis/analyzer",
-			"description": "Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer.",
-			"version": "0.0.0",
+			"description": "Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY.",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -87,7 +87,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/analyzer",
-				"summary": "Measures a keyboard layout on character n-gram counts (same-finger bigrams,\ndistances, rolls, scores) for the Lab and the site comparer.",
+				"summary": "Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY.\n\nCompare layouts, or see what moving a key changes, in Node or in a page, with no dependency. The engine reads the\ntext once into n-gram counts, then maps those counts onto each layout, so a hundred layouts take well under a\nsecond. It knows several keyboards (row-staggered, ortholinear, split), dead keys and AltGr.\n\n```sh\nnpm install @ergopti/analyzer\n```\n\n<!-- example -->\n\n```js\nimport { analyse, layoutFromRows, libraryLayouts, ngramsFromText } from '@ergopti/analyzer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = ngramsFromText(text);\n\n// Two layouts come with the package; yours is a table of keys and characters.\nconst layouts = libraryLayouts();\nconst [qwerty] = layouts;\nconst mine = layoutFromRows({\n\tid: 'mine',\n\tname: 'QWERTY with E and K swapped',\n\trows: { ...qwerty.rows, KeyE: ['k', 'K', null, null], KeyK: ['e', 'E', null, null] }\n});\n\nfor (const layout of [...layouts, mine]) {\n\tconst { metrics, score } = analyse(layout, ngrams);\n\tconsole.log(\n\t\t`${layout.name}: ${metrics.sfb.toFixed(1)} % same-finger bigrams, mark ${Math.round(score.mark)}`\n\t);\n}\n```\n\nIt prints:\n\n```text\nQWERTY (US): 12.5 % same-finger bigrams, mark 100\nErgopti: 0.0 % same-finger bigrams, mark 186\nQWERTY with E and K swapped: 14.6 % same-finger bigrams, mark 85\n```\n\nOne sentence is only an example: compare layouts on a long text in the language you type. QWERTY always has the\nmark 100 and higher is better. The mark depends on weights you can change\n([how each metric is defined](docs/layout-analysis.md)); it is a help to compare, not a truth.\n\nThe package holds two layouts, QWERTY and Ergopti. The hundreds of others that the\n[Lab](https://ergopti.fr) compares belong to their authors and are not in it: describe the ones you need with\n`layoutFromRows`.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -95,7 +95,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/analysis_engine.js`, a classic script that\ndefines the global `LAYOUT_ANALYSIS` (no DOM, no fetch). Load\n`_generated/analysis_data.js` first: it defines `LAYOUT_ANALYSIS_DATA`, the\nfingers, keyboards, default weights and layout library the engine reads.\n`src/common/` also holds the other pure scripts (`analyser_scores.js`,\n`layout_formats.js`, `pdf_text.js`, `shortcut_typing/shortcut_typing.js`);\n`src/web/` holds the comparer page and the panels the Lab window embeds.\nTheir relative links to the app's shared UI helpers (`../i18n.js`,\n`../theme.css`) resolve in the mount."
+						"markdown": "The public entry is `src/common/analysis_engine.js`, a classic script that\ndefines the global `LAYOUT_ANALYSIS` (no DOM, no fetch). Load\n`_generated/analysis_data.js` first: it defines `LAYOUT_ANALYSIS_DATA`, the\nfingers, keyboards, default weights and layout library the engine reads.\n`src/common/` also holds the other pure scripts (`analyser_scores.js`,\n`layout_formats.js`, `pdf_text.js`, `shortcut_typing/shortcut_typing.js`);\n`src/web/` holds the comparer page and the panels the Lab window embeds.\nOn npm, the engine and\nits data without the layout library are one ES module, `dist/index.mjs`, whose\nnamed exports are the members of `LAYOUT_ANALYSIS`.\nTheir relative links to the app's shared UI helpers (`../i18n.js`,\n`../theme.css`) resolve in the mount."
 					},
 					{
 						"heading": "Data",
@@ -116,6 +116,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/analyzer"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { analyse, layoutFromRows, libraryLayouts, ngramsFromText } from '@ergopti/analyzer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = ngramsFromText(text);\n\n// Two layouts come with the package; yours is a table of keys and characters.\nconst layouts = libraryLayouts();\nconst [qwerty] = layouts;\nconst mine = layoutFromRows({\n\tid: 'mine',\n\tname: 'QWERTY with E and K swapped',\n\trows: { ...qwerty.rows, KeyE: ['k', 'K', null, null], KeyK: ['e', 'E', null, null] }\n});\n\nfor (const layout of [...layouts, mine]) {\n\tconst { metrics, score } = analyse(layout, ngrams);\n\tconsole.log(\n\t\t`${layout.name}: ${metrics.sfb.toFixed(1)} % same-finger bigrams, mark ${Math.round(score.mark)}`\n\t);\n}"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "QWERTY (US): 12.5 % same-finger bigrams, mark 100\nErgopti: 0.0 % same-finger bigrams, mark 186\nQWERTY with E and K swapped: 14.6 % same-finger bigrams, mark 85"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:layout-analysis-engine"
@@ -124,11 +139,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the Lab's layout_analysis folder of the app tree.",
-						"The keys of the n-gram board and of the fingering map are at least 44 px wide (WCAG 2.5.5). Where the board has less room, it scrolls in its own box."
+						"First version: the analysis engine as one ES module with type declarations, its keyboards and weights, and the QWERTY and Ergopti layouts."
 					]
 				}
 			],
@@ -1134,8 +1148,8 @@
 							}
 						],
 						"returns": {
-							"type": "object",
-							"description": "{layout, keyboard, metrics, parts, fingers, fingerShares, idealLoad, hands, rows, coverage, trigramClasses, keys, typing, simplicity, referenceBasis, score}: referenceBasis is QWERTY's measures on the same table and options, which the mark reads the score against (score())."
+							"type": "{layout: object, keyboard: string, metrics: Object<string, number>, score: {total: number, reference: number, mark: number, contributions: Object<string, number>}, incomplete: boolean, [part: string]: any}",
+							"description": "Also parts, fingers, fingerShares, idealLoad, hands, rows, coverage, trigramClasses, keys, typing, simplicity and referenceBasis: QWERTY's measures on the same table and options, which the mark reads the score against (score())."
 						},
 						"throws": [],
 						"deprecated": false,
