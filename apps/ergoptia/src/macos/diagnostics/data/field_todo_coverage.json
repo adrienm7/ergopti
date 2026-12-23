@@ -393,6 +393,20 @@
 			]
 		},
 		{
+			"id": "mlx_http_stack",
+			"title": "MLX runtime on transformers 5.25 (httpx2, huggingface-hub 2)",
+			"checks": [
+				{
+					"step": "mlx_runtime"
+				},
+				{
+					"step": "mlx_model"
+				}
+			],
+			"condition": "An Apple silicon Mac and a connection that does not count.",
+			"remainder": "The update of an installed runtime, an MTPLX prediction, a proxy, an inspecting relay, a cancelled download, offline use and a model behind an account need a person."
+		},
+		{
 			"id": "test_models",
 			"title": "Test models",
 			"checks": [
