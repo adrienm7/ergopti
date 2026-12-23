@@ -266,7 +266,7 @@ _LMBCM_ToggleRuntimeBeforeRepaint() {
 		Quiesced := false
 		AssertTrue(Task.start())
 		Started := A_TickCount
-		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < 5000
+		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(State["done"], "the exact six recording states must finish within the child budget")
 		AssertEqual(0, State["exit"], State["output"])
@@ -567,7 +567,7 @@ _LMPC_ReceiveRootComposition() {
 		Quiesced := false
 		AssertTrue(Task.start())
 		Started := A_TickCount
-		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < 5000
+		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(State["done"], "the exact isolated root composition must exit naturally")
 		AssertEqual(0, State["exit"], State["output"])

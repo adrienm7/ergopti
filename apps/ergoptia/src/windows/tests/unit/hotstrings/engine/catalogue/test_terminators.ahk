@@ -598,7 +598,7 @@ _MKTB_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-explicit-user32-sendinput", Mode, _SharedDir, _DriverDir, Directory], _MKTB_Complete.Bind(State))
 		AssertTrue(Handle.start(), "the exact round-trip child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 30000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

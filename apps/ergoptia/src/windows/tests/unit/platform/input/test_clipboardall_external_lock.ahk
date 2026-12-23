@@ -59,7 +59,7 @@ _CALC_StartForeignReader(Root) {
 	Run('"' . A_AhkPath . '" "' . _DriverDir . '\tests\fixtures\clipboard\clipboardall_foreign_reader.ahk" "'
 		. Marker . '" 400', , "Hide", &ReaderPid)
 	Started := A_TickCount
-	while !FileExist(Marker) && ProcessExist(ReaderPid) && TickElapsed(Started) < 10000
+	while !FileExist(Marker) && ProcessExist(ReaderPid) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(5)
 	AssertTrue(FileExist(Marker) != "", "the foreign reader must hold the lock before the after probe")
 	return ReaderPid

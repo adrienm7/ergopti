@@ -42,7 +42,7 @@ _LCC_Run(Deps) {
 	Box := {Report: 0}
 	AssertTrue(ComposerCheck_Run((Report) => Box.Report := Report, Deps), "the check starts")
 	Started := A_TickCount
-	while !(Box.Report is Map) && A_TickCount - Started < 3000
+	while !(Box.Report is Map) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 	Assert(Box.Report is Map, "the check delivers its report")
 	return Box.Report

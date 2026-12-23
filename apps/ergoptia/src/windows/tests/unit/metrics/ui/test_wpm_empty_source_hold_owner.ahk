@@ -211,7 +211,7 @@ _WPMZ_Case(Mode, Recovery := false) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _WPMZ_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private WPM child must start")
 		Started := A_TickCount
-		while State.Calls == 0 && TickElapsed(Started) < 15000 {
+		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

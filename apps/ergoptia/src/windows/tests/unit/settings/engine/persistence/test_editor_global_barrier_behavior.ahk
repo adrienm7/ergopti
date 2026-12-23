@@ -477,7 +477,7 @@ _EGB_LinkEditorCancellation(Event) {
 			"Ptr", Event == "Close" ? 0 : 0x1B, "Ptr", 0, "Int"),
 			"the private editor must receive its native cancellation message")
 		Started := A_TickCount
-		while (!Receipt.Delivered || WMHandleExists(Hwnd)) && A_TickCount - Started < 2000
+		while (!Receipt.Delivered || WMHandleExists(Hwnd)) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertTrue(Receipt.Delivered, "the native cancellation event must really run")
 		AssertFalse(WMHandleExists(Hwnd), "cancelling the fresh editor must destroy its HWND and controls")

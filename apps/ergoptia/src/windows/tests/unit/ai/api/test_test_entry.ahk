@@ -557,7 +557,7 @@ _LAT_ProgressCloseDuringShow(Receipt, Showing, Param, Message, Hwnd) {
 	Receipt.Hwnd := Hwnd
 	DllCall("PostMessageW", "Ptr", Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Int")
 	Started := A_TickCount
-	while _LLM_Menu_ApiTestProgress.Has("entry") && A_TickCount - Started < 2000
+	while _LLM_Menu_ApiTestProgress.Has("entry") && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(1)
 }
 
@@ -597,7 +597,7 @@ _LAT_ProgressNativeCancellation(Event) {
 			"Ptr", Event == "Close" ? 0 : 0x1B, "Ptr", 0, "Int"),
 			"the private progress window must receive its cancellation message")
 		Started := A_TickCount
-		while (!Receipt.Delivered || LLM_AuxIsCurrent(Owner)) && A_TickCount - Started < 2000
+		while (!Receipt.Delivered || LLM_AuxIsCurrent(Owner)) && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
 		AssertTrue(Receipt.Delivered, "the native cancellation event must really run")
 		AssertFalse(LLM_AuxIsCurrent(Owner), "closing progress must retire the probe instead of leaving hidden work")

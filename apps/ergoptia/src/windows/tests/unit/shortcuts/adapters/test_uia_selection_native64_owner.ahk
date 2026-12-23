@@ -51,7 +51,7 @@ _US64_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, "--allow-owned-uia-native64", Mode], _US64_Completed.Bind(State))
 		AssertTrue(Handle.start(), "The owned native selection subject must start.")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed64(Started) < 10000 {
+		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

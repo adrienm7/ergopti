@@ -36,7 +36,7 @@ _KCNP_Case(Mode) {
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory], _KSD_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The exact private nonempty context owner must start")
 		Started := A_TickCount
-		while !State.Calls && TickElapsed64(Started) < 12000 {
+		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

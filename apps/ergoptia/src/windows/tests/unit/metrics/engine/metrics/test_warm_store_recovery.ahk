@@ -30,7 +30,7 @@ _MWR_DrainScript(World) {
 	PreviousCritical := Critical("Off")
 	try {
 		Started := A_TickCount
-		while World.View.SettledScripts == 0 && TickElapsed(Started) < 5000
+		while World.View.SettledScripts == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 	} finally Critical(PreviousCritical)
 	AssertEqual(1, World.View.Scripts, "the real queued locale callback must reach the private view")

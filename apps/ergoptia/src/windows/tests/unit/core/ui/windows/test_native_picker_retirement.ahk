@@ -51,7 +51,7 @@ _NPR_DefaultCloseStillHides(Title) {
 		AssertTrue(DllCall("IsWindowVisible", "Ptr", Hwnd))
 		_NPR_Post(Hwnd, "close")
 		Started := A_TickCount
-		while DllCall("IsWindowVisible", "Ptr", Hwnd) && TickElapsed(Started) < 5000
+		while DllCall("IsWindowVisible", "Ptr", Hwnd) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertFalse(DllCall("IsWindowVisible", "Ptr", Hwnd), "the independent default GUI must process its native Close")
 		AssertTrue(DllCall("IsWindow", "Ptr", Hwnd),
@@ -100,7 +100,7 @@ _NPR_Run(Mode) {
 				"the real constructor must populate its native selection control before retirement")
 			_NPR_Post(Hwnd, Mode)
 			Started := A_TickCount
-			while DllCall("IsWindow", "Ptr", Hwnd) && TickElapsed(Started) < 5000
+			while DllCall("IsWindow", "Ptr", Hwnd) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertFalse(DllCall("IsWindow", "Ptr", Hwnd), "retirement must destroy the picker, not just hide it")
 			AssertFalse(DllCall("IsWindow", "Ptr", List), "the exact native selection control must retire too")

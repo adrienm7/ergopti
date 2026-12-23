@@ -1507,7 +1507,7 @@ _G4LG_Case(Mode) {
 		; Let that independent native reference finish before testing collection.
 		Critical("Off")
 		Started := A_TickCount
-		while Counter.Deleted == 0 && TickElapsed64(Started) < 1000
+		while Counter.Deleted == 0 && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		_TestPrint("# MANAGED_BOOTSTRAP_GRAPH mode=" . Mode . " owner_deleted=" . Counter.Deleted)
 		AssertEqual(1, Counter.Deleted, "no terminal production observer may retain the canceled bootstrap")

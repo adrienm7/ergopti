@@ -22,7 +22,7 @@ _LFO_Transport(State, Entry, SystemPrompt, Context, Temperature, OnSuccess, OnFa
 
 _LFO_WaitForB(State) {
 	Started := A_TickCount
-	while !State.Done && TickElapsed64(Started) < 3000
+	while !State.Done && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Sleep(10)
 	if IsObject(State.Failure)
 		throw State.Failure
@@ -318,7 +318,7 @@ _LSP_Exercise(State) {
     AssertEqual("Je dis bonjou", _LLM_Engine["last_ctx"], "the current cache must still belong to B")
     SetTimer(State.ReplayTimer, -State.FloorMs)
     Started := A_TickCount
-    while !State.Replayed && TickElapsed(Started) < 3000
+    while !State.Replayed && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
         Sleep(10)
     if IsObject(State.Failure)
         throw State.Failure
@@ -612,7 +612,7 @@ _LDP_AwaitBurst(State, Expected, MustArm, ArmToken, RequestId, Counter) {
     Started := A_TickCount
     while (State.InputChars != Expected || State.InputCompleted != State.InputCallbacks
             || IsObject(_LLM_Bridge_PrefixObserver) || (MustArm && !_LDP_ArmedSince(ArmToken, RequestId, Counter)))
-            && TickElapsed64(Started) < 2000
+            && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
         Sleep(5)
     if IsObject(State.Failure)
         throw State.Failure
@@ -704,7 +704,7 @@ _LDP_Join(State, Role) {
     AssertTrue(State.DirectoryOwned)
     AssertTrue(FSWrite(Stop, "owned stop"))
     Started := A_TickCount
-    while !_LLM_CurlProcessExited(Owner) && TickElapsed64(Started) < 5000
+    while !_LLM_CurlProcessExited(Owner) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
         Sleep(10)
     AssertTrue(_LLM_CurlProcessExited(Owner), Role . " must acknowledge its private stop")
     ExitCode := -1, Diagnostic := ""
@@ -877,7 +877,7 @@ _LDP_Native(Mode, Calls, Lines) {
             State.Directory, "Hide", &Pid, &PeerOwner)
         State.Peer := PeerOwner
         Started := A_TickCount
-        while (!FileExist(AppReady) || !FileExist(PeerReady)) && TickElapsed64(Started) < 5000
+        while (!FileExist(AppReady) || !FileExist(PeerReady)) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
             Sleep(10)
         AssertTrue(FileExist(AppReady) && FileExist(PeerReady))
         AppRecord := FileRead(AppReady, "UTF-8-RAW")

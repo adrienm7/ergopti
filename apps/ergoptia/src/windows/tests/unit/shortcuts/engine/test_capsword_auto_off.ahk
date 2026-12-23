@@ -647,7 +647,7 @@ _CWAOD_Case(Name, Seconds) {
             Receipt["subscriptions"] := CapsWordAutoOff.Subscriptions.Length
             if Name == "ordinary" && !IsObject(ArmError) {
                 Started := A_TickCount
-                while State["ends"] == 0 && TickElapsed(Started) < 1000
+                while State["ends"] == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
                     Sleep(1)
             }
             Receipt["ends"] := State["ends"]
@@ -732,7 +732,7 @@ _CWAOD_TinyPositive() {
             if Seconds == 0
                 Sleep(30)
             else {
-                while State["ends"] == 0 && TickElapsed(Started) < 500
+                while State["ends"] == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
                     Sleep(1)
             }
             Results.Push(Map("seconds", Seconds, "idle_ms", String(Delay), "ends", State["ends"],

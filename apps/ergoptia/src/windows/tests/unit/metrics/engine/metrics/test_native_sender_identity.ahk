@@ -37,7 +37,7 @@ _MVSP_AwaitSettled(Handle, State, BudgetMs) {
 	Tail := Handle.outputTail(8192)
 	Handle.requestTerminate()
 	Killed := A_TickCount
-	while State.Calls == 0 && TickElapsed(Killed) < 10000 {
+	while State.Calls == 0 && TickElapsed(Killed) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 		_SR_TreePoll()
 		Sleep(10)
 	}

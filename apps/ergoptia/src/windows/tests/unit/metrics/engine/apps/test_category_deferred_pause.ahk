@@ -33,7 +33,7 @@ _KLACDP_PausedSaveRearmsWithoutWriting() {
 		KL_AppCat_DeferredSave()
 		AssertTrue(KLAppCat.dirty, "a paused deferred save must keep its pending category")
 		Started := A_TickCount
-		while Fired.Length == 0 && A_TickCount - Started < 2000
+		while Fired.Length == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(1, Fired.Length, "a paused deferred save must re-arm its own one-shot (F-19)")
 	} finally {

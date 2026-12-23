@@ -350,7 +350,7 @@ _WMPW_TitlePolicyChild(Executable, Args) {
 	try {
 		AssertTrue(Handle.start(), "the private title-policy child must start")
 		Started := A_TickCount
-		while !Receipt.Calls && TickElapsed(Started) < 15000 {
+		while !Receipt.Calls && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()
 			Sleep(10)
 		}

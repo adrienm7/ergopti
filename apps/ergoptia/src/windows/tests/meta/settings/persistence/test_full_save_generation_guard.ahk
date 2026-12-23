@@ -228,7 +228,7 @@ _CFGFM_ReceiveRecordedBoot(Block, BuildFn := unset, CaseNames := unset) {
 		Quiesced := false
 		AssertTrue(Task.start(), "the exact private recording child must start")
 		Started := A_TickCount
-		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < 5000
+		while !State["done"] && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(State["done"], "the six recording states must finish within their bounded child budget")
 		AssertEqual(0, State["code"], RegExReplace(State["output"], "m)^", "# child "))

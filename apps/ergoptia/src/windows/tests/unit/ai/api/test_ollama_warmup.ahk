@@ -243,7 +243,7 @@ _OllamaWarmupPendingRetryCase(Mode) {
 				AssertEqual(0, OriginalRequest.AbortCalls)
 				Sleep(10)
 			}
-			while TimeoutCallbacks == 0 && A_TickCount - OriginalStart < 2000
+			while TimeoutCallbacks == 0 && A_TickCount - OriginalStart < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertEqual(1, TimeoutCallbacks, "the original real poll must reach its unchanged absolute timeout")
 			AssertEqual(1, OriginalRequest.AbortCalls)

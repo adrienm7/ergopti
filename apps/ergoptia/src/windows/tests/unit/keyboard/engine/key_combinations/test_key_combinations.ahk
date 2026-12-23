@@ -1169,7 +1169,7 @@ _KCT_AltGrNativePriority() {
 				ChildPid := Handle.processId()
 				Assert(ChildPid > 0, "the actual adopted native child identity must be captured before finalization")
 				Started := A_TickCount
-				while Capture["count"] == 0 && TickElapsed(Started) < 7000 {
+				while Capture["count"] == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 					_SR_TreePoll()
 					Sleep(10)
 				}

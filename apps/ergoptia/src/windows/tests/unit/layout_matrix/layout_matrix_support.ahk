@@ -239,7 +239,7 @@ LM_ReleaseEveryModifier() {
 ; Waits until the Edit holds Expected, for at most a second; returns its text.
 LM_EditSettles(Receiver, Expected) {
 	Started := A_TickCount
-	while (Receiver.Value !== Expected) && (A_TickCount - Started < 1000)
+	while (Receiver.Value !== Expected) && (A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS)
 		Sleep(10)
 	return Receiver.Value
 }

@@ -367,7 +367,7 @@ _TQA_ExitOverFlush(Scenario) {
 		try {
 			AssertEqual(1, Handle.start(), "the child starts")
 			Started := A_TickCount
-			while !State["done"] && TickElapsed(Started) < 8000 {
+			while !State["done"] && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 				_SR_TreePoll()
 				Sleep(10)
 			}

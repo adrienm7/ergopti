@@ -265,7 +265,7 @@ _UCHActualSourceAdmission() {
 	}
 	WaitForActualLoader() {
 		Started := A_TickCount
-		while _UserHotstringsJobs.Count && TickElapsed(Started) < 10000
+		while _UserHotstringsJobs.Count && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(0, _UserHotstringsJobs.Count, "the actual packaged loader and all stages must retire")
 		AssertFalse(IsObject(_UserHotstringsLoader))
@@ -307,7 +307,7 @@ _UCHReloadRestoresConfiguredAdmission() {
 			Assert(FSWriteCreateDurable(Path, Valid))
 			Assert(UserHotstringsReload(), "the repaired source reload starts")
 			Started := A_TickCount
-			while _UserHotstringsJobs.Count && TickElapsed(Started) < 10000
+			while _UserHotstringsJobs.Count && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertEqual(0, _UserHotstringsJobs.Count)
 			AssertTrue(_UserHotstringsOwner.ready, "the repaired source is published")
@@ -388,7 +388,7 @@ _UCHMissingSourceBody() {
 
 		Create["action"].Call()
 		Started := A_TickCount
-		while _UserHotstringsJobs.Count && TickElapsed(Started) < 10000
+		while _UserHotstringsJobs.Count && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertEqual(0, _UserHotstringsJobs.Count, "the example loader retires")
 		AssertTrue(FSStrictExists(UserHotstringsSourcePath()), "the example was created")
