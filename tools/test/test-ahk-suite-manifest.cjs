@@ -4,6 +4,7 @@
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -1063,6 +1064,16 @@ const SNAPSHOT16_FIXED_IMAGES = {
 	[SNAPSHOT16_OWNER]: '624b5eb2956eda1e622785c8c1e6175a6fbc6e2bf027ec6b13197314226d9b1a',
 	[SNAPSHOT16_TEST]: '8fc2aa5a8fcf0c76843aa4b86dc2327099ad276f39cf83598d9d8f062db07dbe'
 };
+// Only the native run compared these, so a changed source turned the fifteen Windows
+// unit jobs red at once (2026-12-23). The comparison itself needs no Windows.
+for (const [file, reviewed] of Object.entries(SNAPSHOT16_FIXED_IMAGES))
+	assert.equal(
+		createHash('sha256')
+			.update(fs.readFileSync(path.resolve(__dirname, '../..', file)))
+			.digest('hex'),
+		reviewed,
+		`${file} changed: review its cases, then pin the reviewed source in SNAPSHOT16_FIXED_IMAGES`
+	);
 const SNAPSHOT16_NAMES = [
 	'windows91 snapshots: source prototype stays image data (snapshot-base-data)',
 	'windows91 snapshots: original scalar comparison refuses clones while unchanged composite source remains current',
