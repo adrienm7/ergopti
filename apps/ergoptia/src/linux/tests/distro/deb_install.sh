@@ -3,7 +3,8 @@
 #
 # Installs the .deb the way its user would, inside a container of one
 # distribution (run_deb_in_docker.sh): apt resolves its dependencies there, its
-# installation script runs, its command starts and its shared data tree opens.
+# installation script runs, its command starts, the certificates its HTTPS
+# requests check against are there and its shared data tree opens.
 # Names come from the package itself, so the check follows a rename.
 
 set -euo pipefail
@@ -40,6 +41,8 @@ case "$(tail -n 1 "$COMMAND")" in
 esac
 eval "$(sed '$d' "$COMMAND")"
 [ -n "${LUA_PATH:-}" ] && [ -n "${ERGOPTI_RUNTIME_PREFIX:-}" ] || fail "$COMMAND names no private runtime"
+# The wrapper names the first store it finds; without one every download fails.
+[ -s "${CURL_CA_BUNDLE:-}" ] || fail "$COMMAND finds no certificate store: its dependencies miss one"
 "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" "$TESTS/hardware/installed_layout_check.lua" \
 	"$(dirname "$ERGOPTI_RUNTIME_PREFIX")/_shared"
 echo "ok: $NAME $(dpkg-query -W -f '${Version}' "$NAME")"
