@@ -60,6 +60,7 @@ global _AHK_LIST_FILE := ""
 global _AHK_FILES_LIST := ""
 global _AHK_DUMP_PLAN := ""
 global _AHK_REVERSE := false
+global _AHK_SHUFFLE := 0
 _riArgIndex := 1
 while (_riArgIndex <= A_Args.Length) {
 	_riArg := A_Args[_riArgIndex]
@@ -69,6 +70,13 @@ while (_riArgIndex <= A_Args.Length) {
 		_AHK_INTERACTIVE := true
 	else if (_riArg == "--reverse")
 		_AHK_REVERSE := true
+	else if (SubStr(_riArg, 1, 10) == "--shuffle=") {
+		if _AHK_SHUFFLE
+			_RejectRunnerArguments("--shuffle may be supplied only once")
+		if !RegExMatch(_riArg, "^--shuffle=[1-9]\d{0,9}$") || Integer(SubStr(_riArg, 11)) >= 2147483647
+			_RejectRunnerArguments("--shuffle requires a whole number from 1 to 2147483646")
+		_AHK_SHUFFLE := Integer(SubStr(_riArg, 11))
+	}
 	else if (SubStr(_riArg, 1, 24) == "--qualification-profile=") {
 		if _AHK_QUALIFICATION_PROFILE != ""
 			_RejectRunnerArguments("--qualification-profile may be supplied only once")
