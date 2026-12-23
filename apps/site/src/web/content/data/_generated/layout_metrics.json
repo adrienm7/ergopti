@@ -162,7 +162,7 @@
 	"metrics": [
 		{
 			"id": "sfb",
-			"name": "Same-finger bigrams (SFB)",
+			"name": "Same finger twice (SFB)",
 			"info": "Two keys in a row typed by the same finger: the worst event for every analyser.",
 			"unit": "%",
 			"better": "lower",
@@ -178,7 +178,7 @@
 		},
 		{
 			"id": "sfs",
-			"name": "Same-finger skipgrams (SFS)",
+			"name": "Same finger, one key between (SFS)",
 			"info": "First and third keys of a trigram on the same finger. Lighter than a same-finger bigram.",
 			"unit": "%",
 			"better": "lower",
@@ -186,7 +186,7 @@
 		},
 		{
 			"id": "sfb_distance",
-			"name": "SFB distance",
+			"name": "Same-finger travel",
 			"info": "Same-finger travel: for each same-finger bigram, the distance between its two keys in mm times its finger’s factor, per 100 key bigrams. That factor is 1.7 for the pinky, 1.3 for the ring finger and 1 for the others. Plus half of the same for the same-finger skipgrams, per 100 key trigrams (genkey, Oxeylyzer, Keyboard Layout Optimizer). Its default weight is 0.26, beside 5 for an SFB. An SFB one key long costs about 10, a longer one more.",
 			"unit": "mm",
 			"better": "lower",
@@ -290,7 +290,7 @@
 		},
 		{
 			"id": "redirect",
-			"name": "Redirects",
+			"name": "Direction changes",
 			"info": "Three keys of one hand that change direction, no finger repeated.",
 			"unit": "%",
 			"better": "lower",
@@ -298,7 +298,7 @@
 		},
 		{
 			"id": "redirect_bad",
-			"name": "Bad redirects",
+			"name": "Bad direction changes",
 			"info": "A redirect without the index, the hardest kind.",
 			"unit": "%",
 			"better": "lower",
