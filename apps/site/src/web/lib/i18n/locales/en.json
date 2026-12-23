@@ -379,6 +379,12 @@
 		"related": "Read next",
 		"sources": "Sources",
 		"percentage": "{value}%",
+		"quotes": {
+			"title": "Quotations translated from English",
+			"first": "translated from English, {count}",
+			"next": "transl. {count}",
+			"back": "Back to quotation {count}"
+		},
 		"accessed": "read on {date}",
 		"pending": "value pending",
 		"table": "Table {count}",

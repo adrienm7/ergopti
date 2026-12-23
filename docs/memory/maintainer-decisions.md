@@ -5038,3 +5038,13 @@ such a licence has `distribution = "download"` in its `meta.toml`; the index bui
 the site's emulation data and `@ergopti/layouts` leave the file out, and the layout manager names the author and the licence
 before the download. The Lab's analysis data is another matter: it holds our re-encoded, credited Optimot arrangement
 since the decision of 2026-11-19.
+
+## The site's French addresses nobody (2026-12-23)
+
+The French of the website (pages, Learn, comparisons, package pages, legal pages) says neither « vous » nor « tu », and
+no imperative, in whole sentences that flow read aloud, never telegraphic: « Taper « rdv » fait apparaître « rendez-vous ». » « Tap-hold » stays the word, explained at its
+first use on a page. A quotation is translated, marked « traduit de l'anglais », its original listed at the end of the
+page. The code reference and the changelogs of the package pages stay in English, marked as such. The app's own texts
+are not concerned. Action: write a French text of the site by
+[TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
+word per idea; `tools/lib/french-voice.cjs` is the check.

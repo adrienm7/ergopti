@@ -13,7 +13,7 @@
  *    missing under the new text and unused under the old one. Both are
  *    refused, so a translation never goes stale unseen.
  * 2. A translation says the same figures as its sentence, whatever the way
- *    its language writes them.
+ *    its language writes them. French addresses nobody, like the rest of the site.
  * 3. Two modules that share a sentence translate it alike.
  * 4. Pure core: translate() takes the parsed files, so the gate's self-tests
  *    plant broken ones without touching the tree.
@@ -27,6 +27,7 @@ const path = require('node:path');
 const repoPaths = require('./repo-paths.cjs');
 const competitors = require('./competitors.cjs');
 const { figuresOf } = require('./figures.cjs');
+const { addressedWords } = require('./french-voice.cjs');
 
 /** The languages the website adds to English. */
 const LANGUAGES = Object.freeze(['fr']);
@@ -82,7 +83,11 @@ function shownTexts(files) {
 /** The problems of one translated sentence. */
 function sentenceProblems(text, translation) {
 	if (typeof translation !== 'string' || translation.trim() === '') return ['is empty'];
-	const [said, translated] = [text, translation].map((words) => figuresOf(words).join(' '));
+	const [addressed] = addressedWords(translation);
+	if (addressed) return [`addresses the reader (« ${addressed} »)`];
+	const [said, translated] = [figuresOf(text), figuresOf(translation, 'fr')].map((words) =>
+		words.join(' ')
+	);
 	return said === translated ? [] : [`says « ${translated} » where the English says « ${said} »`];
 }
 

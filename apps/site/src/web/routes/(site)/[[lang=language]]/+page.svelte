@@ -154,7 +154,9 @@
 >
 	<ul class="articles">
 		{#each data.articles as article (article.href)}
-			<li><a class="more" {...link(article.href)} lang="en">{article.title}</a></li>
+			<li>
+				<a class="more" {...link(article.href)} lang={data.articlesLanguage}>{article.title}</a>
+			</li>
 		{/each}
 		<li><a class="more" {...link(ROUTES.learn)}>{t('home.learn.link')}</a></li>
 	</ul>

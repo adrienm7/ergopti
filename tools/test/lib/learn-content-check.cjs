@@ -14,6 +14,7 @@
 'use strict';
 
 const YAML = require('yaml');
+const { checkTranslation } = require('./learn-translation-check.cjs');
 
 // =================================
 // ======= 1/ Limits of a page =======
@@ -287,7 +288,8 @@ const FRONT_MATTER_CHECKS = [
 
 /**
  * Checks one content file.
- * @param {object} file `{kind, locale, name, text}`.
+ * @param {object} file `{kind, locale, name, text, english}`; `english` is the text of the English
+ *   page a translation follows, whose facts complete it.
  * @param {object} known `{slugs, planned, pages, demos, dataKeys, today, readRepoFile}`: the
  *   slugs written and planned per content folder, the registries, today's date and the reader
  *   of a repository file.
@@ -300,14 +302,17 @@ function checkFile(file, known) {
 	} catch (error) {
 		return [error.message];
 	}
-	const { data, body } = parts;
+	const { body } = parts;
+	const english = file.english === undefined ? null : splitFrontMatter(file.english);
+	const data = { ...english?.data, ...parts.data };
 	const type = KINDS[file.kind];
 	const context = { file, type, slug: file.name.replace(/\.md$/, ''), known };
 	return [
 		...FRONT_MATTER_CHECKS.flatMap((check) => check(data, context)),
 		...bodyReferenceProblems(body, known),
-		...headingProblems(body, type)
+		...headingProblems(body, type),
+		...(english ? checkTranslation(english, parts) : [])
 	];
 }
 
-module.exports = { KINDS, checkFile };
+module.exports = { KINDS, checkFile, splitFrontMatter };
