@@ -83,7 +83,8 @@
 			"glib-networking",
 			"gsettings-desktop-schemas",
 			"xdg-utils",
-			"libsecret-tools"
+			"libsecret-tools",
+			"ca-certificates"
 		],
 		"rpm": [
 			"xclip",
@@ -102,7 +103,8 @@
 			"libsecret",
 			"glib-networking",
 			"gsettings-desktop-schemas",
-			"webkit2gtk4.1"
+			"webkit2gtk4.1",
+			"ca-certificates"
 		],
 		"arch": [
 			"xclip",
@@ -122,7 +124,8 @@
 			"webkit2gtk-4.1",
 			"libsecret",
 			"glib-networking",
-			"gsettings-desktop-schemas"
+			"gsettings-desktop-schemas",
+			"ca-certificates"
 		],
 		"rpm_suse_alternatives": {
 			"description": "The one .rpm installs on Fedora and openSUSE. Where openSUSE names a requirement differently, the spec requires (openSUSE name or Fedora name): no openSUSE name below exists on Fedora, and the Fedora name is not the right package on openSUSE (libsecret there is the library without secret-tool, polkit lacks pkexec). An alternative that is a path is required alone: an or would be met on openSUSE by the library or polkit another package already pulls in, never installing the command, while the path resolves to polkit or libsecret on Fedora and to pkexec or secret-tool on openSUSE. Checked by a dry-run install on Fedora 44, Fedora 45, Tumbleweed and Leap 15.6 on 2026-11-25; the native libraries pair their dnf and zypper names the same way.",
