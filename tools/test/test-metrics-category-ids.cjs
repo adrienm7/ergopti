@@ -22,7 +22,10 @@
  * A user who switches language must not find their overrides orphaned and their
  * charts recoloured, which is what a bare rename would have caused.
  *
- * This asserts the identity model rather than the spelling: colours are keyed by
+ * The charts no longer give a category a colour of its own: they wear the hue of
+ * their view. The identity still decides which time is added to which name.
+ *
+ * This asserts the identity model rather than the spelling: a category is keyed by
  * the stable id of the live helpers.js, every French label and every historical spelling still
  * resolves to its id, and an unknown category passes through so a user-invented
  * one keeps working.
@@ -62,7 +65,7 @@ function check(cond, msg) {
 // owners without native transports, live timers or optional chart canvases.
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const { loadMetricsAppsPage } = require('./support/metrics-apps-page.cjs');
+const { loadMetricsAppsPage, recordCharts } = require('./support/metrics-apps-page.cjs');
 const loadedCases = [];
 const customLabels = ['Mon équipe', 'Dév & outils <équipe>', 'Projet [équipe]'];
 
@@ -72,21 +75,11 @@ const identityPage = loadMetricsAppsPage('macos');
 const evaluateIdentity = (code) =>
 	vm.runInContext(code, identityPage.context, { timeout: HANG_BOUND_MS });
 const categoryToId = (value) => evaluateIdentity(`categoryToId(${JSON.stringify(value)})`);
-const getCategoryColor = (value, score) =>
-	evaluateIdentity(`getCategoryColor(${JSON.stringify(value)}, ${score})`);
+const translateCategory = (value) =>
+	evaluateIdentity(`translateCategory(${JSON.stringify(value)})`);
 const CATEGORY_ID_MAP = JSON.parse(evaluateIdentity('JSON.stringify(CATEGORY_ID_MAP)'));
 const FRENCH_LEGACY = JSON.parse(evaluateIdentity('JSON.stringify(_FRENCH_LEGACY_LABELS)'));
-const FIXED_CAT_COLORS = JSON.parse(evaluateIdentity('JSON.stringify(FIXED_CAT_COLORS)'));
 const knownIds = new Set(Object.values(CATEGORY_ID_MAP));
-
-// 1. The colour table is keyed by stable ids, never by a translated label.
-for (const key of Object.keys(FIXED_CAT_COLORS)) {
-	check(
-		knownIds.has(key),
-		`FIXED_CAT_COLORS key "${key}" is not a category id — the colour would belong to a spelling ` +
-			'rather than to a category'
-	);
-}
 
 // 2. Every id, English macOS category and French legacy label resolves to the id.
 for (const id of knownIds)
@@ -101,38 +94,27 @@ for (const [french, id] of Object.entries(FRENCH_LEGACY)) {
 	);
 }
 
-// 3. Graphics design keeps its fixed colour under every spelling (the live bug
-//    was a label and a colour key that disagreed).
-const lavender = FIXED_CAT_COLORS.graphics_design;
-check(!!lavender, 'Graphics design must have a fixed colour');
-for (const spelling of ['graphics_design', 'Graphics design', 'Design graphique']) {
+// 3. Graphics design is one category under every spelling (the live bug was a
+//    label and a table key that disagreed), so its time is added up under one name.
+for (const spelling of ['graphics_design', 'Graphics design', 'Design graphique'])
 	check(
-		getCategoryColor(spelling, 0) === lavender,
-		`getCategoryColor("${spelling}") must be the fixed Graphics-design colour ${lavender}`
+		translateCategory(spelling) === translateCategory('graphics_design'),
+		`translateCategory("${spelling}") must name the category graphics_design`
 	);
-}
 
-// 4. A category keeps ONE colour across spellings.
-for (const [english, id] of Object.entries(CATEGORY_ID_MAP)) {
+// 4. A category keeps ONE name across spellings, so a chart draws it once.
+for (const [english, id] of Object.entries(CATEGORY_ID_MAP))
 	check(
-		getCategoryColor(id, 0) === getCategoryColor(english, 0),
-		`"${id}" and "${english}" are the same category and must render the same colour`
+		translateCategory(id) === translateCategory(english),
+		`"${id}" and "${english}" are the same category and must be drawn as one`
 	);
-}
 
-// 5. An unknown category still works, and is stable across calls.
+// 5. An unknown category still works, under its own words.
 const invented = 'Ma catégorie perso';
 check(categoryToId(invented) === invented, 'an unknown category must pass through unchanged');
-check(
-	getCategoryColor(invented, 0) === getCategoryColor(invented, 0),
-	'an unknown category must hash to a stable colour'
-);
+check(translateCategory(invented) === invented, 'an unknown category must keep its own words');
 
-// 6. Scores still win over any colour lookup.
-check(getCategoryColor('productivity', 1) === '#30d158', 'a positive score must render green');
-check(getCategoryColor('productivity', -1) === '#ff453a', 'a negative score must render red');
-
-// 6b. Every stored spelling of the default category, in every shipped language, folds
+// 6. Every stored spelling of the default category, in every shipped language, folds
 //     into the canonical id, and the corpus vectors resolve as the file on disk of
 //     a user who switched language would need.
 const corpus = JSON.parse(
@@ -202,10 +184,9 @@ check(
 function loadedPage(host) {
 	const page = loadMetricsAppsPage(host);
 	// a11y_prefs.js leads the head (the reading preferences apply before the first
-	// paint), page_locale.js sets the root language and direction, and
-	// metrics_chart_values.js follows Chart.js; the product names
+	// paint), page_locale.js sets the root language and direction; the product names
 	// (_generated/identifiers.js) load before i18n.js fills them into the copy.
-	assert.equal(page.scripts.filter((name) => name !== '#inline').length, 19);
+	assert.equal(page.scripts.filter((name) => name !== '#inline').length, 28);
 	assert.ok(page.scripts.includes('../_generated/identifiers.js'));
 	assert.ok(
 		page.scripts.indexOf('../_generated/identifiers.js') < page.scripts.indexOf('../i18n.js')
@@ -374,8 +355,6 @@ for (const host of ['macos', 'linux', 'windows']) {
 					{ ...page.context.getAppCategory(name, 'Productivity') },
 					{ type: 'Productivité', score: 0 }
 				);
-				assert.equal(typeof page.context.getAppColor(name, 0), 'string');
-				assert.equal(page.context.getAppColor(name, 1), '#30d158');
 			}
 			page.context.bootstrapMetricsAppsData(manifest, {}, {});
 			const aggregate = page.context.getAggregatedData();
@@ -413,60 +392,27 @@ for (const host of ['macos', 'linux', 'windows']) {
 			page.evaluate("currentCategoryFilter = new Set(['Mon équipe']);");
 			assert.deepEqual(Object.keys(page.context.getAggregatedData().apps), ['__proto__']);
 			page.evaluate('currentCategoryFilter = null;');
-			const images = [];
-			page.context.Image = class ImagePort {
-				constructor() {
-					images.push(this);
-				}
-				set src(value) {
-					this.value = value;
-				}
-			};
-			page.context.Chart = class ChartPort {
-				destroy() {}
-				draw() {}
-			};
-			const canvas = page.context.document.createElement('canvas');
-			canvas.getContext = () => ({});
-			page.elements.set('apps_bar_chart', canvas);
+			const rowIcons = () =>
+				page.elements
+					.get('apps-tbody')
+					.children.map((row) => /<img[^>]* src="([^"]*)"/.exec(row.children[0].innerHTML)?.[1]);
 			page.context.renderDashboard();
-			assert.equal(
-				images.length,
-				0,
+			assert.deepEqual(
+				rowIcons(),
+				names.map(() => undefined),
 				'absent own icons must not consume inherited functions as image URLs'
 			);
-			const create = page.context.document.createElement;
-			page.context.document.createElement = (tag) => {
-				const node = create(tag);
-				if (tag === 'canvas')
-					node.getContext = () => ({
-						drawImage() {},
-						getImageData: () => ({ data: [255, 0, 0, 255] })
-					});
-				return node;
-			};
 			const icons = JSON.parse(
 				'{' +
 					names.map((name) => JSON.stringify(name) + ':"data:image/png;base64,AA=="').join(',') +
 					'}'
 			);
 			page.context.bootstrapMetricsAppsData(manifest, {}, icons);
-			assert.equal(
-				images.length,
-				8,
-				'four real chart consumers and four color samplers must admit own icons'
+			assert.deepEqual(
+				rowIcons(),
+				names.map(() => 'data:image/png;base64,AA=='),
+				'every row must show its own icon'
 			);
-			assert.ok(images.every((image) => image.value === 'data:image/png;base64,AA=='));
-			images[4].onerror();
-			for (const image of images.slice(5)) image.onload();
-			assert.equal(
-				page.context.getAppColor('Editor', 0),
-				page.evaluate("CHART_PALETTE[paletteIndex('Editor')]")
-			);
-			page.context.precomputeIconColors();
-			assert.equal(images.length, 9, 'only the failed color sample should retry');
-			images[8].onload();
-			for (const name of names) assert.equal(page.context.getAppColor(name, 0), '#ff0000');
 			assert.equal(page.evaluate(prototypes), before);
 			assert.equal(page.diagnostics.filter(({ level }) => level === 'error').length, 0);
 		}
@@ -528,20 +474,7 @@ for (const host of ['macos', 'linux', 'windows']) {
 		`${host}/dictionary-word-labels`,
 		() => {
 			const page = loadedPage(host);
-			const charts = [];
-			// The native canvas renderer is an explicit browser port; chart inputs
-			// still come from the actual shared updateCharts/renderDashboard code.
-			page.context.Chart = class ChartInputPort {
-				constructor(context, config) {
-					charts.push({ canvas: context.id, config });
-				}
-				destroy() {}
-			};
-			for (const id of ['category_pie_chart', 'timeline_stacked_chart', 'timeline_chart_title']) {
-				const node = page.context.document.createElement('canvas');
-				node.getContext = () => ({ id });
-				page.elements.set(id, node);
-			}
+			const charts = recordCharts(page.context);
 			const labels = ['constructor', 'toString'];
 			page.evaluate("currentPeriod = 'all';");
 			page.context.bootstrapMetricsAppsData(
@@ -569,11 +502,6 @@ for (const host of ['macos', 'linux', 'windows']) {
 				const ms = (index + 1) * 3600000;
 				assert.equal(page.context.categoryToId(label), label);
 				assert.equal(page.context.translateCategory(label), label);
-				assert.equal(typeof page.context.getCategoryColor(label, 0), 'string');
-				assert.equal(
-					page.context.getCategoryColor(label, 0),
-					page.evaluate(`CHART_PALETTE[paletteIndex(${JSON.stringify(label)})]`)
-				);
 				assert.ok(Object.hasOwn(aggregate.rich.by_category, label));
 				assert.equal(aggregate.rich.by_category[label].time_ms, ms);
 				assert.equal(aggregate.rich.by_date['2026-10-20'].by_category[label], ms);
@@ -581,23 +509,27 @@ for (const host of ['macos', 'linux', 'windows']) {
 				assert.equal(aggregate.rich.ribbon['2026-10-20'][String(12 + index)][label], ms);
 				assert.equal(Object.values(aggregate.timeline)[0][label], ms);
 			}
-			const pie = charts.find((chart) => chart.canvas === 'category_pie_chart').config;
-			assert.deepEqual(Array.from(pie.data.labels), ['toString', 'constructor']);
-			assert.deepEqual(Array.from(pie.data.datasets[0].data), [2, 1]);
+			assert.deepEqual(
+				Array.from(charts.types_chart.points, ({ name, value }) => [name, value]),
+				[
+					['toString', 7200000],
+					['constructor', 3600000]
+				]
+			);
 			page.evaluate("currentPeriod = 'day'; currentSelectedDate = '2026-10-20';");
 			page.context.renderDashboard();
 			const day = page.context.getAggregatedData();
 			assert.equal(day.timeline['12'].constructor, 3600000);
 			assert.equal(day.timeline['13'].toString, 7200000);
-			const timeline = charts
-				.filter((chart) => chart.canvas === 'timeline_stacked_chart')
-				.at(-1).config;
+			const timeline = charts.timeline_stacked_chart;
+			assert.deepEqual(Array.from(timeline.head.slice(1)), ['toString', 'constructor']);
 			assert.deepEqual(
-				Array.from(timeline.data.datasets, (dataset) => dataset.label),
-				labels
+				Array.from(timeline.points, ({ values }) => Array.from(values)),
+				[
+					[0, 1],
+					[2, 0]
+				]
 			);
-			assert.deepEqual(Array.from(timeline.data.datasets[0].data), [1, 0]);
-			assert.deepEqual(Array.from(timeline.data.datasets[1].data), [0, 2]);
 			page.evaluate("currentCategoryFilter = new Set(['constructor']);");
 			assert.deepEqual(Object.keys(page.context.getAggregatedData().apps), ['Editor']);
 			assert.equal(
@@ -672,12 +604,10 @@ for (const host of ['macos', 'linux', 'windows']) {
 			for (const spelling of ['Productivity', 'Productivité', 'productivity']) {
 				assert.equal(page.context.categoryToId(spelling), 'productivity');
 				assert.equal(page.context.translateCategory(spelling), 'Productivité');
-				assert.equal(page.context.getCategoryColor(spelling, 0), '#0a84ff');
 			}
 			for (const value of ['', ' \t ', null, undefined, false, true, 42, {}, []]) {
 				assert.equal(page.context.categoryToId(value), 'utility');
 				assert.equal(page.context.translateCategory(value), 'Utilitaires');
-				assert.equal(page.context.getCategoryColor(value, 0), '#64d2ff');
 			}
 			page.context.updateUserCategories({
 				Empty: { type: '', score: 1 },
@@ -688,38 +618,35 @@ for (const host of ['macos', 'linux', 'windows']) {
 				assert.equal(page.context.getAppCategory(name).type, 'Utilitaires');
 			assert.equal(page.context.getAppCategory('Empty').score, 1);
 			assert.equal(page.context.getAppCategory('Invalid').score, -1);
-			// Preserve the declared preset aliases and their existing color policy;
-			// a preset without a fixed color retains the existing palette branch.
+			// Preserve the declared preset aliases.
 			page.evaluate(`
 			for (const [english, id] of Object.entries(CATEGORY_ID_MAP)) {
 				if (categoryToId(english) !== id) throw new Error('preset id: ' + english);
 				if (translateCategory(english) !== _t('app_category.' + id)) throw new Error('preset label: ' + english);
-				const color = FIXED_CAT_COLORS[id] || CHART_PALETTE[paletteIndex(english)];
-				if (getCategoryColor(english, 0) !== color) throw new Error('preset color: ' + english);
 			}
 			for (const [label, id] of Object.entries(_FRENCH_LEGACY_LABELS)) {
 				if (categoryToId(label) !== id) throw new Error('legacy id: ' + label);
 				if (translateCategory(label) !== _t('app_category.' + id)) throw new Error('legacy label: ' + label);
 			}
-			for (const id of Object.keys(FIXED_CAT_COLORS)) {
-				if (categoryToId(id) !== id) throw new Error('fixed preset id: ' + id);
-				if (getCategoryColor(id, 0) !== FIXED_CAT_COLORS[id]) throw new Error('fixed preset color: ' + id);
-			}
 		`);
 		}
 	]);
 	loadedCases.push([
-		`${host}/custom-colors-scores`,
+		`${host}/custom-labels-scores`,
 		() => {
 			const page = loadedPage(host);
-			for (const label of customLabels) {
-				// This is the already-declared canonical palette, not a new color scheme.
-				const color = page.evaluate(`CHART_PALETTE[paletteIndex(${JSON.stringify(label)})]`);
-				assert.equal(page.context.getCategoryColor(label, 0), color);
-				assert.equal(page.context.getCategoryColor(label, 0), color);
-				assert.equal(page.context.getCategoryColor(label, 1), '#30d158');
-				assert.equal(page.context.getCategoryColor(label, -1), '#ff453a');
-			}
+			const manifest = { '2026-10-20': { Editor: { app_time_ms: 1000, chars: 1 } } };
+			for (const label of customLabels)
+				for (const [score, side] of [
+					[1, 'positive_ms'],
+					[0, 'neutral_ms'],
+					[-1, 'negative_ms']
+				]) {
+					page.context.bootstrapMetricsAppsData(manifest, { Editor: { type: label, score } }, {});
+					const split = page.context.getAggregatedData().rich.prod_split;
+					assert.equal(split[side], 1000, `${label} rated ${score} counts as ${side}`);
+					assert.equal(split.positive_ms + split.neutral_ms + split.negative_ms, 1000);
+				}
 		}
 	]);
 	loadedCases.push([
@@ -795,5 +722,5 @@ if (errors.length > 0) {
 
 console.log(
 	`\x1b[32m[OK] ${knownIds.size} categories are id-keyed; ` +
-		`${Object.keys(FIXED_CAT_COLORS).length} fixed colours resolve under every stored spelling.\x1b[0m`
+		`each keeps one name under every stored spelling.\x1b[0m`
 );

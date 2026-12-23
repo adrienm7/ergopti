@@ -108,10 +108,8 @@ body {
 	font-size: inherit;
 }
 
-/* A control drawn as its text: the sort buttons of the table headers and the
-   information marks, which keep the look they had as plain text. */
-button.th-sort,
-button.tooltip {
+/* A control drawn as its text: the sort buttons of the table headers. */
+button.th-sort {
 	background: none;
 	border: 0;
 	font: inherit;
@@ -967,85 +965,6 @@ td.col-rep {
 /* =========================== */
 /* =========================== */
 
-.info-icon {
-	margin-inline-end: 0.25rem;
-	opacity: 0.7;
-	vertical-align: text-bottom;
-}
-
-.tooltip {
-	align-items: center;
-	color: var(--accent);
-	cursor: help;
-	display: inline-flex;
-	font-style: normal;
-	justify-content: center;
-	position: relative;
-}
-
-.tooltip .tooltiptext {
-	background-color: var(--tooltip-bg);
-	border-radius: 0.375rem;
-	bottom: 150%;
-	box-shadow: 0 0.25rem 0.375rem rgba(var(--scale-shadow-rgb), 0.4);
-	color: var(--scale-on-accent-fill);
-	font-size: 0.75rem;
-	font-weight: normal;
-	left: 0;
-	max-width: 18.75rem;
-	opacity: 0;
-	padding: 0.5rem 0.625rem;
-	pointer-events: none;
-	position: absolute;
-	text-align: start;
-	transform: none;
-	transition: opacity 0.2s;
-	/* Hidden by its opacity, not its visibility: the text stays the name of
-	   the mark that holds it, which the keyboard reaches. */
-	white-space: normal;
-	width: max-content;
-	/* Above the sticky top bar (z-index 100) and any other overlay */
-	z-index: 10000;
-}
-
-th .tooltip .tooltiptext {
-	bottom: auto;
-	top: 150%;
-}
-
-/* When the tooltip would overflow the right edge, anchor it to the right side instead */
-.tooltip.tooltip-left .tooltiptext {
-	left: auto;
-	right: 0;
-}
-
-/* Shown on hover and on keyboard focus alike, and dismissed by Escape until
-   the pointer or the focus leaves it (WCAG 1.4.13). */
-.tooltip:hover .tooltiptext,
-.tooltip:focus-visible .tooltiptext {
-	opacity: 1;
-}
-
-.tooltip.tooltip-dismissed .tooltiptext {
-	opacity: 0;
-}
-
-.stat-inline-tooltip .info-icon {
-	margin-inline-end: 0;
-	opacity: 0.8;
-}
-
-/* An information mark takes the colour of the title or value it sits in, so
-   each card's mark wears that card's colour; every mark was the speed card's
-   orange, the hotstring and AI cards' included. */
-.stat-inline-tooltip {
-	color: inherit;
-}
-
-h2 > .stat-inline-tooltip {
-	margin-inline-start: auto;
-}
-
 /* Inline number tooltip — shows exact value on hover for abbreviated numbers */
 .num-tooltip {
 	cursor: help;
@@ -1413,4 +1332,26 @@ h2 > .stat-inline-tooltip {
 /* The halo of the focused key stays under the counts of the keys around it. */
 .page-card :where(.keyviz-button:focus-visible) .keyviz-cap {
 	filter: drop-shadow(0 0 0.0625rem var(--keyviz-focus-halo));
+}
+
+/* What a cell or a line under a table holds. */
+.num {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+.middle,
+.table-none {
+	text-align: center;
+}
+
+.muted,
+.table-note,
+.table-none {
+	color: var(--text-muted);
+}
+
+.table-note {
+	font-size: 0.6875rem;
+	margin: 0.5rem 0 0.25rem;
 }

@@ -1,16 +1,15 @@
 // _shared/ui/metrics_apps/helpers.js
 /**
- * _shared/ui/metrics_apps/helpers.js
  * ==============================================================================
- * MODULE: Apps Time UI Logic
+ * MODULE: Helpers of the Screen-Time Window
  * DESCRIPTION:
- * Logic for the apps time tracker UI.
+ * The state the whole window reads, the identity of the application types, and
+ * how a duration and a date are written.
  *
  * FEATURES & RATIONALE:
- * 1. Time Aggregation: Seamlessly merges data by Day, Week, Month, or Year.
- * 2. Visualizer Engine: Computes raw milliseconds into HHh MMm.
- * 3. Dynamic Categories: Plots data grouped by user-defined categories.
- * 4. Chronological Timeline: Stacked bar charts for intraday or interday evolution.
+ * 1. A type is a stable id, never its translated label: a user who switches
+ *    language keeps their own types.
+ * 2. No colour here: every drawing wears the hue of its view (answer_page.css).
  * ==============================================================================
  */
 
@@ -34,21 +33,11 @@ function systemKpiReading(count, reason, measuredDetail) {
 	return { value: '0', detail: '—' };
 }
 
-/**
- * Resolves labels on each render so a language change reaches the charts.
- * @returns {string[]} Weekday labels, starting with Monday.
- */
-function metricWeekdayLabels() {
-	return ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((day) =>
-		_t(`ui_typing.heatmap_day_${day}`)
-	);
-}
-
 let manifestData = window.ManifestData || {};
 let userCategories = window.UserCategories || {};
 let appIcons = window.AppIcons || {};
 let currentSelectedDate = null;
-let currentPeriod = 'day';
+let currentPeriod = 'week';
 // One calendar-length owner for period queries and their previous-period comparison.
 const METRICS_PERIOD_DAYS = Object.freeze({
 	day: 1,
@@ -68,18 +57,13 @@ let currentCompareEnabled = false;
 // keep-awake time normally.
 let currentCountAwake = false;
 
-// Dominant colour cache: app_name → '#rrggbb' (computed once per icon via Canvas)
-const _dominantColorCache = Object.create(null);
-
-let appsBarChart = null;
-let catPieChart = null;
-let timelineChart = null;
-
 const safeLog = (fn, ...args) => {
 	try {
 		if (console && typeof console[fn] === 'function') console[fn](...args);
 	} catch (e) {}
 };
+
+const NBSP = '\u00A0';
 
 function $id(id) {
 	try {
@@ -156,49 +140,6 @@ const _FRENCH_LEGACY_LABELS = {
 	Général: 'general'
 };
 
-// Perceptually distinct palette — spread across hue wheel to avoid blue clustering
-const CHART_PALETTE = [
-	ThemeTokens.color('pink-dark'), // Red-Pink
-	ThemeTokens.color('orange-dark'), // Orange
-	ThemeTokens.color('yellow-dark'), // Yellow
-	ThemeTokens.color('hue-32d74b'), // Green
-	ThemeTokens.color('cyan-dark'), // Sky Blue
-	ThemeTokens.color('blue-dark'), // Blue
-	ThemeTokens.color('indigo-dark'), // Indigo
-	ThemeTokens.color('purple-dark'), // Purple
-	ThemeTokens.color('hue-ff6b35'), // Burnt Orange
-	ThemeTokens.color('hue-00c7be'), // Teal
-	ThemeTokens.color('hue-e588f8'), // Lavender
-	ThemeTokens.color('hue-f4a460'), // Sandy
-	ThemeTokens.color('hue-30b0c7'), // Cyan-Teal
-	ThemeTokens.color('red-dark'), // Deep Red
-	ThemeTokens.color('green'), // Leaf Green
-	ThemeTokens.color('hue-5ac8fa') // Light Blue
-];
-
-// Fixed aesthetic mappings for standard categories keyed on stable i18n ids —
-// each hue is deliberately distant from the others on the colour wheel.
-const FIXED_CAT_COLORS = {
-	productivity: ThemeTokens.color('blue-dark'),
-	development: ThemeTokens.color('indigo-dark'),
-	social: ThemeTokens.color('pink-dark'),
-	games: ThemeTokens.color('red-dark'),
-	entertainment: ThemeTokens.color('purple-dark'),
-	utility: ThemeTokens.color('cyan-dark'),
-	education: ThemeTokens.color('orange-dark'),
-	business: ThemeTokens.color('yellow-dark'),
-	finance: ThemeTokens.color('hue-30b0c7'),
-	graphics_design: ThemeTokens.color('hue-e588f8'),
-	photography: ThemeTokens.color('hue-ff6b35'),
-	video: ThemeTokens.color('pink-dark'),
-	music: ThemeTokens.color('hue-32d74b'),
-	health: ThemeTokens.color('green'),
-	news: ThemeTokens.color('hue-f4a460'),
-	weather: ThemeTokens.color('hue-5ac8fa'),
-	travel: ThemeTokens.color('hue-00c7be'),
-	general: ThemeTokens.color('gray')
-};
-
 // Every localised spelling of the default category, from the generated alias
 // data (tools/build/gen-metrics-category-aliases.cjs). app_categories.json stores
 // the spelling of the language active when it was written, so a user who changed
@@ -241,139 +182,35 @@ function translateCategory(catName) {
 	return label;
 }
 
-/**
- * Hashes a string to a stable index into CHART_PALETTE, using a better
- * mixing function so similar names land on distant hues.
- * @param {string} str
- * @returns {number}
- */
-function paletteIndex(str) {
-	let h = 2166136261;
-	for (let i = 0; i < str.length; i++) {
-		h ^= str.charCodeAt(i);
-		h = Math.imul(h, 16777619) >>> 0;
-	}
-	return h % CHART_PALETTE.length;
-}
-
-function getCategoryColor(catName, score) {
-	if (score > 0) return ThemeTokens.color('green-dark');
-	if (score < 0) return ThemeTokens.color('red-dark');
-	const id = categoryToId(catName);
-	if (Object.prototype.hasOwnProperty.call(FIXED_CAT_COLORS, id)) return FIXED_CAT_COLORS[id];
-	return CHART_PALETTE[paletteIndex(catName)];
-}
-
 const postBridge = makeHostBridge('metrics_apps_bridge');
 
-function getAppColor(appName, score) {
-	// Always prefer the dominant icon colour — score is reflected in the score column, not the bar
-	if (_dominantColorCache[appName]) return _dominantColorCache[appName];
-	if (score > 0) return ThemeTokens.color('green-dark');
-	if (score < 0) return ThemeTokens.color('red-dark');
-	return CHART_PALETTE[paletteIndex(appName)];
-}
+const MINUTE_MS = 60000;
+const HOUR_MS = 3600000;
+// An axis divides then multiplies a duration: 7.3 h must not lose its last minute.
+const FLOAT_DUST = 1e-6;
 
-/**
- * Extracts the dominant (most saturated, non-white/black) colour from an image
- * data URL by sampling pixels via an off-screen Canvas.
- * @param {string} dataUrl - Base64 image data URL.
- * @returns {string} Hex colour string '#rrggbb'.
- */
-function extractDominantColorFromImage(img) {
-	try {
-		const canvas = document.createElement('canvas');
-		canvas.width = 24;
-		canvas.height = 24;
-		const ctx = canvas.getContext('2d');
-		ctx.drawImage(img, 0, 0, 24, 24);
-		const data = ctx.getImageData(0, 0, 24, 24).data;
-		// Bucket pixels into 4-bit-per-channel bins, weighted by saturation; pick heaviest bin.
-		const buckets = {};
-		for (let i = 0; i < data.length; i += 4) {
-			const r = data[i],
-				g = data[i + 1],
-				b = data[i + 2],
-				a = data[i + 3];
-			if (a < 100) continue;
-			const lum = (r + g + b) / 3;
-			if (lum > 235 || lum < 20) continue;
-			const max = Math.max(r, g, b),
-				min = Math.min(r, g, b);
-			const sat = max === 0 ? 0 : (max - min) / max;
-			if (sat < 0.18) continue;
-			const key = (r >> 4) * 256 + (g >> 4) * 16 + (b >> 4);
-			if (!buckets[key]) buckets[key] = { r: 0, g: 0, b: 0, w: 0 };
-			const wt = sat;
-			buckets[key].r += r * wt;
-			buckets[key].g += g * wt;
-			buckets[key].b += b * wt;
-			buckets[key].w += wt;
-		}
-		let best = null;
-		for (const k in buckets) {
-			if (!best || buckets[k].w > best.w) best = buckets[k];
-		}
-		if (!best || best.w === 0) return null;
-		const r = Math.round(best.r / best.w);
-		const g = Math.round(best.g / best.w);
-		const b = Math.round(best.b / best.w);
-		return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
-	} catch (_) {
-		return null;
-	}
-}
-
-/**
- * Asynchronously computes dominant colours for all icons. Resolves once every
- * image has either loaded (and been sampled) or failed.
- * @returns {Promise<void>}
- */
-function precomputeIconColors() {
-	const entries = Object.entries(appIcons).filter(([n, u]) => u && !_dominantColorCache[n]);
-	if (entries.length === 0) return Promise.resolve();
-	return Promise.all(
-		entries.map(
-			([appName, dataUrl]) =>
-				new Promise((resolve) => {
-					const img = new Image();
-					img.onload = () => {
-						const color = extractDominantColorFromImage(img);
-						if (color) _dominantColorCache[appName] = color;
-						resolve();
-					};
-					img.onerror = () => resolve();
-					img.src = dataUrl;
-				})
-		)
-	).then(() => undefined);
-}
-
+/** A duration to the minute, the finest a screen time is read at: 2 h 08, 7 min; under a minute, its seconds. */
 function formatDuration(ms) {
-	if (!ms && ms !== 0) return '0m';
-	const n = Number(ms) || 0;
-	const totalMinutes = Math.floor(n / 60000);
-	const hours = Math.floor(totalMinutes / 60);
-	const minutes = totalMinutes % 60;
-	if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m`;
-	return `${minutes}m`;
-}
-
-function formatDurationDecimal(ms) {
-	if (!ms) return 0;
-	return ms / 3600000;
+	const value = Number(ms) || 0;
+	if (value >= MINUTE_MS)
+		return duration_text(Math.floor(value / MINUTE_MS + FLOAT_DUST) * MINUTE_MS);
+	return value > 0 ? duration_text(value) : `0${NBSP}min`;
 }
 
 /**
- * Keeps the previous whole-CPM tooltip while retaining precision in the plot.
- * @param {ChartTooltipItem} context - The active Chart.js tooltip item.
- * @returns {string} The default label with the rounded CPM value.
+ * The unit an axis of durations is drawn in: hours, or minutes under one hour.
+ * @param {number[]} values - In milliseconds.
+ * @returns {{of: function(number): number, format: function(number): string, axis: function(number): string}}
  */
-function formatCpmTooltip(context) {
-	return Chart.defaults.plugins.tooltip.callbacks.label({
-		...context,
-		formattedValue: Math.round(context.parsed.y).toLocaleString(context.chart?.options?.locale)
-	});
+function durationScale(values) {
+	const hours = Math.max(0, ...values) >= HOUR_MS;
+	const unit = hours ? HOUR_MS : MINUTE_MS;
+	const digits = (value) => [0, 1].find((count) => Number.isInteger(value * 10 ** count)) ?? 2;
+	return {
+		of: (ms) => ms / unit,
+		format: (value) => formatDuration(value * unit),
+		axis: (value) => `${number_text(value, digits(value))}${NBSP}${hours ? 'h' : 'min'}`
+	};
 }
 
 function formatDisplayDate(dateStr) {
@@ -382,40 +219,3 @@ function formatDisplayDate(dateStr) {
 	const d = new Date(ts);
 	return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
 }
-
-/**
- * The text alternative of every Chart.js canvas: role img, named by its
- * figure's heading and its data, so the values a pointer reads in the hover
- * tooltips reach the keyboard and assistive technology too (WCAG 1.1.1,
- * 1.4.13). Up to 24 non-zero points per series keep the name readable.
- */
-const CHART_TEXT_ALTERNATIVE = {
-	id: 'ergoptiTextAlternative',
-	afterUpdate(chart) {
-		const canvas = chart.canvas;
-		const holder = canvas.closest('figure, section');
-		const heading = holder ? holder.querySelector('h3') : null;
-		const labels = chart.data.labels || [];
-		const value = (point) => (point && typeof point === 'object' ? point.y : point);
-		const series = (chart.data.datasets || []).map((dataset) => {
-			const points = (dataset.data || [])
-				.map((point, index) => [labels[index], value(point)])
-				.filter(([, v]) => typeof v === 'number' && v !== 0)
-				.slice(0, 24)
-				.map(
-					([label, v]) =>
-						`${label} ${Number(v.toFixed(1)).toLocaleString(window._i18n_locale || undefined)}`
-				);
-			return `${dataset.label ? dataset.label + ': ' : ''}${points.join(', ')}`;
-		});
-		canvas.setAttribute('role', 'img');
-		canvas.setAttribute(
-			'aria-label',
-			[heading ? heading.textContent.trim() : '', ...series].filter(Boolean).join('. ')
-		);
-	}
-};
-if (typeof Chart !== 'undefined') Chart.register(CHART_TEXT_ALTERNATIVE);
-
-// ===================================
-// ===================================

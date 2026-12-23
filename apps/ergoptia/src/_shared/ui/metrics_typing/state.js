@@ -9,8 +9,6 @@
  *
  * FEATURES & RATIONALE:
  * 1. Single Source of Truth: All mutable UI state lives here to prevent drift.
- * 2. Constants Co-Located: Modifier config and control key sets are here so
- *    every rendering module shares the same definitions.
  * ==============================================================================
  */
 
@@ -76,8 +74,6 @@ const app_state = {
 	average_wpm: 0,
 	// The share of pairs typed with one finger, as the SFB card writes it, or null.
 	sfb_share: null,
-	// The view on screen (main.js), or null while the page has none: all is drawn.
-	shown_view: null,
 	// Whether the heatmaps draw Escape and F1 to F12.
 	function_row: false,
 	// Told after each render, so that the answer block follows (main.js).
@@ -121,15 +117,6 @@ let precision_chart_instance = null;
 let hs_sparkline_instance = null;
 let llm_sparkline_instance = null;
 let auto_refresh_bound = false;
-
-// =================================
-// =================================
-// ======= 2/ UI SVG Constants =======
-// =================================
-// =================================
-
-const INFO_SVG =
-	'<svg class="info-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
 
 // ============================================
 // ============================================

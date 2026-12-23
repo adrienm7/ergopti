@@ -55,7 +55,6 @@ function createTypingConsumer(root, manifest) {
 	const context = vm.createContext({
 		window: { metrics_manifest: manifest },
 		APP_SELECTION_MODE: vm.runInContext('APP_SELECTION_MODE', state),
-		INFO_SVG: vm.runInContext('INFO_SVG', state),
 		app_state: {
 			manifest_dates_sorted: ['2026-10-03'],
 			selected_apps: new Set(),

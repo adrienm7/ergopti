@@ -401,42 +401,23 @@ for (const dark of [false, true]) {
 	}
 }
 
-// 6/ The apps dashboard's neutral productivity score (a11y-score-badge-2026-11-21)
+// 6/ The figures of the screen-time window (a11y-score-badge-2026-11-21)
 // The badge of a score near zero was the system tertiary grey, 2.8:1 on the
-// tinted productivity card in light; axe could measure it once the card's
-// layout left the badge unobscured (Chromium on Linux).
+// tinted productivity card in light. No figure of the window has a colour of its
+// own any more: each wears its view's accent, which codegen-subject-hues.cjs
+// refuses under 7:1 on a card in both appearances.
 const APPS_CSS = fs.readFileSync(shared('ui', 'metrics_apps', 'style.css'), 'utf8');
-const APPS_DARK = APPS_CSS.slice(APPS_CSS.indexOf('@media (prefers-color-scheme: dark)'));
-/** A wash « rgba(var(--scale-<role>-rgb), <alpha or var(--own)>) » painted on a ground. */
-function washed(value, own, ground, dark) {
-	const wash = value.match(
-		/^rgba\(var\(--(scale-[a-z-]+)-rgb\), (?:var\(--([a-z-]+)\)|([\d.]+))\)$/
-	);
-	assert.ok(wash, 'not a wash of the colour scale: ' + value);
-	const alpha = Number(wash[3] ?? token(own, wash[2]));
-	const hue = channels(themeColour(wash[1], dark));
-	return hue.map((v, i) => v * alpha + ground[i] * (1 - alpha));
-}
-for (const dark of [false, true]) {
-	const mode = dark ? 'dark' : 'light';
-	const light = block(APPS_CSS, ':root');
-	// The dark appearance's own declarations are read first.
-	const own = (dark ? block(APPS_DARK, ':root') : '') + light;
-	const card = washed(
-		token(light, 'hs-bg'),
-		own,
-		channels(themeColour('theme-metrics-bg', dark)),
-		dark
-	);
-	const badge = washed(token(light, 'score-neutral-bg'), own, card, dark);
-	assert.equal(token(light, 'score-neutral-color'), 'var(--text-muted)');
-	assert.equal(token(light, 'text-muted'), 'var(--theme-metrics-text-muted)');
-	readable(
-		channels(themeColour('theme-metrics-text-muted', dark)),
-		badge,
-		mode + ': neutral productivity score'
-	);
-}
+const CARDS_CSS = fs.readFileSync(shared('ui', 'page_cards.css'), 'utf8');
+assert.match(
+	block(CARDS_CSS, '.page-facts strong'),
+	/color: var\(--subject-accent\);/,
+	'a figure wears the accent of its view'
+);
+assert.doesNotMatch(
+	APPS_CSS.replace(/\/\*[\s\S]*?\*\//g, ''),
+	/#[0-9a-f]{3,8}\b|rgba?\(\s*\d/i,
+	'the screen-time window declares no colour of its own'
+);
 
 // 7/ The shared text tokens at the AAA floor (a11y-aaa-2026-11-24)
 // WCAG 2.2 AAA asks 7:1 of text (1.4.6): the accent was 5.8:1 under white

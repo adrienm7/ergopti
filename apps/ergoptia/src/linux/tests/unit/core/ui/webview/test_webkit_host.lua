@@ -280,13 +280,15 @@ helpers.describe("core.ui.ui.webkit_host", function()
 
 		helpers.it("builds both metrics pages from pinned local chart code", function()
 			local ui_root = WH.resolve_ui_root(DRIVER_ROOT)
-			for _, app_name in ipairs({ "metrics_apps", "metrics_typing" }) do
+			-- The screen-time window draws its own charts and loads no library.
+			local chart_code = { metrics_apps = "var CardCharts =", metrics_typing = "Chart.js v4.4.9" }
+			for app_name, code in pairs(chart_code) do
 				local app_dir = WH.resolve_app_dir(ui_root, app_name)
 				local html = WH.build_injected_html(app_dir)
 				helpers.assert_true(html:find("Build error", 1, true) == nil,
 					app_name .. " must build with every committed vendor present")
-				helpers.assert_true(html:find("Chart.js v4.4.9", 1, true) ~= nil,
-					app_name .. " must contain the reviewed local Chart.js bytes")
+				helpers.assert_true(html:find(code, 1, true) ~= nil,
+					app_name .. " must contain the reviewed local chart code")
 				helpers.assert_true(html:find('src="https://', 1, true) == nil)
 				helpers.assert_true(html:find('src="http://', 1, true) == nil)
 			end
@@ -294,7 +296,7 @@ helpers.describe("core.ui.ui.webkit_host", function()
 
 		helpers.it("fails closed when a required local vendor is absent", function()
 			local ui_root = WH.resolve_ui_root(DRIVER_ROOT)
-			local app_dir = WH.resolve_app_dir(ui_root, "metrics_apps")
+			local app_dir = WH.resolve_app_dir(ui_root, "metrics_typing")
 			local reader = require("core.fs.engine.regular_file_reader")
 			local original_read = reader.read_source
 			reader.read_source = function(path)

@@ -24,7 +24,7 @@ const PANEL = LA + 'analysis_panel.js';
 const RANKING = LA + 'board/library_ranking.js';
 const COMPARER = LA + 'comparer_page.js';
 // The typing window names a finger with its hand in the analyser's words.
-const TYPING_NAMES = ctx.repoRel('lab.ui', 'metrics_typing/answers/view_drawings.js');
+const TYPING_NAMES = ctx.repoRel('lab.ui', 'metrics_typing/answers/finger_names.js');
 const ENGINE = LA + 'analysis_engine.js';
 const POPOVER = LA + 'info_popover.js';
 const FINGERING = LA + 'fingering_editor.js';

@@ -80,13 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		// Escape → hide a shown tooltip first, then close the find bar, then the
 		// app modal if open
 		if (e.key === 'Escape') {
-			const shown = Array.from(
-				document.querySelectorAll('.tooltip:hover, .tooltip:focus-visible')
-			).filter((tip) => !tip.classList.contains('tooltip-dismissed'));
-			if (shown.length) {
-				shown.forEach((tip) => tip.classList.add('tooltip-dismissed'));
-				return;
-			}
+			if (dismiss_info_marks()) return;
 			const find_bar = document.getElementById('find_bar');
 			if (find_bar && find_bar.style.display !== 'none') {
 				close_find_bar();
@@ -99,6 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	register_chart_parts();
 	fill_info_marks();
+	wire_info_marks();
 
 	// One view on screen, opened by the answer the filtered data gives.
 	const page = AnswerPage.wire({
@@ -110,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		},
 		found: (count) => _t('ui_typing.page_found').replace('{count}', count)
 	});
-	app_state.shown_view = page.current();
+	draw_waiting(page.current());
 	app_state.on_render = () => {
 		page.refresh();
 		if (page.current() === 'overview') render_answer_leads();
@@ -154,20 +149,15 @@ document.addEventListener('DOMContentLoaded', () => {
 				words.querySelectorAll('.tooltip').forEach((tip) => tip.remove());
 				name = words.textContent.replace(/\s+/g, ' ').trim();
 			}
-			if (box.scrollHeight > box.clientHeight || box.scrollWidth > box.clientWidth) {
-				box.tabIndex = 0;
-				// A region needs its name: an unnamed box stays a plain focusable box.
-				if (name) {
-					box.setAttribute('role', 'region');
-					box.setAttribute('aria-label', name);
-				} else {
-					box.removeAttribute('role');
-					box.removeAttribute('aria-label');
-				}
-			} else {
-				box.removeAttribute('tabindex');
-				box.removeAttribute('role');
-				box.removeAttribute('aria-label');
+			const scrolls = box.scrollHeight > box.clientHeight || box.scrollWidth > box.clientWidth;
+			// A region needs its name: an unnamed box stays a plain focusable box.
+			for (const [attribute, value] of [
+				['tabindex', '0'],
+				['role', name && 'region'],
+				['aria-label', name]
+			]) {
+				if (scrolls && value) box.setAttribute(attribute, value);
+				else box.removeAttribute(attribute);
 			}
 		};
 		new MutationObserver(sync).observe(box, { childList: true, subtree: true });
@@ -205,37 +195,4 @@ document.addEventListener('DOMContentLoaded', () => {
 			if (e.target === modal) close_app_modal();
 		});
 	}
-
-	// Smart tooltip positioning: flip to the left when the tooltip would overflow the
-	// right edge of the viewport. Uses event delegation so dynamically injected tooltips
-	// (KPI cards rebuilt by data.js) are handled without re-binding.
-	// The keyboard focus shows a tooltip as the pointer does, so it is placed
-	// the same way; a tooltip hidden by Escape shows again once left.
-	const place_tooltip = (e) => {
-		// e.target may be a text node when mouseenter bubbles in capture-mode
-		// from document — text nodes have no .closest(). Guard with Element.
-		if (!(e.target instanceof Element)) return;
-		const tooltip = e.target.closest('.tooltip');
-		if (!tooltip) return;
-		const text_box = tooltip.querySelector('.tooltiptext');
-		if (!text_box) return;
-		// Temporarily make it visible at zero opacity to measure its bounding rect
-		text_box.style.visibility = 'hidden';
-		text_box.style.opacity = '0';
-		text_box.style.display = 'block';
-		const rect = text_box.getBoundingClientRect();
-		const overflow = rect.right > window.innerWidth - 8;
-		text_box.style.display = '';
-		text_box.style.visibility = '';
-		text_box.style.opacity = '';
-		tooltip.classList.toggle('tooltip-left', overflow);
-	};
-	document.addEventListener('mouseenter', place_tooltip, true);
-	document.addEventListener('focusin', place_tooltip);
-	const rearm_tooltip = (e) => {
-		if (e.target instanceof Element && e.target.matches('.tooltip'))
-			e.target.classList.remove('tooltip-dismissed');
-	};
-	document.addEventListener('mouseleave', rearm_tooltip, true);
-	document.addEventListener('focusout', rearm_tooltip);
 });

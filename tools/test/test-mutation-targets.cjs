@@ -3133,6 +3133,8 @@ suite('18/ Metrics Chart Values', () => {
 			readyState: options.readyState || 'complete',
 			body: make_node('body'),
 			createElement: make_node,
+			querySelector: (selector) =>
+				selector === 'canvas' && options.canvas !== false ? make_node('canvas') : null,
 			addEventListener(name, callback) {
 				listeners.push({ name, callback });
 			}
@@ -3458,6 +3460,13 @@ suite('18/ Metrics Chart Values', () => {
 			() => page.fire('DOMContentLoaded'),
 			/metrics_chart_values\.js: Chart\.js is not loaded on this page/
 		);
+	});
+
+	test('asks for no Chart.js on a page of drawings alone', () => {
+		const page = load_plugin({ chart: false, canvas: false });
+		page.fire('DOMContentLoaded');
+		assert.equal(page.registered.length, 0);
+		assert.match(page.window.ErgoptiChartValues.markup('values', ['a']).html, /<li>a<\/li>/);
 	});
 });
 

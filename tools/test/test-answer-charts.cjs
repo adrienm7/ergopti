@@ -62,8 +62,10 @@ const figures = numbers(
 	target,
 	/<text x="[\d.]+" y="([\d.]+)" text-anchor="middle" class="strong"/g
 );
+// The letters of a figure stand from 14 units above its foot to 2 below.
+const crossed = (y, aim) => aim > y - 14 && aim < y + 2;
 assert.ok(
-	figures.every((y, i) => y < aims[i]),
+	figures.every((y, i) => !crossed(y, aims[i])),
 	'no target crosses a written figure'
 );
 

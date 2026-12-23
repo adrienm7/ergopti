@@ -290,8 +290,8 @@ function waitFor(ready, what) {
  *   fast) resolves first, render_charts() early-returns and the charts stay
  *   empty until a filter interaction. apply_local_filters() is a global,
  *   idempotent re-render; calling it after Chart.js lands closes the race.
- * - metrics_apps loads Chart.js synchronously and renders as soon as its
- *   prefetch blob is bootstrapped; renderDashboard() records the aggregate.
+ * - metrics_apps draws without a chart library as soon as its prefetch blob is
+ *   bootstrapped; renderDashboard() records the aggregate.
  * @param {Window} win
  * @param {string} id
  * @param {{animate?: boolean}} options - animate false freezes the charts in
@@ -301,7 +301,7 @@ function waitFor(ready, what) {
 async function renderMetricsCharts(win, id, { animate = true } = {}) {
 	const rerender = metricsRerender(win, id);
 	await waitFor(rerender.ready, `${id} rendering`);
-	if (!animate) win.Chart.defaults.animation = false;
+	if (!animate && win.Chart) win.Chart.defaults.animation = false;
 	rerender.run();
 }
 

@@ -18,7 +18,6 @@ from repo_paths import rel  # noqa: E402  (the generated path projection)
 # An ordinary page declaration for the source fixture; the probe takes the census
 # from whatever page it reads, and the actual page test below reads the real one.
 FIXTURE_SCRIPTS = (
-    probe.CHART_VENDOR,
     "../host_bridge.js",
     "../page_locale.js",
     "../i18n.js",
@@ -49,7 +48,7 @@ def snapshot(
         "rows": {
             name: {
                 "category": label if name == "Editor" else "toString",
-                "duration": {60000: "1m", 120000: "2m", 240000: "4m"}[ms],
+                "duration": {60000: "1\u00a0min", 120000: "2\u00a0min", 240000: "4\u00a0min"}[ms],
             }
             for name, ms in times.items()
         },
@@ -61,13 +60,16 @@ def snapshot(
         "by_category": {}
         if empty
         else {label: editor, **({} if filtered else {"toString": browser})},
-        "pie_labels": [] if empty else ([label] if filtered else ["toString", label]),
-        "pie_hours": []
+        "types": []
         if empty
         else (
-            [{60000: 1 / 60, 120000: 1 / 30}[editor]]
+            [[label, {60000: "1\u00a0min", 120000: "2\u00a0min"}[editor]]]
             if filtered
-            else ([1 / 30, 1 / 60] if editor == 60000 else [1 / 15, 1 / 30])
+            else (
+                [["toString", "2\u00a0min"], [label, "1\u00a0min"]]
+                if editor == 60000
+                else [["toString", "4\u00a0min"], [label, "2\u00a0min"]]
+            )
         ),
         "filter_buttons": {
             label: selection is None or label in selection,
@@ -77,7 +79,6 @@ def snapshot(
         "render_error": False,
         "script_errors": 0,
         "same_publishers": True,
-        "chart_version": "4.4.9",
     }
 
 
@@ -107,7 +108,6 @@ def schema_example():
             "ready_state": "complete",
             "dependencies": ["function"] * 4,
             "private_owner_exposed": False,
-            "chart_version": "4.4.9",
         },
         "steps": {
             "initial": {"applied": True, "snapshot": snapshot()},
@@ -192,9 +192,7 @@ def wire_example(value):
 
 
 def admit(value):
-    probe.validate(
-        wire_example(value), 711, "1.1.1", "owned-nonce", "a" * 40, "arm64", "b" * 64, "4.4.9"
-    )
+    probe.validate(wire_example(value), 711, "1.1.1", "owned-nonce", "a" * 40, "arm64", "b" * 64)
 
 
 class MetricsAppsPageControls(unittest.TestCase):
@@ -226,7 +224,6 @@ class MetricsAppsPageControls(unittest.TestCase):
             "a" * 40,
             "arm64",
             "b" * 64,
-            "4.4.9",
             unchanged or Mock(),
             timeout=1,
         )
@@ -251,7 +248,6 @@ class MetricsAppsPageControls(unittest.TestCase):
         (repo / probe.CALLER).write_text(
             'return submit_javascript(generation, webview, "typeof window.publishMetricsAppsData", callback)'
         )
-        (page.parent / "../vendor/chart.umd.js").write_text("/* Chart.js v4.4.9 */")
         return repo
 
     def test_ordinary_schema_admits_both_architectures_without_broadening_scope(self):
@@ -259,7 +255,7 @@ class MetricsAppsPageControls(unittest.TestCase):
         result = schema_example()
         result["arch"] = "x86_64"
         probe.validate(
-            wire_example(result), 711, "1.1.1", "owned-nonce", "a" * 40, "x86_64", "b" * 64, "4.4.9"
+            wire_example(result), 711, "1.1.1", "owned-nonce", "a" * 40, "x86_64", "b" * 64
         )
 
     def test_native_identity_never_accepts_foreign_or_boolean_pid(self):
@@ -296,7 +292,6 @@ class MetricsAppsPageControls(unittest.TestCase):
             ("categories", "undefined"),
             ("ready_state", "loading"),
             ("dependencies", ["function"] * 3 + ["undefined"]),
-            ("chart_version", "0"),
         ):
             result = schema_example()
             result["readiness"][key] = value
@@ -365,8 +360,7 @@ class MetricsAppsPageControls(unittest.TestCase):
 
     def test_actual_chart_inputs_and_script_health_are_mandatory(self):
         for key, value in (
-            ("pie_labels", []),
-            ("pie_hours", [0, 0]),
+            ("types", []),
             ("render_error", True),
             ("script_errors", 1),
             ("same_publishers", False),
@@ -436,9 +430,7 @@ class MetricsAppsPageControls(unittest.TestCase):
         self.assertEqual(len(digest), 64)
         self.assertTrue(any(name.endswith("modal.js") for name in sources))
         self.assertFalse(any(name.endswith("/script.js") for name in sources))
-        self.assertEqual(
-            probe.page_contract(repo), ("typeof window.publishMetricsAppsData", "4.4.9")
-        )
+        self.assertEqual(probe.page_contract(repo), ("typeof window.publishMetricsAppsData"))
         alias = self.root / "source-parent-alias"
         alias.symlink_to(repo.parent.resolve(), target_is_directory=True)
         aliased_repo = alias / repo.name
@@ -463,7 +455,6 @@ class MetricsAppsPageControls(unittest.TestCase):
         for changed in (
             declared.replace('src="state.js"', 'src="main.js"'),
             declared.replace('src="state.js"', 'src="unexpected.js"'),
-            declared.replace(f'<script src="{probe.CHART_VENDOR}"></script>', ""),
             declared.replace('src="state.js"', 'src="script.js"'),
         ):
             page.write_text(changed)
@@ -505,7 +496,7 @@ class MetricsAppsPageControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             probe.source_identity(repo)
 
-    def test_caller_query_or_vendor_version_cannot_be_guessed(self):
+    def test_caller_query_cannot_be_guessed(self):
         repo = self.source_fixture()
         caller = repo / probe.CALLER
         captured = caller.read_text()
@@ -513,9 +504,7 @@ class MetricsAppsPageControls(unittest.TestCase):
         with self.assertRaises(ValueError):
             probe.page_contract(repo)
         caller.write_text(captured)
-        (repo / rel("lab.ui", "vendor/chart.umd.js")).write_text("// missing vendor")
-        with self.assertRaises(ValueError):
-            probe.page_contract(repo)
+        self.assertEqual(probe.page_contract(repo), "typeof window.publishMetricsAppsData")
 
     def test_supervisor_observes_real_boundary_contract_with_exact_live_owner(self):
         self.publish()

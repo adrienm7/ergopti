@@ -134,6 +134,12 @@ function getAggregatedData() {
 	return result;
 }
 
+/** An application's time on screen for one day, less what the filter leaves out. */
+function screenTimeOf(app) {
+	const raw = Number(app.app_time_ms) || 0;
+	return currentCountAwake ? raw : Math.max(0, raw - (Number(app.awake_ms) || 0));
+}
+
 /** Builds one query without mutating the source manifest or a retained projection. */
 function buildAggregatedData() {
 	const result = {

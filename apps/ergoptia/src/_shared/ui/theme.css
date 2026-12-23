@@ -31,14 +31,10 @@
 
 	/* Apple system colours, light and dark appearance. */
 	--theme-blue: #007aff;
-	--theme-blue-dark: #0a84ff;
 	--theme-red: #ff3b30;
-	--theme-red-dark: #ff453a;
 	--theme-green: #34c759;
-	--theme-green-dark: #30d158;
 	--theme-orange: #ff9500;
 	--theme-orange-dark: #ff9f0a;
-	--theme-gray: #8e8e93;
 
 	/* Apple system greys and label colours. */
 	--theme-gray6: #f2f2f7;
@@ -58,7 +54,6 @@
 	--theme-grey-aaa: #aaaaaa;
 	--theme-grey-ddd: #dddddd;
 	--theme-grey-444: #444444;
-	--theme-grey-666: #666666;
 
 	/* More Apple system colours, then the hues the metrics dashboards and the
 	   colour pickers spell more than once. The hue-* names carry their value:
@@ -66,19 +61,9 @@
 	--theme-yellow: #ffcc00;
 	--theme-yellow-dark: #ffd60a;
 	--theme-purple-dark: #bf5af2;
-	--theme-pink-dark: #ff375f;
-	--theme-cyan-dark: #64d2ff;
-	--theme-indigo-dark: #5e5ce6;
-	--theme-hue-1e1e2e: #1e1e2e;
 	--theme-hue-30b0c7: #30b0c7;
 	--theme-hue-5ac8fa: #5ac8fa;
-	--theme-hue-f59e0b: #f59e0b;
-	--theme-hue-32d74b: #32d74b;
-	--theme-hue-ff6b35: #ff6b35;
-	--theme-hue-00c7be: #00c7be;
-	--theme-hue-e588f8: #e588f8;
 	--theme-hue-f87171: #f87171;
-	--theme-hue-f4a460: #f4a460;
 
 	/* The colours a single page or script spelled before the palette held every page
 	   colour (PAR-81). Named after their value, like the hues above: no system colour

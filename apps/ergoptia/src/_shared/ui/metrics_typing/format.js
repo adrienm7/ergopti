@@ -30,11 +30,7 @@
  * @returns {string} The ISO date string for today.
  */
 function get_local_date_string() {
-	const d = new Date();
-	const yyyy = d.getFullYear();
-	const mm = String(d.getMonth() + 1).padStart(2, '0');
-	const dd = String(d.getDate()).padStart(2, '0');
-	return `${yyyy}-${mm}-${dd}`;
+	return format_date_iso(new Date());
 }
 
 /**
@@ -59,42 +55,16 @@ var escape_html = escapeHtml;
 // ======================================
 // ======================================
 
-/**
- * The page's own locale for numbers: the interface language the host seeded
- * (window._i18n_locale), the one the dates already follow. Every number was
- * formatted in French (thin-space thousands, decimal comma, « Md ») whatever
- * the interface language (MET-07).
- * @returns {string|undefined} A BCP 47 tag, or undefined before any seed.
- */
-function number_locale() {
-	return typeof window !== 'undefined' && window._i18n_locale ? window._i18n_locale : undefined;
-}
-
 /** How a number is written: every digit, or compact with one decimal. */
 const NUMBER_OPTIONS = {
 	exact: { maximumFractionDigits: 20 },
 	compact: { notation: 'compact', maximumFractionDigits: 1 }
 };
 
-// The formatters built so far, by locale and style: a dashboard writes
-// thousands of numbers and building a formatter costs far more than using it.
-const number_formatters = new Map();
-
-/**
- * The formatter of a style in the interface language.
- * @param {'exact'|'compact'} style
- * @returns {Intl.NumberFormat}
- */
-function number_formatter(style) {
-	const locale = number_locale();
-	const key = `${style} ${locale}`;
-	let formatter = number_formatters.get(key);
-	if (!formatter) {
-		formatter = new Intl.NumberFormat(locale, NUMBER_OPTIONS[style]);
-		number_formatters.set(key, formatter);
-	}
-	return formatter;
-}
+const number_in = (style, value) =>
+	locale_formatter(Intl.NumberFormat, NUMBER_OPTIONS[style]).format(value);
+const exact_text = (value) =>
+	Number.isInteger(value) ? number_text(value) : number_in('exact', value);
 
 /**
  * Formats a value in the interface language: exact below a million, compact
@@ -104,7 +74,7 @@ function number_formatter(style) {
  */
 function format_number_parts(value) {
 	const abbreviated = Math.abs(value) >= 1_000_000;
-	return { text: number_formatter(abbreviated ? 'compact' : 'exact').format(value), abbreviated };
+	return { text: abbreviated ? number_in('compact', value) : exact_text(value), abbreviated };
 }
 
 /**
@@ -128,47 +98,8 @@ function format_number_plain(num) {
  * @returns {string} HTML span with tooltip.
  */
 function wrap_exact_tooltip(display, exact) {
-	const exact_str = number_formatter('exact').format(Number(exact));
+	const exact_str = exact_text(Number(exact));
 	return `<data class="num-tooltip" value="${Number(exact)}" title="${exact_str}">${display}</data>`;
-}
-
-// Building a formatter costs far more than using it , and a view writes hundreds
-// of values: one of each kind is kept.
-const locale_formatters = new Map();
-
-/** The formatter of a kind in the interface language. */
-function locale_formatter(Kind, options) {
-	const key = `${number_locale()} ${JSON.stringify(options)}`;
-	if (!locale_formatters.has(key)) locale_formatters.set(key, new Kind(number_locale(), options));
-	return locale_formatters.get(key);
-}
-
-/** A number of the interface language, with a fixed count of decimals. */
-function number_text(value, digits = 0) {
-	return locale_formatter(Intl.NumberFormat, {
-		minimumFractionDigits: digits,
-		maximumFractionDigits: digits
-	}).format(value);
-}
-
-/** A percentage of the interface language, its sign placed as the language does. */
-function percent_text(value, digits = 1) {
-	return locale_formatter(Intl.NumberFormat, {
-		style: 'percent',
-		minimumFractionDigits: digits,
-		maximumFractionDigits: digits
-	}).format(value / 100);
-}
-
-/** A duration as people say it: 2 h 08, 4 min 36 s, 8 s, 350 ms. */
-function duration_text(ms) {
-	const NBSP = '\u00A0';
-	if (ms < 1000) return `${Math.round(ms)}${NBSP}ms`;
-	const seconds = Math.round(ms / 1000);
-	if (seconds < 60) return `${seconds}${NBSP}s`;
-	const [minutes, rest] = [Math.floor(seconds / 60), seconds % 60];
-	if (minutes < 60) return `${minutes}${NBSP}min${rest ? `${NBSP}${rest}${NBSP}s` : ''}`;
-	return `${number_text(Math.floor(minutes / 60))}${NBSP}h${NBSP}${String(minutes % 60).padStart(2, '0')}`;
 }
 
 /**

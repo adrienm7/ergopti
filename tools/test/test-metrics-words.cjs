@@ -86,9 +86,7 @@ for (const table of TABLES) {
 }
 const kinds = ['ergo_bigram_table', 'ergo_trigram_table'].flatMap((table) =>
 	[
-		...page.elements
-			.get(`${table}_container`)
-			.innerHTML.matchAll(/text-muted\);">([^<]*)<\/td><\/tr>/g)
+		...page.elements.get(`${table}_container`).innerHTML.matchAll(/<td[^>]*>([^<]*)<\/td><\/tr>/g)
 	].map((match) => match[1])
 );
 assert.ok(kinds.includes(german['ui_typing.lbl_roll_in']), `kinds drawn: ${kinds.join(', ')}`);

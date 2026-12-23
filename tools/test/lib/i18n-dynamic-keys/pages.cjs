@@ -38,7 +38,7 @@ const CHECKS = ROOT + '_shared/ui/healthcheck/checks.js';
 const PAGE_SCRIPT = ROOT + '_shared/ui/healthcheck/script.js';
 const LAYOUT_MANAGER = ROOT + '_shared/ui/layout_manager/script.js';
 const APPS_HELPERS = ROOT + '_shared/ui/metrics_apps/helpers.js';
-const APPS_CHARTS = ROOT + '_shared/ui/metrics_apps/charts.js';
+const ACTIVITY_MAPS = ROOT + '_shared/ui/activity_maps.js';
 const TYPING_AXES = ROOT + '_shared/ui/metrics_typing/time_axis.js';
 const TYPING_ANSWERS = ROOT + '_shared/ui/metrics_typing/answers/answers.js';
 const TYPING_ANSWER_PARTS = ROOT + '_shared/ui/metrics_typing/answers/answer_parts.js';
@@ -417,7 +417,7 @@ module.exports = [
 	},
 	{
 		prefix: 'ui_typing.calendar_month_',
-		files: [APPS_CHARTS],
+		files: [ACTIVITY_MAPS],
 		source: 'getUTCMonth(), whose 0..11 range the calendar fixes',
 		keys: () =>
 			ctx.keysOf(
@@ -459,12 +459,22 @@ module.exports = [
 	},
 	{
 		prefix: 'ui_typing.heatmap_day_',
-		files: [APPS_HELPERS],
-		source: 'the weekday ids metricWeekdayLabels maps in metrics_apps/helpers.js',
+		files: [ACTIVITY_MAPS],
+		source: 'the weekday ids weekday_names maps in activity_maps.js',
 		keys: () => {
-			const m = /\[([^\]]+)\]\.map/.exec(functionBody(APPS_HELPERS, 'metricWeekdayLabels'));
-			if (!m) throw new Error('metricWeekdayLabels maps no weekday list');
+			const m = /\[([^\]]+)\]\.map/.exec(functionBody(ACTIVITY_MAPS, 'weekday_names'));
+			if (!m) throw new Error('weekday_names maps no weekday list');
 			return ctx.keysOf('ui_typing.heatmap_day_', allOf(m[1], /'(\w+)'/g, 'weekday'));
+		}
+	},
+	{
+		prefix: 'ui_typing.calendar_day_',
+		files: [ACTIVITY_MAPS],
+		source: 'the rows draw_calendar names, one weekday out of two',
+		keys: () => {
+			const m = /\[([^\]]+)\]\s*\.map/.exec(functionBody(ACTIVITY_MAPS, 'draw_calendar'));
+			if (!m) throw new Error('draw_calendar names no row');
+			return ctx.keysOf('ui_typing.calendar_day_', allOf(m[1], /'(\w+)'/g, 'weekday'));
 		}
 	},
 	{

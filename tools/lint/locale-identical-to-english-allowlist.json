@@ -3158,53 +3158,6 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["fr"]
 		},
-		"ui_apps.col_focus": {
-			"reason": "loanword-or-cognate",
-			"locales": ["fr", "it", "nl"]
-		},
-		"ui_apps.col_hold": {
-			"reason": "loanword-or-cognate",
-			"locales": ["da", "fr", "no", "sv"]
-		},
-		"ui_apps.col_hs_pct": {
-			"reason": "unit-or-abbreviation",
-			"locales": [
-				"cs",
-				"da",
-				"de",
-				"es",
-				"fr",
-				"he",
-				"hi",
-				"it",
-				"ja",
-				"ko",
-				"nl",
-				"no",
-				"pl",
-				"pt",
-				"ru",
-				"sv",
-				"uk",
-				"zh"
-			]
-		},
-		"ui_apps.ds_bursts": {
-			"reason": "loanword-or-cognate",
-			"locales": ["da", "de", "he", "hi", "nl", "no", "sv", "tr"]
-		},
-		"ui_apps.ds_focus_h": {
-			"reason": "loanword-or-cognate",
-			"locales": ["fr", "it"]
-		},
-		"ui_apps.h2_spaces": {
-			"reason": "brand-or-feature-name",
-			"locales": ["da", "de", "fr", "he", "hi", "no", "sv"]
-		},
-		"ui_apps.kpi_bursts_count": {
-			"reason": "loanword-or-cognate",
-			"locales": ["da", "nl", "no"]
-		},
 		"ui_apps.kpi_in_app": {
 			"reason": "loanword-or-cognate",
 			"locales": ["de", "it", "nl"]
@@ -3216,10 +3169,6 @@
 		"ui_apps.label_period": {
 			"reason": "loanword-or-cognate",
 			"locales": ["sv"]
-		},
-		"ui_apps.lbl_top_wifi": {
-			"reason": "loanword-or-cognate",
-			"locales": ["nl"]
 		},
 		"ui_apps.modal_app_title": {
 			"reason": "loanword-or-cognate",
@@ -3239,26 +3188,7 @@
 		},
 		"ui_apps.tile_focus": {
 			"reason": "loanword-or-cognate",
-			"locales": ["fr", "it", "nl"]
-		},
-		"ui_apps.value_ms": {
-			"reason": "unit-or-abbreviation",
-			"locales": [
-				"ar",
-				"cs",
-				"da",
-				"de",
-				"es",
-				"fr",
-				"hi",
-				"it",
-				"nl",
-				"no",
-				"pl",
-				"pt",
-				"sv",
-				"tr"
-			]
+			"locales": ["it", "nl"]
 		},
 		"ui_typing.apps_some": {
 			"reason": "loanword-or-cognate",
@@ -5039,6 +4969,22 @@
 		"ui_typing.page_filters": {
 			"reason": "loanword-or-cognate",
 			"locales": ["nl"]
+		},
+		"ui_apps.page_apps": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr"]
+		},
+		"ui_apps.page_computer": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "it", "nl"]
+		},
+		"ui_apps.kpi_backspace_share": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"ui_apps.neutral": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de"]
 		}
 	}
 }

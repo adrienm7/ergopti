@@ -1,54 +1,41 @@
 // apps/video/src/common/scenes/Metrics.tsx
 //
 // A guided tour of the real typing dashboard with the site's demo data: the
-// scene scrolls the dashboard's own content and switches its n-gram tabs,
+// scene opens the dashboard's own views and switches its n-gram tabs,
 // while the caption on the left names what is on screen.
 
 import React, { useCallback } from 'react';
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Caption } from '../components/Caption';
 import { DriverWindow } from '../components/DriverWindow';
 import { Sfx } from '../components/Sound';
 import { pop } from '../lib/motion';
 
-/** Stops of the tour: where the dashboard scrolls, which tab it shows. */
-const STOPS: Array<{ at: number; scroll: number; tab?: string; label: string }> = [
-	{ at: 0, scroll: 0, label: '⚡ Keystrokes saved by AI and hotstrings' },
-	{ at: 72, scroll: 590, label: '📈 Typing speed, day after day' },
-	{ at: 148, scroll: 8090, tab: 'w', label: '🔤 Your most typed words' },
-	{ at: 224, scroll: 8090, tab: 'sc', label: '⌨ Your most used shortcuts' },
-	{ at: 300, scroll: 2600, label: '🖐 Distance per finger, ergonomics' }
+/** Stops of the tour: the view on screen from each frame on, and its table's tab. */
+const STOPS: Array<{ at: number; view: string; tab?: string; label: string }> = [
+	{ at: 0, view: 'gains', label: '⚡ Keystrokes saved by AI and hotstrings' },
+	{ at: 72, view: 'speed', label: '📈 Typing speed, day after day' },
+	{ at: 148, view: 'tables', tab: 'w', label: '🔤 Your most typed words' },
+	{ at: 224, view: 'tables', tab: 'sc', label: '⌨ Your most used shortcuts' },
+	{ at: 300, view: 'load', label: '🖐 Distance per finger, ergonomics' }
 ];
-const SCROLL_FRAMES = 40;
-const SCROLL_EASING = Easing.inOut(Easing.cubic);
 const SCALE = 1.28;
 
 const stopAt = (frame: number) => STOPS.reduce((found, s, i) => (frame >= s.at ? i : found), 0);
 
-type DashboardWindow = Window & { switch_tab: (tab: string) => void };
+type DashboardWindow = Window & {
+	switch_tab: (tab: string) => void;
+	show_typing_view: (view: string) => void;
+};
 
 export const Metrics: React.FC = () => {
 	const frame = useCurrentFrame();
 	const { fps } = useVideoConfig();
-	// Scroll and tab as a pure function of the frame.
+	// View and tab as a pure function of the frame.
 	const script = useCallback((raw: Window, f: number) => {
 		const win = raw as DashboardWindow;
-		const main = win.document.querySelector<HTMLElement>('.main-content');
-		if (!main) throw new Error('The typing dashboard has no .main-content');
-		const i = stopAt(f);
-		const from = STOPS[Math.max(0, i - 1)].scroll;
-		main.scrollTop = interpolate(
-			f,
-			[STOPS[i].at, STOPS[i].at + SCROLL_FRAMES],
-			[from, STOPS[i].scroll],
-			{
-				// Eased at both ends: long jumps glide instead of flashing past.
-				easing: SCROLL_EASING,
-				extrapolateLeft: 'clamp',
-				extrapolateRight: 'clamp'
-			}
-		);
-		const tab = [...STOPS.slice(0, i + 1)].reverse().find((s) => s.tab)?.tab;
+		const { view, tab } = STOPS[stopAt(f)];
+		if (!win.document.querySelector(`#view_${view}:not([hidden])`)) win.show_typing_view(view);
 		const active = win.document.querySelector('button[data-tab].active') as HTMLElement | null;
 		if (tab && active?.dataset.tab !== tab) win.switch_tab(tab);
 	}, []);
