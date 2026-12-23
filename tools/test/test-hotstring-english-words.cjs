@@ -2,16 +2,24 @@
 
 /**
  * ==============================================================================
- * MODULE: Recommended Hotstrings Leave English Words Alone
+ * MODULE: Recommended Hotstrings Leave English Alone
  * DESCRIPTION:
- * Someone who writes French and English says so with « I also type in English »
- * (hotstrings.typed_languages); the drivers then skip every entry tagged with
- * English. This gate types the common English words through the shipped engine
- * with the recommended sections on and holds that promise on the data:
- *   - the recommended set chooses English, and no word then changes but for its
- *     capitals (ram, RAM);
- *   - without it, every rule that changes one carries the English tag, so the
- *     choice is enough whatever the catalogue gains.
+ * Everybody writes some English, whatever their language and layout, so the
+ * recommended settings protect it (maintainer, 2026-12-23): English is one of
+ * the languages also typed (hotstrings.typed_languages), and the drivers skip
+ * every entry tagged with it. This gate types English through the shipped
+ * engine, once per language pack with the neutral and layout packs beside it,
+ * then with all of them together, the recommended sections on:
+ *   - every dictionary word, its capital, its possessives and the contractions,
+ *     before a space, a new line and each closing punctuation mark;
+ *   - whole English books and sentences, for what follows one another.
+ * No text may change, but for the spellings the register of the word lists
+ * declares right in English as well (Google, SSH), each with its reason, and the
+ * typographic apostrophe and ellipsis.
+ *
+ * Single quotation marks are typed as double ones: `,'` gives « j' » on
+ * Ergopti, a quoting style and not a word. The letter's plural in « P's and Q's »
+ * is left out as well: it alone would cost French writers `q'` → « qu' ».
  * ==============================================================================
  */
 
@@ -24,83 +32,108 @@ const { parse } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Replay = require('../lib/hotstring-web-replay.cjs');
 const tagger = require('../build/tag-hotstring-conflicts.cjs');
+const wordLists = require('../lib/hotstring-word-lists.cjs');
 
 const LANGUAGE = 'en';
-const FREQUENCY = path.join(
-	repoPaths.abs('corpus'),
-	'catalog/languages/english/frequency/opensubtitles_2018/en_50k.txt'
-);
-// The most frequent words of the list: rarer ones are mostly names.
-const COMMON = 20000;
-
-/** The [[features.hotstrings]] rows of the settings manifest. */
-function manifestRows() {
-	const file = repoPaths.abs('ergoptia.shared', 'settings/data/features/manifest.toml');
-	return parse(fs.readFileSync(file, 'utf8')).features.hotstrings;
-}
+const TEXTS = repoPaths.abs('corpus', 'catalog/languages/english/original');
+// Don Quixote and the Wikipedia articles hold too many Spanish and French names.
+const ENGLISH_TEXTS = [
+	'tatoeba_eng_30k.tsv',
+	'austen_pride_and_prejudice.txt',
+	'carroll_alice_in_wonderland.txt',
+	'doyle_adventures_of_sherlock_holmes.txt'
+];
+// Names no dictionary holds, that a French correction or a layout roll would change.
+const NAMES = ['Israel', 'Haiti', 'Taiwan', 'Dubai', 'Jerome', 'Joel', 'Iraqi', 'Iraqis', 'Qatar'];
 
 /** The languages the recommended set says are typed too. */
 function recommendedLanguages() {
-	return manifestRows().find((row) => row.id === 'typed_languages').recommended;
+	const file = repoPaths.abs('ergoptia.shared', 'settings/data/features/manifest.toml');
+	const rows = parse(fs.readFileSync(file, 'utf8')).features.hotstrings;
+	return rows.find((row) => row.id === 'typed_languages').recommended;
 }
 
-/** The hotstring sections the recommended set turns on, as group.section. */
-function recommendedSections() {
-	const on = new Set();
-	for (const row of manifestRows())
-		for (const [group, sections] of Object.entries(row))
-			for (const section of Array.isArray(sections) ? sections : [])
-				if (section.recommended?.enabled === true) on.add(`${group}.${section.id}`);
-	return on;
-}
-
-/** The recommended rules as [trigger, rule], in the engine's load order. */
+/** The recommended rules as {trigger, rule, language}, in catalogue order. */
 function recommendedRules() {
-	const on = recommendedSections();
-	return Replay.catalogueFiles().flatMap(({ group, file }) => {
+	const on = tagger.recommendedSections();
+	return tagger.catalogueFiles().flatMap(({ file, language, group }) => {
 		const document = parse(fs.readFileSync(file, 'utf8'));
 		return (document._meta.sections_order ?? [])
 			.filter((section) => on.has(`${group}.${section}`))
-			.flatMap((section) => (document[section] ?? []).flatMap((block) => Object.entries(block)));
+			.flatMap((section) => (document[section] ?? []).flatMap((block) => Object.entries(block)))
+			.map(([trigger, rule]) => ({ trigger, rule, language }));
 	});
 }
 
+/** What is typed, one line each: words with what surrounds them, then texts. */
+function englishLines(list) {
+	const { endings, punctuation, words: contractions } = list.forms;
+	const capital = (word) => word[0].toUpperCase() + word.slice(1);
+	const lines = [];
+	const add = (word) => lines.push(`${word} `, `${capital(word)}\n`);
+	for (const word of [...list.dictionary, ...contractions, ...NAMES]) add(word);
+	for (const word of list.dictionary)
+		for (const ending of endings) lines.push(`${word}${ending} `, `${word}${ending}, `);
+	// Layouts give either apostrophe.
+	for (const line of [...lines]) if (line.includes("'")) lines.push(line.replaceAll("'", '’'));
+	for (const word of [...list.common.keys()].filter((common) => list.dictionary.has(common)))
+		for (const mark of punctuation) lines.push(`${word}${mark} `);
+	for (const file of ENGLISH_TEXTS)
+		for (const line of fs.readFileSync(path.join(TEXTS, file), 'utf8').split(/\r?\n/)) {
+			const sentence = (file.endsWith('.tsv') ? (line.split('\t')[1] ?? '') : line)
+				.replace(/[’‘]/g, "'")
+				.replace(/[“”]/g, '"')
+				.replace(/_/g, '')
+				.replace(/([,.!?;:-])'/g, '$1"')
+				.replace("Q's", 'Qs');
+			if (sentence) lines.push(`${sentence}\n`);
+		}
+	return lines;
+}
+
+/** Text with the typographic apostrophe and ellipsis read as typed. */
+const plain = (text) => text.replaceAll('’', "'").replaceAll('…', '...');
+
 async function main() {
-	const Matcher = await Replay.matcherClass();
-	const dictionary = tagger.wordList(LANGUAGE).words;
-	const words = fs
-		.readFileSync(FREQUENCY, 'utf8')
-		.split('\n')
-		.slice(0, COMMON)
-		.map((line) => line.split(' ')[0])
-		.filter((word) => /^[a-z']+$/.test(word) && dictionary.has(word));
-	assert.ok(words.length > 10000, `${words.length} common English words`);
 	assert.ok(
 		recommendedLanguages().includes(LANGUAGE),
 		'the recommended set chooses English (maintainer, 2026-12-23)'
 	);
-	const rules = recommendedRules();
-	const tagged = rules.filter(([, rule]) => rule.conflicts?.includes(LANGUAGE));
-	const matcherOf = (list) =>
-		new Matcher(list.map(([trigger, rule]) => Replay.hotstringOf(trigger, rule)));
-	const changedBy = (list) => {
-		const matcher = matcherOf(list);
-		return words
-			.map((word) => [word, Replay.type(matcher, `${word} `).trim()])
-			.filter(([word, typed]) => typed.toLowerCase() !== word);
+	const Matcher = await Replay.matcherClass();
+	const list = wordLists.wordList(LANGUAGE);
+	const right = new RegExp(`\\b(?:${Object.keys(list.forms.same_word).join('|')})\\b`, 'gi');
+	const same = (text) => plain(text).replace(right, (word) => word.toLowerCase());
+	const lines = englishLines(list);
+	assert.ok(lines.length > 400000, `${lines.length} English lines typed`);
+	const changedBy = (rules) => {
+		const matcher = new Matcher(rules.map((one) => Replay.hotstringOf(one.trigger, one.rule)));
+		return lines
+			.map((line) => [line, Replay.type(matcher, line)])
+			.filter(([line, typed]) => same(typed) !== same(line))
+			.map(([line, typed]) => `${line.trim()} → ${typed.trim()}`);
 	};
 
-	const chosen = rules.filter((rule) => !tagged.includes(rule));
-	assert.deepEqual(changedBy(chosen), [], 'a word changes although English is chosen');
+	const rules = recommendedRules();
+	const isTagged = ({ rule }) => rule.conflicts?.includes(LANGUAGE) === true;
+	const languages = [...new Set(rules.map((one) => one.language))].filter((one) => one !== null);
+	const sets = languages.map((language) => [
+		language,
+		rules.filter((one) => one.language === null || one.language === language)
+	]);
+	if (languages.length > 1) sets.push(['all languages', rules]);
+	for (const [name, set] of sets) {
+		const changed = changedBy(set.filter((one) => !isTagged(one)));
+		assert.deepEqual(changed.slice(0, 40), [], `${name}: ${changed.length} English texts change`);
+		console.log(
+			`[OK] ${name}: ${lines.length} English lines stay as typed; ` +
+				`${set.filter(isTagged).length} of ${set.length} recommended rules are off for English.`
+		);
+	}
 
-	// The probe can fail: the same words, without the choice, are corrected.
-	const unprotected = changedBy(rules).map(([word]) => word);
-	assert.ok(unprotected.includes('theatre'), 'the tagged rules still fire without the choice');
-
-	console.log(
-		`[OK] ${words.length} common English words stay as typed under ${rules.length} recommended ` +
-			`rules once English is chosen; ${tagged.length} tagged rules, ${unprotected.length} words protected.`
-	);
+	// The probe can fail: the same lines, without the choice, are corrected.
+	const unprotected = changedBy(rules).join('\n');
+	for (const sample of ['theatre → théâtre', 'ram → RAM', "ship's → shicts", 'Israel → Israël'])
+		assert.ok(unprotected.includes(sample), `without the choice: ${sample}`);
 }
 
 main().catch((error) => {

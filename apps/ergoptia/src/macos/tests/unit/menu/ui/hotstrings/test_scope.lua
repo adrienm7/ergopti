@@ -503,14 +503,14 @@ helpers.describe("macOS hotstrings scope", function()
 	end)
 
 	helpers.it("resets the typed languages and disabled entries, publishes them and reloads the group they free", function()
-		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\ntyped_languages = ["en"]\n'
+		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\ntyped_languages = ["fr"]\n'
 			.. 'typed_languages_apps = { "com.apple.Notes" = ["de"] }\ndisabled_entries = ["autocorrection/acronyms_tech/xq"]')
 		local f = fixture({ config = config })
-		f.state.typed_languages, f.state.typed_languages_apps = { "en" }, { ["com.apple.Notes"] = { "de" } }
+		f.state.typed_languages, f.state.typed_languages_apps = { "fr" }, { ["com.apple.Notes"] = { "de" } }
 		f.state.disabled_entries = { "autocorrection/acronyms_tech/xq" }
 		local function reloaded() return table.concat(f.km.reloads, ","):find("autocorrection", 1, true) ~= nil end
 		helpers.assert_eq(f.owner.apply("recommended"), true)
-		helpers.assert_eq(f.km.language_settings, { typed_languages = {}, typed_languages_apps = {}, disabled_entries = {},
+		helpers.assert_eq(f.km.language_settings, { typed_languages = { "en" }, typed_languages_apps = {}, disabled_entries = {},
 			disabled_apps = {}, personal_only_apps = {} })
 		helpers.assert_true(reloaded(), "the running group that held the re-enabled entry loads again")
 		f.km.reloads = {}
@@ -518,7 +518,7 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_true(reloaded(), "the revert loads the group again without the entry")
 		-- The configuration never listed hotstring-free applications, which reads
 		-- as none: the revert publishes that empty list with the other leaves.
-		helpers.assert_eq(f.km.language_settings, { typed_languages = { "en" },
+		helpers.assert_eq(f.km.language_settings, { typed_languages = { "fr" },
 			typed_languages_apps = { ["com.apple.Notes"] = { "de" } }, disabled_entries = { "autocorrection/acronyms_tech/xq" },
 			disabled_apps = {}, personal_only_apps = {} })
 		helpers.assert_eq(f.files.config, config)
