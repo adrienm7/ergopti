@@ -804,7 +804,7 @@
 		},
 		{
 			"id": "ahk-reload-prepared",
-			"ordinal": 942,
+			"ordinal": 943,
 			"name": "a prepared Windows reload hands the keys over while typing, and every fallback ends with a driver",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-prepared.cjs"],
