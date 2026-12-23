@@ -111,7 +111,7 @@
 					},
 					{
 						"heading": "Competitors",
-						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Genkey](https://semilin.github.io/genkey/)**, compared with genkey v1.2.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  - On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.\n- **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-21 (web; open-source, free).\n- **[Ergo-L](https://ergol.org/)**, compared with Ergo-L v1.0.0 on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  Shared facts: [packages/layout/layouts](../../layout/layouts/competitors.json).\n  - [Presentation](https://ergol.org/presentation/): SFU tables and design goals\n  - [Analysis article](https://ergol.org/articles/analyse_et_optimisation/): Method and analyser critique\n  - [Repository](https://github.com/Nuclear-Squid/ergol): Source, corpus and analyser\n  - Does better: The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.\n- **[cmini](https://github.com/Apsu/cmini)**, compared with cmini @0db088e (2026-08-23) on 2026-12-21 (hosted service; open-source, free).\n  - Does better: The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.\n- **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, compared with Oxeylyzer v0.2.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n\n<!-- competitors:end -->"
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Genkey](https://semilin.github.io/genkey/)**, compared with genkey v1.2.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  - On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.\n- **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-21 (web; open-source, free).\n- **[Ergo-L](https://ergol.org/)**, compared with Ergo-L v1.0.0 on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  Shared facts: [packages/layout/layouts](../../layout/layouts/competitors.json).\n  - [Presentation](https://ergol.org/presentation/): SFU tables and design goals\n  - [Analysis article](https://ergol.org/articles/analyse_et_optimisation/): Method and analyser critique\n  - [Repository](https://github.com/Nuclear-Squid/ergol): Source, corpus and analyser\n  - Does better: The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.\n- **[cmini](https://github.com/Apsu/cmini)**, compared with cmini @0db088e (2026-08-23) on 2026-12-21 (hosted service; open-source, free).\n  - Does better: The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.\n- **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, compared with Oxeylyzer v0.2.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n- **[KLA, SteveP’s version](https://stevep99.github.io/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).\n- **[KLAnext](https://klanext.keyboard-design.com/)**, compared with KLAnext v0.06 on 2026-12-23 (web; proprietary, free).\n- **[KLA, Spray’s version](https://nsuspray.github.io/keyboard-layout-analyzer/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).\n- **[Ergo-L analyzer](https://ergol.org/stats/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).\n- **[Cyanophage playground](https://cyanophage.github.io/playground.html)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).\n- **[Oxey’s Layout Playground](https://oxey.dev/playground)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).\n- **[Layouts Wiki playground](https://layouts.wiki/playground/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).\n- **[Alt Alpha](https://altalpha.timvink.nl/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).\n- **[LayerBench](https://layerbench.github.io/)**, compared with web, no version on 2026-12-23 (web; open-source, free).\n- **[Colemak-DH analysis tool](https://colemakmods.github.io/mod-dh/analyze.html)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).\n- **[Keysolve](https://github.com/GalileoBlues/keysolve-web)**, compared with no version found on 2026-11-19 (web; open-source, free).\n- **[trialyzer](https://github.com/samuelxyz/trialyzer)**, compared with trialyzer @1e70d55 (2023-06) on 2026-11-14 (Windows, macOS, Linux; open-source, free).\n- **[keymui](https://github.com/semilin/keymui)**, compared with keymui @2f8d518 on 2026-11-19 (Windows, macOS, Linux; open-source, free).\n- **[keycraft](https://github.com/rbscholtus/keycraft)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; open-source, free).\n- **[perky](https://github.com/csmclaren/perky)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; open-source, free).\n- **[klayan](https://github.com/Lysquid/klayan)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; open-source, free).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -163,7 +163,7 @@
 						},
 						{
 							"heading": "Concurrents",
-							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Genkey](https://semilin.github.io/genkey/)**, comparé dans sa version genkey v1.2.1 (tag git), le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit).\n  - Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.\n- **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, comparé dans sa version site web, sans version, le 2026-12-21 (web ; libre, gratuit).\n- **[Ergo-L](https://ergol.org/)**, comparé dans sa version Ergo-L v1.0.0, le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit).\n  Faits communs : [packages/layout/layouts](../../layout/layouts/competitors.json).\n  - [Présentation](https://ergol.org/presentation/) : Tableaux de SFU et objectifs de conception\n  - [Article d’analyse](https://ergol.org/articles/analyse_et_optimisation/) : Méthode et critique des analyseurs\n  - [Dépôt](https://github.com/Nuclear-Squid/ergol) : Sources, corpus et analyseur\n  - Fait mieux : Le seul analyseur trouvé qui tienne compte des touches mortes françaises, ce qui compte pour les lettres accentuées d’Ergopti.\n- **[cmini](https://github.com/Apsu/cmini)**, comparé dans sa version cmini @0db088e (2026-08-23), le 2026-12-21 (service en ligne ; libre, gratuit).\n  - Fait mieux : L’analyseur que cite la communauté AKL sur Discord, avec 18 corpus déjà préparés.\n- **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, comparé dans sa version Oxeylyzer v0.2.0 (tag git), le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit)."
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Genkey](https://semilin.github.io/genkey/)**, comparé dans sa version genkey v1.2.1 (tag git), le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit).\n  - Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.\n- **[Keyboard Layout Analyzer](https://patorjk.com/keyboard-layout-analyzer/)**, comparé dans sa version site web, sans version, le 2026-12-21 (web ; libre, gratuit).\n- **[Ergo-L](https://ergol.org/)**, comparé dans sa version Ergo-L v1.0.0, le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit).\n  Faits communs : [packages/layout/layouts](../../layout/layouts/competitors.json).\n  - [Présentation](https://ergol.org/presentation/) : Tableaux de SFU et objectifs de conception\n  - [Article d’analyse](https://ergol.org/articles/analyse_et_optimisation/) : Méthode et critique des analyseurs\n  - [Dépôt](https://github.com/Nuclear-Squid/ergol) : Sources, corpus et analyseur\n  - Fait mieux : Le seul analyseur trouvé qui tienne compte des touches mortes françaises, ce qui compte pour les lettres accentuées d’Ergopti.\n- **[cmini](https://github.com/Apsu/cmini)**, comparé dans sa version cmini @0db088e (2026-08-23), le 2026-12-21 (service en ligne ; libre, gratuit).\n  - Fait mieux : L’analyseur que cite la communauté AKL sur Discord, avec 18 corpus déjà préparés.\n- **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, comparé dans sa version Oxeylyzer v0.2.0 (tag git), le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit).\n- **[KLA, SteveP’s version](https://stevep99.github.io/keyboard-layout-analyzer/)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; licence non indiquée, gratuit).\n- **[KLAnext](https://klanext.keyboard-design.com/)**, comparé dans sa version KLAnext v0.06, le 2026-12-23 (web ; propriétaire, gratuit).\n- **[KLA, Spray’s version](https://nsuspray.github.io/keyboard-layout-analyzer/)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; licence non indiquée, gratuit).\n- **[Ergo-L analyzer](https://ergol.org/stats/)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; licence non indiquée, gratuit).\n- **[Cyanophage playground](https://cyanophage.github.io/playground.html)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; licence non indiquée, gratuit).\n- **[Oxey’s Layout Playground](https://oxey.dev/playground)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; licence non indiquée, gratuit).\n- **[Layouts Wiki playground](https://layouts.wiki/playground/)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; licence non indiquée, gratuit).\n- **[Alt Alpha](https://altalpha.timvink.nl/)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; licence non indiquée, gratuit).\n- **[LayerBench](https://layerbench.github.io/)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; libre, gratuit).\n- **[Colemak-DH analysis tool](https://colemakmods.github.io/mod-dh/analyze.html)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; licence non indiquée, gratuit).\n- **[Keysolve](https://github.com/GalileoBlues/keysolve-web)**, comparé dans sa version aucune version trouvée, le 2026-11-19 (web ; libre, gratuit).\n- **[trialyzer](https://github.com/samuelxyz/trialyzer)**, comparé dans sa version trialyzer @1e70d55 (2023-06), le 2026-11-14 (Windows, macOS, Linux ; libre, gratuit).\n- **[keymui](https://github.com/semilin/keymui)**, comparé dans sa version keymui @2f8d518, le 2026-11-19 (Windows, macOS, Linux ; libre, gratuit).\n- **[keycraft](https://github.com/rbscholtus/keycraft)**, comparé dans sa version aucune version trouvée, le 2026-11-19 (Windows, macOS, Linux ; libre, gratuit).\n- **[perky](https://github.com/csmclaren/perky)**, comparé dans sa version aucune version trouvée, le 2026-11-19 (Windows, macOS, Linux ; libre, gratuit).\n- **[klayan](https://github.com/Lysquid/klayan)**, comparé dans sa version aucune version trouvée, le 2026-11-19 (Windows, macOS, Linux ; libre, gratuit)."
 						}
 					]
 				}
@@ -3040,7 +3040,7 @@
 					},
 					{
 						"heading": "Competitors",
-						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Genkey](https://semilin.github.io/genkey/)**, compared with genkey v1.2.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  Shared facts: [packages/analysis/analyzer](../analyzer/competitors.json).\n- **[Carpalx](https://mk.bcgsc.ca/carpalx/)**, compared with Carpalx 0.12 on 2026-12-21 (Windows, macOS, Linux; source-available, free).\n  - [Download and requirements](https://mk.bcgsc.ca/carpalx/?download_carpalx): Perl requirements and layout files\n  - Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015.\n\n<!-- competitors:end -->"
+						"markdown": "<!-- competitors:begin (generated from competitors.json) -->\n\nFacts, sources and dates live in [competitors.json](competitors.json); edit it, then\nrun `node tools/codegen/codegen-competitors-readme.cjs`.\n\n- **[Genkey](https://semilin.github.io/genkey/)**, compared with genkey v1.2.1 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  Shared facts: [packages/analysis/analyzer](../analyzer/competitors.json).\n- **[Carpalx](https://mk.bcgsc.ca/carpalx/)**, compared with Carpalx 0.12 on 2026-12-21 (Windows, macOS, Linux; source-available, free).\n  - [Download and requirements](https://mk.bcgsc.ca/carpalx/?download_carpalx): Perl requirements and layout files\n  - Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015.\n- **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, compared with Oxeylyzer v0.2.0 (git tag) on 2026-12-21 (Windows, macOS, Linux; open-source, free).\n  Shared facts: [packages/analysis/analyzer](../analyzer/competitors.json).\n- **[Keyboard Layout Optimizer](https://dariogoetz.github.io/keyboard_layout_optimizer/)**, compared with web, no version on 2026-12-23 (web; open-source, free).\n- **[Cyanophage optimizer](https://cyanophage.github.io/)**, compared with web, no version on 2026-12-23 (web; licence not stated, free).\n- **[AdNW optimizer (opt)](https://509.ch/opt.htm)**, compared with no version found on 2026-12-23 (Windows, macOS, Linux; open-source, free).\n- **[keygen](https://github.com/xsznix/keygen)**, compared with keygen @37ae949 (2024-09) on 2026-11-14 (Windows, macOS, Linux; licence not stated, free).\n- **[GULAG](https://github.com/RusDoomer/GULAG)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; open-source, free).\n- **[keyboard-genetics](https://github.com/MadRabbit/keyboard-genetics)**, compared with no version found on 2026-11-19 (Windows, macOS, Linux; licence not stated, free).\n\n<!-- competitors:end -->"
 					}
 				],
 				"examples": [
@@ -3092,7 +3092,7 @@
 						},
 						{
 							"heading": "Concurrents",
-							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Genkey](https://semilin.github.io/genkey/)**, comparé dans sa version genkey v1.2.1 (tag git), le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit).\n  Faits communs : [packages/analysis/analyzer](../analyzer/competitors.json).\n- **[Carpalx](https://mk.bcgsc.ca/carpalx/)**, comparé dans sa version Carpalx 0.12, le 2026-12-21 (Windows, macOS, Linux ; code consultable, gratuit).\n  - [Téléchargement et configuration requise](https://mk.bcgsc.ca/carpalx/?download_carpalx) : Modules Perl requis et fichiers de disposition\n  - Sous licence CC BY-NC-SA 4.0 ; la dernière archive du code date de 2015."
+							"markdown": "Les faits, leurs sources et leurs dates sont dans [competitors.json](competitors.json), et leur traduction dans [competitors.fr.json](competitors.fr.json).\n\n- **[Genkey](https://semilin.github.io/genkey/)**, comparé dans sa version genkey v1.2.1 (tag git), le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit).\n  Faits communs : [packages/analysis/analyzer](../analyzer/competitors.json).\n- **[Carpalx](https://mk.bcgsc.ca/carpalx/)**, comparé dans sa version Carpalx 0.12, le 2026-12-21 (Windows, macOS, Linux ; code consultable, gratuit).\n  - [Téléchargement et configuration requise](https://mk.bcgsc.ca/carpalx/?download_carpalx) : Modules Perl requis et fichiers de disposition\n  - Sous licence CC BY-NC-SA 4.0 ; la dernière archive du code date de 2015.\n- **[Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer)**, comparé dans sa version Oxeylyzer v0.2.0 (tag git), le 2026-12-21 (Windows, macOS, Linux ; libre, gratuit).\n  Faits communs : [packages/analysis/analyzer](../analyzer/competitors.json).\n- **[Keyboard Layout Optimizer](https://dariogoetz.github.io/keyboard_layout_optimizer/)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; libre, gratuit).\n- **[Cyanophage optimizer](https://cyanophage.github.io/)**, comparé dans sa version site web, sans version, le 2026-12-23 (web ; licence non indiquée, gratuit).\n- **[AdNW optimizer (opt)](https://509.ch/opt.htm)**, comparé dans sa version aucune version trouvée, le 2026-12-23 (Windows, macOS, Linux ; libre, gratuit).\n- **[keygen](https://github.com/xsznix/keygen)**, comparé dans sa version keygen @37ae949 (2024-09), le 2026-11-14 (Windows, macOS, Linux ; licence non indiquée, gratuit).\n- **[GULAG](https://github.com/RusDoomer/GULAG)**, comparé dans sa version aucune version trouvée, le 2026-11-19 (Windows, macOS, Linux ; libre, gratuit).\n- **[keyboard-genetics](https://github.com/MadRabbit/keyboard-genetics)**, comparé dans sa version aucune version trouvée, le 2026-11-19 (Windows, macOS, Linux ; licence non indiquée, gratuit)."
 						}
 					]
 				}
@@ -37459,6 +37459,66 @@
 			]
 		},
 		{
+			"id": "adnw-opt",
+			"name": "AdNW optimizer (opt)",
+			"url": "https://509.ch/opt.htm",
+			"version": "no version found",
+			"vendor": "Andreas Wettstein",
+			"platforms": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"licence": "open-source",
+			"spdx": "BSD-2-Clause",
+			"price": "free",
+			"source": "https://509.ch/opt.htm",
+			"checked": "2026-12-23",
+			"category": "layout-optimizer",
+			"description": "The program behind the German layouts AdNW and KOY.",
+			"strengths": [
+				"A complete manual, and a page that explains the model.",
+				"Letter tables for German and English are included, and others can be given."
+			],
+			"weaknesses": [
+				"It has to be compiled, and its main page is in German."
+			],
+			"best_for": "Repeating or adapting the work behind AdNW.",
+			"modules": [
+				{
+					"module": "optimizer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://509.ch/opt.htm",
+							"checked": "2026-12-23",
+							"version": "no version found"
+						},
+						{
+							"key": "desktop-app",
+							"support": "no",
+							"fact": "Is used from a command line.",
+							"source": "https://509.ch/opt.htm",
+							"checked": "2026-12-23",
+							"version": "no version found"
+						},
+						{
+							"key": "french-text",
+							"support": "no",
+							"fact": "Ships no French text.",
+							"source": "https://509.ch/opt.htm",
+							"checked": "2026-12-23",
+							"version": "no version found"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
 			"id": "alfred",
 			"name": "Alfred (snippets)",
 			"url": "https://www.alfredapp.com/",
@@ -37560,6 +37620,108 @@
 					"we_differ": [
 						"Snippets are part of a launcher rather than a keyboard driver."
 					]
+				}
+			]
+		},
+		{
+			"id": "alt-alpha",
+			"name": "Alt Alpha",
+			"url": "https://altalpha.timvink.nl/",
+			"version": "web, no version",
+			"vendor": "Tim Vink",
+			"platforms": [
+				"web"
+			],
+			"price": "free",
+			"source": "https://altalpha.timvink.nl/",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2026-11",
+				"source": "https://github.com/timvink/alt_alpha_ranker",
+				"checked": "2026-11-19"
+			},
+			"description": "A ranking of layouts, by family, with a drill to try one.",
+			"strengths": [
+				"Presets with plain names: balanced, comfort, light on the little finger.",
+				"A typing exercise shows what another layout feels like, without installing it."
+			],
+			"weaknesses": [
+				"A key cannot be moved: it ranks layouts that already exist.",
+				"Each score is relative to QWERTY and to the preset chosen."
+			],
+			"best_for": "Choosing an existing layout, then trying it.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://altalpha.timvink.nl/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "own-text",
+							"support": "no",
+							"fact": "Measures its own texts only.",
+							"source": "https://altalpha.timvink.nl/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://altalpha.timvink.nl/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://altalpha.timvink.nl/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "layout-editing",
+							"support": "no",
+							"fact": "Shows known layouts without a way to move a key.",
+							"source": "https://altalpha.timvink.nl/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "partial",
+							"fact": "Offers presets or a part of its weights.",
+							"source": "https://altalpha.timvink.nl/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "single-score",
+							"support": "yes",
+							"fact": "Gives one number per layout.",
+							"source": "https://altalpha.timvink.nl/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "share-link",
+							"support": "yes",
+							"fact": "A link carries the layout or the result.",
+							"source": "https://altalpha.timvink.nl/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
 				}
 			]
 		},
@@ -39046,6 +39208,17 @@
 				}
 			],
 			"checked": "2026-12-21",
+			"category": "layout-optimizer",
+			"description": "An early optimizer, built on an effort model of three-letter sequences.",
+			"strengths": [
+				"Its model is described at length, with every parameter.",
+				"Studies partial changes to QWERTY as well as full layouts."
+			],
+			"weaknesses": [
+				"A command-line program whose last version dates from 2015.",
+				"English text and letters only; its license forbids commercial use."
+			],
+			"best_for": "Reading how a typing effort model is built.",
 			"modules": [
 				{
 					"module": "optimizer",
@@ -39057,6 +39230,46 @@
 							"source": "https://mk.bcgsc.ca/carpalx/?download_carpalx",
 							"version": "Carpalx 0.12",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://mk.bcgsc.ca/carpalx/",
+							"checked": "2026-11-19",
+							"version": "Carpalx 0.12"
+						},
+						{
+							"key": "desktop-app",
+							"support": "no",
+							"fact": "Is used from a command line.",
+							"source": "https://mk.bcgsc.ca/carpalx/",
+							"checked": "2026-11-19",
+							"version": "Carpalx 0.12"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "yes",
+							"fact": "The weights of its score can be changed.",
+							"source": "https://mk.bcgsc.ca/carpalx/",
+							"checked": "2026-11-19",
+							"version": "Carpalx 0.12"
+						},
+						{
+							"key": "layers",
+							"support": "no",
+							"fact": "Searches the letters of the base layer only.",
+							"source": "https://mk.bcgsc.ca/carpalx/",
+							"checked": "2026-11-19",
+							"version": "Carpalx 0.12"
+						},
+						{
+							"key": "french-text",
+							"support": "no",
+							"fact": "Ships no French text.",
+							"source": "https://mk.bcgsc.ca/carpalx/",
+							"checked": "2026-11-19",
+							"version": "Carpalx 0.12"
 						}
 					],
 					"they_do_better": [],
@@ -39226,6 +39439,22 @@
 			"price": "free",
 			"source": "https://github.com/Apsu/cmini",
 			"checked": "2026-12-21",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2026-08",
+				"source": "https://github.com/Apsu/cmini",
+				"checked": "2026-11-19"
+			},
+			"description": "A Discord bot that gives the figures of thousands of layouts shared by their authors.",
+			"strengths": [
+				"A very large library: more than four thousand layouts.",
+				"Many texts to choose from, French included."
+			],
+			"weaknesses": [
+				"It works only inside Discord.",
+				"It knows the finger of a key but not its row: it does not see scissors or stretches."
+			],
+			"best_for": "Looking up a layout discussed in the layout community.",
 			"modules": [
 				{
 					"module": "analyzer",
@@ -39245,6 +39474,62 @@
 							"source": "https://github.com/Apsu/cmini",
 							"version": "cmini @0db088e (2026-08-23)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/Apsu/cmini",
+							"version": "cmini @0db088e (2026-08-23)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "own-text",
+							"support": "no",
+							"fact": "Measures its own texts only.",
+							"source": "https://github.com/Apsu/cmini",
+							"version": "cmini @0db088e (2026-08-23)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://github.com/Apsu/cmini",
+							"version": "cmini @0db088e (2026-08-23)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "modifier-cost",
+							"support": "no",
+							"fact": "Does not count Shift and AltGr as key presses.",
+							"source": "https://github.com/Apsu/cmini",
+							"version": "cmini @0db088e (2026-08-23)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://github.com/Apsu/cmini",
+							"version": "cmini @0db088e (2026-08-23)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "no",
+							"fact": "The weights of its score cannot be changed.",
+							"source": "https://github.com/Apsu/cmini",
+							"version": "cmini @0db088e (2026-08-23)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "no",
+							"fact": "Gives separate measures and no overall number.",
+							"source": "https://github.com/Apsu/cmini",
+							"version": "cmini @0db088e (2026-08-23)",
+							"checked": "2026-11-19"
 						}
 					],
 					"they_do_better": [
@@ -39561,6 +39846,241 @@
 						"Its effort model was written by its own author, who acknowledges the bias.",
 						"Ergopti covers French characters natively."
 					]
+				}
+			]
+		},
+		{
+			"id": "colemak-dh-analyzer",
+			"name": "Colemak-DH analysis tool",
+			"url": "https://colemakmods.github.io/mod-dh/analyze.html",
+			"version": "web, no version",
+			"vendor": "SteveP",
+			"platforms": [
+				"web"
+			],
+			"price": "free",
+			"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2026-10",
+				"source": "https://github.com/ColemakMods/mod-dh",
+				"checked": "2026-11-19"
+			},
+			"description": "A simple effort model: how hard each key is, and which pairs are awkward.",
+			"strengths": [
+				"The effort of each key and each penalty can be changed on the page.",
+				"The model is explained in a few paragraphs."
+			],
+			"weaknesses": [
+				"Two factors only: rolls, redirects and longer sequences are not measured."
+			],
+			"best_for": "Understanding why Colemak-DH moved its keys.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "yes",
+							"fact": "The weights of its score can be changed.",
+							"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "single-score",
+							"support": "yes",
+							"fact": "Gives one number per layout.",
+							"source": "https://colemakmods.github.io/mod-dh/analyze.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "cyanophage",
+			"name": "Cyanophage playground",
+			"url": "https://cyanophage.github.io/playground.html",
+			"version": "web, no version",
+			"vendor": "cyanophage",
+			"platforms": [
+				"web"
+			],
+			"price": "free",
+			"source": "https://cyanophage.github.io/playground.html",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2026-06",
+				"source": "https://github.com/cyanophage/cyanophage.github.io",
+				"checked": "2026-11-19"
+			},
+			"description": "A one-page board: move a key and every figure changes at once.",
+			"strengths": [
+				"The whole result is visible beside the keyboard, with the worst pairs of each measure.",
+				"Word lists in 14 languages, French included.",
+				"The address of the page holds the layout, so copying it shares the work."
+			],
+			"weaknesses": [
+				"No dead keys and no layers beyond the main one.",
+				"Keys move with the mouse only, and there is no light theme.",
+				"Its code is visible but has no license."
+			],
+			"best_for": "Designing the letters of a layout and seeing each effect.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://cyanophage.github.io/playground.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "own-text",
+							"support": "yes",
+							"fact": "Measures a text the user provides.",
+							"source": "https://cyanophage.github.io/playground.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://cyanophage.github.io/playground.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://cyanophage.github.io/playground.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://cyanophage.github.io/playground.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "no",
+							"fact": "The weights of its score cannot be changed.",
+							"source": "https://cyanophage.github.io/playground.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "share-link",
+							"support": "yes",
+							"fact": "A link carries the layout or the result.",
+							"source": "https://cyanophage.github.io/playground.html",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "cyanophage-optimizer",
+			"name": "Cyanophage optimizer",
+			"url": "https://cyanophage.github.io/",
+			"version": "web, no version",
+			"vendor": "cyanophage",
+			"platforms": [
+				"web"
+			],
+			"price": "free",
+			"source": "https://cyanophage.github.io/",
+			"checked": "2026-12-23",
+			"category": "layout-optimizer",
+			"activity": {
+				"when": "2026-06",
+				"source": "https://github.com/cyanophage/cyanophage.github.io",
+				"checked": "2026-11-19"
+			},
+			"description": "An optimizer in the browser, beside a playground with the same measures.",
+			"strengths": [
+				"Each measure has a threshold under which it costs nothing, so no single one takes over.",
+				"Several languages, French included."
+			],
+			"weaknesses": [
+				"One layer, without dead keys.",
+				"Its code is visible but has no license."
+			],
+			"best_for": "Generating letters in the browser, then adjusting them by hand.",
+			"modules": [
+				{
+					"module": "optimizer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://github.com/cyanophage/cyanophage.github.io",
+							"version": "cyanophage.github.io @b02780b (2026-06)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "layers",
+							"support": "no",
+							"fact": "Searches the letters of the base layer only.",
+							"source": "https://github.com/cyanophage/cyanophage.github.io",
+							"version": "cyanophage.github.io @b02780b (2026-06)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://github.com/cyanophage/cyanophage.github.io",
+							"version": "cyanophage.github.io @b02780b (2026-06)",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
 				}
 			]
 		},
@@ -40069,6 +40589,109 @@
 			]
 		},
 		{
+			"id": "ergo-l-analyzer",
+			"name": "Ergo-L analyzer",
+			"url": "https://ergol.org/stats/",
+			"version": "web, no version",
+			"vendor": "Ergo-L",
+			"platforms": [
+				"web"
+			],
+			"price": "free",
+			"source": "https://ergol.org/stats/",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2026-09",
+				"source": "https://github.com/Nuclear-Squid/ergol",
+				"checked": "2026-11-19"
+			},
+			"description": "The analyzer used to design Ergo-L, in French; Kalamine includes the same one.",
+			"strengths": [
+				"Follows dead keys exactly, even when one leads to another.",
+				"Lists the letter pairs behind each figure, and explains how to read them.",
+				"Refuses a single score on purpose, to avoid a misleading ranking."
+			],
+			"weaknesses": [
+				"Its texts are fixed: French, English or both.",
+				"Capitals, digits and the Shift key are not counted."
+			],
+			"best_for": "Judging a French layout with dead keys, figure by figure.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://github.com/Nuclear-Squid/ergol",
+							"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "own-text",
+							"support": "no",
+							"fact": "Measures its own texts only.",
+							"source": "https://github.com/Nuclear-Squid/ergol",
+							"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "dead-keys",
+							"support": "yes",
+							"fact": "Types a character through a dead key when the layout does.",
+							"source": "https://github.com/Nuclear-Squid/ergol",
+							"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "modifier-cost",
+							"support": "no",
+							"fact": "Does not count Shift and AltGr as key presses.",
+							"source": "https://github.com/Nuclear-Squid/ergol",
+							"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://github.com/Nuclear-Squid/ergol",
+							"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "layout-editing",
+							"support": "no",
+							"fact": "Shows known layouts without a way to move a key.",
+							"source": "https://github.com/Nuclear-Squid/ergol",
+							"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "no",
+							"fact": "Gives separate measures and no overall number.",
+							"source": "https://github.com/Nuclear-Squid/ergol",
+							"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "share-link",
+							"support": "yes",
+							"fact": "A link carries the layout or the result.",
+							"source": "https://github.com/Nuclear-Squid/ergol",
+							"version": "Nuclear-Squid/ergol @03c6c7c (2026-09-22)",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
 			"id": "espanso",
 			"name": "Espanso",
 			"url": "https://espanso.org/",
@@ -40378,6 +41001,22 @@
 			"price": "free",
 			"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md",
 			"checked": "2026-12-21",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2024-07",
+				"source": "https://github.com/semilin/genkey",
+				"checked": "2026-11-19"
+			},
+			"description": "A command-line analyzer and generator that introduced finger speed as a measure.",
+			"strengths": [
+				"Fast, with weights that can be changed and a picture of the heat map.",
+				"Suggests the swaps that improve a given layout."
+			],
+			"weaknesses": [
+				"Its author no longer develops it and points to Oxeylyzer.",
+				"It covers thirty letter keys and English text, without layers, thumbs or scissors."
+			],
+			"best_for": "Reproducing results published with it.",
 			"modules": [
 				{
 					"module": "analyzer",
@@ -40413,6 +41052,62 @@
 							"source": "https://github.com/semilin/genkey",
 							"version": "genkey @f1f4173 (2024-07-03)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "own-text",
+							"support": "yes",
+							"fact": "Measures a text the user provides.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "modifier-cost",
+							"support": "no",
+							"fact": "Does not count Shift and AltGr as key presses.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "french-text",
+							"support": "no",
+							"fact": "Ships no French text.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "yes",
+							"fact": "The weights of its score can be changed.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "yes",
+							"fact": "Gives one number per layout.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
 						}
 					],
 					"they_do_better": [],
@@ -40428,6 +41123,46 @@
 							"source": "https://raw.githubusercontent.com/semilin/genkey/main/README.md",
 							"version": "genkey v1.2.1 (git tag)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "desktop-app",
+							"support": "no",
+							"fact": "Is used from a command line.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "yes",
+							"fact": "The weights of its score can be changed.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "layers",
+							"support": "no",
+							"fact": "Searches the letters of the base layer only.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "french-text",
+							"support": "no",
+							"fact": "Ships no French text.",
+							"source": "https://github.com/semilin/genkey",
+							"version": "genkey @f1f4173 (2024-07-03)",
+							"checked": "2026-11-19"
 						}
 					],
 					"they_do_better": [],
@@ -40678,6 +41413,69 @@
 					"we_differ": [
 						"Ergotype offers a graphical, adaptive experience."
 					]
+				}
+			]
+		},
+		{
+			"id": "gulag",
+			"name": "GULAG",
+			"url": "https://github.com/RusDoomer/GULAG",
+			"version": "no version found",
+			"platforms": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"licence": "open-source",
+			"spdx": "GPL-3.0-only",
+			"price": "free",
+			"source": "https://github.com/RusDoomer/GULAG",
+			"checked": "2026-11-19",
+			"category": "layout-optimizer",
+			"activity": {
+				"when": "2026-10",
+				"source": "https://github.com/RusDoomer/GULAG",
+				"checked": "2026-11-19"
+			},
+			"description": "An optimizer that uses the graphics card to try many layouts at once.",
+			"strengths": [
+				"Looks at sequences of up to four letters, with weights in a file."
+			],
+			"weaknesses": [
+				"Needs a suitable graphics card and a command line."
+			],
+			"best_for": "Very large searches on a powerful computer.",
+			"modules": [
+				{
+					"module": "optimizer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/RusDoomer/GULAG",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "desktop-app",
+							"support": "no",
+							"fact": "Is used from a command line.",
+							"source": "https://github.com/RusDoomer/GULAG",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "yes",
+							"fact": "The weights of its score can be changed.",
+							"source": "https://github.com/RusDoomer/GULAG",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
 				}
 			]
 		},
@@ -41525,6 +42323,68 @@
 			]
 		},
 		{
+			"id": "keyboard-genetics",
+			"name": "keyboard-genetics",
+			"url": "https://github.com/MadRabbit/keyboard-genetics",
+			"version": "no version found",
+			"vendor": "MadRabbit",
+			"platforms": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"price": "free",
+			"source": "https://github.com/MadRabbit/keyboard-genetics",
+			"checked": "2026-11-19",
+			"category": "layout-optimizer",
+			"activity": {
+				"when": "2016",
+				"source": "https://github.com/MadRabbit/keyboard-genetics",
+				"checked": "2026-11-19"
+			},
+			"description": "The genetic program that produced the Halmak layout.",
+			"strengths": [
+				"A clear example of a search that imitates evolution."
+			],
+			"weaknesses": [
+				"Unchanged since 2016, and the text it learned from is not published."
+			],
+			"best_for": "Understanding where Halmak comes from.",
+			"modules": [
+				{
+					"module": "optimizer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/MadRabbit/keyboard-genetics",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "desktop-app",
+							"support": "no",
+							"fact": "Is used from a command line.",
+							"source": "https://github.com/MadRabbit/keyboard-genetics",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "layers",
+							"support": "no",
+							"fact": "Searches the letters of the base layer only.",
+							"source": "https://github.com/MadRabbit/keyboard-genetics",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
 			"id": "keyboard-layout-analyzer",
 			"name": "Keyboard Layout Analyzer",
 			"url": "https://patorjk.com/keyboard-layout-analyzer/",
@@ -41538,6 +42398,23 @@
 			"price": "free",
 			"source": "https://github.com/patorjk/keyboard-layout-analyzer",
 			"checked": "2026-12-21",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2019-12",
+				"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+				"checked": "2026-11-19"
+			},
+			"description": "Types a text on several layouts and compares the distance, the fingers and the hands.",
+			"strengths": [
+				"Up to five layouts side by side, on any text.",
+				"A clear editor for the finger of each key, and a link that shares the result."
+			],
+			"weaknesses": [
+				"Its score counts every key typed by the same hand as a cost, so comfortable rolls lower it.",
+				"It does not measure scissors, redirects or stretches, and has no dead keys.",
+				"Its three sample texts are in English."
+			],
+			"best_for": "A first look at well-known layouts on a text of one’s own.",
 			"modules": [
 				{
 					"module": "lab",
@@ -41564,6 +42441,78 @@
 							"source": "https://patorjk.com/keyboard-layout-analyzer/",
 							"version": "web, no version",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+							"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "own-text",
+							"support": "yes",
+							"fact": "Measures a text the user provides.",
+							"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+							"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+							"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "modifier-cost",
+							"support": "yes",
+							"fact": "Counts Shift and AltGr as key presses.",
+							"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+							"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "french-text",
+							"support": "no",
+							"fact": "Ships no French text.",
+							"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+							"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+							"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "no",
+							"fact": "The weights of its score cannot be changed.",
+							"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+							"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "yes",
+							"fact": "Gives one number per layout.",
+							"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+							"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "share-link",
+							"support": "yes",
+							"fact": "A link carries the layout or the result.",
+							"source": "https://github.com/patorjk/keyboard-layout-analyzer",
+							"version": "patorjk/keyboard-layout-analyzer @7ef2fe6 (2019-12)",
+							"checked": "2026-11-19"
 						}
 					],
 					"they_do_better": [],
@@ -41611,6 +42560,78 @@
 							"source": "https://github.com/ijprest/keyboard-layout-editor",
 							"version": "web, no version",
 							"checked": "2026-12-21"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "keyboard-layout-optimizer",
+			"name": "Keyboard Layout Optimizer",
+			"url": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+			"version": "web, no version",
+			"vendor": "Dario Götz",
+			"platforms": [
+				"web"
+			],
+			"licence": "open-source",
+			"spdx": "GPL-3.0-only",
+			"price": "free",
+			"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+			"checked": "2026-12-23",
+			"category": "layout-optimizer",
+			"activity": {
+				"when": "2026-04",
+				"source": "https://github.com/dariogoetz/keyboard_layout_optimizer",
+				"checked": "2026-11-14"
+			},
+			"description": "An optimizer that runs in the browser and handles layers, modifiers and thumbs.",
+			"strengths": [
+				"Counts what Shift and the other layers cost, on several shapes of keyboard.",
+				"Results can be sent to a public table of layouts."
+			],
+			"weaknesses": [
+				"Its settings are text files, hard to approach.",
+				"Its texts are German and English."
+			],
+			"best_for": "Optimizing a layout with several layers, for German or English.",
+			"modules": [
+				{
+					"module": "optimizer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+							"checked": "2026-12-23",
+							"version": "web, no version"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "yes",
+							"fact": "The weights of its score can be changed.",
+							"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+							"checked": "2026-12-23",
+							"version": "web, no version"
+						},
+						{
+							"key": "layers",
+							"support": "yes",
+							"fact": "Searches layers and modifiers beside the letters.",
+							"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+							"checked": "2026-12-23",
+							"version": "web, no version"
+						},
+						{
+							"key": "french-text",
+							"support": "no",
+							"fact": "Ships no French text.",
+							"source": "https://dariogoetz.github.io/keyboard_layout_optimizer/",
+							"checked": "2026-12-23",
+							"version": "web, no version"
 						}
 					],
 					"they_do_better": [],
@@ -41922,6 +42943,61 @@
 			]
 		},
 		{
+			"id": "keycraft",
+			"name": "keycraft",
+			"url": "https://github.com/rbscholtus/keycraft",
+			"version": "no version found",
+			"platforms": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"licence": "open-source",
+			"spdx": "BSD-3-Clause",
+			"price": "free",
+			"source": "https://github.com/rbscholtus/keycraft",
+			"checked": "2026-11-19",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2026-11",
+				"source": "https://github.com/rbscholtus/keycraft",
+				"checked": "2026-11-19"
+			},
+			"description": "A command-line analyzer with 29 measures, after the community’s definitions.",
+			"strengths": [
+				"One of the widest sets of measures, and an active project."
+			],
+			"weaknesses": [
+				"Its score is relative to its own set of layouts: adding one changes the others."
+			],
+			"best_for": "Ranking many layouts from a terminal.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/rbscholtus/keycraft",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "yes",
+							"fact": "Gives one number per layout.",
+							"source": "https://github.com/rbscholtus/keycraft",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
 			"id": "keyd",
 			"name": "keyd",
 			"url": "https://github.com/rvaiya/keyd",
@@ -42100,6 +43176,69 @@
 			]
 		},
 		{
+			"id": "keygen",
+			"name": "keygen",
+			"url": "https://github.com/xsznix/keygen",
+			"version": "keygen @37ae949 (2024-09)",
+			"vendor": "xsznix",
+			"platforms": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"price": "free",
+			"source": "https://github.com/xsznix/keygen",
+			"checked": "2026-11-14",
+			"category": "layout-optimizer",
+			"activity": {
+				"when": "2024-09",
+				"source": "https://github.com/xsznix/keygen",
+				"checked": "2026-11-14"
+			},
+			"description": "A small command-line optimizer that also penalizes twists between fingers.",
+			"strengths": [
+				"Short code, easy to read and to change.",
+				"Looks at sequences of four letters."
+			],
+			"weaknesses": [
+				"Letters only, without a window; no license is stated."
+			],
+			"best_for": "Learning how such a search works.",
+			"modules": [
+				{
+					"module": "optimizer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/xsznix/keygen",
+							"version": "keygen @37ae949 (2024-09)",
+							"checked": "2026-11-14"
+						},
+						{
+							"key": "desktop-app",
+							"support": "no",
+							"fact": "Is used from a command line.",
+							"source": "https://github.com/xsznix/keygen",
+							"version": "keygen @37ae949 (2024-09)",
+							"checked": "2026-11-14"
+						},
+						{
+							"key": "layers",
+							"support": "no",
+							"fact": "Searches the letters of the base layer only.",
+							"source": "https://github.com/xsznix/keygen",
+							"version": "keygen @37ae949 (2024-09)",
+							"checked": "2026-11-14"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
 			"id": "keymap-drawer",
 			"name": "keymap-drawer",
 			"url": "https://github.com/caksoylar/keymap-drawer",
@@ -42125,6 +43264,132 @@
 							"source": "https://raw.githubusercontent.com/caksoylar/keymap-drawer/main/README.md",
 							"version": "keymap-drawer v0.23.0 (git tag)",
 							"checked": "2026-12-21"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "keymui",
+			"name": "keymui",
+			"url": "https://github.com/semilin/keymui",
+			"version": "keymui @2f8d518",
+			"vendor": "semilin",
+			"platforms": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"licence": "open-source",
+			"spdx": "GPL-3.0-only",
+			"price": "free",
+			"source": "https://github.com/semilin/keymui",
+			"checked": "2026-11-19",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2024-12",
+				"source": "https://github.com/semilin/keymui",
+				"checked": "2026-11-19"
+			},
+			"description": "A desktop app whose measures are data files that anyone can add to.",
+			"strengths": [
+				"Its measures come from a file, so one more needs no change to the app.",
+				"Several shapes of keyboard, and chords."
+			],
+			"weaknesses": [
+				"No overall score, and no web version."
+			],
+			"best_for": "Defining a new measure.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/semilin/keymui",
+							"version": "keymui @2f8d518",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "no",
+							"fact": "Gives separate measures and no overall number.",
+							"source": "https://github.com/semilin/keymui",
+							"version": "keymui @2f8d518",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "keysolve",
+			"name": "Keysolve",
+			"url": "https://github.com/GalileoBlues/keysolve-web",
+			"version": "no version found",
+			"platforms": [
+				"web"
+			],
+			"licence": "open-source",
+			"spdx": "GPL-3.0-only",
+			"price": "free",
+			"source": "https://github.com/GalileoBlues/keysolve-web",
+			"checked": "2026-11-19",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2025-06",
+				"source": "https://github.com/GalileoBlues/keysolve-web",
+				"checked": "2026-11-19"
+			},
+			"description": "A web analyzer with a heat map whose keys can be swapped.",
+			"strengths": [
+				"Measures stretches, scissors and rolls separately, with a library of about two hundred layouts."
+			],
+			"weaknesses": [
+				"English text only, and no layers."
+			],
+			"best_for": "Looking at the detail of English letter pairs.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://github.com/GalileoBlues/keysolve-web",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "french-text",
+							"support": "no",
+							"fact": "Ships no French text.",
+							"source": "https://github.com/GalileoBlues/keysolve-web",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://github.com/GalileoBlues/keysolve-web",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "no",
+							"fact": "Gives separate measures and no overall number.",
+							"source": "https://github.com/GalileoBlues/keysolve-web",
+							"version": "no version found",
+							"checked": "2026-11-19"
 						}
 					],
 					"they_do_better": [],
@@ -42176,6 +43441,262 @@
 							"source": "https://github.com/mulaRahul/keyviz",
 							"version": "Keyviz v2.1.2-beta",
 							"checked": "2026-12-21"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "kla-spray",
+			"name": "KLA, Spray’s version",
+			"url": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+			"version": "web, no version",
+			"vendor": "Spray",
+			"platforms": [
+				"web"
+			],
+			"price": "free",
+			"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"description": "Patorjk’s analyzer with every weight open to change.",
+			"strengths": [
+				"Weights, angles of the hands and effort of each finger on one page, with presets.",
+				"Rates how hard it is to leave QWERTY, beside the comfort."
+			],
+			"weaknesses": [
+				"Its many settings are hard to choose without knowing the model."
+			],
+			"best_for": "Testing how much a ranking depends on the weights.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "own-text",
+							"support": "yes",
+							"fact": "Measures a text the user provides.",
+							"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "yes",
+							"fact": "The weights of its score can be changed.",
+							"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "single-score",
+							"support": "yes",
+							"fact": "Gives one number per layout.",
+							"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "share-link",
+							"support": "no",
+							"fact": "Has no link that carries a layout.",
+							"source": "https://nsuspray.github.io/keyboard-layout-analyzer/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "kla-stevep",
+			"name": "KLA, SteveP’s version",
+			"url": "https://stevep99.github.io/keyboard-layout-analyzer/",
+			"version": "web, no version",
+			"vendor": "SteveP",
+			"platforms": [
+				"web"
+			],
+			"price": "free",
+			"source": "https://stevep99.github.io/keyboard-layout-analyzer/",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2021-05",
+				"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+				"checked": "2026-11-19"
+			},
+			"description": "Patorjk’s analyzer with an effort model in place of the plain distance.",
+			"strengths": [
+				"Sideways movements and weaker fingers cost more, as they do in the hand."
+			],
+			"weaknesses": [
+				"No change to its code since May 2021.",
+				"It keeps the limits of the original: no scissors, redirects or dead keys."
+			],
+			"best_for": "Comparing layouts of the Colemak-DH family.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+							"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "own-text",
+							"support": "yes",
+							"fact": "Measures a text the user provides.",
+							"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+							"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+							"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+							"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "yes",
+							"fact": "Gives one number per layout.",
+							"source": "https://github.com/stevep99/keyboard-layout-analyzer",
+							"version": "stevep99/keyboard-layout-analyzer @945fe9f (2021-05)",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "klanext",
+			"name": "KLAnext",
+			"url": "https://klanext.keyboard-design.com/",
+			"version": "KLAnext v0.06",
+			"vendor": "Ian Douglas",
+			"platforms": [
+				"web"
+			],
+			"licence": "proprietary",
+			"price": "free",
+			"source": "https://klanext.keyboard-design.com/",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"description": "A larger version of the same analyzer, with twelve layouts and about 85 texts.",
+			"strengths": [
+				"A wide choice of texts, with their size shown.",
+				"One readable ranking, and a picture of any keyboard."
+			],
+			"weaknesses": [
+				"Its source code is not public.",
+				"Its score uses the distance, the same-finger bigrams and the change of hand; stretches and scissors stay out.",
+				"It reads the whole text again for each layout, which takes a few seconds."
+			],
+			"best_for": "Ranking a dozen layouts on long texts or code.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://klanext.keyboard-design.com/",
+							"checked": "2026-11-19",
+							"version": "KLAnext v0.06"
+						},
+						{
+							"key": "own-text",
+							"support": "yes",
+							"fact": "Measures a text the user provides.",
+							"source": "https://klanext.keyboard-design.com/",
+							"checked": "2026-11-19",
+							"version": "KLAnext v0.06"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://klanext.keyboard-design.com/",
+							"checked": "2026-11-19",
+							"version": "KLAnext v0.06"
+						},
+						{
+							"key": "modifier-cost",
+							"support": "yes",
+							"fact": "Counts Shift and AltGr as key presses.",
+							"source": "https://klanext.keyboard-design.com/",
+							"checked": "2026-11-19",
+							"version": "KLAnext v0.06"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://klanext.keyboard-design.com/",
+							"checked": "2026-11-19",
+							"version": "KLAnext v0.06"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "no",
+							"fact": "The weights of its score cannot be changed.",
+							"source": "https://klanext.keyboard-design.com/",
+							"checked": "2026-11-19",
+							"version": "KLAnext v0.06"
+						},
+						{
+							"key": "single-score",
+							"support": "yes",
+							"fact": "Gives one number per layout.",
+							"source": "https://klanext.keyboard-design.com/",
+							"checked": "2026-11-19",
+							"version": "KLAnext v0.06"
+						},
+						{
+							"key": "share-link",
+							"support": "no",
+							"fact": "Has no link that carries a layout.",
+							"source": "https://klanext.keyboard-design.com/",
+							"checked": "2026-11-19",
+							"version": "KLAnext v0.06"
 						}
 					],
 					"they_do_better": [],
@@ -42262,6 +43783,77 @@
 					"we_differ": [
 						"Ergotype runs in the browser and knows the project's layouts without setup."
 					]
+				}
+			]
+		},
+		{
+			"id": "klayan",
+			"name": "klayan",
+			"url": "https://github.com/Lysquid/klayan",
+			"version": "no version found",
+			"platforms": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"licence": "open-source",
+			"spdx": "MIT",
+			"price": "free",
+			"source": "https://github.com/Lysquid/klayan",
+			"checked": "2026-11-19",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2025-08",
+				"source": "https://github.com/Lysquid/klayan",
+				"checked": "2026-11-19"
+			},
+			"description": "The Ergo-L analyzer as a command-line tool, for Kalamine layouts.",
+			"strengths": [
+				"Dead keys inside dead keys, on any text file."
+			],
+			"weaknesses": [
+				"Reads Kalamine layouts only."
+			],
+			"best_for": "Measuring a Kalamine layout on one’s own files.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/Lysquid/klayan",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "own-text",
+							"support": "yes",
+							"fact": "Measures a text the user provides.",
+							"source": "https://github.com/Lysquid/klayan",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "dead-keys",
+							"support": "yes",
+							"fact": "Types a character through a dead key when the layout does.",
+							"source": "https://github.com/Lysquid/klayan",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "no",
+							"fact": "Gives separate measures and no overall number.",
+							"source": "https://github.com/Lysquid/klayan",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
 				}
 			]
 		},
@@ -42538,6 +44130,175 @@
 							"source": "https://github.com/languagetool-org/languagetool",
 							"version": "LanguageTool 6.6 (offline package)",
 							"checked": "2026-12-21"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "layerbench",
+			"name": "LayerBench",
+			"url": "https://layerbench.github.io/",
+			"version": "web, no version",
+			"vendor": "Rafael Romão",
+			"platforms": [
+				"web"
+			],
+			"licence": "open-source",
+			"spdx": "MIT",
+			"price": "free",
+			"source": "https://layerbench.github.io/",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2026-11",
+				"source": "https://github.com/rafaelromao/layerbench",
+				"checked": "2026-11-19"
+			},
+			"description": "Measures whole keymaps of small keyboards: layers, combos and adaptive keys.",
+			"strengths": [
+				"Simulates how a small keyboard types a text, layers included.",
+				"Has texts of code as well as prose, French included."
+			],
+			"weaknesses": [
+				"A layout has to be described with all its layers, which takes longer."
+			],
+			"best_for": "Comparing complete keymaps of a small split keyboard.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://layerbench.github.io/",
+							"checked": "2026-12-23",
+							"version": "web, no version"
+						},
+						{
+							"key": "own-text",
+							"support": "yes",
+							"fact": "Measures a text the user provides.",
+							"source": "https://layerbench.github.io/",
+							"checked": "2026-12-23",
+							"version": "web, no version"
+						},
+						{
+							"key": "modifier-cost",
+							"support": "yes",
+							"fact": "Counts Shift and AltGr as key presses.",
+							"source": "https://layerbench.github.io/",
+							"checked": "2026-12-23",
+							"version": "web, no version"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://layerbench.github.io/",
+							"checked": "2026-12-23",
+							"version": "web, no version"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://layerbench.github.io/",
+							"checked": "2026-12-23",
+							"version": "web, no version"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
+			"id": "layouts-wiki",
+			"name": "Layouts Wiki playground",
+			"url": "https://layouts.wiki/playground/",
+			"version": "web, no version",
+			"vendor": "Layouts Wiki",
+			"platforms": [
+				"web"
+			],
+			"price": "free",
+			"source": "https://layouts.wiki/playground/",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"description": "A workbench to browse hundreds of layouts and compare two of them.",
+			"strengths": [
+				"Shows where each figure stands among all known layouts.",
+				"Covers layers, combos and magic keys.",
+				"Usable with the keyboard alone, in a light or a dark theme."
+			],
+			"weaknesses": [
+				"Small, dense text and many panels to learn.",
+				"No text of one’s own."
+			],
+			"best_for": "Finding out whether a figure is good or bad.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://layouts.wiki/playground/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "own-text",
+							"support": "no",
+							"fact": "Measures its own texts only.",
+							"source": "https://layouts.wiki/playground/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "dead-keys",
+							"support": "yes",
+							"fact": "Types a character through a dead key when the layout does.",
+							"source": "https://layouts.wiki/playground/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://layouts.wiki/playground/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "layout-editing",
+							"support": "partial",
+							"fact": "A layout can be changed as text or for a part of its keys.",
+							"source": "https://layouts.wiki/playground/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "partial",
+							"fact": "Offers presets or a part of its weights.",
+							"source": "https://layouts.wiki/playground/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "single-score",
+							"support": "no",
+							"fact": "Gives separate measures and no overall number.",
+							"source": "https://layouts.wiki/playground/",
+							"checked": "2026-11-19",
+							"version": "web, no version"
 						}
 					],
 					"they_do_better": [],
@@ -43426,6 +45187,95 @@
 			]
 		},
 		{
+			"id": "oxey-playground",
+			"name": "Oxey’s Layout Playground",
+			"url": "https://oxey.dev/playground",
+			"version": "web, no version",
+			"vendor": "O-X-E-Y",
+			"platforms": [
+				"web"
+			],
+			"price": "free",
+			"source": "https://oxey.dev/playground",
+			"checked": "2026-12-23",
+			"category": "layout-analyzer",
+			"description": "A small web page that measures thirty letter keys in many languages.",
+			"strengths": [
+				"A choice of 38 languages and variants, French included.",
+				"Results change as soon as a key moves."
+			],
+			"weaknesses": [
+				"Results are lists of figures without charts or explanations.",
+				"No layers, dead keys or text of one’s own."
+			],
+			"best_for": "Measuring the same letters in several languages.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "yes",
+							"fact": "Runs in the browser, with nothing to install.",
+							"source": "https://oxey.dev/playground",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "own-text",
+							"support": "no",
+							"fact": "Measures its own texts only.",
+							"source": "https://oxey.dev/playground",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://oxey.dev/playground",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://oxey.dev/playground",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://oxey.dev/playground",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "no",
+							"fact": "The weights of its score cannot be changed.",
+							"source": "https://oxey.dev/playground",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						},
+						{
+							"key": "share-link",
+							"support": "no",
+							"fact": "Has no link that carries a layout.",
+							"source": "https://oxey.dev/playground",
+							"checked": "2026-11-19",
+							"version": "web, no version"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
 			"id": "oxeylyzer",
 			"name": "Oxeylyzer",
 			"url": "https://github.com/O-X-E-Y/oxeylyzer",
@@ -43442,6 +45292,23 @@
 			"price": "free",
 			"source": "https://github.com/O-X-E-Y/oxeylyzer",
 			"checked": "2026-12-21",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2026-11",
+				"source": "https://github.com/O-X-E-Y/oxeylyzer",
+				"checked": "2026-11-19"
+			},
+			"description": "An analyzer and generator with a desktop app, many languages and very fast scoring.",
+			"strengths": [
+				"Scores millions of arrangements a second, from the real position of the keys.",
+				"Text in 13 languages and a library of about eight hundred layouts.",
+				"Click a pair of letters to see its keys; compare two layouts line by line."
+			],
+			"weaknesses": [
+				"It reads the base layer only: no layers, dead keys, Shift or AltGr.",
+				"Its weights were set by hand by its author."
+			],
+			"best_for": "Designing the letters of a layout, then generating variants.",
 			"modules": [
 				{
 					"module": "analyzer",
@@ -43453,6 +45320,125 @@
 							"source": "https://github.com/O-X-E-Y/oxeylyzer",
 							"version": "Oxeylyzer v0.2.0 (git tag)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "own-text",
+							"support": "yes",
+							"fact": "Measures a text the user provides.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "modifier-cost",
+							"support": "no",
+							"fact": "Does not count Shift and AltGr as key presses.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "layout-editing",
+							"support": "yes",
+							"fact": "The keys of a layout can be moved in it.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "yes",
+							"fact": "The weights of its score can be changed.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "yes",
+							"fact": "Gives one number per layout.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				},
+				{
+					"module": "optimizer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "desktop-app",
+							"support": "yes",
+							"fact": "Has a window of its own.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "yes",
+							"fact": "The weights of its score can be changed.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "layers",
+							"support": "no",
+							"fact": "Searches the letters of the base layer only.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "french-text",
+							"support": "yes",
+							"fact": "Ships French text or French letter counts.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "pinned-keys",
+							"support": "yes",
+							"fact": "Keys can be kept in place during the search.",
+							"source": "https://github.com/O-X-E-Y/oxeylyzer",
+							"version": "oxeylyzer @5a85ca0 (2026-11-12)",
+							"checked": "2026-11-19"
 						}
 					],
 					"they_do_better": [],
@@ -43508,6 +45494,62 @@
 					"we_differ": [
 						"It runs on macOS only; App Cloner runs on the three systems."
 					]
+				}
+			]
+		},
+		{
+			"id": "perky",
+			"name": "perky",
+			"url": "https://github.com/csmclaren/perky",
+			"version": "no version found",
+			"platforms": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"licence": "open-source",
+			"spdx": "MIT",
+			"price": "free",
+			"source": "https://github.com/csmclaren/perky",
+			"checked": "2026-11-19",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2025-09",
+				"source": "https://github.com/csmclaren/perky",
+				"checked": "2026-11-19"
+			},
+			"description": "A command-line tool that tries every arrangement of the keys chosen.",
+			"strengths": [
+				"Exhaustive: nothing is missed among the keys chosen.",
+				"Sorts, filters and writes its results as data."
+			],
+			"weaknesses": [
+				"No overall score, and the search grows very fast with the number of keys."
+			],
+			"best_for": "Settling the last few keys of a layout.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/csmclaren/perky",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						},
+						{
+							"key": "single-score",
+							"support": "no",
+							"fact": "Gives separate measures and no overall number.",
+							"source": "https://github.com/csmclaren/perky",
+							"version": "no version found",
+							"checked": "2026-11-19"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
 				}
 			]
 		},
@@ -45065,6 +47107,70 @@
 			]
 		},
 		{
+			"id": "trialyzer",
+			"name": "trialyzer",
+			"url": "https://github.com/samuelxyz/trialyzer",
+			"version": "trialyzer @1e70d55 (2023-06)",
+			"platforms": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"licence": "open-source",
+			"spdx": "MIT",
+			"price": "free",
+			"source": "https://github.com/samuelxyz/trialyzer",
+			"checked": "2026-11-14",
+			"category": "layout-analyzer",
+			"activity": {
+				"when": "2023-06",
+				"source": "https://github.com/samuelxyz/trialyzer",
+				"checked": "2026-11-14"
+			},
+			"description": "Measures one’s own typing times, then rates layouts from them.",
+			"strengths": [
+				"No chosen weights: the cost of a sequence is the time it really takes."
+			],
+			"weaknesses": [
+				"It says nothing before one’s own typing times are recorded.",
+				"A command-line tool, without a change since June 2023."
+			],
+			"best_for": "Finding the sequences that are slow for one person.",
+			"modules": [
+				{
+					"module": "analyzer",
+					"features": [
+						{
+							"key": "in-browser",
+							"support": "no",
+							"fact": "Has to be installed or run from its source.",
+							"source": "https://github.com/samuelxyz/trialyzer",
+							"version": "trialyzer @1e70d55 (2023-06)",
+							"checked": "2026-11-14"
+						},
+						{
+							"key": "dead-keys",
+							"support": "no",
+							"fact": "Has no model of dead keys.",
+							"source": "https://github.com/samuelxyz/trialyzer",
+							"version": "trialyzer @1e70d55 (2023-06)",
+							"checked": "2026-11-14"
+						},
+						{
+							"key": "tunable-weights",
+							"support": "no",
+							"fact": "The weights of its score cannot be changed.",
+							"source": "https://github.com/samuelxyz/trialyzer",
+							"version": "trialyzer @1e70d55 (2023-06)",
+							"checked": "2026-11-14"
+						}
+					],
+					"they_do_better": [],
+					"we_differ": []
+				}
+			]
+		},
+		{
 			"id": "typelit",
 			"name": "Typelit",
 			"url": "https://www.typelit.io/",
@@ -46362,6 +48468,101 @@
 			]
 		}
 	],
+	"comparison_ours": [
+		{
+			"module": "analyzer",
+			"description": "Our own analyzer, on this site and inside Ergoptia.",
+			"strengths": [
+				"Follows a layout as it is really typed: Shift, AltGr and chained dead keys included.",
+				"Shows the scores of other analyzers beside its own.",
+				"Imports many formats and exports layouts for Windows, macOS and Linux."
+			],
+			"weaknesses": [
+				"The weights of its score were chosen by the author of the Ergopti layout, which it also ranks.",
+				"It does not say where a figure stands among all layouts, as the Layouts Wiki does.",
+				"Its many panels and settings take time to learn."
+			],
+			"best_for": "Measuring a complete layout, in French or English, then installing it.",
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes"
+				},
+				{
+					"key": "own-text",
+					"support": "yes"
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes"
+				},
+				{
+					"key": "modifier-cost",
+					"support": "yes"
+				},
+				{
+					"key": "french-text",
+					"support": "yes"
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes"
+				},
+				{
+					"key": "single-score",
+					"support": "yes"
+				},
+				{
+					"key": "share-link",
+					"support": "yes"
+				}
+			]
+		},
+		{
+			"module": "optimizer",
+			"description": "Our own optimizer, on this site and inside Ergoptia.",
+			"strengths": [
+				"Keeps chosen keys in place, and can limit how far the result is from a known layout.",
+				"Five search methods, and a seed that gives the same result again.",
+				"Uses the same measures as our analyzer, dead keys included."
+			],
+			"weaknesses": [
+				"Tries far fewer arrangements a second than the fastest tools, such as Oxeylyzer.",
+				"It looks for what our own score rewards, with weights we chose."
+			],
+			"best_for": "Improving an existing layout with a few changes.",
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes"
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes"
+				},
+				{
+					"key": "layers",
+					"support": "yes"
+				},
+				{
+					"key": "french-text",
+					"support": "yes"
+				},
+				{
+					"key": "pinned-keys",
+					"support": "yes"
+				},
+				{
+					"key": "desktop-app",
+					"support": "yes"
+				}
+			]
+		}
+	],
 	"comparison_translations": {
 		"fr": {
 			"$10.99 on the US App Store": "10,99 $ sur l’App Store américain",
@@ -46370,33 +48571,58 @@
 			"100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish.": "Plus de 100 détails qui simplifient la vie, une ligne chacun (éditeur, palette, frappe, variables, packs, import, synchronisation, système). La liste est à relire avant de travailler sur les hotstrings, la palette, l’import ou les finitions de l’application.",
 			"2017 draft for public enquiry": "Projet de 2017 soumis à enquête publique",
 			"21-day free trial; $4.99/year or $29.99 lifetime": "essai gratuit de 21 jours ; 4,99 $ par an ou 29,99 $ à vie",
+			"A Discord bot that gives the figures of thousands of layouts shared by their authors.": "Un robot Discord qui donne les chiffres de milliers de dispositions partagées par leurs auteurs.",
 			"A French layout designed to answer criticisms of Bépo.": "Une disposition française conçue pour répondre aux critiques faites au bépo.",
+			"A choice of 38 languages and variants, French included.": "Un choix de 38 langues et variantes, dont le français.",
+			"A clear editor for the finger of each key, and a link that shares the result.": "Un éditeur clair pour choisir le doigt de chaque touche, et un lien qui partage le résultat.",
+			"A clear example of a search that imitates evolution.": "Un exemple clair de recherche qui imite l’évolution.",
+			"A command-line analyzer and generator that introduced finger speed as a measure.": "Un analyseur et générateur en ligne de commande, qui a introduit la vitesse des doigts comme mesure.",
+			"A command-line analyzer with 29 measures, after the community’s definitions.": "Un analyseur en ligne de commande avec 29 mesures, d’après les définitions de la communauté.",
+			"A command-line program whose last version dates from 2015.": "Un programme en ligne de commande dont la dernière version date de 2015.",
+			"A command-line tool that tries every arrangement of the keys chosen.": "Un outil en ligne de commande qui essaie toutes les places possibles des touches choisies.",
+			"A command-line tool, without a change since June 2023.": "Un outil en ligne de commande, sans modification depuis juin 2023.",
 			"A commercial snippet manager aimed at teams.": "Un gestionnaire d’extraits commercial qui vise les équipes.",
 			"A commercial text expander for Mac, Windows and iOS.": "Un logiciel d’abréviations commercial pour Mac, Windows et iOS.",
+			"A complete manual, and a page that explains the model.": "Un manuel complet, et une page qui explique le modèle.",
 			"A complete scripting language: anything scriptable on Windows can be built with it.": "Un langage de script complet : tout ce qui peut s’automatiser sur Windows peut se faire avec lui.",
 			"A cross-platform layout generator from one text source.": "Un générateur de dispositions pour tous les systèmes, à partir d’un seul fichier texte.",
 			"A deep macOS automation tool.": "Un outil d’automatisation très complet pour macOS.",
+			"A desktop app whose measures are data files that anyone can add to.": "Une application de bureau dont les mesures sont des fichiers que chacun peut compléter.",
 			"A feature-rich commercial text expander.": "Un logiciel d’abréviations commercial aux nombreuses fonctions.",
+			"A first look at well-known layouts on a text of one’s own.": "Un premier aperçu de dispositions connues, sur un texte personnel.",
 			"A free desktop tutor for any layout.": "Un logiciel d’entraînement gratuit pour ordinateur, avec toutes les dispositions.",
 			"A free trainer for browser and desktop.": "Un outil d’entraînement gratuit, dans le navigateur et sur ordinateur.",
 			"A free, simple text expander for Windows.": "Un logiciel d’abréviations gratuit et simple pour Windows.",
 			"A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.": "Un système de règles général et très éprouvé pour tout remappage sur macOS, avec une interface pour les cas simples et beaucoup de règles à importer.",
+			"A key cannot be moved: it ranks layouts that already exist.": "On ne peut pas déplacer une touche : il classe des dispositions déjà connues.",
 			"A large classroom-oriented platform.": "Une grande plateforme pensée pour la classe.",
+			"A larger version of the same analyzer, with twelve layouts and about 85 texts.": "Une version plus large du même analyseur, avec douze dispositions et environ 85 textes.",
 			"A launcher whose snippets come free with it.": "Un lanceur d’applications dont les extraits sont gratuits.",
+			"A layout has to be described with all its layers, which takes longer.": "Une disposition se décrit avec toutes ses couches, ce qui prend plus de temps.",
 			"A long-running community, standardised by AFNOR (1.1) and built into Linux and Windows 11.": "Une communauté de longue date, une norme AFNOR (1.1), et une présence d’origine dans Linux et Windows 11.",
 			"A low one-time price.": "Un petit prix payé une seule fois.",
 			"A mature remapper in the same family as Kanata.": "Un outil de remappage mûr, de la même famille que Kanata.",
 			"A minimal evdev pipeline for Linux plugins.": "Une chaîne d’outils evdev minimale, faite de modules pour Linux.",
 			"A modern French layout built for shortcuts and compact keyboards.": "Une disposition française moderne, pensée pour les raccourcis et les claviers compacts.",
+			"A one-page board: move a key and every figure changes at once.": "Un tableau de bord sur une page : une touche déplacée, et tous les chiffres changent aussitôt.",
 			"A one-time price with no subscription.": "Un prix payé une fois, sans abonnement.",
 			"A polished test with many modes and themes, a large community and leaderboards.": "Un test soigné, avec beaucoup de modes et de thèmes, une grande communauté et des classements.",
+			"A ranking of layouts, by family, with a drill to try one.": "Un classement de dispositions, par famille, avec un exercice pour en essayer une.",
 			"A shared package hub and plain YAML files that are easy to version and share.": "Une bibliothèque de paquets partagée et de simples fichiers YAML, faciles à versionner et à partager.",
 			"A short INI-like file is enough for layers, overloads and chords.": "Un court fichier de type INI suffit pour les couches, le tap-hold et les combinaisons.",
+			"A simple effort model: how hard each key is, and which pairs are awkward.": "Un modèle d’effort simple : la difficulté de chaque touche, et les paires inconfortables.",
 			"A simple guided course for beginners.": "Un cours guidé simple pour les débutants.",
+			"A small command-line optimizer that also penalizes twists between fingers.": "Un petit optimiseur en ligne de commande qui pénalise aussi les torsions entre les doigts.",
+			"A small web page that measures thirty letter keys in many languages.": "Une petite page web qui mesure trente touches de lettres dans de nombreuses langues.",
 			"A structured, gamified curriculum.": "Un parcours structuré, présenté comme un jeu.",
+			"A typing exercise shows what another layout feels like, without installing it.": "Un exercice de frappe fait découvrir une autre disposition, sans rien installer.",
 			"A very large character repertoire for scientific and literary text.": "Un très grand choix de caractères pour les textes scientifiques et littéraires.",
 			"A very large community and decades of examples.": "Une très grande communauté et des décennies d’exemples.",
+			"A very large library: more than four thousand layouts.": "Une très grande bibliothèque : plus de quatre mille dispositions.",
 			"A very low-cost text expander.": "Un logiciel d’abréviations à très petit prix.",
+			"A web analyzer with a heat map whose keys can be swapped.": "Un analyseur web avec une carte de chaleur dont les touches s’échangent.",
+			"A wide choice of texts, with their size shown.": "Un grand choix de textes, avec leur taille affichée.",
+			"A workbench to browse hundreds of layouts and compare two of them.": "Un atelier pour parcourir des centaines de dispositions et en comparer deux.",
 			"AFNOR press kit": "Dossier de presse de l’AFNOR",
 			"AZERTY AFNOR (NF Z71-300) NF Z71-300": "AZERTY AFNOR (NF Z71-300) NF Z71-300",
 			"AZERTY AFNOR does not move letters, while Ergopti reorganises all letters to cut same-finger bigrams.": "L’AZERTY AFNOR ne déplace pas les lettres, alors qu’Ergopti les réorganise toutes pour réduire les bigrammes de même doigt.",
@@ -46407,7 +48633,12 @@
 			"An AutoHotkey correction is a pair written by hand; ours also corrects mistakes nobody listed.": "Une correction AutoHotkey est une règle écrite à la main ; la nôtre corrige aussi des fautes que personne n’a listées.",
 			"An English layout that penalises lateral stretches.": "Une disposition pour l’anglais qui pénalise les extensions latérales.",
 			"An all-in-one input customiser for macOS.": "Un outil tout-en-un pour personnaliser clavier, souris et pavé tactile sur macOS.",
+			"An analyzer and generator with a desktop app, many languages and very fast scoring.": "Un analyseur et générateur avec une application de bureau, de nombreuses langues et un calcul très rapide.",
 			"An application-aware remapper for Linux.": "Un outil de remappage pour Linux qui tient compte de l’application.",
+			"An early optimizer, built on an effort model of three-letter sequences.": "Un optimiseur ancien, fondé sur un modèle d’effort des suites de trois lettres.",
+			"An optimizer in the browser, beside a playground with the same measures.": "Un optimiseur dans le navigateur, à côté d’un analyseur aux mêmes mesures.",
+			"An optimizer that runs in the browser and handles layers, modifiers and thumbs.": "Un optimiseur qui fonctionne dans le navigateur et gère les couches, les touches de modification et les pouces.",
+			"An optimizer that uses the graphics card to try many layouts at once.": "Un optimiseur qui utilise la carte graphique pour essayer beaucoup de dispositions à la fois.",
 			"Analysis article": "Article d’analyse",
 			"Anchored changelog; 1.0 (build 2000) ended the private beta.": "Un journal des versions avec une ancre par version ; la 1.0 (build 2000) a mis fin à la bêta privée.",
 			"Anything macOS exposes can be scripted, for people who want to build their own tools.": "Tout ce que macOS rend accessible peut être automatisé, pour qui veut fabriquer ses propres outils.",
@@ -46445,30 +48676,39 @@
 			"Canary is English only, while Ergopti targets French and English.": "Canary ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Canary v1.0 (git tag)": "Canary v1.0 (tag git)",
 			"Canary was made by a community collaboration, while Ergopti has a single designer.": "Canary est le fruit d’un travail collectif, alors qu’Ergopti a un seul concepteur.",
+			"Capitals, digits and the Shift key are not counted.": "Les majuscules, les chiffres et la touche Maj ne sont pas comptés.",
 			"Carnac 2.3.13": "Carnac 2.3.13",
 			"Carpalx 0.12": "Carpalx 0.12",
 			"Case matching modes (search extract)": "Modes de correspondance de la casse (extrait de recherche)",
 			"Case options": "Options de casse",
 			"Changelog": "Journal des versions",
+			"Choosing an existing layout, then trying it.": "Choisir une disposition existante, puis l’essayer.",
 			"Circut 1.0 (build 2000)": "Circut 1.0 (build 2000)",
 			"Circut has no streaks or gamification, no AI, no account and no cloud of its own; Ergoptia ships local AI and typing metrics, so compare honestly on those axes.": "Circut n’a ni séries ni récompenses, ni IA, ni compte, ni nuage à lui. Ergoptia a une IA locale et des statistiques de frappe : la comparaison doit rester honnête sur ces points.",
 			"Circut is macOS-only; Ergoptia covers Windows, macOS and Linux.": "Circut n’existe que sur macOS ; Ergoptia fonctionne sur Windows, macOS et Linux.",
+			"Click a pair of letters to see its keys; compare two layouts line by line.": "Un clic sur une paire de lettres montre ses touches ; deux dispositions se comparent ligne à ligne.",
 			"Colemak Mod-DH is English only, while Ergopti targets French and English.": "Colemak Mod-DH ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Colemak is English only, while Ergopti targets French, English and code.": "Colemak ne vise que l’anglais, alors qu’Ergopti vise le français, l’anglais et le code.",
 			"Colemak with less centre-column use.": "Un Colemak qui utilise moins les colonnes centrales.",
 			"Commit history": "Historique des commits",
 			"Community tap-hold library used by the remapper entry": "Bibliothèque de tap-hold de la communauté, utilisée par la fiche de l’outil de remappage",
 			"Community workaround for keys typed during expansion": "Solution de la communauté pour les touches tapées pendant le développement",
+			"Comparing complete keymaps of a small split keyboard.": "Comparer des configurations complètes d’un petit clavier séparé.",
+			"Comparing layouts of the Colemak-DH family.": "Comparer des dispositions de la famille Colemak-DH.",
 			"Comparison applet": "Outil de comparaison",
 			"Comparison tables with Dvorak": "Tableaux de comparaison avec Dvorak",
 			"Composable, tiny and independent of the display server.": "Modulaire, minuscule et indépendant du serveur d’affichage.",
 			"Configuration options": "Options de configuration",
 			"Counts the no-break space U+00A0 as a word separator, so a word trigger fires after it.": "Compte l’espace insécable U+00A0 comme un séparateur de mots : une abréviation limitée aux mots entiers se déclenche après elle.",
+			"Counts what Shift and the other layers cost, on several shapes of keyboard.": "Compte ce que coûtent Maj et les autres couches, sur plusieurs formes de clavier.",
 			"Course and layout editors, and a Bépo course included.": "Des éditeurs de cours et de dispositions, et un cours de bépo inclus.",
+			"Covers layers, combos and magic keys.": "Prend en compte les couches, les combinaisons et les touches magiques.",
 			"Craft and polish: 100+ small details documented in one place, each one line.": "Le soin du détail : plus de 100 petits détails réunis sur une page, une ligne chacun.",
 			"CurlAngle standard for row-stagger": "Norme CurlAngle pour les rangées décalées",
 			"Cursor macro, fill-ins and script snippets": "Position du curseur, champs à remplir et extraits avec script",
 			"D/H centre-column criticism": "Critique des colonnes centrales de D et H",
+			"Dead keys inside dead keys, on any text file.": "Les touches mortes imbriquées, sur n’importe quel fichier texte.",
+			"Defining a new measure.": "Définir une nouvelle mesure.",
 			"Design claims and conceded limits": "Objectifs annoncés et limites reconnues",
 			"Design philosophy and comments": "Philosophie de conception et commentaires",
 			"Design rationale and criticisms: packages/layout/layouts/docs/research/arensito.md": "Choix de conception et critiques : packages/layout/layouts/docs/research/arensito.md",
@@ -46486,6 +48726,8 @@
 			"Design rationale and criticisms: packages/layout/layouts/docs/research/maltron.md": "Choix de conception et critiques : packages/layout/layouts/docs/research/maltron.md",
 			"Design rationale and criticisms: packages/layout/layouts/docs/research/optimot.md Design rationale and criticisms: packages/layout/layouts/docs/research/optimot.md": "Choix de conception et critiques : packages/layout/layouts/docs/research/optimot.md Choix de conception et critiques : packages/layout/layouts/docs/research/optimot.md",
 			"Design rationale and criticisms: packages/layout/layouts/docs/research/workman.md Design rationale and criticisms: packages/layout/layouts/docs/research/workman.md": "Choix de conception et critiques : packages/layout/layouts/docs/research/workman.md Choix de conception et critiques : packages/layout/layouts/docs/research/workman.md",
+			"Designing the letters of a layout and seeing each effect.": "Concevoir les lettres d’une disposition en voyant l’effet de chaque choix.",
+			"Designing the letters of a layout, then generating variants.": "Concevoir les lettres d’une disposition, puis en générer des variantes.",
 			"Development history": "Histoire de la conception",
 			"Didactic onboarding and migration from nine other tools.": "Une prise en main qui explique, et la reprise des extraits de neuf autres outils.",
 			"Distinguishes best and current confidence and focuses the weakest key.": "Distingue la meilleure maîtrise et la maîtrise actuelle, et insiste sur la touche la plus faible.",
@@ -46494,6 +48736,8 @@
 			"Dvorak buys high alternation at the cost of few rolls, while Ergopti maximises rolls without sacrificing alternation.": "Dvorak obtient beaucoup d’alternance au prix de peu de roulements, alors qu’Ergopti maximise les roulements sans sacrifier l’alternance.",
 			"Dvorak is English only, while Ergopti targets French and English.": "Dvorak ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Dynamic placeholders and per-app exclusions with no setup.": "Des variables et des exclusions par application, sans aucun réglage.",
+			"Each measure has a threshold under which it costs nothing, so no single one takes over.": "Chaque mesure a un seuil sous lequel elle ne coûte rien : aucune ne prend le dessus.",
+			"Each score is relative to QWERTY and to the preset chosen.": "Chaque note est relative à QWERTY et au préréglage choisi.",
 			"Editor details": "Détails de l’éditeur",
 			"Effort grid that justifies the mod": "Grille d’effort qui justifie la variante",
 			"Electron app without support": "Une application Electron qui ne les accepte pas",
@@ -46501,6 +48745,8 @@
 			"Emits the tap before the interrupting key instead of buffering, so event order differs from buffering engines.": "Il envoie l’appui bref avant la touche qui l’interrompt, sans rien retenir : l’ordre des événements diffère des moteurs qui les retiennent.",
 			"Encryptor turns one file into one encrypted file, with no disk to create or mount.": "Encryptor transforme un fichier en un fichier chiffré, sans disque à créer ni à monter.",
 			"End characters, options, case conformity and reset rules": "Caractères de fin, options, respect de la casse et règles de remise à zéro",
+			"English text and letters only; its license forbids commercial use.": "Texte anglais et lettres uniquement ; sa licence interdit l’usage commercial.",
+			"English text only, and no layers.": "Texte anglais uniquement, et pas de couches.",
 			"Engram 2021": "Engram 2021",
 			"Engram has no French version, while Ergopti is French first.": "Engram n’a pas de version française, alors qu’Ergopti est d’abord français.",
 			"Engram is designed first for ortholinear boards, while Ergopti targets full ISO keyboards.": "Engram vise d’abord les claviers orthogonaux, alors qu’Ergopti vise les claviers ISO complets.",
@@ -46567,6 +48813,7 @@
 			"Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.": "Espanso se règle dans des fichiers YAML ; Ergopti fournit son catalogue et un menu, sans fichier à modifier.",
 			"Exact behaviour at exactly the term boundary is not documented.": "Son comportement exactement à la limite du délai n’est pas documenté.",
 			"Excludes password managers by default.": "Exclut par défaut les gestionnaires de mots de passe.",
+			"Exhaustive: nothing is missed among the keys chosen.": "Exhaustif : rien n’est oublié parmi les touches choisies.",
 			"Expands rich content (images, formulas, dates) and runs on iOS.": "Insère du contenu riche (images, formules, dates) et fonctionne sur iOS.",
 			"Expansion modes, delimiters, case and app scope": "Modes de développement, délimiteurs, casse et applications concernées",
 			"Expansion modes, timing, exclusions and import": "Modes de développement, délais, exclusions et import",
@@ -46574,9 +48821,15 @@
 			"Expansion, boundary, clipboard and Secure Input behaviour": "Développement, début des mots, presse-papiers et saisie sécurisée",
 			"FAQ": "Questions fréquentes",
 			"Fast one-minute tests and social competitions with rankings.": "Des tests rapides d’une minute et des compétitions entre joueurs, avec classements.",
+			"Fast, with weights that can be changed and a picture of the heat map.": "Rapide, avec des poids modifiables et une image de la carte de chaleur.",
+			"Finding out whether a figure is good or bad.": "Savoir si un chiffre est bon ou mauvais.",
+			"Finding the sequences that are slow for one person.": "Trouver les suites lentes pour une personne précise.",
 			"Firmware for wireless custom keyboards.": "Un micrologiciel pour les claviers sans fil sur mesure.",
 			"Firmware is listed as the official form; the OS bundles are not detailed per system in the research.": "Le micrologiciel est indiqué comme forme officielle ; nos recherches ne détaillent pas les paquets système par système.",
+			"Five search methods, and a seed that gives the same result again.": "Cinq méthodes de recherche, et une graine qui redonne le même résultat.",
 			"Focused n-gram drills.": "Des exercices ciblés sur des suites de lettres.",
+			"Follows a layout as it is really typed: Shift, AltGr and chained dead keys included.": "Suit une disposition telle qu’on la tape vraiment : Maj, AltGr et touches mortes enchaînées compris.",
+			"Follows dead keys exactly, even when one leads to another.": "Suit exactement les touches mortes, même quand l’une mène à une autre.",
 			"Forms, scripts and per-app configurations for advanced snippets.": "Des formulaires, des scripts et des réglages par application pour les extraits avancés.",
 			"Free": "Gratuit",
 			"Free $0/month; Pro $12/member/month billed annually ($30 monthly); Enterprise via sales": "Gratuit 0 $ par mois ; Pro 12 $ par membre et par mois, facturé à l’année (30 $ au mois) ; Enterprise sur demande",
@@ -46590,6 +48843,7 @@
 			"French lesson series.": "Des leçons en français.",
 			"Gallium is English only, while Ergopti targets French and English.": "Gallium ne vise que l’anglais, alors qu’Ergopti vise le français et l’anglais.",
 			"Gallium puts more work on pinky and ring fingers than Colemak, per its README.": "Gallium fait plus travailler les auriculaires et les annulaires que Colemak, d’après son README.",
+			"Generating letters in the browser, then adjusting them by hand.": "Générer des lettres dans le navigateur, puis les ajuster à la main.",
 			"Generator that produced it": "Générateur qui l’a produite",
 			"Global options such as prior idle and concurrency combine with per-action ones.": "Les options générales, comme la pause préalable et la simultanéité, se combinent avec celles de chaque action.",
 			"Grammarly sends text to its cloud; Ergoptia's AI runs locally by default.": "Grammarly envoie le texte dans son nuage ; l’IA d’Ergoptia tourne par défaut sur l’ordinateur.",
@@ -46613,6 +48867,7 @@
 			"Has an opposite-hand rule through positional hold-tap.": "A une règle de la main opposée, selon la position des touches.",
 			"Has an opposite-shift drill.": "A un exercice sur l’usage du Maj de l’autre main.",
 			"Has opposite-hand and prior-idle rules.": "A les règles de la main opposée et de la pause préalable.",
+			"Has texts of code as well as prose, French included.": "Propose des textes de code en plus de la prose, dont du français.",
 			"Historical Firefox lack of support": "Absence de prise en charge, autrefois, dans Firefox",
 			"History": "Histoire",
 			"Hotstring case-conformance and word-boundary vectors": "Cas de test pour la casse et le début des mots des hotstrings",
@@ -46621,8 +48876,10 @@
 			"Hotstrings": "Hotstrings",
 			"Hundreds of guided lessons and strong classroom tooling.": "Des centaines de leçons guidées et de bons outils pour la classe.",
 			"Importers from other text expanders": "Reprise des extraits d’autres logiciels d’abréviations",
+			"Imports many formats and exports layouts for Windows, macOS and Linux.": "Importe de nombreux formats et exporte les dispositions pour Windows, macOS et Linux.",
 			"Imports snippets from aText and TextExpander.": "Importe les extraits d’aText et de TextExpander.",
 			"Imports snippets from several other expanders.": "Importe les extraits de plusieurs autres logiciels d’abréviations.",
+			"Improving an existing layout with a few changes.": "Améliorer une disposition existante en quelques changements.",
 			"Independent criticism of pinky and index load": "Critique indépendante de la charge de l’auriculaire et de l’index",
 			"Independent right-pinky measurement": "Mesure indépendante de l’auriculaire droit",
 			"Inexpensive and simple on both Windows and macOS.": "Peu cher et simple, sur Windows comme sur macOS.",
@@ -46630,12 +48887,16 @@
 			"Interception Tools 0.6.8": "Interception Tools 0.6.8",
 			"It also handles keys (tap-holds, layers) and gestures, which Espanso does not.": "Elle gère aussi les touches (tap-holds, couches) et les gestes, ce qu’Espanso ne fait pas.",
 			"It bundles text features (hotstrings, predictions) that KMonad leaves to other tools.": "Elle contient des fonctions de texte (abréviations, prédictions) que KMonad laisse à d’autres outils.",
+			"It covers thirty letter keys and English text, without layers, thumbs or scissors.": "Il couvre trente touches de lettres et du texte anglais, sans couches, ni pouces, ni ciseaux.",
 			"It documents each rejected alternative in the README, which makes the design traceable.": "Son README explique chaque variante écartée : on peut suivre toute la conception.",
 			"It documents its known weak bigrams with suggested alternate fingerings.": "Documente ses bigrammes faibles et propose pour eux d’autres doigtés.",
+			"It does not measure scissors, redirects or stretches, and has no dead keys.": "Il ne mesure ni les ciseaux, ni les redirections, ni les extensions latérales, et ignore les touches mortes.",
+			"It does not say where a figure stands among all layouts, as the Layouts Wiki does.": "Il ne situe pas un chiffre parmi toutes les dispositions, contrairement à Layouts Wiki.",
 			"It encrypts whole disks, in real time.": "Il chiffre des disques entiers, en temps réel.",
 			"It fits compact boards of 33 keys thanks to its one-key-from-home rule.": "Elle tient sur les claviers compacts de 33 touches, car aucune touche n’est à plus d’une touche du repos.",
 			"It has no opposite-hand rule.": "Il n’a pas de règle de la main opposée.",
 			"It has the lowest finger travel of 36 layouts in The Typing Cat comparison, 69.2 m.": "A le plus petit trajet des doigts des 36 dispositions comparées par The Typing Cat : 69,2 m.",
+			"It has to be compiled, and its main page is in German.": "Il faut le compiler, et sa page principale est en allemand.",
 			"It is Ergoptia's own Windows engine, so its hotstring semantics shape the Windows driver.": "C’est le moteur d’Ergoptia sur Windows : ses règles pour les hotstrings façonnent donc le pilote Windows.",
 			"It is Ergoptia's own Windows engine; a low-level hook that exceeds the system timeout is removed silently, so tap-hold timers must not block the callback.": "C’est le moteur d’Ergoptia sur Windows ; Windows retire sans prévenir une interception du clavier trop lente à répondre, donc les délais du tap-hold ne doivent pas la bloquer.",
 			"It is a cloud-account product aimed at teams.": "C’est un service en ligne avec compte, qui vise les équipes.",
@@ -46648,6 +48909,9 @@
 			"It is test-centric rather than lesson-centric.": "Il est centré sur le test, pas sur les leçons.",
 			"It is the third most popular English touch-typing layout, with a large community.": "C’est la troisième disposition la plus utilisée pour taper l’anglais sans regarder le clavier, avec une grande communauté.",
 			"It keeps every AZERTY letter in place, so learning it costs almost nothing for AZERTY typists.": "Il garde toutes les lettres de l’AZERTY en place : l’apprendre ne coûte presque rien à qui tape en AZERTY.",
+			"It keeps the limits of the original: no scissors, redirects or dead keys.": "Il garde les limites de l’original : ni ciseaux, ni redirections, ni touches mortes.",
+			"It knows the finger of a key but not its row: it does not see scissors or stretches.": "Il connaît le doigt d’une touche mais pas sa rangée : il ne voit ni les ciseaux ni les extensions latérales.",
+			"It looks for what our own score rewards, with weights we chose.": "Il cherche ce que récompense notre propre note, avec des poids que nous avons choisis.",
 			"It moves only 17 keys from QWERTY, so migration is far cheaper than for Ergopti.": "Elle ne déplace que 17 touches par rapport au QWERTY : en changer coûte bien moins que passer à Ergopti.",
 			"It never types the output, unlike Ergoptia which types keystrokes.": "Il ne tape jamais le texte obtenu, alors qu’Ergoptia envoie de vraies frappes.",
 			"It offers official column-stagger and row-stagger variants, a pattern that serves both laptops and split keyboards.": "A des variantes officielles pour les claviers à colonnes décalées et à rangées décalées : utile pour les portables comme pour les claviers en deux parties.",
@@ -46659,10 +48923,13 @@
 			"It publishes a table of the apps it was tested with, and what each one supports.": "Il publie la liste des applications avec lesquelles il a été essayé, et ce que chacune permet.",
 			"It publishes several analysers' outputs side by side, a model for reproducible reference data.": "Publie côte à côte les résultats de plusieurs analyseurs : un modèle de données de référence que chacun peut refaire.",
 			"It reaches about 2,500 characters through dead keys, a far larger repertoire than Ergopti's.": "Ses touches mortes donnent environ 2 500 caractères, bien plus qu’Ergopti.",
+			"It reads the base layer only: no layers, dead keys, Shift or AltGr.": "Il ne lit que la couche de base : ni couches, ni touches mortes, ni Maj, ni AltGr.",
+			"It reads the whole text again for each layout, which takes a few seconds.": "Il relit tout le texte pour chaque disposition, ce qui prend quelques secondes.",
 			"It reduces pinky load from modifiers with home-row modifiers on a 34-key split board.": "Soulage les auriculaires des modificateurs, placés sur la rangée de repos d’un clavier en deux parties de 34 touches.",
 			"It regenerates layouts for another language from the same preference data.": "Peut recréer une disposition pour une autre langue à partir des mêmes préférences mesurées.",
 			"It runs on Linux, which TextExpander does not.": "Elle fonctionne sur Linux, contrairement à TextExpander.",
 			"It runs on macOS only; App Cloner runs on the three systems.": "Il fonctionne sur macOS seulement ; App Cloner fonctionne sur les trois systèmes.",
+			"It says nothing before one’s own typing times are recorded.": "Il ne donne rien tant que les temps de frappe de la personne ne sont pas enregistrés.",
 			"It separates physical geometry (staggered, Angle-modded or matrix) from the letter assignment in its published variants.": "Ses variantes publiées séparent la forme du clavier (rangées décalées, Angle Mod ou grille) de la place des lettres.",
 			"It ships French layouts including Bépo, Ergo-L, Optimot and Ergopti.": "Il contient des dispositions françaises, dont le bépo, Ergo-L, Optimot et Ergopti.",
 			"It ships in xkeyboard-config and several firmware formats, so it is easy to install.": "Elle est dans xkeyboard-config et dans plusieurs formats de micrologiciel : elle s’installe donc facilement.",
@@ -46673,43 +48940,71 @@
 			"It uses books as the hook and publishes a State of Typing report.": "Il attire par les livres et publie un rapport sur l’état de la frappe.",
 			"It uses firmware combos and Adaptive Keys to remove the SFBs left after the letter layout is fixed.": "Utilise des combinaisons de touches du micrologiciel et des touches adaptatives (Adaptive Keys) pour retirer les bigrammes de même doigt qui restent une fois les lettres placées.",
 			"It was designed together with its own contoured keyboard, so layout and hardware match.": "Conçue en même temps que son propre clavier creusé : la disposition et le matériel vont ensemble.",
+			"It works only inside Discord.": "Il ne fonctionne que dans Discord.",
 			"Its 1977 paper is a rare primary source with explicit requirements and full comparison tables.": "Son article de 1977 est une source d’époque rare, avec des exigences explicites et des tableaux de comparaison complets.",
+			"Its author no longer develops it and points to Oxeylyzer.": "Son auteur ne le développe plus et renvoie vers Oxeylyzer.",
 			"Its behaviour is tested per OS in the repository's own suites.": "Son comportement est testé sur chaque système par les tests du dépôt.",
+			"Its code is visible but has no license.": "Son code est visible mais sans licence.",
 			"Its effort model was written by its own author, who acknowledges the bias.": "Son modèle d’effort a été écrit par son propre auteur, qui reconnaît ce biais.",
 			"Its hand-centred effort model with strong penalties on lateral index stretches is simple and reusable.": "Son modèle d’effort, centré sur la main et sévère avec les extensions latérales de l’index, est simple et réutilisable.",
+			"Its many panels and settings take time to learn.": "Ses nombreux panneaux et réglages demandent du temps.",
+			"Its many settings are hard to choose without knowing the model.": "Ses nombreux réglages sont difficiles à choisir sans connaître le modèle.",
+			"Its measures come from a file, so one more needs no change to the app.": "Ses mesures viennent d’un fichier : en ajouter une ne demande pas de modifier l’application.",
+			"Its model is described at length, with every parameter.": "Son modèle est décrit en détail, avec chaque paramètre.",
 			"Its open pipeline runs from measured human typing preferences to a layout, with a peer-reviewed method.": "Sa méthode ouverte va des préférences de frappe mesurées chez des personnes jusqu’à la disposition, avec une publication relue par des pairs.",
 			"Its opposite-hand variant taps on timeout by default, unlike the hold-on-timeout of most tools.": "Sa variante de la main opposée donne par défaut un appui bref une fois le délai passé, alors que la plupart des outils donnent un appui long.",
+			"Its score counts every key typed by the same hand as a cost, so comfortable rolls lower it.": "Sa note compte comme un coût chaque touche tapée par la même main : les roulements confortables la font baisser.",
+			"Its score is relative to its own set of layouts: adding one changes the others.": "Sa note est relative à son propre ensemble de dispositions : en ajouter une change les autres.",
+			"Its score uses the distance, the same-finger bigrams and the change of hand; stretches and scissors stay out.": "Sa note repose sur la distance, les bigrammes d’un même doigt et le changement de main ; les extensions latérales et les ciseaux n’y entrent pas.",
+			"Its settings are text files, hard to approach.": "Ses réglages sont des fichiers texte, difficiles d’accès.",
+			"Its source code is not public.": "Son code source n’est pas public.",
+			"Its texts are German and English.": "Ses textes sont en allemand et en anglais.",
+			"Its texts are fixed: French, English or both.": "Ses textes sont fixes : français, anglais ou les deux.",
+			"Its three sample texts are in English.": "Ses trois textes d’exemple sont en anglais.",
 			"Its tutorial uses a compact press and release notation that maps directly to tests.": "Son tutoriel note les appuis et les relâchements sous une forme courte, qui se traduit directement en tests.",
 			"Its virtual device merges internal and external keyboards, which can break disable-touchpad-while-typing.": "Son clavier virtuel réunit le clavier intégré et les claviers externes, ce qui peut gêner la désactivation du pavé tactile pendant la frappe.",
+			"Its weights were set by hand by its author.": "Ses poids ont été réglés à la main par son auteur.",
 			"Its written placement rules (paired characters adjacent, capitals on Shift) give a durable, documented design method.": "Ses règles de placement écrites (caractères appariés côte à côte, majuscules avec Maj) donnent une méthode de conception durable et documentée.",
+			"Judging a French layout with dead keys, figure by figure.": "Juger une disposition française à touches mortes, chiffre par chiffre.",
+			"KLAnext v0.06": "KLAnext v0.06",
 			"KMonad 0.4.5 (git tag)": "KMonad 0.4.5 (tag git)",
 			"Kalamine 0.40": "Kalamine 0.40",
 			"Kanata configuration": "Configuration pour Kanata",
 			"Kanata v1.13.0 (git tag)": "Kanata v1.13.0 (tag git)",
 			"Karabiner-Elements 17.0.0": "Karabiner-Elements 17.0.0",
+			"Keeps chosen keys in place, and can limit how far the result is from a known layout.": "Garde les touches choisies à leur place, et peut limiter l’écart avec une disposition connue.",
 			"Keeps the QWERTY letters, with drivers for all three systems.": "Garde les lettres du QWERTY, avec des pilotes pour les trois systèmes.",
 			"Key log reset rules": "Règles qui remettent à zéro le suivi des touches",
 			"KeyCastr v0.11.1": "KeyCastr v0.11.1",
 			"Keyboard Maestro 11.1.1": "Keyboard Maestro 11.1.1",
 			"Keyboard firmware: the logic runs on the keyboard itself.": "Un micrologiciel de clavier : la logique tourne dans le clavier lui-même.",
 			"Keyboard, trackpad, mouse and Touch Bar customisation in one polished app, without code.": "Clavier, pavé tactile, souris et Touch Bar réglés dans une seule application soignée, sans code.",
+			"Keys move with the mouse only, and there is no light theme.": "Les touches ne se déplacent qu’à la souris, et il n’y a pas de thème clair.",
 			"Keys typed between the automatic backspaces and the send can land inside the output; a community library takes over erasing and sending to avoid it.": "Une touche tapée entre l’effacement automatique et l’envoi du texte peut tomber au milieu du résultat ; une bibliothèque de la communauté se charge d’effacer et d’envoyer pour l’éviter.",
 			"Keyviz v2.1.2-beta": "Keyviz v2.1.2-bêta",
 			"LM Studio 0.4.32": "LM Studio 0.4.32",
 			"LanguageTool 6.6 (offline package)": "LanguageTool 6.6 (paquet hors ligne)",
 			"Launch article": "Article de lancement",
 			"Layouts Wiki entry": "Page du Layouts Wiki",
+			"Learning how such a search works.": "Apprendre comment fonctionne une telle recherche.",
 			"Length limit, boundary, confirmation and case options": "Limite de longueur, début des mots, confirmation et casse",
 			"Lets a tap then a hold repeat the tap key.": "Un appui bref suivi d’un appui long peut répéter la touche.",
+			"Letter tables for German and English are included, and others can be given.": "Des tables de lettres pour l’allemand et l’anglais sont fournies, et d’autres peuvent être ajoutées.",
 			"Letters and digits stay in place, so switching costs almost nothing; built into Windows 11 and Linux.": "Les lettres et les chiffres restent en place : en changer ne coûte presque rien ; présent d’origine dans Windows 11 et Linux.",
+			"Letters only, without a window; no license is stated.": "Lettres uniquement, sans fenêtre ; aucune licence n’est indiquée.",
 			"Licensed CC BY-NC-SA 4.0; the latest code archive dates from 2015.": "Sous licence CC BY-NC-SA 4.0 ; la dernière archive du code date de 2015.",
 			"Lightweight, offline, with scriptable lessons.": "Léger, hors ligne, avec des leçons programmables.",
 			"Linux install": "Installation sur Linux",
 			"Linux is listed because the author ships an xmodmap file; no other driver was found.": "Linux est indiqué car l’auteur fournit un fichier xmodmap ; nous n’avons pas trouvé d’autre pilote.",
 			"Linux support reads evdev and writes uinput, and Wayland is labelled experimental.": "Sur Linux, il lit evdev et écrit dans uinput ; la prise en charge de Wayland est annoncée comme expérimentale.",
+			"Lists the letter pairs behind each figure, and explains how to read them.": "Liste les paires de lettres derrière chaque chiffre, et explique comment les lire.",
 			"Little Big Details": "Little Big Details",
 			"Live races with friends and a long-running community.": "Des courses en direct entre amis et une communauté de longue date.",
 			"Long, engaging sessions on real literature.": "De longues séances prenantes, sur de la vraie littérature.",
+			"Looking at the detail of English letter pairs.": "Regarder le détail des paires de lettres en anglais.",
+			"Looking up a layout discussed in the layout community.": "Retrouver une disposition dont parle la communauté.",
+			"Looks at sequences of four letters.": "Regarde les suites de quatre lettres.",
+			"Looks at sequences of up to four letters, with weights in a file.": "Regarde des suites allant jusqu’à quatre lettres, avec les poids dans un fichier.",
 			"Low switching cost from QWERTY and built into all three systems.": "Peu à réapprendre depuis le QWERTY, et présente d’origine dans les trois systèmes.",
 			"MIT licence and a long track record.": "Une licence MIT et une longue histoire.",
 			"MSKLC 1.4": "MSKLC 1.4",
@@ -46720,21 +49015,36 @@
 			"Maltron history": "Histoire de Maltron",
 			"Maltron needs a thumb E key, while Ergopti works on standard ISO keyboards.": "Maltron demande une touche E sous le pouce, alors qu’Ergopti fonctionne sur les claviers ISO ordinaires.",
 			"Many layouts and languages built in, Ergopti among them.": "Beaucoup de dispositions et de langues intégrées, dont Ergopti.",
+			"Many texts to choose from, French included.": "De nombreux textes au choix, dont du français.",
 			"Match basics": "Bases des correspondances",
 			"Matching modes and clipboard variable": "Modes de correspondance et variable du presse-papiers",
 			"Mature adaptive lessons around the weakest keys, with detailed progress graphs.": "Des leçons adaptatives éprouvées autour des touches les plus faibles, avec des graphiques de progrès détaillés.",
 			"Mature tap-hold tuning (Permissive Hold, Chordal Hold) on the keyboard itself.": "Des réglages de tap-hold éprouvés (Permissive Hold, Chordal Hold), dans le clavier lui-même.",
 			"Mature tooling for organisations.": "Des outils éprouvés pour les entreprises.",
+			"Measures one’s own typing times, then rates layouts from them.": "Mesure les temps de frappe d’une personne, puis note les dispositions d’après eux.",
+			"Measures stretches, scissors and rolls separately, with a library of about two hundred layouts.": "Mesure séparément les extensions latérales, les ciseaux et les roulements, avec une bibliothèque d’environ deux cents dispositions.",
+			"Measures whole keymaps of small keyboards: layers, combos and adaptive keys.": "Mesure les configurations complètes de petits claviers : couches, combinaisons et touches adaptatives.",
+			"Measuring a Kalamine layout on one’s own files.": "Mesurer une disposition Kalamine sur ses propres fichiers.",
+			"Measuring a complete layout, in French or English, then installing it.": "Mesurer une disposition complète, en français ou en anglais, puis l’installer.",
+			"Measuring the same letters in several languages.": "Mesurer les mêmes lettres dans plusieurs langues.",
 			"Method and analyser critique": "Méthode et critique des analyseurs",
 			"Microsoft advises against using it in games because it affects frame rate.": "Microsoft déconseille de l’utiliser dans les jeux, car il fait baisser le nombre d’images par seconde.",
 			"Microsoft's official tool for real Windows layouts.": "L’outil officiel de Microsoft pour créer de vraies dispositions Windows.",
 			"Microsoft's own, simple remapping tool.": "L’outil de remappage de Microsoft, tout simple.",
 			"More Variations": "Autres variantes",
 			"Mozilla bug": "Bogue Mozilla",
+			"Needs a suitable graphics card and a command line.": "Demande une carte graphique compatible et la ligne de commande.",
 			"Neo 2 2": "Neo 2 2",
 			"Never expands in secure password fields on its platform.": "Ne développe jamais rien dans les champs de mot de passe sécurisés de son système.",
+			"No change to its code since May 2021.": "Aucune modification du code depuis mai 2021.",
+			"No chosen weights: the cost of a sequence is the time it really takes.": "Aucun poids choisi : le coût d’une suite est le temps qu’elle prend vraiment.",
+			"No dead keys and no layers beyond the main one.": "Pas de touches mortes ni d’autre couche que la principale.",
+			"No layers, dead keys or text of one’s own.": "Ni couches, ni touches mortes, ni texte personnel.",
+			"No overall score, and no web version.": "Pas de note globale, ni de version web.",
+			"No overall score, and the search grows very fast with the number of keys.": "Pas de note globale, et la recherche s’allonge très vite avec le nombre de touches.",
 			"No price stated; some server features have daily usage limits": "Aucun prix indiqué ; certaines fonctions qui passent par un serveur ont une limite par jour",
 			"No relearning for QWERTY typists, built into every system.": "Rien à réapprendre depuis le QWERTY, et présent d’origine dans tous les systèmes.",
+			"No text of one’s own.": "Pas de texte personnel.",
 			"No truncation in WhatsApp, Messages and Things (reported by users).": "Pas de texte coupé dans WhatsApp, Messages et Things (d’après des utilisateurs).",
 			"Non-US layouts must be declared in keyboard_layout on Linux.": "Sur Linux, une disposition autre que l’américaine doit être déclarée dans keyboard_layout.",
 			"Obsidian forum": "Forum d’Obsidian",
@@ -46751,11 +49061,15 @@
 			"On the same MonkeyRacer text Colemak scores 1.53% SFB in cmini and 1.20% in genkey because of the denominator; a regression test must pin the tool commit, the corpus hash, the fingering and the denominator.": "Sur le même texte de MonkeyRacer, Colemak obtient 1,53 % de SFB dans cmini et 1,20 % dans genkey, à cause du dénominateur. Un test de non-régression doit fixer le commit de l’outil, l’empreinte du corpus, le doigté et le dénominateur.",
 			"One YAML config and a public package hub (Espanso Hub) for sharing snippet sets.": "Une configuration YAML et une bibliothèque publique de paquets (Espanso Hub) pour partager ses extraits.",
 			"One cross-platform config format for layers and tap-hold.": "Un seul format de configuration sur tous les systèmes, pour les couches et le tap-hold.",
+			"One layer, without dead keys.": "Une seule couche, sans touches mortes.",
+			"One of the widest sets of measures, and an active project.": "L’un des ensembles de mesures les plus larges, et un projet actif.",
 			"One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.": "Un seul fichier texte décrit, sur les trois systèmes, ce que fait un micrologiciel : couches, tap-hold, combinaisons, macros, touches leader.",
+			"One readable ranking, and a picture of any keyboard.": "Un classement facile à lire, et une image de n’importe quel clavier.",
 			"One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.": "Un simple fichier texte donne des dispositions natives pour Windows, macOS, Linux et le web ; licence MIT.",
 			"Only a macOS bundle is recorded in the research.": "Nos recherches n’ont relevé qu’un paquet pour macOS.",
 			"Open source, with French alternative layouts built in, Ergopti among them.": "Libre, avec des dispositions françaises alternatives intégrées, dont Ergopti.",
 			"Optimisation method annex": "Annexe sur la méthode d’optimisation",
+			"Optimizing a layout with several layers, for German or English.": "Optimiser une disposition à plusieurs couches, pour l’allemand ou l’anglais.",
 			"Optimot 1.8": "Optimot 1.8",
 			"Optimot is under CC BY-NC-SA (version not recorded in the research), while Ergopti is under MIT.": "Optimot est sous licence CC BY-NC-SA (version non relevée pendant nos recherches), alors qu’Ergopti est sous licence MIT.",
 			"Optimot puts symbols first on the number row, while Ergopti gives digits in direct access.": "Optimot met d’abord les symboles sur la rangée des chiffres, alors qu’Ergopti donne les chiffres en accès direct.",
@@ -46764,11 +49078,15 @@
 			"Original post": "Billet d’origine",
 			"Other hooking applications can break it until it is toggled.": "D’autres applications qui interceptent le clavier peuvent le bloquer, jusqu’à ce qu’on le coupe et le relance.",
 			"Our layer looks every word up in a word list and corrects a letter or an accent.": "Notre correction vérifie chaque mot dans une liste de mots et corrige une lettre ou un accent.",
+			"Our own analyzer, on this site and inside Ergoptia.": "Notre propre analyseur, sur ce site et dans Ergoptia.",
+			"Our own optimizer, on this site and inside Ergoptia.": "Notre propre optimiseur, sur ce site et dans Ergoptia.",
 			"Output methods and licensing (search extract)": "Méthodes d’écriture et licences (extrait de recherche)",
 			"Oxeylyzer v0.2.0 (git tag)": "Oxeylyzer v0.2.0 (tag git)",
 			"PCWorld review": "Test de PCWorld",
 			"Palette behaviour": "Comportement de la palette",
 			"Part of a suite many Windows users already install.": "Fait partie d’un ensemble d’outils que beaucoup d’utilisateurs de Windows ont déjà.",
+			"Patorjk’s analyzer with an effort model in place of the plain distance.": "L’analyseur de Patorjk avec un modèle d’effort à la place de la simple distance.",
+			"Patorjk’s analyzer with every weight open to change.": "L’analyseur de Patorjk avec tous les poids modifiables.",
 			"Per-application remapping that works on Wayland.": "Un remappage par application qui fonctionne sous Wayland.",
 			"Per-set defaults (search extract)": "Réglages par défaut de chaque groupe (extrait de recherche)",
 			"Perl requirements and layout files": "Modules Perl requis et fichiers de disposition",
@@ -46779,6 +49097,7 @@
 			"Powerpack": "Powerpack",
 			"Practice by typing whole novels.": "S’entraîner en recopiant des romans entiers.",
 			"Presentation": "Présentation",
+			"Presets with plain names: balanced, comfort, light on the little finger.": "Des préréglages aux noms clairs : équilibré, confort, auriculaire ménagé.",
 			"Preventing expansion": "Empêcher le développement",
 			"Price figures": "Prix",
 			"Price of the paid tier that includes auto-expansion": "Prix de l’offre payante qui contient le développement automatique",
@@ -46801,8 +49120,14 @@
 			"QWERTY with accents through dead keys.": "Un QWERTY avec des accents par touches mortes.",
 			"QWERTY-Lafayette 0.9": "QWERTY-Lafayette 0.9",
 			"Quick word tests in many languages.": "Des tests rapides sur des mots, dans beaucoup de langues.",
+			"Ranking a dozen layouts on long texts or code.": "Classer une douzaine de dispositions sur de longs textes ou du code.",
+			"Ranking many layouts from a terminal.": "Classer beaucoup de dispositions depuis un terminal.",
+			"Rates how hard it is to leave QWERTY, beside the comfort.": "Estime la difficulté de quitter QWERTY, en plus du confort.",
 			"Raycast for Windows v2.18.1.0; Mac version not shown": "Raycast pour Windows v2.18.1.0 ; version Mac non affichée",
+			"Reading how a typing effort model is built.": "Lire comment se construit un modèle d’effort.",
+			"Reads Kalamine layouts only.": "Ne lit que les dispositions Kalamine.",
 			"Recommended family": "Famille recommandée",
+			"Refuses a single score on purpose, to avoid a misleading ranking.": "Refuse volontairement la note unique, pour éviter un classement trompeur.",
 			"Regex abbreviations": "Abréviations en expressions régulières",
 			"Regex buffer limit and named groups": "Limite de la mémoire des expressions régulières et groupes nommés",
 			"Regex triggers": "Déclencheurs en expressions régulières",
@@ -46811,7 +49136,12 @@
 			"Reloads its configuration live from a watched JSON file.": "Recharge à chaud sa configuration, dès que son fichier JSON change.",
 			"Reloads its configuration live.": "Recharge sa configuration à chaud.",
 			"Removal of the expand-within-words toggle on Windows": "Retrait, sur Windows, de l’option qui développe à l’intérieur des mots",
+			"Repeating or adapting the work behind AdNW.": "Refaire ou adapter le travail qui a donné AdNW.",
 			"Repository": "Dépôt",
+			"Reproducing results published with it.": "Reproduire des résultats publiés avec cet outil.",
+			"Results are lists of figures without charts or explanations.": "Les résultats sont des listes de chiffres, sans graphique ni explication.",
+			"Results can be sent to a public table of layouts.": "Les résultats peuvent rejoindre un tableau public de dispositions.",
+			"Results change as soon as a key moves.": "Les résultats changent dès qu’une touche bouge.",
 			"Rocket Typist 3.0": "Rocket Typist 3.0",
 			"Runs as a Linux daemon below the display server, so it works under Wayland.": "C’est un service Linux placé sous le serveur d’affichage : il fonctionne donc sous Wayland.",
 			"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.": "Il tourne dans le micrologiciel : chaque changement demande de reprogrammer le clavier, et il n’y a pas de règles par application.",
@@ -46820,24 +49150,37 @@
 			"Runs on the keyboard, so nothing is installed on the host; runtime keymap editing with ZMK Studio.": "Tourne dans le clavier : rien à installer sur l’ordinateur ; les touches se modifient à chaud avec ZMK Studio.",
 			"Runtime options such as EndChars and MouseReset": "Options réglables pendant l’exécution, comme EndChars et MouseReset",
 			"SFU tables and design goals": "Tableaux de SFU et objectifs de conception",
+			"Scores millions of arrangements a second, from the real position of the keys.": "Note des millions d’arrangements par seconde, d’après la position réelle des touches.",
 			"Sends the modifier speculatively for mod-click.": "Envoie le modificateur sans attendre, pour les clics avec modificateur.",
 			"Separators, Backspace handling, backends and timing defaults": "Séparateurs, Retour arrière, méthodes d’écriture et délais par défaut",
 			"Serves the test itself as its home page, so visitors can try it at once.": "Son test est sa page d’accueil : on peut l’essayer tout de suite.",
 			"Set settings": "Réglages des groupes",
+			"Settling the last few keys of a layout.": "Trancher la place des dernières touches d’une disposition.",
+			"Several languages, French included.": "Plusieurs langues, dont le français.",
+			"Several shapes of keyboard, and chords.": "Plusieurs formes de clavier, et les accords de touches.",
+			"Short code, easy to read and to change.": "Un code court, facile à lire et à modifier.",
 			"Shortcut sequences": "Suites de raccourcis",
 			"Shows a diagram comparing its flavours against the term.": "Montre un schéma qui compare ses variantes par rapport au délai.",
 			"Shows a pending dead-key composition on screen.": "Montre à l’écran la touche morte en attente.",
+			"Shows the scores of other analyzers beside its own.": "Affiche les notes d’autres analyseurs à côté de la sienne.",
+			"Shows where each figure stands among all known layouts.": "Situe chaque chiffre parmi toutes les dispositions connues.",
+			"Sideways movements and weaker fingers cost more, as they do in the hand.": "Les mouvements latéraux et les doigts plus faibles coûtent davantage, comme dans la main.",
 			"Simple, effective drills on frequent bigrams and trigrams with speed and accuracy gates.": "Des exercices simples et efficaces sur les bigrammes et trigrammes fréquents, avec des seuils de vitesse et de précision.",
+			"Simulates how a small keyboard types a text, layers included.": "Simule la façon dont un petit clavier tape un texte, couches comprises.",
+			"Small, dense text and many panels to learn.": "Un texte petit et dense, et beaucoup de panneaux à découvrir.",
 			"Small, focused and quick to set up for people who like configuration files.": "Petit, ciblé et vite en place pour qui aime les fichiers de configuration.",
 			"Snippets are part of a launcher rather than a keyboard driver.": "Les extraits font partie d’un lanceur, pas d’un pilote de clavier.",
 			"Snippets are part of a launcher, and in-word expansion differs between Mac and Windows.": "Les extraits font partie d’un lanceur, et le développement à l’intérieur d’un mot diffère entre Mac et Windows.",
 			"Snippets help": "Aide sur les extraits",
 			"Snippets live inside a launcher with many other productivity extensions.": "Les extraits se trouvent dans un lanceur, à côté de nombreuses extensions utiles.",
 			"Snippets manual": "Mode d’emploi des extraits",
+			"Sorts, filters and writes its results as data.": "Trie, filtre et écrit ses résultats sous forme de données.",
 			"Source, corpus and analyser": "Sources, corpus et analyseur",
 			"Sparkle 2.11.0": "Sparkle 2.11.0",
 			"Standardised by ANSI and built into every system.": "Normalisée par l’ANSI et présente d’origine dans tous les systèmes.",
 			"Statistics": "Statistiques",
+			"Studies partial changes to QWERTY as well as full layouts.": "Étudie des changements partiels de QWERTY autant que des dispositions complètes.",
+			"Suggests the swaps that improve a given layout.": "Propose les échanges de touches qui améliorent une disposition donnée.",
 			"Summary of the user manual and release notes": "Résumé du mode d’emploi et des notes de version",
 			"Supports home-row mods on letter keys through lettermod.": "Accepte les modificateurs sur les lettres de la rangée de repos, avec lettermod.",
 			"Supports home-row mods on letter keys.": "Accepte les modificateurs sur les lettres de la rangée de repos.",
@@ -46848,7 +49191,10 @@
 			"Team libraries and sharing for companies.": "Des bibliothèques d’équipe et le partage pour les entreprises.",
 			"Team sharing, administration and a polished cross-device experience, including mobile.": "Partage et gestion d’équipe, et une expérience soignée sur tous les appareils, mobiles compris.",
 			"Testimonials": "Témoignages",
+			"Testing how much a ranking depends on the weights.": "Tester à quel point un classement dépend des poids.",
+			"Text in 13 languages and a library of about eight hundred layouts.": "Des textes dans 13 langues et une bibliothèque d’environ huit cents dispositions.",
 			"TextExpander is a cloud subscription; Ergopti is free and local.": "TextExpander est un abonnement en ligne ; Ergopti est gratuite et reste sur l’ordinateur.",
+			"The Ergo-L analyzer as a command-line tool, for Kalamine layouts.": "L’analyseur d’Ergo-L sous forme d’outil en ligne de commande, pour les dispositions Kalamine.",
 			"The Fable of the Keys": "The Fable of the Keys",
 			"The French default.": "La disposition par défaut en France.",
 			"The GNU terminal typing tutor.": "Le cours de frappe de GNU, dans le terminal.",
@@ -46856,13 +49202,17 @@
 			"The Windows automation language Ergoptia itself uses on Windows.": "Le langage d’automatisation qu’Ergoptia utilise elle-même sur Windows.",
 			"The Windows driver is built on AutoHotkey; the comparison is with writing hotstrings by hand in a script.": "Le pilote Windows est construit sur AutoHotkey ; la comparaison porte sur le fait d’écrire ses hotstrings soi-même dans un script.",
 			"The Windows release is new, and its feature parity with the Mac version is not documented.": "La version Windows est récente, et rien ne dit si elle a toutes les fonctions de celle du Mac.",
+			"The address of the page holds the layout, so copying it shares the work.": "L’adresse de la page contient la disposition : la copier suffit pour partager son travail.",
 			"The analyzer the AKL community quotes on Discord, with 18 pre-built corpora.": "L’analyseur que cite la communauté AKL sur Discord, avec 18 corpus déjà préparés.",
+			"The analyzer used to design Ergo-L, in French; Kalamine includes the same one.": "L’analyseur qui a servi à concevoir Ergo-L, en français ; Kalamine contient le même.",
 			"The authors concede that dedicated English layouts do better at English.": "Ses auteurs reconnaissent que les dispositions faites pour l’anglais font mieux en anglais.",
 			"The best-known adaptive trainer.": "Le site d’entraînement adaptatif le plus connu.",
 			"The closest cross-platform alternative for layers and tap-hold.": "Ce qui s’en rapproche le plus sur les trois systèmes, pour les couches et le tap-hold.",
+			"The effort of each key and each penalty can be changed on the page.": "L’effort de chaque touche et chaque pénalité se modifient sur la page.",
 			"The ending-character set is global rather than per entry.": "Les caractères de fin sont les mêmes pour toutes les entrées, sans choix par entrée.",
 			"The exact trigger rule is not documented by Apple.": "Apple ne documente pas la règle exacte de déclenchement.",
 			"The former engram.dev domain now serves an online casino; never link it. Design rationale and criticisms: packages/layout/layouts/docs/research/engram.md Design rationale and criticisms: packages/layout/layouts/docs/research/engram.md": "L’ancien domaine engram.dev mène maintenant à un casino en ligne ; ne jamais y faire de lien. Choix de conception et critiques : packages/layout/layouts/docs/research/engram.md Choix de conception et critiques : packages/layout/layouts/docs/research/engram.md",
+			"The genetic program that produced the Halmak layout.": "Le programme génétique qui a produit la disposition Halmak.",
 			"The global reference.": "La référence mondiale.",
 			"The improved AZERTY of the French standard.": "L’AZERTY amélioré de la norme française.",
 			"The leading open-source cross-platform text expander.": "La référence des logiciels d’abréviations libres sur les trois systèmes.",
@@ -46870,6 +49220,7 @@
 			"The macOS driver is built on Hammerspoon; the comparison is with scripting it by hand.": "Le pilote macOS est construit sur Hammerspoon ; la comparaison porte sur le fait d’écrire ses scripts soi-même.",
 			"The macOS edition supports only a subset of the Windows features.": "La version macOS n’a qu’une partie des fonctions de la version Windows.",
 			"The missed-opportunity reminder turns existing snippets into habits.": "Le rappel des occasions manquées transforme en habitudes les extraits déjà créés.",
+			"The model is explained in a few paragraphs.": "Le modèle est expliqué en quelques paragraphes.",
 			"The most complete editor for macOS .keylayout files, dead keys included.": "L’éditeur le plus complet des fichiers .keylayout de macOS, touches mortes comprises.",
 			"The most established French ergonomic layout.": "La disposition ergonomique française la mieux établie.",
 			"The most popular English alternative layout.": "La disposition alternative la plus populaire pour l’anglais.",
@@ -46877,6 +49228,7 @@
 			"The oldest ergonomic alternative.": "La plus ancienne disposition ergonomique alternative.",
 			"The only analyzer found that models French dead keys, which matters for Ergopti's accented letters.": "Le seul analyseur trouvé qui tienne compte des touches mortes françaises, ce qui compte pour les lettres accentuées d’Ergopti.",
 			"The output of an expansion never triggers another match.": "Le texte obtenu ne déclenche jamais une autre abréviation.",
+			"The program behind the German layouts AdNW and KOY.": "Le programme à l’origine des dispositions allemandes AdNW et KOY.",
 			"The reference editor for native macOS layouts.": "L’éditeur de référence des dispositions natives de macOS.",
 			"The reference multiplayer typing race.": "La référence des courses de frappe à plusieurs.",
 			"The reference remapper on macOS; Ergoptia builds on it there rather than replacing it.": "L’outil de remappage de référence sur macOS ; Ergoptia s’appuie dessus au lieu de le remplacer.",
@@ -46885,21 +49237,34 @@
 			"The richest feature set for custom keyboards.": "L’ensemble de fonctions le plus riche pour les claviers sur mesure.",
 			"The same features run on Windows and Linux too.": "Les mêmes fonctions existent aussi sur Windows et Linux.",
 			"The scripting bridge Ergoptia uses on macOS.": "Le pont de script qu’utilise Ergoptia sur macOS.",
+			"The weights of its score were chosen by the author of the Ergopti layout, which it also ranks.": "Les poids de sa note ont été choisis par l’auteur de la disposition Ergopti, qu’il classe aussi.",
+			"The whole result is visible beside the keyboard, with the worst pairs of each measure.": "Tout le résultat est visible à côté du clavier, avec les pires paires de chaque mesure.",
 			"Third-party listing": "Fiche d’un site tiers",
+			"Tries far fewer arrangements a second than the fastest tools, such as Oxeylyzer.": "Essaie bien moins d’arrangements par seconde que les outils les plus rapides, comme Oxeylyzer.",
 			"Trigger, word boundary and case propagation rules": "Règles des déclencheurs, du début des mots et de la casse",
+			"Two factors only: rolls, redirects and longer sequences are not measured.": "Deux facteurs seulement : ni les roulements, ni les redirections, ni les longues suites ne sont mesurés.",
+			"Types a text on several layouts and compares the distance, the fingers and the hands.": "Tape un texte sur plusieurs dispositions et compare la distance, les doigts et les mains.",
 			"Typinator 6.0 (TidBITS)": "Typinator 6.0 (TidBITS)",
 			"Typing effort model": "Modèle d’effort de frappe",
 			"Typing reliability details": "Détails sur la fiabilité de la frappe",
 			"US patent 2,040,248": "Brevet américain 2 040 248",
 			"Ukelele 3.7.2": "Ukelele 3.7.2",
+			"Unchanged since 2016, and the text it learned from is not published.": "Inchangé depuis 2016, et le texte dont il s’est servi n’est pas publié.",
+			"Understanding where Halmak comes from.": "Comprendre d’où vient Halmak.",
+			"Understanding why Colemak-DH moved its keys.": "Comprendre pourquoi Colemak-DH a déplacé ses touches.",
 			"Uniform statistics": "Statistiques uniformes",
 			"Universal, and assumed by shortcuts and programming documentation.": "Universel, et supposé par les raccourcis et la documentation de programmation.",
+			"Up to five layouts side by side, on any text.": "Jusqu’à cinq dispositions côte à côte, sur n’importe quel texte.",
+			"Usable with the keyboard alone, in a light or a dark theme.": "Utilisable au clavier seul, en thème clair ou sombre.",
 			"Users report that emulation of French layouts such as Ergopti advanced the cursor only for the OS layout's keys.": "Des utilisateurs signalent qu’avec l’émulation de dispositions françaises comme Ergopti, le curseur n’avançait que pour les touches de la disposition du système.",
+			"Uses the same measures as our analyzer, dead keys included.": "Utilise les mêmes mesures que notre analyseur, touches mortes comprises.",
 			"Variants for many keyboard shapes ship with Linux.": "Des variantes pour beaucoup de formes de clavier sont fournies avec Linux.",
 			"VeraCrypt 1.26.31": "VeraCrypt 1.26.31",
 			"Version history": "Historique des versions",
+			"Very large searches on a powerful computer.": "De très grandes recherches sur un ordinateur puissant.",
 			"Very simple GUI for a personal snippet list.": "Une interface très simple pour une liste d’extraits personnelle.",
 			"Visual macros with many triggers and actions, far beyond typing.": "Des macros visuelles avec beaucoup de déclencheurs et d’actions, bien au-delà de la frappe.",
+			"Weights, angles of the hands and effort of each finger on one page, with presets.": "Les poids, l’angle des mains et l’effort de chaque doigt sur une seule page, avec des préréglages.",
 			"What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data.": "Ce qu’apprécient les utilisateurs : le rappel des occasions manquées, qui crée des habitudes (« le coup de génie »), et une prise en main qui explique. S’y ajoutent l’absence de texte coupé dans WhatsApp, Messages et Things, une interface au clavier seul, une migration facile et des données locales.",
 			"WhatPulse 7.0.2": "WhatPulse 7.0.2",
 			"Where replacements live and which apps apply them": "Où se trouvent les remplacements et quelles applications les appliquent",
@@ -46910,6 +49275,7 @@
 			"Windows changelog v0.58": "Journal des versions pour Windows, v0.58",
 			"Windows general availability": "Sortie de la version Windows pour tous",
 			"Word break or match": "Séparation des mots ou correspondance",
+			"Word lists in 14 languages, French included.": "Des listes de mots dans 14 langues, dont le français.",
 			"Workman author critique": "Critique par l’auteur de Workman",
 			"Workman is English only and moves the shortcut letters that Ergopti keeps on the left.": "Workman ne vise que l’anglais et déplace les lettres des raccourcis, qu’Ergopti garde à gauche.",
 			"Works identically on any computer with no software installed, including locked-down machines.": "Fonctionne de la même façon sur tout ordinateur, sans rien installer, même sur les postes verrouillés.",
@@ -46948,7 +49314,9 @@
 			"keyboard-genetics": "keyboard-genetics",
 			"keyd is the more proven choice on Linux today.": "keyd est aujourd’hui le choix le plus éprouvé sur Linux.",
 			"keyd v2.6.0 (git tag)": "keyd v2.6.0 (tag git)",
+			"keygen @37ae949 (2024-09)": "keygen @37ae949 (2024-09)",
 			"keymap-drawer v0.23.0 (git tag)": "keymap-drawer v0.23.0 (tag git)",
+			"keymui @2f8d518": "keymui @2f8d518",
 			"macOS 27": "macOS 27",
 			"no version": "aucune version",
 			"no version found": "aucune version trouvée",
@@ -46958,6 +49326,7 @@
 			"sold with PCD Maltron keyboards": "vendu avec les claviers PCD Maltron",
 			"the repository itself is GPL-3.0": "le dépôt lui-même est sous GPL-3.0",
 			"to_if_alone sends down and up together, so a tapped key cannot auto-repeat.": "to_if_alone envoie l’appui et le relâchement d’un coup : une touche pressée brièvement ne peut donc pas se répéter.",
+			"trialyzer @1e70d55 (2023-06)": "trialyzer @1e70d55 (2023-06)",
 			"v1.0 with community OS builds": "v1.0, avec les versions de la communauté pour chaque système",
 			"web, no version": "site web, sans version",
 			"web, no version (repo tag v26.50.0)": "site web, sans version (tag v26.50.0 du dépôt)",

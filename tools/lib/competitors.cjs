@@ -41,6 +41,7 @@ const { execFileSync } = require('node:child_process');
 const repoPaths = require('./repo-paths.cjs');
 const modules = require('./modules.cjs');
 const productNames = require('./products.cjs');
+const { undescribed } = require('./competitors-judgement.cjs');
 
 /** The file every user-facing module folder holds. */
 const COMPETITORS_FILE = 'competitors.json';
@@ -253,6 +254,8 @@ function validateCompetitors(sources, { schema, required }) {
 				problems.push(`${label}: ${entry.id} feature « ${key} » is listed twice`);
 			for (const text of typedFigures(entry))
 				problems.push(`${label}: ${entry.id} difference holds a typed figure (« ${text} »)`);
+			for (const key of undescribed(entry.product))
+				problems.push(`${label}: ${entry.id} is described without its « ${key} »`);
 			if (lacksPrice(entry))
 				problems.push(`${label}: ${entry.id} missing « price »; only a layout may omit it`);
 			if (entry.product)
@@ -408,6 +411,7 @@ function staleFacts(files, referenceDate, days = STALE_AFTER_DAYS) {
 		for (const entry of file.competitors) {
 			const product = byId.get(entry.id);
 			if (entry.product) check(where, `${entry.id} product`, product.checked);
+			if (entry.product?.activity) check(where, `${entry.id} activity`, product.activity.checked);
 			for (const feature of entry.features)
 				if (feature.checked) check(where, `${entry.id} feature ${feature.key}`, feature.checked);
 		}

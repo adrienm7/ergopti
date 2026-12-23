@@ -27,6 +27,21 @@ function siteProducts(files) {
 }
 
 /**
+ * Our own side of each family of products that describes it.
+ * @param {ReturnType<typeof competitors.validateCompetitors>} files The parsed files.
+ * @returns {object[]} One row per module, sorted by folder.
+ */
+function siteOurs(files) {
+	return files
+		.filter(({ file }) => file.ours)
+		.map(({ module, file }) => ({
+			module,
+			...file.ours,
+			features: file.ergopti.map(({ key, support }) => ({ key, support }))
+		}));
+}
+
+/**
  * Lists what each module says about one product.
  * @param {ReturnType<typeof competitors.validateCompetitors>} files The parsed files.
  * @param {string} id The product id.
@@ -47,4 +62,4 @@ function siteModules(files, id, product) {
 	);
 }
 
-module.exports = Object.freeze({ siteProducts });
+module.exports = Object.freeze({ siteOurs, siteProducts });
