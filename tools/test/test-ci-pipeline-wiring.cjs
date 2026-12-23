@@ -6417,7 +6417,7 @@ for (const [what, rel, from, to] of [
 function concurrencyProblems(files) {
 	const problems = [];
 	const expected =
-		"group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}\n" +
+		"group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref == 'refs/heads/dev' && github.run_attempt > 1 && format('rerun-{0}', github.run_id) || 'automatic' }}\n" +
 		"  cancel-in-progress: ${{ github.event_name != 'push' || (github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main') }}";
 	for (const entry of files) {
 		const text = codeOf(entry.text);
@@ -6525,7 +6525,7 @@ errors.push(...concurrencyProblems(pipeline.files()));
 for (const [what, from, to] of [
 	[
 		'manual branch collision',
-		"-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}",
+		"-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref == 'refs/heads/dev' && github.run_attempt > 1 && format('rerun-{0}', github.run_id) || 'automatic' }}",
 		''
 	],
 	['manual duplicate-SHA collision', '&& github.run_id', '&& github.sha'],

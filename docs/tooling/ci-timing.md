@@ -227,6 +227,13 @@ Two more changes follow, not measured yet. Common's E2E jobs start with Integrat
 instead of after it. A job no hosted runner took is run again, three times at most
 (`.github/workflows/rerun-unstarted.yml`). It waits beside each push of dev:
 started by `workflow_run`, which GitHub reads from main alone, it had never run.
+Each push has its own wait: until 2026-12-23 a newer push ended it, so with several
+pushes a day nothing ran again. It stops once a newer run has finished. A re-run on
+dev has a concurrency group of its own and is asked only while no push is queued,
+so it neither holds a newer push nor takes its waiting place. Beside a real red in
+another lane, the missing jobs run again one after the other, since GitHub re-runs
+either one job or every failed one. A separate workflow for the Apple silicon jobs
+was weighed and left: the release checks every lane inside one run.
 The macOS E2E cells also start once the managed Ollama builds are over, whatever
 their result, so a missing Apple silicon Mac stops the one cell that needs its
 build. From 2026-12-22 to 23 no such Mac came for 41 of 80 jobs (macos-15 and
