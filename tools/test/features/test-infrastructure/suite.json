@@ -1642,6 +1642,23 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-convention-lint-fixers.cjs"],
 			"repro": "npm run test:convention-lint-fixers"
+		},
+		{
+			"id": "american-english",
+			"ordinal": 1112,
+			"name": "the American English check refuses planted British forms and keeps names and other languages",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-american-english.cjs"],
+			"repro": "npm run test:american-english"
+		},
+		{
+			"id": "american-english-texts",
+			"ordinal": 1113,
+			"name": "every English text a user reads is American",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/lint/check-american-english.cjs"],
+			"repro": "npm run lint:american-english",
+			"always": true
 		}
 	]
 }
