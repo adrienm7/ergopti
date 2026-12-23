@@ -47,6 +47,7 @@ import {
 } from '../common/layers.js';
 import { deadPanelText, renderKeyLegend, renderMagnifier } from '../common/panels.js';
 import { boardPngBlob, boardSvgText, download, fileStem } from './exporter.js';
+import { pressGuard } from './press.js';
 
 const MOUNTED = new WeakSet();
 let instances = 0;
@@ -748,11 +749,12 @@ export function mountKeyviz(container, config) {
 	// Unicode subsets loads each subset when a glyph first needs it: the stacked
 	// marks are measured again whenever a font finishes loading.
 	const remeasure = () => {
-		if (destroyed) return;
 		ink.forget();
 		render(board.contains(document.activeElement));
 	};
-	document.fonts?.addEventListener('loadingdone', remeasure);
+	const press = pressGuard(board);
+	const onFonts = () => press.run(remeasure);
+	document.fonts?.addEventListener('loadingdone', onFonts);
 
 	return {
 		/** Replaces options (merged), the model, the geometry or the layer state, and redraws. */
@@ -786,7 +788,8 @@ export function mountKeyviz(container, config) {
 		destroy() {
 			if (destroyed) throw new Error('keyviz: destroyed twice');
 			destroyed = true;
-			document.fonts?.removeEventListener('loadingdone', remeasure);
+			document.fonts?.removeEventListener('loadingdone', onFonts);
+			press.stop();
 			for (const [target, type, listener, capture] of listeners)
 				target.removeEventListener(type, listener, capture === true);
 			alterations.disconnect();

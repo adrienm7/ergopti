@@ -5329,6 +5329,42 @@ var KEYVIZ = (function(exports) {
 		const stem = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").toLowerCase();
 		return stem === "" ? "keyboard" : stem;
 	}
+	// packages/layout/keyviz/src/web/press.js
+	/**
+	* Keeps a board still under a press: a drawing replaces the keys it changes, and
+	* a click whose key is replaced between the press and the release never comes.
+	* @param {Element} board - The element pressed.
+	* @returns {{run: (task: () => void) => void, stop: () => void}} `run` calls a task now, or
+	*   once the click of the press under way is over (the last task alone); `stop` drops it.
+	*/
+	function pressGuard(board) {
+		let pressed = false;
+		let waiting = null;
+		const down = () => pressed = true;
+		const settle = () => {
+			pressed = false;
+			const task = waiting;
+			waiting = null;
+			task?.();
+		};
+		const up = () => pressed && setTimeout(settle, 0);
+		const document = board.ownerDocument;
+		board.addEventListener("pointerdown", down);
+		document.addEventListener("pointerup", up);
+		document.addEventListener("pointercancel", up);
+		return {
+			run(task) {
+				if (pressed) waiting = task;
+				else task();
+			},
+			stop() {
+				waiting = null;
+				board.removeEventListener("pointerdown", down);
+				document.removeEventListener("pointerup", up);
+				document.removeEventListener("pointercancel", up);
+			}
+		};
+	}
 	// packages/layout/keyviz/src/web/mount.js
 	/**
 	* ==============================================================================
@@ -6025,11 +6061,12 @@ var KEYVIZ = (function(exports) {
 		for (const [target, type, listener, capture] of listeners) target.addEventListener(type, listener, capture === true);
 		render(false);
 		const remeasure = () => {
-			if (destroyed) return;
 			ink.forget();
 			render(board.contains(document.activeElement));
 		};
-		document.fonts?.addEventListener("loadingdone", remeasure);
+		const press = pressGuard(board);
+		const onFonts = () => press.run(remeasure);
+		document.fonts?.addEventListener("loadingdone", onFonts);
 		return {
 			/** Replaces options (merged), the model, the geometry or the layer state, and redraws. */
 			update(change) {
@@ -6065,7 +6102,8 @@ var KEYVIZ = (function(exports) {
 			destroy() {
 				if (destroyed) throw new Error("keyviz: destroyed twice");
 				destroyed = true;
-				document.fonts?.removeEventListener("loadingdone", remeasure);
+				document.fonts?.removeEventListener("loadingdone", onFonts);
+				press.stop();
 				for (const [target, type, listener, capture] of listeners) target.removeEventListener(type, listener, capture === true);
 				alterations.disconnect();
 				root.remove();
