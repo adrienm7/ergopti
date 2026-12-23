@@ -32,6 +32,7 @@ local Timings = require("core.timing.engine.timings")
 local Manifest = require("menu.engine.manifest_reader")
 local SlotRoles = require("shortcuts.engine.slot_roles")
 local EvdevCodes = require("platform.input.evdev_codes")
+local CapsWord = require("shortcuts.engine.caps_word_auto_off")
 
 local M = {}
 
@@ -139,7 +140,10 @@ local function build(deps)
 		now = function() return math.floor(Monotonic.now_ms()) end,
 		schedule = function(fn, delay_ms) return deps.defer(fn, delay_ms) end,
 		execute = function(action, binding_id)
-			deps.defer(function() deps.execute(action, binding_id) end, 0)
+			deps.defer(function()
+				CapsWord.tell_action(action)
+				deps.execute(action, binding_id)
+			end, 0)
 		end,
 		replay = function(step)
 			local combo = M.combo_of(step)
@@ -147,7 +151,10 @@ local function build(deps)
 				Logger.error(LOG, "Cannot replay %s: no uinput combo for it.", step)
 				return
 			end
-			deps.defer(function() deps.press(combo) end, 0)
+			deps.defer(function()
+				CapsWord.tell_chord(SlotRoles.native(DRIVER, step).modifiers)
+				deps.press(combo)
+			end, 0)
 		end,
 		-- A notification is the one surface every desktop reads aloud; it
 		-- expires by itself, so hiding has nothing to close.

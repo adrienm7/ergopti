@@ -263,6 +263,7 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.expander.test_pause_switch_policy",
 	"tests.unit.layouts.engine.emulation.test_pause_layout_switch",
 	"tests.unit.shortcuts.caps_word.test_auto_off_policy",
+	"tests.unit.shortcuts.caps_word.test_reports",
 	"tests.unit.shortcuts.caps_word.test_auto_off",
 	"tests.unit.menu.shortcuts.test_caps_word_auto_off_menu",
 	"tests.unit.menu.shortcuts.test_extension_and_wrap_family_counts",

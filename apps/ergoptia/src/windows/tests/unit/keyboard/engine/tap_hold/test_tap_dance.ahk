@@ -377,3 +377,30 @@ _TTD_RiskyKeyIsTold() {
 	AssertFalse(TapDanceSupports("alt_gr") || TapDanceSupports("copilot"), "keys Windows sends as several take none")
 }
 Test("tap dance: a key often pressed several times in a row is told (tap-dance-risk)", _TTD_RiskyKeyIsTold)
+
+; Every tap of a dance ends CapsWord or keeps it, as its own action does. Only the
+; first count went through the shared tap dispatch (capsword-tap-dance).
+_TTD_SlotsTellCapsWord() {
+	Ends(Slot, ActionId, Keys := Map()) {
+		global TapHold
+		Saved := TapHold
+		TapHold := Map("keys", Map("caps_lock", Map("tap_action", Slot == 1 ? ActionId : "copy")), "time_activation_seconds", 0.2)
+		try {
+			_CWAO_ArmWith(["space", "enter"], Map(), 0, Keys)
+			_TapDanceSendTap(Map("key", "caps_lock", "passthrough", false), Slot, ActionId)
+			return !CapsWordEnabled
+		} finally {
+			_CWAO_Reset()
+			TapHold := Saved
+		}
+	}
+	for Slot in [1, 2, 3] {
+		for ActionId in ["copy", "enter", "escape"]
+			AssertTrue(Ends(Slot, ActionId), "tap " . Slot . " that runs " . ActionId . " ends CapsWord")
+		for ActionId in ["ctrl_backspace", "backspace", "delete", "one_shot_shift"]
+			AssertFalse(Ends(Slot, ActionId), "tap " . Slot . " that runs " . ActionId . " keeps CapsWord")
+		AssertFalse(Ends(Slot, "copy", Map("tap_action", 0)), "tap " . Slot . " keeps it with its box unchecked")
+		AssertTrue(Ends(Slot, "backspace", Map("deletion", 1)), "tap " . Slot . " that deletes ends it once checked")
+	}
+}
+Test("tap dance: every tap ends CapsWord by its own action (capsword-tap-dance)", _TTD_SlotsTellCapsWord)
