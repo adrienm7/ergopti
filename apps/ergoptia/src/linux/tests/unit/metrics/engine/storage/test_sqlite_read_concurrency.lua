@@ -19,6 +19,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Await = require("tests.support.core.await")
 local Cmd = helpers.load_module("metrics.engine.journal.sqlite_command")
 local Timings = require("core.timing.engine.timings")
 
@@ -56,19 +57,24 @@ helpers.describe("keystats sqlite read concurrency", function()
 		sh("sqlite3 " .. db .. " 'PRAGMA journal_mode=DELETE; CREATE TABLE a(x); INSERT INTO a VALUES(1);'")
 		local script = dir .. "/writer.sql"
 		local fh = assert(io.open(script, "w"))
-		fh:write("BEGIN EXCLUSIVE;\nINSERT INTO a VALUES(2);\n.shell sleep 1\nCOMMIT;\n")
+		local locked, release, done = dir .. "/locked", dir .. "/release", dir .. "/done"
+		fh:write("BEGIN EXCLUSIVE;\nINSERT INTO a VALUES(2);\n.shell touch " .. locked .. "; while [ ! -e " .. release
+			.. " ]; do sleep 0.01; done\nCOMMIT;\n")
 		fh:close()
-		os.execute("sqlite3 " .. db .. " < " .. script .. " >/dev/null 2>&1 &")
-		os.execute("sleep 0.3")
+		os.execute("{ sqlite3 " .. db .. " < " .. script .. "; touch " .. done .. "; } >/dev/null 2>&1 &")
+		helpers.assert_true(Await.file(locked), "the writer holds the lock")
 
 		local without = sh(Cmd.build(db, "SELECT count(*) AS c FROM a;",
 			{ flags = { "-readonly", "-json" }, capture_stderr = true }))
 		helpers.assert_contains(without, "database is locked", "without a wait the read is refused (the old behaviour)")
 
+		-- The writer commits while the read below waits for its lock
+		os.execute("{ sleep 0.3; touch " .. release .. "; } >/dev/null 2>&1 &")
 		local waited = sh(Cmd.build(db, "SELECT count(*) AS c FROM a;",
-			{ flags = { "-readonly", "-json" }, capture_stderr = true, busy_timeout_ms = 3000 }))
+			{ flags = { "-readonly", "-json" }, capture_stderr = true, busy_timeout_ms = 60000 }))
 		helpers.assert_contains(waited, '"c":2', "the read waits for the COMMIT and returns the committed rows")
-		os.execute("sleep 1; rm -rf " .. dir)
+		helpers.assert_true(Await.file(done), "the writer ends")
+		os.execute("rm -rf " .. dir)
 	end)
 
 	helpers.it("refuses a hot journal and leaves its recovery to the writer", function()
