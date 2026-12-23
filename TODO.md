@@ -389,15 +389,15 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 ### Windows
 
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
-  served within 0.2 to 0.3 s, 0.55 s at worst (99 compiled reloads, one press that gave two characters). The first
+  served within 0.2 to 0.3 s, 0.63 s at worst (143 compiled reloads, one press that gave two characters). The first
   ordinary reload takes 1.2 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was
-  ending. A press still gives two characters when the main thread is held longer than the 300 ms Windows allows, mostly
-  seconds after the first boot of a machine: 3 of 139 compiled reloads. The one cause with a name, the Wi-Fi read of the
-  metrics (`KL.NetWifi`, 0.33 to 1.42 s), has its own thread now, to be measured. Another stall after « Hotstring
-  collisions » has none yet. An error window opened for a stall holds the thread again. Not explained: two earlier
-  prepared reloads whose previous driver took 2.0 and 4.4 s to release its keys. The same key pressed again within
-  15 ms while the thread is busy can be dropped once: AutoHotkey runs one thread per hotkey. A press at the very
-  instant of a Quit is lost: only a reload waits for it.
+  ending. A press still gives two characters when the main thread is held longer than the 300 ms Windows allows: 4 of
+  203 compiled reloads. Since the Wi-Fi read of the metrics has its own thread, no stall names it (3 machines, 153
+  reloads, 2 presses doubled). The stalls left name nothing and use no processor: a blocking call or a pause of the
+  hosted machine, which only a real PC can tell apart. Not explained: two earlier prepared reloads whose previous driver
+  took 2.0 and 4.4 s to release its keys. The same key pressed again within 15 ms while the thread is busy can be
+  dropped once: AutoHotkey runs one thread per hotkey. A press at the very instant of a Quit is lost: only a reload
+  waits for it. Linux may open its error window while its daemon stops, as Windows did: not measured.
   Before `script.prepared_reload` can be on by default: the maintainer's own PC, with his log.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
