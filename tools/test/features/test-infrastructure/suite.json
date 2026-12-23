@@ -842,6 +842,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-american-english.cjs"],
 			"repro": "npm run test:american-english"
+		},
+		{
+			"id": "american-english-texts",
+			"ordinal": 968,
+			"name": "every English text a user reads is American",
+			"cmd": "node",
+			"args": ["tools/lint/check-american-english.cjs"],
+			"repro": "npm run lint:american-english"
 		}
 	]
 }
