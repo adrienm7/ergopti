@@ -425,6 +425,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   driver serves waits about 0.15 s on hosted Windows, and one hand-over in 40 took 0.78 s with an exit of 0.42 s. Guess,
   not measured: the take-over opens the log and the tray before that key is answered, on the same thread. Read the
   maintainer's own log of a prepared reload (« Keys served again », « The previous driver released its keys ») first.
+- **What is left of the keys lost in a reload (2026-12-23, Wine).** The ordinary reload loses none in 150 (a key every
+  120 or 40 ms, idle or loaded). The prepared one, off by default, lost 1 press in about 200 reloads, at a key every
+  40 ms, and once gave 5 characters more than presses; neither came back under observation. About 1 exit in 50 at that
+  pace still takes 1 s more, the time AutoHotkey waits for one `#HotIf` answer: where that key waits is not known.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
   rather than computed: paging » with 92-98 % of memory in use. Fixed: the one named culprit, « UIA.SelectionPoll

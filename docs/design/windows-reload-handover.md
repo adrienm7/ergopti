@@ -59,6 +59,12 @@ whole of it. Three things close it:
   for a key that waits for this thread. With a key every 15 ms under Wine, the median
   exit fell from 754 to 266 ms.
 
+Each removal takes the keyboard's hook away first, beside a mouse hook
+(`KeyboardHookGuard_RemoveHooks`): while one stays, AutoHotkey waits with
+`PeekMessage`, which answers the key the hook holds at that moment. With the last hook
+it only sleeps, and that key could vanish with the thread. No press is lost in 150
+ordinary reloads under Wine since then.
+
 Suspending first would be simpler, but the gates save what an active driver knows,
 and most of them read a suspension as the user's pause. The later suspension is not
 one either: what the exit still saves asks `ExitKeyReleaseHoldsSuspend`.
