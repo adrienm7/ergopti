@@ -99,6 +99,7 @@ const WINDOWS_MECHANICS = {
 	'settings/engine/publication/registry_cache.ahk':
 		'fingerprint the executable when parser sources are embedded',
 	'core/lifecycle/engine/lifecycle.ahk': 'which executable a reload relaunches',
+	'platform/system/second_launch.ahk': 'which command line launches this copy again',
 	'core/text/engine/toml/helpers.ahk': "the compiled exe's former paths.toml location",
 	'diagnostics/engine/reports/snapshot.ahk': 'the snapshot reports the flag itself',
 	'diagnostics/engine/field_run/startup_smoke.ahk':
