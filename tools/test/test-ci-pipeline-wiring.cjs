@@ -637,6 +637,13 @@ const STEP_CONDITIONS = [
 		'Save the Ubuntu archive cache',
 		"${{ !cancelled() && steps.ubuntu-apt-used.outputs.count != '0' && steps.ubuntu-apt-used.outputs.key != steps.ubuntu-apt-cache.outputs.cache-matched-key }}"
 	],
+	// Wine's archives too; without Wine, the Windows lane loads the driver itself.
+	...Object.entries({
+		'Save the Ubuntu archive cache':
+			"${{ steps.used.outputs.count != '0' && steps.used.outputs.key != steps.cache.outputs.cache-matched-key }}",
+		'Load the driver and its test runners': "steps.wine.outputs.installed == 'true'",
+		'Say that the driver was not loaded here': "steps.wine.outputs.installed != 'true'"
+	}).map(([name, condition]) => [ENTRY, 'windows-load', name, condition]),
 	// The shared UI job keeps its browsers' Ubuntu archives the same way, also
 	// after a stopped install, so a slow mirror's next run resumes (2026-11-05).
 	[COMMON_BOX, 'common-e2e', 'Name the used Ubuntu archive set', '${{ !cancelled() }}'],

@@ -128,7 +128,7 @@ jobs:
     needs: [validate]
     if: needs.validate.outputs.lane_windows == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -137,13 +137,20 @@ jobs:
           node-version-file: '.node-version'
 
       - name: Install Wine and the pinned AutoHotkey
-        run: |
-          set -euo pipefail
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends wine wine64 xvfb unzip
-          node tools/test/lib/wine-host.cjs --install
+        id: wine
+        uses: ./.github/actions/install-wine
+        with:
+          deadline_seconds: '420'
 
       - name: Load the driver and its test runners
+        if: steps.wine.outputs.installed == 'true'
         run: node tools/test/run-ahk-wine-suite.cjs --load-check
+
+      # The Windows runners load the driver anyway: a slow archive mirror says
+      # nothing of the driver and must not keep them from running.
+      - name: Say that the driver was not loaded here
+        if: steps.wine.outputs.installed != 'true'
+        run: echo "::warning::Wine could not be installed in time, so the driver was not loaded before the Windows lane, which loads it itself."
 
   # ─────────────────────────────────────────────────
   # 1.2) Validate the release inputs and resolve the plan

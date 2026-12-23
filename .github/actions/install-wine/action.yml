@@ -1,0 +1,79 @@
+# .github/actions/install-wine/action.yml
+#
+# Wine and the pinned AutoHotkey on an Ubuntu runner, for the jobs that load or
+# run the Windows driver there. Wine is 60 archives: on 2026-12-23 the Azure
+# mirror served them at 70 KB/s, the job was stopped after ten minutes, and the
+# Windows lane that waits for it was skipped.
+# The archives are kept between runs, like those of the Linux rows, and reused
+# only when they match the signed index (the CI tools' ubuntu_apt.py). The
+# install stops itself after the given seconds and keeps what it fetched, so a
+# slow run makes the next one shorter. It never fails the job: `installed` says
+# whether Wine is there, and each caller decides.
+# The caller checks out the source and sets Node up.
+
+name: Install Wine
+description: Installs Wine and the pinned AutoHotkey from cached, signed archives.
+
+inputs:
+  deadline_seconds:
+    description: How long the archives may take before the install gives up
+    required: true
+
+outputs:
+  installed:
+    description: "'true' when Wine and AutoHotkey are ready"
+    value: ${{ steps.install.outcome == 'success' }}
+
+runs:
+  using: composite
+  steps:
+    - name: Create the Ubuntu archive cache directory
+      shell: bash
+      run: sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /var/cache/ergopti-ubuntu-apt-debs
+
+    - name: Restore the Ubuntu archive cache
+      id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: /var/cache/ergopti-ubuntu-apt-debs/used
+        key: ubuntu-apt-debs-wine-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
+        restore-keys: ubuntu-apt-debs-wine-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Prepare the Ubuntu archive cache
+      shell: bash
+      run: |
+        set -euo pipefail
+        cache=/var/cache/ergopti-ubuntu-apt-debs
+        mkdir -p "$cache/used"
+        mv "$cache/used" "$cache/restored"
+        mkdir "$cache/used"
+        echo "restored archives: $(find "$cache/restored" -maxdepth 1 -name '*.deb' | wc -l)"
+
+    - name: Install the Wine archives and AutoHotkey
+      id: install
+      continue-on-error: true
+      shell: bash
+      env:
+        DEADLINE_SECONDS: ${{ inputs.deadline_seconds }}
+      run: |
+        set -euo pipefail
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" "--deadline-seconds=$DEADLINE_SECONDS" -y --no-install-recommends wine wine64 xvfb unzip
+        node tools/test/lib/wine-host.cjs --install
+
+    - name: Name the used Ubuntu archive set
+      id: used
+      shell: bash
+      run: |
+        set -euo pipefail
+        used=/var/cache/ergopti-ubuntu-apt-debs/used
+        count="$(find "$used" -maxdepth 1 -name '*.deb' | wc -l)"
+        digest="$(find "$used" -maxdepth 1 -name '*.deb' -printf '%f %s\n' | sort | sha256sum | cut -c1-16)"
+        echo "count=$count" >> "$GITHUB_OUTPUT"
+        echo "key=ubuntu-apt-debs-wine-${{ runner.os }}-${{ runner.arch }}-$digest" >> "$GITHUB_OUTPUT"
+
+    - name: Save the Ubuntu archive cache
+      if: ${{ steps.used.outputs.count != '0' && steps.used.outputs.key != steps.cache.outputs.cache-matched-key }}
+      uses: actions/cache/save@v4
+      with:
+        path: /var/cache/ergopti-ubuntu-apt-debs/used
+        key: ${{ steps.used.outputs.key }}
