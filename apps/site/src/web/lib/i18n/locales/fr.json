@@ -55,6 +55,10 @@
 			"all": {
 				"name": "Tout sur un dessin",
 				"caption": "En bas à gauche : la touche seule. En haut à gauche : Maj. En bas à droite : AltGr. En haut à droite : les deux. Une partie hachurée est une touche morte : elle attend la lettre suivante."
+			},
+			"frequency": {
+				"name": "Les touches les plus utilisées",
+				"caption": "Plus sa couleur est forte, plus une touche sert. En tête : {first}, {second} et {third}. C’est leur part dans un million de phrases de Wikipédia en français, sans les espaces."
 			}
 		},
 		"dead_caption": "Touche morte « {name} » : ce que donne chaque touche après elle, seule en bas et avec Maj en haut. Une touche entourée la déclenche. Une touche en pointillés ne donne rien.",
