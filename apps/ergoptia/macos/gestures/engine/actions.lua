@@ -1183,14 +1183,6 @@ local function owner_action(module_name, method)
 	end
 end
 
---- Builds a gesture action that opens one window. The window is named, not
---- required: it reaches this table again through what its rows run.
---- @param module_name string The window module, whose open() takes no argument here.
---- @return function
-local function window_action(module_name)
-	return function() return require(module_name).open() end
-end
-
 --- @param method string Public function of modules.shortcuts.actions.text.
 --- @return function
 local function text_action(method)
@@ -1474,7 +1466,7 @@ end
 
 -- Formerly fixed hotkeys only (Ctrl+., Ctrl+P): no gesture or slot could bind them.
 sg("open_emoji_picker", mouse_action("open_emoji_picker"))
-sg("hotstring_palette", window_action("hotstrings.ui.hotstring_palette"))
+sg("hotstring_palette", require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"))
 sg("display_mirror_toggle", mouse_action("toggle_display_mirror"))
 -- Formerly fixed hotkeys only (Ctrl+D, Ctrl+E, Ctrl+I, Ctrl+S, Ctrl+X). The
 -- app-navigation and pixel owners are parent-scoped like the text and mouse

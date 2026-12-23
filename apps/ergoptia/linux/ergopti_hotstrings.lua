@@ -1447,9 +1447,7 @@ local function main()
 	-- hotstrings.arrow_resets_word and the AI navigation preference, and an
 	-- Enter or Tab ends CapsWord when it is a checked delimiter.
 	if action_catalogue then
-		action_catalogue.set_chord_resolver(function(action, combo)
-			return require("gestures.engine.terminal_chords").combo(action, combo, _cached_app_id)
-		end)
+		require("gestures.engine.terminal_chords").watch(function() return _cached_app_id end)
 		action_catalogue.set_effect_observer(function(_, combo)
 			if WordReset.apply_emitted_combo(engine, combo) == "word_start" then _undoable = nil end
 			local delimiter = WordReset.delimiter_key(combo)
@@ -1458,20 +1456,7 @@ local function main()
 			end
 		end)
 	end
-	-- The tray's tap-hold rows write the user's file through this and reload
-	-- the engine live. A hold that enters the recommended layer creates the
-	-- configuration folder's layers.toml when it has none.
-	require("tap_hold.engine.writer").init({
-		path = TapHold.user_path(),
-		config_path = TapHold.config_path(),
-		reload = TapHold.reload,
-		is_tap_action = TapHold.is_tap_action,
-		canonical_hold = TapHold.canonical_hold,
-		layers = {
-			shared_root = require("core.fs.engine.paths").shared_root(),
-			config_dir = require("settings.engine.paths").get_config_dir(),
-		},
-	})
+	require("tap_hold.engine.writer_start")(TapHold)
 
 	-- The desktop layout a pause, a resume and a quit switch to (Layout menu).
 	do
