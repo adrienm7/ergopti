@@ -709,7 +709,7 @@ function renderAppPairsTable(aggData) {
 /**
  * Renders four time-series charts driven by rich.by_date:
  *   #29 daily trio (focus_ms, chars, switches) on dual axes
- *   #30 daily active ratio (active_ms / max(0, focus_ms - passive_ms))
+ *   #30 daily active ratio (active_ms / focus_ms)
  *   #31 daily stacked area by category
  *   #32 daily first / last typed minute as two lines
  */
@@ -787,8 +787,8 @@ function renderDailyTrajectories(aggData) {
 	const c30 = document.getElementById('daily_active_ratio_chart');
 	if (c30) {
 		const ratios = dates.map((d) => {
-			const eff = Math.max(0, (byDate[d].time_ms || 0) - (byDate[d].passive_ms || 0));
-			return eff > 0 ? ((byDate[d].active_ms || 0) / eff) * 100 : 0;
+			const focus_ms = byDate[d].time_ms || 0;
+			return focus_ms > 0 ? ((byDate[d].active_ms || 0) / focus_ms) * 100 : 0;
 		});
 		const colors = ratios.map((value) => {
 			const r = +value.toFixed(1);

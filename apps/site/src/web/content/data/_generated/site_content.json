@@ -43157,10 +43157,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 949,
+			"js_checks": 950,
 			"windows_ahk_files": 2097,
 			"macos_lua_files": 2470,
-			"linux_lua_files": 1122,
+			"linux_lua_files": 1123,
 			"shared_lua_files": 2
 		}
 	},

@@ -322,7 +322,7 @@ _KL_ContextCloseTail(AppendFn := unset) {
 		if !KLHook.capture_stopping
 			return false
 		if !IsObject(KLHook.context_stop) {
-			if KL_CaptureHeld() && KLHook.suspend_tick > 0 {
+			if (KL_CaptureHeld() || KLHook.passive) && KLHook.suspend_tick > 0 {
 				KL_Hook_AdvanceContextWatermarks(TickElapsed64(KLHook.suspend_tick))
 				KLHook.suspend_tick := A_TickCount
 			}

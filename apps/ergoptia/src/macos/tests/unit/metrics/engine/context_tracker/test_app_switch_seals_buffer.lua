@@ -40,6 +40,7 @@ local function drive_activation(options)
 		active_app_bundle = "com.example.a",
 		active_app_path = "/Applications/App A.app",
 		active_app_pid = 101,
+		passive_kind = options.passive_kind,
 		active_win_title = "Document A",
 		session_app_name = "App A",
 		session_win_title = "Document A",
@@ -176,6 +177,21 @@ helpers.describe("keystats/context_tracker application boundary (HS-120)", funct
 		helpers.assert_eq(result.rows[2].next_app, "App B")
 		helpers.assert_eq(result.state.active_app_name, "App B")
 		helpers.assert_eq(#result.state.buffer_events, 0)
+	end)
+
+	-- The login window can come forward after the lock edge closed the interval,
+	-- and the next application before the unlock edge: that span is locked_ms.
+	for _, kind in ipairs({ "lock", "sleep" }) do
+		helpers.it("credits no application time under an open " .. kind .. " (metrics-passive-partition)", function()
+			local result = drive_activation({ active_app_name = "loginwindow", passive_kind = kind })
+			helpers.assert_eq(result.rows[#result.rows].type, "app_switch")
+			helpers.assert_eq(result.rows[#result.rows].duration_ms, 0)
+			helpers.assert_eq(result.state.active_app_name, "App B")
+		end)
+	end
+
+	helpers.it("credits the whole interval with no passive period open (metrics-passive-partition)", function()
+		helpers.assert_eq(drive_activation({}).rows[1].duration_ms, NOW_NS / 1000000 - 1000)
 	end)
 
 	helpers.it("also seals mouse-only context instead of guarding on key events", function()
