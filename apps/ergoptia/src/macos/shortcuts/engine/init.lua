@@ -43,10 +43,19 @@ local function invalidate_binding_lifecycle()
 	binding_lifecycle_epoch = binding_lifecycle_epoch + 1
 end
 
+--- Tells the sequences that the Shortcuts switch, and not a pause, was turned.
+--- @param claim string Stable claim identity.
+--- @param on boolean
+local function tell_feature_switch(claim, on)
+	local sequences = claim == DEFAULT_BINDING_PAUSE_CLAIM and package.loaded["shortcuts.engine.sequences"]
+	if sequences then sequences.set_feature(on) end
+end
+
 --- Publishes one admission-authoritative pause claim.
 --- @param claim string Stable claim identity.
 local function add_binding_pause_claim(claim)
 	binding_pause_claims[claim] = true
+	tell_feature_switch(claim, false)
 	invalidate_binding_lifecycle()
 end
 
@@ -403,6 +412,7 @@ function M.release_bindings_pause_claim(parent)
 	local claim = binding_pause_claim(parent)
 	if binding_pause_claims[claim] == true then
 		binding_pause_claims[claim] = nil
+		tell_feature_switch(claim, true)
 		invalidate_binding_lifecycle()
 	end
 	return true

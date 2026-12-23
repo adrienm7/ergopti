@@ -57,7 +57,7 @@ local function fixture(body, world)
 		is_active = function() return next(tap_actions) ~= nil end,
 		lone_tap_max_ms = function() return 500 end,
 		claims_tap = function(id) return tap_actions[id] ~= nil end,
-		set_release_pairs = function(list) seen.release_pairs = list end,
+		set_release_pairs = function(list, shortcuts_on) seen.release_pairs, seen.pairs_live = list, shortcuts_on() end,
 	})
 	local Sequences = require("shortcuts.engine.sequences")
 	Sequences.start({
@@ -67,6 +67,7 @@ local function fixture(body, world)
 		notify = function(message, opts) seen.notices[#seen.notices + 1] = (opts and opts.title or "") .. "|" .. message end,
 		app = function() return world.app end,
 		active = function() return world.active ~= false end,
+		enabled = function() return world.enabled ~= false end,
 		action_label = function(action) return "<" .. action .. ">" end,
 	})
 	function seen.advance(to) World.advance(seen, to) end
@@ -180,6 +181,14 @@ helpers.describe("shortcut sequences: Linux adapter: two modifiers released toge
 		seen.advance(4000)
 		helpers.assert_eq(seen.executed, {})
 		restore()
+	end)
+
+	helpers.it("(sequences-linux) with Shortcuts off the tap-holds keep the taps of the two keys", function()
+		for _, enabled in ipairs({ true, false }) do
+			local _, seen = fixture("", { enabled = enabled })
+			helpers.assert_eq(seen.pairs_live, enabled)
+			restore()
+		end
 	end)
 
 	helpers.it("(sequences-linux) none switches the shipped release off", function()

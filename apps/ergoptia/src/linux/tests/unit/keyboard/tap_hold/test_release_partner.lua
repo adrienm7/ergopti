@@ -26,11 +26,13 @@ local function actions(drive, events, at)
 	return ran
 end
 
+local function shortcuts_on() return true end
+
 helpers.describe("release partner: one gesture, one action (release-chord)", function()
 	for name, text in pairs({ ["single taps"] = PLAIN, ["tap dances"] = DANCES }) do
 		helpers.it("(release-chord) no order of the two keys taps, with " .. name, function()
 			Session.with_session(text, function(drive, s)
-				s.manager.set_release_pairs({ { "left_ctrl", "left_shift" } })
+				s.manager.set_release_pairs({ { "left_ctrl", "left_shift" } }, shortcuts_on)
 				local at = 1000
 				for _, order in ipairs({ { SHIFT, CTRL, SHIFT, CTRL }, { SHIFT, CTRL, CTRL, SHIFT },
 					{ CTRL, SHIFT, CTRL, SHIFT }, { CTRL, SHIFT, SHIFT, CTRL } }) do
@@ -41,7 +43,7 @@ helpers.describe("release partner: one gesture, one action (release-chord)", fun
 				helpers.assert_eq(actions(drive, { { SHIFT, 1, at }, { SHIFT, 0, at + 80 } }, at), "copy")
 				at = at + 3000
 				helpers.assert_eq(actions(drive, { { CTRL, 1, at }, { CTRL, 0, at + 80 } }, at), "paste")
-				s.manager.set_release_pairs({})
+				s.manager.set_release_pairs({}, shortcuts_on)
 			end)
 		end)
 
@@ -52,13 +54,27 @@ helpers.describe("release partner: one gesture, one action (release-chord)", fun
 						{ SHIFT, 0, at + 120 }, { CTRL, 0, at + 150 }, { false, 0, at + 1000 } }))
 				end
 				local before = chord(1000)
-				s.manager.set_release_pairs({ { "left_ctrl", "left_shift" } })
+				s.manager.set_release_pairs({ { "left_ctrl", "left_shift" } }, shortcuts_on)
 				helpers.assert_eq(chord(5000), before)
 				helpers.assert_true(before:find(T .. ":1", 1, true) ~= nil, before)
-				s.manager.set_release_pairs({})
+				s.manager.set_release_pairs({}, shortcuts_on)
 			end)
 		end)
 	end
+
+	helpers.it("(release-chord) with Shortcuts off, a Ctrl under Shift taps, and no longer once it is back on", function()
+		Session.with_session(PLAIN, function(drive, s)
+			local on = false
+			s.manager.set_release_pairs({ { "left_ctrl", "left_shift" } }, function() return on end)
+			local function under_shift(at)
+				return actions(drive, { { SHIFT, 1, at }, { CTRL, 1, at + 30 }, { CTRL, 0, at + 100 }, { SHIFT, 0, at + 130 } }, at)
+			end
+			helpers.assert_eq(under_shift(1000), "paste")
+			on = true
+			helpers.assert_eq(under_shift(4000), "", "the switch is asked at each tap")
+			s.manager.set_release_pairs({}, shortcuts_on)
+		end)
+	end)
 
 	helpers.it("(release-chord) with no pair bound, a Ctrl under Shift still taps", function()
 		Session.with_session(PLAIN, function(drive)

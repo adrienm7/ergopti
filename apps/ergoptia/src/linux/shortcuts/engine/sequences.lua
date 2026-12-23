@@ -157,19 +157,20 @@ local function build(deps)
 		translate = I18n.get,
 		action_label = deps.action_label,
 	})
-	TapHold.set_release_pairs(session:release_pairs())
+	TapHold.set_release_pairs(session:release_pairs(), deps.enabled)
 	return session
 end
 
 --- The one session of this adapter, built from the configuration.
 local Owner = require("shortcuts.engine.sequences.driver").owner({
 	tag = LOG, logger = Logger, build = build,
-	required = { "defer", "execute", "press", "notify", "app", "active", "action_label" },
+	required = { "defer", "execute", "press", "notify", "app", "active", "enabled", "action_label" },
 })
 
 --- Starts the adapter; a second start is refused.
 --- @param deps table { defer(fn, delay_ms), execute(action, binding_id), press(combo), notify(message, opts),
----   app() -> string|nil, active() -> boolean, action_label(action) -> string }.
+---   app() -> string|nil, active() -> boolean (each step), enabled() -> boolean (the Shortcuts switch),
+---   action_label(action) -> string }.
 M.start = Owner.start
 
 --- Rebuilds the session after a configuration change.
@@ -178,7 +179,7 @@ M.reload = Owner.reload
 --- Stops the adapter; start() may run again. The tap-holds tap as if no pair were bound.
 function M.stop()
 	Owner.stop()
-	require("tap_hold.engine.manager").set_release_pairs({})
+	require("tap_hold.engine.manager").set_release_pairs({}, function() return false end)
 end
 
 --- Lets every key through while the editor records one.

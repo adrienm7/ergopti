@@ -35,6 +35,7 @@ function M.start(daemon)
 		press = function(combo) return (require("gestures.engine.combo_emitter").press(combo)) end,
 		notify = function(message, notice) return require("platform.system.notifier").send(message, notice) end,
 		app = daemon.app,
+		enabled = daemon.enabled,
 		active = function()
 			return not daemon.dry_run and not daemon.paused() and daemon.enabled() and daemon.blocks_text() ~= true
 		end,
