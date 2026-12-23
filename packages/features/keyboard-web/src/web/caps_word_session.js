@@ -168,7 +168,7 @@ function tick(state, nowMs) {
 /**
  * Creates one CapsWord session owner, off until activate().
  * @param {object} policy Compiled policy (compilePolicy().policy).
- * @returns {object} The session: activate, deactivate, toggle, setPolicy,
+ * @returns The session: activate, deactivate, toggle, setPolicy,
  *   typeText, pressKey, pointer, tick, deadline and the `active` flag.
  */
 export function createCapsWord(policy) {

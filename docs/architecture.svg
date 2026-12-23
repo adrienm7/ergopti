@@ -6,7 +6,7 @@
 	</defs>
 	<rect width="1240" height="492" fill="#ffffff"/>
 	<text x="30" y="34" font-size="18" font-weight="600" fill="#1f2328">Module dependencies</text>
-	<text x="30" y="56" font-size="12" fill="#59636e">24 modules, 18 edges; an arrow points from a module to the module it imports.</text>
+	<text x="30" y="56" font-size="12" fill="#59636e">24 modules, 19 edges; an arrow points from a module to the module it imports.</text>
 	<text x="30" y="84" font-size="13" font-weight="600" fill="#59636e">apps</text>
 	<text x="280" y="84" font-size="13" font-weight="600" fill="#59636e">analysis</text>
 	<text x="530" y="84" font-size="13" font-weight="600" fill="#59636e">features</text>
@@ -46,6 +46,7 @@
 	<path d="M960,305 C1000,305 1000,353 960,353" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>layout-optimot -&gt; layouts (packages/layout/layout-optimot/package.json: @ergopti/layouts)</title></path>
 	<path d="M960,353 C1000,353 1000,257 960,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>layouts -&gt; keyviz (packages/layout/layouts/package.json: @ergopti/keyviz)</title></path>
 	<path d="M1030,209 C995,209 995,257 960,257" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>metrics -&gt; keyviz (packages/services/metrics/tests/web/unit/recorder.test.js: ../../../../../layout/keyviz/src/common/index.js)</title></path>
+	<path d="M460,209 C500,209 500,113 460,113" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>optimizer -&gt; analyzer (packages/analysis/optimizer/package.json: @ergopti/analyzer)</title></path>
 	<path d="M210,209 C370,209 370,113 530,113" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; emulator (apps/site/src/web/lib/islands/playground/Playground.svelte: @ergopti/emulator)</title></path>
 	<path d="M210,209 C370,209 370,209 530,209" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; hotstrings (apps/site/src/web/lib/islands/playground/engine.js: @ergopti/hotstrings/web)</title></path>
 	<path d="M210,209 C370,209 370,305 530,305" fill="none" stroke="#59636e" stroke-width="1.4" stroke-opacity="0.85" marker-end="url(#arrow)"><title>site -&gt; hotstrings-web (apps/site/src/web/lib/islands/playground/engine.js: @ergopti/hotstrings-web)</title></path>

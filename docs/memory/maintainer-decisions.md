@@ -4958,6 +4958,9 @@ propose a split again unless a package has contributors or users of its own who 
 - keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with 2.0.0, the release first planned as 1.3; the
   npm organisation `ergopti` exists since 2026-12-23. A package is prepared when its `package.json` has a
   `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
+- The second wave is prepared since 2026-12-24: keyboard-web, emulator (which needs it) and optimizer (beside the
+  analyzer). They stay private until the maintainer publishes them.
+- npm shows the address of the publishing account to everyone: the maintainer's private one must not be on it.
 - npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
   their own account; the workflow publishes every later one.
 - The analyzer goes without the layout library: most of its layouts belong to others, many with no licence stated.

@@ -1,8 +1,25 @@
 {
 	"name": "@ergopti/emulator",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
+	"description": "Type in a web page as if a keyboard remapper ran: layouts with dead keys, layers, CapsWord, tap-hold and text expansion, composed into plain edits of a text field.",
+	"keywords": [
+		"keyboard",
+		"keyboard-layout",
+		"emulator",
+		"remapper",
+		"dead-keys",
+		"tap-hold",
+		"typing",
+		"text-expansion"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/features/emulator#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/features/emulator"
+	},
 	"license": "MIT",
 	"type": "module",
 	"main": "src/web/index.js",
@@ -10,12 +27,33 @@
 		".": "./src/web/index.js",
 		"./package.json": "./package.json"
 	},
+	"files": [
+		"src/web",
+		"!src/web/demo",
+		"types",
+		"README.md",
+		"CHANGELOG.md"
+	],
 	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
 	"dependencies": {
-		"@ergopti/keyboard-web": "0.0.0",
+		"@ergopti/keyboard-web": "0.1.0",
 		"@ergopti/layouts": "0.1.0"
 	},
 	"scripts": {
 		"test": "node --experimental-strip-types --no-warnings --test \"tests/*/*/*.test.js\""
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/web/index.d.ts",
+				"default": "./src/web/index.js"
+			},
+			"./package.json": "./package.json"
+		}
 	}
 }

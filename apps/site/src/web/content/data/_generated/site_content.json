@@ -2920,7 +2920,7 @@
 			"parent": null,
 			"dir": "packages/analysis/optimizer",
 			"description": "Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -2958,7 +2958,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/optimizer",
-				"summary": "Searches for better keyboard layouts by swapping keys under the analyzer's\nscore, for the Lab and the site optimiser page.",
+				"summary": "Search for a better keyboard layout on your own texts.\n\nIt moves keys, scores each arrangement with [`@ergopti/analyzer`](https://www.npmjs.com/package/@ergopti/analyzer) and\nkeeps the best, within the limits you set: keys that must stay (the Ctrl + Z X C V shortcuts), letters only or\npunctuation too, digits, the AltGr level. The same seed gives the same layout on every machine, in Node or in a Web\nWorker.\n\n```sh\nnpm install @ergopti/optimizer @ergopti/analyzer\n```\n\n<!-- example -->\n\n```js\nimport * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of [\n\t['QWERTY', qwerty],\n\t['Found', layout]\n]) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);\n```\n\nIt prints:\n\n```text\nQWERTY: mark 100\nFound: mark 229\nk r o l under the left hand\n```\n\nOne sentence is only an example, and the search fits it too closely. Use a long text in the languages you type, and\nseveral restarts. The result is the best arrangement for the analyzer's weights, not the best layout for everybody.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -2987,6 +2987,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/optimizer @ergopti/analyzer"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import * as analyzer from '@ergopti/analyzer';\nimport { incrementalObjective, problem, run } from '@ergopti/optimizer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));\n\n// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.\nconst [qwerty] = analyzer.libraryLayouts();\nconst search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });\nconst { layout } = run(search, {\n\tobjective: incrementalObjective(analyzer, ngrams),\n\tseed: 1,\n\titerations: 2000,\n\trestarts: 1\n});\n\nfor (const [name, candidate] of [\n\t['QWERTY', qwerty],\n\t['Found', layout]\n]) {\n\tconst { score } = analyzer.analyse(candidate, ngrams);\n\tconsole.log(`${name}: mark ${Math.round(score.mark)}`);\n}\nconsole.log(\n\t['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),\n\t'under the left hand'\n);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "QWERTY: mark 100\nFound: mark 229\nk r o l under the left hand"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:layout-optimizer"
@@ -2995,11 +3010,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the Lab's layout_optimizer folder of the app tree.",
-						"The keys to pin are at least 44 px wide (WCAG 2.5.5)."
+						"First version: the search, its constraints and its methods as one ES module, with type declarations."
 					]
 				}
 			],
@@ -3439,7 +3453,7 @@
 							}
 						],
 						"returns": {
-							"type": "{step: function(number): object, done: function(): boolean, result: function(): object}",
+							"type": "{step: function(number): object, done: function(): boolean, result: function(object=): SearchResult}",
 							"description": ""
 						},
 						"throws": [],
@@ -3466,7 +3480,7 @@
 							}
 						],
 						"returns": {
-							"type": "object",
+							"type": "SearchResult",
 							"description": "createSearch's result()."
 						},
 						"throws": [],
@@ -3495,7 +3509,7 @@
 			"parent": null,
 			"dir": "packages/features/emulator",
 			"description": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -3537,7 +3551,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/emulator",
-				"summary": "Composes the web adapters into one live emulation of the app that turns physical key events into typed text, for the site.",
+				"summary": "Type in a web page as if a keyboard remapper ran: a layout with its dead keys, layers, CapsWord, tap-hold keys and text\nexpansion, composed into plain edits of a text field.\n\nA visitor can try a layout or a setting without installing anything. You choose the parts: only a layout is needed, and\neach feature is a package of its own that you add ([`@ergopti/tap-hold`](https://www.npmjs.com/package/@ergopti/tap-hold),\n[`@ergopti/keyboard-web`](https://www.npmjs.com/package/@ergopti/keyboard-web),\n[`@ergopti/hotstrings-web`](https://www.npmjs.com/package/@ergopti/hotstrings-web)).\n\n```sh\nnpm install @ergopti/emulator @ergopti/layouts\n```\n\n<!-- example -->\n\n```js\nimport { readFile } from 'node:fs/promises';\nimport { applyOps, createEmulator } from '@ergopti/emulator';\nimport { CAPS_WORD_DEFAULTS, compilePolicy, createCapsWord } from '@ergopti/keyboard-web';\nimport { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\n\nconst { file, keycode_convention } = catalogueEntry('ergopti');\nconst url = new URL(import.meta.resolve(`@ergopti/layouts/registry/${file}`));\nconst capsWord = compilePolicy(CAPS_WORD_DEFAULTS);\nif (!capsWord.ok) throw new Error(capsWord.reason);\nconst emulator = createEmulator({\n\ttypist: createTypist(compileLayout(await readFile(url, 'utf8'), keycode_convention)),\n\tcapsWord: createCapsWord(capsWord.policy)\n});\n\n// The keys a QWERTY keyboard marks A, S and D, then Space, first with CapsWord on.\nlet state = { value: '', start: 0, end: 0 };\nlet at = 0;\nemulator.toggleCapsWord(at);\nfor (const code of ['KeyA', 'KeyS', 'KeyD', 'Space', 'KeyA', 'KeyS', 'KeyD']) {\n\t({ state } = applyOps(state, emulator.keydown({ code, at: (at += 100) })));\n\temulator.keyup({ code, at: (at += 50) });\n}\nconsole.log(state.value);\n```\n\nIt prints:\n\n```text\nAIE aie\n```\n\nIn a page, `fromKeyboardEvent(event)` turns a browser event into the emulator's; the full wiring is\n[below](#public-api).\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -3566,6 +3580,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/emulator @ergopti/layouts"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { readFile } from 'node:fs/promises';\nimport { applyOps, createEmulator } from '@ergopti/emulator';\nimport { CAPS_WORD_DEFAULTS, compilePolicy, createCapsWord } from '@ergopti/keyboard-web';\nimport { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\n\nconst { file, keycode_convention } = catalogueEntry('ergopti');\nconst url = new URL(import.meta.resolve(`@ergopti/layouts/registry/${file}`));\nconst capsWord = compilePolicy(CAPS_WORD_DEFAULTS);\nif (!capsWord.ok) throw new Error(capsWord.reason);\nconst emulator = createEmulator({\n\ttypist: createTypist(compileLayout(await readFile(url, 'utf8'), keycode_convention)),\n\tcapsWord: createCapsWord(capsWord.policy)\n});\n\n// The keys a QWERTY keyboard marks A, S and D, then Space, first with CapsWord on.\nlet state = { value: '', start: 0, end: 0 };\nlet at = 0;\nemulator.toggleCapsWord(at);\nfor (const code of ['KeyA', 'KeyS', 'KeyD', 'Space', 'KeyA', 'KeyS', 'KeyD']) {\n\t({ state } = applyOps(state, emulator.keydown({ code, at: (at += 100) })));\n\temulator.keyup({ code, at: (at += 50) });\n}\nconsole.log(state.value);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "AIE aie"
+					},
+					{
 						"section": "Public API",
 						"language": "js",
 						"code": "import { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\nimport { applyOps, createEmulator, fromKeyboardEvent } from '@ergopti/emulator';\n\nconst entry = catalogueEntry('ergopti_plus');\nconst typist = createTypist(compileLayout(keylayoutText, entry.keycode_convention));\nconst emulator = createEmulator({\n\ttypist /*, tapHold, nav, capsWord, repeat, hotstrings, typography, recorder */\n});\n\nlet state = { value: '', start: 0, end: 0 };\nfield.addEventListener('keydown', (event) => {\n\tevent.preventDefault(); // the emulation types, never the browser's own layout\n\tconst result = applyOps(state, emulator.keydown(fromKeyboardEvent(event)));\n\tstate = result.state; // write state.value and the selection back to the field\n\tshow(result.rest); // shortcuts, system actions, layer and CapsWord changes\n});\nfield.addEventListener('keyup', (event) =>\n\temulator.keyup({ code: event.code, at: event.timeStamp })\n);\nsetInterval(() => apply(emulator.tick(performance.now())), 20); // tap-hold thresholds, CapsWord idle"
@@ -3579,11 +3608,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created.",
-						"Typography while typing: the optional `typography` part and its demo switch."
+						"First version: the composer of the web adapters, with type declarations."
 					]
 				}
 			],
@@ -3594,7 +3622,7 @@
 						"name": "createEmulator",
 						"kind": "function",
 						"signature": "createEmulator(parts)",
-						"description": "Creates an emulator.",
+						"description": "Creates an emulator. The features come from the other packages of the scope,\nnamed here without it: a scope reads as a JSDoc tag.",
 						"params": [
 							{
 								"name": "parts",
@@ -3606,54 +3634,54 @@
 								"name": "parts.typist",
 								"type": "object",
 								"optional": false,
-								"description": "@ergopti/layouts createTypist(...) (required)."
+								"description": "createTypist(...) of layouts (required)."
 							},
 							{
 								"name": "parts.tapHold",
 								"type": "{engine: object, names: object}",
 								"optional": true,
-								"description": "@ergopti/tap-hold engine and key names."
+								"description": "The engine and the key names of tap-hold."
 							},
 							{
 								"name": "parts.nav",
 								"type": "object",
 								"optional": true,
-								"description": "@ergopti/keyboard-web createNavLayer(...), for a hold_layer."
+								"description": "createNavLayer(...) of keyboard-web, for a hold_layer."
 							},
 							{
 								"name": "parts.capsWord",
 								"type": "object",
 								"optional": true,
-								"description": "@ergopti/keyboard-web createCapsWord(policy)."
+								"description": "createCapsWord(policy) of keyboard-web."
 							},
 							{
 								"name": "parts.repeat",
 								"type": "{magicKey: string, delimiterChars: unknown, resolve: Function}",
 								"optional": true,
-								"description": "The magic key and keyboard-web's repeatKey."
+								"description": "The magic key and repeatKey of keyboard-web."
 							},
 							{
 								"name": "parts.hotstrings",
 								"type": "{matcher: object, undo?: object, expand?: Function}",
 								"optional": true,
-								"description": "A @ergopti/hotstrings-web HotstringMatcher, its ExpansionUndo and expandOutput."
+								"description": "A HotstringMatcher of hotstrings-web, its ExpansionUndo and expandOutput."
 							},
 							{
 								"name": "parts.typography",
 								"type": "{engine: object, undo: object}",
 								"optional": true,
-								"description": "A @ergopti/hotstrings-web TypographyEngine and an ExpansionUndo of its own."
+								"description": "A TypographyEngine of hotstrings-web and an ExpansionUndo of its own."
 							},
 							{
 								"name": "parts.recorder",
 								"type": "object",
 								"optional": true,
-								"description": "@ergopti/metrics createRecorder(...)."
+								"description": "createRecorder(...) of metrics."
 							}
 						],
 						"returns": {
-							"type": "object",
-							"description": "keydown, keyup, tick, pointer, toggleCapsWord, reset, buffer, layer."
+							"type": null,
+							"description": "The emulator: keydown, keyup, tick, pointer, toggleCapsWord, reset, buffer, layer."
 						},
 						"throws": [],
 						"deprecated": false,
@@ -5134,7 +5162,7 @@
 			"parent": null,
 			"dir": "packages/features/keyboard-web",
 			"description": "The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora.",
-			"version": "0.0.0",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -5163,7 +5191,7 @@
 			"where": [],
 			"readme": {
 				"title": "@ergopti/keyboard-web",
-				"summary": "The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora.",
+				"summary": "CapsWord, a navigation layer and a repeat key for the browser, decided from plain key events.\n\n- **CapsWord** types one word in capitals, then ends by itself: no Caps Lock to forget.\n- A **navigation layer** turns letters into arrows, Home, End or Delete while a key is held.\n- The **repeat key** doubles the letter before it, so a double letter needs no double press.\n\nYou give the events and their times, it returns what applications would receive. It has no DOM, no timer and no\ndependency, so it runs in a demo, a typing trainer or a test. It sees the page's own events only: it cannot remap the\nkeyboard of the system.\n\n```sh\nnpm install @ergopti/keyboard-web\n```\n\n<!-- example -->\n\n```js\nimport {\n\tCAPS_WORD_DEFAULTS,\n\tcompilePolicy,\n\tcreateCapsWord,\n\tcreateNavLayer,\n\tdefaultDelimiterChars,\n\trepeatKey\n} from '@ergopti/keyboard-web';\n\n// CapsWord: capitals until the word ends.\nconst compiled = compilePolicy(CAPS_WORD_DEFAULTS);\nif (!compiled.ok) throw new Error(compiled.reason);\nconst capsWord = createCapsWord(compiled.policy);\ncapsWord.activate(0);\nlet typed = '';\nfor (const [index, char] of [...'nasa is'].entries())\n\ttyped += capsWord.typeText(char, index * 100).text;\nconsole.log(typed);\n\n// The navigation layer: 3 then K moves the caret three times.\nconst nav = createNavLayer({ os: 'windows', layer: 'nav' });\nnav.enter();\nnav.press('Digit3');\nconsole.log(nav.press('KeyK')?.chords.length, 'arrow presses');\n\n// The repeat key: « po » then the key gives « poo ».\nconst repeat = repeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });\nconsole.log(repeat.fires && repeat.replacement);\n```\n\nIt prints:\n\n```text\nNASA is\n3 arrow presses\no\n```\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -5192,6 +5220,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/keyboard-web"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import {\n\tCAPS_WORD_DEFAULTS,\n\tcompilePolicy,\n\tcreateCapsWord,\n\tcreateNavLayer,\n\tdefaultDelimiterChars,\n\trepeatKey\n} from '@ergopti/keyboard-web';\n\n// CapsWord: capitals until the word ends.\nconst compiled = compilePolicy(CAPS_WORD_DEFAULTS);\nif (!compiled.ok) throw new Error(compiled.reason);\nconst capsWord = createCapsWord(compiled.policy);\ncapsWord.activate(0);\nlet typed = '';\nfor (const [index, char] of [...'nasa is'].entries())\n\ttyped += capsWord.typeText(char, index * 100).text;\nconsole.log(typed);\n\n// The navigation layer: 3 then K moves the caret three times.\nconst nav = createNavLayer({ os: 'windows', layer: 'nav' });\nnav.enter();\nnav.press('Digit3');\nconsole.log(nav.press('KeyK')?.chords.length, 'arrow presses');\n\n// The repeat key: « po » then the key gives « poo ».\nconst repeat = repeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });\nconsole.log(repeat.fires && repeat.replacement);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "NASA is\n3 arrow presses\no"
+					},
+					{
 						"section": "Public API",
 						"language": "js",
 						"code": "import {\n\tCAPS_WORD_DEFAULTS,\n\tcompilePolicy,\n\tcreateCapsWord,\n\tcreateNavLayer,\n\tdefaultDelimiterChars,\n\trepeatKey\n} from '@ergopti/keyboard-web';\n\nconst capsWord = createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy);\ncapsWord.activate(event.timeStamp);\ncapsWord.typeText('a', event.timeStamp); // { text: 'A', ended: false, reason: null }\nsetTimeout(() => capsWord.tick(performance.now()), capsWord.deadline() - performance.now());\n\nconst nav = createNavLayer({ os: 'windows', layer: 'nav' });\nnav.enter();\nnav.press('Digit3');\nnav.press('KeyK').chords; // three ArrowLeft chords\n\nrepeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });\n// { fires: true, replacement: 'o', backspaceCount: 1 }"
@@ -5205,10 +5248,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created as an ES web package: CapsWord, the navigation layer, and the repeat and magic keys, from generated projections of the shared data, replaying the drivers' corpora."
+						"First version: the CapsWord rules, the navigation layer and the repeat key, with type declarations."
 					]
 				}
 			],
@@ -5672,7 +5715,7 @@
 							}
 						],
 						"returns": {
-							"type": "object",
+							"type": null,
 							"description": "The session: activate, deactivate, toggle, setPolicy, typeText, pressKey, pointer, tick, deadline and the `active` flag."
 						},
 						"throws": [],
@@ -5715,8 +5758,8 @@
 							}
 						],
 						"returns": {
-							"type": "object",
-							"description": "{ enter, leave, held, count, press }."
+							"type": null,
+							"description": "The layer: enter, leave, held, count and press."
 						},
 						"throws": [],
 						"deprecated": false,

@@ -130,9 +130,17 @@ function emulationOf(binding) {
 // ========================
 
 /**
+ * What a key does in the layer.
+ * @typedef {{code: string, canonical: string, kind: string, action: string|null,
+ *   labelKey: string|null, group: string|null, handler: string|null, emulation: string,
+ *   chords: readonly {key: string, mods?: readonly string[]}[]}} NavPress
+ *   `chords` is what the driver sends, the repeat count applied.
+ */
+
+/**
  * Creates the state of one layer: its repeat count while it is held.
  * @param {{os: string, layer: string}} options The OS emulated and the layer id.
- * @returns {object} { enter, leave, held, count, press }.
+ * @returns The layer: enter, leave, held, count and press.
  */
 export function createNavLayer(options) {
 	const { os, layer } = options || {};
@@ -165,9 +173,7 @@ export function createNavLayer(options) {
 		/**
 		 * One key pressed while the layer is held.
 		 * @param {string} code KeyboardEvent.code.
-		 * @returns {object|null} Null when the key keeps its normal behaviour; else
-		 *   { code, canonical, kind, action, labelKey, group, handler, emulation,
-		 *   chords } where chords is what the driver sends, the repeat applied.
+		 * @returns {NavPress|null} Null when the key keeps its normal behaviour.
 		 */
 		press(code) {
 			if (!held) throw new Error('nav_layer: a layer press needs the layer held');

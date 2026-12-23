@@ -1046,6 +1046,12 @@ var LAYOUT_OPTIMIZER = (function () {
 	}
 
 	/**
+	 * What a search found: the best layout, its objective (score), the engine's score
+	 * of it, and with a changeCost what it changes from the start (changed()).
+	 * @typedef {{method: string, score: number, engineScore: number, startScore: number, restart: number, evaluations: number, assignment: number[], layout: {id: string, name: string, rows: Record<string, (string|null)[]>, dead?: object}, change: object|null}} SearchResult
+	 */
+
+	/**
 	 * A resumable search over several restarts.
 	 * @param {object} p - From problem().
 	 * @param {{objective: function(object): number, method?: string, seed?: number,
@@ -1060,7 +1066,7 @@ var LAYOUT_OPTIMIZER = (function () {
 	 *   the whole run, and the annealing's cooling then follows the clock (now,
 	 *   Date.now by default); cacheLimit is the number of scored arrangements
 	 *   kept (CACHE_LIMIT).
-	 * @returns {{step: function(number): object, done: function(): boolean, result: function(): object}}
+	 * @returns {{step: function(number): object, done: function(): boolean, result: function(object=): SearchResult}}
 	 */
 	function createSearch(p, settings) {
 		const s = Object.assign(
@@ -1517,11 +1523,7 @@ var LAYOUT_OPTIMIZER = (function () {
 				stopped = true;
 			},
 			progress,
-			/**
-			 * The best arrangement so far: its layout, its objective (score), the
-			 * engine's score of it (engineScore) and, when a changeCost is given,
-			 * what it changes from the start (changeCost's changed()).
-			 */
+			/** The best arrangement so far, as SearchResult describes it. */
 			result(identity) {
 				return {
 					method: s.method,
@@ -1543,7 +1545,7 @@ var LAYOUT_OPTIMIZER = (function () {
 	 * @param {object} p - From problem().
 	 * @param {object} settings - As createSearch, plus onProgress(progress) and
 	 *   progressEvery (iterations between two calls, 200 by default).
-	 * @returns {object} createSearch's result().
+	 * @returns {SearchResult} createSearch's result().
 	 */
 	function run(p, settings) {
 		const search = createSearch(p, settings);

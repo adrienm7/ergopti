@@ -350,20 +350,21 @@ function reset(state) {
 }
 
 /**
- * Creates an emulator.
+ * Creates an emulator. The features come from the other packages of the scope,
+ * named here without it: a scope reads as a JSDoc tag.
  * @param {object} parts
- * @param {object} parts.typist - @ergopti/layouts createTypist(...) (required).
- * @param {{engine: object, names: object}} [parts.tapHold] - @ergopti/tap-hold engine and key names.
- * @param {object} [parts.nav] - @ergopti/keyboard-web createNavLayer(...), for a hold_layer.
- * @param {object} [parts.capsWord] - @ergopti/keyboard-web createCapsWord(policy).
+ * @param {object} parts.typist - createTypist(...) of layouts (required).
+ * @param {{engine: object, names: object}} [parts.tapHold] - The engine and the key names of tap-hold.
+ * @param {object} [parts.nav] - createNavLayer(...) of keyboard-web, for a hold_layer.
+ * @param {object} [parts.capsWord] - createCapsWord(policy) of keyboard-web.
  * @param {{magicKey: string, delimiterChars: unknown, resolve: Function}} [parts.repeat] -
- *   The magic key and keyboard-web's repeatKey.
+ *   The magic key and repeatKey of keyboard-web.
  * @param {{matcher: object, undo?: object, expand?: Function}} [parts.hotstrings] -
- *   A @ergopti/hotstrings-web HotstringMatcher, its ExpansionUndo and expandOutput.
+ *   A HotstringMatcher of hotstrings-web, its ExpansionUndo and expandOutput.
  * @param {{engine: object, undo: object}} [parts.typography] -
- *   A @ergopti/hotstrings-web TypographyEngine and an ExpansionUndo of its own.
- * @param {object} [parts.recorder] - @ergopti/metrics createRecorder(...).
- * @returns {object} keydown, keyup, tick, pointer, toggleCapsWord, reset, buffer, layer.
+ *   A TypographyEngine of hotstrings-web and an ExpansionUndo of its own.
+ * @param {object} [parts.recorder] - createRecorder(...) of metrics.
+ * @returns The emulator: keydown, keyup, tick, pointer, toggleCapsWord, reset, buffer, layer.
  */
 export function createEmulator(parts) {
 	/** @type {EmulatorState} */

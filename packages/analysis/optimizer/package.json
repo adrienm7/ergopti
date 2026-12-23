@@ -1,8 +1,53 @@
 {
 	"name": "@ergopti/optimizer",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page.",
+	"description": "Search for a better keyboard layout on your own texts: swaps keys under the score of @ergopti/analyzer, within the constraints you set.",
+	"keywords": [
+		"keyboard",
+		"keyboard-layout",
+		"layout-optimizer",
+		"optimization",
+		"simulated-annealing",
+		"ergonomics",
+		"typing"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/analysis/optimizer#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/analysis/optimizer"
+	},
 	"license": "MIT",
-	"main": "src/common/optimizer_core.js"
+	"main": "src/common/optimizer_core.js",
+	"files": [
+		"dist",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"peerDependencies": {
+		"@ergopti/analyzer": "0.1.0"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./dist/index.d.mts",
+				"default": "./dist/index.mjs"
+			},
+			"./package.json": "./package.json"
+		},
+		"classicScripts": {
+			"scripts": [
+				"src/common/optimizer_core.js"
+			],
+			"global": "LAYOUT_OPTIMIZER"
+		}
+	}
 }
