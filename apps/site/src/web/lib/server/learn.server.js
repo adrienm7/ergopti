@@ -23,8 +23,9 @@ import { resolve as address } from '$app/paths';
 import history from '../../content/data/_history/site_history.json';
 import glossarySet from '../../content/learn/en/glossary-set.json';
 import pages from '../../content/learn/pages.json';
+import statuses from '../../content/learn/statuses.json';
 import { translator } from '../i18n/index.js';
-import { dataValue } from './data.server.js';
+import { dataValue, isPercentage } from './data.server.js';
 
 const { t, number } = translator();
 const files = import.meta.glob('../../content/learn/en/*/*.md', {
@@ -40,6 +41,8 @@ const FOLDER = { article: 'articles', term: 'glossary', post: 'posts' };
 const WORDS_PER_MINUTE = 220;
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const DEMO_LINE = /^::demo\{name="[^"]+"\}$/gm;
+/** The end of a key whose value is a system's status, a word to translate. */
+const STATUS = '.badge';
 const DATA_VALUE = /\{\{data:([^}]+)\}\}/g;
 
 const entries = new Map(
@@ -86,6 +89,8 @@ function anchor(text) {
 function printValue(key) {
 	const value = dataValue(key);
 	if (value === undefined) return `<mark>${t('learn.pending')}</mark>`;
+	if (key.endsWith(STATUS)) return statuses.en[value];
+	if (isPercentage(key)) return t('learn.percentage', { value });
 	return typeof value === 'number' ? number(value) : value;
 }
 

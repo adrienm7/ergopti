@@ -19,6 +19,7 @@ every rule of this page.
 - `pages.json`: the product pages a body may link to, by id.
 - `demos.json`: the interactive demo hooks a term or a body may name.
 - `data-keys.json`: the values a body may show from generated data.
+- `statuses.json`: how each language writes a release status.
 - `planned.json`: slugs planned but not written yet; a link to one is valid
   and the renderer shows its text without a link until the file lands.
 
@@ -84,7 +85,8 @@ dates would be the graft's. An article's and a term's `dateModified` is its
 - Links: `[text](term:<slug>)`, `[text](article:<slug>)`, `[text](post:<slug>)`
   and `[text](page:<id>)` for the site; an external link is a full `https://`
   URL that also appears in `sources` when it supports a claim.
-- Generated values: `{{data:<key>}}`, a key of `data-keys.json`. Never type a
+- Generated values: `{{data:<key>}}`, a key of `data-keys.json`. A share prints
+  its « % » itself; any other unit is written after it. Never type a
   measured number of Ergopti or of another layout by hand: the analyser's
   output changes with the corpus and the layout version.
 - Demos: a line `::demo{name="<id>"}` alone, with an id of `demos.json`.

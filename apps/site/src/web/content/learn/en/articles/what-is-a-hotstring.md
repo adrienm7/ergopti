@@ -255,7 +255,7 @@ every platform.
 
 [Ergoptia](page:ergoptia), the free companion app of the
 [Ergopti](term:ergopti) layout, has a hotstring engine on Windows (built on
-AutoHotkey), macOS (built on Hammerspoon) and Linux (in alpha). It works on any
+AutoHotkey), macOS (built on Hammerspoon) and Linux {{data:platforms.ergoptia.linux.badge}}. It works on any
 keyboard layout, not only Ergopti. It ships
 {{data:hotstrings.ergoptia.count}} ready-made hotstrings, grouped in families
 that you switch on or off from the menu:

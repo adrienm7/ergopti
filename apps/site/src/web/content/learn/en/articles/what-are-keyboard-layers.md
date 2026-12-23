@@ -273,7 +273,7 @@ to F12.
 The layer is data, not code: Ergoptia ships a recommended preset and you can
 change any key. Each system builds it its own way. On Windows the app
 registers the layer's keys through AutoHotkey, on macOS it writes a
-Karabiner-Elements rule, and on Linux, where the app is still in alpha, its own
+Karabiner-Elements rule, and on Linux {{data:platforms.ergoptia.linux.badge}} its own
 tap-hold engine runs the layer. Ergoptia can also bring Ergopti's AltGr symbol
 layer to other layouts, such as AZERTY. The
 [Ergoptia features page](page:ergoptia-features) shows the layer for each
