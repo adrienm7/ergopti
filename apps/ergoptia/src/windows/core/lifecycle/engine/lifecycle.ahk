@@ -273,7 +273,7 @@ _ReloadPreservingSuspendNonCritical(SuccessFn, ExistingBundle, RefusedFn,
 		; successor launched; a refusal releases it after the caller's callback.
 		ReleaseFn := OwnBundle ? _ConfigWriteTerminalRelease.Bind(OwnerBundle) : 0
 		ReloadFn := ReloadTerminalInvoke.Bind(OwnerBundle, SuccessFn,
-			LifecycleLaunchSuccessor.Bind(OwnerBundle), ReloadSuccessorPort(), CommitFn, AbortFn,
+			(*) => LifecycleLaunchSuccessor(OwnerBundle), ReloadSuccessorPort(), CommitFn, AbortFn,
 			_ReloadPreservingSuspendRefused.Bind(RefusedFn), ReleaseFn, RetractFn)
 		; The chords of pause time travel with the pause: the successor loads the
 		; new configuration, yet its restored pause keeps the chord that resumes.
