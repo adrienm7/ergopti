@@ -71,4 +71,4 @@ function tapSegments(slots, label, context) {
 	]);
 }
 
-module.exports = { SPEC_FILE, derive, load, tapActions, tapSegments };
+module.exports = { SPEC_FILE, load, tapActions, tapSegments };
