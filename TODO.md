@@ -241,17 +241,6 @@ Research of 2026-12-21. Nothing is implemented. The maintainer chose all three i
 - **Backup:** « Garder une copie de mes statistiques dans… », pointing at a synced folder (OneDrive, iCloud,
   Dropbox). Today, metrics are excluded from every backup.
 
-## Open since the 2026-11-17 pass
-
-- [ ] **Read the known-reader fixtures' observation in Windows CI.** The paste race against Windows' clipboard
-      readers is closed as far as a driver can close it: since 2026-12-13 every paste chord (TextSend, SendInstant,
-      the plain paste gesture) first waits out a reader of another process still holding the lock
-      (`CB_AwaitPasteReaders`, bound `CB_PASTE_READER_WAIT_MS`, refused and logged with the holder past it), checked
-      against a real reader woken by the write (`tests/fixtures/clipboard/update_reader.ahk`); a reader opening after
-      the chord still races the target's single open, and no process can reserve the lock for another. Left: read
-      `known_reader_pastes=1` from the `gesture-transform-native-render-focus` and `wrap-native-render-focus`
-      fixtures in the next Windows CI runs; the field check is `paste_woken_readers` in TODO-tests-windows.md.
-
 ## Full accessibility (maintainer request, 2026-11-16, very important)
 
 The goal is a totally accessible project: the site (ergopti.fr), Ergopti Studio (editor, Comparer, Optimiser,
@@ -804,17 +793,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
 - [ ] **[CI] macOS release cells.** The Ollama Go cell (cda1e10c5e) passes on the release candidate's own source;
       item 31's lane runs once its runtime build is green. The Developer ID signed run of item 40 is
       `karabiner_variants_signed` in TODO-tests-macos.md.
-- [ ] **[CI] Intermittent fixtures.** Read on 2026-12-16 over the last 100 `ci.yml` runs (44 failed): the COSMIC
-      toplevel fake (45119239568), the Windows `config` group and the `run_llm_model_browser` watchdog (43347126427)
-      never failed again, so they are closed. Fixed: the GitHub API 502 inside CI scripts (the macOS build's managed
-      Ollama handoff on `actions/runs/<id>/jobs`) now goes through `tools/ci/github-api-read.cjs`, which repeats a
-      5xx or a dropped connection after 5, 15 and 30 s (`test-github-api-read.cjs`). Also fixed: the site redirect
-      of run 49759306371 (main, 2026-12-16, « Install and launch (Stable site) » stayed on `/studio/`): the former
-      pages' forwarding script came after `app.html`'s parser-blocking `a11y_prefs.js`, so a slow download held
-      the visitor there; holding that download reproduced it on both engines. `apps/site/src/web/hooks.server.js` now
-      writes the forward first in the head, and the structure walk holds every download of a former page until
-      it forwards and names the engine and each hop on failure. Left, needing the run id of a failure first:
-  - the Windows UIA flake and the artifact download timeouts: no occurrence among those 44 failed runs.
 
 ## Maintainer decisions pending
 

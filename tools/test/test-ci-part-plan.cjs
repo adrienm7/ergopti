@@ -133,7 +133,12 @@ held(() => {
 	assert.equal(run.common.lots['hotstrings-format'], CommonScope.FULL);
 	const names = INVENTORY.checks.filter((check) => check.args.some((arg) => arg.endsWith('.cjs')));
 	const selected = Object.values(run.common.lots).flat();
-	assert.ok(selected.length > 0 && selected.length < names.length / 10, 'a few checks, not all');
+	// A check whose scans were not recorded since its last edit is judged by its
+	// source, which picks more: record them again before looking elsewhere.
+	assert.ok(
+		selected.length > 0 && selected.length < names.length / 10,
+		`a few checks, not all: ${selected.length} of ${names.length}; npm run record:check-scans`
+	);
 });
 // A site page and the site's content: the site chain alone.
 for (const file of [

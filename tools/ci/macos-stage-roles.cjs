@@ -100,6 +100,21 @@ const HOSTS = Object.freeze({
 	host: Object.freeze({ runner: 'macos-latest', macos: '26' })
 });
 
+/**
+ * The build host of a run that publishes nothing: the same macOS, Xcode and SDK as
+ * HOSTS.host, on Intel. GitHub had no Apple silicon Mac for 41 of 80 jobs on
+ * 2026-12-22 and 23, and Build waited behind them; the application is universal, so
+ * its processor does not matter. A release keeps Apple silicon (maintainer,
+ * 2026-12-23).
+ */
+const DEV_BUILD_RUNNER = 'macos-26-intel';
+
+/** A cell of the build host, on the machine this run may use for it. */
+function buildHostCell(role, timeout, release) {
+	const selected = cell(role, 'host', timeout);
+	return release ? selected : { ...selected, runner: DEV_BUILD_RUNNER };
+}
+
 function cell(role, architecture, timeout, scenario = '') {
 	assert.ok(Object.hasOwn(HOSTS, architecture), 'Unknown cell host');
 	return {
@@ -119,7 +134,10 @@ function macosName(architecture) {
 
 /** Refuses a macOS runner whose actual version is not the one its names state. */
 function confirmMacosVersion(selected, productVersion) {
-	const architecture = Object.keys(HOSTS).find((key) => HOSTS[key].runner === selected.runner);
+	const architecture =
+		selected.runner === DEV_BUILD_RUNNER
+			? 'host'
+			: Object.keys(HOSTS).find((key) => HOSTS[key].runner === selected.runner);
 	assert.ok(architecture && HOSTS[architecture].macos, 'Not a macOS cell runner');
 	assert.match(
 		String(productVersion),
@@ -187,7 +205,8 @@ function plan(stage, context) {
 	// ("xctest") beside the runtime receiving ("runtime"). Apple silicon keeps
 	// one cell that runs both.
 	// launcher-native runs the full launcher XCTest and the native probes on the
-	// build host, so Build only builds, packages and signs.
+	// build host, so Build only builds, packages and signs. Outside a release both
+	// run on Intel (DEV_BUILD_RUNNER).
 	// The account runs five macOS jobs at a time and starts each job's cells in
 	// this order: the Intel build first, the longest of the two builds (about
 	// 12 min on run 44072500520); then the Intel cells, the launcher cell (the
@@ -201,7 +220,7 @@ function plan(stage, context) {
 			cell('managed-ollama-native', 'amd64', 60, 'runtime'),
 			cell('managed-ollama-build', 'arm64', 60),
 			cell('managed-ollama-native', 'arm64', 60),
-			cell('launcher-native', 'host', 30),
+			buildHostCell('launcher-native', 30, context.release),
 			cell('tooltip-canvas', 'arm64', 10)
 		];
 		if (context.event_name === 'workflow_dispatch' && !context.release)
@@ -212,7 +231,7 @@ function plan(stage, context) {
 			);
 		return rows;
 	}
-	if (stage === 'build') return [cell('package-macos', 'host', 45)];
+	if (stage === 'build') return [buildHostCell('package-macos', 45, context.release)];
 	assert.equal(stage, 'testbuild');
 	return testbuildCells(context.scenarios, context.release);
 }
@@ -902,6 +921,7 @@ module.exports = {
 	JOB_ROLES,
 	JOB_NEEDS,
 	PREDECESSORS,
+	DEV_BUILD_RUNNER,
 	HOSTS,
 	macosName,
 	confirmMacosVersion,
