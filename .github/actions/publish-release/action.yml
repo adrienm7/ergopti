@@ -587,6 +587,10 @@ runs:
         # Read by the installed apps before they offer this release; its form is
         # fixed (_shared/updater/data/minimum_system.json).
         minimum_system="$(node tools/build/release-minimum-system.cjs line)"
+        # What manifest/platforms.json says of each system; empty when stable.
+        windows_stage="$(node tools/lib/platform-stages.cjs notice windows)"
+        macos_stage="$(node tools/lib/platform-stages.cjs notice macos)"
+        linux_stage="$(node tools/lib/platform-stages.cjs notice linux)"
         # The downloads come first and the changelog last, folded. A "skip to
         # downloads" link could not work: the releases list page truncates long
         # notes (the anchor after the changelog was not there), and from the
@@ -677,6 +681,8 @@ runs:
             plus_section >> "$body_file" << EOF
         #### Windows — Ergoptia
 
+        $windows_stage
+
         | Asset | Description |
         |---|---|
         | [Ergoptia.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia.exe) | Compiled AutoHotkey executable (AHK v2 runtime bundled) |
@@ -692,6 +698,8 @@ runs:
         if has macos; then
             plus_section >> "$body_file" << EOF
         #### macOS — Ergoptia
+
+        $macos_stage
 
         | Asset | Description |
         |---|---|
@@ -720,6 +728,8 @@ runs:
         if has linux; then
             plus_section >> "$body_file" << EOF
         #### Linux — Ergoptia
+
+        $linux_stage
 
         | Asset | Description |
         |---|---|
