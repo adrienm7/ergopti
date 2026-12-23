@@ -47,6 +47,12 @@ M.KEY_LEFTALT    = 56
 M.KEY_RIGHTALT   = 100   -- AltGr
 M.KEY_LEFTMETA   = 125
 M.KEY_RIGHTMETA  = 126
+
+-- The keys that act on the clipboard without a letter.
+M.KEY_INSERT = 110
+M.KEY_COPY   = 133
+M.KEY_PASTE  = 135
+M.KEY_CUT    = 137
 M.KEY_CAPSLOCK   = 58
 M.KEY_NUMLOCK    = 69
 M.KEY_SCROLLLOCK = 70

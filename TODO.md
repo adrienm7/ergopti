@@ -520,12 +520,12 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Linux
 
-- [ ] **A character the layout lacks holds the keyboard for about 240 ms** (measured 2026-12-23). On a US layout, the
-      expansion « thé » ran 141 ms in `hotstring.expand` and 225 to 245 ms in the whole `input.char` callback, against
-      2.7 ms for « TL;DR »: the « é » is on no key, so the whole text is pasted, and the waits around the paste run on the
-      input thread (`send_text` and its `sleep_ms` pauses in `hotstrings/engine/injector.lua`). A key pressed meanwhile waits
-      too (132 ms at the 95th percentile of a fast roll). Move the waits off the input thread, or type the character
-      another way. Measured with `tools/bench/linux_full_catalogue.py` while « the » was still in its text.
+- [ ] **On GNOME's Wayland a character the layout lacks still holds the keyboard for the fixed paste delay** (2026-12-24).
+      Everywhere else the clipboard owner says when the application took the text (next key about 55 ms after instead
+      of 199 ms on X11, 123 instead of 253 ms on sway). Mutter offers no data-control, so the session's writer sets the
+      clipboard there and nothing tells when it was read: `wait_taken` in `clipboard/adapters/clipboard.lua` waits its
+      120 ms. The same holds where the owner is refused (seen once on KDE Plasma's Wayland). A lead: the accessibility
+      event of the text inserted in the focused field.
 
 - [ ] **[FIELD] A layout install keeps the layout manager open (maintainer decision, 2026-11-25).** Arch, KDE Plasma
       Wayland: installing Ergopti from the layout manager restarted the daemon and closed the window, and logged a

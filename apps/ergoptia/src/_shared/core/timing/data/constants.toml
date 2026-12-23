@@ -1974,6 +1974,11 @@ prediction_display_ms = 2000
 # LX: core/events/loop.lua, tray/adapters/appindicator.lua.
 idle_wait_ms = 8
 
+# Linux: how often a paste looks whether the application took its text, while it
+# holds the keyboard. The clipboard owner answers within a few milliseconds.
+# LX: clipboard/adapters/paste_report.lua.
+clipboard_taken_poll_ms = 2
+
 # Linux: once no keyboard, mouse or touchpad event has come for
 # idle_quiet_after_ms, the loop sleeps up to idle_quiet_wait_ms instead: at 8 ms
 # an idle machine woke 125 times a second. Longer than every window a key leaves

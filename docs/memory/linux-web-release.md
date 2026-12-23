@@ -246,6 +246,20 @@ replacement takes the clipboard route. Xvfb fed by uinput never shows it (it
 reads no evdev); the container proofs show it with XTest and warm the XTEST
 slave before the daemon starts.
 
+### project-linux-paste-waits-for-the-application
+
+Toolkits paste asynchronously: a key released right after Ctrl+V can land
+before the pasted text, so a paste must hold the keyboard. It holds it until
+the clipboard owner (`clipboard/adapters/owner_worker.lua`) reports that the
+focused application took the text, 120 ms at most. On X11 the report follows a
+server round trip, so the answer is already queued before any later key, and
+only the client that holds the keyboard focus counts: a clipboard manager
+reads too. On Wayland the owner sees no reader and its pipe may still be
+unread, so 30 ms are added. The user's clipboard goes back from a timer
+(`clipboard/adapters/owed_restore.lua`), because an application may ask twice.
+Action: settle that restore before any new use of the clipboard, and never
+release the keyboard on the chord alone.
+
 ### project-linux-touchpad-gestures-share-the-touches-with-the-desktop
 
 The gesture reader decodes the touchpad evdev node without a grab, so the desktop

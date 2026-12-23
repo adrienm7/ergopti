@@ -2293,6 +2293,7 @@ local function main()
 		local InputActivity = require("core.events.input_activity")
 		on_physical = function(scancode, key_name, char, value, source)
 			if value ~= InputEvent.VALUE_UP then InputActivity.note_press() end
+			if value == InputEvent.VALUE_DOWN then require("clipboard.adapters.owed_restore").before_press(scancode) end
 			require("layouts.engine.game_keys_focus").on_physical(scancode, value)
 			require("shortcuts.engine.sequences").on_physical(scancode, value)
 			return guarded_physical(scancode, key_name, char, value, source)
