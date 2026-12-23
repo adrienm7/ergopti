@@ -1,5 +1,6 @@
 {
-	"_comment": "What every installed macOS copy checks an update against: the Sparkle EdDSA public key in its Info.plist (SUPublicEDKey) and the SHA-1 of the certificate that signs it, both public values read from the published v1.1.5, v1.2.0 and v1.2.1-dev.7 archives. Another key orphans every installed copy from later updates; another certificate costs every user each macOS permission again. macos-update-identity.cjs refuses a release that differs, and the update proof checks these values against the published archives.",
+	"_comment": "What every installed macOS copy checks an update against, and the highest build number published as v1.2.1-dev.7, which a release must exceed (Sparkle compares CFBundleVersion): the Sparkle EdDSA public key in its Info.plist (SUPublicEDKey) and the SHA-1 of the certificate that signs it, both public values read from the published v1.1.5, v1.2.0 and v1.2.1-dev.7 archives. Another key orphans every installed copy from later updates; another certificate costs every user each macOS permission again. macos-update-identity.cjs refuses a release that differs, and the update proof checks these values against the published archives.",
 	"sparkle_public_key": "CHbdszVmRmWUKKHzUpmNravMFhzLkUJGkOyeecuBL/s=",
-	"signing_certificate_sha1": "759D8AAE58886BAC8886D834F9EEAE52274051BC"
+	"signing_certificate_sha1": "759D8AAE58886BAC8886D834F9EEAE52274051BC",
+	"published_build": "5047.10"
 }
