@@ -987,6 +987,30 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.sleep_computer",
+		"labels": { "fr": "🌙 Mettre l’ordinateur en veille", "en": "🌙 Put the computer to sleep" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.log_out",
+		"labels": { "fr": "🚪 Fermer la session", "en": "🚪 Log out" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.restart_computer",
+		"labels": { "fr": "🔄 Redémarrer l’ordinateur", "en": "🔄 Restart the computer" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.shut_down",
+		"labels": { "fr": "⏻ Éteindre l’ordinateur", "en": "⏻ Shut down the computer" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
 		"path": "sg_actions.toggle_dark_mode",
 		"labels": { "fr": "🌓 Mode sombre (activer/désactiver)", "en": "🌓 Dark mode (on/off)" },
 		"platforms": { "windows": true, "macos": true, "linux": true },

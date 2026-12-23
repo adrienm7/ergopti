@@ -357,6 +357,10 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `spotlight` | 🔍 Spotlight | no, R16 | yes | no, R16 |
 | `show_desktop` | 🖥 Show desktop | yes | yes | yes (session:x11, tool:wmctrl) |
 | `sleep_displays` | 🌙 Put the displays to sleep | yes | yes | yes (session:x11, tool:xset) |
+| `sleep_computer` | 🌙 Put the computer to sleep | yes | yes | yes (tool:systemctl) |
+| `log_out` | 🚪 Log out | yes | yes | yes (tool:gdbus, tool:loginctl) |
+| `restart_computer` | 🔄 Restart the computer | yes | yes | yes (tool:gdbus, tool:systemctl) |
+| `shut_down` | ⏻ Shut down the computer | yes | yes | yes (tool:gdbus, tool:systemctl) |
 | `toggle_dark_mode` | 🌓 Dark mode (on/off) | yes | yes | yes (tool:gsettings) |
 | `mic_mute_toggle` | 🎙 Mute/unmute the microphone | yes | yes | yes (tool:pactl) |
 | `clear_clipboard` | 📋 Clear the clipboard | yes | yes | yes |

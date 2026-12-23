@@ -159,6 +159,8 @@ local EXPECTED = {
 		.. " \"'\\''default'\\''\"|\"'\\''prefer-light'\\''\") @{gsettings} set org.gnome.desktop.interface color-scheme prefer-dark;;"
 		.. " *) false;; esac'; }",
 
+	-- Suspended at once, the release of the triggering keys woke it again.
+	sleep_computer = "{ @{sleep} 1 && @{systemctl} suspend; }",
 	mic_mute_toggle = "{ @{pactl} set-source-mute @DEFAULT_SOURCE@ toggle; }",
 	-- The desktop and the panels belong to the desktop shell: signalling their
 	-- process removed the desktop and the panels for the session.
@@ -194,13 +196,13 @@ helpers.describe("Linux system actions", function()
 		end)
 	end
 
-	helpers.it("the catalogue asks to confirm exactly empty_trash and force_quit_frontmost (system-actions)", function()
+	helpers.it("the catalogue asks to confirm what loses work or files, and nothing else (system-actions)", function()
 		local confirmed = {}
 		for id, meta in pairs(Catalogue.actions) do
 			if meta.confirm == true then confirmed[#confirmed + 1] = id end
 		end
 		table.sort(confirmed)
-		helpers.assert_eq(confirmed, { "empty_trash", "force_quit_frontmost" })
+		helpers.assert_eq(confirmed, { "empty_trash", "force_quit_frontmost", "log_out", "restart_computer", "shut_down" })
 	end)
 
 	-- The window and its process are read before the question: once the
@@ -585,6 +587,31 @@ helpers.describe("Linux system actions", function()
 			helpers.assert_true(not log:find("wmctrl -k", 1, true), "unobserved state must not be changed: " .. log)
 		end)
 	end
+
+	-- power-actions: the desktop's session manager lets an application keep its
+	-- unsaved document; logind is only for a desktop that has none.
+	helpers.it("ending the session asks the first session manager that answers (power-actions)", function()
+		local SystemActions = require("gestures.engine.system_actions")
+		local cases = {
+			{ gdbus = 'case "$*" in *org.gnome*) exit 0;; *) exit 1;; esac', last = "gdbus", manager = "org.gnome.SessionManager" },
+			{ gdbus = 'case "$*" in *org.kde*) exit 0;; *) exit 1;; esac', last = "gdbus", manager = "org.kde.Shutdown" },
+			{ gdbus = "exit 1", xfce = "exit 0", last = "xfce4-session-logout" },
+			{ gdbus = "exit 1", xfce = "exit 1" },
+		}
+		local direct = { log_out = "loginctl terminate-session", restart_computer = "systemctl reboot",
+			shut_down = "systemctl poweroff" }
+		for action, fallback in pairs(direct) do
+			for index, case in ipairs(cases) do
+				local log = run_with_stubs(SystemCommands.fill(SystemActions.COMMANDS[action]), {
+					gdbus = case.gdbus, ["xfce4-session-logout"] = case.xfce or "exit 1",
+					systemctl = "", loginctl = "",
+				})
+				local last = log:match("([^\n]+)\n$") or ""
+				helpers.assert_true(last:find(case.last or fallback, 1, true) == 1, action .. " case " .. index .. ": " .. log)
+				if case.manager then helpers.assert_true(last:find(case.manager, 1, true) ~= nil, log) end
+			end
+		end
+	end)
 
 	for _, vector in ipairs({ { "ON", "off" }, { "OFF", "on" } }) do
 		helpers.it("toggles observed desktop visibility " .. vector[1], function()

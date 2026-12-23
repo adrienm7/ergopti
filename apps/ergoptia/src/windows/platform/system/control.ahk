@@ -645,6 +645,28 @@ class SystemControl {
 			"UInt", Topology | SYSTEM_CONTROL_SDC_APPLY)
 	}
 
+	; How this computer sleeps: with a classic standby state, or as a modern
+	; standby device, which has none and sleeps once its displays are off.
+	; @returns {Object} { Standby, ModernStandby } booleans.
+	; @throws {OSError} When Windows does not report its power capabilities.
+	SleepCapabilities() {
+		; SYSTEM_POWER_CAPABILITIES: the bytes SystemS1 to SystemS3, and AoAc.
+		static STRUCT_SIZE := 76, FIRST_STANDBY := 3, LAST_STANDBY := 5, MODERN_STANDBY := 20
+		Capabilities := Buffer(STRUCT_SIZE, 0)
+		if !DllCall("PowrProf\GetPwrCapabilities", "Ptr", Capabilities, "Char")
+			throw OSError(A_LastError, -1, "GetPwrCapabilities")
+		Standby := false
+		loop LAST_STANDBY - FIRST_STANDBY + 1
+			Standby := Standby || NumGet(Capabilities, FIRST_STANDBY + A_Index - 1, "UChar") != 0
+		return { Standby: Standby, ModernStandby: NumGet(Capabilities, MODERN_STANDBY, "UChar") != 0 }
+	}
+
+	; Puts the computer in standby. Returns once it woke up.
+	; @returns {Boolean} Whether Windows accepted it.
+	Suspend() {
+		return DllCall("PowrProf\SetSuspendState", "Char", false, "Char", false, "Char", false, "Char") != 0
+	}
+
 	; Runs Fn with per-monitor pixels, so the window, its border and its screen
 	; are measured in one unit on screens of different scales.
 	; @returns {Any} What Fn returned.
