@@ -422,7 +422,109 @@
 			"kicker": "Articles",
 			"lead": "The questions everyone asks first."
 		},
-		"glossary_title": "Every word, explained."
+		"glossary_title": "Every word, explained.",
+		"figures": {
+			"key": "Key",
+			"presses": "Share of all key presses",
+			"space": "Space bar",
+			"shift": "Shift",
+			"layouts": {
+				"azerty": "French AZERTY",
+				"qwerty": "US QWERTY"
+			},
+			"corpora": {
+				"fr_wikipedia_1m": "a million sentences of French Wikipedia",
+				"en_wikipedia_1m": "a million sentences of English Wikipedia"
+			},
+			"key_use": {
+				"label": "{layout} keyboard, each key colored by how often it is pressed",
+				"caption": "{layout}, typing {text}. The darker the key, the more it is pressed. The first {count} keys take {share} of all presses.",
+				"table": "The most pressed keys on {layout}"
+			},
+			"changes": {
+				"label": "{printed} keyboard with the letters that change when {active} is active",
+				"caption": "Keys printed for {printed}, computer set to {active}. The colored keys type another letter, shown in their corner: {keys}."
+			},
+			"pair": "Pair",
+			"pair_share": "Share of all pairs of keys",
+			"same_finger": {
+				"label": "{layout} keyboard with the letters of its most frequent same-finger pairs colored: {pairs}",
+				"caption": "{layout}. The colored letters make the most frequent same-finger pairs: {pairs}.",
+				"table": "The most frequent same-finger pairs on {layout}"
+			}
+		},
+		"demos": {
+			"press": "{key} with the {finger} finger",
+			"move": "{keys}: {name}",
+			"word": {
+				"label": "{layout} keyboard with the keys of “{text}” numbered in order",
+				"caption": "“{text}” on {layout}: {fingers}. What the analyzer counts there: {moves}."
+			},
+			"layout": {
+				"label": "{layout}, each key colored by the finger that types it",
+				"caption_usual": "{layout}. Each color is the finger that types the key; the eight fingers rest on {keys}.",
+				"caption_moved": "{layout}. Each color is the finger that types the key."
+			},
+			"home": {
+				"label": "{layout} keyboard with the eight resting keys marked: {keys}",
+				"caption": "Where the eight fingers rest on {layout}: {keys}."
+			},
+			"layers": {
+				"altgr": "AltGr"
+			},
+			"layer": {
+				"label": "{layout} keyboard with {layer} held",
+				"caption": "What the keys of {layout} type while {layer} is held. An empty key types nothing."
+			},
+			"dead": {
+				"label": "{layout} keyboard after its dead key {key}: {letters}",
+				"caption": "On {layout}, press {key}, let go, then press a letter: {letters}. The dead key is marked."
+			},
+			"measures": {
+				"layout": "Layout",
+				"caption": "Measured while typing {text}."
+			},
+			"ngrams": {
+				"share": "Share",
+				"head_1": "Letter",
+				"head_2": "Pair",
+				"head_3": "Triple",
+				"caption_1": "The most frequent letters in {text}",
+				"caption_2": "The most frequent pairs of letters in {text}",
+				"caption_3": "The most frequent triples of letters in {text}"
+			},
+			"between": "; ",
+			"steps": {
+				"press": "Press",
+				"writes": "What appears"
+			},
+			"timeline": {
+				"press": "{key}: down at {down} ms, up at {up} ms",
+				"caption": "The line marks {delay} ms. {result}"
+			},
+			"codes": {
+				"caption": "One key, the one that prints {key} here, under each of its names",
+				"where": "Where",
+				"name": "Name or character",
+				"windows": "Windows, scan code",
+				"macos": "macOS, virtual key code",
+				"linux": "Linux (XKB), key name",
+				"typed": "Character on {layout}"
+			},
+			"files": {
+				"klc": "Windows, KLC file: scan code, virtual key, Caps Lock, then the characters",
+				"keylayout": "macOS, .keylayout file: virtual key code and character",
+				"xkb": "Linux, XKB file: key name and characters, alone then with Shift"
+			},
+			"speed": {
+				"caption": "{characters} characters typed in {seconds} seconds",
+				"step": "Step",
+				"value": "Result",
+				"timed": "Characters counted, the first one starting the clock",
+				"per_second": "Characters per second",
+				"words": "Words per minute, one word being {length} characters"
+			}
+		}
 	},
 	"layout": {
 		"title": "{@layout}: the keyboard layout for French, English and code",

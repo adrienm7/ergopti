@@ -1,0 +1,916 @@
+{
+	"$comment": "What each demo of demos.json draws at build time, by demo then by page: `default` for any page naming it, a slug for that page alone. `kind` picks the drawing (learn-demos.server.js) and the other keys are its options; a value under `en` or `fr` is for that language alone, so a French reader sees AZERTY. A demo without an entry still draws nothing.",
+	"sfb-highlighter": {
+		"default": {
+			"kind": "word",
+			"events": ["sfb"],
+			"en": {
+				"layout": "qwerty",
+				"text": "ed"
+			},
+			"fr": {
+				"layout": "azerty",
+				"text": "de"
+			}
+		}
+	},
+	"sfs-highlighter": {
+		"default": {
+			"kind": "word",
+			"events": ["sfs"],
+			"en": {
+				"layout": "qwerty",
+				"text": "rag"
+			},
+			"fr": {
+				"layout": "azerty",
+				"text": "rag"
+			}
+		}
+	},
+	"scissor-visualiser": {
+		"default": {
+			"kind": "word",
+			"events": ["scissors"],
+			"text": "cr",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"half-scissor": {
+			"kind": "word",
+			"events": ["half_scissors"],
+			"text": "ct",
+			"en": {
+				"layout": "colemak"
+			},
+			"fr": {
+				"layout": "colemak"
+			}
+		},
+		"row-jump": {
+			"kind": "word",
+			"events": ["row_jump"],
+			"text": "ex",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		}
+	},
+	"lateral-stretch-visualiser": {
+		"default": {
+			"kind": "word",
+			"events": ["lsb"],
+			"text": "et",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		}
+	},
+	"roll-visualiser": {
+		"default": {
+			"kind": "word",
+			"events": ["roll_in", "roll_out"],
+			"text": "we",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty",
+				"text": "ze"
+			}
+		},
+		"outward-roll": {
+			"kind": "word",
+			"events": ["roll_out"],
+			"text": "re",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"three-key-roll": {
+			"kind": "word",
+			"events": ["roll3_in"],
+			"text": "wer",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty",
+				"text": "zer"
+			}
+		},
+		"alternation": {
+			"kind": "word",
+			"events": ["hand_change", "alternation"],
+			"text": "the",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty",
+				"text": "dire"
+			}
+		},
+		"rolls-or-alternation": {
+			"kind": "word",
+			"events": ["hand_change", "alternation"],
+			"text": "the",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"redirect": {
+			"kind": "word",
+			"events": ["redirect"],
+			"en": {
+				"layout": "qwerty",
+				"text": "ear"
+			},
+			"fr": {
+				"layout": "azerty",
+				"text": "mars"
+			}
+		},
+		"bad-redirect": {
+			"kind": "word",
+			"events": ["redirect_bad"],
+			"text": "sad",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"redirects-and-bad-redirects-sturdy": {
+			"kind": "word",
+			"events": ["redirect_bad"],
+			"text": "sad",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"why-ergopti-puts-e-where-it-is": {
+			"kind": "word",
+			"events": ["roll_in", "roll_out"],
+			"text": "ie",
+			"layout": "ergopti"
+		}
+	},
+	"finger-load-heatmap": {
+		"default": {
+			"kind": "heat",
+			"en": {
+				"layout": "qwerty",
+				"corpus": "en_wikipedia_1m"
+			},
+			"fr": {
+				"layout": "azerty",
+				"corpus": "fr_wikipedia_1m"
+			}
+		},
+		"pinky-ring-bigram": {
+			"kind": "word",
+			"events": ["pinky_ring"],
+			"en": {
+				"layout": "qwerty",
+				"text": "as"
+			},
+			"fr": {
+				"layout": "azerty",
+				"text": "az"
+			}
+		},
+		"ergopti": {
+			"kind": "layout",
+			"layout": "ergopti"
+		},
+		"why-ergopti-puts-e-where-it-is": {
+			"kind": "layout",
+			"layout": "ergopti"
+		},
+		"finger-imbalance": {
+			"kind": "measures",
+			"measures": ["finger_imbalance"],
+			"layouts": ["qwerty", "azerty", "dvorak", "colemak", "bepo", "ergol", "ergopti"]
+		},
+		"hand-balance": {
+			"kind": "measures",
+			"measures": ["hand_imbalance"],
+			"layouts": ["qwerty", "azerty", "dvorak", "colemak", "bepo", "ergol", "ergopti"]
+		},
+		"pinky-load": {
+			"kind": "measures",
+			"measures": ["pinky_load"],
+			"layouts": ["qwerty", "azerty", "dvorak", "colemak", "bepo", "ergol", "ergopti"]
+		}
+	},
+	"row-usage-chart": {
+		"default": {
+			"kind": "measures",
+			"measures": ["top_row", "home_row", "bottom_row"],
+			"layouts": ["qwerty", "azerty", "dvorak", "colemak", "bepo", "ergol", "ergopti"]
+		}
+	},
+	"layout-compare": {
+		"default": {
+			"kind": "measures",
+			"measures": ["sfb", "roll_in", "hand_change", "distance"],
+			"layouts": ["qwerty", "azerty", "dvorak", "colemak", "bepo", "ergol", "ergopti"]
+		},
+		"afnor-azerty": {
+			"kind": "layout",
+			"layout": "azerty_afnor"
+		},
+		"azerty": {
+			"kind": "layout",
+			"layout": "azerty"
+		},
+		"bepo": {
+			"kind": "layout",
+			"layout": "bepo"
+		},
+		"colemak": {
+			"kind": "layout",
+			"layout": "colemak"
+		},
+		"dvorak": {
+			"kind": "layout",
+			"layout": "dvorak"
+		},
+		"ergo-l": {
+			"kind": "layout",
+			"layout": "ergol"
+		},
+		"keyboard-layout": {
+			"kind": "layout",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"optimot": {
+			"kind": "layout",
+			"layout": "optimot"
+		},
+		"qwerty": {
+			"kind": "layout",
+			"layout": "qwerty"
+		},
+		"qwertz": {
+			"kind": "layout",
+			"layout": "qwertz"
+		},
+		"workman": {
+			"kind": "layout",
+			"layout": "workman"
+		}
+	},
+	"keyboard-geometry-switcher": {
+		"default": {
+			"kind": "layout",
+			"geometry": "split_3x6_3",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"ansi-keyboard": {
+			"kind": "layout",
+			"geometry": "ansi",
+			"layout": "qwerty"
+		},
+		"iso-keyboard": {
+			"kind": "layout",
+			"geometry": "iso",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"home-position": {
+			"kind": "home",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"ortholinear-keyboard": {
+			"kind": "layout",
+			"geometry": "ortho_4x12",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		},
+		"row-stagger": {
+			"kind": "layout",
+			"geometry": "ansi",
+			"layout": "qwerty"
+		},
+		"row-stagger-canary-apt-angle-mod": {
+			"kind": "layout",
+			"geometry": "ansi",
+			"layout": "canary"
+		},
+		"colemak-dh": {
+			"kind": "layout",
+			"geometry": "split_3x6_3",
+			"layout": "colemak_dh"
+		},
+		"angle-mod": {
+			"kind": "layout",
+			"geometry": "iso",
+			"layout": "qwerty_angle_mod"
+		},
+		"wide-mod": {
+			"kind": "layout",
+			"geometry": "ansi",
+			"layout": "qwerty_wide_mod",
+			"fingers": "moved"
+		}
+	},
+	"altgr-layer-demo": {
+		"default": {
+			"kind": "layer",
+			"layer": "altgr",
+			"layout": "azerty"
+		},
+		"symbol-layer": {
+			"kind": "layer",
+			"layer": "altgr",
+			"layout": "ergopti"
+		}
+	},
+	"dead-key-demo": {
+		"default": {
+			"kind": "dead",
+			"layout": "azerty",
+			"dead": "circumflex"
+		}
+	},
+	"ngram-counter": {
+		"default": {
+			"kind": "ngrams",
+			"count": 10,
+			"size": 2,
+			"en": {
+				"corpus": "en_wikipedia_1m"
+			},
+			"fr": {
+				"corpus": "fr_wikipedia_1m"
+			}
+		},
+		"character-frequency": {
+			"kind": "ngrams",
+			"count": 10,
+			"size": 1,
+			"en": {
+				"corpus": "en_wikipedia_1m"
+			},
+			"fr": {
+				"corpus": "fr_wikipedia_1m"
+			}
+		},
+		"trigram": {
+			"kind": "ngrams",
+			"count": 10,
+			"size": 3,
+			"en": {
+				"corpus": "en_wikipedia_1m"
+			},
+			"fr": {
+				"corpus": "fr_wikipedia_1m"
+			}
+		}
+	},
+	"tap-hold-timeline": {
+		"default": {
+			"kind": "timeline",
+			"en": {
+				"cases": [
+					{
+						"presses": [
+							{
+								"key": "F",
+								"down": 0,
+								"up": 90
+							}
+						],
+						"result": "F goes up before the delay, so it is a tap: it writes f."
+					},
+					{
+						"presses": [
+							{
+								"key": "F",
+								"down": 0,
+								"up": 320
+							},
+							{
+								"key": "C",
+								"down": 230,
+								"up": 290
+							}
+						],
+						"result": "F is still down after the delay, so it is a hold: C becomes Shift+C."
+					}
+				]
+			},
+			"fr": {
+				"cases": [
+					{
+						"presses": [
+							{
+								"key": "F",
+								"down": 0,
+								"up": 90
+							}
+						],
+						"result": "F remonte avant ce délai, c’est donc un appui bref : la touche écrit f."
+					},
+					{
+						"presses": [
+							{
+								"key": "F",
+								"down": 0,
+								"up": 320
+							},
+							{
+								"key": "C",
+								"down": 230,
+								"up": 290
+							}
+						],
+						"result": "F est encore enfoncée après ce délai, c’est donc un appui long : C devient Maj+C."
+					}
+				]
+			}
+		},
+		"permissive-hold": {
+			"kind": "timeline",
+			"en": {
+				"cases": [
+					{
+						"presses": [
+							{
+								"key": "A",
+								"down": 0,
+								"up": 170
+							},
+							{
+								"key": "L",
+								"down": 60,
+								"up": 120
+							}
+						],
+						"result": "L goes down and up while A is down, so A counts as held."
+					},
+					{
+						"presses": [
+							{
+								"key": "A",
+								"down": 0,
+								"up": 110
+							},
+							{
+								"key": "L",
+								"down": 60,
+								"up": 170
+							}
+						],
+						"result": "A goes up first, so both keys write their letter."
+					}
+				]
+			},
+			"fr": {
+				"cases": [
+					{
+						"presses": [
+							{
+								"key": "A",
+								"down": 0,
+								"up": 170
+							},
+							{
+								"key": "L",
+								"down": 60,
+								"up": 120
+							}
+						],
+						"result": "L descend et remonte pendant que A est enfoncée : A compte comme maintenue."
+					},
+					{
+						"presses": [
+							{
+								"key": "A",
+								"down": 0,
+								"up": 110
+							},
+							{
+								"key": "L",
+								"down": 60,
+								"up": 170
+							}
+						],
+						"result": "A remonte la première : les deux touches écrivent leur lettre."
+					}
+				]
+			}
+		},
+		"hold-on-other-key-press": {
+			"kind": "timeline",
+			"en": {
+				"cases": [
+					{
+						"presses": [
+							{
+								"key": "A",
+								"down": 0,
+								"up": 110
+							},
+							{
+								"key": "L",
+								"down": 60,
+								"up": 170
+							}
+						],
+						"result": "L goes down while A is down: A counts as held at once, even though it goes up first."
+					}
+				]
+			},
+			"fr": {
+				"cases": [
+					{
+						"presses": [
+							{
+								"key": "A",
+								"down": 0,
+								"up": 110
+							},
+							{
+								"key": "L",
+								"down": 60,
+								"up": 170
+							}
+						],
+						"result": "L descend pendant que A est enfoncée : A compte aussitôt comme maintenue, même si elle remonte la première."
+					}
+				]
+			}
+		}
+	},
+	"home-row-mods-demo": {
+		"default": {
+			"kind": "overlay",
+			"keep": true,
+			"en": {
+				"layout": "qwerty",
+				"legends": {
+					"KeyA": "Win",
+					"KeyS": "Alt",
+					"KeyD": "Ctrl",
+					"KeyF": "Shift",
+					"KeyJ": "Shift",
+					"KeyK": "Ctrl",
+					"KeyL": "Alt",
+					"Semicolon": "Win"
+				},
+				"caption": "One common order. A tap still writes the letter; held, each key does this:"
+			},
+			"fr": {
+				"layout": "azerty",
+				"legends": {
+					"KeyA": "Win",
+					"KeyS": "Alt",
+					"KeyD": "Ctrl",
+					"KeyF": "Maj",
+					"KeyJ": "Maj",
+					"KeyK": "Ctrl",
+					"KeyL": "Alt",
+					"Semicolon": "Win"
+				},
+				"caption": "Un ordre courant. Un appui bref écrit toujours la lettre ; maintenue, chaque touche fait ceci :"
+			}
+		}
+	},
+	"layer-switcher": {
+		"default": {
+			"kind": "overlay",
+			"legends": {
+				"KeyI": "↑",
+				"KeyJ": "←",
+				"KeyK": "↓",
+				"KeyL": "→"
+			},
+			"en": {
+				"layout": "qwerty",
+				"caption": "While the layer key is held, four letters become arrows:"
+			},
+			"fr": {
+				"layout": "azerty",
+				"caption": "Tant que la touche de couche est maintenue, quatre lettres deviennent des flèches :"
+			}
+		},
+		"number-layer": {
+			"kind": "overlay",
+			"legends": {
+				"KeyU": "7",
+				"KeyI": "8",
+				"KeyO": "9",
+				"KeyJ": "4",
+				"KeyK": "5",
+				"KeyL": "6",
+				"KeyM": "1",
+				"Comma": "2",
+				"Period": "3"
+			},
+			"en": {
+				"layout": "qwerty",
+				"caption": "While the layer key is held, nine keys become a numeric keypad:"
+			},
+			"fr": {
+				"layout": "azerty",
+				"caption": "Tant que la touche de couche est maintenue, neuf touches deviennent un pavé numérique :"
+			}
+		},
+		"base-layer": {
+			"kind": "layout",
+			"en": {
+				"layout": "qwerty"
+			},
+			"fr": {
+				"layout": "azerty"
+			}
+		}
+	},
+	"one-shot-demo": {
+		"default": {
+			"kind": "steps",
+			"en": {
+				"rows": [
+					{
+						"keys": ["Shift ↓↑", "a", "b"],
+						"writes": "Ab"
+					}
+				]
+			},
+			"fr": {
+				"rows": [
+					{
+						"keys": ["Maj ↓↑", "a", "b"],
+						"writes": "Ab"
+					}
+				]
+			}
+		}
+	},
+	"caps-word-demo": {
+		"default": {
+			"kind": "steps",
+			"en": {
+				"rows": [
+					{
+						"keys": ["CapsWord", "n", "a", "s", "a", "Space", "o", "k"],
+						"writes": "NASA ok"
+					}
+				]
+			},
+			"fr": {
+				"rows": [
+					{
+						"keys": ["CapsWord", "s", "n", "c", "f", "Espace", "o", "k"],
+						"writes": "SNCF ok"
+					}
+				]
+			}
+		}
+	},
+	"hotstring-demo": {
+		"default": {
+			"kind": "steps",
+			"en": {
+				"hotstrings": ["afaik★", "asap★"]
+			},
+			"fr": {
+				"hotstrings": ["afr★", "bjm★"]
+			}
+		},
+		"autocorrection": {
+			"kind": "steps",
+			"en": {
+				"hotstrings": ["here's"]
+			},
+			"fr": {
+				"hotstrings": ["coeur", "academie"]
+			}
+		}
+	},
+	"repeat-key-demo": {
+		"default": {
+			"kind": "steps",
+			"en": {
+				"rows": [
+					{
+						"keys": ["h", "e", "l", "★", "o"],
+						"writes": "hello"
+					}
+				]
+			},
+			"fr": {
+				"rows": [
+					{
+						"keys": ["e", "l", "★", "e"],
+						"writes": "elle"
+					}
+				]
+			}
+		}
+	},
+	"magic-key-demo": {
+		"default": {
+			"kind": "steps",
+			"en": {
+				"hotstrings": ["abt★"],
+				"rows": [
+					{
+						"keys": ["h", "e", "l", "★", "o"],
+						"writes": "hello"
+					}
+				]
+			},
+			"fr": {
+				"hotstrings": ["actu★"],
+				"rows": [
+					{
+						"keys": ["e", "l", "★", "e"],
+						"writes": "elle"
+					}
+				]
+			}
+		}
+	},
+	"compose-key-demo": {
+		"default": {
+			"kind": "steps",
+			"en": {
+				"rows": [
+					{
+						"keys": ["Compose", "'", "e"],
+						"writes": "é"
+					},
+					{
+						"keys": ["Compose", "o", "e"],
+						"writes": "œ"
+					},
+					{
+						"keys": ["Compose", "~", "n"],
+						"writes": "ñ"
+					},
+					{
+						"keys": ["Compose", "<", "<"],
+						"writes": "«"
+					}
+				]
+			},
+			"fr": {
+				"rows": [
+					{
+						"keys": ["Compose", "'", "E"],
+						"writes": "É"
+					},
+					{
+						"keys": ["Compose", "o", "e"],
+						"writes": "œ"
+					},
+					{
+						"keys": ["Compose", ",", "C"],
+						"writes": "Ç"
+					},
+					{
+						"keys": ["Compose", "<", "<"],
+						"writes": "«"
+					}
+				]
+			}
+		}
+	},
+	"keycode-inspector": {
+		"default": {
+			"kind": "codes",
+			"code": "KeyQ",
+			"layouts": ["qwerty", "azerty"],
+			"fr": {
+				"layouts": ["azerty", "qwerty"]
+			}
+		}
+	},
+	"layout-format-viewer": {
+		"default": {
+			"kind": "files",
+			"sources": [
+				{
+					"format": "klc",
+					"text": "10\tA\t1\ta\tA\t-1\t-1"
+				},
+				{
+					"format": "keylayout",
+					"text": "<key code=\"12\" output=\"a\"/>"
+				},
+				{
+					"format": "xkb",
+					"text": "key <AD01> { [ a, A ] };"
+				}
+			]
+		},
+		"klc-file": {
+			"kind": "files",
+			"sources": [
+				{
+					"format": "klc",
+					"text": "10\tA\t1\ta\tA\t-1\t-1"
+				},
+				{
+					"format": "keylayout",
+					"text": "<key code=\"12\" output=\"a\"/>"
+				},
+				{
+					"format": "xkb",
+					"text": "key <AD01> { [ a, A ] };"
+				}
+			],
+			"only": "klc"
+		},
+		"keylayout-file": {
+			"kind": "files",
+			"sources": [
+				{
+					"format": "klc",
+					"text": "10\tA\t1\ta\tA\t-1\t-1"
+				},
+				{
+					"format": "keylayout",
+					"text": "<key code=\"12\" output=\"a\"/>"
+				},
+				{
+					"format": "xkb",
+					"text": "key <AD01> { [ a, A ] };"
+				}
+			],
+			"only": "keylayout"
+		},
+		"xkb": {
+			"kind": "files",
+			"sources": [
+				{
+					"format": "klc",
+					"text": "10\tA\t1\ta\tA\t-1\t-1"
+				},
+				{
+					"format": "keylayout",
+					"text": "<key code=\"12\" output=\"a\"/>"
+				},
+				{
+					"format": "xkb",
+					"text": "key <AD01> { [ a, A ] };"
+				}
+			],
+			"only": "xkb"
+		}
+	},
+	"wpm-meter": {
+		"default": {
+			"kind": "speed",
+			"characters": 43,
+			"seconds": 20
+		}
+	}
+}

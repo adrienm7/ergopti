@@ -7,6 +7,7 @@ headings, its contents, the words it uses and its sources.
 
 <script>
 	import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+	import '#lib/design/board.css';
 	import '#lib/design/reading.css';
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';

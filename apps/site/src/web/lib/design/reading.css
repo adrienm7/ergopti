@@ -269,6 +269,32 @@
 		vertical-align: top;
 	}
 
+	.prose .steps :is(td, th) {
+		vertical-align: middle;
+	}
+
+	.timeline ol {
+		list-style: none;
+		padding: 0;
+	}
+
+	/* When a key is down, on a line whose mark is the delay of a hold. */
+	.timeline .bar {
+		background:
+			linear-gradient(var(--ink), var(--ink)) var(--limit) 0 / 0.125rem 100% no-repeat,
+			linear-gradient(
+				90deg,
+				var(--surface) var(--from),
+				var(--accent) var(--from) var(--to),
+				var(--surface) var(--to)
+			);
+		block-size: 1.25rem;
+		border: var(--hairline) solid var(--line);
+		border-radius: 0.3125rem;
+		display: block;
+		margin-block-start: 0.25rem;
+	}
+
 	.reading > footer {
 		display: grid;
 		gap: 2.5rem;

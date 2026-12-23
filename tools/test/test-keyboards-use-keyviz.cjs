@@ -189,6 +189,13 @@ const DISPLAYS = Object.freeze([
 		page: []
 	},
 	{
+		id: 'site-learn-figures',
+		file: `${SITE}/lib/server/learn-keyboards.server.js`,
+		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
+		pages: [],
+		page: []
+	},
+	{
 		id: 'site-playground',
 		file: `${SITE}/lib/islands/playground/Playground.svelte`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,

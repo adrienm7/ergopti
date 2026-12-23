@@ -117,8 +117,17 @@ export function isOnLetterRows(code) {
  * @returns {string} SVG.
  */
 export function stillBoard(model, layers, id) {
+	return pictureOf(renderSvg(buildViewModel(model, geometry, layers), { keyRole: 'img', id }));
+}
+
+/**
+ * A drawing of keyviz without its focus stops, names and data, for a figure that describes it.
+ * @param {string} svg The drawing, its keys drawn as images.
+ * @returns {string} SVG.
+ */
+export function pictureOf(svg) {
 	return (
-		renderSvg(buildViewModel(model, geometry, layers), { keyRole: 'img', id })
+		svg
 			.replace(/<desc[\s\S]*?<\/desc>/g, '')
 			.replace(/ (?:tabindex|role|aria-[a-z]+|data-code|data-key-id)="[^"]*"/g, '')
 			// Attributes any stylesheet overrides: without one, a key is an outline, not a black block.

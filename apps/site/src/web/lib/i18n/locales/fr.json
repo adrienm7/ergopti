@@ -422,7 +422,109 @@
 			"kicker": "Articles",
 			"lead": "Les questions que tout le monde pose d’abord."
 		},
-		"glossary_title": "Chaque mot, expliqué."
+		"glossary_title": "Chaque mot, expliqué.",
+		"figures": {
+			"key": "Touche",
+			"presses": "Part de toutes les frappes",
+			"space": "Barre d’espace",
+			"shift": "Maj",
+			"layouts": {
+				"azerty": "l’AZERTY français",
+				"qwerty": "le QWERTY américain"
+			},
+			"corpora": {
+				"fr_wikipedia_1m": "un million de phrases de Wikipédia en français",
+				"en_wikipedia_1m": "un million de phrases de Wikipédia en anglais"
+			},
+			"key_use": {
+				"label": "Clavier de {layout}, chaque touche colorée selon son usage",
+				"caption": "Usage des touches avec {layout}, pour écrire {text}. Plus une touche est foncée, plus elle sert. Les {count} premières reçoivent {share} des frappes.",
+				"table": "Les touches les plus tapées avec {layout}"
+			},
+			"changes": {
+				"label": "Clavier portant les lettres de {printed}, avec celles qui changent quand l’ordinateur suit {active}",
+				"caption": "Le clavier porte les lettres de {printed}, l’ordinateur suit {active}. Les touches colorées écrivent une autre lettre, notée dans leur coin : {keys}."
+			},
+			"pair": "Paire",
+			"pair_share": "Part de toutes les paires de touches",
+			"same_finger": {
+				"label": "Clavier de {layout}, avec en couleur les lettres des paires de même doigt les plus fréquentes : {pairs}",
+				"caption": "Avec {layout}, les lettres colorées forment les paires de même doigt les plus fréquentes : {pairs}.",
+				"table": "Les paires de même doigt les plus fréquentes avec {layout}"
+			}
+		},
+		"demos": {
+			"press": "{key} ({finger})",
+			"move": "{keys} : {name}",
+			"word": {
+				"label": "Clavier {layout}, avec les touches de « {text} » numérotées dans l’ordre",
+				"caption": "« {text} » avec {layout} : {fingers}. Ce que l’analyseur y compte : {moves}."
+			},
+			"layout": {
+				"label": "{layout}, chaque touche ayant la couleur du doigt qui la tape",
+				"caption_usual": "{layout}. Chaque couleur désigne le doigt qui tape la touche ; les huit doigts se posent sur {keys}.",
+				"caption_moved": "{layout}. Chaque couleur désigne le doigt qui tape la touche."
+			},
+			"home": {
+				"label": "Clavier {layout}, avec les huit touches de repos marquées : {keys}",
+				"caption": "Les huit doigts se posent, avec {layout}, sur {keys}."
+			},
+			"layers": {
+				"altgr": "AltGr"
+			},
+			"layer": {
+				"label": "Clavier {layout} avec {layer} maintenue",
+				"caption": "Ce que tapent les touches avec {layout} quand {layer} est maintenue. Une touche vide ne tape rien."
+			},
+			"dead": {
+				"label": "Clavier {layout} après la touche morte {key} : {letters}",
+				"caption": "Avec {layout}, un appui sur {key}, puis sur une lettre, donne {letters}. La touche morte est marquée."
+			},
+			"measures": {
+				"layout": "Disposition",
+				"caption": "Mesures faites en tapant {text}."
+			},
+			"ngrams": {
+				"share": "Part",
+				"head_1": "Lettre",
+				"head_2": "Paire",
+				"head_3": "Triplet",
+				"caption_1": "Les lettres les plus fréquentes dans {text}",
+				"caption_2": "Les paires de lettres les plus fréquentes dans {text}",
+				"caption_3": "Les triplets de lettres les plus fréquents dans {text}"
+			},
+			"between": " ; ",
+			"steps": {
+				"press": "Frappe",
+				"writes": "Ce qui s’écrit"
+			},
+			"timeline": {
+				"press": "{key} : enfoncée à {down} ms, relâchée à {up} ms",
+				"caption": "Le trait marque {delay} ms. {result}"
+			},
+			"codes": {
+				"caption": "Une seule touche, celle qui porte ici le {key}, sous chacun de ses noms",
+				"where": "Où",
+				"name": "Nom ou caractère",
+				"windows": "Windows, code de balayage",
+				"macos": "macOS, code de touche virtuelle",
+				"linux": "Linux (XKB), nom de la touche",
+				"typed": "Caractère avec {layout}"
+			},
+			"files": {
+				"klc": "Windows, fichier KLC : code de balayage, touche virtuelle, Verr. Maj., puis les caractères",
+				"keylayout": "macOS, fichier .keylayout : code de touche virtuelle et caractère",
+				"xkb": "Linux, fichier XKB : nom de la touche et caractères, seule puis avec Maj"
+			},
+			"speed": {
+				"caption": "{characters} caractères tapés en {seconds} secondes",
+				"step": "Étape",
+				"value": "Résultat",
+				"timed": "Caractères comptés, le premier lançant le chronomètre",
+				"per_second": "Caractères par seconde",
+				"words": "Mots par minute, un mot valant {length} caractères"
+			}
+		}
 	},
 	"layout": {
 		"title": "{@layout} : la disposition pour le français, l’anglais et le code",

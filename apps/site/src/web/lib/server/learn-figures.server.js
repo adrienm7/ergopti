@@ -1,0 +1,159 @@
+// apps/site/src/web/lib/server/learn-figures.server.js
+
+/**
+ * ==============================================================================
+ * MODULE: Learn Figures
+ * DESCRIPTION:
+ * The keyboards an article draws: a line `::figure{…}` of its Markdown becomes a
+ * picture made at build time, with its caption and, where it shows amounts, a
+ * table of the same figures.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Every letter and amount comes from data_keys.json, the table the text
+ *    quotes: the picture and the sentence beside it cannot disagree.
+ * 2. Colour is never the only cue: the most used keys are listed in order, and
+ *    a key that changes carries its new letter.
+ * 3. No script: the page stays a plain document.
+ * ==============================================================================
+ */
+
+import { LAYOUT_CODES } from '@ergopti/keyviz';
+import { dataValue, requiredValue } from './data.server.js';
+import {
+	DEEPEST_TINT,
+	drawKeyboard,
+	figure,
+	keycap,
+	table,
+	tinted
+} from './learn-keyboards.server.js';
+
+/** The key names keyviz draws together, by the name their presses are counted under. */
+const SHIFT = 'Shift';
+const SPACE = 'Space';
+/** How many keys the table lists. */
+const LISTED = 10;
+/** One attribute of a figure's line. */
+const ATTRIBUTE = /(\w+)="([^"]*)"/g;
+
+/** Each key's share of the presses on a corpus, most used first. */
+function shares(layout, corpus) {
+	return [...LAYOUT_CODES, SHIFT]
+		.map((code) => ({ code, share: dataValue(`key_use.${layout}.${corpus}.${code}`) ?? 0 }))
+		.sort((a, b) => b.share - a.share);
+}
+
+/** The keys coloured by how often a text presses them, and the first ones in a table. */
+function keyUse({ layout, corpus }, id, { t, number }) {
+	const ranked = shares(layout, corpus);
+	// The space bar would leave every letter pale: the letters share the scale, it takes its end.
+	const most = ranked.find(({ code }) => code !== SPACE).share;
+	const tint = (share) => Math.min(DEEPEST_TINT, Math.round((share / most) * DEEPEST_TINT));
+	const keys = Object.fromEntries(
+		ranked
+			.filter(({ code }) => code !== SHIFT)
+			.map(({ code, share }) => [code, { style: tinted(tint(share)) }])
+	);
+	const name = (code) =>
+		({ [SPACE]: t('learn.figures.space'), [SHIFT]: t('learn.figures.shift') })[code] ??
+		keycap(layout, code);
+	const percent = (value) =>
+		number(value / 100, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+	const rows = ranked.slice(0, LISTED).map(({ code, share }) => [name(code), percent(share)]);
+	const words = { layout: t(`learn.figures.layouts.${layout}`) };
+	const caption = t('learn.figures.key_use.caption', {
+		...words,
+		text: t(`learn.figures.corpora.${corpus}`),
+		count: LISTED,
+		share: percent(requiredValue(`key_use.${layout}.${corpus}.top`))
+	});
+	const listed = table(
+		t('learn.figures.key_use.table', words),
+		[t('learn.figures.key'), t('learn.figures.presses')],
+		rows
+	);
+	return (
+		figure(drawKeyboard({ id, layout, keys }), t('learn.figures.key_use.label', words), caption) +
+		listed
+	);
+}
+
+/** The letter keys of one usual layout that type another letter under a second one. */
+function changes({ printed, active }, id, { t }) {
+	const letters = LAYOUT_CODES.map((code) => ({
+		code,
+		from: keycap(printed, code),
+		to: keycap(active, code)
+	})).filter(({ from, to }) => /^\p{Lu}$/u.test(from ?? '') && to !== undefined);
+	const moved = letters.filter(({ from, to }) => from !== to);
+	if (moved.length === 0) throw new Error(`learn: ${printed} and ${active} type the same letters`);
+	const keys = Object.fromEntries(LAYOUT_CODES.map((code) => [code, { style: tinted(0) }]));
+	for (const { code, to } of moved) keys[code] = { style: tinted(DEEPEST_TINT), badge: to };
+	const words = {
+		printed: t(`learn.figures.layouts.${printed}`),
+		active: t(`learn.figures.layouts.${active}`),
+		keys: moved.map(({ from, to }) => `${from} → ${to}`).join(', ')
+	};
+	return figure(
+		drawKeyboard({ id, layout: printed, keys }),
+		t('learn.figures.changes.label', words),
+		t('learn.figures.changes.caption', words)
+	);
+}
+
+/** The pairs of letters one finger types most often, on the board and in a table. */
+function sameFinger({ layout, corpus }, id, { t, number }) {
+	const name = `same_finger.${layout}.${corpus}`;
+	const pairs = [];
+	for (let rank = 1; dataValue(`${name}.pair_${rank}`) !== undefined; rank++)
+		pairs.push({
+			letters: dataValue(`${name}.pair_${rank}`).toUpperCase(),
+			share: requiredValue(`${name}.share_${rank}`)
+		});
+	if (pairs.length === 0) throw new Error(`learn: no same-finger pair of ${layout} on ${corpus}`);
+	const paired = new Set(pairs.flatMap(({ letters }) => [...letters]));
+	const keys = Object.fromEntries(
+		LAYOUT_CODES.map((code) => [
+			code,
+			{ style: tinted(paired.has(keycap(layout, code)) ? DEEPEST_TINT : 0) }
+		])
+	);
+	const words = {
+		layout: t(`learn.figures.layouts.${layout}`),
+		pairs: pairs.map(({ letters }) => letters).join(', ')
+	};
+	const rows = pairs.map(({ letters, share }) => [
+		letters,
+		number(share / 100, { style: 'percent', minimumFractionDigits: 2 })
+	]);
+	return (
+		figure(
+			drawKeyboard({ id, layout, keys }),
+			t('learn.figures.same_finger.label', words),
+			t('learn.figures.same_finger.caption', words)
+		) +
+		table(
+			t('learn.figures.same_finger.table', words),
+			[t('learn.figures.pair'), t('learn.figures.pair_share')],
+			rows
+		)
+	);
+}
+
+const FIGURES = Object.freeze({ 'key-use': keyUse, changes, 'same-finger': sameFinger });
+
+/**
+ * The HTML of a figure's line.
+ * @param {string} line Such as `::figure{name="key-use" layout="azerty" corpus="fr_wikipedia_1m"}`.
+ * @param {string} id The drawing's own name on the page.
+ * @param {{t: Function, number: Function}} words The page's translator.
+ * @returns {string} A figure, and its table when it shows amounts.
+ * @throws {Error} When no such figure exists.
+ */
+export function learnFigure(line, id, words) {
+	const { name, ...options } = Object.fromEntries(
+		[...line.matchAll(ATTRIBUTE)].map(([, key, value]) => [key, value])
+	);
+	if (!Object.hasOwn(FIGURES, name)) throw new Error(`learn: no figure ${name}`);
+	return FIGURES[name](options, id, words);
+}

@@ -14,10 +14,15 @@ every rule of this page.
 - `<locale>/glossary/<slug>.md`: one glossary term per file, served at
   `/learn/glossary/<slug>`.
 - `<locale>/posts/<slug>.md`: technical posts, served at `/learn/blog/<slug>`.
+- `drafts/<locale>/<slug>.md`: articles whose steps nobody has tried yet on a real
+  machine. The site does not read them; a tried article moves to `<locale>/articles/`.
 - `<locale>/glossary-set.json`: the name and description of the locale's
   glossary (the `DefinedTermSet`).
 - `pages.json`: the product pages a body may link to, by id.
 - `demos.json`: the interactive demo hooks a term or a body may name.
+- `demo-drawings.json`: what each demo draws at build time, by page and by language. A demo
+  without an entry draws nothing yet.
+- `figures.json`: the keyboards a body may draw, with the options each one takes.
 - `data-keys.json`: the values a body may show from generated data.
 - `statuses.json`: how each language writes a release status.
 - `planned.json`: slugs planned but not written yet; a link to one is valid
@@ -68,6 +73,13 @@ A `post` also has:
 | `history`   | yes      | `{path, text}` entries: a repository file and a phrase of it where the post's topic is told. |
 | `changelog` | no       | Versions of the layout's changelog that introduced the topic (`2.1`).                        |
 
+## Pages written for one language
+
+An article may be written for French readers rather than translated: other
+examples, other measures, other sources. Its French file says `translates: none`,
+carries every key an English page carries, and passes the same checks, plus the
+French ones of TRANSLATING.md.
+
 ## Dates
 
 No page types a date of publication (`published`, `date` and the like are
@@ -95,6 +107,9 @@ dates would be the graft's. An article's and a term's `dateModified` is its
   measured number of Ergopti or of another layout by hand: the analyser's
   output changes with the corpus and the layout version.
 - Demos: a line `::demo{name="<id>"}` alone, with an id of `demos.json`.
+- Figures: a line `::figure{name="<id>" <option>="<value>"}` alone, with an id and the
+  options of `figures.json`. The keyboard is drawn at build time, without a script, from the
+  same table as the generated values.
 - Platforms: Ergoptia's maturity on an OS is never written in the text. A
   sentence that lists Linux with Windows and macOS follows « Linux » with
   `{{data:platforms.ergoptia.linux.badge}}`, the status generated from the

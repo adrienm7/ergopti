@@ -14,9 +14,11 @@
  * 1. A link to a page that is only planned renders as plain text, a value no
  *    generator emits yet as a visible « pending » mark: never a dead link or
  *    an invented number.
- * 2. A demo hook renders nothing until the page can run it.
+ * 2. A demo and a figure are drawn at build time (learn-demos.server.js,
+ *    learn-figures.server.js), without a script.
  * 3. A translation holds its words only: its sources, dates and relations are
- *    those of the English page, so the two cannot disagree on a fact.
+ *    those of the English page, so the two cannot disagree on a fact. A page that
+ *    says `translates: none` was written on its own and keeps its own facts.
  * ==============================================================================
  */
 
@@ -29,7 +31,9 @@ import statuses from '../../content/learn/statuses.json';
 import { withFrenchSpaces } from '../i18n/core.js';
 import { translator } from '../i18n/index.js';
 import { DEFAULT_LANGUAGE, inLanguage } from '../i18n/languages.js';
-import { dataValue, isPercentage } from './data.server.js';
+import { dataDigits, dataValue, isPercentage } from './data.server.js';
+import { learnDemo } from './learn-demos.server.js';
+import { learnFigure } from './learn-figures.server.js';
 
 const files = import.meta.glob('../../content/learn/*/*/*.md', {
 	query: '?raw',
@@ -47,7 +51,10 @@ const PREFIX = { articles: '/learn', glossary: '/learn/glossary', posts: '/learn
 const FOLDER = { article: 'articles', term: 'glossary', post: 'posts' };
 const WORDS_PER_MINUTE = 220;
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
-const DEMO_LINE = /^::demo\{name="[^"]+"\}$/gm;
+const DEMO_LINE = /^::demo\{name="([^"]+)"\}$/gm;
+const FIGURE_LINE = /^::figure\{.+\}$/gm;
+/** What `translates` says of a page written for its language rather than from another one. */
+const WRITTEN_ALONE = 'none';
 /** The end of a key whose value is a system's status, a word to translate. */
 const STATUS = '.badge';
 /** The original of a quotation, after its translation; the README says how it is written. */
@@ -82,6 +89,8 @@ const sources = new Map(
 function entryOf(language, folder, slug) {
 	const entry = sources.get(`${language}/${folder}/${slug}`);
 	if (!entry || language === DEFAULT_LANGUAGE) return entry;
+	if (entry.data.translates === WRITTEN_ALONE)
+		return { ...entry, data: typeset(language, entry.data) };
 	const { data } = sources.get(`${DEFAULT_LANGUAGE}/${folder}/${slug}`);
 	return { ...entry, data: { ...data, ...typeset(language, entry.data) } };
 }
@@ -119,8 +128,13 @@ function printValue(language, key) {
 	const value = dataValue(key);
 	if (value === undefined) return `<mark>${t('learn.pending')}</mark>`;
 	if (key.endsWith(STATUS)) return statuses[language][value];
-	if (isPercentage(key)) return typeset(language, t('learn.percentage', { value }));
-	return typeof value === 'number' ? number(value) : value;
+	if (typeof value !== 'number') return value;
+	const digits = dataDigits(key);
+	const printed =
+		digits === undefined
+			? number(value)
+			: number(value, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+	return isPercentage(key) ? typeset(language, t('learn.percentage', { value: printed })) : printed;
 }
 
 /**
@@ -152,11 +166,14 @@ function originalMarks(t, quotes) {
  * Render a body.
  * @param {string} language Its language.
  * @param {string} source The Markdown.
+ * @param {string} slug The page, which decides what its demos draw.
  * @returns {{html: string, contents: {id: string, text: string}[], quotes: string[]}} The HTML, its
  *   sections and the originals of its translated quotations.
  */
-function render(language, source) {
-	const { t } = translator(language);
+function render(language, source, slug) {
+	const { t, number } = translator(language);
+	let drawings = 0;
+	const nextId = () => `learn-figure-${++drawings}`;
 	const contents = [];
 	const quotes = [];
 	let tables = 0;
@@ -195,9 +212,16 @@ function render(language, source) {
 		}
 	});
 	const text = source
-		.replace(DEMO_LINE, '')
-		.replace(DATA_VALUE, (_, key) => printValue(language, key));
+		.replace(DATA_VALUE, (_, key) => printValue(language, key))
+		.replace(FIGURE_LINE, (line) => learnFigure(line, nextId(), { t, number }))
+		.replace(DEMO_LINE, (_, demo) => learnDemo(demo, slug, { id: nextId(), language, t, number }));
 	return { html: marked.parse(text), contents, quotes };
+}
+
+/** A term's body, its demo at the end unless the text already places it. */
+function withDemo(demo, body) {
+	const line = `::demo{name="${demo}"}`;
+	return demo === undefined || body.includes(line) ? body : `${body}\n${line}\n`;
 }
 
 /**
@@ -289,6 +313,6 @@ export function readPage(language, folder, slug) {
 			.map((term) => resolve(language, `term:${term}`))
 			.filter(Boolean),
 		related: (data.related ?? []).map((page) => resolve(language, page)).filter(Boolean),
-		...render(language, body)
+		...render(language, withDemo(data.demo, body), slug)
 	};
 }

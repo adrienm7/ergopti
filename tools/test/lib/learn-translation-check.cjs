@@ -18,6 +18,8 @@
  *    is in the English page word for word; none is left out. {fr: …} says that
  *    the French given is no translation: the original of a sentence the English
  *    page translates, or words of our own that it sets in quotation marks.
+ * 4. A page that says `translates: none` was written for its readers: it has its
+ *    own figures and sources, and only its French is checked here.
  * ==============================================================================
  */
 
@@ -45,6 +47,9 @@ const WORD_KEYS = Object.freeze([
 /** The words of a page a reader sees, which a translation follows. */
 const READ_KEYS = Object.freeze(['title', 'term', 'summary', 'description']);
 
+/** What `translates` says of a page written for its language rather than from the English one. */
+const WRITTEN_ALONE = 'none';
+
 const PRINT_LENGTH = 12;
 
 /** A date written for machines: French writes the month in letters. */
@@ -53,7 +58,7 @@ const ISO_DATE = /\b(\d{4})-\d{2}-0?(\d{1,2})\b/g;
 const FENCE = /^```[\s\S]*?^```$/gm;
 const NOT_PROSE = [
 	[FENCE, ''],
-	[/^::demo.*$/gm, ''],
+	[/^::(?:demo|figure).*$/gm, ''],
 	[/(?<=\])\([^)]*\)/g, ''],
 	// Code and values stand in a sentence like a word, before its punctuation.
 	[/`[^`\n]*(?:\n[^`\n]+)?`/g, 'x'],
@@ -109,7 +114,7 @@ const sorted = (text, pattern) => (text.match(pattern) ?? []).sort();
 const SHARED = Object.freeze({
 	links: ({ body }) => sorted(body, /\]\([^)\s]+/g).map((link) => link.slice(2)),
 	'generated values': ({ body }) => sorted(body, /\{\{data:[^}]*\}\}/g),
-	demos: ({ body }) => body.match(/^::demo.*$/gm) ?? [],
+	'demos and figures': ({ body }) => body.match(/^::(?:demo|figure).*$/gm) ?? [],
 	'code blocks': ({ body }) => body.match(FENCE) ?? [],
 	headings: ({ body }) => body.replace(FENCE, '').match(/^#{2,}(?= )/gm) ?? [],
 	'table rows': ({ body }) => (body.match(/^\|/gm) ?? []).length
@@ -249,4 +254,17 @@ function checkFrenchMarkdown(english, french) {
 	];
 }
 
-module.exports = Object.freeze({ checkFrenchMarkdown, checkTranslation, printOf });
+/**
+ * Checks the voice and the typography of a page written in French on its own.
+ * @param {{data: object, body: string}} page The page.
+ * @returns {string[]} The problems found.
+ */
+const checkFrenchPage = (page) => (page.data.locale === 'fr' ? frenchProblems(page) : []);
+
+module.exports = Object.freeze({
+	WRITTEN_ALONE,
+	checkFrenchMarkdown,
+	checkFrenchPage,
+	checkTranslation,
+	printOf
+});

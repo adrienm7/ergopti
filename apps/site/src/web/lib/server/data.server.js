@@ -47,6 +47,25 @@ export function dataValue(key) {
 	return dataKeys.keys[key]?.value;
 }
 
+/** A measure of a layout on a text, as its data key names it. */
+const MEASURE_KEY = /^analysis\.[^.]+\.([^.]+)\.[^.]+$/;
+/** The key families whose shares are printed as the measures' percentages are. */
+const SHARE_KEY = /^(?:exchange|key_use|same_finger)\./;
+const SHARE_DIGITS = 2;
+
+/**
+ * How many decimals a data key is printed with, so that a column of figures lines up.
+ * @param {string} key A dotted key of data_keys.json.
+ * @returns {number|undefined} The decimals, undefined for a value printed as it is.
+ */
+export function dataDigits(key) {
+	const [, measure] = MEASURE_KEY.exec(key) ?? [];
+	return (
+		metrics.metrics.find((metric) => metric.id === measure)?.digits ??
+		(SHARE_KEY.test(key) ? SHARE_DIGITS : undefined)
+	);
+}
+
 /**
  * Whether the value of a data key is a share, printed with its sign.
  * @param {string} key A dotted key of data_keys.json.
