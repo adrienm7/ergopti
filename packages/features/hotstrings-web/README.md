@@ -67,7 +67,7 @@ expands their output, undoes an expansion with Backspace, reads and writes
 the TOML hotstring files, and offers a Svelte editor for them. The site uses it
 to emulate hotstrings. The desktop engines live in
 [`@ergopti/hotstrings`](../hotstrings/README.md) and the shipped hotstrings in its
-catalogue; the tests replay their shared corpus
+catalog; the tests replay their shared corpus
 (`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`).
 
 ## Public API
@@ -206,7 +206,7 @@ which must kill every mutant.
 ## How to add…
 
 - A hotstring option: add it to `Hotstring` in `src/web/types.ts`, read and
-  write it in `src/web/toml.ts`, honour it in `src/web/matcher.ts`, and pin it
+  write it in `src/web/toml.ts`, honor it in `src/web/matcher.ts`, and pin it
   with a case in `tests/web/unit/`.
 - A placeholder: handle it in `src/web/placeholders.ts` and test it in
   `tests/web/unit/placeholders.test.ts`.

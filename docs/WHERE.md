@@ -32,7 +32,7 @@ this file is current and that every path below exists.
 
 ### ai
 
-Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)
+Runs local and remote language models for text prediction: the model catalog, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)
 
 - The module: [`packages/services/ai`](../packages/services/ai)
 - Add or change a language model: [`packages/services/ai/catalog/common/models.json`](../packages/services/ai/catalog/common/models.json)
@@ -52,12 +52,12 @@ Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, di
 
 ### corpus
 
-The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)
+The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their license register. (package, `@ergopti/corpus`)
 
 - The module: [`packages/analysis/corpus`](../packages/analysis/corpus)
 - Change the text corpus: [`packages/analysis/corpus/catalog`](../packages/analysis/corpus/catalog)
 - Add a corpus text in a language: [`packages/analysis/corpus/catalog/languages`](../packages/analysis/corpus/catalog/languages)
-- Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
+- Record a corpus text's source and license: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
 
 ### editor
@@ -119,12 +119,12 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
 - Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
-- Change how the browser maps the shipped catalogue onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
+- Change how the browser maps the shipped catalog onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
 - See which families and sections the browser projection holds: [`packages/features/hotstrings/_generated/web/catalogue/index.json`](../packages/features/hotstrings/_generated/web/catalogue/index.json)
 
 ### hotstrings-catalog
 
-The hotstring catalogue every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields. (catalog, `@ergopti/hotstrings-catalog`)
+The hotstring catalog every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields. (catalog, `@ergopti/hotstrings-catalog`)
 
 - The module: [`packages/features/hotstrings/catalog`](../packages/features/hotstrings/catalog)
 - Add or change a French hotstring: [`packages/features/hotstrings/catalog/languages/french`](../packages/features/hotstrings/catalog/languages/french)
@@ -167,7 +167,7 @@ Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, Erg
 - Change the customization step (layers, remaps, legends): [`packages/layout/keyviz/src/common/view_model.js`](../packages/layout/keyviz/src/common/view_model.js)
 - Change the SVG and table drawing: [`packages/layout/keyviz/src/common/render.js`](../packages/layout/keyviz/src/common/render.js)
 - Change the interactive board (keys, selectors, exports): [`packages/layout/keyviz/src/web`](../packages/layout/keyviz/src/web)
-- Change the board's colours and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
+- Change the board's colors and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
 
 ### lab
 
@@ -207,7 +207,7 @@ Typing and app-use metrics: the shared engine, the keystats store's SQL and quer
 
 ### optimizer
 
-Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page. (package, `@ergopti/optimizer`)
+Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimizer page. (package, `@ergopti/optimizer`)
 
 - The module: [`packages/analysis/optimizer`](../packages/analysis/optimizer)
 - Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)

@@ -56,7 +56,7 @@ The board is drawn.
 ```
 
 In a page, `mountKeyviz` gives the interactive board of the picture ([Public API](#public-api)). An SVG takes
-its colours from the stylesheet, `@ergopti/keyviz/keyviz.css`.
+its colors from the stylesheet, `@ergopti/keyviz/keyviz.css`.
 
 The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The options of
 `options.keys` are the newest part and will still grow. The package comes from
@@ -88,7 +88,7 @@ modules, and the Unicode character names to the page that mounts it.
   shows the same data.
 - **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,
   `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge
-  under each key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift
+  under each key and light white type. The key's first layer is centered at 0.4 of a key, with a different Shift
   output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at
   7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as
   reaches it. They keep their hue and their edges.
@@ -96,7 +96,7 @@ modules, and the Unicode character names to the page that mounts it.
   AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys
   are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every
   legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains
-  the places and the colours.
+  the places and the colors.
 - **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and
   its Unicode name. The names come from a `characterName` function the page gives: the package carries no
   character table.
@@ -151,7 +151,7 @@ const keyboard = mountKeyviz(element, {
 ```
 
 A page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`
-holds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say
+holds CSS custom properties, such as a heat color its stylesheet reads. The texts `name` and `description` say
 to assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A
 `badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says
 them in words. An `action` says what a key runs, such as
@@ -205,9 +205,9 @@ canonical form (schema 1) shared with Ergopti's other readers.
 
 The page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,
 `--keyviz-dead`…). Set `data-theme="dark"` or `"light"` on the root or an ancestor, and `data-colors="fingers"`
-to colour keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,
-`-saturation`, `-lightness` and `-opacity` colour the edge and border. The pair `-face-saturation` and
-`-face-lightness` colour the face under the type. A page tints a key by setting its hue and face, as the site
+to color keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,
+`-saturation`, `-lightness` and `-opacity` color the edge and border. The pair `-face-saturation` and
+`-face-lightness` color the face under the type. A page tints a key by setting its hue and face, as the site
 does for its frequency heat map.
 
 ## Data
@@ -240,8 +240,8 @@ keyviz.
   schema. A row-staggered board also needs its widths, from a source you name, in
   `tests/common/unit/reference_widths.js`: never write a width from memory.
 - How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.
-- How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`. The
-  classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colours are the
+- How to change a color or a size of the board: change the custom properties of `src/web/keyviz.css`. The
+  classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colors are the
   `data-look='classic'` rules of `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`).
 
 ## Credits
@@ -252,9 +252,9 @@ The geometries are written from the boards' public dimensions. Two ideas follow 
 four levels. No code was copied from them. The test fixture `ergol.keylayout` is Ergo-L by Léo Cazenave (WTFPL
 v2, see `tests/common/unit/fixtures`).
 
-## Licence
+## License
 
-MIT, the repository's licence (`LICENSE` at the repository root).
+MIT, the repository's license (`LICENSE` at the repository root).
 
 ## Competitors
 

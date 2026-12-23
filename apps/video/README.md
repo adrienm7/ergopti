@@ -14,19 +14,19 @@ to MP4). The plan of the film, scene by scene, is in
 ### Nothing here is a copy
 
 The project reads the repository instead of duplicating it, so a change to the
-driver or the site shows up at the next render with no synchronisation step:
+driver or the site shows up at the next render with no synchronization step:
 
-| On screen                                     | Comes from                                                                                     |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Hotstring editor, model catalogue, dashboards | The driver's real windows (`apps/ergoptia/src/_shared/ui/`), rendered live                     |
-| Data those windows show                       | `apps/site/src/web/lib/js/driverWindowHost.js`, the host module the website uses too           |
-| Dashboard demo data                           | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                               |
-| Figures (2,994 hotstrings, 110 models…)       | The sales page's build-time loader, `apps/site/src/web/routes/ergoptia/+page.server.js`        |
-| Hotstring outputs (`pex★` → `par exemple`)    | The driver's hotstring TOML files; only the triggers live in `catalog/common/demo-script.json` |
-| Tap-holds, action labels, gesture count       | `_shared/tap_hold/data/defaults.toml`, `actions.toml`, `en.json`, the menu manifest            |
-| Tooltip look and AI line colours              | `_shared/core/ui/data/tooltip/constants.toml`                                                  |
-| Colours, gradients, radii, fonts              | The site's CSS (`global.css`, `ergopti_name.css`, `ergoptia.css`), imported                    |
-| Music and interface sounds                    | Synthesised by `src/common/scripts/make-audio.mjs`; no licensed asset                          |
+| On screen                                   | Comes from                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Hotstring editor, model catalog, dashboards | The driver's real windows (`apps/ergoptia/src/_shared/ui/`), rendered live                     |
+| Data those windows show                     | `apps/site/src/web/lib/js/driverWindowHost.js`, the host module the website uses too           |
+| Dashboard demo data                         | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                               |
+| Figures (2,994 hotstrings, 110 models…)     | The sales page's build-time loader, `apps/site/src/web/routes/ergoptia/+page.server.js`        |
+| Hotstring outputs (`pex★` → `par exemple`)  | The driver's hotstring TOML files; only the triggers live in `catalog/common/demo-script.json` |
+| Tap-holds, action labels, gesture count     | `_shared/tap_hold/data/defaults.toml`, `actions.toml`, `en.json`, the menu manifest            |
+| Tooltip look and AI line colors             | `_shared/core/ui/data/tooltip/constants.toml`                                                  |
+| Colors, gradients, radii, fonts             | The site's CSS (`global.css`, `ergopti_name.css`, `ergoptia.css`), imported                    |
+| Music and interface sounds                  | Synthesized by `src/common/scripts/make-audio.mjs`; no licensed asset                          |
 
 `src/common/scripts/prepare.mjs` runs before every studio session and render. It fails
 when a demonstrated trigger, locale key or source folder no longer exists, so
@@ -176,7 +176,7 @@ own doing. Leave the keyboard and mouse alone while it runs (about a minute).
   own those keys, so an injected Ctrl would become a tap (LCtrl tap = Paste).
 - The driver accepts a prediction only from the user's own Tab key. The
   `accept` step instead posts the registered window message
-  `Ergopti.LLM.AcceptPrediction.v1`, which the driver's LLM bridge honours
+  `Ergopti.LLM.AcceptPrediction.v1`, which the driver's LLM bridge honors
   with the same focus and modifier checks (`llm-automation-accepts`). The
   driver must run code that includes it, so reload it after updating.
 - A prediction needs a working AI backend. The film's caption names the one
@@ -222,7 +222,7 @@ shows them in a feature table, one GIF per row.
 - Ground: the site's navy gradient (hsl 205 100% 5% → hsl 207 100% 32%).
 - Accents: brand blue `rgb(49,190,255)`, blue gradient `#3088ed → #02c9db`,
   the name gradient `#0084ff → #4af0ff → #c1d6ff → #ff40fc → #ff2a2a`.
-- Feature colours come from the driver tooltips: magic ★ `#e53935`,
+- Feature colors come from the driver tooltips: magic ★ `#e53935`,
   autocorrect `#43a047`, rolls `#1e88e5`, personal `#8e8e93`, AI `#ec407a`.
 - Type: Noto Sans for copy, a monospace for typed text.
 - Motion: one easing everywhere, `cubic-bezier(0.16, 1, 0.3, 1)`; springs for
@@ -247,7 +247,7 @@ Shortcuts, Gestures, Hotstrings, Metrics, Artificial Intelligence.
 | 4   | 13 s | `tap-holds`           | One key, two jobs (Space: tap = space, hold = an example layer), then any key every system has, with tap and hold chosen per key.                                                                              |
 | 5   | 9 s  | `nav-layer`           | The recommended navigation layer on a legend-free keyboard, group by group.                                                                                                                                    |
 | 6   | 6 s  | `shortcuts`           | The recommended Win + letter slots, each re-assignable.                                                                                                                                                        |
-| 7   | 33 s | `shortcut-*` (×6)     | Teleport the mouse (why: lost pointer, unknown screen edges), select the line, change case, colour under the cursor, open anything selected (file, link or web search), wrap the selection with any symbol.    |
+| 7   | 33 s | `shortcut-*` (×6)     | Teleport the mouse (why: lost pointer, unknown screen edges), select the line, change case, color under the cursor, open anything selected (file, link or web search), wrap the selection with any symbol.     |
 | 8   | 6 s  | `gestures`            | Trackpad gestures.                                                                                                                                                                                             |
 | 9   | 13 s | `personal-hotstrings` | The real editor: "+ Add a hotstring", the real form, Save, then the hotstring fires.                                                                                                                           |
 | 10  | 12 s | `extreme-hotstrings`  | The best-of list, then "pex★ tu peux écrire" completed by an AI prediction ("à la vitesse de l’éclair"), with a keys / characters counter.                                                                     |
@@ -261,7 +261,7 @@ Shortcuts, Gestures, Hotstrings, Metrics, Artificial Intelligence.
 The exact length comes from `catalog/common/timeline.json`.
 
 Tap-holds and shortcuts never suggest a forced setup: every example is
-labelled as one choice among many, and only keys every system has (Space,
+labeled as one choice among many, and only keys every system has (Space,
 Shift, CapsLock, Tab, Enter…) illustrate tap-holds.
 
 ### Feature GIFs (README)

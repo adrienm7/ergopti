@@ -46,7 +46,7 @@
 				],
 				"strengths": [
 					"Very polished, minimalistic typing test with many modes, themes and live WPM/accuracy feedback.",
-					"Large built-in catalogue of layouts and languages, including several French layouts (Bépo, Ergo-L, Ergopti, Optimot) and French word lists.",
+					"Large built-in catalog of layouts and languages, including several French layouts (Bépo, Ergo-L, Ergopti, Optimot) and French word lists.",
 					"Open source under GPL-3.0 with an optional account for long-term speed history."
 				],
 				"notes": [
@@ -640,7 +640,7 @@
 				"version": "web, no version",
 				"category": "typing-trainer",
 				"strengths": [
-					"Practise by typing full public-domain novels (80+ books in 9 languages), which keeps long sessions engaging.",
+					"Practice by typing full public-domain novels (80+ books in 9 languages), which keeps long sessions engaging.",
 					"Free core with progress tracking and no account needed to start."
 				]
 			},
@@ -679,7 +679,7 @@
 				{
 					"key": "statistics-history",
 					"support": "yes",
-					"fact": "WPM/accuracy tracking, levelling system and progress saving.",
+					"fact": "WPM/accuracy tracking, leveling system and progress saving.",
 					"source": "https://www.typelit.io/faq"
 				},
 				{

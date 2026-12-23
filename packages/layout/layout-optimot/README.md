@@ -8,9 +8,9 @@ Optimot is a French ergonomic layout by Patrick Jamet. This package holds his ve
 dead keys included. To type with it, use
 [`@ergopti/layouts`](https://github.com/adrienm7/ergopti/tree/main/packages/layout/layouts), or any reader of the format.
 
-**Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), so no commercial use** without the
+**License: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), so no commercial use** without the
 author's written agreement ([his terms](https://optimot.fr/licence.html)). Credit Patrick Jamet, and share what you make
-from it under the same licence. That is why it is a package of its own: the MIT packages of Ergopti never pull it in.
+from it under the same license. That is why it is a package of its own: the MIT packages of Ergopti never pull it in.
 
 ```sh
 npm install @ergopti/layout-optimot @ergopti/layouts
@@ -67,7 +67,7 @@ Run the module's tests from the repository root:
 npm test --workspace @ergopti/layout-optimot
 ```
 
-`tests/common/unit/` holds the entry, the licence and the included files to the registry. The repository's tarball gate
+`tests/common/unit/` holds the entry, the license and the included files to the registry. The repository's tarball gate
 installs the package and runs the example above.
 
 ## How to add…

@@ -70,11 +70,11 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: QMK needs a programmable keyboard and a firmware build; Ergoptia runs on any keyboard.
   - Deliberate difference: Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.
   - Deliberate difference: Buffers every event until the tap-hold decision.
-  - Deliberate difference: Exact behaviour at exactly the term boundary is not documented.
+  - Deliberate difference: Exact behavior at exactly the term boundary is not documented.
   - Deliberate difference: Ergoptia needs no programmable keyboard: it brings layers and tap-holds to any built-in or office keyboard, plus text features firmware cannot offer.
 - **[ZMK Firmware](https://zmk.dev/)**, compared with ZMK v0.3 on 2026-12-21 (keyboard firmware; open-source, free).
   - Firmware for wireless custom keyboards.
-  - [Hold-tap behavior](https://zmk.dev/docs/keymaps/behaviors/hold-tap): Flavours, positional hold-tap, prior idle and comparison with QMK
+  - [Hold-tap behavior](https://zmk.dev/docs/keymaps/behaviors/hold-tap): Flavors, positional hold-tap, prior idle and comparison with QMK
   - [Behavior configuration](https://zmk.dev/docs/config/behaviors): Hold-tap property defaults
   - [Urob zmk-config](https://github.com/urob/zmk-config): Timeless home-row-mod settings
   - [ZMK Studio](https://zmk.dev/docs/features/studio): Runtime keymap editing
@@ -83,7 +83,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Has a prior-idle rule.
   - Does better: Lets a tap then a hold repeat the tap key.
   - Does better: Offers tap dance.
-  - Does better: Shows a diagram comparing its flavours against the term.
+  - Does better: Shows a diagram comparing its flavors against the term.
   - Does better: Runs on the keyboard, so nothing is installed on the host; runtime keymap editing with ZMK Studio.
   - Taken: Tap-hold decision vectors: threshold plus and minus 1 ms, roll into a thumb key, tap then hold without quick-tap, double tap (branch research-software)
   - Deliberate difference: ZMK needs a programmable, usually wireless, keyboard; Ergoptia runs on any keyboard.
@@ -100,20 +100,20 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Has opposite-hand and prior-idle rules.
   - Does better: Has an online simulator to test a configuration.
   - Does better: Reloads its configuration live.
-  - Does better: One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.
+  - Does better: One plain-text configuration describes firmware-grade behavior (layers, tap-hold, chords, macros, leader keys) on all three systems.
   - Does better: Small, focused and quick to set up for people who like configuration files.
   - Taken: Nested-letter tap-hold vectors (branch research-software)
   - Deliberate difference: Its opposite-hand variant taps on timeout by default, unlike the hold-on-timeout of most tools.
   - Deliberate difference: On Windows, Win+L locks before its hook can act, and the issue was closed as not planned.
   - Deliberate difference: Global options such as prior idle and concurrency combine with per-action ones.
   - Deliberate difference: Ergoptia adds what a remapper does not cover: hotstrings and autocorrection, local AI predictions, typing metrics and trackpad gestures, set from a menu.
-  - Deliberate difference: Its behaviour is tested per OS in the repository's own suites.
+  - Deliberate difference: Its behavior is tested per OS in the repository's own suites.
 - **[KMonad](https://github.com/kmonad/kmonad)**, compared with KMonad 0.4.5 (git tag) on 2026-12-21 (Linux, Windows, macOS; open-source, free).
   - A mature remapper in the same family as Kanata.
   - [Tutorial config](https://github.com/kmonad/kmonad/blob/master/keymap/tutorial.kbd): Tap-hold variants with press and release notation
   - Does better: Supports home-row mods on letter keys.
   - Does better: QMK-style layers and multi-tap buttons from a single config language on every system.
-  - Does better: MIT licence and a long track record.
+  - Does better: MIT license and a long track record.
   - Deliberate difference: Its tutorial uses a compact press and release notation that maps directly to tests.
   - Deliberate difference: It has no opposite-hand rule.
   - Deliberate difference: Ergoptia is an end-user application with menus and defaults rather than a configuration language.
@@ -146,7 +146,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Home-row mods recipe](https://gregorias.github.io/posts/home-row-mods-karabiner-elements): Community approach and its limits
   - Does better: Reloads its configuration live from a watched JSON file.
   - Does better: A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.
-  - Does better: Public-domain licence and a long, stable release history.
+  - Does better: Public-domain license and a long, stable release history.
   - Deliberate difference: Ergoptia installs a remapping engine only on the user's click (maintainer decision).
   - Deliberate difference: It offers primitives rather than a tap-hold decision model.
   - Deliberate difference: to_if_alone sends down and up together, so a tapped key cannot auto-repeat.
@@ -171,7 +171,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: The macOS driver is built on Hammerspoon; the comparison is with scripting it by hand.
   - Deliberate difference: It is a scripting platform, and Ergoptia's macOS driver itself runs on it.
   - Deliberate difference: Ergoptia is a finished, tested application on top of it, with the same features on Windows and Linux.
-- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime licence; 14-day free trial without account).
+- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime license; 14-day free trial without account).
   Shared facts: [packages/features/hotstrings](../../packages/features/hotstrings/competitors.json).
   - [Little Big Details](https://circut.app/fr/details/): 100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish.
   - [Testimonials](https://circut.app/fr/testimonials/): What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data.
@@ -188,8 +188,8 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [TapHoldManager](https://github.com/evilC/TapHoldManager): Community tap-hold library used by the remapper entry
   - Deliberate difference: It is Ergoptia's own Windows engine; a low-level hook that exceeds the system timeout is removed silently, so tap-hold timers must not block the callback.
 - **[BetterTouchTool](https://folivora.ai/)**, compared with BetterTouchTool 6.1247 on 2026-12-21 (macOS; proprietary, $15 one-time (2 years of updates); $25 lifetime).
-  - An all-in-one input customiser for macOS.
-  - Does better: Keyboard, trackpad, mouse and Touch Bar customisation in one polished app, without code.
+  - An all-in-one input customizer for macOS.
+  - Does better: Keyboard, trackpad, mouse and Touch Bar customization in one polished app, without code.
   - Does better: A low one-time price.
   - Deliberate difference: Ergoptia is free and open source, and its gestures, tap-holds and hotstrings also run on Windows and Linux.
 - **[Keyboard Maestro](https://www.keyboardmaestro.com/main/)**, compared with Keyboard Maestro 11.1.1 on 2026-12-21 (macOS; proprietary, $36 one-time).

@@ -68,7 +68,7 @@
 			},
 			"features": [
 				{
-					"key": "open-licence",
+					"key": "open-license",
 					"support": "yes",
 					"fact": "The layout is dual-licensed CC-BY-SA and GFDL; programs are GPL.",
 					"source": "https://bepo.fr/wiki/Licence"
@@ -80,13 +80,13 @@
 					"source": "https://bepo.fr/wiki/Accueil"
 				},
 				{
-					"key": "french-optimised",
+					"key": "french-optimized",
 					"support": "yes",
 					"fact": "Bépo is a community-designed French layout built on the method of August Dvorak.",
 					"source": "https://bepo.fr/wiki/Présentation"
 				},
 				{
-					"key": "standardised",
+					"key": "standardized",
 					"support": "yes",
 					"fact": "Bépo 1.1 is the normative annex B of NF Z71-300, published in April 2019.",
 					"source": "https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf"
@@ -104,9 +104,9 @@
 					"source": "https://bepo.fr/wiki/Version_1.1"
 				},
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "no",
-					"fact": "English received no specific optimisation and the Ergo-L authors call bépo poorly suited to English.",
+					"fact": "English received no specific optimization and the Ergo-L authors call bépo poorly suited to English.",
 					"source": "https://ergol.org/alternatives/"
 				},
 				{
@@ -135,15 +135,15 @@
 				}
 			],
 			"better": [
-				"It is standardised by AFNOR and has a long-established community and association behind it.",
+				"It is standardized by AFNOR and has a long-established community and association behind it.",
 				"Its written placement rules (paired characters adjacent, capitals on Shift) give a durable, documented design method.",
-				"A long-running community, standardised by AFNOR (1.1) and built into Linux and Windows 11.",
+				"A long-running community, standardized by AFNOR (1.1) and built into Linux and Windows 11.",
 				"Widely supported by trainers and tools."
 			],
 			"taken": [],
 			"differences": [
 				"Bépo puts digits on Shift, while Ergopti gives digits in direct access.",
-				"Bépo is optimised for French only, while Ergopti also optimises English and code.",
+				"Bépo is optimized for French only, while Ergopti also optimizes English and code.",
 				"Bépo places m, z, w and ç in the right outer columns, while Ergopti was designed to lower outer-column use.",
 				"{@layout} keeps the common shortcuts on the left hand and the digits on the top row; compare both on the generated metrics."
 			],
@@ -219,13 +219,13 @@
 			},
 			"features": [
 				{
-					"key": "open-licence",
+					"key": "open-license",
 					"support": "partial",
 					"fact": "CC BY-NC-SA: free to modify and share; commercial exploitation has conditions.",
 					"source": "https://optimot.fr/"
 				},
 				{
-					"key": "french-optimised",
+					"key": "french-optimized",
 					"support": "yes",
 					"fact": "Optimot is a French and English layout presented as an evolution of bépo.",
 					"source": "https://optimot.fr/presentation.html"
@@ -255,7 +255,7 @@
 					"source": "https://ergol.org/bepo/"
 				},
 				{
-					"key": "free-licence",
+					"key": "free-license",
 					"support": "no",
 					"fact": "It is published under CC BY-NC-SA, which the Ergo-L team classifies as non-free.",
 					"source": "https://ergol.org/stats/"
@@ -289,7 +289,7 @@
 				"Optimot puts symbols first on the number row, while Ergopti gives digits in direct access.",
 				"Optimot is under CC BY-NC-SA (version not recorded in the research), while Ergopti is under MIT.",
 				"Ergopti began as Optim7, a direct derivative of Optimot.",
-				"{@layout} is MIT-licensed, where Optimot's licence restricts commercial use."
+				"{@layout} is MIT-licensed, where Optimot's license restricts commercial use."
 			],
 			"notes": "Design rationale and criticisms: {layouts}/docs/research/optimot.md Design rationale and criticisms: {layouts}/docs/research/optimot.md",
 			"summary": "A French layout designed to answer criticisms of Bépo."
@@ -316,12 +316,12 @@
 					{
 						"label": "Analysis article",
 						"url": "https://ergol.org/articles/analyse_et_optimisation/",
-						"why": "Method and analyser critique"
+						"why": "Method and analyzer critique"
 					},
 					{
 						"label": "Repository",
 						"url": "https://github.com/Nuclear-Squid/ergol",
-						"why": "Source, corpus and analyser"
+						"why": "Source, corpus and analyzer"
 					}
 				],
 				"category": "layout",
@@ -338,7 +338,7 @@
 						"key": "primary-language",
 						"value": "fr",
 						"source": "https://ergol.org/",
-						"note": "Optimised for French and English, and for code."
+						"note": "Optimized for French and English, and for code."
 					},
 					{
 						"key": "first-release-year",
@@ -377,7 +377,7 @@
 					"source": "https://ergol.org/"
 				},
 				{
-					"key": "french-optimised",
+					"key": "french-optimized",
 					"support": "yes",
 					"fact": "Ergo-L is a layout for French and English typists and programmers, released as 1.0.0 on 23 May 2024.",
 					"source": "https://ergol.org/articles/ergol_1_0_0/"
@@ -440,7 +440,7 @@
 			"better": [
 				"It fits compact boards of 33 keys thanks to its one-key-from-home rule.",
 				"It ships in xkeyboard-config, so Linux users need no driver install.",
-				"It publishes a downloadable corpus and an open analyser that make its figures reproducible.",
+				"It publishes a downloadable corpus and an open analyzer that make its figures reproducible.",
 				"Built into Linux, with installers for Windows and macOS; designed for compact boards."
 			],
 			"taken": [],
@@ -474,7 +474,7 @@
 					{
 						"label": "Workman author critique",
 						"url": "https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/",
-						"why": "D/H centre-column criticism"
+						"why": "D/H center-column criticism"
 					}
 				],
 				"category": "layout",
@@ -520,7 +520,7 @@
 					"source": "https://colemak.com/"
 				},
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Colemak is an English touch-typing layout released on 1 January 2006.",
 					"source": "https://colemak.com/FAQ"
@@ -546,7 +546,7 @@
 				{
 					"key": "centre-column-use",
 					"support": "no",
-					"fact": "D and H sit in the lateral-stretch centre columns, which Mod-DH later fixed.",
+					"fact": "D and H sit in the lateral-stretch center columns, which Mod-DH later fixed.",
 					"source": "https://colemakmods.github.io/mod-dh/"
 				},
 				{
@@ -638,13 +638,13 @@
 						"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
 					}
 				],
-				"strengths": ["Explicitly penalises lateral index-finger stretches.", "Built into Linux."]
+				"strengths": ["Explicitly penalizes lateral index-finger stretches.", "Built into Linux."]
 			},
 			"features": [
 				{
-					"key": "open-licence",
+					"key": "open-license",
 					"support": "yes",
-					"fact": "Free to the public: no licence, permission or fee needed to use or implement it.",
+					"fact": "Free to the public: no license, permission or fee needed to use or implement it.",
 					"source": "https://raw.githubusercontent.com/workman-layout/Workman/master/LICENSE"
 				},
 				{
@@ -654,7 +654,7 @@
 					"source": "https://workmanlayout.org/"
 				},
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Workman is an English layout published on 6 September 2010.",
 					"source": "https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/"
@@ -662,13 +662,13 @@
 				{
 					"key": "centre-column-use",
 					"support": "yes",
-					"fact": "It avoids the two centre columns, rejecting Colemak's placement of D and H there.",
+					"fact": "It avoids the two center columns, rejecting Colemak's placement of D and H there.",
 					"source": "https://workmanlayout.org/"
 				},
 				{
 					"key": "effort-grid",
 					"support": "yes",
-					"fact": "Its design rests on a hand-centred effort model of per-finger reach and fold preferences.",
+					"fact": "Its design rests on a hand-centered effort model of per-finger reach and fold preferences.",
 					"source": "https://workmanlayout.org/"
 				},
 				{
@@ -703,7 +703,7 @@
 				}
 			],
 			"better": [
-				"Its hand-centred effort model with strong penalties on lateral index stretches is simple and reusable.",
+				"Its hand-centered effort model with strong penalties on lateral index stretches is simple and reusable.",
 				"Built into Linux; a clear design rationale."
 			],
 			"taken": [],
@@ -713,7 +713,7 @@
 				"{@layout} is designed for French and English together."
 			],
 			"notes": "Design rationale and criticisms: {layouts}/docs/research/workman.md Design rationale and criticisms: {layouts}/docs/research/workman.md",
-			"summary": "An English layout that penalises lateral stretches."
+			"summary": "An English layout that penalizes lateral stretches."
 		},
 		{
 			"id": "canary",
@@ -769,7 +769,7 @@
 					"source": "https://raw.githubusercontent.com/Apsu/Canary/main/README.md"
 				},
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Canary is an English layout for the 30 letter-and-punctuation keys released on 1 July 2022.",
 					"source": "https://github.com/Apsu/Canary"
@@ -879,7 +879,7 @@
 					},
 					{
 						"key": "design-goals",
-						"value": "Comfortable and efficient touch typing, optimised from measured human typing preferences and language n-grams.",
+						"value": "Comfortable and efficient touch typing, optimized from measured human typing preferences and language n-grams.",
 						"source": "https://github.com/binarybottle/engram"
 					}
 				],
@@ -889,7 +889,7 @@
 			},
 			"features": [
 				{
-					"key": "open-licence",
+					"key": "open-license",
 					"support": "yes",
 					"fact": "The Keyman keyboard package is MIT licensed.",
 					"source": "https://api.keyman.com/keyboard/engram_en"
@@ -901,7 +901,7 @@
 					"source": "https://raw.githubusercontent.com/binarybottle/engram/main/engram-en/README.md"
 				},
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Engram-en, version 2025.10.31, replaced the original English Engram of 2021.",
 					"source": "https://github.com/binarybottle/engram"
@@ -921,7 +921,7 @@
 				{
 					"key": "open-pipeline",
 					"support": "yes",
-					"fact": "Code and data are published under open licences on GitHub and archived on Zenodo.",
+					"fact": "Code and data are published under open licenses on GitHub and archived on Zenodo.",
 					"source": "https://zenodo.org/records/22074579"
 				},
 				{
@@ -994,18 +994,18 @@
 					},
 					{
 						"key": "design-goals",
-						"value": "Move the heavily used D and H off the centre column to easier bottom-row positions while keeping Colemak's strengths.",
+						"value": "Move the heavily used D and H off the center column to easier bottom-row positions while keeping Colemak's strengths.",
 						"source": "https://colemakmods.github.io/mod-dh/"
 					}
 				],
 				"strengths": [
-					"Halves centre-column use compared with Colemak, per its author.",
+					"Halves center-column use compared with Colemak, per its author.",
 					"Variants for ANSI, ISO, wide and ortholinear keyboards ship with Linux."
 				]
 			},
 			"features": [
 				{
-					"key": "open-licence",
+					"key": "open-license",
 					"support": "yes",
 					"fact": "The layout and its implementations are in the public domain.",
 					"source": "https://colemakmods.github.io/mod-dh/"
@@ -1023,7 +1023,7 @@
 					"source": "https://colemakmods.github.io/mod-dh/"
 				},
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Colemak Mod-DH is a modification of Colemak for English proposed in November 2014.",
 					"source": "https://forum.colemak.com/post/15897"
@@ -1031,7 +1031,7 @@
 				{
 					"key": "easy-migration",
 					"support": "yes",
-					"fact": "It moves D and H out of the centre columns without changing the finger of any key.",
+					"fact": "It moves D and H out of the center columns without changing the finger of any key.",
 					"source": "https://colemakmods.github.io/mod-dh/"
 				},
 				{
@@ -1043,7 +1043,7 @@
 				{
 					"key": "effort-grid",
 					"support": "yes",
-					"fact": "Its typing effort model ranks the index bottom inner key above the top row and the centre column.",
+					"fact": "Its typing effort model ranks the index bottom inner key above the top row and the center column.",
 					"source": "https://colemakmods.github.io/mod-dh/model.html"
 				},
 				{
@@ -1077,7 +1077,7 @@
 				"{@layout} covers French characters natively."
 			],
 			"notes": "Design rationale and criticisms: {layouts}/docs/research/colemak-dh.md Design rationale and criticisms: {layouts}/docs/research/colemak-dh.md",
-			"summary": "Colemak with less centre-column use."
+			"summary": "Colemak with less center-column use."
 		},
 		{
 			"id": "graphite",
@@ -1131,13 +1131,13 @@
 					"source": "https://github.com/rdavison/graphite-layout/blob/main/INSTALL.md"
 				},
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Graphite is a general-purpose English layout released on 9 April 2023.",
 					"source": "https://github.com/rdavison/graphite-layout/commits/main"
 				},
 				{
-					"key": "optimiser-designed",
+					"key": "optimizer-designed",
 					"support": "yes",
 					"fact": "The letters were generated with Oxeylyzer, then the punctuation was tuned by hand over months.",
 					"source": "https://github.com/rdavison/graphite-layout"
@@ -1151,7 +1151,7 @@
 				{
 					"key": "published-metrics",
 					"support": "yes",
-					"fact": "The README publishes several analysers' outputs side by side, including a per-bigram SFB list.",
+					"fact": "The README publishes several analyzers' outputs side by side, including a per-bigram SFB list.",
 					"source": "https://github.com/rdavison/graphite-layout"
 				},
 				{
@@ -1168,7 +1168,7 @@
 				}
 			],
 			"better": [
-				"It publishes several analysers' outputs side by side, a model for reproducible reference data.",
+				"It publishes several analyzers' outputs side by side, a model for reproducible reference data.",
 				"It documents its known weak bigrams with suggested alternate fingerings."
 			],
 			"taken": [],
@@ -1213,7 +1213,7 @@
 			},
 			"features": [
 				{
-					"key": "open-licence",
+					"key": "open-license",
 					"support": "yes",
 					"fact": "Code is offered under CC BY-SA 3.0 US; the names are trademarks.",
 					"source": "https://sites.google.com/alanreiser.com/handsdown"
@@ -1225,7 +1225,7 @@
 					"source": "https://github.com/moutis/HandsDown"
 				},
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Hands Down is a layout family designed mainly for English, with Japanese romaji in mind.",
 					"source": "https://sites.google.com/alanreiser.com/handsdown/home/design-notes"
@@ -1295,13 +1295,13 @@
 			},
 			"features": [
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Halmak is an English layout generated in 2016 by a genetic algorithm.",
 					"source": "https://github.com/MadRabbit/halmak"
 				},
 				{
-					"key": "optimiser-designed",
+					"key": "optimizer-designed",
 					"support": "yes",
 					"fact": "It was produced by the keyboard-genetics evolutionary generator.",
 					"source": "https://github.com/MadRabbit/keyboard-genetics"
@@ -1315,7 +1315,7 @@
 				{
 					"key": "low-sfb",
 					"support": "no",
-					"fact": "Independent analysers give it about 2.7 to 3.3% same-finger bigrams with repeats.",
+					"fact": "Independent analyzers give it about 2.7 to 3.3% same-finger bigrams with repeats.",
 					"source": "https://thetypingcat.com/keyboard-layouts"
 				},
 				{
@@ -1356,7 +1356,7 @@
 				"facts": [
 					{
 						"key": "author",
-						"value": "Bépo community (Ergodis association), standardised by AFNOR",
+						"value": "Bépo community (Ergodis association), standardized by AFNOR",
 						"source": "https://bepo.fr/wiki/Historique"
 					},
 					{
@@ -1384,7 +1384,7 @@
 						"key": "uses-dead-key-or-altgr",
 						"value": "Four-level layout with AltGr and dead keys (inherits the Bépo dead-key system).",
 						"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/symbols/fr",
-						"note": "Characterised from the four-level key definitions of fr(bepo_afnor); not a quoted statement."
+						"note": "Characterized from the four-level key definitions of fr(bepo_afnor); not a quoted statement."
 					}
 				],
 				"strengths": [
@@ -1529,9 +1529,9 @@
 						"why": "Publication date and scope"
 					},
 					{
-						"label": "2017 draft for public enquiry",
+						"label": "2017 draft for public inquiry",
 						"url": "https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf",
-						"why": "Optimisation method annex"
+						"why": "Optimization method annex"
 					}
 				]
 			},
@@ -1555,21 +1555,21 @@
 					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
 				},
 				{
-					"key": "standardised",
+					"key": "standardized",
 					"support": "yes",
 					"fact": "NF Z71-300 was published by AFNOR on 2 April 2019 as a voluntary French standard.",
 					"source": "https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf"
 				},
 				{
-					"key": "french-optimised",
+					"key": "french-optimized",
 					"support": "partial",
-					"fact": "The standard keeps the 26 letters and digits in place and optimises only the special characters for French.",
+					"fact": "The standard keeps the 26 letters and digits in place and optimizes only the special characters for French.",
 					"source": "https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf"
 				},
 				{
-					"key": "optimiser-designed",
+					"key": "optimizer-designed",
 					"support": "yes",
-					"fact": "The AZERTY annex was designed with an integer programming optimiser by HCI researchers from Aalto University and partners.",
+					"fact": "The AZERTY annex was designed with an integer programming optimizer by HCI researchers from Aalto University and partners.",
 					"source": "https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf"
 				},
 				{
@@ -1581,7 +1581,7 @@
 				{
 					"key": "certification",
 					"support": "no",
-					"fact": "Adoption is voluntary and there is no certification programme.",
+					"fact": "Adoption is voluntary and there is no certification program.",
 					"source": "https://next.ink/article/67118/claviers-azerty-ameliore-et-bepo-retour-en-detail-sur-norme-volontaire-afnor"
 				}
 			],
@@ -1593,7 +1593,7 @@
 			"taken": [],
 			"differences": [
 				"{@layout} changes the letters to reduce effort, which takes relearning.",
-				"AZERTY AFNOR does not move letters, while Ergopti reorganises all letters to cut same-finger bigrams.",
+				"AZERTY AFNOR does not move letters, while Ergopti reorganizes all letters to cut same-finger bigrams.",
 				"Accented capitals still need AltGr+Shift, while Ergopti gives direct French accented letters."
 			],
 			"summary": "The improved AZERTY of the French standard.",
@@ -1613,7 +1613,7 @@
 				"facts": [
 					{
 						"key": "author",
-						"value": "Christopher Latham Sholes (finalised by Remington mechanics)",
+						"value": "Christopher Latham Sholes (finalized by Remington mechanics)",
 						"source": "https://en.wikipedia.org/wiki/QWERTY"
 					},
 					{
@@ -1625,7 +1625,7 @@
 						"key": "first-release-year",
 						"value": "1873",
 						"source": "https://en.wikipedia.org/wiki/QWERTY",
-						"note": "Devised in the early 1870s; rights sold to Remington in 1873; popularised by the Remington No. 2 in 1878."
+						"note": "Devised in the early 1870s; rights sold to Remington in 1873; popularized by the Remington No. 2 in 1878."
 					},
 					{
 						"key": "uses-dead-key-or-altgr",
@@ -1788,7 +1788,7 @@
 			],
 			"better": ["Keeps the QWERTY letters, with drivers for all three systems."],
 			"taken": [],
-			"differences": ["{@layout} reorganises the letters for French and English comfort."],
+			"differences": ["{@layout} reorganizes the letters for French and English comfort."],
 			"summary": "QWERTY adapted for French."
 		},
 		{
@@ -1836,7 +1836,7 @@
 					}
 				],
 				"strengths": [
-					"The oldest ergonomic alternative, formally recognised by ANSI.",
+					"The oldest ergonomic alternative, formally recognized by ANSI.",
 					"Built into all three major operating systems."
 				],
 				"references": [
@@ -1872,21 +1872,21 @@
 					"source": "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config/-/blob/master/rules/base.xml"
 				},
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "The layout targets English touch typing on the row-staggered typewriter keyboard.",
 					"source": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout"
 				},
 				{
-					"key": "standardised",
+					"key": "standardized",
 					"support": "yes",
-					"fact": "ANSI standardised it as X4.22-1983, later INCITS 207-1991.",
+					"fact": "ANSI standardized it as X4.22-1983, later INCITS 207-1991.",
 					"source": "https://en.wikipedia.org/wiki/Dvorak_keyboard_layout"
 				},
 				{
 					"key": "hand-alternation",
 					"support": "yes",
-					"fact": "It maximises hand alternation by putting the vowels on the left home row.",
+					"fact": "It maximizes hand alternation by putting the vowels on the left home row.",
 					"source": "https://colemak.com/FAQ"
 				},
 				{
@@ -1903,14 +1903,14 @@
 				}
 			],
 			"better": [
-				"Standardised by ANSI and built into every system.",
+				"Standardized by ANSI and built into every system.",
 				"It is an ANSI standard with decades of history and wide recognition."
 			],
 			"taken": [],
 			"differences": [
 				"{@layout} is designed for French and keeps common shortcuts in reach.",
 				"Dvorak is English only, while Ergopti targets French and English.",
-				"Dvorak buys high alternation at the cost of few rolls, while Ergopti maximises rolls without sacrificing alternation.",
+				"Dvorak buys high alternation at the cost of few rolls, while Ergopti maximizes rolls without sacrificing alternation.",
 				"The research did not cover which systems ship it, so no platform is listed."
 			],
 			"summary": "The oldest ergonomic alternative.",
@@ -1935,7 +1935,7 @@
 					},
 					{
 						"key": "design-goals",
-						"value": "An ergonomic layout optimised for German.",
+						"value": "An ergonomic layout optimized for German.",
 						"source": "https://neo-layout.org/"
 					},
 					{
@@ -2000,7 +2000,7 @@
 			},
 			"features": [
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Arensito is an English layout started in autumn 2000.",
 					"source": "https://pvv.ntnu.no/~hakonhal/main.cgi/keyboard"
@@ -2037,7 +2037,7 @@
 				}
 			],
 			"better": [
-				"It optimises the programming-symbol layer as its own problem with its own code corpus, placing symbols by what follows them."
+				"It optimizes the programming-symbol layer as its own problem with its own code corpus, placing symbols by what follows them."
 			],
 			"taken": [],
 			"differences": [
@@ -2072,7 +2072,7 @@
 			},
 			"features": [
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "Gallium is an English layout for the 30 main keys, dated 2023.",
 					"source": "https://layouts.wiki/layouts/english/2023/gallium/"
@@ -2132,7 +2132,7 @@
 			},
 			"features": [
 				{
-					"key": "english-optimised",
+					"key": "english-optimized",
 					"support": "yes",
 					"fact": "The Maltron layout targets English, and Malt argued its principles carry over to other Latin-script languages.",
 					"source": "https://www.maltron.com/uploads/6/1/2/5/61250099/lillian_kditee_006.pdf"

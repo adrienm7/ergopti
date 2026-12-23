@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "ai",
 	"kind": "package",
-	"description": "Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver.",
+	"description": "Runs local and remote language models for text prediction: the model catalog, the Ollama and MLX servers it installs, and the request engine of each driver.",
 	"entry": "catalog/common/models.json",
 	"test": "npm run test:llm-model-single-source",
 	"platforms": {

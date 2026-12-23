@@ -2,7 +2,7 @@
 	"name": "@ergopti/corpus",
 	"version": "0.0.0",
 	"private": true,
-	"description": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.",
+	"description": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their license register.",
 	"license": "MIT",
 	"type": "commonjs",
 	"main": "src/common/index.js",

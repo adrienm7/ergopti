@@ -20,6 +20,6 @@
 		},
 		{ "task": "Change the SVG and table drawing", "path": "src/common/render.js" },
 		{ "task": "Change the interactive board (keys, selectors, exports)", "path": "src/web" },
-		{ "task": "Change the board's colours and sizes", "path": "src/web/keyviz.css" }
+		{ "task": "Change the board's colors and sizes", "path": "src/web/keyviz.css" }
 	]
 }

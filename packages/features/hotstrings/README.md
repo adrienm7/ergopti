@@ -24,7 +24,7 @@ generated mount of `src/common/` and `_generated/engine/`, and
 driver's `hotstrings/engine/` and `hotstrings/adapters/` are mounts of `src/<os>/`
 (manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files
 here, never the mount; `npm run gen` and the pre-commit hook rewrite it. The
-hotstring catalogue is the nested `@ergopti/hotstrings-catalog`
+hotstring catalog is the nested `@ergopti/hotstrings-catalog`
 ([catalog/README.md](catalog/README.md)), mounted at `_shared/hotstrings/data/`.
 
 ## Public API
@@ -36,7 +36,7 @@ drivers under the same `hotstrings.engine.` names as before the move.
 
 ### Web adapter: `@ergopti/hotstrings/web`
 
-`src/web/index.js` turns the shipped catalogue into the `Hotstring[]` list
+`src/web/index.js` turns the shipped catalog into the `Hotstring[]` list
 [`@ergopti/hotstrings-web`](../hotstrings-web/README.md)'s `HotstringMatcher`
 takes. It maps data only: matching, case conforming, word starts, priorities,
 placeholders and the Backspace undo stay in that engine. It reads the
@@ -78,7 +78,7 @@ const undo = new ExpansionUndo(); // the drivers' 500 ms Backspace window
 - `parseOutput(output, index.outputVocabulary)` and `toMatcherOutput(...)`:
   the drivers' output grammar (`{U+XXXX}`, `{{}`, `{}}`, `{name N}` keys,
   line breaks as Enter), ported from `_shared/platform/input/send_input.lua`;
-  a catalogue output that presses a key is refused (none ships).
+  a catalog output that presses a key is refused (none ships).
 - Every function throws on another projection format, an unknown section, a
   missing family file or a family file that disagrees with the index.
 
@@ -90,7 +90,7 @@ import its `src/web/index.ts` without a build (its `./types.js` specifiers name
 
 ## Data
 
-`_generated/engine/` holds two tables generated from the catalogue
+`_generated/engine/` holds two tables generated from the catalog
 (`catalogue/personal_files.lua` and `personal_info/defaults.lua`); never edit
 them by hand. `tests/common/unit/` holds the cross-driver vectors: JSON tables
 of input and expected result that the Windows, macOS, Linux and browser tests
@@ -98,15 +98,15 @@ replay.
 
 `_generated/web/catalogue/` is the browser projection, written by
 `node tools/build/gen-hotstrings-web-catalogue.cjs` from the same assembly as
-the Studio's catalogue (`tools/codegen/codegen-hotstring-catalogue-js.cjs`:
-the catalogue, its language packs and the Ergopti extension's bound files)
+the Studio's catalog (`tools/codegen/codegen-hotstring-catalogue-js.cjs`:
+the catalog, its language packs and the Ergopti extension's bound files)
 and from the feature manifest's defaults; never edit it by hand.
 `index.json` (about 13 kB, 2 kB gzipped) lists every family and section with
 its default and recommended state, priority, entry count, i18n key, language
 and file size, plus the flag bits, end characters, magic key and output key
 vocabulary. Each family is one file of `[trigger, output, flag bits]` rows
 (from 0.8 kB for `english_magickey.json` to 36 kB for `magic_key.json`,
-170 kB in all). `labels.json` holds the catalogue's own multilingual section
+170 kB in all). `labels.json` holds the catalog's own multilingual section
 names, for a section without an i18n key.
 
 ## Tests
@@ -167,7 +167,7 @@ matcher, imported from its TypeScript sources (Node strips the types).
   vector, since the Windows and browser engines must follow.
 - A hotstring the browser must type the drivers' way: nothing to do on the
   web side; run `node tools/build/gen-hotstrings-web-catalogue.cjs` (or
-  `npm run gen`) after editing the catalogue, and the drift test fails until
+  `npm run gen`) after editing the catalog, and the drift test fails until
   the projection is rewritten.
 
 ## Competitors
@@ -177,7 +177,7 @@ matcher, imported from its TypeScript sources (Node strips the types).
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
 run `node tools/codegen/codegen-competitors-readme.cjs`.
 
-- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime licence; 14-day free trial without account).
+- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime license; 14-day free trial without account).
   - [Little Big Details](https://circut.app/fr/details/): 100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish.
   - [Testimonials](https://circut.app/fr/testimonials/): What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data.
   - [Changelog](https://circut.app/versions/): Anchored changelog; 1.0 (build 2000) ended the private beta.
@@ -187,7 +187,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Didactic onboarding and migration from nine other tools.
   - Does better: No truncation in WhatsApp, Messages and Things (reported by users).
   - Taken: Typing reliability details (branch circut-typing)
-  - Taken: Palette behaviour (branch circut-palette)
+  - Taken: Palette behavior (branch circut-palette)
   - Taken: Editor details (branch circut-editor)
   - Taken: App polish (branch circut-polish)
   - Taken: Importers from other text expanders (branch migration-importers)
@@ -209,12 +209,12 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: A shared package hub and plain YAML files that are easy to version and share.
   - Does better: Forms, scripts and per-app configurations for advanced snippets.
   - Taken: Hotstring case-conformance and word-boundary vectors (branch research-software)
-  - Deliberate difference: Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.
-  - Deliberate difference: Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalogue entry.
+  - Deliberate difference: Espanso is configured in YAML files; Ergopti ships its catalog and a menu, no file editing needed.
+  - Deliberate difference: Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalog entry.
   - Deliberate difference: The output of an expansion never triggers another match.
-  - Deliberate difference: Linux support reads evdev and writes uinput, and Wayland is labelled experimental.
+  - Deliberate difference: Linux support reads evdev and writes uinput, and Wayland is labeled experimental.
   - Deliberate difference: Non-US layouts must be declared in keyboard_layout on Linux.
-  - Deliberate difference: Ergoptia ships curated French and English hotstring catalogues and autocorrection out of the box, tuned for typing flow rather than snippet libraries.
+  - Deliberate difference: Ergoptia ships curated French and English hotstring catalogs and autocorrection out of the box, tuned for typing flow rather than snippet libraries.
   - Deliberate difference: It also handles keys (tap-holds, layers) and gestures, which Espanso does not.
 - **[TextExpander](https://textexpander.com/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, web, iOS, Android; proprietary, free (5 active snippets); Pro $6/user/month and Business $12/user/month billed annually).
   - A commercial snippet manager aimed at teams.
@@ -232,17 +232,17 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: It runs on Linux, which TextExpander does not.
 - **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).
   - A very low-cost text expander.
-  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behaviour
+  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behavior
   - [aText site](https://www.trankynam.com/atext/): Auto-correction and sync features
   - [Third-party listing](https://techyorker.com/products/atext/): Price figures
   - Does better: Can insert long text through the clipboard automatically.
   - Does better: Has a snippet search hotkey.
   - Does better: Inexpensive and simple on both Windows and macOS.
   - Deliberate difference: Boundary and expansion rules are set per group rather than per entry.
-  - Deliberate difference: Ergoptia is free, open source, available on Linux, and ships curated catalogues instead of an empty snippet list.
+  - Deliberate difference: Ergoptia is free, open source, available on Linux, and ships curated catalogs instead of an empty snippet list.
 - **[Typinator](https://www.ergonis.com/products/typinator/)**, compared with current release, no version shown on 2026-12-21 (macOS, Windows, iOS; proprietary, from $39.99; Basic one-time Mac-only, Advanced/Business yearly).
   - A commercial text expander for Mac, Windows and iOS.
-  - [Word break or match](https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match): Boundary options (search extract of the help centre)
+  - [Word break or match](https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match): Boundary options (search extract of the help center)
   - [Case options](https://help.typinator.ergonis.com/hc/en-us/articles/22938474545180): Case matching modes (search extract)
   - [Set settings](https://help.typinator.ergonis.com/hc/en-us/articles/23136850315292-Set-specific-settings-in-Typinator): Per-set defaults (search extract)
   - [Typinator 6.0 (TidBITS)](https://tidbits.com/?p=14842): Regex abbreviations
@@ -259,15 +259,15 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [PCWorld review](https://www.pcworld.com/article/3629630/beeftext-free-windows-text-tool-will-change-the-way-you-type.html): Summary of the user manual and release notes
   - Does better: Very simple GUI for a personal snippet list.
   - Deliberate difference: It never types the output, unlike Ergoptia which types keystrokes.
-  - Deliberate difference: Ergoptia adds curated catalogues, autocorrection and key features, and runs on macOS and Linux.
-- **[PhraseExpress](https://www.phraseexpress.com/)**, compared with PhraseExpress v18 on 2026-12-21 (Windows, macOS, iOS; proprietary, free for personal use; lifetime Standard/Professional/Enterprise licences).
+  - Deliberate difference: Ergoptia adds curated catalogs, autocorrection and key features, and runs on macOS and Linux.
+- **[PhraseExpress](https://www.phraseexpress.com/)**, compared with PhraseExpress v18 on 2026-12-21 (Windows, macOS, iOS; proprietary, free for personal use; lifetime Standard/Professional/Enterprise licenses).
   - A feature-rich commercial text expander.
   - [Autotext trigger options](https://phraseexpress.com/doc/edit/trigger): Length limit, boundary, confirmation and case options
   - [FAQ](https://phraseexpress.com/faq): Output methods and licensing (search extract)
   - Does better: Can ask for confirmation before expanding.
   - Does better: Offers fill-in forms.
   - Does better: Free for personal use with many integrations, including cloud and local AI models.
-  - Does better: Mature tooling for organisations.
+  - Does better: Mature tooling for organizations.
   - Deliberate difference: The macOS edition supports only a subset of the Windows features.
   - Deliberate difference: Ergoptia is open source, local-first and also on Linux, with keyboard features beyond text.
 - **[Text Blaze](https://blaze.today/)**, compared with web, no version on 2026-12-21 (web, Windows, macOS; proprietary, free; Pro $2.99/month billed yearly; Business $6.99/user/month billed yearly).

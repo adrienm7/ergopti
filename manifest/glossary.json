@@ -34,7 +34,7 @@
 		},
 		{
 			"term": "Magic key",
-			"definition": "A key whose output depends on what was typed just before it, so one press completes a frequent sequence; its rules are part of the hotstrings catalogue."
+			"definition": "A key whose output depends on what was typed just before it, so one press completes a frequent sequence; its rules are part of the hotstrings catalog."
 		},
 		{
 			"term": "Module",
@@ -46,7 +46,7 @@
 		},
 		{
 			"term": "Roll",
-			"definition": "Two consecutive keys typed by different fingers of one hand, moving inward or outward; a layout favours rolls because they are fast and comfortable."
+			"definition": "Two consecutive keys typed by different fingers of one hand, moving inward or outward; a layout favors rolls because they are fast and comfortable."
 		},
 		{
 			"term": "SFB",

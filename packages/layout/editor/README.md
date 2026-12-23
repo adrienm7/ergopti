@@ -77,14 +77,14 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 - **[Microsoft Keyboard Layout Creator](https://www.microsoft.com/en-us/download/details.aspx?id=102134)**, compared with MSKLC 1.4 on 2026-12-21 (Windows; proprietary, free download).
   - Microsoft's official tool for real Windows layouts.
   - Does better: Produces native, installable Windows layouts with an official tool.
-  - Deliberate difference: Ergopti Lab edits and analyses layouts in the browser and exports them for every system.
-- **[Ukelele](https://software.sil.org/ukelele/)**, compared with Ukelele 3.7.2 on 2026-12-21 (macOS; proprietary, free (freeware licence)).
+  - Deliberate difference: Ergopti Lab edits and analyzes layouts in the browser and exports them for every system.
+- **[Ukelele](https://software.sil.org/ukelele/)**, compared with Ukelele 3.7.2 on 2026-12-21 (macOS; proprietary, free (freeware license)).
   - The reference editor for native macOS layouts.
   - Does better: The most complete editor for macOS .keylayout files, dead keys included.
   - Deliberate difference: Ergopti Lab works on every system and measures a layout as it is edited.
 - **[Kalamine](https://github.com/OneDeadKey/kalamine)**, compared with Kalamine 0.40 on 2026-12-21 (Windows, macOS, Linux; open-source, Free).
   - A cross-platform layout generator from one text source.
-  - Does better: One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.
-  - Deliberate difference: Ergopti Lab adds visual editing, analysis on real corpora and optimisation.
+  - Does better: One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT license.
+  - Deliberate difference: Ergopti Lab adds visual editing, analysis on real corpora and optimization.
 
 <!-- competitors:end -->

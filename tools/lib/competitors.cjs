@@ -445,7 +445,7 @@ function ownRevision(root = repoPaths.REPO_ROOT) {
  * @returns {string} The licence, then the price when stated.
  */
 function terms(product) {
-	const licence = product.licence || 'licence not stated';
+	const licence = product.licence || 'license not stated';
 	return product.price ? `${licence}, ${product.price}` : licence;
 }
 

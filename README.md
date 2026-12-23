@@ -45,7 +45,7 @@ installed only when a feature that needs it is turned on.
 
 ## Repository
 
-The code is organised in modules, apps and packages, each with its own
+The code is organized in modules, apps and packages, each with its own
 `module.json`, README and tests. [docs/WHERE.md](docs/WHERE.md), generated from
 the module manifests, lists every module and says where each task is done.
 

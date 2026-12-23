@@ -4,13 +4,13 @@
 		{
 			"key": "free",
 			"support": "yes",
-			"fact": "Free and open source under the MIT licence.",
+			"fact": "Free and open source under the MIT license.",
 			"source": "LICENSE"
 		},
 		{
 			"key": "cross-platform",
 			"support": "yes",
-			"fact": "One hotstring catalogue for Windows, macOS and Linux, with shared vectors every engine replays.",
+			"fact": "One hotstring catalog for Windows, macOS and Linux, with shared vectors every engine replays.",
 			"source": "{hotstrings}/module.json"
 		},
 		{
@@ -53,7 +53,7 @@
 				],
 				"platforms": ["macos"],
 				"licence": "proprietary",
-				"price": "one-time €39 lifetime licence; 14-day free trial without account",
+				"price": "one-time €39 lifetime license; 14-day free trial without account",
 				"source": "https://circut.app/fr/",
 				"checked": "2026-12-21"
 			},
@@ -132,7 +132,7 @@
 					"date": "2026-12-21"
 				},
 				{
-					"what": "Palette behaviour",
+					"what": "Palette behavior",
 					"ref": "branch:circut-palette",
 					"date": "2026-12-21"
 				},
@@ -252,7 +252,7 @@
 				{
 					"key": "case-propagation",
 					"support": "yes",
-					"fact": "With propagate_case a lowercase, capitalised or all-caps trigger gives matching output, and uppercase_style can capitalise every word of a multi-word replacement.",
+					"fact": "With propagate_case a lowercase, capitalized or all-caps trigger gives matching output, and uppercase_style can capitalize every word of a multi-word replacement.",
 					"source": "https://espanso.org/docs/matches/basics/"
 				},
 				{
@@ -333,12 +333,12 @@
 				}
 			],
 			"differences": [
-				"Espanso is configured in YAML files; Ergopti ships its catalogue and a menu, no file editing needed.",
-				"Plain triggers fire inside words by default; {@app} sets word-start rules per catalogue entry.",
+				"Espanso is configured in YAML files; Ergopti ships its catalog and a menu, no file editing needed.",
+				"Plain triggers fire inside words by default; {@app} sets word-start rules per catalog entry.",
 				"The output of an expansion never triggers another match.",
-				"Linux support reads evdev and writes uinput, and Wayland is labelled experimental.",
+				"Linux support reads evdev and writes uinput, and Wayland is labeled experimental.",
 				"Non-US layouts must be declared in keyboard_layout on Linux.",
-				"{@app} ships curated French and English hotstring catalogues and autocorrection out of the box, tuned for typing flow rather than snippet libraries.",
+				"{@app} ships curated French and English hotstring catalogs and autocorrection out of the box, tuned for typing flow rather than snippet libraries.",
 				"It also handles keys (tap-holds, layers) and gestures, which Espanso does not."
 			],
 			"areas": ["text expansion"],
@@ -510,7 +510,7 @@
 					{
 						"label": "aText documentation",
 						"url": "https://trankynam.com/atext/doc/",
-						"why": "Expansion, boundary, clipboard and Secure Input behaviour"
+						"why": "Expansion, boundary, clipboard and Secure Input behavior"
 					},
 					{
 						"label": "aText site",
@@ -574,7 +574,7 @@
 				{
 					"key": "autocorrect",
 					"support": "yes",
-					"fact": "Auto-correction capitalises sentences and fixes doubled capitals at the start of a word.",
+					"fact": "Auto-correction capitalizes sentences and fixes doubled capitals at the start of a word.",
 					"source": "https://www.trankynam.com/atext/"
 				},
 				{
@@ -610,7 +610,7 @@
 			"taken": [],
 			"differences": [
 				"Boundary and expansion rules are set per group rather than per entry.",
-				"{@app} is free, open source, available on Linux, and ships curated catalogues instead of an empty snippet list."
+				"{@app} is free, open source, available on Linux, and ships curated catalogs instead of an empty snippet list."
 			],
 			"areas": ["text expansion"],
 			"summary": "A very low-cost text expander."
@@ -632,7 +632,7 @@
 					{
 						"label": "Word break or match",
 						"url": "https://help.typinator.ergonis.com/hc/en-us/articles/22937741557020-When-to-Use-Expand-at-Word-Break-or-Expand-on-Match",
-						"why": "Boundary options (search extract of the help centre)"
+						"why": "Boundary options (search extract of the help center)"
 					},
 					{
 						"label": "Case options",
@@ -683,7 +683,7 @@
 				{
 					"key": "case-propagation",
 					"support": "yes",
-					"fact": "Case can be required to match, ignored, or made to affect the expansion so that a capitalised abbreviation gives capitalised output.",
+					"fact": "Case can be required to match, ignored, or made to affect the expansion so that a capitalized abbreviation gives capitalized output.",
 					"source": "https://help.typinator.ergonis.com/hc/en-us/articles/22938474545180"
 				},
 				{
@@ -842,7 +842,7 @@
 			"taken": [],
 			"differences": [
 				"It never types the output, unlike {@app} which types keystrokes.",
-				"{@app} adds curated catalogues, autocorrection and key features, and runs on macOS and Linux."
+				"{@app} adds curated catalogs, autocorrection and key features, and runs on macOS and Linux."
 			],
 			"areas": ["text expansion"],
 			"summary": "A free, simple text expander for Windows."
@@ -857,7 +857,7 @@
 				"vendor": "Bartels Media",
 				"platforms": ["windows", "macos", "ios"],
 				"licence": "proprietary",
-				"price": "free for personal use; lifetime Standard/Professional/Enterprise licences",
+				"price": "free for personal use; lifetime Standard/Professional/Enterprise licenses",
 				"source": "https://www.phraseexpress.com/shop/",
 				"checked": "2026-12-21",
 				"references": [
@@ -874,10 +874,10 @@
 				],
 				"category": "text-expander",
 				"strengths": [
-					"Feature-rich expander with free personal use and one-time commercial licences.",
+					"Feature-rich expander with free personal use and one-time commercial licenses.",
 					"Integrates many cloud and local AI models."
 				],
-				"notes": ["Personal use is free; professional use requires a licence after 30 days."]
+				"notes": ["Personal use is free; professional use requires a license after 30 days."]
 			},
 			"features": [
 				{
@@ -963,7 +963,7 @@
 				"Can ask for confirmation before expanding.",
 				"Offers fill-in forms.",
 				"Free for personal use with many integrations, including cloud and local AI models.",
-				"Mature tooling for organisations."
+				"Mature tooling for organizations."
 			],
 			"taken": [],
 			"differences": [
@@ -1083,7 +1083,7 @@
 				{
 					"key": "case-propagation",
 					"support": "no",
-					"fact": "Keyword capitalisation is matched as typed, and Alfred suggests unusual case to avoid accidental triggers.",
+					"fact": "Keyword capitalization is matched as typed, and Alfred suggests unusual case to avoid accidental triggers.",
 					"source": "https://www.alfredapp.com/help/features/snippets/"
 				},
 				{
@@ -1343,7 +1343,7 @@
 				{
 					"key": "case-propagation",
 					"support": "yes",
-					"fact": "An all-caps abbreviation gives an all-caps replacement, a capitalised one capitalises the first letter, any other mix is sent as written, and C1 disables this.",
+					"fact": "An all-caps abbreviation gives an all-caps replacement, a capitalized one capitalizes the first letter, any other mix is sent as written, and C1 disables this.",
 					"source": "https://www.autohotkey.com/docs/v2/Hotstrings.htm"
 				},
 				{

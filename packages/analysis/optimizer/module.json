@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "optimizer",
 	"kind": "package",
-	"description": "Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page.",
+	"description": "Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimizer page.",
 	"entry": "src/common/optimizer_core.js",
 	"test": "npm run test:layout-optimizer",
 	"platforms": {

@@ -3,7 +3,7 @@
 # @ergopti/ai
 
 Runs local and remote language models for text prediction: the model
-catalogue, the Ollama and MLX servers it installs, and the request engine of
+catalog, the Ollama and MLX servers it installs, and the request engine of
 each driver.
 
 ## Purpose
@@ -11,7 +11,7 @@ each driver.
 The app predicts the end of a word or a sentence with a language model: a
 local server it installs and owns (Ollama on every system, MLX on Apple
 Silicon) or a remote provider with the user's key. This package holds what
-the three drivers share for that (the catalogue, the defaults, the policies
+the three drivers share for that (the catalog, the defaults, the policies
 and the request engine) and each driver's engine and adapters. The AI menus,
 the prompt editor and the model browser are views and stay in the app
 (restructure plan section 9.2).
@@ -25,7 +25,7 @@ the pre-commit hook rewrite it.
 
 ## Public API
 
-The public entry is `catalog/common/models.json`, the model catalogue (name,
+The public entry is `catalog/common/models.json`, the model catalog (name,
 size, memory estimate, engine compatibility). `src/common/engine/` is the
 shared Lua engine (request plans, prediction, policies, local servers, the
 API clients) and `src/common/adapters/python/` the managed Ollama helpers;
@@ -50,7 +50,7 @@ Run the module's tests from the repository root:
 npm run test:llm-model-single-source
 ```
 
-The single-source gates of the catalogue (`test:llm-stop-sequences-single-source`,
+The single-source gates of the catalog (`test:llm-stop-sequences-single-source`,
 `test:llm-backend-brands-single-source`, `test:ollama-port-single-source`)
 and each driver's ai tests, which still live in its `tests/` folder, cover
 the rest. `tests/common/unit/` holds the cases every driver replays (requests,

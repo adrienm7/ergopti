@@ -11,5 +11,5 @@
   generated tables in `_generated/engine/`, and the cross-driver vectors in
   `tests/common/unit/`. The app still reads them at their old paths through
   module mounts.
-- `matcher/opportunity.lua` and `matcher/reminder.lua`: recognise a text typed
+- `matcher/opportunity.lua` and `matcher/reminder.lua`: recognize a text typed
   by hand that a hotstring produces, and decide between a reminder and an erase.

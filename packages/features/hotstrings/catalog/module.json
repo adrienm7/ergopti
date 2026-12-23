@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "hotstrings-catalog",
 	"kind": "catalog",
-	"description": "The hotstring catalogue every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields.",
+	"description": "The hotstring catalog every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields.",
 	"entry": "common/catalogue/_index.toml",
 	"test": "npm run test:hotstring-catalogue-regressions",
 	"platforms": {

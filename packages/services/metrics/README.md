@@ -94,7 +94,7 @@ batches):
   `_generated/privacy/vault_data.lua` and the Windows driver's
   `_generated/metrics_vault.ahk`.
 - `catalog/common/hotstring_families.json`: the hotstring families and the text
-  naming each, generated with the shipped catalogue's language packs by
+  naming each, generated with the shipped catalog's language packs by
   `tools/codegen/codegen-hotstring-families.cjs` into
   `_generated/privacy/hotstring_family_data.lua`,
   `_generated/web/metrics_hotstring_families.js` and the Windows driver's
@@ -119,7 +119,7 @@ Run the module's tests from the repository root:
 npm run test:metrics-shared-purity
 ```
 
-The engine's behaviour is tested by the drivers that run it: the macOS and
+The engine's behavior is tested by the drivers that run it: the macOS and
 Linux Lua suites (`lua tests/run.lua` in each driver folder), and the shared
 cases of `tests/common/unit/` with those still under the app's
 `_shared/tests/` (`lua/metrics/`, `corpus/keystats/`), which the three drivers
@@ -159,7 +159,7 @@ The recorder reuses, never restates:
   classic script. A page loads it with a `<script>` tag before its module
   and passes `globalThis.METRICS_WPM`; the tests load it in a vm context, as
   `test-metrics-wpm-canon.cjs` does.
-- `ngramsFromText`: the analyser's counter, `LAYOUT_ANALYSIS.ngramsFromText`
+- `ngramsFromText`: the analyzer's counter, `LAYOUT_ANALYSIS.ngramsFromText`
   (`@ergopti/analyzer`, also a classic script loaded after its
   `_generated/analysis_data.js`). The recorder keeps the page text and
   delegates every count to it.
@@ -219,7 +219,7 @@ replay the shared corpora `corpus/keystats/wpm_vectors.json`,
 `corpus/keystats/session_events_vectors.json` and
 `corpus/metrics/live_wpm_produced_text_vectors.json`, and check that a French
 corpus typed with typos, corrections and a hotstring scores in `analyse()`
-exactly as the analyser's own count of the final text.
+exactly as the analyzer's own count of the final text.
 
 ### What the browser cannot run
 

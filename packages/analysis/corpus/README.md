@@ -2,14 +2,14 @@
 
 # @ergopti/corpus
 
-The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.
+The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their license register.
 
 ## Purpose
 
 The corpus is the data every layout analysis counts: the Lab's Comparer,
 Studio and Optimizer, the site's benchmarks, the app's Lab and the
 dictionary layer's word lists all read it. It holds texts, word frequency
-lists and count tables, each with its source and licence. Counting and
+lists and count tables, each with its source and license. Counting and
 scoring belong to the analysis engine; the list of built-in corpora shown to
 the user (`_shared/layouts/data/analysis/corpora.json`) and the generated
 tables (`tools/codegen/codegen-layout-analysis-data-js.cjs`) stay with the
@@ -44,7 +44,7 @@ download, which rewrites a folder of texts for Ergopti+ shortcuts.
   one language, one folder per source (`leipzig`, `google_books`, `tatoeba`,
   `opensubtitles_2018`, …); `dutch` and `portuguese` have only these.
 - `catalog/common/code/`: the code texts, which have no natural language.
-- `catalog/common/register.json`: the licence register, one entry per file
+- `catalog/common/register.json`: the license register, one entry per file
   above, keyed by its path below this folder. The layout analysis codegen
   refuses a file with no entry and an entry with no file.
 - `catalog/common/text_sources.json` and
@@ -70,7 +70,7 @@ codegen (`npm run gen`).
 
 - A text: put it in `catalog/languages/<language>/original/` (or
   `catalog/common/code/` for code), add its entry to
-  `catalog/common/register.json` with its source, licence, attribution and
+  `catalog/common/register.json` with its source, license, attribution and
   status, then list it in `corpora.json` and run `npm run gen`.
 - A Project Gutenberg or Wikisource text: pin it in
   `catalog/common/text_sources.json` and run

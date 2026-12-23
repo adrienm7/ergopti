@@ -3,7 +3,7 @@
 # @ergopti/optimizer
 
 Searches for better keyboard layouts by swapping keys under the analyzer's
-score, for the Lab and the site optimiser page.
+score, for the Lab and the site optimizer page.
 
 ## Purpose
 

@@ -21,7 +21,7 @@ corpora, so the emulation types what a driver types.
 | repeat (magic) key              | `@ergopti/keyboard-web` `repeatKey`                   | Linux `repeat_key.lua`                      |
 | hotstrings, families, Backspace | `@ergopti/hotstrings/web` + `@ergopti/hotstrings-web` | the shared hotstring engine                 |
 | typography                      | `@ergopti/hotstrings-web` `TypographyEngine`          | the shared typography rules                 |
-| metrics                         | `@ergopti/metrics` `src/web/recorder.js`              | the metrics canon and the analyser          |
+| metrics                         | `@ergopti/metrics` `src/web/recorder.js`              | the metrics canon and the analyzer          |
 
 ## Public API
 

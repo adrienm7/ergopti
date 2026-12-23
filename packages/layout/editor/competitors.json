@@ -95,7 +95,7 @@
 			"better": ["Produces native, installable Windows layouts with an official tool."],
 			"taken": [],
 			"differences": [
-				"{@lab} edits and analyses layouts in the browser and exports them for every system."
+				"{@lab} edits and analyzes layouts in the browser and exports them for every system."
 			],
 			"summary": "Microsoft's official tool for real Windows layouts."
 		},
@@ -108,7 +108,7 @@
 				"vendor": "SIL International",
 				"platforms": ["macos"],
 				"licence": "proprietary",
-				"price": "free (freeware licence)",
+				"price": "free (freeware license)",
 				"source": "https://software.sil.org/ukelele/",
 				"checked": "2026-12-21",
 				"category": "layout-editor",
@@ -199,10 +199,10 @@
 				}
 			],
 			"better": [
-				"One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence."
+				"One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT license."
 			],
 			"taken": [],
-			"differences": ["{@lab} adds visual editing, analysis on real corpora and optimisation."],
+			"differences": ["{@lab} adds visual editing, analysis on real corpora and optimization."],
 			"summary": "A cross-platform layout generator from one text source."
 		}
 	]

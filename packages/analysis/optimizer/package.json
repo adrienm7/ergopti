@@ -2,7 +2,7 @@
 	"name": "@ergopti/optimizer",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page.",
+	"description": "Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimizer page.",
 	"license": "MIT",
 	"main": "src/common/optimizer_core.js"
 }
