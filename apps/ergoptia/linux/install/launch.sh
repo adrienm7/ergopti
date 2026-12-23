@@ -167,10 +167,11 @@ done
 # @return 0 once this launch holds the lock, 1 when it did not get it, 3 when a
 #   clone, or the original of this clone, holds it.
 ergopti_restart_lock_holders() {
-	local lock_path="$1" fd target pid clone entry holders=()
+	local lock_path="$1" fd pid clone entry holders=()
 	for fd in /proc/[0-9]*/fd/*; do
-		target="$(readlink -- "$fd" 2>/dev/null)" || continue
-		[ "$target" = "$lock_path" ] || continue
+		# A test of the shell itself: a program started per open file took ten
+		# seconds on a session that holds ten thousand of them.
+		[ "$fd" -ef "$lock_path" ] || continue
 		pid="${fd#/proc/}"
 		pid="${pid%%/*}"
 		if [ "$pid" != "$$" ] && [ "$pid" != "${BASHPID:-$$}" ]; then holders+=("$pid"); fi

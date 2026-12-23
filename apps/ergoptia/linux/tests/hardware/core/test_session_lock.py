@@ -312,6 +312,11 @@ class SessionLockTests(unittest.TestCase):
             (stubs / "notify-send").write_text(
                 '#!/bin/bash\nprintf \'%s\\n\' "$*" >> "$MARKS.notices"\n', encoding="utf-8"
             )
+            (stubs / "readlink").write_text(
+                '#!/bin/bash\necho >> "$MARKS.readlinks"\n'
+                f'exec {shlex.quote(shutil.which("readlink"))} "$@"\n',
+                encoding="utf-8",
+            )
             for stub in stubs.iterdir():
                 stub.chmod(0o755)
             environment = dict(os.environ)
@@ -365,6 +370,8 @@ class SessionLockTests(unittest.TestCase):
                     self.assertLess(time.monotonic(), deadline, "the second launch never settled")
                     time.sleep(0.05)
                 notices = pathlib.Path(str(marks) + ".notices")
+                calls = pathlib.Path(str(marks) + ".readlinks")
+                self.readlinks = len(calls.read_text().splitlines()) if calls.exists() else 0
                 return (
                     second.poll(),
                     second.stderr.read() if second.poll() is not None else "",
@@ -386,6 +393,20 @@ class SessionLockTests(unittest.TestCase):
         self.assertIsNone(status, "the relocated copy now runs the daemon")
         self.assertEqual(marks, ["start", "exit", "start"])
         self.assertEqual(notices, "", "a launch that starts says nothing")
+
+    def test_a_second_launch_starts_no_program_per_open_file(self):
+        """The search of the lock's holder reads every open file of the user: one
+        program each took ten seconds on a session that holds ten thousand."""
+        opened = 500
+        files = [open(os.devnull, encoding="utf-8") for _ in range(opened)]  # noqa: SIM115
+        try:
+            status, _, marks, _ = self._second_launch(None, None)
+        finally:
+            for file in files:
+                file.close()
+        self.assertIsNone(status, "the second launch took over")
+        self.assertEqual(marks, ["start", "exit", "start"])
+        self.assertLess(self.readlinks, opened)
 
     def test_an_app_cloner_clone_and_the_original_never_close_each_other(self):
         """They are separate applications sharing one keyboard: the second one is
