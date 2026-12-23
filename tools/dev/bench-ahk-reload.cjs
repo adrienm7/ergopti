@@ -39,6 +39,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 const {
+	longestSilences,
 	slowestPress,
 	describeReload,
 	readGaps,
@@ -65,6 +66,8 @@ const MAX_RELOADS = 50;
 const EVIDENCE_LINES = 25;
 // Windows lets a key through after 300 ms by default; a little less is worth a look.
 const SLOW_PRESS_MS = 200;
+// A reload is over within a second and a half on a busy machine.
+const SLOW_RELOAD_MS = 2000;
 const SHOWN_LINE = 200;
 const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
@@ -333,9 +336,15 @@ async function main() {
 			`${fallbacks.length} of ${options.reloads} reloads fell back, ` +
 				`${complete.length} were prepared to the end:\n${lines.join('\n')}`
 		);
+	const silences = longestSilences(log);
 	gaps.forEach((gap, index) => {
 		console.log(JSON.stringify({ ...gap, ...phases[index] }));
 		if (gap.lost !== 0) console.log(`  ${describeReload(typed, index)}`);
+		if (gap.unserved_ms >= SLOW_RELOAD_MS && silences[index]) {
+			const { silent_ms: silent, before, after } = silences[index];
+			console.log(`  Nothing was logged for ${silent} ms, between:`);
+			for (const line of [before, after]) console.log(`    ${line.slice(0, SHOWN_LINE)}`);
+		}
 		const { wait_ms: wait, at_ms: at, lines: meanwhile } = slowestPress(typed, log, index);
 		if (wait < SLOW_PRESS_MS) return;
 		console.log(`  A press waited ${wait} ms, ${at} ms after the request:`);

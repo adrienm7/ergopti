@@ -152,4 +152,35 @@ function slowestPress(report, log, index) {
 	return { wait_ms: slowest.wait, at_ms: slowest.tick - Number(asked), lines };
 }
 
-module.exports = { slowestPress, describeReload, readGaps, readPhases, servesAtTheEnd };
+/**
+ * The longest silence of the log during each reload, from its request to the served
+ * keys: what the line before it started, or the one after it ended, took that long.
+ * @param {string} log The driver's log.
+ * @returns {{silent_ms: number, before: string, after: string}[]} One per reload.
+ */
+function longestSilences(log) {
+	const silences = [];
+	let last = null;
+	let longest = null;
+	for (const line of log.split(/\r?\n/)) {
+		if (Number.isNaN(loggedAt(line))) continue;
+		if (/\] Reload requested by /.test(line)) longest = { silent_ms: 0, before: line, after: line };
+		else if (longest && loggedAt(line) - loggedAt(last) > longest.silent_ms)
+			longest = { silent_ms: loggedAt(line) - loggedAt(last), before: last, after: line };
+		if (longest && /\] Keys served again /.test(line)) {
+			silences.push(longest);
+			longest = null;
+		}
+		last = line;
+	}
+	return silences;
+}
+
+module.exports = {
+	longestSilences,
+	slowestPress,
+	describeReload,
+	readGaps,
+	readPhases,
+	servesAtTheEnd
+};

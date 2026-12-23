@@ -263,6 +263,25 @@ assert.deepEqual(
 	{ wait_ms: 400, at_ms: 100, lines: ['2026-12-23 10:00:00:800 [INFO] meanwhile'] },
 	'a slow press is read beside what the driver logged'
 );
+assert.deepEqual(
+	Report.longestSilences(
+		[
+			'2026-12-23 10:00:00:000 [INFO] [Lifecycle] Reload requested by A.',
+			'2026-12-23 10:00:00:100 [INFO] launch',
+			'2026-12-23 10:00:03:000 [INFO] launched',
+			'2026-12-23 10:00:03:200 [INFO] [Lifecycle] Keys served again 3200 ms after.',
+			'2026-12-23 10:00:09:000 [INFO] later'
+		].join('\n')
+	),
+	[
+		{
+			silent_ms: 2900,
+			before: '2026-12-23 10:00:00:100 [INFO] launch',
+			after: '2026-12-23 10:00:03:000 [INFO] launched'
+		}
+	],
+	'a slow reload is read from the longest silence before its keys were served'
+);
 const at = (ms, text) => `2026-12-22 10:00:0${ms} [INFO] [Lifecycle] ${text}`;
 assert.deepEqual(
 	Report.readPhases(
