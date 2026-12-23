@@ -36,6 +36,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { scannedFiles, readText, compare, runCli } = require('../lib/literal-ratchet.cjs');
 const cq = require('../lib/quality/code.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'code-quality-baseline.json');
 const CACHE_FILE = path.join(

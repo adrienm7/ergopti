@@ -441,7 +441,7 @@ legend {
 
 /* The refused trigger is said in words, not only by the red edge. */
 .field-error {
-	color: var(--onboarding-bad-text);
+	color: var(--theme-bad-text);
 	font-size: 0.75rem;
 	font-weight: 600;
 	margin: 0.375rem 0 0;
@@ -610,11 +610,11 @@ button:hover {
 }
 
 .register-status.register-ok {
-	color: var(--onboarding-good-text);
+	color: var(--theme-good-text);
 }
 
 .register-status.register-err {
-	color: var(--onboarding-bad-text);
+	color: var(--theme-bad-text);
 }
 
 /* ============================================== */

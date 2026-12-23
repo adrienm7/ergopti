@@ -1815,7 +1815,7 @@ details.tpl-panel.tpl-disabled summary {
 	display: none;
 }
 
-/* ======= Export (library_export.js) ======= */
+/* ======= Export and Backup (library_export.js, backup.js) ======= */
 
 .page-note {
 	margin: 0;
@@ -1826,6 +1826,12 @@ details.tpl-panel.tpl-disabled summary {
 /* Rendered while empty, so that the reader announces what comes. */
 .page-note:empty {
 	padding: 0;
+}
+
+/* aria-disabled keeps the focus on the button while the copy runs. */
+.backup-btn[aria-disabled='true'] {
+	color: var(--sub);
+	cursor: progress;
 }
 
 /* ======= Categories, drafts and earlier versions (places.js, editor_store.js) ======= */
