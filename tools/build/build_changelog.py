@@ -18,7 +18,10 @@ FEATURES & RATIONALE:
 3. Conventional Commits grouping: commits sort into Features / Fix /
         Performance / Refactoring / Style / Documentation / Tests / Chores in a
         fixed order so the reader scanning for value sees Features first.
-4. Robustness: pure Python, no bash escape gymnastics. Replaces the previous
+4. Highlights first: the hand-written notes of HIGHLIGHTS_FILE that
+        the previous release did not have open the changelog. They are compared by
+        text, so a merge that moves or reorders lines repeats none.
+5. Robustness: pure Python, no bash escape gymnastics. Replaces the previous
         bash implementation that surfaced quoting and ``set -e`` failure modes
         on the GitHub Actions runner.
 ==============================================================================
@@ -33,10 +36,12 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-# The GitHub host is declared once in _shared/core/text/data/identifiers.json.
-_IDENTIFIERS = (
-    Path(__file__).resolve().parents[2] / "apps/ergoptia/src/_shared/core/text/data/identifiers.py"
-)
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
+# The GitHub host is declared once in the shared identifiers data.
+_IDENTIFIERS = REPO_ROOT / rel("ergoptia.shared", "core", "text", "data", "identifiers.py")
 sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode
 sys.dont_write_bytecode = True  # a cache beside the shared data would ship in the bundles
@@ -66,6 +71,10 @@ HEADINGS = {
     "test": "Tests",
     "chore": "Chores",
 }
+
+# The hand-written notes: the list items under its last heading.
+HIGHLIGHTS_FILE = rel("docs", "release-highlights.md")
+HIGHLIGHTS_HEADING = "## Notes"
 
 # Pattern: ``type(scope)?!?: subject``. Captures type, scope (without parens),
 # breaking-change marker, and the rest of the subject.
@@ -138,6 +147,37 @@ def previous_tag(event: str, current_tag: str) -> str | None:
         if line and line != current_tag:
             return line
     return None
+
+
+def highlights_base(event: str, current_tag: str) -> str | None:
+    """The release whose readers have already seen the highlights.
+
+    A stable release answers to the last stable one: its readers never saw the
+    dev prereleases in between. Any other release follows ``previous_tag``.
+    """
+    if "-" in current_tag:
+        return previous_tag(event, current_tag)
+    return (
+        run_git("describe", "--tags", "--abbrev=0", "--match=v*", "--exclude=*-*", "HEAD^").strip()
+        or None
+    )
+
+
+def highlight_notes(text: str) -> list[str]:
+    """The notes of one version of the highlights file, spacing aside."""
+    _, _, notes = text.partition(f"\n{HIGHLIGHTS_HEADING}\n")
+    return [" ".join(line[2:].split()) for line in notes.splitlines() if line.startswith("- ")]
+
+
+def new_highlights(base: str | None, revision: str) -> list[str]:
+    """The notes of ``revision`` whose text ``base`` did not have, once each."""
+    seen = set(highlight_notes(run_git("show", f"{base}:{HIGHLIGHTS_FILE}"))) if base else set()
+    notes = []
+    for note in highlight_notes(run_git("show", f"{revision}:{HIGHLIGHTS_FILE}")):
+        if note not in seen:
+            seen.add(note)
+            notes.append(note)
+    return notes
 
 
 def collect_commits(prev_tag: str, current_tag: str) -> list[dict[str, str]]:
@@ -216,7 +256,9 @@ def classify(commit: dict[str, str]) -> tuple[str | None, str]:
     return ctype, f"- {label}"
 
 
-def render(prev_tag: str | None, commits: list[dict[str, str]]) -> str:
+def render(
+    prev_tag: str | None, commits: list[dict[str, str]], highlights: list[str] | None = None
+) -> str:
     """Compose the full changelog markdown block."""
     groups: dict[str, list[str]] = defaultdict(list)
     other: list[str] = []
@@ -235,6 +277,11 @@ def render(prev_tag: str | None, commits: list[dict[str, str]]) -> str:
         out_lines.append(
             f"_Commits since [`{prev_tag}`](https://{HOSTS['github']}/{repo}/releases/tag/{prev_tag})._"
         )
+        out_lines.append("")
+
+    if highlights:
+        out_lines.extend(["### Highlights", ""])
+        out_lines.extend(f"- {note}" for note in highlights)
         out_lines.append("")
 
     for t in TYPES:
@@ -312,7 +359,8 @@ def main() -> int:
         # No commits in range — emit an empty block so the concatenation is a no-op.
         return 0
 
-    sys.stdout.write(truncate_changelog(render(prev_tag, commits), CHANGELOG_MAX_CHARS))
+    highlights = new_highlights(highlights_base(event, tag), end_rev)
+    sys.stdout.write(truncate_changelog(render(prev_tag, commits, highlights), CHANGELOG_MAX_CHARS))
     return 0
 
 

@@ -478,6 +478,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-package-changesets.cjs"],
 			"repro": "npm run test:package-changesets"
+		},
+		{
+			"id": "release-changelog",
+			"ordinal": 973,
+			"name": "the changelog opens with the hand-written highlights the previous release did not have, in English, whatever order a merge left them in",
+			"cmd": "node",
+			"args": ["tools/test/test-release-changelog.cjs"],
+			"repro": "npm run test:release-changelog",
+			"requires": ["python3"]
 		}
 	]
 }

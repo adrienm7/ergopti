@@ -389,9 +389,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
-- [ ] **A line for the v2.0 release notes (Windows).** No file holds such lines: the workflow writes the notes from the
-      commits. To add by hand: « Quitting or reloading Ergoptia while one of its windows was opening could crash it. ». The
-      crash was in the published code before the reload line too: 4 of 13 exits on hosted Windows, none in 65 since the fix.
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
   served within 0.3 s (66 compiled reloads, no press that gave two characters). The first ordinary reload after a cold
   start takes 1.7 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was ending. A
