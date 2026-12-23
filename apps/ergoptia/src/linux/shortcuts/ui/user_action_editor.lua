@@ -150,10 +150,10 @@ end
 --- @return string|nil value As collected; nil when nothing was chosen.
 function M.collect(gestures, action, spec, prior)
 	-- Read only by the kinds that show it: a backend is listed, never typed.
-	local function prompt_text() return gestures.get_action_parameter_prompt(action) end
+	local function wording() return gestures.get_action_parameter_prompt(action) end
 	if spec == "app" then
 		-- An application is picked among the desktop entries, never typed.
-		local chosen, why = require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"), prompt_text())
+		local chosen, why = require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"), wording())
 		if not chosen then Logger.info(LOG, "No application chosen for '%s': %s.", action, tostring(why)) end
 		return chosen
 	end
@@ -161,13 +161,13 @@ function M.collect(gestures, action, spec, prior)
 	-- Function replacement: a label may hold a % that gsub would read as a capture.
 	local title = (I18n.get("dialog.gestures.param_title"):gsub("{1}", function() return label end))
 	-- A command is typed then its options chosen; a path is picked.
-	if M.KINDS[spec] then return M.ask(spec, title, prompt_text(), prior) end
+	if M.KINDS[spec] then return M.ask(spec, title, wording(), prior) end
 	-- A backend is picked from a list, as on the action picker page.
 	if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
 	-- A row of the tray, listed by its menu path (menu/ui/command.lua).
-	if spec == "menu_item" then return require("menu.ui.command").ask(title, prompt_text(), prior) end
+	if spec == "menu_item" then return require("menu.ui.command").ask(title, wording(), prior) end
 	-- Escaped: a wrap-pair sample such as <…> would be read as Pango markup.
-	return TextPrompt.await(title, markup_plain(prompt_text()), prior)
+	return TextPrompt.await(title, markup_plain(wording()), prior)
 end
 
 --- Asks for the value of a workflow step's action, and hands it over once it is
