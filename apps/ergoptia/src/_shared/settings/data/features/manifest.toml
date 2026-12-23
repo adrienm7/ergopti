@@ -1216,6 +1216,17 @@ family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.rolls.english_negation"
 
+# The English words the rolls would change (ship's, Qatar), left as typed:
+# generated entries, see the header of the rolls catalogue's section.
+[[features.hotstrings.rolls]]
+id = "english_words"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false }
+recommended = { enabled = true }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.rolls.english_words"
+
 [[features.hotstrings.rolls]]
 id = "equal_string"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }

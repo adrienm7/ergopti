@@ -224,7 +224,7 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "cranien" = { output = "crânien", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "crepe" = { output = "crêpe", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "it"] }
 "crepes" = { output = "crêpes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "es", "it"] }
-"crete" = { output = "crête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"crete" = { output = "crête", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "croitre" = { output = "croître", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "croute" = { output = "croûte", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "crouton" = { output = "croûton", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
@@ -439,6 +439,8 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "patés" = { output = "pâtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "pati" = { output = "pâti", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "patir" = { output = "pâtir", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["it"] }
+# Whole word: « patisserie » has its own rule.
+"patis" = { output = "pâtis", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "patisserie" = { output = "pâtisserie", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "patisseries" = { output = "pâtisseries", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "patissier" = { output = "pâtissier", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -607,15 +609,17 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "ambiguites" = { output = "ambiguïtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "ambiguités" = { output = "ambiguïtés", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "androide" = { output = "androïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"aoiste" = { output = "aoïste", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "arapaima" = { output = "arapaïma", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "arapaimas" = { output = "arapaïmas", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "archaique" = { output = "archaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "archaisme" = { output = "archaïsme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
-"asteroide" = { output = "astéroïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es", "it"] }
-"astéroide" = { output = "astéroïde", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"asteroide" = { output = "astéroïde", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"astéroide" = { output = "astéroïde", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "asteroides" = { output = "astéroïdes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["es"] }
 "astéroides" = { output = "astéroïdes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "baionnette" = { output = "baïonnette", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"broide" = { output = "broide", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
 "caid" = { output = "caïd", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "caiman" = { output = "caïman", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en", "es"] }
 "canoe" = { output = "canoë", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["en", "it"] }
@@ -633,6 +637,9 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "egoiste" = { output = "égoïste", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "it"] }
 "égoiste" = { output = "égoïste", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "faience" = { output = "faïence", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"froide" = { output = "froide", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
+# « égoïste » and « maoïste »: the bare suffix would reach « hoisted ».
+"goiste" = { output = "goïste", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "it"] }
 "haissais" = { output = "haïssais", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "haissait" = { output = "haïssait", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "haissent" = { output = "haïssent", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
@@ -662,6 +669,10 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "naivement" = { output = "naïvement", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "naives" = { output = "naïves", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
 "naiveté" = { output = "naïveté", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"oiaque" = { output = "oïaque", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+# Suffixes, as in « ovoïde » and « paranoïaque ».
+"oide" = { output = "oïde", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "es", "it"] }
+"oisme" = { output = "oïsme", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ouie" = { output = "ouïe", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ouighour" = { output = "ouïghour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ouigour" = { output = "ouïgour", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -672,6 +683,7 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "photovoltai" = { output = "photovoltaï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "prosaique" = { output = "prosaïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "samourai" = { output = "samouraï", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"steroide" = { output = "stéroïde", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
 "stéroides" = { output = "stéroïdes", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
 "stoicisme" = { output = "stoïcisme", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "stoique" = { output = "stoïque", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -680,6 +692,7 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "taois" = { output = "taoïs", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "thailanda" = { output = "thaïlanda", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ushuaia" = { output = "Ushuaïa", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
+"voide" = { output = "voide", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
 
 
 
@@ -2183,14 +2196,20 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "a't'e" = { output = "a-t-e", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "a't'i" = { output = "a-t-i", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "a't'o" = { output = "a-t-o", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"ai'," = { output = "ai-j", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+# The apostrophe the elision has already made typographic: a't'il.
+"a-t’e" = { output = "a-t-e", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"a-t’i" = { output = "a-t-i", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"a-t’o" = { output = "a-t-o", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ai'," = { output = "ai-j", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "ai'j" = { output = "ai-j", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"ai-j" = { output = "ai',", is_word = false, auto_expand = false, is_case_sensitive = false, final_result = false }
 "as't" = { output = "as-t", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
-"s'," = { output = "s-j", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en"] }
+"s'," = { output = "s-j", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "s'j" = { output = "s-j", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "s'm" = { output = "s-m", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "s'n" = { output = "s-n", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "s't" = { output = "s-t", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
+"s-j" = { output = "s',", is_word = false, auto_expand = false, is_case_sensitive = false, final_result = false }
 "t'e" = { output = "t-e", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "t'i" = { output = "t-i", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "t'o" = { output = "t-o", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -2407,6 +2426,7 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "acceuil" = { output = "accueil", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "aeu" = { output = "eau", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false }
 "avce" = { output = "avec", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
+"bsequio" = { output = "bsequio", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = true }
 "eiu" = { output = "ieu", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de"] }
 "eua" = { output = "eau", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["de", "es"] }
 "fenètre" = { output = "fenêtre", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
@@ -2416,5 +2436,5 @@ minus_apostrophe = { fr = "L’apostrophe sert de trait d’union : ai’je = ai
 "OUi" = { output = "Oui", is_word = true, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 "oyu" = { output = "you", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }
 "poru" = { output = "pour", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }
-"quio" = { output = "quoi", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en", "es", "it"] }
+"quio" = { output = "quoi", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["es", "it"] }
 "sru" = { output = "sur", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false, conflicts = ["it"] }

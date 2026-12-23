@@ -79,9 +79,10 @@ const FORMS = {
 	endings: ["'s", "'"],
 	punctuation: [','],
 	words: ["don't"],
+	kept: { "mp'": 'masked' },
 	same_word: { google: 'the company' }
 };
-const dictionary = new Set(['ship', 'parents', 'ram', 'google', 'accountant']);
+const dictionary = new Set(['ship', 'camp', 'parents', 'ram', 'google', 'accountant']);
 const PROTECTED = {
 	...listOf([...dictionary], FORMS),
 	dictionary,
@@ -92,6 +93,7 @@ const PROTECTED = {
 	])
 };
 assert.ok(tagger.firesInLanguage(entry("p'", true, false, 'ct'), PROTECTED), "ship's");
+assert.ok(!tagger.firesInLanguage(entry("mp'", true, false, 'mct'), PROTECTED), 'a kept roll');
 assert.ok(tagger.firesInLanguage(entry("nt'", true, false, "n't"), PROTECTED), "accountant's");
 assert.ok(tagger.firesInLanguage(entry("s',", true, false, 's-j'), PROTECTED), "parents', and");
 assert.ok(!tagger.firesInLanguage(entry("p'", true, false, 'ct'), listOf(['ship'])), 'no forms');

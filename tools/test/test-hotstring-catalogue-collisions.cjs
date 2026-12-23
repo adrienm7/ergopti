@@ -238,14 +238,18 @@ function compare(overrides, allowed) {
 function noopEntries(records, masks) {
 	const id = (r) => `${r.trigger}\u0000${r.label}`;
 	const listed = new Set(masks.map(id));
+	// A generated section is listed once, by its label alone.
+	const sections = new Set(masks.filter((m) => m.trigger === undefined).map((m) => m.label));
 	const identities = records.filter((r) => r.output === r.trigger);
 	const found = new Set(identities.map(id));
 	return {
 		noops: records.filter(
 			(r) => r.trigger.includes('★') && r.output === r.trigger.replaceAll('★', '')
 		),
-		unlisted: identities.filter((r) => !listed.has(id(r))),
-		stale: masks.filter((m) => !found.has(id(m)))
+		unlisted: identities.filter((r) => !listed.has(id(r)) && !sections.has(r.label)),
+		stale: masks.filter((m) =>
+			m.trigger === undefined ? !identities.some((r) => r.label === m.label) : !found.has(id(m))
+		)
 	};
 }
 

@@ -288,6 +288,11 @@ enabled = false
 
 
 
+[hotstrings.rolls.english_words]
+enabled = false
+
+
+
 [hotstrings.rolls.equal_string]
 enabled = false
 
