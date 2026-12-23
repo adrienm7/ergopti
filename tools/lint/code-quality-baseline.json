@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4199,
-		"total": 18563,
-		"complex_function": 3177,
-		"long_function": 4964,
+		"files": 4198,
+		"total": 18554,
+		"complex_function": 3176,
+		"long_function": 4958,
 		"dead_export": 889,
 		"duplicate_block": 3387,
-		"long_file": 5828,
+		"long_file": 5826,
 		"import_cycle": 318
 	},
 	"files": {
@@ -1367,13 +1367,13 @@
 		"apps/ergoptia/src/_shared/ui/metrics_typing/charts.js": {
 			"duplicate_block": 4,
 			"long_file": 8,
-			"long_function": 3
+			"long_function": 2
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_typing/data.js": {
 			"complex_function": 11,
 			"duplicate_block": 2,
-			"long_file": 35,
-			"long_function": 16
+			"long_file": 34,
+			"long_function": 13
 		},
 		"apps/ergoptia/src/_shared/ui/metrics_typing/main.js": {
 			"long_function": 1
@@ -1384,7 +1384,7 @@
 		"apps/ergoptia/src/_shared/ui/metrics_typing/table.js": {
 			"complex_function": 6,
 			"duplicate_block": 2,
-			"long_file": 16,
+			"long_file": 15,
 			"long_function": 8
 		},
 		"apps/ergoptia/src/_shared/ui/model_browser/script.js": {
@@ -11727,7 +11727,7 @@
 			"complex_function": 7,
 			"duplicate_block": 5,
 			"long_file": 86,
-			"long_function": 16
+			"long_function": 15
 		},
 		"packages/analysis/analyzer/src/web/corpus_files.js": {
 			"long_file": 2
@@ -14086,10 +14086,6 @@
 			"dead_export": 2,
 			"duplicate_block": 1,
 			"long_file": 5,
-			"long_function": 1
-		},
-		"tools/test/browser/metrics-card-colours.playwright.cjs": {
-			"complex_function": 1,
 			"long_function": 1
 		},
 		"tools/test/browser/model-browser-draft.playwright.cjs": {
