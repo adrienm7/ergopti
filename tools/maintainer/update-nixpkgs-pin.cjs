@@ -4,12 +4,10 @@
  * ==============================================================================
  * MODULE: Nixpkgs Pin Updater
  * DESCRIPTION:
- * Moves tools/build/nix/nixpkgs-pin.json, the nixpkgs the native Nix gate builds
- * against, to the release the nixos-unstable channel points at now. The gate reads
- * the pin and never the channel, so a red names this repository's change.
- *
- * USAGE (needs the nix command):
- *   node tools/maintainer/update-nixpkgs-pin.cjs
+ * Moves nixpkgs-pin.json, the nixpkgs the native Nix gate builds against, to the
+ * release the nixos-unstable channel points at now. The gate reads the pin and
+ * never the channel, so a red names this repository's change. Needs the nix
+ * command and takes no argument.
  * ==============================================================================
  */
 

@@ -1,10 +1,12 @@
 // tools/test/test-linux-nix-native.cjs
 /** Independent receipt/config/registration controls; these are not native credit. */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
 const {
 	receipt,
 	runtimeReceipt,
@@ -219,7 +221,9 @@ check('ambient host routes and loader/config discarded', () => {
 const locked = {
 	locked: {
 		type: 'tarball',
-		...JSON.parse(fs.readFileSync(path.join(root, 'tools/build/nix/nixpkgs-pin.json'), 'utf8'))
+		...JSON.parse(
+			fs.readFileSync(path.join(root, repoPaths.rel('tools.build'), 'nix/nixpkgs-pin.json'), 'utf8')
+		)
 	}
 };
 check('the committed pin is one published release bound to its content', () =>
@@ -238,7 +242,7 @@ for (const [name, replacement] of [
 		assert.throws(() => lockReceipt({ locked: { ...locked.locked, ...replacement } }))
 	);
 check('the run asks no server where a branch stands (nixpkgs-pin)', () => {
-	const source = fs.readFileSync(path.join(root, 'tools/test/run-linux-nix-native.cjs'), 'utf8');
+	const source = fs.readFileSync(path.join(__dirname, 'run-linux-nix-native.cjs'), 'utf8');
 	assert.ok(source.includes("checkpoint = 'nixpkgs-pin';"));
 	assert.ok(
 		!source.includes('github:NixOS'),
@@ -448,7 +452,7 @@ function projection(phaseObservation, retained = false, code = diagnostic) {
 			hasRetainedPhases: () => retained,
 			error: (line) => lines.push(line)
 		},
-		{ timeout: 1000 }
+		{ timeout: HANG_BOUND_MS }
 	);
 	return lines;
 }

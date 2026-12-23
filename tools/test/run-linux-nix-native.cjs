@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const PROBE = 'tools/test/fixtures/linux-nix-installed-runtime.lua';
 const GIT_INVENTORY = 'tools/test/run-linux-nix-git-inventory.py';
@@ -12,7 +13,7 @@ const GIT_INVENTORY = 'tools/test/run-linux-nix-git-inventory.py';
 // nixos-unstable branch stood refused 17 runs in five weeks, retries included: the
 // hosted runners share its anonymous quota. A published channel release never
 // changes and is served elsewhere. update-nixpkgs-pin.cjs moves the pin.
-const NIXPKGS_PIN = 'tools/build/nix/nixpkgs-pin.json';
+const NIXPKGS_PIN = path.posix.join(repoPaths.rel('tools.build'), 'nix/nixpkgs-pin.json');
 const CHANNEL_RELEASE =
 	/^https:\/\/releases\.nixos\.org\/nixos\/unstable\/nixos-[\w.]+\.[0-9a-f]{12}\/nixexprs\.tar\.xz$/;
 const LABELS = Object.freeze([

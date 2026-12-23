@@ -1,4 +1,4 @@
---- _shared/tests/lua/core/module_isolation.lua
+--- _shared/tests/lua/core_lifecycle/module_isolation.lua
 
 --- ==============================================================================
 --- MODULE: Test Module Isolation
