@@ -440,6 +440,7 @@
 			ABOUT_CHANGELOG: "about_changelog",
 			ABOUT_RELEASES_PAGE: "about_releases_page",
 			ABOUT_SOURCE_CHECK: "about_source_check",
+			ACCESSIBILITY_MISSING: "accessibility_missing",
 			AGENT_DISABLED_APPS: "agent_disabled_apps",
 			AGENT_DISABLED_APP_ADD: "agent_disabled_app_add",
 			AGENT_DISABLED_APP_CURRENT: "agent_disabled_app_current",

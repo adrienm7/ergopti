@@ -378,6 +378,8 @@ M.keyboard_source_answer = keyboard_source_answer
 --- RESUME, while its answer is still due.
 M.MACHINES = {
 	standard = { layout = "abc", worker = { ready_after = 0, answer_after = 0 } },
+	-- The user has not granted the Accessibility permission yet.
+	without_accessibility = { layout = "abc", accessibility = false, worker = { ready_after = 0, answer_after = 0 } },
 	gesture_conflict = { layout = "abc", system_gesture_conflict = true,
 		worker = { ready_after = 0, answer_after = 0 } },
 	-- Both sources are enabled, but Hammerspoon declines the localized names:
@@ -856,7 +858,7 @@ local function install_natives(hs, env, arch, machine_root)
 			pid = function() return 4243 end,
 		}
 	end
-	hs.accessibilityState = function() return true end
+	require("tests.e2e.boot.accessibility").install(hs, _machine.accessibility ~= false)
 	hs.settings.getKeys = function()
 		local keys = {}
 		for key in pairs(hs.settings.__store) do keys[#keys + 1] = key end

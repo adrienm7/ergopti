@@ -255,6 +255,23 @@ english_magickey = "EnglishMagicKey"
 # pause (EDD-1, maintainer decision 2026-11-12): the rows that wait for the
 # resume are greyed inside their submenu, with why. It was named
 # `greyed_when_paused` until 2026-11-15.
+# The missing Accessibility permission, macOS only: drawn first while the event
+# taps wait for it; a click shows the steps that grant it. The submenus whose
+# feature waits carry the llm entry's « warming » dot and say so in their first
+# rows (hotstrings_accessibility and its siblings).
+[[menu.top_level]]
+type = "command"
+id = "accessibility_missing"
+i18n = "menu.accessibility.missing"
+platforms = ["hs"]
+unavailable = "hide"
+boot_deferred = true
+
+[[menu.top_level]]
+id = "---"
+platforms = ["hs"]
+reason_key = "platform_reason.tray_top_level_rows_are_each_drivers"
+
 # The keyboard core's status row (maintainer, 2026-11-25), Windows only: drawn
 # first, with the health_dot "unreachable" glyph of the llm entry before its
 # label, only while the native owner of the press ledger (ergopti_nav_owner.dll)
@@ -571,6 +588,18 @@ disabled_reasons = [
 	{ when = "config_older_schema", reason_key = "menu.read_only.older_schema" },
 ]
 
+[[menu.llm_menu]]
+type = "---"
+
+# See hotstrings_menu.hotstrings_accessibility.
+[[menu.llm_menu]]
+type = "list"
+id = "llm_accessibility"
+status_rows.waiting = [{ type = "label", i18n = "menu.accessibility.waiting" }]
+platforms = ["hs"]
+unavailable = "hide"
+
+# Closes the reason row's group: the model block opens with its own separator.
 [[menu.llm_menu]]
 type = "---"
 
@@ -1557,6 +1586,14 @@ i18n = "common.clear_to_system"
 [[menu.shortcuts_menu]]
 type = "---"
 
+# See hotstrings_menu.hotstrings_accessibility.
+[[menu.shortcuts_menu]]
+type = "list"
+id = "shortcuts_accessibility"
+status_rows.waiting = [{ type = "label", i18n = "menu.accessibility.waiting" }]
+platforms = ["hs"]
+unavailable = "hide"
+
 # « Actions et automatisations » (maintainer, 2026-12-20): the user's own
 # workflows and the anti-sleep mode open the menu, right after its first group.
 # The workflows (_shared/shortcuts/data/workflows/) are each an action a slot,
@@ -2452,6 +2489,14 @@ i18n = "common.restore_recommended"
 [[menu.metrics_menu]]
 type = "---"
 
+# See hotstrings_menu.hotstrings_accessibility.
+[[menu.metrics_menu]]
+type = "list"
+id = "metrics_accessibility"
+status_rows.waiting = [{ type = "label", i18n = "menu.accessibility.waiting" }]
+platforms = ["hs"]
+unavailable = "hide"
+
 # `command` since 2026-08-07. These two are buttons: a label, a greying rule and
 # a click. `action` hands the id back, so all three drivers built the same row
 # three times from a declaration that already carried both.
@@ -3007,6 +3052,17 @@ i18n = "common.clear_to_system"
 
 [[menu.hotstrings_menu]]
 type = "---"
+
+# What waits for the macOS Accessibility permission: greyed under the switch
+# while the event taps cannot run, empty otherwise. The settings below stay live,
+# since they are saved now and apply with the grant, and so do the windows, the
+# downloads and keep-awake, which need no permission.
+[[menu.hotstrings_menu]]
+type = "list"
+id = "hotstrings_accessibility"
+status_rows.waiting = [{ type = "label", i18n = "menu.accessibility.waiting" }]
+platforms = ["hs"]
+unavailable = "hide"
 
 # Why the macOS hotstrings expand nothing while their switch reads on: a typing
 # event tap of the keymap engine stays disabled after the watchdog's restart
@@ -3575,6 +3631,14 @@ i18n = "common.clear_to_system"
 
 [[menu.gestures_menu]]
 type = "---"
+
+# See hotstrings_menu.hotstrings_accessibility.
+[[menu.gestures_menu]]
+type = "list"
+id = "gestures_accessibility"
+status_rows.waiting = [{ type = "label", i18n = "menu.accessibility.waiting" }]
+platforms = ["hs"]
+unavailable = "hide"
 
 # The recommended-defaults rule of 2026-10-24 (see section 3.6): the preset
 # avoids what the system already does, every slot stays reassignable, and the

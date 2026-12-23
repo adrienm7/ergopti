@@ -253,6 +253,23 @@
 	"top_level": [
 		{
 			"type": "command",
+			"id": "accessibility_missing",
+			"i18n": "menu.accessibility.missing",
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide",
+			"boot_deferred": true
+		},
+		{
+			"id": "---",
+			"platforms": [
+				"hs"
+			],
+			"reason_key": "platform_reason.tray_top_level_rows_are_each_drivers"
+		},
+		{
+			"type": "command",
 			"id": "keyboard_core_status",
 			"i18n": "menu.keyboard_core.degraded",
 			"platforms": [
@@ -536,6 +553,25 @@
 					"reason_key": "menu.read_only.older_schema"
 				}
 			]
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "llm_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
 		},
 		{
 			"type": "---"
@@ -1736,6 +1772,22 @@
 			"type": "---"
 		},
 		{
+			"type": "list",
+			"id": "shortcuts_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
+		},
+		{
 			"type": "section_header",
 			"i18n": "menu.shortcuts.header_actions"
 		},
@@ -2766,6 +2818,22 @@
 			"type": "---"
 		},
 		{
+			"type": "list",
+			"id": "metrics_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
+		},
+		{
 			"type": "command",
 			"id": "show_typing",
 			"i18n": "menu.metrics.show_typing",
@@ -3250,6 +3318,22 @@
 		},
 		{
 			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "hotstrings_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
 		},
 		{
 			"type": "list",
@@ -3890,6 +3974,22 @@
 		},
 		{
 			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "gestures_accessibility",
+			"status_rows": {
+				"waiting": [
+					{
+						"type": "label",
+						"i18n": "menu.accessibility.waiting"
+					}
+				]
+			},
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
 		},
 		{
 			"type": "section_header",
