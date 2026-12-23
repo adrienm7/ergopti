@@ -2,7 +2,9 @@
 // =============================================================================
 // Reads the colours of _shared/ui/theme.css for the scripts that draw them (SVG
 // text, canvas charts), which cannot use var(). The tokens are read from the
-// document element once per name. A missing token is a defect of the page (the
+// document element once per name and appearance: a drawing keeps the colours it
+// was made with, so a page that has one asks to redraw it when the system turns
+// light or dark while the window is open. A missing token is a defect of the page (the
 // theme is not linked, or the name is wrong): it raises instead of drawing with
 // a made-up colour.
 //
@@ -30,5 +32,17 @@ var ThemeTokens = (function () {
 		return value;
 	}
 
-	return { color: color };
+	/**
+	 * Calls redraw each time the system's appearance changes, once the tokens
+	 * answer in the new one.
+	 * @param {function(boolean): void} redraw Receives whether the page is dark.
+	 */
+	function onAppearanceChange(redraw) {
+		window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (event) {
+			cache = {};
+			redraw(event.matches);
+		});
+	}
+
+	return { color: color, onAppearanceChange: onAppearanceChange };
 })();

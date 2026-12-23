@@ -36,17 +36,11 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const {
-	APP_FOLDER,
-	APP_SERVE_ROOT,
-	serveStatic,
-	installFakeHost
-} = require('../lib/app-window-host.cjs');
-const { WINDOWS } = require('./app-windows-fixtures.cjs');
+const { APP_SERVE_ROOT, serveStatic } = require('../lib/app-window-host.cjs');
+const { openMetricsWindow } = require('./metrics-window.cjs');
 const { exerciseTableRows } = require('./metrics-table-rows.cjs');
 
 const STATIC_ROOT = APP_SERVE_ROOT;
-const PAGE = `/${APP_FOLDER}/_shared/ui/metrics_typing/index.html`;
 const SCHEMES = ['light', 'dark'];
 // The reading settings that recolour the page (theme.css « Reading preferences »).
 const VARIANTS = [
@@ -168,8 +162,6 @@ function readCards(cards) {
 }
 
 async function main() {
-	const target = WINDOWS.find((window) => window.id === 'metrics_typing');
-	assert.ok(target, 'The metrics_typing fixture is missing');
 	const server = await serveStatic(STATIC_ROOT, 0);
 	const origin = 'http://127.0.0.1:' + server.address().port;
 	const browser = await chromium.launch({
@@ -181,28 +173,16 @@ async function main() {
 	try {
 		for (const scheme of SCHEMES)
 			for (const variant of VARIANTS) {
-				const context = await browser.newContext({
-					colorScheme: scheme,
-					reducedMotion: 'reduce',
-					viewport: { width: 1300, height: 900 }
-				});
-				context.setDefaultTimeout(30000);
-				await context.route(
-					(url) => !url.href.startsWith(origin + '/'),
-					(route) => route.abort()
+				const { context, page, errors } = await openMetricsWindow(
+					browser,
+					origin,
+					'metrics_typing',
+					{
+						colorScheme: scheme,
+						locale: 'fr',
+						viewport: { width: 1300, height: 900 }
+					}
 				);
-				const page = await context.newPage();
-				const errors = [];
-				page.on('pageerror', (error) => errors.push(error.message));
-				await page.addInitScript(installFakeHost, {
-					bridge: target.bridge,
-					family: 'windows',
-					locale: 'fr',
-					host: target.host ? target.host.toString() : null
-				});
-				await page.goto(origin + PAGE);
-				await target.fill(page);
-				await page.locator(target.ready).first().waitFor({ state: 'visible' });
 				await page.evaluate((attributes) => {
 					for (const [name, value] of Object.entries(attributes))
 						document.documentElement.setAttribute(name, value);

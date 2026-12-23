@@ -39,6 +39,7 @@ function initDashboard() {
 				renderDashboard();
 			});
 		}
+		ThemeTokens.onAppearanceChange(() => renderDashboard());
 		initDashboard._listenersBound = true;
 	}
 
