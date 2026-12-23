@@ -4512,6 +4512,31 @@ test('apps daily active-ratio chart retains small observed ratios', () => {
 	]);
 });
 
+test('apps keep-awake time leaves every rollup the headline leaves (apps-awake-2026-12-23)', () => {
+	const { context, charts, aggregate } = recordedApps({
+		'2026-10-25': {
+			Editor: {
+				category: 'development',
+				app_time_ms: 7200000,
+				awake_ms: 3600000,
+				chars: 10,
+				hourly: { 12: { c: 10, time_ms: 7200000 } }
+			}
+		}
+	});
+	const { rich } = aggregate;
+	assert.equal(rich.time.focus_ms, 3600000, 'the headline leaves the time kept awake');
+	assert.equal(rich.by_date['2026-10-25'].time_ms, 3600000, 'and the day');
+	assert.equal(Object.values(rich.by_category)[0].time_ms, 3600000, 'and the category');
+	assert.equal(rich.by_hour['12'].time_ms, 3600000, 'and the hour');
+	assert.equal(rich.prod_split.neutral_ms, 3600000, 'and the productivity');
+	assert.equal(rich.timeline_day.rows[0].ms, 3600000, 'and the strip of the day');
+	context.renderTypes(aggregate);
+	assert.deepEqual(recorded(charts.types_chart), [3600000]);
+	vm.runInContext('currentCountAwake = true;', context);
+	assert.equal(context.getAggregatedData().rich.by_date['2026-10-25'].time_ms, 7200000);
+});
+
 test('apps comparator survives a period without a previous one (apps-compare-2026-12-23)', () => {
 	const { context } = recordedApps({ '2026-10-25': { Editor: { app_time_ms: 60000, chars: 7 } } });
 	const elements = { 'compare-panel': {}, 'compare-window': {}, 'compare-rows': {} };

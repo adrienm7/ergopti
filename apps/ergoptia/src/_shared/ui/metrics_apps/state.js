@@ -360,6 +360,16 @@ function buildAggregatedData() {
 				result.apps[appName] = { time_ms: 0, typing_time: 0, switches: Object.create(null) };
 			}
 
+			// Per-app keep-awake correction: when the toggle is OFF (default),
+			// subtract awake_ms from app_time_ms so jiggler intervals don't
+			// inflate the time. Toggle ON = count it normally. Every rollup below,
+			// the hours included, takes the corrected time: the total, the days, the
+			// types and the calendar used to disagree by the time kept awake.
+			const _appMsRaw = Number(appData.app_time_ms) || 0;
+			const _appAwake = Number(appData.awake_ms) || 0;
+			const _appMsEff = screenTimeOf(appData);
+			const _keptShare = _appMsRaw > 0 ? _appMsEff / _appMsRaw : 1;
+
 			// Project each admitted app/day once for the modal and the selected
 			// day's timeline. Never reread rejected days from the source manifest.
 			if (appData.hourly) {
@@ -369,10 +379,10 @@ function buildAggregatedData() {
 					result.apps[appName].modal_hourly ||
 					(result.apps[appName].modal_hourly = Object.create(null));
 				for (const [hour, data] of hourEntries) {
-					let ms = Number(data.time_ms) || 0;
+					let ms = (Number(data.time_ms) || 0) * _keptShare;
 					const chars = Number(data.c) || 0;
 					if (ms === 0 && totalChars > 0 && chars > 0) {
-						ms = (chars / totalChars) * (Number(appData.app_time_ms) || 0);
+						ms = (chars / totalChars) * _appMsEff;
 					}
 					const slot = appHours[hour] || (appHours[hour] = { time_ms: 0, chars: 0 });
 					slot.time_ms += ms;
@@ -383,12 +393,6 @@ function buildAggregatedData() {
 				}
 			}
 
-			// Per-app keep-awake correction: when the toggle is OFF (default),
-			// subtract awake_ms from app_time_ms so jiggler intervals don't
-			// inflate the focus aggregate. Toggle ON = count it normally.
-			const _appMsRaw = Number(appData.app_time_ms) || 0;
-			const _appAwake = Number(appData.awake_ms) || 0;
-			const _appMsEff = currentCountAwake ? _appMsRaw : Math.max(0, _appMsRaw - _appAwake);
 			result.apps[appName].time_ms += _appMsEff;
 			result.apps[appName].typing_time +=
 				(Number(appData.time) || 0) + (Number(appData.think_time) || 0);
@@ -586,9 +590,9 @@ function buildAggregatedData() {
 				let totalAppCharsForHourly = 0;
 				Object.values(appData.hourly).forEach((h) => (totalAppCharsForHourly += h.c || 0));
 				Object.entries(appData.hourly).forEach(([hour, hData]) => {
-					let hMs = hData.time_ms || 0;
+					let hMs = (hData.time_ms || 0) * _keptShare;
 					if (hMs === 0 && totalAppCharsForHourly > 0 && hData.c > 0) {
-						hMs = (hData.c / totalAppCharsForHourly) * (Number(appData.app_time_ms) || 0);
+						hMs = (hData.c / totalAppCharsForHourly) * _appMsEff;
 					}
 					const slot =
 						r.by_hour[hour] || (r.by_hour[hour] = { time_ms: 0, chars: 0, score_x_ms: 0 });
@@ -611,14 +615,14 @@ function buildAggregatedData() {
 			}
 
 			// Day rollup
-			byDate.time_ms += Number(appData.app_time_ms) || 0;
+			byDate.time_ms += _appMsEff;
 			byDate.active_ms += Number(appData.time) || 0;
 			byDate.chars += Number(appData.chars) || 0;
 			byDate.sessions += Number(appData.session_count_total) || 0;
 			if (appData.switches_to) {
 				Object.values(appData.switches_to).forEach((n) => (byDate.switches += n || 0));
 			}
-			byWk.time_ms += Number(appData.app_time_ms) || 0;
+			byWk.time_ms += _appMsEff;
 			byWk.chars += Number(appData.chars) || 0;
 
 			// Category rollup uses the resolved category (user override aware)
@@ -626,7 +630,7 @@ function buildAggregatedData() {
 			const cat = catData.type || 'Général';
 			const catSlot =
 				r.by_category[cat] || (r.by_category[cat] = { time_ms: 0, chars: 0, active_ms: 0 });
-			const appMs = Number(appData.app_time_ms) || 0;
+			const appMs = _appMsEff;
 			byDate.by_category[cat] = (byDate.by_category[cat] || 0) + appMs;
 			// First / last typed minute on this day across apps
 			const _ftmDay = appData.first_typed_min;
@@ -662,9 +666,9 @@ function buildAggregatedData() {
 					Object.entries(appData.hourly).forEach(([hour, hData]) => {
 						if (!result.timeline[hour]) result.timeline[hour] = Object.create(null);
 
-						let hTimeMs = hData.time_ms || 0;
+						let hTimeMs = (hData.time_ms || 0) * _keptShare;
 						if (hTimeMs === 0 && totalAppChars > 0 && hData.c > 0) {
-							hTimeMs = (hData.c / totalAppChars) * (Number(appData.app_time_ms) || 0);
+							hTimeMs = (hData.c / totalAppChars) * _appMsEff;
 						}
 
 						result.timeline[hour][catName] = (result.timeline[hour][catName] || 0) + hTimeMs;
@@ -672,8 +676,7 @@ function buildAggregatedData() {
 				}
 			} else {
 				if (!result.timeline[d.key]) result.timeline[d.key] = Object.create(null);
-				result.timeline[d.key][catName] =
-					(result.timeline[d.key][catName] || 0) + (Number(appData.app_time_ms) || 0);
+				result.timeline[d.key][catName] = (result.timeline[d.key][catName] || 0) + _appMsEff;
 			}
 		}
 	});
