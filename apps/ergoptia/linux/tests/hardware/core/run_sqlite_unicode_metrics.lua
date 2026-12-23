@@ -41,6 +41,6 @@ local manifest,complete=R.read_manifest(root.."/metrics.sqlite")
 assert(complete==true)
 local payload=K.get_dashboard_payload({include_prefetch=false})
 assert(W.exec_sql("VACUUM INTO '"..root.."/accepted.sqlite';"))
-W.close_db()
+require("tests.support.core.sqlite_flush_native").close(W)
 print(Json.encode({root=root,manifest=manifest,public_manifest=payload.metrics_manifest,
  runtime=_VERSION,libuv=uv.version_string()}))

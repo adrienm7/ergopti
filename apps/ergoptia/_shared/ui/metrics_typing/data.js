@@ -3952,7 +3952,6 @@ function receive_range_data(payload, request_id = null) {
 		app_state.historical_cache = payload.historical;
 		app_state.historical_serial = serial;
 		app_state.historical_cache_incomplete = payload.incomplete === true;
-		app_state.hotstring_usage = payload.hotstring_usage || null;
 	}
 	const prior_today = day === app_state.today_live_date ? app_state.today_live_data : null;
 	app_state.today_live_data = merge_partial_today_data(prior_today, payload.today, partial_types);

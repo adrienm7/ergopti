@@ -2,8 +2,9 @@
 
 # @ergopti/metrics
 
-The metrics engine the drivers share: typing and app-use capture, the
-keystats store's SQL and queries, privacy, WPM and the dashboard helpers.
+Typing and app-use metrics: the shared engine, the keystats store's SQL and
+queries, privacy, WPM, the dashboard helpers and each driver's capture and
+store.
 
 ## Purpose
 
@@ -12,13 +13,15 @@ into one local keystats store, and show it in the metrics dashboards and the
 typing-speed widget. This package holds what the drivers share for that: the
 pure Lua engine (capture, aggregation, privacy, the walker, WPM), the SQL
 schema and named queries every driver runs, the token and contract data, and
-the small scripts the dashboards load. Each driver keeps its own engine for
-what touches its system (`<os>/metrics/` in the app); the Windows app has its
-own AutoHotkey engine and reads only this package's SQL, data and scripts.
+the small scripts the dashboards load. `src/<os>/` holds each driver's side:
+the capture, the store and what touches its system. The Windows side is an
+AutoHotkey engine of its own, which reads the shared SQL, data and scripts. The
+metrics menus, the widget and the dashboards are views and stay in the app.
 
 The app still reads these files at their old paths in its shared tree:
-`_shared/metrics/engine/`, `_shared/metrics/data/` and five
-`_shared/ui/metrics_*.js` scripts are generated mounts of this package
+`_shared/metrics/engine/`, `_shared/metrics/data/`, five
+`_shared/ui/metrics_*.js` scripts and each driver's `metrics/engine/` and
+`metrics/adapters/` are generated mounts of this package
 (manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files
 here, never the mount; `npm run gen` and the pre-commit hook rewrite it. The
 Lua files keep their first-line header and their module names
@@ -40,17 +43,30 @@ scripts of `src/web/` define the dashboard helpers' globals
 
 `metrics_hotstrings.js` ranks hotstrings and families and measures the habit of
 using them. The typing dashboard draws the habit from the daily totals it
-already holds. It draws the rankings only from `hotstring_usage`, an optional
-field of the range payload the host answers (`receive_range_data`):
+already holds. The rankings name triggers, which are user text, so the page
+asks for them apart: action `hotstring_usage` with `request_id`, `start_date`,
+`end_date` and `apps`, sent only while the card is on screen. The host answers
+`window.receive_hotstring_usage(usage, request_id)`, with `null` when it could
+not read its store:
 
 ```json
-[{ "trigger": "ct★", "family": "French", "uses": 12, "saved_chars": 72 }]
+{
+	"rows": [{ "trigger": "ct★", "family": "magickey", "uses": 12, "saved_chars": 72 }],
+	"unreadable": 0,
+	"locked": false,
+	"incomplete": false
+}
 ```
 
-The host cuts the rows to the requested dates and applications, never sends a
-private hotstring, and names the family in the interface language. No driver
-sends the field yet: the triggers are user text, so the reader waits for the
-encrypted metrics vault. Without the field the rankings stay hidden.
+`unreadable` counts the uses whose trigger the vault could not open, `locked`
+says the vault is locked on this computer, `incomplete` that a query failed.
+The answer never joins the range payload, which macOS and Windows save in clear
+so the next window opens at once. The rules live in
+`src/common/view/hotstring_usage.lua` (open each row, count, page by page) and
+`src/common/privacy/hotstring_family.lua`: `events_hotstring.h_type` stays in
+clear, so it holds a shipped family's name and nothing else, `personal` for a
+group the user made and `extensions` for a pack's. Windows runs twins of both
+and replays the same vectors (`corpus/metrics/hotstring_usage_vectors.json`).
 
 The engine still requires these modules of the app's shared tree, an explicit
 dependency until they get a home of their own (the services and core
@@ -77,6 +93,13 @@ batches):
   `tools/codegen/codegen-metrics-vault.cjs` into
   `_generated/privacy/vault_data.lua` and the Windows driver's
   `_generated/metrics_vault.ahk`.
+- `catalog/common/hotstring_families.json`: the hotstring families and the text
+  naming each, generated with the shipped catalogue's language packs by
+  `tools/codegen/codegen-hotstring-families.cjs` into
+  `_generated/privacy/hotstring_family_data.lua`,
+  `_generated/web/metrics_hotstring_families.js` and the Windows driver's
+  `_generated/hotstring_families.ahk`. A shipped category without a family stops
+  the build.
 - `catalog/common/keystats_tokens.json` and `keystats_roi_lowercase.json`: the
   n-gram markers and the trigger lowercasing profile the codegens project.
 - `catalog/common/wpm_widget/constants.toml`: the typing-speed widget's canon
@@ -98,8 +121,9 @@ npm run test:metrics-shared-purity
 
 The engine's behaviour is tested by the drivers that run it: the macOS and
 Linux Lua suites (`lua tests/run.lua` in each driver folder), and the shared
-contracts and corpora still under the app's `_shared/tests/` (`lua/metrics/`,
-`corpus/keystats/`, `corpus/metrics/`), which the three drivers replay. They
+cases of `tests/common/unit/` with those still under the app's
+`_shared/tests/` (`lua/metrics/`, `corpus/keystats/`), which the three drivers
+replay. They
 need Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests.
 
 ## How to add…

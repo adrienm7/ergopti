@@ -929,6 +929,10 @@
 					"uses": "actions/upload-artifact@v4"
 				},
 				{
+					"name": "Check the package sizes",
+					"shell": "bash"
+				},
+				{
 					"name": "Upload the package",
 					"uses": "actions/upload-artifact@v4"
 				},

@@ -39,6 +39,7 @@ var CLIPBOARD_PREFILL = (function () {
 	function reset() {
 		waiting = null;
 		filled = null;
+		document.getElementById('clip-source').textContent = '';
 		document.getElementById('clip-note').hidden = true;
 	}
 
@@ -71,6 +72,7 @@ var CLIPBOARD_PREFILL = (function () {
 		document.getElementById('clip-source').textContent = message;
 		document.getElementById('clip-clear').hidden = !clearable;
 		document.getElementById('clip-note').hidden = false;
+		sayInForm(message);
 	}
 
 	/**
@@ -82,8 +84,8 @@ var CLIPBOARD_PREFILL = (function () {
 		waiting = null;
 		filled = spell(text);
 		setEditorContent(document.getElementById('e-out'), filled, false);
-		note(message, true);
 		TRIGGER_INSIGHT.showVerdict();
+		note(message, true);
 	}
 
 	/** @returns {boolean} Whether the replacement holds nothing the user wrote. */

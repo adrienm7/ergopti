@@ -71,7 +71,7 @@ With no key provisioned every feed row keeps the no-details refusal; an older
 row is refused with `install_error_feed_not_newest`, and a signature that does
 not verify with `install_error_feed_signature`. The update check's own feed
 fallback still only announces a release (check-only). Tests use the throwaway
-key of `_shared/tests/corpus/updater/feed_install_vectors.json` and local fake
+key of `packages/services/updater/tests/common/unit/feed_install_vectors.json` and local fake
 feeds.
 
 macOS needs nothing more: Sparkle verifies the EdDSA signature of the appcast
@@ -84,7 +84,7 @@ code-signature requirement of the staged app.
 | ----------------------------- | -------------------------------------------------------------------------- |
 | Policy                        | `packages/services/updater/catalog/common/asset_signing.json`              |
 | Signer and reference verifier | `tools/build/update-asset-signature.cjs`                                   |
-| Shared vectors                | `_shared/tests/corpus/updater/asset_signature_vectors.json`                |
+| Shared vectors                | `packages/services/updater/tests/common/unit/asset_signature_vectors.json` |
 | Linux verifier                | `packages/services/updater/src/linux/engine/asset_signature.lua` (OpenSSL) |
 | Linux updater gate            | `packages/services/updater/src/linux/engine/signature_gate.lua`            |
 | Windows verifier and gate     | `packages/services/updater/src/windows/engine/asset_signature.ahk` (CNG)   |

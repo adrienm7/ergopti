@@ -26,7 +26,7 @@
 		"ergoptia.linux": "{ergoptia}/linux",
 		"ergoptia.docs": "{ergoptia}/docs",
 		"ergoptia.extensions": "{ergoptia}/extensions",
-		"ergoptia.old": "{ergoptia}/old",
+		"layouts.kalamine": "{layouts}/docs/history/kalamine",
 		"ai": "{ergoptia.shared}/ai",
 		"i18n": "{ergoptia.shared}/core/i18n",
 		"updater": "{ergoptia.shared}/updater",
@@ -89,9 +89,18 @@
 			"from": "site.assets",
 			"generated": ["version.json"]
 		},
-		{ "url": "ergopti/linux", "from": "ergopti.linux" },
-		{ "url": "ergopti/linux/xkb_generation", "from": "ergopti.linux.xkb_generation" },
-		{ "url": "ergopti/linux/xkb_installation", "from": "ergopti.linux.xkb_installation" },
+		{
+			"url": "ergopti/linux",
+			"from": "ergopti.linux"
+		},
+		{
+			"url": "ergopti/linux/xkb_generation",
+			"from": "ergopti.linux.xkb_generation"
+		},
+		{
+			"url": "ergopti/linux/xkb_installation",
+			"from": "ergopti.linux.xkb_installation"
+		},
 		{
 			"url": "corpus",
 			"from": "corpus"
@@ -161,6 +170,10 @@
 		{
 			"url": "ergopti/macos/0_old",
 			"from": "layouts.macos_archive"
+		},
+		{
+			"url": "ergopti_plus/old/kalamine",
+			"from": "layouts.kalamine"
 		}
 	],
 	"_release_media_comment": "Files the site plays from a GitHub release instead of serving them from the public tree: release_media names each one's release asset ({product.field} from manifest/products.json), release_download is the download URL of an asset in the release of a tag. The release job uploads the asset, the publication requires it and the page plays it through apps/site/src/web/lib/releaseMedia.js; nothing commits it.",
@@ -261,6 +274,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/metrics/engine/privacy/hotstring_family_data.lua",
+			"from": ["{metrics}/_generated/privacy/hotstring_family_data.lua"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/metrics/engine/privacy/roi_policy_core.lua",
 			"from": ["{metrics}/_generated/privacy/roi_policy_core.lua"],
 			"generated": true
@@ -306,6 +324,11 @@
 		{
 			"to": "{lab.ui}/metrics_rebuild_banner.js",
 			"from": ["{metrics}/src/web/metrics_rebuild_banner.js"]
+		},
+		{
+			"to": "{lab.ui}/_generated/metrics_hotstring_families.js",
+			"from": ["{metrics}/_generated/web/metrics_hotstring_families.js"],
+			"generated": true
 		},
 		{
 			"to": "{lab.ui}/_generated/metrics_general_category_aliases.js",
@@ -483,6 +506,70 @@
 			"to": "{ergoptia.macos}/updater/adapters/release_stage.sh",
 			"from": ["{updater.package}/_generated/macos/adapters/release_stage.sh"],
 			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/llm",
+			"from": ["{ai.package}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/updater",
+			"from": ["{updater.package}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/metrics",
+			"from": ["{metrics}/tests/common/unit"]
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/engine",
+			"from": ["{metrics}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/metrics/adapters",
+			"from": ["{metrics}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/metrics/engine",
+			"from": ["{metrics}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/metrics/adapters",
+			"from": ["{metrics}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/metrics/engine",
+			"from": ["{metrics}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/metrics/adapters",
+			"from": ["{metrics}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/engine",
+			"from": ["{hotstrings}/src/windows/engine"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/adapters",
+			"from": ["{hotstrings}/src/windows/adapters"]
+		},
+		{
+			"to": "{ergoptia.macos}/hotstrings/engine",
+			"from": ["{hotstrings}/src/macos/engine"]
+		},
+		{
+			"to": "{ergoptia.macos}/hotstrings/adapters",
+			"from": ["{hotstrings}/src/macos/adapters"]
+		},
+		{
+			"to": "{ergoptia.linux}/hotstrings/engine",
+			"from": ["{hotstrings}/src/linux/engine"]
+		},
+		{
+			"to": "{ergoptia.linux}/hotstrings/adapters",
+			"from": ["{hotstrings}/src/linux/adapters"]
+		},
+		{
+			"to": "{ergoptia.windows}/hotstrings/hotstrings.ahk",
+			"from": ["{hotstrings}/src/windows/hotstrings.ahk"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings-web"],
@@ -627,6 +714,7 @@
 		"ergopti.linux.xkb_installation": ["static/ergopti/linux/xkb_installation"],
 		"ergopti.linux": ["static/ergopti/linux"],
 		"ergopti": ["static/ergopti"],
-		"site_static": ["static"]
+		"site_static": ["static"],
+		"layouts.kalamine": ["apps/ergoptia/old/kalamine"]
 	}
 }

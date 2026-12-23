@@ -160,14 +160,29 @@ prefixes and the displays. Without a display the first window creation fails and
 the script exits silently. Two runs must never share a prefix (#SingleInstance
 Force kills the first) nor a display (clipboard and focus belong to it).
 On 2026-12-22 (4 cores, Wine 9.0) the load check took 9 s, the end-to-end corpus
-31 s and the whole suite 27 min: 16,839 passed, 852 failed, and a second run
-failed the same tests but 13. `tools/test/ahk-wine-ledger.json` gives each its
-cause. Half come from one gap: Wine exports `SystemTimeToTzSpecificLocalTimeEx`
-from kernelbase and not from kernel32, so every dated metrics event throws. The
-rest needs PowerShell, national layouts, mandatory file locks or UI Automation,
-which still need a Windows runner or the maintainer's PC. The installer adds the
-official Windows `curl.exe`, which Windows ships and Wine lacks: it turned 55 of
-the 60 curl reds green.
+31 s and the whole suite about half an hour. `tools/test/ahk-wine-ledger.json`
+gives the cause of each test Wine cannot pass. It fell from 855 to 412 entries
+that day, mostly through the prefix rather than the tests:
+
+- Windows' own `curl.exe`, which Wine lacks, turned 55 tests green;
+- the official `node.exe` turned 4 green and showed what the other tests that
+  start it really lack: PowerShell, or a Wine dialog that answers as Windows';
+- two time-zone exports kernel32 has on Windows and not in Wine 9 or 10 turned 340
+  green. `tools/test/lib/wine-kernel32.cjs` forwards them to Wine's functions
+  without the « Ex » suffix. Wine declares the « Ex » names in kernelbase too, but
+  as stubs that abort: finding a name in a DLL does not prove it is implemented.
+  The forward applies this year's daylight rules to every year, so a test of
+  another year's rules still needs Windows.
+
+The reader of `run_all.ahk` first missed the 233 test files another test file
+includes. Measured the same day, they added 38 entries (450): tests that had
+always been red under Wine, seen by a change's own run and not by `--all`.
+
+Look for such a shared cause before listing tests one by one. What is left needs
+PowerShell, national layouts, mandatory file locks or UI Automation, hence a
+Windows runner or the maintainer's PC. A newer Wine is no shortcut: Ubuntu 26.04
+ships Wine 10 with the same gaps, and WineHQ's packages took half an hour to
+download from a cloud host.
 
 One process per batch of the runner's order also shows what the CI's split by
 module hides: a fixture that left the configured locale behind broke nine
@@ -508,6 +523,15 @@ admitted snapshot's own document instead of parsing it again. Action: name a
 new owner in `BOOT_WORK_OWNERS` only with its reason, and compare boots by the summed
 `process_cpu` of the BootProfile resource lines over interleaved baseline and
 candidate runs on the smoke fixtures, never by one wall-clock run.
+
+### project-boot-keys-before-metrics
+
+The boot installs every keyboard owner, then starts the metrics, then builds the
+menu. Metrics that start earlier cost the first key twice: their own recovery,
+which grows with the history, and the timers they arm, which interrupt the
+hotstring registration (60 to 75 ms under Wine for a 22 ms stage). A key struck
+while they start is served and not counted. Action: put boot work that serves no
+keystroke after `ReloadTimingKeysServed`, or after ready.
 
 ### project-ahk-dynamic-hotkeys-cost-their-square
 

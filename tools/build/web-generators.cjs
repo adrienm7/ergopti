@@ -147,7 +147,8 @@ const WEB_GENERATORS = [
 			'{analyzer}/_generated/corpus_es_tatoeba_all.js',
 			'{analyzer}/_generated/corpus_it_tatoeba_all.js',
 			'{analyzer}/_generated/corpus_en_norvig_words.js',
-			'{analyzer}/_generated/corpus_en_taskmaster_chat.js'
+			'{analyzer}/_generated/corpus_en_taskmaster_chat.js',
+			'{analyzer}/_generated/corpus_fr_88milsms_chat.js'
 		]
 	}
 ];

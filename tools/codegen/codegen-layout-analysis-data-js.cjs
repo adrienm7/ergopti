@@ -46,6 +46,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { publicUrl } = require('../build/build-site-static.cjs');
 const { derived } = require('../lib/derived-cache.cjs');
 const KeyboardForms = require('../lib/keyboard-forms.cjs');
+const { TABLE_READER, tableText } = require('../lib/corpus-table-pack.cjs');
 const { loadComposer, REGISTRY_DIR } = require('../lib/layout-composer.cjs');
 const { parse: parseToml } = require('smol-toml');
 
@@ -1080,61 +1081,11 @@ function scannerPatterns() {
 }
 
 /**
- * One token as a JSON string key. A token a text scanner would read as a
- * forbidden word (the trigram "uac" matches /\bUAC\b/, "hs." the purity scan,
- * the Rust word "completepowershell" the bundle's powershell ceiling) has the
- * character where each match starts written as a \u escape: the same string to
- * JavaScript, no longer the word to a text scan. Escaping only the first
- * character missed a word inside a longer token.
- * @param {string} token - The table token.
- * @param {RegExp[]} patterns - From scannerPatterns().
- * @returns {string} The JSON string text.
- * @throws {Error} When escaping cannot hide a match.
- */
-function keyText(token, patterns) {
-	const escaped = new Set();
-	for (let round = 0; round <= token.length; round++) {
-		// Each code unit's rendering and where it starts in the key text.
-		const pieces = [];
-		let text = '"';
-		for (let i = 0; i < token.length; i++) {
-			const piece = escaped.has(i)
-				? `\\u${token.charCodeAt(i).toString(16).padStart(4, '0')}`
-				: JSON.stringify(token[i]).slice(1, -1);
-			pieces.push(text.length);
-			text += piece;
-		}
-		text += '"';
-		const match = patterns.map((pattern) => pattern.exec(text)).find(Boolean);
-		if (!match) return text;
-		// The code unit whose rendering holds the start of the match (a match
-		// starting on the opening quote starts at the first code unit).
-		let unit = 0;
-		while (unit + 1 < pieces.length && pieces[unit + 1] <= match.index) unit++;
-		if (escaped.has(unit))
-			throw new Error(`the escaped token ${JSON.stringify(token)} still matches ${match[0]}`);
-		escaped.add(unit);
-	}
-	throw new Error(`no escaping hides the token ${JSON.stringify(token)} from the scanners`);
-}
-
-/**
- * One table as JSON text, each key written by keyText().
- * @param {object} table - token → count.
- * @param {RegExp[]} patterns - From scannerPatterns().
- * @returns {string} The JSON object text.
- */
-function tableText(table, patterns) {
-	const entries = Object.entries(table).map(([token, n]) => `${keyText(token, patterns)}:${n}`);
-	return `{${entries.join(',')}}`;
-}
-
-/**
- * The counts only a text gives some analysers as JSON text, each table's
- * keys written by keyText().
+ * The counts only a text gives some analysers as a JS expression, each table
+ * packed by tableText().
  * @param {{genkey: object, oxeylyzer: object}} counts - From textTables().
  * @param {RegExp[]} patterns - From scannerPatterns().
- * @returns {string} The JSON object text.
+ * @returns {string} The JS object text.
  */
 function analyserText(counts, patterns) {
 	const o = counts.oxeylyzer;
@@ -1166,6 +1117,9 @@ function corpusSource(id, table, licence) {
 		'// The n-gram tables of one built-in corpus, and the most frequent words of',
 		'// its text when it has one; the page loads this file when the corpus is chosen.',
 		`// Licence of these tables: ${licence.licence}. Attribution: ${licence.attribution}.`,
+		'',
+		TABLE_READER,
+		'',
 		'// eslint-disable-next-line no-var',
 		'var LAYOUT_ANALYSIS_CORPORA = typeof LAYOUT_ANALYSIS_CORPORA === "object" ? LAYOUT_ANALYSIS_CORPORA : {};',
 		`LAYOUT_ANALYSIS_CORPORA[${JSON.stringify(id)}] = {"chars":${tableText(table.chars, patterns)},` +

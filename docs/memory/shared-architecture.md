@@ -151,7 +151,7 @@ undeclared segment or drops a declared one; the Windows list stays in
 are always timed (two `luv.hrtime` reads, no string unless slow); a span that is
 not an inventory segment (idle wait, tray, keystats flush) is timed but never
 warns. `PhaseStats` bookkeeping is `_shared/metrics/engine/perf/phase_stats_core.lua` on both
-Lua drivers and its port `windows/metrics/engine/perf/phase_stats.ahk`, with the same phases
+Lua drivers and its port `packages/services/metrics/src/windows/engine/perf/phase_stats.ahk`, with the same phases
 and evidence line. A new typing-path span joins the inventory, never a private list.
 
 ### project-fixed-field-lists-drop-flags
@@ -517,7 +517,7 @@ use, adding the host and then the order when two entries share that name:
 `packages/services/ai/src/common/engine/api/entry_names.lua` (macOS `api_panel`, Linux
 `llm_backend_rows`) and its Windows port `_LLM_ApiEntryNames` in
 `menu_api_entries.ahk`, all replaying
-`_shared/tests/corpus/llm/api_entry_names_vectors.json`. The stored name field
+`packages/services/ai/tests/common/unit/api_entry_names_vectors.json`. The stored name field
 (Windows `Name` and Linux `label`, which older builds still require, and the
 optional macOS `label`) is written with the automatic name or left as stored,
 and never read. Action: a new place that shows an entry names it through the

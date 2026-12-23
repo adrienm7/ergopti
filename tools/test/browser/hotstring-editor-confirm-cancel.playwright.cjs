@@ -115,8 +115,41 @@ async function checkSectionCancel({ openEditor, label }) {
 	await page.close();
 }
 
+/**
+ * A field clicked as a form opens keeps the focus. The form gave it to its
+ * first field shortly after: the replacement being typed landed in the
+ * trigger, which was no duplicate any more, and no warning came.
+ */
+async function checkClickedFieldKeepsFocus({ openEditor, label }) {
+	for (const [form, open, first, clicked] of [
+		['new entry', () => showAddEntry(0), 'e-trig', 'e-out'],
+		['entry edit', () => showEditEntry(0, 0), 'e-trig', 'e-out'],
+		['edit from the replacement', () => showEditEntry(0, 0, 'out'), 'e-out', 'e-prio'],
+		['edit from the priority', () => showEditEntry(0, 0, 'prio'), 'e-prio', 'e-out'],
+		['edit from an option', () => showEditEntry(0, 0, 'cb-word'), 'cb-word', 'e-out'],
+		['next entry', () => (showAddEntry(0), nextEntry()), 'e-trig', 'e-out'],
+		['new section', () => showAddSec(), 'sec-id', 'sec-desc']
+	])
+		for (const field of [null, clicked]) {
+			const page = await openEditor();
+			const focused = await page.evaluate(
+				async ({ source, target }) => {
+					new Function('return ' + source)()();
+					if (target) document.getElementById(target).focus();
+					// Set after the form's own timer and longer: it fires after it.
+					await new Promise((resolve) => setTimeout(resolve, 2 * FOCUS_DELAY_MS));
+					return document.activeElement.id;
+				},
+				{ source: open.toString(), target: field }
+			);
+			assert.equal(focused, field || first, `${label}: ${form}, ${field || 'nothing'} clicked`);
+			await page.close();
+		}
+}
+
 checkEditor('confirmation cancel', async (editor) => {
 	await checkDeclines(editor);
 	await checkRedefine(editor);
 	await checkSectionCancel(editor);
+	await checkClickedFieldKeepsFocus(editor);
 });

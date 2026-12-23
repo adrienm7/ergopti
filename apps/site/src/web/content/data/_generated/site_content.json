@@ -3880,8 +3880,8 @@
 			},
 			"platforms": {
 				"windows": {
-					"available": false,
-					"reason": "The Windows driver runs its own AutoHotkey engine, which stays in the app and replays this module's vectors."
+					"available": true,
+					"reason": null
 				},
 				"macos": {
 					"available": true,
@@ -3892,13 +3892,17 @@
 					"reason": null
 				},
 				"web": {
-					"available": false,
-					"reason": "The browser runs @ergopti/hotstrings-web, which replays this module's vectors."
+					"available": true,
+					"reason": null
 				}
 			},
 			"entry": "packages/features/hotstrings/src/common/matcher/init.lua",
 			"test": "npm run test:linux",
 			"where": [
+				{
+					"task": "Change how a driver types an expansion",
+					"path": "src"
+				},
 				{
 					"task": "Change how a typed trigger is matched",
 					"path": "src/common/matcher/init.lua"
@@ -3926,7 +3930,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "A hotstring turns a typed trigger into its output. The macOS and Linux drivers\nshare this Lua engine: the matcher and its collision rules, the cascades, the\ntemplate placeholders, the personal and extension sources, the language packs\nand the priority tiers. The Windows driver keeps its own AutoHotkey engine in\nthe app, and the browser runs `@ergopti/hotstrings-web`; both replay the same\nvectors, so the four engines hold one contract.\n\nThe drivers still `require(\"hotstrings.engine.…\")` and the tests still read\nthe vectors from the app's shared tree: `_shared/hotstrings/engine/` is a\ngenerated mount of `src/common/` and `_generated/engine/`, and\n`_shared/tests/corpus/hotstrings/` a mount of `tests/common/unit/`\n(manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files\nhere, never the mount; `npm run gen` and the pre-commit hook rewrite it. The\nhotstring catalogue is the nested `@ergopti/hotstrings-catalog`\n([catalog/README.md](catalog/README.md)), mounted at `_shared/hotstrings/data/`."
+						"markdown": "A hotstring turns a typed trigger into its output. The macOS and Linux drivers\nshare this Lua engine: the matcher and its collision rules, the cascades, the\ntemplate placeholders, the personal and extension sources, the language packs\nand the priority tiers. `src/<os>/` holds each driver's side: how it loads the\nrules, watches the keys and types the output. The Windows side is an AutoHotkey\nengine of its own, and the browser runs `@ergopti/hotstrings-web`; both replay\nthe same vectors, so the four engines hold one contract. The hotstring menus,\nthe editor and the palette are views and stay in the app.\n\nThe drivers still `require(\"hotstrings.engine.…\")` and the tests still read\nthe vectors from the app's shared tree: `_shared/hotstrings/engine/` is a\ngenerated mount of `src/common/` and `_generated/engine/`, and\n`_shared/tests/corpus/hotstrings/` a mount of `tests/common/unit/`; each\ndriver's `hotstrings/engine/` and `hotstrings/adapters/` are mounts of `src/<os>/`\n(manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files\nhere, never the mount; `npm run gen` and the pre-commit hook rewrite it. The\nhotstring catalogue is the nested `@ergopti/hotstrings-catalog`\n([catalog/README.md](catalog/README.md)), mounted at `_shared/hotstrings/data/`."
 					},
 					{
 						"heading": "Public API",
@@ -8905,7 +8909,7 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:llm-model-single-source\n```\n\nThe single-source gates of the catalogue (`test:llm-stop-sequences-single-source`,\n`test:llm-backend-brands-single-source`, `test:ollama-port-single-source`)\nand each driver's ai tests, which still live in its `tests/` folder, cover\nthe rest. The Node gates need only Node; each driver's tests run on its own\nsystem."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:llm-model-single-source\n```\n\nThe single-source gates of the catalogue (`test:llm-stop-sequences-single-source`,\n`test:llm-backend-brands-single-source`, `test:ollama-port-single-source`)\nand each driver's ai tests, which still live in its `tests/` folder, cover\nthe rest. `tests/common/unit/` holds the cases every driver replays (requests,\nreplies, local servers, temperatures, prompts). The Node gates need only Node; each driver's tests run on its own\nsystem."
 					},
 					{
 						"heading": "How to add…",
@@ -9218,7 +9222,7 @@
 			"group": "services",
 			"parent": null,
 			"dir": "packages/services/metrics",
-			"description": "The metrics engine the drivers share: typing and app-use capture, the keystats store's SQL and queries, privacy, WPM and the dashboard helpers.",
+			"description": "Typing and app-use metrics: the shared engine, the keystats store's SQL and queries, privacy, WPM, the dashboard helpers and each driver's capture and store.",
 			"version": "0.0.0",
 			"published": false,
 			"install": {
@@ -9227,8 +9231,8 @@
 			},
 			"platforms": {
 				"windows": {
-					"available": false,
-					"reason": "The Windows app runs its own AutoHotkey metrics engine; it reads this package's SQL, data and dashboard helpers but none of its Lua."
+					"available": true,
+					"reason": null
 				},
 				"macos": {
 					"available": true,
@@ -9251,6 +9255,10 @@
 					"path": "src/common"
 				},
 				{
+					"task": "Change how the Windows app records metrics",
+					"path": "src/windows/engine"
+				},
+				{
 					"task": "Change the keystats database schema or a named query",
 					"path": "catalog/common/db"
 				},
@@ -9265,23 +9273,23 @@
 			],
 			"readme": {
 				"title": "@ergopti/metrics",
-				"summary": "The metrics engine the drivers share: typing and app-use capture, the\nkeystats store's SQL and queries, privacy, WPM and the dashboard helpers.",
+				"summary": "Typing and app-use metrics: the shared engine, the keystats store's SQL and\nqueries, privacy, WPM, the dashboard helpers and each driver's capture and\nstore.",
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The macOS and Linux apps record what the user types and which apps they use\ninto one local keystats store, and show it in the metrics dashboards and the\ntyping-speed widget. This package holds what the drivers share for that: the\npure Lua engine (capture, aggregation, privacy, the walker, WPM), the SQL\nschema and named queries every driver runs, the token and contract data, and\nthe small scripts the dashboards load. Each driver keeps its own engine for\nwhat touches its system (`<os>/metrics/` in the app); the Windows app has its\nown AutoHotkey engine and reads only this package's SQL, data and scripts.\n\nThe app still reads these files at their old paths in its shared tree:\n`_shared/metrics/engine/`, `_shared/metrics/data/` and five\n`_shared/ui/metrics_*.js` scripts are generated mounts of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files\nhere, never the mount; `npm run gen` and the pre-commit hook rewrite it. The\nLua files keep their first-line header and their module names\n(`metrics.engine.<name>`) because they run from the mount: a require resolves\nthrough the shared tree as before, so the move renamed no module. A\npackage-relative name is needed only once a later step removes the mount."
+						"markdown": "The macOS and Linux apps record what the user types and which apps they use\ninto one local keystats store, and show it in the metrics dashboards and the\ntyping-speed widget. This package holds what the drivers share for that: the\npure Lua engine (capture, aggregation, privacy, the walker, WPM), the SQL\nschema and named queries every driver runs, the token and contract data, and\nthe small scripts the dashboards load. `src/<os>/` holds each driver's side:\nthe capture, the store and what touches its system. The Windows side is an\nAutoHotkey engine of its own, which reads the shared SQL, data and scripts. The\nmetrics menus, the widget and the dashboards are views and stay in the app.\n\nThe app still reads these files at their old paths in its shared tree:\n`_shared/metrics/engine/`, `_shared/metrics/data/`, five\n`_shared/ui/metrics_*.js` scripts and each driver's `metrics/engine/` and\n`metrics/adapters/` are generated mounts of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files\nhere, never the mount; `npm run gen` and the pre-commit hook rewrite it. The\nLua files keep their first-line header and their module names\n(`metrics.engine.<name>`) because they run from the mount: a require resolves\nthrough the shared tree as before, so the move renamed no module. A\npackage-relative name is needed only once a later step removes the mount."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/metrics.lua` (`metrics.engine.metrics`), the\npure typing-speed and n-gram functions. The other modules of `src/common/`\nare required by name the same way (`metrics.engine.capture.*`,\n`metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). None of them makes an\nOS call: a driver hands its file reader, path resolver and time zone in\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`,\n`maintenance`), which `npm run test:metrics-shared-purity` enforces. The\nscripts of `src/web/` define the dashboard helpers' globals\n(`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` ranks hotstrings and families and measures the habit of\nusing them. The typing dashboard draws the habit from the daily totals it\nalready holds. It draws the rankings only from `hotstring_usage`, an optional\nfield of the range payload the host answers (`receive_range_data`):\n\n```json\n[{ \"trigger\": \"ct★\", \"family\": \"French\", \"uses\": 12, \"saved_chars\": 72 }]\n```\n\nThe host cuts the rows to the requested dates and applications, never sends a\nprivate hotstring, and names the family in the interface language. No driver\nsends the field yet: the triggers are user text, so the reader waits for the\nencrypted metrics vault. Without the field the rankings stay hidden.\n\nThe engine still requires these modules of the app's shared tree, an explicit\ndependency until they get a home of their own (the services and core\nbatches):\n\n- `core.fs.engine.native_path` (path text)\n- `core.fs.engine.sqlite.literal` and `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`,\n  `core.text.engine.table_util` and `core.text.engine.unicode_case`\n- `settings.engine.keys` and `settings.engine.value_check`"
+						"markdown": "The public entry is `src/common/metrics.lua` (`metrics.engine.metrics`), the\npure typing-speed and n-gram functions. The other modules of `src/common/`\nare required by name the same way (`metrics.engine.capture.*`,\n`metrics.engine.privacy.*`, `metrics.engine.wpm.*`…). None of them makes an\nOS call: a driver hands its file reader, path resolver and time zone in\n(`wpm_widget_model.load`, `wpm.typing_keys.native_index`, `local_time`,\n`maintenance`), which `npm run test:metrics-shared-purity` enforces. The\nscripts of `src/web/` define the dashboard helpers' globals\n(`metrics_calendar.js`, `metrics_freshness.js`…).\n\n`metrics_hotstrings.js` ranks hotstrings and families and measures the habit of\nusing them. The typing dashboard draws the habit from the daily totals it\nalready holds. The rankings name triggers, which are user text, so the page\nasks for them apart: action `hotstring_usage` with `request_id`, `start_date`,\n`end_date` and `apps`, sent only while the card is on screen. The host answers\n`window.receive_hotstring_usage(usage, request_id)`, with `null` when it could\nnot read its store:\n\n```json\n{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}\n```\n\n`unreadable` counts the uses whose trigger the vault could not open, `locked`\nsays the vault is locked on this computer, `incomplete` that a query failed.\nThe answer never joins the range payload, which macOS and Windows save in clear\nso the next window opens at once. The rules live in\n`src/common/view/hotstring_usage.lua` (open each row, count, page by page) and\n`src/common/privacy/hotstring_family.lua`: `events_hotstring.h_type` stays in\nclear, so it holds a shipped family's name and nothing else, `personal` for a\ngroup the user made and `extensions` for a pack's. Windows runs twins of both\nand replays the same vectors (`corpus/metrics/hotstring_usage_vectors.json`).\n\nThe engine still requires these modules of the app's shared tree, an explicit\ndependency until they get a home of their own (the services and core\nbatches):\n\n- `core.fs.engine.native_path` (path text)\n- `core.fs.engine.sqlite.literal` and `core.fs.engine.sqlite.event_id_policy`\n- `core.text.engine.json`, `core.text.engine.toml_codec`,\n  `core.text.engine.table_util` and `core.text.engine.unicode_case`\n- `settings.engine.keys` and `settings.engine.value_check`"
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/db/`: `schema.sql`, `media_schema.sql`, `purge_schema.sql`,\n  `migrations/` and `queries.sql`, the named keystats queries every driver\n  runs.\n- `catalog/common/ledger_rows.json`: the ledger row rule (when a typing row\n  closes, which keystroke metadata it keeps), generated by\n  `tools/codegen/codegen-ledger-rows.cjs` into\n  `_generated/journal/row_format_data.lua` and the Windows driver's\n  `_generated/ledger_rows.ahk`; `src/common/journal/row_format.lua` applies it.\n- `catalog/common/vault.json`: the constants of the encrypted vault, of the\n  statistics transfer file and of the statistics copy, generated by\n  `tools/codegen/codegen-metrics-vault.cjs` into\n  `_generated/privacy/vault_data.lua` and the Windows driver's\n  `_generated/metrics_vault.ahk`.\n- `catalog/common/keystats_tokens.json` and `keystats_roi_lowercase.json`: the\n  n-gram markers and the trigger lowercasing profile the codegens project.\n- `catalog/common/wpm_widget/constants.toml`: the typing-speed widget's canon\n  (its README explains each section).\n- `schema/metrics_manifest_contract.json` and `schema/studio_ngrams.json`: the\n  dashboard manifest contract and the layout editor's « My typing » payload.\n- `_generated/`: `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`,\n  `privacy/roi_policy_core.lua`, `view/studio_ngrams_contract.lua` and the app\n  category aliases (JSON, and `web/` for the dashboards' script), written by\n  `npm run gen`."
+						"markdown": "- `catalog/common/db/`: `schema.sql`, `media_schema.sql`, `purge_schema.sql`,\n  `migrations/` and `queries.sql`, the named keystats queries every driver\n  runs.\n- `catalog/common/ledger_rows.json`: the ledger row rule (when a typing row\n  closes, which keystroke metadata it keeps), generated by\n  `tools/codegen/codegen-ledger-rows.cjs` into\n  `_generated/journal/row_format_data.lua` and the Windows driver's\n  `_generated/ledger_rows.ahk`; `src/common/journal/row_format.lua` applies it.\n- `catalog/common/vault.json`: the constants of the encrypted vault, of the\n  statistics transfer file and of the statistics copy, generated by\n  `tools/codegen/codegen-metrics-vault.cjs` into\n  `_generated/privacy/vault_data.lua` and the Windows driver's\n  `_generated/metrics_vault.ahk`.\n- `catalog/common/hotstring_families.json`: the hotstring families and the text\n  naming each, generated with the shipped catalogue's language packs by\n  `tools/codegen/codegen-hotstring-families.cjs` into\n  `_generated/privacy/hotstring_family_data.lua`,\n  `_generated/web/metrics_hotstring_families.js` and the Windows driver's\n  `_generated/hotstring_families.ahk`. A shipped category without a family stops\n  the build.\n- `catalog/common/keystats_tokens.json` and `keystats_roi_lowercase.json`: the\n  n-gram markers and the trigger lowercasing profile the codegens project.\n- `catalog/common/wpm_widget/constants.toml`: the typing-speed widget's canon\n  (its README explains each section).\n- `schema/metrics_manifest_contract.json` and `schema/studio_ngrams.json`: the\n  dashboard manifest contract and the layout editor's « My typing » payload.\n- `_generated/`: `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`,\n  `privacy/roi_policy_core.lua`, `view/studio_ngrams_contract.lua` and the app\n  category aliases (JSON, and `web/` for the dashboards' script), written by\n  `npm run gen`."
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:metrics-shared-purity\n```\n\nThe engine's behaviour is tested by the drivers that run it: the macOS and\nLinux Lua suites (`lua tests/run.lua` in each driver folder), and the shared\ncontracts and corpora still under the app's `_shared/tests/` (`lua/metrics/`,\n`corpus/keystats/`, `corpus/metrics/`), which the three drivers replay. They\nneed Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:metrics-shared-purity\n```\n\nThe engine's behaviour is tested by the drivers that run it: the macOS and\nLinux Lua suites (`lua tests/run.lua` in each driver folder), and the shared\ncases of `tests/common/unit/` with those still under the app's\n`_shared/tests/` (`lua/metrics/`, `corpus/keystats/`), which the three drivers\nreplay. They\nneed Lua 5.4 or LuaJIT, and the SQLite command-line tool for the store tests."
 					},
 					{
 						"heading": "How to add…",
@@ -9300,7 +9308,7 @@
 					{
 						"section": "Public API",
 						"language": "json",
-						"code": "[{ \"trigger\": \"ct★\", \"family\": \"French\", \"uses\": 12, \"saved_chars\": 72 }]"
+						"code": "{\n\t\"rows\": [{ \"trigger\": \"ct★\", \"family\": \"magickey\", \"uses\": 12, \"saved_chars\": 72 }],\n\t\"unreadable\": 0,\n\t\"locked\": false,\n\t\"incomplete\": false\n}"
 					},
 					{
 						"section": "Tests",
@@ -9565,7 +9573,7 @@
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:version-compare-contract\n```\n\n`test:update-channels-contract`, `test:update-schedule-contract`,\n`test:release-install-contract` and `test:update-asset-signature` cover the\nrest of the shared contract; each driver's updater tests still live in its\n`tests/` folder and run on its own system."
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm run test:version-compare-contract\n```\n\n`test:update-channels-contract`, `test:update-schedule-contract`,\n`test:release-install-contract` and `test:update-asset-signature` cover the\nrest of the shared contract. `tests/common/unit/` holds the feeds, release\nbodies and check sessions every driver replays; each driver's updater tests still live in its\n`tests/` folder and run on its own system."
 					},
 					{
 						"heading": "How to add…",
@@ -42931,10 +42939,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 922,
-			"windows_ahk_files": 2090,
-			"macos_lua_files": 2463,
-			"linux_lua_files": 1112,
+			"js_checks": 931,
+			"windows_ahk_files": 2091,
+			"macos_lua_files": 2466,
+			"linux_lua_files": 1118,
 			"shared_lua_files": 2
 		}
 	},

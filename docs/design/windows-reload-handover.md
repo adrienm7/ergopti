@@ -2,7 +2,7 @@
 
 # A Windows reload whose switch is short
 
-Status: proposal, for the maintainer to decide. Nothing here is built.
+Status: proposal, for the maintainer to decide. Only the measure (step 1) is built.
 
 ## What a reload costs today
 
@@ -62,7 +62,9 @@ the work and of the risk. It would also shorten a cold start by nothing.
 ## Order, if it is accepted
 
 1. Time today's gap on a real PC, from the old driver's last served key to the
-   successor's first. Stop here if it is already short enough.
+   successor's first. Stop here if it is already short enough. Built: each reload
+   logs « Keys served again … », and `tools/dev/field-log-analyse.py` reports the
+   gap from the previous driver's exit request as `reload.keys_unserved`.
 2. Split the boot into read and act, with a test that runs the first half on a
    read-only folder and finds no new file, window, hook or process.
 3. Add the byte proof of step 4, and prove with a file changed at each point that

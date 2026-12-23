@@ -1,0 +1,29 @@
+{
+	"$comment": "Largest size of each package a user downloads, read by check-package-sizes.cjs in the packaging jobs; each {field} is the application's in manifest/products.json, each folder a template of manifest/paths.json. measured_bytes is the last size recorded on purpose; the budget is that size plus margin_percent, room for the normal growth of a few releases. When a check fails: find what grew first, and record a new size only for a gain users asked for, with its reason in the commit. The first sizes were rebuilt from the v1.2.1-dev.7 packages with the changes of the size campaign applied; the CI table gives the exact ones to record.",
+	"margin_percent": 4,
+	"platforms": {
+		"windows": {
+			"folder": "{ergoptia.windows}",
+			"packages": {
+				"{file_stem}.exe": 25650000
+			}
+		},
+		"macos": {
+			"folder": "build/macos",
+			"packages": {
+				"{asset_stem}.app.tar.xz": 21460000,
+				"{asset_stem}.app.zip": 35500000
+			}
+		},
+		"linux": {
+			"folder": "build/linux",
+			"packages": {
+				"{asset_stem}-linux-amd64.deb": 20430000,
+				"{asset_stem}-linux-x86_64.rpm": 20800000,
+				"{asset_stem}-linux-x86_64.flatpak": 18680000,
+				"{asset_stem}-x86_64.AppImage": 25220000,
+				"{tarball_stem}-linux.tar.gz": 26280000
+			}
+		}
+	}
+}

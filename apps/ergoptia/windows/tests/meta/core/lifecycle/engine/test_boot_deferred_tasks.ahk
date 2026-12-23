@@ -107,6 +107,16 @@ _MetaCheckBootDeferredTasks() {
 	InitBody := _DriverFuncBody("KL_Init")
 	Assert(InStr(InitBody, '"arm", !DeferIngest') > 0,
 		"KL_Init must publish the ingest timers unarmed when the boot defers them")
+	; Metrics serve no keystroke: they start once the last keyboard owner is installed,
+	; so a long history never delays the first key (boot-keys-before-metrics).
+	WatcherPos := InStr(Body, "`nHotstringPrefixWatcherInit()")
+	ServedPos := InStr(Body, "`nReloadTimingKeysServed(")
+	Assert(WatcherPos > 0 && ServedPos > WatcherPos, "the keys count as served once the prefix watcher runs")
+	for _, Probe in ["`t`tMF_StartFocusRefresh()", "KL_Init(KL_MetricsDirFor(_ConfigDir), true)", "KL_CaptureStart("] {
+		Pos := InStr(Body, Probe)
+		Assert(Pos > ServedPos && Pos < ReadyPos,
+			"'" . Trim(Probe, "`t") . "' must start between the first served key and ready")
+	}
 	Assert(InStr(Body, "SetTimer(LLM_Menu_RequestBuild") == 0,
 		"the entrypoint must not arm LLM independently of the deferred root publication owner")
 }

@@ -49,7 +49,8 @@ npm run test:version-compare-contract
 
 `test:update-channels-contract`, `test:update-schedule-contract`,
 `test:release-install-contract` and `test:update-asset-signature` cover the
-rest of the shared contract; each driver's updater tests still live in its
+rest of the shared contract. `tests/common/unit/` holds the feeds, release
+bodies and check sessions every driver replays; each driver's updater tests still live in its
 `tests/` folder and run on its own system.
 
 ## How to add…

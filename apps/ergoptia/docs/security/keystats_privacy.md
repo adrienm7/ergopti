@@ -103,11 +103,13 @@ The key is derived from this machine's stable identifier — the hardware UUID o
 
 ### 3.1 The metrics vault (version 2)
 
-Once a vault exists, every new value is sealed under a random key instead of the machine identifier. The code is `packages/services/metrics/src/common/privacy/vault_codec.lua` and `vault_keyring.lua`, mirrored by `windows/metrics/engine/privacy/vault.ahk`.
+Once a vault exists, every new value is sealed under a random key instead of the machine identifier. The code is `packages/services/metrics/src/common/privacy/vault_codec.lua` and `vault_keyring.lua`, mirrored by `packages/services/metrics/src/windows/engine/privacy/vault.ahk`.
 
 **Keys.** One random 256-bit folder key seals the ledger. `vault.key`, at the root of the metrics folder, holds it wrapped once under a key derived from the recovery code and once per device under that device's own random key. A device key never enters the folder: DPAPI keeps it on Windows, the login Keychain on macOS, the Secret Service on Linux.
 
 **What it seals.** Every text the ledger holds: the typed rows, the hotstrings used and offered, the words that could become hotstrings, and the predictions with their context. The version 1 option seals the typed rows only, and collects neither words nor hotstring use while it is on; under a vault they are sealed in the day's journal and in the database, so they are collected again. The list is `SEALED_TABLES` in `packages/services/metrics/src/common/privacy/text_migration_core.lua`, and `KL_MIG_TABLES` on Windows. A reader opens a value with the driver's cipher, `cipher.decrypt` or `KL_Enc_Decrypt`, which gives a clear value back as it is: there is one way to read these rows, sealed or not. On Windows the dashboard is built by a process of its own, which opens the vault to read and never writes it.
+
+**The hotstring ranking.** The typing dashboard names the hotstrings used most, so the triggers must be opened to be counted. They are opened row by row, counted in memory and handed to the open window alone: never to the dashboard's saved payload, to a log or to a temporary file in clear. On Windows the detached worker that counts seals the distinct triggers again before it writes its private file, and the driver opens those few. A row the vault cannot open is counted as unreadable and the window says so.
 
 **What it protects.**
 
@@ -118,7 +120,7 @@ Once a vault exists, every new value is sealed under a random key instead of the
 **What it does not protect.**
 
 - Anything that runs as the user while the driver runs. Such a process can ask the same secure store, or read the driver's memory.
-- Statistics that stay in clear on purpose: n-grams, counters, WPM, scancodes, application names, window titles, times.
+- Statistics that stay in clear on purpose: n-grams, counters, WPM, scancodes, application names, the family of each hotstring used (never a name the user gave a group), window titles, times.
 - The place of a value. The HMAC does not cover the row id, so someone who can write to the folder can delete rows, bring back an older file, or swap two sealed values. They cannot read or forge one.
 - A leaked recovery code combined with the `vault.key` of that time. Showing a new code retires the previous one in the current file; the folder key itself stays the same.
 
@@ -134,7 +136,7 @@ Once a vault exists, every new value is sealed under a random key instead of the
 
 ### 3.2 The transfer file and the copies
 
-Both need an open vault, and both are refused while a stored row still waits to be sealed. The code is `packages/services/metrics/src/common/transfer/`, mirrored by `windows/metrics/engine/transfer/`.
+Both need an open vault, and both are refused while a stored row still waits to be sealed. The code is `packages/services/metrics/src/common/transfer/`, mirrored by `packages/services/metrics/src/windows/engine/transfer/`.
 
 **« Transférer mes statistiques vers un nouvel ordinateur… »** writes one file. Its header is the vault file without its device lines, so the recovery code of that moment opens it, and a code shown later does not. The ledgers and the names of the computers are archived, compressed, then encrypted under a random 256-bit password used once. The password, the size and the SHA-256 of the encrypted archive are sealed in the header, whose HMAC therefore covers the whole file: a changed or cut file is refused before anything is decrypted or written. The import never replaces the statistics of a computer that is already there.
 

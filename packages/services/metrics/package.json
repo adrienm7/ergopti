@@ -2,7 +2,7 @@
 	"name": "@ergopti/metrics",
 	"version": "0.0.0",
 	"private": true,
-	"description": "The metrics engine the drivers share: typing and app-use capture, the keystats store's SQL and queries, privacy, WPM and the dashboard helpers.",
+	"description": "Typing and app-use metrics: the shared engine, the keystats store's SQL and queries, privacy, WPM, the dashboard helpers and each driver's capture and store.",
 	"license": "MIT",
 	"type": "module",
 	"main": "src/common/metrics.lua"

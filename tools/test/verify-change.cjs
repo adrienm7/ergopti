@@ -55,6 +55,7 @@ const WineGate = require('./lib/wine-gate.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
 const commitScopes = require('../lib/commit-scopes.cjs');
+const MountEdits = require('../lint/check-mount-edits.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -1807,6 +1808,13 @@ function main() {
 			console.error('verify-change: commit subjects outside the closed scope list:');
 			for (const r of refusals) console.error(`   - ${r}`);
 			console.error('Reword them (npm run lint:commit-scopes -- --list shows the scopes).');
+			return 1;
+		}
+		// A cherry-pick runs no commit hook, and the next generation hides the loss.
+		const lost = MountEdits.rangeMismatches(REPO_ROOT, range);
+		if (lost.length > 0) {
+			const base = `${lost.at(-1).commit.slice(0, 10)}^`;
+			for (const line of MountEdits.refusal(lost, base)) console.error(line);
 			return 1;
 		}
 	}

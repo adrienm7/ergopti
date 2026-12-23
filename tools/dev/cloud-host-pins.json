@@ -28,5 +28,11 @@
 		"asset": "curl-8.24.0_4-win64-mingw.zip",
 		"url": "https://curl.se/windows/dl-8.24.0_4/curl-8.24.0_4-win64-mingw.zip",
 		"sha256": "0dde57adcdb805c3eb0a1200d944527c19c16bddc84c5465ce3efdad7b4e4064"
+	},
+	"windows_node": {
+		"version": "22.22.2",
+		"asset": "node-22.22.2-win-x64.exe",
+		"url": "https://nodejs.org/dist/v22.22.2/win-x64/node.exe",
+		"sha256": "ae1a50511be58e987483fdbc12125407443926d2d394669ade2352776e920dd3"
 	}
 }

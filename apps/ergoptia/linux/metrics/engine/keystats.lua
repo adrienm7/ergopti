@@ -116,6 +116,7 @@ if ok_sr then SqliteReader = sr_mod end
 -- At-rest encryption of the typed-text columns. Hard require: the setting must
 -- never silently degrade into "stored in clear".
 local TextCipher = require("metrics.engine.privacy.text_cipher")
+local HotstringFamily = require("metrics.engine.privacy.hotstring_family")
 -- Bulk conversion of rows written BEFORE the setting changed. Without it the
 -- toggle only ever protects the future, which is not what a user with a year of
 -- logs is asking for when they tick it.
@@ -1291,7 +1292,7 @@ end
 --- @param trigger string Typed hotstring trigger.
 --- @param replacement string Generated replacement text.
 --- @param timestamp_ms number Event timestamp.
---- @param h_type string|nil Expansion kind, as the dashboard groups them.
+--- @param h_type string|nil The mapping's group, stored as its family.
 --- @param deletes number|nil Characters erased before the replacement was typed.
 --- @param is_private boolean|nil True when the payload is PII.
 ---   Two sinks are affected, and only one of them is skipped. The per-character
@@ -1482,7 +1483,7 @@ function M.record_hotstring(app_id, trigger, replacement, timestamp_ms, h_type, 
 		kind = "fired",
 		trigger = trigger or "",
 		replacement = replacement,
-		h_type = h_type or "static",
+		h_type = HotstringFamily.of(h_type),
 		net_saved_chars = char_count(replacement) - char_count(trigger),
 	}
 end
@@ -2187,6 +2188,18 @@ function M.get_range_payload(start_date, end_date, apps)
 	payload.today = payload.today or {}
 	add_live_ngram_delta(payload, apps, start_date, end_date, clock)
 	return payload
+end
+
+--- Opens a page-by-page count of the hotstrings a range of the store recorded.
+--- Like the other two systems it leaves out what is not flushed yet: a flush
+--- between two pages would otherwise count those hotstrings twice.
+--- @param start_date string|nil Inclusive range start.
+--- @param end_date string|nil Inclusive range end.
+--- @param apps table|nil Selected application IDs.
+--- @return table|nil read { step, usage }; nil, reason without a readable store.
+function M.open_hotstring_usage(start_date, end_date, apps)
+	if not SqliteReader or not sqlite_available() then return nil, "SQLite projection unavailable" end
+	return SqliteReader.open_hotstring_usage(_sqlite_path, start_date, end_date, apps, TextCipher)
 end
 
 --- Today's n-grams of every app, for the typing dashboard's live refresh.
@@ -3562,11 +3575,9 @@ function M.flush_periodic()
 	return M.flush({ periodic = true })
 end
 
---- Quiesces producers and waits for exact native retirement, independently of
---- business success. Failed persistence remains retained and is reported; it
---- must never be mistaken for a resource still owned after its cleanup ACK.
---- @return boolean True only when no native flush work remains acquired.
-function M.stop()
+--- Quiesces the producers, then drives the last flush to its settlement.
+--- @return boolean True once no flush is left to wait for.
+local function settle_final_flush()
 	if not _flush_stopping then
 		Roi.sync(true)
 		local clock = observe_calendar()
@@ -3598,7 +3609,7 @@ function M.stop()
 	_stop_final_dispatched = true
 	if sqlite_available() then
 		if dispatch_flush() then return true end
-		if _flush_state then return M.stop() end
+		if _flush_state then return settle_final_flush() end
 		if SqliteWriter.flush_transport_available() then
 			Logger.error(LOG, "Final SQLite persistence was refused before acquisition; source remains retained.")
 		end
@@ -3611,6 +3622,15 @@ function M.stop()
 		Logger.error(LOG, "Final SQLite history remains uncommitted; summary publication cannot acknowledge its source.")
 	end
 	return true
+end
+
+--- Quiesces producers and waits for exact native retirement, independently of
+--- business success. Failed persistence remains retained and is reported; it
+--- must never be mistaken for a resource still owned after its cleanup ACK.
+--- @return boolean True only when no native flush work remains acquired.
+function M.stop()
+	if not settle_final_flush() then return false end
+	return SqliteWriter == nil or SqliteWriter.release_flush_transport() == true
 end
 
 

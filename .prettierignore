@@ -95,6 +95,22 @@ apps/ergoptia/macos/ai/engine/managed-python-downloads.json
 **/_shared/hotstrings/engine/
 **/_shared/hotstrings/data/
 **/_shared/tests/corpus/hotstrings/
+**/_shared/tests/corpus/llm/
+**/_shared/tests/corpus/updater/
+**/_shared/tests/corpus/metrics/
+**/windows/metrics/engine/
+**/windows/metrics/adapters/
+**/macos/metrics/engine/
+**/macos/metrics/adapters/
+**/linux/metrics/engine/
+**/linux/metrics/adapters/
+**/windows/hotstrings/engine/
+**/windows/hotstrings/adapters/
+**/macos/hotstrings/engine/
+**/macos/hotstrings/adapters/
+**/linux/hotstrings/engine/
+**/linux/hotstrings/adapters/
+**/windows/hotstrings/hotstrings.ahk
 # Owned by codegen-where.cjs and codegen-glossary.cjs.
 docs/WHERE.md
 docs/glossary.md

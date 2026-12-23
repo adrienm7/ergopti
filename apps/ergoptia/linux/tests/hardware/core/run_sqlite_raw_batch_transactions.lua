@@ -133,7 +133,7 @@ local function hex(value)
 end
 
 for _, fixture in ipairs(fixtures) do
-	Writer.close_db()
+	require("tests.support.core.sqlite_flush_native").close(Writer)
 	assert(Writer.open_db(root .. "/" .. fixture.table_name .. ".sqlite"))
 	assert(Writer.exec_sql("CREATE TABLE owned_side_effect (payload TEXT);"))
 	for _, timing in ipairs({ "AFTER", "BEFORE" }) do
@@ -166,7 +166,7 @@ check("empty public raw batches preserve existing admission and reservation stat
 	assert(Writer.get_meta("linux_next_event_id") == cursor)
 end)
 
-Writer.close_db()
+require("tests.support.core.sqlite_flush_native").close(Writer)
 local function remove_owned(path)
 	local stat = assert(uv.fs_lstat(path))
 	if stat.type == "directory" then
