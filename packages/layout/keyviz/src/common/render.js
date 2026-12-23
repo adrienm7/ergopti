@@ -383,19 +383,14 @@ function renderKey(key, drawing, origin, focusId) {
 	// The button holds the cap alone: its legends sit beside it, hidden from
 	// assistive technology, so its name (every layer said in words) is not
 	// compared with the bare glyphs it shows (WCAG 2.5.3).
-	// A board that only shows (keyRole 'img') has no toggle to press.
+	// A board that only shows (keyRole 'img') has no toggle to press, nor has a key drawn as a figure.
+	const keyRole = key.figure ? 'img' : drawing.keyRole;
 	const pressed =
-		drawing.keyRole !== 'button'
-			? null
-			: key.deadState
-				? key.active
-				: key.toggle
-					? key.active
-					: null;
+		keyRole !== 'button' ? null : key.deadState ? key.active : key.toggle ? key.active : null;
 	const button = [
 		'class="keyviz-button"',
-		`role="${drawing.keyRole}"`,
-		`tabindex="${key.id === focusId ? 0 : -1}"`,
+		`role="${keyRole}"`,
+		key.figure ? '' : `tabindex="${key.id === focusId ? 0 : -1}"`,
 		`aria-label="${escapeXml(key.name)}"`,
 		key.description ? `aria-description="${escapeXml(key.description)}"` : '',
 		pressed === null || pressed === undefined ? '' : `aria-pressed="${pressed ? 'true' : 'false'}"`

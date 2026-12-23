@@ -352,7 +352,8 @@ export function mountKeyviz(container, config) {
 	function render(keepFocus) {
 		view = buildViewModel(state.model, state.geometry, drawOptions());
 		if (!view.keys.some((key) => key.id === focusId))
-			focusId = view.keys.find((key) => !key.classes.includes('keyviz-blank'))?.id ?? null;
+			focusId =
+				view.keys.find((key) => !key.figure && !key.classes.includes('keyviz-blank'))?.id ?? null;
 		const look = currentLook();
 		root.dataset.look = look;
 		// A page may let the reader move keys only while it edits (update({onMove})).
@@ -465,7 +466,7 @@ export function mountKeyviz(container, config) {
 
 	function activate(keyId) {
 		const key = view.keys.find((candidate) => candidate.id === keyId);
-		if (!key) return;
+		if (!key || key.figure) return;
 		focusId = keyId;
 		let action = null;
 		// A board whose keys the page selects (layerKeys: false) leaves its layers alone.
@@ -576,9 +577,11 @@ export function mountKeyviz(container, config) {
 			Object.prototype.hasOwnProperty.call(ROW_EDGES, event.key)
 		) {
 			const from = view.keys.find((key) => key.id === keyId);
+			// A key drawn as a figure takes no focus.
+			const reachable = view.keys.filter((key) => !key.figure);
 			const next = Object.prototype.hasOwnProperty.call(ARROWS, event.key)
-				? nearestKey(view.keys, from, ARROWS[event.key])
-				: rowEdge(view.keys, from, ROW_EDGES[event.key]);
+				? nearestKey(reachable, from, ARROWS[event.key])
+				: rowEdge(reachable, from, ROW_EDGES[event.key]);
 			if (next) {
 				move(next.id);
 				showMagnifier(next.id);
