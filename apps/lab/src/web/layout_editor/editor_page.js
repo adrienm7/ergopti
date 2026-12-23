@@ -1089,7 +1089,11 @@ var LayoutEditorPage = (function () {
 					() => {
 						storedText = text;
 						storedShape = shape;
-						// Saved, unless a change came while the save ran.
+						// Saved, unless the tabs are no longer those just written. A
+						// change can wait for its delay, or go back to what was stored
+						// before this save (another tab, then the first one again) and
+						// so ask for no save of its own.
+						saveAgain = saveAgain || !sameShape(workspaceShape(), shape);
 						state.workspace.status = saveAgain ? 'saving' : 'saved';
 					},
 					(error) => {

@@ -36,6 +36,7 @@ const studioUx = require('./layout-editor-studio-ux.cjs');
 const studioViews = require('./studio-views.cjs');
 // Every number the Studio shows, through its one formatter (studio-numbers).
 const studioNumbers = require('./studio-numbers.cjs');
+const studioTabRestore = require('./studio-tab-restore.cjs');
 // The ranking's compact headers and their popovers (studio-header-popovers).
 const studioHeaders = require('./studio-headers.cjs');
 const studioManage = require('./layout-studio-manage.cjs');
@@ -4617,6 +4618,7 @@ const SCENARIOS = [
 	studioControls.exerciseOptimizerPlusTyping,
 	studioControls.exerciseOptimizerButtons,
 	exerciseWorkspace,
+	studioTabRestore.exerciseTabRestore,
 	exerciseAppWorkspace,
 	exerciseHeatmap,
 	layoutLevels.exerciseComparerLevels,
