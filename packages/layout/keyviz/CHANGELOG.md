@@ -31,7 +31,7 @@
   for Shift and the lower one for the base. It is the whole face when both are dead, or in a view of one layer.
   The classes are `keyviz-dead-hatched` and `keyviz-dead-whole|upper|lower`. The classic look keeps the live
   half in its face.
-- The caption of an open dead key shows under the board: above it, it pushed the board down, so the pointer was
+- The caption of an open dead key shows under the board. Above it, it pushed the board down: the pointer was then
   on another key, whose magnifier covered the dead key to close.
 - Fixed the magnifier covering its key, which then could not be clicked: it is measured at its full width, and
   placed again when the characters' names arrive.

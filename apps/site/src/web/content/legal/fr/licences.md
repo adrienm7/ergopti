@@ -5,7 +5,7 @@ description: La licence du projet, et les travaux d’autres auteurs qui font fo
 
 ## Notre travail
 
-La disposition, les applications, les paquets et ce site sont sous [licence MIT](site:repository/blob/main/LICENSE) : vous pouvez les utiliser, les modifier et les partager, à condition de garder la mention de droit d’auteur.
+La disposition, les applications, les paquets et ce site sont sous [licence MIT](site:repository/blob/main/LICENSE). Vous pouvez les utiliser, les modifier et les partager, à condition de garder la mention de droit d’auteur.
 
 ## Polices
 

@@ -19,15 +19,15 @@ const MS_PER_SECOND = 1000;
 // The key names of a preview; the visitor's system changes nothing else of it.
 const SYSTEM = 'windows';
 
-const form = document.querySelector('.template');
-const field = form.querySelector('textarea');
-const output = form.querySelector('output');
-const { owner, failed } = form.dataset;
-const refusals = JSON.parse(form.dataset.refusals);
+const tryOut = document.querySelector('.template');
+const field = tryOut.querySelector('textarea');
+const output = tryOut.querySelector('output');
+const { owner, failed } = tryOut.dataset;
+const refusals = JSON.parse(tryOut.dataset.refusals);
 /** The days and the months in the page's language, as the app names them in the user's. */
-const names = JSON.parse(form.dataset.names);
+const names = JSON.parse(tryOut.dataset.names);
 /** The engine's scripts, in the order the app's editor loads them. */
-const files = JSON.parse(form.dataset.scripts);
+const files = JSON.parse(tryOut.dataset.scripts);
 
 /** One of the app's scripts, run in the page. */
 function load(file) {

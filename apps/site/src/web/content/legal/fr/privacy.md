@@ -22,7 +22,7 @@ En bref : ni compte, ni cookie, ni publicité, et rien n’est vendu ni partagé
 
 Le site enregistre deux choix, seulement si vous les faites : le thème et les réglages de lecture. Quelques outils retiennent aussi leurs réglages, comme une disposition en cours de modification. Tout reste dans votre navigateur, et vous pouvez l’effacer avec les données de site du navigateur.
 
-C’est pourquoi il n’y a pas de bandeau de consentement : il n’y a pas de cookie, et ce qui est enregistré ne fait que retenir un choix que vous avez fait.
+C’est pourquoi il n’y a pas de bandeau de consentement. Il n’y a pas de cookie, et ce qui est enregistré ne fait que retenir un choix que vous avez fait.
 
 ## Pourquoi, et combien de temps
 
