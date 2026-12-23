@@ -3291,9 +3291,7 @@ var LayoutEditorPage = (function () {
 			const edits = (code) => positions.has(code) && !fixed.has(code);
 			// The key the Tab key enters the board on: the last one focused, else
 			// the selected one, else the first.
-			const entry = [state.boardFocus, state.selected].find((code) =>
-				keys.some((key) => key.code === code && !small.has(code))
-			);
+			const entry = [state.boardFocus, state.selected].find((c) => edits(c) && !small.has(c));
 			boardDrawn = {
 				KEYS,
 				magnified,
