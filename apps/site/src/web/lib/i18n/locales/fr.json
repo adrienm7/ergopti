@@ -160,7 +160,6 @@
 		"hero": {
 			"title": "Reposez vos doigts.",
 			"lead": "Une disposition de clavier gratuite pour le français, l’anglais et le code, et une application qui accélère toutes les dispositions.",
-			"download": "Télécharger {@app}",
 			"layout": "Voir la disposition",
 			"board": "Les lettres d’{@layout} sur un clavier ISO",
 			"caption": "{@layout} {version}. Les lettres les plus fréquentes sont sous vos doigts au repos."
@@ -249,7 +248,6 @@
 		"hero": {
 			"tag": "Tapez moins. Écrivez plus.",
 			"lead": "Une application gratuite qui développe vos abréviations, corrige vos fautes de frappe et donne un second rôle à vos touches. Dans tous les programmes, avec votre disposition actuelle.",
-			"download": "Télécharger",
 			"more": "Voir ce qu’elle fait"
 		},
 		"expansion": {
@@ -318,17 +316,19 @@
 			"windows": {
 				"detail": "Un seul programme, sans installateur.",
 				"action": "Télécharger pour Windows",
-				"note": "Pas encore signé : Windows peut vous demander de confirmer le premier démarrage."
+				"note": "Pas encore signé : Windows peut vous demander de confirmer le premier démarrage.",
+				"steps": "Étape par étape"
 			},
 			"macos": {
 				"detail": "L’application, dans un fichier zip.",
 				"action": "Télécharger pour macOS",
-				"note": "Décompressez-le, puis placez l’application dans le dossier Applications. Si une liste de fichiers s’ouvre, prenez celui qui se termine par .app.zip."
+				"note": "Décompressez-le, puis placez l’application dans le dossier Applications. Si une liste de fichiers s’ouvre, prenez celui qui se termine par .app.zip.",
+				"steps": "Étape par étape"
 			},
 			"linux": {
-				"detail": "Une AppImage, pour X11 et Wayland.",
-				"action": "Télécharger pour Linux",
-				"note": "Aussi en .deb, .rpm et Flatpak dans la dernière version."
+				"detail": "Un .deb, un .rpm, une AppImage… : le bon pour votre distribution.",
+				"action": "Choisir votre distribution",
+				"note": "Pour les processeurs Intel et AMD, sur X11 et Wayland."
 			},
 			"gaps": {
 				"one": "{count} différence avec les autres systèmes",
@@ -661,9 +661,149 @@
 			]
 		},
 		"file": "Télécharger pour {system}",
+		"main": {
+			"any": "Télécharger {@app}",
+			"windows": "Télécharger pour Windows",
+			"macos": "Télécharger pour macOS",
+			"linux": "Télécharger pour Linux",
+			"arm": "Voir {@app} pour Linux",
+			"phone": "Voir {@app} pour ordinateur",
+			"send": "M’envoyer le lien par e-mail"
+		},
+		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, pas sur les téléphones ni les tablettes.",
+		"systems": {
+			"others": "Les autres systèmes",
+			"layout": "Seulement la disposition {@layout}",
+			"after": {
+				"kicker": "Ensuite",
+				"title": "Démarrer, mettre à jour, retirer."
+			},
+			"windows": {
+				"title": "Télécharger {@app} pour Windows",
+				"description": "Téléchargez {@app} pour Windows, lancez-le en trois étapes, et voyez que faire si Windows le bloque ou si la disposition n’apparaît pas.",
+				"heading": "{@app} pour Windows.",
+				"lead": "Un seul programme, sans installateur ni droit d’administrateur.",
+				"steps": [
+					"Téléchargez le fichier et placez-le dans un dossier que vous garderez, comme Documents.",
+					"Ouvrez-le. Si Windows dit qu’il a protégé votre ordinateur, choisissez « Informations complémentaires », puis « Exécuter quand même » : le programme n’est pas encore signé.",
+					"Suivez la fenêtre de configuration. {@app} peut installer la disposition {@layout} pour vous."
+				],
+				"after": {
+					"first": {
+						"title": "Le premier démarrage",
+						"text": "Une fenêtre vous demande ce que vous voulez. Vous pouvez la rouvrir depuis le menu près de l’horloge."
+					},
+					"update": {
+						"title": "Les mises à jour",
+						"text": "{@app} vous prévient quand une version sort, et l’installe si vous acceptez."
+					},
+					"remove": {
+						"title": "Le retirer",
+						"text": "Désinstallez-le depuis son menu. Vous choisissez alors de garder vos données ou de tout effacer."
+					}
+				}
+			},
+			"macos": {
+				"title": "Télécharger {@app} pour macOS",
+				"description": "Téléchargez {@app} pour Mac, avec un processeur Apple ou Intel, installez-le en trois étapes, et voyez quelles autorisations macOS demande.",
+				"heading": "{@app} pour macOS.",
+				"lead": "Un seul fichier pour tous les Mac, avec un processeur Apple ou Intel.",
+				"steps": [
+					"Téléchargez le fichier et décompressez-le. Si une liste de fichiers s’ouvre, prenez celui qui se termine par .app.zip.",
+					"Placez l’application dans le dossier Applications. Apple ne l’a pas encore vérifiée : la commande donnée sous « macOS refuse d’ouvrir l’application » lui permet de démarrer.",
+					"Ouvrez-la, puis autorisez-la dans Accessibilité et dans Surveillance de l’entrée quand macOS le demande."
+				],
+				"after": {
+					"first": {
+						"title": "Le premier démarrage",
+						"text": "Une fenêtre vous demande ce que vous voulez. Vous pouvez la rouvrir depuis la barre des menus."
+					},
+					"update": {
+						"title": "Les mises à jour",
+						"text": "{@app} vous prévient quand une version sort, et l’installe si vous acceptez."
+					},
+					"remove": {
+						"title": "Le retirer",
+						"text": "Désinstallez-le depuis son menu. Vous choisissez alors de garder vos données ou de tout effacer."
+					}
+				}
+			},
+			"linux": {
+				"title": "Télécharger {@app} pour Linux : Ubuntu, Debian, Fedora, Arch…",
+				"description": "Choisissez votre distribution Linux et obtenez le bon fichier pour {@app} : .deb, .rpm, paquet Arch, archive ou AppImage, avec la commande d’installation.",
+				"heading": "{@app} pour Linux.",
+				"lead": "Indiquez votre distribution : voici son fichier, la commande et la façon de le mettre à jour.",
+				"after": {
+					"first": {
+						"title": "Le premier démarrage",
+						"text": "Ouvrez {@app} depuis vos applications. Une fenêtre vous demande ce que vous voulez. Fermez votre session et rouvrez-la si elle vous le demande."
+					},
+					"update": {
+						"title": "Les mises à jour",
+						"text": "Elles dépendent de votre distribution : la réponse est avec son fichier, plus haut. Vos réglages sont toujours gardés."
+					},
+					"remove": {
+						"title": "Le retirer",
+						"text": "Désinstallez-le depuis son menu, ou avec votre gestionnaire de logiciels. Vos réglages restent, sauf si vous les effacez."
+					}
+				}
+			}
+		},
+		"linux": {
+			"question": "Quelle est votre distribution ?",
+			"every": "Toutes les afficher",
+			"other": "Une autre, ou je ne sais pas",
+			"other_name": "Toute autre distribution",
+			"shown": "Affiché : l’installation pour %.",
+			"unsure": "Comment le savoir ?",
+			"find": "Ouvrez un terminal et tapez cette commande. Elle affiche le nom de votre système et ne modifie rien.",
+			"arm": "Votre ordinateur a un processeur ARM. {@app} pour Linux n’existe pour l’instant que pour les processeurs Intel et AMD : aucun de ces fichiers ne fonctionnera.",
+			"methods": {
+				"deb": {
+					"text": "Un fichier .deb, que votre gestionnaire de logiciels ouvre.",
+					"action": "Télécharger le fichier .deb",
+					"command": "S’il ne s’ouvre pas, tapez ceci dans le dossier du fichier :",
+					"update": "Pour mettre à jour, revenez ici et installez le nouveau fichier par-dessus l’ancien.",
+					"tested": "Chaque version est installée sur Ubuntu avant sa sortie. Les autres partagent sa base."
+				},
+				"rpm": {
+					"text": "Un fichier .rpm, que votre gestionnaire de logiciels ouvre.",
+					"action": "Télécharger le fichier .rpm",
+					"command": "S’il ne s’ouvre pas, tapez ceci dans le dossier du fichier :",
+					"update": "Pour mettre à jour, revenez ici et installez le nouveau fichier par-dessus l’ancien.",
+					"tested": "Chaque version est installée sur Fedora avant sa sortie."
+				},
+				"arch": {
+					"text": "Un paquet que votre ordinateur prépare lui-même, à partir de la recette de la dernière version.",
+					"command": "Tapez cette commande avec votre utilisateur habituel :",
+					"update": "Pour mettre à jour, supprimez le dossier et tapez de nouveau la même commande.",
+					"tested": "Chaque version est installée sur Arch Linux avant sa sortie. Les autres partagent sa base."
+				},
+				"archive": {
+					"text": "Une archive et son programme d’installation : nous n’avons pas de paquet pour ces systèmes.",
+					"command": "Tapez cette commande. Sur Alpine, installez d’abord bash et curl.",
+					"update": "{@app} vous prévient quand une version sort, et l’installe si vous acceptez.",
+					"tested": "Le programme d’installation est essayé sur openSUSE Tumbleweed et Alpine."
+				},
+				"nix": {
+					"text": "Un module pour votre configuration, car NixOS n’installe rien à la main.",
+					"action": "Ouvrir le guide NixOS",
+					"update": "Pour mettre à jour, actualisez l’entrée de votre configuration, puis reconstruisez-la.",
+					"tested": "Le guide est en anglais."
+				},
+				"appimage": {
+					"text": "Une AppImage : un seul fichier, sans installation. Il lui faut glibc 2.35, donc un système de 2022 ou plus récent.",
+					"action": "Télécharger l’AppImage",
+					"command": "Tapez ensuite ceci dans le dossier du fichier :",
+					"update": "{@app} vous prévient quand une version sort, et remplace son propre fichier si vous acceptez.",
+					"tested": "Chaque version est lancée sur Ubuntu avant sa sortie. Elle ne fonctionne pas sur Alpine."
+				}
+			}
+		},
 		"problems": {
+			"hub": "Une page d’aide par système.",
 			"kicker": "En cas de souci",
-			"title": "Les problèmes connus, système par système.",
+			"title": "Les problèmes connus.",
 			"lead": "Toujours bloqué ? Posez votre question plus bas, en français ou en anglais.",
 			"items": {
 				"blocked": {

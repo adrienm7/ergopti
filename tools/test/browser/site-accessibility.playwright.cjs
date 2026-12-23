@@ -59,6 +59,8 @@ const AUDITED_ROUTES = Object.freeze([
 	'/lab/optimiser',
 	'/accessibilite',
 	'/404',
+	'/download/windows',
+	'/download/linux',
 	'/learn/blog/rolls-or-alternation',
 	'/learn/glossary/same-finger-bigram'
 ]);
@@ -80,6 +82,8 @@ const EXERCISE_LOCALE = 'en';
 const UNFOLDED_DISCLOSURES = Object.freeze({
 	// The drawing's table and its legend, which a reader unfolds under the board.
 	'/ergopti/presentation': 'details.keyviz-details, details.keyviz-key-legend',
+	'/download/windows': 'details.fold',
+	'/download/linux': 'details.fold, details.unsure',
 	'/ergoptia/ai': 'details.providers',
 	'/ergoptia/text-expansion/french-autocorrection': 'details.part'
 });
