@@ -1,6 +1,6 @@
 {
 	"metrics_manifest": {
-		"2026-04-24": {
+		"2026-09-25": {
 			"Visual Studio Code": {
 				"app_time_ms": 5386384,
 				"time": 1391262,
@@ -316,7 +316,7 @@
 				"wifi": { "Livebox-A7F2": 10, "eduroam": 1 }
 			}
 		},
-		"2026-04-25": {
+		"2026-09-26": {
 			"Firefox": {
 				"app_time_ms": 1684225,
 				"time": 191871,
@@ -503,7 +503,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-04-27": {
+		"2026-09-28": {
 			"Visual Studio Code": {
 				"app_time_ms": 4658385,
 				"time": 970849,
@@ -930,7 +930,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 1 }
 			}
 		},
-		"2026-04-28": {
+		"2026-09-29": {
 			"Visual Studio Code": {
 				"app_time_ms": 4519192,
 				"time": 1145101,
@@ -1306,7 +1306,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 2 }
 			}
 		},
-		"2026-04-29": {
+		"2026-09-30": {
 			"Visual Studio Code": {
 				"app_time_ms": 2994931,
 				"time": 669880,
@@ -1711,7 +1711,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 18, "sleep": 3, "wifi": { "Livebox-A7F2": 9, "eduroam": 1 } }
 		},
-		"2026-04-30": {
+		"2026-10-01": {
 			"Visual Studio Code": {
 				"app_time_ms": 2371758,
 				"time": 521482,
@@ -2090,7 +2090,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 1 }
 			}
 		},
-		"2026-05-01": {
+		"2026-10-02": {
 			"Visual Studio Code": {
 				"app_time_ms": 2507253,
 				"time": 622447,
@@ -2456,7 +2456,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 3 }
 			}
 		},
-		"2026-05-03": {
+		"2026-10-04": {
 			"Firefox": {
 				"app_time_ms": 3419392,
 				"time": 408010,
@@ -2643,7 +2643,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-05-04": {
+		"2026-10-05": {
 			"Visual Studio Code": {
 				"app_time_ms": 3652881,
 				"time": 964355,
@@ -2970,7 +2970,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 2 }
 			}
 		},
-		"2026-05-05": {
+		"2026-10-06": {
 			"Visual Studio Code": {
 				"app_time_ms": 4787365,
 				"time": 1003749,
@@ -3389,7 +3389,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 1 }
 			}
 		},
-		"2026-05-06": {
+		"2026-10-07": {
 			"Visual Studio Code": {
 				"app_time_ms": 4096683,
 				"time": 898624,
@@ -3763,7 +3763,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-05-07": {
+		"2026-10-08": {
 			"Visual Studio Code": {
 				"app_time_ms": 3033924,
 				"time": 805405,
@@ -4185,7 +4185,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 26, "sleep": 4, "wifi": { "Livebox-A7F2": 5, "eduroam": 3 } }
 		},
-		"2026-05-08": {
+		"2026-10-09": {
 			"Visual Studio Code": {
 				"app_time_ms": 3853333,
 				"time": 1154656,
@@ -4515,7 +4515,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 28, "sleep": 1, "wifi": { "Livebox-A7F2": 5, "eduroam": 2 } }
 		},
-		"2026-05-09": {
+		"2026-10-10": {
 			"Firefox": {
 				"app_time_ms": 3520427,
 				"time": 386353,
@@ -4653,7 +4653,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 39, "sleep": 2, "wifi": { "Livebox-A7F2": 9, "eduroam": 3 } }
 		},
-		"2026-05-10": {
+		"2026-10-11": {
 			"Visual Studio Code": {
 				"app_time_ms": 1108768,
 				"time": 329904,
@@ -4956,7 +4956,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 23, "sleep": 3, "wifi": { "Livebox-A7F2": 9, "eduroam": 2 } }
 		},
-		"2026-05-11": {
+		"2026-10-12": {
 			"Visual Studio Code": {
 				"app_time_ms": 3114500,
 				"time": 694953,
@@ -5376,7 +5376,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-05-12": {
+		"2026-10-13": {
 			"Visual Studio Code": {
 				"app_time_ms": 4658920,
 				"time": 1101513,
@@ -5763,7 +5763,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 1 }
 			}
 		},
-		"2026-05-13": {
+		"2026-10-14": {
 			"Visual Studio Code": {
 				"app_time_ms": 2397336,
 				"time": 635665,
@@ -6080,7 +6080,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-05-14": {
+		"2026-10-15": {
 			"Visual Studio Code": {
 				"app_time_ms": 2487374,
 				"time": 648657,
@@ -6398,7 +6398,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 1 }
 			}
 		},
-		"2026-05-15": {
+		"2026-10-16": {
 			"Visual Studio Code": {
 				"app_time_ms": 3395685,
 				"time": 896427,
@@ -6826,7 +6826,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 2 }
 			}
 		},
-		"2026-05-16": {
+		"2026-10-17": {
 			"Firefox": {
 				"app_time_ms": 1863107,
 				"time": 172633,
@@ -6963,7 +6963,7 @@
 				"wifi": { "Livebox-A7F2": 3, "eduroam": 1 }
 			}
 		},
-		"2026-05-17": {
+		"2026-10-18": {
 			"Visual Studio Code": {
 				"app_time_ms": 951337,
 				"time": 211563,
@@ -7219,7 +7219,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 1 }
 			}
 		},
-		"2026-05-18": {
+		"2026-10-19": {
 			"Visual Studio Code": {
 				"app_time_ms": 3031784,
 				"time": 688703,
@@ -7646,7 +7646,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 1 }
 			}
 		},
-		"2026-05-19": {
+		"2026-10-20": {
 			"Visual Studio Code": {
 				"app_time_ms": 2866900,
 				"time": 813879,
@@ -8026,7 +8026,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-05-20": {
+		"2026-10-21": {
 			"Visual Studio Code": {
 				"app_time_ms": 3314193,
 				"time": 799350,
@@ -8414,7 +8414,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-05-21": {
+		"2026-10-22": {
 			"Visual Studio Code": {
 				"app_time_ms": 1654650,
 				"time": 406002,
@@ -8824,7 +8824,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-05-22": {
+		"2026-10-23": {
 			"Visual Studio Code": {
 				"app_time_ms": 3857353,
 				"time": 1008707,
@@ -9252,7 +9252,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-05-23": {
+		"2026-10-24": {
 			"Firefox": {
 				"app_time_ms": 3281990,
 				"time": 335011,
@@ -9390,7 +9390,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 2 }
 			}
 		},
-		"2026-05-25": {
+		"2026-10-26": {
 			"Visual Studio Code": {
 				"app_time_ms": 2419569,
 				"time": 657517,
@@ -9768,7 +9768,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-05-26": {
+		"2026-10-27": {
 			"Visual Studio Code": {
 				"app_time_ms": 1738878,
 				"time": 488691,
@@ -10147,7 +10147,7 @@
 				"wifi": { "Livebox-A7F2": 3, "eduroam": 3 }
 			}
 		},
-		"2026-05-27": {
+		"2026-10-28": {
 			"Visual Studio Code": {
 				"app_time_ms": 4051822,
 				"time": 844246,
@@ -10509,7 +10509,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 29, "sleep": 4, "wifi": { "Livebox-A7F2": 6, "eduroam": 1 } }
 		},
-		"2026-05-28": {
+		"2026-10-29": {
 			"Visual Studio Code": {
 				"app_time_ms": 2018795,
 				"time": 491955,
@@ -10870,7 +10870,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-05-29": {
+		"2026-10-30": {
 			"Visual Studio Code": {
 				"app_time_ms": 1919529,
 				"time": 430457,
@@ -11289,7 +11289,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-05-30": {
+		"2026-10-31": {
 			"Firefox": {
 				"app_time_ms": 1613551,
 				"time": 190712,
@@ -11529,7 +11529,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 1 }
 			}
 		},
-		"2026-05-31": {
+		"2026-11-01": {
 			"Visual Studio Code": {
 				"app_time_ms": 1069116,
 				"time": 239341,
@@ -11834,7 +11834,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 3 }
 			}
 		},
-		"2026-06-01": {
+		"2026-11-02": {
 			"Visual Studio Code": {
 				"app_time_ms": 3702029,
 				"time": 832798,
@@ -12262,7 +12262,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 2 }
 			}
 		},
-		"2026-06-02": {
+		"2026-11-03": {
 			"Visual Studio Code": {
 				"app_time_ms": 4047979,
 				"time": 912952,
@@ -12598,7 +12598,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 2 }
 			}
 		},
-		"2026-06-03": {
+		"2026-11-04": {
 			"Visual Studio Code": {
 				"app_time_ms": 1780240,
 				"time": 485914,
@@ -12954,7 +12954,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 35, "sleep": 4, "wifi": { "Livebox-A7F2": 9, "eduroam": 1 } }
 		},
-		"2026-06-04": {
+		"2026-11-05": {
 			"Visual Studio Code": {
 				"app_time_ms": 1641679,
 				"time": 440991,
@@ -13377,7 +13377,7 @@
 			},
 			"_sys": { "unlock": 6, "spaces": 35, "sleep": 2, "wifi": { "Livebox-A7F2": 9, "eduroam": 1 } }
 		},
-		"2026-06-05": {
+		"2026-11-06": {
 			"Visual Studio Code": {
 				"app_time_ms": 2324910,
 				"time": 633462,
@@ -13795,7 +13795,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 2 }
 			}
 		},
-		"2026-06-06": {
+		"2026-11-07": {
 			"Visual Studio Code": {
 				"app_time_ms": 593785,
 				"time": 149113,
@@ -14200,7 +14200,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 26, "sleep": 1, "wifi": { "Livebox-A7F2": 7, "eduroam": 1 } }
 		},
-		"2026-06-07": {
+		"2026-11-08": {
 			"Visual Studio Code": {
 				"app_time_ms": 841518,
 				"time": 180972,
@@ -14445,7 +14445,7 @@
 			},
 			"_sys": { "unlock": 10, "spaces": 38, "sleep": 3, "wifi": { "Livebox-A7F2": 3 } }
 		},
-		"2026-06-08": {
+		"2026-11-09": {
 			"Visual Studio Code": {
 				"app_time_ms": 3393687,
 				"time": 964461,
@@ -14859,7 +14859,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 23, "sleep": 5, "wifi": { "Livebox-A7F2": 7, "eduroam": 3 } }
 		},
-		"2026-06-09": {
+		"2026-11-10": {
 			"Visual Studio Code": {
 				"app_time_ms": 1918031,
 				"time": 583531,
@@ -15278,7 +15278,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-06-10": {
+		"2026-11-11": {
 			"Visual Studio Code": {
 				"app_time_ms": 2012830,
 				"time": 581330,
@@ -15647,7 +15647,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 2 }
 			}
 		},
-		"2026-06-11": {
+		"2026-11-12": {
 			"Visual Studio Code": {
 				"app_time_ms": 2419303,
 				"time": 722034,
@@ -15971,7 +15971,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-06-12": {
+		"2026-11-13": {
 			"Visual Studio Code": {
 				"app_time_ms": 2209006,
 				"time": 531671,
@@ -16381,7 +16381,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 2 }
 			}
 		},
-		"2026-06-13": {
+		"2026-11-14": {
 			"Firefox": {
 				"app_time_ms": 3619940,
 				"time": 372698,
@@ -16514,7 +16514,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 29, "sleep": 1, "wifi": { "Livebox-A7F2": 5, "eduroam": 2 } }
 		},
-		"2026-06-14": {
+		"2026-11-15": {
 			"Firefox": {
 				"app_time_ms": 1854269,
 				"time": 207597,
@@ -16701,7 +16701,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 1 }
 			}
 		},
-		"2026-06-15": {
+		"2026-11-16": {
 			"Visual Studio Code": {
 				"app_time_ms": 2550124,
 				"time": 544571,
@@ -17017,7 +17017,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 1 }
 			}
 		},
-		"2026-06-16": {
+		"2026-11-17": {
 			"Visual Studio Code": {
 				"app_time_ms": 2710487,
 				"time": 636615,
@@ -17387,7 +17387,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 2 }
 			}
 		},
-		"2026-06-17": {
+		"2026-11-18": {
 			"Visual Studio Code": {
 				"app_time_ms": 2722534,
 				"time": 827827,
@@ -17708,7 +17708,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 23, "sleep": 2, "wifi": { "Livebox-A7F2": 4 } }
 		},
-		"2026-06-18": {
+		"2026-11-19": {
 			"Visual Studio Code": {
 				"app_time_ms": 1997459,
 				"time": 582659,
@@ -18127,7 +18127,7 @@
 				"wifi": { "Livebox-A7F2": 10, "eduroam": 1 }
 			}
 		},
-		"2026-06-19": {
+		"2026-11-20": {
 			"Visual Studio Code": {
 				"app_time_ms": 1982565,
 				"time": 577674,
@@ -18503,7 +18503,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 3 }
 			}
 		},
-		"2026-06-21": {
+		"2026-11-22": {
 			"Firefox": {
 				"app_time_ms": 2981308,
 				"time": 250085,
@@ -18694,7 +18694,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-06-22": {
+		"2026-11-23": {
 			"Visual Studio Code": {
 				"app_time_ms": 3982514,
 				"time": 844302,
@@ -19131,7 +19131,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-06-23": {
+		"2026-11-24": {
 			"Visual Studio Code": {
 				"app_time_ms": 2367335,
 				"time": 673022,
@@ -19452,7 +19452,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 16, "sleep": 2, "wifi": { "Livebox-A7F2": 8, "eduroam": 1 } }
 		},
-		"2026-06-24": {
+		"2026-11-25": {
 			"Visual Studio Code": {
 				"app_time_ms": 2323222,
 				"time": 488545,
@@ -19813,7 +19813,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-06-25": {
+		"2026-11-26": {
 			"Visual Studio Code": {
 				"app_time_ms": 2255401,
 				"time": 698507,
@@ -20175,7 +20175,7 @@
 			},
 			"_sys": { "unlock": 6, "spaces": 15, "sleep": 5, "wifi": { "Livebox-A7F2": 6, "eduroam": 2 } }
 		},
-		"2026-06-26": {
+		"2026-11-27": {
 			"Visual Studio Code": {
 				"app_time_ms": 2857402,
 				"time": 828921,
@@ -20496,7 +20496,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 14, "sleep": 1, "wifi": { "Livebox-A7F2": 6, "eduroam": 1 } }
 		},
-		"2026-06-29": {
+		"2026-11-30": {
 			"Visual Studio Code": {
 				"app_time_ms": 1842797,
 				"time": 523752,
@@ -20802,7 +20802,7 @@
 			},
 			"_sys": { "unlock": 7, "spaces": 18, "sleep": 3, "wifi": { "Livebox-A7F2": 5, "eduroam": 1 } }
 		},
-		"2026-06-30": {
+		"2026-12-01": {
 			"Visual Studio Code": {
 				"app_time_ms": 2483527,
 				"time": 686172,
@@ -21139,7 +21139,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 2 }
 			}
 		},
-		"2026-07-01": {
+		"2026-12-02": {
 			"Visual Studio Code": {
 				"app_time_ms": 2086584,
 				"time": 520935,
@@ -21517,7 +21517,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 1 }
 			}
 		},
-		"2026-07-02": {
+		"2026-12-03": {
 			"Visual Studio Code": {
 				"app_time_ms": 1789582,
 				"time": 478995,
@@ -21892,7 +21892,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 2 }
 			}
 		},
-		"2026-07-03": {
+		"2026-12-04": {
 			"Visual Studio Code": {
 				"app_time_ms": 1888834,
 				"time": 441511,
@@ -22210,7 +22210,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 1 }
 			}
 		},
-		"2026-07-04": {
+		"2026-12-05": {
 			"Visual Studio Code": {
 				"app_time_ms": 964410,
 				"time": 283862,
@@ -22408,7 +22408,7 @@
 				"wifi": { "Livebox-A7F2": 3, "eduroam": 2 }
 			}
 		},
-		"2026-07-06": {
+		"2026-12-07": {
 			"Visual Studio Code": {
 				"app_time_ms": 2985513,
 				"time": 682159,
@@ -22837,7 +22837,7 @@
 				"wifi": { "Livebox-A7F2": 10, "eduroam": 3 }
 			}
 		},
-		"2026-07-07": {
+		"2026-12-08": {
 			"Visual Studio Code": {
 				"app_time_ms": 1924277,
 				"time": 508408,
@@ -23206,7 +23206,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-07-08": {
+		"2026-12-09": {
 			"Visual Studio Code": {
 				"app_time_ms": 2515644,
 				"time": 677165,
@@ -23637,7 +23637,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 13, "sleep": 2, "wifi": { "Livebox-A7F2": 9, "eduroam": 3 } }
 		},
-		"2026-07-09": {
+		"2026-12-10": {
 			"Visual Studio Code": {
 				"app_time_ms": 2331619,
 				"time": 652323,
@@ -23963,7 +23963,7 @@
 				"wifi": { "Livebox-A7F2": 9, "eduroam": 2 }
 			}
 		},
-		"2026-07-10": {
+		"2026-12-11": {
 			"Visual Studio Code": {
 				"app_time_ms": 3651142,
 				"time": 810462,
@@ -24409,7 +24409,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 2 }
 			}
 		},
-		"2026-07-11": {
+		"2026-12-12": {
 			"Firefox": {
 				"app_time_ms": 2043615,
 				"time": 251487,
@@ -24551,7 +24551,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 26, "sleep": 4, "wifi": { "Livebox-A7F2": 4, "eduroam": 2 } }
 		},
-		"2026-07-12": {
+		"2026-12-13": {
 			"Visual Studio Code": {
 				"app_time_ms": 700794,
 				"time": 194147,
@@ -24909,7 +24909,7 @@
 				"wifi": { "Livebox-A7F2": 3, "eduroam": 2 }
 			}
 		},
-		"2026-07-13": {
+		"2026-12-14": {
 			"Visual Studio Code": {
 				"app_time_ms": 2048562,
 				"time": 499555,
@@ -25329,7 +25329,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-07-14": {
+		"2026-12-15": {
 			"Visual Studio Code": {
 				"app_time_ms": 2130632,
 				"time": 510969,
@@ -25725,7 +25725,7 @@
 				"wifi": { "Livebox-A7F2": 4, "eduroam": 2 }
 			}
 		},
-		"2026-07-15": {
+		"2026-12-16": {
 			"Visual Studio Code": {
 				"app_time_ms": 3044519,
 				"time": 685540,
@@ -26153,7 +26153,7 @@
 				"wifi": { "Livebox-A7F2": 6, "eduroam": 2 }
 			}
 		},
-		"2026-07-16": {
+		"2026-12-17": {
 			"Visual Studio Code": {
 				"app_time_ms": 2023842,
 				"time": 598931,
@@ -26589,7 +26589,7 @@
 				"wifi": { "Livebox-A7F2": 5, "eduroam": 1 }
 			}
 		},
-		"2026-07-17": {
+		"2026-12-18": {
 			"Visual Studio Code": {
 				"app_time_ms": 3094208,
 				"time": 933727,
@@ -26963,7 +26963,7 @@
 				"wifi": { "Livebox-A7F2": 7, "eduroam": 1 }
 			}
 		},
-		"2026-07-18": {
+		"2026-12-19": {
 			"Firefox": {
 				"app_time_ms": 1244546,
 				"time": 147867,
@@ -27096,7 +27096,7 @@
 			},
 			"_sys": { "unlock": 9, "spaces": 35, "sleep": 2, "wifi": { "Livebox-A7F2": 3, "eduroam": 2 } }
 		},
-		"2026-07-20": {
+		"2026-12-21": {
 			"Visual Studio Code": {
 				"app_time_ms": 2075123,
 				"time": 471961,
@@ -27523,7 +27523,7 @@
 				"wifi": { "Livebox-A7F2": 8, "eduroam": 1 }
 			}
 		},
-		"2026-07-21": {
+		"2026-12-22": {
 			"Visual Studio Code": {
 				"app_time_ms": 2760570,
 				"time": 674431,
@@ -27946,7 +27946,7 @@
 			},
 			"_sys": { "unlock": 8, "spaces": 12, "sleep": 4, "wifi": { "Livebox-A7F2": 7, "eduroam": 2 } }
 		},
-		"2026-07-22": {
+		"2026-12-23": {
 			"Visual Studio Code": {
 				"app_time_ms": 901619,
 				"time": 269686,

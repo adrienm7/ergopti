@@ -32,7 +32,7 @@
  *    day produce byte-identical output (the date anchor is "today" because the
  *    dashboards window their calendars on the current date).
  *    `--days=<n>`, `--end=<YYYY-MM-DD>` and `--out=<folder>` make another window
- *    elsewhere, for the speed measure (tools/bench/metrics-windows.cjs).
+ *    elsewhere, for the speed measure ({tools}/bench/metrics-windows.cjs).
  * 2. Plausible story: ~90 days of French-language typing, 6 500-12 000
  *    keystrokes per weekday, quieter weekends, WPM climbing 45 -> 75, error
  *    rate slowly dropping, hotstring adoption growing over time.
@@ -45,6 +45,8 @@
 'use strict';
 
 const { rel: repoRel } = require('#paths');
+const { cliOption: option } = require('../lib/cli-option.cjs');
+const { sequenceTotal } = require('./lib/demo-sequences.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -57,19 +59,6 @@ const path = require('path');
 
 // Repo root is two directories up from tools/dev/
 const PROJECT_DIR = path.resolve(__dirname, '..', '..');
-
-/**
- * Reads one `--name=value` argument, or its default.
- * @param {string} name
- * @param {string} fallback
- * @returns {string}
- */
-function option(name, fallback) {
-	const prefix = `--${name}=`;
-	const given = process.argv.slice(2).filter((argument) => argument.startsWith(prefix));
-	return given.length ? given[given.length - 1].slice(prefix.length) : fallback;
-}
-
 const OUTPUT_DIR = path.resolve(option('out', path.join(PROJECT_DIR, repoRel('site_demo'))));
 const TYPING_OUTPUT = path.join(OUTPUT_DIR, 'metrics_typing_prefetch.json');
 const APPS_OUTPUT = path.join(OUTPUT_DIR, 'metrics_apps_prefetch.json');
@@ -1183,20 +1172,28 @@ function build_historical(totals, avg_delay_ms) {
 	c_dict[' '] = ngram_item(nbsp_count, 0, 0, nbsp_count, 0);
 
 	// Bigrams — doublings carry a hotstring share (the ★ repeat key story)
-	const bg_dict = build_dict(BIGRAM_WEIGHTS, Math.round(totals.chars * 0.8), {
-		delay_ms: avg_delay_ms * 1.05,
-		err_rate: totals.errors / Math.max(1, totals.chars) / 2.2,
-		hs_share: (token) =>
-			DOUBLING_KEYS.has(token) ? rand_between(0.25, 0.4) : jitter(hs_letter_share * 0.7, 0.3),
-		llm_share: llm_letter_share * 0.7
-	});
+	const bg_dict = build_dict(
+		BIGRAM_WEIGHTS,
+		sequenceTotal(BIGRAM_WEIGHTS, c_dict, totals.chars * 0.8),
+		{
+			delay_ms: avg_delay_ms * 1.05,
+			err_rate: totals.errors / Math.max(1, totals.chars) / 2.2,
+			hs_share: (token) =>
+				DOUBLING_KEYS.has(token) ? rand_between(0.25, 0.4) : jitter(hs_letter_share * 0.7, 0.3),
+			llm_share: llm_letter_share * 0.7
+		}
+	);
 
-	const tg_dict = build_dict(TRIGRAM_WEIGHTS, Math.round(totals.chars * 0.55), {
-		delay_ms: avg_delay_ms * 2.1,
-		err_rate: 0.01,
-		hs_share: () => jitter(hs_letter_share * 0.6, 0.3),
-		llm_share: llm_letter_share * 0.6
-	});
+	const tg_dict = build_dict(
+		TRIGRAM_WEIGHTS,
+		sequenceTotal(TRIGRAM_WEIGHTS, c_dict, totals.chars * 0.55),
+		{
+			delay_ms: avg_delay_ms * 2.1,
+			err_rate: 0.01,
+			hs_share: () => jitter(hs_letter_share * 0.6, 0.3),
+			llm_share: llm_letter_share * 0.6
+		}
+	);
 
 	const qg_dict = build_dict(QUADGRAM_WEIGHTS, Math.round(totals.chars * 0.3), {
 		delay_ms: avg_delay_ms * 3.2,

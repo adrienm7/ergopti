@@ -19,8 +19,8 @@
  *    present tree is slower by more than the noise.
  *
  * USAGE:
- *     node tools/bench/metrics-windows.cjs [--days=365] [--runs=7]
- *     node tools/bench/metrics-windows.cjs --against=/path/to/other/checkout
+ *     node {tools}/bench/metrics-windows.cjs [--days=365] [--runs=7]
+ *     node {tools}/bench/metrics-windows.cjs --against=/path/to/other/checkout
  * ==============================================================================
  */
 
@@ -32,10 +32,11 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 
-const { rel: repoRel } = require('../lib/repo-paths.cjs');
+const { cliOption: option } = require('../lib/cli-option.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const GENERATOR = path.join('tools', 'dev', 'gen-demo-metrics.cjs');
+const ROOT = repoPaths.REPO_ROOT;
+const GENERATOR = repoPaths.abs('tools', 'dev', 'gen-demo-metrics.cjs');
 const VIEWPORT = { width: 1440, height: 900 };
 const SETTLE_MS = 500;
 const TIMEOUT_MS = 20000;
@@ -52,12 +53,6 @@ const TYPES = {
 };
 const WINDOWS = ['metrics_typing', 'metrics_apps'];
 
-function option(name, fallback) {
-	const prefix = `--${name}=`;
-	const given = process.argv.slice(2).find((argument) => argument.startsWith(prefix));
-	return given === undefined ? fallback : given.slice(prefix.length);
-}
-
 const median = (values) =>
 	values.slice().sort((a, b) => a - b)[Math.floor((values.length - 1) / 2)];
 
@@ -68,7 +63,7 @@ const median = (values) =>
  * @returns {Promise<{origin: string, close: function(): void}>}
  */
 function serve(checkout, data) {
-	const shared = path.dirname(path.join(checkout, repoRel('lab.ui')));
+	const shared = path.dirname(path.join(checkout, repoPaths.rel('lab.ui')));
 	const server = http.createServer((request, response) => {
 		const name = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
 		const root = name.startsWith('/demo/') ? data : shared;
@@ -148,16 +143,38 @@ async function open(browser, origin, app) {
 	return result;
 }
 
+/**
+ * Prints the medians, and counts the times the present tree is slower.
+ * @param {Object<string, Object<string, object[]>>} samples - App, tree, runs.
+ * @param {boolean} compared - Whether a reference tree was measured too.
+ * @returns {number} The slower measures.
+ */
+function report(samples, compared) {
+	let slower = 0;
+	for (const [app, trees] of Object.entries(samples))
+		for (const field of ['first', 'largest', 'longest', 'elements']) {
+			const of = (tree) => Math.round(median(trees[tree].map((each) => each[field])));
+			const unit = field === 'elements' ? '' : ' ms';
+			const present = of('present');
+			const reference = compared ? of('reference') : present;
+			const allowed = unit ? Math.max(NOISE_MS, reference * NOISE_SHARE) : Infinity;
+			const worse = present - reference > allowed;
+			if (worse) slower++;
+			const before = compared ? `${reference}${unit} -> ` : '';
+			console.log(`${app} ${field}: ${before}${present}${unit}${worse ? '  SLOWER' : ''}`);
+		}
+	return slower;
+}
+
+/** Measures the present tree, and the reference one when asked. */
 async function main() {
 	const runs = Number(option('runs', '7'));
 	const against = option('against', '');
 	const data = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-metrics-speed-'));
 	// One data set for both trees, whatever generator the other one has.
-	execFileSync(
-		process.execPath,
-		[path.join(ROOT, GENERATOR), `--days=${option('days', '365')}`, `--out=${data}`],
-		{ stdio: 'pipe' }
-	);
+	execFileSync(process.execPath, [GENERATOR, `--days=${option('days', '365')}`, `--out=${data}`], {
+		stdio: 'pipe'
+	});
 	const { chromium } = require('playwright');
 	const trees = [{ name: 'present', root: ROOT }];
 	if (against) trees.unshift({ name: 'reference', root: path.resolve(against) });
@@ -178,26 +195,7 @@ async function main() {
 		for (const tree of trees) tree.server?.close();
 		fs.rmSync(data, { recursive: true, force: true });
 	}
-	let slower = 0;
-	for (const app of WINDOWS) {
-		const of = (tree, field) => Math.round(median(samples[app][tree].map((each) => each[field])));
-		for (const field of ['first', 'largest', 'longest', 'elements']) {
-			const present = of('present', field);
-			const unit = field === 'elements' ? '' : ' ms';
-			if (!against) {
-				console.log(`${app} ${field}: ${present}${unit}`);
-				continue;
-			}
-			const reference = of('reference', field);
-			const worse =
-				field !== 'elements' && present - reference > Math.max(NOISE_MS, reference * NOISE_SHARE);
-			if (worse) slower++;
-			console.log(
-				`${app} ${field}: ${reference}${unit} -> ${present}${unit}${worse ? '  SLOWER' : ''}`
-			);
-		}
-	}
-	if (slower) process.exitCode = 1;
+	if (report(samples, Boolean(against))) process.exitCode = 1;
 }
 
 main().catch((error) => {

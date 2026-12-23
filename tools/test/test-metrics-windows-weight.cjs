@@ -8,7 +8,7 @@
  * shows a figure: the bytes of its page and of every script and stylesheet the
  * page names, vendored charts included. It is the part of the opening time that
  * does not depend on the machine running the test; the milliseconds themselves
- * are compared tree against tree by tools/bench/metrics-windows.cjs.
+ * are compared tree against tree by {tools}/bench/metrics-windows.cjs.
  *
  * A budget only moves down: when a change makes a window lighter, lower its
  * number here in the same commit, so the next one cannot spend it silently.
@@ -23,7 +23,7 @@ const path = require('node:path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const UI = path.resolve(__dirname, '..', '..', repoPaths.rel('lab.ui'));
+const UI = repoPaths.abs('lab.ui');
 // Bytes measured on 2026-12-23, before the redesign of both windows.
 const BUDGET = Object.freeze({ metrics_typing: 1134219, metrics_apps: 518067 });
 
