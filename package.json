@@ -1182,7 +1182,8 @@
 		"test:studio-plain-language": "node ./tools/test/test-studio-plain-language.cjs",
 		"test:macos-permission-dialog-keys": "node ./tools/test/test-macos-permission-dialog-keys.cjs",
 		"test:menu-settings-help-review": "node ./tools/test/test-menu-settings-help-review.cjs",
-		"test:release-changelog": "node ./tools/test/test-release-changelog.cjs"
+		"test:release-changelog": "node ./tools/test/test-release-changelog.cjs",
+		"test:bundle-trusted-types": "node ./tools/test/test-bundle-trusted-types.cjs"
 	},
 	"type": "module",
 	"imports": {

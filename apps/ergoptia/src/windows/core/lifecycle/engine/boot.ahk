@@ -134,6 +134,7 @@ HotstringsConfigLoadSharedDefaults()
 ; keystats hook or any tap-hold hotkey arms. Fail-fast on a missing key.
 TimingsLoadShared()
 ReloadTakeOver_Own(Bundle_ArmDeferredSweep)
+ReloadTakeOver_Own(Bundle_ArmDeferredCheck)
 LoggerLoadTimings()
 HotPath_LoadTimings()
 KeystatsWalkerLoadTimings()

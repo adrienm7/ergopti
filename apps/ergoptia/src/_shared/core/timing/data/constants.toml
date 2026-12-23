@@ -1404,6 +1404,14 @@ reload_successor_deadline_ms = 30000
 # AHK: core/lifecycle/engine/bundle.ahk Bundle_ArmDeferredSweep.
 bundle_deferred_sweep_ms = 60000
 
+# Windows: when a compiled driver reads the files its boot trusted on their size
+# and write time, well after the keys are served; how long each turn may read
+# before the driver serves the keys again; and the pause between two turns.
+# AHK: core/lifecycle/engine/bundle_receipt.ahk.
+bundle_deferred_check_ms = 90000
+bundle_check_slice_ms = 10
+bundle_check_pause_ms = 100
+
 # Windows: the quiet time a burst of many saved sources (a pull, a checkout, a
 # sync) needs before the developer source watcher reloads. Pinned to
 # BULK_SETTLE_SEC of _shared/core/lifecycle/engine/reload/gate.lua, the macOS

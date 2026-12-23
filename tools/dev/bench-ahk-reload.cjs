@@ -360,6 +360,10 @@ async function main() {
 		.sort(([a], [b]) => b - a)
 		.slice(0, SHOWN_STAGES)
 		.forEach(([wall, stage]) => console.log(`  ${wall.toFixed(1)} ms  ${stage}`));
+	log
+		.split(/\r?\n/)
+		.filter((line) => line.includes('[Bundle]'))
+		.forEach((line) => console.log(`  ${line.slice(0, SHOWN_LINE)}`));
 	for (const lines of beforeStalls(log)) {
 		const alarm = lines.pop();
 		console.log(`The driver held a key:\n  ${alarm}\n  Before it:`);
