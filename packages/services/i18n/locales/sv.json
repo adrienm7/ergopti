@@ -8167,8 +8167,6 @@
 	"keyboard_map.family.pair": "En tangent, sedan en annan",
 	"keyboard_map.family.chord": "Tangenter nedtryckta samtidigt",
 	"keyboard_map.family.release": "Nedtryckta samtidigt, sedan släppta",
-	"keyboard_map.family.sequence": "En genväg, sedan en tangent",
-	"keyboard_map.family.fixed": "Inbyggt",
 	"keyboard_map.family.shortcut": "Genvägar",
 	"keyboard_map.family.script": "Hantering av {@app}",
 	"keyboard_map.family.layer": "Lager",

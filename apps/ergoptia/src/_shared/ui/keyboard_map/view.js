@@ -21,10 +21,10 @@ const KeyboardMapView = (function () {
 
 	const VIEWS = Object.freeze(['all', 'presses', 'layers', 'combinations', 'shortcuts']);
 	const KINDS = Object.freeze(['layer', 'remap', 'press', 'repeat', 'combination', 'shortcut']);
-	const COMBINATIONS = Object.freeze(['pair', 'chord', 'release', 'sequence', 'fixed']);
+	const COMBINATIONS = Object.freeze(['pair', 'chord', 'release', 'sequence']);
 	const FAMILIES = Object.freeze({
 		all: null,
-		presses: ['tap_hold', 'key'],
+		presses: ['tap_hold', 'taps', 'key'],
 		layers: ['layer'],
 		combinations: COMBINATIONS,
 		shortcuts: ['shortcut', 'script', 'gesture']
@@ -40,6 +40,7 @@ const KeyboardMapView = (function () {
 	function kindOf(on, entry) {
 		if (entry.family === 'layer' || entry.family === 'gesture') return null;
 		if (entry.family === 'key') return 'remap';
+		if (entry.family === 'taps') return 'repeat';
 		if (COMBINATIONS.includes(entry.family)) return 'combination';
 		if (entry.family !== 'tap_hold') return 'shortcut';
 		if (entry.taps > 1) return 'repeat';
@@ -92,7 +93,7 @@ const KeyboardMapView = (function () {
 	/** The number of each combination, the same on its link and in the list. */
 	const numbers = (on) => new Map(on.combinations.map((entry, index) => [entry.id, index + 1]));
 
-	/** The combinations of two known keys, each with its number. */
+	/** The combinations of two known keys, each with its number: a longer one has no single link. */
 	function linkable(on) {
 		const number = numbers(on);
 		return on.combinations
@@ -113,8 +114,10 @@ const KeyboardMapView = (function () {
 	/** The numbers each key wears: those of its combinations. */
 	function numbersByKey(on) {
 		const found = new Map();
-		for (const { entry, number } of linkable(on))
-			for (const code of entry.codes) found.set(code, [...(found.get(code) || []), number]);
+		const number = numbers(on);
+		for (const entry of on.combinations)
+			for (const code of new Set(entry.codes))
+				if (code) found.set(code, [...(found.get(code) || []), number.get(entry.id)]);
 		return found;
 	}
 

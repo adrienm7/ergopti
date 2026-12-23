@@ -8167,8 +8167,6 @@
 	"keyboard_map.family.pair": "مفتاح ثم آخر",
 	"keyboard_map.family.chord": "مفاتيح تُضغط معًا",
 	"keyboard_map.family.release": "تُضغط معًا ثم تُترك",
-	"keyboard_map.family.sequence": "اختصار ثم مفتاح",
-	"keyboard_map.family.fixed": "مدمج",
 	"keyboard_map.family.shortcut": "الاختصارات",
 	"keyboard_map.family.script": "إدارة {@app}",
 	"keyboard_map.family.layer": "الطبقات",

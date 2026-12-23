@@ -18,18 +18,24 @@
  *             is left out
  *   labels    action id -> its label in the user's language, sign included
  *   layers    layer id -> its name, for the layers the user named
- *   rows      [{family, keys, modifiers, taps, hold, action, opens, binding, layer, where, on, reason, ref}]
+ *   rows      [{family, keys, steps, modifiers, taps, hold, action, opens, binding, layer, where,
+ *             scope, apps, on, refused, ref}]
  * A row says « when these keys are used this way, do this »:
  *   family    one of FAMILIES
  *   keys      key ids as the driver names them, W3C codes, or char:<character>
  *             for a key asked by what it types; first key first
+ *   steps     instead of keys, for a repeated tap (family taps) or a sequence: what is pressed,
+ *             in order, each {modifiers, key}; a modifier alone has no key, and the leader
+ *             nobody set has neither
  *   modifiers modifier ids held with them (a shortcut)
  *   taps      how many taps (1 when left out); hold: held instead of tapped
  *   action    what runs, an action id; or opens, the layer a hold opens; or
  *             binding, what a layer's file writes on the key (LayerModel says it)
  *   layer     the layer this key belongs to (family layer alone)
- *   where     the gesture's own name (family gesture alone, which has no key)
- *   on        whether it runs now; reason: a locale key saying why it does not
+ *   where     instead of keys, a gesture's own name, or a sequence as it is written when it
+ *             cannot be read
+ *   scope     'only' or 'except' the programs of apps, for a setting some programs alone have
+ *   on        whether it runs now; refused: it never will, as it is set
  *   ref       what the driver needs to open the editor of this row, given back
  *
  * FEATURES & RATIONALE:
@@ -38,7 +44,7 @@
  * 2. A row the model cannot read is refused with its place, never skipped: a
  *    map that leaves something out lies.
  * 3. PRECEDENCE is the order the drivers ask: a pair answers before the layer
- *    its first key holds, and macOS's fixed rules before everything.
+ *    its first key holds.
  * ==============================================================================
  */
 
@@ -48,9 +54,9 @@ const KeyboardMapModel = (function () {
 	const SCHEMA = 1;
 	const SYSTEMS = Object.freeze(['windows', 'macos', 'linux']);
 	const FAMILIES = Object.freeze([
-		'fixed',
 		'key',
 		'tap_hold',
+		'taps',
 		'pair',
 		'chord',
 		'release',
@@ -62,8 +68,22 @@ const KeyboardMapModel = (function () {
 	]);
 	const LEVELS = Object.freeze(['base', 'shift', 'altgr', 'shift_altgr']);
 	const CHARACTER = 'char:';
+	const SCOPES = Object.freeze(['only', 'except']);
+	// The families asked by steps, and the ones a name may stand for.
+	const STEPPED = Object.freeze(['taps', 'sequence']);
+	const NAMED = Object.freeze(['gesture', 'sequence']);
+	// The keys of a modifier pressed alone, on either side.
+	const MODIFIER_KEYS = Object.freeze({
+		ctrl: ['ControlLeft', 'ControlRight'],
+		shift: ['ShiftLeft', 'ShiftRight'],
+		alt: ['AltLeft'],
+		option: ['AltLeft', 'AltRight'],
+		cmd: ['MetaLeft', 'MetaRight'],
+		win: ['MetaLeft', 'MetaRight'],
+		super: ['MetaLeft', 'MetaRight']
+	});
 	// Which family answers first when two ask for one key under one held key.
-	const PRECEDENCE = Object.freeze(['fixed', 'pair', 'script', 'layer', 'shortcut']);
+	const PRECEDENCE = Object.freeze(['pair', 'script', 'layer', 'shortcut']);
 
 	// The physical key of each key id whose W3C code is not the id itself in
 	// capitals (caps_lock is CapsLock). The macOS ids are Karabiner's.
@@ -127,44 +147,76 @@ const KeyboardMapModel = (function () {
 
 	/** The keys of a row: their codes, null for a character no key types alone. */
 	function keysOf(row, place, typed) {
-		if (!Array.isArray(row.keys)) refuse(`${place}.keys`, 'must be a list');
-		if ((row.keys.length === 0) !== (row.family === 'gesture'))
-			refuse(`${place}.keys`, 'names no key');
-		if (isText(row.where) !== (row.family === 'gesture'))
+		const keys = row.keys === undefined ? [] : row.keys;
+		if (!Array.isArray(keys)) refuse(`${place}.keys`, 'must be a list');
+		const asked = [keys.length > 0, row.steps !== undefined, isText(row.where)];
+		if (asked.filter(Boolean).length !== 1) refuse(`${place}.keys`, 'names no key');
+		if (isText(row.where) && !NAMED.includes(row.family))
 			refuse(`${place}.where`, 'names its gesture');
-		return row.keys.map((key) => {
-			if (typeof key === 'string' && key.startsWith(CHARACTER) && key !== CHARACTER) {
-				const character = key.slice(CHARACTER.length);
-				return { code: typed.get(character) || null, character };
-			}
-			return { code: codeOf(key) || refuse(`${place}.keys`, `« ${key} »`), character: null };
-		});
+		return keys.map((key) => keyOf(key, `${place}.keys`, typed));
+	}
+
+	/** A key as a driver names it: its code, null for a character no key types alone. */
+	function keyOf(key, place, typed) {
+		if (typeof key === 'string' && key.startsWith(CHARACTER) && key !== CHARACTER) {
+			const character = key.slice(CHARACTER.length);
+			return { code: typed.get(character) || null, character };
+		}
+		return { code: codeOf(key) || refuse(place, `« ${key} »`), character: null };
+	}
+
+	/** The steps of a row, each its modifiers and its key, null for a modifier alone. */
+	function stepsOf(row, place, typed) {
+		if (row.steps === undefined) return null;
+		if (!STEPPED.includes(row.family) || !Array.isArray(row.steps) || !row.steps.length)
+			refuse(`${place}.steps`, 'must list what is pressed');
+		return row.steps.map(({ modifiers = [], key }, index) => ({
+			modifiers: modifiers.slice(),
+			key: key === undefined ? null : keyOf(key, `${place}.steps[${index}]`, typed)
+		}));
+	}
+
+	/** The codes of the keys pressed in a step: its key, or the modifiers pressed alone. */
+	const stepCodes = ({ modifiers, key }) =>
+		key ? [key.code] : modifiers.flatMap((id) => MODIFIER_KEYS[id] || []);
+
+	/** Refuses a row whose plain fields are wrong. */
+	function check(row, place) {
+		if (!row || typeof row !== 'object') refuse(place, 'must be an object');
+		if (!FAMILIES.includes(row.family)) refuse(`${place}.family`, `« ${row.family} » is unknown`);
+		if (row.scope !== undefined && !SCOPES.includes(row.scope))
+			refuse(`${place}.scope`, `« ${row.scope} » is unknown`);
+		if (row.taps !== undefined && !(Number.isInteger(row.taps) && row.taps >= 1))
+			refuse(`${place}.taps`, 'must count from 1');
+		if (isText(row.layer) !== (row.family === 'layer'))
+			refuse(`${place}.layer`, 'names its own layer');
+		if (typeof row.on !== 'boolean') refuse(`${place}.on`, 'must be true or false');
 	}
 
 	/** One row as an entry, or an error naming the row. */
 	function entryOf(row, index, labels, typed) {
 		const place = `rows[${index}]`;
-		if (!row || typeof row !== 'object') refuse(place, 'must be an object');
-		if (!FAMILIES.includes(row.family)) refuse(`${place}.family`, `« ${row.family} » is unknown`);
+		check(row, place);
+		const { modifiers = [], apps = [], taps = 1, where = null, scope = null } = row;
+		const { layer = null, ref = null } = row;
 		const keys = keysOf(row, place, typed);
-		const taps = row.taps === undefined ? 1 : row.taps;
-		if (!Number.isInteger(taps) || taps < 1) refuse(`${place}.taps`, 'must count from 1');
-		if (isText(row.layer) !== (row.family === 'layer'))
-			refuse(`${place}.layer`, 'names its own layer');
-		if (typeof row.on !== 'boolean') refuse(`${place}.on`, 'must be true or false');
+		const steps = stepsOf(row, place, typed);
 		return {
 			family: row.family,
-			codes: keys.map(({ code }) => code),
+			codes: steps ? [...new Set(steps.flatMap(stepCodes))] : keys.map(({ code }) => code),
+			steps,
 			characters: keys.map(({ character }) => character),
-			where: row.where || null,
-			modifiers: (row.modifiers || []).slice(),
+			where,
+			scope,
+			apps: apps.slice(),
+			modifiers: modifiers.slice(),
 			taps,
 			hold: row.hold === true,
-			layer: row.layer || null,
+			layer,
 			...effectOf(row, place, labels),
 			on: row.on,
-			reason: row.reason || null,
-			ref: row.ref === undefined ? null : row.ref
+			refused: row.refused === true,
+			ref
 		};
 	}
 

@@ -46,7 +46,20 @@ module.exports = [
 	{
 		prefix: 'keyboard_map.family.',
 		files: [LIST],
-		source: 'FAMILIES of list.js',
-		keys: () => ctx.keysOf('keyboard_map.family.', ctx.literal(LIST, 'FAMILIES'))
+		source: 'FAMILIES of list.js, but the ones HEADINGS gives another text',
+		keys: () => {
+			const worded = Object.keys(ctx.literal(LIST, 'HEADINGS'));
+			return ctx.keysOf(
+				'keyboard_map.family.',
+				ctx.literal(LIST, 'FAMILIES').filter((family) => !worded.includes(family))
+			);
+		}
+	},
+	{
+		prefix: 'shortcut_sequences.editor.scope.',
+		files: [PAGE + 'words.js'],
+		source: 'SCOPES of model.js',
+		keys: () =>
+			ctx.keysOf('shortcut_sequences.editor.scope.', ctx.literal(PAGE + 'model.js', 'SCOPES'))
 	}
 ];

@@ -8167,8 +8167,6 @@
 	"keyboard_map.family.pair": "Una tecla y luego otra",
 	"keyboard_map.family.chord": "Teclas pulsadas a la vez",
 	"keyboard_map.family.release": "Pulsadas a la vez y luego soltadas",
-	"keyboard_map.family.sequence": "Un atajo y luego una tecla",
-	"keyboard_map.family.fixed": "Integrado",
 	"keyboard_map.family.shortcut": "Atajos",
 	"keyboard_map.family.script": "Gestión de {@app}",
 	"keyboard_map.family.layer": "Capas",

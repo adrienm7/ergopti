@@ -20,7 +20,8 @@
 _KMAP_Plain(Value) => _LayMgrWeb_Json(JsonParse(_LayMgrWeb_Json(Value)))
 
 _KMAP_Builder(Labels) => KeyboardMapSnapshot(Map("layout", "Test", "label", (Action) => Labels[Action],
-	"hold_label", (Modifiers) => "held " . Modifiers))
+	"hold_label", (Modifiers) => "held " . Modifiers,
+	"dance_hold", (Value) => Map(Value == "ctrl" ? "modifier" : "action", Value)))
 
 _KMAP_Replay(Labels, Vector) {
 	State := Vector["state"]
@@ -37,6 +38,8 @@ _KMAP_Replay(Labels, Vector) {
 		Snapshot.TapKey(Key["id"], Key["code"], Key["action"], true)
 	if State.Has("layer")
 		Snapshot.Layer(State["layer"], true)
+	for Found in State.Get("sequences", [])
+		Snapshot.Sequence(Found)
 	for Gesture in State.Get("gestures", [])
 		Snapshot.Gesture(Gesture["slot"], Gesture["where"], Gesture["action"], true)
 	Built := Snapshot.Snapshot()
@@ -87,7 +90,8 @@ _KMAP_WithSettings(Body, *) {
 	SavedChordsOn := IsSet(ScriptShortcutChordsOn) ? ScriptShortcutChordsOn : false
 	SavedSlots := IsSet(SCRIPT_SHORTCUT_SLOTS) ? SCRIPT_SHORTCUT_SLOTS : []
 	try {
-		TapHold := Map("keys", Map("caps_lock", Map("enabled", true, "tap_action", "enter", "hold_modifier", "ctrl")))
+		TapHold := Map("keys", Map("caps_lock", Map("enabled", true, "tap_action", "enter", "hold_modifier", "ctrl",
+			"tap_action_2", "copy", "hold_after_taps_1", "nav")))
 		NavLayerWritten := Map("KeyW", "doc_start")
 		KeyboardShortcutAssignments := Map("primary_g", "search")
 		GestureAssignments := Map("tap_3", "copy")
@@ -107,6 +111,10 @@ _KMAP_WithSettings(Body, *) {
 _KMAP_Live() {
 	Snapshot := KeyboardMap_Snapshot()
 	Families := ""
+	Opened := 0
+	for Row in Snapshot["rows"]
+		Opened += Row["family"] == "tap_hold" && Row.Get("taps", 1) == 2 && Row.Get("opens", "") == "nav"
+	AssertEqual(1, Opened, "a hold after one tap opens its layer")
 	for Row in Snapshot["rows"]
 		Families .= Row["family"] . ":" . Row.Get("action", Row.Get("binding", "")) . " "
 	for Wanted in ["tap_hold:enter ", "tap_hold:hold:ctrl ", "layer:doc_start ", "shortcut:search ", "key:caps_word ", "script:script_reload ", "gesture:copy "]

@@ -15,7 +15,7 @@ local LOG = "menu.tap_holds.picker"
 
 -- The id of the remap catalogue's "no action" entry. The shared picker draws
 -- its own row for it, so the catalogue's entry is not listed twice.
-M.NONE_ACTION_ID = "none"
+M.NONE_ACTION_ID = require("tap_hold.engine.tap_dance_fields").NONE
 
 --- Whether one catalogue action may fill a slot.
 ---   "tap"   — excludes actions with tappable == false (modifiers, combos, layer-hold).

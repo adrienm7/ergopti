@@ -11,7 +11,8 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.keyboard.keyboard_map_contract").register(helpers)
+local Contract = require("tests.lua.keyboard.keyboard_map_contract")
+Contract.register(helpers)
 
 local LABELS = { backspace = "⌫ Backspace", caps_word = "CapsWord", copy = "Copy", none = "∅" }
 
@@ -36,6 +37,9 @@ local function stubs(opts)
 			get_combo_tap_action = function(id) return id == "a" and "caps_word" or "none" end,
 			get_combo_hold_action = function(id) return id == "a" and "hold_nav" or "none" end,
 			get_combo_combo_action = function() return "copy" end,
+			get_dance_slot = function(id, field)
+				return id == "left_command" and ({ tap_action_2 = "copy", hold_after_taps_1 = "hold_nav" })[field] or "none"
+			end,
 			get_nav_layer = function() return { KeyA = "copy" } end,
 		},
 		["gestures.engine"] = {
@@ -60,6 +64,12 @@ local function stubs(opts)
 			keys = function() return { { id = "number_row_left", hs = { 50, 10 } } } end,
 			get_action = function() return "copy" end,
 		},
+		["shortcuts.engine.sequences"] = {
+			list = function()
+				return { { id = "double-shift", kind = "taps", count = 2, steps = { { modifiers = { "shift" } } },
+					action = "caps_word", scope = "all", apps = {}, enabled = true, refused = false } }
+			end,
+		},
 		["layouts.engine.registry.emulation"] = {
 			levels = function() return opts.levels end,
 			status = function() return { id = "ergopti" } end,
@@ -79,8 +89,8 @@ local function snapshot()
 	return result
 end
 
-require("tests.lua.keyboard.keyboard_map_contract").register_window(helpers, {
-	os = "macos", stubs = stubs, snapshot = snapshot, primary = "cmd", tap_holds = 3,
+Contract.register_window(helpers, {
+	os = "macos", stubs = stubs, snapshot = snapshot, primary = "cmd", tap_holds = 5,
 	system = { code = "KeyA", text = "q" },
 	check_system = function(found) helpers.assert_nil(found.levels.base.Enter, "a named key types no character") end,
 })

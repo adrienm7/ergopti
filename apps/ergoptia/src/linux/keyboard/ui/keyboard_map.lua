@@ -43,7 +43,7 @@ local window = SessionWindow.new({ app_id = KeyboardMap.APP_ID, name = "keyboard
 
 --- The layout typing uses now: its name and what its keys type.
 --- @return string name
---- @return table levels keylayout_emulation M.levels' shape.
+--- @return table levels emulation_levels M.of's shape.
 local function layout()
 	local Emulation = require("layouts.engine.registry.emulation")
 	local Keymap = require("layouts.adapters.keyboard_layout")
@@ -73,6 +73,13 @@ local function add_tap_holds(map, tap_holds, live)
 		if keys[entry.id] then map:tap_hold(entry.id, keys[entry.id], on) end
 	end
 	map:layer(tap_holds.nav_layer(), on)
+end
+
+--- What a hold after some taps does: a layer, modifiers or an action.
+local function dance_hold_of(tap_holds)
+	local kinds = {}
+	for _, option in ipairs(tap_holds.hold_options()) do kinds[option.id] = option.kind end
+	return function(value) return { [kinds[value] or "action"] = value } end
 end
 
 --- The ordered pairs of keys and the pairs pressed together.
@@ -123,10 +130,12 @@ function M.snapshot(state)
 		os = OS, paused = paused, layout = name, levels = levels,
 		label = Gestures.get_action_label,
 		hold_label = function(modifiers) return KeyNames.combo_label(modifiers, OS, I18n.get) end,
+		dance = { fields = TapHolds.tap_dance_fields(), hold_of = dance_hold_of(TapHolds) },
 	})
 	add_tap_holds(map, TapHolds, not paused)
 	add_pairs(map, TapHolds, not paused)
 	add_shortcuts(map, not paused)
+	map:sequences(require("shortcuts.engine.sequences").list())
 	map:gestures(Gestures.get_all_actions(), not paused and Gestures.is_enabled() == true,
 		Gestures.slot_label)
 	return map:snapshot()
@@ -152,6 +161,7 @@ function M.open()
 				return require("layouts.ui.layout_manager.bridge").open_editor_window(
 					require("core.ui.ui.webview_manager"), { nav = true })
 			end,
+			edit_sequences = function() return require("shortcuts.ui.sequences_editor").open() end,
 		})
 		return owner
 	end)

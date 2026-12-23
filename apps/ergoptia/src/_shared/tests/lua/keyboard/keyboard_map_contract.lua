@@ -22,16 +22,27 @@ local FEED = {
 	{ "shortcuts", function(map, shortcut) map:shortcut(shortcut.slot, shortcut.action, true) end },
 	{ "tap_keys", function(map, key) map:tap_key(key.id, key.code, key.action, true) end },
 	{ "layer", function(map, written) map:layer(written, true) end },
-	{ "fixed", function(map, rule) map:fixed(rule.keys, rule.action, true) end },
+	{ "sequences", function(map, found) map:sequence(found) end },
 	{ "gestures", function(map, gesture) map:gesture(gesture.slot, gesture.where, gesture.action, true) end },
 }
+
+--- The tap-dance fields, from the shared file's own declaration, and a hold that
+--- is the modifiers « ctrl » or an action.
+local function dance()
+	local handle = assert(io.open(require("core.fs.engine.paths").shared("tap_hold/data/shared_file.toml"), "rb"))
+	local document = require("core.text.engine.toml_codec").decode(handle:read("*a"))
+	handle:close()
+	return { fields = require("tap_hold.engine.tap_dance_fields").parse(document.tap_dance),
+		hold_of = function(value) return { [value == "ctrl" and "modifier" or "action"] = value } end }
+end
+M.dance = dance
 
 --- Builds a case's snapshot from its settings.
 local function snapshot_of(KeyboardMap, case, labels)
 	local map = KeyboardMap.new({
 		os = case.os, layout = "Test", levels = {},
 		label = function(action) return labels[action] end,
-		hold_label = function(modifiers) return "held " .. modifiers end,
+		hold_label = function(modifiers) return "held " .. modifiers end, dance = dance(),
 	})
 	local state = {}
 	for name, settings in pairs(case.state) do state[name] = settings end
@@ -71,7 +82,7 @@ function M.register(helpers)
 			local opened = 0
 			Editors.offer({ slot = "tap", family = "tap_hold", key = "contract_key" }, function() opened = opened + 1 end)
 			local map = KeyboardMap.new({ os = "linux",
-				label = function(action) return action end, hold_label = function(modifiers) return modifiers end })
+				label = function(action) return action end, hold_label = function(modifiers) return modifiers end, dance = dance() })
 			map:tap_hold("contract_key", { tap_action = "copy", hold_modifier = "ctrl" }, true)
 			local rows = map:snapshot().rows
 			helpers.assert_nil(rows[2].ref, "no menu row offers the hold")
@@ -96,11 +107,14 @@ function M.register(helpers)
 			local session = KeyboardMap.session({
 				snapshot = function() asked = asked + 1 return { rows = {} } end,
 				edit_layer = function() edited = edited + 1 end,
+				edit_sequences = function() edited = edited + 10 end,
 			})
 			helpers.assert_true(type(session:handle("ready")) == "table")
 			helpers.assert_true(type(session:handle({ action = "refresh" })) == "table")
 			helpers.assert_nil(session:handle({ action = "edit", ref = { family = "layer" } }))
 			helpers.assert_eq(edited, 1)
+			helpers.assert_nil(session:handle({ action = "edit", ref = { family = "sequences" } }))
+			helpers.assert_eq(edited, 11, "the double taps and sequences open their own window")
 			helpers.assert_nil(session:handle({ action = "edit", ref = "layer" }))
 			local _, close = session:handle({ action = "close" })
 			helpers.assert_true(close, "the page asked to close")
@@ -148,6 +162,12 @@ function M.register_window(helpers, driver)
 			local holds = rows_of(found, "tap_hold")
 			helpers.assert_eq(#holds, driver.tap_holds)
 			helpers.assert_eq(holds[2].opens, "nav", "the layer hold opens its layer")
+			helpers.assert_eq(holds[3].taps, 2, "the taps of a dance follow")
+			helpers.assert_eq(holds[3].action, "copy")
+			helpers.assert_eq(holds[4].opens, "nav", "a hold after one tap may open the layer")
+			local taps = rows_of(found, "taps")
+			helpers.assert_eq(#taps, 1, "a double tap is shown")
+			helpers.assert_eq(taps[1].ref.family, "sequences", "it opens its editor")
 			local pairs_found = rows_of(found, "pair")
 			helpers.assert_eq(#pairs_found, 2, "a tap and a hold")
 			helpers.assert_eq(pairs_found[2].opens, "nav", "a pair's hold may open the layer")

@@ -8167,8 +8167,6 @@
 	"keyboard_map.family.pair": "Одна клавіша, потім інша",
 	"keyboard_map.family.chord": "Клавіші, натиснуті разом",
 	"keyboard_map.family.release": "Натиснуті разом, потім відпущені",
-	"keyboard_map.family.sequence": "Скорочення, потім клавіша",
-	"keyboard_map.family.fixed": "Вбудовані",
 	"keyboard_map.family.shortcut": "Скорочення",
 	"keyboard_map.family.script": "Керування {@app}",
 	"keyboard_map.family.layer": "Шари",

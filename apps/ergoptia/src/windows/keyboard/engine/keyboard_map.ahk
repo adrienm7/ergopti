@@ -23,17 +23,16 @@
 class KeyboardMapSnapshot {
 	static SCHEMA := 1
 	static OS := "windows"
-	; The order a tap-hold key's repeated taps are read in (tap_hold/data/SCHEMA.md).
-	static MOST_TAPS := 5
-	; Slot suffixes that name a character by a word.
-	static CHARACTER_OF := Map("period", ".", "comma", ",", "quote", "'", "star", "★")
+	; The character of the star key's slots, beside the signs the sequences name.
+	static STAR := Map("star", "★")
 
 	/**
 	 * Starts a snapshot.
 	 * @param {Map} Opts - "paused", "layout" (the layout's name), "levels" (level -> W3C code ->
 	 *   text, or Map("dead", accent)), "label" (Action) => its label, "hold_label" (Modifiers) =>
-	 *   the name of held modifiers such as "ctrl+shift", "editors" (the families whose editor
-	 *   the driver opens -> true).
+	 *   the name of held modifiers such as "ctrl+shift", "dance_hold" (Value) => what a hold
+	 *   after some taps does, as AddHold's Hold, "editors" (the families whose editor the
+	 *   driver opens -> true).
 	 */
 	__New(Opts) {
 		if !(Opts is Map) || !IsObject(Opts.Get("label", 0)) || !IsObject(Opts.Get("hold_label", 0))
@@ -63,14 +62,14 @@ class KeyboardMapSnapshot {
 	}
 
 	/**
-	 * Adds a hold: a layer to open, or modifiers.
+	 * Adds a hold: a layer to open, modifiers, or an action.
 	 * @param {Map} Row - A row without its effect.
-	 * @param {String} Layer - The layer, "" for none.
-	 * @param {String} Modifier - The modifiers held, "" for none.
+	 * @param {Map} Hold - "layer", "modifier" or "action", the first one set counting.
 	 * @param {Boolean} On
 	 * @param {Map|String} Ref
 	 */
-	AddHold(Row, Layer, Modifier, On, Ref := "") {
+	AddHold(Row, Hold, On, Ref := "") {
+		Layer := Hold.Get("layer", ""), Modifier := Hold.Get("modifier", "")
 		Row["hold"] := LayMgrJsonBool_Of(true)
 		if KeyboardMapSnapshot.IsSet(Layer) {
 			Row["opens"] := Layer
@@ -79,7 +78,8 @@ class KeyboardMapSnapshot {
 			Action := "hold:" . Modifier
 			this.Labels[Action] := this.Opts["hold_label"].Call(Modifier)
 			this.Add(Row, Action, On, Ref)
-		}
+		} else
+			this.Add(Row, Hold.Get("action", ""), On, Ref)
 	}
 
 	_Push(Row, On, Ref) {
@@ -100,11 +100,13 @@ class KeyboardMapSnapshot {
 		Ref := (Slot) => Map("family", "tap_hold", "key", Key, "slot", Slot)
 		Row := () => Map("family", "tap_hold", "keys", [Key])
 		this.Add(Row(), Fields.Get("tap_action", ""), Live, Ref("tap"))
-		this.AddHold(Row(), Fields.Get("hold_layer", ""), Fields.Get("hold_modifier", ""), Live, Ref("hold"))
-		loop KeyboardMapSnapshot.MOST_TAPS - 1 {
-			Count := A_Index + 1
-			this.Add(this._Taps(Row(), Count), Fields.Get("tap_action_" . Count, ""), Live)
-			this.AddHold(this._Taps(Row(), Count), "", Fields.Get("hold_after_taps_" . Count, ""), Live)
+		this.AddHold(Row(), Map("layer", Fields.Get("hold_layer", ""), "modifier", Fields.Get("hold_modifier", "")), Live, Ref("hold"))
+		HoldFields := TapDanceHoldFields()
+		for Index, TapField in TapDanceTapFields() {
+			this.Add(this._Taps(Row(), Index + 1), Fields.Get(TapField, ""), Live, Ref(TapField))
+			Hold := Fields.Get(HoldFields[Index], "")
+			if KeyboardMapSnapshot.IsSet(Hold)
+				this.AddHold(this._Taps(Row(), Index + 1), this.Opts["dance_hold"].Call(Hold), Live, Ref(HoldFields[Index]))
 		}
 	}
 
@@ -124,8 +126,7 @@ class KeyboardMapSnapshot {
 		Row := (Family) => Map("family", Family, "keys", [First, Second])
 		Ref := (Slot) => Map("family", "pair", "first", First, "second", Second, "slot", Slot)
 		this.Add(Row("pair"), Slots.Get("tap", ""), On, Ref("tap"))
-		Hold := Slots.Get("hold", Map())
-		this.AddHold(Row("pair"), Hold.Get("layer", ""), Hold.Get("modifier", ""), On, Ref("hold"))
+		this.AddHold(Row("pair"), Slots.Get("hold", Map()), On, Ref("hold"))
 		this.Add(Row("chord"), Slots.Get("chord", ""), On, Ref("chord"))
 	}
 
@@ -152,6 +153,46 @@ class KeyboardMapSnapshot {
 			Map("family", "tap_key", "id", Id))
 	}
 
+	/** A slot's key as the page reads one: by the character it types, or by its name. */
+	static KeyOf(Name) {
+		Character := KeyboardMapSnapshot.STAR.Get(Name,
+			ShortcutSequencesData().KeySigns.Get(Name, StrLen(Name) == 1 ? Name : ""))
+		return Character != "" ? "char:" . Character : Name
+	}
+
+	/**
+	 * Adds a double tap, a sequence or a release; a trigger the listing cannot read is
+	 * shown as a sequence, by the way it is written.
+	 * @param {Map} Found - A row of ShortcutSequenceListing.
+	 */
+	Sequence(Found) {
+		Kind := Found.Get("kind", "")
+		Row := Map("family", Kind != "" ? Kind : "sequence")
+		if (Found["scope"] != "all")
+			Row["scope"] := Found["scope"], Row["apps"] := Found["apps"]
+		if Found["refused"]
+			Row["refused"] := LayMgrJsonBool_Of(true)
+		if (Kind == "release")
+			Row["keys"] := [Found["steps"][1]["key"], Found["steps"][2]["key"]]
+		else if !Found["steps"].Length
+			Row["where"] := Found["id"]
+		else {
+			Row["steps"] := []
+			for Step in Found["steps"] {
+				; A step with neither key nor modifier is the leader nobody set.
+				Read := Map()
+				if (Step.Get("key", "") != "")
+					Read["key"] := KeyboardMapSnapshot.KeyOf(Step["key"])
+				if Step["modifiers"].Length
+					Read["modifiers"] := Step["modifiers"]
+				Row["steps"].Push(Read)
+			}
+			if Found["count"] > 0
+				Row["taps"] := Found["count"]
+		}
+		this.Add(Row, Found["action"], Found["enabled"], Map("family", "sequences"))
+	}
+
 	/**
 	 * Adds a keyboard shortcut.
 	 * @param {String} Slot - Slot id (primary_g, physical…).
@@ -172,8 +213,7 @@ class KeyboardMapSnapshot {
 		} else {
 			Native := SlotRoleNative(Slot)
 			Modifiers := Native["modifiers"]
-			Character := KeyboardMapSnapshot.CHARACTER_OF.Get(Native["key"], StrLen(Native["key"]) == 1 ? Native["key"] : "")
-			Key := Character != "" ? "char:" . Character : Native["key"]
+			Key := KeyboardMapSnapshot.KeyOf(Native["key"])
 		}
 		this.Add(Map("family", "shortcut", "keys", [Key], "modifiers", Modifiers), Action, On,
 			Map("family", "shortcut", "slot", Slot))

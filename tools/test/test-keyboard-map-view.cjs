@@ -87,6 +87,21 @@ assert.deepEqual(
 );
 assert.deepEqual(plain(mixed.numbersByKey().get('KeyS')), [3]);
 
+// A repeated tap belongs to the presses; a sequence to the combinations, linked when it
+// goes from one key to another, and only numbered when it is longer.
+const step = (key, ...modifiers) => ({ key, modifiers });
+const stepped = readerOf([
+	row('taps', undefined, { steps: [step(undefined, 'shift')], taps: 2, action: 'copy' }),
+	row('sequence', undefined, { steps: [step('KeyK', 'ctrl'), step('KeyS')], action: 'copy' }),
+	row('sequence', undefined, { steps: [step('KeyK'), step('KeyD'), step('KeyF')], action: 'copy' })
+]);
+assert.deepEqual(plain(stepped.kindsOf('ShiftRight')), ['repeat'], 'either Shift');
+assert.deepEqual(plain(stepped.kindsOf('KeyK')), ['combination']);
+assert.equal(view.viewOf(stepped.entries[0]), 'presses');
+assert.deepEqual(plain(stepped.links({ entry: null, key: null }).map(({ number }) => number)), [1]);
+assert.deepEqual(plain(stepped.numbersByKey().get('KeyK')), [1, 2]);
+assert.deepEqual(plain(stepped.numbersByKey().get('KeyF')), [2], 'the third key too');
+
 // A label takes the middle of its key: half its width, a third of its height.
 const LABEL = { width: 0.25, height: 0.15 };
 const covers = (key, a, b) => {

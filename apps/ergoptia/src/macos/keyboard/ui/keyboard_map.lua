@@ -18,6 +18,7 @@
 
 local M = {}
 
+local Defaults = require("keyboard.engine.runtime.defaults")
 local I18n = require("core.i18n.engine.i18n")
 local KeyboardMap = require("keyboard.engine.keyboard_map")
 local KeyNames = require("platform.input.keycodes.key_names")
@@ -41,7 +42,7 @@ local window = SessionWindow.new({ app_id = KeyboardMap.APP_ID, bridge = Keyboar
 
 --- The layout typing uses now: its name and what its keys type.
 --- @return string name
---- @return table levels keylayout_emulation M.levels' shape.
+--- @return table levels emulation_levels M.of's shape.
 local function layout()
 	local Emulation = require("layouts.engine.registry.emulation")
 	local KeyboardShortcuts = require("shortcuts.engine.keyboard_shortcuts")
@@ -75,8 +76,9 @@ local function add_tap_holds(map, remap, definitions, live)
 	local on = live and remap.get_tap_holds_enabled() == true
 	for _, key in ipairs(remap.TAP_HOLD_KEYS) do
 		local hold = hold_of(definitions, remap.get_hold_action(key.id))
-		map:tap_hold(key.id, { tap_action = remap.get_tap_action(key.id), hold_layer = hold.layer,
-			hold_action = hold.action }, on)
+		local fields = { tap_action = remap.get_tap_action(key.id), hold_layer = hold.layer, hold_action = hold.action }
+		for _, field in ipairs(Defaults.tap_dance_fields.all) do fields[field] = remap.get_dance_slot(key.id, field) end
+		map:tap_hold(key.id, fields, on)
 	end
 	map:layer(remap.get_nav_layer(), on)
 end
@@ -129,10 +131,12 @@ function M.snapshot()
 			return definitions[action] and definitions[action].label or gestures.get_action_label(action)
 		end,
 		hold_label = function(modifiers) return KeyNames.combo_label(modifiers, OS, I18n.get) end,
+		dance = { fields = Defaults.tap_dance_fields, hold_of = function(action) return hold_of(definitions, action) end },
 	})
 	add_tap_holds(map, remap, definitions, live)
 	add_pairs(map, remap, definitions, live)
 	add_shortcuts(map, live)
+	map:sequences(require("shortcuts.engine.sequences").list())
 	map:gestures(gestures.get_all_actions(), live and gestures.is_enabled() == true,
 		function(slot) return I18n.get("gesture.slots." .. slot) end)
 	return map:snapshot()
@@ -154,6 +158,7 @@ function M.open()
 		return { session = KeyboardMap.session({
 			snapshot = M.snapshot,
 			edit_layer = function() return require("core.ui.ui.window_toggle").press("studio_nav") end,
+			edit_sequences = function() return require("shortcuts.ui.sequences_editor").open() end,
 		}) }
 	end)
 end

@@ -8167,8 +8167,6 @@
 	"keyboard_map.family.pair": "한 키, 이어서 다른 키",
 	"keyboard_map.family.chord": "함께 누르는 키",
 	"keyboard_map.family.release": "함께 눌렀다 떼는 키",
-	"keyboard_map.family.sequence": "단축키, 이어서 키",
-	"keyboard_map.family.fixed": "내장",
 	"keyboard_map.family.shortcut": "단축키",
 	"keyboard_map.family.script": "{@app} 관리",
 	"keyboard_map.family.layer": "레이어",

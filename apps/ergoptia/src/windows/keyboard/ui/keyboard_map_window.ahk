@@ -35,6 +35,7 @@ global KEYBOARD_MAP_APP_ID := WindowApp.KEYBOARD_MAP
 ; the ones their menu rows open.
 global KEYBOARD_MAP_EDITORS := Map(
 	"layer", (Ref) => GestureToggleOrFocusUI("studio_nav"),
+	"sequences", (Ref) => ShortcutSequencesEditor_Open(),
 	"tap_hold", _KeyboardMap_EditTapHold,
 	"pair", _KeyboardMap_EditPair,
 	"script", (Ref) => ScriptShortcutOpenPicker(Ref["slot"]),
@@ -119,7 +120,16 @@ KeyboardMap_Shows(Ref) {
 
 _KeyboardMap_EditTapHold(Ref) {
 	Name := _KeyboardMap_KeyLabel(TapHoldKeyDefs(), Ref["key"])
+	if TapDanceIsField(Ref["slot"])
+		return _TH_MakeDancePickerFn(Ref["key"], Name, Ref["slot"], _KeyboardMap_IsDanceHold(Ref["slot"])).Call()
 	return (Ref["slot"] == "hold" ? _TH_MakeHoldPickerFn(Ref["key"], Name) : _TH_MakeTapPickerFn(Ref["key"], Name, "")).Call()
+}
+
+_KeyboardMap_IsDanceHold(Field) {
+	for Name in TapDanceHoldFields()
+		if (Name == Field)
+			return true
+	return false
 }
 
 _KeyboardMap_EditPair(Ref) {
@@ -155,10 +165,13 @@ KeyboardMap_Snapshot() {
 	Live := !A_IsSuspended
 	Snapshot := KeyboardMapSnapshot(Map("paused", !Live, "layout", LayoutManager_ActiveId(),
 		"levels", _KeyboardMap_Levels(), "editors", KEYBOARD_MAP_EDITORS,
-		"label", (Action) => GestureActionDisplayLabel(Action), "hold_label", (Modifiers) => KeyNameComboLabel(Modifiers)))
+		"label", (Action) => GestureActionDisplayLabel(Action), "hold_label", (Modifiers) => KeyNameComboLabel(Modifiers),
+		"dance_hold", _KeyboardMap_DanceHold))
 	_KeyboardMap_AddTapHolds(Snapshot, Live)
 	_KeyboardMap_AddPairs(Snapshot, Live)
 	_KeyboardMap_AddShortcuts(Snapshot, Live)
+	for Found in ShortcutSequencesList()
+		Snapshot.Sequence(Found)
 	_KeyboardMap_AddGestures(Snapshot, Live)
 	return Snapshot.Snapshot()
 }
@@ -172,6 +185,15 @@ _KeyboardMap_AddTapHolds(Snapshot, Live) {
 		if Keys.Has(KeyDef["id"])
 			Snapshot.TapHold(KeyDef["id"], Keys[KeyDef["id"]], On)
 	Snapshot.Layer(NavLayerWritten, On)
+}
+
+; What a hold after some taps does, as the tap dance runs it: a layer, modifiers or an action.
+_KeyboardMap_DanceHold(Value) {
+	Value := Trim(Value)
+	if _KeyCombinationHoldIsLayer(Value)
+		return Map("layer", Value)
+	Parts := _TapHoldHoldModifierParts(Value, &Invalid)
+	return Map(!Invalid.Length && Parts.Length ? "modifier" : "action", Value)
 }
 
 ; The ordered pairs of keys and the pairs pressed together.

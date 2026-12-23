@@ -14,6 +14,7 @@ local Logger = require("core.logger.engine.logger")
 local Defaults = require("keyboard.engine.runtime.defaults")
 local ManifestMenu = require("menu.engine.manifest_menu")
 local ConfigKeys = require("settings.engine.keys")
+local SettingEditors = require("keyboard.engine.setting_editors")
 
 local LOG = "menu.tap_holds"
 local NONE, EMPTY = "none", "—"
@@ -60,13 +61,13 @@ function M.build(karabiner, key_id, label_of, open)
 	local rows = {}
 	local function add(command, field, is_hold, taps)
 		local current = action_of(karabiner, key_id, field)
-		local row = ManifestMenu.command_row("tap_hold_dance_slot_rows", command, {
-			[command] = function()
-				return open({ slot = is_hold and "hold" or "tap", field = field,
-					presentation_id = is_hold and "tap_hold_hold_action" or "tap_hold_action",
-					getter = "get_dance_slot", setter = "set_dance_slot" })
-			end,
-		}, {
+		local function pick()
+			return open({ slot = is_hold and "hold" or "tap", field = field,
+				presentation_id = is_hold and "tap_hold_hold_action" or "tap_hold_action",
+				getter = "get_dance_slot", setter = "set_dance_slot" })
+		end
+		SettingEditors.offer({ family = "tap_hold", key = key_id, slot = field }, pick)
+		local row = ManifestMenu.command_row("tap_hold_dance_slot_rows", command, { [command] = pick }, {
 			["tap_hold_dance_taps"] = function() return tostring(taps) end,
 			["tap_hold_dance_slot_caption"] = function()
 				return current == NONE and EMPTY or label_of(current)

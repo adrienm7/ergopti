@@ -108,13 +108,33 @@ const KeyboardMapWords = (function () {
 			: LayerModel.describeBinding(entry.binding, keyView(of));
 	}
 
+	/** One key after another: « Ctrl + K, then S ». */
+	const inOrder = (names) =>
+		names.reduce((first, second) => t('keyboard_map.trigger.then', { first, second }));
+
+	/** A step of a sequence: « Ctrl + K », « Shift », or that no leader is set. */
+	function step(of, { modifiers, key }) {
+		const names = modifiers.map((id) => modifierName(of, id));
+		if (key) names.push(key.code ? keyName(of, key.code) : key.character.toLocaleUpperCase());
+		return names.join(' + ') || t('shortcut_sequences.leader_unset');
+	}
+
+	/** The programs a setting is kept to, or kept from. */
+	const scope = (of, entry) =>
+		`${t(`shortcut_sequences.editor.scope.${entry.scope}`)} (${entry.apps.join(', ')})`;
+
+	/** What is pressed, as many times as it takes: « Ctrl + C, 2 times ». */
+	const often = (entry, key) =>
+		entry.taps > 1 ? t('keyboard_map.trigger.times', { key, count: entry.taps }) : key;
+
 	/** How an entry is asked for, in words: « Left Alt, then Caps Lock ». */
 	function trigger(of, entry) {
+		if (entry.where) return entry.where;
+		if (entry.steps) return often(entry, inOrder(entry.steps.map((each) => step(of, each))));
 		const names = entry.codes.map((code, index) =>
 			code ? keyName(of, code) : entry.characters[index].toLocaleUpperCase()
 		);
 		const together = names.join(' + ');
-		if (entry.family === 'gesture') return entry.where;
 		if (entry.family === 'release') return t('keyboard_map.trigger.released', { keys: together });
 		if (entry.family === 'chord' || entry.family === 'script') return together;
 		if (entry.family === 'layer') {
@@ -122,10 +142,8 @@ const KeyboardMapWords = (function () {
 			return holder ? `${keyName(of, holder)} + ${together}` : together;
 		}
 		const first = [...entry.modifiers.map((id) => modifierName(of, id)), names[0]].join(' + ');
-		const asked = names[1] ? t('keyboard_map.trigger.then', { first, second: names[1] }) : first;
-		const often =
-			entry.taps > 1 ? t('keyboard_map.trigger.times', { key: asked, count: entry.taps }) : asked;
-		return entry.hold ? t('keyboard_map.trigger.held', { key: often }) : often;
+		const asked = often(entry, inOrder([first, ...names.slice(1)]));
+		return entry.hold ? t('keyboard_map.trigger.held', { key: asked }) : asked;
 	}
 
 	/** An entry's sign, short words and whole name, for a drawn key. */
@@ -146,7 +164,17 @@ const KeyboardMapWords = (function () {
 		return { sign: icon.replace(/\s+/g, ''), words: text || name, name };
 	}
 
-	const SAYS = { caption, effect, keyName, layerName, modifierName, shortName, trigger, typed };
+	const SAYS = {
+		caption,
+		effect,
+		keyName,
+		layerName,
+		modifierName,
+		scope,
+		shortName,
+		trigger,
+		typed
+	};
 
 	/**
 	 * What says one map.

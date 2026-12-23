@@ -24,6 +24,19 @@ const ROWS = [
 	row('script', ['alt_gr', 'backspace'], { action: 'script_reload' }),
 	row('shortcut', ['char:s'], { action: 'copy', modifiers: ['win'] }),
 	row('shortcut', ['F5'], { action: 'enter', modifiers: ['ctrl', 'shift'] }),
+	row('taps', undefined, { steps: [{ modifiers: ['shift'] }], taps: 2, action: 'caps_word' }),
+	row('sequence', undefined, {
+		steps: [{ modifiers: ['ctrl'], key: 'char:s' }, { key: 'char:d' }],
+		scope: 'only',
+		apps: ['code'],
+		action: 'copy'
+	}),
+	row('sequence', undefined, {
+		where: 'seq-nonsense',
+		refused: true,
+		action: 'copy',
+		on: false
+	}),
 	row('gesture', [], { action: 'copy', where: 'Three fingers up' }),
 	...Object.entries({
 		KeyE: 'arrow_up',

@@ -24,9 +24,10 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const UI = repoPaths.abs('lab.ui');
-// Bytes measured on 2026-12-23. The typing window is 80 KB lighter than before its
-// redesign: it loads the keyboard drawing alone, not the whole keyviz bundle.
-const BUDGET = Object.freeze({ metrics_typing: 1052045, metrics_apps: 517826 });
+// Bytes measured on 2026-12-23. The typing window is 88 KB lighter than before its
+// redesign: it loads the keyboard drawing alone, not the whole keyviz bundle, and that
+// drawing has no legend for the keys that run an action.
+const BUDGET = Object.freeze({ metrics_typing: 1044054, metrics_apps: 517598 });
 
 /**
  * The files a page loads, itself first.

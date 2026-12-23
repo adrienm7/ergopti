@@ -8167,8 +8167,6 @@
 	"keyboard_map.family.pair": "מקש אחד, ואז אחר",
 	"keyboard_map.family.chord": "מקשים שנלחצים יחד",
 	"keyboard_map.family.release": "נלחצים יחד, ואז משוחררים",
-	"keyboard_map.family.sequence": "קיצור, ואז מקש",
-	"keyboard_map.family.fixed": "מובנה",
 	"keyboard_map.family.shortcut": "קיצורים",
 	"keyboard_map.family.script": "ניהול {@app}",
 	"keyboard_map.family.layer": "שכבות",
