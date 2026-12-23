@@ -12,7 +12,7 @@ import * as whole from '../../../src/web/index.js';
 import * as drawing from '../../../src/common/drawing.js';
 
 const ENTRY = new URL('../../../src/common/drawing.js', import.meta.url);
-const HEAVY = /geometries\/|keylayout\.js|panels\.js|\/web\//;
+const HEAVY = /geometries\/|keylayout\.js|panels\.js|action_legend\.js|\/web\//;
 
 /** Every module an entry loads, itself included. */
 function loaded(entry, seen = new Set()) {

@@ -25,10 +25,9 @@
  * ==============================================================================
  */
 
-import { wholeWords } from './action_legend.js';
 import { LOOKS, checkLook, legendEntry } from './legends.js';
 import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
-import { deadKeyText, visibleText } from './text.js';
+import { deadKeyText, visibleText, wholeWords } from './text.js';
 import { geometryBounds, validateGeometry } from './geometry.js';
 
 /** The four slots of a key, in reading order of their legends. */

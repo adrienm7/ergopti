@@ -176,8 +176,11 @@ const keyboard = mountKeyviz(element, {
 ```
 
 A page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`. It holds the view model,
-the renderers and the moves between keys. It leaves out the shipped geometries, the `.keylayout` reader and the
-interactive board. It weighs about half, and draws the same.
+the renderers and the moves between keys. It leaves out the shipped geometries, the `.keylayout` reader, the
+interactive board and the legend of a key that runs an `action`. It weighs about a third, and draws the same.
+
+The mounted board draws those legends itself. A page that renders strings passes the legend:
+`renderSvg(view, { actionLegend: renderActionLegend })`.
 
 Without `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a
 page that wants the same rules).

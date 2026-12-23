@@ -33,6 +33,7 @@
 
 import { buildViewModel, format } from '../common/view_model.js';
 import { renderSvgParts, renderTable } from '../common/render.js';
+import { renderActionLegend } from '../common/action_legend.js';
 import { deadKeyText } from '../common/text.js';
 import { LOOKS, checkLook } from '../common/legends.js';
 import { getGeometry } from '../common/geometries/index.js';
@@ -313,7 +314,7 @@ export function mountKeyviz(container, config) {
 		// A page may let the reader move keys only while it edits (update({onMove})).
 		if (typeof state.onMove === 'function') root.dataset.movable = 'true';
 		else delete root.dataset.movable;
-		drawKeys(renderSvgParts(view, { focusId, id, look, ink }));
+		drawKeys(renderSvgParts(view, { focusId, id, look, ink, actionLegend: renderActionLegend }));
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;
