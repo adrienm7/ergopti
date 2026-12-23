@@ -225,10 +225,16 @@ async function focusedStop() {
 		rect.bottom > 0 &&
 		rect.left < innerWidth &&
 		rect.top < innerHeight;
+	const nodes = (window.__stopNodes = window.__stopNodes || new WeakMap());
+	if (!nodes.has(element)) {
+		window.__stopCount = (window.__stopCount || 0) + 1;
+		nodes.set(element, window.__stopCount);
+	}
 	const name = `${element.tagName.toLowerCase()}${element.id ? '#' + element.id : ''}`;
 	return {
 		id: `${name}@${order} «${label}»`,
 		key: `${name} «${label}»`,
+		node: nodes.get(element),
 		order,
 		visible,
 		tabindex: element.tabIndex,
