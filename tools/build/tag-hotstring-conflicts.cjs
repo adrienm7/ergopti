@@ -21,8 +21,20 @@
  * Triggers are compared lowercased, NFC, with ’ read as '. A trigger whose case
  * is neither lower, upper nor title case (`OUi`) is never a word, and an entry
  * whose output is its own trigger (an identity mask that stops a shorter rule)
- * is never tagged: dropping the mask would let the rule it masks fire. A
+ * is never tagged: dropping the mask would let the rule it masks fire, and a
+ * word where a mask completes on the same key (`arrêt`) counts for no rule. A
  * language pack is never tagged with its own language, which it is written for.
+ *
+ * A list that declares `forms` (English, protected by default) goes further:
+ *   - its words are typed with each ending too (parents', ship's), the extra
+ *     words (don't) and one closing punctuation mark after them;
+ *   - an entry that only changes capitals conflicts when its trigger is a word
+ *     (ram, RAM), in a section the recommended set turns on: a section left off
+ *     says it is risky, and whoever ticks it means it. `same_word` names the
+ *     spellings that are right in the language as well, each with its reason;
+ *   - `common` adds the frequent words no dictionary holds (Israel, Haiti). It
+ *     mixes in French words, so one conflicts only when it is at least half as
+ *     frequent there as its correction is in the pack's own language.
  *
  * Word lists: tools/data/wordlists/sources.json, pinned by SHA-256, so the CI
  * gate (tools/test/test-hotstring-conflicts.cjs) never needs the network.
@@ -36,7 +48,6 @@
 
 'use strict';
 
-const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { parse } = require('smol-toml');
@@ -44,13 +55,13 @@ const { LEAF } = require('../lib/_generated/config_keys.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
+const { SOURCES, fold, readWordList, withoutMasked } = require('../lib/hotstring-word-lists.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const CATALOGUE = catalogue.COMMON_DIR;
 const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');
-const SOURCES = path.join(ROOT, 'tools', 'data', 'wordlists', 'sources.json');
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
 
 // Catalogue files that hold no [[section]] entries.
@@ -61,7 +72,6 @@ const ENTRY_LINE = /^("(?:[^"\\]|\\.)*")\s*=\s*(\{.*\})\s*$/;
 // The canonical spelling: the last member, codes sorted, one space after commas.
 const CONFLICTS_TAIL = /,\s*conflicts\s*=\s*\[([^\]]*)\]\s*\}$/;
 const CONFLICTS_ANYWHERE = /(^|[{,])\s*conflicts\s*=/;
-const WORD_MARKERS = /[%!+]+$/;
 
 /**
  * The closed set of language codes a tag may hold: the shipped locales.
@@ -69,45 +79,6 @@ const WORD_MARKERS = /[%!+]+$/;
  */
 function knownLanguages() {
 	return new Set(Object.keys(JSON.parse(fs.readFileSync(LOCALE_NAMES, 'utf8')).locales));
-}
-
-/**
- * Folds a text for comparison with a word list.
- * @param {string} text Trigger or word.
- * @returns {string} Lowercased NFC text with typographic apostrophes as '.
- */
-function fold(text) {
-	// Most words are ASCII; normalising 250,000 of them dominated the run.
-	if (/^[\x20-\x7e]*$/.test(text)) return text.toLowerCase();
-	return text.normalize('NFC').toLowerCase().replace(/[’ʼ]/g, "'");
-}
-
-/**
- * Reads one word list into the three lookups the rule needs.
- * @param {{language: string, path: string, format: string, sha256: string}} source List entry.
- * @returns {{words: Set<string>, sorted: string[], reversed: string[], joined: string}} Lookups.
- */
-function readWordList(source) {
-	// A list names its file as a template of the paths manifest ({corpus}/...).
-	const bytes = fs.readFileSync(path.join(ROOT, repoPaths.expand(source.path)));
-	const digest = crypto.createHash('sha256').update(bytes).digest('hex');
-	if (digest !== source.sha256) {
-		throw new Error(`${source.path}: SHA-256 ${digest} differs from sources.json`);
-	}
-	const words = new Set();
-	for (const raw of bytes.toString('utf8').split('\n')) {
-		const line = raw.trim();
-		if (!line) continue;
-		let word;
-		if (source.format === 'words') word = line.replace(WORD_MARKERS, '');
-		else if (source.format === 'counted') word = line.split(' ')[0];
-		else throw new Error(`${source.path}: unknown format ${source.format}`);
-		if (word) words.add(fold(word));
-	}
-	const sorted = [...words].sort();
-	const reversed = sorted.map((w) => [...w].reverse().join('')).sort();
-	// One newline-joined text answers « some word contains » with one native search.
-	return { words, sorted, reversed, joined: sorted.join('\n') };
 }
 
 /**
@@ -134,19 +105,6 @@ function loadWordLists(languages) {
 		);
 	}
 	return lists;
-}
-
-/**
- * The word list of one language, as sources.json pins it.
- * @param {string} language Locale code.
- * @returns {object} Lookups as readWordList returns them.
- * @throws {Error} When no list is declared for the language.
- */
-function wordList(language) {
-	const { lists } = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));
-	const source = lists.find((entry) => entry.language === language);
-	if (!source) throw new Error(`sources.json: no word list for ${language}`);
-	return readWordList(source);
 }
 
 /**
@@ -183,14 +141,61 @@ function caseCanBeWord(trigger) {
 
 /**
  * Whether typing one language's words can fire an entry.
- * @param {{trigger: string, output: string, auto: boolean, word: boolean}} entry Entry.
- * @param {{words: Set<string>, sorted: string[], reversed: string[]}} list Word list.
+ * @param {{trigger: string, output: string, auto: boolean, word: boolean,
+ *   recommended?: boolean}} entry Entry.
+ * @param {object} list Word list, as readWordList returns it.
+ * @param {Map<string, number>} [own] Frequencies of the pack's own language.
  * @returns {boolean} True when a word of the list fires it.
  */
-function firesInLanguage(entry, list) {
+function firesInLanguage(entry, list, own) {
 	if (!caseCanBeWord(entry.trigger)) return false;
 	const trigger = fold(entry.trigger);
-	if (!trigger || fold(entry.output) === trigger) return false;
+	if (!trigger) return false;
+	if (fold(entry.output) === trigger)
+		return (
+			list.forms !== undefined &&
+			entry.recommended === true &&
+			entry.output.replace(/[’ʼ]/g, "'") !== entry.trigger &&
+			list.dictionary.has(trigger) &&
+			!Object.hasOwn(list.forms.same_word, trigger)
+		);
+	if (matchesWord(entry, trigger, list)) return true;
+	if (!list.forms) return false;
+	// parents', then its comma: an automatic trigger may end on the punctuation.
+	const closed = trigger.slice(0, -1);
+	if (entry.auto && closed && list.forms.punctuation.includes(trigger.at(-1)))
+		if (matchesWord({ auto: false, word: entry.word }, closed, list)) return true;
+	return own !== undefined && replacesCommonWord(entry, trigger, list.common, own);
+}
+
+/**
+ * Whether an entry changes a frequent word that its own language needs less.
+ * @param {{output: string, auto: boolean, word: boolean}} entry Entry.
+ * @param {string} trigger Folded trigger.
+ * @param {Map<string, number>} common Frequent words of the other language.
+ * @param {Map<string, number>} own Frequencies of the pack's language.
+ * @returns {boolean} True when one is at least half as frequent as its correction.
+ */
+function replacesCommonWord(entry, trigger, common, own) {
+	const output = fold(entry.output);
+	const changes = (word) => {
+		if (entry.word) return entry.auto ? word.startsWith(trigger) : word === trigger;
+		return entry.auto ? word.includes(trigger) : word.endsWith(trigger);
+	};
+	for (const [word, frequency] of common)
+		if (changes(word) && frequency >= (own.get(word.replace(trigger, output)) ?? 0) / 2)
+			return true;
+	return false;
+}
+
+/**
+ * Whether some word of a list fires a trigger, by its firing position.
+ * @param {{auto: boolean, word: boolean}} entry When and where it fires.
+ * @param {string} trigger Folded trigger.
+ * @param {object} list Lookups.
+ * @returns {boolean} True when one does.
+ */
+function matchesWord(entry, trigger, list) {
 	if (!entry.auto && entry.word) return list.words.has(trigger);
 	if (!entry.auto) return hasPrefix(list.reversed, [...trigger].reverse().join(''));
 	if (entry.word) return hasPrefix(list.sorted, trigger);
@@ -202,19 +207,26 @@ function firesInLanguage(entry, list) {
  * @param {object} entry Entry fields (trigger, output, auto, word).
  * @param {string|null} ownLanguage The pack's language, never tagged.
  * @param {Map<string, object>} lists Word lists by language.
+ * @param {{trigger: string, word: boolean}[]} [masks] The file's masks, as tagText reads them.
  * @returns {string[]} Sorted language codes.
  */
-function computeConflicts(entry, ownLanguage, lists) {
+function computeConflicts(entry, ownLanguage, lists, masks = []) {
 	const codes = [];
+	// Only a mask that completes on the same key takes the entry's place.
+	const over = masks.filter((mask) => mask.trigger.endsWith(fold(entry.trigger)));
+	const own = lists.get(ownLanguage)?.frequency;
 	for (const [language, list] of lists) {
-		if (language !== ownLanguage && firesInLanguage(entry, list)) codes.push(language);
+		if (language === ownLanguage || !firesInLanguage(entry, list, own)) continue;
+		if (over.length === 0 || firesInLanguage(entry, withoutMasked(list, over), own))
+			codes.push(language);
 	}
 	return codes.sort();
 }
 
 /**
  * Lists every bundled hotstring file with the language it is written for.
- * @returns {{file: string, language: string|null}[]} Files in a stable order.
+ * @returns {{file: string, language: string|null, group: string}[]} Files in a
+ *   stable order, with the manifest group their sections are declared under.
  */
 function catalogueFiles() {
 	const index = parse(fs.readFileSync(path.join(CATALOGUE, '_index.toml'), 'utf8'));
@@ -228,14 +240,22 @@ function catalogueFiles() {
 	const files = [];
 	for (const name of fs.readdirSync(CATALOGUE).sort()) {
 		if (name.endsWith('.toml') && !NOT_ENTRY_FILES.has(name)) {
-			files.push({ file: path.join(CATALOGUE, name), language: null });
+			files.push({
+				file: path.join(CATALOGUE, name),
+				language: null,
+				group: name === 'magickey.toml' ? LEAF.MAGIC_KEY : path.basename(name, '.toml')
+			});
 		}
 	}
 	for (const id of packs.order ?? []) {
 		const folder = catalogue.packDir(id);
 		for (const name of fs.readdirSync(folder).sort()) {
 			if (name.endsWith('.toml'))
-				files.push({ file: path.join(folder, name), language: packs[id].locale });
+				files.push({
+					file: path.join(folder, name),
+					language: packs[id].locale,
+					group: `${id}_${path.basename(name, '.toml')}`
+				});
 		}
 	}
 	for (const extension of fs.readdirSync(REGISTRY).sort()) {
@@ -246,10 +266,27 @@ function catalogueFiles() {
 		for (const stem of Object.keys(bindings).sort()) {
 			const file = path.join(REGISTRY, extension, 'hotstrings', `${stem}.toml`);
 			if (fs.existsSync(file))
-				files.push({ file, language: languageOfGroup(bindings[stem].category) });
+				files.push({
+					file,
+					language: languageOfGroup(bindings[stem].category),
+					group: bindings[stem].feature_section.replace('hotstrings.', '')
+				});
 		}
 	}
 	return files;
+}
+
+/**
+ * The sections the recommended set turns on.
+ * @returns {Set<string>} `group.section` identities.
+ */
+function recommendedSections() {
+	const on = new Set();
+	for (const row of parse(fs.readFileSync(MANIFEST, 'utf8')).features.hotstrings)
+		for (const [group, sections] of Object.entries(row))
+			for (const section of Array.isArray(sections) ? sections : [])
+				if (section?.recommended?.enabled === true) on.add(`${group}.${section.id}`);
+	return on;
 }
 
 /**
@@ -268,24 +305,31 @@ function renderConflicts(codes) {
  * @param {Map<string, object>} lists Word lists.
  * @param {Set<string>} languages Allowed codes.
  * @param {string} label File label for messages.
+ * @param {(section: string) => boolean} [recommended] Whether the recommended set turns a section on.
  * @returns {{text: string, problems: string[], tags: Map<string, number>}} Result.
  */
-function tagText(text, ownLanguage, lists, languages, label) {
+function tagText(text, ownLanguage, lists, languages, label, recommended = () => false) {
 	const problems = [];
 	const tags = new Map();
 	const lines = text.split('\n');
-	let inEntries = false;
+	const masks = Object.values(parse(text))
+		.filter(Array.isArray)
+		.flat()
+		.flatMap((block) => Object.entries(block))
+		.filter(([trigger, rule]) => rule.output === trigger)
+		.map(([trigger, rule]) => ({ trigger: fold(trigger), word: rule.is_word === true }));
+	let section = null;
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i];
 		if (ARRAY_HEADER.test(line)) {
-			inEntries = true;
+			section = ARRAY_HEADER.exec(line)[1];
 			continue;
 		}
 		if (TABLE_HEADER.test(line)) {
-			inEntries = false;
+			section = null;
 			continue;
 		}
-		if (!inEntries) continue;
+		if (section === null) continue;
 		const match = ENTRY_LINE.exec(line);
 		if (!match) continue;
 		const where = `${label}:${i + 1}`;
@@ -312,10 +356,12 @@ function tagText(text, ownLanguage, lists, languages, label) {
 				trigger,
 				output: value.output ?? '',
 				auto: value.auto_expand === true,
-				word: value.is_word === true
+				word: value.is_word === true,
+				recommended: recommended(section)
 			},
 			ownLanguage,
-			lists
+			lists,
+			masks
 		);
 		for (const code of codes) tags.set(code, (tags.get(code) ?? 0) + 1);
 		const next = codes.length ? `${body.replace(/\s*\}$/, '')}, ${renderConflicts(codes)} }` : body;
@@ -339,10 +385,13 @@ function run({ check }) {
 	const problems = [];
 	const tags = new Map();
 	const files = catalogueFiles();
-	for (const { file, language } of files) {
+	const on = recommendedSections();
+	for (const { file, language, group } of files) {
 		const label = path.relative(ROOT, file).split(path.sep).join('/');
 		const original = fs.readFileSync(file, 'utf8');
-		const result = tagText(original, language, lists, languages, label);
+		const result = tagText(original, language, lists, languages, label, (section) =>
+			on.has(`${group}.${section}`)
+		);
 		problems.push(...result.problems);
 		for (const [code, count] of result.tags) tags.set(code, (tags.get(code) ?? 0) + count);
 		if (!check && result.text !== original) fs.writeFileSync(file, result.text, 'utf8');
@@ -374,13 +423,10 @@ if (require.main === module) {
 }
 
 module.exports = {
-	caseCanBeWord,
 	catalogueFiles,
 	computeConflicts,
 	firesInLanguage,
-	fold,
-	readWordList,
+	recommendedSections,
 	run,
-	tagText,
-	wordList
+	tagText
 };

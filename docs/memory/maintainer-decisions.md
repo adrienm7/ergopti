@@ -4855,9 +4855,12 @@ screenshot.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
 - A job GitHub never started is run again up to three times, half an hour apart, with a token limited to that; a job
   that ran and failed never is (once until 2026-12-23, when half the Apple silicon jobs were refused).
-- The recommended set protects English words: « Je tape aussi en anglais » starts ticked in the wizard (2026-12-23).
-  The cost was accepted: « même », « plaît » or « théâtre » are no longer corrected until it is unticked. Action: never
-  recommend a French rule that changes a common English word without its `en` tag.
+- The recommended set protects English for every language and layout: « Je tape aussi en anglais » starts ticked in the
+  wizard, and whatever changes ordinary English carries the English tag and stays off, the rest of its package keeps
+  working (2026-12-23). Accepted cost: « même », « plaît » or « théâtre » are no longer corrected, « ram », « raid » and
+  « rib » keep their lower case, and the Ergopti rolls `p'` → « ct », `nt'` → « n't » and `qa` → « qua » are off, until
+  English is unticked. « Google », « SSH », « OK » and « TypeScript » stay: they are right in English too, each with its
+  reason in `tools/data/wordlists/sources.json`. English is named only in the recommended value and that data.
 
 ## Website: justified paragraphs, legal pages online (2026-12-23)
 

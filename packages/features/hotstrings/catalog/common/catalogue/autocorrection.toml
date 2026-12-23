@@ -105,8 +105,8 @@ typesetting = { fr = "Composition (LaTeX)", en = "Typesetting (LaTeX)", de = "Te
 "paas" = { output = "PaaS", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "poc" = { output = "POC", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "pr" = { output = "PR", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
-"raid" = { output = "RAID", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
-"ram" = { output = "RAM", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
+"raid" = { output = "RAID", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false, conflicts = ["en"] }
+"ram" = { output = "RAM", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false, conflicts = ["en"] }
 "saas" = { output = "SaaS", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "slm" = { output = "SLM", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }
 "slms" = { output = "SLMs", is_word = true, auto_expand = false, is_case_sensitive = true, final_result = false }

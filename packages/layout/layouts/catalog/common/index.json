@@ -142,7 +142,7 @@
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "147e5a5ac0dd7f298029020383d0c035b50ac0797a003f851a89ab797ea2633f",
+				"sha256": "713b1edd2de79924e1efc701d609610dff01fa8725f72ec4b41eaf9718bcca9e",
 				"files": [
 					{
 						"path": "ergopti.keylayout",
@@ -159,14 +159,14 @@
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3758,
-						"sha256": "a651fe2c3a13d1bcc8db7e00ce1167a434eed0702a953441c8ffe22130a6614f"
+						"size": 3813,
+						"sha256": "7bae9ebdb7e3b90c0b846e5af1ccb303764958aac0871f3f4a454ef3e073d7b0"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9634,
-						"sha256": "04f1206f73078476d1eb48a03811b1fe8b2d17c9b0c864d66d9eb2c16ab01da5"
+						"size": 9646,
+						"sha256": "239a7b1ff779d740904244bf38a20bc54d7f7e2cb0c51c37bc0b27aa9d75921e"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
@@ -254,7 +254,7 @@
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "e36c49be74f177c759b354594be825d06e254f86d5caa0b1786d0e69b960750c",
+				"sha256": "0bb4450e780c0251d258e63cae9b446bcac41790f526cbadaa47f8402a4bdc62",
 				"files": [
 					{
 						"path": "ergopti_ansi.keylayout",
@@ -271,14 +271,14 @@
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3758,
-						"sha256": "a651fe2c3a13d1bcc8db7e00ce1167a434eed0702a953441c8ffe22130a6614f"
+						"size": 3813,
+						"sha256": "7bae9ebdb7e3b90c0b846e5af1ccb303764958aac0871f3f4a454ef3e073d7b0"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9634,
-						"sha256": "04f1206f73078476d1eb48a03811b1fe8b2d17c9b0c864d66d9eb2c16ab01da5"
+						"size": 9646,
+						"sha256": "239a7b1ff779d740904244bf38a20bc54d7f7e2cb0c51c37bc0b27aa9d75921e"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
@@ -366,7 +366,7 @@
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "c7bda1cdada99d3cfb8a82b5645136a26b52e50285a21622b54710cc33ef24e8",
+				"sha256": "840d3c019c6303852f548177472bd851ebbf3d0d062aba38430b1dbbf91339c6",
 				"files": [
 					{
 						"path": "ergopti_plus.keylayout",
@@ -383,14 +383,14 @@
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3758,
-						"sha256": "a651fe2c3a13d1bcc8db7e00ce1167a434eed0702a953441c8ffe22130a6614f"
+						"size": 3813,
+						"sha256": "7bae9ebdb7e3b90c0b846e5af1ccb303764958aac0871f3f4a454ef3e073d7b0"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9634,
-						"sha256": "04f1206f73078476d1eb48a03811b1fe8b2d17c9b0c864d66d9eb2c16ab01da5"
+						"size": 9646,
+						"sha256": "239a7b1ff779d740904244bf38a20bc54d7f7e2cb0c51c37bc0b27aa9d75921e"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
@@ -478,7 +478,7 @@
 				"name": "Ergopti+",
 				"version": "2.2.2",
 				"description": {},
-				"sha256": "5bea651b32778cacdb4506da01179fff39338043ebabde0fac77305f1bb5526d",
+				"sha256": "dbe5c608dbf74d24bcd42dd9a6be9ea2af2bbc0108e4d7fa21e490566d99e20b",
 				"files": [
 					{
 						"path": "ergopti_plus_ansi.keylayout",
@@ -495,14 +495,14 @@
 					{
 						"path": "hotstrings/repeatcorrections.toml",
 						"file": "ergopti/hotstrings/repeatcorrections.toml",
-						"size": 3758,
-						"sha256": "a651fe2c3a13d1bcc8db7e00ce1167a434eed0702a953441c8ffe22130a6614f"
+						"size": 3813,
+						"sha256": "7bae9ebdb7e3b90c0b846e5af1ccb303764958aac0871f3f4a454ef3e073d7b0"
 					},
 					{
 						"path": "hotstrings/rolls.toml",
 						"file": "ergopti/hotstrings/rolls.toml",
-						"size": 9634,
-						"sha256": "04f1206f73078476d1eb48a03811b1fe8b2d17c9b0c864d66d9eb2c16ab01da5"
+						"size": 9646,
+						"sha256": "239a7b1ff779d740904244bf38a20bc54d7f7e2cb0c51c37bc0b27aa9d75921e"
 					},
 					{
 						"path": "hotstrings/sfbsreduction.toml",
