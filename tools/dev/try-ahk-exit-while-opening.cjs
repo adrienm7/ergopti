@@ -34,8 +34,9 @@ const { DEFAULT_AHK } = require('./bench-ahk-keystroke.cjs');
 const { createDriver } = require('./bench-ahk-reload.cjs');
 const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 
-// From the window's first frame to a controller that is ready, on a cold machine.
-const DELAYS_MS = [20, 60, 120, 250, 500, 1000];
+// From the window's first frame to a controller that is ready, on a cold machine; dense
+// where a crash was seen: 60 ms in, on one machine of four.
+const DELAYS_MS = [10, 20, 30, 40, 50, 60, 70, 80, 100, 120, 250, 500, 1000];
 const SETTLE_MS = 5000;
 const RUN_TIMEOUT_MS = 60_000;
 const POLL_MS = 200;

@@ -196,6 +196,9 @@ function compileDriver(script, ahk, wine) {
 	const build = path.join(path.dirname(script), 'build');
 	fs.mkdirSync(build, { recursive: true });
 	fs.copyFileSync(bundle, path.join(build, 'static_bundle.zip'));
+	// What the driver checks the extracted archive against, written beside it.
+	const inventory = 'bundle_inventory.ahk';
+	fs.copyFileSync(path.join(path.dirname(bundle), inventory), path.join(build, inventory));
 	const executable = script.replace(/\.ahk$/, '.exe');
 	const [command, ...first] = wine ? ['wine', compiler] : [compiler];
 	const files = { '/in': script, '/out': executable, '/base': path.resolve(ahk) };
