@@ -4891,13 +4891,13 @@ and `tools/test/test-code-quality-ratchet.cjs` fails when a mount hides a cycle.
 
 The maintainer weighed one repository per package against the single one, and keeps the single one. A rule of the app
 changes on three systems and the site in one tested commit, and the stars, issues and security alerts stay in one
-place. Being found is the packages' job: the useful ones go to npm from here, `keyviz` first, after v1.3. Action: do not
+place. Being found is the packages' job: the useful ones go to npm from here, a first wave of five with v1.3 (« The first
+packages on npm »). Action: do not
 propose a split again unless a package has contributors or users of its own who do not know Ergopti.
 
 ## The first packages on npm (2026-12-23)
 
-- keyviz, tap-hold, hotstrings-web, layouts and analyzer are prepared; the order of release stays the maintainer's,
-  keyviz first. A package is prepared when its `package.json` has a
+- keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with v1.3. A package is prepared when its `package.json` has a
   `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
 - npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
   their own account; the workflow publishes every later one.
