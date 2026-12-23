@@ -270,7 +270,7 @@ async function noteRendered(walked, route, frame, page, origin, basePath) {
 /** Run axe in one frame, or one element of it, and return its violations as counted rows. */
 async function scanFrame(frame, axeSource, selector = null) {
 	await frame.evaluate(axeSource);
-	return frame.evaluate(
+	const violations = await frame.evaluate(
 		async ([tags, selector]) => {
 			const result = await window.axe.run(selector ? document.querySelector(selector) : document, {
 				runOnly: { type: 'tag', values: tags },
@@ -287,6 +287,10 @@ async function scanFrame(frame, axeSource, selector = null) {
 		},
 		[WCAG_TAGS, selector]
 	);
+	// The ranges axe measured the texts with stay alive until they are collected, and Chromium
+	// updates each of them at every node removed: the Comparer's next tab took 50 s to draw.
+	await frame.page().requestGC();
+	return violations;
 }
 
 /**

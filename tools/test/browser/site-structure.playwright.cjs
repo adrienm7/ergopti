@@ -549,6 +549,8 @@ async function exercisePhone(page, origin, basePath) {
 		const studio = page.locator('#menu-pages a[data-product="lab"]');
 		await studio.waitFor({ state: 'visible' });
 		await Promise.all([page.waitForURL(origin + basePath + '/lab'), studio.click()]);
+		// Left while it loads, the page would report its own modules as failed.
+		await page.waitForLoadState('networkidle');
 
 		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
 		for (const route of ['/ergopti/informations', '/ergoptia/installation']) {
@@ -1020,6 +1022,32 @@ function directorySlash(targets, basePath, raw) {
 	return query === undefined ? target : target + '?' + query;
 }
 
+/**
+ * Records what a page of the walk reports as failed, with the address of the page.
+ * @param {object} context - The browser context.
+ * @param {string} origin - The served site's origin.
+ * @param {string[]} errors - Receives the page errors and the refused resources.
+ * @param {string[]} unanswered - Receives the requests that got no answer: WebKit's
+ *   module error names neither the module nor why it failed.
+ */
+function recordFailures(context, origin, errors, unanswered) {
+	context.on('weberror', (error) =>
+		errors.push(error.error().message + ' (on ' + error.page()?.url() + ')')
+	);
+	context.on('requestfailed', (request) =>
+		unanswered.push(request.url() + ' ' + request.failure()?.errorText)
+	);
+	context.on('console', (message) => {
+		// The page that logged it, so a failure names the address.
+		if (message.type() === 'error')
+			errors.push(message.text() + ' (' + message.location().url + ')');
+	});
+	context.on('response', (response) => {
+		if (new URL(response.url()).origin === origin && response.status() >= 400)
+			errors.push(response.url() + ' HTTP ' + response.status());
+	});
+}
+
 /** Serve the built site on loopback and run the structure checks in one engine. */
 async function runEngine(engine, site, basePath) {
 	const serverErrors = [];
@@ -1040,6 +1068,7 @@ async function runEngine(engine, site, basePath) {
 	try {
 		const origin = 'http://127.0.0.1:' + server.address().port;
 		const errors = [];
+		const unanswered = [];
 		await smoke.withBrowser(engine, async (browser) => {
 			const context = await browser.newContext({
 				serviceWorkers: 'block',
@@ -1049,16 +1078,7 @@ async function runEngine(engine, site, basePath) {
 				// Listeners and routing sit on the context, so every page the
 				// checks open (one per former address) is watched the same way.
 				context.setDefaultTimeout(15000);
-				context.on('weberror', (error) => errors.push(error.error().message));
-				context.on('console', (message) => {
-					// The page that logged it, so a failure names the address.
-					if (message.type() === 'error')
-						errors.push(message.text() + ' (' + message.location().url + ')');
-				});
-				context.on('response', (response) => {
-					if (new URL(response.url()).origin === origin && response.status() >= 400)
-						errors.push(response.url() + ' HTTP ' + response.status());
-				});
+				recordFailures(context, origin, errors, unanswered);
 				// The smoke test's inert fixtures answer the GitHub API;
 				// any other remote request fails the gate.
 				await context.route('**/*', async (route) => {
@@ -1081,7 +1101,14 @@ async function runEngine(engine, site, basePath) {
 				await context.close();
 			}
 		});
-		assert.deepEqual(errors, [], 'Browser or local resource failures');
+		assert.deepEqual(
+			errors,
+			[],
+			'Browser or local resource failures: ' +
+				errors.join('\n') +
+				'\nRequests without an answer (a page that is left cuts its own):\n' +
+				unanswered.join('\n')
+		);
 		assert.deepEqual(serverErrors, [], 'Static site server refused a resource');
 	} finally {
 		await new Promise((resolve, reject) =>

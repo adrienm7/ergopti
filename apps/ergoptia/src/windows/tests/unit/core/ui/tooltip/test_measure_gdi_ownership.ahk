@@ -211,3 +211,34 @@ _TMGO_NativeFontWeightsHaveSeparateHandles() {
 }
 Test("tooltip measurement GDI: actual regular and bold fonts own different acknowledged handles",
 	_TMGO_NativeFontWeightsHaveSeparateHandles)
+
+; A family that is not installed is painted with the default GUI font: the measure
+; must take that same font, or the text is cut where the painted one is wider.
+_TMGO_FaceOf(Font) {
+	LogFont := Buffer(92, 0)
+	AssertEqual(92, DllCall("Gdi32\GetObjectW", "Ptr", Font, "Int", 92, "Ptr", LogFont, "Int"))
+	return StrGet(LogFont.Ptr + 28, 32, "UTF-16")
+}
+
+_TMGO_MeasuresThePaintedFamily() {
+	for Family in ["Segoe UI", "Ergopti Absent Family", ""] {
+		G := Gui("-Caption +ToolWindow")
+		Measured := 0
+		try {
+			Family == "" ? G.SetFont("s11") : G.SetFont("s11", Family)
+			Painted := SendMessage(0x31, 0, 0, G.Add("Text", , "Text"))
+			Measured := _TooltipMeasureGdiNative.CreateFont(-15, Family)
+			if (Family != "")
+				AssertEqual(_TMGO_FaceOf(Painted), _TMGO_FaceOf(Measured),
+					"the measure must use the family painted for « " . Family . " »")
+			else
+				Assert(Measured != 0, "an unset family still creates a measuring font")
+		} finally {
+			if Measured
+				_TooltipMeasureGdiNative.DeleteObject(Measured)
+			G.Destroy()
+		}
+	}
+}
+Test("tooltip measure: an uninstalled family is measured with the font painted instead (tooltip-measured-family)",
+	_TMGO_MeasuresThePaintedFamily)

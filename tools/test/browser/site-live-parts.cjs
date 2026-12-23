@@ -132,7 +132,10 @@ async function exerciseQuestions(page, address) {
 /** The variables page runs the app's template engine, all its scripts, on what the visitor writes. */
 async function exerciseTemplateField(page, address) {
 	for (const language of ['', '/fr']) {
-		await page.goto(`${address}${language}${APP}/text-expansion/variables`);
+		// Left while it still loads its last module, the page would report it as failed (WebKit).
+		await page.goto(`${address}${language}${APP}/text-expansion/variables`, {
+			waitUntil: 'networkidle'
+		});
 		const output = page.locator('.template output');
 		await page.waitForFunction(() => document.querySelector('.template output').textContent);
 		await page.locator('.template textarea').fill('{calc:6*7|number_words:en}');
@@ -263,7 +266,7 @@ async function exerciseRolls(page, address) {
 async function exerciseLegalPages(page, address) {
 	const { reviewed } = require(repoPaths.abs('site', 'content/legal/facts.json'));
 	for (const language of ['', '/fr']) {
-		await page.goto(`${address}${language}/accessibility`);
+		await page.goto(`${address}${language}/accessibility`, { waitUntil: 'networkidle' });
 		assert.equal(
 			await page.locator('a[href*="legal/"]').count(),
 			reviewed ? 3 : 0,
