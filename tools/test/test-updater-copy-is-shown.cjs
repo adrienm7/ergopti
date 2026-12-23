@@ -37,7 +37,7 @@ const { execFileSync } = require('node:child_process');
 const { appPath } = require('../lib/paths.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
-const driversRoot = path.join(root, 'apps', 'ergoptia');
+const driversRoot = path.join(root, 'apps', 'ergoptia', 'src');
 const en = fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')

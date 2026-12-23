@@ -29,7 +29,7 @@ const { pythonExecutable } = require('../lib/python.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const GENERATION = path.join(
 	ROOT,
 	'packages',

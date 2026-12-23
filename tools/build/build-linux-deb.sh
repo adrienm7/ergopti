@@ -26,8 +26,8 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 IFS= read -r -d '' PROJECT_ROOT < <(cd -- "$SCRIPT_DIR/../.." && printf '%s\0' "$PWD")
 # The external hosts are declared once in _shared/core/text/data/identifiers.json.
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$PROJECT_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$PROJECT_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 # A caller that runs several builds at once gives each its own output directory.
 BUILD_DIR="${ERGOPTI_LINUX_BUILD_DIR:-$PROJECT_ROOT/build/linux}"
 case "$BUILD_DIR" in
@@ -196,7 +196,7 @@ Conflicts: $FORMER_PACKAGE_NAME
 Replaces: $FORMER_PACKAGE_NAME
 Architecture: $ARCH
 Maintainer: $(node "$APP_METADATA" field maintainer)
-Depends: xclip, wl-clipboard, libnotify-bin, libxkbcommon0, libxkbcommon-tools, at-spi2-core, pkexec, kmod, udev, libayatana-appindicator3-1, login, passwd, util-linux, lua-lgi, gir1.2-webkit2-4.1, glib-networking, gsettings-desktop-schemas, xdg-utils, libsecret-tools, libxkbcommon-x11-0, libx11-6, libx11-xcb1
+Depends: xclip, wl-clipboard, libnotify-bin, libxkbcommon0, libxkbcommon-tools, at-spi2-core, pkexec, kmod, udev, libayatana-appindicator3-1, login, passwd, util-linux, lua-lgi, gir1.2-webkit2-4.1, glib-networking, gsettings-desktop-schemas, xdg-utils, libsecret-tools, ca-certificates, libxkbcommon-x11-0, libx11-6, libx11-xcb1
 Recommends: xdotool, wmctrl
 Section: utils
 Priority: optional

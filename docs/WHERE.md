@@ -9,14 +9,14 @@ this file is current and that every path below exists.
 
 ## Tasks
 
-- Change the tray menu: [`apps/ergoptia/_shared/menu/data/menu.toml`](../apps/ergoptia/_shared/menu/data/menu.toml)
-- Add a feature setting or change its default: [`apps/ergoptia/_shared/settings/data/features/manifest.toml`](../apps/ergoptia/_shared/settings/data/features/manifest.toml)
-- Change code shared by every platform: [`apps/ergoptia/_shared`](../apps/ergoptia/_shared)
-- Change the Windows app (AutoHotkey): [`apps/ergoptia/windows`](../apps/ergoptia/windows)
-- Change the macOS app (Hammerspoon): [`apps/ergoptia/macos`](../apps/ergoptia/macos)
-- Change the Linux app: [`apps/ergoptia/linux`](../apps/ergoptia/linux)
+- Change the tray menu: [`apps/ergoptia/src/_shared/menu/data/menu.toml`](../apps/ergoptia/src/_shared/menu/data/menu.toml)
+- Add a feature setting or change its default: [`apps/ergoptia/src/_shared/settings/data/features/manifest.toml`](../apps/ergoptia/src/_shared/settings/data/features/manifest.toml)
+- Change code shared by every platform: [`apps/ergoptia/src/_shared`](../apps/ergoptia/src/_shared)
+- Change the Windows app (AutoHotkey): [`apps/ergoptia/src/windows`](../apps/ergoptia/src/windows)
+- Change the macOS app (Hammerspoon): [`apps/ergoptia/src/macos`](../apps/ergoptia/src/macos)
+- Change the Linux app: [`apps/ergoptia/src/linux`](../apps/ergoptia/src/linux)
 - Change the layout's sources and builds: [`packages/layout/layouts`](../packages/layout/layouts)
-- Change the Lab (editor, analyzer, generator): [`apps/ergoptia/_shared/ui`](../apps/ergoptia/_shared/ui)
+- Change the Lab (editor, analyzer, generator): [`apps/ergoptia/src/_shared/ui`](../apps/ergoptia/src/_shared/ui)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
 - Change a product name: [`manifest/products.json`](../manifest/products.json)
@@ -42,7 +42,7 @@ Runs local and remote language models for text prediction: the model catalogue, 
 
 ### analyzer
 
-Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer. (package, `@ergopti/analyzer`)
+Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY. (package, `@ergopti/analyzer`)
 
 - The module: [`packages/analysis/analyzer`](../packages/analysis/analyzer)
 - Change a layout analysis metric: [`packages/analysis/analyzer/src/common/analysis_engine.js`](../packages/analysis/analyzer/src/common/analysis_engine.js)
@@ -134,7 +134,7 @@ The hotstring catalogue every Ergopti engine loads: the shared rules, the French
 
 ### hotstrings-web
 
-The browser's dependency-free hotstring engine, TOML reader and editor, held to the drivers' shared hotstring contract. (package, `@ergopti/hotstrings-web`)
+Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency. (package, `@ergopti/hotstrings-web`)
 
 - The module: [`packages/features/hotstrings-web`](../packages/features/hotstrings-web)
 - Change how the browser matches and expands hotstrings: [`packages/features/hotstrings-web/src/web/matcher.ts`](../packages/features/hotstrings-web/src/web/matcher.ts)
@@ -159,7 +159,7 @@ The browser adapters of the keyboard features: CapsWord, the navigation layer an
 
 ### keyviz
 
-Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free. (package, `@ergopti/keyviz`)
+Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency. (package, `@ergopti/keyviz`)
 
 - The module: [`packages/layout/keyviz`](../packages/layout/keyviz)
 - Add or change a keyboard geometry: [`packages/layout/keyviz/src/common/geometries`](../packages/layout/keyviz/src/common/geometries)
@@ -180,7 +180,7 @@ The layout workshop of the app window and of the site's /lab page: it assembles 
 
 ### layouts
 
-The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, the exports the site serves, and the browser's keylayout emulation. (package, `@ergopti/layouts`)
+Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses. (package, `@ergopti/layouts`)
 
 - The module: [`packages/layout/layouts`](../packages/layout/layouts)
 - Change a layout of the registry the apps download: [`packages/layout/layouts/catalog/common`](../packages/layout/layouts/catalog/common)
@@ -217,7 +217,7 @@ The project website, a SvelteKit app prerendered to static pages that presents t
 
 ### tap-hold
 
-The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate. (package, `@ergopti/tap-hold`)
+Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events. (package, `@ergopti/tap-hold`)
 
 - The module: [`packages/features/tap-hold`](../packages/features/tap-hold)
 

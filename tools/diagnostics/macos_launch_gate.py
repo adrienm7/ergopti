@@ -119,7 +119,7 @@ LOGS_RELATIVE = app_dirs.LOGS_RELATIVE
 LAUNCHER_LOG_NAME = app_dirs.LAUNCHER_LOG_NAME
 FALLBACK_BOOT_LOG_NAME = app_dirs.BOOT_JOURNAL_NAME
 CONFIG_TEMPLATE = (
-    Path(__file__).resolve().parents[2] / "apps/ergoptia/macos/_generated/config_template.toml"
+    Path(__file__).resolve().parents[2] / "apps/ergoptia/src/macos/_generated/config_template.toml"
 )
 CONFIGURED_MARKER = "embedded Hammerspoon bootstrap logger configured"
 # init.lua's boot note of the exact-path launcher helper proof (MLC-005).

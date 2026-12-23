@@ -8,7 +8,7 @@ owned is the default (`Config.RUNTIME_DEFAULT`); the acceptance pass below
 (WP9, `owned_runtime_wp9` in [TODO-tests-macos.md](../../../../TODO-tests-macos.md))
 is what the deletion of the shared mode still waits for. A new runtime artifact
 is published by `.github/workflows/publish-remap-runtime.yml`, whose header
-gives the steps, then pinned in `apps/ergoptia/macos/vendor/remap-runtime/manifest.json`.
+gives the steps, then pinned in `apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json`.
 
 ## Which app to test
 

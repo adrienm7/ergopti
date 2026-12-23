@@ -667,7 +667,7 @@ Decided by the maintainer on 2026-12-07: the `macos+linux.lua_function`
 count of `tools/audit/shared-literal-inventory.cjs` (100 that day, held by
 `tools/test/shared-literal-inventory-ledger.json`) goes to 0 and stays
 there. A function both Lua drivers carry lives once under
-`apps/ergoptia/_shared/<feature>/engine/` and both drivers require it;
+`apps/ergoptia/src/_shared/<feature>/engine/` and both drivers require it;
 OS calls stay in the driver adapters and are injected into the shared
 module. When the two copies genuinely differ per OS, the common part is
 shared and the difference injected; a pair is never merged when its meaning
@@ -4371,7 +4371,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 - **44 px targets (WCAG 2.5.5) everywhere.** The maintainer chose a 44 by
   44 px minimum for every control over raising each window as it is next
   reworked. Mechanism: one zero-specificity rule in
-  `apps/ergoptia/_shared/ui/theme.css` (token `--theme-target-min`) for
+  `apps/ergoptia/src/_shared/ui/theme.css` (token `--theme-target-min`) for
   the app windows and the Studio frames, and its twin in
   `apps/site/src/web/lib/css/accessibility.css` (`--site-target-min`) for the site. A
   `min-*-size` wins over a page's own height, so a page that wants a smaller
@@ -4767,7 +4767,7 @@ v1.2.1-dev apps lose the remote layout catalogue until they update, and the Linu
 stops working. `static/ergopti/linux` left on 2026-12-21 (plan section 9.8 part 3): its version folders to
 `packages/layout/layouts/catalog/platforms/linux` (`ergopti.linux`), its XKB generator to
 `packages/layout/generator/src/linux/xkb_generation` and its installer to
-`apps/ergoptia/linux/layouts/adapters/xkb_installation`, which the site's command now fetches; a command pasted
+`apps/ergoptia/src/linux/layouts/adapters/xkb_installation`, which the site's command now fetches; a command pasted
 against an older tag or commit keeps working, only the branch URL changed. `manifest/paths.json` lists the removed
 paths as `dropped` in their contract, which
 `tools/test/test-remote-mirrors.cjs` accepts in place of a mirror; the registry's current path stays frozen. Action:
@@ -4853,7 +4853,18 @@ screenshot.
   help bubble on the rows. The Quit question starts on No.
 - The embedded macOS engine is renamed, and the macOS floor rises to 12.3, only after v1.3.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
-- A job GitHub never started is run again once, with a token limited to that; a job that ran and failed never is.
+- A job GitHub never started is run again up to three times, half an hour apart, with a token limited to that; a job
+  that ran and failed never is (once until 2026-12-23, when half the Apple silicon jobs were refused).
+- The recommended set protects English for every language and layout: « Je tape aussi en anglais » starts ticked in the
+  wizard (2026-12-23). Principle: prefer a targeted repair to turning a useful rule off whenever the wrong form is no
+  word; turn a rule off only when both readings are real words (« même » and « meme », « RIB » and « rib »). So the
+  Ergopti rolls `p'` → « ct », `nt'` → « n't », `hc` → « wh » and `qa` → « qua » stay on, and the generated section
+  `rolls.english_words` keeps « ship's », « president's » or « Qatar » as typed.
+- Known limits of that protection, agreed: `,'` → « j' » breaks `'Yes,' he said` and `q'` → « qu' » breaks « P's and
+  Q's », two rolls French cannot lose; seven possessives give a real word (« trap's », « strip's », « tap's », « pap's »,
+  « reap's », « cant's », « wont's »); « François » keeps its cedilla, which is right in English too.
+- « Google », « SSH », « OK » and « TypeScript » keep their correction: they are right in English too. The reasons are in
+  `tools/data/wordlists/sources.json`; English is named only there and in the recommended value.
 
 ## Website: justified paragraphs, legal pages online (2026-12-23)
 
@@ -4868,3 +4879,42 @@ The app's trees move into `apps/ergoptia/src/` now, and the shared one keeps the
 chose `common`, without an underscore, as its final name, in one atomic rename after v1.3 that covers the packages too
 (`docs/plans/restructure-by-product.md`, section 9.8, and `TODO.md`). Action: never write a resolver that accepts both
 names, and do not rename the checkout's folder alone.
+
+## The import-cycle baseline was corrected upward once (2026-12-23)
+
+Moving a feature into its package hid its import cycles from the code quality ratchet, which could not follow a Lua
+name through a module mount: 105 files left the count without one cycle being broken. The maintainer accepted one
+correction to the true count (213 to 318 files). Action: this is not a precedent. The baseline only shrinks from here,
+and `tools/test/test-code-quality-ratchet.cjs` fails when a mount hides a cycle.
+
+## One repository, and packages published from it (2026-12-23)
+
+The maintainer weighed one repository per package against the single one, and keeps the single one. A rule of the app
+changes on three systems and the site in one tested commit, and the stars, issues and security alerts stay in one
+place. Being found is the packages' job: the useful ones go to npm from here, a first wave of five with v1.3 (« The first
+packages on npm »). Action: do not
+propose a split again unless a package has contributors or users of its own who do not know Ergopti.
+
+## The first packages on npm (2026-12-23)
+
+- keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with v1.3. A package is prepared when its `package.json` has a
+  `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
+- npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
+  their own account; the workflow publishes every later one.
+- The analyzer goes without the layout library: most of its layouts belong to others, many with no licence stated.
+  Action: `publishConfig.classicScripts.data.keep` names what its data holds; add no layout there without its licence.
+- `@ergopti/layouts` keeps bépo (CC BY-SA 3.0) and Ergo-L (WTFPL), named in the licence field and the README.
+- The maintainer states that they write the correction lists by hand. Some sections were built since with
+  the help of other data: `forgotten_accents` and `forgotten_accents_shared` (selected against the French
+  dictionary, adapted from Lexique, CC BY-SA 4.0), the Typst symbol names and the emoji shortcodes. Action: settle those
+  before `@ergopti/hotstrings-catalog` is prepared.
+
+## Drawn keyboards: the Mac one, no Esc and F row, CapsWord kept (2026-12-23)
+
+- The site draws Apple's compact ISO keyboard for every visitor, and the app does on macOS: it is the maintainer's own.
+  One function answers, `platformGeometry` of `@ergopti/keyviz`. A width is never written from memory:
+  `tests/common/unit/reference_widths.js` names its source.
+- The Esc and F1 to F12 row is hidden by default on every drawn keyboard. A checkbox brings it back, and it shows by
+  itself when a layer uses it. Action: never lose a setting silently; say it is on that row.
+- CapsWord stays on the layer key then CapsLock, so the recommended navigation layer leaves CapsLock free. No
+  recommended setting may hide another (`tools/test/test-recommended-settings-agree.cjs`).

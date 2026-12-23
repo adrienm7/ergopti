@@ -14,7 +14,7 @@ const LUA_OUTPUT = repoPaths.rel(
 	'catalogue',
 	'personal_files.lua'
 );
-const AHK_OUTPUT = 'apps/ergoptia/windows/_generated/personal_file_descriptors.ahk';
+const AHK_OUTPUT = 'apps/ergoptia/src/windows/_generated/personal_file_descriptors.ahk';
 
 /** The versioned identity policy is deliberately narrower than arbitrary path text. */
 function validate(policy) {

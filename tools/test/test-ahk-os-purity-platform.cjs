@@ -26,7 +26,7 @@ const Rules = require('../audit/structure/rules.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 function ratchetSource() {
-	const tracked = execFileSync('git', ['ls-files', 'apps/ergoptia/windows/tests'], {
+	const tracked = execFileSync('git', ['ls-files', 'apps/ergoptia/src/windows/tests'], {
 		cwd: ROOT,
 		encoding: 'utf8'
 	})

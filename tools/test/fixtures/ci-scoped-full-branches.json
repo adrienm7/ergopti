@@ -49,7 +49,7 @@
 		},
 		{
 			"scope": "macos-native-http",
-			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-macos-native-http-${{ env.MACOS_STAGE_ARCHITECTURE }}.json\"\nmkdir -p \"$(dirname \"$receipt\")\"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt \"$receipt\"\nmode=\"$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt \"$receipt\")\"\nprofile=\"$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt-profile \"$receipt\")\"\nif [ \"$mode\" = deferred ] && [ \"$profile\" = stable-v1-20261009-macos-native-deferred ]; then\n    echo \"[DEFERRED] macos-native-http: legacy cohort not executed; qualified=false.\"\n    exit 0\nfi\nstatus=0\nif [ \"$mode\" = deferred ]; then\n    test \"$profile\" = stable-v1-0-2-20261017-six-macos-native-scopes || test \"$profile\" = stable-v1-0-3-20261018-macos-native-scopes\n    \"$ERGOPTI_NATIVE_HTTP_PYTHON\" tools/diagnostics/macos_owned_process_native_test.py || status=1\n    \"$ERGOPTI_NATIVE_HTTP_PYTHON\" apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\n    echo \"[DEFERRED] macos-native-http: only wire receiver omitted; owned-process and client-only remain mandatory; qualified=false.\"\nelif [ \"$mode\" = full ]; then\n",
+			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-macos-native-http-${{ env.MACOS_STAGE_ARCHITECTURE }}.json\"\nmkdir -p \"$(dirname \"$receipt\")\"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt \"$receipt\"\nmode=\"$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt \"$receipt\")\"\nprofile=\"$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt-profile \"$receipt\")\"\nif [ \"$mode\" = deferred ] && [ \"$profile\" = stable-v1-20261009-macos-native-deferred ]; then\n    echo \"[DEFERRED] macos-native-http: legacy cohort not executed; qualified=false.\"\n    exit 0\nfi\nstatus=0\nif [ \"$mode\" = deferred ]; then\n    test \"$profile\" = stable-v1-0-2-20261017-six-macos-native-scopes || test \"$profile\" = stable-v1-0-3-20261018-macos-native-scopes\n    \"$ERGOPTI_NATIVE_HTTP_PYTHON\" tools/diagnostics/macos_owned_process_native_test.py || status=1\n    \"$ERGOPTI_NATIVE_HTTP_PYTHON\" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\n    echo \"[DEFERRED] macos-native-http: only wire receiver omitted; owned-process and client-only remain mandatory; qualified=false.\"\nelif [ \"$mode\" = full ]; then\n",
 			"suffix": "\nelse\n    echo \"Invalid command qualification disposition\" >&2\n    exit 1\nfi\nexit \"$status\"",
 			"strip": 4,
 			"format": "bash"
@@ -63,14 +63,14 @@
 		},
 		{
 			"scope": "macos-stubbed-unit",
-			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-macos-stubbed-unit.json\"\nmkdir -p \"$(dirname \"$receipt\")\"\nnode ../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --receipt \"$receipt\"\nmode=\"$(node ../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] macos-stubbed-unit: qualified=false; original command not executed.\"\nelif [ \"$mode\" = full ]; then\n",
+			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-macos-stubbed-unit.json\"\nmkdir -p \"$(dirname \"$receipt\")\"\nnode ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --receipt \"$receipt\"\nmode=\"$(node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-unit --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] macos-stubbed-unit: qualified=false; original command not executed.\"\nelif [ \"$mode\" = full ]; then\n",
 			"suffix": "\nelse\n    echo \"Invalid command qualification disposition\" >&2\n    exit 1\nfi",
 			"strip": 4,
 			"format": "bash"
 		},
 		{
 			"scope": "macos-stubbed-e2e",
-			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-macos-stubbed-e2e.json\"\nmkdir -p \"$(dirname \"$receipt\")\"\nnode ../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --receipt \"$receipt\"\nmode=\"$(node ../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] macos-stubbed-e2e: qualified=false; original command not executed.\"\nelif [ \"$mode\" = full ]; then\n",
+			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-macos-stubbed-e2e.json\"\nmkdir -p \"$(dirname \"$receipt\")\"\nnode ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --receipt \"$receipt\"\nmode=\"$(node ../../../../tools/ci/dev-release-qualification.cjs --scope macos-stubbed-e2e --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] macos-stubbed-e2e: qualified=false; original command not executed.\"\nelif [ \"$mode\" = full ]; then\n",
 			"suffix": "\nelse\n    echo \"Invalid command qualification disposition\" >&2\n    exit 1\nfi",
 			"strip": 4,
 			"format": "bash"
@@ -84,7 +84,7 @@
 		},
 		{
 			"scope": "linux-unit-suite",
-			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-linux-unit-suite.json\"\nnode ../../../tools/ci/dev-release-qualification.cjs --scope linux-unit-suite --receipt \"$receipt\"\nmode=\"$(node ../../../tools/ci/dev-release-qualification.cjs --scope linux-unit-suite --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] linux-unit-suite: qualified=false; no suite assertion count is claimed.\"\nelif [ \"$mode\" = full ]; then\n",
+			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-linux-unit-suite.json\"\nnode ../../../../tools/ci/dev-release-qualification.cjs --scope linux-unit-suite --receipt \"$receipt\"\nmode=\"$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-unit-suite --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] linux-unit-suite: qualified=false; no suite assertion count is claimed.\"\nelif [ \"$mode\" = full ]; then\n",
 			"suffix": "\nelse\n    exit 1\nfi",
 			"strip": 0,
 			"format": "bash"
@@ -105,7 +105,7 @@
 		},
 		{
 			"scope": "linux-e2e-suite",
-			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-linux-e2e-suite.json\"\nnode ../../../tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --receipt \"$receipt\"\nmode=\"$(node ../../../tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed.\"\nelif [ \"$mode\" = full ]; then\n",
+			"prefix": "set -euo pipefail\nreceipt=\"$RUNNER_TEMP/stable-linux-e2e-suite.json\"\nnode ../../../../tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --receipt \"$receipt\"\nmode=\"$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] linux-e2e-suite: qualified=false; no suite assertion count is claimed.\"\nelif [ \"$mode\" = full ]; then\n",
 			"suffix": "\nelse\n    exit 1\nfi",
 			"strip": 0,
 			"format": "bash"
@@ -119,11 +119,11 @@
 		},
 		{
 			"scope": "macos-native-http",
-			"prefix": "set -euo pipefail\nstatus=0\n\"$ERGOPTI_NATIVE_HTTP_PYTHON\" tools/diagnostics/macos_owned_process_native_test.py || status=1\n\"$ERGOPTI_NATIVE_HTTP_PYTHON\" apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt=\"$RUNNER_TEMP/stable-macos-native-http-package.json\"\nmkdir -p \"$(dirname \"$receipt\")\"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt \"$receipt\"\nmode=\"$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory.\"\nelif [ \"$mode\" = full ]; then\n",
+			"prefix": "set -euo pipefail\nstatus=0\n\"$ERGOPTI_NATIVE_HTTP_PYTHON\" tools/diagnostics/macos_owned_process_native_test.py || status=1\n\"$ERGOPTI_NATIVE_HTTP_PYTHON\" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt=\"$RUNNER_TEMP/stable-macos-native-http-package.json\"\nmkdir -p \"$(dirname \"$receipt\")\"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt \"$receipt\"\nmode=\"$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt \"$receipt\")\"\nif [ \"$mode\" = deferred ]; then\n    echo \"[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory.\"\nelif [ \"$mode\" = full ]; then\n",
 			"suffix": "\nelse\n    echo \"Invalid command qualification disposition\" >&2\n    exit 1\nfi\nexit \"$status\"",
 			"strip": 4,
 			"format": "bash",
-			"retained_prefix": "set -euo pipefail\nstatus=0\n\"$ERGOPTI_NATIVE_HTTP_PYTHON\" tools/diagnostics/macos_owned_process_native_test.py || status=1\n\"$ERGOPTI_NATIVE_HTTP_PYTHON\" apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1",
+			"retained_prefix": "set -euo pipefail\nstatus=0\n\"$ERGOPTI_NATIVE_HTTP_PYTHON\" tools/diagnostics/macos_owned_process_native_test.py || status=1\n\"$ERGOPTI_NATIVE_HTTP_PYTHON\" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1",
 			"retained_suffix": "exit \"$status\""
 		},
 		{
@@ -1520,7 +1520,7 @@
 		}
 	],
 	"linux_harness": {
-		"prefix": "\tif [ \"${GITHUB_ACTIONS:-}\" = true ]; then\n\t\tmode=full\n\t\tif [ -z \"${RUNNER_TEMP:-}\" ]; then CUSTODY=2; fi\n\t\treceipt=\"${RUNNER_TEMP:-}/stable-linux-simultaneous-native.json\"\n\t\tif [ \"$CUSTODY\" = \"0\" ]; then\n\t\t\tnode ../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt \"$receipt\" || CUSTODY=$?\n\t\tfi\n\t\tif [ \"$CUSTODY\" = \"0\" ]; then\n\t\t\tmode=\"$(node ../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt \"$receipt\")\" || CUSTODY=$?\n\t\tfi\n\telse\n\t\tmode=full\n\tfi\n\tif [ \"$CUSTODY\" != \"0\" ]; then\n\t\t: # The existing owned-host failure enclosure below performs cleanup.\n\telif [ \"$mode\" = deferred ]; then\n\t\techo '[DEFERRED] linux-simultaneous-native: qualified=false; saved-configuration supplement not executed.'\n\telif [ \"$mode\" = full ]; then\n",
+		"prefix": "\tif [ \"${GITHUB_ACTIONS:-}\" = true ]; then\n\t\tmode=full\n\t\tif [ -z \"${RUNNER_TEMP:-}\" ]; then CUSTODY=2; fi\n\t\treceipt=\"${RUNNER_TEMP:-}/stable-linux-simultaneous-native.json\"\n\t\tif [ \"$CUSTODY\" = \"0\" ]; then\n\t\t\tnode ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt \"$receipt\" || CUSTODY=$?\n\t\tfi\n\t\tif [ \"$CUSTODY\" = \"0\" ]; then\n\t\t\tmode=\"$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt \"$receipt\")\" || CUSTODY=$?\n\t\tfi\n\telse\n\t\tmode=full\n\tfi\n\tif [ \"$CUSTODY\" != \"0\" ]; then\n\t\t: # The existing owned-host failure enclosure below performs cleanup.\n\telif [ \"$mode\" = deferred ]; then\n\t\techo '[DEFERRED] linux-simultaneous-native: qualified=false; saved-configuration supplement not executed.'\n\telif [ \"$mode\" = full ]; then\n",
 		"suffix": "\n\telse\n\t\tCUSTODY=2\n\tfi"
 	},
 	"retained_steps": [

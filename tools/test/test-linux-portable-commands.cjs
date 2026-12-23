@@ -20,7 +20,7 @@
  * that is neither in every minimal image, installed by the CI image preparation,
  * nor declared as a runtime dependency.
  *
- * WHAT IS INVENTORIED (apps/ergoptia/linux, tracked files only):
+ * WHAT IS INVENTORIED (apps/ergoptia/src/linux, tracked files only):
  *   - Lua: io.popen and os.execute (also through pcall and a local alias), the
  *     ShellRunner helpers (run, exec, exec_line, exec_checked, with_stdin,
  *     exec_stdin, with_exact_stdin, exec_exact_stdin take a shell string;
@@ -90,7 +90,7 @@ const { spawnSync } = require('child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LINUX_DIR = 'apps/ergoptia/linux';
+const LINUX_DIR = 'apps/ergoptia/src/linux';
 
 // Placeholder for a part of a command that is not a literal.
 const DYN = '\u0001';
@@ -300,6 +300,14 @@ const HOST_FILES = new Map([
 	[
 		`${LINUX_DIR}/tests/support/diagnostics/ui/run_native_desktop_report.py`,
 		'drives a real Xvfb, not referenced by the distribution lanes'
+	],
+	[
+		`${LINUX_DIR}/tests/distro/run_deb_in_docker.sh`,
+		'starts the containers of the .deb lot from the Ubuntu runner'
+	],
+	[
+		`${LINUX_DIR}/tests/distro/deb_install.sh`,
+		'runs in those containers only, all of the Debian family as the runner is'
 	]
 ]);
 
@@ -645,7 +653,8 @@ const PROGRAMS = {
 	// Package managers: each distribution's own, reached through the detection of install.sh.
 	'apt-get': packageManager('the Debian package manager', ALL),
 	'apt-cache': packageManager('the Debian package database', DRIVER_TEST),
-	'dpkg-query': why('the Debian package database, probed by uninstall.sh', DRIVER, {
+	'dpkg-deb': optionalTool('the reader of the .deb the Debian containers install', HOST),
+	'dpkg-query': why('the Debian package database, probed by uninstall.sh', DRIVER_HOST, {
 		probed: true
 	}),
 	dnf: packageManager('the Fedora package manager', DRIVER_TEST),

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: PromptBuilder AHK Codegen
  * DESCRIPTION:
- * Generates `apps/ergoptia/windows/_generated/prompt_builder.ahk` from the
+ * Generates `apps/ergoptia/src/windows/_generated/prompt_builder.ahk` from the
  * canonical algorithm defined in
  * `{ai}/engine/prediction/prompt_builder_core.lua`.
  *
@@ -26,7 +26,7 @@ const path = require('path');
 const { sharedRel } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OUT_PATH = path.resolve(ROOT, 'apps/ergoptia/windows/_generated/prompt_builder.ahk');
+const OUT_PATH = path.resolve(ROOT, 'apps/ergoptia/src/windows/_generated/prompt_builder.ahk');
 const SRC_REL = sharedRel('ai/engine/prediction/prompt_builder_core.lua');
 
 // ==================================================
@@ -84,7 +84,7 @@ function buildAhkSource() {
 	const lines = [];
 
 	// File path header (first line, required by project convention)
-	lines.push('; apps/ergoptia/windows/_generated/prompt_builder.ahk');
+	lines.push('; apps/ergoptia/src/windows/_generated/prompt_builder.ahk');
 	lines.push('');
 
 	// Auto-generated warning banner

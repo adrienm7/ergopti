@@ -31,6 +31,9 @@ export const MODIFIER_LEGENDS = Object.freeze({
 	caps_lock: 'caps',
 	shift: 'shift',
 	alt_graph: 'option',
+	// A Mac's own keys for the same layers.
+	option: 'option',
+	command: 'command',
 	control: 'command',
 	layer: 'layer'
 });
@@ -170,7 +173,7 @@ export function parseLayerStateId(id) {
  * reaches directly.
  * @param {object} model - From parseKeylayout.
  * @param {object} labels - Merged labels (mergeLabels).
- * @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
+ * @param {Object<string, object|null>|undefined} overlays - Overlay layers the board offers, by layer id.
  * @param {(terminator: string) => string} deadLegend - The legend of a dead key.
  * @returns {Array<{id: string, label: string, state: object}>}
  */

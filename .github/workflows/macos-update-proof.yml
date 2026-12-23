@@ -1,0 +1,170 @@
+# .github/workflows/macos-update-proof.yml
+#
+# Updates published macOS applications to the one of this checkout, on a real
+# Mac: the published launcher and its own Sparkle check, download, install and
+# relaunch (tools/diagnostics/macos_update_proof.py). An installed copy updates
+# with the code it already has, so no test of the new code alone can show that
+# it still can. One Mac builds the application, then one Mac per published
+# release starts from it: the oldest supported one, the last stable one and
+# the last prerelease.
+# Nightly on dev, on every dev push that changes the updater, the launcher or
+# the bundle, and before every release: ci-release.yml calls it, and Publish
+# waits for it.
+
+name: macOS update proof
+
+on:
+  schedule:
+    # 03:20 UTC, 04:20 or 05:20 in Paris.
+    - cron: '20 3 * * *'
+  push:
+    branches: [dev]
+    paths:
+      # BEGIN GENERATED path filter: macos-update-proof
+      - 'packages/services/updater/**'
+      - 'apps/ergoptia/src/macos/launcher/**'
+      - 'tools/build/add-macos-published-update-probes.sh'
+      - 'tools/build/build_macos_app.sh'
+      - 'tools/build/macos-release-*.cjs'
+      - 'tools/build/macos-update-identity.*'
+      - 'tools/diagnostics/macos_update_proof*'
+      - '.github/workflows/macos-update-proof.yml'
+      # END GENERATED path filter: macos-update-proof
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      publishing_tag:
+        description: Tag the calling run publishes, never used as a starting point
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 'Build the application to update to'
+    runs-on: macos-15
+    timeout-minutes: 45
+    outputs:
+      releases: ${{ steps.releases.outputs.releases }}
+    steps:
+      # A scheduled run starts from the default branch's workflow; it proves dev.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # The application bundles the proxy sign-in relay, built with Go; the
+      # module's go.mod names the floor, the runner never downloads a module.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/ergoptia/src/_shared/core/network/native/go/native_http/go.mod
+          check-latest: false
+          cache: false
+
+      - name: Check the proof's own decisions
+        run: python3 tools/diagnostics/macos_update_proof_test.py
+
+      - name: Choose the published releases to update from
+        id: releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHING_TAG: ${{ inputs.publishing_tag }}
+        run: |
+          set -euo pipefail
+          releases="$(python3 tools/diagnostics/macos_update_proof.py releases --except "$PUBLISHING_TAG")"
+          echo "$releases"
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
+
+      - name: Build the application with a throwaway identity
+        run: python3 tools/diagnostics/macos_update_proof.py build "$RUNNER_TEMP/proof"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-update-proof-input
+          path: ${{ runner.temp }}/proof
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  update:
+    name: 'Update a published application'
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.build.outputs.releases) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-update-proof-input
+          path: ${{ runner.temp }}/proof
+
+      # The archive installed below is the published one, byte for byte, and
+      # carries the key and the certificate the release build is held to.
+      - name: Download the published application and check its identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ matrix.release.tag }}
+          ARCHIVE: ${{ matrix.release.archive }}
+        run: |
+          set -euo pipefail
+          published="$RUNNER_TEMP/published"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --pattern "$ARCHIVE" --pattern "_$ARCHIVE.sig" --dir "$published"
+          node tools/build/macos-update-identity.cjs archives "$published"
+          ditto -x -k "$published/$ARCHIVE" "$RUNNER_TEMP/unpacked"
+          node tools/build/macos-update-identity.cjs app "$RUNNER_TEMP/unpacked/${ARCHIVE%.zip}"
+
+      - name: Install the Sparkle signing tool
+        env:
+          SPARKLE_VERSION: '2.9.5'
+        run: |
+          set -euo pipefail
+          curl -fsSLo "$RUNNER_TEMP/Sparkle.tar.xz" --retry 3 \
+              "https://github.com/sparkle-project/Sparkle/releases/download/${SPARKLE_VERSION}/Sparkle-${SPARKLE_VERSION}.tar.xz"
+          mkdir -p "$RUNNER_TEMP/sparkle"
+          tar -xJf "$RUNNER_TEMP/Sparkle.tar.xz" -C "$RUNNER_TEMP/sparkle"
+
+      - name: Update the published application and judge what is left
+        env:
+          ARCHIVE: ${{ matrix.release.archive }}
+        run: |
+          set -euo pipefail
+          ditto -x -k "$RUNNER_TEMP/proof/Ergoptia.app.zip" "$RUNNER_TEMP/new"
+          python3 tools/diagnostics/macos_update_proof.py run \
+              "$RUNNER_TEMP/published/$ARCHIVE" "$RUNNER_TEMP/new/Ergoptia.app" \
+              "$RUNNER_TEMP/proof/identity" "$RUNNER_TEMP/sparkle/bin/sign_update" \
+              "$RUNNER_TEMP/evidence"
+
+      - name: Retain the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-update-proof-${{ matrix.release.tag }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 7
+          if-no-files-found: warn
+          overwrite: true

@@ -37,7 +37,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 
 // Inheriting launches that pass no handle list, each with why no task capture
 // can reach it: the shell runner keeps its inheritable streams inside Critical,

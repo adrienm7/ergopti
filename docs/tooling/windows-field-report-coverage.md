@@ -2,7 +2,7 @@
 
 The lines of `TODO-tests-windows.md` « To confirm on the Windows PC » ask for things only a real Windows PC shows.
 Each open line carries a `<!-- field-point: <id> -->` tag, and
-`apps/ergoptia/windows/diagnostics/data/field_todo_coverage.json` names the field run steps that decide it, or
+`apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json` names the field run steps that decide it, or
 says why no step can (`not_testable`). Most points need a person at the PC (real keys, Narrator, a UAC prompt, a
 game); a point a step decides only in part names both its steps and the remainder a person still checks.
 

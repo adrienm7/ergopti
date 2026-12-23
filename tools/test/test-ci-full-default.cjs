@@ -149,7 +149,7 @@ function assertNativeHTTPClockWorkflow(workflow, expected) {
 			{
 				name: 'Receive actual managed HTTP native clients',
 				if: macRole.condition('launcher-native'),
-				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt="$RUNNER_TEMP/stable-macos-native-http-package.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."\nelif [ "$mode" = full ]; then\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\nexit "$status"\n',
+				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt="$RUNNER_TEMP/stable-macos-native-http-package.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."\nelif [ "$mode" = full ]; then\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\nexit "$status"\n',
 				'timeout-minutes': 5
 			}
 		],
@@ -344,7 +344,7 @@ check('every scoped full body remains owned; all other product scripts remain ex
 		],
 		'Common preserves every unit and integration lot and browser E2E before production Build and Testbuild'
 	);
-	assert.equal(jobs, 42);
+	assert.equal(jobs, 45);
 	assert.equal(
 		source
 			.flatMap((entry) => Raw.jobsOfText(entry.text, entry.rel))
@@ -419,7 +419,7 @@ for (const mode of ['delete-step', 'missing-run']) {
 }
 check('native custody scope preserves the complete original full block', () => {
 	const script = fs.readFileSync(
-		Raw.ROOT + '/apps/ergoptia/linux/tests/hardware/run_daemon_live.sh',
+		Raw.ROOT + '/apps/ergoptia/src/linux/tests/hardware/run_daemon_live.sh',
 		'utf8'
 	);
 	const retained = Scoped.projectLinuxHarness(script);
@@ -764,7 +764,11 @@ check('release keeps real full predicates and implicit successful dependency adm
 	assert.equal(Raw.field(publication, 'if'), 'always() && !cancelled()');
 	assert.deepEqual(Raw.needsOf(publication), ['macos', 'windows', 'linux', 'core']);
 	assert.equal(Raw.field(publication, 'uses'), './.github/workflows/ci-release.yml');
-	assert.deepEqual(Raw.needsOf(Raw.job('release')), ['publication-plan', 'promo-film']);
+	assert.deepEqual(Raw.needsOf(Raw.job('release')), [
+		'publication-plan',
+		'promo-film',
+		'macos-update'
+	]);
 	const names = ['validate', 'core', 'macos', 'windows', 'linux'];
 	let cases = 0;
 	for (const failure of names)
@@ -843,9 +847,9 @@ check('launcher duplicate HTTP receiving scopes only the native wire command', (
 	const first =
 		'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1';
 	const second =
-		'"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1';
+		'"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1';
 	const wire =
-		'"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_wire_client_receiving.py || status=1';
+		'"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1';
 	assert.ok(code.indexOf(first) < code.indexOf('--scope macos-native-http'));
 	assert.ok(code.indexOf(second) < code.indexOf('--scope macos-native-http'));
 	assert.ok(code.includes('elif [ "$mode" = full ]; then\n    ' + wire));
@@ -946,7 +950,7 @@ check(
 		).join('\n');
 		assert.ok(
 			full.includes(
-				'script -q /dev/null swift test --package-path apps/ergoptia/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$xctest_log"'
+				'script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$xctest_log"'
 			)
 		);
 		assert.ok(full.includes('if ! grep -Fq "Test Suite \'All tests\' passed" "$xctest_log"; then'));
@@ -1010,7 +1014,7 @@ check('Swift PAC arguments preserve empty and selected arrays under nounset', ()
 		'swift',
 		'test',
 		'--package-path',
-		'apps/ergoptia/macos/launcher',
+		'apps/ergoptia/src/macos/launcher',
 		'--scratch-path',
 		'/owned path/swift-launcher-ci'
 	];

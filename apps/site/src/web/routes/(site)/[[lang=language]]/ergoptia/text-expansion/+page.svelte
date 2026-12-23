@@ -32,7 +32,7 @@
 <Section
 	tone="alt"
 	kicker={t('expansion.families.kicker')}
-	title={t('expansion.families.title')}
+	title={t('expansion.families.title', { count: data.families.length })}
 	lead={t('expansion.families.lead')}
 >
 	<ul class="families">

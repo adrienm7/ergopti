@@ -92,7 +92,7 @@ jobs:
         id: ahk-contract
         shell: pwsh
         run: |
-          $contract = Get-Content -LiteralPath "apps/ergoptia/_shared/updater/data/windows_release_toolchain.json" -Raw | ConvertFrom-Json
+          $contract = Get-Content -LiteralPath "apps/ergoptia/src/_shared/updater/data/windows_release_toolchain.json" -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
           "sha256=$($contract.runtime.sha256)" >> $env:GITHUB_OUTPUT

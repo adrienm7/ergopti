@@ -31,7 +31,7 @@ const products = require('../lib/products.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const HELPER = path.join(ROOT, 'apps/site/src/web/routes/ergoptia/action-platforms.js');
 const PAGE = path.join(ROOT, 'apps/site/src/web/routes/ergoptia/KeyboardPower.svelte');
-const CATALOGUE = path.join(ROOT, 'apps/ergoptia/_shared/shortcuts/data/actions/actions.toml');
+const CATALOGUE = path.join(ROOT, 'apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml');
 const LOCALES_ROOT = repoPaths.abs('i18n', 'data/locales');
 const DRIVERS = ['ahk', 'hs', 'linux'];
 

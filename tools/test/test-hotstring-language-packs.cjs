@@ -37,7 +37,7 @@ const assert = require('assert');
 const { parse } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const HS = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');
@@ -229,6 +229,9 @@ try {
 	const byTrigger = new Map(reference.entries.map((row) => [row.trigger, row]));
 	const shipped = (doc, sectionId, trigger) =>
 		(doc[sectionId] ?? []).map((block) => block[trigger]).find((entry) => entry !== undefined);
+	// The language tag came after the capture and has its own gate.
+	const withoutTag = (rule) =>
+		rule && Object.fromEntries(Object.entries(rule).filter(([key]) => key !== 'conflicts'));
 	const expectRule = (doc, sectionId, trigger, where) => {
 		const captured = Object.fromEntries(
 			Object.entries(byTrigger.get(trigger)).filter(
@@ -236,7 +239,7 @@ try {
 			)
 		);
 		assert.deepStrictEqual(
-			shipped(doc, sectionId, trigger),
+			withoutTag(shipped(doc, sectionId, trigger)),
 			captured,
 			`${trigger}: the captured rule ships unchanged in ${where}`
 		);

@@ -21,7 +21,7 @@ $script:managedHeader=[scriptblock]::Create($managedText.Substring(0,$firstFunct
 $urlBuilder=@($managedAst.FindAll({param($n)$n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Get-OllamaReleaseUrl'},$false))
 if($urlBuilder.Count -ne 1){throw 'Actual managed owner must build the release URL.'}
 . ([scriptblock]::Create($urlBuilder[0].Extent.Text))
-$identifiersPath=[IO.Path]::Combine($PSScriptRoot,'..','..','apps', 'ergoptia','_shared','core','text','data','identifiers.json')
+$identifiersPath=[IO.Path]::Combine($PSScriptRoot,'..','..','apps', 'ergoptia', 'src', '_shared','core','text','data','identifiers.json')
 $sharedHost=([IO.File]::ReadAllText($identifiersPath,[Text.Encoding]::UTF8)|ConvertFrom-Json).hosts.github
 if(-not $sharedHost){throw 'identifiers.json must name hosts.github.'}
 function Require($Value,$Message){if(-not $Value){throw $Message}}

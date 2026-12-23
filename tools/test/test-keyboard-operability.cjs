@@ -127,6 +127,8 @@ function checkWiring() {
 		/node tools\/test\/browser\/keyboard-operability\.playwright\.cjs "\$RUNNER_TEMP\/received-site\/site" "\$BASE_PATH"/,
 		'CI runs the keyboard operability gate on the received production site'
 	);
+	// The keyboards those pages draw, on the app's windows; test-ci-pipeline-wiring.cjs pins the site's.
+	assert.match(ci, /run: npm run test:browser:app-keyboards$/m, 'CI reads the keyboards drawn');
 	const app = fs.readFileSync(
 		path.join(ROOT, 'tools/test/browser/app-windows-accessibility.playwright.cjs'),
 		'utf8'

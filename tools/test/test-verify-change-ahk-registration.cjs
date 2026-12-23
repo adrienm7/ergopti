@@ -18,7 +18,7 @@ const path = require('node:path');
 const { checkTestsAreRegistered } = require('./verify-change.cjs');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ahk-registration-'));
-const prefix = 'apps/ergoptia/windows/tests/';
+const prefix = 'apps/ergoptia/src/windows/tests/';
 const tests = path.join(root, prefix);
 try {
 	fs.mkdirSync(path.join(tests, 'unit', 'nested', 'deeper'), { recursive: true });

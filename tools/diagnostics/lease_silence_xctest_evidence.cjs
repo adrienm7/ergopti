@@ -20,7 +20,7 @@ const SUITE = 'KarabinerLeaseWorkerTests';
 const METHOD = 'testRealInnerSilenceExitZeroBecomesOuterFailureAfterReady';
 const NAME = `-[ErgoptiPlusTests.${SUITE} ${METHOD}]`;
 const FILTER = `(^|[.])${SUITE}[/.]${METHOD}$`;
-const LAUNCHER = 'apps/ergoptia/macos/launcher';
+const LAUNCHER = 'apps/ergoptia/src/macos/launcher';
 const EXTRA_INPUTS = Object.freeze([
 	'.github/workflows/ci-macos.yml',
 	'tools/diagnostics/lease_silence_xctest_evidence.cjs',

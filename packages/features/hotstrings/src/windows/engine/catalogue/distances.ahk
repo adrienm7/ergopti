@@ -376,5 +376,8 @@ _HS_RegisterDistancesAndRolls() {
 	if Features["hotstrings"]["rolls"]["ct"]["enabled"] {
 		LoadHotstringsSection("rolls", "ct", Features["hotstrings"]["rolls"]["ct"])
 	}
+	if Features["hotstrings"]["rolls"]["english_words"]["enabled"] {
+		LoadHotstringsSection("rolls", "english_words", Features["hotstrings"]["rolls"]["english_words"])
+	}
 	try BootProfile_Mark("HS sub: distances/SFBs/rolls registered")
 }

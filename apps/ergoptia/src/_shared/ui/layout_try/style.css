@@ -1,0 +1,148 @@
+/* apps/lab/src/web/layout_try/style.css */
+
+/* =========================================================================== */
+/* Layout Try — the « Essayer » tab of Ergopti Studio: the layout list, the     */
+/* text area the layout types into and the keyboard of the level held. Light   */
+/* and dark through theme.css; the keys wrap at phone width.                   */
+/* =========================================================================== */
+
+/* =============================== */
+/* =============================== */
+/* ======= 1/ Tokens & Base ====== */
+/* =============================== */
+/* =============================== */
+
+.layout-try,
+.layout-try *,
+.layout-try *::before,
+.layout-try *::after {
+	box-sizing: border-box;
+}
+
+/* The site's standalone page only: a host that mounts the page styles its own body. */
+body:has(> main.layout-try) {
+	background: var(--theme-bg);
+	color: var(--theme-text);
+	margin: 0;
+}
+
+.layout-try {
+	--lt-space-1: 0.25rem;
+	--lt-space-2: 0.5rem;
+	--lt-space-3: 0.75rem;
+	--lt-space-4: 1rem;
+	--lt-space-5: 1.5rem;
+	font:
+		0.875rem/1.5 system-ui,
+		sans-serif;
+	margin: 0 auto;
+	max-width: 60rem;
+	padding: var(--lt-space-5) var(--lt-space-4);
+}
+
+.layout-try h1 {
+	font-size: 1.6em;
+	line-height: 1.25;
+	margin: 0 0 var(--lt-space-2);
+	/* At 200 % text in a 320 px window, « disposition » alone is wider than the
+	   title's box and would scroll the page sideways (WCAG 1.4.10). */
+	overflow-wrap: anywhere;
+}
+
+/* Running text keeps lines a reader can follow, at most about 70 characters
+   (WCAG 1.4.8 asks for 80): a ch is the width of a digit, wider than the
+   average letter. */
+.lt-lead,
+.lt-muted {
+	max-width: 60ch;
+}
+
+.layout-try h2 {
+	font-size: 1.1em;
+	margin: 0 0 var(--lt-space-3);
+}
+
+.lt-muted {
+	color: var(--theme-sub);
+}
+
+.lt-error {
+	color: var(--theme-bad-text);
+	font-weight: 600;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 2/ Fields ============= */
+/* =============================== */
+/* =============================== */
+
+.lt-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--lt-space-1);
+	margin: var(--lt-space-4) 0 0;
+}
+
+.lt-field label {
+	font-weight: 600;
+}
+
+.lt-field select,
+.layout-try button {
+	background: var(--theme-surface);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
+	color: var(--theme-text);
+	padding-inline: var(--lt-space-3);
+}
+
+.lt-field select {
+	font: inherit;
+	max-width: 100%;
+	min-height: 2.2em;
+}
+
+.lt-typing textarea {
+	background: var(--theme-surface);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
+	color: var(--theme-text);
+	font:
+		1.25em/1.5 system-ui,
+		sans-serif;
+	min-height: 8em;
+	padding: var(--lt-space-3);
+	resize: vertical;
+	width: 100%;
+}
+
+.lt-typing textarea:focus-visible {
+	outline: 0.1875rem solid var(--theme-accent);
+	outline-offset: 0.125rem;
+}
+
+.lt-status {
+	font-weight: 600;
+	min-height: 1.5em;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 3/ Keyboard =========== */
+/* =============================== */
+/* =============================== */
+
+.lt-keyboard {
+	background: var(--theme-surface);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.75rem;
+	margin-top: var(--lt-space-4);
+	padding: var(--lt-space-4);
+}
+
+/* The key last pressed (keyviz board, try_page.js). */
+.lt-board .lt-pressed .keyviz-cap {
+	stroke: var(--theme-accent);
+	stroke-width: 0.1875rem;
+}

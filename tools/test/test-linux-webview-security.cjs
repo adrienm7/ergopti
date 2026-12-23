@@ -61,7 +61,7 @@ for (const file of htmlFiles) {
 }
 
 const host = fs.readFileSync(
-	path.join(ROOT, 'apps', 'ergoptia', 'linux', 'core', 'ui', 'ui', 'webkit_host.lua'),
+	path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux', 'core', 'ui', 'ui', 'webkit_host.lua'),
 	'utf8'
 );
 // The document policy is shared with macOS; Linux must publish it, not its own.
@@ -70,6 +70,7 @@ const documentCsp = fs.readFileSync(
 		ROOT,
 		'apps',
 		'ergoptia',
+		'src',
 		'_shared',
 		'core',
 		'ui',
@@ -100,7 +101,7 @@ if (/https:\/\/api\.github\.com/.test(host) || /connect-src[^;]*https?:/.test(do
 }
 
 const manager = fs.readFileSync(
-	path.join(ROOT, 'apps', 'ergoptia', 'linux', 'core', 'ui', 'ui', 'webview_manager.lua'),
+	path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux', 'core', 'ui', 'ui', 'webview_manager.lua'),
 	'utf8'
 );
 // A native retirement must unregister its exact bridge. Count complete method

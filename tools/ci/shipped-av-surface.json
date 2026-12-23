@@ -52,7 +52,7 @@
 			"why": "decoding base64 in a script is how a loader unpacks its payload",
 			"allow": [
 				{
-					"path": "apps/ergoptia/windows/ai/engine/ollama/ollama_managed_files.ps1",
+					"path": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_files.ps1",
 					"count": 1,
 					"reason": "decodes the prepared.json manifest bytes a cleanup record kept (JSON data, never code); windows-exe-av-surface.json bundle ceiling base64_decode holds it at 1"
 				}
@@ -98,12 +98,12 @@
 			"why": "Windows Script Host and ActiveX objects launched from script are dropper building blocks",
 			"allow": [
 				{
-					"path": "apps/ergoptia/windows/vendor/ergopti_uninstall.ps1",
+					"path": "apps/ergoptia/src/windows/vendor/ergopti_uninstall.ps1",
 					"count": 1,
 					"reason": "the uninstaller reads (never saves) the Startup shortcut through WScript.Shell CreateShortcut to remove only the one that targets Ergoptia.exe"
 				},
 				{
-					"path": "apps/ergoptia/windows/platform/system/control.ahk",
+					"path": "apps/ergoptia/src/windows/platform/system/control.ahk",
 					"count": 1,
 					"reason": "the gestures read the selection of the active Explorer window through Shell.Application (window automation, no script is launched)"
 				}

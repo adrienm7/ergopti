@@ -45,7 +45,7 @@ const { parse: parseToml } = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'apps', 'ergoptia');
+const PLUS = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const PATHS = { font: 'script.reading_font', spacing: 'script.reading_spacing' };
 const LUA_BUILDERS = ['macos/core/ui/ui/builder.lua', 'linux/core/ui/ui/webkit_host.lua'];
 const LUA_SCOPES = [

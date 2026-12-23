@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Managed PyObjC Pins And Installer
  * DESCRIPTION:
- * Pins apps/ergoptia/macos/ai/engine/managed-pyobjc.json, the wheels
+ * Pins apps/ergoptia/src/macos/ai/engine/managed-pyobjc.json, the wheels
  * the App Cloner helpers need in Ergopti's managed Python, and runs
  * ensure-managed-pyobjc.sh against fake bootstrap, download and uv ports: the
  * wheels are fetched with their pinned digest and size, installed offline and
@@ -33,12 +33,12 @@ const { folderName } = require('./lib/app-dirs.cjs');
 const APP_FOLDER = folderName('macos');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LLM = path.join(ROOT, 'apps/ergoptia/macos/ai/engine');
+const LLM = path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine');
 const MANIFEST = path.join(LLM, 'managed-pyobjc.json');
 const SCRIPT = path.join(LLM, 'ensure-managed-pyobjc.sh');
 const LOCATOR = path.join(
 	ROOT,
-	'apps/ergoptia/_shared/core/lifecycle/engine/core/managed_python_locator.lua'
+	'apps/ergoptia/src/_shared/core/lifecycle/engine/core/managed_python_locator.lua'
 );
 
 if (process.platform === 'win32') {

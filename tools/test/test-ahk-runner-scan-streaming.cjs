@@ -15,7 +15,7 @@ const vm = require('node:vm');
 const subjectPath = path.join(__dirname, 'test-ahk-runners-are-invoked.cjs');
 const source = fs.readFileSync(subjectPath, 'utf8');
 const root = path.resolve(path.dirname(subjectPath), '../..');
-const prefix = 'apps/ergoptia/windows/tests/';
+const prefix = 'apps/ergoptia/src/windows/tests/';
 
 function run(runners, files, { tracked = Object.keys(files), streaming = false } = {}) {
 	const trace = [];

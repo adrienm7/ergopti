@@ -30,6 +30,7 @@ const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
 const newPages = require('./site-new-pages.cjs');
 const { exerciseBoardLayers } = require('./site-board-layers.cjs');
+const { exerciseSiteDownloads } = require('./site-downloads.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
 const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
@@ -126,6 +127,7 @@ const REDIRECTS = Object.freeze([
 	['/ergopti-plus#ep-faq', '/ergoptia/help#ep-faq'],
 	['/ergopti-plus#ep-demo', '/ergoptia#ep-demo']
 ]);
+const APP_ROUTE = `/${products.name('app', 'route')}`;
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 
@@ -549,6 +551,8 @@ async function exercisePhone(page, origin, basePath) {
 		const studio = page.locator('#menu-pages a[data-product="lab"]');
 		await studio.waitFor({ state: 'visible' });
 		await Promise.all([page.waitForURL(origin + basePath + '/lab'), studio.click()]);
+		// Left while it loads, the page would report its own modules as failed.
+		await page.waitForLoadState('networkidle');
 
 		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
 		for (const route of ['/ergopti/informations', '/ergoptia/installation']) {
@@ -688,7 +692,7 @@ async function assertDeadKeyOutput(board, outputs, id) {
 /**
  * (keylayout-keyboard) The drawing renders the layout's .keylayout through
  * @ergopti/keyviz: a named group of keys, each a button named by its
- * characters, the base layer showing the file's characters, every dead key of
+ * characters (the two half-height arrows are pictures), the base layer showing the file's characters, every dead key of
  * the Shift AltGr layer marked and named, and a dead key showing what it gives.
  */
 async function exerciseGeneratedKeyboard(page, origin, basePath) {
@@ -702,14 +706,20 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
 	assert.ok(await svg.getAttribute('aria-label'), 'The keyboard drawing is named');
 	const keys = await board.locator('.keyviz-button').evaluateAll((nodes) =>
 		nodes.map((node) => ({
+			id: node.closest('[data-key-id]').dataset.keyId,
 			role: node.getAttribute('role'),
 			label: node.getAttribute('aria-label')
 		}))
 	);
 	assert.ok(keys.length >= 60, 'The ISO drawing shows its keys');
 	assert.ok(
-		keys.every((key) => key.role === 'button' && key.label),
-		'Each key is a named button'
+		keys.every((key) => key.label),
+		'Each key is named'
+	);
+	assert.deepEqual(
+		keys.filter((key) => key.role !== 'button').map((key) => key.id),
+		['ArrowUp', 'ArrowDown'],
+		'Each key is a button, but the half-height arrows, too small to aim at'
 	);
 	assert.ok(
 		await board.locator('table.keyviz-table').count(),
@@ -949,10 +959,12 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseHome(page, origin, basePath);
 	await newPages.exerciseNewPages(page, origin, basePath);
 	await newPages.exercisePlayground(page, origin, basePath);
+	await newPages.exerciseKeyboardPackage(page, origin, basePath);
 	await exercisePreferences(page, origin, basePath);
 	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');
 	await exerciseLiveParts(page, origin, basePath);
+	await exerciseSiteDownloads(page, origin, basePath, APP_ROUTE);
 	await exerciseLanguages(page, origin, basePath);
 	await exerciseMotion(page, origin, basePath);
 	await exerciseSections(page, origin, basePath);
@@ -1020,6 +1032,32 @@ function directorySlash(targets, basePath, raw) {
 	return query === undefined ? target : target + '?' + query;
 }
 
+/**
+ * Records what a page of the walk reports as failed, with the address of the page.
+ * @param {object} context - The browser context.
+ * @param {string} origin - The served site's origin.
+ * @param {string[]} errors - Receives the page errors and the refused resources.
+ * @param {string[]} unanswered - Receives the requests that got no answer: WebKit's
+ *   module error names neither the module nor why it failed.
+ */
+function recordFailures(context, origin, errors, unanswered) {
+	context.on('weberror', (error) =>
+		errors.push(error.error().message + ' (on ' + error.page()?.url() + ')')
+	);
+	context.on('requestfailed', (request) =>
+		unanswered.push(request.url() + ' ' + request.failure()?.errorText)
+	);
+	context.on('console', (message) => {
+		// The page that logged it, so a failure names the address.
+		if (message.type() === 'error')
+			errors.push(message.text() + ' (' + message.location().url + ')');
+	});
+	context.on('response', (response) => {
+		if (new URL(response.url()).origin === origin && response.status() >= 400)
+			errors.push(response.url() + ' HTTP ' + response.status());
+	});
+}
+
 /** Serve the built site on loopback and run the structure checks in one engine. */
 async function runEngine(engine, site, basePath) {
 	const serverErrors = [];
@@ -1040,6 +1078,7 @@ async function runEngine(engine, site, basePath) {
 	try {
 		const origin = 'http://127.0.0.1:' + server.address().port;
 		const errors = [];
+		const unanswered = [];
 		await smoke.withBrowser(engine, async (browser) => {
 			const context = await browser.newContext({
 				serviceWorkers: 'block',
@@ -1049,16 +1088,7 @@ async function runEngine(engine, site, basePath) {
 				// Listeners and routing sit on the context, so every page the
 				// checks open (one per former address) is watched the same way.
 				context.setDefaultTimeout(15000);
-				context.on('weberror', (error) => errors.push(error.error().message));
-				context.on('console', (message) => {
-					// The page that logged it, so a failure names the address.
-					if (message.type() === 'error')
-						errors.push(message.text() + ' (' + message.location().url + ')');
-				});
-				context.on('response', (response) => {
-					if (new URL(response.url()).origin === origin && response.status() >= 400)
-						errors.push(response.url() + ' HTTP ' + response.status());
-				});
+				recordFailures(context, origin, errors, unanswered);
 				// The smoke test's inert fixtures answer the GitHub API;
 				// any other remote request fails the gate.
 				await context.route('**/*', async (route) => {
@@ -1081,7 +1111,14 @@ async function runEngine(engine, site, basePath) {
 				await context.close();
 			}
 		});
-		assert.deepEqual(errors, [], 'Browser or local resource failures');
+		assert.deepEqual(
+			errors,
+			[],
+			'Browser or local resource failures: ' +
+				errors.join('\n') +
+				'\nRequests without an answer (a page that is left cuts its own):\n' +
+				unanswered.join('\n')
+		);
 		assert.deepEqual(serverErrors, [], 'Static site server refused a resource');
 	} finally {
 		await new Promise((resolve, reject) =>

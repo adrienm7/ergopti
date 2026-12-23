@@ -22,7 +22,7 @@
 #
 # Options:
 #   --ahk <path>      AutoHotkey64.exe to run (required).
-#   --runner <file>   Runner relative to apps/ergoptia/windows/tests,
+#   --runner <file>   Runner relative to apps/ergoptia/src/windows/tests,
 #                     default run_all.ahk (e.g. e2e/run_e2e.ahk).
 #   --results <file>  TAP receipt the runner writes (ERGOPTI_AHK_RESULTS_FILE),
 #                     default a new temporary file whose path is printed.
@@ -41,7 +41,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
-TESTS_DIR="$PROJECT_ROOT/apps/ergoptia/windows/tests"
+TESTS_DIR="$PROJECT_ROOT/apps/ergoptia/src/windows/tests"
 SELF="tools/test/run-ahk-under-wine.sh"
 
 die() {

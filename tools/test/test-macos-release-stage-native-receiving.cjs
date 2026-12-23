@@ -42,7 +42,7 @@ const scenarioNames = [
 	'late-after-close',
 	'outer-interruption'
 ];
-const expectedHash = '38a3eae0de623876ebcec3fb0941b3bf51e83293c7c5074e83c8e3ed6ef1f093';
+const expectedHash = 'd512f7f6eff75afed3eb63c49ebdac7edbddc465a80e254aa5718c2bd6afb46f';
 
 /** Install explicit stand-ins only in a fresh controlled child process. */
 function controlledChild() {
@@ -162,7 +162,7 @@ function controlledChild() {
 			}
 		}
 		if (name === 'corpus') {
-			const script = path.join(root, 'apps/ergoptia/macos/updater/adapters/release_stage.sh');
+			const script = path.join(root, 'apps/ergoptia/src/macos/updater/adapters/release_stage.sh');
 			// Synthetic envelope rows exercise only receiving. The independent literal
 			// corpus is copied byte-exact and never executed or regenerated here.
 			const observations = Array.from({ length: 50 }, (_, index) => ({
@@ -242,7 +242,7 @@ function controlledChild() {
 			assert.equal(path.basename(args[8]), 'macos_release_stage_route_test.py');
 			assert.equal(
 				args[9],
-				path.join(root, 'apps/ergoptia/macos/updater/adapters/release_stage.sh')
+				path.join(root, 'apps/ergoptia/src/macos/updater/adapters/release_stage.sh')
 			);
 			assert.equal(args[10], path.join(directory, 'corpus.json'));
 		} else {

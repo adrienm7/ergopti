@@ -25,7 +25,8 @@
  * ==============================================================================
  */
 
-import { LOOKS, checkLook, legend } from './legends.js';
+import { wholeWords } from './action_legend.js';
+import { LOOKS, checkLook, legendEntry } from './legends.js';
 import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
 import { deadKeyText, visibleText } from './text.js';
 import { geometryBounds, validateGeometry } from './geometry.js';
@@ -147,15 +148,21 @@ function slotLayers(model, options) {
  * @param {Object<string,string|{code: string, layer?: string}|null>} [options.remap] -
  *   Key id to the code whose outputs it shows (with `layer`, that layer only, as
  *   its base); null shows no output there.
- * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, tap,
- *   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free
- *   text such as the layout's name; `style` gives the key's group CSS custom
+ * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
+ *   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
+ *   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
+ *   text such as the layout's name, as large as fits, or with `captionSize: 'word'` the
+ *   size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a
+ *   sign over short words (soft hyphens say where one breaks), its whole name when the words
+ *   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
  *   properties (`--name` to a string or number: a heat value the page's stylesheet
  *   turns into a colour); `name` and `description` replace the key's accessible
  *   name and description (what the key means on the page, such as its value on a
  *   heat map); `pressed` makes the key a toggle button pressed or not (a key the
  *   page selects); `badge` is a short mark drawn in the key's top left corner (the
  *   order a key is typed in), hidden from assistive technology: the page says it;
+ *   `figure` draws the key as an image and not as a control, out of the board's
+ *   arrow path: a key too small to aim at that does nothing on the page;
  *   `tooltip` is the text a pointer hovering the key shows (its button's SVG title).
  * @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
  *   Shift output is its capital shows the capital alone.
@@ -194,6 +201,7 @@ export function buildViewModel(model, geometry, options = {}) {
 	const slots = slotLayers(model, options);
 	const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 	const name = options.name ?? model.name;
+	const hasCommand = geometry.keys.some((key) => key.legend === 'command');
 	const keys = [];
 	for (const key of geometry.keys) {
 		const custom = options.keys?.[key.id] ?? {};
@@ -247,12 +255,16 @@ export function buildViewModel(model, geometry, options = {}) {
 				name: overlay.name
 			});
 			view.classes.push('keyviz-overlay');
+		} else if (custom.action) {
+			view.legends.push(actionLegend(custom.action));
+			view.classes.push('keyviz-runs-action');
 		} else if (custom.caption !== undefined) {
 			view.legends.push({
 				slot: 'single',
 				kind: 'caption',
 				text: custom.caption,
-				name: custom.caption
+				name: custom.caption,
+				captionSize: custom.captionSize
 			});
 		} else if (row && !custom.legend && !custom.tap) {
 			if (typeof remap === 'object' && remap.layer) {
@@ -271,23 +283,32 @@ export function buildViewModel(model, geometry, options = {}) {
 				view.legends.push({
 					slot: 'hold',
 					kind: 'function',
-					...legendOf(custom.hold, labels, look)
+					...legendEntry(custom.hold, labels, look)
 				});
 			if (custom.tap)
-				view.legends.push({ slot: 'tap', kind: 'function', ...legendOf(custom.tap, labels, look) });
+				view.legends.push({
+					slot: 'tap',
+					kind: 'function',
+					...legendEntry(custom.tap, labels, look)
+				});
 			view.classes.push('keyviz-tap-hold');
 		} else if (view.legends.length === 0) {
 			const id = custom.legend ?? key.legend;
 			if (id)
-				view.legends.push({ slot: 'single', kind: 'function', ...legendOf(id, labels, look) });
+				view.legends.push({ slot: 'single', kind: 'function', ...legendEntry(id, labels, look) });
 		}
 		// A key the geometry or the page names by its function (Tab, Shift, the
 		// space bar, a tap-hold key) and not by a character it types.
 		if (custom.legend || custom.tap || custom.hold || key.legend)
 			view.classes.push('keyviz-function');
 		if (options.overlay && !overlay) view.classes.push('keyviz-dimmed');
-		const modifierLegend = custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
-		view.modifier = MODIFIER_LEGENDS[modifierLegend] ?? null;
+		// A chord held is no single layer: the key latches nothing.
+		const modifierLegend = Array.isArray(custom.hold)
+			? null
+			: (custom.hold ?? view.legends.find((entry) => entry.legend)?.legend);
+		// Control opens a layout's Command layer only where no key is Command.
+		const idle = modifierLegend === 'control' && hasCommand;
+		view.modifier = idle ? null : (MODIFIER_LEGENDS[modifierLegend] ?? null);
 		if (view.modifier && options.layerState) {
 			view.toggle = true;
 			view.active = layerModifiers(options.layerState.layer).includes(view.modifier);
@@ -303,6 +324,7 @@ export function buildViewModel(model, geometry, options = {}) {
 			(key.hand !== undefined
 				? `${labels.finger}: ${labels.fingers[key.finger]} ${labels.hands[key.hand]}`
 				: '');
+		if (custom.figure) view.figure = true;
 		if (custom.pressed !== undefined && !view.toggle && !view.deadState) {
 			view.toggle = true;
 			view.active = custom.pressed;
@@ -332,6 +354,36 @@ const BADGE_MAX = 3;
 const CUSTOM_PROPERTY = /^--[a-z][a-z0-9-]*$/;
 const CUSTOM_VALUE = /^[^;{}<>"\\]*$/;
 
+// The texts of a key's action.
+const ACTION_FIELDS = ['sign', 'words', 'name', 'corner'];
+
+/** The one legend of a key that runs an action. */
+function actionLegend(action) {
+	const words = action.words ?? '';
+	return {
+		slot: 'single',
+		kind: 'action',
+		text: action.sign || wholeWords(words),
+		name: action.name ?? wholeWords(words),
+		action: { sign: action.sign ?? '', words, corner: action.corner ?? '' }
+	};
+}
+
+/**
+ * Refuses an action keyviz could not draw or say.
+ * @param {string} where - The field, for the message.
+ * @param {object} action
+ * @throws {Error} On an unknown or empty text, or an action with nothing to say.
+ */
+function checkAction(where, action) {
+	if (!action || typeof action !== 'object') throw new Error(`${where} must be an object`);
+	for (const [field, text] of Object.entries(action))
+		if (!ACTION_FIELDS.includes(field) || typeof text !== 'string' || text === '')
+			throw new Error(`${where}.${field} must be one of its non-empty texts`);
+	if (!action.words && !action.name) throw new Error(`${where} needs words or a name`);
+	if (!action.words && !action.sign) throw new Error(`${where} needs words or a sign`);
+}
+
 /**
  * Refuses a key customization keyviz would draw wrong: a style that is not a
  * map of CSS custom properties to plain values, a name or description that is
@@ -356,8 +408,12 @@ function checkCustomKey(id, custom) {
 	for (const field of ['name', 'description', 'tooltip'])
 		if (custom[field] !== undefined && (typeof custom[field] !== 'string' || custom[field] === ''))
 			throw new Error(`${where}.${field} must be a non-empty text`);
-	if (custom.pressed !== undefined && typeof custom.pressed !== 'boolean')
-		throw new Error(`${where}.pressed must be a boolean`);
+	if (custom.captionSize !== undefined && custom.captionSize !== 'word')
+		throw new Error(`${where}.captionSize must be 'word'`);
+	if (custom.action !== undefined) checkAction(`${where}.action`, custom.action);
+	for (const field of ['pressed', 'figure'])
+		if (custom[field] !== undefined && typeof custom[field] !== 'boolean')
+			throw new Error(`${where}.${field} must be a boolean`);
 	if (
 		custom.badge !== undefined &&
 		(typeof custom.badge !== 'string' ||
@@ -408,12 +464,6 @@ function merge(legends) {
 	return out;
 }
 
-/** A functional legend's symbol and name. */
-function legendOf(id, labels, look) {
-	const { symbol, name } = legend(id, labels.legends, look);
-	return { text: symbol, name, legend: id };
-}
-
 // A name a screen reader can say as a word: one letter or digit at least.
 const SAYABLE = /[\p{L}\p{N}]/u;
 
@@ -438,7 +488,7 @@ function legendNames(view, labels) {
 				if (entry.slot === 'hold') return `${labels.hold} ${entry.name}`;
 				return entry.name;
 			}
-			if (entry.kind === 'overlay' || entry.kind === 'caption') return entry.name;
+			if (['overlay', 'caption', 'action'].includes(entry.kind)) return entry.name;
 			const text = entry.kind === 'dead' ? `${labels.deadKey} ${value}` : value;
 			const also = entry.mergedLayer
 				? `, ${labels.layers[entry.mergedLayer] ?? entry.mergedLayer} ${text}`

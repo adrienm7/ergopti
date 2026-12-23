@@ -49,10 +49,10 @@ assert.ok(
 );
 const planner = require('./verify-change.cjs');
 const sources = [
-	'apps/ergoptia/_shared/core/network/data/linux_native_runtime.json',
-	'apps/ergoptia/linux/core/network/adapters/native_proxy_runtime.lua',
-	'apps/ergoptia/linux/core/network/adapters/runtime_probe.lua',
-	'apps/ergoptia/linux/core/network/adapters/system_proxy_probe.lua',
+	'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json',
+	'apps/ergoptia/src/linux/core/network/adapters/native_proxy_runtime.lua',
+	'apps/ergoptia/src/linux/core/network/adapters/runtime_probe.lua',
+	'apps/ergoptia/src/linux/core/network/adapters/system_proxy_probe.lua',
 	'tools/test/run-linux-network-runtime.cjs',
 	'tools/test/test-linux-network-runtime.cjs',
 	'tools/test/fixtures/linux-network-runtime-factory.lua'
@@ -244,7 +244,7 @@ assert.equal(positive.calls.length, 2);
 assert.equal(positive.calls[0].command, 'luajit');
 assert.deepEqual(positive.calls[0].args, [
 	path.join(ROOT, 'tools/test/fixtures/linux-network-runtime-factory.lua'),
-	path.join(ROOT, 'apps/ergoptia/linux')
+	path.join(ROOT, 'apps/ergoptia/src/linux')
 ]);
 assert.equal(positive.calls[1].command, process.execPath);
 assert.deepEqual(positive.calls[1].args, [

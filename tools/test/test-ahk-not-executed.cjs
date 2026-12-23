@@ -150,7 +150,7 @@ function nativeRun(hostedCi) {
 		'C:/AutoHotkey/AutoHotkey64.exe'
 	].find((candidate) => fs.existsSync(candidate));
 	assert.ok(ahk, 'the native runner check requires the actual AutoHotkey v2 binary on Windows');
-	const tests = path.resolve(__dirname, '../../apps/ergoptia/windows/tests');
+	const tests = path.resolve(__dirname, '../../apps/ergoptia/src/windows/tests');
 	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ahk-not-executed-'));
 	try {
 		const fixtures = path.join(temporary, 'fixtures');

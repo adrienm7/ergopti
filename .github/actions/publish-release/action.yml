@@ -74,7 +74,7 @@ runs:
 
     # upload-artifact stores each file below the deepest directory common to
     # the paths its step lists, so Ergoptia.exe arrives as
-    # apps/ergoptia/windows/Ergoptia.exe and Ergopti_xkb.zip as
+    # apps/ergoptia/src/windows/Ergoptia.exe and Ergopti_xkb.zip as
     # xkb/Ergopti_xkb.zip. A release names each asset by its file name alone,
     # so every file is brought to the top here, and two files with one name
     # stop the release: GitHub would keep only one of them.
@@ -508,7 +508,7 @@ runs:
             *) echo "::error::preflight's skip_feed output is '$SKIP_FEED', expected true or false."; exit 1 ;;
         esac
         if [ -z "$TAP_TOKEN" ]; then
-            echo "::warning title=Homebrew tap::No HOMEBREW_TAP_TOKEN secret: $TAP_REPOSITORY keeps its previous cask for this channel. Create a token with Contents read and write on that repository (apps/ergoptia/macos/README.md, Homebrew)."
+            echo "::warning title=Homebrew tap::No HOMEBREW_TAP_TOKEN secret: $TAP_REPOSITORY keeps its previous cask for this channel. Create a token with Contents read and write on that repository (apps/ergoptia/src/macos/README.md, Homebrew)."
             exit 0
         fi
         download="$RUNNER_TEMP/homebrew-asset"
@@ -724,14 +724,15 @@ runs:
         | Asset | Description |
         |---|---|
         | [Ergoptia-linux-amd64.deb](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-linux-amd64.deb) | Driver package for Debian, Ubuntu and Mint |
-        | [Ergoptia-linux-x86_64.rpm](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-linux-x86_64.rpm) | Driver package for Fedora, RHEL and openSUSE |
+        | [Ergoptia-linux-x86_64.rpm](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-linux-x86_64.rpm) | Driver package for Fedora |
         | [Ergoptia-x86_64.AppImage](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-x86_64.AppImage) | Portable driver — any distribution, no root required |
         | [Ergoptia-linux-x86_64.flatpak](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-linux-x86_64.flatpak) | Sandboxed driver, for a distribution-agnostic install |
         | [$LINUX_BUNDLE_ASSET](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$LINUX_BUNDLE_ASSET) | Driver bundle with \`install.sh\`, installs under your home directory |
 
         **Which file for your distribution:**
         - Debian, Ubuntu, Mint, Pop!_OS, elementary → \`Ergoptia-linux-amd64.deb\`
-        - Fedora, RHEL, CentOS, openSUSE, Mageia → \`Ergoptia-linux-x86_64.rpm\`
+        - Fedora → \`Ergoptia-linux-x86_64.rpm\`
+        - openSUSE, Alpine → \`$LINUX_BUNDLE_ASSET\`: unpack it into a folder, then run \`bash install.sh\` there
         - Arch, Manjaro, EndeavourOS → download \`PKGBUILD\` and \`ergoptia.install\` from this release into one folder, then run \`makepkg -si\` there: it repacks \`$LINUX_BUNDLE_ASSET\`, pinned by its SHA-256
         - Flatpak → \`Ergoptia-linux-x86_64.flatpak\`, installed with \`flatpak install --bundle\`. It requests \`--device=all\`, which is the only permission that reaches \`/dev/input\` and \`/dev/uinput\`; the sandbox still cannot grant access your user does not have on the host, so the udev rule in step 2 is required either way
         - Any other distribution, an immutable one, or no root access → \`Ergoptia-x86_64.AppImage\` or \`$LINUX_BUNDLE_ASSET\`

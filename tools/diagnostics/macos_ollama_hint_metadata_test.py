@@ -29,8 +29,8 @@ def load(name, path):
     return value
 
 
-PORT = load("hint_port", ROOT / "apps/ergoptia/macos/ai/adapters/ollama_hint_metadata.py")
-ENTRY = load("hint_entry", ROOT / "apps/ergoptia/macos/ai/engine/ollama/managed_ollama_hint.py")
+PORT = load("hint_port", ROOT / "apps/ergoptia/src/macos/ai/adapters/ollama_hint_metadata.py")
+ENTRY = load("hint_entry", ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_hint.py")
 VECTORS = load("hint_original_vectors", SOURCE / "tools/test/managed_ollama_runtime_policy_test.py")
 
 
@@ -286,8 +286,8 @@ class IsolatedBytecodeControls(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             copied = Path(temporary)
             paths = (
-                "apps/ergoptia/macos/ai/engine/ollama/managed_ollama_hint.py",
-                "apps/ergoptia/macos/ai/adapters/ollama_hint_metadata.py",
+                "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_hint.py",
+                "apps/ergoptia/src/macos/ai/adapters/ollama_hint_metadata.py",
                 rel("ai", "adapters/python/managed_ollama_runtime.py"),
                 rel("ai", "adapters/python/managed_ollama_hint.py"),
             )
@@ -310,7 +310,7 @@ class IsolatedBytecodeControls(unittest.TestCase):
         self.assertTrue(self.copied_cli("-I"))
 
     def test_emitted_hint_option_disables_bytecode_without_moving_arguments(self):
-        source = (ROOT / "apps/ergoptia/macos/ai/adapters/managed_ollama_hint.lua").read_text()
+        source = (ROOT / "apps/ergoptia/src/macos/ai/adapters/managed_ollama_hint.lua").read_text()
         matched = re.search(
             r'pcall\(ShellRunner\.spawn, python, \{\s*"([^"]+)", driver \.\. "/ai/engine/ollama/managed_ollama_hint\.py"',
             source,

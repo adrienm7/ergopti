@@ -1,20 +1,63 @@
 {
 	"name": "@ergopti/layouts",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, the exports the site serves, and the browser's keylayout emulation.",
-	"license": "MIT",
+	"description": "Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses.",
+	"keywords": [
+		"keyboard",
+		"keyboard-layout",
+		"keylayout",
+		"layout-emulation",
+		"dead-keys",
+		"ergopti",
+		"bepo",
+		"ergol",
+		"french"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/layouts#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/layout/layouts"
+	},
+	"license": "MIT AND CC-BY-SA-3.0 AND WTFPL",
 	"type": "module",
 	"main": "src/web/index.js",
 	"exports": {
 		".": "./src/web/index.js",
+		"./registry/*": "./catalog/common/*",
 		"./package.json": "./package.json"
 	},
+	"files": [
+		"src",
+		"_generated",
+		"types",
+		"catalog/common",
+		"!catalog/common/*/kbdedit",
+		"README.md",
+		"CHANGELOG.md"
+	],
 	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
 	"dependencies": {
 		"@ergopti/keyviz": "0.1.0"
 	},
 	"scripts": {
 		"test": "node --test --test-reporter=spec \"tests/**/*.test.cjs\" \"tests/**/*.test.js\""
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/web/index.d.ts",
+				"default": "./src/web/index.js"
+			},
+			"./registry/*": "./catalog/common/*",
+			"./package.json": "./package.json"
+		}
 	}
 }

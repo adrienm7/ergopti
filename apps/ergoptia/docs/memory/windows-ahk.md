@@ -748,6 +748,27 @@ and it passed for an effect of fast typing until the two were run in the other
 order. Action: destroy such a window inside OnExit (`WebViewBrowserWarmup.Retire`),
 and compare two conditions in both orders on fresh machines.
 
+### project-ahk-suspend-can-hang-the-next-hotkey-call
+
+Suspending, or removing, the LAST hotkey that needs the hook can hang the script for
+ever (AutoHotkey v2.0.26). `AddRemoveHooks(0)` waits 500 ms for the hook's thread; a
+key that waits for a `#HotIf` answer holds that thread for up to 1 s, since the main
+thread answers nothing while it waits. AutoHotkey gives up and keeps the handle of a
+thread that ends later. The next `Hotkey()` that grows its table calls `WaitHookIdle`,
+which waits for that dead thread without a limit: the place where it hangs looks
+random. Seen in one prepared boot out of 45 with a key every 15 ms, by attaching
+`winedbg` to the stuck process. An ordinary boot is safe because the hook dispatcher's
+InputHook needs the hook before the registration window suspends anything. Action:
+`KeyboardHookGuard_KeepHook()` before such a suspension; `KeyboardHookGuard_RemoveHooks()`
+to end the hook.
+
+### project-exempt-hotkeys-run-in-every-driver
+
+Hotkeys registered with `S` (the script's AltGr chords, the game keys' releases) work
+while a driver is suspended, and keep its hook installed. Two drivers side by side
+would both run them, and an exiting one makes each key wait half a second for its busy
+thread. Register them through `ReloadTakeOver_BindExempt`, never with `S` directly.
+
 ### project-ahk-restart-closes-the-newest-window-with-the-title
 
 `/restart` and `#SingleInstance Force` ask ONE window to close: the newest one

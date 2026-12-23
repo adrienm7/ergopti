@@ -9,11 +9,13 @@
  * hosts inline every script of a page into its HTML and load it without a
  * base URL, so an ES module and its import map cannot run there. The typing
  * trainer reads keyviz through this bundle on every host (site, Lab, the
- * three app windows), so there is one path.
+ * three app windows), so there is one path. A page that draws a board of its
+ * own and mounts nothing loads the drawing alone, half the weight: the same
+ * global, the same functions, no shipped geometry (keyviz_drawing.js).
  *
  * FEATURES & RATIONALE:
- * 1. A projection, not a fork: the bundle is the package's public entry
- *    (its web entry) as rolldown, the bundler Vite already ships, writes
+ * 1. A projection, not a fork: a bundle is one of the package's entries
+ *    (its web entry, its drawing entry) as rolldown, the bundler Vite already ships, writes
  *    it; it is regenerated when the package changes, and the no-drift gate
  *    refuses a hand edit.
  * 2. Deterministic: no minification, no source map, no timestamp; the
@@ -34,34 +36,49 @@ const vm = require('node:vm');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { shared } = require('../lib/paths.cjs');
 
-/** The package's browser entry, as its package.json exports it. */
-const ENTRY = path.join(repoPaths.abs('keyviz'), 'src', 'web', 'index.js');
+/**
+ * The bundles: the entry of the package's exports, where the shared pages read it, the exports
+ * a page uses and those it must not carry.
+ */
+const BUNDLES = Object.freeze([
+	{
+		entry: '.',
+		output: repoPaths.rel('lab.ui', '_generated', 'keyviz_bundle.js'),
+		required: ['mountKeyviz', 'getGeometry', 'DEFAULT_LABELS'],
+		absent: []
+	},
+	{
+		entry: './drawing',
+		output: repoPaths.rel('lab.ui', '_generated', 'keyviz_drawing.js'),
+		required: ['buildViewModel', 'renderSvg', 'validateGeometry', 'nearestKey', 'rowEdge'],
+		absent: ['mountKeyviz', 'getGeometry', 'parseKeylayout']
+	}
+]);
 
-/** Where the shared pages read the bundle. */
-const OUTPUT_REL = repoPaths.rel('lab.ui', '_generated', 'keyviz_bundle.js');
-
-/** The global the bundle defines. */
+/** The global a bundle defines; a page loads one of them. */
 const GLOBAL = 'KEYVIZ';
 
-/** Exports a page uses, checked in the written bundle. */
-const REQUIRED_EXPORTS = Object.freeze(['mountKeyviz', 'getGeometry', 'DEFAULT_LABELS']);
-
 /**
- * Bundles the package's entry into a classic script.
+ * Bundles an entry of the package into a classic script.
+ * @param {{entry: string, output: string}} target - One of BUNDLES.
  * @returns {Promise<string>} The script's text, header included.
  */
-async function render() {
+async function render({ entry, output: file }) {
 	const { rolldown } = await import('rolldown');
-	const bundle = await rolldown({ input: ENTRY, logLevel: 'silent' });
+	const root = repoPaths.abs('keyviz');
+	// Read here: the lint asks for the names of the bundles where the package is not checked out.
+	const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+	const input = path.join(root, manifest.exports[entry]);
+	const bundle = await rolldown({ input, logLevel: 'silent' });
 	try {
 		const { output } = await bundle.generate({ format: 'iife', name: GLOBAL });
 		if (output.length !== 1) throw new Error(`keyviz bundle: ${output.length} chunks, expected 1`);
 		const header = [
-			`// ${path.relative(path.dirname(shared()), path.join(repoPaths.REPO_ROOT, OUTPUT_REL)).split(path.sep).join('/')}`,
+			`// ${path.relative(path.dirname(shared()), path.join(repoPaths.REPO_ROOT, file)).split(path.sep).join('/')}`,
 			'',
 			'// ==========================================',
 			'// AUTO-GENERATED — do not edit manually',
-			`// Source: ${path.relative(repoPaths.REPO_ROOT, ENTRY).split(path.sep).join('/')} (@ergopti/keyviz)`,
+			`// Source: ${path.relative(repoPaths.REPO_ROOT, input).split(path.sep).join('/')} (@ergopti/keyviz)`,
 			'// Run: npm run gen',
 			'// ==========================================',
 			'',
@@ -76,29 +93,33 @@ async function render() {
 	}
 }
 
-/** Checks that the bundle defines the global with the exports pages use. */
-function verify(text) {
+/** Checks that a bundle defines the global with the exports pages use, and no other part. */
+function verify(text, { output, required, absent }) {
 	const context = vm.createContext({});
 	vm.runInContext(text, context);
 	const value = vm.runInContext(`typeof ${GLOBAL} === 'object' ? ${GLOBAL} : null`, context);
-	if (!value) throw new Error(`keyviz bundle: no global ${GLOBAL}`);
-	for (const name of REQUIRED_EXPORTS)
-		if (!(name in value)) throw new Error(`keyviz bundle: ${GLOBAL} has no ${name}`);
+	if (!value) throw new Error(`${output}: no global ${GLOBAL}`);
+	for (const name of required)
+		if (!(name in value)) throw new Error(`${output}: ${GLOBAL} has no ${name}`);
+	for (const name of absent)
+		if (name in value) throw new Error(`${output}: ${GLOBAL} carries ${name}`);
 }
 
 async function main(args = process.argv.slice(2)) {
-	const text = await render();
-	verify(text);
-	const file = path.join(repoPaths.REPO_ROOT, OUTPUT_REL);
-	if (args.includes('--check')) {
-		const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
-		if (current !== text) throw new Error(`${OUTPUT_REL} is stale: run this generator`);
-		console.log(`[OK] ${OUTPUT_REL} is current.`);
-		return;
+	for (const target of BUNDLES) {
+		const text = await render(target);
+		verify(text, target);
+		const file = path.join(repoPaths.REPO_ROOT, target.output);
+		if (args.includes('--check')) {
+			const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+			if (current !== text) throw new Error(`${target.output} is stale: run this generator`);
+			console.log(`[OK] ${target.output} is current.`);
+			continue;
+		}
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.writeFileSync(file, text, 'utf8');
+		console.log(`wrote ${target.output}`);
 	}
-	fs.mkdirSync(path.dirname(file), { recursive: true });
-	fs.writeFileSync(file, text, 'utf8');
-	console.log(`wrote ${OUTPUT_REL}`);
 }
 
 if (require.main === module)
@@ -107,4 +128,4 @@ if (require.main === module)
 		process.exitCode = 1;
 	});
 
-module.exports = { OUTPUT_REL, GLOBAL, render, verify };
+module.exports = { BUNDLES, GLOBAL, render, verify };

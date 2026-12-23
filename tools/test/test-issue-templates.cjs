@@ -5,7 +5,7 @@
  * MODULE: GitHub Issue Forms And Their Registry
  * DESCRIPTION:
  * The app opens the forms of .github/ISSUE_TEMPLATE/ and prefills them by
- * field id from apps/ergoptia/_shared/diagnostics/data/issue_templates.json.
+ * field id from apps/ergoptia/src/_shared/diagnostics/data/issue_templates.json.
  * GitHub silently ignores a prefill whose id the form does not declare, so a
  * renamed field would leave every report without its version or diagnostics
  * and nothing would fail. This test holds the registry and the forms together:
@@ -38,7 +38,7 @@ const vm = require('vm');
 const { parseIssueFormYaml } = require('./support/issue-form-yaml.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const FORMS_DIR = path.join(ROOT, '.github', 'ISSUE_TEMPLATE');
 // The builder is a page script (it defines window.ErgoptiIssueLink), so it runs
 // in a sandbox exactly as the pages load it

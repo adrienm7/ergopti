@@ -203,6 +203,22 @@ for (const [gate, driver] of Object.entries(DRIVER_OF)) {
 		`--all keeps the complete ${driver} suite`
 	);
 }
+// The recommended navigation layer belongs to layouts, and the Linux tap-hold
+// manager's tests read it through two helpers: its change once reached dev with
+// six of them red, unseen before CI (2026-12-23).
+const layerScope = selectGates([`${APP}/_shared/layouts/data/layers.recommended.toml`]);
+check(
+	layerScope
+		.get('linux')
+		?.files?.includes(`${APP}/linux/tests/unit/keyboard/tap_hold/test_manager_lifecycle.lua`) ===
+		true,
+	'shared data runs the tests of other features that read it through a helper'
+);
+for (const [gate, driver] of Object.entries(DRIVER_OF))
+	check(
+		(layerScope.get(gate)?.files || []).length < runnableCount[driver] / 4,
+		`shared data must not run the complete ${driver} suite`
+	);
 check(
 	Array.isArray(menuScope.get('js')?.checks) &&
 		menuScope.get('js').checks.length > 0 &&

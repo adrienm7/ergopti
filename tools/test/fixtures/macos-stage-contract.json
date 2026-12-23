@@ -46,7 +46,7 @@
 				{
 					"name": "Run unit + meta tests",
 					"if": "steps.unit-scope.outputs.run == 'true'",
-					"working-directory": "apps/ergoptia/macos"
+					"working-directory": "apps/ergoptia/src/macos"
 				},
 				{
 					"name": "Retain macOS Lua timing diagnostics",
@@ -103,7 +103,7 @@
 				},
 				{
 					"name": "Run integration tests",
-					"working-directory": "apps/ergoptia/macos"
+					"working-directory": "apps/ergoptia/src/macos"
 				},
 				{
 					"name": "Retain integration Lua timing diagnostics",
@@ -261,7 +261,7 @@
 					"name": "Run virtual-keyboard harness (stubbed hs.* — no real Hammerspoon)",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' }}",
 					"timeout-minutes": 5,
-					"working-directory": "apps/ergoptia/macos"
+					"working-directory": "apps/ergoptia/src/macos"
 				},
 				{
 					"name": "Retain source-bound e2e-hs qualification receipts",
@@ -891,6 +891,11 @@
 					"name": "Retain application build diagnostics",
 					"uses": "actions/upload-artifact@v4",
 					"if": "${{ always() }}"
+				},
+				{
+					"name": "Refuse an update key or certificate the installed copies do not know",
+					"if": "${{ inputs.release == 'true' }}",
+					"shell": "bash"
 				},
 				{
 					"name": "Record signed CI archive source",

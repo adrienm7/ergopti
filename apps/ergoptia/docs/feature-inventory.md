@@ -125,9 +125,10 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `tap_holds.enabled` (feature; declared: macos, linux; reason: `platform_reason.category_master_is_a_gate_on_windows`)
 - [ ] `shortcuts.keys.wrap_text_if_selected` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 
-## macos — 45 paths not declared
+## macos — 46 paths not declared
 
 - [ ] `script.alt_gr_is_kana_remap` (setting; declared: windows; reason: `platform_reason.alt_gr_is_kana_remap`)
+- [ ] `script.prepared_reload` (setting; declared: windows; reason: `platform_reason.prepared_reload_is_windows`)
 - [ ] `llm.onboarding_seen` (setting; declared: windows; reason: `platform_reason.ai_menu_bookkeeping_is_windows`)
 - [ ] `shortcuts.wrap_text_if_selected` (feature; declared: windows, linux; reason: `platform_reason.wrap_selection_is_a_shortcut_key_on_macos`)
 - [ ] `shortcuts.search.search_engine` (setting; declared: windows; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
@@ -173,10 +174,11 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `category_enabled.rolls` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
 - [ ] `category_enabled.magic_key` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
 
-## linux — 61 paths not declared
+## linux — 62 paths not declared
 
 - [ ] `script.dock_icon_with_windows` (setting; declared: macos; reason: `platform_reason.dock_icon_is_macos`)
 - [ ] `script.alt_gr_is_kana_remap` (setting; declared: windows; reason: `platform_reason.alt_gr_is_kana_remap`)
+- [ ] `script.prepared_reload` (setting; declared: windows; reason: `platform_reason.prepared_reload_is_windows`)
 - [ ] `hotstrings.enabled` (feature; declared: macos; reason: `platform_reason.hotstrings_master_is_macos_engine`)
 - [ ] `llm.onboarding_seen` (setting; declared: windows; reason: `platform_reason.ai_menu_bookkeeping_is_windows`)
 - [ ] `llm.models.user_models` (setting; declared: macos; reason: `platform_reason.llm_saved_user_models_are_macos`)

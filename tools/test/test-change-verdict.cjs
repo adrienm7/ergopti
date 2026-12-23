@@ -28,6 +28,7 @@ const Verdict = require('./lib/change-verdict.cjs');
 const { missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { writeJournal } = require('./lib/journal-fixture.cjs');
+const { baseLuaPaths } = require('./lib/change-baseline.cjs');
 const { APP_ROOT } = require('./lib/change-features.cjs');
 const { judgeRed, judgeLuaRed, classifyGateResult, basePath } = require('./verify-change.cjs');
 
@@ -407,6 +408,26 @@ async function luaVerdicts() {
 		'an id the base lacks keeps the path'
 	);
 	assert.equal(basePath('zz_new/application/x', current, base), 'zz_new/application/x');
+}
+
+// The trees move together below a folder the base does not have: the Lua run on
+// the base finds its runner and its driver by each tree's own id.
+{
+	const { ids } = require('../lib/repo-paths.cjs');
+	const inBase = Object.fromEntries(
+		Object.entries(ids).map(([id, value]) => [
+			id,
+			value.startsWith(`${APP_ROOT}/`) ? `zz_old${value.slice(APP_ROOT.length)}` : value
+		])
+	);
+	for (const driver of ['macos', 'linux'])
+		assert.deepEqual(
+			baseLuaPaths((file) => basePath(file, ids, inBase), driver),
+			{
+				selector: 'zz_old/_shared/tests/lua/core/runner_files.lua',
+				driverRoot: `zz_old/${driver}`
+			}
+		);
 }
 
 luaVerdicts()

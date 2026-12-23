@@ -33,7 +33,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const I18N_JS = path.join(SHARED, 'ui', 'i18n.js');
 const en = fillCatalogue(
 	JSON.parse(

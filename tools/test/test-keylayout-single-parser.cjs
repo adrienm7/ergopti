@@ -31,11 +31,11 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CANONICAL = 'apps/ergoptia/_shared/layouts/engine/composer/keylayout.lua';
+const CANONICAL = 'apps/ergoptia/src/_shared/layouts/engine/composer/keylayout.lua';
 const ROOTS = [
-	'apps/ergoptia/macos',
-	'apps/ergoptia/linux',
-	'apps/ergoptia/_shared',
+	'apps/ergoptia/src/macos',
+	'apps/ergoptia/src/linux',
+	'apps/ergoptia/src/_shared',
 	'tools',
 	repoPaths.rel('keyviz')
 ];
@@ -100,8 +100,8 @@ assert.deepStrictEqual(
 
 // The Lua callers go through the canonical reader.
 for (const [file, needle] of [
-	['apps/ergoptia/_shared/layouts/engine/composer/composer.lua', 'Keylayout.parse('],
-	['apps/ergoptia/_shared/layouts/engine/composer/xkb_converter.lua', 'keylayout']
+	['apps/ergoptia/src/_shared/layouts/engine/composer/composer.lua', 'Keylayout.parse('],
+	['apps/ergoptia/src/_shared/layouts/engine/composer/xkb_converter.lua', 'keylayout']
 ]) {
 	assert(
 		fs.readFileSync(path.join(ROOT, file), 'utf8').includes(needle),
@@ -109,7 +109,7 @@ for (const [file, needle] of [
 	);
 }
 const composer = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/_shared/layouts/engine/composer/composer.lua'),
+	path.join(ROOT, 'apps/ergoptia/src/_shared/layouts/engine/composer/composer.lua'),
 	'utf8'
 );
 assert(
@@ -122,7 +122,7 @@ for (const vector of [
 	'xkb_conversion_vectors.json'
 ]) {
 	assert(
-		fs.existsSync(path.join(ROOT, 'apps/ergoptia/_shared/tests/corpus/keylayout', vector)),
+		fs.existsSync(path.join(ROOT, 'apps/ergoptia/src/_shared/tests/corpus/keylayout', vector)),
 		vector
 	);
 }

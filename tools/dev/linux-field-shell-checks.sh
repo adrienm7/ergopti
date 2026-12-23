@@ -69,7 +69,7 @@ field_luajit_runtime() {
 # $1: clone root.
 field_daemon_unit() {
 	local unit enabled active verdict=pass
-	unit="$(basename "$(ls "$1"/apps/ergoptia/linux/*.service 2>/dev/null | head -1)")"
+	unit="$(basename "$(ls "$1"/apps/ergoptia/src/linux/*.service 2>/dev/null | head -1)")"
 	if [ -z "${unit}" ] || [ "${unit}" = "." ]; then
 		printf 'check=daemon_unit verdict=fail codes=unit_not_shipped\n'
 		return 0

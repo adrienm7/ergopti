@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const proxyPrecedence = require('./codegen-proxy-precedence.cjs');
-const SOURCE = 'apps/ergoptia/_shared/core/network/data/bootstrap_retry.json';
+const SOURCE = 'apps/ergoptia/src/_shared/core/network/data/bootstrap_retry.json';
 // Written into the ai package; its generated mount serves them at the old paths.
 const SHELL = `${repoPaths.rel('ai.package')}/_generated/macos/engine/network-retry.sh`;
 const LUA = `${repoPaths.rel('ai.package')}/_generated/macos/engine/bootstrap/retry_generated.lua`;

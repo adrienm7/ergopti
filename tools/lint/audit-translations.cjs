@@ -46,7 +46,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { readManifestLabelRows, resolvedLabelKey } = require('../lib/manifest-label-keys.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '../../');
-const DRIVERS_DIR = repoPaths.abs('ergoptia');
+const DRIVERS_DIR = repoPaths.abs('ergoptia', 'src');
 const LOCALES_DIR = shared('core/i18n/data/locales');
 const MANIFEST_PATH = shared('menu/data/menu_manifest.json');
 const BASELINE_PATH = path.join(__dirname, 'audit-translations-unused-baseline.json');

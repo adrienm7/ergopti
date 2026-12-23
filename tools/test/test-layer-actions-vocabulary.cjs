@@ -54,6 +54,7 @@ const COMBO_EMITTER = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'linux',
 	'gestures',
 	'engine',
@@ -172,6 +173,7 @@ const ACTION_FIELDS = new Set([
 	'repeatable',
 	'reason_key',
 	'group',
+	'sign',
 	'all',
 	...OSES
 ]);

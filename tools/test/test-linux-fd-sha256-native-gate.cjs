@@ -140,7 +140,7 @@ check('Linux invokes only actual LuaJIT under the original sole guardian', () =>
 	assert.equal(result, 0);
 	assert.equal(calls.length, 1);
 	assert.equal(calls[0].program, 'python3');
-	const driver = path.join(root, 'apps/ergoptia/linux');
+	const driver = path.join(root, 'apps/ergoptia/src/linux');
 	assert.deepEqual(calls[0].args, [
 		path.join(driver, 'tests/hardware/core/run_native_subreaper.py'),
 		'luajit',
@@ -235,14 +235,14 @@ assert.equal(
 for (const source of [
 	'tools/test/run-linux-fd-sha256-native.cjs',
 	'tools/test/test-linux-fd-sha256-native-gate.cjs',
-	'apps/ergoptia/linux/tests/hardware/run_fd_sha256_native.lua',
-	'apps/ergoptia/linux/core/network/engine/fd_sha256.lua',
-	'apps/ergoptia/linux/updater/engine/archive_output.lua',
-	'apps/ergoptia/linux/updater/engine/archive_tar_feeder.lua',
-	'apps/ergoptia/linux/core/network/engine/managed_http_deadline.lua',
-	'apps/ergoptia/linux/core/timing/engine/native_timer.lua',
-	'apps/ergoptia/linux/core/logger/engine/monotonic.lua',
-	'apps/ergoptia/linux/tests/hardware/core/run_native_subreaper.py',
+	'apps/ergoptia/src/linux/tests/hardware/run_fd_sha256_native.lua',
+	'apps/ergoptia/src/linux/core/network/engine/fd_sha256.lua',
+	'apps/ergoptia/src/linux/updater/engine/archive_output.lua',
+	'apps/ergoptia/src/linux/updater/engine/archive_tar_feeder.lua',
+	'apps/ergoptia/src/linux/core/network/engine/managed_http_deadline.lua',
+	'apps/ergoptia/src/linux/core/timing/engine/native_timer.lua',
+	'apps/ergoptia/src/linux/core/logger/engine/monotonic.lua',
+	'apps/ergoptia/src/linux/tests/hardware/core/run_native_subreaper.py',
 	'.github/workflows/ci-linux.yml',
 	'.github/linux-ci-coverage.json'
 ])

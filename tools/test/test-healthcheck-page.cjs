@@ -34,7 +34,7 @@ const { folderName } = require('./lib/app-dirs.cjs');
 const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const PAGE = path.join(SHARED, 'ui', 'healthcheck');
 
 const failures = [];
@@ -45,7 +45,7 @@ const collectionContract = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'diagnostics', 'data', 'collection.json'), 'utf8')
 );
 const nativeHeader = fs.readFileSync(
-	path.join(ROOT, 'apps', 'ergoptia', 'windows', 'platform', 'native', 'nav_event_owner.h'),
+	path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'platform', 'native', 'nav_event_owner.h'),
 	'utf8'
 );
 for (const [key, name] of [

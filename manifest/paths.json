@@ -20,12 +20,12 @@
 		"video": "apps/video"
 	},
 	"anchors": {
-		"ergoptia.shared": "{ergoptia}/_shared",
-		"ergoptia.windows": "{ergoptia}/windows",
-		"ergoptia.macos": "{ergoptia}/macos",
-		"ergoptia.linux": "{ergoptia}/linux",
+		"ergoptia.shared": "{ergoptia}/src/_shared",
+		"ergoptia.windows": "{ergoptia}/src/windows",
+		"ergoptia.macos": "{ergoptia}/src/macos",
+		"ergoptia.linux": "{ergoptia}/src/linux",
 		"ergoptia.docs": "{ergoptia}/docs",
-		"ergoptia.extensions": "{ergoptia}/extensions",
+		"ergoptia.extensions": "{ergoptia}/src/extensions",
 		"layouts.kalamine": "{layouts}/docs/history/kalamine",
 		"ai": "{ergoptia.shared}/ai",
 		"i18n": "{ergoptia.shared}/core/i18n",
@@ -82,7 +82,13 @@
 	"public": [
 		{
 			"url": "ergopti_plus",
-			"from": "ergoptia"
+			"from": "ergoptia",
+			"path": "src"
+		},
+		{
+			"url": "ergopti_plus",
+			"from": "ergoptia",
+			"exclude": ["linux/**", "src/**"]
 		},
 		{
 			"url": "",
@@ -662,7 +668,10 @@
 			"until": "D8"
 		},
 		"ergopti.linux.xkb_installation": {
-			"frozen": ["apps/ergoptia/linux/layouts/adapters/xkb_installation"],
+			"frozen": [
+				"apps/ergoptia/linux/layouts/adapters/xkb_installation",
+				"apps/ergoptia/src/linux/layouts/adapters/xkb_installation"
+			],
 			"dropped": ["static/ergopti/linux/xkb_installation"],
 			"until": "D8"
 		}
@@ -693,6 +702,7 @@
 		"{docs.audits}/**",
 		"{docs}/design/structure-plan/**",
 		"{ergoptia.docs}/adr/**",
+		"{tools.test}/fixtures/macos-published-swap/**",
 		"{tools.test}/fixtures/windows-upgrade-prior.json"
 	],
 	"former": {
@@ -720,6 +730,11 @@
 		"ergopti.linux": ["static/ergopti/linux"],
 		"ergopti": ["static/ergopti"],
 		"site_static": ["static"],
-		"layouts.kalamine": ["apps/ergoptia/old/kalamine"]
+		"layouts.kalamine": ["apps/ergoptia/old/kalamine"],
+		"ergoptia.shared": ["apps/ergoptia/_shared"],
+		"ergoptia.windows": ["apps/ergoptia/windows"],
+		"ergoptia.macos": ["apps/ergoptia/macos"],
+		"ergoptia.linux": ["apps/ergoptia/linux"],
+		"ergoptia.extensions": ["apps/ergoptia/extensions"]
 	}
 }

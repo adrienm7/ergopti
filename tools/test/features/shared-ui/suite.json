@@ -217,7 +217,7 @@
 			"cmd": "node",
 			"args": [
 				"tools/test/test-linux-document-lease.cjs",
-				"apps/ergoptia/_shared/ui/host_bridge.js"
+				"apps/ergoptia/src/_shared/ui/host_bridge.js"
 			],
 			"repro": "npm run test:linux-document-lease"
 		},
@@ -1134,7 +1134,7 @@
 		{
 			"id": "onboarding-typed-english",
 			"ordinal": 935,
-			"name": "the first-run wizard offers to leave English words alone on every platform, keeps the other typed languages, and starts unticked while the setting recommends none",
+			"name": "the first-run wizard offers to leave English words alone on every platform, keeps the other typed languages, and starts as the setting is recommended",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-typed-english.cjs"],
 			"repro": "npm run test:onboarding-typed-english"
@@ -1154,6 +1154,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-app-windows-engine-floor.cjs"],
 			"repro": "npm run test:app-windows-engine-floor"
+		},
+		{
+			"id": "keyboard-sighting",
+			"ordinal": 945,
+			"name": "the rendered keyboard check sees a hand-drawn keyboard by its letters or its key names, and leaves alphabets, keypads and lists alone",
+			"cmd": "node",
+			"args": ["tools/test/test-keyboard-sighting.cjs"],
+			"repro": "npm run test:keyboard-sighting"
+		},
+		{
+			"id": "site-downloads",
+			"ordinal": 948,
+			"name": "the site offers the download of the visitor's system, and Linux files a release publishes and CI installs",
+			"cmd": "node",
+			"args": ["tools/test/test-site-downloads.cjs"],
+			"repro": "npm run test:site-downloads"
 		}
 	]
 }

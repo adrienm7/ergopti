@@ -33,7 +33,7 @@
 # tray checks clicked today.
 #
 # The branch, the report folder and the base config key are the field_report
-# names of apps/ergoptia/_shared/core/text/data/identifiers.json; the git steps are
+# names of apps/ergoptia/src/_shared/core/text/data/identifiers.json; the git steps are
 # the ones tools/dev/field-report-git.sh runs for the two shell collectors. The
 # logs folder and file names, the installed paths.toml and the default
 # configuration folder come from _shared/core/fs/data/paths/app_dirs.toml
@@ -128,7 +128,7 @@ function Log([string]$Message) { [Console]::Out.WriteLine("[field-report] $Messa
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { Fail 'This collector runs on Windows only.' }
 
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia', '_shared')
+$SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia', 'src', '_shared')
 $Identifiers = Get-Content -Raw -Encoding UTF8 -LiteralPath (
 	[IO.Path]::Combine($SharedRoot, 'core', 'text', 'data', 'identifiers.json')) | ConvertFrom-Json
 if (-not $Identifiers.PSObject.Properties['field_report']) { Fail 'identifiers.json has no field_report group.' }

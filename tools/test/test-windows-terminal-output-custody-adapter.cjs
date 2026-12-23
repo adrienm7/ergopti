@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/windows');
+const DRIVER = path.join(ROOT, 'apps/ergoptia/src/windows');
 const PUBLIC = [
 	'LLM_NavEventOwner_PlanTerminalOutput',
 	'LLM_NavEventOwner_BeginTerminalOutputAttempt',

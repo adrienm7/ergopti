@@ -398,7 +398,7 @@ OllamaWV_HtmlUrl() {
 }
 
 /**
- * Returns the file:// URL for the apps/ergoptia/_shared/core/i18n/data/locales/ directory (trailing slash).
+ * Returns the file:// URL for the apps/ergoptia/src/_shared/core/i18n/data/locales/ directory (trailing slash).
  * Injected as window.__i18n_base so i18n.js fetches the correct locale file.
  * @returns {string}
  */

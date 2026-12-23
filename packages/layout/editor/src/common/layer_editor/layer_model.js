@@ -116,10 +116,15 @@ var LayerModel = (function () {
 		NumpadMultiply: '*',
 		NumpadSubtract: '-',
 		NumpadAdd: '+',
-		NumpadDecimal: '.',
-		AudioVolumeMute: '🔇',
-		AudioVolumeDown: '🔉',
-		AudioVolumeUp: '🔊'
+		NumpadDecimal: '.'
+	};
+
+	// The volume keys no drawn board holds, by the action each one runs: they
+	// read by that action's sign and words, as it does on a drawn key.
+	const VOLUME_ACTIONS = {
+		AudioVolumeMute: 'mute',
+		AudioVolumeDown: 'vol_down',
+		AudioVolumeUp: 'vol_up'
 	};
 
 	// Keycaps each OS prints its own mark on, instead of the translated name.
@@ -156,6 +161,7 @@ var LayerModel = (function () {
 	// icon (✎, ⤒, the W of "W ← word") rather than of its words.
 	const MIN_WORD_LETTERS = 2;
 	const LETTER = /\p{L}/gu;
+	const SOFT_HYPHEN = /\u00AD/g;
 
 	const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 	const isTable = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -622,9 +628,18 @@ var LayerModel = (function () {
 		if (hasOwn(own, code)) return own[code];
 		if (hasOwn(NAMED_KEYS, code)) return view.t('layer_editor.key.' + NAMED_KEYS[code]);
 		if (hasOwn(KEY_GLYPHS, code)) return KEY_GLYPHS[code];
+		if (hasOwn(VOLUME_ACTIONS, code))
+			return actionCaption(VOLUME_ACTIONS[code], view.data, view.t).words.replace(SOFT_HYPHEN, '');
 		const digit = /^Numpad([0-9])$/.exec(code);
 		if (digit) return digit[1];
 		return code;
+	}
+
+	/** The sign drawn before a key's name, for the keys no drawn board holds; '' for the others. */
+	function keySign(code, view) {
+		return hasOwn(VOLUME_ACTIONS, code)
+			? actionCaption(VOLUME_ACTIONS[code], view.data, view.t).sign
+			: '';
 	}
 
 	/** A modifier's name as the OS writes it on its keycaps and menus. */
@@ -712,6 +727,29 @@ var LayerModel = (function () {
 	}
 
 	/**
+	 * What a drawn key shows of an action id: its sign, and its short words
+	 * (soft hyphens where one may break).
+	 * @param {string} id - An action id, or a source's repeat_count_<N>.
+	 * @param {object} data - LAYER_EDITOR_DATA.
+	 * @param {Function} t - The page's translator.
+	 * @returns {{sign: string, words: string, name: string}} name is the whole label.
+	 */
+	function actionCaption(id, data, t) {
+		const repeat = /^repeat_count_([0-9]+)$/.exec(id);
+		const action = data.actions[id];
+		if (!repeat && !action) return { sign: '', words: id, name: id };
+		const label = repeat
+			? t('layer_editor.caption.repeat_count', { 1: repeat[1] })
+			: t(action.label_key);
+		const { icon, text } = splitCaption(label);
+		return {
+			sign: (action && action.sign) || icon.replace(/\s+/g, ''),
+			words: action ? t(action.short_key) : text,
+			name: repeat ? t('layer_editor.value.repeat_count', { 1: repeat[1] }) : label
+		};
+	}
+
+	/**
 	 * The picker's rows, in the shared action picker's item shape
 	 * ({type: 'heading', level, text} and {type: 'action', id, label}), plus
 	 * whether each action exists on the OS and why not.
@@ -795,11 +833,13 @@ var LayerModel = (function () {
 		bindingAvailability,
 		inputAvailability,
 		keyLegend,
+		keySign,
 		modifierName,
 		chordText,
 		describeBinding,
 		splitCaption,
 		bindingCaption,
+		actionCaption,
 		pickerItems,
 		readLegends,
 		readLayerKeys

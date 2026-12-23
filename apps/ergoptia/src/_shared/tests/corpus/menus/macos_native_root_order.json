@@ -1,0 +1,47 @@
+{
+	"kind": "Independent old physical root composition vectors, frozen before successor qualification; never regenerate from candidate",
+	"source_sha256": {
+		"apps/ergoptia/src/macos/menu/ui/builder/builder.lua": "9c410cc62d8edf8936dea869f2ef327718452eca49fd72268c4187dc272ffb90",
+		"apps/ergoptia/src/macos/menu/ui/builder/canvas_badge.lua": "7fe3f5f6f647d1260b9795aacac81025de5da093cb762420e84aa79082b03963"
+	},
+	"vectors": [
+		{
+			"name": "badge_and_download",
+			"badge": true,
+			"download": true,
+			"expected": ["badge", "boundary", "download", "boundary", "body"]
+		},
+		{
+			"name": "badge_no_download",
+			"badge": true,
+			"download": false,
+			"expected": ["badge", "boundary", "body"]
+		},
+		{
+			"name": "download_badge_failure",
+			"badge": false,
+			"download": true,
+			"expected": ["download", "boundary", "body"]
+		},
+		{
+			"name": "both_absent",
+			"badge": false,
+			"download": false,
+			"expected": ["body"]
+		},
+		{
+			"name": "badge_empty_body",
+			"badge": true,
+			"download": false,
+			"body_empty": true,
+			"expected": ["badge", "boundary"]
+		},
+		{
+			"name": "download_empty_body_badge_failure",
+			"badge": false,
+			"download": true,
+			"body_empty": true,
+			"expected": ["download", "boundary"]
+		}
+	]
+}

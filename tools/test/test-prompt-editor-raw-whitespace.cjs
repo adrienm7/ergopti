@@ -47,7 +47,7 @@ const context = vm.createContext({
 context.window = context;
 context._i18n_strings = { 'prompt_editor.required_fields': 'required' };
 const source = fs.readFileSync(
-	path.join(__dirname, '../../apps/ergoptia/_shared/ui/prompt_editor/script.js'),
+	path.join(__dirname, '../../apps/ergoptia/src/_shared/ui/prompt_editor/script.js'),
 	'utf8'
 );
 vm.runInContext(source, context);

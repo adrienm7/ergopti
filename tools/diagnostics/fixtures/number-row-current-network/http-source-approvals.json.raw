@@ -5,7 +5,7 @@
     {
       "schema": 1,
       "role": "independently-reviewed-committed-source-input",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift",
       "original_git_blob": "980c261c18fd417f896efda44590e3fe4881b419",
       "original_sha256": "b0c188bfd62d65336c041183c312c94a7d042d8c38d65f2d9a61469a7aa5b0ad",
       "published_source_commit": "e94153e87b698b24de86133239319bde4be12a90",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "role": "independently-reviewed-committed-source-input",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
       "original_git_blob": "e17ff5af9c971d32d2a3536693f93a4e02e634cd",
       "original_sha256": "0650c5f3c6ab64b79f324dcf07331286a2c7710fec2734fec93c8d800cddd624",
       "published_source_commit": "e94153e87b698b24de86133239319bde4be12a90",
@@ -27,7 +27,7 @@
     {
       "schema": 1,
       "role": "independently-reviewed-committed-source-input",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift",
       "original_git_blob": "a36a7cb184fad53e0dd44844f912e0b4ad96c2ad",
       "original_sha256": "50c0ccd4135112ac43c65efe3db33664b624326966e3488f793ed4468075cebb",
       "published_source_commit": "e94153e87b698b24de86133239319bde4be12a90",
@@ -38,7 +38,7 @@
     {
       "schema": 1,
       "role": "independently-reviewed-committed-source-input",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift",
       "original_git_blob": "1b2f96dc1e9c29b5a79d8eba05d03fa0eca0b9e6",
       "original_sha256": "ef4882cc6ac6a7c578e756405cb4ae77f0f80243e96e6417f4fff69be2b54243",
       "published_source_commit": "e94153e87b698b24de86133239319bde4be12a90",

@@ -1,0 +1,102 @@
+{
+	"description": "Where each driver adapter of a shared port lives, by repository path. The port × driver matrix (tools/test/test-port-adapter-matrix.cjs) and the macOS port coverage test read it; a driver absent from a port has no adapter for it, and the matrix holds the reason.",
+	"adapters": {
+		"AppLauncher": {
+			"windows": "apps/ergoptia/src/windows/apps/adapters/launcher.ahk",
+			"macos": "apps/ergoptia/src/macos/apps/adapters/launcher.lua"
+		},
+		"Clipboard": {
+			"windows": "apps/ergoptia/src/windows/clipboard/adapters/clipboard.ahk",
+			"macos": "apps/ergoptia/src/macos/clipboard/adapters/clipboard.lua",
+			"linux": "apps/ergoptia/src/linux/clipboard/adapters/clipboard.lua"
+		},
+		"Crypto": {
+			"windows": "apps/ergoptia/src/windows/core/crypto/crypto.ahk",
+			"macos": "apps/ergoptia/src/macos/core/crypto/crypto.lua",
+			"linux": "apps/ergoptia/src/linux/core/crypto/crypto.lua"
+		},
+		"FileSystem": {
+			"windows": "apps/ergoptia/src/windows/core/fs/adapters/file_system.ahk",
+			"macos": "apps/ergoptia/src/macos/core/fs/adapters/file_system.lua",
+			"linux": "apps/ergoptia/src/linux/core/fs/adapters/file_system.lua"
+		},
+		"GraphicsRenderer": {
+			"windows": "apps/ergoptia/src/windows/core/ui/adapters/graphics_renderer.ahk",
+			"macos": "apps/ergoptia/src/macos/core/ui/adapters/graphics_renderer.lua",
+			"linux": "apps/ergoptia/src/linux/core/ui/adapters/graphics_renderer.lua"
+		},
+		"HotkeyRegistrar": {
+			"windows": "apps/ergoptia/src/windows/platform/input/hotkey_registrar.ahk",
+			"macos": "apps/ergoptia/src/macos/platform/input/hotkey_registrar.lua"
+		},
+		"HttpClient": {
+			"windows": "apps/ergoptia/src/windows/core/network/adapters/http_client.ahk",
+			"macos": "apps/ergoptia/src/macos/core/network/adapters/http_client.lua",
+			"linux": "apps/ergoptia/src/linux/core/network/adapters/http_client.lua"
+		},
+		"KeyState": {
+			"windows": "apps/ergoptia/src/windows/platform/input/key_state.ahk",
+			"macos": "apps/ergoptia/src/macos/platform/input/key_state.lua"
+		},
+		"KeyboardHook": {
+			"windows": "apps/ergoptia/src/windows/platform/input/keyboard_hook.ahk",
+			"macos": "apps/ergoptia/src/macos/platform/input/keyboard_hook.lua",
+			"linux": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua"
+		},
+		"MouseControl": {
+			"windows": "apps/ergoptia/src/windows/shortcuts/adapters/mouse_control.ahk",
+			"macos": "apps/ergoptia/src/macos/shortcuts/adapters/mouse_control.lua"
+		},
+		"NetworkInfo": {
+			"windows": "apps/ergoptia/src/windows/core/network/adapters/info.ahk",
+			"macos": "apps/ergoptia/src/macos/core/network/adapters/info.lua"
+		},
+		"Notifier": {
+			"windows": "apps/ergoptia/src/windows/platform/system/notifier.ahk",
+			"macos": "apps/ergoptia/src/macos/platform/system/notifier.lua",
+			"linux": "apps/ergoptia/src/linux/platform/system/notifier.lua"
+		},
+		"ProcessLifecycle": {
+			"windows": "apps/ergoptia/src/windows/core/process/adapters/lifecycle.ahk",
+			"macos": "apps/ergoptia/src/macos/core/process/adapters/lifecycle.lua",
+			"linux": "apps/ergoptia/src/linux/core/process/adapters/lifecycle.lua"
+		},
+		"SecureFieldDetector": {
+			"windows": "apps/ergoptia/src/windows/platform/focus/secure_field_detector.ahk",
+			"macos": "apps/ergoptia/src/macos/platform/focus/secure_field_detector.lua",
+			"linux": "apps/ergoptia/src/linux/platform/focus/secure_field_detector.lua"
+		},
+		"Storage": {
+			"windows": "apps/ergoptia/src/windows/core/fs/adapters/storage.ahk",
+			"macos": "apps/ergoptia/src/macos/core/fs/adapters/storage.lua",
+			"linux": "apps/ergoptia/src/linux/core/fs/adapters/storage.lua"
+		},
+		"TextSender": {
+			"windows": "apps/ergoptia/src/windows/platform/input/text_sender.ahk",
+			"macos": "apps/ergoptia/src/macos/platform/input/text_sender.lua"
+		},
+		"TimerScheduler": {
+			"windows": "apps/ergoptia/src/windows/core/events/timer_scheduler.ahk",
+			"macos": "apps/ergoptia/src/macos/core/events/timer_scheduler.lua",
+			"linux": "apps/ergoptia/src/linux/core/events/timer_scheduler.lua"
+		},
+		"TooltipRenderer": {
+			"windows": "apps/ergoptia/src/windows/core/ui/adapters/tooltip_renderer.ahk",
+			"macos": "apps/ergoptia/src/macos/core/ui/adapters/tooltip_renderer.lua"
+		},
+		"TrayMenu": {
+			"windows": "apps/ergoptia/src/windows/tray/adapters/menu.ahk",
+			"macos": "apps/ergoptia/src/macos/tray/adapters/menu.lua",
+			"linux": "apps/ergoptia/src/linux/tray/adapters/menu.lua"
+		},
+		"WindowInfo": {
+			"windows": "apps/ergoptia/src/windows/platform/focus/window_info.ahk",
+			"macos": "apps/ergoptia/src/macos/platform/focus/window_info.lua",
+			"linux": "apps/ergoptia/src/linux/platform/focus/window_info.lua"
+		},
+		"WindowManager": {
+			"windows": "apps/ergoptia/src/windows/platform/focus/window_manager.ahk",
+			"macos": "apps/ergoptia/src/macos/platform/focus/window_manager.lua"
+		}
+	}
+}

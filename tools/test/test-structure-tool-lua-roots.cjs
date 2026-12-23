@@ -66,10 +66,12 @@ function run() {
 	// entry after S04 moved the resolver, and the guard flagged the resolver.
 	// The driver-relative reading checks the file exists today: once its step
 	// has landed, the case is gone.
-	if (fs.existsSync(path.resolve(__dirname, '..', '..', 'apps/ergoptia/linux/infra/paths.lua'))) {
+	if (
+		fs.existsSync(path.resolve(__dirname, '..', '..', 'apps/ergoptia/src/linux/infra/paths.lua'))
+	) {
 		const GUARD = 'tools/test/zz_probe_guard.cjs';
 		const guard =
-			"const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'linux');\n" +
+			"const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');\n" +
 			"const EXEMPT = new Set(['infra/paths.lua', 'ui/webkit_host.lua']);\n";
 		const guardMap = new Map([
 			['linux/infra/paths.lua', 'linux/core/fs/engine/paths.lua'],
@@ -98,7 +100,7 @@ function run() {
 	// the driver as a variable. They name the file under each driver that has
 	// one there; the shared-root resolver test lost both resolvers after S04.
 	const REPO = path.resolve(__dirname, '..', '..');
-	if (fs.existsSync(path.join(REPO, 'apps/ergoptia/linux/infra/paths.lua'))) {
+	if (fs.existsSync(path.join(REPO, 'apps/ergoptia/src/linux/infra/paths.lua'))) {
 		const { map } = Plan.moveMap();
 		const step = Plan.steps(map).find((s) => s.moves.some(([o]) => o === 'linux/infra/paths.lua'));
 		const stepMap = new Map(
@@ -129,10 +131,10 @@ function run() {
 	// A stub stored under a module only one driver has names that driver,
 	// though the tool's path names another: the histogram harness stubs the
 	// macOS logger as package.loaded['infra.logger'] beside a linux/ path.
-	if (fs.existsSync(path.join(__dirname, '../../apps/ergoptia/macos/infra/logger.lua'))) {
+	if (fs.existsSync(path.join(__dirname, '../../apps/ergoptia/src/macos/infra/logger.lua'))) {
 		const STUB = 'tools/test/zz_probe_stub.lua';
 		const stub =
-			"package.path = root .. '/apps/ergoptia/linux/?.lua;' .. package.path\n" +
+			"package.path = root .. '/apps/ergoptia/src/linux/?.lua;' .. package.path\n" +
 			"package.loaded['infra.logger'] = logger\n";
 		const stubMap = new Map([['macos/infra/logger.lua', 'macos/core/logger/engine/logger.lua']]);
 		const stubRows = Plan.scanFile(STUB, stub, Plan.referenceContext(stubMap));
@@ -143,7 +145,7 @@ function run() {
 	// The feature requirements' content patterns name a driver's module,
 	// regex-escaped, under that driver's detection section. A probe path:
 	// the real file also carries listed edits (edits.cjs) the probe text lacks.
-	const REQ = 'apps/ergoptia/_shared/zz_probe/features/requirements.toml';
+	const REQ = 'apps/ergoptia/src/_shared/zz_probe/features/requirements.toml';
 	const req =
 		"[detection.linux.uinput]\ncontent = ['/dev/uinput', '\"adapters\\.uinput_writer\"']\n" +
 		'[detection.macos.zz]\ncontent = [\'"adapters\\.uinput_writer"\']\n';

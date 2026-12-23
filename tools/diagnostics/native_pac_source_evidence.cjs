@@ -163,8 +163,8 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { sourceReceipt: trackedSourceReceipt } = require('./item36_xctest_evidence.cjs');
 const EXTRA_SOURCE_INPUTS = Object.freeze([
-	'apps/ergoptia/_shared/core/network/data/proxy_policy.json',
-	'apps/ergoptia/macos/tests/support/core/native_pac_source_fixture.py',
+	'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json',
+	'apps/ergoptia/src/macos/tests/support/core/native_pac_source_fixture.py',
 	'tools/diagnostics/native_pac_source_evidence.cjs',
 	'tools/diagnostics/swift_xctest_evidence.cjs'
 ]);
@@ -192,7 +192,7 @@ function sourceReceipt(repository, epoch) {
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 	}
 	const relative =
-		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift';
+		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift';
 	if (!Object.hasOwn(sources, relative)) throw new Error('Native PAC source cohort unavailable.');
 	const actual = [
 		...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)

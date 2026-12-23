@@ -44,8 +44,8 @@ class PublisherTests(unittest.TestCase):
             "tools/diagnostics/program_actions/permission_observation.py",
             "tools/diagnostics/program_actions/test_permission_observation.py",
             "tools/diagnostics/macos_owned_process.py",
-            "apps/ergoptia/macos/shortcuts/adapters/apple_shortcuts.lua",
-            "apps/ergoptia/macos/shortcuts/adapters/apple_shortcuts_native.lua",
+            "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
+            "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
             "tools/build/automation_query_ci_publisher.py",
             "tools/build/build_macos_app.sh",
         ]

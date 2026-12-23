@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
-const root = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/metrics_typing');
+const root = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/metrics_typing');
 let passed = 0;
 let failed = 0;
 

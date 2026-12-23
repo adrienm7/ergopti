@@ -46,16 +46,16 @@ const sources = {
 		'tools/test/run-linux-updater-archive-native.cjs',
 		'tools/test/prepare-linux-updater-archive-snapshot.py',
 		'tools/test/run-linux-managed-http-phase.py',
-		'apps/ergoptia/linux/tests/hardware/updater/run_archive_pipeline.lua',
-		'apps/ergoptia/linux/tests/hardware/updater/run_updater_archive_pipeline.py',
-		'apps/ergoptia/linux/updater/engine/manager.lua',
-		'apps/ergoptia/linux/updater/engine/installer.lua',
-		'apps/ergoptia/linux/updater/engine/archive_transfer.lua',
-		'apps/ergoptia/linux/updater/engine/archive_output.lua',
-		'apps/ergoptia/linux/updater/engine/archive_tar_feeder.lua',
-		'apps/ergoptia/linux/core/network/engine/fd_sha256.lua',
-		'apps/ergoptia/linux/updater/native/archive_publication.c',
-		'apps/ergoptia/linux/updater/native/archive_publication.h',
+		'apps/ergoptia/src/linux/tests/hardware/updater/run_archive_pipeline.lua',
+		'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_archive_pipeline.py',
+		'apps/ergoptia/src/linux/updater/engine/manager.lua',
+		'apps/ergoptia/src/linux/updater/engine/installer.lua',
+		'apps/ergoptia/src/linux/updater/engine/archive_transfer.lua',
+		'apps/ergoptia/src/linux/updater/engine/archive_output.lua',
+		'apps/ergoptia/src/linux/updater/engine/archive_tar_feeder.lua',
+		'apps/ergoptia/src/linux/core/network/engine/fd_sha256.lua',
+		'apps/ergoptia/src/linux/updater/native/archive_publication.c',
+		'apps/ergoptia/src/linux/updater/native/archive_publication.h',
 		'tools/build/build-linux-native-output.sh',
 		'tools/build/build-linux-driver.sh'
 	],
@@ -63,7 +63,7 @@ const sources = {
 		'tools/test/fixtures/linux-explicit-crypto-staging.py',
 		'tools/test/fixtures/linux-native-bin-parents.py',
 		'tools/build/stage-linux-network-runtime.py',
-		'apps/ergoptia/linux/install.sh',
+		'apps/ergoptia/src/linux/install.sh',
 		'tools/test/run-linux-archive-source-controls.cjs'
 	]
 };
@@ -379,7 +379,7 @@ function validateFollowup(catalogue, planner, text) {
 		'tools/test/test-linux-updater-archive-snapshot.py',
 		'tools/test/prepare-linux-updater-archive-snapshot.py',
 		'tools/test/fixtures/linux-connect-terminal-protocol.py',
-		'apps/ergoptia/linux/tests/hardware/core/run_managed_http_native.py'
+		'apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py'
 	])
 		assert.ok(planner.selectGates([source]).has('linux-archive-source-controls'), source);
 	const jobs = Pipeline.jobsOfText(text, '.github/workflows/ci-linux.yml').filter(
@@ -489,9 +489,9 @@ function rollbackControl(name, body) {
 	rollbackControls++;
 }
 const rollbackPython = read(
-	'apps/ergoptia/linux/tests/hardware/updater/run_updater_archive_pipeline.py'
+	'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_archive_pipeline.py'
 );
-const rollbackLua = read('apps/ergoptia/linux/tests/hardware/updater/run_archive_pipeline.lua');
+const rollbackLua = read('apps/ergoptia/src/linux/tests/hardware/updater/run_archive_pipeline.lua');
 rollbackControl('exact three unique modes', () =>
 	assert.match(rollbackPython, /MODES = \("happy", "wrong_digest", "smoke_rollback"\)/)
 );

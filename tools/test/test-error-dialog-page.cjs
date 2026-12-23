@@ -36,7 +36,7 @@ const { makeDocument } = require('./support/dialog-page-dom.cjs');
 const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const PAGE = path.join(SHARED, 'ui', 'error_dialog');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 

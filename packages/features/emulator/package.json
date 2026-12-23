@@ -13,7 +13,7 @@
 	"sideEffects": false,
 	"dependencies": {
 		"@ergopti/keyboard-web": "0.0.0",
-		"@ergopti/layouts": "0.0.0"
+		"@ergopti/layouts": "0.1.0"
 	},
 	"scripts": {
 		"test": "node --experimental-strip-types --no-warnings --test \"tests/*/*/*.test.js\""

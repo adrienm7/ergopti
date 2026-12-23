@@ -19,7 +19,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 // The builder is a page script (it defines window.ErgoptiIssueLink), so it runs
 // in a sandbox exactly as the pages load it
 const IssueLink = (() => {

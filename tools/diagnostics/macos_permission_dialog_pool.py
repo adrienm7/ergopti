@@ -21,14 +21,14 @@ BUSINESS_SCOPE = "open_settings callback recorded; no System Settings opened or 
 IDENTITY_SCOPE = "private read-only dispatch stack; raw native name and exact webView observed"
 WEAK_SCOPE = "per-window lease receiver, settings callback and sentinel; pooled dispatcher retained"
 DEPENDENCIES = (
-    "apps/ergoptia/macos/onboarding/ui/permission_dialog/init.lua",
-    "apps/ergoptia/macos/core/ui/ui/webview_controller_pool.lua",
-    "apps/ergoptia/macos/core/ui/ui/builder.lua",
-    "apps/ergoptia/macos/core/ui/ui/webview_close_owner.lua",
-    "apps/ergoptia/macos/core/events/timer_scheduler.lua",
-    "apps/ergoptia/macos/core/timing/engine/deferred_work.lua",
-    "apps/ergoptia/macos/core/i18n/engine/i18n.lua",
-    "apps/ergoptia/macos/core/ui/adapters/webview_result.lua",
+    "apps/ergoptia/src/macos/onboarding/ui/permission_dialog/init.lua",
+    "apps/ergoptia/src/macos/core/ui/ui/webview_controller_pool.lua",
+    "apps/ergoptia/src/macos/core/ui/ui/builder.lua",
+    "apps/ergoptia/src/macos/core/ui/ui/webview_close_owner.lua",
+    "apps/ergoptia/src/macos/core/events/timer_scheduler.lua",
+    "apps/ergoptia/src/macos/core/timing/engine/deferred_work.lua",
+    "apps/ergoptia/src/macos/core/i18n/engine/i18n.lua",
+    "apps/ergoptia/src/macos/core/ui/adapters/webview_result.lua",
 )
 
 
@@ -274,7 +274,7 @@ def qualify(repo, executable, scratch, output, version, unchanged, observe_owned
     owner.exclusive_receipt(
         context,
         {
-            "production_root": str(repo / "apps/ergoptia"),
+            "production_root": str(repo / "apps/ergoptia/src"),
             "expected_version": version,
             "nonce": nonce,
             "source_revision": source_revision,

@@ -44,7 +44,7 @@ from pathlib import Path
 # The executable name is declared once in _shared/core/text/data/identifiers.json.
 _IDENTIFIERS = (
     Path(__file__).resolve().parent.parent.parent
-    / "apps/ergoptia/_shared/core/text/data/identifiers.py"
+    / "apps/ergoptia/src/_shared/core/text/data/identifiers.py"
 )
 sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode
@@ -58,7 +58,7 @@ DEFAULT_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 MANIFEST_REL = "tools/build/windows_bundle_manifest.json"
 
-DEFAULT_OUTPUT_REL = "apps/ergoptia/windows/build/static_bundle.zip"
+DEFAULT_OUTPUT_REL = "apps/ergoptia/src/windows/build/static_bundle.zip"
 
 MANIFEST_SCHEMA_VERSION = 1
 

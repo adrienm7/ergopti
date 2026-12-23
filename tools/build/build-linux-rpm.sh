@@ -34,8 +34,8 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 IFS= read -r -d '' PROJECT_ROOT < <(cd -- "$SCRIPT_DIR/../.." && printf '%s\0' "$PWD")
 # The external hosts are declared once in _shared/core/text/data/identifiers.json.
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$PROJECT_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$PROJECT_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 # A caller that runs several builds at once gives each its own output directory.
 BUILD_DIR="${ERGOPTI_LINUX_BUILD_DIR:-$PROJECT_ROOT/build/linux}"
 case "$BUILD_DIR" in
@@ -231,6 +231,7 @@ Requires:       /usr/bin/secret-tool
 Requires:       glib-networking
 Requires:       gsettings-desktop-schemas
 Requires:       (typelib-1_0-WebKit2-4_1 or webkit2gtk4.1)
+Requires:       ca-certificates
 Requires:       (libxkbcommon-x11-0 or libxkbcommon-x11)
 Requires:       (libX11-6 or libX11)
 Requires:       (libX11-xcb1 or libX11-xcb)

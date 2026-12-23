@@ -70,10 +70,10 @@ const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
 const PIPELINE = pipeline.text();
 const PACKAGE = fs.readFileSync(
-	path.join(ROOT, repoPaths.rel('ergoptia'), 'macos', 'launcher', 'Package.swift'),
+	path.join(ROOT, repoPaths.rel('ergoptia', 'src'), 'macos', 'launcher', 'Package.swift'),
 	'utf8'
 );
-const SWIFT_ROOT = path.join(ROOT, repoPaths.rel('ergoptia'), 'macos', 'launcher');
+const SWIFT_ROOT = path.join(ROOT, repoPaths.rel('ergoptia', 'src'), 'macos', 'launcher');
 // The default logs folder that holds launcher.log (app_dirs.toml).
 const MACOS_LOGS_FOLDER = appDirs.segments('logs.macos', 'macos').join('/');
 const MAIN_SWIFT = fs.readFileSync(
@@ -768,7 +768,8 @@ for (const mutated of [
 const release = pipeline.job('release');
 const releaseNeeds = pipeline.needsOf(release);
 check(
-	JSON.stringify(releaseNeeds) === JSON.stringify(['publication-plan', 'promo-film']),
+	JSON.stringify(releaseNeeds) ===
+		JSON.stringify(['publication-plan', 'promo-film', 'macos-update']),
 	'release waits only on its complete publication admission and the film it publishes'
 );
 check(
@@ -959,10 +960,10 @@ for (const secret of ['MACOS_SIGNING_CERTIFICATE_BASE64', 'MACOS_SIGNING_CERTIFI
 	);
 }
 check(
-	/if \[ "\$ERGOPTI_RELEASE" = true \] && \[ -z "\$MACOS_SIGNING_CERTIFICATE_BASE64" \]; then\s*echo "::warning[^\n]*\n\s*fi[\s\S]*?build_macos_app\.sh/.test(
+	/if \[ "\$ERGOPTI_RELEASE" = true \] && \[ -z "\$MACOS_SIGNING_CERTIFICATE_BASE64" \]; then\s*echo "::error[^\n]*\n\s*exit 1\n\s*fi[\s\S]*?build_macos_app\.sh/.test(
 		packageBuild
 	),
-	'(stable-signing-identity) an ad hoc release build must emit a ::warning:: before build_macos_app.sh runs'
+	'(stable-signing-identity) an ad hoc release build must be refused before build_macos_app.sh runs'
 );
 // The judge is the gate itself: it must run the verdict script on the installed
 // app for this leg's scenario, and neither skip nor forgive a red verdict.

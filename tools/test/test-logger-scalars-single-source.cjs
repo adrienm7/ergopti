@@ -761,7 +761,7 @@ function vocabularyViolations(hits, enums, baseline) {
 if (errors.length > 0) {
 	console.error('\x1b[31m[ERROR] logger scalars have drifted from the shared registry:\x1b[0m');
 	for (const e of errors) console.error('    - ' + e);
-	console.error('    Registry: apps/ergoptia/_shared/core/timing/data/constants.toml [logger]');
+	console.error('    Registry: apps/ergoptia/src/_shared/core/timing/data/constants.toml [logger]');
 	process.exit(1);
 }
 

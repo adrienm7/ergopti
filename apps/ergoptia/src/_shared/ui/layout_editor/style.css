@@ -1,0 +1,1447 @@
+/* apps/lab/src/web/layout_editor/style.css */
+
+/* =========================================================================== */
+/* Layout Editor — the unified editor of the Ergopti layout source: primary    */
+/* toolbar, layer selector, the physical board with its live preview, the key */
+/* inspector, a slot for a host's side panel, the tabbed secondary tools and  */
+/* printable stickers. Light and dark through theme.css; the layout follows   */
+/* the editor's own width (container queries), so a host can frame it.        */
+/* =========================================================================== */
+
+/* =============================== */
+/* =============================== */
+/* ======= 1/ Tokens & Base ====== */
+/* =============================== */
+/* =============================== */
+
+.layout-editor,
+.layout-editor *,
+.layout-editor *::before,
+.layout-editor *::after {
+	box-sizing: border-box;
+}
+
+.layout-editor {
+	--le-bg: var(--theme-bg);
+	--le-surface: var(--theme-surface);
+	--le-surface-2: var(--theme-surface-2);
+	--le-border: var(--theme-separator);
+	--le-text: var(--theme-text);
+	--le-sub: var(--theme-sub);
+	--le-accent: var(--theme-accent);
+	--le-accent-soft: var(--theme-accent-soft);
+	--le-danger: var(--theme-bad-text);
+	--le-ok: var(--theme-good-text);
+	--le-radius: 0.5rem;
+	--le-gap: 1rem;
+	background: var(--le-bg);
+	color: var(--le-text);
+	container-name: layout-editor;
+	container-type: inline-size;
+	display: flex;
+	flex-direction: column;
+	font:
+		0.875rem/1.45 system-ui,
+		sans-serif;
+	gap: 0.75rem;
+	max-width: 100%;
+	padding: 1rem clamp(0.75rem, 2.5vw, 1.75rem) 2rem;
+}
+
+html,
+body {
+	min-height: 100%;
+}
+
+body {
+	background: var(--theme-bg);
+	margin: 0;
+}
+
+/* The page is the editor: it fills the frame or the window. */
+.layout-editor {
+	min-height: 100vh;
+}
+
+.layout-editor h2 {
+	font-size: 1.05em;
+	font-weight: 600;
+	margin: 0 0 0.5rem;
+}
+
+.layout-editor h3 {
+	font-size: 0.95em;
+	font-weight: 600;
+	margin: 0 0 0.375rem;
+}
+
+.layout-editor button,
+.layout-editor select,
+.layout-editor input {
+	background: var(--le-surface);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: 0.375rem;
+	color: inherit;
+	font: inherit;
+	min-height: var(--theme-target-min);
+	padding: 0.25rem 0.625rem;
+}
+
+.layout-editor input[type='checkbox'] {
+	min-height: 0;
+}
+
+.layout-editor button {
+	cursor: pointer;
+	transition:
+		background-color 0.12s,
+		border-color 0.12s;
+}
+
+.layout-editor button:hover:not(:disabled) {
+	border-color: var(--le-accent);
+}
+
+.layout-editor :focus-visible {
+	outline: 0.125rem solid var(--le-accent);
+	outline-offset: 0.0625rem;
+}
+
+.layout-editor button:disabled {
+	cursor: default;
+	opacity: 0.45;
+}
+
+.layout-editor button.primary {
+	background: var(--theme-accent-fill);
+	border-color: var(--theme-accent-fill);
+	color: var(--theme-white);
+	font-weight: 600;
+}
+
+.layout-editor button.danger {
+	border-color: var(--le-danger);
+	color: var(--le-danger);
+}
+
+.layout-editor button.le-link {
+	background: none;
+	border-color: transparent;
+	color: var(--le-accent);
+	padding-inline: 0.25rem;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 2/ Header & Toolbar === */
+/* =============================== */
+/* =============================== */
+
+.le-note {
+	color: var(--le-sub);
+	margin: 0 0 0.375rem;
+}
+
+.le-toolbar {
+	align-items: center;
+	background: var(--le-surface-2);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	/* A menu element: no list margins or markers. */
+	list-style: none;
+	margin: 0;
+	padding: 0.5rem;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+
+.le-toolbar-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.le-doc-state {
+	color: var(--le-sub);
+	/* The layout's name and what follows it sit at the toolbar's end. A long
+	   name wraps rather than being cut: larger text or wider spacing must not
+	   hide it (WCAG 1.4.12). */
+	margin-inline-start: auto;
+	max-width: min(40ch, 100%);
+	overflow-wrap: anywhere;
+}
+
+.le-doc-state.dirty {
+	color: var(--le-text);
+}
+
+/* The open layouts, one tab each, above the toolbar; long names wrap inside
+   their tab, the row wraps. */
+.le-layout-tabs {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 0.75rem;
+	margin-bottom: 0.5rem;
+}
+
+/* A document tab bar: every tab and « + » share one height. The chosen tab is
+   filled, bold and carries an accent bar along its foot (not colour alone);
+   its « Duplicate » and « Close » are small icon buttons inside it, spaced
+   evenly and kept off its border, so hover and focus never cut its outline
+   (maintainer, 2026-11-19). The height holds the 44 px icon buttons of
+   theme.css 2 px inside the tab's 1 px border. */
+.le-layout-tab-list {
+	--le-tab-height: calc(var(--theme-target-min) + 0.375rem);
+	align-items: center;
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+.le-layout-tab-item {
+	align-items: center;
+	background: var(--le-surface);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	display: inline-flex;
+	gap: 0.25rem;
+	max-width: 100%;
+	min-height: var(--le-tab-height);
+	min-width: 0;
+	padding: 0 0.25rem 0 0;
+	position: relative;
+	transition:
+		background-color 0.12s,
+		border-color 0.12s;
+}
+
+.le-layout-tab-item:hover {
+	border-color: var(--le-accent);
+}
+
+.le-layout-tab-item.active {
+	background: var(--le-accent-soft);
+	border-color: var(--le-accent);
+}
+
+/* The chosen tab's bar, inside its border so the outline stays whole. */
+.le-layout-tab-item.active::after {
+	background: var(--le-accent);
+	border-radius: 0.1875rem 0.1875rem 0 0;
+	bottom: 0;
+	content: '';
+	height: 0.1875rem;
+	left: 0.625rem;
+	pointer-events: none;
+	position: absolute;
+	right: 0.625rem;
+}
+
+.layout-editor .le-layout-tab-item button {
+	background: transparent;
+	border: 0;
+	min-height: var(--theme-target-min);
+}
+
+.layout-editor .le-layout-tab {
+	align-self: stretch;
+	border-radius: calc(var(--le-radius) - 0.0625rem) 0 0 calc(var(--le-radius) - 0.0625rem);
+	max-width: min(24ch, 100%);
+	overflow-wrap: anywhere;
+	padding: 0.25rem 0.5rem 0.25rem 0.875rem;
+}
+
+.le-layout-tab-item.active .le-layout-tab {
+	font-weight: 600;
+}
+
+/* Focus rings drawn inside their control: the tab's border stays unbroken. */
+.layout-editor .le-layout-tab-item button:focus-visible,
+.layout-editor .le-layout-tab-rename:focus-visible {
+	outline-offset: -0.1875rem;
+}
+
+/* « Duplicate » (ux-study item 20) and « Close »: 44 px icon buttons (the
+   target of theme.css), as far from each other as the last one is from the
+   tab's edge. */
+.layout-editor .le-tab-icon-button {
+	align-items: center;
+	border-radius: 0.375rem;
+	color: var(--le-sub);
+	display: inline-flex;
+	flex: none;
+	height: var(--theme-target-min);
+	justify-content: center;
+	padding: 0;
+	width: var(--theme-target-min);
+}
+
+.layout-editor .le-tab-icon-button:hover:not(:disabled) {
+	background: var(--le-surface-2);
+	color: var(--le-text);
+}
+
+.le-layout-tab-item.active .le-tab-icon-button {
+	color: var(--le-text);
+}
+
+.layout-editor .le-layout-tab-item.active .le-tab-icon-button:hover:not(:disabled) {
+	background: var(--le-surface);
+}
+
+.layout-editor .le-layout-tab-close:hover:not(:disabled) {
+	color: var(--le-danger);
+}
+
+.le-tab-icon {
+	fill: none;
+	height: 1rem;
+	stroke: currentColor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.6;
+	width: 1rem;
+}
+
+/* « + » opens a new tab: a square of the tabs' height. */
+.layout-editor .le-layout-tab-add {
+	align-items: center;
+	color: var(--le-accent);
+	display: inline-flex;
+	height: var(--le-tab-height);
+	justify-content: center;
+	padding: 0;
+	width: var(--le-tab-height);
+}
+
+.layout-editor .le-layout-tab-add .le-tab-icon {
+	height: 1.125rem;
+	stroke-width: 2;
+	width: 1.125rem;
+}
+
+/* The name field takes the tab's place while it is renamed. */
+.layout-editor .le-layout-tab-rename {
+	align-self: stretch;
+	background: var(--le-bg);
+	border: 0;
+	border-radius: calc(var(--le-radius) - 0.0625rem) 0 0 calc(var(--le-radius) - 0.0625rem);
+	font: inherit;
+	min-height: var(--theme-target-min);
+	padding: 0 0.625rem;
+	width: 18ch;
+}
+
+.le-autosave {
+	color: var(--le-sub);
+	font-size: 0.9em;
+}
+
+.le-autosave.failed {
+	color: var(--le-danger);
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 3/ Forms & Messages === */
+/* =============================== */
+/* =============================== */
+
+.le-buttons,
+.le-checks,
+.le-tabs,
+.le-media {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	margin: 0.5rem 0;
+}
+
+.le-inline,
+.le-check {
+	align-items: center;
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	max-width: 100%;
+}
+
+/* A drop-down as wide as its longest choice wraps under its label and
+   shrinks to the row on a phone or under a larger text (WCAG 1.4.10). */
+.le-inline select {
+	max-width: 100%;
+	min-width: 0;
+}
+
+/* « Swap with the key » is a paragraph: no margins of its own. */
+.le-swap {
+	margin: 0;
+}
+
+.le-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	margin-bottom: 0.5rem;
+}
+
+.le-form-grid {
+	display: grid;
+	gap: 0 1rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.le-form-grid .le-wide {
+	grid-column: 1 / -1;
+}
+
+.le-message {
+	border-radius: var(--le-radius);
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+}
+
+.le-message.error {
+	background: var(--le-surface-2);
+	border-left: 0.25rem solid var(--le-danger);
+}
+
+.le-message.ok {
+	background: var(--le-surface-2);
+	border-left: 0.25rem solid var(--le-ok);
+}
+
+.le-messages:empty {
+	display: none;
+}
+
+.le-messages {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.le-confirm,
+.le-preserved,
+.le-lost {
+	background: var(--le-surface-2);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	color: inherit;
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+}
+
+.le-confirm button,
+.le-preserved button {
+	margin-right: 0.375rem;
+}
+
+/* An open dialog in the flow of the messages, not over the page: no UA
+   positioning or sizing. */
+.le-confirm {
+	height: auto;
+	inset: auto;
+	max-height: none;
+	max-width: none;
+	position: static;
+	width: auto;
+}
+
+.le-tab.active,
+.le-tool-tab.active {
+	background: var(--le-accent-soft);
+	border-color: var(--le-accent);
+	font-weight: 600;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 4/ Layer Selector ===== */
+/* =============================== */
+/* =============================== */
+
+.le-layerbar {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	justify-content: space-between;
+}
+
+.le-layer-pick,
+.le-view {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 0.75rem;
+	margin: 0;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.le-label {
+	color: var(--le-sub);
+	font-weight: 600;
+}
+
+/* The layer bar's heading reads as a label, not as a section title. */
+.layout-editor .le-label {
+	font-size: inherit;
+	margin: 0;
+}
+
+.le-layerbar .le-tabs {
+	margin: 0;
+}
+
+/* The four character levels read as one segmented control. */
+.le-segmented {
+	background: var(--le-surface-2);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	gap: 0.125rem;
+	padding: 0.125rem;
+}
+
+.le-segmented .le-tab {
+	background: transparent;
+	border-color: transparent;
+}
+
+.le-segmented .le-tab.active {
+	background: var(--le-surface);
+	border-color: var(--le-accent);
+}
+
+.le-tab.missing {
+	border-style: dashed;
+	color: var(--le-sub);
+}
+
+.le-segmented .le-tab.missing {
+	border-color: var(--le-border);
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 5/ Workspace ========== */
+/* =============================== */
+/* =============================== */
+
+/* Text for screen readers only (the score chip's live region). */
+.le-sr-only {
+	clip-path: inset(50%);
+	height: 0.0625rem;
+	min-block-size: 0;
+	min-inline-size: 0;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 0.0625rem;
+}
+
+/* The score chip: above the board, held just under the sticky toolbar while
+   the page scrolls, so an edit's effect shows beside the keys. */
+.le-score-chip {
+	align-self: flex-start;
+	margin: 0;
+	max-width: 100%;
+	position: sticky;
+	top: calc(var(--le-toolbar-height, 0) + 0.5rem);
+	z-index: 2;
+}
+
+/* The editor prefix outranks the page's button rule (border, radius). */
+.layout-editor .le-score-open {
+	align-items: center;
+	background: var(--le-surface);
+	background-image: linear-gradient(var(--le-accent-soft), var(--le-accent-soft));
+	border: 0.0625rem solid var(--le-accent);
+	border-radius: 62.4375rem;
+	box-shadow: 0 0.125rem 0.625rem color-mix(in srgb, var(--le-text) 12%, transparent);
+	color: var(--le-text);
+	cursor: pointer;
+	display: flex;
+	flex-wrap: wrap;
+	font: inherit;
+	gap: 0.375rem 0.875rem;
+	max-width: 100%;
+	padding: 0.5rem 1.125rem;
+	text-align: left;
+}
+
+/* The score chip's words in the text colour: the secondary grey read 6.4:1 on
+   the chip (WCAG 1.4.6). */
+.le-score-label {
+	color: var(--le-text);
+	font-size: 0.85em;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.le-score-value {
+	color: var(--le-accent);
+	font-size: 1.5em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.le-score-rank {
+	color: var(--le-text);
+	/* A small element: the rank keeps the chip's size. */
+	font-size: inherit;
+}
+
+.le-score-change {
+	align-items: center;
+	border-radius: 62.4375rem;
+	display: inline-flex;
+	font-style: normal;
+	gap: 0.375rem;
+	padding: 0.125rem 0.625rem;
+}
+
+.le-score-change:empty {
+	display: none;
+}
+
+.le-score-better {
+	background: color-mix(in srgb, var(--le-ok) 14%, transparent);
+	color: var(--le-ok);
+}
+
+.le-score-worse {
+	background: color-mix(in srgb, var(--le-danger) 14%, transparent);
+	color: var(--le-danger);
+}
+
+.le-score-same {
+	background: var(--le-surface-2);
+	color: var(--le-sub);
+}
+
+.le-score-mark {
+	font-size: 0.85em;
+	font-weight: inherit;
+}
+
+.le-workspace {
+	align-items: start;
+	display: grid;
+	gap: var(--le-gap);
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.le-board-col,
+.le-inspector-col {
+	display: flex;
+	flex-direction: column;
+	gap: var(--le-gap);
+	min-width: 0;
+}
+
+.le-inspector {
+	background: var(--le-surface-2);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	padding: 0.75rem;
+}
+
+.le-group {
+	border-top: 0.0625rem solid var(--le-border);
+	margin-top: 0.625rem;
+	padding-top: 0.625rem;
+}
+
+.le-group > summary {
+	cursor: pointer;
+	font-weight: 600;
+	padding: 0.125rem 0;
+}
+
+.le-group[open] > summary {
+	margin-bottom: 0.5rem;
+}
+
+/* The host's side panel (the Studio's analysis): hidden while empty. */
+.le-side-slot:empty {
+	display: none;
+}
+
+.le-side-slot {
+	min-width: 0;
+}
+
+/* The slot sizes what it holds: the analysis panel fills it in any column. The
+   workspace prefix outranks the panel's own 420 px cap, which analysis_panel.css
+   declares later with the same specificity. */
+.le-workspace > .le-side-slot > * {
+	flex: none;
+	max-width: none;
+	width: 100%;
+}
+
+/* The inspector stands beside the board where the board keeps all its keys at
+   their 44 px target (57.75rem), and takes what is left; under it elsewhere. */
+@container layout-editor (min-width: 75rem) {
+	.le-workspace {
+		grid-template-columns: minmax(0, 1fr) clamp(16.25rem, 100% - 57.75rem - var(--le-gap), 21.25rem);
+	}
+
+	.le-side-slot {
+		grid-column: 1 / -1;
+	}
+}
+
+@container layout-editor (min-width: 96.25rem) {
+	.le-workspace:has(.le-side-slot:not(:empty)) {
+		--le-beside: calc(100% - 57.75rem - 2 * var(--le-gap));
+		grid-template-columns:
+			minmax(0, 1fr) clamp(16.25rem, var(--le-beside) - 18.75rem, 21.25rem)
+			clamp(18.75rem, var(--le-beside) - 21.25rem, 25rem);
+	}
+
+	.le-side-slot {
+		grid-column: auto;
+	}
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 6/ Board ============== */
+/* =============================== */
+/* =============================== */
+
+.le-board-wrap {
+	min-width: 0;
+}
+
+.le-board-scroll {
+	container-type: inline-size;
+	overflow-x: auto;
+	padding-bottom: 0.375rem;
+}
+
+/* A keyviz board (layout_analysis/board/keyviz_board.js): its keys fill the
+   width available up to the script's max-width, and shrink to a 3.1rem pitch
+   (a cap of 44 px, the target of WCAG 2.5.5) before the board scrolls sideways
+   instead of shrinking further. Each key's state is a class on keyviz's key
+   (editor_page.js board), drawn on its cap. */
+.le-board .keyviz-root {
+	--keyviz-key-min: 3.1rem;
+}
+
+.le-board .le-mapped {
+	--keyviz-key-bg: var(--le-accent-soft);
+}
+
+.le-board .le-platform .keyviz-cap {
+	stroke: var(--le-accent);
+	stroke-dasharray: 4 3;
+}
+
+/* The shortcut view: an overridden key stands out, the others read « = » muted. */
+.le-board .le-overridden {
+	--keyviz-key-bg: var(--le-accent-soft);
+	--keyviz-key-border: var(--le-accent);
+}
+
+.le-board .le-same {
+	--keyviz-text: var(--le-sub);
+}
+
+.le-board .le-pickable .keyviz-button {
+	cursor: crosshair;
+}
+
+/* The key that holds the shown layer: the board's one inverted key. */
+.le-board .le-held {
+	--keyviz-key-bg: var(--le-text);
+	--keyviz-key-border: var(--le-text);
+	--keyviz-key-hover: var(--le-text);
+	--keyviz-key-top: var(--le-text);
+	--keyviz-key-top-border: var(--le-text);
+	--keyviz-text: var(--le-surface);
+}
+
+/* A key the source remaps to another code: a dotted edge. */
+.le-board .le-remapped .keyviz-cap {
+	stroke: var(--le-sub);
+	stroke-dasharray: 2 2;
+	stroke-width: 0.125rem;
+}
+
+.le-board .keyviz-key.le-selected .keyviz-cap {
+	stroke: var(--le-accent);
+	stroke-dasharray: none;
+	stroke-width: 0.1875rem;
+}
+
+.le-act-as {
+	border-bottom: 0.0625rem solid var(--le-border);
+	margin-bottom: 0.5rem;
+	padding-bottom: 0.5rem;
+}
+
+.le-advanced {
+	color: var(--le-sub);
+	font-size: 0.9em;
+	margin: 0.25rem 0;
+}
+
+.le-shortcut-tab {
+	border-style: solid;
+}
+
+.le-shortcut-list li {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	margin-bottom: 0.25rem;
+}
+
+.le-chip.selected {
+	border: 0.125rem solid var(--le-accent);
+}
+
+/* A dead key in the magnifier: its bare accent in the accent colour. */
+.le-magnifier-glyph.key-legend-dead {
+	color: var(--le-accent);
+}
+
+/* The layout as a table, the board's text alternative: it scrolls inside its
+   own focusable box, never the page. */
+.le-board-table {
+	margin-top: 0.5rem;
+}
+
+.le-board-table > summary {
+	cursor: pointer;
+	font-weight: 600;
+	padding: 0.25rem 0;
+}
+
+.le-board-table-wrap {
+	max-height: 60vh;
+	overflow: auto;
+}
+
+.le-board-table table {
+	border-collapse: collapse;
+}
+
+.le-board-table th,
+.le-board-table td {
+	border-bottom: 0.0625rem solid var(--le-border);
+	padding: 0.1875rem 0.5rem;
+	text-align: left;
+	white-space: nowrap;
+}
+
+.le-board-table thead th {
+	background: var(--le-surface);
+	position: sticky;
+	top: 0;
+}
+
+/* « Versions »: the saved versions and a version's differences with the
+   layout, tables that scroll in their own box like the board's table. */
+.le-versions table {
+	border-collapse: collapse;
+}
+
+.le-versions th,
+.le-versions td {
+	border-bottom: 0.0625rem solid var(--le-border);
+	padding: 0.1875rem 0.5rem;
+	text-align: left;
+	vertical-align: middle;
+}
+
+.le-versions thead th {
+	background: var(--le-surface);
+	position: sticky;
+	top: 0;
+}
+
+.le-version-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+}
+
+/* The versions' branch graph: a version sits under the one it came from,
+   indented by its depth with a branch mark (the base says so in words). */
+.le-version-node {
+	padding-inline-start: calc(0.5em + var(--le-version-depth, 0) * 1.25em);
+}
+
+.le-version-shown > th {
+	font-weight: 700;
+}
+
+.le-version-diff {
+	margin-top: 0.75rem;
+}
+
+/* « Help »: prose kept to a readable measure, under 80 characters a line. */
+.le-help p {
+	max-width: 66ch;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 7/ Tools & Panels ===== */
+/* =============================== */
+/* =============================== */
+
+.le-tools {
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	min-width: 0;
+}
+
+/* The tabs wrap onto a second row rather than hide one past the edge. */
+.le-tool-tabs {
+	border-bottom: 0.0625rem solid var(--le-border);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.125rem;
+	padding: 0.375rem 0.375rem 0;
+}
+
+.le-tool-tabs .le-tool-tab {
+	background: transparent;
+	border: 0.0625rem solid transparent;
+	border-bottom: none;
+	border-radius: 0.375rem 0.375rem 0 0;
+	flex: 0 1 auto;
+	/* One line while the row holds it; a name longer than the row wraps
+	   instead of widening the page (WCAG 1.4.10). */
+	max-width: 100%;
+}
+
+.le-tool-tabs .le-tool-tab.active {
+	background: var(--le-bg);
+	border-color: var(--le-border);
+	box-shadow: inset 0 0.125rem 0 var(--le-accent);
+	margin-bottom: -0.0625rem;
+}
+
+.le-tool-panel {
+	padding: 0.875rem 1rem 1rem;
+}
+
+.le-panel {
+	min-width: 0;
+}
+
+.le-subpanels {
+	display: grid;
+	gap: var(--le-gap);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
+}
+
+.le-subpanel,
+.le-add,
+.le-palette {
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	padding: 0.5rem 0.75rem;
+}
+
+.le-subpanel {
+	margin-top: 0.625rem;
+}
+
+.le-palette-grid {
+	display: grid;
+	gap: 0.125rem;
+	grid-template-columns: repeat(auto-fill, minmax(2.125rem, 1fr));
+	list-style: none;
+	margin: 0.375rem 0 0;
+	max-height: 12.5rem;
+	overflow-y: auto;
+	padding: 0;
+}
+
+/* Each character's item is its cell: the button fills it. */
+.le-palette-grid > li {
+	display: grid;
+}
+
+.le-glyph {
+	padding: 0.125rem;
+}
+
+.le-list {
+	padding-left: 1.125rem;
+}
+
+.le-rules td {
+	padding: 0.125rem 0.5rem;
+}
+
+/* A repeat or magic key's fields: 44 px pointer targets (WCAG 2.5.5), each
+   field on its own line with its visible label. */
+.layout-editor .le-context-target {
+	min-height: 2.75rem;
+	min-width: 2.75rem;
+}
+
+.le-context-field {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.le-magic {
+	border-top: 0.0625rem solid var(--le-border);
+	margin-top: 0.5rem;
+	padding-top: 0.5rem;
+}
+
+.le-magic h4 {
+	margin: 0 0 0.375rem;
+}
+
+.le-preview {
+	background: var(--le-surface-2);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	padding: 0.75rem;
+}
+
+/*
+ * « Essayer »: one input bar (maintainer, 2026-11-15). The bar looks like the
+ * site's fields (rounded border, padding, placeholder, accent focus ring) in
+ * the theme's light and dark colours; the transparent field over it takes the
+ * key presses, the result shows inside it, and the clear button sits at its end.
+ */
+.le-try {
+	align-items: flex-start;
+	background: var(--le-surface);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: 62.4375rem;
+	display: flex;
+	gap: 0.5rem;
+	min-height: 2.5rem;
+	padding: 0.5rem 0.5rem 0.5rem 1rem;
+	position: relative;
+	transition:
+		border-color 0.12s,
+		box-shadow 0.12s;
+}
+
+.le-try:focus-within {
+	border-color: var(--le-accent);
+	box-shadow: 0 0 0 0.1875rem var(--le-accent-soft);
+}
+
+.le-try:hover {
+	border-color: var(--le-accent);
+}
+
+/* A result over several lines (Enter) turns the pill into a rounded box. */
+.le-try:has(.le-preview-output:not(:empty)) {
+	border-radius: 1.25rem;
+}
+
+.le-preview-output {
+	flex: 1;
+	line-height: 1.375rem;
+	min-height: 1.375rem;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+/* Out of the flow, so the caret of an empty bar sits at its start, as in a field. */
+.le-preview-output:empty::before {
+	color: var(--le-sub);
+	content: attr(data-placeholder);
+	left: 1rem;
+	overflow: hidden;
+	pointer-events: none;
+	position: absolute;
+	right: 2.5rem;
+	text-overflow: ellipsis;
+	top: 0.5rem;
+	white-space: nowrap;
+}
+
+/* The caret the transparent field cannot show. */
+.le-try:focus-within .le-preview-output::after {
+	animation: le-caret 1s steps(1) infinite;
+	border-left: 0.125rem solid var(--le-accent);
+	content: '';
+	margin-left: 0.0625rem;
+}
+
+@keyframes le-caret {
+	50% {
+		border-color: transparent;
+	}
+}
+
+.layout-editor .le-try-keys {
+	background: transparent;
+	border: 0;
+	caret-color: transparent;
+	color: transparent;
+	cursor: text;
+	height: 100%;
+	inset: 0;
+	min-height: 0;
+	opacity: 0;
+	padding: 0;
+	position: absolute;
+	width: 100%;
+}
+
+.layout-editor .le-try-clear {
+	align-items: center;
+	background: transparent;
+	border: 0;
+	border-radius: 50%;
+	color: var(--le-sub);
+	display: flex;
+	flex: none;
+	font-size: 1.125rem;
+	height: 1.5rem;
+	justify-content: center;
+	line-height: 1;
+	padding: 0;
+	position: relative;
+	width: 1.5rem;
+	z-index: 1;
+}
+
+.layout-editor .le-try-clear:hover:not(:disabled) {
+	background: var(--le-surface-2);
+	color: var(--le-text);
+}
+
+/* Nothing to clear: the button gives its place back to the placeholder. */
+.le-preview-output:empty ~ .le-try-clear {
+	visibility: hidden;
+}
+
+.le-report {
+	border-collapse: collapse;
+	display: block;
+	margin: 0.5rem 0;
+	overflow-x: auto;
+}
+
+.le-report td {
+	border-bottom: 0.0625rem solid var(--le-border);
+	padding: 0.25rem 0.75rem 0.25rem 0;
+	vertical-align: top;
+}
+
+.le-status.native {
+	color: var(--le-ok);
+}
+
+.le-status.unavailable {
+	color: var(--le-sub);
+}
+
+.le-start {
+	background: var(--le-surface-2);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	padding: 0.75rem;
+}
+
+/* Every layout of the library: a search field over a sorted list. */
+.le-start-library {
+	display: grid;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+	max-width: 26.25rem;
+}
+
+.le-start-library h3 {
+	font-size: 1em;
+	margin: 0;
+}
+
+.le-start-library select {
+	background: var(--le-surface);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: 0.375rem;
+	color: inherit;
+	font: inherit;
+	width: 100%;
+}
+
+.le-start-library button {
+	justify-self: start;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 8/ Stickers =========== */
+/* =============================== */
+/* =============================== */
+
+.le-stickers {
+	display: none;
+}
+
+@media print {
+	.layout-editor > :not(.le-stickers) {
+		display: none;
+	}
+
+	.le-stickers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2mm;
+	}
+
+	.le-sticker {
+		border: 0.2mm solid var(--theme-grey-999);
+		break-inside: avoid;
+		display: grid;
+		font-size: 9pt;
+		grid-template-columns: 1fr 1fr;
+		height: var(--le-sticker-size, 14mm);
+		padding: 0.5mm 1mm;
+		width: var(--le-sticker-size, 14mm);
+	}
+
+	/* Shift top left, base bottom left, AltGr levels on the right. */
+	.le-sticker-shift {
+		grid-area: 1 / 1;
+	}
+
+	.le-sticker-base {
+		grid-area: 2 / 1;
+	}
+
+	.le-sticker-shift_altgr {
+		grid-area: 1 / 2;
+	}
+
+	.le-sticker-altgr {
+		grid-area: 2 / 2;
+	}
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 9/ Magnifier ========== */
+/* =============================== */
+/* =============================== */
+
+.le-name-search {
+	border-top: 0.0625rem solid var(--le-border);
+	margin-top: 0.5rem;
+	padding-top: 0.375rem;
+}
+
+.le-magnifier {
+	border: 0.0625rem solid var(--le-border);
+	border-radius: var(--le-radius);
+	padding: 0.5rem 0.75rem;
+}
+
+.le-magnifier-glyph {
+	font-size: 3.5rem;
+	line-height: 1.2;
+	margin: 0;
+	min-height: 4.5rem;
+	overflow-wrap: anywhere;
+	text-align: center;
+}
+
+.le-magnifier-name {
+	font-size: 0.85em;
+}
+
+.le-magnifier-block {
+	color: var(--le-sub);
+	font-size: 0.8em;
+}
+
+.le-copy-buffer {
+	left: -624.9375rem;
+	position: fixed;
+	top: 0;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 10/ Narrow Screens ==== */
+/* =============================== */
+/* =============================== */
+
+@container layout-editor (max-width: 37.5rem) {
+	.le-toolbar {
+		gap: 0.375rem;
+		padding: 0.375rem;
+	}
+
+	.le-toolbar-group button {
+		padding-inline: 0.5rem;
+	}
+
+	.le-doc-state {
+		display: none;
+	}
+
+	/* The name hidden, « Close » still sits at the end. */
+	.le-toolbar-close {
+		margin-inline-start: auto;
+	}
+
+	.le-layerbar {
+		align-items: stretch;
+		flex-direction: column;
+	}
+
+	.le-tool-panel {
+		padding: 0.75rem;
+	}
+}
+
+/* The list of open layouts only carries its meaning: its items and the add
+   button stay one flex row of .le-layout-tab-list. */
+.le-layout-tab-roles {
+	display: contents;
+}
+
+/* « Paste a layout… »: a modal dialog outside the rendered tree (it keeps
+   its text across renders), so it reads the theme's tokens directly. */
+.le-paste-dialog {
+	background: var(--theme-surface);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.75rem;
+	border-top: 0.375rem solid var(--theme-chart-cat-2);
+	box-sizing: border-box;
+	color: var(--theme-text);
+	max-width: min(45rem, calc(100vw - 2rem));
+	padding: 1.25rem 1.5rem;
+	width: 45rem;
+}
+
+.le-paste-dialog::backdrop {
+	background: rgba(var(--scale-shadow-rgb), 0.45);
+}
+
+.le-paste-dialog h2 {
+	font-size: 1.2rem;
+	margin: 0 0 0.5rem;
+}
+
+.le-paste-dialog label {
+	display: block;
+	font-weight: 600;
+	margin: 0.875rem 0 0.375rem;
+}
+
+.le-paste-help {
+	color: var(--theme-sub);
+	margin: 0;
+}
+
+.le-paste-text {
+	background: var(--theme-surface-2);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
+	box-sizing: border-box;
+	color: var(--theme-text);
+	font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+	padding: 0.5rem 0.625rem;
+	resize: vertical;
+	width: 100%;
+}
+
+.le-paste-detected {
+	margin: 0.5rem 0 0;
+	min-height: 1.4em;
+}
+
+.le-paste-detected.ok {
+	color: var(--theme-good-text);
+	font-weight: 600;
+}
+
+.le-paste-detected.none {
+	color: var(--theme-sub);
+}
+
+.le-paste-refusal {
+	background: var(--theme-surface-2);
+	border-left: 0.25rem solid var(--theme-bad-text);
+	border-radius: 0.375rem;
+	color: var(--theme-bad-text);
+	margin: 0.625rem 0 0;
+	padding: 0.5rem 0.75rem;
+}
+
+.le-paste-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
+	justify-content: flex-end;
+	margin: 1rem 0 0;
+}
+
+.le-paste-actions button {
+	border-radius: 0.5rem;
+	min-height: var(--theme-target-min);
+	padding: 0.375rem 0.875rem;
+}
+
+.le-paste-actions .le-primary {
+	background: var(--theme-accent-fill);
+	border: 0.0625rem solid var(--theme-accent-fill);
+	color: var(--theme-white);
+}
+
+.le-paste-actions .le-primary:disabled {
+	opacity: 0.55;
+}
+
+/* Files dragged over the editor: the whole editor is the drop target, and
+   says what a drop does. */
+.layout-editor.le-drop-active {
+	outline: 0.1875rem dashed var(--le-accent);
+	outline-offset: -0.1875rem;
+	position: relative;
+}
+
+.layout-editor.le-drop-active::after {
+	background: var(--le-surface);
+	border: 0.125rem solid var(--le-accent);
+	border-radius: 0.625rem;
+	box-shadow: 0 0.375rem 1.5rem rgba(var(--scale-shadow-rgb), 0.18);
+	content: attr(data-drop-hint);
+	font-weight: 600;
+	left: 50%;
+	padding: 0.75rem 1.125rem;
+	pointer-events: none;
+	position: fixed;
+	top: 40%;
+	transform: translateX(-50%);
+	z-index: 10;
+}

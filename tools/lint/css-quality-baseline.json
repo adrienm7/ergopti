@@ -11,52 +11,52 @@
 		"unlayered": 992
 	},
 	"files": {
-		"apps/ergoptia/_shared/ui/action_picker/style.css": {
+		"apps/ergoptia/src/_shared/ui/action_picker/style.css": {
 			"specificity": 3
 		},
-		"apps/ergoptia/_shared/ui/changelog/style.css": {
+		"apps/ergoptia/src/_shared/ui/changelog/style.css": {
 			"specificity": 2
 		},
-		"apps/ergoptia/_shared/ui/download_window/style.css": {
+		"apps/ergoptia/src/_shared/ui/download_window/style.css": {
 			"important": 1
 		},
-		"apps/ergoptia/_shared/ui/healthcheck/style.css": {
+		"apps/ergoptia/src/_shared/ui/healthcheck/style.css": {
 			"specificity": 2
 		},
-		"apps/ergoptia/_shared/ui/hotstring_editor/style.css": {
+		"apps/ergoptia/src/_shared/ui/hotstring_editor/style.css": {
 			"colour": 14,
 			"id_selector": 22,
 			"important": 2,
 			"specificity": 7
 		},
-		"apps/ergoptia/_shared/ui/hotstrings_config_window/style.css": {
+		"apps/ergoptia/src/_shared/ui/hotstrings_config_window/style.css": {
 			"important": 1,
 			"specificity": 2
 		},
-		"apps/ergoptia/_shared/ui/metrics_apps/style.css": {
+		"apps/ergoptia/src/_shared/ui/metrics_apps/style.css": {
 			"important": 2,
 			"specificity": 3
 		},
-		"apps/ergoptia/_shared/ui/metrics_typing/style.css": {
+		"apps/ergoptia/src/_shared/ui/metrics_typing/style.css": {
 			"important": 21,
 			"specificity": 37
 		},
-		"apps/ergoptia/_shared/ui/model_browser/style.css": {
+		"apps/ergoptia/src/_shared/ui/model_browser/style.css": {
 			"important": 1,
 			"specificity": 28
 		},
-		"apps/ergoptia/_shared/ui/onboarding/style.css": {
+		"apps/ergoptia/src/_shared/ui/onboarding/style.css": {
 			"specificity": 4
 		},
-		"apps/ergoptia/_shared/ui/theme.css": {
+		"apps/ergoptia/src/_shared/ui/theme.css": {
 			"colour": 94,
 			"important": 20,
 			"specificity": 4
 		},
-		"apps/ergoptia/_shared/ui/update_check/style.css": {
+		"apps/ergoptia/src/_shared/ui/update_check/style.css": {
 			"important": 1
 		},
-		"apps/ergoptia/_shared/ui/user_workflows/style.css": {
+		"apps/ergoptia/src/_shared/ui/user_workflows/style.css": {
 			"specificity": 1
 		},
 		"apps/ergotype/src/web/style.css": {

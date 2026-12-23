@@ -147,7 +147,7 @@ for (const file of fs.readdirSync(localesDir).filter((name) => name.endsWith('.j
 const lua = fs.readFileSync(shared('menu/engine/renderer.lua'), 'utf8');
 assert.match(lua, /apply_category_off\(finished, roles, off_reason_key\)/);
 assert.match(lua, /item\.independent_of_category == true then return "live"/);
-const windows = 'apps/ergoptia/windows/';
+const windows = 'apps/ergoptia/src/windows/';
 const ahk = fs.readFileSync(path.join(ROOT, windows, 'menu/engine/manifest_menu.ahk'), 'utf8');
 assert.match(ahk, /_MR_ApplyCategoryOff\(Result, OffRule\)/);
 assert.match(ahk, /_MR_Get\(Item, "independent_of_category", false\)/);

@@ -43,7 +43,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const DRIVERS = ['macos', 'linux'];
 
 // Modules the host supplies at runtime, which therefore have no file in the

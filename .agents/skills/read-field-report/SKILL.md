@@ -11,11 +11,11 @@ driver's field run, gathers the logs and pushes one report. The report
 decides the open « To confirm » lines of `TODO-tests-<os>.md`, each tagged
 `<!-- field-point: <id> -->`.
 
-| OS      | Collector                                                         | Coverage map                                                      |
-| ------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Windows | `tools/dev/collect-windows-field-report.ps1`                      | `apps/ergoptia/windows/diagnostics/data/field_todo_coverage.json` |
-| macOS   | `bash tools/dev/collect-macos-field-report.sh --installed --push` | `apps/ergoptia/macos/diagnostics/data/field_todo_coverage.json`   |
-| Linux   | `tools/dev/collect-linux-field-report.sh`                         | `apps/ergoptia/linux/diagnostics/data/field_todo_coverage.json`   |
+| OS      | Collector                                                         | Coverage map                                                          |
+| ------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Windows | `tools/dev/collect-windows-field-report.ps1`                      | `apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json` |
+| macOS   | `bash tools/dev/collect-macos-field-report.sh --installed --push` | `apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json`   |
+| Linux   | `tools/dev/collect-linux-field-report.sh`                         | `apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json`   |
 
 Per-OS detail: `docs/tooling/windows-field-report-coverage.md`,
 `docs/tooling/macos-field-report-coverage.md` (with the verdict legend) and

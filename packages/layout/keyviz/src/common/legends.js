@@ -38,6 +38,7 @@ export const LEGENDS = Object.freeze({
 	enter: Object.freeze({ symbol: '\u21A9\uFE0E', name: 'Enter' }),
 	backspace: Object.freeze({ symbol: '⌫', name: 'Backspace' }),
 	delete: Object.freeze({ symbol: '⌦', name: 'Delete' }),
+	print_screen: Object.freeze({ symbol: 'PrtSc', name: 'Print Screen' }),
 	insert: Object.freeze({ symbol: 'Ins', name: 'Insert' }),
 	home: Object.freeze({ symbol: '⇱', name: 'Home' }),
 	end: Object.freeze({ symbol: '⇲', name: 'End' }),
@@ -61,7 +62,14 @@ export const LEGENDS = Object.freeze({
 	non_convert: Object.freeze({ symbol: '無変換', name: 'Non-convert' }),
 	kana: Object.freeze({ symbol: 'かな', name: 'Kana' }),
 	hankaku: Object.freeze({ symbol: '半/全', name: 'Hankaku/Zenkaku' }),
-	eisu: Object.freeze({ symbol: '英数', name: 'Eisu' })
+	eisu: Object.freeze({ symbol: '英数', name: 'Eisu' }),
+	touch_id: Object.freeze({ symbol: '◎', name: 'Touch ID' }),
+	...Object.fromEntries(
+		Array.from({ length: 12 }, (_, index) => `F${index + 1}`).map((key) => [
+			key.toLowerCase(),
+			Object.freeze({ symbol: key, name: key })
+		])
+	)
 });
 
 /** Every legend id. */
@@ -101,4 +109,27 @@ export function legend(id, names = {}, look = LOOKS[0]) {
 		symbol: checkLook(look) === 'classic' && classic !== undefined ? classic : symbol,
 		name: names[id] ?? name
 	};
+}
+
+/**
+ * A functional legend's symbol and name; a list of ids is a chord, its symbols
+ * and names one after another, which stands for no single modifier.
+ * @param {string|string[]} id - A LEGENDS id, or the ids of a chord.
+ * @param {{legends: Object<string,string>}} labels - The caller's words.
+ * @param {string} look - One of LOOKS.
+ * @returns {{text: string, name: string, legend: string|null}} What a key shows and says.
+ * @throws {Error} On an unknown id or look, or an empty chord.
+ */
+export function legendEntry(id, labels, look) {
+	if (Array.isArray(id)) {
+		if (id.length === 0) throw new Error('keyviz: a chord names at least one legend');
+		const parts = id.map((part) => legend(part, labels.legends, look));
+		return {
+			text: parts.map((part) => part.symbol).join(' '),
+			name: parts.map((part) => part.name).join(' + '),
+			legend: null
+		};
+	}
+	const { symbol, name } = legend(id, labels.legends, look);
+	return { text: symbol, name, legend: id };
 }

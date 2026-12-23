@@ -7,15 +7,15 @@
 // for the enum and numeric features a `choice` row projects its values from.
 //
 // Input:
-//   apps/ergoptia/_shared/menu/data/menu.toml  ([menu.*] tables)
-//   apps/ergoptia/_shared/settings/data/features/manifest.toml  (choice features)
+//   apps/ergoptia/src/_shared/menu/data/menu.toml  ([menu.*] tables)
+//   apps/ergoptia/src/_shared/settings/data/features/manifest.toml  (choice features)
 //   {updater}/data/channels.json  (registry choices)
 //   {lab.ui}/update_channels.js  (canonical channel validator)
 //   {updater}/data/defaults.json  (cadence registry)
 //   {updater}/data/schedule.js  (canonical timing validator)
 //
 // Output:
-//   apps/ergoptia/_shared/menu/data/menu_manifest.json
+//   apps/ergoptia/src/_shared/menu/data/menu_manifest.json
 //
 // Both drivers read the generated JSON at runtime unchanged. The emitted data
 // is a verbatim projection of the [menu.*] tables (only the leading _comment

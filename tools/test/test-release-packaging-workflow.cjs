@@ -2739,7 +2739,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 				'Contents',
 				'Resources',
 				// The static root holds the app folder, as in the repository.
-				path.posix.dirname(repoPaths.rel('ergoptia')),
+				path.posix.dirname(repoPaths.rel('ergoptia', 'src')),
 				...entry.target.split('/')
 			);
 			fs.mkdirSync(path.dirname(output), { recursive: true });

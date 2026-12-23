@@ -37,7 +37,7 @@ const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const RESOLVER = 'apps/ergoptia/windows/menu/engine/manifest_descriptions.ahk';
+const RESOLVER = 'apps/ergoptia/src/windows/menu/engine/manifest_descriptions.ahk';
 const EN_LOCALE = repoPaths.rel('i18n', 'data/locales/en.json');
 
 // A sample of dynamic-hotstring sections + their folded locale keys. These are

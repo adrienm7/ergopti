@@ -2,7 +2,7 @@
 
 # @ergopti/layouts
 
-## Unreleased
+## 0.1.0
 
-- Created from the layout registry, the layout sources and the KLA exports the
-  site serves.
+- First version: the layout emulation, the catalogue and the layout files of
+  Ergopti, bépo and Ergo-L, with type declarations.

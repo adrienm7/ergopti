@@ -45,6 +45,16 @@ export interface EditorLabels {
 	errorLine: string;
 }
 
+/** The props of HotstringEditor.svelte. */
+export interface HotstringEditorProps {
+	/** The edited list; bindable. */
+	hotstrings?: Hotstring[];
+	/** The page's texts; the missing ones stay English (DEFAULT_LABELS). */
+	labels?: Partial<EditorLabels>;
+	/** Called with the new list after each change. */
+	onchange?: (list: Hotstring[]) => void;
+}
+
 /** English defaults. `errorLine` takes `{line}` and `{message}`. */
 export const DEFAULT_LABELS: EditorLabels = {
 	title: 'Hotstrings',

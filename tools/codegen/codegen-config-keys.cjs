@@ -48,13 +48,13 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const SCHEMA = 'apps/ergoptia/_shared/settings/data/config_schema/config.schema.json';
-const MENU_MANIFEST = 'apps/ergoptia/_shared/menu/data/menu_manifest.json';
-const EXTRAS = 'apps/ergoptia/_shared/settings/data/config_schema/config_key_extras.json';
-const LUA_OUTPUT = 'apps/ergoptia/_shared/settings/engine/keys.lua';
+const SCHEMA = 'apps/ergoptia/src/_shared/settings/data/config_schema/config.schema.json';
+const MENU_MANIFEST = 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json';
+const EXTRAS = 'apps/ergoptia/src/_shared/settings/data/config_schema/config_key_extras.json';
+const LUA_OUTPUT = 'apps/ergoptia/src/_shared/settings/engine/keys.lua';
 const JS_OUTPUT = repoPaths.rel('lab.ui', '_generated/config_keys.js');
 const CJS_OUTPUT = 'tools/lib/_generated/config_keys.cjs';
-const AHK_OUTPUT = 'apps/ergoptia/windows/_generated/config_keys.ahk';
+const AHK_OUTPUT = 'apps/ergoptia/src/windows/_generated/config_keys.ahk';
 
 // The menu row types a dispatcher routes by id. Groups, labels, separators and
 // provider lists carry ids too, but nothing dispatches on them.

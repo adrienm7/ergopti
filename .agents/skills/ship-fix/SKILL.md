@@ -68,11 +68,11 @@ encoding the root cause.
 
 Put it in the suite covering the affected layer:
 
-| Layer               | Location                                                              |
-| ------------------- | --------------------------------------------------------------------- |
-| Windows AHK driver  | `apps/ergoptia/windows/tests/` (`unit/`, `meta/`, `startup/`, `e2e/`) |
-| macOS Hammerspoon   | `apps/ergoptia/macos/tests/`                                          |
-| Cross-platform / JS | `tools/test/`                                                         |
+| Layer               | Location                                                                  |
+| ------------------- | ------------------------------------------------------------------------- |
+| Windows AHK driver  | `apps/ergoptia/src/windows/tests/` (`unit/`, `meta/`, `startup/`, `e2e/`) |
+| macOS Hammerspoon   | `apps/ergoptia/src/macos/tests/`                                          |
+| Cross-platform / JS | `tools/test/`                                                             |
 
 **Encode the root cause, and exploit the harness so a regression actually
 fails.** Canonical example: the `DYN_HOTSTRINGS_DEFAULT_DELAY` startup crash came

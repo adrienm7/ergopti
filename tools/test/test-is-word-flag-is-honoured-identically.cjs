@@ -59,6 +59,7 @@ const HOTSTRINGS_DIR = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'_shared',
 	'hotstrings',
 	'data',

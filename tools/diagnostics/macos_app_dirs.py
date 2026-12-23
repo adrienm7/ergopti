@@ -14,7 +14,8 @@ from pathlib import Path
 import tomllib
 
 APP_DIRS = (
-    Path(__file__).resolve().parents[2] / "apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml"
+    Path(__file__).resolve().parents[2]
+    / "apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml"
 )
 
 with APP_DIRS.open("rb") as _handle:

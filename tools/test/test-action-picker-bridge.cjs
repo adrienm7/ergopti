@@ -38,15 +38,15 @@ const FRONT = repoPaths.rel('lab.ui', 'action_picker');
 const SCRIPT = `${FRONT}/script.js`;
 const INDEX = `${FRONT}/index.html`;
 const HOST_BRIDGE = repoPaths.rel('lab.ui', 'host_bridge.js');
-const WIN_HOST = 'apps/ergoptia/windows/shortcuts/ui/action_picker_webview.ahk';
-const WIN_NATIVE = 'apps/ergoptia/windows/shortcuts/ui/action_picker/init.ahk';
-const MAC_HOST = 'apps/ergoptia/macos/shortcuts/ui/action_picker/init.lua';
-const MAC_MENU = 'apps/ergoptia/macos/gestures/ui/menu/gestures.lua';
-const MAC_UTILS = 'apps/ergoptia/macos/shortcuts/ui/menu/utils.lua';
-const LINUX_HOST = 'apps/ergoptia/linux/shortcuts/ui/action_picker/bridge.lua';
-const LINUX_ACTIONS = 'apps/ergoptia/linux/gestures/engine/manager.lua';
+const WIN_HOST = 'apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk';
+const WIN_NATIVE = 'apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk';
+const MAC_HOST = 'apps/ergoptia/src/macos/shortcuts/ui/action_picker/init.lua';
+const MAC_MENU = 'apps/ergoptia/src/macos/gestures/ui/menu/gestures.lua';
+const MAC_UTILS = 'apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua';
+const LINUX_HOST = 'apps/ergoptia/src/linux/shortcuts/ui/action_picker/bridge.lua';
+const LINUX_ACTIONS = 'apps/ergoptia/src/linux/gestures/engine/manager.lua';
 const EN_LOCALE = repoPaths.rel('i18n', 'data/locales/en.json');
-const PROVIDER_PICKER = 'apps/ergoptia/_shared/apps/engine/program_provider_picker.lua';
+const PROVIDER_PICKER = 'apps/ergoptia/src/_shared/apps/engine/program_provider_picker.lua';
 
 let total_pass = 0;
 let total_fail = 0;
@@ -274,7 +274,7 @@ check(
 );
 
 // 4d. Catalogue is now multi-level (at least one "##" sub-header in sg_order).
-const catalogue = read('apps/ergoptia/_shared/shortcuts/data/actions/actions.toml');
+const catalogue = read('apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml');
 check(
 	'actions.toml sg_order has h1 group parents (grp_*) + h2 sub-headers (##)',
 	/"#grp_/.test(catalogue) && /"##/.test(catalogue)

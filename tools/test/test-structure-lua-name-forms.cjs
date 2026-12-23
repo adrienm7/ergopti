@@ -29,7 +29,7 @@ const assert = require('node:assert/strict');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 
-const FILE = 'apps/ergoptia/linux/tests/unit/test_probe.lua';
+const FILE = 'apps/ergoptia/src/linux/tests/unit/test_probe.lua';
 const MAP = new Map([
 	['_shared/lua/test/assertions.lua', '_shared/tests/lua/assertions.lua'],
 	['_shared/lua/test/runner_home.lua', '_shared/tests/lua/core/runner_home.lua'],
@@ -377,7 +377,7 @@ function run() {
 	// only when the file also requires it, in the plain or the regex-escaped
 	// spelling; a name the file never requires stays.
 	{
-		const sh = 'apps/ergoptia/linux/tests/hardware/stub_probe.sh';
+		const sh = 'apps/ergoptia/src/linux/tests/hardware/stub_probe.sh';
 		const ctx = Plan.referenceContext(MAP);
 		const quoted = (spelled) =>
 			`case "$*" in *"\\'keymap.terminators\\'"*) ;; esac\nnode -e "/require\\(['${spelled}']/"\n`;

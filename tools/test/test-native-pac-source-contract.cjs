@@ -14,6 +14,7 @@ const sourceDirectory = path.join(
 	root,
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'launcher',
 	'Sources',
@@ -26,6 +27,7 @@ const tests = fs.readFileSync(
 		root,
 		'apps',
 		'ergoptia',
+		'src',
 		'macos',
 		'launcher',
 		'Tests',
@@ -222,7 +224,7 @@ import ast
 from pathlib import Path
 import sys
 
-support = Path(sys.argv[1]) / "apps/ergoptia/macos/tests/support/core"
+support = Path(sys.argv[1]) / "apps/ergoptia/src/macos/tests/support/core"
 builder = ast.parse((support / "native_http_fixture_builder.py").read_bytes())
 caller = ast.parse((support / "native_http_wire_client_receiving.py").read_bytes())
 
@@ -243,7 +245,7 @@ def assignment(nodes, target):
                   and [expression(t) for t in n.targets] == [target])
 
 mac = assignment(builder.body, "MAC")
-assert ast.literal_eval(mac.value) == "apps/ergoptia/macos/"
+assert ast.literal_eval(mac.value) == "apps/ergoptia/src/macos/"
 swift_inputs = assignment(builder.body, "SWIFT_INPUTS").value
 assert isinstance(swift_inputs, ast.BinOp) and isinstance(swift_inputs.op, ast.Add)
 assert isinstance(swift_inputs.left, ast.Call) and expression(swift_inputs.left.func) == "tuple"
@@ -336,7 +338,7 @@ print("PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS")
 	assert.match(model, /\("ManagedPACSource\.swift", pac_source\)/);
 	assert.match(
 		model,
-		/"apps\/ergoptia\/macos\/launcher\/Sources\/ErgoptiPlus\/ManagedPACSource\.swift",\s+pac_source,/
+		/"apps\/ergoptia\/src\/macos\/launcher\/Sources\/ErgoptiPlus\/ManagedPACSource\.swift",\s+pac_source,/
 	);
 	assert.match(model, /"swiftc",[\s\S]*?str\(pac_source\),/);
 });
@@ -357,8 +359,11 @@ for data in [previous,current]:
  for url,environment,expected in vectors:assert policy.route(url,environment)==expected
 print('LINUX_POLICY original=3 extended=3 unchanged=true')
 `,
-			path.join(root, 'apps/ergoptia/_shared/core/network/data/proxy_policy.json'),
-			path.join(root, 'apps/ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py')
+			path.join(root, 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json'),
+			path.join(
+				root,
+				'apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py'
+			)
 		],
 		{ encoding: 'utf8', timeout: 10000 }
 	);
@@ -502,7 +507,7 @@ for (const [swift, capture] of [
 	);
 
 const windowsSourceFixture = fs.readFileSync(
-	path.join(root, 'apps/ergoptia/windows/tests/fixtures/pac_source_contract.ps1'),
+	path.join(root, 'apps/ergoptia/src/windows/tests/fixtures/pac_source_contract.ps1'),
 	'utf8'
 );
 /** Mask PowerShell comments and string data while preserving source offsets. */
@@ -757,6 +762,7 @@ check('the launcher Info.plist lets URLSession fetch an http PAC', () => {
 				root,
 				'apps',
 				'ergoptia',
+				'src',
 				'_shared',
 				'core',
 				'network',

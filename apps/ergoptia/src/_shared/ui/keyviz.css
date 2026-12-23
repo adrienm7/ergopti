@@ -1,0 +1,815 @@
+/* packages/layout/keyviz/src/web/keyviz.css */
+
+/*
+ * The keyboard's look: colours are custom properties, light by default, dark
+ * under prefers-color-scheme or [data-theme='dark'] on the root or an
+ * ancestor. The board is a panel of its own; each key is a cap with a rim, a
+ * top surface and a shadow, its edge at 3:1 or more against the board (WCAG
+ * 1.4.11). Every text colour reads at 7:1 or more on its key (WCAG AAA), and
+ * a key is at least 44 CSS pixels wide: a narrow screen scrolls the board.
+ * Legend sizes come from the renderer's type scale, never from here.
+ */
+
+/*
+ * Each colour is written once, its light value then its dark one, and two
+ * switches pick the side: a switch set to `initial` hands its var() to the
+ * fallback, an empty one makes it vanish. This works in every engine the app
+ * supports, where light-dark() does not.
+ */
+.keyviz-root {
+	--keyviz-font:
+		system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+	--keyviz-light: initial;
+	--keyviz-dark: ;
+	--keyviz-board-bg: var(--keyviz-light, #e4e8ee) var(--keyviz-dark, #0c1018);
+	--keyviz-board-border: var(--keyviz-light, #b9c0cc) var(--keyviz-dark, #2f3746);
+	--keyviz-key-bg: var(--keyviz-light, #ffffff) var(--keyviz-dark, #232a37);
+	--keyviz-key-border: var(--keyviz-light, #687284) var(--keyviz-dark, #6a7488);
+	--keyviz-key-top: var(--keyviz-light, rgba(255, 255, 255, 0.55))
+		var(--keyviz-dark, rgba(255, 255, 255, 0.045));
+	--keyviz-key-top-border: var(--keyviz-light, rgba(20, 24, 33, 0.07))
+		var(--keyviz-dark, rgba(255, 255, 255, 0.06));
+	--keyviz-key-hover: var(--keyviz-light, rgba(255, 255, 255, 0.85))
+		var(--keyviz-dark, rgba(255, 255, 255, 0.1));
+	--keyviz-shadow: var(--keyviz-light, rgba(20, 24, 33, 0.3))
+		var(--keyviz-dark, rgba(0, 0, 0, 0.65));
+	--keyviz-text: var(--keyviz-light, #111111) var(--keyviz-dark, #f4f4f6);
+	--keyviz-text-secondary: var(--keyviz-light, #2b2b2b) var(--keyviz-dark, #dedee4);
+	--keyviz-text-option: var(--keyviz-light, #0a4677) var(--keyviz-dark, #a9d4ff);
+	--keyviz-dead: var(--keyviz-light, #7a0019) var(--keyviz-dark, #ffb3c0);
+	--keyviz-dead-bg: var(--keyviz-light, #fff0f3) var(--keyviz-dark, #3a1720);
+	--keyviz-active-bg: var(--keyviz-light, #ffe28a) var(--keyviz-dark, #5a4500);
+	--keyviz-active-border: var(--keyviz-light, #6b5200) var(--keyviz-dark, #ffe28a);
+	--keyviz-function-bg: var(--keyviz-light, #e9ecf1) var(--keyviz-dark, #1a202b);
+	--keyviz-overlay: var(--keyviz-light, #00405e) var(--keyviz-dark, #9fe3ff);
+	--keyviz-focus: var(--keyviz-light, #000000) var(--keyviz-dark, #ffffff);
+	--keyviz-focus-halo: var(--keyviz-light, #ffffff) var(--keyviz-dark, #000000);
+	--keyviz-badge-bg: var(--keyviz-light, #0a4677) var(--keyviz-dark, #a9d4ff);
+	--keyviz-badge-text: var(--keyviz-light, #ffffff) var(--keyviz-dark, #000000);
+	--keyviz-panel-bg: var(--keyviz-light, #ffffff) var(--keyviz-dark, #161b25);
+	--keyviz-panel-border: var(--keyviz-light, #687284) var(--keyviz-dark, #8a93a6);
+	--keyviz-finger-pinky: var(--keyviz-light, #ffe3ec) var(--keyviz-dark, #6d102f);
+	--keyviz-finger-ring: var(--keyviz-light, #fff1d6) var(--keyviz-dark, #4b3206);
+	--keyviz-finger-middle: var(--keyviz-light, #e4f6df) var(--keyviz-dark, #104014);
+	--keyviz-finger-index: var(--keyviz-light, #e0efff) var(--keyviz-dark, #0f3766);
+	--keyviz-finger-thumb: var(--keyviz-light, #efe6ff) var(--keyviz-dark, #491f7a);
+	--keyviz-key-min: 46px;
+	color: var(--keyviz-text);
+	font-family: var(--keyviz-font);
+	position: relative;
+}
+
+@media (prefers-color-scheme: dark) {
+	.keyviz-root:not([data-theme='light']) {
+		--keyviz-light: ;
+		--keyviz-dark: initial;
+	}
+}
+
+[data-theme='dark'] .keyviz-root,
+.keyviz-root[data-theme='dark'] {
+	--keyviz-light: ;
+	--keyviz-dark: initial;
+}
+
+[data-theme='light'] .keyviz-root,
+.keyviz-root[data-theme='light'] {
+	--keyviz-light: initial;
+	--keyviz-dark: ;
+}
+
+/* ======= The board ======= */
+
+.keyviz-board {
+	background: var(--keyviz-board-bg);
+	border: 1px solid var(--keyviz-board-border);
+	border-radius: 14px;
+	overflow-x: auto;
+	padding: 8px;
+}
+
+.keyviz {
+	display: block;
+	font-family: var(--keyviz-font);
+	height: auto;
+	margin: 0 auto;
+	max-width: 100%;
+	min-width: calc(var(--keyviz-units) * var(--keyviz-key-min));
+	width: 100%;
+}
+
+.keyviz-cap {
+	fill: var(--keyviz-key-bg);
+	stroke: var(--keyviz-key-border);
+	stroke-width: 1px;
+}
+
+.keyviz-shadow {
+	fill: var(--keyviz-shadow);
+	stroke: none;
+}
+
+.keyviz-top {
+	fill: var(--keyviz-key-top);
+	pointer-events: none;
+	stroke: var(--keyviz-key-top-border);
+	stroke-width: 1px;
+}
+
+.keyviz-key:hover .keyviz-top,
+.keyviz-magnified .keyviz-top {
+	fill: var(--keyviz-key-hover);
+}
+
+.keyviz-root .keyviz-dead .keyviz-cap {
+	fill: var(--keyviz-dead-bg);
+}
+
+[data-colors='fingers'] .keyviz-finger-pinky .keyviz-cap {
+	fill: var(--keyviz-finger-pinky);
+}
+[data-colors='fingers'] .keyviz-finger-ring .keyviz-cap {
+	fill: var(--keyviz-finger-ring);
+}
+[data-colors='fingers'] .keyviz-finger-middle .keyviz-cap {
+	fill: var(--keyviz-finger-middle);
+}
+[data-colors='fingers'] .keyviz-finger-index .keyviz-cap {
+	fill: var(--keyviz-finger-index);
+}
+[data-colors='fingers'] .keyviz-finger-thumb .keyviz-cap {
+	fill: var(--keyviz-finger-thumb);
+}
+
+.keyviz-key {
+	cursor: default;
+	outline: none;
+}
+
+.keyviz-dead,
+.keyviz-modifier {
+	cursor: pointer;
+}
+
+/* A dead output hatches the part of the key its legend sits on. */
+.keyviz-dead-hatch {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--keyviz-dead-hatch, var(--keyviz-dead));
+	stroke-linecap: square;
+	/* Stronger, the dark theme's light lines would bring its light type under 7:1. */
+	stroke-opacity: var(--keyviz-light, 0.15) var(--keyviz-dark, 0.1);
+}
+
+.keyviz-root .keyviz-pressed .keyviz-cap,
+.keyviz-root .keyviz-dead [aria-pressed='true'] .keyviz-cap {
+	fill: var(--keyviz-active-bg);
+	stroke: var(--keyviz-active-border);
+	stroke-width: 2px;
+}
+
+/* A page's badge in a key's corner (keys[id].badge): white on a dark blue,
+   or black on a light blue in the dark theme, both at 7:1. */
+.keyviz-badge {
+	pointer-events: none;
+}
+
+.keyviz-badge circle {
+	fill: var(--keyviz-badge-bg);
+	stroke: var(--keyviz-badge-text);
+	stroke-width: 1px;
+}
+
+.keyviz-badge text {
+	fill: var(--keyviz-badge-text);
+	font-family: var(--keyviz-font);
+	font-weight: 700;
+}
+
+/* Keys a page lets the reader drag onto another (onMove). */
+.keyviz-root[data-movable='true'] .keyviz-key {
+	cursor: grab;
+	touch-action: none;
+}
+
+.keyviz-root.keyviz-dragging .keyviz-key {
+	cursor: grabbing;
+}
+
+.keyviz-drag-source {
+	opacity: 0.6;
+}
+
+.keyviz-root .keyviz-drop-target .keyviz-cap {
+	stroke: var(--keyviz-focus);
+	stroke-dasharray: 6 3;
+	stroke-width: 3px;
+}
+
+.keyviz-button {
+	outline: none;
+}
+
+.keyviz-button:focus-visible .keyviz-cap {
+	filter: drop-shadow(0 0 2px var(--keyviz-focus-halo));
+	paint-order: stroke;
+	stroke: var(--keyviz-focus);
+	stroke-width: 4px;
+}
+
+/* A key that types nothing: an outline, no surface, no shadow. */
+.keyviz-root .keyviz-blank .keyviz-cap,
+.keyviz-swatch.keyviz-blank .keyviz-cap {
+	fill: transparent;
+	stroke-dasharray: 4 3;
+}
+
+.keyviz-blank .keyviz-shadow,
+.keyviz-blank .keyviz-top {
+	display: none;
+}
+
+.keyviz-dimmed .keyviz-legends {
+	opacity: 0.55;
+}
+
+/* ======= Legends ======= */
+
+.keyviz-legend {
+	fill: var(--keyviz-text);
+	font-family: var(--keyviz-font);
+	font-weight: 500;
+	pointer-events: none;
+	user-select: none;
+}
+
+.keyviz-slot-shift,
+.keyviz-slot-shift_option {
+	fill: var(--keyviz-text-secondary);
+}
+
+.keyviz-slot-option,
+.keyviz-slot-shift_option {
+	fill: var(--keyviz-text-option);
+}
+
+.keyviz-kind-dead {
+	fill: var(--keyviz-dead);
+	font-weight: 700;
+}
+
+.keyviz-kind-overlay {
+	fill: var(--keyviz-overlay);
+}
+
+.keyviz-kind-function,
+.keyviz-kind-caption,
+.keyviz-kind-action {
+	fill: var(--keyviz-text);
+	font-weight: 600;
+}
+
+.keyviz-action-corner {
+	font-weight: 500;
+}
+
+.keyviz-mark {
+	fill-opacity: 0.75;
+	font-size: 0.7em;
+}
+
+/* ======= Toolbar, dead-key caption, magnifier ======= */
+
+.keyviz-toolbar {
+	align-items: end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	margin-block-end: 10px;
+}
+
+.keyviz-toolbar[hidden],
+.keyviz-dead-panel[hidden],
+.keyviz-magnifier[hidden] {
+	display: none;
+}
+
+.keyviz-export-svg {
+	margin-inline-start: auto;
+}
+
+.keyviz-control {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.keyviz-control label {
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.keyviz-root select,
+.keyviz-root button {
+	background: var(--keyviz-panel-bg);
+	border: 1px solid var(--keyviz-panel-border);
+	border-radius: 8px;
+	color: var(--keyviz-text);
+	cursor: pointer;
+	font: inherit;
+	min-block-size: 44px;
+	min-inline-size: 44px;
+	padding: 6px 12px;
+}
+
+.keyviz-root select:focus-visible,
+.keyviz-root button:focus-visible {
+	outline: 3px solid var(--keyviz-focus);
+	outline-offset: 2px;
+}
+
+.keyviz-dead-panel {
+	align-items: center;
+	background: var(--keyviz-panel-bg);
+	border: 1px solid var(--keyviz-dead);
+	border-inline-start: 6px solid var(--keyviz-dead);
+	border-radius: 10px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	justify-content: space-between;
+	margin-block-start: 10px;
+	padding: 6px 6px 6px 14px;
+}
+
+.keyviz-dead-panel p {
+	margin: 0;
+}
+
+.keyviz-magnifier {
+	background: var(--keyviz-panel-bg);
+	border: 1px solid var(--keyviz-panel-border);
+	border-radius: 14px;
+	box-shadow: 0 10px 30px var(--keyviz-shadow);
+	max-inline-size: min(22rem, 100%);
+	padding: 10px;
+	position: absolute;
+	z-index: 10;
+}
+
+.keyviz-mag-cap {
+	background: var(--keyviz-key-bg);
+	border: 1px solid var(--keyviz-key-border);
+	border-radius: 10px;
+	display: grid;
+	gap: 6px;
+	padding: 8px;
+}
+
+.keyviz-mag-grid {
+	grid-template-areas:
+		'top-left top-right'
+		'bottom-left bottom-right';
+	grid-template-columns: 1fr 1fr;
+}
+
+.keyviz-mag-cell {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-inline-size: 7rem;
+}
+
+.keyviz-mag-top-left {
+	grid-area: top-left;
+}
+.keyviz-mag-top-right {
+	grid-area: top-right;
+}
+.keyviz-mag-bottom-left {
+	grid-area: bottom-left;
+}
+.keyviz-mag-bottom-right {
+	grid-area: bottom-right;
+}
+.keyviz-mag-span-left {
+	grid-column: 1;
+	grid-row: 1 / span 2;
+}
+.keyviz-mag-span-right {
+	grid-column: 2;
+	grid-row: 1 / span 2;
+}
+.keyviz-mag-wide {
+	grid-column: 1 / -1;
+}
+
+.keyviz-mag-char {
+	font-size: 2rem;
+	font-weight: 500;
+	line-height: 1.1;
+}
+
+.keyviz-mag-cell.keyviz-kind-dead .keyviz-mag-char {
+	color: var(--keyviz-dead);
+	font-weight: 700;
+}
+
+.keyviz-mag-layer {
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.keyviz-mag-name {
+	font-size: 0.8rem;
+	overflow-wrap: anywhere;
+}
+
+.keyviz-mag-finger {
+	font-size: 0.8rem;
+	margin: 6px 2px 0;
+}
+
+/* ======= Legend ======= */
+
+.keyviz-key-legend > summary {
+	cursor: pointer;
+	font-weight: 600;
+	min-block-size: 44px;
+	padding-block: 10px;
+}
+
+.keyviz-key-legend {
+	background: var(--keyviz-board-bg);
+	border: 1px solid var(--keyviz-board-border);
+	border-radius: 14px;
+	color: var(--keyviz-text);
+	font-size: 0.9rem;
+	margin-block-start: 10px;
+	padding: 0 14px;
+}
+
+.keyviz-legend-title {
+	font-weight: 600;
+	margin: 6px 0 4px;
+}
+
+.keyviz-legend-items,
+.keyviz-legend-colors {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+	list-style: none;
+	margin-block-end: 10px;
+	margin: 0;
+	padding: 0;
+}
+
+.keyviz-legend-item {
+	align-items: center;
+	display: flex;
+	gap: 6px;
+}
+
+.keyviz-legend-colors .keyviz-legend-step {
+	margin-inline-start: -14px;
+}
+
+.keyviz-legend-cap {
+	background: var(--keyviz-key-bg);
+	border: 1px solid var(--keyviz-key-border);
+	border-radius: 8px;
+	display: grid;
+	font-size: 0.75rem;
+	gap: 0 10px;
+	grid-template-areas:
+		'top-left top-right'
+		'bottom-left bottom-right';
+	padding: 3px 8px;
+}
+
+.keyviz-legend-cap .keyviz-mag-top-right,
+.keyviz-legend-cap .keyviz-mag-bottom-right {
+	color: var(--keyviz-text-option);
+}
+
+.keyviz-legend-mark {
+	font-size: 1.2rem;
+	inline-size: 24px;
+	text-align: center;
+}
+
+.keyviz-swatch {
+	block-size: 24px;
+	display: inline-block;
+	inline-size: 24px;
+}
+
+.keyviz-swatch svg {
+	block-size: 100%;
+	display: block;
+	inline-size: 100%;
+}
+
+/* ======= Status and table ======= */
+
+.keyviz-status {
+	block-size: 1px;
+	clip-path: inset(50%);
+	inline-size: 1px;
+	margin: 0;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+}
+
+.keyviz-details {
+	margin-top: 0.5em;
+}
+
+.keyviz-details > summary {
+	cursor: pointer;
+	min-block-size: 44px;
+	padding-block: 10px;
+}
+
+.keyviz-table {
+	border-collapse: collapse;
+}
+
+.keyviz-table th,
+.keyviz-table td {
+	border: 1px solid var(--keyviz-key-border);
+	padding: 0.25em 0.6em;
+	text-align: center;
+}
+
+/* ======= The classic look ======= */
+
+/*
+ * Ergopti's first site (data-look='classic', LOOKS in legends.js): keys tinted
+ * by finger along a rainbow (green, olive, brown, red on the left hand,
+ * purple, blue, cyan on the right), translucent over the board, with a
+ * saturated edge under them, a soft drop shadow and light white type; the
+ * function keys black. The finger hues are the old site's: not split at an
+ * even 45 degrees, which drew better.
+ *
+ * The edge and the border keep the old colours; the face of a key whose white
+ * type read under 7:1 (WCAG 1.4.6) is darkened as little as reaches it, in the
+ * key's own hue (--keyviz-classic-face-saturation and -lightness, measured over
+ * the site's board, maintainer decision of 2026-12-20). The faces that read at
+ * 7:1 keep the old 100 % and 70 %. Old face -> new face, white type before ->
+ * after (the lowest key of each colour on the site):
+ *   default 190°  hsl(190, 100%, 70%) -> hsl(190, 87%, 65.5%)  7.10 -> 7.5:1
+ *   left middle   hsl(35, 100%, 70%)  -> hsl(35, 92%, 67.3%)   7.26 -> 7.5:1
+ *   left ring     hsl(60, 100%, 70%)  -> hsl(60, 61%, 51%)     5.75 -> 7.5:1
+ *   left pinky    hsl(115, 100%, 70%) -> hsl(115, 71%, 58.4%)  6.40 -> 7.5:1
+ *   right pinky   hsl(180, 100%, 70%) -> hsl(180, 90%, 39.5%)  5.39 -> 7.5:1
+ */
+.keyviz-root[data-look='classic'] {
+	--keyviz-font: 'Noto Sans', 'Noto Sans Symbols', sans-serif;
+	--keyviz-classic-hue: 190deg;
+	--keyviz-classic-saturation: 100%;
+	--keyviz-classic-lightness: 70%;
+	--keyviz-classic-face-saturation: 87%;
+	--keyviz-classic-face-lightness: 65.5%;
+	--keyviz-classic-opacity: 35%;
+	/* The board under the keys, for the rim rule and the site's frame: the first site's
+	   translucent grey over the dark blue of its gradient. A page with another board sets it. */
+	--keyviz-classic-backdrop: rgb(9, 23, 52);
+	--keyviz-classic-rim-lift: 0.09;
+	--keyviz-classic-rim-chroma: 1.15;
+	--keyviz-classic-text: #ffffff;
+	--keyviz-classic-function: rgb(10, 10, 10);
+	--keyviz-classic-hover: rgba(255, 255, 255, 0.85);
+	--keyviz-classic-hover-text: #333333;
+}
+
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-index {
+	--keyviz-classic-hue: 0deg;
+	--keyviz-classic-face-saturation: 100%;
+	--keyviz-classic-face-lightness: 70%;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-middle {
+	--keyviz-classic-hue: 35deg;
+	--keyviz-classic-face-saturation: 92%;
+	--keyviz-classic-face-lightness: 67.3%;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-ring {
+	--keyviz-classic-hue: 60deg;
+	--keyviz-classic-face-saturation: 61%;
+	--keyviz-classic-face-lightness: 51%;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-left.keyviz-finger-pinky {
+	--keyviz-classic-hue: 115deg;
+	--keyviz-classic-face-saturation: 71%;
+	--keyviz-classic-face-lightness: 58.4%;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-pinky {
+	--keyviz-classic-hue: 180deg;
+	--keyviz-classic-face-saturation: 90%;
+	--keyviz-classic-face-lightness: 39.5%;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-ring {
+	--keyviz-classic-hue: 225deg;
+	--keyviz-classic-face-saturation: 100%;
+	--keyviz-classic-face-lightness: 70%;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-middle {
+	--keyviz-classic-hue: 270deg;
+	--keyviz-classic-face-saturation: 100%;
+	--keyviz-classic-face-lightness: 70%;
+}
+[data-colors='fingers'] .keyviz-root[data-look='classic'] .keyviz-hand-right.keyviz-finger-index {
+	--keyviz-classic-hue: 315deg;
+	--keyviz-classic-face-saturation: 100%;
+	--keyviz-classic-face-lightness: 70%;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-board {
+	background-color: rgba(60, 60, 60, 0.15);
+	border: 1px solid hsla(225, 100%, 8%, 0.8);
+	border-radius: 16px;
+	box-shadow: rgba(255, 255, 255, 0.8) 0 1px 4px;
+	padding: 16px;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-cap {
+	fill: hsla(
+		var(--keyviz-classic-hue),
+		var(--keyviz-classic-face-saturation),
+		var(--keyviz-classic-face-lightness),
+		var(--keyviz-classic-opacity)
+	);
+	stroke: hsla(
+		var(--keyviz-classic-hue),
+		var(--keyviz-classic-saturation),
+		var(--keyviz-classic-lightness),
+		30%
+	);
+}
+
+/*
+ * The key's edge, one rule for every hue (maintainer, 2026-12-20): a lighter,
+ * more saturated tone of the face as it shows over the board, by the step the
+ * first site's light-blue keys had (OKLab lightness +0.09, chroma x1.15), so
+ * blue, purple and red keys get a visible rim as cyan ones did. The face as it
+ * shows is its translucent fill over the board's backdrop.
+ */
+.keyviz-root[data-look='classic'] .keyviz-shadow {
+	fill: oklch(
+		from
+			color-mix(
+				in srgb,
+				hsl(
+						var(--keyviz-classic-hue) var(--keyviz-classic-face-saturation)
+							var(--keyviz-classic-face-lightness)
+					)
+					var(--keyviz-classic-opacity),
+				var(--keyviz-classic-backdrop)
+			)
+			calc(l + var(--keyviz-classic-rim-lift)) calc(c * var(--keyviz-classic-rim-chroma)) h
+	);
+}
+
+/* Black and wholly dead keys keep the first site's grey edge. */
+.keyviz-root[data-look='classic'] :is(.keyviz-function, .keyviz-dead-whole) .keyviz-shadow {
+	fill: hsla(0, 0%, 80%, 70%);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-drop {
+	fill: rgba(0, 0, 0, 0.3);
+	filter: blur(3px);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-mask-cut {
+	stroke: none;
+}
+
+/* Tab, Caps Lock, Shift, Backspace, Enter, the bottom row and the space bar. */
+.keyviz-root[data-look='classic'] .keyviz-function {
+	--keyviz-classic-saturation: 0%;
+	--keyviz-classic-lightness: 100%;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-function .keyviz-cap {
+	fill: var(--keyviz-classic-function);
+	stroke: hsla(0, 0%, 100%, 35%);
+}
+
+/* A wholly dead key: a white edge, as the first site's. */
+.keyviz-root[data-look='classic'] .keyviz-dead-whole {
+	--keyviz-classic-saturation: 0%;
+	--keyviz-classic-lightness: 100%;
+}
+
+/*
+ * A dead output hatches its part of the key (maintainer, 2026-12-20): the half
+ * its legend sits on (Shift above, the base below) or the whole face. The
+ * hatching is the key's face at its keys' opacity over the clear board, and the
+ * rest of a half-hatched key keeps its face, so the white legends hold the
+ * 7:1 of the faces; a wholly hatched key keeps the first site's grey edge.
+ */
+.keyviz-root[data-look='classic'] .keyviz-key {
+	--keyviz-classic-dead-face: hsla(
+		var(--keyviz-classic-hue),
+		var(--keyviz-classic-face-saturation),
+		var(--keyviz-classic-face-lightness),
+		35%
+	);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-hatched .keyviz-cap {
+	fill: transparent;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-live {
+	fill: var(--keyviz-classic-dead-face);
+	pointer-events: none;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-hatch {
+	stroke: var(--keyviz-classic-dead-face);
+	stroke-opacity: 1;
+}
+
+.keyviz-root[data-look='classic']
+	:is(.keyviz-key:hover, .keyviz-magnified, .keyviz-pressed)
+	.keyviz-dead-live {
+	fill: transparent;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-legends {
+	filter: drop-shadow(0 0 1px rgb(0, 0, 0)) drop-shadow(0 0 4px rgba(0, 0, 0, 0.8));
+}
+
+.keyviz-root[data-look='classic'] .keyviz-legend {
+	fill: var(--keyviz-classic-text);
+	font-family: var(--keyviz-font);
+	font-weight: 300;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-kind-dead {
+	fill: var(--keyviz-classic-text);
+	font-weight: 400;
+}
+
+/* Symbols (Tab, Backspace, Enter) light as the characters, words (Ctrl, Win,
+   Alt, AltGr, Option) and the space bar's caption regular, Shift bold: its
+   thin arrow read too faint otherwise. */
+.keyviz-root[data-look='classic'] :is(.keyviz-kind-function, .keyviz-kind-caption) {
+	fill: var(--keyviz-classic-text);
+	font-weight: 300;
+}
+
+.keyviz-root[data-look='classic'] :is(.keyviz-size-word, .keyviz-kind-caption) {
+	font-weight: 400;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-fn-shift {
+	font-weight: 700;
+}
+
+/* A Shift output stacked over its base, as the first site printed its
+   punctuation: a medium weight at 0.7 of a character. */
+.keyviz-root[data-look='classic'] .keyviz-stacked {
+	font-weight: 500;
+}
+
+/* The other layers of a key: small and quiet in its corners, quiet by their
+   size and light weight, never by a fainter ink, which would fall under the
+   4.5:1 a small text needs on the lighter (cyan, olive) keys. */
+.keyviz-root[data-look='classic'] .keyviz-corner {
+	fill: var(--keyviz-classic-text);
+	font-weight: 300;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-cap,
+.keyviz-root[data-look='classic'] .keyviz-magnified .keyviz-cap,
+.keyviz-root[data-look='classic'] .keyviz-pressed .keyviz-cap,
+.keyviz-root[data-look='classic'] .keyviz-dead [aria-pressed='true'] .keyviz-cap {
+	fill: var(--keyviz-classic-hover);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-legend,
+.keyviz-root[data-look='classic'] .keyviz-magnified .keyviz-legend,
+.keyviz-root[data-look='classic'] .keyviz-pressed .keyviz-legend {
+	fill: var(--keyviz-classic-hover-text);
+	font-weight: 400;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-legends,
+.keyviz-root[data-look='classic'] .keyviz-magnified .keyviz-legends,
+.keyviz-root[data-look='classic'] .keyviz-pressed .keyviz-legends {
+	filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.keyviz-top,
+	.keyviz-cap {
+		transition:
+			fill 120ms ease-out,
+			stroke 120ms ease-out;
+	}
+}

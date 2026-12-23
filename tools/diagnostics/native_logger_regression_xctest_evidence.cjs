@@ -70,10 +70,10 @@ const INPUTS = Object.freeze([
 	'tools/diagnostics/native_pac_source_evidence.cjs',
 	'tools/diagnostics/item36_xctest_evidence.cjs',
 	'tools/ci/dev-release-qualification.cjs',
-	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
-	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift',
-	'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift',
-	'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/OwnedLogDirectoryTests.swift'
+	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
+	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift',
+	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift',
+	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedLogDirectoryTests.swift'
 ]);
 
 function evaluate(text, swiftStatus, captureStatus) {
@@ -218,7 +218,7 @@ function sourceReceipt(repository, epoch) {
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 	}
 	for (const [suite, methods] of Object.entries(METHODS)) {
-		const relative = `apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
+		const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
 		if (!Object.hasOwn(sources, relative)) throw new Error('Original logger tests unavailable.');
 		const actual = [
 			...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)

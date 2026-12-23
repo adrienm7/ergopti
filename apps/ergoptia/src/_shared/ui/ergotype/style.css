@@ -1,0 +1,536 @@
+/* apps/ergotype/src/web/style.css */
+
+/* =========================================================================== */
+/* Typing Trainer — the trainer's page: the settings, the text to type with  */
+/* its live measures, and the layout's keyboard (keyviz) marking the next    */
+/* key. Light and dark through theme.css; one column at phone width. Motion  */
+/* only through transform and opacity, none under prefers-reduced-motion.    */
+/* =========================================================================== */
+
+/* =============================== */
+/* =============================== */
+/* ======= 1/ Tokens & Base ====== */
+/* =============================== */
+/* =============================== */
+
+.typing-trainer,
+.typing-trainer *,
+.typing-trainer *::before,
+.typing-trainer *::after {
+	box-sizing: border-box;
+}
+
+/* The site's standalone page only: a host that mounts the page styles its own body. */
+body:has(> main.typing-trainer) {
+	background: var(--theme-bg);
+	color: var(--theme-text);
+	margin: 0;
+}
+
+/* The parts in a column; the keyboard goes above or below the text by setting. */
+.typing-trainer {
+	--tr-space-1: 0.25rem;
+	--tr-space-2: 0.5rem;
+	--tr-space-3: 0.75rem;
+	--tr-space-4: 1rem;
+	--tr-space-5: 1.5rem;
+	--tr-press: 120ms;
+	display: flex;
+	flex-direction: column;
+	font:
+		0.875rem/1.5 system-ui,
+		sans-serif;
+	gap: var(--tr-space-4);
+	margin: 0 auto;
+	max-width: 65rem;
+	padding: var(--tr-space-5) var(--tr-space-4);
+}
+
+.typing-trainer > * {
+	margin: 0;
+	min-width: 0;
+}
+
+.typing-trainer[data-keyboard='above'] > .tr-keyboard {
+	order: 1;
+}
+
+.typing-trainer[data-keyboard='above'] > .tr-stage {
+	order: 2;
+}
+
+.typing-trainer[data-keyboard='hidden'] > .tr-keyboard,
+.typing-trainer[data-stats='hidden'] .tr-stats {
+	display: none;
+}
+
+.typing-trainer h1 {
+	font-size: 1.6em;
+	line-height: 1.25;
+	margin: 0 0 var(--tr-space-2);
+	overflow-wrap: anywhere;
+}
+
+.typing-trainer :is(h2, h3) {
+	font-size: 1.1em;
+	margin: 0 0 var(--tr-space-2);
+}
+
+/* Running text keeps lines a reader can follow (WCAG 1.4.8). */
+.tr-lead,
+.tr-muted {
+	color: var(--theme-sub);
+	margin: 0;
+	max-width: 60ch;
+}
+
+.tr-error {
+	color: var(--theme-bad-text);
+	font-weight: 600;
+}
+
+.tr-visually-hidden {
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	height: 0.0625rem;
+	margin: -0.0625rem;
+	min-block-size: 0;
+	min-inline-size: 0;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 0.0625rem;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 2/ Settings =========== */
+/* =============================== */
+/* =============================== */
+
+.tr-settings {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tr-space-3);
+}
+
+/* One row of fields whose controls share a line, the labels above them: the
+   import button stands beside the layout list, its own field without a label
+   above, so every control of a line has the same foot whatever wraps. */
+.tr-group {
+	align-items: end;
+	border: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tr-space-3) var(--tr-space-4);
+	margin: 0;
+	min-width: 0;
+	padding: 0;
+}
+
+.tr-group legend {
+	flex-basis: 100%;
+	font-weight: 700;
+	margin-bottom: var(--tr-space-2);
+	padding: 0;
+}
+
+.tr-more {
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.75rem;
+	padding: 0 var(--tr-space-4);
+}
+
+.tr-more[open] {
+	padding-bottom: var(--tr-space-4);
+}
+
+.tr-more summary {
+	align-items: center;
+	cursor: pointer;
+	display: flex;
+	font-weight: 600;
+}
+
+.tr-more .tr-group + .tr-group {
+	margin-top: var(--tr-space-4);
+}
+
+.tr-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--tr-space-1);
+	margin: 0;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.tr-field label {
+	font-weight: 600;
+}
+
+.tr-field[hidden] {
+	display: none;
+}
+
+.tr-field-wide {
+	flex: 1 1 14em;
+}
+
+/* Every pointer target keeps theme.css's 44 px minimum (WCAG 2.5.5). */
+.typing-trainer select,
+.typing-trainer button {
+	font: inherit;
+	max-width: 100%;
+}
+
+.typing-trainer select {
+	background: var(--theme-surface);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
+	color: var(--theme-text);
+	padding-inline: var(--tr-space-2);
+}
+
+/* A press squeezes the button a little, like a key going down. */
+.typing-trainer :is(button, .tr-file) {
+	align-items: center;
+	background: var(--theme-accent-soft);
+	border: 0.0625rem solid var(--theme-accent);
+	border-radius: 0.5rem;
+	color: var(--theme-text);
+	cursor: pointer;
+	font-weight: 600;
+	/* At 200 % text on a phone a label wraps inside its button (WCAG 1.4.10). */
+	overflow-wrap: anywhere;
+	padding: 0 var(--tr-space-4);
+	transition:
+		transform var(--tr-press) ease-out,
+		background-color var(--tr-press) ease-out;
+}
+
+.typing-trainer :is(button, .tr-file):active {
+	background: var(--theme-surface-2);
+	transform: scale(0.95);
+}
+
+.typing-trainer :is(button, .tr-file).tr-secondary {
+	background: var(--theme-surface);
+	border-color: var(--theme-separator);
+}
+
+.typing-trainer :is(button, select, input, summary):focus-visible,
+.tr-file:focus-within {
+	outline: 0.1875rem solid var(--theme-accent);
+	outline-offset: 0.125rem;
+}
+
+/* The import button is the file field's label; the field itself is kept for
+   the keyboard and screen readers, out of sight (the Comparer's picker). */
+.tr-file {
+	align-self: flex-start;
+	display: inline-flex;
+	min-block-size: var(--theme-target-min);
+	position: relative;
+}
+
+.tr-file input[type='file'] {
+	border: 0;
+	clip-path: inset(50%);
+	height: 0.0625rem;
+	margin: -0.0625rem;
+	min-block-size: 0;
+	min-inline-size: 0;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 0.0625rem;
+}
+
+.tr-check {
+	align-items: center;
+	display: flex;
+	gap: var(--tr-space-2);
+	margin: 0;
+}
+
+.tr-check input {
+	height: 1.2em;
+	margin: 0;
+	width: 1.2em;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 3/ Typing ============= */
+/* =============================== */
+/* =============================== */
+
+.tr-stage {
+	background: var(--theme-surface);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.75rem;
+	padding: var(--tr-space-4);
+}
+
+.tr-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tr-space-2) var(--tr-space-5);
+	margin: 0 0 var(--tr-space-3);
+}
+
+.tr-stat {
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+.tr-stat dt {
+	color: var(--theme-sub);
+	font-size: 0.9em;
+}
+
+.tr-stat dd {
+	font-size: 1.6em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	line-height: 1.2;
+	margin: 0;
+}
+
+/* The label holds the text to type: a click on it gives the field the keys. */
+.tr-typing {
+	border: 0.125rem solid var(--theme-separator);
+	border-radius: 0.5rem;
+	cursor: text;
+	display: block;
+	padding: var(--tr-space-3);
+}
+
+.tr-stage:has(.tr-input:focus) .tr-typing {
+	border-color: var(--theme-accent);
+	outline: 0.1875rem solid var(--theme-accent);
+	outline-offset: 0.125rem;
+}
+
+.tr-stage:has(.tr-input:disabled) .tr-typing {
+	cursor: progress;
+}
+
+.tr-input-label {
+	display: block;
+	font-weight: 600;
+}
+
+/* The text to type: typed (ins), wrong (del), next (mark), then the rest. */
+.tr-text {
+	color: var(--theme-sub);
+	display: block;
+	font:
+		1.5em/1.7 ui-monospace,
+		'Cascadia Mono',
+		'SF Mono',
+		Menlo,
+		Consolas,
+		monospace;
+	min-height: 5.1em;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+.tr-text ins {
+	color: var(--theme-good-text);
+	text-decoration: none;
+}
+
+.tr-text del {
+	background: var(--theme-bad-text);
+	color: var(--theme-bg);
+}
+
+.tr-text mark {
+	background: none;
+	border-radius: 0.1875rem;
+	box-shadow: inset 0 -0.1875rem 0 var(--theme-accent);
+	color: var(--theme-text);
+	display: inline-block;
+	min-width: 0.6em;
+}
+
+/* A space to type is drawn as a dot, so the caret never sits on nothing. */
+.tr-text mark.tr-space::before {
+	color: var(--theme-accent);
+	content: '·';
+	position: absolute;
+}
+
+.tr-flash mark {
+	animation: tr-flash 220ms ease-out;
+}
+
+/* A wrong key: the expected character turns red a moment (a colour, no motion). */
+@keyframes tr-flash {
+	from {
+		background: var(--theme-bad-text);
+		color: var(--theme-bg);
+	}
+}
+
+/* The field takes the keys out of sight: the drawn text shows them. */
+.tr-input {
+	border: 0;
+	clip-path: inset(50%);
+	height: 0.0625rem;
+	margin: -0.0625rem;
+	min-block-size: 0;
+	min-inline-size: 0;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 0.0625rem;
+}
+
+.tr-next {
+	font-weight: 600;
+	margin: var(--tr-space-3) 0 var(--tr-space-1);
+	min-height: 1.5em;
+}
+
+.tr-source {
+	font-style: italic;
+	margin-top: var(--tr-space-2);
+}
+
+.tr-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--tr-space-2);
+	margin: var(--tr-space-3) 0 0;
+}
+
+.tr-results:not(:empty) {
+	border-top: 0.0625rem solid var(--theme-separator);
+	margin-top: var(--tr-space-3);
+	padding-top: var(--tr-space-3);
+}
+
+.tr-summary,
+.tr-perfect {
+	font-size: 1.15em;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	margin: 0 0 var(--tr-space-2);
+}
+
+.tr-perfect {
+	color: var(--theme-good-text);
+}
+
+.tr-errors {
+	border-collapse: collapse;
+}
+
+.tr-errors caption {
+	font-weight: 600;
+	text-align: start;
+}
+
+.tr-errors :is(th, td) {
+	border-bottom: 0.0625rem solid var(--theme-separator);
+	padding: var(--tr-space-1) var(--tr-space-3);
+	text-align: start;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 4/ Keyboard =========== */
+/* =============================== */
+/* =============================== */
+
+.tr-keyboard figcaption {
+	font-size: 1.1em;
+	font-weight: 700;
+	margin-bottom: var(--tr-space-2);
+}
+
+/* The keyboard's box is kept before keyviz draws it, so nothing below moves
+   (cumulative layout shift): keyviz draws it 2.84 times as wide as high, and
+   no lower than 253 px, where it scrolls sideways on a phone. */
+#tr-board:empty {
+	min-height: max(15.8125rem, min(22.1875rem, calc((100vw - 2rem) / 2.84)));
+}
+
+/* The classic look's keys are translucent over the site's blue: the board
+   takes that backdrop in light and dark themes alike, the colour keyviz
+   computes the keys' rims over, so the white type keeps its 7:1. */
+.typing-trainer .keyviz-root[data-look='classic'] .keyviz-board {
+	background-color: var(--keyviz-classic-backdrop);
+}
+
+/* The next key: the accent fills its cap, above the finger colours. */
+.typing-trainer .keyviz-root .tr-next-key .keyviz-cap {
+	fill: var(--theme-accent);
+	stroke: var(--theme-text);
+	stroke-width: 0.125rem;
+}
+
+.typing-trainer .keyviz-root .tr-next-key text {
+	fill: var(--theme-bg);
+	font-weight: 700;
+}
+
+/* On the classic look's board, blue in either theme: the dark theme's light
+   accent under black type, as the white held modifiers are not. */
+.typing-trainer .keyviz-root[data-look='classic'] .tr-next-key .keyviz-cap {
+	fill: var(--theme-hue-9ccaff);
+	stroke: var(--keyviz-classic-text);
+}
+
+.typing-trainer .keyviz-root[data-look='classic'] .tr-next-key text {
+	fill: var(--keyviz-classic-function);
+}
+
+/* The key just pressed: green when it was right, red when it was wrong. */
+.typing-trainer .keyviz-root .tr-key-right .keyviz-cap {
+	fill: var(--theme-good-text);
+}
+
+.typing-trainer .keyviz-root .tr-key-wrong .keyviz-cap {
+	fill: var(--theme-bad-text);
+}
+
+.typing-trainer .keyviz-root :is(.tr-key-right, .tr-key-wrong) text {
+	fill: var(--theme-bg);
+}
+
+/* Confetti for a text typed without error, over the page, never in the way. */
+.tr-confetti {
+	height: 100vh;
+	inset: 0;
+	pointer-events: none;
+	position: fixed;
+	width: 100vw;
+	z-index: 10;
+}
+
+.tr-confetti[hidden] {
+	display: none;
+}
+
+/* =============================== */
+/* =============================== */
+/* ======= 5/ Motion ============= */
+/* =============================== */
+/* =============================== */
+
+@media (prefers-reduced-motion: reduce) {
+	.typing-trainer :is(button, .tr-file) {
+		transition: none;
+	}
+
+	.typing-trainer :is(button, .tr-file):active {
+		transform: none;
+	}
+}

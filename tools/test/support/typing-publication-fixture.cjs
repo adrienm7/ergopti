@@ -12,7 +12,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const root = path.resolve(__dirname, '../../../apps/ergoptia');
+const root = path.resolve(__dirname, '../../../apps/ergoptia/src');
 
 function actualLuaPublications(empty = false, applicationName) {
 	const lua = spawnSync('lua', ['-'], {

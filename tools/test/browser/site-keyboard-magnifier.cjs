@@ -15,6 +15,8 @@ const assert = require('node:assert/strict');
 
 /** The names of the characters, which the magnifier asks for once it shows. */
 const CHARACTER_NAMES = '**/unicode_names.js*';
+/** The frames a key stays in place before the pointer goes to it. */
+const STILL_FRAMES = 5;
 /** The turns of the promise queue the names of a key take, once their file is loaded; a few to spare. */
 const NAME_TURNS = 20;
 
@@ -37,25 +39,58 @@ async function expectKeyFree(page, board, id, when) {
 }
 
 /**
+ * In the page: puts an element in view and waits until it stays where it is. A
+ * page opened again glides back to where it was left (scroll-behavior: smooth):
+ * the pointer sent to a key then lands on the key of the next row.
+ * @param {Element} element
+ * @param {number} frames - How many frames in a row it must not move.
+ */
+function standStill(element, frames) {
+	// An instant scroll ends the glide.
+	element.scrollIntoView({ block: 'center', behavior: 'instant' });
+	return new Promise((resolve) => {
+		let still = 0;
+		let last = null;
+		const look = () => {
+			const { top } = element.getBoundingClientRect();
+			still = top === last ? still + 1 : 0;
+			last = top;
+			if (still >= frames) resolve();
+			else requestAnimationFrame(look);
+		};
+		look();
+	});
+}
+
+/** Sends the pointer to a key that stands still. */
+async function pointAt(key) {
+	await key.evaluate(standStill, STILL_FRAMES);
+	await key.hover();
+}
+
+/**
  * The magnifier never covers its key: neither when it comes from the far edge
  * of the board, where it was narrower and so taller, nor when the names of the
  * characters arrive after it and give it more lines.
  */
 async function exerciseMagnifierPlace(page, origin, basePath, visit) {
 	const board = '#keyboard_presentation';
-	const hover = (id) => page.locator(`${board} [data-key-id="${id}"]`).hover();
 	const magnifier = page.locator(`${board} .keyviz-magnifier`);
 	let release;
 	const held = new Promise((resolve) => (release = resolve));
-	const hold = async (route) => {
-		await held;
-		await route.continue();
+	// Dropping the route answers what is still held, and does not wait for this
+	// handler: its own answers must be over by then.
+	const answers = [];
+	const hold = (route) => {
+		const answer = held.then(() => route.continue());
+		answers.push(answer);
+		return answer;
 	};
 	await visit(page, origin, basePath, '/ergopti/presentation');
 	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
 	await page.route(CHARACTER_NAMES, hold);
 	try {
-		await hover('Backslash');
+		await pointAt(page.locator(`${board} [data-key-id="Backslash"]`));
 		await magnifier.waitFor({ state: 'visible' });
 		await expectKeyFree(page, board, 'Backslash', 'before its names');
 		release();
@@ -105,10 +140,14 @@ async function exerciseMagnifierPlace(page, origin, basePath, visit) {
 			'Backslash',
 			'The caption leaves the key under the pointer'
 		);
-		await page.mouse.click(x, y);
+		// A font that finishes loading redraws the board: the press under way keeps its key.
+		await page.mouse.down();
+		await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone')));
+		await page.mouse.up();
 		await caption.waitFor({ state: 'hidden' });
 	} finally {
 		release();
+		await Promise.allSettled(answers);
 		await page.unroute(CHARACTER_NAMES, hold);
 		await page.mouse.move(0, 0);
 	}

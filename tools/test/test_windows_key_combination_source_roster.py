@@ -18,12 +18,12 @@ import sys
 import tempfile
 import types
 
-OLD = "ce1b83efd5633ad84322436ec7e49a54c0c7e87913a9eb027d3b9b2c34a266f4"
-HELPER = "b52d73f0ff68db915380e808ddc33e4079a49b7bf5ef2b31b77135df0d18c12f"
+OLD = "7e518faa752e71dce07575b61c91306bf208ff8e9931c4962aeb99eeca8c6a64"
+HELPER = "7cd387ef056f6460fd2562fe4e820ba10785bf3802b03224e455d70dda2df498"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"
-W = "apps/ergoptia/windows/"
-S = "apps/ergoptia/_shared/"
+W = "apps/ergoptia/src/windows/"
+S = "apps/ergoptia/src/_shared/"
 PAC = sorted(
     W + "vendor/ergopti_network_pac" + suffix for suffix in (".exe", ".json", ".LICENSE.txt")
 )
@@ -389,7 +389,7 @@ def preparer_controls(root, commit, legacy, source, expected_sha, private_parent
         dangling.symlink_to(temp / "absent")
         refused("dangling output symlink", lambda: invoke(args(dangling)))
         refused("unsafe source traversal", lambda: model.disk_image(temp, "../escape"))
-        real_name = "apps/ergoptia/windows/tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk"
+        real_name = "apps/ergoptia/src/windows/tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk"
         real_image = git(root, "show", commit + ":" + real_name)
         changed = temp / "changed-source"
         changed.write_bytes(real_image + b"; private altered source\n")

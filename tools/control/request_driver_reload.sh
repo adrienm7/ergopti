@@ -10,7 +10,7 @@
 # the request file itself wakes. The driver hands the request to its own reload
 # owner. This script never starts a driver, never ends one and never retries: a
 # reload that stays "requested" past the timeout has an unknown outcome. The
-# declaration is apps/ergoptia/_shared/diagnostics/data/control/driver_control.json;
+# declaration is apps/ergoptia/src/_shared/diagnostics/data/control/driver_control.json;
 # the folders and file names below must match it, with {app} spelled as the
 # application folder name for that OS (manifest/products.json app.file_stem on
 # macOS, its lower case app.folder under XDG on Linux). POSIX sh reads neither JSON nor TOML,

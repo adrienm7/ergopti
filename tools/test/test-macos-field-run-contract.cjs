@@ -5,8 +5,8 @@
  * MODULE: macOS Field Run Contract Tests
  * DESCRIPTION:
  * Pins the contract between tools/dev/collect-macos-field-report.sh and the
- * developer app's field run (apps/ergoptia/macos/diagnostics/engine/field_run/field_run.lua),
- * both of which read apps/ergoptia/macos/diagnostics/data/field_run.json:
+ * developer app's field run (apps/ergoptia/src/macos/diagnostics/engine/field_run/field_run.lua),
+ * both of which read apps/ergoptia/src/macos/diagnostics/data/field_run.json:
  * 1. the declaration: a step for every Debug field check, the person verdicts,
  *    progress-aware AI downloads, and a request deadline that covers every
  *    step at its bound and ends before the collector stops waiting, and a
@@ -43,11 +43,11 @@ const appDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/collect-macos-field-report.sh';
-const SPEC_PATH = 'apps/ergoptia/macos/diagnostics/data/field_run.json';
-const CHECKS_PATH = 'apps/ergoptia/macos/diagnostics/engine/field_check/checks.lua';
-const IDENTIFIERS = 'apps/ergoptia/_shared/core/text/data/identifiers.sh';
+const SPEC_PATH = 'apps/ergoptia/src/macos/diagnostics/data/field_run.json';
+const CHECKS_PATH = 'apps/ergoptia/src/macos/diagnostics/engine/field_check/checks.lua';
+const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
 const SHELL_CHECKS = 'tools/dev/macos-field-shell-checks.sh';
-const PRIVACY_PANES = 'apps/ergoptia/macos/onboarding/privacy_panes.json';
+const PRIVACY_PANES = 'apps/ergoptia/src/macos/onboarding/privacy_panes.json';
 const FIELD_GIT = 'tools/dev/field-report-git.sh';
 // A pending Xcode license is accepted before any /usr/bin shim runs.
 const XCODE_LICENSE = 'tools/dev/macos-accept-xcode-license.sh';
@@ -57,7 +57,7 @@ const REPORT_REDACT = 'tools/dev/field-report-redact.py';
 const COLLISIONS = 'tools/dev/hotstring-collisions.py';
 // The per-TODO-point summary and the coverage table it reads.
 const TODO_SUMMARY = 'tools/dev/field-todo-summary.py';
-const TODO_COVERAGE = 'apps/ergoptia/macos/diagnostics/data/field_todo_coverage.json';
+const TODO_COVERAGE = 'apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json';
 // The summary fills the product placeholders from the generated names, found
 // through the generated path projection: both ship with the summary.
 const TODO_SUMMARY_SOURCES = [
@@ -66,8 +66,8 @@ const TODO_SUMMARY_SOURCES = [
 ];
 const LOCALE_EN = repoPaths.rel('i18n', 'data/locales/en.json');
 const FIELD_CHECK_DIRS = [
-	'apps/ergoptia/macos/diagnostics/engine/field_check',
-	'apps/ergoptia/_shared/diagnostics/engine/field_check'
+	'apps/ergoptia/src/macos/diagnostics/engine/field_check',
+	'apps/ergoptia/src/_shared/diagnostics/engine/field_check'
 ];
 // The app's own crash reports are summarized without paths or user data.
 const IPS_SUMMARY = 'tools/dev/field-ips-summary.py';
@@ -82,12 +82,11 @@ const ANALYSER_SOURCES = JSON.parse(
 		encoding: 'utf8'
 	}).stdout
 ).sources;
-const BUNDLED_SAMPLE = 'apps/ergoptia/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
+const BUNDLED_SAMPLE =
+	'apps/ergoptia/src/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
 // The folders and log names come from their shared declarations.
 const FIELD_PATHS = 'tools/dev/field-report-paths.py';
-const APP_DIRS = 'apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml';
-// The readiness budget covers the boot's Accessibility wait, read from its owner.
-const ACCESSIBILITY_WAIT = 'apps/ergoptia/macos/onboarding/engine/accessibility_wait.lua';
+const APP_DIRS = 'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml';
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The macOS field report collector is a macOS shell tool; not run on Windows.');
@@ -159,7 +158,6 @@ function fixture(name, { onDev = false } = {}) {
 		'manifest/products.json',
 		// The collector reads the bundled catalogue's path from the generated paths file.
 		repoPaths.rel('tools.lib', '_generated/paths.env'),
-		ACCESSIBILITY_WAIT,
 		ANALYSER,
 		STEPS_LIB,
 		DIAGNOSTICS,
@@ -173,7 +171,7 @@ function fixture(name, { onDev = false } = {}) {
 	fs.writeFileSync(path.join(clone, '.gitignore'), '/build/\n*.log\n');
 	// A launcher source, a build recipe and a developer app built after both:
 	// the running app is current, so the collector must reuse it.
-	const launcherSource = path.join(clone, 'apps/ergoptia/macos/launcher/Sources/main.swift');
+	const launcherSource = path.join(clone, 'apps/ergoptia/src/macos/launcher/Sources/main.swift');
 	fs.mkdirSync(path.dirname(launcherSource), { recursive: true });
 	fs.writeFileSync(launcherSource, '// launcher\n');
 	fs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });
@@ -548,15 +546,15 @@ runChecks(
 				);
 				// The fixture shortens these through overrides; a real run keeps the
 				// budgets the field runs of 2026-10-28 settled on.
-				// A new install waits for Accessibility before it is ready: the
-				// readiness budget is that wait plus two minutes of boot, read from
-				// onboarding/engine/accessibility_wait.lua (field report 2026-11-05).
+				// A new install waits for Accessibility before it is ready, for as
+				// long as the user needs: a run leaves ten minutes for the grant and
+				// two of boot (field report 2026-11-05).
 				assert.match(
 					collector,
 					/^FIELD_RUN_READY_SECONDS="\$\{FIELD_RUN_READY_SECONDS_OVERRIDE:-\$\(\(FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS \+ 120\)\)\}"$/m,
 					'FIELD_RUN_READY_SECONDS covers the Accessibility wait and the boot'
 				);
-				assert.match(collector, /s\/\^M\\\.DEADLINE_SECONDS = /);
+				assert.match(collector, /^FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS=600$/m);
 				for (const [name, value] of [
 					['FIELD_RUN_ACCEPT_SECONDS', 300],
 					['FIELD_RUN_POLL_SECONDS', 5]
@@ -836,7 +834,7 @@ runChecks(
 			const checks = fs.readFileSync(path.join(ROOT, SHELL_CHECKS), 'utf8');
 			assert.match(
 				checks,
-				/PRIVACY_PANES_SPEC="apps\/ergoptia\/macos\/onboarding\/privacy_panes\.json"/
+				/PRIVACY_PANES_SPEC="apps\/ergoptia\/src\/macos\/onboarding\/privacy_panes\.json"/
 			);
 			// System Settings is quit only when the run opened it
 			assert.match(

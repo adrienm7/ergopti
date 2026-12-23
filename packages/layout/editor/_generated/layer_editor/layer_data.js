@@ -2,11 +2,11 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: apps/ergoptia/_shared/layouts/data/keycodes/physical_keys.json
-// Source: apps/ergoptia/_shared/layouts/data/keycodes/keyboard_forms.json
-// Source: apps/ergoptia/_shared/layouts/data/layer_actions.toml
-// Source: apps/ergoptia/_shared/layouts/data/layers.recommended.toml
-// Source: apps/ergoptia/_shared/tap_hold/data/defaults.toml
+// Source: apps/ergoptia/src/_shared/layouts/data/keycodes/physical_keys.json
+// Source: apps/ergoptia/src/_shared/layouts/data/keycodes/keyboard_forms.json
+// Source: apps/ergoptia/src/_shared/layouts/data/layer_actions.toml
+// Source: apps/ergoptia/src/_shared/layouts/data/layers.recommended.toml
+// Source: apps/ergoptia/src/_shared/tap_hold/data/defaults.toml
 // Run: npm run codegen:layer-editor-data:js
 // ==========================================
 
@@ -61,53 +61,53 @@ const LAYER_EDITOR_DATA = {
 		{"id":"system","label_key":"layer_editor.group.system","actions":["spotlight"]}
 	],
 	"actions": {
-		"arrow_up": {"label_key":"sg_actions.arrow_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"arrow_down": {"label_key":"sg_actions.arrow_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"arrow_left": {"label_key":"sg_actions.arrow_left","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"arrow_right": {"label_key":"sg_actions.arrow_right","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"sel_up": {"label_key":"sg_actions.sel_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"sel_down": {"label_key":"sg_actions.sel_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"sel_left": {"label_key":"sg_actions.sel_left","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"sel_right": {"label_key":"sg_actions.sel_right","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"word_prev": {"label_key":"sg_actions.word_prev","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"word_next": {"label_key":"sg_actions.word_next","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"sel_word_prev": {"label_key":"sg_actions.sel_word_prev","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"sel_word_next": {"label_key":"sg_actions.sel_word_next","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"line_start": {"label_key":"sg_actions.line_start","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"line_end": {"label_key":"sg_actions.line_end","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"sel_line_start": {"label_key":"layer_actions.sel_line_start","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"sel_line_end": {"label_key":"layer_actions.sel_line_end","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"para_prev": {"label_key":"sg_actions.para_prev","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"para_next": {"label_key":"sg_actions.para_next","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"sel_para_prev": {"label_key":"layer_actions.sel_para_prev","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"sel_para_next": {"label_key":"layer_actions.sel_para_next","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"doc_start": {"label_key":"sg_actions.doc_start","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"doc_end": {"label_key":"sg_actions.doc_end","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"sel_doc_start": {"label_key":"layer_actions.sel_doc_start","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"sel_doc_end": {"label_key":"layer_actions.sel_doc_end","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"move_line_up": {"label_key":"layer_actions.move_line_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"move_line_down": {"label_key":"layer_actions.move_line_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"duplicate_line_up": {"label_key":"layer_actions.duplicate_line_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"duplicate_line_down": {"label_key":"layer_actions.duplicate_line_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"new_line_below": {"label_key":"layer_actions.new_line_below","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"backspace": {"label_key":"sg_actions.backspace","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"delete": {"label_key":"sg_actions.delete","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"enter": {"label_key":"sg_actions.enter","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"tab": {"label_key":"sg_actions.tab","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"escape": {"label_key":"sg_actions.escape","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"escape_or_option_shift": {"label_key":"layer_actions.escape_or_option_shift","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"none": {"label_key":"sg_actions.none","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"maximize": {"label_key":"sg_actions.maximize","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"snap_left": {"label_key":"sg_actions.snap_left","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"snap_right": {"label_key":"sg_actions.snap_right","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"window_to_monitor_left": {"label_key":"layer_actions.window_to_monitor_left","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"window_to_monitor_right": {"label_key":"layer_actions.window_to_monitor_right","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"brightness_up": {"label_key":"sg_actions.brightness_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"brightness_down": {"label_key":"sg_actions.brightness_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"vol_up": {"label_key":"sg_actions.vol_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"vol_down": {"label_key":"sg_actions.vol_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
-		"mute": {"label_key":"sg_actions.mute","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
-		"spotlight": {"label_key":"sg_actions.spotlight","platforms":["macos"],"reason_key":"platform_reason.layer_spotlight_is_macos","repeatable":false}
+		"arrow_up": {"label_key":"sg_actions.arrow_up","short_key":"layer_short.arrow_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"arrow_down": {"label_key":"sg_actions.arrow_down","short_key":"layer_short.arrow_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"arrow_left": {"label_key":"sg_actions.arrow_left","short_key":"layer_short.arrow_left","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"arrow_right": {"label_key":"sg_actions.arrow_right","short_key":"layer_short.arrow_right","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"sel_up": {"label_key":"sg_actions.sel_up","short_key":"layer_short.sel_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"sel_down": {"label_key":"sg_actions.sel_down","short_key":"layer_short.sel_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"sel_left": {"label_key":"sg_actions.sel_left","short_key":"layer_short.sel_left","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"sel_right": {"label_key":"sg_actions.sel_right","short_key":"layer_short.sel_right","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"word_prev": {"label_key":"sg_actions.word_prev","short_key":"layer_short.word_prev","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"word_next": {"label_key":"sg_actions.word_next","short_key":"layer_short.word_next","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"sel_word_prev": {"label_key":"sg_actions.sel_word_prev","short_key":"layer_short.sel_word_prev","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"sel_word_next": {"label_key":"sg_actions.sel_word_next","short_key":"layer_short.sel_word_next","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"line_start": {"label_key":"sg_actions.line_start","short_key":"layer_short.line_start","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"line_end": {"label_key":"sg_actions.line_end","short_key":"layer_short.line_end","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"sel_line_start": {"label_key":"layer_actions.sel_line_start","short_key":"layer_short.sel_line_start","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"sel_line_end": {"label_key":"layer_actions.sel_line_end","short_key":"layer_short.sel_line_end","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"para_prev": {"label_key":"sg_actions.para_prev","short_key":"layer_short.para_prev","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"para_next": {"label_key":"sg_actions.para_next","short_key":"layer_short.para_next","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"sel_para_prev": {"label_key":"layer_actions.sel_para_prev","short_key":"layer_short.sel_para_prev","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"sel_para_next": {"label_key":"layer_actions.sel_para_next","short_key":"layer_short.sel_para_next","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"doc_start": {"label_key":"sg_actions.doc_start","short_key":"layer_short.doc_start","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"doc_end": {"label_key":"sg_actions.doc_end","short_key":"layer_short.doc_end","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"sel_doc_start": {"label_key":"layer_actions.sel_doc_start","short_key":"layer_short.sel_doc_start","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"sel_doc_end": {"label_key":"layer_actions.sel_doc_end","short_key":"layer_short.sel_doc_end","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"move_line_up": {"label_key":"layer_actions.move_line_up","short_key":"layer_short.move_line_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"move_line_down": {"label_key":"layer_actions.move_line_down","short_key":"layer_short.move_line_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"duplicate_line_up": {"label_key":"layer_actions.duplicate_line_up","short_key":"layer_short.duplicate_line_up","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"duplicate_line_down": {"label_key":"layer_actions.duplicate_line_down","short_key":"layer_short.duplicate_line_down","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"new_line_below": {"label_key":"layer_actions.new_line_below","short_key":"layer_short.new_line_below","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"backspace": {"label_key":"sg_actions.backspace","short_key":"layer_short.backspace","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"delete": {"label_key":"sg_actions.delete","short_key":"layer_short.delete","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"enter": {"label_key":"sg_actions.enter","short_key":"layer_short.enter","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"tab": {"label_key":"sg_actions.tab","short_key":"layer_short.tab","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"escape": {"label_key":"sg_actions.escape","short_key":"layer_short.escape","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"escape_or_option_shift": {"label_key":"layer_actions.escape_or_option_shift","short_key":"layer_short.escape_or_option_shift","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"none": {"label_key":"sg_actions.none","short_key":"layer_short.none","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"maximize": {"label_key":"sg_actions.maximize","short_key":"layer_short.maximize","sign":"▣","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"snap_left": {"label_key":"sg_actions.snap_left","short_key":"layer_short.snap_left","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"snap_right": {"label_key":"sg_actions.snap_right","short_key":"layer_short.snap_right","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"window_to_monitor_left": {"label_key":"layer_actions.window_to_monitor_left","short_key":"layer_short.window_to_monitor_left","sign":"⧈←","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"window_to_monitor_right": {"label_key":"layer_actions.window_to_monitor_right","short_key":"layer_short.window_to_monitor_right","sign":"⧈→","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"brightness_up": {"label_key":"sg_actions.brightness_up","short_key":"layer_short.brightness_up","sign":"☼+","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"brightness_down": {"label_key":"sg_actions.brightness_down","short_key":"layer_short.brightness_down","sign":"☼−","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"vol_up": {"label_key":"sg_actions.vol_up","short_key":"layer_short.vol_up","sign":"♪+","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"vol_down": {"label_key":"sg_actions.vol_down","short_key":"layer_short.vol_down","sign":"♪−","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":true},
+		"mute": {"label_key":"sg_actions.mute","short_key":"layer_short.mute","sign":"♪×","platforms":["windows","macos","linux"],"reason_key":null,"repeatable":false},
+		"spotlight": {"label_key":"sg_actions.spotlight","short_key":"layer_short.spotlight","sign":"⌕","platforms":["macos"],"reason_key":"platform_reason.layer_spotlight_is_macos","repeatable":false}
 	},
 	"keys": [
 		{"code":"Escape","kind":"key","group":"function","geometry":{"ansi":{"row":0,"col":0,"width":1},"iso":{"row":0,"col":0,"width":1},"jis":{"row":0,"col":0,"width":1},"abnt":{"row":0,"col":0,"width":1}}},
@@ -232,7 +232,7 @@ const LAYER_EDITOR_DATA = {
 		{"code":"WheelRight","kind":"wheel","group":"wheel"}
 	],
 	"recommended": {
-		"all": {"KeyQ":"sel_doc_start","KeyW":"doc_start","KeyE":"doc_end","KeyR":"sel_doc_end","KeyT":"keystroke:F2","CapsLock":"backspace","KeyA":"sel_para_prev","KeyS":"arrow_up","KeyD":"arrow_down","KeyF":"sel_para_next","KeyG":"keystroke:F12","IntlBackslash":"duplicate_line_up","KeyZ":"move_line_up","KeyX":"move_line_down","KeyC":"duplicate_line_down","KeyV":"new_line_below","KeyY":"sel_line_start","KeyU":"sel_word_prev","KeyI":"sel_left","KeyO":"sel_right","KeyP":"sel_word_next","BracketLeft":"sel_line_end","KeyH":"window_to_monitor_left","KeyJ":"word_prev","KeyK":"arrow_left","KeyL":"arrow_right","Semicolon":"word_next","Quote":"window_to_monitor_right","KeyN":"maximize","KeyM":"line_start","Comma":"snap_left","Period":"snap_right","Slash":"line_end","AltRight":"escape"},
+		"all": {"KeyQ":"sel_doc_start","KeyW":"doc_start","KeyE":"doc_end","KeyR":"sel_doc_end","KeyT":"keystroke:F2","KeyA":"sel_para_prev","KeyS":"arrow_up","KeyD":"arrow_down","KeyF":"sel_para_next","KeyG":"keystroke:F12","IntlBackslash":"duplicate_line_up","KeyZ":"move_line_up","KeyX":"move_line_down","KeyC":"duplicate_line_down","KeyV":"new_line_below","KeyY":"sel_line_start","KeyU":"sel_word_prev","KeyI":"sel_left","KeyO":"sel_right","KeyP":"sel_word_next","BracketLeft":"sel_line_end","KeyH":"window_to_monitor_left","KeyJ":"word_prev","KeyK":"arrow_left","KeyL":"arrow_right","Semicolon":"word_next","Quote":"window_to_monitor_right","KeyN":"maximize","KeyM":"line_start","Comma":"snap_left","Period":"snap_right","Slash":"line_end","AltRight":"escape"},
 		"linux": {"WheelUp":"vol_up","WheelDown":"vol_down","Digit1":"repeat_count:1","Digit2":"repeat_count:2","Digit3":"repeat_count:3","Digit4":"repeat_count:4","Digit5":"repeat_count:5","Digit6":"repeat_count:6","Digit7":"repeat_count:7","Digit8":"repeat_count:8","Digit9":"repeat_count:9","Digit0":"repeat_count:10"},
 		"windows": {"WheelUp":"vol_up","WheelDown":"vol_down","Digit1":"repeat_count:1","Digit2":"repeat_count:2","Digit3":"repeat_count:3","Digit4":"repeat_count:4","Digit5":"repeat_count:5","Digit6":"repeat_count:6","Digit7":"repeat_count:7","Digit8":"repeat_count:8","Digit9":"repeat_count:9","Digit0":"repeat_count:10"},
 		"macos": {"WheelUp":"vol_up","WheelDown":"vol_down","Digit1":"keystroke:F1","Digit2":"keystroke:F2","Digit3":"keystroke:F3","Digit4":"keystroke:F4","Digit5":"keystroke:F5","Digit6":"keystroke:F6","Digit7":"keystroke:F7","Digit8":"keystroke:F8","Digit9":"keystroke:F9","Digit0":"keystroke:F10","Minus":"keystroke:F11","Equal":"keystroke:F12","Space":"spotlight","Tab":"keystroke:meta+Backquote","MetaRight":"escape_or_option_shift"}

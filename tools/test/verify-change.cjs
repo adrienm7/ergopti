@@ -161,7 +161,7 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	};
 	const problems = [];
 	for (const f of files) {
-		const m = f.match(/^apps\/ergoptia\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i);
+		const m = f.match(/^apps\/ergoptia\/src\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i);
 		if (!m) continue;
 		const absolute = path.resolve(repoRoot, f).replace(/\\/g, '/');
 		if (!fs.existsSync(absolute)) continue;
@@ -305,11 +305,12 @@ function hasAhkFunctionDefinition(source, name) {
 function checkScannedSymbolsExist(files) {
 	const testFiles = files.filter(
 		(f) =>
-			/apps\/ergoptia\/windows\/tests\/.*\.ahk$/.test(f) && fs.existsSync(path.join(REPO_ROOT, f))
+			/apps\/ergoptia\/src\/windows\/tests\/.*\.ahk$/.test(f) &&
+			fs.existsSync(path.join(REPO_ROOT, f))
 	);
 	if (testFiles.length === 0) return [];
 
-	const driverRoot = path.join(REPO_ROOT, repoRel('ergoptia'), 'windows');
+	const driverRoot = path.join(REPO_ROOT, repoRel('ergoptia', 'src'), 'windows');
 	let driverSource = '';
 	const walk = (dir) => {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -1176,6 +1177,34 @@ function runnableNaming(driver, file) {
 		.map((index) => tests[index]);
 }
 
+// The test files a driver's runner does not select: the helpers other tests load.
+const helperCache = new Map();
+/**
+ * The runnable tests of a driver that read a file: those that name it, and
+ * those that load a test helper reading it, however many helpers lie between.
+ * @param {string} driver windows, macos or linux.
+ * @param {string} file Repo-relative path.
+ * @returns {string[]} Test files.
+ */
+function testsReading(driver, file) {
+	if (!helperCache.has(driver)) {
+		const files = Features.driverTestHelpers(trackedFiles(), driver);
+		helperCache.set(driver, {
+			files,
+			naming: createNameSearch(files.map(readTracked), basenameCounts)
+		});
+	}
+	const helpers = helperCache.get(driver);
+	const reached = new Set([file]);
+	const found = new Set();
+	// A set grows while it is walked: each helper reached is asked for in turn.
+	for (const source of reached) {
+		for (const test of runnableNaming(driver, source)) found.add(test);
+		for (const index of helpers.naming(source)) reached.add(helpers.files[index]);
+	}
+	return [...found];
+}
+
 /**
  * The drivers that execute a changed file: shared AutoHotkey only Windows,
  * shared Lua macOS and Linux, a driver tree its own driver, anything else all.
@@ -1238,9 +1267,13 @@ function driverTestScope(files, changedText) {
 					Features.subAreaOf(file, domain)
 				))
 					selected.add(test);
+			// A shared data file is read by tests of other features too: the recommended
+			// navigation layer (layouts) by the tap-hold manager's (2026-12-23).
+			if (Features.isSharedData(file) && !Features.isMultiFeatureData(file))
+				for (const test of testsReading(driver, file)) selected.add(test);
 			if (fileDomains.size > 0 || !file.startsWith(`${Features.APP_ROOT}/`)) continue;
 			// No feature owns the file: run the tests of this driver that name it.
-			const naming = runnableNaming(driver, file);
+			const naming = testsReading(driver, file);
 			for (const test of naming) selected.add(test);
 			if (naming.length === 0) unscoped.get(driver).push(file);
 		}
@@ -1691,7 +1724,7 @@ function runGate(gate, info = {}) {
 	// native gates noninteractive and route that failure to the inherited receipt.
 	const args = ['/ErrorStdOut', spec.ahk];
 	const options = {
-		cwd: path.join(gateRoot, repoRel('ergoptia'), 'windows', 'tests'),
+		cwd: path.join(gateRoot, repoRel('ergoptia', 'src'), 'windows', 'tests'),
 		stdio: 'inherit',
 		windowsHide: true
 	};

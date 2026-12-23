@@ -38,9 +38,10 @@ const TESTS_PREFIX = `${APP_ROOT}/windows/tests/`;
  * @param {string[]} args Its selection.
  * @param {string[]|null} files Files below windows/tests/, listed for it.
  * @param {string} root Checkout whose driver runs.
+ * @param {string} [driver] Its Windows folder, when a base keeps it elsewhere.
  * @returns {object} spawnSync result with the parsed report as `wine`.
  */
-function execute(args, files, root) {
+function execute(args, files, root, driver = path.join(root, APP_ROOT, 'windows')) {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-change-wine-'));
 	const report = path.join(dir, 'report.json');
 	try {
@@ -51,7 +52,7 @@ function execute(args, files, root) {
 		}
 		const result = spawnSync(
 			process.execPath,
-			[SUITE, ...args, `--root=${root}`, `--report=${report}`],
+			[SUITE, ...args, `--driver=${driver}`, `--report=${report}`],
 			{ cwd: root, stdio: 'inherit' }
 		);
 		if (fs.existsSync(report))
@@ -85,10 +86,10 @@ function run(gate, mode, files, root) {
  * Runs exact test files again; none means the load check.
  * @returns {object|null} The report, or null when the run gave none.
  */
-function rerun(mode, files, root) {
-	if (mode === 'e2e') return execute(['--e2e'], null, root).wine || null;
-	if (files.length === 0) return execute(['--load-check'], null, root).wine || null;
-	return execute([], files, root).wine || null;
+function rerun(mode, files, root, driver) {
+	if (mode === 'e2e') return execute(['--e2e'], null, root, driver).wine || null;
+	if (files.length === 0) return execute(['--load-check'], null, root, driver).wine || null;
+	return execute([], files, root, driver).wine || null;
 }
 
 /**
@@ -97,14 +98,14 @@ function rerun(mode, files, root) {
  * @param {string} mode Its mode.
  * @param {string[]} files Files below windows/tests/.
  * @param {string} root The base checkout.
- * @param {string} tests Its windows/tests folder.
+ * @param {string} tests Its windows/tests folder, where that commit keeps it.
  * @returns {object|null} The report, or null when the base has none of them.
  */
 function baseReport(gate, mode, files, root, tests) {
 	const present = files.filter((file) => fs.existsSync(path.join(tests, file)));
 	if (files.length > 0 && present.length === 0) return null;
 	console.log(`verify-change: running ${gate} reds on the base under Wine...`);
-	return rerun(mode, present, root);
+	return rerun(mode, present, root, path.dirname(tests));
 }
 
 /**

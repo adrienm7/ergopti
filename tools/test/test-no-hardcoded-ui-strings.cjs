@@ -65,7 +65,7 @@ const { parse } = require('acorn');
 const { argumentsAt, tokens } = require('../lint/audit-gui-titles.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const BASELINE_PATH = path.join(__dirname, 'no-hardcoded-ui-strings-baseline.json');
 const SKIPPED_DIRECTORIES = new Set(['tests', 'vendor', '_generated', 'node_modules', '.git']);
 

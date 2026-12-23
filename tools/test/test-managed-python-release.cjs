@@ -81,7 +81,7 @@ assert.ok(
 assert.deepEqual(JSON.parse(output[METADATA_OUTPUT]), data.downloads);
 assert.equal(
 	LUA_LOCATOR_OUTPUT,
-	'apps/ergoptia/_shared/core/lifecycle/engine/core/managed_python_locator.lua'
+	'apps/ergoptia/src/_shared/core/lifecycle/engine/core/managed_python_locator.lua'
 );
 assert.match(
 	output[LUA_LOCATOR_OUTPUT],
@@ -193,8 +193,8 @@ for (const prefix of nativePrefixes) {
 		for (const relative of [
 			SOURCE,
 			IDENTIFIERS,
-			'apps/ergoptia/_shared/core/text/data/identifiers.sh',
-			'apps/ergoptia/macos/ai/engine/uv-release.sh'
+			'apps/ergoptia/src/_shared/core/text/data/identifiers.sh',
+			'apps/ergoptia/src/macos/ai/engine/uv-release.sh'
 		]) {
 			const target = path.join(temporary, relative);
 			fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -292,7 +292,7 @@ for (const prefix of nativePrefixes) {
 		// Without the shared identifiers the selection stops instead of naming a hostless URL.
 		const shellIdentifiers = path.join(
 			temporary,
-			'apps/ergoptia/_shared/core/text/data/identifiers.sh'
+			'apps/ergoptia/src/_shared/core/text/data/identifiers.sh'
 		);
 		const identifierBytes = fs.readFileSync(shellIdentifiers);
 		fs.unlinkSync(shellIdentifiers);
@@ -318,7 +318,7 @@ for (const prefix of nativePrefixes) {
 			'check mode preserves the edited projection'
 		);
 		generate(temporary);
-		const uv = path.join(temporary, 'apps/ergoptia/macos/ai/engine/uv-release.sh');
+		const uv = path.join(temporary, 'apps/ergoptia/src/macos/ai/engine/uv-release.sh');
 		fs.writeFileSync(uv, 'UV_RELEASE_VERSION="0.12.20"\n');
 		assert.throws(() => generate(temporary), /installed uv release/);
 	} finally {

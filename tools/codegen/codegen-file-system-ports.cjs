@@ -25,6 +25,7 @@ const TARGET = path.join(
 	REPO_ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'windows',
 	'_generated',
 	'file_system_ports.ahk'

@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = 'apps/ergoptia/windows/metrics/engine/privacy/trigger_roi.ahk';
+const SOURCE = 'apps/ergoptia/src/windows/metrics/engine/privacy/trigger_roi.ahk';
 // Written into the metrics package; its mount serves the file at the old engine path.
 const OUTPUT = require('../lib/repo-paths.cjs').rel(
 	'metrics',

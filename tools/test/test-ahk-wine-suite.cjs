@@ -311,6 +311,27 @@ withWine.run('ahk-parse', 'load-check', undefined, root);
 assert.ok(calls[2].args.includes('--load-check'));
 withWine.run('ahk-e2e', 'e2e', undefined, root);
 assert.ok(calls[3].args.includes('--e2e'));
+for (const { args } of calls)
+	assert.ok(args.includes(`--driver=${path.join(root, repoPaths.rel('ergoptia.windows'))}`));
+// A base whose driver sat in another folder once ran from a folder it did not have:
+// Wine did not start, and a test already red there counted as introduced.
+const oldBase = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-wine-base-'));
+try {
+	const oldDriver = path.join(oldBase, 'zz_old', 'windows');
+	const oldTests = path.join(oldDriver, 'tests');
+	fs.mkdirSync(oldTests, { recursive: true });
+	fs.writeFileSync(path.join(oldTests, 'a.ahk'), '');
+	for (const [mode, files] of [
+		['suite', ['a.ahk']],
+		['load-check', []],
+		['e2e', []]
+	]) {
+		withWine.baseReport('ahk-suite', mode, files, oldBase, oldTests);
+		assert.ok(calls.at(-1).args.includes(`--driver=${oldDriver}`), `${mode} on the base`);
+	}
+} finally {
+	fs.rmSync(oldBase, { recursive: true, force: true });
+}
 
 // ==================================================
 // ==================================================

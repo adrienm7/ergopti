@@ -40,6 +40,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { isDeepStrictEqual } = require('util');
+const { parse } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -373,6 +375,54 @@ try {
 		`not checked: ${uncovered.map((file) => path.relative(ROOT, file)).join(', ')}`
 	);
 	test('the shipped hotstring files are sorted and formatted', all.status === 0, all.stdout);
+
+	// The first sorter dropped 17 shipped rules on 2026-05-16, each for the
+	// comment after it. Every shipped file, shuffled and commented, keeps its rules.
+	const rulesOf = (text) => {
+		const { _meta: _, ...sections } = parse(text);
+		return Object.fromEntries(
+			Object.entries(sections).map(([name, blocks]) => [name, Object.assign({}, ...blocks)])
+		);
+	};
+	const scrambledPath = path.join(hotstringDir, 'scrambled.toml');
+	const formatScrambled = (text) => {
+		fs.writeFileSync(scrambledPath, text);
+		const run = spawnSync(PYTHON, [SCRIPT, '--hotstrings', scrambledPath], {
+			cwd: ROOT,
+			encoding: 'utf8'
+		});
+		return { run, text: fs.readFileSync(scrambledPath, 'utf8') };
+	};
+	const losses = expected.flatMap((file) => {
+		const original = fs.readFileSync(file, 'utf8');
+		let noted = 0;
+		const scrambled = original
+			.split(/\n(?=\[\[)/)
+			.map((block, index) => {
+				if (index === 0) return block;
+				const [header, ...lines] = block.split('\n');
+				const kept = lines.filter((line) => line && !line.startsWith('# ='));
+				return [header, ...kept.reverse()].join('\n');
+			})
+			.join('\n')
+			.replace(/^".*\}$/gm, (line) => (noted++ % 3 ? line : `${line}  # note ${noted}.`));
+		const { run, text } = formatScrambled(scrambled);
+		const notes = (text.match(/^# note \d+\.$/gm) ?? []).length;
+		const same = isDeepStrictEqual(rulesOf(text), rulesOf(original));
+		return run.status === 0 && same && notes === Math.ceil(noted / 3) ? [] : [file];
+	});
+	test(
+		'formatting any hotstring file keeps every rule and every comment',
+		losses.length === 0,
+		`rules or comments lost: ${losses.map((file) => path.relative(ROOT, file)).join(', ')}`
+	);
+	const unreadable = '[_meta]\nx = 1\n[[a]]\n"b" = { output = "c" } trailing\n';
+	const refused = formatScrambled(unreadable);
+	test(
+		'a line the formatter cannot read is refused, and the file is left as it was',
+		refused.run.status !== 0 && refused.text === unreadable,
+		refused.run.stdout
+	);
 
 	// The pre-commit hook formats the same files --all checks: its old pattern
 	// matched the catalogue root only and never formatted a language pack.

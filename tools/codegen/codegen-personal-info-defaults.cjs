@@ -19,7 +19,7 @@ const LUA_OUTPUT = repoPaths.rel(
 	'personal_info',
 	'defaults.lua'
 );
-const AHK_OUTPUT = 'apps/ergoptia/windows/_generated/personal_info_defaults.ahk';
+const AHK_OUTPUT = 'apps/ergoptia/src/windows/_generated/personal_info_defaults.ahk';
 
 /** Every value is a non-empty single-line string keyed by a lowercase identifier. */
 function validate(data) {

@@ -38,7 +38,7 @@ const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
 
-const root = path.resolve(__dirname, '../../apps/ergoptia');
+const root = path.resolve(__dirname, '../../apps/ergoptia/src');
 const tooltipDir = path.join(root, '_shared/core/ui/data/tooltip');
 
 const layoutJs = loadCjsModule(path.join(tooltipDir, 'layout.js'));
