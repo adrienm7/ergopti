@@ -107,7 +107,7 @@ _LRNF_Main() {
 	try {
 		_LRNF.Window.Show()
 		WinActivate("ahk_id " . _LRNF.Window.Hwnd)
-		_LRNF_Require(WinWaitActive("ahk_id " . _LRNF.Window.Hwnd, , 2), "The owned target must acquire focus.")
+		_LRNF_Require(WinWaitActive("ahk_id " . _LRNF.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned target must acquire focus.")
 		_LRNF.Edit.Focus()
 		_LRNF_Target()
 		for Name in ["Ctrl", "Alt", "Shift", "LWin", "RWin"]
@@ -125,13 +125,14 @@ _LRNF_Main() {
 		_LRNF_Require(RegisterLayoutRowPassthrough(_LRNF_Register, HotIf) == 48 * LAYOUT_ROW_PASSTHROUGH_PREFIXES.Length, "The genuine native registrar must install all original variants.")
 		SetTimer(_LRNF_Inject, -1)
 		Started := A_TickCount
-		while _LRNF.Received.Length == 0 && !IsObject(_LRNF.Failure) && A_TickCount - Started < 2000
+		while _LRNF.Received.Length == 0 && !IsObject(_LRNF.Failure) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if IsObject(_LRNF.Failure)
 			throw _LRNF.Failure
+		_LRNF_Require(_LRNF.Received.Length > 0, "The owned Edit received no keydown.")
 		_LRNF_ReleaseShift()
 		ObservedAt := A_TickCount
-		while (_LRNF.ObservedKeys == 0 || _LRNF.ObservedText == "") && A_TickCount - ObservedAt < 500
+		while (_LRNF.ObservedKeys == 0 || _LRNF.ObservedText == "") && A_TickCount - ObservedAt < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		Sleep(25)
 		FileAppend("OBSERVATION row-native-feed mode=" . _LRNF.Mode . " observer_level=" . _LRNF.Observer.MinSendLevel

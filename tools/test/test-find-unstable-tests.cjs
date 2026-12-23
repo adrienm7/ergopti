@@ -21,12 +21,27 @@ const SAMPLES = [
 		'short-deadline',
 		[
 			'	while State.Calls == 0 && TickElapsed(Started) < 15000 {',
-			'		&& ((A_TickCount - Started) & 0xFFFFFFFF) < 5000'
+			'		&& ((A_TickCount - Started) & 0xFFFFFFFF) < 5000',
+			'	AssertTrue(WinWaitActive("ahk_id " . Target.Hwnd, , 2), "active")',
+			'	ProcessWaitClose(Pid, 5)'
 		],
 		[
 			'	while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {',
 			'	while !Ready && TickElapsed(Started) < 2 * TEST_NATIVE_SETTLE_TIMEOUT_MS {',
-			'	while A_TickCount - Started < 100'
+			'	while A_TickCount - Started < 100',
+			'	WinWaitActive("ahk_id " . Target.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)',
+			'	WinWaitClose("ahk_id " . Hwnd)',
+			'	Bytes := ClipWait(0, 1)'
+		]
+	],
+	[
+		'lua',
+		'short-deadline',
+		['	local deadline = uv.hrtime() + 3000000000', '	local deadline = uv.hrtime() + 10 * 1e9'],
+		[
+			'	local deadline = uv.hrtime() + 60e9',
+			'	local deadline = uv.hrtime() + 50000000',
+			'	local deadline = uv.hrtime() + 2 * operation_ms * 1000000'
 		]
 	],
 	[

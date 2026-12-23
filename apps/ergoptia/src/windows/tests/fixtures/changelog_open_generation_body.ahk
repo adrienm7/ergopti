@@ -107,7 +107,7 @@ _CWOC_ShowCloseProbe(State, WParam, LParam, Msg, Hwnd) {
 		Before := _CLW_WindowEpoch
 		DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
-		while _CLW_WindowEpoch == Before && TickElapsed(Started) < 500
+		while _CLW_WindowEpoch == Before && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(1)
 		State.CloseEntered := _CLW_WindowEpoch != Before
 	} catch Any as Failure {
@@ -335,7 +335,7 @@ _CWNS_CloseNative(Environment, Mode) {
 		State.Armed := true
 		DllCall("User32\SendMessageW", "Ptr", State.Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
-		while !State.Fired && TickElapsed(Started) < 3000
+		while !State.Fired && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if State.Failure is Error
 			throw State.Failure

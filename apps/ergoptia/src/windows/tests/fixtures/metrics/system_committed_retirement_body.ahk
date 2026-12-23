@@ -62,7 +62,7 @@ _KSDC_Append(Entry, Guard, Commit) {
 		_KSDC.BeforeTimer := true
 		SetTimer(_KSDC.Timer, -1)
 		Started := A_TickCount
-		while !_KSDC.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < 2000
+		while !_KSDC.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_KSDC_Require(_KSDC.Done, "Native revocation must settle before the bridge result reaches Drain.")
 	} catch Any as Failure {

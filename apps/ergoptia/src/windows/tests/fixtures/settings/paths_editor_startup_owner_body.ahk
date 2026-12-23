@@ -134,7 +134,7 @@ _PWSO_CloseDuringCreate() {
 		CloseStarted := A_TickCount
 		while (DllCall("User32\IsWindow", "Ptr", OldHwnd, "Int")
 				|| _PathsEdWeb_SessionEpoch <= _PWSO.OldEpoch)
-				&& ((A_TickCount - CloseStarted) & 0xFFFFFFFF) < 1000
+				&& ((A_TickCount - CloseStarted) & 0xFFFFFFFF) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_PWSO_Require(!DllCall("User32\IsWindow", "Ptr", OldHwnd, "Int"),
 			"The production Close handler must actually destroy the original native window.")
@@ -315,7 +315,7 @@ _PWSO_FactoryDestroy(Window, Args*) {
 			"native close must address the exact owned successor")
 		DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
-		while (_PathsEdWeb_SessionEpoch == Epoch || DllCall("IsWindow", "Ptr", Hwnd, "Int")) && A_TickCount - Started < 1500
+		while (_PathsEdWeb_SessionEpoch == Epoch || DllCall("IsWindow", "Ptr", Hwnd, "Int")) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_PWSO.RetrySuccessorClosed := _PathsEdWeb_SessionEpoch != Epoch && !DllCall("IsWindow", "Ptr", Hwnd, "Int")
 		return Result
@@ -476,7 +476,7 @@ _PWSO_SubscriptionClose() {
 	_PWSO_Require(DllCall("PostMessageW", "Ptr", Hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Int"),
 		"The owned editor must admit the genuine WM_CLOSE")
 	Started := A_TickCount
-	while _PathsEdWeb_SessionEpoch == Epoch && A_TickCount - Started < 1000
+	while _PathsEdWeb_SessionEpoch == Epoch && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_PWSO.CloseObserved := _PathsEdWeb_SessionEpoch > Epoch && !IsObject(_PathsEdWeb_Gui)
 	_PWSO_Require(_PWSO.CloseObserved, "The actual Close must revoke the editor before add-event returns")

@@ -100,7 +100,7 @@ MF_ShouldFilter() {
 		_KSD_Require(!Result, "The real privacy predicate must accept both public contexts before scheduling input")
 		SetTimer(_KCNP_Timer, -1)
 		Started := A_TickCount
-		while !_KCNP.TimerDone && TickElapsed64(Started) < 2500
+		while !_KCNP.TimerDone && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		if IsObject(_KCNP.Failure)
 			throw _KCNP.Failure

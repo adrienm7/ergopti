@@ -116,7 +116,7 @@ _UCSO_CloseDuringCreate() {
 		Window := _UCSO.Windows[1], OldEpoch := _UC_WindowEpoch
 		DllCall("User32\SendMessageW", "Ptr", Window.hwnd, "UInt", 0x10, "Ptr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
-		while _UC_WindowEpoch == OldEpoch && TickElapsed(Started) < 1000
+		while _UC_WindowEpoch == OldEpoch && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_UCSO_Require(_UC_WindowEpoch > OldEpoch && _UC_ResetDone,
 			"the genuine close event must revoke the old public request")

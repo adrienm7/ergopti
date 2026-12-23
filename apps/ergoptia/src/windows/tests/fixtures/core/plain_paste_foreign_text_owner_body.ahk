@@ -196,7 +196,7 @@ _PPSN_Writer(Root, Client) {
 		}
 		if FileExist(Root . "\subject.done")
 			break
-		_PPSN_Require(TickElapsed(Started) < 12000, "The independent writer must retire within its existing private deadline.")
+		_PPSN_Require(TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The independent writer must retire within its existing private deadline.")
 		Sleep(10)
 	}
 	_PPSN_Require(Copied, "The independent writer must actually perform its requested native mutation.")

@@ -177,7 +177,7 @@ _HCPO_Actor() {
 		DllCall("User32\SendMessageW", "Ptr", Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 		Started := A_TickCount
 		while (_HC_Session is Map || _HC_Retiring || _HC_Opening
-			|| DllCall("User32\IsWindowVisible", "Ptr", Hwnd, "Int")) && TickElapsed64(Started) < 1000
+			|| DllCall("User32\IsWindowVisible", "Ptr", Hwnd, "Int")) && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_HCPO_Require(!(_HC_Session is Map) && !_HC_Retiring && !_HC_Opening && _HC_WindowEpoch > OldEpoch
 			&& !DllCall("User32\IsWindowVisible", "Ptr", Hwnd, "Int"), "The genuine native Close must return before reopen.")
@@ -216,7 +216,7 @@ _HCPO_Log(Line) {
 		_HCPO_CheckArchive(_HCPO.A)
 		SetTimer(_HCPO_Actor, -1)
 		Started := A_TickCount
-		while !_HCPO.ActorDone && !IsObject(_HCPO.Failure) && TickElapsed64(Started) < 5000
+		while !_HCPO.ActorDone && !IsObject(_HCPO.Failure) && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_HCPO_Require(_HCPO.ActorDone, "The real timer actor must finish before old A's logger returns.")
 	} catch Any as Failure {

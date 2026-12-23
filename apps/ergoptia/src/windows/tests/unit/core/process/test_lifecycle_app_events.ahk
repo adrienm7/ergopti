@@ -49,7 +49,7 @@ _PLCAE_RealChildIsReported() {
 		Sleep(500)
 		Run('"' . Executable . '" "' . Script . '"', Root, "Hide", &Pid)
 		AssertTrue(_PLCAE_AwaitEvent(Events, "launch", 10000), "the launch of a new executable must be reported")
-		AssertTrue(ProcessWaitClose(Pid, 15) == 0, "the probe child must exit on its own")
+		AssertTrue(ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) == 0, "the probe child must exit on its own")
 		Pid := 0
 		AssertTrue(_PLCAE_AwaitEvent(Events, "quit", 10000), "the exit of its last process must be reported")
 		AssertEqual(2, Events.Length, "each transition must be reported exactly once")
@@ -57,7 +57,7 @@ _PLCAE_RealChildIsReported() {
 		PLC_Stop()
 		if Pid
 			ProcessClose(Pid)
-		ProcessWaitClose(Name, 5)
+		ProcessWaitClose(Name, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
 		DirDelete(Root, true)
 	}
 }

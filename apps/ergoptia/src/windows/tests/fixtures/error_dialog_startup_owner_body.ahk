@@ -176,7 +176,7 @@ _EDOS_Create(Hwnd) {
 	; An independent observer prevents Promise.task's unobserved-rejection error;
 	; the original rejecting await and its exact failure are never replaced.
 	_EDOS.Pending.promise.onSettled((*) => 0, (*) => 0)
-	SetTimer(_EDOS.Timeout, -3000)
+	SetTimer(_EDOS.Timeout, -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 	SetTimer(_EDOS.Actor, -1)
 	_EDOS_Phase("SDK controller pending promise ready to return; await remains vendored")
 	return _EDOS.Pending.promise
@@ -192,7 +192,7 @@ _EDOS_NativeClose(Page) {
 	DllCall("User32\SendMessageW", "Ptr", Page.Hwnd, "UInt", 0x10, "UPtr", 0, "Ptr", 0, "Ptr")
 	_EDOS_Phase("after native WM_CLOSE send")
 	Started := A_TickCount
-	while _ED_WindowEpoch <= Before && TickElapsed64(Started) < 1000
+	while _ED_WindowEpoch <= Before && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_EDOS_Require(_ED_WindowEpoch > Before, "The native Close must revoke its exact epoch.")
 	if Retain
@@ -221,7 +221,7 @@ _EDOS_Actor() {
 		if InStr(_EDOS.Mode, "reopen") {
 			LoggerError("EDStartupB", "Controlled successor error B")
 			Started := A_TickCount
-			while (_EDOS.Pages.Length < 2 || !_EDOS_Ready(_EDOS.Pages[2])) && TickElapsed64(Started) < 2000 {
+			while (_EDOS.Pages.Length < 2 || !_EDOS_Ready(_EDOS.Pages[2])) && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS") {
 				if IsObject(_EDOS.Failure)
 					throw _EDOS.Failure
 				Sleep(10)
@@ -401,7 +401,7 @@ _EDOS_Main() {
 			if LoggerFlushSettled()
 				break
 			Critical("Off")
-			_EDOS_Require(TickElapsed64(Started) < 3000, "The logger must settle before the source error.")
+			_EDOS_Require(TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS"), "The logger must settle before the source error.")
 			Sleep(10)
 		}
 		_EDOS_Phase("before LoggerError A")
@@ -411,7 +411,7 @@ _EDOS_Main() {
 		Started := A_TickCount
 		; Main cannot resume from the presenter's interrupt until its Open stack
 		; has unwound. ActorDone alone, observed inside that actor, is not an ACK.
-		while _EDOS.Pages.Length == 0 && TickElapsed64(Started) < 5000
+		while _EDOS.Pages.Length == 0 && TickElapsed64(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_EDOS_Phase("Main observation wait returned; before observation")
 		_EDOS_Observe(), Observed := true

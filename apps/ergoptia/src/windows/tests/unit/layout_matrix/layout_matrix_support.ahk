@@ -175,7 +175,7 @@ LM_Live(Class, Body, InitialText := "") {
 	try {
 		Window.Show()
 		Receiver.Focus()
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , 2), "the private receiver must become foreground")
+		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000), "the private receiver must become foreground")
 		AssertEqual(Window.Hwnd, DllCall("GetForegroundWindow", "Ptr"), "the private window must own the foreground")
 		DllCall("ActivateKeyboardLayout", "Ptr", Layout.Hkl, "UInt", 0, "Ptr")
 		AssertEqual(Layout.Hkl, DllCall("GetKeyboardLayout", "UInt", 0, "Ptr"),

@@ -126,7 +126,7 @@ _OSPC_Main() {
 	try {
 		_OSPC.Window.Show()
 		WinActivate("ahk_id " . _OSPC.Window.Hwnd)
-		_OSPC_Require(WinWaitActive("ahk_id " . _OSPC.Window.Hwnd, , 2), "The owned receiver window must become active before original control injection.")
+		_OSPC_Require(WinWaitActive("ahk_id " . _OSPC.Window.Hwnd, , EnvGet("ERGOPTI_TEST_SETTLE_MS") / 1000), "The owned receiver window must become active before original control injection.")
 		_OSPC.A.Focus()
 		DllCall("SendMessageW", "Ptr", _OSPC.A.Hwnd, "UInt", 0xB1, "Ptr", -1, "Ptr", -1)
 		_OSPC_Target()
@@ -146,7 +146,7 @@ _OSPC_Main() {
 		if _OSPC.Mode != "escape-native"
 			OneShotShift()
 		Started := A_TickCount
-		while !_OSPC.FollowingSent && !IsObject(_OSPC.Failure) && A_TickCount - Started < 1500
+		while !_OSPC.FollowingSent && !IsObject(_OSPC.Failure) && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(5)
 		Sleep(50)
 		if IsObject(_OSPC.Failure)

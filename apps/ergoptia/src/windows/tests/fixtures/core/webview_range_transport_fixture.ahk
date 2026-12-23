@@ -31,7 +31,7 @@ global _NWRT_BrowserHandle := 0
 global _NWRT_Owner := Map("token", "native-range-fixture", "stage", _NWRT_Root . "\stage.json")
 global _NWRT_Ready := false, _NWRT_Result := false, _NWRT_Finished := false
 OnExit(_NWRT_Cleanup)
-SetTimer(_NWRT_Timeout, -30000)
+SetTimer(_NWRT_Timeout, -EnvGet("ERGOPTI_TEST_SETTLE_MS"))
 _NWRT_Controller := WebView2.create(_NWRT_Gui.Hwnd, , 0, _NWRT_Profile, "", 0,
 	A_ScriptDir . "\..\..\..\vendor\64bit\WebView2Loader.dll")
 _NWRT_Controller.IsVisible := false

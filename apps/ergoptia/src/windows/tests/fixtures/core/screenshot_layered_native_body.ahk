@@ -59,7 +59,7 @@ _SCLP_Main() {
 		Started := GestureCaptureRegion(140, 140, 1, 1, "save", Path, _SCLP_Done.Bind(State))
 		_SCLP_Require(Started is Integer && Started == 1, "real public capture must start")
 		Tick := A_TickCount
-		while !State.Calls && A_TickCount - Tick < 10000
+		while !State.Calls && A_TickCount - Tick < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 			Sleep(10)
 		_SCLP_Require(State.Calls == 1 && State.Ok && FileExist(Path), "real worker must publish exact PNG")
 		Pixel := _GestureScreenshotWithGdiplus(_SCLP_ReadPixel.Bind(Path))
