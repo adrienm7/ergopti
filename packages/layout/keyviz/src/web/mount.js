@@ -218,7 +218,9 @@ function inkMeter(root) {
  * @param {'fingers'|object|null} [config.colorLegend] - The colours the legend explains.
  * @param {(char: string) => string|null|Promise<string|null>} [config.characterName] -
  *   The name of one character, for the magnifier.
- * @returns {object} The controller: update, destroy, view, element, exportSvg, exportPng.
+ * @returns {{update: (change: object) => void, element: HTMLElement, view: () => object,
+ *   layerState: () => {layer: string, deadKey: string|null}, exportSvg: () => string,
+ *   exportPng: () => Promise<Blob>, destroy: () => void}} The controller.
  * @throws {Error} When the container already holds a keyboard.
  */
 export function mountKeyviz(container, config) {

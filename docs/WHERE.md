@@ -159,7 +159,7 @@ The browser adapters of the keyboard features: CapsWord, the navigation layer an
 
 ### keyviz
 
-Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free. (package, `@ergopti/keyviz`)
+Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency. (package, `@ergopti/keyviz`)
 
 - The module: [`packages/layout/keyviz`](../packages/layout/keyviz)
 - Add or change a keyboard geometry: [`packages/layout/keyviz/src/common/geometries`](../packages/layout/keyviz/src/common/geometries)

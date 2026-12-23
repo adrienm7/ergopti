@@ -2,8 +2,66 @@
 
 # @ergopti/keyviz
 
-Draw any macOS `.keylayout` on any keyboard geometry, as an accessible SVG and a table. No dependency, no build
-step: plain ES modules that run in a browser and in Node.
+Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency.
+
+![The Ergopti layout drawn on an ISO keyboard: each key shows its characters alone, with Shift, with AltGr and with both.](https://raw.githubusercontent.com/adrienm7/ergopti/main/packages/layout/keyviz/docs/ergopti-on-iso.png)
+
+Give it the `.keylayout` file of any layout (macOS uses them, and Ukelele and
+[Kalamine](https://github.com/OneDeadKey/kalamine) write them). It draws each character where it is typed,
+dead keys included, and the reader can press Shift, open a dead key or change the keyboard. Every key can be
+reached from a keyboard and read by a screen reader. It is not the desktop app also named Keyviz, which shows
+the keys you press.
+
+```sh
+npm install @ergopti/keyviz
+```
+
+Without a page, in Node or on a server:
+
+<!-- example -->
+
+```js
+import { buildViewModel, getGeometry, parseKeylayout, renderSvg } from '@ergopti/keyviz';
+
+// A tiny layout of two keys; read a real .keylayout file the same way.
+const model = parseKeylayout(
+	`<?xml version="1.1" encoding="UTF-8"?>
+<keyboard group="126" id="-5" name="Tiny" maxout="1">
+	<layouts><layout first="0" last="207" mapSet="set" modifiers="mods" /></layouts>
+	<modifierMap id="mods" defaultIndex="0">
+		<keyMapSelect mapIndex="0"><modifier keys="" /></keyMapSelect>
+		<keyMapSelect mapIndex="1"><modifier keys="anyShift" /></keyMapSelect>
+	</modifierMap>
+	<keyMapSet id="set">
+		<keyMap index="0"><key code="0" output="a" /><key code="1" output="s" /></keyMap>
+		<keyMap index="1"><key code="0" output="A" /><key code="1" output="S" /></keyMap>
+	</keyMapSet>
+</keyboard>`,
+	{ convention: 'ansi' }
+);
+for (const [code, layers] of Object.entries(model.keys))
+	console.log(`${code}: ${layers.base?.text}, with Shift ${layers.shift?.text}`);
+
+// Any board of the package: iso, ansi, ergodox, moonlander, planck…
+const board = renderSvg(buildViewModel(model, getGeometry('ergodox'), { deadKey: null }));
+console.log(board.startsWith('<svg') ? 'The board is drawn.' : 'No drawing.');
+```
+
+It prints:
+
+```text
+KeyA: a, with Shift A
+KeyS: s, with Shift S
+The board is drawn.
+```
+
+In a page, `mountKeyviz` gives the interactive board of the picture ([Public API](#public-api)). An SVG takes
+its colours from the stylesheet, `@ergopti/keyviz/keyviz.css`.
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The options of
+`options.keys` are the newest part and will still grow. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), whose site draws all its keyboards with it: try one in the
+[playground](https://ergopti.fr/playground).
 
 ## Purpose
 

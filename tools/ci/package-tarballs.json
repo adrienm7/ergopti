@@ -40,6 +40,74 @@
 				"package.json": true
 			}
 		},
+		"@ergopti/keyviz": {
+			"max_bytes": 91000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"package.json": true,
+				"src": {
+					"common": {
+						"action_legend.js": true,
+						"geometries": {
+							"apple.js": true,
+							"build.js": true,
+							"ergonomic.js": true,
+							"index.js": true,
+							"rows.js": true,
+							"staggered.js": true
+						},
+						"geometry.js": true,
+						"index.js": true,
+						"keycodes.js": true,
+						"keylayout.js": true,
+						"layers.js": true,
+						"legends.js": true,
+						"panels.js": true,
+						"render.js": true,
+						"text.js": true,
+						"view_model.js": true
+					},
+					"web": {
+						"exporter.js": true,
+						"index.js": true,
+						"keyviz.css": true,
+						"mount.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"action_legend.d.ts": true,
+							"geometries": {
+								"apple.d.ts": true,
+								"build.d.ts": true,
+								"ergonomic.d.ts": true,
+								"index.d.ts": true,
+								"rows.d.ts": true,
+								"staggered.d.ts": true
+							},
+							"geometry.d.ts": true,
+							"index.d.ts": true,
+							"keycodes.d.ts": true,
+							"keylayout.d.ts": true,
+							"layers.d.ts": true,
+							"legends.d.ts": true,
+							"panels.d.ts": true,
+							"render.d.ts": true,
+							"text.d.ts": true,
+							"view_model.d.ts": true
+						},
+						"web": {
+							"exporter.d.ts": true,
+							"index.d.ts": true,
+							"mount.d.ts": true
+						}
+					}
+				}
+			}
+		},
 		"@ergopti/tap-hold": {
 			"max_bytes": 30000,
 			"files": {

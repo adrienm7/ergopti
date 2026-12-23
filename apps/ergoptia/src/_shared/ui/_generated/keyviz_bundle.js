@@ -588,16 +588,29 @@ var KEYVIZ = (function(exports) {
 		return when ? whenCell(index, when) : null;
 	}
 	/**
+	* What a key types in one layer: a text, a control character, or a dead key.
+	* @typedef {{kind: 'text'|'control', text: string, state?: undefined, terminator?: undefined}
+	*   | {kind: 'dead', state: string, terminator: string, text?: undefined}} Cell
+	*/
+	/**
+	* The model a keyboard view draws.
+	* @typedef {object} LayoutModel
+	* @property {string} name - The layout's name.
+	* @property {string} convention - The key numbering it was read with.
+	* @property {{id: string, index: number, modifiers: object[]}[]} layers
+	* @property {Object<string, string>} combinations - Modifier combination to layer id.
+	* @property {Object<string, Object<string, Cell>>} keys - W3C code to layer id to cell.
+	* @property {Object<string, {state: string, terminator: string,
+	*   keys: Object<string, Object<string, Cell>>}>} deadKeys - By dead-key state.
+	* @property {number[]} unmappedCodes - The key codes no W3C code names.
+	*/
+	/**
 	* Builds the model a keyboard view draws from a canonical form.
 	* @param {object} canonical - From readKeylayout.
 	* @param {{convention?: 'ansi'|'iso'}} [options] - How the file numbers the two
 	*   keys Apple ISO and ANSI boards swap: `ansi` (Apple's kVK names, code 50 left
 	*   of 1, the default) or `iso` (code 10 left of 1).
-	* @returns {{name: string, convention: string, layers: object[], combinations:
-	*   Object<string,string>, keys: Object<string,Object<string,object>>, deadKeys:
-	*   Object<string,object>, unmappedCodes: number[]}} keys: W3C code → layer id →
-	*   cell; deadKeys: state → {state, terminator, keys: code → layer → cell}. A
-	*   cell is {kind: 'text'|'control', text} or {kind: 'dead', state, terminator}.
+	* @returns {LayoutModel}
 	* @throws {KeylayoutError} On an unknown convention or a broken reference.
 	*/
 	function buildLayoutModel(canonical, options = {}) {
@@ -677,7 +690,7 @@ var KEYVIZ = (function(exports) {
 	* Reads a .keylayout straight into the model a keyboard view draws.
 	* @param {string} text - The file's text.
 	* @param {{convention?: 'ansi'|'iso'}} [options] - See buildLayoutModel.
-	* @returns {object} The layout model.
+	* @returns {LayoutModel} The layout model.
 	*/
 	function parseKeylayout(text, options = {}) {
 		return buildLayoutModel(readKeylayout(text), options);
@@ -3889,7 +3902,7 @@ var KEYVIZ = (function(exports) {
 	* reaches directly.
 	* @param {object} model - From parseKeylayout.
 	* @param {object} labels - Merged labels (mergeLabels).
-	* @param {Object<string, object|null>} [overlays] - Overlay layers the board offers, by layer id.
+	* @param {Object<string, object|null>|undefined} overlays - Overlay layers the board offers, by layer id.
 	* @param {(terminator: string) => string} deadLegend - The legend of a dead key.
 	* @returns {Array<{id: string, label: string, state: object}>}
 	*/
@@ -5489,7 +5502,9 @@ var KEYVIZ = (function(exports) {
 	* @param {'fingers'|object|null} [config.colorLegend] - The colours the legend explains.
 	* @param {(char: string) => string|null|Promise<string|null>} [config.characterName] -
 	*   The name of one character, for the magnifier.
-	* @returns {object} The controller: update, destroy, view, element, exportSvg, exportPng.
+	* @returns {{update: (change: object) => void, element: HTMLElement, view: () => object,
+	*   layerState: () => {layer: string, deadKey: string|null}, exportSvg: () => string,
+	*   exportPng: () => Promise<Blob>, destroy: () => void}} The controller.
 	* @throws {Error} When the container already holds a keyboard.
 	*/
 	function mountKeyviz(container, config) {
