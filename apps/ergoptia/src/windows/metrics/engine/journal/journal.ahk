@@ -377,14 +377,18 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 ; still reversible. A detached flush keeps its only snapshot in the interrupted
 ; thread, so its latch must be checked before attempting this handoff. Any I/O
 ; failure restores the queue and refuses shutdown before producers are stopped.
-; Reason names the refusal for the shutdown log: flush_in_progress and
-; journal_busy settle on their own, the others are persistence debt.
+; Reason names the refusal for the shutdown log; KL_FlushRefusalSettles tells the
+; ones that settle on their own from persistence debt.
 KL_FlushShutdownReady(Port := 0, FlushBufferFn := KL_FlushBuffer, &Reason := "") {
 	Reason := ""
 	PreviousCritical := Critical("On")
 	try {
 		if Keystats._flush_in_progress {
 			Reason := "flush_in_progress"
+			return false
+		}
+		if KL_DataSqlAppendActive() {
+			Reason := "sql_append_in_progress"
 			return false
 		}
 	} finally {
@@ -421,11 +425,18 @@ KL_FlushShutdownReady(Port := 0, FlushBufferFn := KL_FlushBuffer, &Reason := "")
 	return false
 }
 
-; True once neither a detached flush nor a journal handoff holds persistence:
-; the two refusals of KL_FlushShutdownReady that settle on their own.
+; Whether a refusal of KL_FlushShutdownReady ends by itself, once the thread that
+; the exit interrupted resumes.
+KL_FlushRefusalSettles(Reason) {
+	return Reason == "flush_in_progress" || Reason == "sql_append_in_progress" || Reason == "journal_busy"
+}
+
+; True once no detached flush, SQL append or journal handoff holds persistence: what
+; the refusals of KL_FlushRefusalSettles wait for.
 KL_FlushHandoffSettled(Port := 0) {
 	PreviousCritical := Critical("On")
-	try return !Keystats._flush_in_progress && !IsObject(_KL_JournalOwnerFor(Port)._Token)
+	try return !Keystats._flush_in_progress && !KL_DataSqlAppendActive()
+		&& !IsObject(_KL_JournalOwnerFor(Port)._Token)
 	finally Critical(PreviousCritical)
 }
 

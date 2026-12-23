@@ -1416,7 +1416,7 @@ Ergopti_OnShutdown(reason, code) {
 			; same exit is retried once it ends instead of asking the user again.
 			; Braces: a one-line try would claim this else as its own clause.
 			KeystatsRetry := 0
-			if (KeystatsFlushReason == "flush_in_progress" || KeystatsFlushReason == "journal_busy") {
+			if KL_FlushRefusalSettles(KeystatsFlushReason) {
 				try LoggerInfo("Lifecycle",
 					"Shutdown deferred while a keystats flush settles ({1}).", KeystatsFlushReason)
 				_LifecycleArmFlushExitRetry(reason, code)

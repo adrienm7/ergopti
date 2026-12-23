@@ -338,7 +338,8 @@ _TQA_ExitOverFlush(Scenario) {
 				"_LifecycleAbandonExitRetry", "_LifecycleReloadRetry", "_LifecycleRetrySupersededExit", "_LifecycleAnswerVetoedQuit",
 				"ActivateExitApp", "_LifecycleQuitFacts", "_LifecycleQuitSchedule", "_LifecycleQuitRetryOwned",
 				"LifecycleNoteExitRequester", "_LifecycleExitRequesterText", "_LifecycleLogExitRequest",
-				"KL_AwaitFlushHandoff", "KL_FlushHandoffSettled", "LoggerShutdownRefusalSettles"] {
+				"KL_AwaitFlushHandoff", "KL_FlushHandoffSettled", "KL_FlushRefusalSettles",
+				"LoggerShutdownRefusalSettles"] {
 			Body := _DriverFuncBody(Name)
 			Assert(Body != "", "the production function is extracted: " . Name)
 			Source .= Body . "`n"
@@ -440,6 +441,15 @@ _TQA_ReadOverQuit() {
 		"an interrupted file read settles like a flush")
 }
 Test("quit: a Quit that interrupted a file read retries itself (quit-over-log-flush)", _TQA_ReadOverQuit)
+
+_TQA_QuitOverSqlAppend() {
+	Receipt := _TQA_ExitOverFlush("append")
+	AssertContains(Receipt, "exited=1 reason=Exit vetoes=1 armed=0 errors=0 notices=0",
+		"one Quit is enough while the statistics are being written")
+	AssertContains(Receipt, "Shutdown deferred while a keystats flush settles (sql_append_in_progress)",
+		"the deferral names what it waits for")
+}
+Test("quit: a Quit that interrupted a statistics append retries itself (quit-over-sql-append)", _TQA_QuitOverSqlAppend)
 
 _TQA_SinkStillRefuses() {
 	Receipt := _TQA_ExitOverFlush("sink")
