@@ -2440,6 +2440,12 @@ metrics_overlay_slack_bytes = 268435456
 # 250 ms lock budget. Swift: main.swift LauncherLog, LoggerDatagramWorker.swift.
 file_lock_retry_ms = 1
 
+# How long the embedded runtime must have run before the launcher moves the
+# `.previous` copy an earlier update left beside the app to the Trash: longer
+# than a start that fails late, so the older app stays while it may be needed.
+# Swift: main.swift (LauncherTimings).
+previous_copy_retire_delay_ms = 60000
+
 # Pause between tries of the sole-launcher lock while an update relaunch hands
 # it over (50 tries). Swift: main.swift, LauncherInstanceOwnership.swift.
 instance_lock_retry_ms = 100

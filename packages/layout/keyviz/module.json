@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "keyviz",
 	"kind": "package",
-	"description": "Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free.",
+	"description": "Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency.",
 	"entry": "src/web/index.js",
 	"test": "npm test --workspace @ergopti/keyviz",
 	"platforms": {

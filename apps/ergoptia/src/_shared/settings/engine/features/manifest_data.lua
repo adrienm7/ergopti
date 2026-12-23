@@ -127,7 +127,7 @@ M.features = {
 		path = "hotstrings.reminder_mode", id = "reminder_mode", section = "hotstrings", default = "off", type = "enum", description_key = "menu.hotstrings.reminder_mode", platforms = { "ahk", "hs", "linux" }, recommended = "off", family = "setting", enum_values = { "off", "reminder", "strict" },
 	},
 	{
-		path = "hotstrings.typed_languages", id = "typed_languages", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.typed_languages", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting", enum_values = { "de", "en", "es", "fr", "it" },
+		path = "hotstrings.typed_languages", id = "typed_languages", section = "hotstrings", default = {  }, type = "array", description_key = "menu.hotstrings.typed_languages", platforms = { "ahk", "hs", "linux" }, recommended = { "en" }, family = "setting", enum_values = { "de", "en", "es", "fr", "it" },
 	},
 	{
 		path = "hotstrings.typed_languages_apps", id = "typed_languages_apps", section = "hotstrings", default = {  }, type = "map", description_key = "menu.hotstrings.typed_languages_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
@@ -266,6 +266,9 @@ M.features = {
 	},
 	{
 		path = "hotstrings.rolls.english_negation", id = "english_negation", section = "hotstrings.rolls", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.rolls.english_negation", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true }, family = "feature",
+	},
+	{
+		path = "hotstrings.rolls.english_words", id = "english_words", section = "hotstrings.rolls", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.rolls.english_words", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true }, family = "feature",
 	},
 	{
 		path = "hotstrings.rolls.equal_string", id = "equal_string", section = "hotstrings.rolls", default = { enabled = false }, type = "feature", description_key = "menu.hotstrings.rolls.equal_string", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true }, family = "feature",

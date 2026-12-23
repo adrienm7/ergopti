@@ -735,8 +735,9 @@ description_key = "menu.hotstrings.reminder_mode"
 id = "typed_languages"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
 default = []
-recommended = []
+recommended = ["en"]
 family = "setting"
+rule_exception = "Maintainer decision of 2026-12-23: the recommended corrections change sixteen common English words (theatre, naive), so English is protected with them, at the cost of « même » or « théâtre » until it is unticked."
 type = "array"
 enum_values = ["de", "en", "es", "fr", "it"]
 description_key = "menu.hotstrings.typed_languages"
@@ -1214,6 +1215,17 @@ recommended = { enabled = true }
 family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.rolls.english_negation"
+
+# The English words the rolls would change (ship's, Qatar), left as typed:
+# generated entries, see the header of the rolls catalogue's section.
+[[features.hotstrings.rolls]]
+id = "english_words"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false }
+recommended = { enabled = true }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.rolls.english_words"
 
 [[features.hotstrings.rolls]]
 id = "equal_string"

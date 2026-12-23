@@ -528,7 +528,14 @@ twin `language_conflicts.ahk`), and shared vectors in
 `packages/features/hotstrings/tests/common/unit/language_conflicts_vectors.json`. A catalogue
 entry tagged `conflicts = [...]` is skipped by the matcher while one of its
 languages is typed in the window in front: the mask is read again only when the
-foreground window changes, so a language change needs no reload. A disabled
+foreground window changes, so a language change needs no reload. The tags
+come from `tools/build/tag-hotstring-conflicts.cjs`; a word list that declares `forms`
+(English) also counts possessives, contractions, closing punctuation, capitals and
+frequent names. A dictionary alone missed « ship's » → « shicts » and « president's » →
+« presiden't s » until 2026-12-23: `test-hotstring-english-words.cjs` types whole books. A
+mask saves a rule only when it completes on the same key (`iraqi` over `qi`, never `qatar`
+over `qa`). Windows hand-codes some rolls (`nt'`), which carry no tag: the generated masks
+of `rolls.english_words` reach them, a tag does not. A disabled
 entry is keyed `group/section/trigger`, with the trigger as written in the
 catalogue (`source_trigger`, not a case variant), and is skipped by the loader,
 so turning one off or back on must reload its group (Windows

@@ -1,8 +1,9 @@
 # .github/workflows/ci-release.yml
 #
 # Release checks that every lane ran and that the plan validate persisted is
-# intact, renders the promotional film, then publishes: tag, assets (the film
-# among them), Sparkle feed, Homebrew cask and notes.
+# intact, renders the promotional film, updates the published macOS
+# applications to this source, then publishes: tag, assets (the film among
+# them), Sparkle feed, Homebrew cask and notes.
 # ci.yml calls it once every lane has finished and hands it the lane results;
 # only a push to main or dev reaches Publish, and only this workflow receives
 # write permission and the publication secrets.
@@ -155,6 +156,17 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # An installed macOS copy updates with the code it already has, so only the
+  # published applications show that they accept this source: they are updated
+  # to it on a Mac, and Publish waits for the verdict.
+  macos-update:
+    name: 'Update the published applications'
+    needs: [publication-plan]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    uses: ./.github/workflows/macos-update-proof.yml
+    with:
+      publishing_tag: ${{ needs.publication-plan.outputs.tag }}
+
   # ============================================================
   # ============================================================
   # ======= 3/ Publish the release — tag, assets, feed =========
@@ -167,7 +179,7 @@ jobs:
   # A missing plan fails preflight instead of silently skipping publication.
   release:
     name: 'Publish'
-    needs: [publication-plan, promo-film]
+    needs: [publication-plan, promo-film, macos-update]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:

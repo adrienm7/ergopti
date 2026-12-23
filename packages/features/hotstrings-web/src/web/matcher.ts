@@ -18,7 +18,8 @@
  * 4. Word start: the character before the trigger must not be a word character
  *    (ASCII letter, digit, `_`, `@`, or any non-ASCII character, the magic key
  *    included); the start of `before` is a word start.
- * 5. An output equal to what was typed fires nothing (the no-op guard).
+ * 5. An output equal to what was typed wins its place and changes nothing: it
+ *    masks every lower rule (`iraqi` over `qi`), as in the three drivers.
  * 6. French typography: a no-break or narrow no-break space between a trigger
  *    and a typed `:` or `;` is tolerated and replaced with the trigger.
  * Each keystroke walks a trie of reversed, case-folded triggers from the
@@ -310,7 +311,6 @@ export class HotstringMatcher {
 			output = conform(hotstring.output, typed, entry.compared);
 		}
 		if (hotstring.wordStart && prev !== null && isWordChar(prev)) return null;
-		if (output === typed) return null;
 		return output;
 	}
 
@@ -318,6 +318,34 @@ export class HotstringMatcher {
 	private withoutMagic(typed: string): string {
 		const magic = this.magicKey;
 		return magic !== '' && typed.endsWith(magic) ? typed.slice(0, -magic.length) : typed;
+	}
+
+	/**
+	 * The edit of an end-key trigger.
+	 * @param end The winner.
+	 * @param key The key that fires it.
+	 * @param isChar Whether that key types a character.
+	 * @param spacing The no-break space French typography put before the key.
+	 */
+	private endEdit(end: Candidate, key: string, isChar: boolean, spacing: string): Expansion {
+		const { hotstring } = end.entry;
+		const consume = hotstring.terminator === 'consume' || this.consumed.has(key);
+		const restore = this.withoutMagic(end.typed);
+		const deleteCount = end.typed.length + spacing.length;
+		if (consume) {
+			return { hotstring, deleteCount, insert: end.output, consumedKey: true, restore };
+		}
+		if (!isChar) {
+			return { hotstring, deleteCount, insert: end.output, consumedKey: false, restore };
+		}
+		const echo = spacing + key;
+		return {
+			hotstring,
+			deleteCount,
+			insert: end.output + echo,
+			consumedKey: true,
+			restore: restore + echo
+		};
 	}
 
 	/**
@@ -348,35 +376,16 @@ export class HotstringMatcher {
 		}
 		const ending = this.best(body, (node) => node.ending.filter(fires));
 
-		if (ending && (!immediate || endBeatsImmediate(ending, immediate))) {
-			const { hotstring } = ending.entry;
-			const consume = hotstring.terminator === 'consume' || this.consumed.has(key);
-			const restore = this.withoutMagic(ending.typed);
-			const deleteCount = ending.typed.length + spacing.length;
-			if (consume) {
-				return { hotstring, deleteCount, insert: ending.output, consumedKey: true, restore };
-			}
-			if (!isChar) {
-				return { hotstring, deleteCount, insert: ending.output, consumedKey: false, restore };
-			}
-			const echo = spacing + key;
-			return {
-				hotstring,
-				deleteCount,
-				insert: ending.output + echo,
-				consumedKey: true,
-				restore: restore + echo
-			};
-		}
-		if (immediate) {
-			return {
-				hotstring: immediate.entry.hotstring,
-				deleteCount: immediate.typed.length - key.length,
-				insert: immediate.output,
-				consumedKey: true,
-				restore: this.withoutMagic(immediate.typed)
-			};
-		}
-		return null;
+		const end = ending && (!immediate || endBeatsImmediate(ending, immediate)) ? ending : null;
+		const winner = end ?? immediate;
+		if (!winner || winner.output === winner.typed) return null;
+		if (end) return this.endEdit(end, key, isChar, spacing);
+		return {
+			hotstring: winner.entry.hotstring,
+			deleteCount: winner.typed.length - key.length,
+			insert: winner.output,
+			consumedKey: true,
+			restore: this.withoutMagic(winner.typed)
+		};
 	}
 }

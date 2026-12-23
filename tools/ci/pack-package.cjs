@@ -1,0 +1,289 @@
+// tools/ci/pack-package.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Package Packer
+ * DESCRIPTION:
+ * Builds the tarball of one repository package exactly as npm receives it. The
+ * « Publish packages » workflow uploads this file, and the tarball gate
+ * (test-package-tarballs.cjs) installs the same one in an empty folder, so
+ * what is tested is what is published.
+ *
+ * FEATURES & RATIONALE:
+ * 1. A stage outside the checkout: the package is copied there with the
+ *    repository's LICENSE, which a module root does not hold, and built there,
+ *    so no build output ever lands in the tree.
+ * 2. Types for every package: a JavaScript entry gets declarations read from
+ *    its JSDoc (types/), a TypeScript entry is compiled to JavaScript and
+ *    declarations (dist/), because Node refuses TypeScript below node_modules.
+ * 3. Two export maps: the repository reads the sources through "exports";
+ *    "publishConfig.exports" is what npm receives, and replaces it here.
+ * 4. Classic scripts (globals the app's pages load with <script>) become one ES
+ *    module, their scripts joined in the order a page loads them. Their data
+ *    keeps only what "publishConfig.classicScripts.data.keep" names, so what
+ *    may not be redistributed stays out unless someone writes its name there.
+ * 5. A package is prepared when its package.json has a publishConfig. It stays
+ *    "private" until the maintainer releases it; packing never changes that.
+ *
+ * USAGE:
+ *     node pack-package.cjs <package folder> <output folder>
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const vm = require('node:vm');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const execFileAsync = promisify(execFile);
+
+// Never part of a stage: installed dependencies and what only the repository reads.
+const LEFT_OUT = new Set(['node_modules', 'tests', 'docs', 'coverage']);
+
+// The script and dependency fields that mean nothing to an installer.
+const REPOSITORY_FIELDS = ['scripts', 'devDependencies', 'overrides'];
+
+/** Where the declarations of a JavaScript package go, inside the package. */
+const TYPES_DIR = 'types';
+
+/** Where a TypeScript package is compiled to, inside the package. */
+const DIST_DIR = 'dist';
+
+/**
+ * Runs a Node script and rejects with its output when it fails. Asynchronous,
+ * so that the gate checks several packages at once.
+ * @param {string} script The script's path.
+ * @param {string[]} args Its arguments.
+ * @param {string} cwd The working directory.
+ * @returns {Promise<string>} Its standard output.
+ */
+async function runNode(script, args, cwd) {
+	try {
+		return (await execFileAsync(process.execPath, [script, ...args], { cwd })).stdout;
+	} catch (error) {
+		throw new Error(
+			`${path.basename(script)} ${args.join(' ')} failed (${error.code})\n${error.stdout}${error.stderr}`
+		);
+	}
+}
+
+/**
+ * Finds the npm that came with this Node, run through Node so that Windows
+ * needs no shell.
+ * @returns {string} The path of npm-cli.js.
+ */
+function npmCli() {
+	const inPrefix = ['node_modules', 'npm', 'bin', 'npm-cli.js'];
+	const bin = path.dirname(fs.realpathSync(process.execPath));
+	const candidates = [path.join(bin, ...inPrefix), path.join(bin, '..', 'lib', ...inPrefix)];
+	const found = candidates.find((file) => fs.existsSync(file));
+	if (!found) throw new Error(`no npm beside Node: looked for ${candidates.join(' and ')}`);
+	return found;
+}
+
+/**
+ * Lists the files an export map names.
+ * @param {unknown} exportsMap A package.json "exports" value.
+ * @returns {string[]} The targets, each starting with ./.
+ */
+function exportTargets(exportsMap) {
+	if (typeof exportsMap === 'string') return [exportsMap];
+	if (!exportsMap || typeof exportsMap !== 'object') return [];
+	return Object.values(exportsMap).flatMap(exportTargets);
+}
+
+/**
+ * Arranges a tarball's files as folders, the form package-tarballs.json keeps
+ * them in: a list of src/… would read as paths of the repository.
+ * @param {string[]} files Paths inside the tarball.
+ * @returns {object} Each folder's content by name; a file's value is true.
+ */
+function fileTree(files) {
+	const tree = {};
+	for (const file of files) {
+		const folders = file.split('/');
+		const name = folders.pop();
+		let node = tree;
+		for (const folder of folders) node = node[folder] ??= {};
+		node[name] = true;
+	}
+	return tree;
+}
+
+/**
+ * Keeps the named parts of a data object.
+ * @param {object} data The whole data.
+ * @param {Record<string, true|string[]>} keep Key to true for the whole value,
+ *   or to the ids kept of a list.
+ * @returns {object} The kept part, in the order of keep.
+ */
+function keepData(data, keep) {
+	return Object.fromEntries(
+		Object.entries(keep).map(([key, wanted]) => {
+			if (!(key in data)) throw new Error(`the data has no « ${key} »`);
+			if (wanted === true) return [key, data[key]];
+			const kept = wanted.map((id) => {
+				const item = data[key].find((candidate) => candidate.id === id);
+				if (!item) throw new Error(`« ${key} » of the data has no « ${id} »`);
+				return item;
+			});
+			return [key, kept];
+		})
+	);
+}
+
+/**
+ * Joins classic scripts into one ES module, whose named exports are the
+ * members of their global.
+ * @param {string} stage The staged package.
+ * @param {{scripts: string[], global: string, data?: {script: string, global: string,
+ *   keep: Record<string, true|string[]>}}} classic What publishConfig declares.
+ * @returns {string} The module's path inside the package.
+ */
+function joinClassicScripts(stage, { scripts, global: name, data }) {
+	const read = (rel) => fs.readFileSync(path.join(stage, rel), 'utf8');
+	const context = vm.createContext({});
+	const parts = scripts.map(read);
+	if (data) {
+		vm.runInContext(read(data.script), context);
+		const kept = keepData(vm.runInContext(data.global, context), data.keep);
+		parts.unshift(`const ${data.global} = ${JSON.stringify(kept)};\n`);
+	}
+	const probe = vm.createContext({});
+	vm.runInContext(parts.join('\n'), probe);
+	const members = vm.runInContext(`Object.keys(${name})`, probe);
+	const entry = `${DIST_DIR}/index.mjs`;
+	fs.mkdirSync(path.join(stage, DIST_DIR), { recursive: true });
+	fs.writeFileSync(
+		path.join(stage, entry),
+		`${parts.join('\n')}\nexport const { ${members.join(', ')} } = ${name};\n`
+	);
+	return entry;
+}
+
+/**
+ * Compiles the stage: declarations for a JavaScript entry (beside a joined
+ * one), JavaScript and declarations for a TypeScript one.
+ * @param {string} stage The staged package.
+ * @param {string} entry The entry to compile, relative to the package.
+ * @returns {Promise<void>}
+ */
+async function compile(stage, entry) {
+	const typescript = entry.endsWith('.ts');
+	const joined = entry.startsWith(`${DIST_DIR}/`);
+	const root = typescript || joined ? path.posix.dirname(entry) : '.';
+	const options = [
+		'--target ES2022 --module NodeNext --lib ES2022,DOM --declaration --skipLibCheck',
+		typescript
+			? `--strict --rootDir ${root} --outDir ${DIST_DIR}`
+			: `--allowJs --emitDeclarationOnly --rootDir ${root} --outDir ${joined ? DIST_DIR : TYPES_DIR}`
+	];
+	const tsc = require.resolve('typescript/bin/tsc');
+	await runNode(tsc, [entry, '--ignoreConfig', ...options.join(' ').split(' ')], stage);
+	if (!typescript) return;
+	// tsc leaves the components and their hand-written declarations behind.
+	for (const name of fs.readdirSync(path.join(stage, root)))
+		if (/\.svelte(\.d\.ts)?$/.test(name))
+			fs.copyFileSync(path.join(stage, root, name), path.join(stage, DIST_DIR, name));
+}
+
+/**
+ * Rewrites the staged package.json into the one npm receives.
+ * @param {object} pkg The repository's package.json.
+ * @returns {object} The published one.
+ */
+function publishedManifest(pkg) {
+	const { exports: publicExports, classicScripts, ...publishConfig } = pkg.publishConfig;
+	const published = { ...pkg, exports: publicExports, publishConfig };
+	// The repository's entry is one of the scripts the module was joined from.
+	if (classicScripts) {
+		delete published.main;
+		published.type = 'module';
+	}
+	for (const field of REPOSITORY_FIELDS) delete published[field];
+	return published;
+}
+
+/**
+ * Packs one prepared package.
+ * @param {string} dir The package's folder.
+ * @param {string} outDir An existing folder that receives the tarball.
+ * @param {{license?: string}} [options] The licence file, the repository's by default.
+ * @returns {Promise<{name: string, version: string, file: string, files: string[], bytes: number}>}
+ *   The tarball, the paths it holds (sorted) and its size.
+ */
+async function packPackage(
+	dir,
+	outDir,
+	{ license = path.join(repoPaths.REPO_ROOT, 'LICENSE') } = {}
+) {
+	const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+	if (!pkg.publishConfig || !pkg.publishConfig.exports)
+		throw new Error(`${pkg.name}: not prepared, its package.json has no publishConfig.exports`);
+	const { classicScripts } = pkg.publishConfig;
+	const source = exportTargets(pkg.exports)[0];
+	if (!classicScripts && !source) throw new Error(`${pkg.name}: "exports" names no entry`);
+	const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-pack-'));
+	try {
+		fs.cpSync(dir, stage, {
+			recursive: true,
+			filter: (source) => !LEFT_OUT.has(path.relative(dir, source))
+		});
+		fs.copyFileSync(license, path.join(stage, 'LICENSE'));
+		const entry = classicScripts
+			? joinClassicScripts(stage, classicScripts)
+			: source.replace(/^\.\//, '');
+		await compile(stage, entry);
+		const published = publishedManifest(pkg);
+		fs.writeFileSync(
+			path.join(stage, 'package.json'),
+			`${JSON.stringify(published, null, '\t')}\n`
+		);
+		const missing = exportTargets(published.exports).filter(
+			(target) => !target.includes('*') && !fs.existsSync(path.join(stage, target))
+		);
+		if (missing.length) throw new Error(`${pkg.name}: exports name no file: ${missing.join(', ')}`);
+		const args = ['pack', '--json', '--ignore-scripts', '--pack-destination', path.resolve(outDir)];
+		const [packed] = JSON.parse(await runNode(npmCli(), args, stage));
+		return {
+			name: pkg.name,
+			version: pkg.version,
+			file: path.join(path.resolve(outDir), packed.filename),
+			files: packed.files.map((file) => file.path).sort(),
+			bytes: packed.size
+		};
+	} finally {
+		fs.rmSync(stage, { recursive: true, force: true });
+	}
+}
+
+if (require.main === module) {
+	const [dir, outDir, ...rest] = process.argv.slice(2);
+	if (!dir || !outDir || rest.length) {
+		process.stderr.write('usage: pack-package.cjs <package folder> <output folder>\n');
+		process.exit(2);
+	}
+	fs.mkdirSync(outDir, { recursive: true });
+	packPackage(path.resolve(dir), outDir).then(
+		({ file }) => process.stdout.write(`${file}\n`),
+		(error) => {
+			process.stderr.write(`pack-package: ${error.message}\n`);
+			process.exitCode = 1;
+		}
+	);
+}
+
+module.exports = Object.freeze({
+	TYPES_DIR,
+	DIST_DIR,
+	runNode,
+	npmCli,
+	exportTargets,
+	fileTree,
+	packPackage
+});

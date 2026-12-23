@@ -10,6 +10,7 @@
 		"render": "npm run prepare-data && node src/common/scripts/render.mjs",
 		"poster": "npm run prepare-data && node src/common/scripts/poster.mjs",
 		"check-flicker": "node src/common/scripts/check-flicker.mjs",
+		"check-keyboards": "npm run prepare-data && node tests/common/e2e/check-keyboards.mjs",
 		"gifs": "npm run prepare-data && node src/common/scripts/render-gifs.mjs",
 		"capture:screen": "powershell -NoProfile -ExecutionPolicy Bypass -File src/windows/record-screen.ps1",
 		"typecheck": "tsc --noEmit",

@@ -83,6 +83,9 @@ export function charted(key) {
 	return out;
 }
 
+/** A position without the noise that adding tenths of a unit leaves. */
+const tidy = (value) => Math.round(value * 1e6) / 1e6;
+
 /**
  * One row of keys laid side by side from x0.
  * @param {number} y - Row position in key units.
@@ -97,9 +100,9 @@ export function row(y, x0, specs) {
 	for (const spec of specs) {
 		const item = typeof spec === 'string' ? { code: spec } : spec;
 		const { gap = 0, ...rest } = item;
-		x += gap;
+		x = tidy(x + gap);
 		keys.push(charted({ ...rest, x, y }));
-		x += item.w ?? 1;
+		x = tidy(x + (item.w ?? 1));
 	}
 	return keys;
 }

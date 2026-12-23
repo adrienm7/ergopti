@@ -16,8 +16,10 @@
  *    [project] table without the « Private :: Do Not Upload » classifier).
  *    No package list is kept in the workflow.
  * 2. Fail fast: a package that leaves private without the provenance
- *    settings, a version or its README, or a registry answer other than
- *    found or not found, stops the plan rather than publishing half of it.
+ *    settings, a version, its README or the repository npm compares with the
+ *    provenance, or a registry answer other than found or not found, stops the
+ *    plan rather than publishing half of it. A prepared package (a
+ *    publishConfig, still private) is held to the same rules before its day.
  * 3. Version-driven releases: a package is published once per version, when
  *    that version reaches main; bumping the version is the release request.
  * 4. Pure core: planPublication() takes the registry and a file reader, so
@@ -41,6 +43,38 @@ const PYPI_JSON = 'https://pypi.org/pypi';
 
 // A SemVer 2.0 version, the form both registries accept from this repository.
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
+
+// The repository npm and its provenance name, read from the one URL that spells it.
+const REPOSITORY_URL = `git+${repoPaths.manifest.release_download.split('/releases/')[0]}.git`;
+
+/**
+ * Lists what a package.json lacks to be published.
+ * @param {object} pkg The package.json.
+ * @param {string} dir The package's repository-relative folder.
+ * @returns {string[]} The problems, each naming the file.
+ */
+function npmProblems(pkg, dir) {
+	const where = `${dir}/package.json`;
+	const { publishConfig = {}, repository = {} } = pkg;
+	const problems = [];
+	if (!SEMVER.test(String(pkg.version)))
+		problems.push(`${where}: version « ${pkg.version} » is not SemVer`);
+	if (publishConfig.access !== 'public' || publishConfig.provenance !== true)
+		problems.push(
+			`${where}: a public package declares publishConfig { access: "public", provenance: true }`
+		);
+	if (!publishConfig.exports)
+		problems.push(`${where}: a public package names what npm receives in publishConfig.exports`);
+	if (typeof pkg.license !== 'string' || pkg.license === '')
+		problems.push(`${where}: a public package names its license`);
+	if (!Array.isArray(pkg.files) || !pkg.files.includes('README.md'))
+		problems.push(`${where}: a public package ships its README.md through "files"`);
+	if (repository.url !== REPOSITORY_URL || repository.directory !== dir)
+		problems.push(
+			`${where}: a public package declares repository { url: "${REPOSITORY_URL}", directory: "${dir}" }, which npm compares with the provenance`
+		);
+	return problems;
+}
 
 /**
  * Reads the [project] table of a pyproject.toml: its name, version and
@@ -90,24 +124,10 @@ function planPublication(modules, readFile) {
 		if (module.kind === 'app') continue;
 		const pkgText = readFile(`${module.dir}/package.json`);
 		const pkg = pkgText === null ? null : JSON.parse(pkgText);
-		if (pkg && pkg.private !== true) {
-			const where = `${module.dir}/package.json`;
-			if (!SEMVER.test(String(pkg.version)))
-				problems.push(`${where}: version « ${pkg.version} » is not SemVer`);
-			if (
-				!pkg.publishConfig ||
-				pkg.publishConfig.access !== 'public' ||
-				pkg.publishConfig.provenance !== true
-			)
-				problems.push(
-					`${where}: a public package declares publishConfig { access: "public", provenance: true }`
-				);
-			if (typeof pkg.license !== 'string' || pkg.license === '')
-				problems.push(`${where}: a public package names its license`);
-			if (!Array.isArray(pkg.files) || !pkg.files.includes('README.md'))
-				problems.push(`${where}: a public package ships its README.md through "files"`);
+		if (pkg && (pkg.private !== true || pkg.publishConfig))
+			problems.push(...npmProblems(pkg, module.dir));
+		if (pkg && pkg.private !== true)
 			plan.npm.push({ name: pkg.name, dir: module.dir, version: String(pkg.version) });
-		}
 		const pyText = readFile(`${module.dir}/pyproject.toml`);
 		const project = pyText === null ? null : readPyProject(pyText);
 		if (project && !project.classifiers.includes(PRIVATE_CLASSIFIER)) {
@@ -190,6 +210,7 @@ if (require.main === module)
 
 module.exports = Object.freeze({
 	PRIVATE_CLASSIFIER,
+	REPOSITORY_URL,
 	readPyProject,
 	planPublication,
 	registryHolds

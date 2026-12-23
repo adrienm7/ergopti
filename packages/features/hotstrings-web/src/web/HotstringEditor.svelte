@@ -21,18 +21,12 @@
 		saveDraft,
 		validateDraft,
 		type DraftProblem,
-		type EditorLabels
+		type HotstringEditorProps
 	} from './editor_model.js';
 	import type { HotstringFileError } from './toml.js';
 	import type { Hotstring } from './types.js';
 
-	interface Props {
-		hotstrings?: Hotstring[];
-		labels?: Partial<EditorLabels>;
-		onchange?: (list: Hotstring[]) => void;
-	}
-
-	let { hotstrings = $bindable([]), labels = {}, onchange }: Props = $props();
+	let { hotstrings = $bindable([]), labels = {}, onchange }: HotstringEditorProps = $props();
 
 	const text = $derived({ ...DEFAULT_LABELS, ...labels });
 	const uid = Math.random().toString(36).slice(2, 8);

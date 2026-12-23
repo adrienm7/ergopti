@@ -647,6 +647,9 @@ assemble_app() {
 	# tools/test/test-macos-bundle-payload.cjs proves every runtime reference
 	# still resolves in this set.
 	node "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"
+	# What the swap script of an installed version looks for in this one.
+	bash "$REPO_ROOT/tools/build/add-macos-published-update-probes.sh" "$res" "$app_root/macos" \
+		|| fail "The probes of the published updaters could not be added."
 	# The app's Lua carries no comment; every statement keeps its line number, so
 	# a trace names the repository's lines. Before codesign seals the resources.
 	node "$REPO_ROOT/tools/build/compact-lua-payload.cjs" "$app_root" \

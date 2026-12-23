@@ -29,7 +29,8 @@ const PUBLIC_PKG = {
 	version: '1.2.3',
 	license: 'MIT',
 	files: ['src', 'README.md'],
-	publishConfig: { access: 'public', provenance: true }
+	repository: { type: 'git', url: Plan.REPOSITORY_URL, directory: 'p/zz-public' },
+	publishConfig: { access: 'public', provenance: true, exports: { '.': './index.js' } }
 };
 
 /**
@@ -79,8 +80,32 @@ function reader(files) {
 			/version « 1\.0 » is not SemVer/.test(error.message) &&
 			/publishConfig/.test(error.message) &&
 			/license/.test(error.message) &&
-			/README\.md/.test(error.message)
+			/README\.md/.test(error.message) &&
+			/publishConfig\.exports/.test(error.message) &&
+			/repository \{ url/.test(error.message)
 	);
+}
+
+// npm refuses a provenance whose repository differs, so another URL or folder
+// stops the plan, for a prepared package that is still private too.
+{
+	const modules = [{ name: 'zz-public', dir: 'p/zz-public', kind: 'package' }];
+	const plan = (changes) =>
+		Plan.planPublication(
+			modules,
+			reader({ 'p/zz-public/package.json': { ...PUBLIC_PKG, ...changes } })
+		);
+	const { repository } = PUBLIC_PKG;
+	assert.match(repository.url, /^git\+https:\/\/github\.com\/[\w-]+\/[\w-]+\.git$/);
+	assert.deepEqual(plan({ private: true }).npm, [], 'a prepared private package is not published');
+	for (const wrong of [
+		{ repository: { ...repository, url: `${repository.url}x` } },
+		{ repository: { ...repository, directory: 'p/elsewhere' } },
+		{ repository: undefined }
+	]) {
+		assert.throws(() => plan(wrong), /repository \{ url/);
+		assert.throws(() => plan({ ...wrong, private: true }), /repository \{ url/);
+	}
 }
 
 // PyPI: a [project] table publishes, the private classifier withholds it, a missing version is refused.
@@ -148,12 +173,14 @@ function reader(files) {
 	const jobs = workflow.split(/^ {2}(?=[a-z]+:\n)/m).slice(1);
 	const idToken = jobs.filter((job) => /id-token: write/.test(job)).map((job) => job.split(':')[0]);
 	assert.deepEqual(idToken, ['npm', 'pypi'], 'only the two upload jobs may mint an OIDC token');
-	assert.match(workflow, /npm publish "\.\/\$PACKAGE_DIR" --provenance --access public/);
+	assert.match(workflow, /node tools\/ci\/pack-package\.cjs "\$PACKAGE_DIR" /);
+	assert.match(workflow, /npm publish "\$TARBALL" --provenance --access public/);
 	assert.match(workflow, /uses: pypa\/gh-action-pypi-publish@release\/v1/);
+	// The npm tarball gets it from the packer, which test-package-tarballs.cjs checks.
 	assert.equal(
 		workflow.match(/cp LICENSE "\$PACKAGE_DIR\/LICENSE"/g)?.length,
-		2,
-		'both registries receive the repository LICENSE inside the package'
+		1,
+		'PyPI receives the repository LICENSE inside the package'
 	);
 	assert.match(workflow, /environment: pypi/);
 

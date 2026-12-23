@@ -2,10 +2,10 @@
 
 # @ergopti/hotstrings-web
 
-## Unreleased
+## 0.1.0
 
-- `TypographyEngine`: apostrophes, quotation marks, no-break spaces, ellipses and
-  dashes while typing, the browser port of the shared rules.
-- Moved to `packages/features/hotstrings-web` with the module template: the
-  code is in `src/web/`, the tests in `tests/web/unit/`; the package entry and
-  its editor entry keep their names.
+- First version: the matcher, the placeholders, the Backspace undo, the
+  typography engine, the TOML reader and writer and the Svelte editor, compiled
+  to JavaScript with type declarations.
+- A rule whose output is its own trigger masks the shorter rules under it, as in the
+  desktop drivers.

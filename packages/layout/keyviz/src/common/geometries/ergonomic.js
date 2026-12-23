@@ -33,6 +33,12 @@ const STAGGER = [0.25, 0.25, 0.125, 0, 0.125, 0.25];
 // ======= 1/ ErgoDox =========
 // ============================
 
+// The ErgoDox's own column stagger, and the keys of one unit and a half, tall,
+// of its inner columns: qmk_firmware/keyboards/ergodox_ez, pinned by
+// tests/common/unit/ergodox.test.js. Its thumb clusters, which that file draws
+// straight, turn about the letter block's lower inner corner.
+const ERGODOX_STAGGER = [0.375, 0.375, 0.125, 0, 0.125, 0.25];
+
 function ergodox() {
 	const left = columns({
 		hand: 'left',
@@ -40,7 +46,7 @@ function ergodox() {
 		y0: 0,
 		columns: [
 			{
-				dy: STAGGER[0],
+				dy: ERGODOX_STAGGER[0],
 				w: 1.5,
 				finger: 'pinky',
 				keys: [
@@ -51,67 +57,90 @@ function ergodox() {
 					null
 				]
 			},
-			{ dy: STAGGER[1], finger: 'pinky', keys: ['Digit1', 'KeyQ', 'KeyA', 'KeyZ', blank('L_B1')] },
-			{ dy: STAGGER[2], finger: 'ring', keys: ['Digit2', 'KeyW', 'KeyS', 'KeyX', blank('L_B2')] },
-			{ dy: STAGGER[3], finger: 'middle', keys: ['Digit3', 'KeyE', 'KeyD', 'KeyC', blank('L_B3')] },
-			{ dy: STAGGER[4], finger: 'index', keys: ['Digit4', 'KeyR', 'KeyF', 'KeyV', blank('L_B4')] },
-			{ dy: STAGGER[5], finger: 'index', keys: ['Digit5', 'KeyT', 'KeyG', 'KeyB', null] }
+			{
+				dy: ERGODOX_STAGGER[1],
+				finger: 'pinky',
+				keys: ['Digit1', 'KeyQ', 'KeyA', 'KeyZ', blank('L_B1')]
+			},
+			{
+				dy: ERGODOX_STAGGER[2],
+				finger: 'ring',
+				keys: ['Digit2', 'KeyW', 'KeyS', 'KeyX', blank('L_B2')]
+			},
+			{
+				dy: ERGODOX_STAGGER[3],
+				finger: 'middle',
+				keys: ['Digit3', 'KeyE', 'KeyD', 'KeyC', blank('L_B3')]
+			},
+			{
+				dy: ERGODOX_STAGGER[4],
+				finger: 'index',
+				keys: ['Digit4', 'KeyR', 'KeyF', 'KeyV', blank('L_B4')]
+			},
+			{ dy: ERGODOX_STAGGER[5], finger: 'index', keys: ['Digit5', 'KeyT', 'KeyG', 'KeyB', null] }
 		]
 	});
-	left.push({ id: 'L_B0', x: 0.5, y: 4 + STAGGER[0], hand: 'left', finger: 'pinky' });
+	left.push({ id: 'L_B0', x: 0.5, y: 4 + ERGODOX_STAGGER[0], hand: 'left', finger: 'pinky' });
 	left.push(
-		{ id: 'L_I0', x: 6.5, y: 0.25, w: 1.5, hand: 'left', finger: 'index' },
-		{ id: 'L_I1', x: 6.5, y: 1.25, w: 1.5, h: 1.5, hand: 'left', finger: 'index' },
-		{ id: 'L_I2', x: 6.5, y: 2.75, w: 1.5, h: 1.5, hand: 'left', finger: 'index' }
+		{ id: 'L_I0', x: 6.5, y: 0.25, hand: 'left', finger: 'index' },
+		{ id: 'L_I1', x: 6.5, y: 1.25, h: 1.5, hand: 'left', finger: 'index' },
+		{ id: 'L_I2', x: 6.5, y: 2.75, h: 1.5, hand: 'left', finger: 'index' }
 	);
 	const leftThumb = rotated(
 		[
-			{ id: 'L_T0', x: 8, y: 4.5 },
-			{ id: 'L_T1', x: 9, y: 4.5 },
-			{ id: 'L_T2', x: 9, y: 5.5 },
-			{ id: 'L_T3', x: 7, y: 5.5, h: 2 },
-			{ id: 'L_T4', x: 8, y: 5.5, h: 2 },
-			{ id: 'L_T5', x: 9, y: 6.5 }
+			{ id: 'L_T0', x: 7.5, y: 4.5 },
+			{ id: 'L_T1', x: 8.5, y: 4.5 },
+			{ id: 'L_T2', x: 8.5, y: 5.5 },
+			{ id: 'L_T3', x: 6.5, y: 5.5, h: 2 },
+			{ id: 'L_T4', x: 7.5, y: 5.5, h: 2 },
+			{ id: 'L_T5', x: 8.5, y: 6.5 }
 		].map((key) => ({ ...key, hand: 'left', finger: 'thumb' })),
 		25,
-		7,
+		6.5,
 		4.5
 	);
 	const right = columns({
 		hand: 'right',
-		x0: 13,
+		x0: 12,
 		y0: 0,
 		columns: [
-			{ dy: STAGGER[5], finger: 'index', keys: ['Digit6', 'KeyY', 'KeyH', 'KeyN', null] },
-			{ dy: STAGGER[4], finger: 'index', keys: ['Digit7', 'KeyU', 'KeyJ', 'KeyM', blank('R_B4')] },
+			{ dy: ERGODOX_STAGGER[5], finger: 'index', keys: ['Digit6', 'KeyY', 'KeyH', 'KeyN', null] },
 			{
-				dy: STAGGER[3],
+				dy: ERGODOX_STAGGER[4],
+				finger: 'index',
+				keys: ['Digit7', 'KeyU', 'KeyJ', 'KeyM', blank('R_B4')]
+			},
+			{
+				dy: ERGODOX_STAGGER[3],
 				finger: 'middle',
 				keys: ['Digit8', 'KeyI', 'KeyK', 'Comma', blank('R_B3')]
 			},
-			{ dy: STAGGER[2], finger: 'ring', keys: ['Digit9', 'KeyO', 'KeyL', 'Period', blank('R_B2')] },
 			{
-				dy: STAGGER[1],
+				dy: ERGODOX_STAGGER[2],
+				finger: 'ring',
+				keys: ['Digit9', 'KeyO', 'KeyL', 'Period', blank('R_B2')]
+			},
+			{
+				dy: ERGODOX_STAGGER[1],
 				finger: 'pinky',
 				keys: ['Digit0', 'KeyP', 'Semicolon', 'Slash', blank('R_B1')]
 			},
 			{
-				dy: STAGGER[0],
+				dy: ERGODOX_STAGGER[0],
 				w: 1.5,
 				finger: 'pinky',
 				keys: ['Minus', 'BracketLeft', 'Quote', fn('ShiftRight', 'shift'), null]
 			}
 		]
 	});
-	right.push({ id: 'R_B0', x: 19, y: 4 + STAGGER[0], hand: 'right', finger: 'pinky' });
+	right.push({ id: 'R_B0', x: 17, y: 4 + ERGODOX_STAGGER[0], hand: 'right', finger: 'pinky' });
 	right.push(
-		{ id: 'R_I0', code: 'Equal', x: 11.5, y: 0.25, w: 1.5, hand: 'right', finger: 'index' },
+		{ id: 'R_I0', code: 'Equal', x: 11, y: 0.25, hand: 'right', finger: 'index' },
 		{
 			id: 'R_I1',
 			code: 'BracketRight',
-			x: 11.5,
+			x: 11,
 			y: 1.25,
-			w: 1.5,
 			h: 1.5,
 			hand: 'right',
 			finger: 'index'
@@ -119,9 +148,8 @@ function ergodox() {
 		{
 			id: 'R_I2',
 			code: 'Backslash',
-			x: 11.5,
+			x: 11,
 			y: 2.75,
-			w: 1.5,
 			h: 1.5,
 			hand: 'right',
 			finger: 'index'
@@ -129,15 +157,15 @@ function ergodox() {
 	);
 	const rightThumb = rotated(
 		[
-			{ id: 'R_T0', x: 11, y: 4.5 },
-			{ id: 'R_T1', x: 10, y: 4.5 },
-			{ id: 'R_T2', x: 10, y: 5.5 },
-			{ id: 'R_T3', x: 12, y: 5.5, h: 2, code: 'Space', legend: 'space' },
-			{ id: 'R_T4', x: 11, y: 5.5, h: 2, code: 'Enter', legend: 'enter' },
-			{ id: 'R_T5', x: 10, y: 6.5 }
+			{ id: 'R_T0', x: 10, y: 4.5 },
+			{ id: 'R_T1', x: 9, y: 4.5 },
+			{ id: 'R_T2', x: 9, y: 5.5 },
+			{ id: 'R_T3', x: 11, y: 5.5, h: 2, code: 'Space', legend: 'space' },
+			{ id: 'R_T4', x: 10, y: 5.5, h: 2, code: 'Enter', legend: 'enter' },
+			{ id: 'R_T5', x: 9, y: 6.5 }
 		].map((key) => ({ ...key, hand: 'right', finger: 'thumb' })),
 		-25,
-		13,
+		12,
 		4.5
 	);
 	return [...left, ...leftThumb, ...right, ...rightThumb];

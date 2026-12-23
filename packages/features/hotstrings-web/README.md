@@ -2,26 +2,79 @@
 
 # @ergopti/hotstrings-web
 
-A small, dependency-free TypeScript hotstring engine for the browser, faithful
-to Ergopti's own hotstring semantics. Ergopti's website uses it to emulate
-hotstrings, and other editors (BookTool) import it. Its tests replay Ergopti's
-shared cross-driver corpus (`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)
-live, so the engine stays held to the same contract as the macOS, Linux and
-Windows drivers.
+Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency.
+
+A hotstring is a short text that becomes a longer one as you type: `btw` and a
+space give `by the way`. This package brings to any web text field what
+AutoHotkey, Espanso or TextExpander do on a desktop. It takes the text before
+the caret and the key just typed, and says what to replace; it never touches
+the page itself, so it works with a textarea, CodeMirror or your own editor.
+
+```sh
+npm install @ergopti/hotstrings-web
+```
+
+<!-- example -->
+
+```js
+import { HotstringMatcher, expandOutput, parseHotstrings } from '@ergopti/hotstrings-web';
+
+const { hotstrings } = parseHotstrings(`
+format = "ergopti-hotstrings/2"
+
+[[hotstring]]
+trigger = "btw"
+output = "by the way"
+`);
+const matcher = new HotstringMatcher(hotstrings);
+
+// Type a sentence, one character at a time.
+let text = '';
+for (const char of 'So btw, hello. BTW!') {
+	const expansion = matcher.match(text, char);
+	if (expansion) {
+		text = text.slice(0, text.length - expansion.deleteCount) + expandOutput(expansion.insert).text;
+		if (expansion.consumedKey) continue;
+	}
+	text += char;
+}
+console.log(text);
+```
+
+It prints:
+
+```text
+So by the way, hello. BY THE WAY!
+```
+
+- The case follows what was typed: `BTW` gives `BY THE WAY`.
+- `ExpansionUndo` gives the typed text back when Backspace follows an expansion.
+- `TypographyEngine` types curly quotes, apostrophes, dashes and no-break spaces.
+- An optional [Svelte 5](https://svelte.dev) component edits a list of hotstrings:
+  `@ergopti/hotstrings-web/HotstringEditor.svelte`.
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says
+how. The engine comes from [Ergopti](https://github.com/adrienm7/ergopti), whose
+desktop app expands the same hotstrings in every application on Windows, macOS
+and Linux: [ergopti.fr](https://ergopti.fr). Try it in your browser in the
+[playground](https://ergopti.fr/playground). Its tests replay the desktop
+engines' own cases.
 
 ## Purpose
 
 The browser's hotstring engine: it matches typed text against hotstrings,
 expands their output, undoes an expansion with Backspace, reads and writes
-the TOML hotstring files, and offers a Svelte editor for them. The drivers'
-own engines and the hotstring catalogue stay in the app for now; this package
-is meant to become the `src/web/` part of the hotstrings module once the
-publish CI and changesets exist.
+the TOML hotstring files, and offers a Svelte editor for them. The site uses it
+to emulate hotstrings. The desktop engines live in
+[`@ergopti/hotstrings`](../hotstrings/README.md) and the shipped hotstrings in its
+catalogue; the tests replay their shared corpus
+(`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`).
 
 ## Public API
 
 The public entry is `src/web/index.ts`, plus the editor at
-`src/web/HotstringEditor.svelte`. Nothing else of the package may be imported
+`src/web/HotstringEditor.svelte`; npm receives both compiled in `dist/`, with
+their types. Nothing else of the package may be imported
 from outside it.
 
 ```ts

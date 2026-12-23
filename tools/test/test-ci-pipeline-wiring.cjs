@@ -258,6 +258,8 @@ const LANE_JOB_NAMES = Object.freeze({
 
 // Release verifies every lane against the persisted plan, then publishes.
 const RELEASE_BOX = '.github/workflows/ci-release.yml';
+const releaseJobsContract = require('./lib/ci-release-jobs.cjs');
+const { RELEASE_NEEDS, RELEASE_ONLY_JOBS, UPDATE_PROOF_BOX } = releaseJobsContract;
 // ci.yml's caller of RELEASE_BOX: it alone needs the lanes and grants write.
 const PUBLICATION = 'publication';
 // The run graph's single root: the repository-wide checks, then the release
@@ -559,6 +561,8 @@ const STEP_CONDITIONS = [
 		'${{ !cancelled() && matrix.group }}'
 	],
 	[MACOS_BOX, 'test-hs', 'Retain macOS Lua timing diagnostics', '${{ !cancelled() }}'],
+	// A red update is read from its logs, so they are kept whatever the verdict.
+	[UPDATE_PROOF_BOX, 'update', 'Retain the evidence', 'always()'],
 	// The site receipts exist only when the persisted plan ran the site chain.
 	...[
 		'Receive stable production browser proof',
@@ -1955,12 +1959,13 @@ function planReferenceProblems(files) {
 				continue;
 			if (
 				file.rel === RELEASE_BOX &&
-				// Publish and the film render that only a release runs.
-				(owner?.id === 'release' || owner?.id === 'promo-film') &&
+				RELEASE_ONLY_JOBS.includes(owner?.id) &&
 				match[1] === 'publication-plan' &&
 				planOutputs.has(match[2])
 			)
 				continue;
+			// The update proof builds once and hands its own releases to its Macs.
+			if (file.rel === UPDATE_PROOF_BOX && match[0] === 'needs.build.outputs.releases') continue;
 			if (
 				file.rel === ENTRY &&
 				owner?.id === 'core' &&
@@ -2805,7 +2810,7 @@ function commonSiteProblems(source) {
 		command(
 			test,
 			'Test received production site — ${{ matrix.lot }}',
-			'set -euo pipefail\nnode tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"\nnode tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nmkdir "$RUNNER_TEMP/site-proof"\ncp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"\ncp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"\n'
+			`set -euo pipefail\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/keyboards-use-keyviz.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nmkdir "$RUNNER_TEMP/site-proof"\ncp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"\ncp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"\n`
 		);
 		same(
 			test.steps[7],
@@ -4078,11 +4083,8 @@ for (const candidate of topJobs) {
 }
 if (pipeline.field(pipeline.job(PUBLICATION), 'uses') !== `./${RELEASE_BOX}`)
 	errors.push(`${PUBLICATION} must call ${RELEASE_BOX}`);
-if (
-	JSON.stringify(pipeline.needsOf(pipeline.job('release'))) !==
-	JSON.stringify(['publication-plan', 'promo-film'])
-)
-	errors.push('release must wait for its publication preflight and the film render');
+if (JSON.stringify(pipeline.needsOf(pipeline.job('release'))) !== JSON.stringify(RELEASE_NEEDS))
+	errors.push(`release must wait for ${RELEASE_NEEDS.join(', ')}`);
 
 // ============================================
 // ============================================
@@ -4175,8 +4177,7 @@ function graphProblems(files) {
 	const releaseJobs = releaseEntry ? pipeline.jobsOfText(releaseEntry.text, RELEASE_BOX) : [];
 	const release = releaseJobs.find((candidate) => candidate.id === 'release');
 	const releaseNeeds = release ? [...pipeline.needsOf(release.body)].sort() : [];
-	// Publish also waits for the promotional film it publishes as an asset.
-	const expectedRelease = ['promo-film', 'publication-plan'];
+	const expectedRelease = [...RELEASE_NEEDS].sort();
 	if (JSON.stringify(releaseNeeds) !== JSON.stringify(expectedRelease)) {
 		problems.push(
 			`release must need exactly its publication preflight, [${expectedRelease.join(', ')}]; got [${releaseNeeds.join(', ')}]`
@@ -4188,11 +4189,9 @@ function graphProblems(files) {
 	}
 	if (
 		JSON.stringify(releaseJobs.map((job) => job.id)) !==
-		JSON.stringify(['publication-plan', 'promo-film', 'release'])
+		JSON.stringify([...RELEASE_NEEDS, 'release'])
 	) {
-		problems.push(
-			`${RELEASE_BOX} must contain only the publication preflight, the film render and release`
-		);
+		problems.push(`${RELEASE_BOX} must contain only ${RELEASE_NEEDS.join(', ')} and release`);
 	}
 	const film = releaseJobs.find((candidate) => candidate.id === 'promo-film');
 	if (
@@ -4493,7 +4492,7 @@ for (const [what, rel, from, to] of [
 	[
 		'release that stops reading the plan from the root',
 		RELEASE_BOX,
-		'    needs: [publication-plan]\n',
+		releaseJobsContract.afterPreflight('promo-film'),
 		'    needs: [macos, windows, linux]\n'
 	],
 	[
@@ -4658,8 +4657,8 @@ function topJobProblems(files) {
 	});
 	for (const candidate of jobs) {
 		const expected =
-			// The film render runs for a release only, as Publish, which needs it.
-			candidate.file === RELEASE_BOX && ['release', 'promo-film'].includes(candidate.id)
+			// The film render and the update proof run for a release only, as Publish, which needs them.
+			candidate.file === RELEASE_BOX && RELEASE_ONLY_JOBS.includes(candidate.id)
 				? RELEASE_IF
 				: candidate.file === ENTRY && candidate.id === PUBLICATION
 					? MANUAL_VERDICT_IF
@@ -4834,16 +4833,7 @@ for (const [what, from, to] of [
 }
 for (const [what, from, to] of [
 	['continue-on-error on release', '  release:\n', '  release:\n    continue-on-error: true\n'],
-	[
-		'a status function in release.if',
-		`    needs: [publication-plan, promo-film]\n    if: ${RELEASE_IF}\n`,
-		`    needs: [publication-plan, promo-film]\n    if: \${{ always() && ${RELEASE_IF} }}\n`
-	],
-	[
-		'a status function in the film render if',
-		`    needs: [publication-plan]\n    if: ${RELEASE_IF}\n`,
-		`    needs: [publication-plan]\n    if: \${{ always() && ${RELEASE_IF} }}\n`
-	],
+	...releaseJobsContract.statusFunctionFixtures(RELEASE_IF),
 	['if: false on the preflight', '  publication-plan:\n', '  publication-plan:\n    if: false\n']
 ]) {
 	mustCatch(what, RELEASE_BOX, from, to, topJobProblems);
@@ -6291,13 +6281,10 @@ function namingProblems(files) {
 								validate: 'Release plan'
 							}[candidate.id] === name
 					: entry.rel === RELEASE_BOX
-						? {
-								// Rendered as 'Release / <name>' under ci.yml's Release caller.
-								'publication-plan': 'Verify all lanes and original plan',
-								'promo-film': 'Render the promotional film',
-								release: 'Publish'
-							}[candidate.id] === name
-						: !name.includes('${{') && !name.includes(' / ') && laneJobName(candidate) === name;
+						? releaseJobsContract.RELEASE_JOB_NAMES[candidate.id] === name
+						: entry.rel === UPDATE_PROOF_BOX
+							? releaseJobsContract.UPDATE_PROOF_JOB_NAMES[candidate.id] === name
+							: !name.includes('${{') && !name.includes(' / ') && laneJobName(candidate) === name;
 			if (!valid)
 				problems.push(`${entry.rel} job ${candidate.id} has an invalid display name: ${name}`);
 			for (const found of pipeline.steps(candidate.body)) {

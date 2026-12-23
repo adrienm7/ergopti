@@ -141,13 +141,9 @@ FIELD_RUN_RELOAD_RETRIES=2
 # replay) before it took the request, past the former 60 s. The field run
 # contract test shortens the budgets and the poll through the *_OVERRIDE
 # variables, so a case that waits on purpose does not wait minutes. A new
-# install asks for Accessibility first and the app's boot waits for it up to
-# M.DEADLINE_SECONDS of onboarding/engine/accessibility_wait.lua (600 s): the readiness
-# budget covers that wait and two minutes of boot.
-FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS="$(sed -n 's/^M\.DEADLINE_SECONDS = \([0-9][0-9]*\)$/\1/p' \
-	"${REPO_ROOT}/apps/ergoptia/src/macos/onboarding/engine/accessibility_wait.lua")"
-[ -n "${FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS}" ] \
-	|| { printf '[field-report] ERROR: onboarding/engine/accessibility_wait.lua declares no DEADLINE_SECONDS.\n' >&2; exit 1; }
+# install asks for Accessibility first and the boot of the app waits until
+# it is granted; the run leaves ten minutes for that, and two of boot.
+FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS=600
 FIELD_RUN_READY_SECONDS="${FIELD_RUN_READY_SECONDS_OVERRIDE:-$((FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS + 120))}"
 FIELD_RUN_ACCEPT_SECONDS="${FIELD_RUN_ACCEPT_SECONDS_OVERRIDE:-300}"
 FIELD_RUN_POLL_SECONDS="${FIELD_RUN_POLL_SECONDS_OVERRIDE:-5}"

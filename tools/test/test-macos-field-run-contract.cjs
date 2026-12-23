@@ -87,8 +87,6 @@ const BUNDLED_SAMPLE =
 // The folders and log names come from their shared declarations.
 const FIELD_PATHS = 'tools/dev/field-report-paths.py';
 const APP_DIRS = 'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml';
-// The readiness budget covers the boot's Accessibility wait, read from its owner.
-const ACCESSIBILITY_WAIT = 'apps/ergoptia/src/macos/onboarding/engine/accessibility_wait.lua';
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The macOS field report collector is a macOS shell tool; not run on Windows.');
@@ -160,7 +158,6 @@ function fixture(name, { onDev = false } = {}) {
 		'manifest/products.json',
 		// The collector reads the bundled catalogue's path from the generated paths file.
 		repoPaths.rel('tools.lib', '_generated/paths.env'),
-		ACCESSIBILITY_WAIT,
 		ANALYSER,
 		STEPS_LIB,
 		DIAGNOSTICS,
@@ -549,15 +546,15 @@ runChecks(
 				);
 				// The fixture shortens these through overrides; a real run keeps the
 				// budgets the field runs of 2026-10-28 settled on.
-				// A new install waits for Accessibility before it is ready: the
-				// readiness budget is that wait plus two minutes of boot, read from
-				// onboarding/engine/accessibility_wait.lua (field report 2026-11-05).
+				// A new install waits for Accessibility before it is ready, for as
+				// long as the user needs: a run leaves ten minutes for the grant and
+				// two of boot (field report 2026-11-05).
 				assert.match(
 					collector,
 					/^FIELD_RUN_READY_SECONDS="\$\{FIELD_RUN_READY_SECONDS_OVERRIDE:-\$\(\(FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS \+ 120\)\)\}"$/m,
 					'FIELD_RUN_READY_SECONDS covers the Accessibility wait and the boot'
 				);
-				assert.match(collector, /s\/\^M\\\.DEADLINE_SECONDS = /);
+				assert.match(collector, /^FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS=600$/m);
 				for (const [name, value] of [
 					['FIELD_RUN_ACCEPT_SECONDS', 300],
 					['FIELD_RUN_POLL_SECONDS', 5]

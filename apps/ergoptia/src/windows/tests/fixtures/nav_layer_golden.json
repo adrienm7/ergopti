@@ -1,5 +1,5 @@
 {
-	"description": "Windows navigation hotkeys from commit 9ac06b773, before replacing the static layer with data. Labels are checked against that upstream source: every physical key is a wildcard and AltGr has only the scan-code key and its LCtrl combination. Actions retain the prior frozen Send templates: N is the repeat count. The recommended layer must preserve every row.",
+	"description": "Windows navigation hotkeys from commit 9ac06b773, before replacing the static layer with data. Labels are checked against that upstream source: every physical key is a wildcard and AltGr has only the scan-code key and its LCtrl combination. Actions retain the prior frozen Send templates: N is the repeat count. The recommended layer must preserve every row. One row was removed on purpose: CapsLock as Backspace, which the recommended pair with the layer key (CapsWord) always hid (maintainer, 2026-12-23).",
 	"rows": [
 		{
 			"hotkey": "*WheelUp",
@@ -95,11 +95,6 @@
 			"hotkey": "*SC014",
 			"criterion": "layer",
 			"action": "send:{F2}"
-		},
-		{
-			"hotkey": "*SC03A",
-			"criterion": "layer",
-			"action": "send:{BackSpace N}"
 		},
 		{
 			"hotkey": "*SC01E",

@@ -11,6 +11,30 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Blocks every release: updates from the published versions (2026-12-23)
+
+- [ ] **[macOS] The real update path is proven: Sparkle, from the published v1.2.0 to a build of today.** The bundle
+      identifier, the app name and the folders inside the bundle changed since: one app left, permissions, login item and
+      settings kept. No CI job updates from a published version yet.
+- [ ] **[macOS, normal priority] A version picked by hand in the Versions window finds `boot_ready.lua`** at the path the
+      published swap scripts read, before the rename of 2026-12-20. Without it there is no health check, and the previous
+      app stays on disk, which refuses the next pick. Users who update through Sparkle are not concerned.
+- [ ] **CI has installed and launched the built package, and updated a published version, on the three systems** since the
+      move to `apps/ergoptia/src/`.
+
+## After 1.3: what works without the Accessibility permission (2026-12-23)
+
+- [ ] **[macOS] Start everything that does not need Accessibility before it is granted.** Since 2026-12-23 the app keeps
+      a menu-bar icon that names the missing permission and never closes by itself, but the rest of the boot
+      (`init.lua`, `finish_boot_after_onboarding`) still waits for the grant. First try the icon on a real Mac. Then the
+      full menu, the remap engine, keep-awake, the AI models and the windows should start at once, and only the owners of
+      an event tap later. Two of them stop the whole boot when their taps do not enable: `shortcuts.start` with
+      `start_script_control` (one transaction), and `keymap.start` (four taps, all or none). To check too:
+      `gestures/engine` (engine and primer), `shortcuts/engine/actions` (system, system_mouse),
+      `platform/input` (modifier_injector, keyboard_hook, synthetic_input), `keyboard/engine/runtime/watchers.lua`,
+      `keyboard/adapters/system_switcher_input.lua`, `ai/engine/bridge.lua`, `metrics/ui/wpm/widget.lua` and the two
+      tooltips of `core/ui/ui/tooltip`.
+
 ## Priority: finish the source reorganisation (maintainer, 2026-12-22)
 
 - [ ] **Move the app's features into packages, as soon as possible, without waiting for v1.3.** The roots are done
@@ -475,6 +499,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### All drivers
 
+- [ ] **Keep « même » corrected in a French sentence** (idea of 2026-12-23, no work now): English is protected by
+      default, which costs French writers « même », « plaît », « fête » and about seventy other rules. A tagged rule could
+      still fire when the words around it are French, so that protecting English no longer costs them.
+
 ### Linux
 
 - [ ] **A character the layout lacks holds the keyboard for about 240 ms** (measured 2026-12-23). On a US layout, the
@@ -808,6 +836,9 @@ Each names the default kept meanwhile; an answer moves into the item or into
 
 - [ ] Create the `@ergopti` npm organisation and the PyPI projects of the packages, and link both to GitHub trusted
       publishing (2026-12-17; restructure plan section 9.5).
+- [ ] With v1.3, once that organisation exists: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`,
+      `layouts` and `analyzer` (decided on 2026-12-23, in place of `keyviz` alone). They are prepared; their `private`
+      flags go in one last commit, just before the maintainer publishes each first version.
 
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 

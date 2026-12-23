@@ -282,7 +282,11 @@ helpers.describe("Ergopti extension hotstrings: no-follow user source discovery"
 				local _, accepted = Config.load_all(); helpers.assert_true(accepted)
 				local category = Config.get_categories().rolls
 				helpers.assert_true(category.path:find("/layout/layouts/catalog/common/ergopti/hotstrings/rolls.toml", 1, true) ~= nil)
-				helpers.assert_eq(category.count, 33)
+				-- The generated masks follow the word lists, so only the written rules are counted.
+				local handle = assert(io.open(category.path, "r"))
+				local _, masks = (handle:read("*a"):match("%[%[english_words%]%](\n.-)\n\n")):gsub("\n", "")
+				handle:close()
+				helpers.assert_eq(category.count - masks, 34)
 				helpers.assert_eq(Config.personal_file_sources(), {}, "native no-follow discovery grants no descriptor for the link")
 				engine:reset(); engine:on_char("h")
 				local shipped = engine:on_char("c")

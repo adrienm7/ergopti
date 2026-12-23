@@ -2,9 +2,10 @@
 #
 # GitHub sometimes has no hosted Mac for a job: it cancels it after 15 minutes
 # without running a step, and the lane is red for no reason of the code. Beside
-# each push to dev, this waits for its CI run to end, then runs those jobs once
-# more, never one that ran and failed (tools/ci/rerun-unstarted.cjs decides and
-# names them in the summary).
+# each push to dev, this waits for its CI run to end, and for the newest runs of
+# the other workflows a release depends on, then runs those jobs again,
+# three times at most and half an hour apart, never one that ran and failed
+# (tools/ci/rerun-unstarted.cjs decides and names them in the summary).
 # It starts with the push, not on workflow_run: GitHub reads that kind from the
 # default branch alone, and main only moves with a release, so it never ran.
 # A newer push replaces the wait: it tests the same code.
@@ -24,7 +25,7 @@ concurrency:
 
 jobs:
   rerun:
-    name: 'Wait for CI, then run them once more'
+    name: 'Wait for CI, then run them again'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     permissions:

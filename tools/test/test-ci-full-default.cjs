@@ -344,7 +344,7 @@ check('every scoped full body remains owned; all other product scripts remain ex
 		],
 		'Common preserves every unit and integration lot and browser E2E before production Build and Testbuild'
 	);
-	assert.equal(jobs, 42);
+	assert.equal(jobs, 45);
 	assert.equal(
 		source
 			.flatMap((entry) => Raw.jobsOfText(entry.text, entry.rel))
@@ -764,7 +764,11 @@ check('release keeps real full predicates and implicit successful dependency adm
 	assert.equal(Raw.field(publication, 'if'), 'always() && !cancelled()');
 	assert.deepEqual(Raw.needsOf(publication), ['macos', 'windows', 'linux', 'core']);
 	assert.equal(Raw.field(publication, 'uses'), './.github/workflows/ci-release.yml');
-	assert.deepEqual(Raw.needsOf(Raw.job('release')), ['publication-plan', 'promo-film']);
+	assert.deepEqual(Raw.needsOf(Raw.job('release')), [
+		'publication-plan',
+		'promo-film',
+		'macos-update'
+	]);
 	const names = ['validate', 'core', 'macos', 'windows', 'linux'];
 	let cases = 0;
 	for (const failure of names)

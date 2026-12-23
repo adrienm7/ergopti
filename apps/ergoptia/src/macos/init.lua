@@ -1681,15 +1681,11 @@ if accessibility_trusted ~= true then
 		-- Same guard as the first run below: a raise ends in the named exit.
 		on_trusted = function()
 			Boot.resume_after_user()
+			require("onboarding.ui.accessibility_menu").starting(i18n.get)
 			local resumed_ok, resumed_error = xpcall(finish_boot_after_onboarding, debug.traceback)
 			if resumed_ok ~= true then
 				emergency_exit_after_runtime_failure("boot", resumed_error)
 			end
-		end,
-		on_timeout = function(elapsed)
-			emergency_exit_after_runtime_failure("accessibility",
-				"Accessibility permission was not granted within " .. tostring(elapsed) .. " s",
-				"startup.accessibility_required")
 		end,
 	})
 	if not waiting then
@@ -1698,6 +1694,13 @@ if accessibility_trusted ~= true then
 			"startup.accessibility_required")
 		return
 	end
+	-- The wait lasts as long as the user needs, so it has a menu-bar item of its own.
+	local WaitMenu = require("onboarding.ui.accessibility_menu")
+	WaitMenu.show(WaitMenu.production_deps({
+		open_settings = AccessibilityPermission.open_settings,
+		show_steps = AccessibilityWait.ask_again,
+		quit = function() return TerminationCoordinator.request_user_exit("menu_quit") end,
+	}))
 	-- The time the user takes to grant Accessibility is not boot time (field
 	-- report 2026-12-18: « Over budget: boot took 221745 ms »).
 	Boot.pause_for_user("Accessibility permission")
