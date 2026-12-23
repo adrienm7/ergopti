@@ -352,8 +352,7 @@ def dict_to_toml(data: dict) -> str:
 # ====================================================
 
 _HS_ARRAY_RE = re.compile(r"^\[\[([^\[\]]+)\]\]$")
-_HS_ENTRY_RE = re.compile(r'^"((?:[^"\\]|\\.)*)"\s*=\s*(\{.*\})\s*$')
-_HS_ORDERED_ENTRY_RE = re.compile(r'^"((?:[^"\\]|\\.)*)"\s*=\s*(\{.*\})(\s+#.*)?$')
+_HS_ENTRY_RE = re.compile(r'^"((?:[^"\\]|\\.)*)"\s*=\s*(\{.*\})(\s+#.*)?$')
 _HS_ORDER_DIRECTIVE = "# format_toml: preserve-rule-order"
 
 
@@ -397,7 +396,7 @@ def _hs_parse_ordered(content: str) -> list[str]:
         elif not in_rules or not stripped or stripped.startswith("#"):
             lines.append(line.rstrip())
         else:
-            entry = _HS_ORDERED_ENTRY_RE.fullmatch(stripped)
+            entry = _HS_ENTRY_RE.fullmatch(stripped)
             if entry is None:
                 raise ValueError(f"Unsupported ordered hotstring record at line {number}")
             trigger, value, comment = entry.groups()
@@ -439,7 +438,13 @@ def _hs_parse(content: str) -> dict:
         {
             "meta_lines": [...],   # verbatim lines up to first [[section]]
             "sections":   {name: [(trigger, value), ...]},
+            "comments":   {(name, trigger): [...]},  # lines above a rule
         }
+
+    A line it cannot read is an error, never a line it leaves out: the first
+    version dropped 17 rules that way on 2026-05-16, each for the comment that
+    followed it. Such a comment now goes on its own line above its rule; one that
+    has no rule under it in its section belongs to the section (trigger None).
     """
     if _hs_preserves_rule_order(content):
         return {"ordered_lines": _hs_parse_ordered(content)}
@@ -447,10 +452,12 @@ def _hs_parse(content: str) -> dict:
     lines = content.splitlines()
     meta_lines: list[str] = []
     sections: dict[str, list[tuple[str, str]]] = {}
+    comments: dict[tuple[str, str | None], list[str]] = {}
+    pending: list[str] = []
     current: str | None = None
     in_meta = True
 
-    for line in lines:
+    for number, line in enumerate(lines, start=1):
         stripped = line.rstrip()
         if in_meta:
             m = _HS_ARRAY_RE.match(stripped)
@@ -471,13 +478,30 @@ def _hs_parse(content: str) -> dict:
         if m:
             current = m.group(1)
             sections.setdefault(current, [])
+            if pending:
+                comments.setdefault((current, None), []).extend(pending)
+                pending = []
             continue
-        if current is not None:
-            em = _HS_ENTRY_RE.match(stripped)
-            if em:
-                sections[current].append((em.group(1), em.group(2)))
+        # Blank lines and the banners (# ===) are drawn again.
+        if not stripped or stripped.startswith("# ="):
+            continue
+        if stripped.lstrip().startswith("#"):
+            pending.append(stripped.strip())
+            continue
+        em = _HS_ENTRY_RE.match(stripped)
+        if not em:
+            raise ValueError(f"Line {number} is no hotstring rule: {stripped}")
+        trigger, value, comment = em.groups()
+        sections[current].append((trigger, value))
+        if comment:
+            pending.append(comment.strip())
+        if pending:
+            comments.setdefault((current, trigger), []).extend(pending)
+            pending = []
 
-    return {"meta_lines": meta_lines, "sections": sections}
+    if pending:
+        comments.setdefault((current, None), []).extend(pending)
+    return {"meta_lines": meta_lines, "sections": sections, "comments": comments}
 
 
 def _hs_rebuild(parsed: dict) -> str:
@@ -500,8 +524,10 @@ def _hs_rebuild(parsed: dict) -> str:
         out += ["", "", "", "", ""]
         out += create_section_header(section[0].upper() + section[1:])
         out.append("")
+        out.extend(parsed["comments"].get((section, None), []))
         out.append(f"[[{section}]]")
         for trigger, value in entries:
+            out.extend(parsed["comments"].get((section, trigger), []))
             out.append(f'"{trigger}" = {value}')
 
     out.append("")
