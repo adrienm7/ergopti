@@ -289,6 +289,13 @@ function M.modifiers()
 	return list
 end
 
+--- Every double tap, sequence and release, refused ones included, for a window
+--- that draws them. Raises when nothing runs and config.toml cannot be read.
+--- @return table rows See _shared/shortcuts/engine/sequences/listing.lua M.list.
+function M.list()
+	return require("shortcuts.engine.sequences.driver").list(DRIVER, Owner, Manifest, M.read_config)
+end
+
 --- Test seam: the running session.
 function M._session() return Owner.session() end
 

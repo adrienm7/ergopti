@@ -1943,6 +1943,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include ../shortcuts/engine/sequences/runtime.ahk
 #Include unit/shortcuts/engine/sequences/test_sequences_corpus.ahk
 #Include unit/shortcuts/engine/sequences/test_release_chord.ahk
+#Include unit/shortcuts/engine/sequences/test_sequences_listing.ahk
 #Include ../shortcuts/ui/sequences_editor.ahk
 #Include unit/shortcuts/ui/test_sequences_editor.ahk
 #Include unit/ai/actions/test_trigger_shortcut_retired.ahk
