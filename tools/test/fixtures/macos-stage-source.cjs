@@ -1,6 +1,9 @@
 // tools/test/fixtures/macos-stage-source.cjs
 'use strict';
 
+// The one admission of the E2E cells: Integration green, the native builds over.
+const E2E_CONDITION = "${{ !cancelled() && needs.integration-hs.result == 'success' }}";
+
 /** Selects actual guarded role steps; job graph and source predicates remain unchanged. */
 const assert = require('node:assert/strict');
 const raw = require('../ci-pipeline.cjs');
@@ -82,4 +85,11 @@ function body(source, role) {
 			.join('\n')
 	);
 }
-module.exports = { stage, metadata, condition, selected, body };
+module.exports = {
+	E2E_CONDITION,
+	stage,
+	metadata,
+	condition,
+	selected,
+	body
+};

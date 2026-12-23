@@ -71,7 +71,11 @@ const JOBS = [
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'test-hs', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'integration-hs', 'inputs.tail'],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-ollama-build', null],
-	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'e2e-hs', null],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
+		'e2e-hs',
+		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+	],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'package-macos', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'launch', null],
 	[`${repoPaths.rel('github.workflows')}/ci-macos.yml`, 'macos-ok', 'always() && inputs.tail'],
