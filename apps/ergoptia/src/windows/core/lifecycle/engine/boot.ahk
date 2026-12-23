@@ -80,6 +80,7 @@ if (_DriverStartupSmokeDir == "") {
 ; read. Quarantine is visible and fatal: continuing would let a mixed image
 ; select the wrong config directory and later be persisted as coherent state.
 ConfigTransitionRecoverAtBootOrThrow(_PathsFile)
+ReloadHandover_KeepLocator(_PathsFile)
 global _PathsOverrides := ReadPathsToml(_PathsFile)
 
 ; ConfigDirPath is the single relocatable folder that holds all personal files.
@@ -96,7 +97,7 @@ if !DirExist(_ConfigDir) {
 		; Logged before LoggerInit on purpose: the logger queues pre-init lines and
 		; flushes them once the log path is known, and a config directory that cannot
 		; be created explains every later "cannot read/write" error.
-		try DirCreate(_ConfigDir)
+		try FSEnsureDirectoryStrict(_ConfigDir)
 		catch as _CfgDirErr
 				LoggerError("Boot", "Configuration directory '{1}' could not be created: {2}.", _ConfigDir, _CfgDirErr.Message)
 }
@@ -107,6 +108,9 @@ if !DirExist(_ConfigDir) {
 ; and reach the resolved folder.
 global _LogsDir := LoggerResolveLogsDir(
 		_PathsOverrides.Get(AppDirsLogsOverrideKey(), ""), _DefaultLogsDir)
+
+; Before the first of these files is read.
+ReloadHandover_KeepFiles(_ConfigDir, _LogsDir)
 
 ; Subfolder name for AHK-specific user files under _ConfigDir. Centralised so
 ; a future rename only requires changing this one constant.
@@ -185,9 +189,7 @@ TrayApplyStateIcon(false, IconPath)
 if (_AppIdentityProcessError != "")
 	LoggerError("Boot", "The application identity of this process was refused: {1}. Windows names its notifications after the executable.",
 		_AppIdentityProcessError)
-if (_DriverStartupSmokeDir != "") {
-	LoggerInfo("Boot", "Isolated profile: the application identity is not registered.")
-} else {
+_DriverRegisterIdentity() {
 	try {
 		if AppIdentity_RegisterDriver(IconPath)
 			LoggerInfo("Boot", "Application identity '{1}' registered with its name and icon.", AppIdentity_Id())
@@ -196,20 +198,22 @@ if (_DriverStartupSmokeDir != "") {
 			_AppIdentityErr.Message)
 	}
 }
+if (_DriverStartupSmokeDir != "")
+	LoggerInfo("Boot", "Isolated profile: the application identity is not registered.")
+else
+	ReloadTakeOver_Own(_DriverRegisterIdentity)
 
 ; Auto-create driver and shared subfolders under _ConfigDir on first launch.
 ; autohotkey/ holds driver-specific files; hotstrings/ holds the shared TOML
 ; files so a Mac+PC setup can keep both side by side without name collision.
-try DirCreate(_ConfigDir . _AhkSubDir)
+try FSEnsureDirectoryStrict(_ConfigDir . _AhkSubDir)
 catch as _SubDirErr
 	LoggerError("Boot", "Configuration subfolder '{1}' could not be created: {2}.", _ConfigDir . _AhkSubDir, _SubDirErr.Message)
-try DirCreate(_ConfigDir . "hotstrings")
+try FSEnsureDirectoryStrict(_ConfigDir . "hotstrings")
 catch as _SubDirErr
 	LoggerError("Boot", "Configuration subfolder '{1}' could not be created: {2}.", _ConfigDir . "hotstrings", _SubDirErr.Message)
 ; Bootstrap an empty personal_hotstrings.toml if it does not exist yet so the
 ; user always has a file to open rather than a confusing error.
 _PersonalTomlBootstrap := _ConfigDir . "hotstrings\personal_hotstrings.toml"
-if !FileExist(_PersonalTomlBootstrap)
-		try FileAppend("", _PersonalTomlBootstrap)
-		catch as _PersonalTomlErr
-				LoggerError("Boot", "Personal hotstrings file '{1}' could not be created: {2}.", _PersonalTomlBootstrap, _PersonalTomlErr.Message)
+if !FileExist(_PersonalTomlBootstrap) && !FSWrite(_PersonalTomlBootstrap, "")
+		LoggerError("Boot", "Personal hotstrings file '{1}' could not be created.", _PersonalTomlBootstrap)

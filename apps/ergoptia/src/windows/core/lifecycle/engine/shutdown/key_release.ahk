@@ -10,14 +10,21 @@
 ; lost at each reload (hosted Windows, 2026-12-23).
 ;
 ; FEATURES & RATIONALE:
-; 1. Native Suspend: a suspended hotkey is skipped by the hook, so no later key
+; 1. An exit has no hook from its first line. A key the hook takes meanwhile starts a
+;    hotkey on a thread that ends: the press came out nowhere, one at each reload once
+;    the gates took 200 ms. Without a hook it comes out as typed. A refused exit
+;    installs the hooks again.
+; 2. A key taken just before is served first. No hook can take another one by then, so
+;    looking once is enough: the reload is asked again as soon as that hotkey ran.
+; 3. Native Suspend: a suspended hotkey is skipped by the hook, so no later key
 ;    asks anything and each one reaches the application as typed.
-; 2. The question already asked is answered, before the suspension and after it:
-;    lifting the hotkeys itself waits for the hook thread.
-; 3. Its suspension is not a pause. What the exit still saves asks
+; 4. Every question already asked is answered, before the suspension and after it:
+;    lifting the hotkeys itself waits for the hook thread. One key asks once for each
+;    hotkey it has, and AutoHotkey ends the hook with the key whose question is left.
+; 5. Its suspension is not a pause. What the exit still saves asks
 ;    ExitKeyReleaseHoldsSuspend, so the last moments of an active driver are kept
 ;    and a driver quit while paused stays silent.
-; 4. For the last refusal gate's far side only: nothing lifts the suspension.
+; 6. The release is for the last refusal gate's far side only: nothing lifts the suspension.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -34,7 +41,42 @@ _ExitKeyReleaseState() {
  * @returns {Map}
  */
 ExitKeyReleaseNew() {
-	return Map("released", false, "took_suspend", false)
+	return Map("released", false, "took_suspend", false, "waits", 0)
+}
+
+/**
+ * Lets every key and click through while the exit asks its gates, which can take a
+ * second on a slow PC. Suspending would do it too, but the gates save what an active
+ * driver knows, and a suspended one saves nothing.
+ * @param {Func} RemoveFn Test seam: removes the hooks, and returns whether they are gone.
+ * @returns {Boolean} Whether the hooks are gone.
+ */
+ExitKeysLetThrough(RemoveFn := KeyboardHookGuard_RemoveHooks) {
+	return RemoveFn.Call()
+}
+
+/**
+ * Serves the keys again: the exit was refused.
+ * @param {Func} RestoreFn Test seam: installs the hooks the driver needs again.
+ */
+ExitKeysServeAgain(RestoreFn := KeyboardHookGuard_RestoreHooks) {
+	RestoreFn.Call()
+}
+
+/**
+ * Whether a key the hook already took still waits for this thread: a reload that waits
+ * for it loses nothing. At most a few times for one driver, so typing cannot hold a
+ * reload back for ever.
+ * @param {Func} PendingFn Test seam: whether a hotkey or a hotstring is queued.
+ * @param {Map} State The process's own by default.
+ * @returns {Boolean}
+ */
+ExitKeysMustServeFirst(PendingFn := KeyboardHookGuard_KeysQueued, State := _ExitKeyReleaseState()) {
+	static WAITS_AT_MOST := 3
+	if State["waits"] >= WAITS_AT_MOST || !PendingFn.Call()
+		return false
+	State["waits"] += 1
+	return true
 }
 
 /**
@@ -45,7 +87,7 @@ ExitKeyReleaseNew() {
  * @param {Func} IsSuspendedFn Test seam returning A_IsSuspended.
  * @returns {Boolean} Whether this call took the suspension.
  */
-ExitKeyRelease(State := _ExitKeyReleaseState(), AnswerFn := KeyboardHookGuard_AnswerNow,
+ExitKeyRelease(State := _ExitKeyReleaseState(), AnswerFn := KeyboardHookGuard_AnswerUntilQuiet,
 		SuspendFn := Suspend, IsSuspendedFn := _ExitKeyReleaseIsSuspended) {
 	if State["released"]
 		return false

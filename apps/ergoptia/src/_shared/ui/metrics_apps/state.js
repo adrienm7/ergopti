@@ -330,14 +330,10 @@ function buildAggregatedData() {
 				chars: 0,
 				switches: 0,
 				sessions: 0,
-				passive_ms: 0,
 				by_category: Object.create(null),
 				first_min: null,
 				last_min: null
 			});
-		if (sysEntry) {
-			byDate.passive_ms += (sysEntry.locked_ms || 0) + (sysEntry.sleep_ms || 0);
-		}
 
 		// Read the recorded Gregorian weekday as Mon=0..Sun=6.
 		const dow = (new Date(d.ts).getUTCDay() + 6) % 7;

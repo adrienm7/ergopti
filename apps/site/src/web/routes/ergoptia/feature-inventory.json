@@ -126,6 +126,24 @@
 		}
 	},
 	{
+		"path": "script.prepared_reload",
+		"family": "setting",
+		"labels": {
+			"fr": "Garder les touches actives pendant un rechargement",
+			"en": "Keep the keys working during a reload"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": false,
+			"linux": false
+		},
+		"reason_key": "platform_reason.prepared_reload_is_windows",
+		"reason": {
+			"fr": "Windows uniquement : un rechargement y démarre un nouveau programme, qui peut se préparer à côté de celui qui tourne. macOS recharge à l’intérieur du même programme, et sous Linux celui qui tourne doit d’abord rendre le clavier.",
+			"en": "Windows only: a reload there starts a new program, which can get ready beside the running one. macOS reloads inside the same program, and on Linux the running one must give the keyboard back first."
+		}
+	},
+	{
 		"path": "hotstrings.enabled",
 		"family": "feature",
 		"labels": {

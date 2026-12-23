@@ -157,19 +157,19 @@ function writeWrapper(windows) {
 
 /**
  * The command that starts the interpreter on the benchmark.
- * @param {{ahk: string, wrapper: string, scratch: string, wine: boolean}} run
+ * @param {{ahk: string, wrapper?: string, scratch: string, wine: boolean}} run A compiled
+ *   script is its own interpreter and has no wrapper.
  * @param {Record<string, string>} variables The environment of the driver.
  * @returns {{command: string, args: string[]}}
  */
 function launchCommand({ ahk, wrapper, scratch, wine }, variables) {
-	if (!wine) return { command: ahk, args: ['/ErrorStdOut', wrapper] };
+	if (!wine) return { command: ahk, args: ['/ErrorStdOut', wrapper].filter(Boolean) };
 	// Wine sets LOCALAPPDATA itself in every process it starts from Unix, so a
 	// command file inside Windows overrides it.
 	const batch = path.join(scratch, 'run.bat');
 	const lines = Object.entries(variables).map(([name, value]) => `set ${name}=${value}`);
-	lines.push(
-		`"${interpreterPath(path.resolve(ahk), wine)}" /ErrorStdOut "${interpreterPath(wrapper, wine)}"`
-	);
+	const script = wrapper ? ` "${interpreterPath(wrapper, wine)}"` : '';
+	lines.push(`"${interpreterPath(path.resolve(ahk), wine)}" /ErrorStdOut${script}`);
 	fs.writeFileSync(batch, ['@echo off', ...lines, 'exit %ERRORLEVEL%', ''].join('\r\n'));
 	return { command: 'wine', args: ['cmd', '/c', interpreterPath(batch, wine)] };
 }

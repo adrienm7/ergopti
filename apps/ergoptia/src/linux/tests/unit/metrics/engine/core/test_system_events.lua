@@ -27,18 +27,7 @@ end
 --- @param transitions table Lists handed out by successive take_events() calls.
 --- @param script function Receives the keystats module and the fake writer.
 local function with_recorder(transitions, script)
-	local fake_writer = setmetatable({
-		open_db = function() return true end,
-		ensure_token_encoding = function() return true end,
-		ensure_awake_definition = function() return true end,
-		register_device = function() return true end,
-		read_open_walk = function() return nil, true end,
-		upsert_open_walk = function() return true end,
-		read_system_day = function() return nil, true end,
-		is_available = function() return true end,
-		bump_rev = function() return true end,
-	}, { __index = Fakes.sqlite_writer() })
-	require("tests.support.core.sqlite_flush_fake").attach(fake_writer)
+	local fake_writer = require("tests.support.metrics.keystats_recorder").writer({ read_system_day = function() return nil, true end })
 	local names = { "metrics.engine.journal.sqlite_writer", "metrics.engine.keystats", "metrics.engine.system.metrics" }
 	local previous = {}
 	for _, name in ipairs(names) do previous[name] = package.loaded[name] end

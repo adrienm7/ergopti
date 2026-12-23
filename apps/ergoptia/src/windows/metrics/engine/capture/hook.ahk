@@ -160,6 +160,8 @@ class KLHook {
 		; bills the ENTIRE pause to whichever app was focused when the user paused
 		; (KLW_WalkAppSwitch adds duration_ms verbatim to app_time, with no clamp).
 		static suspend_tick := 0
+		; Whether a lock or sleep interval is open (KL_Hook_SetPassive).
+		static passive := false
 }
 
 
@@ -263,6 +265,28 @@ KL_Hook_SplitContextAtMidnight(PreviousDate) {
 		return true
 }
 
+; A locked or sleeping PC shows no application, while A_TickCount keeps running
+; and the lock screen (LockApp.exe) takes the focus. The passive period owns that
+; span: hold the open intervals exactly as a capture pause does, or the same hour
+; is both application time and locked_ms / sleep_ms (metrics-passive-partition).
+; @param Passive {Boolean} Whether a lock or sleep interval is open.
+KL_Hook_SetPassive(Passive) {
+		PreviousCritical := Critical("On")
+		try {
+			if Passive = KLHook.passive
+				return
+			KLHook.passive := Passive
+			if Passive {
+				if KLHook.suspend_tick = 0
+					KLHook.suspend_tick := A_TickCount
+				return
+			}
+			if KLHook.suspend_tick != 0
+				KL_Hook_AdvanceContextWatermarks(TickElapsed64(KLHook.suspend_tick))
+			KLHook.suspend_tick := KL_CaptureHeld() ? A_TickCount : 0
+		} finally Critical(PreviousCritical)
+}
+
 KL_Hook_RefreshContext(force := false, SnapshotFn := 0) {
 		EntryCritical := Critical("On")
 		try {
@@ -280,7 +304,7 @@ KL_Hook_RefreshContext(force := false, SnapshotFn := 0) {
 			; day. The gap compensation in KL_Watchers_OnKeystroke cannot help: it is
 			; driven by the first post-resume KEYSTROKE, and this 250 ms timer always
 			; fires first whenever the focused app changed during the pause.
-			if KL_CaptureHeld() {
+			if KL_CaptureHeld() || KLHook.passive {
 					PausedNow := A_TickCount
 					if (KLHook.suspend_tick != 0) {
 							Elapsed := TickElapsed64(KLHook.suspend_tick, PausedNow)

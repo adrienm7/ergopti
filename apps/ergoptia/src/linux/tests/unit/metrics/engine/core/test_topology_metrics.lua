@@ -13,7 +13,6 @@
 local helpers = require("tests.helpers")
 local it = helpers.it
 
-local Fakes = helpers.load_module("tests.fakes")
 local Home = require("tests.support.metrics.home_fixture")
 local Preferences = require("tests.support.metrics.preferences_fixture")
 local Timings = require("core.timing.engine.timings")
@@ -167,18 +166,7 @@ end)
 local function with_recorder(script)
 	Preferences.with(function()
 		Home.run(function()
-			local fake_writer = setmetatable({
-				open_db = function() return true end,
-				ensure_token_encoding = function() return true end,
-				ensure_awake_definition = function() return true end,
-				register_device = function() return true end,
-				read_open_walk = function() return nil, true end,
-				upsert_open_walk = function() return true end,
-				read_system_day = function() return nil, true end,
-				is_available = function() return true end,
-				bump_rev = function() return true end,
-			}, { __index = Fakes.sqlite_writer() })
-			require("tests.support.core.sqlite_flush_fake").attach(fake_writer)
+			local fake_writer = require("tests.support.metrics.keystats_recorder").writer({ read_system_day = function() return nil, true end })
 			local names = { "metrics.engine.journal.sqlite_writer", "metrics.engine.keystats" }
 			local previous = {}
 			for _, name in ipairs(names) do previous[name] = package.loaded[name] end

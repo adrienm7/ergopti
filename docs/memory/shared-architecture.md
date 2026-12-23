@@ -1207,6 +1207,18 @@ but not as a typed character, ngram source labels other than hotstring, llm and
 none fall into "other", and the dashboard's NONE app selection excludes all
 input on every driver.
 
+### project-metrics-passive-partition
+
+A span of time is either an application's foreground time or passive time
+(`locked_ms`, `sleep_ms`), never both: each driver closes or holds the open
+interval at a lock or a sleep, so a dashboard divides by `app_time_ms` as it is
+and never subtracts the passive time. macOS closes it in `caffeinate_cb`; Linux
+at the sampler's own lock edge (`bind_lock_observer`), its clock already leaving
+out a suspend; Windows in `KL_Hook_SetPassive`, because `A_TickCount` counts
+sleep and `LockApp.exe` takes the focus. Days recorded by Linux and Windows
+before 2026-12-23 still hold the locked time. Action: a new passive kind must
+hold the foreground interval on the driver that records it.
+
 ### project-metrics-purge-tombstone
 
 A dashboard Purge is one `events_system` row (`action = 'metrics_purge'`) the

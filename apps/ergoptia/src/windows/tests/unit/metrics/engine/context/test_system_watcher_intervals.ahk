@@ -316,3 +316,53 @@ Test("system watchers: paused callbacks deliver nothing until the resume (keysta
 	_KLSW_PausedCallbacksDeliverNothing)
 
 #Include test_system_delivery_owner.ahk
+
+; A lock or a sleep used to be both the focused application's time and
+; locked_ms / sleep_ms: A_TickCount counts it and LockApp.exe takes the focus.
+_KLSW_PassiveHoldsForeground() {
+	Saved := Map()
+	for Name in ["prev_app", "prev_title", "app_entered_at", "title_entered_at", "context_at", "suspend_tick", "passive",
+		"context_transition", "context_stop", "context_observations", "context_observation_head"]
+		Saved[Name] := KLHook.%Name%
+	SavedOwner := KLWatch.system_events
+	SavedFailure := KLWatch.system_failure_reported
+	SavedInitialized := Keystats.initialized
+	F := _KLSO_Fixture()
+	try {
+		KLWatch.system_events := F.Owner
+		Keystats.initialized := true
+		KLHook.context_transition := false
+		KLHook.context_stop := false
+		KLHook.context_observations := [], KLHook.context_observation_head := 1
+		KLHook.prev_app := "Editor", KLHook.prev_title := "notes.txt"
+		KLHook.suspend_tick := 0, KLHook.passive := false
+		Entered := A_TickCount - 10000
+		KLHook.app_entered_at := Entered, KLHook.title_entered_at := Entered
+		F.Tick := 10
+		KL_Watchers_OnSessionChange(KLWatchConst.WTS_SESSION_LOCK, 0, 0, 0)
+		AssertTrue(KLHook.passive)
+		AssertFalse(KL_Hook_RefreshContext(true, () => {valid: true, process_name: "LockApp.exe", title: ""}))
+		AssertEqual("Editor", KLHook.prev_app, "the lock screen is no application the user switched to")
+		F.Tick := 20
+		KL_Watchers_OnPowerBroadcast(KLWatchConst.PBT_APMSUSPEND, 0, 0, 0)
+		F.Tick := 60
+		KL_Watchers_OnPowerBroadcast(KLWatchConst.PBT_APMRESUMEAUTOMATIC, 0, 0, 0)
+		AssertTrue(KLHook.passive, "a wake does not unlock the screen")
+		Before := KLHook.app_entered_at
+		KLHook.suspend_tick := A_TickCount - 6000
+		F.Tick := 90
+		KL_Watchers_OnSessionChange(KLWatchConst.WTS_SESSION_UNLOCK, 0, 0, 0)
+		AssertFalse(KLHook.passive)
+		AssertEqual(0, KLHook.suspend_tick)
+		Shift := KLHook.app_entered_at - Before
+		Assert(Shift >= 6000 && Shift < 9000, "the locked span must leave the application's interval, moved " . Shift)
+		AssertEqual(KLHook.app_entered_at, KLHook.title_entered_at)
+	} finally {
+		for Name, Value in Saved
+			KLHook.%Name% := Value
+		KLWatch.system_events := SavedOwner
+		KLWatch.system_failure_reported := SavedFailure
+		Keystats.initialized := SavedInitialized
+	}
+}
+Test("system watchers: a lock or sleep is nobody's application time (metrics-passive-partition)", _KLSW_PassiveHoldsForeground)

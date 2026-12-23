@@ -162,6 +162,10 @@ local _app_stats = {}
 local _focused_app_id         = nil
 local _focused_app_started_at = nil
 
+-- What was in front when the screen locked, { app?, title?, title_app? }, or nil
+-- while it is unlocked: the unlock resumes it.
+local _locked_foreground = nil
+
 -- Last persisted cumulative values by app. SQLite app-day rows are additive;
 -- flushing cumulative counters again would duplicate every earlier keypress.
 local _flushed_app_totals = {}
@@ -680,7 +684,7 @@ function M.init(opts)
 	local options = type(opts) == "table" and opts or {}
 	-- Validate canonical consent before initializing collectors or persistent data.
 	local preferences = Preferences.snapshot()
-	if SystemMetrics then SystemMetrics.bind_event_capture(may_record) end
+	if SystemMetrics then SystemMetrics.bind_event_capture(may_record, M.on_screen_lock) end
 
 	-- Initialise the underlying metrics collector if available.
 	if Metrics then Metrics.init({}) end
@@ -1789,29 +1793,11 @@ function M.record_synthetic_output(app_id, text, source, timestamp_ms, deletes, 
 	end
 end
 
---- Records a foreground application transition from the process lifecycle port.
---- @param app_id string|nil New focused application identifier.
---- @param timestamp_ms number|nil Monotonic transition timestamp in milliseconds.
-function M.on_app_focus(app_id, timestamp_ms)
-	if type(app_id) ~= "string" or app_id == "" then return end
-	if _focused_app_id ~= app_id then _pointer.discard_frames(); _pointer.reseed() end
-	-- Another application is news of the field: the pointer's activity is no
-	-- longer the gesture's (record_pointer).
-	if _verdict.gesture and _verdict.gesture.app ~= app_id then _verdict.gesture = nil end
-	M.observe_hold_focus(app_id)
-	local clock = observe_calendar()
-	-- Gated like every other recording entry point: focus time and app
-	-- switches are records too, and tracking them while recording is
-	-- forbidden would persist them on the next flush. The in-flight interval
-	-- is forgotten rather than closed — time that must not be recorded
-	-- cannot be credited later without backfilling the forbidden gap.
-	if not may_record() or M.is_unrecorded_app(app_id) then
-		_focused_app_id, _focused_app_started_at = nil, nil
-		_current_title, _title_since, _current_title_app = nil, nil, nil
-		return
-	end
-	local now = type(timestamp_ms) == "number" and timestamp_ms or math.floor(Monotonic.now_ms())
-	if _focused_app_id == app_id then return end
+--- Closes the open foreground application and title intervals.
+--- @param app_id string|nil The incoming application, or nil when none follows.
+--- @param now number Monotonic instant of the change.
+--- @param clock table The observed calendar instant.
+local function close_foreground(app_id, now, clock)
 	-- A switch orphans the previous window: close its interval under the
 	-- application that owned it. Left open, the next title change would
 	-- close it against the incoming application and credit nothing — and
@@ -1850,15 +1836,69 @@ function M.on_app_focus(app_id, timestamp_ms)
 			ts = clock.ts,
 			date = clock.date,
 			prev_app = dashboard_app_name(_focused_app_id),
-			next_app = dashboard_app_name(app_id),
+			next_app = app_id and dashboard_app_name(app_id) or nil,
 			duration_ms = elapsed,
 		}
 	end
+end
+
+--- Records a foreground application transition from the process lifecycle port.
+--- @param app_id string|nil New focused application identifier.
+--- @param timestamp_ms number|nil Monotonic transition timestamp in milliseconds.
+function M.on_app_focus(app_id, timestamp_ms)
+	if type(app_id) ~= "string" or app_id == "" then return end
+	if _focused_app_id ~= app_id then _pointer.discard_frames(); _pointer.reseed() end
+	-- Another application is news of the field: the pointer's activity is no
+	-- longer the gesture's (record_pointer).
+	if _verdict.gesture and _verdict.gesture.app ~= app_id then _verdict.gesture = nil end
+	M.observe_hold_focus(app_id)
+	local clock = observe_calendar()
+	-- Gated like every other recording entry point: focus time and app
+	-- switches are records too, and tracking them while recording is
+	-- forbidden would persist them on the next flush. The in-flight interval
+	-- is forgotten rather than closed — time that must not be recorded
+	-- cannot be credited later without backfilling the forbidden gap.
+	if not may_record() or M.is_unrecorded_app(app_id) then
+		_focused_app_id, _focused_app_started_at = nil, nil
+		_current_title, _title_since, _current_title_app = nil, nil, nil
+		return
+	end
+	local now = type(timestamp_ms) == "number" and timestamp_ms or math.floor(Monotonic.now_ms())
+	if _focused_app_id == app_id then return end
+	-- A locked screen shows no application: remember the one the unlock returns to.
+	if _locked_foreground then
+		if _locked_foreground.app ~= app_id then _locked_foreground = { app = app_id } end
+		return
+	end
+	close_foreground(app_id, now, clock)
 	ensure_app_stats(app_id, now)
 	_focused_app_id         = app_id
 	_focused_app_started_at = now
 	focus_prefix = focus_part(clock.date, app_id, now)
 	Logger.debug(LOG, "Foreground application: %s.", app_id)
+end
+
+--- Stops crediting the focused application while the screen is locked, and
+--- resumes the same one at the unlock. Counted twice, a locked hour was both
+--- application time and locked_ms (metrics-passive-partition).
+--- @param locked boolean Whether the last sample saw a locked screen.
+--- @param timestamp_ms number Monotonic instant of that sample.
+function M.on_screen_lock(locked, timestamp_ms)
+	assert(type(locked) == "boolean" and type(timestamp_ms) == "number", "A screen lock needs its state and instant")
+	if locked == (_locked_foreground ~= nil) then return end
+	if locked then
+		local clock = observe_calendar()
+		local foreground = { app = _focused_app_id, title = _current_title, title_app = _current_title_app }
+		close_foreground(nil, timestamp_ms, clock)
+		_focused_app_id, _focused_app_started_at = nil, nil
+		_current_title, _title_since, _title_entered_at, _current_title_app = nil, nil, nil, nil
+		_locked_foreground = foreground
+		return
+	end
+	local foreground = _locked_foreground
+	_locked_foreground = nil
+	if foreground.title then M.set_window_title(foreground.title_app, foreground.title, timestamp_ms) end
+	if foreground.app then M.on_app_focus(foreground.app, timestamp_ms) end
 end
 
 --- Returns per-app statistics.
@@ -2313,6 +2353,7 @@ settle_capture_policy = function()
 		-- flush credit forbidden time, and reopening backfills the old title.
 		_focused_app_id, _focused_app_started_at = nil, nil
 		_current_title, _title_since, _title_entered_at, _current_title_app = nil, nil, nil, nil
+		if _locked_foreground then _locked_foreground = {} end
 		observe_calendar()
 		return false
 	end
@@ -2398,6 +2439,10 @@ function M.set_window_title(app_id, title, timestamp_ms)
 	-- The title change itself, attributed to the application that owned the
 	-- outgoing title (Windows' rule), with the time that title was in front.
 	-- Neither title is recorded for an application kept out of the metrics.
+	if _locked_foreground then
+		_locked_foreground.title, _locked_foreground.title_app = title ~= "" and title or nil, app_id
+		return
+	end
 	local owner_app = _current_title_app or app_id
 	if _current_title and type(_title_entered_at) == "number" and type(title) == "string" and title ~= ""
 		and title ~= _current_title and not M.is_unrecorded_app(owner_app) and not M.is_unrecorded_app(app_id) then

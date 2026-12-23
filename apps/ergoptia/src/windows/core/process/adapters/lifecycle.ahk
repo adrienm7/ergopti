@@ -268,6 +268,25 @@ PLC_CreateNamedManualResetEvent(Name) {
 	return Handle
 }
 
+; Opens an existing event to wait for it.
+; @param Name {String} Exact event name.
+; @return {Integer} An owned handle, 0 when there is no such event.
+PLC_OpenNamedEvent(Name) {
+	global PLC_SYNCHRONIZE
+	return DllCall("Kernel32\OpenEventW", "UInt", PLC_SYNCHRONIZE, "Int", false, "Str", Name, "Ptr")
+}
+
+; Asks an AutoHotkey instance to close as the successor of a reload does: its OnExit
+; runs with the reason « Reload » and may refuse.
+; @param Hwnd {Integer} Its main window.
+; @return {Boolean} Whether the request was posted.
+PLC_AskReloadClose(Hwnd) {
+	; AutoHotkey's own message: WM_COMMNOTIFY with AHK_EXIT_BY_RELOAD.
+	static WM_COMMNOTIFY := 0x44, AHK_EXIT_BY_RELOAD := 0x406
+	return DllCall("User32\PostMessageW", "Ptr", Hwnd, "UInt", WM_COMMNOTIFY, "UPtr", AHK_EXIT_BY_RELOAD,
+		"Ptr", 0, "Int") != 0
+}
+
 PLC_CloseNativeHandle(Handle) {
 	if !Handle
 		return true

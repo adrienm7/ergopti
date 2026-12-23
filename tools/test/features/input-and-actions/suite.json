@@ -1071,7 +1071,7 @@
 		},
 		{
 			"id": "recommended-settings-agree",
-			"ordinal": 943,
+			"ordinal": 944,
 			"name": "no recommended setting hides another one: pairs, script chords, the CapsWord rule and the navigation layer agree on every OS",
 			"cmd": "node",
 			"args": ["tools/test/test-recommended-settings-agree.cjs"],

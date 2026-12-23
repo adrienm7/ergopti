@@ -39,6 +39,39 @@ _RTO_OnlyTheFirstCallCounts() {
 Test("reload take-over: only the first call counts and names the reason (reload-handover)",
 	_RTO_OnlyTheFirstCallCounts)
 
+_RTO_ThePreparedDriverTakesTheKeysFirst() {
+	State := ReloadTakeOverNew(), Started := []
+	ReloadTakeOver_Prepare((Reason) => Started.Push("ask " . Reason), State)
+	ReloadTakeOver_Own(() => Started.Push("mutex"), State)
+	ReloadTakeOver_OwnKeys(() => Started.Push("hook"), State)
+	ReloadTakeOver_Own(() => Started.Push("log"), State)
+	Assert(ReloadTakeOver_Keys("prepared", State), "the first call takes the keys")
+	AssertEqual("ask prepared,hook", _RTO_Join(Started),
+		"the previous driver is asked first, and only the keys start while it ends")
+	Assert(ReloadTakeOver_HasOnlyKeys(State) && !ReloadTakeOver_IsDone(State))
+	ReloadTakeOver_OwnKeys(() => Started.Push("chord"), State)
+	ReloadTakeOver_Own(() => Started.Push("tray"), State)
+	AssertEqual("ask prepared,hook,chord", _RTO_Join(Started), "a later owner of the keys starts at once")
+	Assert(ReloadTakeOver("served", State), "the rest follows")
+	AssertEqual("ask prepared,hook,chord,mutex,log,tray", _RTO_Join(Started), "the previous driver is asked once")
+	Assert(!ReloadTakeOver_Keys("again", State) && !ReloadTakeOver("again", State))
+}
+Test("reload take-over: a prepared driver takes the keys, then the rest (reload-handover)",
+	_RTO_ThePreparedDriverTakesTheKeysFirst)
+
+_RTO_ANeedBeforeTheKeysTakesEverything() {
+	State := ReloadTakeOverNew(), Started := []
+	ReloadTakeOver_Prepare((Reason) => Started.Push("ask " . Reason), State)
+	ReloadTakeOver_Own(() => Started.Push("mutex"), State)
+	ReloadTakeOver_OwnKeys(() => Started.Push("hook"), State)
+	Assert(ReloadTakeOver("a write", State))
+	AssertEqual("ask a write,mutex,hook", _RTO_Join(Started),
+		"a boot that must write waits for the previous driver's end, as an ordinary one")
+	Assert(!ReloadTakeOver_Keys("prepared", State), "the last place then does nothing")
+}
+Test("reload take-over: a need before the keys takes everything in order (reload-handover)",
+	_RTO_ANeedBeforeTheKeysTakesEverything)
+
 _RTO_AFailingOwnerEndsTheBoot() {
 	State := ReloadTakeOverNew(), Started := []
 	ReloadTakeOver_Own(_RTO_Refuse, State)

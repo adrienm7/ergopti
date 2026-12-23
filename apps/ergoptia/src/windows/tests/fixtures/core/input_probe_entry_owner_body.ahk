@@ -115,8 +115,13 @@ _IPES_Boundary() {
 			_IPES.CloseWasDestroyed := !Exists
 			_IPES_Require(_IPES.CloseObserved, "Actual WM_CLOSE must retire the original visible target before the next send.")
 			_IPES.Keeper.Show("w600")
-			WinActivate("ahk_id " . _IPES.KeeperHwnd)
-			_IPES_Require(WinWaitActive("ahk_id " . _IPES.KeeperHwnd, , 3),
+			; A loaded machine can refuse one request for the foreground: ask until it is
+			; granted. What the test judges comes after.
+			Asked := A_TickCount
+			loop
+				WinActivate("ahk_id " . _IPES.KeeperHwnd)
+			until WinWaitActive("ahk_id " . _IPES.KeeperHwnd, , 0.2) || TickElapsed(Asked) >= 3000
+			_IPES_Require(WinActive("ahk_id " . _IPES.KeeperHwnd),
 				"Only the private keeper window may receive focus after the probe target hides.")
 			_IPES.KeeperField.Focus()
 			_IPES_Require(_IPES_OwnsFocus(_IPES.KeeperHwnd, _IPES.KeeperFieldHwnd),

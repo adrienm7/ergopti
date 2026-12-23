@@ -14,7 +14,13 @@
 ;    call later (the reload hand-over's design note); there is no second path.
 ; 2. Any step may call it. The first call decides and names its reason; the
 ;    others do nothing.
-; 3. An owner that fails throws out of the call: the boot ends as it would have
+; 3. A file is a reason too. Until the call, the first write, move or deletion makes
+;    it (FSWriteGate): a migration that is due or a file to create then happens as in
+;    an ordinary boot, and no writer has to know it runs beside another driver.
+; 4. The keys come first. The previous driver releases them before it saves and
+;    closes, so their owners start then (ReloadTakeOver_Keys), and the others once it
+;    has ended.
+; 5. An owner that fails throws out of the call: the boot ends as it would have
 ;    where the owner is written.
 ; ==============================================================================
 
@@ -31,11 +37,31 @@ _ReloadTakeOverState() {
  * @returns {Map}
  */
 ReloadTakeOverNew() {
-	return Map("stage", "preparing", "reason", "", "owners", [])
+	return Map("stage", "preparing", "reason", "", "ask", 0, "owners", [])
 }
 
 /**
- * Whether the owners are started.
+ * Makes this boot one that prepares beside the previous driver.
+ * @param {Func} AskFn Called once, with the reason, before the first owner starts:
+ *     returns when the previous driver has released its keys, or not at all.
+ * @param {Map} State The take-over, the process's own by default.
+ */
+ReloadTakeOver_Prepare(AskFn, State := _ReloadTakeOverState()) {
+	if State["stage"] != "preparing"
+		throw Error("The boot has already taken over: it cannot be prepared.")
+	State["ask"] := AskFn
+}
+
+/**
+ * Takes over before a file changes: the gate of a boot that still prepares.
+ * @param {String} Path The file or folder about to change.
+ */
+ReloadTakeOver_BeforeWrite(Path) {
+	ReloadTakeOver("a write to " . Path)
+}
+
+/**
+ * Whether every owner is started.
  * @param {Map} State The take-over, the process's own by default.
  * @returns {Boolean}
  */
@@ -44,7 +70,17 @@ ReloadTakeOver_IsDone(State := _ReloadTakeOverState()) {
 }
 
 /**
- * Starts an owner at the take-over: now if it is over, else in its turn.
+ * Whether this driver has the keys while the previous one still ends.
+ * @param {Map} State The take-over, the process's own by default.
+ * @returns {Boolean}
+ */
+ReloadTakeOver_HasOnlyKeys(State := _ReloadTakeOverState()) {
+	return State["stage"] == "keys"
+}
+
+/**
+ * Starts an owner once the previous driver has ended: now if it has, else in its
+ * turn.
  * @param {Func} StartFn Starts what only one driver may own.
  * @param {Map} State The take-over, the process's own by default.
  */
@@ -52,7 +88,19 @@ ReloadTakeOver_Own(StartFn, State := _ReloadTakeOverState()) {
 	if ReloadTakeOver_IsDone(State)
 		StartFn.Call()
 	else
-		State["owners"].Push(StartFn)
+		State["owners"].Push({ Start: StartFn, Keys: false })
+}
+
+/**
+ * Starts an owner of the keys, which the previous driver releases before it ends.
+ * @param {Func} StartFn Starts what only one driver may own.
+ * @param {Map} State The take-over, the process's own by default.
+ */
+ReloadTakeOver_OwnKeys(StartFn, State := _ReloadTakeOverState()) {
+	if ReloadTakeOver_IsDone(State) || ReloadTakeOver_HasOnlyKeys(State)
+		StartFn.Call()
+	else
+		State["owners"].Push({ Start: StartFn, Keys: true })
 }
 
 /**
@@ -77,27 +125,60 @@ ReloadTakeOver_BindExempt(Name, Callback, Level, Criterion, HotkeyFn := Hotkey,
 		finally HotIfFn.Call()
 	}
 	Exempt := Level . " S"
-	if ReloadTakeOver_IsDone(State)
+	if ReloadTakeOver_IsDone(State) || ReloadTakeOver_HasOnlyKeys(State)
 		return Bind(Callback, Exempt)
 	Bind(Callback, Level)
-	ReloadTakeOver_Own(() => Bind(Callback, Exempt), State)
+	ReloadTakeOver_OwnKeys(() => Bind(Callback, Exempt), State)
+}
+
+; Asks the previous driver for its place, once. Returns when this one may start.
+_ReloadTakeOver_Ask(Reason, State) {
+	State["reason"] := Reason
+	if IsObject(State["ask"])
+		State["ask"].Call(Reason)
 }
 
 /**
- * Takes the place of the previous driver: starts the owners held so far, in
+ * Takes the keys as soon as the previous driver releases them, before it has ended.
+ * The other owners wait for ReloadTakeOver.
+ * @param {String} Reason Why now.
+ * @param {Map} State The take-over, the process's own by default.
+ * @returns {Boolean} Whether this call took them.
+ */
+ReloadTakeOver_Keys(Reason, State := _ReloadTakeOverState()) {
+	if State["stage"] != "preparing"
+		return false
+	State["stage"] := "asking"
+	_ReloadTakeOver_Ask(Reason, State)
+	State["stage"] := "keys"
+	Waiting := []
+	for Owner in State["owners"] {
+		if Owner.Keys
+			Owner.Start.Call()
+		else
+			Waiting.Push(Owner)
+	}
+	State["owners"] := Waiting
+	return true
+}
+
+/**
+ * Takes the place of the previous driver: starts the owners that still wait, in
  * their order.
  * @param {String} Reason Why now; kept from the first call.
  * @param {Map} State The take-over, the process's own by default.
  * @returns {Boolean} Whether this call is the one that did it.
  */
 ReloadTakeOver(Reason, State := _ReloadTakeOverState()) {
-	if State["stage"] != "preparing"
+	if State["stage"] != "preparing" && State["stage"] != "keys"
 		return false
+	Prepared := State["stage"] == "preparing"
 	State["stage"] := "taking"
-	State["reason"] := Reason
+	if Prepared
+		_ReloadTakeOver_Ask(Reason, State)
 	; An owner may hand over another one: it joins the end of this list.
 	while State["owners"].Length
-		State["owners"].RemoveAt(1).Call()
+		State["owners"].RemoveAt(1).Start.Call()
 	State["stage"] := "done"
 	return true
 }

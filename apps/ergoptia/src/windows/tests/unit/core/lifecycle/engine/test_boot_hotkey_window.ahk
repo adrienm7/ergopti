@@ -133,22 +133,28 @@ Test("boot hotkey window: creating hotkeys suspended removes the per-hotkey mani
 _BHW_BootWrapsTheLayoutStage() {
 	Body := _DriverFileSource("Ergoptia.ahk")
 	Stage := InStr(Body, 'BootProfile_StageBegin("layout and remaps")')
-	Open := InStr(Body, "`nBootHotkeyWindowOpen()")
+	; A boot that prepares beside the previous driver opened it at its first statement.
+	Open := InStr(Body, "`nif !BootHotkeyWindowIsOpen()`n`tBootHotkeyWindowOpen()")
 	AltGr := InStr(Body, "`n_RegisterScriptAltGrHotkeys()")
 	; Matched by file name, so a move of either module keeps the order check.
 	Layout := RegExMatch(Body, "m)^#Include \S*/layout\.ahk$")
 	Remap := RegExMatch(Body, "m)^#Include \S*/remap\.ahk$")
-	Close := InStr(Body, "`nBootHotkeyWindowClose()")
+	; That boot keeps it open until it has the keys, which comes later still.
+	Close := InStr(Body, "`nif ReloadTakeOver_IsDone()`n`tBootHotkeyWindowClose()")
+	Prepared := InStr(Body, "`nif BootHotkeyWindowIsOpen()`n`tBootHotkeyWindowClose()")
 	Star := InStr(Body, "`nStarSlotStart()")
 	Watchdog := InStr(Body, "`nSuspendWatchdogStart()")
 	for Name, Pos in Map("stage", Stage, "open", Open, "altgr", AltGr, "layout", Layout,
-			"remap", Remap, "close", Close, "star", Star, "watchdog", Watchdog)
+			"remap", Remap, "close", Close, "star", Star, "watchdog", Watchdog, "prepared close", Prepared)
 		Assert(Pos > 0, "Ergoptia.ahk must contain the " . Name . " step")
 	Assert(Stage < Open && Open < AltGr, "the window opens before the stage's first hotkey")
 	Assert(Layout < Close && Remap < Close, "the window closes after the layout and tap-hold hotkeys")
 	Assert(Star < Close, "the ★ broker creates its variants inside the window")
-	Assert(Close < Watchdog, "the window closes before the suspend watchdog starts")
-	AssertEqual(Open + 1, InStr(Body, "BootHotkeyWindowOpen("), "one window per boot")
+	Assert(Close < Prepared && Prepared < Watchdog, "the window closes before the suspend watchdog starts")
+	StrReplace(Body, "BootHotkeyWindowOpen(", , , &Opens)
+	StrReplace(Body, "BootHotkeyWindowClose(", , , &Closes)
+	AssertEqual(1, Opens, "one window per boot")
+	AssertEqual(2, Closes, "one close at the end of the stage, and one for the boot that did not have the keys there")
 }
 Test("boot hotkey window: wraps the layout stage's hotkeys at boot (boot-hotkey-window)",
 	_BHW_BootWrapsTheLayoutStage)

@@ -11,7 +11,6 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Fakes = helpers.load_module("tests.fakes")
 local quote = require("core.text.engine.utils_core").shell_quote
 
 require("tests.lua.clipboard_events_contract").register(helpers)
@@ -24,17 +23,7 @@ end)()
 --- Runs a keystats instance over the flush double and hands it to the body.
 --- @param body fun(keystats, fake_writer)
 local function with_keystats(body)
-	local fake_writer = setmetatable({
-		open_db = function() return true end,
-		ensure_token_encoding = function() return true end,
-		ensure_awake_definition = function() return true end,
-		register_device = function() return true end,
-		read_open_walk = function() return nil, true end,
-		upsert_open_walk = function() return true end,
-		is_available = function() return true end,
-		bump_rev = function() return true end,
-	}, { __index = Fakes.sqlite_writer() })
-	require("tests.support.core.sqlite_flush_fake").attach(fake_writer)
+	local fake_writer = require("tests.support.metrics.keystats_recorder").writer()
 	local writer_name, keystats_name = "metrics.engine.journal.sqlite_writer", "metrics.engine.keystats"
 	local previous_writer, previous_keystats = package.loaded[writer_name], package.loaded[keystats_name]
 	package.loaded[writer_name], package.loaded[keystats_name] = fake_writer, nil

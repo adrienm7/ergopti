@@ -833,7 +833,7 @@ _TOML_ReapStaleTemps(Path, MaxAgeMs) {
 				Loop Files, Dir . "\" . Name . ".*.tmp" {
 						if (DateDiff(A_Now, A_LoopFileTimeModified, "Seconds") * 1000 >= MaxAgeMs)
 								&& FSAtomicTempOwnerIsGone(A_LoopFileName, Name)
-								try FileDelete(A_LoopFileFullPath)
+								FSDelete(A_LoopFileFullPath)
 				}
 		}
 }
@@ -1433,7 +1433,7 @@ ReadPathsToml(FilePath) {
 		if !FileExist(FilePath) {
 				; Ensure the parent directory exists — in compiled mode FilePath lives in
 				; %LOCALAPPDATA%\<app folder>\ which may not exist yet on a fresh install.
-				try DirCreate(SubStr(FilePath, 1, InStr(FilePath, "\", , -1) - 1))
+				try FSEnsureDirectoryStrict(SubStr(FilePath, 1, InStr(FilePath, "\", , -1) - 1))
 
 				if !FileExist(FilePath) {
 						DefaultDir := StrReplace(AppFoldersDefaultConfigDir(), "\", "/")

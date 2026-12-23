@@ -496,6 +496,22 @@ requires = { windows = [] }
 # Windows (HKL, MapVirtualKeyExW, VK_RMENU) sans équivalent ailleurs.
 reason_key = "platform_reason.alt_gr_is_kana_remap"
 
+# A reload prepares the next driver beside the running one, which serves the keys
+# meanwhile (the reload hand-over's design note). No menu row: off until the
+# reports of a real PC show no lost save, no stuck key and no second hook, then on
+# for everybody. macOS reloads inside one process and Linux grabs the keyboard for
+# one daemon, so neither has a second driver to prepare.
+[[features.script]]
+id = "prepared_reload"
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.script.prepared_reload"
+platforms = ["ahk"]
+requires = { windows = [] }
+reason_key = "platform_reason.prepared_reload_is_windows"
+
 
 
 # ==========================

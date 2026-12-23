@@ -105,6 +105,12 @@ jobs:
         run: |
           node tools/dev/bench-ahk-reload.cjs --reloads=5
           node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120
+          node tools/dev/bench-ahk-reload.cjs --reloads=5 --prepared
+          node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared
+
+      - name: End the driver while one of its windows opens
+        if: ${{ !cancelled() }}
+        run: node tools/dev/try-ahk-exit-while-opening.cjs
 
       - name: Checkout the baseline
         if: inputs.baseline != ''
@@ -123,6 +129,58 @@ jobs:
           Pop-Location
           node tools/dev/bench-ahk-compare.cjs baseline --rounds=6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  windows-compiled-reload:
+    name: Windows compiled driver (reload, report only)
+    # The one job that needs the executable's own build: started by hand only.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build what the archive embeds
+        shell: pwsh
+        run: |
+          ./tools/build/build_windows_screen_vision.ps1
+          ./tools/build/build_windows_script_assemblies.ps1
+          $bundle = Join-Path $env:RUNNER_TEMP 'static_bundle.zip'
+          python tools/build/build_static_bundle.py --output $bundle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "ERGOPTI_STATIC_BUNDLE=$bundle" >> $env:GITHUB_ENV
+
+      - name: Install the authenticated runtime and compiler
+        shell: pwsh
+        run: |
+          $shared = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.shared')"
+          $contract = Get-Content -Raw (Join-Path $shared 'updater/data/windows_release_toolchain.json') | ConvertFrom-Json
+          foreach ($part in 'runtime', 'compiler') {
+            $archive = Join-Path $env:RUNNER_TEMP "ahk-$part.zip"
+            Invoke-WebRequest -Uri $contract.$part.url -OutFile $archive
+            $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -cne $contract.$part.sha256) { throw "AutoHotkey $part archive digest mismatch." }
+            Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $env:RUNNER_TEMP "ahk-$part")
+          }
+          "ERGOPTI_AHK_EXE=$(Join-Path $env:RUNNER_TEMP 'ahk-runtime/AutoHotkey64.exe')" >> $env:GITHUB_ENV
+          "ERGOPTI_AHK2EXE=$(Join-Path $env:RUNNER_TEMP 'ahk-compiler/Ahk2Exe.exe')" >> $env:GITHUB_ENV
+
+      - name: Reload the compiled driver while typing
+        run: node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --compiled
+
+      - name: Reload it with the next one prepared
+        if: ${{ !cancelled() }}
+        run: node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared --compiled
 
   macos-driver-bench:
     name: macOS booted driver (${{ matrix.runner }})

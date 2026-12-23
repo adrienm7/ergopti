@@ -2,11 +2,11 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4204,
-		"total": 18590,
-		"complex_function": 3182,
+		"total": 18582,
+		"complex_function": 3181,
 		"long_function": 4965,
 		"dead_export": 894,
-		"duplicate_block": 3402,
+		"duplicate_block": 3395,
 		"long_file": 5829,
 		"import_cycle": 318
 	},
@@ -4643,7 +4643,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_clipboard_events.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_keystats.lua": {
@@ -4656,26 +4656,26 @@
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_pointer_metrics.lua": {
 			"complex_function": 1,
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 5,
 			"long_function": 4
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_session_events.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_system_events.lua": {
-			"duplicate_block": 3,
+			"duplicate_block": 2,
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_topology_metrics.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_trigger_roi.lua": {
 			"long_file": 2,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/core/test_window_switches.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/perf/test_phase_stats.lua": {
 			"long_function": 1
@@ -4728,7 +4728,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/test_llm_events.lua": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/linux/tests/unit/metrics/engine/storage/test_owned_flush.lua": {
 			"long_file": 5,
@@ -12895,7 +12895,7 @@
 			"long_function": 2
 		},
 		"packages/services/metrics/src/linux/engine/keystats.lua": {
-			"complex_function": 16,
+			"complex_function": 15,
 			"dead_export": 2,
 			"long_file": 34,
 			"long_function": 2

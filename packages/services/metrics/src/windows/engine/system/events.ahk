@@ -35,6 +35,7 @@ _KL_Watchers_SystemStart() {
 KL_Watchers_ResetSystemIntervals() {
 	if IsObject(KLWatch.system_events)
 		KLWatch.system_events.Pause()
+	KL_Hook_SetPassive(false)
 	return true
 }
 
@@ -57,6 +58,7 @@ _KL_Watchers_SystemObserve(Action) {
 	try {
 		Owner := KLWatch.system_events
 		Ok := Owner.Observe(Action)
+		KL_Hook_SetPassive(Owner.Intervals.Kind != "")
 		return _KL_Watchers_SystemResult(Ok, Owner.LastFailure)
 	} catch Error {
 		return _KL_Watchers_SystemResult(false, "observation-exception")

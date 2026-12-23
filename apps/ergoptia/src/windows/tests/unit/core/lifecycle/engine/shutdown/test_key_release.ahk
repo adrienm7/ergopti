@@ -44,6 +44,26 @@ _KRX_KeepsAPause() {
 }
 Test("exit key release: a pause stays a pause (exit-key-release)", _KRX_KeepsAPause)
 
+_KRX_LetsKeysThrough() {
+	Asked := []
+	AssertTrue(ExitKeysLetThrough(() => (Asked.Push("remove"), true)), "the hooks are gone")
+	AssertFalse(ExitKeysLetThrough(() => false), "a hook that stays is said")
+	ExitKeysServeAgain(() => Asked.Push("restore"))
+	AssertEqual("remove", Asked[1])
+	AssertEqual("restore", Asked[2])
+}
+Test("exit key release: an exit takes no key, a refused one serves them again (exit-key-release)", _KRX_LetsKeysThrough)
+
+_KRX_ServesTheKeyInHand() {
+	State := ExitKeyReleaseNew()
+	AssertFalse(ExitKeysMustServeFirst(() => false, State), "nothing waits")
+	Waits := 0
+	loop 10
+		Waits += ExitKeysMustServeFirst(() => true, State)
+	AssertEqual(3, Waits, "typing cannot hold a reload back for ever")
+}
+Test("exit key release: a key already taken is served first, a few times at most (exit-key-release)", _KRX_ServesTheKeyInHand)
+
 ; How often the last drain of the system events treated the driver as paused.
 _KRX_DrainPauses() {
 	Counted := { pauses: 0 }
