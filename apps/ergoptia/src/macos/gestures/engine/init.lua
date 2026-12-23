@@ -18,6 +18,7 @@ local BindingPublication = require("settings.engine.publication.binding_publicat
 local hs            = hs
 local notifications = require("core.ui.engine.notifications")
 local Logger        = require("core.logger.engine.logger")
+local EventTapGate  = require("keyboard.adapters.event_tap_gate")
 local Manifest      = require("menu.engine.manifest_reader")
 local Timings       = require("core.timing.engine.timings")
 local TimerScheduler = require("core.events.timer_scheduler")
@@ -1361,6 +1362,15 @@ function M.start()
 		Logger.warn(LOG, "Touchdevice API is not available — gestures module disabled on this runtime.")
 		return
 	end
+	-- A gesture ends in a posted key, click or window move, which macOS refuses
+	-- without the Accessibility permission, and the primer is an event tap. The
+	-- choice is kept and the runtime starts with the grant (on_event_tap_gate).
+	if not EventTapGate.is_open() then
+		CoreState.enabled = true
+		gesture_resume_start_required = true
+		Logger.info(LOG, "Gestures wait for the Accessibility permission.")
+		return true
+	end
 	-- A reload, duplicate start, or earlier failed rollback can leave exact native
 	-- owners published. Settle them before creating any successor capability.
 	if gesture_primer or sleep_watcher or discovery_timer
@@ -1477,7 +1487,7 @@ function M.start()
 	Logger.info(LOG, "  primer subscribing to %d types: %s", #types_to_watch, table.concat(added, ", "))
 	local primer_candidate = nil
 	local ok_tap, new_tap = xpcall(function()
-		primer_candidate = hs.eventtap.new(types_to_watch, function(event)
+		primer_candidate = require("keyboard.adapters.event_tap_gate").new(types_to_watch, function(event)
 			if gesture_primer ~= primer_candidate or gesture_primer_committed ~= true then
 				return false
 			end
@@ -1612,6 +1622,30 @@ function M.start()
 	Logger.success(LOG, "============== gestures module startup COMPLETE — primer events so far: %d ==============", primer_event_count)
 	return true
 end
+
+--- Follows the Accessibility permission: the runtime starts with the grant and
+--- is released with the removal, the user's switch kept in both cases. A pause
+--- stays a pause: its resume starts what the grant could not.
+--- @param open boolean Whether the event taps run now.
+local function on_event_tap_gate(open)
+	if CoreState.enabled ~= true then return end
+	if not open then
+		if runtime_live ~= true then return end
+		gesture_lifecycle_epoch = gesture_lifecycle_epoch + 1
+		gesture_resume_start_required = true
+		if teardown_gesture_runtime(true) ~= true then
+			Logger.error(LOG, "Gestures could not release their runtime without the Accessibility permission.")
+		end
+		return
+	end
+	if CoreState.suspended == true or gesture_resume_start_required ~= true then return end
+	if M.enable_all() ~= true then
+		Logger.error(LOG, "Gestures did not start after the Accessibility grant.")
+		-- enable_all publishes OFF on refusal; the saved switch still reads on.
+		CoreState.enabled = true
+	end
+end
+EventTapGate.on_change("gestures", on_event_tap_gate)
 
 --- Stops all multitouch listeners and background timers.
 function M.stop()

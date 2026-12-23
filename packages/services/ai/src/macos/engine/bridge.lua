@@ -1579,7 +1579,7 @@ local function arm_escape_trap()
 	end
 
 	local create_ok, candidate_or_err = xpcall(function()
-		return hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function(event)
+		return require("keyboard.adapters.event_tap_gate").new({ hs.eventtap.event.types.keyDown }, function(event)
 		local fence_events = nil
 		local callback_ok, consume_or_err, returned_events = xpcall(function()
 			local provenance, status, fence = EventProvenance.classify_with_fence(
