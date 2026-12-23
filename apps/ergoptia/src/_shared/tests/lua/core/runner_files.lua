@@ -60,4 +60,26 @@ function M.select(module_names, list_path)
 	return selected
 end
 
+-- The Park-Miller generator the AutoHotkey runner uses too (_SelectShuffled):
+-- every product stays an exact integer in a Lua double.
+local SHUFFLE_MULTIPLIER = 16807
+local SHUFFLE_MODULUS = 2147483647
+
+--- Orders modules by a seed, so an order that turns a test red can be replayed.
+--- @param module_names string[] Modules to run; left as they are.
+--- @param seed_text string A whole number from 1 to 2147483646.
+--- @return string[] shuffled The same modules in the seed's order.
+function M.shuffle(module_names, seed_text)
+	local state = tostring(seed_text):match("^[1-9]%d*$") and tonumber(seed_text)
+	assert(state and state < SHUFFLE_MODULUS, "--shuffle requires a whole number from 1 to 2147483646")
+	local shuffled = {}
+	for index, name in ipairs(module_names) do shuffled[index] = name end
+	for index = #shuffled, 2, -1 do
+		state = (state * SHUFFLE_MULTIPLIER) % SHUFFLE_MODULUS
+		local other = state % index + 1
+		shuffled[index], shuffled[other] = shuffled[other], shuffled[index]
+	end
+	return shuffled
+end
+
 return M

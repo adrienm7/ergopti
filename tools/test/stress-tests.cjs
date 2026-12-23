@@ -1,0 +1,244 @@
+// tools/test/stress-tests.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Stress Run
+ * DESCRIPTION:
+ * Runs a test suite several times, each time in another order and under other
+ * host conditions, and names the tests that gave two answers. A red test must
+ * mean a defect: one that is red in some rounds only is a defect of the test,
+ * or a race of the product that the test found.
+ *
+ * USAGE:
+ *   node stress-tests.cjs --suite=linux|macos|windows|js
+ *       [--rounds=N] [--seed=N] [--conditions=cpu,no-ipv6] [--per-round=N]
+ *       [--files=<list>] [--report=<json>]
+ *
+ * --files holds one test file per line, relative to the driver (below
+ * windows/tests/ for Windows), or one check id per line for js. The same seed
+ * replays the same rounds. --conditions=none keeps only the order.
+ * Exit: 0 every test gave one answer and it was green, 1 otherwise, 2 usage.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { gitPaths } = require('../lib/git-paths.cjs');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { APP_ROOT, isRunnableTest } = require('./lib/change-features.cjs');
+const { checksFromJournals } = require('./lib/change-verdict.cjs');
+const { hostJobs } = require('./lib/job-slots.cjs');
+const { runLuaShards } = require('./lib/lua-shards.cjs');
+const { availableConditions, openConditions } = require('./lib/stress-conditions.cjs');
+const { groupFiles, judgeRounds, planRounds } = require('./lib/stress-plan.cjs');
+
+const SUITES = ['linux', 'macos', 'windows', 'js'];
+const DEFAULTS = { rounds: 5, 'per-round': 2 };
+// Files of one Lua process: enough neighbours for a test to disturb another.
+const GROUP_FILES = 40;
+// A whole Windows suite under Wine and under load; the round names what it left out.
+const WINDOWS_BUDGET_S = 7200;
+
+/** Parses the command line. */
+function parseArguments(argv) {
+	const options = { ...DEFAULTS, seed: null, suite: null, files: null, report: null };
+	for (const argument of argv) {
+		const [name, value] = argument.split(/=(.*)/s);
+		const key = name.replace(/^--/, '');
+		if (key === 'suite' && SUITES.includes(value)) options.suite = value;
+		else if (['rounds', 'seed', 'per-round'].includes(key) && /^[1-9]\d*$/.test(value || ''))
+			options[key] = Number(value);
+		else if (['files', 'report'].includes(key) && value) options[key] = path.resolve(value);
+		else if (key === 'conditions' && value)
+			options.conditions = value === 'none' ? [] : value.split(',');
+		else throw new Error(`unknown or incomplete option ${argument}`);
+	}
+	if (!options.suite) throw new Error(`--suite is one of ${SUITES.join(', ')}`);
+	// The seed is printed, so a run nobody seeded can still be replayed.
+	if (options.seed === null) options.seed = 1 + (Date.now() % 2147483646);
+	return options;
+}
+
+/** Reads a --files list. */
+function readList(file) {
+	return fs
+		.readFileSync(file, 'utf8')
+		.split(/\r?\n/)
+		.map((line) => line.trim())
+		.filter(Boolean);
+}
+
+/** Runs a node tool of this folder to its end; its output reaches the log. */
+function runTool(script, args, host) {
+	const [command, ...argv] = [...host.wrap, process.execPath, path.join(__dirname, script)];
+	return new Promise((resolve, reject) => {
+		const child = spawn(command, [...argv, ...args], {
+			cwd: REPO_ROOT,
+			env: host.env,
+			stdio: ['ignore', 'inherit', 'inherit']
+		});
+		child.on('error', reject);
+		child.on('close', resolve);
+	});
+}
+
+/** One round of a Lua suite: the red cases, and the files that ran. */
+async function luaRound(options, plan, host) {
+	const prefix = `${APP_ROOT}/${options.suite}/`;
+	const files = options.files
+		? readList(options.files)
+		: gitPaths(REPO_ROOT, ['ls-files', '-z', '--', prefix])
+				.filter((file) => isRunnableTest(file, options.suite))
+				.map((file) => file.slice(prefix.length));
+	const red = new Map();
+	const outcome = await runLuaShards({
+		driver: options.suite,
+		driverRoot: path.join(REPO_ROOT, prefix),
+		lists: groupFiles(files, GROUP_FILES, plan.seed),
+		jobs: hostJobs(),
+		shuffle: plan.seed,
+		host,
+		onShard(shard) {
+			for (const file of shard.red)
+				for (const name of shard.names[file])
+					red.set(`${file} — ${name}`, detailOf(shard.output, name));
+		}
+	});
+	if (outcome.skipped) throw new Error(outcome.skipped);
+	return { files, red };
+}
+
+/** The line of a runner's log that says why a case failed. */
+function detailOf(output, name) {
+	const lines = output.split('\n');
+	const at = lines.findIndex((line) => line.includes('FAIL') && line.includes(name));
+	return at < 0
+		? output.trim().slice(-400)
+		: lines
+				.slice(at, at + 4)
+				.join('\n')
+				.slice(0, 600);
+}
+
+/** One round of the Windows suite under Wine. */
+async function windowsRound(options, plan, host, folder) {
+	const report = path.join(folder, `windows-${plan.round}.json`);
+	await runTool(
+		'run-ahk-wine-suite.cjs',
+		[
+			options.files ? `--files=${options.files}` : '--all',
+			`--shuffle=${plan.seed}`,
+			`--budget=${WINDOWS_BUDGET_S}`,
+			`--report=${report}`
+		],
+		host
+	);
+	const { tests, unlisted, loadFailures, notRun } = JSON.parse(fs.readFileSync(report, 'utf8'));
+	if (loadFailures.length > 0 || notRun.length > 0)
+		throw new Error(
+			`round ${plan.round} did not run whole: ${JSON.stringify({ loadFailures, notRun })}`
+		);
+	return {
+		files: [...new Set(tests.map((test) => test.file))],
+		red: new Map(unlisted.map((test) => [`${test.file} — ${test.test}`, test.detail]))
+	};
+}
+
+/** One round of the JS checks. */
+async function jsRound(options, plan, host, folder) {
+	const journal = path.join(folder, `js-${plan.round}`);
+	fs.mkdirSync(journal);
+	const checks = options.files ? [`--checks=${readList(options.files).join(',')}`] : [];
+	await runTool('run-js-suite.cjs', ['--jobs=auto', ...checks], {
+		...host,
+		env: { ...host.env, RUNNER_TEMP: journal }
+	});
+	const { red, passed } = checksFromJournals(journal);
+	return { files: [...red, ...passed], red: new Map(red.map((id) => [id, ''])) };
+}
+
+const ROUND = { linux: luaRound, macos: luaRound, windows: windowsRound, js: jsRound };
+
+/** Prints one class of tests. */
+function describe(title, entries) {
+	if (entries.length === 0) return;
+	console.log(`\n${title}: ${entries.length}`);
+	for (const { unit, rounds, reds } of entries) {
+		console.log(`  ${reds.length}/${rounds} red  ${unit}`);
+		for (const red of reds.slice(0, 2))
+			console.log(
+				`      round ${red.round}, seed ${red.seed}, ${red.conditions.join(' + ') || 'order only'}: ${red.detail.replace(/\s+/g, ' ').slice(0, 300)}`
+			);
+	}
+}
+
+async function main(argv) {
+	const options = parseArguments(argv);
+	const { can, cannot } = availableConditions();
+	const conditions = options.conditions || can;
+	const missing = conditions.filter((name) => !can.includes(name));
+	if (missing.length > 0) throw new Error(`This host cannot give: ${missing.join(', ')}.`);
+	if (!options.conditions && cannot.length > 0)
+		console.log(`Not exercised, this host cannot give: ${cannot.join(', ')}`);
+	console.log(`Stress of ${options.suite}: ${options.rounds} rounds, --seed=${options.seed}`);
+	const plans = planRounds({
+		seed: options.seed,
+		rounds: options.rounds,
+		conditions,
+		perRound: options['per-round']
+	});
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-stress-run-'));
+	const rounds = [];
+	try {
+		for (const plan of plans) {
+			const started = Date.now();
+			const host = openConditions(plan.conditions);
+			try {
+				rounds.push({ ...plan, ...(await ROUND[options.suite](options, plan, host, folder)) });
+			} finally {
+				host.close();
+			}
+			console.log(
+				`round ${plan.round}/${options.rounds} (${plan.conditions.join(' + ') || 'order only'}): ${rounds.at(-1).files.length} files, ${rounds.at(-1).red.size} red, ${((Date.now() - started) / 1000).toFixed(0)} s`
+			);
+		}
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+	// A green case leaves no name: it ran wherever its file did.
+	const units = [...new Set(rounds.flatMap((round) => [...round.red.keys()]))];
+	for (const round of rounds) {
+		const ran = new Set(round.files);
+		round.ran = units.filter((unit) => ran.has(unit.split(' — ')[0]));
+	}
+	const verdict = judgeRounds(rounds);
+	describe('UNSTABLE, red in some rounds only', verdict.unstable);
+	describe('FAILING, red in every round', verdict.failing);
+	if (options.report)
+		fs.writeFileSync(
+			options.report,
+			JSON.stringify(
+				{ suite: options.suite, seed: options.seed, rounds: plans, ...verdict },
+				null,
+				'\t'
+			)
+		);
+	const clean = units.length === 0;
+	console.log(clean ? '\nEvery test gave the same green answer in every round.' : '');
+	return clean ? 0 : 1;
+}
+
+if (require.main === module)
+	main(process.argv.slice(2)).then(
+		(status) => {
+			process.exitCode = status;
+		},
+		(error) => {
+			console.error(error);
+			process.exitCode = 2;
+		}
+	);

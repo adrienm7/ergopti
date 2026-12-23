@@ -26,12 +26,14 @@
  * USAGE:
  *   node run-ahk-wine-suite.cjs --load-check | --e2e
  *   node run-ahk-wine-suite.cjs --files=<list> | --all
- *       [--with-meta] [--isolate] [--driver=<windows folder>] [--workers=N] [--budget=<seconds>] [--report=<json>]
+ *       [--with-meta] [--isolate] [--shuffle=<seed>] [--driver=<windows folder>] [--workers=N] [--budget=<seconds>] [--report=<json>]
  * --driver names another checkout's Windows driver, at the place it has there.
  * A list holds one path below windows/tests/ per line; --with-meta appends every
  * meta test, which reads the driver's sources and so watches the whole change;
  * --isolate gives each file its own process, which separates a red of the file
  * from one an earlier file caused.
+ * --shuffle runs files and tests in the order of a seed, to find a test that needs
+ * what another one left; the same seed replays the same order.
  * Exit: 0 green, 1 red, 2 usage or host error.
  * ==============================================================================
  */
@@ -45,6 +47,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const wine = require('./lib/wine-host.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
+const { seeded, shuffled } = require('./lib/stress-plan.cjs');
 const { NOT_EXECUTED_MARKER } = require('./validate-ahk-suite-manifest.cjs');
 
 const RUNNER = 'run_all.ahk';
@@ -220,7 +223,7 @@ function joinResults(plan, tap) {
  * own single file and takes no --files list.
  * @returns {Promise<{tests: object[], empty: boolean, stopped: string|null, status: number|null, output: string}>}
  */
-async function runFiles(session, desktop, tests, files, deadline) {
+async function runFiles(session, desktop, tests, files, deadline, shuffle) {
 	const dir = fs.mkdtempSync(path.join(session.root, 'batch-'));
 	const at = (name) => path.join(dir, name);
 	const alone = files[0] === E2E_RUNNER;
@@ -232,7 +235,8 @@ async function runFiles(session, desktop, tests, files, deadline) {
 			...(alone
 				? [E2E_RUNNER.replace(/\//g, '\\')]
 				: [RUNNER, `--files=${wine.windowsPath(at('files.txt'))}`]),
-			`--dump-plan=${wine.windowsPath(at('plan.tsv'))}`
+			`--dump-plan=${wine.windowsPath(at('plan.tsv'))}`,
+			...(shuffle ? [`--shuffle=${shuffle}`] : [])
 		],
 		{
 			cwd: tests,
@@ -310,11 +314,12 @@ function abortedFile(file, tests, reason) {
  * @param {string} driver The checkout's windows/ folder.
  * @param {string[]} files Paths below tests/, in the order to run them.
  * @param {number} deadline Epoch milliseconds after which no test runs.
- * @param {boolean} [isolate] Whether each file gets its own process.
+ * @param {{isolate?: boolean, shuffle?: number}} [order] Whether each file gets its
+ *   own process, and the seed of the order of the tests.
  * @returns {Promise<{tests: object[], notRun: string[]}>} One entry per test, and
  *   the files the budget left out.
  */
-async function runSuite(session, driver, files, deadline, isolate) {
+async function runSuite(session, driver, files, deadline, { isolate, shuffle } = {}) {
 	const testsDir = path.join(driver, 'tests');
 	const share = Math.min(BATCH_FILES, Math.ceil(files.length / session.desktops.length));
 	const size = isolate ? 1 : Math.max(1, share);
@@ -349,7 +354,7 @@ async function runSuite(session, driver, files, deadline, isolate) {
 					notRun.push(...batch);
 					continue;
 				}
-				accept(batch, await runFiles(session, desktop, testsDir, batch, deadline));
+				accept(batch, await runFiles(session, desktop, testsDir, batch, deadline, shuffle));
 				done += 1;
 				if (process.stdout.isTTY || done % 5 === 0)
 					console.log(`  ${tests.length} tests done, ${queue.length} batch(es) waiting`);
@@ -403,7 +408,10 @@ function parseArguments(argv) {
 			options[name.slice(2)] = true;
 		else if (['--driver', '--files', '--report'].includes(name) && value)
 			options[name.slice(2)] = path.resolve(value);
-		else if (['--workers', '--budget'].includes(name) && /^[1-9]\d*$/.test(value || ''))
+		else if (
+			['--workers', '--budget', '--shuffle'].includes(name) &&
+			/^[1-9]\d*$/.test(value || '')
+		)
 			options[name.slice(2)] = Number(value);
 		else throw new Error(`unknown or incomplete option ${argument}`);
 	}
@@ -427,9 +435,10 @@ function selectedFiles(options, driver) {
 		? fs.readFileSync(options.files, 'utf8').split(/\r?\n/).filter(Boolean)
 		: [];
 	const added = options.all || options['with-meta'] ? allFiles(driver) : [];
-	return [
+	const files = [
 		...new Set([...listed, ...added.filter((file) => options.all || file.startsWith('meta/'))])
 	];
+	return options.shuffle ? shuffled(files, seeded(options.shuffle)) : files;
 }
 
 async function main() {
@@ -463,7 +472,7 @@ async function main() {
 			driver,
 			files,
 			started + options.budget * 1000,
-			options.isolate
+			options
 		);
 		const verdict = ledger.judge(tests, ledger.read(), wine.wineVersion());
 		report({ tests, notRun, ...verdict });

@@ -809,6 +809,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-prepared.cjs"],
 			"repro": "npm run test:ahk-reload-prepared"
+		},
+		{
+			"id": "js-stress-plan",
+			"ordinal": 942,
+			"name": "a stress run is replayable from its seed, runs every file and names the tests that give two answers",
+			"cmd": "node",
+			"args": ["tools/test/test-stress-plan.cjs"],
+			"repro": "npm run test:stress-plan"
 		}
 	]
 }

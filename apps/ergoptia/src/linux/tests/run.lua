@@ -110,10 +110,12 @@ local RunnerRedFile = require("tests.lua.core.runner_red_file")
 -- --files=<list>: run the listed test files (paths relative to the driver root),
 -- the tests of the features a change touches (or ERGOPTI_TEST_FILES, below).
 -- --red-file=<path>: write which modules are red (runner_red_file.lua).
+-- --shuffle=<seed>: run the modules in the order of a seed (runner_files.lua).
 local only_filter = nil
 local module_group = nil
 local files_list = nil
 local red_file = nil
+local shuffle_seed = nil
 if arg then
 	for i = 1, #arg do
 		if type(arg[i]) == "string" and arg[i]:match("^%-%-files=") then
@@ -124,6 +126,8 @@ if arg then
 			end
 		elseif type(arg[i]) == "string" and arg[i]:match("^%-%-red%-file=.") then
 			red_file = arg[i]:gsub("^%-%-red%-file=", "")
+		elseif type(arg[i]) == "string" and arg[i]:match("^%-%-shuffle=") then
+			shuffle_seed = arg[i]:gsub("^%-%-shuffle=", "")
 		elseif arg[i] == "--module" or (type(arg[i]) == "string" and arg[i]:match("^%-%-module=")) then
 			if arg[i] == "--module" then
 				module_group = arg[i + 1]
@@ -245,6 +249,15 @@ if files_list then
 	end
 	print(string.format("--files: %d of %d module(s)", #selected, #modules_to_run))
 	modules_to_run = selected
+end
+if shuffle_seed then
+	local ok_shuffle, shuffled = pcall(RunnerFiles.shuffle, modules_to_run, shuffle_seed)
+	if not ok_shuffle then
+		io.stderr:write("tests/run.lua: " .. tostring(shuffled) .. "\n")
+		os.exit(2)
+	end
+	print("--shuffle=" .. shuffle_seed)
+	modules_to_run = shuffled
 end
 
 require("tests.support.core.luv_owners").bind()

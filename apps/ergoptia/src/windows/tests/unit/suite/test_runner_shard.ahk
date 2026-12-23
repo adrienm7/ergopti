@@ -213,6 +213,24 @@ _RSH_Reverse() {
 }
 Test("runner module: --reverse runs the selection backwards (runner-module)", _RSH_Reverse)
 
+_RSH_Shuffle() {
+	Tests := []
+	for Name in ["a", "b", "c", "d", "e"]
+		Tests.Push({name: Name})
+	Joined(List) {
+		Text := ""
+		for Entry in List
+			Text .= Entry.name
+		return Text
+	}
+	; runner_files_contract.lua pins the same order for the same seed.
+	AssertEqual("cbade", Joined(_SelectShuffled(Tests, 7)), "one seed gives one order")
+	AssertEqual("abcde", Joined(Tests), "the registry itself keeps its order")
+	AssertTrue(_SelectShuffled(Tests, 0) == Tests, "no seed keeps the registry order")
+	AssertEqual(0, _SelectShuffled([], 7).Length)
+}
+Test("runner module: --shuffle orders the selection by its seed (runner-shuffle)", _RSH_Shuffle)
+
 
 _RSH_DefaultPlanOwner() {
 	global TEST_MODULE_GROUPS

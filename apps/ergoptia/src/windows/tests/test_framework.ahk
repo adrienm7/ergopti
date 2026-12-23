@@ -83,7 +83,8 @@ if !IsSet(_AHK_QUALIFICATION_PROFILE)
 	global _AHK_QUALIFICATION_PROFILE := ""
 
 ; Optional selection flags (run_all sets them): --module=<group>,
-; --list=<file>, --files=<file>, --dump-plan=<file> and --reverse. Empty means unused.
+; --list=<file>, --files=<file>, --dump-plan=<file>, --reverse and --shuffle=<seed>.
+; Empty or 0 means unused.
 if !IsSet(_AHK_MODULE)
 	global _AHK_MODULE := ""
 if !IsSet(_AHK_LIST_FILE)
@@ -94,6 +95,8 @@ if !IsSet(_AHK_DUMP_PLAN)
 	global _AHK_DUMP_PLAN := ""
 if !IsSet(_AHK_REVERSE)
 	global _AHK_REVERSE := false
+if !IsSet(_AHK_SHUFFLE)
+	global _AHK_SHUFFLE := 0
 
 ; Only the principal runner owns parser registration. Including assertion
 ; helpers alone must not create an undeclared function dependency at load time.
@@ -911,6 +914,22 @@ _SelectReversed(Tests, Reverse) {
 	return Reversed
 }
 
+; Runs the selection in the order of a seed, so an order that turns a test red
+; can be replayed. The Park-Miller generator of the Lua runners (runner_files.lua).
+_SelectShuffled(Tests, Seed) {
+	if !Seed
+		return Tests
+	Shuffled := Tests.Clone()
+	State := Seed
+	loop Shuffled.Length - 1 {
+		Index := Shuffled.Length - A_Index + 1
+		State := Mod(State * 16807, 2147483647)
+		Other := Mod(State, Index) + 1
+		Held := Shuffled[Index], Shuffled[Index] := Shuffled[Other], Shuffled[Other] := Held
+	}
+	return Shuffled
+}
+
 ; Keeps the tests of one module group; an empty name keeps every test.
 _SelectModule(Tests, Module) {
 	global TEST_MODULE_GROUPS
@@ -1246,7 +1265,7 @@ RunTests(PlanModuleOf := 0) {
 	global TEST_REGISTRY, TEST_PASS_COUNT, TEST_FAIL_COUNT, _AHK_DRY_RUN, _AHK_ONLY_FILTER
 	global TEST_NOT_EXECUTED_COUNT, TEST_NOT_EXECUTED_MARKER
 	global TEST_RESULTS_FILE, TEST_RESULTS_CANONICAL
-	global _AHK_INTERACTIVE, _AHK_MODULE, _AHK_LIST_FILE, _AHK_FILES_LIST, _AHK_DUMP_PLAN, _AHK_REVERSE
+	global _AHK_INTERACTIVE, _AHK_MODULE, _AHK_LIST_FILE, _AHK_FILES_LIST, _AHK_DUMP_PLAN, _AHK_REVERSE, _AHK_SHUFFLE
 	global _TEST_RUN_STARTED
 	if _TEST_RUN_STARTED
 		throw Error("The test runner has already started.")
@@ -1267,7 +1286,7 @@ RunTests(PlanModuleOf := 0) {
 	; replay of a single failing test.
 	ActiveTests := _SelectRunTests(TEST_REGISTRY, _AHK_ONLY_FILTER, _AHK_MODULE, _AHK_LIST_FILE,
 		_AHK_INTERACTIVE, _AHK_REVERSE, &Excluded, &UnmodularCount)
-	ActiveTests := _SelectFiles(ActiveTests, _AHK_FILES_LIST)
+	ActiveTests := _SelectShuffled(_SelectFiles(ActiveTests, _AHK_FILES_LIST), _AHK_SHUFFLE)
 	if _AHK_DUMP_PLAN != "" {
 		Plan := _TestBuildPlan(ActiveTests, PlanClassifier)
 		FileAppend(Plan, _AHK_DUMP_PLAN, "UTF-8")
@@ -1293,6 +1312,8 @@ RunTests(PlanModuleOf := 0) {
 		_TestPrint("# --files - " . ActiveTests.Length . " of " . TEST_REGISTRY.Length . " test(s) selected.")
 	if _AHK_REVERSE
 		_TestPrint("# --reverse - the selected tests run in reverse registry order.")
+	if _AHK_SHUFFLE
+		_TestPrint("# --shuffle=" . _AHK_SHUFFLE . " - the selected tests run in the order of this seed.")
 	if (_AHK_DRY_RUN) {
 		_TestPrint("# dry-run - skipping execution.")
 		_TestResultsPublishOrExit()
