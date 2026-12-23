@@ -822,6 +822,10 @@ moves the start is the precompiled-bytecode package, decided and implemented on
 maintainer-decisions): in an installed tree the load phase went 200 → 90 ms
 and spawn to ready 488 → 355 ms (`tests/hardware/run_bytecode_installed_tree.py`).
 A dev checkout still compiles from source.
+The release tarball's private runtime (`linux/runtime`) is never compiled: its
+luaposix carries one file in Lua 5.3 syntax, and until 2026-12-24 that file made
+every packaged installation start from source. A tree built from a checkout has
+no runtime, so only a real package shows such a fault.
 
 ### project-linux-layout-proof-reuses-the-keymap-between-notifications
 
