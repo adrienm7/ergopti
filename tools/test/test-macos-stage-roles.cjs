@@ -159,7 +159,7 @@ check('push E2E includes every mandatory role and both managed architectures', (
 			['managed-ollama-build', 'macos-15', '', 60],
 			['managed-ollama-native', 'macos-15', '', 60],
 			// The launcher XCTest and native probes of the build host, out of Build.
-			['launcher-native', 'macos-latest', '', 30],
+			['launcher-native', 'macos-26-intel', '', 30],
 			['tooltip-canvas', 'macos-15', '', 10]
 		]
 	);
@@ -1986,7 +1986,8 @@ check('macOS cells name their version from one host table and refuse another', (
 		const displayed = roles.displayPlan(stage, ctx);
 		for (const lot of displayed.matrix.lot) {
 			const selected = displayed.metadata[lot];
-			assert.equal(selected.runner, roles.HOSTS[selected.architecture].runner);
+			if (selected.runner !== roles.DEV_BUILD_RUNNER)
+				assert.equal(selected.runner, roles.HOSTS[selected.architecture].runner);
 			if (roles.HOSTS[selected.architecture].macos)
 				assert.ok(lot.includes(roles.macosName(selected.architecture)), lot + ' names its macOS');
 		}
@@ -1996,11 +1997,10 @@ check('macOS cells name their version from one host table and refuse another', (
 		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
 	);
 	const packaging = workflow.jobs['package-macos'];
-	assert.equal(packaging['runs-on'], build.runner);
+	assert.equal(packaging['runs-on'], "${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}");
 	assert.equal(packaging.name, 'Build (Ergoptia.app, ' + roles.macosName(build.architecture) + ')');
 	const launcher = roles.plan('e2e', context).filter((cell) => cell.role === 'launcher-native');
-	assert.equal(launcher.length, 1);
-	assert.equal(launcher[0].runner, build.runner, 'the launcher cell runs on the build host');
+	assert.deepEqual([launcher[0].runner, launcher.length], [build.runner, 1], 'on the build host');
 	assert.ok(
 		workflow.jobs['e2e-hs'].steps.some(
 			(step) =>
