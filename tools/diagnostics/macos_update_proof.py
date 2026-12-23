@@ -183,13 +183,12 @@ def create_identity(directory):
         "-config", str(configuration), "-keyout", str(key), "-passout", "env:PROOF_PASSWORD",
         "-out", str(certificate), environment=environment,
     )  # fmt: skip
-    # `security import` reads only this older form of the file.
-    legacy = ["-keypbe", "PBE-SHA1-3DES", "-certpbe", "PBE-SHA1-3DES"]
-    if command("openssl", "version").startswith("OpenSSL 3"):
-        legacy += ["-macalg", "sha1"]
+    # `security import` reads only this older form of the file. The options are
+    # the ones macOS's own LibreSSL and every OpenSSL share.
+    older_form = ["-keypbe", "PBE-SHA1-3DES", "-certpbe", "PBE-SHA1-3DES", "-macalg", "sha1"]
     package = directory / "certificate.p12"
     command(
-        "openssl", "pkcs12", "-export", *legacy, "-name", CERTIFICATE_NAME,
+        "openssl", "pkcs12", "-export", *older_form, "-name", CERTIFICATE_NAME,
         "-inkey", str(key), "-passin", "env:PROOF_PASSWORD", "-in", str(certificate),
         "-passout", "env:PROOF_PASSWORD", "-out", str(package), environment=environment,
     )  # fmt: skip

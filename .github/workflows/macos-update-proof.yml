@@ -8,8 +8,9 @@
 # release starts from it: the oldest supported one, the last stable one and
 # the last prerelease.
 # On Intel Macs: GitHub had no Apple silicon one for about half of the jobs of
-# December 2026, never for these. The published and the new application are both
-# universal, and Sparkle's work does not depend on the processor.
+# December 2026, and an Intel one for nearly all. The published and the new
+# application are both universal, and Sparkle's work does not depend on the
+# processor.
 # Nightly on dev, on every dev push that changes the updater, the launcher or
 # the bundle, and before every release: ci-release.yml calls it, and Publish
 # waits for it.
