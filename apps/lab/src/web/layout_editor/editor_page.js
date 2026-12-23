@@ -3202,7 +3202,7 @@ var LayoutEditorPage = (function () {
 			const holding = layerKeys.holding();
 			const holdWords = LayoutEditorBoardKeys.whole(tl('board.hold'));
 			const hidden = LAYOUT_ANALYSIS.formatHiddenKeys(state.format);
-			const { keys, geometry, remap, units, positions } = LayoutEditorBoardKeys.shape(
+			const { keys, fixed, small, geometry, remap, units, positions } = LayoutEditorBoardKeys.shape(
 				{ form, data, functionRow, hidden },
 				KEYS,
 				(row, column) => tl('board.position', { row, column })
@@ -3266,6 +3266,7 @@ var LayoutEditorPage = (function () {
 					state.shortcutView ? shortcutTitle(key.code, actsAs, overrides).replace(/\n/g, ', ') : ''
 				);
 				options[key.code] = {
+					figure: small.has(key.code), // Drawn only: its button is under the board.
 					classes,
 					name,
 					// The full label, which a long one only shows here once fitted.
@@ -3285,11 +3286,12 @@ var LayoutEditorPage = (function () {
 					dead
 				});
 			}
+			// A key of the keyboard itself (Fn, a free thumb key) has nothing to edit.
+			for (const [code, name] of fixed) options[code] = { name: `${name}: ${positions.get(code)}` };
+			const edits = (code) => positions.has(code) && !fixed.has(code);
 			// The key the Tab key enters the board on: the last one focused, else
 			// the selected one, else the first.
-			const entry = [state.boardFocus, state.selected].find((code) =>
-				keys.some((key) => key.code === code)
-			);
+			const entry = [state.boardFocus, state.selected].find((c) => edits(c) && !small.has(c));
 			boardDrawn = {
 				KEYS,
 				magnified,
@@ -3300,23 +3302,21 @@ var LayoutEditorPage = (function () {
 					// The editor chooses keys: a dead key or a modifier is edited, not entered.
 					layerKeys: false,
 					focusKey: entry || null,
-					// A key of the keyboard itself (Fn, a free thumb key) has nothing to edit.
-					onKey: ({ key }) => positions.has(key.id) && chooseKey(key.id),
+					onKey: ({ key }) => edits(key.id) && chooseKey(key.id),
 					onMove: editableLayer()
-						? ({ from, to, copy }) =>
-								positions.has(from) && positions.has(to) && moveKey(from, to, copy)
+						? ({ from, to, copy }) => edits(from) && edits(to) && moveKey(from, to, copy)
 						: undefined,
 					options: { name: doc().layout.name, single: 'base', remap }
 				}
 			};
 			paintBoard();
-			// What a key no board place shows does: hold the layer, or its mapping.
+			// What a key under the board does: hold the layer, or its mapping.
 			const does = (code) =>
 				holding.has(code)
 					? holdWords
 					: legend((layerKeys.mapping(code) || currentMapping(code) || {}).mapping, doc());
 			const media = [
-				...layerKeys.undrawn(positions, hidden),
+				...layerKeys.offBoard(positions, small, hidden),
 				...data.keys.filter((k) => k.kind === 'key' && !k.geometry)
 			];
 			const mediaRow = LayoutEditorBoardKeys.buttons(el, media, {
@@ -3350,7 +3350,7 @@ var LayoutEditorPage = (function () {
 							options: () => ({ words: [doc().layout.name] })
 						})
 					: null,
-				boardTable(keys, positions)
+				boardTable(positions, (code) => fixed.get(code) || keyName(code))
 			]);
 		}
 
@@ -3360,7 +3360,7 @@ var LayoutEditorPage = (function () {
 		 * layer, each cell what the key does there in words. Built only while
 		 * unfolded, so a closed table costs no render time.
 		 */
-		function boardTable(keys, positions) {
+		function boardTable(positions, nameOf) {
 			const box = el('details', {
 				class: 'le-board-table',
 				id: 'le-board-table',
@@ -3378,14 +3378,14 @@ var LayoutEditorPage = (function () {
 				el('th', { scope: 'col', text: tl('board.table_key') }),
 				...layers.map((layer) => el('th', { scope: 'col', text: layerName(layer) }))
 			]);
-			const body = keys.map((key) =>
+			const body = [...positions].map(([code, place]) =>
 				el('tr', {}, [
-					el('th', { scope: 'row', text: `${keyName(key.code)} (${positions.get(key.code)})` }),
+					el('th', { scope: 'row', text: `${nameOf(code)} (${place})` }),
 					...layers.map((layer) => {
 						const found = LayoutEditorModel.mappingAt(
 							doc(),
 							layer.id,
-							key.code,
+							code,
 							state.platform || null
 						);
 						return el('td', { text: found ? spokenMapping(found.mapping) : '' });

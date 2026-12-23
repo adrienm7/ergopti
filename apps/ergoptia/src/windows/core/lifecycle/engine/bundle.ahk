@@ -517,9 +517,9 @@ _Bundle_Fail(Stage, Detail, Err := 0, Ports := 0) {
 		Ports := Map("log", LoggerAppendBootstrapLine,
 			; Fatal pre-boot errors precede i18n: its locale assets require this bundle.
 			"show", (Text) => Ui_MsgBox(Text, "", "Icon!"), "exit", ExitApp)
-	Number := Err is OSError ? Err.Number : 0
+	ErrorNumber := Err is OSError ? Err.Number : 0
 	try Ports["log"].Call("ERROR", "Bundle",
-		"The files of this build could not be installed (stage=" . Stage . ", error=" . Number
+		"The files of this build could not be installed (stage=" . Stage . ", error=" . ErrorNumber
 			. "); terminating without registering any hook.")
 	catch as LogErr
 		OutputDebug("[bundle] The failure could not be logged: " . LogErr.Message)
