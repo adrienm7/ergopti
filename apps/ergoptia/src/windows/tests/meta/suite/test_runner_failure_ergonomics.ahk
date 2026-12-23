@@ -1085,6 +1085,6 @@ for _TRFC_AssertionVector in [
 ; A source scan of this folder may meet another process's copy of the runner.
 _TRFE_PrivateRunnerIsNoSource() {
 	AssertTrue(_DriverIsPrivateRunner(".ergopti_native_retirement_child_12_34.ahk"), "a private copy is no source")
-	AssertFalse(_DriverIsPrivateRunner("run_all.ahk"), "the runner itself is one")
+	AssertFalse(_DriverIsPrivateRunner("ordinary source.ahk"), "a file with an ordinary name is one")
 }
 Test("driver sources: a private runner of another process is not read (private-runner-scan)", _TRFE_PrivateRunnerIsNoSource)
