@@ -120,6 +120,7 @@ M.REQUIREMENT_STATE_FEATURES = {
 	nav_layer                 = { why = "layers.toml is deployed whenever the integration is on; it has no manifest switch, and the features that enter it reach Karabiner on their own" },
 	game_apps                 = { why = "the games of layout.game_keys_apps only narrow the tap-hold rules tap_holds.enabled owns (frontmost_application_unless); game mode itself runs in Hammerspoon and needs no Karabiner" },
 	caps_lock_level           = { why = "an emulated layout's level on Caps Lock only adds a relay rule while the integration is on; the emulation runs in Hammerspoon without Karabiner, degraded on Caps Lock (platform_reason.caps_lock_level_needs_karabiner_on_macos)" },
+	control_signals_heard     = { why = "whether an event tap hears the F19/F20 and menu-key signals (the Accessibility permission); it only removes signals nobody hears, and switches no feature" },
 }
 
 -- The modules that reach Karabiner without this generator: through the remap
@@ -2822,7 +2823,16 @@ function M.build_karabiner_json(
 	-- graphs first instead of accidentally hiding the decoder's identity error.
 	local control_graph_valid, control_graph_err = validate_managed_rule_graph(all_rules)
 	if not control_graph_valid then return nil, control_graph_err end
-	rewrite_control_output(all_rules)
+	-- Without the event taps no signal is heard: the one-shot Shift stays
+	-- Karabiner's own sticky modifier, and no signal key reaches an application.
+	if state.control_signals_heard == false then
+		require("keyboard.engine.runtime.driver_signals").strip(all_rules, function(event)
+			return event.key_code == LAYER_NAV_SENTINEL_NAME or event.key_code == LAYER_EXIT_SENTINEL_NAME
+				or (event.key_code == TAP_HOLD_MODIFIER_SENTINEL_NAME and event["repeat"] == false)
+		end)
+	else
+		rewrite_control_output(all_rules)
+	end
 
 	-- A single deployed config contains both pause states. Pause and resume only
 	-- toggle the generation-scoped variable; they never rewrite karabiner.json
