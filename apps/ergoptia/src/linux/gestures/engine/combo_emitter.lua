@@ -181,6 +181,7 @@ local KEYSYM_TO_CODE = {
 	XF86AudioNext         = 163, -- KEY_NEXTSONG
 	XF86AudioPlay         = 164, -- KEY_PLAYPAUSE
 	XF86AudioPrev         = 165, -- KEY_PREVIOUSSONG
+	XF86AudioStop         = 166, -- KEY_STOPCD
 	XF86MonBrightnessDown = 224, -- KEY_BRIGHTNESSDOWN
 	XF86MonBrightnessUp   = 225, -- KEY_BRIGHTNESSUP
 	-- The key every Linux desktop binds to its own screenshot tool, which is

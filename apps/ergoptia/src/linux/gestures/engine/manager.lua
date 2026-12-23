@@ -482,6 +482,7 @@ local MEDIA_ACTIONS = {
 	track_play      = { tool = "@{playerctl} play-pause", key = "XF86AudioPlay" },
 	track_next      = { tool = "@{playerctl} next", key = "XF86AudioNext" },
 	track_prev      = { tool = "@{playerctl} previous", key = "XF86AudioPrev" },
+	track_stop      = { tool = "@{playerctl} stop", key = "XF86AudioStop" },
 }
 
 --- The webview window each `open_*` action toggles, by action id: closed
@@ -728,8 +729,7 @@ local BUILTIN_HANDLERS = {
 		-- argument but only the option boundary makes it an application operand.
 		run_background(SystemCommands.path("gtk-launch") .. " -- " .. shell_quote(app))
 	end,
-	-- The selected files' paths in a file manager, otherwise what the primary
-	-- selection names: modules/shortcuts/open_selection.
+	-- The selected files' paths in a file manager, else what the primary selection names.
 	["copy_selected_path"] = function()
 		return require("shortcuts.engine.open_selection").copy_selected_path(primary_selection)
 	end,
@@ -974,8 +974,8 @@ local function _execute_action(action_name, go_next, binding)
 			-- Handler commands can name the user's files: their stderr stays out of the log.
 			run_background = function(command) return BackgroundCommands.run(command, action_name, true) end,
 			clipboard = require("clipboard.adapters.clipboard"),
-			emit_combo = require("gestures.engine.combo_emitter").press,
-			sleep_ms = require("core.events.loop").sleep_ms,
+			emit_combo = require("gestures.engine.combo_emitter").press, sleep_ms = require("core.events.loop").sleep_ms,
+			capture_file_manager = function() return require("shortcuts.engine.open_selection").capture_file_manager() end,
 		})
 		if not ok then Logger.error(LOG, "Action '%s' failed: %s.", action_name, tostring(err)) end
 		return

@@ -80,6 +80,7 @@ GestureEmitActionsData() {
 		"track_next", { Key: "Media_Next", Mods: [] },
 		"track_play", { Key: "Media_Play_Pause", Mods: [] },
 		"track_prev", { Key: "Media_Prev", Mods: [] },
+		"track_stop", { Key: "Media_Stop", Mods: [] },
 		"undo", { Key: "z", Mods: ["Ctrl"] },
 		"vol_down", { Key: "Volume_Down", Mods: [] },
 		"vol_up", { Key: "Volume_Up", Mods: [] },

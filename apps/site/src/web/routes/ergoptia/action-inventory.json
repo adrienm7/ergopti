@@ -893,6 +893,18 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.track_stop",
+		"labels": { "fr": "⏹ Arrêter la lecture", "en": "⏹ Stop the media" },
+		"platforms": { "windows": true, "macos": false, "linux": true },
+		"reasons": {
+			"macos": {
+				"en": "Not on macOS: macOS has no stop key, only play and pause.",
+				"fr": "Pas sous macOS : macOS n’a pas de touche d’arrêt, seulement lecture et pause.",
+				"equivalents": ["track_play"]
+			}
+		}
+	},
+	{
 		"path": "sg_actions.screenshot_window_clipboard",
 		"labels": { "fr": "📸 ⊞ Copier fenêtre", "en": "📸 ⊞ Copy window" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
@@ -1161,6 +1173,26 @@
 		"labels": { "fr": "⏏ Éjecter tous les disques", "en": "⏏ Eject all disks" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
+	},
+	{
+		"path": "sg_actions.do_not_disturb_toggle",
+		"labels": {
+			"fr": "🌙 Ne pas déranger (activer/désactiver)",
+			"en": "🌙 Do not disturb (on/off)"
+		},
+		"platforms": { "windows": false, "macos": false, "linux": true },
+		"reasons": {
+			"windows": {
+				"en": "Linux only: Windows and macOS let no application switch their do not disturb; the notification center has the switch.",
+				"fr": "Sous Linux seulement : Windows et macOS ne laissent aucune application changer leur mode « Ne pas déranger » ; le réglage est dans le centre de notifications.",
+				"equivalents": ["notification_center"]
+			},
+			"macos": {
+				"en": "Linux only: Windows and macOS let no application switch their do not disturb; the notification center has the switch.",
+				"fr": "Sous Linux seulement : Windows et macOS ne laissent aucune application changer leur mode « Ne pas déranger » ; le réglage est dans le centre de notifications.",
+				"equivalents": ["notification_center", "run_apple_shortcut"]
+			}
+		}
 	},
 	{
 		"path": "sg_actions.clear_notifications",
@@ -1527,6 +1559,21 @@
 		"labels": {
 			"fr": "📋 Copier le chemin, ou ouvrir / rechercher la sélection",
 			"en": "📋 Copy the path, or open / search the selection"
+		},
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.speak_selection",
+		"labels": { "fr": "🔊 Lire la sélection à voix haute", "en": "🔊 Read the selection aloud" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.hidden_files_toggle",
+		"labels": {
+			"fr": "👁 Afficher ou masquer les fichiers cachés",
+			"en": "👁 Show or hide the hidden files"
 		},
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}

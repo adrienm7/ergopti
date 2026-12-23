@@ -955,6 +955,7 @@ local MODULES = {
 	"tests.unit.gestures.engine.actions.test_menu_command_action",
 	"tests.unit.gestures.engine.actions.test_user_actions",
 	"tests.unit.gestures.engine.actions.test_system_actions",
+	"tests.unit.gestures.engine.actions.test_desktop_state_actions",
 	"tests.unit.gestures.engine.actions.test_session_actions",
 	"tests.unit.platform.system.test_file_manager_folder",
 	"tests.unit.gestures.engine.actions.test_background_commands",
