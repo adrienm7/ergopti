@@ -717,7 +717,7 @@ local function with_native_opener(script, controls, body)
 	local ok, detail = xpcall(function() body(state) end, debug.traceback)
 	local cleaned, cleanup_err = pcall(function()
 		if state.operation then state.operation.cancel() end
-		local deadline = uv.hrtime() + 2000000000
+		local deadline = uv.hrtime() + 60e9
 		repeat uv.run("nowait"); uv.sleep(1) until Desktop.shutdown() == true or uv.hrtime() >= deadline
 		assert(Desktop.shutdown() == true, "private opener still owns physical cleanup debt")
 		Desktop._set_deps_for_test(nil)

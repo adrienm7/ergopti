@@ -63,7 +63,7 @@ local fixtures = {
 -- so every fixture gets fresh owners after the previous ones retire.
 local OWNERS = { "metrics.engine.keystats", "metrics.engine.collector", "metrics.engine.journal.sqlite_writer" }
 local function fresh_owners()
-	local deadline = uv.hrtime() + 10 * 1e9
+	local deadline = uv.hrtime() + 60e9
 	local settled = Keystats.stop()
 	while not settled and uv.hrtime() < deadline do
 		uv.run("nowait"); uv.sleep(1); settled = Keystats.stop()

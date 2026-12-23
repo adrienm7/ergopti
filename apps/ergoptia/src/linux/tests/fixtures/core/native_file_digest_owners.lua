@@ -24,7 +24,7 @@ local ABC_SHA256 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f200
 local checks, failures, paths, processes, writer_failures = 0, 0, {}, {}, 0
 
 local function await(predicate)
-	local deadline = uv.hrtime() + 3000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return true end

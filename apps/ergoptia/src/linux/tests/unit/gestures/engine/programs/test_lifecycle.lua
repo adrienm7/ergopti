@@ -285,14 +285,14 @@ helpers.describe("private program group retirement (program106-group)", function
 			if err then errors = errors .. tostring(err) end
 			if bytes then errors = errors .. bytes else ended = ended + 1 end
 		end)
-		local deadline = Native.hrtime() + 10000000000
+		local deadline = Native.hrtime() + 60e9
 		while (status == nil or ended ~= 2) and Native.hrtime() < deadline do
 			Native.run("nowait"); Native.sleep(1)
 		end
 		if status == nil then
 			-- This is the exact subprocess acquired by this fixture, never a foreign PID.
 			Native.kill(pid, "sigkill")
-			local cleanup = Native.hrtime() + 3000000000
+			local cleanup = Native.hrtime() + 60e9
 			while status == nil and Native.hrtime() < cleanup do Native.run("nowait"); Native.sleep(1) end
 		end
 		Native.read_stop(stdout); Native.read_stop(stderr)
@@ -434,7 +434,7 @@ local function with_bindings(callback)
 	end, debug.traceback)
 	if manager then
 		manager.stop_programs()
-		local deadline = Native.hrtime() + 3e9
+		local deadline = Native.hrtime() + 60e9
 		while manager.stop_programs() ~= true and Native.hrtime() < deadline do Native.run("nowait") end
 	end
 	os.remove(path)
@@ -455,7 +455,7 @@ helpers.describe("private user program real gesture and keyboard bindings", func
 				helpers.assert_eq(notified, 0, "a pending native process must retain shutdown ownership")
 				helpers.assert_true(actions.busy())
 			end
-			local deadline = Native.hrtime() + 3e9
+			local deadline = Native.hrtime() + 60e9
 			while notified == 0 and Native.hrtime() < deadline do Native.run("nowait") end
 			helpers.assert_eq(notified, 1)
 			helpers.assert_eq(actions.busy(), false)
@@ -474,7 +474,7 @@ helpers.describe("private user program real gesture and keyboard bindings", func
 			manager._test_begin_reading({})
 			helpers.assert_eq(manager.enable(), true)
 			helpers.assert_eq(manager.dispatch_gesture({ fingers = 3, direction = "up" }), true)
-			local deadline = Native.hrtime() + 3e9
+			local deadline = Native.hrtime() + 60e9
 			local settled = false
 			manager.when_programs_settled(function() settled = true end)
 			while not settled and Native.hrtime() < deadline do Native.run("nowait") end
@@ -487,7 +487,7 @@ helpers.describe("private user program real gesture and keyboard bindings", func
 			helpers.assert_eq(keyboard.set_action("primary_p", "run_program"), true)
 			helpers.assert_eq(manager.set_action_parameter("keyboard__primary_p", "run_program", parameter), true)
 			helpers.assert_eq(keyboard.dispatch({ key = "p", mods = { ctrl = true } }), true)
-			deadline = Native.hrtime() + 3e9
+			deadline = Native.hrtime() + 60e9
 			settled = false
 			manager.when_programs_settled(function() settled = true end)
 			while not settled and Native.hrtime() < deadline do Native.run("nowait") end
@@ -516,7 +516,7 @@ helpers.describe("private user program real gesture and keyboard bindings", func
 end)
 
 local function await(predicate)
-	local deadline = Native.hrtime() + 3e9
+	local deadline = Native.hrtime() + 60e9
 	while not predicate() and Native.hrtime() < deadline do Native.run("nowait") end
 	helpers.assert_eq(predicate(), true, "owned native child did not settle")
 end

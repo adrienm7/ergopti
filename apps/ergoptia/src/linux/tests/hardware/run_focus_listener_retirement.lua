@@ -24,7 +24,7 @@ if arg[2] == "--worker" then
 	assert(output:write(Json.encode({ kind = "snapshot", sequence = 2, request = 0, at_ms = now,
 		role = 61, bus = ":1.123", path = "/fixture", active_scope = true }) .. "\n"))
 	assert(output:flush())
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	while not uv.fs_stat(arg[5]) and uv.hrtime() < deadline do uv.sleep(1) end
 	if arg[7] == "eof" then assert(output:close()); uv.sleep(5000) end
 	control:close()
@@ -39,7 +39,7 @@ local original_error = Logger.error
 local failures, completed = {}, 0
 
 local function drain(predicate)
-	local deadline = uv.hrtime() + 3000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return true end

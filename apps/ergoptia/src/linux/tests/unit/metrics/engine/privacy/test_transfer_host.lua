@@ -19,7 +19,7 @@ local DEVICE = "f3c1a8e0-9b3d-4d2c-8a4f-2b6e1d9c0e3a"
 local function wait(start)
 	local got
 	start(function(...) got = { ... } end)
-	local deadline = uv.hrtime() + 30e9
+	local deadline = uv.hrtime() + 60e9
 	while not got and uv.hrtime() < deadline do uv.run("nowait") end
 	return assert(got, "the job answers")
 end

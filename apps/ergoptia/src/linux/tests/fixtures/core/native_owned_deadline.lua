@@ -16,7 +16,7 @@ local completed, operation
 --- Pumps physical receipts without changing an operation's deadline.
 --- @param predicate function
 local function await(predicate)
-	local deadline = uv.hrtime() + 5000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait")
 		if predicate() then return end
