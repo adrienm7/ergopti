@@ -1,80 +1,167 @@
 <!-- docs/design/windows-reload-handover.md -->
 
-# A Windows reload whose switch is short
+# A Windows reload that keeps serving the keys
 
-Status: proposal, for the maintainer to decide. Only the measure (step 1) is built.
+Status: accepted by the maintainer on 2026-12-23, off by default until the
+reports of a real PC are clean. Step 1, the measure, is done. Steps 0 and 2 to 4
+are not built. Target: under 0.2 s without a served key.
 
 ## What a reload costs today
 
-The running driver launches its successor (`LifecycleLaunchSuccessor`) and keeps
-serving keys while AutoHotkey loads the script. At the end of that load,
-`#SingleInstance Force` asks the old driver to close; the successor then waits
-for the driver mutex as its first statement and boots. So:
+`tools/dev/bench-ahk-reload.cjs` lets a real driver reload while another process
+presses one key. Six hosted Windows machines, 2026-12-23, 30 reloads, one press
+every 120 ms:
 
-| stretch                                    | keys served by | duration                 |
-| ------------------------------------------ | -------------- | ------------------------ |
-| the successor loads the script             | the old driver | 0.5 to 0.7 s             |
-| the old driver's exit                      | nobody         | not measured on Windows  |
-| the successor's boot, to its first key     | nobody         | about 0.5 to 0.7 s       |
-| the rest of the boot (tray, metrics, menu) | the successor  | about 0.1 s, then slices |
+| figure, per reload                      | median | lowest | highest |
+| --------------------------------------- | ------ | ------ | ------- |
+| longest time without a served key       | 1.16 s | 0.88 s | 3.13 s  |
+| the previous driver's exit              | 0.5 s  | 0.28 s | 2.43 s  |
+| the next driver's boot, to its hooks    | 0.69 s | 0.52 s | 0.78 s  |
+| presses that never came out, even plain | 1      | 0      | 3       |
 
-The durations are those of a boot, on two hosted Windows machines with warm
-caches (2026-12-22, `bench-ahk-compare.cjs`): a reload itself was not timed. The
-gap to shorten is the two middle rows. Keys struck there still reach the
-application, untransformed: no layout, no tap-hold, no hotstring.
+The script load is not in it: the previous driver serves the keys meanwhile.
 
-## The proposal: prepare, then take over
+### Typing through a reload can leave no driver at all
 
-1. The successor starts with `/force`, so AutoHotkey does not close the old
-   driver, and with a named event for each direction (« prepared », « go »).
-2. **Prepare**, beside the old driver: read the configuration, the catalogue, the
-   layout and the locale into memory. No hook, no tray icon, no worker, no file
-   written, no log file of the driver opened. Then signal « prepared ».
-3. The old driver, which may still refuse, runs its exit gates and its last save,
-   stops, and releases the mutex. Its exit is the « go ».
-4. **Take over**: prove that every file read is still the one prepared (below),
-   install the hooks, then start the tray, the metrics and the workers.
+With one press every 15 ms, five machines out of six did not complete their first
+reload. On the one whose `bootstrap.log` was read: « Another instance owns the
+single-owner mutex after 3000 ms; terminating without registering any hook ». The
+user is left without a driver, and nothing says so.
 
-What nobody serves becomes the old driver's exit, the proof and the installation
-of the hooks. The target is under 0.2 s; it is an estimate, not a measure.
+The exit blocks itself. `Ergopti_OnShutdown` runs on the thread that answers the
+`#HotIf` criteria. A key struck meanwhile waits for that answer inside
+AutoHotkey's hook, up to a second for each question (`g_HotExprTimeout`), and
+`LLM_NavEventOwner_Stop` waits for its own hook thread, which is behind that key.
+Under Wine this one call took 4 s. Past 2 s AutoHotkey also stops to ask « Could
+not close the previous instance of this script. Keep waiting? »; Wine showed it,
+the hosted machines did not.
+
+**Step 0, first and on its own.** As soon as the exit is accepted, suspend the
+hotkeys and answer the question already asked (`PeekMessage` for sent messages
+only). Keys then pass plain instead of being held. Prototype under Wine, 6 reloads
+at 15 ms: no press lost (2 to 5 per reload before), no question, exit 0.3 to 0.8 s
+with one at 1.8 s. It repairs today's reload whether or not the rest is built. The
+rest of the exit must not read the suspension as the user's pause.
+
+## The change: a late switch, not a split boot
+
+The first version of this note split 900 lines of the entry script into « read »
+and « act ». Two measures make that unnecessary:
+
+- On an ordinary reload the boot writes **nothing but its log** before the first
+  served key (inotify on the application and configuration folders, under Wine).
+  Everything else it writes comes with the metrics, which start after the keys.
+- Of the user's files it reads only `config.toml`, `paths.toml`,
+  `personal_hotstrings.toml`, `personal_info.toml`, `personal_shortcuts.ahk` and
+  the optional files beside them (tap-holds, layouts, packs).
+
+So the successor runs its ordinary boot, in its ordinary order, suspended and
+beside the previous driver. It owns nothing until one call, `ReloadTakeOver`:
+
+1. **Launch.** The previous driver settles its pending save first, then launches
+   the successor with `/force`, so AutoHotkey neither closes it nor waits for it
+   (its own path adds 100 ms, and the 2 s question).
+2. **Prepare.** First statement: suspend, and answer the hook. Then the boot up to
+   the registered hotstrings. Log lines stay in memory.
+3. **Take over.** The successor posts the close message `/restart` would send, so
+   the previous driver runs the same `OnExit` with the same gates, refusals and
+   retries.
+4. **Release.** Once accepted, the previous driver retires its keyboard owners
+   first (hotkeys, input hooks, native hook), releases what it holds down, and
+   signals an event. Only then does it save, close and end.
+5. **Serve.** The successor proves its files, installs its hooks and lifts the
+   suspension. Then it waits for the previous process to end, keys served, before
+   it opens the metrics, the tray and everything that has one owner.
+
+Under Wine, this prototype went from 1.0 to 3.6 s without a served key to 164 to
+184 ms, in 7 reloads out of 8; the exit to served keys itself takes about 60 ms.
+The eighth took 1.06 s: a key arrived before the release, in the exit's gates.
+Step 4 must close that case. It was not tried on Windows.
+
+### Today's path is the same call, made earlier
+
+`ReloadTakeOver(reason)` can be called once, anywhere. Whatever needs ownership
+calls it before acting: a migration that is due, a file to create, a personal
+include to regenerate, an unreadable configuration, the first-run wizard. The
+switch then happens there, and the rest of the boot runs exactly as it does today.
+There is no second boot path to keep right. The log says which reason ended the
+preparation; the user gets no notice.
+
+One case cannot continue: a file changed after it was read. The successor then
+launches a plain one and ends. That costs the user one ordinary reload more.
+
+### What moves behind the call
+
+| the boot does this before the first key          | with a previous driver alive                          |
+| ------------------------------------------------ | ----------------------------------------------------- |
+| waits for the single-owner mutex                 | waits for it in step 5                                |
+| opens the log and purges old ones                | after the call; earlier lines are queued, as at start |
+| migrates, creates missing files                  | the need itself is the call's reason                  |
+| reveals the tray icon                            | after the call: never two icons                       |
+| deletes stages of dead metrics workers           | after the call                                        |
+| starts update checks, the window hook, raw input | after the call                                        |
+| consumes the menu commands held for the reload   | after the call: the previous driver writes them late  |
+| starts the shared keyboard hook                  | after the call                                        |
+
+### The byte proof
+
+At its first read the successor copies into memory every file of the
+configuration folder, except metrics and logs, with `paths.toml` and the forwarding
+include. At step 5, before any hook, it reads them again and compares the bytes
+and the list of names. Copying first means a change at any later point is seen,
+whichever module read the file. The previous driver writes no configuration once
+it has launched the successor: its lifecycle bundle already refuses that, and its
+pending save is settled before the launch.
 
 ## What can go wrong
 
-| case                                          | why it matters                                                                         | answer                                                                                                                                          |
-| --------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| The old driver's last save lands after step 2 | the successor would run on, then save back, settings older than the user's             | compare the exact bytes of every file read at step 4; a difference drops the preparation and boots as today                                     |
-| A migration is due                            | the migration writes a backup and replaces the file, while the old driver may write it | prepare only when the file is current; anything else takes today's path, whole                                                                  |
-| A configuration transaction is open           | two owners of one write-ahead journal                                                  | the reload already owns the lifecycle bundle before it launches; the successor takes no lease before step 4                                     |
-| The old driver refuses to exit (a gate)       | two drivers, or none                                                                   | the successor holds no hook yet: it is stopped through its owned handle, as today, and the old driver goes on                                   |
-| The successor dies or stalls while preparing  | the user waits for nothing                                                             | the old driver still serves; the existing liveness probe and stall report apply                                                                 |
-| The old driver is hung                        | its hooks stay                                                                         | today's bounded mutex wait, then a refusal; never two hooks                                                                                     |
-| Both processes alive                          | memory about doubles during the overlap; two windows carry the driver's title          | short; the successor takes its title at step 4, since `/restart` and the workers find the driver by it                                          |
-| State kept in memory only                     | held keys, a pause, an unfinished expansion                                            | nothing new crosses: the pause marker and the ledger rules of today stay, and step 3 waits for no key held by a tap-hold as the exit does today |
-| An update replaces the code between the two   | the successor could run old code on new data                                           | an update keeps today's path                                                                                                                    |
+| case                                          | answer                                                                                                                                       |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Two hooks at once                             | AutoHotkey installs the hook of the static hotkeys before the first statement. The successor suspends there; what is left is measured below. |
+| A file changes during the preparation         | the proof fails, one ordinary reload follows                                                                                                 |
+| A migration is due                            | the call is made at the migration: today's path                                                                                              |
+| The previous driver refuses to exit           | as today: it stops the successor by its handle and goes on. The successor has no hook yet                                                    |
+| It accepts, then hangs before the release     | bounded wait, then today's wait for its end, then today's refusal, shown to the user instead of silent                                       |
+| It hangs after the release                    | keys are served; the metrics and the tray wait, bounded, and the log says so                                                                 |
+| It dies without signalling                    | the wait also watches the process handle: a dead process has released everything                                                             |
+| The successor dies while preparing            | the previous driver still serves; its liveness probe refuses the reload, as today                                                            |
+| The successor dies after the release          | same exposure as today's boot, shorter                                                                                                       |
+| A key or a tap-hold is held during the switch | the previous driver releases what it sent before it signals; the successor clears phantom modifiers before it serves, as today               |
+| A key is struck between release and serve     | it passes plain, as during any boot                                                                                                          |
+| The driver is paused                          | the marker rules of today; the successor stays suspended after the call                                                                      |
+| An expansion or a paste is in progress        | an existing exit gate; the release waits for it                                                                                              |
+| Another copy is launched meanwhile            | it finds the owner through the session file, which stays the previous driver's until step 5                                                  |
+| An update or a recovery                       | keeps today's path: code and data must change together                                                                                       |
+| A saved `.ahk` during a developer reload      | the watcher of the previous driver asks again, as today                                                                                      |
+| Memory                                        | about doubles (two times 200 MB) for the load and the preparation, one to two seconds                                                        |
 
-## Why it is a separate change
+The first row needs an honest limit. No AutoHotkey directive starts a script
+suspended, so for the few milliseconds before the first statement two hooks exist.
+Without an answer to the hook this cost a second and one key in 2 reloads of the
+prototype out of 6; with it, none in the next runs. Step 4 reports the longest wait
+at that moment, and the setting stays off if it is not negligible on a real PC.
 
-The boot mixes reading and acting: about 900 lines of the entry script read a
-value, publish it, open a log, arm a timer. Step 2 needs them split into « read »
-and « act », and a check that the first half writes nothing. That split is most of
-the work and of the risk. It would also shorten a cold start by nothing.
+## Steps
 
-## Order, if it is accepted
+0. **Release the keys first in today's exit**, with a test that a criterion asked
+   during the exit is answered. Its own commit, useful to every user now.
+1. **Measure.** Done: the benchmark, its step in the hosted job, and the log line
+   « Keys served again … », which `field-log-analyse.py` reports as
+   `reload.keys_unserved` on a real PC.
+2. **Move the owners behind `ReloadTakeOver`**, called at once at boot: no change of
+   behaviour. Proof: a boot whose call is delayed runs up to the hotstrings with
+   the configuration and application folders read-only, and leaves no new file,
+   hook, tray icon or process.
+3. **The byte proof and every reason to switch early**, each with a test that
+   changes a file or makes the need appear at that point.
+4. **The launch**, behind one setting, off. On by default only after the
+   maintainer's reports are clean: no lost save, no stuck key, no second hook.
 
-1. Time today's gap on a real PC, from the old driver's last served key to the
-   successor's first. Stop here if it is already short enough. Built: each reload
-   logs « Keys served again … », and `tools/dev/field-log-analyse.py` reports the
-   gap from the previous driver's exit request as `reload.keys_unserved`.
-2. Split the boot into read and act, with a test that runs the first half on a
-   read-only folder and finds no new file, window, hook or process.
-3. Add the byte proof of step 4, and prove with a file changed at each point that
-   the driver falls back to today's boot.
-4. Switch the launch, behind a setting that is off, then on once the field
-   reports are clean.
+## macOS and Linux
 
-## Questions for the maintainer
-
-- Is a reload without layout for about half a second worth this risk, given how
-  rarely one happens outside development?
-- May a preparation be dropped silently for today's slower path, or should the
-  log alone say it?
+Both have the gap, neither is changed here. macOS restarts the Lua state in the
+same process (`hs.reload()`), so its event tap is gone for the whole boot; Linux
+restarts the daemon, so its keyboard grab is released for the whole boot. Nothing
+is prepared beside the running driver on either, so their gap is the full reload
+they already log (« Reload completed in … ms »), where Windows loses only the exit
+and the boot. How long it lasts for the user was not measured here.
