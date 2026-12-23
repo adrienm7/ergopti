@@ -158,7 +158,7 @@ const DISPLAYS = Object.freeze([
 		pages: [`${LAB_UI}/metrics_typing/index.html`],
 		page: [
 			/<link rel="stylesheet" href="\.\.\/keyviz\.css" \/>/,
-			/\.\.\/_generated\/keyviz_bundle\.js"><\/script>[\s\S]*board\/keyviz_board\.js"><\/script>/
+			/\.\.\/_generated\/keyviz_drawing\.js"><\/script>[\s\S]*board\/keyviz_board\.js"><\/script>/
 		]
 	},
 	{
@@ -310,7 +310,7 @@ function audit() {
 			const script = path.posix.basename(display.file);
 			const at = html.indexOf(`${script}"></script>`);
 			if (at < 0) problems.push(`${display.id}: ${page} does not load ${script}`);
-			else if (html.indexOf('keyviz_bundle.js') > at)
+			else if (html.search(/keyviz_(?:bundle|drawing)\.js/) > at)
 				problems.push(`${display.id}: ${page} loads ${script} before keyviz`);
 		}
 	}

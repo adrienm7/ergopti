@@ -96,7 +96,9 @@ assert.ok(
 	'the keyviz mount is not part of the census'
 );
 assert.ok(
-	!files.includes(require('../codegen/codegen-keyviz-bundle.cjs').OUTPUT_REL),
+	require('../codegen/codegen-keyviz-bundle.cjs').BUNDLES.every(
+		({ output }) => !files.includes(output)
+	),
 	'the generated keyviz bundle is not part of the census'
 );
 assert.ok(

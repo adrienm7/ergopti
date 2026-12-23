@@ -63,6 +63,7 @@
 				"src": {
 					"common": {
 						"action_legend.js": true,
+						"drawing.js": true,
 						"geometries": {
 							"apple.js": true,
 							"build.js": true,
@@ -77,6 +78,7 @@
 						"keylayout.js": true,
 						"layers.js": true,
 						"legends.js": true,
+						"navigation.js": true,
 						"panels.js": true,
 						"render.js": true,
 						"text.js": true,
@@ -94,6 +96,7 @@
 					"src": {
 						"common": {
 							"action_legend.d.ts": true,
+							"drawing.d.ts": true,
 							"geometries": {
 								"apple.d.ts": true,
 								"build.d.ts": true,
@@ -108,6 +111,7 @@
 							"keylayout.d.ts": true,
 							"layers.d.ts": true,
 							"legends.d.ts": true,
+							"navigation.d.ts": true,
 							"panels.d.ts": true,
 							"render.d.ts": true,
 							"text.d.ts": true,

@@ -52,3 +52,4 @@ export {
 	parseLayerStateId
 } from './layers.js';
 export { codePoints, deadPanelText, renderKeyLegend, renderMagnifier } from './panels.js';
+export { nearestKey, rowEdge } from './navigation.js';

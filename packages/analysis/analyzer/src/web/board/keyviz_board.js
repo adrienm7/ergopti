@@ -70,8 +70,16 @@ var LAYOUT_KEYVIZ = (function () {
 
 	const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 
+	/** keyviz, whole or its drawing alone (_generated/keyviz_drawing.js). */
 	function keyviz() {
-		if (!window.KEYVIZ || typeof window.KEYVIZ.mountKeyviz !== 'function')
+		if (!window.KEYVIZ || typeof window.KEYVIZ.buildViewModel !== 'function')
+			throw new Error('layout keyboards: the page does not load keyviz');
+		return window.KEYVIZ;
+	}
+
+	/** The whole of keyviz, which alone mounts an interactive board. */
+	function interactiveKeyviz() {
+		if (typeof keyviz().mountKeyviz !== 'function')
 			throw new Error('layout keyboards: the page does not load _generated/keyviz_bundle.js');
 		return window.KEYVIZ;
 	}
@@ -322,7 +330,7 @@ var LAYOUT_KEYVIZ = (function () {
 	 * @returns {object} The keyviz controller.
 	 */
 	function mount(container, config) {
-		return keyviz().mountKeyviz(container, {
+		return interactiveKeyviz().mountKeyviz(container, {
 			legend: false,
 			table: false,
 			magnifier: false,

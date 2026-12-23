@@ -7200,7 +7200,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is\n`@ergopti/keyviz/keyviz.css`. Nothing else of the package may be imported from outside it. The entry re-exports\neverything of `src/common/index.js`, the DOM-free part: reading, geometries, view model, SVG and table\nrendering, the legend and magnifier panels. It adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`)\nand its exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nThe layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a\nmodifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The\n`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and\n`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then\nalways agree.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tlook: 'classic', // or 'contrast', the default\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nA page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`\nholds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say\nto assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A\n`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says\nthem in words. An `action` says what a key runs: `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start of\nthe document', corner: 'q' }` draws a sign over words wrapped at a readable size, never squeezed (a soft hyphen says\nwhere a word breaks), and the character the key usually types in its corner. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let\nthe reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting\n`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nWithout `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a\npage that wants the same rules).\n\nWithout the DOM (server-side rendering, static pages, tests), build the view model and render strings:\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nThe model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is\n`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map\n`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level\ncanonical form (schema 1) shared with Ergopti's other readers.\n\nThe page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,\n`--keyviz-dead`…). Set `data-theme=\"dark\"` or `\"light\"` on the root or an ancestor, and `data-colors=\"fingers\"`\nto colour keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,\n`-saturation`, `-lightness` and `-opacity` colour the edge and border. The pair `-face-saturation` and\n`-face-lightness` colour the face under the type. A page tints a key by setting its hue and face, as the site\ndoes for its frequency heat map."
+						"markdown": "The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is\n`@ergopti/keyviz/keyviz.css`. Nothing else of the package may be imported from outside it. The entry re-exports\neverything of `src/common/index.js`, the DOM-free part: reading, geometries, view model, SVG and table\nrendering, the legend and magnifier panels. It adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`)\nand its exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nThe layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a\nmodifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The\n`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and\n`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then\nalways agree.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tlook: 'classic', // or 'contrast', the default\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nA page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`\nholds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say\nto assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A\n`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says\nthem in words. An `action` says what a key runs: `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start of\nthe document', corner: 'q' }` draws a sign over words wrapped at a readable size, never squeezed (a soft hyphen says\nwhere a word breaks), and the character the key usually types in its corner. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let\nthe reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting\n`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nA page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`: the view model, the\nrenderers and the moves between keys, without the shipped geometries, the `.keylayout` reader and the interactive\nboard. It weighs about half, and draws the same.\n\nWithout `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a\npage that wants the same rules).\n\nWithout the DOM (server-side rendering, static pages, tests), build the view model and render strings:\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nThe model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is\n`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map\n`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level\ncanonical form (schema 1) shared with Ergopti's other readers.\n\nThe page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,\n`--keyviz-dead`…). Set `data-theme=\"dark\"` or `\"light\"` on the root or an ancestor, and `data-colors=\"fingers\"`\nto colour keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,\n`-saturation`, `-lightness` and `-opacity` colour the edge and border. The pair `-face-saturation` and\n`-face-lightness` colour the face under the type. A page tints a key by setting its hue and face, as the site\ndoes for its frequency heat map."
 					},
 					{
 						"heading": "Data",
@@ -7275,7 +7275,8 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"First version: the `.keylayout` reader, the keyboards, the SVG and table drawings, the interactive board with its two looks, and the SVG and PNG exports, with type declarations."
+						"First version: the `.keylayout` reader, the keyboards, the SVG and table drawings, the interactive board with its two looks, and the SVG and PNG exports, with type declarations.",
+						"`@ergopti/keyviz/drawing`: the drawing alone, for a page that shows a board of its own, at less than half the weight."
 					]
 				}
 			],
@@ -7493,72 +7494,6 @@
 						"throws": [
 							"When the container already holds a keyboard."
 						],
-						"deprecated": false,
-						"source": "packages/layout/keyviz/src/web/mount.js"
-					},
-					{
-						"name": "nearestKey",
-						"kind": "function",
-						"signature": "nearestKey(keys, from, direction)",
-						"description": "The nearest key in one direction, or null.",
-						"params": [
-							{
-								"name": "keys",
-								"type": "object[]",
-								"optional": false,
-								"description": "View keys."
-							},
-							{
-								"name": "from",
-								"type": "object",
-								"optional": false,
-								"description": "The current key."
-							},
-							{
-								"name": "direction",
-								"type": "'left'|'right'|'up'|'down'",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "object|null",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/layout/keyviz/src/web/mount.js"
-					},
-					{
-						"name": "rowEdge",
-						"kind": "function",
-						"signature": "rowEdge(keys, from, edge)",
-						"description": "The first or the last key of a key's row: the keys whose centre sits within\nhalf the key's height of its own, the leftmost or the rightmost of them.",
-						"params": [
-							{
-								"name": "keys",
-								"type": "object[]",
-								"optional": false,
-								"description": "View keys."
-							},
-							{
-								"name": "from",
-								"type": "object",
-								"optional": false,
-								"description": "The current key."
-							},
-							{
-								"name": "edge",
-								"type": "'start'|'end'",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "object",
-							"description": "The key itself when it is the row's edge."
-						},
-						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/web/mount.js"
 					},
@@ -8636,6 +8571,72 @@
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/panels.js"
+					},
+					{
+						"name": "nearestKey",
+						"kind": "function",
+						"signature": "nearestKey(keys, from, direction)",
+						"description": "The nearest key in one direction, or null.",
+						"params": [
+							{
+								"name": "keys",
+								"type": "object[]",
+								"optional": false,
+								"description": "View keys."
+							},
+							{
+								"name": "from",
+								"type": "object",
+								"optional": false,
+								"description": "The current key."
+							},
+							{
+								"name": "direction",
+								"type": "'left'|'right'|'up'|'down'",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "object|null",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/navigation.js"
+					},
+					{
+						"name": "rowEdge",
+						"kind": "function",
+						"signature": "rowEdge(keys, from, edge)",
+						"description": "The first or the last key of a key's row: the keys whose centre sits within\nhalf the key's height of its own, the leftmost or the rightmost of them.",
+						"params": [
+							{
+								"name": "keys",
+								"type": "object[]",
+								"optional": false,
+								"description": "View keys."
+							},
+							{
+								"name": "from",
+								"type": "object",
+								"optional": false,
+								"description": "The current key."
+							},
+							{
+								"name": "edge",
+								"type": "'start'|'end'",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": "The key itself when it is the row's edge."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/navigation.js"
 					}
 				]
 			}

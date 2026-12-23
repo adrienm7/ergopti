@@ -173,6 +173,10 @@ const keyboard = mountKeyviz(element, {
 });
 ```
 
+A page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`: the view model, the
+renderers and the moves between keys, without the shipped geometries, the `.keylayout` reader and the interactive
+board. It weighs about half, and draws the same.
+
 Without `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a
 page that wants the same rules).
 
