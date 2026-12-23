@@ -33,7 +33,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'apps', 'ergoptia');
+const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const FIX = process.argv.includes('--fix');
 
 // Source trees to validate, and the file extensions that carry a path header.
@@ -213,7 +213,7 @@ const TREES = [
 	'linux/core/ui/ui',
 	'linux/core/network',
 	// _shared (the port specs) and _shared were outside the audit,
-	// and had drifted to a repo-relative header (`apps/ergoptia/_shared/…`)
+	// and had drifted to a repo-relative header (`apps/ergoptia/src/_shared/…`)
 	// where every other tree under _shared/ uses the BASE-relative form.
 	'_shared',
 	'_shared/ui',

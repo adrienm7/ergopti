@@ -36,7 +36,7 @@ end
 local ROOT = repo_root()
 
 -- Resolve the repo's _shared so the shared modules resolve regardless of cwd.
-local SHARED_LUA = ROOT .. "/apps/ergoptia/_shared"
+local SHARED_LUA = ROOT .. "/apps/ergoptia/src/_shared"
 package.path = SHARED_LUA .. "/?.lua;" .. SHARED_LUA .. "/?/init.lua;" .. package.path
 
 local parser = require("ai.engine.api.parser_core")
@@ -330,7 +330,7 @@ end
 table.insert(lines, "\t]")
 table.insert(lines, "}")
 
-local OUT = ROOT .. "/apps/ergoptia/_shared/tests/corpus/llm/process_prediction_vectors.json"
+local OUT = ROOT .. "/apps/ergoptia/src/_shared/tests/corpus/llm/process_prediction_vectors.json"
 local fh = assert(io.open(OUT, "wb"))
 fh:write(table.concat(lines, "\n") .. "\n")
 fh:close()

@@ -19,7 +19,7 @@ import macos_app_dirs as app_dirs
 import macos_engine
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-PREFIX = Path("apps/ergoptia")
+PREFIX = Path("apps/ergoptia/src")
 SOURCE_PATHS = (
     "macos/ai/engine/network-retry.sh",
     "macos/ai/engine/ensure-mlx-deps.sh",

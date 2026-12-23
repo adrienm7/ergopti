@@ -52,27 +52,27 @@ const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/collect-linux-field-report.sh';
 const FIELD_GIT = 'tools/dev/field-report-git.sh';
 const MAC_SCRIPT = 'tools/dev/collect-macos-field-report.sh';
-const IDENTIFIERS = 'apps/ergoptia/_shared/core/text/data/identifiers.sh';
-const IDENTIFIERS_JSON = 'apps/ergoptia/_shared/core/text/data/identifiers.json';
-const APP_DIRS = 'apps/ergoptia/_shared/core/fs/engine/app_dirs.lua';
+const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
+const IDENTIFIERS_JSON = 'apps/ergoptia/src/_shared/core/text/data/identifiers.json';
+const APP_DIRS = 'apps/ergoptia/src/_shared/core/fs/engine/app_dirs.lua';
 const LOG_SCRUB = 'tools/dev/field-log-scrub.py';
 const REPORT_REDACT = 'tools/dev/field-report-redact.py';
 const COLLISIONS = 'tools/dev/hotstring-collisions.py';
 // The collector's guided and probe steps, and the per-TODO-point summary.
 const GUIDED = 'tools/dev/field-guided.py';
-const GUIDED_STEPS = 'apps/ergoptia/linux/diagnostics/data/field_guided_steps.json';
+const GUIDED_STEPS = 'apps/ergoptia/src/linux/diagnostics/data/field_guided_steps.json';
 const TODO_SUMMARY = 'tools/dev/field-todo-summary.py';
-const TODO_COVERAGE = 'apps/ergoptia/linux/diagnostics/data/field_todo_coverage.json';
+const TODO_COVERAGE = 'apps/ergoptia/src/linux/diagnostics/data/field_todo_coverage.json';
 // The summary fills the product placeholders from the generated names, found
 // through the generated path projection: both ship with the summary.
 const TODO_SUMMARY_SOURCES = [
 	repoPaths.rel('tools.lib', '_generated/repo_paths.py'),
 	IDENTIFIERS.replace(/\.sh$/, '.py')
 ];
-const RUN_STEPS = 'apps/ergoptia/linux/diagnostics/data/field_run_steps.json';
+const RUN_STEPS = 'apps/ergoptia/src/linux/diagnostics/data/field_run_steps.json';
 const SHELL_CHECKS = 'tools/dev/linux-field-shell-checks.sh';
 const FIELD_RUN = 'tools/dev/linux-field-run.sh';
-const SERVICE = 'apps/ergoptia/linux/ergopti-hotstrings.service';
+const SERVICE = 'apps/ergoptia/src/linux/ergopti-hotstrings.service';
 // The analyser and the declarations it reads its budgets from.
 const ANALYSER = 'tools/dev/field-log-analyse.py';
 // The step runner, the machine diagnostics and the facts builder.
@@ -84,7 +84,8 @@ const ANALYSER_SOURCES = JSON.parse(
 		encoding: 'utf8'
 	}).stdout
 ).sources;
-const BUNDLED_SAMPLE = 'apps/ergoptia/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
+const BUNDLED_SAMPLE =
+	'apps/ergoptia/src/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
 
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_JSON), 'utf8')).field_report;
 const collector = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
@@ -177,8 +178,8 @@ function fixture(name, { start = 'dev', localOnly = false, hang = false } = {}) 
 		fs.mkdirSync(path.dirname(path.join(clone, relative)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), path.join(clone, relative));
 	}
-	fs.mkdirSync(path.join(clone, 'apps/ergoptia/linux/bin'), { recursive: true });
-	fs.writeFileSync(path.join(clone, 'apps/ergoptia/linux/bin/.keep'), '');
+	fs.mkdirSync(path.join(clone, 'apps/ergoptia/src/linux/bin'), { recursive: true });
+	fs.writeFileSync(path.join(clone, 'apps/ergoptia/src/linux/bin/.keep'), '');
 	// The logs are ignored in the real clone too: the collector adds them with -f
 	fs.writeFileSync(path.join(clone, '.gitignore'), '*.log\n');
 	fs.mkdirSync(bin, { recursive: true });
@@ -327,7 +328,7 @@ runChecks(
 			for (const text of [collector, fs.readFileSync(path.join(ROOT, MAC_SCRIPT), 'utf8')]) {
 				assert.match(
 					text,
-					/^\. "\$REPO_ROOT\/apps\/ergoptia\/_shared\/core\/text\/data\/identifiers\.sh"$/m
+					/^\. "\$REPO_ROOT\/apps\/ergoptia\/src\/_shared\/core\/text\/data\/identifiers\.sh"$/m
 				);
 				assert.match(text, /^\. "\$REPO_ROOT\/tools\/dev\/field-report-git\.sh"$/m);
 			}

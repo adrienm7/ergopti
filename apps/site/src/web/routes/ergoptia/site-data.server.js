@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Ergoptia Pages — Build-Time Data Loader
  * DESCRIPTION:
- * Parses the REAL driver data files under apps/ergoptia/_shared/ at build
+ * Parses the REAL driver data files under apps/ergoptia/src/_shared/ at build
  * time and exposes compact summaries to the Ergoptia pages; each sub-page's
  * +page.server.js takes only the summaries its sections show. Nothing on the page is
  * hand-maintained: add a model, a provider, a profile or a hotstring to the
@@ -26,7 +26,7 @@ import { readJson, readLocale, repoPaths } from '#lib/server/driver-files.server
 import { HOTSTRINGS_ROOT } from '#lib/server/hotstring-catalogue.server.js';
 
 // Repo-rooted paths (process.cwd() is the repo root at build time).
-const SHARED_ROOT = resolve(process.cwd(), 'apps/ergoptia/_shared');
+const SHARED_ROOT = resolve(process.cwd(), 'apps/ergoptia/src/_shared');
 // The Ergopti layout extension carries the hotstrings written for its key
 // positions (SFB reduction, rolls, repeat corrections), bound to their
 // historical categories by its manifest; every driver ships it installed.
@@ -240,7 +240,7 @@ function loadActionGroups() {
 // ====================================================
 // ====================================================
 
-const MACOS_APPS_ROOT = resolve(process.cwd(), 'apps/ergoptia/macos/apps');
+const MACOS_APPS_ROOT = resolve(process.cwd(), 'apps/ergoptia/src/macos/apps');
 
 /**
  * Extract the value of a top-level plist string key.

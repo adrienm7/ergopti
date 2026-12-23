@@ -33,8 +33,8 @@ archive="$1"
 [ -f "$archive" ] || fail "no archive at $archive"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 CORE="$ERGOPTI_SERVICE_LABEL_MACOS_CORE"
 VHID="$ERGOPTI_SERVICE_LABEL_MACOS_VIRTUAL_HID"
 PARENT="/Library/Application Support/Ergoptia"
@@ -57,7 +57,7 @@ log "pqrs daemon installed before the install: $had_driver"
 # The launcher's role installs pqrs' pinned package in the same administrator
 # shell when no driver is installed (OwnedRuntimeInstallMainOperation
 # driverProgram): download it as the Lua fetch does, then check it as root.
-manifest="$REPO_ROOT/apps/ergoptia/macos/vendor/remap-runtime/manifest.json"
+manifest="$REPO_ROOT/apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json"
 pin() { plutil -extract "virtual_hid_device.$1" raw -o - "$manifest"; }
 if [ "$had_driver" = no ]; then
 	package="$work/$(pin file_name)"

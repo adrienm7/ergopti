@@ -8,7 +8,7 @@
  * that need a real driver, against a real Ergoptia.ahk booted from the
  * working tree in an isolated profile (the startup smoke's: LOCALAPPDATA and
  * ERGOPTI_STARTUP_SMOKE_DIR name a scratch folder). The driver serves the
- * commands of apps/ergoptia/windows/tests/live/ (see live_harness.ahk);
+ * commands of apps/ergoptia/src/windows/tests/live/ (see live_harness.ahk);
  * this tool writes them, judges what comes back, reads the configuration and
  * logs the driver wrote, and prints one verdict per check: pass, fail, or not
  * executed with the reason. Run it on the maintainer's PC:
@@ -43,7 +43,7 @@ const {
 } = require('../test/lib/ahk-startup-fixture.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const LIVE_SOURCES = ['live_harness.ahk', 'live_checks.ahk'];
 const AHK_CANDIDATES = [
 	'C:\\Program Files\\AutoHotkey\\v2\\AutoHotkey64.exe',
@@ -504,7 +504,7 @@ class LiveSession {
  * @returns {Object<string, string|null>} Path under windows/ to old content (null when new).
  */
 function driverSourcesBefore(commits) {
-	const prefix = 'apps/ergoptia/windows/';
+	const prefix = 'apps/ergoptia/src/windows/';
 	const git = (...gitArgs) =>
 		spawnSync('git', gitArgs, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
 	const ordered = git('log', '--no-walk', '--reverse', '--format=%H', ...commits.split(','))

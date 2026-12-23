@@ -20,7 +20,7 @@ function receiveNativeHTTPFailureStages() {
 	const ROOT = path.resolve(__dirname, '../..');
 	const { render, rewrite, OUTPUTS } = require('../codegen/codegen-native-http-failure-stages.cjs');
 	const authority = fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/_shared/core/network/data/native_http_failure_stages.json')
+		path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/data/native_http_failure_stages.json')
 	);
 	const expected = [
 		['policyLoad', 'native_policy_load', ['unavailable']],
@@ -258,7 +258,7 @@ const BLOB_PROBE = String.raw`
 import importlib.util, sys, urllib.error, urllib.request
 port = sys.argv[1]
 spec = importlib.util.spec_from_file_location(
-    "network_check", "apps/ergoptia/macos/ai/engine/bootstrap/managed_network_check.py")
+    "network_check", "apps/ergoptia/src/macos/ai/engine/bootstrap/managed_network_check.py")
 helper = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(helper)
 class Refuse(urllib.request.HTTPRedirectHandler):

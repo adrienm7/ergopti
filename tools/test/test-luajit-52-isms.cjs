@@ -37,7 +37,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 
 // Everything the Linux driver loads: its own tree, plus the shared Lua both
 // drivers share. macOS is excluded — Hammerspoon embeds Lua 5.4, so 5.2+

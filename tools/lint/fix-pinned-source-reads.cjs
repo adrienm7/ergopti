@@ -46,7 +46,7 @@ const { execSync } = require('child_process');
 const { SOURCE_PATH_LITERAL, collectLuaTests } = require('./pinned-source-read.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS = path.join(ROOT, 'apps', 'ergoptia', 'macos');
+const MACOS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
 const TESTS_DIR = path.join(MACOS, 'tests');
 
 // The quoted path, as a capturing group. SOURCE_PATH_LITERAL includes its own

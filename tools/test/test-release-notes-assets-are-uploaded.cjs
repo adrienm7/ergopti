@@ -453,7 +453,16 @@ if (layoutSection < 0 || applicationSection <= layoutSection) {
 // require and upload exactly that name, built by the package job.
 const windowsLayoutAsset = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps', 'ergoptia', '_shared', 'layouts', 'data', 'windows_system_layout.json'),
+		path.join(
+			ROOT,
+			'apps',
+			'ergoptia',
+			'src',
+			'_shared',
+			'layouts',
+			'data',
+			'windows_system_layout.json'
+		),
 		'utf8'
 	)
 ).release_asset;
@@ -479,7 +488,7 @@ if (!/^[A-Za-z0-9._-]+\.zip$/.test(windowsLayoutAsset || '')) {
 		!pipeline
 			.text()
 			.includes(
-				`build_windows_keyboard_layout.ps1 -PackagePath apps/ergoptia/windows/build/${windowsLayoutAsset}`
+				`build_windows_keyboard_layout.ps1 -PackagePath apps/ergoptia/src/windows/build/${windowsLayoutAsset}`
 			)
 	)
 		errors.push(

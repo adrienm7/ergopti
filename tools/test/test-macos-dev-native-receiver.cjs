@@ -24,10 +24,13 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const RECEIVER = 'apps/ergoptia/macos/core/network/adapters/native_http.py';
-const IDENTIFIERS = 'apps/ergoptia/_shared/core/text/data/identifiers.py';
+const RECEIVER = 'apps/ergoptia/src/macos/core/network/adapters/native_http.py';
+const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.py';
 const DEV = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
+	fs.readFileSync(
+		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		'utf8'
+	)
 ).dev_source;
 
 if (process.platform === 'win32') {
@@ -137,7 +140,7 @@ try {
 		const bundled = place(
 			packaged.app,
 			RECEIVER,
-			'Contents/Resources/apps/ergoptia/macos/core/network/adapters/native_http.py'
+			'Contents/Resources/apps/ergoptia/src/macos/core/network/adapters/native_http.py'
 		);
 		assert.equal(resolve(bundled, packaged.launcher), packaged.launcher);
 		assert.equal(resolve(bundled, packaged.launcher, dev), packaged.launcher);

@@ -41,7 +41,7 @@ node tools/deploy/fix-ahk-encoding.cjs --staged
 # module has no declaration unique across the production tree, because
 # read_driver_source would then return several files concatenated and silently
 # change what a position-comparing assertion means.
-STAGED_LUA_TESTS=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^apps/ergoptia/macos/tests/.*\.lua$' || true)
+STAGED_LUA_TESTS=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^apps/ergoptia/src/macos/tests/.*\.lua$' || true)
 if [ -n "$STAGED_LUA_TESTS" ]; then
     if ! node tools/lint/fix-pinned-source-reads.cjs; then
         echo ""

@@ -24,7 +24,7 @@ const { TREES_REL } = require('../lib/paths.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const HOST = 'linux/ui/dialog_host.lua';
-const FILE = 'apps/ergoptia/linux/zz_probe.sh';
+const FILE = 'apps/ergoptia/src/linux/zz_probe.sh';
 
 /** A folder joined onto an unbraced variable that holds the driver root. */
 function folderCase() {
@@ -36,7 +36,7 @@ function folderCase() {
 		const focusMap = new Map(
 			[...map].map(([o, t]) => [o, focusStep.moves.some(([so]) => so === o) ? t : o])
 		);
-		const sh = 'apps/ergoptia/linux/install/zz_probe_focus.sh';
+		const sh = 'apps/ergoptia/src/linux/install/zz_probe_focus.sh';
 		const body =
 			'[ -d "$driver_root/desktop_focus" ] || exit 2\n' +
 			'local source="$1/desktop_focus/gnome"\n' +
@@ -84,7 +84,7 @@ function run() {
 		);
 		const tool = 'tools/build/zz_probe.py';
 		const command =
-			'driver = prefix / "lib/ergopti"  # apps/ergoptia/linux\n' +
+			'driver = prefix / "lib/ergopti"  # apps/ergoptia/src/linux\n' +
 			'cmd = \'exec "$2/bin/luajit" "$3/platform/network/runtime_probe.lua" "$3/_shared"\'\n';
 		const toolRows = Plan.scanFile(tool, command, Plan.referenceContext(probeMap));
 		const toolOut = Apply.rewriteText(command, toolRows, new Map(), tool);

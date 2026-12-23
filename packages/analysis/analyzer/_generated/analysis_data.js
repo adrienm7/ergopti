@@ -13,9 +13,9 @@
 // Source: packages/analysis/analyzer/catalog/common/analyser_models.json
 // Source: packages/analysis/analyzer/catalog/common/keycraft_reference.json
 // Source: packages/analysis/analyzer/src/common/analyser_scores.js (textTables, referenceTables)
-// Source: apps/ergoptia/_shared/layouts/data/keycodes/physical_keys.json
-// Source: apps/ergoptia/_shared/layouts/data/keycodes/keyboard_forms.json
-// Source: apps/ergoptia/_shared/the layout registry (through layout_composer)
+// Source: apps/ergoptia/src/_shared/layouts/data/keycodes/physical_keys.json
+// Source: apps/ergoptia/src/_shared/layouts/data/keycodes/keyboard_forms.json
+// Source: apps/ergoptia/src/_shared/the layout registry (through layout_composer)
 // Run: npm run codegen:layout-analysis-data:js
 // ==========================================
 

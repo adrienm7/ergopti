@@ -29,7 +29,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '../..');
-const BASE = path.join(ROOT, 'apps/ergoptia');
+const BASE = path.join(ROOT, 'apps/ergoptia/src');
 const ROW = 'field_report';
 // The source line that routes the row on each driver
 const ROUTES = {

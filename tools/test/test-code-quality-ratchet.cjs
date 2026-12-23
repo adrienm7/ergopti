@@ -33,10 +33,12 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { mountFiles } = require('../build/build-module-mounts.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { scannedFiles, readText, compare, runCli } = require('../lib/literal-ratchet.cjs');
 const cq = require('../lib/quality/code.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
+const { importGraph, cycleMembers } = require('../lib/quality/cross-file.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'code-quality-baseline.json');
 const CACHE_FILE = path.join(
@@ -107,7 +109,48 @@ function measureTree() {
 		if (entry.facts) facts.set(rel, entry.facts);
 	}
 	saveCache(fresh);
-	return cq.crossFile(facts, words);
+	// A package file is required by the name its mount gives it.
+	const places = new Map(mountFiles().map(({ source, mount }) => [source, mount]));
+	const counts = cq.crossFile(facts, words, places);
+	assertNoHiddenCycle(facts, places, counts);
+	return counts;
+}
+
+/**
+ * Refuses a measure in which a mount hides an import cycle. The tree is read a
+ * second time as it runs, with every Lua package file at its mount path, where
+ * a name needs no translation: both readings must find the same files.
+ * @param {Map<string, object>} facts The measured files.
+ * @param {Map<string, string>} places Each mounted file's mount path.
+ * @param {Record<string, Record<string, number>>} counts The measure to check.
+ */
+function assertNoHiddenCycle(facts, places, counts) {
+	const running = new Map();
+	for (const [file, fact] of facts)
+		if (file.endsWith('.lua')) running.set(places.get(file) ?? file, { file, fact });
+	const graph = importGraph(new Map([...running].map(([at, { fact }]) => [at, fact])));
+	const hidden = [...cycleMembers(graph)]
+		.map((at) => running.get(at).file)
+		.filter((file) => !counts[file]?.import_cycle);
+	assert.deepEqual(hidden, [], 'a module mount hides these import cycles');
+}
+
+/** A cycle through a package file: only its mount path carries the required name. */
+function mountSelfTest() {
+	const across = new Map([
+		['app/x/core/a.lua', cq.measureFile('a.lua', 'local m = require("metrics.b")\nreturn {}\n')],
+		['pkg/src/b.lua', cq.measureFile('b.lua', 'local a = require("core.a")\nreturn {}\n')]
+	]);
+	const places = new Map([['pkg/src/b.lua', 'app/x/metrics/b.lua']]);
+	assert.deepEqual(cq.crossFile(across, new Map()), {}, 'unseen without the mount path');
+	assert.throws(
+		() => assertNoHiddenCycle(across, places, cq.crossFile(across, new Map())),
+		/a module mount hides these import cycles/
+	);
+	assert.deepEqual(cq.crossFile(across, new Map(), places), {
+		'app/x/core/a.lua': { import_cycle: 1 },
+		'pkg/src/b.lua': { import_cycle: 1 }
+	});
 }
 
 function selfTest() {
@@ -176,6 +219,7 @@ function selfTest() {
 	assert.deepEqual(counts['a.js'], { duplicate_block: 1, import_cycle: 1, dead_export: 1 });
 	assert.deepEqual(counts['b.js'], { duplicate_block: 1, import_cycle: 1 });
 	assert.deepEqual(counts['c.lua'], { import_cycle: 1 });
+	mountSelfTest();
 	assert.equal(
 		compare({ 'a.js': { dead_export: 2 } }, { 'a.js': { dead_export: 1 } }).rises.length,
 		1

@@ -7,8 +7,8 @@
  * Every repository path is defined once, in manifest/paths.json (restructure
  * plan section 1.5). This gate counts, per tracked file and kind, the literal
  * spellings of every root and anchor that remain elsewhere:
- *   slash      apps/ergoptia/windows, ./tools/test
- *   backslash  apps\ergoptia\windows
+ *   slash      apps/ergoptia/src/windows, ./tools/test
+ *   backslash  apps\ergoptia\src\windows
  *   piecewise  'apps', 'ergoptia'  or  ROOT, 'tools'
  *   hop        a ../ chain, a '..' argument run, parents[N] or nested dirname
  *              that climbs above the root folder holding the file
@@ -180,8 +180,8 @@ const count = makeCounter(manifestValues(), ROOT_VALUES, manifest.independent_pr
 function selfTest() {
 	// Planted in a file two folders below the tools root: one literal per kind.
 	const planted = [
-		"const a = 'apps/ergoptia/windows/x.ahk';",
-		'const b = "apps\\\\ergoptia\\\\windows";',
+		"const a = 'apps/ergoptia/src/windows/x.ahk';",
+		'const b = "apps\\\\ergoptia\\\\src\\\\windows";',
 		"const c = path.join(ROOT, 'apps', 'ergoptia');",
 		"const d = require('../../../static/x');",
 		"const e = path.join(__dirname, '..', '..', '..');",
@@ -203,7 +203,7 @@ function selfTest() {
 		"const z = 'node_modules/@sveltejs/kit/src/core';",
 		'see https://github.com/owner/repo/tree/dev/docs/x'
 	].join('\n');
-	assert.deepEqual(count('apps/ergoptia/windows/a/b/c.ahk', clean), {});
+	assert.deepEqual(count('apps/ergoptia/src/windows/a/b/c.ahk', clean), {});
 	// The first-line header naming the file itself is required, after a shebang
 	// too; a header naming another file, or the same line further down, counts.
 	// The planted paths are built from the manifest, so this file holds none.

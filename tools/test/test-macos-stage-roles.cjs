@@ -217,15 +217,15 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		/Closed stage/
 	);
 	assert.throws(() => admit(receiver, integration), /Closed stage/);
-	// One result covers both architectures: GitHub had no Apple silicon Mac in
-	// four runs of a row, and every E2E cell was skipped for it. A cell starts
-	// once the builds are over; the one that receives a build admits it itself.
-	for (const result of ['success', 'failure', 'cancelled'])
+	// One result covers both architectures: one missing Apple silicon Mac used to
+	// skip every E2E cell. A cell starts once the builds are over, « abandoned »
+	// included (GitHub's word in run 51243710229), and admits its own build.
+	for (const result of ['success', 'failure', 'cancelled', 'abandoned'])
 		assert.doesNotThrow(() => admit(receiver, { ...integration, 'e2e-ollama-build': { result } }));
-	for (const result of ['skipped', undefined])
+	for (const result of ['skipped', '', undefined])
 		assert.throws(
 			() => admit(receiver, { ...integration, 'e2e-ollama-build': { result } }),
-			/has not ended/
+			/was not asked for/
 		);
 	for (const result of ['failure', 'cancelled', 'skipped'])
 		assert.throws(
@@ -237,7 +237,7 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 			/Direct predecessor aggregate/
 		);
 	// The next stage still refuses while any build is missing.
-	for (const result of ['failure', 'cancelled'])
+	for (const result of ['failure', 'cancelled', 'abandoned'])
 		assert.throws(
 			() =>
 				roles.aggregate({ 'e2e-ollama-build': { result }, 'e2e-hs': { result: 'success' } }, [
@@ -1215,7 +1215,7 @@ function assertLiteralIntegration(source) {
 		'working-directory': `${repoPaths.rel('ergoptia.macos')}`,
 		env: { LUA: 'lua5.4' },
 		run:
-			'node ../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=' +
+			'node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=' +
 			cell.scenario
 	});
 	exact('Resolve exact E2E stage roles', {

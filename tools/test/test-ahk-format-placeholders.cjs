@@ -29,7 +29,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
-const windowsDir = path.join(root, 'apps', 'ergoptia', 'windows');
+const windowsDir = path.join(root, 'apps', 'ergoptia', 'src', 'windows');
 const localesDir = path.join(root, repoPaths.rel('i18n'), 'data', 'locales');
 const errors = [];
 

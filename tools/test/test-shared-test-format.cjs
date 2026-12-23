@@ -24,9 +24,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps/ergoptia/_shared');
-const LINUX = path.join(ROOT, 'apps/ergoptia/linux');
-const MACOS = path.join(ROOT, 'apps/ergoptia/macos');
+const SHARED = path.join(ROOT, 'apps/ergoptia/src/_shared');
+const LINUX = path.join(ROOT, 'apps/ergoptia/src/linux');
+const MACOS = path.join(ROOT, 'apps/ergoptia/src/macos');
 
 function read(rel, base) {
 	return fs.readFileSync(path.join(base, rel), 'utf8');

@@ -44,7 +44,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const revArg = process.argv.indexOf('--rev');
 const REV = revArg > 0 ? process.argv[revArg + 1] : null;
 const VERBOSE = process.argv.includes('--verbose');
-const WINDOWS_REL = 'apps/ergoptia/windows';
+const WINDOWS_REL = 'apps/ergoptia/src/windows';
 
 // Floors: the mirror must keep evaluating at least this many assertions, and
 // the incident's own census must stay among them.

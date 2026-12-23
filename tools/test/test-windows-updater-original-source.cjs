@@ -53,9 +53,9 @@ const templateFiles = new Set([
 	'.node-version',
 	'package.json',
 	'package-lock.json',
-	'apps/ergoptia/windows/vendor/ergopti_network_pac.exe',
-	'apps/ergoptia/windows/vendor/ergopti_network_pac.json',
-	'apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt'
+	'apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe',
+	'apps/ergoptia/src/windows/vendor/ergopti_network_pac.json',
+	'apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt'
 ]);
 const templateHashes = {};
 for (const relative of templateFiles) {
@@ -512,7 +512,7 @@ async function modelMain(f, code, options = {}) {
 		assert.equal(result.tracked_source_clean, true);
 		assert.equal(
 			result.oracle_sha256,
-			'90a1773cfa0103a1b1745b324c723a0a0d0934f8b5cb2f1ee0a38c3064116c89'
+			'b8d536d38d19685c1542ce295a03fd2579ff176d5f3154d449eb318f4d45e5cb'
 		);
 	});
 	control('local explicit context uses real HEAD and absolute arguments', () => {
@@ -685,7 +685,7 @@ async function modelMain(f, code, options = {}) {
 		const f = fixture();
 		for (const n of ['ergopti_network_pac.exe', 'ergopti_network_pac.json'])
 			fs.writeFileSync(
-				path.join(f.directory, 'apps/ergoptia/windows/vendor', n),
+				path.join(f.directory, 'apps/ergoptia/src/windows/vendor', n),
 				'independent unauthorized publication'
 			);
 		refuses(() => f.api.candidateSourceReceipt(f.context));
@@ -1027,7 +1027,7 @@ async function modelMain(f, code, options = {}) {
 		assert.ok(child.includes('\n\t\t\t\t\t\t30000\n'));
 		assert.equal(
 			sha(fs.readFileSync(path.join(seed, oraclePath))),
-			'90a1773cfa0103a1b1745b324c723a0a0d0934f8b5cb2f1ee0a38c3064116c89'
+			'b8d536d38d19685c1542ce295a03fd2579ff176d5f3154d449eb318f4d45e5cb'
 		);
 	});
 	assert.equal(records.length, 23);

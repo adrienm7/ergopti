@@ -28,11 +28,11 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 const LETTERS_PATH = shared('layouts/data/ergopti_shortcut_letters.json');
 const WINDOWS_PATH = path.join(
 	REPO_ROOT,
-	'apps/ergoptia/windows/layouts/engine/accented_shortcuts.ahk'
+	'apps/ergoptia/src/windows/layouts/engine/accented_shortcuts.ahk'
 );
 const LINUX_PATH = path.join(
 	REPO_ROOT,
-	'apps/ergoptia/linux/shortcuts/engine/accented_shortcuts.lua'
+	'apps/ergoptia/src/linux/shortcuts/engine/accented_shortcuts.lua'
 );
 const REGISTRY_DIR = path.join(REPO_ROOT, 'packages/layout/layouts/catalog/common');
 const KEYLAYOUT_CHARS = { e_grave: 'è', e_circ: 'ê', e_acute: 'é', a_grave: 'à' };

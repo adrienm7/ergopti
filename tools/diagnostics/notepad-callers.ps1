@@ -12,7 +12,7 @@ if (!$Interactive) { throw 'Pass -Interactive only when foreground testing is au
 $Repository = (Resolve-Path -LiteralPath $Repository).Path
 $ProbeRoot = Join-Path $Repository ('build/.codex-notepad-work/notepad-callers-' + [Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($ProbeRoot) | Out-Null
-$WorkerDll = Join-Path $Repository 'apps/ergoptia/windows/vendor/ergopti_nav_owner.dll'
+$WorkerDll = Join-Path $Repository 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.dll'
 $SeedName = 'owned-notepad-' + [Guid]::NewGuid().ToString('N') + '.txt'
 $SeedPath = Join-Path $ProbeRoot $SeedName
 $Launcher = $null
@@ -30,7 +30,7 @@ function ConvertTo-AhkLiteral([string]$Value) {
 }
 
 function New-OwnedRunner {
-    $WindowsRoot = [IO.Path]::GetFullPath((Join-Path $Repository 'apps/ergoptia/windows'))
+    $WindowsRoot = [IO.Path]::GetFullPath((Join-Path $Repository 'apps/ergoptia/src/windows'))
     $SharedModulesRoot = [IO.Path]::GetFullPath((Join-Path $WindowsRoot '../_shared'))
     $TestsRoot = Join-Path $WindowsRoot 'tests'
     $RunnerPath = Join-Path $TestsRoot 'run_all.ahk'

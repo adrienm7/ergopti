@@ -604,7 +604,7 @@ assert.equal(
 	'\nA := "-File"\n\n\nC := 2\n',
 	'one-line doc blocks end on their line, #Include lines and comments are dropped'
 );
-const shippedScript = readSourceFiles(path.join(root, 'apps/ergoptia/windows'))
+const shippedScript = readSourceFiles(path.join(root, 'apps/ergoptia/src/windows'))
 	.map((file) => stripAhkComments(file.text))
 	.join('\n');
 assert.ok(shippedScript.length > 0, 'the shipped Windows sources are read');
@@ -672,7 +672,7 @@ assert.deepEqual(
 	],
 	'every key-state read is named by its function, hotkey, criterion or global, comments skipped'
 );
-const shippedSources = readSourceFiles(path.join(root, 'apps/ergoptia/windows'));
+const shippedSources = readSourceFiles(path.join(root, 'apps/ergoptia/src/windows'));
 for (const [id, pattern] of Object.entries(policy.script.reported)) {
 	const sites = withOrdinals(ahkPatternSites(shippedSources, pattern));
 	assert.ok(sites.length > 0, `the site scan finds ${id} in the shipped sources`);
@@ -694,7 +694,7 @@ assert.ok(
 // RemoteSigned. No shipped source passes Bypass, Unrestricted or a hidden
 // window style to PowerShell, whether as one string or as separate argv
 // items, nor changes a persistent policy with Set-ExecutionPolicy.
-const shippedFiles = readSourceFiles(path.join(root, 'apps/ergoptia/windows')).map((file) => ({
+const shippedFiles = readSourceFiles(path.join(root, 'apps/ergoptia/src/windows')).map((file) => ({
 	name: file.name,
 	code: stripAhkComments(file.text)
 }));
@@ -731,7 +731,7 @@ for (const [what, pattern] of [
 // AHK suites or writes the bundle builds the assembly first. The worker's
 // three compiler-cmdlet calls had raised the bundle's count from 18 to 21.
 const readRepo = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
-const visionWorker = readRepo('apps/ergoptia/windows/vendor/ergopti_screen_vision_worker.ps1');
+const visionWorker = readRepo('apps/ergoptia/src/windows/vendor/ergopti_screen_vision_worker.ps1');
 assert.doesNotMatch(
 	visionWorker,
 	/Add-Type/i,
@@ -746,7 +746,7 @@ assert.match(
 const visionBuilder = readRepo('tools/build/build_windows_screen_vision.ps1');
 for (const source of ['ergopti_screen_vision_matcher.cs', 'ergopti_screen_vision_capture.cs']) {
 	assert.ok(
-		fs.existsSync(path.join(root, 'apps/ergoptia/windows/shortcuts/native', source)),
+		fs.existsSync(path.join(root, 'apps/ergoptia/src/windows/shortcuts/native', source)),
 		`${source} is a native build source`
 	);
 	assert.ok(visionBuilder.includes(`"${source}"`), `the builder compiles ${source}`);
@@ -758,7 +758,7 @@ assert.match(
 );
 assert.match(visionBuilder, /"\/langversion:5"/, 'the builder holds the C# 5 language level');
 assert.ok(
-	visionBuilder.includes('apps\\ergoptia\\windows\\vendor\\ergopti_screen_vision.dll'),
+	visionBuilder.includes('apps\\ergoptia\\src\\windows\\vendor\\ergopti_screen_vision.dll'),
 	'the builder writes the assembly the worker loads'
 );
 const bundleListing = JSON.parse(listing.stdout).files;
@@ -766,7 +766,7 @@ assert.ok(
 	bundleListing.some(
 		(file) =>
 			file.arcname === 'vendor/ergopti_screen_vision.dll' &&
-			file.source === 'apps/ergoptia/windows/vendor/ergopti_screen_vision.dll' &&
+			file.source === 'apps/ergoptia/src/windows/vendor/ergopti_screen_vision.dll' &&
 			(file.built_by === undefined ||
 				file.built_by === 'tools/build/build_windows_screen_vision.ps1')
 	),
@@ -786,13 +786,13 @@ assert.ok(
 	'writing the bundle requires the built assembly'
 );
 assert.match(
-	readRepo('apps/ergoptia/windows/platform/system/vision/screen_vision.ahk'),
+	readRepo('apps/ergoptia/src/windows/platform/system/vision/screen_vision.ahk'),
 	/_VendorDir \. "\\ergopti_screen_vision\.dll"/,
 	'the driver refuses screen vision when the assembly is missing'
 );
 const ignored = childProcess.spawnSync(
 	'git',
-	['check-ignore', '-q', 'apps/ergoptia/windows/vendor/ergopti_screen_vision.dll'],
+	['check-ignore', '-q', 'apps/ergoptia/src/windows/vendor/ergopti_screen_vision.dll'],
 	{ cwd: root }
 );
 assert.equal(ignored.status, 0, 'the built assembly is never committed');

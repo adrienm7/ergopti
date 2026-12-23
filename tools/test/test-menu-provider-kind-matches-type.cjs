@@ -41,7 +41,7 @@ const { shared, REPO_ROOT } = sharedPaths;
 
 /** Absolute path of a driver's ui/ tree. */
 function driverUi(platform) {
-	return join(REPO_ROOT, 'apps', 'ergoptia', platform, 'ui');
+	return join(REPO_ROOT, 'apps', 'ergoptia', 'src', platform, 'ui');
 }
 
 const MANIFEST = JSON.parse(readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));

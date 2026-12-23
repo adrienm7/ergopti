@@ -18,7 +18,7 @@ const vm = require('node:vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 const { createShardedTests } = require('./support/sharded-tests.cjs');
 const { installThemeTokens } = require('./support/theme-tokens.cjs');
-const root = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const root = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const { test, assertQueued, run } = createShardedTests(__filename);
 function appsFixture(realRender = false) {

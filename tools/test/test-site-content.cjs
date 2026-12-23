@@ -310,6 +310,13 @@ for (const corpus of metrics.corpora) {
 		table.keys[`analysis.${result.layout}.finger_load_li.${corpus.id}`].value,
 		result.finger_shares.li
 	);
+	// What the note under the finger loads says of the two layouts (layout.load.note).
+	const load = (id) => corpus.results.find(({ layout }) => layout === id).finger_shares;
+	assert.ok(
+		load('ergopti').li < load('azerty').li,
+		'The left index finger types less than on AZERTY'
+	);
+	assert.ok(load('ergopti').rm > load('azerty').rm, 'The right middle finger types more');
 	const top = table.keys[`examples.top_letters.${corpus.id}`].value.split(',');
 	const letterShare = (letter) =>
 		Object.entries(table.keys)

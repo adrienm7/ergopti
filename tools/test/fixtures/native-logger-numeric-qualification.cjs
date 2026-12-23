@@ -14,7 +14,7 @@ const { bashExecutable } = require('../../lib/git-bash.cjs');
 const reader = require('../../diagnostics/native_logger_numeric_xctest_evidence.cjs');
 const ROOT = path.resolve(__dirname, '../../..');
 const NUMERIC_SOURCE =
-	'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift';
+	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift';
 const expected = [
 	'testUnrepresentableEnvelopeNumbersRefuseWithoutCrashingOrConfiguring',
 	'testUnrepresentableConfigureNumbersCannotCreateAConfiguredDirectory',
@@ -163,7 +163,7 @@ module.exports = function run({
 				'ReleaseArchiveStagingTests',
 				'SparkleArchiveUpdateAcceptanceTests',
 				'HomebrewArchiveAcceptanceTests'
-			].map((name) => `apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/${name}.swift`)
+			].map((name) => `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${name}.swift`)
 		])
 	];
 	let sourceControls = 0;
@@ -252,7 +252,7 @@ module.exports = function run({
 		fs.writeFileSync(transcript, valid);
 		const extra = path.join(
 			fixture,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/Untracked.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/Untracked.swift'
 		);
 		fs.writeFileSync(extra, '// compiler input\n');
 		assert.notEqual(begin(fresh('extra')).status, 0);
@@ -349,7 +349,7 @@ exit "\${NUMERIC_FIXTURE_CAPTURE_STATUS:-0}"
 		assert.deepEqual(JSON.parse(fs.readFileSync(healthy.argsFile)), [
 			'test',
 			'--package-path',
-			'apps/ergoptia/macos/launcher',
+			'apps/ergoptia/src/macos/launcher',
 			'--scratch-path',
 			healthy.out + '/swift',
 			'--filter',

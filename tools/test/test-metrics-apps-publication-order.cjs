@@ -215,7 +215,7 @@ require('tests.support.metrics.delivery_fixture')(true,function(dashboard,state,
 end)
 	`;
 	const options = {
-		cwd: path.resolve(__dirname, '../../apps/ergoptia/macos'),
+		cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
 		encoding: 'utf8',
 		input: luaInput
 	};
@@ -250,7 +250,7 @@ end)
 
 test('actual Lua category edit survives an older bootstrap and fresh responses stay ordered', () => {
 	const lua = spawnSync('lua', ['-'], {
-		cwd: path.resolve(__dirname, '../../apps/ergoptia/macos'),
+		cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
 		encoding: 'utf8',
 		input: `package.path='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;'..package.path
 local json=require('core.text.engine.json')
@@ -313,7 +313,7 @@ end)
 
 test('actual Lua application dictionaries retain prototype-named keys in the loaded page', () => {
 	const lua = spawnSync('lua', ['-'], {
-		cwd: path.resolve(__dirname, '../../apps/ergoptia/macos'),
+		cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
 		encoding: 'utf8',
 		input: `package.path='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;'..package.path
 local json=require('core.text.engine.json')
@@ -411,7 +411,7 @@ test('loaded HTML admits the exact Lua readiness query and paints normal native 
 	);
 	assert.equal(f.scripts.includes('script.js'), false, 'the legacy dashboard is not loaded');
 	const lua = fs.readFileSync(
-		path.resolve(__dirname, '../../apps/ergoptia/macos/metrics/ui/metrics_apps/init.lua'),
+		path.resolve(__dirname, '../../apps/ergoptia/src/macos/metrics/ui/metrics_apps/init.lua'),
 		'utf8'
 	);
 	const query =
@@ -555,7 +555,7 @@ test('defensive order control exposes native publishers only after the final ext
  */
 function readingStyle(font, spacing) {
 	const css = fs.readFileSync(
-		path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/theme.css'),
+		path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/theme.css'),
 		'utf8'
 	);
 	const rule = (attribute, value) => {

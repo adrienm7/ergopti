@@ -195,8 +195,8 @@ function run() {
 	// a step that moves their sources would otherwise stop every Windows lane.
 	const derivedFiles = require('../audit/structure/edits.cjs').DERIVED_PINS.map((e) => e.file);
 	for (const manifest of [
-		'apps/ergoptia/windows/vendor/ergopti-proxy-relay.json',
-		'apps/ergoptia/windows/vendor/ergopti_nav_owner.manifest.json'
+		'apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.json',
+		'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json'
 	])
 		assert.ok(derivedFiles.includes(manifest), `${manifest} is a derived pin`);
 

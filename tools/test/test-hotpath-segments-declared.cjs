@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps/ergoptia/windows');
+const WIN = path.join(ROOT, 'apps/ergoptia/src/windows');
 
 // Segment → why it exists. Order is the keystroke path first, then render, then
 // idle, because that is the order a latency investigation walks them in.

@@ -84,7 +84,7 @@ class LedgerBootstrapTests(unittest.TestCase):
                 receipt = BRIDGE.run_fixture(
                     lua,
                     temporary,
-                    ROOT / "apps/ergoptia/macos/tests/fixtures/keystats/ledger_bootstrap.lua",
+                    ROOT / "apps/ergoptia/src/macos/tests/fixtures/keystats/ledger_bootstrap.lua",
                 )
             self.assertEqual(receipt["fault_mode"], mode)
             self.assertFalse(receipt["initialized_after_refusal"])
@@ -97,7 +97,7 @@ class LedgerBootstrapTests(unittest.TestCase):
             self.assertTrue(receipt["outbox_empty"])
             with BRIDGE.sqlite3.connect(":memory:") as database:
                 database.executescript(
-                    (ROOT / "apps/ergoptia/_shared/metrics/data/db/schema.sql").read_text()
+                    (ROOT / "apps/ergoptia/src/_shared/metrics/data/db/schema.sql").read_text()
                 )
                 database.executescript((Path(temporary) / "data.sql").read_text())
                 self.assertEqual(

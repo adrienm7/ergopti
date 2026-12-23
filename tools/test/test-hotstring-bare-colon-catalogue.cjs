@@ -25,7 +25,16 @@ const path = require('node:path');
 const TOML = require('smol-toml');
 
 const root = path.resolve(__dirname, '..', '..');
-const catalogue = path.join(root, 'apps', 'ergoptia', '_shared', 'hotstrings', 'data', 'catalogue');
+const catalogue = path.join(
+	root,
+	'apps',
+	'ergoptia',
+	'src',
+	'_shared',
+	'hotstrings',
+	'data',
+	'catalogue'
+);
 
 // Common URL schemes (RFC 3986 makes the scheme case-insensitive) and other
 // tokens a bare colon follows in code, paths and addresses.

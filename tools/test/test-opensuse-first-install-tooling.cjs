@@ -21,7 +21,7 @@ const workflowPath =
 const producerPath =
 	args[0] === '--producer'
 		? args[1]
-		: path.join(root, 'apps/ergoptia/linux/tests/distro/e2e_install.sh');
+		: path.join(root, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh');
 const workflow = fs.readFileSync(workflowPath, 'utf8');
 const { plan } = linuxInstall.read(root, workflow);
 const originPrep =

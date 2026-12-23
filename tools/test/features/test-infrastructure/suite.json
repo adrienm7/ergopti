@@ -793,6 +793,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reload-while-typing.cjs"],
 			"repro": "npm run test:ahk-reload-while-typing"
+		},
+		{
+			"id": "ahk-reload-prepared-boot",
+			"ordinal": 937,
+			"name": "a Windows boot that has not taken over yet writes nothing and owns nothing",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-reload-prepared-boot.cjs"],
+			"repro": "npm run test:ahk-reload-prepared-boot"
 		}
 	]
 }

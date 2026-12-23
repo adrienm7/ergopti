@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = 'apps/ergoptia';
+const PLUS = 'apps/ergoptia/src';
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const LOCALES = 'ar cs da de en es fr he hi it ja ko nl no pl pt ru sv tr uk zh'.split(' ');
 const failures = [];

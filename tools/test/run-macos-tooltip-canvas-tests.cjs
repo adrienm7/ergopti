@@ -91,7 +91,7 @@ function run({
 					// Lua diagnostic source locators use forward slashes on every host.
 					path.join(ROOT, 'tools', 'diagnostics', script).replaceAll('\\', '/'),
 					order,
-					path.join(ROOT, 'apps', 'ergoptia')
+					path.join(ROOT, 'apps', 'ergoptia', 'src')
 				],
 				{ cwd: ROOT, env, encoding: 'utf8' }
 			);

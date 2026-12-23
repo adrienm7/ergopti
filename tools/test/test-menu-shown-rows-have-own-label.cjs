@@ -48,7 +48,7 @@ const { RAW_KEY_SPELLINGS, rowTextDefect } = require('./lib/menu-row-text.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const ERGOPTI = path.join(ROOT, 'apps', 'ergoptia');
+const ERGOPTI = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 const MENU_MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
 const FEATURES = appPath('windows', '_generated', 'features_manifest.ahk');

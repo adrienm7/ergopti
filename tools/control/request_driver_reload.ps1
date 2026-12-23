@@ -10,7 +10,7 @@ window message (the Diagnostics control endpoint). The driver hands the request
 to its own reload owner, which keeps the pause and the configuration hand-off.
 This script never starts a driver, never ends one and never retries: a reload
 that stays "requested" past the timeout has an unknown outcome. The declaration
-is apps/ergoptia/_shared/diagnostics/data/control/driver_control.json.
+is apps/ergoptia/src/_shared/diagnostics/data/control/driver_control.json.
 
 Exit codes: 0 completed, 1 refused, 2 still requested at the timeout, 3 no
 reachable driver.
@@ -25,7 +25,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 if ([IntPtr]::Size -ne 8) { throw 'The driver control requires the Windows x64 host.' }
 
-$shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\_shared'
+$shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\src\_shared'
 $spec = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $shared 'diagnostics\data\control\driver_control.json') | ConvertFrom-Json
 $appDirs = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $shared 'core\fs\data\paths\app_dirs.toml')
 # The [app] table names the manifest/products.json field holding the folder.

@@ -40,13 +40,13 @@ function run() {
 		else assert.ok(Plan.neverRewritten(record.file), record.file);
 	}
 	assert.ok(
-		Plan.neverRewritten('apps/ergoptia/linux/tests/hardware/desktop/receipts/zz_probe.txt')
+		Plan.neverRewritten('apps/ergoptia/src/linux/tests/hardware/desktop/receipts/zz_probe.txt')
 	);
 
 	// A region holds the released payload while a live read in the same file
 	// follows the move.
 	const FILE = 'tools/test/test-compiled-save-upgrade.cjs';
-	const asset = 'apps/ergoptia/_shared/zz_probe/data/migrations.toml';
+	const asset = 'apps/ergoptia/src/_shared/zz_probe/data/migrations.toml';
 	const text = [
 		'const RELEASE = {',
 		'\t\textracted_assets: [',
@@ -59,7 +59,7 @@ function run() {
 		`const LIVE = path.join(ROOT, '${asset}');`,
 		''
 	].join('\n');
-	const moved = 'apps/ergoptia/_shared/zz_probe/settings/migrations.toml';
+	const moved = 'apps/ergoptia/src/_shared/zz_probe/settings/migrations.toml';
 	const rows = [
 		{
 			file: FILE,

@@ -134,13 +134,13 @@ try {
 	assert.equal(state.state, 'ready');
 	assert.equal(state.dirty, false);
 
-	write(auditWorktree, 'apps/ergoptia/windows/modules/example.ahk', '; fixed\n');
-	write(auditWorktree, 'apps/ergoptia/windows/tests/unit/test_example.ahk', '; regression\n');
+	write(auditWorktree, 'apps/ergoptia/src/windows/modules/example.ahk', '; fixed\n');
+	write(auditWorktree, 'apps/ergoptia/src/windows/tests/unit/test_example.ahk', '; regression\n');
 	git(
 		auditWorktree,
 		'add',
-		'apps/ergoptia/windows/modules/example.ahk',
-		'apps/ergoptia/windows/tests/unit/test_example.ahk'
+		'apps/ergoptia/src/windows/modules/example.ahk',
+		'apps/ergoptia/src/windows/tests/unit/test_example.ahk'
 	);
 	git(auditWorktree, 'commit', '-m', 'fix(ahk): guard fixture failure\n\nAudit-Finding: AHK-001');
 
@@ -202,7 +202,7 @@ try {
 		'an unrelated tools change and generic JS test must not satisfy an AHK finding'
 	);
 
-	write(auditWorktree, 'apps/ergoptia/windows/tests/run_all.ahk', '; adaptive runner\n');
+	write(auditWorktree, 'apps/ergoptia/src/windows/tests/run_all.ahk', '; adaptive runner\n');
 	write(
 		auditWorktree,
 		'tools/test/validate-ahk-suite-manifest.cjs',
@@ -212,7 +212,7 @@ try {
 	git(
 		auditWorktree,
 		'add',
-		'apps/ergoptia/windows/tests/run_all.ahk',
+		'apps/ergoptia/src/windows/tests/run_all.ahk',
 		'tools/test/validate-ahk-suite-manifest.cjs',
 		'tools/test/test-ahk-suite-manifest.cjs'
 	);
@@ -229,7 +229,9 @@ try {
 		)
 	);
 	assert.equal(infrastructureVerified.id, 'AHK-003');
-	assert.ok(infrastructureVerified.production.includes('apps/ergoptia/windows/tests/run_all.ahk'));
+	assert.ok(
+		infrastructureVerified.production.includes('apps/ergoptia/src/windows/tests/run_all.ahk')
+	);
 	assert.equal(infrastructureVerified.tests.length, 2);
 
 	result = workflow('status', '--report', `${dateDirectory}/findings.json`);
@@ -310,15 +312,15 @@ try {
 	);
 	write(
 		swiftAuditWorktree,
-		'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/Worker.swift',
+		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/Worker.swift',
 		'// fixed\n'
 	);
 	write(
 		swiftAuditWorktree,
-		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/WorkerTests.swift',
+		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WorkerTests.swift',
 		'// regression\n'
 	);
-	git(swiftAuditWorktree, 'add', 'apps/ergoptia/macos/launcher');
+	git(swiftAuditWorktree, 'add', 'apps/ergoptia/src/macos/launcher');
 	git(
 		swiftAuditWorktree,
 		'commit',
@@ -338,10 +340,10 @@ try {
 		)
 	);
 	assert.deepEqual(swiftVerified.production, [
-		'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/Worker.swift'
+		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/Worker.swift'
 	]);
 	assert.deepEqual(swiftVerified.tests, [
-		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/WorkerTests.swift'
+		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WorkerTests.swift'
 	]);
 
 	git(

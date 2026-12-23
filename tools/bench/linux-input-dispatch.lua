@@ -1,7 +1,7 @@
 -- tools/bench/linux-input-dispatch.lua
 -- Report-only latency probe of one physical keystroke on the Linux driver.
 -- Run from the driver root under Linux LuaJIT:
---   cd apps/ergoptia/linux
+--   cd apps/ergoptia/src/linux
 --   luajit ../../../tools/bench/linux-input-dispatch.lua [keys] [admitted|unjoined]
 -- The REAL main() boots with every shipped hotstring category on and tap-holds
 -- off, then each key (MSC_SCAN, EV_KEY, SYN_REPORT, down then up) goes through
@@ -15,7 +15,7 @@
 -- HOME and the XDG directories are redirected to a scratch folder, so the run
 -- never touches the user's configuration, logs or metrics store.
 package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
-assert(io.open("ergopti_hotstrings.lua", "rb"), "run from apps/ergoptia/linux")
+assert(io.open("ergopti_hotstrings.lua", "rb"), "run from apps/ergoptia/src/linux")
 local KEYS = tonumber(arg[1]) or 300
 local FOCUS = arg[2] or "admitted"
 assert(FOCUS == "admitted" or FOCUS == "unjoined", "focus scenario must be admitted or unjoined")

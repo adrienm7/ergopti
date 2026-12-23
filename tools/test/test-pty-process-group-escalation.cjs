@@ -22,6 +22,7 @@ const PTY_PROCESS_GROUP = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'ai',
 	'engine',

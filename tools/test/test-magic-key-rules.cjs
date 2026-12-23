@@ -20,7 +20,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SHARED = path.join(ROOT, 'apps/ergoptia/_shared');
+const SHARED = path.join(ROOT, 'apps/ergoptia/src/_shared');
 const SCRIPT = path.join(SHARED, 'ui/hotstring_editor/script.js');
 const EVENT_WIRING_MARKER = '// ======= 15/ Event Wiring';
 

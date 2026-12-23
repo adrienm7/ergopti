@@ -7,7 +7,7 @@ const http = require('node:http');
 const { chromium } = require('playwright');
 
 async function main() {
-	const root = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui');
+	const root = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui');
 	const server = http.createServer((request, response) => {
 		const file = path.resolve(root, '.' + new URL(request.url, 'http://localhost').pathname);
 		if (!file.startsWith(root + path.sep)) {

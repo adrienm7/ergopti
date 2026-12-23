@@ -45,13 +45,16 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
 const NETWORK_RETRY = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/macos/ai/engine/network-retry.sh'),
+	path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh'),
 	'utf8'
 );
 const CREATE = path.join(ROOT, 'tools/build/create_macos_signing_identity.sh');
 const HASH = '0123456789ABCDEF0123456789ABCDEF01234567';
 const IDENTIFIERS = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json'), 'utf8')
+	fs.readFileSync(
+		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		'utf8'
+	)
 );
 const INSTALLED_SOURCE_ID = IDENTIFIERS.signing_ids.installed_physical_source;
 // The embedded engine's folder, as the build reads it from identifiers.sh.
@@ -199,12 +202,12 @@ assemble_native_runtime() {
 assemble_app() {
 	assemble_native_runtime
 	mkdir -p "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE" \\
-		"$APP_PATH/Contents/Resources/apps/ergoptia/macos/socket"
-	: > "$APP_PATH/Contents/Resources/apps/ergoptia/macos/socket/core.so"
+		"$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/socket"
+	: > "$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/socket/core.so"
 }
 bash() { :; }
 build_installed_source_module() {
-	local module="$APP_PATH/Contents/Resources/apps/ergoptia/macos/$INSTALLED_SOURCE_MODULE"
+	local module="$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/$INSTALLED_SOURCE_MODULE"
 	mkdir -p "$(dirname "$module")"
 	: > "$module"
 }

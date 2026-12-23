@@ -43,7 +43,7 @@ for name, path in (
     expected = (
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094"
         if name == "keyboard_geometry_xctest_receipt"
-        else "fcbfae7563513d280c0ccfacd43b0fd2c2efd9996d487d4d86cdf72d38f5f476"
+        else "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab"
     )
     data = path.read_bytes()
     if path.is_symlink() or not path.is_file() or hashlib.sha256(data).hexdigest() != expected:
@@ -291,8 +291,8 @@ class CompositionControls(unittest.TestCase):
         self.assertEqual(
             {row["path"] for row in approval["approvals"]},
             {
-                "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
-                "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
+                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
+                "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
             },
         )
         proof = subject.verify_composed_projection(

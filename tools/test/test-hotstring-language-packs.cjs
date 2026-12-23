@@ -37,7 +37,7 @@ const assert = require('assert');
 const { parse } = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const HS = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');

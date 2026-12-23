@@ -29,7 +29,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '../..');
-const plus = path.join(root, 'apps/ergoptia');
+const plus = path.join(root, 'apps/ergoptia/src');
 const format = JSON.parse(
 	fs.readFileSync(path.join(plus, '_shared/apps/data/encryptor/format.json'), 'utf8')
 );

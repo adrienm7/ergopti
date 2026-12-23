@@ -37,7 +37,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'apps', 'ergoptia');
+const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const TREES = ['macos', 'linux', '_shared'];
 // Test folders stub host globals on purpose; only shipped Lua is read.
 const TEST_FOLDER = /(^|\/)tests?(\/|$)/;

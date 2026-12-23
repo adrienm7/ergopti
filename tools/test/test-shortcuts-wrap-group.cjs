@@ -31,7 +31,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
 const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 

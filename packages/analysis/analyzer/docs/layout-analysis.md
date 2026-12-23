@@ -11,18 +11,18 @@ definition and of the default weights, is
 
 ## Files
 
-| File                                                                       | Role                                                                                                                        |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `packages/analysis/analyzer/src/common/analysis_engine.js`                 | The engine: classic script, global `LAYOUT_ANALYSIS`, no DOM, no fetch.                                                     |
-| `packages/analysis/analyzer/_generated/analysis_data.js`                   | Generated global `LAYOUT_ANALYSIS_DATA`; load it first. `npm run codegen:layout-analysis-data:js`.                          |
-| `packages/analysis/analyzer/catalog/common/analysis_model.json`            | Fingers, home keys, lateral and outer keys, keyboards, keyboard formats, ideal finger load, form factors, shortcut letters… |
-| `packages/analysis/analyzer/catalog/common/score_weights.json`             | The default weights of the global score (one source).                                                                       |
-| `packages/analysis/analyzer/catalog/common/layout_library.json`            | The imported layouts (alphabetic blocks, or whole layouts), their source, and the files left out with the reason.           |
-| `packages/analysis/analyzer/catalog/common/sources.json`                   | The references behind every metric and sourced value, shown by the « i » popovers.                                          |
-| `apps/ergoptia/_shared/tests/corpus/layout_analysis/metric_vectors.json`   | Hand-computed reference vectors; `npm run test:layout-analysis-engine`.                                                     |
-| `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js` | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
-| `packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js`    | The option the Comparer, the editor's panel and the Optimiser share (same section).                                         |
-| `packages/analysis/analyzer/_generated/hotstring_catalogue.js`             | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
+| File                                                                         | Role                                                                                                                        |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `packages/analysis/analyzer/src/common/analysis_engine.js`                   | The engine: classic script, global `LAYOUT_ANALYSIS`, no DOM, no fetch.                                                     |
+| `packages/analysis/analyzer/_generated/analysis_data.js`                     | Generated global `LAYOUT_ANALYSIS_DATA`; load it first. `npm run codegen:layout-analysis-data:js`.                          |
+| `packages/analysis/analyzer/catalog/common/analysis_model.json`              | Fingers, home keys, lateral and outer keys, keyboards, keyboard formats, ideal finger load, form factors, shortcut letters… |
+| `packages/analysis/analyzer/catalog/common/score_weights.json`               | The default weights of the global score (one source).                                                                       |
+| `packages/analysis/analyzer/catalog/common/layout_library.json`              | The imported layouts (alphabetic blocks, or whole layouts), their source, and the files left out with the reason.           |
+| `packages/analysis/analyzer/catalog/common/sources.json`                     | The references behind every metric and sourced value, shown by the « i » popovers.                                          |
+| `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/metric_vectors.json` | Hand-computed reference vectors; `npm run test:layout-analysis-engine`.                                                     |
+| `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js`   | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
+| `packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js`      | The option the Comparer, the editor's panel and the Optimiser share (same section).                                         |
+| `packages/analysis/analyzer/_generated/hotstring_catalogue.js`               | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
 
 Key geometry comes from `_shared/layouts/data/keycodes/physical_keys.json`; the
 registry layouts and the reference QWERTY and AZERTY join the library through

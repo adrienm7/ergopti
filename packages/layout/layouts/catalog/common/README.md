@@ -3,7 +3,7 @@
 This folder is the catalogue of keyboard layouts ErgoptiPlus can install or
 emulate. The drivers download `index.json` and the chosen `.keylayout` straight
 from this folder of the repository (the URL template, branch and folder are
-declared once in `apps/ergoptia/_shared/layouts/data/defaults.json`).
+declared once in `apps/ergoptia/src/_shared/layouts/data/defaults.json`).
 
 ## Contents
 
@@ -41,7 +41,7 @@ the `.keylayout` is stored here:
   device (`linux/layouts/engine/registry/registry.lua`), with the converter of
   `packages/layout/generator/src/linux/xkb_generation` that the Linux package ships, and
   installs them in the user XKB tree without sudo
-  (`apps/ergoptia/linux/layouts/adapters/xkb_installation/user_layout_installer.py`); it needs
+  (`apps/ergoptia/src/linux/layouts/adapters/xkb_installation/user_layout_installer.py`); it needs
   python3 (3.8 or newer), like every Linux layout installer of this project.
   The package ships this folder, so its layouts install offline.
 

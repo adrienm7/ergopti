@@ -684,9 +684,9 @@ function Assert-TrackedManifest {
 # =================================
 
 $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
-$sourceDir = Join-Path $repoRoot "apps\ergoptia\windows\platform\native"
-$buildDir = Join-Path $repoRoot "apps\ergoptia\windows\build\native\nav_event_owner"
-$vendorDir = Join-Path $repoRoot "apps\ergoptia\windows\vendor"
+$sourceDir = Join-Path $repoRoot "apps\ergoptia\src\windows\platform\native"
+$buildDir = Join-Path $repoRoot "apps\ergoptia\src\windows\build\native\nav_event_owner"
+$vendorDir = Join-Path $repoRoot "apps\ergoptia\src\windows\vendor"
 $sourcePath = Join-Path $sourceDir "nav_event_owner.c"
 $editorSourcePath = Join-Path $sourceDir "editor_replace.c"
 $replaySourcePath = Join-Path $sourceDir "replay_route_core.c"
@@ -715,7 +715,7 @@ $buildDllPath = Join-Path $buildDir "ergopti_nav_owner.dll"
 $vendorDllPath = Join-Path $vendorDir "ergopti_nav_owner.dll"
 $manifestPath = Join-Path $vendorDir "ergopti_nav_owner.manifest.json"
 $manifestSchemaVersion = 1
-$vendorDllRelativePath = "apps/ergoptia/windows/vendor/ergopti_nav_owner.dll"
+$vendorDllRelativePath = "apps/ergoptia/src/windows/vendor/ergopti_nav_owner.dll"
 $buildScriptRelativePath = "tools/build/build_windows_nav_owner.ps1"
 # The one toolset that publishes the tracked DLL; see docs/tooling/windows-native-dll.md.
 $pinnedMsvcToolset = "14.29.30133"

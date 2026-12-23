@@ -187,7 +187,7 @@ class Hooks(unittest.TestCase):
                 path.read_bytes(),
                 (
                     REPOSITORY
-                    / "apps/ergoptia/_shared/core/network/native/go/native_http"
+                    / "apps/ergoptia/src/_shared/core/network/native/go/native_http"
                     / path.name
                 ).read_bytes(),
             )

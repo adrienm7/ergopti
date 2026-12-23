@@ -180,7 +180,7 @@ withTests(
 
 // The gate on the real suite: every session fixture is reached, and each test
 // file that failed among neighbours on 2026-11-01 stays exclusive.
-const TESTS_DIR = path.resolve(__dirname, '../../apps/ergoptia/windows/tests');
+const TESTS_DIR = path.resolve(__dirname, '../../apps/ergoptia/src/windows/tests');
 assert.deepEqual(unreachedSessionFixtures(TESTS_DIR), []);
 const fixtures = readFixtures(TESTS_DIR);
 for (const file of [

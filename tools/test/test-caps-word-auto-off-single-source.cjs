@@ -28,7 +28,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
 const SPEC = appPath('_shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
 const CORPUS = appPath('_shared', 'tests', 'corpus', 'caps_word', 'auto_off_vectors.json');

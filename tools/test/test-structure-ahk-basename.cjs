@@ -27,7 +27,7 @@ const { TREES_REL } = require('../lib/paths.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const RENAMED = 'windows/adapters/network_info.ahk';
-const FILE = 'apps/ergoptia/windows/tests/meta/zz_probe/test_zz_probe.ahk';
+const FILE = 'apps/ergoptia/src/windows/tests/meta/zz_probe/test_zz_probe.ahk';
 
 function run() {
 	if (!fs.existsSync(path.join(REPO, TREES_REL, RENAMED))) {
@@ -78,7 +78,7 @@ function run() {
 		const bundleMap = new Map(
 			[...map].map(([o, t]) => [o, bundleStep.moves.some(([so]) => so === o) ? t : o])
 		);
-		const source = 'apps/ergoptia/windows/infra/zz_probe_identity.ahk';
+		const source = 'apps/ergoptia/src/windows/infra/zz_probe_identity.ahk';
 		const regex = '\t\t|| !RegExMatch(Entry, "im)^#Include\\s+infra/bundle\\.ahk\\s*$")\n';
 		const regexRows = Plan.scanFile(source, regex, Plan.referenceContext(bundleMap));
 		const regexOut = Apply.rewriteText(regex, regexRows, new Map(), source);
@@ -93,7 +93,7 @@ function run() {
 		const stateMap = new Map(
 			[...map].map(([o, t]) => [o, stateStep.moves.some(([so]) => so === o) ? t : o])
 		);
-		const meta = 'apps/ergoptia/windows/tests/meta/zz_probe/test_zz_probe_entry.ahk';
+		const meta = 'apps/ergoptia/src/windows/tests/meta/zz_probe/test_zz_probe_entry.ahk';
 		const pattern =
 			'"shared", "(?im)^#Include[ \\t]+\\.\\./infra/app_state\\.ahk(?=[ \\t]*\\r?$)",\n';
 		const patternRows = Plan.scanFile(meta, pattern, Plan.referenceContext(stateMap));

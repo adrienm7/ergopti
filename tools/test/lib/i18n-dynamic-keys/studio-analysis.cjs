@@ -17,7 +17,7 @@
 
 const ctx = require('./context.cjs');
 
-const UI = 'apps/ergoptia/_shared/ui/';
+const UI = 'apps/ergoptia/src/_shared/ui/';
 const LA = UI + 'layout_analysis/';
 const LO = UI + 'layout_optimizer/';
 const PANEL = LA + 'analysis_panel.js';

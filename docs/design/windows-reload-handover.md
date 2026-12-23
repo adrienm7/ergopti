@@ -3,7 +3,7 @@
 # A Windows reload that keeps serving the keys
 
 Status: accepted by the maintainer on 2026-12-23, off by default until the
-reports of a real PC are clean. Steps 0 and 1 are done, steps 2 to 4
+reports of a real PC are clean. Steps 0 to 2 are done, steps 3 and 4
 are not built. Target: under 0.2 s without a served key.
 
 ## What a reload costs today
@@ -105,6 +105,9 @@ launches a plain one and ends. That costs the user one ordinary reload more.
 | starts update checks, the window hook, raw input | after the call                                        |
 | consumes the menu commands held for the reload   | after the call: the previous driver writes them late  |
 | starts the shared keyboard hook                  | after the call                                        |
+| registers hotkeys that work while suspended      | registered plain, made exempt by the call             |
+| turns the session's screen reader flag on        | after the call: the previous driver puts it back      |
+| queues the boot's full save                      | after the call                                        |
 
 ### The byte proof
 
@@ -152,8 +155,11 @@ at that moment, and the setting stays off if it is not negligible on a real PC.
    `reload.keys_unserved` on a real PC.
 2. **Move the owners behind `ReloadTakeOver`**, called at once at boot: no change of
    behaviour. Proof: a boot whose call is delayed runs up to the hotstrings with
-   the configuration and application folders read-only, and leaves no new file,
-   hook, tray icon or process.
+   the configuration and application folders unchanged, and leaves no new file,
+   registry value, hook, tray icon or process. Done:
+   `test-ahk-reload-prepared-boot.cjs`. It found two rows of the table nobody
+   had listed: hotkeys exempt from the suspension would have run twice, and
+   the screen reader flag would have stayed on for good.
 3. **The byte proof and every reason to switch early**, each with a test that
    changes a file or makes the need appear at that point.
 4. **The launch**, behind one setting, off. On by default only after the

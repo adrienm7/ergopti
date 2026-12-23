@@ -14,7 +14,7 @@ set -euo pipefail
 distro="${1:?distribution is required}"
 source_root="${2:?source checkout is required}"
 suite="${3:?suite is required: unit or integration}"
-test -f "$source_root/apps/ergoptia/linux/tests/run.lua"
+test -f "$source_root/apps/ergoptia/src/linux/tests/run.lua"
 case "$suite" in
 	unit|integration) ;;
 	*) echo 'Unsupported distribution suite.' >&2; exit 1 ;;
@@ -65,7 +65,7 @@ unit_root="$(mktemp -d /tmp/ergopti-distro-source.XXXXXXXX)"
 trap 'rm -rf -- "$unit_root"' EXIT
 cp -a "$source_root/." "$unit_root/"
 chown -R ergopti-ci:ergopti-ci "$unit_root"
-cd "$unit_root/apps/ergoptia/linux"
+cd "$unit_root/apps/ergoptia/src/linux"
 
 # Distribution packages often target Lua 5.4. Build the existing vendor versions
 # against this interpreter's headers, without replacing the interpreter itself.

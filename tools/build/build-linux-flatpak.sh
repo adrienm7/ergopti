@@ -38,7 +38,7 @@
 # uinput module is loaded. The sandbox cannot grant access to a device node the
 # user could not open on the host either. So a Flatpak install ALSO needs the
 # udev rule, the /etc/modules-load.d entry and the "input" + "uinput" group
-# membership that apps/ergoptia/linux/install.sh sets up:
+# membership that apps/ergoptia/src/linux/install.sh sets up:
 #
 #     bash install.sh --setup-perms      # on the HOST, once, then log out
 #
@@ -97,8 +97,8 @@ IFS= read -r -d '' PROJECT_ROOT < <(CDPATH= cd -Pe -- "${SCRIPT_DIR}/../.." && p
 . "$PROJECT_ROOT/tools/lib/_generated/paths.env"
 SHARED_RELATIVE="$P_ERGOPTIA_SHARED"
 # The external hosts are declared once in _shared/core/text/data/identifiers.json.
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$PROJECT_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$PROJECT_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 # A caller that runs several builds at once gives each its own output directory.
 BUILD_DIR="${ERGOPTI_LINUX_BUILD_DIR:-$PROJECT_ROOT/build/linux}"
 case "$BUILD_DIR" in

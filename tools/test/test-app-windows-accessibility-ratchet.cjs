@@ -33,7 +33,7 @@ const readingGate = require('./browser/app-windows-reading.playwright.cjs');
 const cognitive = require('./lib/cognitive-checks.cjs');
 const reading = require('./browser/site-reading.cjs');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(UI, 'apps.manifest.json'), 'utf8'));
 
 // Pages under _shared/ui/ that are not app windows of their own, or are

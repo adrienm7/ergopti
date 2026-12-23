@@ -25,7 +25,7 @@ A **→ Hotstring** expansion mode where the expansion fires the instant the
 full trigger is typed, without waiting for a **→ Terminator** keystroke. Enabled
 by the `auto` flag on a hotstring entry. Implemented in
 `packages/features/hotstrings/src/macos/engine/expander/expander.lua` and
-`apps/ergoptia/windows/lib/hotstrings/hotstring_engine.ahk`.
+`apps/ergoptia/src/windows/lib/hotstrings/hotstring_engine.ahk`.
 
 **Buffer (Typing Buffer)**
 The rolling in-memory string that records the characters the user has typed

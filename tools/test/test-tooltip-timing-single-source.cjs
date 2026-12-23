@@ -43,7 +43,7 @@ const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
 const KEYS = ['timeout_decrement_sec', 'timeout_floor_sec'];

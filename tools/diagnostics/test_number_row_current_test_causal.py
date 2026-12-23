@@ -23,8 +23,8 @@ TEST_BLOB = "7b09f33223047361ed1d6bbfd2c6465574e8aa2b"
 BASE = REPOSITORY / "tools/diagnostics/fixtures/number-row-native-causal"
 NETWORK = REPOSITORY / "tools/diagnostics/fixtures/number-row-current-network"
 CURRENT = REPOSITORY / "tools/diagnostics/fixtures/number-row-current-test"
-BASE_SHA = "4adc0c721dd5a7bdfb23c16f8e1a92081d37a1e7ef46869ca622365c291ff41d"
-NETWORK_SHA = "4811feb3f75f0633efd4b9ff799cc21f1563a495fda4c325fc9028e8f0eca2db"
+BASE_SHA = "2e69bd4901a50172c5e5bcba0ca0af1947bca699618d67af81085d8446b8d52e"
+NETWORK_SHA = "6994c3af37328d3c1f4752b3ec63db2c8388b05fcd772cf416ad58a7f3f60027"
 
 
 def controlled_log():
@@ -55,7 +55,7 @@ class CurrentFixtureControls(unittest.TestCase):
             raise ValueError("independently reviewed current test image unavailable")
         cls.original = (
             REPOSITORY
-            / "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"
+            / "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"
         ).read_bytes()
         if hashlib.sha256(cls.original).hexdigest() != core.PRODUCER_SHA:
             raise ValueError("independent original producer unavailable")
@@ -129,7 +129,7 @@ class CurrentFixtureControls(unittest.TestCase):
         received = {
             "schema": 1,
             "role": "independently-reviewed-complete-current-carbon-local-inputs",
-            "roster_sha256": "783d77ebeb5df953c149288a4097c03298f3ebea8f0a3fa13fd0d9f1b3f83d58",
+            "roster_sha256": "fa7a908f3ef0587590dd1a559035694a7741ad131d5c4160b216af3372c962c5",
             "published_source_commit": "c" * 40,
             "source_review_sha256": "e" * 64,
             "test_source_approval_sha256": test_sha,
@@ -324,7 +324,7 @@ class CurrentFixtureControls(unittest.TestCase):
         corpus = next(row for row in rows if row["input_kind"] == "selected-test-runtime-fixture")
         self.assertEqual(
             corpus["path"],
-            "apps/ergoptia/_shared/tests/corpus/layouts/number_row_levels.json",
+            "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_levels.json",
         )
         self.assertEqual(
             corpus["sha256"], "cec09a9901f2b3b647af1bb46d51c3bccfed5e11c315b14115058db8b09e81b2"
@@ -387,8 +387,8 @@ class CurrentFixtureControls(unittest.TestCase):
             ["git", "rev-parse", "HEAD"], cwd=REPOSITORY, text=True
         ).strip()
         paths = [
-            "apps/ergoptia/macos/launcher/Package.swift",
-            "apps/ergoptia/_shared/tests/corpus/layouts/number_row_levels.json",
+            "apps/ergoptia/src/macos/launcher/Package.swift",
+            "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_levels.json",
         ]
         images = subject.git_inputs(REPOSITORY, head, paths)
         self.assertEqual(set(images), set(paths))

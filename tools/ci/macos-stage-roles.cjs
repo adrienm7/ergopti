@@ -135,7 +135,7 @@ function confirmMacosVersion(selected, productVersion) {
 
 const MODULE_GROUPS = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/macos/tests/support/module_groups.lua'
+	'../../apps/ergoptia/src/macos/tests/support/module_groups.lua'
 );
 let unitGroupNames;
 // The module group the Integration stage runs instead of a Unit cell.
@@ -603,9 +603,13 @@ function aggregate(needs, stages, sameStage = []) {
 		if (!sameStage.includes(job))
 			assert.equal(needs[job].result, 'success', 'Direct predecessor aggregate did not succeed');
 		else
+			// GitHub starts a job once those it needs are over, and names a job no
+			// runner took « abandoned », which its documentation does not list: the
+			// two values that mean it was never asked for are refused, not a list
+			// of the ways to end.
 			assert.ok(
-				['success', 'failure', 'cancelled'].includes(needs[job].result),
-				'A job of the same stage has not ended'
+				typeof needs[job].result === 'string' && !['', 'skipped'].includes(needs[job].result),
+				'A job of the same stage was not asked for'
 			);
 	}
 	return 'success';

@@ -181,7 +181,7 @@ try {
         if (!$walAbsent -or $bundleDebt.Count) { throw 'The compiled installed save retained WAL or bundle cleanup debt.' }
         $savedProfileFile = Join-Path $sandbox "$tag.saved-profile.json"
         & node (Join-Path $PSScriptRoot 'compiled-upgrade-contract.cjs') inspect-profile $configFile `
-            (Join-Path $Checkout 'apps/ergoptia/_shared/settings/data/config_schema/migrations.toml') $savedProfileFile
+            (Join-Path $Checkout 'apps/ergoptia/src/_shared/settings/data/config_schema/migrations.toml') $savedProfileFile
         if ($LASTEXITCODE -ne 0) { throw 'The real compiled save did not preserve the installed unknown profile.' }
         $launches += [ordered]@{ native_startup = [ordered]@{ nonce = $env:ERGOPTI_STARTUP_SMOKE_NONCE;
             pid = $native.pid; executable = $native.executable; launched_sha256 = $launchDigest;

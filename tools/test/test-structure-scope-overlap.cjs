@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
 const Apply = require('../audit/structure/apply-step.cjs');
 
 const FILE = 'tools/lint/zz_probe.js';
-const line = (folder) => `\tjoin(REPO_ROOT, 'apps/ergoptia/macos/${folder}'),`;
+const line = (folder) => `\tjoin(REPO_ROOT, 'apps/ergoptia/src/macos/${folder}'),`;
 
 function run() {
 	const text = ['const roots = [', line('adapters'), line('ui'), line('platform'), '];', ''].join(

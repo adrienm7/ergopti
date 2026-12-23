@@ -272,7 +272,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		_last_icon_key = (custom_text == nil) and icon_key or nil
 
 		-- The shared logo directory lives at apps/site/src/web/static/img/logo (two levels up from
-		-- apps/ergoptia/macos, where base_dir points)
+		-- apps/ergoptia/src/macos, where base_dir points)
 		local logo_dir = base_dir .. "../../img/logo/"
 		local logo_file
 		if variant == "v1" then

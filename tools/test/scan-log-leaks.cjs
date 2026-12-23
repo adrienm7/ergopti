@@ -31,7 +31,7 @@ const vm = require('vm');
 const AppDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 
 /**
  * Loads the page-side redactor exactly as the diagnostics page does.

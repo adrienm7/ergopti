@@ -1693,7 +1693,7 @@ const LUA_TIMING_RETENTION = [
 		job: 'test-linux',
 		producer: 'Run the driver unit test suite',
 		after: 'Emit failed unit assertions from the unit log',
-		directory: 'apps/ergoptia/linux',
+		directory: 'apps/ergoptia/src/linux',
 		step: 'Retain Linux Lua timing diagnostics',
 		// Only a module-group row runs the reporter; a distribution row keeps its raw log.
 		condition: '${{ !cancelled() && matrix.group }}',
@@ -1701,21 +1701,21 @@ const LUA_TIMING_RETENTION = [
 			'lua-timings-linux-unit-${{ matrix.group }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}',
 		path: '${{ runner.temp }}/linux-lua.json',
 		command:
-			'node ../../../tools/test/report.cjs --name linux-lua --json "${{ runner.temp }}/linux-lua.json" -- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1 | tee "$RUNNER_TEMP/linux-unit.log"'
+			'node ../../../../tools/test/report.cjs --name linux-lua --json "${{ runner.temp }}/linux-lua.json" -- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1 | tee "$RUNNER_TEMP/linux-unit.log"'
 	},
 	{
 		file: MACOS_BOX,
 		job: 'test-hs',
 		producer: 'Run unit + meta tests',
 		after: 'Run unit + meta tests',
-		directory: 'apps/ergoptia/macos',
+		directory: 'apps/ergoptia/src/macos',
 		step: 'Retain macOS Lua timing diagnostics',
 		condition: '${{ !cancelled() }}',
 		artifact:
 			'lua-timings-macos-unit-${{ fromJSON(steps.stage-selection.outputs.cell).role }}-${{ fromJSON(steps.stage-selection.outputs.cell).scenario }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}',
 		path: '${{ runner.temp }}/macos-lua.json',
 		command:
-			'node ../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module="$MACOS_UNIT_GROUP"'
+			'node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module="$MACOS_UNIT_GROUP"'
 	}
 ];
 
@@ -5059,7 +5059,7 @@ function buildCacheProblems(files) {
 		for (const [what, step] of [
 			[
 				'a restored native PAC build in package-windows',
-				'      - name: Restore the native PAC evaluator built from these exact inputs\n        uses: actions/cache/restore@v4\n        with:\n          path: apps/ergoptia/windows/vendor/ergopti_network_pac.exe\n          key: windows-native-pac-unit-x\n'
+				'      - name: Restore the native PAC evaluator built from these exact inputs\n        uses: actions/cache/restore@v4\n        with:\n          path: apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe\n          key: windows-native-pac-unit-x\n'
 			],
 			[
 				'a cached build tree in package-windows',
@@ -5152,7 +5152,7 @@ function stepProblems(files) {
 				) {
 					const commands = logicalLines(found.body).filter((line) => /\bswift test\b/.test(line));
 					const expectedCommand =
-						'script -q /dev/null swift test --package-path apps/ergoptia/macos/launcher' +
+						'script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher' +
 						' --scratch-path "$RUNNER_TEMP/swift-launcher-ci"' +
 						" --filter 'OwnedAutomationQueryWorkerTests.testActualNoPromptPermissionAPIOnlyPublishesRetiredMetadata'" +
 						' 2>&1 | tee "$transcript"';
@@ -5180,10 +5180,10 @@ function stepProblems(files) {
 
 const WINDOWS_FILE_RECEIVER_LINES = [
 	'node "$root/tools/test/test-managed-ollama-protocol.cjs" --windows-file-port 1> $modelsOut 2> $modelsErr',
-	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/windows/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err',
+	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err',
 	'if ($modelsExit -ne 0) { throw "File component source models refused (exit $modelsExit)." }',
 	'if ($nativeExit -ne 0 -or $stderr.Length -ne 0 -or',
-	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr',
+	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr',
 	'if ($bootstrapExit -ne 0 -or $bootstrapStderr.Length -ne 0 -or'
 ];
 
@@ -7625,7 +7625,7 @@ const DISTRO_SUITE_SELECTION = [
 // call. Pin its shell ownership envelope per row; a comment, unreachable call
 // or extra helper cannot satisfy this contract.
 const distroDiagnosticCommand = (row) =>
-	'python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/apps/ergoptia/linux/tests/run.lua" "' +
+	'python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/apps/ergoptia/src/linux/tests/run.lua" "' +
 	row.distro +
 	'" "$native_status" ' +
 	row.suite;
@@ -7716,7 +7716,7 @@ function distroUnitProblems(
 		'test "$(id -u ergopti-ci)" -ge 1000',
 		'unit_root="$(mktemp -d /tmp/ergopti-distro-source.XXXXXXXX)"',
 		'cp -a "$source_root/." "$unit_root/"',
-		'cd "$unit_root/apps/ergoptia/linux"'
+		'cd "$unit_root/apps/ergoptia/src/linux"'
 	]) {
 		if (code.split('\n').filter((row) => row.trim() === line).length !== 1)
 			problems.push('the distro helper must give the ordinary user a private copy: ' + line);
@@ -7886,8 +7886,8 @@ for (const [what, from, to] of [
 	['missing private source copy', 'cp -a "$source_root/." "$unit_root/"', 'true'],
 	[
 		'suite runs in the mounted checkout',
-		'cd "$unit_root/apps/ergoptia/linux"',
-		'cd "$source_root/apps/ergoptia/linux"'
+		'cd "$unit_root/apps/ergoptia/src/linux"',
+		'cd "$source_root/apps/ergoptia/src/linux"'
 	],
 	['missing ordinary user', 'useradd -m -d /tmp/ergopti-home -s /bin/bash ergopti-ci', 'true'],
 	['missing musl ordinary user', 'adduser -D -h /tmp/ergopti-home -s /bin/bash ergopti-ci', 'true'],
@@ -8218,7 +8218,7 @@ const distroControlRoot = fs.mkdtempSync(
 );
 try {
 	const log = path.join(distroControlRoot, 'unit.log');
-	const runner = path.resolve(__dirname, '../../apps/ergoptia/linux/tests/run.lua');
+	const runner = path.resolve(__dirname, '../../apps/ergoptia/src/linux/tests/run.lua');
 	const footer = (pipeline.runOf(distroUnitBody) ?? []).slice(-3).join('\n');
 	assert.equal(
 		footer,
@@ -8532,7 +8532,7 @@ function linuxAudioPrerequisiteProblems(files) {
 	for (const step of [setup[0], native[0]]) {
 		if (
 			pipeline.stepField(step.body, 'if') !== linuxRow(step.name, NOT_CANCELLED) ||
-			pipeline.stepField(step.body, 'working-directory') !== 'apps/ergoptia/linux' ||
+			pipeline.stepField(step.body, 'working-directory') !== 'apps/ergoptia/src/linux' ||
 			pipeline.stepField(step.body, 'continue-on-error') !== null
 		) {
 			problems.push(`${step.name} must remain an unforgiven Linux harness under !cancelled()`);
@@ -8617,7 +8617,7 @@ for (const [what, from, to] of [
 
 // A disjoint mandatory cohort; literal ownership is narrower than a generic Swift filter.
 const PAC_SOURCE_STEP = retainedManagedStep(
-	'      - name: Qualify actual native PAC source ownership XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          test -n "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -z "${ERGOPTI_DEV_QUALIFICATION_PROFILE:-}"\n          transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-xctest.log"\n          source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"\n          node tools/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"\n          set +e\n          swift test --package-path apps/ergoptia/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])ManagedPACSourceTests([/.]|$)\' 2>&1 | tee "$transcript"\n          source_statuses=("${PIPESTATUS[@]}")\n          set -e\n          test "${#source_statuses[@]}" -eq 2\n          node tools/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"\n        timeout-minutes: 10\n'
+	'      - name: Qualify actual native PAC source ownership XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          test -n "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -z "${ERGOPTI_DEV_QUALIFICATION_PROFILE:-}"\n          transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-xctest.log"\n          source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"\n          node tools/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"\n          set +e\n          swift test --package-path apps/ergoptia/src/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])ManagedPACSourceTests([/.]|$)\' 2>&1 | tee "$transcript"\n          source_statuses=("${PIPESTATUS[@]}")\n          set -e\n          test "${#source_statuses[@]}" -eq 2\n          node tools/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"\n        timeout-minutes: 10\n'
 );
 function nativePacSourceProblems(files) {
 	const mac = files.find((file) => file.rel === MACOS_BOX)?.text ?? '';
@@ -8752,7 +8752,7 @@ function checkNativePacSourceReceipts() {
 	];
 	let count = 0;
 	try {
-		const tests = 'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/';
+		const tests = 'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/';
 		for (const suite of [
 			'ManagedPACSourceTests',
 			'ReleaseArchiveStagingTests',
@@ -8763,8 +8763,8 @@ function checkNativePacSourceReceipts() {
 			write(relative, fs.readFileSync(path.join(root, relative)));
 		}
 		for (const relative of [
-			'apps/ergoptia/_shared/core/network/data/proxy_policy.json',
-			'apps/ergoptia/macos/tests/support/core/native_pac_source_fixture.py',
+			'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json',
+			'apps/ergoptia/src/macos/tests/support/core/native_pac_source_fixture.py',
 			'tools/diagnostics/native_pac_source_evidence.cjs',
 			'tools/diagnostics/swift_xctest_evidence.cjs'
 		])
@@ -8847,13 +8847,13 @@ function checkNativePacSourceReceipts() {
 			count++;
 		}
 		write('capture.log', transcript);
-		const policy = 'apps/ergoptia/_shared/core/network/data/proxy_policy.json';
+		const policy = 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json';
 		const original = fs.readFileSync(path.join(repository, policy));
 		write(policy, Buffer.concat([original, Buffer.from('\n')]));
 		assert.notEqual(judge(), 0);
 		count++;
 		write(policy, original);
-		const unbound = 'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/Unbound.swift';
+		const unbound = 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/Unbound.swift';
 		write(unbound, '// unbound\n');
 		assert.notEqual(judge(), 0);
 		count++;
@@ -8883,7 +8883,7 @@ function checkNativePacSourceReceipts() {
 checkNativePacSourceReceipts();
 
 // Saved simultaneous actions must follow both unchanged kernel prerequisites.
-const LINUX_SIMULTANEOUS_HARNESS = 'apps/ergoptia/linux/tests/hardware/run_daemon_live.sh';
+const LINUX_SIMULTANEOUS_HARNESS = 'apps/ergoptia/src/linux/tests/hardware/run_daemon_live.sh';
 const LINUX_SIMULTANEOUS_COMMAND =
 	'python3 tests/hardware/core/run_native_subreaper.py luajit tests/hardware/run_simultaneous_configuration_real.lua';
 const LINUX_SIMULTANEOUS_ENVELOPE = [
@@ -8899,10 +8899,10 @@ const LINUX_SIMULTANEOUS_ENVELOPE = [
 	'if [ -z "${RUNNER_TEMP:-}" ]; then CUSTODY=2; fi',
 	'receipt="${RUNNER_TEMP:-}/stable-linux-simultaneous-native.json"',
 	'if [ "$CUSTODY" = "0" ]; then',
-	'node ../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt "$receipt" || CUSTODY=$?',
+	'node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt "$receipt" || CUSTODY=$?',
 	'fi',
 	'if [ "$CUSTODY" = "0" ]; then',
-	'mode="$(node ../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?',
+	'mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?',
 	'fi',
 	'else',
 	'mode=full',
@@ -9214,7 +9214,7 @@ for (const [what, from, to] of [
 	],
 	[
 		'fabricated saved disposition',
-		'mode="$(node ../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?',
+		'mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?',
 		'mode=deferred'
 	],
 	[
@@ -9335,7 +9335,7 @@ for (const [label, from, to] of SITE_DEPLOY_REFUSALS) {
 
 // Current read-only number-row cohort is mandatory independently of full package prerequisites.
 const NUMBER_ROW_NATIVE_STEP = retainedManagedStep(
-	'      - name: Qualify actual selected number-row Carbon XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          evidence="$RUNNER_TEMP/number-row-source-evidence"\n          mkdir "$evidence"\n          transcript="$evidence/number-row-xctest.log"\n          source="apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"\n          producer="apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"\n          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\n          git show "$GITHUB_SHA:$source" | cmp - "$source"\n          git show "$GITHUB_SHA:$producer" | cmp - "$producer"\n          cp "$source" "$evidence/NumberRowSourceProbeTests.swift"\n          cp "$producer" "$evidence/NumberRowSourceProbe.swift"\n          printf \'%s\\n\' "$GITHUB_SHA" > "$evidence/tested-sha.txt"\n          export ERGOPTI_TIS_EVIDENCE_DIR="$(mktemp -d "$evidence/tis-session.XXXXXX")"\n          export ERGOPTI_TIS_EVIDENCE_SESSION="$(node -e \'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))\')"\n          # The text-input agents bracket the selecting cohort so a refused\n          # selection receipt names whether com.apple.tsm.uiserver\'s owner ran.\n          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" before\n          set +e\n          script -q /dev/null swift test --package-path apps/ergoptia/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])NumberRowSourceProbeTests([/.]|$)\' 2>&1 | tee "$transcript"\n          number_row_statuses=("${PIPESTATUS[@]}")\n          set -e\n          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" after\n          # Names the text-input state and selection timeline of a refusal; never the verdict.\n          python3 tools/diagnostics/macos_tsm_refusal.py --log "$transcript" --agents "$evidence/text-input-agents.txt" --receipt "$evidence/tsm-refusal.json" --tis-session "$ERGOPTI_TIS_EVIDENCE_DIR"\n          test "${#number_row_statuses[@]}" -eq 2\n          set +e\n          python3 tools/diagnostics/keyboard_geometry_xctest_receipt.py \\\n            --class NumberRowSourceProbeTests --source "$evidence/NumberRowSourceProbeTests.swift" \\\n            --log "$transcript" --receipt "$evidence/number-row-verdict.json" \\\n            --test-exit "${number_row_statuses[0]}" --capture-exit "${number_row_statuses[1]}"\n          number_row_receipt_status=$?\n          node - "$evidence/number-row-verdict.json" "$ERGOPTI_TIS_EVIDENCE_DIR" "$ERGOPTI_TIS_EVIDENCE_SESSION" <<\'NODE\'\n          const fs = require(\'node:fs\');\n          const transport = require(\'./tools/diagnostics/tis_evidence_transport.cjs\');\n          const receipt = JSON.parse(fs.readFileSync(process.argv[2], \'utf8\'));\n          if (!receipt.passed || receipt.scope !== \'NumberRowSourceProbeTests\' || receipt.expected_count !== 12 || receipt.received_count !== 12) throw new Error(\'exact twelve-case number-row receiving refused\');\n          const session = transport.validate(process.argv[3], process.argv[4]);\n          const expectedSources = {\n            testActualSelectedUSPlainAndShiftUseUnchangedIndependentExpectations: \'com.apple.keylayout.US\',\n            testActualFrenchDeadStateDoesNotLeakIntoNextPositionOrSuccessor: \'com.apple.keylayout.French\',\n            testFrozenNativeLayoutIsAlignedDetachedFromControlledMutableStorage: \'com.apple.keylayout.US\',\n            testActualUSCapsMaskChangesAnIndependentLetterExpectation: \'com.apple.keylayout.US\',\n            testActualCarbonCapsDomainsPreserveNativeModifierAndDeadStateABI: \'com.apple.keylayout.French\',\n            testActualLayoutRefusesChangedSourceTypeDataOrUnavailableFinalRead: \'com.apple.keylayout.US\',\n            testActualFrozenProbeRefusesChangedFinalBytesOnSamePrivateDataObject: \'com.apple.keylayout.US\'\n          };\n          const expected = Object.keys(expectedSources).sort();\n          const observed = session.receipts.map((row) => {\n            if (row.test.state !== \'present\' || row.omittedEvents !== 0) throw new Error(\'native diagnostic identity refused\');\n            const match = /^(?:(?:\\w+\\.)?NumberRowSourceProbeTests\\.|-\\[(?:\\w+\\.)?NumberRowSourceProbeTests )(test\\w+)(?:\\])?:(com\\.apple\\.keylayout\\.(?:US|French))$/.exec(row.test.value);\n            if (!match || !Object.hasOwn(expectedSources, match[1]) || match[2] !== expectedSources[match[1]]) throw new Error(\'foreign native method fixture\');\n            const captures = row.events.filter((event) => event.phase === \'original.capture\');\n            if (captures.length !== 1 || captures[0].original?.id?.state !== \'present\' || typeof captures[0].original.id.value !== \'string\' || captures[0].original.id.value.length === 0) throw new Error(\'captured original source unavailable\');\n            const originalID = captures[0].original.id.value;\n            for (const phase of [\'restore.inner.after\', \'restore.outer.after\']) {\n              const events = row.events.filter((event) => event.phase === phase);\n              if (events.length !== 1 || events[0].status !== 0) throw new Error(\'native source restoration refused\');\n              if (events[0].original?.id?.state !== \'present\' || events[0].original.id.value !== originalID || events[0].current?.id?.state !== \'present\' || events[0].current.id.value !== originalID) throw new Error(\'sampled selected source restoration refused\');\n            }\n            return match[1];\n          }).sort();\n          if (!session.complete || JSON.stringify(observed) !== JSON.stringify(expected)) throw new Error(\'exact seven native diagnostic closures refused\');\n          NODE\n          number_row_tis_status=$?\n          set -e\n          cmp "$source" "$evidence/NumberRowSourceProbeTests.swift"\n          cmp "$producer" "$evidence/NumberRowSourceProbe.swift"\n          test "$number_row_receipt_status" -eq 0\n          test "$number_row_tis_status" -eq 0\n        timeout-minutes: 10\n'
+	'      - name: Qualify actual selected number-row Carbon XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          evidence="$RUNNER_TEMP/number-row-source-evidence"\n          mkdir "$evidence"\n          transcript="$evidence/number-row-xctest.log"\n          source="apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"\n          producer="apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"\n          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\n          git show "$GITHUB_SHA:$source" | cmp - "$source"\n          git show "$GITHUB_SHA:$producer" | cmp - "$producer"\n          cp "$source" "$evidence/NumberRowSourceProbeTests.swift"\n          cp "$producer" "$evidence/NumberRowSourceProbe.swift"\n          printf \'%s\\n\' "$GITHUB_SHA" > "$evidence/tested-sha.txt"\n          export ERGOPTI_TIS_EVIDENCE_DIR="$(mktemp -d "$evidence/tis-session.XXXXXX")"\n          export ERGOPTI_TIS_EVIDENCE_SESSION="$(node -e \'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))\')"\n          # The text-input agents bracket the selecting cohort so a refused\n          # selection receipt names whether com.apple.tsm.uiserver\'s owner ran.\n          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" before\n          set +e\n          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])NumberRowSourceProbeTests([/.]|$)\' 2>&1 | tee "$transcript"\n          number_row_statuses=("${PIPESTATUS[@]}")\n          set -e\n          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" after\n          # Names the text-input state and selection timeline of a refusal; never the verdict.\n          python3 tools/diagnostics/macos_tsm_refusal.py --log "$transcript" --agents "$evidence/text-input-agents.txt" --receipt "$evidence/tsm-refusal.json" --tis-session "$ERGOPTI_TIS_EVIDENCE_DIR"\n          test "${#number_row_statuses[@]}" -eq 2\n          set +e\n          python3 tools/diagnostics/keyboard_geometry_xctest_receipt.py \\\n            --class NumberRowSourceProbeTests --source "$evidence/NumberRowSourceProbeTests.swift" \\\n            --log "$transcript" --receipt "$evidence/number-row-verdict.json" \\\n            --test-exit "${number_row_statuses[0]}" --capture-exit "${number_row_statuses[1]}"\n          number_row_receipt_status=$?\n          node - "$evidence/number-row-verdict.json" "$ERGOPTI_TIS_EVIDENCE_DIR" "$ERGOPTI_TIS_EVIDENCE_SESSION" <<\'NODE\'\n          const fs = require(\'node:fs\');\n          const transport = require(\'./tools/diagnostics/tis_evidence_transport.cjs\');\n          const receipt = JSON.parse(fs.readFileSync(process.argv[2], \'utf8\'));\n          if (!receipt.passed || receipt.scope !== \'NumberRowSourceProbeTests\' || receipt.expected_count !== 12 || receipt.received_count !== 12) throw new Error(\'exact twelve-case number-row receiving refused\');\n          const session = transport.validate(process.argv[3], process.argv[4]);\n          const expectedSources = {\n            testActualSelectedUSPlainAndShiftUseUnchangedIndependentExpectations: \'com.apple.keylayout.US\',\n            testActualFrenchDeadStateDoesNotLeakIntoNextPositionOrSuccessor: \'com.apple.keylayout.French\',\n            testFrozenNativeLayoutIsAlignedDetachedFromControlledMutableStorage: \'com.apple.keylayout.US\',\n            testActualUSCapsMaskChangesAnIndependentLetterExpectation: \'com.apple.keylayout.US\',\n            testActualCarbonCapsDomainsPreserveNativeModifierAndDeadStateABI: \'com.apple.keylayout.French\',\n            testActualLayoutRefusesChangedSourceTypeDataOrUnavailableFinalRead: \'com.apple.keylayout.US\',\n            testActualFrozenProbeRefusesChangedFinalBytesOnSamePrivateDataObject: \'com.apple.keylayout.US\'\n          };\n          const expected = Object.keys(expectedSources).sort();\n          const observed = session.receipts.map((row) => {\n            if (row.test.state !== \'present\' || row.omittedEvents !== 0) throw new Error(\'native diagnostic identity refused\');\n            const match = /^(?:(?:\\w+\\.)?NumberRowSourceProbeTests\\.|-\\[(?:\\w+\\.)?NumberRowSourceProbeTests )(test\\w+)(?:\\])?:(com\\.apple\\.keylayout\\.(?:US|French))$/.exec(row.test.value);\n            if (!match || !Object.hasOwn(expectedSources, match[1]) || match[2] !== expectedSources[match[1]]) throw new Error(\'foreign native method fixture\');\n            const captures = row.events.filter((event) => event.phase === \'original.capture\');\n            if (captures.length !== 1 || captures[0].original?.id?.state !== \'present\' || typeof captures[0].original.id.value !== \'string\' || captures[0].original.id.value.length === 0) throw new Error(\'captured original source unavailable\');\n            const originalID = captures[0].original.id.value;\n            for (const phase of [\'restore.inner.after\', \'restore.outer.after\']) {\n              const events = row.events.filter((event) => event.phase === phase);\n              if (events.length !== 1 || events[0].status !== 0) throw new Error(\'native source restoration refused\');\n              if (events[0].original?.id?.state !== \'present\' || events[0].original.id.value !== originalID || events[0].current?.id?.state !== \'present\' || events[0].current.id.value !== originalID) throw new Error(\'sampled selected source restoration refused\');\n            }\n            return match[1];\n          }).sort();\n          if (!session.complete || JSON.stringify(observed) !== JSON.stringify(expected)) throw new Error(\'exact seven native diagnostic closures refused\');\n          NODE\n          number_row_tis_status=$?\n          set -e\n          cmp "$source" "$evidence/NumberRowSourceProbeTests.swift"\n          cmp "$producer" "$evidence/NumberRowSourceProbe.swift"\n          test "$number_row_receipt_status" -eq 0\n          test "$number_row_tis_status" -eq 0\n        timeout-minutes: 10\n'
 );
 const NUMBER_ROW_NATIVE_RETENTION = retainedManagedStep(
 	"      - name: Retain selected number-row Carbon XCTest diagnostics\n        if: ${{ always() && matrix.scenario != 'runtime' }}\n        uses: actions/upload-artifact@v4\n        with:\n          name: number-row-carbon-${{ env.MACOS_STAGE_ARCHITECTURE }}-${{ github.run_id }}-${{ github.run_attempt }}\n          if-no-files-found: error\n          retention-days: 7\n          path: |\n            ${{ runner.temp }}/number-row-source-evidence/number-row-xctest.log\n            ${{ runner.temp }}/number-row-source-evidence/number-row-verdict.json\n            ${{ runner.temp }}/number-row-source-evidence/tested-sha.txt\n            ${{ runner.temp }}/number-row-source-evidence/text-input-agents.txt\n            ${{ runner.temp }}/number-row-source-evidence/tsm-refusal.json\n            ${{ runner.temp }}/number-row-source-evidence/NumberRowSourceProbe.swift\n            ${{ runner.temp }}/number-row-source-evidence/NumberRowSourceProbeTests.swift\n            ${{ runner.temp }}/number-row-source-evidence/tis-session.*/start.json\n            ${{ runner.temp }}/number-row-source-evidence/tis-session.*/manifest.json\n            ${{ runner.temp }}/number-row-source-evidence/tis-session.*/record-*.dat\n            ${{ runner.temp }}/number-row-source-evidence/tis-session.*/refusal.json\n"

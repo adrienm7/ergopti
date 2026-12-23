@@ -9,7 +9,7 @@ acceptance or registration that the repository does not show.
 
 ## 1. What the build now measures
 
-`node tools/ci/windows-exe-av-surface.cjs [--breakdown] [--sources apps/ergoptia/windows]
+`node tools/ci/windows-exe-av-surface.cjs [--breakdown] [--sources apps/ergoptia/src/windows]
 [--record counts.json] <ErgoptiPlus.exe>` reads the compiled script and the bundled files out of
 the exe. Policy: `tools/ci/windows-exe-av-surface.json` (test: `tools/test/test-windows-exe-av-surface.cjs`).
 Every family is either forbidden (zero today) or held at a ceiling equal to its last measurement,

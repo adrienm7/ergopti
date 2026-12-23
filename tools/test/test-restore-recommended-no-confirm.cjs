@@ -43,7 +43,7 @@ const { namesCommandConstant } = require('../lib/menu-command-constant.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
 const RESTORE_KEY = 'common.restore_recommended';
 const CLEAR_KEY = 'common.clear_to_system';

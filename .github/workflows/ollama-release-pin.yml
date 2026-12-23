@@ -21,7 +21,7 @@ on:
     paths:
       # BEGIN GENERATED path filter: ollama-pin
       - '.github/workflows/ollama-release-pin.yml'
-      - 'apps/ergoptia/_shared/ai/data/ollama_release.json'
+      - 'apps/ergoptia/src/_shared/ai/data/ollama_release.json'
       - 'tools/build/pin-ollama-release.cjs'
       # END GENERATED path filter: ollama-pin
   pull_request:
@@ -31,7 +31,7 @@ on:
     paths:
       # BEGIN GENERATED path filter: ollama-pin
       - '.github/workflows/ollama-release-pin.yml'
-      - 'apps/ergoptia/_shared/ai/data/ollama_release.json'
+      - 'apps/ergoptia/src/_shared/ai/data/ollama_release.json'
       - 'tools/build/pin-ollama-release.cjs'
       # END GENERATED path filter: ollama-pin
 
@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           archives="$RUNNER_TEMP/ollama-archives"
           mkdir -p "$archives"
-          catalogue='apps/ergoptia/_shared/ai/data/ollama_release.json'
+          catalogue='apps/ergoptia/src/_shared/ai/data/ollama_release.json'
           version="$(node -p "require('./$catalogue').version")"
           node -e "for (const a of Object.values(require('./$catalogue').assets)) console.log(a.filename)" |
             while IFS= read -r filename; do

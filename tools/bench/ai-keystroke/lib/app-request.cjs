@@ -38,7 +38,7 @@ const ROOT = path.resolve(__dirname, '../../../..');
 const AI_DATA = repoPaths.abs('ai', 'data');
 const PROMPT_BUILDER = path.join(
 	ROOT,
-	'apps/ergoptia/_shared/core/text/data/domain/PromptBuilder.js'
+	'apps/ergoptia/src/_shared/core/text/data/domain/PromptBuilder.js'
 );
 
 /**

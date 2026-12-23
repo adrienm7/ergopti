@@ -21,7 +21,7 @@ verdict="$root/logger-numeric-3-verdict.json"
 judge=tools/diagnostics/native_logger_numeric_xctest_evidence.cjs
 node "$judge" begin "$candidate" "$run_id" "$attempt" "$architecture" "$source"
 set +e
-swift test --package-path apps/ergoptia/macos/launcher \
+swift test --package-path apps/ergoptia/src/macos/launcher \
   --scratch-path "$root/swift" \
   --filter '(^|[.])LoggerDatagramNumericTests([/.]|$)' 2>&1 | tee "$transcript"
 statuses=("${PIPESTATUS[@]}")

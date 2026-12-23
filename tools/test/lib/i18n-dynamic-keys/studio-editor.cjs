@@ -24,7 +24,7 @@
 
 const ctx = require('./context.cjs');
 
-const UI = 'apps/ergoptia/_shared/ui/';
+const UI = 'apps/ergoptia/src/_shared/ui/';
 const PAGE = UI + 'layout_editor/editor_page.js';
 // The Optimiser's « get it » names the editor's downloads in the editor's words.
 const OPTIMIZER = UI + 'layout_optimizer/optimizer_page.js';

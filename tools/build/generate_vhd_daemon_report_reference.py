@@ -6,7 +6,7 @@ import re
 
 SOURCE = Path(__file__).parent / "fixtures/vhd-daemon-report-reference-source.swift.txt"
 OUTPUT = Path(__file__).parents[2] / (
-    "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift"
+    "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift"
 )
 SOURCE_SHA256 = "224f9583a53ee5c08681f1814737e69203b699092663030e5e05b06feabf65b4"
 DAEMON = (
