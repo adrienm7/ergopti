@@ -9,7 +9,15 @@ from unittest import mock
 
 import windows_update_proof as proof
 
-GOOD = {"offered": True, "asked": True, "replaced": True, "ready": True, "personal_file": True}
+GOOD = {
+    "offered": True,
+    "asked": True,
+    "replaced": True,
+    "ready": True,
+    "clean": True,
+    "programs": [],
+    "personal_file": True,
+}
 
 
 class FakeDesktop:
@@ -73,9 +81,16 @@ class Verdict(unittest.TestCase):
         self.assertEqual(proof.judge(GOOD), [])
 
     def test_each_missing_part_is_named(self):
-        for name in GOOD:
+        for name in GOOD.keys() - {"programs"}:
             with self.subTest(name):
                 self.assertEqual(len(proof.judge({**GOOD, name: False})), 1)
+
+    def test_a_machine_that_used_the_application_is_refused(self):
+        with (
+            mock.patch.object(proof, "registry_keys", return_value=["HKCU"]),
+            self.assertRaises(RuntimeError),
+        ):
+            proof.run(Path("a.exe"), Path("unused"))
 
     def test_a_file_being_replaced_has_no_digest(self):
         with tempfile.TemporaryDirectory() as folder:

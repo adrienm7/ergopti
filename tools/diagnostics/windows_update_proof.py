@@ -17,7 +17,8 @@ Verdict, for each published release:
 
 1. its updater downloaded the new application and put it in the old one's place;
 2. the new application runs from there and reached the end of its start;
-3. a personal file of the previous version is where the new one reads it.
+3. a personal file of the previous version is where the new one reads it;
+4. nothing but the new application is left in the folder.
 
 Usage:
     windows_update_proof.py run <application.exe> <output>
@@ -51,6 +52,10 @@ ARCHIVES = (CURRENT_EXE, FORMER_EXE)
 
 # The folder of LOCALAPPDATA the first published releases use; a later one moves it.
 FORMER_FOLDER = "Ergopti"
+# Where every release keeps the date of its last check, whatever its profile.
+REGISTRY_KEYS = tuple(
+    "HKCU\\Software\\" + name for name in (IDENTIFIERS["app"]["name"], FORMER_FOLDER)
+)
 PERSONAL_FILE = "personal_hotstrings.toml"
 PERSONAL_TEXT = "# update proof\n"
 # A configuration that exists skips the first-run wizard.
@@ -65,6 +70,7 @@ OFFER_SECONDS = 180
 WINDOW_SECONDS = 60
 REPLACEMENT_SECONDS = 240
 READY_SECONDS = 120
+CLEAN_SECONDS = 60
 POLL_SECONDS = 0.5
 LOG_LINES = 80
 
@@ -206,6 +212,8 @@ def judge(observed):
         reasons.append("the published updater did not put the new application in place")
     elif not observed["ready"]:
         reasons.append("the new application did not finish its start")
+    elif not observed["clean"]:
+        reasons.append(f"files are left beside the application: {observed['programs']}")
     if not observed["personal_file"]:
         reasons.append("the user's personal file is not where the new version reads it")
     return reasons
@@ -265,7 +273,7 @@ def update(archive, offered, home):
     environment = {**os.environ, "LOCALAPPDATA": str(profile)}
     subprocess.Popen([str(installed)], cwd=folder, env=environment)
     desktop, expected = Desktop(), digest(offered)
-    observed = {"offered": False, "asked": False, "replaced": False, "ready": False}
+    observed = {"offered": False, "asked": False, "replaced": False, "ready": False, "clean": False}
     observed["offered"] = bool(wait_for(lambda: OFFER_LINE in read_logs(profile), OFFER_SECONDS))
     starts = read_logs(profile).count(READY_LINE)
     if observed["offered"]:
@@ -283,6 +291,8 @@ def update(archive, offered, home):
                 READY_SECONDS,
             )
         )
+    if observed["ready"]:
+        observed["clean"] = bool(wait_for(lambda: len(list(folder.iterdir())) == 1, CLEAN_SECONDS))
     kept = [file.read_text(encoding="utf-8") for file in profile.glob(f"*/config/{PERSONAL_FILE}")]
     observed["personal_file"] = kept == [PERSONAL_TEXT]
     observed["programs"] = sorted(file.name for file in folder.glob("*"))
@@ -298,6 +308,15 @@ def update(archive, offered, home):
 # ==========================================
 # ======= 3/ The run =======================
 # ==========================================
+
+
+def registry_keys():
+    """Return the application's registry keys this user has."""
+    return [
+        key
+        for key in REGISTRY_KEYS
+        if subprocess.run(["reg", "query", key], capture_output=True, check=False).returncode == 0
+    ]
 
 
 def trust(work):
@@ -325,6 +344,8 @@ def trust(work):
 
 def run(application, output):
     """Prove every chosen published release against one built application."""
+    if registry_keys():
+        raise RuntimeError("The application was used here: run this on a disposable machine.")
     work = output.resolve()
     offered = work / "offered"
     offered.mkdir(parents=True)
@@ -343,6 +364,8 @@ def run(application, output):
                 observed = update(archive, offered / CURRENT_EXE, home)
             finally:
                 stop(home)
+                for key in registry_keys():
+                    command("reg", "delete", key, "/f")
             reasons = judge(observed)
             print(f"  {json.dumps(observed)}", flush=True)
             for reason in reasons:
