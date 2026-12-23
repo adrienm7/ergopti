@@ -101,10 +101,12 @@ _IPR_ObserveSend(Mode, Keys) {
 		}
 		; Paused delivery still delegates into the owned target, so the negative
 		; oracle observes the actual native effect rather than a fake refusal.
-		if Mode == "SendInput"
-			SendInput(Keys)
+		Deliver := Mode == "SendInput" ? () => SendInput(Keys) : () => SendEvent(Keys)
+		; A slow PC: the call returns, and the text reaches the window later.
+		if _IPR.Mode == "late"
+			SetTimer(Deliver, -_IPR.LATE_MS)
 		else
-			SendEvent(Keys)
+			Deliver.Call()
 		Record.Returned := true
 		return true
 	} catch Any as Failure {
@@ -199,7 +201,7 @@ _IPR_Main() {
 		Diagnostics: 0, ClockCalls: 0, AdmittedTarget: false, TimerCalls: 0,
 		PauseObserved: false, PauseDone: false, RivalCalls: 0, PausedRivals: 0, Sends: [], Result: 0,
 		Expected: "déjà vu ab€cdefghij", BurstKeys: "{Backspace 5}{Text}déjà vu ab€cdefghij",
-		PauseTimer: _IPR_Pause}
+		PauseTimer: _IPR_Pause, LATE_MS: 400}
 	Primary := 0, PreviousSuspend := A_IsSuspended, PreviousCritical := Critical("Off")
 	Suspend(false)
 	Thread("Interrupt", 0)

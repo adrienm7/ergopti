@@ -62,11 +62,8 @@ global INPUT_PROBE_TAG := "InputProbe"
 ; Repetitions of each scenario under each send primitive.
 global INPUT_PROBE_REPS := 8
 
-; How long one repetition may take to show its exact text.
+; How long one repetition may take to show its complete text, rival key included.
 global INPUT_PROBE_SETTLE_TIMEOUT_MS := 2000
-
-; Time given to a rival key to land before the text is judged.
-global INPUT_PROBE_RIVAL_WAIT_MS := 150
 
 ; The key a simulated rival typist sends in the middle of the burst.
 global INPUT_PROBE_RIVAL_CHAR := "#"
@@ -168,6 +165,16 @@ InputProbe_ClassifyText(Expected, Actual, Rival := "") {
 	}
 	Result["kind"] := "garbled"
 	return Result
+}
+
+; Whether the burst and its rival key have all reached the target, in any order.
+; @param Expected {String} What the burst alone should leave.
+; @param Actual {String} What the Edit holds.
+; @param Rival {String} The rival key, "" when the scenario has none.
+; @returns {Boolean}
+InputProbe_TextIsComplete(Expected, Actual, Rival := "") {
+	Kind := InputProbe_ClassifyText(Expected, Actual, Rival)["kind"]
+	return Kind == "ok" || Kind == "interleaved"
 }
 
 ; Folds the repetitions of one scenario under one primitive into a row.
@@ -612,7 +619,7 @@ _IP_Micros(Ticks, Frequency) {
 ; @param ParentOwner {Object|unset} Explicit factory authority for public calls.
 ; @returns {Map} kind, lost, ret_us, settle_us; paused/foreground mean abort.
 _IP_RunRep(Target, Spec, Mode, Frequency, ParentOwner := unset) {
-	global INPUT_PROBE_SETTLE_TIMEOUT_MS, INPUT_PROBE_RIVAL_WAIT_MS
+	global INPUT_PROBE_SETTLE_TIMEOUT_MS
 	Work := {Active: true, HasParent: IsSet(ParentOwner), Parent: IsSet(ParentOwner) ? ParentOwner : 0,
 		Target: Map("gui", Target["gui"], "edit", Target["edit"]), Hwnd: Target["gui"].Hwnd,
 		EditHwnd: Target["edit"].Hwnd, Callback: 0, Refusal: "", Failure: 0}
@@ -642,20 +649,17 @@ _IP_RunRep(Target, Spec, Mode, Frequency, ParentOwner := unset) {
 		if (Reason := _IP_RepAdmission(Work)) != ""
 			return _IP_RepAbort(Reason)
 		SettleTicks := -1
-		if (Rival == "") {
-			Deadline := Start + Frequency * INPUT_PROBE_SETTLE_TIMEOUT_MS // 1000
-			while (_IP_Now() < Deadline) {
-				if (Reason := _IP_RepAdmission(Work)) != ""
-					return _IP_RepAbort(Reason)
-				if (Work.Target["edit"].Value == Expected) {
-					SettleTicks := _IP_Now() - Start
-					break
-				}
-				Sleep(-1)
+		; A slow PC is still typing after any fixed wait: judging the text then
+		; reported a garbled output that never happened.
+		Deadline := Start + Frequency * INPUT_PROBE_SETTLE_TIMEOUT_MS // 1000
+		while (_IP_Now() < Deadline) {
+			if (Reason := _IP_RepAdmission(Work)) != ""
+				return _IP_RepAbort(Reason)
+			if InputProbe_TextIsComplete(Expected, Work.Target["edit"].Value, Rival) {
+				SettleTicks := _IP_Now() - Start
+				break
 			}
-		} else {
-			Sleep(INPUT_PROBE_RIVAL_WAIT_MS)
-			SettleTicks := _IP_Now() - Start
+			Sleep(-1)
 		}
 		if (Reason := _IP_RepAdmission(Work)) != ""
 			return _IP_RepAbort(Reason)
