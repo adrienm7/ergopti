@@ -105,6 +105,8 @@ jobs:
         run: |
           node tools/dev/bench-ahk-reload.cjs --reloads=5
           node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120
+          node tools/dev/bench-ahk-reload.cjs --reloads=5 --prepared
+          node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared
 
       - name: Checkout the baseline
         if: inputs.baseline != ''
