@@ -15,7 +15,7 @@ final class HomebrewArchiveAcceptanceTests: XCTestCase {
 
 	private static var repositoryURL: URL {
 		var url = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { url.deleteLastPathComponent() }
+		for _ in 0..<8 { url.deleteLastPathComponent() }
 		return url
 	}
 
