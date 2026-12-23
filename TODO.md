@@ -13,9 +13,13 @@ This file lists features and fixes. The checks only real hardware can answer are
 
 ## Blocks every release: updates from the published versions (2026-12-23)
 
-- [ ] **[macOS] The real update path is proven: Sparkle, from the published v1.2.0 to a build of today.** The bundle
-      identifier, the app name and the folders inside the bundle changed since: one app left, permissions, login item and
-      settings kept. No CI job updates from a published version yet.
+- [ ] **[macOS] What the update keeps beyond the app itself: permissions and login item, from the published v1.2.0, on the
+      maintainer's Mac.** The rest is proven on real Intel Macs since 2026-12-23, from v1.1.5, v1.2.0 and v1.2.1-dev.7:
+      one app left and running, signature, preferences, older copy in the Trash (`macos-update-proof.yml`, before every
+      release).
+- [ ] **[macOS] The first start on a work Mac whose user is no administrator is tried on a real Mac:** the app copies
+      itself to `~/Applications` and opens that copy. It started it the way that left nothing running after an update,
+      and now uses the same repaired handover (`CopyHandover.swift`), but no run covers this path.
 - [ ] **[macOS, normal priority] A version picked by hand in the Versions window finds `boot_ready.lua`** at the path the
       published swap scripts read, before the rename of 2026-12-20. Without it there is no health check, and the previous
       app stays on disk, which refuses the next pick. Users who update through Sparkle are not concerned.
