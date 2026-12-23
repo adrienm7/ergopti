@@ -279,6 +279,7 @@ assert.deepEqual(Reload.parseArgs(['--reloads=2', '--every=120']), {
 	reloads: 2,
 	every: 120,
 	prepared: false,
+	compiled: false,
 	wine: false
 });
 assert.equal(Reload.parseArgs(['--prepared']).prepared, true);

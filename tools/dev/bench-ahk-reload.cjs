@@ -19,9 +19,11 @@
  * 4. Report only. It takes the keyboard of its session: quit the installed
  *    driver first, and run it on a machine nobody types on.
  *
- * Usage: node bench-ahk-reload.cjs [--reloads=5] [--every=15] [--prepared] [--wine]
+ * Usage: node bench-ahk-reload.cjs [--reloads=5] [--every=15] [--prepared] [--compiled] [--wine]
  *   --every is the pause between two presses, in ms.
  *   --prepared turns script.prepared_reload on: the next driver boots beside this one.
+ *   --compiled reloads the driver as users run it, one executable: ERGOPTI_AHK2EXE names
+ *   the compiler and ERGOPTI_STATIC_BUNDLE the archive that build_static_bundle.py writes.
  *   ERGOPTI_AHK_EXE names AutoHotkey64.exe when it is not installed by default.
  * ==============================================================================
  */
@@ -31,7 +33,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const { app } = require('../lib/identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
@@ -57,7 +59,8 @@ const SETTLE_MS = 4000;
 const EVIDENCE_LINES = 25;
 const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
-const FLAGS = ['--prepared', '--wine'];
+const FLAGS = ['--prepared', '--compiled', '--wine'];
+const COMPILE_TIMEOUT_MS = 300_000;
 const LAST_KEYS = 5;
 // Longer than a reload's boot, shorter than the time the last driver stays.
 const HOLD_MS = 3000;
@@ -77,7 +80,7 @@ const WINE_REFUSES = [
 /**
  * Reads the command line.
  * @param {string[]} args The arguments after the script name.
- * @returns {{reloads: number, every: number, prepared: boolean, wine: boolean}}
+ * @returns {{reloads: number, every: number, prepared: boolean, compiled: boolean, wine: boolean}}
  */
 function parseArgs(args) {
 	const options = { reloads: DEFAULT_RELOADS, every: DEFAULT_PRESS_MS };
@@ -87,10 +90,16 @@ function parseArgs(args) {
 		if (name && Number(value) >= 1 && Number(value) <= limits[name]) options[name] = Number(value);
 		else if (!FLAGS.includes(arg))
 			throw new Error(
-				`Usage: [--reloads=1..${MAX_RELOADS}] [--every=1..${MAX_PRESS_MS}] [--prepared] [--wine]`
+				`Usage: [--reloads=1..${MAX_RELOADS}] [--every=1..${MAX_PRESS_MS}] [--prepared] [--compiled] [--wine]`
 			);
 	}
-	return { ...options, prepared: args.includes('--prepared'), wine: args.includes('--wine') };
+	const given = (name) => args.includes(`--${name}`);
+	return {
+		...options,
+		prepared: given('prepared'),
+		compiled: given('compiled'),
+		wine: given('wine')
+	};
 }
 
 /**
@@ -338,11 +347,13 @@ function createDriver(scratch, { prepared = false, wine }) {
 		const config = writeConfiguration(fixture, wine);
 		prepareStartupPersonalInclude(code.windows, config);
 		chooseSettings(path.join(fixture, 'config', 'autohotkey', 'config.toml'), prepared);
-		// Outside smoke mode, a driver run from its sources reads this file beside them.
-		fs.writeFileSync(
-			path.join(code.windows, '_generated', 'paths.toml'),
-			`ConfigDirPath = "${config}"\n`
-		);
+		// Outside smoke mode, a driver run from its sources reads this file beside them,
+		// and a compiled one in its application folder.
+		const { logDir } = benchmarkFixturePaths(fixture);
+		for (const folder of [path.join(code.windows, '_generated'), path.dirname(logDir)]) {
+			fs.mkdirSync(folder, { recursive: true });
+			fs.writeFileSync(path.join(folder, 'paths.toml'), `ConfigDirPath = "${config}"\n`);
+		}
 		if (wine) for (const start of WINE_REFUSES) removeStart(code.windows, ...start);
 		return { code, fixture };
 	} catch (error) {
@@ -382,14 +393,45 @@ function ended(child) {
 }
 
 /**
+ * Compiles the script that runs the driver, with the archive a release embeds.
+ * @param {string} script Beside the driver's sources, where FileInstall looks.
+ * @param {string} ahk The interpreter the executable is made from.
+ * @param {boolean} wine
+ * @returns {string} The executable.
+ */
+function compileDriver(script, ahk, wine) {
+	const { ERGOPTI_AHK2EXE: compiler, ERGOPTI_STATIC_BUNDLE: bundle } = process.env;
+	if (!compiler || !bundle)
+		throw new Error('--compiled needs ERGOPTI_AHK2EXE and ERGOPTI_STATIC_BUNDLE.');
+	const build = path.join(path.dirname(script), 'build');
+	fs.mkdirSync(build, { recursive: true });
+	fs.copyFileSync(bundle, path.join(build, 'static_bundle.zip'));
+	const executable = script.replace(/\.ahk$/, '.exe');
+	const [command, ...first] = wine ? ['wine', compiler] : [compiler];
+	const files = { '/in': script, '/out': executable, '/base': path.resolve(ahk) };
+	const args = Object.entries(files).flatMap(([name, file]) => [name, interpreterPath(file, wine)]);
+	const run = spawnSync(command, [...first, ...args, '/silent'], {
+		encoding: 'utf8',
+		timeout: COMPILE_TIMEOUT_MS
+	});
+	if (run.error) throw run.error;
+	if (run.status !== 0 || !fs.existsSync(executable))
+		throw new Error(`The driver did not compile (${run.status}):\n${run.stdout}${run.stderr}`);
+	return executable;
+}
+
+/**
  * Runs the driver through its reloads while the typist presses the key.
- * @param {{reloads: number, every: number, prepared: boolean, wine: boolean, held?: string}} options
+ * @param {{reloads: number, every: number, prepared: boolean, wine: boolean, compiled?: boolean, held?: string}} options
  *   What the command line gives, and the key typistScript holds.
  * @param {(windows: string) => void} [alter] Changes the private copy of the driver
  *   before it starts.
  * @returns {Promise<{gaps: object[], phases: object[], log: string, typed: string, served: boolean}>}
  */
-async function runReloads({ reloads, every, prepared, wine, held = '' }, alter = () => {}) {
+async function runReloads(
+	{ reloads, every, prepared, wine, compiled = false, held = '' },
+	alter = () => {}
+) {
 	if (!wine && process.platform !== 'win32')
 		throw new Error('This benchmark requires Windows, or Wine with --wine.');
 	const ahk = process.env.ERGOPTI_AHK_EXE || DEFAULT_AHK;
@@ -409,9 +451,10 @@ async function runReloads({ reloads, every, prepared, wine, held = '' }, alter =
 			ERGOPTI_RELOAD_BENCH_LEDGER: interpreterPath(ledger, wine),
 			ERGOPTI_RELOAD_BENCH_REPORT: interpreterPath(report, wine)
 		};
-		const start = (wrapper) => {
+		const executable = compiled && compileDriver(driver, ahk, wine);
+		const start = (program) => {
 			const folder = fs.mkdtempSync(path.join(scratch, 'run-'));
-			const { command, args } = launchCommand({ ahk, wrapper, scratch: folder, wine }, variables);
+			const { command, args } = launchCommand({ scratch: folder, wine, ...program }, variables);
 			return spawn(command, args, {
 				cwd: code.windows,
 				env: { ...process.env, ...variables },
@@ -419,8 +462,8 @@ async function runReloads({ reloads, every, prepared, wine, held = '' }, alter =
 			});
 		};
 		// The first driver ends at the first reload; the typist outlives them all.
-		start(driver);
-		await ended(start(typist));
+		start(executable ? { ahk: executable } : { ahk, wrapper: driver });
+		await ended(start({ ahk, wrapper: typist }));
 		const { logDir } = benchmarkFixturePaths(fixture);
 		const log = fs
 			.readdirSync(logDir)
