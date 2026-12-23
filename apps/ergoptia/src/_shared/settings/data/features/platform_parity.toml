@@ -293,6 +293,10 @@ technical = "macOS provides Quick Note (Fn+Q) instead of a plain-text notes file
 kind = "os_api"
 technical = "GNOME and KDE choose display duplication in their own Super+P switcher and expose no stable client API for it on Wayland."
 
+[reasons."platform_reason.action_window_level_is_its_applications_on_macos"]
+kind = "os_api"
+technical = "NSWindow.level can only be set by the process that owns the window; Accessibility exposes no level attribute, and the private CGS call needs code injected into the Dock, which System Integrity Protection forbids."
+
 [reasons."platform_reason.layer_fn_modifier_is_macos"]
 kind = "os_api"
 technical = "A PC keyboard resolves Fn in its firmware and never reports it to the OS, so Windows and Linux can neither receive nor send it."

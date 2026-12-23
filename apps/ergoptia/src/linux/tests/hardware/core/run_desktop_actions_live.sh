@@ -8,7 +8,7 @@
 # windows' light or dark appearance (desktop/run_system_appearance.sh).
 #
 # Needs Xvfb, openbox, dbus-run-session, gio with GVfs, gsettings with the
-# GNOME desktop schemas, xdotool, xrandr, luajit with luv and lgi (the dialog
+# GNOME desktop schemas, xdotool, xrandr, wmctrl, x11-utils, luajit with luv and lgi (the dialog
 # host), and what desktop/run_system_appearance.sh names.
 # Exit 0 = every check held; 1 = a failure; 2 = no environment.
 
@@ -28,6 +28,11 @@ need gsettings
 need xdotool
 # center_mouse reads the monitors through RandR (gestures/adapters/pointer_warp.lua).
 need xrandr
+# The window actions, and the window they act on.
+need wmctrl
+need xprop
+need xwininfo
+need xev
 need luajit
 export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
 # lua-lgi installs for the distro's Lua, not for LuaJIT.

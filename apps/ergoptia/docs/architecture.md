@@ -85,6 +85,7 @@ graph TD
         LINUX_tray_check_ports["TrayCheckPorts.lua"]
         LINUX_user_hotstring_destination["UserHotstringDestination.lua"]
         LINUX_wayland_selection_counter["WaylandSelectionCounter.lua"]
+        LINUX_window_placement["WindowPlacement.lua"]
         LINUX_window_switch["WindowSwitch.lua"]
         LINUX_window_switch_worker["WindowSwitchWorker.lua"]
         LINUX_workspace_switcher["WorkspaceSwitcher.lua"]

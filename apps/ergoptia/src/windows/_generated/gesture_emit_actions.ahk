@@ -82,6 +82,8 @@ GestureEmitActionsData() {
 		"undo", { Key: "z", Mods: ["Ctrl"] },
 		"vol_down", { Key: "Volume_Down", Mods: [] },
 		"vol_up", { Key: "Volume_Up", Mods: [] },
+		"window_screen_left", { Key: "Left", Mods: ["Win", "Shift"] },
+		"window_screen_right", { Key: "Right", Mods: ["Win", "Shift"] },
 		"word_next", { Key: "Right", Mods: ["Ctrl"] },
 		"word_prev", { Key: "Left", Mods: ["Ctrl"] },
 		"cmd_backspace", { Seq: "+{Home}{BackSpace}" },

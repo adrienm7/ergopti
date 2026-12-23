@@ -631,6 +631,61 @@ emit_ahk_key = "Up"
 emit_ahk_mods = ["super"]
 emit_linux = "super+Up"
 
+# The windows without a shortcut of their own on every system. macOS and Windows
+# move them through their own window API, Linux through wmctrl on X11 only: no
+# Wayland protocol lets one application move another one's window. The zones are
+# _shared/shortcuts/engine/window_zones.lua.
+[sg_actions.minimize_window]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool", "tool:xprop"]
+
+[sg_actions.snap_top]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_bottom]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_top_left]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_top_right]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_bottom_left]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.snap_bottom_right]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+[sg_actions.center_window]
+platform = "all"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop", "tool:xrandr", "tool:xwininfo"]
+
+# Win+Shift+Arrow and Super+Shift+Arrow (GNOME, KDE Plasma) are the desktops'
+# own shortcuts, so they work under Wayland too.
+[sg_actions.window_screen_left]
+platform = "all"
+emit_ahk_key = "Left"
+emit_ahk_mods = ["super", "shift"]
+emit_linux = "super+shift+Left"
+
+[sg_actions.window_screen_right]
+platform = "all"
+emit_ahk_key = "Right"
+emit_ahk_mods = ["super", "shift"]
+emit_linux = "super+shift+Right"
+
+[sg_actions.always_on_top_toggle]
+platform = "ahk,linux"
+reason_hs = "platform_reason.action_window_level_is_its_applications_on_macos"
+requires_linux = ["session:x11", "tool:wmctrl", "tool:xdotool", "tool:xprop"]
+
 # --- Espaces / bureaux virtuels ---
 
 # One Space left or right, as Ctrl+Arrow does: stops at the first and last.
@@ -2043,7 +2098,18 @@ items = [
     "fullscreen",
     "snap_left",
     "snap_right",
+    "snap_top",
+    "snap_bottom",
+    "snap_top_left",
+    "snap_top_right",
+    "snap_bottom_left",
+    "snap_bottom_right",
+    "center_window",
     "maximize",
+    "minimize_window",
+    "window_screen_left",
+    "window_screen_right",
+    "always_on_top_toggle",
     "--",
     "##spaces",
     "space_prev",

@@ -74,7 +74,18 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "fullscreen" })
 	Items.Push({ Kind: "action", Id: "snap_left" })
 	Items.Push({ Kind: "action", Id: "snap_right" })
+	Items.Push({ Kind: "action", Id: "snap_top" })
+	Items.Push({ Kind: "action", Id: "snap_bottom" })
+	Items.Push({ Kind: "action", Id: "snap_top_left" })
+	Items.Push({ Kind: "action", Id: "snap_top_right" })
+	Items.Push({ Kind: "action", Id: "snap_bottom_left" })
+	Items.Push({ Kind: "action", Id: "snap_bottom_right" })
+	Items.Push({ Kind: "action", Id: "center_window" })
 	Items.Push({ Kind: "action", Id: "maximize" })
+	Items.Push({ Kind: "action", Id: "minimize_window" })
+	Items.Push({ Kind: "action", Id: "window_screen_left" })
+	Items.Push({ Kind: "action", Id: "window_screen_right" })
+	Items.Push({ Kind: "action", Id: "always_on_top_toggle" })
 	Items.Push({ Kind: "heading", Level: 2, Key: "sg_actions.sg_order.header.spaces" })
 	Items.Push({ Kind: "action", Id: "desktop_prev" })
 	Items.Push({ Kind: "action", Id: "desktop_next" })
@@ -270,6 +281,7 @@ GestureActionCatalogueData() {
 	Actions["activity_simulation"] := { Family: "sg", LabelKey: "sg_actions.activity_simulation", Parameter: "", Confirm: false }
 	Actions["alt_tab_monitor"] := { Family: "sg", LabelKey: "sg_actions.alt_tab_monitor", Parameter: "", Confirm: false }
 	Actions["alt_tab_windows"] := { Family: "sg", LabelKey: "sg_actions.alt_tab_windows", Parameter: "", Confirm: false }
+	Actions["always_on_top_toggle"] := { Family: "sg", LabelKey: "sg_actions.always_on_top_toggle", Parameter: "", Confirm: false }
 	Actions["app_switcher"] := { Family: "sg", LabelKey: "sg_actions.app_switcher", Parameter: "", Confirm: false }
 	Actions["app_window_previous"] := { Family: "sg", LabelKey: "sg_actions.app_window_previous", Parameter: "", Confirm: false }
 	Actions["arrow_down"] := { Family: "sg", LabelKey: "sg_actions.arrow_down", Parameter: "", Confirm: false }
@@ -282,6 +294,7 @@ GestureActionCatalogueData() {
 	Actions["caps_lock"] := { Family: "sg", LabelKey: "sg_actions.caps_lock", Parameter: "", Confirm: false }
 	Actions["caps_word"] := { Family: "sg", LabelKey: "sg_actions.caps_word", Parameter: "", Confirm: false }
 	Actions["center_mouse"] := { Family: "sg", LabelKey: "sg_actions.center_mouse", Parameter: "", Confirm: false }
+	Actions["center_window"] := { Family: "sg", LabelKey: "sg_actions.center_window", Parameter: "", Confirm: false }
 	Actions["clear_clipboard"] := { Family: "sg", LabelKey: "sg_actions.clear_clipboard", Parameter: "", Confirm: false }
 	Actions["close_window"] := { Family: "sg", LabelKey: "sg_actions.close_window", Parameter: "", Confirm: false }
 	Actions["cmd_backspace"] := { Family: "sg", LabelKey: "sg_actions.cmd_backspace", Parameter: "", Confirm: false }
@@ -351,6 +364,7 @@ GestureActionCatalogueData() {
 	Actions["mic_mute_toggle"] := { Family: "sg", LabelKey: "sg_actions.mic_mute_toggle", Parameter: "", Confirm: false }
 	Actions["middle_click"] := { Family: "sg", LabelKey: "sg_actions.middle_click", Parameter: "", Confirm: false }
 	Actions["minimize_all"] := { Family: "sg", LabelKey: "sg_actions.minimize_all", Parameter: "", Confirm: false }
+	Actions["minimize_window"] := { Family: "sg", LabelKey: "sg_actions.minimize_window", Parameter: "", Confirm: false }
 	Actions["mute"] := { Family: "sg", LabelKey: "sg_actions.mute", Parameter: "", Confirm: false }
 	Actions["nav_back"] := { Family: "sg", LabelKey: "sg_actions.nav_back", Parameter: "", Confirm: false }
 	Actions["nav_forward"] := { Family: "sg", LabelKey: "sg_actions.nav_forward", Parameter: "", Confirm: false }
@@ -440,8 +454,14 @@ GestureActionCatalogueData() {
 	Actions["send_text"] := { Family: "sg", LabelKey: "sg_actions.send_text", Parameter: "text", Confirm: false }
 	Actions["show_desktop"] := { Family: "sg", LabelKey: "sg_actions.show_desktop", Parameter: "", Confirm: false }
 	Actions["sleep_displays"] := { Family: "sg", LabelKey: "sg_actions.sleep_displays", Parameter: "", Confirm: false }
+	Actions["snap_bottom"] := { Family: "sg", LabelKey: "sg_actions.snap_bottom", Parameter: "", Confirm: false }
+	Actions["snap_bottom_left"] := { Family: "sg", LabelKey: "sg_actions.snap_bottom_left", Parameter: "", Confirm: false }
+	Actions["snap_bottom_right"] := { Family: "sg", LabelKey: "sg_actions.snap_bottom_right", Parameter: "", Confirm: false }
 	Actions["snap_left"] := { Family: "sg", LabelKey: "sg_actions.snap_left", Parameter: "", Confirm: false }
 	Actions["snap_right"] := { Family: "sg", LabelKey: "sg_actions.snap_right", Parameter: "", Confirm: false }
+	Actions["snap_top"] := { Family: "sg", LabelKey: "sg_actions.snap_top", Parameter: "", Confirm: false }
+	Actions["snap_top_left"] := { Family: "sg", LabelKey: "sg_actions.snap_top_left", Parameter: "", Confirm: false }
+	Actions["snap_top_right"] := { Family: "sg", LabelKey: "sg_actions.snap_top_right", Parameter: "", Confirm: false }
 	Actions["space"] := { Family: "sg", LabelKey: "sg_actions.space", Parameter: "", Confirm: false }
 	Actions["spotlight_mouse"] := { Family: "sg", LabelKey: "sg_actions.spotlight_mouse", Parameter: "", Confirm: false }
 	Actions["sticky_altgr"] := { Family: "sg", LabelKey: "sg_actions.sticky_altgr", Parameter: "", Confirm: false }
@@ -484,6 +504,8 @@ GestureActionCatalogueData() {
 	Actions["win_app_prev"] := { Family: "sg", LabelKey: "sg_actions.win_app_prev", Parameter: "", Confirm: false }
 	Actions["win_next"] := { Family: "sg", LabelKey: "sg_actions.win_next", Parameter: "", Confirm: false }
 	Actions["win_prev"] := { Family: "sg", LabelKey: "sg_actions.win_prev", Parameter: "", Confirm: false }
+	Actions["window_screen_left"] := { Family: "sg", LabelKey: "sg_actions.window_screen_left", Parameter: "", Confirm: false }
+	Actions["window_screen_right"] := { Family: "sg", LabelKey: "sg_actions.window_screen_right", Parameter: "", Confirm: false }
 	Actions["word_next"] := { Family: "sg", LabelKey: "sg_actions.word_next", Parameter: "", Confirm: false }
 	Actions["word_prev"] := { Family: "sg", LabelKey: "sg_actions.word_prev", Parameter: "", Confirm: false }
 	Actions["wrap_selection"] := { Family: "sg", LabelKey: "sg_actions.wrap_selection", Parameter: "wrap_pair", Confirm: false }

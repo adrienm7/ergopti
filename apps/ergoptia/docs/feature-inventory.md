@@ -284,7 +284,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `layers.actions.spotlight`: macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead.
 - [ ] `layers.modifiers.fn`: macOS only: Fn is a modifier only on a Mac. A PC keyboard handles Fn inside the keyboard itself, so Windows and Linux never receive it and cannot send it.
 
-## macos — 31 actions not declared
+## macos — 32 actions not declared
 
 - [ ] `sg_actions.app_switcher`: Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action. Equivalent actions: `system_app_switcher`.
 - [ ] `sg_actions.app_window_previous`: Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action. Equivalent actions: `win_app_next`.
@@ -297,6 +297,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `sg_actions.find`: Not a separate action on this system: it is one of its modifier + key combinations (Cmd on macOS, Ctrl on Windows and Linux), listed under “Shortcuts”.
 - [ ] `sg_actions.win_prev`: Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action. Equivalent actions: `win_app_prev`.
 - [ ] `sg_actions.win_next`: Not on macOS: this steps through windows the Alt+Tab way of Windows and Linux. macOS switches applications with Cmd+Tab and cycles the windows of one application: use the equivalent action. Equivalent actions: `win_app_next`.
+- [ ] `sg_actions.always_on_top_toggle`: Not on macOS: only the application a window belongs to can keep it above the others.
 - [ ] `sg_actions.desktop_prev`: Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action. Equivalent actions: `space_prev`.
 - [ ] `sg_actions.desktop_next`: Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action. Equivalent actions: `space_next`.
 - [ ] `sg_actions.desktop_prev_wrap`: Spaces on macOS and desktops on Windows and Linux are the same virtual desktops under two names: use the equivalent action. Equivalent actions: `space_prev_wrap`.
