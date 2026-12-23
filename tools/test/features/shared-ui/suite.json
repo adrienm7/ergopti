@@ -1202,6 +1202,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-reference-layouts.cjs"],
 			"repro": "npm run test:site-reference-layouts"
+		},
+		{
+			"id": "site-compared-pairs",
+			"ordinal": 976,
+			"name": "the site's layout comparisons type no figure by hand, claim nothing the data contradicts and never share a sentence",
+			"cmd": "node",
+			"args": ["tools/test/test-site-compared-pairs.cjs"],
+			"repro": "npm run test:site-compared-pairs"
 		}
 	]
 }

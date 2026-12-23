@@ -457,8 +457,16 @@
 		margin-inline-start: 0.25em;
 	}
 
+	/* Its language follows its last word, on a phone where it wraps too: a flex
+	   item would stand apart, at the end of the box. */
+	.more:where([hreflang]) {
+		align-content: center;
+		display: inline-block;
+	}
+
 	.more:where([hreflang])::after {
 		content: '(' attr(hreflang) ') ›' / '(' attr(hreflang) ')';
+		display: inline-block;
 	}
 
 	.language {

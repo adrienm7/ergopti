@@ -183,7 +183,7 @@ const DISPLAYS = Object.freeze([
 	},
 	{
 		id: 'site-picture',
-		file: `${SITE}/lib/server/data.server.js`,
+		file: `${SITE}/lib/server/layout-keys.server.js`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
 		pages: [],
 		page: []

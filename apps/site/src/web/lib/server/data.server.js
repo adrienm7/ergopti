@@ -10,31 +10,19 @@
  * ==============================================================================
  */
 
-import { readFileSync } from 'node:fs';
-import {
-	buildViewModel,
-	getGeometry,
-	layerStateChoices,
-	layerStateOptions,
-	mergeLabels,
-	parseKeylayout,
-	renderSvg
-} from '@ergopti/keyviz';
+import { layerStateChoices, layerStateOptions, mergeLabels, parseKeylayout } from '@ergopti/keyviz';
 import keylayout from '#layouts-registry/ergopti/ergopti.keylayout?raw';
 import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
 import metrics from '../../content/data/_generated/layout_metrics.json';
 
-import { REFERENCE_CONVENTION, referenceFile } from '../keyboard/referenceLayouts.js';
-import { SITE_GEOMETRY } from '../keyboard/siteGeometry.js';
-import { appText, repoPaths } from './driver-files.server.js';
+import { appText } from './driver-files.server.js';
 import { hotstringFamilies } from './hotstring-catalogue.server.js';
+import { HOME_KEYS, referenceLayout, stillBoard } from './layout-keys.server.js';
 
 export { content };
 
 const LAYOUT = 'ergopti';
-/** The physical keys the eight fingers rest on, left to right. */
-const HOME_KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'];
 
 /**
  * Find an entry by its id.
@@ -258,10 +246,9 @@ export function homeRow() {
  * @throws {Error} When a resting key of that layout types no character.
  */
 export function referenceHomeRow(id) {
-	const text = readFileSync(repoPaths.abs('layouts.reference', referenceFile(id)), 'utf8');
-	const reference = parseKeylayout(text, { convention: REFERENCE_CONVENTION });
+	const { keys } = referenceLayout(id);
 	return HOME_KEYS.map((code) => {
-		const { base } = reference.keys[code];
+		const { base } = keys[code];
 		if (base?.kind !== 'text') throw new Error(`site data: ${id} types nothing on ${code}`);
 		return base.text;
 	});
@@ -290,16 +277,7 @@ export function keysTyping(layer, characters) {
  * @returns {string} SVG.
  */
 export function board(layers, id = 'board') {
-	const view = buildViewModel(model, getGeometry(SITE_GEOMETRY), layers);
-	return (
-		renderSvg(view, { keyRole: 'img', id })
-			.replace(/<desc[\s\S]*?<\/desc>/g, '')
-			.replace(/ (?:tabindex|role|aria-[a-z]+|data-code|data-key-id)="[^"]*"/g, '')
-			// Attributes any stylesheet overrides: without one, a key is an outline, not a black block.
-			.replace(/class="keyviz-cap"/g, '$& fill="white" stroke="black"')
-			.replace(/class="keyviz-(?:shadow|top|dead-hatch)"/g, '$& fill="none"')
-			.replace('<svg ', '<svg aria-hidden="true" focusable="false" ')
-	);
+	return stillBoard(model, layers, id);
 }
 
 /**

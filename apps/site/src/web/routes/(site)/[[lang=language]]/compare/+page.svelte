@@ -89,6 +89,19 @@
 </Section>
 
 <Section
+	kicker={t('compare.pair.index.kicker')}
+	title={t('compare.pair.index.title')}
+	lead={t('compare.pair.index.lead')}
+>
+	<ul class="actions pairs">
+		{#each data.pairs as { path, heading } (path)}
+			<li><a class="more" {...link(path)}>{heading}</a></li>
+		{/each}
+	</ul>
+</Section>
+
+<Section
+	tone="alt"
 	kicker={t('compare.honest.kicker')}
 	title={t('compare.layouts.facts')}
 	lead={t('compare.layouts.facts_lead')}
@@ -103,6 +116,10 @@
 			gap: var(--gap-large);
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
 			margin-block-start: var(--gap-large);
+		}
+
+		.pairs {
+			margin-block-start: 2rem;
 		}
 
 		h3 {

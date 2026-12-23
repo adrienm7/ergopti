@@ -606,7 +606,89 @@
 			"title": "Ce que chaque outil fait mieux.",
 			"lead": "L’important est de prendre le bon outil, même si ce n’est pas le nôtre."
 		},
-		"details": "Nos différences, et les sources"
+		"details": "Nos différences, et les sources",
+		"pair": {
+			"kickers": {
+				"choose": "En bref",
+				"uses": "Par usage",
+				"sides": "Points forts, points faibles",
+				"figures": "Les chiffres",
+				"boards": "Les claviers",
+				"story": "L’histoire",
+				"questions": "Questions",
+				"sources": "Sources"
+			},
+			"ours": "{@layout} est notre disposition : son auteur a fait ce site. Les chiffres viennent de notre propre analyseur. Là où l’autre disposition est meilleure, la page le dit.",
+			"choose": "Choisir {name}",
+			"uses": {
+				"french": "Écrire en français",
+				"english": "Écrire en anglais",
+				"both": "Les deux langues",
+				"code": "Écrire du code",
+				"learning": "L’apprentissage",
+				"shortcuts": "Les raccourcis",
+				"systems": "Systèmes et prise en charge",
+				"community": "Communauté et histoire"
+			},
+			"strong": "Ce qu’elle fait bien",
+			"weak": "Ce qu’elle fait moins bien",
+			"marks": {
+				"title": "La note sur chaque texte",
+				"text": "Texte",
+				"caption": "La note des deux dispositions sur chaque texte ; la meilleure est en gras"
+			},
+			"languages": {
+				"fr": "français",
+				"en": "anglais"
+			},
+			"texts": {
+				"fr_wikipedia_1m": "Wikipédia",
+				"fr_news_1m": "Presse",
+				"fr_books_words": "Livres (liste de mots, selon leur fréquence)",
+				"fr_subtitles_words": "Sous-titres de films (liste de mots, selon leur fréquence)",
+				"fr_tatoeba_all": "Phrases de Tatoeba",
+				"en_wikipedia_1m": "Wikipédia",
+				"en_news_1m": "Presse",
+				"en_books_words": "Livres (liste de mots, selon leur fréquence)",
+				"en_subtitles_words": "Sous-titres de films (liste de mots, selon leur fréquence)",
+				"en_tatoeba_all": "Phrases de Tatoeba"
+			},
+			"measures": {
+				"title": "Ce que font les doigts, sur Wikipédia",
+				"measure": "Mesure",
+				"caption": "Chaque mesure des deux dispositions, en français et en anglais ; la meilleure est en gras",
+				"column": "{layout} ({language})",
+				"sfb": "Deux lettres de suite avec le même doigt. Plus bas est mieux.",
+				"sfs": "Le même doigt revient, une touche plus tard. Plus bas est mieux.",
+				"lsb": "L’index va chercher le milieu du clavier, à côté du majeur. Plus bas est mieux.",
+				"scissors": "Deux doigts voisins, l’un sur la rangée du haut, l’autre sur celle du bas. Plus bas est mieux.",
+				"pinky_ring": "Deux touches de suite pour l’auriculaire et l’annulaire. Plus bas est mieux.",
+				"redirect": "Trois touches d’une même main qui changent de sens. Plus bas est mieux.",
+				"roll_in": "Deux touches qui roulent vers l’index. Plus haut est mieux.",
+				"roll_out": "Deux touches qui roulent vers l’auriculaire. Plus haut est mieux.",
+				"alternation": "Une main, l’autre, puis de nouveau la première. Plus haut est mieux.",
+				"home_row": "Les touches tapées là où les doigts se reposent. Plus haut est mieux.",
+				"pinky_load": "Le travail des deux auriculaires. Plus bas est mieux.",
+				"distance": "Le chemin des doigts pour chaque caractère. Plus bas est mieux."
+			},
+			"fingers": "En français, sans compter les pouces. Un doigt qui travaille moins se repose plus, et les auriculaires sont les plus faibles.",
+			"limits": "Calculés par {@lab}, avec ses réglages habituels : un clavier ISO aux rangées décalées, et pour chaque touche le doigt des cours de dactylographie. Ces chiffres comptent des mouvements. Ils ne mesurent ni la vitesse ni la douleur, et une autre note, avec d’autres poids, pourrait renverser un résultat serré.",
+			"lab": "Ouvrir les deux dans {@lab}",
+			"scoring": "Comment nous notons une disposition",
+			"drawing": "Les touches d’{name}, sans Maj",
+			"credit": "{name} {version}, par {author}, {licence}.",
+			"site": "Site d’{name}",
+			"texts_used": "Les textes et leurs licences",
+			"read_on": "lu le {date}",
+			"all": "Toutes les dispositions comparées",
+			"index": {
+				"kicker": "Deux à deux",
+				"title": "Hésiter entre deux ?",
+				"lead": "Une page par paire : la réponse courte, puis les chiffres et les sources."
+			},
+			"page": "La page d’{name}",
+			"near": "En gras, la meilleure valeur. Un écart de moins de {gap} reste en maigre : c’est presque une égalité."
+		}
 	},
 	"developers": {
 		"title": "Développeurs : paquets pour claviers et abréviations",

@@ -606,7 +606,89 @@
 			"title": "What each one does better.",
 			"lead": "Pick the right tool, even when it is not ours."
 		},
-		"details": "How we differ, and the sources"
+		"details": "How we differ, and the sources",
+		"pair": {
+			"kickers": {
+				"choose": "In short",
+				"uses": "By use",
+				"sides": "Strengths and weaknesses",
+				"figures": "The figures",
+				"boards": "The keyboards",
+				"story": "History",
+				"questions": "Questions",
+				"sources": "Sources"
+			},
+			"ours": "{@layout} is our layout: its author made this site. The figures come from our own analyser. Where the other layout is better, the page says so.",
+			"choose": "Choose {name}",
+			"uses": {
+				"french": "Writing in French",
+				"english": "Writing in English",
+				"both": "Both languages",
+				"code": "Writing code",
+				"learning": "Learning it",
+				"shortcuts": "Shortcuts",
+				"systems": "Systems and support",
+				"community": "Community and history"
+			},
+			"strong": "Does well",
+			"weak": "Does less well",
+			"marks": {
+				"title": "The score on each text",
+				"text": "Text",
+				"caption": "The score of the two layouts on each text; the better one is in bold"
+			},
+			"languages": {
+				"fr": "French",
+				"en": "English"
+			},
+			"texts": {
+				"fr_wikipedia_1m": "Wikipedia",
+				"fr_news_1m": "News",
+				"fr_books_words": "Books (word list, by frequency)",
+				"fr_subtitles_words": "Film subtitles (word list, by frequency)",
+				"fr_tatoeba_all": "Tatoeba sentences",
+				"en_wikipedia_1m": "Wikipedia",
+				"en_news_1m": "News",
+				"en_books_words": "Books (word list, by frequency)",
+				"en_subtitles_words": "Film subtitles (word list, by frequency)",
+				"en_tatoeba_all": "Tatoeba sentences"
+			},
+			"measures": {
+				"title": "What the fingers do, on Wikipedia",
+				"measure": "Measure",
+				"caption": "Each measure of the two layouts, in French and in English; the better one is in bold",
+				"column": "{layout} ({language})",
+				"sfb": "Two letters in a row with the same finger. Lower is better.",
+				"sfs": "The same finger again, one key later. Lower is better.",
+				"lsb": "The index reaches the middle of the keyboard, next to the middle finger. Lower is better.",
+				"scissors": "Two neighbouring fingers, one on the top row and one on the bottom row. Lower is better.",
+				"pinky_ring": "Two keys in a row for the little finger and the ring finger. Lower is better.",
+				"redirect": "Three keys of one hand that change direction. Lower is better.",
+				"roll_in": "Two keys that roll towards the index. Higher is better.",
+				"roll_out": "Two keys that roll towards the little finger. Higher is better.",
+				"alternation": "One hand, the other, then the first again. Higher is better.",
+				"home_row": "Keys typed where the fingers rest. Higher is better.",
+				"pinky_load": "The work of the two little fingers. Lower is better.",
+				"distance": "The way of the fingers for each character. Lower is better."
+			},
+			"fingers": "In French, without the thumbs. A finger with less work rests more, and the little fingers are the weakest.",
+			"limits": "Computed by {@lab}, with its usual settings: an ISO keyboard with offset rows, and the finger of each key as typing lessons teach it. The figures count movements. They measure neither speed nor pain, and another score with other weights could reverse a close result.",
+			"lab": "Open both layouts in {@lab}",
+			"scoring": "How we score a layout",
+			"drawing": "The keys of {name}, without Shift",
+			"credit": "{name} {version}, by {author}, {licence}.",
+			"site": "Website of {name}",
+			"texts_used": "The texts and their licences",
+			"read_on": "read on {date}",
+			"all": "All the layouts compared",
+			"index": {
+				"kicker": "Two by two",
+				"title": "Torn between two?",
+				"lead": "One page for each pair: the short answer, then the figures and the sources."
+			},
+			"page": "The page of {name}",
+			"near": "Bold marks the better value. A gap under {gap} stays plain: it is nearly a tie."
+		}
 	},
 	"developers": {
 		"title": "Developers: keyboard and text-expansion packages",

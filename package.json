@@ -426,6 +426,7 @@
 		"test:site-learn-content": "node ./tools/test/test-site-learn-content.cjs",
 		"test:site-directory-redirect": "node ./tools/test/test-site-directory-redirect.cjs",
 		"test:site-former-routes": "node ./tools/test/test-site-former-routes.cjs",
+		"test:site-compared-pairs": "node ./tools/test/test-site-compared-pairs.cjs",
 		"test:prompt-editor-bridge": "node ./tools/test/test-prompt-editor-bridge.cjs",
 		"test:action-picker-bridge": "node ./tools/test/test-action-picker-bridge.cjs",
 		"test:action-picker-disabled-rows": "node ./tools/test/test-action-picker-disabled-rows.cjs",
