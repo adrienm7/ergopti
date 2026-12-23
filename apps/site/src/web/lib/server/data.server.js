@@ -27,7 +27,7 @@ import content from '../../content/data/_generated/site_content.json';
 import dataKeys from '../../content/data/_generated/data_keys.json';
 import metrics from '../../content/data/_generated/layout_metrics.json';
 
-import { repoPaths } from './driver-files.server.js';
+import { readJson, repoPaths } from './driver-files.server.js';
 import { hotstringFamilies } from './hotstring-catalogue.server.js';
 
 export { content };
@@ -268,6 +268,59 @@ export function board(layers, id = 'board') {
 	);
 }
 
+/** The text whose characters colour the keys: French Wikipedia, as the rankings read it. */
+const COUNTED = ['french', 'frequency', 'leipzig', 'fr_wikipedia_2021_1M.json'];
+/** How much of the accent the busiest key takes: more, and its letter would lose its contrast. */
+const DEEPEST_TINT = 40;
+/** The id of the drawing coloured by use, which is no layer of the layout's file. */
+export const FREQUENCY = 'frequency';
+
+/**
+ * How often each key is pressed, its Shift output counted with it.
+ * @returns {Object<string, number>} Shares of the characters other than spaces, in %.
+ */
+function keyShares() {
+	const { chars } = readJson(repoPaths.abs('corpus.languages', ...COUNTED));
+	const total = Object.entries(chars).reduce(
+		(sum, [character, count]) => (character.trim() ? sum + count : sum),
+		0
+	);
+	return Object.fromEntries(
+		Object.entries(model.keys).map(([code, { base, shift }]) => {
+			const typed = new Set([base?.text, shift?.text].filter((text) => text?.trim()));
+			const count = [...typed].reduce((sum, text) => sum + (chars[text] ?? 0), 0);
+			return [code, (count / total) * 100];
+		})
+	);
+}
+
+/** The layout coloured by use: the busier a key, the stronger its colour. */
+function frequencyBoard() {
+	const shares = keyShares();
+	const most = Math.max(...Object.values(shares));
+	const keys = Object.fromEntries(
+		Object.entries(shares).map(([code, share]) => {
+			const tint = Math.round((share / most) * DEEPEST_TINT);
+			const face = `color-mix(in oklab, var(--accent) ${tint}%, var(--raised))`;
+			return [code, { style: { '--face': face, '--glow': 'var(--edge)' } }];
+		})
+	);
+	const { state } = boardLayers().find(({ id }) => id === 'base');
+	return board({ ...layerStateOptions(state), keys }, `board-${FREQUENCY}`);
+}
+
+/**
+ * The keys pressed the most.
+ * @param {number} count How many.
+ * @returns {{key: string, share: number}[]} The busiest first, with their share between 0 and 1.
+ */
+export function busiestKeys(count) {
+	return Object.entries(keyShares())
+		.sort(([, a], [, b]) => b - a)
+		.slice(0, count)
+		.map(([code, share]) => ({ key: model.keys[code].shift.text, share: share / 100 }));
+}
+
 // A shortcut layer types no character of the layout.
 const UNDRAWN_LAYERS = ['command'];
 // The state of a dead key in the file: « s1_circumflex » is the circumflex.
@@ -300,6 +353,7 @@ export function boardLayers() {
  * @returns {string|undefined} SVG, or nothing when the layout has no such layer.
  */
 export function layerBoard(id) {
+	if (id === FREQUENCY) return frequencyBoard();
 	const layer = boardLayers().find((candidate) => candidate.id === id);
 	return layer && board(layerStateOptions(layer.state), `board-${id}`);
 }
