@@ -6593,6 +6593,9 @@ function M.regenerate(
 	local observed, receipt = pcall(NavigationInventory.prepare, nav_layer, nav_observation, context.epoch)
 	if observed then navigation_receipt = receipt end
 
+	-- Until the taps run, no signal is sent, no script chord takes its keys and Caps Lock is the system's.
+	local signals_heard = require("keyboard.adapters.event_tap_gate").is_open()
+	_state.control_signals_heard = signals_heard
 	-- The script chords that run now, read like the layer for every build.
 	if _script_chords_source ~= nil then
 		local ok_chords, chords = pcall(_script_chords_source)
@@ -6600,7 +6603,7 @@ function M.regenerate(
 			Logger.error(LOG, "The script chords could not be read: %s.", tostring(chords))
 			return fail("script-chords-unavailable")
 		end
-		_state.script_chords = chords
+		_state.script_chords = signals_heard and chords or { normal = {}, paused = {} }
 	end
 	-- The listed games, read like the chords for every build: their tap-holds stay off.
 	if M._game_apps_source ~= nil then
@@ -6618,7 +6621,7 @@ function M.regenerate(
 			Logger.error(LOG, "The Caps Lock level could not be read: %s.", tostring(level))
 			return fail("caps-lock-level-unavailable")
 		end
-		_state.caps_lock_level = level
+		_state.caps_lock_level = level and signals_heard
 	end
 	-- A key pressed under the one it is bound with runs no tap (left Shift and
 	-- left Ctrl released together are one shortcut).
