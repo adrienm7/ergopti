@@ -234,6 +234,14 @@ assert.equal(
 		strayUnderFormer(['zz/new_app/a.lua', 'zz/gone/b.ahk', 'zz/old_app/kept/c.json'], manifest),
 		[{ file: 'zz/gone/b.ahk', id: 'zz_gone', former: 'zz/gone' }]
 	);
+	// The copy a remote contract keeps at its frozen path is no leftover.
+	assert.deepEqual(
+		strayUnderFormer(['zz/gone/b.ahk'], {
+			...manifest,
+			remote_contracts: { zz_gone: { frozen: ['zz/gone'], until: 'D8' } }
+		}),
+		[]
+	);
 	// The repository holds no file under a former path.
 	const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
 	assert.deepEqual(

@@ -27,8 +27,13 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'macos');
+const repoPaths = require('../lib/repo-paths.cjs');
+
 const PLATFORM_GATE = 'tools/test/test-convention-p-platform-only.cjs';
 const DRIVER_ROOTS_LIB = 'tools/lib/driver-roots.cjs';
+const PATH_HELPERS = ['paths.cjs', 'repo-paths.cjs']
+	.map((name) => repoPaths.rel('tools.lib', name))
+	.concat(repoPaths.MANIFEST_REL);
 const KNOWN_DEBT_LIB = 'tools/test/lib/known-debt.cjs';
 const GIT_ISOLATION_LIB = require('../lib/repo-paths.cjs').rel(
 	'tools.test',
@@ -89,6 +94,11 @@ function verifyPlatformCandidate() {
 		// The gate reads the driver roots through the shared library.
 		fs.mkdirSync(path.join(fixture, 'tools', 'lib'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, DRIVER_ROOTS_LIB), path.join(fixture, DRIVER_ROOTS_LIB));
+		// The library and the gate name the trees through the path helper and its manifest.
+		for (const file of PATH_HELPERS) {
+			fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
+			fs.copyFileSync(path.join(ROOT, file), path.join(fixture, file));
+		}
 		// It names its admitted offenders through the known-debt reporter.
 		fs.mkdirSync(path.join(fixture, 'tools', 'test', 'lib'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, KNOWN_DEBT_LIB), path.join(fixture, KNOWN_DEBT_LIB));
