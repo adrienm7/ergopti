@@ -11,6 +11,8 @@
 
 import history from '../../content/data/_history/site_history.json' with { type: 'json' };
 import linux from '../../content/downloads/linux.json' with { type: 'json' };
+import statuses from '../../content/learn/statuses.json' with { type: 'json' };
+import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
 import { LATEST_RELEASE, REPOSITORY } from '../navigation.js';
 import { IS_COPY } from './build.server.js';
 import { content } from './data.server.js';
@@ -70,7 +72,7 @@ export const DOWNLOADS = Object.freeze({
 
 /**
  * The app's downloads as the pages list them, with what each system lacks.
- * @param {string} [language] The language of the reasons.
+ * @param {string} [language] The language of the status and of the reasons.
  * @returns {{id: string, app: string, files: string[], status: string|null, gaps: string[]}[]}
  */
 export function appDownloads(language) {
@@ -80,7 +82,7 @@ export function appDownloads(language) {
 			id,
 			app,
 			files: appFiles,
-			status,
+			status: status && statuses[language ?? DEFAULT_LANGUAGE][status],
 			gaps: status ? gaps.map(({ reason }) => appText(reason, language)) : []
 		};
 	});

@@ -19,6 +19,7 @@ this file is current and that every path below exists.
 - Change the Lab (editor, analyzer, generator): [`apps/ergoptia/src/_shared/ui`](../apps/ergoptia/src/_shared/ui)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
+- Change the release stage of a system (alpha, beta, stable): [`manifest/platforms.json`](../manifest/platforms.json)
 - Change a product name: [`manifest/products.json`](../manifest/products.json)
 - Describe a module (module.json format): [`manifest/module.schema.json`](../manifest/module.schema.json)
 - Add or register a JavaScript gate: [`tools/test/features`](../tools/test/features)
