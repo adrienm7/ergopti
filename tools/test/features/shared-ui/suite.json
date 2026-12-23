@@ -1170,6 +1170,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-downloads.cjs"],
 			"repro": "npm run test:site-downloads"
+		},
+		{
+			"id": "subject-hues",
+			"ordinal": 944,
+			"name": "one hue per tab, AAA on every ground and apart for every vision",
+			"cmd": "node",
+			"args": ["tools/test/test-subject-hues.cjs"],
+			"repro": "npm run test:subject-hues"
 		}
 	]
 }

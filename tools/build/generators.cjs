@@ -342,6 +342,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/codegen-subject-hues.cjs',
+		outputs: ['{ergoptia.shared}/ui/_generated/subject_hues.css']
+	},
+	{
 		script: 'codegen/codegen-native-theme.cjs',
 		outputs: [
 			'{ergoptia.shared}/core/ui/engine/native_theme_data.lua',
