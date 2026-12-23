@@ -18,6 +18,10 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated path projection)
 
+# The owners under test refuse files their group can write, which an ordinary
+# Ubuntu account creates by default (umask 002). A Mac account does not.
+os.umask(0o022)
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 POLICY_PATH = Path(
