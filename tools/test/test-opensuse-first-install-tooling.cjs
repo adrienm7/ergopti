@@ -2,7 +2,6 @@
 
 /** Exercise actual first-install prep wiring and closed native capability refusal receipts. */
 'use strict';
-const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,6 +11,7 @@ const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
 const root = path.resolve(__dirname, '../..');
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const args = process.argv.slice(2);
 assert.ok(
 	args.length === 0 || (args.length === 2 && ['--workflow', '--producer'].includes(args[0])),

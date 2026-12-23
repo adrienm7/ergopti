@@ -15,7 +15,7 @@ const vm = require('node:vm');
 const { createRequire } = require('node:module');
 
 const { classifyGateResult, GATE_COMMANDS } = require(path.resolve(__dirname, 'verify-change.cjs'));
-const { PROBES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
+const { PROBES, GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 
 let result = classifyGateResult('js', { status: 1 }, true);
 assert.equal(result.kind, 'candidate-regression');
@@ -46,8 +46,11 @@ for (const gate of [
 	'linux-runtime-native',
 	'linux-portable-network-native'
 ])
-	assert.ok(GATE_COMMANDS[gate].requires?.length > 0, `${gate} declares its host prerequisites`);
-for (const [gate, { requires = [] }] of Object.entries(GATE_COMMANDS))
+	assert.ok(
+		GATE_COMMANDS[gate] && GATE_REQUIRES[gate]?.length > 0,
+		`${gate} declares its host prerequisites`
+	);
+for (const [gate, requires] of Object.entries(GATE_REQUIRES))
 	for (const name of requires)
 		assert.ok(Object.hasOwn(PROBES, name), `${gate} requires ${name}, which no probe answers`);
 assert.deepEqual(
@@ -87,6 +90,7 @@ function reportCli(
 			return { run: () => ({ skipped: 'no Wine in this fixture' }) };
 		if (name === './lib/host-prerequisites.cjs')
 			return {
+				GATE_REQUIRES,
 				missingPrerequisites: (names) =>
 					names
 						.filter((entry) => absent.includes(entry))
