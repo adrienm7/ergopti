@@ -33,7 +33,10 @@ helpers.describe("keystats: rows in UTC with their recorded offset (utc-offset-r
 			local utc, offset = LocalTime.from_local(stamp, require("core.timing.host_zone"))
 			local sql = writer.build_inserts({ type = "shortcut", timestamp = stamp, app = "Editor", key = "cmd+s" })[1]
 			helpers.assert_contains(sql, "'" .. utc .. "', '2026-07-01'")
-			helpers.assert_true(sql:match(", " .. offset .. "%);$") ~= nil, "the offset closes the row: " .. sql)
+			-- Compared as text: west of Greenwich the offset starts with a minus
+			-- sign, which a Lua pattern reads as a repetition.
+			local tail = ", " .. offset .. ");"
+			helpers.assert_eq(sql:sub(-#tail), tail, "the offset closes the row: " .. sql)
 		end)
 	end)
 
