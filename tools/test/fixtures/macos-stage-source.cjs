@@ -23,6 +23,10 @@ const stage = Object.freeze({
 	'cold-bootstrap-native': 'launch',
 	'macos-ok': 'macos-ok'
 });
+/** The condition a lane job must carry: the E2E cells' own, else its stage's. */
+function admission(id, stageCondition) {
+	return id === 'e2e-hs' ? E2E_CONDITION : (stageCondition ?? null);
+}
 function expression(value) {
 	return value
 		.trim()
@@ -87,6 +91,7 @@ function body(source, role) {
 }
 module.exports = {
 	E2E_CONDITION,
+	admission,
 	stage,
 	metadata,
 	condition,
