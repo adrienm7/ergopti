@@ -99,19 +99,22 @@ beside the previous driver. It owns nothing until one call, `ReloadTakeOver`:
    suspension. Then it waits for the previous process to end, keys served, before
    it opens the metrics, the tray and everything that has one owner.
 
-Four hosted Windows machines, 2026-12-23, 20 reloads of each kind:
+Two hosted Windows machines, 2026-12-23, 10 reloads of each kind and pace:
 
-| figure, median (worst)                      | ordinary          | prepared        |
-| ------------------------------------------- | ----------------- | --------------- |
-| a key every 120 ms: between two served keys | 0.91 s (1.74 s)   | 0.27 s (0.34 s) |
-| the same pace: presses that came out plain  | 102 in 20 reloads | 2 in 20 reloads |
-| the same pace: presses that never came out  | 3                 | 1               |
-| a key every 15 ms: between two served keys  | 1.31 s (4.94 s)   | 0.23 s (0.78 s) |
-| from the exit to the next driver's hooks    | 1.28 s, fast pace | 0.05 s          |
+| figure, median (worst)                      | ordinary         | prepared        |
+| ------------------------------------------- | ---------------- | --------------- |
+| a key every 120 ms: between two served keys | 1.05 s (1.83 s)  | 0.20 s (0.25 s) |
+| the same pace: presses that came out plain  | 70 in 10 reloads | 2 in 10 reloads |
+| the same pace, compiled                     | 1.10 s (2.16 s)  | 0.23 s (0.27 s) |
+| a key every 15 ms: between two served keys  | 0.98 s (2.34 s)  | 0.10 s (0.20 s) |
 
-At 120 ms between two presses, 0.12 s of the 0.27 is the pace itself. The rest is
-the first key, answered while the new driver opens its log and its tray. The one
-0.78 s had an exit of 0.42 s, not explained.
+At 120 ms between two presses, 0.12 s of the 0.20 is the pace itself. An earlier
+version of this table counted lost presses too low: it took some for the taskbar's.
+
+**A press that gave two characters.** The next driver has the keys before the previous
+one has ended, and waited for that end in steps of 200 ms that answered nothing. Windows
+gives a hook a limited time, then lets the key through; the driver served it as well,
+in 7 of 20 reloads. `PLC_WaitServing` wakes for messages too: none in 30 since then.
 
 ### Today's path is the same call, made earlier
 
