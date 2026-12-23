@@ -183,7 +183,23 @@ function _currentValue(entry) {
  * @returns {boolean}
  */
 function _currentlyOn(entry) {
+	if (entry.member) return _otherMembers(entry).length < _currentValue(entry).length;
 	return _sameValue(_currentValue(entry), entry.value);
+}
+
+/** The list in force without the member a tick adds: they are the user's own. */
+function _otherMembers(entry) {
+	return [].concat(_currentValue(entry)).filter(function (member) {
+		return member !== entry.member;
+	});
+}
+
+/** What an item's tick writes: its value, or the list with or without its member. */
+function _itemValue(item, wanted) {
+	if (!item.member) return wanted ? item.value : item.default;
+	return _otherMembers(item)
+		.concat(wanted ? item.value : [])
+		.sort();
 }
 
 /**
@@ -441,7 +457,7 @@ function _operations() {
 		_eachItem(page.groups, function (item) {
 			var wanted = state.checked[item.path] === true;
 			if (wanted !== _currentlyOn(item)) {
-				operations.push({ path: item.path, value: wanted ? item.value : item.default });
+				operations.push({ path: item.path, value: _itemValue(item, wanted) });
 			}
 		});
 		_eachGate(page.groups, function (gate) {

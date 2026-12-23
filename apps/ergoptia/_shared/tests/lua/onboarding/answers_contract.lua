@@ -393,6 +393,34 @@ function M.register(helpers, opts)
 			if not ok then error(err, 0) end
 		end)
 
+		helpers.it("a language tick writes a list and refuses any other value", function()
+			local path = "hotstrings.typed_languages"
+			local function answer(value)
+				return Answers.rows(index, { { path = path, value = value } }, Manifest)
+			end
+			helpers.assert_eq(index.entries[path].kind, "members")
+			local rows = assert(answer({ "de", "en" }))
+			helpers.assert_eq(rows[1].key, "typed_languages")
+			helpers.assert_eq(table.concat(rows[1].value, ","), "de,en", "the user's other language is kept")
+			local file = new_config_path()
+			local wrote = TomlWriter.batch_write(file, rows)
+			local text = read_bytes(file)
+			os.remove(file)
+			helpers.assert_eq(wrote, true)
+			helpers.assert_eq(table.concat(TomlCodec.decode(text).hotstrings.typed_languages, ","), "de,en",
+				"the file holds the list")
+			helpers.assert_eq(assert(answer({}))[1].delete ~= nil, true, "no language is the neutral value")
+			for _, refused in ipairs({ "en", true, { "xx" }, { "en", "en" }, { member = "en" } }) do
+				helpers.assert_nil((answer(refused)), "only distinct languages of the setting are written")
+			end
+			local decoded = TomlCodec.decode('[hotstrings]\ntyped_languages = ["de"]\n')
+			helpers.assert_eq(Answers.current_values(index, decoded)[path][1], "de")
+			for _, neutral in ipairs({ "[]", '"en"', '["xx"]' }) do
+				decoded = TomlCodec.decode("[hotstrings]\ntyped_languages = " .. neutral .. "\n")
+				helpers.assert_nil(Answers.current_values(index, decoded)[path], neutral .. " shows as no language")
+			end
+		end)
+
 		helpers.it("reads the values in force by the same paths", function()
 			local master = page(index, "gestures").master.path
 			local decoded = TomlCodec.decode(table.concat({

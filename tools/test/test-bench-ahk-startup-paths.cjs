@@ -42,6 +42,7 @@ const {
 const repoPaths = require('../lib/repo-paths.cjs');
 const Keystroke = require('../dev/bench-ahk-keystroke.cjs');
 const Compare = require('../dev/bench-ahk-compare.cjs');
+const Reload = require('../dev/bench-ahk-reload.cjs');
 const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
 
 const fixture = path.join('C:', 'private', 'fixture');
@@ -223,3 +224,51 @@ assert.equal(Compare.parseArgs(['x', '--rounds=2']).rounds, 2);
 assert.throws(() => Compare.parseArgs([]), /Usage/);
 assert.throws(() => Compare.parseArgs(['x', '--rounds=0']), /Usage/);
 console.log('[OK] two versions are compared by the medians of their measured boots.');
+
+// A reload is judged by the keys that came out: transformed (232) while a driver
+// serves them, plain (113) or never otherwise.
+const pressed = (ticks, code) => ticks.flatMap((tick) => [`p ${tick}`, `c ${tick + 1} ${code}`]);
+assert.deepEqual(
+	Reload.readGaps(
+		[
+			...pressed([0, 10], 113), // before the first driver: no reload
+			...pressed([20, 30], 232),
+			'r 35',
+			'p 40',
+			'd 45',
+			...pressed([50, 60], 113),
+			...pressed([70, 80], 232),
+			'r 85',
+			'b 86',
+			...pressed([95, 100], 232)
+		].join('\n')
+	),
+	[
+		{ unserved_ms: 40, raw: 2, lost: 1, asked: true },
+		{ unserved_ms: 15, raw: 0, lost: 0, asked: false }
+	]
+);
+const at = (ms, text) => `2026-12-22 10:00:0${ms} [INFO] [Lifecycle] ${text}`;
+assert.deepEqual(
+	Reload.readPhases(
+		[
+			at('0:000', 'Exit requested: reason=Reload code=0 by=a reload.'),
+			at('1:000', 'Exit requested: reason=Reload code=0 by=a reload.'),
+			at(
+				'2:500',
+				"Keys served again 3000 ms after the reload's launch, 900 ms after the previous driver ended."
+			),
+			at('9:000', 'Exit requested: reason=Exit code=0 by=the user.')
+		].join('\n')
+	),
+	[{ exit_ms: 600, boot_ms: 900 }],
+	'the last request is the one that ended the driver'
+);
+assert.deepEqual(Reload.parseArgs(['--reloads=2', '--every=120']), {
+	reloads: 2,
+	every: 120,
+	wine: false
+});
+for (const wrong of [['--reloads=0'], ['--every=5000'], ['x']])
+	assert.throws(() => Reload.parseArgs(wrong), /Usage/);
+console.log('[OK] a reload is measured by the keys that came out, and split by the log.');

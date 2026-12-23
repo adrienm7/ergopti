@@ -477,6 +477,12 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Linux
 
+- [ ] **A character the layout lacks holds the keyboard for about 240 ms** (measured 2026-12-23). On a US layout, the
+      expansion « thé » ran 141 ms in `hotstring.expand` and 225 to 245 ms in the whole `input.char` callback, against
+      2.7 ms for « TL;DR »: the « é » is on no key, so the whole text is pasted, and the waits around the paste run on the
+      input thread (`send_text` and its `sleep_ms` pauses in `hotstrings/engine/injector.lua`). A key pressed meanwhile waits
+      too (132 ms at the 95th percentile of a fast roll). Move the waits off the input thread, or type the character
+      another way. Measured with `tools/bench/linux_full_catalogue.py` while « the » was still in its text.
 - [ ] **Remove a layout without WebKitGTK** (2026-12-20). Without WebKitGTK and lgi the layout manager window
       cannot open, and its window-less fallback (`linux/layouts/ui/layout_manager/tray_actions.lua`) offers only
       install and activate: `M.uninstall` exists, but the native dialog has two buttons, so offering Activate or

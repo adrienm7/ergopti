@@ -4495,6 +4495,7 @@
 	"onboarding.gestures.register_section": "Gestures must be configured in Windows Settings (Bluetooth & devices → Touchpad → Advanced gestures):",
 	"onboarding.gestures.register_success": "Gestures are now configured in Windows Settings.",
 	"onboarding.hotstrings.all_languages": "All languages",
+	"onboarding.hotstrings.typed_english": "I also type in English: leave words such as “theatre” or “naive” unchanged",
 	"onboarding.layout.desc": "Activates layout emulation (base layer + AltGr) and {@layout} hotstrings.",
 	"onboarding.magic_key.choose_freely": "Any character can serve as a trigger — rare enough to avoid false positives, easy enough to reach.",
 	"onboarding.magic_key.desc": "Character that triggers hotstrings.",

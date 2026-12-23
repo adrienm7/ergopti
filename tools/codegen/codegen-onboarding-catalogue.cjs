@@ -58,6 +58,7 @@ const { isPlainObject, sameValue } = require('../lib/toml-values.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
 const { addExamples, languageChoices, scopeOfPage } = require('../lib/onboarding-page-options.cjs');
 const { attachPractice } = require('../lib/onboarding-practice.cjs');
+const { listTickGroups, answerKind } = require('../lib/onboarding-list-ticks.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 // The Ergopti layout extension every driver ships and counts as installed. Its
@@ -123,6 +124,7 @@ const PAGE_FIELDS = new Set([
 	'triggers',
 	'settings',
 	'settings_label_key',
+	'members',
 	'controls'
 ]);
 
@@ -1489,6 +1491,7 @@ function buildPage(id, page, platform, manifest, features, projection, labels, u
 		groups = tapHoldGroups(id, platform, labels);
 	}
 	groups = groups.concat(settingsGroups(id, page, platform, features, projection));
+	groups.unshift(...listTickGroups(id, page, platform, features, projection, labels));
 	const hint = page.hint_key && page.hint_key[platform];
 	const note = page.note_key && page.note_key[platform];
 	if (hint) labels.requireKey(hint, `onboarding page ${id}`);
@@ -1584,7 +1587,7 @@ function buildCatalogue() {
 				throw new Error(`${driver}: ${entry.path} is written by two wizard rows`);
 			seen.add(entry.path);
 			for (const field of ['value', 'default']) {
-				const kind = typeof entry[field];
+				const kind = answerKind(entry, field);
 				if (field in entry && kind !== 'boolean' && kind !== 'string') {
 					throw new Error(`${driver}: ${entry.path} ${field} must be a Boolean or a string`);
 				}

@@ -4495,6 +4495,7 @@
 	"onboarding.gestures.register_section": "Gester måste konfigureras i Windows-inställningar (Bluetooth och enheter → Styrplatta → Avancerade gester):",
 	"onboarding.gestures.register_success": "Gester är nu konfigurerade i Windows-inställningar.",
 	"onboarding.hotstrings.all_languages": "Alla språk",
+	"onboarding.hotstrings.typed_english": "Jag skriver också på engelska: lämna ord som ”theatre” och ”naive” oförändrade",
 	"onboarding.layout.desc": "Aktiverar layoutemulering (baslager + AltGr) och {@layout}-hotsträngar.",
 	"onboarding.magic_key.choose_freely": "Vilket tecken som helst kan fungera som utlösare — sällsynt nog för att undvika falska positiver, lättillgängligt nog för att vara praktiskt.",
 	"onboarding.magic_key.desc": "Tecken som utlöser hotsträngar.",

@@ -49,6 +49,8 @@ const MAX_ROUNDS = 50;
 // The smoke deadline of the driver ends a stuck boot before this does.
 const CHILD_TIMEOUT_MS = 180_000;
 
+// Wine has no Windows PowerShell: the start check waits for it forever, in a timer
+// that interrupts the boot. No keystroke crosses it.
 const POWERSHELL_CHECK = 'SetTimer(ShellRunner_CheckWinPsAtStart, -1)';
 
 // The switches a benchmark turns on: what a keystroke crosses. The AI stays off,
@@ -125,17 +127,17 @@ function writeConfiguration(fixture, wine) {
 }
 
 /**
- * Leaves the PowerShell check out of the private copy. Wine has no Windows
- * PowerShell: the start check waits for it forever, in a timer that interrupts
- * the boot. No keystroke crosses it.
+ * Leaves out of the private copy a start that Wine cannot answer.
  * @param {string} windows The private copy of the driver.
+ * @param {string} statement The statement, once in its file.
+ * @param {string} [file] The file, below the driver; its entry by default.
  */
-function removePowerShellCheck(windows) {
-	const entry = path.join(windows, app.ahk);
+function removeStart(windows, statement, file = app.ahk) {
+	const entry = path.join(windows, file);
 	const source = fs.readFileSync(entry, 'utf8');
-	if (source.split(POWERSHELL_CHECK).length !== 2)
-		throw new Error('The PowerShell check starts elsewhere now; this seam must follow.');
-	fs.writeFileSync(entry, source.replace(POWERSHELL_CHECK, ''));
+	if (source.split(statement).length !== 2)
+		throw new Error(`« ${statement} » starts elsewhere now; this seam must follow.`);
+	fs.writeFileSync(entry, source.replace(statement, ''));
 }
 
 /**
@@ -181,7 +183,7 @@ function runBenchmark({ ahk, windows, scratch, rounds, wine }) {
 	const fixture = path.join(scratch, 'fixture');
 	prepareStartupPersonalInclude(windows, writeConfiguration(fixture, wine));
 	const wrapper = writeWrapper(windows);
-	if (wine) removePowerShellCheck(windows);
+	if (wine) removeStart(windows, POWERSHELL_CHECK);
 	const report = path.join(fixture, 'keystrokes.jsonl');
 	const root = interpreterPath(fixture, wine);
 	const variables = {
@@ -235,4 +237,13 @@ if (require.main === module) {
 	});
 }
 
-module.exports = { benchmarkConfig, interpreterPath, parseArgs };
+module.exports = {
+	DEFAULT_AHK,
+	benchmarkConfig,
+	interpreterPath,
+	launchCommand,
+	parseArgs,
+	POWERSHELL_CHECK,
+	removeStart,
+	writeConfiguration
+};

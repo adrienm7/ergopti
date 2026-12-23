@@ -10,8 +10,10 @@ local driver = root .. "/linux"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
  .. root .. "/_shared/?.lua;" .. root .. "/_shared/?/init.lua;" .. package.path
 assert(type(jit) == "table" and jit.os == "Linux", "Actual Linux LuaJIT required")
--- This process owns the trusted command resolver (no test helpers here).
-require("tests.support.core.system_commands_init")
+-- This process owns the trusted command resolver. Its modules are the installed
+-- tree's, which ships no tests/, so it starts the resolver itself.
+local SystemCommands = require("core.process.engine.system_commands")
+SystemCommands.init(SystemCommands.production_deps())
 local compat = require("core.lifecycle.engine.compat.utf8"); compat.install()
 local uv = require("luv")
 local Manager = require("updater.engine.manager")
