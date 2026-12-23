@@ -1,0 +1,190 @@
+// tools/lint/check-american-english.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: American English Check
+ * DESCRIPTION:
+ * Refuses a British form in an English text of the repository. The words are
+ * those of {tools.lint}/american-english.toml, the texts those that
+ * {tools.lib}/english-prose.cjs finds; both spellings had spread through the app,
+ * the site and the documents.
+ *
+ * FEATURES & RATIONALE:
+ * 1. What a user reads is checked whole, with the texts of every folder listed
+ *    under [surfaces]. The rest of the repository (comments, logs, documents) is
+ *    checked on the lines a commit adds: it holds thousands of older forms, and
+ *    no list of them is kept to hide them.
+ * 2. --write rewrites what the same options would refuse.
+ *
+ * USAGE:
+ *   node check-american-english.cjs [--staged | --all] [--write] [path prefix...]
+ * Without a mode, the texts for users. --staged: those of the next commit, and
+ * the lines it adds elsewhere. --all: every English text of the repository.
+ * Exit: 0 none left, 1 some left, 2 usage.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { findBritish, list, mayHoldBritish } = require('../lib/american-english.cjs');
+const { englishSpans, withoutEscapes } = require('../lib/english-prose.cjs');
+const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
+const { mountList } = require('../build/build-module-mounts.cjs');
+const { allOutputs } = require('../build/generators.cjs');
+
+const MAX_BYTES = 2 * 1024 * 1024;
+const GIT_OUTPUT_BYTES = 64 * 1024 * 1024;
+const MODES = ['--staged', '--all'];
+
+/** Matches the paths of a glob: « * » in one folder, « ** » across folders. */
+function pathPattern(glob) {
+	const pattern = expand(glob)
+		.split(/(\*\*\/?|\*)/)
+		.map((part) => {
+			if (part.startsWith('**')) return '.*';
+			return part === '*' ? '[^/]*' : part.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+		})
+		.join('');
+	return new RegExp(`^${pattern}$`);
+}
+
+/** The patterns of a table whose every entry says why it is there. */
+function patternsOf(table) {
+	return Object.entries(table).map(([glob, reason]) => {
+		if (!reason) throw new Error(`american-english: ${glob} gives no reason`);
+		return pathPattern(glob);
+	});
+}
+
+const SURFACES = patternsOf(list.surfaces);
+const EXCEPTIONS = patternsOf(list.exceptions.files);
+const QUOTES = Object.keys(list.exceptions.texts);
+// A mounted folder is a copy of a package, which is the one to correct.
+const MOUNTS = mountList().map(({ to }) => to);
+
+// A generated file is corrected in its source; the texts for users are read all the same.
+const GENERATED = new Set(allOutputs());
+
+const matches = (patterns, file) => patterns.some((pattern) => pattern.test(file));
+
+/** Whether a user reads the file. */
+const isForUsers = (file) => matches(SURFACES, file);
+
+/** Whether a file keeps its words: a listed exception, a generated file or a copy. */
+const isLeftOut = (file) =>
+	matches(EXCEPTIONS, file) ||
+	(GENERATED.has(file) && !isForUsers(file)) ||
+	MOUNTS.some((folder) => file === folder || file.startsWith(`${folder}/`));
+
+/** The British forms of a file's English texts, with their place in the file. */
+function britishOf(file, text) {
+	const readable = withoutEscapes(file, text);
+	if (!mayHoldBritish(readable)) return [];
+	const quoted = QUOTES.flatMap((quote) => {
+		const places = [];
+		for (let at = text.indexOf(quote); at !== -1; at = text.indexOf(quote, at + 1))
+			places.push([at, at + quote.length]);
+		return places;
+	});
+	const found = [];
+	for (const [start, end] of englishSpans(file, readable) ?? [])
+		for (const form of findBritish(readable.slice(start, end), isForUsers(file))) {
+			const index = start + form.index;
+			if (quoted.some(([from, to]) => index >= from && index < to)) continue;
+			found.push({ ...form, index, line: text.slice(0, index).split('\n').length });
+		}
+	return found;
+}
+
+/** Replaces the British forms of a text. */
+function americanized(text, found) {
+	let result = '';
+	let at = 0;
+	for (const { index, british, american } of found) {
+		result += text.slice(at, index) + american;
+		at = index + british.length;
+	}
+	return result + text.slice(at);
+}
+
+const git = (...command) =>
+	execFileSync('git', command, { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: GIT_OUTPUT_BYTES });
+
+/** The lines the next commit adds to a file. */
+function addedLines(file) {
+	const lines = new Set();
+	for (const [, first, count = '1'] of git('diff', '--cached', '-U0', '--', file).matchAll(
+		/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm
+	))
+		for (let line = Number(first); line < Number(first) + Number(count); line++) lines.add(line);
+	return lines;
+}
+
+/** The files a mode reads. */
+function candidates({ mode, prefixes }) {
+	const listed =
+		mode === '--staged'
+			? git('diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z')
+			: git('ls-files', '-z');
+	return listed
+		.split('\0')
+		.filter(Boolean)
+		.filter((file) => prefixes.length === 0 || prefixes.some((prefix) => file.startsWith(prefix)))
+		.filter((file) => (mode === undefined ? isForUsers(file) : true) && !isLeftOut(file));
+}
+
+/** Reads the files; returns each British form left, rewriting them on demand. */
+function check(options) {
+	const left = [];
+	for (const file of candidates(options)) {
+		const target = path.join(REPO_ROOT, file);
+		const status = fs.lstatSync(target, { throwIfNoEntry: false });
+		if (!status?.isFile() || status.size > MAX_BYTES) continue;
+		const text = fs.readFileSync(target, 'utf8');
+		let found = britishOf(file, text);
+		if (found.length === 0) continue;
+		if (options.mode === '--staged' && !isForUsers(file)) {
+			const added = addedLines(file);
+			found = found.filter(({ line }) => added.has(line));
+		}
+		if (options.write) fs.writeFileSync(target, americanized(text, found), 'utf8');
+		left.push(...found.map((form) => ({ file, ...form })));
+	}
+	return left;
+}
+
+function main(argv) {
+	const flags = argv.filter((argument) => argument.startsWith('--'));
+	const modes = flags.filter((flag) => MODES.includes(flag));
+	const unknown = flags.find((flag) => ![...MODES, '--write'].includes(flag));
+	if (unknown || modes.length > 1) {
+		console.error(`check-american-english: ${unknown ?? modes.join(' and ')} is no usage`);
+		return 2;
+	}
+	const write = flags.includes('--write');
+	const left = check({
+		mode: modes[0],
+		write,
+		prefixes: argv.filter((argument) => !argument.startsWith('--'))
+	});
+	for (const { file, line, british, american } of left)
+		console.log(`${file}:${line}: "${british}" -> "${american}"`);
+	if (write) console.log(`american-english: ${left.length} British form(s) rewritten.`);
+	if (write || left.length === 0) {
+		console.log('american-english: OK');
+		return 0;
+	}
+	console.error(
+		`american-english: ${left.length} British form(s); the repository writes American English ` +
+			`(${rel('tools.lint')}/american-english.toml): npm run fix:american-english rewrites those of the ` +
+			`texts for users, with -- --staged those of the next commit.`
+	);
+	return 1;
+}
+
+if (require.main === module) process.exitCode = main(process.argv.slice(2));
+
+module.exports = { americanized, britishOf, isForUsers, isLeftOut, pathPattern };

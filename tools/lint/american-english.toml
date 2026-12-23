@@ -1,0 +1,288 @@
+# tools/lint/american-english.toml
+
+# ===========================================================================
+# American English: the one word list
+#
+# Every English text of the repository is American (maintainer decision,
+# 2026-12-23, {docs.memory}/maintainer-decisions.md). This file is the single
+# source of the British forms and their American ones, read by
+# {tools.lib}/american-english.cjs. The check refuses a British form in a text a
+# user reads ([surfaces]) and in a line added anywhere else;
+# `npm run fix:american-english` rewrites it.
+#
+# A family names stems once: every ending is derived. Add a stem to its family,
+# or a pair to [words] when it follows none.
+#
+# Not here, on purpose, because both spellings are American or the word needs a
+# reader: « analyses » (the plural noun; the verb is « analyzes »), « afterwards »,
+# « backwards », « towards », « dialogue » (a conversation; the window is a dialog
+# box), « disc » (optical), « burnt » (burnt orange).
+# ===========================================================================
+
+# Prefixes a stem or a word may take: « unrecognised », « relabelled ».
+prefixes = ["", "re", "un", "de", "dis", "mis", "non", "over", "pre", "auto", "inter", "micro", "multi", "uni"]
+
+[families.ise]
+british = "is"
+american = "iz"
+endings = [
+	"e", "es", "ed", "er", "ers", "ing", "ation", "ations", "ational", "able", "ability",
+]
+stems = [
+	"actual", "aggrand", "agon", "american", "amort", "anonym", "apolog", "atom", "author", "binar", "canonical",
+	"capital", "categor", "central", "character", "color", "colour", "commercial", "computer", "container", "contextual",
+	"critic", "crystall", "custom", "decimal", "democrat", "deput", "desensit", "digit", "discret", "econom",
+	"emphas", "energ", "equal", "familiar", "fantas", "final", "formal", "fossil", "fraternal", "general", "global",
+	"harmon", "homogen", "hospital", "human", "hypothes", "ideal", "immun", "individual", "industrial", "initial",
+	"internal", "international", "ital", "italic", "item", "jeopard", "journal", "legal", "legitim", "linear", "local",
+	"magnet", "marginal", "material", "maxim", "mechan", "memo", "memor", "mesmer", "metabol", "minim",
+	"mobil", "modern", "modular", "monet", "monopol", "motor", "national", "natural", "mutual", "neutral", "normal", "notar", "optim",
+	"organ", "ostrac", "oxid", "parallel", "parameter", "parenthes", "patron", "penal", "personal", "plural",
+	"polar", "popular", "priorit", "pseudonym", "public", "pulver", "quant", "random", "raster", "rational",
+	"real", "recogn", "regular", "relativ", "revital", "revolution", "sanit", "satir", "scrutin", "sensit", "serial",
+	"sexual", "social", "special", "stabil", "standard", "steril", "subsid", "summar", "symbol", "sympath", "synchron",
+	"synthes", "system", "systemat", "tantal", "terror", "theor", "token", "trivial", "util", "vandal", "vapor",
+	"vector", "verbal", "victim", "virtual", "visual", "vocal", "western",
+]
+
+[families.yse]
+british = "ys"
+american = "yz"
+endings = ["e", "ed", "er", "ers", "ing", "able"]
+stems = ["anal", "catal", "paral", "dial", "psychoanal", "electrol", "hydrol"]
+
+[families.our]
+british = "our"
+american = "or"
+endings = [
+	"", "s", "ed", "ing", "ings", "ful", "fully", "less", "er", "ers", "able", "ably", "ist", "ists", "ite", "ites",
+	"itism", "al", "ally", "ism", "hood", "hoods", "ly", "y", "ation", "ations", "some",
+]
+stems = [
+	"arb", "arm", "ard", "behavi", "cand", "clam", "col", "demean", "endeav", "fav", "ferv", "flav", "harb", "hon",
+	"hum", "lab", "neighb", "od", "parl", "ranc", "rig", "rum", "sav", "savi", "splend", "succ", "tum", "val", "vap", "vig",
+]
+
+[families.re]
+british = "re"
+american = "er"
+endings = ["", "s"]
+stems = [
+	"cent", "calib", "fib", "lit", "lust", "meag", "met", "centimet", "kilomet", "micromet", "millimet", "nanomet",
+	"millilit", "sab", "scept", "somb", "spect", "theat", "epicent", "amphitheat",
+]
+
+[families.re_past]
+british = "red"
+american = "ered"
+endings = [""]
+stems = ["cent", "sab"]
+
+[families.doubled_l]
+british = "ll"
+american = "l"
+endings = ["ed", "ing", "ings", "er", "ers", "or", "ors"]
+stems = [
+	"barre", "cance", "channe", "chise", "counse", "dia", "equa", "fue", "funne", "grove", "initia",
+	"jewe", "journa", "labe", "leve", "libe", "marsha", "mode", "pane", "penci", "quarre", "riva", "shove",
+	"shrive", "signa", "spira", "tota", "trave", "trowe", "tunne", "unrave", "yode",
+]
+
+# Pairs that follow no family. The British form's own endings are listed.
+[words]
+acknowledgement = "acknowledgment"
+acknowledgements = "acknowledgments"
+abridgement = "abridgment"
+ageing = "aging"
+aluminium = "aluminum"
+amongst = "among"
+anaesthetic = "anesthetic"
+analogue = "analog"
+analogues = "analogs"
+anticlockwise = "counterclockwise"
+artefact = "artifact"
+artefacts = "artifacts"
+benefitted = "benefited"
+benefitting = "benefiting"
+centreline = "centerline"
+centring = "centering"
+cheque = "check"
+cheques = "checks"
+colourblind = "colorblind"
+cosy = "cozy"
+counsellor = "counselor"
+defence = "defense"
+defences = "defenses"
+defenceless = "defenseless"
+disorientated = "disoriented"
+distil = "distill"
+distils = "distills"
+draught = "draft"
+dreamt = "dreamed"
+encyclopaedia = "encyclopedia"
+enquire = "inquire"
+enquires = "inquires"
+enquiries = "inquiries"
+enquiry = "inquiry"
+enrol = "enroll"
+enrolment = "enrollment"
+enrolments = "enrollments"
+enrols = "enrolls"
+focussed = "focused"
+focusses = "focuses"
+focussing = "focusing"
+fulfil = "fulfill"
+fulfilment = "fulfillment"
+fulfils = "fulfills"
+grey = "gray"
+greyed = "grayed"
+greyer = "grayer"
+greying = "graying"
+greyish = "grayish"
+greyness = "grayness"
+greys = "grays"
+greyscale = "grayscale"
+instalment = "installment"
+instalments = "installments"
+instil = "instill"
+instils = "instills"
+jewellery = "jewelry"
+judgement = "judgment"
+judgements = "judgments"
+kerb = "curb"
+kerbs = "curbs"
+leapt = "leaped"
+learnt = "learned"
+licence = "license"
+licences = "licenses"
+likeable = "likable"
+lodgement = "lodgment"
+manoeuvre = "maneuver"
+manoeuvres = "maneuvers"
+marvellous = "marvelous"
+maths = "math"
+mould = "mold"
+moulded = "molded"
+moulds = "molds"
+moveable = "movable"
+mum = "mom"
+offence = "offense"
+offences = "offenses"
+orientated = "oriented"
+paediatric = "pediatric"
+plough = "plow"
+practise = "practice"
+practised = "practiced"
+practises = "practices"
+practising = "practicing"
+pretence = "pretense"
+pretences = "pretenses"
+programme = "program"
+programmes = "programs"
+pyjamas = "pajamas"
+rateable = "ratable"
+sceptic = "skeptic"
+sceptical = "skeptical"
+scepticism = "skepticism"
+sizeable = "sizable"
+skilful = "skillful"
+skilfully = "skillfully"
+smoulder = "smolder"
+speciality = "specialty"
+specialities = "specialties"
+spelt = "spelled"
+spoilt = "spoiled"
+storey = "story"
+storeys = "stories"
+sulphur = "sulfur"
+tyre = "tire"
+tyres = "tires"
+unlicenced = "unlicensed"
+untick = "uncheck"
+unticked = "unchecked"
+unticking = "unchecking"
+unticks = "unchecks"
+useable = "usable"
+whilst = "while"
+wilful = "willful"
+wilfully = "willfully"
+woollen = "woolen"
+
+# American dictionaries accept these too, and names all over the code hold them:
+# only a text for a user takes the shorter form.
+[words_for_users]
+catalogue = "catalog"
+catalogued = "cataloged"
+catalogues = "catalogs"
+cataloguing = "cataloging"
+
+# Groups of words, for a word whose form depends on its neighbour.
+[phrases]
+"dialogue box" = "dialog box"
+"dialogue boxes" = "dialog boxes"
+"dialogue window" = "dialog window"
+"per cent" = "percent"
+"defence-in-depth" = "defense-in-depth"
+"full stop" = "period"
+"full stops" = "periods"
+# The verb, which the noun « analyses » hides: only its known company tells it.
+"analyses again" = "analyzes again"
+"analyses layouts" = "analyzes layouts"
+"page analyses" = "page analyzes"
+"lab analyses" = "lab analyzes"
+"which analyses" = "which analyzes"
+"it analyses" = "it analyzes"
+
+# The texts a user reads, checked whole; every other file is checked on the lines
+# a commit adds. A path takes the ids of manifest/paths.json; « * » stays in one
+# folder, « ** » crosses them.
+[surfaces]
+"{i18n.package}/locales/en.json" = "the texts of the apps"
+"{site.lib}/i18n/locales/en.json" = "the texts of the site"
+"{site.routes}/**/locales/en.js" = "the texts of the app's page"
+"{site.learn}/en/**" = "the articles, the glossary and the blog"
+"{site.learn}/*.json" = "the titles and descriptions of those pages"
+"{site}/content/legal/en/**" = "the legal and privacy pages"
+"{tools}/site-seo/seo.config.json" = "what search engines show of the site"
+"manifest/glossary.json" = "the definitions the site prints"
+"**/competitors.json" = "the comparisons the site prints"
+"**/module.json" = "the descriptions of the packages the site prints"
+"**/CHANGELOG.md" = "the news of each package, printed by the site"
+"**/package.json" = "the package descriptions"
+"README.md" = "the home page of the repository"
+"CONTRIBUTING.md" = "the guide of a contributor"
+"{ergoptia}/README.md" = "the home page of the app"
+"{lab}/README.md" = "the home page of the Lab"
+"{ergotype}/README.md" = "the home page of the typing trainer"
+"{video}/README.md" = "the home page of the videos"
+"**/site/README.md" = "the home page of the site"
+"{packages}/*/*/README.md" = "the home page of a package"
+"{github}/*.md" = "the texts of a pull request"
+"{github}/ISSUE_TEMPLATE/**" = "the forms of a bug report"
+"{github}/actions/publish-release/**" = "the text of a release"
+"{packages}/**/catalog/common/*.json" = "sources, credits and licenses shown beside the data"
+"{ergoptia.shared}/core/text/data/app_metadata.json" = "what each system shows of the apps"
+
+# Texts that keep their British form, each with its reason. Paths are
+# written as above.
+[exceptions.files]
+"**/_shared/tests/corpus/**" = "test vectors shared by the drivers"
+"{docs.audits}/**2026**" = "the evidence of a dated audit, sealed by hashes"
+"{tools.test}/fixtures/**" = "files kept as another program or an old version wrote them"
+".claude/skills/**" = "the mirror of {agents}/skills"
+"**/_generated/**" = "written by a generator from a source that is checked"
+"**/vendor/**" = "third-party code"
+"{corpus}/catalog/languages/**" = "words counted in published corpora"
+"{tools.lint}/american-english.toml" = "the list itself"
+"{tools.test}/test-american-english.cjs" = "British words planted for the check to refuse"
+
+# A name or a quotation, wherever it stands.
+[exceptions.texts]
+"` (grey): " = "the name of a menu row's state, in the feature inventory"
+"“theatre”" = "a word the user types: the French correction changes this one, not « theater »"
+"theatre, naive" = "the same typed word"
+"the→theatre" = "the same typed word"
+"the->theatre" = "the same typed word"
+"big jumps between neighbours feel bad, whichever way" = "quoted from Oxeylyzer"
+"This layout has not been analysed" = "quoted from the BEAKL site"
+"has not been analysed" = "quoted from the Halmak site"
