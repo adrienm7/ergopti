@@ -405,6 +405,11 @@
 			"against": "AZERTY : {value}",
 			"kicker": "Mesuré"
 		},
+		"rest": {
+			"title": "Là où vos doigts se reposent",
+			"share": "{value} des frappes",
+			"note": "Huit des lettres les plus fréquentes du français attendent sous vos doigts. Sur l’AZERTY, cette rangée en porte de rares, comme J et K."
+		},
 		"facts": {
 			"title": "Chaque chose à sa place.",
 			"digits": {
