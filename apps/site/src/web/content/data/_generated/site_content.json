@@ -43700,7 +43700,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 956,
+			"js_checks": 957,
 			"windows_ahk_files": 2105,
 			"macos_lua_files": 2482,
 			"linux_lua_files": 1134,

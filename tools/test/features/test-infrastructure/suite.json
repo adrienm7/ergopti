@@ -812,7 +812,7 @@
 		},
 		{
 			"id": "js-stress-plan",
-			"ordinal": 942,
+			"ordinal": 947,
 			"name": "a stress run is replayable from its seed, runs every file and names the tests that give two answers",
 			"cmd": "node",
 			"args": ["tools/test/test-stress-plan.cjs"],

@@ -347,7 +347,7 @@
 		},
 		{
 			"id": "macos-published-update-probes",
-			"ordinal": 951,
+			"ordinal": 952,
 			"name": "the swap scripts of the published macOS releases check, restore and retire around the application this checkout builds",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-published-update-probes.cjs"],
@@ -355,7 +355,7 @@
 		},
 		{
 			"id": "macos-update-identity",
-			"ordinal": 953,
+			"ordinal": 954,
 			"name": "a macOS release keeps the update key and the certificate of the published applications",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-identity.cjs"],
@@ -363,7 +363,7 @@
 		},
 		{
 			"id": "macos-update-proof",
-			"ordinal": 954,
+			"ordinal": 955,
 			"name": "a macOS release waits until the published applications have updated to it",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-proof.cjs"],

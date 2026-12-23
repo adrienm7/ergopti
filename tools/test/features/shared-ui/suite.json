@@ -1157,7 +1157,7 @@
 		},
 		{
 			"id": "keyboard-sighting",
-			"ordinal": 948,
+			"ordinal": 949,
 			"name": "the rendered keyboard check sees a hand-drawn keyboard by its letters or its key names, and leaves alphabets, keypads and lists alone",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-sighting.cjs"],
@@ -1165,7 +1165,7 @@
 		},
 		{
 			"id": "site-downloads",
-			"ordinal": 950,
+			"ordinal": 951,
 			"name": "the site offers the download of the visitor's system, and Linux files a release publishes and CI installs",
 			"cmd": "node",
 			"args": ["tools/test/test-site-downloads.cjs"],
