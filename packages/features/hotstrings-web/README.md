@@ -56,7 +56,8 @@ So by the way, hello. BY THE WAY!
 The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says
 how. The engine comes from [Ergopti](https://github.com/adrienm7/ergopti), whose
 desktop app expands the same hotstrings in every application on Windows, macOS
-and Linux: [ergopti.fr](https://ergopti.fr). Its tests replay the desktop
+and Linux: [ergopti.fr](https://ergopti.fr). Try it in your browser in the
+[playground](https://ergopti.fr/playground). Its tests replay the desktop
 engines' own cases.
 
 ## Purpose

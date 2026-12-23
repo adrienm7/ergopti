@@ -15,7 +15,8 @@
  * 2. The tarball holds exactly the files package-tarballs.json lists, within
  *    its size, with the licence, and no address of a person.
  * 3. publint, pinned, finds no problem in the installed package.
- * 4. Self-tests plant a good package, then break it in each way the gate must
+ * 4. No link of the README to the site, the repository or a file is dead.
+ * 5. Self-tests plant a good package, then break it in each way the gate must
  *    refuse, because no real package shows that a refusal can fire.
  * ==============================================================================
  */
@@ -29,6 +30,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules } = require('../lib/modules.cjs');
 const { readExample } = require('../lib/package-example.cjs');
+const Links = require('../lib/package-links.cjs');
 const Packer = require('../ci/pack-package.cjs');
 const LEDGER = require('../ci/package-tarballs.json').packages;
 
@@ -269,9 +271,49 @@ async function selfTest(work) {
 	]);
 }
 
+/**
+ * Proves that each kind of dead link is refused, and its live twin accepted.
+ * @param {string} work A temporary folder.
+ * @returns {void}
+ */
+function selfTestLinks(work) {
+	const dir = fs.mkdtempSync(path.join(work, 'links-'));
+	fs.writeFileSync(path.join(dir, 'package.json'), '{}');
+	fs.writeFileSync(path.join(dir, 'here.md'), '');
+	const page = Links.REPOSITORY_PAGE;
+	const raw = page.replace('github.com', 'raw.githubusercontent.com');
+	const dead = (link) => {
+		fs.writeFileSync(path.join(dir, 'README.md'), `A [link](${link}).\n`);
+		return Links.deadLinks(dir, {
+			isPage: (address) => ['/', '/here'].includes(address),
+			root: dir
+		}).length;
+	};
+	for (const [live, gone] of [
+		['here.md#part', 'gone.md'],
+		[Links.SITE, `${Links.SITE}/gone`],
+		[`${Links.SITE}/here/#part`, `${Links.SITE}/en/here`],
+		[`${page}/blob/main/here.md`, `${page}/blob/main/gone.md`],
+		[`${raw}/main/here.md`, `${raw}/dev/here.md`],
+		[`${page}/issues`, `${page}/wiki`]
+	]) {
+		assert.equal(dead(live), 0, `${live} is live`);
+		assert.equal(dead(gone), 1, `${gone} is dead`);
+	}
+	assert.equal(dead('https://gone.example/x'), 0, 'another project is not checked offline');
+	for (const [address, served] of [
+		['/', true],
+		['/learn', true],
+		['/fr/learn', false],
+		['/studio', false]
+	])
+		assert.equal(Links.isSitePage(address), served, `the site and ${address}`);
+}
+
 (async () => {
 	const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tarballs-'));
 	try {
+		selfTestLinks(work);
 		await selfTest(work);
 		const all = new Map();
 		for (const { dir, kind } of loadModules(repoPaths.REPO_ROOT)) {
@@ -279,6 +321,7 @@ async function selfTest(work) {
 			const folder = path.join(repoPaths.REPO_ROOT, dir);
 			const pkg = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8'));
 			if (!pkg.publishConfig) continue;
+			assert.deepEqual(Links.deadLinks(folder), [], `${pkg.name} has dead links`);
 			all.set(pkg.name, { pkg, packed: await Packer.packPackage(folder, work) });
 		}
 		assert.deepEqual(
