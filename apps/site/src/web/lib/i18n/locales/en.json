@@ -405,6 +405,11 @@
 			"against": "AZERTY: {value}",
 			"kicker": "Measured"
 		},
+		"rest": {
+			"title": "Where your fingers rest",
+			"share": "{value} of keystrokes",
+			"note": "Eight of the most frequent letters of French wait under your fingers. On AZERTY, that row holds rare ones, such as J and K."
+		},
 		"facts": {
 			"title": "Everything has its place.",
 			"digits": {

@@ -3,6 +3,7 @@
 <script>
 	import Community from '#lib/components/site/Community.svelte';
 	import Figures from '#lib/components/site/Figures.svelte';
+	import HomeRows from '#lib/components/site/HomeRows.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import Keys from '#lib/components/site/Keys.svelte';
 	import LayeredBoard from '#lib/components/site/LayeredBoard.svelte';
@@ -17,6 +18,8 @@
 		unit === '%'
 			? number(value / 100, { style: 'percent', minimumFractionDigits: digits })
 			: `${number(value, { minimumFractionDigits: digits })} ${unit}`;
+	const homeRow = data.measures.find(({ id }) => id === 'home_row');
+	const resting = (whose) => measure(homeRow[whose], homeRow);
 	const figure = (row, note) => ({
 		value: measure(row.ours, row),
 		text: t(`layout.numbers.${row.id}`),
@@ -50,6 +53,12 @@
 	lead={t('layout.numbers.lead')}
 >
 	<Figures items={data.measures.map((row) => figure(row, 'layout.numbers.against'))} />
+	<HomeRows
+		rows={[
+			{ name: t('products.layout'), keys: data.homeRows.ours, value: resting('ours') },
+			{ name: 'AZERTY', keys: data.homeRows.theirs, value: resting('theirs') }
+		]}
+	/>
 </Section>
 
 <Section kicker={t('layout.facts.kicker')} title={t('layout.facts.title')}>
