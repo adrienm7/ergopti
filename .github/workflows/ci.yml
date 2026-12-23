@@ -15,6 +15,10 @@
 # Each package is built once; launch checks consume those same bytes and the
 # release publishes them. Only Release receives write permission. Signing
 # secrets reach the OS workflows only on release runs, never through inherit.
+#
+# This file must keep its name: its run number is the build number macOS updates
+# are compared by, and GitHub counts from 1 again for a workflow in another file
+# (tools/build/macos-update-identity.cjs refuses such a release).
 
 name: CI
 

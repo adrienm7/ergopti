@@ -1,6 +1,30 @@
 {
 	"_comment": "Cross-driver semver comparison vectors (D-1 parity gate). compare(a, b) MUST return `expect` (1 = a>b, -1 = a<b, 0 = equal-or-incomparable) in EVERY driver: JS compareVersions (_shared/updater/data/version.js), AHK _Updater_CompareVersions (windows/lib/updater/core.ahk), macOS compare_versions (macos/lib/updater.lua). Non-semver tags are FAIL-CLOSED (expect 0): an ambiguous tag like '10' vs '9' must never order, so it can neither trigger nor suppress an update by accident. The three test suites read THIS file so the impls cannot drift.",
 	"vectors": [
+		{
+			"id": "major_after_oldest_supported",
+			"a": "v2.0.0",
+			"b": "1.1.5",
+			"expect": 1
+		},
+		{
+			"id": "major_after_last_stable",
+			"a": "v2.0.0",
+			"b": "1.2.0",
+			"expect": 1
+		},
+		{
+			"id": "major_after_dev_of_former_series",
+			"a": "v2.0.0",
+			"b": "1.2.1-dev.7",
+			"expect": 1
+		},
+		{
+			"id": "former_stable_before_major",
+			"a": "1.2.0",
+			"b": "2.0.0",
+			"expect": -1
+		},
 		{ "id": "equal_plain", "a": "2.5.0", "b": "2.5.0", "expect": 0 },
 		{ "id": "equal_v_prefix", "a": "v2.5.0", "b": "2.5.0", "expect": 0 },
 		{ "id": "patch_gt", "a": "2.5.1", "b": "2.5.0", "expect": 1 },

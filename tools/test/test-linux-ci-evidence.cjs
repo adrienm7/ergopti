@@ -1688,7 +1688,8 @@ const INSTALL_ROWS = [
 	['smoke-appimage-run', 'appimage', ''],
 	['smoke-tarball-install', 'archive', ''],
 	['smoke-arch-package', 'pkgbuild', 'archlinux:latest'],
-	['smoke-flatpak-run', 'flatpak', '']
+	['smoke-flatpak-run', 'flatpak', ''],
+	['update-from-published', 'update', '']
 ];
 const INSTALL_PREPARATIONS = {
 	'archive-install-debian':
@@ -1804,7 +1805,7 @@ function assertInstallMatrix(body, metadata = installationMetadata, producer = i
 		'set -eu',
 		'test -n "$INSTALL_ID"',
 		'case "$INSTALL_KIND" in',
-		'  install|first|deb|rpm|appimage|archive|flatpak|pkgbuild) ;;',
+		'  install|first|deb|rpm|appimage|archive|flatpak|pkgbuild|update) ;;',
 		'  *) exit 1 ;;',
 		'esac'
 	]);
@@ -2237,7 +2238,8 @@ for (const subject of PACKAGE_SUBJECTS) {
 for (const [name, subject] of [
 	['Record mandatory archive smoke evidence (archive)', 'smoke-tarball-install'],
 	['Record mandatory Arch package smoke evidence (pkgbuild)', 'smoke-arch-package'],
-	['Record mandatory Flatpak smoke evidence (flatpak)', 'smoke-flatpak-run']
+	['Record mandatory Flatpak smoke evidence (flatpak)', 'smoke-flatpak-run'],
+	['Record mandatory published update evidence (update)', 'update-from-published']
 ]) {
 	const record = pipeline.step(pipeline.job('install-linux'), name);
 	assert.match(

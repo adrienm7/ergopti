@@ -1,0 +1,53 @@
+# .github/workflows/windows-update-proof-trial.yml
+#
+# Temporary, on this branch only: tries the Windows update proof on a real
+# Windows with an application an earlier run built, before the proof becomes a
+# step of the Windows pipeline.
+
+name: Windows update proof trial
+
+on:
+  push:
+    branches: [restructure-features]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  update:
+    name: 'Update the published applications'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Download an application an earlier run built
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17671550172/zip" > package.zip
+          unzip -q package.zip -d package
+          find package -name '*.exe'
+      - name: Update every published release to it
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          name="$(python -B -c "import sys; sys.path.insert(0, 'tools/diagnostics'); import windows_update_proof as proof; print(proof.CURRENT_EXE)" | tr -d '\r')"
+          python -B tools/diagnostics/windows_update_proof.py run \
+              "$(find package -name "$name" | head -1)" "$RUNNER_TEMP/update-proof"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-update-proof-trial
+          path: |
+            ${{ runner.temp }}/update-proof/homes/**/*.log
+            ${{ runner.temp }}/update-proof/homes/**/*.toml
+          if-no-files-found: warn
+          overwrite: true

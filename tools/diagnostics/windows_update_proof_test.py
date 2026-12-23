@@ -1,0 +1,86 @@
+#!/usr/bin/env python3
+# tools/diagnostics/windows_update_proof_test.py
+"""Check the decisions of windows_update_proof.py on any host, without Windows."""
+
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import windows_update_proof as proof
+
+GOOD = {"offered": True, "asked": True, "replaced": True, "ready": True, "personal_file": True}
+
+
+class FakeDesktop:
+    """A main window, a hidden dialog and the update window."""
+
+    def __init__(self, buttons=proof.PROMPT_BUTTONS):
+        self.posted = []
+        self.classes = {1: "Other", 2: proof.MAIN_WINDOW_CLASS, 3: proof.DIALOG_CLASS}
+        self.count = buttons
+        self.user = mock.Mock()
+        self.user.IsWindowVisible.side_effect = lambda window: window == 3
+
+    def windows(self, _):
+        return list(self.classes)
+
+    def class_of(self, window):
+        return self.classes[window]
+
+    def text_of(self, window):
+        return str(window)
+
+    def buttons(self, _):
+        return [30 + index for index in range(self.count)]
+
+    def post(self, window, message, detail=0):
+        self.posted.append((window, message, detail))
+
+
+class Clicks(unittest.TestCase):
+    """What the proof does in the user's place."""
+
+    def accept(self, desktop):
+        with (
+            mock.patch.object(proof, "running", return_value={1: Path("a.exe")}),
+            mock.patch.object(proof.time, "sleep"),
+            mock.patch.object(proof, "WINDOW_SECONDS", 0),
+        ):
+            return proof.accept_update(desktop, Path())
+
+    def test_the_notification_then_the_first_button_are_clicked(self):
+        desktop = FakeDesktop()
+        self.assertTrue(self.accept(desktop))
+        self.assertEqual(
+            desktop.posted,
+            [
+                (2, proof.TRAY_MESSAGE, proof.NOTIFICATION_CLICKED),
+                (30, proof.BUTTON_CLICK, 0),
+            ],
+        )
+
+    def test_another_dialog_is_never_answered(self):
+        desktop = FakeDesktop(buttons=1)
+        self.assertFalse(self.accept(desktop))
+        self.assertEqual(len(desktop.posted), 1)
+
+
+class Verdict(unittest.TestCase):
+    """Each thing a user would miss turns the verdict red."""
+
+    def test_a_complete_update_is_accepted(self):
+        self.assertEqual(proof.judge(GOOD), [])
+
+    def test_each_missing_part_is_named(self):
+        for name in GOOD:
+            with self.subTest(name):
+                self.assertEqual(len(proof.judge({**GOOD, name: False})), 1)
+
+    def test_a_file_being_replaced_has_no_digest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(proof.digest(Path(folder) / "absent.exe"))
+
+
+if __name__ == "__main__":
+    unittest.main()
