@@ -410,9 +410,16 @@ async function main() {
 	const options = parseArgs(process.argv.slice(2));
 	const { gaps, phases, log } = await runReloads(options);
 	// A reload that fell back to the ordinary one would be measured as a prepared one.
-	const handed = log.split('Keys released to the prepared driver (signaled=true)').length - 1;
-	if (options.prepared && handed !== options.reloads)
-		throw new Error(`Only ${handed} of ${options.reloads} reloads were prepared.`);
+	const lines = log.split(/\r?\n/).filter((line) => /prepared (?:driver|reload)/.test(line));
+	const fallbacks = lines.filter((line) => line.includes('started again as an ordinary one'));
+	const complete = lines.filter((line) =>
+		line.includes('asks for the keys: everything is prepared')
+	);
+	if (options.prepared && (fallbacks.length > 0 || complete.length !== options.reloads))
+		throw new Error(
+			`${fallbacks.length} of ${options.reloads} reloads fell back, ` +
+				`${complete.length} were prepared to the end:\n${lines.join('\n')}`
+		);
 	gaps.forEach((gap, index) => console.log(JSON.stringify({ ...gap, ...phases[index] })));
 }
 
