@@ -141,6 +141,21 @@ test('a hold of several modifiers shows and says them all, and latches no layer'
 	);
 });
 
+test('a key drawn as a figure is an image no focus reaches', () => {
+	const view = buildViewModel(AZERTY, ISO, { keys: { AltLeft: { figure: true } } });
+	const svg = renderSvg(view);
+	const button = (id) =>
+		new RegExp(`data-key-id="${id}"[^>]*><g class="keyviz-button"([^>]*)>`).exec(svg)[1];
+	assert.match(button('AltLeft'), /role="img"/);
+	assert.doesNotMatch(button('AltLeft'), /tabindex/);
+	assert.match(button('AltLeft'), /aria-label="Alt"/, 'it is still named');
+	assert.match(button('AltRight'), /role="button" tabindex=/);
+	assert.throws(
+		() => buildViewModel(AZERTY, ISO, { keys: { AltLeft: { figure: 1 } } }),
+		/figure must be a boolean/
+	);
+});
+
 test('keycaps, captions, hands and emptied keys', () => {
 	const view = buildViewModel(AZERTY, ISO, {
 		slots: ['base', 'shift'],
