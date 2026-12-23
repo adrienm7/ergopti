@@ -421,6 +421,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
+- **First keys after a prepared reload (after v1.3).** With `script.prepared_reload` on, the first key the new
+  driver serves waits about 0.15 s on hosted Windows, and one hand-over in 40 took 0.78 s with an exit of 0.42 s. Guess,
+  not measured: the take-over opens the log and the tray before that key is answered, on the same thread. Read the
+  maintainer's own log of a prepared reload (« Keys served again », « The previous driver released its keys ») first.
 - **Keyboard hook stalls on a PC out of memory (maintainer's field report, 2026-12-17, dev 04cdc7ca9).** The errors log
   of the day holds 203 « Keyboard hook stall » lines (9 errors, up to 8.8 s), 175 naming no segment, mostly « it waited
   rather than computed: paging » with 92-98 % of memory in use. Fixed: the one named culprit, « UIA.SelectionPoll
