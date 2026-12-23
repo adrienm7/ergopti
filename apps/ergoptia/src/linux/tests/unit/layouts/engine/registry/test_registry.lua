@@ -24,7 +24,7 @@ local INDEX_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANN
 local ERGOL_URL = "https://raw.githubusercontent.com/adrienm7/ergopti/" .. CHANNEL .. "/packages/layout/layouts/catalog/common/ergol/ergol.keylayout"
 local PYTHON_MESSAGE = "translated: layouts.linux_needs_python"
 -- The interpreter the managed Python dependency answers with.
-local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.16+20260929-x86_64-gnu/python/bin/python3"
+local MANAGED_PYTHON = "/data/ergopti/runtime/python/cpython-3.11.18+20261215-x86_64-gnu/python/bin/python3"
 local LOCAL_DIR = "/cfg/layouts/"
 local SHIPPED_DIR = "/pkg/linux/packages/layout/layouts/catalog/common/"
 local CONVERTER_DATA = "/pkg/linux/xkb_generation/data"

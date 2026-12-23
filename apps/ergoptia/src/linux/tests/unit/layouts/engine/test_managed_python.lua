@@ -124,7 +124,7 @@ local ROOT_GNU = DATA .. "/runtime/python/cpython-" .. Pins.version .. "+" .. Pi
 
 h.describe("Ergopti's own Python (managed-python)", function()
 	h.it("(managed-python) the pin is the reviewed python-build-standalone release for four Linux archives", function()
-		h.assert_eq(Pins.version, "3.11.16")
+		h.assert_eq(Pins.version, "3.11.18")
 		for _, key in ipairs({ "x86_64-gnu", "aarch64-gnu", "x86_64-musl", "aarch64-musl" }) do
 			local archive = Pins.archives[key]
 			h.assert_type(archive, "table", key)

@@ -24,13 +24,13 @@ return {
 		soname = "libcrypto.so.3",
 	},
 	managed_python = {
-		version = "3.11.16",
-		build = "20260929",
+		version = "3.11.18",
+		build = "20261215",
 		archives = {
-			["x86_64-gnu"] = { url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz", sha256 = "f05084f3fbd7a0c7ed762ea6fd2455976a463952bb5c3253fc6cdc777f84728d", bytes = 30792219 },
-			["aarch64-gnu"] = { url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz", sha256 = "0fe7a9925be231f38c7dffc92eb7f5cf47b121661899ffdb9bc77adfdc74ad2f", bytes = 31101929 },
-			["x86_64-musl"] = { url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-x86_64-unknown-linux-musl-install_only_stripped.tar.gz", sha256 = "88df3ffae0ba380ed54c1f6c08697681ba70612fb44fbe7f2e7d122927c1ae31", bytes = 29738762 },
-			["aarch64-musl"] = { url = "https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-aarch64-unknown-linux-musl-install_only_stripped.tar.gz", sha256 = "1a38e436fa144149c8d9562ceac8b243c97013058d61903cde591a8216461679", bytes = 30008097 },
+			["x86_64-gnu"] = { url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz", sha256 = "5f30d27b1b62ad31d6a229d8da25a8d331fecde5ee64f8aef0ed53be0dadd0a3", bytes = 28534998 },
+			["aarch64-gnu"] = { url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz", sha256 = "d7724ebe89a9e37ebd1e973f618c691dc434dd588994b41847215689a2e3bba0", bytes = 28926096 },
+			["x86_64-musl"] = { url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-unknown-linux-musl-install_only_stripped.tar.gz", sha256 = "59a866657867b5462e795ba68554db17ee972d1c5ed38efb2ac3df9a38fe4420", bytes = 27359410 },
+			["aarch64-musl"] = { url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-aarch64-unknown-linux-musl-install_only_stripped.tar.gz", sha256 = "d939eb62f1ef33f9e86cc7c63303a0544c04f6aa185a1d38e27c8e255cb09ad4", bytes = 27719274 },
 		},
 	},
 }
