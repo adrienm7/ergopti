@@ -35,14 +35,7 @@
 ; =====================================
 
 _MetaCheckBundleExclusions() {
-	; Resolve the bundle manifest relative to the tests/ directory.
-	; tests/ sits at  apps/ergoptia/windows/tests/
-	; manifest at     tools/build/windows_bundle_manifest.json
-	SplitPath(A_ScriptDir, , &TestsParent)      ; windows/
-	SplitPath(TestsParent, , &WindowsParent)    ; ergoptia/
-	SplitPath(WindowsParent, , &EpParent)       ; static/
-	SplitPath(EpParent, , &RepoRoot)            ; repo root
-	ManifestPath := RepoRoot . "\tools\build\windows_bundle_manifest.json"
+	ManifestPath := RepoPaths.Abs("tools.build") . "\windows_bundle_manifest.json"
 
 	; The suite runs from a checkout, which always has the manifest: a missing
 	; one fails here instead of passing without checking anything.
