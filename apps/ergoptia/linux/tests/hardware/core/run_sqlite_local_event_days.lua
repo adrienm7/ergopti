@@ -110,7 +110,9 @@ for index, fixture in ipairs(fixtures) do
 		-- other raw rows, rather than the later flush instant.
 		assert(typing[1] == "1|" .. local_day .. "|" .. recorded_ts)
 		assert(manifest[local_day]["owned-events"].hs_chars == 3 and dashboard[local_day]["owned-events"].hs_chars == 3)
-		assert(assert(Writer.query_rows("SELECT trigger||'|'||replacement||'|'||h_type||'|'||net_saved_chars FROM events_hotstring;"))[1] == "q|abc|static|2")
+		-- "static" is a retired kind, not a group: the column holds the family of
+		-- the group since f7239eebae, and that kind names none (hotstring_family.lua).
+		assert(assert(Writer.query_rows("SELECT trigger||'|'||replacement||'|'||h_type||'|'||net_saved_chars FROM events_hotstring;"))[1] == "q|abc|unknown|2")
 		assert(assert(Writer.query_rows("SELECT key FROM events_shortcut;"))[1] == "owned-action")
 		assert(packed() == before and Writer.get_revision() == revision, "empty flush must not publish a false data revision")
 	end)

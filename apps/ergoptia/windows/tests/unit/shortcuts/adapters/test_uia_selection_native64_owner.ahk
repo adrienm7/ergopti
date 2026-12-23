@@ -57,7 +57,8 @@ _US64_Case(Mode) {
 		}
 		_TestPrint("# uia-selection-native64 " . Mode . " stdout=" . State.Output . " stderr=" . State.ErrorText)
 		AssertEqual(1, State.Calls)
-		AssertEqual(0, State.Code, "The native selection age subject must satisfy its business oracle.")
+		AssertEqual(0, State.Code, "The native selection age subject must satisfy its business oracle: "
+			. State.Output . State.ErrorText)
 		AssertEqual("", State.ErrorText)
 		AssertContains(State.Output, "PASS uia-selection-native64 " . Mode)
 	} catch as Err {

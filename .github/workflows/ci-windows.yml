@@ -40,6 +40,10 @@ on:
         description: Unit scope JSON from the change impact plan (mode, rows, files)
         required: true
         type: string
+      tail:
+        description: True when the change impact plan runs the stages after Unit (always outside a narrowed run)
+        required: true
+        type: boolean
     secrets:
       WINDOWS_SIGNING_CERTIFICATE_BASE64:
         description: Code-signing PFX, base64; passed on release runs only
@@ -529,6 +533,7 @@ jobs:
   integration-ahk:
     name: 'Integration tests'
     needs: [test-ahk]
+    if: inputs.tail
     runs-on: windows-latest
     outputs:
       ci_predecessors: ${{ toJSON(needs) }}
@@ -1588,7 +1593,7 @@ jobs:
   windows-ok:
     name: 'Verdict (All mandatory results)'
     needs: [launch-windows]
-    if: always()
+    if: always() && inputs.tail
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1615,3 +1620,29 @@ jobs:
           NEEDS="$(node tools/ci/ci-stage-status.cjs complete windows)"
           export NEEDS
           node tools/test/desktop-ci-evidence.cjs verify windows "$RUNNER_TEMP/launch-evidence"
+
+  # The verdict of a run whose changes reach this lane's unit tests alone: the
+  # persisted plan must leave the later stages out, and the Unit stage pass. It
+  # proves the rows it ran, never those stages, which keep their older proof.
+  windows-rows-ok:
+    name: 'Verdict (Unit tests only)'
+    needs: [test-ahk]
+    if: always() && !inputs.tail
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Download the original validated plan
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-publication-plan-${{ github.sha }}-${{ github.run_id }}
+          path: publication-plan
+
+      - name: Require the Unit stage the plan decided
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node tools/ci/unit-verdict.cjs windows publication-plan/ci-publication-plan.json

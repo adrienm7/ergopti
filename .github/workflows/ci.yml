@@ -117,11 +117,13 @@ jobs:
   # A reserved word or a missing include stops every AutoHotkey test at once, and
   # the Windows matrix then takes ten minutes to say so on fourteen runners. The
   # pinned interpreter loads the driver and both test runners here, under Wine and
-  # without running them. It starts with the release plan and ends before it, so
-  # it adds nothing to the critical path. The Windows lane stays the authority:
-  # no test runs here, because its runners give the real answer minutes later.
+  # without running them. It runs only when the plan runs the Windows lane, which
+  # waits a minute and a half for it. The Windows lane stays the authority: no
+  # test runs here, because its runners give the real answer minutes later.
   windows-load:
     name: 'Load the Windows driver (Wine)'
+    needs: [validate]
+    if: needs.validate.outputs.lane_windows == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -167,7 +169,11 @@ jobs:
       unit_scope_windows: ${{ steps.scope.outputs.unit_scope_windows }}
       unit_scope_macos: ${{ steps.scope.outputs.unit_scope_macos }}
       unit_scope_linux: ${{ steps.scope.outputs.unit_scope_linux }}
+      tail_windows: ${{ steps.scope.outputs.tail_windows }}
+      tail_macos: ${{ steps.scope.outputs.tail_macos }}
+      tail_linux: ${{ steps.scope.outputs.tail_linux }}
       common_site: ${{ steps.scope.outputs.common_site }}
+      common_scope: ${{ steps.scope.outputs.common_scope }}
 
     steps:
       # A depth-1 clone without tags, which the checks below expect.
@@ -473,16 +479,19 @@ jobs:
 
       # A dev push that publishes nothing, or a pull request, runs only the
       # native lanes its changed files affect (change-impact.cjs, the planner
-      # verify-change shares). A dev push counts each lane's changes from the
-      # newest dev push whose verdict for that lane was green. Shared
-      # infrastructure and unclassified paths run every lane; main, manual and
-      # publishing runs keep every lane, and the nightly full run
-      # (ci-nightly.yml) catches what a narrowed run left out. Inside a running
-      # lane, a change made only of feature sources and tests runs the Unit rows
-      # of those features' tests alone (unit-scope.cjs); Common's site chain
-      # runs only when a changed file reaches a site page or a shared UI window,
-      # counted from the newest dev push whose site judge passed. Every decision
-      # goes to the run summary. It reads the CI run listing, hence the job's
+      # verify-change shares). A dev push counts each part's changes (a Unit row,
+      # a lane's later stages, a Common lot, the site chain) from the newest dev
+      # run that proved that part green (job-ledger.cjs), so a job green on the
+      # same inputs is not run again; a part a newer run left red runs whole
+      # until it is green, and the plan names it. Shared infrastructure and
+      # unclassified paths run everything; main, manual and publishing runs keep
+      # everything, and the nightly full run (ci-nightly.yml) catches what a
+      # narrowed run left out. Inside a running lane, a change made only of
+      # feature sources and tests runs the Unit rows of those features' tests
+      # alone (unit-scope.cjs), and the later stages run only when a change can
+      # reach a package. A waiting push that a newer one replaces ran no job, so
+      # its files still count from the older proof. Every decision goes to the
+      # run summary. It reads the CI run listing, hence the job's
       # actions: read.
       - name: Plan the native lanes the changes affect
         id: scope
@@ -514,6 +523,11 @@ jobs:
           CI_PLAN_UNIT_ROWS_WINDOWS: ${{ steps.scope.outputs.unit_rows_windows }}
           CI_PLAN_UNIT_ROWS_MACOS: ${{ steps.scope.outputs.unit_rows_macos }}
           CI_PLAN_UNIT_ROWS_LINUX: ${{ steps.scope.outputs.unit_rows_linux }}
+          CI_PLAN_TAIL_WINDOWS: ${{ steps.scope.outputs.tail_windows }}
+          CI_PLAN_TAIL_MACOS: ${{ steps.scope.outputs.tail_macos }}
+          CI_PLAN_TAIL_LINUX: ${{ steps.scope.outputs.tail_linux }}
+          CI_PLAN_COMMON_CHECKS: ${{ steps.scope.outputs.common_checks }}
+          CI_PLAN_CARRIED_REDS: ${{ steps.scope.outputs.carried_reds }}
           CI_PLAN_COMMON_SITE: ${{ steps.scope.outputs.common_site }}
           CI_PLAN_SITE_SOURCE_RUN: ${{ steps.scope.outputs.site_source_run }}
           CI_PLAN_SITE_SOURCE_SHA: ${{ steps.scope.outputs.site_source_sha }}
@@ -560,6 +574,7 @@ jobs:
       prerelease: ${{ needs.validate.outputs.prerelease }}
       channel: ${{ needs.validate.outputs.channel }}
       unit_scope: ${{ needs.validate.outputs.unit_scope_macos }}
+      tail: ${{ needs.validate.outputs.tail_macos == 'true' }}
     secrets:
       SPARKLE_PUBLIC_KEY: ${{ secrets.SPARKLE_PUBLIC_KEY }}
       SPARKLE_ED_PRIVATE_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.SPARKLE_ED_PRIVATE_KEY || '' }}
@@ -586,6 +601,7 @@ jobs:
       prerelease: ${{ needs.validate.outputs.prerelease }}
       channel: ${{ needs.validate.outputs.channel }}
       unit_scope: ${{ needs.validate.outputs.unit_scope_windows }}
+      tail: ${{ needs.validate.outputs.tail_windows == 'true' }}
     secrets:
       WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ needs.validate.outputs.release == 'true' && secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 || '' }}
       WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ needs.validate.outputs.release == 'true' && secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD || '' }}
@@ -609,6 +625,7 @@ jobs:
       channel: ${{ needs.validate.outputs.channel }}
       linux_bundle: ${{ needs.validate.outputs.linux_bundle }}
       unit_scope: ${{ needs.validate.outputs.unit_scope_linux }}
+      tail: ${{ needs.validate.outputs.tail_linux == 'true' }}
     secrets:
       UPDATE_SIGNING_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.UPDATE_SIGNING_KEY || '' }}
 
@@ -625,6 +642,7 @@ jobs:
     with:
       common_plan: ${{ needs.prepare-common.outputs.plan }}
       site: ${{ needs.validate.outputs.common_site == 'true' }}
+      common_scope: ${{ needs.validate.outputs.common_scope }}
       release: ${{ needs.validate.outputs.release == 'true' }}
       version: ${{ needs.validate.outputs.version }}
       tag: ${{ needs.validate.outputs.tag }}

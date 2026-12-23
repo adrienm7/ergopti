@@ -777,6 +777,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-reserved-words.cjs"],
 			"repro": "node tools/test/test-ahk-reserved-words.cjs"
+		},
+		{
+			"id": "js-ci-part-plan",
+			"ordinal": 925,
+			"name": "a dev push runs only what its files can break, carries every older red until it is green, and leaves no path unclassified",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-part-plan.cjs"],
+			"repro": "npm run test:ci-part-plan"
 		}
 	]
 }
