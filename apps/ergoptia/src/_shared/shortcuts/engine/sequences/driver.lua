@@ -159,6 +159,22 @@ function M.owner(spec)
 	return owner
 end
 
+--- What a window that draws the shortcuts reads (listing.lua), refused ones included.
+--- @param driver string "macos" or "linux".
+--- @param owner table The adapter's M.owner().
+--- @param manifest table The driver's manifest reader.
+--- @param read_config function () -> decoded config.toml, read only while nothing runs;
+---   raises on an unreadable file.
+--- @return table rows
+function M.list(driver, owner, manifest, read_config)
+	local session = owner.session()
+	local options = session and session.options or Config.options((read_config()), {
+		driver = driver, slots = M.assigned_slots(), manifest_default = manifest.default_for,
+		manifest_rows = manifest.declared_section_entries,
+	})
+	return require("shortcuts.engine.sequences.listing").list(options, session ~= nil and owner.deps().active())
+end
+
 --- The ports of the sequence editor that read the same modules on every Lua driver.
 --- @param driver string "macos" or "linux".
 --- @param sequences table The driver's running shortcuts (suspend).

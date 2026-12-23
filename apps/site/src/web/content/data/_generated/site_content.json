@@ -43463,7 +43463,7 @@
 		],
 		"tests": {
 			"js_checks": 956,
-			"windows_ahk_files": 2103,
+			"windows_ahk_files": 2104,
 			"macos_lua_files": 2480,
 			"linux_lua_files": 1134,
 			"shared_lua_files": 2

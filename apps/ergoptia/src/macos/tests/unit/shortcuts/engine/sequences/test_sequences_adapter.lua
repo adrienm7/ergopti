@@ -327,3 +327,5 @@ helpers.describe("shortcut sequences: macOS adapter: what lets a key through", f
 		restore()
 	end)
 end)
+
+require("tests.lua.shortcuts.sequence_listing_adapter_contract")(helpers, fixture, restore)

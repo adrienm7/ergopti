@@ -25,6 +25,7 @@
 
 #Include %A_LineFile%\..\engine.ahk
 #Include %A_LineFile%\..\release_runtime.ahk
+#Include %A_LineFile%\..\listing.ahk
 
 global SHORTCUT_SEQUENCES_RUNTIME := ""
 
@@ -207,10 +208,16 @@ ShortcutSequencesStart(Cache) {
 	if SHORTCUT_SEQUENCES_RUNTIME != ""
 		throw Error("shortcut sequences: start called twice", -1)
 	Options := _ShortcutSequencesOptions(Cache)
-	Engine := ShortcutSequenceEngine(Options)
+	; While the Shortcuts category is off the engine holds no binding: no hotkey, no
+	; watcher and no pair for the tap-holds.
+	On := IsCategoryGated("Shortcuts")
+	Bound := Options.Clone()
+	if !On
+		Bound["bindings"] := []
+	Engine := ShortcutSequenceEngine(Bound)
 	for Problem in Engine.Problems()
 		LoggerWarn("Shortcuts", "Shortcut sequence {1} not bound: {2} {3}.", Problem["trigger"], Problem["kind"], Problem["other"])
-	Runtime := Map("engine", Engine, "options", Options, "handles", [], "generation", 0, "capture", "",
+	Runtime := Map("engine", Engine, "options", Options, "on", On, "handles", [], "generation", 0, "capture", "",
 		"watcher", "", "hints_shown", false, "modifier_down", "", "modifier_at", 0, "modifier_clean", false,
 		"held", Map(), "held_steps", Map(),
 		"chord", ReleaseChord(Engine.ReleasePairs(), Options["modifier_tap_max_ms"]),
@@ -261,6 +268,33 @@ ShortcutSequencesStop() {
 ShortcutSequencesReload(Cache) {
 	ShortcutSequencesStop()
 	ShortcutSequencesStart(Cache)
+}
+
+/**
+ * Follows the Shortcuts category gate just published, live.
+ * @returns {Boolean} False when the configuration could not be read; logged.
+ */
+ShortcutSequencesFollowCategory() {
+	global ConfigurationFile
+	try ShortcutSequencesReload(ParseConfigTomlFile(ConfigurationFile))
+	catch as Err {
+		LoggerError("Shortcuts", "The shortcut sequences could not follow the Shortcuts switch: {1}.", Err.Message)
+		return false
+	}
+	return true
+}
+
+/**
+ * Every double tap, sequence and release, refused ones included, for a window that
+ * draws them. The configuration is read only while nothing runs.
+ * @returns {Array} See ShortcutSequenceListing.
+ */
+ShortcutSequencesList() {
+	global SHORTCUT_SEQUENCES_RUNTIME, ConfigurationFile
+	Runtime := SHORTCUT_SEQUENCES_RUNTIME
+	if Runtime == ""
+		return ShortcutSequenceListing(_ShortcutSequencesOptions(ParseConfigTomlFile(ConfigurationFile)), false)
+	return ShortcutSequenceListing(Runtime["options"], Runtime["on"] && !A_IsSuspended)
 }
 
 ; The lowercased process name of the active window, "" when none.
