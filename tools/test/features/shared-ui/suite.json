@@ -1172,8 +1172,16 @@
 			"repro": "npm run test:site-downloads"
 		},
 		{
-			"id": "subject-hues",
+			"id": "layout-licences",
 			"ordinal": 954,
+			"name": "layout analysis: every layout names its licence, linked to its text, or says none is known",
+			"cmd": "node",
+			"args": ["tools/test/test-layout-licences.cjs"],
+			"repro": "npm run test:layout-licences"
+		},
+		{
+			"id": "subject-hues",
+			"ordinal": 955,
 			"name": "one hue per tab, AAA on every ground and apart for every vision",
 			"cmd": "node",
 			"args": ["tools/test/test-subject-hues.cjs"],
@@ -1181,19 +1189,11 @@
 		},
 		{
 			"id": "answer-charts",
-			"ordinal": 955,
+			"ordinal": 956,
 			"name": "the drawings of the answer blocks keep honest axes and whole tables",
 			"cmd": "node",
 			"args": ["tools/test/test-answer-charts.cjs"],
 			"repro": "npm run test:answer-charts"
-		},
-		{
-			"id": "layout-licences",
-			"ordinal": 953,
-			"name": "layout analysis: every layout names its licence, linked to its text, or says none is known",
-			"cmd": "node",
-			"args": ["tools/test/test-layout-licences.cjs"],
-			"repro": "npm run test:layout-licences"
 		}
 	]
 }
