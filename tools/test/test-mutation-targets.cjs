@@ -2201,6 +2201,10 @@ suite('14/ Update Channel Registry', () => {
 		assert.deepEqual(
 			vectors.offer.map((vector) => vector.id),
 			[
+				'major_to_oldest_supported',
+				'major_to_last_stable',
+				'major_to_dev_of_former_series',
+				'former_stable_never_to_major',
 				'same_channel_newer',
 				'same_channel_equal',
 				'same_channel_older',
@@ -2223,6 +2227,7 @@ suite('14/ Update Channel Registry', () => {
 		assert.deepEqual(
 			vectors.pick.map((vector) => vector.id),
 			[
+				'dev_major_stable_over_former_series',
 				'main_highest_semver',
 				'dev_counter_not_text',
 				'dev_release_core_after_legacy',
