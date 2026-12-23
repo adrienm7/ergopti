@@ -56,6 +56,8 @@ const FINGERING_CSS = fs.readFileSync(
 // WCAG 1.4.11 (non-text) and 1.4.3 (text) floors.
 const NON_TEXT_CONTRAST = 3;
 const TEXT_CONTRAST = 4.5;
+// WCAG 1.4.6 (enhanced text).
+const ENHANCED_CONTRAST = 7;
 // The dataviz validator's normal-vision floor between neighbouring categories.
 const NORMAL_VISION_DELTA_E = 15;
 // The share of the finger's hue in its key's tint (fingering_editor.css).
@@ -83,14 +85,13 @@ function token(declarations, name) {
 
 /** The chart look's tokens of one theme, the surface and text resolved. */
 function theme(dark) {
-	const chart = THEME.slice(THEME.indexOf('5/ Chart look'));
-	const tokens = dark ? block(chart, ":root[data-theme='dark']") : block(chart, ':root');
+	const scale = dark ? block(THEME, ":root[data-theme='dark']") : THEME;
 	return {
-		surface: dark ? token(THEME, 'theme-gray5-dark') : '#ffffff',
-		text: dark ? '#ffffff' : token(THEME, 'theme-label'),
-		low: token(tokens, 'theme-chart-ramp-low'),
-		edge: token(tokens, 'theme-chart-ramp-edge'),
-		cats: [1, 2, 3, 4].map((n) => token(tokens, 'theme-chart-cat-' + n))
+		surface: token(scale, 'scale-card'),
+		text: token(scale, 'scale-strong'),
+		low: token(scale, 'scale-chart-ramp-low'),
+		edge: token(scale, 'scale-chart-ramp-edge'),
+		cats: [1, 2, 3, 4].map((n) => token(scale, 'scale-chart-cat-' + n))
 	};
 }
 
@@ -200,37 +201,24 @@ for (const dark of [false, true]) {
 	}
 }
 
-// 3/ The metrics dashboards' muted text
-const metricsLook = THEME.slice(THEME.indexOf('4/ Metrics look'), THEME.indexOf('5/ Chart look'));
 /**
  * A token's colour, following var() references through a page's own
- * custom properties first, then through the theme.
+ * custom properties first, then through the theme (or the given one).
  */
-function resolve(value, local = '') {
+function resolve(value, local = '', source = THEME) {
 	const ref = value.match(/^var\(--([a-z0-9-]+)\)$/);
 	if (!ref) return value;
 	const own = local.match(new RegExp('--' + ref[1] + ':\\s*([^;]+);'));
-	return resolve(own ? own[1].trim() : token(THEME, ref[1]), local);
+	return resolve(own ? own[1].trim() : token(source, ref[1]), local, source);
 }
-for (const dark of [false, true]) {
-	const tokens = dark
-		? block(metricsLook, ":root[data-theme='dark']")
-		: block(metricsLook, ':root');
-	const muted = channels(resolve(token(tokens, 'theme-metrics-text-muted')));
-	for (const ground of ['theme-metrics-bg', 'theme-metrics-panel', 'theme-metrics-th-bg'])
-		assert.ok(
-			contrast(muted, channels(resolve(token(tokens, ground)))) >= TEXT_CONTRAST,
-			(dark ? 'dark' : 'light') + ': muted metrics text must be readable on ' + ground
-		);
-}
-
+// The dark values of the scale first: what a page reads on a dark system.
+const DARK_THEME = block(THEME, ":root[data-theme='dark']") + THEME;
 // 4/ The onboarding and the download window (a11y-cvd-2026-11-18)
 const ONBOARDING_CSS = fs.readFileSync(shared('ui', 'onboarding', 'style.css'), 'utf8');
-const DOWNLOAD_CSS = fs.readFileSync(shared('ui', 'download_window', 'style.css'), 'utf8');
 // A page may alias a theme colour as its own custom property (the onboarding pins
 // its accent to the light blue): the measured colour is the one the alias names.
-const PAGE_TOKENS = [ONBOARDING_CSS, DOWNLOAD_CSS]
-	.map((css) => [...css.matchAll(/(?:^|\n):root \{([^}]*)\}/g)].map((m) => m[1]).join('\n'))
+const PAGE_TOKENS = [...ONBOARDING_CSS.matchAll(/(?:^|\n):root \{([^}]*)\}/g)]
+	.map((m) => m[1])
 	.join('\n');
 /** A plain property's value in a block of declarations. */
 function prop(declarations, name) {
@@ -239,20 +227,21 @@ function prop(declarations, name) {
 	return match[1].trim();
 }
 /** A colour of a stylesheet, its var() resolved through the theme; rgba() composed on a ground. */
-function paint(value, ground) {
-	const rgba = value.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
+function paint(value, ground, source = THEME) {
+	const spelled = value.replace(/var\(--([a-z0-9-]+-rgb)\)/, (_, name) => token(source, name));
+	const rgba = spelled.match(/^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/);
 	if (rgba) {
 		const alpha = Number(rgba[4]);
 		return [1, 2, 3].map((i, j) => (Number(rgba[i]) / 255) * alpha + ground[j] * (1 - alpha));
 	}
-	return channels(resolve(value, PAGE_TOKENS));
+	return channels(resolve(value, PAGE_TOKENS, source));
 }
 const readable = (fg, bg, what) =>
 	assert.ok(contrast(fg, bg) >= TEXT_CONTRAST, what + ': ' + contrast(fg, bg).toFixed(2) + ':1');
 /** The page ground: the body block that sets one (an earlier « html, body » sets sizes only). */
-function ground(css) {
+function ground(css, source) {
 	for (const match of css.matchAll(/(?:^|\n)body \{([^}]*)\}/g))
-		if (/background:/.test(match[1])) return paint(prop(match[1], 'background'));
+		if (/background:/.test(match[1])) return paint(prop(match[1], 'background'), undefined, source);
 	assert.fail('No body background');
 }
 const page = ground(ONBOARDING_CSS);
@@ -292,16 +281,62 @@ for (const [what, colour] of [
 		contrast(paint(colour), page) >= NON_TEXT_CONTRAST,
 		'step dot ' + what + ' must stand out of the page'
 	);
-// The download window's statistics were #888 (4.4:1), its Cancel red 4.1:1 on its wash.
-const windowGround = ground(DOWNLOAD_CSS);
-for (const selector of ['#model', '#subtitle', '#stats', '#detail-line'])
-	readable(paint(prop(block(DOWNLOAD_CSS, selector), 'color')), windowGround, selector);
-const cancel = block(DOWNLOAD_CSS, '#btn-cancel');
-readable(
-	paint(prop(cancel, 'color')),
-	paint(prop(cancel, 'background'), windowGround),
-	'download Cancel'
-);
+// The windows that were always dark or always light follow the system
+// (maintainer, 2026-12-22). Their small texts and buttons keep the enhanced
+// contrast (WCAG 1.4.6) in both appearances: the statistics were #888 (4.4:1), Cancel 4.1:1
+// on its wash, the empty release list #555 (2.3:1) and the release footer #666.
+const FOLLOWING_WINDOWS = {
+	download_window: ['.model', '.subtitle', '.stats', '.detail-line', '.pct.error', '.btn-cancel'],
+	changelog: [
+		'.release-list-empty',
+		'.release-body .release-footer p',
+		'.empty-notes',
+		'.btn-github'
+	],
+	token_prompt: ['.link-section', '.instruction', '.btn-validate:hover'],
+	numeric_prompt: ['.prompt-hint', '.range-hint', '.error', 'button', '.save-button:hover'],
+	model_browser: ['.chip', '.chip.default', '.btn-use'],
+	paths_editor: ['.subtitle', '.tag-default', '.tag-modified', '.btn-browse'],
+	personal_info_editor: ['.cancel', '.save'],
+	release_notes: ['.empty-notes']
+};
+const APPEARANCES = [THEME, DARK_THEME];
+for (const [id, selectors] of Object.entries(FOLLOWING_WINDOWS)) {
+	assert.doesNotMatch(
+		fs.readFileSync(shared('ui', id, 'index.html'), 'utf8'),
+		/<html [^>]*data-theme=/,
+		id + ' must follow the system, not pin an appearance'
+	);
+	const css = fs.readFileSync(shared('ui', id, 'style.css'), 'utf8');
+	const own = [...css.matchAll(/(?:^|\n):root \{([^}]*)\}/g)].map((m) => m[1]).join('\n');
+	for (const source of APPEARANCES) {
+		const windowGround = ground(css, own + source);
+		for (const selector of selectors) {
+			const rule = block(css, '\n' + selector);
+			// A hover rule sets its background and keeps the text of the button's own rule.
+			const text = /\bcolor:/.test(rule)
+				? rule
+				: block(css, '\n' + selector.replace(/:hover$/, ''));
+			const back = /background:/.test(rule)
+				? paint(prop(rule, 'background'), windowGround, own + source)
+				: windowGround;
+			const ratio = contrast(paint(prop(text, 'color'), windowGround, own + source), back);
+			const mode = source === THEME ? 'light' : 'dark';
+			assert.ok(ratio >= ENHANCED_CONTRAST, `${mode} ${id} ${selector}: ${ratio.toFixed(2)}:1`);
+		}
+	}
+}
+
+// The colour-blind setting under high contrast: that look's green and red won
+// over the blue and orange pair in a light appearance, the two hues the setting
+// exists to avoid.
+{
+	const pair = block(THEME, ":root[data-a11y-contrast='high'][data-a11y-colors='cvd']");
+	const [good, bad] = ['good', 'bad'].map((name) => channels(token(pair, `theme-${name}-text`)));
+	assert.ok(good[2] > good[0] && bad[0] > bad[2], 'a better value is blue, a worse one orange');
+	for (const colour of [good, bad])
+		assert.ok(contrast(colour, channels('#000000')) >= ENHANCED_CONTRAST, 'on black');
+}
 
 // 5/ The score settings' section marks (studio-section-marks): the sections'
 // icons and edges took the chart hues, whose orange and yellow fell to 2.2:1 on
@@ -352,20 +387,35 @@ for (const dark of [false, true]) {
 // layout left the badge unobscured (Chromium on Linux).
 const APPS_CSS = fs.readFileSync(shared('ui', 'metrics_apps', 'style.css'), 'utf8');
 const APPS_DARK = APPS_CSS.slice(APPS_CSS.indexOf('@media (prefers-color-scheme: dark)'));
+/** A wash « rgba(var(--scale-<role>-rgb), <alpha or var(--own)>) » painted on a ground. */
+function washed(value, own, ground, dark) {
+	const wash = value.match(
+		/^rgba\(var\(--(scale-[a-z-]+)-rgb\), (?:var\(--([a-z-]+)\)|([\d.]+))\)$/
+	);
+	assert.ok(wash, 'not a wash of the colour scale: ' + value);
+	const alpha = Number(wash[3] ?? token(own, wash[2]));
+	const hue = channels(themeColour(wash[1], dark));
+	return hue.map((v, i) => v * alpha + ground[i] * (1 - alpha));
+}
 for (const dark of [false, true]) {
 	const mode = dark ? 'dark' : 'light';
 	const light = block(APPS_CSS, ':root');
-	const own = dark ? block(APPS_DARK, ':root') : light;
-	const metrics = dark
-		? block(metricsLook, ":root[data-theme='dark']")
-		: block(metricsLook, ':root');
-	const pageGround = channels(resolve(token(metrics, 'theme-metrics-bg')));
-	const tint = token(own, 'hs-bg').match(/^rgba\(var\(--kpi-hs-rgb\),\s*([\d.]+)\)$/);
-	assert.ok(tint, mode + ': the productivity card is a wash of its hue');
-	const card = paint(`rgba(${token(own, 'kpi-hs-rgb')}, ${tint[1]})`, pageGround);
-	const badge = paint(token(own, 'score-neutral-bg'), card);
-	const text = channels(resolve(token(own, 'score-neutral-color'), own + light));
-	readable(text, badge, mode + ': neutral productivity score');
+	// The dark appearance's own declarations are read first.
+	const own = (dark ? block(APPS_DARK, ':root') : '') + light;
+	const card = washed(
+		token(light, 'hs-bg'),
+		own,
+		channels(themeColour('theme-metrics-bg', dark)),
+		dark
+	);
+	const badge = washed(token(light, 'score-neutral-bg'), own, card, dark);
+	assert.equal(token(light, 'score-neutral-color'), 'var(--text-muted)');
+	assert.equal(token(light, 'text-muted'), 'var(--theme-metrics-text-muted)');
+	readable(
+		channels(themeColour('theme-metrics-text-muted', dark)),
+		badge,
+		mode + ': neutral productivity score'
+	);
 }
 
 // 7/ The shared text tokens at the AAA floor (a11y-aaa-2026-11-24)
@@ -373,7 +423,6 @@ for (const dark of [false, true]) {
 // text, the secondary and muted greys 4.5:1 to 6:1, the dialog and status
 // colours 5.1:1 to 6.5:1. Each shared text token must hold 7:1 on every
 // ground it is read on, in both themes; the browser scan measures the pages.
-const ENHANCED_CONTRAST = 7;
 const TEXT_ON_GROUNDS = [
 	['theme-text', SURFACES],
 	['theme-sub', SURFACES],
@@ -381,7 +430,10 @@ const TEXT_ON_GROUNDS = [
 	['theme-dialog-muted', ['theme-dialog-background', 'theme-dialog-panel']],
 	['theme-dialog-ok', ['theme-dialog-background', 'theme-dialog-panel']],
 	['theme-dialog-fail', ['theme-dialog-background', 'theme-dialog-panel']],
-	['theme-metrics-text-muted', ['theme-metrics-bg', 'theme-metrics-panel', 'theme-metrics-th-bg']],
+	...['theme-metrics-text', 'theme-metrics-text-muted'].map((text) => [
+		text,
+		['bg', 'panel', 'th-bg', 'th-hover', 'td-hover'].map((ground) => 'theme-metrics-' + ground)
+	]),
 	['theme-good-text', ['theme-surface', 'theme-surface-2']],
 	['theme-bad-text', ['theme-surface', 'theme-surface-2']]
 ];

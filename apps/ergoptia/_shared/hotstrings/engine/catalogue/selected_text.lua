@@ -13,7 +13,7 @@
 --- FEATURES & RATIONALE:
 --- 1. From the editor itself the shortcut closes it and reads nothing.
 --- 2. The selection is read before the editor takes the focus. With no text from
----    any of the three, the shortcut is the window toggle.
+---    any of the three it opens an empty form, or toggles an editor already open.
 --- 3. A text over the limit is refused, never cut: the page says so.
 --- 4. The text never reaches the log.
 --- ==============================================================================
@@ -21,7 +21,7 @@
 local M = {}
 
 --- Runs the shortcut that opens the editor.
---- @param ports table { in_editor = fn() -> boolean, toggle = fn() -> any,
+--- @param ports table { in_editor = fn() -> boolean, is_open = fn() -> boolean, toggle = fn() -> any,
 ---   capture = fn(done), typed_word = fn() -> string|nil, open = fn(intent) -> any }
 --- @return any result The toggle's or the opening's, true while the text is awaited.
 function M.open_from_shortcut(ports)
@@ -34,8 +34,10 @@ function M.open_from_shortcut(ports)
 		if text or too_long then
 			result = ports.open({ kind = "create", trigger = "", output = text or "", source = source or "selection",
 				too_long = too_long })
-		else
+		elseif ports.is_open() then
 			result = ports.toggle()
+		else
+			result = ports.open({ kind = "create", trigger = "", output = "", source = "none" })
 		end
 	end)
 	return result

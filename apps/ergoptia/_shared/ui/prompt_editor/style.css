@@ -28,21 +28,12 @@
 	--text: var(--theme-text);
 	--sub: var(--theme-sub);
 	/* Hints and chips are small text: 7:1 on their ground in both appearances (WCAG 1.4.6). */
-	--hint: var(--theme-hue-48484c);
+	--hint: var(--theme-sub);
 	--accent: var(--theme-accent);
 	--danger: var(--theme-danger);
-	--chip-bg: var(--theme-hue-ddeeff);
-	--chip-c: var(--theme-hue-0a3a6e);
-	--chip-bd: rgba(26, 75, 191, 0.22);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--hint: var(--theme-hue-c4c4ca);
-		--chip-bg: var(--theme-hue-183060);
-		--chip-c: var(--theme-hue-c6d8f5);
-		--chip-bd: rgba(147, 184, 248, 0.28);
-	}
+	--chip-bg: var(--theme-accent-soft);
+	--chip-c: var(--theme-accent);
+	--chip-bd: rgba(var(--scale-blue-series-rgb), 0.3);
 }
 
 /* ================================ */
@@ -135,7 +126,7 @@ select {
 input:focus,
 select:focus {
 	border-color: var(--accent);
-	box-shadow: 0 0 0 0.1875rem rgba(0, 122, 255, 0.16);
+	box-shadow: 0 0 0 0.1875rem var(--theme-accent-soft);
 }
 
 /* ========================================= */
@@ -176,7 +167,7 @@ select:focus {
 
 .output-editor:focus {
 	border-color: var(--accent);
-	box-shadow: 0 0 0 0.1875rem rgba(0, 122, 255, 0.16);
+	box-shadow: 0 0 0 0.1875rem var(--theme-accent-soft);
 }
 
 /* ================================= */
@@ -222,8 +213,8 @@ select:focus {
 }
 
 .tc-ph {
-	background: rgba(142, 142, 147, 0.12);
-	border: 0.0625rem solid rgba(142, 142, 147, 0.2);
+	background: rgba(var(--scale-text-rgb), 0.06);
+	border: 0.0625rem solid rgba(var(--scale-text-rgb), 0.15);
 	border-radius: 0.3125rem;
 	color: var(--hint);
 	display: inline-block;
@@ -266,7 +257,7 @@ select:focus {
 /* The dark appearance's accent is too light under white text (3.6:1): the
    save button keeps the deep blue in both (5.8:1, WCAG 1.4.3). */
 .btn-p {
-	background: var(--theme-hue-004a99);
+	background: var(--theme-accent-fill);
 	color: var(--theme-white);
 }
 
@@ -293,11 +284,11 @@ select:focus {
 /* ======================================= */
 /* ======================================= */
 
-#ac-popup {
+.ac-popup {
 	background: var(--surface);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.5rem;
-	box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.18);
+	box-shadow: 0 0.25rem 1rem rgba(var(--scale-shadow-rgb), 0.18);
 	display: none;
 	list-style: none;
 	min-width: 8.75rem;
@@ -306,7 +297,7 @@ select:focus {
 	z-index: 999;
 }
 
-#ac-popup.on {
+.ac-popup.on {
 	display: block;
 }
 

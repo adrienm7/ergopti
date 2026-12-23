@@ -80,10 +80,7 @@ HOTSTRING_IMPORT.registerSyntax('beeftext', (body, ctx) => {
 	return ctx.translate(body, /#\{(\w+)((?::(?:\\.|[^}\\])*)?)\}/g, (found, builder) => {
 		const [, name, rest] = found;
 		const args = rest
-			? rest
-					.slice(1)
-					.split(/(?<!\\):/)
-					.map((part) => part.replace(/\\(.)/g, '$1'))
+			? ctx.splitArguments(rest.slice(1), ':').map((part) => part.replace(/\\(.)/g, '$1'))
 			: [];
 		if (Object.prototype.hasOwnProperty.call(HANDLERS, name))
 			return HANDLERS[name](name, args, builder);

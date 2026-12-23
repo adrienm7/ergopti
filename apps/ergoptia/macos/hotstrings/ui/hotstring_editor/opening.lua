@@ -24,6 +24,7 @@ function M.open_from_shortcut(toggle)
 			local view = Editor.window()
 			return view ~= nil and require("core.ui.ui.builder").is_window_focused(view)
 		end,
+		is_open = Editor.is_open,
 		capture = require("hotstrings.adapters.editor_selection").capture,
 		typed_word = require("hotstrings.engine.expander").last_typed_word,
 		open = Editor.open_with_intent,

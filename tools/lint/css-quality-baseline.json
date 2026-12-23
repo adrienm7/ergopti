@@ -1,164 +1,73 @@
 {
 	"_comment": "Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-css-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 83,
-		"total": 8381,
-		"colour": 1272,
-		"id_selector": 455,
-		"specificity": 375,
-		"unlayered": 3596,
+		"files": 68,
+		"total": 4008,
+		"specificity": 367,
 		"important": 125,
-		"px": 2558
+		"colour": 834,
+		"id_selector": 73,
+		"px": 1617,
+		"unlayered": 992
 	},
 	"files": {
 		"apps/ergoptia/_shared/ui/action_picker/style.css": {
-			"colour": 2,
-			"id_selector": 58,
-			"specificity": 3,
-			"unlayered": 78
+			"specificity": 3
 		},
 		"apps/ergoptia/_shared/ui/changelog/style.css": {
-			"colour": 29,
-			"id_selector": 113,
-			"specificity": 2,
-			"unlayered": 103
-		},
-		"apps/ergoptia/_shared/ui/config_cleanup/style.css": {
-			"id_selector": 5,
-			"unlayered": 29
+			"specificity": 2
 		},
 		"apps/ergoptia/_shared/ui/download_window/style.css": {
-			"colour": 9,
-			"id_selector": 53,
-			"important": 1,
-			"unlayered": 59
-		},
-		"apps/ergoptia/_shared/ui/emulation_picker/style.css": {
-			"id_selector": 9,
-			"unlayered": 20
-		},
-		"apps/ergoptia/_shared/ui/error_dialog/style.css": {
-			"id_selector": 2,
-			"unlayered": 24
-		},
-		"apps/ergoptia/_shared/ui/field_report/style.css": {
-			"id_selector": 1,
-			"unlayered": 27
+			"important": 1
 		},
 		"apps/ergoptia/_shared/ui/healthcheck/style.css": {
-			"id_selector": 13,
-			"specificity": 2,
-			"unlayered": 56
+			"specificity": 2
 		},
 		"apps/ergoptia/_shared/ui/hotstring_editor/style.css": {
 			"colour": 14,
 			"id_selector": 22,
 			"important": 2,
-			"specificity": 7,
-			"unlayered": 169
+			"specificity": 7
 		},
 		"apps/ergoptia/_shared/ui/hotstrings_config_window/style.css": {
-			"colour": 2,
 			"important": 1,
-			"specificity": 2,
-			"unlayered": 47
-		},
-		"apps/ergoptia/_shared/ui/keep_awake_library/style.css": {
-			"unlayered": 39
-		},
-		"apps/ergoptia/_shared/ui/layout_editor_window/style.css": {
-			"colour": 1,
-			"unlayered": 23
-		},
-		"apps/ergoptia/_shared/ui/layout_manager/style.css": {
-			"unlayered": 40
+			"specificity": 2
 		},
 		"apps/ergoptia/_shared/ui/metrics_apps/style.css": {
-			"colour": 23,
-			"id_selector": 2,
 			"important": 2,
-			"specificity": 6,
-			"unlayered": 115
+			"specificity": 3
 		},
 		"apps/ergoptia/_shared/ui/metrics_typing/style.css": {
-			"colour": 100,
-			"id_selector": 9,
 			"important": 21,
-			"specificity": 41,
-			"unlayered": 217
+			"specificity": 37
 		},
 		"apps/ergoptia/_shared/ui/model_browser/style.css": {
-			"colour": 1,
-			"id_selector": 22,
 			"important": 1,
-			"specificity": 28,
-			"unlayered": 83
-		},
-		"apps/ergoptia/_shared/ui/numeric_prompt/style.css": {
-			"id_selector": 10,
-			"unlayered": 15
+			"specificity": 28
 		},
 		"apps/ergoptia/_shared/ui/onboarding/style.css": {
-			"colour": 4,
-			"id_selector": 4,
-			"specificity": 4,
-			"unlayered": 79
-		},
-		"apps/ergoptia/_shared/ui/paths_editor/style.css": {
-			"colour": 1,
-			"id_selector": 1,
-			"unlayered": 30
-		},
-		"apps/ergoptia/_shared/ui/personal_info_editor/style.css": {
-			"colour": 1,
-			"id_selector": 1,
-			"unlayered": 17
-		},
-		"apps/ergoptia/_shared/ui/prompt_editor/style.css": {
-			"colour": 7,
-			"id_selector": 2,
-			"unlayered": 32
-		},
-		"apps/ergoptia/_shared/ui/release_notes/style.css": {
-			"id_selector": 32,
-			"unlayered": 26
+			"specificity": 4
 		},
 		"apps/ergoptia/_shared/ui/theme.css": {
-			"colour": 278,
+			"colour": 94,
 			"important": 20,
-			"specificity": 5,
-			"unlayered": 49
-		},
-		"apps/ergoptia/_shared/ui/token_prompt/style.css": {
-			"colour": 14,
-			"id_selector": 16,
-			"unlayered": 21
+			"specificity": 4
 		},
 		"apps/ergoptia/_shared/ui/update_check/style.css": {
-			"id_selector": 29,
-			"important": 1,
-			"unlayered": 45
+			"important": 1
 		},
 		"apps/ergoptia/_shared/ui/user_workflows/style.css": {
-			"specificity": 1,
-			"unlayered": 49
+			"specificity": 1
 		},
 		"apps/ergotype/src/web/style.css": {
 			"id_selector": 1,
-			"px": 36,
-			"specificity": 19,
-			"unlayered": 71
+			"specificity": 19
 		},
 		"apps/lab/src/web/layout_editor/style.css": {
-			"colour": 2,
-			"px": 235,
-			"specificity": 22,
-			"unlayered": 199
+			"specificity": 22
 		},
 		"apps/lab/src/web/layout_try/style.css": {
-			"px": 14,
-			"specificity": 1,
-			"unlayered": 16
+			"specificity": 1
 		},
 		"apps/site/src/web/lib/components/A11ySettings.svelte": {
 			"colour": 17,
@@ -406,40 +315,21 @@
 			"specificity": 3,
 			"unlayered": 20
 		},
-		"packages/analysis/analyzer/src/web/analysis_panel.css": {
-			"px": 60,
-			"unlayered": 61
-		},
 		"packages/analysis/analyzer/src/web/board/keyviz_board.css": {
-			"specificity": 1,
-			"unlayered": 1
+			"specificity": 1
 		},
 		"packages/analysis/analyzer/src/web/board/worst_groups.css": {
-			"px": 45,
-			"specificity": 3,
-			"unlayered": 34
+			"specificity": 3
 		},
 		"packages/analysis/analyzer/src/web/fingering_editor.css": {
-			"px": 17,
-			"specificity": 2,
-			"unlayered": 19
-		},
-		"packages/analysis/analyzer/src/web/info_popover.css": {
-			"colour": 1,
-			"px": 26,
-			"unlayered": 12
+			"specificity": 2
 		},
 		"packages/analysis/analyzer/src/web/style.css": {
-			"colour": 1,
-			"px": 392,
-			"specificity": 29,
-			"unlayered": 372
+			"specificity": 29
 		},
 		"packages/analysis/optimizer/src/web/style.css": {
 			"id_selector": 2,
-			"px": 116,
-			"specificity": 6,
-			"unlayered": 212
+			"specificity": 6
 		},
 		"packages/features/hotstrings-web/src/web/HotstringEditor.svelte": {
 			"px": 2,
@@ -447,10 +337,9 @@
 			"unlayered": 4
 		},
 		"packages/layout/keyviz/src/web/keyviz.css": {
-			"colour": 125,
+			"colour": 69,
 			"px": 79,
-			"specificity": 56,
-			"unlayered": 115
+			"specificity": 56
 		}
 	}
 }

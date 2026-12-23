@@ -1,0 +1,166 @@
+{
+	"_comment": "Vectors of the minimum-system line a release's notes carry, replayed by the Lua port (one test per Lua driver), the page port and the AHK port. parse: the floors a text states, by name; an empty object when it states none. refuse: whether a system below the stated floor is refused, for one name and one running version; an unreadable running version ('') refuses nothing. pick: the 1-based release a channel offers and the newest newer release withheld from this system (0: none).",
+	"parse": [
+		{
+			"id": "markdown_line",
+			"text": "## Ergopti 1.4.0\n\nMinimum system: macOS 12.3, WebView2 99.0, WebKitGTK 2.36\n\nText.",
+			"floors": { "macOS": "12.3", "WebView2": "99.0", "WebKitGTK": "2.36" }
+		},
+		{
+			"id": "carriage_returns",
+			"text": "Notes\r\nMinimum system: macOS 12.3\r\nText",
+			"floors": { "macOS": "12.3" }
+		},
+		{
+			"id": "atom_escaped_html",
+			"text": "&lt;h2&gt;Ergopti 1.4.0&lt;/h2&gt;\n&lt;p&gt;Minimum system: macOS 12.3, WebKitGTK 2.36&lt;/p&gt;",
+			"floors": { "macOS": "12.3", "WebKitGTK": "2.36" }
+		},
+		{
+			"id": "markdown_escapes",
+			"text": "Minimum system: macOS 12\\.3, WebView2 99\\.0",
+			"floors": { "macOS": "12.3", "WebView2": "99.0" }
+		},
+		{
+			"id": "html",
+			"text": "<p>Minimum system: macOS 12.3</p>",
+			"floors": { "macOS": "12.3" }
+		},
+		{
+			"id": "first_line_wins",
+			"text": "Minimum system: macOS 12.3\n\nMinimum system: macOS 99.0",
+			"floors": { "macOS": "12.3" }
+		},
+		{
+			"id": "unknown_name_is_kept_apart",
+			"text": "Minimum system: Plan9 4.0, macOS 12.3",
+			"floors": { "Plan9": "4.0", "macOS": "12.3" }
+		},
+		{
+			"id": "malformed_entry_is_dropped",
+			"text": "Minimum system: macOS twelve, WebKitGTK 2.36",
+			"floors": { "WebKitGTK": "2.36" }
+		},
+		{
+			"id": "a_sentence_is_not_the_line",
+			"text": "- feat: read the Minimum system: macOS 12.3 line",
+			"floors": {}
+		},
+		{ "id": "no_line", "text": "Notes of an older release.", "floors": {} },
+		{ "id": "empty", "text": "", "floors": {} }
+	],
+	"refuse": [
+		{ "name": "macOS", "minimum": "12.3", "current": "11.7.10", "refused": true },
+		{ "name": "macOS", "minimum": "12.3", "current": "12.2.1", "refused": true },
+		{ "name": "macOS", "minimum": "12.3", "current": "12.3", "refused": false },
+		{ "name": "macOS", "minimum": "12.3", "current": "12.3.0", "refused": false },
+		{ "name": "macOS", "minimum": "12.3.0", "current": "12.3", "refused": false },
+		{ "name": "macOS", "minimum": "12.3", "current": "12.10", "refused": false },
+		{ "name": "macOS", "minimum": "12.3", "current": "27.0", "refused": false },
+		{ "name": "WebView2", "minimum": "99.0", "current": "98.0.1108.62", "refused": true },
+		{ "name": "WebView2", "minimum": "99.0", "current": "141.0.3537.71", "refused": false },
+		{ "name": "WebKitGTK", "minimum": "2.36", "current": "2.34.6", "refused": true },
+		{ "name": "WebKitGTK", "minimum": "2.36", "current": "2.52.6", "refused": false },
+		{ "name": "macOS", "minimum": "12.3", "current": "", "refused": false },
+		{ "name": "macOS", "minimum": "12.3", "current": "unknown", "refused": false }
+	],
+	"pick": [
+		{
+			"id": "old_system_stays_on_its_last_release",
+			"channel": "main",
+			"installed": "1.3.0",
+			"name": "macOS",
+			"system": "11.7.10",
+			"releases": [
+				{ "tag": "v1.4.0", "minimum": "12.3" },
+				{ "tag": "v1.3.0", "minimum": "11.0" }
+			],
+			"expect_index": 2,
+			"state": "up_to_date",
+			"withheld": "v1.4.0"
+		},
+		{
+			"id": "old_system_still_gets_its_own_updates",
+			"channel": "main",
+			"installed": "1.3.0",
+			"name": "macOS",
+			"system": "11.7.10",
+			"releases": [
+				{ "tag": "v1.4.0", "minimum": "12.3" },
+				{ "tag": "v1.3.1", "minimum": "11.0" },
+				{ "tag": "v1.3.0", "minimum": "11.0" }
+			],
+			"expect_index": 2,
+			"state": "available",
+			"withheld": "v1.4.0"
+		},
+		{
+			"id": "the_newest_withheld_release_is_named",
+			"channel": "main",
+			"installed": "1.3.0",
+			"name": "macOS",
+			"system": "11.7.10",
+			"releases": [
+				{ "tag": "v1.5.0", "minimum": "13.0" },
+				{ "tag": "v1.4.0", "minimum": "12.3" },
+				{ "tag": "v1.3.0", "minimum": "11.0" }
+			],
+			"expect_index": 3,
+			"state": "up_to_date",
+			"withheld": "v1.5.0"
+		},
+		{
+			"id": "a_system_at_the_floor_gets_the_newest",
+			"channel": "main",
+			"installed": "1.3.0",
+			"name": "macOS",
+			"system": "12.3",
+			"releases": [
+				{ "tag": "v1.4.0", "minimum": "12.3" },
+				{ "tag": "v1.3.0", "minimum": "11.0" }
+			],
+			"expect_index": 1,
+			"state": "available",
+			"withheld": ""
+		},
+		{
+			"id": "a_release_without_the_line_is_offered_as_before",
+			"channel": "main",
+			"installed": "1.3.0",
+			"name": "macOS",
+			"system": "11.7.10",
+			"releases": [
+				{ "tag": "v1.3.1", "minimum": "" },
+				{ "tag": "v1.3.0", "minimum": "" }
+			],
+			"expect_index": 1,
+			"state": "available",
+			"withheld": ""
+		},
+		{
+			"id": "an_unreadable_system_withholds_nothing",
+			"channel": "main",
+			"installed": "1.3.0",
+			"name": "WebKitGTK",
+			"system": "",
+			"releases": [
+				{ "tag": "v1.4.0", "minimum": "2.36" },
+				{ "tag": "v1.3.0", "minimum": "2.32" }
+			],
+			"expect_index": 1,
+			"state": "available",
+			"withheld": ""
+		},
+		{
+			"id": "nothing_this_system_runs_is_listed",
+			"channel": "main",
+			"installed": "1.3.0",
+			"name": "macOS",
+			"system": "11.7.10",
+			"releases": [{ "tag": "v1.4.0", "minimum": "12.3" }],
+			"expect_index": 0,
+			"state": "no_release",
+			"withheld": "v1.4.0"
+		}
+	]
+}

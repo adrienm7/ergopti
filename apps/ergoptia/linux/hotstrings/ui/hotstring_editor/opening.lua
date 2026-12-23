@@ -51,6 +51,7 @@ end
 function M.open_from_shortcut(toggle)
 	require("hotstrings.engine.catalogue.selected_text").open_from_shortcut({
 		in_editor = function() return require("core.ui.ui.webview_manager").is_frontmost("hotstring_editor") end,
+		is_open = function() return require("core.ui.ui.webview_manager").current_epoch("hotstring_editor") ~= nil end,
 		capture = require("hotstrings.adapters.editor_selection").capture,
 		typed_word = function() return _engine:typed_word() end,
 		open = M.open_with_intent,

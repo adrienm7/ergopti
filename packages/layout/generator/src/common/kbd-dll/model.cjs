@@ -62,7 +62,9 @@ function checkUnit(unit, path) {
 function checkCell(cell, path, deadIds) {
 	if (cell === null) return;
 	if (typeof cell !== 'object') fail('kbd_cell_invalid', path);
-	const kinds = ['char', 'dead', 'ligature'].filter((k) => Object.hasOwn(cell, k));
+	const kinds = ['char', 'dead', 'ligature'].filter((k) =>
+		Object.prototype.hasOwnProperty.call(cell, k)
+	);
 	if (kinds.length !== 1 || Object.keys(cell).length !== 1) fail('kbd_cell_invalid', path);
 	if (kinds[0] === 'char') checkUnit(cell.char, `${path}.char`);
 	if (kinds[0] === 'dead') {
@@ -97,7 +99,10 @@ function check(model) {
 	if (typeof model.lcid !== 'string' || !/^[0-9a-f]{4}$/.test(model.lcid) || model.lcid === '0000')
 		fail('kbd_lcid', 'lcid');
 	const flags = model.flags || [];
-	if (!Array.isArray(flags) || flags.some((f) => !Object.hasOwn(C.LOCALE_FLAGS, f)))
+	if (
+		!Array.isArray(flags) ||
+		flags.some((f) => !Object.prototype.hasOwnProperty.call(C.LOCALE_FLAGS, f))
+	)
 		fail('kbd_flag_unknown', 'flags');
 	// Absent for the 101/102-key keyboard every layout is for unless it says so.
 	if (model.keyboard_type !== undefined && model.keyboard_type !== 'jis')
@@ -214,7 +219,7 @@ function modifierKeys(model) {
 	const overrides = model.modifier_vks || {};
 	return modifierNames(model).map((name) => ({
 		name,
-		vk: Object.hasOwn(overrides, name) ? overrides[name] : C.MOD_VK[name],
+		vk: Object.prototype.hasOwnProperty.call(overrides, name) ? overrides[name] : C.MOD_VK[name],
 		bit: C.MOD_BITS[name]
 	}));
 }

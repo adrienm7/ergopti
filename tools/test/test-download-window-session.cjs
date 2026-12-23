@@ -15,6 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
+const { createClassList } = require('./support/class-list.cjs');
 
 const source = fs.readFileSync(
 	path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/download_window/script.js'),
@@ -39,18 +40,17 @@ const context = vm.createContext({
 	},
 	document: {
 		readyState: 'complete',
-		body: { classList: { add() {}, remove() {} } },
+		body: { classList: createClassList() },
 		getElementById(id) {
 			if (!elements.has(id))
 				elements.set(id, {
 					style: {},
-					classList: { add() {}, remove() {} }
+					classList: createClassList()
 				});
 			return elements.get(id);
 		}
 	}
 });
-require('./support/theme-tokens.cjs').installThemeTokens(context);
 vm.runInContext(hostBridge, context);
 vm.runInContext(source, context);
 assert.deepEqual(messages.splice(0), ['ready']);

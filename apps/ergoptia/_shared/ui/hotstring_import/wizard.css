@@ -6,165 +6,162 @@
 /* The import dialog of the personal hotstrings editor. It reuses the editor's */
 /* overlay, modal and button classes and its colour tokens; every size is in   */
 /* rem or em and every colour a custom property, so the theme drives it all.   */
-/* Its layer stands above the editor's reset and below the editor's rules,     */
-/* which are unlayered: it adds to them and never fights one.                  */
+/* It is loaded after the editor's sheet, adds to it and never fights a rule.  */
 /* =========================================================================== */
 
-@layer editor.import {
-	.import-modal {
-		--modal-width: 60rem;
-	}
+.import-modal {
+	--modal-width: 60rem;
+}
 
-	.import-intro,
-	.import-status {
-		color: var(--sub);
-		margin-block-end: 0.75rem;
-	}
+.import-intro,
+.import-status {
+	color: var(--sub);
+	margin-block-end: 0.75rem;
+}
 
-	.import-drop {
-		border: 0.125rem dashed var(--border);
-		border-radius: 0.75rem;
-		margin-block-end: 0.75rem;
-		padding: 1.25rem;
-		text-align: center;
-	}
+.import-drop {
+	border: 0.125rem dashed var(--border);
+	border-radius: 0.75rem;
+	margin-block-end: 0.75rem;
+	padding: 1.25rem;
+	text-align: center;
+}
 
-	.import-drop.over {
-		background: var(--tag-bg);
-		border-color: var(--accent);
-	}
+.import-drop.over {
+	background: var(--tag-bg);
+	border-color: var(--accent);
+}
 
-	.import-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		justify-content: center;
-		margin-block-start: 0.75rem;
-	}
+.import-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	justify-content: center;
+	margin-block-start: 0.75rem;
+}
 
-	.import-modal select,
-	.import-modal textarea {
-		background: var(--bg);
-		border: 0.0625rem solid var(--sub);
-		border-radius: 0.375rem;
-		color: var(--text);
-		font: inherit;
-		max-inline-size: 100%;
-		padding: 0.25rem 0.5rem;
-	}
+.import-modal select,
+.import-modal textarea {
+	background: var(--bg);
+	border: 0.0625rem solid var(--sub);
+	border-radius: 0.375rem;
+	color: var(--text);
+	font: inherit;
+	max-inline-size: 100%;
+	padding: 0.25rem 0.5rem;
+}
 
-	.import-detected {
-		margin-block-end: 0.75rem;
-	}
+.import-detected {
+	margin-block-end: 0.75rem;
+}
 
-	.import-detected h3 {
-		font-size: 1em;
-	}
+.import-detected h3 {
+	font-size: 1em;
+}
 
-	.import-detected code {
-		overflow-wrap: anywhere;
-	}
+.import-detected code {
+	overflow-wrap: anywhere;
+}
 
-	.import-detected li {
-		margin-block: 0.375rem;
-	}
+.import-detected li {
+	margin-block: 0.375rem;
+}
 
-	.import-paste,
-	.import-where {
-		margin-block-end: 0.75rem;
-	}
+.import-paste,
+.import-where {
+	margin-block-end: 0.75rem;
+}
 
-	.import-paste textarea {
-		display: block;
-		font-family: ui-monospace, monospace;
-		inline-size: 100%;
-		margin-block: 0.5rem;
-	}
+.import-paste textarea {
+	display: block;
+	font-family: ui-monospace, monospace;
+	inline-size: 100%;
+	margin-block: 0.5rem;
+}
 
-	.import-detected ul,
-	.import-where ul,
-	.import-group ul {
-		margin-inline-start: 1.25rem;
-	}
+.import-detected ul,
+.import-where ul,
+.import-group ul {
+	margin-inline-start: 1.25rem;
+}
 
-	.import-group {
-		border-block-start: 0.0625rem solid var(--border);
-		padding-block: 0.75rem;
-	}
+.import-group {
+	border-block-start: 0.0625rem solid var(--border);
+	padding-block: 0.75rem;
+}
 
-	.import-group-head {
-		align-items: center;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-block-end: 0.5rem;
-	}
+.import-group-head {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-block-end: 0.5rem;
+}
 
-	.import-group-head h3 {
-		flex: 1 1 12rem;
-		font-size: 1em;
-		overflow-wrap: anywhere;
-	}
+.import-group-head h3 {
+	flex: 1 1 12rem;
+	font-size: 1em;
+	overflow-wrap: anywhere;
+}
 
-	.import-table-wrap {
-		max-block-size: 50vh;
-		overflow: auto;
-	}
+.import-table-wrap {
+	max-block-size: 50vh;
+	overflow: auto;
+}
 
-	.import-table {
-		border-collapse: collapse;
-		inline-size: 100%;
-	}
+.import-table {
+	border-collapse: collapse;
+	inline-size: 100%;
+}
 
-	.import-table th,
-	.import-table td {
-		border-block-end: 0.0625rem solid var(--row-sep);
-		padding: 0.375rem 0.5rem;
-		text-align: start;
-		vertical-align: top;
-	}
+.import-table th,
+.import-table td {
+	border-block-end: 0.0625rem solid var(--row-sep);
+	padding: 0.375rem 0.5rem;
+	text-align: start;
+	vertical-align: top;
+}
 
-	.import-table code {
-		overflow-wrap: anywhere;
-		white-space: pre-wrap;
-	}
+.import-table code {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
 
-	/* The status is written in words; the mark beside it only repeats it. */
-	:where(.import-row).conflict > :where(td):first-child::before {
-		color: var(--danger);
-		content: '! ';
-		font-weight: 700;
-	}
+/* The status is written in words; the mark beside it only repeats it. */
+:where(.import-row).conflict > :where(td):first-child::before {
+	color: var(--danger);
+	content: '! ';
+	font-weight: 700;
+}
 
-	:where(.import-row).duplicate > :where(td):first-child::before {
-		color: var(--sub);
-		content: '= ';
-	}
+:where(.import-row).duplicate > :where(td):first-child::before {
+	color: var(--sub);
+	content: '= ';
+}
 
-	:where(.import-row).new > :where(td):first-child::before {
-		color: var(--accent);
-		content: '+ ';
-	}
+:where(.import-row).new > :where(td):first-child::before {
+	color: var(--accent);
+	content: '+ ';
+}
 
-	.import-resolution {
-		display: grid;
-		gap: 0.25rem;
-	}
+.import-resolution {
+	display: grid;
+	gap: 0.25rem;
+}
 
-	.import-checks {
-		color: var(--warning-text);
-		font-size: 0.9em;
-	}
+.import-checks {
+	color: var(--warning-text);
+	font-size: 0.9em;
+}
 
-	.import-report {
-		background: var(--bg);
-		font-size: 0.9em;
-		max-block-size: 30vh;
-		overflow: auto;
-		padding: 0.5rem;
-	}
+.import-report {
+	background: var(--bg);
+	font-size: 0.9em;
+	max-block-size: 30vh;
+	overflow: auto;
+	padding: 0.5rem;
+}
 
-	.import-advice li {
-		margin-block: 0.375rem;
-	}
+.import-advice li {
+	margin-block: 0.375rem;
 }

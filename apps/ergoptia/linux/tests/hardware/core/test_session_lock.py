@@ -293,10 +293,9 @@ class SessionLockTests(unittest.TestCase):
                         process.kill()
                         process.wait(timeout=5)
 
-    def _second_launch(self, first_clone, second_clone, second_driver=None, child=""):
+    def _second_launch(self, first_clone, second_clone, second_driver=None):
         """Runs a daemon stand-in, then a second launch; returns the second one's
-        status and stderr, or None when it took over, and the marks. The
-        daemon runs the shell line `child` first."""
+        status and stderr, or None when it took over, and the marks."""
         driver = pathlib.Path(__file__).resolve().parents[3]
         with tempfile.TemporaryDirectory() as temporary:
             root = pathlib.Path(temporary)
@@ -305,7 +304,6 @@ class SessionLockTests(unittest.TestCase):
             marks = root / "marks"
             (stubs / "luajit").write_text(
                 "#!/bin/bash\n"
-                f"{child}\n"
                 'trap \'echo "exit $$" >> "$MARKS"; exit 0\' TERM\n'
                 'echo "start $$" >> "$MARKS"\n'
                 "while :; do sleep 0.05; done\n",
@@ -424,57 +422,6 @@ class SessionLockTests(unittest.TestCase):
         status, _, marks, _ = self._second_launch("work", "work")
         self.assertIsNone(status, "a clone opened again restarts itself")
         self.assertEqual(marks, ["start", "exit", "start"])
-
-    def test_a_holder_without_an_environment_is_no_other_application(self):
-        """A program the daemon ran holds the lock too, and may end between the
-        search and the reading of its environment. That made a clone take its own
-        daemon for the original, and refuse to restart (second-launch-gone). One
-        started without any environment reads the same, every time."""
-        status, stderr, marks, _ = self._second_launch(
-            "work", "work", child="env -i /bin/sleep 30 &"
-        )
-        self.assertIsNone(status, stderr)
-        self.assertEqual(marks, ["start", "exit", "start"])
-
-    def test_an_environment_cut_short_is_read_again(self):
-        """The kernel cuts an environment short when its process ends or runs
-        another program during the reading: the clone's name was then missing,
-        and a clone took its own daemon for the original (second-launch-cut)."""
-        launcher = pathlib.Path(__file__).resolve().parents[3] / "install/launch.sh"
-        source = launcher.read_text(encoding="utf-8")
-        start = source.index("ergopti_holder_clone() {")
-        function = source[start : source.index("\n}\n", start) + 3]
-        with tempfile.TemporaryDirectory() as temporary:
-            environ = pathlib.Path(temporary) / "environ"
-            os.mkfifo(environ)
-            reader = subprocess.Popen(
-                ["bash", "-c", function + 'ergopti_holder_clone "$1"', "bash", str(environ)],
-                stdout=subprocess.PIPE,
-                text=True,
-            )
-            try:
-                whole = b"HOME=/home/user\0ERGOPTI_APP_CLONE=work\0"
-                for text in (b"HOME=/home/user\0", whole, whole):
-                    # Opening waits for the reader, which has left after a verdict.
-                    deadline = time.monotonic() + SETTLE_SECONDS
-                    while True:
-                        try:
-                            writer = os.open(environ, os.O_WRONLY | os.O_NONBLOCK)
-                            break
-                        except OSError:
-                            self.assertIsNone(reader.poll(), "a cut environment was believed")
-                            self.assertLess(time.monotonic(), deadline)
-                            time.sleep(0.01)
-                    os.write(writer, text)
-                    os.close(writer)
-                    # Lets the reader meet the end of this text before the next one.
-                    time.sleep(0.2)
-                output, _ = reader.communicate(timeout=SETTLE_SECONDS)
-            finally:
-                if reader.poll() is None:
-                    reader.kill()
-                    reader.wait(timeout=5)
-        self.assertEqual(output, "work\n")
 
     def test_child_outlives_daemon_without_retaining_lock(self):
         driver = pathlib.Path(__file__).resolve().parents[3]

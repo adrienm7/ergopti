@@ -22,13 +22,7 @@
 	--sub: var(--theme-sub);
 	--accent: var(--theme-accent);
 	--danger: var(--theme-danger);
-	--override: rgba(0, 122, 255, 0.12);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--override: rgba(10, 132, 255, 0.18);
-	}
+	--override: var(--theme-accent-soft);
 }
 
 html,
@@ -108,13 +102,7 @@ body {
 }
 /* The system reds are too light for text on the window (WCAG 1.4.3). */
 .btn-danger {
-	color: var(--theme-hue-8a1a14);
-}
-
-@media (prefers-color-scheme: dark) {
-	.btn-danger {
-		color: var(--theme-hue-ffc4bf);
-	}
+	color: var(--scale-red-ink);
 }
 
 .group-bar {
@@ -263,7 +251,7 @@ main {
 }
 
 .swatch {
-	background: var(--theme-grey-888);
+	background: var(--scale-border);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.25rem;
 	display: inline-block;

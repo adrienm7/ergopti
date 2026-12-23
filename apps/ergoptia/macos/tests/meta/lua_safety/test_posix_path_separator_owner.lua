@@ -43,7 +43,7 @@ local WINDOWS_PATH_PARSERS = {
 	["_shared/diagnostics/engine/reports/redact.lua"] = { 5,
 		"redacts the home folder and masks the configuration directory's names in both slash spellings a log can hold" },
 	["_shared/shortcuts/engine/open_target.lua"] = { 3, "classifies a drive, UNC or %VARIABLE% target as Windows-only" },
-	["_shared/updater/engine/config_backup_core.lua"] = { 1,
+	["_shared/updater/engine/config_backup/core.lua"] = { 1,
 		"refuses a shipped backup name that would not be one component on Windows" },
 	["_shared/core/logger/engine/log_export.lua"] = { 1,
 		"refuses a crash report name that would not be one zip entry component where Windows extracts the archive" },
