@@ -1119,7 +1119,7 @@
 		},
 		{
 			"id": "hotstring-english-misspellings",
-			"ordinal": 972,
+			"ordinal": 973,
 			"name": "common English misspellings are corrected and correct English, French and code are left alone",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-english-misspellings.cjs"],
@@ -1127,7 +1127,7 @@
 		},
 		{
 			"id": "keyboard-map-model",
-			"ordinal": 973,
+			"ordinal": 974,
 			"name": "« My keyboard » reads every row the drivers send, finds the settings that hide one another and refuses a snapshot it cannot read whole",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-map-model.cjs"],
@@ -1135,7 +1135,7 @@
 		},
 		{
 			"id": "keyboard-map-view",
-			"ordinal": 974,
+			"ordinal": 975,
 			"name": "« My keyboard » shows each view its own settings and draws no link over a label",
 			"cmd": "node",
 			"args": ["tools/test/test-keyboard-map-view.cjs"],

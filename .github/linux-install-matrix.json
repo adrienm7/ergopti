@@ -132,5 +132,10 @@
 		"id": "smoke-flatpak-run",
 		"kind": "flatpak",
 		"container": ""
+	},
+	"Update from the published releases": {
+		"id": "update-from-published",
+		"kind": "update",
+		"container": ""
 	}
 }

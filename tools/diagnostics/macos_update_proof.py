@@ -48,6 +48,7 @@ import time
 from pathlib import Path
 
 import macos_engine
+from published_releases import choose_releases, published_releases
 from repo_paths import rel, repo_root
 
 IDENTIFIERS = json.loads(
@@ -62,9 +63,6 @@ APPLICATIONS = Path("/Applications")
 CURRENT_APP = APPLICATIONS / CURRENT_BUNDLE
 PREVIOUS_SUFFIX = ".previous"
 
-# The oldest published release this proof starts from: the first one whose
-# launcher asks through its own update windows (UpdatePromptPanel).
-OLDEST_TAG = "v1.1.5"
 # The two names a release publishes its application under, the current one first.
 ARCHIVES = (CURRENT_BUNDLE + ".zip", FORMER_BUNDLE + ".zip")
 # The menu's update command, under the URL scheme the published bundle declares.
@@ -86,57 +84,7 @@ POLL_SECONDS = 1
 
 
 # ==========================================
-# ======= 1/ Choice of the releases ========
-# ==========================================
-
-
-def choose_releases(releases, excluded=None):
-    """Name the published releases users can still update from.
-
-    Args:
-        releases: The GitHub releases, newest first.
-        excluded: A tag being published by this run.
-
-    Returns:
-        The oldest supported tag, the last stable one and the last prerelease,
-        each once, with the archive to install.
-    """
-    usable = []
-    for release in releases:
-        names = {asset["name"] for asset in release["assets"]}
-        archive = next((name for name in ARCHIVES if name in names), None)
-        if release["draft"] or release["tag_name"] == excluded or archive is None:
-            continue
-        usable.append(
-            {
-                "tag": release["tag_name"],
-                "archive": archive,
-                "prerelease": release["prerelease"],
-            }
-        )
-    oldest = [entry for entry in usable if entry["tag"] == OLDEST_TAG]
-    stable = [entry for entry in usable if not entry["prerelease"]][:1]
-    prerelease = [entry for entry in usable if entry["prerelease"]][:1]
-    if not oldest or not stable:
-        raise RuntimeError(f"{OLDEST_TAG} or the last stable release is not published.")
-    chosen = []
-    for entry in oldest + stable + prerelease:
-        if entry["tag"] not in [known["tag"] for known in chosen]:
-            chosen.append({"tag": entry["tag"], "archive": entry["archive"]})
-    return chosen
-
-
-def published_releases():
-    """Read the repository's releases, newest first."""
-    pages = []
-    for page in range(1, 4):
-        address = f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=30&page={page}"
-        pages += json.loads(command("gh", "api", address))
-    return pages
-
-
-# ==========================================
-# ======= 2/ Throwaway identity ============
+# ======= 1/ Throwaway identity ============
 # ==========================================
 
 
@@ -291,7 +239,7 @@ class SigningKeychain:
 
 
 # ==========================================
-# ======= 3/ Published app and feed ========
+# ======= 2/ Published app and feed ========
 # ==========================================
 
 
@@ -388,7 +336,7 @@ def serve(folder):
 
 
 # ==========================================
-# ======= 4/ Observation and verdict =======
+# ======= 3/ Observation and verdict =======
 # ==========================================
 
 
@@ -609,7 +557,7 @@ def main(argv=None):
         proof.add_argument(name, type=Path)
     arguments = parser.parse_args(argv)
     if arguments.operation == "releases":
-        print(json.dumps(choose_releases(published_releases(), arguments.excluded)))
+        print(json.dumps(choose_releases(published_releases(), ARCHIVES, arguments.excluded)))
         return 0
     if arguments.operation == "build":
         build_new_application(arguments.directory.resolve())

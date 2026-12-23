@@ -1348,7 +1348,7 @@
 		},
 		{
 			"id": "social-preview",
-			"ordinal": 969,
+			"ordinal": 970,
 			"name": "the social preview picture is the one its source draws, and lives in one place",
 			"cmd": "node",
 			"args": ["tools/test/test-social-preview.cjs"],
