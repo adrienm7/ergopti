@@ -1,0 +1,25 @@
+# .github/workflows/macos-update-proof-trial.yml
+#
+# Temporary, on the branch restructure-features only and never on dev: runs the
+# macOS update proof there until it is green, one run at a time so that it does
+# not take the few Macs from dev's own checks.
+
+name: macOS update proof (trial)
+
+on:
+  push:
+    branches: [restructure-features]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-update-proof-trial
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    name: 'macOS update proof'
+    uses: ./.github/workflows/macos-update-proof.yml
+    with:
+      publishing_tag: ''
