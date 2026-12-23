@@ -42,9 +42,11 @@ const NAMESPACE = (lines) => () => [
 	...['sudo', ...SUDO, 'unshare', '--net'],
 	...['/bin/sh', '-c', `${lines}; exec "$@"`, 'sh'],
 	...['setpriv', `--reuid=${process.getuid()}`, `--regid=${process.getgid()}`, '--init-groups'],
-	// sudo replaces the search path.
-	...['env', `PATH=${process.env.PATH}`]
+	// sudo replaces the search path and the user's name. Wine takes the folders of
+	// its user from that name: as root it had no Desktop and no Startup folder.
+	...['env', ...RESTORED.map((name) => `${name}=${process.env[name] || os.userInfo().username}`)]
 ];
+const RESTORED = ['PATH', 'USER', 'LOGNAME'];
 const LOOPBACK = 'ip link set lo up';
 // Absent where the kernel has no IPv6 at all, which is the same condition.
 const NO_IPV6 =
