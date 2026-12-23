@@ -4270,8 +4270,7 @@ function graphProblems(files) {
 			if (job && pipeline.field(job.body, 'continue-on-error') !== null) {
 				problems.push(`${rel} ${id} must remain a mandatory phase`);
 			}
-			const expectedCondition =
-				id === 'e2e-hs' ? macRole.E2E_CONDITION : (STAGE_CONDITIONS[stage] ?? null);
+			const expectedCondition = macRole.admission(id, STAGE_CONDITIONS[stage]);
 			if (job && pipeline.field(job.body, 'if') !== expectedCondition) {
 				problems.push(`${rel} ${id} must retain its exact mandatory admission`);
 			}
