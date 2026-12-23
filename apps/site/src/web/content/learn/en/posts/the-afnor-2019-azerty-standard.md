@@ -2,8 +2,8 @@
 type: post
 slug: the-afnor-2019-azerty-standard
 locale: en
-title: 'The AFNOR 2019 standard: how France optimised AZERTY'
-summary: In 2019 France published its first keyboard standard, NF Z71-300. It defines an improved AZERTY that keeps the letters and digits in place but moves the special characters. An optimiser chose their places from billions of characters and timed key presses. It also standardises BÉPO. Here is how it was built.
+title: 'The AFNOR 2019 standard: how France optimized AZERTY'
+summary: In 2019 France published its first keyboard standard, NF Z71-300. It defines an improved AZERTY that keeps the letters and digits in place but moves the special characters. An optimizer chose their places from billions of characters and timed key presses. It also standardizes BÉPO. Here is how it was built.
 description: How the French NF Z71-300 keyboard standard was built in 2019, why its AZERTY kept the letters, and what changed for typists.
 related_terms:
   - afnor-azerty
@@ -71,12 +71,12 @@ last_reviewed: 2026-12-22
 On 2 April 2019, AFNOR, the French standards body, published NF Z71-300, the
 first French keyboard standard. It did something unusual. Instead of
 replacing AZERTY, it kept every letter and digit where it was and used an
-optimiser to place everything else. Beside it, the same standard took in
+optimizer to place everything else. Beside it, the same standard took in
 BÉPO for people ready to relearn. Here is how it was built.
 
 ## The problem it set out to fix
 
-France had no keyboard standard, unlike many of its neighbours. Keys moved
+France had no keyboard standard, unlike many of its neighbors. Keys moved
 between operating systems and brands, and some were missing. The Ministry of
 Culture wrote that it was "almost impossible to write correct French" with a
 keyboard sold in France
@@ -95,18 +95,18 @@ The work happened in an AFNOR commission. According to the 2017 draft, it
 included Ergodis (the association behind BÉPO), the keyboard maker Cherry,
 Orange, Inria, universities and the Ministry of Culture
 ([NF Z71-300 draft](https://lafibre.info/images/doc/201706_afnor_nouveau_clavier_NF_Z_71-300.pdf)).
-The draft went to public enquiry in June 2017. The press kit says it received
+The draft went to public inquiry in June 2017. The press kit says it received
 more than 3,000 comments, all reviewed by the commission before publication.
 
 The commission faced two strong and opposite demands: change nothing, or
 change everything. Its answer was two layouts with the same set of
 characters, for different uses.
 
-## How the AZERTY annex was optimised
+## How the AZERTY annex was optimized {#how-the-azerty-annex-was-optimised}
 
-The draft's annex on the "modernised AZERTY" explains the method. According to
+The draft's annex on the "modernized AZERTY" explains the method. According to
 the press kit, human-computer interaction researchers at Aalto University ran
-the optimisation, with help from researchers at Inria Lille, the Max Planck
+the optimization, with help from researchers at Inria Lille, the Max Planck
 Institute for Informatics and ETH Zurich.
 
 1. **Fix the letters and digits.** The 26 letters and the digits 0–9 stayed in
@@ -119,16 +119,16 @@ Institute for Informatics and ETH Zurich.
 3. **Time real key presses.** Participants typed 7,560 possible slot sequences,
    each one by at least three different people. More than 630 people took
    part through the CrowdFlower platform and about 270 as volunteers.
-4. **Solve an integer programme.** The problem was written as an integer
-   linear programme and solved with the commercial solver Gurobi. The
+4. **Solve an integer program.** The problem was written as an integer
+   linear program and solved with the commercial solver Gurobi. The
    committee then explored scenarios and weightings with it, and finally made
    manual adjustments on the best solution.
 
 ### Four criteria, one of them familiarity
 
-The optimiser balanced four weighted criteria, in the draft's words:
+The optimizer balanced four weighted criteria, in the draft's words:
 
-- **Performance**: minimise the time to type frequent special characters
+- **Performance**: minimize the time to type frequent special characters
   before or after a fixed letter, such as é then e.
 - **Associations**: similar characters sit close together, like ( and ).
 - **Familiarity**: the most used special characters stay close to their place
@@ -138,7 +138,7 @@ The optimiser balanced four weighted criteria, in the draft's words:
   modifiers such as AltGr and Shift can encourage awkward wrist postures.
 
 Familiarity as an explicit, weighted goal is the striking part. Most layout
-optimisers score a layout as if nobody had ever typed before. This one gave a
+optimizers score a layout as if nobody had ever typed before. This one gave a
 price to habit.
 
 ## BÉPO, the other annex
@@ -187,7 +187,7 @@ almost the same. On our French Wikipedia sample:
 | Shift or AltGr held | {{data:analysis.azerty.modifier_usage.fr_wikipedia_1m}} | {{data:analysis.azerty_afnor.modifier_usage.fr_wikipedia_1m}} |
 | Mark (QWERTY = 100) | {{data:analysis.azerty.mark.fr_wikipedia_1m}}           | {{data:analysis.azerty_afnor.mark.fr_wikipedia_1m}}           |
 
-These are our analyser's numbers on our sample, not AFNOR's. The standard's
+These are our analyzer's numbers on our sample, not AFNOR's. The standard's
 sources publish no SFB or distance figure for the final layout. Compare more
 layouts in [Compare layouts in Ergopti Lab](page:lab-compare).
 
@@ -208,8 +208,8 @@ change still breaks some habits, and the letters keep their old costs.
 - NF Z71-300 (2 April 2019) defines an improved AZERTY and BÉPO, with the same
   characters.
 - The AZERTY kept its letters and digits; only special characters were
-  optimised, with a five-billion-character corpus, timed key sequences and an
-  integer programme.
+  optimized, with a five-billion-character corpus, timed key sequences and an
+  integer program.
 - Familiarity was one of four weighted criteria, beside speed, associations
   and ergonomics.
 - The standard itself says the AZERTY letter layout is linked to

@@ -3,8 +3,8 @@ type: post
 slug: reproducing-lillian-malts-1977-tables
 locale: en
 title: "Lillian Malt's 1977 tables: reproducing an old benchmark"
-summary: In 1977 Lillian Malt published tables comparing QWERTY, Dvorak and the Maltron layout on a large, named English corpus. That makes them a rare outside check for a layout analyser. This post reads the tables, explains what they count, and shows where our own numbers can and cannot match them.
-description: Lillian Malt's 1977 home-row and same-finger tables for QWERTY, Dvorak and Maltron, and what it takes to reproduce them with a modern analyser.
+summary: In 1977 Lillian Malt published tables comparing QWERTY, Dvorak and the Maltron layout on a large, named English corpus. That makes them a rare outside check for a layout analyzer. This post reads the tables, explains what they count, and shows where our own numbers can and cannot match them.
+description: Lillian Malt's 1977 home-row and same-finger tables for QWERTY, Dvorak and Maltron, and what it takes to reproduce them with a modern analyzer.
 related_terms:
   - home-row-usage
   - same-finger-bigram
@@ -77,7 +77,7 @@ Most layout statistics you find online come from a tool, a text and a setting
 that nobody wrote down. Lillian Malt's 1977 paper is different. It names its
 corpus, gives its counts, and compares three layouts side by side. Almost
 fifty years later, those tables are still one of the few outside benchmarks a
-[layout analyser](term:layout-analyser) can try to match. Here is what they
+[layout analyzer](term:layout-analyser) can try to match. Here is what they
 say, and what it takes to reproduce them.
 
 ## The paper and its corpus
@@ -107,7 +107,7 @@ reducing the load on the other fingers, and says it is "chiefly responsible"
 for the drop in same-finger keying and hurdles.
 
 This choice matters for reproduction. A standard keyboard has no free thumb
-key for a letter, so most analysers cannot even place Maltron's `E`. Our
+key for a letter, so most analyzers cannot even place Maltron's `E`. Our
 library holds a Maltron entry with `E` on a thumb key next to the space, so
 the engine can type it. Precondition's essay on thumb `E` shows what the
 choice costs on today's boards: long space bars have to go and, as a reader
@@ -125,7 +125,7 @@ all from Malt's paper and the Brown corpus.
 | 6     | Same, 100 commonest words                       | 51.88%        | 86.25%        | 90.52%          |
 | 7     | One finger keying twice in succession (count)   | 273,450       | 83,700        | 24,826          |
 | 7     | Single-finger hurdles (count)                   | 82,200        | 3,474         | 321             |
-| 8     | Left / right index stretches to the centre keys | 12.27 / 13.73 | 9.33 / 7.52   | 4.90 / 5.50     |
+| 8     | Left / right index stretches to the center keys | 12.27 / 13.73 | 9.33 / 7.52   | 4.90 / 5.50     |
 | 9     | Left / right hand, eight fingers only           | 57.03 / 42.97 | 44.51 / 55.49 | 48.76 / 51.23   |
 
 Table 10 also gives every digit's share of keystrokes, thumbs included. There,
@@ -137,7 +137,7 @@ row". Today we would call it a two-row [same-finger bigram](term:same-finger-big
 Malt calls these "the slowest movements because of the distance between the
 keys".
 
-## Can our analyser reproduce them?
+## Can our analyzer reproduce them? {#can-our-analyser-reproduce-them}
 
 The engine behind [Ergopti Lab](page:lab) measures
 [home-row usage](term:home-row-usage), same-finger bigrams and same-key
@@ -147,7 +147,7 @@ answer has a few honest gaps.
 ### Gap 1: we do not have the Brown corpus
 
 Malt's tables come from Kucera and Francis's counts of American English texts. Our
-repository ships only texts whose licence it has checked, and the Brown
+repository ships only texts whose license it has checked, and the Brown
 corpus is not among them. So we measure on the closest corpora we do ship:
 an English news sample and an English Wikipedia sample. They are modern, and
 they are not the same mix of genres.
@@ -157,7 +157,7 @@ they are not the same mix of genres.
 | QWERTY                      | {{data:analysis.qwerty.home_row.en_news_1m}} | {{data:analysis.qwerty.home_row.en_wikipedia_1m}} |
 | Dvorak                      | {{data:analysis.dvorak.home_row.en_news_1m}} | {{data:analysis.dvorak.home_row.en_wikipedia_1m}} |
 
-The tables here give no Maltron figures. Maltron is in the analyser's library,
+The tables here give no Maltron figures. Maltron is in the analyzer's library,
 so you can measure it in the [Lab](page:lab-compare).
 
 ### Gap 2: what is a "home row" when a letter sits on the thumb?
@@ -236,6 +236,6 @@ Dvorak's view, is the subject of
   comparison.
 - We do not ship the Brown corpus, so our numbers come from modern English
   samples and will not match exactly.
-- QWERTY and Dvorak are the cleanest check of an analyser against Malt.
-- A reproduced number checks the analyser, not the layout. For more on
-  checking tools, read [Testing a layout analyser](post:testing-a-layout-analyser).
+- QWERTY and Dvorak are the cleanest check of an analyzer against Malt.
+- A reproduced number checks the analyzer, not the layout. For more on
+  checking tools, read [Testing a layout analyzer](post:testing-a-layout-analyser).

@@ -2,9 +2,9 @@
 type: post
 slug: testing-a-layout-analyser
 locale: en
-title: How we test a layout analyser, mirrors and reversed texts
-summary: An analyser's bug hides inside a believable percentage. We check Ergopti's analyser in three ways. We count tiny texts by hand. We flip a layout or reverse a text and check what must stay the same. And we compare with other tools' published values.
-description: How we check Ergopti's layout analyser with hand-counted examples, mirrored layouts, swapped rows, reversed texts and other analysers' published values.
+title: How we test a layout analyzer, mirrors and reversed texts
+summary: An analyzer's bug hides inside a believable percentage. We check Ergopti's analyzer in three ways. We count tiny texts by hand. We flip a layout or reverse a text and check what must stay the same. And we compare with other tools' published values.
+description: How we check Ergopti's layout analyzer with hand-counted examples, mirrored layouts, swapped rows, reversed texts and other analyzers' published values.
 related_terms:
   - layout-analyser
   - same-finger-bigram
@@ -47,7 +47,7 @@ sources:
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysers/report.md
     publisher: Ergopti repository
     accessed: 2026-12-21
-  - title: Ergo-L analyser source (layout-analyzer.js)
+  - title: Ergo-L analyzer source (layout-analyzer.js)
     url: https://raw.githubusercontent.com/Nuclear-Squid/ergol/main/code/layout-analyzer.js
     publisher: Ergo-L
     accessed: 2026-12-21
@@ -70,10 +70,10 @@ sources:
 last_reviewed: 2026-12-21
 ---
 
-A [layout analyser](term:layout-analyser) prints numbers like "1.2 % same-finger
+A [layout analyzer](term:layout-analyser) prints numbers like "1.2 % same-finger
 bigrams". Nobody can check such a number by eye. If the code puts one key
 pair in the wrong class, the result is still a believable percentage, just a
-wrong one. So how do we know Ergopti's analyser counts what it claims to
+wrong one. So how do we know Ergopti's analyzer counts what it claims to
 count? We test it in three layers, from tiny to large.
 
 ## Layer 1: tiny texts counted by hand
@@ -115,7 +115,7 @@ on the left hand ([why](post:keeping-shortcuts-on-the-left)). The test
 requires that metric to change, so a mirror that changed nothing would fail.
 
 On a normal ISO keyboard, the rows are staggered and not symmetric. There,
-only the two metrics that measure travel distance in millimetres may differ.
+only the two metrics that measure travel distance in millimeters may differ.
 If anything else moved, a rule would depend on the hand when it should not.
 
 ### The row swap
@@ -141,10 +141,10 @@ One metric does move: the [same-hand run](term:same-hand-run) measure,
 
 ### Why runs are not symmetric in time
 
-The analyser does not keep a whole text. It keeps tables of
+The analyzer does not keep a whole text. It keeps tables of
 [n-grams](term:n-gram): how often each character, pair and triple appears.
 A same-hand run can be six or ten keys long, longer than any triple. So the
-analyser estimates run lengths by chaining the tables: from each pair and
+analyzer estimates run lengths by chaining the tables: from each pair and
 triple, it estimates how likely the run is to continue. That chain is built
 forward, from one key to the next. Read backward, the same text gives
 slightly different estimates. Exact run lengths would need longer n-grams,
@@ -161,7 +161,7 @@ Two more checks complete this layer:
 - **The oracle.** A short, separate piece of code in the test counts SFB,
   repeat, hand change and alternation directly from the text, the simplest way
   possible, following the definitions of the community's Keyboard Layouts
-  Doc. The analyser must match it to floating-point precision.
+  Doc. The analyzer must match it to floating-point precision.
 
 That re-count found something. Our alternation includes a trigram like
 left-right-left where the first and last keys share a finger. Some tools, such
@@ -171,19 +171,19 @@ a bug in the code; it found a gap in the words.
 
 ## Layer 3: other tools' numbers
 
-The last layer compares with other analysers. Our study of the public
-analysers ran many of them on the same texts and compared their outputs with
+The last layer compares with other analyzers. Our study of the public
+analyzers ran many of them on the same texts and compared their outputs with
 our reproductions of their metrics. For several tools, cmini and a200 among
 them, the reproduction matches to floating-point precision. For others, the
 gap left is explained, such as the tool's printed rounding or a feature
 approximated from shorter n-grams.
 
 The property test adds one check against published values. The Ergo-L
-analyser computes its statistics from its own English and French tables. We
-load those same tables into our analyser and measure QWERTY. Our SFB and
+analyzer computes its statistics from its own English and French tables. We
+load those same tables into our analyzer and measure QWERTY. Our SFB and
 repeat shares must stay within a fixed bound of Ergo-L's published values.
 They are not equal, and should not be: Ergo-L divides by every pair of
-characters, including pairs the layout cannot type, and our analyser leaves
+characters, including pairs the layout cannot type, and our analyzer leaves
 those out. A gap larger than the bound would mean one of our definitions
 moved.
 
@@ -196,7 +196,7 @@ Each tool divides by a different total and draws its classes differently
 These tests prove that the code does what its definitions say. They do not
 prove that the definitions match comfort. Whether a scissor should count when
 the rows are one apart, or how much an SFB should weigh, are design choices.
-Tests keep the analyser honest about those choices; they cannot make them for
+Tests keep the analyzer honest about those choices; they cannot make them for
 us ([four ways to define a scissor](post:scissors-four-definitions)).
 
 ## What to take away
@@ -207,4 +207,4 @@ us ([four ways to define a scissor](post:scissors-four-definitions)).
 - Same-hand runs move a little under reversal because they are estimated from
   short n-grams; the test bounds that move.
 - Comparisons with other tools need the same denominator before the numbers
-  mean anything. You can see the analyser's results in the [Lab](page:lab).
+  mean anything. You can see the analyzer's results in the [Lab](page:lab).

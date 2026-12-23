@@ -49,9 +49,9 @@ The definition is the same in the tools that count it: Oxeylyzer calls a bad
 redirect one where none of the keys use the index, Cyanophage's playground a
 redirect where none of the fingers is the index, and the Ergo-L glossary a
 redirect without the index, "one of the worst sequences" on a keyboard. The
-Ergo-L analyser lists the bad-redirect rate among its five main criteria.
+Ergo-L analyzer lists the bad-redirect rate among its five main criteria.
 
-In Ergopti's analyser, `redirect_bad` counts redirects without the index; each
+In Ergopti's analyzer, `redirect_bad` counts redirects without the index; each
 is counted in `redirect` too, and both lower the score.
 
 ::demo{name="roll-visualiser"}

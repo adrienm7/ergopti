@@ -32,7 +32,7 @@ half scissor skipgrams, where a third finger presses a key in between. Some
 people count a few other one-row moves too, such as the pinky lower than the
 ring finger, which the doc discusses for full scissors.
 
-In Ergopti's analyser, `half_scissors` counts bigrams on one hand by adjacent
+In Ergopti's analyzer, `half_scissors` counts bigrams on one hand by adjacent
 fingers where the longer finger is exactly one row below the shorter one. It
 has its own weight, and each one is also a [row jump](term:row-jump). A half scissor between the pinky and ring
 finger is counted as a [pinky–ring bigram](term:pinky-ring-bigram) too.

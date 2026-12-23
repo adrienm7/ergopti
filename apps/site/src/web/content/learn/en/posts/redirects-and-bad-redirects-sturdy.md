@@ -3,7 +3,7 @@ type: post
 slug: redirects-and-bad-redirects-sturdy
 locale: en
 title: 'Redirects and bad redirects: Sturdy as a case study'
-summary: A bad redirect is a one-hand change of direction that uses no index finger. Oxey wrote that rule into an analyser, asked the generator for few bad redirects, and got the Sturdy layout. This post follows that chain and explains why a metric's definition must travel with its score.
+summary: A bad redirect is a one-hand change of direction that uses no index finger. Oxey wrote that rule into an analyzer, asked the generator for few bad redirects, and got the Sturdy layout. This post follows that chain and explains why a metric's definition must travel with its score.
 description: How the "no index finger" rule for bad redirects shaped the generated Sturdy layout, and why metric definitions must be versioned with scores.
 related_terms:
   - redirect
@@ -74,7 +74,7 @@ follows the chain from a definition to a layout.
 
 ## Trigrams sort into classes
 
-Most modern analysers sort every [trigram](term:trigram), every run of three
+Most modern analyzers sort every [trigram](term:trigram), every run of three
 keys, into a few classes:
 
 - **alternation**: the hand changes on both moves;
@@ -104,7 +104,7 @@ around among themselves.
 
 ## Sturdy: a layout built around the rule
 
-Sturdy is an English layout by Oxey, the author of the Oxeylyzer analyser and
+Sturdy is an English layout by Oxey, the author of the Oxeylyzer analyzer and
 generator. Oxey's page states the aim in one sentence: "very high rolls while
 at the same time minimizing redirects, and then bad redirects (defined as any
 redirect not involving index) especially". Low pinky use was a third goal.
@@ -145,7 +145,7 @@ on one English corpus:
 | Colemak                               | {{data:analysis.colemak.redirect.en_wikipedia_1m}} | {{data:analysis.colemak.redirect_bad.en_wikipedia_1m}} |
 | Ergopti                               | {{data:analysis.ergopti.redirect.en_wikipedia_1m}} | {{data:analysis.ergopti.redirect_bad.en_wikipedia_1m}} |
 
-Sturdy and Graphite are in the analyser's library. Add them to this comparison
+Sturdy and Graphite are in the analyzer's library. Add them to this comparison
 in the [Lab](page:lab-compare).
 
 ::demo{name="roll-visualiser"}
@@ -154,7 +154,7 @@ in the [Lab](page:lab-compare).
 
 Sturdy did not stay a single layout. The Graphite README says that "in its
 default configuration, Oxeylyzer generates the Sturdy layout". Graphite's
-author forked the analyser to filter out a few bigrams they disliked in
+author forked the analyzer to filter out a few bigrams they disliked in
 Sturdy, and that fork produced Graphite. Graphite's README places it among
 "ultralow redirect" layouts. So one definition fed a generator, its output,
 and then a family of layouts. More on this lineage is in
@@ -181,14 +181,14 @@ That trade-off between rolling and alternating is the subject of
 
 ## Why a definition must travel with its score
 
-Here is the lesson of Sturdy for anyone who builds analysers. Change "bad
+Here is the lesson of Sturdy for anyone who builds analyzers. Change "bad
 means no index" to "bad means no index _or_ a middle-finger turn", and the
 same layout gets a new number, and a generator would find a new layout. The
 number on its own means nothing without its rule.
 
 Tools do differ at the edges. Some have no bad class at all. Some split a
 redirect whose first and third keys share a finger into its own row: Sturdy's
-page lists "Redirects Sfs" and "Bad Redirects Sfs" apart. Ergopti's analyser
+page lists "Redirects Sfs" and "Bad Redirects Sfs" apart. Ergopti's analyzer
 counts:
 
 - `redirect`: one hand, no finger repeated on two keys in a row, the
@@ -202,7 +202,7 @@ values that change whenever a definition does. That way a reader can tell
 which rule a number came from. The same habit is behind
 [How Ergopti scores a layout](post:how-ergopti-scores-a-layout).
 
-You can try the generator side in [Optimise a layout](page:lab-optimise):
+You can try the generator side in [Optimize a layout](page:lab-optimise):
 change what the score rewards and watch where the letters move.
 
 ## What to keep in mind

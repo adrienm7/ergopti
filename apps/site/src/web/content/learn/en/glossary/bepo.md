@@ -58,5 +58,5 @@ next to the [AFNOR AZERTY](term:afnor-azerty). Windows 11 ships it as
 
 Later French layouts build on this experience: members of the BÉPO project
 helped make [Ergo-L](term:ergo-l), and the author of [Ergopti](term:ergopti)
-typed on BÉPO for years. See also [Optimot](term:optimot). Like every optimised layout, it asks you to learn
+typed on BÉPO for years. See also [Optimot](term:optimot). Like every optimized layout, it asks you to learn
 to type again, which takes weeks of practice.

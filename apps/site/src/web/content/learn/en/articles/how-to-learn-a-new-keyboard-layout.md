@@ -4,7 +4,7 @@ slug: how-to-learn-a-new-keyboard-layout
 locale: en
 title: How long does it take to learn a new keyboard layout?
 summary: Expect weeks to a few months. Your speed drops sharply at first, then climbs back with short daily practice. Studies show the first hours are slow; switchers' own reports, which are only anecdotes, often mention one to two months to regain their old speed. You can keep your old layout too.
-description: How long learning a new keyboard layout takes, how to plan the switch, how much to practise, which tools to use, and how to keep QWERTY or AZERTY.
+description: How long learning a new keyboard layout takes, how to plan the switch, how much to practice, which tools to use, and how to keep QWERTY or AZERTY.
 sources:
   - title: Analysis of Alternative Keyboards Using Learning Curves (Anderson, Mirka, Joines, Kaber, Human Factors 51(1), 2009)
     url: https://stacks.cdc.gov/view/cdc/216747
@@ -144,7 +144,7 @@ each comes from one person, with their own starting speed and practice habits.
   his speed was roughly what it had been on QWERTY.
 - Hidde Wieringa wrote in June 2019 that it took about two months after the
   full switch to come back up to speed, around five months after he first
-  started practising Colemak part-time. He had not touch-typed before.
+  started practicing Colemak part-time. He had not touch-typed before.
 - Colemak's own FAQ says each person's experience differs and points to its
   forum for others' stories. Its learning page warns that the first ten days
   are hard, especially if you switch all at once.
@@ -160,9 +160,9 @@ There are two common plans.
 | Plan        | How it works                                                               | Good for                                  | Hard part                                                |
 | ----------- | -------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------- |
 | Cold turkey | Switch every computer at once and never go back.                           | People who can afford a slow week or two. | Work and messages become slow and frustrating at first.  |
-| Gradual     | Practise the new layout daily; keep the old one for real work until ready. | People who must stay productive at work.  | Takes longer overall; the two layouts can feel mixed up. |
+| Gradual     | Practice the new layout daily; keep the old one for real work until ready. | People who must stay productive at work.  | Takes longer overall; the two layouts can feel mixed up. |
 
-Colemak's learning page suggests a middle way: practise about 10 minutes a day
+Colemak's learning page suggests a middle way: practice about 10 minutes a day
 for a couple of months, and switch for real once you reach about two thirds of
 your previous speed. This is advice from the layout's author, not the result
 of a study, but it is a sensible default.
@@ -180,8 +180,8 @@ of a study, but it is a sensible default.
    then add the top and bottom rows a few letters at a time.
 5. **Aim for accuracy before speed.** Colemak's lessons ask for about 97%
    [accuracy](term:typing-accuracy) without hesitation before moving on.
-   Errors you practise become habits.
-6. **Practise a little every day.** Colemak's guide suggests about ten
+   Errors you practice become habits.
+6. **Practice a little every day.** Colemak's guide suggests about ten
    minutes a day; short, regular sessions are easier to keep up than one long
    weekend session. Take a short break if your accuracy suddenly drops.
 7. **Move to real words, then real text.** Once letters feel familiar, type
@@ -191,7 +191,7 @@ of a study, but it is a sensible default.
 ## What helps when progress stops?
 
 A [learning plateau](term:learning-plateau) is a period where speed stays flat
-even though you keep practising. Two findings can help, though neither comes
+even though you keep practicing. Two findings can help, though neither comes
 from a study of layout switching:
 
 - **Aim to type fast on purpose.** A study of 60 university students found the
@@ -221,7 +221,7 @@ or a programmable keyboard that carries your layout with it; see
 
 ## Which tools help you learn a keyboard layout?
 
-- **[Ergotype](page:ergotype)**, in Ergopti Lab, lets you practise with Ergopti
+- **[Ergotype](page:ergotype)**, in Ergopti Lab, lets you practice with Ergopti
   or another layout the Lab knows, even if it is not installed: the layout is
   emulated from your physical keys. It offers the home row, frequent words and
   whole texts.
@@ -262,7 +262,7 @@ If the layout is installed on your computer, the site has nothing to emulate.
 ## How do I avoid strain while learning?
 
 Learning a layout means many repetitions of unfamiliar movements, often while
-tense. Practise in short sessions, take breaks, and stop if something hurts.
+tense. Practice in short sessions, take breaks, and stop if something hurts.
 The NHS lists typing among repetitive activities that can be linked to
 repetitive strain injury, and advises seeing a doctor if symptoms do not go
 away or get worse. A new layout is not a treatment for pain. Read
@@ -276,7 +276,7 @@ professional if you have symptoms.
   hours; longer timelines come from personal reports, not studies.
 - Choose a plan: all at once, or gradual with daily practice until you reach
   about two thirds of your old speed.
-- Practise a little every day, accuracy first, then real text.
+- Practice a little every day, accuracy first, then real text.
 - When progress stops, work on your weak keys and aim to type faster on purpose.
 - You can usually keep QWERTY or AZERTY with a few minutes a day.
 - Use [Ergotype](page:ergotype), keybr.com or Monkeytype, and stop if it hurts.

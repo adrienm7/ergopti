@@ -16,7 +16,7 @@
 	"tap-hold-timeline": "A timeline of a tap-hold key's press and release against its timing threshold, showing when it resolves to tap or hold.",
 	"home-row-mods-demo": "Home-row keys that type letters when tapped and act as Shift, Ctrl, Alt or the OS key when held.",
 	"one-shot-demo": "Tap a one-shot modifier then a letter; the modifier applies to that letter only.",
-	"caps-word-demo": "Turn on CapsWord and type; letters are capitalised until a space or punctuation ends the word.",
+	"caps-word-demo": "Turn on CapsWord and type; letters are capitalized until a space or punctuation ends the word.",
 	"hotstring-demo": "Type an abbreviation and its trigger; the text is replaced by its expansion.",
 	"magic-key-demo": "Type a letter then the magic key; shows the output the magic key gives after each previous letter.",
 	"repeat-key-demo": "Type a letter then the repeat key; the previous character is typed again.",

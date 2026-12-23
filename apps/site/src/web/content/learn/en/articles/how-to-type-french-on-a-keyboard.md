@@ -126,7 +126,7 @@ French.
 ## Which accented letters does French use, and how often?
 
 French writes accents on vowels and a cedilla under c. The acute é is by far the most common. In the
-French Wikipedia corpus that Ergopti's analyser uses, the shares of all characters are:
+French Wikipedia corpus that Ergopti's analyzer uses, the shares of all characters are:
 
 | Character | Name                | Share of characters                          |
 | --------- | ------------------- | -------------------------------------------- |
@@ -200,7 +200,7 @@ The standard offers **two layouts** with the same writing abilities:
   punctuation, @, # and currency signs, and add the missing characters on AltGr and dead keys.
 - **BÉPO** ([bépo](term:bepo)), a layout started in 2003. AFNOR describes it as inspired by the
   English [Dvorak](term:dvorak) layout. The standard includes it in an improved version, and it is
-  available under a free licence.
+  available under a free license.
 
 "Voluntary" matters. No maker has to follow it, and old keyboards stay valid. Software support has
 grown since: Windows 11 ships "French (Standard, AZERTY)" and "French (Standard, BÉPO)", and the
@@ -271,7 +271,7 @@ A few words on each, in their authors' terms:
 
 - **BÉPO** says its layout is "basé sur une étude statistique de la langue française" and that it
   puts the most frequent letters on the [home row](term:home-row). It has the official AFNOR label.
-- **Ergo-L** calls itself optimised "pour le français, l'anglais, le code". It keeps the main
+- **Ergo-L** calls itself optimized "pour le français, l'anglais, le code". It keeps the main
   shortcuts and direct digits, and works on keyboards from 33 to 105 keys. Accents go through one
   dead key, which keeps every letter within one key of the home row but adds a press per accent.
 - **Optimot** is "une disposition optimisée pour le français et l'anglais", with comfort as its
@@ -299,7 +299,7 @@ differently.
 - On classic AZERTY, é è à ç ù are direct, and ^ ¨ are dead keys. Capitals É and Ç, œ, « » and the
   no-break space are the known gaps.
 - Dead keys, AltGr and the Compose key reach those characters on any layout, QWERTY included.
-- In 2019, AFNOR's NF Z71-300 standardised a new AZERTY and BÉPO. Windows 11 and Linux include both.
+- In 2019, AFNOR's NF Z71-300 standardized a new AZERTY and BÉPO. Windows 11 and Linux include both.
 - French typography uses no-break spaces before ; : ! ? and inside « ».
 - BÉPO, Ergo-L, Optimot and Ergopti are designed for French. Try them before you switch. Our guide
   on [learning a new layout](article:how-to-learn-a-new-keyboard-layout) helps with the change, and

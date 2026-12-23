@@ -72,7 +72,7 @@ last_reviewed: 2026-12-22
 Most layouts are scored with rules their designers chose: a same-finger pair
 costs this much, an outward roll that much. Arno Klein, the author of Engram,
 did that too in 2021. Then he changed method. The 2025 Engram layouts are built
-from data: typists were asked which key pairs they prefer, and an optimiser
+from data: typists were asked which key pairs they prefer, and an optimizer
 searched for layouts that serve those preferences best. What changes when you
 do that?
 
@@ -145,7 +145,7 @@ three published parts:
    pair. The scorer package offers an "Engram" composite score, a "Comfort"
    score built from the preference data, and a "Dvorak-7" score that
    implements Dvorak's seven typing principles.
-3. **A multi-objective optimiser.** Instead of one total, it scores each
+3. **A multi-objective optimizer.** Instead of one total, it scores each
    layout on several objectives (keys, rows, columns and order) and keeps the
    Pareto-optimal ones: the layouts that no other layout beats on every
    objective at once.
@@ -182,7 +182,7 @@ tested.
 
 ## How it compares with Ergopti's approach
 
-Ergopti's analyser is closer to the 2021 Engram than to the 2025 one. Its
+Ergopti's analyzer is closer to the 2021 Engram than to the 2025 one. Its
 [global score](post:how-ergopti-scores-a-layout) is a weighted sum of
 metrics, with weights the maintainer set and documented. That is honest
 about being a choice, and it is easy to read: you can see what each metric
@@ -197,7 +197,7 @@ layouts in the [Lab](page:lab-compare).
 
 - Engram 2021 used hand-set penalty factors, and its own model barely
   separated it from QWERTY.
-- Layout authors criticised its same-finger pairs on weak fingers, and
+- Layout authors criticized its same-finger pairs on weak fingers, and
   pointed out that a model's parameters are someone's preferences.
 - Engram 2025 replaces those factors with comfort scores fitted to typists'
   stated preferences, and searches for Pareto-optimal trade-offs.

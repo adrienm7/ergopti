@@ -141,7 +141,7 @@ Health and safety agencies agree on a short list. HSE names these causes of uppe
 - "sustained or excessive force";
 - "carrying out a task for a long time without suitable rest breaks".
 
-HSE adds that the working environment, the way work is organised (such as workload) and differences
+HSE adds that the working environment, the way work is organized (such as workload) and differences
 between people matter too, and that several risk factors together make problems more likely.
 NIOSH gives a similar list, including repetitive motion, awkward postures, force, and higher work
 intensity or duration. It also lists psychosocial stress.
@@ -207,7 +207,7 @@ among the most careful.
 - **Treating carpal tunnel syndrome (O'Connor and others, 2012).** This Cochrane review found only
   two small trials, both on keyboards. One trial of 25 people saw less pain after 12 weeks with an
   ergonomic keyboard, but not after six weeks. The other, with 80 people, found no clear difference
-  in pain after six months. The conclusion: "There is insufficient evidence from randomised
+  in pain after six months. The conclusion: "There is insufficient evidence from randomized
   controlled trials to determine whether ergonomic positioning or equipment is beneficial or harmful
   for treating carpal tunnel syndrome."
 - **Treating arm, neck and shoulder complaints (Cochrane, 2026).** A newer Cochrane review of 20
@@ -226,8 +226,8 @@ We found no systematic review showing that an alternative layout such as [Dvorak
 [Colemak](term:colemak), [BÉPO](term:bepo) or [Ergopti](term:ergopti) prevents or treats RSI.
 Layout designers measure things like finger travel and
 [same-finger bigrams](term:same-finger-bigram). Those numbers describe movement, and many people
-find an optimised layout more comfortable. But a comfort or effort score is not a medical outcome.
-This site's analyser and [comparer](page:lab-compare) measure layouts; they do not measure health.
+find an optimized layout more comfortable. But a comfort or effort score is not a medical outcome.
+This site's analyzer and [comparer](page:lab-compare) measure layouts; they do not measure health.
 
 ## What can you reasonably do?
 

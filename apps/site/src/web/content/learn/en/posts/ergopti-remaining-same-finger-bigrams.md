@@ -3,7 +3,7 @@ type: post
 slug: ergopti-remaining-same-finger-bigrams
 locale: en
 title: The same-finger bigrams Ergopti still has
-summary: Plain Ergopti still has a few same-finger pairs, and its author names them. CT is the least bad unavoidable one for C, PT is in the word "optimised" itself, and EO and OE, absent from French, are fairly common in English. Ergopti+ solves all of them.
+summary: Plain Ergopti still has a few same-finger pairs, and its author names them. CT is the least bad unavoidable one for C, PT is in the word "optimized" itself, and EO and OE, absent from French, are fairly common in English. Ergopti+ solves all of them.
 description: The same-finger bigrams the Ergopti layout keeps, CT, PT, EO and OE, why they were accepted, and how Ergopti+ removes them.
 related_terms:
   - same-finger-bigram
@@ -47,7 +47,7 @@ of the right [home row](term:home-row) anyway: there is no way around it. CT
 is one of the least bad options. By how often they appear, the four pairs rank
 **NC > CR > CT > SC**.
 
-## PT, in the word "optimised"
+## PT, in the word "optimized" {#pt-in-the-word-optimised}
 
 PT is also typed with one finger. As the author puts it, it is sad to think
 that for someone using an o**pt**imised layout, typing that very word is not.

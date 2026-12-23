@@ -2,12 +2,12 @@
 type: term
 slug: layout-optimiser
 locale: en
-title: 'Layout optimiser'
+title: 'Layout optimizer'
 term: 'Layout optimiser'
 aliases: ['layout optimizer', 'layout generator', 'keyboard layout optimizer']
 category: metrics
-summary: 'A layout optimiser is a program that searches many key arrangements and keeps the one that scores best under a chosen model.'
-description: 'What a keyboard layout optimiser does, the search methods it uses, and its limits.'
+summary: 'A layout optimizer is a program that searches many key arrangements and keeps the one that scores best under a chosen model.'
+description: 'What a keyboard layout optimizer does, the search methods it uses, and its limits.'
 related_terms: [layout-analyser, simulated-annealing, weighted-score, effort-model]
 sources:
   - title: 'Keyboard Layout Optimizer README'
@@ -30,7 +30,7 @@ last_reviewed: 2026-12-21
 ---
 
 There are far too many arrangements to try them all: Carpalx notes that 26
-letters on 26 keys already give about 4 × 10²⁶ layouts. So optimisers use
+letters on 26 keys already give about 4 × 10²⁶ layouts. So optimizers use
 search heuristics. They usually start from a random or existing layout, swap
 keys, and keep changes that improve a [weighted score](term:weighted-score).
 
@@ -45,10 +45,10 @@ Examples:
   close to an existing layout.
 - Carpalx, which uses simulated annealing.
 
-An optimiser is only as good as its model. Weights express preferences, so two
-optimisers can produce very different "best" layouts.
+An optimizer is only as good as its model. Weights express preferences, so two
+optimizers can produce very different "best" layouts.
 
-Ergopti's optimiser, in [Ergopti Lab](page:lab-optimise), scores every trial
-with the analyser and swaps keys with their Shift level as one unit. Its
+Ergopti's optimizer, in [Ergopti Lab](page:lab-optimise), scores every trial
+with the analyzer and swaps keys with their Shift level as one unit. Its
 default search is late-acceptance hill climbing; simulated annealing, hill
 climbing, a genetic algorithm and tabu search are options.

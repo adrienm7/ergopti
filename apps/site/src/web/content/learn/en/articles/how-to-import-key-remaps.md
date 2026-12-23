@@ -100,7 +100,7 @@ itself, and can hold modifiers or the navigation [layer](term:layer).
 | AutoHotkey                 | Windows               | One-key remaps such as `CapsLock::Esc`                        | Hotkeys with modifiers, hotkeys that run code                                         |
 | PowerToys Keyboard Manager | Windows               | Key-to-key remaps                                             | Remaps to a shortcut or to text, shortcut remaps                                      |
 | QMK                        | Firmware              | Mod-taps and layer-taps on keys in the list above             | Home-row mods, other layer keys, combos                                               |
-| ZMK                        | Firmware              | `&mt` and `&lt` on keys in the list above                     | Home-row mods, other layer behaviours, combos                                         |
+| ZMK                        | Firmware              | `&mt` and `&lt` on keys in the list above                     | Home-row mods, other layer behaviors, combos                                          |
 
 ## Should you move firmware remaps at all?
 

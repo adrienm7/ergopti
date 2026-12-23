@@ -168,7 +168,7 @@ letters cost nothing. Always check which characters a layout actually types.
 If you write mostly English, the classic alternatives are Dvorak, Colemak,
 Colemak-DH and Workman. Colemak's authors say it is designed for touch typing
 in English and that only two keys move between hands compared with QWERTY.
-Colemak-DH moves D and H out of the hard-to-reach centre columns.
+Colemak-DH moves D and H out of the hard-to-reach center columns.
 
 If you write mostly French, you need easy access to `é`, `è`, `à`, `ç`, `ê`,
 `œ`, the French quotation marks [« »](term:guillemets) and, ideally, the
@@ -256,8 +256,8 @@ for traditional boards and six-column ortholinear ones. The article
 [What are ortholinear and split keyboards?](article:what-are-ortholinear-and-split-keyboards)
 explains the shapes.
 
-When you compare layouts, compare them on the same board. A layout analysed on
-a split board with thumb keys will look better than one analysed on a laptop,
+When you compare layouts, compare them on the same board. A layout analyzed on
+a split board with thumb keys will look better than one analyzed on a laptop,
 only because Shift or Enter moved to the thumbs.
 
 ## Should I aim for comfort or for speed?
@@ -265,7 +265,7 @@ only because Shift or Enter moved to the thumbs.
 Be honest about the goal.
 
 - **Comfort.** Fewer same-finger pairs, less stretching, less pinky work, more
-  letters on the home row. This is what analysers measure best.
+  letters on the home row. This is what analyzers measure best.
 - **Speed.** Faster typing is plausible but not proven. A 2009 study in
   _Human Factors_ reports that Dvorak's own claim of 35% faster typing was
   questioned by later authors. Your technique and practice matter as much as
@@ -300,7 +300,7 @@ The [Comparer](page:lab-compare) of Ergopti Lab follows these rules: one corpus
 (or your own text), one board, one set of weights for all layouts, and a clear
 mark for layouts that cannot type some letters. [Try a layout](page:lab-try)
 lets you type with any layout in the browser before installing it, and
-[Ergotype](page:ergotype) lets you practise with it, even if it is not
+[Ergotype](page:ergotype) lets you practice with it, even if it is not
 installed.
 
 ## What should you remember?

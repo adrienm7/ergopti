@@ -2,9 +2,9 @@
 type: post
 slug: ergopti-licence-and-contact
 locale: en
-title: "Ergopti's MIT licence, and how to reach its author"
-summary: The Ergopti layout, its drivers and the ergopti.fr site are released under the MIT licence, and the source is on GitHub. You may use, change and share them, even commercially, as long as you keep the copyright and licence notices. Questions go to GitHub issues or the BÉPO Discord server.
-description: What the MIT licence of the Ergopti keyboard layout allows and requires, and where to ask its author a question or report a problem.
+title: "Ergopti's MIT license, and how to reach its author"
+summary: The Ergopti layout, its drivers and the ergopti.fr site are released under the MIT license, and the source is on GitHub. You may use, change and share them, even commercially, as long as you keep the copyright and license notices. Questions go to GitHub issues or the BÉPO Discord server.
+description: What the MIT license of the Ergopti keyboard layout allows and requires, and where to ask its author a question or report a problem.
 related_terms:
   - ergopti
   - keyboard-layout
@@ -56,30 +56,30 @@ sources:
 last_reviewed: 2026-12-22
 ---
 
-Ergopti is free to use and open to read. This post says what its licence
+Ergopti is free to use and open to read. This post says what its license
 allows and where to go with a question.
 
 ## Released under the MIT licence
 
 The Ergopti keyboard layout, its drivers and its presentation site
-[ergopti.fr](https://ergopti.fr) are released under the **MIT licence**. The
+[ergopti.fr](https://ergopti.fr) are released under the **MIT license**. The
 source code is freely available on GitHub:
 [github.com/adrienm7/ergopti](https://github.com/adrienm7/ergopti). The
-[licence text](https://github.com/adrienm7/ergopti/blob/dev/LICENSE) is in the
+[license text](https://github.com/adrienm7/ergopti/blob/dev/LICENSE) is in the
 repository; the Open Source Initiative publishes
-[the standard MIT licence](https://opensource.org/license/mit).
+[the standard MIT license](https://opensource.org/license/mit).
 
-The MIT licence is permissive, simple and short. It sets only a few
-conditions, chiefly that the copyright and licence notices are kept. Work under
-this licence, including changes and derived works, may be shared under other
+The MIT license is permissive, simple and short. It sets only a few
+conditions, chiefly that the copyright and license notices are kept. Work under
+this license, including changes and derived works, may be shared under other
 terms, even without providing the source code. The only condition is to keep
-the licence and copyright notices.
+the license and copyright notices.
 
 ## What you may do, and what you must keep
 
 | Permissions    | Limitations  | Conditions                             |
 | -------------- | ------------ | -------------------------------------- |
-| Commercial use | No warranty  | Keep the licence and copyright notices |
+| Commercial use | No warranty  | Keep the license and copyright notices |
 | Modification   | No liability |                                        |
 | Distribution   |              |                                        |
 | Private use    |              |                                        |

@@ -28,7 +28,7 @@ last_reviewed: 2026-12-21
 
 Double letters, like `ll` in "hello" or `ee` in "see", are same-key repeats.
 The finger stays on its key and presses it again, so there is no travel.
-That is why analysers keep repeats apart from
+That is why analyzers keep repeats apart from
 [same-finger bigrams](term:same-finger-bigram), which need a move.
 
 The Ergo-L glossary calls this a same-key bigram (SKB) and its rate in a text
@@ -37,7 +37,7 @@ though dead keys can raise it. genkey adds a small "key travel" value so that
 double letters, with zero distance, still count for something in its finger
 speed.
 
-In Ergopti's analyser, `repeat` is the share of key [bigrams](term:bigram)
+In Ergopti's analyzer, `repeat` is the share of key [bigrams](term:bigram)
 that press the same key twice. It is shown but carries no weight in the score.
 Some layouts and keyboard firmware add a [repeat key](term:repeat-key) or a
 [magic key](term:magic-key) on another finger, so a double letter is typed by

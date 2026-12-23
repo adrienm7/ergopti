@@ -29,7 +29,7 @@ export default {
 	'— entrée non déclarée pour ce système': '— entry not declared for this system',
 	'Comportements examinés dans le code': 'Behaviors reviewed in the source',
 	'Ce catalogue complémentaire couvre les comportements examinés. Il ne constitue pas un inventaire exhaustif ni une garantie de fonctionnement dans chaque application.':
-		'This supplementary catalogue covers reviewed behaviors. It is not an exhaustive inventory or a guarantee of operation in every application.',
+		'This supplementary catalog covers reviewed behaviors. It is not an exhaustive inventory or a guarantee of operation in every application.',
 	// ── Top bar ────────────────────────────────────────────────────────────
 
 	// ── <head> ─────────────────────────────────────────────────────────────
@@ -51,7 +51,7 @@ export default {
 
 	// ── KPI strip ──────────────────────────────────────────────────────────
 	'hotstrings prêts à l’emploi': 'ready-to-use hotstrings',
-	'modèles d’IA locale au catalogue': 'local AI models in the catalogue',
+	'modèles d’IA locale au catalogue': 'local AI models in the catalog',
 	'réglages, tous optionnels': 'settings, all optional',
 	'langues d’interface': 'interface languages',
 
@@ -286,7 +286,7 @@ export default {
 		'{n} suggestions, fired after {ms} ms of inactivity on the last {chars} characters — everything is adjustable.',
 	'Choisissez votre moteur — local d’abord': 'Choose your engine — local first',
 	'Le plus simple à installer — le driver propose même de le faire pour vous. Catalogue de modèles immense, serveur local en écoute uniquement sur votre machine.':
-		'The easiest to install — the driver even offers to do it for you. A huge model catalogue, a local server listening on your machine only.',
+		'The easiest to install — the driver even offers to do it for you. A huge model catalog, a local server listening on your machine only.',
 	'Inférence accélérée par le GPU des puces Apple. Détecté et sélectionné automatiquement sur les machines compatibles — réponses sous 100 ms sur les petits modèles.':
 		'Inference accelerated by the GPU of Apple chips. Detected and selected automatically on compatible machines — answers under 100 ms on small models.',
 	'Envie d’un modèle plus puissant ? Branchez une clé API — <strong>{n} fournisseurs</strong> pris en charge, clés chiffrées localement (Trousseau macOS, DPAPI Windows) :':
@@ -337,13 +337,13 @@ export default {
 		'Hotstrings, metrics, AI predictions: every computation is local. The inference servers listen on your machine only. Once the model is downloaded, everything works offline.',
 	'Open-source, auditable': 'Open source, auditable',
 	'Trois drivers, un site, plus de 200 000 lignes de code publiées sur GitHub sous licence libre — et plus de 1 300 fichiers de tests automatisés qui les verrouillent.':
-		'Three drivers, a website, more than 200,000 lines of code published on GitHub under a free licence — and more than 1,300 automated test files that lock them down.',
+		'Three drivers, a website, more than 200,000 lines of code published on GitHub under a free license — and more than 1,300 automated test files that lock them down.',
 	'Gratuit. Pour de bon.': 'Free. For good.',
 	'Pas de freemium, pas de version « Pro », pas de publicité, pas de compte. Le projet est un travail de passion — il est et restera entièrement gratuit.':
-		'No freemium, no “Pro” edition, no ads, no account. The project is a labour of love — it is and will remain entirely free.',
+		'No freemium, no “Pro” edition, no ads, no account. The project is a labor of love — it is and will remain entirely free.',
 	'Zéro télémétrie': 'Zero telemetry',
 	'Aucun appel réseau en dehors du backend IA que vous avez choisi et de la vérification de mise à jour. Pas de « données anonymisées », pas de pistage. Rien.':
-		'No network call besides the AI backend you chose and the update check. No “anonymised data”, no tracking. Nothing.',
+		'No network call besides the AI backend you chose and the update check. No “anonymized data”, no tracking. Nothing.',
 	'Vous gardez la main': 'You stay in control',
 	'réglages. Zéro obligation. Zéro code.': 'settings. Zero obligation. Zero code.',
 	'Nous livrons de bons défauts — touches, délais, couleurs, raccourcis — mais <strong>tout se change depuis le menu</strong>, sans écrire une ligne de code. Le menu est généré depuis un manifeste unique, pour que les trois drivers exposent exactement les mêmes options.':
@@ -402,7 +402,7 @@ export default {
 	'Les fautes les plus fréquentes, balayées à la frappe':
 		'The most frequent mistakes, swept away as you type',
 	'Apostrophes typographiques, capitalisation des marques, accents oubliés. Ce n’est pas un correcteur après coup : c’est appliqué pendant que vous tapez.':
-		'Typographic apostrophes, brand capitalisation, forgotten accents. It is not an after-the-fact checker: it applies while you type.',
+		'Typographic apostrophes, brand capitalization, forgotten accents. It is not an after-the-fact checker: it applies while you type.',
 	'Touche magique ★': 'Magic key ★',
 	'Un suffixe explicite pour les expansions longues': 'An explicit suffix for long expansions',
 	'Pour vos snippets fréquents — formules, signatures, identifiants — la touche ★ déclenche l’expansion sans aucune ambiguïté. Aucun risque de collision avec la frappe normale.':
@@ -412,7 +412,7 @@ export default {
 	'Cinq familles livrées avec le driver, chacune avec sa couleur de tooltip et son délai réglable. Ce compteur est <strong>mesuré automatiquement</strong> depuis les fichiers du driver à chaque mise à jour du site.':
 		'Five families ship with the driver, each with its own tooltip colour and adjustable delay. This counter is <strong>measured automatically</strong> from the driver’s files at every site update.',
 	'Couleurs et délais réels du driver — chaque famille est personnalisable et désactivable depuis le menu.':
-		'The driver’s real colours and delays — every family can be customised and turned off from the menu.',
+		'The driver’s real colors and delays — every family can be customized and turned off from the menu.',
 	'Répéteur de lettre': 'Letter repeater',
 	'Si aucune abréviation ne correspond, <kbd class="star">★</kbd> double simplement la lettre précédente. <strong>Plus aucun SFB sur les doublons.</strong>':
 		'If no abbreviation matches, <kbd class="star">★</kbd> simply doubles the previous letter. <strong>No more SFBs on double letters.</strong>',
@@ -625,7 +625,7 @@ export default {
 	'Gestes trackpad': 'Trackpad gestures',
 	'emplacements de gestes. 3 axes continus.': 'gesture slots. 3 continuous axes.',
 	'Le driver intercepte les gestes multi-touch bruts (pas les événements souris) et les associe à l’action de votre choix. Taps et swipes de 2 à 5 doigts, catalogue d’actions intégré, sensibilité réglable par geste.':
-		'The driver intercepts raw multi-touch gestures (not mouse events) and binds them to the action of your choice. Taps and swipes with 2 to 5 fingers, a built-in action catalogue, sensitivity adjustable per gesture.',
+		'The driver intercepts raw multi-touch gestures (not mouse events) and binds them to the action of your choice. Taps and swipes with 2 to 5 fingers, a built-in action catalog, sensitivity adjustable per gesture.',
 	'Moteur complet sur <strong>macOS</strong> (36 slots + 3 axes, valeurs par défaut ci-dessus) ; <strong>Windows</strong> expose 10 emplacements assignables (taps et swipes 3-4 doigts). Chaque geste est réassignable depuis le menu, ou désactivable.':
 		'Full engine on <strong>macOS</strong> (36 slots + 3 axes, defaults above); <strong>Windows</strong> exposes 10 assignable slots (3- and 4-finger taps and swipes). Every gesture can be reassigned from the menu, or turned off.',
 	'Déclaration d’accessibilité — Ergopti': 'Accessibility statement — Ergopti',
@@ -644,7 +644,7 @@ export default {
 		'The work started on 16 November 2026; the known gaps are listed below.',
 	'Comment c’est vérifié': 'How it is checked',
 	'Chaque page du site et chaque page d’Ergopti Lab est analysée automatiquement à chaque modification, en thème clair et en thème sombre, avec l’outil':
-		'Every page of the website and every page of Ergopti Lab is analysed automatically at every change, in the light and the dark theme, with the',
+		'Every page of the website and every page of Ergopti Lab is analyzed automatically at every change, in the light and the dark theme, with the',
 	'. Le nombre de défauts détectés ne peut que baisser : une modification qui en ajoute un est refusée. Chaque page est aussi relue avec un texte agrandi à 200 % et l’espacement élargi. Aucun texte ne doit y être coupé, en recouvrir un autre ou passer sous l’en-tête. Sur un grand écran, les paragraphes sont justifiés ; un réglage du menu Accessibilité aligne tout le texte à gauche. Aucune ligne ne dépasse 80 caractères. L’analyse automatique ne détecte qu’une partie des problèmes : des vérifications manuelles (lecteurs d’écran, navigation au clavier, zoom) la complètent.':
 		' tool. The number of detected defects can only go down: a change that adds one is refused. Every page is also reviewed with text enlarged to 200% and wider spacing. No text may be cut off, overlap another or slip under the header. On a wide screen paragraphs are justified; a setting of the Accessibility menu aligns all the text to the left. No line exceeds 80 characters. Automated analysis only finds part of the problems: manual checks (screen readers, keyboard navigation, zoom) complete it.',
 	'Réglages proposés': 'Available settings',
@@ -654,7 +654,7 @@ export default {
 	'. Ils s’appliquent au site et à Ergopti Lab, et ce navigateur les retient :':
 		'. They apply to the website and to Ergopti Lab, and this browser remembers them:',
 	'réduire les animations et les défilements (le réglage « réduire les animations » du système est aussi respecté) ;':
-		'reduce animations and scrolling (the system’s “reduce motion” setting is honoured too);',
+		'reduce animations and scrolling (the system’s “reduce motion” setting is honored too);',
 	'une police très lisible,': 'a highly legible font,',
 	', conçue par le Braille Institute pour les personnes malvoyantes, ou une police pensée pour les personnes dyslexiques,':
 		', designed by the Braille Institute for people with low vision, or a font designed for people with dyslexia,',
@@ -666,7 +666,7 @@ export default {
 		'shorter lines of text, and all text aligned to the left;',
 	'un contraste élevé ;': 'high contrast;',
 	'des couleurs que les personnes daltoniennes distinguent, sur les claviers dessinés et les démonstrations.':
-		'colours that colour-blind people can tell apart, on the drawn keyboards and the demos.',
+		'colors that color-blind people can tell apart, on the drawn keyboards and the demos.',
 	'Toutes les pages ont aussi un lien « Aller au contenu », visible au premier appui sur la touche Tab.':
 		'Every page also has a “Skip to content” link, visible at the first press of the Tab key.',
 	'Limites connues': 'Known gaps',
@@ -683,7 +683,7 @@ export default {
 	'Les vidéos de démonstration n’ont pas encore de sous-titres ni de transcription.':
 		'The demo videos have no captions or transcript yet.',
 	'Sur un écran plus étroit que le clavier dessiné, les touches de l’Optimiseur font moins de 44 pixels de côté, la taille que demande le niveau AAA.':
-		'On a screen narrower than the drawn keyboard, the Optimiser’s keys are smaller than 44 pixels across, the size level AAA asks for.',
+		'On a screen narrower than the drawn keyboard, the Optimizer’s keys are smaller than 44 pixels across, the size level AAA asks for.',
 	'Signaler un problème': 'Report a problem',
 	'Si une partie du site, d’Ergopti Lab ou d’': 'If a part of the website, of Ergopti Lab or of ',
 	'vous est difficile ou impossible à utiliser, merci de le signaler : c’est ce qui permet de le corriger. Décrivez la page, ce que vous cherchiez à faire et, si possible, votre navigateur et votre outil d’assistance.':
@@ -713,7 +713,7 @@ export default {
 		'This browser refuses storage: the settings apply to this page only.',
 	Réinitialiser: 'Reset',
 	Fermer: 'Close',
-	'Code couleur réel du driver :': 'The driver’s real colour code:',
+	'Code couleur réel du driver :': 'The driver’s real color code:',
 	contexte: 'context',
 	correction: 'correction',
 	prédiction: 'prediction',

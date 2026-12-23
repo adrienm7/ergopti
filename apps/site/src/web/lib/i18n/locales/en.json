@@ -6,7 +6,7 @@
 		"menu": "Menu",
 		"footer": {
 			"title": "Site map",
-			"licence": "Free software under the MIT licence.",
+			"licence": "Free software under the MIT license.",
 			"privacy": "This site sets no cookie and shows no ads.",
 			"counted": "It counts visits with GoatCounter, and follows nobody.",
 			"theme": "Theme",
@@ -74,13 +74,13 @@
 			},
 			"frequency": {
 				"name": "The keys you use most",
-				"caption": "The stronger its colour, the more a key is used. First come {first}, {second} and {third}: their share of one million French Wikipedia sentences, spaces aside."
+				"caption": "The stronger its color, the more a key is used. First come {first}, {second} and {third}: their share of one million French Wikipedia sentences, spaces aside."
 			}
 		},
 		"dead_caption": "Dead key “{name}”: what each key gives after it, alone at the bottom and with Shift at the top. An outlined key starts it. A dashed key gives nothing.",
 		"roll_caption": {
-			"pair": "{letters}: two neighbouring fingers of one hand, in one movement. That is {share} of the letter pairs of French.",
-			"triple": "{letters}: three neighbouring fingers of one hand, in one movement. That is {share} of the letter triples of French."
+			"pair": "{letters}: two neighboring fingers of one hand, in one movement. That is {share} of the letter pairs of French.",
+			"triple": "{letters}: three neighboring fingers of one hand, in one movement. That is {share} of the letter triples of French."
 		},
 		"dead": {
 			"circumflex": "Circumflex",
@@ -137,7 +137,7 @@
 		"measure": "Shorter lines",
 		"align": "Align all text to the start",
 		"contrast": "Higher contrast",
-		"colors": "Keyboard colours for colour blindness",
+		"colors": "Keyboard colors for color blindness",
 		"motion": "No animation",
 		"close": "Done",
 		"reset": "Reset",
@@ -167,7 +167,7 @@
 		"accessibility": "Accessibility",
 		"notice": "Legal notice",
 		"privacy": "Privacy",
-		"licences": "Licences",
+		"licences": "Licenses",
 		"changelog": "Changelog",
 		"download": "Download",
 		"search": "Search",
@@ -207,7 +207,7 @@
 			"trainer": {
 				"kind": "The trainer",
 				"text": "Learn any layout, installed or not, with drills drawn from real text.",
-				"link": "Practise with {@trainer}"
+				"link": "Practice with {@trainer}"
 			},
 			"kicker": "The project"
 		},
@@ -251,7 +251,7 @@
 				},
 				"cloud": {
 					"title": "No account, no cloud",
-					"text": "Nothing is synchronised for you. Your abbreviations are text files that you copy yourself."
+					"text": "Nothing is synchronized for you. Your abbreviations are text files that you copy yourself."
 				},
 				"signature": {
 					"title": "No signed Windows program yet",
@@ -431,7 +431,7 @@
 			"lead": "Measured on one million French Wikipedia sentences, next to AZERTY.",
 			"home_row": "of keystrokes on the home row",
 			"sfb": "of letter pairs typed by a single finger",
-			"distance": "travelled per character",
+			"distance": "traveled per character",
 			"redirect": "of three-key sequences zigzag on one hand",
 			"against": "AZERTY: {value}",
 			"kicker": "Measured"
@@ -485,7 +485,7 @@
 		"next": {
 			"kicker": "Side by side",
 			"title": "See it next to the others.",
-			"text": "Same text, same analyser, same weights. QWERTY is 100, higher is better.",
+			"text": "Same text, same analyzer, same weights. QWERTY is 100, higher is better.",
 			"link": "All measures, layout by layout"
 		}
 	},
@@ -498,14 +498,14 @@
 		},
 		"layouts": {
 			"title": "Keyboard layouts compared: Bépo, Colemak, Dvorak, AZERTY",
-			"description": "{@layout}, Bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY and AZERTY measured by the same analyser on the same French and English text.",
+			"description": "{@layout}, Bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY and AZERTY measured by the same analyzer on the same French and English text.",
 			"heading": "Layouts, on the same text.",
-			"lead": "Every number is computed from the layout files, by our own analyser.",
+			"lead": "Every number is computed from the layout files, by our own analyzer.",
 			"caption": "{corpus}, {language}",
 			"score": "Score (QWERTY = 100)",
 			"layout": "Layout",
 			"best": "best",
-			"method": "Text: {title}, licence {licence}.",
+			"method": "Text: {title}, license {licence}.",
 			"how": "How we score a layout",
 			"facts": "What each one does better.",
 			"first": "First released {year}",
@@ -599,9 +599,9 @@
 	},
 	"developers": {
 		"title": "Developers: keyboard and text-expansion packages",
-		"description": "Packages to draw keyboards, analyse layouts, optimise them and expand text, each documented from its own source code.",
+		"description": "Packages to draw keyboards, analyze layouts, optimize them and expand text, each documented from its own source code.",
 		"heading": "Parts you can reuse.",
-		"lead": "{count} packages from the {@layout} repository, documented from their own code. They are under the MIT licence.",
+		"lead": "{count} packages from the {@layout} repository, documented from their own code. They are under the MIT license.",
 		"groups": {
 			"layout": {
 				"kicker": "Layouts",
@@ -609,7 +609,7 @@
 			},
 			"analysis": {
 				"kicker": "Analysis",
-				"title": "Measure and optimise."
+				"title": "Measure and optimize."
 			},
 			"features": {
 				"kicker": "Features",
@@ -911,9 +911,9 @@
 			"title": "What this site does",
 			"text": [
 				"The pages work without JavaScript, without images and with the keyboard alone.",
-				"They follow your system's theme, reduced motion and forced colours, and keep their layout with text at 200%.",
+				"They follow your system's theme, reduced motion and forced colors, and keep their layout with text at 200%.",
 				"Each page starts with a link that skips to its content.",
-				"The reading settings, in the header, change the font, the text size, the spacing, the contrast and the colours of the keyboards. They need JavaScript."
+				"The reading settings, in the header, change the font, the text size, the spacing, the contrast and the colors of the keyboards. They need JavaScript."
 			]
 		},
 		"checks": {
@@ -928,7 +928,7 @@
 				"Keyboard drawings in {@lab} do not name all their keys for screen readers yet.",
 				"The charts of {@lab} do not all have their figures as a table yet.",
 				"The windows of {@app} have not been checked with the screen readers of Windows, macOS and Linux yet.",
-				"On a narrow screen, the keys of the optimiser are smaller than 44 pixels."
+				"On a narrow screen, the keys of the optimizer are smaller than 44 pixels."
 			]
 		}
 	},

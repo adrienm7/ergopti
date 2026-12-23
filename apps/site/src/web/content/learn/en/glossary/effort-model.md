@@ -26,7 +26,7 @@ sources:
 last_reviewed: 2026-12-21
 ---
 
-An [analyser](term:layout-analyser) needs some idea of what is hard before it
+An [analyzer](term:layout-analyser) needs some idea of what is hard before it
 can compare layouts. Carpalx notes that the result of a layout search depends
 on the training text, the effort model and the search algorithm, and that the
 model is the most subjective of the three.
@@ -43,7 +43,7 @@ Some common designs:
 - Many separate metrics combined with weights, as in the Keyboard Layout
   Optimizer (key costs, finger repeats, movement patterns and more).
 
-Ergopti's analyser follows the third design: its effort is the
+Ergopti's analyzer follows the third design: its effort is the
 [weighted score](term:weighted-score) of its metrics, with no single grid. It
 also gives each frequent word an effort, the points the score would take off a
 text made of that word only.

@@ -3,7 +3,7 @@ type: post
 slug: how-ergopti-got-its-name
 locale: en
 title: How Ergopti got its name, after Optim7 and HyperTexte
-summary: The layout was first called Optim7, then HyperTexte, a name suggested on Discord that proved too common to find in a search engine. About a month after the public release it became Ergopti, for ergonomics and optimisation, joined by the letter O.
+summary: The layout was first called Optim7, then HyperTexte, a name suggested on Discord that proved too common to find in a search engine. About a month after the public release it became Ergopti, for ergonomics and optimization, joined by the letter O.
 description: Why the Ergopti keyboard layout was renamed twice, from Optim7 to HyperTexte to Ergopti, and what the final name means.
 related_terms:
   - ergopti
@@ -67,9 +67,9 @@ About a month after the layout's public release (version 1.1, in October 2024,
 according to the version history), HyperTexte was renamed **Ergopti**, its
 final name.
 
-The name reflects both the ergonomics and the optimisation of the layout, with
+The name reflects both the ergonomics and the optimization of the layout, with
 the letter O joining the two: ergo[nomie] and opti[misation] in French, the
-same roots as "ergonomics" and "optimisation" in English. It is also
+same roots as "ergonomics" and "optimization" in English. It is also
 short, at an ideal length of 7 letters, and rare online. Once the new name was
 found, the domain [ergopti.fr](https://ergopti.fr) was registered at the same
 time.

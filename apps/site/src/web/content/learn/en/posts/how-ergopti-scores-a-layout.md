@@ -54,12 +54,12 @@ sources:
 last_reviewed: 2026-12-21
 ---
 
-A [layout analyser](term:layout-analyser) measures dozens of things:
+A [layout analyzer](term:layout-analyser) measures dozens of things:
 [same-finger bigrams](term:same-finger-bigram),
 [rolls](term:roll), [redirects](term:redirect),
 [finger load](term:finger-load), distance and more. To rank layouts you need
 to combine them into one number. That number is a
-[weighted score](term:weighted-score), and every choice in it is a judgement.
+[weighted score](term:weighted-score), and every choice in it is a judgment.
 
 This post explains how the score in [Ergopti Lab](page:lab-compare) is built,
 and which decisions the maintainer made along the way. One rule first: **the
@@ -79,9 +79,9 @@ total = Σ contributions
 - The **sign** is +1 when higher is better (inward rolls, home-row use) and −1
   when lower is better (SFBs, distance).
 - The **weight** is how many points one unit of the metric is worth: one
-  percentage point, or one millimetre for distances. Every weight is a number
+  percentage point, or one millimeter for distances. Every weight is a number
   of zero or more. A weight of 0 removes the metric from the score.
-- The **value** is what the analyser measured on the chosen corpus and
+- The **value** is what the analyzer measured on the chosen corpus and
   keyboard.
 
 So a penalty metric takes points away and a reward metric adds them. The total
@@ -92,7 +92,7 @@ The defaults live in one file, `score_weights.json`, read by the site and the
 app alike. For example, the SFB weight is {{data:analysis.weights.sfb}}, the
 same-finger skipgram weight is {{data:analysis.weights.sfs}}, and the inward
 roll weight is {{data:analysis.weights.roll_in}}. Why those values were chosen
-is written in the repository's analyser study, section "Default weights".
+is written in the repository's analyzer study, section "Default weights".
 
 ## Floors: ignore tiny differences
 
@@ -103,7 +103,7 @@ points:
 value(m) = max(0, metric − floor(m))
 ```
 
-This idea comes from the Cyanophage optimiser. Its purpose is to stop tiny
+This idea comes from the Cyanophage optimizer. Its purpose is to stop tiny
 gaps between two good layouts from deciding the rank. For example, with an SFB
 floor, two layouts both under that floor would pay nothing for their SFBs.
 
@@ -149,7 +149,7 @@ ranking. They are still open to review by the maintainer.
 On 2026-11-19 the maintainer set the SFB weight to
 {{data:analysis.weights.sfb}} and added
 [same-finger travel](term:same-finger-travel) with a weight of
-{{data:analysis.weights.sfb_distance}} per millimetre. The reason: a long or
+{{data:analysis.weights.sfb_distance}} per millimeter. The reason: a long or
 pinky SFB is worse than a short index one, and a flat weight cannot say so.
 With these two numbers, about half the cost of a one-key index SFB is flat and
 half follows its travel. A higher travel weight was tried the same day and
@@ -173,7 +173,7 @@ The position of the [AltGr](term:altgr) key or the
 finger and its pairs. So a dead key on the same finger as the letter before it
 also makes an SFB.
 
-With the defaults, a direct key, even off centre, beats a dead key; a dead key
+With the defaults, a direct key, even off center, beats a dead key; a dead key
 beats AltGr; and both beat an SFB. If you type differently, change the
 weights. Setting `altgr_usage` below `dead_key_usage` makes AltGr preferred.
 
@@ -239,7 +239,7 @@ A layout that costs nothing reads 200, and there is no ceiling. The mark is
 linear in the total, so it ranks layouts exactly as their totals do. A ratio
 was rejected: good layouts cost close to zero, which would give huge marks and
 no value at all at zero. If QWERTY's own cost is zero or less (a toy text, or
-settings that only reward), the analyser refuses to give a mark rather than
+settings that only reward), the analyzer refuses to give a mark rather than
 invent one.
 
 ## Try your own weights
@@ -248,10 +248,10 @@ In [Compare layouts in Ergopti Lab](page:lab-compare), open the score settings
 on the Home tab. Change a weight, a floor or a grade: the ranking updates.
 Your settings, grades included, can be saved in a settings file and loaded
 again. The
-[optimiser](page:lab-optimise) uses the same score as its goal, so new
+[optimizer](page:lab-optimise) uses the same score as its goal, so new
 weights also change what it looks for.
 
-A different score is not a wrong score. Other analysers weigh things in their
+A different score is not a wrong score. Other analyzers weigh things in their
 own way, and Ergopti Lab shows their scores next to its own. The useful
 question is not "which layout is best?" but "which layout fits what I care
 about?".

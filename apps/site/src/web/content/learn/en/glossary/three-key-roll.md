@@ -37,10 +37,10 @@ also called "onehands". genkey calls them "onehand rolls" and Oxeylyzer
 middle, the trigram is a [redirect](term:redirect) instead.
 
 The doc notes that layouts with more rolling usually also have more redirects,
-and that no layout can maximise every [trigram](term:trigram) statistic at
+and that no layout can maximize every [trigram](term:trigram) statistic at
 once.
 
-In Ergopti's analyser, `roll3_in` counts one-hand trigrams with no repeated
+In Ergopti's analyzer, `roll3_in` counts one-hand trigrams with no repeated
 finger whose finger order rises on both moves (toward the index), and
 `roll3_out` those that fall on both moves (toward the pinky). Both are shares
 of the key trigrams without the space, and a higher value is better.

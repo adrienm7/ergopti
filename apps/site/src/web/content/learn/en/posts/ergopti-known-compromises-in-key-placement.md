@@ -41,7 +41,7 @@ last_reviewed: 2026-12-21
 ---
 
 The Ergopti site has a page its author titled "Autocritiques": self-criticism.
-It opens with a plain admission. You cannot maximise several measures at once.
+It opens with a plain admission. You cannot maximize several measures at once.
 Ergopti beats most layouts on many points, but it is far from perfect.
 Designing a layout is a matter of compromise: choices had to be made to push
 each criterion up without hurting the others too much.
@@ -66,7 +66,7 @@ Advantage or the Glove80.
 
 ### Q and Z need a pinky stretch
 
-Q and Z could also be criticised. They need the right pinky to stretch,
+Q and Z could also be criticized. They need the right pinky to stretch,
 because they are on a different column from its resting one. Z is very rare,
 and the shortcut Ctrl + Z can be typed with the left hand, so this is not
 really a problem.
@@ -113,6 +113,6 @@ characters on these two keys.
 
 ## Check the trade-offs yourself
 
-These are the author's own judgements. You can weigh them against measured
+These are the author's own judgments. You can weigh them against measured
 numbers on [the Ergopti benchmarks page](page:ergopti-benchmarks), next to
 other layouts on the same texts.
