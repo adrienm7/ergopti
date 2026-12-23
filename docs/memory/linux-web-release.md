@@ -1559,3 +1559,21 @@ it as an override. The binary is only the per-user pinned runtime of
 Ollama as available. Linux has no saved port setting, so no key migrates. Never
 point a test at 11434 to stand for Ergopti's own daemon:
 `test_owned_ollama_coexistence.lua` holds a fake system daemon there.
+
+### project-linux-published-updaters-run-against-today-s-package
+
+An installed copy updates with the code it already has, so only running that
+code shows that it still can. The install stage's lot « Update from the
+published releases » (`tools/diagnostics/linux_update_proof.py`) installs
+v1.1.5, the last stable release and the last prerelease as published, and each
+one updates itself to the package of the run. GitHub is a local HTTPS server
+under GitHub's own names, inside private network and mount namespaces, so not a
+byte of the published code changes. It needs root for the namespaces only.
+
+What the three accept, read in their `installer.lua`: the archive holds
+`linux`, `_shared`, `bin` and `install.sh`, all of them and nothing else, and
+`_shared/build_stamp.txt` names the release's version. A fifth top-level entry,
+or `_shared` under another name, blocks every installed Linux copy. They ask
+for a page of 20 releases and refuse a longer answer, look their package up by
+the name of their own time (`linux-release-aliases.cjs`), and need its
+`.sha256`. The signature is reported, never required.

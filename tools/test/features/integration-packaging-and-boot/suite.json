@@ -368,6 +368,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-proof.cjs"],
 			"repro": "npm run test:macos-update-proof"
+		},
+		{
+			"id": "linux-update-proof",
+			"ordinal": 967,
+			"name": "the published Linux releases update themselves to the package of the run",
+			"cmd": "node",
+			"args": ["tools/test/test-linux-update-proof.cjs"],
+			"repro": "npm run test:linux-update-proof"
 		}
 	]
 }
