@@ -78,7 +78,8 @@ _SBE_BackspaceShrinksBuffer() {
 ; watcher already reaches for a physical arrow key.
 _SBE_CaretMoveResetsBuffer() {
 	for Payload in ["{Up 1}", "{Down 3}", "{Home}", "{End}", "^{Home}", "^+{End}",
-		"!{Up 2}", "{End}{Enter 1}", "{Escape 1}", "+{Left 4}", "{F2}"] {
+		"!{Up 2}", "{End}{Enter 1}", "{Escape 1}", "+{Left 4}", "{F2}",
+		"{Click}", "{Click Right}", "{Click Middle}", "{Click 2}"] {
 		_SBE_AssertBoth("", "att", Payload,
 			"payload '" . Payload . "' moves the caret or the focus, so the engine buffer must be invalidated — leaving it makes the next expansion backspace over text it never saw")
 	}
@@ -245,6 +246,22 @@ _SBE_WinCaretShortcutsUseAtomicSender() {
 		Assert(GESTURE_CARET_MOVING_EMITS.Has(ActionId), ActionId . " is declared caret-moving")
 		Assert(InStr(Emits[ActionId].Seq, "{Home}") > 0, ActionId . " is the caret-moving action this guard was written for")
 	}
+	; Derived from the catalogue: a click action added later is covered too, and
+	; a turn of the wheel, which leaves the caret alone, must keep the buffers.
+	Clicks := 0, Wheels := 0
+	for ActionId, Emit in Emits {
+		if !Emit.HasOwnProp("Seq")
+			continue
+		if InStr(Emit.Seq, "{Click") {
+			Clicks += 1
+			Assert(GESTURE_CARET_MOVING_EMITS.Has(ActionId), ActionId . " clicks, so the caret may be anywhere after it")
+		} else if InStr(Emit.Seq, "{Wheel") {
+			Wheels += 1
+			Assert(!GESTURE_CARET_MOVING_EMITS.Has(ActionId), ActionId . " scrolls, which moves no caret")
+		}
+	}
+	AssertEqual(4, Clicks, "one left, right and middle click and a double click")
+	AssertEqual(4, Wheels, "the four scroll directions")
 }
 
 

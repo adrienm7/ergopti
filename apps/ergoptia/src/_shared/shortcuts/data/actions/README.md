@@ -194,8 +194,16 @@ actions that do the same on that OS. The modifier + key shortcuts
 | Action | Label | Windows | macOS | Linux |
 | --- | --- | --- | --- | --- |
 | `none` | ∅ Nothing | yes | yes | yes |
+| `left_click` | 🖱 L Left click | yes | yes | yes (session:x11, tool:xdotool) |
+| `right_click` | 🖱 R Right click | yes | yes | yes (session:x11, tool:xdotool) |
+| `middle_click` | 🖱 ◦ Middle click | yes | yes | yes (session:x11, tool:xdotool) |
+| `double_click` | 🖱 ×2 Double click | yes | yes | yes (session:x11, tool:xdotool) |
 | `left_click_toggle` | 🖱 L Left click (hold) | yes | yes | yes (session:x11, tool:xdotool) |
 | `right_click_toggle` | 🖱 R Right click (hold) | yes | yes | yes (session:x11, tool:xdotool) |
+| `scroll_up` | 🖱 ↑ Scroll up | yes | yes | yes (session:x11, tool:xdotool) |
+| `scroll_down` | 🖱 ↓ Scroll down | yes | yes | yes (session:x11, tool:xdotool) |
+| `scroll_left` | 🖱 ← Scroll left | yes | yes | yes (session:x11, tool:xdotool) |
+| `scroll_right` | 🖱 → Scroll right | yes | yes | yes (session:x11, tool:xdotool) |
 | `lookup` | 🔍 Word definition | no, R1 | yes | no, R1 |
 | `app_switcher` | ⇥ System Alt+Tab | yes | no, R2; use `system_app_switcher` | yes |
 | `system_app_switcher` | ⇥ System Alt+Tab | no, R3; use `app_switcher` | yes | no, R3; use `app_switcher` |

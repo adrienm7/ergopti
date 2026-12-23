@@ -348,8 +348,10 @@ global GESTURE_ACTIONS := Map(
 ; which a gesture fires and finds nothing registered.
 ; A synthetic Home or End is invisible to the prefix watcher's InputHook, so the
 ; hotstring buffers must be told the caret moved: otherwise the next expansion
-; backspaces over the selected line instead of its own trigger.
-global GESTURE_CARET_MOVING_EMITS := Map("select_line", true, "surround_parens", true)
+; backspaces over the selected line instead of its own trigger. So is a synthetic
+; click, which the mouse hook skips as the driver's own.
+global GESTURE_CARET_MOVING_EMITS := Map("select_line", true, "surround_parens", true,
+		"left_click", true, "right_click", true, "middle_click", true, "double_click", true)
 for _EmitId, _Emit in GestureEmitActionsData() {
 		if _Emit.HasOwnProp("Seq") {
 				; Raw send sequence — no portable key/modifier form exists for it.

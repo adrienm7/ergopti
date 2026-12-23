@@ -41,6 +41,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local EvdevCodes = require("platform.input.evdev_codes")
+local TableUtil = require("core.text.engine.table_util")
 
 local LOG = "gestures.combo_emitter"
 
@@ -449,6 +450,48 @@ function M.press_codes(mods, keys, label, publication)
 	if not settle() then return false, outcome("custody_unresolved") end
 	Logger.debug(LOG, "Emitted '%s' (%d modifier(s), %d key(s)).", name, #owned_mods, #keys)
 	return true, outcome("emitted")
+end
+
+--- Runs `body` with no modifier down on the daemon's device, then gives each
+--- one back: a click or a wheel notch another program sends must not take the
+--- Ctrl, Alt or Super of the shortcut that asked for it (Ctrl + wheel zooms).
+--- The body runs at once and must be bounded, as the output channel is reserved
+--- meanwhile. A channel this session does not have holds no modifier.
+--- @param label string What runs, for the log.
+--- @param body function Returns true when it worked.
+--- @return boolean ran What the body returned; false when it was refused.
+function M.without_modifiers(label, body)
+	local Writer = require("platform.input.uinput_writer")
+	if type(Writer.is_open) == "function" and not Writer.is_open() then return body() == true end
+	local broker = require("platform.input.modifier_broker").for_channel(Writer)
+	local reservation = broker and broker.begin() or nil
+	if not reservation then
+		Logger.warn(LOG, "'%s' was refused: the output channel is busy.", label)
+		return false
+	end
+	local candidates, suspended = held_modifier_codes(), {}
+	for code in pairs(EvdevCodes.MODIFIER_OF) do candidates[code] = true end
+	local clean, ran = true, false
+	for _, code in ipairs(TableUtil.sorted_keys(candidates)) do
+		if clean and reservation.borrow(code) then
+			suspended[#suspended + 1] = code
+			local called, neutralized = pcall(reservation.neutralize, code)
+			clean = called and neutralized == true
+		end
+	end
+	if clean then
+		local called, result = pcall(body)
+		if not called then Logger.error(LOG, "'%s' raised: %s.", label, tostring(result)) end
+		ran = called and result == true
+	else
+		Logger.warn(LOG, "'%s' was refused: a held modifier could not be released.", label)
+	end
+	for index = #suspended, 1, -1 do pcall(reservation.restore, suspended[index]) end
+	if not reservation.finish() then
+		require("platform.input.keyboard_hook").emergency_stop("pointer action custody unresolved")
+		return false
+	end
+	return ran
 end
 
 return M

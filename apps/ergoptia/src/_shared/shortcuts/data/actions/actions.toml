@@ -297,6 +297,50 @@ requires_linux = ["session:x11", "tool:xdotool"]
 platform = "all"
 requires_linux = ["session:x11", "tool:xdotool"]
 
+# One click, or a turn of the wheel, where the pointer is. Linux sends both
+# through xdotool, which only reaches an X11 session. The Windows sequences
+# release the held modifiers first (Send without {Blind}), as the other two do;
+# each wheel turn is [gestures] scroll_action_notches of the timing constants.
+[sg_actions.left_click]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{Click}"
+
+[sg_actions.right_click]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{Click Right}"
+
+[sg_actions.middle_click]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{Click Middle}"
+
+[sg_actions.double_click]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{Click 2}"
+
+[sg_actions.scroll_up]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{WheelUp 3}"
+
+[sg_actions.scroll_down]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{WheelDown 3}"
+
+[sg_actions.scroll_left]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{WheelLeft 3}"
+
+[sg_actions.scroll_right]
+platform = "all"
+requires_linux = ["session:x11", "tool:xdotool"]
+emit_ahk = "{WheelRight 3}"
+
 [sg_actions.lookup]
 platform = "hs"
 reason_ahk = "platform_reason.action_lookup_is_macos_dictionary"
@@ -1931,8 +1975,16 @@ items = [
     "--",
     "#grp_input",
     "##mouse_nav",
+    "left_click",
+    "right_click",
+    "middle_click",
+    "double_click",
     "left_click_toggle",
     "right_click_toggle",
+    "scroll_up",
+    "scroll_down",
+    "scroll_left",
+    "scroll_right",
     "lookup",
     "app_switcher",
     "system_app_switcher",

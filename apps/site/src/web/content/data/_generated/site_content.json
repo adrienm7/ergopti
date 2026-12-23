@@ -25774,6 +25774,182 @@
 			}
 		},
 		{
+			"path": "sg_actions.left_click",
+			"kind": "single",
+			"label": "🖱 L Left click",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.right_click",
+			"kind": "single",
+			"label": "🖱 R Right click",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.middle_click",
+			"kind": "single",
+			"label": "🖱 ◦ Middle click",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.double_click",
+			"kind": "single",
+			"label": "🖱 ×2 Double click",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.scroll_up",
+			"kind": "single",
+			"label": "🖱 ↑ Scroll up",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.scroll_down",
+			"kind": "single",
+			"label": "🖱 ↓ Scroll down",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.scroll_left",
+			"kind": "single",
+			"label": "🖱 ← Scroll left",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.scroll_right",
+			"kind": "single",
+			"label": "🖱 → Scroll right",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.lookup",
 			"kind": "single",
 			"label": "🔍 Word definition",
@@ -44343,11 +44519,11 @@
 		"hotstrings": 8145,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 304,
+		"actions": 312,
 		"actions_per_os": {
-			"windows": 261,
-			"macos": 273,
-			"linux": 250
+			"windows": 269,
+			"macos": 281,
+			"linux": 258
 		},
 		"settings": 406,
 		"settings_per_os": {
@@ -44385,10 +44561,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 974,
+			"js_checks": 975,
 			"windows_ahk_files": 2106,
-			"macos_lua_files": 2487,
-			"linux_lua_files": 1143,
+			"macos_lua_files": 2488,
+			"linux_lua_files": 1144,
 			"shared_lua_files": 2
 		}
 	},
