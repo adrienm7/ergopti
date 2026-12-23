@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Hledání neodpovídá žádné rozložení.",
 	"emulation_picker.current": "používá se",
 	"emulation_picker.choose": "Emulovat",
+	"emulation_picker.reason.download_first": "Není součástí aplikace: nejprve jej nainstalujte z okna „Rozložení klávesnice“, které uvádí autora a licenci.",
 	"emulation_picker.reason.not_compiled": "Uloženo bez emulace: otevřete jej v {@lab} a uložte znovu.",
 	"emulation_picker.reason.refused": "Tento systém jej nemůže emulovat: nástroj pro export v {@lab} uvádí proč.",
 	"emulation_picker.reason.unreadable": "Uložený soubor nelze přečíst.",

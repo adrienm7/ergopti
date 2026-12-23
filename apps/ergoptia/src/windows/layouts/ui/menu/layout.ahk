@@ -81,8 +81,15 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 	ComposerId := LayoutRegistry_Composer()["id"]
 	Current := LayoutManager_ActiveId(FeaturesSource)
 	Registry := Map()
-	for Entry in Index["layouts"]
+	; The layouts the app does not ship and the user has not installed: the layout
+	; manager shows their author and licence before the download, so this menu
+	; never installs them (menu.lua download_first).
+	DownloadFirst := Map()
+	for Entry in Index["layouts"] {
 		Registry[Entry["id"]] := Entry.Get("name", Entry["id"])
+		if Entry.Get("distribution", "") == "download" && !Installed.Has(Entry["id"])
+			DownloadFirst[Entry["id"]] := true
+	}
 	for Id, Entry in Installed
 		if !Registry.Has(Id)
 			Registry[Id] := Entry.Get("name", Id)
@@ -92,7 +99,7 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 	Named := []
 	for Id, Name in Registry
 		if Id != ERGOPTI_LAYOUT_ID && Id != ERGOPTI_PLUS_LAYOUT_ID
-			Named.Push([Id, Name])
+			Named.Push([Id, Name, DownloadFirst.Has(Id)])
 	Named := _LAY_SortByName(Named)
 	for Pair in Named
 		Choices.Push(Pair)
@@ -129,7 +136,7 @@ _LAY_EmulationChoiceRows(FeaturesSource := unset, SelectFn := 0, Index := unset,
 	; One single-choice group: « None » and the quick choices, exactly one ticked
 	; (a Win32 tray draws the tick the Linux tray draws as a radio).
 	Items := [Map("label", Labels[""], "checked", Current == "", "action", ChooseAction(""))]
-	for Id in EmulationRecents_Quick(Current, EmulationRecents_Read(FeaturesSource), (Id) => Labels.Has(Id))
+	for Id in EmulationRecents_Quick(Current, EmulationRecents_Read(FeaturesSource), (Id) => Labels.Has(Id) && (Id == Current || !DownloadFirst.Has(Id)))
 		Items.Push(Map("label", Labels[Id], "checked", Id == Current, "action", ChooseAction(Id)))
 	; « Others… » and the separator before it are the menu manifest's rows.
 	Others := MenuRenderer_TemplateRows("layout_emulation_others_commands",
@@ -162,7 +169,8 @@ _LAY_SavedReasons() {
  * The picker's choices, as menu.lua picker_choices: the built-in variants, the
  * saved layout sources by name (greyed with why when Windows cannot emulate
  * them), then the registry layouts; « None » is the menu's first row.
- * @param {Array} Choices [id, label] pairs, « None » first, then the two built-ins.
+ * @param {Array} Choices [id, label, download first] rows, « None » first, then the
+ *   two built-ins; the third item, absent for false, greys a layout to install first.
  * @param {String} Current The emulated layout id.
  * @param {String} ComposerId The composed layout's id.
  * @param {Boolean} Fallback Whether the last pair names a current layout absent from the catalogue.
@@ -188,9 +196,16 @@ _LAY_PickerChoices(Choices, Current, ComposerId, Fallback, Saved) {
 	for Index, Pair in Choices {
 		; The composed layout in force is named by the saved source it types.
 		Unnamed := Fallback && Index == Choices.Length && SavedCurrent
-		if Pair[1] != "" && !Unnamed
-			Picked.Push(Map("id", Pair[1], "label", Pair[2],
-				"current", Pair[1] == Current && !(SavedCurrent && Pair[1] == ComposerId)))
+		if Pair[1] != "" && !Unnamed {
+			Row := Map("id", Pair[1], "label", Pair[2],
+				"current", Pair[1] == Current && !(SavedCurrent && Pair[1] == ComposerId))
+			if Pair.Length >= 3 && Pair[3] {
+				Row["current"] := false
+				Row["disabled"] := true
+				Row["reason"] := t("emulation_picker.reason.download_first")
+			}
+			Picked.Push(Row)
+		}
 		; After « None » and the two built-in variants.
 		if Index == 3
 			for Sorted in _LAY_SortByName(Pairs)

@@ -1,0 +1,27 @@
+# packages/layout/layouts/catalog/common/optimot/meta.toml
+# Optimot 1.8.1 by Patrick Jamet, vendored unmodified from his macOS bundle:
+# optimot.keylayout is byte-identical to
+# "macOS_181/Optimot.bundle/Contents/Resources/Optimot.keylayout" of source_url,
+# and source_sha256 is that file's digest. Licence: CC BY-NC-SA 4.0, see LICENSE
+# and the attribution in NOTICE next to this file.
+
+name = "Optimot"
+# The physical board this layout is made for (iso or ansi).
+geometry = "iso"
+family = "optimot"
+version = "1.8.1"
+author = "Patrick Jamet"
+licence = "CC-BY-NC-SA-4.0"
+licence_file = "LICENSE"
+# Its licence refuses commercial use, so no installer holds it: the app downloads
+# it when the user asks, its author and licence shown first (maintainer
+# decision, 2026-12-23).
+distribution = "download"
+homepage = "https://optimot.fr"
+languages = ["fr", "en"]
+variants = []
+source_url = "https://optimot.fr/downloads/Optimot_1.8/mac/Optimot_181_Mac.zip"
+source_sha256 = "fba5d33da074f6906da920a8fa7d51c5b7b16cb7d1edfe9fac35671094da6d0c"
+platforms = ["linux", "macos", "windows"]
+# The key left of 1 is macOS code 10 and the ISO key left of Z code 50.
+keycode_convention = "iso"

@@ -198,6 +198,11 @@ echo "--- Copying the layout registry ---"
 # The Ergopti layouts install offline from the registry folder shipped at its
 # repository path below the driver (layouts/engine/registry/registry.lua).
 copy_tree "${REPO_ROOT}/packages/layout/layouts/catalog/common/" "${BUILD_DIR}/linux/packages/layout/layouts/catalog/common/"
+# A layout whose licence refuses commercial use is downloaded by the app, never shipped.
+DOWNLOAD_ONLY_LAYOUTS="$(python3 "${SCRIPT_DIR}/check_layout_extension_payload.py" --download-only "${REPO_ROOT}/packages/layout/layouts/catalog/common")"
+for layout in ${DOWNLOAD_ONLY_LAYOUTS}; do
+	rm -r "${BUILD_DIR:?}/linux/packages/layout/layouts/catalog/common/${layout}"
+done
 
 # ============================================================================
 # 4. Copy the install script

@@ -2382,6 +2382,7 @@
 	"emulation_picker.no_match": "No layout matches this search.",
 	"emulation_picker.current": "in use",
 	"emulation_picker.choose": "Emulate",
+	"emulation_picker.reason.download_first": "Not included in the app: install it first from the “Keyboard layouts” window, which shows its author and licence.",
 	"emulation_picker.reason.not_compiled": "Saved without its emulation: open it in {@lab} and save it again.",
 	"emulation_picker.reason.refused": "This system cannot emulate it: the export tool of {@lab} says why.",
 	"emulation_picker.reason.unreadable": "Its saved file cannot be read.",

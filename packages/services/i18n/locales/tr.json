@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Bu aramayla eşleşen düzen yok.",
 	"emulation_picker.current": "kullanımda",
 	"emulation_picker.choose": "Öykün",
+	"emulation_picker.reason.download_first": "Uygulamaya dahil değil: önce yazarını ve lisansını gösteren “Klavye düzenleri” penceresinden yükleyin.",
 	"emulation_picker.reason.not_compiled": "Emülasyonu olmadan kaydedildi: {@lab} içinde açıp yeniden kaydedin.",
 	"emulation_picker.reason.refused": "Bu sistem onu taklit edemiyor: nedenini {@lab} dışa aktarma aracı gösterir.",
 	"emulation_picker.reason.unreadable": "Kaydedilen dosyası okunamıyor.",

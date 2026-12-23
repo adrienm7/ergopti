@@ -650,6 +650,25 @@ _LCT_OfflineCase() {
 	} finally DirDelete(Dir, true)
 }
 
+Test("layout catalogue: a layout listed with no shipped file is downloaded (download-only-layouts)",
+	_LCT_DownloadOnlyCase)
+
+_LCT_DownloadOnlyCase() {
+	Dir := _LCT_TempDir()
+	Shipped := _LCT_TempDir()
+	try {
+		Result := _LCT_Install("ergol", Dir, _LCT_Transport(_LCT_Served(_LCT_LayoutText("ergol")), []), _LCT_Index(),
+			Shipped)
+		AssertTrue(Result[1], "the registry serves what the installer leaves out: "
+			. (Result[2] is String ? Result[3] : ""))
+		AssertEqual("network", Result[2]["source"])
+		AssertEqual(_LCT_LayoutText("ergol"), LayoutRegistry_ReadLocal("ergol", Dir)["Text"])
+	} finally {
+		DirDelete(Dir, true)
+		DirDelete(Shipped, true)
+	}
+}
+
 Test("layout catalogue: uninstalling removes the copy and the record (layout-catalogue)",
 	_LCT_UninstallCase)
 

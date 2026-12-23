@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Nessuna disposizione corrisponde a questa ricerca.",
 	"emulation_picker.current": "in uso",
 	"emulation_picker.choose": "Emula",
+	"emulation_picker.reason.download_first": "Non incluso nell’app: installalo prima dalla finestra «Layout di tastiera», che ne mostra l’autore e la licenza.",
 	"emulation_picker.reason.not_compiled": "Salvato senza la sua emulazione: aprilo in {@lab} e salvalo di nuovo.",
 	"emulation_picker.reason.refused": "Questo sistema non può emularlo: lo strumento di esportazione di {@lab} spiega perché.",
 	"emulation_picker.reason.unreadable": "Il suo file salvato non è leggibile.",

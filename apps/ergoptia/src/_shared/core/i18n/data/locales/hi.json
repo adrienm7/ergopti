@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "इस खोज से कोई लेआउट मेल नहीं खाता।",
 	"emulation_picker.current": "उपयोग में",
 	"emulation_picker.choose": "अनुकरण करें",
+	"emulation_picker.reason.download_first": "ऐप में शामिल नहीं: पहले इसे “कीबोर्ड लेआउट” विंडो से इंस्टॉल करें, जो इसके लेखक और लाइसेंस को दिखाती है।",
 	"emulation_picker.reason.not_compiled": "इसके अनुकरण के बिना सहेजा गया: इसे {@lab} में खोलें और फिर से सहेजें।",
 	"emulation_picker.reason.refused": "यह सिस्टम इसका अनुकरण नहीं कर सकता: {@lab} का निर्यात टूल कारण बताता है।",
 	"emulation_picker.reason.unreadable": "इसकी सहेजी गई फ़ाइल पढ़ी नहीं जा सकती।",

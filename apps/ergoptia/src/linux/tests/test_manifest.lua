@@ -796,6 +796,7 @@ local MODULES = {
 	"tests.unit.layouts.engine.registry.test_registry",
 	"tests.unit.layouts.engine.registry.test_system_install",
 	"tests.unit.layouts.engine.composer.test_keylayout_emulation",
+	"tests.unit.layouts.engine.test_download_only",
 	"tests.unit.layouts.engine.test_game_keys",
 	"tests.unit.layouts.engine.test_game_keys_focus",
 	"tests.unit.hotstrings.engine.expander.test_game_chat",

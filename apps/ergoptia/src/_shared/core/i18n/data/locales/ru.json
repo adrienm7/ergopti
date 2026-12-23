@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Ни одна раскладка не соответствует поиску.",
 	"emulation_picker.current": "используется",
 	"emulation_picker.choose": "Эмулировать",
+	"emulation_picker.reason.download_first": "Не входит в приложение: сначала установите её в окне «Раскладки клавиатуры», где указаны автор и лицензия.",
 	"emulation_picker.reason.not_compiled": "Сохранено без эмуляции: откройте в {@lab} и сохраните снова.",
 	"emulation_picker.reason.refused": "Эта система не может её эмулировать: инструмент экспорта {@lab} объясняет почему.",
 	"emulation_picker.reason.unreadable": "Сохранённый файл невозможно прочитать.",

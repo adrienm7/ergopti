@@ -85,6 +85,11 @@
 	],
 	"exclude": [
 		{
+			"name": "download-only-layouts",
+			"globs": ["packages/layout/layouts/catalog/common/optimot/**"],
+			"why": "Its licence refuses commercial use, so the layout manager downloads it when the user asks and no installer holds its files (its index entry says distribution: download). The credited arrangement the Lab compares is analysis data and stays."
+		},
+		{
 			"name": "behavior-review-metadata",
 			"globs": ["apps/ergoptia/src/_shared/settings/data/features/behaviors.json"],
 			"why": "Reviewed source-owner declarations feed the website and documentation generator only; the driver never reads this contributor metadata."

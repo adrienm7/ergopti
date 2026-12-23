@@ -94,6 +94,36 @@ _EQP_PickerChoices() {
 Test("layout to emulate: « Others… » hands the picker every layout and the menu's choice (emulation-quick-picker)",
 	_EQP_PickerChoices)
 
+; A layout the app only downloads is greyed with why until it is installed, and
+; is no quick row (download_only_contract.lua holds the Lua twin).
+_EQP_DownloadOnly() {
+	Index := Map("layouts", [Map("id", "bepo", "name", "BÉPO"),
+		Map("id", "nonfree", "name", "Nonfree", "distribution", "download")])
+	Features := Map("layout", Map("emulated_layout", "bepo", "emulated_layout_recents", ["nonfree", "bepo"]))
+	Observe(Installed) {
+		Opened := []
+		Items := _LAY_EmulationChoiceRows(Features, (Id) => true, Index, Installed, (Message) => 0, 0, "", 0,
+			(Choices, ChooseFn) => Opened.Push(Choices), () => [])[1]["items"]
+		Quick := false
+		for Item in Items
+			Quick := Quick || Item.Get("label", "") == "Nonfree"
+		Items[Items.Length]["action"].Call()
+		for Choice in Opened[1].Call()
+			if Choice["id"] == "nonfree"
+				return Map("quick", Quick, "row", Choice)
+		throw Error("the picker lists no download-only layout")
+	}
+	Absent := Observe(Map("bepo", Map("name", "BÉPO")))
+	AssertTrue(Absent["row"].Get("disabled", false), "installed from the layout manager only")
+	AssertEqual(t("emulation_picker.reason.download_first"), Absent["row"]["reason"], "with why")
+	AssertFalse(Absent["quick"], "a layout to install first is no quick row")
+	Present := Observe(Map("bepo", Map("name", "BÉPO"), "nonfree", Map("name", "Nonfree")))
+	AssertFalse(Present["row"].Get("disabled", false), "once installed it is an ordinary choice")
+	AssertTrue(Present["quick"], "and an ordinary quick row")
+}
+Test("layout to emulate: a layout the app only downloads is greyed until installed (download-only-layouts)",
+	_EQP_DownloadOnly)
+
 ; (saved-layout-picker) 2026-12-21: « Ma disposition (d'après Ergopti) », saved
 ; from the layout editor, was missing from the picker. The saved layouts are
 ; read when the picker opens, listed by title after the built-in variants (a

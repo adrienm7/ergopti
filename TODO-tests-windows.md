@@ -779,6 +779,9 @@ Account and tester actions (maintainer, from the PC):
 - [ ] <!-- field-point: screen_reader_previews_switch --> Screen-reader switch of the previews (2026-11-21): with Narrator and NVDA on, Hotstrings > Preview bubbles >
       « Read previews to the screen reader » ticked by default: a preview and a finished AI prediction are said;
       untick it: both still draw and nothing is said; tick it again: said again, without a restart.
+- [ ] <!-- field-point: optimot_download --> **Optimot, a layout the app only downloads:** « Autres… » greys Optimot and says to install it first; the
+      layout manager shows its author and licence, then downloads it; « Utiliser » then types it, its dead keys and its
+      locked modes included.
 
 ## Layout matrix: features still to add (code work)
 

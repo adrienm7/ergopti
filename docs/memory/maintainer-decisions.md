@@ -4993,3 +4993,12 @@ the device names a palm do not. The real Caps Lock is never concerned.
 
 Action: Windows keeps one Raw Input registration per device type and per process. Read a digitizer through
 `platform/system/raw_input_hub.ahk`, never with a second registration, or one reader cuts the other off.
+
+## Optimot is a download, never in an installer (2026-12-23)
+
+Optimot 1.8.1 is a registry layout, its author's own macOS file unmodified. Its licence (CC BY-NC-SA 4.0) refuses
+commercial use, so the maintainer chose to offer it « en téléchargement dans l'application ». Action: a layout under
+such a licence has `distribution = "download"` in its `meta.toml`; the index builder requires it, the installers,
+the site's emulation data and `@ergopti/layouts` leave the file out, and the layout manager names the author and the licence
+before the download. The Lab's analysis data is another matter: it holds our re-encoded, credited Optimot arrangement
+since the decision of 2026-11-19.

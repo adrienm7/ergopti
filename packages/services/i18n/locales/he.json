@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "אין פריסה שתואמת לחיפוש זה.",
 	"emulation_picker.current": "בשימוש",
 	"emulation_picker.choose": "הדמיה",
+	"emulation_picker.reason.download_first": "לא כלולה ביישום: יש להתקין אותה תחילה מהחלון „פריסות מקלדת”, שמציג את היוצר ואת הרישיון.",
 	"emulation_picker.reason.not_compiled": "נשמר ללא ההדמיה שלו: יש לפתוח אותו ב־{@lab} ולשמור שוב.",
 	"emulation_picker.reason.refused": "מערכת זו אינה יכולה לדמות אותו: כלי הייצוא של {@lab} מסביר מדוע.",
 	"emulation_picker.reason.unreadable": "לא ניתן לקרוא את הקובץ השמור שלו.",

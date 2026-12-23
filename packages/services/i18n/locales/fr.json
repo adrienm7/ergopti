@@ -2382,6 +2382,7 @@
 	"emulation_picker.no_match": "Aucune disposition ne correspond à cette recherche.",
 	"emulation_picker.current": "en cours",
 	"emulation_picker.choose": "Émuler",
+	"emulation_picker.reason.download_first": "Non incluse dans l’application : l’installer d’abord depuis la fenêtre « Dispositions de clavier », qui indique son auteur et sa licence.",
 	"emulation_picker.reason.not_compiled": "Enregistrée sans son émulation : l’ouvrir dans {@lab} et l’enregistrer à nouveau.",
 	"emulation_picker.reason.refused": "Ce système ne peut pas l’émuler : l’outil d’export de {@lab} dit pourquoi.",
 	"emulation_picker.reason.unreadable": "Son fichier enregistré est illisible.",

@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Żaden układ nie pasuje do wyszukiwania.",
 	"emulation_picker.current": "w użyciu",
 	"emulation_picker.choose": "Emuluj",
+	"emulation_picker.reason.download_first": "Nie wchodzi w skład aplikacji: najpierw zainstaluj go w oknie „Układy klawiatury”, które podaje autora i licencję.",
 	"emulation_picker.reason.not_compiled": "Zapisano bez emulacji: otwórz w {@lab} i zapisz ponownie.",
 	"emulation_picker.reason.refused": "Ten system nie może go emulować: narzędzie eksportu w {@lab} wyjaśnia dlaczego.",
 	"emulation_picker.reason.unreadable": "Nie można odczytać zapisanego pliku.",

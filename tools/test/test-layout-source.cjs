@@ -21,6 +21,14 @@ const { loadLayoutSource } = require('../lib/layout-source.cjs');
 const { exportXkb } = require('../lib/layout-source-xkb.cjs');
 const { exportKlc } = require('../lib/layout-source-klc.cjs');
 const { targetReport } = require('../lib/layout-source-report.cjs');
+
+// The registry layouts whose own file no target compiles, and why: bépo and Optimot
+// hold a <layout> per board, Ergo-L types control characters on character keys.
+const REFUSED_REGISTRY_LAYOUTS = {
+	bepo: /multiple_layout/,
+	optimot: /multiple_layout/,
+	ergol: /control_output_on_character_key/
+};
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const Source = loadLayoutSource();
@@ -440,11 +448,9 @@ try {
 			entry.id,
 			entry.keycode_convention
 		);
-		if (entry.id === 'bepo' || entry.id === 'ergol') {
-			assert.throws(
-				() => exportXkb(document),
-				entry.id === 'bepo' ? /multiple_layout/ : /control_output_on_character_key/
-			);
+		const refusal = REFUSED_REGISTRY_LAYOUTS[entry.id];
+		if (refusal) {
+			assert.throws(() => exportXkb(document), refusal);
 			assert.equal(
 				targetReport(document).find((report) => report.target === 'linux').status,
 				'unavailable'
@@ -755,11 +761,10 @@ try {
 			entry.keycode_convention
 		);
 		document.exports = { windows: clone(windowsMetadata) };
-		if (entry.id === 'bepo' || entry.id === 'ergol' || entry.id.startsWith('ergopti_plus')) {
-			assert.throws(
-				() => exportKlc(document),
-				entry.id === 'bepo' ? /multiple_layout/ : entry.id === 'ergol' ? /control_output/ : /SGCAP/
-			);
+		const refusal =
+			REFUSED_REGISTRY_LAYOUTS[entry.id] ?? (entry.id.startsWith('ergopti_plus') ? /SGCAP/ : null);
+		if (refusal) {
+			assert.throws(() => exportKlc(document), refusal);
 			assert.equal(
 				targetReport(document).find((row) => row.target === 'windows').status,
 				'unavailable'

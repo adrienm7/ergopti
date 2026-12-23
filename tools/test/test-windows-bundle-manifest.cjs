@@ -505,6 +505,9 @@ if (appIds[0] !== appIds[1] || !DRIVER_REL.startsWith(`${repoPaths.ids[appIds[0]
 // run steps, field report coverage and generated files. Chains that reach anywhere else are reported
 // below instead of passing silently.
 const registryFolder = JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder;
+// What the index says of a layout the app downloads is no read of the bundle.
+const isDownloadOnly = require('../lib/download-only-layouts.cjs').filesOf(registryFolder);
+NEVER_RUNTIME.push(['the file of a download-only layout', isDownloadOnly]);
 const UNIVERSE_PREFIXES = [
 	SHARED_REL,
 	'apps/ergoptia/src/extensions',
@@ -1116,6 +1119,7 @@ if (selection && refs) {
 			'a file of a directory the driver lists'
 		],
 		['drop', `${registryFolder}/ergol/ergol.keylayout`, 'a file the registry index names'],
+		['add', `${registryFolder}/optimot/optimot.keylayout`, 'a layout the app only downloads'],
 		['add', sharedTest, 'a shared test corpus'],
 		[
 			'add',

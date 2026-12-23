@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Ingen layout matchar sökningen.",
 	"emulation_picker.current": "används",
 	"emulation_picker.choose": "Emulera",
+	"emulation_picker.reason.download_first": "Ingår inte i appen: installera den först från fönstret ”Tangentbordslayouter”, som visar upphovsperson och licens.",
 	"emulation_picker.reason.not_compiled": "Sparad utan emulering: öppna den i {@lab} och spara den igen.",
 	"emulation_picker.reason.refused": "Det här systemet kan inte emulera den: exportverktyget i {@lab} berättar varför.",
 	"emulation_picker.reason.unreadable": "Den sparade filen kan inte läsas.",

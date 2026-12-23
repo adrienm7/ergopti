@@ -2387,6 +2387,7 @@
 	"emulation_picker.no_match": "Kein Layout entspricht dieser Suche.",
 	"emulation_picker.current": "aktiv",
 	"emulation_picker.choose": "Emulieren",
+	"emulation_picker.reason.download_first": "Nicht in der App enthalten: zuerst im Fenster „Tastaturlayouts“ installieren, das Autor und Lizenz anzeigt.",
 	"emulation_picker.reason.not_compiled": "Ohne Emulation gespeichert: In {@lab} öffnen und erneut speichern.",
 	"emulation_picker.reason.refused": "Dieses System kann es nicht emulieren: Das Exportwerkzeug von {@lab} nennt den Grund.",
 	"emulation_picker.reason.unreadable": "Die gespeicherte Datei ist nicht lesbar.",
