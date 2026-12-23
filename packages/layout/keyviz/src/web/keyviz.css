@@ -570,8 +570,9 @@
 	--keyviz-classic-face-saturation: 87%;
 	--keyviz-classic-face-lightness: 65.5%;
 	--keyviz-classic-opacity: 35%;
-	/* The board under the keys, for the rim rule; a page with another board sets it. */
-	--keyviz-classic-backdrop: rgb(8, 35, 93);
+	/* The board under the keys, for the rim rule and the site's frame: the first site's
+	   translucent grey over the dark blue of its gradient. A page with another board sets it. */
+	--keyviz-classic-backdrop: rgb(9, 23, 52);
 	--keyviz-classic-rim-lift: 0.09;
 	--keyviz-classic-rim-chroma: 1.15;
 	--keyviz-classic-text: #ffffff;

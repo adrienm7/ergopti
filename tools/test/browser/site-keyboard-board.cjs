@@ -498,13 +498,21 @@ async function exerciseBoardMetrics(page) {
 	);
 }
 
+/** The linear light of one sRGB channel, 0 to 255. */
+function linearLight(value) {
+	const v = value / 255;
+	return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+}
+
+/** The contrast of white type on an sRGB colour (WCAG 2.2). */
+function whiteTypeContrast(colour) {
+	const [r, g, b] = colour.map(linearLight);
+	return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+}
+
 /** OKLab lightness of an sRGB colour, channels 0 to 255. */
-function oklabLightness([red, green, blue]) {
-	const linear = (value) => {
-		const v = value / 255;
-		return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-	};
-	const [r, g, b] = [red, green, blue].map(linear);
+function oklabLightness(colour) {
+	const [r, g, b] = colour.map(linearLight);
 	const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
 	const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
 	const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -526,7 +534,7 @@ async function exerciseBoardRims(page) {
 			host.getAnimations({ subtree: true }).map((animation) => animation.finished)
 		);
 		// The custom property keeps its source spelling, which the build shortens
-		// (#08235d for rgb(8, 35, 93)): the browser reads it as a colour.
+		// (#091734 for rgb(9, 23, 52)): the browser reads it as a colour.
 		const probe = document.body.appendChild(document.createElement('span'));
 		const resolved = (color) => {
 			probe.style.color = '';
@@ -542,6 +550,7 @@ async function exerciseBoardRims(page) {
 					face: getComputedStyle(key.querySelector('.keyviz-cap')).fill,
 					rim: getComputedStyle(key.querySelector('.keyviz-shadow')).fill,
 					backdrop: resolved(style.getPropertyValue('--keyviz-classic-backdrop').trim()),
+					ground: getComputedStyle(key.closest('.keyviz-board')).backgroundColor,
 					lift: Number(style.getPropertyValue('--keyviz-classic-rim-lift'))
 				};
 			});
@@ -556,6 +565,10 @@ async function exerciseBoardRims(page) {
 		const shown = [r, g, b].map(
 			(channel, index) => alpha * channel + (1 - alpha) * backdrop[index]
 		);
+		// An opaque ground: over the page's still gradient, a face changed as the board scrolled.
+		assert.equal(key.ground, key.backdrop, `${key.id}: the board paints the ground of its keys`);
+		const contrast = whiteTypeContrast(shown);
+		assert.ok(contrast >= 7, `${key.id}: white type at ${contrast.toFixed(2)}:1 on its face`);
 		assert.match(key.rim, /^oklch\(/, `${key.id}: the rim is the OKLCH rule`);
 		const lift = numbers(key.rim)[0] - oklabLightness(shown);
 		assert.ok(

@@ -634,17 +634,13 @@ GameKeys_RegisterReleases(HotkeyFn := Hotkey, HotIfFn := HotIf) {
 	Loop 0x35 - 0x02 + 1
 		Codes.Push(0x02 + A_Index - 1)
 	Codes.Push(0x56)
-	try {
-		for Code in Codes {
-			if GAME_KEYS_RELEASE_EXCLUDED.Has(Code)
-				continue
-			Sc := Format("SC{:03X}", Code)
-			HotIfFn.Call(_GameKeys_HeldCriterion.Bind(Sc))
-			HotkeyFn.Call("*" . Sc . " Up", GameKeys_Release.Bind(Sc), "I2 S")
-			_GK_ReleaseScans[Sc] := true
-		}
-	} finally {
-		HotIfFn.Call()
+	for Code in Codes {
+		if GAME_KEYS_RELEASE_EXCLUDED.Has(Code)
+			continue
+		Sc := Format("SC{:03X}", Code)
+		ReloadTakeOver_BindExempt("*" . Sc . " Up", GameKeys_Release.Bind(Sc), "I2",
+			_GameKeys_HeldCriterion.Bind(Sc), HotkeyFn, HotIfFn)
+		_GK_ReleaseScans[Sc] := true
 	}
 	GameKeys_Invalidate()
 	try LoggerInfo("Layout", "Game-key release hotkeys registered ({1} keys).", _GK_ReleaseScans.Count)

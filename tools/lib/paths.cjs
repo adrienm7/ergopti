@@ -69,11 +69,17 @@ const TREE_IDS = new Map([
 	['linux', `${APP_ID}.linux`]
 ]);
 
+/** The application folder, repository-relative. */
+const APP_REL = repoPaths.rel(APP_ID);
+
+/** The folder names of the application's trees. */
+const TREE_NAMES = Object.freeze([...TREE_IDS.keys()]);
+
 /** The folder that holds the application's trees side by side, repository-relative. */
 const TREES_REL = path.posix.dirname(repoPaths.rel(`${APP_ID}.shared`));
 
 /** The same folder as a package target names it: below the folder that holds the application. */
-const PACKAGE_TREES = path.posix.relative(path.posix.dirname(repoPaths.rel(APP_ID)), TREES_REL);
+const PACKAGE_TREES = path.posix.relative(path.posix.dirname(APP_REL), TREES_REL);
 
 /**
  * Resolves a path of the application whose first segment may name one of its
@@ -100,6 +106,8 @@ module.exports = {
 	shared,
 	sharedRel,
 	appPath,
+	APP_REL,
+	TREE_NAMES,
 	TREES_REL,
 	PACKAGE_TREES,
 	MENU_SOURCE_REL,

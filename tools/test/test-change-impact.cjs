@@ -50,6 +50,17 @@ const lanesOf = (result) => Impact.LANES.filter((lane) => result.lanes[lane]);
 // ======= 1/ Path classes ==========================
 // ==================================================
 
+// A file of the application outside its driver trees reaches a lane only when
+// the lane reads it; a file of a tree always does.
+{
+	const readme = expand('{ergoptia}/README.md');
+	assert.deepEqual(lanesOf(plan([readme])), []);
+	assert.deepEqual(lanesOf(plan([readme], (name, lane) => name === readme && lane === 'macos')), [
+		'macos'
+	]);
+	checks++;
+}
+
 // Packaged hotstrings are data: Common checks them once, no driver lane runs.
 {
 	const hotstrings = plan([expand('{ergoptia.hotstrings_catalogue}/_index.toml')]);

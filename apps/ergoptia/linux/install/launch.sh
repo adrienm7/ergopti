@@ -155,27 +155,29 @@ for arg in "$@"; do
 	fi
 done
 
-# Whether a holder of the instance lock belongs to another copy: the original
-# for a clone, or another clone.
+# Prints the App Cloner clone a process belongs to, from its environment: an
+# empty line for the original application.
 #
-# The short programs a daemon runs hold its lock too, and one that ends while it
-# is read shows no environment, or the first part of it: it then looked like the
-# original, and a clone refused to restart itself. Another copy is still there a
-# moment later, such a program is not.
-# @param $1 The holder's process id.
-ergopti_holder_is_another_copy() {
-	local clone entry read_any attempt
-	for attempt in 1 2 3; do
+# The kernel hands an environment out in several reads, and cuts it short when
+# the process ends or runs another program meanwhile. A cut text lacks the
+# clone's name, so a clone would pass for the original: only two readings in a
+# row that agree are believed.
+# @param $1 The process's environment file (/proc/<pid>/environ).
+# @return 0 with the name printed, 1 when the process has no environment (left).
+ergopti_holder_clone() {
+	local entry clone text="" previous
+	while :; do
+		previous="$text"
+		text=""
 		clone=""
-		read_any=false
 		while IFS= read -r -d '' entry; do
-			read_any=true
+			text+="$entry"$'\n'
 			case "$entry" in ERGOPTI_APP_CLONE=*) clone="${entry#*=}" ;; esac
-		done 2>/dev/null <"/proc/$1/environ" || true
-		if ! "$read_any" || [ "$clone" = "$APP_CLONE" ]; then return 1; fi
-		if [ "$attempt" -lt 3 ]; then /bin/sleep 0.1 2>/dev/null || true; fi
+		done 2>/dev/null <"$1" || true
+		if [ "$text" = "$previous" ]; then break; fi
 	done
-	return 0
+	if [ -z "$text" ]; then return 1; fi
+	printf '%s\n' "$clone"
 }
 
 # Asks the processes holding the instance lock (descriptor 9 here) for their
@@ -190,7 +192,7 @@ ergopti_holder_is_another_copy() {
 # @return 0 once this launch holds the lock, 1 when it did not get it, 3 when a
 #   clone, or the original of this clone, holds it.
 ergopti_restart_lock_holders() {
-	local lock_path="$1" fd pid holders=()
+	local lock_path="$1" fd pid clone holders=()
 	for fd in /proc/[0-9]*/fd/*; do
 		# A test of the shell itself: a program started per open file took ten
 		# seconds on a session that holds ten thousand of them.
@@ -201,7 +203,10 @@ ergopti_restart_lock_holders() {
 	done
 	if [ "${#holders[@]}" -eq 0 ]; then return 1; fi
 	for pid in "${holders[@]}"; do
-		if ergopti_holder_is_another_copy "$pid"; then return 3; fi
+		# A holder that left meanwhile, such as a program the daemon ran, is
+		# nobody's application, not the original.
+		clone="$(ergopti_holder_clone "/proc/$pid/environ")" || continue
+		if [ "$clone" != "$APP_CLONE" ]; then return 3; fi
 	done
 	ergopti_msg launch.restarting >&2
 	kill -TERM "${holders[@]}" 2>/dev/null || true

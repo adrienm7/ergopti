@@ -46,7 +46,7 @@ _ScriptAltGrDispatch(SuffixSC, Slot, NativeSend, *) {
 		RunScriptShortcutAction(Slot)
 		ResetScriptComboKeys(SuffixSC)
 }
-global _SCRIPT_ALTGR_HOTKEY_OPTS := "I3 S"
+global _SCRIPT_ALTGR_HOTKEY_LEVEL := "I3"
 ; The rows of ScriptAltGrChordPlan once registered, kept so the startup smoke can
 ; prove every chord exists under its criterion; empty until the boot registers.
 global _ScriptAltGrChordRows := []
@@ -54,19 +54,13 @@ global _ScriptAltGrChordRows := []
 ; Registers the script chords of ScriptAltGrChordPlan, each under the #HotIf
 ; bound to its slot, so a slot without an action leaves its chord to the system.
 _RegisterScriptAltGrHotkeys() {
-		global _SCRIPT_ALTGR_HOTKEY_OPTS, _ScriptAltGrChordRows
+		global _SCRIPT_ALTGR_HOTKEY_LEVEL, _ScriptAltGrChordRows
 		global SCRIPT_SHORTCUT_SLOTS, SCRIPT_SHORTCUT_SCAN_CODES, SCRIPT_SHORTCUT_FALLBACKS
 		if (_ScriptAltGrChordRows.Length != 0)
 				throw Error("The script AltGr chords are already registered.")
 		Plan := ScriptAltGrChordPlan(SCRIPT_SHORTCUT_SLOTS, SCRIPT_SHORTCUT_SCAN_CODES)
-		try {
-				for Row in Plan {
-						HotIf(Row["criterion"])
-						Hotkey(Row["hotkey"], _ScriptAltGrDispatch.Bind(Row["scan_code"], Row["slot"],
-								SCRIPT_SHORTCUT_FALLBACKS[Row["slot"]]), _SCRIPT_ALTGR_HOTKEY_OPTS)
-				}
-		} finally {
-				HotIf()
-		}
+		for Row in Plan
+				ReloadTakeOver_BindExempt(Row["hotkey"], _ScriptAltGrDispatch.Bind(Row["scan_code"], Row["slot"],
+						SCRIPT_SHORTCUT_FALLBACKS[Row["slot"]]), _SCRIPT_ALTGR_HOTKEY_LEVEL, Row["criterion"])
 		_ScriptAltGrChordRows := Plan
 }

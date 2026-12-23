@@ -7722,7 +7722,7 @@ function distroUnitProblems(
 			problems.push('the distro helper must give the ordinary user a private copy: ' + line);
 	}
 	if (
-		code.indexOf('cd "$unit_root/apps/ergoptia/linux"') > code.indexOf('unit_driver="$(pwd -P)"') ||
+		code.indexOf('cd "$unit_root/') > code.indexOf('unit_driver="$(pwd -P)"') ||
 		code.indexOf('test "$(id -u ergopti-ci)" -ge 1000') >
 			code.indexOf('chown -R ergopti-ci:ergopti-ci "$unit_root"')
 	) {

@@ -249,7 +249,7 @@ function readPhases(log) {
 	return phases;
 }
 
-module.exports = { parseArgs, readGaps, readPhases };
+module.exports = { createDriver, parseArgs, readGaps, readPhases };
 
 /**
  * Turns the Ergopti emulation on, which the shipped configuration leaves to the
@@ -262,6 +262,37 @@ function selectErgoptiLayout(file) {
 	if (text.split(unselected).length !== 2)
 		throw new Error('The layout is chosen elsewhere now; this seam must follow.');
 	fs.writeFileSync(file, text.replace(unselected, 'ergopti_variant = "ergopti"'));
+}
+
+/**
+ * Builds a private copy of the driver with its own configuration, ready to boot as
+ * a user's driver does.
+ * @param {string} scratch An empty folder this copy owns.
+ * @param {boolean} wine Whether AutoHotkey runs under Wine.
+ * @returns {{code: {windows: string, close: () => void}, fixture: string}}
+ *   `fixture` is its application-data folder.
+ */
+function createDriver(scratch, wine) {
+	const code = createStartupCodeFixture(
+		path.join(scratch, 'code'),
+		repoPaths.abs('ergoptia.windows')
+	);
+	try {
+		const fixture = path.join(scratch, 'fixture');
+		const config = writeConfiguration(fixture, wine);
+		prepareStartupPersonalInclude(code.windows, config);
+		selectErgoptiLayout(path.join(fixture, 'config', 'autohotkey', 'config.toml'));
+		// Outside smoke mode, a driver run from its sources reads this file beside them.
+		fs.writeFileSync(
+			path.join(code.windows, '_generated', 'paths.toml'),
+			`ConfigDirPath = "${config}"\n`
+		);
+		if (wine) for (const start of WINE_REFUSES) removeStart(code.windows, ...start);
+		return { code, fixture };
+	} catch (error) {
+		code.close();
+		throw error;
+	}
 }
 
 /**
@@ -301,21 +332,8 @@ async function main() {
 	const ahk = process.env.ERGOPTI_AHK_EXE || DEFAULT_AHK;
 	if (!fs.existsSync(ahk)) throw new Error('AutoHotkey v2 is missing; set ERGOPTI_AHK_EXE.');
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-reload-benchmark-'));
-	const code = createStartupCodeFixture(
-		path.join(scratch, 'code'),
-		repoPaths.abs('ergoptia.windows')
-	);
+	const { code, fixture } = createDriver(scratch, wine);
 	try {
-		const fixture = path.join(scratch, 'fixture');
-		const config = writeConfiguration(fixture, wine);
-		prepareStartupPersonalInclude(code.windows, config);
-		selectErgoptiLayout(path.join(fixture, 'config', 'autohotkey', 'config.toml'));
-		// Outside smoke mode, a driver run from its sources reads this file beside them.
-		fs.writeFileSync(
-			path.join(code.windows, '_generated', 'paths.toml'),
-			`ConfigDirPath = "${config}"\n`
-		);
-		if (wine) for (const start of WINE_REFUSES) removeStart(code.windows, ...start);
 		const driver = path.join(code.windows, '.ergopti_reload_benchmark.ahk');
 		const typist = path.join(scratch, 'typist.ahk');
 		fs.writeFileSync(driver, driverScript(app.ahk, reloads));

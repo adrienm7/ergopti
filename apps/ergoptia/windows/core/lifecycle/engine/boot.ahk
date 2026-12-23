@@ -129,7 +129,7 @@ HotstringsConfigLoadSharedDefaults()
 ; start at a sentinel and are sourced here — well before LoggerInit purges, the
 ; keystats hook or any tap-hold hotkey arms. Fail-fast on a missing key.
 TimingsLoadShared()
-Bundle_ArmDeferredSweep()
+ReloadTakeOver_Own(Bundle_ArmDeferredSweep)
 LoggerLoadTimings()
 HotPath_LoadTimings()
 KeystatsWalkerLoadTimings()
