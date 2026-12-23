@@ -762,7 +762,7 @@ An expansion confirms its field with the application before the erase and again
 before the text, so every AT-SPI round trip is felt. Two costs are invisible in
 the code: `atspi_state_set_contains()` sends another `GetState` right after
 `atspi_accessible_get_state_set()` was answered, and libatspi waits for each
-answer before it sends the next question. `platform/focus/atspi_field_state.lua`
+answer before it sends the next question. `platform/focus/atspi/field_state.lua`
 sends the three questions of the resident check together; anything short of three
 good answers falls back to libatspi. Action: count the calls with
 `strace -e trace=sendmsg` on the focus worker before adding a question to that

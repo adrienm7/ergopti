@@ -1,4 +1,4 @@
---- platform/focus/atspi_object_name.lua
+--- platform/focus/atspi/object_name.lua
 
 --- ==============================================================================
 --- MODULE: Native AT-SPI Object Name

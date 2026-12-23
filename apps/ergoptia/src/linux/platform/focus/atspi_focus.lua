@@ -136,7 +136,7 @@ local function load_native_backend()
 	function backend.focused(node) return has_state(node, STATE_FOCUSED) end
 	function backend.active(node) return has_state(node, STATE_ACTIVE) end
 	function backend.field_state(field, window)
-		return require("platform.focus.atspi_field_state").of_nodes(field, window,
+		return require("platform.focus.atspi.field_state").of_nodes(field, window,
 			require("core.timing.engine.timings").ms("privacy", "atspi_probe_timeout_ms"))
 	end
 	function backend.role(node)
@@ -158,7 +158,7 @@ local function load_native_backend()
 			identity.native_bus_name = native.native_bus_name
 			identity.native_object_path = native.native_object_path
 		end
-		identity.name = require("platform.focus.atspi_object_name").read(node)
+		identity.name = require("platform.focus.atspi.object_name").read(node)
 		if identity.name == nil then return nil end
 
 		local attrs_error = ffi.new("void *[1]")

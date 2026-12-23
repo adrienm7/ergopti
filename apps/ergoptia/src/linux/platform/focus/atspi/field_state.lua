@@ -1,4 +1,4 @@
---- platform/focus/atspi_field_state.lua
+--- platform/focus/atspi/field_state.lua
 
 --- ==============================================================================
 --- MODULE: Focused Field State, In One Round Trip

@@ -157,7 +157,7 @@ function M.run(pipe_path, parent_pid, heartbeat_ms, control_path)
 	local dbus = ffi.load("libdbus-1.so.3")
 	local Focus = require("platform.focus.atspi_focus")
 	local AtspiCaret = require("platform.focus.atspi_caret")
-	local ObjectName = require("platform.focus.atspi_object_name")
+	local ObjectName = require("platform.focus.atspi.object_name")
 	local MAX_TITLE_BYTES = require("platform.focus.compositor_focus").MAX_TITLE_BYTES
 	local Json = require("core.text.engine.json")
 	local Monotonic = require("core.logger.engine.monotonic")
