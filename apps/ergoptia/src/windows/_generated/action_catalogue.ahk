@@ -192,6 +192,9 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "shut_down" })
 	Items.Push({ Kind: "action", Id: "toggle_dark_mode" })
 	Items.Push({ Kind: "action", Id: "mic_mute_toggle" })
+	Items.Push({ Kind: "action", Id: "wifi_toggle" })
+	Items.Push({ Kind: "action", Id: "bluetooth_toggle" })
+	Items.Push({ Kind: "action", Id: "open_task_manager" })
 	Items.Push({ Kind: "action", Id: "clear_clipboard" })
 	Items.Push({ Kind: "action", Id: "center_mouse" })
 	Items.Push({ Kind: "action", Id: "open_app" })
@@ -293,6 +296,7 @@ GestureActionCatalogueData() {
 	Actions["arrow_right"] := { Family: "sg", LabelKey: "sg_actions.arrow_right", Parameter: "", Confirm: false }
 	Actions["arrow_up"] := { Family: "sg", LabelKey: "sg_actions.arrow_up", Parameter: "", Confirm: false }
 	Actions["backspace"] := { Family: "sg", LabelKey: "sg_actions.backspace", Parameter: "", Confirm: false }
+	Actions["bluetooth_toggle"] := { Family: "sg", LabelKey: "sg_actions.bluetooth_toggle", Parameter: "", Confirm: false }
 	Actions["brightness_down"] := { Family: "sg", LabelKey: "sg_actions.brightness_down", Parameter: "", Confirm: false }
 	Actions["brightness_up"] := { Family: "sg", LabelKey: "sg_actions.brightness_up", Parameter: "", Confirm: false }
 	Actions["caps_lock"] := { Family: "sg", LabelKey: "sg_actions.caps_lock", Parameter: "", Confirm: false }
@@ -405,6 +409,7 @@ GestureActionCatalogueData() {
 	Actions["open_personal_shortcuts"] := { Family: "sg", LabelKey: "sg_actions.open_personal_shortcuts", Parameter: "", Confirm: false }
 	Actions["open_script_source"] := { Family: "sg", LabelKey: "sg_actions.open_script_source", Parameter: "", Confirm: false }
 	Actions["open_system_settings"] := { Family: "sg", LabelKey: "sg_actions.open_system_settings", Parameter: "", Confirm: false }
+	Actions["open_task_manager"] := { Family: "sg", LabelKey: "sg_actions.open_task_manager", Parameter: "", Confirm: false }
 	Actions["open_terminal_here"] := { Family: "sg", LabelKey: "sg_actions.open_terminal_here", Parameter: "", Confirm: false }
 	Actions["open_today_log"] := { Family: "sg", LabelKey: "sg_actions.open_today_log", Parameter: "", Confirm: false }
 	Actions["open_typing_trainer"] := { Family: "sg", LabelKey: "sg_actions.open_typing_trainer", Parameter: "", Confirm: false }
@@ -508,6 +513,7 @@ GestureActionCatalogueData() {
 	Actions["uppercase_selection"] := { Family: "sg", LabelKey: "sg_actions.uppercase_selection", Parameter: "", Confirm: false }
 	Actions["vol_down"] := { Family: "sg", LabelKey: "sg_actions.vol_down", Parameter: "", Confirm: false }
 	Actions["vol_up"] := { Family: "sg", LabelKey: "sg_actions.vol_up", Parameter: "", Confirm: false }
+	Actions["wifi_toggle"] := { Family: "sg", LabelKey: "sg_actions.wifi_toggle", Parameter: "", Confirm: false }
 	Actions["win_app_next"] := { Family: "sg", LabelKey: "sg_actions.win_app_next", Parameter: "", Confirm: false }
 	Actions["win_app_prev"] := { Family: "sg", LabelKey: "sg_actions.win_app_prev", Parameter: "", Confirm: false }
 	Actions["win_next"] := { Family: "sg", LabelKey: "sg_actions.win_next", Parameter: "", Confirm: false }

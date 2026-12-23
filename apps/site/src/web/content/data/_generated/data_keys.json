@@ -43415,19 +43415,19 @@
 			"unit": "%"
 		},
 		"counts.actions": {
-			"value": 327,
+			"value": 330,
 			"unit": null
 		},
 		"counts.actions_per_os.linux": {
-			"value": 273,
+			"value": 276,
 			"unit": null
 		},
 		"counts.actions_per_os.macos": {
-			"value": 295,
+			"value": 297,
 			"unit": null
 		},
 		"counts.actions_per_os.windows": {
-			"value": 284,
+			"value": 287,
 			"unit": null
 		},
 		"counts.hotstring_families": {
@@ -43487,7 +43487,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2108,
+			"value": 2109,
 			"unit": null
 		},
 		"counts.ui_languages.count": {

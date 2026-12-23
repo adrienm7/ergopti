@@ -55,6 +55,7 @@ GestureEmitActionsData() {
 		"minimize_all", { Key: "m", Mods: ["Win"] },
 		"mute", { Key: "Volume_Mute", Mods: [] },
 		"notification_center", { Key: "n", Mods: ["Win"] },
+		"open_task_manager", { Key: "Escape", Mods: ["Ctrl", "Shift"] },
 		"page_down", { Key: "PgDn", Mods: [] },
 		"page_up", { Key: "PgUp", Mods: [] },
 		"para_next", { Key: "Down", Mods: ["Ctrl"] },

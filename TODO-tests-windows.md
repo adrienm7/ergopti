@@ -32,6 +32,13 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 ### After pulling dev on 2026-12-21
 
+- [ ] <!-- field-point: new_catalogue_actions --> **New actions of the catalogue (2026-12-23):** bind each from the
+      action picker. (1) Scroll up, down, left and right, then the three clicks and the double click, from a Ctrl
+      shortcut: the page scrolls, never zooms. (2) Top and bottom halves, the four quarters and « center » on two
+      screens of different scales, from a maximized window too: no gap at the edges, the taskbar stays free. (3) Keep
+      on top twice. (4) Sleep on a laptop with modern standby and on a desktop PC. (5) Log out, restart and shut down
+      with an unsaved Notepad document: each asks first, and Notepad can still hold the session. (6) Wi-Fi and
+      Bluetooth off, then on, without a UAC prompt.
 - [ ] <!-- field-point: tray_menu_style --> **Tray menu style (`feat-windows-menu-style`, d4babc89):** on Windows 11, the
       tray menu and every submenu have small rounded corners and a thin border, with the default reading font as well;
       with Windows in dark mode the menu and its owner-drawn rows are dark, and switching Windows to light mode (no

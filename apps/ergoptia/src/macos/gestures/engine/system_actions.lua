@@ -59,6 +59,12 @@ M.CHMOD_BIN = "/bin/chmod"
 M.KILL_BIN = "/bin/kill"
 M.OPEN_BIN = "/usr/bin/open"
 
+-- Reads and switches the Wi-Fi radio.
+M.NETWORKSETUP_BIN = "/usr/sbin/networksetup"
+
+-- The process viewer every macOS ships.
+M.TASK_MANAGER_BUNDLE = "com.apple.ActivityMonitor"
+
 -- The Gatekeeper attribute a downloaded file carries until the user opens it.
 M.QUARANTINE_ATTRIBUTE = require("core.text.engine.identifiers").macos_host.quarantine_attribute
 
@@ -461,6 +467,48 @@ end
 --- @return boolean started
 function M.shut_down(parent)
 	return run_script_logged(M.SCRIPTS.shut_down, "Shut down the computer", parent)
+end
+
+--- Opens Activity Monitor.
+--- @param parent string|nil
+--- @return boolean started
+function M.open_task_manager(parent)
+	return run_logged(M.OPEN_BIN, { "-b", M.TASK_MANAGER_BUNDLE }, "Open Activity Monitor", parent)
+end
+
+--- Runs one networksetup query and hands its answer on.
+--- @param args table
+--- @param on_answer function fn(stdout) when it succeeded.
+--- @param parent string|nil
+--- @return boolean started
+local function with_networksetup(args, on_answer, parent)
+	return AuxOwner.run(M.NETWORKSETUP_BIN, args, "Toggle Wi-Fi", function(ok, out, stderr)
+		if ok and type(out) == "string" then return on_answer(out) end
+		Logger.error(LOG, "Wi-Fi could not be read: %s.", tostring(stderr))
+	end, parent)
+end
+
+--- Switches Wi-Fi off, or on. The radio's device name changes with the Mac, so
+--- it is read first.
+--- @param parent string|nil
+--- @return boolean started
+function M.wifi_toggle(parent)
+	return with_networksetup({ "-listallhardwareports" }, function(ports)
+		local device = ports:match("Hardware Port: Wi%-Fi\nDevice: (%w+)")
+		if not device then
+			Logger.error(LOG, "Wi-Fi could not be switched: this Mac lists no Wi-Fi device.")
+			return
+		end
+		with_networksetup({ "-getairportpower", device }, function(state)
+			local power = state:match(": (%a+)%s*$")
+			if power ~= "On" and power ~= "Off" then
+				Logger.error(LOG, "Wi-Fi could not be switched: unreadable state '%s'.", state)
+				return
+			end
+			local wanted = power == "On" and "off" or "on"
+			run_logged(M.NETWORKSETUP_BIN, { "-setairportpower", device, wanted }, "Switch Wi-Fi " .. wanted, parent)
+		end, parent)
+	end, parent)
 end
 
 --- Switches the system appearance between light and dark.

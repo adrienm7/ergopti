@@ -129,6 +129,42 @@ helpers.describe("macOS system actions start their exact native command", functi
 		end)
 	end)
 
+	-- The Wi-Fi device is en0 on most Macs and en1 on others: guessed, the switch
+	-- would act on the Ethernet port of those.
+	helpers.it("wifi_toggle reads the device and its state, then switches it (radio-actions)", function()
+		local ports = "\nHardware Port: Ethernet\nDevice: en0\nEthernet Address: 00:00\n"
+			.. "\nHardware Port: Wi-Fi\nDevice: en1\nEthernet Address: 00:01\n"
+		for state, wanted in pairs({ On = "off", Off = "on" }) do
+			with_system(function(System, record)
+				helpers.assert_eq(System.wifi_toggle(PARENT), true)
+				assert_run(record.runs[1], "/usr/sbin/networksetup", { "-listallhardwareports" })
+				complete(record.runs[1], true, ports)
+				assert_run(record.runs[2], "/usr/sbin/networksetup", { "-getairportpower", "en1" })
+				complete(record.runs[2], true, "Wi-Fi Power (en1): " .. state .. "\n")
+				assert_run(record.runs[3], "/usr/sbin/networksetup", { "-setairportpower", "en1", wanted })
+			end)
+		end
+	end)
+
+	helpers.it("wifi_toggle switches nothing without a Wi-Fi device or a readable state (radio-actions)", function()
+		with_system(function(System, record)
+			System.wifi_toggle(PARENT)
+			complete(record.runs[1], true, "Hardware Port: Ethernet\nDevice: en0\n")
+			helpers.assert_eq(#record.runs, 1)
+			System.wifi_toggle(PARENT)
+			complete(record.runs[2], true, "Hardware Port: Wi-Fi\nDevice: en1\n")
+			complete(record.runs[3], true, "Error: en1 is not a Wi-Fi interface.")
+			helpers.assert_eq(#record.runs, 3)
+		end)
+	end)
+
+	helpers.it("open_task_manager opens Activity Monitor (radio-actions)", function()
+		with_system(function(System, record)
+			helpers.assert_eq(System.open_task_manager(PARENT), true)
+			assert_run(record.runs[1], "/usr/bin/open", { "-b", "com.apple.ActivityMonitor" })
+		end)
+	end)
+
 	helpers.it("sleep_displays runs pmset displaysleepnow", function()
 		with_system(function(System, record)
 			helpers.assert_eq(System.sleep_displays(PARENT), true)

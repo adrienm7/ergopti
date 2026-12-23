@@ -613,6 +613,37 @@ helpers.describe("Linux system actions", function()
 		end
 	end)
 
+	helpers.it("the radio toggles switch the state they read, and nothing they could not read (radio-actions)", function()
+		local SystemActions = require("gestures.engine.system_actions")
+		local cases = {
+			{ "wifi_toggle", "nmcli", 'radio wifi" ]', "enabled", "nmcli radio wifi off" },
+			{ "wifi_toggle", "nmcli", 'radio wifi" ]', "disabled", "nmcli radio wifi on" },
+			{ "bluetooth_toggle", "bluetoothctl", 'show" ]', "Powered: yes", "bluetoothctl power off" },
+			{ "bluetooth_toggle", "bluetoothctl", 'show" ]', "Powered: no", "bluetoothctl power on" },
+			{ "wifi_toggle", "nmcli", 'radio wifi" ]', "" },
+			{ "bluetooth_toggle", "bluetoothctl", 'show" ]', "No default controller available" },
+		}
+		for index, case in ipairs(cases) do
+			local action, tool, query, state, wanted = (table.unpack or unpack)(case, 1, 5)
+			local log = run_with_stubs(SystemCommands.fill(SystemActions.COMMANDS[action]), {
+				[tool] = '[ "$*" = "' .. query .. ' && echo "' .. state .. '"; exit 0', rfkill = "exit 0",
+			})
+			local last = log:match("([^\n]+)\n$")
+			if wanted then
+				helpers.assert_eq(last, wanted, action .. " case " .. index)
+			else
+				helpers.assert_true(not log:find("power o", 1, true) and not log:find("wifi o", 1, true), log)
+			end
+			helpers.assert_eq(log:find("rfkill unblock bluetooth", 1, true) ~= nil, state == "Powered: no")
+		end
+	end)
+
+	helpers.it("open_task_manager starts the installed process viewer (radio-actions)", function()
+		helpers.with_available_programs({ ["xfce4-taskmanager"] = "/usr/bin/xfce4-taskmanager" }, function()
+			helpers.assert_true(backgrounded(Gestures, "open_task_manager"):find("/usr/bin/xfce4-taskmanager", 1, true) ~= nil)
+		end)
+	end)
+
 	for _, vector in ipairs({ { "ON", "off" }, { "OFF", "on" } }) do
 		helpers.it("toggles observed desktop visibility " .. vector[1], function()
 			local log = run_with_stubs(backgrounded(Gestures, "show_desktop"), {

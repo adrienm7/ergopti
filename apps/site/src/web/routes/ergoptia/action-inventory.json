@@ -1011,6 +1011,30 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.wifi_toggle",
+		"labels": { "fr": "📶 Wi-Fi (activer/désactiver)", "en": "📶 Wi-Fi (on/off)" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.bluetooth_toggle",
+		"labels": { "fr": "🔵 Bluetooth (activer/désactiver)", "en": "🔵 Bluetooth (on/off)" },
+		"platforms": { "windows": true, "macos": false, "linux": true },
+		"reasons": {
+			"macos": {
+				"en": "Not on macOS: macOS lets no application switch Bluetooth on or off.",
+				"fr": "Pas sous macOS : macOS ne laisse aucune application activer ou désactiver le Bluetooth.",
+				"equivalents": []
+			}
+		}
+	},
+	{
+		"path": "sg_actions.open_task_manager",
+		"labels": { "fr": "📊 Ouvrir le gestionnaire des tâches", "en": "📊 Open the task manager" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
 		"path": "sg_actions.toggle_dark_mode",
 		"labels": { "fr": "🌓 Mode sombre (activer/désactiver)", "en": "🌓 Dark mode (on/off)" },
 		"platforms": { "windows": true, "macos": true, "linux": true },

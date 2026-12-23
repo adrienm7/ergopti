@@ -1088,6 +1088,23 @@ platform = "all"
 requires_linux = ["tool:gdbus", "tool:systemctl"]
 confirm = true
 
+# networksetup on macOS, the Windows.Devices.Radios API on Windows (netsh needs
+# administrator rights), NetworkManager on Linux.
+[sg_actions.wifi_toggle]
+platform = "all"
+requires_linux = ["tool:nmcli"]
+
+[sg_actions.bluetooth_toggle]
+platform = "ahk,linux"
+reason_hs = "platform_reason.action_bluetooth_power_is_not_public_on_macos"
+requires_linux = ["tool:bluetoothctl"]
+
+# Linux opens the first process viewer installed (gestures/engine/system_actions.lua).
+[sg_actions.open_task_manager]
+platform = "all"
+emit_ahk_key = "Escape"
+emit_ahk_mods = ["ctrl", "shift"]
+
 [sg_actions.toggle_dark_mode]
 # macOS System Events appearance, Windows the Personalize registry values plus
 # the ImmersiveColorSet broadcast, Linux the GNOME color-scheme setting.
@@ -2254,6 +2271,9 @@ items = [
     "shut_down",
     "toggle_dark_mode",
     "mic_mute_toggle",
+    "wifi_toggle",
+    "bluetooth_toggle",
+    "open_task_manager",
     "clear_clipboard",
     "center_mouse",
     "open_app",

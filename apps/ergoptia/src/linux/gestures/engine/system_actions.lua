@@ -147,6 +147,14 @@ M.COMMANDS = {
 		.. " \"'default'\"|\"'prefer-light'\") @{gsettings} set " .. COLOR_SCHEME .. " prefer-dark;;"
 		.. " *) false;; esac",
 
+	wifi_toggle = 'state=$(@{nmcli} radio wifi 2>/dev/null) && case "$state" in'
+		.. " enabled) @{nmcli} radio wifi off;; disabled) @{nmcli} radio wifi on;; *) false;; esac",
+	-- bluetoothctl waits for ever for a service that is not running. A radio the
+	-- desktop switched off is soft-blocked, and stays off until rfkill lifts it.
+	bluetooth_toggle = 'state=$(@{timeout} 5 @{bluetoothctl} show 2>/dev/null) && case "$state" in'
+		.. " *'Powered: yes'*) @{timeout} 5 @{bluetoothctl} power off;;"
+		.. " *'Powered: no'*) @{rfkill} unblock bluetooth 2>/dev/null; @{timeout} 5 @{bluetoothctl} power on;;"
+		.. " *) false;; esac",
 	mic_mute_toggle = "@{pactl} set-source-mute @DEFAULT_SOURCE@ toggle",
 	-- logind lets the user of the active session do these without a password.
 	-- The last command of each serves a desktop without a session manager.
@@ -182,7 +190,7 @@ M.TARGETS = {
 --- them both read the old state and one toggle is lost. They queue on one
 --- flock in the session lock folder install/launch.sh creates (`flock` is a
 --- launcher dependency), so the second reads what the first wrote.
-M.SERIALIZED = { show_desktop = true, toggle_dark_mode = true }
+M.SERIALIZED = { show_desktop = true, toggle_dark_mode = true, wifi_toggle = true, bluetooth_toggle = true }
 local SERIAL_LOCK = '"${XDG_RUNTIME_DIR:-$HOME/.cache}/'
 	.. require("core.fs.engine.app_dirs").linux.folder_name .. '/system-toggle.lock"'
 
@@ -249,6 +257,17 @@ M.EMOJI_PICKERS = {
 	{ binary = "plasma-emojier", command = "@{plasma-emojier}" },
 	{ binary = "ibus", command = "@{ibus} emoji" },
 	{ binary = "smile", command = "@{smile}" },
+}
+
+--- The process viewers open_task_manager tries, in order: GNOME, KDE Plasma,
+--- Xfce, MATE, LXQt, LXDE.
+M.TASK_MANAGERS = {
+	{ binary = "gnome-system-monitor", command = "@{gnome-system-monitor}" },
+	{ binary = "plasma-systemmonitor", command = "@{plasma-systemmonitor}" },
+	{ binary = "xfce4-taskmanager", command = "@{xfce4-taskmanager}" },
+	{ binary = "mate-system-monitor", command = "@{mate-system-monitor}" },
+	{ binary = "qps", command = "@{qps}" },
+	{ binary = "lxtask", command = "@{lxtask}" },
 }
 
 --- The colour pickers pick_color tries, by session, in order. Each lets the
@@ -416,6 +435,15 @@ M.HANDLERS = {
 			return
 		end
 		Logger.info(LOG, "Opening the emoji chooser.")
+		deps.run_background(command)
+	end,
+	open_task_manager = function(deps)
+		local command = M.first_installed(M.TASK_MANAGERS, ShellRunner.has_command)
+		if not command then
+			Logger.error(LOG, "open_task_manager: none of %s is installed — nothing opened.", binaries(M.TASK_MANAGERS))
+			return
+		end
+		Logger.info(LOG, "Opening the task manager.")
 		deps.run_background(command)
 	end,
 	pick_color = function(deps)
