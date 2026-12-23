@@ -958,7 +958,7 @@
 		},
 		{
 			"id": "hotstring-quote-word-boundaries-single-source",
-			"ordinal": 843,
+			"ordinal": 842,
 			"name": "a curly double quote opens a word for word-start hotstrings on Windows, macOS and Linux alike",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-quote-word-boundaries-single-source.cjs"],
@@ -966,7 +966,7 @@
 		},
 		{
 			"id": "tap-hold-web",
-			"ordinal": 851,
+			"ordinal": 849,
 			"name": "the browser tap-hold engine replays the shared tap-hold decision and thumb Backspace corpora and its generated data is fresh",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -978,7 +978,7 @@
 		},
 		{
 			"id": "keyboard-web-corpora",
-			"ordinal": 852,
+			"ordinal": 850,
 			"name": "keyboard-web replays the CapsWord, repeat-key, magic-key and recommended-layer corpora",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-web-corpora.cjs"],
@@ -986,7 +986,7 @@
 		},
 		{
 			"id": "keyboard-web-generated",
-			"ordinal": 854,
+			"ordinal": 852,
 			"name": "keyboard-web projections equal their generators, the layer loader and the layer editor labels",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-keyboard-web-generated.cjs"],
@@ -994,7 +994,7 @@
 		},
 		{
 			"id": "keyboard-web-unit",
-			"ordinal": 856,
+			"ordinal": 854,
 			"name": "keyboard-web CapsWord session, layer repeat count and repeat rule units",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -1007,7 +1007,7 @@
 		},
 		{
 			"id": "hotstring-import",
-			"ordinal": 858,
+			"ordinal": 856,
 			"name": "the shared hotstring import reads every corpus format to its expected rows, plans new, duplicate and conflicting triggers, applies and reverts an import, reports unknown files by structure only, and the editor loads the readers in the command line's order",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import.cjs"],
@@ -1015,7 +1015,7 @@
 		},
 		{
 			"id": "hotstring-import-command-line",
-			"ordinal": 859,
+			"ordinal": 857,
 			"name": "npm run migrate edits personal_hotstrings.toml losslessly and undoes it, finds the installed tools the drivers find, and reports both the hotstrings and the remaps of one script",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-command-line.cjs"],
@@ -1023,7 +1023,7 @@
 		},
 		{
 			"id": "hotstring-import-choices",
-			"ordinal": 895,
+			"ordinal": 900,
 			"name": "the shared hotstring import brings each new row on, turned off or not at all as the user chose, advises on triggers that would never fire, keeps the editor's order and reads the editor's own export back",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-choices.cjs"],
@@ -1031,7 +1031,7 @@
 		},
 		{
 			"id": "hotstring-template-locales",
-			"ordinal": 897,
+			"ordinal": 902,
 			"name": "hotstring template dates and numbers equal Unicode CLDR in every driver language",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-template-locales.cjs"],
@@ -1039,7 +1039,7 @@
 		},
 		{
 			"id": "hotstring-choice-page",
-			"ordinal": 898,
+			"ordinal": 903,
 			"name": "hotstring choice list at the caret: written order, arrows, digits, Enter or Tab, one answer, 21 locales",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-choice-page.cjs"],
@@ -1047,7 +1047,7 @@
 		},
 		{
 			"id": "hotstring-editor-results",
-			"ordinal": 899,
+			"ordinal": 904,
 			"name": "hotstring editor: other results in order, errors as typed, and functions added to the variable at the caret",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-editor-results.cjs"],
@@ -1055,7 +1055,7 @@
 		},
 		{
 			"id": "hotstring-forgotten-accents",
-			"ordinal": 917,
+			"ordinal": 922,
 			"name": "forgotten accents are repaired and correct French, English and code are left alone",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-forgotten-accents.cjs"],
@@ -1063,7 +1063,7 @@
 		},
 		{
 			"id": "hotstring-english-words",
-			"ordinal": 924,
+			"ordinal": 929,
 			"name": "with English among the typed languages no recommended hotstring changes a common English word, and every rule that would carries the tag that stops it",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-english-words.cjs"],

@@ -566,7 +566,7 @@
 		},
 		{
 			"id": "metrics-web-recorder",
-			"ordinal": 846,
+			"ordinal": 844,
 			"name": "the web typing recorder replays the shared WPM, live-speed and session corpora through the metrics canon, and its n-grams score in the analyser as the analyser's own count of the same text",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["--test", "packages/services/metrics/tests/web/unit/*.test.js"],
@@ -574,7 +574,7 @@
 		},
 		{
 			"id": "js-ledger-row-format",
-			"ordinal": 848,
+			"ordinal": 846,
 			"name": "the typing ledger's row rule has one source, and every driver writes only its compact keystroke metadata",
 			"cmd": "node",
 			"args": ["tools/test/test-ledger-row-format.cjs"],
@@ -582,7 +582,7 @@
 		},
 		{
 			"id": "js-metrics-vault-codec",
-			"ordinal": 849,
+			"ordinal": 847,
 			"name": "the metrics vault corpus (envelope version 2, key ids, recovery codes) matches an independent implementation",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-vault-codec.cjs"],
@@ -590,7 +590,7 @@
 		},
 		{
 			"id": "metrics-formatter-reuse",
-			"ordinal": 872,
+			"ordinal": 877,
 			"name": "the typing dashboard builds one date formatter for its calendar and one number formatter per style",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],
@@ -598,7 +598,7 @@
 		},
 		{
 			"id": "metrics-hotstrings",
-			"ordinal": 874,
+			"ordinal": 879,
 			"name": "hotstring statistics: the shared ranking and habit rules, and the dashboard card that draws them on the real page for the three hosts, names triggers as text and only from the host's rows",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hotstrings.cjs"],
@@ -606,7 +606,7 @@
 		},
 		{
 			"id": "ui-translated-elements-hold-text-only",
-			"ordinal": 876,
+			"ordinal": 881,
 			"name": "every shared page that loads i18n.js translates elements that hold text only, so no translation removes a button",
 			"cmd": "node",
 			"args": ["tools/test/test-ui-translated-elements-hold-text-only.cjs"],
