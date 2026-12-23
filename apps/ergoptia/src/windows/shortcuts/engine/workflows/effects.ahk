@@ -279,9 +279,37 @@ _WorkflowMouseClick(X, Y, Button, Count, Done) {
 }
 
 ; An Ergopti action through the gesture executor, with the step's value when it
-; takes one (step_value.ahk).
+; takes one.
 _WorkflowRunAction(Action, Parameter, Done) {
 	Done.Call(WorkflowStepRunAction(Action, Parameter))
+}
+
+/**
+ * Runs the action of one step.
+ * @param {String} Action
+ * @param {String} Parameter The step's value, "" when it has none.
+ * @param {Func} Invoke (Action, BindingId), the gesture executor by default (tests).
+ * @returns {Boolean} False when the step was refused or the action failed.
+ */
+WorkflowStepRunAction(Action, Parameter, Invoke := GestureInvokeAction) {
+	global GESTURE_ACTIONS, WORKFLOW_LOG
+	if !GESTURE_ACTIONS.Has(Action) {
+		LoggerWarn(WORKFLOW_LOG, "A workflow step names '{1}', which this system cannot run.", Action)
+		return false
+	}
+	TakesValue := GestureActionParameterSpec(Action) != ""
+	if TakesValue && (Parameter == "" || !GestureValidateActionParameter(Action, Parameter)) {
+		LoggerWarn(WORKFLOW_LOG, "A workflow step runs '{1}' without a valid value.", Action)
+		return false
+	}
+	if !TakesValue && Parameter != "" {
+		LoggerWarn(WORKFLOW_LOG, "A workflow step gives a value to '{1}', which takes none here.", Action)
+		return false
+	}
+	Ran := WorkflowStepWithValue(Action, Parameter, (Binding) => Invoke.Call(Action, Binding))
+	; An action with a value answers false when it refuses it. One without may
+	; answer the state it switched to, where false is no failure.
+	return !(TakesValue && (Ran is Integer) && Ran == 0)
 }
 
 ; The tray row, run and refused exactly as the menu_command action does.

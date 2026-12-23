@@ -26,7 +26,7 @@
 ---    with its tooltip, the translated reason the tray shows.
 --- 6. A row drawn once per entry (a hotstring category, a prompt profile) is
 ---    named with « @<entry> » after the row: the stable key of the entry, then
----    the one of the entry inside it, « / » between them (menu/engine/
+---    the one of the entry inside it, « / » between them (menu/engine/rows/
 ---    row_entries.lua). A list row names its list. Without an entry, a row
 ---    drawn twice is refused, since the reference cannot say which one.
 --- 7. Pure Lua with no driver dependency; the grammar vectors in
@@ -35,7 +35,7 @@
 --- ==============================================================================
 
 local ClickIntent = require("menu.engine.click_intent")
-local RowEntries = require("menu.engine.row_entries")
+local RowEntries = require("menu.engine.rows.row_entries")
 
 local M = {}
 

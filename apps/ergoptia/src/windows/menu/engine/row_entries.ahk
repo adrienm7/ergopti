@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Menu Row Entries (Windows)
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/menu/engine/row_entries.lua: the stable key of
+; The AutoHotkey port of _shared/menu/engine/rows/row_entries.lua: the stable key of
 ; a tray row drawn once per entry (one hotstring category, one prompt profile,
 ; one custom symbol). A provider marks the row it draws for an entry; a menu
 ; item reference (item_ref.ahk) then names that row, or a row of its submenu,

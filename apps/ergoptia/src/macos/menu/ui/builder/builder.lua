@@ -423,7 +423,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 				hotstring_language_count = function() return fmt_grand(total) end,
 			}, { hotstring_language_children = items })
 			for _, row in ipairs(parents or {}) do
-				language_rows[#language_rows + 1] = require("menu.engine.row_entries").mark(row, pack.id)
+				language_rows[#language_rows + 1] = require("menu.engine.rows.row_entries").mark(row, pack.id)
 			end
 		end
 	end

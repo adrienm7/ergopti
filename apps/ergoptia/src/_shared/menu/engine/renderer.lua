@@ -47,8 +47,8 @@ local Separators = require("menu.engine.separators")
 local MenuItemRef = require("menu.engine.item_ref")
 
 -- Built row -> the menu item reference naming it, shared by every instance.
-local _row_refs = require("menu.engine.row_refs")
-local RowEntries = require("menu.engine.row_entries")
+local _row_refs = require("menu.engine.rows.row_refs")
+local RowEntries = require("menu.engine.rows.row_entries")
 -- What each OS capability a feature requires answers now, shared by every instance.
 local Capabilities = require("menu.engine.capabilities")
 

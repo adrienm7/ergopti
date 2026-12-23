@@ -26,7 +26,7 @@ local LabelValue = require("core.i18n.engine.label_value")
 local MenuUtils     = require("menu.ui.builder.utils")
 local ManifestMenu  = require("menu.engine.manifest_menu")
 local SettingEditors = require("keyboard.engine.setting_editors")
-local RowEntries = require("menu.engine.row_entries")
+local RowEntries = require("menu.engine.rows.row_entries")
 local WrapMutation  = require("menu.engine.wrap_mutation")
 local ShortcutUtils = require("shortcuts.ui.menu.utils")
 local KeyboardSlots = require("layouts.ui.menu.keyboard_slots")
@@ -412,11 +412,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 		-- Check the parent group item when all of its symbols are enabled.
 		-- `items`: the renderer never reads `menu` on a provider row, so the
 		-- group used to open empty.
-		sub[#sub + 1] = RowEntries.mark({
-			label   = group_title,
-			items   = group_items,
-			checked = group_all_on or nil,
-		}, group.i18n or "menu.shortcuts.wrap_symbols_title")
+		sub[#sub + 1] = RowEntries.mark({ label = group_title, items = group_items, checked = group_all_on or nil }, group.i18n or "menu.shortcuts.wrap_symbols_title")
 	end
 
 	-- Custom symbols: the section is always drawn, a separator then its title

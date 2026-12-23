@@ -1,4 +1,4 @@
---- _shared/menu/engine/row_entries.lua
+--- _shared/menu/engine/rows/row_entries.lua
 
 --- ==============================================================================
 --- MODULE: Menu Row Entries
@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Only a key that survives a restart and a translation is an entry: an id or
 ---    a file name, never a label or a position.
---- 2. A side table with weak keys, as menu/engine/row_refs.lua: the row shape
+--- 2. A side table with weak keys, as menu/engine/rows/row_refs.lua: the row shape
 ---    is closed for every tray adapter and validator.
 --- 3. The key is written with the characters a reference may hold, any other
 ---    byte as %XX, so every key has one spelling.
