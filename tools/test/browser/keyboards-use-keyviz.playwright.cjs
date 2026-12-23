@@ -41,7 +41,7 @@ const {
 	serveStatic,
 	installFakeHost
 } = require('../lib/app-window-host.cjs');
-const { keyNames, pageScript, strangers } = require('../lib/keyboard-sighting.cjs');
+const { keyNames, pageScript, settled, strangers } = require('../lib/keyboard-sighting.cjs');
 const { WINDOWS } = require('./app-windows-fixtures.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 
@@ -52,6 +52,8 @@ const PAGE_SCRIPT = pageScript();
 const KEY_NAMES = keyNames();
 const VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const TIMEOUT_MS = 60000;
+// A page is read once its markup has been still for quietMs, or after limitMs.
+const SETTLE = Object.freeze({ quietMs: 200, limitMs: 3000 });
 // The bridge each host family gives a window: WebView2, or WebKit on macOS and Linux.
 const FAMILIES = Object.freeze({ windows: 'windows', macos: 'webkit', linux: 'webkit' });
 
@@ -184,6 +186,7 @@ async function sightPage(page) {
 		await frame.evaluate(() => {
 			for (const disclosure of document.querySelectorAll('details')) disclosure.open = true;
 		});
+		await frame.evaluate(settled, SETTLE);
 		const shown = await frame.evaluate(PAGE_SCRIPT);
 		total.keyviz += shown.keyviz;
 		const inside = frame === page.mainFrame() ? '' : ` in ${new URL(frame.url()).pathname}`;
@@ -268,6 +271,12 @@ const tableBoard = (rows) =>
 		(char) => `<td style="width:30px;height:30px">${char}</td>`,
 		(row) => `<tr>${row}</tr>`
 	)}</table>`;
+// The editor's « layout as a table », a row per key and a column per layer, beside
+// a table of scores whose « i » buttons reach the same rows.
+const LAYER_TABLE = [...'aeisrêxàjvkdutc'].map((letter) => {
+	const capital = letter.toUpperCase();
+	return [letter, capital, capital, 'i', 'i'];
+});
 // A layer's board: its key names, its other keys blank.
 const BLANK_ROW = Object.freeze(Array(10).fill(''));
 const LAYER_ROWS = Object.freeze([
@@ -318,6 +327,7 @@ const PROOFS = Object.freeze([
 	{ name: 'inside keyviz', body: `<div class="keyviz-root">${svgBoard(ROWS)}</div>`, strangers: 0 },
 	{ name: 'hidden', body: `<div hidden>${htmlBoard(ROWS)}</div>`, strangers: 0 },
 	{ name: 'a character table', body: htmlBoard(ALPHABET), strangers: 0 },
+	{ name: 'a table of what each key types', body: tableBoard(LAYER_TABLE), strangers: 0 },
 	{ name: 'a list of shortcuts', body: SHORTCUTS, strangers: 0 },
 	{ name: 'prose', body: '<p>Le clavier affiche des lettres : a, z, e, r, t, y.</p>', strangers: 0 }
 ]);

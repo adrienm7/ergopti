@@ -226,3 +226,43 @@ describe('backspace_restore_vectors.json', () => {
 		});
 	}
 });
+
+// packages/features/hotstrings/tests/common/unit/collision_priority_vectors.json:
+// masks and priorities, up to the same screen as the three drivers.
+describe('collision_priority_vectors.json contract', () => {
+	interface Rule {
+		trigger: string;
+		replacement: string;
+		auto: boolean;
+		word_start: boolean;
+		priority: number;
+		case_sensitive?: boolean;
+	}
+	interface Session {
+		id: string;
+		rules: Rule[];
+		typed: string;
+		start_unknown?: boolean;
+		expect_screen: string;
+	}
+	// The web reads the whole line, and has no rule that holds another back.
+	const absent = (v: Session) =>
+		v.start_unknown === true || v.id === 'final-end-rule-holds-back-a-longer-immediate-rule';
+	for (const v of corpus('collision_priority_vectors.json').vectors as unknown as Session[]) {
+		const run = absent(v) ? it.skip : it;
+		run(v.id, () => {
+			const matcher = new HotstringMatcher(
+				v.rules.map((rule) => ({
+					trigger: rule.trigger,
+					output: rule.replacement,
+					expand: rule.auto ? 'immediate' : 'terminator',
+					terminator: 'echo',
+					caseSensitive: rule.case_sensitive === true,
+					wordStart: rule.word_start,
+					priority: rule.priority
+				}))
+			);
+			expect(typeKeys(matcher, Array.from(v.typed)).line).toBe(v.expect_screen);
+		});
+	}
+});

@@ -17,7 +17,8 @@
  *    (test-keyboard-sighting.cjs).
  * 2. Two signs of a keyboard. Letters: rows of close boxes, one row under the
  *    other, holding many different letters, out of alphabetical order (in
- *    order, it is a character table). Key names: a block of close boxes with
+ *    order, it is a character table) and each about once: a table of what each
+ *    key types on every layer repeats a letter along its row. Key names: a block of close boxes with
  *    several names such as Tab, Shift and Ctrl, its other keys blank or
  *    showing actions, as a navigation layer does.
  * 3. A canvas has no boxes to read, so one named a keyboard is taken as one.
@@ -59,6 +60,8 @@ const RULES = Object.freeze({
 	singleShare: 0.5,
 	// Above this share of neighbours in alphabetical order, it is a character table.
 	orderedShare: 0.85,
+	// The share of a board's letters that differ: a keyboard has each letter once.
+	distinctShare: 0.6,
 	// Key names: how many different ones, in a block of how many boxes and rows.
 	names: 5,
 	blockKeys: 30,
@@ -235,6 +238,29 @@ function readPage(reading) {
 	return page;
 }
 
+/**
+ * Runs in the page: waits until its markup stops changing. A fold builds what
+ * it holds once open, and a slow machine read some pages before, others after.
+ */
+function settled({ quietMs, limitMs }) {
+	return new Promise((done) => {
+		let quiet;
+		const end = () => {
+			observer.disconnect();
+			clearTimeout(quiet);
+			clearTimeout(limit);
+			done();
+		};
+		const observer = new MutationObserver(() => {
+			clearTimeout(quiet);
+			quiet = setTimeout(end, quietMs);
+		});
+		observer.observe(document, { childList: true, subtree: true, characterData: true });
+		quiet = setTimeout(end, quietMs);
+		const limit = setTimeout(end, limitMs);
+	});
+}
+
 /** The script a page or frame evaluates to be read. */
 function pageScript() {
 	const parts = [keySized, isBox, treesOf, addressOf, boxesOf, boxOfText, readPage];
@@ -307,6 +333,7 @@ function letterBoards(boxes) {
 			return (
 				rows.length >= RULES.rows &&
 				new Set(letters).size >= RULES.letters &&
+				new Set(letters).size >= RULES.distinctShare * letters.length &&
 				ordered.length < RULES.orderedShare * (letters.length - 1)
 			);
 		})
@@ -380,4 +407,4 @@ function strangers(page, names) {
 	];
 }
 
-module.exports = { keyNames, pageScript, strangers };
+module.exports = { keyNames, pageScript, settled, strangers };

@@ -229,6 +229,9 @@ try {
 	const byTrigger = new Map(reference.entries.map((row) => [row.trigger, row]));
 	const shipped = (doc, sectionId, trigger) =>
 		(doc[sectionId] ?? []).map((block) => block[trigger]).find((entry) => entry !== undefined);
+	// The language tag came after the capture and has its own gate.
+	const withoutTag = (rule) =>
+		rule && Object.fromEntries(Object.entries(rule).filter(([key]) => key !== 'conflicts'));
 	const expectRule = (doc, sectionId, trigger, where) => {
 		const captured = Object.fromEntries(
 			Object.entries(byTrigger.get(trigger)).filter(
@@ -236,7 +239,7 @@ try {
 			)
 		);
 		assert.deepStrictEqual(
-			shipped(doc, sectionId, trigger),
+			withoutTag(shipped(doc, sectionId, trigger)),
 			captured,
 			`${trigger}: the captured rule ships unchanged in ${where}`
 		);

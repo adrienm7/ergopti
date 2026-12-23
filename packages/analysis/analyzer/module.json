@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "analyzer",
 	"kind": "package",
-	"description": "Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer.",
+	"description": "Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY.",
 	"entry": "src/common/analysis_engine.js",
 	"test": "npm run test:layout-analysis-engine",
 	"platforms": {

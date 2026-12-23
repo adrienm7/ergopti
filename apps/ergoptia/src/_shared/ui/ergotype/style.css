@@ -184,8 +184,6 @@ body:has(> main.typing-trainer) {
 	max-width: 100%;
 }
 
-/* The theme's own colours: the browser's dark list is a grey that takes its text
-   to 5.3:1 (WCAG 1.4.6 asks for 7:1). */
 .typing-trainer select {
 	background: var(--theme-surface);
 	border: 0.0625rem solid var(--theme-separator);

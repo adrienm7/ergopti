@@ -2,9 +2,59 @@
 
 # @ergopti/layouts
 
-The keyboard layouts Ergopti publishes: the registry the apps download, each
-layout's .keylayout and Ergopti source, the exports the site serves, and the
-browser's keylayout emulation, which types any registry layout as the drivers do.
+Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses.
+
+![The Ergopti layout drawn on an ISO keyboard.](https://raw.githubusercontent.com/adrienm7/ergopti/main/packages/layout/keyviz/docs/ergopti-on-iso.png)
+
+Let people try an ergonomic layout before they install it, or use it in a typing trainer: give the physical key
+(`KeyboardEvent.code`) and the modifiers held, and get the characters the layout types. It works with any other
+macOS `.keylayout` file too. The picture is drawn by
+[`@ergopti/keyviz`](https://github.com/adrienm7/ergopti/tree/main/packages/layout/keyviz).
+
+```sh
+npm install @ergopti/layouts
+```
+
+<!-- example -->
+
+```js
+import { readFile } from 'node:fs/promises';
+import { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';
+
+const { file, keycode_convention } = catalogueEntry('ergopti');
+const url = new URL(import.meta.resolve(`@ergopti/layouts/registry/${file}`));
+const typist = createTypist(compileLayout(await readFile(url, 'utf8'), keycode_convention));
+
+// The keys a QWERTY keyboard marks A, S and D.
+for (const code of ['KeyA', 'KeyS', 'KeyD'])
+	console.log(code, typist.press(code).text, typist.press(code, { shift: true }).text);
+```
+
+It prints:
+
+```text
+KeyA a A
+KeyS i I
+KeyD e E
+```
+
+In a page, serve the layout file yourself and `fetch` it; the [Public API](#public-api) shows a text field. Try
+it in the [playground](https://ergopti.fr/playground).
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The layouts come from
+[Ergopti](https://github.com/adrienm7/ergopti), whose desktop app installs or emulates them on Windows, macOS
+and Linux: [ergopti.fr](https://ergopti.fr).
+
+## Licences
+
+The code and the four Ergopti layouts are under the MIT licence. Two layouts are the work of others: their
+`.keylayout` files are unmodified, and each has its licence beside it in the package. The `sources/` of bépo
+write it in Ergopti's own format, under bépo's licence.
+
+| Layout                      | Author             | Licence                                                                                   |
+| --------------------------- | ------------------ | ----------------------------------------------------------------------------------------- |
+| [bépo](https://bepo.fr)     | The bépo community | [CC BY-SA 3.0](catalog/common/bepo/LICENSE), see its [notice](catalog/common/bepo/NOTICE) |
+| [Ergo-L](https://ergol.org) | Léo Cazenave       | [WTFPL 2](catalog/common/ergol/LICENSE)                                                   |
 
 ## Purpose
 

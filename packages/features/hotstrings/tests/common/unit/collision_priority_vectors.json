@@ -399,6 +399,170 @@
 			"typed": "terrê ",
 			"max_arrows": 3,
 			"expect_screen": "terru "
+		},
+		{
+			"id": "roll-mask-keeps-an-english-owner",
+			"description": "The mask `ent'` hides the Ergopti roll nt' > n’t: « president's » is typed as it is.",
+			"rules": [
+				{
+					"trigger": "nt'",
+					"replacement": "n’t",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ent'",
+					"replacement": "ent'",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"final_result": true
+				}
+			],
+			"typed": "president's ",
+			"max_arrows": 3,
+			"expect_screen": "president's "
+		},
+		{
+			"id": "roll-mask-leaves-the-roll-elsewhere",
+			"description": "The same mask leaves « dont' » to the roll.",
+			"rules": [
+				{
+					"trigger": "nt'",
+					"replacement": "n’t",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "ent'",
+					"replacement": "ent'",
+					"auto": true,
+					"word_start": false,
+					"priority": 10,
+					"final_result": true
+				}
+			],
+			"typed": "dont' ",
+			"max_arrows": 3,
+			"expect_screen": "don’t "
+		},
+		{
+			"id": "roll-repair-gives-the-owner-back",
+			"description": "The roll p' > ct fires in « cap's », and the repair on the last letter gives the word back.",
+			"rules": [
+				{
+					"trigger": "p'",
+					"replacement": "ct",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "cacts",
+					"replacement": "cap's",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "CACtS",
+					"replacement": "CAP'S",
+					"auto": true,
+					"word_start": true,
+					"priority": 10,
+					"case_sensitive": true
+				}
+			],
+			"typed": "cap's ",
+			"max_arrows": 3,
+			"expect_screen": "cap's "
+		},
+		{
+			"id": "roll-repair-at-a-sentence-start",
+			"description": "The repair keeps the capital of the word.",
+			"rules": [
+				{
+					"trigger": "p'",
+					"replacement": "ct",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "cacts",
+					"replacement": "cap's",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "CACtS",
+					"replacement": "CAP'S",
+					"auto": true,
+					"word_start": true,
+					"priority": 10,
+					"case_sensitive": true
+				}
+			],
+			"typed": "Cap's ",
+			"max_arrows": 3,
+			"expect_screen": "Cap's "
+		},
+		{
+			"id": "roll-repair-in-capitals",
+			"description": "`P'` is one capital, so the roll gives « Ct »: the exact entry gives the capitals back.",
+			"rules": [
+				{
+					"trigger": "p'",
+					"replacement": "ct",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "cacts",
+					"replacement": "cap's",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				},
+				{
+					"trigger": "CACtS",
+					"replacement": "CAP'S",
+					"auto": true,
+					"word_start": true,
+					"priority": 10,
+					"case_sensitive": true
+				}
+			],
+			"typed": "CAP'S ",
+			"max_arrows": 3,
+			"expect_screen": "CAP'S "
+		},
+		{
+			"id": "roll-repair-of-a-name",
+			"description": "The roll qa > qua fires on the second letter of « Qatar »; the repair fires on the last.",
+			"rules": [
+				{
+					"trigger": "qa",
+					"replacement": "qua",
+					"auto": true,
+					"word_start": false,
+					"priority": 10
+				},
+				{
+					"trigger": "quatar",
+					"replacement": "qatar",
+					"auto": true,
+					"word_start": true,
+					"priority": 10
+				}
+			],
+			"typed": "Qatar ",
+			"max_arrows": 3,
+			"expect_screen": "Qatar "
 		}
 	]
 }

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" role="img" aria-labelledby="t d">
+	<title id="t">Tap or hold</title>
+	<desc id="d">Caps Lock pressed and released quickly types Enter. Caps Lock kept down while C is pressed gives Ctrl + C.</desc>
+	<rect width="720" height="250" rx="16" fill="#ffffff" />
+	<g font-family="system-ui, sans-serif" font-size="17" fill="#16202a">
+		<text x="28" y="40" font-weight="700">Tap</text>
+		<text x="28" y="80">Caps Lock</text>
+		<rect x="140" y="60" width="90" height="30" rx="6" fill="#0b4f8a" />
+		<path d="M250 75h210" stroke="#16202a" stroke-width="2" stroke-dasharray="4 6" />
+		<text x="480" y="81" font-weight="700">Enter</text>
+		<path d="M28 115h664" stroke="#9aa7b4" />
+		<text x="28" y="148" font-weight="700">Hold</text>
+		<text x="28" y="185">Caps Lock</text>
+		<rect x="140" y="165" width="300" height="30" rx="6" fill="#0b4f8a" />
+		<text x="28" y="223">C</text>
+		<rect x="235" y="203" width="90" height="30" rx="6" fill="#8a3b0b" />
+		<path d="M345 218h115" stroke="#16202a" stroke-width="2" stroke-dasharray="4 6" />
+		<text x="480" y="224" font-weight="700">Ctrl + C</text>
+	</g>
+</svg>

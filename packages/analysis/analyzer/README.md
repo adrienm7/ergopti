@@ -2,8 +2,59 @@
 
 # @ergopti/analyzer
 
-Measures a keyboard layout on character n-gram counts (same-finger bigrams,
-distances, rolls, scores) for the Lab and the site comparer.
+Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY.
+
+Compare layouts, or see what moving a key changes, in Node or in a page, with no dependency. The engine reads the
+text once into n-gram counts, then maps those counts onto each layout, so a hundred layouts take well under a
+second. It knows several keyboards (row-staggered, ortholinear, split), dead keys and AltGr.
+
+```sh
+npm install @ergopti/analyzer
+```
+
+<!-- example -->
+
+```js
+import { analyse, layoutFromRows, libraryLayouts, ngramsFromText } from '@ergopti/analyzer';
+
+const text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';
+const ngrams = ngramsFromText(text);
+
+// Two layouts come with the package; yours is a table of keys and characters.
+const layouts = libraryLayouts();
+const [qwerty] = layouts;
+const mine = layoutFromRows({
+	id: 'mine',
+	name: 'QWERTY with E and K swapped',
+	rows: { ...qwerty.rows, KeyE: ['k', 'K', null, null], KeyK: ['e', 'E', null, null] }
+});
+
+for (const layout of [...layouts, mine]) {
+	const { metrics, score } = analyse(layout, ngrams);
+	console.log(
+		`${layout.name}: ${metrics.sfb.toFixed(1)} % same-finger bigrams, mark ${Math.round(score.mark)}`
+	);
+}
+```
+
+It prints:
+
+```text
+QWERTY (US): 12.5 % same-finger bigrams, mark 100
+Ergopti: 0.0 % same-finger bigrams, mark 186
+QWERTY with E and K swapped: 14.6 % same-finger bigrams, mark 85
+```
+
+One sentence is only an example: compare layouts on a long text in the language you type. QWERTY always has the
+mark 100 and higher is better. The mark depends on weights you can change
+([how each metric is defined](docs/layout-analysis.md)); it is a help to compare, not a truth.
+
+The package holds two layouts, QWERTY and Ergopti. The hundreds of others that the
+[Lab](https://ergopti.fr) compares belong to their authors and are not in it: describe the ones you need with
+`layoutFromRows`.
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
@@ -30,6 +81,9 @@ fingers, keyboards, default weights and layout library the engine reads.
 `src/common/` also holds the other pure scripts (`analyser_scores.js`,
 `layout_formats.js`, `pdf_text.js`, `shortcut_typing/shortcut_typing.js`);
 `src/web/` holds the comparer page and the panels the Lab window embeds.
+On npm, the engine and
+its data without the layout library are one ES module, `dist/index.mjs`, whose
+named exports are the members of `LAYOUT_ANALYSIS`.
 Their relative links to the app's shared UI helpers (`../i18n.js`,
 `../theme.css`) resolve in the mount.
 

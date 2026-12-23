@@ -486,6 +486,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### All drivers
 
+- [ ] **Keep « même » corrected in a French sentence** (idea of 2026-12-23, no work now): English is protected by
+      default, which costs French writers « même », « plaît », « fête » and about seventy other rules. A tagged rule could
+      still fire when the words around it are French, so that protecting English no longer costs them.
+
 ### Linux
 
 - [ ] **A character the layout lacks holds the keyboard for about 240 ms** (measured 2026-12-23). On a US layout, the
@@ -819,10 +823,9 @@ Each names the default kept meanwhile; an answer moves into the item or into
 
 - [ ] Create the `@ergopti` npm organisation and the PyPI projects of the packages, and link both to GitHub trusted
       publishing (2026-12-17; restructure plan section 9.5).
-- [ ] After v1.3, once that organisation exists: publish `@ergopti/keyviz` first and alone (decided on 2026-12-23). Before
-      its `private` flag goes, settle its public API with the Apple and laptop forms in, and give it an image, a
-      runnable example and a page on ergopti.fr that links to the repository. Then `analyzer`, `optimizer` and
-      `hotstrings-web`, each when its API is ready to be promised.
+- [ ] With v1.3, once that organisation exists: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`,
+      `layouts` and `analyzer` (decided on 2026-12-23, in place of `keyviz` alone). They are prepared; their `private`
+      flags go in one last commit, just before the maintainer publishes each first version.
 
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 

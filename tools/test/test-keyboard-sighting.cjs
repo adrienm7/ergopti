@@ -67,6 +67,14 @@ assert.equal(
 
 // Not seen: what only resembles a keyboard.
 assert.deepEqual(seen(boxesOf(['abcdefghi', 'jklmnopqr', 'stuvwxyz'])), [], 'an alphabet');
+// The editor's « layout as a table », a row per key and a column per layer,
+// beside a table of scores whose « i » buttons reach the same rows: read so in
+// CI, it held the release back (2026-12-23).
+assert.deepEqual(
+	seen(boxesOf([...'aeisrêxàjvkdutc'].map((letter) => `${letter.repeat(3)}ii`))),
+	[],
+	'a table of what each key types'
+);
 assert.deepEqual(seen(boxesOf(['azertyuiop'])), [], 'a single row');
 assert.deepEqual(seen(boxesOf(AZERTY, { step: 3 * KEY })), [], 'letters far apart');
 assert.deepEqual(seen(boxesOf(['789', '456', '123'])), [], 'a numeric keypad');

@@ -1,9 +1,27 @@
 {
 	"name": "@ergopti/hotstrings-web",
 	"version": "0.1.0",
-	"description": "Dependency-free hotstring engine faithful to Ergopti's hotstring semantics, for the browser",
-	"license": "MIT",
 	"private": true,
+	"description": "Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency.",
+	"keywords": [
+		"hotstring",
+		"text-expander",
+		"text-expansion",
+		"snippets",
+		"abbreviations",
+		"autocorrect",
+		"typography",
+		"autohotkey",
+		"svelte"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/features/hotstrings-web#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/features/hotstrings-web"
+	},
+	"license": "MIT",
 	"type": "module",
 	"exports": {
 		".": "./src/web/index.ts",
@@ -13,11 +31,14 @@
 		}
 	},
 	"files": [
-		"src",
+		"dist",
 		"README.md",
 		"CHANGELOG.md"
 	],
 	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
 	"scripts": {
 		"test": "vitest run",
 		"coverage": "vitest run --coverage",
@@ -49,5 +70,21 @@
 			"minimatch": "^11.0.8"
 		},
 		"qs": "^6.16.1"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./dist/index.d.ts",
+				"default": "./dist/index.js"
+			},
+			"./HotstringEditor.svelte": {
+				"types": "./dist/HotstringEditor.svelte.d.ts",
+				"svelte": "./dist/HotstringEditor.svelte",
+				"default": "./dist/HotstringEditor.svelte"
+			},
+			"./package.json": "./package.json"
+		}
 	}
 }

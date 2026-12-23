@@ -187,6 +187,30 @@ const RUNNABLE_TESTS = {
 	macos: /^macos\/tests\/(?:unit|meta)\/(?:.+\/)?test_[^/]+\.lua$/,
 	linux: /^linux\/tests\/(?:unit|meta)\/(?:.+\/)?test_[^/]+\.lua$/
 };
+/**
+ * The test files of a driver its runner does not select: the helpers and
+ * fixtures other tests load.
+ * @param {string[]} trackedFiles Tracked repo-relative paths.
+ * @param {string} driver windows, macos or linux.
+ * @returns {string[]} Helper files.
+ */
+function driverTestHelpers(trackedFiles, driver) {
+	const prefix = `${APP_ROOT}/${driver}/tests/`;
+	return trackedFiles.filter(
+		(file) =>
+			file.startsWith(prefix) && /\.(lua|ahk|py)$/.test(file) && !isRunnableTest(file, driver)
+	);
+}
+
+/**
+ * Whether a file is data of the shared tree, which any driver's test may read.
+ * @param {string} file Repo-relative POSIX path.
+ * @returns {boolean} Whether it sits in a data folder of a shared feature.
+ */
+function isSharedData(file) {
+	return file.startsWith(`${APP_ROOT}/_shared/`) && file.includes('/data/');
+}
+
 // Layer folders inside a feature; the folder after them does not narrow it.
 const LAYER_FOLDERS = new Set(['engine', 'adapters', 'data', 'ui', 'native', 'ports']);
 
@@ -253,12 +277,14 @@ module.exports = {
 	alwaysCheckIds,
 	domainsInText,
 	domainsOfFile,
+	driverTestHelpers,
 	featureDomains,
 	featureDriverTests,
 	featureJsChecks,
 	featureRunnableTests,
 	isMultiFeatureData,
 	isRunnableTest,
+	isSharedData,
 	subAreaOf,
 	loadInventory,
 	namesDomain,

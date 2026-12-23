@@ -4853,7 +4853,18 @@ screenshot.
   help bubble on the rows. The Quit question starts on No.
 - The embedded macOS engine is renamed, and the macOS floor rises to 12.3, only after v1.3.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
-- A job GitHub never started is run again once, with a token limited to that; a job that ran and failed never is.
+- A job GitHub never started is run again up to three times, half an hour apart, with a token limited to that; a job
+  that ran and failed never is (once until 2026-12-23, when half the Apple silicon jobs were refused).
+- The recommended set protects English for every language and layout: « Je tape aussi en anglais » starts ticked in the
+  wizard (2026-12-23). Principle: prefer a targeted repair to turning a useful rule off whenever the wrong form is no
+  word; turn a rule off only when both readings are real words (« même » and « meme », « RIB » and « rib »). So the
+  Ergopti rolls `p'` → « ct », `nt'` → « n't », `hc` → « wh » and `qa` → « qua » stay on, and the generated section
+  `rolls.english_words` keeps « ship's », « president's » or « Qatar » as typed.
+- Known limits of that protection, agreed: `,'` → « j' » breaks `'Yes,' he said` and `q'` → « qu' » breaks « P's and
+  Q's », two rolls French cannot lose; seven possessives give a real word (« trap's », « strip's », « tap's », « pap's »,
+  « reap's », « cant's », « wont's »); « François » keeps its cedilla, which is right in English too.
+- « Google », « SSH », « OK » and « TypeScript » keep their correction: they are right in English too. The reasons are in
+  `tools/data/wordlists/sources.json`; English is named only there and in the recommended value.
 
 ## Website: justified paragraphs, legal pages online (2026-12-23)
 
@@ -4880,5 +4891,20 @@ and `tools/test/test-code-quality-ratchet.cjs` fails when a mount hides a cycle.
 
 The maintainer weighed one repository per package against the single one, and keeps the single one. A rule of the app
 changes on three systems and the site in one tested commit, and the stars, issues and security alerts stay in one
-place. Being found is the packages' job: the useful ones go to npm from here, `keyviz` first, after v1.3. Action: do not
+place. Being found is the packages' job: the useful ones go to npm from here, a first wave of five with v1.3 (« The first
+packages on npm »). Action: do not
 propose a split again unless a package has contributors or users of its own who do not know Ergopti.
+
+## The first packages on npm (2026-12-23)
+
+- keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with v1.3. A package is prepared when its `package.json` has a
+  `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
+- npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
+  their own account; the workflow publishes every later one.
+- The analyzer goes without the layout library: most of its layouts belong to others, many with no licence stated.
+  Action: `publishConfig.classicScripts.data.keep` names what its data holds; add no layout there without its licence.
+- `@ergopti/layouts` keeps bépo (CC BY-SA 3.0) and Ergo-L (WTFPL), named in the licence field and the README.
+- The maintainer states that they write the correction lists by hand. Some sections were built since with
+  the help of other data: `forgotten_accents` and `forgotten_accents_shared` (selected against the French
+  dictionary, adapted from Lexique, CC BY-SA 4.0), the Typst symbol names and the emoji shortcodes. Action: settle those
+  before `@ergopti/hotstrings-catalog` is prepared.

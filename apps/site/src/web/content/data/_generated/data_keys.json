@@ -43439,11 +43439,11 @@
 			"unit": null
 		},
 		"counts.hotstring_sections": {
-			"value": 78,
+			"value": 79,
 			"unit": null
 		},
 		"counts.hotstrings": {
-			"value": 5343,
+			"value": 5634,
 			"unit": null
 		},
 		"counts.layouts": {
@@ -43451,7 +43451,7 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 392,
+			"value": 393,
 			"unit": null
 		},
 		"counts.settings_modules": {
@@ -43459,19 +43459,19 @@
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 336,
+			"value": 337,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 356,
+			"value": 357,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
-			"value": 278,
+			"value": 279,
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 945,
+			"value": 946,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
@@ -43535,7 +43535,7 @@
 			"unit": null
 		},
 		"hotstrings.ergoptia.count": {
-			"value": 5343,
+			"value": 5634,
 			"unit": null
 		},
 		"layout.bepo.version": {
