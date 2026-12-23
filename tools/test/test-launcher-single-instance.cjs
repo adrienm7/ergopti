@@ -35,7 +35,8 @@ const build = require('../lib/shell-identifiers.cjs').expandIdentifiers(
 const constants = read(
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LauncherConstants.swift'
 );
-const launcher = read('apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift');
+const LAUNCHER = 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift';
+const launcher = read(LAUNCHER);
 // The Swift constant reads the generated Identifiers enum (PAR-83); resolve it
 // through the one declaration, _shared/core/text/data/identifiers.json.
 const { bundle_ids: bundleIds } = JSON.parse(
@@ -162,6 +163,22 @@ if (finishAt < 0 || lockAt < 0 || soleAt < lockAt || seedAt < soleAt || startAt 
 	) {
 		errors.push('main.swift: the top-level code writes no MJConfigFile before the lock (MLC-001).');
 	}
+}
+// The same key makes Launch Services answer a request for another copy of the app
+// with the process that asks, without an error: the updated app exited on that
+// answer and nothing ran (macos-update-2026-12-23). Only CopyHandover, which
+// opens the copy once this process has ended, may start one.
+{
+	const folder = path.posix.dirname(LAUNCHER);
+	for (const file of fs.readdirSync(path.join(ROOT, folder)))
+		if (
+			file !== path.basename(LAUNCHER) &&
+			/createsNewApplicationInstance/.test(read(`${folder}/${file}`))
+		)
+			errors.push(
+				`${file}: another copy of the app is opened by CopyHandover, never by ` +
+					'NSWorkspace.openApplication, which answers with the running one.'
+			);
 }
 const ownership = read(
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LauncherInstanceOwnership.swift'
