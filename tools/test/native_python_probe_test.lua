@@ -23,7 +23,7 @@ local function with_case(options, callback)
 		header = options.header or ARM, stop = options.timer_stop ~= false, path = nil }
 	local prefix = assert(os.getenv("HOME")):gsub("/+$", "")
 		.. "/Library/Application Support/" .. APP .. "/native-bootstrap/python/"
-	fixture.expected = prefix .. "cpython-3.11.16-macos-aarch64-none/bin/python3.11"
+	fixture.expected = prefix .. "cpython-3.11.18-macos-aarch64-none/bin/python3.11"
 	package.loaded["ai.adapters.python_interpreter"] = { parse_header = Parser.parse_header,
 		resolve = function()
 			fixture.clock = fixture.clock + (options.system_delay or 0)
@@ -152,7 +152,7 @@ with_case({}, function(f)
 	f.path = "/foreign/python"; check(f.provider.resolve(), nil); check(#f.tasks, 0)
 end)
 with_case({}, function(f)
-	f.path = f.expected:gsub("cpython%-3%.11%.16", "cpython-3.11.17")
+	f.path = f.expected:gsub("cpython%-3%.11%.18", "cpython-3.11.19")
 	check(f.provider.resolve(), nil); check(#f.tasks, 0)
 end)
 with_case({ mode = "named pipe" }, function(f) check(f.provider.resolve(), nil); check(#f.tasks, 0) end)

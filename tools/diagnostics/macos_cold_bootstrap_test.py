@@ -293,21 +293,21 @@ class ColdUvVersionTests(unittest.TestCase):
 
     def test_actual_pinned_arm64_format_reports_its_exact_semantic_version(self):
         self.assertEqual(
-            cold.validate_uv_version("uv 0.12.21 (7af826859 2026-09-29 aarch64-apple-darwin)"),
-            "uv 0.12.21",
+            cold.validate_uv_version("uv 0.13.17 (d5cdcc6f2 2026-12-16 aarch64-apple-darwin)"),
+            "uv 0.13.17",
         )
 
     def test_wrong_release_build_processor_or_extra_output_refuses(self):
         for output in (
-            "uv 0.12.21",
-            "uv 0.12.21 (aarch64-apple-darwin)",
-            "uv 0.12.20 (7af826859 2026-09-29 aarch64-apple-darwin)",
-            "uv 0.12.21 (7af826859 2026-09-29 x86_64-apple-darwin)",
-            "uv 0.12.21 (7af826858 2026-09-29 aarch64-apple-darwin)",
-            "uv 0.12.21 (7af826859 2026-09-28 aarch64-apple-darwin)",
-            "uv 0.12.21+1 (7af826859 2026-09-29 aarch64-apple-darwin)",
-            "uv 0.12.21 (7af826859 2026-09-29 aarch64-apple-darwin) extra",
-            "uv 0.12.21 (7af826859 2026-09-29 aarch64-apple-darwin)\nforeign",
+            "uv 0.13.17",
+            "uv 0.13.17 (aarch64-apple-darwin)",
+            "uv 0.12.20 (d5cdcc6f2 2026-12-16 aarch64-apple-darwin)",
+            "uv 0.13.17 (d5cdcc6f2 2026-12-16 x86_64-apple-darwin)",
+            "uv 0.13.17 (d5cdcc6f1 2026-12-16 aarch64-apple-darwin)",
+            "uv 0.13.17 (d5cdcc6f2 2026-12-15 aarch64-apple-darwin)",
+            "uv 0.13.17+1 (d5cdcc6f2 2026-12-16 aarch64-apple-darwin)",
+            "uv 0.13.17 (d5cdcc6f2 2026-12-16 aarch64-apple-darwin) extra",
+            "uv 0.13.17 (d5cdcc6f2 2026-12-16 aarch64-apple-darwin)\nforeign",
         ):
             with self.subTest(output=output), self.assertRaises(RuntimeError):
                 cold.validate_uv_version(output)
