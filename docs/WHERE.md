@@ -154,7 +154,7 @@ Loads the user-facing strings of every locale with their fallback cascade, for t
 
 ### keyboard-web
 
-The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora. (package, `@ergopti/keyboard-web`)
+The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers' shared corpora. (package, `@ergopti/keyboard-web`)
 
 - The module: [`packages/features/keyboard-web`](../packages/features/keyboard-web)
 
