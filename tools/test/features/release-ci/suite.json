@@ -461,6 +461,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-accepted-advisories.cjs"],
 			"repro": "npm run test:accepted-advisories"
+		},
+		{
+			"id": "package-changesets",
+			"always": true,
+			"ordinal": 967,
+			"name": "a change to a published package comes with a changeset, and the pinned tool turns it into a version and a changelog entry",
+			"cmd": "node",
+			"args": ["tools/test/test-package-changesets.cjs"],
+			"repro": "npm run test:package-changesets"
 		}
 	]
 }

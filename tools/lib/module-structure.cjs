@@ -83,8 +83,15 @@ const ROOT_FOLDERS = Object.freeze([APPS_DIR, 'manifest']);
 /** The path ids of manifest/paths.json whose folders are allowed at the repository root. */
 const ROOT_PATH_IDS = Object.freeze(['agents', 'docs', 'github', 'packages', 'tools']);
 
-/** Tool configuration folders the repository root keeps (hooks, editors, agents, signing). */
-const TOOL_FOLDERS = Object.freeze(['.claude', '.husky', '.signpath', '.vscode', '.zed']);
+/** Tool configuration folders the repository root keeps (changesets, hooks, editors, agents, signing). */
+const TOOL_FOLDERS = Object.freeze([
+	'.changeset',
+	'.claude',
+	'.husky',
+	'.signpath',
+	'.vscode',
+	'.zed'
+]);
 
 /**
  * Lists the direct children of a folder in a file list.

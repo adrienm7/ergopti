@@ -699,12 +699,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        touch code.
   - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
        stall.
-- [ ] **Per-package changelogs for the published packages** (maintainer, 2026-12-17; restructure plan section 9.5).
-      Since 2026-12-20 `publish-packages.yml` releases every public package whose version npm or PyPI lacks, through
-      trusted publishing with provenance and the repository LICENSE inside each package
-      ([CI and releases](docs/tooling/ci-and-releases.md#package-publication)). Left: per-package changelogs
-      (Changesets, item 2 of the engineering platform below), then drop `private` from each package once the
-      maintainer has linked it on npm or PyPI (Maintainer's own tasks).
 - [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's actions
       data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in the
       nested `catalog/` package, `src/common/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
@@ -759,8 +753,9 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
     - [ ] Measure the first narrowed dev runs after step 2 (docs-only, driver-only, hotstrings-only) and record them
           in `docs/tooling/ci-timing.md`.
     - [ ] Step 3: Turborepo with a GitHub Actions cache once `keyviz`, `metrics` and `corpus` are packages.
-  - [ ] 2. (first) Per-package versions and changelogs with Changesets, published to npm and PyPI from CI; the
-       Conventional Commit scope is the module name, enforced.
+  - [x] 2. (first, done 2026-12-24: `.changeset/`, `npm run changeset` and `npm run version:packages`, gate
+       `test-package-changesets.cjs`) Per-package versions and changelogs with Changesets, published to npm and PyPI from
+       CI; the Conventional Commit scope is the module name, enforced.
   - [x] 2b. (first, with 2; done 2026-12-18: `manifest/commit-scopes.json` + `tools/lib/commit-scopes.cjs`, checked by the
         commit identity gate in commit-msg and CI and by verify-change over a pushed range; projected into
         `.commitlintrc.json`, `.vscode/settings.json` and `.zed/snippets/git-commit.json`. Until the areas are modules,
@@ -845,11 +840,12 @@ Each names the default kept meanwhile; an answer moves into the item or into
 
 ## Maintainer's own tasks
 
-- [ ] Create the `@ergopti` npm organisation and the PyPI projects of the packages, and link both to GitHub trusted
-      publishing (2026-12-17; restructure plan section 9.5).
-- [ ] With v1.3, once that organisation exists: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`,
-      `layouts` and `analyzer` (decided on 2026-12-23, in place of `keyviz` alone). They are prepared; their `private`
-      flags go in one last commit, just before the maintainer publishes each first version.
+- [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing (2026-12-17; restructure plan
+      section 9.5). The npm organisation `ergopti` exists since 2026-12-23.
+- [ ] With 2.0.0: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`
+      (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
+      [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their
+      `private` flags go in one last commit, just before the maintainer publishes each first version.
 
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 
