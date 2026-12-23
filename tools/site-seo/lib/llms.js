@@ -5,9 +5,9 @@
  * MODULE: llms.txt and llms-full.txt
  * DESCRIPTION:
  * Generates the llms.txt map (llmstxt.org format: title, summary, sections of
- * links with their descriptions) and llms-full.txt (the reading text of every
- * indexable page in the default language, as Markdown) from the prerendered
- * pages, so both always describe the site that is published.
+ * links with their descriptions) and one llms-full.txt per language (the
+ * reading text of its indexable pages, as Markdown) from the prerendered pages, so both always
+ * describe the site that is published.
  *
  * FEATURES & RATIONALE:
  * 1. Sections come from path prefixes in the config; the default locale's
@@ -15,9 +15,7 @@
  * 2. The Markdown keeps what answer engines quote: headings, paragraphs, lists,
  *    tables, code and links with absolute URLs; navigation, scripts, hidden
  *    and decorative content are dropped.
- * 3. llms-full.txt holds one language: a translation says the same thing, and
- *    its pages are listed in llms.txt.
- * 4. llms-full.txt has a size ceiling; going past it fails the build rather
+ * 3. Each llms-full.txt has a size ceiling; going past it fails the build rather
  *    than truncating a page silently.
  * ==============================================================================
  */
@@ -26,14 +24,6 @@ import { absoluteUrl, localeOf } from './config.js';
 import { isHidden } from './html.js';
 import { resolveLink } from './site-pages.js';
 import { sitemapPages } from './sitemap.js';
-
-/** The English name of the language llms-full.txt is written in. */
-const languageName = (config) =>
-	new Intl.DisplayNames('en', { type: 'language' }).of(config.default_locale);
-
-/** Whether a page is written in the default language. */
-const isDefault = (config, page) =>
-	localeOf(config, page.path).locale.code === config.default_locale;
 
 function sectionOf(config, page) {
 	const { locale, neutral } = localeOf(config, page.path);
@@ -72,10 +62,11 @@ export function buildLlmsTxt(config, pages) {
 	const lines = [`# ${config.site_name}`, '', `> ${config.summary}`, ''];
 	if (home)
 		lines.push(`Home page: [${home.title}](${home.url}). Source code: ${config.repository}.`, '');
-	lines.push(
-		`The full text of every page, in ${languageName(config)}, is in [llms-full.txt](${absoluteUrl(config, '/llms-full.txt')}).`,
-		''
-	);
+	const full = llmsFullLocales(config, pages).map((locale) => {
+		const url = absoluteUrl(config, `/${llmsFullFile(locale)}`);
+		return `- [Every page in ${locale.hreflang}](${url}): the full text, as Markdown`;
+	});
+	lines.push('## Full text', '', ...full, '');
 	for (const title of titles) {
 		lines.push(`## ${title}`, '');
 		for (const page of groups.get(title))
@@ -218,15 +209,37 @@ export function pageMarkdown(config, page) {
 }
 
 /**
- * Builds llms-full.txt.
+ * The languages the site has pages in.
  * @param {Readonly<object>} config The validated configuration.
  * @param {Array<object>} pages Page records.
+ * @returns {object[]} Their locale entries, in the config's order.
+ */
+export function llmsFullLocales(config, pages) {
+	const used = new Set(sitemapPages(pages).map(({ path }) => localeOf(config, path).locale));
+	return config.locales.filter((locale) => used.has(locale));
+}
+
+/**
+ * The file of a language's full text, below the root of its pages.
+ * @param {{prefix: string}} locale A locale entry.
+ * @returns {string} Such as « fr/llms-full.txt ».
+ */
+export function llmsFullFile({ prefix }) {
+	return `${prefix}/llms-full.txt`.slice(1);
+}
+
+/**
+ * Builds the llms-full.txt of one language.
+ * @param {Readonly<object>} config The validated configuration.
+ * @param {Array<object>} pages Page records.
+ * @param {object} locale The language's locale entry.
  * @returns {string} The Markdown text.
  * @throws {Error} When the text passes llms.full_max_bytes.
  */
-export function buildLlmsFullTxt(config, pages) {
+export function buildLlmsFullTxt(config, pages, locale) {
 	const parts = [`# ${config.site_name}`, '', `> ${config.summary}`, ''];
-	for (const page of sitemapPages(pages).filter((page) => isDefault(config, page))) {
+	const own = sitemapPages(pages).filter(({ path }) => localeOf(config, path).locale === locale);
+	for (const page of own) {
 		parts.push(
 			'---',
 			'',
@@ -242,7 +255,7 @@ export function buildLlmsFullTxt(config, pages) {
 	const bytes = Buffer.byteLength(text, 'utf8');
 	if (bytes > config.llms.full_max_bytes)
 		throw new Error(
-			`site-seo llms-full.txt: ${bytes} bytes is over llms.full_max_bytes (${config.llms.full_max_bytes})`
+			`site-seo ${llmsFullFile(locale)}: ${bytes} bytes is over llms.full_max_bytes (${config.llms.full_max_bytes})`
 		);
 	return text;
 }

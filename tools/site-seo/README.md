@@ -12,7 +12,8 @@ The tooling has three parts:
 1. **Builders** that pages call while they render. They are ESM modules with no dependencies:
    `lib/head.js`, `lib/jsonld.js` and `lib/config.js`.
 2. **One post-build step**, `cli.js generate`. It reads the prerendered output and writes the
-   share images, `sitemap.xml`, `sitemap-images.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`,
+   share images, `sitemap.xml`, `sitemap-images.xml`, `robots.txt`, `llms.txt`, one `llms-full.txt` per
+   language (`/llms-full.txt`, `/fr/llms-full.txt`),
    the IndexNow key file and the release feeds. It can also add the meta CSP.
 3. **One post-build gate**, `cli.js gate`. It fails the build when a page breaks a rule.
 

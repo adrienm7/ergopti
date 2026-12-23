@@ -164,10 +164,19 @@ async function main() {
 			/Source: https:\/\/ergopti\.fr\/\n\nTitle: Ergopti — ergonomic keyboard layout\n\n# Ergopti\n\nIntro with `code`\./
 		);
 		assert.ok(!full.includes('Source: https://ergopti.fr/fr'), 'the full text is in one language');
-		assert.match(llms, /The full text of every page, in English, is in /);
 		assert.match(full, /- Fast\n- Free/);
 		assert.match(full, /\| A \| B \|\n\| --- \| --- \|\n\| 1 \| 2 \|/);
 		assert.ok(!full.includes('Français'), 'navigation stays out of the reading text');
+		const french = read('fr/llms-full.txt');
+		const sources = (text) => text.match(/^Source: \S+$/gm);
+		assert.ok(sources(french).length > 0, 'the French pages have their own full text');
+		assert.ok(
+			sources(french).every((line) => /ergopti\.fr\/fr(\/|$)/.test(line)) &&
+				!sources(full).some((line) => /ergopti\.fr\/fr(\/|$)/.test(line)),
+			'each full text holds the pages of its language alone'
+		);
+		for (const file of ['llms-full.txt', 'fr/llms-full.txt'])
+			assert.ok(llms.includes(`(https://ergopti.fr/${file})`), `llms.txt leads to ${file}`);
 		assert.ok(
 			fs.readFileSync(path.join(good, 'og/layout.png')).subarray(1, 4).toString() === 'PNG',
 			'share images are PNG files'
@@ -283,6 +292,11 @@ async function main() {
 				'no llms-full.txt',
 				(root) => fs.rmSync(path.join(root, 'llms-full.txt')),
 				'/llms-full.txt generated'
+			],
+			[
+				'no French llms-full.txt',
+				(root) => fs.rmSync(path.join(root, 'fr/llms-full.txt')),
+				'/fr/llms-full.txt generated'
 			],
 			['no lang', edit('glossary.html', '<html lang="en">', '<html>'), '/glossary lang']
 		];
