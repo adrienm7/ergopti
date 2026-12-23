@@ -378,6 +378,7 @@
 		"terms": "Mots utilisés ici",
 		"related": "À lire ensuite",
 		"sources": "Sources",
+		"percentage": "{value} %",
 		"accessed": "lu le {date}",
 		"pending": "valeur à venir",
 		"table": "Tableau {count}",

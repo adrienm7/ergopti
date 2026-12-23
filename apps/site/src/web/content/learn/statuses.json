@@ -1,0 +1,11 @@
+{
+	"$comment": "How each language writes the release statuses that data-keys.json's badges hold. The current status of a system is generated, never typed here or in a page.",
+	"en": {
+		"alpha": "alpha",
+		"beta": "beta"
+	},
+	"fr": {
+		"alpha": "alpha",
+		"beta": "bêta"
+	}
+}

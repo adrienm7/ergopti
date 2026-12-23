@@ -175,7 +175,7 @@ the global score, because a held modifier is an extra press.
 
 You can measure any layout on these three corpora in the
 [Lab](page:lab-compare). For comparison, on French Wikipedia prose Ergopti
-types {{data:analysis.ergopti.altgr_usage.fr_wikipedia_1m}} % of characters
+types {{data:analysis.ergopti.altgr_usage.fr_wikipedia_1m}} of characters
 with AltGr.
 
 A share like this does not say whether a symbol is in a good place. For that,

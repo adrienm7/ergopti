@@ -189,13 +189,13 @@ so on down to `J` and `M` at 1.
 Here is how some layouts read on that metric, on the English Wikipedia sample,
 except Ergo-L and Ergopti, on the French one:
 
-| Layout  | `shortcut_left`                                           |
-| ------- | --------------------------------------------------------- |
-| QWERTY  | {{data:analysis.qwerty.shortcut_left.en_wikipedia_1m}} %  |
-| Colemak | {{data:analysis.colemak.shortcut_left.en_wikipedia_1m}} % |
-| Dvorak  | {{data:analysis.dvorak.shortcut_left.en_wikipedia_1m}} %  |
-| Ergo-L  | {{data:analysis.ergol.shortcut_left.fr_wikipedia_1m}} %   |
-| Ergopti | {{data:analysis.ergopti.shortcut_left.fr_wikipedia_1m}} % |
+| Layout  | `shortcut_left`                                         |
+| ------- | ------------------------------------------------------- |
+| QWERTY  | {{data:analysis.qwerty.shortcut_left.en_wikipedia_1m}}  |
+| Colemak | {{data:analysis.colemak.shortcut_left.en_wikipedia_1m}} |
+| Dvorak  | {{data:analysis.dvorak.shortcut_left.en_wikipedia_1m}}  |
+| Ergo-L  | {{data:analysis.ergol.shortcut_left.fr_wikipedia_1m}}   |
+| Ergopti | {{data:analysis.ergopti.shortcut_left.fr_wikipedia_1m}} |
 
 The metric's weight in the global score is small,
 {{data:analysis.weights.shortcut_left}} points per percentage point. It is
