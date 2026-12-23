@@ -43859,10 +43859,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 966,
+			"js_checks": 967,
 			"windows_ahk_files": 2105,
 			"macos_lua_files": 2483,
-			"linux_lua_files": 1136,
+			"linux_lua_files": 1138,
 			"shared_lua_files": 2
 		}
 	},

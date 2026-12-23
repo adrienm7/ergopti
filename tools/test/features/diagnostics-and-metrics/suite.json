@@ -614,7 +614,7 @@
 		},
 		{
 			"id": "metrics-passive-partition",
-			"ordinal": 958,
+			"ordinal": 959,
 			"name": "metrics windows never subtract lock and sleep from application time",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-passive-partition.cjs"],
@@ -622,7 +622,7 @@
 		},
 		{
 			"id": "metrics-windows-weight",
-			"ordinal": 959,
+			"ordinal": 960,
 			"name": "metrics windows load no more bytes than their budget",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-windows-weight.cjs"],
@@ -630,7 +630,7 @@
 		},
 		{
 			"id": "metrics-hands",
-			"ordinal": 960,
+			"ordinal": 961,
 			"name": "the typing window gives each finger to the hand that has it",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hands.cjs"],
@@ -638,7 +638,7 @@
 		},
 		{
 			"id": "metrics-words",
-			"ordinal": 961,
+			"ordinal": 962,
 			"name": "metrics: one name per speed unit, in every language",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-words.cjs"],
