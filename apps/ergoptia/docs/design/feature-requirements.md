@@ -98,6 +98,7 @@ two disagree in either direction.
 | `hotstrings.rolls.comment_close`                              | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.rolls.comment_open`                               | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.rolls.english_negation`                           | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.rolls.english_words`                              | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.rolls.equal_string`                               | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.rolls.hashtag_close_bracket`                      | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.rolls.hashtag_open_bracket`                       | —               | `evdev`, `uinput`                      | —                    |

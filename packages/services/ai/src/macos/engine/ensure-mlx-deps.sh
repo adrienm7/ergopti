@@ -4,7 +4,7 @@
 # ==============================================================================
 # SCRIPT: Ensure Hammerspoon Python Dependencies
 # DESCRIPTION:
-# Provisions the MLX virtualenv (apps/ergoptia/macos/.venv in a
+# Provisions the MLX virtualenv (apps/ergoptia/src/macos/.venv in a
 # checkout, Application Support under the launcher) from the pinned
 # pyproject.toml. local_servers/mlx_deps_checker.lua runs it only when the user selects the
 # MLX backend, never at startup or after an update, and then no manual setup

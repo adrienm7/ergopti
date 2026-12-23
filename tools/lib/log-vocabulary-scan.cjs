@@ -222,7 +222,7 @@ function formatterFields(text, name) {
  * would leave the scan when they moved out of the driver tree.
  */
 function sourceFiles(root, generated) {
-	const driver = 'apps/ergoptia';
+	const driver = 'apps/ergoptia/src';
 	const source = (f) => SCANNED_EXTENSIONS.test(f) && !EXCLUDED.test(f);
 	const scanned = (f) => source(f) && !generated.has(f);
 	const tracked = execFileSync('git', ['ls-files', '-z', driver], { cwd: root })

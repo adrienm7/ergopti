@@ -4,18 +4,18 @@
 local root, production = assert(arg[1]), assert(arg[2])
 local Ports = assert(loadfile(root .. "/tools/test/fixtures/managed_ollama_foreground_ports.lua"))()
 local function read(name)
-	local file = assert(io.open(root .. "/apps/ergoptia/macos/" .. name, "rb"))
+	local file = assert(io.open(root .. "/apps/ergoptia/src/macos/" .. name, "rb"))
 	local source = assert(file:read("*a")); assert(file:close()); return source
 end
 local api = read("ai/engine/api/ollama.lua")
 local body = assert(api:match("(local resolved_ok, ollama_bin, binary_err, source_kind.-)\n%s*local serve_handle"),
 	"The canonical API must classify before foreground acquisition")
-local Choice = assert(loadfile(root .. "/apps/ergoptia/_shared/core/lifecycle/engine/core/ollama_runtime_choice.lua"))()
+local Choice = assert(loadfile(root .. "/apps/ergoptia/src/_shared/core/lifecycle/engine/core/ollama_runtime_choice.lua"))()
 local binary, source_kind, authorized = "/canonical/ollama", "native_managed", true
 local built, failure, detail = {}, nil, nil
 -- The extracted body names its refusals by the API's module-level `Errors`
 -- upvalue (the closed adapter error ids); provide the same real module.
-local Errors = assert(loadfile(production .. "/apps/ergoptia/_shared/diagnostics/engine/adapter_errors.lua"))()
+local Errors = assert(loadfile(production .. "/apps/ergoptia/src/_shared/diagnostics/engine/adapter_errors.lua"))()
 local environment = setmetatable({
 	Errors = Errors,
 	OllamaBinary = { resolve = function() return binary, "controlled-refusal", source_kind end },

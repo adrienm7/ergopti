@@ -11,7 +11,14 @@ import { fileURLToPath } from 'url';
 const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NODE = process.execPath;
 
-const overrideFile = path.join(PROJECT_DIR, 'apps', 'ergoptia', 'windows', '.local_ahk_path');
+const overrideFile = path.join(
+	PROJECT_DIR,
+	'apps',
+	'ergoptia',
+	'src',
+	'windows',
+	'.local_ahk_path'
+);
 
 if (!existsSync(overrideFile)) {
 	console.error('❌ No .local_ahk_path found — nothing to watch.');

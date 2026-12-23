@@ -6,18 +6,18 @@
 //      projection of it (tools/lib/config-template-projection.cjs).
 //
 // Inputs:
-//   apps/ergoptia/_shared/settings/data/features/manifest.toml
-//   apps/ergoptia/_shared/tap_hold/data/defaults.toml
+//   apps/ergoptia/src/_shared/settings/data/features/manifest.toml
+//   apps/ergoptia/src/_shared/tap_hold/data/defaults.toml
 //
 // Outputs:
-//   apps/ergoptia/_shared/_generated/config_template.toml  (three drivers, once)
-//   apps/ergoptia/windows/_generated/features_manifest.ahk
-//   apps/ergoptia/windows/_generated/config_template.toml  (projection)
-//   apps/ergoptia/_shared/settings/engine/features/manifest_data.lua  (macOS + Linux, once)
-//   apps/ergoptia/macos/_generated/features_manifest.lua  (projection call)
-//   apps/ergoptia/macos/_generated/config_template.toml    (projection)
-//   apps/ergoptia/linux/_generated/features_manifest.lua  (projection call)
-//   apps/ergoptia/linux/_generated/config_template.toml    (projection)
+//   apps/ergoptia/src/_shared/_generated/config_template.toml  (three drivers, once)
+//   apps/ergoptia/src/windows/_generated/features_manifest.ahk
+//   apps/ergoptia/src/windows/_generated/config_template.toml  (projection)
+//   apps/ergoptia/src/_shared/settings/engine/features/manifest_data.lua  (macOS + Linux, once)
+//   apps/ergoptia/src/macos/_generated/features_manifest.lua  (projection call)
+//   apps/ergoptia/src/macos/_generated/config_template.toml    (projection)
+//   apps/ergoptia/src/linux/_generated/features_manifest.lua  (projection call)
+//   apps/ergoptia/src/linux/_generated/config_template.toml    (projection)
 //
 // Usage:
 //   npm run build:manifest
@@ -42,13 +42,13 @@ const REPO_ROOT = resolve(__dirname, '..', '..');
 
 const MANIFEST_PATH = shared('settings/data/features/manifest.toml');
 
-const OUT_AHK_DIR = resolve(REPO_ROOT, 'apps/ergoptia/windows/_generated');
-const OUT_HS_DIR = resolve(REPO_ROOT, 'apps/ergoptia/macos/_generated');
-const OUT_LINUX_DIR = resolve(REPO_ROOT, 'apps/ergoptia/linux/_generated');
+const OUT_AHK_DIR = resolve(REPO_ROOT, 'apps/ergoptia/src/windows/_generated');
+const OUT_HS_DIR = resolve(REPO_ROOT, 'apps/ergoptia/src/macos/_generated');
+const OUT_LINUX_DIR = resolve(REPO_ROOT, 'apps/ergoptia/src/linux/_generated');
 const OUT_SHARED_CONFIG_TEMPLATE = shared('_generated/config_template.toml');
 const OUT_SHARED_LUA_DATA = resolve(
 	REPO_ROOT,
-	'apps/ergoptia/_shared/settings/engine/features/manifest_data.lua'
+	'apps/ergoptia/src/_shared/settings/engine/features/manifest_data.lua'
 );
 
 // The two Lua drivers share one generated manifest table

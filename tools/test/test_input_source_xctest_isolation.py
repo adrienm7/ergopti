@@ -94,7 +94,7 @@ class IsolationControls(unittest.TestCase):
         for classname, _ in isolation.COHORTS:
             shutil.copyfile(
                 ROOT
-                / "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests"
+                / "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests"
                 / (classname + ".swift"),
                 evidence / (classname + ".swift"),
             )

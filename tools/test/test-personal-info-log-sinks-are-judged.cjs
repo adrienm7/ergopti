@@ -40,7 +40,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_ROOT = path.join(ROOT, 'apps', 'ergoptia');
+const SHARED_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const DRIVER = path.join(SHARED_ROOT, 'windows');
 
 // Everything that writes somewhere durable: the rotating log, or today.log.

@@ -6,19 +6,19 @@
  * DESCRIPTION:
  * Regression guard for the .app bundle's internal driver layout. The
  * static/drivers -> apps/ergoptia reorg migrated the Lua code to expect
- * the driver at apps/ergoptia/macos (guarded by the Lua suite's
+ * the driver at apps/ergoptia/src/macos (guarded by the Lua suite's
  * test_download_window_assets_dir and test_config_repo_root), but the macOS
  * packaging kept shipping the driver under the legacy
  * Contents/Resources/apps/drivers/hammerspoon prefix. That divergence meant
- * hs.configdir-relative resolution and every gsub("/apps/ergoptia/macos$")
+ * hs.configdir-relative resolution and every gsub("/apps/ergoptia/src/macos$")
  * only worked via resilient fallbacks in the bundle, silently differing from a
  * dev checkout.
  *
  * ROOT CAUSE ENCODED:
  * The bundle must mirror the repo layout exactly: the payload manifest
  * (tools/build/macos-bundle-manifest.json, staged by build_macos_app.sh into
- * Contents/Resources/apps) maps the driver to apps/ergoptia/macos and
- * _shared to apps/ergoptia/_shared, and main.swift points MJConfigDir at
+ * Contents/Resources/apps) maps the driver to apps/ergoptia/src/macos and
+ * _shared to apps/ergoptia/src/_shared, and main.swift points MJConfigDir at
  * the same path. This guard fails if either reverts to the legacy drivers/
  * prefix or the two stop agreeing.
  * ==============================================================================
@@ -43,7 +43,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 const build = read('tools/build/build_macos_app.sh');
 const manifest = JSON.parse(read('tools/build/macos-bundle-manifest.json'));
-const swift = read('apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/main.swift');
+const swift = read('apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift');
 
 const errors = [];
 
@@ -79,18 +79,18 @@ if (
 // 2. The Swift launcher's MJConfigDir must agree with that layout.
 if (/static\/drivers\/hammerspoon/.test(swift)) {
 	errors.push(
-		'main.swift: still points the bundled config dir at static/drivers/hammerspoon — must be apps/ergoptia/macos.'
+		'main.swift: still points the bundled config dir at static/drivers/hammerspoon — must be apps/ergoptia/src/macos.'
 	);
 }
-if (!/apps\/ergoptia\/macos/.test(swift)) {
-	errors.push('main.swift: must point the bundled config dir at apps/ergoptia/macos.');
+if (!/apps\/ergoptia\/src\/macos/.test(swift)) {
+	errors.push('main.swift: must point the bundled config dir at apps/ergoptia/src/macos.');
 }
 
 // 3. Every bundled tool the launcher points the driver at must be one the build
 // creates, and every launcher key the boot trail reports must still be exported:
 // the launcher kept exporting ERGOPTI_KARABINER_INSTALLER, and the boot trail
 // kept reporting it present, after the build stopped vendoring that installer.
-const launcherSources = path.join(ROOT, 'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus');
+const launcherSources = path.join(ROOT, 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus');
 const launcherSwift = fs
 	.readdirSync(launcherSources)
 	.filter((name) => name.endsWith('.swift'))
@@ -115,7 +115,9 @@ for (const tool of new Set(launcherTools)) {
 		);
 	}
 }
-const environmentLua = read('apps/ergoptia/macos/core/lifecycle/engine/launcher_environment.lua');
+const environmentLua = read(
+	'apps/ergoptia/src/macos/core/lifecycle/engine/launcher_environment.lua'
+);
 const reportedKeys = [...environmentLua.matchAll(/^\t"(ERGOPTI_[A-Z_]+)",$/gm)].map(
 	(match) => match[1]
 );

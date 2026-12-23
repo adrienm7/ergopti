@@ -93,7 +93,7 @@ function renderScript(doc) {
 		'// _shared/ui/_generated/metrics_general_category_aliases.js\n\n' +
 		'// ==========================================\n' +
 		'// AUTO-GENERATED — do not edit manually\n' +
-		'// Source: apps/ergoptia/_shared/metrics/data/metrics_general_category_aliases.json\n' +
+		'// Source: apps/ergoptia/src/_shared/metrics/data/metrics_general_category_aliases.json\n' +
 		'// Run: node tools/build/gen-metrics-category-aliases.cjs\n' +
 		'// ==========================================\n\n' +
 		'// Every localised spelling of the metrics default category, as page data.\n' +

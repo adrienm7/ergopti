@@ -26,7 +26,8 @@
  * USAGE:
  *   node run-ahk-wine-suite.cjs --load-check | --e2e
  *   node run-ahk-wine-suite.cjs --files=<list> | --all
- *       [--with-meta] [--isolate] [--root=<checkout>] [--workers=N] [--budget=<seconds>] [--report=<json>]
+ *       [--with-meta] [--isolate] [--driver=<windows folder>] [--workers=N] [--budget=<seconds>] [--report=<json>]
+ * --driver names another checkout's Windows driver, at the place it has there.
  * A list holds one path below windows/tests/ per line; --with-meta appends every
  * meta test, which reads the driver's sources and so watches the whole change;
  * --isolate gives each file its own process, which separates a red of the file
@@ -392,7 +393,7 @@ function allFiles(driver) {
 /** Reads the command line. */
 function parseArguments(argv) {
 	const options = {
-		root: repoPaths.REPO_ROOT,
+		driver: repoPaths.abs('ergoptia.windows'),
 		workers: Math.max(1, os.availableParallelism()),
 		budget: DEFAULT_BUDGET_S
 	};
@@ -400,7 +401,7 @@ function parseArguments(argv) {
 		const [name, value] = argument.split(/=(.*)/s);
 		if (['--load-check', '--e2e', '--all', '--with-meta', '--isolate'].includes(name))
 			options[name.slice(2)] = true;
-		else if (['--root', '--files', '--report'].includes(name) && value)
+		else if (['--driver', '--files', '--report'].includes(name) && value)
 			options[name.slice(2)] = path.resolve(value);
 		else if (['--workers', '--budget'].includes(name) && /^[1-9]\d*$/.test(value || ''))
 			options[name.slice(2)] = Number(value);
@@ -408,6 +409,8 @@ function parseArguments(argv) {
 	}
 	if (['load-check', 'e2e', 'files', 'all'].filter((name) => options[name]).length !== 1)
 		throw new Error('give exactly one of --load-check, --e2e, --files=<list> and --all');
+	// A missing working folder makes Node report Wine itself as missing.
+	if (!fs.existsSync(options.driver)) throw new Error(`no Windows driver at ${options.driver}`);
 	if (options.e2e) options.workers = 1;
 	return options;
 }
@@ -431,7 +434,7 @@ function selectedFiles(options, driver) {
 
 async function main() {
 	const options = parseArguments(process.argv.slice(2));
-	const driver = path.join(options.root, repoPaths.rel('ergoptia.windows'));
+	const { driver } = options;
 	const started = Date.now();
 	const session = wine.openSession(options.workers);
 	const interrupt = () => {

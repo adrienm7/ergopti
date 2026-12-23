@@ -12,7 +12,7 @@ const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
 const generator = require('../codegen/codegen-linux-native-runtime.cjs');
 const root = path.resolve(__dirname, '../..');
-const driver = path.join(root, 'apps/ergoptia/linux');
+const driver = path.join(root, 'apps/ergoptia/src/linux');
 const installer = fs.readFileSync(process.argv[2] || path.join(driver, 'install.sh'), 'utf8');
 const helper = path.join(driver, 'install/native_source_build.sh');
 const data = JSON.parse(fs.readFileSync(path.join(root, generator.SOURCE), 'utf8'));
@@ -43,7 +43,7 @@ function run(script) {
 	return result;
 }
 try {
-	const sourceDriver = path.join(scratch, 'model repository\n/apps/ergoptia/linux');
+	const sourceDriver = path.join(scratch, 'model repository\n/apps/ergoptia/src/linux');
 	const sourceDirectory = path.join(sourceDriver, 'updater/native');
 	const builderRelative = 'tools/build/build-linux-native-output.sh';
 	fs.mkdirSync(sourceDirectory, { recursive: true });
@@ -214,7 +214,7 @@ ${acquisition}`;
 			if (checkout === root) data.control_head = head.stdout.trim();
 			else assert.equal(head.stdout.trim(), data.control_head);
 		}
-		const clonedDriver = path.join(clone, 'apps/ergoptia/linux');
+		const clonedDriver = path.join(clone, 'apps/ergoptia/src/linux');
 		const actualSource = path.join(clonedDriver, 'updater/native');
 		const compiler = run('command -v cc');
 		assert.equal(compiler.status, 0, 'receiving requires a genuine compiler');

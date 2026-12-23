@@ -34,7 +34,7 @@ const { exclusiveTests } = require('./ahk-session-resources.cjs');
 const { acquireMachineLock } = require('./ahk-machine-lock.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const TESTS_DIR = path.join(REPO_ROOT, 'apps/ergoptia/windows/tests');
+const TESTS_DIR = path.join(REPO_ROOT, 'apps/ergoptia/src/windows/tests');
 const DEFAULT_RUN_DIR = path.join(REPO_ROOT, '.ahk-parallel');
 const DEFAULT_AHK = 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';
 const LEDGER_VERSION = 1;

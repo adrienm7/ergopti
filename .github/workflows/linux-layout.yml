@@ -24,9 +24,9 @@ on:
       # BEGIN GENERATED path filter: layout-installer
       - 'packages/layout/layouts/catalog/platforms/linux/**'
       - 'packages/layout/generator/src/linux/xkb_generation/**'
-      - 'apps/ergoptia/linux/layouts/adapters/xkb_installation/**'
+      - 'apps/ergoptia/src/linux/layouts/adapters/xkb_installation/**'
       - 'packages/layout/layouts/catalog/common/**'
-      - 'apps/ergoptia/_shared/layouts/data/**'
+      - 'apps/ergoptia/src/_shared/layouts/data/**'
       - '.github/workflows/linux-layout.yml'
       # END GENERATED path filter: layout-installer
   pull_request:
@@ -34,9 +34,9 @@ on:
       # BEGIN GENERATED path filter: layout-installer
       - 'packages/layout/layouts/catalog/platforms/linux/**'
       - 'packages/layout/generator/src/linux/xkb_generation/**'
-      - 'apps/ergoptia/linux/layouts/adapters/xkb_installation/**'
+      - 'apps/ergoptia/src/linux/layouts/adapters/xkb_installation/**'
       - 'packages/layout/layouts/catalog/common/**'
-      - 'apps/ergoptia/_shared/layouts/data/**'
+      - 'apps/ergoptia/src/_shared/layouts/data/**'
       - '.github/workflows/linux-layout.yml'
       # END GENERATED path filter: layout-installer
   workflow_dispatch:
@@ -71,7 +71,7 @@ jobs:
               *.ahk) continue ;;
               packages/analysis/corpus/catalog/languages/*/original/*|packages/analysis/corpus/catalog/common/code/*) continue ;;
               *.gitkeep) continue ;;
-              apps/ergoptia/_shared/tests/corpus/tap_hold_shared_file/windows_written.toml) continue ;;
+              apps/ergoptia/src/_shared/tests/corpus/tap_hold_shared_file/windows_written.toml) continue ;;
             esac
             if [ "$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
               bad="$bad$f\n"
@@ -99,13 +99,13 @@ jobs:
         run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends libxkbcommon-tools x11-xkb-utils xkb-data
 
       - name: Run installer test suites (unit, consistency, sandbox, real compilers where present)
-        run: python apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/run_all_tests.py
+        run: python apps/ergoptia/src/linux/layouts/adapters/xkb_installation/tests/run_all_tests.py
 
       - name: Run the .keylayout to XKB converter tests (Ergopti golden files, registry layouts)
         run: python packages/layout/generator/src/linux/xkb_generation/tests/run_all_tests.py
 
       - name: Run the real shell entrypoint in isolated filesystems
-        run: bash apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_install_entrypoint.sh
+        run: bash apps/ergoptia/src/linux/layouts/adapters/xkb_installation/tests/test_install_entrypoint.sh
 
   python-floor:
     name: 'Installer tests on Python 3.8 (oldest supported)'
@@ -124,7 +124,7 @@ jobs:
       # Ubuntu 20.04 and Debian 11 ship 3.8/3.9: the installers must import and
       # run there, not only on the interpreter the maintainer develops with.
       - name: Run installer test suites
-        run: python apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/run_all_tests.py
+        run: python apps/ergoptia/src/linux/layouts/adapters/xkb_installation/tests/run_all_tests.py
 
       # The Linux package runs the converter on the user's machine, so it has
       # the installers' interpreter floor too.
@@ -143,17 +143,17 @@ jobs:
       - name: shellcheck (installer entry points and test drivers)
         run: |
           shellcheck -S error \
-            apps/ergoptia/linux/layouts/adapters/xkb_installation/install.sh \
-            apps/ergoptia/linux/layouts/adapters/xkb_installation/detect_installation_method.sh \
-            apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_install_entrypoint.sh \
-            apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/e2e_distro.sh
+            apps/ergoptia/src/linux/layouts/adapters/xkb_installation/install.sh \
+            apps/ergoptia/src/linux/layouts/adapters/xkb_installation/detect_installation_method.sh \
+            apps/ergoptia/src/linux/layouts/adapters/xkb_installation/tests/test_install_entrypoint.sh \
+            apps/ergoptia/src/linux/layouts/adapters/xkb_installation/tests/e2e_distro.sh
 
       - name: bash syntax check
         run: |
-          bash -n apps/ergoptia/linux/layouts/adapters/xkb_installation/install.sh
-          bash -n apps/ergoptia/linux/layouts/adapters/xkb_installation/detect_installation_method.sh
-          bash -n apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/test_install_entrypoint.sh
-          bash -n apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/e2e_distro.sh
+          bash -n apps/ergoptia/src/linux/layouts/adapters/xkb_installation/install.sh
+          bash -n apps/ergoptia/src/linux/layouts/adapters/xkb_installation/detect_installation_method.sh
+          bash -n apps/ergoptia/src/linux/layouts/adapters/xkb_installation/tests/test_install_entrypoint.sh
+          bash -n apps/ergoptia/src/linux/layouts/adapters/xkb_installation/tests/e2e_distro.sh
 
   # ─────────────────────────────────────────────────
   # Real installation per distribution
@@ -252,4 +252,4 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install, verify with the distribution's compilers, uninstall
-        run: bash apps/ergoptia/linux/layouts/adapters/xkb_installation/tests/e2e_distro.sh --expect-method ${{ matrix.expect }} ${{ matrix.flags }}
+        run: bash apps/ergoptia/src/linux/layouts/adapters/xkb_installation/tests/e2e_distro.sh --expect-method ${{ matrix.expect }} ${{ matrix.flags }}

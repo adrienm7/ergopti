@@ -33,28 +33,28 @@ const { readSourceFile } = require('./windows-updater-original-source.cjs');
 const root = path.resolve(__dirname, '../..');
 const inputsPath = 'tools/ci/windows-updater-original-diagnostic-cohort-inputs.json';
 const oraclePath = 'tools/ci/windows-updater-original-label-oracle.json';
-const oracleSha = '90a1773cfa0103a1b1745b324c723a0a0d0934f8b5cb2f1ee0a38c3064116c89';
+const oracleSha = 'b8d536d38d19685c1542ce295a03fd2579ff176d5f3154d449eb318f4d45e5cb';
 const sourcePaths = Object.freeze([
-	'apps/ergoptia/windows/_generated/update_channels.ahk',
-	'apps/ergoptia/windows/_generated/update_schedule.ahk',
-	'apps/ergoptia/windows/settings/engine/io.ahk',
-	'apps/ergoptia/windows/settings/engine/migration/migrate.ahk',
-	'apps/ergoptia/windows/settings/engine/migration/transition_runtime.ahk',
-	'apps/ergoptia/windows/settings/engine/publication/write_lease.ahk',
-	'apps/ergoptia/windows/core/text/engine/toml/document.ahk',
-	'apps/ergoptia/windows/updater/updater.ahk',
-	'apps/ergoptia/windows/updater/engine/changelog.ahk',
-	'apps/ergoptia/windows/updater/engine/channels.ahk',
-	'apps/ergoptia/windows/updater/engine/config_backup.ahk',
-	'apps/ergoptia/windows/updater/engine/core.ahk',
-	'apps/ergoptia/windows/updater/engine/release_install.ahk',
-	'apps/ergoptia/windows/updater/engine/schedule.ahk',
-	'apps/ergoptia/windows/updater/engine/self_update.ahk',
-	'apps/ergoptia/windows/tests/run_all.ahk',
-	'apps/ergoptia/windows/tests/test_framework.ahk',
-	'apps/ergoptia/windows/tests/unit/test_config_scope_manifest.ahk',
-	'apps/ergoptia/windows/tests/unit/test_updater.ahk',
-	'apps/ergoptia/windows/tests/unit/updater/test_global_config_admission.ahk',
+	'apps/ergoptia/src/windows/_generated/update_channels.ahk',
+	'apps/ergoptia/src/windows/_generated/update_schedule.ahk',
+	'apps/ergoptia/src/windows/settings/engine/io.ahk',
+	'apps/ergoptia/src/windows/settings/engine/migration/migrate.ahk',
+	'apps/ergoptia/src/windows/settings/engine/migration/transition_runtime.ahk',
+	'apps/ergoptia/src/windows/settings/engine/publication/write_lease.ahk',
+	'apps/ergoptia/src/windows/core/text/engine/toml/document.ahk',
+	'apps/ergoptia/src/windows/updater/updater.ahk',
+	'apps/ergoptia/src/windows/updater/engine/changelog.ahk',
+	'apps/ergoptia/src/windows/updater/engine/channels.ahk',
+	'apps/ergoptia/src/windows/updater/engine/config_backup.ahk',
+	'apps/ergoptia/src/windows/updater/engine/core.ahk',
+	'apps/ergoptia/src/windows/updater/engine/release_install.ahk',
+	'apps/ergoptia/src/windows/updater/engine/schedule.ahk',
+	'apps/ergoptia/src/windows/updater/engine/self_update.ahk',
+	'apps/ergoptia/src/windows/tests/run_all.ahk',
+	'apps/ergoptia/src/windows/tests/test_framework.ahk',
+	'apps/ergoptia/src/windows/tests/unit/test_config_scope_manifest.ahk',
+	'apps/ergoptia/src/windows/tests/unit/test_updater.ahk',
+	'apps/ergoptia/src/windows/tests/unit/updater/test_global_config_admission.ahk',
 	'tools/test/validate-ahk-suite-manifest.cjs'
 ]);
 const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');

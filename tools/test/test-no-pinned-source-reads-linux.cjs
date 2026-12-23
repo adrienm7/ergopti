@@ -30,7 +30,7 @@ const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'linux');
+const DRIVER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
 const TESTS_DIR = path.join(DRIVER_ROOT, 'tests');
 // Frozen on 2026-10-31, the day the ratchet started: Linux test files naming a
 // driver source path, and the pinned reads they hold. 74 → 72 files and 137 →

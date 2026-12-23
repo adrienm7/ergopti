@@ -20,8 +20,8 @@
 const assert = require('node:assert/strict');
 const Apply = require('../audit/structure/apply-step.cjs');
 
-const OLD = 'apps/ergoptia/windows/infra/bundle.ahk';
-const NEW = 'apps/ergoptia/windows/core/lifecycle/engine/bundle.ahk';
+const OLD = 'apps/ergoptia/src/windows/infra/bundle.ahk';
+const NEW = 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk';
 
 function run() {
 	const text = [

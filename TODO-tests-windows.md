@@ -70,7 +70,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
 
 - [ ] <!-- field-point: offline_update_check --> **Offline update check is a calm notice (maintainer report 2026-12-18):** (1) Cut the network (airplane mode or unplug), then tray › « Rechercher les mises à jour »: the window shows « Pas de connexion Internet » and « Impossible de vérifier les mises à jour sans connexion Internet. Réessayez une fois connecté. », with neither « Signaler » nor « Ouvrir le journal du jour », and no second network-failure window opens. (2) `Ergoptia_errors_<date>.log` gains no line; the day's log has one INFO line « One-click check: offline, GitHub unreachable (network cause unreachable (winhttp_direct_host_unreachable)) ». (3) Leave the network off past a background check: no balloon, no dialog. (4) Behind the company proxy with the proxy unreachable: the proxy sentence shows, still without Report. (5) Reconnect and check again: the normal answer.
 - [ ] <!-- field-point: one_folder_name --> **App-named folders (1.2.1, maintainer decision 2026-12-16)**
-      ([rules](apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `%LOCALAPPDATA%\Ergopti`, start 1.2.1:
+      ([rules](apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `%LOCALAPPDATA%\Ergopti`, start 1.2.1:
       the configuration, logs, cache and `ollama` are in `%LOCALAPPDATA%\Ergoptia`, `%LOCALAPPDATA%\Ergopti` is gone
       (or holds only `app_cloner`, the clones' profiles, whose shortcuts still open), a name an older `ergopti_plus`
       folder also held keeps the `Ergopti` copy (the other is under `Ergoptia\before-folder-migration\`), and the log
@@ -265,7 +265,7 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       image save should no longer delay the window. The replay of each touched app-day stays whole by design
       (`apps/ergoptia/docs/memory/windows-ahk.md`, « project-metrics-projection-is-restored-not-rebuilt »).
 - [ ] <!-- field-point: klc_kana_roya --> KLC with Kana and Roya columns (direct KLC compiler): the `export-klc` of
-      `apps/ergoptia/_shared/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
+      `apps/ergoptia/src/_shared/tests/corpus/layouts/source/direct_levels.toml` (`npm run layout-source`) writes
       shift states 8, 9, 16 and 17 with F12 on `VK_KANA` and Caps Lock on `VK_OEM_FJ_ROYA`. Check that MSKLC's
       `kbdutool` builds it (MSKLC is not installed on the PC yet), and that with the DLL installed F12+B types « ka »
       and Caps Lock+A types ←.

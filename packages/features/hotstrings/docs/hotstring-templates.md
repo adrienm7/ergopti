@@ -541,7 +541,7 @@ and `title` need Accessibility, which the driver already holds.
 
 ## The Linux driver
 
-Owners (`apps/ergoptia/linux/`): `hotstrings/engine/template/runner.lua`
+Owners (`apps/ergoptia/src/linux/`): `hotstrings/engine/template/runner.lua`
 (gate, prefetch, render, execute), `template/providers.lua`,
 `template/executor.lua`, `template/chord.lua`, `template/counters.lua`,
 `injector.inject_template` (the output transaction),
@@ -625,7 +625,7 @@ Backspace undo (its output is not the stored text).
 
 ## The Windows driver
 
-Owners (`apps/ergoptia/windows/hotstrings/`):
+Owners (`apps/ergoptia/src/windows/hotstrings/`):
 
 | File                             | Role                                                                                  |
 | -------------------------------- | ------------------------------------------------------------------------------------- |

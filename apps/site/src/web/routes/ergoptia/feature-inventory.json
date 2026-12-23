@@ -1029,6 +1029,21 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.rolls.english_words",
+		"family": "feature",
+		"labels": {
+			"fr": "Garder les mots anglais tels quels malgré les roulements : ship's, president's, Qatar",
+			"en": "Keep English words as typed despite the rolls: ship's, president's, Qatar"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.rolls.equal_string",
 		"family": "feature",
 		"labels": {

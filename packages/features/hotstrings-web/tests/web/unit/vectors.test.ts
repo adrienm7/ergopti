@@ -2,7 +2,7 @@
 
 /**
  * Replays Ergopti's own cross-driver hotstring corpus against this engine.
- * The vectors are read live from apps/ergoptia/_shared/tests/corpus/
+ * The vectors are read live from apps/ergoptia/src/_shared/tests/corpus/
  * hotstrings/, the files the Lua (macOS, Linux) and AutoHotkey (Windows) test
  * suites replay, so a change of contract there reaches this package's tests.
  */
@@ -68,7 +68,7 @@ function typeKeys(matcher: HotstringMatcher, keys: string[], line = '') {
 	return { line, last };
 }
 
-// apps/ergoptia/_shared/tests/corpus/hotstrings/vectors.json, "vectors":
+// apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json, "vectors":
 // single-trigger matching. A unit replay matches as the trigger's last
 // character is typed; the terminator only matters when it is consumed.
 describe('vectors.json single-trigger contract', () => {
@@ -114,7 +114,7 @@ describe('vectors.json single-trigger contract', () => {
 	}
 });
 
-// apps/ergoptia/_shared/tests/corpus/hotstrings/vectors.json,
+// apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json,
 // "collision_vectors": length > priority > first registered.
 describe('vectors.json collision contract', () => {
 	interface Collision {
@@ -134,7 +134,7 @@ describe('vectors.json collision contract', () => {
 	}
 });
 
-// apps/ergoptia/_shared/tests/corpus/hotstrings/end_character_vectors.json:
+// apps/ergoptia/src/_shared/tests/corpus/hotstrings/end_character_vectors.json:
 // a bare or typographic (NBSP / NNBSP) colon or semicolon ends a trigger.
 describe('end_character_vectors.json', () => {
 	interface EndVector {
@@ -160,7 +160,7 @@ describe('end_character_vectors.json', () => {
 	}
 });
 
-// apps/ergoptia/_shared/tests/corpus/hotstrings/backspace_restore_vectors.json:
+// apps/ergoptia/src/_shared/tests/corpus/hotstrings/backspace_restore_vectors.json:
 // what a Backspace after an expansion leaves on screen, then the keys after it.
 describe('backspace_restore_vectors.json', () => {
 	interface RestoreVector {
@@ -223,6 +223,46 @@ describe('backspace_restore_vectors.json', () => {
 				}
 			}
 			expect(line).toBe(v.screen_then);
+		});
+	}
+});
+
+// packages/features/hotstrings/tests/common/unit/collision_priority_vectors.json:
+// masks and priorities, up to the same screen as the three drivers.
+describe('collision_priority_vectors.json contract', () => {
+	interface Rule {
+		trigger: string;
+		replacement: string;
+		auto: boolean;
+		word_start: boolean;
+		priority: number;
+		case_sensitive?: boolean;
+	}
+	interface Session {
+		id: string;
+		rules: Rule[];
+		typed: string;
+		start_unknown?: boolean;
+		expect_screen: string;
+	}
+	// The web reads the whole line, and has no rule that holds another back.
+	const absent = (v: Session) =>
+		v.start_unknown === true || v.id === 'final-end-rule-holds-back-a-longer-immediate-rule';
+	for (const v of corpus('collision_priority_vectors.json').vectors as unknown as Session[]) {
+		const run = absent(v) ? it.skip : it;
+		run(v.id, () => {
+			const matcher = new HotstringMatcher(
+				v.rules.map((rule) => ({
+					trigger: rule.trigger,
+					output: rule.replacement,
+					expand: rule.auto ? 'immediate' : 'terminator',
+					terminator: 'echo',
+					caseSensitive: rule.case_sensitive === true,
+					wordStart: rule.word_start,
+					priority: rule.priority
+				}))
+			);
+			expect(typeKeys(matcher, Array.from(v.typed)).line).toBe(v.expect_screen);
 		});
 	}
 });

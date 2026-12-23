@@ -2,12 +2,78 @@
 
 # @ergopti/tap-hold
 
-The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate.
+Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events.
+
+![Caps Lock tapped types Enter; Caps Lock held with C gives Ctrl + C.](https://raw.githubusercontent.com/adrienm7/ergopti/main/packages/features/tap-hold/docs/tap-or-hold.svg)
+
+Custom keyboards have had this for years: Caps Lock that is Enter when tapped
+and Ctrl when held, or a Space that opens a layer. This package takes the
+decision in JavaScript, with no dependency and no DOM: you give it key presses
+and their times, it returns what applications would receive. Use it to build a
+demo, a typing trainer, a remapping preview or a test of your own settings. It
+only sees the page's own events: it cannot remap the keyboard of the system.
+
+```sh
+npm install @ergopti/tap-hold
+```
+
+<!-- example -->
+
+```js
+import {
+	TAP_HOLD_DATA,
+	createKeyNames,
+	createStrokeReader,
+	createTapHoldEngine,
+	spellStroke
+} from '@ergopti/tap-hold';
+
+// Caps Lock: Enter when tapped, Ctrl when held.
+const engine = createTapHoldEngine({
+	defaults: TAP_HOLD_DATA,
+	bindings: { caps_lock: { tap: 'enter', hold: 'ctrl', threshold_ms: 200 } }
+});
+const names = createKeyNames(TAP_HOLD_DATA);
+const strokes = createStrokeReader(TAP_HOLD_DATA);
+
+/**
+ * @param {'down' | 'up'} type
+ * @param {string} code A KeyboardEvent.code.
+ * @param {number} at Milliseconds.
+ */
+function send(type, code, at) {
+	const events = [...engine.tick(at), ...engine.process({ type, key: names.keyOfCode(code), at })];
+	for (const stroke of strokes.read(events)) console.log(`${at} ms: ${spellStroke(stroke)}`);
+}
+
+send('down', 'CapsLock', 0);
+send('up', 'CapsLock', 80); // released alone and quickly: a tap
+
+send('down', 'CapsLock', 1000);
+send('down', 'KeyC', 1050); // another key while it is down: a hold
+send('up', 'KeyC', 1100);
+send('up', 'CapsLock', 1150);
+```
+
+It prints:
+
+```text
+80 ms: enter
+1050 ms: ctrl+KeyC
+```
+
+In a page, pass `event.code` and `event.timeStamp` from the `keydown` and `keyup`
+events, and call `engine.tick(performance.now())` from a timer.
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says
+how. The engine comes from [Ergopti](https://github.com/adrienm7/ergopti), whose
+desktop app does the same on Windows, macOS and Linux:
+[ergopti.fr](https://ergopti.fr).
 
 ## Purpose
 
 The site lets a visitor try Ergoptia's tap-hold keys live. This package is the
-browser port of the Linux engine (`apps/ergoptia/linux/tap_hold/engine/engine.lua`),
+browser port of the Linux engine (`apps/ergoptia/src/linux/tap_hold/engine/engine.lua`),
 which follows the Windows hotkeys. It is pure: it takes physical key events and
 their time, and returns the key events, actions and layer changes applications
 would receive. It draws nothing, reads no DOM and never reads the clock. What a
@@ -45,29 +111,12 @@ The public entry is `src/web/index.js`.
 - `recommendedBindings()` (the shipped Ergopti preset), `createOneShotResult(data, magicChar)`,
   `TAP_HOLD_DATA`, `tapMaxMs`, `titleCase`.
 
-```js
-import {
-	TAP_HOLD_DATA,
-	createTapHoldEngine,
-	createKeyNames,
-	recommendedBindings
-} from '@ergopti/tap-hold';
+A key whose hold is a modifier still types its tap when it is released alone
+before `loneTapMaxMs` (500 ms by default), even past its `threshold_ms`: nobody
+holds Ctrl alone on purpose. Pass `loneTapMaxMs: 0` for the strict threshold.
 
-const names = createKeyNames(TAP_HOLD_DATA);
-const engine = createTapHoldEngine({
-	defaults: TAP_HOLD_DATA,
-	bindings: recommendedBindings(),
-	keyText,
-	planText,
-	oneShotResult
-});
-window.addEventListener('keydown', (e) => {
-	const at = e.timeStamp;
-	const key = names.keyOfCode(e.code);
-	show([...engine.tick(at), ...engine.process({ type: e.repeat ? 'repeat' : 'down', key, at })]);
-});
-setInterval(() => show(engine.tick(performance.now())), 20);
-```
+`recommendedBindings()` includes a one-shot Shift, so an engine that uses it needs
+`keyText`, `planText` and `oneShotResult`.
 
 ## Data
 

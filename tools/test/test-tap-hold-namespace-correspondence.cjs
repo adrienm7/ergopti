@@ -50,7 +50,7 @@ const path = require('path');
 const TapDanceFields = require('../lib/tap-dance-fields.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DEFAULTS = path.join(ROOT, 'apps/ergoptia/_shared/tap_hold/data/defaults.toml');
+const DEFAULTS = path.join(ROOT, 'apps/ergoptia/src/_shared/tap_hold/data/defaults.toml');
 
 // The physical-position correspondence. `pc` is the [tap_hold.keys.*] id read by
 // Windows and Linux; `mac` is the [hs_tap_hold] id read by macOS.

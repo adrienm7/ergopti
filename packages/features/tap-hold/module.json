@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "tap-hold",
 	"kind": "package",
-	"description": "The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate.",
+	"description": "Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events.",
 	"entry": "src/web/index.js",
 	"test": "npm test --workspace @ergopti/tap-hold",
 	"platforms": {

@@ -30,6 +30,7 @@ import { NARROW_NO_BREAK_MARK, NO_BREAK_MARK, escapeXml } from './text.js';
 import { lPath } from './geometry.js';
 import { format } from './view_model.js';
 import { LOOKS, checkLook } from './legends.js';
+import { renderActionLegend } from './action_legend.js';
 
 /** Drawing constants, in key units unless named otherwise. */
 export const DRAWING = Object.freeze({ unit: 60, gap: 0.1, radius: 0.12, margin: 0.08 });
@@ -99,6 +100,8 @@ const DEAD_HATCH = Object.freeze({ step: 0.1, width: 0.03, fade: 0.06 });
 const DEAD_SPLIT = Object.freeze({ classic: 0.484, contrast: 0.5 });
 // The slots drawn on the upper half of a key; the others sit on its lower half.
 const UPPER_SLOTS = new Set(['shift', 'shift_option', 'hold']);
+// The size of the legend of a key less than a unit high, as a share of its surface.
+const SHORT_KEY_LEGEND = 0.85;
 // Legends keep this padding from the edges of the top surface.
 const PADDING = 0.1;
 
@@ -159,6 +162,10 @@ export function textEms(text) {
 	return Math.max(ems, 0.5);
 }
 
+// A functional legend spelled in letters, such as Fn or F1, and not by a sign.
+const FUNCTION_NAME = /^\p{L}[\p{L}\p{N}]+$/u;
+const functionText = (entry) => (entry.kind === 'function' ? entry.text : '');
+
 /** The scale step of a legend. */
 function scaleStep(entry, scale) {
 	if (entry.slot === 'tap' || entry.slot === 'hold') return 'tapHold';
@@ -167,7 +174,11 @@ function scaleStep(entry, scale) {
 	// A caption (the layout's name on the space bar) is a main legend, shrunk to fit.
 	if (entry.kind === 'caption')
 		return Object.prototype.hasOwnProperty.call(scale, 'caption') ? 'caption' : 'single';
-	if (entry.slot === 'single') return Array.from(entry.text).length <= 2 ? 'single' : 'word';
+	// A function's name in letters (Fn, F1) is a word beside Ctrl and F10, however short.
+	if (entry.slot === 'single')
+		return Array.from(entry.text).length <= 2 && !FUNCTION_NAME.test(functionText(entry))
+			? 'single'
+			: 'word';
 	if (entry.span) return 'merged';
 	return 'slot';
 }
@@ -489,6 +500,13 @@ function renderKey(key, drawing, origin, focusId) {
 		);
 	}
 	const texts = arranged.map((entry) => {
+		if (entry.kind === 'action')
+			return renderActionLegend(
+				entry.action,
+				{ w: key.w - gap, h: (key.bottom ? 1 : key.h) - gap, r: key.r },
+				unit,
+				textEms
+			);
 		const whole = entry.slot === 'single';
 		const position = entry.stack
 			? STACK_POSITIONS[entry.stack]
@@ -506,6 +524,8 @@ function renderKey(key, drawing, origin, focusId) {
 		const half = entry.slot === 'single' || entry.slot === 'tap' || entry.slot === 'hold';
 		const room = entry.corner ? boxW * 0.4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad;
 		const fit = fitLegend(entry, room, unit, scale);
+		// A key less than a unit high (the arrows of a laptop) keeps its sign inside.
+		if (whole && key.h < 1) fit.size = Math.min(fit.size, boxH * SHORT_KEY_LEGEND);
 		const place = entry.stack ? stackPlaces?.get(entry.stack) : undefined;
 		if (place) {
 			ty = place.ty;

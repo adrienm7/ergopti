@@ -1070,8 +1070,16 @@
 			"repro": "npm run test:hotstring-english-words"
 		},
 		{
+			"id": "recommended-settings-agree",
+			"ordinal": 943,
+			"name": "no recommended setting hides another one: pairs, script chords, the CapsWord rule and the navigation layer agree on every OS",
+			"cmd": "node",
+			"args": ["tools/test/test-recommended-settings-agree.cjs"],
+			"repro": "npm run test:recommended-settings-agree"
+		},
+		{
 			"id": "tap-dance-fields-single-source",
-			"ordinal": 942,
+			"ordinal": 946,
 			"name": "the maximum of a tap dance and its fields are declared once, and both corpus replays pin its size",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],
@@ -1079,7 +1087,7 @@
 		},
 		{
 			"id": "terminal-copy-never-interrupts",
-			"ordinal": 943,
+			"ordinal": 947,
 			"name": "Copy never sends Ctrl+C to a terminal, and every terminal a driver knows has its own keys",
 			"cmd": "node",
 			"args": ["tools/test/test-terminal-copy-never-interrupts.cjs"],
@@ -1087,7 +1095,7 @@
 		},
 		{
 			"id": "shortcut-sequences-corpus",
-			"ordinal": 944,
+			"ordinal": 948,
 			"name": "double taps, chord sequences and the leader key decide the same in the page twin as on the drivers, and their defaults have one source",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-corpus.cjs"],
@@ -1095,7 +1103,7 @@
 		},
 		{
 			"id": "shortcut-sequences-recorder",
-			"ordinal": 945,
+			"ordinal": 949,
 			"name": "the trigger recorder writes a double tap, a chord sequence or a leader sequence the way it is pressed, on each platform",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-recorder.cjs"],

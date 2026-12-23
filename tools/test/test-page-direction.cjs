@@ -28,8 +28,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
-const I18N_DATA = path.resolve(__dirname, '../../apps/ergoptia/_shared/core/i18n/data');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const I18N_DATA = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/core/i18n/data');
 const SCRIPT = path.join(UI, 'page_locale.js');
 
 // Hebrew, Arabic, Syriac, Thaana, NKo and their presentation forms.

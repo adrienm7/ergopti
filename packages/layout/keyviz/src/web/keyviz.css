@@ -263,9 +263,14 @@
 }
 
 .keyviz-kind-function,
-.keyviz-kind-caption {
+.keyviz-kind-caption,
+.keyviz-kind-action {
 	fill: var(--keyviz-text);
 	font-weight: 600;
+}
+
+.keyviz-action-corner {
+	font-weight: 500;
 }
 
 .keyviz-mark {

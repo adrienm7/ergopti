@@ -25,7 +25,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LINUX_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'linux');
+const LINUX_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
 const RUNTIMES = ['luajit', 'lua5.4', 'lua'];
 // A broken WSL startup must fail preparation instead of holding the gate forever.
 const TARGET_PROBE_TIMEOUT_MS = 30000;
@@ -93,7 +93,7 @@ function run(argv, options = {}) {
 	const report = options.report || console.error;
 	if (argv.length === 0) {
 		report(
-			'usage: node tools/test/run-linux-lua.cjs <entry.lua relative to apps/ergoptia/linux> [args...]'
+			'usage: node tools/test/run-linux-lua.cjs <entry.lua relative to apps/ergoptia/src/linux> [args...]'
 		);
 		return 2;
 	}

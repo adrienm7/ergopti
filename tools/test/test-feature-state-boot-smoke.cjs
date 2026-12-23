@@ -38,7 +38,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const HARNESS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'windows', 'tests', 'support');
+const HARNESS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests', 'support');
 const HARNESS = path.join(HARNESS_DIR, 'feature_state_boot_smoke.ahk');
 
 // The fixtures the harness dispatches on. Kept here rather than discovered, so

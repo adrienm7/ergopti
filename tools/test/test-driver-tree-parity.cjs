@@ -53,10 +53,14 @@ const TRACKED_PREFIX = `${TREES_REL}/`;
 // The architecture is the commit candidate, not every local directory under
 // the checkout. `--cached` includes newly staged files while excluding runtime
 // and personal artifacts that Git will never ship.
-const trackedFiles = execFileSync('git', ['ls-files', '--cached', '-z', '--', 'apps/ergoptia'], {
-	cwd: ROOT,
-	encoding: 'utf8'
-})
+const trackedFiles = execFileSync(
+	'git',
+	['ls-files', '--cached', '-z', '--', 'apps/ergoptia/src'],
+	{
+		cwd: ROOT,
+		encoding: 'utf8'
+	}
+)
 	.split('\0')
 	.filter(Boolean)
 	.map((rel) => rel.split(path.sep).join('/'));

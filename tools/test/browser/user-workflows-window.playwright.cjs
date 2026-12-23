@@ -32,7 +32,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const { chromium } = require('playwright');
 
-const ROOT = path.resolve(__dirname, '../../../apps/ergoptia/_shared');
+const ROOT = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared');
 const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const en = read('core/i18n/data/locales/en.json');
 

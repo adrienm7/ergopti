@@ -38,6 +38,7 @@ export const LEGENDS = Object.freeze({
 	enter: Object.freeze({ symbol: '\u21A9\uFE0E', name: 'Enter' }),
 	backspace: Object.freeze({ symbol: '⌫', name: 'Backspace' }),
 	delete: Object.freeze({ symbol: '⌦', name: 'Delete' }),
+	print_screen: Object.freeze({ symbol: 'PrtSc', name: 'Print Screen' }),
 	insert: Object.freeze({ symbol: 'Ins', name: 'Insert' }),
 	home: Object.freeze({ symbol: '⇱', name: 'Home' }),
 	end: Object.freeze({ symbol: '⇲', name: 'End' }),
@@ -61,7 +62,14 @@ export const LEGENDS = Object.freeze({
 	non_convert: Object.freeze({ symbol: '無変換', name: 'Non-convert' }),
 	kana: Object.freeze({ symbol: 'かな', name: 'Kana' }),
 	hankaku: Object.freeze({ symbol: '半/全', name: 'Hankaku/Zenkaku' }),
-	eisu: Object.freeze({ symbol: '英数', name: 'Eisu' })
+	eisu: Object.freeze({ symbol: '英数', name: 'Eisu' }),
+	touch_id: Object.freeze({ symbol: '◎', name: 'Touch ID' }),
+	...Object.fromEntries(
+		Array.from({ length: 12 }, (_, index) => `F${index + 1}`).map((key) => [
+			key.toLowerCase(),
+			Object.freeze({ symbol: key, name: key })
+		])
+	)
 });
 
 /** Every legend id. */

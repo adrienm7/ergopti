@@ -43439,11 +43439,11 @@
 			"unit": null
 		},
 		"counts.hotstring_sections": {
-			"value": 78,
+			"value": 79,
 			"unit": null
 		},
 		"counts.hotstrings": {
-			"value": 5343,
+			"value": 5634,
 			"unit": null
 		},
 		"counts.layouts": {
@@ -43451,7 +43451,7 @@
 			"unit": null
 		},
 		"counts.settings": {
-			"value": 399,
+			"value": 400,
 			"unit": null
 		},
 		"counts.settings_modules": {
@@ -43459,27 +43459,27 @@
 			"unit": null
 		},
 		"counts.settings_per_os.linux": {
-			"value": 343,
+			"value": 344,
 			"unit": null
 		},
 		"counts.settings_per_os.macos": {
-			"value": 363,
+			"value": 364,
 			"unit": null
 		},
 		"counts.settings_per_os.windows": {
-			"value": 285,
+			"value": 286,
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 945,
+			"value": 949,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1132,
+			"value": 1133,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2478,
+			"value": 2479,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -43487,7 +43487,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2100,
+			"value": 2101,
 			"unit": null
 		},
 		"counts.ui_languages.count": {
@@ -43535,7 +43535,7 @@
 			"unit": null
 		},
 		"hotstrings.ergoptia.count": {
-			"value": 5343,
+			"value": 5634,
 			"unit": null
 		},
 		"layout.bepo.version": {
@@ -43605,6 +43605,6 @@
 		"hotstrings": "apps/site/src/web/content/data/_generated/site_content.json",
 		"layout": "packages/layout/layouts/catalog/common/index.json",
 		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
-		"tap_hold": "apps/ergoptia/_shared/core/timing/data/constants.toml"
+		"tap_hold": "apps/ergoptia/src/_shared/core/timing/data/constants.toml"
 	}
 }

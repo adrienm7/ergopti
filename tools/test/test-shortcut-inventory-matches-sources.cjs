@@ -28,7 +28,7 @@ const { parse: parseToml } = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const SHARED = appPath('_shared');
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 

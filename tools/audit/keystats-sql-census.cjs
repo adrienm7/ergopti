@@ -33,7 +33,7 @@ const path = require('node:path');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'apps', 'ergoptia');
+const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
 
 // The keystats source trees of each driver. Tests are excluded: they quote SQL
 // to assert on it, and counting those quotes would double every statement.

@@ -30,6 +30,7 @@ const HOST_BRIDGE = path.resolve(
 	'..',
 	'apps',
 	'ergoptia',
+	'src',
 	'_shared',
 	'ui',
 	'host_bridge.js'

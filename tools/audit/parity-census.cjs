@@ -66,7 +66,7 @@ const DECLARED_SCOPE = {
 	'2026-11-13-tooltips-wpm': [/\/tooltip\//, /\/wpm\//, /wpm_widget/, /wpm_surface/],
 	// « the personal information, prompt, paths and personal hotstrings editors »: their shared pages
 	'2026-11-12-editors': [
-		/^apps\/ergoptia\/_shared\/ui\/(?:personal_info|prompt|paths|hotstring)_editor\//
+		/^apps\/ergoptia\/src\/_shared\/ui\/(?:personal_info|prompt|paths|hotstring)_editor\//
 	]
 };
 

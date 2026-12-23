@@ -29,7 +29,7 @@ const path = require('node:path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = path.join(ROOT, 'apps', 'ergoptia');
+const PLUS = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const HOST_FILE = 'windows/core/ui/engine/webview/utils.ahk';
 const RUNS_WHILE_PAUSED = '"RunsWhilePaused", true';
 

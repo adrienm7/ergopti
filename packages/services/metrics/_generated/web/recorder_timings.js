@@ -2,7 +2,7 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: apps/ergoptia/_shared/core/timing/data/constants.toml [keystats]
+// Source: apps/ergoptia/src/_shared/core/timing/data/constants.toml [keystats]
 // Run: node tools/build/gen-metrics-web-recorder-timings.cjs
 // ==========================================
 

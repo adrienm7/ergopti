@@ -218,7 +218,7 @@ assert.throws(() =>
 	verifyAggregate({ ...aggregate, evidence: [{ ...e, qualification: undefined }] })
 );
 const framework = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/windows/tests/test_framework.ahk'),
+	path.join(ROOT, 'apps/ergoptia/src/windows/tests/test_framework.ahk'),
 	'utf8'
 );
 assert(framework.includes('Profile := _AHK_QUALIFICATION_PROFILE'));
@@ -233,7 +233,7 @@ assert(framework.includes('if _TEST_QUALIFICATION_PARSER is Func'));
 assert(framework.includes('_TEST_QUALIFICATION_PARSER := Parser'));
 assert(framework.includes('Policy := Parser.Call(FileRead('));
 const principal = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/windows/tests/run_all.ahk'),
+	path.join(ROOT, 'apps/ergoptia/src/windows/tests/run_all.ahk'),
 	'utf8'
 );
 const parserInclude = principal.indexOf('#Include ../core/text/engine/json.ahk');

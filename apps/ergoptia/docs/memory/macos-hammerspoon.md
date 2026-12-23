@@ -1839,7 +1839,7 @@ callee. Map each new step receiver there.
 
 ### project-swift-test-needs-full-xcode
 
-`swift test` on `apps/ergoptia/macos/launcher/` fails with "no such
+`swift test` on `apps/ergoptia/src/macos/launcher/` fails with "no such
 module 'XCTest'" on a Mac that only has the Xcode Command Line Tools
 (`xcode-select -p` pointing at `/Library/Developer/CommandLineTools`): the
 XCTest framework ships only with Xcode.app. Install Xcode.app and point
@@ -2373,7 +2373,7 @@ fatal dialog.
 `tools/dev/collect-macos-field-report.sh` asks a developer Ergoptia.app to
 run every Debug field check, the diagnostics snapshot and the Ollama and MLX
 flows through `diagnostics/engine/field_run/field_run.lua`: a request file in the clone folder that
-`apps/ergoptia/macos/diagnostics/data/field_run.json` names, one JSON result per
+`apps/ergoptia/src/macos/diagnostics/data/field_run.json` names, one JSON result per
 step, then a done marker. It starts only behind `core/lifecycle/engine/dev_source.lua`; a
 packaged runtime never loads it. Runtime installs go through
 `runtime_install_offer` (the only grantor), never the checkers' install

@@ -70,6 +70,7 @@ const MANIFEST = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'_shared',
 	'settings',
 	'data',

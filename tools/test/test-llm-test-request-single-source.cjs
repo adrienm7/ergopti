@@ -31,23 +31,23 @@ const SSOT_FILE = path.join(ROOT, repoPaths.rel('ai'), 'data', 'api_providers.js
 // Files that must read the shared probe instead of restating it.
 const CONSUMERS = [
 	{
-		rel: 'apps/ergoptia/windows/ai/engine/api/remote.ahk',
+		rel: 'apps/ergoptia/src/windows/ai/engine/api/remote.ahk',
 		refs: ['test_request']
 	},
 	{
-		rel: 'apps/ergoptia/windows/ai/ui/menu/api_entries.ahk',
+		rel: 'apps/ergoptia/src/windows/ai/ui/menu/api_entries.ahk',
 		refs: ['test_request']
 	},
 	{
-		rel: 'apps/ergoptia/macos/ai/engine/api/remote.lua',
+		rel: 'apps/ergoptia/src/macos/ai/engine/api/remote.lua',
 		refs: ['TEST_REQUEST', 'test_request']
 	},
 	{
-		rel: 'apps/ergoptia/macos/ai/ui/menu/panels/api_panel.lua',
+		rel: 'apps/ergoptia/src/macos/ai/ui/menu/panels/api_panel.lua',
 		refs: ['test_request']
 	},
 	{
-		rel: 'apps/ergoptia/linux/ai/engine/api/api_remote.lua',
+		rel: 'apps/ergoptia/src/linux/ai/engine/api/api_remote.lua',
 		refs: ['test_request']
 	}
 ];

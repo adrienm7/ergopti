@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const SCAN = String.raw`
 import ast, pathlib, re, sys
 root = pathlib.Path(sys.argv[1])
-roots = [root / "apps/ergoptia/macos", root / "apps/ergoptia/_shared"]
+roots = [root / "apps/ergoptia/src/macos", root / "apps/ergoptia/src/_shared"]
 problems, count = [], 0
 for base in roots:
     for path in sorted(base.rglob("*.py")):

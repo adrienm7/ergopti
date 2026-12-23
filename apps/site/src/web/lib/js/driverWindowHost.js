@@ -6,7 +6,7 @@
 // the injection contracts exist once.
 //
 // The windows are the same HTML/JS/CSS bundles the drivers open natively,
-// served as-is from apps/ergoptia/_shared/ui/<id>/. Injection goes
+// served as-is from apps/ergoptia/src/_shared/ui/<id>/. Injection goes
 // through the entry points the drivers call (i18n_apply, initData,
 // injectModels), so an embedded window can never diverge from the real UI.
 
@@ -192,6 +192,9 @@ export function hotstringEditorDemo(locale) {
 		final_result: false
 	});
 	return {
+		// The editor offers the variables of its host's system, and refuses a host
+		// that does not name it.
+		platform: 'windows',
 		trigger_char: '★',
 		star: '★',
 		compact_view: false,

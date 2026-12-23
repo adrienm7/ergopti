@@ -16,7 +16,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 
-const shared = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const shared = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const messages = [];
 const context = vm.createContext({
 	console,
@@ -131,7 +131,7 @@ const luaBodies = oldMessages
 	)
 	.join(',');
 const lua = spawnSync('lua', ['-'], {
-	cwd: path.resolve(__dirname, '../../apps/ergoptia/macos'),
+	cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
 	encoding: 'utf8',
 	input: `
 package.path = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;' .. package.path

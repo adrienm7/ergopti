@@ -62,7 +62,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WIN_DIR = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WIN_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 
 // Recursively collect .ahk files, skipping vendored third-party libraries whose
 // (possibly v2.1) syntax we neither own nor police.

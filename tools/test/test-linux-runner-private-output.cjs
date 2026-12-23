@@ -20,9 +20,9 @@ const { spawnSync } = require('node:child_process');
 
 assert.equal(process.platform, 'linux', 'This regression executes the actual Linux runner.');
 const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/linux');
+const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
 const REPORTER = path.join(ROOT, 'tools/test/report.cjs');
-const ENTRY = path.join(ROOT, 'apps/ergoptia/linux/tests/run.lua');
+const ENTRY = path.join(ROOT, 'apps/ergoptia/src/linux/tests/run.lua');
 const CONTINUATION = 'linux-unit-module-continuation';
 const PRIVATE_FAILURE = 'controlled earlier unit failure';
 const workspace = fs.mkdtempSync(

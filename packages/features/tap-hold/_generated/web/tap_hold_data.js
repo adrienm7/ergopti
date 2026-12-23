@@ -3,13 +3,13 @@
 // ==========================================
 // AUTO-GENERATED — do not edit manually
 // Sources:
-// - apps/ergoptia/_shared/tap_hold/data/defaults.toml
-// - apps/ergoptia/_shared/core/timing/data/constants.toml
-// - apps/ergoptia/_shared/settings/data/value_schema/value_schema.json
-// - apps/ergoptia/_shared/settings/data/features/manifest.toml
-// - apps/ergoptia/_shared/tap_hold/data/one_shot_shift.json
-// - apps/ergoptia/_shared/layouts/data/keycodes/physical_keys.json
-// - apps/ergoptia/linux/tap_hold/engine/engine.lua
+// - apps/ergoptia/src/_shared/tap_hold/data/defaults.toml
+// - apps/ergoptia/src/_shared/core/timing/data/constants.toml
+// - apps/ergoptia/src/_shared/settings/data/value_schema/value_schema.json
+// - apps/ergoptia/src/_shared/settings/data/features/manifest.toml
+// - apps/ergoptia/src/_shared/tap_hold/data/one_shot_shift.json
+// - apps/ergoptia/src/_shared/layouts/data/keycodes/physical_keys.json
+// - apps/ergoptia/src/linux/tap_hold/engine/engine.lua
 // Run: node tools/build/gen-tap-hold-web-data.cjs
 // ==========================================
 

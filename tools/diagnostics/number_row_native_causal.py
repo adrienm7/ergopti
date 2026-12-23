@@ -29,7 +29,7 @@ METHODS = (
 )
 PRODUCER_SHA = "6b09c1ba4203f7b20bdabeac2800c2547898a75b9fdd6135dfa5bb18b680cd02"
 TEST_SHA = "c5fc9a251c9de50196e0ef97ee7741ecdc3e01078cbeb7f77fabd6927a2a20c3"
-MANIFEST_SHA = "bab5898693bc066b35bc8283e743b55206b1a5b9d6c5f70068f3323f992c93bb"
+MANIFEST_SHA = "55e02e8d6cc6b2d234d3dc0ecdee792f13854ad778a82c9f13609dfb5da8f27a"
 NEEDLE = b"Data(bytes: currentBytes, count: CFDataGetLength(currentData)) == originalBytes"
 POSITIVE_SHA = "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094"
 TRANSPORT_SHA = "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269"
@@ -269,7 +269,9 @@ def evaluate(test_source, log, swift_exit, capture_exit, tis, tis_exit):
 
 # This is build provenance. Approval digests must be received independently;
 # computing an expected digest from unreviewed current bytes grants no authority.
-AUXILIARY_PATH = "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift"
+AUXILIARY_PATH = (
+    "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift"
+)
 
 
 def _closed_json(path, expected):
@@ -298,8 +300,8 @@ def _closed_json(path, expected):
 COMPOSABLE_AUXILIARY_PATHS = frozenset(
     (
         AUXILIARY_PATH,
-        "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
-        "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
+        "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
+        "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
     )
 )
 

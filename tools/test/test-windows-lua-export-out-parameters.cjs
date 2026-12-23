@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Lua Export Host Out-Parameter Initialization Test
  * DESCRIPTION:
- * The Windows build compiles the Lua export host (apps/ergoptia/windows/
+ * The Windows build compiles the Lua export host (apps/ergoptia/src/windows/
  * native/ergopti_lua_export.c, also included by ergopti_lua_export_test.c) with
  * MSVC /W4 /WX, where C4701 ("potentially uninitialized local variable") is an
  * error. MSVC does not follow a local through a function that fills it by
@@ -25,7 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 
-const NATIVE = path.join(REPO_ROOT, 'apps', 'ergoptia', 'windows', 'shortcuts', 'native');
+const NATIVE = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'shortcuts', 'native');
 const SOURCES = ['ergopti_lua_export.c', 'ergopti_lua_export_test.c'];
 // Statement keywords a declaration-shaped line can start with.
 const KEYWORDS = new Set(['return', 'goto', 'break', 'continue', 'else', 'case', 'do']);

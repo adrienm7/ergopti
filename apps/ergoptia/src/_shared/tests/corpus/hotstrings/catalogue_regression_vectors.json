@@ -1,0 +1,483 @@
+{
+	"$schema": "https://ergopti.com/schema/corpus/hotstring_catalogue_regressions.v1.json",
+	"description": "Sentences typed against the SHIPPED hotstring catalogue, with what they must become. Each vector loads every rule of the sections it names together, so a rule firing inside another word shows up; without `sections`, it loads every section « Restore recommended » turns on. tools/test/test-hotstring-catalogue-regressions.cjs replays it through the engine of packages/hotstrings-web, key by key.",
+	"version": "1.0.0",
+	"field_semantics": {
+		"typed": "The keys, typed one by one; a space or punctuation ends a word, ★ is the magic key.",
+		"expected": "The line after typing, every expansion applied.",
+		"intact_words": "Words no shipped rule may change but for the shape of their apostrophe; see its description.",
+		"sections": "Optional: the \"group.section\" identities loaded, as config.toml names them (magic_key for the neutral magic-key file)."
+	},
+	"intact_words": {
+		"description": "Words that hold an apostrophe and must survive every shipped rule (decision-apostrophe-and-foreign-quotes-open-a-word). Each is typed with the typographic and the straight apostrophe, in lower, Title and UPPER case, before a space, a comma and a period, against each catalogue file alone and all of them together. The only change allowed is the straight apostrophe becoming the typographic one.",
+		"words": [
+			"aujourd’hui",
+			"quelqu’un",
+			"quelqu’une",
+			"d’accord",
+			"l’on",
+			"qu’on",
+			"qu’un",
+			"qu’une",
+			"qu’il",
+			"qu’elle",
+			"qu’en",
+			"jusqu’à",
+			"jusqu’au",
+			"lorsqu’il",
+			"puisqu’on",
+			"presqu’île",
+			"c’est",
+			"n’est",
+			"s’est",
+			"s’il",
+			"j’ai",
+			"j’aime",
+			"l’a",
+			"t’a",
+			"m’a",
+			"n’a",
+			"l’un",
+			"l’une",
+			"l’autre",
+			"l’heure",
+			"l’eau",
+			"l’est",
+			"l’os",
+			"l’or",
+			"l’art",
+			"l’été",
+			"d’abord",
+			"d’ailleurs",
+			"d’un",
+			"d’une",
+			"d’eux",
+			"d’où",
+			"d’ici",
+			"d’en",
+			"m’en",
+			"t’en",
+			"s’en",
+			"n’en",
+			"j’en",
+			"l’en",
+			"l’y",
+			"n’y",
+			"j’y",
+			"s’y",
+			"prud’homme",
+			"entr’acte",
+			"grand’mère",
+			"ch’ti",
+			"p’tit",
+			"don’t",
+			"it’s",
+			"can’t",
+			"won’t",
+			"isn’t",
+			"aren’t",
+			"didn’t",
+			"doesn’t",
+			"shouldn’t",
+			"ain’t",
+			"you’re",
+			"you’ve",
+			"you’ll",
+			"you’d",
+			"he’s",
+			"she’s",
+			"we’re",
+			"we’ve",
+			"we’ll",
+			"we’d",
+			"they’re",
+			"they’ve",
+			"they’ll",
+			"they’d",
+			"that’s",
+			"there’s",
+			"here’s",
+			"what’s",
+			"who’s",
+			"where’s",
+			"how’s",
+			"let’s",
+			"must’ve",
+			"could’ve",
+			"o’clock",
+			"y’all",
+			"ma’am",
+			"dog’s",
+			"o’brien"
+		]
+	},
+	"vectors": [
+		{
+			"id": "typographic-apostrophe-opens-a-word",
+			"typed": "l’ia, « l’ia » ",
+			"expected": "l’IA, « l’IA » "
+		},
+		{
+			"id": "straight-apostrophe-opens-a-word",
+			"typed": "l'ia ",
+			"expected": "l’IA "
+		},
+		{ "id": "ellipsis-after-a-letter", "typed": "attends... ", "expected": "attends… " },
+		{ "id": "ellipsis-after-an-accent", "typed": "cet été...", "expected": "cet été…" },
+		{ "id": "ellipsis-keeps-the-capital", "typed": "OK... bon ", "expected": "OK… bon " },
+		{ "id": "ellipsis-leaves-a-spread", "typed": "[...a, ...b] ", "expected": "[...a, ...b] " },
+		{ "id": "ellipsis-leaves-a-number", "typed": "1...5 ", "expected": "1...5 " },
+		{
+			"id": "prochaine-keeps-its-spelling",
+			"typed": "la prochaine fois ",
+			"expected": "la prochaine fois "
+		},
+		{
+			"id": "chaine-still-takes-its-circumflex",
+			"typed": "une chaine ",
+			"expected": "une chaîne "
+		},
+		{ "id": "dechainer-takes-its-circumflex", "typed": "dechainer ", "expected": "déchaîner " },
+		{ "id": "accueil-keeps-its-spelling", "typed": "accueil ", "expected": "accueil " },
+		{ "id": "recueil-keeps-its-spelling", "typed": "recueil ", "expected": "recueil " },
+		{ "id": "cueillir-keeps-its-spelling", "typed": "cueillir ", "expected": "cueillir " },
+		{ "id": "orgueil-keeps-its-spelling", "typed": "orgueil ", "expected": "orgueil " },
+		{ "id": "ecueil-keeps-its-spelling", "typed": "écueil ", "expected": "écueil " },
+		{ "id": "cercueil-keeps-its-spelling", "typed": "cercueil ", "expected": "cercueil " },
+		{ "id": "preparait-keeps-its-spelling", "typed": "il préparait ", "expected": "il préparait " },
+		{ "id": "comparait-keeps-its-spelling", "typed": "il comparait ", "expected": "il comparait " },
+		{ "id": "separait-keeps-its-spelling", "typed": "il séparait ", "expected": "il séparait " },
+		{ "id": "reparait-keeps-its-spelling", "typed": "il réparait ", "expected": "il réparait " },
+		{ "id": "parait-takes-its-circumflex", "typed": "il parait ", "expected": "il paraît " },
+		{ "id": "apparait-takes-its-circumflex", "typed": "il apparait ", "expected": "il apparaît " },
+		{ "id": "batifoler-keeps-its-spelling", "typed": "batifoler ", "expected": "batifoler " },
+		{ "id": "bati-takes-its-circumflex", "typed": "bati ", "expected": "bâti " },
+		{ "id": "batiment-takes-its-circumflex", "typed": "batiment ", "expected": "bâtiment " },
+		{ "id": "rotin-keeps-its-spelling", "typed": "rotin ", "expected": "rotin " },
+		{ "id": "roti-takes-its-circumflex", "typed": "roti ", "expected": "rôti " },
+		{ "id": "indu-keeps-its-spelling", "typed": "indu indus ", "expected": "indu indus " },
+		{ "id": "fame-keeps-its-spelling", "typed": "mal famé ", "expected": "mal famé " },
+		{ "id": "infamie-keeps-its-spelling", "typed": "infamie ", "expected": "infamie " },
+		{ "id": "infame-takes-its-circumflex", "typed": "infame ", "expected": "infâme " },
+		{ "id": "english-trainer-keeps-its-spelling", "typed": "trainer ", "expected": "trainer " },
+		{ "id": "trainait-takes-its-circumflex", "typed": "il trainait ", "expected": "il traînait " },
+		{ "id": "english-aid-keeps-its-spelling", "typed": "first aid ", "expected": "first aid " },
+		{
+			"id": "aid-el-kebir-takes-its-diaeresis",
+			"typed": "aid el kebir ",
+			"expected": "Aïd el-Kébir "
+		},
+		{ "id": "y-a-is-not-rewritten", "typed": "ya ", "expected": "ya " },
+		{ "id": "y-a-keeps-its-space", "typed": "il y a ", "expected": "il y a " },
+		{
+			"id": "boiter-keeps-its-spelling",
+			"typed": "boiter boiteux ",
+			"expected": "boiter boiteux "
+		},
+		{ "id": "boite-takes-its-circumflex", "typed": "une boite ", "expected": "une boîte " },
+		{
+			"id": "symptomatique-keeps-its-spelling",
+			"typed": "symptomatique ",
+			"expected": "symptomatique "
+		},
+		{ "id": "symptome-takes-its-circumflex", "typed": "symptome ", "expected": "symptôme " },
+		{
+			"id": "english-ambiguity-keeps-its-spelling",
+			"typed": "ambiguity ",
+			"expected": "ambiguity "
+		},
+		{ "id": "ambiguite-takes-its-diaeresis", "typed": "ambiguite ", "expected": "ambiguïté " },
+		{ "id": "english-coincidence-word-fires-whole", "typed": "coincide ", "expected": "coïncide " },
+		{
+			"id": "english-theatrical-keeps-its-spelling",
+			"typed": "theatrical ",
+			"expected": "theatrical "
+		},
+		{ "id": "theatral-takes-its-accents", "typed": "theatral ", "expected": "théâtral " },
+		{ "id": "openai-takes-its-casing", "typed": "openai ", "expected": "OpenAI " },
+		{ "id": "humanoide-takes-its-diaeresis", "typed": "humanoide ", "expected": "humanoïde " },
+		{ "id": "surete-takes-its-circumflex", "typed": "surete ", "expected": "sûreté " },
+		{ "id": "contrecoeur-takes-its-ligature", "typed": "contrecoeur ", "expected": "contrecœur " },
+		{ "id": "etre-takes-its-circumflex", "typed": "peut etre ", "expected": "peut être " },
+		{ "id": "enquete-takes-its-circumflex", "typed": "une enquete ", "expected": "une enquête " },
+		{ "id": "english-sure-keeps-its-spelling", "typed": "sure ", "expected": "sure " },
+		{
+			"id": "capitalized-proper-name-takes-its-diaeresis",
+			"typed": "Dubai est loin. ",
+			"expected": "Dubaï est loin. "
+		},
+		{
+			"id": "uppercase-proper-name-keeps-its-case",
+			"typed": "DUBAI ET HAITI ",
+			"expected": "DUBAÏ ET HAÏTI "
+		},
+		{ "id": "haiti-takes-its-diaeresis", "typed": "haiti ", "expected": "Haïti " },
+		{
+			"id": "arapaima-takes-its-diaeresis",
+			"typed": "un arapaima, des arapaimas ",
+			"expected": "un arapaïma, des arapaïmas "
+		},
+		{
+			"id": "asteroide-takes-its-accents",
+			"typed": "un asteroide, des asteroides ",
+			"expected": "un astéroïde, des astéroïdes "
+		},
+		{
+			"id": "asteroide-with-its-acute-takes-its-diaeresis",
+			"typed": "un astéroide, des astéroides ",
+			"expected": "un astéroïde, des astéroïdes "
+		},
+		{
+			"id": "steroides-keeps-its-own-rule",
+			"typed": "des stéroides ",
+			"expected": "des stéroïdes "
+		},
+		{
+			"id": "francoise-takes-its-cedilla",
+			"typed": "francoise et Francoise ",
+			"expected": "Françoise et Françoise "
+		},
+		{ "id": "francois-takes-its-cedilla", "typed": "Francois ", "expected": "François " },
+		{
+			"id": "francophone-keeps-its-spelling",
+			"typed": "francophone et franco ",
+			"expected": "francophone et franco "
+		},
+		{
+			"id": "imperative-takes-its-hyphen",
+			"typed": "donnemoi taistoi ",
+			"expected": "donne-moi tais-toi ",
+			"sections": ["french_autocorrection.imperative_hyphen"]
+		},
+		{
+			"id": "emoi-keeps-its-spelling",
+			"typed": "émoi ",
+			"expected": "émoi ",
+			"sections": ["french_autocorrection.imperative_hyphen"]
+		},
+		{
+			"id": "tnr-expands-on-the-magic-key",
+			"typed": "tnr★",
+			"expected": "test de non-régression",
+			"sections": ["french_magickey.abbreviations_tech"]
+		},
+		{
+			"id": "bfmtv-takes-its-casing",
+			"typed": "bfmtv ",
+			"expected": "BFMTV ",
+			"sections": ["autocorrection.media"]
+		},
+		{
+			"id": "jouions-keeps-its-spelling",
+			"typed": "nous jouions, louions et avouions ",
+			"expected": "nous jouions, louions et avouions ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "pourquio-takes-its-correction",
+			"typed": "pourquio ",
+			"expected": "pourquoi ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "revoyure-keeps-its-spelling",
+			"typed": "à la revoyure, Hiroyuki ",
+			"expected": "à la revoyure, Hiroyuki ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "oyu-still-corrects-a-word-start",
+			"typed": "oyu ",
+			"expected": "you ",
+			"sections": ["french_autocorrection.typos"]
+		},
+		{
+			"id": "ordi-gives-the-abbreviation-not-the-emoji",
+			"typed": "ordi★ ordinateur★ ",
+			"expected": "ordinateur 💻 ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.text_expansion_emojis"
+			]
+		},
+		{
+			"id": "brain-gives-the-abbreviation-not-the-emoji",
+			"typed": "brain★ cerveau★ ",
+			"expected": "brainstorming 🧠 ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.text_expansion_emojis"
+			]
+		},
+		{
+			"id": "proper-nouns-take-their-capitals",
+			"typed": "mon iphone et whatsapp sur ios, lysopaine ou lysopaïne ",
+			"expected": "mon iPhone et WhatsApp sur iOS, Lysopaïne ou Lysopaïne ",
+			"sections": ["autocorrection.brands_consumer"]
+		},
+		{
+			"id": "proper-nouns-stay-out-of-longer-words",
+			"typed": "kiosque biosphère ",
+			"expected": "kiosque biosphère ",
+			"sections": ["autocorrection.brands_consumer"]
+		},
+		{
+			"id": "developer-names-take-their-capitals",
+			"typed": "javascript, powershell et postgresql ",
+			"expected": "JavaScript, PowerShell et PostgreSQL ",
+			"sections": ["autocorrection.brands_dev"]
+		},
+		{
+			"id": "acronyms-take-their-capitals",
+			"typed": "un qcm rapide ",
+			"expected": "un QCM rapide ",
+			"sections": ["autocorrection.acronyms_general"]
+		},
+		{
+			"id": "emoji-shortcodes-type-their-emoji",
+			"typed": "bravo :tada: merci :pray: ok :+1: ",
+			"expected": "bravo 🎉 merci 🙏 ok 👍 ",
+			"sections": ["magic_key.text_expansion_emoji_shortcodes"]
+		},
+		{
+			"id": "emoji-shortcodes-take-french-keywords",
+			"typed": "je t’aime :coeur: :fete: ",
+			"expected": "je t’aime ❤️ 🎉 ",
+			"sections": ["magic_key.text_expansion_emoji_shortcodes"]
+		},
+		{
+			"id": "emoji-shortcodes-need-a-word-start",
+			"typed": "http://x:tada: 10:30:00 ",
+			"expected": "http://x:tada: 10:30:00 ",
+			"sections": ["magic_key.text_expansion_emoji_shortcodes"]
+		},
+		{
+			"id": "superscripts-follow-their-base",
+			"typed": "12 m^2 et x^3 ",
+			"expected": "12 m² et x³ ",
+			"sections": ["magic_key.text_expansion_superscripts"]
+		},
+		{
+			"id": "subscript-codes-compose-formulas",
+			"typed": "le CO:sub2: et H:ind2:O ",
+			"expected": "le CO₂ et H₂O ",
+			"sections": ["magic_key.text_expansion_superscripts"]
+		},
+		{
+			"id": "ttlm-gives-tout-le-monde",
+			"typed": "salut ttlm★, Tlm★ et ttlm★ ",
+			"expected": "salut tout le monde, Tout le monde et tout le monde ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "tkt-takes-a-typographic-apostrophe",
+			"typed": "tkt★ ",
+			"expected": "t’inquiète ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "polite-formulas-follow-the-typed-case",
+			"typed": "Jrvv★ et jrvv★ ",
+			"expected": "Je reviens vers vous et je reviens vers vous ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "polite-sentence-formula-ends-its-chain",
+			"typed": "jqvab★ ",
+			"expected": "J’espère que vous allez bien. ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "new-abbreviations-only-expand-whole-words",
+			"typed": "abrec★ xqd★ ",
+			"expected": "abrec★ xqd★ ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "m2-is-case-strict",
+			"typed": "M2★ m2★ ",
+			"expected": "M2★ m² ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "english-abbreviations-expand",
+			"typed": "btw★ lgtm★ ",
+			"expected": "by the way looks good to me ",
+			"sections": [
+				"french_magickey.abbreviations_everyday",
+				"french_magickey.abbreviations_work",
+				"french_magickey.abbreviations_tech",
+				"french_magickey.polite_formulas",
+				"english_magickey.abbreviations"
+			]
+		},
+		{
+			"id": "sorter-loss-hyphens",
+			"typed": "a't'il a't'on va-t'elle ",
+			"expected": "a-t-il a-t-on va-t-elle "
+		},
+		{
+			"id": "sorter-loss-suffixes",
+			"typed": "androide steroides paranoiaque egoisme egoiste maoiste ",
+			"expected": "androïde stéroïdes paranoïaque égoïsme égoïste maoïste "
+		},
+		{
+			"id": "sorter-loss-suffix-guards",
+			"typed": "froide froideur embroidered avoided hoisted cloister ",
+			"expected": "froide froideur embroidered avoided hoisted cloister "
+		},
+		{
+			"id": "sorter-loss-patis",
+			"typed": "patis patisserie ",
+			"expected": "pâtis pâtisserie "
+		},
+		{
+			"id": "sorter-loss-symbols",
+			"typed": "(0b)★ (0g)★ >★ ->★",
+			"expected": "𝟎 𝟬 ➢ →"
+		},
+		{
+			"id": "owners-before-a-comma",
+			"typed": "the parents', puis',e ",
+			"expected": "the parents', puis-je "
+		}
+	]
+}

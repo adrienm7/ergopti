@@ -120,11 +120,16 @@ function restore() {
 	if (root.getAttributeNames().some((name) => name.startsWith(PREFIX))) return preferences();
 }
 
-restore();
+// The former home page held the whole site: its anchors now live on another page.
+const anchor = decodeURIComponent(location.hash.slice(1));
+const leaving = Boolean(former && anchor && !document.getElementById(anchor));
+if (leaving) location.replace(former + location.hash);
+// A page on its way out asks for nothing more: its requests would be cut, and reported as errors.
+else restore();
 
 // Entrances are a welcome, not content: they come once the page is idle, if at all.
 const stillness = matchMedia('(prefers-reduced-motion: reduce)');
-if (!stillness.matches && !root.dataset.a11yMotion)
+if (!leaving && !stillness.matches && !root.dataset.a11yMotion)
 	(window.requestIdleCallback ?? setTimeout)(() => import('./motion.js'));
 
 addEventListener('storage', ({ key }) => {
@@ -138,7 +143,3 @@ addEventListener('pageshow', async ({ persisted }) => {
 	const prefs = await preferences();
 	prefs.apply(prefs.read());
 });
-
-// The former home page held the whole site: its anchors now live on another page.
-const anchor = decodeURIComponent(location.hash.slice(1));
-if (former && anchor && !document.getElementById(anchor)) location.replace(former + location.hash);

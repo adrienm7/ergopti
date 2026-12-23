@@ -34,12 +34,12 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SSOT_FILE = path.join(ROOT, repoPaths.rel('ai'), 'data', 'defaults.json');
 
 const ADAPTERS = [
-	'apps/ergoptia/macos/ai/engine/api/common.lua',
-	'apps/ergoptia/macos/ai/engine/api/remote.lua',
-	'apps/ergoptia/macos/ai/engine/api/ollama.lua',
+	'apps/ergoptia/src/macos/ai/engine/api/common.lua',
+	'apps/ergoptia/src/macos/ai/engine/api/remote.lua',
+	'apps/ergoptia/src/macos/ai/engine/api/ollama.lua',
 	// The MLX request builder (where temperature resolves) moved out of api_mlx.lua
 	// into the api_mlx_inference sibling during the P6 god-file split.
-	'apps/ergoptia/macos/ai/engine/api/mlx_inference.lua'
+	'apps/ergoptia/src/macos/ai/engine/api/mlx_inference.lua'
 ];
 
 // Every adapter must reference the single shared default so the resolution is

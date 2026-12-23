@@ -137,7 +137,7 @@ function run() {
 	// holds (spawnSync ENAMETOOLONG), and npm, a .cmd shim there, never started
 	// without a shell. Paths go to Git in batches; npm gets a shell on Windows.
 	const { pathBatches } = require('../audit/structure/apply-step.cjs');
-	const many = Array.from({ length: 2700 }, (_, i) => `apps/ergoptia/linux/tests/x/${i}.lua`);
+	const many = Array.from({ length: 2700 }, (_, i) => `apps/ergoptia/src/linux/tests/x/${i}.lua`);
 	const batches = pathBatches(many);
 	assert.ok(batches.length > 1, 'a step of thousands of paths is split');
 	assert.deepEqual(batches.flat(), many, 'every path is kept, in order');

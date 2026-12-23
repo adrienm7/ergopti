@@ -78,7 +78,7 @@ const {
 } = require('../lib/menu-shared-delegation.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
 const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
@@ -6382,7 +6382,7 @@ function languageParentSource(source, driver) {
 	const { scriptTokens } = require('../lib/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const base = path.resolve(__dirname, '../..', 'apps/ergoptia');
+	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
 	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'debug'),
@@ -6635,7 +6635,7 @@ function languageParentSource(source, driver) {
 	const { scriptTokens } = require('../lib/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const base = path.resolve(__dirname, '../..', 'apps/ergoptia');
+	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
 	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'configuration'),
@@ -6942,7 +6942,7 @@ function languageParentSource(source, driver) {
 	const { scriptTokens } = require('../lib/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const base = path.resolve(__dirname, '../..', 'apps/ergoptia');
+	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
 	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'metrics'),
@@ -7219,7 +7219,7 @@ function languageParentSource(source, driver) {
 	const { scriptTokens } = require('../lib/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const base = path.resolve(__dirname, '../..', 'apps/ergoptia');
+	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
 	const menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));
 	const hand = JSON.parse(
 		readSourceFile(path.join(base, '_shared/tests/corpus/menus/linux_about_parent.json'))

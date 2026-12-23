@@ -218,6 +218,24 @@ assert.ok(linked > 0, 'no shared page links the theme');
 		failures.push("the :root[data-theme='dark'] twins differ from the dark blocks");
 }
 
+// Every window follows the system's appearance (maintainer, 2026-12-22): no page
+// pins one, and the root says it has both, or the browser draws light scrollbars,
+// drop-downs and check boxes on a dark page.
+{
+	const root = themeCss.match(/(?:^|\n):root \{([^}]*)\}/)[1];
+	if (!/\bcolor-scheme: light dark;/.test(root))
+		failures.push('theme.css: the root must say color-scheme: light dark');
+	const pages = fs
+		.readdirSync(shared('ui'), { withFileTypes: true })
+		.filter((entry) => entry.isDirectory())
+		.map((entry) => shared('ui', entry.name, 'index.html'))
+		.filter((file) => fs.existsSync(file));
+	if (pages.length === 0) failures.push('no app page found');
+	for (const file of pages)
+		if (/<html [^>]*data-theme=/.test(fs.readFileSync(file, 'utf8')))
+			failures.push(`${file}: pins an appearance instead of following the system`);
+}
+
 // theme_tokens.js answers a declared token and raises for an unknown one: no fallback colour.
 {
 	const vm = require('node:vm');

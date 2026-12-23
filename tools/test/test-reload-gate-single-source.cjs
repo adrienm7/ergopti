@@ -30,9 +30,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const GATE = path.join(ROOT, 'apps/ergoptia/_shared/core/lifecycle/engine/reload/gate.lua');
-const WINDOWS = path.join(ROOT, 'apps/ergoptia/windows/core/lifecycle/engine/dev_source.ahk');
-const REGISTRY = path.join(ROOT, 'apps/ergoptia/_shared/core/timing/data/constants.toml');
+const GATE = path.join(ROOT, 'apps/ergoptia/src/_shared/core/lifecycle/engine/reload/gate.lua');
+const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows/core/lifecycle/engine/dev_source.ahk');
+const REGISTRY = path.join(ROOT, 'apps/ergoptia/src/_shared/core/timing/data/constants.toml');
 
 const errors = [];
 
@@ -127,9 +127,9 @@ if (
 // A watcher that counts its own deferrals can grow a cap that reloads through
 // a live lock, as the Linux one did; the shared transition has no such exit.
 for (const rel of [
-	'apps/ergoptia/linux/core/fs/engine/file_watchers.lua',
-	'apps/ergoptia/macos/core/fs/engine/file_watchers.lua',
-	'apps/ergoptia/macos/menu/ui/builder/watchers.lua'
+	'apps/ergoptia/src/linux/core/fs/engine/file_watchers.lua',
+	'apps/ergoptia/src/macos/core/fs/engine/file_watchers.lua',
+	'apps/ergoptia/src/macos/menu/ui/builder/watchers.lua'
 ]) {
 	const source = fs.readFileSync(path.join(ROOT, rel), 'utf8');
 	for (const call of ['reload_gate.step_git_hold(', 'reload_gate.log_git_hold(']) {

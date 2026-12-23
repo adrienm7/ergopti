@@ -245,7 +245,7 @@ S. Layout analyzers and metric definitions: tool survey —
    (accessed 2026-12-21)
 9. Nuclear-Squid/ergol, commit 03c6c7c, `layout-analyzer.js` —
    https://github.com/Nuclear-Squid/ergol (accessed 2026-12-21); its tables in
-   `apps/ergoptia/_shared/tests/corpus/layout_analysis/analysers/`
+   `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analysers/`
 10. carpalx, Typing effort model — https://mk.bcgsc.ca/carpalx/?typing_effort
     (accessed 2026-12-21)
 11. Layouts Wiki — https://layouts.wiki/ (accessed 2026-12-21)

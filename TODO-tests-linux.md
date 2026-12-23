@@ -286,7 +286,7 @@ yet; the first run also proves the field run without a click (53c1766514), the r
       xdg-email is missing) with its subject, body and recipients, and nothing is sent. The runner has no
       calendar or mail client, so the unit lane checks only the argument vectors.
 - [ ] <!-- field-point: one_folder_name --> App-named folders (1.2.1, maintainer decision 2026-12-16)
-      ([rules](apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `~/.config/ergopti`,
+      ([rules](apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml)): with 1.2.0 data in `~/.config/ergopti`,
       `~/.local/state/ergopti` and `~/.local/share/ergopti` (and an old `ergopti_plus` folder if any), start 1.2.1:
       the data is in the `ergoptia` folders, the `ergopti` and `ergopti_plus` folders are gone, a name both held keeps
       the `ergopti` copy (the other is under `ergoptia/before-folder-migration/`), the daemon log lists each move, and

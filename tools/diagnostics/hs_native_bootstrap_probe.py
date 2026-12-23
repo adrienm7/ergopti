@@ -110,7 +110,7 @@ def publish(path, value):
 
 def module_roots(app):
     """Return the installed Lua module roots the native fixtures load."""
-    macos = app / "Contents/Resources/apps/ergoptia/macos"
+    macos = app / "Contents/Resources/apps/ergoptia/src/macos"
     return macos, macos.parent / "_shared"
 
 

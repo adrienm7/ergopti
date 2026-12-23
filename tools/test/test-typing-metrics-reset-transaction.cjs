@@ -293,7 +293,7 @@ test('first manifest prefetch cannot complete an explicit Reset', () => {
 const EN = fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(
-			path.resolve(__dirname, '../../apps/ergoptia/_shared/core/i18n/data/locales/en.json'),
+			path.resolve(__dirname, '../../apps/ergoptia/src/_shared/core/i18n/data/locales/en.json'),
 			'utf8'
 		)
 	)

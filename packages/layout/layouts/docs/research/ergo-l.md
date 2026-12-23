@@ -140,7 +140,7 @@ Notes: the stats page computes values in the browser; the static HTML has no
 numbers [18]. The presentation table does not say which Ergo-L version it
 measures. Ergopti's own analyser gives Ergo-L 1.0.2 an SFB of 0.978% on its
 `fr_don_quichotte` corpus and 0.971% on `corpus_nemolivier`, and Ergo-L 0.7
-0.972% (`apps/ergoptia/_shared/tests/corpus/layout_analysis/library_golden.json`),
+0.972% (`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`),
 lower than the published 1.22%; the gap may come from bigram definitions
 (spaces, dead-key strokes) or from the layout version, and was not
 investigated. The same file gives bépo 2.553%, matching the published 2.55%.

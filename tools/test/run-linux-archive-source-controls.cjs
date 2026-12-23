@@ -102,11 +102,11 @@ async function run({
 			'tools/test/run-linux-managed-http-phase.py',
 			'tools/test/fixtures/linux-explicit-crypto-staging.py',
 			'tools/test/fixtures/linux-native-bin-parents.py',
-			'apps/ergoptia/linux/install.sh',
+			'apps/ergoptia/src/linux/install.sh',
 			'tools/test/test-linux-updater-archive-snapshot.py',
 			'tools/test/prepare-linux-updater-archive-snapshot.py',
 			'tools/test/fixtures/linux-connect-terminal-protocol.py',
-			'apps/ergoptia/linux/tests/hardware/core/run_managed_http_native.py'
+			'apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py'
 		];
 		const identities = new Map();
 		for (const relative of inputs) {
@@ -138,7 +138,7 @@ async function run({
 			[
 				'parents',
 				'tools/test/fixtures/linux-native-bin-parents.py',
-				'apps/ergoptia/linux/install.sh'
+				'apps/ergoptia/src/linux/install.sh'
 			],
 			[
 				'snapshot',
@@ -148,7 +148,7 @@ async function run({
 			[
 				'connect',
 				'tools/test/fixtures/linux-connect-terminal-protocol.py',
-				'apps/ergoptia/linux/tests/hardware/core/run_managed_http_native.py'
+				'apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py'
 			]
 		];
 		for (const [kind, control, source] of phases) {
@@ -165,7 +165,7 @@ async function run({
 			if (kind === 'connect') {
 				if (
 					identities.get(source) !==
-					'f6993f61884dc34e835f6b39a441726ff9f7c299b0d6ea1e61a8c9947e7a3b09'
+					'3ec851442dff87fd83c8b871c86abe6eb452d377bed43b7636524428116b7fc0'
 				)
 					throw new Error('CONNECT fixture identity refused');
 				args = [

@@ -7,7 +7,7 @@ synchronisation entre plusieurs machines (mac + pc + autre mac…) avec
 via du caching en base.
 
 Toutes les références à des numéros de ligne renvoient à
-`apps/ergoptia/macos/metrics/{init,log_manager,context_tracker,kc_bridge}.lua`.
+`apps/ergoptia/src/macos/metrics/{init,log_manager,context_tracker,kc_bridge}.lua`.
 
 ---
 
@@ -321,7 +321,7 @@ Lib SQLite côté AHK : `Class_SQLite.ahk` ou wrapper maison sur
 ## 12. Plan d’architecture UI partagée
 
 ```
-apps/ergoptia/_shared/
+apps/ergoptia/src/_shared/
   data/
     db/
       schema.sql             ; DDL canonique de db.sqlite (§14)
@@ -1093,17 +1093,17 @@ avant le premier démarrage s'il veut une mise au propre absolue.
 
 Séance 2 (extraction UI partagée + branchement HS) :
 
-- `apps/ergoptia/_shared/metrics/data/db/schema.sql` — DDL canonique.
-- `apps/ergoptia/_shared/metrics/data/db/migrations/0001_initial.sql`.
-- `apps/ergoptia/_shared/ui/metrics_apps/{index.html,*.js,style.css}`.
-- `apps/ergoptia/_shared/ui/metrics_typing/{index.html,*.js,style.css,README.md}`.
-- `apps/ergoptia/_shared/scripts/data_sql_parser.lua` — utilitaire
+- `apps/ergoptia/src/_shared/metrics/data/db/schema.sql` — DDL canonique.
+- `apps/ergoptia/src/_shared/metrics/data/db/migrations/0001_initial.sql`.
+- `apps/ergoptia/src/_shared/ui/metrics_apps/{index.html,*.js,style.css}`.
+- `apps/ergoptia/src/_shared/ui/metrics_typing/{index.html,*.js,style.css,README.md}`.
+- `apps/ergoptia/src/_shared/scripts/data_sql_parser.lua` — utilitaire
   partagé pour parser les batches data.sql (utilisé par le replay HS,
   servira aussi côté AHK).
 - Mise à jour de `packages/services/metrics/src/macos/engine/journal/log_manager.lua`
   pour écrire `today.log` (JSONL) + `data.sql` (texte append-only) +
   `db.sqlite` dans tmpdir, au lieu de .log + .idx + manifest.json.
-- Mise à jour de `apps/ergoptia/macos/ui/metrics_*/init.lua`
+- Mise à jour de `apps/ergoptia/src/macos/ui/metrics_*/init.lua`
   pour pointer vers `_shared/ui/`.
 
 Séance 3 (port AHK keystats) :
@@ -1121,5 +1121,5 @@ Séance dédiée (priorité haute, après séance 4) :
 
 Séance 4 (UI launcher AHK) :
 
-- `apps/ergoptia/windows/lib/metrics_ui/webview2_launcher.ahk`.
+- `apps/ergoptia/src/windows/lib/metrics_ui/webview2_launcher.ahk`.
 - Branchement menu tray.

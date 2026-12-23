@@ -31,7 +31,7 @@ for name in (
 ):
     parser.add_argument("--" + name, type=Path, required=True)
 args, unittest_args = parser.parse_known_args()
-FIXTURE_MANIFEST_SHA = "863295a03e69a83000423d0317b916c89a56867038a712dfb75097e7eea8058e"
+FIXTURE_MANIFEST_SHA = "c72fb9aa444e1aa9b21a0868e573a53ca0b40afaf3c554d1ecfaeed0d0a55edf"
 fixture_data = args.fixture_manifest.read_bytes()
 if hashlib.sha256(fixture_data).hexdigest() != FIXTURE_MANIFEST_SHA:
     raise ValueError("immutable portable fixture manifest refused")
@@ -602,7 +602,7 @@ class ProjectionControls(unittest.TestCase):
             self.verify()
 
     def test_projection_foreign_source_change_refused(self):
-        path = self.root / "apps/ergoptia/macos/launcher/Package.swift"
+        path = self.root / "apps/ergoptia/src/macos/launcher/Package.swift"
         path.write_bytes(path.read_bytes() + b"\n// unadmitted difference\n")
         with self.assertRaises(ValueError):
             self.verify()

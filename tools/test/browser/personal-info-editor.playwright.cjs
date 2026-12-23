@@ -37,7 +37,7 @@ async function main() {
 		});
 		const script = path.resolve(
 			__dirname,
-			'../../../apps/ergoptia/_shared/ui/personal_info_editor/script.js'
+			'../../../apps/ergoptia/src/_shared/ui/personal_info_editor/script.js'
 		);
 		await page.addScriptTag({ content: fs.readFileSync(script, 'utf8') });
 		const values = { street_address: 'première\r\nseconde\r第三\nfin', city: 'Puteaux' };
@@ -99,12 +99,15 @@ async function main() {
 				}
 			};
 		});
-		const hostBridge = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui/host_bridge.js');
+		const hostBridge = path.resolve(
+			__dirname,
+			'../../../apps/ergoptia/src/_shared/ui/host_bridge.js'
+		);
 		await customPage.addScriptTag({ content: fs.readFileSync(hostBridge, 'utf8') });
 		await customPage.addScriptTag({ content: fs.readFileSync(script, 'utf8') });
 		let injection;
 		if (process.env.PERSONAL_INFO_LUAJIT) {
-			const driver = path.resolve(__dirname, '../../../apps/ergoptia/linux');
+			const driver = path.resolve(__dirname, '../../../apps/ergoptia/src/linux');
 			const worker = String.raw`
 package.path='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;'..package.path
 package.loaded['core.logger.engine.shim']={info=function()end,error=function()end,debug=function()end,warn=function()end}

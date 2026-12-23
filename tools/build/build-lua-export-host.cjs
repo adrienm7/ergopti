@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Lua Export Host POSIX Build and Proof
  * DESCRIPTION:
- * Builds the Windows driver's Lua export host (apps/ergoptia/windows/
+ * Builds the Windows driver's Lua export host (apps/ergoptia/src/windows/
  * native/ergopti_lua_export.c) with a POSIX C compiler from the pinned Lua
  * archive (ergopti_lua_export.pin.json), runs its self-test, and runs the layout
  * editor's export byte-equality test through it, so the host's restriction and
@@ -30,7 +30,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
-const NATIVE = path.join(REPO_ROOT, 'apps', 'ergoptia', 'windows', 'shortcuts', 'native');
+const NATIVE = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'shortcuts', 'native');
 const PIN_PATH = path.join(NATIVE, 'ergopti_lua_export.pin.json');
 const HOST_SOURCE = path.join(NATIVE, 'ergopti_lua_export.c');
 const TEST_SOURCE = path.join(NATIVE, 'ergopti_lua_export_test.c');

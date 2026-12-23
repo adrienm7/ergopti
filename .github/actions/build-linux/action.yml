@@ -62,7 +62,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        node -e "const v=require('./apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+        node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
     - name: Install the pinned Go toolchain
       uses: actions/setup-go@v5
       with:
@@ -328,7 +328,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: build/linux-flatpak-builder
-        key: flatpak-builder-state-${{ steps.flatpak-runtime.outputs.version }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/build/build-linux-flatpak.sh', 'apps/ergoptia/_shared/core/network/data/linux_native_runtime.json', 'tools/codegen/codegen-linux-native-runtime.cjs') }}
+        key: flatpak-builder-state-${{ steps.flatpak-runtime.outputs.version }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/build/build-linux-flatpak.sh', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json', 'tools/codegen/codegen-linux-native-runtime.cjs') }}
         restore-keys: flatpak-builder-state-${{ steps.flatpak-runtime.outputs.version }}-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Build the Flatpak

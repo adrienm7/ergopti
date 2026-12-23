@@ -21,6 +21,7 @@ const MODULE = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'_shared',
 	'core',
 	'network',

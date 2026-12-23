@@ -31,6 +31,9 @@ export const MODIFIER_LEGENDS = Object.freeze({
 	caps_lock: 'caps',
 	shift: 'shift',
 	alt_graph: 'option',
+	// A Mac's own keys for the same layers.
+	option: 'option',
+	command: 'command',
 	control: 'command',
 	layer: 'layer'
 });

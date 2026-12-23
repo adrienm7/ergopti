@@ -21,7 +21,7 @@ import time
 
 
 ARCHITECTURES = ("arm64", "x86_64")
-LAUNCHER = "apps/ergoptia/macos/launcher/Sources/"
+LAUNCHER = "apps/ergoptia/src/macos/launcher/Sources/"
 SWIFT = LAUNCHER + "ErgoptiPlus/"
 HELPER_SOURCES = (
     "tools/build/owned-runtime-installer/InstallerMain.swift",
@@ -741,8 +741,8 @@ REPORT_MODULE_MAP_MODE = 0o644
 INSTALLER_ID = "fr.ergopti.ergoptia.runtime-installer"
 MODULE_ID = "fr.ergopti.ergoptia.installed-physical-source"
 CORE_IDLE_FACTORY_SHA256 = "d30b414066703652ed8d59cf668c0db4f6d8fed0aeebb1f9eb7ac5ed46f6fc22"
-CURRENT_SOURCE_FACTORY_SHA256 = "9873b008cc998aec56ba247348beb32b385daa8235c20203d2cb91625a7457e2"
-SDK_SOURCE_SUPPLIER_SHA256 = "d8f727413b0f985705a906c4da95e60cb800d95f6885168adb759ba9898d92d2"
+CURRENT_SOURCE_FACTORY_SHA256 = "7629d84c5b504b8cfee534bee3a57b8ac937a8a9149ed7a287e8c86acb051f47"
+SDK_SOURCE_SUPPLIER_SHA256 = "187701681500e33d8b8afe849ecf6dc38ef62046b8ada3bc3905179fadbf74d7"
 
 
 def _snapshot(root, deadline, *, resource_owner=None):
@@ -1477,7 +1477,7 @@ def _package_live(
         # detached path/report authorizes a later copy or validator execution.
         app = Path(repository) / "build/macos/Ergoptia.app"
         helper_root = app / "Contents/Resources/OwnedRuntimeInstaller"
-        module_root = app / "Contents/Resources/apps/ergoptia/macos/adapters/native"
+        module_root = app / "Contents/Resources/apps/ergoptia/src/macos/adapters/native"
         for target in (app, helper_root.parent, module_root.parent):
             require(
                 target.resolve(strict=True) == target and target.is_dir(),

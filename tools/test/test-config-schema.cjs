@@ -46,7 +46,7 @@ const SCHEMA_PATH = shared('settings/data/config_schema/config.schema.json');
 // A driver is a directory with a _generated tree (driver-roots.cjs). Naming the
 // drivers by hand is what let Linux be missed; listing every subdirectory would
 // sweep in docs/, extensions/ and old/.
-const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia');
+const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const DRIVERS = driverNames(DRIVERS_DIR);
 
 // A discovery that collapses must fail rather than report a clean run over less.
@@ -278,7 +278,7 @@ if (unicodeLengthErrors.length !== 1 || !unicodeLengthErrors[0].startsWith('mult
 }
 
 for (const driver of DRIVERS) {
-	const rel = `apps/ergoptia/${driver}/_generated/config_template.toml`;
+	const rel = `apps/ergoptia/src/${driver}/_generated/config_template.toml`;
 	const abs = path.join(ROOT, rel);
 	if (!fs.existsSync(abs)) {
 		console.log(

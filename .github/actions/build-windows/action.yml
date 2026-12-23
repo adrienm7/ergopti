@@ -81,7 +81,7 @@ runs:
 
     # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
     # Ollama assemblies), built here instead of compiled by Add-Type at run time
-    # (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json).
+    # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json).
     - name: Build the script assemblies
       shell: pwsh
       run: ./tools/build/build_windows_script_assemblies.ps1
@@ -100,7 +100,7 @@ runs:
     # installer, and its tray row opens this asset's download instead.
     - name: Build the Ergopti keyboard layout DLLs
       shell: pwsh
-      run: ./tools/build/build_windows_keyboard_layout.ps1 -PackagePath apps/ergoptia/windows/build/Ergopti_windows_layout.zip
+      run: ./tools/build/build_windows_keyboard_layout.ps1 -PackagePath apps/ergoptia/src/windows/build/Ergopti_windows_layout.zip
 
     - name: Install and probe the Ergopti keyboard layout
       shell: pwsh
@@ -129,8 +129,8 @@ runs:
         name: windows-lua-export-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         if-no-files-found: error
         path: |
-          apps/ergoptia/windows/build/native/lua_export/ergopti_lua_export.exe
-          apps/ergoptia/windows/build/native/lua_export/ergopti_lua_export.json
+          apps/ergoptia/src/windows/build/native/lua_export/ergopti_lua_export.exe
+          apps/ergoptia/src/windows/build/native/lua_export/ergopti_lua_export.json
 
     # The committed relay must be exactly what its sources build under the pin.
     - name: Read the pinned Go toolchain
@@ -138,7 +138,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        node -e "const v=require('./apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+        node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
     - name: Install the pinned Go toolchain
       uses: actions/setup-go@v5
@@ -168,7 +168,7 @@ runs:
     # one missing, so the exe would boot without them. The same check as the
     # macOS and Linux builds, on the archive the exe embeds.
     - name: Verify the layout extension hotstring payload
-      run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common "apps/ergoptia/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"
+      run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common "apps/ergoptia/src/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"
       shell: bash
 
     # The exe stores the archive as it is: a better deflate of the same members is
@@ -193,7 +193,7 @@ runs:
         $owner   = "${{ github.repository_owner }}"
         $repo    = "${{ github.event.repository.name }}"
         $releaseUrl = "https://github.com/$owner/$repo/releases/tag/$tag"
-        $bundlePath = "${{ github.workspace }}\apps\ergoptia\windows\core\lifecycle\engine\bundle.ahk"
+        $bundlePath = "${{ github.workspace }}\apps\ergoptia\src\windows\core\lifecycle\engine\bundle.ahk"
         $text = Get-Content -Raw -Path $bundlePath
         $text = $text.Replace("__BUNDLE_VERSION__",     $version)
         $text = $text.Replace("__BUNDLE_RELEASE_URL__", $releaseUrl)
@@ -215,7 +215,7 @@ runs:
         if ($LASTEXITCODE -ne 0 -or $year -notmatch '^[0-9]{4}$') {
             throw "The build year could not be derived: '$year'."
         }
-        $bundlePath = "${{ github.workspace }}\apps\ergoptia\windows\core\lifecycle\engine\bundle.ahk"
+        $bundlePath = "${{ github.workspace }}\apps\ergoptia\src\windows\core\lifecycle\engine\bundle.ahk"
         $text = Get-Content -Raw -Path $bundlePath
         if (-not $text.Contains("__BUNDLE_BUILD_YEAR__")) { throw "bundle.ahk has no BUNDLE_BUILD_YEAR placeholder." }
         $text = $text.Replace("__BUNDLE_BUILD_YEAR__", $year)
@@ -225,7 +225,7 @@ runs:
     - name: Download the authenticated compiler toolchain
       shell: pwsh
       run: |
-        $contractPath = "${{ github.workspace }}\apps\ergoptia\_shared\updater\data\windows_release_toolchain.json"
+        $contractPath = "${{ github.workspace }}\apps\ergoptia\src\_shared\updater\data\windows_release_toolchain.json"
         $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
         $runtimeUrl = $contract.runtime.url
         $runtimeSha256 = $contract.runtime.sha256
@@ -262,8 +262,8 @@ runs:
       run: |
         $ahk2exe = "$env:TEMP\Ahk2Exe\Ahk2Exe.exe"
         $runtime = "$env:TEMP\AutoHotkey\AutoHotkey64.exe"
-        $in   = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.ahk"
-        $out  = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
+        $in   = "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.ahk"
+        $out  = "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
         Import-Module "${{ github.workspace }}\tools\lib\RepoPaths.psm1"
         $icon = Get-RepoPath -Id site.favicon -Start "${{ github.workspace }}"
         $stdout = "$env:RUNNER_TEMP\ahk2exe_stdout.txt"
@@ -312,7 +312,7 @@ runs:
     - name: Verify the Ergoptia.exe version resource
       shell: pwsh
       run: |
-        $out = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
+        $out = "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
         $version = "${{ inputs.version || '0.0.0-dev' }}"
         $expected = node tools/ci/windows-exe-version-info.cjs --version $version | ConvertFrom-Json
         if ($LASTEXITCODE -ne 0) { throw "The expected version resource could not be derived." }
@@ -337,7 +337,7 @@ runs:
         # printed in the job summary: the hash is what a false-positive
         # submission and a VirusTotal lookup need.
         $record = Join-Path $env:RUNNER_TEMP "ergoptia-av-surface.json"
-        node tools/ci/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\apps\ergoptia\windows" --record $record "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
+        node tools/ci/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\apps\ergoptia\src\windows" --record $record "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
         $gateExit = $LASTEXITCODE
         if (Test-Path -LiteralPath $record) {
             $counts = Get-Content -LiteralPath $record -Raw | ConvertFrom-Json
@@ -372,7 +372,7 @@ runs:
         name: ergoptia-exe-unsigned
         retention-days: 1
         if-no-files-found: error
-        path: apps/ergoptia/windows/Ergoptia.exe
+        path: apps/ergoptia/src/windows/Ergoptia.exe
 
     # Pinned to the commit of tag v3.0: this third-party action receives the
     # SignPath API token.
@@ -410,7 +410,7 @@ runs:
         WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ inputs.windows_signing_certificate_password }}
         WINDOWS_SIGNER_SUBJECT: ${{ inputs.windows_signer_subject }}
       run: |
-        $exe = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
+        $exe = "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
         function Test-Unset([string] $Name) {
             [string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($Name))
         }
@@ -461,7 +461,7 @@ runs:
                 Write-Warning "Publishing an unsigned Windows artifact for the dev prerelease channel."
                 exit 0
             }
-            $exe = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
+            $exe = "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
             $signature = Get-AuthenticodeSignature -LiteralPath $exe
             if ($signature.Status -ne 'NotSigned' -or $null -ne $signature.SignerCertificate) {
                 throw "The unsigned exception refuses an invalid or existing signature."
@@ -470,7 +470,7 @@ runs:
             $env:ERGOPTI_UNSIGNED_ARTIFACT_SHA256 = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
             $receipt = & node tools/ci/windows-stable-signing.cjs --receipt
             if ($LASTEXITCODE -ne 0) { throw "Stable Windows releases require every signing secret." }
-            [IO.File]::WriteAllText("${{ github.workspace }}\apps\ergoptia\windows\windows-signing-qualification.json",
+            [IO.File]::WriteAllText("${{ github.workspace }}\apps\ergoptia\src\windows\windows-signing-qualification.json",
                 ($receipt -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
             Write-Warning "Publishing the explicitly authorized unsigned stable artifact with public signature disclosure; all tests remain mandatory."
             exit 0
@@ -479,7 +479,7 @@ runs:
             throw "Partial Windows signing configuration; missing: $($missing -join ', ')."
         }
 
-        $exe = "${{ github.workspace }}\apps\ergoptia\windows\Ergoptia.exe"
+        $exe = "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
         $pfx = "$env:RUNNER_TEMP\ergopti-windows-signing.pfx"
         $signTools = @(Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" `
             -Recurse -Filter "signtool.exe" -File |
@@ -526,8 +526,8 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        cp apps/ergoptia/windows/Ergoptia.exe apps/ergoptia/windows/ErgoptiPlus.exe
-        cmp apps/ergoptia/windows/Ergoptia.exe apps/ergoptia/windows/ErgoptiPlus.exe
+        cp apps/ergoptia/src/windows/Ergoptia.exe apps/ergoptia/src/windows/ErgoptiPlus.exe
+        cmp apps/ergoptia/src/windows/Ergoptia.exe apps/ergoptia/src/windows/ErgoptiPlus.exe
 
     - name: Sign the update asset (detached signature)
       # PAR-30: the updaters verify <asset>.sig against the key in
@@ -542,7 +542,7 @@ runs:
         UPDATE_SIGNING_KEY: ${{ inputs.update_signing_key }}
       run: |
         set -euo pipefail
-        node tools/build/update-asset-signature.cjs release-sign apps/ergoptia/windows/Ergoptia.exe apps/ergoptia/windows/ErgoptiPlus.exe
+        node tools/build/update-asset-signature.cjs release-sign apps/ergoptia/src/windows/Ergoptia.exe apps/ergoptia/src/windows/ErgoptiPlus.exe
 
     - name: Rename the keyboard layout for upload
       shell: bash
@@ -564,10 +564,10 @@ runs:
         retention-days: 7
         if-no-files-found: error
         path: |
-          apps/ergoptia/windows/Ergoptia.exe
-          apps/ergoptia/windows/Ergoptia.exe.sig
-          apps/ergoptia/windows/ErgoptiPlus.exe
-          apps/ergoptia/windows/ErgoptiPlus.exe.sig
-          apps/ergoptia/windows/windows-signing-qualification.json
-          apps/ergoptia/windows/build/Ergopti_windows_layout.zip
+          apps/ergoptia/src/windows/Ergoptia.exe
+          apps/ergoptia/src/windows/Ergoptia.exe.sig
+          apps/ergoptia/src/windows/ErgoptiPlus.exe
+          apps/ergoptia/src/windows/ErgoptiPlus.exe.sig
+          apps/ergoptia/src/windows/windows-signing-qualification.json
+          apps/ergoptia/src/windows/build/Ergopti_windows_layout.zip
           packages/layout/layouts/catalog/platforms/windows/Ergopti_windows.exe

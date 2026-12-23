@@ -11,8 +11,8 @@ local function run()
 	config = assert(json.read(source .. "/bench-config.json"), "benchmark configuration missing")
 	assert(type(config.repo_root) == "string" and type(config.output_dir) == "string")
 	assert(hs.fs.attributes(config.output_dir, "mode") == "directory", "output directory missing")
-	local driver = config.repo_root .. "/apps/ergoptia/macos"
-	local shared = config.repo_root .. "/apps/ergoptia/_shared"
+	local driver = config.repo_root .. "/apps/ergoptia/src/macos"
+	local shared = config.repo_root .. "/apps/ergoptia/src/_shared"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 		.. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 	-- Isolate infrastructure only; SQLite, schema owner and projections stay real.

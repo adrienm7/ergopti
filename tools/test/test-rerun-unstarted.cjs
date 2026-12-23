@@ -4,7 +4,7 @@
  * ==============================================================================
  * TEST MODULE: Re-run of the Jobs GitHub Never Started
  * DESCRIPTION:
- * Holds the automatic re-run to what the maintainer allowed: once, only jobs
+ * Holds the automatic re-run to what the maintainer allowed: three times, spaced, only jobs
  * no runner took, never one that ran and failed, every one of them named, and
  * a token that can do nothing else.
  * ==============================================================================
@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const YAML = require('yaml');
 const { rel, abs } = require('../lib/repo-paths.cjs');
 const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
-const { rerunUnstarted, completedRun } = require('../ci/rerun-unstarted.cjs');
+const { rerunUnstarted, followRun } = require('../ci/rerun-unstarted.cjs');
 
 const PREFIX = '/repos/o/r';
 const RUN = { id: 7, event: 'push', head_branch: 'dev', status: 'completed', html_url: 'u' };
@@ -103,7 +103,7 @@ for (const jobs of [
 
 // Whatever is not exactly that runs nothing again.
 for (const [why, options] of [
-	['a second attempt', { run: { run_attempt: 2 }, jobs: [macA] }],
+	['a fourth attempt', { run: { run_attempt: 4 }, jobs: [macA] }],
 	['a newer push', { newest: 8, jobs: [macA] }],
 	['another branch', { run: { head_branch: 'main' }, jobs: [macA] }],
 	['a manual run', { run: { event: 'workflow_dispatch' }, jobs: [macA] }],
@@ -122,34 +122,64 @@ for (const [repository, runId] of [
 ])
 	assert.throws(() => rerunUnstarted({ repository, runId }, {}), /Invalid/);
 
-/** Waits for a run whose successive states are given; returns its id and the pauses. */
-async function wait(states) {
-	const seen = [];
+/**
+ * Follows a push whose run gives, attempt after attempt, the jobs listed.
+ * @param {object[][]} attempts Jobs of each attempt.
+ * @param {object} [options] newest names a later push from that attempt on.
+ * @returns {Promise<{count: number, posts: string[], waits: number[]}>} The
+ *   re-runs, and the pauses made before each and before the end.
+ */
+async function follow(attempts, { newest = [], stuck = false } = {}) {
+	const posts = [];
+	const waits = [];
+	let attempt = 1;
 	let pauses = 0;
-	const id = await completedRun(
+	const jobs = () => attempts[attempt - 1];
+	const run = () => ({
+		...RUN,
+		status: stuck ? 'in_progress' : 'completed',
+		run_attempt: attempt,
+		conclusion: jobs().every((one) => one.conclusion === 'success') ? 'success' : 'failure'
+	});
+	const count = await followRun(
 		{ repository: 'o/r', sha: 'a'.repeat(40) },
 		{
 			read: (endpoint) => {
-				seen.push(endpoint);
-				const status = states[Math.min(seen.length, states.length) - 1];
-				return { workflow_runs: status ? [{ id: 7, status }] : [] };
+				if (endpoint.includes('/ci.yml/runs?') && endpoint.includes('head_sha='))
+					return { workflow_runs: attempts.length ? [run()] : [] };
+				if (endpoint.includes('/ci.yml/runs?'))
+					return { workflow_runs: [{ id: newest.includes(attempt) ? 8 : RUN.id }] };
+				if (endpoint.includes('/jobs?')) return { jobs: jobs() };
+				if (endpoint.includes('/annotations')) return [{ message: NEVER }];
+				return run();
 			},
-			pause: async () => void (pauses += 1)
+			post: (endpoint) => {
+				posts.push(endpoint);
+				waits.push(pauses);
+				attempt += 1;
+			},
+			summary: () => {},
+			sleep: async () => void (pauses += 1)
 		}
 	);
-	assert.ok(seen.every((endpoint) => endpoint.includes(`head_sha=${'a'.repeat(40)}`)));
-	return { id, pauses };
+	return { count, posts, waits: [...waits, pauses] };
 }
 
 async function waits() {
-	assert.deepEqual(await wait([null, 'queued', 'in_progress', 'completed']), {
-		id: '7',
-		pauses: 3
-	});
-	assert.equal((await wait([null])).id, null, 'a push without a CI run ends the wait');
-	await assert.rejects(wait(['in_progress']), /did not end in time/);
-	await assert.rejects(completedRun({ repository: 'o/r', sha: 'dev' }, {}), /Invalid source/);
-	console.log('[OK] only jobs GitHub never started run again, once, and each is named.');
+	// Refused every time: three re-runs, the second and third half an hour later.
+	const refused = await follow(Array.from({ length: 4 }, () => [green, macA]));
+	assert.equal(refused.count, 3);
+	assert.deepEqual(refused.waits, [0, 15, 30, 30]);
+	assert.deepEqual(new Set(refused.posts).size, 1, 'always the failed jobs of that run');
+	// Served at the second try, or failing for real: nothing more is asked.
+	assert.equal((await follow([[macA], [green]])).count, 1);
+	assert.equal((await follow([[macA], [real, macA, macB]])).count, 1);
+	// A newer push during the wait takes the jobs over.
+	assert.equal((await follow([[macA], [macA], [macA]], { newest: [2] })).count, 1);
+	assert.equal((await follow([])).count, 0, 'a push without a CI run ends the wait');
+	await assert.rejects(follow([[macA]], { stuck: true }), /did not end in time/);
+	await assert.rejects(followRun({ repository: 'o/r', sha: 'dev' }, {}), /Invalid source/);
+	console.log('[OK] only jobs GitHub never started run again, three times at most, each named.');
 }
 waits().catch((error) => {
 	console.error(error);

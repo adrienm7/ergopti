@@ -7,7 +7,7 @@
 # Assembles Ergopti.app — a self-contained macOS bundle that embeds a vendored
 # Hammerspoon.app plus the driver payload declared in
 # tools/build/macos-bundle-manifest.json, fronted by a Swift launcher
-# (compiled from apps/ergoptia/macos/launcher) that hosts Sparkle and
+# (compiled from apps/ergoptia/src/macos/launcher) that hosts Sparkle and
 # spawns the embedded Hammerspoon under a rebranded bundle id.
 #
 # OUTPUT:
@@ -87,7 +87,7 @@ LAUNCHER_LOCALIZATIONS="$(python3 "$REPO_ROOT/tools/build/launcher_localizations
 
 # Developer source mode: 1 records this clone's root in the launcher Info.plist
 # (key ERGOPTI_DEV_SOURCE_PLIST_KEY), so the launcher points the embedded
-# Hammerspoon at apps/ergoptia/macos of the clone, Reload picks up edits,
+# Hammerspoon at apps/ergoptia/src/macos of the clone, Reload picks up edits,
 # and Sparkle and the driver's update checks stay off. Unset or 0 builds the
 # ordinary packaged app.
 ERGOPTI_DEV_SOURCE="${ERGOPTI_DEV_SOURCE:-0}"
@@ -107,7 +107,7 @@ MACOS_SIGNING_CERTIFICATE_PASSWORD="${MACOS_SIGNING_CERTIFICATE_PASSWORD:-}"
 
 # Local builds must follow the same repository as the runtime updater. Explicit
 # environment overrides still support builds published from another repository.
-UPDATER_REPOSITORY="$(node - "$REPO_ROOT/apps/ergoptia/_shared/updater/data/defaults.json" <<'NODE'
+UPDATER_REPOSITORY="$(node - "$REPO_ROOT/apps/ergoptia/src/_shared/updater/data/defaults.json" <<'NODE'
 const { github } = require(process.argv[2]);
 if (!github || ![github.owner, github.repo].every((value) =>
 	typeof value === 'string' && /^[A-Za-z0-9._-]+$/.test(value))) {
@@ -131,11 +131,11 @@ MINIMUM_MACOS="$(node "$REPO_ROOT/tools/build/release-minimum-system.cjs" macos)
 # The outer app prohibits duplicate instances. Give the embedded GUI runtime a
 # dedicated Ergopti-owned identity while keeping it isolated from stock HS.
 # The names, bundle ids and hosts are declared once in _shared/core/text/data/identifiers.json.
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 # One owner of the file digest: shasum escapes the digest of a name holding a
 # backslash, which sha256_file_digest strips (the checkout path is the user's).
-. "$REPO_ROOT/apps/ergoptia/macos/ai/engine/network-retry.sh"
+. "$REPO_ROOT/apps/ergoptia/src/macos/ai/engine/network-retry.sh"
 BUNDLE_ID="$ERGOPTI_BUNDLE_ID_LAUNCHER"
 HAMMERSPOON_BUNDLE_ID="$ERGOPTI_BUNDLE_ID_HAMMERSPOON"
 
@@ -144,7 +144,7 @@ BUILD_DIR="$REPO_ROOT/build/macos"
 HAMMERSPOON_CACHE_DIR="$REPO_ROOT/build/cache/hammerspoon"
 APP_PATH="$BUILD_DIR/$ERGOPTI_APP_BUNDLE"
 ZIP_PATH="$BUILD_DIR/$ERGOPTI_APP_BUNDLE.zip"
-LAUNCHER_DIR="$REPO_ROOT/apps/ergoptia/macos/launcher"
+LAUNCHER_DIR="$REPO_ROOT/apps/ergoptia/src/macos/launcher"
 # The signed Lua module the owned runtime's capture loads from the bundle, below
 # the bundled driver root, at the path layouts/adapters/installed_physical_source.lua
 # derives (MODULE_RELATIVE).
@@ -286,8 +286,8 @@ check_dev_source_configuration() {
 		1)
 			[ "${ERGOPTI_RELEASE:-false}" != true ] \
 				|| fail "ERGOPTI_DEV_SOURCE=1 is refused for a release build (ERGOPTI_RELEASE=true)."
-			[ -f "$REPO_ROOT/apps/ergoptia/macos/init.lua" ] \
-				|| fail "Developer source mode needs the clone driver $REPO_ROOT/apps/ergoptia/macos/init.lua"
+			[ -f "$REPO_ROOT/apps/ergoptia/src/macos/init.lua" ] \
+				|| fail "Developer source mode needs the clone driver $REPO_ROOT/apps/ergoptia/src/macos/init.lua"
 			;;
 		*) fail "ERGOPTI_DEV_SOURCE must be 0 or 1, not '$ERGOPTI_DEV_SOURCE'." ;;
 	esac
@@ -449,7 +449,7 @@ assemble_native_runtime() {
 	cp "$launcher_bin" "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
 	chmod +x "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
 	# The read-only helper ships in both full bundles and the source-run runtime.
-	local switcher_source="$REPO_ROOT/apps/ergoptia/macos/shortcuts/native/SystemSwitcherState.swift"
+	local switcher_source="$REPO_ROOT/apps/ergoptia/src/macos/shortcuts/native/SystemSwitcherState.swift"
 	local switcher_build="$BUILD_DIR/system-switcher-state"
 	mkdir -p "$switcher_build"
 	local arch
@@ -627,10 +627,10 @@ assemble_app() {
 	# Mirror the dev tree under Contents/Resources/ at the SAME repo-relative
 	# layout (apps/ergoptia/...) so every Lua path resolves identically in
 	# the bundle and in a dev checkout — hs.configdir-relative walks,
-	# ``locale.lua``'s gsub("/apps/ergoptia/macos$"), models_manager_mlx's
-	# project_root + "/apps/ergoptia/macos", etc. — with no code change.
+	# ``locale.lua``'s gsub("/apps/ergoptia/src/macos$"), models_manager_mlx's
+	# project_root + "/apps/ergoptia/src/macos", etc. — with no code change.
 	# The MJConfigDir we point Hammerspoon at is the embedded
-	# ``apps/ergoptia/macos`` subtree.
+	# ``apps/ergoptia/src/macos`` subtree.
 	local res="$APP_PATH/Contents/Resources"
 	# shellcheck source=../lib/_generated/paths.env
 	. "$REPO_ROOT/tools/lib/_generated/paths.env"
@@ -684,7 +684,7 @@ build_installed_source_module() {
 	python3 "$REPO_ROOT/tools/build/build_installed_source_module.py" \
 		--repository "$REPO_ROOT" --lua-build "$BUILD_DIR/luasocket-build" \
 		--work "$BUILD_DIR/installed-source-module" \
-		--output "$APP_PATH/Contents/Resources/apps/ergoptia/macos/$INSTALLED_SOURCE_MODULE" \
+		--output "$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/$INSTALLED_SOURCE_MODULE" \
 		|| fail "The installed physical source module could not be built."
 }
 
@@ -1023,7 +1023,7 @@ codesign_app() {
 	fi
 	# Sign nested code first so the host-level pass finds it already valid.
 	# bundle-macos-luasocket.sh builds it into the bundled driver tree.
-	local driver_root="$APP_PATH/Contents/Resources/apps/ergoptia/macos"
+	local driver_root="$APP_PATH/Contents/Resources/apps/ergoptia/src/macos"
 	local luasocket="$driver_root/socket/core.so"
 	[ -f "$luasocket" ] || fail "Bundled LuaSocket extension missing: $luasocket"
 	sign_code "$luasocket"
@@ -1133,7 +1133,7 @@ main() {
 	# The archive producer refuses a developer app; none is ever published.
 	if [ "$ERGOPTI_DEV_SOURCE" = 1 ]; then
 		log "Developer source app ready (no release archive): $APP_PATH"
-		log "  Lua source : $REPO_ROOT/apps/ergoptia/macos"
+		log "  Lua source : $REPO_ROOT/apps/ergoptia/src/macos"
 		return
 	fi
 	# Nothing is archived without every build output the payload manifest

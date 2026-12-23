@@ -74,7 +74,7 @@ and dispatches the correct reactor once.
    `Suspend` from terminating a staging worker that is already running, which is exactly
    the outcome the illegal transition above forbids. Cancellation must stay possible.
 
-   _Pinned by_: `apps/ergoptia/windows/tests/meta/updater/test_download_resilience.ahk`
+   _Pinned by_: `apps/ergoptia/src/windows/tests/meta/updater/test_download_resilience.ahk`
    asserts `A_IsSuspended` is
    present, `.terminate()` is present, and `Critical(` is **absent**. Do not reintroduce
    it.

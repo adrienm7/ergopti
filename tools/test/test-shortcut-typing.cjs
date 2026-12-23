@@ -20,7 +20,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../..');
 const repoPaths = require('../lib/repo-paths.cjs');
-const SHARED = path.join(ROOT, 'apps/ergoptia/_shared');
+const SHARED = path.join(ROOT, 'apps/ergoptia/src/_shared');
 const MODULE = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/shortcut_typing.js');
 const CATALOGUE = path.join(SHARED, 'ui/layout_analysis/_generated/hotstring_catalogue.js');
 const VECTORS = path.join(SHARED, 'tests/corpus/layout_analysis/shortcut_typing_vectors.json');

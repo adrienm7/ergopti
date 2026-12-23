@@ -15,13 +15,13 @@ the engine itself is [layout-analysis.md](layout-analysis.md).
 
 ## Files
 
-| File                                                                       | Role                                                                      |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `packages/analysis/analyzer/src/common/analyser_scores.js`                 | The scorers: classic script, global `LAYOUT_ANALYSER_SCORES`, no DOM.     |
-| `packages/analysis/analyzer/catalog/common/analyser_models.json`           | Every constant, per analyser, with its source, revision and licence.      |
-| `apps/ergoptia/_shared/tests/corpus/layout_analysis/analyser_vectors.json` | Reference vectors; `npm run test:analyser-scores`.                        |
-| `apps/ergoptia/_shared/tests/corpus/layout_analysis/analysers/`            | Fixtures: KLA's Alice preset, Ergo-L's corpus tables and two keymaps.     |
-| `packages/analysis/analyzer/catalog/common/keycraft_reference.json`        | keycraft's reference layouts (`tools/build/import-keycraft-layouts.cjs`). |
+| File                                                                           | Role                                                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `packages/analysis/analyzer/src/common/analyser_scores.js`                     | The scorers: classic script, global `LAYOUT_ANALYSER_SCORES`, no DOM.     |
+| `packages/analysis/analyzer/catalog/common/analyser_models.json`               | Every constant, per analyser, with its source, revision and licence.      |
+| `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analyser_vectors.json` | Reference vectors; `npm run test:analyser-scores`.                        |
+| `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analysers/`            | Fixtures: KLA's Alice preset, Ergo-L's corpus tables and two keymaps.     |
+| `packages/analysis/analyzer/catalog/common/keycraft_reference.json`            | keycraft's reference layouts (`tools/build/import-keycraft-layouts.cjs`). |
 
 The codegen (`npm run codegen:layout-analysis-data:js`) copies
 `analyser_models.json` into `LAYOUT_ANALYSIS_DATA.analysers`, checking that

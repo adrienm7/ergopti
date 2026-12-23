@@ -2,7 +2,7 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: apps/ergoptia/_shared/metrics/data/metrics_general_category_aliases.json
+// Source: apps/ergoptia/src/_shared/metrics/data/metrics_general_category_aliases.json
 // Run: node tools/build/gen-metrics-category-aliases.cjs
 // ==========================================
 

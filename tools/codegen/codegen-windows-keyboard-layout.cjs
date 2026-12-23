@@ -36,7 +36,7 @@ const SPEC_PATH = shared('layouts', 'data', 'windows_system_layout.json');
 const KEYCODES_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const PHYSICAL_KEYS_PATH = shared('layouts', 'data', 'keycodes', 'physical_keys.json');
 const REGISTRY_DIR = path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
-const OUT_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'windows', 'layouts', 'native');
+const OUT_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'layouts', 'native');
 const CANONICAL_SCRIPT = path.join(__dirname, 'lib', 'keylayout_canonical.lua');
 
 /**

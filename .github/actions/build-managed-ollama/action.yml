@@ -61,8 +61,8 @@ runs:
         import re
         import tempfile
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').read_text())
-        official = json.loads(Path('apps/ergoptia/_shared/ai/data/ollama_release.json').read_text())
+        contract = json.loads(Path('apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').read_text())
+        official = json.loads(Path('apps/ergoptia/src/_shared/ai/data/ollama_release.json').read_text())
         architecture = {'arm64': 'arm64', 'x86_64': 'amd64'}[platform.machine()]
         assert platform.system() == 'Darwin'
         assert architecture == os.environ['ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE']
@@ -119,8 +119,8 @@ runs:
         import json
         import os
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').read_text())
-        identity = json.loads(Path('apps/ergoptia/_shared/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
+        contract = json.loads(Path('apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').read_text())
+        identity = json.loads(Path('apps/ergoptia/src/_shared/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
         archive = Path(os.environ['ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE'])
         assert archive.stat().st_size == identity['bytes']
         with archive.open('rb') as stream:

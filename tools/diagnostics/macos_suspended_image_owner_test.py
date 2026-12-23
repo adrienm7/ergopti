@@ -24,7 +24,9 @@ def load(name, path):
 
 
 WORKER = load("qualified_outgoing", Path(__file__).with_name("macos_qualified_outgoing_worker.py"))
-OWNER = load("suspended_owner", PACKET / "apps/ergoptia/macos/ai/adapters/suspended_image_owner.py")
+OWNER = load(
+    "suspended_owner", PACKET / "apps/ergoptia/src/macos/ai/adapters/suspended_image_owner.py"
+)
 
 PEER = r"""
 import json, os, pathlib, subprocess, sys, time
@@ -688,7 +690,7 @@ class DaemonLogProtocolControls(unittest.TestCase):
         )
         subject = load(
             "daily_log_serve",
-            PACKET / "apps/ergoptia/macos/ai/engine/ollama/managed_ollama_serve.py",
+            PACKET / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_serve.py",
         )
         retired = []
         caller = SimpleNamespace(

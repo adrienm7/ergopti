@@ -35,7 +35,7 @@ from pathlib import Path
 
 # The GitHub host is declared once in _shared/core/text/data/identifiers.json.
 _IDENTIFIERS = (
-    Path(__file__).resolve().parents[2] / "apps/ergoptia/_shared/core/text/data/identifiers.py"
+    Path(__file__).resolve().parents[2] / "apps/ergoptia/src/_shared/core/text/data/identifiers.py"
 )
 sys.path.insert(0, str(_IDENTIFIERS.parent))
 _bytecode_default = sys.dont_write_bytecode

@@ -418,6 +418,10 @@ jobs:
       - name: Test the app windows zoom and reflow
         run: npm run test:browser:app-zoom
 
+      # Reads what the windows and the Lab draw: a keyboard keyviz did not draw fails.
+      - name: Test the keyboards the app and the Lab draw
+        run: npm run test:browser:app-keyboards
+
       - name: Test shared prompt editor initialization
         run: npm run test:browser:prompt-editor-initialization
 
@@ -435,6 +439,9 @@ jobs:
 
       - name: Test the typing metrics card colours
         run: npm run test:browser:metrics-card-colours
+
+      - name: Test the metrics dashboards when the system turns dark
+        run: npm run test:browser:metrics-live-appearance
 
       - name: Plan both production site targets
         id: site-plan
@@ -643,6 +650,7 @@ jobs:
           node tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"
           node tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
           node tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
+          node tools/test/browser/keyboards-use-keyviz.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
           mkdir "$RUNNER_TEMP/site-proof"
           cp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"
           cp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"

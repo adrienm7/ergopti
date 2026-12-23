@@ -45,10 +45,10 @@ const { spawnSync } = require('child_process');
 const { gitPaths } = require('../lib/git-paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const PREVIOUSLY_UNGUARDED = [
-	'apps/ergoptia/macos/_generated/config_template.toml',
-	'apps/ergoptia/windows/_generated/config_template.toml',
-	'apps/ergoptia/linux/_generated/config_template.toml',
-	'apps/ergoptia/linux/_generated/features_manifest.lua'
+	'apps/ergoptia/src/macos/_generated/config_template.toml',
+	'apps/ergoptia/src/windows/_generated/config_template.toml',
+	'apps/ergoptia/src/linux/_generated/config_template.toml',
+	'apps/ergoptia/src/linux/_generated/features_manifest.lua'
 ];
 
 /** Runs the real guard without dropping launch failure or signal receipts. */

@@ -44,9 +44,9 @@ const path = require('path');
 const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORTS = path.join(ROOT, 'apps/ergoptia/_shared/core/ports');
+const PORTS = path.join(ROOT, 'apps/ergoptia/src/_shared/core/ports');
 // The Lua mirror is split by port family into test_adapter_contract_vectors_*.lua.
-const MIRROR_DIR = path.join(ROOT, 'apps/ergoptia/macos/tests/unit/core/lifecycle/adapters');
+const MIRROR_DIR = path.join(ROOT, 'apps/ergoptia/src/macos/tests/unit/core/lifecycle/adapters');
 const MIRROR_FILES = fs.existsSync(MIRROR_DIR)
 	? fs
 			.readdirSync(MIRROR_DIR)
@@ -104,9 +104,9 @@ if (!/isSecureField\(\)[\s\S]*?@error_behavior "return_true"/.test(SECURE_SPEC))
 if (!SECURE_SPEC.includes(`id: '${FAIL_CLOSED_VECTOR}'`))
 	errors.push(`SecureFieldDetector.spec.js must carry the ${FAIL_CLOSED_VECTOR} vector`);
 for (const mirror of [
-	'apps/ergoptia/macos/tests/unit/core/lifecycle/adapters/test_adapter_contract_vectors_input_and_system.lua',
-	'apps/ergoptia/windows/tests/unit/platform/system/test_adapter_contract_vectors_system.ahk',
-	'apps/ergoptia/linux/tests/unit/platform/focus/atspi/test_secure_field_detector.lua'
+	'apps/ergoptia/src/macos/tests/unit/core/lifecycle/adapters/test_adapter_contract_vectors_input_and_system.lua',
+	'apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_contract_vectors_system.ahk',
+	'apps/ergoptia/src/linux/tests/unit/platform/focus/atspi/test_secure_field_detector.lua'
 ]) {
 	if (!fs.readFileSync(path.join(ROOT, mirror), 'utf8').includes(FAIL_CLOSED_VECTOR))
 		errors.push(`${mirror} must replay the ${FAIL_CLOSED_VECTOR} vector`);
@@ -134,9 +134,9 @@ const TRAY_VECTORS = [
 	'set_icon_refuses_a_state_name'
 ];
 for (const mirror of [
-	'apps/ergoptia/macos/tests/unit/core/lifecycle/adapters/test_adapter_contract_vectors_input_and_system.lua',
-	'apps/ergoptia/windows/tests/unit/platform/system/test_adapter_contract_vectors.ahk',
-	'apps/ergoptia/linux/tests/unit/platform/system/test_tray_menu_adapter.lua'
+	'apps/ergoptia/src/macos/tests/unit/core/lifecycle/adapters/test_adapter_contract_vectors_input_and_system.lua',
+	'apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_contract_vectors.ahk',
+	'apps/ergoptia/src/linux/tests/unit/platform/system/test_tray_menu_adapter.lua'
 ]) {
 	const text = fs.readFileSync(path.join(ROOT, mirror), 'utf8');
 	for (const id of TRAY_VECTORS) {

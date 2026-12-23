@@ -9,7 +9,7 @@ const { readSourceFile } = require('./windows-updater-original-source.cjs');
 const root = path.resolve(__dirname, '../..');
 const contractPath = path.join(
 	root,
-	'apps/ergoptia/_shared/updater/data/windows_release_toolchain.json'
+	'apps/ergoptia/src/_shared/updater/data/windows_release_toolchain.json'
 );
 const maximum = 134217728;
 const memberName = 'AutoHotkey64.exe';

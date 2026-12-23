@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS = path.join(ROOT, 'apps/ergoptia/windows/tests');
+const TESTS = path.join(ROOT, 'apps/ergoptia/src/windows/tests');
 const BOUND = 'TEST_NATIVE_SETTLE_TIMEOUT_MS';
 
 function read(relative) {

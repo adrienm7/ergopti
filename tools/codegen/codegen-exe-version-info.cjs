@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Exe Version Resource Codegen
  * DESCRIPTION:
- * Writes apps/ergoptia/windows/_generated/exe_version_info.ahk, the
+ * Writes apps/ergoptia/src/windows/_generated/exe_version_info.ahk, the
  * Ahk2Exe directives that give Ergoptia.exe its product name, publisher,
  * description, copyright and links (file Properties > Details).
  *

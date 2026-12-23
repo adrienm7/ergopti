@@ -62,10 +62,10 @@ const SOURCE_EXTENSIONS = { windows: ['.ahk'], macos: ['.lua'], linux: ['.lua'] 
 // Key registries and the generated feature manifest spell every key once without
 // owning any behaviour.
 const NOT_OWNERS = new Set([
-	'apps/ergoptia/_shared/settings/engine/keys.lua',
-	'apps/ergoptia/_shared/settings/engine/features/manifest_data.lua'
+	'apps/ergoptia/src/_shared/settings/engine/keys.lua',
+	'apps/ergoptia/src/_shared/settings/engine/features/manifest_data.lua'
 ]);
-const SHARED_ROOT = 'apps/ergoptia/_shared/';
+const SHARED_ROOT = 'apps/ergoptia/src/_shared/';
 
 // ====================================
 // ====================================
@@ -127,7 +127,7 @@ function loadSourceIndex() {
 				'--cached',
 				'-z',
 				'--',
-				`apps/ergoptia/${os}/_generated/`
+				`apps/ergoptia/src/${os}/_generated/`
 			])
 				.map((rel) => rel.split(path.sep).join('/'))
 				.filter((rel) => isSource(rel) && /(action|emit|layer)/.test(path.posix.basename(rel)))

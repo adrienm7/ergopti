@@ -30,7 +30,7 @@ $RuntimeVersion = (Get-Item -LiteralPath $Runtime).VersionInfo.FileVersion
 if ($RuntimeVersion -cnotmatch '^2[.]0[.]26(?:[.]0)?$') { throw 'Use pinned AutoHotkey 2.0.26 x64.' }
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'Use a fresh output directory to retain existing evidence.' }
 $Repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$WindowsRoot = Join-Path $Repository 'apps/ergoptia/windows'
+$WindowsRoot = Join-Path $Repository 'apps/ergoptia/src/windows'
 $NativeRoot = Join-Path $WindowsRoot 'native/nav_event_owner'
 $Probe = Join-Path $WindowsRoot 'tests/hardware/group7_hook_trace.ahk'
 $Header = Join-Path $NativeRoot 'nav_event_owner.h'

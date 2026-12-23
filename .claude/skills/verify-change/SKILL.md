@@ -43,7 +43,7 @@ Two selections are added to the file rules:
   sub-area such as `core/network/` narrows to the tests naming it), each changed
   test file, and the tests that name a changed source no feature owns. The
   runners take the list with `run_all.ahk --files=<list>` and
-  `tests/run.lua --files=<list>` (paths relative to `apps/ergoptia/windows/tests/` or
+  `tests/run.lua --files=<list>` (paths relative to `apps/ergoptia/src/windows/tests/` or
   the Lua driver root). The JS gate runs the feature checks and the checks whose
   script (or a module it requires directly) names a changed file. On Windows both Lua suites run in WSL with the Linux PATH only (the
   appended Windows PATH makes every `command -v` probe crawl); without WSL they

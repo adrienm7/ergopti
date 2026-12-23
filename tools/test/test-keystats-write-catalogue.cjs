@@ -34,7 +34,7 @@ const path = require('node:path');
 const Codegen = require('../codegen/codegen-keystats-queries.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const VECTORS = path.join(SHARED, 'tests', 'corpus', 'keystats', 'write_query_vectors.json');
 
 const silenced = process.emitWarning;

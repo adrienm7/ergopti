@@ -26,6 +26,7 @@ module.exports = function run({ workflow, admitNativePacSelector, PAC_FILTER, PA
 			repository,
 			'apps',
 			'ergoptia',
+			'src',
 			'macos',
 			'launcher',
 			'Tests',
@@ -455,7 +456,7 @@ function stableV101PacCollectorControls(
 		const source = fs.readFileSync(
 			path.join(
 				repository,
-				'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests',
+				'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests',
 				suite + '.swift'
 			),
 			'utf8'

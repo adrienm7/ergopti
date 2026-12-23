@@ -1,6 +1,6 @@
 # Hammerspoon audit scope
 
-Audit `apps/ergoptia/macos/`. Read `hammerspoon-driver`,
+Audit `apps/ergoptia/src/macos/`. Read `hammerspoon-driver`,
 `false-green-tests`, and only the macOS plus workflow topics routed by
 `docs/memory/README.md`.
 

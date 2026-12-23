@@ -99,7 +99,7 @@ const naming = YAML.parse(texts['ci-macos.yml']).jobs['e2e-hs'].steps.find(
 );
 assert.ok(naming, 'the cache key has one naming step');
 for (const input of [
-	'git ls-files -s apps/ergoptia/macos/launcher .github/ci',
+	'git ls-files -s apps/ergoptia/src/macos/launcher .github/ci',
 	'"$ImageOS" "$ImageVersion"',
 	'swift --version',
 	'"$ERGOPTI_DEV_RELEASE_RELEASE"'
@@ -134,7 +134,7 @@ for (const [what, changed] of [
 			/^  package-macos:\n([\s\S]*?)^    steps:\n/m,
 			(block) =>
 				block +
-				'      - uses: actions/cache@v4\n        with:\n          path: apps/ergoptia/macos/launcher/.build\n          key: swift-build\n'
+				'      - uses: actions/cache@v4\n        with:\n          path: apps/ergoptia/src/macos/launcher/.build\n          key: swift-build\n'
 		)
 	]
 ]) {

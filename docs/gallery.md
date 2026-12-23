@@ -52,7 +52,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | **Typing metrics**       | Local SQLite dashboards (WPM over time, delegated keystrokes, n-grams, heatmaps) + a floating live WPM widget                               |
 | **Fully configurable**   | 335 settings, 21 interface languages, every feature optional and toggleable from the menu                                                   |
 
-The three drivers share a single source of truth (`apps/ergoptia/_shared/`)
+The three drivers share a single source of truth (`apps/ergoptia/src/_shared/`)
 for hotstrings, the LLM catalogue, locales, menus and webview UIs — so Windows,
 macOS and Linux behave the same by construction.
 

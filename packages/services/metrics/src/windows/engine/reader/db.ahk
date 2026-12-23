@@ -70,7 +70,7 @@ class KLReadConst {
 ; ================================
 
 ; Resolve the canonical schema.sql path. The shared schema lives at
-; `apps/ergoptia/_shared/metrics/data/db/schema.sql`; _StaticDir already
+; `apps/ergoptia/src/_shared/metrics/data/db/schema.sql`; _StaticDir already
 ; resolves to the right root in both dev and compiled modes.
 KLR_ResolveSchemaPath() {
 		global _SharedDir

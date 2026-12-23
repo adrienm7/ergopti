@@ -86,7 +86,7 @@ Check out `dev` (or the branch to test), set Debug > Log level > DEBUG, then run
 checks in the developer app, writes the report under `docs/field-reports/`, commits and pushes (without `--push`
 the report is only saved locally). Needs Go, the Xcode Command
 Line Tools and python3 3.11.4 or newer; `swift test` needs full Xcode.app (install once from the App Store). Read a
-red step with its `proves` line in `apps/ergoptia/macos/diagnostics/data/field_run.json` and
+red step with its `proves` line in `apps/ergoptia/src/macos/diagnostics/data/field_run.json` and
 [project-macos-field-run-step-details](apps/ergoptia/docs/memory/macos-hammerspoon.md). Report each line as pass, fail or not run.
 
 Field run, no person needed (read the next report):
@@ -301,7 +301,7 @@ Hands needed:
       548 `hs.keycodes.map` lookups) and the slow-callback attributions name the half of the 230 ms cold phase to
       reduce.
 - [ ] <!-- field-point: one_folder_name --> App-named folders (1.2.1, maintainer decision 2026-12-16)
-      ([rules](apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml)): after the first launch of 1.2.1,
+      ([rules](apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml)): after the first launch of 1.2.1,
       `~/Library/Application Support/Ergoptia/` holds `paths.toml` and `RemapRuntime/`, `~/Library/Logs/Ergoptia/` the
       logs, `~/.config/ergoptia/` the configuration (or the custom `ConfigDirPath`, untouched), and the `Ergopti`,
       `ErgoptiPlus` and `ergopti_plus` folders of Application Support, Logs, Caches and `~/.config` are gone (a clash
