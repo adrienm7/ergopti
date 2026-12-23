@@ -43,7 +43,7 @@ const PREPARED_PUMP_MS = 1500;
 const POLL_MS = 100;
 const SCRIPT = 'ergopti_prepared_boot.ahk';
 const TAKE_OVER_MODULE = 'core/lifecycle/engine/reload/take_over.ahk';
-const PREPARED = 'prepared';
+const PREPARED = 'everything is prepared';
 
 /**
  * Every file and folder below the roots, with what a write would change.
@@ -109,7 +109,6 @@ _PreparedBootReport(Reason) {
 	Go := EnvGet("ERGOPTI_PREPARED_BOOT_GO")
 	while !FileExist(Go)
 		Sleep(20)
-	Suspend(false)
 }
 `;
 }
@@ -191,11 +190,11 @@ function readFacts(text) {
  */
 function delayTakeOver(windows) {
 	for (const [file, statement, instead] of [
-		[app.ahk, '\nReloadTakeOver("boot")\n', '\nSuspend(true)\n'],
+		[app.ahk, '\n\tReloadTakeOver("boot")\n', '\n\tBootHotkeyWindowOpen()\n'],
 		[
 			TAKE_OVER_MODULE,
-			'\tState["stage"] := "taking"\n',
-			'\t_PreparedBootReport(Reason)\n\tState["stage"] := "taking"\n'
+			'\tState["reason"] := Reason\n',
+			'\tState["reason"] := Reason\n\t_PreparedBootReport(Reason)\n'
 		]
 	]) {
 		const place = path.join(windows, file);
@@ -278,7 +277,7 @@ async function main() {
 	const session = wine.openSession(1);
 	const env = { ...process.env, ...session.desktops[0].env };
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-prepared-boot-'));
-	const { code, fixture } = createDriver(scratch, true);
+	const { code, fixture } = createDriver(scratch, { wine: true });
 	try {
 		const script = path.join(code.windows, SCRIPT);
 		fs.writeFileSync(script, driverScript());

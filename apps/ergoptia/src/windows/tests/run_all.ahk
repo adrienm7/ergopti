@@ -195,6 +195,7 @@ OnError(_FatalErrorHandler)
 ; The tests run in a process that owns its session: nothing waits here.
 ReloadTakeOver("tests")
 #Include ../core/lifecycle/engine/reload/prepared_files.ahk
+#Include ../core/lifecycle/engine/reload/handover.ahk
 #Include ../core/lifecycle/engine/legacy_exe_rename.ahk
 #Include ../ai/ui/menu/build_coordinator.ahk
 #Include ../_generated/window_titles.ahk
@@ -2482,6 +2483,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/reload/test_second_launch.ahk
 #Include unit/core/lifecycle/engine/reload/test_take_over.ahk
 #Include unit/core/lifecycle/engine/reload/test_prepared_files.ahk
+#Include unit/core/lifecycle/engine/reload/test_handover.ahk
 #Include unit/diagnostics/engine/control/test_driver_control_cli.ahk
 #Include ../diagnostics/ui/healthcheck/collection.ahk
 #Include unit/core/ui/webview/test_warm_hosts.ahk

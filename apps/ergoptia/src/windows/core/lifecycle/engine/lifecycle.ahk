@@ -273,7 +273,7 @@ _ReloadPreservingSuspendNonCritical(SuccessFn, ExistingBundle, RefusedFn,
 		; successor launched; a refusal releases it after the caller's callback.
 		ReleaseFn := OwnBundle ? _ConfigWriteTerminalRelease.Bind(OwnerBundle) : 0
 		ReloadFn := ReloadTerminalInvoke.Bind(OwnerBundle, SuccessFn,
-			LifecycleLaunchSuccessor, ReloadSuccessorPort(), CommitFn, AbortFn,
+			LifecycleLaunchSuccessor.Bind(OwnerBundle), ReloadSuccessorPort(), CommitFn, AbortFn,
 			_ReloadPreservingSuspendRefused.Bind(RefusedFn), ReleaseFn, RetractFn)
 		; The chords of pause time travel with the pause: the successor loads the
 		; new configuration, yet its restored pause keeps the chord that resumes.
@@ -330,13 +330,18 @@ _ReloadPreservingSuspendRefused(CallerRefusedFn, Reason) {
 ; request was refused stayed anonymous and prompted "Could not close the
 ; previous instance" forever. The owned handle lets the hand-off notice a
 ; successor that died while loading and stop one whose request was refused.
+; With the setting script.prepared_reload, it starts beside this instance instead and
+; asks for the keys once it is ready (core/lifecycle/engine/reload/handover.ahk).
+; @param Bundle {Object} The configuration bundle this reload owns.
 ; @returns {Map} The successor's "pid" and owned process "handle".
-LifecycleLaunchSuccessor() {
+LifecycleLaunchSuccessor(Bundle) {
 	LifecycleRetireWorkers()
+	Offer := ReloadHandover_Offer(Bundle)
 	; The successor judges the whole reload against its budget at boot completion
 	; (core/timing/engine/reload_timing.ahk).
-	return ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled,
-		A_AhkPath, A_ScriptFullPath), A_InitialWorkingDir))
+	return ReloadHandover_LaunchWith(ReloadHandover_OfferEnv(), Offer,
+		() => ReloadTimingLaunchStamped(() => ReloadSuccessorLaunch(ReloadSuccessorCommand(A_IsCompiled,
+			A_AhkPath, A_ScriptFullPath, Offer != ""), A_InitialWorkingDir)))
 }
 
 ; Stops the detached workers before a successor launches. A worker that re-runs
@@ -1604,6 +1609,11 @@ Ergopti_OnShutdown(reason, code) {
 		try ExitKeyRelease()
 		catch as Err
 			try LoggerError("Lifecycle", "The keys could not be released before the teardown: {1}.", Err.Message)
+		if (TerminalHandoff is Map) {
+			try ReloadHandover_ReleaseKeys()
+			catch as Err
+				try LoggerError("Lifecycle", "The keys could not be handed to the prepared driver: {1}.", Err.Message)
+		}
 		try LoggerInfo("Lifecycle", "Exit accepted: reason={1} code={2}; no gate refused it.", reason, code)
 		try UninstallCommit(reason)
 		catch as Err

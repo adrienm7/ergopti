@@ -19,8 +19,9 @@
  * 4. Report only. It takes the keyboard of its session: quit the installed
  *    driver first, and run it on a machine nobody types on.
  *
- * Usage: node bench-ahk-reload.cjs [--reloads=5] [--every=15] [--wine]
+ * Usage: node bench-ahk-reload.cjs [--reloads=5] [--every=15] [--prepared] [--wine]
  *   --every is the pause between two presses, in ms.
+ *   --prepared turns script.prepared_reload on: the next driver boots beside this one.
  *   ERGOPTI_AHK_EXE names AutoHotkey64.exe when it is not installed by default.
  * ==============================================================================
  */
@@ -56,6 +57,7 @@ const SETTLE_MS = 4000;
 const EVIDENCE_LINES = 25;
 const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
+const FLAGS = ['--prepared', '--wine'];
 const RELOAD_TIMEOUT_MS = 30_000;
 // Both scripts end themselves after this, whatever the driver refuses: a benchmark
 // leaves no driver behind.
@@ -71,7 +73,7 @@ const WINE_REFUSES = [
 /**
  * Reads the command line.
  * @param {string[]} args The arguments after the script name.
- * @returns {{reloads: number, every: number, wine: boolean}}
+ * @returns {{reloads: number, every: number, prepared: boolean, wine: boolean}}
  */
 function parseArgs(args) {
 	const options = { reloads: DEFAULT_RELOADS, every: DEFAULT_PRESS_MS };
@@ -79,10 +81,12 @@ function parseArgs(args) {
 	for (const arg of args) {
 		const [, name, value] = /^--(reloads|every)=(\d+)$/.exec(arg) || [];
 		if (name && Number(value) >= 1 && Number(value) <= limits[name]) options[name] = Number(value);
-		else if (arg !== '--wine')
-			throw new Error(`Usage: [--reloads=1..${MAX_RELOADS}] [--every=1..${MAX_PRESS_MS}] [--wine]`);
+		else if (!FLAGS.includes(arg))
+			throw new Error(
+				`Usage: [--reloads=1..${MAX_RELOADS}] [--every=1..${MAX_PRESS_MS}] [--prepared] [--wine]`
+			);
 	}
-	return { ...options, wine: args.includes('--wine') };
+	return { ...options, prepared: args.includes('--prepared'), wine: args.includes('--wine') };
 }
 
 /**
@@ -249,30 +253,37 @@ function readPhases(log) {
 	return phases;
 }
 
-module.exports = { createDriver, parseArgs, readGaps, readPhases };
+module.exports = { createDriver, parseArgs, readGaps, readPhases, runReloads };
 
 /**
- * Turns the Ergopti emulation on, which the shipped configuration leaves to the
- * setup wizard: the pressed key then types another letter while it is served.
+ * Turns settings on that the shipped configuration leaves off.
  * @param {string} file The private configuration.
+ * @param {boolean} prepared Whether a reload prepares the next driver.
  */
-function selectErgoptiLayout(file) {
-	const unselected = 'ergopti_variant = "none"';
-	const text = fs.readFileSync(file, 'utf8');
-	if (text.split(unselected).length !== 2)
-		throw new Error('The layout is chosen elsewhere now; this seam must follow.');
-	fs.writeFileSync(file, text.replace(unselected, 'ergopti_variant = "ergopti"'));
+function chooseSettings(file, prepared) {
+	let text = fs.readFileSync(file, 'utf8');
+	// The setup wizard chooses the layout. With the Ergopti emulation the pressed key
+	// types another letter while it is served.
+	const changes = [['ergopti_variant = "none"', 'ergopti_variant = "ergopti"']];
+	if (prepared) changes.push(['prepared_reload = false', 'prepared_reload = true']);
+	for (const [shipped, chosen] of changes) {
+		if (text.split(shipped).length !== 2)
+			throw new Error(`« ${shipped} » is chosen elsewhere now; this seam must follow.`);
+		text = text.replace(shipped, chosen);
+	}
+	fs.writeFileSync(file, text);
 }
 
 /**
  * Builds a private copy of the driver with its own configuration, ready to boot as
  * a user's driver does.
  * @param {string} scratch An empty folder this copy owns.
- * @param {boolean} wine Whether AutoHotkey runs under Wine.
+ * @param {{prepared?: boolean, wine: boolean}} options Whether a reload prepares the
+ *   next driver, and whether AutoHotkey runs under Wine.
  * @returns {{code: {windows: string, close: () => void}, fixture: string}}
  *   `fixture` is its application-data folder.
  */
-function createDriver(scratch, wine) {
+function createDriver(scratch, { prepared = false, wine }) {
 	const code = createStartupCodeFixture(
 		path.join(scratch, 'code'),
 		repoPaths.abs('ergoptia.windows')
@@ -281,7 +292,7 @@ function createDriver(scratch, wine) {
 		const fixture = path.join(scratch, 'fixture');
 		const config = writeConfiguration(fixture, wine);
 		prepareStartupPersonalInclude(code.windows, config);
-		selectErgoptiLayout(path.join(fixture, 'config', 'autohotkey', 'config.toml'));
+		chooseSettings(path.join(fixture, 'config', 'autohotkey', 'config.toml'), prepared);
 		// Outside smoke mode, a driver run from its sources reads this file beside them.
 		fs.writeFileSync(
 			path.join(code.windows, '_generated', 'paths.toml'),
@@ -325,15 +336,23 @@ function ended(child) {
 	});
 }
 
-async function main() {
-	const { reloads, every, wine } = parseArgs(process.argv.slice(2));
+/**
+ * Runs the driver through its reloads while the typist presses the key.
+ * @param {{reloads: number, every: number, prepared: boolean, wine: boolean}} options
+ *   What the command line gives.
+ * @param {(windows: string) => void} [alter] Changes the private copy of the driver
+ *   before it starts.
+ * @returns {Promise<{gaps: object[], phases: object[], log: string}>}
+ */
+async function runReloads({ reloads, every, prepared, wine }, alter = () => {}) {
 	if (!wine && process.platform !== 'win32')
 		throw new Error('This benchmark requires Windows, or Wine with --wine.');
 	const ahk = process.env.ERGOPTI_AHK_EXE || DEFAULT_AHK;
 	if (!fs.existsSync(ahk)) throw new Error('AutoHotkey v2 is missing; set ERGOPTI_AHK_EXE.');
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-reload-benchmark-'));
-	const { code, fixture } = createDriver(scratch, wine);
+	const { code, fixture } = createDriver(scratch, { prepared, wine });
 	try {
+		alter(code.windows);
 		const driver = path.join(code.windows, '.ergopti_reload_benchmark.ahk');
 		const typist = path.join(scratch, 'typist.ahk');
 		fs.writeFileSync(driver, driverScript(app.ahk, reloads));
@@ -379,12 +398,22 @@ async function main() {
 			throw new Error(
 				`${reloads} reloads left ${gaps.length} gaps and ${phases.length} log pairs.`
 			);
-		gaps.forEach((gap, index) => console.log(JSON.stringify({ ...gap, ...phases[index] })));
+		return { gaps, phases, log };
 	} finally {
 		code.close();
 		// Delete only the exact fresh mkdtemp tree owned by this invocation.
 		await fs.promises.rm(scratch, STARTUP_SCRATCH_REMOVAL);
 	}
+}
+
+async function main() {
+	const options = parseArgs(process.argv.slice(2));
+	const { gaps, phases, log } = await runReloads(options);
+	// A reload that fell back to the ordinary one would be measured as a prepared one.
+	const handed = log.split('Keys released to the prepared driver (signaled=true)').length - 1;
+	if (options.prepared && handed !== options.reloads)
+		throw new Error(`Only ${handed} of ${options.reloads} reloads were prepared.`);
+	gaps.forEach((gap, index) => console.log(JSON.stringify({ ...gap, ...phases[index] })));
 }
 
 if (require.main === module) {

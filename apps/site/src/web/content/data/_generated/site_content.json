@@ -10546,6 +10546,34 @@
 					"requires": {
 						"windows": []
 					}
+				},
+				{
+					"path": "script.prepared_reload",
+					"id": "prepared_reload",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Keep the keys working during a reload",
+					"label_key": "menu.script.prepared_reload",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": false,
+							"reason": "Windows only: a reload there starts a new program, which can get ready beside the running one. macOS reloads inside the same program, and on Linux the running one must give the keyboard back first."
+						},
+						"linux": {
+							"available": false,
+							"reason": "Windows only: a reload there starts a new program, which can get ready beside the running one. macOS reloads inside the same program, and on Linux the running one must give the keyboard back first."
+						}
+					},
+					"requires": {
+						"windows": []
+					}
 				}
 			]
 		},
@@ -43093,9 +43121,9 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 393,
+		"settings": 394,
 		"settings_per_os": {
-			"windows": 279,
+			"windows": 280,
 			"macos": 357,
 			"linux": 337
 		},
@@ -43130,7 +43158,7 @@
 		],
 		"tests": {
 			"js_checks": 945,
-			"windows_ahk_files": 2094,
+			"windows_ahk_files": 2097,
 			"macos_lua_files": 2469,
 			"linux_lua_files": 1122,
 			"shared_lua_files": 2

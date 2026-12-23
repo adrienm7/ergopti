@@ -3,8 +3,8 @@
 # A Windows reload that keeps serving the keys
 
 Status: accepted by the maintainer on 2026-12-23, off by default until the
-reports of a real PC are clean. Steps 0 to 2 are done, steps 3 and 4
-are not built. Target: under 0.2 s without a served key.
+reports of a real PC are clean. All steps are built. The setting is
+`script.prepared_reload = true` in `config.toml`; it has no menu row. Target: under 0.2 s without a served key.
 
 ## What a reload costs today
 
@@ -76,10 +76,10 @@ beside the previous driver. It owns nothing until one call, `ReloadTakeOver`:
    suspension. Then it waits for the previous process to end, keys served, before
    it opens the metrics, the tray and everything that has one owner.
 
-Under Wine, this prototype went from 1.0 to 3.6 s without a served key to 164 to
-184 ms, in 7 reloads out of 8; the exit to served keys itself takes about 60 ms.
-The eighth took 1.06 s: a key arrived before the release, in the exit's gates.
-Step 4 must close that case. It was not tried on Windows.
+Under Wine, 63 reloads with a key every 15 ms: from the request to the served keys,
+55 ms in the median and 87 ms at most, where an ordinary reload takes 1.3 to 1.4 s.
+The benchmark's own figure is 0.3 s: Wine's taskbar takes the focus when a tray icon
+appears, and the pressed key reaches nobody meanwhile.
 
 ### Today's path is the same call, made earlier
 
@@ -142,10 +142,11 @@ pending save is settled before the launch.
 | Memory                                        | about doubles (two times 200 MB) for the load and the preparation, one to two seconds                                                        |
 
 The first row needs an honest limit. No AutoHotkey directive starts a script
-suspended, so for the few milliseconds before the first statement two hooks exist.
-Without an answer to the hook this cost a second and one key in 2 reloads of the
-prototype out of 6; with it, none in the next runs. Step 4 reports the longest wait
-at that moment, and the setting stays off if it is not negligible on a real PC.
+suspended, so the successor's hook exists from its load on. It is kept while it
+prepares, passive: every hotkey is suspended, so it lets each key through and asks
+the script nothing. Removing it looked cleaner and hung one boot in 45: AutoHotkey
+gives up on a hook thread that a key still holds, then waits for it for ever
+(`KeyboardHookGuard_KeepHook`). Only one driver ever acts on a key.
 
 ## Steps
 
@@ -160,10 +161,15 @@ at that moment, and the setting stays off if it is not negligible on a real PC.
    `test-ahk-reload-prepared-boot.cjs`. It found two rows of the table nobody
    had listed: hotkeys exempt from the suspension would have run twice, and
    the screen reader flag would have stayed on for good.
-3. **The byte proof and every reason to switch early**, each with a test that
-   changes a file or makes the need appear at that point.
-4. **The launch**, behind one setting, off. On by default only after the
-   maintainer's reports are clean: no lost save, no stuck key, no second hook.
+3. **The byte proof and every reason to switch early.** Done. Any write, move or
+   deletion before the take-over makes it (`FSWriteGate`), so no migration has to know
+   it runs beside another driver; seven real needs are tried on the real driver. The
+   proof is `ReloadPreparedFiles`.
+4. **The launch**, behind one setting, off. Done: `handover.ahk` holds both sides,
+   `test-ahk-reload-prepared.cjs` reloads the real driver while a key is pressed and
+   tries a file changed meanwhile and a previous driver that says nothing. On by
+   default only after the maintainer's reports are clean: no lost save, no stuck key,
+   no second hook.
 
 ## macOS and Linux
 

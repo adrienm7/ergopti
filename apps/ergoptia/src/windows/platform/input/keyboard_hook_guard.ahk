@@ -453,6 +453,65 @@ KeyboardHookGuard_AnswerNow() {
 	_KeyboardHookGuardPeekSent()
 }
 
+/**
+ * Keeps the keyboard hook installed while the hotkeys are suspended. It then lets
+ * every key through and asks this thread nothing.
+ *
+ * Without it, suspending the last hotkey makes AutoHotkey end the hook's thread and
+ * wait 500 ms at most. A key that is waiting for a #HotIf answer holds that thread
+ * for up to a second: AutoHotkey gives up, keeps the handle of a thread that ends
+ * later, and its next Hotkey() call waits for that thread for ever (v2.0.26,
+ * WaitHookIdle). One prepared boot in 45 hung that way with a key every 15 ms.
+ */
+KeyboardHookGuard_KeepHook() {
+	InstallKeybdHook(true)
+}
+
+/**
+ * Removes this process's keyboard and mouse hooks, whatever hotkey still asks for
+ * them: another driver takes the keys, and every key it sends would wait here.
+ * @param {Func} RemoveFn Test seam: removes the keyboard hook.
+ * @param {Func} InstallFn Test seam: installs the keyboard hook.
+ * @param {Func} NowFn Test seam: ms.
+ * @returns {Boolean} Whether the hook's thread ended.
+ */
+KeyboardHookGuard_RemoveHooks(RemoveFn := () => InstallKeybdHook(false, true), InstallFn := InstallKeybdHook,
+		NowFn := () => A_TickCount) {
+	; AutoHotkey stops waiting for the thread after 500 ms (KeyboardHookGuard_KeepHook):
+	; a new hook gives it a thread it knows, to be ended in turn.
+	static ATTEMPTS := 3, GAVE_UP_MS := 400
+	InstallMouseHook(false, true)
+	loop ATTEMPTS {
+		KeyboardHookGuard_AnswerUntilQuiet()
+		Started := NowFn.Call()
+		RemoveFn.Call()
+		if NowFn.Call() - Started < GAVE_UP_MS
+			return true
+		KeyboardHookGuard_AnswerNow()
+		InstallFn.Call(true, true)
+	}
+	return false
+}
+
+/**
+ * Answers the keyboard hook until it asks nothing for a moment: one key asks one
+ * question for each hotkey of that key, each after the answer to the last.
+ */
+KeyboardHookGuard_AnswerUntilQuiet() {
+	static QS_SENDMESSAGE := 0x40, QUIET_MS := 2, BUDGET_MS := 50
+	Started := QuietSince := BootClockWallMs()
+	loop {
+		Now := BootClockWallMs()
+		if (DllCall("User32\GetQueueStatus", "UInt", QS_SENDMESSAGE, "UInt") >> 16) & QS_SENDMESSAGE {
+			KeyboardHookGuard_AnswerNow()
+			QuietSince := BootClockWallMs()
+		} else if Now - QuietSince >= QUIET_MS
+			return
+		if Now - Started >= BUDGET_MS
+			return
+	}
+}
+
 ; Delivers the messages other threads sent to this one, and only those.
 _KeyboardHookGuardPeekSent() {
 	; PM_NOREMOVE (0) with PM_QS_SENDMESSAGE (QS_SENDMESSAGE 0x40, shifted 16).

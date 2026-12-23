@@ -12,6 +12,7 @@ reading_font = "default"
 reading_spacing = "default"
 confirm_quit = false
 alt_gr_is_kana_remap = "auto"
+prepared_reload = false
 
 
 

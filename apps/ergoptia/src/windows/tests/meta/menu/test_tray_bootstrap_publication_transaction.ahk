@@ -99,7 +99,9 @@ _TBPT_ColdTrayAppearsLocalizedAndNamed() {
 		FirstNative + 1) == 0, "the localized startup commands are published once")
 	Reveal := _DriverFuncBody("_DriverRevealTrayIcon")
 	Assert(InStr(Reveal, "A_IconHidden := false") > 0, "one owner reveals the tray icon")
-	Normal := InStr(Source, "TrayRevealNamed(TrayStateTipText(A_IsSuspended), _DriverRevealTrayIcon)")
+	; The hotkeys may still be held by the boot itself, which is no pause.
+	Normal := RegExMatch(Source, "ReloadTakeOver_Own\(\(\) => TrayRevealNamed\(\s*"
+		. "TrayStateTipText\(A_IsSuspended && !BootHotkeyWindowHoldsSuspend\(\)\), _DriverRevealTrayIcon\)\)")
 	Assert(Normal > FirstNative, "a normal boot names its icon in the configured locale, then shows it")
 	FirstRun := InStr(Source, "_InstallSafeBootstrapTray(TrayBootstrapInertLabel(ONBOARDING_FIRST_RUN_LOCALE))")
 	Onboarding := InStr(Source, "Onboarding_Run()", , Max(1, FirstRun))

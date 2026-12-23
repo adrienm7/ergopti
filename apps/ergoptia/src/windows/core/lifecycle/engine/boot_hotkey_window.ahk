@@ -76,6 +76,16 @@ BootHotkeyWindowClose(State := _BootHotkeyWindowState(), SuspendFn := Suspend) {
 }
 
 /**
+ * Whether the window is open: a boot that prepares beside the previous driver opens
+ * it at its first statement.
+ * @param {Map} State The window, the process's own by default.
+ * @returns {Boolean}
+ */
+BootHotkeyWindowIsOpen(State := _BootHotkeyWindowState()) {
+	return State["stage"] == "open"
+}
+
+/**
  * Whether the current suspension is this window's own, not a user's pause.
  * @param {Map} State The window, the process's own by default.
  * @returns {Boolean}

@@ -267,8 +267,10 @@ assert.deepEqual(
 assert.deepEqual(Reload.parseArgs(['--reloads=2', '--every=120']), {
 	reloads: 2,
 	every: 120,
+	prepared: false,
 	wine: false
 });
+assert.equal(Reload.parseArgs(['--prepared']).prepared, true);
 for (const wrong of [['--reloads=0'], ['--every=5000'], ['x']])
 	assert.throws(() => Reload.parseArgs(wrong), /Usage/);
 console.log('[OK] a reload is measured by the keys that came out, and split by the log.');

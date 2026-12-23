@@ -105,6 +105,9 @@ if A_IsCompiled {
 }
 ; The launch tick of the reload this process completes (core/timing/engine/reload_timing.ahk),
 ; taken before any child can inherit it; judged once the boot completes.
+; A driver started beside the one it replaces: it prepares, then asks for the keys.
+; First of all, since AutoHotkey armed the static hotkeys before this statement.
+global _ReloadIsPrepared := ReloadHandover_TakeInherited()
 global _ReloadInheritedLaunchTick := ""
 try _ReloadInheritedLaunchTick := ReloadTimingTakeInherited()
 global _ReloadSuccessorStartTick := A_TickCount
@@ -139,6 +142,8 @@ global _ReloadSuccessorStartTick := A_TickCount
 #Include core/lifecycle/engine/reload/second_launch.ahk
 #Include core/lifecycle/engine/reload/single_instance_gate.ahk
 #Include core/lifecycle/engine/reload/take_over.ahk
+#Include core/lifecycle/engine/reload/prepared_files.ahk
+#Include core/lifecycle/engine/reload/handover.ahk
 #Include core/lifecycle/engine/legacy_exe_rename.ahk
 global DRIVER_MUTEX_NAME := "Local\ErgoptiaDriver"
 ; The former driver's mutex is held too, after this one (the same order in every
@@ -165,7 +170,10 @@ if (A_IsCompiled && !_DriverIsDetachedWorker && _DriverStartupSmokeDir == "")
 	_LegacyRenameRetirePath := LegacyRename_TakeInheritedRetire(&_LegacyRenameOutcome)
 if !(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "")
 	ReloadTakeOver_Own(_DriverTakeSingleOwnership)
-ReloadTakeOver("boot")
+if _ReloadIsPrepared
+	ReloadTakeOver_Prepare(ReloadHandover_Ask)
+else
+	ReloadTakeOver("boot")
 ; Becomes the only driver, or ends this process.
 _DriverTakeSingleOwnership() {
 	global _DriverMutexHandle, _DriverMutexDecision
@@ -191,13 +199,16 @@ _DriverTakeSingleOwnership() {
 				if (_SecondLaunchReason == "")
 					Suspend(false)
 			} else if (_DriverMutexWait == SECOND_LAUNCH_STILL_OWNED && _DriverAfterReload) {
-				; The same release: the previous instance no longer answers its keys.
-				Suspend(true)
+				; The same release: the previous instance no longer answers its keys. A
+				; prepared driver serves them by now, or holds its hotkeys itself.
+				Holds := !A_IsSuspended && !ReloadTakeOver_HasOnlyKeys() && !_ReloadIsPrepared
+				if Holds
+					Suspend(true)
 				_SecondLaunchResult := SecondLaunch_AwaitExit(
 					SecondLaunch_Ports(_DriverMutexHandle), DRIVER_TAKEOVER_WAIT_MS)
 				_DriverMutexWait := _SecondLaunchResult["wait"]
 				_SecondLaunchReason := _SecondLaunchResult["reason"]
-				if (_SecondLaunchReason == "")
+				if (_SecondLaunchReason == "" && Holds)
 					Suspend(false)
 			}
 			if DriverMutex_WaitFailed(_DriverMutexWait)
@@ -922,7 +933,8 @@ I18nInit(_IniCache)
 ; language (the Linux daemon had the same order bug, test_i18n_is_ready_before_the_tray).
 _InstallNativeStartupTray(ObjBindMethod(_TrayStartupCommands, "Request"))
 ; Two icons side by side would be two drivers for the user.
-ReloadTakeOver_Own(() => TrayRevealNamed(TrayStateTipText(A_IsSuspended), _DriverRevealTrayIcon))
+ReloadTakeOver_Own(() => TrayRevealNamed(
+	TrayStateTipText(A_IsSuspended && !BootHotkeyWindowHoldsSuspend()), _DriverRevealTrayIcon))
 BootProfile_Stamp("Config parsed (TOML + i18n)")
 
 ; Resolve _ALTGR_KANA_FIXUP: TOML override (ScriptInformation["AltGrIsKanaRemap"])
@@ -976,6 +988,7 @@ _DriverStartUpdateChecks() {
 	try Updater_InitTrayNotifyHandler()
 }
 ReloadTakeOver_Own(_DriverStartUpdateChecks)
+ReloadHandover_ReportFallback()
 LoggerStart("ErgoptiPlus", "Booting ErgoptiPlus driver (pid={1}, script='{2}')…", DriverPid, bootScriptName)
 ; Boot phase profiling — emits one INFO line per phase so a slow start can be
 ; diagnosed from the log alone (see core/logger/engine/boot_profiler.ahk).
@@ -1437,7 +1450,7 @@ _DriverStartKeyboardHook() {
 	}
 	BootProfile_StageEnd("keyboard hook", "unified hook armed")
 }
-ReloadTakeOver_Own(_DriverStartKeyboardHook)
+ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 
 #Include core/ui/ui/editors.ahk
 
@@ -1469,7 +1482,8 @@ BootProfile_StageBegin("layout and remaps")
 ; Every dynamic hotkey of the stage is created suspended and the suspension
 ; lifted once: AutoHotkey re-manifests all hotkeys after each enabled creation,
 ; a cost quadratic in their number (core/lifecycle/engine/boot_hotkey_window.ahk).
-BootHotkeyWindowOpen()
+if !BootHotkeyWindowIsOpen()
+	BootHotkeyWindowOpen()
 _RegisterScriptAltGrHotkeys()
 ; Update the original static slots in place: creating runtime variants would
 ; move the direct digits behind the static typing tap-hold roll variants.
@@ -1518,7 +1532,9 @@ BootProfile_Mark("LAYOUT: tap-holds and navigation registered")
 ; it re-manifested every hotkey. Its admission does not read the window's own
 ; suspension as a pause (StarSlotPaused).
 StarSlotStart()
-BootHotkeyWindowClose()
+; A prepared driver serves no key before it has them.
+if ReloadTakeOver_IsDone()
+	BootHotkeyWindowClose()
 ; The module now only DEFINES RegisterAllHotstrings(); invoke it here so the
 ; registration runs at the same boot point (and A_InputLevel) as before the
 ; in-process refactor. A_InputLevel is still 2 from the #InputLevel 2 above.
@@ -1534,7 +1550,7 @@ BootProfile_Mark("Layout/shortcuts/tap-holds + AltGr registered")
 ; observing keystrokes, so a Reload that landed mid-AltGr cannot leave this fresh
 ; process stuck on the AltGr layer for the first keystrokes (transient
 ; « AltGr bloqué »). See _ReleasePhantomModifiers in core/lifecycle/engine/lifecycle.ahk.
-ReloadTakeOver_Own(_ReleasePhantomModifiers)
+ReloadTakeOver_OwnKeys(_ReleasePhantomModifiers)
 ; Every trigger registers before ready except the autocorrection (0.3-0.6 s;
 ; maintainer decision of 12 December 2026: about a second without it after each
 ; load) and the emoji and symbol sections (about 1,600 rows): their sequence
@@ -1556,7 +1572,7 @@ else {
 	BootProfile_Mark("Hotstrings registered (common autocorrection unavailable)")
 }
 ; The last point where the keys can be taken: from here on they are served.
-ReloadTakeOver("prepared")
+ReloadTakeOver_Keys("everything is prepared")
 BootProfile_StageBegin("prefix watcher")
 HotstringPrefixWatcherInit()
 ; Install the shared low-level keyboard arbiter after the prefix InputHook. Its
@@ -1569,7 +1585,13 @@ if !_DriverSmokeInputQuarantined
 	KeyboardArbiterEnsureForLedger()
 BootProfile_StageEnd("prefix watcher")
 BootProfile_Mark("Prefix watcher started")
+; Whatever made this boot take over, and whenever it did, its hotkeys start here at
+; the latest.
+if BootHotkeyWindowIsOpen()
+	BootHotkeyWindowClose()
 ReloadTimingKeysServed(_ReloadInheritedLaunchTick, _ReloadSuccessorStartTick)
+; What follows needs the previous driver to be gone: the keys do not wait for it.
+ReloadTakeOver("the keys are served")
 ; The metrics start once the keyboard is served: with a long history their recovery
 ; reads the ledger's tail, and no key waits for it. A key struck meanwhile is served
 ; and not counted; when the metrics started first it was neither. The live metrics

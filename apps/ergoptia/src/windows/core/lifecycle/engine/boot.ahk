@@ -80,6 +80,7 @@ if (_DriverStartupSmokeDir == "") {
 ; read. Quarantine is visible and fatal: continuing would let a mixed image
 ; select the wrong config directory and later be persisted as coherent state.
 ConfigTransitionRecoverAtBootOrThrow(_PathsFile)
+ReloadHandover_KeepLocator(_PathsFile)
 global _PathsOverrides := ReadPathsToml(_PathsFile)
 
 ; ConfigDirPath is the single relocatable folder that holds all personal files.
@@ -107,6 +108,9 @@ if !DirExist(_ConfigDir) {
 ; and reach the resolved folder.
 global _LogsDir := LoggerResolveLogsDir(
 		_PathsOverrides.Get(AppDirsLogsOverrideKey(), ""), _DefaultLogsDir)
+
+; Before the first of these files is read.
+ReloadHandover_KeepFiles(_ConfigDir, _LogsDir)
 
 ; Subfolder name for AHK-specific user files under _ConfigDir. Centralised so
 ; a future rename only requires changing this one constant.
