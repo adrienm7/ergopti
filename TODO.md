@@ -526,10 +526,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       input thread (`send_text` and its `sleep_ms` pauses in `hotstrings/engine/injector.lua`). A key pressed meanwhile waits
       too (132 ms at the 95th percentile of a fast roll). Move the waits off the input thread, or type the character
       another way. Measured with `tools/bench/linux_full_catalogue.py` while « the » was still in its text.
-- [ ] **Generate the `v2_2_2` XKB folder for « Install for all users »** (2026-12-20). The catalogue's Ergopti is
-      2.2.2 while `packages/layout/layouts/catalog/platforms/linux` holds `v2_2_0` and `v2_2_1`, so the pkexec install
-      (`layouts/engine/registry/system_install.lua` `VERSION`) installs 2.2.1. Generate it with
-      `xkb_generation/generate_xkb_files.py`, then bump `VERSION` with its test.
 - [ ] **[CI] Confirm the luv 1.44.2 pin of the Linux private runtime** (root cause of the intermittent double free
       at AppImage boot, CI run 47882699395, 2026-12-07). Every Linux package carried Ubuntu 22.04's lua-luv
       1.36.0-0, which keys a directory handle by its address: a closed handle collected after the next `fs_opendir`
