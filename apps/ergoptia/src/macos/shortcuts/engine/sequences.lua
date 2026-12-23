@@ -304,7 +304,7 @@ end
 function M.on_event(event, keycode)
 	local flags = event:getFlags()
 	local decided = CapsWord.running() and M.decides(keycode, flags)
-	if M.on_key_down(keycode, flags, event:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat) ~= 0) then return true end
+	if M.on_key_down(keycode, flags, Host.is_repeat(event)) then return true end
 	if decided then CapsWord.key(event) end
 	return false
 end

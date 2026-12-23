@@ -23,6 +23,7 @@ local I18n = require("core.i18n.engine.i18n")
 local KeyboardMap = require("keyboard.engine.keyboard_map")
 local KeyNames = require("platform.input.keycodes.key_names")
 local SessionWindow = require("core.ui.ui.session_window")
+local SystemLayout = require("keyboard.adapters.system_layout")
 
 local OS = "macos"
 -- The virtual keycodes of a Mac keyboard's own keys (HIToolbox Events.h).
@@ -48,11 +49,11 @@ local function layout()
 	local KeyboardShortcuts = require("shortcuts.engine.keyboard_shortcuts")
 	local base = {}
 	for keycode = 0, LAST_KEYCODE do
-		local character, code = hs.keycodes.map[keycode], KeyboardShortcuts.physical_code(keycode)
+		local character, code = SystemLayout.key(keycode), KeyboardShortcuts.physical_code(keycode)
 		-- A named key reads by its name there (« return »), never by one character.
 		if type(character) == "string" and utf8.len(character) == 1 and code ~= nil then base[code] = character end
 	end
-	return KeyboardMap.over_system(hs.keycodes.currentLayout(), base, Emulation.status().id, Emulation.levels())
+	return KeyboardMap.over_system(SystemLayout.name(), base, Emulation.status().id, Emulation.levels())
 end
 
 
