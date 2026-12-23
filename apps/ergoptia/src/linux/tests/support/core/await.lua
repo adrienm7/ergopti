@@ -59,6 +59,22 @@ function M.line(path)
 	end)
 end
 
+--- Stops a process and waits until it really stopped. The signal is only queued
+--- when kill returns: a SIGTERM sent next could still end the process first.
+--- @param pid number
+--- @return boolean stopped
+function M.stop(pid)
+	assert(uv.kill(pid, "sigstop") == 0)
+	return M.event(function()
+		local handle = io.open("/proc/" .. pid .. "/stat", "r")
+		if not handle then return nil end
+		local text = handle:read("*a")
+		handle:close()
+		-- The state follows the name, which can hold any character
+		return text:match("^.*%) (%a)") == "T"
+	end)
+end
+
 --- Starts a process that lives until the test ends it.
 --- @return number pid
 function M.stand_in()

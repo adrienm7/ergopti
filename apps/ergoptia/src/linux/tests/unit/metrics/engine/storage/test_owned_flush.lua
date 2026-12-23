@@ -3,6 +3,7 @@
 --- Logical ownership regressions. Native SQLite/pipe/process receipts are covered
 --- by run_sqlite_owned_flush_receipts.lua; these ports deliberately stage ACKs.
 local helpers = require("tests.helpers")
+local Await = require("tests.support.core.await")
 local it = require("tests.support.metrics.preferences_fixture").it
 local Fakes = require("tests.fakes")
 local function assert_false(value) helpers.assert_eq(value, false) end
@@ -185,7 +186,7 @@ helpers.describe("native metrics fixture retirement observation", function()
 				end)
 				if handle then
 					pid = actual_pid
-					assert(uv.kill(pid, "sigstop") == 0)
+					assert(Await.stop(pid), "the child must have stopped before anything else reaches it")
 				end
 				return handle, actual_pid, code
 			end
