@@ -264,7 +264,6 @@ global _DefaultLogsDir := _LogsDir
 #Include ../_generated/terminators.ahk
 #Include ../core/text/engine/toml/loader.ahk
 #Include ../hotstrings/engine/catalogue/extension_packs.ahk
-#Include ../hotstrings/engine/catalogue/extension_live.ahk
 #Include ../hotstrings/engine/catalogue/cache.ahk
 #Include ../core/text/engine/toml/config_loader.ahk
 #Include ../settings/engine/migration/migrate.ahk

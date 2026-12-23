@@ -1020,8 +1020,10 @@ _LayMgrWeb_After(Id, Action, OnDone, Options := unset) {
 _LayMgrWeb_ScanPacks() => HotstringExtensions_Scan(_HotstringExtensions_CurrentRoots())
 
 ; Uses the packs found now in this process; the menu forgets the ones it listed.
-_LayMgrWeb_ApplyPacks(Packs) => HotstringExtensions_ApplyLive(Packs,
-	() => (_HS_InvalidatePersonalCache(), _HS_InvalidateCaches(), RebuildHotstringsLive()))
+_LayMgrWeb_ApplyPacks(Packs) {
+	return HotstringExtensions_ApplyLive(Packs,
+		() => (_HS_InvalidatePersonalCache(), _HS_InvalidateCaches(), RebuildHotstringsLive()))
+}
 
 /**
  * Whether two discovered pack lists hold the same packs, folders and files, the

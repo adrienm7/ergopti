@@ -616,7 +616,6 @@ if UIASW_IsWorkerInvocation()
 #Include _generated/terminators.ahk
 #Include core/text/engine/toml/loader.ahk
 #Include hotstrings/engine/catalogue/extension_packs.ahk
-#Include hotstrings/engine/catalogue/extension_live.ahk
 #Include core/text/engine/toml/config_loader.ahk
 BootProfile_Stamp("Hotstring and TOML state initialised")
 ; The config.toml schema migration the boot runs before any reader or writer.
