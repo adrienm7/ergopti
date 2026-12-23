@@ -23,6 +23,8 @@
 
 local M = {}
 
+-- A C name keeps the first type declared in the process, and another module reads
+-- getpwuid through its own struct: this one gets a name of its own.
 local CDEF = [[
 	typedef unsigned int ergopti_upg_id_t;
 	struct ergopti_upg_passwd {
@@ -31,7 +33,7 @@ local CDEF = [[
 	};
 	struct ergopti_upg_group { char *gr_name; char *gr_passwd; ergopti_upg_id_t gr_gid; char **gr_mem; };
 	ergopti_upg_id_t getuid(void);
-	struct ergopti_upg_passwd *getpwuid(ergopti_upg_id_t uid);
+	struct ergopti_upg_passwd *ergopti_upg_getpwuid(ergopti_upg_id_t uid) __asm__("getpwuid");
 	struct ergopti_upg_group *getgrgid(ergopti_upg_id_t gid);
 	void setpwent(void);
 	struct ergopti_upg_passwd *getpwent(void);
@@ -68,7 +70,7 @@ local function system_facts(gid)
 	if not pcall(ffi.typeof, "struct ergopti_upg_group") and not pcall(ffi.cdef, CDEF) then return nil end
 	local read, user, group, accounts = pcall(function()
 		local C = ffi.C
-		local entry = C.getpwuid(C.getuid())
+		local entry = C.ergopti_upg_getpwuid(C.getuid())
 		if entry == nil or entry.pw_name == nil then return nil end
 		local me = { name = ffi.string(entry.pw_name), uid = tonumber(entry.pw_uid), gid = tonumber(entry.pw_gid) }
 		local found = C.getgrgid(gid)

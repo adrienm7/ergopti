@@ -167,7 +167,7 @@ if not Mouse.emit_relative(InputEvent.REL_X, 0) then abort("could not create the
 -- a finger's travel in millimetres.
 -- The writers above may have declared the same libc functions already.
 local declared_c, declaration = pcall(ffi.cdef, [[
-	int open(const char *pathname, int flags);
+	int open(const char *pathname, int flags, ...);
 	int close(int fd);
 	int ioctl(int fd, unsigned long request, ...);
 	long write(int fd, const void *buf, size_t count);
