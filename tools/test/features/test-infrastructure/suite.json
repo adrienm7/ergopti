@@ -1659,6 +1659,15 @@
 			"args": ["tools/lint/check-american-english.cjs"],
 			"repro": "npm run lint:american-english",
 			"always": true
+		},
+		{
+			"id": "platform-stages",
+			"ordinal": 1114,
+			"name": "the release stage of each system comes from the platforms manifest: one value changes every surface, and no text types it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-platform-stages.cjs"],
+			"repro": "npm run test:platform-stages",
+			"always": true
 		}
 	]
 }
