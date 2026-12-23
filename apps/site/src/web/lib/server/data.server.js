@@ -27,7 +27,7 @@ import metrics from '../../content/data/_generated/layout_metrics.json';
 
 import { REFERENCE_CONVENTION, referenceFile } from '../keyboard/referenceLayouts.js';
 import { SITE_GEOMETRY } from '../keyboard/siteGeometry.js';
-import { repoPaths } from './driver-files.server.js';
+import { appText, repoPaths } from './driver-files.server.js';
 import { hotstringFamilies } from './hotstring-catalogue.server.js';
 
 export { content };
@@ -124,11 +124,12 @@ export function betterOn(corpusId, metric, ids) {
 
 /**
  * The measures of every layout on one corpus, best score first.
+ * @param {string|undefined} lang The language of the page's address, none for the default one.
  * @param {string} corpusId The corpus.
  * @param {string[]} metricIds The measures to show after the score.
  * @returns {object} The corpus, its metrics and a row per layout, best values marked.
  */
-export function metricTable(corpusId, metricIds) {
+export function metricTable(lang, corpusId, metricIds) {
 	const corpus = byId(metrics.corpora, corpusId);
 	const shown = metricIds.map((id) => byId(metrics.metrics, id));
 	const complete = corpus.results.filter((result) => !result.incomplete);
@@ -139,10 +140,13 @@ export function metricTable(corpusId, metricIds) {
 	].map((column) => ({ ...column, best: best(column.read, column.better) }));
 	return {
 		id: corpusId,
-		title: corpus.title,
 		licence: corpus.licence,
 		language: corpus.language,
-		metrics: shown.map(({ id, name, unit }) => ({ id, name, unit })),
+		metrics: shown.map(({ id, name, unit }) => ({
+			id,
+			name: appText(name, lang),
+			unit
+		})),
 		rows: [...complete]
 			.sort((a, b) => b.mark - a.mark)
 			.map((result) => ({

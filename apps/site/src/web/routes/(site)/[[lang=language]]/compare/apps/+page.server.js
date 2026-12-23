@@ -1,11 +1,10 @@
-// apps/site/src/web/routes/(site)/compare/apps/+page.server.js
+// apps/site/src/web/routes/(site)/[[lang=language]]/compare/apps/+page.server.js
 
 import { catalogueEntries } from '#lib/server/catalogue.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { ROUTES } from '#lib/navigation.js';
 
-const { t } = translator();
 const CATEGORIES = [
 	'remapper',
 	'text-expander',
@@ -28,14 +27,16 @@ const FEATURES = [
 ];
 
 /** The apps of the catalogue. */
-export function load() {
+export function load({ params }) {
+	const { t } = translator(params.lang);
 	return {
 		head: pageHead({
+			language: params.lang,
 			path: ROUTES.compareApps,
 			title: t('compare.apps.title'),
 			description: t('compare.apps.description')
 		}),
 		features: FEATURES,
-		entries: catalogueEntries(CATEGORIES, FEATURES)
+		entries: catalogueEntries(params.lang, CATEGORIES, FEATURES)
 	};
 }

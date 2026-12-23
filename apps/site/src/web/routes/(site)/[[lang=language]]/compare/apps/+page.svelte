@@ -1,4 +1,4 @@
-<!-- apps/site/src/web/routes/(site)/compare/trainers/+page.svelte -->
+<!-- apps/site/src/web/routes/(site)/[[lang=language]]/compare/apps/+page.svelte -->
 
 <script>
 	import CompareCatalogue from '#lib/components/site/CompareCatalogue.svelte';
@@ -8,4 +8,4 @@
 
 <svelte:head>{@html data.head}</svelte:head>
 
-<CompareCatalogue id="trainers" features={data.features} entries={data.entries} />
+<CompareCatalogue id="apps" features={data.features} entries={data.entries} />

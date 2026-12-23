@@ -50,9 +50,8 @@ This file lists features and fixes. The checks only real hardware can answer are
 
 ## Website still in English only (2026-12-22)
 
-- [ ] **Translate into French:** `/learn` (articles, blog, glossary), `/compare`, `/compare/apps`,
-      `/compare/trainers`, `/developers` with its package pages, and the 404 page. Their links on the French pages end
-      with « (en) » until then.
+- [ ] **Translate into French:** `/learn` (articles, blog, glossary), `/developers` with its package pages, and the
+      404 page. Their links on the French pages end with « (en) » until then.
 
 ## Handover 2026-12-08 (Windows session, read first; checked 2026-12-09 09:40 Paris)
 

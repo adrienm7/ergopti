@@ -509,6 +509,10 @@
 			"how": "Comment nous notons une disposition",
 			"facts": "Ce que chacune fait mieux.",
 			"first": "Première version en {year}",
+			"corpora": {
+				"fr_wikipedia_1m": "Wikipédia, 1 000 000 de phrases (comptages)",
+				"en_wikipedia_1m": "Wikipédia, 1 000 000 de phrases (comptages)"
+			},
 			"languages": {
 				"fr": "Français",
 				"en": "Anglais"
@@ -560,7 +564,7 @@
 		"features": {
 			"key_remapping": "Remappe les touches",
 			"layers": "Couches",
-			"tap_hold": "Double rôle",
+			"tap_hold": "Tap-hold (appui bref ou long)",
 			"combos_chords": "Combinaisons",
 			"per_application_rules": "Règles par application",
 			"text_expansion": "Abréviations",

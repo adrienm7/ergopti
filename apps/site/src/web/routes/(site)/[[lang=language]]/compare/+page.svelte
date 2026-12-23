@@ -1,4 +1,4 @@
-<!-- apps/site/src/web/routes/(site)/compare/+page.svelte -->
+<!-- apps/site/src/web/routes/(site)/[[lang=language]]/compare/+page.svelte -->
 
 <script>
 	import Catalogue from '#lib/components/site/Catalogue.svelte';
@@ -31,7 +31,13 @@
 >
 	<ul class="rankings">
 		{#each data.tables as table (table.id)}
-			<li><Ranking title={language(table)} note={table.title} rows={table.ranking} /></li>
+			<li>
+				<Ranking
+					title={language(table)}
+					note={t(`compare.layouts.corpora.${table.id}`)}
+					rows={table.ranking}
+				/>
+			</li>
 		{/each}
 	</ul>
 	<p class="next-page">
@@ -74,7 +80,10 @@
 			</table>
 		</Scroller>
 		<p class="small">
-			{t('compare.layouts.method', { title: table.title, licence: table.licence })}
+			{t('compare.layouts.method', {
+				title: t(`compare.layouts.corpora.${table.id}`),
+				licence: table.licence
+			})}
 		</p>
 	{/each}
 </Section>

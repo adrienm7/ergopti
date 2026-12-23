@@ -509,6 +509,10 @@
 			"how": "How we score a layout",
 			"facts": "What each one does better.",
 			"first": "First released {year}",
+			"corpora": {
+				"fr_wikipedia_1m": "Wikipedia — 1,000,000 sentences (counts)",
+				"en_wikipedia_1m": "Wikipedia — 1,000,000 sentences (counts)"
+			},
 			"languages": {
 				"fr": "French",
 				"en": "English"
