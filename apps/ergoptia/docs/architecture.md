@@ -216,6 +216,7 @@ graph TD
         WINDOWS_failure_host["FailureHost.ahk"]
         WINDOWS_file_publication["FilePublication.ahk"]
         WINDOWS_file_system["FileSystem.ahk"]
+        WINDOWS_font_family["FontFamily.ahk"]
         WINDOWS_graphics_renderer["GraphicsRenderer.ahk"]
         WINDOWS_http_client["HttpClient.ahk"]
         WINDOWS_info["Info.ahk"]
