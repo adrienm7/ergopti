@@ -26,7 +26,7 @@
  */
 
 import { wholeWords } from './action_legend.js';
-import { LOOKS, checkLook, legend } from './legends.js';
+import { LOOKS, checkLook, legendEntry } from './legends.js';
 import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
 import { deadKeyText, visibleText } from './text.js';
 import { geometryBounds, validateGeometry } from './geometry.js';
@@ -281,15 +281,19 @@ export function buildViewModel(model, geometry, options = {}) {
 				view.legends.push({
 					slot: 'hold',
 					kind: 'function',
-					...legendOf(custom.hold, labels, look)
+					...legendEntry(custom.hold, labels, look)
 				});
 			if (custom.tap)
-				view.legends.push({ slot: 'tap', kind: 'function', ...legendOf(custom.tap, labels, look) });
+				view.legends.push({
+					slot: 'tap',
+					kind: 'function',
+					...legendEntry(custom.tap, labels, look)
+				});
 			view.classes.push('keyviz-tap-hold');
 		} else if (view.legends.length === 0) {
 			const id = custom.legend ?? key.legend;
 			if (id)
-				view.legends.push({ slot: 'single', kind: 'function', ...legendOf(id, labels, look) });
+				view.legends.push({ slot: 'single', kind: 'function', ...legendEntry(id, labels, look) });
 		}
 		// A key the geometry or the page names by its function (Tab, Shift, the
 		// space bar, a tap-hold key) and not by a character it types.
@@ -454,24 +458,6 @@ function merge(legends) {
 	if (out.length === 1 && out[0].span === 'left')
 		return [{ ...out[0], slot: 'single', span: undefined }];
 	return out;
-}
-
-/**
- * A functional legend's symbol and name; a list of ids is a chord, its symbols
- * and names one after another, which stands for no single modifier.
- */
-function legendOf(id, labels, look) {
-	if (Array.isArray(id)) {
-		if (id.length === 0) throw new Error('keyviz: a chord names at least one legend');
-		const parts = id.map((part) => legend(part, labels.legends, look));
-		return {
-			text: parts.map((part) => part.symbol).join(' '),
-			name: parts.map((part) => part.name).join(' + '),
-			legend: null
-		};
-	}
-	const { symbol, name } = legend(id, labels.legends, look);
-	return { text: symbol, name, legend: id };
 }
 
 // A name a screen reader can say as a word: one letter or digit at least.

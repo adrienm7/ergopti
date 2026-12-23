@@ -2,6 +2,7 @@
 
 <script>
 	import '#lib/design/reading.css';
+	import LiveBoard from '#lib/components/site/LiveBoard.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { ROUTES } from '#lib/navigation.js';
 
@@ -21,6 +22,8 @@
 			<a class="title-link" href={data.source}>{t('developers.package.source')}</a>
 		</p>
 	</header>
+
+	{#if data.board}<LiveBoard svg={data.board} />{/if}
 
 	{#each data.sections as { heading, html } (heading)}
 		<section>
@@ -85,7 +88,7 @@
 			padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem) var(--band);
 		}
 
-		.reference > * {
+		.reference > :global(:not(.live-board)) {
 			max-inline-size: 52rem;
 		}
 

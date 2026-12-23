@@ -637,6 +637,13 @@
 			"throws": "Lève",
 			"optional": "facultatif"
 		},
+		"keyviz": {
+			"title": "Essayez.",
+			"lead": "Choisissez un clavier et une couche. Un appui sur Maj, sur Option ou sur une touche morte montre ce qu’elle donne.",
+			"layout": "{@layout}",
+			"drawing": "La disposition {@layout} dessinée sur un clavier de Mac compact",
+			"other": "C’est une bibliothèque pour les pages web, pas Keyviz, l’application de bureau qui montre les touches que vous pressez."
+		},
 		"code_title": "Dessiner n’importe quelle disposition en SVG accessible",
 		"start": {
 			"kicker": "Pour commencer",

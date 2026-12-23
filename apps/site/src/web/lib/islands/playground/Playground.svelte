@@ -56,7 +56,13 @@ visitor starts it; its words come from the page.
 	const lowered = new Map();
 	// The modifiers a finger latched on the drawing, for its next key.
 	const latched = { shift: false, option: false };
-	const LATCHES = { ShiftLeft: 'shift', ShiftRight: 'shift', AltRight: 'option' };
+	// The board is a Mac's: both its Option keys open the layer a PC has under AltGr.
+	const LATCHES = {
+		ShiftLeft: 'shift',
+		ShiftRight: 'shift',
+		AltLeft: 'option',
+		AltRight: 'option'
+	};
 
 	/** Read the catalogue once, the first time the abbreviations are on. */
 	function abbreviations() {

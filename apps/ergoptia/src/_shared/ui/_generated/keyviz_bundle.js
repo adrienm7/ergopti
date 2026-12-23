@@ -913,6 +913,32 @@ var KEYVIZ = (function(exports) {
 			name: names[id] ?? name
 		};
 	}
+	/**
+	* A functional legend's symbol and name; a list of ids is a chord, its symbols
+	* and names one after another, which stands for no single modifier.
+	* @param {string|string[]} id - A LEGENDS id, or the ids of a chord.
+	* @param {{legends: Object<string,string>}} labels - The caller's words.
+	* @param {string} look - One of LOOKS.
+	* @returns {{text: string, name: string, legend: string|null}} What a key shows and says.
+	* @throws {Error} On an unknown id or look, or an empty chord.
+	*/
+	function legendEntry(id, labels, look) {
+		if (Array.isArray(id)) {
+			if (id.length === 0) throw new Error("keyviz: a chord names at least one legend");
+			const parts = id.map((part) => legend(part, labels.legends, look));
+			return {
+				text: parts.map((part) => part.symbol).join(" "),
+				name: parts.map((part) => part.name).join(" + "),
+				legend: null
+			};
+		}
+		const { symbol, name } = legend(id, labels.legends, look);
+		return {
+			text: symbol,
+			name,
+			legend: id
+		};
+	}
 	// packages/layout/keyviz/src/common/geometry.js
 	/**
 	* ==============================================================================
@@ -1173,6 +1199,21 @@ var KEYVIZ = (function(exports) {
 			height,
 			notchX,
 			notchY
+		};
+	}
+	/**
+	* The page's own marks, plus the keys less than one unit high as figures (the
+	* up and down arrows of an Apple board): a pointer cannot aim at them on a board
+	* whose keys are 44 pixels (WCAG 2.5.5), and they type nothing.
+	* @param {object} geometry - A geometry.
+	* @param {Object<string,object>} [keys] - The page's marks by key id, which win.
+	* @returns {Object<string,object>}
+	*/
+	function withFigures(geometry, keys = {}) {
+		const small = geometry.keys.filter((key) => key.h < 1).map((key) => [key.id, { figure: true }]);
+		return {
+			...Object.fromEntries(small),
+			...keys
 		};
 	}
 	// packages/layout/keyviz/src/common/geometries/build.js
@@ -4220,12 +4261,12 @@ var KEYVIZ = (function(exports) {
 				if (custom.hold) view.legends.push({
 					slot: "hold",
 					kind: "function",
-					...legendOf(custom.hold, labels, look)
+					...legendEntry(custom.hold, labels, look)
 				});
 				if (custom.tap) view.legends.push({
 					slot: "tap",
 					kind: "function",
-					...legendOf(custom.tap, labels, look)
+					...legendEntry(custom.tap, labels, look)
 				});
 				view.classes.push("keyviz-tap-hold");
 			} else if (view.legends.length === 0) {
@@ -4233,7 +4274,7 @@ var KEYVIZ = (function(exports) {
 				if (id) view.legends.push({
 					slot: "single",
 					kind: "function",
-					...legendOf(id, labels, look)
+					...legendEntry(id, labels, look)
 				});
 			}
 			if (custom.legend || custom.tap || custom.hold || key.legend) view.classes.push("keyviz-function");
@@ -4393,27 +4434,6 @@ var KEYVIZ = (function(exports) {
 			span: void 0
 		}];
 		return out;
-	}
-	/**
-	* A functional legend's symbol and name; a list of ids is a chord, its symbols
-	* and names one after another, which stands for no single modifier.
-	*/
-	function legendOf(id, labels, look) {
-		if (Array.isArray(id)) {
-			if (id.length === 0) throw new Error("keyviz: a chord names at least one legend");
-			const parts = id.map((part) => legend(part, labels.legends, look));
-			return {
-				text: parts.map((part) => part.symbol).join(" "),
-				name: parts.map((part) => part.name).join(" + "),
-				legend: null
-			};
-		}
-		const { symbol, name } = legend(id, labels.legends, look);
-		return {
-			text: symbol,
-			name,
-			legend: id
-		};
 	}
 	const SAYABLE = /[\p{L}\p{N}]/u;
 	/**
@@ -5584,13 +5604,18 @@ var KEYVIZ = (function(exports) {
 		function drawOptions() {
 			const { layer, deadKey } = state.layerState;
 			const look = currentLook();
-			if (controlled() || layer === "all" && deadKey === null) return {
+			const keys = state.onKey || state.onMove ? state.options.keys : withFigures(state.geometry, state.options.keys);
+			const options = {
 				...state.options,
+				keys
+			};
+			if (controlled() || layer === "all" && deadKey === null) return {
+				...options,
 				look,
 				layerState: state.layerState
 			};
 			return {
-				...state.options,
+				...options,
 				look,
 				...layerStateOptions(state.layerState, overlays())
 			};
