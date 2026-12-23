@@ -224,7 +224,7 @@ windows took 558 s on one core and now runs over all of them (not measured in
 CI yet).
 
 Two more changes follow, not measured yet. Common's E2E jobs start with Integration
-instead of after it. A job no hosted runner took is run once more
+instead of after it. A job no hosted runner took is run again, three times at most
 (`.github/workflows/rerun-unstarted.yml`). It waits beside each push of dev:
 started by `workflow_run`, which GitHub reads from main alone, it had never run.
 The macOS E2E cells also start once the managed Ollama builds are over, whatever
