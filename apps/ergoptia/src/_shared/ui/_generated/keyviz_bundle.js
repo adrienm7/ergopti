@@ -4107,7 +4107,7 @@ var KEYVIZ = (function(exports) {
 	*   Key id to the code whose outputs it shows (with `layer`, that layer only, as
 	*   its base); null shows no output there.
 	* @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
-	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; `tap` and `hold` are
+	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
 	*   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
 	*   text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a
 	*   sign over short words (soft hyphens say where one breaks), its whole name when the words
@@ -4118,6 +4118,8 @@ var KEYVIZ = (function(exports) {
 	*   heat map); `pressed` makes the key a toggle button pressed or not (a key the
 	*   page selects); `badge` is a short mark drawn in the key's top left corner (the
 	*   order a key is typed in), hidden from assistive technology: the page says it;
+	*   `figure` draws the key as an image and not as a control, out of the board's
+	*   arrow path: a key too small to aim at that does nothing on the page;
 	*   `tooltip` is the text a pointer hovering the key shows (its button's SVG title).
 	* @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
 	*   Shift output is its capital shows the capital alone.
@@ -4249,6 +4251,7 @@ var KEYVIZ = (function(exports) {
 			if (view.legends.length === 0) view.classes.push("keyviz-blank");
 			view.name = custom.name ?? keyName(view, labels);
 			view.description = custom.description ?? (key.hand !== void 0 ? `${labels.finger}: ${labels.fingers[key.finger]} ${labels.hands[key.hand]}` : "");
+			if (custom.figure) view.figure = true;
 			if (custom.pressed !== void 0 && !view.toggle && !view.deadState) {
 				view.toggle = true;
 				view.active = custom.pressed;
@@ -4338,7 +4341,7 @@ var KEYVIZ = (function(exports) {
 			"tooltip"
 		]) if (custom[field] !== void 0 && (typeof custom[field] !== "string" || custom[field] === "")) throw new Error(`${where}.${field} must be a non-empty text`);
 		if (custom.action !== void 0) checkAction(`${where}.action`, custom.action);
-		if (custom.pressed !== void 0 && typeof custom.pressed !== "boolean") throw new Error(`${where}.pressed must be a boolean`);
+		for (const field of ["pressed", "figure"]) if (custom[field] !== void 0 && typeof custom[field] !== "boolean") throw new Error(`${where}.${field} must be a boolean`);
 		if (custom.badge !== void 0 && (typeof custom.badge !== "string" || custom.badge === "" || Array.from(custom.badge).length > BADGE_MAX)) throw new Error(`${where}.badge must be a text of 1 to ${BADGE_MAX} characters`);
 	}
 	/**
@@ -4854,11 +4857,12 @@ var KEYVIZ = (function(exports) {
 			key.style ? `style="${escapeXml(styleText(key.style))}"` : "",
 			`transform="${transforms.join(" ")}"`
 		].filter(Boolean);
-		const pressed = drawing.keyRole !== "button" ? null : key.deadState ? key.active : key.toggle ? key.active : null;
+		const keyRole = key.figure ? "img" : drawing.keyRole;
+		const pressed = keyRole !== "button" ? null : key.deadState ? key.active : key.toggle ? key.active : null;
 		const button = [
 			"class=\"keyviz-button\"",
-			`role="${drawing.keyRole}"`,
-			`tabindex="${key.id === focusId ? 0 : -1}"`,
+			`role="${keyRole}"`,
+			key.figure ? "" : `tabindex="${key.id === focusId ? 0 : -1}"`,
 			`aria-label="${escapeXml(key.name)}"`,
 			key.description ? `aria-description="${escapeXml(key.description)}"` : "",
 			pressed === null || pressed === void 0 ? "" : `aria-pressed="${pressed ? "true" : "false"}"`
@@ -5622,7 +5626,7 @@ var KEYVIZ = (function(exports) {
 		}
 		function render(keepFocus) {
 			view = buildViewModel(state.model, state.geometry, drawOptions());
-			if (!view.keys.some((key) => key.id === focusId)) focusId = view.keys.find((key) => !key.classes.includes("keyviz-blank"))?.id ?? null;
+			if (!view.keys.some((key) => key.id === focusId)) focusId = view.keys.find((key) => !key.figure && !key.classes.includes("keyviz-blank"))?.id ?? null;
 			const look = currentLook();
 			root.dataset.look = look;
 			if (typeof state.onMove === "function") root.dataset.movable = "true";
@@ -5716,7 +5720,7 @@ var KEYVIZ = (function(exports) {
 		}
 		function activate(keyId) {
 			const key = view.keys.find((candidate) => candidate.id === keyId);
-			if (!key) return;
+			if (!key || key.figure) return;
 			focusId = keyId;
 			let action = null;
 			if (state.layerKeys !== false) {
@@ -5810,7 +5814,8 @@ var KEYVIZ = (function(exports) {
 			const keyId = target.getAttribute("data-key-id");
 			if (Object.prototype.hasOwnProperty.call(ARROWS, event.key) || Object.prototype.hasOwnProperty.call(ROW_EDGES, event.key)) {
 				const from = view.keys.find((key) => key.id === keyId);
-				const next = Object.prototype.hasOwnProperty.call(ARROWS, event.key) ? nearestKey(view.keys, from, ARROWS[event.key]) : rowEdge(view.keys, from, ROW_EDGES[event.key]);
+				const reachable = view.keys.filter((key) => !key.figure);
+				const next = Object.prototype.hasOwnProperty.call(ARROWS, event.key) ? nearestKey(reachable, from, ARROWS[event.key]) : rowEdge(reachable, from, ROW_EDGES[event.key]);
 				if (next) {
 					move(next.id);
 					showMagnifier(next.id);

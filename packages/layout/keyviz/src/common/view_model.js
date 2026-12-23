@@ -149,7 +149,7 @@ function slotLayers(model, options) {
  *   Key id to the code whose outputs it shows (with `layer`, that layer only, as
  *   its base); null shows no output there.
  * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
- *   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; `tap` and `hold` are
+ *   hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are
  *   legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free
  *   text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a
  *   sign over short words (soft hyphens say where one breaks), its whole name when the words
@@ -160,6 +160,8 @@ function slotLayers(model, options) {
  *   heat map); `pressed` makes the key a toggle button pressed or not (a key the
  *   page selects); `badge` is a short mark drawn in the key's top left corner (the
  *   order a key is typed in), hidden from assistive technology: the page says it;
+ *   `figure` draws the key as an image and not as a control, out of the board's
+ *   arrow path: a key too small to aim at that does nothing on the page;
  *   `tooltip` is the text a pointer hovering the key shows (its button's SVG title).
  * @param {boolean} [options.keycap] - Print keys as keycaps do: a letter whose
  *   Shift output is its capital shows the capital alone.
@@ -316,6 +318,7 @@ export function buildViewModel(model, geometry, options = {}) {
 			(key.hand !== undefined
 				? `${labels.finger}: ${labels.fingers[key.finger]} ${labels.hands[key.hand]}`
 				: '');
+		if (custom.figure) view.figure = true;
 		if (custom.pressed !== undefined && !view.toggle && !view.deadState) {
 			view.toggle = true;
 			view.active = custom.pressed;
@@ -400,8 +403,9 @@ function checkCustomKey(id, custom) {
 		if (custom[field] !== undefined && (typeof custom[field] !== 'string' || custom[field] === ''))
 			throw new Error(`${where}.${field} must be a non-empty text`);
 	if (custom.action !== undefined) checkAction(`${where}.action`, custom.action);
-	if (custom.pressed !== undefined && typeof custom.pressed !== 'boolean')
-		throw new Error(`${where}.pressed must be a boolean`);
+	for (const field of ['pressed', 'figure'])
+		if (custom[field] !== undefined && typeof custom[field] !== 'boolean')
+			throw new Error(`${where}.${field} must be a boolean`);
 	if (
 		custom.badge !== undefined &&
 		(typeof custom.badge !== 'string' ||
