@@ -13,11 +13,12 @@ This file lists features and fixes. The checks only real hardware can answer are
 
 ## Blocks every release: updates from the published versions (2026-12-23)
 
-- [ ] **[macOS, release-blocking for v1.3 and for any dev build] A published version finds what it looks for in the new
-      app.** The swap script of v1.2.0 and v1.2.1-dev.7 reads `boot_ready.lua` at its path before the rename of
-      2026-12-20. Without it the new app opens with no health check and no automatic return, and the previous app stays
-      on disk, so the following update is refused. Ship the file at the old path too, run the published scripts against
-      the new layout in a test, and gate every path a published updater looks for on the three systems.
+- [ ] **[macOS] The real update path is proven: Sparkle, from the published v1.2.0 to a build of today.** The bundle
+      identifier, the app name and the folders inside the bundle changed since: one app left, permissions, login item and
+      settings kept. No CI job updates from a published version yet.
+- [ ] **[macOS, normal priority] A version picked by hand in the Versions window finds `boot_ready.lua`** at the path the
+      published swap scripts read, before the rename of 2026-12-20. Without it there is no health check, and the previous
+      app stays on disk, which refuses the next pick. Users who update through Sparkle are not concerned.
 - [ ] **CI has installed and launched the built package, and updated a published version, on the three systems** since the
       move to `apps/ergoptia/src/`.
 
