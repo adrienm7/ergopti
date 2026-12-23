@@ -684,7 +684,9 @@ const THEME_OWNER_FILES = new Set([
 	repoExpand('{ergoptia.shared}/ui/_generated/theme_scale.css'),
 	repoExpand('{ergoptia.shared}/core/ui/data/native_theme.toml'),
 	repoExpand('{ergoptia.shared}/core/ui/engine/native_theme_data.lua'),
-	repoExpand('{ergoptia.windows}/_generated/native_theme.ahk')
+	repoExpand('{ergoptia.windows}/_generated/native_theme.ahk'),
+	// The pages' canvas, from the same scale, for the Linux windows.
+	repoExpand('{ergoptia.linux}/_generated/page_canvas.lua')
 ]);
 const HEX_BASELINE_PATH = join(REPO_ROOT, repoExpand('{tools}/lint/hex-literal-baseline.json'));
 
