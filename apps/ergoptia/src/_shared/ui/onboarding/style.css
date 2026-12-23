@@ -307,17 +307,6 @@ h1 {
 	z-index: 1;
 }
 
-/* The lists of the page: the browser's own dark list takes its text to 5.3:1. */
-select {
-	background: var(--scale-card);
-	border: 0.09375rem solid var(--scale-border);
-	border-radius: 0.4375rem;
-	color: var(--scale-strong);
-	font: inherit;
-	max-width: 100%;
-	padding: 0.4375rem 0.625rem;
-}
-
 .config-browse {
 	border-radius: 0 0.4375rem 0.4375rem 0;
 	flex-shrink: 0;

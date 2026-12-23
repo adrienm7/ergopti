@@ -31,8 +31,8 @@
  *    must reach 4.5:1 on its badge, on the card, on the page, in both themes.
  * 6. Once every page told the browser it has a dark appearance, the drop-down
  *    lists a page left to the browser turned grey, their text at 5.3:1: the
- *    trainer, the Try page and the first-run window. Only the full scan of the
- *    site saw it, hours after the push. A page showing a list gives it both its
+ *    trainer and the Try page. Only the full scan of the site saw it, hours
+ *    after the push. A page showing a list gives it both its
  *    colours.
  * The dataviz palette validator's run (colour-blind separation included) is
  * recorded in docs/audits/accessibility/README.md.
@@ -43,9 +43,8 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
-const postcss = require('postcss');
 const { shared } = require('../lib/paths.cjs');
+const { checkLists } = require('./lib/list-colours.cjs');
 
 // The generated colour scale first: theme.css maps its dialog look onto it.
 const THEME =
@@ -486,70 +485,10 @@ for (const dark of [false, true]) {
 }
 
 // 8/ The drop-down lists of the shared pages
-/** Whether a page shows a list: in its markup, or created by its scripts. */
-const LIST = /<select\b|createElement\('select'\)|\bel\('select'/;
-/** A list keyviz draws, which its own stylesheet colours, is not the page's. */
-const KEYVIZ_RULE = /\.keyviz/;
-
-/**
- * The colours a page's stylesheets give its lists.
- * @param {string[]} sheets - The text of the page's stylesheets.
- * @returns {{background: string|null, color: string|null}} The last value of each, or null.
- */
-function listColours(sheets) {
-	const found = { background: null, color: null };
-	for (const sheet of sheets)
-		postcss.parse(sheet).walkRules(/\bselect\b/, (rule) => {
-			if (KEYVIZ_RULE.test(rule.selector)) return;
-			rule.walkDecls(/^(background|background-color|color)$/, (declaration) => {
-				found[declaration.prop === 'color' ? 'color' : 'background'] = declaration.value;
-			});
-		});
-	return found;
-}
-assert.deepEqual(
-	listColours(['select { font: inherit } .keyviz-root select { color: red; background: red }']),
-	{ background: null, color: null },
-	'a list left to the browser must be seen'
-);
-const listPages = fs
-	.readdirSync(shared('ui'), { withFileTypes: true })
-	.filter((entry) => entry.isDirectory() && fs.existsSync(shared('ui', entry.name, 'index.html')))
-	.map((entry) => entry.name)
-	.filter((id) =>
-		fs
-			.readdirSync(shared('ui', id))
-			.filter((name) => name === 'index.html' || name.endsWith('.js'))
-			.some((name) => LIST.test(fs.readFileSync(shared('ui', id, name), 'utf8')))
-	);
-for (const known of ['ergotype', 'layout_try', 'onboarding'])
-	assert.ok(listPages.includes(known), `${known} shows lists`);
-for (const id of listPages) {
-	const html = fs.readFileSync(shared('ui', id, 'index.html'), 'utf8');
-	const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
-		// A version after « ? » makes a browser read the file again.
-		.map((link) => path.join(shared('ui', id), link[1].split('?')[0]))
-		.filter((file) => fs.existsSync(file))
-		.map((file) => fs.readFileSync(file, 'utf8'));
-	const colours = listColours(sheets);
-	assert.ok(
-		colours.background !== null && colours.color !== null,
-		`${id}: its lists keep the browser's colours, 5.3:1 in the dark appearance`
-	);
-	// A pair written straight in the theme's tokens is measured; a page's own names are its scan's.
-	const names = [colours.color, colours.background].map(
-		(value) => value.match(/^var\(--((?:theme|scale)-[a-z0-9-]+)\)$/)?.[1]
-	);
-	if (names.includes(undefined)) continue;
-	for (const dark of [false, true]) {
-		const [text, back] = names.map((name) => channels(themeColour(name, dark)));
-		const ratio = contrast(text, back);
-		assert.ok(
-			ratio >= ENHANCED_CONTRAST,
-			`${dark ? 'dark' : 'light'} ${id} list: ${ratio.toFixed(2)}:1`
-		);
-	}
-}
+checkLists(shared('ui'), (text, back, dark, what) => {
+	const ratio = contrast(...[text, back].map((name) => channels(themeColour(name, dark))));
+	assert.ok(ratio >= ENHANCED_CONTRAST, `${what}: ${ratio.toFixed(2)}:1`);
+});
 
 console.log(
 	'test-app-colour-contrast: OK (heatmap edge, finger hues, metrics text, onboarding, download window, section marks, neutral score, AAA text tokens, drop-down lists)'

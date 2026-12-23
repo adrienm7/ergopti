@@ -22,13 +22,12 @@ board its readers would mount, with the package's own look and selectors.
 <section class="live-board" aria-labelledby="live-board">
 	<h2 id="live-board">{t('developers.keyviz.title')}</h2>
 	<p>{t('developers.keyviz.lead')}</p>
-	<div
-		class="place"
+	<figure
 		data-live-board="{resolve('/')}js/keyviz/index.js"
 		data-layout={t('developers.keyviz.layout')}
 	>
 		<Drawing {svg} label={t('developers.keyviz.drawing')} />
-	</div>
+	</figure>
 	<p>{t('developers.keyviz.other')}</p>
 </section>
 
@@ -49,13 +48,13 @@ board its readers would mount, with the package's own look and selectors.
 		}
 
 		/* Holds the live board's height, so that its arrival moves nothing below. */
-		.place {
+		figure {
 			min-block-size: 34rem;
 			min-inline-size: 0;
 		}
 
 		/* The still drawing shows whole, as wide as the page. */
-		.place > :global(.keyviz-root > .keyviz) {
+		:global(:where([data-live-board]) .keyviz) {
 			min-inline-size: 0;
 		}
 	}

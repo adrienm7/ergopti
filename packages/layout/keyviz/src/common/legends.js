@@ -110,3 +110,26 @@ export function legend(id, names = {}, look = LOOKS[0]) {
 		name: names[id] ?? name
 	};
 }
+
+/**
+ * A functional legend's symbol and name; a list of ids is a chord, its symbols
+ * and names one after another, which stands for no single modifier.
+ * @param {string|string[]} id - A LEGENDS id, or the ids of a chord.
+ * @param {{legends: Object<string,string>}} labels - The caller's words.
+ * @param {string} look - One of LOOKS.
+ * @returns {{text: string, name: string, legend: string|null}} What a key shows and says.
+ * @throws {Error} On an unknown id or look, or an empty chord.
+ */
+export function legendEntry(id, labels, look) {
+	if (Array.isArray(id)) {
+		if (id.length === 0) throw new Error('keyviz: a chord names at least one legend');
+		const parts = id.map((part) => legend(part, labels.legends, look));
+		return {
+			text: parts.map((part) => part.symbol).join(' '),
+			name: parts.map((part) => part.name).join(' + '),
+			legend: null
+		};
+	}
+	const { symbol, name } = legend(id, labels.legends, look);
+	return { text: symbol, name, legend: id };
+}

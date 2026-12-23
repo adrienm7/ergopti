@@ -36,6 +36,7 @@ import { renderSvgParts, renderTable } from '../common/render.js';
 import { deadKeyText } from '../common/text.js';
 import { LOOKS, checkLook } from '../common/legends.js';
 import { getGeometry } from '../common/geometries/index.js';
+import { withFigures } from '../common/geometry.js';
 import {
 	INITIAL_LAYER_STATE,
 	layerStateChoices,
@@ -301,22 +302,13 @@ export function mountKeyviz(container, config) {
 	const overlays = () => state.overlays ?? {};
 
 	/** The options the board is drawn with. */
-	/**
-	 * The page's keys, and the half-height arrows as figures: under 44 pixels high
-	 * (WCAG 2.5.5), they do nothing here unless the page listens to its keys.
-	 */
-	function drawnKeys() {
-		const keys = { ...(state.options.keys ?? {}) };
-		if (state.onKey || state.onMove) return keys;
-		for (const key of state.geometry.keys)
-			if (key.h < 1 && !keys[key.id]) keys[key.id] = { figure: true };
-		return keys;
-	}
-
 	function drawOptions() {
 		const { layer, deadKey } = state.layerState;
 		const look = currentLook();
-		const options = { ...state.options, keys: drawnKeys() };
+		// A page that listens to its keys may want a press on the smallest ones too.
+		const own = state.onKey || state.onMove;
+		const keys = own ? state.options.keys : withFigures(state.geometry, state.options.keys);
+		const options = { ...state.options, keys };
 		// A board left on every slot keeps the options its page gave it.
 		if (controlled() || (layer === 'all' && deadKey === null))
 			return { ...options, look, layerState: state.layerState };
