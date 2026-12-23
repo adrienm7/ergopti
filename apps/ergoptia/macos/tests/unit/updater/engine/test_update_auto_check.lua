@@ -16,114 +16,11 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local MAC_ASSETS = require("tests.support.updater.macos_release_assets").member()
-local SEED = "7f3a9c21e5b04d68"
-local T0 = 1700000000
-local URL = "https://api.github.com/repos/adrienm7/ergopti/releases?per_page=100"
-local FEED_URL = "https://github.com/adrienm7/ergopti/releases.atom"
-
-local function read_defaults()
-	local handle = assert(io.open(helpers.shared("updater/data/defaults.json"), "rb"))
-	local decoded = Json.decode(handle:read("*a"))
-	handle:close()
-	return decoded
-end
-
-local function load_module()
-	package.loaded["updater.engine.auto_check"] = nil
-	return require("updater.engine.auto_check")
-end
-
-local LIST = '[{"tag_name":"v1.0.1-dev.150","prerelease":true,"published_at":"2026-09-02T00:00:00Z",' .. MAC_ASSETS .. '},'
-	.. '{"tag_name":"v1.0.1-dev.149","prerelease":true,"published_at":"2026-09-01T00:00:00Z",' .. MAC_ASSETS .. '}]'
-
---- Builds an owner over recording ports. ctx: owner, timers, requests,
---- storage (values), clock, announced, state, saves.
-local function build(opts)
-	local AutoCheck = load_module()
-	local defaults = read_defaults()
-	local ctx = {
-		timers = {}, requests = {}, values = {}, clock = { now = opts.now }, announced = {},
-		state = opts.state or {}, saves = 0, paused = opts.paused == true, responses = opts.responses or {},
-		channel = "dev", pending = {},
-	}
-	ctx.state_key = defaults.check_state.storage_key
-	ctx.list_key = defaults.check_state.list_storage_key
-	if opts.record then ctx.values[ctx.state_key] = opts.record end
-	if opts.list_copy then ctx.values[ctx.list_key] = opts.list_copy end
-	ctx.timing = defaults.timing
-	local function transport()
-		return {
-			get = function(url, headers, callback)
-				ctx.requests[#ctx.requests + 1] = { url = url, headers = headers }
-				if opts.http_throw then error("transport refused") end
-				if opts.defer then ctx.pending[#ctx.pending + 1] = callback; return true end
-				local response = table.remove(ctx.responses, 1)
-				callback(response)
-				return true
-			end,
-		}
-	end
-	ctx.owner = AutoCheck.new({
-		state = ctx.state,
-		save = function() ctx.saves = ctx.saves + 1; return opts.save_refused ~= true end,
-		channel = function() return ctx.channel end,
-		is_paused = function()
-			if opts.pause_error then error("pause state unavailable") end
-			if opts.pause_unknown then return nil end
-			return ctx.paused
-		end,
-		on_available = function(release)
-			ctx.announced[#ctx.announced + 1] = release.tag
-			if ctx.notification_hook then ctx.notification_hook() end
-			if ctx.notification_refusal == "throw" then error("notification unavailable") end
-			return ctx.notification_refusal ~= "false"
-		end,
-		config = {
-			timing = defaults.timing, state_key = ctx.state_key, list_key = ctx.list_key, releases_url = URL,
-			feed_url = FEED_URL, timeout_sec = 15,
-		},
-		timer = {
-			after = function(delay, fn)
-				if opts.timer_refused == true then return nil, false end
-				local handle = { delay = delay, fn = fn, armed = true }
-				ctx.timers[#ctx.timers + 1] = handle
-				return handle, opts.timer_refused ~= "live"
-			end,
-			cancel = function(handle)
-				if opts.cancel_refused then return false end
-				handle.armed = false
-				return true
-			end,
-		},
-		storage = {
-			get = function(key, default)
-				if key == ctx.state_key and ctx.record_read_error then return default end
-				local v = ctx.values[key]; if v == nil then return default end; return v
-			end,
-			read_exact = function(key)
-				if key == ctx.state_key and ctx.record_read_error then return false, nil end
-				return true, ctx.values[key]
-			end,
-			set = function(key, value) ctx.values[key] = value; return true end,
-		},
-		http = transport(), manual_http = transport(),
-		failure_contract = AutoCheck.failure_contract(),
-		now = function() return ctx.clock.now end,
-		current_version = function() return "1.0.1-dev.140" end,
-		installed_channel = function() return "dev" end,
-	})
-	return ctx
-end
-
-local function last_timer(ctx) return ctx.timers[#ctx.timers] end
-
-local function fire(ctx)
-	local handle = last_timer(ctx)
-	helpers.assert_true(handle ~= nil and handle.armed, "a timer must be armed")
-	handle.armed = false
-	handle.fn()
-end
+local Fixture = require("tests.support.updater.auto_check_fixture")
+local MAC_ASSETS, SEED, T0, URL, FEED_URL, LIST = Fixture.MAC_ASSETS, Fixture.SEED, Fixture.T0, Fixture.URL,
+	Fixture.FEED_URL, Fixture.LIST
+local read_defaults, load_module, build = Fixture.read_defaults, Fixture.load_module, Fixture.build
+local last_timer, fire, check_now = Fixture.last_timer, Fixture.fire, Fixture.check_now
 
 helpers.describe("updater.auto_check (macOS): Lua owns the cadence and the check", function()
 	helpers.it("refuses a storage port without exact-read capability", function()
@@ -549,13 +446,6 @@ local MIXED = '[{"tag_name":"v1.0.0","prerelease":false,"published_at":"2026-09-
 
 local UP_TO_DATE = '[{"tag_name":"v1.0.1-dev.140","prerelease":true,"published_at":"2026-08-01T00:00:00Z",' .. MAC_ASSETS .. '},'
 	.. '{"tag_name":"v1.0.1-dev.139","prerelease":true,"published_at":"2026-07-31T00:00:00Z",' .. MAC_ASSETS .. '}]'
-
---- Runs one manual check and returns its answers.
-local function check_now(ctx, channel)
-	local answers = {}
-	local dispatched = ctx.owner.check_now(channel, function(result) answers[#answers + 1] = result end)
-	return answers, dispatched
-end
 
 helpers.describe("updater.auto_check (macOS): the manual check answers the update-check window", function()
 	helpers.it("answers a manual check without overwriting an unreadable record", function()

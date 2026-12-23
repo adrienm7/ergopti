@@ -771,6 +771,7 @@ InstallSendNoOps()
 #Include meta/core/lifecycle/engine/shutdown/test_uninstall_shutdown_gate.ahk
 #Include meta/core/lifecycle/engine/shutdown/test_exit_retires_native_hooks.ahk
 #Include unit/updater/engine/test_channel_registry.ahk
+#Include unit/updater/engine/test_minimum_system.ahk
 #Include unit/updater/engine/test_schedule_vectors.ahk
 #Include unit/updater/engine/test_version_label_vectors.ahk
 #Include unit/updater/engine/test_last_check_vectors.ahk
@@ -2494,6 +2495,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/webview/test_onboarding_open_generation.ahk
 #Include unit/core/ui/webview/test_changelog_open_generation.ahk
 #Include unit/core/ui/webview/test_changelog_restore_authority.ahk
+#Include unit/core/ui/webview/test_page_background.ahk
 #Include unit/core/ui/windows/test_title_captions.ahk
 #Include ../updater/ui/update_check.ahk
 #Include unit/updater/engine/test_result_dialog_states.ahk

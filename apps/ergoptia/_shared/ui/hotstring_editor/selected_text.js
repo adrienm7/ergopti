@@ -11,7 +11,7 @@
  *
  * The host reads the selection before this window takes the focus and hands it
  * over as an intent (openIntent in script.js) whose source is "selection", "word"
- * (at the caret) or "typed" (the last one typed).
+ * (at the caret), "typed" (the last one typed) or "none" (an empty form).
  *
  * FEATURES & RATIONALE:
  * 1. The whole text, its line breaks and its last one included, spelled as
@@ -37,7 +37,9 @@ var SELECTED_TEXT = (function () {
 	const FILLED = {
 		selection: 'editor.hotstrings.selection_filled',
 		word: 'editor.hotstrings.word_filled',
-		typed: 'editor.hotstrings.typed_word_filled'
+		typed: 'editor.hotstrings.typed_word_filled',
+		// Nothing to propose: the form opens empty, without the clipboard either.
+		none: null
 	};
 
 	/**
@@ -77,7 +79,8 @@ var SELECTED_TEXT = (function () {
 	/** Puts the text, or the reason it is refused, in the open form. */
 	function fillForm(intent) {
 		if (intent.too_long) CLIPBOARD_PREFILL.note(tooLong(), false);
-		else CLIPBOARD_PREFILL.fill(intent.output, _t(FILLED[intent.source]));
+		else if (FILLED[intent.source])
+			CLIPBOARD_PREFILL.fill(intent.output, _t(FILLED[intent.source]));
 		document.getElementById('e-trig').focus();
 	}
 

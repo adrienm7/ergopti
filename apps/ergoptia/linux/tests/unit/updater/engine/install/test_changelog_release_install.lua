@@ -499,6 +499,15 @@ helpers.describe("changelog_bridge: one-click release install", function()
 		helpers.assert_eq(last.backup_path, "/cfg/backups/pre-install-x")
 	end)
 
+	helpers.it("refuses a release this system cannot run, without a backup (minimum-system)", function()
+		local ctx = harness()
+		ctx.manager.system_refusal = function() return { name = "WebKitGTK", minimum = "2.36", current = "2.34.6" } end
+		ctx.bridge.on_message({ action = "install_release", tag = "v0.0.0-dev.139", channel = "dev" }, ctx.state)
+		ctx.restore_modules()
+		helpers.assert_eq(#ctx.events, 0)
+		helpers.assert_eq(progress(ctx)[1].reason_key, "changelog_window.install_error_system")
+	end)
+
 	helpers.it("never installs an archive whose checksum does not match", function()
 		local ctx = harness({ digest = string.rep("00", 32) })
 		ctx.bridge.on_message({ action = "install_release", tag = "v0.0.0-dev.139", channel = "dev" }, ctx.state)

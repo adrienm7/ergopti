@@ -4,7 +4,7 @@
 --- MODULE: Configuration Backup (Linux)
 --- DESCRIPTION:
 --- Binds the shared configuration backup owner (_shared/updater/engine/
---- config_backup.lua, assembled by config_backup_binding.lua) to this driver: the configuration folder, the settings
+--- config_backup.lua, assembled by config_backup/binding.lua) to this driver: the configuration folder, the settings
 --- store beside it (storage.json, which holds the folder override and the tray
 --- choices), the remote API entries (api_keys.json, secret-service references
 --- only, as Windows backs up api_entries.json), and file ports over the shared atomic writer. The Versions window
@@ -31,7 +31,7 @@ local Json        = require("core.text.engine.json")
 local Shell       = require("core.process.adapters.shell_runner")
 local NativeDirectory = require("core.fs.engine.native_directory")
 local Writer      = require("core.text.engine.toml_codec.writer")
-local Binding     = require("updater.engine.config_backup_binding")
+local Binding     = require("updater.engine.config_backup.binding")
 local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local SystemCommands = require("core.process.engine.system_commands")
 

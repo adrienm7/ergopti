@@ -149,13 +149,30 @@ bound by these floors):
    moves; the others are removed by fixing the specificity they fight.
 4. `:where()` cannot lower specificity on WebView2 87 either.
 
-Note: `theme.css` already uses `:where()` and `:is()` (focus ring, target
-sizes, reading preferences), so on WebView2 87 those rules are dropped today;
-the effective Windows floor for them is Chromium 88.
+What the declared floors ran before this pass, checked on 2026-12-22:
+
+- Broken, fixed: `Object.hasOwn` and `Array.at` threw in both dashboards, the
+  hotstring editor, the action picker and the layout windows (Chromium 87 to
+  91 or 92, WebKit before 15.4), and a regular expression lookbehind made the
+  trainer's drills unreadable to WebKit before 16.4. The gate
+  `tools/test/test-app-windows-engine-floor.cjs` parses every app window script
+  for them.
+- Degraded, kept: an engine without `:where()`, `:is()` or `:has()` drops the
+  rules of `theme.css` that use them. The page keeps the browser's own focus
+  ring and loses the 44 px target sizes and the framed Studio's reading
+  settings; nothing it says or does is lost.
+- Degraded, kept: the Studio's `color-mix()` and `@container` rules
+  (Chromium 111 and 105, Safari 16.2 and 16) leave its heat keys uncoloured
+  and its panels in one column. The dashboards no longer use `color-mix()`.
 
 ## Progress
 
-| Date       | Change                                                                                                                                                                                                                           | Effect                                                                                 |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| 2026-12-22 | px to rem in the 26 shared app window sheets (`tools/dev/css-px-to-rem.cjs`)                                                                                                                                                     | px 1,868 → 0 on that surface; browser zoom, reading and accessibility suites unchanged |
-| 2026-12-22 | Colour scale generated from two base hues (`_shared/core/ui/data/web_theme_scale.toml` → `_shared/ui/_generated/theme_scale.css`), hue-sweep test `tools/test/test-web-theme-scale.cjs`; the dialog look of `theme.css` reads it | colour −25 in `theme.css`; dialog text AAA in both appearances for every hue           |
+| Date       | Change                                                                                                                                                                                                                           | Effect                                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 2026-12-22 | px to rem in the 26 shared app window sheets (`tools/dev/css-px-to-rem.cjs`)                                                                                                                                                     | px 1,868 → 0 on that surface; browser zoom, reading and accessibility suites unchanged                         |
+| 2026-12-22 | Colour scale generated from two base hues (`_shared/core/ui/data/web_theme_scale.toml` → `_shared/ui/_generated/theme_scale.css`), hue-sweep test `tools/test/test-web-theme-scale.cjs`; the dialog look of `theme.css` reads it | colour −25 in `theme.css`; dialog text AAA in both appearances for every hue                                   |
+| 2026-12-22 | ID selectors of the app windows become classes, one window per commit; `test-shared-ui-classes-survive-scripts.cjs` refuses a script that erases them                                                                            | id_selector 404 → 0 on that surface (459 → 55 in all)                                                          |
+| 2026-12-22 | The metrics, system and onboarding looks read the generated scale; fifteen category hues with contracts measured on their own tint                                                                                               | colour 486 → 296 on that surface (1,360 → 1,170 in all), of which 226 are the palette of `theme.css`           |
+| 2026-12-22 | px to rem in the Lab, the trainer, the analyzer and the optimizer; `keyviz.css` stays in px, since the website loads it on a root of 14 to 18 px, where its 44 px targets would shrink to 41 px on a phone                       | px 2,954 → 2,003 in all: the website 1,922, `keyviz.css` 79, `HotstringEditor.svelte` 2                        |
+| 2026-12-22 | The dialogs, prompts, editors and the changelog read the scale; the charts' validated palettes are pairs of its source; `keyviz.css` writes each colour once; `theme.css` loses 69 tokens and all its dark blocks                | colour 1,170 → 922, of which 745 on the website; `theme.css` 226 → 94, `keyviz.css` 125 → 69, changelog 29 → 0 |
+| 2026-12-22 | `@layer` leaves the app windows until their floors rise: six sheets unwrapped, refused by `test-app-windows-engine-floor.cjs`; the ratchet counts unlayered rules on the website only                                            | unlayered 3,852 → 1,248, by the rule's new reach, not by a cleanup                                             |

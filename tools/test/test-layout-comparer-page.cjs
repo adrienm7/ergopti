@@ -940,12 +940,12 @@ check(
 	for (const tab of Object.keys(tabMetrics))
 		check(markup.includes(`id="la-charts-${tab}"`), `tab ${tab}: no chart grid`);
 	const parts = Math.max(literal('TRIGRAM_MIX').length, literal('ROW_MIX').length);
-	const theme = fs.readFileSync(shared('ui', 'theme.css'), 'utf8');
+	const scale = fs.readFileSync(shared('ui', '_generated', 'theme_scale.css'), 'utf8');
 	const style = fs.readFileSync(path.join(PAGE_DIR, 'style.css'), 'utf8');
 	for (let slot = 1; slot <= parts; slot++) {
 		check(
-			(theme.match(new RegExp(`--theme-chart-cat-${slot}:`, 'g')) || []).length === 3,
-			`theme.css: --theme-chart-cat-${slot} in light, system dark and chosen dark`
+			(scale.match(new RegExp(`--scale-chart-cat-${slot}:`, 'g')) || []).length === 3,
+			`theme_scale.css: --scale-chart-cat-${slot} in light, system dark and chosen dark`
 		);
 		check(style.includes(`.la-seg-${slot},`), `style.css: no colour for part ${slot}`);
 	}
@@ -1210,7 +1210,7 @@ check(
 	);
 	const css = fs.readFileSync(path.join(PAGE_DIR, 'style.css'), 'utf8');
 	check(
-		css.includes('minmax(min(100%, 240px), 1fr)'),
+		css.includes('minmax(min(100%, 15rem), 1fr)'),
 		'score settings: the weight grid does not reflow to one column at 320 px'
 	);
 	for (let slot = 1; slot <= 6; slot++)

@@ -130,6 +130,19 @@ function M.windows_missing(load_lgi)
 	return nil
 end
 
+--- The installed WebKitGTK version, when its namespace loads in this process.
+--- @param load_lgi function|nil As for M.windows_missing.
+--- @return string|nil version E.g. "2.44.0", nil without WebKitGTK.
+function M.webkit_version(load_lgi)
+	local ok, lgi = (load_lgi or function() return pcall(require, "lgi") end)()
+	if not ok or type(lgi) ~= "table" or type(lgi.require) ~= "function" then return nil end
+	local read, version = pcall(function()
+		local WebKit = lgi.require(M.WEBKIT_NAMESPACE, M.WEBKIT_VERSION)
+		return string.format("%d.%d.%d", WebKit.get_major_version(), WebKit.get_minor_version(), WebKit.get_micro_version())
+	end)
+	return read and version or nil
+end
+
 --- Whether GTK has no display to draw on, whatever its require answered.
 --- @param lgi table The loaded lgi.
 --- @return boolean

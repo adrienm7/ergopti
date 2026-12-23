@@ -5,6 +5,27 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## Every window follows the system's appearance (2026-12-22)
+
+Decided by the maintainer on 2026-12-22: the windows that were always dark
+(changelog, download, token prompt, number prompt, model browser) or always light
+(paths, personal information, release notes) follow the system's light or dark
+appearance. The onboarding was not part of the question and stays light. Action:
+never pin `data-theme` on an app window without a new decision, and give a new
+colour both its values in `web_theme_scale.toml`. On Windows the colour shown
+before the page is drawn comes from `WebView_PageBackground()`.
+
+## The WebView floors rise after v1.3 (2026-12-22)
+
+Decided by the maintainer on 2026-12-22: the app windows will require WebView2
+99, macOS 12.3 and WebKitGTK 2.36, so that `@layer` can be used, but only in the
+release after v1.3, which stays the last one for macOS 11 (and 12.0 to 12.2).
+The higher step (`color-mix()`, `oklch()`) was not chosen. Action: until v1.3 is
+released, keep WebView2 87, macOS 11 and WebKitGTK 2.32, and put no raised floor
+or `@layer` on dev; then follow the plan in
+`docs/audits/quality-bar-2026-12-21/webview-floors.md`. v1.3 has to carry the
+minimum-system check, or its macOS 11 users are offered the next release.
+
 ## The first hotstring preview is drawn at once (2026-12-22)
 
 Decided by the maintainer on 2026-12-22, relayed by the coordinating session, on

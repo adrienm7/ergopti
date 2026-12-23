@@ -751,6 +751,11 @@ local ADAPTER_SPECS = {
 		wired    = true,
 	},
 	{
+		id       = "updater.adapters.host_system",
+		contract = { "version" },
+		wired    = true,
+	},
+	{
 		id       = "core.events.wake_watcher",
 		contract = { "new" },
 		wired    = true,

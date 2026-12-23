@@ -10,11 +10,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
-const {
-	ownPhase,
-	requestActiveCancellation,
-	hasRetainedPhases
-} = require('./run-linux-managed-http-native.cjs');
+const { ownPhase, requestActiveCancellation } = require('./run-linux-managed-http-native.cjs');
+const { endUpdaterRun } = require('./lib/updater-run-end.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const MODES = ['happy', 'wrong_digest', 'smoke_rollback'];
 const COMMON = [
@@ -179,6 +176,17 @@ function executable(name, environment) {
 	}
 	refused();
 }
+/** The files a run copies from the checked repository before it trusts any. */
+const OWNER_INPUTS = [
+	'tools/build/stage-linux-network-runtime.py',
+	'tools/lib/git_bash.py',
+	'tools/test/run-linux-managed-http-phase.py',
+	'tools/__init__.py',
+	'tools/test/prepare-linux-updater-archive-snapshot.py',
+	'tools/lib/git-bash.cjs',
+	'package.json',
+	'tools/build/write_build_stamp.sh'
+];
 async function run({
 	root = ROOT,
 	environment = process.env,
@@ -190,6 +198,7 @@ async function run({
 		return 0;
 	}
 	let phase = 'prerequisites',
+		work,
 		cancelled = false;
 	const deadline = process.hrtime.bigint() + 1800000n * 1000000n;
 	const current = () => {
@@ -211,7 +220,7 @@ async function run({
 			refused();
 		const head = environment.ERGOPTI_MANAGED_NATIVE_EXPECTED_HEAD;
 		if (!/^[0-9a-f]{40}$/.test(head || '')) refused();
-		const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-updater-archive-native-'));
+		work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-updater-archive-native-'));
 		fs.chmodSync(work, 0o700);
 		const env = { ...environment, PYTHONDONTWRITEBYTECODE: '1', LC_ALL: 'C.UTF-8' };
 		// A private Git command must never inherit another repository/index target.
@@ -222,18 +231,8 @@ async function run({
 		delete env.LUA_PATH;
 		if (environment.ERGOPTI_NATIVE_LUA_CPATH) env.LUA_CPATH = environment.ERGOPTI_NATIVE_LUA_CPATH;
 		const ownerRoot = path.join(work, 'owner');
-		const inputs = [
-			'tools/build/stage-linux-network-runtime.py',
-			'tools/lib/git_bash.py',
-			'tools/test/run-linux-managed-http-phase.py',
-			'tools/__init__.py',
-			'tools/test/prepare-linux-updater-archive-snapshot.py',
-			'tools/lib/git-bash.cjs',
-			'package.json',
-			'tools/build/write_build_stamp.sh'
-		];
 		const identities = {};
-		for (const relative of inputs) {
+		for (const relative of OWNER_INPUTS) {
 			ordinary(path.join(root, relative));
 			const bytes = fs.readFileSync(path.join(root, relative));
 			const target = path.join(ownerRoot, relative);
@@ -243,8 +242,8 @@ async function run({
 			if (hash(fs.readFileSync(path.join(root, relative))) !== hash(bytes)) refused();
 		}
 		let serial = 0;
-		const worker = path.join(ownerRoot, inputs[2]);
-		const owner = path.join(ownerRoot, inputs[0]);
+		const worker = path.join(ownerRoot, OWNER_INPUTS[2]);
+		const owner = path.join(ownerRoot, OWNER_INPUTS[0]);
 		async function child(
 			command,
 			args,
@@ -264,7 +263,7 @@ async function run({
 				label,
 				worker,
 				owner,
-				ownerSha: identities[inputs[0]],
+				ownerSha: identities[OWNER_INPUTS[0]],
 				kind,
 				fixtureSha: kind === 'archive' ? hash(fs.readFileSync(args[1])) : undefined,
 				budgetMs,
@@ -314,7 +313,7 @@ async function run({
 			!/^[0-9a-f]{64}$/.test(snapshotReceipt.inventory_sha256 || '')
 		)
 			refused();
-		for (const relative of inputs) {
+		for (const relative of OWNER_INPUTS) {
 			ordinary(path.join(clone, relative));
 			if (hash(fs.readFileSync(path.join(clone, relative))) !== identities[relative]) refused();
 		}
@@ -571,16 +570,11 @@ async function run({
 		);
 		return 1;
 	} finally {
-		// Cancelled/retained children remain referenced by the original owner.
-		// Never unlink source/payload/key evidence or guess native cleanup.
-		if (!hasRetainedPhases()) {
-			process.removeListener('SIGTERM', cancel);
-			process.removeListener('SIGINT', cancel);
-		}
+		endUpdaterRun(cancel, work);
 	}
 }
 if (require.main === module)
 	run().then((status) => {
 		process.exitCode = status;
 	});
-module.exports = { run, pipelineReceipt, payloadInventory, refusalSite };
+module.exports = { run, pipelineReceipt, payloadInventory, refusalSite, OWNER_INPUTS };

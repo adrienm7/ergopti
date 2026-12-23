@@ -28,11 +28,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const postcss = require('postcss');
 const { shared } = require('../lib/paths.cjs');
 
 const UI = shared('ui');
 const THEME = path.join(UI, 'theme.css');
 const THEME_LINK = '<link rel="stylesheet" href="../theme.css" />';
+const SCALE_LINK = '<link rel="stylesheet" href="../_generated/theme_scale.css" />';
 
 /** Text without CSS block comments. */
 function code(css) {
@@ -56,6 +58,8 @@ function pageStylesheets() {
 }
 
 const themeCss = code(fs.readFileSync(THEME, 'utf8'));
+// The generated scale flips the looks that read it, by the same two blocks.
+const scaleCss = code(fs.readFileSync(path.join(UI, '_generated', 'theme_scale.css'), 'utf8'));
 const declared = new Set([...themeCss.matchAll(/(--theme-[\w-]+)\s*:/g)].map((m) => m[1]));
 assert.ok(declared.size > 0, 'theme.css declares no --theme- token');
 
@@ -72,6 +76,27 @@ const stylesheets = pageStylesheets();
 assert.ok(stylesheets.length > 10, `only ${stylesheets.length} shared stylesheet(s) found`);
 
 const failures = [];
+
+// A comment inside a selector list hides that the list goes on: a stray
+// « button:focus-visible, » above a commented rule stretched every focused
+// button of the model browser to the whole width.
+const listsWithComment = (css) => {
+	const found = [];
+	postcss.parse(css).walkRules((rule) => {
+		if (rule.raws.selector && rule.raws.selector.raw.includes('/*')) found.push(rule.selector);
+	});
+	return found;
+};
+assert.equal(
+	listsWithComment('a:focus,\n/* The next rule */\nb { width: 100%; }').length,
+	1,
+	'a comment inside a selector list must be seen'
+);
+for (const sheet of stylesheets) {
+	for (const selector of listsWithComment(fs.readFileSync(path.join(UI, sheet), 'utf8')))
+		failures.push(`${sheet}: a comment splits the selector list « ${selector} »`);
+}
+
 const used = new Set();
 const tokenSheets = new Set();
 const HEX = /(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])/g;
@@ -142,6 +167,10 @@ for (const entry of fs.readdirSync(UI, { withFileTypes: true })) {
 		failures.push(`${entry.name}/index.html: links the theme after another stylesheet`);
 	}
 	if (themeAt !== -1) linked += 1;
+	// The looks of theme.css read the generated scale: without it a page has no
+	// colour at all (the Studio's five framed pages, 2026-12-22).
+	if (themeAt !== -1 && links[themeAt + 1] !== SCALE_LINK)
+		failures.push(`${entry.name}/index.html: links the theme without ${SCALE_LINK} right after it`);
 	// A page whose scripts read tokens loads the theme and theme_tokens.js, in that order.
 	const scripts = [...html.matchAll(/<script\b[^>]*src="([^"?#]+)"/g)].map((m) =>
 		path.posix.normalize(path.posix.join(entry.name, m[1]))
@@ -167,7 +196,7 @@ assert.ok(linked > 0, 'no shared page links the theme');
 // a chosen dark theme cannot drift from the system's.
 {
 	const bodies = (pattern) =>
-		[...themeCss.matchAll(pattern)].map((m) =>
+		[...`${themeCss}\n${scaleCss}`.matchAll(pattern)].map((m) =>
 			m[1]
 				.split('\n')
 				.map((line) => line.trim())
@@ -177,9 +206,12 @@ assert.ok(linked > 0, 'no shared page links the theme');
 	const system = bodies(
 		/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme='light'\]\) \{([^}]*)\}/g
 	);
-	const chosen = bodies(/:root\[data-theme='dark'\] \{([^}]*--theme-[^}]*)\}/g);
-	if (system.length < 4)
-		failures.push(`only ${system.length} dark block(s) yield to a chosen light theme`);
+	const chosen = bodies(/:root\[data-theme='dark'\] \{([^}]*--(?:theme|scale)-[^}]*)\}/g);
+	if (system.length === 0) failures.push('no dark block yields to a chosen light theme');
+	// The generated scale owns every flip: a colour of theme.css reads it, or is
+	// the same in both appearances.
+	if (/prefers-color-scheme/.test(themeCss))
+		failures.push('theme.css: a dark block of its own; give the colour to web_theme_scale.toml');
 	if (/@media \(prefers-color-scheme: dark\) \{\s*:root \{/.test(themeCss))
 		failures.push('a dark block ignores the chosen theme');
 	if (JSON.stringify(system) !== JSON.stringify(chosen))

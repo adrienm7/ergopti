@@ -27,61 +27,36 @@
 	--filter-text: var(--text-muted);
 	--filter-hover: var(--th-hover);
 
-	/* Text colours too (card headings, values): the red and orange hold 7:1 on
-	   their tinted card (WCAG 1.4.6), where rgb(196, 39, 29) and
-	   rgb(160, 82, 0) were 5.7:1 and the system ones 4.1:1 and 2.3:1. */
-	--kpi-hs-rgb: 150, 25, 18;
-	--kpi-llm-rgb: 138, 62, 184;
-	--kpi-wpm-rgb: 115, 58, 0;
-
-	--kpi-hs-color: rgb(var(--kpi-hs-rgb));
-	--kpi-llm-color: rgb(var(--kpi-llm-rgb));
-	--kpi-wpm-color: rgb(var(--kpi-wpm-rgb));
-
-	--hs-bg: rgba(var(--kpi-hs-rgb), 0.05);
-	--llm-bg: rgba(var(--kpi-llm-rgb), 0.05);
-	--global-bg: rgba(var(--kpi-wpm-rgb), 0.05);
-
-	--hs-border: rgba(var(--kpi-hs-rgb), 0.5);
-	--llm-border: rgba(var(--kpi-llm-rgb), 0.5);
-	--global-border: rgba(var(--kpi-wpm-rgb), 0.5);
+	/* Each card wears one hue of the scale (web_theme_scale.toml, categories):
+	   the series paints its tint and edge, the ink its heading at 7:1, the
+	   vivid title its large figure at 4.5:1. */
+	--card-veil: 0.05;
+	--card-edge-veil: 0.5;
+	--hs-bg: rgba(var(--scale-red-series-rgb), var(--card-veil));
+	--llm-bg: rgba(var(--scale-purple-series-rgb), var(--card-veil));
+	--global-bg: rgba(var(--scale-orange-series-rgb), var(--card-veil));
+	--hs-border: rgba(var(--scale-red-series-rgb), var(--card-edge-veil));
+	--llm-border: rgba(var(--scale-purple-series-rgb), var(--card-edge-veil));
+	--global-border: rgba(var(--scale-orange-series-rgb), var(--card-edge-veil));
 
 	--strong-color: var(--theme-metrics-strong);
-	/* The chart cards' ground: a dark veil turned the light page grey and
+	/* The chart cards' ground: a stronger veil turned the light page grey and
 	   held their headings at 6.4:1 (WCAG 1.4.6 asks for 7:1). */
-	--chart-panel: rgba(0, 0, 0, 0.04);
+	--chart-panel: rgba(var(--scale-text-rgb), 0.04);
 
-	/* Score badge colors */
-	--score-pos-color: var(--theme-green);
-	--score-neg-color: var(--theme-red);
-	/* The muted text grey: #86868b read 2.8:1 on the tinted productivity card. */
+	/* The productivity score */
+	--score-pos-color: var(--scale-green-title);
+	--score-neg-color: var(--scale-red-title);
 	--score-neutral-color: var(--text-muted);
-	--score-pos-bg: rgba(52, 199, 89, 0.08);
-	--score-neg-bg: rgba(255, 59, 48, 0.08);
-	--score-neutral-bg: rgba(0, 0, 0, 0.04);
+	--score-pos-bg: rgba(var(--scale-green-series-rgb), 0.08);
+	--score-neg-bg: rgba(var(--scale-red-series-rgb), 0.08);
+	--score-neutral-bg: rgba(var(--scale-text-rgb), 0.04);
 }
 
+/* The dark appearance lays its tints a little stronger. */
 @media (prefers-color-scheme: dark) {
 	:root {
-		--kpi-hs-rgb: 255, 165, 158;
-		--kpi-llm-rgb: 191, 90, 242;
-		--kpi-wpm-rgb: 255, 214, 10;
-
-		--kpi-hs-color: rgb(var(--kpi-hs-rgb));
-		--kpi-llm-color: rgb(var(--kpi-llm-rgb));
-		--kpi-wpm-color: rgb(var(--kpi-wpm-rgb));
-
-		--chart-panel: rgba(30, 30, 30, 0.4);
-		--hs-bg: rgba(var(--kpi-hs-rgb), 0.1);
-		--llm-bg: rgba(var(--kpi-llm-rgb), 0.1);
-		--global-bg: rgba(var(--kpi-wpm-rgb), 0.1);
-
-		--score-pos-color: var(--theme-hue-32d74b);
-		--score-neg-color: var(--theme-red-dark);
-		--score-neutral-color: var(--theme-grey-bdbdbd);
-		--score-pos-bg: rgba(50, 215, 75, 0.08);
-		--score-neg-bg: rgba(255, 69, 58, 0.08);
-		--score-neutral-bg: rgba(255, 255, 255, 0.04);
+		--card-veil: 0.1;
 	}
 }
 
@@ -205,7 +180,7 @@ h1 {
 	padding: 0;
 }
 .compare-card {
-	background: rgba(0, 0, 0, 0.25);
+	background: rgba(var(--scale-shadow-rgb), 0.25);
 	border-radius: 0.375rem;
 	padding: 0.5rem;
 }
@@ -258,9 +233,9 @@ h1 {
 /* White on the dark appearance's accent was 3.6:1 (WCAG 1.4.3): the fill
    accent holds 4.5:1 behind white in both appearances. */
 .filter-btn.active {
-	background: var(--theme-accent-fill);
-	border-color: var(--theme-accent-fill);
-	color: var(--theme-white);
+	background: var(--scale-accent-fill);
+	border-color: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
 	font-weight: bold;
 }
 
@@ -306,10 +281,10 @@ h1 {
 	margin-top: 0.125rem;
 }
 
-/* App drill-down modal */
+/* App drill-down modal: dark in both appearances. */
 .app-modal {
 	align-items: flex-start;
-	background: rgba(0, 0, 0, 0.7);
+	background: rgba(var(--scale-shadow-rgb), 0.7);
 	display: flex;
 	inset: 0;
 	justify-content: center;
@@ -319,38 +294,40 @@ h1 {
 	z-index: 999;
 }
 .app-modal-card {
-	background: var(--theme-grey-1a1a1a);
-	border: 0.0625rem solid rgba(255, 255, 255, 0.12);
+	background: var(--scale-night);
+	border: 0.0625rem solid rgba(var(--scale-on-night-rgb), 0.12);
 	border-radius: 0.75rem;
-	color: var(--theme-grey-ddd);
+	color: var(--scale-on-night);
 	max-width: 57.5rem;
 	padding: 1.25rem 1.5rem;
 	width: 100%;
 }
 .app-modal-header {
 	align-items: center;
-	border-bottom: 0.0625rem solid rgba(255, 255, 255, 0.08);
+	border-bottom: 0.0625rem solid rgba(var(--scale-on-night-rgb), 0.08);
 	display: flex;
 	justify-content: space-between;
 	margin-bottom: 1rem;
 	padding-bottom: 0.625rem;
 }
 .app-modal-header h2 {
-	color: var(--theme-white);
+	color: var(--scale-on-night);
 	font-size: 1.125rem;
 	margin: 0;
 }
 .app-modal-close {
 	background: transparent;
 	border: 0;
-	color: var(--theme-hue-c8c8cc);
+	color: var(--scale-on-night-muted);
 	cursor: pointer;
 	font-size: 1.5rem;
 	line-height: 1;
+	/* The accent ring vanished on the dark card in the light appearance. */
+	outline-color: var(--scale-on-night);
 	padding: 0 0.5rem;
 }
 .app-modal-close:hover {
-	color: var(--theme-white);
+	color: var(--scale-on-night);
 }
 .app-modal-tiles {
 	display: grid;
@@ -361,26 +338,26 @@ h1 {
 	padding: 0;
 }
 .app-modal-tile {
-	background: rgba(255, 255, 255, 0.03);
-	border: 0.0625rem solid rgba(255, 255, 255, 0.06);
+	background: rgba(var(--scale-on-night-rgb), 0.03);
+	border: 0.0625rem solid rgba(var(--scale-on-night-rgb), 0.06);
 	border-radius: 0.5rem;
 	padding: 0.625rem 0.75rem;
 }
 .app-modal-tile-label {
-	color: var(--theme-hue-c8c8cc);
+	color: var(--scale-on-night-muted);
 	font-size: 0.625rem;
 	letter-spacing: 0.03125rem;
 	margin: 0;
 	text-transform: uppercase;
 }
 .app-modal-tile-value {
-	color: var(--theme-white);
+	color: var(--scale-on-night);
 	font-size: 1rem;
 	font-weight: 600;
 	margin: 0.125rem 0 0 0;
 }
 .app-modal-tile-detail {
-	color: var(--theme-hue-c8c8cc);
+	color: var(--scale-on-night-muted);
 	font-size: 0.625rem;
 	margin: 0.125rem 0 0 0;
 }
@@ -399,17 +376,17 @@ h1 {
 	justify-content: space-between;
 }
 .modal-list data {
-	color: var(--theme-grey-ccc);
+	color: var(--scale-on-night-muted);
 }
 .modal-list .muted {
-	color: var(--theme-hue-c8c8cc);
+	color: var(--scale-on-night-muted);
 	padding: 0;
 }
 .app-modal-section {
 	margin-top: 0.875rem;
 }
 .app-modal-section h3 {
-	color: var(--theme-hue-c8c8cc);
+	color: var(--scale-on-night-muted);
 	font-size: 0.75rem;
 	letter-spacing: 0.03125rem;
 	margin: 0 0 0.5rem 0;
@@ -421,11 +398,11 @@ h1 {
 	grid-template-columns: 1fr 1fr;
 }
 /* Hint that table rows are clickable */
-#apps-table tbody tr {
+.apps-rows tr {
 	cursor: pointer;
 }
-#apps-table tbody tr:hover {
-	background: rgba(255, 255, 255, 0.04);
+.apps-rows tr:hover {
+	background: var(--td-hover);
 }
 /* The row's own buttons look like its text: the name opens the drill-down,
    the category its editor. */
@@ -462,7 +439,7 @@ h1 {
 	background: var(--bg-color);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.5rem;
-	box-shadow: 0 0.25rem 0.875rem rgba(0, 0, 0, 0.25);
+	box-shadow: 0 0.25rem 0.875rem rgba(var(--scale-shadow-rgb), 0.25);
 	color: var(--text-color);
 	display: none;
 	font-size: 0.75rem;
@@ -529,7 +506,7 @@ h1 {
 }
 .goal-bar {
 	appearance: none;
-	background: rgba(255, 255, 255, 0.05);
+	background: rgba(var(--scale-text-rgb), 0.05);
 	border: 0;
 	border-radius: 0.375rem;
 	display: block;
@@ -538,18 +515,18 @@ h1 {
 	width: 100%;
 }
 .goal-bar::-webkit-progress-bar {
-	background: rgba(255, 255, 255, 0.05);
+	background: rgba(var(--scale-text-rgb), 0.05);
 	border-radius: 0.375rem;
 }
 .goal-bar::-webkit-progress-value {
-	background: linear-gradient(90deg, var(--theme-blue-dark), var(--theme-green-dark));
+	background: linear-gradient(90deg, var(--scale-blue-series), var(--scale-green-series));
 	border-radius: 0;
 	transition: width 0.3s;
 }
 
 /* The productivity split, drawn; its shares are written in the line below. */
 .prod-bar {
-	background: rgba(255, 255, 255, 0.05);
+	background: rgba(var(--scale-text-rgb), 0.05);
 	border-radius: 0.375rem;
 	display: block;
 	height: 1.375rem;
@@ -611,37 +588,32 @@ h1 {
 }
 
 .stat-card.card-hs {
+	--card-ink: var(--scale-red-ink);
+	--card-title: var(--scale-red-title);
 	background: var(--hs-bg);
 	border-color: var(--hs-border);
 }
 .stat-card.card-llm {
+	--card-ink: var(--scale-purple-ink);
+	--card-title: var(--scale-purple-title);
 	background: var(--llm-bg);
 	border-color: var(--llm-border);
 }
 .stat-card.card-global {
+	--card-ink: var(--scale-orange-ink);
+	--card-title: var(--scale-orange-title);
 	background: var(--global-bg);
 	border-color: var(--global-border);
 }
 
-.stat-card.card-hs h3,
-.stat-card.card-hs .stat-value {
-	color: var(--kpi-hs-color);
-}
-.stat-card.card-llm h3,
-.stat-card.card-llm .stat-value {
-	color: var(--kpi-llm-color);
-}
-.stat-card.card-global h3,
-.stat-card.card-global .stat-value {
-	color: var(--kpi-wpm-color);
-}
-
 .stat-card h3 {
+	color: var(--card-ink, inherit);
 	font-size: 1rem;
 	margin: 0 0 0.625rem 0;
 }
 
 .stat-value {
+	color: var(--card-title, inherit);
 	font-size: 2.2em;
 	font-weight: bold;
 	margin: 0.625rem 0;
@@ -670,17 +642,17 @@ h1 {
 }
 .score-badge.positive {
 	background: var(--score-pos-bg);
-	border-color: rgba(52, 199, 89, 0.18);
+	border-color: rgba(var(--scale-green-series-rgb), 0.3);
 	color: var(--score-pos-color);
 }
 .score-badge.negative {
 	background: var(--score-neg-bg);
-	border-color: rgba(255, 59, 48, 0.18);
+	border-color: rgba(var(--scale-red-series-rgb), 0.3);
 	color: var(--score-neg-color);
 }
 .score-badge.neutral {
 	background: var(--score-neutral-bg);
-	border-color: rgba(0, 0, 0, 0.06);
+	border-color: rgba(var(--scale-text-rgb), 0.12);
 	color: var(--score-neutral-color);
 }
 
@@ -726,10 +698,10 @@ tr:hover td {
 /* The render error, shown at the window's foot. */
 .render-error {
 	/* White holds 4.5:1 on this red (WCAG 1.4.3). */
-	background: rgb(176, 28, 20);
+	background: var(--scale-red-deep);
 	border-radius: 0.375rem;
 	bottom: 0.5rem;
-	color: var(--theme-white);
+	color: var(--scale-on-accent-fill);
 	font: 0.75rem/1.4 system-ui;
 	left: 0.5rem;
 	margin: 0;

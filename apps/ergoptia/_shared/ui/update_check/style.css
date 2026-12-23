@@ -16,17 +16,11 @@
 	--muted: var(--theme-dialog-muted);
 	--background: var(--theme-dialog-background);
 	--border: var(--theme-dialog-border);
-	--accent: var(--theme-dialog-accent);
+	--accent: var(--theme-accent);
+	--accent-fill: var(--theme-dialog-accent);
 	--accent-text: var(--theme-dialog-accent-text);
 	--ok: var(--theme-dialog-ok);
 	--fail: var(--theme-dialog-fail);
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--accent: var(--theme-hue-9ccaff);
-		--accent-text: var(--theme-grey-0b0b0b);
-	}
 }
 
 html,
@@ -90,25 +84,20 @@ p {
 }
 
 .health,
-.logged {
+.logged,
+.withheld {
 	color: var(--muted);
 	font-size: 0.75rem;
 	margin-bottom: 0.5rem;
 	overflow-wrap: anywhere;
 }
 
-/* A layer of its own: the page's rules are unlayered and win over it. */
-@layer update-check.health {
-	.health {
-		color: var(--muted);
-		font-size: 0.9rem;
-		--paragraph-gap: 0.6rem;
-		overflow-wrap: anywhere;
-	}
+.health {
+	--paragraph-gap: 0.6rem;
+}
 
-	.health.stale {
-		color: var(--fail);
-	}
+.health.stale {
+	color: var(--fail);
 }
 
 .others {
@@ -203,8 +192,8 @@ button {
 }
 
 button.primary {
-	background: var(--accent);
-	border-color: var(--accent);
+	background: var(--accent-fill);
+	border-color: var(--accent-fill);
 	color: var(--accent-text);
 }
 
@@ -215,7 +204,7 @@ button.link {
 	text-decoration: underline;
 }
 
-.state-available #btn-whats-new {
+.state-available .btn-whats-new {
 	margin-bottom: 0.25rem;
 }
 
@@ -241,51 +230,51 @@ button.link {
 	text-align: center;
 }
 
-#release-notes {
+.release-notes {
 	overflow-wrap: anywhere;
 }
 
 /* A rendered heading's tag is the level it is read at (markdown.js, topLevel);
    its class md-h1 to md-h6 is its Markdown level, which its look follows. */
-#release-notes .md-h1,
-#release-notes .md-h2,
-#release-notes .md-h3,
-#release-notes .md-h4,
-#release-notes .md-h5,
-#release-notes .md-h6 {
+.release-notes .md-h1,
+.release-notes .md-h2,
+.release-notes .md-h3,
+.release-notes .md-h4,
+.release-notes .md-h5,
+.release-notes .md-h6 {
 	font-size: 1.05em;
 	line-height: 1.3;
 	margin: 0.7em 0 0.3em;
 }
 
-#release-notes .md-h1:first-child,
-#release-notes .md-h2:first-child,
-#release-notes .md-h3:first-child,
-#release-notes .md-h4:first-child,
-#release-notes .md-h5:first-child,
-#release-notes .md-h6:first-child {
+.md-h1:first-child,
+.md-h2:first-child,
+.md-h3:first-child,
+.md-h4:first-child,
+.md-h5:first-child,
+.md-h6:first-child {
 	margin-top: 0;
 }
 
-#release-notes p {
+.release-notes p {
 	margin: 0.35em 0;
 }
 
-#release-notes ul,
-#release-notes ol {
+.release-notes ul,
+.release-notes ol {
 	margin: 0.3em 0 0.3em 1.3em;
 	padding: 0;
 }
 
-#release-notes li {
+.release-notes li {
 	margin: 0.15em 0;
 }
 
-#release-notes .task-list-item {
+.release-notes .task-list-item {
 	list-style: none;
 }
 
-#release-notes code {
+.release-notes code {
 	background: var(--border);
 	border-radius: 0.1875rem;
 	font-family: Consolas, 'SF Mono', monospace;
@@ -293,19 +282,19 @@ button.link {
 	padding: 0.1em 0.35em;
 }
 
-#release-notes pre {
+.release-notes pre {
 	background: var(--border);
 	border-radius: 0.25rem;
 	overflow-x: auto;
 	padding: 0.5em 0.8em;
 }
 
-#release-notes pre code {
+.release-notes pre code {
 	background: none;
 	padding: 0;
 }
 
-#release-notes blockquote {
+.release-notes blockquote {
 	border-inline-start: 0.1875rem solid var(--border);
 	color: var(--muted);
 	margin: 0.4em 0;
@@ -314,29 +303,29 @@ button.link {
 
 /* Underlined at rest: a link inside a sentence must not differ from the text
    by its colour alone (WCAG 1.4.1); the dark blue sits too close to the text. */
-#release-notes a {
+.release-notes a {
 	color: var(--accent);
 	cursor: pointer;
 	text-decoration: underline;
 }
 
-#release-notes a:hover {
+.release-notes a:hover {
 	text-decoration-thickness: 0.125rem;
 }
 
-#release-notes table {
+.release-notes table {
 	border-collapse: collapse;
 	margin: 0.4em 0;
 }
 
-#release-notes th,
-#release-notes td {
+.release-notes th,
+.release-notes td {
 	border: 0.0625rem solid var(--border);
 	padding: 0.2em 0.5em;
 	text-align: start;
 }
 
-#release-notes summary {
+.release-notes summary {
 	cursor: pointer;
 	font-weight: 600;
 }

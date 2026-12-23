@@ -234,6 +234,32 @@ const OTHERS = [{ channel: 'main', tag: 'v1.2.0' }];
 		);
 	}
 
+	// A newer release this computer cannot run: the installed version is no longer
+	// called the channel's latest, and the line says what the newer one needs
+	expect(el.withheld.hidden, 'the withheld line shows without a withheld release');
+	const withheld = { tag: 'v1.4.0', name: 'macOS', minimum: '12.3', current: '11.7.10' };
+	receive({
+		type: 'state',
+		state: 'up_to_date',
+		channel: 'main',
+		current: 'v1.3.0',
+		others: [],
+		withheld
+	});
+	expect(
+		el.line2.textContent === en['update_check.latest_for_system'],
+		`with a withheld release, up to date reads "${el.line2.textContent}"`
+	);
+	expect(
+		!el.withheld.hidden &&
+			el.withheld.textContent ===
+				label(en, 'update_check.needs_system', { tag: 'v1.4.0', requirement: 'macOS 12.3' }),
+		`the withheld line reads "${el.withheld.textContent}"`
+	);
+	expect(el['btn-update'].hidden && el['btn-report'].hidden, 'a withheld release offers an action');
+	receive({ type: 'state', state: 'checking', channel: 'main', current: 'v1.3.0', withheld });
+	expect(el.withheld.hidden, 'the withheld line stays while checking');
+
 	// Available: the release, then what is installed; Update and What's new
 	receive({
 		type: 'state',

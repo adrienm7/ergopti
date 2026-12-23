@@ -12,6 +12,9 @@
 
 #Requires AutoHotkey v2.0
 
+; Every window that asks here also paints its page's colour while it waits.
+#Include %A_LineFile%\..\..\..\adapters\page_background.ahk
+
 ; The oldest Evergreen runtime the pages run on: the first with
 ; SetVirtualHostNameToFolderMapping (ICoreWebView2_3), which every page needs.
 global WEBVIEW_MIN_RUNTIME_VERSION := "87.0.664.8"

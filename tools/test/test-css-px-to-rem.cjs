@@ -5,7 +5,8 @@
  * MODULE: CSS px to rem Converter Tests
  * DESCRIPTION:
  * Holds the converter that removes the `px` kind of the CSS quality ratchet to
- * its contract: declaration lengths become rem and query lengths em at the
+ * its contract: declaration and container query lengths become rem and media
+ * query lengths em at the
  * browser's 16 px root, so a page looks the same at the default size; strings,
  * url() payloads, comments and selectors stay as written; and a sheet whose
  * root sets its own font size is refused, since rem would not be 16 px there;
@@ -44,6 +45,13 @@ assert.equal(
 		'.a-4px { margin: 0.25rem -0.5rem; content: "12px"; background: url(x-2px.svg); }',
 		'@media (max-width: 37.5em) { .b { border: 0.0625rem solid; width: calc(100% - 2rem); } }'
 	].join('\n')
+);
+// A container query's em is the container's font size: a 13 px container moved
+// its breakpoints, and a table of the layout editor left a 320 px screen
+// (2026-12-22). Its rem is the root's.
+assert.equal(
+	convertSheet('@container pane (min-width: 640px) { .a { top: 8px; } }').css,
+	'@container pane (min-width: 40rem) { .a { top: 0.5rem; } }'
 );
 // Idempotent: a converted sheet has nothing left to convert.
 assert.equal(convertSheet(css).count, 0);

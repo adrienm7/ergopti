@@ -3,7 +3,7 @@
 		"index.html": [
 			{
 				"tag": "div",
-				"where": "id=\"param-program\" role=\"group\"",
+				"where": "class=\"param-program\"",
 				"count": 1,
 				"reason": "A group named by ARIA after the action's title, which is not a legend of its own; a fieldset would need a duplicate legend."
 			},

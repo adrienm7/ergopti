@@ -5,12 +5,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const {
-	ownPhase,
-	requestActiveCancellation,
-	hasRetainedPhases
-} = require('./run-linux-managed-http-native.cjs');
+const { ownPhase, requestActiveCancellation } = require('./run-linux-managed-http-native.cjs');
 const { payloadInventory, refusalSite } = require('./run-linux-updater-archive-native.cjs');
+const { endUpdaterRun } = require('./lib/updater-run-end.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const NATIVE_TEMP_PARENT = '/var/tmp/ergopti-cloud-validation';
 const ABIS = ['luajit', 'lua5.4'];
@@ -277,8 +274,9 @@ async function run({
 		log('[DEFERRED] Temporary updater native qualification requires Linux; no native receipt.');
 		return 0;
 	}
-	let refusedChild = '';
-	let phase = 'source-admission',
+	let refusedChild = '',
+		work,
+		phase = 'source-admission',
 		cancelled = false;
 	const deadline = process.hrtime.bigint() + 1200000n * 1000000n;
 	const current = () => {
@@ -301,7 +299,7 @@ async function run({
 		const temporaryParent = temporaryWorkRoot(environment);
 		if (temporaryParent !== NATIVE_TEMP_PARENT) temporaryWorkRoot({});
 		current();
-		const work = fs.mkdtempSync(path.join(temporaryParent, 'ergopti-updater-temp-native-'));
+		work = fs.mkdtempSync(path.join(temporaryParent, 'ergopti-updater-temp-native-'));
 		fs.chmodSync(work, 0o700);
 		const env = nativeFixtureEnvironment(environment);
 		for (const key of Object.keys(env)) if (key.startsWith('GIT_')) delete env[key];
@@ -739,11 +737,8 @@ async function run({
 		return 1;
 	} finally {
 		// Only the existing phase owner may retire native children/descriptors.
-		// Never erase failed fixture roots, private compiler/source inputs or logs.
-		if (!hasRetainedPhases()) {
-			process.removeListener('SIGINT', cancel);
-			process.removeListener('SIGTERM', cancel);
-		}
+		// Only the source copies go; failed fixture roots, private inputs and logs stay.
+		endUpdaterRun(cancel, work);
 	}
 }
 function readEvidence(filename) {
