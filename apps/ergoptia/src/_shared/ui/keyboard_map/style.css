@@ -124,6 +124,7 @@ fieldset[hidden] {
 	clip-path: inset(50%);
 	height: 0.0625rem;
 	overflow: hidden;
+	padding: 0;
 	position: absolute;
 	width: 0.0625rem;
 }
@@ -136,13 +137,15 @@ fieldset[hidden] {
 }
 
 /* The button itself lies unseen under its label, which is what is drawn and pressed. In
- * a block, not a flex row, whose absolute children would all lie at its start. */
+ * a block, not a flex row, whose absolute children would all lie at its start; no wider
+ * than a line, or the one whose label wraps would hang out of a narrow window. */
 fieldset input {
 	height: var(--km-target);
 	margin: 0;
+	min-inline-size: 0;
 	opacity: 0;
 	position: absolute;
-	width: var(--km-target);
+	width: 0.0625rem;
 }
 
 fieldset label {
