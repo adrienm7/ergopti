@@ -19,3 +19,15 @@ never a longer limit without a reason, a retry or a skip.
 deadline, wall-clock budgets, fixed sleeps and ports, writes in the checkout and
 unseeded randomness; its counts only go down. Judge a cost by counting the work,
 or by a ratio on the same machine (`TestCostRatio`, `tools/test/lib/cost-ratio.cjs`).
+
+Every night `unstable-tests.yml` does this for the four suites on `dev` and names
+what varied in its summary. The seed it prints replays the same rounds here.
+
+A wait has one of three bounds:
+
+- An event that must come: the suite's settle bound (`TEST_NATIVE_SETTLE_TIMEOUT_MS`,
+  `ERGOPTI_TEST_SETTLE_MS` in a generated child, `HANG_BOUND_MS` in a check). It
+  ends a hang and judges nothing, so a slow host only makes the test slower.
+- An event that must not come: the short quiet window (`TEST_NATIVE_QUIET_MS`,
+  `ERGOPTI_TEST_QUIET_MS`). A busy host can hide a defect there, never invent one.
+- A deadline of the product itself: move the clock it reads, do not wait for it.
