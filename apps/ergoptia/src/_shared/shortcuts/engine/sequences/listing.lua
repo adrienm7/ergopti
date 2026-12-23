@@ -22,9 +22,6 @@ local SlotRoles = require("shortcuts.engine.slot_roles")
 
 local M = {}
 
---- The reason of a binding whose modifier this keyboard has not.
-M.UNAVAILABLE = "unavailable"
-
 --- One step as it is pressed.
 --- @return table step { step, modifiers = native ids, key?, physical }.
 --- @return boolean available False when this keyboard lacks a modifier of it.
@@ -73,7 +70,7 @@ local function row_of(binding, refusal, leader, driver)
 	return {
 		id = binding.trigger, kind = parsed and parsed.kind, count = parsed and parsed.count or 0, steps = steps,
 		action = binding.action, scope = scope.mode, apps = scope.apps or {},
-		refused = refusal.kind or (not available and M.UNAVAILABLE), other = refusal.other,
+		refused = refusal.kind or (not available and Grammar.data.no_modifier_reason), other = refusal.other,
 	}
 end
 
@@ -83,7 +80,7 @@ end
 --- @param running boolean Whether the driver runs its shortcuts now.
 --- @return table rows Array of { id = trigger, kind = "taps"|"sequence"|"release"|nil,
 ---   count = taps or 0, steps, action, scope = "all"|"only"|"except", apps, enabled,
----   refused = false or a reason of check.lua REFUSALS or M.UNAVAILABLE, other? = the
+---   refused = false or a reason of check.lua REFUSALS or shortcut_sequences.json no_modifier_reason, other? = the
 ---   slot or the trigger that takes its place }.
 function M.list(options, running)
 	assert(type(options) == "table" and type(options.bindings) == "table", "sequence listing: options required")
