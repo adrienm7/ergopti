@@ -4430,7 +4430,9 @@ const MACOS_E2E_NEEDS =
 	'    runs-on: ${{ fromJSON(needs.integration-hs';
 const MACOS_BUILD_NEEDS_BLOCK = '    needs:\n      - e2e-ollama-build\n      - e2e-hs\n';
 const MACOS_BUILD_NEEDS =
-	'      actions: read\n' + MACOS_BUILD_NEEDS_BLOCK + '    runs-on: macos-latest\n';
+	'      actions: read\n' +
+	MACOS_BUILD_NEEDS_BLOCK +
+	"    runs-on: ${{ inputs.release && 'macos-latest' || 'macos-26-intel' }}\n";
 const MACOS_LAUNCH_NEEDS =
 	'    needs:\n      - package-macos\n    runs-on: ${{ fromJSON(needs.package-macos';
 const MACOS_INTEGRATION_NEEDS = '    needs:\n      - test-hs\n    outputs:\n';
