@@ -4875,3 +4875,10 @@ Moving a feature into its package hid its import cycles from the code quality ra
 name through a module mount: 105 files left the count without one cycle being broken. The maintainer accepted one
 correction to the true count (213 to 318 files). Action: this is not a precedent. The baseline only shrinks from here,
 and `tools/test/test-code-quality-ratchet.cjs` fails when a mount hides a cycle.
+
+## One repository, and packages published from it (2026-12-23)
+
+The maintainer weighed one repository per package against the single one, and keeps the single one. A rule of the app
+changes on three systems and the site in one tested commit, and the stars, issues and security alerts stay in one
+place. Being found is the packages' job: the useful ones go to npm from here, `keyviz` first, after v1.3. Action: do not
+propose a split again unless a package has contributors or users of its own who do not know Ergopti.

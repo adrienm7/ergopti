@@ -808,6 +808,10 @@ Each names the default kept meanwhile; an answer moves into the item or into
 
 - [ ] Create the `@ergopti` npm organisation and the PyPI projects of the packages, and link both to GitHub trusted
       publishing (2026-12-17; restructure plan section 9.5).
+- [ ] After v1.3, once that organisation exists: publish `@ergopti/keyviz` first and alone (decided on 2026-12-23). Before
+      its `private` flag goes, settle its public API with the Apple and laptop forms in, and give it an image, a
+      runnable example and a page on ergopti.fr that links to the repository. Then `analyzer`, `optimizer` and
+      `hotstrings-web`, each when its API is ready to be promised.
 
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 
