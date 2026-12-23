@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2442,
-		"total": 14666,
-		"app": 14019,
+		"total": 14665,
+		"app": 14018,
 		"reverse_dns": 226,
 		"lab": 421
 	},
@@ -6188,7 +6188,7 @@
 			"app": 14
 		},
 		"tools/test/test-hardening-b-no-user-data-under-driver-dir.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/test-hardening-c-ahk-scan-code-precedence.cjs": {
 			"app": 3
