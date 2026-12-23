@@ -108,6 +108,10 @@ jobs:
           node tools/dev/bench-ahk-reload.cjs --reloads=5 --prepared
           node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared
 
+      - name: End the driver while one of its windows opens
+        if: ${{ !cancelled() }}
+        run: node tools/dev/try-ahk-exit-while-opening.cjs
+
       - name: Checkout the baseline
         if: inputs.baseline != ''
         uses: actions/checkout@v4
