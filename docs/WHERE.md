@@ -52,7 +52,7 @@ The actions any Ergopti binding can run on each system: their ids, menu order, e
 
 ### ai
 
-Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)
+Runs local and remote language models for text prediction: the model catalog, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)
 
 - The module: [`packages/services/ai`](../packages/services/ai)
 - Add or change a language model: [`packages/services/ai/catalog/common/models.json`](../packages/services/ai/catalog/common/models.json)
@@ -95,12 +95,12 @@ Reads, writes and gives back the clipboard on each system, so a function can bor
 
 ### corpus
 
-The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)
+The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their license register. (package, `@ergopti/corpus`)
 
 - The module: [`packages/analysis/corpus`](../packages/analysis/corpus)
 - Change the text corpus: [`packages/analysis/corpus/catalog`](../packages/analysis/corpus/catalog)
 - Add a corpus text in a language: [`packages/analysis/corpus/catalog/languages`](../packages/analysis/corpus/catalog/languages)
-- Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
+- Record a corpus text's source and license: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
 
 ### dictionary
@@ -110,7 +110,7 @@ Corrects a finished word that no typed language knows and completes the word bei
 - The module: [`packages/features/dictionary`](../packages/features/dictionary)
 - Tune a threshold or an edit cost: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)
 - Change where the layer stays silent: [`packages/features/dictionary/catalog/common/excluded_apps.json`](../packages/features/dictionary/catalog/common/excluded_apps.json)
-- Read a word list's source and licence: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
+- Read a word list's source and license: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
 - Change how a word is corrected or completed (macOS and Linux): [`packages/features/dictionary/src/common/engine`](../packages/features/dictionary/src/common/engine)
 - Change how a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine`](../packages/features/dictionary/src/windows/engine)
 - Add a case every driver replays: [`packages/features/dictionary/tests/common/unit/dictionary_vectors.json`](../packages/features/dictionary/tests/common/unit/dictionary_vectors.json)
@@ -183,12 +183,12 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
 - Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
-- Change how the browser maps the shipped catalogue onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
+- Change how the browser maps the shipped catalog onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
 - See which families and sections the browser projection holds: [`packages/features/hotstrings/_generated/web/catalogue/index.json`](../packages/features/hotstrings/_generated/web/catalogue/index.json)
 
 ### hotstrings-catalog
 
-The hotstring catalogue every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields. (catalog, `@ergopti/hotstrings-catalog`)
+The hotstring catalog every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields. (catalog, `@ergopti/hotstrings-catalog`)
 
 - The module: [`packages/features/hotstrings/catalog`](../packages/features/hotstrings/catalog)
 - Add or change a French hotstring: [`packages/features/hotstrings/catalog/languages/french`](../packages/features/hotstrings/catalog/languages/french)
@@ -242,7 +242,7 @@ Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, Erg
 - Change the customization step (layers, remaps, legends): [`packages/layout/keyviz/src/common/view_model.js`](../packages/layout/keyviz/src/common/view_model.js)
 - Change the SVG and table drawing: [`packages/layout/keyviz/src/common/render.js`](../packages/layout/keyviz/src/common/render.js)
 - Change the interactive board (keys, selectors, exports): [`packages/layout/keyviz/src/web`](../packages/layout/keyviz/src/web)
-- Change the board's colours and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
+- Change the board's colors and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
 
 ### lab
 
@@ -282,7 +282,7 @@ Typing and app-use metrics: the shared engine, the keystats store's SQL and quer
 
 ### optimizer
 
-Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page. (package, `@ergopti/optimizer`)
+Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimizer page. (package, `@ergopti/optimizer`)
 
 - The module: [`packages/analysis/optimizer`](../packages/analysis/optimizer)
 - Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)
@@ -293,7 +293,7 @@ Searches for better keyboard layouts by swapping keys under the analyzer's score
 Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause. (package, `@ergopti/shortcuts`)
 
 - The module: [`packages/features/shortcuts`](../packages/features/shortcuts)
-- Change how a shortcut sequence is recognised: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
+- Change how a shortcut sequence is recognized: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
 - Change the anti-sleep presets: [`packages/features/shortcuts/catalog/common/keep_awake_presets.json`](../packages/features/shortcuts/catalog/common/keep_awake_presets.json)
 - Change a shortcut on Windows: [`packages/features/shortcuts/src/windows/engine/physical_slots.ahk`](../packages/features/shortcuts/src/windows/engine/physical_slots.ahk)
 - Change a shortcut on macOS: [`packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua)

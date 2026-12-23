@@ -8,7 +8,7 @@ Des abréviations dans le navigateur : quelques lettres tapées deviennent un lo
 
 ## Rôle
 
-<!-- translates: dd3f4e9d315d -->
+<!-- translates: 8b33231d144b -->
 
 C’est le moteur de hotstrings du navigateur : il reconnaît les abréviations dans le texte tapé,
 les développe et annule un développement avec Retour arrière. Il sait aussi lire et écrire les
@@ -169,7 +169,7 @@ tuer tous les mutants.
 
 ## Comment ajouter…
 
-<!-- translates: 7cda5d17f0dc -->
+<!-- translates: 5a48adc7d7a3 -->
 
 - Une option de hotstring : l’ajouter à `Hotstring` dans `src/web/types.ts`, la lire et l’écrire dans
   `src/web/toml.ts`, l’appliquer dans `src/web/matcher.ts` et la fixer par un cas dans
