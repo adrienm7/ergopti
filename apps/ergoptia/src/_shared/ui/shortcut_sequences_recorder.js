@@ -117,7 +117,7 @@
 		 * @param {{platform: string, doubleWindowMs: number, leader?: string|null}} opts
 		 */
 		constructor(opts) {
-			if (!Object.hasOwn(Core.DATA.role_keys, opts.platform))
+			if (!Object.prototype.hasOwnProperty.call(Core.DATA.role_keys, opts.platform))
 				throw new Error('shortcut sequence recorder: unknown platform ' + opts.platform);
 			if (!Number.isInteger(opts.doubleWindowMs) || opts.doubleWindowMs < 1)
 				throw new Error(
