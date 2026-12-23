@@ -82,6 +82,10 @@ install_packages() {
 		glib-networking gsettings-desktop-schemas dconf-gsettings-backend dbus
 		# The sandboxed run of install.sh looks for the host's xdg-open.
 		xdg-utils
+		# What the native runtime and portable network gates pack, as ci-linux.yml installs it.
+		zstd binutils patchelf pkg-config curl sqlite3 openssl
+		libglib2.0-dev libgirepository1.0-dev gir1.2-glib-2.0 gir1.2-girepository-2.0 gir1.2-freedesktop
+		libayatana-appindicator3-1
 	)
 	say "installing the Ubuntu packages"
 	apt-get update -qq
