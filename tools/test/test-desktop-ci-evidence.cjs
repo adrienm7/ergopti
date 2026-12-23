@@ -2674,11 +2674,11 @@ console.log('Cold exact uint64 identity controls: 8 admissions, 60 refusals');
 
 /** Pins a native arm64 full application job after packaging and without publication. */
 function checkColdJob(body) {
-	// Eight: the pinned Go floor joined so the application can build its proxy relay.
-	const role = macRoleBody(body, 'cold-bootstrap-native', 8);
+	// Nine: the pinned Go is read, then installed, so the application can build its proxy relay.
+	const role = macRoleBody(body, 'cold-bootstrap-native', 9);
 	assert.match(
 		role,
-		/uses: actions\/setup-go@v5\n(?:.*\n)*?\s+go-version-file: apps\/ergoptia\/src\/_shared\/core\/network\/native\/go\/native_http\/go\.mod/
+		/uses: actions\/setup-go@v5\n(?:.*\n)*?\s+go-version: \$\{\{ steps\.cold-go-pin\.outputs\.version \}\}/
 	);
 	const prerequisites = pipeline.step(role, 'Require actual arm64 cold runtime prerequisites');
 	assert.match(prerequisites, /test -x \/usr\/bin\/sandbox-exec/);

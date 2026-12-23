@@ -1,17 +1,17 @@
 {
 	"_comment": "The official Go archives the macOS developer app installs when no go is on PATH (tools/dev/macos_dev_go.py). version must equal go_version in _shared/ai/data/managed_ollama_runtime.json; bumping it means copying the two darwin archive digests and sizes from https://go.dev/dl/?mode=json&include=all.",
-	"version": "go1.26.8",
+	"version": "go1.26.12",
 	"url": "https://dl.google.com/go/{filename}",
 	"archives": {
 		"arm64": {
-			"filename": "go1.26.8.darwin-arm64.tar.gz",
-			"sha256": "a012b25b571bd0138a03dcd25375ceba866fe5ca822f426d2c66a4de56fd3f4b",
-			"size": 64626620
+			"filename": "go1.26.12.darwin-arm64.tar.gz",
+			"sha256": "8b4ad658d0e26c675a8ea1577dd19720e0abaa71d1b74745fb780e271889674d",
+			"size": 64828905
 		},
 		"x86_64": {
-			"filename": "go1.26.8.darwin-amd64.tar.gz",
-			"sha256": "186be014105aa6542b767d2c6ed5cca10a0214bdff809ef1724022a8c7894150",
-			"size": 67759394
+			"filename": "go1.26.12.darwin-amd64.tar.gz",
+			"sha256": "2fe7122cfcb50fd1e41e804402900c9ff142bd00aa9e4ffaa0de4f0340b0b5e6",
+			"size": 67991455
 		}
 	}
 }

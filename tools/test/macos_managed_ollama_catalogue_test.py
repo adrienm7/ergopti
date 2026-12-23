@@ -108,7 +108,7 @@ class PortableCatalogue(unittest.TestCase):
             "version": "0.40.6",
             "capability": CAPABILITY,
             "source_commit": "2476d5ead197abe04629651028f83d48dc75d2b2",
-            "go_version": "go1.26.8",
+            "go_version": "go1.26.12",
             "architecture": "arm64",
             "platform": "darwin",
             "cgo_enabled": True,
@@ -168,7 +168,7 @@ class PortableCatalogue(unittest.TestCase):
     def test_source_contract_has_reviewed_pins_and_no_future_asset_identity(self):
         self.assertEqual(self.contract["version"], "0.40.6")
         self.assertEqual(self.contract["source_commit"], "2476d5ead197abe04629651028f83d48dc75d2b2")
-        self.assertEqual(self.contract["go_version"], "go1.26.8")
+        self.assertEqual(self.contract["go_version"], "go1.26.12")
         self.assertEqual(self.contract["native_http_capability"], 1)
         self.assertEqual(self.contract["upstream_preimages"], REVIEWED_PREIMAGES)
         self.assertEqual(set(self.contract["assets"]), {"macos-arm64", "macos-amd64"})
