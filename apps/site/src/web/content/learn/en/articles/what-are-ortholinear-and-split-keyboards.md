@@ -239,7 +239,11 @@ covers the wider evidence.
 Note that these studies tested split and tented boards, not ortholinear or column-staggered boards
 on their own.
 
-## What are the trade-offs?
+## Is a split or ortholinear keyboard worth it?
+
+It is worth trying if your hands feel cramped side by side, or if you want to decide what every key
+does and can give yourself time to adapt. Keep a standard keyboard if you move between computers all
+day, or if you expect a cure for pain: the studies above do not promise one.
 
 | Question                 | Standard row-staggered       | Ortholinear or column-staggered | Split and tented                    |
 | ------------------------ | ---------------------------- | ------------------------------- | ----------------------------------- |

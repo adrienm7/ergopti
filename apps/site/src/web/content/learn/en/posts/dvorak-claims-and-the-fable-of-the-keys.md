@@ -2,9 +2,9 @@
 type: post
 slug: dvorak-claims-and-the-fable-of-the-keys
 locale: en
-title: Dvorak's speed claims, the Navy study and the Fable of the Keys
-summary: Dvorak's layout was built on careful letter counts, but its famous speed claims rest on weak studies. A 1944 Navy test linked to Dvorak himself, a 1956 government study and a 1990 economics paper reached very different conclusions. This post sorts what the evidence shows and what a layout project should claim instead.
-description: What the 1944 Navy study, the 1956 GSA study and Liebowitz and Margolis's "Fable of the Keys" say about Dvorak's speed claims, and what to claim instead.
+title: 'Is Dvorak faster than QWERTY? What the studies show'
+summary: 'No solid study shows that Dvorak makes people type much faster. The layout was built on careful letter counts, but its speed claims rest on weak evidence: a 1944 Navy test linked to Dvorak himself. A 1956 government study and a 1990 economics paper reached very different conclusions.'
+description: 'Is Dvorak really faster than QWERTY? What the 1944 Navy study, the 1956 GSA study and the 1990 paper by Liebowitz and Margolis say, and what they cannot say.'
 related_terms:
   - dvorak
   - qwerty

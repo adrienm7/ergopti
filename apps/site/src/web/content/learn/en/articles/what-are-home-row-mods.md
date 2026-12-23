@@ -131,7 +131,11 @@ order read as a line (Shift, Ctrl, GUI, Alt) a poor choice that overloads the
 pinky. These are conventions, not rules: pick the order that puts the modifiers
 you use most on the fingers you trust most.
 
-## Why do people use home row mods?
+## Are home row mods worth it?
+
+They are worth a try if shortcuts fill your day, if your keyboard has few keys, or if you dislike
+reaching for its corners. They suit you less if you type fast and mostly prose, or if you want a
+setting that works without any tuning. People who keep them give three reasons.
 
 - **Less reaching.** Shortcuts no longer need a pinky stretched to a corner.
   Both hands stay on the home row.
@@ -261,9 +265,9 @@ QMK's documentation says there is no single perfect configuration for home row
 mods. Its suggested starting point uses a 250 ms tapping term with permissive
 hold and opposite-hand rules.
 
-## Do you need a programmable keyboard?
+## Can you use home row mods on Windows or a Mac without a special keyboard?
 
-No, but it helps. There are two places where home row mods can live.
+Yes, with a program such as kanata or Karabiner-Elements, but a programmable keyboard helps. There are two places where home row mods can live.
 
 ### In the keyboard's firmware
 
