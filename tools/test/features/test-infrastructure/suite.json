@@ -780,7 +780,7 @@
 		},
 		{
 			"id": "js-ci-part-plan",
-			"ordinal": 928,
+			"ordinal": 925,
 			"name": "a dev push runs only what its files can break, carries every older red until it is green, and leaves no path unclassified",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-part-plan.cjs"],

@@ -49,14 +49,7 @@
 			"why": "cmd.exe expands ! and % in paths, re-encodes redirected bytes and prints nothing through some handles, unlike Windows' own."
 		},
 		"win32-details": {
-			"why": "A single Win32 answer differs: calendar validation, key names, memory counters, job membership, lowercase tables or invalid layout handles."
-		},
-		"unexplained": {
-			"why": "Red in every run and not investigated yet."
-		},
-		"timing": {
-			"why": "The outcome depends on timing on a loaded Wine desktop.",
-			"unstable": true
+			"why": "A single Win32 answer differs: calendar validation, key names, memory counters, job membership, lowercase tables, invalid layout handles or the end of session notifications, always refused."
 		},
 		"file-identity": {
 			"why": "Linux may give a new file the number of the one just deleted, so a replaced file can keep the identity the test expects to change.",
@@ -117,13 +110,6 @@
 				"updater redirect corpus: target userinfo refused": "powershell",
 				"updater redirect corpus: the count and the pending inventory are current": "powershell",
 				"updater redirect corpus: transport failure never follows Location": "powershell"
-			}
-		},
-		"meta/menu": {
-			"test_paused_handlers_never_silent.ahk": {
-				"pause: no configuration handler refuses a click in silence while paused (paused-handlers-never-silent)": "menu-loop",
-				"pause: the configuration handlers made to run while paused read no pause (paused-handlers-never-silent)": "menu-loop",
-				"pause: the local server rows run while paused and their rescan tells its wait (paused-handlers-never-silent)": "menu-loop"
 			}
 		},
 		"meta/platform/input": {
@@ -188,50 +174,6 @@
 				"curl command: exclamation paths stay literal (curl-literal-paths)": "console-bytes",
 				"curl command: percent paths stay literal (curl-literal-paths)": "console-bytes",
 				"curl command: retirement proves exact Job quiescence and preserves another curl (curl-wrapped-tree-retirement)": "win32-details"
-			},
-			"test_local_server_join.ahk": {
-				"Local join: acknowledged address and exact key update preserves model and backend": "timing",
-				"Local join: actual Windows WAL deletion lock keeps saved acknowledgment false": "timing",
-				"Local join: actual discovery admission saves and selects real encrypted private files": "timing",
-				"Local join: actual durable controller refusal rolls both private files back": "timing",
-				"Local join: actual durable model-view refusal rolls both private files back": "timing",
-				"Local join: failed constructor retires only established base owners": "timing",
-				"Local join: foreign post-durable source retains exact WAL debt without native selection": "timing",
-				"Local join: real final file reread cannot outlive the bounded native model claim": "timing",
-				"Local join: stale retained model refuses before real private writer admission": "timing",
-				"Local join: wrong originating real source cannot mint candidate during otherwise successful save": "timing"
-			},
-			"test_local_server_panel.ahk": {
-				"local server panel: actual native OnExit refusal still returns veto after repair exception": "timing",
-				"local server panel: actual resume remains unpublished until exact successful Finish": "timing",
-				"local server panel: canceled resume intent cannot borrow later Finish": "timing",
-				"local server panel: canceled shutdown queues exactly one post-unwind fresh build": "timing",
-				"local server panel: canceled shutdown waits for exact native HTTP cancellation debt": "timing",
-				"local server panel: cold canonical status creates no runtime source or callbacks": "timing",
-				"local server panel: cold status reads actual shared caption and order mutations": "timing",
-				"local server panel: controller invalidation suppresses old notification": "timing",
-				"local server panel: early boot unset sentinel is honest absence rather than shutdown debt": "timing",
-				"local server panel: equal-model accepted new cache suppresses old notification": "timing",
-				"local server panel: exact timer-stop debt survives retirement and cannot cancel successor": "timing",
-				"local server panel: failed post-Finish registration retains exact intent until actual repair": "timing",
-				"local server panel: newer model view suppresses old notification": "timing",
-				"local server panel: public lifecycle and report ports restore inherited Critical": "timing",
-				"local server panel: refused repair registration retains exact recoverable debt": "timing",
-				"local server panel: throwing repair registration retains exact recoverable debt": "timing",
-				"local server panel: unavailable canonical status creates no HTTP source or callbacks": "timing",
-				"local server panel: unavailable status reads actual shared caption and order mutations": "timing"
-			},
-			"test_local_server_panel_view_preparation.ahk": {
-				"local-server-cache-identity: equal-membership source refresh preserves exact old native debt until acknowledged": "timing",
-				"local-server-retire-final-settlement: final retry can complete closed-owner cancellation": "timing",
-				"local-server-retire-final-settlement: final retry can complete reversible cancellation": "timing",
-				"local-server-retire-final-settlement: unsettled closed-owner cancellation remains owned": "timing",
-				"local-server-retire-final-settlement: unsettled reversible cancellation remains owned": "timing",
-				"pause: the local server rows commit a model choice while paused, the sweep waits (paused-local-server-rows)": "timing"
-			},
-			"test_local_server_scope_cohort.ahk": {
-				"local scope refusal cohort: actual locked journal follows recovered scope": "timing",
-				"local scope refusal cohort: joined foreign image follows actual recovered scope": "timing"
 			},
 			"test_ollama_install_errors.ahk": {
 				"managed install errors: the PowerShell evidence names the cause by its codes (ollama-install-errors)": "powershell"
@@ -367,9 +309,6 @@
 				"preview bubble pixels: a glyph no font draws is refused (a11y-pixels-2026-12-07)": "drawing",
 				"preview bubble pixels: each category glyph is drawn on its chip at 7:1 (a11y-pixels-2026-12-07)": "drawing",
 				"preview bubble pixels: the glyphs keep 7:1 under a contrast theme (a11y-pixels-2026-12-07)": "drawing"
-			},
-			"test_preview_window_reuse.ahk": {
-				"tooltip reuse: an in-place update costs a fraction of a rebuild (preview-window-reuse)": "timing"
 			}
 		},
 		"unit/core/ui/webview": {
@@ -382,13 +321,6 @@
 				"Changelog restore authority: actual click and terminal default writer pending (changelog-restore-authority)": "rename-by-handle",
 				"Changelog restore authority: real pending writer refusal precedes publication and remains recoverable (changelog-restore-settlement-failure)": "rename-by-handle",
 				"Changelog restore authority: whole native reload owner and retained recovery (changelog-restore-authority-native-lifecycle)": "rename-by-handle"
-			},
-			"test_model_browser_close_pause_owner.ahk": {
-				"Model browser page close: the page's Escape closes the window and writes nothing (pck-19)": "unexplained"
-			},
-			"test_model_browser_startup_owner.ahk": {
-				"Model browser startup: reopen preserves its native owner (model-browser-startup-owner)": "unexplained",
-				"Model browser startup: teardown-reopen preserves its native owner (model-browser-startup-owner)": "unexplained"
 			}
 		},
 		"unit/core/ui/windows": {
@@ -435,9 +367,6 @@
 			"test_collection_publish_owner.ahk": {
 				"Diagnostics collection: current terminal publication retains its exact owner (healthcheck-collection-publish-owner)": "host-programs",
 				"Diagnostics collection: successor survives an old terminal publication (healthcheck-collection-publish-owner)": "host-programs"
-			},
-			"test_logging.ahk": {
-				"diagnostics: the emitted snapshot is one INFO line carrying every field": "unexplained"
 			},
 			"test_pac_boundaries.ahk": {
 				"PAC boundary: exact one MiB UTF8 remains admitted by source and diagnostics (diagnostics-pac-byte-boundary)": "powershell",
@@ -600,7 +529,7 @@
 				"Metrics Apps native DOM: pick and edit round-trip through real dialogs, store and projection workers (metrics-apps-dom-native)": "webview2"
 			},
 			"test_live_restart_native.ahk": {
-				"metrics-master-live-20261212: keystats drains and opens again in one process": "unexplained"
+				"metrics-master-live-20261212: keystats drains and opens again in one process": "win32-details"
 			}
 		},
 		"unit/metrics/engine": {
@@ -644,7 +573,7 @@
 		},
 		"unit/metrics/engine/metrics": {
 			"test_history_seed.ahk": {
-				"metrics history seed: old-day (metrics-history-seed)": "unexplained"
+				"metrics history seed: old-day (metrics-history-seed)": "rename-by-handle"
 			},
 			"test_native_sender_identity.ahk": {
 				"Metrics native sender: the current COM core reaches the real refresh host (metrics-native-sender-identity)": "webview2",
