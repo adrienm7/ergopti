@@ -251,6 +251,10 @@
 				"reason": "The SQLite wrapper loads the bundled sqlite3 DLL.",
 				"sites": ["Load", "SQLite_ReadDispatch"]
 			},
+			"core/network/adapters/wifi_probe.ahk": {
+				"reason": "The Wi-Fi probe loads the native helper DLL whose thread makes the WLAN calls.",
+				"sites": ["_NI_WifiProbeExport"]
+			},
 			"core/ui/ui/spotlight/ownership.ahk": {
 				"reason": "Spotlight loads GDI+ to draw its overlay.",
 				"sites": ["LoadModule", "_SpotlightSessionAcquireGdi"]
