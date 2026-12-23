@@ -185,6 +185,7 @@ graph TD
         MACOS_styled_title["StyledTitle.lua"]
         MACOS_system_accessibility["SystemAccessibility.lua"]
         MACOS_system_curl["SystemCurl.lua"]
+        MACOS_system_layout["SystemLayout.lua"]
         MACOS_system_switcher_input["SystemSwitcherInput.lua"]
         MACOS_system_switcher_runtime["SystemSwitcherRuntime.lua"]
         MACOS_system_switcher_sampler["SystemSwitcherSampler.lua"]
