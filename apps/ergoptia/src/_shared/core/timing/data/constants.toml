@@ -548,6 +548,11 @@ new_text_file_name_attempts = 100
 # which tools/test/test-scroll-notches-single-source.cjs compares with this.
 scroll_action_notches = 3
 
+# How long a maximized window gets to take its own size back before a window
+# action measures it: until then an X11 window reports the frame it had.
+# LX: gestures/adapters/window_placement.lua.
+window_unmaximize_settle_ms = 150
+
 # Longest a hidden run_command child may run before it is stopped and its
 # failure notified (a terminal window is the user's own and is not bounded).
 # HS: gestures/user_actions.lua. LX: gestures/engine/user_actions.lua.

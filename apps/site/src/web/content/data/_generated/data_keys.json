@@ -43415,19 +43415,19 @@
 			"unit": "%"
 		},
 		"counts.actions": {
-			"value": 312,
+			"value": 323,
 			"unit": null
 		},
 		"counts.actions_per_os.linux": {
-			"value": 258,
+			"value": 269,
 			"unit": null
 		},
 		"counts.actions_per_os.macos": {
-			"value": 281,
+			"value": 291,
 			"unit": null
 		},
 		"counts.actions_per_os.windows": {
-			"value": 269,
+			"value": 280,
 			"unit": null
 		},
 		"counts.hotstring_families": {
@@ -43475,11 +43475,11 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 1146,
+			"value": 1147,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
-			"value": 2488,
+			"value": 2489,
 			"unit": null
 		},
 		"counts.tests.shared_lua_files": {
@@ -43487,7 +43487,7 @@
 			"unit": null
 		},
 		"counts.tests.windows_ahk_files": {
-			"value": 2108,
+			"value": 2109,
 			"unit": null
 		},
 		"counts.ui_languages.count": {

@@ -27383,6 +27383,248 @@
 			}
 		},
 		{
+			"path": "sg_actions.minimize_window",
+			"kind": "single",
+			"label": "◱ Minimize the window",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.snap_top",
+			"kind": "single",
+			"label": "⬒ ↑ Snap top",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.snap_bottom",
+			"kind": "single",
+			"label": "⬓ ↓ Snap bottom",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.snap_top_left",
+			"kind": "single",
+			"label": "◰ ↖ Snap top left",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.snap_top_right",
+			"kind": "single",
+			"label": "◳ ↗ Snap top right",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.snap_bottom_left",
+			"kind": "single",
+			"label": "◱ ↙ Snap bottom left",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.snap_bottom_right",
+			"kind": "single",
+			"label": "◲ ↘ Snap bottom right",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.center_window",
+			"kind": "single",
+			"label": "▣ Center the window on the screen",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.window_screen_left",
+			"kind": "single",
+			"label": "🖥 ← Move the window to the left screen",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.window_screen_right",
+			"kind": "single",
+			"label": "🖥 → Move the window to the right screen",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.always_on_top_toggle",
+			"kind": "single",
+			"label": "📌 Keep the window on top (on/off)",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": false,
+					"reason": "Not on macOS: only the application a window belongs to can keep it above the others.",
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.space_prev",
 			"kind": "single",
 			"label": "▢ ← Previous Space",
@@ -45321,11 +45563,11 @@
 		"hotstrings": 8145,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 312,
+		"actions": 323,
 		"actions_per_os": {
-			"windows": 269,
-			"macos": 281,
-			"linux": 258
+			"windows": 280,
+			"macos": 291,
+			"linux": 269
 		},
 		"settings": 406,
 		"settings_per_os": {
@@ -45364,9 +45606,9 @@
 		],
 		"tests": {
 			"js_checks": 979,
-			"windows_ahk_files": 2108,
-			"macos_lua_files": 2488,
-			"linux_lua_files": 1146,
+			"windows_ahk_files": 2109,
+			"macos_lua_files": 2489,
+			"linux_lua_files": 1147,
 			"shared_lua_files": 2
 		}
 	},

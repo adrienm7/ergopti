@@ -431,6 +431,90 @@
 		"reasons": {}
 	},
 	{
+		"path": "sg_actions.minimize_window",
+		"labels": { "fr": "◱ Minimiser la fenêtre", "en": "◱ Minimize the window" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.snap_top",
+		"labels": { "fr": "⬒ ↑ Ancrer en haut", "en": "⬒ ↑ Snap top" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.snap_bottom",
+		"labels": { "fr": "⬓ ↓ Ancrer en bas", "en": "⬓ ↓ Snap bottom" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.snap_top_left",
+		"labels": { "fr": "◰ ↖ Ancrer en haut à gauche", "en": "◰ ↖ Snap top left" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.snap_top_right",
+		"labels": { "fr": "◳ ↗ Ancrer en haut à droite", "en": "◳ ↗ Snap top right" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.snap_bottom_left",
+		"labels": { "fr": "◱ ↙ Ancrer en bas à gauche", "en": "◱ ↙ Snap bottom left" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.snap_bottom_right",
+		"labels": { "fr": "◲ ↘ Ancrer en bas à droite", "en": "◲ ↘ Snap bottom right" },
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.center_window",
+		"labels": {
+			"fr": "▣ Centrer la fenêtre sur l’écran",
+			"en": "▣ Center the window on the screen"
+		},
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.window_screen_left",
+		"labels": {
+			"fr": "🖥 ← Déplacer la fenêtre vers l’écran de gauche",
+			"en": "🖥 ← Move the window to the left screen"
+		},
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.window_screen_right",
+		"labels": {
+			"fr": "🖥 → Déplacer la fenêtre vers l’écran de droite",
+			"en": "🖥 → Move the window to the right screen"
+		},
+		"platforms": { "windows": true, "macos": true, "linux": true },
+		"reasons": {}
+	},
+	{
+		"path": "sg_actions.always_on_top_toggle",
+		"labels": {
+			"fr": "📌 Garder la fenêtre au premier plan (activer/désactiver)",
+			"en": "📌 Keep the window on top (on/off)"
+		},
+		"platforms": { "windows": true, "macos": false, "linux": true },
+		"reasons": {
+			"macos": {
+				"en": "Not on macOS: only the application a window belongs to can keep it above the others.",
+				"fr": "Pas sous macOS : seule l’application à laquelle appartient une fenêtre peut la garder au-dessus des autres.",
+				"equivalents": []
+			}
+		}
+	},
+	{
 		"path": "sg_actions.space_prev",
 		"labels": { "fr": "▢ ← Space précédent", "en": "▢ ← Previous Space" },
 		"platforms": { "windows": false, "macos": true, "linux": false },

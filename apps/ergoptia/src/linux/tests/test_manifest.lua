@@ -635,6 +635,7 @@ local MODULES = {
 	"tests.unit.shortcuts.test_personal_switches",
 	"tests.unit.gestures.adapters.actions.test_pointer_warp",
 	"tests.unit.gestures.adapters.actions.test_pointer_actions",
+	"tests.unit.gestures.adapters.actions.test_window_placement",
 	"tests.unit.gestures.engine.actions.test_pointer_spotlight",
 	"tests.unit.gestures.engine.actions.test_take_note",
 	"tests.unit.gestures.engine.actions.test_keep_awake",

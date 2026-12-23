@@ -63,15 +63,18 @@ local quote = ShellRunner.quote
 -- ==================================
 -- ==================================
 
---- Reads the active X11 window into `$win` and the process owning it into
---- `$pid`. `$PPID` is the daemon (the shell that runs this is its child): its
---- own windows are refused, as are pid 0 and 1, so the action can neither kill
---- the driver nor init. The desktop and the panels (EWMH DESKTOP and DOCK
---- windows) are refused too: they belong to the desktop shell (plasmashell,
---- xfdesktop…), which a clean SIGTERM exit leaves gone for the session.
-local ACTIVE_WINDOW_OWNER = "win=$(@{xdotool} getactivewindow 2>/dev/null)"
+--- Reads the active X11 window into `$win`. The desktop and the panels (EWMH
+--- DESKTOP and DOCK windows) are refused: they belong to the desktop shell
+--- (plasmashell, xfdesktop…) and are no window of the user's.
+local ACTIVE_WINDOW = "win=$(@{xdotool} getactivewindow 2>/dev/null)"
 	.. ' && kind=$(@{xprop} -id "$win" _NET_WM_WINDOW_TYPE 2>/dev/null)'
 	.. ' && case "$kind" in *_NET_WM_WINDOW_TYPE_DESKTOP*|*_NET_WM_WINDOW_TYPE_DOCK*) false;; esac'
+
+--- The same, with the process owning the window into `$pid`. `$PPID` is the
+--- daemon (the shell that runs this is its child): its own windows are refused,
+--- as are pid 0 and 1, so the action can neither kill the driver nor init. A
+--- clean SIGTERM exit of the desktop shell would leave it gone for the session.
+local ACTIVE_WINDOW_OWNER = ACTIVE_WINDOW
 	.. ' && pid=$(@{xdotool} getwindowpid "$win" 2>/dev/null)'
 	.. ' && [ "$pid" -gt 1 ] && [ "$pid" != "$PPID" ]'
 
@@ -138,6 +141,8 @@ M.COMMANDS = {
 	eject_all_disks = M.EJECT_ALL_DISKS,
 	quit_frontmost_app = window_signal("TERM"),
 	force_quit_frontmost = window_signal("KILL"),
+	minimize_window = '@{xdotool} windowminimize "$win"',
+	always_on_top_toggle = '@{wmctrl} -i -r "$win" -b toggle,above',
 }
 
 --- What an action of COMMANDS reads before it runs, by action id: the state
@@ -146,6 +151,8 @@ M.COMMANDS = {
 M.TARGETS = {
 	quit_frontmost_app = ACTIVE_WINDOW_OWNER,
 	force_quit_frontmost = ACTIVE_WINDOW_OWNER,
+	minimize_window = ACTIVE_WINDOW,
+	always_on_top_toggle = ACTIVE_WINDOW,
 }
 
 --- The actions of COMMANDS that read a state and write the one derived from
@@ -359,6 +366,8 @@ M.HANDLERS = {
 	teleport_mouse = function(deps)
 		require("gestures.adapters.pointer_warp").teleport_mouse({ run_background = deps.run_background, notify = notify })
 	end,
+	-- X11 window moves (gestures/adapters/window_placement.lua); Wayland refuses.
+	center_window = function() return require("gestures.adapters.window_placement").run("center_window") end,
 	-- X11 overlay (gestures/engine/pointer_spotlight.lua); Wayland refuses.
 	spotlight_mouse = function() require("gestures.engine.pointer_spotlight").spotlight_mouse() end,
 	-- Backgrounded, the command's failure is invisible: with none of the
@@ -473,5 +482,9 @@ M.HANDLERS = {
 		end)
 	end,
 }
+
+for zone_action in pairs(require("shortcuts.engine.window_zones").ZONES) do
+	M.HANDLERS[zone_action] = function() return require("gestures.adapters.window_placement").run(zone_action) end
+end
 
 return M

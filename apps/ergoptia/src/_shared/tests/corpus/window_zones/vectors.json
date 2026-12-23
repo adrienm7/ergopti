@@ -1,0 +1,64 @@
+{
+	"$description": "Where the window actions put a window. zones: the rectangle each action fills on a usable screen area; center: the top-left corner that centres a window. Replayed by the macOS and Linux suites through _shared/shortcuts/engine/window_zones.lua and by the Windows suite through windows/gestures/engine/window_placement.ahk.",
+	"schema_version": 1,
+	"zones": [
+		{
+			"id": "even-screen-with-a-bar",
+			"area": {
+				"x": 0,
+				"y": 30,
+				"w": 1920,
+				"h": 1050
+			},
+			"expected": {
+				"snap_top": [0, 30, 1920, 525],
+				"snap_bottom": [0, 555, 1920, 525],
+				"snap_top_left": [0, 30, 960, 525],
+				"snap_top_right": [960, 30, 960, 525],
+				"snap_bottom_left": [0, 555, 960, 525],
+				"snap_bottom_right": [960, 555, 960, 525]
+			}
+		},
+		{
+			"id": "odd-screen-left-of-the-main-one",
+			"area": {
+				"x": -1367,
+				"y": 0,
+				"w": 1367,
+				"h": 767
+			},
+			"expected": {
+				"snap_top": [-1367, 0, 1367, 383],
+				"snap_bottom": [-1367, 383, 1367, 384],
+				"snap_top_left": [-1367, 0, 683, 383],
+				"snap_top_right": [-684, 0, 684, 383],
+				"snap_bottom_left": [-1367, 383, 683, 384],
+				"snap_bottom_right": [-684, 383, 684, 384]
+			}
+		}
+	],
+	"center": [
+		{
+			"id": "smaller-window",
+			"area": {
+				"x": 1920,
+				"y": 0,
+				"w": 2560,
+				"h": 1400
+			},
+			"size": [1000, 801],
+			"expected": [2700, 299]
+		},
+		{
+			"id": "taller-than-the-screen",
+			"area": {
+				"x": 0,
+				"y": 30,
+				"w": 1920,
+				"h": 1050
+			},
+			"size": [800, 1200],
+			"expected": [560, 30]
+		}
+	]
+}
