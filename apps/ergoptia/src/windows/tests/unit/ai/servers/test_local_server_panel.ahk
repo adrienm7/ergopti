@@ -386,7 +386,7 @@ _LSPN_ActualExitRefusalKeepsItsResult() {
 		Probe .= 'global _LifecycleShutdownVetoAttempts := 0, _LifecycleShutdownReason := "Exit", _LifecycleAiShutdownAttempt := 1' . "`n"
 		Probe .= "global PrivateRefusals := 0, RepairCalls := 0, Logged := 0`n"
 		Probe .= "UninstallCancel() {`nreturn true`n}`nLifecycleShutdownVetoHonored() {`nreturn true`n}`n"
-		Probe .= "ReloadTerminalHandoffRefuseForShutdown(*) {`nreturn true`n}`n_LifecycleForceReleaseHeldInput() {`nreturn 1`n}`n"
+		Probe .= "ReloadTerminalHandoffRefuseForShutdown(*) {`nreturn true`n}`n_LifecycleForceReleaseHeldInput() {`nreturn 1`n}`nExitKeysServeAgain() {`nreturn true`n}`n"
 		Probe .= "LLM_Menu_ApiPrivateRefuseShutdown(Attempt) {`nglobal PrivateRefusals`nPrivateRefusals += 1`nreturn true`n}`n"
 		Probe .= 'LLM_Menu_LocalServersShutdownRefused(Attempt) {' . "`nglobal RepairCalls`nRepairCalls += 1`n" . 'throw Error("independent repair timer failure")' . "`n}`n"
 		Probe .= "LoggerError(*) {`nglobal Logged`nLogged += 1`n}`n"
