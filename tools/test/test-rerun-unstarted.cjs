@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const YAML = require('yaml');
 const { rel, abs } = require('../lib/repo-paths.cjs');
 const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
-const { rerunUnstarted, followRun } = require('../ci/rerun-unstarted.cjs');
+const { FOLLOWED, rerunUnstarted, followRun, followAll } = require('../ci/rerun-unstarted.cjs');
 
 const PREFIX = '/repos/o/r';
 const RUN = { id: 7, event: 'push', head_branch: 'dev', status: 'completed', html_url: 'u' };
@@ -33,14 +33,14 @@ const unstarted = (name) => ({ ...job(name, 'cancelled', 0), why: NEVER });
 const verdict = (lane) => job(`${lane} / Verdict (All mandatory results)`, 'failure');
 
 /** Runs the tool on a synthetic run; returns its calls and its summary. */
-function judge({ run = {}, newest = RUN.id, jobs }) {
+function judge({ run = {}, newest = RUN.id, jobs, workflow = 'ci.yml' }) {
 	const posts = [];
 	let text = '';
 	const read = (endpoint) => {
 		const path = endpoint.slice(PREFIX.length);
 		if (path === `/actions/runs/${RUN.id}`)
 			return { ...RUN, conclusion: 'failure', run_attempt: 1, ...run };
-		if (path.startsWith('/actions/workflows/ci.yml/runs?'))
+		if (path.startsWith(`/actions/workflows/${workflow}/runs?`))
 			return { workflow_runs: [{ id: newest }] };
 		const page = /\/jobs\?filter=latest&per_page=\d+&page=(\d+)$/.exec(path);
 		if (page) return { jobs: jobs.slice((page[1] - 1) * API_PAGE_SIZE, page[1] * API_PAGE_SIZE) };
@@ -50,7 +50,7 @@ function judge({ run = {}, newest = RUN.id, jobs }) {
 		return why ? [{ message: why }] : [];
 	};
 	const kind = rerunUnstarted(
-		{ repository: 'o/r', runId: String(RUN.id) },
+		{ repository: 'o/r', runId: String(RUN.id), workflow },
 		{ read, post: (endpoint) => posts.push(endpoint), summary: (line) => (text += line) }
 	);
 	return { kind, posts, text };
@@ -66,6 +66,14 @@ const real = job('Windows / Unit tests (core)', 'failure', 9);
 const both = judge({ jobs: [green, macA, macB, verdict('macOS')] });
 assert.deepEqual(both.posts, [`${PREFIX}/actions/runs/7/rerun-failed-jobs`]);
 for (const { name } of [macA, macB]) assert.ok(both.text.includes(`- ${name}`), `${name} is named`);
+
+// The other followed workflows are judged against their own newest run, and exist.
+for (const workflow of FOLLOWED) {
+	assert.equal(judge({ workflow, jobs: [macA] }).kind, 'failed-jobs', workflow);
+	assert.equal(judge({ workflow, newest: 8, jobs: [macA] }).kind, 'none', workflow);
+	const { on } = YAML.parse(fs.readFileSync(abs('github.workflows', workflow), 'utf8'));
+	assert.ok(on.push.branches.includes('dev'), `${workflow} runs on a push of dev`);
+}
 
 // The missing job may sit on any page.
 const filler = Array.from({ length: API_PAGE_SIZE + 3 }, (_, at) =>
@@ -129,10 +137,10 @@ for (const [repository, runId] of [
  * @returns {Promise<{count: number, posts: string[], waits: number[]}>} The
  *   re-runs, and the pauses made before each and before the end.
  */
-async function follow(attempts, { newest = [], stuck = false } = {}) {
+async function follow(attempts, { newest = [], stuck = false, first = 1, workflow } = {}) {
 	const posts = [];
 	const waits = [];
-	let attempt = 1;
+	let attempt = first;
 	let pauses = 0;
 	const jobs = () => attempts[attempt - 1];
 	const run = () => ({
@@ -142,11 +150,13 @@ async function follow(attempts, { newest = [], stuck = false } = {}) {
 		conclusion: jobs().every((one) => one.conclusion === 'success') ? 'success' : 'failure'
 	});
 	const count = await followRun(
-		{ repository: 'o/r', sha: 'a'.repeat(40) },
+		{ repository: 'o/r', sha: 'a'.repeat(40), workflow },
 		{
 			read: (endpoint) => {
 				if (endpoint.includes('/ci.yml/runs?') && endpoint.includes('head_sha='))
 					return { workflow_runs: attempts.length ? [run()] : [] };
+				// Only CI starts on every push: another's newest run may be an older push's.
+				if (workflow && endpoint.includes(`/${workflow}/runs?`)) return { workflow_runs: [run()] };
 				if (endpoint.includes('/ci.yml/runs?'))
 					return { workflow_runs: [{ id: newest.includes(attempt) ? 8 : RUN.id }] };
 				if (endpoint.includes('/jobs?')) return { jobs: jobs() };
@@ -176,6 +186,31 @@ async function waits() {
 	assert.equal((await follow([[macA], [real, macA, macB]])).count, 1);
 	// A newer push during the wait takes the jobs over.
 	assert.equal((await follow([[macA], [macA], [macA]], { newest: [2] })).count, 1);
+	// Another workflow's newest run may already be at its third attempt: one re-run is left.
+	const left = await follow(
+		Array.from({ length: 4 }, () => [macA]),
+		{ workflow: 'remap-runtime-build.yml', first: 3 }
+	);
+	assert.deepEqual([left.count, left.waits], [1, [15, 15]]);
+	// One that cannot be read is an error, once the others were followed.
+	const asked = new Set();
+	await assert.rejects(
+		followAll(
+			{ repository: 'o/r', sha: 'a'.repeat(40) },
+			{
+				read: (endpoint) => {
+					const [, name] = /workflows\/([^/]+)\/runs/.exec(endpoint);
+					asked.add(name);
+					if (name === 'ci.yml') throw new Error('unreadable');
+					return { workflow_runs: [] };
+				},
+				summary: () => {},
+				sleep: async () => {}
+			}
+		),
+		/A followed workflow failed/
+	);
+	assert.deepEqual([...asked], FOLLOWED);
 	assert.equal((await follow([])).count, 0, 'a push without a CI run ends the wait');
 	await assert.rejects(follow([[macA]], { stuck: true }), /did not end in time/);
 	await assert.rejects(followRun({ repository: 'o/r', sha: 'dev' }, {}), /Invalid source/);
