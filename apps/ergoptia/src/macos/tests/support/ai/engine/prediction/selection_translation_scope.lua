@@ -26,6 +26,8 @@ local OWNED = {
 	"core.lifecycle.engine.core.managed_ollama_daemon_receipt",
 	"core.lifecycle.engine.core.ollama_runtime_choice",
 	"keyboard.engine.desktop_navigation",
+	"gestures.adapters.focused_window",
+	"gestures.engine.window_actions",
 	"diagnostics.engine.operation_reporter",
 	"diagnostics.engine.reports.redact",
 	"diagnostics.engine.runtime_log",

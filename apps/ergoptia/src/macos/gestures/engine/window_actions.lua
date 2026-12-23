@@ -10,7 +10,7 @@
 
 local M = {}
 
-local hs = hs
+local FocusedWindow = require("gestures.adapters.focused_window")
 local Logger = require("core.logger.engine.logger")
 local WindowZones = require("shortcuts.engine.actions.window_zones")
 
@@ -21,7 +21,7 @@ local LOG = "gestures.window_actions"
 --- @param callback function fn(window) returning a false value when refused.
 --- @return boolean applied
 function M.apply(label, callback)
-	local focused, window_or_error = xpcall(hs.window.focusedWindow, debug.traceback)
+	local focused, window_or_error = FocusedWindow.get()
 	if not focused then
 		Logger.error(LOG, "%s focused-window lookup failed: %s.",
 			label, tostring(window_or_error))

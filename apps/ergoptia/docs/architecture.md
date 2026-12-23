@@ -123,6 +123,7 @@ graph TD
         MACOS_file_panel["FilePanel.lua"]
         MACOS_file_system["FileSystem.lua"]
         MACOS_first_paint["FirstPaint.lua"]
+        MACOS_focused_window["FocusedWindow.lua"]
         MACOS_foreign_ledger_snapshot["ForeignLedgerSnapshot.lua"]
         MACOS_front_application["FrontApplication.lua"]
         MACOS_graphics_renderer["GraphicsRenderer.lua"]

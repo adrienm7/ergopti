@@ -5,7 +5,7 @@
 		"total": 18505,
 		"complex_function": 3173,
 		"long_function": 4944,
-		"dead_export": 884,
+		"dead_export": 883,
 		"duplicate_block": 3382,
 		"long_file": 5800,
 		"import_cycle": 318
@@ -1932,7 +1932,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/gestures/engine/user_actions.lua": {
-			"dead_export": 2,
+			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/gestures/ui/conflicts.lua": {
