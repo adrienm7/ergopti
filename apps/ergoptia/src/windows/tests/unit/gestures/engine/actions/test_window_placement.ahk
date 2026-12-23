@@ -1,4 +1,4 @@
-﻿; tests/unit/gestures/engine/test_window_placement.ahk
+﻿; tests/unit/gestures/engine/actions/test_window_placement.ahk
 
 ; ==============================================================================
 ; MODULE: Window Placement (Windows)

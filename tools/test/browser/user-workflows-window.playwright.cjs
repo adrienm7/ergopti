@@ -101,10 +101,8 @@ function last(page, action) {
 	return page.evaluate((name) => window.messages.filter((m) => m.action === name).pop(), action);
 }
 
-/** Drives the value of an action step (workflow-parameters). @returns {number} checks */
-async function checkStepValues(browser, base) {
-	let checks = 0;
-	const page = await open(browser, base);
+/** A step takes the value the host picks, and is not saved without one (workflow-parameters). */
+async function checkPickedValue(page) {
 	await page.selectOption('#add-root', 'run_action');
 	await page.click('#steps > .add-step button');
 	assert.equal(await page.locator('#f-3-parameter').count(), 0, 'select_all takes no value');
@@ -116,7 +114,6 @@ async function checkStepValues(browser, base) {
 		await page.textContent('#status'),
 		en['workflows.editor.value_missing'].replace('{1}', '3')
 	);
-	checks++;
 
 	// The host's prompt answers, and the focus comes back to its button.
 	await page.click('#f-3-parameter-choose');
@@ -136,8 +133,10 @@ async function checkStepValues(browser, base) {
 		action: 'open_url',
 		parameter: 'https://a.invalid'
 	});
-	checks++;
+}
 
+/** A program is typed in the page, once its action is chosen (workflow-parameters). */
+async function checkTypedProgram(page) {
 	// Another action forgets the value; a late answer for the first is ignored.
 	await page.click('#f-3-parameter-choose');
 	await page.selectOption('#f-3-action', 'run_program');
@@ -155,8 +154,10 @@ async function checkStepValues(browser, base) {
 		executable: '/usr/bin/tool',
 		arguments: ['a b', 'c']
 	});
-	checks++;
+}
 
+/** The workflows of one file keep running each other, and never themselves (workflow-parameters). */
+async function checkNestedWorkflows(page) {
 	// Two imported workflows whose ids are taken still run each other.
 	await page.evaluate(() =>
 		window.onImported({
@@ -185,7 +186,6 @@ async function checkStepValues(browser, base) {
 	assert.equal(await page.isVisible('#import-banner'), true, 'an imported program asks');
 	assert.equal(await page.inputValue('#f-2-parameter'), '/bin/rm', 'and is shown');
 	assert.equal(await page.inputValue('#f-2-parameter-arguments'), '-r');
-	checks++;
 
 	// A workflow cannot run itself, even through another one.
 	await page.click('#workflow-list li:nth-child(2) button');
@@ -200,9 +200,6 @@ async function checkStepValues(browser, base) {
 		await page.textContent('#status'),
 		new RegExp(en['workflows.refusal.workflow_loop'])
 	);
-	checks++;
-	await page.close();
-	return checks;
 }
 
 /** Opens the page with a recording WebKit bridge. */
@@ -373,7 +370,12 @@ async function main() {
 		await page.click('#btn-delete');
 		assert.equal(await page.locator('#workflow-list button').count(), 2);
 		checks++;
-		checks += await checkStepValues(browser, base);
+
+		const values = await open(browser, base);
+		for (const check of [checkPickedValue, checkTypedProgram, checkNestedWorkflows]) {
+			await check(values);
+			checks++;
+		}
 	} finally {
 		await browser.close();
 		server.close();

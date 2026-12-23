@@ -5,7 +5,7 @@
 		"total": 18505,
 		"complex_function": 3173,
 		"long_function": 4944,
-		"dead_export": 886,
+		"dead_export": 884,
 		"duplicate_block": 3382,
 		"long_file": 5800,
 		"import_cycle": 318
@@ -1924,7 +1924,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/gestures/engine/system_actions.lua": {
-			"dead_export": 6,
+			"dead_export": 5,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/gestures/engine/tap_detector.lua": {
@@ -2095,7 +2095,6 @@
 			"complex_function": 1
 		},
 		"apps/ergoptia/src/linux/menu/ui/builder/dialogs.lua": {
-			"duplicate_block": 1,
 			"import_cycle": 1
 		},
 		"apps/ergoptia/src/linux/menu/ui/builder/rebuild_owner.lua": {
@@ -2409,7 +2408,7 @@
 		},
 		"apps/ergoptia/src/linux/shortcuts/ui/menu/shortcuts.lua": {
 			"complex_function": 4,
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 5,
 			"long_function": 3
 		},
@@ -5944,7 +5943,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/gestures/engine/system_actions.lua": {
-			"dead_export": 5,
+			"dead_export": 4,
 			"long_file": 1
 		},
 		"apps/ergoptia/src/macos/gestures/engine/user_actions.lua": {

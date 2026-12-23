@@ -33,6 +33,7 @@ need wmctrl
 need xprop
 need xwininfo
 need xev
+need stdbuf
 need luajit
 export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
 # lua-lgi installs for the distro's Lua, not for LuaJIT.

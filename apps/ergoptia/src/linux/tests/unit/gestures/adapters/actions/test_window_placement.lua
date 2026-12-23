@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local Display = require("core.ui.engine.display_server")
 local Shell = require("core.process.adapters.shell_runner")
-local Zones = require("shortcuts.engine.window_zones")
+local Zones = require("shortcuts.engine.actions.window_zones")
 
 local MONITORS = "Monitors: 2\n"
 	.. " 0: +*eDP-1 1920/344x1080/194+0+0  eDP-1\n"

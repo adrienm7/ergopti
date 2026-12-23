@@ -5,14 +5,14 @@
 --- DESCRIPTION:
 --- Places the focused window: in a half or a quarter of its screen, at its
 --- centre, on the screen beside it, or in the Dock. The zones are the shared
---- ones (_shared/shortcuts/engine/window_zones.lua), which Windows and Linux use.
+--- ones (_shared/shortcuts/engine/actions/window_zones.lua), which Windows and Linux use.
 --- ==============================================================================
 
 local M = {}
 
 local hs = hs
 local Logger = require("core.logger.engine.logger")
-local WindowZones = require("shortcuts.engine.window_zones")
+local WindowZones = require("shortcuts.engine.actions.window_zones")
 
 local LOG = "gestures.window_actions"
 

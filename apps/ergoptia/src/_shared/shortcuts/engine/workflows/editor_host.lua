@@ -23,6 +23,7 @@
 local Json = require("core.text.engine.json")
 local Logger = require("core.logger.engine.shim")
 local Model = require("shortcuts.engine.workflows.model")
+local Approval = require("shortcuts.engine.workflows.approval")
 local Base64 = require("core.lifecycle.engine.compat.base64")
 local NativePath = require("core.fs.engine.native_path")
 
@@ -161,7 +162,7 @@ function M.new(ports)
 	local function approved_map(doc)
 		local map = {}
 		for _, workflow in ipairs(doc.workflows or {}) do
-			local digest = Model.shell_digest(workflow, owner.catalogue())
+			local digest = Approval.digest(workflow, owner.catalogue())
 			map[workflow.id] = digest ~= nil and store.approval(workflow.id) == digest
 		end
 		return map
@@ -257,7 +258,7 @@ function M.new(ports)
 
 	local function approve(doc, id)
 		local workflow = find(doc, id)
-		local digest = workflow and Model.shell_digest(workflow, owner.catalogue())
+		local digest = workflow and Approval.digest(workflow, owner.catalogue())
 		if not digest then return end
 		store.approve(id, digest)
 		Logger.info(LOG, "The user approved the commands and programs of workflow %s.", id)

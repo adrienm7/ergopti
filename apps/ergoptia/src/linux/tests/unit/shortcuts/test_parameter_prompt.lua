@@ -17,7 +17,7 @@ local helpers = require("tests.helpers")
 --- Runs a body over a recording typed line.
 --- @param body function fn(Prompt, world, gestures)
 local function with_prompt(body)
-	local names = { "shortcuts.ui.parameter_prompt", "core.ui.ui.text_prompt", "apps.ui.chooser" }
+	local names = { "shortcuts.ui.user_action_editor", "core.ui.ui.text_prompt", "apps.ui.chooser" }
 	local saved = {}
 	for _, name in ipairs(names) do saved[name] = package.loaded[name]; package.loaded[name] = nil end
 	local world = { typed = {}, answer = nil }
@@ -36,7 +36,7 @@ local function with_prompt(body)
 		get_action_parameter_error = function() return "refused <value>" end,
 		validate_action_parameter = function(_, value) return value ~= "bad" end,
 	}
-	local ok, err = pcall(function() body(require("shortcuts.ui.parameter_prompt"), world, gestures) end)
+	local ok, err = pcall(function() body(require("shortcuts.ui.user_action_editor"), world, gestures) end)
 	for _, name in ipairs(names) do package.loaded[name] = saved[name] end
 	if not ok then error(err, 0) end
 end
@@ -47,7 +47,7 @@ helpers.describe("action parameter prompt (workflow-parameters)", function()
 			local given, shown = {}, {}
 			local function ask(answer)
 				world.answer = answer
-				Prompt.ask(gestures, "open_url", "https://a.invalid", function(text) shown[#shown + 1] = text end,
+				Prompt.ask_step(gestures, "open_url", "https://a.invalid", function(text) shown[#shown + 1] = text end,
 					function(value) given[#given + 1] = value end)
 			end
 			ask("https://b.invalid")

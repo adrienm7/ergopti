@@ -3,10 +3,9 @@
 --- ==============================================================================
 --- MODULE: Binding Source (Linux)
 --- DESCRIPTION:
---- Where the canonical configuration stores the action of a binding, and the
---- guard of a key combination's own owner. The gestures manager checks both
---- before it starts a user program or a window switch, so neither runs for a
---- binding the user has just changed.
+--- Reads back from the canonical configuration what a binding runs. The gestures
+--- manager checks it before it starts a user program or a window switch, so
+--- neither runs for a binding the user has just changed.
 --- ==============================================================================
 
 local M = {}
@@ -17,7 +16,7 @@ local M = {}
 --- @param section string
 --- @param id string The binding's slot in its section.
 --- @return string|nil action
-function M.stored_action(config, section, id)
+local function stored_action(config, section, id)
 	if section == "gestures" then return type(config.gestures) == "table" and config.gestures[id] or nil end
 	if section == "key_combination_chords" then
 		local combos = type(config.mod_combos) == "table" and config.mod_combos.config or nil
@@ -28,16 +27,19 @@ function M.stored_action(config, section, id)
 	return type(actions) == "table" and actions[id] or nil
 end
 
---- The owner guard of a key combination's tap or chord, nil for another binding.
---- @param binding string
---- @param section string
+--- Whether the document stores an action for a binding, with its value.
+--- @param config table Decoded configuration.
+--- @param slot table { section, id }; no section for a workflow step, which
+---   names its action itself and stores nothing.
 --- @param action string
---- @return function|nil guard
-function M.combination_guard(binding, section, action)
-	local KeyCombinations = require("shortcuts.engine.key_combinations")
-	if section == "key_combination_taps" then return KeyCombinations.capture_action(binding, action) end
-	if section == "key_combination_chords" then return KeyCombinations.capture_chord(binding, action) end
-	return nil
+--- @param parameter table|nil { section, key, value } of a parameterized action.
+--- @return boolean
+function M.stores(config, slot, action, parameter)
+	if slot.section == nil then return true end
+	if stored_action(config, slot.section, slot.id) ~= action then return false end
+	if parameter == nil then return true end
+	local parameters = config[parameter.section]
+	return type(parameters) == "table" and parameters[parameter.key] == parameter.value
 end
 
 return M

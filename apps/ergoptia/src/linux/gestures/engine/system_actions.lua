@@ -487,7 +487,7 @@ for action, applications in pairs(SessionActions.APPLICATIONS) do
 	end
 end
 
-for zone_action in pairs(require("shortcuts.engine.window_zones").ZONES) do
+for zone_action in pairs(require("shortcuts.engine.actions.window_zones").ZONES) do
 	M.HANDLERS[zone_action] = function() return place_window(zone_action) end
 end
 

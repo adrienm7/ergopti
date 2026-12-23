@@ -611,7 +611,7 @@ local function _build_shortcuts(ctx)
 				if spec == "program" then return on_value(nil) end
 				local finished, outcome = false, nil
 				local ran = TextPrompt.run(function()
-					outcome = on_value(require("shortcuts.ui.parameter_prompt").collect(gestures, action, spec, prior))
+					outcome = on_value(require("shortcuts.ui.user_action_editor").collect(gestures, action, spec, prior))
 					finished = true
 					return outcome
 				end)

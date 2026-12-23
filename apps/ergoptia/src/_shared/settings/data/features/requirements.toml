@@ -210,6 +210,8 @@ content = ['/dev/uinput', 'UI_DEV_CREATE', '"platform\.input\.uinput_writer"', '
 "shortcuts/engine/manager.lua" = ["shortcuts.**"]
 "tap_hold/engine/manager.lua" = ["tap_holds.*", "mod_combos.*", "shortcuts.key_combination_taps.*", "category_enabled.key_combinations"]
 "gestures/engine/combo_emitter.lua" = ["gestures.**"]
+# A pointer action runs with the daemon's own modifiers released on the device.
+"gestures/engine/manager.lua" = ["gestures.**"]
 
 [detection.linux.uinput.plumbing]
 "layouts/adapters/" = "the evdev and uinput adapters the owners call"
@@ -244,6 +246,7 @@ content = ['["\x27]wmctrl[ "\x27]', 'has_command\("wmctrl"', '@\{wmctrl\}']
 [detection.linux.wmctrl.owners]
 "gestures/engine/system_actions.lua" = ["gestures.*"]
 "gestures/adapters/workspace_switcher.lua" = ["gestures.*"]
+"gestures/adapters/window_placement.lua" = ["gestures.*"]
 
 [detection.linux.wmctrl.plumbing]
 "platform/focus/window_info.lua" = "the window list answers through libxcb in process; wmctrl is only its fallback when libxcb is missing"

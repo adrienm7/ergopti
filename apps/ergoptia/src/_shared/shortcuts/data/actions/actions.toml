@@ -634,7 +634,7 @@ emit_linux = "super+Up"
 # The windows without a shortcut of their own on every system. macOS and Windows
 # move them through their own window API, Linux through wmctrl on X11 only: no
 # Wayland protocol lets one application move another one's window. The zones are
-# _shared/shortcuts/engine/window_zones.lua.
+# _shared/shortcuts/engine/actions/window_zones.lua.
 [sg_actions.minimize_window]
 platform = "all"
 requires_linux = ["session:x11", "tool:xdotool", "tool:xprop"]

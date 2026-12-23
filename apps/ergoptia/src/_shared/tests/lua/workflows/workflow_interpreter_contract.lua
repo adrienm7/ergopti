@@ -18,6 +18,7 @@
 
 local Json = require("core.text.engine.json")
 local Model = require("shortcuts.engine.workflows.model")
+local Approval = require("shortcuts.engine.workflows.approval")
 local Interpreter = require("shortcuts.engine.workflows.interpreter")
 
 local M = {}
@@ -72,7 +73,7 @@ function M.register(helpers, shared_path)
 					for key, value in pairs(catalogue.limits) do run_catalogue.limits[key] = value end
 					for key, value in pairs(row.limits) do run_catalogue.limits[key] = value end
 				end
-				local digest = Model.shell_digest(row.workflow, catalogue)
+				local digest = Approval.digest(row.workflow, catalogue)
 				local run = Interpreter.new({
 					workflow = row.workflow, catalogue = run_catalogue, timeouts = corpus.timeouts,
 					approved_digest = resolve(row.approved_digest, digest), variables = row.variables,

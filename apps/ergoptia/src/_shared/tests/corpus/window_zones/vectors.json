@@ -1,5 +1,5 @@
 {
-	"$description": "Where the window actions put a window. zones: the rectangle each action fills on a usable screen area; center: the top-left corner that centres a window. Replayed by the macOS and Linux suites through _shared/shortcuts/engine/window_zones.lua and by the Windows suite through windows/gestures/engine/window_placement.ahk.",
+	"$description": "Where the window actions put a window. zones: the rectangle each action fills on a usable screen area; center: the top-left corner that centres a window. Replayed by the macOS and Linux suites through _shared/shortcuts/engine/actions/window_zones.lua and by the Windows suite through windows/gestures/engine/window_placement.ahk.",
 	"schema_version": 1,
 	"zones": [
 		{

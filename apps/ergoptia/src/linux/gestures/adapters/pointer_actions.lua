@@ -29,7 +29,7 @@ local M = {}
 
 local EvdevCodes = require("platform.input.evdev_codes")
 local Logger = require("core.logger.engine.shim")
-local SharedActions = require("shortcuts.engine.pointer_actions")
+local SharedActions = require("shortcuts.engine.actions.pointer_actions")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "gestures.pointer_actions"
