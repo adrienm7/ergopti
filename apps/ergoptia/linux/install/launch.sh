@@ -173,7 +173,7 @@ ergopti_holder_is_another_copy() {
 			case "$entry" in ERGOPTI_APP_CLONE=*) clone="${entry#*=}" ;; esac
 		done 2>/dev/null <"/proc/$1/environ" || true
 		if ! "$read_any" || [ "$clone" = "$APP_CLONE" ]; then return 1; fi
-		if [ "$attempt" -lt 3 ]; then sleep 0.1; fi
+		if [ "$attempt" -lt 3 ]; then /bin/sleep 0.1 2>/dev/null || true; fi
 	done
 	return 0
 }
