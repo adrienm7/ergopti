@@ -3548,8 +3548,8 @@ var KEYVIZ = (function(exports) {
 	* Words wrap at a size a reader can read; they are never squeezed.
 	*
 	* FEATURES & RATIONALE:
-	* 1. A word breaks at its soft hyphens (U+00AD) only, which the page's
-	*    translations place, and shows a hyphen there.
+	* 1. A word breaks at its soft hyphens (U+00AD), which the page's translations
+	*    place, and shows a hyphen there; Chinese and Japanese break anywhere.
 	* 2. Words that do not fit at the smallest size end with an ellipsis: the
 	*    key's name, tooltip and magnifier keep the whole text.
 	* 3. A key less than a unit high shows its sign alone, or one line of words.
@@ -3581,8 +3581,11 @@ var KEYVIZ = (function(exports) {
 		cornerRoom: .2,
 		padding: .05
 	});
+	const IDEOGRAPH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u;
 	const WORD_WIDTHS = Object.freeze([
-		[/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u, 1],
+		[IDEOGRAPH, 1],
+		[/\p{Script=Hangul}/u, .92],
+		[/[\p{Script=Arabic}\p{Script=Hebrew}]/u, .55],
 		[/[ijlI.,:;'’|!·]/u, .29],
 		[/[ftr\-() ]/u, .4],
 		[/[mwMW@%…]/u, .93],
@@ -3597,8 +3600,9 @@ var KEYVIZ = (function(exports) {
 	*/
 	function wordEms(text) {
 		let ems = 0;
-		for (const char of Array.from(text.normalize("NFD"))) {
-			if (/\p{M}/u.test(char)) continue;
+		for (const composed of Array.from(text.normalize("NFC"))) {
+			if (/\p{M}/u.test(composed)) continue;
+			const char = /\p{Script=Hangul}/u.test(composed) ? composed : composed.normalize("NFD")[0];
 			const known = WORD_WIDTHS.find(([letters]) => letters.test(char));
 			ems += known ? known[1] : OTHER_WIDTH;
 		}
@@ -3615,14 +3619,19 @@ var KEYVIZ = (function(exports) {
 	}
 	/** Whether a text, without its break points, fits a width in ems. */
 	const fits = (text, room) => wordEms(wholeWords(text)) <= room;
-	/** The longest start of a word that fits with its hyphen, and what follows; null when none does. */
+	/** The places a word may break: its soft hyphens, and between ideographs, which take no hyphen. */
+	function breaks(word) {
+		const chars = Array.from(word);
+		return chars.flatMap((char, index) => {
+			if (index === 0) return [];
+			const [start, rest] = [chars.slice(0, index).join(""), chars.slice(index).join("")];
+			if (char === SOFT_HYPHEN) return [[`${wholeWords(start)}-`, rest.slice(1)]];
+			return IDEOGRAPH.test(char) && IDEOGRAPH.test(chars[index - 1]) ? [[start, rest]] : [];
+		});
+	}
+	/** The longest start of a word that fits, with its hyphen, and what follows; null when none does. */
 	function breakWord(word, room) {
-		const parts = word.split(SOFT_HYPHEN);
-		for (let count = parts.length - 1; count > 0; count--) {
-			const start = `${parts.slice(0, count).join("")}-`;
-			if (wordEms(start) <= room) return [start, parts.slice(count).join(SOFT_HYPHEN)];
-		}
-		return null;
+		return breaks(word).reverse().find(([start]) => wordEms(start) <= room) || null;
 	}
 	/**
 	* The words on lines of a width, in ems.
@@ -3705,7 +3714,7 @@ var KEYVIZ = (function(exports) {
 	function signText({ sign, corner }, { box, short, room, words }, measure) {
 		if (!sign) return [];
 		const signRoom = corner && !short ? room - 2 * ACTION.cornerRoom : room;
-		const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / measure(sign));
+		const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / Math.max(measure(sign), wordEms(sign)));
 		const alone = short ? box.h / 2 : ACTION.signAloneY;
 		return [{
 			part: "sign",

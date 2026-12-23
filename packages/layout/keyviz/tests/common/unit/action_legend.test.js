@@ -84,6 +84,12 @@ test('words break at soft hyphens only, and a word that fits whole is not broken
 	assert.deepEqual(at('Mot précé\u00ADdent', 0.8), ['Mot', 'précédent']);
 });
 
+test('Chinese and Japanese break between characters, Korean counts syllables', () => {
+	assert.deepEqual(fitWords('ドキュメント', 0.8, 2).lines, ['ドキュメ', 'ント']);
+	assert.deepEqual(fitWords('없음', 0.8, 1).lines, ['없음']);
+	assert.equal(wordEms('É'), wordEms('E'));
+});
+
 test('words too long end with an ellipsis at the smallest size', () => {
 	const { size, lines } = fitWords('Fenêtre vers l’écran de gauche du bureau', 0.8, 2);
 	assert.equal(size, 0.15);
