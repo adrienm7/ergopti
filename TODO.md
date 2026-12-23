@@ -476,10 +476,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       input thread (`send_text` and its `sleep_ms` pauses in `hotstrings/engine/injector.lua`). A key pressed meanwhile waits
       too (132 ms at the 95th percentile of a fast roll). Move the waits off the input thread, or type the character
       another way. Measured with `tools/bench/linux_full_catalogue.py` while « the » was still in its text.
-- [ ] **Remove a layout without WebKitGTK** (2026-12-20). Without WebKitGTK and lgi the layout manager window
-      cannot open, and its window-less fallback (`linux/layouts/ui/layout_manager/tray_actions.lua`) offers only
-      install and activate: `M.uninstall` exists, but the native dialog has two buttons, so offering Activate or
-      Uninstall needs a three-way dialog rather than a second question chained after Cancel.
 - [ ] **Generate the `v2_2_2` XKB folder for « Install for all users »** (2026-12-20). The catalogue's Ergopti is
       2.2.2 while `packages/layout/layouts/catalog/platforms/linux` holds `v2_2_0` and `v2_2_1`, so the pkexec install
       (`layouts/engine/registry/system_install.lua` `VERSION`) installs 2.2.1. Generate it with
