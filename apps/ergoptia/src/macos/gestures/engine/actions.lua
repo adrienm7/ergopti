@@ -1566,6 +1566,7 @@ local SYSTEM_ACTIONS = {
 	"empty_trash", "eject_all_disks", "remove_quarantine_selection",
 	"make_executable_selection", "open_terminal_here", "new_text_file_here",
 	"sleep_computer", "log_out", "restart_computer", "shut_down",
+	"open_task_manager", "wifi_toggle",
 }
 for _, system_action in ipairs(SYSTEM_ACTIONS) do
 	sg(system_action, owner_action("gestures.engine.system_actions", system_action))

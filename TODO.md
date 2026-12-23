@@ -619,15 +619,15 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        touch code.
   - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
        stall.
-- [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Move today's actions
-      data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`): catalogue in the
-      nested `catalog/` package, `src/common/` for the shared action ids and schema, `src/windows/`, `src/macos/`,
-      `src/linux/` for the implementations. Then add as many native actions per OS as possible (brightness, volume,
-      media, scrolling, window management, …): every action of the macOS Shortcuts app and the equivalent Windows and
-      Linux sources. Make it ultra rich beyond OS actions: send a key, a key combination or shortcut, a text, run a
-      workflow, emit a gesture, open an app, URL or file, run a script or command, chain actions. One action model
-      (`src/common/` schema and ids) used by every binding: shortcuts, tap-holds, gestures, the magic key, hotstrings
-      and menus.
+- [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Every binding
+      (shortcuts, tap-holds, gestures, the magic key, hotstrings, menus) already runs the ids of one catalogue, and
+      clicks, scrolling, window placement, power, radios and the task manager joined it on 2026-12-23. Left:
+  - [ ] Move the data (`_shared/shortcuts/data/actions/`) to `packages/features/actions` (`@ergopti/actions`), its
+        catalogue in the nested `catalog/` package, once the source move agrees on the folder.
+  - [ ] Let a hotstring or a workflow step carry the value of a parameterized action (« Menu commands and workflow
+        steps still unbound » below).
+  - [ ] More native actions: read the selection aloud, stop the media, do not disturb where the OS allows it, show the
+        hidden files.
 - [ ] **Universal module template** (maintainer, 2026-12-18; restructure plan section 9.9). Every package and app uses
       `catalog/{common,languages/<lang>,platforms/<os>}/` and `defaults.toml`, `schema/`, `locales/`,
       `src/{common,windows,macos,linux,web}/` (pure `common`, per-OS `locales/` allowed), `tests/`, `module.json`,

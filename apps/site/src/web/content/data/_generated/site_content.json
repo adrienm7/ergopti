@@ -28935,6 +28935,72 @@
 			}
 		},
 		{
+			"path": "sg_actions.wifi_toggle",
+			"kind": "single",
+			"label": "📶 Wi-Fi (on/off)",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.bluetooth_toggle",
+			"kind": "single",
+			"label": "🔵 Bluetooth (on/off)",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": false,
+					"reason": "Not on macOS: macOS lets no application switch Bluetooth on or off.",
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.open_task_manager",
+			"kind": "single",
+			"label": "📊 Open the task manager",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.toggle_dark_mode",
 			"kind": "single",
 			"label": "🌓 Dark mode (on/off)",
@@ -45651,11 +45717,11 @@
 		"hotstrings": 8145,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 327,
+		"actions": 330,
 		"actions_per_os": {
-			"windows": 284,
-			"macos": 295,
-			"linux": 273
+			"windows": 287,
+			"macos": 297,
+			"linux": 276
 		},
 		"settings": 406,
 		"settings_per_os": {
@@ -45694,7 +45760,7 @@
 		],
 		"tests": {
 			"js_checks": 979,
-			"windows_ahk_files": 2110,
+			"windows_ahk_files": 2111,
 			"macos_lua_files": 2489,
 			"linux_lua_files": 1147,
 			"shared_lua_files": 2
