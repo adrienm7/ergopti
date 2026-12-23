@@ -115,6 +115,9 @@ class Verdict(unittest.TestCase):
     def test_a_complete_update_passes(self):
         self.assertEqual(proof.judge(GOOD), [])
 
+    def test_a_launcher_that_asks_once_passes(self):
+        self.assertEqual(proof.judge({**GOOD, "pressed": GOOD["pressed"][:1]}), [])
+
     def test_every_single_loss_is_reported(self):
         for name, value in {
             "pressed": [],
