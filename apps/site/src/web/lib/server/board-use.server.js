@@ -17,6 +17,7 @@
  */
 
 import { getGeometry } from '@ergopti/keyviz';
+import { SITE_GEOMETRY } from '../keyboard/siteGeometry.js';
 import { keyTexts, markedBoard } from './data.server.js';
 import { readJson, repoPaths } from './driver-files.server.js';
 
@@ -100,7 +101,7 @@ function isRoll(keys) {
 function rolls() {
 	const texts = keyTexts();
 	const keys = new Map(
-		getGeometry('iso')
+		getGeometry(SITE_GEOMETRY)
 			.keys.filter(({ code, finger }) => texts[code] && FINGERS.includes(finger))
 			.map(({ code, hand, finger, y }) => [
 				texts[code].base,

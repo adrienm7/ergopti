@@ -6,14 +6,14 @@
  * DESCRIPTION:
  * The site's keyboard drawings act like the display they replaced: a click on
  * a dead key shows what it gives and a second click (or Escape) goes back; a
- * click on Shift, AltGr or Ctrl latches it, Shift and AltGr combine; the
+ * click on Shift, AltGr or Command latches it, Shift and AltGr combine; the
  * board and the controls under it stay in step both ways, with the mouse and
  * with the keyboard alone. Hovering a key magnifies it with its characters'
  * code points and Unicode names, a legend explains the key and the colours,
  * the board downloads as SVG and PNG, and a drawing without the site's
  * controls offers its own layer and keyboard selectors. The boards keep the
  * look of Ergopti's first site (keyviz's classic look: finger hues, light
- * white type, black function keys, Win and Option spelled out), with the
+ * white type, black function keys, Option spelled out) on an Apple keyboard, with the
  * download buttons in a bar above the frame unless a page turns them off;
  * the accessibility menu's high contrast gives keyviz's contrast look. A
  * drawing left on a dead key another layout or version lacks goes back to
@@ -220,9 +220,10 @@ async function exerciseBoardClicks(page, model) {
 	await expectLayer(page, 'presentation', 'AltGr', 'Releasing Shift keeps AltGr');
 	await page.locator(`${board} [data-key-id="AltRight"]`).click();
 	await expectLayer(page, 'presentation', 'Visuel', 'Releasing AltGr comes back');
-	await page.locator(`${board} [data-key-id="ControlLeft"]`).click();
-	await expectLayer(page, 'presentation', 'Ctrl', 'Ctrl latches alone');
-	await page.locator(`${board} [data-key-id="ControlLeft"]`).click();
+	// The store keeps the first site's name of the shortcut layer; a Mac opens it with Command.
+	await page.locator(`${board} [data-key-id="MetaLeft"]`).click();
+	await expectLayer(page, 'presentation', 'Ctrl', 'Command latches alone');
+	await page.locator(`${board} [data-key-id="MetaLeft"]`).click();
 	await expectLayer(page, 'presentation', 'Visuel');
 
 	// The controls move the board.
@@ -326,11 +327,14 @@ async function exerciseBoardSelectors(page, model) {
 		(root) => document.querySelector(`${root} .keyviz-layer-control select`)?.value === 'all',
 		board
 	);
+	const { platformGeometry } = await import('@ergopti/keyviz');
+	const siteGeometry = platformGeometry('macos');
 	const geometry = page.locator(`${board} .keyviz-geometry-control select`);
+	assert.equal(await geometry.inputValue(), siteGeometry, 'The boards start as a Mac keyboard');
 	await geometry.selectOption('ergodox');
 	await page.locator(`${board} svg.keyviz-geometry-ergodox`).waitFor({ state: 'attached' });
-	await geometry.selectOption('iso');
-	await page.locator(`${board} svg.keyviz-geometry-iso`).waitFor({ state: 'attached' });
+	await geometry.selectOption(siteGeometry);
+	await page.locator(`${board} svg.keyviz-geometry-${siteGeometry}`).waitFor({ state: 'attached' });
 }
 
 /** The computed value of a CSS property of the first element a selector matches. */
@@ -377,16 +381,27 @@ async function exerciseBoardLook(page) {
 		'The light type is Noto Sans'
 	);
 	for (const [key, word] of [
-		['MetaLeft', 'Win'],
-		['Option', 'Option'],
-		['ControlRight', 'Ctrl']
+		['ControlLeft', 'Ctrl'],
+		['AltLeft', 'Option'],
+		['MetaLeft', '⌘'],
+		['MetaRight', '⌘'],
+		['AltRight', 'Option']
 	])
 		await expectLegend(page, board, key, word, `The bottom row reads ${word}`);
-	assert.equal(
-		await page.locator(`${board} [data-key-id="MetaRight"]`).count(),
-		0,
-		'No right Win key'
-	);
+	for (const absent of ['ControlRight', 'ContextMenu', 'Escape', 'F1'])
+		assert.equal(
+			await page.locator(`${board} [data-key-id="${absent}"]`).count(),
+			0,
+			`A compact Mac keyboard drawn without its function row has no ${absent}`
+		);
+	const spaceUnits = await page.evaluate((root) => {
+		const width = (id) =>
+			document.querySelector(`${root} [data-key-id="${id}"] .keyviz-cap`).getBoundingClientRect()
+				.width;
+		return width('Space') / width('KeyA');
+	}, board);
+	// Five keys and the four gaps between them, a gap being 0.1 of a unit.
+	assert.ok(Math.abs(spaceUnits - 4.9 / 0.9) < 0.05, `A space bar of five keys: ${spaceUnits}`);
 
 	// The downloads show by default, in a bar above the frame and outside it.
 	const toolbar = page.locator(`${board} .keyviz-toolbar`);
@@ -417,7 +432,7 @@ async function exerciseBoardLook(page) {
  * The presentation board's metrics are the first site's (a2dea9b9fb), in
  * its key unit, a sixteenth of 40vw + 25vh: keys 0.9 of it with corners of
  * 0.064, Noto Sans 300 at 0.4, the label centred 0.434 below the key's
- * top (its middle, raised as the first site's line box), the frame 14.75 units plus a padding of 0.32 on each side and a 1 px
+ * top (its middle, raised as the first site's line box), the frame the Mac board's 14.5 units plus a padding of 0.32 on each side and a 1 px
  * border, the option bar 5vh under the frame. The tolerance is the pixel
  * rounding of the first site's own drawing.
  */
@@ -478,7 +493,7 @@ async function exerciseBoardMetrics(page) {
 	// The key's middle, raised 0.04 of the character size (the first site's line box).
 	near(m.legendCentre, 0.45 * key - 0.04 * 0.4 * key, 'Character centre under the key top', 0.3);
 	near(m.cap.x - m.frame.x, 1 + 0.32 * key + 0.05 * key, 'First key inside the frame');
-	near(m.frame.w, 14.75 * key + 2 * 0.32 * key + 2, 'Frame width', 1.5);
+	near(m.frame.w, 14.5 * key + 2 * 0.32 * key + 2, 'Frame width', 1.5);
 	// A Shift output stacked over its base: 0.7 of a character, medium, its
 	// glyphs centred 0.329 and 0.639 down the key; no Shift corner anywhere.
 	assert.ok(m.stack, 'The « : » over « . » key is stacked');

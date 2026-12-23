@@ -58,11 +58,11 @@
 			},
 			"option": {
 				"name": "AltGr",
-				"caption": "Ce que donne chaque touche quand AltGr est maintenue."
+				"caption": "Ce que donne chaque touche quand AltGr (Option sur Mac) est maintenue."
 			},
 			"shift-option": {
 				"name": "AltGr + Maj",
-				"caption": "Ce que donne chaque touche quand AltGr et Maj sont maintenues."
+				"caption": "Ce que donne chaque touche quand AltGr (Option sur Mac) et Maj sont maintenues."
 			},
 			"caps": {
 				"name": "Verr. Maj",
@@ -70,7 +70,7 @@
 			},
 			"all": {
 				"name": "Tout sur un dessin",
-				"caption": "En bas à gauche : la touche seule. En haut à gauche : Maj. En bas à droite : AltGr. En haut à droite : les deux. Une partie hachurée est une touche morte : elle attend la lettre suivante."
+				"caption": "En bas à gauche : la touche seule. En haut à gauche : Maj. En bas à droite : AltGr (Option sur Mac). En haut à droite : les deux. Une partie hachurée est une touche morte : elle attend la lettre suivante."
 			},
 			"frequency": {
 				"name": "Les touches les plus utilisées",
