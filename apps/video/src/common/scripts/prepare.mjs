@@ -474,9 +474,16 @@ const navLayer = Object.entries(
 const shortcutTables = readToml(join(SHARED_ROOT, 'settings/data/features/manifest.toml')).features
 	.shortcuts;
 const shortcutRows = (field) => shortcutTables.flatMap((table) => table[field] ?? []);
-const macKeys = new Set(shortcutRows('keys').map((k) => k.id));
-const shortcuts = shortcutRows('keyboard')
-	.filter((slot) => /^win_[a-z]$/.test(slot.id) && slot.recommended && slot.recommended !== 'none')
+// A slot is named by its modifier's role (slot_roles.json): « meta » is Win on
+// Windows, « secondary » is Ctrl on macOS.
+const recommendedSlots = (role) =>
+	shortcutRows('keyboard').filter(
+		(slot) =>
+			new RegExp(`^${role}_[a-z]$`).test(slot.id) && slot.recommended && slot.recommended !== 'none'
+	);
+const macSlots = new Map(recommendedSlots('secondary').map((slot) => [slot.id.slice(-1), slot]));
+const shortcuts = recommendedSlots('meta')
+	.filter((slot) => slot.platforms.includes('ahk'))
 	.map((slot) => {
 		const letter = slot.id.slice(-1);
 		return {
@@ -484,11 +491,15 @@ const shortcuts = shortcutRows('keyboard')
 			label: t(`sg_actions.${slot.recommended}`),
 			windows: `Win + ${letter.toUpperCase()}`,
 			// The same letter can run another action on macOS: keep its own label.
-			macos: macKeys.has(`ctrl_${letter}`)
-				? { keys: `Ctrl + ${letter.toUpperCase()}`, label: t(`shortcuts.label_ctrl_${letter}`) }
+			macos: macSlots.has(letter)
+				? {
+						keys: `Ctrl + ${letter.toUpperCase()}`,
+						label: t(`sg_actions.${macSlots.get(letter).recommended}`)
+					}
 				: null
 		};
 	});
+if (shortcuts.length === 0) throw new Error('No recommended Win + letter shortcut in the manifest');
 
 const data = {
 	// The application's names, from manifest/products.json: the film shows the

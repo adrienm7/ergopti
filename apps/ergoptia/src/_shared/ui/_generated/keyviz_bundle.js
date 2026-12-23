@@ -770,6 +770,10 @@ var KEYVIZ = (function(exports) {
 			symbol: "⌦",
 			name: "Delete"
 		}),
+		print_screen: Object.freeze({
+			symbol: "PrtSc",
+			name: "Print Screen"
+		}),
 		insert: Object.freeze({
 			symbol: "Ins",
 			name: "Insert"
@@ -865,7 +869,15 @@ var KEYVIZ = (function(exports) {
 		eisu: Object.freeze({
 			symbol: "英数",
 			name: "Eisu"
-		})
+		}),
+		touch_id: Object.freeze({
+			symbol: "◎",
+			name: "Touch ID"
+		}),
+		...Object.fromEntries(Array.from({ length: 12 }, (_, index) => `F${index + 1}`).map((key) => [key.toLowerCase(), Object.freeze({
+			symbol: key,
+			name: key
+		})]))
 	});
 	/** Every legend id. */
 	const LEGEND_IDS = Object.freeze(Object.keys(LEGENDS));
@@ -944,6 +956,7 @@ var KEYVIZ = (function(exports) {
 		"End",
 		"PageUp",
 		"PageDown",
+		"PrintScreen",
 		"ArrowLeft",
 		"ArrowRight",
 		"ArrowUp",
@@ -952,7 +965,8 @@ var KEYVIZ = (function(exports) {
 		"NonConvert",
 		"KanaMode",
 		"Lang1",
-		"Lang2"
+		"Lang2",
+		...Array.from({ length: 12 }, (_, index) => `F${index + 1}`)
 	]);
 	const HANDS = Object.freeze(["left", "right"]);
 	const FINGERS = Object.freeze([
@@ -1292,6 +1306,8 @@ var KEYVIZ = (function(exports) {
 		if (owner && out.hand === void 0) Object.assign(out, owner);
 		return out;
 	}
+	/** A position without the noise that adding tenths of a unit leaves. */
+	const tidy = (value) => Math.round(value * 1e6) / 1e6;
 	/**
 	* One row of keys laid side by side from x0.
 	* @param {number} y - Row position in key units.
@@ -1306,13 +1322,13 @@ var KEYVIZ = (function(exports) {
 		for (const spec of specs) {
 			const item = typeof spec === "string" ? { code: spec } : spec;
 			const { gap = 0, ...rest } = item;
-			x += gap;
+			x = tidy(x + gap);
 			keys.push(charted({
 				...rest,
 				x,
 				y
 			}));
-			x += item.w ?? 1;
+			x = tidy(x + (item.w ?? 1));
 		}
 		return keys;
 	}
@@ -1370,20 +1386,14 @@ var KEYVIZ = (function(exports) {
 		Object.freeze(geometry.keys);
 		return Object.freeze(geometry);
 	}
-	// packages/layout/keyviz/src/common/geometries/staggered.js
+	// packages/layout/keyviz/src/common/geometries/rows.js
 	/**
 	* ==============================================================================
-	* MODULE: Row-Staggered Geometries
+	* MODULE: Letter Rows
 	* DESCRIPTION:
-	* The usual staggered boards, main block only (number row to space bar):
-	* ANSI, ISO, ABNT, JIS and their laptop variants.
-	*
-	* FEATURES & RATIONALE:
-	* 1. Widths follow the common 15-unit 60 % block: Tab 1.5, Caps Lock 1.75,
-	*    left Shift 2.25 (ANSI) or 1.25 (ISO, ABNT, JIS with the extra key), the
-	*    ISO Enter an L of 1.5 over 1.25 units.
-	* 2. Laptop variants keep the letter block and replace the bottom row with a
-	*    Fn key and a shorter space bar, the layout of most laptops.
+	* The one-unit keys every row-staggered board shares, row by row, by code. What
+	* differs between boards, the modifiers, Enter and the bottom row, is written
+	* in each board's own file.
 	* ==============================================================================
 	*/
 	const DIGITS = [
@@ -1434,11 +1444,32 @@ var KEYVIZ = (function(exports) {
 		"Period",
 		"Slash"
 	];
+	/** A key named by its function, of a width in key units. */
 	const fn$1 = (code, legend, w = 1) => ({
 		code,
 		legend,
 		w
 	});
+	/** F1 to F12. */
+	const FUNCTION_KEYS = Array.from({ length: 12 }, (_, index) => fn$1(`F${index + 1}`, `f${index + 1}`));
+	// packages/layout/keyviz/src/common/geometries/staggered.js
+	/**
+	* ==============================================================================
+	* MODULE: Row-Staggered Geometries
+	* DESCRIPTION:
+	* The usual staggered PC boards: the main block of the desktop ANSI, ISO, ABNT
+	* and JIS boards, the compact 75 % ones and a laptop's. Apple's are in apple.js.
+	*
+	* FEATURES & RATIONALE:
+	* 1. No width is written from memory: each follows a layout its maker or QMK
+	*    publishes, named in tests/common/unit/reference_widths.js, which pins it.
+	* 2. The desktop block is 15 units wide: Tab 1.5, Caps Lock 1.75, left Shift
+	*    2.25 (ANSI, JIS) or 1.25 (ISO, ABNT, with the extra key), a space bar of
+	*    6.25, the ISO Enter an L of 1.5 over 1.25 units.
+	* 3. A laptop squeezes the edges: Framework's is 14.8 units wide, with a space
+	*    bar of 5, half-height arrows and a shorter F row.
+	* ==============================================================================
+	*/
 	/** The desktop bottom row: Ctrl, Win, Alt, Space, AltGr, Win, Menu, Ctrl. */
 	function desktopBottom(y) {
 		return row(y, 0, [
@@ -1452,23 +1483,56 @@ var KEYVIZ = (function(exports) {
 			fn$1("ControlRight", "control", 1.25)
 		]);
 	}
-	/** The laptop bottom row: Fn, Ctrl, Win, Alt, Space, AltGr, Ctrl, arrows. */
-	function laptopBottom(y) {
+	/** The compact bottom row: Ctrl, Win, Alt, Space, AltGr, Fn, Ctrl, arrows of one unit. */
+	function compactBottom$1(y) {
 		return row(y, 0, [
-			fn$1("Fn", "fn"),
-			fn$1("ControlLeft", "control"),
-			fn$1("MetaLeft", "meta"),
+			fn$1("ControlLeft", "control", 1.25),
+			fn$1("MetaLeft", "meta", 1.25),
 			fn$1("AltLeft", "alt", 1.25),
-			fn$1("Space", "space", 5.5),
-			fn$1("AltRight", "alt_graph", 1.25),
+			fn$1("Space", "space", 6.25),
+			fn$1("AltRight", "alt_graph"),
+			fn$1("Fn", "fn"),
 			fn$1("ControlRight", "control"),
 			fn$1("ArrowLeft", "arrow_left"),
 			fn$1("ArrowDown", "arrow_down"),
 			fn$1("ArrowRight", "arrow_right")
 		]);
 	}
+	/** The laptop bottom row: Ctrl, Fn, Win, Alt, Space, AltGr, Ctrl, half-height arrows. */
+	function laptopBottom(y) {
+		const w = 1.2;
+		return [
+			...row(y, 0, [
+				fn$1("ControlLeft", "control", w),
+				fn$1("Fn", "fn"),
+				fn$1("MetaLeft", "meta"),
+				fn$1("AltLeft", "alt"),
+				fn$1("Space", "space", 5),
+				fn$1("AltRight", "alt_graph"),
+				fn$1("ControlRight", "control"),
+				fn$1("ArrowLeft", "arrow_left", w)
+			]),
+			charted({
+				...fn$1("ArrowUp", "arrow_up", w),
+				x: 12.399999999999999,
+				y,
+				h: .5
+			}),
+			charted({
+				...fn$1("ArrowDown", "arrow_down", w),
+				x: 12.399999999999999,
+				y: y + .5,
+				h: .5
+			}),
+			charted({
+				...fn$1("ArrowRight", "arrow_right", w),
+				x: 13.6,
+				y
+			})
+		];
+	}
 	/** ANSI: Backslash above a long Enter, a long left Shift. */
-	function ansiRows(bottom) {
+	function ansiRows$1(bottom, lastRow = [fn$1("ShiftRight", "shift", 2.75)]) {
 		return [
 			...row(0, 0, [
 				"Backquote",
@@ -1496,7 +1560,7 @@ var KEYVIZ = (function(exports) {
 			...row(3, 0, [
 				fn$1("ShiftLeft", "shift", 2.25),
 				...BOTTOM,
-				fn$1("ShiftRight", "shift", 2.75)
+				...lastRow
 			]),
 			...bottom(4)
 		];
@@ -1515,7 +1579,7 @@ var KEYVIZ = (function(exports) {
 		}
 	});
 	/** ISO: the L Enter, Backslash on the home row, the extra key left of Z. */
-	function isoRows(bottom, lastRow = [fn$1("ShiftRight", "shift", 2.75)]) {
+	function isoRows$1(bottom, lastRow = [fn$1("ShiftRight", "shift", 2.75)]) {
 		return [
 			...row(0, 0, [
 				"Backquote",
@@ -1553,31 +1617,125 @@ var KEYVIZ = (function(exports) {
 		id: "ansi",
 		name: "ANSI",
 		family: "row_staggered",
-		keys: ansiRows(desktopBottom)
+		keys: ansiRows$1(desktopBottom)
 	});
+	/** A laptop's letter block: narrower edges than a desktop's, by row. */
+	function laptopRows(iso) {
+		const numbers = [
+			"Backquote",
+			...DIGITS,
+			"Minus",
+			"Equal",
+			fn$1("Backspace", "backspace", 1.8)
+		];
+		const top = [
+			fn$1("Tab", "tab", 1.4),
+			...TOP,
+			"BracketLeft",
+			"BracketRight"
+		];
+		const home = [
+			fn$1("CapsLock", "caps_lock", 1.6),
+			...HOME,
+			"Quote"
+		];
+		const right = fn$1("ShiftRight", "shift", 2.6);
+		if (!iso) return [
+			...row(0, 0, numbers),
+			...row(1, 0, [...top, {
+				code: "Backslash",
+				w: 1.4
+			}]),
+			...row(2, 0, [...home, fn$1("Enter", "enter", 2.2)]),
+			...row(3, 0, [
+				fn$1("ShiftLeft", "shift", 2.2),
+				...BOTTOM,
+				right
+			]),
+			...laptopBottom(4)
+		];
+		return [
+			...row(0, 0, numbers),
+			...row(1, 0, top),
+			charted({
+				...fn$1("Enter", "enter", 1.4),
+				x: 13.4,
+				y: 1,
+				h: 2,
+				bottom: {
+					x: 13.6,
+					w: 1.2
+				}
+			}),
+			...row(2, 0, [...home, "Backslash"]),
+			...row(3, 0, [
+				fn$1("ShiftLeft", "shift", 1.2),
+				"IntlBackslash",
+				...BOTTOM,
+				right
+			]),
+			...laptopBottom(4)
+		];
+	}
 	const ANSI_LAPTOP = freezeGeometry({
 		id: "ansi_laptop",
 		name: "ANSI (laptop)",
 		family: "row_staggered",
-		keys: ansiRows(laptopBottom)
+		keys: laptopRows(false)
+	});
+	/** The right column of a 75 % board and its shorter right Shift, with the up arrow. */
+	const COMPACT_SHIFT = [fn$1("ShiftRight", "shift", 1.75), fn$1("ArrowUp", "arrow_up")];
+	const compactColumn = () => [
+		charted({
+			...fn$1("Home", "home"),
+			x: 15,
+			y: 0
+		}),
+		charted({
+			...fn$1("PageUp", "page_up"),
+			x: 15,
+			y: 1
+		}),
+		charted({
+			...fn$1("PageDown", "page_down"),
+			x: 15,
+			y: 2
+		}),
+		charted({
+			...fn$1("End", "end"),
+			x: 15,
+			y: 3
+		})
+	];
+	const ANSI_75 = freezeGeometry({
+		id: "ansi_75",
+		name: "ANSI 75 %",
+		family: "row_staggered",
+		keys: [...ansiRows$1(compactBottom$1, COMPACT_SHIFT), ...compactColumn()]
 	});
 	const ISO = freezeGeometry({
 		id: "iso",
 		name: "ISO",
 		family: "row_staggered",
-		keys: isoRows(desktopBottom)
+		keys: isoRows$1(desktopBottom)
 	});
 	const ISO_LAPTOP = freezeGeometry({
 		id: "iso_laptop",
 		name: "ISO (laptop)",
 		family: "row_staggered",
-		keys: isoRows(laptopBottom)
+		keys: laptopRows(true)
+	});
+	const ISO_75 = freezeGeometry({
+		id: "iso_75",
+		name: "ISO 75 %",
+		family: "row_staggered",
+		keys: [...isoRows$1(compactBottom$1, COMPACT_SHIFT), ...compactColumn()]
 	});
 	const ABNT = freezeGeometry({
 		id: "abnt",
 		name: "ABNT",
 		family: "row_staggered",
-		keys: isoRows(desktopBottom, ["IntlRo", fn$1("ShiftRight", "shift", 1.75)])
+		keys: isoRows$1(desktopBottom, ["IntlRo", fn$1("ShiftRight", "shift", 1.75)])
 	});
 	const JIS = freezeGeometry({
 		id: "jis",
@@ -1616,18 +1774,218 @@ var KEYVIZ = (function(exports) {
 			]),
 			...row(4, 0, [
 				fn$1("ControlLeft", "control", 1.25),
-				fn$1("MetaLeft", "meta", 1.25),
+				fn$1("MetaLeft", "meta"),
 				fn$1("AltLeft", "alt", 1.25),
-				fn$1("NonConvert", "non_convert", 1.25),
-				fn$1("Space", "space", 3.25),
+				fn$1("NonConvert", "non_convert"),
+				fn$1("Space", "space", 4.5),
 				fn$1("Convert", "convert", 1.25),
 				fn$1("KanaMode", "kana", 1.25),
 				fn$1("AltRight", "alt_graph", 1.25),
-				fn$1("ContextMenu", "menu", 1.25),
-				fn$1("ControlRight", "control", 1.75)
+				fn$1("ContextMenu", "menu"),
+				fn$1("ControlRight", "control", 1.25)
 			])
 		]
 	});
+	/** Esc, a gap, then F1 to F12 in three groups, over a desktop block. */
+	const DESKTOP_FUNCTION_ROW = Object.freeze(row(-1.25, 0, [
+		fn$1("Escape", "escape"),
+		{
+			...FUNCTION_KEYS[0],
+			gap: 1
+		},
+		...FUNCTION_KEYS.slice(1, 4),
+		{
+			...FUNCTION_KEYS[4],
+			gap: .5
+		},
+		...FUNCTION_KEYS.slice(5, 8),
+		{
+			...FUNCTION_KEYS[8],
+			gap: .5
+		},
+		...FUNCTION_KEYS.slice(9)
+	]).map(Object.freeze));
+	/** Sixteen keys of one unit over a 75 % board. */
+	const COMPACT_FUNCTION_ROW = Object.freeze(row(-1, 0, [
+		fn$1("Escape", "escape"),
+		...FUNCTION_KEYS,
+		fn$1("PrintScreen", "print_screen"),
+		fn$1("Insert", "insert"),
+		fn$1("Delete", "delete")
+	]).map(Object.freeze));
+	/** A laptop's shorter F row, Delete at its end. */
+	const LAPTOP_FUNCTION_ROW = Object.freeze(row(-.6, 0, [
+		fn$1("Escape", "escape", 1.2),
+		...FUNCTION_KEYS,
+		fn$1("Delete", "delete", 1.6)
+	].map((key) => ({
+		...key,
+		h: .6
+	}))).map(Object.freeze));
+	// packages/layout/keyviz/src/common/geometries/apple.js
+	/**
+	* ==============================================================================
+	* MODULE: Apple Geometries
+	* DESCRIPTION:
+	* The keyboards Apple ships: the compact one, which a MacBook and the Magic
+	* Keyboard share, and the main block of the Magic Keyboard with keypad, each in
+	* ISO and ANSI.
+	*
+	* FEATURES & RATIONALE:
+	* 1. Measured, not remembered: every width was read on Apple's own product
+	*    photographs taken from above (the French MXCL3F and MK2C3F, the American
+	*    MXCL3 and MK2C3) and agrees with a quarter of a unit within 0.02.
+	*    tests/common/unit/reference_widths.js holds them, row by row.
+	* 2. The board is 14.5 units wide, half a unit less than a PC's: Backspace is
+	*    1.5 units, the right Shift 2.25 and the ISO Enter 1 over 0.75.
+	* 3. The bottom row is where they differ. Compact: Fn, Control and Option of one
+	*    unit, Command 1.25, a space bar of 5. With keypad: no Fn, 1.5, 1.25 and
+	*    1.5, a space bar of 6.
+	* 4. The codes are the browser's: Option is Alt, Command is Meta. Command is
+	*    under the thumb, where a PC has Alt, and so is the right Option, which is
+	*    a PC's AltGr.
+	* ==============================================================================
+	*/
+	const thumb = (key, hand) => ({
+		...key,
+		hand,
+		finger: "thumb"
+	});
+	const pinky = (key, hand) => ({
+		...key,
+		hand,
+		finger: "pinky"
+	});
+	/** Fn, Control, Option, Command, Space, Command, Option, arrows in half height. */
+	function compactBottom(y) {
+		return [
+			...row(y, 0, [
+				fn$1("Fn", "fn"),
+				fn$1("ControlLeft", "control"),
+				pinky(fn$1("AltLeft", "option"), "left"),
+				thumb(fn$1("MetaLeft", "command", 1.25), "left"),
+				fn$1("Space", "space", 5),
+				thumb(fn$1("MetaRight", "command", 1.25), "right"),
+				thumb(fn$1("AltRight", "option"), "right"),
+				fn$1("ArrowLeft", "arrow_left")
+			]),
+			charted({
+				...fn$1("ArrowUp", "arrow_up"),
+				x: 12.5,
+				y,
+				h: .5
+			}),
+			charted({
+				...fn$1("ArrowDown", "arrow_down"),
+				x: 12.5,
+				y: y + .5,
+				h: .5
+			}),
+			charted({
+				...fn$1("ArrowRight", "arrow_right"),
+				x: 13.5,
+				y
+			})
+		];
+	}
+	/** Control, Option, Command, Space, Command, Option, Control. */
+	function keypadBottom(y) {
+		return row(y, 0, [
+			fn$1("ControlLeft", "control", 1.5),
+			pinky(fn$1("AltLeft", "option", 1.25), "left"),
+			thumb(fn$1("MetaLeft", "command", 1.5), "left"),
+			fn$1("Space", "space", 6),
+			thumb(fn$1("MetaRight", "command", 1.5), "right"),
+			thumb(fn$1("AltRight", "option", 1.25), "right"),
+			fn$1("ControlRight", "control", 1.5)
+		]);
+	}
+	const numberRow = () => row(0, 0, [
+		"Backquote",
+		...DIGITS,
+		"Minus",
+		"Equal",
+		fn$1("Backspace", "backspace", 1.5)
+	]);
+	/** ISO: the L Enter of 1 unit over 0.75, the extra key left of Z. */
+	function isoRows(bottom) {
+		return [
+			...numberRow(),
+			...row(1, 0, [
+				fn$1("Tab", "tab", 1.5),
+				...TOP,
+				"BracketLeft",
+				"BracketRight"
+			]),
+			charted({
+				...fn$1("Enter", "enter"),
+				x: 13.5,
+				y: 1,
+				h: 2,
+				bottom: {
+					x: 13.75,
+					w: .75
+				}
+			}),
+			...row(2, 0, [
+				fn$1("CapsLock", "caps_lock", 1.75),
+				...HOME,
+				"Quote",
+				"Backslash"
+			]),
+			...row(3, 0, [
+				fn$1("ShiftLeft", "shift", 1.25),
+				"IntlBackslash",
+				...BOTTOM,
+				fn$1("ShiftRight", "shift", 2.25)
+			]),
+			...bottom(4)
+		];
+	}
+	/** ANSI: Backslash of one unit above a flat Enter. */
+	function ansiRows(bottom) {
+		return [
+			...numberRow(),
+			...row(1, 0, [
+				fn$1("Tab", "tab", 1.5),
+				...TOP,
+				"BracketLeft",
+				"BracketRight",
+				"Backslash"
+			]),
+			...row(2, 0, [
+				fn$1("CapsLock", "caps_lock", 1.75),
+				...HOME,
+				"Quote",
+				fn$1("Enter", "enter", 1.75)
+			]),
+			...row(3, 0, [
+				fn$1("ShiftLeft", "shift", 2.25),
+				...BOTTOM,
+				fn$1("ShiftRight", "shift", 2.25)
+			]),
+			...bottom(4)
+		];
+	}
+	/** Esc of one unit and a half, F1 to F12 and Touch ID, above the number row. */
+	const APPLE_FUNCTION_ROW = Object.freeze(row(-1, 0, [
+		fn$1("Escape", "escape", 1.5),
+		...FUNCTION_KEYS,
+		{
+			id: "TouchId",
+			legend: "touch_id"
+		}
+	]).map(Object.freeze));
+	const apple = (id, name, keys) => freezeGeometry({
+		id,
+		name,
+		family: "row_staggered",
+		keys
+	});
+	const APPLE_ISO = apple("apple_iso", "Apple ISO", isoRows(compactBottom));
+	const APPLE_ANSI = apple("apple_ansi", "Apple ANSI", ansiRows(compactBottom));
+	const APPLE_ISO_KEYPAD = apple("apple_iso_keypad", "Apple ISO (with keypad)", isoRows(keypadBottom));
+	const APPLE_ANSI_KEYPAD = apple("apple_ansi_keypad", "Apple ANSI (with keypad)", ansiRows(keypadBottom));
 	// packages/layout/keyviz/src/common/geometries/ergonomic.js
 	/**
 	* ==============================================================================
@@ -1666,6 +2024,14 @@ var KEYVIZ = (function(exports) {
 		.125,
 		.25
 	];
+	const ERGODOX_STAGGER = [
+		.375,
+		.375,
+		.125,
+		0,
+		.125,
+		.25
+	];
 	function ergodox() {
 		const left = columns({
 			hand: "left",
@@ -1673,7 +2039,7 @@ var KEYVIZ = (function(exports) {
 			y0: 0,
 			columns: [
 				{
-					dy: STAGGER[0],
+					dy: ERGODOX_STAGGER[0],
 					w: 1.5,
 					finger: "pinky",
 					keys: [
@@ -1685,7 +2051,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[1],
+					dy: ERGODOX_STAGGER[1],
 					finger: "pinky",
 					keys: [
 						"Digit1",
@@ -1696,7 +2062,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[2],
+					dy: ERGODOX_STAGGER[2],
 					finger: "ring",
 					keys: [
 						"Digit2",
@@ -1707,7 +2073,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[3],
+					dy: ERGODOX_STAGGER[3],
 					finger: "middle",
 					keys: [
 						"Digit3",
@@ -1718,7 +2084,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[4],
+					dy: ERGODOX_STAGGER[4],
 					finger: "index",
 					keys: [
 						"Digit4",
@@ -1729,7 +2095,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[5],
+					dy: ERGODOX_STAGGER[5],
 					finger: "index",
 					keys: [
 						"Digit5",
@@ -1744,7 +2110,7 @@ var KEYVIZ = (function(exports) {
 		left.push({
 			id: "L_B0",
 			x: .5,
-			y: 4 + STAGGER[0],
+			y: 4 + ERGODOX_STAGGER[0],
 			hand: "left",
 			finger: "pinky"
 		});
@@ -1752,14 +2118,12 @@ var KEYVIZ = (function(exports) {
 			id: "L_I0",
 			x: 6.5,
 			y: .25,
-			w: 1.5,
 			hand: "left",
 			finger: "index"
 		}, {
 			id: "L_I1",
 			x: 6.5,
 			y: 1.25,
-			w: 1.5,
 			h: 1.5,
 			hand: "left",
 			finger: "index"
@@ -1767,7 +2131,6 @@ var KEYVIZ = (function(exports) {
 			id: "L_I2",
 			x: 6.5,
 			y: 2.75,
-			w: 1.5,
 			h: 1.5,
 			hand: "left",
 			finger: "index"
@@ -1775,48 +2138,48 @@ var KEYVIZ = (function(exports) {
 		const leftThumb = rotated([
 			{
 				id: "L_T0",
-				x: 8,
+				x: 7.5,
 				y: 4.5
 			},
 			{
 				id: "L_T1",
-				x: 9,
+				x: 8.5,
 				y: 4.5
 			},
 			{
 				id: "L_T2",
-				x: 9,
+				x: 8.5,
 				y: 5.5
 			},
 			{
 				id: "L_T3",
-				x: 7,
+				x: 6.5,
 				y: 5.5,
 				h: 2
 			},
 			{
 				id: "L_T4",
-				x: 8,
+				x: 7.5,
 				y: 5.5,
 				h: 2
 			},
 			{
 				id: "L_T5",
-				x: 9,
+				x: 8.5,
 				y: 6.5
 			}
 		].map((key) => ({
 			...key,
 			hand: "left",
 			finger: "thumb"
-		})), 25, 7, 4.5);
+		})), 25, 6.5, 4.5);
 		const right = columns({
 			hand: "right",
-			x0: 13,
+			x0: 12,
 			y0: 0,
 			columns: [
 				{
-					dy: STAGGER[5],
+					dy: ERGODOX_STAGGER[5],
 					finger: "index",
 					keys: [
 						"Digit6",
@@ -1827,7 +2190,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[4],
+					dy: ERGODOX_STAGGER[4],
 					finger: "index",
 					keys: [
 						"Digit7",
@@ -1838,7 +2201,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[3],
+					dy: ERGODOX_STAGGER[3],
 					finger: "middle",
 					keys: [
 						"Digit8",
@@ -1849,7 +2212,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[2],
+					dy: ERGODOX_STAGGER[2],
 					finger: "ring",
 					keys: [
 						"Digit9",
@@ -1860,7 +2223,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[1],
+					dy: ERGODOX_STAGGER[1],
 					finger: "pinky",
 					keys: [
 						"Digit0",
@@ -1871,7 +2234,7 @@ var KEYVIZ = (function(exports) {
 					]
 				},
 				{
-					dy: STAGGER[0],
+					dy: ERGODOX_STAGGER[0],
 					w: 1.5,
 					finger: "pinky",
 					keys: [
@@ -1886,34 +2249,31 @@ var KEYVIZ = (function(exports) {
 		});
 		right.push({
 			id: "R_B0",
-			x: 19,
-			y: 4 + STAGGER[0],
+			x: 17,
+			y: 4 + ERGODOX_STAGGER[0],
 			hand: "right",
 			finger: "pinky"
 		});
 		right.push({
 			id: "R_I0",
 			code: "Equal",
-			x: 11.5,
+			x: 11,
 			y: .25,
-			w: 1.5,
 			hand: "right",
 			finger: "index"
 		}, {
 			id: "R_I1",
 			code: "BracketRight",
-			x: 11.5,
+			x: 11,
 			y: 1.25,
-			w: 1.5,
 			h: 1.5,
 			hand: "right",
 			finger: "index"
 		}, {
 			id: "R_I2",
 			code: "Backslash",
-			x: 11.5,
+			x: 11,
 			y: 2.75,
-			w: 1.5,
 			h: 1.5,
 			hand: "right",
 			finger: "index"
@@ -1921,22 +2281,22 @@ var KEYVIZ = (function(exports) {
 		const rightThumb = rotated([
 			{
 				id: "R_T0",
-				x: 11,
+				x: 10,
 				y: 4.5
 			},
 			{
 				id: "R_T1",
-				x: 10,
+				x: 9,
 				y: 4.5
 			},
 			{
 				id: "R_T2",
-				x: 10,
+				x: 9,
 				y: 5.5
 			},
 			{
 				id: "R_T3",
-				x: 12,
+				x: 11,
 				y: 5.5,
 				h: 2,
 				code: "Space",
@@ -1944,7 +2304,7 @@ var KEYVIZ = (function(exports) {
 			},
 			{
 				id: "R_T4",
-				x: 11,
+				x: 10,
 				y: 5.5,
 				h: 2,
 				code: "Enter",
@@ -1952,14 +2312,14 @@ var KEYVIZ = (function(exports) {
 			},
 			{
 				id: "R_T5",
-				x: 10,
+				x: 9,
 				y: 6.5
 			}
 		].map((key) => ({
 			...key,
 			hand: "right",
 			finger: "thumb"
-		})), -25, 13, 4.5);
+		})), -25, 12, 4.5);
 		return [
 			...left,
 			...leftThumb,
@@ -2981,6 +3341,12 @@ var KEYVIZ = (function(exports) {
 		JIS,
 		ISO_LAPTOP,
 		ANSI_LAPTOP,
+		ISO_75,
+		ANSI_75,
+		APPLE_ISO,
+		APPLE_ANSI,
+		APPLE_ISO_KEYPAD,
+		APPLE_ANSI_KEYPAD,
 		ERGODOX,
 		MOONLANDER,
 		TYPEMATRIX_2030,
@@ -2991,15 +3357,66 @@ var KEYVIZ = (function(exports) {
 		KINESIS_ADVANTAGE,
 		ERGO
 	].map((geometry) => [geometry.id, geometry])));
+	/** The keyboard a system's users most often have, by its Enter's form. */
+	const PLATFORM_GEOMETRIES = Object.freeze({
+		macos: Object.freeze({
+			iso: APPLE_ISO.id,
+			ansi: APPLE_ANSI.id
+		}),
+		windows: Object.freeze({
+			iso: ISO.id,
+			ansi: ANSI.id
+		}),
+		linux: Object.freeze({
+			iso: ISO.id,
+			ansi: ANSI.id
+		})
+	});
+	/**
+	* The geometry shown on a system until the user picks one: Apple's compact
+	* keyboard on macOS, a desktop one elsewhere.
+	* @param {string} platform - 'macos', 'windows' or 'linux'.
+	* @param {string} [form] - 'iso' (the default) or 'ansi'.
+	* @returns {string} A GEOMETRIES id.
+	* @throws {Error} On an unknown platform or form.
+	*/
+	function platformGeometry(platform, form = "iso") {
+		const id = Object.prototype.hasOwnProperty.call(PLATFORM_GEOMETRIES, platform) ? PLATFORM_GEOMETRIES[platform][form] : void 0;
+		if (!id) throw new Error(`keyviz: no default geometry for « ${platform} », « ${form} »`);
+		return id;
+	}
+	/** The Esc and F row of the geometries that have one, by geometry id. */
+	const FUNCTION_ROWS = Object.freeze({
+		iso: DESKTOP_FUNCTION_ROW,
+		ansi: DESKTOP_FUNCTION_ROW,
+		abnt: DESKTOP_FUNCTION_ROW,
+		jis: DESKTOP_FUNCTION_ROW,
+		iso_laptop: LAPTOP_FUNCTION_ROW,
+		ansi_laptop: LAPTOP_FUNCTION_ROW,
+		iso_75: COMPACT_FUNCTION_ROW,
+		ansi_75: COMPACT_FUNCTION_ROW,
+		apple_iso: APPLE_FUNCTION_ROW,
+		apple_ansi: APPLE_FUNCTION_ROW,
+		apple_iso_keypad: APPLE_FUNCTION_ROW,
+		apple_ansi_keypad: APPLE_FUNCTION_ROW
+	});
 	/**
 	* A shipped geometry.
 	* @param {string} id - A GEOMETRIES id.
+	* @param {{functionRow?: boolean}} [options] - functionRow: with its Esc and F row
+	*   above the number row.
 	* @returns {object} The geometry.
-	* @throws {Error} On an unknown id.
+	* @throws {Error} On an unknown id, or a function row this board has none of.
 	*/
-	function getGeometry(id) {
+	function getGeometry(id, { functionRow = false } = {}) {
 		if (!Object.prototype.hasOwnProperty.call(GEOMETRIES, id)) throw new Error(`keyviz: unknown geometry « ${id} »`);
-		return GEOMETRIES[id];
+		const geometry = GEOMETRIES[id];
+		if (!functionRow) return geometry;
+		if (!Object.prototype.hasOwnProperty.call(FUNCTION_ROWS, id)) throw new Error(`keyviz: the geometry ${id} has no function row`);
+		return Object.freeze({
+			...geometry,
+			keys: Object.freeze([...FUNCTION_ROWS[id], ...geometry.keys])
+		});
 	}
 	// packages/layout/keyviz/src/common/text.js
 	/**
@@ -3080,6 +3497,225 @@ var KEYVIZ = (function(exports) {
 	function escapeXml(text) {
 		return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;");
 	}
+	// packages/layout/keyviz/src/common/action_legend.js
+	/**
+	* ==============================================================================
+	* MODULE: Action Legend
+	* DESCRIPTION:
+	* What a key that runs an action shows (keys[id].action): a sign over one or
+	* two lines of words, and the character the key usually types in its corner.
+	* Words wrap at a size a reader can read; they are never squeezed.
+	*
+	* FEATURES & RATIONALE:
+	* 1. A word breaks at its soft hyphens (U+00AD) only, which the page's
+	*    translations place, and shows a hyphen there.
+	* 2. Words that do not fit at the smallest size end with an ellipsis: the
+	*    key's name, tooltip and magnifier keep the whole text.
+	* 3. A key less than a unit high shows its sign alone, or one line of words.
+	* ==============================================================================
+	*/
+	const SOFT_HYPHEN = "­";
+	const ELLIPSIS = "…";
+	const SHORT_KEY = .7;
+	/**
+	* Sizes and places, in key units from the key's top left corner. The words'
+	* lines are centred in the space the sign leaves above them.
+	*/
+	const ACTION = Object.freeze({
+		sign: .28,
+		signMinimum: .17,
+		signY: .24,
+		signAloneY: .4,
+		word: .19,
+		wordMinimum: .15,
+		wordShrink: .01,
+		lineHeight: 1,
+		wordsY: .6,
+		wordsAloneY: .42,
+		lines: 2,
+		linesAlone: 3,
+		corner: .16,
+		cornerX: .14,
+		cornerY: .15,
+		cornerRoom: .2,
+		padding: .05
+	});
+	const WORD_WIDTHS = Object.freeze([
+		[/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u, 1],
+		[/[ijlI.,:;'’|!·]/u, .29],
+		[/[ftr\-() ]/u, .4],
+		[/[mwMW@%…]/u, .93],
+		[/\p{Lu}/u, .72],
+		[/[\p{Ll}\p{N}]/u, .6]
+	]);
+	const OTHER_WIDTH = .7;
+	/**
+	* The width of words in ems, a letter's accents left out.
+	* @param {string} text
+	* @returns {number}
+	*/
+	function wordEms(text) {
+		let ems = 0;
+		for (const char of Array.from(text.normalize("NFD"))) {
+			if (/\p{M}/u.test(char)) continue;
+			const known = WORD_WIDTHS.find(([letters]) => letters.test(char));
+			ems += known ? known[1] : OTHER_WIDTH;
+		}
+		return ems;
+	}
+	const n$1 = (value) => Number(value.toFixed(3));
+	/**
+	* The action legend's text without its break points.
+	* @param {string} words
+	* @returns {string}
+	*/
+	function wholeWords(words) {
+		return words.replaceAll(SOFT_HYPHEN, "");
+	}
+	/** Whether a text, without its break points, fits a width in ems. */
+	const fits = (text, room) => wordEms(wholeWords(text)) <= room;
+	/** The longest start of a word that fits with its hyphen, and what follows; null when none does. */
+	function breakWord(word, room) {
+		const parts = word.split(SOFT_HYPHEN);
+		for (let count = parts.length - 1; count > 0; count--) {
+			const start = `${parts.slice(0, count).join("")}-`;
+			if (wordEms(start) <= room) return [start, parts.slice(count).join(SOFT_HYPHEN)];
+		}
+		return null;
+	}
+	/**
+	* The words on lines of a width, in ems.
+	* @returns {string[]|null} The lines, null when a part that cannot break is too wide.
+	*/
+	function wrap(words, room) {
+		const lines = [];
+		let line = "";
+		const queue = words.split(/\s+/).filter(Boolean);
+		while (queue.length) {
+			const word = queue.shift();
+			const joined = line ? `${line} ${word}` : word;
+			if (fits(joined, room)) {
+				line = joined;
+				continue;
+			}
+			if (line && fits(word, room)) {
+				lines.push(line);
+				line = word;
+				continue;
+			}
+			const broken = breakWord(joined, room);
+			if (broken) {
+				lines.push(broken[0]);
+				line = "";
+				queue.unshift(broken[1]);
+			} else if (line) {
+				lines.push(line);
+				line = "";
+				queue.unshift(word);
+			} else return null;
+		}
+		if (line) lines.push(line);
+		return lines.map(wholeWords);
+	}
+	/** A line cut with an ellipsis, so that it fits a width in ems. */
+	function cut(text, room) {
+		const chars = Array.from(text);
+		while (chars.length > 1 && wordEms(chars.join("").trimEnd() + ELLIPSIS) > room) chars.pop();
+		return chars.join("").trimEnd() + ELLIPSIS;
+	}
+	/**
+	* The words' lines and size, in key units: the largest size they fit at, else
+	* the smallest with an ellipsis.
+	* @param {string} words - May hold soft hyphens.
+	* @param {number} room - The width, in key units.
+	* @param {number} most - How many lines fit.
+	* @returns {{size: number, lines: string[]}}
+	*/
+	function fitWords(words, room, most) {
+		const steps = Math.round((ACTION.word - ACTION.wordMinimum) / ACTION.wordShrink);
+		for (let step = 0; step <= steps; step++) {
+			const size = ACTION.word - step * ACTION.wordShrink;
+			const lines = wrap(words, room / size);
+			if (lines && lines.length <= most) return {
+				size,
+				lines
+			};
+		}
+		const size = ACTION.wordMinimum;
+		const ems = room / size;
+		const lines = [];
+		let rest = wholeWords(words).split(/\s+/).filter(Boolean);
+		while (rest.length && lines.length < most) {
+			const last = lines.length === most - 1;
+			let count = rest.length;
+			while (count > 1 && wordEms(rest.slice(0, count).join(" ")) > ems) count--;
+			const text = rest.slice(0, count).join(" ");
+			const whole = wordEms(text) <= ems;
+			if (last && (count < rest.length || !whole)) lines.push(cut(rest.join(" "), ems));
+			else lines.push(whole ? text : cut(text, ems));
+			rest = rest.slice(count);
+		}
+		return {
+			size,
+			lines
+		};
+	}
+	/** The sign, centred between the corner and its mirror. */
+	function signText({ sign, corner }, { box, short, room, words }, measure) {
+		if (!sign) return [];
+		const signRoom = corner && !short ? room - 2 * ACTION.cornerRoom : room;
+		const size = Math.min(ACTION.sign, Math.max(signRoom, 0) / measure(sign));
+		const alone = short ? box.h / 2 : ACTION.signAloneY;
+		return [{
+			part: "sign",
+			text: sign,
+			x: box.w / 2,
+			y: words ? ACTION.signY : alone,
+			size: Math.max(ACTION.signMinimum, size)
+		}];
+	}
+	/** The words' lines, centred in the space the sign leaves. */
+	function wordTexts({ sign }, { box, short, room, words }) {
+		if (!words) return [];
+		const [most, centre] = sign ? [ACTION.lines, ACTION.wordsY] : [ACTION.linesAlone, ACTION.wordsAloneY];
+		const { size, lines } = fitWords(words, room, short ? 1 : most);
+		const middle = short ? box.h / 2 : centre;
+		return lines.map((text, index) => ({
+			part: "words",
+			text,
+			x: box.w / 2,
+			y: middle + (index - (lines.length - 1) / 2) * size * ACTION.lineHeight,
+			size
+		}));
+	}
+	/**
+	* The SVG texts of an action legend.
+	* @param {{sign: string, words: string, corner: string}} action
+	* @param {{w: number, h: number, r?: number}} box - The key's drawn size, in
+	*   key units (its first row, for an ISO Enter), and its rotation.
+	* @param {number} unit - Pixels per key unit.
+	* @param {function(string): number} measure - A sign's width in ems.
+	* @returns {string} The markup.
+	*/
+	function renderActionLegend(action, box, unit, measure) {
+		const short = box.h < SHORT_KEY;
+		const place = {
+			box,
+			short,
+			room: box.w - 2 * ACTION.padding,
+			words: short && action.sign ? "" : action.words
+		};
+		const texts = [...signText(action, place, measure), ...wordTexts(action, place)];
+		if (action.corner && !short) texts.push({
+			part: "corner",
+			text: action.corner,
+			x: ACTION.cornerX,
+			y: ACTION.cornerY,
+			size: ACTION.corner
+		});
+		const markup = texts.map(({ part, text, x, y, size }) => `<text class="keyviz-legend keyviz-kind-action keyviz-action-${part}" x="${n$1(x * unit)}" y="${n$1(y * unit)}" font-size="${n$1(size * unit)}" text-anchor="middle" dominant-baseline="central">${escapeXml(text)}</text>`);
+		return `<g class="keyviz-action"${box.r ? ` transform="rotate(${n$1(-box.r)} ${n$1(box.w / 2 * unit)} ${n$1(box.h / 2 * unit)})"` : ""}>${markup.join("")}</g>`;
+	}
 	// packages/layout/keyviz/src/common/layers.js
 	/**
 	* ==============================================================================
@@ -3116,6 +3752,8 @@ var KEYVIZ = (function(exports) {
 		caps_lock: "caps",
 		shift: "shift",
 		alt_graph: "option",
+		option: "option",
+		command: "command",
 		control: "command",
 		layer: "layer"
 	});
@@ -3468,9 +4106,11 @@ var KEYVIZ = (function(exports) {
 	* @param {Object<string,string|{code: string, layer?: string}|null>} [options.remap] -
 	*   Key id to the code whose outputs it shows (with `layer`, that layer only, as
 	*   its base); null shows no output there.
-	* @param {Object<string,object>} [options.keys] - Key id to {legend, caption, tap,
+	* @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
 	*   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free
-	*   text such as the layout's name; `style` gives the key's group CSS custom
+	*   text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a
+	*   sign over short words (soft hyphens say where one breaks), its whole name when the words
+	*   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
 	*   properties (`--name` to a string or number: a heat value the page's stylesheet
 	*   turns into a colour); `name` and `description` replace the key's accessible
 	*   name and description (what the key means on the page, such as its value on a
@@ -3509,6 +4149,7 @@ var KEYVIZ = (function(exports) {
 		const slots = slotLayers(model, options);
 		const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 		const name = options.name ?? model.name;
+		const hasCommand = geometry.keys.some((key) => key.legend === "command");
 		const keys = [];
 		for (const key of geometry.keys) {
 			const custom = options.keys?.[key.id] ?? {};
@@ -3552,6 +4193,9 @@ var KEYVIZ = (function(exports) {
 					name: overlay.name
 				});
 				view.classes.push("keyviz-overlay");
+			} else if (custom.action) {
+				view.legends.push(actionLegend(custom.action));
+				view.classes.push("keyviz-runs-action");
 			} else if (custom.caption !== void 0) view.legends.push({
 				slot: "single",
 				kind: "caption",
@@ -3592,7 +4236,7 @@ var KEYVIZ = (function(exports) {
 			if (custom.legend || custom.tap || custom.hold || key.legend) view.classes.push("keyviz-function");
 			if (options.overlay && !overlay) view.classes.push("keyviz-dimmed");
 			const modifierLegend = custom.hold ?? view.legends.find((entry) => entry.legend)?.legend;
-			view.modifier = MODIFIER_LEGENDS[modifierLegend] ?? null;
+			view.modifier = modifierLegend === "control" && hasCommand ? null : MODIFIER_LEGENDS[modifierLegend] ?? null;
 			if (view.modifier && options.layerState) {
 				view.toggle = true;
 				view.active = layerModifiers(options.layerState.layer).includes(view.modifier);
@@ -3636,6 +4280,39 @@ var KEYVIZ = (function(exports) {
 	const BADGE_MAX = 3;
 	const CUSTOM_PROPERTY = /^--[a-z][a-z0-9-]*$/;
 	const CUSTOM_VALUE = /^[^;{}<>"\\]*$/;
+	const ACTION_FIELDS = [
+		"sign",
+		"words",
+		"name",
+		"corner"
+	];
+	/** The one legend of a key that runs an action. */
+	function actionLegend(action) {
+		const words = action.words ?? "";
+		return {
+			slot: "single",
+			kind: "action",
+			text: action.sign || wholeWords(words),
+			name: action.name ?? wholeWords(words),
+			action: {
+				sign: action.sign ?? "",
+				words,
+				corner: action.corner ?? ""
+			}
+		};
+	}
+	/**
+	* Refuses an action keyviz could not draw or say.
+	* @param {string} where - The field, for the message.
+	* @param {object} action
+	* @throws {Error} On an unknown or empty text, or an action with nothing to say.
+	*/
+	function checkAction(where, action) {
+		if (!action || typeof action !== "object") throw new Error(`${where} must be an object`);
+		for (const [field, text] of Object.entries(action)) if (!ACTION_FIELDS.includes(field) || typeof text !== "string" || text === "") throw new Error(`${where}.${field} must be one of its non-empty texts`);
+		if (!action.words && !action.name) throw new Error(`${where} needs words or a name`);
+		if (!action.words && !action.sign) throw new Error(`${where} needs words or a sign`);
+	}
 	/**
 	* Refuses a key customization keyviz would draw wrong: a style that is not a
 	* map of CSS custom properties to plain values, a name or description that is
@@ -3659,6 +4336,7 @@ var KEYVIZ = (function(exports) {
 			"description",
 			"tooltip"
 		]) if (custom[field] !== void 0 && (typeof custom[field] !== "string" || custom[field] === "")) throw new Error(`${where}.${field} must be a non-empty text`);
+		if (custom.action !== void 0) checkAction(`${where}.action`, custom.action);
 		if (custom.pressed !== void 0 && typeof custom.pressed !== "boolean") throw new Error(`${where}.pressed must be a boolean`);
 		if (custom.badge !== void 0 && (typeof custom.badge !== "string" || custom.badge === "" || Array.from(custom.badge).length > BADGE_MAX)) throw new Error(`${where}.badge must be a text of 1 to ${BADGE_MAX} characters`);
 	}
@@ -3741,7 +4419,11 @@ var KEYVIZ = (function(exports) {
 				if (entry.slot === "hold") return `${labels.hold} ${entry.name}`;
 				return entry.name;
 			}
-			if (entry.kind === "overlay" || entry.kind === "caption") return entry.name;
+			if ([
+				"overlay",
+				"caption",
+				"action"
+			].includes(entry.kind)) return entry.name;
 			const text = entry.kind === "dead" ? `${labels.deadKey} ${value}` : value;
 			const also = entry.mergedLayer ? `, ${labels.layers[entry.mergedLayer] ?? entry.mergedLayer} ${text}` : "";
 			if (entry.slot === "base" || entry.slot === "single") return text + also;
@@ -3856,6 +4538,7 @@ var KEYVIZ = (function(exports) {
 		"shift_option",
 		"hold"
 	]);
+	const SHORT_KEY_LEGEND = .85;
 	const PADDING = .1;
 	const SLOT_POSITIONS = Object.freeze({
 		base: {
@@ -3951,13 +4634,15 @@ var KEYVIZ = (function(exports) {
 		}
 		return Math.max(ems, .5);
 	}
+	const FUNCTION_NAME = /^\p{L}[\p{L}\p{N}]+$/u;
+	const functionText = (entry) => entry.kind === "function" ? entry.text : "";
 	/** The scale step of a legend. */
 	function scaleStep(entry, scale) {
 		if (entry.slot === "tap" || entry.slot === "hold") return "tapHold";
 		if (entry.corner) return "corner";
 		if (entry.stack) return "stacked";
 		if (entry.kind === "caption") return Object.prototype.hasOwnProperty.call(scale, "caption") ? "caption" : "single";
-		if (entry.slot === "single") return Array.from(entry.text).length <= 2 ? "single" : "word";
+		if (entry.slot === "single") return Array.from(entry.text).length <= 2 && !FUNCTION_NAME.test(functionText(entry)) ? "single" : "word";
 		if (entry.span) return "merged";
 		return "slot";
 	}
@@ -4225,6 +4910,11 @@ var KEYVIZ = (function(exports) {
 			}, room, unit, scale).size, scale.minimum * unit);
 		}
 		const texts = arranged.map((entry) => {
+			if (entry.kind === "action") return renderActionLegend(entry.action, {
+				w: key.w - gap,
+				h: (key.bottom ? 1 : key.h) - gap,
+				r: key.r
+			}, unit, textEms);
 			const whole = entry.slot === "single";
 			const position = entry.stack ? STACK_POSITIONS[entry.stack] : entry.corner ? CORNER_POSITIONS[entry.corner] : entry.span ? SPAN_POSITIONS[entry.span] : SLOT_POSITIONS[entry.slot];
 			const boxX = whole ? surfaceX : slotX;
@@ -4235,6 +4925,7 @@ var KEYVIZ = (function(exports) {
 			let ty = boxY + position.y * boxH;
 			const half = entry.slot === "single" || entry.slot === "tap" || entry.slot === "hold";
 			const fit = fitLegend(entry, entry.corner ? boxW * .4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad, unit, scale);
+			if (whole && key.h < 1) fit.size = Math.min(fit.size, boxH * SHORT_KEY_LEGEND);
 			const place = entry.stack ? stackPlaces?.get(entry.stack) : void 0;
 			if (place) {
 				ty = place.ty;
@@ -4386,7 +5077,12 @@ var KEYVIZ = (function(exports) {
 	/** The cell of one legend in the magnifier. */
 	function magnifierCell(entry, view, names) {
 		const { labels } = view;
-		const layer = entry.slot === "tap" || entry.slot === "hold" ? labels[entry.slot] : entry.kind === "function" || entry.kind === "overlay" || entry.kind === "caption" ? "" : labels.layers[entry.layer] ?? entry.layer ?? "";
+		const layer = entry.slot === "tap" || entry.slot === "hold" ? labels[entry.slot] : [
+			"function",
+			"overlay",
+			"caption",
+			"action"
+		].includes(entry.kind) ? "" : labels.layers[entry.layer] ?? entry.layer ?? "";
 		const merged = entry.mergedLayer ? `${layer ? `${layer}, ` : ""}${labels.layers[entry.mergedLayer] ?? entry.mergedLayer}` : layer;
 		let detail = "";
 		if (entry.value !== void 0) {
@@ -5379,6 +6075,7 @@ var KEYVIZ = (function(exports) {
 	exports.nextLayerState = nextLayerState;
 	exports.parseKeylayout = parseKeylayout;
 	exports.parseLayerStateId = parseLayerStateId;
+	exports.platformGeometry = platformGeometry;
 	exports.readKeylayout = readKeylayout;
 	exports.renderKeyLegend = renderKeyLegend;
 	exports.renderMagnifier = renderMagnifier;

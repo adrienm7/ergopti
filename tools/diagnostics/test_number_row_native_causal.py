@@ -31,7 +31,7 @@ for name in (
 ):
     parser.add_argument("--" + name, type=Path, required=True)
 args, unittest_args = parser.parse_known_args()
-FIXTURE_MANIFEST_SHA = "a2ec21c415e12ebbf649aad420b335c84fabe126a62deeb49d9d2ace45c75d69"
+FIXTURE_MANIFEST_SHA = "c72fb9aa444e1aa9b21a0868e573a53ca0b40afaf3c554d1ecfaeed0d0a55edf"
 fixture_data = args.fixture_manifest.read_bytes()
 if hashlib.sha256(fixture_data).hexdigest() != FIXTURE_MANIFEST_SHA:
     raise ValueError("immutable portable fixture manifest refused")

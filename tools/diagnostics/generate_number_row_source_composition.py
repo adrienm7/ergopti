@@ -22,7 +22,7 @@ def main():
     pins = {
         "tools/diagnostics/number_row_native_causal.py": "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab",
         "tools/diagnostics/keyboard_geometry_xctest_receipt.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-        "tools/diagnostics/test_number_row_native_causal.py": "8c8b17daf3f996b3a2e193bf168953fd1f28225532f003a59b24e6d67f55d71a",
+        "tools/diagnostics/test_number_row_native_causal.py": "4ec314515689ef82530ecd6be1f8132111b3304fb2a6c1f333c1f7aa2744bde2",
         "tools/diagnostics/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
     }
     if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != args.head:

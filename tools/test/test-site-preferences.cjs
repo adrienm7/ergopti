@@ -86,11 +86,11 @@ async function checkEarlyScript() {
 
 /** Every key the new pages keep has its line on the privacy page, in both languages, and no other has. */
 function checkPrivacyList() {
-	const listed = require(repoPaths.abs('site', 'content/legal/storage.json'));
+	const listed = require(repoPaths.abs('site', 'content', 'legal', 'storage.json'));
 	const folders = [
-		repoPaths.abs('site', 'static/js'),
+		repoPaths.abs('site', 'static', 'js'),
 		repoPaths.abs('site.lib', 'js'),
-		repoPaths.abs('site.lib', 'components/site'),
+		repoPaths.abs('site.lib', 'components', 'site'),
 		repoPaths.abs('site.routes', '(site)')
 	];
 	const kept = new Set();

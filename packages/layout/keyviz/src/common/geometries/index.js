@@ -12,7 +12,26 @@
  * ==============================================================================
  */
 
-import { ABNT, ANSI, ANSI_LAPTOP, ISO, ISO_LAPTOP, JIS } from './staggered.js';
+import {
+	ABNT,
+	ANSI,
+	ANSI_75,
+	ANSI_LAPTOP,
+	COMPACT_FUNCTION_ROW,
+	DESKTOP_FUNCTION_ROW,
+	ISO,
+	ISO_75,
+	ISO_LAPTOP,
+	JIS,
+	LAPTOP_FUNCTION_ROW
+} from './staggered.js';
+import {
+	APPLE_FUNCTION_ROW,
+	APPLE_ANSI,
+	APPLE_ANSI_KEYPAD,
+	APPLE_ISO,
+	APPLE_ISO_KEYPAD
+} from './apple.js';
 import {
 	CORNE,
 	ERGO,
@@ -35,6 +54,12 @@ export const GEOMETRIES = Object.freeze(
 			JIS,
 			ISO_LAPTOP,
 			ANSI_LAPTOP,
+			ISO_75,
+			ANSI_75,
+			APPLE_ISO,
+			APPLE_ANSI,
+			APPLE_ISO_KEYPAD,
+			APPLE_ANSI_KEYPAD,
 			ERGODOX,
 			MOONLANDER,
 			TYPEMATRIX_2030,
@@ -48,14 +73,62 @@ export const GEOMETRIES = Object.freeze(
 	)
 );
 
+/** The keyboard a system's users most often have, by its Enter's form. */
+const PLATFORM_GEOMETRIES = Object.freeze({
+	macos: Object.freeze({ iso: APPLE_ISO.id, ansi: APPLE_ANSI.id }),
+	windows: Object.freeze({ iso: ISO.id, ansi: ANSI.id }),
+	linux: Object.freeze({ iso: ISO.id, ansi: ANSI.id })
+});
+
+/**
+ * The geometry shown on a system until the user picks one: Apple's compact
+ * keyboard on macOS, a desktop one elsewhere.
+ * @param {string} platform - 'macos', 'windows' or 'linux'.
+ * @param {string} [form] - 'iso' (the default) or 'ansi'.
+ * @returns {string} A GEOMETRIES id.
+ * @throws {Error} On an unknown platform or form.
+ */
+export function platformGeometry(platform, form = 'iso') {
+	const id = Object.prototype.hasOwnProperty.call(PLATFORM_GEOMETRIES, platform)
+		? PLATFORM_GEOMETRIES[platform][form]
+		: undefined;
+	if (!id) throw new Error(`keyviz: no default geometry for « ${platform} », « ${form} »`);
+	return id;
+}
+
+/** The Esc and F row of the geometries that have one, by geometry id. */
+const FUNCTION_ROWS = Object.freeze({
+	iso: DESKTOP_FUNCTION_ROW,
+	ansi: DESKTOP_FUNCTION_ROW,
+	abnt: DESKTOP_FUNCTION_ROW,
+	jis: DESKTOP_FUNCTION_ROW,
+	iso_laptop: LAPTOP_FUNCTION_ROW,
+	ansi_laptop: LAPTOP_FUNCTION_ROW,
+	iso_75: COMPACT_FUNCTION_ROW,
+	ansi_75: COMPACT_FUNCTION_ROW,
+	apple_iso: APPLE_FUNCTION_ROW,
+	apple_ansi: APPLE_FUNCTION_ROW,
+	apple_iso_keypad: APPLE_FUNCTION_ROW,
+	apple_ansi_keypad: APPLE_FUNCTION_ROW
+});
+
 /**
  * A shipped geometry.
  * @param {string} id - A GEOMETRIES id.
+ * @param {{functionRow?: boolean}} [options] - functionRow: with its Esc and F row
+ *   above the number row.
  * @returns {object} The geometry.
- * @throws {Error} On an unknown id.
+ * @throws {Error} On an unknown id, or a function row this board has none of.
  */
-export function getGeometry(id) {
+export function getGeometry(id, { functionRow = false } = {}) {
 	if (!Object.prototype.hasOwnProperty.call(GEOMETRIES, id))
 		throw new Error(`keyviz: unknown geometry « ${id} »`);
-	return GEOMETRIES[id];
+	const geometry = GEOMETRIES[id];
+	if (!functionRow) return geometry;
+	if (!Object.prototype.hasOwnProperty.call(FUNCTION_ROWS, id))
+		throw new Error(`keyviz: the geometry ${id} has no function row`);
+	return Object.freeze({
+		...geometry,
+		keys: Object.freeze([...FUNCTION_ROWS[id], ...geometry.keys])
+	});
 }

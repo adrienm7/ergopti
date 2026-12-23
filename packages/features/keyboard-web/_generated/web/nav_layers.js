@@ -267,7 +267,6 @@ export const NAV_LAYERS = {
 			"nav": {
 				"AltRight": {"canonical":"keystroke:Escape@repeat","kind":"keystroke","chords":[{"mods":[],"key":"Escape"}],"repeatable":true,"action":"escape"},
 				"BracketLeft": {"canonical":"keystroke:shift+End","kind":"keystroke","chords":[{"mods":["shift"],"key":"End"}],"repeatable":false,"action":"sel_line_end"},
-				"CapsLock": {"canonical":"keystroke:Backspace@repeat","kind":"keystroke","chords":[{"mods":[],"key":"Backspace"}],"repeatable":true,"action":"backspace"},
 				"Comma": {"canonical":"keystroke:meta+ArrowLeft","kind":"keystroke","chords":[{"mods":["meta"],"key":"ArrowLeft"}],"repeatable":false,"action":"snap_left"},
 				"Digit0": {"canonical":"repeat_count:10","kind":"repeat_count","count":10},
 				"Digit1": {"canonical":"repeat_count:1","kind":"repeat_count","count":1},
@@ -317,7 +316,6 @@ export const NAV_LAYERS = {
 			"nav": {
 				"AltRight": {"canonical":"keystroke:Escape@repeat","kind":"keystroke","chords":[{"mods":[],"key":"Escape"}],"repeatable":true,"action":"escape"},
 				"BracketLeft": {"canonical":"keystroke:shift+meta+ArrowRight","kind":"keystroke","chords":[{"mods":["shift","meta"],"key":"ArrowRight"}],"repeatable":false,"action":"sel_line_end"},
-				"CapsLock": {"canonical":"keystroke:Backspace@repeat","kind":"keystroke","chords":[{"mods":[],"key":"Backspace"}],"repeatable":true,"action":"backspace"},
 				"Comma": {"canonical":"keystroke:ctrl+fn+ArrowLeft","kind":"keystroke","chords":[{"mods":["ctrl","fn"],"key":"ArrowLeft"}],"repeatable":false,"action":"snap_left"},
 				"Digit0": {"canonical":"keystroke:F10","kind":"keystroke","chords":[{"mods":[],"key":"F10"}],"repeatable":false,"action":null},
 				"Digit1": {"canonical":"keystroke:F1","kind":"keystroke","chords":[{"mods":[],"key":"F1"}],"repeatable":false,"action":null},
@@ -372,7 +370,6 @@ export const NAV_LAYERS = {
 			"nav": {
 				"AltRight": {"canonical":"keystroke:Escape@repeat","kind":"keystroke","chords":[{"mods":[],"key":"Escape"}],"repeatable":true,"action":"escape"},
 				"BracketLeft": {"canonical":"keystroke:shift+End","kind":"keystroke","chords":[{"mods":["shift"],"key":"End"}],"repeatable":false,"action":"sel_line_end"},
-				"CapsLock": {"canonical":"keystroke:Backspace@repeat","kind":"keystroke","chords":[{"mods":[],"key":"Backspace"}],"repeatable":true,"action":"backspace"},
 				"Comma": {"canonical":"keystroke:meta+ArrowLeft","kind":"keystroke","chords":[{"mods":["meta"],"key":"ArrowLeft"}],"repeatable":false,"action":"snap_left"},
 				"Digit0": {"canonical":"repeat_count:10","kind":"repeat_count","count":10},
 				"Digit1": {"canonical":"repeat_count:1","kind":"repeat_count","count":1},

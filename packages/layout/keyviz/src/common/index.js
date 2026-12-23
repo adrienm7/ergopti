@@ -26,7 +26,7 @@ export {
 	lPath,
 	validateGeometry
 } from './geometry.js';
-export { GEOMETRIES, getGeometry } from './geometries/index.js';
+export { GEOMETRIES, getGeometry, platformGeometry } from './geometries/index.js';
 export { LEGENDS, LEGEND_IDS, LOOKS, checkLook, legend } from './legends.js';
 export { deadKeyText, visibleText } from './text.js';
 export { DEFAULT_LABELS, SLOTS, buildViewModel, format, mergeLabels } from './view_model.js';

@@ -11,6 +11,17 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Blocks every release: updates from the published versions (2026-12-23)
+
+- [ ] **[macOS] The real update path is proven: Sparkle, from the published v1.2.0 to a build of today.** The bundle
+      identifier, the app name and the folders inside the bundle changed since: one app left, permissions, login item and
+      settings kept. No CI job updates from a published version yet.
+- [ ] **[macOS, normal priority] A version picked by hand in the Versions window finds `boot_ready.lua`** at the path the
+      published swap scripts read, before the rename of 2026-12-20. Without it there is no health check, and the previous
+      app stays on disk, which refuses the next pick. Users who update through Sparkle are not concerned.
+- [ ] **CI has installed and launched the built package, and updated a published version, on the three systems** since the
+      move to `apps/ergoptia/src/`.
+
 ## Priority: finish the source reorganisation (maintainer, 2026-12-22)
 
 - [ ] **Move the app's features into packages, as soon as possible, without waiting for v1.3.** The roots are done
@@ -808,6 +819,10 @@ Each names the default kept meanwhile; an answer moves into the item or into
 
 - [ ] Create the `@ergopti` npm organisation and the PyPI projects of the packages, and link both to GitHub trusted
       publishing (2026-12-17; restructure plan section 9.5).
+- [ ] After v1.3, once that organisation exists: publish `@ergopti/keyviz` first and alone (decided on 2026-12-23). Before
+      its `private` flag goes, settle its public API with the Apple and laptop forms in, and give it an image, a
+      runnable example and a page on ergopti.fr that links to the repository. Then `analyzer`, `optimizer` and
+      `hotstrings-web`, each when its API is ready to be promised.
 
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 

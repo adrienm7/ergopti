@@ -1156,8 +1156,16 @@
 			"repro": "npm run test:app-windows-engine-floor"
 		},
 		{
+			"id": "keyboard-sighting",
+			"ordinal": 944,
+			"name": "the rendered keyboard check sees a hand-drawn keyboard by its letters or its key names, and leaves alphabets, keypads and lists alone",
+			"cmd": "node",
+			"args": ["tools/test/test-keyboard-sighting.cjs"],
+			"repro": "npm run test:keyboard-sighting"
+		},
+		{
 			"id": "site-downloads",
-			"ordinal": 942,
+			"ordinal": 945,
 			"name": "the site offers the download of the visitor's system, and Linux files a release publishes and CI installs",
 			"cmd": "node",
 			"args": ["tools/test/test-site-downloads.cjs"],

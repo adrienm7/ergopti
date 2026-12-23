@@ -21,7 +21,7 @@ import unittest
 from unittest import mock
 
 
-ROOT = Path(__file__).resolve().parents[6]
+ROOT = Path(__file__).resolve().parents[7]
 MAC = ROOT / "apps/ergoptia/src/macos"
 spec = importlib.util.spec_from_file_location(
     "native_wire_owner", Path(__file__).with_name("native_http_wire_fixture.py")

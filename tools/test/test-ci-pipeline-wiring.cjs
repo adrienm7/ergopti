@@ -1101,12 +1101,6 @@ const STEP_CONDITIONS = [
 	[
 		LINUX_BOX,
 		'install-linux',
-		'Install the same .deb on Debian and Mint (deb)',
-		"env.INSTALL_KIND == 'deb'"
-	],
-	[
-		LINUX_BOX,
-		'install-linux',
 		'Record mandatory .deb smoke evidence (deb)',
 		"env.INSTALL_KIND == 'deb'"
 	],
@@ -2811,7 +2805,7 @@ function commonSiteProblems(source) {
 		command(
 			test,
 			'Test received production site — ${{ matrix.lot }}',
-			'set -euo pipefail\nnode tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"\nnode tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nmkdir "$RUNNER_TEMP/site-proof"\ncp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"\ncp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"\n'
+			`set -euo pipefail\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/keyboards-use-keyviz.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nmkdir "$RUNNER_TEMP/site-proof"\ncp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"\ncp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"\n`
 		);
 		same(
 			test.steps[7],

@@ -15,6 +15,7 @@ import {
 	geometryProblems,
 	getGeometry,
 	lPath,
+	platformGeometry,
 	validateGeometry
 } from '../../../src/common/index.js';
 
@@ -25,6 +26,12 @@ const EXPECTED = [
 	'jis',
 	'iso_laptop',
 	'ansi_laptop',
+	'iso_75',
+	'ansi_75',
+	'apple_iso',
+	'apple_ansi',
+	'apple_iso_keypad',
+	'apple_ansi_keypad',
 	'ergodox',
 	'moonlander',
 	'typematrix_2030',
@@ -105,4 +112,12 @@ test('the ISO Enter is one closed path with its notch on the left', () => {
 	assert.equal(shape.notchX, 0.25);
 	assert.equal(Number(shape.width.toFixed(4)), 1.4);
 	assert.throws(() => lPath({ x: 0, w: 1, h: 1 }, { gap: 0, radius: 0 }), /not a two-row L/);
+});
+
+test('each system starts on the keyboard its users have, macOS on Apple’s', () => {
+	assert.equal(platformGeometry('macos'), 'apple_iso');
+	assert.equal(platformGeometry('macos', 'ansi'), 'apple_ansi');
+	for (const platform of ['windows', 'linux']) assert.equal(platformGeometry(platform), 'iso');
+	assert.throws(() => platformGeometry('beos'), /no default geometry/);
+	assert.throws(() => platformGeometry('macos', 'jis'), /no default geometry/);
 });

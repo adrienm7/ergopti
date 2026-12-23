@@ -5505,6 +5505,9 @@ jobs:
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends "./$deb"
           # The name comes from the archive, so the check follows a rename.
           dpkg -s "$(dpkg-deb -f "$deb" Package)"
+          # The download page names Debian and Linux Mint too: the same package installs
+          # and starts in a container of each, all at once, in about a minute.
+          bash "$(git ls-files '*/tests/distro/run_deb_in_docker.sh')" "$deb"
 
       - name: The package installed the files the daemon reads (deb)
         if: env.INSTALL_KIND == 'deb'
@@ -5564,17 +5567,6 @@ jobs:
           echo "LUA_PATH from the installed wrapper: $LUA_PATH"
           "$ERGOPTI_RUNTIME_PREFIX/bin/luajit" apps/ergoptia/src/linux/tests/hardware/installed_layout_check.lua \
               /usr/lib/ergopti/_shared
-
-      - name: Install the same .deb on Debian and Mint (deb)
-        if: env.INSTALL_KIND == 'deb'
-        # The download page names them: the package this run built installs and
-        # starts in a container of each, all at once, in about a minute.
-        timeout-minutes: 15
-        shell: bash
-        run: |
-          set -euo pipefail
-          script="$(git ls-files '*/tests/distro/run_deb_in_docker.sh')"
-          bash "$script" "$(find pkg -name '*.deb' -type f | head -1)"
 
       - name: Record mandatory .deb smoke evidence (deb)
         if: env.INSTALL_KIND == 'deb'
