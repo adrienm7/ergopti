@@ -540,6 +540,8 @@ async function simulate(context, status = 0, entries = fixtures, afterFamilySign
 		// stages wait for the plan, and one verdict or the other always reports.
 		'integration-ahk': 'inputs.tail',
 		'integration-hs': 'inputs.tail',
+		// Its cells wait for the native builds to end, whatever their result.
+		'e2e-hs': require('./fixtures/macos-stage-source.cjs').E2E_CONDITION,
 		'integration-linux': 'inputs.tail',
 		'windows-ok': 'always() && inputs.tail',
 		'macos-ok': 'always() && inputs.tail',
