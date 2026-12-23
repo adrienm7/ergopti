@@ -11,6 +11,7 @@
  */
 
 import { Marked } from 'marked';
+import { withFrenchSpaces } from '../i18n/core.js';
 
 /** A note for the generators and the authors of the file. */
 const COMMENT = /<!--[\s\S]*?-->/g;
@@ -23,10 +24,15 @@ const FIRST_LEVEL = 3;
  * Render a Markdown passage.
  * @param {string} markdown The passage.
  * @param {(href: string) => string} link Maps a link's target to the URL to open.
+ * @param {string} [language] The language of the passage.
  * @returns {string} HTML.
  */
-export function renderReadme(markdown, link) {
+export function renderReadme(markdown, link, language) {
 	const marked = new Marked({
+		walkTokens(token) {
+			if (language === 'fr' && token.type === 'text' && !token.tokens)
+				token.text = withFrenchSpaces(token.text);
+		},
 		renderer: {
 			html: ({ text }) => escape(text.replace(COMMENT, '')),
 			heading({ tokens, depth }) {

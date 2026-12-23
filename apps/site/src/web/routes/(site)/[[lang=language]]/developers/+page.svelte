@@ -1,7 +1,7 @@
-<!-- apps/site/src/web/routes/(site)/developers/+page.svelte -->
+<!-- apps/site/src/web/routes/(site)/[[lang=language]]/developers/+page.svelte -->
 
 <script>
-	import sample from '../../../content/samples/draw-layout.txt?raw';
+	import sample from '../../../../content/samples/draw-layout.txt?raw';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';

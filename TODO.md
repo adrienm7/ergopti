@@ -48,10 +48,12 @@ This file lists features and fixes. The checks only real hardware can answer are
       `steps.md`. One module per batch, first those no branch in flight touches, then each other one as soon as its
       branches have landed. Details and the finished moves: « Restructure batches after v1.2.0 » below.
 
-## Website still in English only (2026-12-22)
+## Website: last English on the French pages (2026-12-23)
 
-- [ ] **Translate into French:** `/developers` with its package pages. Its links on the French pages end with « (en) »
-      until then.
+- [ ] **The live keyboard of `/fr/developers/keyviz`** shows the package's own English words (layer and keyboard lists,
+      exports). `mountKeyviz` takes `labels`: give it French ones from the site's catalogue.
+- [ ] **One layout name of `/fr/compare`** comes from the analyzer's library in English: « QWERTY French (US with dead
+      keys) ».
 
 ## Handover 2026-12-08 (Windows session, read first; checked 2026-12-09 09:40 Paris)
 

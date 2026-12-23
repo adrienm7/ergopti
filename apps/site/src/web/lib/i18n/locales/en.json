@@ -640,6 +640,8 @@
 			"title": "{name}: reference",
 			"install": "Not published to npm yet",
 			"where": "Where to change what",
+			"from_code": "Written from the comments of the code.",
+			"from_commits": "Written from the commits.",
 			"reference": "Reference",
 			"changelog": "Changes",
 			"source": "Source code",

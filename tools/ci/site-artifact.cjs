@@ -59,6 +59,8 @@ const TRANSLATED_ROUTES = Object.freeze([
 	'/learn/blog',
 	'/learn/glossary',
 	'/learn/what-are-home-row-mods',
+	'/developers',
+	'/developers/keyviz',
 	'/download',
 	'/changelog',
 	'/accessibility',

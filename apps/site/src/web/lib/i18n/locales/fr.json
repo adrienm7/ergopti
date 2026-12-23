@@ -640,6 +640,8 @@
 			"title": "{name} : référence",
 			"install": "Pas encore publié sur npm",
 			"where": "Où changer quoi",
+			"from_code": "Cette référence est tirée des commentaires du code, qui sont en anglais.",
+			"from_commits": "Ce journal est tiré des commits, qui sont en anglais.",
 			"reference": "Référence",
 			"changelog": "Changements",
 			"source": "Code source",
