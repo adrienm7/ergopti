@@ -31,8 +31,86 @@ on:
         description: 'Commit or branch to time beside this one, in turn, on the same Windows machine'
         required: false
         default: ''
+      native_patch:
+        description: 'Native source to publish with the pinned toolset: a git diff, gzip then base64'
+        required: false
+        default: ''
 
 jobs:
+  windows-native-publish:
+    name: Publish the native DLL
+    # By hand, with a patch. It commits nothing: the DLL and its manifest are an artifact.
+    if: github.event_name == 'workflow_dispatch' && inputs.native_patch != ''
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install the pinned toolset
+        shell: pwsh
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'vs_BuildTools.exe'
+          Invoke-WebRequest 'https://aka.ms/vs/16/release/vs_BuildTools.exe' -OutFile $setup
+          $signature = Get-AuthenticodeSignature $setup
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+            throw 'The installer is not signed by Microsoft.'
+          }
+          $add = 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64', 'Microsoft.VisualStudio.Component.Windows10SDK.19041' |
+            ForEach-Object { '--add', $_ }
+          $run = Start-Process $setup -Wait -PassThru -ArgumentList (@('--quiet', '--wait', '--norestart', '--nocache') + $add)
+          if ($run.ExitCode -notin 0, 3010) { throw "The installer ended with $($run.ExitCode)." }
+
+      # The build script takes the newest toolset it finds, and refuses any but the pinned one.
+      - name: Leave only the pinned toolset in sight
+        shell: pwsh
+        run: |
+          $programs = ${env:ProgramFiles(x86)}
+          $found = & (Join-Path $programs 'Microsoft Visual Studio/Installer/vswhere.exe') -all -products * -format json | ConvertFrom-Json
+          foreach ($instance in $found) {
+            Write-Host "$($instance.installationVersion) $($instance.installationPath)"
+            if ($instance.installationVersion -notlike '16.*') {
+              Move-Item (Join-Path $env:ProgramData "Microsoft/VisualStudio/Packages/_Instances/$($instance.instanceId)") $env:RUNNER_TEMP
+            }
+          }
+          Get-ChildItem (Join-Path $programs 'Windows Kits/10/Include') -Directory |
+            Where-Object Name -ne '10.0.19041.0' |
+            ForEach-Object { Rename-Item $_.FullName "hidden-$($_.Name)" }
+
+      # The same bytes as the tracked DLL prove the toolset before it builds anything new.
+      - name: Reproduce the tracked DLL
+        shell: pwsh
+        run: |
+          ./tools/build/build_windows_nav_owner.ps1 -UpdateTracked
+          git diff --exit-code --stat
+          if ($LASTEXITCODE -ne 0) { throw 'This toolset does not give the tracked bytes.' }
+
+      - name: Build the patched source
+        shell: pwsh
+        env:
+          NATIVE_PATCH: ${{ inputs.native_patch }}
+        run: |
+          $patch = Join-Path $env:RUNNER_TEMP 'native.patch'
+          $packed = [System.IO.MemoryStream]::new([Convert]::FromBase64String($env:NATIVE_PATCH))
+          $source = [System.IO.Compression.GZipStream]::new($packed, [System.IO.Compression.CompressionMode]::Decompress)
+          $target = [System.IO.File]::Create($patch)
+          $source.CopyTo($target)
+          $target.Dispose()
+          git apply --index $patch
+          if ($LASTEXITCODE -ne 0) { throw 'The patch does not apply.' }
+          ./tools/build/build_windows_nav_owner.ps1 -UpdateTracked
+          $built = Join-Path $env:RUNNER_TEMP 'native-dll'
+          New-Item -ItemType Directory $built | Out-Null
+          git diff --name-only | ForEach-Object { Write-Host $_; Copy-Item $_ $built }
+          Get-ChildItem $built | Get-FileHash | Format-List Path, Hash
+
+      - name: Upload the DLL and its manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-dll
+          path: ${{ runner.temp }}/native-dll
+
   hotstring-bench:
     name: Hotstring scan (p95 < 5 ms)
     runs-on: ubuntu-latest
