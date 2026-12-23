@@ -491,7 +491,9 @@ local function invalidate_window_context(focus_moved, field_kept)
 		-- The mark goes below and the secret stays in the buffer.
 		CoreState.typed_word_withheld = true
 	end
-	LlmContext.reset(CoreState)
+	-- The AI reads the kept text too: an editor renames its window at the first
+	-- key, and the prediction then missed the letters typed before.
+	if not field_kept or CoreState.llm_private_mark ~= "" then LlmContext.reset(CoreState) end
 	CoreState.llm_private_mark = ""
 	cancel_action_preview_recovery()
 	TerminatorReplay.discard_pending("window context changed", true)
