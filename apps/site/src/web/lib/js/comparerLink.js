@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Comparer Link
  * DESCRIPTION:
- * The site frames the Lab's Comparer (apps/ergoptia/_shared/ui/
+ * The site frames the Lab's Comparer (apps/ergoptia/src/_shared/ui/
  * layout_analysis). A comparison is shared as the framing page's address with
  * the Comparer's link parameters (comparer_page.js LINK_PARAMS); this module
  * hands them on to the frame, so the shared address opens the same

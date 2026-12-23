@@ -12,7 +12,7 @@ const path = require('node:path');
 
 const ORDER_FILE = path.join(
 	__dirname,
-	'../../../apps/ergoptia/_shared/core/i18n/data/locale_order.json'
+	'../../../apps/ergoptia/src/_shared/core/i18n/data/locale_order.json'
 );
 const order = JSON.parse(fs.readFileSync(ORDER_FILE, 'utf8')).order;
 if (!Array.isArray(order) || order.length === 0 || new Set(order).size !== order.length)

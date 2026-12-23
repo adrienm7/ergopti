@@ -226,7 +226,7 @@ const STABLE_EXTRA_SCOPES = Object.freeze({
 		args: ['integration-ahk', 'Run native desktop AHK cohorts']
 	},
 	'linux-simultaneous-native': {
-		path: 'apps/ergoptia/linux/tests/hardware/run_daemon_live.sh',
+		path: 'apps/ergoptia/src/linux/tests/hardware/run_daemon_live.sh',
 		args: [
 			'python3',
 			'tests/hardware/core/run_native_subreaper.py',
@@ -409,7 +409,7 @@ function validateStableNativePolicy(value, spec, scopes = spec.scopes) {
 				!model &&
 				!shortcuts &&
 				row.command !==
-					'apps/ergoptia/macos/tests/support/core/native_http_wire_client_receiving.py'
+					'apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py'
 			)
 				refuse('Invalid exact ' + label + ' HTTP wire command.');
 		}

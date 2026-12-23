@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Every tray-menu row gets its label from the manifest's `description_key`,
  * resolved through the candidate chain in
- * `apps/ergoptia/windows/menu/engine/manifest_descriptions.ahk`. When no candidate
+ * `apps/ergoptia/src/windows/menu/engine/manifest_descriptions.ahk`. When no candidate
  * hits, `MenuLabelFromDescriptionKey` falls back to the LAST SEGMENT OF THE PATH
  * — so the user sees a raw snake_case id in the menu.
  *
@@ -48,7 +48,7 @@ const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const RESOLVER = 'apps/ergoptia/windows/menu/engine/manifest_descriptions.ahk';
+const RESOLVER = 'apps/ergoptia/src/windows/menu/engine/manifest_descriptions.ahk';
 const LOCALE_DIR = repoPaths.rel('i18n', 'data/locales');
 
 // Non-feature entries whose label does not resolve today, named in the

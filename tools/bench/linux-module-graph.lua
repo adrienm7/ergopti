@@ -96,7 +96,7 @@ local function median(values)
 	return values[math.ceil(#values / 2)]
 end
 
-local driver = root .. "/apps/ergoptia/linux"
+local driver = root .. "/apps/ergoptia/src/linux"
 -- The child runs from the driver folder, so this script needs its absolute path.
 local script = arg[0]
 if script:sub(1, 1) ~= "/" then

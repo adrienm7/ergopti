@@ -42,25 +42,25 @@ const CONTRACT = 'tools/test/test-linux-runtime-native-registration.cjs';
 const CONDITION_ROW =
 	/\[\s*LINUX_BOX,\s*'e2e-linux',\s*'Qualify native runtime prerequisites',\s*NOT_CANCELLED,?\s*\]/;
 const SOURCES = [
-	'apps/ergoptia/_shared/core/lifecycle/engine/native_worker_owner.lua',
+	'apps/ergoptia/src/_shared/core/lifecycle/engine/native_worker_owner.lua',
 	repoPaths.rel('ai', 'engine/policy/process_port.lua'),
 	repoPaths.rel('ai', 'engine/policy/finite_process_port.lua'),
 	repoPaths.rel('ai', 'engine/policy/process_limits.lua'),
 	repoPaths.rel('ai', 'engine/ollama/archive_installer.lua'),
-	'apps/ergoptia/linux/core/process/adapters/owned_process.lua',
-	'apps/ergoptia/linux/ai/engine/ollama/install_files.lua',
-	'apps/ergoptia/linux/tests/hardware/run_owned_process_native.lua',
-	'apps/ergoptia/linux/tests/hardware/run_finite_process_port_native.lua',
-	'apps/ergoptia/linux/tests/hardware/run_service_process_port_native.lua',
-	'apps/ergoptia/linux/tests/hardware/run_service_running_native.lua',
-	'apps/ergoptia/linux/tests/hardware/ai/run_ollama_install_files_native.lua',
-	'apps/ergoptia/linux/tests/hardware/ai/run_ollama_install_files_native.py',
-	'apps/ergoptia/linux/tests/hardware/core/run_native_subreaper.py',
-	'apps/ergoptia/linux/tests/hardware/core/run_native_subreaper_teardown.py',
-	'apps/ergoptia/linux/core/network/adapters/http_client.lua',
-	'apps/ergoptia/linux/core/network/adapters/curl_http_client.lua',
-	'apps/ergoptia/linux/tests/hardware/run_http_owned_post_native.lua',
-	'apps/ergoptia/linux/tests/hardware/run_http_owned_post_native.py',
+	'apps/ergoptia/src/linux/core/process/adapters/owned_process.lua',
+	'apps/ergoptia/src/linux/ai/engine/ollama/install_files.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_owned_process_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_finite_process_port_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_service_process_port_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_service_running_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_install_files_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_install_files_native.py',
+	'apps/ergoptia/src/linux/tests/hardware/core/run_native_subreaper.py',
+	'apps/ergoptia/src/linux/tests/hardware/core/run_native_subreaper_teardown.py',
+	'apps/ergoptia/src/linux/core/network/adapters/http_client.lua',
+	'apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_http_owned_post_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_http_owned_post_native.py',
 	RUNNER,
 	'.github/workflows/ci-linux.yml'
 ];
@@ -72,8 +72,8 @@ const MANUAL_IF =
 	"${{ github.event_name == 'workflow_dispatch' && !inputs.release && !cancelled() && matrix.shard == 'network-ai' }}";
 const MANUAL_EVIDENCE_IF = MANUAL_IF;
 const MANUAL_FIXTURES = [
-	'apps/ergoptia/linux/tests/hardware/ai/run_ollama_runtime_acceptance.lua',
-	'apps/ergoptia/linux/tests/hardware/ai/run_ollama_runtime_acceptance.py'
+	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_runtime_acceptance.lua',
+	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_runtime_acceptance.py'
 ];
 
 const LIVE_STEP = 'AI predictions against a real Ollama';
@@ -151,7 +151,7 @@ function validateManual(root) {
 	assert.match(run, /set -euo pipefail/);
 	assert.match(
 		run,
-		/python3 apps\/ergoptia\/linux\/tests\/hardware\/ai\/run_ollama_runtime_acceptance\.py/
+		/python3 apps\/ergoptia\/src\/linux\/tests\/hardware\/ai\/run_ollama_runtime_acceptance\.py/
 	);
 	assert.match(run, /--repository "\$GITHUB_WORKSPACE"/);
 	assert.match(run, /--evidence "\$RUNNER_TEMP\/ollama-runtime-acceptance"/);
@@ -422,9 +422,9 @@ function main() {
 	assert.deepEqual(
 		pairedPhysical.map((call) => call.argv.slice(1)),
 		['luajit', 'lua5.4'].map((abi) => [
-			path.join(ROOT, 'apps/ergoptia/linux'),
+			path.join(ROOT, 'apps/ergoptia/src/linux'),
 			'--shared-lua',
-			path.join(ROOT, 'apps/ergoptia/_shared'),
+			path.join(ROOT, 'apps/ergoptia/src/_shared'),
 			'--lua',
 			abi
 		])
@@ -464,7 +464,7 @@ function main() {
 			'builder owns its existing subreaper internally'
 		);
 	for (const call of physical) {
-		assert.equal(call.options.cwd, path.join(ROOT, 'apps/ergoptia/linux'));
+		assert.equal(call.options.cwd, path.join(ROOT, 'apps/ergoptia/src/linux'));
 		assert.equal(call.options.env.LUA_CPATH, 'existing-cpath');
 		assert(call.options.env.LUA_PATH.includes('../_shared/?.lua'));
 		assert.equal(call.options.timeout, 120000);
@@ -581,7 +581,7 @@ function main() {
 			'tools/test/test-ahk-test-coverage.cjs',
 			'tools/lib/script-source.cjs',
 			'tools/lint/format.cjs',
-			'apps/ergoptia/_shared/tests/corpus/hotstrings/vectors.json',
+			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',
 			'tools/test/run-js-suite.cjs',
 			'tools/test/test-npm-aliases-match-the-suite.cjs',
 			'tools/test/test-ci-pipeline-wiring.cjs'

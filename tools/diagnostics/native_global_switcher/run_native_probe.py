@@ -19,7 +19,7 @@ from probe_receipts import qualify
 
 DEPENDENCIES = {
     "ownership": "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98",
-    "inventory": "a870130f0718a797dac5a918b1eb01880b0e2922c822e1c36f256fc6a2053f29",
+    "inventory": "24336c0778522a2f407ad8d11db9e7315df5b9d6951aa431365ce846b4b2ca94",
 }
 
 

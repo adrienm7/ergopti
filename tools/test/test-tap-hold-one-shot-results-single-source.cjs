@@ -24,7 +24,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const DATA = appPath('_shared', 'tap_hold', 'data', 'one_shot_shift.json');
 const AHK_ONE_SHOT = appPath('windows', 'keyboard', 'engine', 'one_shot_shift.ahk');
 const AHK_LOADER = appPath('windows', 'tap_hold', 'engine', 'loader.ahk');

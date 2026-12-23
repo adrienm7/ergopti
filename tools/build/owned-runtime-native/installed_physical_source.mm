@@ -156,7 +156,7 @@ bool nonblocking(int descriptor) {
   Dl_info moduleInformation{};
   if (dladdr((const void *)&luaopen_ergopti_installed_source_native, &moduleInformation) == 0 || !moduleInformation.dli_fname) return refuse_with("module_path");
   NSString *module = [NSString stringWithUTF8String:moduleInformation.dli_fname];
-  NSString *expectedModule = [outerPath stringByAppendingPathComponent:@"Contents/Resources/apps/ergoptia/macos/adapters/native/installed_physical_source.so"];
+  NSString *expectedModule = [outerPath stringByAppendingPathComponent:@"Contents/Resources/apps/ergoptia/src/macos/adapters/native/installed_physical_source.so"];
   if (![module isEqualToString:expectedModule]) return refuse_with("module_path");
   const auto& approved = publisher->observed_leaf();
   NSData *leaf = [NSData dataWithBytes:approved.data() length:approved.size()];

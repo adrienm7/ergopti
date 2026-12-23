@@ -42,7 +42,7 @@ function run() {
 	const fresh = map.get(ADAPTER).slice('windows/'.length).replace(/\//g, '\\');
 	const text = "\t. '#Include ' . A_ScriptDir . '\\..\\adapters\\file_system.ahk' . \"`n\"\n";
 
-	const included = 'apps/ergoptia/windows/tests/unit/zz_probe/test_zz_probe.ahk';
+	const included = 'apps/ergoptia/src/windows/tests/unit/zz_probe/test_zz_probe.ahk';
 	const rows = Plan.scanFile(included, text, Plan.referenceContext(stepMap));
 	assert.ok(!rows.some((r) => Plan.REFUSED_KINDS.has(r.kind)), JSON.stringify(rows));
 	const out = Apply.rewriteText(text, rows, new Map(), included);
@@ -50,12 +50,12 @@ function run() {
 
 	// A standalone fixture runs from its own folder: the same climb names
 	// nothing of the driver from there, and stays as written.
-	const fixture = 'apps/ergoptia/windows/tests/fixtures/zz_probe_fixture.ahk';
+	const fixture = 'apps/ergoptia/src/windows/tests/fixtures/zz_probe_fixture.ahk';
 	const fixtureRows = Plan.scanFile(fixture, text, Plan.referenceContext(stepMap));
 	assert.equal(Apply.rewriteText(text, fixtureRows, new Map(), fixture), text);
 	// An entry script launched on its own (the UIA worker, the bundled app
 	// entry) includes from %A_ScriptDir%, its own folder: the climb follows.
-	const entry = 'apps/ergoptia/windows/modules/zz_probe/zz_probe_entry.ahk';
+	const entry = 'apps/ergoptia/src/windows/modules/zz_probe/zz_probe_entry.ahk';
 	const include = '#Include %A_ScriptDir%\\..\\..\\adapters\\file_system.ahk\n';
 	const entryRows = Plan.scanFile(entry, include, Plan.referenceContext(stepMap));
 	assert.ok(!entryRows.some((r) => Plan.REFUSED_KINDS.has(r.kind)), JSON.stringify(entryRows));

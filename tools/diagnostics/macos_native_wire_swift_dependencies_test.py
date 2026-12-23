@@ -16,31 +16,31 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(os.environ.get("ERGOPTI_RECEIVING_REPOSITORY", ROOT))
-RELATIVE = "apps/ergoptia/macos/tests/support/core/native_http_wire_client_receiving.py"
-BUILDER = "apps/ergoptia/macos/tests/support/core/native_http_fixture_builder.py"
+RELATIVE = "apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py"
+BUILDER = "apps/ergoptia/src/macos/tests/support/core/native_http_fixture_builder.py"
 # Independent recipe fixture: do not regenerate this list from the builder.
 RECIPE_INPUTS = (
-    "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
-    "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift",
-    "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift",
-    "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
-    "apps/ergoptia/macos/tests/support/core/native_http_fixture_main.swift",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedProgramCompatibility.h",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/LoopbackListenerCompatibility.h",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedImageAliasCompatibility.h",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedSuspendedImageCompatibility.h",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedListenerEventCompatibility.h",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeSignatureCompatibility.h",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedInstalledConfiguration.h",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedChildReapingCompatibility.h",
-    "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedVHDReportSocketIdentity.h",
-    "apps/ergoptia/macos/core/network/adapters/native_http.py",
-    "apps/ergoptia/macos/core/network/adapters/managed_http.py",
-    "apps/ergoptia/_shared/core/network/adapters/python_network_proxy_policy.py",
-    "apps/ergoptia/_shared/core/network/data/proxy_policy.json",
+    "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
+    "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift",
+    "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift",
+    "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
+    "apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedProgramCompatibility.h",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/LoopbackListenerCompatibility.h",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedImageAliasCompatibility.h",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedSuspendedImageCompatibility.h",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedListenerEventCompatibility.h",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeSignatureCompatibility.h",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedInstalledConfiguration.h",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedChildReapingCompatibility.h",
+    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedVHDReportSocketIdentity.h",
+    "apps/ergoptia/src/macos/core/network/adapters/native_http.py",
+    "apps/ergoptia/src/macos/core/network/adapters/managed_http.py",
+    "apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py",
+    "apps/ergoptia/src/_shared/core/network/data/proxy_policy.json",
     BUILDER,
-    "apps/ergoptia/macos/tests/support/core/native_http_wire_fixture.py",
+    "apps/ergoptia/src/macos/tests/support/core/native_http_wire_fixture.py",
     "tools/diagnostics/macos_owned_process.py",
 )
 
@@ -56,7 +56,7 @@ class StandaloneSwiftDependencies(unittest.TestCase):
         code = (ROOT / RELATIVE).read_bytes()
         exec(compile(code, self.module.__file__, "exec"), self.module.__dict__)
         self.module.ROOT = SOURCE
-        self.module.MAC = SOURCE / "apps/ergoptia/macos"
+        self.module.MAC = SOURCE / "apps/ergoptia/src/macos"
         self.closed = []
         self.arguments = []
         self.inspect = lambda arguments: None
@@ -241,10 +241,10 @@ class StandaloneSwiftDependencies(unittest.TestCase):
                 destination = source / relative
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(SOURCE / relative, destination)
-            missing = source / "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus" / name
+            missing = source / "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus" / name
             missing.unlink()
             self.module.ROOT = source
-            self.module.MAC = source / "apps/ergoptia/macos"
+            self.module.MAC = source / "apps/ergoptia/src/macos"
             with self.assertRaises(FileNotFoundError):
                 self.run_recipe()
             self.assertEqual(self.arguments, [])
@@ -275,12 +275,12 @@ class StandaloneSwiftDependencies(unittest.TestCase):
                         shutil.copy2(SOURCE / relative, destination)
                     missing = (
                         source
-                        / "apps/ergoptia/macos/launcher/Sources/CPOSIXCompatibility/include"
+                        / "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include"
                         / name
                     )
                     missing.unlink()
                     self.module.ROOT = source
-                    self.module.MAC = source / "apps/ergoptia/macos"
+                    self.module.MAC = source / "apps/ergoptia/src/macos"
                     with self.assertRaises(FileNotFoundError):
                         self.run_recipe()
                     self.assertEqual(self.arguments, [])

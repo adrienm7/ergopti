@@ -52,14 +52,24 @@ const path = require('path');
 const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 
 // A period read from the shared timing registry is still a period: a poller
 // moved from a typed literal to TimingsGet("<section>", "<key>") stays in the
 // inventory under the registry value, so moving it cannot hide it.
 const TIMINGS = toml.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps', 'ergoptia', '_shared', 'core', 'timing', 'data', 'constants.toml'),
+		path.join(
+			ROOT,
+			'apps',
+			'ergoptia',
+			'src',
+			'_shared',
+			'core',
+			'timing',
+			'data',
+			'constants.toml'
+		),
 		'utf8'
 	)
 );
@@ -214,7 +224,7 @@ for (const abs of walk(DRIVER)) {
 // No numeric literal in a timer or sleep call, with a shrinking baseline.
 // ------------------------------------------------------------------
 
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const TIMER_LITERAL_BASELINE = path.join(__dirname, 'timer-literal-baseline.json');
 const TIMER_LITERAL_COMMENT =
 	'Timer and sleep calls per file that carry a non-zero numeric delay (tools/test/test-fast-timer-inventory.cjs). Shrink it with --update-timer-baseline as delays move to the timing registry; never add to it.';

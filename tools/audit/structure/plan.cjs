@@ -54,9 +54,9 @@ const NEVER_REWRITTEN = [
 	/^tools\/audit\/structure\/(?!rules\.cjs$)/,
 	/^tools\/test\/test-structure-[\w-]+\.cjs$/,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
-	/^apps\/ergoptia\/_shared\/ui\/vendor\/[^/]+\.js$/,
-	/^apps\/ergoptia\/windows\/vendor\/(?:ComVar|Promise|UIA|WebView2)\.ahk$/,
-	/^apps\/ergoptia\/macos\/vendor\/hs_asm\//
+	/^apps\/ergoptia\/src\/_shared\/ui\/vendor\/[^/]+\.js$/,
+	/^apps\/ergoptia\/src\/windows\/vendor\/(?:ComVar|Promise|UIA|WebView2)\.ahk$/,
+	/^apps\/ergoptia\/src\/macos\/vendor\/hs_asm\//
 ];
 
 /** True for a file no structure step rewrites. */
@@ -2164,7 +2164,7 @@ function scanFile(file, text, ctx) {
 		else add(prose ? 'dir-split-prose' : 'dir-split', raw, '(split)', hit);
 	}
 	const jsEnv = /\.(c?js|mjs)$/.test(file) ? jsConstants(text, file) : new Map();
-	// MAC + 'tests/support/x.swift', with const MAC = 'apps/ergoptia/macos/':
+	// MAC + 'tests/support/x.swift', with const MAC = 'apps/ergoptia/src/macos/':
 	// a path concatenated onto a constant the file defines follows its file,
 	// spelled from the same base.
 	for (const m of text.matchAll(/\b([A-Za-z_$][\w$]*)\s*\+\s*(['"])([\w.-]+(?:\/[\w.-]+)+)\2/g)) {
@@ -2687,7 +2687,7 @@ function scanFile(file, text, ctx) {
 	// A_ScriptDir . "\..\adapters\x.ahk" in a test run_all.ahk includes: the
 	// script is run_all.ahk, so the climb starts at windows/tests, not at the
 	// test's own folder (a standalone fixture's own folder is the file reading).
-	if (/^apps\/ergoptia\/windows\/tests\/(?:unit|meta|support)\/.*\.ahk$/.test(file)) {
+	if (/^apps\/ergoptia\/src\/windows\/tests\/(?:unit|meta|support)\/.*\.ahk$/.test(file)) {
 		const base = `${PREFIX}windows/tests`;
 		for (const m of text.matchAll(/A_ScriptDir\s*\.\s*(["'])(\\\.\.\\[^"'\n]*)\1/g)) {
 			const plain = m[2].replace(/\\/g, '/');
@@ -3437,7 +3437,7 @@ function luaConstants(text, file, inTree) {
 /**
  * The path constants a JavaScript file defines, evaluated to repository
  * paths ('' is the repository root): `ROOT = path.resolve(__dirname, '..', '..')`,
- * `SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared')`,
+ * `SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared')`,
  * `DATA = path.join(SHARED, 'data')`, `` X = `${SHARED}/data` ``.
  * @returns {Map<string, string>}
  */

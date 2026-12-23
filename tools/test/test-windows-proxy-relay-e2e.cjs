@@ -57,7 +57,10 @@ const ONLY = (process.argv.find((value) => value.startsWith('--only=')) || '').s
 const RELAY_NAME = 'ergopti-proxy-relay.exe';
 const RELAY_MANIFEST = path.join(VENDOR, 'ergopti-proxy-relay.json');
 const STUB_SOURCE = path.join(__dirname, 'fixtures', 'ollama-stub');
-const OWNER_SCRIPT = path.join(ROOT, 'apps/ergoptia/windows/tests/live/managed_relay_owner.ahk');
+const OWNER_SCRIPT = path.join(
+	ROOT,
+	'apps/ergoptia/src/windows/tests/live/managed_relay_owner.ahk'
+);
 const DEFAULT_AHK = 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';
 const MODEL = 'stub-model:latest';
 const GOOD_NETONLY = TEST_CREDENTIAL;

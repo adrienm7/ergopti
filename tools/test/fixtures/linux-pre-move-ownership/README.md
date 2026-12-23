@@ -1,6 +1,6 @@
 # Pre-move Linux ownership helpers
 
-Byte-for-byte copies of `apps/ergoptia/linux/install/ownership.sh` and
+Byte-for-byte copies of `apps/ergoptia/src/linux/install/ownership.sh` and
 `ownership_schema.sh` from the published tags `v1.0.9` and `v1.0.10-dev.175`,
 the last releases before the structure move. An installed updater runs its own
 copy of this helper against every new tarball, so these copies are a record of

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: LLM Profiles Data AHK Codegen
  * DESCRIPTION:
- * Generates `apps/ergoptia/windows/_generated/llm_profiles_data.ahk` from
+ * Generates `apps/ergoptia/src/windows/_generated/llm_profiles_data.ahk` from
  * two shared JSON sources: `_shared/ai/data/legacy_ids.json` (profile-ID
  * migration table) and the "basic" profile's `system_single` prompt in
  * `_shared/ai/data/profiles.json` (the ultimate fallback prompt).
@@ -29,7 +29,7 @@ const path = require('path');
 const { shared, sharedRel } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OUT_PATH = path.resolve(ROOT, 'apps/ergoptia/windows/_generated/llm_profiles_data.ahk');
+const OUT_PATH = path.resolve(ROOT, 'apps/ergoptia/src/windows/_generated/llm_profiles_data.ahk');
 const LEGACY_IDS_PATH = shared('ai/data/legacy_ids.json');
 const PROFILES_PATH = shared('ai/data/profiles.json');
 const LEGACY_IDS_REL = sharedRel('ai/data/legacy_ids.json');
@@ -111,7 +111,7 @@ function escapeAhkString(text) {
 function buildAhkSource(legacyIds, basicPrompt) {
 	const lines = [];
 
-	lines.push('; apps/ergoptia/windows/_generated/llm_profiles_data.ahk');
+	lines.push('; apps/ergoptia/src/windows/_generated/llm_profiles_data.ahk');
 	lines.push('');
 
 	lines.push('; ==========================================');

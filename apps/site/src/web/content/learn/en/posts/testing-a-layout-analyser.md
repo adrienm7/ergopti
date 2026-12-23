@@ -40,7 +40,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Hand-computed metric vectors
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/ergoptia/_shared/tests/corpus/layout_analysis/metric_vectors.json
+    url: https://github.com/adrienm7/ergopti/blob/dev/apps/ergoptia/src/_shared/tests/corpus/layout_analysis/metric_vectors.json
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Study of the public keyboard layout analysers (Fidelity of the reproductions)

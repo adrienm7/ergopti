@@ -21,7 +21,7 @@ const vm = require('vm');
 const root = path.resolve(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const contract = JSON.parse(
-	read('apps/ergoptia/_shared/metrics/data/metrics_manifest_contract.json')
+	read('apps/ergoptia/src/_shared/metrics/data/metrics_manifest_contract.json')
 );
 const typingSource = read(repoPaths.rel('lab.ui', 'metrics_typing/data.js'));
 const appsSource = read(repoPaths.rel('lab.ui', 'metrics_apps/state.js'));
@@ -152,7 +152,7 @@ vm.runInContext(
 vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_calendar.js')), appsContext);
 vm.runInContext(read(repoPaths.rel('lab.ui', 'metrics_manifest_keys.js')), appsContext);
 const manifestKeyVectors = JSON.parse(
-	read('apps/ergoptia/_shared/tests/corpus/keystats/manifest_key_vectors.json')
+	read('apps/ergoptia/src/_shared/tests/corpus/keystats/manifest_key_vectors.json')
 );
 for (const vector of manifestKeyVectors) {
 	assert.strictEqual(appsContext.metricsManifestKey(vector.label), vector.key);

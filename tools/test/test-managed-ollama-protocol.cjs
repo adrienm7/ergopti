@@ -83,7 +83,7 @@ function assertNativeHTTPClockWorkflow(workflow, expected) {
 			{
 				name: 'Receive actual managed HTTP native clients',
 				if: macRole.condition('launcher-native'),
-				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt="$RUNNER_TEMP/stable-macos-native-http-package.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."\nelif [ "$mode" = full ]; then\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\nexit "$status"\n',
+				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt="$RUNNER_TEMP/stable-macos-native-http-package.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."\nelif [ "$mode" = full ]; then\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\nexit "$status"\n',
 				'timeout-minutes': 5
 			}
 		],
@@ -203,7 +203,7 @@ Write-Output 'COMPONENT-SHELL-SETUP PASS native_calls=0'
 function receiveFileFixtureProducer() {
 	const fixtures = path.resolve(
 		__dirname,
-		'../../apps/ergoptia/windows/tests/fixtures/ollama-install-files'
+		'../../apps/ergoptia/src/windows/tests/fixtures/ollama-install-files'
 	);
 	const receipts = JSON.parse(fs.readFileSync(path.join(fixtures, 'receipts.json'), 'utf8'));
 	assert.equal(
@@ -272,7 +272,7 @@ function receiveWindowsFilePort() {
 	].join(';');
 	const helper = path.join(
 		repository,
-		'apps/ergoptia/windows/ai/engine/ollama/ollama_managed_files.ps1'
+		'apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_files.ps1'
 	);
 	let models = 0;
 	for (const [script, count] of [
@@ -366,10 +366,10 @@ function receiveWindowsRuntimeHandoff() {
 			'-File',
 			path.join(
 				repository,
-				'apps/ergoptia/windows/tests/unit/ai/servers/test_ollama_runtime_launch.ps1'
+				'apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_runtime_launch.ps1'
 			),
 			'-Source',
-			path.join(repository, 'apps/ergoptia/windows/ai/engine/ollama/ollama-runtime-launch.ps1'),
+			path.join(repository, 'apps/ergoptia/src/windows/ai/engine/ollama/ollama-runtime-launch.ps1'),
 			'-PrivateRoot',
 			owned
 		],
@@ -411,7 +411,7 @@ function receiveWindowsModelEnvironment() {
 				'-NoProfile',
 				'-NonInteractive',
 				'-File',
-				path.join(repository, 'apps/ergoptia/windows/tests/unit/ai/servers', script)
+				path.join(repository, 'apps/ergoptia/src/windows/tests/unit/ai/servers', script)
 			],
 			{ cwd: owned, env, encoding: 'utf8', timeout: 60000, windowsHide: true }
 		);
@@ -787,8 +787,8 @@ for (const [script, expectedCases, expectedAssertions] of [
 const pullRoot = path.resolve(__dirname, '../..');
 const pullProgram = `
 local root = ${JSON.stringify(pullRoot)}
-local driver = root .. "/apps/ergoptia/macos"
-local shared = root .. "/apps/ergoptia/_shared"
+local driver = root .. "/apps/ergoptia/src/macos"
+local shared = root .. "/apps/ergoptia/src/_shared"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. driver .. "/tests/stubs/?.lua;" .. package.path
 _G.hs = require("hs")
 assert(loadfile(driver .. "/tests/unit/ai/ui/menu/ollama/test_managed_ollama_pull_activation.lua"))()

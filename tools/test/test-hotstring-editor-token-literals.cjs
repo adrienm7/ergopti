@@ -8,7 +8,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 const source = fs.readFileSync(
-	path.join(__dirname, '../../apps/ergoptia/_shared/ui/hotstring_editor/script.js'),
+	path.join(__dirname, '../../apps/ergoptia/src/_shared/ui/hotstring_editor/script.js'),
 	'utf8'
 );
 const marker = source.indexOf('// ======= 15/ Event Wiring');

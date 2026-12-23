@@ -20,7 +20,13 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
-const APP_ROOT = path.join(ROOT, repoPaths.rel('ergoptia'), 'macos', 'apps', 'App Cloner.app');
+const APP_ROOT = path.join(
+	ROOT,
+	repoPaths.rel('ergoptia', 'src'),
+	'macos',
+	'apps',
+	'App Cloner.app'
+);
 const LAUNCHER_PATH = path.join(APP_ROOT, 'Contents', 'MacOS', 'AppCloner');
 const CLONE_PATH = path.join(APP_ROOT, 'Contents', 'Resources', 'clone_app.sh');
 const BUILDER_PATH = path.join(APP_ROOT, 'Contents', 'Resources', 'ShortcutBuilder.applescript');
@@ -336,7 +342,7 @@ try:
     french = launch(launcher_path, locale="fr")
     with tempfile.TemporaryDirectory(prefix="ergopti-cloner-locales-") as fixture:
         root = Path(fixture)
-        installed = root / "Ergoptia.app/Contents/Resources/apps/ergoptia"
+        installed = root / "Ergoptia.app/Contents/Resources/apps/ergoptia/src"
         staged_launcher = installed / "macos/apps/App Cloner.app/Contents/MacOS/AppCloner"
         staged_launcher.parent.mkdir(parents=True)
         shutil.copyfile(launcher_path, staged_launcher)

@@ -37,7 +37,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { programVocabulary, bareProgramUses } = require('./lib/linux-bare-programs.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const DRIVERS = path.join(ROOT, repoPaths.expand('{ergoptia}'));
+const DRIVERS = path.join(ROOT, repoPaths.expand('{ergoptia}/src'));
 const ALLOWLIST_PATH = repoPaths.abs('tools.test', 'absolute-command-paths-allowlist.json');
 
 // Floors per language: a walk that finds nothing would report nothing and pass.

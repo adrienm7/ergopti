@@ -185,7 +185,7 @@ function hostStep(step, input) {
 // The Windows driver's export step (windows/shortcuts/native/ergopti_lua_export.c): the
 // committed executable on Windows once its identity is committed beside it, or a
 // local build named by ERGOPTI_LUA_EXPORT_HOST (tools/build/build-lua-export-host.cjs).
-const WINDOWS_VENDOR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'windows', 'vendor');
+const WINDOWS_VENDOR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'vendor');
 const WINDOWS_HOST_IDENTITY = path.join(WINDOWS_VENDOR, 'ergopti_lua_export.json');
 function windowsHostExecutable() {
 	if (process.env.ERGOPTI_LUA_EXPORT_HOST) return process.env.ERGOPTI_LUA_EXPORT_HOST;

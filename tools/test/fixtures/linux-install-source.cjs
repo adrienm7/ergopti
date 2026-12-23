@@ -92,7 +92,7 @@ function admit(source, plan) {
 		[
 			'set -euo pipefail',
 			'export ERGOPTI_E2E_DOCKER_ARGS="-e ERGOPTI_E2E_PREP -e ERGOPTI_E2E_KNOWN_LIMITATIONS=${{ env.INSTALL_KNOWN || \'\' }}"',
-			"bash apps/ergoptia/linux/tests/distro/run_in_docker.sh '${{ env.INSTALL_IMAGE }}' \\",
+			"bash apps/ergoptia/src/linux/tests/distro/run_in_docker.sh '${{ env.INSTALL_IMAGE }}' \\",
 			'  | tee "$RUNNER_TEMP/first-install.log"',
 			''
 		].join('\n')

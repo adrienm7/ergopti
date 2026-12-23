@@ -21,7 +21,7 @@
 #NoTrayIcon
 #Warn All, StdOut
 
-#Include ../../../apps/ergoptia/windows/platform/system/accessibility.ahk
+#Include ../../../apps/ergoptia/src/windows/platform/system/accessibility.ahk
 
 ; How long the bubble stays shown after its notice, so the reader says it
 ; while the window still exists.

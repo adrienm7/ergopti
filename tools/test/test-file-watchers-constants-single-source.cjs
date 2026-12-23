@@ -28,8 +28,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LINUX = path.join(ROOT, 'apps/ergoptia/linux/core/fs/engine/file_watchers.lua');
-const MACOS = path.join(ROOT, 'apps/ergoptia/macos/core/fs/engine/file_watchers.lua');
+const LINUX = path.join(ROOT, 'apps/ergoptia/src/linux/core/fs/engine/file_watchers.lua');
+const MACOS = path.join(ROOT, 'apps/ergoptia/src/macos/core/fs/engine/file_watchers.lua');
 
 function read(f) {
 	return fs.readFileSync(f, 'utf8');

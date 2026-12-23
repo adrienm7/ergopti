@@ -23,7 +23,7 @@ const repoPaths = require('#paths');
 const { loadLayoutSource } = require('../lib/layout-source.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const CORPUS = 'apps/ergoptia/_shared/tests/corpus/layouts/source';
+const CORPUS = 'apps/ergoptia/src/_shared/tests/corpus/layouts/source';
 const OUTPUTS = [
 	['emulation_source.toml', 'emulation.json'],
 	['source.toml', 'source_emulation.json'],

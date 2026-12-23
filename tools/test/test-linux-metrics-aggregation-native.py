@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-aggregation-regression-") as te
     database = pathlib.Path(temporary) / "fixture.sqlite"
     with closing(sqlite3.connect(database)) as connection:
         connection.executescript(
-            (root / "apps/ergoptia/_shared/metrics/data/db/schema.sql").read_text()
+            (root / "apps/ergoptia/src/_shared/metrics/data/db/schema.sql").read_text()
         )
         for table in tables:
             for day in ["2020-01-01", datetime.date.today().isoformat()]:

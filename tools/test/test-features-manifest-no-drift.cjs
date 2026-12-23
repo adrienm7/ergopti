@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Generated Output — No Drift Guard
  * DESCRIPTION:
- * apps/ergoptia/{macos,windows,linux}/_generated/ are git-tracked, NOT
+ * apps/ergoptia/src/{macos,windows,linux}/_generated/ are git-tracked, NOT
  * gitignored. CI always regenerates-then-tests, so a stale hand-edit is
  * invisible there — but it ships to users unregenerated in any local build that
  * never re-runs `npm run gen`, silently diverging from
@@ -75,18 +75,18 @@ const { runGenerator } = require('../build/run-generator.cjs');
 // Sanity: the files this guard is specifically about must be in the registry.
 // If one moves, the gate would otherwise go green over nothing.
 const EXPECTED_TARGETS = [
-	'apps/ergoptia/macos/_generated/features_manifest.lua',
-	'apps/ergoptia/windows/_generated/features_manifest.ahk',
-	'apps/ergoptia/linux/_generated/features_manifest.lua',
-	'apps/ergoptia/macos/_generated/config_template.toml',
-	'apps/ergoptia/windows/_generated/config_template.toml',
-	'apps/ergoptia/linux/_generated/config_template.toml',
-	'apps/ergoptia/_shared/_generated/config_template.toml',
-	'apps/ergoptia/macos/_generated/locale_table.lua',
-	'apps/ergoptia/linux/_generated/locale_table.lua',
-	'apps/ergoptia/windows/_generated/locale_table.ahk',
-	'apps/ergoptia/windows/_generated/config_migration_ops.ahk',
-	'apps/ergoptia/_shared/menu/data/startup_tray_projection.ahk'
+	'apps/ergoptia/src/macos/_generated/features_manifest.lua',
+	'apps/ergoptia/src/windows/_generated/features_manifest.ahk',
+	'apps/ergoptia/src/linux/_generated/features_manifest.lua',
+	'apps/ergoptia/src/macos/_generated/config_template.toml',
+	'apps/ergoptia/src/windows/_generated/config_template.toml',
+	'apps/ergoptia/src/linux/_generated/config_template.toml',
+	'apps/ergoptia/src/_shared/_generated/config_template.toml',
+	'apps/ergoptia/src/macos/_generated/locale_table.lua',
+	'apps/ergoptia/src/linux/_generated/locale_table.lua',
+	'apps/ergoptia/src/windows/_generated/locale_table.ahk',
+	'apps/ergoptia/src/windows/_generated/config_migration_ops.ahk',
+	'apps/ergoptia/src/_shared/menu/data/startup_tray_projection.ahk'
 ];
 
 // ── Snapshot ────────────────────────────────────────────────────────────────

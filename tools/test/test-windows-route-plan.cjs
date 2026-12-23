@@ -21,12 +21,12 @@ const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MODULE = path.join(ROOT, 'apps/ergoptia/windows/vendor/ergopti_route_plan.ps1');
+const MODULE = path.join(ROOT, 'apps/ergoptia/src/windows/vendor/ergopti_route_plan.ps1');
 const VECTORS = path.join(
 	ROOT,
-	'apps/ergoptia/_shared/tests/corpus/network/route_plan_vectors.json'
+	'apps/ergoptia/src/_shared/tests/corpus/network/route_plan_vectors.json'
 );
-const ORIGINS = path.join(ROOT, 'apps/ergoptia/_shared/core/network/data/route_origins.json');
+const ORIGINS = path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/data/route_origins.json');
 const FAKE_NETWORK = path.join(__dirname, 'fake-network.cjs');
 
 const runtime =
@@ -252,11 +252,11 @@ $Answers | ConvertTo-Json -Compress
 // Lua policy answer.
 const RELAY_CONTRACT = path.join(
 	ROOT,
-	'apps/ergoptia/_shared/core/network/data/proxy_auth_relay.json'
+	'apps/ergoptia/src/_shared/core/network/data/proxy_auth_relay.json'
 );
 const RELAY_VECTORS = path.join(
 	ROOT,
-	'apps/ergoptia/_shared/tests/corpus/network/proxy_auth_relay_probe_vectors.json'
+	'apps/ergoptia/src/_shared/tests/corpus/network/proxy_auth_relay_probe_vectors.json'
 );
 const RELAY_POLICY = `
 $ErrorActionPreference = 'Stop'
@@ -279,7 +279,7 @@ foreach ($Case in $Corpus.vectors) {
 // The launcher hashes its proxy dependencies in the order it lists them, and
 // the AHK bootstrap hashes the same names in its own list: a different order
 // or name refuses every launch. The pull's login exit code is mirrored too.
-const LLM_DIR = 'apps/ergoptia/windows/ai/engine';
+const LLM_DIR = 'apps/ergoptia/src/windows/ai/engine';
 const launcher = fs.readFileSync(
 	path.join(ROOT, LLM_DIR, 'ollama/ollama-runtime-launch.ps1'),
 	'utf8'
@@ -295,7 +295,10 @@ const names = (text) => [...text.matchAll(/['"]([a-z_]+\.ps1)['"]/g)].map((match
 assert.deepEqual(names(bootstrapNames[1]), names(launcherNames[1]), 'one vendor inventory order');
 assert.ok(names(launcherNames[1]).includes('ergopti_route_plan.ps1'), 'the route plan is captured');
 for (const name of names(launcherNames[1]))
-	assert.ok(fs.existsSync(path.join(ROOT, 'apps/ergoptia/windows/vendor', name)), `${name} ships`);
+	assert.ok(
+		fs.existsSync(path.join(ROOT, 'apps/ergoptia/src/windows/vendor', name)),
+		`${name} ships`
+	);
 const pullCode = /function Get-OllamaPullProxyLoginExitCode \{ return (\d+) \}/.exec(pull);
 const ahkCode = /global LLM_OLLAMA_PULL_PROXY_LOGIN_EXIT := (\d+)/.exec(bootstrap);
 assert.ok(pullCode && ahkCode, 'both sides declare the login exit code');

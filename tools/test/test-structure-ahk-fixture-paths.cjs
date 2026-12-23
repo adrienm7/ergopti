@@ -44,7 +44,7 @@ function run() {
 	assert.equal(Apply.repairCoupled(before, before), before);
 
 	// The climb from a moving file's own folder names the same folder.
-	const FILE = 'apps/ergoptia/windows/tests/unit/zz_infra/zz_probe/test_zz_probe.ahk';
+	const FILE = 'apps/ergoptia/src/windows/tests/unit/zz_infra/zz_probe/test_zz_probe.ahk';
 	const map = new Map([
 		[
 			'windows/tests/unit/zz_infra/zz_probe/test_zz_probe.ahk',
@@ -62,7 +62,7 @@ function run() {
 	// (TestsRoot . "/../infra/x.ahk") follows the driver file it names.
 	const HANDOFF = 'windows/infra/reload_terminal_handoff.ahk';
 	if (fs.existsSync(path.join(REPO, TREES_REL, HANDOFF))) {
-		const suiteFile = 'apps/ergoptia/windows/tests/unit/zz_probe/test_zz_suite_climb.ahk';
+		const suiteFile = 'apps/ergoptia/src/windows/tests/unit/zz_probe/test_zz_suite_climb.ahk';
 		const handoffMap = new Map([
 			[HANDOFF, 'windows/core/zz_lifecycle/engine/reload/terminal_handoff.ahk']
 		]);
@@ -78,7 +78,7 @@ function run() {
 	// A test helper launched on its own (#SingleInstance) climbs from its own
 	// folder, not from windows/tests: the magic editor's native helper kept
 	// ..\..\adapters\hotkey_registrar.ahk after S15 moved the registrar.
-	const NATIVE = 'apps/ergoptia/windows/tests/support/zz_probe_native.ahk';
+	const NATIVE = 'apps/ergoptia/src/windows/tests/support/zz_probe_native.ahk';
 	const nativeMap = new Map([
 		// A file that stays put in the real plan: the probe holds in every tree state.
 		['windows/_generated/app_dirs.ahk', 'windows/platform/input/app_dirs.ahk']

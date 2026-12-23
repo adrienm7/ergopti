@@ -32,7 +32,7 @@ const { allOutputs } = require('../build/generators.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const VOCABULARY = 'apps/ergoptia/_shared/core/logger/data/vocabulary.json';
+const VOCABULARY = 'apps/ergoptia/src/_shared/core/logger/data/vocabulary.json';
 const OUTPUT = 'docs/audits/2026-10-24-log-vocabulary-census.json';
 const DRIVERS = ['windows', 'macos', 'linux', '_shared'];
 

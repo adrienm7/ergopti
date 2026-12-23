@@ -40,7 +40,7 @@ const { reportKnownDebt } = require('./lib/known-debt.cjs');
 const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const CANON = appPath('_shared', 'metrics', 'engine', 'metrics.lua');
 
 // The metrics WebView's own copies, frozen on 2026-08-01 as a count of 5 and

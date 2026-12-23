@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 
 // Modules that no tool loads, on purpose. Each needs a reason, because the
 // alternative reading — "nothing can load it and nobody noticed" — is the bug.

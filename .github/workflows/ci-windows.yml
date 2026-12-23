@@ -126,7 +126,7 @@ jobs:
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json).
+      # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
         run: ./tools/build/build_windows_script_assemblies.ps1
@@ -157,11 +157,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            apps/ergoptia/windows/vendor/ergopti_network_pac.exe
-            apps/ergoptia/windows/vendor/ergopti_network_pac.json
-            apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt
-            apps/ergoptia/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/windows/shortcuts/native/**', 'apps/ergoptia/_shared/core/network/native/**', 'apps/ergoptia/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/_shared/updater/data/defaults.json', 'apps/ergoptia/_shared/core/network/data/linux_native_runtime.json') }}
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
+            apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/shortcuts/native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         id: native-pac-build
@@ -174,10 +174,10 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: |
-            apps/ergoptia/windows/vendor/ergopti_network_pac.exe
-            apps/ergoptia/windows/vendor/ergopti_network_pac.json
-            apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt
-            apps/ergoptia/windows/build/native/network_pac/artifact_receipt.json
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
+            apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
           key: ${{ steps.native-pac-cache.outputs.cache-primary-key }}
 
       - name: Retain native PAC artifact and source identity
@@ -187,10 +187,10 @@ jobs:
           name: windows-native-pac-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.module }}
           if-no-files-found: error
           path: |
-            apps/ergoptia/windows/vendor/ergopti_network_pac.exe
-            apps/ergoptia/windows/vendor/ergopti_network_pac.json
-            apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt
-            apps/ergoptia/windows/build/native/network_pac/artifact_receipt.json
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
+            apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
 
       # The suites run on the interpreter the release exe ships with: its
       # version, archive and digest come from the one release contract, so a
@@ -200,7 +200,7 @@ jobs:
         id: ahk-contract
         shell: pwsh
         run: |
-          $contractPath = "${{ github.workspace }}\apps\ergoptia\_shared\updater\data\windows_release_toolchain.json"
+          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\_shared\updater\data\windows_release_toolchain.json"
           $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
@@ -256,7 +256,7 @@ jobs:
         shell: pwsh
         run: |
           $ahkFiles = Get-ChildItem `
-              -Path "${{ github.workspace }}\apps\ergoptia\windows" `
+              -Path "${{ github.workspace }}\apps\ergoptia\src\windows" `
               -Recurse -Filter "*.ahk" |
               Where-Object { -not $_.FullName.Contains("vendor") }
           $failures = @()
@@ -333,7 +333,7 @@ jobs:
           if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
           node "${{ github.workspace }}\tools\test\test-ahk-suite-manifest.cjs" --ahk $ahk
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $runner = "${{ github.workspace }}\apps\ergoptia\windows\tests\run_all.ahk"
+          $runner = "${{ github.workspace }}\apps\ergoptia\src\windows\tests\run_all.ahk"
           if (-not (Test-Path $runner)) {
               Write-Error "Test runner not found at $runner"; exit 2
           }
@@ -432,7 +432,7 @@ jobs:
           $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" |
               Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
-          $tests = "${{ github.workspace }}\apps\ergoptia\windows\tests"
+          $tests = "${{ github.workspace }}\apps\ergoptia\src\windows\tests"
           $failed = 0
           foreach ($name in @("run_llm_model_browser.ahk", "run_llm_pointer_dismiss.ahk")) {
               $runner = Join-Path $tests $name
@@ -478,7 +478,7 @@ jobs:
         run: |
           $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" |
               Select-Object -First 1 -ExpandProperty FullName
-          $runner = "${{ github.workspace }}\apps\ergoptia\windows\tests\run_all.ahk"
+          $runner = "${{ github.workspace }}\apps\ergoptia\src\windows\tests\run_all.ahk"
           # Pass --dry-run so AHK parses all files and emits warnings, then
           # exits immediately without running any Test() callbacks. This keeps
           # the warning check fast (~seconds) regardless of corpus size.
@@ -561,7 +561,7 @@ jobs:
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json).
+      # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
         run: ./tools/build/build_windows_script_assemblies.ps1
@@ -587,11 +587,11 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            apps/ergoptia/windows/vendor/ergopti_network_pac.exe
-            apps/ergoptia/windows/vendor/ergopti_network_pac.json
-            apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt
-            apps/ergoptia/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/windows/shortcuts/native/**', 'apps/ergoptia/_shared/core/network/native/**', 'apps/ergoptia/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/_shared/updater/data/defaults.json', 'apps/ergoptia/_shared/core/network/data/linux_native_runtime.json') }}
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
+            apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
+            apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/shortcuts/native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         if: steps.native-pac-cache.outputs.cache-hit != 'true'
@@ -602,7 +602,7 @@ jobs:
         id: ahk-contract
         shell: pwsh
         run: |
-          $contractPath = "${{ github.workspace }}\apps\ergoptia\_shared\updater\data\windows_release_toolchain.json"
+          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\_shared\updater\data\windows_release_toolchain.json"
           $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
@@ -680,7 +680,7 @@ jobs:
               $env:PSModulePath = (Join-Path $windowsPowerShellDirectory 'Modules') + ';' + $oldModulePath
               $out = Join-Path $evidence 'native.stdout'
               $err = Join-Path $evidence 'native.stderr'
-              & "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/windows/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err
+              & "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err
               $nativeExit = $LASTEXITCODE
               $stdout = [IO.File]::ReadAllText($out)
               $stderr = [IO.File]::ReadAllText($err)
@@ -706,7 +706,7 @@ jobs:
               # retirement cases; it runs on the same pinned portable archive.
               $bootstrapOut = Join-Path $evidence 'bootstrap.stdout'
               $bootstrapErr = Join-Path $evidence 'bootstrap.stderr'
-              & "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr
+              & "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr
               $bootstrapExit = $LASTEXITCODE
               $bootstrapStdout = [IO.File]::ReadAllText($bootstrapOut)
               $bootstrapStderr = [IO.File]::ReadAllText($bootstrapErr)
@@ -757,7 +757,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const v=require('./apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+          node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
       - name: Install the pinned Go toolchain
         if: matrix.lot == 'Native cohorts and contracts'
@@ -899,7 +899,7 @@ jobs:
         id: ahk-contract
         shell: pwsh
         run: |
-          $contractPath = "${{ github.workspace }}\apps\ergoptia\_shared\updater\data\windows_release_toolchain.json"
+          $contractPath = "${{ github.workspace }}\apps\ergoptia\src\_shared\updater\data\windows_release_toolchain.json"
           $contract = Get-Content -LiteralPath $contractPath -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
@@ -944,8 +944,8 @@ jobs:
           $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" |
               Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
-          $runner = "${{ github.workspace }}\apps\ergoptia\windows\tests\e2e\run_e2e.ahk"
-          $resultsFile = "${{ github.workspace }}\apps\ergoptia\windows\tests\e2e\test_results.txt"
+          $runner = "${{ github.workspace }}\apps\ergoptia\src\windows\tests\e2e\run_e2e.ahk"
+          $resultsFile = "${{ github.workspace }}\apps\ergoptia\src\windows\tests\e2e\test_results.txt"
           Remove-Item $resultsFile -Force -ErrorAction SilentlyContinue
           Write-Host "AHK runtime : $ahk"
           Write-Host "E2E runner  : $runner"
@@ -1000,7 +1000,7 @@ jobs:
       - name: Validate complete native E2E corpus execution
         shell: pwsh
         run: |
-          node tools/test/validate-ahk-e2e-manifest.cjs --input "$env:GITHUB_WORKSPACE/apps/ergoptia/windows/tests/e2e/test_results.txt"
+          node tools/test/validate-ahk-e2e-manifest.cjs --input "$env:GITHUB_WORKSPACE/apps/ergoptia/src/windows/tests/e2e/test_results.txt"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Retain E2E native streams
@@ -1132,7 +1132,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         run: |
-          $exe = "$env:RUNNER_TEMP\package\apps\ergoptia\windows\Ergoptia.exe"
+          $exe = "$env:RUNNER_TEMP\package\apps\ergoptia\src\windows\Ergoptia.exe"
           $launchRoot = Join-Path $env:RUNNER_TEMP ("ergopti-compiled-" + [guid]::NewGuid().ToString('N'))
           $env:LOCALAPPDATA = Join-Path $launchRoot 'local-app-data'
           $env:ERGOPTI_STARTUP_SMOKE_DIR = Join-Path $launchRoot 'startup'
@@ -1343,7 +1343,7 @@ jobs:
               Write-Host "---- native startup log bytes; bounded tails never prove readiness ----"
               try {
                   # Resolve the same shared catalogue as the production logger.
-                  $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); a=json.loads((pathlib.Path(sys.argv[1]).resolve().parents[7]/"manifest"/"products.json").read_text(encoding="utf-8"))["products"]["app"]["current"][c["app"]["folder_name_field"]]; w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"base":w["base"],"segments":[v.replace("{app}",a) for v in w["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\apps\ergoptia\_shared\core\fs\data\paths\app_dirs.toml"
+                  $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); a=json.loads((pathlib.Path(sys.argv[1]).resolve().parents[8]/"manifest"/"products.json").read_text(encoding="utf-8"))["products"]["app"]["current"][c["app"]["folder_name_field"]]; w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"base":w["base"],"segments":[v.replace("{app}",a) for v in w["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\apps\ergoptia\src\_shared\core\fs\data\paths\app_dirs.toml"
                   if ($LASTEXITCODE -ne 0) { throw "The native log catalogue could not be read (python exit $LASTEXITCODE)." }
                   $catalog = $catalogJson | ConvertFrom-Json -ErrorAction Stop
                   $logsDir = if (-not [string]::IsNullOrEmpty($env:ERGOPTI_STARTUP_SMOKE_DIR)) {
@@ -1539,7 +1539,7 @@ jobs:
         timeout-minutes: 10
         run: |
           ./tools/test/run-compiled-save-upgrade.ps1 `
-            -Executable "$env:RUNNER_TEMP/package/apps/ergoptia/windows/Ergoptia.exe" `
+            -Executable "$env:RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" `
             -Checkout "$env:GITHUB_WORKSPACE" `
             -StartupEvidence "$env:RUNNER_TEMP/evidence.json" `
             -EvidenceDirectory "$env:RUNNER_TEMP/windows-compiled-upgrade-evidence"
@@ -1563,7 +1563,7 @@ jobs:
           ERGOPTI_PROBE_LOCAL_APP_DATA: ${{ steps.compiled-startup.outputs.local_app_data }}
         run: |
           ./tools/test/run-compiled-user-hotstrings.ps1 `
-            -Executable "$env:RUNNER_TEMP/package/apps/ergoptia/windows/Ergoptia.exe" `
+            -Executable "$env:RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" `
             -Checkout "$env:GITHUB_WORKSPACE" `
             -BundleRoot "$env:ERGOPTI_PROBE_BUNDLE_ROOT" `
             -LocalAppData "$env:ERGOPTI_PROBE_LOCAL_APP_DATA" `

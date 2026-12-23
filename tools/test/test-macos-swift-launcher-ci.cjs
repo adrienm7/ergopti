@@ -70,10 +70,10 @@ const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
 const PIPELINE = pipeline.text();
 const PACKAGE = fs.readFileSync(
-	path.join(ROOT, repoPaths.rel('ergoptia'), 'macos', 'launcher', 'Package.swift'),
+	path.join(ROOT, repoPaths.rel('ergoptia', 'src'), 'macos', 'launcher', 'Package.swift'),
 	'utf8'
 );
-const SWIFT_ROOT = path.join(ROOT, repoPaths.rel('ergoptia'), 'macos', 'launcher');
+const SWIFT_ROOT = path.join(ROOT, repoPaths.rel('ergoptia', 'src'), 'macos', 'launcher');
 // The default logs folder that holds launcher.log (app_dirs.toml).
 const MACOS_LOGS_FOLDER = appDirs.segments('logs.macos', 'macos').join('/');
 const MAIN_SWIFT = fs.readFileSync(

@@ -31,7 +31,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LAUNCHER = 'apps/ergoptia/macos/launcher';
+const LAUNCHER = 'apps/ergoptia/src/macos/launcher';
 const GENERATED = `${LAUNCHER}/Sources/ErgoptiPlus/LauncherTimings.generated.swift`;
 const BASELINE = path.join(__dirname, 'launcher-sleep-literal-baseline.json');
 const BASELINE_COMMENT =

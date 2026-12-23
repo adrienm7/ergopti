@@ -62,7 +62,7 @@ function run({
 		);
 		return 0;
 	}
-	const driver = path.join(root, 'apps/ergoptia/linux');
+	const driver = path.join(root, 'apps/ergoptia/src/linux');
 	const hardware = path.join(driver, 'tests/hardware');
 	const env = { ...environment, LUA_PATH: LUA_PATH + (environment.LUA_PATH || '') };
 	const python = environment.PYTHON || 'python3';

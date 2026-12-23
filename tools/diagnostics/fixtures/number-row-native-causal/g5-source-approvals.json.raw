@@ -5,7 +5,7 @@
     {
       "schema": 1,
       "role": "independently-reviewed-committed-source-input",
-      "path": "apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
       "original_git_blob": "d04cf1fb08e90864ce282b048e3dc2328ac5bd25",
       "original_sha256": "50a155a06dfa6afcca03eb3c0e40e06e4aca1c01e1c5743d08410eab33ce1445",
       "published_source_commit": "69fcb820ee5062ad445b93927cc536c543a3a878",
@@ -16,7 +16,7 @@
     {
       "schema": 1,
       "role": "independently-reviewed-committed-source-input",
-      "path": "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
+      "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
       "original_git_blob": "8629eb092819aa0180b646a0a146dddddfc35eee",
       "original_sha256": "d3637e9c4d0e8c846e99af05ba379a6cdd7fe20856e11159ab43dc22eb94058f",
       "published_source_commit": "69fcb820ee5062ad445b93927cc536c543a3a878",

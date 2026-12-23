@@ -61,7 +61,7 @@ const { PINS, SOURCE_PINS } = require('./test-keystats-timings-single-source.cjs
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const REGISTRY_REL = '_shared/core/timing/data/constants.toml';
 
 // Gates that compare a driver copy with `registry.<section>.<key>`.

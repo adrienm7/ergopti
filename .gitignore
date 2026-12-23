@@ -89,47 +89,47 @@ luac.out
 # ===============================================
 
 # Runtime-only files dropped into _generated/ — not built from source
-apps/ergoptia/windows/_generated/paths.toml
-apps/ergoptia/macos/_generated/paths.toml
+apps/ergoptia/src/windows/_generated/paths.toml
+apps/ergoptia/src/macos/_generated/paths.toml
 # Bootstrap config auto-generated at runtime — gitignored at driver root too
-apps/ergoptia/macos/paths.toml
-apps/ergoptia/windows/paths.toml
+apps/ergoptia/src/macos/paths.toml
+apps/ergoptia/src/windows/paths.toml
 # Artefact Windows (résidu de redirection shell)
-apps/ergoptia/macos/nul
-apps/ergoptia/windows/_generated/personal_shortcuts.ahk
-apps/ergoptia/windows/_generated/prefetch_*.json
+apps/ergoptia/src/macos/nul
+apps/ergoptia/src/windows/_generated/personal_shortcuts.ahk
+apps/ergoptia/src/windows/_generated/prefetch_*.json
 # The AI-off include variant the boot selects, and its menu snapshot (ai/off_variant.ahk)
-apps/ergoptia/windows/_generated/ai_off/
-apps/ergoptia/windows/_generated/ai_off.tmp/
-apps/ergoptia/windows/_generated/ai_off_menus.txt
-apps/ergoptia/windows/_generated/ai_off_menus.txt.tmp
-apps/ergoptia/_shared/ui/metrics_typing/prefetch.json
-apps/ergoptia/_shared/ui/metrics_apps/prefetch.json
+apps/ergoptia/src/windows/_generated/ai_off/
+apps/ergoptia/src/windows/_generated/ai_off.tmp/
+apps/ergoptia/src/windows/_generated/ai_off_menus.txt
+apps/ergoptia/src/windows/_generated/ai_off_menus.txt.tmp
+apps/ergoptia/src/_shared/ui/metrics_typing/prefetch.json
+apps/ergoptia/src/_shared/ui/metrics_apps/prefetch.json
 # The managed Ollama catalogue a built app seals in its bundle. The macOS
 # developer runner (tools/dev/stage-macos-dev-ollama-catalogue.py) builds one
 # here from the clone's pinned sources for the developer app (its archive stays
 # under /build/macos-dev-ollama/); it is never committed.
-apps/ergoptia/_shared/ai/data/managed_ollama_release.json
+apps/ergoptia/src/_shared/ai/data/managed_ollama_release.json
 
 # Self-healing locale fast-parse cache. The .json beside each is the single
 # tracked source of truth; the Windows driver writes/refreshes the .tsv on demand
 # (lib/i18n.ahk _I18nWriteTsvCache) for ~23x faster boot parsing. Never tracked —
 # it is regenerated from the .json whenever missing or older than its source.
-apps/ergoptia/_shared/core/i18n/data/locales/*.tsv
+apps/ergoptia/src/_shared/core/i18n/data/locales/*.tsv
 
 # Self-healing hotstrings cache. The category .toml files beside it are the single
 # tracked source of truth; the Windows driver builds/refreshes the .tsv on demand
 # (lib/hotstrings/hotstrings_cache.ahk) so the bundled hotstrings no longer ship as
 # committed generated AHK. Never tracked — rebuilt whenever missing or older than
 # any source TOML. The old generated_*.ahk bundle is ignored too, for safety.
-apps/ergoptia/_shared/hotstrings/data/catalogue/generated_hotstrings.tsv
-apps/ergoptia/windows/lib/hotstrings/generated_*.ahk
-apps/ergoptia/windows/lib/hotstrings/hotstrings_generated.ahk
+apps/ergoptia/src/_shared/hotstrings/data/catalogue/generated_hotstrings.tsv
+apps/ergoptia/src/windows/lib/hotstrings/generated_*.ahk
+apps/ergoptia/src/windows/lib/hotstrings/hotstrings_generated.ahk
 
 # Private-AHK override pointer. A single-line file holding the absolute path to
 # the maintainer's private Ergoptia.ahk (with the personal 2/ section). Read
 # by tools/dev/{sync-private-ahk,watch-ahk}.js; never tracked.
-apps/ergoptia/windows/.local_ahk_path
+apps/ergoptia/src/windows/.local_ahk_path
 
 # Corpus working copy conversion_corpus.py writes beside itself
 modifie/
@@ -148,25 +148,25 @@ run_all_out.txt
 e2e_output.txt
 out.txt
 err.txt
-apps/ergoptia/windows/debug*.ahk
-apps/ergoptia/windows/debug*.txt
-apps/ergoptia/windows/tests/debug*.txt
+apps/ergoptia/src/windows/debug*.ahk
+apps/ergoptia/src/windows/debug*.txt
+apps/ergoptia/src/windows/tests/debug*.txt
 apps/ergoptia/scratch/
 # Scratch area the macOS test suite writes into. Several tests already document
 # it as gitignored (tests/unit/core/fs/adapters/storage/test_toml_cache.lua) and one leaves a
 # by_device/ tree behind, so without this entry a plain test run dirties the
 # working tree with untracked artefacts.
-apps/ergoptia/macos/tests/scratch_test_dir/
+apps/ergoptia/src/macos/tests/scratch_test_dir/
 # The macOS filesystem adapter intentionally keeps one stable adjacent fcntl
 # lock inode. Persistence fixtures exercise real paths, so their empty lock
 # sidecars survive a successful run by design and are never source artifacts.
-apps/ergoptia/macos/tests/**/*.ergoptiplus-write-lock-v1
+apps/ergoptia/src/macos/tests/**/*.ergoptiplus-write-lock-v1
 # The AHK harness's ConfigurationFile sink (test_stubs.ahk). Nothing reads it —
 # it is where the config writers write during a run. It was tracked, so every
 # run dirtied the tree and any `git add -A` committed the residue; by the time
 # it was noticed it held three schema eras at once ([ahk.gestures], [Gestures]
 # and [gestures], all with the same key).
-apps/ergoptia/windows/tests/test_config.ini
+apps/ergoptia/src/windows/tests/test_config.ini
 
 # Stryker mutation testing temporary directory
 .stryker-tmp/
@@ -192,28 +192,28 @@ apps/ergoptia/windows/tests/test_config.ini
 # ========================
 
 # Static asset bundle for the compiled exe
-apps/ergoptia/windows/build/
+apps/ergoptia/src/windows/build/
 
 # Keyboard layout DLLs built by tools/build/build_windows_keyboard_layout.ps1;
 # the installer script beside them is tracked
-apps/ergoptia/windows/vendor/keyboard_layout/*/
-apps/ergoptia/windows/vendor/keyboard_layout/build_receipt.json
+apps/ergoptia/src/windows/vendor/keyboard_layout/*/
+apps/ergoptia/src/windows/vendor/keyboard_layout/build_receipt.json
 
 # Screen vision assembly built by tools/build/build_windows_screen_vision.ps1
-apps/ergoptia/windows/vendor/ergopti_screen_vision.dll
+apps/ergoptia/src/windows/vendor/ergopti_screen_vision.dll
 
 # Script assemblies built by tools/build/build_windows_script_assemblies.ps1
-# (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json)
-apps/ergoptia/windows/vendor/ergopti_native_proxy_ex.dll
-apps/ergoptia/windows/vendor/ergopti_network_pac.dll
-apps/ergoptia/windows/vendor/ergopti_updater_clock.dll
-apps/ergoptia/windows/vendor/ergopti_windows_proxy_config.dll
-apps/ergoptia/windows/vendor/ergopti_winhttp_transport.dll
-apps/ergoptia/windows/vendor/ergopti_relay_hop.dll
-apps/ergoptia/windows/vendor/ergopti_diagnostics_file_identity.dll
-apps/ergoptia/windows/vendor/ergopti_diagnostics_uia_proxy.dll
-apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll
-apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll
+# (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json)
+apps/ergoptia/src/windows/vendor/ergopti_native_proxy_ex.dll
+apps/ergoptia/src/windows/vendor/ergopti_network_pac.dll
+apps/ergoptia/src/windows/vendor/ergopti_updater_clock.dll
+apps/ergoptia/src/windows/vendor/ergopti_windows_proxy_config.dll
+apps/ergoptia/src/windows/vendor/ergopti_winhttp_transport.dll
+apps/ergoptia/src/windows/vendor/ergopti_relay_hop.dll
+apps/ergoptia/src/windows/vendor/ergopti_diagnostics_file_identity.dll
+apps/ergoptia/src/windows/vendor/ergopti_diagnostics_uia_proxy.dll
+apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll
+apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll
 
 
 
@@ -222,8 +222,8 @@ apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll
 # ======================
 
 # Swift Package Manager cache for the launcher
-apps/ergoptia/macos/launcher/.build/
-apps/ergoptia/macos/launcher/.swiftpm/
+apps/ergoptia/src/macos/launcher/.build/
+apps/ergoptia/src/macos/launcher/.swiftpm/
 
 
 
@@ -251,7 +251,7 @@ version.json
 .locale_work/
 .scratch/
 # Built by tools/dev/run-linux-dev.sh; the packages build their own copy.
-/apps/ergoptia/linux/bin/libergopti_archive_publication.so
+/apps/ergoptia/src/linux/bin/libergopti_archive_publication.so
 
 # The site's public tree (manifest/paths.json public_tree), assembled at build.
 /.site-static/

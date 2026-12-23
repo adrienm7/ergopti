@@ -35,8 +35,8 @@ class AliasWireReceiving(unittest.TestCase):
         self.addCleanup(self.owner.cleanup)
         self.directory = Path(self.owner.name)
         for relative in (
-            "apps/ergoptia/macos/core/network/adapters/native_http.py",
-            "apps/ergoptia/macos/core/network/adapters/native_ollama_api.py",
+            "apps/ergoptia/src/macos/core/network/adapters/native_http.py",
+            "apps/ergoptia/src/macos/core/network/adapters/native_ollama_api.py",
             rel("ai", "adapters/python/managed_source_alias.py"),
         ):
             target = self.directory / relative
@@ -44,7 +44,7 @@ class AliasWireReceiving(unittest.TestCase):
             shutil.copyfile(ROOT / relative, target)
         self.api = load(
             "actual_alias_wire_port",
-            self.directory / "apps/ergoptia/macos/core/network/adapters/native_ollama_api.py",
+            self.directory / "apps/ergoptia/src/macos/core/network/adapters/native_ollama_api.py",
         )
         self.peer = self.directory / "peer"
         self.peer.write_text("#!" + sys.executable + "\n" + ORIGINAL.PEER, encoding="utf-8")

@@ -28,7 +28,7 @@ const path = require('path');
 const builder = require('../build/build-dictionaries.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DATA = path.join(ROOT, 'apps', 'ergoptia', '_shared', 'dictionary', 'data');
+const DATA = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared', 'dictionary', 'data');
 const DICTS = path.join(DATA, 'dictionaries');
 const TOOL = path.join(ROOT, 'tools', 'build', 'build-dictionaries.cjs');
 

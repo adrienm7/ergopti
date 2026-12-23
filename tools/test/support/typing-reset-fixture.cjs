@@ -17,7 +17,7 @@ const { installThemeTokens } = require('./theme-tokens.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { scriptElements } = require('../lib/html-scan.cjs');
-const root = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui/metrics_typing');
+const root = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui/metrics_typing');
 
 function frontend(host = 'macos') {
 	const timers = new Map();

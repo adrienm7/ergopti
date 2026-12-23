@@ -662,7 +662,7 @@ function checkMacOsPathIntegrity() {
 			warn(
 				kbdMenu,
 				null,
-				`BUNDLES_RELDIR is incorrect (relative to apps/ergoptia/macos/). Use "../../ergopti/macos/bundles/".`
+				`BUNDLES_RELDIR is incorrect (relative to apps/ergoptia/src/macos/). Use "../../ergopti/macos/bundles/".`
 			);
 		}
 	} catch (e) {
@@ -684,7 +684,9 @@ const THEME_OWNER_FILES = new Set([
 	repoExpand('{ergoptia.shared}/ui/_generated/theme_scale.css'),
 	repoExpand('{ergoptia.shared}/core/ui/data/native_theme.toml'),
 	repoExpand('{ergoptia.shared}/core/ui/engine/native_theme_data.lua'),
-	repoExpand('{ergoptia.windows}/_generated/native_theme.ahk')
+	repoExpand('{ergoptia.windows}/_generated/native_theme.ahk'),
+	// The pages' canvas, from the same scale, for the Linux windows.
+	repoExpand('{ergoptia.linux}/_generated/page_canvas.lua')
 ]);
 const HEX_BASELINE_PATH = join(REPO_ROOT, repoExpand('{tools}/lint/hex-literal-baseline.json'));
 
@@ -975,10 +977,10 @@ for (const dir of luaDirs) {
 // check over 4 effective files, and none of them over Linux, which had no such
 // test at all. One scan reaches all three.
 const tomlDirs = [
-	join(REPO_ROOT, repoRel('ergoptia'), '_shared'),
-	join(REPO_ROOT, repoRel('ergoptia'), 'windows'),
-	join(REPO_ROOT, repoRel('ergoptia'), 'macos'),
-	join(REPO_ROOT, repoRel('ergoptia'), 'linux'),
+	join(REPO_ROOT, repoRel('ergoptia', 'src'), '_shared'),
+	join(REPO_ROOT, repoRel('ergoptia', 'src'), 'windows'),
+	join(REPO_ROOT, repoRel('ergoptia', 'src'), 'macos'),
+	join(REPO_ROOT, repoRel('ergoptia', 'src'), 'linux'),
 	join(REPO_ROOT, '..', 'config', 'ergopti_plus')
 ];
 // paths.toml is written by the driver in a PascalCase convention that predates
@@ -996,12 +998,12 @@ const tomlAll = tomlDirs
 // Guard against the exact regression above: a stale path makes walkFiles() return
 // [] and the whole TOML check pass vacuously. The shared tree always has TOMLs, so
 // finding none means the selector is wrong, not the tree.
-const sharedTomlCount = walkFiles(join(REPO_ROOT, repoRel('ergoptia'), '_shared'), [
+const sharedTomlCount = walkFiles(join(REPO_ROOT, repoRel('ergoptia', 'src'), '_shared'), [
 	'.toml'
 ]).length;
 if (sharedTomlCount === 0) {
 	console.error(
-		'lint-conventions: FATAL — no .toml found under apps/ergoptia/_shared. ' +
+		'lint-conventions: FATAL — no .toml found under apps/ergoptia/src/_shared. ' +
 			'The scan path is stale; fix it rather than letting the TOML checks pass on an empty set.'
 	);
 	process.exit(1);

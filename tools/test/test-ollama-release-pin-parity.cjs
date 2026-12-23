@@ -41,7 +41,7 @@ const SELF = 'tools/test/test-ollama-release-pin-parity.cjs';
 const RELEASE = repoPaths.rel('ai', 'data/ollama_release.json');
 const RUNTIME = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
 const PRODUCER = 'tools/build/build-macos-managed-ollama.py';
-const BRIDGE = 'apps/ergoptia/_shared/core/network/native/go/native_http';
+const BRIDGE = 'apps/ergoptia/src/_shared/core/network/native/go/native_http';
 
 // Independent transcription of the official v0.40.6 release (its sha256sum.txt,
 // cross-checked by streaming each asset through SHA-256) and of its tag commit.
@@ -142,7 +142,7 @@ check('the macOS native source contract names the same release and tag commit', 
 });
 
 check('no unread projection of the catalogue is generated (oll-12)', () => {
-	const retired = 'apps/ergoptia/macos/ai/engine/ollama/ollama-release.sh';
+	const retired = 'apps/ergoptia/src/macos/ai/engine/ollama/ollama-release.sh';
 	assert.equal(fs.existsSync(path.join(ROOT, retired)), false, retired);
 	assert.equal(fs.existsSync(path.join(ROOT, 'tools/codegen/codegen-ollama-release.cjs')), false);
 	const outputs = generators.GENERATORS.flatMap((generator) => generator.outputs);
@@ -152,11 +152,11 @@ check('no unread projection of the catalogue is generated (oll-12)', () => {
 
 check('Windows and Linux read the catalogue at runtime instead of a copy', () => {
 	assert.match(
-		read('apps/ergoptia/windows/ai/engine/ollama/managed_bootstrap.ahk'),
+		read('apps/ergoptia/src/windows/ai/engine/ollama/managed_bootstrap.ahk'),
 		/\\ai\\data\\ollama_release\.json"/
 	);
 	assert.match(
-		read('apps/ergoptia/linux/ai/engine/ollama/install_resolver.lua'),
+		read('apps/ergoptia/src/linux/ai/engine/ollama/install_resolver.lua'),
 		/shared\("ai\/data\/ollama_release\.json"\)/
 	);
 });

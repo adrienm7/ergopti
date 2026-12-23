@@ -243,7 +243,7 @@ async function main() {
 			'Original source pins changed.'
 		);
 		receipt.sdk_before = receiveSdk(ahk, selected.arguments[1]);
-		const runner = path.join(root, 'apps/ergoptia/windows/tests/run_all.ahk');
+		const runner = path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk');
 		const deadline = Date.now() + budgetMs;
 		requireSameSdk(receipt.sdk_before, receiveSdk(ahk, selected.arguments[1]));
 		for (const [cohortIndex, cohort] of inputs.cohorts.entries()) {

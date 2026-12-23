@@ -24,10 +24,10 @@ const data = read(repoPaths.rel('lab.ui', 'metrics_typing/data.js'));
 const html = read(repoPaths.rel('lab.ui', 'metrics_typing/index.html'));
 const main = read(repoPaths.rel('lab.ui', 'metrics_typing/main.js'));
 const state = read(repoPaths.rel('lab.ui', 'metrics_typing/state.js'));
-const host = read('apps/ergoptia/windows/metrics/engine/view/webview.ahk');
-const worker = read('apps/ergoptia/windows/metrics/engine/journal/prefetch.ahk');
-const macos = read('apps/ergoptia/macos/metrics/ui/metrics_typing/init.lua');
-const linux = read('apps/ergoptia/linux/metrics/ui/metrics_typing/bridge.lua');
+const host = read('apps/ergoptia/src/windows/metrics/engine/view/webview.ahk');
+const worker = read('apps/ergoptia/src/windows/metrics/engine/journal/prefetch.ahk');
+const macos = read('apps/ergoptia/src/macos/metrics/ui/metrics_typing/init.lua');
+const linux = read('apps/ergoptia/src/linux/metrics/ui/metrics_typing/bridge.lua');
 
 assert.match(
 	data,

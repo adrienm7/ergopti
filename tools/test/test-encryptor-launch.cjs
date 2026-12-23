@@ -18,7 +18,10 @@ const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/python.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const launcher = path.join(root, 'apps/ergoptia/macos/apps/Encryptor.app/Contents/MacOS/encryptor');
+const launcher = path.join(
+	root,
+	'apps/ergoptia/src/macos/apps/Encryptor.app/Contents/MacOS/encryptor'
+);
 const harness = String.raw`
 import builtins
 import contextlib

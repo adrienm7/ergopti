@@ -29,7 +29,7 @@ const path = require('node:path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
-const sp = path.join(root, 'apps', 'ergoptia');
+const sp = path.join(root, 'apps', 'ergoptia', 'src');
 const read = (...parts) => readSourceFile(path.join(sp, ...parts));
 
 let passed = 0;

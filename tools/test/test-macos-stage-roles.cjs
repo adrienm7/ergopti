@@ -1215,7 +1215,7 @@ function assertLiteralIntegration(source) {
 		'working-directory': `${repoPaths.rel('ergoptia.macos')}`,
 		env: { LUA: 'lua5.4' },
 		run:
-			'node ../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=' +
+			'node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=' +
 			cell.scenario
 	});
 	exact('Resolve exact E2E stage roles', {

@@ -17,7 +17,7 @@ const { spawn } = require('node:child_process');
 const qualification = require('../ci/dev-release-qualification.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/linux');
+const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
 const LUA_PATH = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;';
 const UNRESOLVED = new Map();
 const FIXTURES = [

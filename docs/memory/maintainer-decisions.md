@@ -10,10 +10,11 @@ named constraint changes; a change of mind comes from the maintainer.
 Decided by the maintainer on 2026-12-22: the windows that were always dark
 (changelog, download, token prompt, number prompt, model browser) or always light
 (paths, personal information, release notes) follow the system's light or dark
-appearance. The onboarding was not part of the question and stays light. Action:
+appearance, and so does the first-run window, which was always light too. Action:
 never pin `data-theme` on an app window without a new decision, and give a new
 colour both its values in `web_theme_scale.toml`. On Windows the colour shown
-before the page is drawn comes from `WebView_PageBackground()`.
+before the page is drawn, the title bar and the live change come from
+`WebView_DressWindow()`, which every page window calls before it shows.
 
 ## The WebView floors rise after v1.3 (2026-12-22)
 
@@ -666,7 +667,7 @@ Decided by the maintainer on 2026-12-07: the `macos+linux.lua_function`
 count of `tools/audit/shared-literal-inventory.cjs` (100 that day, held by
 `tools/test/shared-literal-inventory-ledger.json`) goes to 0 and stays
 there. A function both Lua drivers carry lives once under
-`apps/ergoptia/_shared/<feature>/engine/` and both drivers require it;
+`apps/ergoptia/src/_shared/<feature>/engine/` and both drivers require it;
 OS calls stay in the driver adapters and are injected into the shared
 module. When the two copies genuinely differ per OS, the common part is
 shared and the difference injected; a pair is never merged when its meaning
@@ -4370,7 +4371,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 - **44 px targets (WCAG 2.5.5) everywhere.** The maintainer chose a 44 by
   44 px minimum for every control over raising each window as it is next
   reworked. Mechanism: one zero-specificity rule in
-  `apps/ergoptia/_shared/ui/theme.css` (token `--theme-target-min`) for
+  `apps/ergoptia/src/_shared/ui/theme.css` (token `--theme-target-min`) for
   the app windows and the Studio frames, and its twin in
   `apps/site/src/web/lib/css/accessibility.css` (`--site-target-min`) for the site. A
   `min-*-size` wins over a page's own height, so a page that wants a smaller
@@ -4766,7 +4767,7 @@ v1.2.1-dev apps lose the remote layout catalogue until they update, and the Linu
 stops working. `static/ergopti/linux` left on 2026-12-21 (plan section 9.8 part 3): its version folders to
 `packages/layout/layouts/catalog/platforms/linux` (`ergopti.linux`), its XKB generator to
 `packages/layout/generator/src/linux/xkb_generation` and its installer to
-`apps/ergoptia/linux/layouts/adapters/xkb_installation`, which the site's command now fetches; a command pasted
+`apps/ergoptia/src/linux/layouts/adapters/xkb_installation`, which the site's command now fetches; a command pasted
 against an older tag or commit keeps working, only the branch URL changed. `manifest/paths.json` lists the removed
 paths as `dropped` in their contract, which
 `tools/test/test-remote-mirrors.cjs` accepts in place of a mirror; the registry's current path stays frozen. Action:
@@ -4867,3 +4868,10 @@ The app's trees move into `apps/ergoptia/src/` now, and the shared one keeps the
 chose `common`, without an underscore, as its final name, in one atomic rename after v1.3 that covers the packages too
 (`docs/plans/restructure-by-product.md`, section 9.8, and `TODO.md`). Action: never write a resolver that accepts both
 names, and do not rename the checkout's folder alone.
+
+## The import-cycle baseline was corrected upward once (2026-12-23)
+
+Moving a feature into its package hid its import cycles from the code quality ratchet, which could not follow a Lua
+name through a module mount: 105 files left the count without one cycle being broken. The maintainer accepted one
+correction to the true count (213 to 318 files). Action: this is not a precedent. The baseline only shrinks from here,
+and `tools/test/test-code-quality-ratchet.cjs` fails when a mount hides a cycle.

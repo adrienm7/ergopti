@@ -3,13 +3,13 @@
 	"schema_version": 1,
 	"include": [
 		{
-			"source": "apps/ergoptia/_shared",
-			"dest": "apps/ergoptia/_shared",
+			"source": "apps/ergoptia/src/_shared",
+			"dest": "apps/ergoptia/src/_shared",
 			"why": "Shared runtime data read through _SharedDir: locales, hotstring TOMLs, WebView pages, LLM, updater, diagnostics and action data, the metrics schema and the config migrations registry."
 		},
 		{
-			"source": "apps/ergoptia/extensions",
-			"dest": "apps/ergoptia/extensions",
+			"source": "apps/ergoptia/src/extensions",
+			"dest": "apps/ergoptia/src/extensions",
 			"why": "Extension packs enumerated through _ExtensionsDir: manifest.toml, hotstring TOMLs and the shortcuts/menu.ahk whose presence adds the pack's tray submenu."
 		},
 		{
@@ -33,76 +33,76 @@
 			"why": "Bundled app icons of the Applications menu (apps/ui/menu/apps.ahk BundledApps_IconPath)."
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor",
+			"source": "apps/ergoptia/src/windows/vendor",
 			"dest": "vendor",
 			"why": "Native libraries and PowerShell workers resolved through _VendorDir: sqlite3.dll, 64bit/WebView2Loader.dll, ergopti_nav_owner.dll, the uninstall, crash-report, updater staging and swap, and screen-brightness workers, the bounded PAC worker with its runtime identity receipt and license, and the proxy sign-in relay with its manifest."
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama_managed_files.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama_managed_files.ps1",
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_files.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_files.ps1",
 			"why": "Managed Ollama uses this stock PowerShell runtime worker from the extracted static tree."
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama_managed_acquisition.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama_managed_acquisition.ps1",
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_acquisition.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_acquisition.ps1",
 			"why": "Managed Ollama uses this stock PowerShell runtime worker from the extracted static tree."
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama_download_archive.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama_download_archive.ps1",
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_download_archive.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_download_archive.ps1",
 			"why": "Managed Ollama uses this stock PowerShell runtime worker from the extracted static tree."
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
 			"why": "Managed Ollama uses this stock PowerShell runtime worker from the extracted static tree."
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
-			"why": "Managed Ollama loads this assembly beside its worker. A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
+			"why": "Managed Ollama loads this assembly beside its worker. A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
-			"why": "Managed Ollama loads this assembly beside its worker. A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
+			"why": "Managed Ollama loads this assembly beside its worker. A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama-model-pull.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama-model-pull.ps1",
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-model-pull.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-model-pull.ps1",
 			"why": "Managed Ollama uses this stock PowerShell runtime worker from the extracted static tree."
 		},
 		{
-			"source": "apps/ergoptia/windows/diagnostics/data/field_run_steps.json",
-			"dest": "apps/ergoptia/windows/diagnostics/data/field_run_steps.json",
+			"source": "apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json",
+			"dest": "apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json",
 			"why": "The Debug menu's in-app field report (FieldRun_StartInApp) reads the Windows field check steps from _DriverDir."
 		},
 		{
-			"source": "apps/ergoptia/windows/diagnostics/data/field_todo_coverage.json",
-			"dest": "apps/ergoptia/windows/diagnostics/data/field_todo_coverage.json",
+			"source": "apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json",
+			"dest": "apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json",
 			"why": "The Debug menu's in-app field report (FieldReport_LoadCoverage) names each step's TODO-tests field points from _DriverDir."
 		}
 	],
 	"exclude": [
 		{
 			"name": "behavior-review-metadata",
-			"globs": ["apps/ergoptia/_shared/settings/data/features/behaviors.json"],
+			"globs": ["apps/ergoptia/src/_shared/settings/data/features/behaviors.json"],
 			"why": "Reviewed source-owner declarations feed the website and documentation generator only; the driver never reads this contributor metadata."
 		},
 		{
 			"name": "shared-tests",
-			"globs": ["apps/ergoptia/_shared/tests/**"],
+			"globs": ["apps/ergoptia/src/_shared/tests/**"],
 			"why": "Cross-driver corpora and fixtures read only by the JS, Lua and AutoHotkey test suites, which run from the checkout."
 		},
 		{
 			"name": "lua-sources",
-			"globs": ["**/*.lua", "apps/ergoptia/_shared/keyboard/engine/chord/vectors.json"],
+			"globs": ["**/*.lua", "apps/ergoptia/src/_shared/keyboard/engine/chord/vectors.json"],
 			"why": "Modules of the macOS and Linux drivers and the Lua half of extension packs; AutoHotkey neither loads nor reads them."
 		},
 		{
 			"name": "documentation",
 			"globs": ["**/*.md"],
-			"except": ["apps/ergoptia/_shared/ui/vendor/LICENSES.md"],
+			"except": ["apps/ergoptia/src/_shared/ui/vendor/LICENSES.md"],
 			"why": "READMEs, specifications and migration notes for contributors. LICENSES.md ships because it carries the licence notices of the vendored chart libraries."
 		},
 		{
@@ -118,45 +118,45 @@
 		{
 			"name": "core-specifications",
 			"globs": [
-				"apps/ergoptia/_shared/core/features.json",
-				"apps/ergoptia/_shared/core/ports/**",
-				"apps/ergoptia/_shared/core/text/data/domain/**",
-				"apps/ergoptia/_shared/settings/data/config_schema/**"
+				"apps/ergoptia/src/_shared/core/features.json",
+				"apps/ergoptia/src/_shared/core/ports/**",
+				"apps/ergoptia/src/_shared/core/text/data/domain/**",
+				"apps/ergoptia/src/_shared/settings/data/config_schema/**"
 			],
-			"except": ["apps/ergoptia/_shared/settings/data/config_schema/migrations.toml"],
+			"except": ["apps/ergoptia/src/_shared/settings/data/config_schema/migrations.toml"],
 			"why": "Port and domain specifications, JSON schemas and config examples consumed by the JS suite and the code generators, whose output is compiled into the exe. The driver reads only the config migrations registry (settings/engine/migration/migrate.ahk)."
 		},
 		{
 			"name": "shared-js-algorithms",
 			"globs": [
-				"apps/ergoptia/_shared/core/network/data/*.js",
-				"apps/ergoptia/_shared/core/ui/data/tooltip/*.js",
-				"apps/ergoptia/_shared/updater/data/*.js"
+				"apps/ergoptia/src/_shared/core/network/data/*.js",
+				"apps/ergoptia/src/_shared/core/ui/data/tooltip/*.js",
+				"apps/ergoptia/src/_shared/updater/data/*.js"
 			],
 			"why": "Canonical JavaScript of the tooltip and updater algorithms. Windows runs AutoHotkey ports of them (ui/tooltip, modules/updater) and no Windows page loads them."
 		},
 		{
 			"name": "other-driver-data",
 			"globs": [
-				"apps/ergoptia/_shared/tray/data/**",
-				"apps/ergoptia/_shared/ai/adapters/python/**",
-				"apps/ergoptia/_shared/ai/data/managed_python_release.json",
-				"apps/ergoptia/_shared/layouts/data/keycodes/evdev.json",
-				"apps/ergoptia/_shared/layouts/data/keycodes/hid_usages.json",
-				"apps/ergoptia/_shared/settings/data/features/linux_evidence.json",
-				"apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json",
-				"apps/ergoptia/_shared/ai/data/managed_ollama_release.json"
+				"apps/ergoptia/src/_shared/tray/data/**",
+				"apps/ergoptia/src/_shared/ai/adapters/python/**",
+				"apps/ergoptia/src/_shared/ai/data/managed_python_release.json",
+				"apps/ergoptia/src/_shared/layouts/data/keycodes/evdev.json",
+				"apps/ergoptia/src/_shared/layouts/data/keycodes/hid_usages.json",
+				"apps/ergoptia/src/_shared/settings/data/features/linux_evidence.json",
+				"apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json",
+				"apps/ergoptia/src/_shared/ai/data/managed_ollama_release.json"
 			],
 			"why": "The macOS and Linux tray PNGs, shared Python runtime and caches, the macOS MLX Python bootstrap catalogue, the Linux evdev key codes, the HID usages only the macOS codegen reads, and the Linux feature evidence ledger; the Windows tray uses the .ico files and Windows reads key positions from physical_keys.json. The optional native macOS Ollama source and produced asset catalogues are not read by Windows."
 		},
 		{
 			"name": "owned-runtimes-registry",
-			"globs": ["apps/ergoptia/_shared/core/network/data/owned_runtimes.json"],
+			"globs": ["apps/ergoptia/src/_shared/core/network/data/owned_runtimes.json"],
 			"why": "The decided owned-runtime rows that generate {ergoptia.docs}/design/owned-runtimes.md and feed the macOS and Linux spawn inventory test; no driver reads it at run time."
 		},
 		{
 			"name": "shared-config-template",
-			"globs": ["apps/ergoptia/_shared/_generated/config_template.toml"],
+			"globs": ["apps/ergoptia/src/_shared/_generated/config_template.toml"],
 			"why": "The default config of the three drivers written once; npm run build:manifest projects it into each driver's _generated/config_template.toml. No Windows code reads either file at run time."
 		},
 		{
@@ -167,22 +167,22 @@
 		},
 		{
 			"name": "build-provenance",
-			"globs": ["apps/ergoptia/_shared/ui/vendor/vendor-manifest.json"],
+			"globs": ["apps/ergoptia/src/_shared/ui/vendor/vendor-manifest.json"],
 			"why": "Web vendor audit provenance is checked only during development; native DLL provenance ships for diagnostic identity checks."
 		},
 		{
 			"name": "compile-time-sources",
 			"globs": [
-				"apps/ergoptia/windows/vendor/*.ahk",
-				"apps/ergoptia/_shared/core/network/native/**",
-				"apps/ergoptia/_shared/core/network/native/go/**"
+				"apps/ergoptia/src/windows/vendor/*.ahk",
+				"apps/ergoptia/src/_shared/core/network/native/**",
+				"apps/ergoptia/src/_shared/core/network/native/go/**"
 			],
 			"why": "AutoHotkey libraries #Included when Ahk2Exe compiles the exe, which already contains them. The programmable-hotstring worker is executed separately by the shipped interpreter and must remain a runtime source. Shared native sources are compiled into platform executables and are never read by the Windows runtime. Shared Go sources are compiled into the optional macOS runtime.",
-			"except": ["apps/ergoptia/windows/vendor/ergopti_user_hotstrings.ahk"]
+			"except": ["apps/ergoptia/src/windows/vendor/ergopti_user_hotstrings.ahk"]
 		},
 		{
 			"name": "system-layout-installer",
-			"globs": ["apps/ergoptia/windows/vendor/keyboard_layout/**"],
+			"globs": ["apps/ergoptia/src/windows/vendor/keyboard_layout/**"],
 			"why": "The elevated keyboard layout installer, its user step and the keyboard DLL builds CI writes next to them ship only in the Ergopti_windows_layout.zip release asset (maintainer decision of 2026-11-08): a UAC launch and an inline P/Invoke stage inside the exe are what antivirus engines flag (tools/ci/windows-exe-av-surface.json), and the tray row only opens that asset's download."
 		},
 		{
@@ -206,7 +206,7 @@
 	],
 	"not_shipped": [
 		{
-			"path": "apps/ergoptia/windows/_generated",
+			"path": "apps/ergoptia/src/windows/_generated",
 			"why": "Its AutoHotkey files are #Included at compile time and config_template.toml has no Windows reader; personal_shortcuts.ahk and paths.toml there are machine-specific."
 		},
 		{
@@ -220,106 +220,106 @@
 	],
 	"required": [
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_winhttp_transport.ps1",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_winhttp_transport.ps1",
 			"dest": "vendor/ergopti_winhttp_transport.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_uninstall.ps1",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_uninstall.ps1",
 			"dest": "vendor/ergopti_uninstall.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_nav_owner.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_nav_owner.dll",
 			"dest": "vendor/ergopti_nav_owner.dll"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_crash_worker.ps1",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_crash_worker.ps1",
 			"dest": "vendor/ergopti_crash_worker.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_crash_fallback_worker.ps1",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_crash_fallback_worker.ps1",
 			"dest": "vendor/ergopti_crash_fallback_worker.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_updater_staging.ps1",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_updater_staging.ps1",
 			"dest": "vendor/ergopti_updater_staging.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_updater_swap.ps1",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_updater_swap.ps1",
 			"dest": "vendor/ergopti_updater_swap.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_brightness_worker.ps1",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_brightness_worker.ps1",
 			"dest": "vendor/ergopti_brightness_worker.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_screen_vision_worker.ps1",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_screen_vision_worker.ps1",
 			"dest": "vendor/ergopti_screen_vision_worker.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_screen_vision.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_screen_vision.dll",
 			"dest": "vendor/ergopti_screen_vision.dll",
 			"built_by": "tools/build/build_windows_screen_vision.ps1",
 			"why": "The screen vision worker's capture and matcher, compiled at build time so the worker never compiles C# at run time (tools/ci/windows-exe-av-surface.json)."
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_native_proxy_ex.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_native_proxy_ex.dll",
 			"dest": "vendor/ergopti_native_proxy_ex.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_network_pac.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_network_pac.dll",
 			"dest": "vendor/ergopti_network_pac.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_updater_clock.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_updater_clock.dll",
 			"dest": "vendor/ergopti_updater_clock.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_windows_proxy_config.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_windows_proxy_config.dll",
 			"dest": "vendor/ergopti_windows_proxy_config.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_winhttp_transport.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_winhttp_transport.dll",
 			"dest": "vendor/ergopti_winhttp_transport.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_relay_hop.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_relay_hop.dll",
 			"dest": "vendor/ergopti_relay_hop.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_diagnostics_file_identity.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_diagnostics_file_identity.dll",
 			"dest": "vendor/ergopti_diagnostics_file_identity.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_diagnostics_uia_proxy.dll",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_diagnostics_uia_proxy.dll",
 			"dest": "vendor/ergopti_diagnostics_uia_proxy.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "packages/layout/layouts/catalog/common/index.json",
@@ -350,7 +350,7 @@
 			"dest": "packages/layout/layouts/catalog/common/ergopti/hotstrings/repeatcorrections.toml"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_user_hotstrings.ahk",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_user_hotstrings.ahk",
 			"dest": "vendor/ergopti_user_hotstrings.ahk"
 		},
 		{
@@ -358,80 +358,80 @@
 			"dest": "packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_network_pac.ps1",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_network_pac.ps1",
 			"dest": "vendor/ergopti_network_pac.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_network_pac.exe",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe",
 			"dest": "vendor/ergopti_network_pac.exe"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_network_pac.json",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_network_pac.json",
 			"dest": "vendor/ergopti_network_pac.json"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_network_pac.LICENSE.txt",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt",
 			"dest": "vendor/ergopti_network_pac.LICENSE.txt"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_lua_export.LICENSE.txt",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_lua_export.LICENSE.txt",
 			"dest": "vendor/ergopti_lua_export.LICENSE.txt"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_lua_export.exe",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_lua_export.exe",
 			"dest": "vendor/ergopti_lua_export.exe"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti_lua_export.json",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_lua_export.json",
 			"dest": "vendor/ergopti_lua_export.json"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti-proxy-relay.exe",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.exe",
 			"dest": "vendor/ergopti-proxy-relay.exe"
 		},
 		{
-			"source": "apps/ergoptia/windows/vendor/ergopti-proxy-relay.json",
+			"source": "apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.json",
 			"dest": "vendor/ergopti-proxy-relay.json"
 		},
 		{
 			"dest": "vendor/ergopti_nav_owner.manifest.json",
-			"source": "apps/ergoptia/windows/vendor/ergopti_nav_owner.manifest.json"
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json"
 		},
 		{
 			"dest": "vendor/ergopti_diagnostics.ps1",
-			"source": "apps/ergoptia/windows/vendor/ergopti_diagnostics.ps1"
+			"source": "apps/ergoptia/src/windows/vendor/ergopti_diagnostics.ps1"
 		},
 		{
-			"dest": "apps/ergoptia/_shared/diagnostics/data/collection.json",
-			"source": "apps/ergoptia/_shared/diagnostics/data/collection.json"
+			"dest": "apps/ergoptia/src/_shared/diagnostics/data/collection.json",
+			"source": "apps/ergoptia/src/_shared/diagnostics/data/collection.json"
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama_managed_files.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama_managed_files.ps1"
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_files.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_files.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama_managed_acquisition.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama_managed_acquisition.ps1"
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_acquisition.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_acquisition.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama_download_archive.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama_download_archive.ps1"
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_download_archive.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama_download_archive.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama-runtime-launch.ps1"
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-runtime-launch.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-runtime-launch.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/ai/engine/ollama/ollama-model-pull.ps1",
-			"dest": "apps/ergoptia/windows/ai/engine/ollama/ollama-model-pull.ps1"
+			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-model-pull.ps1",
+			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-model-pull.ps1"
 		},
 		{
-			"source": "apps/ergoptia/windows/diagnostics/data/field_run_steps.json",
-			"dest": "apps/ergoptia/windows/diagnostics/data/field_run_steps.json"
+			"source": "apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json",
+			"dest": "apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json"
 		},
 		{
-			"source": "apps/ergoptia/windows/diagnostics/data/field_todo_coverage.json",
-			"dest": "apps/ergoptia/windows/diagnostics/data/field_todo_coverage.json"
+			"source": "apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json",
+			"dest": "apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json"
 		}
 	]
 }

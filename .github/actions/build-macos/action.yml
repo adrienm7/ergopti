@@ -66,7 +66,7 @@ runs:
           ${{ runner.temp }}/swift-launcher-ci/artifacts
           ${{ runner.temp }}/swift-launcher-ci/checkouts
           ${{ runner.temp }}/swift-launcher-ci/repositories
-        key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ergoptia/macos/launcher/Package.swift') }}
+        key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ergoptia/src/macos/launcher/Package.swift') }}
         restore-keys: |
           swiftpm-${{ runner.os }}-${{ runner.arch }}-
 
@@ -79,7 +79,7 @@ runs:
     # carries the resolved state to every later Swift command.
     - name: Resolve SwiftPM dependencies
       shell: bash
-      run: bash tools/ci/swiftpm-resolve.sh apps/ergoptia/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
+      run: bash tools/ci/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
 
     # A composite action step takes no timeout-minutes: the caller's job
     # timeout bounds the build.
@@ -87,7 +87,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        swift build -c release --product ErgoptiPlus --package-path apps/ergoptia/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$RUNNER_TEMP/macos-release-launcher-build.log"
+        swift build -c release --product ErgoptiPlus --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$RUNNER_TEMP/macos-release-launcher-build.log"
 
     - name: Retain launcher build diagnostics
       if: ${{ always() }}
@@ -128,8 +128,8 @@ runs:
         import json
         import os
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').read_text())
-        official = json.loads(Path('apps/ergoptia/_shared/ai/data/ollama_release.json').read_text())
+        contract = json.loads(Path('apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').read_text())
+        official = json.loads(Path('apps/ergoptia/src/_shared/ai/data/ollama_release.json').read_text())
         identity = official['assets'][contract['official_asset_key']]
         root = Path(os.environ['RUNNER_TEMP']) / 'managed-ollama-package'
         values = {
@@ -196,8 +196,8 @@ runs:
         import json
         import os
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/_shared/ai/data/managed_ollama_runtime.json').read_text())
-        identity = json.loads(Path('apps/ergoptia/_shared/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
+        contract = json.loads(Path('apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').read_text())
+        identity = json.loads(Path('apps/ergoptia/src/_shared/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
         archive = Path(os.environ['ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE'])
         assert archive.stat().st_size == identity['bytes']
         with archive.open('rb') as stream:
@@ -366,7 +366,7 @@ runs:
         name: assets-managed-ollama-catalogue
         if-no-files-found: error
         retention-days: 7
-        path: build/macos/Ergoptia.app/Contents/Resources/apps/ergoptia/_shared/ai/data/managed_ollama_release.json
+        path: build/macos/Ergoptia.app/Contents/Resources/apps/ergoptia/src/_shared/ai/data/managed_ollama_release.json
 
     - name: Upload the independent CI archive source
       uses: actions/upload-artifact@v4

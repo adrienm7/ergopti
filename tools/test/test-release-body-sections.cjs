@@ -51,7 +51,7 @@ const { spawnSync } = require('node:child_process');
 const { byTag, runPage, textNodes } = require('./support/changelog-page-dom.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const CHANGELOG_UI = path.join(SHARED, 'ui', 'changelog');
 const CORPUS = path.join(SHARED, 'tests', 'corpus', 'updater');
 // The release body is written by the shared publication action that

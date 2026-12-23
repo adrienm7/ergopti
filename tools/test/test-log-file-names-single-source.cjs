@@ -34,7 +34,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
+const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 
 const registry = toml.parse(
 	fs.readFileSync(appPath('_shared/core/fs/data/paths/app_dirs.toml'), 'utf8')
@@ -51,10 +51,10 @@ const GENERATED_OWNERS = [
 ];
 
 const SCANNED_ROOTS = [
-	{ dir: appPath('macos'), rel: 'apps/ergoptia/macos' },
-	{ dir: appPath('windows'), rel: 'apps/ergoptia/windows' },
-	{ dir: appPath('linux'), rel: 'apps/ergoptia/linux' },
-	{ dir: appPath('_shared'), rel: 'apps/ergoptia/_shared' },
+	{ dir: appPath('macos'), rel: 'apps/ergoptia/src/macos' },
+	{ dir: appPath('windows'), rel: 'apps/ergoptia/src/windows' },
+	{ dir: appPath('linux'), rel: 'apps/ergoptia/src/linux' },
+	{ dir: appPath('_shared'), rel: 'apps/ergoptia/src/_shared' },
 	{ dir: path.join(ROOT, 'tools', 'codegen'), rel: 'tools/codegen' }
 ];
 

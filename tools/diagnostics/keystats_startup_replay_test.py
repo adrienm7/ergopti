@@ -57,7 +57,7 @@ class StartupReplayTests(unittest.TestCase):
                 return BRIDGE.run_fixture(
                     lua,
                     temporary,
-                    ROOT / "apps/ergoptia/macos/tests/fixtures/keystats/startup_replay.lua",
+                    ROOT / "apps/ergoptia/src/macos/tests/fixtures/keystats/startup_replay.lua",
                 )
         finally:
             os.umask(previous_umask)
@@ -115,7 +115,7 @@ class StartupReplayTests(unittest.TestCase):
             with sqlite3.connect(Path(temporary) / "cache.sqlite") as database:
                 for name in ("schema.sql", "media_schema.sql"):
                     database.executescript(
-                        (ROOT / "apps/ergoptia/_shared/metrics/data/db" / name).read_text()
+                        (ROOT / "apps/ergoptia/src/_shared/metrics/data/db" / name).read_text()
                     )
                 database.executescript(ledger + outbox)
                 for key, value in {

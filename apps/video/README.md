@@ -18,7 +18,7 @@ driver or the site shows up at the next render with no synchronisation step:
 
 | On screen                                     | Comes from                                                                                     |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Hotstring editor, model catalogue, dashboards | The driver's real windows (`apps/ergoptia/_shared/ui/`), rendered live                         |
+| Hotstring editor, model catalogue, dashboards | The driver's real windows (`apps/ergoptia/src/_shared/ui/`), rendered live                     |
 | Data those windows show                       | `apps/site/src/web/lib/js/driverWindowHost.js`, the host module the website uses too           |
 | Dashboard demo data                           | `<site_demo>/*_prefetch.json` (`tools/dev/gen-demo-metrics.cjs`)                               |
 | Figures (2,994 hotstrings, 110 models…)       | The sales page's build-time loader, `apps/site/src/web/routes/ergoptia/+page.server.js`        |
@@ -273,7 +273,7 @@ film's order.
 
 | Asset                  | Owner                                     | Refresh with             |
 | ---------------------- | ----------------------------------------- | ------------------------ |
-| Driver window captures | `apps/ergoptia/_shared/ui/*`              | `npm run capture:ui`     |
+| Driver window captures | `apps/ergoptia/src/_shared/ui/*`          | `npm run capture:ui`     |
 | Dashboard demo data    | `tools/dev/gen-demo-metrics.cjs`          | regenerate, then capture |
 | Real screen recordings | the installed driver on a Windows machine | `npm run capture:screen` |
 | Logo                   | `apps/site/src/web/static/img/logo/`      | copied by `capture:ui`   |

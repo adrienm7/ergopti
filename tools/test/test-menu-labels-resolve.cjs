@@ -43,7 +43,15 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { readJsonLedger, reportKnownDebt, shrinkJsonLedger } = require('./lib/known-debt.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const GEN = path.join(ROOT, 'apps', 'ergoptia', 'windows', '_generated', 'features_manifest.ahk');
+const GEN = path.join(
+	ROOT,
+	'apps',
+	'ergoptia',
+	'src',
+	'windows',
+	'_generated',
+	'features_manifest.ahk'
+);
 const EN = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json');
 
 // Manifest entries whose label falls through to the raw path tail, named

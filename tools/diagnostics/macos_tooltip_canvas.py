@@ -44,7 +44,7 @@ def identities(repo):
     """Fence every copied Mac/shared source and the actual ownership helper."""
     paths = []
     for name in ("macos", "_shared"):
-        directory = repo / "apps/ergoptia" / name
+        directory = repo / "apps/ergoptia/src" / name
         require(directory.is_dir() and not directory.is_symlink(), "Source root unavailable")
         for path in directory.rglob("*"):
             require(not path.is_symlink(), "Redirected production snapshot input: " + str(path))
@@ -255,12 +255,12 @@ def qualify_script_scope(copied_app, source_root, scratch, output, version, canv
         type(domain) is str and domain != "",
         "Native Script runtime has no actual preference domain",
     )
-    destination = overlay / "Contents/Resources/apps/ergoptia"
+    destination = overlay / "Contents/Resources/apps/ergoptia/src"
     destination.parent.mkdir(parents=True)
-    shutil.copytree(source_root / "apps/ergoptia", destination)
+    shutil.copytree(source_root / "apps/ergoptia/src", destination)
     copied = {
-        str(path.relative_to(source_root / "apps/ergoptia")): digest(path)
-        for path in (source_root / "apps/ergoptia").rglob("*")
+        str(path.relative_to(source_root / "apps/ergoptia/src")): digest(path)
+        for path in (source_root / "apps/ergoptia/src").rglob("*")
         if path.is_file()
     }
     for relative, expected in copied.items():
@@ -363,7 +363,9 @@ def run(repo, app, output):
         report["original_runtime"] = admit_runtime(app, version, output, "original")
         source_root = scratch / "source"
         for name in ("macos", "_shared"):
-            shutil.copytree(repo / "apps/ergoptia" / name, source_root / "apps/ergoptia" / name)
+            shutil.copytree(
+                repo / "apps/ergoptia/src" / name, source_root / "apps/ergoptia/src" / name
+            )
         for relative, expected in before.items():
             if relative.startswith("static/"):
                 require(

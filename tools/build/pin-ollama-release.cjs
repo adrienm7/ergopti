@@ -37,7 +37,7 @@ const { pipeline } = require('node:stream/promises');
 
 const CATALOGUE = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/_shared/ai/data/ollama_release.json'
+	'../../apps/ergoptia/src/_shared/ai/data/ollama_release.json'
 );
 // The fields this tool measures; every other field of an asset is the pin's own.
 const MEASURED = ['sha256', 'bytes', 'unpacked_bytes'];

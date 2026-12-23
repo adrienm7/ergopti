@@ -216,7 +216,7 @@ class MainDiagnosticTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="safe-acceptance-") as directory:
             temporary = Path(directory)
             repository = temporary / "repository"
-            relative = Path("apps/ergoptia/linux/tests/hardware")
+            relative = Path("apps/ergoptia/src/linux/tests/hardware")
             hardware = repository / relative
             for feature in ("ai", "core"):
                 (hardware / feature).mkdir(parents=True)
@@ -232,8 +232,8 @@ class MainDiagnosticTests(unittest.TestCase):
             for native_source in (
                 "manifest/products.json",
                 "tools/build/build-linux-native-output.sh",
-                "apps/ergoptia/linux/updater/native/archive_publication.c",
-                "apps/ergoptia/linux/updater/native/archive_publication.h",
+                "apps/ergoptia/src/linux/updater/native/archive_publication.c",
+                "apps/ergoptia/src/linux/updater/native/archive_publication.h",
             ):
                 destination = repository / native_source
                 destination.parent.mkdir(parents=True, exist_ok=True)

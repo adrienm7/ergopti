@@ -50,7 +50,7 @@ try {
 				env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: output }
 			});
 			assert.notEqual(permitted.status, 0, 'the fake checkout has no source copier');
-			assert.ok(permitted.stdout.includes(`Source  : ${checkout}/apps/ergoptia/linux`));
+			assert.ok(permitted.stdout.includes(`Source  : ${checkout}/apps/ergoptia/src/linux`));
 			assert.ok(fs.existsSync(output), 'the ordinary output below build remains allowed');
 			for (const filename of [
 				'build-linux-deb.sh',
@@ -421,8 +421,8 @@ try {
 		assert.equal(realLua.status, 0, 'a Lua smoke runtime is required');
 		const helpRoot = path.join(scratch, 'help;source?');
 		fs.mkdirSync(helpRoot);
-		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/linux'), path.join(helpRoot, 'linux'));
-		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/_shared'), path.join(helpRoot, '_shared'));
+		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/src/linux'), path.join(helpRoot, 'linux'));
+		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/src/_shared'), path.join(helpRoot, '_shared'));
 		const helpStart = subject.indexOf('\t# Test 1: --help must exit 0');
 		const helpEnd = subject.indexOf('\n\t# On real Linux', helpStart);
 		assert.ok(helpStart >= 0 && helpEnd > helpStart);

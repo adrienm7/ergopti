@@ -21,7 +21,7 @@ const vm = require('vm');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 
 // The redactor is a page script (it defines window.ErgoptiRedact), so it runs in
 // a sandbox exactly as the page loads it

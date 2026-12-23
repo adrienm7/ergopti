@@ -18,11 +18,11 @@ const { spawnSync } = require('node:child_process');
 const { createClassList } = require('./support/class-list.cjs');
 
 const source = fs.readFileSync(
-	path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/download_window/script.js'),
+	path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/download_window/script.js'),
 	'utf8'
 );
 const hostBridge = fs.readFileSync(
-	path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/host_bridge.js'),
+	path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/host_bridge.js'),
 	'utf8'
 );
 const elements = new Map();
@@ -113,7 +113,7 @@ const luaMessages = oldMessages
 	.map(({ action, session }) => `{ action = ${JSON.stringify(action)}, session = ${session} }`)
 	.join(',');
 const lua = spawnSync('lua', ['-'], {
-	cwd: path.resolve(__dirname, '../../apps/ergoptia/macos'),
+	cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
 	encoding: 'utf8',
 	input: `
 package.path = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;' .. package.path

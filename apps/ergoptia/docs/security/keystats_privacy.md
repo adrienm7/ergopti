@@ -1,7 +1,7 @@
 # Keystats Privacy — Audit Report (item 6.3.2)
 
 **Date:** 2026-05-26
-**Scope:** Both keystats drivers — AHK (`apps/ergoptia/windows/`) and HS (`apps/ergoptia/macos/`)
+**Scope:** Both keystats drivers — AHK (`apps/ergoptia/src/windows/`) and HS (`apps/ergoptia/src/macos/`)
 **Invariant audited:** Passwords, API keys, and 2FA codes must never be persisted.
 
 ---
@@ -165,8 +165,8 @@ The header comment in `keystats.ahk` section 13 referenced a `TODO_UIA` note tha
 
 ## 6. Test Coverage
 
-- **Corpus:** `apps/ergoptia/_shared/tests/corpus/security/keystats_no_persist_vectors.json` — 10 vectors covering SEC-001 to SEC-010.
-- **HS unit tests:** `apps/ergoptia/macos/tests/unit/metrics/engine/lifecycle/test_privacy.lua` — 12 test cases directly derived from the corpus vectors, covering: secure field guard (3 cases), system auth guard (2 cases), private browsing guard (1 case), normal-field baseline (1 case), buffer flush on field transition (1 case), and filter toggle integrity (3 cases).
+- **Corpus:** `apps/ergoptia/src/_shared/tests/corpus/security/keystats_no_persist_vectors.json` — 10 vectors covering SEC-001 to SEC-010.
+- **HS unit tests:** `apps/ergoptia/src/macos/tests/unit/metrics/engine/lifecycle/test_privacy.lua` — 12 test cases directly derived from the corpus vectors, covering: secure field guard (3 cases), system auth guard (2 cases), private browsing guard (1 case), normal-field baseline (1 case), buffer flush on field transition (1 case), and filter toggle integrity (3 cases).
 
 ---
 

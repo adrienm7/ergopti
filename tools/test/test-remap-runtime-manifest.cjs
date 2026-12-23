@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Owned Runtime Artifact Manifest Gate
  * DESCRIPTION:
- * Guards apps/ergoptia/macos/vendor/remap-runtime/manifest.json, the pin
+ * Guards apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json, the pin
  * of the owned Karabiner runtime (ADR 011, WP5), and refuses a shipped
  * manifest with any field unpinned.
  *
@@ -41,8 +41,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = path.join(ROOT, 'apps/ergoptia/macos/vendor/remap-runtime/manifest.json');
-const VALIDATOR = path.join(ROOT, 'apps/ergoptia/macos/keyboard/adapters/runtime/manifest.lua');
+const MANIFEST = path.join(ROOT, 'apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json');
+const VALIDATOR = path.join(ROOT, 'apps/ergoptia/src/macos/keyboard/adapters/runtime/manifest.lua');
 const BUILD_SOURCE = path.join(ROOT, 'tools/build/remap_runtime_source.py');
 
 // The fields that exist only after the hosted build has produced and signed the artifact.
@@ -54,7 +54,7 @@ const UNBUILT_RUNTIME = [
 	'runtime.size'
 ];
 const UNBUILT = new Set(UNBUILT_RUNTIME);
-const IDENTIFIERS = path.join(ROOT, 'apps/ergoptia/_shared/core/text/data/identifiers.json');
+const IDENTIFIERS = path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json');
 const PUBLISH_TEST = path.join(ROOT, 'tools/build/remap_runtime_publish_test.py');
 const PUBLISHER = path.join(ROOT, 'tools/build/remap_runtime_publish.py');
 

@@ -9,7 +9,7 @@
 --- matches on every keypress.
 ---
 --- Implements the matching algorithm defined in:
----   apps/ergoptia/_shared/core/text/data/domain/HotstringMatcher.spec.js
+---   apps/ergoptia/src/_shared/core/text/data/domain/HotstringMatcher.spec.js
 ---
 --- FEATURES & RATIONALE:
 --- 1. Tail-char bucketing: mappings are indexed by the last codepoint of their

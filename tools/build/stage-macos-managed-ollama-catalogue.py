@@ -31,7 +31,7 @@ CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
 OFFICIAL_RELEASE = rel("ai", "data/ollama_release.json")
 DEFAULTS = rel("updater", "data/defaults.json")
 # The release host is declared once here.
-IDENTIFIERS = "apps/ergoptia/_shared/core/text/data/identifiers.json"
+IDENTIFIERS = "apps/ergoptia/src/_shared/core/text/data/identifiers.json"
 CHANNELS = rel("updater", "data/channels.json")
 PRODUCER = "tools/build/build-macos-managed-ollama.py"
 SHA256 = re.compile(r"[a-f0-9]{64}\Z")

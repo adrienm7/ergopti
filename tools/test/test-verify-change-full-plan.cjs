@@ -70,7 +70,7 @@ for (const result of [{ status: 2 }, { status: null }, { error: new Error('missi
 const [command, arguments_, options] = nativeCalls[0];
 assert.equal(command, 'luajit');
 assert.deepEqual(arguments_, ['tests/hardware/layouts/run_xkb_source_qualification.lua']);
-assert.equal(options.cwd, path.join(root, 'apps/ergoptia/linux'));
+assert.equal(options.cwd, path.join(root, 'apps/ergoptia/src/linux'));
 assert(
 	options.env.LUA_PATH.includes('../_shared/?.lua'),
 	'the native fixture loads the real shared driver modules'
@@ -82,10 +82,10 @@ assert.equal(
 );
 assert.equal(GATE_COMMANDS['linux-xkb-source'].npm, 'test:linux:xkb-source');
 for (const file of [
-	'apps/ergoptia/linux/layouts/adapters/xkb_source_probe.lua',
-	'apps/ergoptia/linux/hotstrings/engine/magic_key_source.lua',
-	'apps/ergoptia/linux/tests/hardware/layouts/run_xkb_source_qualification.lua',
-	'apps/ergoptia/_shared/shortcuts/engine/magic_editor_core.lua'
+	'apps/ergoptia/src/linux/layouts/adapters/xkb_source_probe.lua',
+	'apps/ergoptia/src/linux/hotstrings/engine/magic_key_source.lua',
+	'apps/ergoptia/src/linux/tests/hardware/layouts/run_xkb_source_qualification.lua',
+	'apps/ergoptia/src/_shared/shortcuts/engine/magic_editor_core.lua'
 ])
 	assert(
 		selectGates([file]).has('linux-xkb-source'),
@@ -103,7 +103,7 @@ for (const file of [
 	// The metrics apps page probe pins this page's script census: adding
 	// theme_tokens.js to it skipped these controls and failed only on macOS CI.
 	repoPaths.rel('lab.ui', 'metrics_apps/index.html'),
-	'apps/ergoptia/macos/metrics/ui/metrics_apps/init.lua'
+	'apps/ergoptia/src/macos/metrics/ui/metrics_apps/init.lua'
 ])
 	assert(
 		selectGates([file]).has('macos-tooltip-canvas'),
@@ -118,9 +118,9 @@ for (const file of [
 
 assert.equal(GATE_COMMANDS['linux-http-stream'].npm, 'test:linux:http-stream');
 for (const file of [
-	'apps/ergoptia/linux/core/network/adapters/http_client.lua',
-	'apps/ergoptia/linux/ai/engine/api/api_ollama.lua',
-	'apps/ergoptia/linux/tests/hardware/run_http_stream_receipts.lua',
+	'apps/ergoptia/src/linux/core/network/adapters/http_client.lua',
+	'apps/ergoptia/src/linux/ai/engine/api/api_ollama.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_http_stream_receipts.lua',
 	repoPaths.rel('ai', 'engine/ollama/local_model_policy.lua')
 ])
 	assert(
@@ -130,21 +130,21 @@ for (const file of [
 
 assert.equal(GATE_COMMANDS['linux-runtime-native'].npm, 'test:linux:runtime-native');
 for (const file of [
-	'apps/ergoptia/_shared/core/lifecycle/engine/native_worker_owner.lua',
+	'apps/ergoptia/src/_shared/core/lifecycle/engine/native_worker_owner.lua',
 	repoPaths.rel('ai', 'engine/policy/process_port.lua'),
 	repoPaths.rel('ai', 'engine/policy/finite_process_port.lua'),
 	repoPaths.rel('ai', 'engine/policy/process_limits.lua'),
 	repoPaths.rel('ai', 'engine/ollama/archive_installer.lua'),
-	'apps/ergoptia/linux/core/process/adapters/owned_process.lua',
-	'apps/ergoptia/linux/ai/engine/ollama/install_files.lua',
-	'apps/ergoptia/linux/tests/hardware/run_owned_process_native.lua',
-	'apps/ergoptia/linux/tests/hardware/run_finite_process_port_native.lua',
-	'apps/ergoptia/linux/tests/hardware/run_service_process_port_native.lua',
-	'apps/ergoptia/linux/tests/hardware/run_service_running_native.lua',
-	'apps/ergoptia/linux/tests/hardware/ai/run_ollama_install_files_native.lua',
-	'apps/ergoptia/linux/tests/hardware/ai/run_ollama_install_files_native.py',
-	'apps/ergoptia/linux/tests/hardware/core/run_native_subreaper.py',
-	'apps/ergoptia/linux/tests/hardware/core/run_native_subreaper_teardown.py',
+	'apps/ergoptia/src/linux/core/process/adapters/owned_process.lua',
+	'apps/ergoptia/src/linux/ai/engine/ollama/install_files.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_owned_process_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_finite_process_port_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_service_process_port_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/run_service_running_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_install_files_native.lua',
+	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_install_files_native.py',
+	'apps/ergoptia/src/linux/tests/hardware/core/run_native_subreaper.py',
+	'apps/ergoptia/src/linux/tests/hardware/core/run_native_subreaper_teardown.py',
 	'tools/test/run-linux-runtime-native.cjs',
 	'.github/workflows/ci-linux.yml'
 ])
@@ -203,7 +203,7 @@ assert.deepEqual(
 	'ordinary verification must not expand an empty change into a full audit'
 );
 assert.deepEqual(
-	[...selectGates(['apps/ergoptia/macos/tests/unit/test_probe.lua']).keys()],
+	[...selectGates(['apps/ergoptia/src/macos/tests/unit/test_probe.lua']).keys()],
 	['hs', 'cross-cutting'],
 	'a focused Hammerspoon test change must not select unrelated platform suites'
 );
@@ -218,10 +218,10 @@ assert.deepEqual(
 	'tool changes must retain the full JS gate, which already covers report style'
 );
 for (const file of [
-	'apps/ergoptia/_shared/shortcuts/data/magic_editor.ahk',
-	'apps/ergoptia/_shared/hotstrings/data/catalogue/scope_overrides.ahk',
+	'apps/ergoptia/src/_shared/shortcuts/data/magic_editor.ahk',
+	'apps/ergoptia/src/_shared/hotstrings/data/catalogue/scope_overrides.ahk',
 	repoPaths.rel('ai', 'data/local_model_policy.ahk'),
-	'apps/ergoptia/_shared/modules/future/owner.ahk'
+	'apps/ergoptia/src/_shared/modules/future/owner.ahk'
 ]) {
 	const gates = selectGates([file]);
 	for (const gate of ['ahk-encoding', 'ahk-suite', 'ahk-parse', 'ahk-e2e'])
@@ -233,7 +233,7 @@ for (const file of [
 }
 const mixedAhk = selectGates([
 	'docs/audits/performance/ahk/report.md',
-	'apps/ergoptia/windows/metrics/engine/reader/db.ahk'
+	'apps/ergoptia/src/windows/metrics/engine/reader/db.ahk'
 ]);
 for (const gate of ['report-style', 'ahk-encoding', 'ahk-suite', 'ahk-parse', 'ahk-e2e']) {
 	assert(mixedAhk.has(gate), `mixed report and production AHK must retain ${gate}`);
@@ -263,9 +263,9 @@ assert.equal(
 // A green native suite cannot expose UnsetError accepted by AssertThrows.
 // Every AHK edit must retain the portable static guard even without Windows.
 for (const file of [
-	'apps/ergoptia/windows/tests/unit/ai/menu/test_regressions.ahk',
-	'apps/ergoptia/windows/tests/meta/test_probe.ahk',
-	'apps/ergoptia/windows/modules/llm/probe.ahk',
+	'apps/ergoptia/src/windows/tests/unit/ai/menu/test_regressions.ahk',
+	'apps/ergoptia/src/windows/tests/meta/test_probe.ahk',
+	'apps/ergoptia/src/windows/modules/llm/probe.ahk',
 	'probe.ahk'
 ]) {
 	assert(
@@ -276,15 +276,15 @@ for (const file of [
 assert.equal(GATE_COMMANDS['ahk-loop-capture'].npm, 'test:ahk-loop-capture');
 assert.equal(GATE_COMMANDS['ahk-loop-capture'].coveredBy, 'js');
 for (const files of [
-	['apps/ergoptia/_shared/modules/future/owner.ahk'],
-	['apps/ergoptia/windows/tests/unit/ai/menu/test_regressions.ahk', 'tools/test/probe.cjs']
+	['apps/ergoptia/src/_shared/modules/future/owner.ahk'],
+	['apps/ergoptia/src/windows/tests/unit/ai/menu/test_regressions.ahk', 'tools/test/probe.cjs']
 ]) {
 	const gates = selectGates(files);
 	assert(gates.has('js'), 'the covering suite must remain selected');
 	assert(!gates.has('ahk-loop-capture'), 'JS must execute the loop guard exactly once');
 }
 assert(
-	!selectGates(['apps/ergoptia/windows/modules/probe.lua']).has('ahk-loop-capture'),
+	!selectGates(['apps/ergoptia/src/windows/modules/probe.lua']).has('ahk-loop-capture'),
 	'a non-AHK edit must not select the standalone Windows language guard'
 );
 assert.equal(

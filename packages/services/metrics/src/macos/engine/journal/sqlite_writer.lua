@@ -16,7 +16,7 @@
 --- DEPENDENCIES:
 --- - lib.logger (project-wide logger).
 --- - hs.json, hs.sqlite3, hs.fs.
---- - Canonical SQLite schema: apps/ergoptia/_shared/metrics/data/db/schema.sql.
+--- - Canonical SQLite schema: apps/ergoptia/src/_shared/metrics/data/db/schema.sql.
 --- ==============================================================================
 
 local M = {}

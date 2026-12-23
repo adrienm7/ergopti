@@ -34,7 +34,7 @@ const { shared } = sharedPaths;
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..', '..');
 const MANIFEST_PATH = shared('settings/data/features/manifest.toml');
-const AHK_ROOT = resolve(REPO_ROOT, 'apps/ergoptia/windows');
+const AHK_ROOT = resolve(REPO_ROOT, 'apps/ergoptia/src/windows');
 
 // Directories whose .ahk files are NOT hand-written driver code reading the
 // live map: tests build their own fixtures, _generated is codegen output, and

@@ -13,9 +13,9 @@ const path = require('node:path');
 const { runCoverage } = require('./test-drift-guard-covers-every-output.cjs');
 const root = path.resolve(__dirname, 'virtual-drift-repository');
 const relatives = ['macos', 'windows', 'linux'].map(
-	(driver) => `apps/ergoptia/${driver}/_generated/config_template.toml`
+	(driver) => `apps/ergoptia/src/${driver}/_generated/config_template.toml`
 );
-relatives.push('apps/ergoptia/linux/_generated/features_manifest.lua');
+relatives.push('apps/ergoptia/src/linux/_generated/features_manifest.lua');
 
 // An output of the registry the coverage leaves alone.
 const UNPERTURBED = 'architecture.md';

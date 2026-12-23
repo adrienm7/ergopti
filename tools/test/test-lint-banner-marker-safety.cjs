@@ -41,7 +41,7 @@ const LINT_SCRIPT = path.join(REPO_ROOT, 'tools/lint/lint-conventions.js');
 const assert = require('node:assert/strict');
 const os = require('node:os');
 const FIXTURE_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-banner-owner-'));
-const FIXTURE_DIR = path.join(FIXTURE_ROOT, 'apps/ergoptia/macos/updater/engine');
+const FIXTURE_DIR = path.join(FIXTURE_ROOT, 'apps/ergoptia/src/macos/updater/engine');
 const FIXTURE_PATH = path.join(FIXTURE_DIR, '_zzz_lint_banner_marker_safety_fixture.lua');
 const FIXTURE_LINT = path.join(FIXTURE_ROOT, 'tools/lint/lint-conventions.js');
 
@@ -90,7 +90,7 @@ function prepareLintFixture() {
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.writeFileSync(target, `-- ${directory}/fixture.lua\nreturn {}\n`);
 	}
-	const shared = path.join(FIXTURE_ROOT, 'apps/ergoptia/_shared');
+	const shared = path.join(FIXTURE_ROOT, 'apps/ergoptia/src/_shared');
 	fs.mkdirSync(path.join(shared, '.'), { recursive: true });
 	fs.writeFileSync(path.join(shared, 'fixture.lua'), '-- lua/fixture.lua\nreturn {}\n');
 	fs.writeFileSync(path.join(shared, 'fixture.toml'), 'enabled = true\n');
@@ -261,7 +261,7 @@ try {
 	// this miniature tree is empty, so a tracked file spelling one must be named.
 	const hexFixture = path.join(
 		FIXTURE_ROOT,
-		'apps/ergoptia/macos/menu/ui/_zzz_hex_outside_theme_fixture.lua'
+		'apps/ergoptia/src/macos/menu/ui/_zzz_hex_outside_theme_fixture.lua'
 	);
 	fs.writeFileSync(hexFixture, '-- menu/ui/_zzz_hex_outside_theme_fixture.lua\nreturn "#123456"\n');
 	spawnSync('git', ['add', '-A'], { cwd: FIXTURE_ROOT, encoding: 'utf8' });

@@ -31,7 +31,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const APP = path.join(ROOT, 'apps/ergoptia/macos/apps/App Cloner.app/Contents');
+const APP = path.join(ROOT, 'apps/ergoptia/src/macos/apps/App Cloner.app/Contents');
 const LAUNCHER = path.join(APP, 'MacOS/AppCloner');
 const CLONE = path.join(APP, 'Resources/clone_app.sh');
 const BUILDER = path.join(APP, 'Resources/ShortcutBuilder.applescript');

@@ -52,11 +52,11 @@ function run() {
 	// The plan resolves paths against the tree: once S06 has moved
 	// infra/lifecycle.ahk, the case is gone.
 	const repo = path.resolve(__dirname, '..', '..');
-	if (!fs.existsSync(path.join(repo, 'apps/ergoptia/windows/infra/lifecycle.ahk'))) {
+	if (!fs.existsSync(path.join(repo, 'apps/ergoptia/src/windows/infra/lifecycle.ahk'))) {
 		console.log('[OK] Windows paths of a tool: the lifecycle step has landed.');
 		return;
 	}
-	const head = "const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'windows');\n";
+	const head = "const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');\n";
 	{
 		const out = rewrite(`${head}read('infra/lifecycle.ahk');\n`);
 		assert.ok(out.includes("read('core/lifecycle/engine/lifecycle.ahk')"), out);

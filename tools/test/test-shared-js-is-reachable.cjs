@@ -43,12 +43,12 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_ROOT = path.join(ROOT, 'apps/ergoptia/_shared');
+const SHARED_ROOT = path.join(ROOT, 'apps/ergoptia/src/_shared');
 // The folders of the canonical shared JS algorithms, each named on its own so
 // the list follows them wherever the layout puts them.
 const MODULE_DIRS = [
-	path.join(ROOT, 'apps/ergoptia/_shared/core/network/data'),
-	path.join(ROOT, 'apps/ergoptia/_shared/core/ui/data/tooltip'),
+	path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/data'),
+	path.join(ROOT, 'apps/ergoptia/src/_shared/core/ui/data/tooltip'),
 	repoPaths.abs('updater', 'data')
 ];
 const DRIVERS = ['windows', 'macos', 'linux'];
@@ -72,9 +72,9 @@ function walk(dir, acc = []) {
 /** Every driver + tools file that could name a shared module. */
 function corpusFiles() {
 	const out = [];
-	for (const d of DRIVERS) out.push(...walk(path.join(ROOT, 'apps/ergoptia', d)));
+	for (const d of DRIVERS) out.push(...walk(path.join(ROOT, 'apps/ergoptia/src', d)));
 	out.push(...walk(path.join(ROOT, 'tools')));
-	out.push(...walk(path.join(ROOT, 'apps/ergoptia/_shared')));
+	out.push(...walk(path.join(ROOT, 'apps/ergoptia/src/_shared')));
 	return out.filter((f) => /\.(js|cjs|mjs|lua|ahk|c|h)$/.test(f));
 }
 
@@ -115,7 +115,7 @@ for (const mod of modules) {
 	const isMirrored = blobs.some(
 		(b) =>
 			b.rel.startsWith(`${TREES_REL}/`) &&
-			!b.rel.startsWith('apps/ergoptia/_shared/') &&
+			!b.rel.startsWith('apps/ergoptia/src/_shared/') &&
 			!/\/tests?\//.test(b.rel) &&
 			(b.src.includes(`tooltip/${base}`) || b.src.includes(rel))
 	);

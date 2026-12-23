@@ -83,7 +83,7 @@ const ids = Object.freeze(resolveIds(manifest));
  * The repository-relative POSIX path of a root or anchor, optionally extended.
  * @param {string} id Root or anchor id, e.g. "ergoptia.windows".
  * @param {...string} segments Path segments below it.
- * @returns {string} e.g. "apps/ergoptia/windows/tests".
+ * @returns {string} e.g. "apps/ergoptia/src/windows/tests".
  */
 function rel(id, ...segments) {
 	if (!Object.hasOwn(ids, id)) throw new Error(`${MANIFEST_REL}: unknown path id "${id}".`);

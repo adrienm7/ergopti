@@ -28,7 +28,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_SCRIPT = path.join(ROOT, 'tools', 'build', 'build_macos_app.sh');
 const HELPER = path.join(ROOT, 'tools', 'build', 'launcher_localizations.py');
-const SHARED_DATA = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED_DATA = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const APPLE_IDENTIFIERS = { no: 'nb', zh: 'zh-Hans' };
 
 const failures = [];

@@ -146,7 +146,7 @@ jobs:
       # The scaffold bundles the proxy sign-in relay, built with Go.
       - uses: actions/setup-go@v5
         with:
-          go-version-file: ergopti/apps/ergoptia/_shared/core/network/native/go/native_http/go.mod
+          go-version-file: ergopti/apps/ergoptia/src/_shared/core/network/native/go/native_http/go.mod
           check-latest: false
           cache: false
 
@@ -165,7 +165,7 @@ jobs:
           test -f build/macos/luasocket-build/lua.tar.gz
           # The app build now ships its own installed source module; the
           # packaging stages the validated one there and refuses an existing file.
-          rm build/macos/Ergoptia.app/Contents/Resources/apps/ergoptia/macos/adapters/native/installed_physical_source.so
+          rm build/macos/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos/adapters/native/installed_physical_source.so
 
       # The runtime is signed with the stable self-signed identity the
       # application uses, so the capture requirement pinned in the manifest

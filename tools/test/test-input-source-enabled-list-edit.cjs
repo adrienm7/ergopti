@@ -25,6 +25,7 @@ const INPUT_SOURCES = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'layouts',
 	'engine',

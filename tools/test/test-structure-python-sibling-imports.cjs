@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '../..');
-const TREE = 'apps/ergoptia/linux/tests/hardware';
+const TREE = 'apps/ergoptia/src/linux/tests/hardware';
 
 /** Every .py file under `dir`, as repository-relative POSIX paths. */
 function pythonFiles(dir) {

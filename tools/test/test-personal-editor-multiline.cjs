@@ -61,7 +61,7 @@ const context = vm.createContext({
 context.window = context;
 vm.runInContext(
 	fs.readFileSync(
-		path.join(__dirname, '../../apps/ergoptia/_shared/ui/personal_info_editor/script.js'),
+		path.join(__dirname, '../../apps/ergoptia/src/_shared/ui/personal_info_editor/script.js'),
 		'utf8'
 	),
 	context
