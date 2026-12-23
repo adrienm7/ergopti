@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "inkludert i statistikk",
 	"ui_apps.kpi_best_hour_score": "gjensnittlig poengsum {score} (-2 til 2)",
 	"ui_apps.value_cpm": "{n} tegn/min",
+	"ui_apps.value_ms": "{n} ms",
 	"ui_apps.render_error": "Visningsfeil: {detail}. Lukk dette vinduet, og åpne det igjen.",
 	"ui_apps.kpi_day_best": "på {date}",
 	"ui_apps.kpi_focus_taken": "over {n} fokusgrep",

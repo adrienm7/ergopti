@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "включено в статистику",
 	"ui_apps.kpi_best_hour_score": "середній бал {score} (від -2 до 2)",
 	"ui_apps.value_cpm": "{n} симв./хв",
+	"ui_apps.value_ms": "{n} мс",
 	"ui_apps.render_error": "Помилка відображення: {detail}. Закрийте це вікно й відкрийте його знову.",
 	"ui_apps.kpi_day_best": "{date}",
 	"ui_apps.kpi_focus_taken": "за {n} захоплень фокусу",

@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "통계에 포함됨",
 	"ui_apps.kpi_best_hour_score": "평균 점수 {score} (-2 ~ 2)",
 	"ui_apps.value_cpm": "{n}자/분",
+	"ui_apps.value_ms": "{n}ms",
 	"ui_apps.render_error": "표시 오류: {detail}. 이 창을 닫았다가 다시 여세요.",
 	"ui_apps.kpi_day_best": "{date} 에",
 	"ui_apps.kpi_focus_taken": "{n} 회의 포커스 획득",

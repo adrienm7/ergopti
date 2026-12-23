@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "zahrnuto do statistik",
 	"ui_apps.kpi_best_hour_score": "průměrné skóre {score} (-2 až 2)",
 	"ui_apps.value_cpm": "{n} zn./min",
+	"ui_apps.value_ms": "{n} ms",
 	"ui_apps.render_error": "Chyba zobrazení: {detail}. Zavřete toto okno a otevřete ho znovu.",
 	"ui_apps.kpi_day_best": "dne {date}",
 	"ui_apps.kpi_focus_taken": "při {n} převzetích soustředění",

@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "istatistiklere dahil",
 	"ui_apps.kpi_best_hour_score": "ort. puan {score} (-2 ile 2 arası)",
 	"ui_apps.value_cpm": "{n} krk/dk",
+	"ui_apps.value_ms": "{n} ms",
 	"ui_apps.render_error": "Görüntüleme hatası: {detail}. Bu pencereyi kapatıp yeniden açın.",
 	"ui_apps.kpi_day_best": "{date} tarihinde",
 	"ui_apps.kpi_focus_taken": "{n} odak kesintisi üzerinden",

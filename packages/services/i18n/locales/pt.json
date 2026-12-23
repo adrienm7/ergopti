@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "incluído nas estatísticas",
 	"ui_apps.kpi_best_hour_score": "pontuação média {score} (-2 a 2)",
 	"ui_apps.value_cpm": "{n} car./min",
+	"ui_apps.value_ms": "{n} ms",
 	"ui_apps.render_error": "Erro de exibição: {detail}. Feche esta janela e volte a abri-la.",
 	"ui_apps.kpi_day_best": "em {date}",
 	"ui_apps.kpi_focus_taken": "em {n} tomadas de foco",

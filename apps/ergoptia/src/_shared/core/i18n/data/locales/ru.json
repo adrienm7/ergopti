@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "включено в статистику",
 	"ui_apps.kpi_best_hour_score": "ср. счёт {score} (-2 до 2)",
 	"ui_apps.value_cpm": "{n} симв./мин",
+	"ui_apps.value_ms": "{n} мс",
 	"ui_apps.render_error": "Ошибка отображения: {detail}. Закройте это окно и откройте его снова.",
 	"ui_apps.kpi_day_best": "{date}",
 	"ui_apps.kpi_focus_taken": "за {n} перехватов фокуса",

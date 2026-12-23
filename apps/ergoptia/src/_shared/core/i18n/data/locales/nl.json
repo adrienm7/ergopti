@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "opgenomen in statistieken",
 	"ui_apps.kpi_best_hour_score": "gem. score {score} (-2 tot 2)",
 	"ui_apps.value_cpm": "{n} tekens/min",
+	"ui_apps.value_ms": "{n} ms",
 	"ui_apps.render_error": "Weergavefout: {detail}. Sluit dit venster en open het opnieuw.",
 	"ui_apps.kpi_day_best": "op {date}",
 	"ui_apps.kpi_focus_taken": "over {n} focusgrepen",

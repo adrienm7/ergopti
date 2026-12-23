@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "已计入统计",
 	"ui_apps.kpi_best_hour_score": "平均分数 {score} (-2 到 2)",
 	"ui_apps.value_cpm": "{n} 字符/分钟",
+	"ui_apps.value_ms": "{n} 毫秒",
 	"ui_apps.render_error": "显示错误：{detail}。请关闭此窗口后重新打开。",
 	"ui_apps.kpi_day_best": "于 {date}",
 	"ui_apps.kpi_focus_taken": "在 {n} 次抢占焦点中",

@@ -3190,6 +3190,25 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["it", "nl"]
 		},
+		"ui_apps.value_ms": {
+			"reason": "unit-or-abbreviation",
+			"locales": [
+				"ar",
+				"cs",
+				"da",
+				"de",
+				"es",
+				"fr",
+				"hi",
+				"it",
+				"nl",
+				"no",
+				"pl",
+				"pt",
+				"sv",
+				"tr"
+			]
+		},
 		"ui_typing.apps_some": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "es", "fr", "nl", "pt"]

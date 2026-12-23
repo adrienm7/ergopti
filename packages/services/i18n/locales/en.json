@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "included in stats",
 	"ui_apps.kpi_best_hour_score": "avg score {score} (-2 to 2)",
 	"ui_apps.value_cpm": "{n} chars/min",
+	"ui_apps.value_ms": "{n} ms",
 	"ui_apps.render_error": "Display error: {detail}. Close this window and open it again.",
 	"ui_apps.kpi_day_best": "on {date}",
 	"ui_apps.kpi_focus_taken": "over {n} focus grabs",

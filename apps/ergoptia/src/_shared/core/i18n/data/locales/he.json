@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "כלול בסטטיסטיקה",
 	"ui_apps.kpi_best_hour_score": "ציון ממוצע {score} (-2 עד 2)",
 	"ui_apps.value_cpm": "{n} תווים/דקה",
+	"ui_apps.value_ms": "{n} מ״ש",
 	"ui_apps.render_error": "שגיאת תצוגה: {detail}. סגרו את החלון ופתחו אותו מחדש.",
 	"ui_apps.kpi_day_best": "ב-{date}",
 	"ui_apps.kpi_focus_taken": "מתוך {n} תפיסות פוקוס",

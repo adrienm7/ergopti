@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "आँकड़ों में शामिल",
 	"ui_apps.kpi_best_hour_score": "औसत स्कोर {score} (-2 से 2)",
 	"ui_apps.value_cpm": "{n} अक्षर/मिनट",
+	"ui_apps.value_ms": "{n} ms",
 	"ui_apps.render_error": "प्रदर्शन त्रुटि: {detail}. यह विंडो बंद करके फिर से खोलें।",
 	"ui_apps.kpi_day_best": "{date} को",
 	"ui_apps.kpi_focus_taken": "{n} फोकस ग्रैब(स) के ऊपर",

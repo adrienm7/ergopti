@@ -5366,6 +5366,7 @@
 	"ui_apps.kpi_awake_included": "統計に含まれる",
 	"ui_apps.kpi_best_hour_score": "平均スコア {score} (-2 から 2)",
 	"ui_apps.value_cpm": "{n} 文字/分",
+	"ui_apps.value_ms": "{n} ミリ秒",
 	"ui_apps.render_error": "表示エラー: {detail}。このウィンドウを閉じて、もう一度開いてください。",
 	"ui_apps.kpi_day_best": "{date} に",
 	"ui_apps.kpi_focus_taken": "{n} 回のフォーカス取得",
