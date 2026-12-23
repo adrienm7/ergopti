@@ -1,4 +1,4 @@
-// apps/site/src/web/routes/(site)/learn/glossary/+page.server.js
+// apps/site/src/web/routes/(site)/[[lang=language]]/learn/glossary/+page.server.js
 
 import { pageHead } from '#lib/server/head.server.js';
 import { card, glossarySet, slugs } from '#lib/server/learn.server.js';

@@ -163,6 +163,8 @@ async function main() {
 			full,
 			/Source: https:\/\/ergopti\.fr\/\n\nTitle: Ergopti — ergonomic keyboard layout\n\n# Ergopti\n\nIntro with `code`\./
 		);
+		assert.ok(!full.includes('Source: https://ergopti.fr/fr'), 'the full text is in one language');
+		assert.match(llms, /The full text of every page, in English, is in /);
 		assert.match(full, /- Fast\n- Free/);
 		assert.match(full, /\| A \| B \|\n\| --- \| --- \|\n\| 1 \| 2 \|/);
 		assert.ok(!full.includes('Français'), 'navigation stays out of the reading text');
