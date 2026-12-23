@@ -817,6 +817,23 @@
 			"cmd": "node",
 			"args": ["tools/test/test-stress-plan.cjs"],
 			"repro": "npm run test:stress-plan"
+		},
+		{
+			"id": "js-unstable-tests",
+			"ordinal": 943,
+			"name": "no test gains a wait, a budget or a sleep that answers for the host instead of the code (ratchet)",
+			"cmd": "node",
+			"args": ["tools/test/find-unstable-tests.cjs"],
+			"repro": "npm run test:unstable-tests",
+			"always": true
+		},
+		{
+			"id": "js-unstable-tests-detector",
+			"ordinal": 944,
+			"name": "the unstable-test detector finds each shape that failed a correct driver and leaves its replacement alone",
+			"cmd": "node",
+			"args": ["tools/test/test-find-unstable-tests.cjs"],
+			"repro": "npm run test:unstable-tests:detector"
 		}
 	]
 }

@@ -196,6 +196,7 @@ function readBaseline() {
 
 function writeBaseline(previous, files) {
 	const out = { ...previous, files };
+	// host-bound: the maintenance flag rewrites the tracked ledger on request, never in a run.
 	fs.writeFileSync(path.join(ROOT, BASELINE), JSON.stringify(out, null, '\t') + '\n', 'utf8');
 }
 
