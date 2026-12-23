@@ -68,7 +68,7 @@ const SETTINGS_FILES = Object.freeze([
 	'tsconfig.base.json',
 	'vite.config.js'
 ]);
-const SETTINGS_FOLDERS = Object.freeze(['.vscode/', '.zed/', '.signpath/']);
+const SETTINGS_FOLDERS = Object.freeze(['.changeset/', '.vscode/', '.zed/', '.signpath/']);
 /** Root files that choose a toolchain or how a checkout is written. */
 const TOOLCHAIN_FILES = Object.freeze(['.gitattributes', '.npmrc', '.python-version', 'mise.toml']);
 

@@ -112,7 +112,8 @@ every package that is public (no `"private": true` in its `package.json`, or a
 version npm or PyPI does not hold yet; the workflow publishes exactly that
 list, with npm provenance. A module root holds no `LICENSE` of its own, so the
 workflow copies the repository's into each package before it packs it. Bumping a package's version on `main` is the release
-request.
+request. The version and the changelog come from changesets
+([Publish a package](../howto/publish-a-package.md#tell-users-what-changed)).
 
 Trusted publishing (OIDC) authenticates every upload, so no token is stored.
 Before a package's first release, the maintainer creates the `@ergopti` npm

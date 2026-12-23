@@ -298,6 +298,9 @@
 		"test:mount-edits-gate": "node ./tools/test/test-mount-edits-gate.cjs",
 		"test:package-tarballs": "node ./tools/test/test-package-tarballs.cjs",
 		"ci:package-publication-plan": "node tools/ci/package-publication-plan.cjs",
+		"changeset": "changeset",
+		"version:packages": "changeset version && npm install --package-lock-only --ignore-scripts && npm run gen",
+		"test:package-changesets": "node ./tools/test/test-package-changesets.cjs",
 		"test:commit-scopes": "node ./tools/test/test-commit-scopes.cjs",
 		"test:module-readmes": "node ./tools/test/test-module-readmes.cjs",
 		"test:where-map": "node ./tools/test/test-where-map.cjs",
@@ -1187,6 +1190,7 @@
 	},
 	"devDependencies": {
 		"@babel/parser": "7.29.9",
+		"@changesets/cli": "3.2.0",
 		"@fontsource-variable/inter-tight": "^5.3.1",
 		"@fontsource-variable/noto-sans": "^5.3.1",
 		"@fontsource-variable/noto-sans-symbols": "^5.3.1",
