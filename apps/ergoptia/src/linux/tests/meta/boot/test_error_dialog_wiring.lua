@@ -45,6 +45,10 @@ helpers.describe("daemon wiring: the error window observes logged errors (error-
 		helpers.assert_true(observer_pos < main_pos, "the observer must be installed before main(), so boot errors count")
 	end)
 
+	helpers.it("(error-dialog-ending) gives the window the shutdown owner's answer", function()
+		helpers.assert_contains(daemon_code(), "ErrorDialog.shutdown_requested = shutdown.is_requested")
+	end)
+
 	helpers.it("queues no crash dialog at the next start, the immediate notification being the only notice (error-dialog-linux)", function()
 		local src = daemon_code()
 		helpers.assert_eq(src:find("notify_last_crash", 1, true), nil, "the next-start crash dialog is gone")

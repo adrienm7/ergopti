@@ -29,6 +29,9 @@
 ---    which redact again before anything leaves the machine.
 --- 5. The window never takes the keyboard (focus_on_map off): it can appear
 ---    while the user is typing.
+--- 6. Never during a reload or a quit, as on macOS: the daemon's loop runs on
+---    until systemd or its owners end it, and a window opened there is lost
+---    with it while it slows the exit. The error stays in the log.
 --- ==============================================================================
 
 local M = {}
@@ -88,6 +91,16 @@ M.clock = function() return require("core.logger.engine.monotonic").now_ms() / 1
 
 -- Runs a callback later on the daemon's loop, replaceable by tests
 M.defer = function(fn, delay_ms) return require("core.events.loop").defer(fn, delay_ms) end
+
+
+-- Whether the daemon's shutdown was requested; the daemon installs its owner
+M.shutdown_requested = function() return false end
+
+--- Whether this process is ending on its own: a shutdown or a restart it asked for.
+--- @return boolean
+local function process_ending()
+	return M.shutdown_requested() == true or require("updater.engine.restarter").own_stop_requested()
+end
 
 
 
@@ -261,6 +274,11 @@ local function schedule(record)
 	local queued = M.defer(function()
 		if _scheduled ~= record then return end
 		_scheduled = nil
+		if process_ending() then
+			settle()
+			Logger.info(LOG, "A reload or quit is under way; the error window stays closed.")
+			return
+		end
 		local ok, opened = xpcall(open_window, debug.traceback)
 		if not ok then Logger.error(LOG, "The error window could not open: %s", tostring(opened)) end
 		if (not ok or not opened) and _pending == record then settle() end
