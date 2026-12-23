@@ -187,7 +187,7 @@ helpers.describe("real script-action catalogue projection", function()
 			package.loaded["shortcuts.ui.action_picker"] = {
 				open = function(options, on_pick) opened[#opened + 1] = { options = options, on_pick = on_pick } end,
 			}
-			package.loaded["shortcuts.ui.menu.shortcuts"] = nil
+			package.loaded["shortcuts.ui.menu.shortcuts"], package.loaded["shortcuts.ui.script_action_picker"] = nil, nil
 			local owner = require("shortcuts.ui.menu.shortcuts")
 			for _, paused in ipairs({ false, true }) do
 				context.paused = paused

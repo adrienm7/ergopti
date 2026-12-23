@@ -187,11 +187,11 @@ end)
 
 helpers.describe("the script-control picker configures before it binds", function()
 	helpers.it("asks for a parameter spec before assigning", function()
-		-- Selected by a declaration unique to shortcuts/ui/menu/shortcuts.lua rather than
+		-- Selected by a declaration unique to shortcuts/ui/script_action_picker.lua rather than
 		-- by path. Driving the picker behaviourally needs a full menu context plus a
 		-- menubar; what is decidable is that the assignment is gated on the prompt.
-		local src = helpers.read_driver_source("local function script_control_group")
-		helpers.assert_true(src ~= nil, "menu_shortcuts source must be locatable")
+		local src = helpers.read_driver_source("function M.open(ctx, script_control, slot_id")
+		helpers.assert_true(src ~= nil, "the picker source must be locatable")
 		if not src then return end
 
 		local at = src:find("local function assign()", 1, true)
@@ -239,8 +239,8 @@ helpers.describe("the script-control picker configures before it binds", functio
 		helpers.assert_eq(prefixed, 1,
 			"the one shared dispatcher must derive its storage key from exported BINDING_PREFIX")
 
-		local menu_src = helpers.read_driver_source("local function script_control_group")
-		helpers.assert_true(menu_src ~= nil, "menu_shortcuts source must be locatable")
+		local menu_src = helpers.read_driver_source("function M.open(ctx, script_control, slot_id")
+		helpers.assert_true(menu_src ~= nil, "the picker source must be locatable")
 		local at = menu_src:find("prompt_action_parameter", 1, true)
 		helpers.assert_true(at ~= nil, "the prompt call must be locatable")
 
@@ -264,7 +264,7 @@ helpers.describe("the script-control picker configures before it binds", functio
 	end)
 
 	helpers.it("does not assign when the prompt is declined", function()
-		local src = helpers.read_driver_source("local function script_control_group")
+		local src = helpers.read_driver_source("function M.open(ctx, script_control, slot_id")
 		helpers.assert_true(type(src) == "string" and src ~= "", "the actual script-control owner source must be locatable")
 		if not src then return end
 

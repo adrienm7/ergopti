@@ -210,7 +210,8 @@ for (const [file, needles] of [
 		'windows/tap_hold/ui/menu_taphold.ahk',
 		['WriteTapHoldGlobalDuration', 'WriteTapHoldDurationReset']
 	],
-	['linux/menu/ui/builder/builder.lua', ['set_global_threshold', 'tap_hold_key_delay_use_global']],
+	['linux/menu/ui/builder/builder.lua', ['delay_prompts.global(', 'tap_hold_key_delay_use_global']],
+	['linux/tap_hold/ui/delay_prompts.lua', ['set_global_threshold']],
 	[
 		'macos/tap_hold/ui/menu_tap_holds.lua',
 		['set_tap_hold_timeout', 'tap_hold_key_delay_use_global']
