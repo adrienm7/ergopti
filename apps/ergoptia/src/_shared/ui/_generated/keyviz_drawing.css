@@ -1,0 +1,425 @@
+/* _shared/ui/_generated/keyviz_drawing.css */
+
+/* ========================================== */
+/* AUTO-GENERATED — do not edit manually */
+/* Source: packages/layout/keyviz/src/web/keyviz.css (@ergopti/keyviz) */
+/* Run: npm run gen */
+/* ========================================== */
+
+.keyviz-root {
+	--keyviz-font:
+		system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+	--keyviz-light: initial;
+	--keyviz-dark: ;
+	--keyviz-board-bg: var(--keyviz-light, #e4e8ee) var(--keyviz-dark, #0c1018);
+	--keyviz-board-border: var(--keyviz-light, #b9c0cc) var(--keyviz-dark, #2f3746);
+	--keyviz-key-bg: var(--keyviz-light, #ffffff) var(--keyviz-dark, #232a37);
+	--keyviz-key-border: var(--keyviz-light, #687284) var(--keyviz-dark, #6a7488);
+	--keyviz-key-top: var(--keyviz-light, rgba(255, 255, 255, 0.55))
+		var(--keyviz-dark, rgba(255, 255, 255, 0.045));
+	--keyviz-key-top-border: var(--keyviz-light, rgba(20, 24, 33, 0.07))
+		var(--keyviz-dark, rgba(255, 255, 255, 0.06));
+	--keyviz-key-hover: var(--keyviz-light, rgba(255, 255, 255, 0.85))
+		var(--keyviz-dark, rgba(255, 255, 255, 0.1));
+	--keyviz-shadow: var(--keyviz-light, rgba(20, 24, 33, 0.3))
+		var(--keyviz-dark, rgba(0, 0, 0, 0.65));
+	--keyviz-text: var(--keyviz-light, #111111) var(--keyviz-dark, #f4f4f6);
+	--keyviz-text-secondary: var(--keyviz-light, #2b2b2b) var(--keyviz-dark, #dedee4);
+	--keyviz-text-option: var(--keyviz-light, #0a4677) var(--keyviz-dark, #a9d4ff);
+	--keyviz-dead: var(--keyviz-light, #7a0019) var(--keyviz-dark, #ffb3c0);
+	--keyviz-dead-bg: var(--keyviz-light, #fff0f3) var(--keyviz-dark, #3a1720);
+	--keyviz-active-bg: var(--keyviz-light, #ffe28a) var(--keyviz-dark, #5a4500);
+	--keyviz-active-border: var(--keyviz-light, #6b5200) var(--keyviz-dark, #ffe28a);
+	--keyviz-function-bg: var(--keyviz-light, #e9ecf1) var(--keyviz-dark, #1a202b);
+	--keyviz-overlay: var(--keyviz-light, #00405e) var(--keyviz-dark, #9fe3ff);
+	--keyviz-focus: var(--keyviz-light, #000000) var(--keyviz-dark, #ffffff);
+	--keyviz-focus-halo: var(--keyviz-light, #ffffff) var(--keyviz-dark, #000000);
+	--keyviz-badge-bg: var(--keyviz-light, #0a4677) var(--keyviz-dark, #a9d4ff);
+	--keyviz-badge-text: var(--keyviz-light, #ffffff) var(--keyviz-dark, #000000);
+	--keyviz-panel-bg: var(--keyviz-light, #ffffff) var(--keyviz-dark, #161b25);
+	--keyviz-panel-border: var(--keyviz-light, #687284) var(--keyviz-dark, #8a93a6);
+	--keyviz-finger-pinky: var(--keyviz-light, #ffe3ec) var(--keyviz-dark, #6d102f);
+	--keyviz-finger-ring: var(--keyviz-light, #fff1d6) var(--keyviz-dark, #4b3206);
+	--keyviz-finger-middle: var(--keyviz-light, #e4f6df) var(--keyviz-dark, #104014);
+	--keyviz-finger-index: var(--keyviz-light, #e0efff) var(--keyviz-dark, #0f3766);
+	--keyviz-finger-thumb: var(--keyviz-light, #efe6ff) var(--keyviz-dark, #491f7a);
+	--keyviz-key-min: 46px;
+	color: var(--keyviz-text);
+	font-family: var(--keyviz-font);
+	position: relative;
+}
+
+@media (prefers-color-scheme: dark) {
+	.keyviz-root:not([data-theme='light']) {
+		--keyviz-light: ;
+		--keyviz-dark: initial;
+	}
+}
+
+[data-theme='dark'] .keyviz-root,
+.keyviz-root[data-theme='dark'] {
+	--keyviz-light: ;
+	--keyviz-dark: initial;
+}
+
+[data-theme='light'] .keyviz-root,
+.keyviz-root[data-theme='light'] {
+	--keyviz-light: initial;
+	--keyviz-dark: ;
+}
+
+.keyviz-board {
+	background: var(--keyviz-board-bg);
+	border: 1px solid var(--keyviz-board-border);
+	border-radius: 14px;
+	overflow-x: auto;
+	padding: 8px;
+}
+
+.keyviz {
+	display: block;
+	font-family: var(--keyviz-font);
+	height: auto;
+	margin: 0 auto;
+	max-width: 100%;
+	min-width: calc(var(--keyviz-units) * var(--keyviz-key-min));
+	width: 100%;
+}
+
+.keyviz-cap {
+	fill: var(--keyviz-key-bg);
+	stroke: var(--keyviz-key-border);
+	stroke-width: 1px;
+}
+
+.keyviz-shadow {
+	fill: var(--keyviz-shadow);
+	stroke: none;
+}
+
+.keyviz-top {
+	fill: var(--keyviz-key-top);
+	pointer-events: none;
+	stroke: var(--keyviz-key-top-border);
+	stroke-width: 1px;
+}
+
+.keyviz-key:hover .keyviz-top {
+	fill: var(--keyviz-key-hover);
+}
+
+.keyviz-root .keyviz-dead .keyviz-cap {
+	fill: var(--keyviz-dead-bg);
+}
+
+[data-colors='fingers'] .keyviz-finger-pinky .keyviz-cap {
+	fill: var(--keyviz-finger-pinky);
+}
+[data-colors='fingers'] .keyviz-finger-ring .keyviz-cap {
+	fill: var(--keyviz-finger-ring);
+}
+[data-colors='fingers'] .keyviz-finger-middle .keyviz-cap {
+	fill: var(--keyviz-finger-middle);
+}
+[data-colors='fingers'] .keyviz-finger-index .keyviz-cap {
+	fill: var(--keyviz-finger-index);
+}
+[data-colors='fingers'] .keyviz-finger-thumb .keyviz-cap {
+	fill: var(--keyviz-finger-thumb);
+}
+
+.keyviz-key {
+	cursor: default;
+	outline: none;
+}
+
+.keyviz-dead,
+.keyviz-modifier {
+	cursor: pointer;
+}
+.keyviz-dead-hatch {
+	fill: none;
+	pointer-events: none;
+	stroke: var(--keyviz-dead-hatch, var(--keyviz-dead));
+	stroke-linecap: square;
+	stroke-opacity: var(--keyviz-light, 0.15) var(--keyviz-dark, 0.1);
+}
+
+.keyviz-root .keyviz-pressed .keyviz-cap,
+.keyviz-root .keyviz-dead [aria-pressed='true'] .keyviz-cap {
+	fill: var(--keyviz-active-bg);
+	stroke: var(--keyviz-active-border);
+	stroke-width: 2px;
+}
+.keyviz-badge {
+	pointer-events: none;
+}
+
+.keyviz-badge circle {
+	fill: var(--keyviz-badge-bg);
+	stroke: var(--keyviz-badge-text);
+	stroke-width: 1px;
+}
+
+.keyviz-badge text {
+	fill: var(--keyviz-badge-text);
+	font-family: var(--keyviz-font);
+	font-weight: 700;
+}
+.keyviz-root[data-movable='true'] .keyviz-key {
+	cursor: grab;
+	touch-action: none;
+}
+
+.keyviz-button {
+	outline: none;
+}
+
+.keyviz-button:focus-visible .keyviz-cap {
+	filter: drop-shadow(0 0 2px var(--keyviz-focus-halo));
+	paint-order: stroke;
+	stroke: var(--keyviz-focus);
+	stroke-width: 4px;
+}
+.keyviz-root .keyviz-blank .keyviz-cap {
+	fill: transparent;
+	stroke-dasharray: 4 3;
+}
+
+.keyviz-blank .keyviz-shadow,
+.keyviz-blank .keyviz-top {
+	display: none;
+}
+
+.keyviz-dimmed .keyviz-legends {
+	opacity: 0.55;
+}
+
+.keyviz-legend {
+	fill: var(--keyviz-text);
+	font-family: var(--keyviz-font);
+	font-weight: 500;
+	pointer-events: none;
+	user-select: none;
+}
+
+.keyviz-slot-shift,
+.keyviz-slot-shift_option {
+	fill: var(--keyviz-text-secondary);
+}
+
+.keyviz-slot-option,
+.keyviz-slot-shift_option {
+	fill: var(--keyviz-text-option);
+}
+
+.keyviz-kind-dead {
+	fill: var(--keyviz-dead);
+	font-weight: 700;
+}
+
+.keyviz-kind-overlay {
+	fill: var(--keyviz-overlay);
+}
+
+.keyviz-kind-function,
+.keyviz-kind-caption {
+	fill: var(--keyviz-text);
+	font-weight: 600;
+}
+
+.keyviz-mark {
+	fill-opacity: 0.75;
+	font-size: 0.7em;
+}
+
+.keyviz-root select,
+.keyviz-root button {
+	background: var(--keyviz-panel-bg);
+	border: 1px solid var(--keyviz-panel-border);
+	border-radius: 8px;
+	color: var(--keyviz-text);
+	cursor: pointer;
+	font: inherit;
+	min-block-size: 44px;
+	min-inline-size: 44px;
+	padding: 6px 12px;
+}
+
+.keyviz-root select:focus-visible,
+.keyviz-root button:focus-visible {
+	outline: 3px solid var(--keyviz-focus);
+	outline-offset: 2px;
+}
+
+.keyviz-table {
+	border-collapse: collapse;
+}
+
+.keyviz-table th,
+.keyviz-table td {
+	border: 1px solid var(--keyviz-key-border);
+	padding: 0.25em 0.6em;
+	text-align: center;
+}
+.keyviz-root[data-look='classic'] {
+	--keyviz-font: 'Noto Sans', 'Noto Sans Symbols', sans-serif;
+	--keyviz-classic-hue: 190deg;
+	--keyviz-classic-saturation: 100%;
+	--keyviz-classic-lightness: 70%;
+	--keyviz-classic-face-saturation: 87%;
+	--keyviz-classic-face-lightness: 65.5%;
+	--keyviz-classic-opacity: 35%;
+	--keyviz-classic-backdrop: rgb(9, 23, 52);
+	--keyviz-classic-rim-lift: 0.09;
+	--keyviz-classic-rim-chroma: 1.15;
+	--keyviz-classic-text: #ffffff;
+	--keyviz-classic-function: rgb(10, 10, 10);
+	--keyviz-classic-hover: rgba(255, 255, 255, 0.85);
+	--keyviz-classic-hover-text: #333333;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-board {
+	background-color: rgba(60, 60, 60, 0.15);
+	border: 1px solid hsla(225, 100%, 8%, 0.8);
+	border-radius: 16px;
+	box-shadow: rgba(255, 255, 255, 0.8) 0 1px 4px;
+	padding: 16px;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-cap {
+	fill: hsla(
+		var(--keyviz-classic-hue),
+		var(--keyviz-classic-face-saturation),
+		var(--keyviz-classic-face-lightness),
+		var(--keyviz-classic-opacity)
+	);
+	stroke: hsla(
+		var(--keyviz-classic-hue),
+		var(--keyviz-classic-saturation),
+		var(--keyviz-classic-lightness),
+		30%
+	);
+}
+.keyviz-root[data-look='classic'] .keyviz-shadow {
+	fill: oklch(
+		from
+			color-mix(
+				in srgb,
+				hsl(
+						var(--keyviz-classic-hue) var(--keyviz-classic-face-saturation)
+							var(--keyviz-classic-face-lightness)
+					)
+					var(--keyviz-classic-opacity),
+				var(--keyviz-classic-backdrop)
+			)
+			calc(l + var(--keyviz-classic-rim-lift)) calc(c * var(--keyviz-classic-rim-chroma)) h
+	);
+}
+.keyviz-root[data-look='classic'] :is(.keyviz-function, .keyviz-dead-whole) .keyviz-shadow {
+	fill: hsla(0, 0%, 80%, 70%);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-drop {
+	fill: rgba(0, 0, 0, 0.3);
+	filter: blur(3px);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-mask-cut {
+	stroke: none;
+}
+.keyviz-root[data-look='classic'] .keyviz-function {
+	--keyviz-classic-saturation: 0%;
+	--keyviz-classic-lightness: 100%;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-function .keyviz-cap {
+	fill: var(--keyviz-classic-function);
+	stroke: hsla(0, 0%, 100%, 35%);
+}
+.keyviz-root[data-look='classic'] .keyviz-dead-whole {
+	--keyviz-classic-saturation: 0%;
+	--keyviz-classic-lightness: 100%;
+}
+.keyviz-root[data-look='classic'] .keyviz-key {
+	--keyviz-classic-dead-face: hsla(
+		var(--keyviz-classic-hue),
+		var(--keyviz-classic-face-saturation),
+		var(--keyviz-classic-face-lightness),
+		35%
+	);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-hatched .keyviz-cap {
+	fill: transparent;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-live {
+	fill: var(--keyviz-classic-dead-face);
+	pointer-events: none;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-dead-hatch {
+	stroke: var(--keyviz-classic-dead-face);
+	stroke-opacity: 1;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-legends {
+	filter: drop-shadow(0 0 1px rgb(0, 0, 0)) drop-shadow(0 0 4px rgba(0, 0, 0, 0.8));
+}
+
+.keyviz-root[data-look='classic'] .keyviz-legend {
+	fill: var(--keyviz-classic-text);
+	font-family: var(--keyviz-font);
+	font-weight: 300;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-kind-dead {
+	fill: var(--keyviz-classic-text);
+	font-weight: 400;
+}
+.keyviz-root[data-look='classic'] :is(.keyviz-kind-function, .keyviz-kind-caption) {
+	fill: var(--keyviz-classic-text);
+	font-weight: 300;
+}
+
+.keyviz-root[data-look='classic'] :is(.keyviz-size-word, .keyviz-kind-caption) {
+	font-weight: 400;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-fn-shift {
+	font-weight: 700;
+}
+.keyviz-root[data-look='classic'] .keyviz-stacked {
+	font-weight: 500;
+}
+.keyviz-root[data-look='classic'] .keyviz-corner {
+	fill: var(--keyviz-classic-text);
+	font-weight: 300;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-cap,
+.keyviz-root[data-look='classic'] .keyviz-pressed .keyviz-cap,
+.keyviz-root[data-look='classic'] .keyviz-dead [aria-pressed='true'] .keyviz-cap {
+	fill: var(--keyviz-classic-hover);
+}
+
+.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-legend,
+.keyviz-root[data-look='classic'] .keyviz-pressed .keyviz-legend {
+	fill: var(--keyviz-classic-hover-text);
+	font-weight: 400;
+}
+
+.keyviz-root[data-look='classic'] .keyviz-key:hover .keyviz-legends,
+.keyviz-root[data-look='classic'] .keyviz-pressed .keyviz-legends {
+	filter: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.keyviz-top,
+	.keyviz-cap {
+		transition:
+			fill 120ms ease-out,
+			stroke 120ms ease-out;
+	}
+}
