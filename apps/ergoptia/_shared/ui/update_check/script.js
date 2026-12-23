@@ -240,6 +240,35 @@
 					});
 	}
 
+	/**
+	 * The failed check's health line: the last success, or none, and a week of
+	 * failures flagged with its likely cause.
+	 * @param {string} status The state's phase.
+	 */
+	function renderHealth(status) {
+		var line = document.getElementById('health');
+		var failed = status === 'error' || status === 'offline' || status === 'unavailable';
+		var known = failed && (typeof state.last_success_at === 'number' || isTrue(state.stale));
+		show('health', known);
+		line.className = known && isTrue(state.stale) ? 'health stale' : 'health';
+		if (!known) {
+			line.textContent = '';
+			return;
+		}
+		var sentences = [];
+		if (typeof state.last_success_at === 'number') {
+			var when = new Intl.DateTimeFormat(document.documentElement.lang || undefined, {
+				dateStyle: 'long',
+				timeStyle: 'short'
+			}).format(new Date(state.last_success_at * 1000));
+			sentences.push(t('update_check.last_success', { date: when }));
+		} else {
+			sentences.push(t('update_check.never_succeeded'));
+		}
+		if (isTrue(state.stale)) sentences.push(t('update_check.stale_failures'));
+		line.textContent = sentences.join(' ');
+	}
+
 	/** Renders the window from the current state, in the menu language. */
 	function render() {
 		document.getElementById('btn-close').textContent = t('common.close');
