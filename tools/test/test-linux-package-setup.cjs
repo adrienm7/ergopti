@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -54,7 +55,7 @@ try {
 			fs.writeFileSync(calls, '');
 			const result = spawnSync(bashExecutable(), [bashPath(hook), action], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, CALL_LOG: calls }
 			});
 			assert.equal(result.status, 0, result.stderr);
@@ -73,7 +74,7 @@ try {
 		]) {
 			const result = spawnSync(bashExecutable(), [bashPath(hook), 'configure'], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, CALL_LOG: calls, SETUP_STATUS: setupStatus }
 			});
 			assert.equal(result.status, hookStatus, `setup status ${setupStatus}: ${result.stderr}`);
@@ -99,7 +100,7 @@ try {
 				'version-test',
 				bashPath(driver)
 			],
-			{ encoding: 'utf8', timeout: 10000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(result.status, 0, result.stderr);
 		assert.equal(result.stdout, '7.8.9');
@@ -121,7 +122,11 @@ try {
 			[[bashPath(script), '--help'], sandbox],
 			[['install.sh', '--help'], bundle]
 		]) {
-			const result = spawnSync(bashExecutable(), args, { cwd, encoding: 'utf8', timeout: 10000 });
+			const result = spawnSync(bashExecutable(), args, {
+				cwd,
+				encoding: 'utf8',
+				timeout: HANG_BOUND_MS
+			});
 			assert.equal(result.status, 0, `bundle help: ${result.stderr}`);
 			assert.match(result.stdout, /--no-service/);
 		}
@@ -148,7 +153,7 @@ try {
 				const result = spawnSync(bashExecutable(), [bashPath(installer), '--prefix', flag], {
 					cwd,
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						...process.env,
 						HOME: bashPath(sandbox),
@@ -179,7 +184,7 @@ try {
 					{
 						cwd,
 						encoding: 'utf8',
-						timeout: 10000,
+						timeout: HANG_BOUND_MS,
 						env: {
 							...process.env,
 							PATH: `${bin}:/usr/bin:/bin`,
@@ -215,7 +220,7 @@ try {
 		for (const args of cases) {
 			const result = spawnSync(bashExecutable(), [bashPath(script), ...args], {
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, HOME: bashPath(sandbox), LC_ALL: 'C' }
 			});
 			assert.equal(
@@ -234,7 +239,7 @@ try {
 			],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, HOME: bashPath(sandbox), LC_ALL: 'C' }
 			}
 		);
@@ -258,7 +263,7 @@ try {
 		const replaced = spawnSync(
 			bashExecutable(),
 			[bashPath(owner), bashPath(driver), bashPath(shared), bashPath(regular)],
-			{ encoding: 'utf8', timeout: 10000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(replaced.status, 0, replaced.stderr);
 		assert.match(
@@ -281,7 +286,7 @@ try {
 			[bashPath(owner), bashPath(driver), bashPath(shared), bashPath(raced)],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, PATH: `${raceBin}:/usr/bin:/bin` }
 			}
 		);
@@ -308,7 +313,7 @@ try {
 				[bashPath(owner), bashPath(driver), bashPath(shared), bashPath(library)],
 				{
 					encoding: 'utf8',
-					timeout: 10000
+					timeout: HANG_BOUND_MS
 				}
 			);
 			assert.notEqual(owned.status, 0, `owner refuses ${kind}`);
@@ -320,7 +325,7 @@ try {
 				[bashPath(installer), '--prefix', bashPath(prefix), '--no-deps'],
 				{
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						...process.env,
 						HOME: bashPath(sandbox),
@@ -394,7 +399,7 @@ try {
 				[bashPath(installer), '--prefix', bashPath(prefix), '--no-deps', '--no-service'],
 				{
 					encoding: 'utf8',
-					timeout: 15000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						...process.env,
 						HOME: bashPath(sandbox),
@@ -416,7 +421,7 @@ try {
 					[bashPath(installer), '--prefix', bashPath(prefix), '--no-deps', '--no-service'],
 					{
 						encoding: 'utf8',
-						timeout: 15000,
+						timeout: HANG_BOUND_MS,
 						env: {
 							...process.env,
 							HOME: bashPath(sandbox),
@@ -449,7 +454,7 @@ try {
 				[bashPath(installer), '--prefix', bashPath(prefix), '--no-service', '--no-deps'],
 				{
 					encoding: 'utf8',
-					timeout: 15000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						...process.env,
 						HOME: bashPath(sandbox),
@@ -481,7 +486,7 @@ try {
 			],
 			{
 				encoding: 'utf8',
-				timeout: 10000
+				timeout: HANG_BOUND_MS
 			}
 		);
 		assert.equal(check.status, 0, check.stderr);
@@ -499,7 +504,7 @@ try {
 			spawnBashScript(
 				`${helper[0]}\n_install_payload_links_clear "$1" "$2" cp`,
 				[bashPath(planDest), bashPath(planSource)],
-				{ encoding: 'utf8', timeout: 10000 }
+				{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 		assert.equal(checkCp().status, 0, 'ordinary collision and unrelated hard link remain allowed');
 		fs.linkSync(path.join(planDest, 'owned'), path.join(sandbox, 'cp-plan-owned-alias'));
@@ -515,7 +520,7 @@ try {
 			const privateCheck = spawnBashScript(
 				`${helper[0]}\n_install_payload_links_clear "$1" "$2"`,
 				[bashPath(unrelated), bashPath(path.join(ROOT, 'apps/ergoptia/src/linux'))],
-				{ encoding: 'utf8', timeout: 10000 }
+				{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 			assert.equal(privateCheck.status, 0, privateCheck.stderr);
 		} finally {
@@ -540,7 +545,7 @@ try {
 		fs.symlinkSync(nativeTarget, nativeParent);
 		const planned = spawnSync(bashExecutable(), ['-c', text.slice(planStart, planEnd)], {
 			encoding: 'utf8',
-			timeout: 10000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				...process.env,
 				SETUP_PERMS_ONLY: 'false',
@@ -581,7 +586,7 @@ try {
 			]) {
 				const result = spawnSync(bashExecutable(), ['-c', luvBlock], {
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: { ...process.env, LIB_DIR: lib, NATIVE_LUV_STAGE: stage }
 				});
 				assert.equal(result.status, expected, result.stderr);
@@ -603,7 +608,7 @@ try {
 			[bashPath(installer), '--prefix', bashPath(prefix), '--no-service', '--no-deps'],
 			{
 				encoding: 'utf8',
-				timeout: 15000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					HOME: bashPath(sandbox),
@@ -653,7 +658,7 @@ try {
 			],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					HOME: sandbox,
@@ -675,7 +680,7 @@ try {
 			],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					HOME: sandbox,
@@ -709,7 +714,7 @@ try {
 			[bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh')), '--setup-perms'],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, HOME: sandbox, SUDO_UID: '1234', PATH: `${tools}:/usr/bin:/bin` }
 			}
 		);
@@ -726,14 +731,14 @@ try {
 			const minimal = spawnSync(
 				bashExecutable(),
 				[bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh')), ...args],
-				{ encoding: 'utf8', timeout: 10000, env: noHome }
+				{ encoding: 'utf8', timeout: HANG_BOUND_MS, env: noHome }
 			);
 			assert.equal(minimal.status, 0, `${args}: ${minimal.stderr}`);
 		}
 		const noPrefix = spawnSync(
 			bashExecutable(),
 			[bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'))],
-			{ encoding: 'utf8', timeout: 10000, env: noHome }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS, env: noHome }
 		);
 		assert.equal(noPrefix.status, 64, 'a normal install without HOME needs an explicit prefix');
 		fs.writeFileSync(
@@ -746,7 +751,7 @@ try {
 			[bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh')), '--setup-perms'],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					HOME: sandbox,
@@ -817,7 +822,7 @@ show-session) case "$2" in
 	);
 	const ambiguous = spawnSync(bashExecutable(), [bashPath(script), '--user', '1000'], {
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			HOME: bashPath(sandbox),
 			TEST_STUBS: bashPath(stubs),
@@ -833,7 +838,7 @@ show-session) case "$2" in
 	])) {
 		const failed = spawnSync(bashExecutable(), [bashPath(script), '--user', '1000'], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				HOME: bashPath(sandbox),
 				PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
@@ -854,7 +859,7 @@ show-session) case "$2" in
 	}
 	const result = spawnSync(bashExecutable(), [bashPath(script), '--active-sessions'], {
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			HOME: bashPath(sandbox),
 			PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
@@ -872,7 +877,7 @@ show-session) case "$2" in
 	assert.match(result.stderr, /Refusing a non-desktop account/, 'system account remains excluded');
 	const nonDesktop = spawnSync(bashExecutable(), [bashPath(script), '--user', '999'], {
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		env: { HOME: bashPath(sandbox), TEST_STUBS: bashPath(stubs), CALL_LOG: bashPath(callLog) }
 	});
 	assert.notEqual(nonDesktop.status, 0, 'explicit non-desktop requests remain refused');
@@ -900,7 +905,7 @@ show-session) case "$2" in
 	fs.writeFileSync(callLog, '');
 	const missingFirst = spawnSync(bashExecutable(), [bashPath(script), '--active-sessions'], {
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			HOME: bashPath(sandbox),
 			TEST_STUBS: bashPath(stubs),
@@ -920,7 +925,7 @@ show-session) case "$2" in
 	fs.writeFileSync(callLog, '');
 	const refusedFirst = spawnSync(bashExecutable(), [bashPath(script), '--active-sessions'], {
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			HOME: bashPath(sandbox),
 			TEST_STUBS: bashPath(stubs),
@@ -945,7 +950,7 @@ show-session) case "$2" in
 		fs.writeFileSync(callLog, '');
 		const dangling = spawnSync(bashExecutable(), [bashPath(script), '--user', '1000'], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: { HOME: bashPath(sandbox), TEST_STUBS: bashPath(stubs), CALL_LOG: bashPath(callLog) }
 		});
 		assert.equal(dangling.status, 78, dangling.stderr);
@@ -967,7 +972,7 @@ show-session) case "$2" in
 		fs.writeFileSync(callLog, '');
 		const refused = spawnSync(bashExecutable(), [bashPath(script), '--user', '1000'], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: { HOME: bashPath(sandbox), TEST_STUBS: bashPath(stubs), CALL_LOG: bashPath(callLog) }
 		});
 		assert.equal(refused.status, 78, 'directory cannot supply required configuration');
@@ -978,7 +983,7 @@ show-session) case "$2" in
 		fs.symlinkSync('/dev/null', config);
 		const masked = spawnSync(bashExecutable(), [bashPath(script), '--user', '1000'], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: { HOME: bashPath(sandbox), TEST_STUBS: bashPath(stubs), CALL_LOG: bashPath(callLog) }
 		});
 		assert.equal(masked.status, 0, 'administrator mask stays supported');
@@ -999,7 +1004,7 @@ show-session) case "$2" in
 	fs.writeFileSync(callLog, '');
 	const busybox = spawnSync(bashExecutable(), [bashPath(script), '--user', '1000'], {
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: { HOME: bashPath(sandbox), TEST_STUBS: bashPath(stubs), CALL_LOG: bashPath(callLog) }
 	});
 	assert.equal(busybox.status, 0, busybox.stderr || busybox.error?.message);
@@ -1085,7 +1090,7 @@ else echo "users input uinput"; fi`
 		fs.writeFileSync(callLog, '');
 		const launched = spawnSync(bashExecutable(), [bashPath(launcher), '--tray'], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				HOME: bashPath(sandbox),
 				TEST_PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
@@ -1239,7 +1244,7 @@ else echo "users input uinput"; fi`
 		fs.writeFileSync(callLog, '');
 		const launched = spawnSync(bashExecutable(), [bashPath(launcher), ...args], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				HOME: bashPath(sandbox),
 				TEST_PATH: scenario.startsWith('help-no-systemd-')
@@ -1315,7 +1320,7 @@ else echo "users input uinput"; fi`
 		fs.writeFileSync(callLog, '');
 		const launched = spawnSync(bashExecutable(), [bashPath(launcher), ...args], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				HOME: bashPath(sandbox),
 				TEST_PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
@@ -1359,7 +1364,7 @@ fi`
 	fs.writeFileSync(callLog, '');
 	const stopped = spawnSync(bashExecutable(), [bashPath(stopScript)], {
 		encoding: 'utf8',
-		timeout: 15000,
+		timeout: HANG_BOUND_MS,
 		env: { HOME: bashPath(sandbox), TEST_STUBS: bashPath(stubs), CALL_LOG: bashPath(callLog) }
 	});
 	assert.equal(stopped.status, 0, stopped.stderr || stopped.error?.message);
@@ -1379,7 +1384,7 @@ fi`
 		fs.writeFileSync(callLog, '');
 		const mismatch = spawnSync(bashExecutable(), [bashPath(stopScript)], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: { HOME: bashPath(sandbox), TEST_STUBS: bashPath(stubs), CALL_LOG: bashPath(callLog) }
 		});
 		assert.notEqual(mismatch.status, 0, 'inconsistent NSS identity must fail');
@@ -1420,7 +1425,7 @@ fi`
 		if (fs.existsSync(identityReceipt)) fs.unlinkSync(identityReceipt);
 		const result = spawnSync(bashExecutable(), [bashPath(rpmProgram)], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				HOME: bashPath(sandbox),
 				TEST_STUBS: bashPath(stubs),
@@ -1475,7 +1480,7 @@ fi`
 	const withoutGetent = (relative, ...args) =>
 		spawnSync(bashExecutable(), [bashPath(path.join(linuxRoot, relative)), ...args], {
 			encoding: 'utf8',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: bareEnv
 		});
 	for (const [relative, args] of [

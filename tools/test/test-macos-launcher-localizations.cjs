@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -69,7 +70,8 @@ expect(
 // Python-backed checks expect
 const PYTHON_CANDIDATES = process.platform === 'win32' ? ['python', 'python3'] : ['python3'];
 const python = PYTHON_CANDIDATES.find(
-	(command) => spawnSync(command, ['--version'], { encoding: 'utf8', timeout: 10000 }).status === 0
+	(command) =>
+		spawnSync(command, ['--version'], { encoding: 'utf8', timeout: HANG_BOUND_MS }).status === 0
 );
 if (!python) throw new Error('Python is required to run tools/build/launcher_localizations.py');
 const run = spawnSync(python, [HELPER], { encoding: 'utf8' });

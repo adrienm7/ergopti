@@ -2,6 +2,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -352,7 +353,7 @@ if (ahkIndex >= 0) {
 				].join('\n');
 				const probe = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', command], {
 					encoding: 'utf8',
-					timeout: 30000
+					timeout: HANG_BOUND_MS
 				});
 				assert.equal(
 					probe.status,
@@ -382,7 +383,7 @@ if (ahkIndex >= 0) {
 				].join('\n');
 				const probe = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', command], {
 					encoding: 'utf8',
-					timeout: 30000
+					timeout: HANG_BOUND_MS
 				});
 				assert.equal(
 					probe.status,
@@ -701,7 +702,7 @@ try {
 		const failedContract = spawnSync(process.execPath, ['--require', preload, __filename], {
 			encoding: 'utf8',
 			env: { ...process.env, GITHUB_ACTIONS: 'true' },
-			timeout: 30000
+			timeout: HANG_BOUND_MS
 		});
 		assert.equal(failedContract.status, 1, 'a native source contract must still fail the gate');
 		assert.ok(
@@ -759,7 +760,7 @@ const streamProgram = [
 try {
 	// Causal predecessor: the actual default pipe transport refuses this output.
 	const buffered = spawnSync(process.execPath, ['-e', streamProgram], {
-		timeout: 10000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(buffered.error && buffered.error.code, 'ENOBUFS');
 
@@ -767,7 +768,7 @@ try {
 	const results = path.join(directory, 'results.txt');
 	const captured = runFileBackedNative(process.execPath, ['-e', streamProgram], directory, {
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			...process.env,
 			ERGOPTI_AHK_RESULTS_FILE: results,
@@ -802,7 +803,7 @@ try {
 	const failedResults = path.join(failedDirectory, 'results.txt');
 	const failed = runFileBackedNative(process.execPath, ['-e', streamProgram], failedDirectory, {
 		encoding: 'utf8',
-		timeout: 10000,
+		timeout: HANG_BOUND_MS,
 		env: {
 			...process.env,
 			ERGOPTI_AHK_RESULTS_FILE: failedResults,
@@ -1829,7 +1830,7 @@ if (ahkIndex !== -1) {
 	const runner = path.join(root, SNAPSHOT16_RUNNER);
 	const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 	function snapshot16Git(args) {
-		const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 30000 });
+		const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: HANG_BOUND_MS });
 		assert.ifError(result.error);
 		assert.equal(result.signal, null);
 		assert.equal(result.status, 0, 'snapshot16 native source query refused');
@@ -1929,7 +1930,7 @@ if (ahkIndex !== -1) {
 				if (mode === 'dry') args.push('--dry-run');
 				const packet = runFileBackedNative(ahk, args, directory, {
 					cwd: root,
-					timeout: 30000,
+					timeout: HANG_BOUND_MS,
 					windowsHide: true,
 					env: { ...process.env, ERGOPTI_AHK_RESULTS_FILE: tap }
 				});

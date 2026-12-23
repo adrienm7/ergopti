@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -1188,7 +1189,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		{
 			cwd: ROOT,
 			encoding: 'utf8',
-			timeout: 30000,
+			timeout: HANG_BOUND_MS,
 			env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 		}
 	);
@@ -1210,7 +1211,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		{
 			cwd: ROOT,
 			encoding: 'utf8',
-			timeout: 30000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	check(
@@ -1241,7 +1242,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		{
 			cwd: ROOT,
 			encoding: 'utf8',
-			timeout: 30000,
+			timeout: HANG_BOUND_MS,
 			env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 		}
 	);
@@ -1345,7 +1346,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		{
 			cwd: path.join(ROOT, 'tools', 'diagnostics', 'program_actions'),
 			encoding: 'utf8',
-			timeout: 30000,
+			timeout: HANG_BOUND_MS,
 			env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
 		}
 	);

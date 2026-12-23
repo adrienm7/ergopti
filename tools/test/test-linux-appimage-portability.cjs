@@ -27,6 +27,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
@@ -1015,7 +1016,7 @@ if (process.platform === 'linux') {
 			[path.join(ROOT, 'tools/build/build-linux-appimage.sh')],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, BASH_ENV: missingProducer, ERGOPTI_LINUX_BUILD_DIR: isolatedBuild }
 			}
 		);
@@ -1027,7 +1028,7 @@ if (process.platform === 'linux') {
 			[path.join(ROOT, 'tools/build/build-linux-appimage.sh'), '--skip-appimage'],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: { ...process.env, BASH_ENV: missingProducer, ERGOPTI_LINUX_BUILD_DIR: isolatedBuild }
 			}
 		);
@@ -1051,7 +1052,7 @@ if (process.platform === 'linux') {
 			],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					BUILD_DIR: publicationRoot,
@@ -1075,7 +1076,7 @@ if (process.platform === 'linux') {
 			],
 			{
 				encoding: 'utf8',
-				timeout: 10000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					BUILD_DIR: publicationRoot,

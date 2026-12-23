@@ -41,6 +41,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const assert = require('node:assert/strict');
 const os = require('os');
@@ -314,7 +315,7 @@ if (!LUA) {
 		const run = spawnSync(LUA, [probePath, driverRoot, targetsPath, drv.stub ? '1' : '0'], {
 			cwd: ROOT,
 			encoding: 'utf8',
-			timeout: 120000
+			timeout: HANG_BOUND_MS
 		});
 
 		if (run.error) {
@@ -452,7 +453,7 @@ if (LUA && !fs.existsSync(CONFIG_PATHS)) {
 			cwd: ROOT,
 			encoding: 'utf8',
 			env,
-			timeout: 120000
+			timeout: HANG_BOUND_MS
 		});
 		if (run.error) {
 			errors.push(`config_paths [${c.label}]: could not run the probe — ${run.error.message}`);

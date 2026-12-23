@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 
 const assert = require('node:assert/strict');
@@ -28,7 +29,7 @@ function plan(args) {
 	const result = spawnSync(process.execPath, [cli, '--plan', '--range=HEAD..HEAD', ...args], {
 		cwd: root,
 		encoding: 'utf8',
-		timeout: 10000
+		timeout: HANG_BOUND_MS
 	});
 	assert.ifError(result.error);
 	assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);

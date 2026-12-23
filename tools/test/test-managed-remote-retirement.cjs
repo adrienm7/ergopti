@@ -3,6 +3,7 @@
 /** Exercise the actual managed fixture accept/retirement bodies on owned TCP. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -72,18 +73,18 @@ for (const [name, rows] of [
 			...fixturePorts,
 			...fixtureAuthorities
 		},
-		{ timeout: 5000 }
+		{ timeout: HANG_BOUND_MS }
 	);
 	assert.equal(typeof emitted, 'string');
 	const context = vm.createContext({});
-	vm.runInContext(emitted, context, { timeout: 5000 });
+	vm.runInContext(emitted, context, { timeout: HANG_BOUND_MS });
 	for (const [host, authority, suffix, port] of rows) {
 		for (const url of [authority + '/', authority, authority + suffix]) {
 			context.requestUrl = url;
 			context.requestHost = host;
 			assert.equal(
 				vm.runInContext('FindProxyForURL(requestUrl, requestHost)', context, {
-					timeout: 5000
+					timeout: HANG_BOUND_MS
 				}),
 				`PROXY 127.0.0.1:${port}`,
 				`${name}: exact owned HTTPS authority must select its relay without a path`
@@ -101,7 +102,7 @@ for (const [name, rows] of [
 			context.requestHost = requestHost;
 			assert.equal(
 				vm.runInContext('FindProxyForURL(requestUrl, requestHost)', context, {
-					timeout: 5000
+					timeout: HANG_BOUND_MS
 				}),
 				'PROXY refused.invalid:9',
 				`${name}: foreign authority cannot acquire an owned relay`
@@ -264,7 +265,7 @@ const ownedOutputResult = spawnSync(
 		'-Module',
 		path.join(__dirname, '../../apps/ergoptia/src/windows/vendor/ergopti_updater_download.ps1')
 	],
-	{ encoding: 'utf8', windowsHide: true, maxBuffer: 65536, timeout: 15000 }
+	{ encoding: 'utf8', windowsHide: true, maxBuffer: 65536, timeout: HANG_BOUND_MS }
 );
 assert.ifError(ownedOutputResult.error);
 assert.equal(ownedOutputResult.status, 0, ownedOutputResult.stdout + ownedOutputResult.stderr);
@@ -347,7 +348,7 @@ try {
 				path.join(__dirname, script),
 				...parameters
 			],
-			{ encoding: 'utf8', windowsHide: true, maxBuffer: 65536, timeout: 15000 }
+			{ encoding: 'utf8', windowsHide: true, maxBuffer: 65536, timeout: HANG_BOUND_MS }
 		);
 		assert.ifError(observed.error);
 		assert.equal(observed.status, 0, observed.stdout + observed.stderr);

@@ -31,6 +31,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -1147,7 +1148,7 @@ async function main() {
 			const nonce = crypto.randomBytes(16).toString('hex');
 			const result = spawnSync(ahk, ['/ErrorStdOut', wrapper], {
 				cwd: code.windows,
-				timeout: 120000,
+				timeout: HANG_BOUND_MS,
 				env: bootEnv(configRoot, nonce)
 			});
 			stage = `${fixture}/cold-verdict`;
@@ -1190,7 +1191,7 @@ async function main() {
 				const variantNonce = crypto.randomBytes(16).toString('hex');
 				const variant = spawnSync(ahk, ['/ErrorStdOut', wrapper], {
 					cwd: code.windows,
-					timeout: 120000,
+					timeout: HANG_BOUND_MS,
 					env: bootEnv(variantRoot, variantNonce)
 				});
 				diagnostics.capture(fixture, 'variant', variantRoot, variantNonce, variant);
@@ -1315,7 +1316,7 @@ async function main() {
 				clearAiOffVariant(code.windows);
 				const again = spawnSync(ahk, ['/ErrorStdOut', wrapper], {
 					cwd: code.windows,
-					timeout: 120000,
+					timeout: HANG_BOUND_MS,
 					env: bootEnv(confirmationRoot, confirmationNonce)
 				});
 				diagnostics.capture(fixture, 'confirm', confirmationRoot, confirmationNonce, again);
@@ -1357,7 +1358,7 @@ async function main() {
 				clearAiOffVariant(code.windows);
 				const second = spawnSync(ahk, ['/ErrorStdOut', wrapper], {
 					cwd: code.windows,
-					timeout: 120000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						...process.env,
 						LOCALAPPDATA: configRoot,

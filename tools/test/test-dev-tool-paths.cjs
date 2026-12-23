@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -244,7 +245,7 @@ function testPrivateSyncEncoding() {
 					cwd: temporary,
 					env: environment,
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					windowsHide: true
 				});
 				assert.ifError(result.error);

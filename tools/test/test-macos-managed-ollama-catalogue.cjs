@@ -3,6 +3,7 @@
 /** Receive portable catalogue input admission; native production has its own profile. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -15,7 +16,7 @@ const result = spawnSync(
 	{
 		cwd: path.resolve(__dirname, '../..'),
 		encoding: 'utf8',
-		timeout: 60000
+		timeout: HANG_BOUND_MS
 	}
 );
 assert.equal(result.error, undefined, 'the catalogue receiver must start');
@@ -31,7 +32,7 @@ process.stdout.write(result.stderr);
 const publication = spawnSync(
 	pythonExecutable(),
 	['tools/test/macos_managed_ollama_publication_test.py', '-v'],
-	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: 60000 }
+	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(publication.error, undefined, 'the native publication boundary must start');
 assert.equal(

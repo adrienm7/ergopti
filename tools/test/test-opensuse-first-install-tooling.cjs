@@ -2,6 +2,7 @@
 
 /** Exercise actual first-install prep wiring and closed native capability refusal receipts. */
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -72,7 +73,7 @@ const run = (file, env, cwd = root) => {
 		cwd,
 		env,
 		encoding: 'utf8',
-		timeout: 20000,
+		timeout: HANG_BOUND_MS,
 		maxBuffer: 8192
 	});
 	if (result.error || result.status === null || result.signal !== null) childrenTerminal = false;

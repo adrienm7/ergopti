@@ -8,6 +8,7 @@
  */
 'use strict';
 
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -34,7 +35,7 @@ function nativeSnapshots() {
 		const result = spawnSync(ahk, ['/ErrorStdOut', runner, '--only=metrics-history-reopen'], {
 			windowsHide: true,
 			encoding: 'utf8',
-			timeout: 60000,
+			timeout: HANG_BOUND_MS,
 			maxBuffer: 16 * 1024 * 1024,
 			// The fixture never reads stdin; do not keep an unused native pipe open.
 			stdio: ['ignore', 'pipe', 'pipe'],

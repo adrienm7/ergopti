@@ -38,6 +38,7 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -450,7 +451,7 @@ function plan(work, inputs) {
 		{
 			cwd: work,
 			encoding: 'utf8',
-			timeout: 60000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				...GIT_ENV,
 				FAST_REF: 'dev',

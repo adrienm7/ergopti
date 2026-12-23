@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const childProcess = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -148,7 +149,7 @@ try {
 		const command = `source ${shellQuote(bashPath(MIGRATOR))}; migrate_canonical_packs ${shellQuote(bashPath(source))} ${shellQuote(bashPath(previous))} ${shellQuote(bashPath(user))}`;
 		const refused = childProcess.spawnSync(bashExecutable(), ['-c', command], {
 			encoding: 'utf8',
-			timeout: 3000
+			timeout: HANG_BOUND_MS
 		});
 		if (refused.error || refused.status === 0)
 			fail(`invalid marker ${index} must be promptly refused`);
@@ -182,7 +183,7 @@ try {
 			const command = `source ${shellQuote(bashPath(MIGRATOR))}; migrate_canonical_packs ${shellQuote(bashPath(source))} ${shellQuote(bashPath(previous))} ${shellQuote(bashPath(user))}`;
 			const refused = childProcess.spawnSync(bashExecutable(), ['-c', command], {
 				encoding: 'utf8',
-				timeout: 3000
+				timeout: HANG_BOUND_MS
 			});
 			if (refused.error || refused.status === 0) fail(`${kind} marker must be refused`);
 			if (fs.readFileSync(path.join(user, 'seed.toml'), 'utf8') !== 'old\n')
@@ -231,7 +232,7 @@ exit "$result"
 			const command = `source ${shellQuote(bashPath(MIGRATOR))}; migrate_canonical_packs ${shellQuote(bashPath(root))} ${shellQuote(bashPath(root))} ${shellQuote(bashPath(user))}`;
 			const refused = childProcess.spawnSync(bashExecutable(), ['-c', command], {
 				encoding: 'utf8',
-				timeout: 3000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					PATH: `${bin}:${process.env.PATH}`,
@@ -270,7 +271,7 @@ exit "$result"
 		].join('; ');
 		const result = childProcess.spawnSync(bashExecutable(), ['-c', command], {
 			encoding: 'utf8',
-			timeout: 3000
+			timeout: HANG_BOUND_MS
 		});
 		if (result.status !== 0) fail(`stale marker collision was not preserved: ${result.stderr}`);
 	}
@@ -299,7 +300,7 @@ exit "$result"
 		const command = `source ${shellQuote(bashPath(MIGRATOR))}; migrate_canonical_packs ${shellQuote(bashPath(source))} ${shellQuote(bashPath(previous))} ${shellQuote(bashPath(user))}`;
 		const refused = childProcess.spawnSync(bashExecutable(), ['-c', command], {
 			encoding: 'utf8',
-			timeout: 3000
+			timeout: HANG_BOUND_MS
 		});
 		if (refused.error || refused.status === 0) fail(`${kind} backup was not promptly refused`);
 		for (const name of ['a.toml', 'z.toml']) {

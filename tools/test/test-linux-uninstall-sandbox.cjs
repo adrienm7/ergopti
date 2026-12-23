@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -73,7 +74,7 @@ try {
 			[bashPath(script), '--wait-owner', `${process.pid}:1`, '--check'],
 			{
 				encoding: 'utf8',
-				timeout: 15000,
+				timeout: HANG_BOUND_MS,
 				env: { HOME: home, PATH: `${waitStubs}:/usr/bin:/bin`, LANG: 'C' }
 			}
 		);
@@ -85,7 +86,7 @@ try {
 		spawnSync(bashExecutable(), [bashPath(script), '--prefix', bashPath(prefix), ...args], {
 			encoding: 'utf8',
 			input: '',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				HOME: bashPath(home),
 				PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
@@ -132,7 +133,7 @@ try {
 			[bashPath(script), '--prefix', bashPath(other), '--yes'],
 			{
 				encoding: 'utf8',
-				timeout: 15000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					HOME: bashPath(home),
 					XDG_CONFIG_HOME: bashPath(configAlias),
@@ -213,7 +214,7 @@ try {
 			[bashPath(script), '--prefix', bashPath(prefix), '--check'],
 			{
 				encoding: 'utf8',
-				timeout: 15000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
 					XDG_CONFIG_HOME: bashPath(path.join(home, '.config'))
@@ -250,7 +251,7 @@ try {
 				[bashPath(script), '--prefix', bashPath(otherPrefix), '--yes'],
 				{
 					encoding: 'utf8',
-					timeout: 15000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
 						XDG_CONFIG_HOME: bashPath(path.join(home, '.config'))
@@ -264,7 +265,7 @@ try {
 				[bashPath(script), '--prefix', bashPath(otherPrefix), '--yes'],
 				{
 					encoding: 'utf8',
-					timeout: 15000,
+					timeout: HANG_BOUND_MS,
 					env: {
 						PATH: `${bashPath(stubs)}:/usr/bin:/bin`,
 						XDG_CONFIG_HOME: bashPath(path.join(home, '.config')),
@@ -311,7 +312,11 @@ try {
 				script,
 				prefix
 			],
-			{ encoding: 'utf8', timeout: 15000, env: { ...process.env, HOME: home, XDG_RUNTIME_DIR: '' } }
+			{
+				encoding: 'utf8',
+				timeout: HANG_BOUND_MS,
+				env: { ...process.env, HOME: home, XDG_RUNTIME_DIR: '' }
+			}
 		);
 		assert.equal(lockedRemoval.status, 75, lockedRemoval.stderr);
 		assert.match(lockedRemoval.stderr, /code=busy role=lock/);
@@ -367,7 +372,7 @@ try {
 			[bashPath(script), '--prefix', bashPath(nestedPrefix), '--check'],
 			{
 				encoding: 'utf8',
-				timeout: 15000,
+				timeout: HANG_BOUND_MS,
 				env: { HOME: bashPath(home), PATH: `${bashPath(stubs)}:/usr/bin:/bin` }
 			}
 		);
@@ -578,7 +583,7 @@ try {
 		spawnSync(bashExecutable(), [bashPath(path.join(packaged, 'uninstall.sh')), ...args], {
 			encoding: 'utf8',
 			input: '',
-			timeout: 15000,
+			timeout: HANG_BOUND_MS,
 			env: {
 				HOME: bashPath(home),
 				PATH: bashPath(bare),
@@ -659,7 +664,7 @@ try {
 		const recorded = spawnSync(
 			bashExecutable(),
 			[path.join(nativeDriver, 'install/ownership.sh'), nativeDriver, nativeShared, nativeLibrary],
-			{ encoding: 'utf8', env: nativeEnv, timeout: 15000 }
+			{ encoding: 'utf8', env: nativeEnv, timeout: HANG_BOUND_MS }
 		);
 		if (recorded.status !== 0) nativeFailures.push(`payload receipt: ${recorded.stderr.trim()}`);
 		if (recorded.status === 0) {
@@ -684,7 +689,7 @@ try {
 					],
 					{
 						encoding: 'utf8',
-						timeout: 15000,
+						timeout: HANG_BOUND_MS,
 						env: {
 							...nativeEnv,
 							PATH: `${badChecksumBin}:${nativeEnv.PATH}`,
@@ -723,7 +728,7 @@ try {
 						nativeShared,
 						nativeLibrary
 					],
-					{ encoding: 'utf8', env: nativeEnv, timeout: 15000 }
+					{ encoding: 'utf8', env: nativeEnv, timeout: HANG_BOUND_MS }
 				);
 				assert.equal(refused.error, undefined, 'the actual ownership helper must finish');
 				assert.equal(refused.signal, null, 'filename refusal must complete without a signal');
@@ -871,7 +876,7 @@ print(json.dumps(results))
 				nativeManifest,
 				nativeWrapper
 			],
-			{ encoding: 'utf8', env: nativeEnv, timeout: 30000 }
+			{ encoding: 'utf8', env: nativeEnv, timeout: HANG_BOUND_MS }
 		);
 		assert.equal(startupAdmission.error, undefined, 'the native startup matrix must finish');
 		assert.equal(startupAdmission.status, 0, startupAdmission.stderr);
@@ -911,7 +916,7 @@ print(json.dumps(results))
 		const startup = spawnSync(
 			bashExecutable(),
 			[path.join(nativeLibrary, 'linux/install/start_at_login.sh'), 'enable'],
-			{ encoding: 'utf8', env: nativeEnv, timeout: 15000 }
+			{ encoding: 'utf8', env: nativeEnv, timeout: HANG_BOUND_MS }
 		);
 		if (startup.status !== 0) nativeFailures.push(`startup publication: ${startup.stderr.trim()}`);
 		const startupDigest = createHash('sha256').update(fs.readFileSync(nativeDesktop)).digest('hex');
@@ -925,7 +930,7 @@ print(json.dumps(results))
 		const nativeRemoved = spawnSync(bashExecutable(), [script, '--prefix', nativePrefix, '--yes'], {
 			encoding: 'utf8',
 			env: nativeEnv,
-			timeout: 15000
+			timeout: HANG_BOUND_MS
 		});
 		if (nativeRemoved.status !== 0)
 			nativeFailures.push(`uninstall: ${nativeRemoved.stderr.trim()}`);
@@ -1049,7 +1054,7 @@ assert results[2].get('status') == 0, 'a reused PID cannot retain a previous own
 			],
 			{
 				encoding: 'utf8',
-				timeout: 12000,
+				timeout: HANG_BOUND_MS,
 				env: {
 					...process.env,
 					HOME: home,
@@ -1244,7 +1249,7 @@ if (process.platform === 'linux') {
 	const transaction = spawnSync(
 		pythonExecutable(),
 		[path.join(ROOT, 'tools/test/linux_uninstall_transaction_test.py'), ROOT],
-		{ encoding: 'utf8', timeout: 60000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	const diagnostics = [transaction.stdout, transaction.stderr]
 		.filter((value) => typeof value === 'string')

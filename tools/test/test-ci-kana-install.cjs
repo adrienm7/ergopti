@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -64,7 +65,7 @@ try {
 		const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', script], {
 			env,
 			encoding: 'utf8',
-			timeout: 30000
+			timeout: HANG_BOUND_MS
 		});
 		assert.equal(result.error, undefined, `${missing}: ${result.error}`);
 		assert.equal(result.status, 0, `${missing}: ${result.stdout}\n${result.stderr}`);
@@ -75,7 +76,7 @@ try {
 	);
 	const compiled = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', script], {
 		encoding: 'utf8',
-		timeout: 30000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(compiled.error, undefined, String(compiled.error));
 	assert.equal(compiled.status, 0, `${compiled.stdout}\n${compiled.stderr}`);
@@ -121,7 +122,7 @@ public static class KanaButtonFixture {
 	);
 	const buttons = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-File', script], {
 		encoding: 'utf8',
-		timeout: 30000
+		timeout: HANG_BOUND_MS
 	});
 	assert.equal(buttons.error, undefined, String(buttons.error));
 	assert.equal(buttons.status, 0, `${buttons.stdout}\n${buttons.stderr}`);
@@ -145,7 +146,7 @@ public static class KanaButtonFixture {
 		['-NoProfile', '-NonInteractive', '-File', script],
 		{
 			encoding: 'utf8',
-			timeout: 30000
+			timeout: HANG_BOUND_MS
 		}
 	);
 	assert.equal(staleWindow.error, undefined, String(staleWindow.error));

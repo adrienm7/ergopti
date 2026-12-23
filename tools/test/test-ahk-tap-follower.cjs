@@ -2,6 +2,7 @@
 'use strict';
 
 /** Requires live display routing while retaining the native TAP/exit authorities. */
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -117,7 +118,7 @@ if (require.main === module) {
 		discovered = spawnSync(
 			pwsh,
 			['-NoProfile', '-NonInteractive', '-Command', '$PSVersionTable.PSVersion.ToString()'],
-			{ encoding: 'utf8', timeout: 60000 }
+			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		if (!discovered.error || discovered.error.code !== 'ETIMEDOUT') break;
 		console.warn(`${pwsh} version probe timed out (attempt ${attempt}/3); retrying.`);
@@ -134,7 +135,7 @@ if (require.main === module) {
 			'-Helper',
 			path.join(root, 'tools/ci/ahk-tap-follower.ps1')
 		],
-		{ encoding: 'utf8', timeout: 30000 }
+		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 	);
 	assert.equal(result.error, undefined);
 	assert.equal(result.status, 0, result.stdout + result.stderr);

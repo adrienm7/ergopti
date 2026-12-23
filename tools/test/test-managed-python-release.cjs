@@ -3,6 +3,7 @@
 /** Independent native bootstrap pin, drift and shell-admission controls. */
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -224,7 +225,7 @@ for (const prefix of nativePrefixes) {
 		fs.copyFileSync(generatedShell, shell);
 		const parser = spawnSync(bashExecutable(), ['-n', bashPath(shell)], {
 			encoding: 'utf8',
-			timeout: 10000
+			timeout: HANG_BOUND_MS
 		});
 		assert.equal(parser.error, undefined);
 		assert.equal(parser.status, 0, parser.stderr);
@@ -258,7 +259,7 @@ for (const prefix of nativePrefixes) {
 				],
 				{
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: { ...process.env, ERGOPTI_NATIVE_ARCH: nativeArchitecture }
 				}
 			);
@@ -281,7 +282,7 @@ for (const prefix of nativePrefixes) {
 				],
 				{
 					encoding: 'utf8',
-					timeout: 10000,
+					timeout: HANG_BOUND_MS,
 					env: { ...process.env, ERGOPTI_NATIVE_ARCH: unsupported }
 				}
 			);
@@ -304,7 +305,11 @@ for (const prefix of nativePrefixes) {
 				'ergopti-native-python-hostless',
 				bashPath(shell)
 			],
-			{ encoding: 'utf8', timeout: 10000, env: { ...process.env, ERGOPTI_NATIVE_ARCH: 'arm64' } }
+			{
+				encoding: 'utf8',
+				timeout: HANG_BOUND_MS,
+				env: { ...process.env, ERGOPTI_NATIVE_ARCH: 'arm64' }
+			}
 		);
 		assert.equal(hostless.error, undefined);
 		assert.equal(hostless.status, 78, hostless.stderr);

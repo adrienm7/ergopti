@@ -1,6 +1,7 @@
 // tools/test/test-linux-xi2-cookie-ci-contract.cjs
 // Source controls for the isolated non-input native receiving cut; no native runs.
 'use strict';
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
@@ -648,7 +649,7 @@ const portable = spawnSync(
 	{
 		cwd: ROOT,
 		encoding: 'utf8',
-		timeout: 30000,
+		timeout: HANG_BOUND_MS,
 		maxBuffer: 65536,
 		shell: false
 	}

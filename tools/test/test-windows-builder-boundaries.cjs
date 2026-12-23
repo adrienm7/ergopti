@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -100,7 +101,7 @@ Write-Output '[OK] literal builder paths and strict schema kind'
 		for (const host of POWERSHELL_HOSTS) {
 			const result = spawnSync(host, ['-NoProfile', '-NonInteractive', '-File', script], {
 				encoding: 'utf8',
-				timeout: 30000,
+				timeout: HANG_BOUND_MS,
 				windowsHide: true
 			});
 			if (host === 'pwsh' && process.platform === 'win32' && result.error?.code === 'ENOENT')

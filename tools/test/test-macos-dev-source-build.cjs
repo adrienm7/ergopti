@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -122,7 +123,7 @@ try {
 			spawnSync(bashExecutable(), [BUILD], {
 				encoding: 'utf8',
 				env: { ...process.env, ERGOPTI_RELEASE: 'false', ...environment },
-				timeout: 60000
+				timeout: HANG_BOUND_MS
 			});
 		check('the real build refuses a developer source release before building', () => {
 			const result = run({ ERGOPTI_DEV_SOURCE: '1', ERGOPTI_RELEASE: 'true' });
