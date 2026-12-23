@@ -425,7 +425,7 @@
 		"download": "Install the layout",
 		"try": "Try it in your browser",
 		"board": "The {@layout} keyboard",
-		"version": "Version {version}.",
+		"version": "{@layout} layout, version {version}.",
 		"numbers": {
 			"title": "What changes under your fingers.",
 			"lead": "Measured on one million French Wikipedia sentences, next to AZERTY.",
@@ -656,6 +656,7 @@
 		"description": "The stable releases of {@app} and {@layout} with their dates, newest first, each linked to its notes and files.",
 		"heading": "Changelog",
 		"lead": "Every stable release, newest first. Dates are in Paris time.",
+		"release": "{@app} {version}",
 		"notes": "Notes and files of {version}",
 		"prereleases": {
 			"one": "{count} test version before it",
@@ -674,7 +675,7 @@
 			"kicker": "The layout alone",
 			"lead": "Step by step on each system. Skip this if you install {@app}."
 		},
-		"release": "Version {version}, {date}",
+		"release": "{@app} {version}, {date}",
 		"steps": {
 			"windows": [
 				"Download the installer and open it.",

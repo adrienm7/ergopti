@@ -425,7 +425,7 @@
 		"download": "Installer la disposition",
 		"try": "L’essayer dans le navigateur",
 		"board": "Le clavier {@layout}",
-		"version": "Version {version}.",
+		"version": "Disposition {@layout}, version {version}.",
 		"numbers": {
 			"title": "Ce qui change sous vos doigts.",
 			"lead": "Mesuré sur un million de phrases de Wikipédia en français, à côté de l’AZERTY.",
@@ -656,6 +656,7 @@
 		"description": "Les versions stables d’{@app} et d’{@layout} avec leurs dates, de la plus récente à la plus ancienne, chacune avec ses notes et ses fichiers.",
 		"heading": "Versions",
 		"lead": "Toutes les versions stables, la plus récente d’abord. Les dates sont à l’heure de Paris.",
+		"release": "{@app} {version}",
 		"notes": "Notes et fichiers de la {version}",
 		"prereleases": {
 			"one": "{count} version de test avant elle",
@@ -674,7 +675,7 @@
 			"kicker": "La disposition seule",
 			"lead": "Étape par étape sur chaque système. Inutile si vous installez {@app}."
 		},
-		"release": "Version {version}, {date}",
+		"release": "{@app} {version}, {date}",
 		"steps": {
 			"windows": [
 				"Téléchargez l’installateur et ouvrez-le.",
