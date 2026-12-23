@@ -239,9 +239,10 @@ _StarSlotAdmission() {
 
 /**
  * Reads plain effective output without advancing the registry dead-key machine.
- * @param {Map} Probe - One probe's memo: the number-row mode and the Ergopti base
- *   tables do not change between the keys of a probe, so each is read once, when
- *   a key first needs it, instead of once per catalogue key.
+ * @param {Map} Probe - One probe's memo: the foreground layout, the number-row
+ *   mode and the Ergopti base tables do not change between the keys of a probe,
+ *   so each is read once, when a key first needs it, instead of once per
+ *   catalogue key.
  */
 _StarSlotEffectivePlain(Probe, Code, Scan, Native) {
 	global Features, KLE_Model, KLE_KeyCodes, KLE_LevelIndex, KEYLAYOUT_NEUTRAL_STATE, TapHold
@@ -250,7 +251,9 @@ _StarSlotEffectivePlain(Probe, Code, Scan, Native) {
 	if TapId != "" && TapHoldIsActive(TapHold, TapId)
 		return { Count: 0, Text: "" }
 	; « Also reorder the three edge keys » types the other level.
-	Edge := NumberRowEdgeText(Numeric, false, NumberRowForegroundLayout(), false)
+	if !Probe.Has("foreground_layout")
+		Probe["foreground_layout"] := NumberRowForegroundLayout()
+	Edge := NumberRowEdgeText(Numeric, false, Probe["foreground_layout"], false)
 	if Edge != ""
 		return { Count: StrLen(Edge), Text: Edge }
 	if !Probe.Has("effective_number_row")
@@ -260,7 +263,7 @@ _StarSlotEffectivePlain(Probe, Code, Scan, Native) {
 			return { Count: 1, Text: Numeric == 0x0B ? "0" : String(Numeric - 1) }
 	} else if !KeylayoutEmulation_LayerIsActive(ConfigLeaf.ERGOPTI_BASE) {
 		; « Symbols first » on the native or built-in row (NumberRowSymbolsFirstText).
-		Swapped := NumberRowSymbolsFirstText(Numeric, false, NumberRowForegroundLayout(), false)
+		Swapped := NumberRowSymbolsFirstText(Numeric, false, Probe["foreground_layout"], false)
 		if Swapped != ""
 			return { Count: StrLen(Swapped), Text: Swapped }
 	}
