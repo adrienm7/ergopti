@@ -10,10 +10,9 @@
 --- settings) and deploying the result to the KE config directory.
 ---
 --- FEATURES & RATIONALE:
---- 1. CapsWord Priority: keyboard/data/capsword.json is loaded first so CapsWord
----    activation always takes precedence over any tap/hold or combo rule that shares
----    the same key — without this ordering, RCmd+CapsLock combos could steal the
----    event before CapsWord’s simultaneous matcher fires.
+--- 1. CapsWord Follows the Pairs: a key pair's own setting decides whether it
+---    starts CapsWord, so capsword.json's fixed starts are not deployed and its
+---    exits come right behind the pairs, ahead of the layer and the tap-holds.
 --- 2. Physical State Tracking: every tap/hold rule sets ke_held_<key_code>=1
 ---    on key_down and clears it on key_up, letting combo and sentinel rules
 ---    distinguish real physical presses from emulated tap outputs.
@@ -2294,26 +2293,60 @@ local function is_capsword_setting_exit(manipulator)
 	return from.pointing_button ~= nil or CAPSWORD_SETTING_EXIT_KEYS[from.key_code] == true
 end
 
---- The deployed CapsWord rule: capsword.json without the exits the settings own.
+--- Whether one CapsWord manipulator turns CapsWord on. The two of capsword.json
+--- fire for any key holding right Option or the layer, whatever that key's own
+--- pair with Caps Lock was set to: they are not deployed, so the pair decides.
+--- @param manipulator table Karabiner manipulator.
+--- @return boolean
+local function is_capsword_start(manipulator)
+	for _, event in ipairs(manipulator.to or {}) do
+		local variable = event.set_variable
+		if variable and variable.name == "capsword" and variable.value == 1 then return true end
+	end
+	return false
+end
+
+--- The deployed CapsWord rule: capsword.json without the exits the settings own
+--- and without the starts the key pairs own.
 --- The kept manipulators are the decoded tables themselves, so the build's
 --- shared-table refusal still sees what the JSON codec returned.
 --- @param rule table Decoded capsword.json (the anchor keeps its own copy).
 --- @return table rule Deployable rule.
-local function capsword_without_setting_exits(rule)
+local function deployable_capsword(rule)
 	local deployed = {}
 	for field, value in pairs(rule) do deployed[field] = value end
 	local kept = {}
 	for _, manipulator in ipairs(rule.manipulators or {}) do
-		if not is_capsword_setting_exit(manipulator) then kept[#kept + 1] = manipulator end
+		if not is_capsword_setting_exit(manipulator) and not is_capsword_start(manipulator) then
+			kept[#kept + 1] = manipulator
+		end
 	end
 	deployed.manipulators = kept
 	return deployed
 end
 
+--- Moves the CapsWord rule right behind the key pairs' rules, which so take
+--- their second key first: a pair that deletes acts, and keeps CapsWord on,
+--- instead of ending it as Caps Lock alone does. The pair that starts CapsWord
+--- does not match while it is on, so it still ends it here.
+--- @param rules table Rule list, CapsWord first; changed in place.
+--- @param capsword_rule table|nil The deployed CapsWord rule.
+--- @param pair_rules table Set of the key pairs' rules.
+local function place_capsword_behind_pairs(rules, capsword_rule, pair_rules)
+	if capsword_rule == nil then return end
+	assert(rules[1] == capsword_rule, "the CapsWord rule must be built first")
+	local last_pair = 1
+	for index, rule in ipairs(rules) do
+		if pair_rules[rule] then last_pair = index end
+	end
+	table.remove(rules, 1)
+	table.insert(rules, last_pair, capsword_rule)
+end
+
 --- Assembles the full Karabiner JSON structure from current state.
 ---
 --- Rule priority order (highest → lowest):
----   1. CapsWord (must win against any combo or tap/hold sharing its keys)
+---   1. CapsWord exits (built first, deployed right behind the key pairs)
 ---   2. Dynamic modifier combo rules (before the navigation layer)
 ---   3. Script-control sentinel rules
 ---   4. The navigation layer (state.nav_layer), then the always-on combos
@@ -2433,13 +2466,13 @@ function M.build_karabiner_json(
 	local tap_hold_rule_of = {}
 
 
-	-- CapsWord must be first — it must match before any modifier combo or
-	-- tap/hold rule so that RCmd+CapsLock activates CapsWord regardless of
-	-- whatever else is mapped to those keys.
+	-- CapsWord is built first, where every older release deployed it, for the
+	-- historical graph captured below; place_capsword_behind_pairs then moves it.
 	local capsword_rule = load_json_file(shared_dir .. "capsword.json")
+	local deployed_capsword = nil
 	if capsword_rule then
 		legacy_static_anchors.capsword = deep_copy(capsword_rule)
-		local deployed_capsword = capsword_without_setting_exits(capsword_rule)
+		deployed_capsword = deployable_capsword(capsword_rule)
 		legacy_static_rule_of[deployed_capsword] = capsword_rule
 		all_rules[#all_rules + 1] = deployed_capsword
 	else
@@ -2686,6 +2719,7 @@ function M.build_karabiner_json(
 	-- deployed these rules without it (the tap-hold rules' historical graph is
 	-- built apart, by build_tap_hold_rule's historical reconstruction).
 	for rule in pairs(key_combination_rules) do apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
+	place_capsword_behind_pairs(all_rules, deployed_capsword, key_combination_rules)
 	apply_pair_press_order(all_rules, key_combination_rules)
 	all_rules = TapDanceBuilder.first(all_rules, tap_dance_rules, legacy_tap_hold_rules)
 
@@ -2774,9 +2808,9 @@ function M.build_karabiner_json(
 	end
 
 	-- The emulated layout's custom modifier on Caps Lock (caps_lock_level_rule),
-	-- after the capture above: no older release deployed it. CapsWord comes
-	-- first and keeps its own Caps Lock triggers (AltGr or the layer with Caps
-	-- Lock turns it on, Caps Lock ends an active one); a tap or hold the user
+	-- after the capture above: no older release deployed it. CapsWord's rule and
+	-- the key pairs come first (Caps Lock ends an active CapsWord, a pair with
+	-- Caps Lock second runs its own action); a tap or hold the user
 	-- assigned to Caps Lock wins over the level, which is then not generated.
 	-- Otherwise the rule takes the place of Caps Lock's passthrough rule.
 	if state.caps_lock_level == true then

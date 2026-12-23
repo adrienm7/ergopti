@@ -449,8 +449,13 @@ helpers.with_fresh_modules({
 						local engine = engine_for(tap_only)
 						engine:down(first)
 						engine:clear()
-						-- CapsWord's AltGr+CapsLock rule runs before every combo by design.
-						if is_combo_rule(engine:down(second), first) then
+						local taken = engine:down(second)
+						-- A pair's own setting decides, Caps Lock under AltGr included: a
+						-- fixed CapsWord rule used to take that key before every combo.
+						if second == "caps_lock" then
+							helpers.assert_true(is_combo_rule(taken, first), combo_def.id .. ": the pair must take Caps Lock")
+						end
+						if is_combo_rule(taken, first) then
 							if within_timeout then covered = covered + 1 end
 							helpers.assert_eq(table.concat(keys_typed(engine), ","), "delete_forward",
 								combo_def.id .. ": a combo with no hold must type its tap when its second key goes down")
@@ -986,8 +991,13 @@ helpers.with_fresh_modules({
 								local context = action.id .. " on " .. key_code .. " (hold " .. hold .. ") under "
 									.. table.concat(state, "+")
 								local engine = engine_for(rules, state)
-								-- CapsWord's AltGr+CapsLock rule takes that chord first by design.
-								if is_own_rule(engine:down(key_code), key_code) then
+								local taken = engine:down(key_code)
+								-- Nothing takes Caps Lock before its own rule under a held
+								-- modifier: a fixed CapsWord rule used to, under AltGr.
+								if key_code == "caps_lock" then
+									helpers.assert_true(is_own_rule(taken, key_code), context .. ": Caps Lock's own rule must run")
+								end
+								if is_own_rule(taken, key_code) then
 									covered = covered + 1
 									for _, held in ipairs(state) do
 										helpers.assert_true(engine:pressed()[held] == true,

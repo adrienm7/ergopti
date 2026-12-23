@@ -22,14 +22,22 @@ local function quartz_flags(physical)
 end
 
 helpers.describe("CapsWord native graph and shared control tags", function()
-	helpers.it("emits an activation edge for the actual AltGr plus CapsLock path", function()
+	helpers.it("emits an activation edge for a pair that starts CapsWord", function()
 		helpers.with_stub_scope({ "keyboard.engine.runtime.generator", "core.logger.engine.logger", "core.fs.adapters.file_system" }, function()
 			package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 			local Generator = helpers.load_with_stubs("keyboard.engine.runtime.generator")
 			local config, err = Generator.build_karabiner_json({
-				tap_hold_config = {}, mod_combos_config = {}, tap_hold_timeout_ms = 200,
-				simultaneous_threshold_ms = 100, combo_symmetric = false,
-			}, { { id = "none", label = "None", karabiner_to = {} } }, {}, {}, {},
+				tap_hold_config = {}, tap_hold_timeout_ms = 200,
+				mod_combos_config = { ropt_caps = { combo = "none", tap = "capsword", hold = "none" } },
+				simultaneous_threshold_ms = 100, combo_symmetric = false, tap_holds_enabled = true,
+			}, {
+				{ id = "none", label = "None", karabiner_to = {} },
+				{ id = "capsword", label = "CapsWord", karabiner_to = {
+					{ key_code = "caps_lock" }, { set_variable = { name = "capsword", value = 1 } } } },
+			}, { { id = "right_option", label = "Right Option", from = { key_code = "right_option" } } },
+				{ { id = "ropt_caps", label = "Right Option + Caps Lock", from = {
+					simultaneous = { { key_code = "right_option" }, { key_code = "caps_lock" } },
+					simultaneous_options = { key_down_order = "strict" } } } }, {},
 				helpers.driver_root() .. "keyboard/data/", TOKEN)
 			helpers.assert_nil(err)
 			local engine = Model.new(config.profiles[1].complex_modifications.rules, {
