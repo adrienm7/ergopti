@@ -8,7 +8,8 @@
  * (hotstrings.typed_languages); the drivers then skip every entry tagged with
  * English. This gate types the common English words through the shipped engine
  * with the recommended sections on and holds that promise on the data:
- *   - with English chosen, no word changes but for its capitals (ram, RAM);
+ *   - the recommended set chooses English, and no word then changes but for its
+ *     capitals (ram, RAM);
  *   - without it, every rule that changes one carries the English tag, so the
  *     choice is enough whatever the catalogue gains.
  * ==============================================================================
@@ -32,16 +33,21 @@ const FREQUENCY = path.join(
 // The most frequent words of the list: rarer ones are mostly names.
 const COMMON = 20000;
 
+/** The [[features.hotstrings]] rows of the settings manifest. */
+function manifestRows() {
+	const file = repoPaths.abs('ergoptia.shared', 'settings/data/features/manifest.toml');
+	return parse(fs.readFileSync(file, 'utf8')).features.hotstrings;
+}
+
+/** The languages the recommended set says are typed too. */
+function recommendedLanguages() {
+	return manifestRows().find((row) => row.id === 'typed_languages').recommended;
+}
+
 /** The hotstring sections the recommended set turns on, as group.section. */
 function recommendedSections() {
-	const manifest = parse(
-		fs.readFileSync(
-			repoPaths.abs('ergoptia.shared', 'settings/data/features/manifest.toml'),
-			'utf8'
-		)
-	);
 	const on = new Set();
-	for (const row of manifest.features.hotstrings)
+	for (const row of manifestRows())
 		for (const [group, sections] of Object.entries(row))
 			for (const section of Array.isArray(sections) ? sections : [])
 				if (section.recommended?.enabled === true) on.add(`${group}.${section.id}`);
@@ -69,6 +75,10 @@ async function main() {
 		.map((line) => line.split(' ')[0])
 		.filter((word) => /^[a-z']+$/.test(word) && dictionary.has(word));
 	assert.ok(words.length > 10000, `${words.length} common English words`);
+	assert.ok(
+		recommendedLanguages().includes(LANGUAGE),
+		'the recommended set chooses English (maintainer, 2026-12-23)'
+	);
 	const rules = recommendedRules();
 	const tagged = rules.filter(([, rule]) => rule.conflicts?.includes(LANGUAGE));
 	const matcherOf = (list) =>

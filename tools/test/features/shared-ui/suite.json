@@ -1134,7 +1134,7 @@
 		{
 			"id": "onboarding-typed-english",
 			"ordinal": 935,
-			"name": "the first-run wizard offers to leave English words alone on every platform, keeps the other typed languages, and starts unticked while the setting recommends none",
+			"name": "the first-run wizard offers to leave English words alone on every platform, keeps the other typed languages, and starts as the setting is recommended",
 			"cmd": "node",
 			"args": ["tools/test/test-onboarding-typed-english.cjs"],
 			"repro": "npm run test:onboarding-typed-english"
