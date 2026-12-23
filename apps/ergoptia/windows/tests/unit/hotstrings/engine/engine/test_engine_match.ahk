@@ -598,9 +598,10 @@ TestHSE_ApostropheActsAsWordBoundaryStraight() {
 Test("HSE ASCII apostrophe acts as word boundary (l'ia + space fires)",
     TestHSE_ApostropheActsAsWordBoundaryStraight)
 
-; The typographic apostrophe ships disabled among the word delimiters: it is a
-; word character until the user enables it, on the three OSes.
-TestHSE_TypographicApostropheOpensAWordOnceEnabled() {
+; The typographic apostrophe opens a word on the three OSes, whatever the delimiters
+; (decision-apostrophe-and-foreign-quotes-open-a-word). It ships disabled among them:
+; what enabling it adds is that it also ends a word.
+TestHSE_TypographicApostropheOpensAWordAndEndsOneOnceEnabled() {
     global HSE_WORD_TERMINATORS
     Saved := HSE_WORD_TERMINATORS
     try {
@@ -611,11 +612,19 @@ TestHSE_TypographicApostropheOpensAWordOnceEnabled() {
             for Char in ["l", Chr(0x2019), "i", "a"]
                 HSE_FeedChar(Char)
             Match := HSE_FeedChar(" ")
+            AssertTrue(IsObject(Match), "l’ia + space fires, delimiter enabled: " . Enabled)
+            AssertEqual("ia", Match.Trigger)
+
+            HSE_TestReset()
+            HSE_Register("", "ia", () => 0)
+            for Char in ["i", "a"]
+                HSE_FeedChar(Char)
+            Match := HSE_FeedChar(Chr(0x2019))
             if Enabled {
-                AssertTrue(IsObject(Match), "l’ia + space fires once the user enables the delimiter")
+                AssertTrue(IsObject(Match), "ia + ’ fires once the user enables the delimiter")
                 AssertEqual("ia", Match.Trigger)
             } else {
-                AssertEqual("", Match, "l’ia + space does not fire on the shipped delimiters")
+                AssertEqual("", Match, "ia + ’ does not fire on the shipped delimiters")
             }
         }
     } finally {
@@ -623,8 +632,8 @@ TestHSE_TypographicApostropheOpensAWordOnceEnabled() {
         HSE_TestReset()
     }
 }
-Test("HSE typographic apostrophe opens a word only once enabled (l’ia + space)",
-    TestHSE_TypographicApostropheOpensAWordOnceEnabled)
+Test("HSE typographic apostrophe opens a word, and ends one only once enabled (l’ia + space, ia + ’)",
+    TestHSE_TypographicApostropheOpensAWordAndEndsOneOnceEnabled)
 
 TestHSE_CaseInsensitiveMatchesAnyCase() {
     HSE_TestReset()

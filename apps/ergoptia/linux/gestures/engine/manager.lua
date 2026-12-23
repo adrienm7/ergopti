@@ -513,6 +513,11 @@ local OPEN_WINDOW_OPENER = {
 	end,
 }
 
+--- The pages whose shortcut does more than toggle them, by app name: each
+--- receives the toggle and decides when to run it. The daemon registers them
+--- (init's window_shortcuts): a page may require this module.
+local _window_shortcuts = {}
+
 --- The user-editable file each `open_*` action reveals, as a path resolver.
 ---
 --- Resolvers rather than strings: the paths depend on $XDG_CONFIG_HOME, and
@@ -768,10 +773,6 @@ local _action_handlers = {}
 -- word-capitalisation delimiter) can be published, once, after the output is certain.
 local _effect_observer = nil
 
--- Gives the chord an action sends to the focused application: a terminal copies
--- with other keys (gestures/engine/terminal_chords.lua).
-local _chord_resolver = nil
-
 local function _execute_action(action_name, go_next, binding)
 	if not action_name or action_name == "none" then return end
 
@@ -826,9 +827,18 @@ local function _execute_action(action_name, go_next, binding)
 				Logger.error(LOG, "No webview manager — '%s' cannot open its window.", name)
 				return true
 			end
-			local called, err = pcall(Webview.toggle, window, OPEN_WINDOW_OPENER[window])
-			if not called then
-				Logger.error(LOG, "Toggling the '%s' window raised: %s.", window, tostring(err))
+			local function toggle()
+				local called, err = pcall(Webview.toggle, window, OPEN_WINDOW_OPENER[window])
+				if not called then
+					Logger.error(LOG, "Toggling the '%s' window raised: %s.", window, tostring(err))
+				end
+			end
+			local shortcut = _window_shortcuts[window]
+			if not shortcut then toggle() return true end
+			local handled, shortcut_error = pcall(shortcut, toggle)
+			if not handled then
+				Logger.error(LOG, "The shortcut of the '%s' window raised: %s; toggling it.", window, tostring(shortcut_error))
+				toggle()
 			end
 			return true
 		end
@@ -883,8 +893,8 @@ local function _execute_action(action_name, go_next, binding)
 	-- The modifier chords used to run their own `xdotool key` in the background,
 	-- which did nothing under Wayland; they take the uinput path below as well.
 	local emit_combo = MODIFIER_ACTION_COMMANDS[action_name] or _EMIT_ROWS[action_name]
-	if emit_combo and _chord_resolver then
-		emit_combo = _chord_resolver(action_name, emit_combo)
+	if emit_combo then
+		emit_combo = require("gestures.engine.terminal_chords").for_focus(action_name, emit_combo)
 		if emit_combo == nil then
 			Logger.info(LOG, "'%s' sent nothing: this terminal has no key for it.", action_name)
 			return false
@@ -2260,14 +2270,6 @@ function M.emit_combo_for(action_name)
 	return MODIFIER_ACTION_COMMANDS[action_name] or _EMIT_ROWS[action_name]
 end
 
---- Installs the resolver of an action's chord. The daemon owns it, as it knows
---- the focused application.
---- @param resolver function fn(action_name, combo) -> string|nil, nil to send nothing.
-function M.set_chord_resolver(resolver)
-	if type(resolver) ~= "function" then error("the chord resolver must be a function", 2) end
-	_chord_resolver = resolver
-end
-
 --- Installs the one observer of acknowledged catalogue key emissions. The
 --- daemon owns it; a restarted session replaces its predecessor's.
 --- @param observer function|nil fn(action_name, combo, binding), or nil to remove.
@@ -2984,7 +2986,7 @@ local function load_user_config(path)
 end
 
 --- Initialises the gestures module.
---- @param opts table|nil { enabled?, now_sec?, action_handlers? } — now_sec
+--- @param opts table|nil { enabled?, now_sec?, action_handlers?, window_shortcuts? } — now_sec
 ---   injects a wall-clock source (seconds) for tests; production uses the
 ---   monotonic clock. action_handlers owns daemon lifecycle operations.
 function M.init(opts)
@@ -3002,6 +3004,7 @@ function M.init(opts)
 		error("gestures is_paused must be a function")
 	end
 	_is_paused = opts.is_paused or NEVER_PAUSED
+	_window_shortcuts = opts.window_shortcuts or {}
 	_action_handlers = {}
 	for action_name, handler in pairs(opts.action_handlers or {}) do
 		if type(action_name) ~= "string" or type(handler) ~= "function" then

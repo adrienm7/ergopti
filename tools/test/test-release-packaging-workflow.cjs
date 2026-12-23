@@ -1838,18 +1838,9 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 				changed: true
 			},
 			saved_profile: { sha256: '9'.repeat(64), preserved_records: 5, schema_version: 20 },
-			extracted_assets: [
-				{
-					path: `${repoPaths.rel('ergoptia.shared')}/core/config_schema/migrations.toml`,
-					bytes: 74264,
-					sha256: '37a89fb1add8e022aee1440147687017c6280023313945c0c9affc3b07f09402'
-				},
-				{
-					path: `${repoPaths.rel('ergoptia.shared')}/data/locales/en.json`,
-					bytes: 299858,
-					sha256: '86baa730998670f61b51712f2ded7f03983697f3452b9e64ea60f597a0028af7'
-				}
-			]
+			extracted_assets: structuredClone(
+				require('./fixtures/windows-upgrade-prior.json').extracted_assets
+			)
 		},
 		launches: [0, 1].map((index) => {
 			const nonce = (index === 0 ? 'd' : 'e').repeat(32);

@@ -6,6 +6,7 @@
 		"gestures",
 		"keyboard_layout",
 		"hotstrings",
+		"typography",
 		"llm",
 		"metrics"
 	],
@@ -770,6 +771,29 @@
 			"uk": "Автоматичний циркумфлекс",
 			"zh": "自动添加扬抑符"
 		},
+		"hotstrings/french/autocorrection.toml#forgotten_accents": {
+			"ar": "العلامات المنسية: etait → était, apres → après",
+			"cs": "Zapomenutá diakritika: etait → était, apres → après",
+			"da": "Glemte accenter: etait → était, apres → après",
+			"de": "Vergessene Akzente: etait → était, apres → après",
+			"en": "Forgotten accents: etait → était, apres → après",
+			"es": "Acentos olvidados: etait → était, apres → après",
+			"fr": "Accents oubliés : etait → était, apres → après",
+			"he": "סימני הטעמה שנשכחו: etait → était, apres → après",
+			"hi": "छूटे हुए उच्चारण चिह्न: etait → était, apres → après",
+			"it": "Accenti dimenticati: etait → était, apres → après",
+			"ja": "入力し忘れたアクセント：etait → était, apres → après",
+			"ko": "빠뜨린 악센트: etait → était, apres → après",
+			"nl": "Vergeten accenten: etait → était, apres → après",
+			"no": "Glemte aksenter: etait → était, apres → après",
+			"pl": "Pominięte znaki diakrytyczne: etait → était, apres → après",
+			"pt": "Acentos esquecidos: etait → était, apres → après",
+			"ru": "Пропущенные диакритические знаки: etait → était, apres → après",
+			"sv": "Glömda accenter: etait → était, apres → après",
+			"tr": "Unutulan aksanlar: etait → était, apres → après",
+			"uk": "Пропущені діакритичні знаки: etait → était, apres → après",
+			"zh": "漏打的重音符号：etait → était, apres → après"
+		},
 		"hotstrings/french/autocorrection.toml#diaeresis": {
 			"ar": "علامة التفريق التلقائية",
 			"cs": "Automatické trema",
@@ -884,6 +908,29 @@
 			"tr": "Belirsiz kelimelerde şapka işareti",
 			"uk": "Циркумфлекс у неоднозначних словах",
 			"zh": "歧义词的扬抑符"
+		},
+		"hotstrings/french/autocorrection.toml#forgotten_accents_shared": {
+			"ar": "العلامات المنسية في كلمات مشتركة مع لغة أخرى: deja → déjà, tres → très",
+			"cs": "Zapomenutá diakritika u slov společných s jiným jazykem: deja → déjà, tres → très",
+			"da": "Glemte accenter på ord, der deles med et andet sprog: deja → déjà, tres → très",
+			"de": "Vergessene Akzente bei Wörtern, die es auch in anderen Sprachen gibt: deja → déjà, tres → très",
+			"en": "Forgotten accents on words shared with another language: deja → déjà, tres → très",
+			"es": "Acentos olvidados en palabras comunes con otro idioma: deja → déjà, tres → très",
+			"fr": "Accents oubliés sur des mots communs avec une autre langue : deja → déjà, tres → très",
+			"he": "סימני הטעמה שנשכחו במילים המשותפות לשפה אחרת: deja → déjà, tres → très",
+			"hi": "दूसरी भाषा में भी मौजूद शब्दों के छूटे उच्चारण चिह्न: deja → déjà, tres → très",
+			"it": "Accenti dimenticati su parole comuni con un’altra lingua: deja → déjà, tres → très",
+			"ja": "他言語にもある単語のアクセント忘れ：deja → déjà, tres → très",
+			"ko": "다른 언어에도 있는 단어의 빠뜨린 악센트: deja → déjà, tres → très",
+			"nl": "Vergeten accenten op woorden die ook in een andere taal bestaan: deja → déjà, tres → très",
+			"no": "Glemte aksenter på ord som deles med et annet språk: deja → déjà, tres → très",
+			"pl": "Pominięte znaki w słowach wspólnych z innym językiem: deja → déjà, tres → très",
+			"pt": "Acentos esquecidos em palavras comuns a outra língua: deja → déjà, tres → très",
+			"ru": "Пропущенные знаки в словах, общих с другим языком: deja → déjà, tres → très",
+			"sv": "Glömda accenter på ord som delas med ett annat språk: deja → déjà, tres → très",
+			"tr": "Başka bir dille ortak sözcüklerde unutulan aksanlar: deja → déjà, tres → très",
+			"uk": "Пропущені знаки у словах, спільних з іншою мовою: deja → déjà, tres → très",
+			"zh": "与其他语言同形词的漏打重音：deja → déjà, tres → très"
 		},
 		"hotstrings/french/autocorrection.toml#foreign_words": {
 			"ar": "كلمات أجنبية ذات علامات",
@@ -1206,6 +1253,29 @@
 			"tr": "Teknik kısaltmalar: algo★ = algorithme, config★ = configuration, …",
 			"uk": "Технічні скорочення: algo★ = algorithme, config★ = configuration, …",
 			"zh": "技术缩写：algo★ = algorithme, config★ = configuration, …"
+		},
+		"hotstrings/french/magickey.toml#polite_formulas": {
+			"ar": "عبارات المجاملة: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"cs": "Zdvořilostní fráze: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"da": "Høflighedsfraser: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"de": "Höflichkeitsformeln: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"en": "Polite formulas: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"es": "Fórmulas de cortesía: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"fr": "Formules de politesse : brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"he": "נוסחאות נימוס: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"hi": "शिष्टाचार वाक्यांश: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"it": "Formule di cortesia: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"ja": "定型の挨拶文：brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"ko": "정중한 인사말: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"nl": "Beleefdheidsformules: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"no": "Høflighetsfraser: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"pl": "Formuły grzecznościowe: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"pt": "Fórmulas de cortesia: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"ru": "Формулы вежливости: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"sv": "Artighetsfraser: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"tr": "Nezaket kalıpları: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"uk": "Формули ввічливості: brec★ = bonne réception, cmcv★ = comme convenu, …",
+			"zh": "礼貌用语：brec★ = bonne réception, cmcv★ = comme convenu, …"
 		},
 		"hotstrings/french/magickey.toml#ordinals": {
 			"ar": "الأعداد الترتيبية: 1er★ = premier, 3e★ = troisième, …",
@@ -2500,6 +2570,32 @@
 					"consent": false,
 					"groups": [
 						{
+							"select_all": false,
+							"items": [
+								{
+									"path": "hotstrings.typed_languages",
+									"value": [
+										"en"
+									],
+									"default": [],
+									"recommended": false,
+									"member": "en",
+									"members": [
+										"de",
+										"en",
+										"es",
+										"fr",
+										"it"
+									],
+									"label": [
+										{
+											"key": "onboarding.hotstrings.typed_english"
+										}
+									]
+								}
+							]
+						},
+						{
 							"select_all": true,
 							"groups": [
 								{
@@ -3122,6 +3218,17 @@
 											]
 										},
 										{
+											"path": "hotstrings.french_autocorrection.forgotten_accents.enabled",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#forgotten_accents"
+												}
+											]
+										},
+										{
 											"path": "hotstrings.french_autocorrection.diaeresis.enabled",
 											"value": true,
 											"default": false,
@@ -3173,6 +3280,17 @@
 											"label": [
 												{
 													"text_ref": "hotstrings/french/autocorrection.toml#circumflex_ambiguous"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.french_autocorrection.forgotten_accents_shared.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#forgotten_accents_shared"
 												}
 											]
 										},
@@ -3332,6 +3450,17 @@
 											]
 										},
 										{
+											"path": "hotstrings.french_magickey.polite_formulas.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#polite_formulas"
+												}
+											]
+										},
+										{
 											"path": "hotstrings.french_magickey.ordinals.enabled",
 											"value": true,
 											"default": false,
@@ -3459,6 +3588,348 @@
 					}
 				},
 				{
+					"id": "typography",
+					"title_key": "menu.hotstrings.typography",
+					"question_key": "onboarding.typography.question",
+					"description_key": "onboarding.page.typography.description",
+					"consent": false,
+					"groups": [],
+					"master": {
+						"path": "hotstrings.typography.active",
+						"default": false
+					},
+					"hotstrings_off_key": "onboarding.typography.hotstrings_off",
+					"controls": [
+						{
+							"id": "typography_language",
+							"kind": "language",
+							"label_key": "menu.hotstrings.typography.language",
+							"available": true,
+							"choices": [
+								{
+									"value": "da",
+									"name": "Dansk",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "da",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Hun sagde \"ja\"... Og gik.",
+										"shown": "Hun sagde “ja”… Og gik."
+									}
+								},
+								{
+									"value": "de",
+									"name": "Deutsch",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "de",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Wie geht's? \"Gut\"... Oder?",
+										"shown": "Wie geht’s? „Gut“… Oder?"
+									}
+								},
+								{
+									"value": "en",
+									"name": "English",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "en",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "It's a \"detail\"... Right?",
+										"shown": "It’s a “detail”… Right?"
+									}
+								},
+								{
+									"value": "es",
+									"name": "Español",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "es",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Dijo \"sí\"... ¿Verdad?",
+										"shown": "Dijo «sí»… ¿Verdad?"
+									}
+								},
+								{
+									"value": "fr",
+									"name": "Français",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "fr",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "L'important, c'est le \"détail\"... Non ?",
+										"shown": "L’important, c’est le « détail »… Non ?"
+									}
+								},
+								{
+									"value": "it",
+									"name": "Italiano",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "it",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "L'ha detto: \"sì\"... Vero?",
+										"shown": "L’ha detto: «sì»… Vero?"
+									}
+								},
+								{
+									"value": "nl",
+									"name": "Nederlands",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "nl",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "'s Avonds zei ze \"ja\"...",
+										"shown": "’s Avonds zei ze “ja”…"
+									}
+								},
+								{
+									"value": "no",
+									"name": "Norsk",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "no",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Hun sa \"ja\"... Og gikk.",
+										"shown": "Hun sa «ja»… Og gikk."
+									}
+								},
+								{
+									"value": "pl",
+									"name": "Polski",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "pl",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Powiedziała \"tak\"... I wyszła.",
+										"shown": "Powiedziała „tak”… I wyszła."
+									}
+								},
+								{
+									"value": "pt",
+									"name": "Português",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "pt",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Ela disse \"sim\"... Não foi?",
+										"shown": "Ela disse “sim”… Não foi?"
+									}
+								},
+								{
+									"value": "sv",
+									"name": "Svenska",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "sv",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Hon sa \"ja\"... Och gick.",
+										"shown": "Hon sa ”ja”… Och gick."
+									}
+								},
+								{
+									"value": "tr",
+									"name": "Türkçe",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "tr",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Ankara'da \"evet\" dedi...",
+										"shown": "Ankara’da “evet” dedi…"
+									}
+								},
+								{
+									"value": "cs",
+									"name": "Čeština",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "cs",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Řekla: \"Ano\"... A odešla.",
+										"shown": "Řekla: „Ano“… A odešla."
+									}
+								},
+								{
+									"value": "ru",
+									"name": "Русский",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ru",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Она сказала \"да\"... И ушла.",
+										"shown": "Она сказала «да»… И ушла."
+									}
+								},
+								{
+									"value": "uk",
+									"name": "Українська",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "uk",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "У п'ятницю сказала \"так\"...",
+										"shown": "У п’ятницю сказала «так»…"
+									}
+								},
+								{
+									"value": "he",
+									"name": "עברית",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "he",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "היא אמרה \"כן\"... והלכה.",
+										"shown": "היא אמרה ”כן”… והלכה."
+									}
+								},
+								{
+									"value": "ar",
+									"name": "العربية",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ar",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "قالت: \"نعم\"... ثم ذهبت.",
+										"shown": "قالت: «نعم»… ثم ذهبت."
+									}
+								},
+								{
+									"value": "hi",
+									"name": "हिन्दी",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "hi",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "उसने कहा \"हाँ\"... और चली गई।",
+										"shown": "उसने कहा “हाँ”… और चली गई।"
+									}
+								},
+								{
+									"value": "zh",
+									"name": "中文",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "zh",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "她说\"好\"...",
+										"shown": "她说“好”…"
+									}
+								},
+								{
+									"value": "ja",
+									"name": "日本語",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ja",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "彼女は\"はい\"と言った...",
+										"shown": "彼女は「はい」と言った…"
+									}
+								},
+								{
+									"value": "ko",
+									"name": "한국어",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ko",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "그녀는 \"네\"라고 했다...",
+										"shown": "그녀는 “네”라고 했다…"
+									}
+								}
+							],
+							"example_labels": {
+								"typed_key": "onboarding.typography.typed",
+								"shown_key": "onboarding.typography.shown"
+							}
+						}
+					]
+				},
+				{
 					"id": "llm",
 					"title_key": "menu.llm.title",
 					"question_key": "menu.llm.enable",
@@ -3482,7 +3953,14 @@
 						"default": false
 					}
 				}
-			]
+			],
+			"practice": {
+				"page": "hotstrings",
+				"path": "hotstrings.magic_key.text_expansion_brands.enabled",
+				"trigger": "gg★",
+				"marker": "★",
+				"output": "Google"
+			}
 		},
 		"macos": {
 			"manifest_platform": "hs",
@@ -4735,6 +5213,32 @@
 					"consent": false,
 					"groups": [
 						{
+							"select_all": false,
+							"items": [
+								{
+									"path": "hotstrings.typed_languages",
+									"value": [
+										"en"
+									],
+									"default": [],
+									"recommended": false,
+									"member": "en",
+									"members": [
+										"de",
+										"en",
+										"es",
+										"fr",
+										"it"
+									],
+									"label": [
+										{
+											"key": "onboarding.hotstrings.typed_english"
+										}
+									]
+								}
+							]
+						},
+						{
 							"select_all": true,
 							"groups": [
 								{
@@ -5357,6 +5861,17 @@
 											]
 										},
 										{
+											"path": "hotstrings.modules.french_autocorrection.forgotten_accents",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#forgotten_accents"
+												}
+											]
+										},
+										{
 											"path": "hotstrings.modules.french_autocorrection.diaeresis",
 											"value": true,
 											"default": false,
@@ -5408,6 +5923,17 @@
 											"label": [
 												{
 													"text_ref": "hotstrings/french/autocorrection.toml#circumflex_ambiguous"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.forgotten_accents_shared",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#forgotten_accents_shared"
 												}
 											]
 										},
@@ -5567,6 +6093,17 @@
 											]
 										},
 										{
+											"path": "hotstrings.modules.french_magickey.polite_formulas",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#polite_formulas"
+												}
+											]
+										},
+										{
 											"path": "hotstrings.modules.french_magickey.ordinals",
 											"value": true,
 											"default": false,
@@ -5694,6 +6231,348 @@
 					}
 				},
 				{
+					"id": "typography",
+					"title_key": "menu.hotstrings.typography",
+					"question_key": "onboarding.typography.question",
+					"description_key": "onboarding.page.typography.description",
+					"consent": false,
+					"groups": [],
+					"master": {
+						"path": "hotstrings.typography.active",
+						"default": false
+					},
+					"hotstrings_off_key": "onboarding.typography.hotstrings_off",
+					"controls": [
+						{
+							"id": "typography_language",
+							"kind": "language",
+							"label_key": "menu.hotstrings.typography.language",
+							"available": true,
+							"choices": [
+								{
+									"value": "da",
+									"name": "Dansk",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "da",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Hun sagde \"ja\"... Og gik.",
+										"shown": "Hun sagde “ja”… Og gik."
+									}
+								},
+								{
+									"value": "de",
+									"name": "Deutsch",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "de",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Wie geht's? \"Gut\"... Oder?",
+										"shown": "Wie geht’s? „Gut“… Oder?"
+									}
+								},
+								{
+									"value": "en",
+									"name": "English",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "en",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "It's a \"detail\"... Right?",
+										"shown": "It’s a “detail”… Right?"
+									}
+								},
+								{
+									"value": "es",
+									"name": "Español",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "es",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Dijo \"sí\"... ¿Verdad?",
+										"shown": "Dijo «sí»… ¿Verdad?"
+									}
+								},
+								{
+									"value": "fr",
+									"name": "Français",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "fr",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "L'important, c'est le \"détail\"... Non ?",
+										"shown": "L’important, c’est le « détail »… Non ?"
+									}
+								},
+								{
+									"value": "it",
+									"name": "Italiano",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "it",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "L'ha detto: \"sì\"... Vero?",
+										"shown": "L’ha detto: «sì»… Vero?"
+									}
+								},
+								{
+									"value": "nl",
+									"name": "Nederlands",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "nl",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "'s Avonds zei ze \"ja\"...",
+										"shown": "’s Avonds zei ze “ja”…"
+									}
+								},
+								{
+									"value": "no",
+									"name": "Norsk",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "no",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Hun sa \"ja\"... Og gikk.",
+										"shown": "Hun sa «ja»… Og gikk."
+									}
+								},
+								{
+									"value": "pl",
+									"name": "Polski",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "pl",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Powiedziała \"tak\"... I wyszła.",
+										"shown": "Powiedziała „tak”… I wyszła."
+									}
+								},
+								{
+									"value": "pt",
+									"name": "Português",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "pt",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Ela disse \"sim\"... Não foi?",
+										"shown": "Ela disse “sim”… Não foi?"
+									}
+								},
+								{
+									"value": "sv",
+									"name": "Svenska",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "sv",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Hon sa \"ja\"... Och gick.",
+										"shown": "Hon sa ”ja”… Och gick."
+									}
+								},
+								{
+									"value": "tr",
+									"name": "Türkçe",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "tr",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Ankara'da \"evet\" dedi...",
+										"shown": "Ankara’da “evet” dedi…"
+									}
+								},
+								{
+									"value": "cs",
+									"name": "Čeština",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "cs",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Řekla: \"Ano\"... A odešla.",
+										"shown": "Řekla: „Ano“… A odešla."
+									}
+								},
+								{
+									"value": "ru",
+									"name": "Русский",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ru",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Она сказала \"да\"... И ушла.",
+										"shown": "Она сказала «да»… И ушла."
+									}
+								},
+								{
+									"value": "uk",
+									"name": "Українська",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "uk",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "У п'ятницю сказала \"так\"...",
+										"shown": "У п’ятницю сказала «так»…"
+									}
+								},
+								{
+									"value": "he",
+									"name": "עברית",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "he",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "היא אמרה \"כן\"... והלכה.",
+										"shown": "היא אמרה ”כן”… והלכה."
+									}
+								},
+								{
+									"value": "ar",
+									"name": "العربية",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ar",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "قالت: \"نعم\"... ثم ذهبت.",
+										"shown": "قالت: «نعم»… ثم ذهبت."
+									}
+								},
+								{
+									"value": "hi",
+									"name": "हिन्दी",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "hi",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "उसने कहा \"हाँ\"... और चली गई।",
+										"shown": "उसने कहा “हाँ”… और चली गई।"
+									}
+								},
+								{
+									"value": "zh",
+									"name": "中文",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "zh",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "她说\"好\"...",
+										"shown": "她说“好”…"
+									}
+								},
+								{
+									"value": "ja",
+									"name": "日本語",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ja",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "彼女は\"はい\"と言った...",
+										"shown": "彼女は「はい」と言った…"
+									}
+								},
+								{
+									"value": "ko",
+									"name": "한국어",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ko",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "그녀는 \"네\"라고 했다...",
+										"shown": "그녀는 “네”라고 했다…"
+									}
+								}
+							],
+							"example_labels": {
+								"typed_key": "onboarding.typography.typed",
+								"shown_key": "onboarding.typography.shown"
+							}
+						}
+					]
+				},
+				{
 					"id": "llm",
 					"title_key": "menu.llm.title",
 					"question_key": "menu.llm.enable",
@@ -5717,7 +6596,14 @@
 						"default": false
 					}
 				}
-			]
+			],
+			"practice": {
+				"page": "hotstrings",
+				"path": "hotstrings.modules.magickey.text_expansion_brands",
+				"trigger": "gg★",
+				"marker": "★",
+				"output": "Google"
+			}
 		},
 		"linux": {
 			"manifest_platform": "linux",
@@ -6385,6 +7271,32 @@
 					"consent": false,
 					"groups": [
 						{
+							"select_all": false,
+							"items": [
+								{
+									"path": "hotstrings.typed_languages",
+									"value": [
+										"en"
+									],
+									"default": [],
+									"recommended": false,
+									"member": "en",
+									"members": [
+										"de",
+										"en",
+										"es",
+										"fr",
+										"it"
+									],
+									"label": [
+										{
+											"key": "onboarding.hotstrings.typed_english"
+										}
+									]
+								}
+							]
+						},
+						{
 							"select_all": true,
 							"groups": [
 								{
@@ -7007,6 +7919,17 @@
 											]
 										},
 										{
+											"path": "hotstrings.modules.french_autocorrection.forgotten_accents",
+											"value": true,
+											"default": false,
+											"recommended": true,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#forgotten_accents"
+												}
+											]
+										},
+										{
 											"path": "hotstrings.modules.french_autocorrection.diaeresis",
 											"value": true,
 											"default": false,
@@ -7058,6 +7981,17 @@
 											"label": [
 												{
 													"text_ref": "hotstrings/french/autocorrection.toml#circumflex_ambiguous"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.french_autocorrection.forgotten_accents_shared",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/autocorrection.toml#forgotten_accents_shared"
 												}
 											]
 										},
@@ -7217,6 +8151,17 @@
 											]
 										},
 										{
+											"path": "hotstrings.modules.french_magickey.polite_formulas",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/french/magickey.toml#polite_formulas"
+												}
+											]
+										},
+										{
 											"path": "hotstrings.modules.french_magickey.ordinals",
 											"value": true,
 											"default": false,
@@ -7341,6 +8286,348 @@
 					}
 				},
 				{
+					"id": "typography",
+					"title_key": "menu.hotstrings.typography",
+					"question_key": "onboarding.typography.question",
+					"description_key": "onboarding.page.typography.description",
+					"consent": false,
+					"groups": [],
+					"master": {
+						"path": "hotstrings.typography.active",
+						"default": false
+					},
+					"hotstrings_off_key": "onboarding.typography.hotstrings_off",
+					"controls": [
+						{
+							"id": "typography_language",
+							"kind": "language",
+							"label_key": "menu.hotstrings.typography.language",
+							"available": true,
+							"choices": [
+								{
+									"value": "da",
+									"name": "Dansk",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "da",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Hun sagde \"ja\"... Og gik.",
+										"shown": "Hun sagde “ja”… Og gik."
+									}
+								},
+								{
+									"value": "de",
+									"name": "Deutsch",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "de",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Wie geht's? \"Gut\"... Oder?",
+										"shown": "Wie geht’s? „Gut“… Oder?"
+									}
+								},
+								{
+									"value": "en",
+									"name": "English",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "en",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "It's a \"detail\"... Right?",
+										"shown": "It’s a “detail”… Right?"
+									}
+								},
+								{
+									"value": "es",
+									"name": "Español",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "es",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Dijo \"sí\"... ¿Verdad?",
+										"shown": "Dijo «sí»… ¿Verdad?"
+									}
+								},
+								{
+									"value": "fr",
+									"name": "Français",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "fr",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "L'important, c'est le \"détail\"... Non ?",
+										"shown": "L’important, c’est le « détail »… Non ?"
+									}
+								},
+								{
+									"value": "it",
+									"name": "Italiano",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "it",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "L'ha detto: \"sì\"... Vero?",
+										"shown": "L’ha detto: «sì»… Vero?"
+									}
+								},
+								{
+									"value": "nl",
+									"name": "Nederlands",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "nl",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "'s Avonds zei ze \"ja\"...",
+										"shown": "’s Avonds zei ze “ja”…"
+									}
+								},
+								{
+									"value": "no",
+									"name": "Norsk",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "no",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Hun sa \"ja\"... Og gikk.",
+										"shown": "Hun sa «ja»… Og gikk."
+									}
+								},
+								{
+									"value": "pl",
+									"name": "Polski",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "pl",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Powiedziała \"tak\"... I wyszła.",
+										"shown": "Powiedziała „tak”… I wyszła."
+									}
+								},
+								{
+									"value": "pt",
+									"name": "Português",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "pt",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Ela disse \"sim\"... Não foi?",
+										"shown": "Ela disse “sim”… Não foi?"
+									}
+								},
+								{
+									"value": "sv",
+									"name": "Svenska",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "sv",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Hon sa \"ja\"... Och gick.",
+										"shown": "Hon sa ”ja”… Och gick."
+									}
+								},
+								{
+									"value": "tr",
+									"name": "Türkçe",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "tr",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Ankara'da \"evet\" dedi...",
+										"shown": "Ankara’da “evet” dedi…"
+									}
+								},
+								{
+									"value": "cs",
+									"name": "Čeština",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "cs",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Řekla: \"Ano\"... A odešla.",
+										"shown": "Řekla: „Ano“… A odešla."
+									}
+								},
+								{
+									"value": "ru",
+									"name": "Русский",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ru",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "Она сказала \"да\"... И ушла.",
+										"shown": "Она сказала «да»… И ушла."
+									}
+								},
+								{
+									"value": "uk",
+									"name": "Українська",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "uk",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "У п'ятницю сказала \"так\"...",
+										"shown": "У п’ятницю сказала «так»…"
+									}
+								},
+								{
+									"value": "he",
+									"name": "עברית",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "he",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "היא אמרה \"כן\"... והלכה.",
+										"shown": "היא אמרה ”כן”… והלכה."
+									}
+								},
+								{
+									"value": "ar",
+									"name": "العربية",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ar",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "قالت: \"نعم\"... ثم ذهبت.",
+										"shown": "قالت: «نعم»… ثم ذهبت."
+									}
+								},
+								{
+									"value": "hi",
+									"name": "हिन्दी",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "hi",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "उसने कहा \"हाँ\"... और चली गई।",
+										"shown": "उसने कहा “हाँ”… और चली गई।"
+									}
+								},
+								{
+									"value": "zh",
+									"name": "中文",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "zh",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "她说\"好\"...",
+										"shown": "她说“好”…"
+									}
+								},
+								{
+									"value": "ja",
+									"name": "日本語",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ja",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "彼女は\"はい\"と言った...",
+										"shown": "彼女は「はい」と言った…"
+									}
+								},
+								{
+									"value": "ko",
+									"name": "한국어",
+									"writes": [
+										{
+											"path": "hotstrings.typography.language",
+											"value": "ko",
+											"default": "fr"
+										}
+									],
+									"example": {
+										"typed": "그녀는 \"네\"라고 했다...",
+										"shown": "그녀는 “네”라고 했다…"
+									}
+								}
+							],
+							"example_labels": {
+								"typed_key": "onboarding.typography.typed",
+								"shown_key": "onboarding.typography.shown"
+							}
+						}
+					]
+				},
+				{
 					"id": "llm",
 					"title_key": "menu.llm.title",
 					"question_key": "menu.llm.enable",
@@ -7364,7 +8651,14 @@
 						"default": false
 					}
 				}
-			]
+			],
+			"practice": {
+				"page": "hotstrings",
+				"path": "hotstrings.modules.magickey.text_expansion_brands",
+				"trigger": "gg★",
+				"marker": "★",
+				"output": "Google"
+			}
 		}
 	}
 }

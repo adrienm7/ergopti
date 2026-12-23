@@ -102,7 +102,8 @@ function defaultVk(sc) {
  * one: the standard table's, or for a JIS key the one constants JIS_VKS gives
  * (Yen has none in the standard table, Muhenkan an unrelated one).
  */
-const characterVk = (sc) => (Object.hasOwn(C.JIS_VKS, sc) ? C.JIS_VKS[sc] : defaultVk(sc));
+const characterVk = (sc) =>
+	Object.prototype.hasOwnProperty.call(C.JIS_VKS, sc) ? C.JIS_VKS[sc] : defaultVk(sc);
 
 /** The modifier ids of a column bit mask, or null when Windows types no character there. */
 function columnIds(mask, altgr) {

@@ -12,218 +12,114 @@
 /* =================================== */
 /* =================================== */
 
-/* Variables mode CLAIR (par défaut) */
 :root {
 	/* Single source of truth for all filter-bar control heights */
 	--filter-h: 2.1875rem;
 	--bg-color: var(--theme-metrics-bg);
 	--panel-bg: var(--theme-metrics-panel);
 	--text-color: var(--theme-metrics-text);
-	--text-color-rgb: 29, 29, 31; /* matches --text-color for use in rgba() */
 	--text-muted: var(--theme-metrics-text-muted);
 	--accent: var(--theme-accent);
 	--border: var(--theme-metrics-border);
-	--mono-bg: var(--theme-grey-eaeaea);
-	/* 7:1 on the key chips' grey: #005cc5 read 5.2:1 (WCAG 1.4.6). */
-	--mono-color: var(--theme-hue-004a99);
-	/* Control keys' red ink on the chips, 7:1 in both appearances (the system
-	   red #ff3333 read 3.0:1 on the light chip and 5.2:1 on the dark one). */
-	--control-ink: var(--theme-hue-8a1a14);
+	/* A key chip: the accent's ink on the table heads' grey; a control key in red. */
+	--mono-bg: var(--scale-head);
+	--mono-color: var(--scale-blue-ink);
+	--control-ink: var(--scale-red-ink);
 	--th-bg: var(--theme-metrics-th-bg);
 	--th-hover: var(--theme-metrics-th-hover);
 	--td-hover: var(--theme-metrics-td-hover);
-	--tooltip-bg: var(--theme-grey-333);
-	--modal-overlay: rgba(0, 0, 0, 0.3);
+	--tooltip-bg: var(--scale-night);
+	--modal-overlay: rgba(var(--scale-shadow-rgb), 0.5);
 
-	/* Button Tints Light Mode */
+	/* Button tints */
 	--filter-bg: var(--bg-color);
 	--filter-text: var(--text-muted);
 	--filter-hover: var(--th-hover);
 
-	/* KPI Colors (Strong contrast for Light Mode) */
-	/* Each main card has three colours. --kpi-*-rgb is its hue: the charts'
-	   series (charts.js) and, in dark, the card's tint and border, which are
-	   not text and keep the hue at full strength. --kpi-*-color is the card's
-	   title and headline value, large text that WCAG 1.4.6 holds at 4.5:1 on
-	   the card. --kpi-*-ink is the card's small figures, held at 7:1. Raising
-	   the one colour to 7:1 for the small figures had washed the dark titles,
-	   values, tints and borders out to pastels. */
-	/* Red and purple hold 7:1 on their cards and split boxes (WCAG 1.4.6),
-	   where the system red, purple and orange were 3.1:1, 3.9:1 and 2.3:1. */
-	--kpi-hs-rgb: 204, 41, 34;
-	--kpi-hs-color: rgb(138, 26, 20);
-	--kpi-hs-ink: var(--kpi-hs-color);
-	--kpi-llm-rgb: 122, 54, 163;
-	--kpi-llm-color: rgb(94, 36, 132);
-	--kpi-llm-ink: var(--kpi-llm-color);
-	/* WPM KPI card is orange; the chart uses --chart-wpm-color (yellow) */
-	--kpi-wpm-rgb: 115, 58, 0;
-	--kpi-wpm-color: rgb(var(--kpi-wpm-rgb));
-	--kpi-wpm-ink: var(--kpi-wpm-color);
-	--chart-wpm-color: rgb(204, 163, 0);
-	--chart-wpm-rgb: 204, 163, 0;
-	/* The speed chart's title in its line's hue, 7:1 on its card where the
-	   line's own yellow read 2.1:1 (WCAG 1.4.6). */
-	--chart-wpm-ink: rgb(92, 72, 0);
-	/* 7:1 on its tinted card: #008000 read 4.4:1, #a05200 above 4.8:1. */
-	--kpi-precision-color: rgb(0, 88, 0);
-	/* The precision and manual-typing chart series. */
-	--kpi-precision-rgb: 33, 136, 56;
-	--kpi-delegation-rgb: 0, 86, 179;
-	--kpi-delegation-color: rgb(var(--kpi-delegation-rgb));
-	/* Teal — same-finger bigram indicator (was rep color); 7:1 on its tinted
-	   button, where rgb(0, 155, 150) was 3.3:1 on white (WCAG 1.4.6). */
-	--kpi-sfb-color: rgb(0, 74, 71);
-	/* The two heatmaps' captions, 7:1 on the page (their fixed hues were 3:1). */
-	--heatmap-keys-caption: rgb(11, 79, 156);
-	--heatmap-sfb-caption: rgb(20, 83, 45);
-	/* 7:1 on their tinted cards, where rgb(0, 113, 197) read 4.3:1 and
-	   rgb(0, 134, 174) 3.6:1 (WCAG 1.4.6). */
-	--kpi-dist-color: rgb(0, 70, 145);
-	--kpi-rep-color: rgb(0, 80, 104); /* Mid-blue-cyan — between dist blue and sfb teal */
+	/* Each card wears one hue of the scale (web_theme_scale.toml, categories),
+	   derived in four strengths. Its series (--kpi-*-rgb) paints the charts,
+	   the card's tint and its edge: not text, it stays vivid. Its title is the
+	   heading and headline value, large text at 4.5:1 on the card; its ink the
+	   small figures, at 7:1. One colour at 7:1 for all three had washed the
+	   dark cards out to pastels. */
+	--kpi-hs-rgb: var(--scale-red-series-rgb);
+	--kpi-hs-color: var(--scale-red-title);
+	--kpi-hs-ink: var(--scale-red-ink);
+	--kpi-llm-rgb: var(--scale-purple-series-rgb);
+	--kpi-llm-color: var(--scale-purple-title);
+	--kpi-llm-ink: var(--scale-purple-ink);
+	--kpi-wpm-rgb: var(--scale-orange-series-rgb);
+	--kpi-wpm-color: var(--scale-orange-title);
+	--kpi-wpm-ink: var(--scale-orange-ink);
+	/* The speed card is orange; its chart is yellow. */
+	--chart-wpm-rgb: var(--scale-yellow-series-rgb);
+	--chart-wpm-ink: var(--scale-yellow-ink);
+	--kpi-precision-rgb: var(--scale-green-series-rgb);
+	--kpi-precision-color: var(--scale-green-ink);
+	--kpi-delegation-rgb: var(--scale-blue-series-rgb);
+	/* Text at every size on their cards: their colour is the ink. */
+	--kpi-sfb-color: var(--scale-teal-ink);
+	--kpi-dist-color: var(--scale-blue-ink);
+	--kpi-rep-color: var(--scale-cyan-ink);
+	--heatmap-keys-caption: var(--scale-blue-ink);
+	--heatmap-sfb-caption: var(--scale-green-ink);
 
-	/* KPI Backgrounds Light Mode */
-	--hs-bg: color-mix(in srgb, var(--kpi-hs-color), transparent 95%);
-	--llm-bg: color-mix(in srgb, var(--kpi-llm-color), transparent 95%);
-	--global-bg: color-mix(in srgb, var(--chart-wpm-color), transparent 95%);
-	--precision-bg: color-mix(in srgb, var(--kpi-precision-color), transparent 95%);
-	--kpi-wpm-bg: color-mix(in srgb, var(--kpi-wpm-color), transparent 95%);
-	--delegation-bg: rgba(var(--text-color-rgb), 0.05);
-	--rep-bg: color-mix(in srgb, var(--kpi-rep-color), transparent 95%);
-	--dist-bg: color-mix(in srgb, var(--kpi-dist-color), transparent 95%);
-	--sfb-bg: color-mix(in srgb, var(--kpi-sfb-color), transparent 95%);
+	/* Card tints and edges: the card's own series, translucent. */
+	--card-veil: 0.05;
+	--card-edge-veil: 0.5;
+	--hs-bg: rgba(var(--scale-red-series-rgb), var(--card-veil));
+	--llm-bg: rgba(var(--scale-purple-series-rgb), var(--card-veil));
+	--global-bg: rgba(var(--scale-yellow-series-rgb), var(--card-veil));
+	--precision-bg: rgba(var(--scale-green-series-rgb), var(--card-veil));
+	--kpi-wpm-bg: rgba(var(--scale-orange-series-rgb), var(--card-veil));
+	--rep-bg: rgba(var(--scale-cyan-series-rgb), var(--card-veil));
+	--dist-bg: rgba(var(--scale-blue-series-rgb), var(--card-veil));
+	--sfb-bg: rgba(var(--scale-teal-series-rgb), var(--card-veil));
+	--delegation-bg: rgba(var(--scale-text-rgb), var(--card-veil));
+	--hs-border: rgba(var(--scale-red-series-rgb), var(--card-edge-veil));
+	--llm-border: rgba(var(--scale-purple-series-rgb), var(--card-edge-veil));
+	--global-border: rgba(var(--scale-yellow-series-rgb), var(--card-edge-veil));
+	--precision-border: rgba(var(--scale-green-series-rgb), var(--card-edge-veil));
+	--kpi-wpm-border: rgba(var(--scale-orange-series-rgb), var(--card-edge-veil));
+	--rep-border: rgba(var(--scale-cyan-series-rgb), var(--card-edge-veil));
+	--dist-border: rgba(var(--scale-blue-series-rgb), var(--card-edge-veil));
+	--sfb-border: rgba(var(--scale-teal-series-rgb), var(--card-edge-veil));
+	--delegation-border: rgba(var(--scale-text-rgb), 0.5);
 
-	/* KPI Borders Light Mode (Soft opacity) */
-	--hs-border: color-mix(in srgb, var(--kpi-hs-color), transparent 50%);
-	--llm-border: color-mix(in srgb, var(--kpi-llm-color), transparent 50%);
-	--global-border: color-mix(in srgb, var(--chart-wpm-color), transparent 50%);
-	--precision-border: color-mix(in srgb, var(--kpi-precision-color), transparent 50%);
-	--kpi-wpm-border: color-mix(in srgb, var(--kpi-wpm-color), transparent 50%);
-	--delegation-border: rgba(var(--text-color-rgb), 0.5);
-	--rep-border: color-mix(in srgb, var(--kpi-rep-color), transparent 50%);
-	--dist-border: color-mix(in srgb, var(--kpi-dist-color), transparent 50%);
-	--sfb-border: color-mix(in srgb, var(--kpi-sfb-color), transparent 50%);
+	/* The chart cards' ground and edge */
+	--chart-bg: rgba(var(--scale-text-rgb), 0.03);
+	--chart-border: rgba(var(--scale-text-rgb), 0.35);
 
-	/* Chart container tint Light Mode */
-	--chart-bg: rgba(0, 0, 0, 0.02);
-	--chart-border: rgba(0, 0, 0, 0.3);
-
-	/* Text colors */
 	--strong-color: var(--theme-metrics-strong);
 	/* Black mixed into a hue written as text (the table's speed and accuracy
-	   gradient in table.js, the modifier key chips): 65 % holds every hue at
-	   7:1 on the page, where 50 % left the green and the yellow at 6.6:1 and
-	   5:1 and the bare chips read 2.0:1 to 3.0:1 (WCAG 1.4.6). */
-	--hue-ink-base: black;
+	   gradient in table.js): 65 % holds every hue at 7:1 on the page, where
+	   50 % left the green and the yellow at 6.6:1 and 5:1 (WCAG 1.4.6). */
+	--hue-ink-base: var(--theme-black);
 	--hue-ink-shade: 65%;
 
-	/* Headings and values of the detail cards: each holds 4.5:1 on its tinted
-	   card. The light appearance used the dark one's pastels, 1.3:1 to 2.5:1
-	   (WCAG 1.4.3). */
-	--ekpi-ergo-bigram-ink: rgb(67, 56, 202);
-	--ekpi-ergo-trigram-ink: rgb(126, 34, 206);
-	--ekpi-errors-ink: var(--theme-hue-8a1a14);
-	--ekpi-roi-ink: rgb(22, 101, 52);
-	--ekpi-lexical-ink: rgb(146, 64, 14);
-	--ekpi-rhythm-ink: rgb(3, 105, 161);
-	--ekpi-sessions-ink: rgb(17, 94, 89);
-	--ekpi-records-ink: rgb(190, 24, 93);
-	--ekpi-charmix-ink: rgb(87, 83, 78);
-	--ekpi-apps-ink: rgb(162, 28, 175);
-	--ekpi-wellness-ink: rgb(63, 98, 18);
+	/* Headings and values of the detail cards */
+	--ekpi-ergo-bigram-ink: var(--scale-indigo-ink);
+	--ekpi-ergo-trigram-ink: var(--scale-fuchsia-ink);
+	--ekpi-errors-ink: var(--scale-red-ink);
+	--ekpi-roi-ink: var(--scale-green-ink);
+	--ekpi-lexical-ink: var(--scale-amber-ink);
+	--ekpi-rhythm-ink: var(--scale-sky-ink);
+	--ekpi-sessions-ink: var(--scale-teal-ink);
+	--ekpi-records-ink: var(--scale-pink-ink);
+	--ekpi-charmix-ink: var(--scale-stone-ink);
+	--ekpi-apps-ink: var(--scale-purple-ink);
+	--ekpi-wellness-ink: var(--scale-lime-ink);
 }
 
-/* Variables mode SOMBRE */
+/* The dark appearance lays its tints and edges a little stronger. */
 @media (prefers-color-scheme: dark) {
 	:root {
-		--heatmap-keys-caption: rgb(124, 192, 255);
-		--heatmap-sfb-caption: var(--theme-hue-22c55e);
-		--text-color-rgb: 240, 240, 240; /* matches --text-color for use in rgba() */
-		--mono-bg: var(--theme-grey-111);
-		--mono-color: var(--theme-hue-9cdcfe);
-		--control-ink: var(--theme-hue-ff9d9d);
-		--tooltip-bg: var(--theme-grey-555);
-		--modal-overlay: rgba(0, 0, 0, 0.6);
-
-		/* Button Tints Dark Mode */
-		--filter-bg: var(--bg-color);
-		--filter-text: var(--text-muted);
-		--filter-hover: var(--th-hover);
-
-		/* KPI Colors (Vibrant, readable colors for Dark Mode) */
-		/* The system's vivid red, purple and orange paint the hues. The titles
-		   and values hold 4.5:1 on their cards (WCAG 1.4.6): #ff453a read 4.4:1
-		   there and #bf5af2 4.2:1, so they are nudged lighter; #ff9500 holds
-		   6.4:1 as it is. The small figures take lighter inks that hold 7:1 on
-		   every card they appear in, the teal and green detail cards included
-		   (HTML_CodeSniffer G17 read rgb(255, 150, 150) and rgb(215, 150, 255)
-		   below it there). */
-		--kpi-hs-rgb: 255, 69, 58; /* #ff453a (Vibrant Red) */
-		--kpi-hs-color: rgb(255, 80, 80);
-		--kpi-hs-ink: rgb(255, 180, 184);
-		--kpi-llm-rgb: 191, 90, 242; /* #bf5af2 (Vibrant Purple) */
-		--kpi-llm-color: rgb(200, 110, 255);
-		--kpi-llm-ink: rgb(220, 170, 255);
-		/* WPM KPI card is orange; the chart uses --chart-wpm-color (yellow) */
-		--kpi-wpm-rgb: 255, 149, 0; /* #ff9500 (Vibrant Orange) */
-		--kpi-wpm-ink: rgb(255, 180, 77);
-		--chart-wpm-color: rgb(255, 214, 10); /* #ffd60a (Vibrant Yellow) */
-		--chart-wpm-rgb: 255, 214, 10;
-		--chart-wpm-ink: var(--chart-wpm-color);
-		/* Green, blue and teal hold 7:1 on their tinted cards (WCAG 1.4.6):
-		   the system #30d158, #0a84ff and #00d4cc read 6.9:1, 4.1:1 and 6.0:1
-		   there. The precision chart keeps the system green. */
-		--kpi-precision-color: rgb(94, 224, 138);
-		--kpi-precision-rgb: 48, 209, 88; /* #30d158 (Vibrant Green) */
-		--kpi-delegation-color: rgb(30, 150, 255); /* #0a84ff (Vibrant Blue) */
-		--kpi-sfb-color: rgb(120, 236, 230); /* Vibrant teal — same-finger bigram indicator */
-		--kpi-dist-color: rgb(140, 200, 255); /* Vibrant blue */
-		--kpi-rep-color: rgb(5, 172, 230); /* Mid-blue-cyan — between dist blue and sfb teal */
-
-		/* KPI Backgrounds Dark Mode */
-		--sfb-bg: color-mix(in srgb, var(--kpi-sfb-color), transparent 90%);
-		--sfb-border: color-mix(in srgb, var(--kpi-sfb-color), transparent 50%);
-		--hs-bg: rgba(var(--kpi-hs-rgb), 0.1);
-		--llm-bg: rgba(var(--kpi-llm-rgb), 0.1);
-		--global-bg: color-mix(in srgb, var(--chart-wpm-color), transparent 90%);
-		--precision-bg: color-mix(in srgb, var(--kpi-precision-color), transparent 90%);
-		--kpi-wpm-bg: rgba(var(--kpi-wpm-rgb), 0.1);
-		--delegation-bg: rgba(var(--text-color-rgb), 0.1);
-		--rep-bg: color-mix(in srgb, var(--kpi-rep-color), transparent 90%);
-		--dist-bg: color-mix(in srgb, var(--kpi-dist-color), transparent 90%);
-
-		/* KPI Borders Dark Mode */
-		/* The three main cards' edges at 70 % of their vivid hue. */
-		--hs-border: rgba(var(--kpi-hs-rgb), 0.7);
-		--llm-border: rgba(var(--kpi-llm-rgb), 0.7);
-		--global-border: color-mix(in srgb, var(--chart-wpm-color), transparent 50%);
-		--precision-border: color-mix(in srgb, var(--kpi-precision-color), transparent 50%);
-		--kpi-wpm-border: rgba(var(--kpi-wpm-rgb), 0.7);
-		--delegation-border: rgba(var(--text-color-rgb), 0.5);
-		--rep-border: color-mix(in srgb, var(--kpi-rep-color), transparent 50%);
-		--dist-border: color-mix(in srgb, var(--kpi-dist-color), transparent 50%);
-
-		/* Chart container tint Dark Mode */
-		--chart-bg: rgba(255, 255, 255, 0.05);
-		--chart-border: rgba(255, 255, 255, 0.4);
-
+		--card-veil: 0.1;
+		--card-edge-veil: 0.7;
 		/* White mixed in on the dark appearance: 60 % holds the red and the
 		   purple at 7:1, where the bare hues read 3.7:1 to 6.2:1. */
-		--hue-ink-base: white;
+		--hue-ink-base: var(--theme-white);
 		--hue-ink-shade: 60%;
-
-		/* Detail card headings and values */
-		--ekpi-ergo-bigram-ink: rgb(129, 140, 248);
-		--ekpi-ergo-trigram-ink: rgb(192, 132, 252);
-		--ekpi-errors-ink: var(--theme-hue-ff9d9d);
-		--ekpi-roi-ink: rgb(74, 222, 128);
-		--ekpi-lexical-ink: rgb(251, 191, 36);
-		--ekpi-rhythm-ink: rgb(56, 189, 248);
-		--ekpi-sessions-ink: rgb(45, 212, 191);
-		--ekpi-records-ink: rgb(244, 114, 182);
-		--ekpi-charmix-ink: rgb(168, 162, 158);
-		--ekpi-apps-ink: rgb(232, 121, 249);
-		--ekpi-wellness-ink: rgb(163, 230, 53);
 	}
 }
 
@@ -421,19 +317,19 @@ input[type='date']::-webkit-datetime-edit-year-field {
 /* White on the dark appearance's accent was 3.6:1 (WCAG 1.4.3): the fill
    accent holds 4.5:1 behind white in both appearances. */
 .filter-btn.active {
-	background: var(--theme-accent-fill);
-	border-color: var(--theme-accent-fill);
-	color: var(--theme-white);
+	background: var(--scale-accent-fill);
+	border-color: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
 }
 
 /* The status red: the system red was 3.3:1 on light and 3.7:1 on dark (WCAG 1.4.3). */
 .filter-reset {
-	background: rgba(255, 59, 48, 0.05);
+	background: rgba(var(--scale-red-series-rgb), 0.05);
 	border-color: var(--theme-bad-text);
 	color: var(--theme-bad-text);
 }
 .filter-reset:hover {
-	background: rgba(255, 59, 48, 0.15);
+	background: rgba(var(--scale-red-series-rgb), 0.12);
 	color: var(--theme-bad-text);
 }
 
@@ -475,7 +371,7 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	background: var(--panel-bg);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.75rem;
-	box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.04);
+	box-shadow: 0 0.25rem 0.75rem rgba(var(--scale-shadow-rgb), 0.04);
 	display: flex;
 	flex-direction: column;
 	padding: 1.25rem;
@@ -586,7 +482,7 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	margin-bottom: 0.9375rem;
 }
 
-#global_card .stat-details {
+.global_card .stat-details {
 	justify-content: flex-end;
 	margin-bottom: 0;
 }
@@ -638,7 +534,7 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	background: var(--card-background, var(--panel-bg));
 	border: 0.0625rem solid var(--card-border, var(--border));
 	border-radius: 0.75rem;
-	box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.04);
+	box-shadow: 0 0.25rem 0.75rem rgba(var(--scale-shadow-rgb), 0.04);
 	display: flex;
 	flex: 1 1 21.25rem;
 	flex-direction: column;
@@ -663,8 +559,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-ergo-bigram {
-	background: rgba(99, 102, 241, 0.08);
-	border-color: rgba(99, 102, 241, 0.3);
+	background: rgba(var(--scale-indigo-series-rgb), 0.08);
+	border-color: rgba(var(--scale-indigo-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-ergo-bigram h2,
@@ -673,8 +569,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-ergo-trigram {
-	background: rgba(168, 85, 247, 0.08);
-	border-color: rgba(168, 85, 247, 0.3);
+	background: rgba(var(--scale-fuchsia-series-rgb), 0.08);
+	border-color: rgba(var(--scale-fuchsia-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-ergo-trigram h2,
@@ -683,8 +579,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-errors {
-	background: rgba(239, 68, 68, 0.08);
-	border-color: rgba(239, 68, 68, 0.3);
+	background: rgba(var(--scale-red-series-rgb), 0.08);
+	border-color: rgba(var(--scale-red-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-errors h2,
@@ -693,8 +589,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-roi {
-	background: rgba(34, 197, 94, 0.08);
-	border-color: rgba(34, 197, 94, 0.3);
+	background: rgba(var(--scale-green-series-rgb), 0.08);
+	border-color: rgba(var(--scale-green-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-roi h2,
@@ -702,64 +598,68 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	color: var(--ekpi-roi-ink);
 }
 
-/* The hotstring habit card. The page's older rules have no layer, and a rule in
-   a layer never beats them: the card hands .expanded-kpi-block its colours and
+/* The hotstring habit card: it hands .expanded-kpi-block its colours and
    styles only its own classes. */
-@layer hs-habit {
-	.card-hs-habit {
-		--card-background: color-mix(in srgb, var(--kpi-hs-color), transparent 92%);
-		--card-border: var(--hs-border);
-	}
+.card-hs-habit {
+	--card-background: color-mix(in srgb, var(--kpi-hs-color), transparent 92%);
+	--card-border: var(--hs-border);
+}
 
-	.card-hs-habit h2,
-	.card-hs-habit .stat-value {
-		color: var(--kpi-hs-ink);
-	}
+.card-hs-habit h2,
+.card-hs-habit .stat-value {
+	color: var(--kpi-hs-ink);
+}
 
-	.hs-rankings {
-		display: grid;
-		gap: 1rem;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-	}
+.hs-rankings {
+	align-items: start;
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
 
-	.hs-rankings[hidden] {
-		display: none;
-	}
+.hs-rankings[hidden] {
+	display: none;
+}
 
-	.hs-ranking {
-		border-collapse: collapse;
-		font-size: 0.8125rem;
-		width: 100%;
-	}
+.hs-ranking {
+	border-collapse: collapse;
+	font-size: 0.8125rem;
+	width: 100%;
+}
 
-	.hs-ranking td {
-		border-bottom: thin solid var(--border);
-		padding: 0.4em 0.7em;
-		text-align: start;
-	}
+.hs-ranking td {
+	border-bottom: thin solid var(--border);
+	padding: 0.4em 0.7em;
+	text-align: start;
+}
 
-	.hs-ranking th {
-		text-align: start;
-		white-space: nowrap;
-	}
+.hs-ranking th {
+	text-align: start;
+	white-space: nowrap;
+}
 
-	.hs-ranking td[role='rowheader'] {
-		font-weight: 600;
-	}
+.hs-ranking td[role='rowheader'] {
+	font-weight: 600;
+}
 
-	.hs-ranking tr:last-child > * {
-		border-bottom: none;
-	}
+.hs-ranking tr:last-child > * {
+	border-bottom: none;
+}
 
-	.hs-ranking .num {
-		font-variant-numeric: tabular-nums;
-		text-align: end;
-	}
+.hs-ranking-note {
+	color: var(--text-muted);
+	font-size: 0.8125rem;
+	margin-block: 1rem 0;
+}
+
+.hs-ranking .num {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
 }
 
 .expanded-kpi-block.card-lexical {
-	background: rgba(245, 158, 11, 0.08);
-	border-color: rgba(245, 158, 11, 0.3);
+	background: rgba(var(--scale-amber-series-rgb), 0.08);
+	border-color: rgba(var(--scale-amber-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-lexical h2,
@@ -768,8 +668,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-rhythm {
-	background: rgba(14, 165, 233, 0.08);
-	border-color: rgba(14, 165, 233, 0.3);
+	background: rgba(var(--scale-sky-series-rgb), 0.08);
+	border-color: rgba(var(--scale-sky-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-rhythm h2,
@@ -778,8 +678,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-sessions {
-	background: rgba(20, 184, 166, 0.08);
-	border-color: rgba(20, 184, 166, 0.3);
+	background: rgba(var(--scale-teal-series-rgb), 0.08);
+	border-color: rgba(var(--scale-teal-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-sessions h2,
@@ -788,8 +688,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-records {
-	background: rgba(236, 72, 153, 0.08);
-	border-color: rgba(236, 72, 153, 0.3);
+	background: rgba(var(--scale-pink-series-rgb), 0.08);
+	border-color: rgba(var(--scale-pink-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-records h2,
@@ -798,8 +698,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-charmix {
-	background: rgba(120, 113, 108, 0.08);
-	border-color: rgba(120, 113, 108, 0.3);
+	background: rgba(var(--scale-stone-series-rgb), 0.08);
+	border-color: rgba(var(--scale-stone-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-charmix h2,
@@ -808,8 +708,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-apps {
-	background: rgba(217, 70, 239, 0.08);
-	border-color: rgba(217, 70, 239, 0.3);
+	background: rgba(var(--scale-purple-series-rgb), 0.08);
+	border-color: rgba(var(--scale-purple-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-apps h2,
@@ -818,8 +718,8 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 .expanded-kpi-block.card-wellness {
-	background: rgba(132, 204, 22, 0.08);
-	border-color: rgba(132, 204, 22, 0.3);
+	background: rgba(var(--scale-lime-series-rgb), 0.08);
+	border-color: rgba(var(--scale-lime-series-rgb), 0.3);
 }
 
 .expanded-kpi-block.card-wellness h2,
@@ -925,15 +825,15 @@ input[type='date']::-webkit-datetime-edit-year-field {
 
 /* num-tooltip hover works the same inside ekpi-table as in the main table */
 .expanded-kpi-block.card-dist .num-tooltip::after {
-	background: color-mix(in srgb, var(--tooltip-bg) 65%, var(--kpi-dist-color) 35%);
+	background: var(--scale-blue-deep);
 }
 
 .expanded-kpi-block.card-rep .num-tooltip::after {
-	background: color-mix(in srgb, var(--tooltip-bg) 65%, var(--kpi-rep-color) 35%);
+	background: var(--scale-cyan-deep);
 }
 
 .expanded-kpi-block.card-sfb .num-tooltip::after {
-	background: color-mix(in srgb, var(--tooltip-bg) 65%, var(--kpi-sfb-color) 35%);
+	background: var(--scale-teal-deep);
 }
 
 /* ============================================ */
@@ -1075,9 +975,9 @@ input[type='date']::-webkit-datetime-edit-year-field {
 	background: var(--td-hover);
 }
 .tab-btn.active {
-	background: var(--theme-accent-fill);
-	border-color: var(--theme-accent-fill);
-	color: var(--theme-white);
+	background: var(--scale-accent-fill);
+	border-color: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
 }
 
 /* =================================== */
@@ -1103,18 +1003,16 @@ input[type='date']::-webkit-datetime-edit-year-field {
 }
 
 /* « Show more » under a table drawn a batch of rows at a time */
-@layer components {
-	.table-more {
-		background: transparent;
-		border: 0;
-		border-top: thin solid var(--border);
-		color: var(--text);
-		cursor: pointer;
-		font: inherit;
-		min-height: 2.75rem;
-		padding: 0.5em;
-		width: 100%;
-	}
+.table-more {
+	background: transparent;
+	border: 0;
+	border-top: thin solid var(--border);
+	color: var(--text);
+	cursor: pointer;
+	font: inherit;
+	min-height: 2.75rem;
+	padding: 0.5em;
+	width: 100%;
 }
 
 /* The selected period's read state (MET-06): empty and flat until it says something */
@@ -1173,7 +1071,7 @@ tr:hover td {
 .mono-space {
 	align-items: center;
 	background: var(--mono-bg);
-	border: 0.0625rem solid color-mix(in srgb, var(--mono-color) 20%, var(--border));
+	border: 0.0625rem solid rgba(var(--scale-blue-series-rgb), 0.3);
 	border-radius: 0.375rem;
 	box-sizing: border-box;
 	color: var(--mono-color);
@@ -1213,15 +1111,15 @@ tr:hover td {
 }
 
 .shortcut-mod {
-	background: color-mix(in srgb, var(--accent) 14%, var(--panel-bg));
-	border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+	background: var(--scale-accent-soft);
+	border-color: rgba(var(--scale-blue-series-rgb), 0.5);
 	color: var(--accent);
 	text-transform: uppercase;
 }
 
 .shortcut-key {
 	background: var(--mono-bg);
-	border-color: color-mix(in srgb, var(--mono-color) 25%, var(--border));
+	border-color: rgba(var(--scale-blue-series-rgb), 0.4);
 	color: var(--mono-color);
 	font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
 }
@@ -1269,7 +1167,7 @@ tr:hover td {
 .space-badge {
 	/* Same visual treatment as .shortcut-key-control: dark background, vivid red border */
 	background: var(--mono-bg);
-	border: 0.0625rem solid rgba(255, 51, 51, 0.6);
+	border: 0.0625rem solid rgba(var(--scale-red-series-rgb), 0.6);
 	border-radius: 0.1875rem;
 	color: var(--control-ink);
 	font-size: 0.85em;
@@ -1281,7 +1179,7 @@ tr:hover td {
    Same treatment as .shortcut-key-control for visual consistency. */
 .key-control {
 	background: var(--mono-bg);
-	border: 0.0625rem solid rgba(255, 51, 51, 0.6);
+	border: 0.0625rem solid rgba(var(--scale-red-series-rgb), 0.6);
 	border-radius: 0.1875rem;
 	color: var(--control-ink) !important;
 	font-weight: bold;
@@ -1294,63 +1192,43 @@ tr:hover td {
 /* =================================================== */
 
 .shortcut-mod-cmd {
-	background: rgba(48, 209, 88, 0.1);
-	border-color: rgba(48, 209, 88, 0.4) !important;
-	color: color-mix(
-		in srgb,
-		var(--theme-green-dark),
-		var(--hue-ink-base) var(--hue-ink-shade)
-	) !important;
+	background: rgba(var(--scale-green-series-rgb), 0.1);
+	border-color: rgba(var(--scale-green-series-rgb), 0.4) !important;
+	color: var(--scale-green-ink) !important;
 }
 
 .shortcut-mod-ctrl {
-	background: rgba(255, 149, 0, 0.1);
-	border-color: rgba(255, 149, 0, 0.4) !important;
-	color: color-mix(
-		in srgb,
-		var(--theme-orange),
-		var(--hue-ink-base) var(--hue-ink-shade)
-	) !important;
+	background: rgba(var(--scale-orange-series-rgb), 0.1);
+	border-color: rgba(var(--scale-orange-series-rgb), 0.4) !important;
+	color: var(--scale-orange-ink) !important;
 }
 
 /* Brighter purple — aligns perceptual weight with cmd’s vibrant green */
 .shortcut-mod-alt {
-	background: rgba(204, 85, 255, 0.1);
-	border-color: rgba(204, 85, 255, 0.45) !important;
-	color: color-mix(
-		in srgb,
-		var(--theme-hue-cc55ff),
-		var(--hue-ink-base) var(--hue-ink-shade)
-	) !important;
+	background: rgba(var(--scale-purple-series-rgb), 0.1);
+	border-color: rgba(var(--scale-purple-series-rgb), 0.45) !important;
+	color: var(--scale-purple-ink) !important;
 }
 
 /* Bright sky-blue — same visual weight as cmd but in blue */
 .shortcut-mod-shift {
-	background: rgba(77, 182, 255, 0.1);
-	border-color: rgba(77, 182, 255, 0.5) !important;
-	color: color-mix(
-		in srgb,
-		var(--theme-hue-4db6ff),
-		var(--hue-ink-base) var(--hue-ink-shade)
-	) !important;
+	background: rgba(var(--scale-sky-series-rgb), 0.1);
+	border-color: rgba(var(--scale-sky-series-rgb), 0.5) !important;
+	color: var(--scale-sky-ink) !important;
 }
 
 /* Vivid gold/yellow — clearly distinct from ctrl's orange */
 .shortcut-mod-fn {
-	background: rgba(255, 204, 0, 0.1);
-	border-color: rgba(255, 204, 0, 0.5) !important;
-	color: color-mix(
-		in srgb,
-		var(--theme-yellow),
-		var(--hue-ink-base) var(--hue-ink-shade)
-	) !important;
+	background: rgba(var(--scale-yellow-series-rgb), 0.1);
+	border-color: rgba(var(--scale-yellow-series-rgb), 0.5) !important;
+	color: var(--scale-yellow-ink) !important;
 }
 
 /* Control/special keys (Backspace, Tab, Escape, arrows…) — same dark bg as regular
    chars but with vivid red text and border so they stand out clearly */
 .shortcut-key-control {
 	background: var(--mono-bg);
-	border-color: rgba(255, 51, 51, 0.6) !important;
+	border-color: rgba(var(--scale-red-series-rgb), 0.6) !important;
 	color: var(--control-ink) !important;
 }
 
@@ -1374,7 +1252,7 @@ tr:hover td {
 	white-space: nowrap;
 }
 
-#search_input {
+.search_input {
 	background: var(--bg-color);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.3125rem;
@@ -1390,7 +1268,7 @@ tr:hover td {
 	width: 100%;
 }
 
-#search_input:focus {
+.search_input:focus {
 	border-color: var(--accent);
 	outline: none;
 }
@@ -1416,8 +1294,7 @@ td.col-rep {
 }
 
 /* Hide the repetition column for n-gram tabs with more than 3 tokens (qg/pg/hx/hp) */
-#metrics_table.hide-rep th.col-rep,
-#metrics_table.hide-rep td.col-rep {
+.hide-rep .col-rep {
 	display: none;
 }
 
@@ -1476,8 +1353,8 @@ td.col-rep {
 	background-color: var(--tooltip-bg);
 	border-radius: 0.375rem;
 	bottom: 150%;
-	box-shadow: 0 0.25rem 0.375rem rgba(0, 0, 0, 0.4);
-	color: var(--theme-white);
+	box-shadow: 0 0.25rem 0.375rem rgba(var(--scale-shadow-rgb), 0.4);
+	color: var(--scale-on-accent-fill);
 	font-size: 0.75rem;
 	font-weight: normal;
 	left: 0;
@@ -1541,7 +1418,7 @@ th .tooltip .tooltiptext {
 	background: var(--tooltip-bg);
 	border-radius: 0.25rem;
 	bottom: calc(100% + 0.25rem);
-	color: var(--theme-white);
+	color: var(--scale-on-accent-fill);
 	content: attr(title);
 	display: none;
 	font-size: 0.6875rem;
@@ -1560,16 +1437,16 @@ th .tooltip .tooltiptext {
 
 /* KPI card tooltips inherit the card’s accent color for immediate context */
 .card-hs .num-tooltip::after {
-	background: color-mix(in srgb, var(--tooltip-bg) 65%, var(--kpi-hs-color) 35%);
+	background: var(--scale-red-deep);
 }
 .card-llm .num-tooltip::after {
-	background: color-mix(in srgb, var(--tooltip-bg) 65%, var(--kpi-llm-color) 35%);
+	background: var(--scale-purple-deep);
 }
 .card-global .num-tooltip::after {
-	background: color-mix(in srgb, var(--tooltip-bg) 65%, var(--kpi-wpm-color) 35%);
+	background: var(--scale-orange-deep);
 }
 .card-rep .num-tooltip::after {
-	background: color-mix(in srgb, var(--tooltip-bg) 65%, var(--kpi-rep-color) 35%);
+	background: var(--scale-cyan-deep);
 }
 
 /* ================================ */
@@ -1595,7 +1472,7 @@ th .tooltip .tooltiptext {
 	background: var(--panel-bg);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.75rem;
-	box-shadow: 0 0.625rem 1.875rem rgba(0, 0, 0, 0.5);
+	box-shadow: 0 0.625rem 1.875rem rgba(var(--scale-shadow-rgb), 0.5);
 	display: flex;
 	flex-direction: column;
 	max-height: 80vh;
@@ -1614,7 +1491,7 @@ th .tooltip .tooltiptext {
 	margin-bottom: 0.9375rem;
 }
 
-#app_search {
+.app_search {
 	background: var(--bg-color);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.375rem;
@@ -1676,8 +1553,8 @@ th .tooltip .tooltiptext {
 .app-icon-div {
 	align-items: center;
 	border-radius: 0.375rem;
-	box-shadow: inset 0 0 0 0.0625rem rgba(0, 0, 0, 0.1);
-	color: var(--theme-white);
+	box-shadow: inset 0 0 0 0.0625rem rgba(var(--scale-shadow-rgb), 0.1);
+	color: var(--scale-on-accent-fill);
 	display: flex;
 	font-size: 0.875rem;
 	font-weight: bold;
@@ -1716,31 +1593,16 @@ th .tooltip .tooltiptext {
 /* Background tinted to box color but slightly darker; light enough that the
    muted text keeps 4.5:1 on it (WCAG 1.4.3). */
 .stat-card.card-hs .stat-details-split {
-	background: color-mix(in srgb, var(--kpi-hs-color), transparent 95%);
+	background: rgba(var(--scale-red-series-rgb), var(--card-veil));
 }
 .stat-card.card-llm .stat-details-split {
-	background: color-mix(in srgb, var(--kpi-llm-color), transparent 95%);
+	background: rgba(var(--scale-purple-series-rgb), var(--card-veil));
 }
 .stat-card.card-rep .stat-details-split {
-	background: color-mix(in srgb, var(--kpi-rep-color), transparent 95%);
+	background: rgba(var(--scale-cyan-series-rgb), var(--card-veil));
 }
 .stat-card.card-dist .stat-details-split {
-	background: color-mix(in srgb, var(--kpi-dist-color), transparent 95%);
-}
-
-@media (prefers-color-scheme: dark) {
-	.stat-card.card-hs .stat-details-split {
-		background: color-mix(in srgb, rgb(var(--kpi-hs-rgb)), black 80%);
-	}
-	.stat-card.card-llm .stat-details-split {
-		background: color-mix(in srgb, rgb(var(--kpi-llm-rgb)), black 80%);
-	}
-	.stat-card.card-rep .stat-details-split {
-		background: color-mix(in srgb, var(--kpi-rep-color), black 80%);
-	}
-	.stat-card.card-dist .stat-details-split {
-		background: color-mix(in srgb, var(--kpi-dist-color), black 80%);
-	}
+	background: rgba(var(--scale-blue-series-rgb), var(--card-veil));
 }
 
 /* Regular text in split muted, KPIs bold color via script insertion */
@@ -1790,7 +1652,7 @@ th .tooltip .tooltiptext {
 
 .loader-spinner {
 	animation: spin 1s linear infinite;
-	border: 0.1875rem solid rgba(128, 128, 128, 0.2);
+	border: 0.1875rem solid rgba(var(--scale-text-rgb), 0.15);
 	border-radius: 50%;
 	border-top: 0.1875rem solid var(--accent);
 	display: inline-block;
@@ -1815,14 +1677,14 @@ th .tooltip .tooltiptext {
 /* ========================================= */
 /* ========================================= */
 
-#find_bar {
+.find_bar {
 	align-items: center;
 	background: var(--panel-bg);
 	border: 0.0625rem solid var(--border);
 	border-bottom: none;
 	border-radius: 0.5rem 0.5rem 0 0;
 	bottom: 0;
-	box-shadow: 0 -0.1875rem 0.875rem rgba(0, 0, 0, 0.12);
+	box-shadow: 0 -0.1875rem 0.875rem rgba(var(--scale-shadow-rgb), 0.12);
 	display: none;
 	gap: 0.5rem;
 	padding: 0.5rem 0.75rem;
@@ -1837,7 +1699,7 @@ th .tooltip .tooltiptext {
 	white-space: nowrap;
 }
 
-#find_input {
+.find_input {
 	background: var(--bg-color);
 	border: 0.0625rem solid var(--border);
 	border-radius: 0.25rem;
@@ -1848,7 +1710,7 @@ th .tooltip .tooltiptext {
 	width: 12.5rem;
 }
 
-#find_input:focus {
+.find_input:focus {
 	border-color: var(--accent);
 	outline: none;
 }
@@ -1863,7 +1725,7 @@ th .tooltip .tooltiptext {
 }
 
 .find-status.find-not-found {
-	color: var(--theme-red);
+	color: var(--scale-red-ink);
 }
 
 .find-nav-btn {
@@ -1900,15 +1762,15 @@ th .tooltip .tooltiptext {
 
 /* All occurrences: subtle amber tint so context remains readable */
 .find-highlight {
-	background: rgba(255, 214, 10, 0.35);
+	background: rgba(var(--scale-yellow-series-rgb), 0.35);
 	border-radius: 0.125rem;
 	color: inherit;
 }
 
 /* The active (current) occurrence: brighter fill + orange outline */
 .find-highlight-current {
-	background: rgba(255, 159, 10, 0.65);
+	background: rgba(var(--scale-orange-series-rgb), 0.45);
 	border-radius: 0.125rem;
-	outline: 0.125rem solid var(--theme-orange-dark);
+	outline: 0.125rem solid var(--scale-orange-title);
 	outline-offset: 0.0625rem;
 }

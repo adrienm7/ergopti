@@ -27,10 +27,10 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SOURCE = path.join(SP, '_shared/core/fs/data/paths/app_dirs.toml');
+const SOURCE = appPath('_shared/core/fs/data/paths/app_dirs.toml');
 
 const APP_PLACEHOLDER = '{app}';
 // The lower case folder of the XDG convention: the macOS configuration folder
@@ -810,9 +810,9 @@ function emitSwift() {
 // ── Write ───────────────────────────────────────────────────────────────────
 
 const targets = [
-	[path.join(SP, '_shared/core/fs/engine/app_dirs.lua'), emitLua()],
-	[path.join(SP, 'windows/_generated/app_dirs.ahk'), emitAhk()],
-	[path.join(SP, 'macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'), emitSwift()]
+	[appPath('_shared/core/fs/engine/app_dirs.lua'), emitLua()],
+	[appPath('windows/_generated/app_dirs.ahk'), emitAhk()],
+	[appPath('macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'), emitSwift()]
 ];
 
 for (const [abs, content] of targets) {

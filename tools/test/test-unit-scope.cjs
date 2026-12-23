@@ -122,7 +122,7 @@ const refuses = (action) => {
 	const os = require('node:os');
 	const list = path.join(os.tmpdir(), 'unit-scope-row-' + process.pid + '.txt');
 	const input = (value) => JSON.stringify(value);
-	const full = input({ mode: 'full', rows: UnitScope.allRows('linux'), files: [] });
+	const full = input({ mode: 'full', rows: UnitScope.everyRow('linux'), whole: [], files: [] });
 	assert.deepEqual(
 		[
 			UnitScope.rowDecision('linux', 'meta', full, list).run,
@@ -132,9 +132,20 @@ const refuses = (action) => {
 	);
 	const scoped = input({
 		mode: 'scoped',
-		rows: ['input'],
+		rows: ['input', 'ui', 'alpine'],
+		whole: ['ui', 'alpine'],
 		files: ['tests/unit/hotstrings/test_a.lua']
 	});
+	// A row an older run left red runs whole beside a row that runs its files.
+	for (const row of ['ui', 'alpine'])
+		assert.deepEqual(
+			[
+				UnitScope.rowDecision('linux', row, scoped, list).run,
+				UnitScope.rowDecision('linux', row, scoped, list).files
+			],
+			[true, '']
+		);
+	assert.equal(UnitScope.rowDecision('linux', 'debian', scoped, list).run, false);
 	assert.equal(UnitScope.rowDecision('linux', 'meta', scoped, list).run, false);
 	const runs = UnitScope.rowDecision('linux', 'input', scoped, list);
 	assert.equal(runs.files, list);
@@ -144,13 +155,10 @@ const refuses = (action) => {
 	refuses(() => UnitScope.rowDecision('linux', 'other', scoped, list));
 	refuses(() => UnitScope.rowDecision('linux', 'meta', '', list));
 	refuses(() =>
-		UnitScope.rowDecision('linux', 'meta', input({ mode: 'full', rows: ['meta'], files: [] }), list)
-	);
-	refuses(() =>
 		UnitScope.rowDecision(
 			'linux',
-			'input',
-			input({ mode: 'scoped', rows: ['input'], files: ['../x.lua'] }),
+			'meta',
+			input({ mode: 'full', rows: ['meta'], whole: [], files: [] }),
 			list
 		)
 	);
@@ -158,7 +166,23 @@ const refuses = (action) => {
 		UnitScope.rowDecision(
 			'linux',
 			'input',
-			input({ mode: 'scoped', rows: ['input'], files: [], extra: 1 }),
+			input({ mode: 'scoped', rows: ['input'], whole: [], files: ['../x.lua'] }),
+			list
+		)
+	);
+	refuses(() =>
+		UnitScope.rowDecision(
+			'linux',
+			'input',
+			input({ mode: 'scoped', rows: ['input'], whole: [], files: [], extra: 1 }),
+			list
+		)
+	);
+	refuses(() =>
+		UnitScope.rowDecision(
+			'linux',
+			'input',
+			input({ mode: 'scoped', rows: ['input'], whole: ['ui'], files: [] }),
 			list
 		)
 	);
@@ -199,7 +223,8 @@ const scope = (files, selection = select([hotstringsTest])) =>
 }
 // Every other change keeps the complete suite, and says why.
 for (const [files, why, selection] of [
-	[[rel('github.workflows', 'ci-linux.yml')], /shared infrastructure/],
+	[['package-lock.json'], /shared infrastructure/],
+	[[rel('github.workflows', 'ci-linux.yml')], /workflow file the lane reads/],
 	[[expand('{ergoptia.linux}/init.lua')], /belongs to no feature/],
 	[[expand('{ergoptia.linux}/tests/support/module_groups.lua')], /test harness or support/],
 	[[expand('{ergoptia.linux}/hotstrings/engine/x.lua')], /no test covers/, select([])],
@@ -213,6 +238,16 @@ for (const [files, why, selection] of [
 	assert.equal(result.mode, 'full', files[0]);
 	assert.match(result.reason, why);
 	assert.deepEqual(result.rows, UnitScope.allRows('linux'));
+	checks++;
+}
+// Data the lane's tests read runs those tests; data none of them reads runs
+// nothing here, since Common checks it.
+{
+	const locale = [rel('i18n') + '/data/locales/fr.json'];
+	assert.deepEqual(scope(locale).rows, ['input']);
+	const unread = scope(locale, select([], locale));
+	assert.equal(unread.mode, 'scoped');
+	assert.deepEqual(unread.rows, []);
 	checks++;
 }
 // A tool the lane runs keeps the complete suite.
@@ -243,13 +278,13 @@ refuses(() => UnitScope.parseSummary('partial', ['meta']));
 // ======= 3/ The real repository ===================
 // ==================================================
 
-// A hotstrings-only change runs only the hotstrings tests in each lane: every
+// A change to the shared hotstrings rules runs only the hotstrings tests in each lane: every
 // lane is scoped, its own hotstrings tests are all there, and what else it
 // selects loads a hotstrings test helper (verify-change's rule, which narrows
 // to the tests naming the changed catalogue).
 {
 	const Verify = require('./verify-change.cjs');
-	const files = [expand('{ergoptia.hotstrings_catalogue}/_index.toml')];
+	const files = [expand('{ergoptia.shared}/hotstrings/data/magic_key.json')];
 	const real = Impact.planImpact(files, Impact.repositoryPorts(files));
 	const tracked = require('node:child_process')
 		.execFileSync('git', ['ls-files', '-z', '--', Features.APP_ROOT], {

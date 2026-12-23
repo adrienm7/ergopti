@@ -18,6 +18,7 @@
  *   macos/keyboard/data/actions.json   macOS tap-hold action labels without a locale key
  *   _shared/core/i18n/data/locales/*.json              label keys must exist in all 21
  *   _shared/core/i18n/data/locale_names.json           language-pack labels
+ *   the data file a control's `examples` names       a text typed and shown, per choice
  *
  * Outputs:
  *   _shared/ui/_generated/onboarding_catalogue.js    the page's data script
@@ -53,8 +54,12 @@ const { REPO_ROOT, shared, sharedRel } = require('../lib/paths.cjs');
 const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const KeyNames = require('../lib/key-names.cjs');
-const TapDanceFields = require('../lib/tap-dance-fields.cjs');
+const { isPlainObject, sameValue } = require('../lib/toml-values.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
+const { addExamples, languageChoices, scopeOfPage } = require('../lib/onboarding-page-options.cjs');
+const { attachPractice } = require('../lib/onboarding-practice.cjs');
+const { createKarabinerLabels, tapHoldAssignment } = require('../lib/onboarding-tap-holds.cjs');
+const { listTickGroups, answerKind } = require('../lib/onboarding-list-ticks.cjs');
 
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 // The Ergopti layout extension every driver ships and counts as installed. Its
@@ -70,16 +75,6 @@ const ERGOPTI_EXTENSION_DIR = path.join(
 	'ergopti'
 );
 const TAP_HOLD_DEFAULTS_PATH = shared('tap_hold', 'data', 'defaults.toml');
-const ACTIONS_PATH = shared('shortcuts', 'data', 'actions', 'actions.toml');
-const MACOS_REMAP_ACTIONS_PATH = path.join(
-	REPO_ROOT,
-	'apps',
-	'ergoptia',
-	'macos',
-	'keyboard',
-	'data',
-	'actions.json'
-);
 const LOCALE_DIR = shared('core', 'i18n', 'data', 'locales');
 const LOCALE_NAMES_PATH = shared('core', 'i18n', 'data', 'locale_names.json');
 const PAGE_OUTPUT = shared('ui', '_generated', 'onboarding_catalogue.js');
@@ -99,6 +94,8 @@ const SCHEMA_VERSION = 1;
 const TAP_HOLDS_CHECKLIST = 'tap_holds';
 const CHECKLIST_KINDS = ['recommended', 'hotstrings', TAP_HOLDS_CHECKLIST, 'none'];
 const PAGE_FIELDS = new Set([
+	'scope',
+	'hotstrings_off_key',
 	'title_key',
 	'question_key',
 	'description_key',
@@ -118,6 +115,7 @@ const PAGE_FIELDS = new Set([
 	'triggers',
 	'settings',
 	'settings_label_key',
+	'members',
 	'controls'
 ]);
 
@@ -131,7 +129,9 @@ const CONTROL_FIELDS = new Set([
 	'platforms',
 	'reason_key',
 	'capability',
-	'capability_platforms'
+	'capability_platforms',
+	'language_names',
+	'examples'
 ]);
 
 // What the page draws between an item's trigger and the action it imports. No
@@ -346,25 +346,6 @@ function createProjection(features, scopes) {
 	}
 
 	return { project, scopeOf, perPlatform };
-}
-
-/**
- * True for a TOML table decoded into a plain object.
- * @param {*} value Candidate.
- * @returns {boolean} Whether it is a plain object.
- */
-function isPlainObject(value) {
-	return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-/**
- * Deep structural equality over TOML values.
- * @param {*} left First value.
- * @param {*} right Second value.
- * @returns {boolean} Equality.
- */
-function sameValue(left, right) {
-	return JSON.stringify(left) === JSON.stringify(right);
 }
 
 // ==========================================
@@ -639,8 +620,11 @@ function validatePage(id, page, manifest, labels) {
 		if (!PAGE_FIELDS.has(field))
 			throw new Error(`[onboarding.pages.${id}] has unknown field ${field}`);
 	}
-	if (!manifest.scopes[id] || id === 'global')
+	const scope = scopeOfPage(id, page);
+	if (!manifest.scopes[scope] || scope === 'global')
 		throw new Error(`onboarding page ${id} is not a scope`);
+	if (page.hotstrings_off_key !== undefined)
+		labels.requireKey(page.hotstrings_off_key, `onboarding page ${id}`);
 	if (!CHECKLIST_KINDS.includes(page.checklist)) {
 		throw new Error(
 			`[onboarding.pages.${id}] checklist must be one of ${CHECKLIST_KINDS.join(', ')}`
@@ -752,7 +736,7 @@ function masterFor(id, page, platform, projection) {
 			`onboarding page ${id}: ${masterPath} must be a boolean whose neutral value is false`
 		);
 	}
-	if (projection.scopeOf(masterPath) !== id) {
+	if (projection.scopeOf(masterPath) !== scopeOfPage(id, page)) {
 		throw new Error(`onboarding page ${id}: ${masterPath} belongs to another scope`);
 	}
 	if (page.consent && values.recommended !== true) {
@@ -1114,95 +1098,6 @@ function hotstringGroups(id, page, platform, manifest, features, projection, lab
 }
 
 /**
- * Creates the resolver of macOS tap-hold action labels, named as its tray
- * names them (macos/keyboard/engine/runtime/config.lua localise_action_labels): the
- * action registry's label under the action's Karabiner alias, else the
- * Karabiner catalogue's own short label.
- * @param {object} labels Label helpers.
- * @returns {function(string, string): object[]} Action id, context → segments.
- */
-function createKarabinerLabels(labels) {
-	const aliases = TOML.parse(fs.readFileSync(ACTIONS_PATH, 'utf8')).karabiner_aliases || {};
-	const actions = JSON.parse(fs.readFileSync(MACOS_REMAP_ACTIONS_PATH, 'utf8'));
-	return function karabinerActionSegments(action, context) {
-		const registryKey = `sg_actions.${aliases[action] || action}`;
-		// A modifier set names its modifiers from the key name table, as the tray
-		// does (« Cmd + Maj »).
-		const modifierSegments = (modifiers) => {
-			const segments = [];
-			modifiers.forEach((modifier, index) => {
-				if (index > 0) segments.push({ text: ' + ' });
-				segments.push({ key: labels.requireKey(KeyNames.i18n(modifier, 'hs'), context) });
-			});
-			return segments;
-		};
-		// A sticky label is a template its modifiers fill, as
-		// _shared/shortcuts/engine/actions/sticky_label.lua fills it (« 📌 {1} rémanents »).
-		const sticky = KeyNames.stickyModifiers(action);
-		if (sticky !== null && labels.hasKey(registryKey))
-			return [
-				{ template: labels.requireKey(registryKey, context), args: [modifierSegments(sticky)] }
-			];
-		if (labels.hasKey(registryKey)) return [{ key: labels.requireKey(registryKey, context) }];
-		const entry = actions.find((candidate) => candidate.id === action);
-		if (entry && Array.isArray(entry.modifiers)) return modifierSegments(entry.modifiers);
-		// A layer hold reads as the hold picker names that layer, as the tray's
-		// name_held_layers does.
-		if (entry && typeof entry.hold_layer === 'string')
-			return [{ key: labels.requireKey(`tap_hold.hold.${entry.hold_layer}_layer`, context) }];
-		const text = entry && (entry.short_label || entry.label);
-		if (typeof text !== 'string' || text === '') {
-			throw new Error(`${context}: Karabiner action ${action} has no label`);
-		}
-		return [{ text }];
-	};
-}
-
-/**
- * The tap and the hold a platform's engine ships for one key, as label
- * segments named the way its tray names them: Windows and Linux through the
- * action registry and the hold picker's labels, macOS through its Karabiner
- * actions.
- * @param {string} platform Manifest platform token.
- * @param {string} key The key's id on the platform.
- * @param {object} defaults Parsed defaults.toml.
- * @param {object} labels Label helpers.
- * @param {function(string, string): object[]} karabinerLabel macOS action labels.
- * @param {string} context Error context.
- * @returns {{tap: object[], hold: object[]}} Segments.
- */
-function tapHoldAssignment(platform, key, defaults, labels, karabinerLabel, context) {
-	const dance = (slots, label) => TapDanceFields.tapSegments(slots, label, context);
-	if (platform === 'hs') {
-		const slots = defaults.hs_tap_hold[key];
-		return {
-			tap: [...karabinerLabel(slots.tap, `${context} tap`), ...dance(slots, karabinerLabel)],
-			hold: karabinerLabel(slots.hold, `${context} hold`)
-		};
-	}
-	const preset = defaults.tap_hold.keys[key];
-	const tap =
-		typeof preset.tap_action === 'string' && preset.tap_action !== ''
-			? [{ key: labels.actionLabelKey(preset.tap_action, `${context} tap`) }]
-			: [{ key: labels.requireKey('tap_hold.tap.none', context) }];
-	tap.push(...dance(preset, (action, where) => [{ key: labels.actionLabelKey(action, where) }]));
-	let hold;
-	if (typeof preset.hold_layer === 'string' && preset.hold_layer !== '') {
-		hold = [{ key: labels.requireKey(`tap_hold.hold.${preset.hold_layer}_layer`, context) }];
-	} else if (typeof preset.hold_modifier === 'string' && preset.hold_modifier !== '') {
-		// A combination reads as the tray draws it: its modifiers joined by " + ".
-		hold = [];
-		for (const modifier of preset.hold_modifier.split('+')) {
-			if (hold.length > 0) hold.push({ text: ' + ' });
-			hold.push({ key: labels.requireKey(KeyNames.i18n(modifier.trim(), platform), context) });
-		}
-	} else {
-		hold = [{ key: labels.requireKey('tap_hold.hold.none', context) }];
-	}
-	return { tap, hold };
-}
-
-/**
  * The tap-hold checklist: every key of the platform's column of the shared key
  * catalogue that its engine ships a recommendation for, in tray order under the
  * tray's two hand headers. An item imports that key's recommended tap and hold
@@ -1382,7 +1277,10 @@ function controlsFor(id, page, platform, features, projection, labels) {
 			if (feature.type === 'boolean') {
 				kind = 'check';
 				choices = [true, false].map((value) => ({ value, writes: { [declared.path]: value } }));
-			} else if (feature.type === 'enum') {
+			} else if (declared.language_names === true) {
+				kind = 'language';
+				choices = languageChoices(feature, where);
+			} else if (Array.isArray(feature.enum_values)) {
 				if (typeof declared.choice_label_prefix !== 'string')
 					throw new Error(`${where} needs the choice_label_prefix of its values`);
 				kind = 'choice';
@@ -1439,17 +1337,18 @@ function controlsFor(id, page, platform, features, projection, labels) {
 				throw new Error(`${where}: every choice writes the same paths`);
 			const built = { value: choice.value };
 			if (kind === 'choice') built.label_key = choice.label_key;
+			if (kind === 'language') built.name = choice.name;
 			if (available) {
 				built.writes = paths.map((writePath) => {
 					const feature = features.get(writePath);
 					if (!feature) throw new Error(`${where}: ${writePath} is not a manifest feature`);
-					if (projection.scopeOf(writePath) !== id)
+					if (projection.scopeOf(writePath) !== scopeOfPage(id, page))
 						throw new Error(`${where}: ${writePath} belongs to another scope`);
 					const value = choice.writes[writePath];
 					const allowed =
 						feature.type === 'boolean'
 							? typeof value === 'boolean'
-							: feature.type === 'enum'
+							: Array.isArray(feature.enum_values)
 								? feature.enum_values.includes(value)
 								: typeof value === 'string';
 					if (!allowed)
@@ -1467,6 +1366,7 @@ function controlsFor(id, page, platform, features, projection, labels) {
 			new Set(control.choices.map((choice) => String(choice.value))).size !== control.choices.length
 		)
 			throw new Error(`${where} offers one value twice`);
+		addExamples(control, declared, labels, where);
 		return control;
 	});
 }
@@ -1495,6 +1395,7 @@ function buildPage(id, page, platform, manifest, features, projection, labels, u
 		groups = tapHoldGroups(id, platform, labels);
 	}
 	groups = groups.concat(settingsGroups(id, page, platform, features, projection));
+	groups.unshift(...listTickGroups(id, page, platform, features, projection, labels));
 	const hint = page.hint_key && page.hint_key[platform];
 	const note = page.note_key && page.note_key[platform];
 	if (hint) labels.requireKey(hint, `onboarding page ${id}`);
@@ -1519,6 +1420,7 @@ function buildPage(id, page, platform, manifest, features, projection, labels, u
 	if (subSwitch) built.sub_switch = subSwitch;
 	if (hint) built.hint_key = hint;
 	if (note) built.note_key = note;
+	if (page.hotstrings_off_key) built.hotstrings_off_key = page.hotstrings_off_key;
 	if (page.checklist === 'hotstrings') {
 		const magicKey = magicKeyFor(id, page, platform, projection, labels);
 		if (magicKey) built.magic_key = magicKey;
@@ -1578,6 +1480,7 @@ function buildCatalogue() {
 			)
 		};
 	}
+	attachPractice(platforms, manifest.onboarding.practice);
 	// One answer per path: two rows writing one key would race in the batch.
 	// Answers are Booleans or strings: AutoHotkey's JSON reader has no Boolean
 	// type, so a numeric answer could not be told from a switch there.
@@ -1588,7 +1491,7 @@ function buildCatalogue() {
 				throw new Error(`${driver}: ${entry.path} is written by two wizard rows`);
 			seen.add(entry.path);
 			for (const field of ['value', 'default']) {
-				const kind = typeof entry[field];
+				const kind = answerKind(entry, field);
 				if (field in entry && kind !== 'boolean' && kind !== 'string') {
 					throw new Error(`${driver}: ${entry.path} ${field} must be a Boolean or a string`);
 				}

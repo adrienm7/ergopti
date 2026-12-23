@@ -1,6 +1,7 @@
 {
 	"groups": {
 		"reader": [
+			"test_installed_target_reader.InstalledTargetReaderTests.test_ancestor_folder_replaced_while_reading_refused",
 			"test_installed_target_reader.InstalledTargetReaderTests.test_binary_plist_explicit_ns_declaration",
 			"test_installed_target_reader.InstalledTargetReaderTests.test_both_explicit_identical_declarations",
 			"test_installed_target_reader.InstalledTargetReaderTests.test_bundle_ancestor_symlink_refused",
@@ -11,6 +12,7 @@
 			"test_installed_target_reader.InstalledTargetReaderTests.test_fifo_and_empty_dictionary_refused",
 			"test_installed_target_reader.InstalledTargetReaderTests.test_malformed_and_duplicate_plist_refused",
 			"test_installed_target_reader.InstalledTargetReaderTests.test_missing_exact_declared_dictionary",
+			"test_installed_target_reader.InstalledTargetReaderTests.test_neighbour_written_above_bundle_while_reading_accepted",
 			"test_installed_target_reader.InstalledTargetReaderTests.test_no_declared_dictionary_even_when_file_exists",
 			"test_installed_target_reader.InstalledTargetReaderTests.test_no_extension_guess",
 			"test_installed_target_reader.InstalledTargetReaderTests.test_original_deadline_not_refreshed",

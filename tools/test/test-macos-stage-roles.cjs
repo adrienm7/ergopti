@@ -80,12 +80,13 @@ check('exact six visible jobs with only their declared predecessor edges', () =>
 		'e2e-hs',
 		'package-macos',
 		'launch',
-		'macos-ok'
+		'macos-ok',
+		'macos-rows-ok'
 	];
 	assert.deepEqual(Object.keys(workflow.jobs), jobs);
 	assert.deepEqual(
 		roles.STAGES.flatMap((stage) => roles.STAGE_JOBS[stage]),
-		jobs.slice(0, -1),
+		jobs.slice(0, -2),
 		'Every stage job, in workflow order'
 	);
 	const needs = {
@@ -97,7 +98,8 @@ check('exact six visible jobs with only their declared predecessor edges', () =>
 		'e2e-hs': ['integration-hs', 'e2e-ollama-build'],
 		'package-macos': ['e2e-ollama-build', 'e2e-hs'],
 		launch: ['package-macos'],
-		'macos-ok': ['launch']
+		'macos-ok': ['launch'],
+		'macos-rows-ok': ['test-hs']
 	};
 	for (const stage of roles.STAGES)
 		for (const job of roles.STAGE_JOBS[stage])
@@ -126,7 +128,7 @@ check('exact six visible jobs with only their declared predecessor edges', () =>
 		workflow.jobs['package-macos'].outputs.scenarios,
 		'${{ steps.profile.outputs.scenarios }}'
 	);
-	assert.equal(workflow.jobs['macos-ok'].if, 'always()');
+	assert.equal(workflow.jobs['macos-ok'].if, 'always() && inputs.tail');
 	const verifier = workflow.jobs['macos-ok'].steps.find(
 		(step) => step.name === 'Verify mandatory jobs and launch scenarios'
 	);
@@ -215,14 +217,34 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		/Closed stage/
 	);
 	assert.throws(() => admit(receiver, integration), /Closed stage/);
-	for (const result of ['failure', 'cancelled', 'skipped'])
+	// One result covers both architectures: one missing Apple silicon Mac used to
+	// skip every E2E cell. A cell starts once the builds are over, « abandoned »
+	// included (GitHub's word in run 51243710229), and admits its own build.
+	for (const result of ['success', 'failure', 'cancelled', 'abandoned'])
+		assert.doesNotThrow(() => admit(receiver, { ...integration, 'e2e-ollama-build': { result } }));
+	for (const result of ['skipped', '', undefined])
 		assert.throws(
 			() => admit(receiver, { ...integration, 'e2e-ollama-build': { result } }),
+			/was not asked for/
+		);
+	for (const result of ['failure', 'cancelled', 'skipped'])
+		assert.throws(
+			() =>
+				admit(receiver, {
+					'integration-hs': { result },
+					'e2e-ollama-build': { result: 'success' }
+				}),
 			/Direct predecessor aggregate/
 		);
-	assert.doesNotThrow(() =>
-		admit(receiver, { ...integration, 'e2e-ollama-build': { result: 'success' } })
-	);
+	// The next stage still refuses while any build is missing.
+	for (const result of ['failure', 'cancelled', 'abandoned'])
+		assert.throws(
+			() =>
+				roles.aggregate({ 'e2e-ollama-build': { result }, 'e2e-hs': { result: 'success' } }, [
+					'e2e'
+				]),
+			/Direct predecessor aggregate/
+		);
 	// Build admits every E2E job, the build job included.
 	assert.throws(
 		() => roles.aggregate({ 'e2e-hs': { result: 'success' } }, ['e2e']),
@@ -231,6 +253,11 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 	const workflow = YAML.parse(
 		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'), 'utf8')
 	);
+	assert.equal(
+		workflow.jobs['e2e-hs'].if,
+		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+	);
+	assert.equal(workflow.jobs['package-macos'].if, undefined, 'Build needs both jobs green');
 	const built = (id) =>
 		workflow.jobs[id].steps.filter((step) =>
 			(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'managed-ollama-build'")
@@ -1154,6 +1181,8 @@ function assertLiteralIntegration(source) {
 		Object.fromEntries(Object.entries(job).filter(([key]) => key !== 'steps')),
 		{
 			name: 'Integration tests (Lua module wiring, stubbed hs)',
+			// The change impact plan runs the stages after Unit.
+			if: 'inputs.tail',
 			'runs-on': cell.runner,
 			'timeout-minutes': cell.timeout_minutes,
 			needs: ['test-hs'],

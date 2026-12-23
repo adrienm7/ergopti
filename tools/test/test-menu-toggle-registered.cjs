@@ -36,11 +36,11 @@ const assert = require('node:assert/strict');
 const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
 const { delegatedMenuSources } = require('../lib/menu-shared-delegation.cjs');
 const { commandConstantId } = require('../lib/menu-command-constant.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 const manifest = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );
 
 // The feature submenus whose first row must be the category switch.
@@ -79,7 +79,7 @@ function driverSource(driver) {
 				natives.push({ rel: full, src });
 			}
 		}
-	})(path.join(SP, driver.dir));
+	})(appPath(driver.dir));
 	return { text: parts.join('\n'), natives };
 }
 
@@ -91,9 +91,7 @@ function driverSource(driver) {
  */
 function delegatedRegistrations(natives) {
 	return new Set(
-		delegatedMenuSources(natives, path.join(SP, '_shared')).flatMap((source) => [
-			...source.handlers
-		])
+		delegatedMenuSources(natives, appPath('_shared')).flatMap((source) => [...source.handlers])
 	);
 }
 

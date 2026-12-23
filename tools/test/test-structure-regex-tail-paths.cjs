@@ -22,6 +22,7 @@ const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 const { escapeRegExpLiteral } = require('../lib/text-escape.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const DIGEST = 'linux/infra/openssl_digest.lua';
@@ -29,7 +30,7 @@ const FILE = 'tools/test/test-zz-probe.cjs';
 
 function run() {
 	// Once the step that moves the digest has landed, the case is gone.
-	if (!fs.existsSync(path.join(REPO, 'apps/ergoptia', DIGEST))) {
+	if (!fs.existsSync(path.join(REPO, TREES_REL, DIGEST))) {
 		console.log('[OK] regex-escaped tool paths: the digest step has landed.');
 		return;
 	}

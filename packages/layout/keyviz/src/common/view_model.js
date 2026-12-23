@@ -15,7 +15,8 @@
  *    AltGr bottom right, Shift+AltGr top right) or a single layer, centred.
  * 2. Dead keys: with `deadKey` set to a state, every key shows what it gives
  *    after that dead key, from the layout's own rules; dead keys are marked
- *    and say so in their name.
+ *    and say so in their name, and the key that starts the shown one has a
+ *    class of its own (keyviz-dead-open).
  * 3. Customization without characters: `remap` makes a key show another
  *    physical key's outputs (or one layer of it), `keys` sets functional
  *    legends, tap-hold pairs, classes or hides a key, and `overlay` replaces
@@ -179,7 +180,7 @@ export function buildViewModel(model, geometry, options = {}) {
 	const labels = mergeLabels(options.labels);
 	const look = checkLook(options.look ?? LOOKS[0]);
 	const deadKey = options.deadKey ?? null;
-	if (deadKey !== null && !Object.hasOwn(model.deadKeys, deadKey))
+	if (deadKey !== null && !Object.prototype.hasOwnProperty.call(model.deadKeys, deadKey))
 		throw new Error(`keyviz: the layout has no dead key « ${deadKey} »`);
 	const ids = new Set(geometry.keys.map((key) => key.id));
 	for (const id of options.only ?? [])
@@ -200,7 +201,8 @@ export function buildViewModel(model, geometry, options = {}) {
 		if (options.hands && key.hand !== undefined && !options.hands.includes(key.hand)) continue;
 		if (options.only && !options.only.includes(key.id)) continue;
 		const remap = options.remap?.[key.id];
-		const remapped = options.remap !== undefined && Object.hasOwn(options.remap, key.id);
+		const remapped =
+			options.remap !== undefined && Object.prototype.hasOwnProperty.call(options.remap, key.id);
 		const source =
 			remap === null
 				? undefined
@@ -235,6 +237,7 @@ export function buildViewModel(model, geometry, options = {}) {
 		const opensActive =
 			deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
 		const row = source !== undefined ? (opensActive ? normal : cells[source]) : undefined;
+		if (opensActive) view.classes.push('keyviz-dead-open');
 		const overlay = options.overlay?.keys?.[source];
 		if (options.overlay && overlay) {
 			view.legends.push({

@@ -120,7 +120,10 @@ function macRoleBody(body, role, expectedCount) {
 	assert.deepEqual(pipeline.needsOf(body), predecessors);
 	assert.equal(pipeline.field(body, 'runs-on'), '${{ ' + selected + '.runner }}');
 	assert.equal(pipeline.field(body, 'timeout-minutes'), '${{ ' + selected + '.timeout_minutes }}');
-	assert.equal(pipeline.field(body, 'if'), null);
+	assert.equal(
+		pipeline.field(body, 'if'),
+		predecessors.length === 1 ? null : require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+	);
 	assert.equal(pipeline.field(body, 'continue-on-error'), null);
 	assert.equal(
 		pipeline.field(body, 'strategy'),
@@ -902,14 +905,15 @@ function checkCore(
 	);
 	assert.equal(
 		pipeline.stepField(pipeline.step(body, 'Run shared validation suite'), 'env'),
-		'SUITE: ${{ steps.common-lot.outputs.suite }} FEATURE: ${{ steps.common-lot.outputs.feature }}'
+		'SUITE: ${{ steps.common-lot.outputs.suite }} FEATURE: ${{ steps.common-lot.outputs.feature }} LOT_CHECKS: ${{ steps.common-lot.outputs.checks }}'
 	);
 	assert.deepEqual(pipeline.runOf(pipeline.step(body, 'Run shared validation suite')), [
 		'case "$SUITE" in',
-		'    js) npm run test:js -- --feature "$FEATURE" ;;',
+		'    js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;',
 		'    properties) npm run test:properties ;;',
 		'    mutation) npm run test:mutation ;;',
 		'    mutation-rehearsal) npm run test:mutation-rehearsal ;;',
+		"    left-out) echo 'No change since this lot was last green reaches its checks.' ;;",
 		'    hotstrings-format) test "${{ steps.hotstrings-format.outcome }}" = success ;;',
 		'    *) exit 1 ;;',
 		'esac'
@@ -942,8 +946,11 @@ function checkCore(
 	assert.equal(pipeline.stepField(integrationRun, 'continue-on-error'), null);
 	assert.deepEqual(pipeline.runOf(integrationRun), [
 		'set -euo pipefail',
-		'test "$SUITE" = js',
-		'npm run test:js -- --feature "$FEATURE"'
+		'case "$SUITE" in',
+		'    js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;',
+		"    left-out) echo 'No change since this lot was last green reaches its checks.' ;;",
+		'    *) exit 1 ;;',
+		'esac'
 	]);
 	for (const name of [
 		'Retain shared integration timings, including interrupted runs',
@@ -1014,7 +1021,10 @@ assert.throws(
 );
 for (const [from, to] of [
 	['fail-fast: false', 'fail-fast: true'],
-	['js) npm run test:js -- --feature "$FEATURE" ;;', 'js) npm run test:js -- --only lint ;;'],
+	[
+		'js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;',
+		'js) npm run test:js -- --only lint ;;'
+	],
 	["name: 'Unit tests'", "name: 'Unit tests'\n    needs: [prepare-common]"],
 	['FEATURE: ${{ steps.common-lot.outputs.feature }}', 'FEATURE: foreign'],
 	['COMMON_LOT: ${{ matrix.lot }}', 'COMMON_LOT: foreign'],

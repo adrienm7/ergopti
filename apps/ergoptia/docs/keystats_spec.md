@@ -298,7 +298,7 @@ joint sur device_id pour router vers le mapping macOS ou Windows.
 ## 11. Plan d’architecture AHK
 
 ```
-apps/ergoptia/windows/metrics/engine/
+packages/services/metrics/src/windows/engine/
   init.ahk           ; api publique
   event_loop.ahk     ; hook clavier/souris bas-niveau, pipeline filtres
   buffer.ahk         ; buffer_events / rich_chunks / synth_queue
@@ -1100,7 +1100,7 @@ Séance 2 (extraction UI partagée + branchement HS) :
 - `apps/ergoptia/_shared/scripts/data_sql_parser.lua` — utilitaire
   partagé pour parser les batches data.sql (utilisé par le replay HS,
   servira aussi côté AHK).
-- Mise à jour de `apps/ergoptia/macos/metrics/engine/journal/log_manager.lua`
+- Mise à jour de `packages/services/metrics/src/macos/engine/journal/log_manager.lua`
   pour écrire `today.log` (JSONL) + `data.sql` (texte append-only) +
   `db.sqlite` dans tmpdir, au lieu de .log + .idx + manifest.json.
 - Mise à jour de `apps/ergoptia/macos/ui/metrics_*/init.lua`
@@ -1108,7 +1108,7 @@ Séance 2 (extraction UI partagée + branchement HS) :
 
 Séance 3 (port AHK keystats) :
 
-- Tout sous `apps/ergoptia/windows/metrics/engine/` (cf. §11).
+- Tout sous `packages/services/metrics/src/windows/engine/` (cf. §11).
 - Tests unitaires AHK qui valident la parité byte-pour-byte de `data.sql`
   généré par AHK vs HS pour des inputs identiques (modulo timestamps et
   device_id).

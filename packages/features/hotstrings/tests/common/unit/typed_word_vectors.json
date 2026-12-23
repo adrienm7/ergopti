@@ -1,0 +1,940 @@
+{
+	"description": "The last word typed, which starts a new hotstring when nothing is selected and no word is at the caret. steps drive one buffer: type; backspace (times); expand (erase characters, then text; private for personal information); leave (the driver empties its buffer; the caret is here, elsewhere or unsure); restore (an undo gives the buffer this text back); gone (the buffer is dropped, its text no longer describes the line); delete_word (Ctrl+Backspace); forget (lock, sleep); wait_ms. cut says that the buffer lost its start; word null means no word. Replayed by the macOS and Linux suites (typed_word_contract.lua) and the Windows suite (test_typed_word.ahk).",
+	"vectors": [
+		{
+			"id": "the word being typed",
+			"steps": [
+				{
+					"type": "the quick"
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "the word just ended",
+			"steps": [
+				{
+					"type": "the quick "
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "a sentence just ended",
+			"steps": [
+				{
+					"type": "the quick fox. "
+				}
+			],
+			"word": "fox"
+		},
+		{
+			"id": "nothing typed",
+			"steps": [],
+			"word": null
+		},
+		{
+			"id": "no word typed",
+			"steps": [
+				{
+					"type": "... "
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "a click elsewhere",
+			"steps": [
+				{
+					"type": "the quick"
+				},
+				{
+					"leave": "elsewhere"
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "punctuation typed elsewhere",
+			"steps": [
+				{
+					"type": "the quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"type": " - "
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "another word typed elsewhere",
+			"steps": [
+				{
+					"type": "the quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"type": "fox"
+				}
+			],
+			"word": "fox"
+		},
+		{
+			"id": "several moves",
+			"steps": [
+				{
+					"type": "quick "
+				},
+				{
+					"leave": "unsure"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"leave": "elsewhere"
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "backspace in the word",
+			"steps": [
+				{
+					"type": "quikc"
+				},
+				{
+					"backspace": 2
+				},
+				{
+					"type": "ck"
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "backspace over the whole word",
+			"steps": [
+				{
+					"type": "the quick"
+				},
+				{
+					"backspace": 6
+				}
+			],
+			"word": "the"
+		},
+		{
+			"id": "everything erased",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"backspace": 5
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "backspace after a click elsewhere",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"backspace": 3
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "backspace where the caret is not known",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "unsure"
+				},
+				{
+					"backspace": 1
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "backspace after a click that followed an arrow",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "unsure"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"backspace": 1
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "a pause inside the word",
+			"steps": [
+				{
+					"type": "the qu"
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"type": "ick"
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "a pause, then a correction",
+			"steps": [
+				{
+					"type": "the quikc"
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"backspace": 2
+				},
+				{
+					"type": "ck"
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "a pause, then the word erased",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"backspace": 5
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "two pauses",
+			"steps": [
+				{
+					"type": "qu"
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"type": "i"
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"type": "ck"
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "an expanded hotstring",
+			"steps": [
+				{
+					"type": "see btw"
+				},
+				{
+					"expand": {
+						"erase": 3,
+						"text": "by the way"
+					}
+				}
+			],
+			"word": "way"
+		},
+		{
+			"id": "an expansion that keeps its end character",
+			"steps": [
+				{
+					"type": "adn "
+				},
+				{
+					"expand": {
+						"erase": 4,
+						"text": "ADN "
+					}
+				}
+			],
+			"word": "ADN"
+		},
+		{
+			"id": "a final expansion, then a click",
+			"steps": [
+				{
+					"type": "tq"
+				},
+				{
+					"expand": {
+						"erase": 2,
+						"text": "quick"
+					}
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"leave": "elsewhere"
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "a final expansion continued by hand",
+			"steps": [
+				{
+					"type": "tq"
+				},
+				{
+					"expand": {
+						"erase": 2,
+						"text": "quick"
+					}
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"type": "ly"
+				}
+			],
+			"word": "quickly"
+		},
+		{
+			"id": "a final expansion undone",
+			"steps": [
+				{
+					"type": "see btw"
+				},
+				{
+					"expand": {
+						"erase": 3,
+						"text": "by the way"
+					}
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"restore": "see btw"
+				}
+			],
+			"word": "btw"
+		},
+		{
+			"id": "a final expansion undone, then erased",
+			"steps": [
+				{
+					"type": "btw"
+				},
+				{
+					"expand": {
+						"erase": 3,
+						"text": "by the way"
+					}
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"restore": "btw"
+				},
+				{
+					"backspace": 3
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "an undo leaves the word typed elsewhere",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"restore": ""
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "the magic key replaced",
+			"steps": [
+				{
+					"type": "c★"
+				},
+				{
+					"expand": {
+						"erase": 2,
+						"text": "c’est"
+					}
+				}
+			],
+			"word": "c’est"
+		},
+		{
+			"id": "a repeated letter",
+			"steps": [
+				{
+					"type": "ab★"
+				},
+				{
+					"expand": {
+						"erase": 1,
+						"text": "b"
+					}
+				},
+				{
+					"type": "a"
+				}
+			],
+			"word": "abba"
+		},
+		{
+			"id": "text that no longer describes the line",
+			"steps": [
+				{
+					"type": "the qk"
+				},
+				{
+					"gone": true
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "an older word survives it",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"type": "qk"
+				},
+				{
+					"gone": true
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "dead keys give the composed letter",
+			"steps": [
+				{
+					"type": "un "
+				},
+				{
+					"type": "ê"
+				},
+				{
+					"type": "tre"
+				}
+			],
+			"word": "être"
+		},
+		{
+			"id": "combining accent",
+			"steps": [
+				{
+					"type": "un été"
+				},
+				{
+					"leave": "elsewhere"
+				}
+			],
+			"word": "été"
+		},
+		{
+			"id": "curly apostrophe",
+			"steps": [
+				{
+					"type": "vu aujourd’hui "
+				},
+				{
+					"leave": "elsewhere"
+				}
+			],
+			"word": "aujourd’hui"
+		},
+		{
+			"id": "straight apostrophe",
+			"steps": [
+				{
+					"type": "l'ami,"
+				}
+			],
+			"word": "l'ami"
+		},
+		{
+			"id": "apostrophe just typed",
+			"steps": [
+				{
+					"type": "aujourd’"
+				}
+			],
+			"word": "aujourd"
+		},
+		{
+			"id": "a pause after the apostrophe",
+			"steps": [
+				{
+					"type": "aujourd’"
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"type": "hui"
+				}
+			],
+			"word": "aujourd’hui"
+		},
+		{
+			"id": "hyphens",
+			"steps": [
+				{
+					"type": "ou c’est-à-dire"
+				}
+			],
+			"word": "c’est-à-dire"
+		},
+		{
+			"id": "cyrillic",
+			"steps": [
+				{
+					"type": "это слово."
+				}
+			],
+			"word": "слово"
+		},
+		{
+			"id": "a surrogate pair is one character",
+			"steps": [
+				{
+					"type": "fox 😀"
+				},
+				{
+					"backspace": 1
+				}
+			],
+			"word": "fox"
+		},
+		{
+			"id": "the previous word deleted",
+			"steps": [
+				{
+					"type": "the quick"
+				},
+				{
+					"delete_word": true
+				}
+			],
+			"word": "the"
+		},
+		{
+			"id": "the previous word and its space deleted",
+			"steps": [
+				{
+					"type": "the quick "
+				},
+				{
+					"delete_word": true
+				}
+			],
+			"word": "the"
+		},
+		{
+			"id": "the only word deleted",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"delete_word": true
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "the word set aside deleted",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"delete_word": true
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "a word deleted elsewhere",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"delete_word": true
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "a word typed and deleted elsewhere",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"type": "fox"
+				},
+				{
+					"delete_word": true
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "typing on after a deletion",
+			"steps": [
+				{
+					"type": "the quick"
+				},
+				{
+					"delete_word": true
+				},
+				{
+					"type": "st"
+				}
+			],
+			"word": "st"
+		},
+		{
+			"id": "a private expansion is never proposed",
+			"steps": [
+				{
+					"type": "x@@"
+				},
+				{
+					"expand": {
+						"erase": 3,
+						"text": "FR7612345",
+						"private": true
+					}
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "nor once it is set aside",
+			"steps": [
+				{
+					"expand": {
+						"erase": 0,
+						"text": "FR7612345",
+						"private": true
+					}
+				},
+				{
+					"leave": "elsewhere"
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "nor what is typed against it",
+			"steps": [
+				{
+					"expand": {
+						"erase": 0,
+						"text": "FR7612345",
+						"private": true
+					}
+				},
+				{
+					"type": "67"
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "nor once shortened",
+			"steps": [
+				{
+					"expand": {
+						"erase": 0,
+						"text": "FR7612345",
+						"private": true
+					}
+				},
+				{
+					"backspace": 3
+				},
+				{
+					"leave": "elsewhere"
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "a word after a private expansion",
+			"steps": [
+				{
+					"expand": {
+						"erase": 0,
+						"text": "FR7612345",
+						"private": true
+					}
+				},
+				{
+					"type": " fox"
+				}
+			],
+			"word": "fox"
+		},
+		{
+			"id": "the word before a private expansion",
+			"steps": [
+				{
+					"type": "quick "
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"expand": {
+						"erase": 0,
+						"text": "FR7612345",
+						"private": true
+					}
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "a private expansion parts two pieces",
+			"steps": [
+				{
+					"type": "qu"
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"expand": {
+						"erase": 0,
+						"text": "FR7612345",
+						"private": true
+					}
+				},
+				{
+					"leave": "here"
+				},
+				{
+					"type": "ick"
+				}
+			],
+			"word": "ick"
+		},
+		{
+			"id": "the window's lost start",
+			"steps": [
+				{
+					"type": "terlocutor"
+				}
+			],
+			"word": null,
+			"cut": true
+		},
+		{
+			"id": "a whole word after a lost start",
+			"steps": [
+				{
+					"type": "terlocutor fox"
+				}
+			],
+			"word": "fox",
+			"cut": true
+		},
+		{
+			"id": "a lock or a sleep",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"forget": true
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "a lock with the word still in the buffer",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"forget": true
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "a word typed after a lock",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"forget": true
+				},
+				{
+					"wait_ms": 1
+				},
+				{
+					"type": "fox"
+				}
+			],
+			"word": "fox"
+		},
+		{
+			"id": "just before the delay",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"wait_ms": 299999
+				}
+			],
+			"word": "quick"
+		},
+		{
+			"id": "at the delay",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"wait_ms": 300000
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "at the delay, still in the buffer",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"wait_ms": 300000
+				}
+			],
+			"word": null
+		},
+		{
+			"id": "the delay runs from the last word",
+			"steps": [
+				{
+					"type": "quick"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"wait_ms": 200000
+				},
+				{
+					"type": "fox"
+				},
+				{
+					"leave": "elsewhere"
+				},
+				{
+					"wait_ms": 200000
+				}
+			],
+			"word": "fox"
+		},
+		{
+			"id": "the longest word",
+			"steps": [
+				{
+					"type": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			],
+			"word": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		{
+			"id": "longer than a word",
+			"steps": [
+				{
+					"type": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			],
+			"word": null
+		}
+	]
+}

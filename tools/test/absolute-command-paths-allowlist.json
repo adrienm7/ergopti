@@ -63,7 +63,7 @@
 		},
 		{
 			"file": "{ergoptia.linux}/install/launch.sh",
-			"count": 28,
+			"count": 27,
 			"reason": "linux-installer"
 		},
 		{

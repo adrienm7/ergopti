@@ -66,6 +66,8 @@ if [ "$native_stale" = true ]; then
 		rm -rf "$stage"
 		fail "The native archive backend did not build (a C compiler and libc headers are required)."
 	fi
+	# bin/ is ignored by Git: a fresh clone has none.
+	mkdir -p "$(dirname "$NATIVE_LIBRARY")"
 	mv -f "$stage/libergopti_archive_publication.so" "$NATIVE_LIBRARY"
 	rm -rf "$stage"
 fi

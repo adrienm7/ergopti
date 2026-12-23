@@ -1,0 +1,110 @@
+{
+	"_description": "Hotstring families and usage counts, replayed on the shared Lua modules and their AutoHotkey twins. families: a recorded group and the family it is stored and ranked as. usage: fired rows and what the ranking receives; a trigger written « sealed:x » opens as x and « broken:x » cannot be opened, as a vault's envelopes do.",
+	"families": [
+		{ "group": "autocorrection", "family": "autocorrection" },
+		{ "group": "dictionary", "family": "autocorrection" },
+		{ "group": "dictionary_completion", "family": "autocorrection" },
+		{ "group": "french_autocorrection", "family": "french_autocorrection" },
+		{ "group": "magickey", "family": "magickey" },
+		{ "group": "MagicKey", "family": "magickey" },
+		{ "group": "distancesreduction", "family": "distances_reduction" },
+		{ "group": "distances_reduction", "family": "distances_reduction" },
+		{ "group": "french_distancesreduction", "family": "french_distances_reduction" },
+		{ "group": "dynamic", "family": "dynamic" },
+		{ "group": "dynamichotstrings", "family": "dynamic" },
+		{ "group": "repeat_key", "family": "repeat_key" },
+		{ "group": "personal", "family": "personal" },
+		{ "group": "custom", "family": "personal" },
+		{ "group": "personal_hotstrings", "family": "personal" },
+		{ "group": "personal_ext_clients", "family": "personal" },
+		{ "group": "personal-file:636c69656e74732e746f6d6c", "family": "personal" },
+		{ "group": "Dossier médical", "family": "personal" },
+		{ "group": "ext:demo:phrases", "family": "extensions" },
+		{ "group": "ext.demo", "family": "extensions" },
+		{ "group": "extensions", "family": "extensions" },
+		{ "group": "unknown", "family": "unknown" },
+		{ "group": "static", "family": "unknown" },
+		{ "group": "star", "family": "unknown" },
+		{ "group": "endchar", "family": "unknown" },
+		{ "group": "", "family": "unknown" }
+	],
+	"usage": [
+		{ "name": "no row", "rows": [], "expected": { "rows": [], "unreadable": 0 } },
+		{
+			"name": "one trigger sealed twice and stored in clear once is one hotstring",
+			"rows": [
+				{ "trigger": "sealed:btw", "group": "magickey", "saved": 7 },
+				{ "trigger": "btw", "group": "magickey", "saved": 7 },
+				{ "trigger": "sealed:btw", "group": "MagicKey", "saved": 7 }
+			],
+			"expected": {
+				"rows": [{ "trigger": "btw", "family": "magickey", "uses": 3, "saved_chars": 21 }],
+				"unreadable": 0
+			}
+		},
+		{
+			"name": "the same trigger in two families stays two hotstrings",
+			"rows": [
+				{ "trigger": "sealed:tel", "group": "personal_ext_clients", "saved": 9 },
+				{ "trigger": "sealed:tel", "group": "magickey", "saved": 2 }
+			],
+			"expected": {
+				"rows": [
+					{ "trigger": "tel", "family": "magickey", "uses": 1, "saved_chars": 2 },
+					{ "trigger": "tel", "family": "personal", "uses": 1, "saved_chars": 9 }
+				],
+				"unreadable": 0
+			}
+		},
+		{
+			"name": "case separates triggers",
+			"rows": [
+				{ "trigger": "Ok", "group": "magickey", "saved": 1 },
+				{ "trigger": "ok", "group": "magickey", "saved": 1 }
+			],
+			"expected": {
+				"rows": [
+					{ "trigger": "Ok", "family": "magickey", "uses": 1, "saved_chars": 1 },
+					{ "trigger": "ok", "family": "magickey", "uses": 1, "saved_chars": 1 }
+				],
+				"unreadable": 0
+			}
+		},
+		{
+			"name": "a value that cannot be opened is counted, never ranked",
+			"rows": [
+				{ "trigger": "broken:1", "group": "magickey", "saved": 4 },
+				{ "trigger": "sealed:ok", "group": "magickey", "saved": 4 },
+				{ "trigger": "broken:2", "group": "personal", "saved": 4 }
+			],
+			"expected": {
+				"rows": [{ "trigger": "ok", "family": "magickey", "uses": 1, "saved_chars": 4 }],
+				"unreadable": 2
+			}
+		},
+		{
+			"name": "a masked private trigger and an empty one are left out",
+			"rows": [
+				{ "trigger": "••••", "group": "personal", "saved": 20 },
+				{ "trigger": "sealed:••", "group": "personal", "saved": 20 },
+				{ "trigger": "", "group": "magickey", "saved": 3 },
+				{ "trigger": "•a", "group": "magickey", "saved": 3 }
+			],
+			"expected": {
+				"rows": [{ "trigger": "•a", "family": "magickey", "uses": 1, "saved_chars": 3 }],
+				"unreadable": 0
+			}
+		},
+		{
+			"name": "a longer trigger than its text costs characters, and an absent count is zero",
+			"rows": [
+				{ "trigger": "abcd", "group": "", "saved": -2 },
+				{ "trigger": "abcd", "group": "star" }
+			],
+			"expected": {
+				"rows": [{ "trigger": "abcd", "family": "unknown", "uses": 2, "saved_chars": -2 }],
+				"unreadable": 0
+			}
+		}
+	]
+}

@@ -1,0 +1,68 @@
+{
+	"$schema": "../../../manifest/competitors.schema.json",
+	"schema": 1,
+	"ergopti": [
+		{
+			"key": "touchpad-gestures",
+			"support": "yes",
+			"fact": "Taps and swipes of two to five fingers, diagonals included, run an action on Windows, macOS and Linux.",
+			"source": "{ergoptia.shared}/settings/data/features/manifest.toml"
+		}
+	],
+	"competitors": [
+		{
+			"id": "bettertouchtool",
+			"product": {
+				"name": "BetterTouchTool",
+				"url": "https://folivora.ai/",
+				"version": "BetterTouchTool 6.1247",
+				"version_source": "https://folivora.ai/releases",
+				"vendor": "folivora.AI",
+				"platforms": ["macos"],
+				"licence": "proprietary",
+				"price": "one-time purchase",
+				"source": "https://folivora.ai/buy",
+				"checked": "2026-12-21"
+			},
+			"features": [
+				{
+					"key": "touchpad-gestures",
+					"support": "yes",
+					"fact": "Maps multi-finger gestures of a trackpad or Magic Mouse to an action, for every app or one app.",
+					"source": "https://folivora.ai/features/trackpad-gestures/",
+					"checked": "2026-12-22"
+				}
+			],
+			"better": ["A gesture can do something else in each app."],
+			"taken": [],
+			"differences": []
+		},
+		{
+			"id": "touchegg",
+			"product": {
+				"name": "Touchégg",
+				"url": "https://github.com/JoseExposito/touchegg",
+				"version": "Touchégg 2.0.18",
+				"version_source": "https://raw.githubusercontent.com/JoseExposito/touchegg/master/CHANGELOG.md",
+				"vendor": "José Expósito",
+				"platforms": ["linux"],
+				"licence": "open-source",
+				"spdx": "GPL-3.0-or-later",
+				"price": "free",
+				"source": "https://github.com/JoseExposito/touchegg",
+				"checked": "2026-12-22"
+			},
+			"features": [
+				{
+					"key": "touchpad-gestures",
+					"support": "partial",
+					"fact": "Swipes of three fingers or more and pinches run an action; taps are read on a touchscreen only.",
+					"source": "https://raw.githubusercontent.com/JoseExposito/touchegg/master/README.md"
+				}
+			],
+			"better": ["Reads pinch gestures.", "Animates a window as the fingers move."],
+			"taken": [],
+			"differences": []
+		}
+	]
+}

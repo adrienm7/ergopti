@@ -1,0 +1,40 @@
+{
+	"description": "Files the Linux bundle leaves out of the driver and shared trees it copies. Read by copy-tracked-tree.cjs for build-linux-driver.sh, so every Linux package (.deb, .rpm, AppImage, Flatpak, tarball) inherits it; targets are relative to the bundle root (linux/ and _shared/). test-linux-bundle-payload.cjs proves no Linux runtime path reads a file left out.",
+	"exclude": [
+		{
+			"group": "tests",
+			"reason": "Unit, hardware and distribution suites, their fixtures and the shared corpora run from the checkout, in CI too; no runtime path opens them.",
+			"patterns": [
+				"linux/tests/**",
+				"linux/layouts/adapters/xkb_installation/tests/**",
+				"_shared/tests/**"
+			]
+		},
+		{
+			"group": "vendored-build-inputs",
+			"reason": "The vendor folder documents libraries the packages take from the private runtime.",
+			"patterns": ["linux/vendor/**"]
+		},
+		{
+			"group": "documentation",
+			"reason": "READMEs and specifications document the repository; no runtime path opens them. The third-party license notice ships with the vendored code it covers.",
+			"patterns": ["**/*.md"],
+			"except": ["**/LICENSES.md"]
+		},
+		{
+			"group": "native-sources",
+			"reason": "Go and C sources of the network helpers, compiled into linux/bin/ergopti-proxy-relay by build-proxy-relay.sh; the Flatpak stages its own copy to compile it in its SDK.",
+			"patterns": ["_shared/core/network/native/**"]
+		},
+		{
+			"group": "windows-sources",
+			"reason": "AutoHotkey modules of the Windows driver; LuaJIT neither loads nor reads them.",
+			"patterns": ["_shared/**/*.ahk"]
+		},
+		{
+			"group": "developer-tooling",
+			"reason": "Data validators and source-review declarations read by CI and the code generators only.",
+			"patterns": ["_shared/settings/data/features/behaviors.json", "_shared/ai/data/validate_*.py"]
+		}
+	]
+}

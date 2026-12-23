@@ -159,7 +159,8 @@ _SNK_ChildSource() {
 	global _DriverDir
 	Code := "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n#Warn VarUnset, Off`n"
 	Code .= "#Include " . _DriverDir . "\_generated\config_keys.ahk`n"
-	for Symbol in ["SendKeysParse", "JsonParse", "HS_RunSyntheticInputTransaction", "_TextCompleteTailScalar"] {
+	for Symbol in ["SendKeysParse", "JsonParse", "HS_RunSyntheticInputTransaction", "_TextCompleteTailScalar",
+		"TypedWord_Leave"] {
 		Owner := _DriverProductionFileForSymbol(Symbol)
 		AssertTrue(Owner != "", "The actual scalar producer must have a canonical owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"

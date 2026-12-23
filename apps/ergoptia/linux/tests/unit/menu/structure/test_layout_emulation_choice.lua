@@ -26,7 +26,7 @@ local function read_all(path)
 	return text
 end
 
-local INDEX = Json.decode(read_all(Paths.shared("../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/index.json")))
+local INDEX = Json.decode(read_all(Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/index.json")))
 
 --- The running emulation, reading the same config.toml the menu writes.
 --- @return table emulation
@@ -39,7 +39,7 @@ local function started_emulation()
 		source = function(id)
 			for _, entry in ipairs(INDEX.layouts) do
 				if entry.id == id then
-					return { id = id, text = read_all(Paths.shared("../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/" .. entry.file)),
+					return { id = id, text = read_all(Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/" .. entry.file)),
 						convention = entry.keycode_convention, composer = false }
 				end
 			end

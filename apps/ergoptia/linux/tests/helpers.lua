@@ -857,6 +857,7 @@ local MODULE_FAMILIES = {
 		"metrics.engine.studio_snapshot",
 		"metrics.engine.system.network_metrics",
 		"metrics.engine.system.metrics",
+		"metrics.engine.system.proc_load",
 		"metrics.engine.system.topology_metrics",
 		"metrics.engine.tap_click_sources",
 		"metrics.engine.privacy.text_cipher",

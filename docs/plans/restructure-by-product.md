@@ -663,14 +663,11 @@ movable by the rename drill:
      (`/ergopti_plus/…`) through a public map entry. The manifest's `legacy`
      list keeps `ergoptia`, and the structure gate accepts a legacy app
      under `apps/` without a `module.json` until it has one.
-   - Part 2, next: the inner split into the module template (`_shared` to
-     `src/common`, each driver to `src/<os>`, its tests to `tests/<os>/`,
-     the menus and defaults to `catalog/`), with a `module.json` and a
-     `package.json`, after which `ergoptia` leaves `legacy`. It renames
-     `_shared`, which every relative `#Include`, Lua `require` root, the
-     WebView2 virtual host and both bundles name, so it needs the Windows
-     and macOS lanes of the rename drill green before it lands, and was not
-     done in one pass without a Windows or macOS host to check it.
+   - Part 2, next: the inner split. First the driver trees and `_shared`
+     move together into `src/` (below: why `_shared` keeps its
+     name for now). Then each driver's tests go to `tests/<os>/` and the
+     menus and defaults to `catalog/`, with a `module.json` and a
+     `package.json`, after which `ergoptia` leaves `legacy`.
    - Part 3, done (2026-12-21): `static/ergopti/linux`, which the leftovers
      batch kept for after this one, split in three without a mirror
      (maintainer decision of 2026-12-20, section 1.6). Its version folders
@@ -707,8 +704,10 @@ entries. The registry mirrors `src/shared/layouts/registry` and
 2026-12-20 (section 1.6), which took `src/` and `static/layouts` with them.
 `static/ergopti/linux` (the installer reads the XKB files beside it, and the
 Linux driver reaches it by relative path) moves after the app batch, and
-`static/ergopti_plus/old` (the site's kalamine version list and the keylayout
-parity test still read it) goes with the app.
+`static/ergopti_plus/old` went with the app, then on 2026-12-22 to
+`packages/layout/layouts/docs/history/kalamine` (`layouts.kalamine`): the site's
+Kalamine version list and the keylayout parity test read it there, and the site
+keeps its `/ergopti_plus/old/kalamine/` URLs through a public map entry.
 
 Done out of that order: `video` moved to `apps/video/` in the module
 template (82ba0c93, 2026-12-19). It stays an independent project with its
@@ -725,10 +724,25 @@ shared Lua modules to a package-specific name was dropped: the mount keeps
 `metrics.engine.*` resolving from the shared tree on every driver, worker
 and launcher, and the driver engines keep their own `<os>/metrics/` root, so
 a package-relative name is needed only once a later step removes the mount.
-Left for later steps: the metrics dashboards (they load the shared UI's
-theme, i18n and host bridge by relative path, so they move with the Lab),
-the shared metrics tests and corpora under `_shared/tests/`, and the core and
-settings helpers the engine requires (listed in its README).
+Each driver's engine and adapters joined it on 2026-12-22 behind mounts, once
+the metrics vault had landed, and so did the shared test tables of `metrics`,
+`ai` and `updater` (`tests/common/unit/`). Left for later steps: the metrics
+dashboards (they load the shared UI's theme, i18n and host bridge by relative
+path, so they move with the Lab), the shared metrics Lua tests and the
+`keystats` corpus under `_shared/tests/`, each driver's own tests, and the core
+and settings helpers the engine requires (listed in its README).
+
+Part 2 of the app, decided on 2026-12-22 after a rehearsal: `move-folder.cjs`
+moves `_shared`, `windows`, `macos`, `linux` and `extensions` together into
+`apps/ergoptia/src/`, and `_shared` keeps its name there. They stay beside each
+other, so every relative path between them stays valid, in a checkout and in a
+package. This is the one exception to the `src/common` of the template (9.9).
+Renaming only the checkout's folder was rehearsed first and dropped: the same
+sources run from a checkout and from a package, so every resolver in Lua,
+Python, shell, Go and AutoHotkey would have to accept both names for ever.
+The rename to `common` is one later change that touches the packages too, after
+v1.3 (TODO.md): installed Linux updaters still probe `_shared/build_stamp.txt`
+in what they download.
 
 Drill readiness of the runtime modules (2026-12-19). The shared
 `hotstrings`, `ai`, `updater` and `i18n` folders have their own anchors and,
@@ -966,6 +980,15 @@ at the relative path the hosts resolve.
   header tests and the module names stay untouched.
 - Point the instructions that say where to edit (skills, READMEs, design
   notes) at the package: an edit made in a mount is overwritten.
+- Prepare a move as data and apply it with
+  `node tools/maintainer/move-to-package.cjs <prepared folder>` (2026-12-22):
+  it keeps the files byte-identical, declares the mounts, carries the ratchet
+  counts and the prose, regenerates and stages one commit. `git log --follow`
+  crosses that commit, so no separate rename commit is needed.
+- A branch born before the move edits the old path, now a copy, and Git reports
+  no conflict. `tools/lint/check-mount-edits.cjs` refuses such an edit in the
+  commit hook and over a pushed range, and
+  `tools/dev/coordinator/backport-mount-edits.cjs` carries it to the package.
 - A mount is removed when its consumers read the package directly: the site
   through an npm workspace import or a public-map entry, the app once
   `apps/<app>` assembles its tree at build time.

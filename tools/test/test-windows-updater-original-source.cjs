@@ -3,6 +3,7 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { discardFoldersAtExit } = require('./lib/scratch-copies.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,6 +17,7 @@ const repository = path.resolve(__dirname, '../..');
 const temporary = fs.mkdtempSync(
 	path.join(fs.realpathSync(os.tmpdir()), 'ergopti-updater-source-')
 );
+discardFoldersAtExit(temporary);
 const root = temporary;
 const seed = path.join(temporary, 'immutable-seed');
 fs.mkdirSync(seed);

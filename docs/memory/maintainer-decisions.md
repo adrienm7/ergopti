@@ -45,6 +45,27 @@ Decided by the maintainer on 2026-12-22.
 
 Action: never add a wait to Backspace, and never type the maximum again.
 
+## Every window follows the system's appearance (2026-12-22)
+
+Decided by the maintainer on 2026-12-22: the windows that were always dark
+(changelog, download, token prompt, number prompt, model browser) or always light
+(paths, personal information, release notes) follow the system's light or dark
+appearance. The onboarding was not part of the question and stays light. Action:
+never pin `data-theme` on an app window without a new decision, and give a new
+colour both its values in `web_theme_scale.toml`. On Windows the colour shown
+before the page is drawn comes from `WebView_PageBackground()`.
+
+## The WebView floors rise after v1.3 (2026-12-22)
+
+Decided by the maintainer on 2026-12-22: the app windows will require WebView2
+99, macOS 12.3 and WebKitGTK 2.36, so that `@layer` can be used, but only in the
+release after v1.3, which stays the last one for macOS 11 (and 12.0 to 12.2).
+The higher step (`color-mix()`, `oklch()`) was not chosen. Action: until v1.3 is
+released, keep WebView2 87, macOS 11 and WebKitGTK 2.32, and put no raised floor
+or `@layer` on dev; then follow the plan in
+`docs/audits/quality-bar-2026-12-21/webview-floors.md`. v1.3 has to carry the
+minimum-system check, or its macOS 11 users are offered the next release.
+
 ## The first hotstring preview is drawn at once (2026-12-22)
 
 Decided by the maintainer on 2026-12-22, relayed by the coordinating session, on
@@ -412,7 +433,7 @@ channel that holds its own platform's files and skips the newer ones, logged
 at info level, never as a warning or error. The rule is
 `pick_latest_with(tags, id, carries)` in `packages/services/updater/src/common/engine/channels.lua`
 and `UpdateChannels_PickLatestWith` in `packages/services/updater/src/windows/engine/channels.ahk`,
-both replaying `_shared/tests/corpus/updater/platform_pick_vectors.json`.
+both replaying `packages/services/updater/tests/common/unit/platform_pick_vectors.json`.
 Linux's predicate is the bundle or the AppImage by name, macOS's the archives
 of `release_install.macos_archives`, Windows's the bundle executable. A feed
 list names no assets, so it keeps the channel's newest tag. A release that
@@ -1644,7 +1665,7 @@ the earlier choice of no cache for the Linux parse.
 
 The maintainer chose the persistent child of
 `apps/ergoptia/docs/design/linux-sqlite-persistent-child.md`:
-`linux/metrics/engine/journal/sqlite_child.lua`, used by `sqlite_writer.lua`'s `_exec`
+`packages/services/metrics/src/linux/engine/journal/sqlite_child.lua`, used by `sqlite_writer.lua`'s `_exec`
 and `_query_output` (so `query_rows`, `get_meta`, the store boot) when
 `open_db` gets `{ persistent_child = true }`, which only the daemon passes
 (`keystats.init({ persistent_sqlite = true })`). Its contract:
@@ -1663,6 +1684,12 @@ and `_query_output` (so `query_rows`, `get_meta`, the store boot) when
 - standard input is a socket so a dead child gives EPIPE, never SIGPIPE;
 - the writer logs only `sanitise_error` categories; the child logs no SQL,
   output or stderr byte; `close_db` ends the child and waits for it.
+
+The periodic flush has a second long-lived sqlite3 of its own since 2026-12-22
+(`linux/core/fs/engine/sqlite_batch_process.lua`): its three scripts used to
+start three processes every 5 s, each holding the key loop. A fixture that
+flushes must end it (`tests/support/core/sqlite_flush_native.lua` `close`):
+luv crashes when Lua closes with its handles open.
 
 Measured with `linux/tests/hardware/bench_sqlite_store_boot.lua` (LuaJIT, WSL,
 system sqlite3 3.46.1, 3 × 21 interleaved warm boots, six statements each):
@@ -1737,7 +1764,7 @@ from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
 (`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
 `KL_LogHotstring`, the `_HotstringDispatch` fallback and the AI commit.
 Windows and Linux replay
-`_shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json`. The
+`packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json`. The
 dashboards' saved-keystrokes figures are unchanged: they measure savings, not
 speed.
 
@@ -1837,8 +1864,8 @@ visualisation file and its six dead keys, so its text-area behaviour (typing
 at the caret, Tab leaving the field, Backspace, a waiting dead key) moved to
 `layout_try/typing.js`, which reads any library layout; the former page's
 Ergopti+ extras (the ★ text replacements and its replacement list) went with
-the page. The maintainer settled them on 2026-11-22: `/ergopti-plus/hotstrings`
-lists every ★ replacement by section (`TextReplacements.svelte`), read at build
+the page. The maintainer settled them on 2026-11-22: the site lists every ★
+replacement by section (since 2026-12-22 on `/ergoptia/text-expansion`), read at build
 time from the magic key catalogue the drivers load (the neutral
 `magickey.toml` and each language pack `_index.toml` declares), never a copy;
 the site shows ★ as written in the data. The Studio tab stays layout only.
@@ -3868,7 +3895,7 @@ answers 400 "API key not valid"). The request also sends no further variant;
 it ends. Every other failure keeps the shared retry policy (extra tokens,
 higher temperature). One verdict serves the drivers: `llm/failure_class.lua`
 for macOS and Linux, `LLM_ApiCommon_IsAuthenticationFailure` for Windows, both
-replaying `_shared/tests/corpus/llm/auth_failure_vectors.json`.
+replaying `packages/services/ai/tests/common/unit/auth_failure_vectors.json`.
 
 rule and `test_gesture_axis_slots.lua` pins it from evdev frames. macOS applies the same rule
 (`resolveSwipeSlot` in `macos/gestures/engine/engine.lua`, on the commit and
@@ -4145,9 +4172,26 @@ user_quit_deadline_ms` plus `quit_handshake_margin_ms`, then takes it and boots
 SIGTERM, the daemon's controlled exit, to the instance lock's holders and waits
 for the lock within the same bound (`_generated/launch_timings.sh`); under
 systemd a relaunch from the application menu restarts the unit. Only the login
-autostart (`--session-start`) leaves a running instance alone. Action: keep the
-restart pinned by `testASecondLauncherAsksTheRunningOneToQuitAndTakesOver` and
+autostart (`--session-start`) leaves a running instance alone. A renamed or
+relocated copy counts as a second launch on every OS (maintainer, 2026-12-22):
+macOS finds the running copy by its bundle identifier, Linux by the lock's
+holders, Windows by its session file (project-ahk-a-renamed-copy-asks-the-mutex-owner).
+App Cloner clones are separate applications: a clone of the application and the
+original never close each other. They share one keyboard, so the second is refused
+and says why (`second_launch.*`). A launch that does not start never ends
+silently. Action: keep the restart pinned by `testASecondLauncherAsksTheRunningOneToQuitAndTakesOver` and
 `test_second_launch_restarts_the_running_daemon`.
+
+## Only the menu's Quit row may ask first, off by default (2026-12-22, agent decision)
+
+`script.confirm_quit` (« Demander avant de quitter », Configuration menu) makes
+the Quit row ask before quitting on the three drivers. Off by default, by
+analogy with the 2026-12-20 decision that a row naming its action needs no second
+prompt; to review by the maintainer. The script_quit shortcut and gesture, a
+logoff, a shutdown, an update, a reload and a second launch never ask. Action: a
+new way out of the application calls the driver's own quit, never
+`quit_confirmation`; a click during the Windows start goes through
+`QuitConfirmation_FromTray` like the drawn row.
 
 ## Agent decisions of 2026-11-11 to 2026-11-13 validated as they are (2026-11-13)
 
@@ -4351,7 +4395,7 @@ kept on 2026-11-24 only stop a file from dropping.
 The maintainer answered the agent decisions pending on 2026-11-25.
 
 - **Linux hotstrings without an accessibility field verdict:** keep the « window » mode described in
-  `linux/metrics/engine/focus_guard.lua` (INVARIANTS 6), including switching `org.a11y.Status IsEnabled` on and
+  `packages/services/metrics/src/linux/engine/focus_guard.lua` (INVARIANTS 6), including switching `org.a11y.Status IsEnabled` on and
   the tray row for a lasting reason (without the red dot since 2026-12-14,
   see « Degraded but working hotstrings draw no status dot »).
 - **macOS unreadable AX focus, as Linux.** Asked whether macOS should get the
@@ -4763,7 +4807,7 @@ to the screen edge. Its default place is now the strip right of a bottom Dock,
 exactly the Dock's height (top and bottom on the Dock's, within 1 pt), as wide
 as its mode at that height but at most `[dock].max_gap_fraction` of the strip
 (`wpm_widget_model.dock_placement`, the Dock frame from
-`macos/metrics/adapters/dock_frame.lua` through Accessibility). A side,
+`packages/services/metrics/src/macos/adapters/dock_frame.lua` through Accessibility). A side,
 auto-hidden or other-screen Dock, or a strip under `[dock].min_width`, falls
 back to the visible frame's corner at the canon size. Windows and Linux know no
 Dock frame and their taskbar or panel spans the screen with the tray and clock
@@ -4838,7 +4882,11 @@ preview.
 ## Typography while typing is offered during onboarding and off by default (2026-12-22)
 
 Apostrophe, quotes, no-break spaces, ellipsis and dashes are converted as the user types only once they turn it on. The
-first-run wizard offers it in one click with an example. Action: do not enable it for new users without that answer.
+first-run wizard offers it in one click with an example, on Windows, macOS and Linux (`docs/design/typography.md`).
+Code typed outside an editor may change in 0.5 to 2.3 % of its lines: accepted for an optional feature, provided the
+setting says so, which its menu label and the wizard page do. Action: do not enable it for new users without that
+answer, and keep that sentence when the texts are rewritten. The same day the maintainer asked for the rules of all 21
+interface languages: the wizard starts from the ones of its own language.
 
 ## The app keeps every analysis corpus offline (2026-12-22)
 
@@ -4863,3 +4911,17 @@ screenshot.
 - The embedded macOS engine is renamed, and the macOS floor rises to 12.3, only after v1.3.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
 - A job GitHub never started is run again once, with a token limited to that; a job that ran and failed never is.
+
+## Website: justified paragraphs, legal pages online (2026-12-23)
+
+- Running text is justified on wide screens, for its look; titles, phones and columns under 28 rem stay aligned to the
+  start. The maintainer chose it over the start alignment that was advised. The reading setting that aligns all text to
+  the start keeps WCAG 1.4.8: never remove it.
+- The legal pages are approved. They promise no delay for an answer. Action: add none.
+
+## The shared folder ends as `common`, after v1.3 (2026-12-22)
+
+The app's trees move into `apps/ergoptia/src/` now, and the shared one keeps the name `_shared` there. The maintainer
+chose `common`, without an underscore, as its final name, in one atomic rename after v1.3 that covers the packages too
+(`docs/plans/restructure-by-product.md`, section 9.8, and `TODO.md`). Action: never write a resolver that accepts both
+names, and do not rename the checkout's folder alone.

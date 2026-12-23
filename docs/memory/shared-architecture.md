@@ -151,7 +151,7 @@ undeclared segment or drops a declared one; the Windows list stays in
 are always timed (two `luv.hrtime` reads, no string unless slow); a span that is
 not an inventory segment (idle wait, tray, keystats flush) is timed but never
 warns. `PhaseStats` bookkeeping is `_shared/metrics/engine/perf/phase_stats_core.lua` on both
-Lua drivers and its port `windows/metrics/engine/perf/phase_stats.ahk`, with the same phases
+Lua drivers and its port `packages/services/metrics/src/windows/engine/perf/phase_stats.ahk`, with the same phases
 and evidence line. A new typing-path span joins the inventory, never a private list.
 
 ### project-fixed-field-lists-drop-flags
@@ -337,8 +337,69 @@ Action: size text on `body`, never on `html` or `:root`
 (`test-css-px-to-rem.cjs` refuses it); derive colours from the base hues of
 `_shared/core/ui/data/web_theme_scale.toml` through
 `codegen-web-theme-scale.cjs`, which writes plain hex; do not ship a modern
-colour function or `@layer` to the app windows until the floors move (a
-maintainer decision, see `docs/audits/quality-bar-2026-12-21/inventory.md`).
+colour function or `@layer` to the app windows until the floors move, which the
+maintainer set for the release after v1.3 (`maintainer-decisions.md`).
+
+On 2026-12-22 the hotstring editor, the palette and parts of three other windows
+were written inside `@layer`, because the CSS ratchet asked for it everywhere:
+an older engine drops the block with every rule in it, so those windows lose
+their look, not one declaration. Action: `test-app-windows-engine-floor.cjs` now
+refuses `@layer` in an app window's sheet and reads the pages' inline scripts,
+and the ratchet asks for layers on the website only.
+
+The Lab, trainer, analyzer and optimizer pages follow the same rule, and the
+website shows them in frames, so their root stays 16 px there too. `keyviz.css`
+does not: the website loads it into its own pages, whose root is 14 to 18 px, so
+it keeps px until that root is the browser's. In a container query, `em` is the
+container's font size: write its breakpoints in `rem`, a media query's in `em`
+(`css-px-to-rem.cjs` does both).
+
+The app windows are styled by class; an ID in their markup serves the scripts
+and ARIA only. A script sets a state with `classList`, never by assigning
+`className` on an element fetched by its ID, which would erase the class it is
+styled by (`test-shared-ui-classes-survive-scripts.cjs`). Two pages load the
+error window's sheet beside their own: a class both name (`status`) collides,
+where the ID did not. Tints are `rgba(var(--scale-<role>-rgb), a)`: the
+generator writes the channels because no floor engine derives them. A new
+measure's hue is one line under `categories` in `web_theme_scale.toml`.
+
+Every colour that flips lives in that file: `theme.css` has no dark block, and
+`test-shared-ui-theme.cjs` refuses one. A palette validated as a set (the
+charts') goes under `[fixed]` as a light and dark pair. Every window follows the
+system except the onboarding (`maintainer-decisions.md`), which pins its look with `<html data-theme="dark">` (or `light`), which also gives its
+bare fields, scrollbars and focus ring the right appearance; without it a light
+system hands a dark window light values. A script reads a `theme.css` token as
+`ThemeTokens.color('name')`, without the `--theme-` prefix: search for both
+spellings before calling a token dead.
+
+### project-each-release-states-its-minimum-system
+
+The updater runs in the installed version, so a floor raised later only holds if
+that version already checks it. Each release's notes carry one line,
+« Minimum system: macOS 11.0, WebView2 87.0.664.8, WebKitGTK 2.32 », written by
+`tools/build/release-minimum-system.cjs` from
+`packages/services/updater/catalog/common/minimum_system.json`; the GitHub API
+and the Atom feed both give it back. Before it offers or installs a release, a
+driver compares the entry of its own system (`minimum_system.lua`, its page and
+AHK ports, one vector file): the check offers the newest release this computer
+can run and names the one it withheld. A release without the line, and a system
+whose version cannot be read, are treated as before. Sparkle reads the same floor
+in the appcast, which keeps the newest earlier item of each lower minimum: with
+the newest item alone, an older Mac would get no update at all.
+Action: raise a floor in that file only; `test-minimum-system.cjs` names each
+native declaration that must follow. Never rename the label or a system's name:
+every version already installed reads them.
+
+### project-app-window-scripts-run-on-the-declared-floors
+
+`Object.hasOwn`, `Array.at`, `structuredClone` and a regular expression
+lookbehind are absent from WebView2 87 or macOS 11's WebKit. The function
+throws where it is called; the lookbehind refuses the whole file. Both
+dashboards shipped that way until 2026-12-22, and no suite saw it, since every
+browser test runs a current engine. macOS gives an app the system's WebKit, not
+the newer one a Safari update brings. Action: use the older form;
+`test-app-windows-engine-floor.cjs` parses every app window script, and
+`tools/lib/quality/engine-floor.cjs` lists the first engines of each entry.
 
 ### project-shared-pages-read-host-capabilities
 
@@ -456,7 +517,7 @@ use, adding the host and then the order when two entries share that name:
 `packages/services/ai/src/common/engine/api/entry_names.lua` (macOS `api_panel`, Linux
 `llm_backend_rows`) and its Windows port `_LLM_ApiEntryNames` in
 `menu_api_entries.ahk`, all replaying
-`_shared/tests/corpus/llm/api_entry_names_vectors.json`. The stored name field
+`packages/services/ai/tests/common/unit/api_entry_names_vectors.json`. The stored name field
 (Windows `Name` and Linux `label`, which older builds still require, and the
 optional macOS `label`) is written with the automatic name or left as stored,
 and never read. Action: a new place that shows an entry names it through the

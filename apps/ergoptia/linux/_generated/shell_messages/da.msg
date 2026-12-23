@@ -86,6 +86,7 @@ install.unreviewed_native_modules=Kilden indeholder en mappe med native moduler 
 install.xdg_autostart=XDG-autostart: {1}
 launch.already_running=Ergoptia kører allerede i denne session ({1} er optaget); denne start blev afvist.
 launch.authorization_failed=Godkendelsen af inputadgang blev annulleret eller mislykkedes.
+launch.clone_running=Ergoptia og dens App Cloner-kloner deler ét tastatur, så kun én af dem kan køre ad gangen. Afslut den, der kører, fra dens menu, og åbn denne igen.
 launch.groups_unavailable=Sessionen kunne ikke få sine konfigurerede inputgrupper.
 launch.restarting=Ergoptia kører allerede i denne session; det bliver bedt om at afslutte og genstartes derefter.
 launch.session_lock_invalid=Sessionslåsens mappe skal være en absolut sti.

@@ -60,8 +60,8 @@ OnboardingCatalogue() {
 ; Indexes the paths the wizard may write on Windows.
 ; @param Text string The catalogue JSON.
 ; @returns {Map} "pages" (Array) and "entries" (Map path -> entry Map with
-;   "kind" switch|choice|control|tap_hold_key|character, "default", and "value",
-;   "values" (a control) or
+;   "kind" switch|choice|control|members|tap_hold_key|character, "default", and
+;   "value", "values" (a control), "allowed" (the members of a list) or
 ;   "max_characters"; a tap_hold_key entry also names its "key" and the
 ;   "customised" value a configured key of the user's reads as).
 OnboardingCatalogueIndex(Text) {
@@ -136,7 +136,7 @@ _OnboardingClaimGroups(Entries, Groups) {
 			_OnboardingClaim(Entries, Group, "choice")
 		for Item in Group.Get("items", [])
 			_OnboardingClaim(Entries, Item,
-				(Item is Map) && Item.Has("tap_hold_key") ? "tap_hold_key" : "choice")
+				!(Item is Map) ? "choice" : Item.Has("tap_hold_key") ? "tap_hold_key" : Item.Has("member") ? "members" : "choice")
 		_OnboardingClaimGroups(Entries, Group.Get("groups", []))
 	}
 }
@@ -144,7 +144,7 @@ _OnboardingClaimGroups(Entries, Groups) {
 ; Records one writable path, refusing a second row for it.
 ; @param Entries Map Index being built.
 ; @param Row Map Catalogue row.
-; @param Kind string switch, choice, tap_hold_key or character.
+; @param Kind string switch, choice, members, tap_hold_key or character.
 _OnboardingClaim(Entries, Row, Kind) {
 	Path := (Row is Map) ? Row.Get("path", "") : ""
 	if !(Path is String) || Path == ""
@@ -154,6 +154,12 @@ _OnboardingClaim(Entries, Row, Kind) {
 	Entry := Map("kind", Kind, "default", (Kind == "switch") ? false : Row["default"])
 	if (Kind == "choice" || Kind == "tap_hold_key")
 		Entry["value"] := Row["value"]
+	if (Kind == "members") {
+		Allowed := Row.Get("members", "")
+		if !(Allowed is Array) || Allowed.Length == 0
+			throw ValueError("the onboarding catalogue names a list member without the members allowed")
+		Entry["allowed"] := Allowed
+	}
 	if (Kind == "tap_hold_key") {
 		Key := Row["tap_hold_key"]
 		Customised := Row.Get("customised_value", "")
@@ -257,6 +263,8 @@ _OnboardingAnswerRefusal(Entry, Value) {
 				return ""
 		return "a control takes one of the values its choices write"
 	}
+	if (Kind == "members")
+		return _OnboardingIsMemberList(Value, Entry["allowed"]) ? "" : "a list takes distinct members the setting allows"
 	if (Kind == "choice" || Kind == "tap_hold_key") {
 		if _OnboardingSameAnswer(Value, Entry["value"]) || _OnboardingSameAnswer(Value, Entry["default"])
 			return ""
@@ -271,6 +279,24 @@ _OnboardingAnswerRefusal(Entry, Value) {
 
 ; A Boolean as AHK's JSON reader hands it back.
 _OnboardingIsBoolean(Value) => (Value is Integer) && (Value == 0 || Value == 1)
+
+; Whether a value is a list of distinct members of an allowed set.
+; @param Value any
+; @param Allowed Array
+; @returns {Boolean}
+_OnboardingIsMemberList(Value, Allowed) {
+	if !(Value is Array)
+		return false
+	Left := Map()
+	for Member in Allowed
+		Left[Member] := true
+	for Member in Value {
+		if !(Member is String) || !Left.Has(Member)
+			return false
+		Left.Delete(Member)
+	}
+	return true
+}
 
 ; Same type and same value; strings compare case-sensitively.
 _OnboardingSameAnswer(Left, Right) => Type(Left) == Type(Right) && Left == Right
@@ -313,7 +339,12 @@ OnboardingCurrentValues(Index, Sections) {
 		for Key, Value in Keys {
 			; A tap-hold key lives in tap_hold.toml, never in config.toml.
 			Path := Prefix . "." . Key
-			if Index["entries"].Has(Path) && Index["entries"][Path]["kind"] != "tap_hold_key"
+			if !Index["entries"].Has(Path)
+				continue
+			Entry := Index["entries"][Path]
+			; A malformed list reads as the neutral one.
+			if (Entry["kind"] != "tap_hold_key"
+				&& (Entry["kind"] != "members" || _OnboardingIsMemberList(Value, Entry["allowed"])))
 				Values[Path] := Value
 		}
 	}
@@ -393,6 +424,8 @@ OnboardingValuesJson(Values) {
 			Literal := JsonStringLiteral(Value)
 		else if (Value is Number)
 			Literal := String(Value)
+		else if (Value is Array)
+			Literal := _OnboardingListJson(Value)
 		else {
 			try LoggerWarn("Onboarding", "{1} holds a value the wizard cannot show; its page starts neutral.", Path)
 			continue
@@ -400,4 +433,14 @@ OnboardingValuesJson(Values) {
 		Out .= (Out == "" ? "" : ",") . JsonStringLiteral(Path) . ":" . Literal
 	}
 	return "{" . Out . "}"
+}
+
+; A list of member names as JSON.
+; @param Members Array of String
+; @returns {String}
+_OnboardingListJson(Members) {
+	Out := ""
+	for Member in Members
+		Out .= (Out == "" ? "" : ",") . JsonStringLiteral(Member)
+	return "[" . Out . "]"
 }

@@ -27,13 +27,13 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { scriptElements } = require('./lib/html-scan.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const DRIVER_ROOT = path.join(REPO_ROOT, 'apps', 'ergoptia');
-const SHARED = path.join(DRIVER_ROOT, '_shared');
+const SHARED = appPath('_shared');
 
 let totalPass = 0;
 let totalFail = 0;
@@ -61,7 +61,7 @@ function report(label, ok, violation) {
  * @returns {string}
  */
 function read(rel) {
-	return fs.readFileSync(path.join(DRIVER_ROOT, rel), 'utf8');
+	return fs.readFileSync(appPath(rel), 'utf8');
 }
 
 /**
@@ -70,7 +70,7 @@ function read(rel) {
  * @returns {string}
  */
 function readFolder(rel) {
-	const dir = path.join(DRIVER_ROOT, rel);
+	const dir = appPath(rel);
 	return fs
 		.readdirSync(dir)
 		.filter((name) => /\.(lua|ahk)$/.test(name))
@@ -165,10 +165,18 @@ for (const host of [
 			/return Snapshot\.init_message\(session,/.test(read(host)),
 		'the host must send Snapshot.init_message, which declares no guided collection'
 	);
+// The scale's sheet holds the one dark block; the page reads it and spells no
+// colour of its own, which would stay light on a dark system.
+const followsTheScale =
+	/@media \(prefers-color-scheme: dark\)/.test(read('_shared/ui/_generated/theme_scale.css')) &&
+	html.includes('href="../_generated/theme_scale.css"') &&
+	!/<html[^>]*data-theme/.test(html) &&
+	/--background:\s*var\(--(?:theme|scale)-/.test(style) &&
+	!/:[^;{}]*(?:#[0-9a-f]{3,8}\b|rgba?\(\s*\d)/i.test(style.replace(/\/\*[\s\S]*?\*\//g, ''));
 report(
 	'Shared: the page follows a dark system appearance',
-	/@media \(prefers-color-scheme: dark\)/.test(style),
-	'style.css has no dark appearance'
+	followsTheScale,
+	'the page must read the generated scale, which flips with the system, and neither pin a theme nor spell a colour'
 );
 
 // ===================================
@@ -605,10 +613,7 @@ if (process.argv.includes('--native-collection')) {
 		process.env.SystemRoot,
 		'System32/WindowsPowerShell/v1.0/powershell.exe'
 	);
-	const fixture = path.join(
-		DRIVER_ROOT,
-		'windows/tests/fixtures/diagnostic_collection_controls.ps1'
-	);
+	const fixture = appPath('windows/tests/fixtures/diagnostic_collection_controls.ps1');
 	const result = spawnSync(
 		powershell,
 		[

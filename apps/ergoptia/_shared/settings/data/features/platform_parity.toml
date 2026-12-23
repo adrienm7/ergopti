@@ -237,6 +237,10 @@ technical = "The in-app benchmark drives MTPLX, MLX and Ollama through macos/ai/
 kind = "os_concept"
 technical = "macOS keeps one TCC list per privacy service (Accessibility, Input Monitoring, Screen Recording) that the user fills app by app in System Settings; the macOS assistant (macos/onboarding/ui/permission_dialog/assistant.lua) walks them. Windows grants a desktop app its input hooks without a list, and the Linux launcher adds the user to the input and uinput groups with one pkexec prompt (linux/install/launch.sh)."
 
+[reasons."platform_reason.dock_icon_is_macos"]
+kind = "os_concept"
+technical = "A macOS accessory app (LSUIElement) has neither a Dock icon nor a Cmd+Tab entry; macos/core/ui/engine/dock_icon.lua switches both on while a window is open. A top-level window of the Windows driver gets its taskbar button from the shell, and a Linux window is listed by the desktop's panel, so neither has anything to switch."
+
 [reasons."platform_reason.input_probe_is_autohotkey_specific"]
 kind = "os_concept"
 technical = "These checks measure AutoHotkey's synthetic key sending and its low-level keyboard hook, which only the Windows driver runs."

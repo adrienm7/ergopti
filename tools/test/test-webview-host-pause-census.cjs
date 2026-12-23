@@ -26,6 +26,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PLUS = path.join(ROOT, 'apps', 'ergoptia');
@@ -39,6 +40,10 @@ const PAUSE_POLICY = Object.freeze({
 	// Picks the emulated layout, a setting chosen while paused as from the tray.
 	'windows/layouts/ui/emulation_picker.ahk': { configuration: true },
 	'windows/hotstrings/ui/hotstring_palette.ahk': { configuration: true },
+	'windows/hotstrings/ui/hotstring_choice.ahk': {
+		configuration: false,
+		reason: 'types the chosen text in place of a trigger, so a pause holds it'
+	},
 	// Edits the double taps and sequences, as the menu would while paused (EDD-1).
 	'windows/shortcuts/ui/sequences_editor.ahk': { configuration: true },
 	// The typing trainer types in its own page, not through the driver.
@@ -71,7 +76,7 @@ function windowsSources() {
 			} else if (entry.name.endsWith('.ahk')) files.push([relative, fs.readFileSync(full, 'utf8')]);
 		}
 	};
-	walk(path.join(PLUS, 'windows'));
+	walk(appPath('windows'));
 	return files;
 }
 

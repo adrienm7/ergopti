@@ -23,8 +23,8 @@ local function fixture(body, selection_mode)
 		local field = { bus = ":1.7", path = "/field/A", role = 61 }
 		state.field = field
 		local start = selection_mode and focus.start_selection_capture or focus.start_context_capture
-		start(field, { owner = "generation:1", authorized = function() return true end }, function(context)
-			state.deliveries, state.context = state.deliveries + 1, context
+		start(field, { owner = "generation:1", authorized = function() return true end }, function(context, reason, around)
+			state.deliveries, state.context, state.reason, state.around = state.deliveries + 1, context, reason, around
 		end)
 		function state.frame(receipt)
 			return "CONTEXT:" .. Json.encode({ field = receipt or field,
@@ -99,6 +99,30 @@ helpers.describe("owned asynchronous AT-SPI selected-range protocol", function()
 			helpers.assert_eq(state.deliveries, 1)
 			helpers.assert_eq(state.context, selected)
 		end, true)
+	end)
+	helpers.it("says why the field itself has no selected text to give, and only for that field", function()
+		for reason, expected in pairs({ no_selection = "no_selection", too_long = "too_long", invented = false }) do
+			for _, path in ipairs({ "/field/A", "/field/B" }) do
+				fixture(function(state)
+					local field = { bus = state.field.bus, path = path, role = state.field.role }
+					state.options.on_output("SELECTION:" .. Json.encode({ field = field, reason = reason }), "stdout")
+					state.callback({ ok = true })
+					helpers.assert_eq(state.context, nil)
+					helpers.assert_eq(state.reason or false, path == "/field/A" and expected or false, reason .. path)
+				end, true)
+			end
+		end
+	end)
+	helpers.it("hands over the text at the caret only as a well-formed answer of the field", function()
+		local around = { before = "one", after = "two", cut_before = true, cut_after = false }
+		for _, case in ipairs({ { around, true }, { { before = "one" }, false }, { "one", false } }) do
+			fixture(function(state)
+				state.options.on_output("SELECTION:" .. Json.encode({ field = state.field, reason = "no_selection", around = case[1] }), "stdout")
+				state.callback({ ok = true })
+				helpers.assert_eq(state.reason, "no_selection")
+				helpers.assert_eq(state.around, case[2] and around or nil)
+			end, true)
+		end
 	end)
 	helpers.it("ai-pass2-span refuses missing malformed foreign-field and invalid-range native replies", function()
 		for _, fault in ipairs({ "empty", "malformed", "duplicate", "stderr", "failed", "foreign", "password", "negative", "fractional", "inverted", "blank" }) do

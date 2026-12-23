@@ -85,7 +85,7 @@ local function corpus_path(name)
 	end
 	local shipped = require("layouts.engine.registry.registry").shipped_extension_root({
 		settings = { ergopti_family = "ergopti" },
-		bundled_dir = Paths.shared("../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"),
+		bundled_dir = Paths.shared(require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"),
 		exists = function(path)
 			local file = io.open(path, "rb")
 			if file then file:close() end
@@ -261,6 +261,10 @@ local function fake_keymap(controls)
 	end
 	function km.set_dictionary_settings(settings)
 		km.dictionary_settings = settings
+		return true
+	end
+	function km.set_typography_settings(settings)
+		km.typography_settings = settings
 		return true
 	end
 	local SETTERS = { colored = "set_preview_colored_tooltips", glyphs = "set_preview_category_glyphs",
@@ -533,6 +537,20 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.owner.revert(), true)
 		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = true, completion = true,
 			languages = { "en", "fr" }, disabled_apps = { "com.apple.Notes" } }, "the revert publishes the user's leaves again")
+		helpers.assert_eq(f.files.config, config)
+	end)
+
+	helpers.it("resets the typography leaves and publishes them as one", function()
+		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\n'
+			.. 'typography = { active = true, quotes = false, language = "en" }')
+		local f = fixture({ config = config })
+		f.state.typography_active, f.state.typography_quotes, f.state.typography_language = true, false, "en"
+		helpers.assert_eq(f.owner.apply("recommended"), true)
+		helpers.assert_eq(f.km.typography_settings, { active = false, apostrophe = true, quotes = true, spaces = true,
+			ellipsis = true, dashes = true, language = "fr" }, "the layer runs the recommended leaves")
+		helpers.assert_eq(f.owner.revert(), true)
+		helpers.assert_eq({ f.km.typography_settings.active, f.km.typography_settings.quotes,
+			f.km.typography_settings.language }, { true, false, "en" }, "the revert publishes the user's leaves again")
 		helpers.assert_eq(f.files.config, config)
 	end)
 

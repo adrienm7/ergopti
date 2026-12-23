@@ -17,7 +17,8 @@
  *
  * FORMAT:
  * `#` comment lines, then one `name=value` line per message, sorted, with the
- * `linux_shell.` prefix removed. Placeholders are {1}..{9}, filled by
+ * `linux_shell.` prefix removed (SHARED names the few sentences that all three
+ * drivers use). Placeholders are {1}..{9}, filled by
  * ergopti_msg in argument order.
  *
  * FAIL FAST:
@@ -34,17 +35,19 @@
 const fs = require('fs');
 const path = require('path');
 const { fillCatalogue } = require('../lib/products.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
-const OUTPUT_DIR = path.join(SP, 'linux', '_generated', 'shell_messages');
+const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const OUTPUT_DIR = appPath('linux', '_generated', 'shell_messages');
 const PREFIX = 'linux_shell.';
+// Sentences the three drivers share, under the name the launcher prints them by.
+const SHARED = { 'second_launch.clone': 'launch.clone_running' };
 const SOURCE_LOCALE = 'en';
 const PLACEHOLDER = /\{([1-9])\}/g;
 
 const order = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared', 'core', 'i18n', 'data', 'locale_order.json'), 'utf8')
+	fs.readFileSync(appPath('_shared', 'core', 'i18n', 'data', 'locale_order.json'), 'utf8')
 ).order;
 
 /**
@@ -68,8 +71,8 @@ function messagesOf(code, source) {
 	);
 	const out = {};
 	for (const [key, value] of Object.entries(catalogue)) {
-		if (!key.startsWith(PREFIX)) continue;
-		const name = key.slice(PREFIX.length);
+		if (!key.startsWith(PREFIX) && !(key in SHARED)) continue;
+		const name = SHARED[key] ?? key.slice(PREFIX.length);
 		if (typeof value !== 'string' || value === '' || /[\r\n]/.test(value))
 			throw new Error(`${code}.json ${key}: a shell message is one non-empty line`);
 		if (source && placeholders(value) !== placeholders(source[name]))

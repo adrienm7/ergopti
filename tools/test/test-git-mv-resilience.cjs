@@ -36,9 +36,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 // Move-resilient macOS helpers — a test using one of these is not pinned.
 const LUA_HELPER_RE = /read_driver_source|source_concat|list_lua_files\(/;
@@ -150,14 +150,14 @@ function holdsAhk(abs) {
 const TARGETS = [
 	{
 		name: 'macOS',
-		root: path.join(DRIVERS, 'macos'),
+		root: appPath('macos'),
 		testRe: /^test_.*\.lua$/,
 		skipRe: LUA_HELPER_RE,
 		pins: (src) => extract(src, MACOS_PIN_RE).map((p) => ({ pin: p, kind: 'file' }))
 	},
 	{
 		name: 'Linux',
-		root: path.join(DRIVERS, 'linux'),
+		root: appPath('linux'),
 		testRe: /^test_.*\.lua$/,
 		skipRe: LUA_HELPER_RE,
 		// A pin with no extension is a directory (the "/../_shared" escapes).
@@ -169,11 +169,11 @@ const TARGETS = [
 	},
 	{
 		name: 'Windows',
-		root: path.join(DRIVERS, 'windows'),
+		root: appPath('windows'),
 		// AHK tests also name shared-tree files relative to _SharedDir
 		// (hotstrings/data/catalogue/user_code.ahk), and both trees hold the
 		// feature folders the pin pattern names: a file pin resolves in either.
-		fileRoots: [path.join(DRIVERS, 'windows'), path.join(DRIVERS, '_shared')],
+		fileRoots: [appPath('windows'), appPath('_shared')],
 		testRe: /^(?:test|bench|run)_.*\.ahk$/,
 		skipRe: null,
 		pins: (src) => [

@@ -337,6 +337,8 @@
 				"hotstrings.autocorrection.data_science",
 				"hotstrings.autocorrection.typesetting",
 				"hotstrings.french_autocorrection.circumflex",
+				"hotstrings.french_autocorrection.forgotten_accents",
+				"hotstrings.french_autocorrection.forgotten_accents_shared",
 				"hotstrings.french_autocorrection.diaeresis",
 				"hotstrings.french_autocorrection.ligature_oe",
 				"hotstrings.french_autocorrection.proper_names",
@@ -395,6 +397,7 @@
 				"hotstrings.french_magickey.abbreviations_everyday",
 				"hotstrings.french_magickey.abbreviations_work",
 				"hotstrings.french_magickey.abbreviations_tech",
+				"hotstrings.french_magickey.polite_formulas",
 				"hotstrings.french_magickey.ordinals",
 				"hotstrings.french_magickey.places",
 				"hotstrings.english_magickey.abbreviations",
@@ -654,6 +657,31 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": ["{ergoptia.linux}/tests/unit/shortcuts/sequences/test_sequences_adapter.lua"]
+		},
+		"typography": {
+			"members": [
+				"hotstrings.typography.active",
+				"hotstrings.typography.apostrophe",
+				"hotstrings.typography.quotes",
+				"hotstrings.typography.spaces",
+				"hotstrings.typography.ellipsis",
+				"hotstrings.typography.dashes",
+				"hotstrings.typography.language"
+			],
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "no",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"{ergoptia.linux}/hotstrings/engine/dynamic/typography/typography_settings.lua",
+				"{ergoptia.linux}/hotstrings/engine/dynamic/typography/typography_result.lua",
+				"{ergoptia.linux}/ergopti_hotstrings.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/dynamic/typography/test_typography_settings.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/dynamic/typography/test_typography_daemon.lua"
+			]
 		}
 	},
 	"overrides": {
@@ -705,6 +733,20 @@
 				"apps/ergoptia/linux/settings/engine/scope/script_settings.lua",
 				"apps/ergoptia/linux/ergopti_hotstrings.lua",
 				"apps/ergoptia/linux/tests/unit/settings/preferences/test_script_settings.lua"
+			]
+		},
+		"script.confirm_quit": {
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "not_applicable",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"{ergoptia.shared}/core/lifecycle/engine/shutdown/quit_confirmation.lua",
+				"{ergoptia.linux}/menu/ui/builder/quit.lua",
+				"{ergoptia.linux}/tests/unit/core/lifecycle/shutdown/test_quit_confirmation.lua"
 			]
 		},
 		"script.reading_font": {

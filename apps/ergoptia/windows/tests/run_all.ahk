@@ -187,7 +187,13 @@ OnError(_FatalErrorHandler)
 #Include ../tray/state_tip.ahk
 #Include ../tray/adapters/startup_click.ahk
 #Include ../tray/adapters/startup_commands.ahk
+#Include ../_generated/second_launch.ahk
+#Include ../platform/system/second_launch.ahk
+#Include ../core/lifecycle/engine/reload/second_launch.ahk
 #Include ../core/lifecycle/engine/reload/single_instance_gate.ahk
+#Include ../core/lifecycle/engine/reload/take_over.ahk
+; The tests run in a process that owns its session: nothing waits here.
+ReloadTakeOver("tests")
 #Include ../core/lifecycle/engine/legacy_exe_rename.ahk
 #Include ../ai/ui/menu/build_coordinator.ahk
 #Include ../_generated/window_titles.ahk
@@ -312,7 +318,10 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
 #Include ../hotstrings/ui/personal_toml_editor_webview.ahk
+#Include ../platform/system/session_end_watch.ahk
+#Include ../hotstrings/ui/hotstring_editor_shortcut.ahk
 #Include ../hotstrings/ui/hotstring_palette.ahk
+#Include ../hotstrings/ui/hotstring_choice.ahk
 ; Pure helpers (no boot-time side effects) — CountDynamicSection is exercised
 ; by the dynamic-hotstrings corpus parity test.
 #Include ../menu/engine/helpers.ahk
@@ -405,7 +414,9 @@ InstallHotstringHooks()
 #Include ../platform/system/app_identity.ahk
 #Include ../platform/system/accessibility.ahk
 #Include ../core/ui/engine/font_scale.ahk
+#Include ../core/lifecycle/engine/shutdown/key_release.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_admission.ahk
+#Include ../core/lifecycle/engine/shutdown/quit_confirmation.ahk
 #Include ../core/events/timer_scheduler.ahk
 #Include ../core/fs/adapters/file_system.ahk
 #Include ../platform/focus/window_info.ahk
@@ -652,6 +663,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/catalogue/test_terminator_builtin_state.ahk
 #Include unit/hotstrings/engine/catalogue/test_terminator_admission.ahk
 #Include unit/hotstrings/engine/personal/test_toml_editor.ahk
+#Include unit/hotstrings/engine/personal/test_editor_requests.ahk
 #Include unit/menu/test_helpers.ahk
 #Include unit/shortcuts/engine/test_physical_shortcut_delivery.ahk
 #Include unit/menu/test_manifest_menu_resolve_disabled_when_failclosed.ahk
@@ -764,8 +776,11 @@ InstallSendNoOps()
 #Include meta/core/lifecycle/engine/shutdown/test_uninstall_shutdown_gate.ahk
 #Include meta/core/lifecycle/engine/shutdown/test_exit_retires_native_hooks.ahk
 #Include unit/updater/engine/test_channel_registry.ahk
+#Include unit/updater/engine/test_minimum_system.ahk
 #Include unit/updater/engine/test_schedule_vectors.ahk
 #Include unit/updater/engine/test_version_label_vectors.ahk
+#Include unit/updater/engine/test_last_check_vectors.ahk
+#Include unit/updater/engine/test_network_document_url.ahk
 #Include unit/updater/engine/test_check_interval_snap.ahk
 #Include unit/updater/engine/test_check_schedule.ahk
 #Include unit/updater/engine/test_balloon_click_ownership.ahk
@@ -774,7 +789,9 @@ InstallSendNoOps()
 #Include unit/updater/engine/test_check_only_fallback.ahk
 #Include unit/updater/engine/test_check_session_vectors.ahk
 #Include unit/updater/engine/test_offline_update_check.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_key_release.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_admission.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_quit_confirmation.ahk
 ; The About row actions; menu_init.ahk is included with the tray root below.
 #Include ../menu/ui/builder/actions.ahk
 #Include unit/updater/engine/test_about_menu_channel_rows.ahk
@@ -1018,6 +1035,9 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_manager_system_install.ahk
 #Include unit/layouts/engine/emulation/test_quick_picker.ahk
 #Include unit/hotstrings/ui/test_hotstring_palette.ahk
+#Include unit/hotstrings/ui/test_hotstring_editor_shortcut.ahk
+#Include unit/hotstrings/engine/catalogue/test_caret_word.ahk
+#Include unit/hotstrings/engine/catalogue/test_typed_word.ahk
 #Include unit/layouts/engine/registry/test_composer_host.ahk
 #Include unit/layouts/engine/registry/test_composer_stage_ownership.ahk
 #Include unit/layouts/engine/registry/test_composer_check.ahk
@@ -1495,6 +1515,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_klr_cache_admission.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_offsets.ahk
 #Include unit/hotstrings/engine/catalogue/test_count_units.ahk
+#Include unit/metrics/engine/reader/test_hotstring_usage.ahk
 #Include unit/metrics/engine/context/test_system_missing_durations.ahk
 #Include unit/metrics/engine/context/test_system_duration_accounting.ahk
 #Include unit/metrics/engine/metrics/test_system_manifest.ahk
@@ -2274,6 +2295,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
+#Include unit/hotstrings/engine/template/test_several_results.ahk
+#Include unit/hotstrings/engine/template/test_choices.ahk
 #Include unit/hotstrings/engine/template/test_chord_keys.ahk
 #Include unit/hotstrings/engine/template/test_counter_store.ahk
 #Include unit/hotstrings/engine/template/test_value_sources.ahk
@@ -2465,6 +2488,8 @@ _LogBootProgress("keystats modules + tests included")
 ; The local reload control rides the Diagnostics endpoint owner above.
 #Include ../core/lifecycle/engine/driver_control.ahk
 #Include unit/diagnostics/engine/control/test_driver_control.ahk
+#Include unit/core/lifecycle/engine/reload/test_second_launch.ahk
+#Include unit/core/lifecycle/engine/reload/test_take_over.ahk
 #Include unit/diagnostics/engine/control/test_driver_control_cli.ahk
 #Include ../diagnostics/ui/healthcheck/collection.ahk
 #Include unit/core/ui/webview/test_warm_hosts.ahk
@@ -2477,12 +2502,15 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/keyboard/engine/altgr/test_kana_altgr_lift_respects_owner.ahk
 #Include unit/keyboard/engine/altgr/test_kana_altgr_ctrl_chords.ahk
 #Include ../diagnostics/ui/error_dialog.ahk
+#Include ../diagnostics/ui/report_shortcut.ahk
+#Include unit/diagnostics/ui/test_report_shortcut.ahk
 #Include unit/core/ui/windows/test_error_dialog.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
 #Include unit/core/ui/windows/test_hcw_palette_generated.ahk
 #Include unit/core/ui/webview/test_onboarding_open_generation.ahk
 #Include unit/core/ui/webview/test_changelog_open_generation.ahk
 #Include unit/core/ui/webview/test_changelog_restore_authority.ahk
+#Include unit/core/ui/webview/test_page_background.ahk
 #Include unit/core/ui/windows/test_title_captions.ahk
 #Include ../updater/ui/update_check.ahk
 #Include unit/updater/engine/test_result_dialog_states.ahk
@@ -2650,6 +2678,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/hotstrings/engine/engine/test_repeat_key_honours_rebuild_fence.ahk
 #Include unit/hotstrings/engine/engine/test_repeat_activation_window.ahk
 #Include unit/hotstrings/engine/engine/test_backspace_undo.ahk
+#Include unit/hotstrings/engine/dynamic/test_typography.ahk
+#Include unit/hotstrings/engine/dynamic/test_typography_layer.ahk
 #Include unit/core/process/shell_runner/test_legacy_state_machine.ahk
 #Include unit/core/process/shell_runner/test_multiline_arg.ahk
 #Include unit/core/process/shell_runner/test_tree_owned.ahk

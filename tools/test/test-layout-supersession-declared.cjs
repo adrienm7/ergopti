@@ -35,20 +35,20 @@ const { escapeRegExp } = require('../lib/text-escape.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const SOURCE = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
-const SCHEMA = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.schema.json');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
-const GENERATED_AHK = path.join(SP, 'windows', '_generated', 'features_manifest.ahk');
+const SOURCE = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
+const SCHEMA = appPath('_shared', 'settings', 'data', 'features', 'manifest.schema.json');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const GENERATED_AHK = appPath('windows', '_generated', 'features_manifest.ahk');
 const CONSUMERS = [
 	{
-		file: path.join(SP, 'windows', 'core', 'lifecycle', 'engine', 'master_gates.ahk'),
+		file: appPath('windows', 'core', 'lifecycle', 'engine', 'master_gates.ahk'),
 		token: 'superseded_reason_key'
 	},
 	{
-		file: path.join(SP, 'windows', 'menu', 'ui', 'builder', 'engine.ahk'),
+		file: appPath('windows', 'menu', 'ui', 'builder', 'engine.ahk'),
 		token: 'LayoutSupersededReason('
 	}
 ];

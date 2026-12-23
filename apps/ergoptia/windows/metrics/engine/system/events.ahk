@@ -96,7 +96,7 @@ _KL_Watchers_SystemDrain(Stopping := false) {
 	try {
 		Owner := KLWatch.system_events
 		; Shutdown may drain pre-pause records, never the unobserved paused interval.
-		if Stopping && A_IsSuspended && !Owner.Stopping
+		if Stopping && KL_CaptureHeld() && !Owner.Stopping
 			Owner.Pause()
 		Ok := Stopping ? Owner.Stop() : Owner.Drain()
 		return _KL_Watchers_SystemResult(Ok,

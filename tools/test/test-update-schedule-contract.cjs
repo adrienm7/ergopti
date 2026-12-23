@@ -38,17 +38,26 @@
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const UPDATER = path.join(SP, '_shared', 'updater', 'data');
+const UPDATER = appPath('_shared', 'updater', 'data');
 const DEFAULTS_PATH = path.join(UPDATER, 'defaults.json');
 const VECTORS_PATH = path.join(UPDATER, 'schedule_vectors.json');
 const SCHEDULE_PATH = path.join(UPDATER, 'schedule.js');
-const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'codegen-update-schedule.cjs');
 const LOCALE_COUNT = 21;
-const MIN_VECTORS = { due: 15, jitter: 8, snap: 10, sanitize: 6, record: 4, delay: 4, health: 8 };
+const MIN_VECTORS = {
+	due: 15,
+	jitter: 8,
+	snap: 10,
+	sanitize: 6,
+	record: 4,
+	delay: 4,
+	health: 8,
+	mode: 4
+};
 
 // Each port and the suite entry that runs its vector test.
 const PORTS = [
@@ -103,6 +112,21 @@ function sameRecord(a, b) {
 // ======= 1/ Vectors ======================
 // ==========================================
 // ==========================================
+
+/** Replays the « New versions » choice and the interval each of its clicks stores. */
+function checkModeVectors(schedule, timing, vectors) {
+	for (const v of vectors.mode || []) {
+		const got = [
+			schedule.modeChoice(v.interval, timing),
+			schedule.intervalForMode(timing.default_check_interval_sec, v.interval),
+			schedule.intervalForMode(0, v.interval)
+		];
+		expect(
+			got.join() === [v.choice, v.notify, v.off].join(),
+			`mode ${v.id}: choice, notify and off give ${got}, expected ${[v.choice, v.notify, v.off]}`
+		);
+	}
+}
 
 function checkVectors(schedule, timing, vectors) {
 	for (const [group, minimum] of Object.entries(MIN_VECTORS)) {
@@ -166,6 +190,7 @@ function checkVectors(schedule, timing, vectors) {
 			`health ${v.id}: last success ${got.lastSuccessAt}, expected ${v.expect.last_success_at}`
 		);
 	}
+	checkModeVectors(schedule, timing, vectors);
 	for (const v of vectors.delay || []) {
 		const got = schedule.delayUntil(v.due_at, v.now, timing);
 		expect(got === v.expect, `delay ${v.id}: got ${got}, expected ${v.expect}`);
@@ -356,26 +381,43 @@ function checkGeneratedData(defaults) {
 	}
 }
 
+/** A notice or no check: an automatic installation is never one of the modes. */
+function checkModeRow() {
+	const menu = JSON.parse(fs.readFileSync(appPath('_shared/menu/data/menu_manifest.json'), 'utf8'));
+	const rows = menu.about_update_mode_menu.map((row) => [row.id, row.path, row.choices]);
+	const expected = [
+		[
+			'update_mode',
+			menu.about_update_frequency_menu[0].path,
+			[
+				{ value: 86400, i18n: 'menu.about.update_mode.notify' },
+				{ value: 0, i18n: 'menu.about.update_mode.off' }
+			]
+		]
+	];
+	expect(
+		JSON.stringify(rows) === JSON.stringify(expected),
+		'the update mode offers a notice or no check, on the stored interval'
+	);
+}
+
 function checkPorts() {
 	for (const entry of PORTS) {
-		expect(fs.existsSync(path.join(SP, entry.port)), `${entry.port} must exist`);
-		const testPath = path.join(SP, entry.test);
+		expect(fs.existsSync(appPath(entry.port)), `${entry.port} must exist`);
+		const testPath = appPath(entry.test);
 		expect(fs.existsSync(testPath), `${entry.test} must exist`);
 		if (fs.existsSync(testPath)) {
 			let source = fs.readFileSync(testPath, 'utf8');
 			// Both Lua drivers register one shared contract, which replays the file.
 			if (source.includes(`"${LUA_CONTRACT}"`))
-				source += fs.readFileSync(
-					path.join(SP, '_shared', ...LUA_CONTRACT.split('.')) + '.lua',
-					'utf8'
-				);
+				source += fs.readFileSync(appPath('_shared', ...LUA_CONTRACT.split('.')) + '.lua', 'utf8');
 			expect(
 				source.includes('schedule_vectors.json'),
 				`${entry.test} must replay schedule_vectors.json`
 			);
 		}
 		if (entry.wiring) {
-			const wiring = fs.readFileSync(path.join(SP, entry.wiring.file), 'utf8');
+			const wiring = fs.readFileSync(appPath(entry.wiring.file), 'utf8');
 			expect(wiring.includes(entry.wiring.needle), `${entry.wiring.file} must run ${entry.test}`);
 		}
 	}
@@ -411,6 +453,7 @@ function checkPorts() {
 	checkLocales(timing);
 	checkGeneratedData(defaults);
 	checkPorts();
+	checkModeRow();
 
 	if (failures.length > 0) {
 		console.error(

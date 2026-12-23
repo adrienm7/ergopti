@@ -188,10 +188,11 @@ async function exerciseComparerPasteImport(browser, origin) {
 	await page.waitForFunction(() =>
 		/Kalamine JSON/.test(document.getElementById('la-import-report').textContent)
 	);
-	const names = await rowNames(page);
-	assert.ok(
-		names.some((name) => /Ergo-?L/i.test(name)),
-		`Ergo-L joins: ${names}`
+	// The page says what it read, then ranks: the row follows the report.
+	await page.waitForFunction(() =>
+		[...document.querySelectorAll('#la-table tbody tr td:nth-child(2)')].some((cell) =>
+			/Ergo-?L/i.test(cell.textContent)
+		)
 	);
 	assert.deepEqual(errors, []);
 	await context.close();

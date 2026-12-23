@@ -66,23 +66,38 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ APP_
 		},
 		ready: '#lang-list .lang-item',
 		// Language (filled), folder, then pages of the Windows catalogue:
-		// tap_holds shortcuts gestures keyboard_layout hotstrings llm metrics,
-		// and the import offer.
+		// tap_holds shortcuts gestures keyboard_layout hotstrings
+		// typography llm metrics,
+		// the import offer, and the hotstring to try.
 		states: [
 			{ name: 'folder', enter: onboardingStep(1) },
 			{ name: 'shortcuts-yes', enter: onboardingStep(3, true) },
 			{ name: 'gestures-yes', enter: onboardingStep(4, true) },
 			{ name: 'keyboard-layout-yes', enter: onboardingStep(5, true) },
 			{ name: 'hotstrings-yes', enter: onboardingStep(6, true) },
-			{ name: 'metrics-yes', enter: onboardingStep(8, true) },
+			{ name: 'typography-yes', enter: onboardingStep(7, true) },
+			{ name: 'metrics-yes', enter: onboardingStep(9, true) },
 			{
-				// The import offer closes the flow, its supported tools listed open.
+				// The import offer, its supported tools listed open.
 				name: 'import',
 				enter: async (page) => {
-					await onboardingStep(9)(page);
+					await onboardingStep(10)(page);
 					await page.locator('#step-import').waitFor();
 					await page.click('#import-supported-summary');
 					await page.check('#import-yes');
+				}
+			},
+			{
+				// The hotstring to try closes the flow once the answers turn it on; its
+				// result shows after the button has typed the magic key.
+				name: 'practice',
+				enter: async (page) => {
+					await onboardingStep(6, true)(page);
+					await onboardingStep(5)(page);
+					await page.locator('#step-practice').waitFor();
+					await page.fill('#practice-input', 'gg');
+					await page.click('#practice-insert');
+					await page.locator('#practice-result:not(:empty)').waitFor();
 				}
 			}
 		]

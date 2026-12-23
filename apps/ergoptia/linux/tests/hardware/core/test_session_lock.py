@@ -26,6 +26,11 @@ APP_FOLDER = json.loads(
     ).read_text(encoding="utf-8")
 )["products"]["app"]["current"]["folder"]
 
+# How long a launch may take before the test calls it hung. Each wait ends as
+# soon as its event comes, so this only has to outlast a machine whose every
+# core runs other suites: there a launch took over ten seconds (2026-12-23).
+SETTLE_SECONDS = 60
+
 
 class SessionLockTests(unittest.TestCase):
     """Children must never keep a terminated daemon's singleton lock alive."""
@@ -258,7 +263,7 @@ class SessionLockTests(unittest.TestCase):
             first = subprocess.Popen(launch, env=environment, stderr=subprocess.DEVNULL)
             second = None
             try:
-                deadline = time.monotonic() + 10
+                deadline = time.monotonic() + SETTLE_SECONDS
                 while not (marks.exists() and "start" in marks.read_text()):
                     self.assertLess(time.monotonic(), deadline, "the first daemon never started")
                     time.sleep(0.05)
@@ -271,7 +276,7 @@ class SessionLockTests(unittest.TestCase):
                 )
                 second = subprocess.Popen(launch, env=environment, stderr=subprocess.DEVNULL)
                 first.wait(timeout=20)
-                deadline = time.monotonic() + 20
+                deadline = time.monotonic() + SETTLE_SECONDS
                 while marks.read_text().count("start") < 2:
                     self.assertLess(time.monotonic(), deadline, "the second launch never took over")
                     time.sleep(0.05)
@@ -287,6 +292,189 @@ class SessionLockTests(unittest.TestCase):
                     if process is not None and process.poll() is None:
                         process.kill()
                         process.wait(timeout=5)
+
+    def _second_launch(self, first_clone, second_clone, second_driver=None, child=""):
+        """Runs a daemon stand-in, then a second launch; returns the second one's
+        status and stderr, or None when it took over, and the marks. The
+        daemon runs the shell line `child` first."""
+        driver = pathlib.Path(__file__).resolve().parents[3]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            stubs = root / "bin"
+            stubs.mkdir()
+            marks = root / "marks"
+            (stubs / "luajit").write_text(
+                "#!/bin/bash\n"
+                f"{child}\n"
+                'trap \'echo "exit $$" >> "$MARKS"; exit 0\' TERM\n'
+                'echo "start $$" >> "$MARKS"\n'
+                "while :; do sleep 0.05; done\n",
+                encoding="utf-8",
+            )
+            (stubs / "notify-send").write_text(
+                '#!/bin/bash\nprintf \'%s\\n\' "$*" >> "$MARKS.notices"\n', encoding="utf-8"
+            )
+            (stubs / "readlink").write_text(
+                '#!/bin/bash\necho >> "$MARKS.readlinks"\n'
+                f'exec {shlex.quote(shutil.which("readlink"))} "$@"\n',
+                encoding="utf-8",
+            )
+            for stub in stubs.iterdir():
+                stub.chmod(0o755)
+            environment = dict(os.environ)
+            for name in ("ERGOPTI_SESSION_LOCK_FD", "ERGOPTI_APP_CLONE"):
+                environment.pop(name, None)
+            environment.update(
+                XDG_RUNTIME_DIR=str(root / "runtime"),
+                HOME=str(root / "home"),
+                MARKS=str(marks),
+                LC_ALL="C",
+                PATH=str(stubs) + os.pathsep + environment["PATH"],
+            )
+
+            def launch(folder, clone):
+                named = dict(environment, **({"ERGOPTI_APP_CLONE": clone} if clone else {}))
+                return subprocess.Popen(
+                    ["bash", str(folder / "install/launch.sh")],
+                    env=named,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+
+            def installed(name):
+                """A copy of the launcher whose notifier, named by its absolute
+                path, is the stand-in."""
+                folder = root / name
+                for part in ("install", "_generated"):
+                    shutil.copytree(driver / part, folder / part)
+                script = folder / "install/launch.sh"
+                text = script.read_text(encoding="utf-8")
+                self.assertIn("/usr/bin/notify-send", text)
+                script.write_text(
+                    text.replace("/usr/bin/notify-send", str(stubs / "notify-send")),
+                    encoding="utf-8",
+                )
+                return folder
+
+            original = installed("original")
+            first = launch(original, first_clone)
+            second = None
+            try:
+                deadline = time.monotonic() + SETTLE_SECONDS
+                while not (marks.exists() and "start" in marks.read_text()):
+                    self.assertLess(time.monotonic(), deadline, "the first daemon never started")
+                    time.sleep(0.05)
+                second = launch(
+                    installed(second_driver) if second_driver else original, second_clone
+                )
+                deadline = time.monotonic() + SETTLE_SECONDS
+                while second.poll() is None and marks.read_text().count("start") < 2:
+                    self.assertLess(time.monotonic(), deadline, "the second launch never settled")
+                    time.sleep(0.05)
+                notices = pathlib.Path(str(marks) + ".notices")
+                calls = pathlib.Path(str(marks) + ".readlinks")
+                self.readlinks = len(calls.read_text().splitlines()) if calls.exists() else 0
+                return (
+                    second.poll(),
+                    second.stderr.read() if second.poll() is not None else "",
+                    marks.read_text().split()[0::2],
+                    notices.read_text() if notices.exists() else "",
+                )
+            finally:
+                for process in (first, second):
+                    if process is not None:
+                        if process.poll() is None:
+                            process.kill()
+                        process.wait(timeout=5)
+                        process.stderr.close()
+
+    def test_a_relocated_copy_restarts_the_running_daemon(self):
+        """The lock belongs to the session, not to the folder: a copy started from
+        another one replaces the running daemon (second-launch-relocated)."""
+        status, _, marks, notices = self._second_launch(None, None, "moved copy")
+        self.assertIsNone(status, "the relocated copy now runs the daemon")
+        self.assertEqual(marks, ["start", "exit", "start"])
+        self.assertEqual(notices, "", "a launch that starts says nothing")
+
+    def test_a_second_launch_starts_no_program_per_open_file(self):
+        """The search of the lock's holder reads every open file of the user: one
+        program each took ten seconds on a session that holds ten thousand."""
+        opened = 500
+        files = [open(os.devnull, encoding="utf-8") for _ in range(opened)]  # noqa: SIM115
+        try:
+            status, _, marks, _ = self._second_launch(None, None)
+        finally:
+            for file in files:
+                file.close()
+        self.assertIsNone(status, "the second launch took over")
+        self.assertEqual(marks, ["start", "exit", "start"])
+        self.assertLess(self.readlinks, opened)
+
+    def test_an_app_cloner_clone_and_the_original_never_close_each_other(self):
+        """They are separate applications sharing one keyboard: the second one is
+        refused and says so on the desktop; a clone restarts only itself
+        (second-launch-clone)."""
+        for first, second in ((None, "work"), ("work", None), ("work", "home")):
+            with self.subTest(first=first, second=second):
+                status, stderr, marks, notices = self._second_launch(first, second)
+                self.assertEqual(status, 75, stderr)
+                self.assertEqual(marks, ["start"], "the running copy was left alone")
+                self.assertIn("App Cloner", stderr)
+                self.assertIn("App Cloner", notices, "a menu launch has no terminal to read")
+        status, _, marks, _ = self._second_launch("work", "work")
+        self.assertIsNone(status, "a clone opened again restarts itself")
+        self.assertEqual(marks, ["start", "exit", "start"])
+
+    def test_a_holder_without_an_environment_is_no_other_application(self):
+        """A program the daemon ran holds the lock too, and may end between the
+        search and the reading of its environment. That made a clone take its own
+        daemon for the original, and refuse to restart (second-launch-gone). One
+        started without any environment reads the same, every time."""
+        status, stderr, marks, _ = self._second_launch(
+            "work", "work", child="env -i /bin/sleep 30 &"
+        )
+        self.assertIsNone(status, stderr)
+        self.assertEqual(marks, ["start", "exit", "start"])
+
+    def test_an_environment_cut_short_is_read_again(self):
+        """The kernel cuts an environment short when its process ends or runs
+        another program during the reading: the clone's name was then missing,
+        and a clone took its own daemon for the original (second-launch-cut)."""
+        launcher = pathlib.Path(__file__).resolve().parents[3] / "install/launch.sh"
+        source = launcher.read_text(encoding="utf-8")
+        start = source.index("ergopti_holder_clone() {")
+        function = source[start : source.index("\n}\n", start) + 3]
+        with tempfile.TemporaryDirectory() as temporary:
+            environ = pathlib.Path(temporary) / "environ"
+            os.mkfifo(environ)
+            reader = subprocess.Popen(
+                ["bash", "-c", function + 'ergopti_holder_clone "$1"', "bash", str(environ)],
+                stdout=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                whole = b"HOME=/home/user\0ERGOPTI_APP_CLONE=work\0"
+                for text in (b"HOME=/home/user\0", whole, whole):
+                    # Opening waits for the reader, which has left after a verdict.
+                    deadline = time.monotonic() + SETTLE_SECONDS
+                    while True:
+                        try:
+                            writer = os.open(environ, os.O_WRONLY | os.O_NONBLOCK)
+                            break
+                        except OSError:
+                            self.assertIsNone(reader.poll(), "a cut environment was believed")
+                            self.assertLess(time.monotonic(), deadline)
+                            time.sleep(0.01)
+                    os.write(writer, text)
+                    os.close(writer)
+                    # Lets the reader meet the end of this text before the next one.
+                    time.sleep(0.2)
+                output, _ = reader.communicate(timeout=SETTLE_SECONDS)
+            finally:
+                if reader.poll() is None:
+                    reader.kill()
+                    reader.wait(timeout=5)
+        self.assertEqual(output, "work\n")
 
     def test_child_outlives_daemon_without_retaining_lock(self):
         driver = pathlib.Path(__file__).resolve().parents[3]

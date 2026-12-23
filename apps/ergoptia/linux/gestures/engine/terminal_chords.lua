@@ -23,6 +23,9 @@ local WordReset = require("hotstrings.engine.word_reset")
 -- The chord of Chords.apps each action sends.
 local CHORD_OF_ACTION = { copy = "copy", cut = "copy", paste = "paste" }
 
+-- Names the focused application, once the daemon that knows it has started.
+local _focused_app = nil
+
 --- The chord one action sends to the focused application.
 --- @param action string An action id.
 --- @param ordinary string Its chord of actions.toml.
@@ -35,6 +38,23 @@ function M.combo(action, ordinary, app_id)
 	if not WordReset.is_terminal_app(app_id) then return ordinary end
 	local chords = Chords.apps[app_id:lower():match("([^%.]+)$")] or Chords.fallback
 	return chords[kind] ~= "" and chords[kind] or nil
+end
+
+--- Tells which application has the focus. The daemon owns it.
+--- @param focused_app function fn() -> string|nil
+function M.watch(focused_app)
+	if type(focused_app) ~= "function" then error("the focused application must be a function", 2) end
+	_focused_app = focused_app
+end
+
+--- The chord one action sends now: the ordinary one while nothing tells the
+--- focused application.
+--- @param action string An action id.
+--- @param ordinary string Its chord of actions.toml.
+--- @return string|nil combo Nil when the focused terminal has no chord for it.
+function M.for_focus(action, ordinary)
+	if _focused_app == nil then return ordinary end
+	return M.combo(action, ordinary, _focused_app())
 end
 
 return M

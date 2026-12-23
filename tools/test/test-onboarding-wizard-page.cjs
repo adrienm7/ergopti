@@ -44,11 +44,11 @@ const vm = require('node:vm');
 const TOML = require('smol-toml');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
 const KeyNames = require('../lib/key-names.cjs');
+const { appPath } = require('../lib/paths.cjs');
 const { expectedTapHold } = require('./lib/onboarding-tap-holds.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SP = path.join(ROOT, 'apps/ergoptia');
-const SHARED = path.join(SP, '_shared');
+const SHARED = appPath('_shared');
 const source = fs.readFileSync(path.join(SHARED, 'ui/onboarding/script.js'), 'utf8');
 const catalogueScript = fs.readFileSync(
 	path.join(SHARED, 'ui/_generated/onboarding_catalogue.js'),
@@ -71,11 +71,14 @@ const APPROVED_ORDER = [
 	'gestures',
 	'keyboard_layout',
 	'hotstrings',
+	'typography',
 	'llm',
 	'metrics'
 ];
 
 // The language and folder steps before the pages, the import offer after them.
+// A fresh wizard answers No everywhere, so it has no practice step
+// (test-onboarding-practice-step.cjs).
 const STEP_COUNT = 2 + APPROVED_ORDER.length + 1;
 
 // Each driver's own generated manifest: the independent authority on which
@@ -135,7 +138,7 @@ const manifestToml = TOML.parse(
  */
 function declaredPaths(driver) {
 	const spec = DRIVER_MANIFESTS[driver];
-	const text = spec.source ? spec.source() : fs.readFileSync(path.join(SP, spec.file), 'utf8');
+	const text = spec.source ? spec.source() : fs.readFileSync(appPath(spec.file), 'utf8');
 	const features = new Map();
 	for (const match of text.matchAll(spec.row)) features.set(match[1], match[2]);
 	assert.ok(features.size > 100, `${driver}: the generated manifest yields its features`);
@@ -333,6 +336,8 @@ function cataloguePaths(driver) {
 		if (page.master) paths.add(page.master.path);
 		if (page.sub_switch) paths.add(page.sub_switch.path);
 		if (page.magic_key) paths.add(page.magic_key.path);
+		for (const control of page.controls || [])
+			for (const write of control.choices[0].writes || []) paths.add(write.path);
 		(function walk(groups) {
 			for (const group of groups) {
 				if (group.path) paths.add(group.path);
@@ -355,8 +360,13 @@ function cataloguePaths(driver) {
 		['key_combinations'],
 		'the combination scope belongs to the existing Shortcuts question'
 	);
+	// A page that names a scope asks one question of a scope that has its page.
+	const { pages: declared } = manifestToml.onboarding;
+	const questions = APPROVED_ORDER.filter((id) => declared[id].scope !== undefined);
+	assert.deepEqual(questions, ['typography']);
+	assert.ok(questions.every((id) => scopes.includes(declared[id].scope)));
 	assert.deepEqual(
-		[...scopes].sort(),
+		[...scopes, ...questions].sort(),
 		[...APPROVED_ORDER].sort(),
 		'the wizard covers every root scope, including its nested scopes'
 	);
@@ -451,8 +461,8 @@ function cataloguePaths(driver) {
 			if (!page.el('page-question').classList.contains('hidden')) answer(page, true);
 			page.click('btn-next');
 		}
-		page.click('btn-next');
-		const done = page.messages.find((m) => m.action === 'finish');
+		// The import offer, then the practice step the hotstrings' Yes brings.
+		const done = finish(page);
 		assert.ok(
 			done.answers.operations.length > APPROVED_ORDER.length,
 			`${driver}: Yes everywhere imports items`
@@ -844,15 +854,15 @@ function cataloguePaths(driver) {
 		false,
 		'the import question is still asked'
 	);
-	assert.ok(described.groups.length >= 2, 'the neutral categories, then each language pack');
-	assert.equal(described.groups[0].label[0].key, 'onboarding.hotstrings.all_languages');
-	assert.ok(
-		described.groups[1].label[0].text.includes('Français'),
-		'a language pack is named by its locale'
-	);
-	assert.ok(described.groups.every((group) => group.select_all === true && !group.path));
+	// The first group is the typed-English tick (test-onboarding-typed-english.cjs).
+	const groups = described.groups.slice(1);
+	assert.ok(described.groups[0].items[0].member, 'the typed languages open the checklist');
+	assert.ok(groups.length >= 2, 'the neutral categories, then each language pack');
+	assert.equal(groups[0].label[0].key, 'onboarding.hotstrings.all_languages');
+	assert.ok(groups[1].label[0].text.includes('Français'), 'a language pack is named by its locale');
+	assert.ok(groups.every((group) => group.select_all === true && !group.path));
 	// The last group holds the preview bubbles, settings rather than a language.
-	for (const language of described.groups.filter((group) => group.groups)) {
+	for (const language of groups.filter((group) => group.groups)) {
 		for (const file of language.groups) {
 			assert.ok(
 				file.path.startsWith('hotstrings.groups.'),
@@ -864,7 +874,7 @@ function cataloguePaths(driver) {
 	answer(page, true);
 	// A Yes pre-selects the recommended catalogue; the whole-language checkbox
 	// then releases every section of the pack and selects them all again.
-	const french = described.groups[1];
+	const french = groups[1];
 	const frenchRow = () => checkRows(page).find((row) => row.text === french.label[0].text);
 	assert.ok(frenchRow(), 'the language pack has its own checkbox');
 	// The pack holds sections outside the recommendation (ambiguous circumflex,
@@ -1591,7 +1601,7 @@ function assertSeparated(row, where) {
 			onboarding: { pages: { hotstrings: { magic_key: choice } } }
 		});
 		const manifest = original.replace(
-			/\[onboarding\.pages\.hotstrings\.magic_key\][\s\S]*?(?=\[onboarding\.pages\.llm\])/,
+			/\[onboarding\.pages\.hotstrings\.magic_key\][\s\S]*?(?=\[onboarding\.pages\.typography\])/,
 			declaration + '\n'
 		);
 		const module = { exports: {} };

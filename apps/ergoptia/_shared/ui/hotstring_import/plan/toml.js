@@ -54,6 +54,13 @@
 			parts.FLAGS.map((flag) => `, ${flag} = ${entry[flag] === true}`).join('');
 		if (entry.is_case_sensitive_strict === true) line += ', is_case_sensitive_strict = true';
 		if (entry.template === true) line += ', template = true';
+		if (entry.enabled === false) line += ', enabled = false';
+		if (entry.alternatives) {
+			const texts = entry.alternatives.map((text) => `"${tomlEscape(text, true, true)}"`);
+			line += `, alternatives = [${texts.join(', ')}]`;
+		}
+		if (entry.pick) line += `, pick = "${tomlEscape(entry.pick)}"`;
+		if (Number.isInteger(entry.priority)) line += `, priority = ${entry.priority}`;
 		return line + ' }';
 	}
 

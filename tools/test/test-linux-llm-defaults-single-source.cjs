@@ -26,12 +26,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps/ergoptia');
-const DEFAULTS = JSON.parse(
-	fs.readFileSync(path.join(SP, '_shared/ai/data/defaults.json'), 'utf8')
-);
+const DEFAULTS = JSON.parse(fs.readFileSync(appPath('_shared/ai/data/defaults.json'), 'utf8'));
 
 // Strip Lua line comments (`-- …` to EOL) so explanatory comments that mention a
 // value (e.g. "was a divergent 0.3") are never mistaken for live code.
@@ -43,7 +41,7 @@ function stripLua(src) {
 }
 
 function read(rel) {
-	return fs.readFileSync(path.join(SP, rel), 'utf8');
+	return fs.readFileSync(appPath(rel), 'utf8');
 }
 
 // Escape a value for embedding in a RegExp (numbers need the dot escaped).

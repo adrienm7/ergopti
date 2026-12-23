@@ -114,6 +114,16 @@ KeystatsQuery(Name, Params := Map()) {
 			["param", "conjunction"],
 			["literal", "NOT (typeof(c) IN ('integer','real') AND typeof(td) IN ('integer','real') AND typeof(e) IN ('integer','real'))`;"]
 		],
+		"hotstring.fired", [
+			["literal", "SELECT rowid AS position, trigger, h_type, net_saved_chars FROM events_hotstring"],
+			["param", "where"],
+			["param", "conjunction"],
+			["literal", "kind='fired' AND rowid>"],
+			["slot", "after", "i"],
+			["literal", " ORDER BY rowid LIMIT "],
+			["slot", "page_rows", "i"],
+			["literal", "`;"]
+		],
 		"meta.rev", [
 			["literal", "SELECT value FROM meta WHERE key='rev'`;"]
 		],

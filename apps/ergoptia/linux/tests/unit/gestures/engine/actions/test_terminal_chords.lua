@@ -18,21 +18,22 @@ local TerminalChords = require("gestures.engine.terminal_chords")
 --- Runs body(run) over the real action manager; run(action, app_id) returns the
 --- combinations the virtual keyboard was given and what the action answered.
 local function with_manager(body)
-	local saved, pressed, app = package.loaded["gestures.engine.combo_emitter"], {}, nil
+	local saved, chords = package.loaded["gestures.engine.combo_emitter"], package.loaded["gestures.engine.terminal_chords"]
+	local pressed, app = {}, nil
 	package.loaded["gestures.engine.combo_emitter"] = {
 		press = function(combo) pressed[#pressed + 1] = combo; return true end,
 		can_fallback = function() return false end,
 	}
 	local ok, err = pcall(function()
 		local manager = helpers.load_module("gestures.engine.manager")
-		manager.set_chord_resolver(function(action, combo) return TerminalChords.combo(action, combo, app) end)
+		helpers.load_module("gestures.engine.terminal_chords").watch(function() return app end)
 		body(function(action, app_id)
 			app, pressed = app_id, {}
 			local answer = manager.execute_action(action, "tap_hold")
 			return table.concat(pressed, " "), answer
 		end)
 	end)
-	package.loaded["gestures.engine.combo_emitter"] = saved
+	package.loaded["gestures.engine.combo_emitter"], package.loaded["gestures.engine.terminal_chords"] = saved, chords
 	if not ok then error(err, 0) end
 end
 
@@ -82,7 +83,7 @@ helpers.describe("Copy, Cut and Paste in a terminal (terminal-copy-never-interru
 		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
 		local source = file:read("*a")
 		file:close()
-		helpers.assert_contains(source, 'require("gestures.engine.terminal_chords").combo(action, combo, _cached_app_id)')
+		helpers.assert_contains(source, 'require("gestures.engine.terminal_chords").watch(function() return _cached_app_id end)')
 		helpers.assert_contains(source, "copies_once = function() return WordReset.is_terminal_app(_cached_app_id) end")
 	end)
 

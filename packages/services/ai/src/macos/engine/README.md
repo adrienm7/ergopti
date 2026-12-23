@@ -22,7 +22,7 @@ Coordinates communication with local (Ollama, MLX) and remote LLM backends, and 
 LLM output diff-coloring (`process_prediction`) lives in the shared Lua canon
 `_shared/ai/engine/api/parser_core.lua`; `ai/engine/api/parser.lua` is a thin shim over it
 (AHK port: `windows/ai/engine/api/parser.ahk`), pinned by
-`_shared/tests/corpus/llm/process_prediction_vectors.json`.
+`packages/services/ai/tests/common/unit/process_prediction_vectors.json`.
 
 ## Public API
 

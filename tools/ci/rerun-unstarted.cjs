@@ -19,9 +19,14 @@
  * 4. GitHub re-runs either every failed job of a run or a single one. With a
  *    real red beside them, only a job that is alone in keeping its lane from
  *    green is worth its re-run; the others are named as left.
- * 5. Every decision is written to the run summary with the job names.
+ * 5. A cell that failed only because the build it receives never started is not
+ *    a red of its own: it runs again with that build.
+ * 6. Every decision is written to the run summary with the job names.
+ * 7. It waits for the run from a workflow of the same push. GitHub reads a
+ *    workflow_run workflow from the default branch alone, and a release is what
+ *    moves main: written that way, this never ran once.
  *
- * USAGE (rerun-unstarted.yml): RUN_ID=<id> node <this file>
+ * USAGE (rerun-unstarted.yml): SOURCE_SHA=<pushed commit> node <this file>
  * ==============================================================================
  */
 
@@ -31,14 +36,33 @@ const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
 const { API_PAGE_SIZE } = require('./github-api-page.cjs');
 const { readGitHubApi } = require('./github-api-read.cjs');
+const Handoff = require('./managed-ollama-handoff.cjs');
 
 const NOT_ACQUIRED = /not acquired by Runner of type hosted/;
 // Jobs that run whatever happened before them and only report it.
 const REPORTS = / \/ (?:Verdict \(All mandatory results\)|Verify all lanes and original plan)$/;
 const GREEN = new Set(['success', 'skipped', 'neutral']);
 
+// The run is looked for, then waited for: it may stand behind the run before it.
+const POLL_MILLISECONDS = 120000;
+const APPEAR_POLLS = 10;
+// GitHub ends a hosted job after six hours; this stops before, with its reason.
+const WAIT_POLLS = 165;
+
 /** The lane of a job, the part of its name before the first separator. */
 const laneOf = (job) => job.name.split(' / ')[0];
+
+/**
+ * Whether a red job is the cell that receives a build no runner took: it
+ * refuses the missing build, so its red says nothing of the code.
+ */
+function receivesMissingBuild(job, unstarted) {
+	return ['arm64', 'amd64'].some(
+		(architecture) =>
+			job.name.endsWith(` / ${Handoff.qualifierJobSuffix(architecture)}`) &&
+			unstarted.some((o) => o.name.endsWith(` / ${Handoff.producerJobSuffix(architecture)}`))
+	);
+}
 
 /**
  * Decides what to run again.
@@ -63,12 +87,13 @@ function planRerun(run, newestRun, jobs, annotationsOf) {
 	);
 	if (unstarted.length === 0) return none('every job got a runner');
 	if (run.id !== newestRun) return none('a newer push tests the same code', unstarted);
-	const failed = red.filter((job) => !unstarted.includes(job));
+	const starved = red.filter((job) => receivesMissingBuild(job, unstarted));
+	const failed = red.filter((job) => !unstarted.includes(job) && !starved.includes(job));
 	if (failed.length === 0)
 		return {
 			kind: 'failed-jobs',
 			reason: 'no job of the run failed on its own',
-			jobs: unstarted,
+			jobs: [...unstarted, ...starved],
 			left: []
 		};
 	const alone = unstarted.find((job) => red.every((o) => o === job || laneOf(o) !== laneOf(job)));
@@ -128,9 +153,40 @@ function rerunUnstarted({ repository, runId }, { read, post, summary }) {
 	return plan.kind;
 }
 
-if (require.main === module)
+/**
+ * Waits for the CI run of one pushed commit to end.
+ * @param {{repository: string, sha: string}} target
+ * @param {{read: (endpoint: string) => object, pause: () => Promise<void>}} io
+ * @returns {Promise<string|null>} Its run id, or null when that push started none.
+ */
+async function completedRun({ repository, sha }, { read, pause }) {
+	if (!/^[a-f0-9]{40}$/.test(sha || '')) throw new Error('Invalid source commit.');
+	const query = `branch=dev&event=push&head_sha=${sha}&per_page=1`;
+	for (let poll = 0; poll < WAIT_POLLS; poll += 1) {
+		const run = read(`/repos/${repository}/actions/workflows/ci.yml/runs?${query}`)
+			.workflow_runs?.[0];
+		if (run?.status === 'completed') return String(run.id);
+		if (!run && poll >= APPEAR_POLLS) return null;
+		await pause();
+	}
+	throw new Error('The CI run of this push did not end in time.');
+}
+
+async function main() {
+	const repository = process.env.GITHUB_REPOSITORY;
+	const runId = await completedRun(
+		{ repository, sha: process.env.SOURCE_SHA },
+		{
+			read: readGitHubApi,
+			pause: () => new Promise((resolve) => setTimeout(resolve, POLL_MILLISECONDS))
+		}
+	);
+	if (runId === null) {
+		console.log('This push started no CI run.');
+		return;
+	}
 	rerunUnstarted(
-		{ repository: process.env.GITHUB_REPOSITORY, runId: process.env.RUN_ID },
+		{ repository, runId },
 		{
 			read: readGitHubApi,
 			post: (endpoint) =>
@@ -142,5 +198,12 @@ if (require.main === module)
 			}
 		}
 	);
+}
 
-module.exports = { rerunUnstarted };
+module.exports = { rerunUnstarted, completedRun };
+
+if (require.main === module)
+	main().catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});

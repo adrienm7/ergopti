@@ -32,8 +32,8 @@
 	--le-accent-soft: var(--theme-accent-soft);
 	--le-danger: var(--theme-bad-text);
 	--le-ok: var(--theme-good-text);
-	--le-radius: 8px;
-	--le-gap: 16px;
+	--le-radius: 0.5rem;
+	--le-gap: 1rem;
 	background: var(--le-bg);
 	color: var(--le-text);
 	container-name: layout-editor;
@@ -41,11 +41,11 @@
 	display: flex;
 	flex-direction: column;
 	font:
-		14px/1.45 system-ui,
+		0.875rem/1.45 system-ui,
 		sans-serif;
-	gap: 12px;
+	gap: 0.75rem;
 	max-width: 100%;
-	padding: 16px clamp(12px, 2.5vw, 28px) 32px;
+	padding: 1rem clamp(0.75rem, 2.5vw, 1.75rem) 2rem;
 }
 
 html,
@@ -66,25 +66,25 @@ body {
 .layout-editor h2 {
 	font-size: 1.05em;
 	font-weight: 600;
-	margin: 0 0 8px;
+	margin: 0 0 0.5rem;
 }
 
 .layout-editor h3 {
 	font-size: 0.95em;
 	font-weight: 600;
-	margin: 0 0 6px;
+	margin: 0 0 0.375rem;
 }
 
 .layout-editor button,
 .layout-editor select,
 .layout-editor input {
 	background: var(--le-surface);
-	border: 1px solid var(--le-border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--le-border);
+	border-radius: 0.375rem;
 	color: inherit;
 	font: inherit;
 	min-height: var(--theme-target-min);
-	padding: 4px 10px;
+	padding: 0.25rem 0.625rem;
 }
 
 .layout-editor input[type='checkbox'] {
@@ -103,8 +103,8 @@ body {
 }
 
 .layout-editor :focus-visible {
-	outline: 2px solid var(--le-accent);
-	outline-offset: 1px;
+	outline: 0.125rem solid var(--le-accent);
+	outline-offset: 0.0625rem;
 }
 
 .layout-editor button:disabled {
@@ -128,7 +128,7 @@ body {
 	background: none;
 	border-color: transparent;
 	color: var(--le-accent);
-	padding-inline: 4px;
+	padding-inline: 0.25rem;
 }
 
 /* =============================== */
@@ -139,21 +139,21 @@ body {
 
 .le-note {
 	color: var(--le-sub);
-	margin: 0 0 6px;
+	margin: 0 0 0.375rem;
 }
 
 .le-toolbar {
 	align-items: center;
 	background: var(--le-surface-2);
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 12px;
+	gap: 0.5rem 0.75rem;
 	/* A menu element: no list margins or markers. */
 	list-style: none;
 	margin: 0;
-	padding: 8px;
+	padding: 0.5rem;
 	position: sticky;
 	top: 0;
 	z-index: 2;
@@ -162,7 +162,7 @@ body {
 .le-toolbar-group {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 0.375rem;
 	max-width: 100%;
 	min-width: 0;
 }
@@ -187,8 +187,8 @@ body {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px 12px;
-	margin-bottom: 8px;
+	gap: 0.375rem 0.75rem;
+	margin-bottom: 0.5rem;
 }
 
 /* A document tab bar: every tab and « + » share one height. The chosen tab is
@@ -198,26 +198,26 @@ body {
    (maintainer, 2026-11-19). The height holds the 44 px icon buttons of
    theme.css 2 px inside the tab's 1 px border. */
 .le-layout-tab-list {
-	--le-tab-height: calc(var(--theme-target-min) + 6px);
+	--le-tab-height: calc(var(--theme-target-min) + 0.375rem);
 	align-items: center;
 	display: flex;
 	flex: 1 1 auto;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 	min-width: 0;
 }
 
 .le-layout-tab-item {
 	align-items: center;
 	background: var(--le-surface);
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
 	display: inline-flex;
-	gap: 4px;
+	gap: 0.25rem;
 	max-width: 100%;
 	min-height: var(--le-tab-height);
 	min-width: 0;
-	padding: 0 4px 0 0;
+	padding: 0 0.25rem 0 0;
 	position: relative;
 	transition:
 		background-color 0.12s,
@@ -236,14 +236,14 @@ body {
 /* The chosen tab's bar, inside its border so the outline stays whole. */
 .le-layout-tab-item.active::after {
 	background: var(--le-accent);
-	border-radius: 3px 3px 0 0;
+	border-radius: 0.1875rem 0.1875rem 0 0;
 	bottom: 0;
 	content: '';
-	height: 3px;
-	left: 10px;
+	height: 0.1875rem;
+	left: 0.625rem;
 	pointer-events: none;
 	position: absolute;
-	right: 10px;
+	right: 0.625rem;
 }
 
 .layout-editor .le-layout-tab-item button {
@@ -254,10 +254,10 @@ body {
 
 .layout-editor .le-layout-tab {
 	align-self: stretch;
-	border-radius: calc(var(--le-radius) - 1px) 0 0 calc(var(--le-radius) - 1px);
+	border-radius: calc(var(--le-radius) - 0.0625rem) 0 0 calc(var(--le-radius) - 0.0625rem);
 	max-width: min(24ch, 100%);
 	overflow-wrap: anywhere;
-	padding: 4px 8px 4px 14px;
+	padding: 0.25rem 0.5rem 0.25rem 0.875rem;
 }
 
 .le-layout-tab-item.active .le-layout-tab {
@@ -267,7 +267,7 @@ body {
 /* Focus rings drawn inside their control: the tab's border stays unbroken. */
 .layout-editor .le-layout-tab-item button:focus-visible,
 .layout-editor .le-layout-tab-rename:focus-visible {
-	outline-offset: -3px;
+	outline-offset: -0.1875rem;
 }
 
 /* « Duplicate » (ux-study item 20) and « Close »: 44 px icon buttons (the
@@ -275,7 +275,7 @@ body {
    tab's edge. */
 .layout-editor .le-tab-icon-button {
 	align-items: center;
-	border-radius: 6px;
+	border-radius: 0.375rem;
 	color: var(--le-sub);
 	display: inline-flex;
 	flex: none;
@@ -304,12 +304,12 @@ body {
 
 .le-tab-icon {
 	fill: none;
-	height: 16px;
+	height: 1rem;
 	stroke: currentColor;
 	stroke-linecap: round;
 	stroke-linejoin: round;
 	stroke-width: 1.6;
-	width: 16px;
+	width: 1rem;
 }
 
 /* « + » opens a new tab: a square of the tabs' height. */
@@ -324,9 +324,9 @@ body {
 }
 
 .layout-editor .le-layout-tab-add .le-tab-icon {
-	height: 18px;
+	height: 1.125rem;
 	stroke-width: 2;
-	width: 18px;
+	width: 1.125rem;
 }
 
 /* The name field takes the tab's place while it is renamed. */
@@ -334,10 +334,10 @@ body {
 	align-self: stretch;
 	background: var(--le-bg);
 	border: 0;
-	border-radius: calc(var(--le-radius) - 1px) 0 0 calc(var(--le-radius) - 1px);
+	border-radius: calc(var(--le-radius) - 0.0625rem) 0 0 calc(var(--le-radius) - 0.0625rem);
 	font: inherit;
 	min-height: var(--theme-target-min);
-	padding: 0 10px;
+	padding: 0 0.625rem;
 	width: 18ch;
 }
 
@@ -363,8 +363,8 @@ body {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
-	margin: 8px 0;
+	gap: 0.375rem;
+	margin: 0.5rem 0;
 }
 
 .le-inline,
@@ -372,7 +372,7 @@ body {
 	align-items: center;
 	display: inline-flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 0.375rem;
 	max-width: 100%;
 }
 
@@ -391,14 +391,14 @@ body {
 .le-field {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
-	margin-bottom: 8px;
+	gap: 0.25rem;
+	margin-bottom: 0.5rem;
 }
 
 .le-form-grid {
 	display: grid;
-	gap: 0 16px;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+	gap: 0 1rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
 }
 
 .le-form-grid .le-wide {
@@ -408,17 +408,17 @@ body {
 .le-message {
 	border-radius: var(--le-radius);
 	margin: 0;
-	padding: 8px 12px;
+	padding: 0.5rem 0.75rem;
 }
 
 .le-message.error {
 	background: var(--le-surface-2);
-	border-left: 4px solid var(--le-danger);
+	border-left: 0.25rem solid var(--le-danger);
 }
 
 .le-message.ok {
 	background: var(--le-surface-2);
-	border-left: 4px solid var(--le-ok);
+	border-left: 0.25rem solid var(--le-ok);
 }
 
 .le-messages:empty {
@@ -428,23 +428,23 @@ body {
 .le-messages {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 .le-confirm,
 .le-preserved,
 .le-lost {
 	background: var(--le-surface-2);
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
 	color: inherit;
 	margin: 0;
-	padding: 8px 12px;
+	padding: 0.5rem 0.75rem;
 }
 
 .le-confirm button,
 .le-preserved button {
-	margin-right: 6px;
+	margin-right: 0.375rem;
 }
 
 /* An open dialog in the flow of the messages, not over the page: no UA
@@ -475,7 +475,7 @@ body {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px 24px;
+	gap: 0.5rem 1.5rem;
 	justify-content: space-between;
 }
 
@@ -484,7 +484,7 @@ body {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px 12px;
+	gap: 0.375rem 0.75rem;
 	margin: 0;
 	max-width: 100%;
 	min-width: 0;
@@ -508,10 +508,10 @@ body {
 /* The four character levels read as one segmented control. */
 .le-segmented {
 	background: var(--le-surface-2);
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
-	gap: 2px;
-	padding: 2px;
+	gap: 0.125rem;
+	padding: 0.125rem;
 }
 
 .le-segmented .le-tab {
@@ -542,13 +542,13 @@ body {
 /* Text for screen readers only (the score chip's live region). */
 .le-sr-only {
 	clip-path: inset(50%);
-	height: 1px;
+	height: 0.0625rem;
 	min-block-size: 0;
 	min-inline-size: 0;
 	overflow: hidden;
 	position: absolute;
 	white-space: nowrap;
-	width: 1px;
+	width: 0.0625rem;
 }
 
 /* The score chip: above the board, held just under the sticky toolbar while
@@ -558,7 +558,7 @@ body {
 	margin: 0;
 	max-width: 100%;
 	position: sticky;
-	top: calc(var(--le-toolbar-height, 0px) + 8px);
+	top: calc(var(--le-toolbar-height, 0) + 0.5rem);
 	z-index: 2;
 }
 
@@ -567,17 +567,17 @@ body {
 	align-items: center;
 	background: var(--le-surface);
 	background-image: linear-gradient(var(--le-accent-soft), var(--le-accent-soft));
-	border: 1px solid var(--le-accent);
-	border-radius: 999px;
-	box-shadow: 0 2px 10px color-mix(in srgb, var(--le-text) 12%, transparent);
+	border: 0.0625rem solid var(--le-accent);
+	border-radius: 62.4375rem;
+	box-shadow: 0 0.125rem 0.625rem color-mix(in srgb, var(--le-text) 12%, transparent);
 	color: var(--le-text);
 	cursor: pointer;
 	display: flex;
 	flex-wrap: wrap;
 	font: inherit;
-	gap: 6px 14px;
+	gap: 0.375rem 0.875rem;
 	max-width: 100%;
-	padding: 8px 18px;
+	padding: 0.5rem 1.125rem;
 	text-align: left;
 }
 
@@ -607,11 +607,11 @@ body {
 
 .le-score-change {
 	align-items: center;
-	border-radius: 999px;
+	border-radius: 62.4375rem;
 	display: inline-flex;
 	font-style: normal;
-	gap: 6px;
-	padding: 2px 10px;
+	gap: 0.375rem;
+	padding: 0.125rem 0.625rem;
 }
 
 .le-score-change:empty {
@@ -655,25 +655,25 @@ body {
 
 .le-inspector {
 	background: var(--le-surface-2);
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
-	padding: 12px;
+	padding: 0.75rem;
 }
 
 .le-group {
-	border-top: 1px solid var(--le-border);
-	margin-top: 10px;
-	padding-top: 10px;
+	border-top: 0.0625rem solid var(--le-border);
+	margin-top: 0.625rem;
+	padding-top: 0.625rem;
 }
 
 .le-group > summary {
 	cursor: pointer;
 	font-weight: 600;
-	padding: 2px 0;
+	padding: 0.125rem 0;
 }
 
 .le-group[open] > summary {
-	margin-bottom: 8px;
+	margin-bottom: 0.5rem;
 }
 
 /* The host's side panel (the Studio's analysis): hidden while empty. */
@@ -694,9 +694,11 @@ body {
 	width: 100%;
 }
 
-@container layout-editor (min-width: 900px) {
+/* The inspector stands beside the board where the board keeps all its keys at
+   their 44 px target (57.75rem), and takes what is left; under it elsewhere. */
+@container layout-editor (min-width: 75rem) {
 	.le-workspace {
-		grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+		grid-template-columns: minmax(0, 1fr) clamp(16.25rem, 100% - 57.75rem - var(--le-gap), 21.25rem);
 	}
 
 	.le-side-slot {
@@ -704,9 +706,12 @@ body {
 	}
 }
 
-@container layout-editor (min-width: 1500px) {
+@container layout-editor (min-width: 96.25rem) {
 	.le-workspace:has(.le-side-slot:not(:empty)) {
-		grid-template-columns: minmax(0, 1fr) minmax(280px, 340px) minmax(300px, 400px);
+		--le-beside: calc(100% - 57.75rem - 2 * var(--le-gap));
+		grid-template-columns:
+			minmax(0, 1fr) clamp(16.25rem, var(--le-beside) - 18.75rem, 21.25rem)
+			clamp(18.75rem, var(--le-beside) - 21.25rem, 25rem);
 	}
 
 	.le-side-slot {
@@ -727,16 +732,16 @@ body {
 .le-board-scroll {
 	container-type: inline-size;
 	overflow-x: auto;
-	padding-bottom: 6px;
+	padding-bottom: 0.375rem;
 }
 
 /* A keyviz board (layout_analysis/board/keyviz_board.js): its keys fill the
-   width available up to the script's max-width, and shrink to a 42 px pitch
-   (a cap of 37 px, its legend readable) before the board scrolls sideways
+   width available up to the script's max-width, and shrink to a 3.1rem pitch
+   (a cap of 44 px, the target of WCAG 2.5.5) before the board scrolls sideways
    instead of shrinking further. Each key's state is a class on keyviz's key
    (editor_page.js board), drawn on its cap. */
 .le-board .keyviz-root {
-	--keyviz-key-min: 42px;
+	--keyviz-key-min: 3.1rem;
 }
 
 .le-board .le-mapped {
@@ -766,25 +771,25 @@ body {
 .le-board .le-remapped .keyviz-cap {
 	stroke: var(--le-sub);
 	stroke-dasharray: 2 2;
-	stroke-width: 2px;
+	stroke-width: 0.125rem;
 }
 
 .le-board .keyviz-key.le-selected .keyviz-cap {
 	stroke: var(--le-accent);
 	stroke-dasharray: none;
-	stroke-width: 3px;
+	stroke-width: 0.1875rem;
 }
 
 .le-act-as {
-	border-bottom: 1px solid var(--le-border);
-	margin-bottom: 8px;
-	padding-bottom: 8px;
+	border-bottom: 0.0625rem solid var(--le-border);
+	margin-bottom: 0.5rem;
+	padding-bottom: 0.5rem;
 }
 
 .le-advanced {
 	color: var(--le-sub);
 	font-size: 0.9em;
-	margin: 4px 0;
+	margin: 0.25rem 0;
 }
 
 .le-shortcut-tab {
@@ -795,12 +800,12 @@ body {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
-	margin-bottom: 4px;
+	gap: 0.375rem;
+	margin-bottom: 0.25rem;
 }
 
 .le-chip.selected {
-	border: 2px solid var(--le-accent);
+	border: 0.125rem solid var(--le-accent);
 }
 
 /* A dead key in the magnifier: its bare accent in the accent colour. */
@@ -811,13 +816,13 @@ body {
 /* The layout as a table, the board's text alternative: it scrolls inside its
    own focusable box, never the page. */
 .le-board-table {
-	margin-top: 8px;
+	margin-top: 0.5rem;
 }
 
 .le-board-table > summary {
 	cursor: pointer;
 	font-weight: 600;
-	padding: 4px 0;
+	padding: 0.25rem 0;
 }
 
 .le-board-table-wrap {
@@ -831,8 +836,8 @@ body {
 
 .le-board-table th,
 .le-board-table td {
-	border-bottom: 1px solid var(--le-border);
-	padding: 3px 8px;
+	border-bottom: 0.0625rem solid var(--le-border);
+	padding: 0.1875rem 0.5rem;
 	text-align: left;
 	white-space: nowrap;
 }
@@ -851,8 +856,8 @@ body {
 
 .le-versions th,
 .le-versions td {
-	border-bottom: 1px solid var(--le-border);
-	padding: 3px 8px;
+	border-bottom: 0.0625rem solid var(--le-border);
+	padding: 0.1875rem 0.5rem;
 	text-align: left;
 	vertical-align: middle;
 }
@@ -866,7 +871,7 @@ body {
 .le-version-actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 /* The versions' branch graph: a version sits under the one it came from,
@@ -880,7 +885,7 @@ body {
 }
 
 .le-version-diff {
-	margin-top: 12px;
+	margin-top: 0.75rem;
 }
 
 /* « Help »: prose kept to a readable measure, under 80 characters a line. */
@@ -895,25 +900,25 @@ body {
 /* =============================== */
 
 .le-tools {
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
 	min-width: 0;
 }
 
 /* The tabs wrap onto a second row rather than hide one past the edge. */
 .le-tool-tabs {
-	border-bottom: 1px solid var(--le-border);
+	border-bottom: 0.0625rem solid var(--le-border);
 	display: flex;
 	flex-wrap: wrap;
-	gap: 2px;
-	padding: 6px 6px 0;
+	gap: 0.125rem;
+	padding: 0.375rem 0.375rem 0;
 }
 
 .le-tool-tabs .le-tool-tab {
 	background: transparent;
-	border: 1px solid transparent;
+	border: 0.0625rem solid transparent;
 	border-bottom: none;
-	border-radius: 6px 6px 0 0;
+	border-radius: 0.375rem 0.375rem 0 0;
 	flex: 0 1 auto;
 	/* One line while the row holds it; a name longer than the row wraps
 	   instead of widening the page (WCAG 1.4.10). */
@@ -923,12 +928,12 @@ body {
 .le-tool-tabs .le-tool-tab.active {
 	background: var(--le-bg);
 	border-color: var(--le-border);
-	box-shadow: inset 0 2px 0 var(--le-accent);
-	margin-bottom: -1px;
+	box-shadow: inset 0 0.125rem 0 var(--le-accent);
+	margin-bottom: -0.0625rem;
 }
 
 .le-tool-panel {
-	padding: 14px 16px 16px;
+	padding: 0.875rem 1rem 1rem;
 }
 
 .le-panel {
@@ -938,28 +943,28 @@ body {
 .le-subpanels {
 	display: grid;
 	gap: var(--le-gap);
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
 }
 
 .le-subpanel,
 .le-add,
 .le-palette {
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
-	padding: 8px 12px;
+	padding: 0.5rem 0.75rem;
 }
 
 .le-subpanel {
-	margin-top: 10px;
+	margin-top: 0.625rem;
 }
 
 .le-palette-grid {
 	display: grid;
-	gap: 2px;
-	grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+	gap: 0.125rem;
+	grid-template-columns: repeat(auto-fill, minmax(2.125rem, 1fr));
 	list-style: none;
-	margin: 6px 0 0;
-	max-height: 200px;
+	margin: 0.375rem 0 0;
+	max-height: 12.5rem;
 	overflow-y: auto;
 	padding: 0;
 }
@@ -970,46 +975,46 @@ body {
 }
 
 .le-glyph {
-	padding: 2px;
+	padding: 0.125rem;
 }
 
 .le-list {
-	padding-left: 18px;
+	padding-left: 1.125rem;
 }
 
 .le-rules td {
-	padding: 2px 8px;
+	padding: 0.125rem 0.5rem;
 }
 
 /* A repeat or magic key's fields: 44 px pointer targets (WCAG 2.5.5), each
    field on its own line with its visible label. */
 .layout-editor .le-context-target {
-	min-height: 44px;
-	min-width: 44px;
+	min-height: 2.75rem;
+	min-width: 2.75rem;
 }
 
 .le-context-field {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 }
 
 .le-magic {
-	border-top: 1px solid var(--le-border);
-	margin-top: 8px;
-	padding-top: 8px;
+	border-top: 0.0625rem solid var(--le-border);
+	margin-top: 0.5rem;
+	padding-top: 0.5rem;
 }
 
 .le-magic h4 {
-	margin: 0 0 6px;
+	margin: 0 0 0.375rem;
 }
 
 .le-preview {
 	background: var(--le-surface-2);
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
-	padding: 12px;
+	padding: 0.75rem;
 }
 
 /*
@@ -1021,12 +1026,12 @@ body {
 .le-try {
 	align-items: flex-start;
 	background: var(--le-surface);
-	border: 1px solid var(--le-border);
-	border-radius: 999px;
+	border: 0.0625rem solid var(--le-border);
+	border-radius: 62.4375rem;
 	display: flex;
-	gap: 8px;
-	min-height: 40px;
-	padding: 8px 8px 8px 16px;
+	gap: 0.5rem;
+	min-height: 2.5rem;
+	padding: 0.5rem 0.5rem 0.5rem 1rem;
 	position: relative;
 	transition:
 		border-color 0.12s,
@@ -1035,7 +1040,7 @@ body {
 
 .le-try:focus-within {
 	border-color: var(--le-accent);
-	box-shadow: 0 0 0 3px var(--le-accent-soft);
+	box-shadow: 0 0 0 0.1875rem var(--le-accent-soft);
 }
 
 .le-try:hover {
@@ -1044,13 +1049,13 @@ body {
 
 /* A result over several lines (Enter) turns the pill into a rounded box. */
 .le-try:has(.le-preview-output:not(:empty)) {
-	border-radius: 20px;
+	border-radius: 1.25rem;
 }
 
 .le-preview-output {
 	flex: 1;
-	line-height: 22px;
-	min-height: 22px;
+	line-height: 1.375rem;
+	min-height: 1.375rem;
 	min-width: 0;
 	overflow-wrap: anywhere;
 	white-space: pre-wrap;
@@ -1060,22 +1065,22 @@ body {
 .le-preview-output:empty::before {
 	color: var(--le-sub);
 	content: attr(data-placeholder);
-	left: 16px;
+	left: 1rem;
 	overflow: hidden;
 	pointer-events: none;
 	position: absolute;
-	right: 40px;
+	right: 2.5rem;
 	text-overflow: ellipsis;
-	top: 8px;
+	top: 0.5rem;
 	white-space: nowrap;
 }
 
 /* The caret the transparent field cannot show. */
 .le-try:focus-within .le-preview-output::after {
 	animation: le-caret 1s steps(1) infinite;
-	border-left: 2px solid var(--le-accent);
+	border-left: 0.125rem solid var(--le-accent);
 	content: '';
-	margin-left: 1px;
+	margin-left: 0.0625rem;
 }
 
 @keyframes le-caret {
@@ -1107,13 +1112,13 @@ body {
 	color: var(--le-sub);
 	display: flex;
 	flex: none;
-	font-size: 18px;
-	height: 24px;
+	font-size: 1.125rem;
+	height: 1.5rem;
 	justify-content: center;
 	line-height: 1;
 	padding: 0;
 	position: relative;
-	width: 24px;
+	width: 1.5rem;
 	z-index: 1;
 }
 
@@ -1130,13 +1135,13 @@ body {
 .le-report {
 	border-collapse: collapse;
 	display: block;
-	margin: 8px 0;
+	margin: 0.5rem 0;
 	overflow-x: auto;
 }
 
 .le-report td {
-	border-bottom: 1px solid var(--le-border);
-	padding: 4px 12px 4px 0;
+	border-bottom: 0.0625rem solid var(--le-border);
+	padding: 0.25rem 0.75rem 0.25rem 0;
 	vertical-align: top;
 }
 
@@ -1150,17 +1155,17 @@ body {
 
 .le-start {
 	background: var(--le-surface-2);
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
-	padding: 12px;
+	padding: 0.75rem;
 }
 
 /* Every layout of the library: a search field over a sorted list. */
 .le-start-library {
 	display: grid;
-	gap: 8px;
-	margin-top: 12px;
-	max-width: 420px;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+	max-width: 26.25rem;
 }
 
 .le-start-library h3 {
@@ -1170,8 +1175,8 @@ body {
 
 .le-start-library select {
 	background: var(--le-surface);
-	border: 1px solid var(--le-border);
-	border-radius: 6px;
+	border: 0.0625rem solid var(--le-border);
+	border-radius: 0.375rem;
 	color: inherit;
 	font: inherit;
 	width: 100%;
@@ -1238,22 +1243,22 @@ body {
 /* =============================== */
 
 .le-name-search {
-	border-top: 1px solid var(--le-border);
-	margin-top: 8px;
-	padding-top: 6px;
+	border-top: 0.0625rem solid var(--le-border);
+	margin-top: 0.5rem;
+	padding-top: 0.375rem;
 }
 
 .le-magnifier {
-	border: 1px solid var(--le-border);
+	border: 0.0625rem solid var(--le-border);
 	border-radius: var(--le-radius);
-	padding: 8px 12px;
+	padding: 0.5rem 0.75rem;
 }
 
 .le-magnifier-glyph {
-	font-size: 56px;
+	font-size: 3.5rem;
 	line-height: 1.2;
 	margin: 0;
-	min-height: 72px;
+	min-height: 4.5rem;
 	overflow-wrap: anywhere;
 	text-align: center;
 }
@@ -1268,7 +1273,7 @@ body {
 }
 
 .le-copy-buffer {
-	left: -9999px;
+	left: -624.9375rem;
 	position: fixed;
 	top: 0;
 }
@@ -1279,14 +1284,14 @@ body {
 /* =============================== */
 /* =============================== */
 
-@container layout-editor (max-width: 600px) {
+@container layout-editor (max-width: 37.5rem) {
 	.le-toolbar {
-		gap: 6px;
-		padding: 6px;
+		gap: 0.375rem;
+		padding: 0.375rem;
 	}
 
 	.le-toolbar-group button {
-		padding-inline: 8px;
+		padding-inline: 0.5rem;
 	}
 
 	.le-doc-state {
@@ -1304,7 +1309,7 @@ body {
 	}
 
 	.le-tool-panel {
-		padding: 12px;
+		padding: 0.75rem;
 	}
 }
 
@@ -1318,29 +1323,29 @@ body {
    its text across renders), so it reads the theme's tokens directly. */
 .le-paste-dialog {
 	background: var(--theme-surface);
-	border: 1px solid var(--theme-separator);
-	border-radius: 12px;
-	border-top: 6px solid var(--theme-chart-cat-2);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.75rem;
+	border-top: 0.375rem solid var(--theme-chart-cat-2);
 	box-sizing: border-box;
 	color: var(--theme-text);
-	max-width: min(720px, calc(100vw - 32px));
-	padding: 20px 24px;
-	width: 720px;
+	max-width: min(45rem, calc(100vw - 2rem));
+	padding: 1.25rem 1.5rem;
+	width: 45rem;
 }
 
 .le-paste-dialog::backdrop {
-	background: rgb(0 0 0 / 45%);
+	background: rgba(var(--scale-shadow-rgb), 0.45);
 }
 
 .le-paste-dialog h2 {
 	font-size: 1.2rem;
-	margin: 0 0 8px;
+	margin: 0 0 0.5rem;
 }
 
 .le-paste-dialog label {
 	display: block;
 	font-weight: 600;
-	margin: 14px 0 6px;
+	margin: 0.875rem 0 0.375rem;
 }
 
 .le-paste-help {
@@ -1350,18 +1355,18 @@ body {
 
 .le-paste-text {
 	background: var(--theme-surface-2);
-	border: 1px solid var(--theme-separator);
-	border-radius: 8px;
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
 	box-sizing: border-box;
 	color: var(--theme-text);
 	font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-	padding: 8px 10px;
+	padding: 0.5rem 0.625rem;
 	resize: vertical;
 	width: 100%;
 }
 
 .le-paste-detected {
-	margin: 8px 0 0;
+	margin: 0.5rem 0 0;
 	min-height: 1.4em;
 }
 
@@ -1376,30 +1381,30 @@ body {
 
 .le-paste-refusal {
 	background: var(--theme-surface-2);
-	border-left: 4px solid var(--theme-bad-text);
-	border-radius: 6px;
+	border-left: 0.25rem solid var(--theme-bad-text);
+	border-radius: 0.375rem;
 	color: var(--theme-bad-text);
-	margin: 10px 0 0;
-	padding: 8px 12px;
+	margin: 0.625rem 0 0;
+	padding: 0.5rem 0.75rem;
 }
 
 .le-paste-actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px;
+	gap: 0.625rem;
 	justify-content: flex-end;
-	margin: 16px 0 0;
+	margin: 1rem 0 0;
 }
 
 .le-paste-actions button {
-	border-radius: 8px;
+	border-radius: 0.5rem;
 	min-height: var(--theme-target-min);
-	padding: 6px 14px;
+	padding: 0.375rem 0.875rem;
 }
 
 .le-paste-actions .le-primary {
 	background: var(--theme-accent-fill);
-	border: 1px solid var(--theme-accent-fill);
+	border: 0.0625rem solid var(--theme-accent-fill);
 	color: var(--theme-white);
 }
 
@@ -1410,20 +1415,20 @@ body {
 /* Files dragged over the editor: the whole editor is the drop target, and
    says what a drop does. */
 .layout-editor.le-drop-active {
-	outline: 3px dashed var(--le-accent);
-	outline-offset: -3px;
+	outline: 0.1875rem dashed var(--le-accent);
+	outline-offset: -0.1875rem;
 	position: relative;
 }
 
 .layout-editor.le-drop-active::after {
 	background: var(--le-surface);
-	border: 2px solid var(--le-accent);
-	border-radius: 10px;
-	box-shadow: 0 6px 24px rgb(0 0 0 / 18%);
+	border: 0.125rem solid var(--le-accent);
+	border-radius: 0.625rem;
+	box-shadow: 0 0.375rem 1.5rem rgba(var(--scale-shadow-rgb), 0.18);
 	content: attr(data-drop-hint);
 	font-weight: 600;
 	left: 50%;
-	padding: 12px 18px;
+	padding: 0.75rem 1.125rem;
 	pointer-events: none;
 	position: fixed;
 	top: 40%;

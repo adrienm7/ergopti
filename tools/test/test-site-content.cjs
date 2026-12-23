@@ -310,6 +310,13 @@ for (const corpus of metrics.corpora) {
 		table.keys[`analysis.${result.layout}.finger_load_li.${corpus.id}`].value,
 		result.finger_shares.li
 	);
+	// What the note under the finger loads says of the two layouts (layout.load.note).
+	const load = (id) => corpus.results.find(({ layout }) => layout === id).finger_shares;
+	assert.ok(
+		load('ergopti').li < load('azerty').li,
+		'The left index finger types less than on AZERTY'
+	);
+	assert.ok(load('ergopti').rm > load('azerty').rm, 'The right middle finger types more');
 	const top = table.keys[`examples.top_letters.${corpus.id}`].value.split(',');
 	const letterShare = (letter) =>
 		Object.entries(table.keys)
@@ -408,6 +415,22 @@ for (const corpus of metrics.corpora) {
 			history.posts['en/with-release'].published,
 			FIRST,
 			'an earlier release of its changelog dates it'
+		);
+		// A file moved since: its phrase keeps the date it was written, not the move's.
+		const THIRD = '2026-05-05T12:00:00+02:00';
+		fs.writeFileSync(path.join(scratch, 'before.txt'), 'moved phrase\n');
+		git(SECOND, 'add', 'before.txt');
+		git(SECOND, 'commit', '-q', '-m', 'three');
+		git(THIRD, 'mv', 'before.txt', 'after.txt');
+		git(THIRD, 'commit', '-q', '-m', 'four');
+		fs.writeFileSync(
+			path.join(posts, 'moved.md'),
+			post("  - path: after.txt\n    text: 'moved phrase'", '')
+		);
+		assert.equal(
+			siteHistory.buildHistory({ root: scratch, paths: ['a.txt'] }).posts['en/moved'].published,
+			SECOND,
+			'a phrase is dated through the renames of its file'
 		);
 		fs.writeFileSync(
 			path.join(posts, 'phrase-only.md'),

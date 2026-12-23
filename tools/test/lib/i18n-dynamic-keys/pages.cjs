@@ -27,7 +27,7 @@ const KEEP_AWAKE_LIBRARY_HOSTS = [
 ];
 const KEEP_AWAKE_LIBRARY_DATA = 'apps/ergoptia/_shared/shortcuts/data/keep_awake_library.json';
 
-const ROOT = 'apps/ergoptia/';
+const ROOT = `${ctx.TREES_REL}/`;
 const TEMPLATE_REGISTRY = ROOT + '_shared/hotstrings/data/template_variables.json';
 const TEMPLATE_EDITOR = ROOT + '_shared/ui/hotstring_editor/script.js';
 const TEMPLATE_PICKER = ROOT + '_shared/ui/hotstring_template_picker.js';
@@ -190,7 +190,8 @@ module.exports = [
 			const registry = ctx.json(TEMPLATE_REGISTRY);
 			return ctx.keysOf('hotstring_template.refusal.', [
 				...registry.parse_refusals,
-				...registry.render_refusals
+				...registry.render_refusals,
+				...registry.draw_refusals
 			]);
 		}
 	},

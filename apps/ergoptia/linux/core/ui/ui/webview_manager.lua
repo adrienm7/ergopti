@@ -1182,6 +1182,15 @@ local function _send_response_to_js(webview, bridge_name, value, app_name, docum
 	end
 end
 
+-- Where the next window of an app opens (`M.set_placement`).
+local _placements = {}
+
+--- Opens the next window of an app at its smallest size where `place` says, instead of
+--- centred at its usual size. Nil gives the app its usual opening back.
+--- @param app_name string
+--- @param place function|nil ({ w, h }) -> { x, y }|nil
+function M.set_placement(app_name, place) _placements[app_name] = place end
+
 --- Reads per-app geometry from _shared/ui/apps.manifest.json.
 --- @param app_name string The app directory name.
 --- @return table { width, height, min_width, min_height, maximized }
@@ -1284,6 +1293,11 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 
 		-- Read geometry from the single-source manifest.
 		local geometry = _read_app_geometry(app_name)
+		local place, position = _placements[app_name], nil
+		if place then
+			geometry.width, geometry.height = geometry.min_width, geometry.min_height
+			position = place({ w = geometry.width, h = geometry.height })
+		end
 
 		if not contextual_title_live(app_name, contextual_receipt) then return false, "page title admission refused" end
 
@@ -1296,7 +1310,7 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 			title            = caption,
 			default_width    = geometry.width,
 			default_height   = geometry.height,
-			window_position  = Gtk.WindowPosition.CENTER,
+			window_position  = position and Gtk.WindowPosition.NONE or Gtk.WindowPosition.CENTER,
 			type             = Gtk.WindowType.TOPLEVEL,
 			-- A window that can appear while the user types must not take the keyboard
 			focus_on_map     = not UNFOCUSED_APPS[app_name],
@@ -1305,6 +1319,19 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 		attempt.window = window
 		if window == nil or window == false or attempt.cancelled
 			or not contextual_title_live(app_name, contextual_receipt) then return false, "native acquisition revoked" end
+
+		if position then window:move(math.floor(position.x), math.floor(position.y)) end
+
+		-- Ctrl+Shift+R opens the bug report from any of our windows: the daemon
+		-- installs the handler, which itself opens a window here.
+		local ok_keys, keys_err = pcall(function()
+			window.on_key_press_event = function(_, event)
+				return M.own_window_key ~= nil and M.own_window_key(event)
+			end
+		end)
+		if not ok_keys then
+			Logger.warn(LOG, "The bug report shortcut is unavailable in '%s': %s.", app_name, tostring(keys_err))
+		end
 
 		-- Set minimum size if supported.
 		local ok_size, size_err = pcall(function()

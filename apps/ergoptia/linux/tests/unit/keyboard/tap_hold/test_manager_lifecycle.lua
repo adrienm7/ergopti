@@ -742,7 +742,7 @@ helpers.describe("tap-hold manager: the daemon's action executor", function()
 		local block = src:sub(start, (src:find("\n\t})", start, true) or #src))
 		local reset = block:match("on_text_injected%s*=%s*function%b()(.-)\n\t\tend,")
 		helpers.assert_true(reset ~= nil, "the daemon must hand the manager on_text_injected")
-		helpers.assert_true(reset:find("engine:reset(false)", 1, true) ~= nil and reset:find("_undoable = nil", 1, true) ~= nil,
+		helpers.assert_true(reset:find("engine:reset(false", 1, true) ~= nil and reset:find("_undoable = nil", 1, true) ~= nil,
 			"it must drop the hotstring buffer and the undoable expansion")
 	end)
 

@@ -1,0 +1,174 @@
+{
+	"_comment": "Cross-driver vectors for pick_latest_with: a channel's latest release among those that carry the calling platform's files. Replayed by the shared Lua port (_shared/updater/engine/channels.lua, one test per Lua driver) and the AHK port (windows/updater/engine/channels.ahk UpdateChannels_PickLatestWith). Each release names its tag and whether it carries the platform's files. expect_index is the 1-based position picked (0: none); skipped lists the tags of the newer releases passed over, newest first. Dev prereleases v1.1.6-dev.1 to .3 were published by hand with the Windows executables only (2026-12-14): Linux and macOS must offer the newest release that holds their files, logging each skip, and a list where every release carries the files picks exactly as pick_latest. A tag no channel accepts (the fast build v1.1.6-dev.3.fast.1 of 2026-12-15) is neither offered nor listed as skipped, whatever it carries. newer_elsewhere replays newer_elsewhere(releases, selected, installed, carries) (UpdateChannels_NewerElsewhere): the update-check window's other-channel list names a channel's newest release that carries the platform's files, or leaves the channel out, so it never invites a switch to a release this driver cannot install (a macOS v1.1.5 on main was told dev had v1.1.6-dev.3, Windows files only, on 2026-12-15). Without carries, the same list is exactly channel_vectors.json's newer_elsewhere answer.",
+	"vectors": [
+		{
+			"id": "dev_newest_lacks_files_offers_older_dev",
+			"channel": "dev",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3", "carries": false },
+				{ "tag": "v1.1.6-dev.2", "carries": true },
+				{ "tag": "v1.1.6-dev.1", "carries": true },
+				{ "tag": "v1.1.5", "carries": true }
+			],
+			"expect_index": 2,
+			"skipped": ["v1.1.6-dev.3"]
+		},
+		{
+			"id": "dev_every_hand_release_lacks_files_offers_stable",
+			"channel": "dev",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3", "carries": false },
+				{ "tag": "v1.1.6-dev.2", "carries": false },
+				{ "tag": "v1.1.6-dev.1", "carries": false },
+				{ "tag": "v1.1.5", "carries": true },
+				{ "tag": "v1.1.5-dev.4", "carries": true }
+			],
+			"expect_index": 4,
+			"skipped": ["v1.1.6-dev.3", "v1.1.6-dev.2", "v1.1.6-dev.1"]
+		},
+		{
+			"id": "dev_fast_tag_and_platform_less_newest_offer_stable",
+			"channel": "dev",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3.fast.1", "carries": true },
+				{ "tag": "v1.1.6-dev.3", "carries": false },
+				{ "tag": "v1.1.6-dev.2", "carries": false },
+				{ "tag": "v1.1.6-dev.1", "carries": false },
+				{ "tag": "v1.1.5", "carries": true },
+				{ "tag": "v1.1.5-dev.1", "carries": true }
+			],
+			"expect_index": 5,
+			"skipped": ["v1.1.6-dev.3", "v1.1.6-dev.2", "v1.1.6-dev.1"]
+		},
+		{
+			"id": "main_fast_tag_and_platform_less_dev_are_not_its_own",
+			"channel": "main",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3.fast.1", "carries": false },
+				{ "tag": "v1.1.6-dev.3", "carries": false },
+				{ "tag": "v1.1.5", "carries": true }
+			],
+			"expect_index": 3,
+			"skipped": []
+		},
+		{
+			"id": "dev_skip_follows_semver_not_list_order",
+			"channel": "dev",
+			"releases": [
+				{ "tag": "v1.1.5", "carries": true },
+				{ "tag": "v1.1.6-dev.1", "carries": true },
+				{ "tag": "v1.1.6-dev.3", "carries": false },
+				{ "tag": "v1.1.6-dev.2", "carries": false }
+			],
+			"expect_index": 2,
+			"skipped": ["v1.1.6-dev.3", "v1.1.6-dev.2"]
+		},
+		{
+			"id": "dev_every_release_carries_picks_as_before",
+			"channel": "dev",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3", "carries": true },
+				{ "tag": "v1.1.6-dev.2", "carries": true },
+				{ "tag": "v1.1.5", "carries": true }
+			],
+			"expect_index": 1,
+			"skipped": []
+		},
+		{
+			"id": "main_ignores_dev_releases_without_files",
+			"channel": "main",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3", "carries": false },
+				{ "tag": "v1.1.5", "carries": true },
+				{ "tag": "v1.1.4", "carries": true }
+			],
+			"expect_index": 2,
+			"skipped": []
+		},
+		{
+			"id": "main_newest_stable_lacks_files",
+			"channel": "main",
+			"releases": [
+				{ "tag": "v1.2.0", "carries": false },
+				{ "tag": "v1.1.5", "carries": true }
+			],
+			"expect_index": 2,
+			"skipped": ["v1.2.0"]
+		},
+		{
+			"id": "tie_keeps_first_occurrence_that_carries",
+			"channel": "main",
+			"releases": [
+				{ "tag": "v1.1.5", "carries": false },
+				{ "tag": "1.1.5", "carries": true },
+				{ "tag": "v1.1.5", "carries": true }
+			],
+			"expect_index": 2,
+			"skipped": ["v1.1.5"]
+		},
+		{
+			"id": "no_release_carries_files",
+			"channel": "dev",
+			"releases": [
+				{ "tag": "v1.1.6-dev.2", "carries": false },
+				{ "tag": "v1.1.6-dev.1", "carries": false }
+			],
+			"expect_index": 0,
+			"skipped": ["v1.1.6-dev.2", "v1.1.6-dev.1"]
+		},
+		{
+			"id": "unknown_channel_picks_nothing",
+			"channel": "nightly",
+			"releases": [{ "tag": "v1.1.5", "carries": true }],
+			"expect_index": 0,
+			"skipped": []
+		}
+	],
+	"newer_elsewhere": [
+		{
+			"id": "dev_newest_lacks_files_names_older_dev",
+			"selected": "main",
+			"installed": "v1.1.5",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3", "published_at": "2026-12-14T22:00:00Z", "carries": false },
+				{ "tag": "v1.1.6-dev.2", "published_at": "2026-12-14T20:00:00Z", "carries": false },
+				{ "tag": "v1.1.6-dev.1", "published_at": "2026-12-12T10:00:00Z", "carries": true },
+				{ "tag": "v1.1.5", "published_at": "2026-12-01T10:00:00Z", "carries": true }
+			],
+			"expect": [{ "channel": "dev", "tag": "v1.1.6-dev.1" }]
+		},
+		{
+			"id": "no_dev_release_carries_files",
+			"selected": "main",
+			"installed": "v1.1.5",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3", "published_at": "2026-12-14T22:00:00Z", "carries": false },
+				{ "tag": "v1.1.6-dev.2", "published_at": "2026-12-14T20:00:00Z", "carries": false },
+				{ "tag": "v1.1.5", "published_at": "2026-12-01T10:00:00Z", "carries": true }
+			],
+			"expect": []
+		},
+		{
+			"id": "carrying_dev_release_predates_installed_build",
+			"selected": "main",
+			"installed": "v1.1.5",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3", "published_at": "2026-12-14T22:00:00Z", "carries": false },
+				{ "tag": "v1.1.5", "published_at": "2026-12-01T10:00:00Z", "carries": true },
+				{ "tag": "v1.1.5-dev.9", "published_at": "2026-11-28T10:00:00Z", "carries": true }
+			],
+			"expect": []
+		},
+		{
+			"id": "every_release_carries_lists_as_before",
+			"selected": "main",
+			"installed": "v1.1.5",
+			"releases": [
+				{ "tag": "v1.1.6-dev.3", "published_at": "2026-12-14T22:00:00Z", "carries": true },
+				{ "tag": "v1.1.6-dev.2", "published_at": "2026-12-14T20:00:00Z", "carries": true },
+				{ "tag": "v1.1.5", "published_at": "2026-12-01T10:00:00Z", "carries": true }
+			],
+			"expect": [{ "channel": "dev", "tag": "v1.1.6-dev.3" }]
+		}
+	]
+}

@@ -676,6 +676,30 @@
 			]
 		}
 	],
+	"about_update_mode_menu": [
+		{
+			"type": "choice",
+			"id": "update_mode",
+			"disabled_when": [
+				"installed_build"
+			],
+			"disabled_reason_key": "menu.about.source_run_reason",
+			"path": "updater.check_interval_seconds",
+			"i18n": "menu.about.update_mode_menu",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 86400,
+					"i18n": "menu.about.update_mode.notify"
+				},
+				{
+					"value": 0,
+					"i18n": "menu.about.update_mode.off"
+				}
+			]
+		}
+	],
 	"about_update_frequency_menu": [
 		{
 			"type": "choice",
@@ -1297,6 +1321,11 @@
 			"i18n": "menu.debug.proxy_override"
 		},
 		{
+			"type": "command",
+			"id": "network_connections",
+			"i18n": "menu.configuration.network_connections"
+		},
+		{
 			"type": "---"
 		},
 		{
@@ -1372,6 +1401,33 @@
 					"value": "wide",
 					"i18n": "menu.configuration.reading_spacing.wide"
 				}
+			]
+		},
+		{
+			"type": "check",
+			"id": "dock_icon_with_windows",
+			"i18n": "menu.configuration.dock_icon_with_windows",
+			"checked_when": [
+				"dock_icon_with_windows_enabled"
+			],
+			"platforms": [
+				"hs"
+			],
+			"unavailable": "hide"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.configuration.header_quit"
+		},
+		{
+			"type": "check",
+			"id": "confirm_quit",
+			"i18n": "menu.configuration.confirm_quit",
+			"checked_when": [
+				"confirm_quit_enabled"
 			]
 		}
 	],
@@ -3242,6 +3298,11 @@
 			"i18n": "menu.hotstrings.dictionary"
 		},
 		{
+			"type": "group",
+			"id": "hotstrings_typography",
+			"i18n": "menu.hotstrings.typography"
+		},
+		{
 			"type": "---"
 		},
 		{
@@ -3339,6 +3400,48 @@
 		{
 			"type": "list",
 			"id": "hotstring_dictionary_languages"
+		}
+	],
+	"hotstrings_typography_group": [
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.active",
+			"i18n": "menu.hotstrings.typography.active"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.apostrophe",
+			"i18n": "menu.hotstrings.typography.apostrophe"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.quotes",
+			"i18n": "menu.hotstrings.typography.quotes"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.spaces",
+			"i18n": "menu.hotstrings.typography.spaces"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.ellipsis",
+			"i18n": "menu.hotstrings.typography.ellipsis"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.typography.dashes",
+			"i18n": "menu.hotstrings.typography.dashes"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "hotstring_typography_language"
 		}
 	],
 	"personal_hotstring_commands": [

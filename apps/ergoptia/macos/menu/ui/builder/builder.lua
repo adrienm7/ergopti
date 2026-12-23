@@ -35,14 +35,6 @@ local separator_render = SEPARATOR_FACADE.fns.render_rows
 local separator_array = SEPARATOR_FACADE.fns.get_array
 local separator_root = SEPARATOR_FACADE.fns.get_root
 
---- A row that opens one window. The window is named, not required: what its own
---- rows run reaches this menu again.
---- @param module_name string The window module, whose open() takes no argument here.
---- @return function
-local function window_opener(module_name)
-	return function() return require(module_name).open() end
-end
-
 --- Refuses facade or function withdrawal without invoking its replacement.
 --- @return boolean
 local function separator_facade_current()
@@ -520,7 +512,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 		end,
 		-- The quick search over the hotstrings: a search window, so it opens
 		-- while paused, as the editor does (EDD-1).
-		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = window_opener("hotstrings.ui.hotstring_palette"),
+		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"),
 	}
 	-- « Restore recommended » and « Clear » run the Hotstrings scope owner, which
 	-- asks first and changes config.toml and the override file as one
@@ -595,6 +587,9 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	local group_builders = {
 		-- « Dictionnaire »: its two switches and its list row (dictionary/menu_rows.lua)
 		["hotstrings_dictionary"] = function() return require("dictionary.menu_rows").group(ctx, ManifestMenu) end,
+		["hotstrings_typography"] = function()
+			return require("hotstrings.ui.menu.typography_rows").group(ctx, ManifestMenu)
+		end,
 		["hotstrings_params"] = function(c)
 			local built = type(menu_mods.hotstrings.build_management) == "function"
 				and Logger.build(LOG, "hotstrings.build_management", menu_mods.hotstrings.build_management, c)
@@ -811,12 +806,24 @@ function M.generate(ctx, menu_mods, actions)
 				[require("settings.engine.keys").COMMAND.SETUP_WIZARD]        = actions.show_setup_wizard,
 				-- Self-contained: the shared edit flow reads and writes its own setting.
 				[require("settings.engine.keys").COMMAND.PROXY_OVERRIDE]      = function() require("core.network.proxy_override").run() end,
+				[require("settings.engine.keys").COMMAND.NETWORK_CONNECTIONS] = function()
+					return require("updater.adapters.update_launcher").open_page(require("updater.engine").network_document_url())
+				end,
+				[require("settings.engine.keys").LEAF.CONFIRM_QUIT]           = actions.toggle_confirm_quit,
+				[require("settings.engine.keys").LEAF.DOCK_ICON_WITH_WINDOWS] = actions.toggle_dock_icon,
 			}
 			-- Each macOS privacy grant with its live status and the drag panel.
 			cfg_ctx.commands[require("settings.engine.keys").COMMAND.PERMISSIONS_ASSISTANT] = function()
 				return require("onboarding.ui.permission_dialog.assistant").open()
 			end
-			cfg_ctx.state_getters = {}
+			cfg_ctx.state_getters = {
+				confirm_quit_enabled = function()
+					return require("core.lifecycle.engine.shutdown.quit_confirmation").get()
+				end,
+				dock_icon_with_windows_enabled = function()
+					return require("core.ui.engine.dock_icon").get()
+				end,
+			}
 			for key, value in pairs(ctx.state_getters or {}) do cfg_ctx.state_getters[key] = value end
 			-- The reading choices of the windows: each row's command and its tick
 			-- come from the choice's shared owner (core/ui/engine/webview/reading_preferences.lua).

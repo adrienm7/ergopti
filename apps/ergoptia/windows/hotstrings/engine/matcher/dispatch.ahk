@@ -397,8 +397,8 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 		InsertedText: InsertedText,
 		EndCharEmitted: Owner["EndCharPart"] != "",
 		EndCharText: ClearAll ? "" : Owner["EndCharPart"],
-		KnownBoundaryAfter: !ClearAll && InsertedText != ""
-			&& _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet())
+		KnownBoundaryAfter: !ClearAll && InsertedText != "" && (Owner.Get("OpensWord", false)
+			|| _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()))
 	}
 	BufferCritical := Critical("On")
 	PreviousBuffer := HSE_Buffer
@@ -407,6 +407,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 	try {
 		try {
 			if ClearAll {
+				TypedWord_Leave("gone")
 				HSE_Buffer := ""
 				HSE_PrivateAncestry := ""
 				HSE_StartIsWordBoundary := false
@@ -463,7 +464,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 
 _HSE_CommitTerminalRawOwner(Owner, TrailingText := "") {
 	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_MAX_BUFFER_LEN
-	global _PrefixPrivateResidue
+	global _PrefixPrivateResidue, TypedWordWithheld
 	RawEffect := Owner["RawEffect"]
 	BufferCritical := Critical("On")
 	PreviousBuffer := HSE_Buffer
@@ -477,6 +478,8 @@ _HSE_CommitTerminalRawOwner(Owner, TrailingText := "") {
 			HSE_Buffer := (BufferLength >= Backspaces
 				? SubStr(HSE_Buffer, 1, BufferLength - Backspaces) : "")
 				. InsertedText
+			if Owner["IsPrivate"]
+				TypedWordWithheld := true
 			_HSE_TrimBufferToCapacity()
 			Effect := {
 				IsPrivate: Owner["IsPrivate"],
@@ -913,8 +916,8 @@ _HSE_CommitNotepadOwner(Owner) {
 	Effect := { IsPrivate: Owner["IsPrivate"], ClearAll: false, DeleteFromEnd: Owner["EraseUnits"],
 		InsertedText: InsertedText, EndCharEmitted: Owner["EndCharPart"] != "",
 		EndCharText: Owner["EndCharPart"],
-		KnownBoundaryAfter: InsertedText != ""
-			&& _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet()) }
+		KnownBoundaryAfter: InsertedText != "" && (Owner.Get("OpensWord", false)
+			|| _HSE_CharOpensWord(SubStr(InsertedText, -_TextTailCodeUnits(InsertedText, 1)), _HSE_WordBoundarySet())) }
 	PreviousBuffer := HSE_Buffer
 	PreviousAncestry := HSE_PrivateAncestry
 	PreviousBoundary := HSE_StartIsWordBoundary
@@ -1215,6 +1218,7 @@ _HSE_DispatchNotepadRawCallback(Spec, EndChar, OutputHost, DispatchState,
 ; path like every other section.
 _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 		global HSE_SUPPRESS_RELEASE_DELAY_MS, HSE_Buffer, HSE_MAX_BUFFER_LEN, HSE_StartIsWordBoundary
+		global TypedWordWithheld
 		CommittedEffect := 0
 		if !(Spec.HasOwnProp("Callback") and Spec.Callback) {
 				return false
@@ -1266,6 +1270,8 @@ _HSE_DispatchRawCallback(Spec, EndChar, &CommittedEffect := 0) {
 								_BufferCrit := Critical("On")
 								try {
 										HSE_Buffer := SubStr(HSE_Buffer, 1, BufLen - EraseUnits) . Ins
+										if (Spec.HasOwnProp("IsPrivate") && Spec.IsPrivate)
+												TypedWordWithheld := true
 										; Mirror HSE_ApplyExpansion's cap so a future raw callback with a large
 										; Ins can never grow the buffer unbounded or drift the boundary flag.
 										_HSE_TrimBufferToCapacity()
@@ -1556,6 +1562,7 @@ _HSE_ActionEntryExpansionPlan(Spec, Replacement, EndChar, NbspStripped, ForceCon
 ; @returns {Object} The effect HSE_ApplyExpansion would return.
 _HSE_ApplyActionEntryEffect(Spec, Plan) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_PrivateAncestry
+		TypedWord_Leave("gone")
 		HSE_Buffer := ""
 		HSE_PrivateAncestry := ""
 		HSE_StartIsWordBoundary := false
@@ -1799,6 +1806,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					DeferredOwner := _HSE_NewNotepadOwner(Spec, Replacement,
 						EndCharPart, EraseUnits, BSCount, OutputHost, SyntheticOwner, DispatchState)
 					DeferredOwner["OutputIsFinal"] := OutputIsFinal
+					DeferredOwner["OpensWord"] := Spec.HasOwnProp("OpensWord") && Spec.OpensWord
 					DeferredOwner["UndoTriggerUnits"] := _HSE_UndoTriggerUnits(Spec, CascadeUnits)
 					TerminalOwnershipTransferred := true
 					return _HSE_BeginOwnedNotepadTransaction(DeferredOwner, NativeSendFn?)
@@ -1834,6 +1842,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									"EndCharPart", EndCharPart,
 									"OnlyText", OnlyText,
 									"OutputIsFinal", OutputIsFinal,
+									"OpensWord", Spec.HasOwnProp("OpensWord") && Spec.OpensWord,
 									"UndoTriggerUnits", _HSE_UndoTriggerUnits(Spec, CascadeUnits),
 									"DelayMs", TerminalDelayMs,
 									"EmitFn", EmitFn,
@@ -2040,6 +2049,8 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 _HSE_UndoTriggerUnits(Spec, CascadeUnits) {
 		if HasMethod(Spec.Replacement) or Spec.HasOwnProp("UserCodeGeneration")
 				return 0
+		if (Spec.HasOwnProp("KeepsUndo") and !Spec.KeepsUndo)
+				return 0
 		return Spec.Length + CascadeUnits
 }
 
@@ -2227,7 +2238,9 @@ _HSE_SendOwnedBurst(Burst, IsPrivate, What) {
 ; @param KnownBoundary {Boolean} Whether the caret's left context is known.
 _HSE_ResetUndoContext(KnownBoundary) {
 		global _PrefixFocusedControlToken
-		_PrefixInvalidateInputContext(_PrefixFocusedControlToken, KnownBoundary ? true : false)
+		; The text the undo erased is no last word, in the buffer or out of it.
+		TypedWord_Restored()
+		_PrefixInvalidateInputContext(_PrefixFocusedControlToken, KnownBoundary ? true : false, , "gone")
 		_LSCResetFrom([])
 		if IsSet(LLM_Bridge_OnUnknownEdit)
 				try LLM_Bridge_OnUnknownEdit("Backspace undo")
@@ -2250,6 +2263,8 @@ _HSE_ApplyRestoredBuffer(Undo) {
 				HSE_FinalNoOpPending := false
 				_HSE_TrimBufferToCapacity()
 				_PrefixSetBuffer(_PrefixWordTail(HSE_Buffer))
+				if IsSet(TypographyLayer_Undone)
+						TypographyLayer_Undone(Undo.Restored)
 		} finally Critical(PreviousCritical)
 		if Undo.HasOwnProp("OnUndone")
 				Undo.OnUndone.Call()

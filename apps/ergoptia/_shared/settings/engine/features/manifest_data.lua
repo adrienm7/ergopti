@@ -34,6 +34,7 @@ M.sections = {
 	["hotstrings.dynamic"] = { description_key = "menu.hotstrings.dynamic", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["hotstrings.personal"] = { description_key = "menu.hotstrings.personal", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["hotstrings.dictionary"] = { description_key = "menu.hotstrings.dictionary", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
+	["hotstrings.typography"] = { description_key = "menu.hotstrings.typography", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["llm"] = { description_key = "menu.llm", platforms = { "ahk", "hs", "linux" }, subsections = { "display", "generation", "models", "profiles", "trigger", "navigation" } },
 	["llm.display"] = { description_key = "menu.llm.display", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["llm.generation"] = { description_key = "menu.llm.generation", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
@@ -78,6 +79,12 @@ M.features = {
 	},
 	{
 		path = "script.reading_spacing", id = "reading_spacing", section = "script", default = "default", type = "enum", description_key = "menu.configuration.reading_spacing", platforms = { "ahk", "hs", "linux" }, recommended = "default", family = "setting", enum_values = { "default", "wide" },
+	},
+	{
+		path = "script.confirm_quit", id = "confirm_quit", section = "script", default = false, type = "boolean", description_key = "menu.configuration.confirm_quit", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
+	},
+	{
+		path = "script.dock_icon_with_windows", id = "dock_icon_with_windows", section = "script", default = false, type = "boolean", description_key = "menu.configuration.dock_icon_with_windows", platforms = { "hs" }, recommended = false, family = "setting", reason_key = "platform_reason.dock_icon_is_macos",
 	},
 	{
 		path = "script.alt_gr_is_kana_remap", section = "script", reason_key = "platform_reason.alt_gr_is_kana_remap", platforms = { "ahk" },
@@ -314,6 +321,12 @@ M.features = {
 		path = "hotstrings.french_autocorrection.circumflex", id = "circumflex", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.circumflex", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
+		path = "hotstrings.french_autocorrection.forgotten_accents", id = "forgotten_accents", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.forgotten_accents", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_autocorrection.forgotten_accents_shared", id = "forgotten_accents_shared", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.forgotten_accents_shared", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 0.5 }, family = "feature",
+	},
+	{
 		path = "hotstrings.french_autocorrection.diaeresis", id = "diaeresis", section = "hotstrings.french_autocorrection", default = { enabled = false, time_activation_seconds = 0.5 }, type = "feature", description_key = "menu.hotstrings.french_autocorrection.diaeresis", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.5 }, family = "feature",
 	},
 	{
@@ -366,6 +379,9 @@ M.features = {
 	},
 	{
 		path = "hotstrings.french_magickey.abbreviations_tech", id = "abbreviations_tech", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.abbreviations_tech", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 2 }, family = "feature",
+	},
+	{
+		path = "hotstrings.french_magickey.polite_formulas", id = "polite_formulas", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.polite_formulas", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = false, time_activation_seconds = 2 }, family = "feature",
 	},
 	{
 		path = "hotstrings.french_magickey.ordinals", id = "ordinals", section = "hotstrings.french_magickey", default = { enabled = false, time_activation_seconds = 2 }, type = "feature", description_key = "menu.hotstrings.french_magickey.ordinals", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 2 }, family = "feature",
@@ -432,6 +448,27 @@ M.features = {
 	},
 	{
 		path = "hotstrings.dictionary.disabled_apps", id = "disabled_apps", section = "hotstrings.dictionary", default = {  }, type = "array", description_key = "menu.hotstrings.dictionary.disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.active", id = "active", section = "hotstrings.typography", default = false, type = "boolean", description_key = "menu.hotstrings.typography.active", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
+	},
+	{
+		path = "hotstrings.typography.apostrophe", id = "apostrophe", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.apostrophe", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.quotes", id = "quotes", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.quotes", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.spaces", id = "spaces", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.spaces", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.ellipsis", id = "ellipsis", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.ellipsis", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.dashes", id = "dashes", section = "hotstrings.typography", default = true, type = "boolean", description_key = "menu.hotstrings.typography.dashes", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.typography.language", id = "language", section = "hotstrings.typography", default = "fr", type = "string", description_key = "menu.hotstrings.typography.language", platforms = { "ahk", "hs", "linux" }, recommended = "fr", family = "setting", enum_values = { "da", "de", "en", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr", "cs", "ru", "uk", "he", "ar", "hi", "zh", "ja", "ko" },
 	},
 	{
 		path = "llm.enabled", id = "enabled", section = "llm", default = false, type = "boolean", description_key = "menu.llm.enabled", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",

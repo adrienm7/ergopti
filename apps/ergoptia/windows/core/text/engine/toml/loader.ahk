@@ -84,7 +84,9 @@ HS_EntryPattern(CapturedKeys) {
 	StrBody := '[^"\\]*(?:\\.[^"\\]*)*'
 	Member := '(?:output\s*=\s*"' . StrBody . '"'
 		. '|(?:is_word|auto_expand|is_case_sensitive|final_result|is_case_sensitive_strict)\s*=\s*(?:true|false)'
-		. '|priority\s*=\s*[0-9]+|template\s*=\s*(?:true|false)'
+		. '|priority\s*=\s*[0-9]+|template\s*=\s*(?:true|false)|enabled\s*=\s*(?:true|false)'
+		; The other results of a template entry and how one is taken (results.ahk).
+		. '|alternatives\s*=\s*\[\s*(?:"' . StrBody . '"\s*(?:,\s*"' . StrBody . '"\s*)*,?\s*)?\]|pick\s*=\s*"' . StrBody . '"'
 		. '|(?:action|workflow)\s*=\s*"' . StrBody . '"|erase_trigger\s*=\s*(?:true|false)'
 		; A bundled entry's language tag (tools/build/tag-hotstring-conflicts.cjs),
 		; read by HS_EntryLineConflicts.
@@ -158,10 +160,11 @@ HS_EntryLineConflicts(Line) {
  * is never the key. Fails closed: a line that cannot be read as an inline table
  * after the cheap prefilter counts as a template, so it is never typed.
  * @param {String} Line The entry line.
+ * An entry that names several results is one too: admission refuses it without the flag.
  * @returns {Boolean} Whether the entry opts into the output template.
  */
 HS_EntryLineTemplate(Line) {
-	if !RegExMatch(Line, "i)template\s*=")
+	if !RegExMatch(Line, "i)(?:template|alternatives|pick)\s*=")
 		return false
 	try {
 		Delimiter := _TOML_AssignmentDelimiter(Line)
@@ -171,8 +174,41 @@ HS_EntryLineTemplate(Line) {
 		if !(Value is Map)
 			return true
 		for Key, Member in Value {
-			if StrLower(Key) == "template"
-				return !(Member is TOML_Bool) || Member.Value
+			Lower := StrLower(Key)
+			if (Lower == "alternatives" || Lower == "pick")
+				return true
+			if (Lower == "template" && (!(Member is TOML_Bool) || Member.Value))
+				return true
+		}
+	} catch {
+		return true
+	}
+	return false
+}
+
+/**
+ * Whether an entry line the entry pattern matched is a personal entry the user
+ * turned off in the editor (`enabled = false`): the file keeps it, the editor
+ * shows it, nothing registers it. Read through the typed document reader so an
+ * `enabled =` spelled inside the output is never the key. Fails closed, as
+ * HS_EntryLineTemplate does: a line that cannot be read after the cheap
+ * prefilter counts as turned off, so it is never typed.
+ * @param {String} Line The entry line.
+ * @returns {Boolean} Whether the entry is turned off.
+ */
+HS_EntryLineDisabled(Line) {
+	if !RegExMatch(Line, "i)enabled\s*=")
+		return false
+	try {
+		Delimiter := _TOML_AssignmentDelimiter(Line)
+		if !Delimiter
+			return true
+		Value := _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1)))
+		if !(Value is Map)
+			return true
+		for Key, Member in Value {
+			if StrLower(Key) == "enabled"
+				return !(Member is TOML_Bool) || !Member.Value
 		}
 	} catch {
 		return true
@@ -198,9 +234,10 @@ HS_EntryLineAdmitTemplate(Line, &Refusal := 0) {
 	}
 	if !(Value is Map)
 		return HsTplAdmitEntry("", "", false, &Refusal)
-	Template := ""
+	Template := 0
 	Output := ""
 	HasAction := false
+	Several := Map()
 	for Key, Member in Value {
 		Lower := StrLower(Key)
 		if (Lower == "template")
@@ -209,8 +246,10 @@ HS_EntryLineAdmitTemplate(Line, &Refusal := 0) {
 			Output := Member
 		else if (Lower == "action" || Lower == "workflow")
 			HasAction := true
+		else if (Lower == "alternatives" || Lower == "pick")
+			Several[Lower] := Member
 	}
-	return HsTplAdmitEntry(Output, Template, HasAction, &Refusal)
+	return HsTplAdmitEntry(Output, Template, HasAction, &Refusal, Several)
 }
 
 /**
@@ -873,6 +912,9 @@ HotstringsSectionEntries(FilePath, FileContent, Section) {
 						}
 						if !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)
 								continue
+						; Turned off in the editor: kept in the file, never registered.
+						if HS_EntryLineDisabled(Line)
+								continue
 						if !Sections.Has(CurrentSection)
 								Sections[CurrentSection] := []
 						Sections[CurrentSection].Push({ Line: Line, Match: Match })
@@ -1024,6 +1066,9 @@ LoadExtTomlFile(FilePath, CategoryLabel, SelectedSection := "", PersonalSource :
 						}
 						continue
 				}
+				; A personal entry turned off in the editor: kept, never registered.
+				if HS_EntryLineDisabled(Line)
+						continue
 				Trigger    := UnescapeTomlString(Match[1])
 				Output     := UnescapeTomlString(Match[2])
 				Trigger    := StrReplace(Trigger, "★", ScriptInformation["MagicKey"])

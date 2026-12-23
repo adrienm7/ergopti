@@ -24,10 +24,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CORPUS = path.join(SP, '_shared', 'tests', 'corpus', 'desktop_navigation', 'vectors.json');
+const CORPUS = appPath('_shared', 'tests', 'corpus', 'desktop_navigation', 'vectors.json');
 
 const errors = [];
 let checks = 0;
@@ -116,14 +116,7 @@ check(
 // ==================================================
 // ==================================================
 
-const CONTRACT = path.join(
-	SP,
-	'_shared',
-	'tests',
-	'lua',
-	'core',
-	'desktop_navigation_contract.lua'
-);
+const CONTRACT = appPath('_shared', 'tests', 'lua', 'core', 'desktop_navigation_contract.lua');
 const contract = fs.existsSync(CONTRACT) ? fs.readFileSync(CONTRACT, 'utf8') : '';
 check(
 	contract.includes('tests/corpus/desktop_navigation/vectors.json'),
@@ -144,16 +137,16 @@ const CONSUMERS = [
 	}
 ];
 for (const consumer of CONSUMERS) {
-	const abs = path.join(SP, consumer.file);
+	const abs = appPath(consumer.file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
 	check(source.includes(consumer.needle), `${consumer.file} must replay the shared corpus`);
 }
-const linuxManifest = fs.readFileSync(path.join(SP, 'linux', 'tests', 'test_manifest.lua'), 'utf8');
+const linuxManifest = fs.readFileSync(appPath('linux', 'tests', 'test_manifest.lua'), 'utf8');
 check(
 	linuxManifest.includes('"tests.unit.gestures.engine.actions.test_desktop_navigation_vectors"'),
 	'the Linux test manifest must list test_desktop_navigation_vectors'
 );
-const ahkRunner = fs.readFileSync(path.join(SP, 'windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunner = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
 check(
 	/^#Include unit\/gestures\/adapters\/test_virtual_desktops\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include unit/gestures/adapters/test_virtual_desktops.ahk'

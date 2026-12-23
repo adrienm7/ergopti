@@ -443,7 +443,9 @@
 						: DEFAULT_LAYOUT,
 			drill: DRILLS.DRILLS.includes(prefs.drill) ? prefs.drill : DEFAULT_DRILL,
 			finger: prefs.finger || null,
-			language: Object.hasOwn(LANGUAGE_CORPORA, prefs.language) ? prefs.language : DEFAULT_LANGUAGE,
+			language: Object.prototype.hasOwnProperty.call(LANGUAGE_CORPORA, prefs.language)
+				? prefs.language
+				: DEFAULT_LANGUAGE,
 			textId: prefs.text || null,
 			mode: SESSION.MODES.includes(prefs.mode) ? prefs.mode : SESSION.DEFAULT_MODE,
 			native: prefs.native === true,
@@ -486,9 +488,9 @@
 			altRight: false,
 			// Each new exercise gets its own number, so a late load is dropped.
 			generation: 0,
-			// The field takes the keyboard once ready: on open, and after a
-			// button or Enter asked for a new text while it was disabled.
-			focusWanted: true
+			// The field takes the keyboard even from a control: a button or Enter
+			// asked for a new text while it was disabled. On open it asks nothing.
+			focusWanted: false
 		};
 
 		const field = $('tr-input');
@@ -855,21 +857,32 @@
 			if (ready) focusField();
 		}
 
+		/** The document the visitor opened: the site's page that frames this one, else this one. */
+		function hostDocument() {
+			return window.frameElement ? window.frameElement.ownerDocument : document;
+		}
+
+		/** Whether nobody took the focus: no control here holds it, nor one of the framing page. */
+		function focusIsFree() {
+			const unclaimed = (doc, own) =>
+				!doc.activeElement || [doc.body, own].includes(doc.activeElement);
+			return unclaimed(document, field) && unclaimed(hostDocument(), window.frameElement ?? field);
+		}
+
 		/**
 		 * Puts the keyboard in the typing field, so typing starts at once
-		 * (maintainer, 2026-12-21): on open, when the window comes back to the
-		 * front, and after a new text asked for by a button or Enter. A control
-		 * the visitor is using keeps the focus. Framed in another page (the
-		 * site's tab), the field waits until the visitor enters the frame: a
-		 * frame that took the focus as it loaded would pull a reader down the
-		 * page around it (WCAG 2.4.3, 3.2.1).
+		 * (maintainer, 2026-12-21): once the page is loaded (2026-12-22), when
+		 * the window comes back to the front, and after a new text asked for by
+		 * a button or Enter. A control the visitor is using keeps the focus.
 		 */
 		function focusField() {
 			if (field.disabled) return;
-			if (window.parent !== window && !document.hasFocus()) return;
-			const active = document.activeElement;
-			const free = !active || active === document.body || active === field;
-			if (state.focusWanted || free) field.focus();
+			const host = hostDocument();
+			if (host.readyState !== 'complete') {
+				host.defaultView.addEventListener('load', focusField, { once: true });
+				return;
+			}
+			if (state.focusWanted || focusIsFree()) field.focus();
 			state.focusWanted = false;
 		}
 

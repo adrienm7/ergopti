@@ -37,15 +37,12 @@ const { fillCatalogue } = require('../lib/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 const EN = fillCatalogue(
 	JSON.parse(
-		fs.readFileSync(
-			path.join(DRIVERS, '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'),
-			'utf8'
-		)
+		fs.readFileSync(appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	)
 );
 
@@ -76,7 +73,7 @@ function sources(driver, extension) {
 			} else if (entry.name.endsWith(extension)) out.push(full);
 		}
 	};
-	walk(path.join(DRIVERS, driver));
+	walk(appPath(driver));
 	return out;
 }
 
@@ -103,8 +100,7 @@ function luaCallers(driver, pattern) {
 		const text = fs.readFileSync(file, 'utf8');
 		for (const line of text.split('\n')) {
 			if (/^\s*--/.test(line)) continue;
-			if (pattern.test(line))
-				found.add(path.relative(path.join(DRIVERS, driver), file).replaceAll('\\', '/'));
+			if (pattern.test(line)) found.add(path.relative(appPath(driver), file).replaceAll('\\', '/'));
 		}
 	}
 	return [...found].sort();
@@ -112,7 +108,7 @@ function luaCallers(driver, pattern) {
 
 /** The body of an AHK function, from its definition to the closing brace. */
 function ahkBody(file, name) {
-	const text = fs.readFileSync(path.join(DRIVERS, 'windows', file), 'utf8');
+	const text = fs.readFileSync(appPath('windows', file), 'utf8');
 	const start = text.search(new RegExp('^' + name + '\\(.*\\)\\s*\\{\\s*$', 'm'));
 	if (start < 0) return '';
 	const end = text.indexOf('\n}\n', start);
@@ -121,7 +117,7 @@ function ahkBody(file, name) {
 
 /** The body of a Lua local or module function, to the next top-level `end`. */
 function luaBody(driver, file, name) {
-	const text = fs.readFileSync(path.join(DRIVERS, driver, file), 'utf8');
+	const text = fs.readFileSync(appPath(driver, file), 'utf8');
 	const start = text.search(
 		new RegExp('^(local function |function M\\.|' + name + ' = function)' + name, 'm')
 	);
@@ -230,10 +226,7 @@ function checkMacosInstallCallers() {
 		same(direct, ['updater/ui/menu_about.lua', 'updater/ui/update_check.lua'].sort()),
 		`macOS: a named release is installed from an unreviewed file: ${direct.join(', ')}`
 	);
-	const autoCheck = fs.readFileSync(
-		path.join(DRIVERS, 'macos', 'updater/engine/auto_check.lua'),
-		'utf8'
-	);
+	const autoCheck = fs.readFileSync(appPath('macos', 'updater/engine/auto_check.lua'), 'utf8');
 	const requests = autoCheck
 		.split('\n')
 		.filter((line) => line.includes('UpdateLauncher.request_check('));
@@ -245,10 +238,7 @@ function checkMacosInstallCallers() {
 	// The feed hand-off reaches Sparkle in its request() only; only the Versions
 	// window loads it, and calls request() from one function, called only by the
 	// bridge's install_through_updater click.
-	const handoff = fs.readFileSync(
-		path.join(DRIVERS, 'macos', 'updater/engine/feed_handoff.lua'),
-		'utf8'
-	);
+	const handoff = fs.readFileSync(appPath('macos', 'updater/engine/feed_handoff.lua'), 'utf8');
 	const handoffRequests = handoff
 		.split('\n')
 		.filter((line) => line.includes('UpdateLauncher.request_check('));
@@ -262,10 +252,7 @@ function checkMacosInstallCallers() {
 		same(handoffUsers, ['updater/ui/changelog/init.lua']),
 		`macOS: the feed hand-off is loaded from an unreviewed file: ${handoffUsers.join(', ')}`
 	);
-	const versions = fs.readFileSync(
-		path.join(DRIVERS, 'macos', 'updater/ui/changelog/init.lua'),
-		'utf8'
-	);
+	const versions = fs.readFileSync(appPath('macos', 'updater/ui/changelog/init.lua'), 'utf8');
 	const versionLines = versions.split('\n');
 	const handOffDefinition = versions.indexOf('local function hand_off_to_updater(');
 	const handOffEnd = versions.indexOf('\nend\n', handOffDefinition);
@@ -302,10 +289,7 @@ function checkMacosInstallCallers() {
 // ==========================================
 
 function checkReasonKeys() {
-	const lua = fs.readFileSync(
-		path.join(DRIVERS, '_shared/updater/engine/release_install.lua'),
-		'utf8'
-	);
+	const lua = fs.readFileSync(appPath('_shared/updater/engine/release_install.lua'), 'utf8');
 	const luaBlock = lua.slice(
 		lua.indexOf('M.REASON = {'),
 		lua.indexOf('}', lua.indexOf('M.REASON = {'))
@@ -313,10 +297,7 @@ function checkReasonKeys() {
 	const luaMap = Object.fromEntries(
 		[...luaBlock.matchAll(/^\s*([a-z_]+) = "([^"]+)",/gm)].map((m) => [m[1], m[2]])
 	);
-	const ahk = fs.readFileSync(
-		path.join(DRIVERS, 'windows/updater/engine/release_install.ahk'),
-		'utf8'
-	);
+	const ahk = fs.readFileSync(appPath('windows/updater/engine/release_install.ahk'), 'utf8');
 	const ahkBlock = ahk.slice(
 		ahk.indexOf('RELEASE_INSTALL_REASONS := Map('),
 		ahk.indexOf(')\n', ahk.indexOf('RELEASE_INSTALL_REASONS := Map('))
@@ -338,7 +319,7 @@ function checkReasonKeys() {
 		same(shared.sort(), Object.entries(ahkMap).sort()),
 		`the Windows install reasons drifted from the shared ones: ${JSON.stringify(ahkMap)}`
 	);
-	const page = fs.readFileSync(path.join(DRIVERS, '_shared/ui/changelog/script.js'), 'utf8');
+	const page = fs.readFileSync(appPath('_shared/ui/changelog/script.js'), 'utf8');
 	const family = /var INSTALL_REASON_KEY = \/(.+)\/;/.exec(page);
 	expect(family !== null, 'the page install reason family could not be read');
 	const accepted = family ? new RegExp(family[1]) : /$^/;

@@ -32,24 +32,23 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const TOML = require('smol-toml');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const DIR = path.join(SP, '_shared', 'settings', 'data', 'value_schema');
+const DIR = appPath('_shared', 'settings', 'data', 'value_schema');
 const SCHEMA_PATH = path.join(DIR, 'value_schema.json');
 const VECTORS_PATH = path.join(DIR, 'value_check_vectors.json');
 const CHECK_PATH = path.join(DIR, 'value_check.js');
-const MANIFEST_PATH = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
-const TIMINGS_PATH = path.join(SP, '_shared', 'core', 'timing', 'data', 'constants.toml');
-const CONFIG_SCHEMA_PATH = path.join(
-	SP,
+const MANIFEST_PATH = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
+const TIMINGS_PATH = appPath('_shared', 'core', 'timing', 'data', 'constants.toml');
+const CONFIG_SCHEMA_PATH = appPath(
 	'_shared',
 	'settings',
 	'data',
 	'config_schema',
 	'config.schema.json'
 );
-const LOCALES_DIR = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 const GENERATOR = path.join(ROOT, 'tools', 'codegen', 'codegen-value-schema.cjs');
 const LOCALE_COUNT = 21;
 
@@ -289,7 +288,7 @@ function checkDeclarations(V, en) {
 			}
 			if (entry.max_from && entry.max_from.file) {
 				// A maximum another shared file owns: read it there, never restate it.
-				const text = fs.readFileSync(path.join(SP, '_shared', entry.max_from.file), 'utf8');
+				const text = fs.readFileSync(appPath('_shared', entry.max_from.file), 'utf8');
 				const found = new RegExp(entry.max_from.pattern).exec(text);
 				check(
 					found && Number(found[1]) === entry.max,
@@ -341,7 +340,7 @@ function checkGestureChoices(V, schema) {
 		['windows/gestures/adapters/raw_touchpad.ahk', /GESTURE_SENSITIVITY_OPTIONS := \[([^\]]*)\]/]
 	];
 	for (const [file, pattern] of sources) {
-		const found = pattern.exec(fs.readFileSync(path.join(SP, file), 'utf8'));
+		const found = pattern.exec(fs.readFileSync(appPath(file), 'utf8'));
 		check(found, `${file}: the gesture step choices are found`);
 		if (!found) continue;
 		const values = found[1].split(',').map((item) => Number(item.trim()));
@@ -415,10 +414,10 @@ function checkLocales(schema, en) {
 
 function checkPorts() {
 	for (const item of PORTS) {
-		check(fs.existsSync(path.join(SP, item.port)), `port ${item.port} exists`);
-		check(fs.existsSync(path.join(SP, item.test)), `vector test ${item.test} exists`);
+		check(fs.existsSync(appPath(item.port)), `port ${item.port} exists`);
+		check(fs.existsSync(appPath(item.test)), `vector test ${item.test} exists`);
 		if (item.wiring) {
-			const text = fs.readFileSync(path.join(SP, item.wiring.file), 'utf8');
+			const text = fs.readFileSync(appPath(item.wiring.file), 'utf8');
 			check(text.includes(item.wiring.needle), `${item.wiring.file} runs ${item.test}`);
 		}
 	}
@@ -464,7 +463,7 @@ function checkBrowserCopy() {
 	check(!refused.ok && refused.reason === 'above_maximum', 'the browser copy refuses priority 101');
 	const delay = V.entryFor(V.SCHEMA, V.KEY.HOTSTRINGS_CONFIG_ANY_DELAY);
 	check(V.parseEntry(delay, '375').value === 0.375, 'the browser copy reads a typed delay in ms');
-	const page = path.join(SP, '_shared', 'ui', 'hotstrings_config_window');
+	const page = appPath('_shared', 'ui', 'hotstrings_config_window');
 	const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 	check(
 		html.indexOf('../value_check.js') > 0 &&

@@ -39,13 +39,26 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/source-bound-gates.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-gate.cjs'),
 	repoPaths.rel('tools.test', 'lib/wine-host.cjs'),
+	repoPaths.rel('tools.test', 'lib/wine-kernel32.cjs'),
+	repoPaths.rel('tools.test', 'lib/pe-export-forwards.cjs'),
 	repoPaths.rel('tools.test', 'lib/ahk-wine-ledger.cjs'),
 	// The CI change impact planner owns the file-to-lane rule verify-change uses,
 	// and plans each lane's Unit scope.
 	repoPaths.rel('tools.ci', 'change-impact.cjs'),
 	repoPaths.rel('tools.ci', 'unit-scope.cjs'),
+	repoPaths.rel('tools.ci', 'impact-classes.cjs'),
+	repoPaths.rel('tools.lib', 'paths.cjs'),
+	repoPaths.rel('tools.ci', 'job-ledger.cjs'),
+	repoPaths.rel('tools.ci', 'part-plan.cjs'),
+	repoPaths.rel('tools.ci', 'common-scope.cjs'),
+	repoPaths.rel('tools.ci', 'common-lots.cjs'),
+	repoPaths.rel('tools.ci', 'plan-summary.cjs'),
+	repoPaths.rel('tools.ci', 'js-feature-matrix.cjs'),
 	// The closed commit scope list, which verify-change checks over a pushed range.
 	repoPaths.rel('tools.lib', 'commit-scopes.cjs'),
+	// The mount edit check of a pushed range, and the mounts it reads.
+	repoPaths.rel('tools.lint', 'check-mount-edits.cjs'),
+	repoPaths.rel('tools.build', 'build-module-mounts.cjs'),
 	repoPaths.rel('tools.lib', 'modules.cjs'),
 	repoPaths.rel('tools.lib', 'module-structure.cjs'),
 	repoPaths.rel('tools.lib', 'git-paths.cjs')

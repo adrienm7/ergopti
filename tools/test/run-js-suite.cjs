@@ -56,6 +56,9 @@ let LIST_FEATURES = false;
 // feature's checks this way); --always runs the inventory's "always": true
 // cross-cutting checks that verify-change selects for every change.
 let CHECK_IDS = null;
+// --only=<id,id,...> beside --feature runs those checks of the lot alone: what a
+// CI lot runs when the change impact plan narrows it.
+let ONLY = null;
 // --jobs=<n|auto> runs the checks over n concurrent workers. A feature lot, what
 // each CI runner executes, uses the host's cores unless told otherwise.
 let JOBS = null;
@@ -75,6 +78,10 @@ for (let index = 0; index < arguments_.length; index++) {
 			throw new Error('--jobs requires a positive integer or auto.');
 	} else if (argument === '--always' && CHECK_IDS === null) {
 		CHECK_IDS = 'always';
+	} else if (argument.startsWith('--only=') && ONLY === null) {
+		ONLY = argument.slice('--only='.length).split(',');
+		if (ONLY.some((id) => id === ''))
+			throw new Error('--only requires a comma-separated list of check ids.');
 	} else if (argument.startsWith('--checks=') && CHECK_IDS === null) {
 		CHECK_IDS = argument.slice('--checks='.length).split(',');
 		if (CHECK_IDS.some((id) => id.length === 0))
@@ -86,13 +93,24 @@ if ([FULL, FEATURE !== null, LIST_FEATURES, CHECK_IDS !== null].filter(Boolean).
 		'--feature, --checks, --always, --list-features and --full are mutually exclusive.'
 	);
 
+if (ONLY !== null && FEATURE === null) throw new Error('--only narrows a --feature lot.');
 if (FULL && JOBS !== null) throw new Error('--full runs its checks one after another.');
 if (JOBS === null) JOBS = FEATURE === null ? 1 : hostJobs();
+
+/** The lot's checks --only names, refusing one the lot does not hold here. */
+function narrowed(checks) {
+	if (ONLY === null) return checks;
+	const held = new Set(checks.map((check) => check.id));
+	const foreign = ONLY.filter((id) => !held.has(id));
+	if (foreign.length > 0)
+		throw new Error('--only names checks this lot does not hold: ' + foreign.join(', '));
+	return checks.filter((check) => ONLY.includes(check.id));
+}
 
 const inventory = loadInventory(ROOT);
 const CHECKS =
 	CHECK_IDS === null
-		? selectFeature(inventory, FEATURE, process.platform)
+		? narrowed(selectFeature(inventory, FEATURE, process.platform))
 		: selectChecks(
 				inventory,
 				CHECK_IDS === 'always'

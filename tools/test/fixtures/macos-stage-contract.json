@@ -1,5 +1,5 @@
 {
-	"provenance": "Reviewed 144 original executable blocks, frozen Mac packet b09d1147; authored stage infrastructure. Never refresh from the workflow under test. Human-lot transport transposes only the reviewed metadata bindings and adds one genuine Unit map admission; never refresh from the workflow under test. The macOS 26 launcher XCTest, native probes and build-host self-tests move from package-macos to the launcher-native E2E role as reviewed entries under its role guard; Build receives and republishes their two receipts. The cold native MLX bootstrap leaves package-macos for the last Apple silicon launch lot, which runs on macOS 26 and receives it from its own build as reviewed entries under the launch role and its host guard; Build keeps only the crash-on-launch smoke test that gates signing. The managed Ollama build role leaves the E2E matrix for its own e2e-ollama-build job, reviewed entries moved unchanged with the E2E admission and receipt steps under the workflow's read-only token (it reads no run listing): a matrix cell cannot need another cell, so the E2E job and Build need that job and its receivers no longer race a queued build. On 2026-12-18 the clean managed Ollama build of e2e-ollama-build and the application build of package-macos moved, step for step, into the shared build-managed-ollama and build-macos actions that prerelease-fast.yml also runs; each job keeps its admission and its role guard on the action call, and the inlined action steps carry only their intrinsic release predicates.",
+	"provenance": "Reviewed 144 original executable blocks, frozen Mac packet b09d1147; authored stage infrastructure. Never refresh from the workflow under test. Human-lot transport transposes only the reviewed metadata bindings and adds one genuine Unit map admission; never refresh from the workflow under test. The macOS 26 launcher XCTest, native probes and build-host self-tests move from package-macos to the launcher-native E2E role as reviewed entries under its role guard; Build receives and republishes their two receipts. The cold native MLX bootstrap leaves package-macos for the last Apple silicon launch lot, which runs on macOS 26 and receives it from its own build as reviewed entries under the launch role and its host guard; Build keeps only the crash-on-launch smoke test that gates signing. The managed Ollama build role leaves the E2E matrix for its own e2e-ollama-build job, reviewed entries moved unchanged with the E2E admission and receipt steps under the workflow's read-only token (it reads no run listing): a matrix cell cannot need another cell, so the E2E job and Build need that job and its receivers no longer race a queued build. On 2026-12-18 the clean managed Ollama build of e2e-ollama-build and the application build of package-macos moved, step for step, into the shared build-managed-ollama and build-macos actions that prerelease-fast.yml also runs; each job keeps its admission and its role guard on the action call, and the inlined action steps carry only their intrinsic release predicates. The later stages run on inputs.tail and macos-rows-ok admits the Unit stage alone, both against the persisted change impact plan.",
 	"jobs": [
 		{
 			"id": "test-hs",
@@ -80,7 +80,8 @@
 					"e2e_matrix": "${{ steps.stage-plan.outputs.e2e_matrix }}",
 					"e2e_ollama_build_matrix": "${{ steps.stage-plan.outputs.e2e_ollama_build_matrix }}",
 					"e2e_metadata": "${{ steps.stage-plan.outputs.e2e_metadata }}"
-				}
+				},
+				"if": "inputs.tail"
 			},
 			"steps": [
 				{
@@ -223,6 +224,7 @@
 					"actions": "read"
 				},
 				"needs": ["integration-hs", "e2e-ollama-build"],
+				"if": "${{ !cancelled() && needs.integration-hs.result == 'success' }}",
 				"runs-on": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].runner }}",
 				"timeout-minutes": "${{ fromJSON(needs.integration-hs.outputs.e2e_metadata)[matrix.lot].timeout_minutes }}",
 				"strategy": {
@@ -929,6 +931,10 @@
 					"uses": "actions/upload-artifact@v4"
 				},
 				{
+					"name": "Check the package sizes",
+					"shell": "bash"
+				},
+				{
 					"name": "Upload the package",
 					"uses": "actions/upload-artifact@v4"
 				},
@@ -1115,7 +1121,7 @@
 			"metadata": {
 				"name": "Verdict (All mandatory results)",
 				"needs": ["launch"],
-				"if": "always()",
+				"if": "always() && inputs.tail",
 				"runs-on": "ubuntu-latest",
 				"env": {
 					"ERGOPTI_DEV_RELEASE_RELEASE": "${{ inputs.release }}",
@@ -1150,6 +1156,30 @@
 				},
 				{
 					"name": "Verify mandatory jobs and launch scenarios"
+				}
+			]
+		},
+		{
+			"id": "macos-rows-ok",
+			"metadata": {
+				"name": "Verdict (Unit tests only)",
+				"needs": ["test-hs"],
+				"if": "always() && !inputs.tail",
+				"runs-on": "ubuntu-latest"
+			},
+			"steps": [
+				{
+					"uses": "actions/checkout@v4"
+				},
+				{
+					"uses": "actions/setup-node@v4"
+				},
+				{
+					"name": "Download the original validated plan",
+					"uses": "actions/download-artifact@v4"
+				},
+				{
+					"name": "Require the Unit stage the plan decided"
 				}
 			]
 		}

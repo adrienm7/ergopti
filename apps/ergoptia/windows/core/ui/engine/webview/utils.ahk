@@ -255,7 +255,7 @@ class WebViewHost {
 		CloseRequested := false
 		Epoch      := 0      ; invalidates deferred callbacks after close/reset
 		SafetyTimer := 0      ; BoundFunc for the safety flush; cancelled on teardown
-		Opts       := unset
+		Opts       := Map()  ; the caller's options; none until it gives them, so every read may ask
 
 		; --------------------------------------------------------------------------
 		; Factory: opens (or reuses) a WebView2 window for AppId.
@@ -270,7 +270,7 @@ class WebViewHost {
 		;   OnReady              — (Host) => void; called once when page is ready
 		;   MinSize              — override manifest min-size ("WxH"); auto-computed
 		;                          from manifest as "<min_w>x<min_h>" if absent
-		;   BackColor            — default "0x1e1e1e"
+		;   BackColor            — default WebView_PageBackground()
 		;   AllowMultiple        — default false; when true, every call creates a
 		;                          new window (no singleton enforcement)
 		;   ExtraVhosts          — Array of {host:"...", path:"..."} for additional
@@ -334,6 +334,18 @@ class WebViewHost {
 				if !Host._Build()
 						return Host.CloseRequested ? Host : ""
 				return Host
+		}
+
+		/**
+		 * Whether a window of an app is open or opening.
+		 * @param {String} AppId Exact shared app identifier.
+		 * @returns {Boolean}
+		 */
+		static IsOpen(AppId) {
+				if !WebViewHost._Instances.Has(AppId)
+						return false
+				Host := WebViewHost._Instances[AppId]
+				return Host.BuildActive || !Host.ResetDone
 		}
 
 		; --------------------------------------------------------------------------
@@ -503,8 +515,16 @@ class WebViewHost {
 				Opts  := this.Opts
 				Geo   := this._Geometry()
 				Vhost := this._VhostName()
-				BackColor := Opts.Has("BackColor") ? Opts["BackColor"] : "0x1e1e1e"
+				BackColor := Opts.Has("BackColor") ? Opts["BackColor"] : WebView_PageBackground()
 				MinSize   := Opts.Has("MinSize")   ? Opts["MinSize"]   : (Geo.min_w . "x" . Geo.min_h)
+
+				; Opts["Place"](W, H) -> { X, Y }: a window at its smallest size, where told.
+				Position := " Center"
+				if Opts.Has("Place") {
+						Geo.w := Geo.min_w, Geo.h := Geo.min_h
+						Corner := Opts["Place"].Call(Geo.w, Geo.h)
+						Position := " x" . Corner.X . " y" . Corner.Y
+				}
 
 				; ── Gui ──────────────────────────────────────────────────────────────
 				g := this._NewWindow(MinSize)
@@ -518,7 +538,7 @@ class WebViewHost {
 
 				; Show BEFORE creating the control — a hidden Gui has a zero client rect
 				; A maximized app (manifest "maximized") restores to its clamped size.
-				this._ShowWindow(g, (Opts.Get("NoActivate", false) ? "NoActivate " : "") . "w" . Geo.w . " h" . Geo.h . " Center"
+				this._ShowWindow(g, (Opts.Get("NoActivate", false) ? "NoActivate " : "") . "w" . Geo.w . " h" . Geo.h . Position
 						. (Geo.maximized ? " Maximize" : ""))
 				if this.CloseRequested
 						return false
@@ -750,8 +770,6 @@ class WebViewHost {
 		_PauseFenced() {
 				if !A_IsSuspended
 						return false
-				if !this.HasOwnProp("Opts") || !(this.Opts is Map)
-						return true
 				return this.Opts.Get("RunsWhilePaused", false) != true
 		}
 

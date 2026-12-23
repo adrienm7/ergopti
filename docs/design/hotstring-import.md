@@ -28,8 +28,9 @@ A reader turns each snippet into an item: a trigger, an output built with the
 output builder, the four flags of the personal file, a category path, the
 look-alike codes and where it came from. What Ergoptia cannot reproduce is a
 skipped record with a closed reason (`script`, `form`, `image`, `regex`,
-`nested_snippet`, `no_trigger`, `empty_output`, `disabled`,
-`template_refused`, `unsupported_variable`, `unsupported_kind`); a line or
+`nested_snippet`, `no_trigger`, `empty_output`,
+`template_refused`, `unsupported_variable`, `unsupported_kind`,
+`action`); a line or
 entry it cannot read is a warning (`unreadable_line`, `unreadable_entry`,
 `stray_apostrophe`, `rich_text_flattened`, `encoding_replaced`) and the rest
 of the file still imports.
@@ -45,8 +46,10 @@ exact twin is approximated or dropped and flagged.
 ## Plan, apply, revert
 
 `plan()` compares each item with the user's hotstrings and with the items
-before it: `new`, `duplicate` (same trigger and output) or `conflict`, whose
-resolution is `keep` (the default), `replace` (in the category the user had
+before it: `new`, `duplicate` (same trigger and output) or `conflict`. A new
+row is imported (`add`, the default), imported turned off (`off`: written
+`enabled = false`, kept in the file and never fired) or left out (`leave`). A
+snippet turned off in its source arrives `off`. A conflict's resolution is `keep` (the default), `replace` (in the category the user had
 it in) or `rename` (the first free `trigger2`, `trigger3`…). A folder becomes
 a category; a category whose name folds (case, accents, spacing) to an
 existing one's name or description reuses it.
@@ -59,6 +62,26 @@ the result parses and holds every row, then writes it with a
 journal. `revert()` takes an import back from the model as it is now and never
 a row the user edited since; the command line's undo refuses when the file
 changed after the import.
+
+The advice (`advice.js`) reads the plan before anything is written: duplicate
+texts, triggers that fire at the wrong time, and triggers another entry fires
+before (`shadowed`), judged by the editor's own rules
+(`hotstring_trigger_conflicts.js`) over what would be on after the import; its
+button turns the imported one of the two off.
+
+## Ergoptia's own file
+
+The editor's « Export… » buttons (`hotstring_editor/library_export.js`) write
+a section or the ticked hotstrings as JSON, `format:
+"personal-hotstrings/1"` then `sections` of `name`, `description` and
+`entries`; an entry has `trigger`, `output` and only the options it uses
+(`is_word`, `auto_expand`, `is_case_sensitive`, `final_result`, `template`,
+`priority`, `enabled: false`). The host asks where to save it (page action
+`export_file { name, content }`, answered by `window.exportResult({ ok, path,
+reason })`). The `own_export` reader takes it back through the same preview; a
+template is compiled again, and an entry that runs an action is refused both
+ways, since the preview shows a text and a file must not bring an action
+nobody saw.
 
 ## Diagnostics
 

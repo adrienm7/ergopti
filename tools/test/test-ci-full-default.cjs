@@ -288,7 +288,10 @@ check('raw loader and full view retain every exact source byte', () => {
 	assert.deepEqual(view.calls(), Raw.calls());
 	assert.equal(Raw.field(Raw.job('core'), 'if'), null);
 	assert.equal(Raw.field(Raw.job('shared-validation'), 'if'), null);
-	assert.equal(Raw.field(Raw.job('e2e-hs'), 'if'), null);
+	assert.equal(
+		Raw.field(Raw.job('e2e-hs'), 'if'),
+		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+	);
 });
 check('every scoped full body remains owned; all other product scripts remain exact', () => {
 	let jobs = 0,
@@ -341,7 +344,7 @@ check('every scoped full body remains owned; all other product scripts remain ex
 		],
 		'Common preserves every unit and integration lot and browser E2E before production Build and Testbuild'
 	);
-	assert.equal(jobs, 39);
+	assert.equal(jobs, 42);
 	assert.equal(
 		source
 			.flatMap((entry) => Raw.jobsOfText(entry.text, entry.rel))
@@ -438,7 +441,10 @@ check('native custody scope preserves the complete original full block', () => {
 check('mandatory default predicates are the actual workflow predicates', () => {
 	assert.equal(Full.field(Full.job('core'), 'if'), null);
 	assert.equal(Full.field(Full.job('shared-validation'), 'if'), null);
-	assert.equal(Full.field(Full.job('e2e-hs'), 'if'), null);
+	assert.equal(
+		Full.field(Full.job('e2e-hs'), 'if'),
+		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
+	);
 	assert.equal(
 		Full.field(Full.job('release'), 'if'),
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
@@ -781,13 +787,7 @@ check('release keeps real full predicates and implicit successful dependency adm
 							CI_PLAN_CHANNEL: 'dev',
 							CI_PLAN_LINUX_BUNDLE: 'ergopti-linux.tar.gz',
 							CI_PLAN_NATIVE_QUALIFICATION_PROFILE: '',
-							CI_PLAN_LANE_WINDOWS: 'true',
-							CI_PLAN_LANE_MACOS: 'true',
-							CI_PLAN_LANE_LINUX: 'true',
-							CI_PLAN_UNIT_ROWS_WINDOWS: 'full',
-							CI_PLAN_UNIT_ROWS_MACOS: 'full',
-							CI_PLAN_UNIT_ROWS_LINUX: 'full',
-							CI_PLAN_COMMON_SITE: 'true',
+							...require('./fixtures/full-run-plan.cjs'),
 							CI_PLAN_VERSION: release === 'true' ? '0.0.0-dev.200' : '',
 							CI_PLAN_TAG: release === 'true' ? 'v0.0.0-dev.200' : '',
 							CI_PLAN_TITLE: release === 'true' ? 'Ergopti v0.0.0-dev.200' : '',

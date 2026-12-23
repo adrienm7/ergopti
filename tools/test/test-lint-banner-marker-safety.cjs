@@ -77,11 +77,16 @@ function prepareLintFixture() {
 	// plan added to the lint's scan.
 	const lint = fs.readFileSync(path.join(REPO_ROOT, 'tools/lint/lint-conventions.js'), 'utf8');
 	const scanned = [
-		...lint.matchAll(/join\(REPO_ROOT, repoExpand\('\{ergoptia\}\/(macos|linux)\/([\w/]+)'\)\)/g)
+		...lint.matchAll(/join\(REPO_ROOT, repoExpand\('\{ergoptia\.(macos|linux)\}\/([\w/]+)'\)\)/g)
 	];
 	assert.ok(scanned.length >= 2, 'the lint names the Lua folders of the drivers it scans');
 	for (const [, driver, directory] of scanned) {
-		const target = path.join(FIXTURE_ROOT, Paths.rel('ergoptia'), driver, directory, 'fixture.lua');
+		const target = path.join(
+			FIXTURE_ROOT,
+			Paths.rel(`ergoptia.${driver}`),
+			directory,
+			'fixture.lua'
+		);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.writeFileSync(target, `-- ${directory}/fixture.lua\nreturn {}\n`);
 	}

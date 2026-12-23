@@ -13,6 +13,9 @@ local Logger = require("core.logger.engine.shim")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
 if not ok_mm or type(ManifestMenu) ~= "table" then ManifestMenu = nil end
 
+local ask_yes_no = require("menu.ui.builder.dialogs").ask_yes_no
+local plain_markup = require("menu.ui.builder.dialogs").plain_markup
+
 local LOG = "menu.ui.builder.quit"
 
 --- Builds the quit item.
@@ -26,7 +29,15 @@ local function _build_quit(ctx)
 			-- Only an explicit false is a refusal: the owner answers false for the
 			-- causes of the shared quit admission (core/lifecycle/engine/shutdown/quit_request.lua), as the
 			-- macOS menu does, and the user is told with the one notice.
-			if ctx.on_quit() == false then
+			-- A user who answers the question with Cancel gets no notice either.
+			local answer = require("core.lifecycle.engine.shutdown.quit_confirmation").run({
+				ask = function(title, text, quit_label, cancel_label)
+					return ask_yes_no(title, plain_markup(text), quit_label, cancel_label)
+				end,
+				get = i18n_safe,
+				quit = ctx.on_quit,
+			})
+			if answer == false then
 				require("menu.ui.builder.feature_notice").quit_refused(i18n_safe)
 			end
 		end,

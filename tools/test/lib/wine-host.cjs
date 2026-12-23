@@ -21,6 +21,8 @@
  *
  * 4. Windows ships System32\curl.exe and Wine does not. The prefix receives the
  *    pinned official build, so the tests of the driver's transfers run for real.
+ *    It also receives the official node.exe of the repository's own version,
+ *    which the Windows CI has and several tests start as a child.
  *
  * USAGE:  node wine-host.cjs --install | --status
  * ==============================================================================
@@ -34,13 +36,30 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { FORWARDS, OVERRIDE, completeKernel32 } = require('./wine-kernel32.cjs');
 
 const INSTALL_COMMAND = `sudo bash ${repoPaths.rel('tools', 'dev', 'install-cloud-host.sh')}`;
 const INTERPRETER = 'AutoHotkey64.exe';
 const TEMPLATE = 'prefix';
 const STAMP = 'prefix-contents';
 const CURL = 'curl.exe';
+const NODE = 'node.exe';
 const PRIVATE_SERVER = '/usr/lib/x86_64-linux-gnu/wine/wineserver';
+const REGISTRY = [
+	// Wine asks a window manager to withdraw a window it hides or closes and waits
+	// 2 s for the answer. The virtual display has none: Wine places windows itself.
+	['HKCU\\Software\\Wine\\X11 Driver', '/v', 'Managed', '/d', 'N'],
+	// Every Windows has the revision of its build; Wine leaves it out.
+	[
+		'HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion',
+		'/v',
+		'UBR',
+		'/t',
+		'REG_DWORD',
+		'/d',
+		'1'
+	]
+];
 const WINEBOOT_TIMEOUT_MS = 180000;
 const DISPLAY_TIMEOUT_MS = 15000;
 const DISPLAY_POLL_MS = 50;
@@ -56,17 +75,19 @@ function pinnedRuntime() {
 }
 
 /**
- * Reads the Windows curl a prefix receives.
- * @returns {{version: string, asset: string, url: string, sha256: string}} The pin.
+ * Reads the Windows programs a prefix receives.
+ * @returns {Record<'curl'|'node', {version: string, asset: string, url: string, sha256: string}>}
  */
-function pinnedCurl() {
+function pinnedPrograms() {
 	const file = repoPaths.abs('tools', 'dev', 'cloud-host-pins.json');
-	return JSON.parse(fs.readFileSync(file, 'utf8')).windows_curl;
+	const pins = JSON.parse(fs.readFileSync(file, 'utf8'));
+	return { curl: pins.windows_curl, node: pins.windows_node };
 }
 
-/** @returns {string} What the cached prefix must hold: its Wine and its curl. */
+/** @returns {string} What the cached prefix must hold: its Wine, its programs, the completed exports and registry. */
 function prefixContents(version) {
-	return `${version} curl ${pinnedCurl().version}`;
+	const { curl, node } = pinnedPrograms();
+	return `${version} curl ${curl.version} node ${node.version} kernel32 ${Object.values(FORWARDS).join(' ')} registry ${REGISTRY.map((value) => value[2]).join(' ')}`;
 }
 
 /** @returns {string} The per-user folder holding the archive and the prefix. */
@@ -206,7 +227,7 @@ function desktopEnv(prefix, display) {
 		WINEPREFIX: prefix,
 		WINEDEBUG: '-all',
 		// No Mono or Gecko installer dialog: neither is used, and nobody answers it.
-		WINEDLLOVERRIDES: 'mscoree=;mshtml=',
+		WINEDLLOVERRIDES: `mscoree=;mshtml=;${OVERRIDE}`,
 		DISPLAY: display,
 		LC_ALL: 'C.UTF-8'
 	};
@@ -244,12 +265,16 @@ function install() {
 	const stamp = path.join(prefix, STAMP);
 	const wanted = prefixContents(version);
 	if (!fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8').trim() !== wanted) {
-		const curl = fetchPinned(pinnedCurl());
+		const programs = pinnedPrograms();
+		const curl = fetchPinned(programs.curl);
+		const node = fetchPinned(programs.node);
 		fs.rmSync(prefix, { recursive: true, force: true });
 		const { display, child } = startDisplay();
 		try {
 			const env = desktopEnv(prefix, display);
 			must('wineboot', ['--init'], { env, timeout: WINEBOOT_TIMEOUT_MS });
+			for (const value of REGISTRY)
+				must('wine', ['reg', 'add', ...value, '/f'], { env, timeout: WINEBOOT_TIMEOUT_MS });
 			// The registry reaches the disk when the prefix's server ends.
 			must(wineServer(), ['--wait'], { env, timeout: WINEBOOT_TIMEOUT_MS });
 		} finally {
@@ -257,6 +282,8 @@ function install() {
 		}
 		const system = path.join(prefix, 'drive_c', 'windows', 'system32');
 		must('unzip', ['-q', '-j', curl, `*/bin/${CURL}`, '-d', system]);
+		fs.copyFileSync(node, path.join(system, NODE));
+		completeKernel32(path.join(system, 'kernel32.dll'));
 		fs.writeFileSync(stamp, `${wanted}\n`);
 	}
 	console.log(`wine-host: ${version} with AutoHotkey ${pin.version} is ready in ${cache}`);

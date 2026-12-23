@@ -13,6 +13,11 @@
  * {tools.lint}/css-quality-baseline.json and may only go down, and a new file
  * starts at zero.
  *
+ * The app windows are not asked for layers: the oldest WebViews they run on
+ * (macOS 11 to 12.2, WebView2 before 99) drop an @layer block with every rule
+ * in it, so test-app-windows-engine-floor.cjs refuses one there until the
+ * floors rise (maintainer-decisions.md, 2026-12-22).
+ *
  * Exempt: generated outputs (their generator owns the values and is held to
  * the rule instead), vendored third-party sheets, font bundles and the Claude
  * skill mirror.
@@ -29,8 +34,15 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { compare, runCli } = require('../lib/literal-ratchet.cjs');
 const css = require('../lib/quality/css.cjs');
+const { isAppWindowFile } = require('../lib/quality/app-window-files.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'css-quality-baseline.json');
+
+/** Counts a file; an app window's sheet owes no layer. */
+function count(rel, text) {
+	const { unlayered, ...counts } = css.scanFile(rel, text);
+	return unlayered && !isAppWindowFile(rel) ? { ...counts, unlayered } : counts;
+}
 
 function selfTest() {
 	// Each kind, planted once, is seen once.
@@ -70,6 +82,12 @@ function selfTest() {
 			unlayered: 1
 		}
 	);
+	// The website owes its layers, an app window and the source mounted there do not.
+	const page = repoPaths.rel('ergoptia.shared', 'ui', 'planted', 'style.css');
+	const mounted = repoPaths.rel('ergotype', 'src', 'web', 'planted.css');
+	assert.deepEqual(count(page, '.a { top: 1px; }'), { px: 1 });
+	assert.deepEqual(count(mounted, '.a { top: 1px; }'), { px: 1 });
+	assert.deepEqual(count('site/style.css', '.a { top: 1px; }'), { px: 1, unlayered: 1 });
 	assert.equal(compare({ 'x.css': { px: 2 } }, { 'x.css': { px: 1 } }).rises.length, 1);
 }
 
@@ -81,9 +99,9 @@ if (require.main === module)
 			'Per stylesheet departures from the styling rules of skill quality-bar ({tools.lib}/quality/css.cjs defines each kind). Counts may only go down and a new file starts at zero; after a cleanup run ' +
 			`node ${path.posix.join(repoPaths.rel('tools.test'), path.basename(__filename))} --shrink and commit this file with it.`,
 		riseHint:
-			'read colours from the surface token file, use rem/em/%, drop !important and ID selectors, keep selectors at or under (0,2,1) and put rules inside an @layer',
+			"read colours from the surface token file, use rem/em/%, drop !important and ID selectors, keep selectors at or under (0,2,1) and put the website's rules inside an @layer (never an app window's)",
 		exemptGlobs: ['**/vendor/**', '**/_generated/**', '**/fonts/**', '**/icomoon/**', '.claude/**'],
 		exemptFiles: [BASELINE_REL, ...allOutputs()],
-		count: css.scanFile,
+		count,
 		selfTest
 	});

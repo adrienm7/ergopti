@@ -39,9 +39,9 @@ const path = require('node:path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { parse: parseToml } = require('smol-toml');
 const { scriptTokens, stripComments } = require('../lib/script-source.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
-const SP = path.resolve(__dirname, '..', '..', 'apps', 'ergoptia');
-const read = (rel) => readSourceFile(path.join(SP, rel));
+const read = (rel) => readSourceFile(appPath(rel));
 
 const manifest = parseToml(
 	read('_shared/settings/data/features/manifest.toml').replace(
@@ -125,7 +125,7 @@ assert.match(en['menu.gestures.recommended_reason_macos'], /four-finger swipes/)
 assert.match(en['menu.gestures.recommended_reason_macos'], /turn them off/);
 // Every row the Gestures menu declares itself stays a short menu caption.
 const MENU_CAPTION_MAX_UNITS = 80;
-const localeDir = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const localeDir = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 const localeFiles = fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'));
 assert.ok(localeFiles.length >= 21, 'every locale is checked');
 for (const file of localeFiles) {

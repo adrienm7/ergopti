@@ -338,7 +338,7 @@ end)
 helpers.describe("native provider fixture scalar boundary", function()
 	helpers.it("forwards one scalar from actual shared resolution to the strict SDK arity mirror", function()
 		-- This executes the native case body, not the native JSON implementation.
-		local fixture = helpers.driver_root() .. "../../../tools/diagnostics/native_hs_program_providers/fixture.lua"
+		local fixture = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/native_hs_program_providers/fixture.lua")
 		local handle = assert(io.open(fixture, "rb"))
 		local source = assert(handle:read("*a")); helpers.assert_true(handle:close() == true)
 		local body = assert(source:match('case%("real_interpreter_symlink", function%(%)\n(.-)\nend%)\ncase%("interpreter_link_retarget_is_stale"'))

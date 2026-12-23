@@ -31,7 +31,7 @@ package.loaded['ai.engine.settings.profile_settings'] = {
 local engine = require('ai.engine.prediction.engine')
 local applied, resets, accepted, timeout = 0, 0, false, false
 local partial_inflight = false
-engine.init({ focus_id = function() return "owned-transport-target" end, engine = {reset = function() resets = resets + 1 end}, apply_prediction = function(candidate)
+engine.init({ focus_id = function() return "owned-transport-target" end, engine = {reset_after_text = function() resets = resets + 1 end}, apply_prediction = function(candidate)
 	assert(candidate.to_type == ' que tout le monde aille bien')
 	applied = applied + 1
 	return true

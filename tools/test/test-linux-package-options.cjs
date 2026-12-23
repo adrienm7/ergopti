@@ -16,6 +16,8 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 const { stageAppDir } = require('./lib/linux-private-runtime-fixture.cjs');
 const products = require('../lib/products.cjs');
+// Several archives are packed here: their size is judged on the release packages.
+process.env.ERGOPTI_PACKAGE_COMPRESSION = 'fast';
 
 // The system package is named after the application (manifest/products.json).
 const PKG = products.name('app', 'slug');

@@ -212,7 +212,7 @@
 					</div>
 				</section>
 
-				<section class="stat-card card-global" id="global_card">
+				<section class="global_card stat-card card-global" id="global_card">
 					<h2><span data-i18n="ui_typing.h2_speed"></span> <span id="wpm_trend"></span></h2>
 					<p class="stat-value stat-value-stack" id="wpm_val" style="margin: 5px 0">0</p>
 					<ul class="stat-details" id="global_details">
@@ -670,6 +670,7 @@
 						</dl>
 					</header>
 					<div class="hs-rankings" id="hs_ranking_container" hidden></div>
+					<p class="hs-ranking-note" id="hs_ranking_note" role="status" hidden></p>
 				</section>
 			</div>
 
@@ -1204,6 +1205,7 @@
 										<input
 											type="text"
 											id="search_input"
+											class="search_input"
 											onclick="event.stopPropagation()"
 											onkeyup="handle_search()"
 										/>
@@ -1367,6 +1369,7 @@
 				<input
 					type="text"
 					id="app_search"
+					class="app_search"
 					data-i18n-placeholder="ui_typing.modal_search_app"
 					onkeyup="render_app_list()"
 				/>
@@ -1381,7 +1384,7 @@
 		</div>
 
 		<!-- Find-in-page bar (hidden by default, revealed via Cmd+F) -->
-		<search id="find_bar" aria-labelledby="find_label">
+		<search id="find_bar" class="find_bar" aria-labelledby="find_label">
 			<label
 				id="find_label"
 				for="find_input"
@@ -1391,6 +1394,7 @@
 			<input
 				type="text"
 				id="find_input"
+				class="find_input"
 				autocomplete="off"
 				data-i18n-placeholder="ui_typing.search_placeholder"
 			/>
@@ -1435,11 +1439,13 @@
 		<script src="state.js"></script>
 		<script src="../metrics_calendar.js"></script>
 		<script src="../metrics_hotstrings.js"></script>
+		<script src="../_generated/metrics_hotstring_families.js"></script>
 		<script src="../metrics_manifest_keys.js"></script>
 		<script src="format.js"></script>
 		<script src="filters.js"></script>
 		<script src="modal.js"></script>
 		<script src="data.js"></script>
+		<script src="hotstring_usage.js"></script>
 		<script src="hotstring_habit.js"></script>
 		<script src="charts.js"></script>
 		<script src="../_generated/keyviz_bundle.js"></script>
@@ -1524,8 +1530,8 @@
 						// An explicit partial delivery reuses the current selected history,
 						// which may have changed through a native range response.
 						if (
-							!Object.hasOwn(incoming, 'historical') &&
-							Object.hasOwn(incoming, 'today_partial_types')
+							!Object.prototype.hasOwnProperty.call(incoming, 'historical') &&
+							Object.prototype.hasOwnProperty.call(incoming, 'today_partial_types')
 						) {
 							next_historical = app_state.historical_cache;
 							next_historical_incomplete = app_state.historical_cache_incomplete;
@@ -1538,10 +1544,12 @@
 						merged = {
 							historical: next_historical || incoming_hist || {},
 							today: incoming_today,
-							...(Object.hasOwn(incoming, 'today_partial_types')
+							...(Object.prototype.hasOwnProperty.call(incoming, 'today_partial_types')
 								? { today_partial_types: incoming.today_partial_types }
 								: {}),
-							...(Object.hasOwn(incoming, 'today_date') ? { today_date: incoming.today_date } : {}),
+							...(Object.prototype.hasOwnProperty.call(incoming, 'today_date')
+								? { today_date: incoming.today_date }
+								: {}),
 							incomplete: next_historical_incomplete || incoming.incomplete === true
 						};
 						window._prefetch_data = merged;
@@ -1613,7 +1621,7 @@
 						if (!response) return;
 						// A Reset's answer settles it first: its rebuilt payload is
 						// refused while the Reset still owns the range (MET-19).
-						if (Object.hasOwn(response, 'reset_id'))
+						if (Object.prototype.hasOwnProperty.call(response, 'reset_id'))
 							window.complete_cache_reset(response.reset_id, response.cleared === true);
 						apply_prefetch(response);
 					};
@@ -1683,6 +1691,10 @@
 						}
 						if (payload.type === 'cache_reset') {
 							window.complete_cache_reset(payload.reset_id, payload.ok);
+							return;
+						}
+						if (payload.type === 'hotstring_usage') {
+							window.receive_hotstring_usage(payload.usage, payload.request_id);
 							return;
 						}
 						if (payload.type === 'metrics_maintenance') {

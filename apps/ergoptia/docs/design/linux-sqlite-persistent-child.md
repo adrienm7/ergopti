@@ -4,7 +4,7 @@
 
 Status: proposed on 2026-11-14 by worker L of the Linux performance pass;
 chosen by the maintainer and implemented on 2026-11-21
-(`linux/metrics/engine/journal/sqlite_child.lua`, contract and measure in
+(`packages/services/metrics/src/linux/engine/journal/sqlite_child.lua`, contract and measure in
 docs/memory/maintainer-decisions.md). Two choices go beyond the text below:
 standard input is a socket, so a write to a dead child is EPIPE rather than a
 SIGPIPE that would end the daemon, and each script is followed by `BEGIN;`,
@@ -50,7 +50,30 @@ synchronous read (the dashboard's `query_rows`, `get_meta`) pays the same 4 ms.
 - **Media terminal debt and the private-file debt** keep their exact owners:
   a child whose receipt was not observed is the same unresolved pipe owner as
   today and blocks a reopen.
-- **The asynchronous flush transport** (luv, off the boot path) is unchanged.
+- **The asynchronous flush transport** (luv, off the boot path) was unchanged
+  by this step. Since 2026-12-22 it keeps a worker of its own: see below.
+
+## The flush worker (2026-12-22)
+
+A flush is three scripts: the id reservation, the transaction, the marker
+cleanup. Each started LuaJIT, which bound its life to the daemon and became
+`sqlite3`; every start held the loop that reads the keyboard, every 5 seconds.
+`linux/core/fs/engine/sqlite_batch_process.lua` now runs them on one worker. It
+is a second process beside the synchronous child, so a dashboard read never
+waits for a flush. The rules it shares with that child are in
+`sqlite_frame.lua`: the token, and the refusal of an open transaction. It is
+read by libuv callbacks, and a script past `sqlite_operation_timeout_ms`,
+cancelled or answered out of frame ends it; the next script starts another.
+The daemon's shutdown waits for its end (`release_flush_transport`).
+
+Measured on 2026-12-22 (container, LuaJIT, 60 MB of live data, 40 flushes of 20
+keys, three interleaved runs beside the test suites, median):
+
+| Measure                             | One process per script | One worker |
+| ----------------------------------- | ---------------------- | ---------- |
+| Processes started for 43 flushes    | 129                    | 1          |
+| Longest hold of the loop, per flush | 8.9 to 12.9 ms         | 1.8-1.9 ms |
+| Time taken from the loop, per flush | 20 to 29 ms            | 3.7-4.0 ms |
 
 ## Risks to weigh
 

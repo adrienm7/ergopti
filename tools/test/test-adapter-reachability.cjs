@@ -46,6 +46,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
@@ -67,7 +68,7 @@ function productionFiles(driver) {
 				out.push(path.join(d, e.name));
 			}
 		}
-	})(path.join(SP, driver));
+	})(appPath(driver));
 	return out;
 }
 
@@ -98,7 +99,7 @@ function adapterDirs(driver) {
 			if (e.name === 'adapters') out.push(full);
 			walk(full);
 		}
-	})(path.join(SP, driver));
+	})(appPath(driver));
 	return out.sort();
 }
 

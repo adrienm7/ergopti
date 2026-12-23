@@ -14,13 +14,13 @@
 
 .la-panel {
 	background: var(--theme-surface);
-	border: 1px solid var(--theme-separator);
-	border-radius: 8px;
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
 	/* The body's columns follow the panel's own width (section 1's queries). */
 	container-type: inline-size;
-	flex: 1 1 300px;
-	max-width: 420px;
-	padding: 10px 12px;
+	flex: 1 1 18.75rem;
+	max-width: 26.25rem;
+	padding: 0.625rem 0.75rem;
 }
 
 .la-panel-title {
@@ -34,7 +34,7 @@
 .la-panel-body {
 	align-items: start;
 	display: grid;
-	gap: 8px 28px;
+	gap: 0.5rem 1.75rem;
 	grid-template-columns: minmax(0, 1fr);
 }
 
@@ -43,7 +43,7 @@
 }
 
 /* Two columns: the score beside the finger load, the fingering board below. */
-@container (min-width: 640px) {
+@container (min-width: 40rem) {
 	.la-panel-body {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
@@ -54,9 +54,9 @@
 }
 
 /* Three columns; the fingering board gets the width of its full keyboard. */
-@container (min-width: 1180px) {
+@container (min-width: 73.75rem) {
 	.la-panel-body {
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(560px, 1.2fr);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(35rem, 1.2fr);
 	}
 
 	.la-panel-column:last-child {
@@ -67,9 +67,9 @@
 .la-panel-controls {
 	align-items: center;
 	display: grid;
-	gap: 6px 8px;
+	gap: 0.375rem 0.5rem;
 	grid-template-columns: auto 1fr;
-	margin: 10px 0;
+	margin: 0.625rem 0;
 }
 
 .la-panel-controls select {
@@ -98,7 +98,7 @@
 .la-panel-score {
 	font-size: 1.1em;
 	font-weight: 600;
-	margin: 6px 0 2px;
+	margin: 0.375rem 0 0.125rem;
 }
 
 .la-panel-error {
@@ -110,33 +110,33 @@
 .la-panel-note {
 	color: var(--theme-sub);
 	font-size: 0.85em;
-	margin: 0 0 8px;
+	margin: 0 0 0.5rem;
 }
 
 /* Running text keeps lines a reader can follow, at most about 70 characters
    (WCAG 1.4.8 asks for 80): a ch is the width of a digit, wider than the
    average letter. */
 .la-panel :is(p.la-muted, p.la-panel-note) {
-	max-width: 60ch;
+	max-width: 55ch;
 }
 
 /* « Typed with the Ergopti+ shortcuts » (shortcut_option.js): its box, then
    the sections to tick in a grid that wraps in a narrow panel. */
 .la-panel-shortcuts {
-	margin: 0 0 8px;
+	margin: 0 0 0.5rem;
 }
 
 .la-panel-check {
 	align-items: center;
 	display: inline-flex;
-	gap: 6px;
+	gap: 0.375rem;
 }
 
 .la-panel-sections {
 	border: 0;
 	display: grid;
-	gap: 4px 12px;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+	gap: 0.25rem 0.75rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 11.25rem), 1fr));
 	margin: 0;
 	min-inline-size: 0;
 	padding: 0;
@@ -161,8 +161,8 @@
 
 .la-panel-metrics th,
 .la-panel-metrics td {
-	border-bottom: 1px solid var(--theme-separator);
-	padding: 3px 4px;
+	border-bottom: 0.0625rem solid var(--theme-separator);
+	padding: 0.1875rem 0.25rem;
 }
 
 .la-panel-metrics th {
@@ -203,11 +203,11 @@
 /* The best swaps (best_swaps.js): a card under the score, one row per swap. */
 .la-panel-swaps {
 	background: var(--theme-surface-2);
-	border: 1px solid var(--theme-separator);
-	border-left: 4px solid var(--theme-good-text);
-	border-radius: 10px;
-	margin: 14px 0;
-	padding: 10px 14px 12px;
+	border: 0.0625rem solid var(--theme-separator);
+	border-left: 0.25rem solid var(--theme-good-text);
+	border-radius: 0.625rem;
+	margin: 0.875rem 0;
+	padding: 0.625rem 0.875rem 0.75rem;
 }
 
 .la-panel .la-swaps-title {
@@ -217,41 +217,41 @@
 .la-swaps-actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 0.5rem;
 	margin: 0;
 }
 
 .la-swaps-progress {
 	accent-color: var(--theme-good-text);
-	height: 10px;
-	margin: 10px 0 0;
+	height: 0.625rem;
+	margin: 0.625rem 0 0;
 	width: 100%;
 }
 
 .la-swaps-list {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 0.375rem;
 	list-style: none;
-	margin: 8px 0 0;
+	margin: 0.5rem 0 0;
 	padding: 0;
 }
 
 .la-swap {
 	align-items: center;
 	background: var(--theme-surface);
-	border: 1px solid var(--theme-separator);
-	border-radius: 8px;
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
 	display: grid;
-	gap: 10px;
+	gap: 0.625rem;
 	grid-template-columns: auto 1fr auto;
-	padding: 4px 6px 4px 10px;
+	padding: 0.25rem 0.375rem 0.25rem 0.625rem;
 }
 
 .la-swap-keys {
 	align-items: center;
 	display: inline-flex;
-	gap: 6px;
+	gap: 0.375rem;
 	margin: 0;
 }
 
@@ -261,12 +261,12 @@
 
 .la-panel .la-swaps-subtitle {
 	font-size: 0.9em;
-	margin: 14px 0 0;
+	margin: 0.875rem 0 0;
 }
 
 /* A cycle of three keys: its own accent stripe, the loop mark in the accent. */
 .la-cycle {
-	border-left: 4px solid var(--theme-accent);
+	border-left: 0.25rem solid var(--theme-accent);
 }
 
 .la-cycle-back {
@@ -294,19 +294,19 @@
    stylesheet, so the panel carries its own copy of the rule. */
 .la-panel .la-sr-only {
 	clip-path: inset(50%);
-	height: 1px;
+	height: 0.0625rem;
 	min-block-size: 0;
 	min-inline-size: 0;
 	overflow: hidden;
 	padding: 0;
 	position: absolute;
 	white-space: nowrap;
-	width: 1px;
+	width: 0.0625rem;
 }
 
 .la-panel h3 {
 	font-size: 1em;
-	margin: 12px 0 6px;
+	margin: 0.75rem 0 0.375rem;
 }
 
 /* The finger load is a table whose rows are grids: the cells take no table
@@ -329,15 +329,15 @@
 	align-items: center;
 	display: grid;
 	font-size: 0.9em;
-	gap: 6px;
+	gap: 0.375rem;
 	grid-template-columns: 9em 1fr 4em;
-	margin: 2px 0;
+	margin: 0.125rem 0;
 }
 
 .la-panel-track {
 	background: var(--theme-surface-2);
-	border-radius: 3px;
-	height: 8px;
+	border-radius: 0.1875rem;
+	height: 0.5rem;
 	overflow: hidden;
 	position: relative;
 }
@@ -346,10 +346,10 @@
 .la-panel-target {
 	background: var(--theme-text);
 	bottom: 0;
-	margin-left: -1px;
+	margin-left: -0.0625rem;
 	position: absolute;
 	top: 0;
-	width: 2px;
+	width: 0.125rem;
 }
 
 .la-panel-bar {
@@ -365,7 +365,7 @@
 /* A narrow panel (a phone, or larger text): the tables' cells wrap and each
    finger's value goes under its name and bar, so the panel never scrolls the
    page sideways (WCAG 1.4.10). */
-@container (max-width: 300px) {
+@container (max-width: 18.75rem) {
 	.la-panel-metrics {
 		table-layout: fixed;
 	}
@@ -386,10 +386,10 @@
 }
 
 .la-panel-section {
-	margin-top: 10px;
+	margin-top: 0.625rem;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 43.75em) {
 	.la-panel {
 		max-width: none;
 	}

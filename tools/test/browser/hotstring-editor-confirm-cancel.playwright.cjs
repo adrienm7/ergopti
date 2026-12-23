@@ -19,19 +19,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const { APP_FOLDER, APP_SERVE_ROOT, serveStatic } = require('../lib/app-window-host.cjs');
-const { openFilledEditor } = require('../lib/filled-editor-page.cjs');
-const editors = require('./app-windows-fixtures/editors.cjs');
+const { checkEditor, saveForm } = require('../lib/hotstring-editor-browser.cjs');
 
-const STATIC_ROOT = APP_SERVE_ROOT;
-const PAGE = `/${APP_FOLDER}/_shared/ui/hotstring_editor/index.html`;
-const TARGET = editors.find((window) => window.id === 'hotstring_editor');
-// WebView2 posts through chrome.webview; both WebKit hosts through a handler.
-const ENGINES = [
-	{ engine: 'chromium', family: 'windows' },
-	{ engine: 'webkit', family: 'macos' }
-];
 const DECLINES = {
 	'click Cancel': (page) => page.click('#confirm-cancel'),
 	'Enter on Cancel': (page) => page.keyboard.press('Enter'),
@@ -39,10 +28,6 @@ const DECLINES = {
 	Escape: (page) => page.keyboard.press('Escape'),
 	'click beside': (page) => page.mouse.click(4, 4)
 };
-
-/** Opens the filled editor and returns the page. */
-const openEditor = (browser, origin, family) =>
-	openFilledEditor(browser, origin + PAGE, TARGET, family);
 
 /** Types an entry whose trigger already exists and asks to save it. */
 async function raiseDuplicateWarning(page) {
@@ -52,7 +37,7 @@ async function raiseDuplicateWarning(page) {
 	await page.keyboard.type('sig★');
 	await page.click('#e-out');
 	await page.keyboard.type('Autre texte');
-	await page.click('#entry-modal button[onclick="saveEntry(false)"]');
+	await saveForm(page);
 	await page.locator('#confirm-modal.on').waitFor();
 	assert.equal(
 		await page.evaluate(() => document.activeElement.id),
@@ -73,86 +58,98 @@ function pageState(page) {
 	}));
 }
 
-async function checkEngine(playwright, origin, { engine, family }) {
-	const browser = await playwright[engine].launch({
-		headless: true,
-		...(engine === 'chromium' && process.env.CHROMIUM_EXECUTABLE
-			? { executablePath: process.env.CHROMIUM_EXECUTABLE }
-			: {})
-	});
-	try {
-		for (const [name, decline] of Object.entries(DECLINES)) {
-			const { page, errors } = await openEditor(browser, origin, family);
-			const rows = await page.locator('.entry-row').count();
-			await raiseDuplicateWarning(page);
-			await decline(page);
-			await page.locator('#confirm-modal:not(.on)').waitFor({ state: 'attached' });
-			const state = await pageState(page);
-			const label = `${engine}/${family}: ${name}`;
-			assert.equal(state.confirm, false, `${label} closes the warning`);
-			assert.equal(state.entry, true, `${label} returns to the entry form`);
-			assert.equal(state.rows, rows, `${label} adds no row`);
-			assert.equal(state.saves, 0, `${label} sends no save to the host`);
-			assert.equal(state.trigger, 'sig★', `${label} keeps the typed trigger`);
-			assert.equal(state.output, 'Autre texte', `${label} keeps the typed output`);
-			// The pending action is gone: a later Enter in the form saves nothing.
-			await page.evaluate(() => runConfirm());
-			assert.equal((await pageState(page)).saves, 0, `${label} drops the pending action`);
-			assert.deepEqual(errors, [], `${label} raises no page error`);
-			await page.close();
-			console.log(`  ✓  ${label}`);
-		}
-
-		// Redefine still saves, by click and by Enter on the focused button.
-		for (const how of ['click', 'Enter']) {
-			const { page } = await openEditor(browser, origin, family);
-			const rows = await page.locator('.entry-row').count();
-			await raiseDuplicateWarning(page);
-			if (how === 'click') await page.click('#confirm-ok');
-			else {
-				await page.focus('#confirm-ok');
-				await page.keyboard.press('Enter');
-			}
-			await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
-			const state = await pageState(page);
-			assert.equal(state.rows, rows + 1, `${engine}: Redefine by ${how} adds the entry`);
-			assert.equal(state.saves, 1, `${engine}: Redefine by ${how} saves once`);
-			await page.close();
-			console.log(`  ✓  ${engine}/${family}: Redefine by ${how} saves`);
-		}
-
-		// Enter on the section form's focused Cancel creates no section.
-		const { page } = await openEditor(browser, origin, family);
-		await page.click('#hdr .btn-p');
-		await page.locator('#sec-modal.on').waitFor();
-		await page.fill('#sec-id', 'brouillon');
-		await page.focus('#sec-modal button[onclick="closeModal(\'sec-modal\')"]');
-		await page.keyboard.press('Enter');
-		await page.locator('#sec-modal:not(.on)').waitFor({ state: 'attached' });
-		const sections = await page.evaluate(() => D.sections.map((section) => section.name));
-		assert.ok(!sections.includes('brouillon'), `${engine}: section Cancel by Enter saves nothing`);
-		assert.equal((await pageState(page)).saves, 0, `${engine}: section Cancel sends no save`);
+/** Declines the warning in every way: nothing is saved and the form stays. */
+async function checkDeclines({ openEditor, label: engine }) {
+	for (const [name, decline] of Object.entries(DECLINES)) {
+		const page = await openEditor();
+		const rows = await page.locator('.entry-row').count();
+		await raiseDuplicateWarning(page);
+		await decline(page);
+		await page.locator('#confirm-modal:not(.on)').waitFor({ state: 'attached' });
+		const state = await pageState(page);
+		const label = `${engine}: ${name}`;
+		assert.equal(state.confirm, false, `${label} closes the warning`);
+		assert.equal(state.entry, true, `${label} returns to the entry form`);
+		assert.equal(state.rows, rows, `${label} adds no row`);
+		assert.equal(state.saves, 0, `${label} sends no save to the host`);
+		assert.equal(state.trigger, 'sig★', `${label} keeps the typed trigger`);
+		assert.equal(state.output, 'Autre texte', `${label} keeps the typed output`);
+		// The pending action is gone: a later Enter in the form saves nothing.
+		await page.evaluate(() => runConfirm());
+		assert.equal((await pageState(page)).saves, 0, `${label} drops the pending action`);
 		await page.close();
-		console.log(`  ✓  ${engine}/${family}: section Cancel by Enter`);
-	} finally {
-		await browser.close();
 	}
 }
 
-(async () => {
-	const playwright = require('playwright');
-	const server = await serveStatic(STATIC_ROOT, 0);
-	const origin = 'http://127.0.0.1:' + server.address().port;
-	try {
-		const only = process.env.ERGOPTI_HOTSTRING_EDITOR_BROWSERS;
-		for (const target of ENGINES) {
-			if (only && !only.split(',').includes(target.engine)) continue;
-			await checkEngine(playwright, origin, target);
+/** Redefine still saves, by click and by Enter on the focused button. */
+async function checkRedefine({ openEditor, label }) {
+	for (const how of ['click', 'Enter']) {
+		const page = await openEditor();
+		const rows = await page.locator('.entry-row').count();
+		await raiseDuplicateWarning(page);
+		if (how === 'click') await page.click('#confirm-ok');
+		else {
+			await page.focus('#confirm-ok');
+			await page.keyboard.press('Enter');
 		}
-	} finally {
-		server.close();
+		await page.locator('#entry-modal:not(.on)').waitFor({ state: 'attached' });
+		const state = await pageState(page);
+		assert.equal(state.rows, rows + 1, `${label}: Redefine by ${how} adds the entry`);
+		assert.equal(state.saves, 1, `${label}: Redefine by ${how} saves once`);
+		await page.close();
 	}
-})().catch((error) => {
-	console.error(error);
-	process.exitCode = 1;
+}
+
+/** Enter on the section form's focused Cancel creates no section. */
+async function checkSectionCancel({ openEditor, label }) {
+	const page = await openEditor();
+	await page.click('#hdr .btn-p');
+	await page.locator('#sec-modal.on').waitFor();
+	await page.fill('#sec-id', 'brouillon');
+	await page.focus('#sec-modal button[onclick="closeModal(\'sec-modal\')"]');
+	await page.keyboard.press('Enter');
+	await page.locator('#sec-modal:not(.on)').waitFor({ state: 'attached' });
+	const sections = await page.evaluate(() => D.sections.map((section) => section.name));
+	assert.ok(!sections.includes('brouillon'), `${label}: section Cancel by Enter saves nothing`);
+	assert.equal((await pageState(page)).saves, 0, `${label}: section Cancel sends no save`);
+	await page.close();
+}
+
+/**
+ * A field clicked as a form opens keeps the focus. The form gave it to its
+ * first field shortly after: the replacement being typed landed in the
+ * trigger, which was no duplicate any more, and no warning came.
+ */
+async function checkClickedFieldKeepsFocus({ openEditor, label }) {
+	for (const [form, open, first, clicked] of [
+		['new entry', () => showAddEntry(0), 'e-trig', 'e-out'],
+		['entry edit', () => showEditEntry(0, 0), 'e-trig', 'e-out'],
+		['edit from the replacement', () => showEditEntry(0, 0, 'out'), 'e-out', 'e-prio'],
+		['edit from the priority', () => showEditEntry(0, 0, 'prio'), 'e-prio', 'e-out'],
+		['edit from an option', () => showEditEntry(0, 0, 'cb-word'), 'cb-word', 'e-out'],
+		['next entry', () => (showAddEntry(0), nextEntry()), 'e-trig', 'e-out'],
+		['new section', () => showAddSec(), 'sec-id', 'sec-desc']
+	])
+		for (const field of [null, clicked]) {
+			const page = await openEditor();
+			const focused = await page.evaluate(
+				async ({ source, target }) => {
+					new Function('return ' + source)()();
+					if (target) document.getElementById(target).focus();
+					// Set after the form's own timer and longer: it fires after it.
+					await new Promise((resolve) => setTimeout(resolve, 2 * FOCUS_DELAY_MS));
+					return document.activeElement.id;
+				},
+				{ source: open.toString(), target: field }
+			);
+			assert.equal(focused, field || first, `${label}: ${form}, ${field || 'nothing'} clicked`);
+			await page.close();
+		}
+}
+
+checkEditor('confirmation cancel', async (editor) => {
+	await checkDeclines(editor);
+	await checkRedefine(editor);
+	await checkSectionCancel(editor);
+	await checkClickedFieldKeepsFocus(editor);
 });

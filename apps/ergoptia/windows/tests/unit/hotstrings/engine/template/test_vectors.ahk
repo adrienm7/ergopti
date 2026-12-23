@@ -53,6 +53,14 @@ _TTV_Random(Offset, Low, High) {
 	return Low + Mod(Offset, High - Low + 1)
 }
 
+; The deterministic stand-in of the cryptographic generator: Step times the call number.
+_TTV_SecureRandom(Step, Calls, Low, High) {
+	if !Step
+		return ""
+	Calls.Count += 1
+	return Low + Mod(Step * Calls.Count, High - Low + 1)
+}
+
 _TTV_Counter(Counters, Name) {
 	return Counters.Get(Name, "")
 }
@@ -82,10 +90,11 @@ _TTV_Env(Overrides) {
 		Os: Spec["os"],
 		Now: Spec["now"],
 		Timestamp: Spec["timestamp"],
-		Names: Spec.Get("names", ""),
+		Lang: Spec["lang"],
 		Provider: HsTplValuesProvider(Prefetched),
 		Uuid: _TTV_Uuid.Bind(Spec["uuid"]),
 		Random: _TTV_Random.Bind(Spec["random_offset"]),
+		SecureRandom: _TTV_SecureRandom.Bind(Spec["secure_step"], { Count: 0 }),
 		Counter: _TTV_Counter.Bind(Spec.Get("counters", Map()))
 	}
 }
@@ -200,6 +209,9 @@ _TTV_Requirements() {
 	AssertTrue(Acts, "a key press acts on the desktop")
 	HsTplRequirements(HsTplCompile(Registry, "{clipboard|open}"), &Acts)
 	AssertTrue(Acts, "a sink filter acts on the desktop")
+	AssertTrue(HsTplIsSecret(HsTplCompile(Registry, "a{if:clipboard}{password|upper}{/if}")),
+		"a password anywhere makes the template secret")
+	AssertFalse(HsTplIsSecret(Compiled), "a template without a password is not secret")
 }
 Test("hotstring template engine: requirements list each provider call once (template-vectors)",
 	_TTV_Requirements)

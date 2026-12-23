@@ -54,9 +54,11 @@ _CTWP_NativeReadCustodyTick(State) {
 ; many attempts is both faster and tighter than a large one with few.
 ; A hit is a geometric draw: 57 hosted modes (7 runs, 2026-11-14) needed 71.5
 ; attempts on average, up to 432, so 512 missed one mode in about 150 runs
-; (run 43611195865). 2048 leaves about 3e-12 per run; a run only pays them on
-; a miss. tools/test/test-windows-config-timer-custody-bound.cjs recomputes it.
-global _CTWP_TEMPORAL_READ_ATTEMPTS := 2048
+; (run 43611195865). 2048 left about 3e-12 per run there. Under Wine a hit takes
+; about 780 attempts (16 hits and 3 misses, 2026-12-23), and 2048 missed one mode
+; in half the runs; 8192 leaves about 2e-4. A run only pays them on a miss.
+; tools/test/test-windows-config-timer-custody-bound.cjs recomputes the first.
+global _CTWP_TEMPORAL_READ_ATTEMPTS := 8192
 
 _CTWP_TemporalPaddedSource(Marker) {
 	static PaddingDoublings := 18

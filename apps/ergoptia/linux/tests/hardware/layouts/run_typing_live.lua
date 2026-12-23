@@ -561,7 +561,7 @@ end
 --- Bépo installed in the user tree: monnaie then cédille types ₢ at once.
 local function bepo_compose()
 	local Registry = require("layouts.engine.registry.registry")
-	local registry_dir = "../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+	local registry_dir = require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 	local index = require("core.text.engine.json").decode(read(registry_dir .. "index.json"))
 	local bepo
 	for _, entry in ipairs(index.layouts) do if entry.id == "bepo" then bepo = entry end end

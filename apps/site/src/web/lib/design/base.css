@@ -1,0 +1,185 @@
+/* apps/site/src/web/lib/design/base.css */
+
+/* The scales and the bare elements. Colours come from _generated/tokens.css. */
+
+@font-face {
+	/* Optional: a font that is late never moves the page. */
+	font-display: optional;
+	font-family: 'Inter Tight';
+	font-weight: 100 900;
+	src: url('@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2')
+		format('woff2');
+}
+
+@layer tokens {
+	:root {
+		--sans:
+			system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+		--display: 'Inter Tight', var(--sans);
+		--mono:
+			ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+
+		--text-small: 0.9375rem;
+		--text: 1.0625rem;
+		--text-lead: clamp(1.125rem, 1rem + 0.55vw, 1.375rem);
+		--title-small: 1.5rem;
+		--title: clamp(2.125rem, 1.4rem + 3vw, 4rem);
+		--title-hero: clamp(2.75rem, 1.4rem + 5.6vw, 6rem);
+
+		--gap: 1.25rem;
+		--gap-large: clamp(2rem, 1.2rem + 2.6vw, 3.5rem);
+		--band: clamp(3.75rem, 2rem + 6vw, 7.5rem);
+		--page: 68rem;
+		/* Bounded by the screen too, so text at 200 % keeps its room on a phone. */
+		--gutter: max(5vw, min(1.25rem, 6.25vw));
+		--inset: min(clamp(1.5rem, 1rem + 1.5vw, 2.25rem), 7.5vw);
+
+		--hairline: 0.0625rem;
+		--radius-small: 0.5rem;
+		--radius: 1.375rem;
+		--round: 99rem;
+		--target: 2.75rem;
+	}
+}
+
+@layer reset {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+		margin: 0;
+		min-inline-size: 0;
+	}
+
+	img,
+	svg {
+		block-size: auto;
+		display: block;
+		max-inline-size: 100%;
+	}
+
+	ul,
+	ol,
+	menu {
+		list-style: none;
+		padding: 0;
+	}
+
+	button,
+	input {
+		font: inherit;
+	}
+
+	fieldset {
+		border: 0;
+		padding: 0;
+	}
+}
+
+@layer base {
+	html {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+		scroll-padding-block-start: 5rem;
+	}
+
+	body {
+		background: var(--bg);
+		color: var(--ink);
+		font-family: var(--sans);
+		font-size: var(--text);
+		line-height: 1.6;
+		overflow-wrap: break-word;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--display);
+		font-weight: 650;
+		letter-spacing: -0.022em;
+		line-height: 1.08;
+		/* A word wider than its column breaks, in a grid or a flex row too. */
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+
+	p,
+	li {
+		text-wrap: pretty;
+	}
+
+	a {
+		color: var(--accent);
+		text-underline-offset: 0.18em;
+	}
+
+	code,
+	pre {
+		font-family: var(--mono);
+		font-size: 0.92em;
+	}
+
+	:focus-visible {
+		border-radius: 0.25rem;
+		outline: 0.1875rem solid var(--accent);
+		outline-offset: 0.1875rem;
+	}
+
+	main:focus-visible {
+		outline: none;
+	}
+
+	::selection {
+		background: var(--accent);
+		color: var(--bg);
+	}
+
+	/* ======= Justified paragraphs ======= */
+
+	/* Running text fills its lines where its column holds about 55 characters: a phone,
+	   enlarged text and the few lines of a card keep it at the start, as does the reader's
+	   own setting (WCAG 1.4.8). */
+	main,
+	main :where(.stories > li) {
+		container-type: inline-size;
+	}
+
+	@container (min-width: 28rem) {
+		main
+			:where(p, li, dd):where(
+				:not(
+					.card,
+					.card *,
+					.features *,
+					.stories > li,
+					.crumb,
+					.providers li,
+					.ranking li,
+					.releases *,
+					nav li,
+					.articles li,
+					.intro *,
+					.opening *,
+					.page-title *,
+					.hero *,
+					figure *
+				)
+			) {
+			/* Long words break, or the gaps between short lines' words would be wide. */
+			hyphenate-limit-chars: 9 4 4;
+			hyphens: auto;
+			text-align: justify;
+		}
+
+		/* A name, a link, a key and a piece of code stay whole. */
+		main :where(a, code, kbd, strong) {
+			hyphens: manual;
+		}
+
+		/* What a list item lays out as a box of its own is no running text. */
+		main :where(.ranking, .actions, .contents a, .next a, .expansions samp) {
+			text-align: start;
+		}
+	}
+}

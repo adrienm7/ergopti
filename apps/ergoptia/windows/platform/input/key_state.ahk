@@ -278,9 +278,18 @@ KS_CapsLockToggleState() {
 ; hooks are installed, so a deferred output can distinguish the physical event
 ; which authorized it from any later user action without observing SendInput.
 ; This is Windows-local state, not part of the cross-platform KeyState port.
+; Both values read the same clock: a tick between the two reads moved the epoch
+; back, and the caller took it for a new key. They are read again until none does.
+; @param TickFn {Func|0} Test seam for A_TickCount.
+; @param IdleFn {Func|0} Test seam for A_TimeIdlePhysical.
 ; @return {Integer} Unsigned 32-bit A_TickCount epoch.
-KS_GetPhysicalInputEpoch() {
-	return (A_TickCount - A_TimeIdlePhysical) & 0xFFFFFFFF
+KS_GetPhysicalInputEpoch(TickFn := 0, IdleFn := 0) {
+	Loop {
+		Tick := TickFn ? TickFn.Call() : A_TickCount
+		Idle := IdleFn ? IdleFn.Call() : A_TimeIdlePhysical
+		if (TickFn ? TickFn.Call() : A_TickCount) == Tick
+			return (Tick - Idle) & 0xFFFFFFFF
+	}
 }
 
 ; Monotonic user-intent generation advanced by HookDispatcher before it fans out

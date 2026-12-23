@@ -73,5 +73,63 @@
 				"detail": null
 			}
 		]
+	},
+	{
+		"source": "titled.csv",
+		"format": "csv",
+		"items": [
+			{
+				"trigger": "zz1",
+				"output": "two\nlines",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": ["Mail"],
+				"lookalikes": [],
+				"where": "titled.csv:2"
+			},
+			{
+				"trigger": "zz2",
+				"output": "3 €",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "titled.csv:4"
+			}
+		],
+		"skipped": [],
+		"warnings": []
+	},
+	{
+		"source": "valued.csv",
+		"format": "csv",
+		"items": [
+			{
+				"trigger": "zz3",
+				"output": "by its value column",
+				"template": false,
+				"flags": {
+					"is_word": true,
+					"auto_expand": false,
+					"is_case_sensitive": false,
+					"final_result": false
+				},
+				"category": [],
+				"lookalikes": [],
+				"where": "valued.csv:2"
+			}
+		],
+		"skipped": [],
+		"warnings": []
 	}
 ]

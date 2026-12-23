@@ -15,6 +15,8 @@
 --- ==============================================================================
 
 local Identifiers = require("core.text.engine.identifiers")
+local MinimumSystem = require("updater.engine.minimum_system")
+
 local M = {}
 
 M.SOURCE_API = "api"
@@ -169,8 +171,9 @@ local function attribute(tag, name)
 end
 
 --- Lists the releases of a GitHub releases Atom feed as the JSON array the
---- update check reads: tag_name and published_at (the entry's <updated>),
---- newest first, as the feed orders them. The rule of _shared/ui/changelog/
+--- update check reads: tag_name, published_at (the entry's <updated>) and, as
+--- its body, the minimum-system line its notes state; newest first, as the feed
+--- orders them. The rule of _shared/ui/changelog/
 --- atom_feed.js: only an entry whose alternate link is a release tag of the
 --- expected repository counts, and a tag outside [A-Za-z0-9._+-] is dropped.
 --- GitHub publishes no prerelease flag in the feed: channels follow the tag
@@ -198,7 +201,10 @@ function M.feed_release_list(body, owner, repo)
 			local updated = entry:match("<updated[^>]*>%s*([^<]-)%s*</updated>") or ""
 			-- Only an ISO timestamp travels: no feed text reaches the JSON unescaped
 			if not updated:match("^[%dT:.Z+-]+$") then updated = "" end
-			rows[#rows + 1] = string.format('{"tag_name":"%s","published_at":"%s"}', tag, updated)
+			-- Rebuilt from the names and versions read, so no other feed text travels
+			local minimum = MinimumSystem.line(MinimumSystem.parse(entry))
+			rows[#rows + 1] = string.format('{"tag_name":"%s","published_at":"%s"%s}', tag, updated,
+				minimum and string.format(',"body":"%s"', minimum) or "")
 		end
 	end
 	if #rows == 0 then return nil, "an Atom feed without a release of " .. tostring(owner) .. "/" .. tostring(repo) end

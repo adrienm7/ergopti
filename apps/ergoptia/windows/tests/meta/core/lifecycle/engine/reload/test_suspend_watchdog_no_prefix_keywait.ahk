@@ -167,9 +167,9 @@ Test("lifecycle: _ReleasePhantomModifiers releases AltGr/SC138 at boot (suspend-
 ; so a Reload-borne phantom modifier is cleared before the first keystrokes.
 _SWNPK_BootCallsRelease() {
 	Src := _DriverSourceConcat()
-	Calls := _SWNPK_CountOccurrences(Src, "_ReleasePhantomModifiers()")
-	Assert(Calls >= 2,
-		"_ReleasePhantomModifiers() must be CALLED at boot, not only defined — found " . Calls . " occurrence(s) of the bare call token in the driver tree")
+	Calls := _SWNPK_CountOccurrences(Src, "ReloadTakeOver_Own(_ReleasePhantomModifiers)")
+	Assert(Calls == 1,
+		"_ReleasePhantomModifiers must be handed to the boot's take-over, not only defined — found " . Calls . " time(s) in the driver tree")
 }
 Test("ErgoptiPlus: boot calls _ReleasePhantomModifiers (suspend-watchdog-no-prefix-keywait)", _SWNPK_BootCallsRelease)
 

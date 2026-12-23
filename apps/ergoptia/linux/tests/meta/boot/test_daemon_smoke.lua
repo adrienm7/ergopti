@@ -415,8 +415,8 @@ helpers.describe("daemon smoke (ergopti_hotstrings)", function()
       -- of « abc★ » (same-window-retitle-keeps-word, 2026-12-09), so the shared
       -- decision owns the reset, the field verdict and the privacy epoch.
       helpers.assert_true(focus_body:find("moved = moved == true, navigated = _navigation.last == true", 1, true) ~= nil
-        and focus_body:find("engine:reset(focus_effect == \"word_start\")", 1, true) ~= nil
-        and focus_body:find("engine:reset(true)", 1, true) == nil,
+        and focus_body:find("engine:reset(focus_effect == \"word_start\", nil, nil, \"elsewhere\")", 1, true) ~= nil
+        and focus_body:find("engine:reset(true", 1, true) == nil,
         "only a focus that moved to another window, or one after Tab, Return or a click, resets at a word start")
       helpers.assert_true(focus_body:find("if not field_kept then engine:reset(", 1, true) ~= nil
         and focus_body:find("if not field_kept and secure_focus_guard.prime()", 1, true) ~= nil,

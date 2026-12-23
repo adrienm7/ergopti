@@ -229,7 +229,7 @@ var LayoutEditorPage = (function () {
 		return node;
 	}
 
-	// The widest a board key unit is drawn, in pixels (style.css's 40 px is the least).
+	// The widest a board key unit is drawn, in pixels (style.css's --keyviz-key-min is the least).
 	const BOARD_UNIT_MAX_PX = 58;
 	const SVG_NS = 'http://www.w3.org/2000/svg';
 

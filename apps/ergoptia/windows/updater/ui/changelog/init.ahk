@@ -181,7 +181,7 @@ _CLW_BuildWindow(Channel, Request) {
 
 	WinTitle := t("changelog_window.window_title")
 	g := Gui_Create("+Resize +MinSize860x540", WinTitle)
-	g.BackColor := "0x1c1c1e"
+	g.BackColor := WebView_PageBackground()
 	g.MarginX   := 0
 	g.MarginY   := 0
 
@@ -928,6 +928,8 @@ _CLW_InstallSeed() {
 	return "window.__installed_version=" . _CLW_JsStr(Updater_CurrentVersion()) . ";"
 		. "window.__install_blocked_key=" . _CLW_JsStr(_CLW_InstallBlocked()) . ";"
 		. "window.__restorable_backup=" . BackupJson . ";"
+		. "window.__running_system={name:" . _CLW_JsStr(MINIMUM_SYSTEM_NAME)
+		. ",version:" . _CLW_JsStr(WebView_RuntimeVersion()) . "};"
 }
 
 /**
@@ -1050,8 +1052,11 @@ _CLW_FindRelease(Tag, Channel := "") {
 		return Map("reason", RELEASE_INSTALL_REASONS["unknown_release"])
 	Wanted := _Updater_NormalizeTag(Tag)
 	for _, Release in Updater_ParseReleasesList(_CLW_LastList["json"]) {
-		if (_Updater_NormalizeTag(Release.Tag) == Wanted)
-			return Map("release", Release)
+		if (_Updater_NormalizeTag(Release.Tag) != Wanted)
+			continue
+		if IsObject(MinimumSystem_Refusal(MinimumSystem_Parse(Release.Body), MINIMUM_SYSTEM_NAME, WebView_RuntimeVersion()))
+			return Map("reason", RELEASE_INSTALL_REASONS["system"])
+		return Map("release", Release)
 	}
 	return Map("reason", RELEASE_INSTALL_REASONS["unknown_release"])
 }

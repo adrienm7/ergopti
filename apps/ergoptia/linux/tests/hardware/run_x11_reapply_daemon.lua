@@ -78,7 +78,7 @@ local Registry = require("layouts.engine.registry.registry")
 local Reapply = require("layouts.engine.emulation.x11_layout_reapply")
 
 print("=== the daemon keeps Bépo against " .. tostring(os.getenv("XDG_CURRENT_DESKTOP")) .. " under X11 ===")
-local registry_dir = "../../../" .. require("core.text.engine.repo_paths").ids["layouts.registry"] .. "/"
+local registry_dir = require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/"
 local index = require("core.text.engine.json").decode(read(registry_dir .. "index.json"))
 local entry
 for _, candidate in ipairs(index.layouts) do if candidate.id == "bepo" then entry = candidate end end

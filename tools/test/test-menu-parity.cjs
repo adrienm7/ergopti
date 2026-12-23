@@ -71,6 +71,7 @@ const {
 	readSourceFile
 } = require('../lib/linux-menu-parts.cjs');
 const { checkParentSource } = require('../lib/menu-parent-source-gate.cjs');
+const { appPath } = require('../lib/paths.cjs');
 const {
 	delegatedMenuSources,
 	combineMenuVisibility
@@ -78,8 +79,8 @@ const {
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 
@@ -877,6 +878,7 @@ const OPENS_SUBMENU = {
 	],
 	hotstrings_params: 'hotstrings_params_group',
 	hotstrings_dictionary: 'hotstrings_dictionary_group',
+	hotstrings_typography: 'hotstrings_typography_group',
 	word_expanders: [
 		'word_expanders_menu',
 		{
@@ -1089,6 +1091,7 @@ const OPENS_SUBMENU = {
 	// The About updater provider renders the registry-backed channel choice.
 	about_updates: [
 		'about_update_channel_menu',
+		'about_update_mode_menu',
 		'about_update_frequency_menu',
 		'about_source_menu',
 		{
@@ -1531,8 +1534,8 @@ const manifest = JSON.parse(readSourceFile(MANIFEST));
 {
 	const assert = require('node:assert/strict');
 	const { nativeBuildCommandBinding } = require('../lib/menu-template-binding.cjs');
-	const source = readSourceFile(path.join(SP, 'windows/ai/ui/menu/agent.ahk'));
-	const renderer = readSourceFile(path.join(SP, 'windows/menu/engine/manifest_menu.ahk'));
+	const source = readSourceFile(appPath('windows/ai/ui/menu/agent.ahk'));
+	const renderer = readSourceFile(appPath('windows/menu/engine/manifest_menu.ahk'));
 	for (const [key, port] of [
 		['agent_disabled_apps', 1],
 		['agent_disabled_apps_count', 2]
@@ -1568,7 +1571,7 @@ for (const [driver, relative] of [
 	['macos', 'macos/hotstrings/ui/menu/custom.lua'],
 	['linux', 'linux/menu/ui/builder/builder.lua']
 ]) {
-	if (!personalCommandReference(readSourceFile(path.join(SP, relative)), driver))
+	if (!personalCommandReference(readSourceFile(appPath(relative)), driver))
 		errors.push(
 			`${driver}: the personal provider no longer renders its shared editor command head.`
 		);
@@ -1838,8 +1841,8 @@ const {
 {
 	const assert = require('node:assert/strict');
 	const { nativeLlmParentPublication } = require('../lib/menu-native-llm-parent-binding.cjs');
-	const source = readSourceFile(path.join(SP, 'macos/ai/ui/menu/init.lua'));
-	const builder = readSourceFile(path.join(SP, 'macos/menu/ui/builder/builder.lua'));
+	const source = readSourceFile(appPath('macos/ai/ui/menu/init.lua'));
+	const builder = readSourceFile(appPath('macos/menu/ui/builder/builder.lua'));
 	const rows = manifest.llm_native_parent;
 	const credits = (
 		candidate = source,
@@ -2194,7 +2197,7 @@ const {
 // A selected row never grants authority to additional, unconsumed group siblings.
 {
 	const assert = require('node:assert/strict');
-	const source = readSourceFile(path.join(SP, 'windows/hotstrings/ui/menu/hotstrings.ahk'));
+	const source = readSourceFile(appPath('windows/hotstrings/ui/menu/hotstrings.ahk'));
 	const key = 'hotstring_personal_default_parent',
 		rows = manifest[key];
 	const credits = (candidate, definition = rows) =>
@@ -2498,7 +2501,7 @@ const {
 		]
 	};
 	for (const [platform, file] of Object.entries(files)) {
-		const source = readSourceFile(path.join(SP, file));
+		const source = readSourceFile(appPath(file));
 		const admits = (candidate = source, declarations = manifest, target = platform) =>
 			personalDefaultChoicePublication(candidate, target, declarations);
 		assert.equal(admits(), true, platform + ': genuine default-list typed check receiving');
@@ -2690,7 +2693,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 	const assert = require('node:assert/strict');
 	const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
 	const file = 'linux/ai/ui/menu/agent_rows.lua';
-	const native = readSourceFile(path.join(SP, file));
+	const native = readSourceFile(appPath(file));
 	const owners = [
 		['agent_linux_disabled_app_remove', 'agent_disabled_app_remove', 1],
 		['agent_linux_disabled_app_remove', 'agent_disabled_app_caption', 2],
@@ -2822,7 +2825,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		])
 	];
 	for (const [file, platform, extension, section, key, port] of owners) {
-		const source = readSourceFile(path.join(SP, file));
+		const source = readSourceFile(appPath(file));
 		const credit = (native, declarations = manifest, role = port) =>
 			nativeTemplateBinding(
 				native,
@@ -2950,7 +2953,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		}
 	];
 	for (const owner of owners) {
-		const native = readSourceFile(path.join(SP, owner.file));
+		const native = readSourceFile(appPath(owner.file));
 		const extension = path.extname(owner.file);
 		const credits = (candidate, declarations = manifest, port = owner.port) =>
 			nativeTemplateBinding(
@@ -3016,7 +3019,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 	for (const [platform, file, child] of [
 		['hs', 'macos/gestures/ui/menu/gestures.lua', 'gesture_system_macos_children']
 	]) {
-		const native = readSourceFile(path.join(SP, file));
+		const native = readSourceFile(appPath(file));
 		const extension = path.extname(file);
 		const credits = (candidate, declarations = manifest) =>
 			publishesIncludedCommands(
@@ -3067,7 +3070,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 		'macos/ai/ui/menu/init.lua'
 	];
 	const sources = Object.fromEntries(
-		sourceFiles.map((file) => [file, readSourceFile(path.join(SP, file))])
+		sourceFiles.map((file) => [file, readSourceFile(appPath(file))])
 	);
 	const admits = (candidate, declarations = manifest, platform = 'hs') =>
 		nativeBadgeRootComposition(candidate, declarations, platform);
@@ -3675,7 +3678,7 @@ const linuxAiSources = {
 	...Object.fromEntries(
 		['linux/ai/ui/menu/parent.lua', 'linux/ai/ui/menu/agent_rows.lua'].map((file) => [
 			file,
-			readSourceFile(path.join(SP, file))
+			readSourceFile(appPath(file))
 		])
 	),
 	'linux/menu/ui/builder/builder.lua': linuxMenuRootSource(SP)
@@ -4348,9 +4351,9 @@ require('./fixtures/linux-native-caption-binding-counterexamples.cjs')(
 	const macFile = 'macos/menu/ui/builder/builder.lua';
 	const layoutFile = 'macos/layouts/ui/menu/keyboard_layout.lua';
 	const linuxFile = 'linux/menu/ui/builder/builder.lua';
-	const mac = readSourceFile(path.join(SP, macFile));
-	const layout = readSourceFile(path.join(SP, layoutFile));
-	const linux = readSourceFile(path.join(SP, linuxFile));
+	const mac = readSourceFile(appPath(macFile));
+	const layout = readSourceFile(appPath(layoutFile));
+	const linux = readSourceFile(appPath(linuxFile));
 	const admitsMac = (source) => proof.nativeMacLayoutTopLevelPublication(source, layout, manifest);
 	const admitsLinux = (source) => proof.nativeLinuxTapHoldAbsentPublication(source, manifest);
 	assert.equal(
@@ -4788,7 +4791,7 @@ require('./fixtures/linux-native-caption-binding-counterexamples.cjs')(
 {
 	const assert = require('node:assert/strict');
 	const spelled = (file) =>
-		scriptTokens(readSourceFile(path.join(SP, file)), '.lua')
+		scriptTokens(readSourceFile(appPath(file)), '.lua')
 			.map((token) => (token.kind === 'string' ? JSON.stringify(token.value) : token.value))
 			.join(' ');
 	const root = spelled('linux/menu/ui/builder/builder.lua');
@@ -4822,7 +4825,7 @@ const personalInfoProviders = {
 const personalInfoSources = Object.fromEntries(
 	Object.entries(personalInfoProviders).map(([platform, { file }]) => [
 		platform,
-		readSourceFile(path.join(SP, file))
+		readSourceFile(appPath(file))
 	])
 );
 
@@ -5179,9 +5182,7 @@ function shortcutConstructionPublication(sources, target, nativeFile) {
 		'windows/shortcuts/ui/menu/shortcuts.ahk',
 		'windows/menu/engine/manifest_menu.ahk'
 	];
-	const actual = Object.fromEntries(
-		files.map((file) => [file, readSourceFile(path.join(SP, file))])
-	);
+	const actual = Object.fromEntries(files.map((file) => [file, readSourceFile(appPath(file))]));
 	const nativeFile = files[1];
 	const targets = [
 		'shortcut_extension_result_frame',
@@ -5329,33 +5330,33 @@ for (let pass = 0; pass < MENU_KEYS.length + 1; pass += 1) {
 									)
 								: opened.completed_parent?.[platform] === 'llm'
 									? require('../lib/menu-native-llm-parent-binding.cjs').nativeLlmParentPublication(
-											readSourceFile(path.join(SP, file)),
-											readSourceFile(path.join(SP, 'macos/menu/ui/builder/builder.lua')),
+											readSourceFile(appPath(file)),
+											readSourceFile(appPath('macos/menu/ui/builder/builder.lua')),
 											manifest[target],
 											manifest.top_level,
 											platform
 										)
 									: opened.forwarded_template?.[platform] === 'layout'
 										? require('../lib/menu-native-layout-binding.cjs').nativeLayoutTemplatePublication(
-												readSourceFile(path.join(SP, file)),
+												readSourceFile(appPath(file)),
 												target,
 												manifest[target]
 											)
 										: opened.personal_section_choice === true
 											? require('../lib/menu-hotstring-language-binding.cjs').personalSectionChoicePublication(
-													readSourceFile(path.join(SP, file)),
+													readSourceFile(appPath(file)),
 													platform,
 													manifest
 												)
 											: opened.personal_default_choice === true
 												? require('../lib/menu-hotstring-language-binding.cjs').personalDefaultChoicePublication(
-														readSourceFile(path.join(SP, file)),
+														readSourceFile(appPath(file)),
 														platform,
 														manifest
 													)
 												: opened.selected_group?.[platform]
 													? publishesSelectedMenuGroup(
-															readSourceFile(path.join(SP, file)),
+															readSourceFile(appPath(file)),
 															path.extname(file),
 															target,
 															manifest[target],
@@ -5367,18 +5368,18 @@ for (let pass = 0; pass < MENU_KEYS.length + 1; pass += 1) {
 																	[
 																		'windows/shortcuts/ui/menu/shortcuts.ahk',
 																		'windows/menu/engine/manifest_menu.ahk'
-																	].map((owned) => [owned, readSourceFile(path.join(SP, owned))])
+																	].map((owned) => [owned, readSourceFile(appPath(owned))])
 																),
 																target,
 																file
 															)
 														: publishesTemplate(
-																readSourceFile(path.join(SP, file)),
+																readSourceFile(appPath(file)),
 																path.extname(file),
 																target
 															) ||
 															publishesIncludedCommands(
-																readSourceFile(path.join(SP, file)),
+																readSourceFile(appPath(file)),
 																path.extname(file),
 																target,
 																manifest,
@@ -5734,11 +5735,13 @@ if (unreasoned.length < UNREASONED_BASELINE) {
 // renders its two switches and its language list through the shared renderer.
 // hs 26 → 27, linux 26 → 27: the « Raccourcis personnels » submenu
 // (personal_shortcuts_group) renders its part switches through the shared renderer.
-const RENDERED_THROUGH_SHARED = { hs: 27, linux: 27 };
+// hs 27 → 28, linux 27 → 28: the « Typographie » group (hotstrings_typography_group)
+// renders its switches and its language list through the shared renderer.
+const RENDERED_THROUGH_SHARED = { hs: 28, linux: 28 };
 
 const DRIVER_ROOTS = {
-	hs: path.join(SP, 'macos'),
-	linux: path.join(SP, 'linux')
+	hs: appPath('macos'),
+	linux: appPath('linux')
 };
 
 /**
@@ -5765,7 +5768,7 @@ function driverSource(root) {
 	walk(root);
 	return {
 		src: out,
-		delegated: delegatedMenuSources(sources, path.join(SP, '_shared'))
+		delegated: delegatedMenuSources(sources, appPath('_shared'))
 	};
 }
 
@@ -5817,9 +5820,7 @@ function numberRowGetterSource(source) {
 	// A driver that applies the rows live (Linux) passes its owner as a third
 	// argument; the shared policy then answers the choice from that owner's getter.
 	if (callTail(['symbol:,', 'symbol:{'])) {
-		const shared = readSourceFile(
-			path.join(SP, '_shared/layouts/engine/layout/number_row_policy.lua')
-		);
+		const shared = readSourceFile(appPath('_shared/layouts/engine/layout/number_row_policy.lua'));
 		if (
 			!contains(source, ['identifier:get_order', 'symbol:=', 'identifier:function']) ||
 			!contains(shared, [
@@ -5868,7 +5869,7 @@ function numberRowGetterSource(source) {
 	)
 		return '';
 	const sharedSource = readSourceFile(
-		path.join(SP, '_shared/layouts/engine/layout/number_row_policy.lua')
+		appPath('_shared/layouts/engine/layout/number_row_policy.lua')
 	);
 	if (
 		!contains(sharedSource, [
@@ -6052,7 +6053,7 @@ for (const platform of PLATFORMS) {
 	const assert = require('node:assert/strict');
 	const headerRoot =
 		require('../lib/menu-native-llm-parent-binding.cjs').declaredLinuxTopLevelPublication;
-	const headerSource = readSourceFile(path.join(SP, 'linux/menu/ui/builder/builder.lua'));
+	const headerSource = readSourceFile(appPath('linux/menu/ui/builder/builder.lua'));
 	assert.equal(headerRoot(headerSource), true, 'actual complete shared header root is admitted');
 	for (const [before, after, reason] of [
 		[
@@ -6325,7 +6326,7 @@ function languageParentSource(source, driver) {
 		['hs', 'macos/menu/ui/builder/builder.lua'],
 		['linux', 'linux/menu/ui/builder/builder.lua']
 	]) {
-		const source = readSourceFile(path.join(SP, file));
+		const source = readSourceFile(appPath(file));
 		assert(
 			languageParentSource(source, driver),
 			'the actual new Language route has genuine renderer ownership'
@@ -6671,6 +6672,7 @@ function languageParentSource(source, driver) {
 			'-',
 			title('header_network'),
 			locale['menu.debug.proxy_override'],
+			locale['menu.configuration.network_connections'],
 			'-',
 			title('header_accessibility'),
 			locale['common.label_value']
@@ -6678,10 +6680,18 @@ function languageParentSource(source, driver) {
 				.replace('{2}', locale['menu.configuration.reading_font.default']),
 			locale['common.label_value']
 				.replace('{1}', locale['menu.configuration.reading_spacing'])
-				.replace('{2}', locale['menu.configuration.reading_spacing.default'])
+				.replace('{2}', locale['menu.configuration.reading_spacing.default']),
+			// The Dock icon, macOS only: hidden elsewhere by the contract.
+			locale['menu.configuration.dock_icon_with_windows'],
+			'-',
+			title('header_quit'),
+			locale['menu.configuration.confirm_quit']
 			// The « Anti-veille » submenu left for the Shortcuts menu on 2026-12-20.
 		]);
-		assert.deepEqual(hand[code].macos_only, [locale['menu.global.permissions_assistant']]);
+		assert.deepEqual(hand[code].macos_only, [
+			locale['menu.global.permissions_assistant'],
+			locale['menu.configuration.dock_icon_with_windows']
+		]);
 		// Linux draws its tray in the desktop theme's font: its row names the windows alone.
 		const readingFont = (key) =>
 			locale['common.label_value']
@@ -7612,7 +7622,7 @@ function languageParentSource(source, driver) {
 // Native file IO composition stays retained; only its outer scalar policy moved.
 {
 	const assert = require('node:assert/strict');
-	const source = readSourceFile(path.join(SP, 'windows/hotstrings/ui/menu/hotstrings.ahk'));
+	const source = readSourceFile(appPath('windows/hotstrings/ui/menu/hotstrings.ahk'));
 	const {
 		personalFileCaptionPublication: bound
 	} = require('../lib/menu-hotstring-language-binding.cjs');
@@ -7695,7 +7705,7 @@ function languageParentSource(source, driver) {
 // The retained native folder frame only changes admitted scalar projection.
 {
 	const assert = require('node:assert/strict');
-	const source = readSourceFile(path.join(SP, 'windows/hotstrings/ui/menu/hotstrings.ahk'));
+	const source = readSourceFile(appPath('windows/hotstrings/ui/menu/hotstrings.ahk'));
 	const {
 		personalFolderCaptionPublication: bound
 	} = require('../lib/menu-hotstring-language-binding.cjs');

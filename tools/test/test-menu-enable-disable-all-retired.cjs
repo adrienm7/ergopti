@@ -32,11 +32,11 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { scriptTokens } = require('../lib/script-source.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json');
-const LOCALES = path.join(SP, '_shared', 'core', 'i18n', 'data', 'locales');
+const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 
 // The menus that held the two rows, whichever of them the manifest still has.
 const GLOBAL_MENUS = ['global_actions', 'configuration_menu'];
@@ -169,7 +169,7 @@ function productionSource(driver, ext) {
 				parts.push(lines.join('\n'));
 			}
 		}
-	})(path.join(SP, driver));
+	})(appPath(driver));
 	return { files, text: parts.join('\n') };
 }
 

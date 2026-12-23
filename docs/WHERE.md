@@ -62,7 +62,7 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 
 ### editor
 
-Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB): the model, the per-layer composer and the layer editor the Lab assembles. (package, `@ergopti/editor`)
+Edits an Ergopti layout source and compiles it to every target (macOS keylayout, Windows KLC and DLL, Linux XKB). It holds the model, the per-layer composer and the layer editor the Lab assembles. (package, `@ergopti/editor`)
 
 - The module: [`packages/layout/editor`](../packages/layout/editor)
 - Change how the editor edits a layout source: [`packages/layout/editor/src/common/layout_editor/editor_model.js`](../packages/layout/editor/src/common/layout_editor/editor_model.js)
@@ -115,6 +115,7 @@ Turns a keyboard layout into the files each system installs: the Windows KLC and
 The shared hotstring engine the macOS and Linux drivers run (matching, cascades, templates, personal sources) and the cross-driver vectors every engine replays. (package, `@ergopti/hotstrings`)
 
 - The module: [`packages/features/hotstrings`](../packages/features/hotstrings)
+- Change how a driver types an expansion: [`packages/features/hotstrings/src`](../packages/features/hotstrings/src)
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
 - Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
@@ -189,10 +190,11 @@ The keyboard layouts Ergopti publishes: the registry the apps download, each lay
 
 ### metrics
 
-The metrics engine the drivers share: typing and app-use capture, the keystats store's SQL and queries, privacy, WPM and the dashboard helpers. (package, `@ergopti/metrics`)
+Typing and app-use metrics: the shared engine, the keystats store's SQL and queries, privacy, WPM, the dashboard helpers and each driver's capture and store. (package, `@ergopti/metrics`)
 
 - The module: [`packages/services/metrics`](../packages/services/metrics)
 - Change the shared metrics engine (macOS, Linux): [`packages/services/metrics/src/common`](../packages/services/metrics/src/common)
+- Change how the Windows app records metrics: [`packages/services/metrics/src/windows/engine`](../packages/services/metrics/src/windows/engine)
 - Change the keystats database schema or a named query: [`packages/services/metrics/catalog/common/db`](../packages/services/metrics/catalog/common/db)
 - Change the typing-speed widget's canon: [`packages/services/metrics/catalog/common/wpm_widget/constants.toml`](../packages/services/metrics/catalog/common/wpm_widget/constants.toml)
 - Change a metrics dashboard helper script: [`packages/services/metrics/src/web`](../packages/services/metrics/src/web)
@@ -226,6 +228,7 @@ Finds, checks and installs the app's new releases on each update channel, with t
 - The module: [`packages/services/updater`](../packages/services/updater)
 - Add or change an update channel: [`packages/services/updater/catalog/common/channels.json`](../packages/services/updater/catalog/common/channels.json)
 - Change an updater default (check interval, budgets): [`packages/services/updater/catalog/common/defaults.json`](../packages/services/updater/catalog/common/defaults.json)
+- Raise the oldest system a release runs on: [`packages/services/updater/catalog/common/minimum_system.json`](../packages/services/updater/catalog/common/minimum_system.json)
 - Change how release versions are ordered: [`packages/services/updater/src/common/data/version.js`](../packages/services/updater/src/common/data/version.js)
 - Change the shared release parsing and install engine: [`packages/services/updater/src/common/engine`](../packages/services/updater/src/common/engine)
 

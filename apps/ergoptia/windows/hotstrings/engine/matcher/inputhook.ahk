@@ -283,7 +283,7 @@ _OnMouseClickReset(*) {
 		; a fresh word, so is_word triggers (e.g. "c★ → c'est") fire at once;
 		; without it the run waits for a delimiter. The unknown focus token
 		; makes _PrefixEnsureInputContext keep this verdict.
-		_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent())
+		_PrefixInvalidateInputContext(0, HSE_ClickResetsWordCurrent(), , "elsewhere")
 		if IsSet(LLM_Bridge_ResetPredictions)
 			LLM_Bridge_ResetPredictions()
 	} catch as Err {
@@ -1153,10 +1153,10 @@ _PrefixTooltipOwnerStillCurrent(Owner) {
 ; @param AtLineStart {Boolean} Whether the caret is at the start of an empty
 ;        input line (HSE_StartIsLineStart).
 ; @return {Object} Immutable state needed by the post-commit effects phase.
-_PrefixCommitInputContext(FocusToken := 0, KnownBoundary := true, AtLineStart := false) {
+_PrefixCommitInputContext(FocusToken := 0, KnownBoundary := true, AtLineStart := false, WordCaret := "unsure") {
 	global _PrefixBuffer, _PrefixFocusedControlToken, _PrefixInputContextGeneration
 	ClearedBuffer := _PrefixBuffer
-	HSE_FeedReset(KnownBoundary, true, AtLineStart)
+	HSE_FeedReset(KnownBoundary, true, AtLineStart, WordCaret)
 	ContentGeneration := _PrefixSetBuffer("")
 	_PrefixFocusedControlToken := FocusToken
 	_PrefixInputContextGeneration += 1
@@ -1216,10 +1216,10 @@ _PrefixInputCommitStillCurrent(Commit) {
 ; @param AtLineStart {Boolean} Whether the caret is at the start of an empty
 ;        input line (HSE_StartIsLineStart).
 ; @return {Integer} Published input-context generation.
-_PrefixInvalidateInputContext(FocusToken := 0, KnownBoundary := true, AtLineStart := false) {
+_PrefixInvalidateInputContext(FocusToken := 0, KnownBoundary := true, AtLineStart := false, WordCaret := "unsure") {
 	PreviousCritical := Critical("On")
 	try {
-		Commit := _PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart)
+		Commit := _PrefixCommitInputContext(FocusToken, KnownBoundary, AtLineStart, WordCaret)
 	} finally {
 		Critical(PreviousCritical)
 	}
@@ -1250,7 +1250,10 @@ _PrefixApplyIdleReset(NowTick) {
 	Forgotten := { Buffer: HSE_Buffer, Preview: _PrefixBuffer,
 		Boundary: HSE_StartIsWordBoundary, LineStart: HSE_StartIsLineStart,
 		Fragment: _PrefixHasIncompleteFragment() }
-	_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true)
+	; The caret has not moved: a quotation opened before the pause stays open.
+	if (HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+		TypographyLayer_Hold(HSE_Buffer)
+	_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true, , "here")
 	; A Backspace that follows still edits the word typed before the pause:
 	; _PrefixRestoreIdleForgottenWord gives it back as long as nothing else
 	; changed the context since this reset.
@@ -1288,7 +1291,10 @@ _PrefixEnsureInputContext(FocusToken := unset) {
 		; line it promised (HSE_StartIsLineStart) is still the one being bound.
 		Unbound := (_PrefixFocusedControlToken == 0)
 		KnownBoundary := Unbound ? HSE_StartIsWordBoundary : true
-		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, Unbound and HSE_StartIsLineStart)
+		if (!Unbound and IsSet(TypographyLayer_Forget))
+			TypographyLayer_Forget()
+		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, Unbound and HSE_StartIsLineStart,
+			Unbound ? "unsure" : "elsewhere")
 	}
 	return true
 }
@@ -1426,7 +1432,7 @@ _PrefixTryWrapSelection(Selection, Pair) {
 		; next key entered only one buffer. Publish the new input context through
 		; the shared atomic pair, while retaining ownership of the focused control.
 		if Wrapped
-			_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true)
+			_PrefixInvalidateInputContext(_PrefixFocusedControlToken, true, , "gone")
 	} finally {
 		PrefixWatcherSuppress(false)
 	}
@@ -1475,7 +1481,7 @@ _PrefixCommitPostFireEffect(Effect) {
 ; the OnChar callback permanently if an unhandled error propagates out of it.
 _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 	global _PrefixBuffer, _MAX_BUFFER_LEN, _PrefixWatcherSuppressed, HSE_Suppressed, HSE_Buffer
-	global _PrefixPrivateResidue, HSE_LastEndChar
+	global _PrefixPrivateResidue, HSE_LastEndChar, HSE_TypoNbspStripped
 	global _HSE_TerminalOwner, _UIA_SelectionCache
 	; Serialize from admission, before any observer can yield and reorder ★.
 	; LLM mirroring is RAM-only; its ancillary work owns a deferred callback.
@@ -1716,6 +1722,13 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				if (HSEMatch != "")
 					HSE_LastEndChar := Char
 			}
+			; Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
+			; dashes (design page typography.md), an immediate Spec with no end character.
+			if (HSEMatch == "" and IsSet(TypographyLayer_Spec)) {
+				HSEMatch := TypographyLayer_Spec(Char)
+				if (HSEMatch != "")
+					HSE_LastEndChar := "", HSE_TypoNbspStripped := false
+			}
 			if (HSEMatch != "") {
 				; Kill the obsolete pre-expansion preview before the send burst so it
 				; cannot fire reentrantly inside HSE_DispatchMatch's message pump.
@@ -1932,7 +1945,8 @@ _OnPrefixKeyDown(IH, VK, SC) {
 				; through to the plain VK==0x08 branch below would chop only ONE
 				; char, leaving the buffer ahead of the screen and later firing an
 				; expansion with backspaces into unrelated text.
-				_PrefixInvalidateInputContext(_PrefixFocusedControlToken, _PrefixWordDeleteChordHeld())
+				DeletesWord := _PrefixWordDeleteChordHeld()
+				_PrefixInvalidateInputContext(_PrefixFocusedControlToken, DeletesWord, , DeletesWord ? "word_deleted" : "gone")
 				; The AI context describes text that is no longer there.
 				if IsSet(LLM_Bridge_OnUnknownEdit)
 					LLM_Bridge_OnUnknownEdit("Modified Backspace")
@@ -1986,12 +2000,16 @@ _OnPrefixKeyDown(IH, VK, SC) {
 			; A bare Enter in a terminal submits the line: the prompt that
 			; follows is empty, and a Backspace there deletes nothing. Shift+Enter
 			; inserts a newline in the multi-line TUIs and keeps no such promise.
+			; Enter starts a new line of the same text.
+			if (VK == 0x0D and HSE_PrivateAncestry == "" and IsSet(TypographyLayer_Hold))
+				TypographyLayer_Hold(HSE_Buffer)
 			AtLineStart := (VK == 0x0D and !_PrefixModifierIsDown.Call("LShift")
 				and !_PrefixModifierIsDown.Call("RShift") and _PrefixTerminalHostFocused())
 			; An arrow leaves the word open when hotstrings.arrow_resets_word
 			; is off; the prediction still learns that the caret moved.
 			if (!IsArrow or HSE_WordResetFlagCurrent(ConfigLeaf.ARROW_RESETS_WORD))
-				_PrefixInvalidateInputContext(FocusToken, KnownBoundary, AtLineStart)
+				_PrefixInvalidateInputContext(FocusToken, KnownBoundary, AtLineStart,
+					VK == 0x09 or AtLineStart ? "elsewhere" : VK == 0x0D ? "new_line" : "unsure")
 			else {
 				HotstringReminder_CaretMoved()
 				if LoggerIsDebugEnabled()
@@ -2185,6 +2203,7 @@ _PrefixRestoreIdleForgottenWord() {
 	if (Forgotten.Generation != _PrefixInputContextGeneration
 			or Forgotten.ContentGeneration != _PrefixContentGeneration or HSE_Buffer != "")
 		return false
+	TypedWord_Restored()
 	HSE_Buffer := Forgotten.Buffer
 	HSE_StartIsWordBoundary := Forgotten.Boundary
 	HSE_StartIsLineStart := Forgotten.LineStart
@@ -2776,7 +2795,7 @@ KL_LogHotstringNearMiss(kind, trigger, replacement, h_type) {
 		"app",         Keystats.session_app,
 		"trigger",     trigger,
 		"replacement", replacement,
-		"h_type",      h_type
+		"h_type",      KL_HotstringFamily(h_type)
 	))
 }
 

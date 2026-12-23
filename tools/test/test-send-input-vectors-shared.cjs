@@ -24,19 +24,18 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const CORPUS = path.join(
-	SP,
+const CORPUS = appPath(
 	'_shared',
 	'tests',
 	'corpus',
 	'action_parameters',
 	'send_input_vectors.json'
 );
-const VOCABULARY = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'send_keys.json');
-const CATALOGUE = path.join(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const VOCABULARY = appPath('_shared', 'shortcuts', 'data', 'actions', 'send_keys.json');
+const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
 
 const errors = [];
 let checks = 0;
@@ -225,16 +224,16 @@ const CONSUMERS = [
 	}
 ];
 for (const consumer of CONSUMERS) {
-	const abs = path.join(SP, consumer.file);
+	const abs = appPath(consumer.file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
 	check(source.includes(consumer.path), `${consumer.file} must read the shared send-input corpus`);
 }
-const linuxManifest = fs.readFileSync(path.join(SP, 'linux', 'tests', 'test_manifest.lua'), 'utf8');
+const linuxManifest = fs.readFileSync(appPath('linux', 'tests', 'test_manifest.lua'), 'utf8');
 check(
 	linuxManifest.includes('"tests.unit.shortcuts.text_actions.test_send_input_parameter_vectors"'),
 	'the Linux test manifest must list test_send_input_parameter_vectors'
 );
-const ahkRunner = fs.readFileSync(path.join(SP, 'windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunner = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
 check(
 	/^#Include unit\/shortcuts\/engine\/test_send_input_actions\.ahk$/m.test(ahkRunner),
 	'windows/tests/run_all.ahk must #Include unit/shortcuts/engine/test_send_input_actions.ahk'

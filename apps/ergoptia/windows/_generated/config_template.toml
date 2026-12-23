@@ -10,6 +10,7 @@ log_level = "INFO"
 show_error_dialog = true
 reading_font = "default"
 reading_spacing = "default"
+confirm_quit = false
 alt_gr_is_kana_remap = "auto"
 
 
@@ -385,6 +386,18 @@ time_activation_seconds = 0.5
 
 
 
+[hotstrings.french_autocorrection.forgotten_accents]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
+[hotstrings.french_autocorrection.forgotten_accents_shared]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
 [hotstrings.french_autocorrection.diaeresis]
 enabled = false
 time_activation_seconds = 0.5
@@ -493,6 +506,12 @@ time_activation_seconds = 2
 
 
 
+[hotstrings.french_magickey.polite_formulas]
+enabled = false
+time_activation_seconds = 2
+
+
+
 [hotstrings.french_magickey.ordinals]
 enabled = false
 time_activation_seconds = 2
@@ -558,6 +577,17 @@ autocorrect = false
 completion = false
 languages = ["fr"]
 disabled_apps = []
+
+
+
+[hotstrings.typography]
+active = false
+apostrophe = true
+quotes = true
+spaces = true
+ellipsis = true
+dashes = true
+language = "fr"
 
 
 

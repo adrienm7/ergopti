@@ -35,18 +35,18 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
 
 // LLM code per driver, plus the shared Lua the Lua drivers require.
 const SCAN_DIRS = [
-	path.join(DRIVERS, 'windows', 'ai', 'engine'),
-	path.join(DRIVERS, 'windows', 'ai', 'ui', 'menu'),
-	path.join(DRIVERS, 'macos', 'ai', 'engine'),
-	path.join(DRIVERS, 'macos', 'ai', 'ui', 'menu'),
-	path.join(DRIVERS, 'linux', 'ai', 'engine'),
-	path.join(DRIVERS, '_shared', 'ai', 'engine')
+	appPath('windows', 'ai', 'engine'),
+	appPath('windows', 'ai', 'ui', 'menu'),
+	appPath('macos', 'ai', 'engine'),
+	appPath('macos', 'ai', 'ui', 'menu'),
+	appPath('linux', 'ai', 'engine'),
+	appPath('_shared', 'ai', 'engine')
 ];
 
 const EXTS = new Set(['.ahk', '.lua']);

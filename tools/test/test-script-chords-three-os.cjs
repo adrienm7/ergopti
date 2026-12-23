@@ -47,11 +47,11 @@ const path = require('path');
 const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
 const { parse } = require('smol-toml');
 const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT =
 	rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const errors = [];
 let checks = 0;
@@ -66,7 +66,7 @@ const check = (ok, message) => {
  * @returns {string} Content.
  */
 const read = (...parts) => {
-	const file = path.join(SP, ...parts);
+	const file = appPath(...parts);
 	return fs.existsSync(file) ? readSourceFile(file).replace(/^﻿/, '') : '';
 };
 

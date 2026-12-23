@@ -30,11 +30,12 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
-const DRIVER = path.join(DRIVERS, 'linux');
-const SHARED = path.join(DRIVERS, '_shared');
+const DRIVER = appPath('linux');
+const SHARED = appPath('_shared');
 const INSTALLER = path.join(DRIVER, 'install.sh');
 const HELPER = path.join(DRIVER, 'install', 'layout_registry.sh');
 const OWNERSHIP = path.join(DRIVER, 'install', 'ownership.sh');

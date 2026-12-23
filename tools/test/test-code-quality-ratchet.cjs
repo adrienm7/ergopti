@@ -36,6 +36,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { scannedFiles, readText, compare, runCli } = require('../lib/literal-ratchet.cjs');
 const cq = require('../lib/quality/code.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const BASELINE_REL = repoPaths.rel('tools.lint', 'code-quality-baseline.json');
 const CACHE_FILE = path.join(
@@ -120,6 +121,28 @@ function selfTest() {
 	assert.deepEqual(js(fn(branches)), { complex_function: 1 });
 	assert.deepEqual(js(fn(longBody)), { long_function: 1 });
 	assert.deepEqual(js('x = 1;\n'.repeat(601)), { long_file: 2 });
+	// A browser module's wrapper is the file's scope: its length is the file's,
+	// its inner functions and its own branches are still measured.
+	for (const wrap of [
+		(body) => `var X = (function () {\n${body}\n})();`,
+		(body) => `(function () {\n${body}\n}());`,
+		(body) => `(() => {\n${body}\n})();`,
+		(body) => `!function () {\n${body}\n}();`,
+		(body) => `window.X = (function () {\n${body}\n}).call(this);`,
+		(body) => `export const X = (function () {\n${body}\n})();`
+	]) {
+		assert.deepEqual(js(wrap(longBody)), {}, wrap('…'));
+		assert.deepEqual(js(wrap(fn(longBody))), { long_function: 1 }, wrap('long inner function'));
+		assert.deepEqual(js(wrap(branches)), { complex_function: 1 }, wrap('its own branches'));
+	}
+	// Not a module's scope: an async main, a nested invocation, a function kept for later.
+	for (const procedure of [
+		`(async () => {\n${longBody}\n})();`,
+		`function f() {\n\treturn (function () {\n${longBody}\n\t})();\n}`,
+		`var X = function () {\n${longBody}\n};`,
+		`run(function () {\n${longBody}\n});`
+	])
+		assert.ok(js(procedure).long_function >= 1, procedure.slice(0, 40));
 	// Lua blocks: keywords inside strings and comments open nothing.
 	const lua =
 		'local M = {}\nfunction M.f(a)\n\tlocal s = "end if do"\n\t-- end\n\tif a and a.end then return 1 end\nend\nreturn M\n';
@@ -137,6 +160,18 @@ function selfTest() {
 	};
 	const facts = new Map(Object.entries(files).map(([f, t]) => [f, cq.measureFile(f, t)]));
 	const words = new Map(Object.entries(files).map(([f, t]) => [f, cq.wordsOf(t)]));
+	// Each driver resolves a shared module name in its own tree first.
+	const factsOf = (code) => cq.measureFile('m.lua', code);
+	const trees = new Map([
+		[`${TREES_REL}/linux/core/a.lua`, factsOf('local b = require("core.b")\nreturn {}\n')],
+		[`${TREES_REL}/linux/core/b.lua`, factsOf('local a = require("core.a")\nreturn {}\n')],
+		[`${TREES_REL}/macos/core/a.lua`, factsOf('local b = require("core.b")\nreturn {}\n')],
+		[`${TREES_REL}/macos/core/b.lua`, factsOf('return {}\n')]
+	]);
+	assert.deepEqual(cq.crossFile(trees, new Map()), {
+		[`${TREES_REL}/linux/core/a.lua`]: { import_cycle: 1 },
+		[`${TREES_REL}/linux/core/b.lua`]: { import_cycle: 1 }
+	});
 	const counts = cq.crossFile(facts, words);
 	assert.deepEqual(counts['a.js'], { duplicate_block: 1, import_cycle: 1, dead_export: 1 });
 	assert.deepEqual(counts['b.js'], { duplicate_block: 1, import_cycle: 1 });

@@ -61,4 +61,11 @@ function M.watch(on_activated)
 	return watcher
 end
 
+--- The bundle identifier this runtime runs under, every window it opens included.
+--- @return string|nil bundle_id Nil when Hammerspoon does not tell it.
+function M.own_bundle_id()
+	local info = hs.processInfo
+	return type(info) == "table" and info.bundleID or nil
+end
+
 return M

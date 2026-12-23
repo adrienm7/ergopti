@@ -145,6 +145,30 @@ else { process.stderr.write('unexpected plutil ' + a.join(' ')); process.exit(9)
 		[bashPath(path.join(resources, 'en.lproj', 'InfoPlist.strings'))],
 		'only a strings file that changes is converted to XML'
 	);
+
+	// 4. Its console documentation leaves the bundle, its files stay loadable, and
+	// a Hammerspoon that moves them stops the build instead of shipping them again.
+	const emptyStart = SCRIPT.indexOf('empty_engine_api_documentation() {');
+	const emptyFn = SCRIPT.slice(emptyStart, SCRIPT.indexOf('\n}\n', emptyStart) + 3);
+	assert.ok(emptyStart > 0 && assemble.includes('empty_engine_api_documentation "$APP_PATH/'));
+	const empty = () =>
+		spawnBashScript(
+			[
+				'set -euo pipefail',
+				'fail() { echo "FAIL: $*" >&2; exit 1; }',
+				emptyFn,
+				`empty_engine_api_documentation ${JSON.stringify(bashPath(app))}`
+			].join('\n'),
+			[],
+			{ encoding: 'utf8' }
+		);
+	assert.match(empty().stderr, /FAIL: The embedded engine has no docs.json/);
+	for (const file of ['docs.json', 'lua.json'])
+		fs.writeFileSync(path.join(resources, file), '[{"name":"hs"}]');
+	const emptied = empty();
+	assert.equal(emptied.status, 0, emptied.stderr);
+	for (const file of ['docs.json', 'lua.json'])
+		assert.deepEqual(JSON.parse(fs.readFileSync(path.join(resources, file), 'utf8')), []);
 } finally {
 	fs.rmSync(work, { recursive: true, force: true });
 }

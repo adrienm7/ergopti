@@ -685,6 +685,21 @@ choice_registry = "updater.channels"
 show_current_choice = true
 current_choice_placeholder = "{channel}"
 
+# What happens when a new version comes out: a notice, or no check at all. It
+# reads and writes the check interval (0 is off), so it always agrees with the
+# frequency below. There is no automatic installation, by decision.
+[[menu.about_update_mode_menu]]
+type = "choice"
+id = "update_mode"
+# A local version installs nothing: greyed with its reason by the shared renderer.
+disabled_when = ["installed_build"]
+disabled_reason_key = "menu.about.source_run_reason"
+path = "updater.check_interval_seconds"
+i18n = "menu.about.update_mode_menu"
+choice_registry = "updater.modes"
+show_current_choice = true
+current_choice_label_value = true
+
 # The cadence registry owns numeric values and duration labels; the shared
 # renderer owns order, ticks and the translated current-choice caption.
 [[menu.about_update_frequency_menu]]
@@ -1147,6 +1162,13 @@ type = "command"
 id = "proxy_override"
 i18n = "menu.debug.proxy_override"
 
+# Opens the network-connections document as the installed version shipped it: every
+# host the application contacts, what for and when.
+[[menu.configuration_menu]]
+type = "command"
+id = "network_connections"
+i18n = "menu.configuration.network_connections"
+
 # How the app's own windows show their text (the features' comment in
 # manifest.toml): each driver seeds the choice into every WebView window it
 # opens from then on.
@@ -1190,6 +1212,31 @@ i18n = "menu.configuration.reading_spacing"
 path = "script.reading_spacing"
 show_current_choice = true
 current_choice_label_value = true
+
+# In this group because Cmd+Tab then reaches the app's windows from the keyboard.
+# macOS alone has a Dock the app stays out of: the taskbar of Windows and a
+# Linux desktop's bar already list each open window. Hidden elsewhere
+# (hidden_row_reasons.json).
+[[menu.configuration_menu]]
+type = "check"
+id = "dock_icon_with_windows"
+i18n = "menu.configuration.dock_icon_with_windows"
+checked_when = ["dock_icon_with_windows_enabled"]
+platforms = ["hs"]
+unavailable = "hide"
+
+[[menu.configuration_menu]]
+type = "---"
+
+[[menu.configuration_menu]]
+type = "section_header"
+i18n = "menu.configuration.header_quit"
+
+[[menu.configuration_menu]]
+type = "check"
+id = "confirm_quit"
+i18n = "menu.configuration.confirm_quit"
+checked_when = ["confirm_quit_enabled"]
 
 # The same groups on every driver, each under its title (maintainer,
 # 2026-12-03): « Bugs et suggestions » (reporting a bug, suggesting a feature),
@@ -3040,6 +3087,55 @@ type = "---"
 [[menu.hotstrings_dictionary_group]]
 type = "list"
 id = "hotstring_dictionary_languages"
+
+# Typography while typing (design page typography.md): its switch, one switch per
+# kind, then a list row whose data is « Règles typographiques » with the two
+# languages. Same rows on the three OS: _shared/hotstrings/engine/dynamic/typography/rows.lua
+# for macOS and Linux, windows/hotstrings/engine/dynamic/typography/layer.ahk.
+[[menu.hotstrings_menu]]
+type = "group"
+id = "hotstrings_typography"
+i18n = "menu.hotstrings.typography"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.active"
+i18n = "menu.hotstrings.typography.active"
+
+[[menu.hotstrings_typography_group]]
+type = "---"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.apostrophe"
+i18n = "menu.hotstrings.typography.apostrophe"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.quotes"
+i18n = "menu.hotstrings.typography.quotes"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.spaces"
+i18n = "menu.hotstrings.typography.spaces"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.ellipsis"
+i18n = "menu.hotstrings.typography.ellipsis"
+
+[[menu.hotstrings_typography_group]]
+type = "feature"
+path = "hotstrings.typography.dashes"
+i18n = "menu.hotstrings.typography.dashes"
+
+[[menu.hotstrings_typography_group]]
+type = "---"
+
+[[menu.hotstrings_typography_group]]
+type = "list"
+id = "hotstring_typography_language"
 
 # No whole-tree « all sections » row (removed 2026-10-17): it switched on the
 # packs of every language and the programmable hotstrings at once. Each

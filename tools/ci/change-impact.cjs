@@ -17,9 +17,11 @@
  * 2. Safety rails: shared infrastructure (workflows, the manifests, the CI and
  *    library tools, the lockfile, toolchain pins) and every unclassified path run
  *    the full matrix. main, publishing runs and manual runs never narrow.
- * 3. A dev push counts each lane's changes from the newest dev push whose
- *    verdict for that lane was green, so a red lane runs again until a push
- *    makes it green, and a queued push a newer one replaced is never lost.
+ * 3. A dev push counts each part's changes (a Unit row, a lane's tail, a Common
+ *    lot, the site chain) from the newest dev run that proved that part green
+ *    (job-ledger.cjs). A part with a newer red runs again whole until a push
+ *    makes it green, and the plan names that red; a queued push a newer one
+ *    replaced is never lost.
  * 4. A docs, site or driver file that another lane's sources read in a quoted
  *    string keeps that lane (the read guard of the former ci-path-scope).
  * 5. The plan is written to the run summary with the reason of every lane.
@@ -27,8 +29,11 @@
  *    browser tests, accessibility shards and judge) runs only when a changed
  *    file can reach a site page or a shared UI window: the site and web
  *    sources, the shared tree's UI, data and locales, the tools its jobs run,
- *    and any docs or driver file a site source reads. It counts from the
- *    newest dev push whose site judge passed, like a lane.
+ *    and any docs or driver file a site source reads.
+ * 7. What can break less than a lane (packaged hotstrings, translations, window
+ *    assets, unit tests, packages, workflows, npm scripts) is classed by
+ *    impact-classes.cjs. A lane's tail (Integration, E2E, Build, Install and
+ *    launch) runs only when a change can reach it.
  * ==============================================================================
  */
 
@@ -41,19 +46,18 @@ const { execFileSync } = require('node:child_process');
 const { manifest, rel, expand } = require('#paths');
 const Features = require('../test/lib/change-features.cjs');
 const UnitScope = require('./unit-scope.cjs');
+const Classes = require('./impact-classes.cjs');
+const Ledger = require('./job-ledger.cjs');
+const CommonScope = require('./common-scope.cjs');
+const PartPlan = require('./part-plan.cjs');
+const { lotsOf } = require('./common-lots.cjs');
+const { summaryTable } = require('./plan-summary.cjs');
 
 const REPO_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
-const LANE_TITLES = Object.freeze({ windows: 'Windows', macos: 'macOS', linux: 'Linux' });
 const APP = Features.APP_ROOT;
 const SHARED_TREE = APP + '/_shared/';
-const REPOSITORY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
-const SHA_PATTERN = /^[a-f0-9]{40}$/;
-// A dev push older than this many runs is too far back to be a useful baseline.
-const BASELINE_RUN_WINDOW = 30;
-// Runs whose jobs are read together: the newest ones mostly answer for every lane.
-const BASELINE_READ_AHEAD = 10;
-const VERDICT_JOB = 'Verdict (All mandatory results)';
+const { REPOSITORY_PATTERN, SHA_PATTERN } = Ledger;
 /**
  * The Common jobs of the site chain, in ci-common.yml order. Their success is
  * proven by the judge, which needs every one of them.
@@ -66,10 +70,8 @@ const SITE_CHAIN_JOBS = Object.freeze([
 	'common-testbuild',
 	'common-site-judge'
 ]);
-/** The job whose success proves a run's whole site chain green. */
-const SITE_BASELINE_JOB = 'Common / Install and launch (Site accessibility judge)';
-/** The baseline keys: the three lanes and the site chain. */
-const BASELINE_KEYS = Object.freeze([...LANES, 'site']);
+// The names a persisted plan field keeps, below publication-plan's bound.
+const MAX_CARRIED = 3500;
 // Past this many guarded path names, every guarded file counts as read by every lane.
 const MAX_GUARDED_NAMES = 1500;
 
@@ -139,10 +141,23 @@ function lanesOfAppFile(file) {
  * @param {(name: string, lane: string, shared?: boolean) => boolean} ports.named
  *   Whether a source the lane executes reads the path in a quoted string
  *   (with shared false, a driver tree or lane workflow source only).
- * @returns {{kind: string, lanes: string[], full: boolean, features: string[], reason: string}}
+ * @returns {{kind: string, lanes: string[], tail: string[], full: boolean,
+ *   features: string[], reason: string}} tail: the lanes whose later stages it can break.
  */
-function classifyFile(file, { domains, closure, named }) {
-	const readers = (names) => LANES.filter((lane) => names.some((name) => named(name, lane)));
+function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
+	const readers = (names, shared = true) =>
+		LANES.filter((lane) => names.some((name) => named(name, lane, shared)));
+	const narrower = Classes.impactClass(file, {
+		// The top folders are too broad a name to count as a read of one file.
+		readers: (path_) =>
+			readers(
+				namesOf(path_).filter((name) => name.split('/').length > 2),
+				false
+			),
+		featuresOf: (path_) => Features.domainsOfFile(path_, domains),
+		scriptLanes
+	});
+	if (narrower) return narrower;
 	if (
 		INFRASTRUCTURE_FILES.includes(file) ||
 		INFRASTRUCTURE_PREFIXES.some((p) => file.startsWith(p))
@@ -180,9 +195,12 @@ function classifyFile(file, { domains, closure, named }) {
 
 /** Builds one classification record. */
 function result(kind, lanes, full, features, reason) {
-	return { kind, lanes: LANES.filter((lane) => lanes.includes(lane)), full, features, reason };
+	const ordered = LANES.filter((lane) => lanes.includes(lane));
+	return { kind, lanes: ordered, tail: ordered, full, features, reason };
 }
 
+// The shared tree's tests build no page unless a site source names one.
+const SHARED_TEST = new RegExp('^' + SHARED_TREE + 'tests/');
 // Files a browser loads as they are: one in a driver tree still reaches a page.
 const WEB_ASSET = /\.(?:html?|css|m?js|cjs|svelte)$/;
 
@@ -196,8 +214,19 @@ const WEB_ASSET = /\.(?:html?|css|m?js|cjs|svelte)$/;
  *   source reads the file (a quoted path, a glob over it or its manifest id).
  * @returns {{site: boolean, reason: string}}
  */
-function classifySiteFile(file, { siteClosure, siteRead }) {
+function classifySiteFile(
+	file,
+	{ siteClosure, siteRead, scriptLanes = null, siteScripts = false }
+) {
 	const verdict = (site, reason) => ({ site, reason });
+	const known = Classes.impactClass(file, { readers: () => [], featuresOf: () => [], scriptLanes });
+	if (known && ['workflow', 'settings'].includes(known.kind) && !known.common)
+		return SITE_CONFIG_FILES.includes(file)
+			? verdict(true, 'site build configuration')
+			: verdict(false, known.reason);
+	if (file === 'package.json' && scriptLanes)
+		return verdict(siteScripts, siteScripts ? 'an npm script the site jobs run' : 'npm scripts');
+	if (Classes.BASELINE.test(file)) return verdict(false, 'a ratchet Common checks');
 	if (
 		INFRASTRUCTURE_FILES.includes(file) ||
 		INFRASTRUCTURE_PREFIXES.some((p) => file.startsWith(p))
@@ -206,6 +235,10 @@ function classifySiteFile(file, { siteClosure, siteRead }) {
 	if (DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file))
 		return siteRead(file) ? verdict(true, 'read by a site source') : verdict(false, 'docs');
 	if (file.startsWith(SITE_PREFIX)) return verdict(true, 'site source');
+	if (Classes.HOTSTRING_DATA.test(file) || SHARED_TEST.test(file))
+		return siteRead(file)
+			? verdict(true, 'read by a site source')
+			: verdict(false, 'shared data no site page reads');
 	if (file.startsWith(APP + '/')) {
 		if (driverTreeOf(file) !== null) {
 			if (WEB_ASSET.test(file)) return verdict(true, 'web asset in a driver tree');
@@ -250,13 +283,16 @@ function namesOf(file) {
  * Plans the lanes and the site chain of a set of changed files.
  * @param {string[]} files Changed repo-relative paths.
  * @param {object} ports See classifyFile and classifySiteFile.
- * @returns {{full: boolean, lanes: Record<string, boolean>, features: string[],
+ * @returns {{full: boolean, lanes: Record<string, boolean>, tail: Record<string, string>, features: string[],
  *   reasons: Record<string, string>, site: boolean, siteReason: string, files: object[]}}
  */
 function planImpact(files, ports) {
 	const records = files.map((file) => ({ file, ...classifyFile(file, ports) }));
 	const lanes = Object.fromEntries(LANES.map((lane) => [lane, false]));
 	const reasons = Object.fromEntries(LANES.map((lane) => [lane, 'not affected']));
+	const tail = Object.fromEntries(
+		LANES.map((lane) => [lane, records.find((record) => record.tail.includes(lane))?.file || ''])
+	);
 	for (const record of records)
 		for (const lane of record.lanes)
 			if (!lanes[lane]) {
@@ -277,6 +313,7 @@ function planImpact(files, ports) {
 	return {
 		full: records.some((record) => record.full),
 		lanes,
+		tail,
 		features,
 		reasons,
 		site,
@@ -479,6 +516,7 @@ function readRepoFile(file) {
  */
 function laneToolClosure(closeOver = toolCloser()) {
 	const sharedMentions = mentionsIn([APP + '/_shared', rel('packages')]);
+	const common = commonChecks();
 	const closure = {};
 	for (const lane of LANES) {
 		const entries = [
@@ -492,8 +530,63 @@ function laneToolClosure(closeOver = toolCloser()) {
 				from: 'package.json'
 			}
 		]);
+		const executed = requiredFrom(
+			entries.flatMap((entry) => executedBy(readRepoFile(entry), entry))
+		);
+		for (const file of common) if (!executed.has(file)) closure[lane].delete(file);
 	}
 	return closure;
+}
+
+/**
+ * What Common runs: every check of the JS suite with its inventory and runner,
+ * the pre-push selection and every browser test.
+ * Sources and tools name them to say where a rule is held, which runs nothing:
+ * a lane runs one only when its workflow does, or a script it runs requires it.
+ * @returns {Set<string>}
+ */
+function commonChecks() {
+	const { checks } = require('../test/lib/js-feature-inventory.cjs').loadInventory(REPO_ROOT);
+	return new Set([
+		...checks.flatMap((check) => check.args.filter((arg) => CODE_FILE.test(arg))),
+		...['browser', 'features', 'run-js-suite.cjs', 'verify-change.cjs'].flatMap((name) =>
+			trackedUnder(rel('tools.test') + '/' + name)
+		)
+	]);
+}
+
+/** The tools files a workflow or action runs: its own words and its npm scripts'. */
+function executedBy(text, from) {
+	const tools = toolsIndex(trackedUnder(rel('tools')));
+	const { scripts } = JSON.parse(readRepoFile('package.json'));
+	return [
+		...toolsNamedBy(text.replace(/^\s*#.*$/gm, ''), from, tools),
+		...npmScriptsOf(text, scripts).flatMap((command) =>
+			toolsNamedBy(command, 'package.json', tools)
+		)
+	];
+}
+
+/** Those files and what they require, transitively. */
+function requiredFrom(files) {
+	const reached = new Set();
+	const queue = [...files];
+	while (queue.length > 0) {
+		const file = queue.pop();
+		if (reached.has(file)) continue;
+		reached.add(file);
+		if (!CODE_FILE.test(file)) continue;
+		for (const [, target] of readRepoFile(file).matchAll(RELATIVE_REQUIRE)) {
+			const joined = path.posix.join(path.posix.dirname(file), target);
+			for (const suffix of ['', '.cjs', '.js', '.mjs'])
+				if (
+					fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&
+					path.posix.extname(joined + suffix)
+				)
+					queue.push(joined + suffix);
+		}
+	}
+	return reached;
 }
 
 /** The web source root: the site and the shared web modules beside it. */
@@ -855,17 +948,22 @@ function siteReadPort(files, siteClosure) {
 /**
  * The repository ports for a set of changed files.
  * @param {string[]} files Changed files.
+ * @param {string|null} [base] The commit they are counted from.
  * @returns {object} classifyFile ports.
  */
-function repositoryPorts(files) {
+function repositoryPorts(files, base = null) {
 	const docs = (file) => DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file);
-	const guarded = files.filter(
-		(file) => file.startsWith(SITE_PREFIX) || driverTreeOf(file) !== null || docs(file)
+	const guarded = files.filter((file) =>
+		!file.startsWith(SHARED_TREE) && !file.startsWith(rel('tools') + '/') && file.includes('/')
+			? true
+			: docs(file)
 	);
 	const siteGuarded = files.filter(
 		(file) =>
 			driverTreeOf(file) !== null ||
 			docs(file) ||
+			Classes.HOTSTRING_DATA.test(file) ||
+			SHARED_TEST.test(file) ||
 			(file.startsWith(SHARED_TREE) && (file.endsWith('.ahk') || file.endsWith('.lua')))
 	);
 	const closeOver = toolCloser();
@@ -875,8 +973,43 @@ function repositoryPorts(files) {
 		closure: laneToolClosure(closeOver),
 		named: quotedReadPort(guarded),
 		siteClosure,
-		siteRead: siteReadPort(siteGuarded, siteClosure)
+		siteRead: siteReadPort(siteGuarded, siteClosure),
+		...(files.includes('package.json') && base !== null ? scriptPorts(base) : {})
 	};
+}
+
+/**
+ * For a package.json whose scripts alone changed, the lanes and whether the
+ * site jobs run one of them; nothing when a dependency or a pin changed too.
+ * @param {string} base
+ * @returns {{scriptLanes?: string[], siteScripts?: boolean}}
+ */
+function scriptPorts(base) {
+	const names = Classes.changedScripts(
+		git(['show', base + ':package.json']),
+		readRepoFile('package.json')
+	);
+	if (names === null) return {};
+	const spells = (text) =>
+		names.some((name) =>
+			new RegExp('npm(?: run)?[^\\n]* ' + escaped(name) + '(?![\\w:-])').test(text)
+		);
+	const lane = (name) =>
+		[
+			rel('github.workflows', 'ci-' + name + '.yml'),
+			rel('github') + '/actions/build-' + name + '/action.yml'
+		]
+			.map(readRepoFile)
+			.join('\n');
+	return {
+		scriptLanes: LANES.filter((name) => spells(lane(name))),
+		siteScripts: spells(siteJobsText(readRepoFile(rel('github.workflows', 'ci-common.yml'))))
+	};
+}
+
+/** A literal text as a regular expression source. */
+function escaped(text) {
+	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /** The files changed from a base to HEAD, or null when HEAD does not descend from it. */
@@ -894,109 +1027,125 @@ function changedSince(base) {
 
 // ==================================================
 // ==================================================
-// ======= 4/ Lane baselines ========================
+// ======= 4/ CI entry point ========================
 // ==================================================
 // ==================================================
 
-/**
- * For each lane and for the site chain, the head of the newest dev push whose
- * verdict for that lane (whose site judge, for the site chain) succeeded, or
- * null when none of the last runs proves it green.
- * @param {string} repository owner/name.
- * @param {(endpoint: string) => object} readApi Parsed GitHub API read.
- * @param {(sha: string) => boolean} descends Whether HEAD descends from a commit.
- * @param {Record<string, string>} [runs] Filled with the run id of each baseline found.
- * @param {(endpoints: string[]) => object[]} [readApis] Several reads at once.
- * @returns {Record<string, string|null>} Keyed by lane and site.
- */
-function laneBaselines(
-	repository,
-	readApi,
-	descends,
-	runs = {},
-	readApis = (endpoints) => endpoints.map(readApi)
-) {
-	if (!REPOSITORY_PATTERN.test(repository)) throw new Error('Invalid repository: ' + repository);
-	const prefix = '/repos/' + repository + '/actions';
-	const listing = readApi(
-		prefix +
-			'/workflows/ci.yml/runs?branch=dev&event=push&status=completed&per_page=' +
-			BASELINE_RUN_WINDOW
-	);
-	if (!listing || !Array.isArray(listing.workflow_runs))
-		throw new Error('The CI run listing is malformed.');
-	const baselines = Object.fromEntries(BASELINE_KEYS.map((key) => [key, null]));
-	if (listing.workflow_runs.some((run) => !SHA_PATTERN.test(run.head_sha)))
-		throw new Error('A dev run has no valid head SHA.');
-	const candidates = listing.workflow_runs.filter((run) => run.conclusion !== 'cancelled');
-	for (let at = 0; at < candidates.length; at += BASELINE_READ_AHEAD) {
-		if (BASELINE_KEYS.every((key) => baselines[key] !== null)) break;
-		const ahead = candidates
-			.slice(at, at + BASELINE_READ_AHEAD)
-			.filter((run) => descends(run.head_sha));
-		const verdicts = greenLaneVerdicts(
-			ahead.map((run) => prefix + '/runs/' + run.id + '/jobs?filter=latest'),
-			readApis
-		);
-		// Newest first: a key keeps the first run that proves it.
-		ahead.forEach((run, index) => {
-			for (const key of BASELINE_KEYS)
-				if (baselines[key] === null && verdicts[index].has(key)) {
-					baselines[key] = run.head_sha;
-					runs[key] = String(run.id);
-				}
-		});
+/** The native lanes the event and the manual choice selected. */
+function selectedLanes(env) {
+	const selected = {};
+	for (const lane of LANES) {
+		const value = env['CI_LANE_' + lane.toUpperCase()];
+		if (value !== 'true' && value !== 'false')
+			throw new Error('Invalid selected lane for ' + lane + ': ' + value);
+		selected[lane] = value === 'true';
 	}
-	return baselines;
+	return selected;
 }
 
 /**
- * For each run, the lanes whose verdict job succeeded, and site when its judge
- * did. The first pages are read together, then every page they announce.
- * @param {string[]} listings Job listing endpoint of each run.
- * @param {(endpoints: string[]) => object[]} readApis Several reads at once.
- * @returns {Set<string>[]} In the order of the listings.
+ * Reads what proves each part: the pull request's base for all of them, or the
+ * ledger of the last dev runs.
  */
-function greenLaneVerdicts(listings, readApis) {
-	const { API_PAGE_SIZE } = require('./github-api-page.cjs');
-	const pageOf = (endpoint, page) => endpoint + '&per_page=' + API_PAGE_SIZE + '&page=' + page;
-	const read = (endpoints) => {
-		const answers = readApis(endpoints);
-		for (const answer of answers)
-			if (!answer || !Array.isArray(answer.jobs) || typeof answer.total_count !== 'number')
-				throw new Error('The CI job listing is malformed.');
-		return answers;
-	};
-	const green = listings.map(() => new Set());
-	const record = (index, answer) => {
-		for (const job of answer.jobs) {
-			if (job.conclusion !== 'success') continue;
-			for (const lane of LANES)
-				if (job.name === LANE_TITLES[lane] + ' / ' + VERDICT_JOB) green[index].add(lane);
-			if (job.name === SITE_BASELINE_JOB) green[index].add('site');
-		}
-	};
-	const rest = [];
-	read(listings.map((endpoint) => pageOf(endpoint, 1))).forEach((answer, index) => {
-		record(index, answer);
-		for (let page = 2; page <= Math.ceil(answer.total_count / API_PAGE_SIZE); page += 1)
-			rest.push({ index, endpoint: pageOf(listings[index], page) });
-	});
-	read(rest.map((entry) => entry.endpoint)).forEach((answer, at) => record(rest[at].index, answer));
-	return green;
+function partLedger(env, io, repo, lots) {
+	const parts = PartPlan.runParts(lots);
+	if (env.CI_EVENT !== 'pull_request')
+		return Ledger.readLedger(env.GITHUB_REPOSITORY, parts, {
+			readApi: io.readApi,
+			readApis: io.readApis,
+			descends: (sha) => repo.changedSince(sha) !== null
+		});
+	if (!SHA_PATTERN.test(env.CI_PR_BASE || '')) throw new Error('Invalid pull request base.');
+	return Object.fromEntries(
+		Object.keys(parts).map((part) => [part, { base: env.CI_PR_BASE, run: '', red: null }])
+	);
 }
 
-// ==================================================
-// ==================================================
-// ======= 5/ CI entry point ========================
-// ==================================================
-// ==================================================
+/** Decides the site chain, and the run whose tested site a skipped one reuses. */
+function planSite(entry, planOf, event) {
+	const state = PartPlan.standing(entry, planOf);
+	const reached = state.plan?.site === true;
+	const site = {
+		runs: state.whole || reached,
+		reason: (reached ? state.plan.siteReason + ' — ' : '') + state.reason,
+		run: '',
+		sha: ''
+	};
+	if (site.runs) return site;
+	site.reason =
+		(state.plan === null ? '' : state.plan.siteReason + ', ') +
+		state.reason +
+		'; the deployment reuses the site that run tested';
+	// A pull request never deploys, so it names no run to reuse.
+	if (event !== 'pull_request') Object.assign(site, { run: entry.run, sha: entry.base });
+	return site;
+}
+
+/** The decisions of a run that does not narrow. */
+function completePlan(selected, reason) {
+	const lanes = {};
+	for (const lane of LANES)
+		lanes[lane] = {
+			runs: selected[lane],
+			tail: selected[lane],
+			scope: UnitScope.fullScope(lane, reason),
+			reason: selected[lane] ? reason : 'not selected',
+			reds: []
+		};
+	return {
+		lanes,
+		site: { runs: true, reason, run: '', sha: '' },
+		common: { scope: CommonScope.fullScope(), reasons: ['every lot: ' + reason], reds: [] },
+		features: []
+	};
+}
+
+/** The decisions of a dev push or a pull request. */
+function narrowedPlan(env, io, repo, selected) {
+	const lots = lotsOf(env.CI_REF);
+	const ledger = partLedger(env, io, repo, lots);
+	// One changed-file set per distinct proof.
+	const plans = new Map();
+	const planOf = (base) => {
+		if (!plans.has(base)) {
+			const files = repo.changedSince(base);
+			plans.set(base, files === null ? null : planImpact(files, repo.repositoryPorts(files, base)));
+		}
+		return plans.get(base);
+	};
+	const lanes = {};
+	for (const lane of LANES)
+		lanes[lane] = selected[lane]
+			? PartPlan.planLane(lane, {
+					rowEntry: (row) => ledger[lane + ':' + row],
+					tailEntry: ledger[lane],
+					planOf,
+					unitScope: repo.unitScope
+				})
+			: {
+					...completePlan(selected, '').lanes[lane],
+					runs: false,
+					tail: false,
+					reason: 'not selected'
+				};
+	const site = planSite(ledger.site, planOf, env.CI_EVENT);
+	const common = PartPlan.planCommon(lots, {
+		lotEntry: (feature) => ledger['common:' + feature],
+		planOf,
+		checksOf: repo.commonChecks
+	});
+	if (ledger.site.red !== null) common.reds.push(ledger.site.red.job);
+	const features = [...plans.values()].flatMap((plan) => plan?.features || []);
+	return { lanes, site, common, features: [...new Set(features)].sort() };
+}
 
 /**
- * Plans one CI run: the native lanes, each running lane's Unit scope, and
- * Common's site chain. Writes lane_<lane>, unit_scope_<lane> (the JSON the
- * lane receives), unit_rows_<lane> (its persisted summary), common_site, and,
- * when the site chain is skipped, site_source_run and site_source_sha: the
+ * Plans one CI run: the Unit rows and the tail of each native lane, the lots of
+ * Common and its site chain. Writes lane_<lane>, tail_<lane>, unit_scope_<lane>
+ * (the JSON the lane receives), unit_rows_<lane> (its persisted summary),
+ * common_site, common_scope (the JSON the Common jobs receive), common_checks
+ * (its persisted summary), carried_reds (the older reds this run runs again)
+ * and, when the site chain is skipped, site_source_run and site_source_sha: the
  * run whose tested site the deployment reuses, since its site inputs are the
  * same. A lane the manual selection left out stays out.
  * @param {object} env Process environment.
@@ -1009,131 +1158,76 @@ function greenLaneVerdicts(listings, readApis) {
  * @param {object} [io.repo] Repository seams for the tests.
  */
 function main(env, io) {
-	const repo = io.repo || { changedSince, repositoryPorts, unitScope: repositoryUnitScope };
-	const selected = {};
-	for (const lane of LANES) {
-		const value = env['CI_LANE_' + lane.toUpperCase()];
-		if (value !== 'true' && value !== 'false')
-			throw new Error('Invalid selected lane for ' + lane + ': ' + value);
-		selected[lane] = value === 'true';
-	}
+	const repo = io.repo || {
+		changedSince,
+		repositoryPorts,
+		unitScope: repositoryUnitScope,
+		commonChecks: repositoryChecks
+	};
+	const selected = selectedLanes(env);
 	const scope = narrowing({ event: env.CI_EVENT, ref: env.CI_REF, release: env.CI_RELEASE });
-	const rows = [];
-	let features = [];
-	const lanes = { ...selected };
-	const scopes = Object.fromEntries(
-		LANES.map((lane) => [lane, UnitScope.fullScope(lane, scope.reason)])
-	);
-	const site = { runs: true, reason: scope.reason, run: '', sha: '' };
-	if (!scope.narrow) {
-		for (const lane of LANES)
-			rows.push([lane, selected[lane], selected[lane] ? scope.reason : 'not selected']);
-	} else {
-		// One changed-file set per distinct baseline: a pull request has one,
-		// a dev push one per lane and one for the site chain.
-		let bases;
-		const baseRuns = {};
-		if (env.CI_EVENT === 'pull_request') {
-			if (!SHA_PATTERN.test(env.CI_PR_BASE || '')) throw new Error('Invalid pull request base.');
-			bases = Object.fromEntries(BASELINE_KEYS.map((key) => [key, env.CI_PR_BASE]));
-		} else {
-			bases = laneBaselines(
-				env.GITHUB_REPOSITORY,
-				io.readApi,
-				(sha) => repo.changedSince(sha) !== null,
-				baseRuns,
-				io.readApis
-			);
-		}
-		const plans = new Map();
-		const planOf = (base) => {
-			if (!plans.has(base)) {
-				const files = repo.changedSince(base);
-				plans.set(
-					base,
-					files === null ? null : { files, plan: planImpact(files, repo.repositoryPorts(files)) }
-				);
-			}
-			return plans.get(base);
-		};
-		for (const lane of LANES) {
-			if (!selected[lane]) {
-				rows.push([lane, false, 'not selected']);
-				continue;
-			}
-			const base = bases[lane];
-			if (base === null) {
-				rows.push([
-					lane,
-					true,
-					'no green ' + LANE_TITLES[lane] + ' verdict among the last dev pushes'
-				]);
-				continue;
-			}
-			const entry = planOf(base);
-			if (entry === null) {
-				rows.push([lane, true, 'HEAD does not descend from ' + base.slice(0, 12)]);
-				continue;
-			}
-			if (entry.files.length === 0) {
-				lanes[lane] = false;
-				rows.push([lane, false, 'not affected (no change since ' + base.slice(0, 12) + ')']);
-				continue;
-			}
-			features = [...new Set([...features, ...entry.plan.features])].sort();
-			lanes[lane] = entry.plan.lanes[lane];
-			if (lanes[lane]) scopes[lane] = repo.unitScope(lane, entry.plan, base);
-			rows.push([
-				lane,
-				lanes[lane],
-				(lanes[lane] ? entry.plan.reasons[lane] : 'not affected') +
-					' — ' +
-					entry.files.length +
-					' file(s) since ' +
-					base.slice(0, 12)
-			]);
-		}
-		const siteBase = bases.site;
-		if (siteBase === null) site.reason = 'no green site judge among the last dev pushes';
-		else {
-			const entry = planOf(siteBase);
-			const since = ' since ' + siteBase.slice(0, 12);
-			if (entry === null) site.reason = 'HEAD does not descend from ' + siteBase.slice(0, 12);
-			else if (entry.files.length > 0 && entry.plan.site)
-				site.reason = entry.plan.siteReason + ' — ' + entry.files.length + ' file(s)' + since;
-			else {
-				site.runs = false;
-				site.reason =
-					(entry.files.length === 0 ? 'no change' : entry.plan.siteReason) +
-					since +
-					'; the deployment reuses the site that run tested';
-				// A pull request never deploys, so it names no run to reuse.
-				if (env.CI_EVENT !== 'pull_request') {
-					site.run = baseRuns.site;
-					site.sha = siteBase;
-				}
-			}
-		}
-	}
-	for (const [lane, runs, reason] of rows)
-		io.log(LANE_TITLES[lane] + ' lane ' + (runs ? 'runs' : 'skipped') + ': ' + reason + '.');
+	const plan = scope.narrow
+		? narrowedPlan(env, io, repo, selected)
+		: completePlan(selected, scope.reason);
+	const { lanes, site, common } = plan;
+	const reds = [...new Set([...LANES.flatMap((lane) => lanes[lane].reds), ...common.reds])];
 	for (const lane of LANES)
-		if (lanes[lane])
-			io.log(
-				LANE_TITLES[lane] + ' Unit stage ' + scopes[lane].mode + ': ' + scopes[lane].reason + '.'
-			);
+		io.log(
+			PartPlan.LANE_TITLES[lane] +
+				' lane ' +
+				(lanes[lane].runs ? 'runs' : 'skipped') +
+				': ' +
+				lanes[lane].reason +
+				'.'
+		);
 	io.log('Common site chain ' + (site.runs ? 'runs' : 'skipped') + ': ' + site.reason + '.');
-	io.summary(summaryTable(scope, rows, features, { lanes, scopes, site }));
-	for (const lane of LANES) io.output('lane_' + lane + '=' + String(lanes[lane]) + '\n');
+	for (const red of reds) io.log('Still red from an older run, run again whole: ' + red + '.');
+	io.summary(summaryTable(scope, plan, reds));
+	for (const lane of LANES) io.output('lane_' + lane + '=' + String(lanes[lane].runs) + '\n');
 	for (const lane of LANES) {
-		const { mode, rows: unitRows, files } = scopes[lane];
-		io.output('unit_scope_' + lane + '=' + JSON.stringify({ mode, rows: unitRows, files }) + '\n');
-		io.output('unit_rows_' + lane + '=' + UnitScope.summary(scopes[lane]) + '\n');
+		const { mode, rows, whole, files } = lanes[lane].scope;
+		io.output('tail_' + lane + '=' + String(lanes[lane].tail) + '\n');
+		io.output('unit_scope_' + lane + '=' + JSON.stringify({ mode, rows, whole, files }) + '\n');
+		io.output(
+			'unit_rows_' +
+				lane +
+				'=' +
+				(lanes[lane].runs ? UnitScope.summary(lanes[lane].scope) : UnitScope.FULL) +
+				'\n'
+		);
 	}
 	io.output('common_site=' + String(site.runs) + '\n');
+	io.output('common_scope=' + JSON.stringify(common.scope) + '\n');
+	io.output('common_checks=' + CommonScope.summary(common.scope) + '\n');
+	io.output('carried_reds=' + carriedNames(reds) + '\n');
 	io.output('site_source_run=' + site.run + '\n');
 	io.output('site_source_sha=' + site.sha + '\n');
-	return lanes;
+	return Object.fromEntries(LANES.map((lane) => [lane, lanes[lane].runs]));
+}
+
+/** The older reds as one plan field: their names, cut with a count past its bound. */
+function carriedNames(reds) {
+	const kept = [];
+	for (const red of reds) {
+		if ([...kept, red].join(', ').length > MAX_CARRIED) break;
+		kept.push(red);
+	}
+	const more = reds.length - kept.length;
+	return kept.join(', ') + (more > 0 ? ' and ' + more + ' more' : '');
+}
+
+/**
+ * The JS checks a set of changes needs: the pre-push hook's own selection.
+ * @param {{files: object[]}} plan planImpact of the changes.
+ * @param {string} base Their base commit.
+ * @returns {Set<string>}
+ */
+function repositoryChecks(plan, base) {
+	const Verify = require('../test/verify-change.cjs');
+	return Verify.changeCheckIds(
+		plan.files.map((record) => record.file),
+		Verify.diffTextReader(base + '..HEAD')
+	);
 }
 
 /**
@@ -1172,6 +1266,7 @@ function nightly(repository, { readApi, dispatch, log }) {
 	);
 	if (!listing || !Array.isArray(listing.workflow_runs))
 		throw new Error('The CI run listing is malformed.');
+	const parts = PartPlan.runParts(lotsOf('refs/heads/dev'));
 	for (const run of listing.workflow_runs) {
 		if (run.status !== 'completed' && run.event === 'workflow_dispatch') {
 			log(
@@ -1182,11 +1277,14 @@ function nightly(repository, { readApi, dispatch, log }) {
 			return false;
 		}
 		if (run.status !== 'completed') continue;
-		const [green] = greenLaneVerdicts(
+		const [jobs] = Ledger.readJobs(
 			[prefix + '/actions/runs/' + run.id + '/jobs?filter=latest'],
 			(endpoints) => endpoints.map(readApi)
 		);
-		if (BASELINE_KEYS.every((key) => green.has(key))) {
+		const passed = new Set(
+			jobs.filter((job) => job.conclusion === 'success').map((job) => job.name)
+		);
+		if (Object.values(parts).every(({ proof }) => passed.has(proof))) {
 			log(
 				'Run ' +
 					run.id +
@@ -1202,76 +1300,38 @@ function nightly(repository, { readApi, dispatch, log }) {
 	return true;
 }
 
-/**
- * Renders the plan for the run summary.
- * @param {{narrow: boolean, reason: string}} scope
- * @param {Array<[string, boolean, string]>} rows Lane decisions.
- * @param {string[]} features Features touched.
- * @param {object} [details] Lane results, Unit scopes and the site decision.
- * @returns {string}
- */
-function summaryTable(scope, rows, features, details = null) {
-	const escape = (text) => String(text).replace(/\|/g, '\\|');
-	const lines = [
-		'## Change impact plan',
-		'',
-		'Scope: ' +
-			(scope.narrow
-				? 'narrowed to the changed files (' + scope.reason + ')'
-				: 'full (' + scope.reason + ')') +
-			'.',
-		'Common always runs its Unit and Integration stages. A nightly full run on dev catches what a narrowed run left out.',
-		'',
-		'| Job | Decision | Why |',
-		'| --- | --- | --- |',
-		...rows.map(
-			([lane, runs, reason]) =>
-				'| ' +
-				LANE_TITLES[lane] +
-				' | ' +
-				(runs ? 'runs' : 'skipped') +
-				' | ' +
-				escape(reason) +
-				' |'
-		)
-	];
-	if (details) {
-		for (const lane of LANES)
-			if (details.lanes[lane]) {
-				const unit = details.scopes[lane];
-				lines.push(
-					'| ' +
-						LANE_TITLES[lane] +
-						' Unit tests | ' +
-						(unit.mode === UnitScope.FULL
-							? 'every row'
-							: 'rows: ' +
-								(unit.rows.join(', ') || 'none') +
-								' (' +
-								unit.files.length +
-								' file(s))') +
-						' | ' +
-						escape(unit.reason) +
-						' |'
-				);
-			}
-		lines.push(
-			'| Common site chain | ' +
-				(details.site.runs ? 'runs' : 'skipped') +
-				' | ' +
-				escape(details.site.reason) +
-				' |'
-		);
-	}
-	lines.push(
-		'',
-		features.length
-			? 'Features touched: ' + features.join(', ') + '.'
-			: 'No feature domain touched.',
-		''
-	);
-	return lines.join('\n');
-}
+// Exported before the command line runs: verify-change, which a plan loads for its
+// test selection, requires this module back.
+module.exports = {
+	LANES,
+	SITE_CHAIN_JOBS,
+	INFRASTRUCTURE_PREFIXES,
+	INFRASTRUCTURE_FILES,
+	DOCS_PREFIXES,
+	classifyFile,
+	classifySiteFile,
+	siteStringReads,
+	siteReadPort,
+	siteToolClosure,
+	siteJobsText,
+	repositoryUnitScope,
+	lanesOfAppFile,
+	namesOf,
+	quotedReadPattern,
+	quotedReadsOf,
+	toolsNamedBy,
+	npmScriptsOf,
+	planImpact,
+	narrowing,
+	nightly,
+	laneToolClosure,
+	quotedReadPort,
+	MAX_GUARDED_NAMES,
+	toolsIndex,
+	repositoryPorts,
+	summaryTable,
+	main
+};
 
 if (require.main === module) {
 	try {
@@ -1311,36 +1371,3 @@ if (require.main === module) {
 		process.exitCode = 1;
 	}
 }
-
-module.exports = {
-	LANES,
-	SITE_CHAIN_JOBS,
-	SITE_BASELINE_JOB,
-	INFRASTRUCTURE_PREFIXES,
-	INFRASTRUCTURE_FILES,
-	DOCS_PREFIXES,
-	classifyFile,
-	classifySiteFile,
-	siteStringReads,
-	siteReadPort,
-	siteToolClosure,
-	siteJobsText,
-	repositoryUnitScope,
-	lanesOfAppFile,
-	namesOf,
-	quotedReadPattern,
-	quotedReadsOf,
-	toolsNamedBy,
-	npmScriptsOf,
-	planImpact,
-	narrowing,
-	laneBaselines,
-	nightly,
-	laneToolClosure,
-	quotedReadPort,
-	MAX_GUARDED_NAMES,
-	toolsIndex,
-	repositoryPorts,
-	summaryTable,
-	main
-};

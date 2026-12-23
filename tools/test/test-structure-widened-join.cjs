@@ -19,6 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const REPO = path.resolve(__dirname, '..', '..');
 const LEAVER = 'linux/ui/proxy_override.lua';
@@ -29,7 +30,7 @@ const TEXT =
 
 function run() {
 	// Once the step that moves the leaver has landed, the case is gone.
-	if (!fs.existsSync(path.join(REPO, 'apps/ergoptia', LEAVER))) {
+	if (!fs.existsSync(path.join(REPO, TREES_REL, LEAVER))) {
 		console.log('[OK] joins onto a scattered folder: the step has landed.');
 		return;
 	}

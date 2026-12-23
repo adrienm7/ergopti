@@ -21,7 +21,7 @@ Windows port of the LLM prediction subsystem. `llm_bridge.ahk` maintains a rolli
 
 LLM output diff-coloring (`process_prediction`) lives in the shared Lua canon
 `_shared/ai/engine/api/parser_core.lua`; the AHK port is `ai/engine/api/parser.ahk`, pinned to
-the same `_shared/tests/corpus/llm/process_prediction_vectors.json` golden corpus.
+the same `packages/services/ai/tests/common/unit/process_prediction_vectors.json` golden corpus.
 Its rewrite mode (a `REWRITE:` answer) is the one prediction whose erasure the
 accept path applies. `prediction/rewrite.ahk` ports `_shared/ai/engine/prediction/rewrite.lua` (the
 sentence a rewrite prompt rewrites, its token budget) and `prediction/prompt_action.ahk`

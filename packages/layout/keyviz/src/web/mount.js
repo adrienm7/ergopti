@@ -274,7 +274,8 @@ export function mountKeyviz(container, config) {
 	const tableHost = document.createElement('div');
 	tableHost.className = 'keyviz-table-host';
 	details.append(summary, tableHost);
-	root.append(toolbar, deadPanel, board, magnifier, status, legend);
+	// Under the board: above it, opening would push the key just clicked from under the pointer.
+	root.append(toolbar, board, deadPanel, magnifier, status, legend);
 	if (config.table !== false) root.append(details);
 	container.replaceChildren(root);
 
@@ -441,7 +442,7 @@ export function mountKeyviz(container, config) {
 			});
 		if (next.deadKey === null && previous.deadKey !== null) return labels.deadKeyClosed;
 		if (next.layer === 'all') return labels.deadKeyClosed;
-		const layer = Object.hasOwn(overlays(), next.layer)
+		const layer = Object.prototype.hasOwnProperty.call(overlays(), next.layer)
 			? (overlays()[next.layer]?.name ?? labels.layers[next.layer] ?? next.layer)
 			: (labels.layers[next.layer] ?? next.layer);
 		return format(labels.layerShown, { layer });
@@ -487,7 +488,10 @@ export function mountKeyviz(container, config) {
 					names.set(char, null);
 					answer.then((name) => {
 						names.set(char, name ?? null);
-						if (!destroyed && shownKeyId) refreshMagnifier();
+						if (destroyed || !shownKeyId) return;
+						refreshMagnifier();
+						// A name makes it taller: left where it was, it would cover its key.
+						placeMagnifier();
 					});
 				} else names.set(char, answer ?? null);
 			}
@@ -504,6 +508,24 @@ export function mountKeyviz(container, config) {
 		magnifier.innerHTML = renderMagnifier(view, key, textName);
 	}
 
+	/** Puts the magnifier above its key, or under it where there is no room. */
+	function placeMagnifier() {
+		const button = keyElement(shownKeyId);
+		if (!button) return;
+		// Measured from the left edge, where it has all its width: squeezed at its last
+		// place, it would have more lines there than where it goes.
+		magnifier.style.left = '0';
+		const keyBox = button.getBoundingClientRect();
+		const rootBox = root.getBoundingClientRect();
+		const box = magnifier.getBoundingClientRect();
+		let left = keyBox.left - rootBox.left + keyBox.width / 2 - box.width / 2;
+		left = Math.max(0, Math.min(left, rootBox.width - box.width));
+		let top = keyBox.top - rootBox.top - box.height - MAGNIFIER_GAP;
+		if (top < 0) top = keyBox.bottom - rootBox.top + MAGNIFIER_GAP;
+		magnifier.style.left = `${Math.round(left)}px`;
+		magnifier.style.top = `${Math.round(top)}px`;
+	}
+
 	function showMagnifier(keyId) {
 		if (state.magnifier === false) return;
 		const button = keyElement(keyId);
@@ -514,15 +536,7 @@ export function mountKeyviz(container, config) {
 		button.setAttribute('aria-describedby', magnifier.id);
 		refreshMagnifier();
 		magnifier.hidden = false;
-		const keyBox = button.getBoundingClientRect();
-		const rootBox = root.getBoundingClientRect();
-		const box = magnifier.getBoundingClientRect();
-		let left = keyBox.left - rootBox.left + keyBox.width / 2 - box.width / 2;
-		left = Math.max(0, Math.min(left, rootBox.width - box.width));
-		let top = keyBox.top - rootBox.top - box.height - MAGNIFIER_GAP;
-		if (top < 0) top = keyBox.bottom - rootBox.top + MAGNIFIER_GAP;
-		magnifier.style.left = `${Math.round(left)}px`;
-		magnifier.style.top = `${Math.round(top)}px`;
+		placeMagnifier();
 	}
 
 	function unmark() {
@@ -555,9 +569,12 @@ export function mountKeyviz(container, config) {
 		const target = event.target.closest('[data-key-id]');
 		if (!target) return;
 		const keyId = target.getAttribute('data-key-id');
-		if (Object.hasOwn(ARROWS, event.key) || Object.hasOwn(ROW_EDGES, event.key)) {
+		if (
+			Object.prototype.hasOwnProperty.call(ARROWS, event.key) ||
+			Object.prototype.hasOwnProperty.call(ROW_EDGES, event.key)
+		) {
 			const from = view.keys.find((key) => key.id === keyId);
-			const next = Object.hasOwn(ARROWS, event.key)
+			const next = Object.prototype.hasOwnProperty.call(ARROWS, event.key)
 				? nearestKey(view.keys, from, ARROWS[event.key])
 				: rowEdge(view.keys, from, ROW_EDGES[event.key]);
 			if (next) {

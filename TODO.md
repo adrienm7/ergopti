@@ -371,6 +371,18 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
+- **Compiled-module cache, to decide after a Mac measurement (maintainer, 2026-12-22: wait).** A boot compiles about 780
+  Lua modules from source each time. A cache compiled on the user's own Mac by its own engine would skip that.
+  Harness figures, Lua 5.4.6 on Linux, on a start-up of about 785 ms: 105 to 140 ms less when each source is compared
+  byte for byte (23 MB of cache), about 185 ms with its size, date and inode only (9 MB). (1) Measure first: on a Mac,
+  add up the « Boot stage requires » lines of the driver log; they time each module's load, its own code included, so
+  they are the most a cache could save. Under 100 ms, drop the idea. (2) The blocker is security, not staleness: Lua
+  does not verify bytecode, the user's cache folder is writable by any of their programs, and the driver would run it
+  with its Accessibility rights. Comparing the sources does not detect altered bytecode. It needs an authenticated
+  cache, for example signed with a key kept in the Keychain; whether that is feasible and keeps the gain is not known.
+  Linux's package (docs/memory/maintainer-decisions.md, 2026-11-11) is a different case: it belongs to the installed
+  tree. (3) Independent of the cache: `core/fs/adapters/toml_cache.lua` already runs Lua files from that same folder
+  (the parsed hotstring files). Load them as data, or authenticate them.
 - **Owned runtime reinstall over a complete install (field log 2026-12-16, 1.2.0).** Fixed: the install's stale step
   now retires the VirtualHIDDevice job, its plist and its ledger too (the first-install helper refused a loaded job
   after publishing, so every reinstall ended `install_cleanup_pending`); the shell relays the helper's trail after a
@@ -465,6 +477,12 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Linux
 
+- [ ] **A character the layout lacks holds the keyboard for about 240 ms** (measured 2026-12-23). On a US layout, the
+      expansion « thé » ran 141 ms in `hotstring.expand` and 225 to 245 ms in the whole `input.char` callback, against
+      2.7 ms for « TL;DR »: the « é » is on no key, so the whole text is pasted, and the waits around the paste run on the
+      input thread (`send_text` and its `sleep_ms` pauses in `hotstrings/engine/injector.lua`). A key pressed meanwhile waits
+      too (132 ms at the 95th percentile of a fast roll). Move the waits off the input thread, or type the character
+      another way. Measured with `tools/bench/linux_full_catalogue.py` while « the » was still in its text.
 - [ ] **Remove a layout without WebKitGTK** (2026-12-20). Without WebKitGTK and lgi the layout manager window
       cannot open, and its window-less fallback (`linux/layouts/ui/layout_manager/tray_actions.lua`) offers only
       install and activate: `M.uninstall` exists, but the native dialog has two buttons, so offering Activate or
@@ -591,8 +609,14 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       (maintainer decision of 2026-12-20): `src/` left with the registry mirrors and `static/` with
       `static/ergopti/linux` (plan section 9.8 part 3, 2026-12-21). Also done: `video` into
       `apps/video/` (82ba0c93, 2026-12-19), still an independent project with its own lockfile; `metrics` into
-      `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), its dashboards, shared tests and
-      core helpers left for later steps (plan 9.8).
+      `packages/services/metrics/` behind module mounts (07a1e783, 2026-12-20), then each driver's metrics and the shared
+      test tables of `ai`, `updater` and `metrics` (2026-12-22). Left, in order: `gestures` (prepared in
+      `tools/maintainer/package-moves/`), `actions` and `workflows`, `shortcuts`, the driver halves of `tap-hold`,
+      the drivers' own tests, then part 2 of the app in a quiet window (plan 9.8 and 9.12).
+- [ ] **Rename `_shared` to `common`, after v1.3** (plan 9.8, decided on 2026-12-22). One atomic change of the name
+      everywhere, the packages included: a checkout-only rename would leave every resolver accepting two names for ever.
+      It waits for v1.3 because the Linux updaters already installed probe `_shared/build_stamp.txt` in what they
+      download. It then ends the one exception to the `src/common` of the module template.
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
@@ -663,9 +687,10 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `src/common/index` and `src/<os>/index`; generated files only in `_generated/`. Add the `npm run new:module`
       scaffold. Done 2026-12-18: the structure gate (`test-module-structure.cjs`: unknown module-root folders, src/ and
       tests/ shapes, no `core`, unknown root and packages/ folders, shrinking `legacy` list in `manifest/paths.json`),
-      `npm run new:module` and the root npm workspaces. Left: the purity, parity-reason use, cases-replay,
-      entry-point and `_generated/` gates, and requiring a `module.json` in every `packages/<group>/` child, now
-      that `keyviz` has one (63fd8216fa).
+      `npm run new:module` and the root npm workspaces. Done 2026-12-22: the content gate (`test-module-template.cjs`: pure `src/common/`,
+      parity in `module.json` matching the folders, an index file per code folder, generated files in `_generated/` only),
+      whose ledger `tools/test/module-template-ledger.json` lists what is left to fix, with a reason each, and only shrinks.
+      Left: emptying that ledger, the cases-replay gate, and requiring a `module.json` in every `packages/<group>/` child.
 - [ ] **Mutation testing per module at 100 %** (maintainer, 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit

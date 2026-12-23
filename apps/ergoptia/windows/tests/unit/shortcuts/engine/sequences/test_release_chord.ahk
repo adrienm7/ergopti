@@ -171,3 +171,34 @@ _RELC_LayoutSwitch() {
 	_RELC_With("", (*) => AssertFalse(ShortcutSequencesMeetLayoutSwitch(), "and says nothing otherwise"))
 }
 Test("release chord: the Ctrl+Shift layout switch of Windows is read from its three values", _RELC_LayoutSwitch)
+
+
+
+
+
+; ================================
+; ================================
+; ======= 5/ The take-over =======
+; ================================
+; ================================
+
+; A driver that prepares beside the previous one must not hold the keyboard hook.
+_RELC_WatcherWaitsForTakeOver() {
+	global SHORTCUT_SEQUENCES_RUNTIME
+	Saved := SHORTCUT_SEQUENCES_RUNTIME
+	State := ReloadTakeOverNew()
+	Started := []
+	Own(Runtime) => ReloadTakeOver_Own(
+		_ShortcutSequencesOwnWatcher.Bind(Runtime, (Given) => Started.Push(Given["name"])), State)
+	try {
+		for Name in ["replaced", "running"] {
+			SHORTCUT_SEQUENCES_RUNTIME := Map("name", Name)
+			Own(SHORTCUT_SEQUENCES_RUNTIME)
+		}
+		AssertEqual(0, Started.Length, "nothing watches the keys before the take-over")
+		ReloadTakeOver("prepared", State)
+		AssertEqual(1, Started.Length, "a replaced runtime never starts its watcher")
+		AssertEqual("running", Started[1])
+	} finally SHORTCUT_SEQUENCES_RUNTIME := Saved
+}
+Test("release chord: the watcher waits for the driver to take over (sequences-take-over)", _RELC_WatcherWaitsForTakeOver)

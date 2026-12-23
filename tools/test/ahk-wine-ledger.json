@@ -1,9 +1,6 @@
 {
 	"wine": "wine-9.0",
 	"causes": {
-		"zone-exports": {
-			"why": "Wine 9 exports SystemTimeToTzSpecificLocalTimeEx and TzSpecificLocalTimeToSystemTimeEx from kernelbase, not from kernel32 as Windows does, so every metrics path that dates an event throws."
-		},
 		"thread-cycles": {
 			"why": "QueryThreadCycleTime answers « not implemented »; the deferred menu build probe needs it."
 		},
@@ -11,13 +8,13 @@
 			"why": "Wine ships a powershell.exe that does nothing and exits 0: no worker script runs."
 		},
 		"host-programs": {
-			"why": "Windows programs a real machine has and a prefix lacks: node.exe, git.exe, tar.exe and the .NET compiler."
+			"why": "Windows programs a real machine has and a prefix lacks: git.exe, tar.exe and the .NET compiler, with the libraries the Windows build makes with it."
 		},
 		"file-locks": {
 			"why": "Linux locks are advisory: the write, read or rename that a locked range or a handle opened without sharing refuses on Windows succeeds."
 		},
 		"rename-by-handle": {
-			"why": "Renaming a file by its handle with the POSIX or replace flags answers « request not supported »."
+			"why": "Renaming a file by its handle over an existing one is refused, so a second publication of the same file fails."
 		},
 		"reparse-points": {
 			"why": "mklink and directory junctions do not create reparse points the driver can read back."
@@ -52,14 +49,17 @@
 			"why": "cmd.exe expands ! and % in paths, re-encodes redirected bytes and prints nothing through some handles, unlike Windows' own."
 		},
 		"win32-details": {
-			"why": "A single Win32 answer differs: calendar validation, key names, memory counters, job membership, lowercase tables or invalid layout handles."
+			"why": "A single Win32 answer differs: calendar validation, key names, memory counters, job membership, lowercase tables, invalid layout handles or the end of session notifications, always refused."
 		},
-		"unexplained": {
-			"why": "Red in both full runs of 2026-12-22 and not investigated yet."
-		},
-		"timing": {
-			"why": "The outcome depends on timing on a loaded Wine desktop.",
+		"file-identity": {
+			"why": "Linux may give a new file the number of the one just deleted, so a replaced file can keep the identity the test expects to change.",
 			"unstable": true
+		},
+		"native-dialogs": {
+			"why": "Wine's own message box, folder picker and file dialog answer differently: default button, starting folder and shell view."
+		},
+		"webview2": {
+			"why": "No WebView2 runtime is installed: a test that opens the real browser stops when it creates its controller."
 		}
 	},
 	"tests": {
@@ -75,12 +75,6 @@
 			}
 		},
 		"meta/corpus": {
-			"test_corpus_keystats_metrics_maintenance.ahk": {
-				"corpus: a purge writes the shared tombstone (corpus-metrics-maintenance)": "zone-exports"
-			},
-			"test_corpus_terminators_and_llm_rows.ahk": {
-				"corpus: an AI event writes the shared row (corpus-terminator-llm-rows)": "zone-exports"
-			},
 			"test_corpus_updater_redirect.ahk": {
 				"updater redirect corpus: GET 301 remains GET": "powershell",
 				"updater redirect corpus: GET 303 remains GET": "powershell",
@@ -116,13 +110,6 @@
 				"updater redirect corpus: target userinfo refused": "powershell",
 				"updater redirect corpus: the count and the pending inventory are current": "powershell",
 				"updater redirect corpus: transport failure never follows Location": "powershell"
-			}
-		},
-		"meta/menu": {
-			"test_paused_handlers_never_silent.ahk": {
-				"pause: no configuration handler refuses a click in silence while paused (paused-handlers-never-silent)": "menu-loop",
-				"pause: the configuration handlers made to run while paused read no pause (paused-handlers-never-silent)": "menu-loop",
-				"pause: the local server rows run while paused and their rescan tells its wait (paused-handlers-never-silent)": "menu-loop"
 			}
 		},
 		"meta/platform/input": {
@@ -173,55 +160,20 @@
 				"llm menu: the IA submenu is built at its first open (llm-menu-built-at-first-open)": "thread-cycles"
 			}
 		},
+		"unit/ai/prediction": {
+			"test_failed_prediction_owner.ahk": {
+				"Debounce source privacy: allowed-stays retains native typed provenance (llm-debounce-source-privacy)": "injected-input",
+				"Debounce password source privacy: plain-stays retains actual secure-field provenance (llm-debounce-password-source-privacy)": "injected-input",
+				"Debounce private rolling context: excluded-switches-typed never taints fresh allowed native input (llm-debounce-private-retyped-context)": "injected-input",
+				"Debounce private rolling context: password-switches-typed never taints fresh allowed native input (llm-debounce-private-retyped-context)": "injected-input",
+				"Native prefix style privacy: style-plain-prefix retains actual capture-time style (llm-prefix-native-style-privacy)": "injected-input"
+			}
+		},
 		"unit/ai/servers": {
 			"test_curl_literal_paths.ahk": {
 				"curl command: exclamation paths stay literal (curl-literal-paths)": "console-bytes",
 				"curl command: percent paths stay literal (curl-literal-paths)": "console-bytes",
 				"curl command: retirement proves exact Job quiescence and preserves another curl (curl-wrapped-tree-retirement)": "win32-details"
-			},
-			"test_local_server_join.ahk": {
-				"Local join: acknowledged address and exact key update preserves model and backend": "timing",
-				"Local join: actual Windows WAL deletion lock keeps saved acknowledgment false": "timing",
-				"Local join: actual discovery admission saves and selects real encrypted private files": "timing",
-				"Local join: actual durable controller refusal rolls both private files back": "timing",
-				"Local join: actual durable model-view refusal rolls both private files back": "timing",
-				"Local join: failed constructor retires only established base owners": "timing",
-				"Local join: foreign post-durable source retains exact WAL debt without native selection": "timing",
-				"Local join: real final file reread cannot outlive the bounded native model claim": "timing",
-				"Local join: stale retained model refuses before real private writer admission": "timing",
-				"Local join: wrong originating real source cannot mint candidate during otherwise successful save": "timing"
-			},
-			"test_local_server_panel.ahk": {
-				"local server panel: actual native OnExit refusal still returns veto after repair exception": "timing",
-				"local server panel: actual resume remains unpublished until exact successful Finish": "timing",
-				"local server panel: canceled resume intent cannot borrow later Finish": "timing",
-				"local server panel: canceled shutdown queues exactly one post-unwind fresh build": "timing",
-				"local server panel: canceled shutdown waits for exact native HTTP cancellation debt": "timing",
-				"local server panel: cold canonical status creates no runtime source or callbacks": "timing",
-				"local server panel: cold status reads actual shared caption and order mutations": "timing",
-				"local server panel: controller invalidation suppresses old notification": "timing",
-				"local server panel: early boot unset sentinel is honest absence rather than shutdown debt": "timing",
-				"local server panel: equal-model accepted new cache suppresses old notification": "timing",
-				"local server panel: exact timer-stop debt survives retirement and cannot cancel successor": "timing",
-				"local server panel: failed post-Finish registration retains exact intent until actual repair": "timing",
-				"local server panel: newer model view suppresses old notification": "timing",
-				"local server panel: public lifecycle and report ports restore inherited Critical": "timing",
-				"local server panel: refused repair registration retains exact recoverable debt": "timing",
-				"local server panel: throwing repair registration retains exact recoverable debt": "timing",
-				"local server panel: unavailable canonical status creates no HTTP source or callbacks": "timing",
-				"local server panel: unavailable status reads actual shared caption and order mutations": "timing"
-			},
-			"test_local_server_panel_view_preparation.ahk": {
-				"local-server-cache-identity: equal-membership source refresh preserves exact old native debt until acknowledged": "timing",
-				"local-server-retire-final-settlement: final retry can complete closed-owner cancellation": "timing",
-				"local-server-retire-final-settlement: final retry can complete reversible cancellation": "timing",
-				"local-server-retire-final-settlement: unsettled closed-owner cancellation remains owned": "timing",
-				"local-server-retire-final-settlement: unsettled reversible cancellation remains owned": "timing",
-				"pause: the local server rows commit a model choice while paused, the sweep waits (paused-local-server-rows)": "timing"
-			},
-			"test_local_server_scope_cohort.ahk": {
-				"local scope refusal cohort: actual locked journal follows recovered scope": "timing",
-				"local scope refusal cohort: joined foreign image follows actual recovered scope": "timing"
 			},
 			"test_ollama_install_errors.ahk": {
 				"managed install errors: the PowerShell evidence names the cause by its codes (ollama-install-errors)": "powershell"
@@ -241,14 +193,6 @@
 			}
 		},
 		"unit/core/fs/sqlite": {
-			"test_query_failure.ahk": {
-				"SQLite query: a refused projection query yields a flagged partial read (sqlite-query-failure)": "zone-exports",
-				"SQLite query: failed paging retires candidate without advancing offsets (sqlite-query-failure)": "zone-exports",
-				"SQLite query: late aggregate failure stays a partial read mode=full (sqlite-query-late-publication)": "zone-exports",
-				"SQLite query: late aggregate failure stays a partial read mode=live (sqlite-query-late-publication)": "zone-exports",
-				"SQLite query: late aggregate failure stays a partial read mode=manifest (sqlite-query-late-publication)": "zone-exports",
-				"metrics worker: a partial read is shown flagged and never cached (windows-metrics-incomplete-read)": "zone-exports"
-			},
 			"test_readonly_clone.ahk": {
 				"SQLite readonly clone: 16 KiB unreadable pages reject the candidate (sqlite-readonly-clone-large-pages)": "file-locks",
 				"SQLite readonly clone: 64 KiB unreadable pages reject the candidate (sqlite-readonly-clone-large-pages)": "file-locks",
@@ -258,18 +202,18 @@
 				"SQLite readonly clone: unreadable pages=default reject a private disk candidate (sqlite-readonly-clone-read-failure)": "file-locks"
 			}
 		},
-		"unit/core/lifecycle/engine/shutdown": {
-			"test_uninstall.ahk": {
-				"Uninstall native policy: actual Windows CLI executes the removal and startup controls (uninstall-native-policy-cli)": "host-programs"
-			}
-		},
 		"unit/core/lifecycle/engine": {
 			"test_bundle_workspace_sweep.ahk": {
 				"bundle: a locked rollback is retried instead of leaking (bundle-workspace-locked-rollback)": "host-programs",
 				"bundle: a successful extraction leaves no workspace (bundle-workspace-happy-path)": "host-programs"
 			},
 			"test_dev_source.ahk": {
-				"dev source: native Windows interpreter choices refuse fallback before process effects (windows-dev-interpreter-native)": "host-programs"
+				"dev source: native Windows interpreter choices refuse fallback before process effects (windows-dev-interpreter-native)": "powershell"
+			}
+		},
+		"unit/core/lifecycle/engine/shutdown": {
+			"test_uninstall.ahk": {
+				"Uninstall native policy: actual Windows CLI executes the removal and startup controls (uninstall-native-policy-cli)": "powershell"
 			}
 		},
 		"unit/core/logger": {
@@ -365,12 +309,12 @@
 				"preview bubble pixels: a glyph no font draws is refused (a11y-pixels-2026-12-07)": "drawing",
 				"preview bubble pixels: each category glyph is drawn on its chip at 7:1 (a11y-pixels-2026-12-07)": "drawing",
 				"preview bubble pixels: the glyphs keep 7:1 under a contrast theme (a11y-pixels-2026-12-07)": "drawing"
-			},
-			"test_preview_window_reuse.ahk": {
-				"tooltip reuse: an in-place update costs a fraction of a rebuild (preview-window-reuse)": "timing"
 			}
 		},
 		"unit/core/ui/webview": {
+			"test_action_picker_native_engine.ahk": {
+				"Action picker native WebView: current close and reopen preserve the real page and private browser (action-picker-native-engine)": "webview2"
+			},
 			"test_changelog_restore_authority.ahk": {
 				"Changelog restore authority: actual click and terminal default writer dirty-pending (changelog-restore-authority)": "rename-by-handle",
 				"Changelog restore authority: actual click and terminal default writer healthy (changelog-restore-authority)": "rename-by-handle",
@@ -380,16 +324,12 @@
 			}
 		},
 		"unit/core/ui/windows": {
-			"test_manager_present_window.ahk": {
-				"windows: generated title policies execute with empty, quoted and semicolon prefixes (shared-window-titles)": "host-programs"
-			},
 			"test_native_dialog_titles.ahk": {
-				"native dialogs: actual captions and results follow customized shared policy (shared-window-titles)": "host-programs",
-				"native file picker: actual captions, filters and results follow customized shared policy (shared-window-titles)": "host-programs",
-				"native folder picker: actual captions, leases and retirement follow customized shared policy (shared-window-titles)": "host-programs"
+				"native dialogs: actual captions and results follow customized shared policy (shared-window-titles)": "native-dialogs",
+				"native folder picker: actual captions, leases and retirement follow customized shared policy (shared-window-titles)": "native-dialogs"
 			},
 			"test_native_file_filter_behavior.ahk": {
-				"native file filter: real shell items and All Files expose a no-filter mutation (shared-window-titles)": "host-programs"
+				"native file filter: real shell items and All Files expose a no-filter mutation (shared-window-titles)": "native-dialogs"
 			}
 		},
 		"unit/diagnostics/adapters/crash_report": {
@@ -412,16 +352,52 @@
 		},
 		"unit/diagnostics/engine/control": {
 			"test_driver_control_cli.ahk": {
-				"Driver control CLI: actual Windows result admission requires native PowerShell (control-cli-native-result)": "host-programs",
-				"Driver control CLI: actual Windows session admission requires native PowerShell (control-cli-native-session)": "host-programs"
+				"Driver control CLI: actual Windows result admission requires native PowerShell (control-cli-native-result)": "powershell",
+				"Driver control CLI: actual Windows session admission requires native PowerShell (control-cli-native-session)": "powershell"
 			}
 		},
 		"unit/diagnostics/ui/healthcheck": {
-			"test_logging.ahk": {
-				"diagnostics: the emitted snapshot is one INFO line carrying every field": "unexplained"
+			"test_collection_lifetime.ahk": {
+				"Diagnostics collection lifetime: current terminal owner remains retained (healthcheck-collection-lifetime)": "host-programs",
+				"Diagnostics collection lifetime: public successor releases retired owner (healthcheck-collection-lifetime)": "host-programs",
+				"Diagnostics collection admission: preserve a foreign request (healthcheck-session-namespace)": "host-programs",
+				"Diagnostics collection admission: refuse an existing empty namespace (healthcheck-session-namespace)": "host-programs",
+				"Diagnostics collection admission: create a fresh diagnostics parent (healthcheck-session-namespace)": "host-programs"
+			},
+			"test_collection_publish_owner.ahk": {
+				"Diagnostics collection: current terminal publication retains its exact owner (healthcheck-collection-publish-owner)": "host-programs",
+				"Diagnostics collection: successor survives an old terminal publication (healthcheck-collection-publish-owner)": "host-programs"
+			},
+			"test_pac_boundaries.ahk": {
+				"PAC boundary: exact one MiB UTF8 remains admitted by source and diagnostics (diagnostics-pac-byte-boundary)": "powershell",
+				"PAC boundary: UTF16 source bytes include BOM in their limit (diagnostics-pac-byte-boundary)": "powershell",
+				"PAC boundary: UTF16 normalization has its own UTF8 byte limit (diagnostics-pac-byte-boundary)": "powershell"
+			},
+			"test_pac_encoding.ahk": {
+				"PAC encoding: valid UTF16LE retains Unicode and legitimate replacement scalars (diagnostics-pac-encoding)": "powershell",
+				"PAC encoding: valid UTF16BE retains Unicode and legitimate replacement scalars (diagnostics-pac-encoding)": "powershell",
+				"PAC encoding: malformed UTF16LE remains refused by source and diagnostics (diagnostics-pac-encoding)": "powershell",
+				"PAC encoding: malformed UTF16BE remains refused by source and diagnostics (diagnostics-pac-encoding)": "powershell"
+			},
+			"test_pac_response.ahk": {
+				"PAC diagnostics: legitimate UTF-8 replacement scalar remains usable (diagnostics-pac-response)": "powershell",
+				"PAC diagnostics: oversized UTF-8 body respects actual worker byte limit (diagnostics-pac-response)": "powershell",
+				"PAC diagnostics: current ASCII source remains usable (diagnostics-pac-response)": "powershell",
+				"PAC diagnostics: malformed UTF-8 remains refused (diagnostics-pac-response)": "powershell"
+			},
+			"test_report_durable.ahk": {
+				"Diagnostics attachment: save native-lock requires complete native bytes (healthcheck-report-durable)": "file-locks",
+				"Diagnostics attachment: report native-lock requires complete native bytes (healthcheck-report-durable)": "file-locks",
+				"Diagnostics attachment: native lock exposes buffered false acceptance (healthcheck-report-durable)": "file-locks"
 			}
 		},
 		"unit/gestures/engine": {
+			"test_powershell_path_encoding.ahk": {
+				"Gesture PowerShell path: onboarding unicode=0 preserves the produced result identity (gesture-powershell-path-encoding)": "powershell",
+				"Gesture PowerShell path: onboarding unicode=1 preserves the produced result identity (gesture-powershell-path-encoding)": "powershell",
+				"Gesture PowerShell path: restart unicode=0 preserves the produced result identity (gesture-powershell-path-encoding)": "powershell",
+				"Gesture PowerShell path: restart unicode=1 preserves the produced result identity (gesture-powershell-path-encoding)": "powershell"
+			},
 			"test_restart_worker_device_tree.ahk": {
 				"gestures: a refused touchpad restart publishes its reason (touchpad-restart-nested-devices)": "powershell",
 				"gestures: a touchpad whose devices nest restarts as a success (touchpad-restart-nested-devices)": "powershell"
@@ -449,20 +425,12 @@
 				"Public command counted stdout: nul-type preserves or explicitly refuses the complete capture (user-command-counted-output)": "console-bytes"
 			}
 		},
-		"unit/hotstrings/engine/catalogue": {
-			"test_count_units.ahk": {
-				"hotstring units: failed recount preserves the durable image (hotstring-count-units)": "zone-exports",
-				"hotstring units: first declaration refreshes historical days (hotstring-count-units)": "zone-exports",
-				"hotstring units: marked Windows and unmarked scalar devices coexist (hotstring-count-units)": "zone-exports",
-				"hotstring units: recovered recount retries an unchanged ledger (hotstring-recount-retry)": "zone-exports",
-				"hotstring units: writer receipts preserve native Unicode counts (hotstring-count-units)": "zone-exports"
+		"unit/hotstrings": {
+			"test_magic_key_rules.ahk": {
+				"magic key rules: the real French AZERTY gives u-grave (magic-key-default)": "keyboard-layouts"
 			}
 		},
 		"unit/hotstrings/engine/engine": {
-			"test_build_inserts_covers_emitted_types.ahk": {
-				"build-inserts-covers-emitted-types: every emitted type produces an insert": "zone-exports",
-				"build-inserts-covers-emitted-types: the LLM failure event lands in events_system": "zone-exports"
-			},
 			"test_engine_main.ahk": {
 				"HSE Unicode completion consumes its complete UTF-16 span (unicode-erase)": "edit-surrogates",
 				"HSE Unicode erase preserves the native preceding character (unicode-erase)": "edit-surrogates",
@@ -492,11 +460,6 @@
 				"prefix unicode-time-gate: case-conform live dispatch uses complete typed timing identity": "injected-input",
 				"prefix unicode-time-gate: supplementary completion key preserves the preceding scalar": "edit-surrogates",
 				"prefix unicode-time-gate: supplementary penultimate scalar admits timed STAR": "injected-input"
-			}
-		},
-		"unit/hotstrings": {
-			"test_magic_key_rules.ahk": {
-				"magic key rules: the real French AZERTY gives u-grave (magic-key-default)": "keyboard-layouts"
 			}
 		},
 		"unit/keyboard/engine/tap_hold": {
@@ -562,13 +525,20 @@
 			}
 		},
 		"unit/metrics/adapters": {
+			"test_apps_dom_native.ahk": {
+				"Metrics Apps native DOM: pick and edit round-trip through real dialogs, store and projection workers (metrics-apps-dom-native)": "webview2"
+			},
 			"test_live_restart_native.ahk": {
-				"metrics-master-live-20261212: keystats drains and opens again in one process": "zone-exports"
+				"metrics-master-live-20261212: keystats drains and opens again in one process": "win32-details"
 			}
 		},
-		"unit/metrics/engine/apps": {
-			"test_category_projection.ahk": {
-				"Keystats app categories: warm and cold projections keep the latest value (app-category-projection)": "zone-exports"
+		"unit/metrics/engine": {
+			"test_arrival_fifo.ahk": {
+				"Keystats native omitted-unit history: two-highs preserves both successive Backspaces (keystats-native-revoked-high-backspace)": "edit-surrogates"
+			},
+			"test_full_id_recovery.ahk": {
+				"keystats: reject noncanonical date case 3 (state-calendar-validation)": "win32-details",
+				"keystats: reject noncanonical date case 4 (state-calendar-validation)": "win32-details"
 			}
 		},
 		"unit/metrics/engine/capture": {
@@ -577,47 +547,15 @@
 				"device recovery: native denied listing and restored fresh history": "access-control"
 			}
 		},
-		"unit/metrics/engine/context": {
-			"test_system_duration_accounting.ahk": {
-				"system accounting: cold, tail and obsolete cache preserve durations (system-duration-accounting)": "zone-exports",
-				"system accounting: passive categories and legacy resume events agree (system-duration-accounting)": "zone-exports"
-			},
-			"test_system_missing_durations.ahk": {
-				"system duration: absent lock metadata survives cold and incremental replay (system-missing-durations)": "zone-exports",
-				"system duration: absent sleep metadata survives cold and incremental replay (system-missing-durations)": "zone-exports",
-				"system duration: absent wake metadata survives cold and incremental replay (system-missing-durations)": "zone-exports"
-			},
-			"test_system_watcher_intervals.ahk": {
-				"system watchers: actual callbacks reach SQL and manifest totals (system-watcher-intervals)": "zone-exports"
-			}
-		},
 		"unit/metrics/engine/ergonomics": {
 			"test_roi_prune_bounded.ahk": {
 				"ROI lowercase: real StrLower matches all qualified scalar and context vectors (roi-lowercase-native-corpus)": "win32-details"
-			},
-			"test_walker_title_cap_enforced.ahk": {
-				"Reader window title app owner: cross-app (window-title-app-attribution)": "zone-exports",
-				"Reader window title app owner: same-app control (window-title-app-attribution)": "zone-exports",
-				"reader: scoped title replay preserves neighboring days (title-cap-count-conservation)": "zone-exports",
-				"reader: title cap retains counts after focus replay (title-cap-count-conservation)": "zone-exports",
-				"reader: title cap retains durations across flushes (title-cap-count-conservation)": "zone-exports"
 			}
 		},
 		"unit/metrics/engine/journal": {
 			"test_event_id.ahk": {
 				"keystats event id: refused recovery read tail=0 (event-id-read-refusal)": "file-locks",
 				"keystats event id: refused recovery read tail=8 (event-id-read-refusal)": "file-locks"
-			},
-			"test_ingest_encryption_retry.ahk": {
-				"Keystats ingestion: encryption retry disk (ingest-encryption-retry)": "zone-exports",
-				"Keystats ingestion: encryption retry mixed (ingest-encryption-retry)": "zone-exports",
-				"Keystats ingestion: encryption retry pending (ingest-encryption-retry)": "zone-exports",
-				"Keystats ingestion: state refusal after SQL append replays exactly once (ingest-state-retry)": "zone-exports"
-			},
-			"test_ingest_network_quiet.ahk": {
-				"Keystats ingestion: a drained mark never covers another journal day (config-folder-network-latency)": "zone-exports",
-				"Keystats ingestion: an idle tick over a drained journal touches no file, disk (config-folder-network-latency)": "zone-exports",
-				"Keystats ingestion: an idle tick over a drained journal touches no file, pending (config-folder-network-latency)": "zone-exports"
 			},
 			"test_native_write.ahk": {
 				"keystats: journal native receipt existing=0 locked=1 (keystats-journal-native-write)": "file-locks",
@@ -628,497 +566,84 @@
 				"keystats: native journal read refusal offset=0 preserves progress (journal-read-progress)": "file-locks",
 				"keystats: native journal read refusal offset=4096 preserves progress (journal-read-progress)": "file-locks"
 			},
-			"test_rollover_recovery.ahk": {
-				"keystats: recoverable day transition blank-batch-drain (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition changed (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition delete (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition final (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition malformed (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition prepare (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition replaced (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition restore (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition same-after-proof (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition swap-after-proof (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition torn-drain (rollover-state-recovery)": "zone-exports",
-				"keystats: recoverable day transition undelimited-drain (rollover-state-recovery)": "zone-exports"
-			},
-			"test_sql.ahk": {
-				"KL_BuildInserts: 'clipboard_copy' (first value of its case group) is not silently dropped (switch-fallthrough-bug)": "zone-exports",
-				"KL_BuildInserts: 'hotstring_near_miss' (first value of its case group) is not silently dropped (switch-fallthrough-bug)": "zone-exports",
-				"KL_BuildInserts: 'mouse_click' (first value of its case group) is not silently dropped (switch-fallthrough-bug)": "zone-exports",
-				"KL_BuildInserts: 'network_change' (first value of its case group) is not silently dropped (switch-fallthrough-bug)": "zone-exports",
-				"KL_BuildInserts: 'roi_snapshot' (first value of its case group) is not silently dropped (switch-fallthrough-bug)": "zone-exports",
-				"KL_BuildInserts: 'volume_change' (first value of its case group) is not silently dropped (switch-fallthrough-bug)": "zone-exports",
-				"KL_BuildInserts: 'window_resize' (first value of its case group) is not silently dropped (switch-fallthrough-bug)": "zone-exports",
-				"KL_BuildInserts: LLM usage and cost survive durable ingestion": "zone-exports",
-				"KL_BuildInserts: clipboard_copy reaches events_clipboard instead of being silently skipped (F21)": "zone-exports",
-				"KL_BuildInserts: llm_accepted reaches events_llm instead of being silently skipped (F19)": "zone-exports",
-				"KL_BuildInserts: llm_dismissed reaches events_llm instead of being silently skipped (F19)": "zone-exports",
-				"KL_BuildInserts: llm_generation reaches events_llm instead of being silently skipped (F19)": "zone-exports",
-				"KL_BuildInserts: llm_suggested reaches events_llm instead of being silently skipped (F19)": "zone-exports",
-				"KL_BuildInserts: volume_change reaches events_av instead of being silently skipped (F21)": "zone-exports",
-				"KL_BuildInserts: vpn_connected reaches events_network instead of being silently skipped (F21)": "zone-exports",
-				"keystats SQL: every event kind replays with stable journal identity (journal-stable-event-id)": "zone-exports"
-			},
 			"test_sql_native_write.ahk": {
 				"keystats: native SQL receipt existing=0 locked=1 (keystats-sql-native-write)": "file-locks",
 				"keystats: native SQL receipt existing=1 locked=1 (keystats-sql-native-write)": "file-locks"
 			}
 		},
 		"unit/metrics/engine/metrics": {
-			"test_delivery_sequence.ahk": {
-				"metrics delivery: nested diagnostic owns its seed (metrics-delivery-sequence)": "zone-exports",
-				"metrics delivery: nested invalid-validation owns its seed (metrics-delivery-sequence)": "zone-exports",
-				"metrics delivery: nested post owns its seed (metrics-delivery-sequence)": "zone-exports",
-				"metrics delivery: nested read owns its seed (metrics-delivery-sequence)": "zone-exports",
-				"metrics delivery: nested validation owns its seed (metrics-delivery-sequence)": "zone-exports"
-			},
 			"test_history_seed.ahk": {
-				"metrics history seed: changed projection declines live (metrics-seed-projection-format)": "zone-exports",
-				"metrics history seed: changed projection declines manifest (metrics-seed-projection-format)": "zone-exports",
-				"metrics history seed: changed timings decline live (metrics-seed-timings)": "zone-exports",
-				"metrics history seed: changed timings decline manifest (metrics-seed-timings)": "zone-exports",
-				"metrics history seed: malformed metadata fails closed and clones ownership (metrics-history-seed)": "zone-exports",
-				"metrics history seed: old-day (metrics-history-seed)": "zone-exports",
-				"metrics history seed: producer declines live on historical append (metrics-seed-producer)": "zone-exports",
-				"metrics history seed: producer declines live on same-size rewrite (metrics-seed-rewrite)": "zone-exports",
-				"metrics history seed: producer declines manifest on historical append (metrics-seed-producer)": "zone-exports",
-				"metrics history seed: producer declines manifest on same-size rewrite (metrics-seed-rewrite)": "zone-exports",
-				"metrics history seed: projection format is required and typed (metrics-seed-projection-format)": "zone-exports",
-				"metrics history seed: removed (metrics-history-seed)": "zone-exports",
-				"metrics history seed: replacement (metrics-history-seed)": "zone-exports",
-				"metrics history seed: rollover (metrics-history-seed)": "zone-exports",
-				"metrics history seed: tail reread requires consumed modification receipt (metrics-seed-rewrite)": "zone-exports",
-				"metrics history seed: today (metrics-history-seed)": "zone-exports",
-				"metrics history seed: unchanged (metrics-history-seed)": "zone-exports",
-				"metrics history seed: unclassified (metrics-history-seed)": "zone-exports"
+				"metrics history seed: old-day (metrics-history-seed)": "rename-by-handle"
 			},
-			"test_manifest_json.ahk": {
-				"manifest JSON: Apps publication preserves payload and cache bytes (metrics-apps-encoded-manifest)": "zone-exports"
-			},
-			"test_prefetch_history_presence.ahk": {
-				"metrics prefetch: all projections use one captured day (metrics-projection-midnight)": "zone-exports",
-				"metrics prefetch: historical presence distinguishes replacement from delta (metrics-history-presence)": "zone-exports",
-				"metrics prefetch: reopen after live retains history (metrics-history-reopen)": "zone-exports",
-				"metrics prefetch: reopen after manifest retains history (metrics-history-reopen)": "zone-exports"
+			"test_native_sender_identity.ahk": {
+				"Metrics native sender: the current COM core reaches the real refresh host (metrics-native-sender-identity)": "webview2",
+				"Metrics native sender: another COM core at the same URL is refused before the current core succeeds (metrics-native-other-core)": "webview2"
 			},
 			"test_range_date_types.ahk": {
 				"metrics range: calendar case 4 (metrics-range-calendar)": "win32-details",
 				"metrics range: calendar case 5 (metrics-range-calendar)": "win32-details"
-			},
-			"test_rebuild_snapshots.ahk": {
-				"metrics publisher native64: complete long measured cost and adaptive budget (metrics-publisher-native64)": "zone-exports",
-				"metrics publisher native64: partial long gap offset -1 (metrics-publisher-native64)": "zone-exports",
-				"metrics publisher native64: partial long gap offset 0 (metrics-publisher-native64)": "zone-exports",
-				"metrics publisher native64: partial long gap offset 1 (metrics-publisher-native64)": "zone-exports",
-				"metrics publisher-clock: cross-boundary native 32ms partial cost": "zone-exports",
-				"metrics publisher-clock: cross-boundary native adaptive partial budget": "zone-exports",
-				"metrics publisher-clock: cross-boundary native partial cadence": "zone-exports",
-				"metrics publisher-clock: ordinary 32ms partial cost": "zone-exports",
-				"metrics publisher-clock: ordinary adaptive partial budget": "zone-exports",
-				"metrics publisher-clock: ordinary partial cadence": "zone-exports",
-				"metrics publisher-clock: partial write refusal preserves retry": "zone-exports",
-				"metrics rebuild: the worker publishes its progress (metrics-rebuild-progress)": "zone-exports",
-				"metrics rebuild: the worker publishes the newest days first (metrics-rebuild-partial)": "zone-exports"
-			},
-			"test_store_projection.ahk": {
-				"metrics projection: real producer qualifies its RAM snapshot (metrics-store-isolation)": "zone-exports",
-				"metrics projection: refused write preserves last good RAM (metrics-projection-write-refusal)": "zone-exports"
 			}
 		},
 		"unit/metrics/engine/privacy": {
-			"test_text_cipher.ahk": {
-				"KL_BuildInserts: encrypts the text column when encryption is on": "zone-exports",
-				"KL_BuildInserts: stores plaintext when encryption is off (unchanged default)": "zone-exports",
-				"cipher-raw-ingress: KL_BuildInserts seals marker-prefixed typed text": "zone-exports"
-			},
-			"test_text_migration.ahk": {
-				"KL_Mig durability: closed-stage validation gates the atomic move (AHK-077)": "zone-exports",
-				"KL_Mig durability: failed FlushFileBuffers cannot publish a stage (AHK-077)": "zone-exports",
-				"KL_Mig lifecycle: marker failure withholds SUCCESS and retains O(1) retry": "zone-exports",
-				"KL_Mig lifecycle: suspended ticks do zero I/O and resume one continuation": "zone-exports",
-				"KL_Mig posture sync: refused reverse start retains trusted RAM posture (migration-posture-start-refusal-debt)": "zone-exports",
-				"KL_Mig: a failure mid-pass leaves data.sql untouched": "zone-exports",
-				"KL_Mig: a half-converted ledger converges without double-wrapping": "zone-exports",
-				"KL_Mig: a second pass over a converted ledger is a no-op": "zone-exports",
-				"KL_Mig: a tick landing mid-slice yields instead of re-entering": "zone-exports",
-				"KL_Mig: another device's rows are never touched": "zone-exports",
-				"KL_Mig: disabling decrypts the stored rows in place": "zone-exports",
-				"KL_Mig: disabling restores marker-prefixed typed text literally (WCR-001)": "zone-exports",
-				"KL_Mig: enabling encrypts the rows already in data.sql": "zone-exports",
-				"KL_Mig: no key means no rewrite at all": "zone-exports",
-				"KL_Mig: only the two typed-text columns are rewritten": "zone-exports",
-				"KL_Mig: the ingest guard is raised for the duration of the pass": "zone-exports",
-				"KL_Mig: the posture sync converts once and then stays quiet": "zone-exports"
+			"test_transfer.ahk": {
+				"Statistics transfer: a file made as macOS and Linux do is imported (vault-transfer)": "host-programs",
+				"Statistics transfer: every ledger comes back on another computer with the code alone (vault-transfer)": "host-programs",
+				"Statistics transfer: a changed file is refused before anything is written (vault-transfer)": "host-programs",
+				"Metrics vault rows: create, renew, transfer, copy and import through the menu (vault-commands)": "host-programs"
 			}
 		},
 		"unit/metrics/engine/reader": {
-			"test_encrypted_rebuild.ahk": {
-				"Keystats reader: encrypted restart rebuild matches plaintext projections (audit-ahk-004)": "zone-exports"
-			},
-			"test_klr_append_compensation.ahk": {
-				"KLR reader: compensated append cannot poison an equal-size retry (klr-append-compensation)": "zone-exports",
-				"KLR reader: pre-guard images cannot certify compensated bytes (klr-append-compensation)": "zone-exports",
-				"KLR reader: warm refresh cannot expose an unconfirmed append (klr-append-compensation)": "zone-exports"
-			},
 			"test_klr_cache_admission.ahk": {
-				"KLR durable cache: a replaced ledger refuses the image (klr-reader-durable-cache)": "zone-exports",
-				"KLR durable cache: ambiguous tuple image forces rebuild (walker-composite-cache)": "zone-exports",
-				"KLR durable cache: an unknown device ledger refuses the image (klr-reader-durable-cache)": "zone-exports",
-				"KLR durable cache: legacy JSON image forces rebuild (walker-json-cache-version)": "zone-exports",
-				"KLR durable cache: lossy title image forces rebuild (title-cap-count-conservation)": "zone-exports",
-				"KLR durable cache: missing canonical Wi-Fi mobility forces rebuild (wifi-dashboard-kpi-owner)": "zone-exports",
-				"KLR durable cache: mixed daily activity image forces rebuild (session-replay-day-scope)": "zone-exports",
-				"KLR durable cache: mixed daily corrections image forces rebuild (correction-replay-day-scope)": "zone-exports",
-				"KLR durable cache: mixed daily ergonomics image forces rebuild (ergo-replay-day-scope)": "zone-exports",
-				"KLR durable cache: mixed daily trigger credits force rebuild (trigger-credit-day-scope)": "zone-exports",
-				"KLR durable cache: pre-collision-fix image forces rebuild (klr-newest-first-collision)": "zone-exports",
-				"KLR durable cache: readonly ownership cannot become resident (klr-readonly-image)": "zone-exports",
-				"KLR durable cache: readonly reader fences atomic publication (klr-readonly-image)": "zone-exports",
-				"KLR durable cache: readonly reuse disposable=0 (klr-readonly-image)": "zone-exports",
-				"KLR durable cache: readonly reuse disposable=1 (klr-readonly-image)": "zone-exports",
-				"KLR durable cache: window visit counts force reconstruction as typing counts (window-title-app-attribution)": "zone-exports"
+				"KLR durable cache: a replaced ledger refuses the image (klr-reader-durable-cache)": "file-identity"
 			},
 			"test_klr_cache_copy_failure.ahk": {
-				"KLR cache: failed native memory copy retains validated image (klr-cache-copy-failure)": "zone-exports",
-				"KLR cache: page size=16384 survives copy refusal and private restore (klr-cache-copy-failure)": "zone-exports",
-				"KLR cache: page size=65536 survives copy refusal and private restore (klr-cache-copy-failure)": "zone-exports"
-			},
-			"test_klr_cache_date_scope.ahk": {
-				"KLR replay: daily correction counters are scope-independent (correction-replay-day-scope)": "zone-exports",
-				"KLR replay: daily corrections preserve interleaved (correction-replay-day-scope)": "zone-exports",
-				"KLR replay: daily corrections preserve recovery (correction-replay-day-scope)": "zone-exports",
-				"KLR replay: daily corrections preserve split (correction-replay-day-scope)": "zone-exports",
-				"KLR replay: daily ergonomic streaks are scope-independent (ergo-replay-day-scope)": "zone-exports",
-				"KLR replay: daily ergonomics preserve interleaved transitions (ergo-replay-day-scope)": "zone-exports",
-				"KLR replay: daily ergonomics preserve reset transitions (ergo-replay-day-scope)": "zone-exports",
-				"KLR replay: daily hotstring trigger credit boundary (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily hotstring trigger credit deleted (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily hotstring trigger credit interleaved (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily hotstring trigger credit owned (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily hotstring trigger credit split (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily llm trigger credit boundary (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily llm trigger credit deleted (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily llm trigger credit interleaved (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily llm trigger credit owned (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily llm trigger credit split (trigger-credit-day-scope)": "zone-exports",
-				"KLR replay: daily sessions are independent of replay scope (session-replay-day-scope)": "zone-exports",
-				"KLR replay: interleaved dates retain daily activity (session-replay-day-scope)": "zone-exports",
-				"KLR replay: split flushes retain terminal daily activity (session-replay-day-scope)": "zone-exports"
-			},
-			"test_klr_cache_encryption.ahk": {
-				"KLR cache: encrypted ledgers never publish clear ordered events (klr-cache-encryption)": "zone-exports",
-				"KLR cache: encryption toggles preserve mixed-history replay (klr-cache-encryption-toggle)": "zone-exports",
-				"KLR cache: main-schema ordered payloads cannot enter publication (klr-cache-encryption)": "zone-exports",
-				"KLR cache: obsolete clear-bearing images are discarded before rebuilding (klr-cache-encryption)": "zone-exports",
-				"KLR cache: rejected metadata publication cleans its stage and remains retryable (klr-cache-encryption)": "zone-exports",
-				"KLR cache: unsafe stored image worker=0 is upgraded (klr-cache-payload-upgrade)": "zone-exports",
-				"KLR cache: unsafe stored image worker=1 is upgraded (klr-cache-payload-upgrade)": "zone-exports",
-				"KLR cache: unsafe table spelling=KLR_READER_TYPING_PAYLOAD refuses publication (klr-cache-payload-case)": "zone-exports",
-				"KLR cache: unsafe table spelling=Klr_Reader_Typing_Payload refuses publication (klr-cache-payload-case)": "zone-exports",
-				"KLR cache: warm encrypted replay excludes unaffected history (klr-cache-encryption)": "zone-exports",
-				"KLR thinking pauses: encrypted legacy-cache preserves numeric history without persisted clear payload (klr-thinking-pause-encrypted)": "zone-exports",
-				"KLR thinking pauses: encrypted resident-counts preserves numeric history without persisted clear payload (klr-thinking-pause-encrypted)": "zone-exports"
+				"KLR cache: failed native memory copy retains validated image (klr-cache-copy-failure)": "file-locks",
+				"KLR cache: page size=16384 survives copy refusal and private restore (klr-cache-copy-failure)": "file-locks",
+				"KLR cache: page size=65536 survives copy refusal and private restore (klr-cache-copy-failure)": "file-locks"
 			},
 			"test_klr_cache_failed_refresh.ahk": {
-				"KLR durable cache: failed refresh preserves published rows and offsets (klr-cache-failed-refresh)": "zone-exports",
-				"KLR durable cache: page size=16384 preserves failed refresh and retry (klr-cache-failed-refresh)": "zone-exports",
-				"KLR durable cache: page size=65536 preserves failed refresh and retry (klr-cache-failed-refresh)": "zone-exports"
-			},
-			"test_klr_cache_offsets.ahk": {
-				"KLR cache: fractional consumed offset forces rebuild (klr-cache-offsets)": "zone-exports",
-				"KLR cache: fractional offset cannot be published (klr-cache-offset-publication)": "zone-exports",
-				"KLR cache: negative consumed offset forces rebuild (klr-cache-offsets)": "zone-exports",
-				"KLR cache: negative offset cannot be published (klr-cache-offset-publication)": "zone-exports",
-				"KLR cache: offset beyond consumed snapshot forces rebuild (klr-cache-offsets)": "zone-exports"
+				"KLR durable cache: failed refresh preserves published rows and offsets (klr-cache-failed-refresh)": "rename-by-handle",
+				"KLR durable cache: page size=16384 preserves failed refresh and retry (klr-cache-failed-refresh)": "rename-by-handle",
+				"KLR durable cache: page size=65536 preserves failed refresh and retry (klr-cache-failed-refresh)": "rename-by-handle"
 			},
 			"test_klr_cache_publication_order.ahk": {
-				"KLR cache: invalid peer format_version permits rebuild (klr-cache-publication-order)": "zone-exports",
-				"KLR cache: invalid peer payload permits rebuild (klr-cache-publication-order)": "zone-exports",
-				"KLR cache: invalid peer walker_timings permits rebuild (klr-cache-publication-order)": "zone-exports",
-				"KLR cache: locked target preserves old image and permits retry (klr-cache-target-refusal)": "zone-exports",
-				"KLR cache: mapped SQLite reader preserves image and permits retry (klr-cache-target-refusal)": "zone-exports",
-				"KLR cache: older worker cannot replace newer image (klr-cache-publication-order)": "zone-exports",
-				"KLR cache: ordinary SQLite reader preserves image and permits retry (klr-cache-target-refusal)": "zone-exports",
-				"KLR cache: publication guard excludes peers and survives failure (klr-cache-publication-order)": "zone-exports",
-				"KLR cache: publication order respects every device (klr-cache-publication-order)": "zone-exports"
-			},
-			"test_klr_cache_rejection_identity.ahk": {
-				"KLR cache: failed open cannot delete a peer publication (klr-cache-rejection-identity)": "zone-exports",
-				"KLR cache: stale rejection preserves a peer publication (klr-cache-rejection-identity)": "zone-exports",
-				"KLR cache: stale rejection preserves an in-place repair (klr-cache-rejection-identity)": "zone-exports"
+				"KLR cache: invalid peer format_version permits rebuild (klr-cache-publication-order)": "rename-by-handle",
+				"KLR cache: invalid peer payload permits rebuild (klr-cache-publication-order)": "rename-by-handle",
+				"KLR cache: invalid peer walker_timings permits rebuild (klr-cache-publication-order)": "rename-by-handle",
+				"KLR cache: locked target preserves old image and permits retry (klr-cache-target-refusal)": "rename-by-handle",
+				"KLR cache: mapped SQLite reader preserves image and permits retry (klr-cache-target-refusal)": "rename-by-handle",
+				"KLR cache: older worker cannot replace newer image (klr-cache-publication-order)": "rename-by-handle",
+				"KLR cache: ordinary SQLite reader preserves image and permits retry (klr-cache-target-refusal)": "rename-by-handle",
+				"KLR cache: publication order respects every device (klr-cache-publication-order)": "rename-by-handle"
 			},
 			"test_klr_cache_save_cadence.ahk": {
-				"KLR cache cadence: expired timestamp and publication (klr-cache-save-cadence)": "zone-exports",
-				"KLR cache cadence: future timestamp and publication (klr-cache-save-cadence)": "zone-exports",
-				"KLR cache cadence: invalid timestamp and publication (klr-cache-save-cadence)": "zone-exports",
-				"KLR cache cadence: recent timestamp and publication (klr-cache-save-cadence)": "zone-exports",
-				"KLR cache cadence: refused timestamp and publication (klr-cache-save-cadence)": "zone-exports"
-			},
-			"test_klr_cache_sql_read_failure.ahk": {
-				"KLR cache: busy metadata retains the reusable image (klr-cache-sql-read-failure)": "zone-exports",
-				"KLR cache: reject missing metadata table (klr-cache-sql-read-failure)": "zone-exports",
-				"KLR cache: reject non-database file (klr-cache-sql-read-failure)": "zone-exports"
-			},
-			"test_klr_cache_stages.ahk": {
-				"KLR cache stages: clean up before a cold rebuild (klr-cache-stage-ownership)": "zone-exports",
-				"KLR cache stages: native64-one reaps an actual dead producer in the native tick domain (klr-cache-stage-native64)": "zone-exports",
-				"KLR cache stages: native64-wide reaps an actual dead producer in the native tick domain (klr-cache-stage-native64)": "zone-exports",
-				"KLR cache stages: retain SQLite recovery companions (klr-cache-stage-ownership)": "zone-exports",
-				"KLR cache stages: retain a locked stage and retry after close (klr-cache-stage-ownership)": "zone-exports",
-				"KLR cache stages: retain unknown content despite a matching name (klr-cache-stage-ownership)": "zone-exports",
-				"KLR cache stages: retire a dead producer and preserve live ownership (klr-cache-stage-ownership)": "zone-exports",
-				"KLR cache stages: retire missing Wi-Fi mobility images (wifi-dashboard-kpi-owner)": "zone-exports",
-				"KLR cache stages: retire obsolete window visit count images (window-title-app-attribution)": "zone-exports",
-				"KLR cache stages: retire pre-collision-fix stages (klr-cache-stage-ownership)": "zone-exports",
-				"KLR cache stages: retire pre-key-codec stages (walker-composite-stage)": "zone-exports",
-				"KLR cache stages: retire the previous cache format (klr-cache-stage-ownership)": "zone-exports"
-			},
-			"test_klr_cache_timings.ahk": {
-				"KLR cache: changed pause threshold matches cold replay (klr-cache-timings)": "zone-exports",
-				"KLR cache: images without timing metadata rebuild (klr-cache-timings)": "zone-exports",
-				"KLR cache: invalidate changed AUTO_REPEAT_MAX_DELAY_MS (klr-cache-timings)": "zone-exports",
-				"KLR cache: invalidate changed BURST_GAP_MS (klr-cache-timings)": "zone-exports",
-				"KLR cache: invalidate changed HOLD_THRESHOLD_MS (klr-cache-timings)": "zone-exports",
-				"KLR cache: invalidate changed MAX_KEYSTROKE_DELAY_MS (klr-cache-timings)": "zone-exports",
-				"KLR cache: invalidate changed SESSION_GAP_MS (klr-cache-timings)": "zone-exports",
-				"KLR cache: invalidate changed THINK_PAUSE_MS (klr-cache-timings)": "zone-exports",
-				"KLR cache: malformed timing metadata rebuilds (klr-cache-timings)": "zone-exports"
-			},
-			"test_klr_candidate_live_retry.ahk": {
-				"KLR candidate: rejected live drain preserves raw tail and batch for retry (klr-candidate-live-retry)": "zone-exports"
-			},
-			"test_klr_category_order.ahk": {
-				"KLR category: backward clock preserves reserved screen order (klr-category-order)": "zone-exports",
-				"KLR category: latest empty category preserves prior nonempty value (klr-category-order)": "zone-exports",
-				"KLR category: tied timestamps retain the event-id tiebreaker (klr-category-order)": "zone-exports"
-			},
-			"test_klr_clear_failure.ahk": {
-				"KLR rejects aggregate clear failure warm=0 (klr-clear-failure)": "zone-exports",
-				"KLR rejects aggregate clear failure warm=1 (klr-clear-failure)": "zone-exports"
-			},
-			"test_klr_closed_comment_refresh.ahk": {
-				"KLR refresh: complete event with closed comment=0 remains visible (klr-closed-comment-refresh)": "zone-exports",
-				"KLR refresh: complete event with closed comment=1 remains visible (klr-closed-comment-refresh)": "zone-exports"
-			},
-			"test_klr_cold_projection_failure.ahk": {
-				"KLR cold projection: SQL refusal keeps its actual cause (klr-cold-projection-failure)": "zone-exports",
-				"KLR cold projection: decode refusal keeps its actual cause (klr-cold-projection-failure)": "zone-exports"
-			},
-			"test_klr_consumed_ledger_identity.ahk": {
-				"KLR cache: incremental and restored identities track consumed offsets (klr-consumed-ledger-identity)": "zone-exports",
-				"KLR cache: reject already poisoned legacy image (klr-legacy-provenance)": "zone-exports",
-				"KLR cache: reject identity replaced after consumption (klr-consumed-ledger-identity)": "zone-exports",
-				"KLR cache: same-file same-size rewrite repair (klr-same-size-rewrite)": "zone-exports",
-				"KLR cache: same-file same-size rewrite restore (klr-same-size-rewrite)": "zone-exports",
-				"KLR cache: same-file same-size rewrite save (klr-same-size-rewrite)": "zone-exports",
-				"KLR cache: same-file same-size rewrite warm (klr-same-size-rewrite)": "zone-exports",
-				"KLR cache: store prefix lowercase (klr-store-path-spelling)": "zone-exports",
-				"KLR cache: store prefix uppercase (klr-store-path-spelling)": "zone-exports",
-				"KLR cache: warm same-size replacement rebuilds consumed identity (klr-consumed-ledger-identity)": "zone-exports"
-			},
-			"test_klr_durable_cache.ahk": {
-				"KLR durable cache: a cached refresh equals a cold rebuild (klr-reader-durable-cache)": "zone-exports",
-				"KLR durable cache: a refreshed day does not chain n-grams to the day before (klr-reader-durable-cache)": "zone-exports",
-				"KLR durable cache: a torn tail abandons the refresh (klr-reader-durable-cache)": "zone-exports",
-				"KLR durable cache: an unchanged ledger returns the cached image (klr-reader-durable-cache)": "zone-exports",
-				"KLR durable cache: publishing the image is throttled (klr-reader-durable-cache)": "zone-exports"
+				"KLR cache cadence: expired timestamp and publication (klr-cache-save-cadence)": "rename-by-handle",
+				"KLR cache cadence: future timestamp and publication (klr-cache-save-cadence)": "rename-by-handle",
+				"KLR cache cadence: invalid timestamp and publication (klr-cache-save-cadence)": "rename-by-handle",
+				"KLR cache cadence: refused timestamp and publication (klr-cache-save-cadence)": "rename-by-handle"
 			},
 			"test_klr_ledger_listing_failure.ahk": {
-				"KLR listing: cache refusal preserves the disk image (klr-ledger-listing-failure)": "zone-exports",
-				"KLR listing: cold reader refuses native access denial (klr-ledger-listing-failure)": "zone-exports",
-				"KLR listing: warm reader refuses native access denial (klr-ledger-listing-failure)": "zone-exports",
-				"KLR source: locked journal preserves reusable image (klr-locked-ledger-cache)": "zone-exports"
+				"KLR listing: cache refusal preserves the disk image (klr-ledger-listing-failure)": "access-control",
+				"KLR listing: cold reader refuses native access denial (klr-ledger-listing-failure)": "access-control",
+				"KLR listing: warm reader refuses native access denial (klr-ledger-listing-failure)": "access-control"
 			},
 			"test_klr_ledger_read_refusal.ahk": {
-				"KLR reader: incremental NUL tail preserves raw and derived rows (klr-ledger-incremental-nul)": "zone-exports",
-				"KLR reader: native NUL hole leading=0 retains all events (klr-ledger-native-nul)": "zone-exports",
-				"KLR reader: native NUL hole leading=1 retains all events (klr-ledger-native-nul)": "zone-exports",
 				"KLR reader: native byte-lock refusal cannot become EOF cold=0 (klr-ledger-read-refusal)": "file-locks",
-				"KLR reader: native byte-lock refusal cannot become EOF cold=1 (klr-ledger-read-refusal)": "zone-exports"
-			},
-			"test_klr_live_drain_failure.ahk": {
-				"KLR invalidates a cache after rejected rollback (klr-live-drain-failure)": "zone-exports"
+				"KLR reader: native byte-lock refusal cannot become EOF cold=1 (klr-ledger-read-refusal)": "file-locks"
 			},
 			"test_klr_multi_ledger_retry.ahk": {
-				"KLR retry: locked sibling=1 disposable=0 (klr-multi-ledger-read-retry)": "zone-exports",
-				"KLR retry: locked sibling=1 disposable=1 (klr-multi-ledger-read-retry)": "zone-exports",
-				"KLR retry: locked sibling=2 disposable=0 (klr-multi-ledger-read-retry)": "zone-exports",
-				"KLR retry: locked sibling=2 disposable=1 (klr-multi-ledger-read-retry)": "zone-exports",
-				"KLR retry: torn sibling=1 disposable=0 (klr-multi-ledger-retry)": "zone-exports",
-				"KLR retry: torn sibling=1 disposable=1 (klr-multi-ledger-retry)": "zone-exports",
-				"KLR retry: torn sibling=2 disposable=0 (klr-multi-ledger-retry)": "zone-exports",
-				"KLR retry: torn sibling=2 disposable=1 (klr-multi-ledger-retry)": "zone-exports"
-			},
-			"test_klr_newest_first_rebuild.ahk": {
-				"KLR rebuild native64: checkpoint long gap offset -1 (klr-segmented-native64)": "zone-exports",
-				"KLR rebuild native64: checkpoint long gap offset 0 (klr-segmented-native64)": "zone-exports",
-				"KLR rebuild native64: checkpoint long gap offset 1 (klr-segmented-native64)": "zone-exports",
-				"KLR rebuild native64: round long gap offset -1 (klr-segmented-native64)": "zone-exports",
-				"KLR rebuild native64: round long gap offset 0 (klr-segmented-native64)": "zone-exports",
-				"KLR rebuild native64: round long gap offset 1 (klr-segmented-native64)": "zone-exports",
-				"KLR rebuild: a killed worker resumes from its checkpoint (klr-rebuild-resume)": "zone-exports",
-				"KLR rebuild: a replaced ledger discards the checkpoint (klr-rebuild-resume)": "zone-exports",
-				"KLR rebuild: a reused event key keeps its first copy (klr-newest-first-collision)": "zone-exports",
-				"KLR rebuild: a torn tail is left to the next refresh (klr-newest-first-torn-tail)": "zone-exports",
-				"KLR rebuild: ambiguous tuple checkpoints restart safely (walker-composite-checkpoint)": "zone-exports",
-				"KLR rebuild: checkpoint interval 59999 from 100000 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: checkpoint interval 59999 from 4294967280 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: checkpoint interval 60000 from 100000 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: checkpoint interval 60000 from 4294967280 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: checkpoint interval 60001 from 100000 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: checkpoint interval 60001 from 4294967280 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: duplicates within one transaction keep the first copy (klr-newest-first-collision)": "zone-exports",
-				"KLR rebuild: newest day is rolled up first and the end is exact (klr-newest-first-rebuild)": "zone-exports",
-				"KLR rebuild: observer failure releases ownership from 100000 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: observer failure releases ownership from 4294967280 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: obsolete first-copy checkpoints restart safely (klr-rebuild-resume)": "zone-exports",
-				"KLR rebuild: refused guard preserves the exact published image (klr-rebuild-guard-caller)": "zone-exports",
-				"KLR rebuild: round interval 14999 from 100000 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: round interval 14999 from 4294967280 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: round interval 15000 from 100000 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: round interval 15000 from 4294967280 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: round interval 15001 from 100000 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: round interval 15001 from 4294967280 (klr-segmented-clock)": "zone-exports",
-				"KLR rebuild: same-frame duplicates keep the first copy (klr-newest-first-collision)": "zone-exports",
-				"KLR thinking pauses: old format6 checkpoints restart through actual replay (klr-thinking-pause-checkpoint)": "zone-exports"
+				"KLR retry: locked sibling=1 disposable=0 (klr-multi-ledger-read-retry)": "file-locks",
+				"KLR retry: locked sibling=1 disposable=1 (klr-multi-ledger-read-retry)": "file-locks",
+				"KLR retry: locked sibling=2 disposable=0 (klr-multi-ledger-read-retry)": "file-locks",
+				"KLR retry: locked sibling=2 disposable=1 (klr-multi-ledger-read-retry)": "file-locks"
 			},
 			"test_klr_overlay_refresh.ahk": {
-				"KLR overlay refresh: a statement failing mid-apply leaves the shared image intact (klr-overlay-refresh-2026-11-20)": "zone-exports",
-				"KLR overlay refresh: an overlay out of growth room fails loud and leaves the image intact (klr-overlay-refresh-2026-11-20)": "zone-exports",
-				"KLR overlay refresh: readers of the shared image never see a refresh in progress (klr-overlay-refresh-2026-11-20)": "zone-exports",
-				"KLR overlay refresh: the refresh equals a cold rebuild row for row and leaves the shared file alone (klr-overlay-refresh-2026-11-20)": "zone-exports"
-			},
-			"test_klr_projection_late_page_failure.ahk": {
-				"KLR projection: late page refusal preserves image and retries (klr-projection-late-page)": "zone-exports",
-				"KLR projection: second page COMMIT refusal preserves image and retries (klr-projection-late-page)": "zone-exports"
-			},
-			"test_klr_projection_paging.ahk": {
-				"KLR projection: a later SQL write failure preserves the durable image (klr-projection-late-sql-failure)": "zone-exports",
-				"KLR projection: a later page failure preserves the durable image (klr-projection-late-failure)": "zone-exports"
-			},
-			"test_klr_projection_sql_failure.ahk": {
-				"KLR projection: final title refusal preserves durable offsets (title-replay-native-failure)": "zone-exports"
+				"KLR overlay refresh: the refresh equals a cold rebuild row for row and leaves the shared file alone (klr-overlay-refresh-2026-11-20)": "rename-by-handle"
 			},
 			"test_klr_rebuild_publication.ahk": {
-				"KLR rebuild: a truncated ledger renews the reusable image (klr-rebuild-publication)": "zone-exports",
-				"KLR rebuild: failed recovery preserves the image and retries (klr-rebuild-publication)": "zone-exports",
-				"KLR rebuild: forget unpublished ledger after file removal (klr-unpublished-ledger-removal)": "zone-exports",
-				"KLR rebuild: forget unpublished ledger after root removal (klr-unpublished-ledger-removal)": "zone-exports",
-				"KLR rebuild: replaced ledger renews the reusable image immediately (klr-rebuild-publication)": "zone-exports",
-				"KLR rebuild: resident recovery cannot publish a disk image (klr-rebuild-publication)": "zone-exports"
-			},
-			"test_klr_replay_scope.ahk": {
-				"KLR replay scope: an app the tail did not touch is not replayed, a system event replays the day (klr-replay-scope-2026-11-20)": "zone-exports",
-				"KLR replay scope: an app-scoped refresh equals a cold rebuild row for row (klr-replay-scope-2026-11-20)": "zone-exports"
-			},
-			"test_klr_resident_refresh.ahk": {
-				"KLR resident refresh: later SQL failure preserves the published projection (klr-resident-refresh)": "zone-exports",
-				"KLR resident refresh: transaction failure BEGIN rejects partial publication (klr-resident-refresh)": "zone-exports",
-				"KLR resident refresh: transaction failure COMMIT rejects partial publication (klr-resident-refresh)": "zone-exports",
-				"KLR resident refresh: transaction failure ROLLBACK rejects partial publication (klr-resident-refresh)": "zone-exports"
-			},
-			"test_klr_sql_operational_retry.ahk": {
-				"SQLite reader: late database refusal rolls back the entire tail (reader-sql-late-refusal)": "zone-exports",
-				"SQLite reader: resident retries after a database refusal (reader-sql-operational-retry)": "zone-exports"
-			},
-			"test_klr_utc_offset_migration.ahk": {
-				"KLR cache: a partial or refused utc_offset_min migration keeps every row and recovers (klr-utc-offset-migration)": "zone-exports",
-				"KLR cache: an image saved before utc_offset_min migrates and accepts raw INSERTs again (klr-utc-offset-migration)": "zone-exports"
-			},
-			"test_klr_utc_offset_rows.ahk": {
-				"KMD-1: a journal stamp of now converts with the zone's offset (utc-offset-rows)": "zone-exports",
-				"KMD-1: a purge tombstone in UTC removes the rows up to its instant (utc-offset-rows)": "zone-exports",
-				"KMD-1: every raw-row writer stores ts in UTC and utc_offset_min (utc-offset-rows)": "zone-exports",
-				"KMD-1: the reader's replay and rollups read each row shape in local time (utc-offset-rows)": "zone-exports",
-				"KMD-1: winter, summer and year-end stamps keep their own offset (utc-offset-rows)": "zone-exports"
-			},
-			"test_klr_worker_memory_bound.ahk": {
-				"KLR worker: a cold build, a refresh, a newest-first build and an upgrade keep the reader image out of memory (klr-worker-memory-bound-2026-09-27)": "zone-exports"
-			},
-			"test_manifest_contract.ahk": {
-				"KLR thinking pauses numeric domain: binary-float retains finite projection semantics (klr-thinking-pause-numeric-domain)": "zone-exports",
-				"KLR thinking pauses numeric domain: int64-limit retains finite projection semantics (klr-thinking-pause-numeric-domain)": "zone-exports",
-				"KLR thinking pauses numeric domain: ordinary-float retains finite projection semantics (klr-thinking-pause-numeric-domain)": "zone-exports",
-				"KLR thinking pauses: legacy numeric rows and changed thresholds preserve actual manual semantics (klr-thinking-pause-numeric)": "zone-exports",
-				"Keystats context clock ACK: app-control respects accepted-row and native-stop ownership (context-clock-ack-owner)": "zone-exports",
-				"Keystats context clock ACK: app-stop respects accepted-row and native-stop ownership (context-clock-ack-owner)": "zone-exports",
-				"Keystats context clock ACK: title-control respects accepted-row and native-stop ownership (context-clock-ack-owner)": "zone-exports",
-				"Keystats context clock ACK: title-stop respects accepted-row and native-stop ownership (context-clock-ack-owner)": "zone-exports",
-				"Keystats context tail: complete-control consumes only independently acknowledged intervals (context-tail-retry-owner)": "zone-exports",
-				"Keystats context tail: partial-retry consumes only independently acknowledged intervals (context-tail-retry-owner)": "zone-exports",
-				"Keystats context tail: privacy-terminal consumes only independently acknowledged intervals (context-tail-retry-owner)": "zone-exports",
-				"Keystats context tail: transition-retry consumes only independently acknowledged intervals (context-tail-retry-owner)": "zone-exports",
-				"Keystats final context: switch-control survives cold durable aggregation (final-context-duration-owner)": "zone-exports",
-				"Keystats final context: terminal survives cold durable aggregation (final-context-duration-owner)": "zone-exports",
-				"Keystats live projection: chars retains visible same-day typing inventory through the genuine frontend (klr-live-deep-inventory)": "zone-exports",
-				"Keystats live projection: deep retains visible same-day typing inventory through the genuine frontend (klr-live-deep-inventory)": "zone-exports",
-				"Keystats pointer distance: direct-movement-only survives actual flush to canonical SQL (mouse-distance-flush-owner)": "zone-exports",
-				"Keystats pointer distance: periodic-movement-only survives actual flush to canonical SQL (mouse-distance-flush-owner)": "zone-exports",
-				"Keystats pointer distance: with-click-control survives actual flush to canonical SQL (mouse-distance-flush-owner)": "zone-exports",
-				"Keystats reader shared think-pause corpus: simple_typing_3_chars survives canonical SQL projection (reader-think-pause-corpus)": "zone-exports",
-				"Keystats reader shared think-pause corpus: typing_with_think_pause survives canonical SQL projection (reader-think-pause-corpus)": "zone-exports",
-				"Semantic media history: compatible warm cache private upgrade": "zone-exports",
-				"Semantic media history: upgraded image persists for future worker": "zone-exports"
-			},
-			"test_query_catalogue.ahk": {
-				"Keystats query catalogue: typing and LLM events store their rows (keystats-write-catalogue)": "zone-exports"
-			},
-			"test_sql_fail_loud.ahk": {
-				"(ahk4-01-walker-replay-diagnostic) consumer failure keeps root context": "zone-exports",
-				"Keystats reader: corrupt SQL publishes no cache or offset (reader-sql-fail-loud)": "zone-exports",
-				"Keystats reader: failed delta preserves last good state before retry (reader-sql-fail-loud)": "zone-exports",
-				"Keystats reader: invalid warm delta preserves last good state before repair (reader-sql-fail-loud)": "zone-exports",
-				"Keystats reader: multi-ledger retry replays every discarded tail (reader-sql-fail-loud)": "zone-exports",
-				"Keystats reader: same-length repaired tail invalidates its pending snapshot (reader-sql-fail-loud)": "zone-exports"
-			}
-		},
-		"unit/metrics/engine": {
-			"test_app_pair_projection_contract.ahk": {
-				"Keystats: structured app pair storage 1 days (app-pair-storage-contract)": "zone-exports",
-				"Keystats: structured app pair storage 2 days (app-pair-storage-contract)": "zone-exports"
-			},
-			"test_arrival_fifo.ahk": {
-				"Keystats native omitted-unit history: two-highs preserves both successive Backspaces (keystats-native-revoked-high-backspace)": "edit-surrogates"
-			},
-			"test_full_id_recovery.ahk": {
-				"Keystats identity domain: allocation-exhausted preserves source and canonical append ownership (event-id-domain-owner)": "zone-exports",
-				"Keystats identity domain: ordinary preserves source and canonical append ownership (event-id-domain-owner)": "zone-exports",
-				"Keystats identity domain: recovery-exhausted preserves source and canonical append ownership (event-id-domain-owner)": "zone-exports",
-				"keystats: journal identity array retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity bad-before-valid retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity boolean-false retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity boolean-true retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity escaped-boolean retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity final-boolean retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity final-number retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity float retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity negative retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity nested-boolean retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity null retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity number retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity object retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity quoted-boolean retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity string retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity valid-before-bad retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: journal identity zero retains native row ownership (journal-identity-numeric-provenance)": "zone-exports",
-				"keystats: reject noncanonical date case 3 (state-calendar-validation)": "zone-exports",
-				"keystats: reject noncanonical date case 4 (state-calendar-validation)": "zone-exports",
-				"keystats: state checkpoint boolean=0 cannot block real journal ingestion (state-numeric-ingest-boundary)": "zone-exports",
-				"keystats: state checkpoint boolean=1 cannot block real journal ingestion (state-numeric-ingest-boundary)": "zone-exports"
-			},
-			"test_native64_clock.ahk": {
-				"Keystats native64: accepted close records survive real SQLite serialization (keystats-watcher-native64)": "zone-exports"
-			},
-			"test_shortcut_projection.ahk": {
-				"Keystats reader: live shortcut ingest survives idempotent cold rebuild (shortcut-projection)": "zone-exports"
-			},
-			"test_torn_ledger_tail.ahk": {
-				"keystats: boot repair after a commit tail keeps the ledger readable (torn-ledger-tail)": "zone-exports",
-				"keystats: boot repair after a complete tail keeps the ledger readable (torn-ledger-tail)": "zone-exports",
-				"keystats: boot repair after a fake-commit tail keeps the ledger readable (torn-ledger-tail)": "zone-exports",
-				"keystats: boot repair after a literal tail keeps the ledger readable (torn-ledger-tail)": "zone-exports",
-				"keystats: boot repair after a utf8 tail keeps the ledger readable (torn-ledger-tail)": "zone-exports"
+				"KLR rebuild: failed recovery preserves the image and retries (klr-rebuild-publication)": "file-identity",
+				"KLR rebuild: replaced ledger renews the reusable image immediately (klr-rebuild-publication)": "file-identity",
+				"KLR rebuild: resident recovery cannot publish a disk image (klr-rebuild-publication)": "file-identity"
 			}
 		},
 		"unit/metrics/ui": {
@@ -1126,14 +651,14 @@
 				"wpm GDI+ frame: production DllCall signatures render a real bitmap": "drawing"
 			}
 		},
-		"unit/platform/input/dispatch": {
-			"test_hotpath_latency_statistics.ahk": {
-				"perf counters: process state reads memory and kernel-object counts (perf-counters)": "win32-details"
-			}
-		},
 		"unit/platform/input": {
 			"test_keyboard_hook_guard.ahk": {
 				"keyboard hook guard: a stall states the thread's CPU, page faults and memory over the gap (stall-evidence)": "thread-cycles"
+			}
+		},
+		"unit/platform/input/dispatch": {
+			"test_hotpath_latency_statistics.ahk": {
+				"perf counters: process state reads memory and kernel-object counts (perf-counters)": "win32-details"
 			}
 		},
 		"unit/platform/system": {
@@ -1177,14 +702,8 @@
 		},
 		"unit/settings/engine/migration": {
 			"test_keystats_migration_read_refusal.ahk": {
-				"KL_Mig: SQL-shaped comment block=0 cannot redirect encryption (migration-comment-target)": "zone-exports",
-				"KL_Mig: SQL-shaped comment block=1 cannot redirect encryption (migration-comment-target)": "zone-exports",
-				"KL_Mig: incomplete SQL tail refuses publication and retries after completion (migration-incomplete-tail)": "zone-exports",
-				"KL_Mig: native NUL source leading=0 retains unrelated bytes (migration-native-nul)": "zone-exports",
-				"KL_Mig: native NUL source leading=1 retains unrelated bytes (migration-native-nul)": "zone-exports",
-				"KL_Mig: native read refusal offset=0 preserves the ledger (migration-native-read-refusal)": "zone-exports",
-				"KL_Mig: native read refusal offset=8192 preserves the ledger (migration-native-read-refusal)": "zone-exports",
-				"KL_Mig: valid trailing comments remain publishable (migration-incomplete-tail)": "zone-exports"
+				"KL_Mig: native read refusal offset=0 preserves the ledger (migration-native-read-refusal)": "file-locks",
+				"KL_Mig: native read refusal offset=8192 preserves the ledger (migration-native-read-refusal)": "file-locks"
 			},
 			"test_legacy_folder_migration.ahk": {
 				"legacy folder migration: a refused configuration move keeps paths.toml naming it (legacy-folder-migration-refused)": "file-locks",
@@ -1192,12 +711,8 @@
 				"legacy folder migration: an unlistable folder is reported, not read as empty (legacy-folder-migration-list-refused)": "access-control"
 			},
 			"test_native_write.ahk": {
-				"migration: native refusal aborts immediately and permits retry (migration-native-write)": "zone-exports",
+				"migration: native refusal aborts immediately and permits retry (migration-native-write)": "file-locks",
 				"migration: native stage write locked=1 (migration-native-write)": "file-locks"
-			},
-			"test_open_refusal.ahk": {
-				"migration: native open refusal stage=0 (migration-open-refusal)": "zone-exports",
-				"migration: native open refusal stage=1 (migration-open-refusal)": "zone-exports"
 			}
 		},
 		"unit/shortcuts/adapters": {
@@ -1207,12 +722,6 @@
 				"screen brightness: native PowerShell refuses absent backlight providers": "powershell",
 				"screen brightness: native PowerShell refuses an unacknowledged write": "powershell",
 				"screen brightness: native String-constrained dot-source policy reproduces the original provider refusal": "powershell"
-			}
-		},
-		"unit/shortcuts/engine/take_note": {
-			"test_takenote_native_document_owner.ahk": {
-				"TakeNote native document: different-folder selects the actual private file (takenote-native-document-owner)": "accessibility",
-				"TakeNote native document: same-folder selects the actual private file (takenote-native-document-owner)": "accessibility"
 			}
 		},
 		"unit/shortcuts/engine": {
@@ -1229,6 +738,12 @@
 				"gesture title transform native target: redirect (gesture-title-native-transform-target)": "injected-input",
 				"wrap native trigger admission: direct (wrap-native-trigger-epoch)": "injected-input",
 				"wrap selection native clipboard renderer: redirect (wrap-native-render-focus)": "injected-input"
+			}
+		},
+		"unit/shortcuts/engine/take_note": {
+			"test_takenote_native_document_owner.ahk": {
+				"TakeNote native document: different-folder selects the actual private file (takenote-native-document-owner)": "accessibility",
+				"TakeNote native document: same-folder selects the actual private file (takenote-native-document-owner)": "accessibility"
 			}
 		},
 		"unit/tray": {
@@ -1282,6 +797,9 @@
 				"updater curl capture: held native namespace prevents rename and preserves partial retirement retry": "powershell",
 				"updater curl capture: public handle-rename receiving distinguishes empty controls from held descendants": "powershell",
 				"updater curl capture: transplanted original file identities cannot borrow a foreign directory": "powershell"
+			},
+			"test_install_phase_owner.ahk": {
+				"Updater staging: actual child streams enforce parent identities and preserve refused bytes (updater-staging-native-custody)": "powershell"
 			},
 			"test_managed_failure.ahk": {
 				"Updater managed failure: actual owned filesystem refusal (updater-managed-failure)": "powershell"

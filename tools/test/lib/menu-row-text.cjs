@@ -16,10 +16,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../../lib/paths.cjs');
 
-const ERGOPTI = path.resolve(__dirname, '..', '..', '..', 'apps', 'ergoptia');
-const ALLOWLIST = path.join(ERGOPTI, '_shared', 'tests', 'corpus', 'menu_row_text_allowlist.json');
-const KEY_NAMES = path.join(ERGOPTI, '_shared', 'layouts', 'data', 'keycodes', 'key_names.json');
+const ALLOWLIST = appPath('_shared', 'tests', 'corpus', 'menu_row_text_allowlist.json');
+const KEY_NAMES = appPath('_shared', 'layouts', 'data', 'keycodes', 'key_names.json');
 
 // Spellings of the key name table that are also plain words of a sentence
 // (« Insert a space », « tab »; `alt` is « all » in Danish and Norwegian, « old »

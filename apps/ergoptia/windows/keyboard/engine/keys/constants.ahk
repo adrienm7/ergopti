@@ -1980,7 +1980,7 @@ global _TapCopyGeneration := 0
 global _TapCopyCounterFn := () => CB_GetSequenceNumber()
 global _TapCopyTimerFn := (Callback, DelayMs) => TimerAfter(DelayMs / 1000, Callback)
 global _TapCopyFocusFn := () => WIGetFocusedControlToken()
-global _TapCopyPhysicalTickFn := () => (A_TickCount - A_TimeIdlePhysical) & 0xFFFFFFFF
+global _TapCopyPhysicalTickFn := KS_GetPhysicalInputEpoch
 global _TapCopyWarnFn := () => NotifierSend(t("notify.tap_hold.copy_failed"), Map("level", "warning"))
 
 ; Sends one tap-hold copy and starts its check.

@@ -129,7 +129,7 @@ families:core keyboard/engine/keys/altgr_family.ahk 2
 families:core metrics/engine/perf/hotpath_profiler.ahk 2
 families:core keyboard/engine/keys/combinations.ahk 3
 families:core keyboard/engine/layers/nav_layer_helpers.ahk 1
-families:core keyboard/engine/script_altgr_hotkeys.ahk 6
+families:core keyboard/engine/script_altgr_hotkeys.ahk 3
 families:core keyboard/engine/suppressive_inputhook_ownership.ahk 2
 families:core keyboard/engine/tap_keys.ahk 1
 families:core shortcuts/engine/user_actions.ahk 1
@@ -151,7 +151,7 @@ families:core metrics/engine/capture/clipboard.ahk 1
 families:core metrics/engine/capture/hook.ahk 5
 families:core metrics/engine/capture/mouse.ahk 10
 families:core metrics/engine/system/network.ahk 3
-families:core metrics/engine/capture/password.ahk 4
+families:core metrics/engine/capture/password.ahk 3
 families:core metrics/engine/journal/prefetch.ahk 3
 families:core metrics/engine/capture/sensors.ahk 2
 families:core metrics/engine/system/shutdown.ahk 2

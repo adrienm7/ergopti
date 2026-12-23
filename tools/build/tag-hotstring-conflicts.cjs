@@ -137,6 +137,19 @@ function loadWordLists(languages) {
 }
 
 /**
+ * The word list of one language, as sources.json pins it.
+ * @param {string} language Locale code.
+ * @returns {object} Lookups as readWordList returns them.
+ * @throws {Error} When no list is declared for the language.
+ */
+function wordList(language) {
+	const { lists } = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));
+	const source = lists.find((entry) => entry.language === language);
+	if (!source) throw new Error(`sources.json: no word list for ${language}`);
+	return readWordList(source);
+}
+
+/**
  * Whether some string of a sorted array starts with a prefix.
  * @param {string[]} sorted Sorted strings.
  * @param {string} prefix Prefix.
@@ -368,5 +381,6 @@ module.exports = {
 	fold,
 	readWordList,
 	run,
-	tagText
+	tagText,
+	wordList
 };

@@ -30,6 +30,7 @@
 
 const fs = require('fs');
 const p = require('path');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = p.resolve(__dirname, '..', '..');
 const SP = p.join(ROOT, 'apps/ergoptia');
@@ -94,7 +95,7 @@ const corpusPath = '_shared/tests/corpus/locale/resolution_vectors.json';
 if (!fileExistsSP(corpusPath)) {
 	errors.push(`${corpusPath}: missing — locale resolution vectors must be shared`);
 } else {
-	const corpus = JSON.parse(read('apps/ergoptia/' + corpusPath));
+	const corpus = JSON.parse(read(`${TREES_REL}/${corpusPath}`));
 	if (!Array.isArray(corpus.vectors) || corpus.vectors.length === 0) {
 		errors.push(`${corpusPath}: vectors array must be non-empty`);
 	}

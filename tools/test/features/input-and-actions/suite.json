@@ -510,7 +510,7 @@
 		{
 			"id": "js-0432",
 			"ordinal": 517,
-			"name": "installed Shortcuts target keeps 34 filesystem controls separate from native admission",
+			"name": "installed Shortcuts target keeps 36 filesystem controls separate from native admission",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-apple-shortcuts-installed-target.cjs"],
 			"repro": "npm run test:apple-shortcuts-installed-target"
@@ -1022,8 +1022,56 @@
 			"repro": "npm run test:hotstring-import-command-line"
 		},
 		{
+			"id": "hotstring-import-choices",
+			"ordinal": 900,
+			"name": "the shared hotstring import brings each new row on, turned off or not at all as the user chose, advises on triggers that would never fire, keeps the editor's order and reads the editor's own export back",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-import-choices.cjs"],
+			"repro": "npm run test:hotstring-import-choices"
+		},
+		{
+			"id": "hotstring-template-locales",
+			"ordinal": 902,
+			"name": "hotstring template dates and numbers equal Unicode CLDR in every driver language",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-hotstring-template-locales.cjs"],
+			"repro": "node tools/test/test-hotstring-template-locales.cjs"
+		},
+		{
+			"id": "hotstring-choice-page",
+			"ordinal": 903,
+			"name": "hotstring choice list at the caret: written order, arrows, digits, Enter or Tab, one answer, 21 locales",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-hotstring-choice-page.cjs"],
+			"repro": "node tools/test/test-hotstring-choice-page.cjs"
+		},
+		{
+			"id": "hotstring-editor-results",
+			"ordinal": 904,
+			"name": "hotstring editor: other results in order, errors as typed, and functions added to the variable at the caret",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-hotstring-editor-results.cjs"],
+			"repro": "node tools/test/test-hotstring-editor-results.cjs"
+		},
+		{
+			"id": "hotstring-forgotten-accents",
+			"ordinal": 922,
+			"name": "forgotten accents are repaired and correct French, English and code are left alone",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-forgotten-accents.cjs"],
+			"repro": "npm run test:hotstring-forgotten-accents"
+		},
+		{
+			"id": "hotstring-english-words",
+			"ordinal": 929,
+			"name": "with English among the typed languages no recommended hotstring changes a common English word, and every rule that would carries the tag that stops it",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstring-english-words.cjs"],
+			"repro": "npm run test:hotstring-english-words"
+		},
+		{
 			"id": "tap-dance-fields-single-source",
-			"ordinal": 909,
+			"ordinal": 942,
 			"name": "the maximum of a tap dance and its fields are declared once, and both corpus replays pin its size",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],
@@ -1031,7 +1079,7 @@
 		},
 		{
 			"id": "terminal-copy-never-interrupts",
-			"ordinal": 910,
+			"ordinal": 943,
 			"name": "Copy never sends Ctrl+C to a terminal, and every terminal a driver knows has its own keys",
 			"cmd": "node",
 			"args": ["tools/test/test-terminal-copy-never-interrupts.cjs"],
@@ -1039,7 +1087,7 @@
 		},
 		{
 			"id": "shortcut-sequences-corpus",
-			"ordinal": 911,
+			"ordinal": 944,
 			"name": "double taps, chord sequences and the leader key decide the same in the page twin as on the drivers, and their defaults have one source",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-corpus.cjs"],
@@ -1047,7 +1095,7 @@
 		},
 		{
 			"id": "shortcut-sequences-recorder",
-			"ordinal": 912,
+			"ordinal": 945,
 			"name": "the trigger recorder writes a double tap, a chord sequence or a leader sequence the way it is pressed, on each platform",
 			"cmd": "node",
 			"args": ["tools/test/test-shortcut-sequences-recorder.cjs"],

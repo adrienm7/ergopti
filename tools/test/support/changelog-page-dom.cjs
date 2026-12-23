@@ -24,7 +24,6 @@ const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const vm = require('vm');
 const { installHostCapabilities } = require('./host-capabilities.cjs');
-const { installThemeTokens } = require('./theme-tokens.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const SHARED_UI = path.join(ROOT, repoPaths.rel('lab.ui'));
@@ -224,8 +223,6 @@ function runPage(globals = {}, page = 'changelog') {
 	sandbox.addEventListener = () => {};
 	vm.createContext(sandbox);
 	installHostCapabilities(sandbox);
-	// The page reads theme colours through theme_tokens.js, which asks the document's computed style.
-	installThemeTokens(sandbox);
 	for (const src of pageScripts(page)) {
 		const file = path.resolve(SHARED_UI, page, src);
 		if (STUBBED_SCRIPTS.has(path.basename(file))) continue;

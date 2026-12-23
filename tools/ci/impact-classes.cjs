@@ -1,0 +1,209 @@
+// tools/ci/impact-classes.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Change Impact Classes
+ * DESCRIPTION:
+ * The path classes that can break less than a whole native lane: packaged
+ * hotstrings, translations, shared window assets, unit tests, shared packages,
+ * the site's sibling applications, workflows, package.json scripts, ratchet
+ * baselines and repository settings. change-impact.cjs asks this module first
+ * and falls back to its own rules, so a path no class knows still runs
+ * everything.
+ *
+ * FEATURES & RATIONALE:
+ * 1. A lane has two parts: its Unit rows, and its tail (Integration, E2E,
+ *    Build, Install and launch). A class names the lanes whose rows it can
+ *    break and, apart, those whose tail it can: a translation or a unit test
+ *    never reaches a package or a launch.
+ * 2. A packaged hotstring is data every driver reads through one shared
+ *    grammar. Its format, schema, order, duplicates and the site's copy are
+ *    checked once, in Common; the nightly full run replays it on every OS.
+ * 3. A package reaches a driver through its generated mount, which changes with
+ *    it (Common refuses a stale one) and is classified as the file it is.
+ * 4. Settings of editors and formatters are listed by name: a new root file is
+ *    unclassified until someone says what it can break.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const { rel } = require('#paths');
+const { APP_REL: APP, TREE_NAMES, TREES_REL, sharedRel } = require('../lib/paths.cjs');
+
+const LANES = Object.freeze(['windows', 'macos', 'linux']);
+const SHARED = sharedRel() + '/';
+const WORKFLOWS = rel('github.workflows') + '/';
+const ACTIONS = rel('github') + '/actions/';
+const APPS = APP.slice(0, APP.lastIndexOf('/') + 1);
+
+const HOTSTRING_DATA = new RegExp('^' + SHARED + 'hotstrings/data/.+\\.toml$');
+const LOCALE = new RegExp(
+	'^(?:' + rel('i18n') + '/data|' + rel('i18n.package') + ')/locales/[^/]+\\.json$'
+);
+const WINDOW_ASSET = new RegExp('^' + rel('lab.ui') + '/.+\\.(?:html?|css|m?js|cjs|json|svg|png)$');
+const LANE_TEST = new RegExp('^' + TREES_REL + '/(windows|macos|linux)/tests/(?:unit|meta)/');
+const BASELINE = new RegExp(
+	'^' + rel('tools') + '/lint/[a-z0-9-]+-(?:baseline|exceptions)\\.json$'
+);
+// The composite actions a lane's own jobs run.
+const LANE_ACTIONS = Object.freeze({
+	'build-windows': 'windows',
+	'build-macos': 'macos',
+	'build-managed-ollama': 'macos',
+	'build-linux': 'linux'
+});
+// Workflows of the CI run itself; every other one runs on its own trigger.
+const PLANNING_WORKFLOW = 'ci.yml';
+/** Root files no build, package or driver test reads. */
+const SETTINGS_FILES = Object.freeze([
+	'.commitlintrc.json',
+	'.editorconfig',
+	'.gitignore',
+	'.luacheckrc',
+	'.prettierignore',
+	'.prettierrc',
+	'CNAME',
+	'stryker.config.mjs',
+	'tsconfig.base.json',
+	'vite.config.js'
+]);
+const SETTINGS_FOLDERS = Object.freeze(['.vscode/', '.zed/', '.signpath/']);
+/** Root files that choose a toolchain or how a checkout is written. */
+const TOOLCHAIN_FILES = Object.freeze(['.gitattributes', '.npmrc', '.python-version', 'mise.toml']);
+
+/** One class record; tail defaults to the lanes whose rows it can break. */
+function record(kind, lanes, reason, extra = {}) {
+	const ordered = LANES.filter((lane) => lanes.includes(lane));
+	return { kind, lanes: ordered, tail: ordered, full: false, features: [], reason, ...extra };
+}
+
+/** The class of a GitHub configuration file, or null for one of the whole run. */
+function githubClass(file) {
+	if (file.startsWith(WORKFLOWS)) {
+		const name = file.slice(WORKFLOWS.length);
+		if (name === PLANNING_WORKFLOW) return null;
+		const lane = LANES.find((candidate) => name === 'ci-' + candidate + '.yml');
+		if (lane) return record('workflow', [lane], 'the ' + lane + ' lane workflow');
+		if (name === 'ci-common.yml')
+			return record('workflow', [], 'the Common workflow', { common: true });
+		return record('workflow', [], 'a workflow no CI lane runs');
+	}
+	if (file.startsWith(ACTIONS)) {
+		const action = file.slice(ACTIONS.length).split('/')[0];
+		if (Object.hasOwn(LANE_ACTIONS, action))
+			return record('workflow', [LANE_ACTIONS[action]], 'an action of the lane');
+		return record('workflow', [], 'an action no CI lane runs');
+	}
+	return null;
+}
+
+/** A package, or one of the site's sibling applications: only what quotes it. */
+function quotedOnly(kind, unread) {
+	return (file, { readers }) => {
+		const lanes = readers(file);
+		return record(kind, lanes, lanes.length ? 'read by a lane source' : unread);
+	};
+}
+
+/** Data a lane's unit tests may read, which never reaches a package or launch. */
+const testedData =
+	(reason) =>
+	(file, { featuresOf }) =>
+		record('data', LANES, reason, { tail: [], features: featuresOf(file) });
+
+/** The classes in order, each with the paths it takes. */
+const CLASSES = Object.freeze([
+	[
+		(file, { scriptLanes }) => file === 'package.json' && Boolean(scriptLanes),
+		(file, { scriptLanes }) =>
+			record(
+				'tools',
+				scriptLanes,
+				scriptLanes.length ? 'an npm script the lane runs' : 'npm scripts Common runs'
+			)
+	],
+	[
+		(file) => TOOLCHAIN_FILES.includes(file),
+		() => record('infrastructure', LANES, 'toolchain or checkout setting', { full: true })
+	],
+	[(file) => file.startsWith(rel('github') + '/'), githubClass],
+	[
+		(file) => HOTSTRING_DATA.test(file),
+		(file, { featuresOf }) =>
+			record('data', [], 'packaged hotstrings: checked once, in Common', {
+				features: featuresOf(file)
+			})
+	],
+	[
+		(file) => LOCALE.test(file) && file.startsWith(APP + '/'),
+		testedData('translations: the tests that read them')
+	],
+	[(file) => WINDOW_ASSET.test(file), testedData('shared window: the tests that name it')],
+	[
+		(file) => LANE_TEST.test(file),
+		(file, { featuresOf }) => {
+			const [, lane] = LANE_TEST.exec(file);
+			return record('driver', [lane], lane + ' unit test', {
+				tail: [],
+				features: featuresOf(file)
+			});
+		}
+	],
+	[(file) => BASELINE.test(file), () => record('tools', [], 'a ratchet Common checks')],
+	[
+		(file) => file.startsWith(rel('packages') + '/'),
+		quotedOnly('package', 'a package: its mounts carry it to the drivers')
+	],
+	[
+		(file) => file.startsWith(APPS) && !file.startsWith(APP + '/'),
+		quotedOnly('site', 'a web application')
+	],
+	// Its documentation has a rule of its own in change-impact.
+	[
+		(file) =>
+			file.startsWith(APP + '/') &&
+			!file.startsWith(rel('ergoptia.docs') + '/') &&
+			!TREE_NAMES.some((tree) => file.startsWith(TREES_REL + '/' + tree + '/')),
+		quotedOnly('application', 'the application outside its driver trees')
+	],
+	[
+		(file) =>
+			SETTINGS_FILES.includes(file) || SETTINGS_FOLDERS.some((folder) => file.startsWith(folder)),
+		() => record('settings', [], 'repository settings')
+	]
+]);
+
+/**
+ * The narrower class of a changed file, or null when change-impact's own rules
+ * decide.
+ * @param {string} file Repo-relative POSIX path.
+ * @param {object} ports
+ * @param {(file: string) => string[]} ports.readers Lanes whose own sources
+ *   read the file, or a folder of it, in a quoted string.
+ * @param {(file: string) => string[]} ports.featuresOf Feature domains of a file.
+ * @param {string[]|null} ports.scriptLanes For a package.json whose scripts
+ *   alone changed, the lanes that run one of them; null otherwise.
+ * @returns {object|null}
+ */
+function impactClass(file, ports) {
+	const found = CLASSES.find(([takes]) => takes(file, ports));
+	return found ? found[1](file, ports) : null;
+}
+
+/**
+ * The npm scripts that differ between two package.json texts, or null when
+ * anything else does: a dependency, an engine or the module map.
+ * @param {string} before
+ * @param {string} after
+ * @returns {string[]|null}
+ */
+function changedScripts(before, after) {
+	const [old, now] = [before, after].map((text) => JSON.parse(text));
+	const rest = ({ scripts, ...others }) => JSON.stringify(others);
+	if (rest(old) !== rest(now)) return null;
+	const names = new Set([...Object.keys(old.scripts || {}), ...Object.keys(now.scripts || {})]);
+	return [...names].filter((name) => old.scripts?.[name] !== now.scripts?.[name]).sort();
+}
+
+module.exports = { BASELINE, HOTSTRING_DATA, impactClass, changedScripts };

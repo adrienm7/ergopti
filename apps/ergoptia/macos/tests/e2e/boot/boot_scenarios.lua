@@ -115,8 +115,9 @@ local function stage_app(repo, root)
 	-- Contents/Resources mirrors the repository root: the app folder and the
 	-- registry keep their manifest paths below it (layouts/engine/registry/registry.lua).
 	local ids = require("core.text.engine.repo_paths").ids
-	local app = root .. "/Ergoptia.app/Contents/Resources/" .. ids["ergoptia"]
-	local static = app:match("^(.*)/[^/]+$")
+	local resources = root .. "/Ergoptia.app/Contents/Resources/"
+	local app = resources .. ids["ergoptia.shared"]:match("^(.*)/[^/]+$")
+	local static = resources .. ids["ergoptia"]:match("^(.*)/[^/]+$")
 	local registry = ids["layouts.registry"]
 	local registry_parent = static .. "/../" .. registry:match("^(.*)/[^/]+$")
 	run("mkdir -p " .. q(app) .. " "

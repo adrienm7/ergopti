@@ -125,6 +125,8 @@ GH_REPO="${GH_REPO:-${UPDATER_REPOSITORY#*/}}"
 # Linux packages.
 APP_COPYRIGHT="$(node "$REPO_ROOT/tools/lib/app-metadata.cjs" field copyright)"
 APP_CATEGORY="$(node "$REPO_ROOT/tools/lib/app-metadata.cjs" field macos-category)"
+# The oldest macOS this build runs on, as its release notes and appcast state it.
+MINIMUM_MACOS="$(node "$REPO_ROOT/tools/build/release-minimum-system.cjs" macos)"
 
 # The outer app prohibits duplicate instances. Give the embedded GUI runtime a
 # dedicated Ergopti-owned identity while keeping it isolated from stock HS.
@@ -261,6 +263,18 @@ name_embedded_engine() {
 				|| fail "$file did not keep the application name in $key."
 		done <<< "$edits"
 		log "Named the application in the embedded engine's $(basename "$file")"
+	done
+}
+
+# Empties the engine's own API documentation, 7.9 MB that only the « help() » of
+# its Lua console prints and hammerspoon.org publishes. The files stay, as the
+# empty list of modules the engine's hs.doc registers when it loads.
+empty_engine_api_documentation() {
+	local resources="$1/Contents/Resources"
+	local file
+	for file in docs.json lua.json; do
+		[ -f "$resources/$file" ] || fail "The embedded engine has no $file: its documentation moved."
+		printf '[]\n' > "$resources/$file" || fail "The embedded engine's $file could not be emptied."
 	done
 }
 
@@ -440,7 +454,7 @@ assemble_native_runtime() {
 	mkdir -p "$switcher_build"
 	local arch
 	for arch in arm64 x86_64; do
-		xcrun swiftc -O -target "$arch-apple-macosx11.0" "$switcher_source" \
+		xcrun swiftc -O -target "$arch-apple-macosx$MINIMUM_MACOS" "$switcher_source" \
 			-o "$switcher_build/$arch"
 	done
 	lipo -create "$switcher_build/arm64" "$switcher_build/x86_64" \
@@ -595,6 +609,7 @@ assemble_app() {
 	plutil -replace CFBundleDisplayName -string "$ERGOPTI_APP_NAME" "$hs_plist"
 	# Its permission prompts and localized names say so too.
 	name_embedded_engine "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
+	empty_engine_api_documentation "$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 	# It also shows under that name in Get Info: it states the application's
 	# copyright and keeps Hammerspoon's own, which its MIT licence requires.
 	local hs_copyright
@@ -621,7 +636,8 @@ assemble_app() {
 	. "$REPO_ROOT/tools/lib/_generated/paths.env"
 	# The static root is the folder that holds the app folder, as in the clone.
 	local static_root="$res/${P_ERGOPTIA%/*}"
-	local app_root="$res/$P_ERGOPTIA"
+	# The folder that holds the driver and the shared tree side by side.
+	local app_root="$res/${P_ERGOPTIA_SHARED%/*}"
 	mkdir -p "$static_root"
 
 	# The driver, the shared tree and the images the runtime opens, from the one
@@ -631,6 +647,10 @@ assemble_app() {
 	# tools/test/test-macos-bundle-payload.cjs proves every runtime reference
 	# still resolves in this set.
 	node "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"
+	# The app's Lua carries no comment; every statement keeps its line number, so
+	# a trace names the repository's lines. Before codesign seals the resources.
+	node "$REPO_ROOT/tools/build/compact-lua-payload.cjs" "$app_root" \
+		|| fail "The staged Lua sources could not be compacted."
 	# Generated metadata has actual native archive identities; no catalogue is
 	# committed or inferred from a version. A local build may omit this optional
 	# runtime, but a supplied producer-input directory must qualify both hosts.
@@ -744,7 +764,7 @@ generate_info_plist() {
 			<key>CFBundleIconFile</key>               <string>Ergoptia</string>
 			<key>CFBundleDevelopmentRegion</key>      <string>en</string>
 			<key>CFBundleLocalizations</key>          <array>$LAUNCHER_LOCALIZATIONS</array>
-			<key>LSMinimumSystemVersion</key>         <string>11.0</string>
+			<key>LSMinimumSystemVersion</key>         <string>$MINIMUM_MACOS</string>
 			<key>LSUIElement</key>                    <false/>
 			<key>LSMultipleInstancesProhibited</key>  <true/>
 			<key>NSHighResolutionCapable</key>        <true/>

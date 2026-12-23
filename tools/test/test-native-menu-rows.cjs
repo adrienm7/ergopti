@@ -45,6 +45,7 @@ const products = require('../lib/products.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { appPath } = require('../lib/paths.cjs');
 const ROOT = repoPaths.REPO_ROOT;
 const APP_REL = repoPaths.rel('ergoptia');
 const SP = repoPaths.abs('ergoptia');
@@ -200,7 +201,7 @@ function admittedSourceRetirements(driver, traversed) {
 		'_LLM_Menu_MakeLiveModeHandler'
 	]);
 	// The menu declarations live in the tray-menu source, beside the compiled file.
-	const compiled = path.join(SP, '_shared/menu/data/menu_manifest.json');
+	const compiled = appPath('_shared/menu/data/menu_manifest.json');
 	const toml = require('../lib/menu-source.cjs').readMenuSource();
 	assert.ok(toml.trim(), 'retired live-menu admission requires nonempty source declarations');
 	const manifest = JSON.parse(fs.readFileSync(compiled, 'utf8'));
@@ -243,7 +244,7 @@ function admittedSourceRetirements(driver, traversed) {
 		['windows', '.ahk'],
 		['linux', '.lua']
 	]) {
-		const driverRoot = path.join(SP, platform);
+		const driverRoot = appPath(platform);
 		assert.ok(
 			fs.existsSync(driverRoot) && fs.statSync(driverRoot).isDirectory(),
 			`retired live-menu admission requires actual menu owner root: ${platform}`
@@ -278,7 +279,7 @@ function admittedSourceRetirements(driver, traversed) {
 function admittedMagicKeySourceMenuRetirement() {
 	const retired = 'macos/hotstrings/ui/menu/magic_key_source_menu.lua';
 	const { scriptTokens } = require('../lib/script-source.cjs');
-	for (const file of sourceFiles(path.join(SP, 'macos'), '.lua'))
+	for (const file of sourceFiles(appPath('macos'), '.lua'))
 		for (const token of scriptTokens(fs.readFileSync(file, 'utf8'), '.lua'))
 			assert.ok(
 				!(token.kind === 'string' && /(?:^|[./])magic_key_source_menu$/.test(token.value)),
@@ -298,7 +299,7 @@ function admittedRemapSwitchRetirement(manifest) {
 	const retired = 'macos/ui/menu/remap_switch.lua';
 	const ids = new Set(['karabiner_integration', 'remove_from_karabiner']);
 	const { scriptTokens } = require('../lib/script-source.cjs');
-	for (const file of sourceFiles(path.join(SP, 'macos/ui'), '.lua'))
+	for (const file of sourceFiles(appPath('macos/ui'), '.lua'))
 		for (const token of scriptTokens(fs.readFileSync(file, 'utf8'), '.lua'))
 			assert.ok(
 				!(token.kind === 'string' && /(?:^|[./])remap_switch$/.test(token.value)),
@@ -338,7 +339,7 @@ function admittedWindowsRetirements() {
 			what: 'retired navigation layer editor host'
 		}
 	];
-	for (const file of sourceFiles(path.join(SP, 'windows'), '.ahk')) {
+	for (const file of sourceFiles(appPath('windows'), '.ahk')) {
 		const text = fs.readFileSync(file, 'utf8');
 		for (const { include, what } of retirements)
 			assert.ok(!include.test(text), `${what} is included again: ${path.relative(SP, file)}`);
@@ -349,7 +350,7 @@ function admittedWindowsRetirements() {
 function admittedSelectorRetirement() {
 	const retired = 'macos/ui/menu/menu_llm/models_selector.lua';
 	const { scriptTokens } = require('../lib/script-source.cjs');
-	for (const file of sourceFiles(path.join(SP, 'macos/ui'), '.lua'))
+	for (const file of sourceFiles(appPath('macos/ui'), '.lua'))
 		for (const token of scriptTokens(fs.readFileSync(file, 'utf8'), '.lua'))
 			assert.ok(
 				token.value !== 'ModelsSelector' &&
@@ -365,7 +366,7 @@ function admittedSelectorRetirement() {
  * @returns {string[]} Its native sites.
  */
 function inventory(driver) {
-	const roots = [path.join(SP, driver)];
+	const roots = [appPath(driver)];
 	const ext = driver === 'windows' ? '.ahk' : '.lua';
 	const sites = [];
 	const traversed = new Set();
@@ -401,7 +402,7 @@ function inventory(driver) {
 			'retirement must name an exact historical source'
 		);
 		assert.ok(
-			!fs.existsSync(path.join(SP, rel)),
+			!fs.existsSync(appPath(rel)),
 			`${driver}: retired production source must remain absent: ${rel}`
 		);
 	}
@@ -549,7 +550,7 @@ function currentSourcePath(rel) {
 		rel
 	);
 	const moved = STRUCTURE_MOVES.get(renamed);
-	return moved && !fs.existsSync(path.join(SP, renamed)) && fs.existsSync(path.join(SP, moved))
+	return moved && !fs.existsSync(appPath(renamed)) && fs.existsSync(appPath(moved))
 		? moved
 		: renamed;
 }
@@ -579,7 +580,7 @@ for (const driver of DRIVERS) {
 const current = {};
 // Cross-driver retirement inspection cannot replace a missing original root's refusal.
 for (const driver of DRIVERS) {
-	const sourceRoot = path.join(SP, driver);
+	const sourceRoot = appPath(driver);
 	assert.ok(
 		fs.existsSync(sourceRoot) && fs.statSync(sourceRoot).isDirectory(),
 		`${driver}: mandatory source root must exist: ${sourceRoot}`

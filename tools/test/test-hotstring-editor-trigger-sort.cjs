@@ -21,7 +21,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const SCRIPT = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui/hotstring_editor/script.js');
+const SCRIPT = path.resolve(
+	__dirname,
+	'../../apps/ergoptia/_shared/ui/hotstring_editor/entry_form.js'
+);
 
 const source = fs.readFileSync(SCRIPT, 'utf8');
 const start = source.indexOf('const TRIGGER_COLLATOR');

@@ -11,14 +11,17 @@ engine replays.
 A hotstring turns a typed trigger into its output. The macOS and Linux drivers
 share this Lua engine: the matcher and its collision rules, the cascades, the
 template placeholders, the personal and extension sources, the language packs
-and the priority tiers. The Windows driver keeps its own AutoHotkey engine in
-the app, and the browser runs `@ergopti/hotstrings-web`; both replay the same
-vectors, so the four engines hold one contract.
+and the priority tiers. `src/<os>/` holds each driver's side: how it loads the
+rules, watches the keys and types the output. The Windows side is an AutoHotkey
+engine of its own, and the browser runs `@ergopti/hotstrings-web`; both replay
+the same vectors, so the four engines hold one contract. The hotstring menus,
+the editor and the palette are views and stay in the app.
 
 The drivers still `require("hotstrings.engine.…")` and the tests still read
 the vectors from the app's shared tree: `_shared/hotstrings/engine/` is a
 generated mount of `src/common/` and `_generated/engine/`, and
-`_shared/tests/corpus/hotstrings/` a mount of `tests/common/unit/`
+`_shared/tests/corpus/hotstrings/` a mount of `tests/common/unit/`; each
+driver's `hotstrings/engine/` and `hotstrings/adapters/` are mounts of `src/<os>/`
 (manifest/paths.json `mounts`, restructure plan section 9.12). Edit the files
 here, never the mount; `npm run gen` and the pre-commit hook rewrite it. The
 hotstring catalogue is the nested `@ergopti/hotstrings-catalog`

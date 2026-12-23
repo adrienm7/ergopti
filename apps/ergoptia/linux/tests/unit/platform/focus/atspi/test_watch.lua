@@ -83,7 +83,7 @@ local function fixture()
 		if state.answer then state.message("snapshot") end
 		return state.write_refused ~= true
 	end
-	state.watch = Watch.new({ now_ms = function() return state.now end,
+	state.watch = Watch.new({ on_session_left = function() state.left = (state.left or 0) + 1 end, now_ms = function() return state.now end,
 		create_transport = function() return transport end,
 		start_process = function() state.started = state.started + 1; state.settled = false; return operation end,
 		pause = function() state.now = state.now + 1; if state.on_pause then state.on_pause() end end,
@@ -681,5 +681,20 @@ helpers.describe("AT-SPI focus watcher: the session's accessibility switch at st
 		state.retire()
 		helpers.assert_true(state.watch.stop(), "the process and pipes settled; the switch is only logged")
 		helpers.assert_eq(state.restored, 1)
+	end)
+end)
+
+helpers.describe("session lock and sleep through the focus worker", function()
+	helpers.it("tells the listener, even late, and keeps the field's verdict", function()
+		local state = fixture()
+		state.ready()
+		state.message("session_left")
+		helpers.assert_true(state.watch.pump())
+		helpers.assert_eq(state.left, 1)
+		helpers.assert_true(state.watch.snapshot() ~= nil, "a lock is no focus change")
+		state.message("session_left")
+		state.now = state.now + 3600000
+		state.watch.pump()
+		helpers.assert_eq(state.left, 2, "read after the machine woke up")
 	end)
 end)

@@ -1138,6 +1138,9 @@ local function install_natives(hs, env, arch, machine_root)
 	end
 	hs.processInfo = hs.processInfo or {}
 	hs.processInfo.processID = hs.processInfo.processID or E2E_PROCESS_ID
+	-- Hammerspoon always names its own bundle.
+	hs.processInfo.bundleID = hs.processInfo.bundleID
+		or require("core.text.engine.identifiers").bundle_ids.hammerspoon
 	hs.window = hs.window or {}
 	hs.window.list = function()
 		if M.menu_open_until_ns == nil or hs.timer.absoluteTime() >= M.menu_open_until_ns then return {} end
@@ -1156,7 +1159,8 @@ local function install_natives(hs, env, arch, machine_root)
 	hs.pathwatcher.new = watcher_factory()
 	hs.caffeinate = hs.caffeinate or {}
 	hs.caffeinate.watcher = hs.caffeinate.watcher or { new = watcher_factory(), systemDidWake = 0,
-		systemWillSleep = 1, screensDidSleep = 2, screensDidWake = 3, screensDidLock = 7, screensDidUnlock = 8 }
+		systemWillSleep = 1, screensDidSleep = 2, screensDidWake = 3, sessionDidResignActive = 6,
+		screensDidLock = 7, screensDidUnlock = 8 }
 end
 
 --- The button a modal dialog answers with; scenarios replace it for the one

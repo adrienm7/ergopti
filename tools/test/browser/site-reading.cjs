@@ -31,6 +31,9 @@
 
 // WCAG 1.4.8 (AAA, cheap at AA): no more than 80 characters per line.
 const MAX_LINE_CHARACTERS = 80;
+// The narrowest column whose text may be justified, in rem: about 55 characters. Under it
+// the gaps between the words grow too wide to follow a line.
+const MIN_JUSTIFIED_REM = 28;
 // A paragraph shorter than this cannot show a long line worth measuring.
 const MIN_MEASURED_CHARACTERS = 120;
 // Plain language (WCAG 3.1.5): a sentence of this many words or more is cut
@@ -43,8 +46,9 @@ const OVERLAP_MIN_SHARE = 0.25;
 const OVERLAP_MIN_WIDTH_PX = 2;
 // Sub-pixel rounding of text boxes against their container.
 const CLIP_TOLERANCE_PX = 1;
-// The site header (Header.svelte), sticky at the top of the window.
-const SITE_HEADER_SELECTOR = '#page > header';
+// The site header: the former frame's (Header.svelte), sticky at the top of the
+// window, or the new frame's (SiteHeader.svelte).
+const SITE_HEADER_SELECTOR = '#page > header, header.top';
 // The reflow widths (WCAG 1.4.10 names 320 CSS pixels; 375 is a common phone)
 // and the phone's height in CSS pixels.
 const REFLOW_WIDTHS = Object.freeze([320, 375]);
@@ -187,6 +191,14 @@ function measureReading(options) {
 		const text = (element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 		return parts.join(' > ') + ' « ' + text + ' »';
 	};
+	// A row the browser leaves out while it is out of view (content-visibility:
+	// auto) keeps a placeholder's height: its text, measured there, ends past
+	// its row and the box around it, which no reader ever sees, since the row is
+	// laid out as it comes into view. Every such row is laid out for the measure.
+	const leftOut = Array.from(document.querySelectorAll('*'))
+		.filter((element) => getComputedStyle(element).contentVisibility === 'auto')
+		.map((element) => ({ element, inline: element.style.contentVisibility }));
+	for (const { element } of leftOut) element.style.contentVisibility = 'visible';
 	const visible = (element) =>
 		element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
 		element.getClientRects().length > 0;
@@ -257,21 +269,27 @@ function measureReading(options) {
 	if (options.checks.includes('text-clipped')) {
 		const clipped = [];
 		const tolerance = options.clipTolerance;
+		const sides = (rect) =>
+			['left', 'top', 'right', 'bottom'].map((side) => Math.round(rect[side])).join(' ');
 		for (const element of textElements) {
 			const rects = lineRects(element);
-			let hit = false;
+			let hit = null;
+			let cutter = null;
 			// Up to the first box that scrolls: past it, the text is reached by scrolling.
 			for (const box of clippers(element)) {
 				const hidesX = /hidden|clip/.test(box.x);
 				const hidesY = /hidden|clip/.test(box.y);
-				hit = rects.some(
+				cutter = box;
+				hit = rects.find(
 					(rect) =>
 						(hidesX && (rect.left < box.left - tolerance || rect.right > box.right + tolerance)) ||
 						(hidesY && (rect.top < box.top - tolerance || rect.bottom > box.bottom + tolerance))
 				);
 				if (hit || /auto|scroll/.test(box.x + box.y)) break;
 			}
-			if (hit) clipped.push(describe(element));
+			// Where the line and the box stand: a clipping seen once on a runner is
+			// not always reproduced elsewhere.
+			if (hit) clipped.push(`${describe(element)}, line ${sides(hit)} in ${sides(cutter)}`);
 		}
 		found['text-clipped'] = clipped;
 	}
@@ -438,14 +456,27 @@ function measureReading(options) {
 		}
 		found['text-overlap'] = Array.from(overlapping.keys()).sort();
 	}
-	// Justification is laid out by blocks: an inline element only inherits it.
-	if (options.checks.includes('justified-text'))
+	// Justification is laid out by blocks: an inline element only inherits it. Running text
+	// may be justified in a column that holds enough words, unless the reader refused it.
+	if (options.checks.includes('justified-text')) {
+		const root = document.documentElement;
+		const enough = options.justifiedRem * parseFloat(getComputedStyle(root).fontSize);
 		found['justified-text'] = textElements
 			.filter((element) => {
 				const style = getComputedStyle(element);
-				return /justify/.test(style.textAlign) && !/^(inline|contents)/.test(style.display);
+				if (!/justify/.test(style.textAlign) || /^(inline|contents)/.test(style.display))
+					return false;
+				// A text on one line has no gap to widen: a key, a button or a link inherits it unseen.
+				const text = document.createRange();
+				text.selectNodeContents(element);
+				const bottoms = Array.from(text.getClientRects(), ({ bottom }) => bottom);
+				if (Math.max(...bottoms) - Math.min(...bottoms) < parseFloat(style.fontSize)) return false;
+				const running = element.matches('p, li, dd, blockquote');
+				const { width } = element.getBoundingClientRect();
+				return !running || root.hasAttribute('data-a11y-align') || width < enough;
 			})
 			.map(describe);
+	}
 	if (options.checks.includes('line-length')) {
 		const long = [];
 		for (const element of document.querySelectorAll(
@@ -571,6 +602,7 @@ function measureReading(options) {
 			}
 		found['reflow'] = wide;
 	}
+	for (const { element, inline } of leftOut) element.style.contentVisibility = inline;
 	return found;
 }
 
@@ -682,6 +714,7 @@ function optionsFor(mode) {
 	return {
 		checks: [...settings.checks],
 		maxLine: MAX_LINE_CHARACTERS,
+		justifiedRem: MIN_JUSTIFIED_REM,
 		minMeasured: MIN_MEASURED_CHARACTERS,
 		maxSentenceWords: MAX_SENTENCE_WORDS,
 		exclude: [],

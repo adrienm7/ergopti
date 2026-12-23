@@ -93,6 +93,9 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 IFS= read -r -d '' PROJECT_ROOT < <(CDPATH= cd -Pe -- "${SCRIPT_DIR}/../.." && printf '%s\0' "$PWD")
+# shellcheck source=../lib/_generated/paths.env
+. "$PROJECT_ROOT/tools/lib/_generated/paths.env"
+SHARED_RELATIVE="$P_ERGOPTIA_SHARED"
 # The external hosts are declared once in _shared/core/text/data/identifiers.json.
 # shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
 . "$PROJECT_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
@@ -218,7 +221,7 @@ modules:
 MANIFEST_EOF
 # The pinned source is read from the runtime catalogue, the one place the other
 # owned modules are pinned too.
-node - "$PROJECT_ROOT/apps/ergoptia/_shared/core/network/data/linux_native_runtime.json" >> "$MANIFEST_FILE" << 'LUAJIT_SOURCE_EOF'
+node - "$PROJECT_ROOT/$SHARED_RELATIVE/core/network/data/linux_native_runtime.json" >> "$MANIFEST_FILE" << 'LUAJIT_SOURCE_EOF'
 const source = require(process.argv[2]).network_runtime.portable.flatpak_sources.luajit;
 process.stdout.write(`        url: ${source.url}\n        commit: ${source.commit}\n\n`);
 LUAJIT_SOURCE_EOF
@@ -247,9 +250,9 @@ cat >> "$MANIFEST_FILE" << 'MANIFEST_EOF'
       - bash tools/build/build-linux-native-output.sh --source-directory "$PWD/lib/ergopti/updater/native" --output-directory "$PWD/native-output"
       - cp -r lib/ergopti/. /app/lib/ergopti/
       - install -Dm755 native-output/libergopti_archive_publication.so /app/lib/ergopti/bin/libergopti_archive_publication.so
-      # The relay from the shipped Go sources, offline (standard library only),
+      # The relay from its Go sources, staged beside the payload and never installed, offline (standard library only),
       # with the SDK's compiler for its cgo GSS-API half.
-      - bash -c 'set -euo pipefail; source /usr/lib/sdk/golang/enable.sh; export GOCACHE="$PWD/.gocache" GOPATH="$PWD/.gopath"; bash tools/build/build-proxy-relay.sh --source-directory "$PWD/lib/ergopti/_shared/core/network/native/go/native_http" --output "$PWD/native-output/ergopti-proxy-relay"'
+      - bash -c 'set -euo pipefail; source /usr/lib/sdk/golang/enable.sh; export GOCACHE="$PWD/.gocache" GOPATH="$PWD/.gopath"; bash tools/build/build-proxy-relay.sh --source-directory "$PWD/native-sources/native_http" --output "$PWD/native-output/ergopti-proxy-relay"'
       - install -Dm755 native-output/ergopti-proxy-relay /app/lib/ergopti/bin/ergopti-proxy-relay
       - install -Dm755 bin/ergoptia /app/bin/ergoptia
       - install -Dm644 lib/ergopti/network-runtime-env.sh /app/lib/ergopti/network-runtime-env.sh
@@ -292,6 +295,11 @@ rm -f -- "$PAYLOAD_DIR/lib/ergopti/bin/libergopti_archive_publication.so" "$PAYL
 mkdir -p "$PAYLOAD_DIR/tools/build"
 install -m 755 "$SCRIPT_DIR/build-linux-native-output.sh" "$PAYLOAD_DIR/tools/build/build-linux-native-output.sh"
 install -m 755 "$SCRIPT_DIR/build-proxy-relay.sh" "$PAYLOAD_DIR/tools/build/build-proxy-relay.sh"
+# The bundle carries no native source (linux-bundle-manifest.json): the SDK
+# compiles this tracked copy, which stays outside lib/ergopti and out of /app.
+mkdir -p "$PAYLOAD_DIR/native-sources"
+ERGOPTI_COPY_DESTINATION_ROOT="$PAYLOAD_DIR" node "$SCRIPT_DIR/copy-tracked-tree.cjs" "$PROJECT_ROOT" \
+  "$PROJECT_ROOT/$SHARED_RELATIVE/core/network/native/go/native_http" "$PAYLOAD_DIR/native-sources/native_http"
 
 # The whole shared tree, not just _shared: the keycode tables, hotstring
 # packs, locales and the defaults the resolver fails fast on live in

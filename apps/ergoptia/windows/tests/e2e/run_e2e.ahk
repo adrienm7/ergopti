@@ -522,11 +522,13 @@ Test("e2e[native-text] legal Unicode reaches the actual receiver (native-text-nu
 ; ==============================
 ; ==============================
 
-; Safety watchdog: kill the process if RunTests does not exit within 30 s.
+; Safety watchdog: kill the process if RunTests does not exit in time. The corpus
+; itself takes 28 s under Wine, so the limit stands well above a whole run.
 ; This prevents the CI job from hanging indefinitely if AHK's message loop
 ; stays alive after ExitApp (e.g. a pending one-shot SetTimer keeps the
 ; process persistent on some CI runners).
-SetTimer(_E2E_Watchdog, -30000)
+global _E2E_WATCHDOG_MS := 90000
+SetTimer(_E2E_Watchdog, -_E2E_WATCHDOG_MS)
 
 ; E2E owns its two registering files without joining the unit shard inventory.
 _E2E_PlanModuleOf(File) {
@@ -539,7 +541,8 @@ _E2E_PlanModuleOf(File) {
 }
 
 _E2E_Watchdog() {
-    try FileAppend("WATCHDOG: forced exit after 30 s`r`n", "*")
+    global _E2E_WATCHDOG_MS
+    try FileAppend("WATCHDOG: forced exit after " . _E2E_WATCHDOG_MS . " ms`r`n", "*")
     ExitApp(2)
 }
 

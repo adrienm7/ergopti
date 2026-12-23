@@ -31,10 +31,10 @@
 
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const MANIFEST = path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
 
 const errors = [];
 
@@ -75,7 +75,7 @@ if (MAGIC) {
 /** Production Lua/AHK sources of a driver (tests and generated code excluded). */
 function driverSources(driver) {
 	const out = [];
-	const root = path.join(SP, driver);
+	const root = appPath(driver);
 	(function walk(d) {
 		if (!fs.existsSync(d)) return;
 		for (const e of fs.readdirSync(d, { withFileTypes: true })) {

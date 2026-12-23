@@ -389,11 +389,53 @@
 		},
 		{
 			"id": "js-rerun-unstarted",
-			"ordinal": 904,
+			"ordinal": 909,
 			"name": "only the CI jobs GitHub never started run again, once, and each is named",
 			"cmd": "node",
 			"args": ["tools/test/test-rerun-unstarted.cjs"],
 			"repro": "npm run test:rerun-unstarted"
+		},
+		{
+			"id": "backport-mount-edits",
+			"ordinal": 910,
+			"name": "an older branch's edit of a module mount reaches the package instead of being regenerated away",
+			"cmd": "node",
+			"args": ["tools/test/test-backport-mount-edits.cjs"],
+			"repro": "npm run test:backport-mount-edits"
+		},
+		{
+			"id": "mount-edits-gate",
+			"ordinal": 911,
+			"name": "a commit that edits a module mount without its package is refused, cherry-picks included",
+			"cmd": "node",
+			"args": ["tools/test/test-mount-edits-gate.cjs"],
+			"repro": "npm run test:mount-edits-gate"
+		},
+		{
+			"id": "move-to-package",
+			"ordinal": 912,
+			"name": "a prepared package move refuses what changed since it was prepared and mounts every old folder",
+			"cmd": "node",
+			"args": ["tools/test/test-move-to-package.cjs"],
+			"repro": "npm run test:move-to-package"
+		},
+		{
+			"id": "module-template",
+			"always": true,
+			"ordinal": 913,
+			"name": "module template: pure common code, true OS parity, an index per code folder, generated files in _generated/ only",
+			"cmd": "node",
+			"args": ["tools/test/test-module-template.cjs"],
+			"repro": "npm run test:module-template"
+		},
+		{
+			"id": "workflow-relative-paths",
+			"always": true,
+			"ordinal": 930,
+			"name": "every upward path of a workflow step exists from its working directory",
+			"cmd": "node",
+			"args": ["tools/test/test-workflow-relative-paths.cjs"],
+			"repro": "npm run test:workflow-relative-paths"
 		}
 	]
 }

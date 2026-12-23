@@ -29,7 +29,7 @@
 
 ; The operation kinds, in the order their field is looked up.
 _HsTplOperationKind(Operation) {
-	static Kinds := ["text", "key", "cursor", "paste", "wait", "notify", "beep", "open", "workflow"]
+	static Kinds := ["text", "key", "send", "cursor", "paste", "wait", "notify", "beep", "open", "workflow"]
 	for Kind in Kinds {
 		if Operation.Has(Kind)
 			return Kind
@@ -163,6 +163,9 @@ class HsTplRun {
 				try this.Keys .= Chord.Call(Operation["key"])
 				catch
 					return this.End(false, "a chord cannot be pressed")
+			} else if (Kind == "send") {
+				; A drawn hotstring's own Send string (draws.ahk).
+				this.Keys .= Operation["send"]
 			} else if (Kind == "cursor") {
 				this.Keys .= HsTplCaretKeys(Operation.Get("after", ""))
 			} else {

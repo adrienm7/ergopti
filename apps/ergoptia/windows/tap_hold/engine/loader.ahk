@@ -52,11 +52,6 @@
 ; registry's tap_hold.max_activation_ms (TapHoldsLoadTimings), the bound macOS and
 ; Linux read too, and the same 10 s.
 global TAPHOLD_MAX_ACTIVATION_SECONDS := 10
-; The modifiers of the shared file that no Windows key holds (cmd, fn): the
-; names of _shared/tap_hold/data/shared_file.toml [modifiers] order that the hold
-; picker does not offer. A file carrying them keeps them; this driver warns once
-; and holds nothing. Read at this include position, like the aliases below.
-global TAPHOLD_MACOS_MODIFIERS := _TapHoldReadMacOnlyModifiers()
 ; The PC key at the place of each Mac thumb key (maintainer decision TCL-004,
 ; « follow the position »): _shared/tap_hold/data/shared_file.toml [thumb_positions],
 ; read at this include position like the tables around it.
@@ -989,7 +984,10 @@ _TapHoldPositionalKey(FileKeyId, Keys) {
 	return Keys.Has(Positional) ? "" : Positional
 }
 
-; The shared modifier names the hold picker does not offer, lower case.
+; The modifiers of the shared file that no Windows key holds (cmd, fn), lower case:
+; the names of _shared/tap_hold/data/shared_file.toml [modifiers] order that the hold
+; picker does not offer. A file carrying them keeps them; this driver warns once
+; and holds nothing.
 ; @returns {Map} Name -> true.
 _TapHoldReadMacOnlyModifiers() {
 	global _SharedDir
@@ -1000,8 +998,8 @@ _TapHoldReadMacOnlyModifiers() {
 		try LoggerError("TapHoldLoader", "'shared_file.toml' declares no [modifiers] order — a macOS hold is refused as unknown.")
 		return Names
 	}
-	; Read here, not through the writer's picker reader: this runs at the
-	; loader's include position, where writer.ahk may not be included.
+	; Read here, not through the writer's picker reader: a harness may include the
+	; loader without writer.ahk.
 	Picker := ParseTomlFile(_SharedDir . "\tap_hold\data\defaults.toml").Get("tap_hold.hold_picker", Map())
 	Modifiers := (Picker is Map) ? Picker.Get("modifiers", "") : ""
 	if !(Modifiers is Array) {
@@ -1021,12 +1019,16 @@ _TapHoldReadMacOnlyModifiers() {
 ; Whether a hold_modifier names only modifiers macOS has and this keyboard has
 ; not, and at least one of them.
 _TapHoldHoldModifierIsMacOnly(ModifierValue) {
-	global TAPHOLD_MACOS_MODIFIERS
+	; Two files are read for this set, and only a modifier this keyboard has not
+	; asks for it: read once, at that first question, never by an ordinary start.
+	static MacOnly := 0
 	Parts := _TapHoldHoldModifierParts(ModifierValue, &Invalid)
 	if (Invalid.Length == 0)
 		return false
+	if !IsObject(MacOnly)
+		MacOnly := _TapHoldReadMacOnlyModifiers()
 	for _, Token in Invalid {
-		if !TAPHOLD_MACOS_MODIFIERS.Has(StrLower(Trim(Token)))
+		if !MacOnly.Has(StrLower(Trim(Token)))
 			return false
 	}
 	return true

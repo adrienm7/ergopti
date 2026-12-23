@@ -68,12 +68,12 @@ const path = require('path');
 const toml = require('smol-toml');
 const LogVocabulary = require('../lib/log-vocabulary-scan.cjs');
 const { allOutputs } = require('../build/generators.cjs');
+const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
 
 const registry = toml.parse(
-	fs.readFileSync(path.join(SP, '_shared/core/timing/data/constants.toml'), 'utf8')
+	fs.readFileSync(appPath('_shared/core/timing/data/constants.toml'), 'utf8')
 );
 
 const errors = [];
@@ -87,7 +87,7 @@ if (!registry.logger) {
 }
 
 function read(rel) {
-	return fs.readFileSync(path.join(SP, rel), 'utf8');
+	return fs.readFileSync(appPath(rel), 'utf8');
 }
 
 /**
@@ -208,7 +208,7 @@ mustNotDeclare(
 	const entry = read('windows/Ergoptia.ahk');
 	const loggerInclude = entry.indexOf('#Include core/logger/engine/logger.ahk');
 	const bootInclude = entry.indexOf('#Include core/lifecycle/engine/boot.ahk');
-	const init = entry.indexOf('\nLoggerInit()\n');
+	const init = entry.indexOf('\nReloadTakeOver_Own(LoggerInit)\n');
 	if (loggerInclude < 0 || bootInclude < 0 || loggerInclude > bootInclude) {
 		errors.push(
 			'windows/Ergoptia.ahk: core/logger/engine/logger.ahk must be included before core/lifecycle/engine/boot.ahk, or its ' +

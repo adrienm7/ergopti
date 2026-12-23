@@ -357,10 +357,9 @@ infinite_ttl_ms = 86400000
 # never queries the system each time.
 # HS: core/ui/adapters/system_accessibility.lua SETTINGS_TTL_SECONDS.
 accessibility_settings_ttl_ms = 1000
-# LX: core/ui/adapters/system_accessibility.lua REFRESH_SECONDS, the
-# background gsettings refresh, and READ_TIMEOUT_MS, the bound of one read.
+# LX: core/ui/adapters/system_accessibility.lua REFRESH_SECONDS, how often the
+# settings are read again.
 accessibility_settings_refresh_ms = 5000
-accessibility_settings_read_timeout_ms = 2000
 
 # Minimum hotstring tooltip duration before the chained LLM call fires.
 # AHK: keymap/llm_bridge.ahk _LLM_MIN_TOOLTIP_DURATION_SEC (pinned copy, seconds).
@@ -758,6 +757,14 @@ state_rename_retry_ms = 50
 # AHK: keystats_prefetch.ahk _KLPF_WatchStudioStage.
 studio_stage_poll_ms = 250
 
+# How many fired hotstrings the usage ranking reads at once. Each is opened, then
+# counted, so a page bounds the time macOS keeps a read lock and, on Linux, the
+# time the daemon's only thread spends before it serves keys again: a sealed row
+# costs about 80 microseconds there, most of it the vault's integrity check
+# (measured on 100,000 rows, 2026-12-22: 80 ms for 1,000 rows, 25 ms for 250).
+# HS and LX: metrics/engine/reader/sqlite_reader.lua. AHK: metrics/engine/view/hotstring_usage.ahk.
+hotstring_usage_page_rows = 200
+
 # Background ingest tick — how often buffered events are flushed to disk.
 # AHK: keystats.ahk INGEST_TICK_MS. HS: log_manager.lua INGEST_TICK_SEC.
 ingest_tick_ms = 5000
@@ -782,9 +789,10 @@ initial_ingest_delay_ms = 250
 # once per interval instead of on every ingest tick. AHK: journal/ingest.ahk.
 typing_journal_interval_ms = 30000
 
-# Hard deadline for one private SQLite child, including its stdin feed.
+# Hard deadline for one private SQLite script, including its stdin feed.
 # Linux: reservation, transactional flush and commit-receipt resolution are
-# separate owned phases; no new phase starts before physical cleanup ACK.
+# separate scripts of one long-lived worker; past the deadline the worker is
+# ended, and no new script starts before its physical cleanup ACK.
 sqlite_operation_timeout_ms = 1000
 
 # Linux: the longest wait for the persistent sqlite3 child's acknowledgement of
@@ -1164,6 +1172,38 @@ template_prefetch_poll_ms = 15
 # both are a few bytes, a bigger read is not one.
 # LX: hotstrings/engine/template/providers.lua.
 template_small_file_bytes = 256
+
+# The shortcut that opens the personal editor, pressed on a selected text: how
+# long the driver waits for that text before it opens the editor without it.
+# Every opening with nothing selected waits this long where only a copy can
+# tell, so it stays under what a user feels. On Linux an accessibility helper
+# answers instead, only when a selection was published at all; it starts a
+# process, hence its longer wait.
+# AHK: hotstrings/engine/catalogue/editor_selection.ahk.
+# HS: hotstrings/adapters/editor_selection.lua.
+# LX: hotstrings/adapters/editor_selection.lua.
+editor_selection_timeout_ms = 150
+editor_selection_accessibility_timeout_ms = 400
+
+# The longest selected text that becomes a hotstring, in characters: beyond it
+# the text is a document. The page says so and adds nothing.
+# JS: _shared/ui/hotstring_editor/selected_text.js MAX_CHARS.
+editor_selection_max_chars = 20000
+
+# With nothing selected, a new hotstring starts with the word at the caret: how
+# much text is read on each side of it, in characters. A longer « word » (a line
+# of base64, a text without spaces) is proposed as nothing.
+# HS: core/ui/adapters/ax_caret_text.lua. LX: platform/focus/atspi_focus.lua.
+# AHK: core/process/adapters/uia_worker.ahk (through the request code).
+editor_caret_context_chars = 64
+
+# With no word at the caret either, a new hotstring starts with the last word
+# typed: how long after its last key that word is still kept, in memory only.
+# Five minutes: long enough to look something up and come back, and the delay
+# after which an unattended session usually locks, which forgets the word too.
+# The word is one the user no longer sees, so a longer delay would surprise.
+# Lua: hotstrings/engine/catalogue/typed_word.lua. AHK: typed_word.ahk.
+editor_typed_word_keep_ms = 300000
 
 # What the Accessibility walk of a browser window may visit to find the address
 # bar of a hotstring template's `{url}`: the bar sits within a few levels of the
@@ -1547,6 +1587,12 @@ onboarding_startup_delay_ms = 2000
 # waits for the listener event of its native worker (managed_ollama_serve.py).
 ollama_deps_poll_ms = 3000
 
+# How long after Ctrl+Shift+R (Cmd+Shift+R on macOS) reported a bug the same
+# shortcut is ignored: a held key repeats, and each report opens a form. AHK:
+# diagnostics/ui/report_shortcut.ahk. HS and Linux: the shared
+# diagnostics/engine/report_shortcut.lua.
+bug_report_shortcut_repeat_ms = 2000
+
 # Hard deadline for a user-requested quit (menubar Quit, script_quit gesture).
 # Once accepted, the controlled exit (Karabiner lease fence, synthetic-input
 # drain, local teardown, logger drain) must finish within this bound; otherwise
@@ -1583,9 +1629,19 @@ tray_host_bus_timeout_ms = 1000
 # Margin past user_quit_deadline_ms a launcher waits for the running instance's
 # controlled exit before it gives up: the macOS launcher answering a quit from
 # outside (Sparkle relaunch, logout, osascript; MLC-002), and a second launch
-# restarting the running instance on macOS and Linux (MLC-003). Swift: main.swift
-# (LauncherTimings); Linux: install/launch.sh (_generated/launch_timings.sh).
+# restarting the running instance (MLC-003). Swift: main.swift (LauncherTimings);
+# Linux: install/launch.sh (_generated/launch_timings.sh); Windows: the
+# single-owner gate of the entry script (RegistryEarlyGet).
 quit_handshake_margin_ms = 2000
+
+# How long a second Windows launch waits on the single-owner mutex before it
+# looks at the owner again: an owner still booting publishes its session a few
+# seconds after it took the mutex. AHK: core/lifecycle/engine/reload/second_launch.ahk.
+second_launch_poll_ms = 200
+
+# The largest session.json a second Windows launch reads: a longer file is not
+# the driver's. AHK: platform/system/second_launch.ahk.
+session_file_max_bytes = 4096
 
 # Deadline for a controlled reload (menu, source watcher, field run). An
 # in-process reload takes about 1 s. Past this bound, a reload whose stages never
@@ -1659,6 +1715,11 @@ download_progress_frame_ms = 250
 # macOS: how long the warm-up webview is held so WebKit fully initialises.
 # HS: core/ui/ui/builder.lua.
 webkit_warmup_hold_ms = 5000
+
+# macOS: how often the app looks for a window still open while its Dock icon
+# shows, to remove the icon after the last one closes. No timer runs otherwise.
+# HS: core/ui/engine/dock_icon.lua.
+dock_icon_follow_ms = 1000
 
 # macOS: how often the typing metrics page is polled for its pending messages.
 # HS: metrics/ui/metrics_typing/init.lua.
@@ -2179,6 +2240,10 @@ caret_push_bytes = 512
 # closed receipts. Read through macos/_generated/registry_limits.lua.
 # HS: core/process/adapters/owned_program_runner.lua.
 owned_program_protocol_bytes = 512
+
+# What one script of the metrics flush may answer on Linux: an id, a count or
+# nothing. LX: core/fs/engine/sqlite_batch_process.lua.
+sqlite_flush_protocol_bytes = 256
 
 # What one text recognition may print: the words and boxes of a whole window
 # (768 KiB, about 20,000 words). LX: platform/system/vision/tesseract_ocr.lua.

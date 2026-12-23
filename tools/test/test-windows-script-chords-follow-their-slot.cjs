@@ -40,12 +40,12 @@
 require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
+const { appPath } = require('../lib/paths.cjs');
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT =
 	rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia');
-const WIN = path.join(SP, 'windows');
+const WIN = appPath('windows');
 
 const errors = [];
 let checks = 0;
@@ -90,7 +90,9 @@ const SOURCE = driverSource().join('\n');
  * @returns {string} The function text, or "" when it is not defined.
  */
 function functionBody(name) {
-	const start = SOURCE.search(new RegExp(`^${name}\\([^\\n]*\\)\\s*\\{\\s*$`, 'm'));
+	const start = SOURCE.search(
+		new RegExp(`^${name}\\([^\\n]*(?:\\n\\t\\t[^\\n]*)?\\)\\s*\\{\\s*$`, 'm')
+	);
 	if (start < 0) return '';
 	const bodyStart = SOURCE.indexOf('\n', start) + 1;
 	const close = SOURCE.slice(bodyStart).search(/^\}/m);
@@ -123,7 +125,17 @@ const pairs = (strings) =>
 
 const registrar = functionBody('_RegisterScriptAltGrHotkeys');
 check(registrar !== '', '_RegisterScriptAltGrHotkeys must be defined');
-const criteria = [...registrar.matchAll(/HotIf\(([^\n]*)\)\s*$/gm)]
+// A chord that works while suspended is registered by the take-over, under the
+// criterion it is handed last.
+const exempt = functionBody('ReloadTakeOver_BindExempt');
+check(
+	/HotIfFn\.Call\(Criterion\)\s*\n\s*try HotkeyFn\.Call\(/.test(exempt),
+	'ReloadTakeOver_BindExempt must register its hotkey under the criterion it receives'
+);
+const criteria = [
+	...registrar.matchAll(/HotIf\(([^\n]*)\)\s*$/gm),
+	...registrar.matchAll(/ReloadTakeOver_BindExempt\([\s\S]*?,\s*([^,\n]+)\)\s*$/gm)
+]
 	.map((m) => m[1].trim())
 	.filter((arg) => arg !== '');
 check(criteria.length > 0, 'the script chord registrar must register under a #HotIf criterion');
@@ -165,7 +177,7 @@ if (criteria.some((criterion) => /^Row\["criterion"\]$/.test(criterion))) {
 
 const { parse } = require('smol-toml');
 const manifest = parse(
-	read(path.join(SP, '_shared', 'settings', 'data', 'features', 'manifest.toml')).replace(
+	read(appPath('_shared', 'settings', 'data', 'features', 'manifest.toml')).replace(
 		/^\[\[features\.([^\]]+)\]\]$/gm,
 		(_match, section) => `[[entries]]\nsection = "${section}"`
 	)
@@ -195,7 +207,7 @@ check(
 
 // The key each slot names, through the shared physical-key registry.
 const registry = JSON.parse(
-	read(path.join(SP, '_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json'))
+	read(appPath('_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json'))
 );
 const byName = new Map();
 for (const record of Object.values(registry.keys)) {
@@ -258,7 +270,7 @@ check(
 // The maintainer's first group (2026-09-30): the switch, the restore, the clear,
 // a separator, then the slots; the Shortcuts submenu ticks the group's title
 // from the same getter as the switch, so the tick can always be changed.
-const menu = JSON.parse(read(path.join(SP, '_shared', 'menu', 'data', 'menu_manifest.json')));
+const menu = JSON.parse(read(appPath('_shared', 'menu', 'data', 'menu_manifest.json')));
 const group = (menu.script_control_group || []).map((row) => `${row.type}:${row.id || ''}`);
 check(
 	JSON.stringify(group) ===

@@ -55,6 +55,7 @@ export const GEOMETRIES = Object.freeze(
  * @throws {Error} On an unknown id.
  */
 export function getGeometry(id) {
-	if (!Object.hasOwn(GEOMETRIES, id)) throw new Error(`keyviz: unknown geometry « ${id} »`);
+	if (!Object.prototype.hasOwnProperty.call(GEOMETRIES, id))
+		throw new Error(`keyviz: unknown geometry « ${id} »`);
 	return GEOMETRIES[id];
 }

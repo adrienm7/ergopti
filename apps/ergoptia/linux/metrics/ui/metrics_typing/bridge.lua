@@ -176,6 +176,48 @@ local Requests = Flush.new(APP_NAME, function(...) return M._push(...) end,
 		end
 	end)
 
+-- The usage ranking has its own owner: it must not supersede a range request.
+local UsageRequests = Flush.new(APP_NAME, function() return false end)
+-- The latest usage request; an older one stops at its next page.
+local _usage_generation = 0
+
+--- Counts the hotstrings of a range and answers the page. Each page of rows is one
+--- event-loop turn, so the daemon serves the keyboard in between, and waits for a
+--- running flush as every other dashboard read.
+--- @param payload table { request_id, start_date, end_date, apps }
+--- @param state table
+--- @param context table|nil
+local function answer_usage(payload, state, context)
+	local id = payload.request_id
+	if type(id) ~= "number" or id <= 0 or id % 1 ~= 0 then
+		Logger.error(LOG, "Hotstring usage request without a valid owner id; ignored.")
+		return
+	end
+	_usage_generation = _usage_generation + 1
+	local generation, read = _usage_generation, nil
+	local function answer(usage)
+		Flush.call(APP_NAME, "receive_hotstring_usage", { usage or false, id }, state, context)
+	end
+	local function next_page()
+		if generation ~= _usage_generation then return end
+		UsageRequests.run(state, context, function()
+			local ok, more = pcall(function()
+				if not read then
+					read = assert(state.keystats.open_hotstring_usage(payload.start_date, payload.end_date, payload.apps))
+				end
+				return read.step()
+			end)
+			if not ok then
+				Logger.error(LOG, "Hotstring usage read failed: %s.", tostring(more))
+				return answer(nil)
+			end
+			if not more then return answer(read.usage()) end
+			if not M._defer(next_page, 0) then answer(nil) end
+		end, false)
+	end
+	next_page()
+end
+
 --- Schedules a fresh "ready" payload after the cached answer has painted.
 --- @param state table
 local function schedule_refresh(state, context, request)
@@ -343,6 +385,7 @@ function M.on_message(payload, state, context)
 	end
 	local action = type(payload) == "table" and payload.action or payload
 	if MAINTENANCE[action] then return request_maintenance(payload, state, context) end
+	if action == "hotstring_usage" then return answer_usage(payload, state, context) end
 	if action ~= "ready" and action ~= "refresh" and action ~= "clear_cache" and action ~= "range" then return nil end
 	return Requests.run(state, context, function(request)
 		return handle(payload, state, request.context, request)
@@ -351,11 +394,17 @@ end
 
 --- Revokes requests belonging to the retired native page.
 --- @param epoch number
-function M.on_window_closed(epoch) Requests.close(epoch) end
+function M.on_window_closed(epoch)
+	Requests.close(epoch)
+	UsageRequests.close(epoch)
+	_usage_generation = _usage_generation + 1
+end
 
 --- Test seam: forgets the cached payload and restores the default channels.
 function M._reset()
 	Requests.reset()
+	UsageRequests.reset()
+	_usage_generation = _usage_generation + 1
 	_cached_ready, _cached_keystats, _cached_generation = nil, nil, nil
 	_refresh_generation = 0
 	_incomplete_reported = false

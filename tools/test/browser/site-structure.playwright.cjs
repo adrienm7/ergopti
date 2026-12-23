@@ -28,18 +28,21 @@ const products = require('../../lib/products.cjs');
 const { stripHtmlBlocks } = require('../../lib/html-strip.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
+const newPages = require('./site-new-pages.cjs');
+const { exerciseBoardLayers } = require('./site-board-layers.cjs');
+const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
+const { exerciseLanguages } = require('./site-languages.cjs');
+const { exerciseLiveParts } = require('./site-live-parts.cjs');
+const { exerciseMotion } = require('./site-motion.cjs');
+const { exercisePreferences } = require('./site-preferences.cjs');
+
+const { menuOf, siteLayoutModel, visit } = newPages;
 
 // Header menu: the three products, in the maintainer's order.
 const MENU = Object.freeze([
 	['disposition', 'Ergopti', '/ergopti'],
 	['ergoptia', 'Ergoptia', '/ergoptia'],
 	['lab', 'Lab', '/lab']
-]);
-// Home page cards: the same products under their full names.
-const HOME_CARDS = Object.freeze([
-	['disposition', 'Disposition Ergopti', '/ergopti'],
-	['ergoptia', 'Ergoptia', '/ergoptia'],
-	['lab', 'Ergopti Lab', '/lab']
 ]);
 // Ergopti Studio tabs: the editor, the layout comparison, the layout optimizer
 // and the typing try (maintainer, 2026-11-21).
@@ -53,17 +56,18 @@ const STUDIO_TABS = Object.freeze([
 ]);
 // Where the layout version selector must and must not be.
 const VERSION_SELECTOR = Object.freeze({
-	present: ['/ergopti', '/ergopti/benchmarks'],
-	absent: ['/', '/ergoptia', '/ergoptia/hotstrings', '/lab']
+	present: ['/ergopti/presentation', '/ergopti/benchmarks'],
+	absent: ['/', '/ergopti', '/ergoptia', '/lab']
 });
 // The floating button that shows the Ergopti layout belongs to the layout
 // pages only (maintainer, 2026-11-14).
 // How long a former address may take to land on its new page.
 const REDIRECT_TIMEOUT_MS = 15000;
 const REFERENCE_KEYBOARD = Object.freeze({
-	present: ['/ergopti', '/ergopti/presentation', '/ergopti/benchmarks', '/ergopti/informations'],
+	present: ['/ergopti/presentation', '/ergopti/benchmarks', '/ergopti/informations'],
 	absent: [
 		'/',
+		'/ergopti',
 		'/ergoptia',
 		'/ergoptia/installation',
 		'/lab',
@@ -76,14 +80,9 @@ const REFERENCE_KEYBOARD = Object.freeze({
 // Each Ergoptia page renders exactly these sections, so a page never pays
 // for another one's demos, frames and images.
 const ERGOPTI_PLUS_SECTIONS = Object.freeze({
-	'/ergoptia': ['ep-demo', 'ep-promesses'],
 	'/ergoptia/presentation': ['ep-pourqui', 'ep-ergopti', 'ep-comparatif'],
-	'/ergoptia/hotstrings': ['ep-hotstrings', 'ep-remplacements', 'ep-perso-hotstrings'],
-	'/ergoptia/ia': ['ep-ia'],
 	'/ergoptia/fonctionnalites': ['ep-tapholds', 'ep-raccourcis', 'ep-trackpad', 'ep-metriques'],
-	'/ergoptia/configuration': ['ep-personnalisation', 'ep-confidentialite'],
-	'/ergoptia/installation': ['ep-demarrer', 'ep-telecharger'],
-	'/ergoptia/faq': ['ep-faq']
+	'/ergoptia/installation': ['ep-demarrer', 'ep-telecharger']
 });
 // Former addresses and where each must land, anchors included.
 const REDIRECTS = Object.freeze([
@@ -106,37 +105,29 @@ const REDIRECTS = Object.freeze([
 	// The former « Essayer » page is the Studio's tab on Ergopti (maintainer, 2026-11-21).
 	['/ergopti/utilisation', '/lab/essayer?layout=ergopti'],
 	['/ergopti/utilisation#input-text', '/lab/essayer?layout=ergopti#input-text'],
-	['/#keyboard_frequences', '/ergopti/presentation#keyboard_frequences'],
 	// The app was renamed Ergoptia (v1.2.0): its overview, its sub-pages and
 	// the anchors of the former one-page site.
 	['/ergopti-plus', '/ergoptia'],
 	['/ergopti-plus/', '/ergoptia'],
 	['/ergopti-plus/presentation', '/ergoptia/presentation'],
-	['/ergopti-plus/hotstrings', '/ergoptia/hotstrings'],
-	['/ergopti-plus/ia', '/ergoptia/ia'],
+	['/ergopti-plus/hotstrings', '/ergoptia/text-expansion'],
+	['/ergoptia/hotstrings', '/ergoptia/text-expansion'],
+	['/ergopti-plus#ep-hotstrings', '/ergoptia/text-expansion#ep-hotstrings'],
+	['/ergopti-plus/ia', '/ergoptia/ai'],
+	['/ergoptia/ia', '/ergoptia/ai'],
 	['/ergopti-plus/fonctionnalites', '/ergoptia/fonctionnalites'],
-	['/ergopti-plus/configuration', '/ergoptia/configuration'],
+	['/ergopti-plus/configuration', '/ergoptia/settings'],
+	['/ergoptia/configuration', '/ergoptia/settings'],
 	['/ergopti-plus/installation#ep-telecharger', '/ergoptia/installation#ep-telecharger'],
-	['/ergopti-plus/faq', '/ergoptia/faq'],
-	['/ergopti-plus#ep-ia', '/ergoptia/ia#ep-ia'],
+	['/ergopti-plus/faq', '/ergoptia/help'],
+	['/ergoptia/faq', '/ergoptia/help'],
+	['/ergopti-plus#ep-ia', '/ergoptia/ai#ep-ia'],
 	['/ergopti-plus#ep-telecharger', '/ergoptia/installation#ep-telecharger'],
-	['/ergopti-plus#ep-faq', '/ergoptia/faq#ep-faq'],
+	['/ergopti-plus#ep-faq', '/ergoptia/help#ep-faq'],
 	['/ergopti-plus#ep-demo', '/ergoptia#ep-demo']
 ]);
-// The hotstring catalogue the drivers load, which the Hotstrings page lists.
-const HOTSTRINGS_CATALOGUE = path.resolve(
-	__dirname,
-	'../../../apps/ergoptia/_shared/hotstrings/data/catalogue'
-);
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
-
-/** Visit a route and wait for the hydrated header. */
-async function visit(page, origin, basePath, route) {
-	const response = await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
-	assert.ok(response?.ok(), 'Route refused: ' + route);
-	await page.locator('#menu-pages').waitFor({ state: 'attached' });
-}
 
 /** Header menu: three products in order, each with its icon and the current one marked. */
 async function expectMenu(page, current) {
@@ -152,48 +143,6 @@ async function expectMenu(page, current) {
 		entries,
 		MENU.map(([product, title]) => ({ product, title, icon: true, current: product === current })),
 		'Header menu: three products with icons, current one marked'
-	);
-}
-
-/** Bounding boxes of the home page cards, after checking their names and targets. */
-async function homeCards(page, origin, basePath) {
-	const cards = page.locator('#accueil a.product');
-	await cards.first().waitFor({ state: 'visible' });
-	const rows = await cards.evaluateAll((links) =>
-		links.map((link) => ({
-			product: link.dataset.product,
-			name: link.querySelector('.product-name').textContent.trim(),
-			href: link.href,
-			icon: link.querySelector('img').naturalWidth > 0,
-			box: link.getBoundingClientRect().toJSON()
-		}))
-	);
-	assert.deepEqual(
-		rows.map(({ product, name, href, icon }) => ({ product, name, href, icon })),
-		HOME_CARDS.map(([product, name, route]) => ({
-			product,
-			name,
-			href: origin + basePath + route,
-			icon: true
-		})),
-		'Home presents the three products in order'
-	);
-	return rows.map((row) => row.box);
-}
-
-/** Home page: the project, its one-line naming and the three product cards. */
-async function exerciseHome(page, origin, basePath) {
-	await visit(page, origin, basePath, '/');
-	assert.equal(await page.locator('h1').first().textContent(), 'Ergopti');
-	const naming = await page.locator('.accueil-naming').textContent();
-	for (const name of ['Ergopti', 'Disposition Ergopti', 'Ergoptia', 'Ergopti Lab'])
-		assert.ok(naming.includes(name), 'Home naming line names ' + name);
-	assert.equal(await page.locator('#keyboard_presentation').count(), 0, 'No layout on home');
-	await expectMenu(page, undefined);
-	const boxes = await homeCards(page, origin, basePath);
-	assert.ok(
-		boxes.every((box) => Math.abs(box.y - boxes[0].y) < 1),
-		'Desktop shows the three product cards on one row'
 	);
 }
 
@@ -246,6 +195,18 @@ async function expectSingleFrameLoads(
 }
 
 /** Version selector only on the layout pages; section navigation marks the page. */
+/** The contents were once built before the page chose the visitor's system: one entry led nowhere. */
+async function expectLiveContents(page, route) {
+	const dead = await page
+		.locator('a.toc-link')
+		.evaluateAll((links) =>
+			links
+				.map((link) => decodeURIComponent(link.hash.slice(1)))
+				.filter((id) => !document.getElementById(id))
+		);
+	assert.deepEqual(dead, [], 'Every entry of the contents leads to its heading: ' + route);
+}
+
 /**
  * (benchmarks-shared-engine) The benchmark page's results are the Studio's own
  * Comparer, framed: the shared library ranked by the shared engine on a shared
@@ -333,9 +294,10 @@ async function exerciseSections(page, origin, basePath) {
 			.locator('section[id^="ep-"]')
 			.evaluateAll((sections) => sections.map((section) => section.id));
 		assert.deepEqual(shown, ids, 'Ergoptia page renders only its own sections: ' + route);
+		await expectLiveContents(page, route);
 		assert.equal(await page.locator('nav.subnav a[aria-current="page"]').count(), 1);
 	}
-	await expectSingleFrameLoads(page, origin, basePath, '/ergoptia/hotstrings');
+	await expectSingleFrameLoads(page, origin, basePath, '/ergoptia/fonctionnalites');
 	// The Ergoptia version (the release the page resolved) shows on its pages.
 	await page.locator('.ep-version', { hasText: /^Ergoptia v\d/ }).waitFor();
 
@@ -565,7 +527,7 @@ async function exerciseRedirects(page, origin, basePath) {
 				target,
 				'Former address ' + from + ' in ' + browserName(page) + ', hops:\n' + hops.report()
 			);
-			await fresh.locator('#menu-pages').waitFor({ state: 'attached' });
+			await fresh.locator(menuOf(to)).waitFor({ state: 'attached' });
 		} finally {
 			await fresh.close();
 		}
@@ -576,29 +538,22 @@ async function exerciseRedirects(page, origin, basePath) {
 async function exercisePhone(page, origin, basePath) {
 	await page.setViewportSize(PHONE_VIEWPORT);
 	try {
-		await visit(page, origin, basePath, '/');
-		const boxes = await homeCards(page, origin, basePath);
-		assert.ok(
-			boxes.every(
-				(box, index) =>
-					Math.abs(box.x - boxes[0].x) < 1 &&
-					box.x >= 0 &&
-					box.x + box.width <= PHONE_VIEWPORT.width &&
-					(index === 0 || box.y > boxes[index - 1].y)
-			),
-			'Phone stacks the product cards inside the viewport'
-		);
+		await newPages.exercisePhone(page, origin, basePath, PHONE_VIEWPORT);
+		await exerciseBoardLayers(page, origin, basePath, 'base');
+		await visit(page, origin, basePath, '/ergoptia/installation');
 		const menuHeight = () => page.locator('#menu').evaluate((menu) => menu.clientHeight);
 		assert.equal(await menuHeight(), 0, 'Phone menu starts folded');
 		await page.locator('label.menu-icon').click();
 		await page.waitForFunction(() => document.getElementById('menu').clientHeight > 0);
-		await expectMenu(page, undefined);
+		await expectMenu(page, 'ergoptia');
 		const studio = page.locator('#menu-pages a[data-product="lab"]');
 		await studio.waitFor({ state: 'visible' });
 		await Promise.all([page.waitForURL(origin + basePath + '/lab'), studio.click()]);
+		// Left while it loads, the page would report its own modules as failed.
+		await page.waitForLoadState('networkidle');
 
 		for (const [route] of STUDIO_TABS) await expectStudioWorkspace(page, origin, basePath, route);
-		for (const route of ['/ergopti/informations', '/ergoptia/faq']) {
+		for (const route of ['/ergopti/informations', '/ergoptia/installation']) {
 			await visit(page, origin, basePath, route);
 			const tab = page.locator('nav.subnav a[aria-current="page"]');
 			await tab.waitFor({ state: 'visible' });
@@ -623,7 +578,7 @@ async function exercisePhone(page, origin, basePath) {
  * says it is a dead key in its name.
  */
 async function exerciseDeadKeyLegends(page, origin, basePath) {
-	await visit(page, origin, basePath, '/ergopti');
+	await visit(page, origin, basePath, '/ergopti/presentation');
 	const dead = page.locator('#keyboard_presentation .keyviz-key.keyviz-has-dead');
 	await dead.first().waitFor({ state: 'attached' });
 	const keys = await dead.evaluateAll((nodes) =>
@@ -711,20 +666,6 @@ async function exerciseStudioHandoff(page, origin, basePath) {
 		.waitFor();
 }
 
-/**
- * The layout model a site keyboard draws, read here from the same .keylayout
- * by the same package, so the drawing is checked against the file itself.
- * The site serves the registry as it is (manifest/paths.json public map), so
- * the registry folder is the file the site serves, built or not.
- * @param {string} file - A path under the layout registry.
- * @returns {Promise<object>}
- */
-async function siteLayoutModel(file) {
-	const { parseKeylayout } = await import('@ergopti/keyviz');
-	const text = fs.readFileSync(repoPaths.abs('layouts.registry', file), 'utf8');
-	return parseKeylayout(text, { convention: 'iso' });
-}
-
 /** The text of one legend of a drawn key, or null when the key shows none. */
 function drawnLegend(board, id) {
 	return board
@@ -755,7 +696,7 @@ async function assertDeadKeyOutput(board, outputs, id) {
 async function exerciseGeneratedKeyboard(page, origin, basePath) {
 	const { visibleText } = await import('@ergopti/keyviz');
 	const model = await siteLayoutModel('ergopti/ergopti.keylayout');
-	await visit(page, origin, basePath, '/ergopti');
+	await visit(page, origin, basePath, '/ergopti/presentation');
 	const board = page.locator('#keyboard_presentation');
 	await board.locator('.keyviz-key[data-key-id="KeyA"]').waitFor({ state: 'attached' });
 	const svg = board.locator('svg.keyviz');
@@ -807,7 +748,14 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
 	assert.ok(circumflex, 'Ergopti has a circumflex dead key on its base layer');
 	await board.locator(`[data-key-id="${circumflex[0]}"]`).click();
 	const outputs = model.deadKeys[circumflex[1].base.state].keys;
-	for (const id of ['KeyA', 'KeyE']) await assertDeadKeyOutput(board, outputs, id);
+	for (const id of ['KeyA', 'KeyE']) {
+		await assertDeadKeyOutput(board, outputs, id);
+		const { shift } = outputs[id];
+		const name = await board
+			.locator(`[data-key-id="${id}"] > .keyviz-button`)
+			.getAttribute('aria-label');
+		assert.ok(name.includes(shift.text), `${id} is named with ${shift.text}: ${name}`);
+	}
 	assert.equal(
 		await board
 			.locator(`[data-key-id="${circumflex[0]}"] > .keyviz-button`)
@@ -829,7 +777,7 @@ async function exerciseGeneratedKeyboard(page, origin, basePath) {
 async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
 	const { visibleText } = await import('@ergopti/keyviz');
 	const model = await siteLayoutModel('bepo/bepo.keylayout');
-	await visit(page, origin, basePath, '/ergopti');
+	await visit(page, origin, basePath, '/ergopti/presentation');
 	const select = page.locator('#layout-selection');
 	assert.deepEqual(
 		await select.locator('option').evaluateAll((nodes) => nodes.map((node) => node.value)),
@@ -872,110 +820,6 @@ async function exerciseOtherLayoutKeyboard(page, origin, basePath) {
 		'The version select is back with Ergopti'
 	);
 	await page.locator('#keyboard-layer-presentation').selectOption('Visuel');
-}
-
-/**
- * The ★ replacements of the magic key catalogue, read here straight from the
- * TOML files the drivers load: the language-neutral file then each language
- * pack _index.toml declares for it, every section table in sections_order.
- * @returns {Array<{section: string, title: {fr: string, en: string}, rows: string[][]}>}
- */
-function catalogueReplacements() {
-	const { parse } = require('smol-toml');
-	const read = (file) => parse(fs.readFileSync(path.join(HOTSTRINGS_CATALOGUE, file), 'utf8'));
-	const index = read('_index.toml');
-	const files = ['magickey.toml'];
-	for (const pack of index.languages.order)
-		if (index.languages[pack].categories_order.includes('magickey'))
-			files.push(pack + '/magickey.toml');
-	return files.flatMap((file) => {
-		const doc = read(file);
-		const tables = Object.keys(doc).filter((key) => key !== '_meta');
-		const ordered = doc._meta.sections_order.filter((name) => tables.includes(name));
-		assert.deepEqual([...ordered].sort(), [...tables].sort(), file + ': every table is ordered');
-		return ordered.map((section) => ({
-			section,
-			title: doc._meta.sections[section],
-			rows: doc[section].flatMap((table) =>
-				Object.entries(table).map(([trigger, entry]) => [trigger, entry.output])
-			)
-		}));
-	});
-}
-
-/**
- * The Hotstrings page lists every section and every entry of the magic key
- * catalogue (maintainer, 2026-11-22), each section a disclosure that opens
- * from the keyboard, and its search narrows the list to the matches.
- */
-async function exerciseTextReplacements(page, origin, basePath) {
-	const expected = catalogueReplacements();
-	assert.ok(expected.length > 0 && expected.every((group) => group.rows.length > 0));
-	await visit(page, origin, basePath, '/ergoptia/hotstrings');
-	const region = page.locator('#ep-remplacements');
-	const read = () =>
-		region.locator('details.rep-group').evaluateAll((groups) =>
-			groups.map((group) => ({
-				section: group.dataset.section,
-				hidden: group.hidden,
-				label: group.querySelector('summary .rep-label').textContent,
-				rows: [...group.querySelectorAll('tbody tr')].map((row) =>
-					[...row.cells].map((cell) => cell.textContent)
-				)
-			}))
-		);
-	const lang = await page.evaluate(() => document.documentElement.lang);
-	assert.deepEqual(
-		await read(),
-		expected.map((group) => ({
-			section: group.section,
-			hidden: false,
-			label: group.title[lang],
-			rows: group.rows
-		})),
-		'Every ★ replacement of the catalogue is listed, section by section'
-	);
-	const headers = await region
-		.locator('table.rep-table')
-		.first()
-		.evaluate((table) => ({
-			caption: table.caption?.textContent ?? '',
-			scopes: [...table.tHead.rows[0].cells].map((cell) => cell.tagName + ':' + cell.scope)
-		}));
-	assert.equal(headers.caption, expected[0].title[lang], 'Each table is captioned');
-	assert.deepEqual(headers.scopes, ['TH:col', 'TH:col'], 'Each table has column headers');
-
-	// The disclosure opens from the keyboard.
-	const first = region.locator('details.rep-group').first();
-	await first.locator('summary').focus();
-	await page.keyboard.press('Enter');
-	assert.equal(await first.evaluate((group) => group.open), true, 'Enter opens a section');
-
-	// A search keeps only the matching rows and unfolds their sections.
-	const [trigger, output] = expected.at(-1).rows[0];
-	await region.getByRole('searchbox').fill(trigger);
-	const found = (await read()).filter((group) => !group.hidden);
-	assert.ok(found.length > 0, 'The search finds the entry');
-	for (const group of found)
-		for (const row of group.rows)
-			assert.ok((row[0] + '\n' + row[1]).toLowerCase().includes(trigger.toLowerCase()));
-	assert.ok(
-		found.some((group) => group.rows.some((row) => row[0] === trigger && row[1] === output)),
-		'The searched entry is listed'
-	);
-	assert.ok(
-		await region
-			.locator(`details.rep-group[data-section="${expected.at(-1).section}"]`)
-			.evaluate((group) => group.open),
-		'The matching section unfolds'
-	);
-	// The live output says how many remain (a short count, so no thousands separator).
-	const remaining = found.reduce((sum, group) => sum + group.rows.length, 0);
-	assert.ok(remaining < 1000);
-	assert.match(
-		await region.locator('output').textContent(),
-		new RegExp('^\\s*' + remaining + '\\D')
-	);
 }
 
 /** The whole structure check, in one browser page. */
@@ -1104,10 +948,17 @@ async function exercisePromoFilm(page, origin, basePath) {
 }
 
 async function exerciseSiteStructure(page, origin, basePath) {
-	await exerciseHome(page, origin, basePath);
+	await newPages.exerciseHome(page, origin, basePath);
+	await newPages.exerciseNewPages(page, origin, basePath);
+	await newPages.exercisePlayground(page, origin, basePath);
+	await exercisePreferences(page, origin, basePath);
+	await exerciseEntryFinder(page, origin, basePath);
+	await exerciseBoardLayers(page, origin, basePath, 'all');
+	await exerciseLiveParts(page, origin, basePath);
+	await exerciseLanguages(page, origin, basePath);
+	await exerciseMotion(page, origin, basePath);
 	await exerciseSections(page, origin, basePath);
 	await exercisePromoFilm(page, origin, basePath);
-	await exerciseTextReplacements(page, origin, basePath);
 	await exerciseDeadKeyLegends(page, origin, basePath);
 	await exerciseGeneratedKeyboard(page, origin, basePath);
 	await exerciseOtherLayoutKeyboard(page, origin, basePath);
@@ -1171,6 +1022,32 @@ function directorySlash(targets, basePath, raw) {
 	return query === undefined ? target : target + '?' + query;
 }
 
+/**
+ * Records what a page of the walk reports as failed, with the address of the page.
+ * @param {object} context - The browser context.
+ * @param {string} origin - The served site's origin.
+ * @param {string[]} errors - Receives the page errors and the refused resources.
+ * @param {string[]} unanswered - Receives the requests that got no answer: WebKit's
+ *   module error names neither the module nor why it failed.
+ */
+function recordFailures(context, origin, errors, unanswered) {
+	context.on('weberror', (error) =>
+		errors.push(error.error().message + ' (on ' + error.page()?.url() + ')')
+	);
+	context.on('requestfailed', (request) =>
+		unanswered.push(request.url() + ' ' + request.failure()?.errorText)
+	);
+	context.on('console', (message) => {
+		// The page that logged it, so a failure names the address.
+		if (message.type() === 'error')
+			errors.push(message.text() + ' (' + message.location().url + ')');
+	});
+	context.on('response', (response) => {
+		if (new URL(response.url()).origin === origin && response.status() >= 400)
+			errors.push(response.url() + ' HTTP ' + response.status());
+	});
+}
+
 /** Serve the built site on loopback and run the structure checks in one engine. */
 async function runEngine(engine, site, basePath) {
 	const serverErrors = [];
@@ -1191,6 +1068,7 @@ async function runEngine(engine, site, basePath) {
 	try {
 		const origin = 'http://127.0.0.1:' + server.address().port;
 		const errors = [];
+		const unanswered = [];
 		await smoke.withBrowser(engine, async (browser) => {
 			const context = await browser.newContext({
 				serviceWorkers: 'block',
@@ -1200,18 +1078,9 @@ async function runEngine(engine, site, basePath) {
 				// Listeners and routing sit on the context, so every page the
 				// checks open (one per former address) is watched the same way.
 				context.setDefaultTimeout(15000);
-				context.on('weberror', (error) => errors.push(error.error().message));
-				context.on('console', (message) => {
-					// The page that logged it, so a failure names the address.
-					if (message.type() === 'error')
-						errors.push(message.text() + ' (' + message.location().url + ')');
-				});
-				context.on('response', (response) => {
-					if (new URL(response.url()).origin === origin && response.status() >= 400)
-						errors.push(response.url() + ' HTTP ' + response.status());
-				});
-				// The smoke test's inert fixtures answer the GitHub API, fonts and
-				// analytics; any other remote request fails the gate.
+				recordFailures(context, origin, errors, unanswered);
+				// The smoke test's inert fixtures answer the GitHub API;
+				// any other remote request fails the gate.
 				await context.route('**/*', async (route) => {
 					const url = route.request().url();
 					if (new URL(url).origin === origin) return route.continue();
@@ -1223,8 +1092,6 @@ async function runEngine(engine, site, basePath) {
 							headers: { 'Access-Control-Allow-Origin': '*' },
 							body: JSON.stringify(fixture)
 						});
-					const external = smoke.authoredExternalFixture(url);
-					if (external !== null) return route.fulfill({ status: 200, ...external });
 					errors.push('Unexpected remote request: ' + url);
 					return route.abort();
 				});
@@ -1234,7 +1101,14 @@ async function runEngine(engine, site, basePath) {
 				await context.close();
 			}
 		});
-		assert.deepEqual(errors, [], 'Browser or local resource failures');
+		assert.deepEqual(
+			errors,
+			[],
+			'Browser or local resource failures: ' +
+				errors.join('\n') +
+				'\nRequests without an answer (a page that is left cuts its own):\n' +
+				unanswered.join('\n')
+		);
 		assert.deepEqual(serverErrors, [], 'Static site server refused a resource');
 	} finally {
 		await new Promise((resolve, reject) =>
@@ -1261,7 +1135,7 @@ async function main(args = process.argv.slice(2)) {
 
 module.exports = {
 	MENU,
-	HOME_CARDS,
+	HOME_CARDS: newPages.HOME_CARDS,
 	VERSION_SELECTOR,
 	REFERENCE_KEYBOARD,
 	ERGOPTI_PLUS_SECTIONS,
