@@ -820,6 +820,306 @@
 		"corpus.fr_wikipedia_1m.char_share.’": {
 			"description": "Share (%) of the curly apostrophe among the characters of the French Wikipedia corpus (fr_wikipedia_1m).",
 			"status": "generated"
+		},
+		"analysis.azerty.home_row.fr_wikipedia_1m": {
+			"description": "azerty `home_row` (%) on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.bepo.home_row.fr_wikipedia_1m": {
+			"description": "bepo `home_row` (%) on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.colemak.home_row.en_wikipedia_1m": {
+			"description": "colemak `home_row` (%) on en_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"analysis.ergol.home_row.fr_wikipedia_1m": {
+			"description": "ergol `home_row` (%) on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit2": {
+			"description": "Share (%) of the presses of the Digit2 key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyK": {
+			"description": "Share (%) of the presses of the KeyK key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyV": {
+			"description": "Share (%) of the presses of the KeyV key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyW": {
+			"description": "Share (%) of the presses of the KeyW key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyZ": {
+			"description": "Share (%) of the presses of the KeyZ key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Quote": {
+			"description": "Share (%) of the presses of the Quote key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Semicolon": {
+			"description": "Share (%) of the presses of the Semicolon key when fr_wikipedia_1m is typed on azerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.azerty.fr_wikipedia_1m.missing": {
+			"description": "Share (%) of the characters of fr_wikipedia_1m that azerty cannot type.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyJ": {
+			"description": "Share (%) of the presses of the KeyJ key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyQ": {
+			"description": "Share (%) of the presses of the KeyQ key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyX": {
+			"description": "Share (%) of the presses of the KeyX key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyZ": {
+			"description": "Share (%) of the presses of the KeyZ key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Semicolon": {
+			"description": "Share (%) of the presses of the Semicolon key when en_wikipedia_1m is typed on qwerty, Shift counted as a press.",
+			"status": "generated"
+		},
+		"key_use.qwerty.en_wikipedia_1m.missing": {
+			"description": "Share (%) of the characters of en_wikipedia_1m that qwerty cannot type.",
+			"status": "generated"
+		},
+		"typed.azerty.Digit2.base": {
+			"description": "What the physical key Digit2 types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.Digit2.shift": {
+			"description": "What the physical key Digit2 types on azerty on its shift layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.KeyM.base": {
+			"description": "What the physical key KeyM types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.KeyQ.base": {
+			"description": "What the physical key KeyQ types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.KeyY.base": {
+			"description": "What the physical key KeyY types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.Semicolon.base": {
+			"description": "What the physical key Semicolon types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty.Slash.base": {
+			"description": "What the physical key Slash types on azerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.Digit2.base": {
+			"description": "What the physical key Digit2 types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.KeyQ.base": {
+			"description": "What the physical key KeyQ types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.KeyY.base": {
+			"description": "What the physical key KeyY types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.Semicolon.base": {
+			"description": "What the physical key Semicolon types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.azerty_be.Slash.base": {
+			"description": "What the physical key Slash types on azerty_be on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.Digit2.base": {
+			"description": "What the physical key Digit2 types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.Digit2.shift": {
+			"description": "What the physical key Digit2 types on qwerty on its shift layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.KeyM.base": {
+			"description": "What the physical key KeyM types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.KeyQ.base": {
+			"description": "What the physical key KeyQ types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.KeyY.base": {
+			"description": "What the physical key KeyY types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.Semicolon.base": {
+			"description": "What the physical key Semicolon types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty.Slash.base": {
+			"description": "What the physical key Slash types on qwerty on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.Digit2.shift": {
+			"description": "What the physical key Digit2 types on qwerty_spanish on its shift layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.KeyM.base": {
+			"description": "What the physical key KeyM types on qwerty_spanish on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.KeyQ.base": {
+			"description": "What the physical key KeyQ types on qwerty_spanish on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.KeyY.base": {
+			"description": "What the physical key KeyY types on qwerty_spanish on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwerty_spanish.Semicolon.base": {
+			"description": "What the physical key Semicolon types on qwerty_spanish on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.Digit2.base": {
+			"description": "What the physical key Digit2 types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.Digit2.shift": {
+			"description": "What the physical key Digit2 types on qwertz on its shift layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.KeyM.base": {
+			"description": "What the physical key KeyM types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.KeyQ.base": {
+			"description": "What the physical key KeyQ types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.KeyY.base": {
+			"description": "What the physical key KeyY types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.Semicolon.base": {
+			"description": "What the physical key Semicolon types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz.Slash.base": {
+			"description": "What the physical key Slash types on qwertz on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.Digit2.base": {
+			"description": "What the physical key Digit2 types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.KeyQ.base": {
+			"description": "What the physical key KeyQ types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.KeyY.base": {
+			"description": "What the physical key KeyY types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.Semicolon.base": {
+			"description": "What the physical key Semicolon types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"typed.qwertz_ch_fr.Slash.base": {
+			"description": "What the physical key Slash types on qwertz_ch_fr on its base layer, from the layout tables.",
+			"status": "generated"
+		},
+		"analysis.colemak.sfb.fr_wikipedia_1m": {
+			"description": "colemak `sfb` (%) on fr_wikipedia_1m, ISO, default settings.",
+			"status": "generated"
+		},
+		"exchange.el.azerty.fr_wikipedia_1m.sfb": {
+			"description": "azerty `sfb` (%) on fr_wikipedia_1m once the letters el have exchanged their keys.",
+			"status": "generated"
+		},
+		"exchange.el.qwerty.en_wikipedia_1m.sfb": {
+			"description": "qwerty `sfb` (%) on en_wikipedia_1m once the letters el have exchanged their keys.",
+			"status": "generated"
+		},
+		"same_finger.azerty.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of azerty on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.azerty.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of azerty on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.bepo.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of bepo on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.bepo.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of bepo on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.colemak.en_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of colemak on en_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.colemak.en_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of colemak on en_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.dvorak.en_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of dvorak on en_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.dvorak.en_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of dvorak on en_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergol.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of ergol on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergol.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of ergol on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergopti.en_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of ergopti on en_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergopti.en_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of ergopti on en_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergopti.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of ergopti on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.ergopti.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of ergopti on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.optimot.fr_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of optimot on fr_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.optimot.fr_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of optimot on fr_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.qwerty.en_wikipedia_1m.pair_1": {
+			"description": "Same-finger pair of qwerty on en_wikipedia_1m, most frequent first (pair_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
+		},
+		"same_finger.qwerty.en_wikipedia_1m.share_1": {
+			"description": "Same-finger pair of qwerty on en_wikipedia_1m, most frequent first (share_1: its letters, or its share in % of the key pairs).",
+			"status": "generated"
 		}
 	}
 }
