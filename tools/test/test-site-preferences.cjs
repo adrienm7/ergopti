@@ -41,7 +41,11 @@ function restored(script, getItem) {
 		setAttribute: (name, value) => (attributes[name] = value)
 	};
 	const source = script.replace(/^<script>|<\/script>$/g, '');
-	vm.runInNewContext(source, { document: { documentElement }, localStorage: { getItem } });
+	vm.runInNewContext(source, {
+		document: { documentElement },
+		localStorage: { getItem },
+		navigator: { userAgent: '' }
+	});
 	return attributes;
 }
 
@@ -63,7 +67,8 @@ async function checkEarlyScript() {
 	const script = early.earlyPreferencesScript();
 	const kept = (theme, reading) =>
 		restored(script, (key) => ({ [THEME_STORAGE_KEY]: theme, [ownerKey()]: reading })[key] ?? null);
-	const ready = { 'data-script': '' };
+	// A reader that names no system: test-site-downloads.cjs has the others.
+	const ready = { 'data-script': '', 'data-system': '', 'data-distribution': '' };
 	assert.deepEqual(kept('dark', '{"text":"150","align":"start"}'), {
 		...ready,
 		'data-theme': 'dark',

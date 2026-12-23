@@ -32,8 +32,9 @@ export function otherLanguages() {
 /**
  * The translator of the current page, with its links. For a component, while it starts.
  * @returns {ReturnType<typeof translator> & {language: string,
- *   link: (route: string) => {href: string, hreflang?: string}}} `link` gives the attributes of
- *   a link to a page of the site: its address in this language, or its English one, named as such.
+ *   link: (route: string) => {href: string, hreflang?: string}, date: (day: string) => string}} `link`
+ *   gives the attributes of a link to a page of the site: its address in this language, or its
+ *   English one, named as such. `date` writes a day (YYYY-MM-DD) in full.
  */
 export function pageTranslator() {
 	const language = page.params.lang ?? DEFAULT_LANGUAGE;
@@ -44,5 +45,7 @@ export function pageTranslator() {
 			...(target.language !== language && { hreflang: target.language })
 		};
 	};
-	return { ...translator(language), language, link };
+	const words = translator(language);
+	const days = new Intl.DateTimeFormat(words.locale, { dateStyle: 'long', timeZone: 'UTC' });
+	return { ...words, language, link, date: (day) => days.format(new Date(day)) };
 }

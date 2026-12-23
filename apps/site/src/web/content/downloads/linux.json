@@ -1,0 +1,97 @@
+{
+	"methods": [
+		{
+			"id": "deb",
+			"files": ["{app}-linux-amd64.deb"],
+			"proof": [".deb package"],
+			"distributions": [
+				{
+					"id": "ubuntu",
+					"name": "Ubuntu"
+				},
+				{
+					"id": "debian",
+					"name": "Debian"
+				},
+				{
+					"id": "mint",
+					"name": "Linux Mint"
+				},
+				{
+					"id": "popos",
+					"name": "Pop!_OS"
+				},
+				{
+					"id": "zorin",
+					"name": "Zorin OS"
+				},
+				{
+					"id": "elementary",
+					"name": "elementary OS"
+				}
+			]
+		},
+		{
+			"id": "rpm",
+			"files": ["{app}-linux-x86_64.rpm"],
+			"proof": [".rpm package"],
+			"distributions": [
+				{
+					"id": "fedora",
+					"name": "Fedora"
+				}
+			]
+		},
+		{
+			"id": "arch",
+			"files": ["PKGBUILD", "{archive}.install"],
+			"proof": ["Arch package"],
+			"distributions": [
+				{
+					"id": "arch",
+					"name": "Arch Linux"
+				},
+				{
+					"id": "manjaro",
+					"name": "Manjaro"
+				},
+				{
+					"id": "endeavouros",
+					"name": "EndeavourOS"
+				}
+			]
+		},
+		{
+			"id": "archive",
+			"files": ["{archive}-linux.tar.gz"],
+			"proof": ["openSUSE: installed archive", "Alpine: installed archive"],
+			"distributions": [
+				{
+					"id": "opensuse",
+					"name": "openSUSE"
+				},
+				{
+					"id": "alpine",
+					"name": "Alpine Linux"
+				}
+			]
+		},
+		{
+			"id": "nix",
+			"files": [],
+			"proof": [],
+			"distributions": [
+				{
+					"id": "nixos",
+					"name": "NixOS"
+				}
+			]
+		},
+		{
+			"id": "appimage",
+			"files": ["{app}-x86_64.AppImage"],
+			"proof": ["AppImage package"],
+			"distributions": []
+		}
+	]
+}
