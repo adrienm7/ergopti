@@ -12,8 +12,9 @@
  * FEATURES & RATIONALE:
  * 1. Only a job GitHub itself declares not acquired qualifies: cancelled, no
  *    step, and that annotation. A job that ran and failed is never run again.
- * 2. Once: only the first attempt of a run is looked at, so a second refusal
- *    ends there and nothing loops.
+ * 2. Three times at most, half an hour apart (maintainer, 2026-12-23): half the
+ *    Apple silicon jobs were refused that day, and a machine is no likelier the
+ *    minute after a refusal. GitHub counts the attempts, so nothing loops.
  * 3. A run a newer push follows is left alone: that push tests the same code,
  *    and a re-run would take its place in the queue.
  * 4. GitHub re-runs either every failed job of a run or a single one. With a
@@ -43,6 +44,9 @@ const NOT_ACQUIRED = /not acquired by Runner of type hosted/;
 const REPORTS = / \/ (?:Verdict \(All mandatory results\)|Verify all lanes and original plan)$/;
 const GREEN = new Set(['success', 'skipped', 'neutral']);
 
+const MAX_RERUNS = 3;
+// Between a refused re-run and the next one: half an hour of polls.
+const SPACING_POLLS = 15;
 // The run is looked for, then waited for: it may stand behind the run before it.
 const POLL_MILLISECONDS = 120000;
 const APPEAR_POLLS = 10;
@@ -77,7 +81,7 @@ function planRerun(run, newestRun, jobs, annotationsOf) {
 	if (run.event !== 'push' || run.head_branch !== 'dev') return none('not a push to dev');
 	if (run.status !== 'completed' || run.conclusion !== 'failure')
 		return none(`the run ended as ${run.conclusion}`);
-	if (run.run_attempt !== 1) return none('the run was already repeated once');
+	if (run.run_attempt > MAX_RERUNS) return none(`the run was already repeated ${MAX_RERUNS} times`);
 	const red = jobs.filter((job) => !GREEN.has(job.conclusion) && !REPORTS.test(job.name));
 	const unstarted = red.filter(
 		(job) =>
@@ -110,7 +114,7 @@ function describe(run, plan) {
 		'## Jobs GitHub never started',
 		'',
 		`CI run [${run.id}](${run.html_url}), attempt ${run.run_attempt}: ${plan.reason}.`,
-		...list('Run again, once', plan.jobs),
+		...list('Run again', plan.jobs),
 		...list('Never started and not run again', plan.left),
 		''
 	].join('\n');
@@ -154,39 +158,55 @@ function rerunUnstarted({ repository, runId }, { read, post, summary }) {
 }
 
 /**
- * Waits for the CI run of one pushed commit to end.
- * @param {{repository: string, sha: string}} target
+ * Waits for an attempt of the CI run of one pushed commit to end.
+ * @param {{repository: string, sha: string, after: number}} target after is the
+ *   newest attempt already judged, 0 for none.
  * @param {{read: (endpoint: string) => object, pause: () => Promise<void>}} io
- * @returns {Promise<string|null>} Its run id, or null when that push started none.
+ * @returns {Promise<object|null>} The run, or null when that push started none.
  */
-async function completedRun({ repository, sha }, { read, pause }) {
+async function completedRun({ repository, sha, after }, { read, pause }) {
 	if (!/^[a-f0-9]{40}$/.test(sha || '')) throw new Error('Invalid source commit.');
 	const query = `branch=dev&event=push&head_sha=${sha}&per_page=1`;
-	for (let poll = 0; poll < WAIT_POLLS; poll += 1) {
+	for (let poll = 0; ; poll += 1) {
 		const run = read(`/repos/${repository}/actions/workflows/ci.yml/runs?${query}`)
 			.workflow_runs?.[0];
-		if (run?.status === 'completed') return String(run.id);
+		if (run?.status === 'completed' && run.run_attempt > after) return run;
 		if (!run && poll >= APPEAR_POLLS) return null;
 		await pause();
 	}
-	throw new Error('The CI run of this push did not end in time.');
 }
 
-async function main() {
-	const repository = process.env.GITHUB_REPOSITORY;
-	const runId = await completedRun(
-		{ repository, sha: process.env.SOURCE_SHA },
-		{
-			read: readGitHubApi,
-			pause: () => new Promise((resolve) => setTimeout(resolve, POLL_MILLISECONDS))
+/**
+ * Follows the run of one push: judges each attempt once it ended, and asks for
+ * the next one while only missing machines keep it red.
+ * @param {{repository: string, sha: string}} target
+ * @param {{read: (endpoint: string) => object, post: (endpoint: string) => void,
+ *   summary: (text: string) => void, sleep: () => Promise<void>}} io
+ * @returns {Promise<number>} How many times it was run again.
+ */
+async function followRun({ repository, sha }, io) {
+	let polls = 0;
+	const pause = async () => {
+		if (++polls > WAIT_POLLS) throw new Error('The CI run of this push did not end in time.');
+		await io.sleep();
+	};
+	for (let after = 0; ; after += 1) {
+		const run = await completedRun({ repository, sha, after }, { read: io.read, pause });
+		if (run === null) {
+			io.summary('This push started no CI run.\n');
+			return after;
 		}
-	);
-	if (runId === null) {
-		console.log('This push started no CI run.');
-		return;
+		if (after > 0 && after < MAX_RERUNS && run.conclusion === 'failure')
+			for (let poll = 0; poll < SPACING_POLLS; poll += 1) await pause();
+		if (rerunUnstarted({ repository, runId: String(run.id) }, io) === 'none') return after;
 	}
-	rerunUnstarted(
-		{ repository, runId },
+}
+
+module.exports = { rerunUnstarted, followRun };
+
+if (require.main === module)
+	followRun(
+		{ repository: process.env.GITHUB_REPOSITORY, sha: process.env.SOURCE_SHA },
 		{
 			read: readGitHubApi,
 			post: (endpoint) =>
@@ -195,15 +215,10 @@ async function main() {
 				console.log(text);
 				if (process.env.GITHUB_STEP_SUMMARY)
 					fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
-			}
+			},
+			sleep: () => new Promise((resolve) => setTimeout(resolve, POLL_MILLISECONDS))
 		}
-	);
-}
-
-module.exports = { rerunUnstarted, completedRun };
-
-if (require.main === module)
-	main().catch((error) => {
+	).catch((error) => {
 		console.error(error);
 		process.exitCode = 1;
 	});
