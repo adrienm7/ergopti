@@ -18,6 +18,7 @@ contrast look instead, and the drawing follows that setting as it changes.
 	import { onMount } from 'svelte';
 	import * as stores_infos from '#lib/stores_infos.js';
 	import {
+		GEOMETRY_CHOICES,
 		NAV_LAYER,
 		characterName,
 		keyboardLabels,
@@ -50,7 +51,8 @@ contrast look instead, and the drawing follows that setting as it changes.
 		let controller = null;
 		let models = null;
 		let current = null;
-		let nav = null;
+		// The navigation overlay of each keyboard type shown so far.
+		const navs = new Map();
 		let labels = null;
 		let alive = true;
 
@@ -62,10 +64,11 @@ contrast look instead, and the drawing follows that setting as it changes.
 
 		function draw() {
 			if (!models || !current || !labels) return;
-			if (current.layer === NAV_LAYER && !nav) {
-				loadNavOverlay()
+			const { type } = current;
+			if (current.layer === NAV_LAYER && !navs.has(type)) {
+				loadNavOverlay(type, models.plus)
 					.then((overlay) => {
-						nav = overlay;
+						navs.set(type, overlay);
 						if (alive) draw();
 					})
 					.catch((error) => {
@@ -78,7 +81,7 @@ contrast look instead, and the drawing follows that setting as it changes.
 			// keyboardOptions refuses one that slips through.
 			const extra = { ...(hands ? { hands } : {}), ...(only ? { only } : {}) };
 			const { model, geometry, options, colors, layerState, overlays, colorLegend } =
-				keyboardOptions(models, current, nav, labels, extra);
+				keyboardOptions(models, current, navs.get(type) ?? null, labels, extra);
 			root.dataset.colors = colors;
 			const look = keyboardLook(document.documentElement);
 			const drawing = { model, geometry, layerState, overlays, colorLegend, look };
@@ -91,7 +94,7 @@ contrast look instead, and the drawing follows that setting as it changes.
 					onGeometry,
 					characterName,
 					exports: downloads,
-					controls: selectors ? { layers: true, geometries: ['iso', 'ergodox'] } : {}
+					controls: selectors ? { layers: true, geometries: GEOMETRY_CHOICES } : {}
 				});
 				registerKeyboard(id, controller);
 			}
