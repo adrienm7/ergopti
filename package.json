@@ -694,6 +694,8 @@
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
 		"test:change-verdict": "node ./tools/test/test-change-verdict.cjs",
+		"test:check-scans": "node ./tools/test/test-check-scans.cjs",
+		"record:check-scans": "node ./tools/test/record-check-scans.cjs",
 		"test:accepted-advisories": "node ./tools/test/test-accepted-advisories.cjs",
 		"test:rerun-unstarted": "node ./tools/test/test-rerun-unstarted.cjs",
 		"test:parallel-runners": "node ./tools/test/test-parallel-runners.cjs",

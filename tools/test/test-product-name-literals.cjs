@@ -169,7 +169,9 @@ if (require.main === module)
 		exemptFiles: [
 			BASELINE_REL,
 			...allOutputs(),
-			repoPaths.rel(WINDOWS_DRIVER_ID, 'vendor', 'ergopti_nav_owner.manifest.json')
+			repoPaths.rel(WINDOWS_DRIVER_ID, 'vendor', 'ergopti_nav_owner.manifest.json'),
+			// Written by record-check-scans.cjs: the folders the checks were seen reading.
+			repoPaths.rel('tools', 'data', 'check-scans.json')
 		],
 		count,
 		selfTest

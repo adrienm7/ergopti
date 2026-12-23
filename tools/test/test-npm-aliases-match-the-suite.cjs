@@ -56,6 +56,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// The pre-push hook's verdict store (npm run verdict), a tool rather than a
 	// check; the suite runs its own test, test-push-verdict.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'push-verdict.cjs'),
+	// Observes which folders the checks read (npm run record:check-scans), a tool;
+	// the suite runs its own test, test-check-scans.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'record-check-scans.cjs'),
 	// The Windows layout-matrix shard's summary table: the CI step runs it after
 	// the AHK matrix, it reports results and checks nothing on its own.
 	path.posix.join(repoPaths.rel('tools.test'), 'layout-matrix-summary.cjs'),

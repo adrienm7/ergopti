@@ -623,6 +623,7 @@
 		{
 			"id": "metrics-windows-weight",
 			"ordinal": 959,
+			"always": true,
 			"name": "metrics windows load no more bytes than their budget",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-windows-weight.cjs"],
