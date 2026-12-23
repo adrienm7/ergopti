@@ -186,6 +186,9 @@ jobs:
           node tools/dev/bench-ahk-startup.cjs "--config-dir=$config" --samples=5
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Name the functions a used driver's boot spends its time in
+        run: node tools/dev/bench-ahk-startup.cjs --profile --samples=5
+
       - name: Split the load between opening files and parsing each subsystem
         run: node tools/dev/bench-ahk-parse.cjs --rounds=10
 

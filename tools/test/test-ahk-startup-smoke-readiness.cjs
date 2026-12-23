@@ -10,6 +10,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const HangBound = require('./lib/hang-bound.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
+const Fixture = require('./lib/ahk-startup-fixture.cjs');
 
 // The default logs folder below a startup smoke root ([logs.windows]).
 const LOGS_SEGMENTS = AppDirs.segments('logs.windows', 'windows');
@@ -114,8 +115,8 @@ async function observe(source, root, scenario) {
 						prepareStartupPersonalInclude(windows) {
 							fs.writeFileSync(path.join(windows, '_generated/personal_shortcuts.ahk'), 'inert');
 						},
-						STARTUP_SCRATCH_REMOVAL: require('./lib/ahk-startup-fixture.cjs')
-							.STARTUP_SCRATCH_REMOVAL
+						realisticPersonalHotstrings: Fixture.realisticPersonalHotstrings,
+						STARTUP_SCRATCH_REMOVAL: Fixture.STARTUP_SCRATCH_REMOVAL
 					};
 				if (name === 'child_process')
 					return {
@@ -967,7 +968,7 @@ async function check(source, root = ROOT) {
  * @param {string} root Repository root.
  */
 function checkScratchRemovalBound(root = ROOT) {
-	const { STARTUP_SCRATCH_REMOVAL: bound } = require('./lib/ahk-startup-fixture.cjs');
+	const { STARTUP_SCRATCH_REMOVAL: bound } = Fixture;
 	let budget = 0;
 	for (let attempt = 1; attempt <= bound.maxRetries; attempt++)
 		budget += attempt * bound.retryDelay;

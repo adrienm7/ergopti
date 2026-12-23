@@ -12,8 +12,9 @@
  *    change worth measuring, so figures of two runs never compare.
  * 2. Rounds in turn, their order swapped each time: a machine that warms up or
  *    slows down shifts both sides alike.
- * 3. A used driver: every hotstring family and the metrics are on, and the boots
- *    of a side share one folder, so its caches are filled as on a user's PC.
+ * 3. A used driver: every hotstring family and the metrics are on, three personal
+ *    hotstring files are read, and the boots of a side share one folder, so its
+ *    caches are filled as on a user's PC.
  * 4. Report only. The gates are counts, in the suites and the startup smoke.
  *
  * Usage: node bench-ahk-compare.cjs <baseline checkout> [--rounds=6]
@@ -28,10 +29,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { benchmarkConfig } = require('./bench-ahk-keystroke.cjs');
+const { writeUsedConfiguration } = require('./lib/ahk-used-config.cjs');
 
 const DEFAULT_ROUNDS = 6;
 const BOOTS_PER_ROUND = 3;
+// A menu row is one step of the tray's own stage.
+const STAGE_TIME =
+	/(?:Boot stage|Pre-logger phase) '((?!menu row)[^']+)'(?: step '([^']+)':| resources:) wall=([\d.]+) ms/g;
 
 /**
  * Reads the command line.
@@ -65,7 +69,7 @@ function median(values) {
 /**
  * The figures in one benchmark's output: the callbacks of a keystroke in
  * microseconds, and the measured boots' times to the watcher that serves the
- * first key and to the ready driver, in milliseconds.
+ * first key and to the ready driver, then each of their stages, in milliseconds.
  * @param {string} output One JSON object per line, among other lines.
  * @returns {[string, number][]} Name and value; a name may come several times.
  */
@@ -86,6 +90,8 @@ function readFigures(output) {
 		const ready = /Boot complete in (\d+) ms/.exec(log);
 		if (loaded && watcher) figures.push(['boot to first key ms', +loaded[1] + +watcher[1]]);
 		if (ready) figures.push(['boot to ready ms', +ready[1]]);
+		for (const [, stage, step, wall] of log.matchAll(STAGE_TIME))
+			figures.push([`${step ? `${stage}, ${step}` : stage} ms`, +wall]);
 	}
 	return figures;
 }
@@ -131,17 +137,8 @@ function main() {
 		{ root: repoPaths.REPO_ROOT, name: 'after' }
 	].map((side) => ({ ...side, figures: new Map(), config: path.join(scratch, side.name) }));
 	try {
-		for (const side of sides) {
-			const template = path.join(
-				side.root,
-				repoPaths.rel('ergoptia.windows', '_generated', 'config_template.toml')
-			);
-			fs.mkdirSync(path.join(side.config, 'autohotkey'), { recursive: true });
-			fs.writeFileSync(
-				path.join(side.config, 'autohotkey', 'config.toml'),
-				benchmarkConfig(fs.readFileSync(template, 'utf8'))
-			);
-		}
+		for (const side of sides)
+			writeUsedConfiguration(side.config, path.join(side.root, repoPaths.rel('ergoptia.windows')));
 		const tools = repoPaths.rel('tools', 'dev');
 		for (let round = 0; round < rounds; round++)
 			for (const side of round % 2 ? [...sides].reverse() : sides) {
