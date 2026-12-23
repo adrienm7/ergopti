@@ -158,15 +158,6 @@ local managed_owners = setmetatable({}, { __mode = "k" })
 -- =========================================
 -- =========================================
 
---- Tells CapsWord which action a tap runs: the action's keys never reach the hook.
---- @param action string A catalogue action id.
-local function _tell_caps_word(action)
-	local shortcuts = package.loaded["shortcuts.engine.manager"]
-	if type(shortcuts) == "table" and type(shortcuts.caps_word_observe_action) == "function" then
-		shortcuts.caps_word_observe_action(action)
-	end
-end
-
 --- Runs one tap action: the engine returns the catalogue actions it cannot
 --- express as key events of its own, and the one-shot Shift's results the
 --- layout has no key for, which the injector types. The injector's text never
@@ -225,7 +216,7 @@ local function _run_tap(action, binding)
 		return false
 	end
 	Logger.debug(LOG, "Tap action '%s'.", action)
-	_tell_caps_word(action)
+	require("shortcuts.engine.caps_word_auto_off").tell_action(action)
 	if pair_current and not pair_current() then return false end
 	if tap_current and not tap_current() then return false end
 	local source = binding or "tap_hold"

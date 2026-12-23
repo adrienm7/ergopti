@@ -2897,8 +2897,7 @@ local function main()
 	-- report, every EV_REL report (a movement or a wheel turn) and each report's
 	-- closing frame, so this returns at once while CapsWord is off.
 	-- The metrics count clicks, wheel turns and distance from the same stream.
-	-- The manager names the event's pointer kind: main() is at LuaJIT's
-	-- 60-upvalue limit.
+	-- The manager names the pointer kind: main() is at LuaJIT's 60-upvalue limit.
 	local function on_pointer_event(kind_of_event, code, value, source, at_us)
 		-- A touch report ends CapsWord when a finger landed, and feeds the
 		-- tap-to-click count; its coordinate change also arrives as absolute_motion.
