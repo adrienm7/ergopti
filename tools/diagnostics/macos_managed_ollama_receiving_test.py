@@ -12,6 +12,7 @@ import json
 import os
 import re
 from pathlib import Path
+import shutil
 import signal
 import ssl
 import unittest
@@ -23,6 +24,10 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated path projection)
+
+# The owners under test refuse files their group can write, which an ordinary
+# Ubuntu account creates by default (umask 002). A Mac account does not.
+os.umask(0o022)
 
 ROOT = Path(os.environ.get("ERGOPTI_RECEIVING_REPOSITORY", Path(__file__).resolve().parents[2]))
 
@@ -48,10 +53,26 @@ class StandaloneCompilerControls(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
+        # The qualification refuses a source its group can write. A checkout made
+        # under umask 002, the default of an ordinary Ubuntu account, holds only such
+        # files, so the sources are copied with the rights a release Mac gives them.
+        self.sources = Path(temporary.name).resolve() / "repository"
+        macos = "apps/ergoptia/src/macos"
+        for relative in (
+            f"{macos}/launcher/Sources",
+            f"{macos}/tests/support/core/native_http_fixture_main.swift",
+        ):
+            original, private = ROOT / relative, self.sources / relative
+            private.parent.mkdir(parents=True, exist_ok=True)
+            if original.is_dir():
+                shutil.copytree(original, private, copy_function=shutil.copyfile)
+            else:
+                shutil.copyfile(original, private)
         self.subject = RECEIVING.Receiver.__new__(RECEIVING.Receiver)
-        self.subject.root = ROOT
-        self.subject.mac = ROOT / "apps/ergoptia/src/macos"
-        self.subject.work = Path(temporary.name)
+        self.subject.root = self.sources
+        self.subject.mac = self.sources / macos
+        self.subject.work = Path(temporary.name) / "work"
+        self.subject.work.mkdir()
         self.subject.source_hashes = {}
         self.subject.payload = Mock(return_value=self.subject.work / "payload")
         self.fixture = SimpleNamespace(_command=Mock())
@@ -90,7 +111,7 @@ class StandaloneCompilerControls(unittest.TestCase):
                     "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/" + name
                 )
                 self.assertTrue((module / name).is_file(), name)
-                original = (ROOT / relative).read_bytes()
+                original = (self.sources / relative).read_bytes()
                 self.assertEqual((module / name).read_bytes(), original)
                 self.assertEqual(
                     self.subject.source_hashes[relative],
@@ -137,7 +158,7 @@ class StandaloneCompilerControls(unittest.TestCase):
                 "OwnedVHDReportSocketIdentity.h",
             ):
                 original = (
-                    ROOT
+                    self.sources
                     / "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include"
                     / name
                 )
@@ -175,7 +196,7 @@ class StandaloneCompilerControls(unittest.TestCase):
                 "ManagedBootstrapPolicy.generated.swift",
             ):
                 relative = "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/" + name
-                original = ROOT / relative
+                original = self.sources / relative
                 copied = self.subject.work / name
                 expected = hashlib.sha256(original.read_bytes()).hexdigest()
                 self.assertIn(str(copied), arguments)

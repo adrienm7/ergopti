@@ -7,6 +7,10 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+# The owners under test refuse files their group can write, which an ordinary
+# Ubuntu account creates by default (umask 002). A Mac account does not.
+os.umask(0o022)
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
