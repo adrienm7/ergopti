@@ -46,6 +46,7 @@ class RepoPaths {
 		"lab.ui", "apps/ergoptia/src/_shared/ui",
 		"layouts.registry", "packages/layout/layouts/catalog/common",
 		"layouts.web", "packages/layout/layouts/catalog/platforms/web",
+		"layouts.reference", "packages/layout/layouts/_generated/reference",
 		"layouts.kbdedit", "packages/layout/layouts/catalog/platforms/macos/raw_kbdedit_keylayouts",
 		"site.routes", "apps/site/src/web/routes",
 		"site.lib", "apps/site/src/web/lib",

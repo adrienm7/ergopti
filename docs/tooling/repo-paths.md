@@ -112,6 +112,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `lab.ui`                         | `apps/ergoptia/src/_shared/ui`                                           | `{ergoptia.shared}/ui`                                     |
 | `layouts.registry`               | `packages/layout/layouts/catalog/common`                                 | `{layouts}/catalog/common`                                 |
 | `layouts.web`                    | `packages/layout/layouts/catalog/platforms/web`                          | `{layouts}/catalog/platforms/web`                          |
+| `layouts.reference`              | `packages/layout/layouts/_generated/reference`                           | `{layouts}/_generated/reference`                           |
 | `layouts.kbdedit`                | `packages/layout/layouts/catalog/platforms/macos/raw_kbdedit_keylayouts` | `{layouts}/catalog/platforms/macos/raw_kbdedit_keylayouts` |
 | `site.routes`                    | `apps/site/src/web/routes`                                               | `{site}/routes`                                            |
 | `site.lib`                       | `apps/site/src/web/lib`                                                  | `{site}/lib`                                               |

@@ -34,6 +34,7 @@
 		"lab.ui": "{ergoptia.shared}/ui",
 		"layouts.registry": "{layouts}/catalog/common",
 		"layouts.web": "{layouts}/catalog/platforms/web",
+		"layouts.reference": "{layouts}/_generated/reference",
 		"layouts.kbdedit": "{layouts}/catalog/platforms/macos/raw_kbdedit_keylayouts",
 		"site.routes": "{site}/routes",
 		"site.lib": "{site}/lib",
@@ -169,6 +170,10 @@
 		{
 			"url": "layouts",
 			"from": "layouts.web"
+		},
+		{
+			"url": "layouts/reference",
+			"from": "layouts.reference"
 		},
 		{
 			"url": "ergopti/windows",

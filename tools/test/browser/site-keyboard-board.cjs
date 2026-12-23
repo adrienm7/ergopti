@@ -751,6 +751,20 @@ async function exerciseBoardWithoutDownloads(page) {
 	assert.ok(!(await page.locator(`${board} .keyviz-toolbar`).isVisible()), 'No download bar');
 }
 
+/** The AZERTY home row prints the letters of the generated layout file, on its eight keys alone. */
+async function exerciseReferenceHomeRow(page) {
+	const board = '#keyboard_rangee_milieu_azerty';
+	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
+	const shown = await page
+		.locator(`${board} [data-key-id]`)
+		.evaluateAll((keys) =>
+			keys.map((key) =>
+				[...key.querySelectorAll('text')].map((text) => text.textContent.trim()).join('')
+			)
+		);
+	assert.equal(shown.join(' '), 'Q S D F J K L M', 'The AZERTY home row');
+}
+
 /**
  * A drawing on a dead key of the current Ergopti goes back to its keycap view
  * when the header switches to a version that lacks that dead key: the layer
@@ -856,6 +870,7 @@ async function exerciseKeyboardBoard(page, origin, basePath, visit) {
 	await visit(page, origin, basePath, '/ergopti/presentation');
 	await exerciseBoardSelectors(page, model);
 	await exerciseBoardWithoutDownloads(page);
+	await exerciseReferenceHomeRow(page);
 	await exerciseMagnifierPlace(page, origin, basePath, visit);
 }
 

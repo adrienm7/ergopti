@@ -1196,8 +1196,16 @@
 			"repro": "npm run test:answer-charts"
 		},
 		{
-			"id": "social-preview",
+			"id": "site-reference-layouts",
 			"ordinal": 968,
+			"name": "the site reads AZERTY from the .keylayout the repository generates",
+			"cmd": "node",
+			"args": ["tools/test/test-site-reference-layouts.cjs"],
+			"repro": "npm run test:site-reference-layouts"
+		},
+		{
+			"id": "social-preview",
+			"ordinal": 969,
 			"name": "the social preview picture is the one its source draws, and lives in one place",
 			"cmd": "node",
 			"args": ["tools/test/test-social-preview.cjs"],

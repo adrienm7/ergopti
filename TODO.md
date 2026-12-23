@@ -238,10 +238,6 @@ fifteen geometries as an accessible SVG with a table view, and every keyboard of
 is drawn with it (`test-keyboards-use-keyviz.cjs`); the hand-kept `static/layouts/visualisation` JSON, its display patch
 and its codegen are retired, and the plus variant reads its hotstring layers and tap-hold keys from their data. Left:
 
-- [ ] **Generate our own AZERTY `.keylayout` (maintainer decision, 2026-12-21).** The AZERTY home row of
-      `distance_doigts_touches.svelte` is drawn by keyviz from the eight letters the page gives
-      (`KeyvizIllustration.svelte`): no AZERTY `.keylayout` ships. Generate one in the repository (no vendored
-      third-party file) and read the letters from it.
 - [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
       once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
       of `packages/features/hotstrings`, which since 2026-12-20 holds the shared engine, its vectors and the
