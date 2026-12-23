@@ -125,6 +125,21 @@ function runBaseChecks(baseRoot, ids) {
 }
 
 /**
+ * Where the base keeps what a Lua run needs. Each tree is placed by its own path
+ * id: the folder that holds the trees has none, so it may not exist in the base.
+ * @param {(file: string) => string} place Where a file of the change sits in the base.
+ * @param {string} driver macos or linux.
+ * @returns {{selector: string, driverRoot: string}} The runner's file selector and
+ *   the driver folder.
+ */
+function baseLuaPaths(place, driver) {
+	return {
+		selector: place(`${Features.APP_ROOT}/_shared/tests/lua/core/runner_files.lua`),
+		driverRoot: place(`${Features.APP_ROOT}/${driver}`)
+	};
+}
+
+/**
  * Runs lists of test files of a Lua suite on the base, each list in its own
  * runner process.
  * @param {object} checkout baseCheckout(), checked out.
@@ -135,17 +150,15 @@ function runBaseChecks(baseRoot, ids) {
  */
 async function runBaseLuaLists(checkout, driver, lists) {
 	const unknown = { red: [], unknown: true };
-	const app = checkout.place(Features.APP_ROOT);
-	const selects = fs.existsSync(
-		path.join(app, '_shared', 'tests', 'lua', 'core', 'runner_files.lua')
-	);
+	const { selector, driverRoot } = baseLuaPaths(checkout.place, driver);
+	const selects = fs.existsSync(selector);
 	const runnable = lists.map(
 		(files) => selects && files.every((file) => fs.existsSync(checkout.place(file)))
 	);
 	if (!runnable.includes(true)) return lists.map(() => unknown);
 	const outcome = await runLuaShards({
 		driver,
-		driverRoot: path.join(app, driver),
+		driverRoot,
 		lists: lists.filter((_, index) => runnable[index]).map((files) => inDriver(driver, files)),
 		jobs: hostJobs(),
 		receipt: false
@@ -280,4 +293,4 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 	};
 }
 
-module.exports = { baselineContext, basePath, inDriver };
+module.exports = { baselineContext, baseLuaPaths, basePath, inDriver };
