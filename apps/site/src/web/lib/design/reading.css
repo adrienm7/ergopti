@@ -237,6 +237,16 @@
 		padding-inline-start: 1.25rem;
 	}
 
+	/* A name alone on its line is a target of its own, not a link in a sentence. */
+	.legal :where(li > a:only-child) {
+		align-items: center;
+		display: inline-flex;
+		max-inline-size: 100%;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+		overflow-wrap: anywhere;
+	}
+
 	.prose table {
 		border-collapse: collapse;
 		font-size: var(--text-small);
