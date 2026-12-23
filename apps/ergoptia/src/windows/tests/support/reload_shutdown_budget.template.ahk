@@ -68,6 +68,10 @@ TimingsGet(Section, Key) {
 		return _RQSB_UnexpectedFacade("TimingsGet " . Section . "." . Key)
 	return 30000
 }
+ExitKeysServeAgain() {
+	return true
+}
+
 UninstallCancel() {
 	return true
 }

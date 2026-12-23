@@ -3431,8 +3431,8 @@ function render_wellness_kpi() {
 		if (!sys) return;
 		passive_ms += (sys.locked_ms || 0) + (sys.sleep_ms || 0);
 	});
-	// Subtract passive time from foreground app time for a precise denominator
-	const active_app_time_ms = Math.max(0, app_time_ms - passive_ms);
+	// Every driver closes the application interval at a lock or a sleep, so
+	// app_time_ms holds no passive time to subtract (metrics-passive-partition).
 
 	// Per-finger keystroke totals — same source as the distance card so the
 	// bottom load chart is consistent with what shows there.
@@ -3446,9 +3446,7 @@ function render_wellness_kpi() {
 		total_strokes += c;
 	});
 
-	// Use foreground-minus-passive as the denominator so locked/sleeping screen
-	// time never inflates the "you weren't typing" share.
-	const active_ratio = active_app_time_ms > 0 ? (active_time_ms / active_app_time_ms) * 100 : 0;
+	const active_ratio = app_time_ms > 0 ? (active_time_ms / app_time_ms) * 100 : 0;
 	const set = (id, html) => {
 		const el = document.getElementById(id);
 		if (el) el.innerHTML = html;

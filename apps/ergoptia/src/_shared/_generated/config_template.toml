@@ -21,6 +21,7 @@ reading_spacing = "default"
 confirm_quit = false
 platform.hs.dock_icon_with_windows = false
 platform.ahk.alt_gr_is_kana_remap = "auto"
+platform.ahk.prepared_reload = false
 
 
 

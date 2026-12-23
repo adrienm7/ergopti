@@ -1,4 +1,5 @@
 <script>
+	import { SITE_GEOMETRY } from '#lib/keyboard/siteGeometry.js';
 	import * as stores_infos from '#lib/stores_infos.js';
 
 	export let id;
@@ -10,7 +11,7 @@
 	});
 
 	function toggleType() {
-		const newType = typeValue === 'iso' ? 'ergodox' : 'iso';
+		const newType = typeValue === SITE_GEOMETRY ? 'ergodox' : SITE_GEOMETRY;
 
 		stores_infos[id].update((current) => ({
 			...current,

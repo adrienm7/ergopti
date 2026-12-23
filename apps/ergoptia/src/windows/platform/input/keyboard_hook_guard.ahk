@@ -453,6 +453,94 @@ KeyboardHookGuard_AnswerNow() {
 	_KeyboardHookGuardPeekSent()
 }
 
+/**
+ * Keeps the keyboard hook installed while the hotkeys are suspended. It then lets
+ * every key through and asks this thread nothing.
+ *
+ * Without it, suspending the last hotkey makes AutoHotkey end the hook's thread and
+ * wait 500 ms at most. A key that is waiting for a #HotIf answer holds that thread
+ * for up to a second: AutoHotkey gives up, keeps the handle of a thread that ends
+ * later, and its next Hotkey() call waits for that thread for ever (v2.0.26,
+ * WaitHookIdle). One prepared boot in 45 hung that way with a key every 15 ms.
+ */
+KeyboardHookGuard_KeepHook() {
+	InstallKeybdHook(true)
+}
+
+/**
+ * Removes this process's keyboard and mouse hooks, whatever hotkey still asks for
+ * them: another driver takes the keys, and every key it sends would wait here.
+ * @param {Func} RemoveFn Test seam: removes the keyboard hook.
+ * @param {Func} InstallFn Test seam: installs the keyboard hook.
+ * @param {Func} NowFn Test seam: ms.
+ * @param {Func} InstallMouseFn Test seam for the InstallMouseHook built-in.
+ * @returns {Boolean} Whether the hook's thread ended.
+ */
+KeyboardHookGuard_RemoveHooks(RemoveFn := () => InstallKeybdHook(false, true), InstallFn := InstallKeybdHook,
+		NowFn := () => A_TickCount, InstallMouseFn := InstallMouseHook) {
+	; AutoHotkey stops waiting for the thread after 500 ms (KeyboardHookGuard_KeepHook):
+	; a new hook gives it a thread it knows, to be ended in turn.
+	static ATTEMPTS := 3, GAVE_UP_MS := 400
+	; The keyboard's goes first, beside a mouse hook: while one stays, AutoHotkey waits
+	; with PeekMessage, which answers the key the hook holds at that moment. With none
+	; left it only sleeps: that key waited 500 ms, and could vanish with the thread.
+	InstallMouseFn.Call(true)
+	loop ATTEMPTS {
+		KeyboardHookGuard_AnswerUntilQuiet()
+		Started := NowFn.Call()
+		RemoveFn.Call()
+		if NowFn.Call() - Started < GAVE_UP_MS {
+			InstallMouseFn.Call(false, true)
+			return true
+		}
+		KeyboardHookGuard_AnswerNow()
+		InstallFn.Call(true, true)
+	}
+	InstallMouseFn.Call(false, true)
+	return false
+}
+
+/**
+ * Installs the hooks this process's hotkeys and input hooks need again, and no other,
+ * after KeyboardHookGuard_RemoveHooks.
+ * @param {Func} InstallFn Test seam for the InstallKeybdHook built-in.
+ */
+KeyboardHookGuard_RestoreHooks(InstallFn := InstallKeybdHook) {
+	InstallFn.Call(false)
+}
+
+/**
+ * Whether a hotkey or a hotstring the hook has taken still waits for this thread.
+ * Once the hooks are gone, none can be added.
+ * @returns {Boolean}
+ */
+KeyboardHookGuard_KeysQueued() {
+	; The hook posts AHK_HOOK_HOTKEY (WM_USER) and AHK_HOTSTRING, the next one (hook.h).
+	static AHK_HOOK_HOTKEY := 0x400, AHK_HOTSTRING := 0x401, PM_NOREMOVE := 0
+	static Msg := Buffer(A_PtrSize == 8 ? 48 : 28, 0)
+	return DllCall("User32\PeekMessageW", "Ptr", Msg, "Ptr", 0, "UInt", AHK_HOOK_HOTKEY,
+		"UInt", AHK_HOTSTRING, "UInt", PM_NOREMOVE, "Int") ? true : false
+}
+
+/**
+ * Answers the keyboard hook until it asks nothing for a moment: one key asks one
+ * question for each hotkey of that key, each after the answer to the last.
+ */
+KeyboardHookGuard_AnswerUntilQuiet() {
+	static QS_SENDMESSAGE := 0x40, QUIET_MS := 2, BUDGET_MS := 50
+	Started := QuietSince := BootClockWallMs()
+	loop {
+		Now := BootClockWallMs()
+		if (DllCall("User32\GetQueueStatus", "UInt", QS_SENDMESSAGE, "UInt") >> 16) & QS_SENDMESSAGE {
+			KeyboardHookGuard_AnswerNow()
+			QuietSince := BootClockWallMs()
+		} else if Now - QuietSince >= QUIET_MS
+			return
+		if Now - Started >= BUDGET_MS
+			return
+	}
+}
+
 ; Delivers the messages other threads sent to this one, and only those.
 _KeyboardHookGuardPeekSent() {
 	; PM_NOREMOVE (0) with PM_QS_SENDMESSAGE (QS_SENDMESSAGE 0x40, shifted 16).

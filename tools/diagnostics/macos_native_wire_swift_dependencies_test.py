@@ -117,8 +117,8 @@ class StandaloneSwiftDependencies(unittest.TestCase):
             patch.dict(
                 sys.modules,
                 {
-                    "httpx": SimpleNamespace(__version__="0.28.1"),
-                    "huggingface_hub": SimpleNamespace(__version__="1.13.0"),
+                    "httpx2": SimpleNamespace(__version__="2.18.1"),
+                    "huggingface_hub": SimpleNamespace(__version__="2.8.0"),
                 },
             ),
         ):

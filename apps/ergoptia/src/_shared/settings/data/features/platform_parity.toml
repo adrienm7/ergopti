@@ -248,6 +248,10 @@ technical = "These checks measure AutoHotkey's synthetic key sending and its low
 kind = "os_concept"
 technical = "KbdEdit and MSKLC layouts can reassign AltGr to VK_KANA, a Windows keyboard-driver virtual key with no macOS or Linux counterpart."
 
+[reasons."platform_reason.prepared_reload_is_windows"]
+kind = "os_concept"
+technical = "A Windows reload is a new process that waits for the previous one, so it can boot first (core/lifecycle/engine/reload/handover.ahk). hs.reload() rebuilds the Lua state inside the one Hammerspoon process, and the Linux daemon owns an exclusive evdev grab that a second daemon cannot share."
+
 [reasons."platform_reason.hotstrings_master_is_macos_engine"]
 kind = "driver_storage"
 technical = "hotstrings.enabled starts and stops the macOS typing engine; Windows keeps its master in category_enabled and Linux switches its groups one by one."

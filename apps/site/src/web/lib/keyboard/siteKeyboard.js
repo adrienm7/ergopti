@@ -27,10 +27,10 @@
  *    a keyviz layer state (storeLayerState, storeLayer), so a click on a
  *    modifier or a dead key and the layer select change the same value.
  * 6. The look of Ergopti's first site (maintainer, 2026-12-20): keyviz's
- *    classic look, its palette held at 7:1, and on ISO the first site's bottom
- *    row (Ctrl, Win, Alt, a 7-unit space bar, AltGr, Ctrl, Option); the
- *    accessibility menu's high contrast gives keyviz's contrast look
- *    (keyboardLook).
+ *    classic look, its palette held at 7:1; the accessibility menu's high
+ *    contrast gives keyviz's contrast look (keyboardLook).
+ * 7. The board is the site's own (siteGeometry.js), an Apple one, so the plus
+ *    variant shows on it what the macOS driver does.
  * ==============================================================================
  */
 
@@ -40,15 +40,16 @@ import {
 	deadKeyText,
 	getGeometry,
 	layerStateId,
+	legend,
 	parseKeylayout,
-	parseLayerStateId,
-	validateGeometry
+	parseLayerStateId
 } from '@ergopti/keyviz';
 import characterFrequencies from '#lib/keyboard/data/characterFrequencies.json';
 import repoPaths from '#manifest/paths.json';
 import { publicRoot as manifestPublicRoot } from '#lib/publicRoot.js';
 import * as stores_infos from '#lib/stores_infos.js';
 import productsManifest from '#manifest/products.json';
+import { SITE_GEOMETRY } from '#lib/keyboard/siteGeometry.js';
 import { tapHoldKeys } from '#lib/keyboard/tapHoldLegends.js';
 import {
 	HOTSTRING_OVERLAYS,
@@ -86,53 +87,18 @@ const TAP_HOLD_URL = `${SHARED_DATA}/tap_hold/data/defaults.toml`;
 const LOCALE_URL = `${SHARED_DATA}/core/i18n/data/locales/fr.json`;
 // The Unicode names table of the layout editor, which the magnifier reads.
 const UNICODE_NAMES_URL = `${SHARED_DATA}/ui/layout_editor/unicode_names.js`;
-// The OS table the navigation drawing completes the shared one with: the
-// number row repeats the next action on Windows and Linux.
-const NAV_PLATFORM = 'windows';
+// The OS table each drawing of the navigation layer completes the shared one
+// with, by store type: on an Apple board the number row gives F1 to F12, on
+// Windows and Linux it repeats the next action.
+const NAV_PLATFORMS = Object.freeze({ [SITE_GEOMETRY]: 'macos', ergodox: 'windows' });
 
-/**
- * The ISO board as Ergopti's first site drew it, 14.75 keys wide: Backspace
- * 1.75, an Enter of 1.25 over 1, a right Shift of 2.5, and a bottom row that
- * ends with Ctrl and an Option key after AltGr, around a 7-unit space bar,
- * instead of the right Windows and Menu keys. Every other key is keyviz's ISO.
- */
-const CLASSIC_BOTTOM_ROW = Object.freeze([
-	Object.freeze({ id: 'ControlLeft', w: 1.25 }),
-	Object.freeze({ id: 'MetaLeft', w: 1.25 }),
-	Object.freeze({ id: 'AltLeft', w: 1.25 }),
-	Object.freeze({ id: 'Space', w: 7 }),
-	Object.freeze({ id: 'AltRight', w: 1.25 }),
-	Object.freeze({ id: 'ControlRight', w: 1.25 }),
-	Object.freeze({ id: 'Option', w: 1.5, legend: 'option', hand: 'right', finger: 'pinky' })
-]);
-/** The first site's widths of the other rows' keys it drew differently. */
-const CLASSIC_KEYS = Object.freeze({
-	Backspace: Object.freeze({ w: 1.75 }),
-	Enter: Object.freeze({ w: 1.25, bottom: Object.freeze({ x: 13.75, w: 1 }) }),
-	ShiftRight: Object.freeze({ w: 2.5 })
+/** The drawn geometry of each store type: the site's board and Ergopti's ErgoDox. */
+const GEOMETRIES = Object.freeze({
+	[SITE_GEOMETRY]: getGeometry(SITE_GEOMETRY),
+	ergodox: getGeometry('ergodox')
 });
-
-/** keyviz's ISO with the first site's widths (CLASSIC_KEYS) and bottom row (CLASSIC_BOTTOM_ROW). */
-function classicIso() {
-	const iso = getGeometry('iso');
-	const byId = new Map(iso.keys.map((key) => [key.id, key]));
-	const bottomY = byId.get('Space').y;
-	let x = 0;
-	const bottom = CLASSIC_BOTTOM_ROW.map(({ id, w, ...added }) => {
-		const key = { ...(byId.get(id) ?? { id }), ...added, x, y: bottomY, w };
-		x += w;
-		return key;
-	});
-	const rows = iso.keys
-		.filter((key) => key.y !== bottomY)
-		.map((key) =>
-			Object.hasOwn(CLASSIC_KEYS, key.id) ? { ...key, ...CLASSIC_KEYS[key.id] } : key
-		);
-	return validateGeometry({ ...iso, keys: [...rows, ...bottom] });
-}
-
-/** The drawn geometry of each store type. */
-const GEOMETRIES = Object.freeze({ iso: classicIso(), ergodox: getGeometry('ergodox') });
+/** The geometries a drawing without the site's controls lets the reader choose from. */
+export const GEOMETRY_CHOICES = Object.freeze(Object.keys(GEOMETRIES));
 
 /** The look of the drawings: the first site's, or keyviz's contrast look under high contrast. */
 const LOOK = Object.freeze({ default: 'classic', highContrast: 'contrast' });
@@ -584,12 +550,34 @@ export function layerChoices(model, plus, labels, current) {
 	return choices;
 }
 
-let navPromise = null;
+const navCache = new Map();
+
+/** The keyviz legend of each modifier a keystroke of the preset names. */
+const KEYSTROKE_LEGENDS = Object.freeze({ meta: 'command' });
+
+/**
+ * A keystroke of the preset as a key prints it: a key that types a character
+ * shows what the drawn layout types there with Command, any other its name.
+ */
+function keystrokeLabel(keystroke, locale, model) {
+	const parts = keystroke.split('+');
+	const code = parts.pop();
+	const modifiers = parts.map((id) => {
+		if (!Object.hasOwn(KEYSTROKE_LEGENDS, id))
+			throw new Error(`The site cannot name the modifier ${id} of the keystroke ${keystroke}`);
+		return legend(KEYSTROKE_LEGENDS[id], family(locale, 'keyviz.legend.'));
+	});
+	const key = model.keys[code]?.command?.text ?? code;
+	return {
+		symbol: [...modifiers.map((modifier) => modifier.symbol), key].join(' '),
+		name: [...modifiers.map((modifier) => modifier.name), key].join(' + ')
+	};
+}
 
 /** The label parts of a navigation action: its leading symbols and its words. */
-function navLabel(value, locale) {
+function navLabel(value, locale, model) {
 	const [kind, argument] = value.split(':');
-	if (kind === 'keystroke') return { symbol: argument, name: argument };
+	if (kind === 'keystroke') return keystrokeLabel(argument, locale, model);
 	if (kind === 'repeat_count') return { symbol: `×${argument}`, name: `Répéter ${argument} fois` };
 	// An action of the shortcut catalogue keeps its catalogue label (layer_actions.toml `catalogue`).
 	const text = locale[`layer_actions.${value}`] ?? locale[`sg_actions.${value}`];
@@ -624,18 +612,31 @@ export function readNavLayer(toml, platform) {
 	return { ...tables.all, ...(tables[platform] ?? {}) };
 }
 
-/** The navigation overlay: labels by code, fetched once. */
-export function loadNavOverlay() {
-	navPromise ??= Promise.all([
-		fetch(asset(NAV_LAYER_URL)).then((response) => response.text()),
-		loadKeyboardLocale()
-	]).then(([toml, locale]) => {
-		const keys = {};
-		for (const [code, value] of Object.entries(readNavLayer(toml, NAV_PLATFORM)))
-			keys[code] = navLabel(value, locale);
-		return Object.freeze({ name: text(locale, 'keyviz.layer.layer'), keys: Object.freeze(keys) });
-	});
-	return navPromise;
+/**
+ * The navigation overlay of a drawing: labels by code, worked out once per type.
+ * @param {string} type - A store type, a GEOMETRIES key.
+ * @param {object} model - The plus variant's layout model.
+ * @returns {Promise<{name: string, keys: object}>}
+ */
+export function loadNavOverlay(type, model) {
+	if (!Object.hasOwn(NAV_PLATFORMS, type)) throw new Error(`Unknown keyboard type ${type}`);
+	if (!navCache.has(type))
+		navCache.set(
+			type,
+			Promise.all([
+				fetch(asset(NAV_LAYER_URL)).then((response) => response.text()),
+				loadKeyboardLocale()
+			]).then(([toml, locale]) => {
+				const keys = {};
+				for (const [code, value] of Object.entries(readNavLayer(toml, NAV_PLATFORMS[type])))
+					keys[code] = navLabel(value, locale, model);
+				return Object.freeze({
+					name: text(locale, 'keyviz.layer.layer'),
+					keys: Object.freeze(keys)
+				});
+			})
+		);
+	return navCache.get(type);
 }
 
 // =====================================
@@ -730,7 +731,7 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 	} else if (layer === 'all') {
 		options.slots = ['base', 'shift'];
 		options.keycap = true;
-		if (type === 'iso') keys.Space = { caption: plus ? `${models.name}+` : models.name };
+		if (type === SITE_GEOMETRY) keys.Space = { caption: plus ? `${models.name}+` : models.name };
 	} else if (layer === 'layer') {
 		if (!nav) throw new Error('The navigation layer is shown before its data loaded');
 		options.overlay = nav;
@@ -759,7 +760,7 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
 }
 
 /**
- * The keyviz configuration of an illustration: a few keys of the site's ISO
+ * The keyviz configuration of an illustration: a few keys of the site's
  * board printing what a page gives them, for a layout no .keylayout of the
  * site holds (the AZERTY home row the presentation compares Ergopti's with).
  * @param {{name: string, keys: Object<string,string>, labels: object}} illustration -
@@ -768,7 +769,7 @@ export function keyboardOptions(models, config, nav, labels, extra = {}) {
  * @throws {Error} On no key, a key the board lacks or an empty text.
  */
 export function illustrationOptions({ name, keys, labels }) {
-	const geometry = GEOMETRIES.iso;
+	const geometry = GEOMETRIES[SITE_GEOMETRY];
 	const ids = Object.keys(keys);
 	if (ids.length === 0) throw new Error(`The illustration ${name} has no key`);
 	const known = new Set(geometry.keys.map((key) => key.id));

@@ -706,8 +706,22 @@
 		gap: 0.625rem;
 	}
 
+	/* One answer of several, by the visitor's system, known before the first paint. */
+	[data-for]:where(:not([data-for='any'])),
+	:where([data-system]:not([data-system=''])) [data-for='any'] {
+		display: none;
+	}
+
+	:where([data-system='windows']) [data-for='windows'],
+	:where([data-system='macos']) [data-for='macos'],
+	:where([data-system='linux']) [data-for='linux'],
+	:where([data-system='arm']) [data-for='arm'],
+	:where([data-system='phone']) [data-for='phone'] {
+		display: inline-flex;
+	}
+
 	/* What a file weighs, on the second line its button keeps for it. */
-	.button[data-files] {
+	.button:is([data-files], .sized) {
 		flex-direction: column;
 		line-height: 1.35;
 		min-block-size: 4.25rem;

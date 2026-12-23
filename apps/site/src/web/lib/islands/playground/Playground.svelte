@@ -11,13 +11,13 @@ visitor starts it; its words come from the page.
 	import { CATALOGUE } from '@ergopti/layouts';
 	import { OPS, applyOps, fromKeyboardEvent } from '@ergopti/emulator';
 	import { onMount, untrack } from 'svelte';
+	import { SITE_GEOMETRY } from '#lib/keyboard/siteGeometry.js';
 	import { FEATURES, browserKeeps, createPlayground, loadAbbreviations } from './engine.js';
 
 	/** @type {{words: object, board: HTMLElement, layout: string, language: string}} */
 	let { words, board, layout, language } = $props();
 
 	const TICK_MS = 20;
-	const GEOMETRY = 'iso';
 	const LAYERS = ['base', 'shift', 'option', 'shift_option'];
 	const layoutFiles = import.meta.glob('#layouts-registry/*/*.keylayout', {
 		query: '?raw',
@@ -56,7 +56,13 @@ visitor starts it; its words come from the page.
 	const lowered = new Map();
 	// The modifiers a finger latched on the drawing, for its next key.
 	const latched = { shift: false, option: false };
-	const LATCHES = { ShiftLeft: 'shift', ShiftRight: 'shift', AltRight: 'option' };
+	// The board is a Mac's: both its Option keys open the layer a PC has under AltGr.
+	const LATCHES = {
+		ShiftLeft: 'shift',
+		ShiftRight: 'shift',
+		AltLeft: 'option',
+		AltRight: 'option'
+	};
 
 	/** Read the catalogue once, the first time the abbreviations are on. */
 	function abbreviations() {
@@ -81,9 +87,12 @@ visitor starts it; its words come from the page.
 	/** Draw one layer of the layout, in a box of its own that is shown or hidden. */
 	function drawing(layer) {
 		const box = document.createElement('div');
-		box.innerHTML = renderSvg(buildViewModel(model, getGeometry(GEOMETRY), { single: layer }), {
-			keyRole: 'img'
-		})
+		box.innerHTML = renderSvg(
+			buildViewModel(model, getGeometry(SITE_GEOMETRY), { single: layer }),
+			{
+				keyRole: 'img'
+			}
+		)
 			.replace(/ (?:tabindex|role|aria-[a-z]+)="[^"]*"/g, '')
 			.replace('<svg ', '<svg aria-hidden="true" focusable="false" ');
 		box.className = 'layer';

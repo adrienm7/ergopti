@@ -20,7 +20,9 @@ In short: no account, no cookie, no advertising, and nothing sold or shared. {pu
 
 ## What stays on your device
 
-The site stores two choices, only if you make them: the theme, and the reading settings. A few tools also remember their own settings, such as the layout you were editing. All of it stays in your browser, and you can erase it with the browser's site data.
+{stored}
+
+A few tools also remember their own settings, such as the layout you were editing. All of it stays in your browser, and you can erase it with the browser's site data.
 
 This is why there is no consent banner: there is no cookie, and what is stored only remembers a choice you made.
 

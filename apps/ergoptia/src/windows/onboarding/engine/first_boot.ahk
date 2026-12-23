@@ -33,7 +33,7 @@ EnsureUserConfigsExist() {
 		return true
 	try LoggerStart("FirstBoot", "Preparing user configuration directory…")
 	try {
-		DirCreate(UserAhkDir)
+		FSEnsureDirectoryStrict(UserAhkDir)
 		try LoggerSuccess("FirstBoot", "User configuration directory is ready.")
 		return true
 	} catch as Err {

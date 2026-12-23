@@ -436,6 +436,31 @@
 			"cmd": "node",
 			"args": ["tools/test/test-workflow-relative-paths.cjs"],
 			"repro": "npm run test:workflow-relative-paths"
+		},
+		{
+			"id": "checkout-climbs",
+			"always": true,
+			"ordinal": 942,
+			"name": "every climb from an application script to the checkout counts the right number of folders",
+			"cmd": "node",
+			"args": ["tools/test/test-checkout-climbs.cjs"],
+			"repro": "npm run test:checkout-climbs"
+		},
+		{
+			"id": "package-tarballs",
+			"ordinal": 952,
+			"name": "every package prepared for npm installs from its tarball outside the repository, runs its README example and type-checks",
+			"cmd": "node",
+			"args": ["tools/test/test-package-tarballs.cjs"],
+			"repro": "npm run test:package-tarballs"
+		},
+		{
+			"id": "accepted-advisories",
+			"ordinal": 953,
+			"name": "no product code reaches a dependency's flaw that no release fixes yet, and the daily check of the pinned versions asks for a hand on a new flaw, a fixed one and a stale entry",
+			"cmd": "node",
+			"args": ["tools/test/test-accepted-advisories.cjs"],
+			"repro": "npm run test:accepted-advisories"
 		}
 	]
 }

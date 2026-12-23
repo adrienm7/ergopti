@@ -157,8 +157,8 @@
 	pointer-events: none;
 	stroke: var(--keyviz-dead-hatch, var(--keyviz-dead));
 	stroke-linecap: square;
-	/* Fainter, the dark theme's light lines would bring its light type under 7:1. */
-	stroke-opacity: 0.15;
+	/* Stronger, the dark theme's light lines would bring its light type under 7:1. */
+	stroke-opacity: var(--keyviz-light, 0.15) var(--keyviz-dark, 0.1);
 }
 
 .keyviz-root .keyviz-pressed .keyviz-cap,
@@ -263,9 +263,14 @@
 }
 
 .keyviz-kind-function,
-.keyviz-kind-caption {
+.keyviz-kind-caption,
+.keyviz-kind-action {
 	fill: var(--keyviz-text);
 	font-weight: 600;
+}
+
+.keyviz-action-corner {
+	font-weight: 500;
 }
 
 .keyviz-mark {

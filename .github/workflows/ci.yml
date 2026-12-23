@@ -47,7 +47,10 @@ concurrency:
   # Dev and main pushes finish their run, so a run near its release is never
   # lost; newer work waits, and only the newest waiting push survives.
   # Pull requests and other automatic branches still supersede older runs.
-  group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'automatic' }}
+  # A re-run on dev, mostly for a Mac GitHub did not have, keeps to itself: it
+  # neither holds a newer push nor takes its waiting place. On main it still
+  # queues, so two releases never publish side by side.
+  group: ci-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref == 'refs/heads/dev' && github.run_attempt > 1 && format('rerun-{0}', github.run_id) || 'automatic' }}
   cancel-in-progress: ${{ github.event_name != 'push' || (github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main') }}
 
 # ========================================================

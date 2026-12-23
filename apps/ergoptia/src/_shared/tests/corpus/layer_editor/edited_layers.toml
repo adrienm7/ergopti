@@ -20,7 +20,6 @@ schema_version = 1
 "KeyO" = "sel_right"
 "KeyP" = "sel_word_next"
 "BracketLeft" = "sel_line_end"
-"CapsLock" = "backspace"
 "KeyA" = "sel_para_prev"
 "KeyS" = "arrow_up"
 "KeyD" = "arrow_down"

@@ -8,11 +8,13 @@ from the release itself, and sends macOS straight to its file.
 <script>
 	import { asset } from '$app/paths';
 	import { pageTranslator } from '#lib/i18n/page.js';
-	import { LATEST_RELEASE, RELEASE_API } from '#lib/navigation.js';
+	import { DOWNLOAD_PAGES, LATEST_RELEASE, RELEASE_API } from '#lib/navigation.js';
 
 	/** @type {{systems: {id: string, app: string, files: string[], status: string|null, gaps: string[]}[]}} */
 	let { systems } = $props();
-	const { t, locale } = pageTranslator();
+	const { t, locale, link } = pageTranslator();
+	/** The system whose file depends on the distribution: its page asks which one. */
+	const ASKS = 'linux';
 </script>
 
 <svelte:head><script type="module" src={asset('js/downloads.js')}></script></svelte:head>
@@ -25,8 +27,17 @@ from the release itself, and sends macOS straight to its file.
 				{#if status}<span class="badge">{status}</span>{/if}
 			</h3>
 			<p>{t(`app.download.${id}.detail`)}</p>
-			<a class="button" href={app} data-files={files.join(' ')}>{t(`app.download.${id}.action`)}</a>
+			{#if id === ASKS}
+				<a class="button sized" {...link(DOWNLOAD_PAGES[id])}>{t(`app.download.${id}.action`)}</a>
+			{:else}
+				<a class="button" href={app} data-files={files.join(' ')}
+					>{t(`app.download.${id}.action`)}</a
+				>
+			{/if}
 			<p class="small">{t(`app.download.${id}.note`)}</p>
+			{#if id !== ASKS}
+				<p><a class="more" {...link(DOWNLOAD_PAGES[id])}>{t(`app.download.${id}.steps`)}</a></p>
+			{/if}
 			{#if gaps.length}
 				<details class="small">
 					<summary>{t('app.download.gaps', { count: gaps.length })}</summary>

@@ -184,6 +184,14 @@ body:has(> main.typing-trainer) {
 	max-width: 100%;
 }
 
+.typing-trainer select {
+	background: var(--theme-surface);
+	border: 0.0625rem solid var(--theme-separator);
+	border-radius: 0.5rem;
+	color: var(--theme-text);
+	padding-inline: var(--tr-space-2);
+}
+
 /* A press squeezes the button a little, like a key going down. */
 .typing-trainer :is(button, .tr-file) {
 	align-items: center;

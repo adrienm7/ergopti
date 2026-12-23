@@ -296,7 +296,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 			catch { try? output.close(); throw error }
 			if let guardianReceipt {
 				var owner = URL(fileURLWithPath: #filePath)
-				for _ in 0..<7 { owner.deleteLastPathComponent() }
+				for _ in 0..<8 { owner.deleteLastPathComponent() }
 				owner.appendPathComponent("tools/diagnostics/macos_owned_process.py")
 				process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
 				process.arguments = ["python3", owner.path, "run", guardianReceipt.path,
@@ -600,7 +600,7 @@ final class SparkleArchiveUpdateAcceptanceTests: XCTestCase {
 
 	private var repository: URL {
 		var result = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { result.deleteLastPathComponent() }
+		for _ in 0..<8 { result.deleteLastPathComponent() }
 		return result
 	}
 

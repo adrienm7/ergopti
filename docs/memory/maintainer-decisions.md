@@ -4886,3 +4886,35 @@ Moving a feature into its package hid its import cycles from the code quality ra
 name through a module mount: 105 files left the count without one cycle being broken. The maintainer accepted one
 correction to the true count (213 to 318 files). Action: this is not a precedent. The baseline only shrinks from here,
 and `tools/test/test-code-quality-ratchet.cjs` fails when a mount hides a cycle.
+
+## One repository, and packages published from it (2026-12-23)
+
+The maintainer weighed one repository per package against the single one, and keeps the single one. A rule of the app
+changes on three systems and the site in one tested commit, and the stars, issues and security alerts stay in one
+place. Being found is the packages' job: the useful ones go to npm from here, a first wave of five with v1.3 (« The first
+packages on npm »). Action: do not
+propose a split again unless a package has contributors or users of its own who do not know Ergopti.
+
+## The first packages on npm (2026-12-23)
+
+- keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with v1.3. A package is prepared when its `package.json` has a
+  `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
+- npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
+  their own account; the workflow publishes every later one.
+- The analyzer goes without the layout library: most of its layouts belong to others, many with no licence stated.
+  Action: `publishConfig.classicScripts.data.keep` names what its data holds; add no layout there without its licence.
+- `@ergopti/layouts` keeps bépo (CC BY-SA 3.0) and Ergo-L (WTFPL), named in the licence field and the README.
+- The maintainer states that they write the correction lists by hand. Some sections were built since with
+  the help of other data: `forgotten_accents` and `forgotten_accents_shared` (selected against the French
+  dictionary, adapted from Lexique, CC BY-SA 4.0), the Typst symbol names and the emoji shortcodes. Action: settle those
+  before `@ergopti/hotstrings-catalog` is prepared.
+
+## Drawn keyboards: the Mac one, no Esc and F row, CapsWord kept (2026-12-23)
+
+- The site draws Apple's compact ISO keyboard for every visitor, and the app does on macOS: it is the maintainer's own.
+  One function answers, `platformGeometry` of `@ergopti/keyviz`. A width is never written from memory:
+  `tests/common/unit/reference_widths.js` names its source.
+- The Esc and F1 to F12 row is hidden by default on every drawn keyboard. A checkbox brings it back, and it shows by
+  itself when a layer uses it. Action: never lose a setting silently; say it is on that row.
+- CapsWord stays on the layer key then CapsLock, so the recommended navigation layer leaves CapsLock free. No
+  recommended setting may hide another (`tools/test/test-recommended-settings-agree.cjs`).

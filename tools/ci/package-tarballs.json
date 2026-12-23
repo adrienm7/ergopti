@@ -1,0 +1,267 @@
+{
+	"_comment": "What each prepared package (a package.json with a publishConfig) puts on npm: the exact files of its tarball and the size it may not exceed. The gate test-package-tarballs.cjs packs every one and compares, so a file never enters or leaves a published package unnoticed.",
+	"packages": {
+		"@ergopti/analyzer": {
+			"max_bytes": 159000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"dist": {
+					"index.d.mts": true,
+					"index.mjs": true
+				},
+				"package.json": true
+			}
+		},
+		"@ergopti/hotstrings-web": {
+			"max_bytes": 38000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"dist": {
+					"HotstringEditor.svelte": true,
+					"HotstringEditor.svelte.d.ts": true,
+					"editor_model.d.ts": true,
+					"editor_model.js": true,
+					"index.d.ts": true,
+					"index.js": true,
+					"matcher.d.ts": true,
+					"matcher.js": true,
+					"placeholders.d.ts": true,
+					"placeholders.js": true,
+					"toml.d.ts": true,
+					"toml.js": true,
+					"toml_reader.d.ts": true,
+					"toml_reader.js": true,
+					"types.d.ts": true,
+					"types.js": true,
+					"typography.d.ts": true,
+					"typography.js": true,
+					"typography_code.d.ts": true,
+					"typography_code.js": true,
+					"typography_rules.d.ts": true,
+					"typography_rules.js": true,
+					"typography_text.d.ts": true,
+					"typography_text.js": true,
+					"typography_types.d.ts": true,
+					"typography_types.js": true,
+					"undo.d.ts": true,
+					"undo.js": true
+				},
+				"package.json": true
+			}
+		},
+		"@ergopti/keyviz": {
+			"max_bytes": 91000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"package.json": true,
+				"src": {
+					"common": {
+						"action_legend.js": true,
+						"drawing.js": true,
+						"geometries": {
+							"apple.js": true,
+							"build.js": true,
+							"ergonomic.js": true,
+							"index.js": true,
+							"rows.js": true,
+							"staggered.js": true
+						},
+						"geometry.js": true,
+						"index.js": true,
+						"keycodes.js": true,
+						"keylayout.js": true,
+						"layers.js": true,
+						"legends.js": true,
+						"navigation.js": true,
+						"panels.js": true,
+						"render.js": true,
+						"text.js": true,
+						"view_model.js": true
+					},
+					"web": {
+						"exporter.js": true,
+						"index.js": true,
+						"keyviz.css": true,
+						"mount.js": true,
+						"press.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"common": {
+							"action_legend.d.ts": true,
+							"drawing.d.ts": true,
+							"geometries": {
+								"apple.d.ts": true,
+								"build.d.ts": true,
+								"ergonomic.d.ts": true,
+								"index.d.ts": true,
+								"rows.d.ts": true,
+								"staggered.d.ts": true
+							},
+							"geometry.d.ts": true,
+							"index.d.ts": true,
+							"keycodes.d.ts": true,
+							"keylayout.d.ts": true,
+							"layers.d.ts": true,
+							"legends.d.ts": true,
+							"navigation.d.ts": true,
+							"panels.d.ts": true,
+							"render.d.ts": true,
+							"text.d.ts": true,
+							"view_model.d.ts": true
+						},
+						"web": {
+							"exporter.d.ts": true,
+							"index.d.ts": true,
+							"mount.d.ts": true,
+							"press.d.ts": true
+						}
+					}
+				}
+			}
+		},
+		"@ergopti/layouts": {
+			"max_bytes": 133000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"_generated": {
+					"web": {
+						"emulation_data.js": true
+					}
+				},
+				"catalog": {
+					"common": {
+						"README.md": true,
+						"bepo": {
+							"LICENSE": true,
+							"NOTICE": true,
+							"bepo.keylayout": true,
+							"manifest.toml": true,
+							"meta.toml": true,
+							"sources": {
+								"bepo.toml": true,
+								"bepo_1_1rc2.toml": true
+							}
+						},
+						"ergol": {
+							"LICENSE": true,
+							"ergol.keylayout": true,
+							"manifest.toml": true,
+							"meta.toml": true
+						},
+						"ergopti": {
+							"ergopti.keylayout": true,
+							"hotstrings": {
+								"distancesreduction.toml": true,
+								"repeatcorrections.toml": true,
+								"rolls.toml": true,
+								"sfbsreduction.toml": true,
+								"suffixes_a.toml": true
+							},
+							"manifest.toml": true,
+							"meta.toml": true,
+							"sources": {
+								"ergopti.toml": true
+							}
+						},
+						"ergopti_ansi": {
+							"ergopti_ansi.keylayout": true,
+							"meta.toml": true
+						},
+						"ergopti_plus": {
+							"ergopti_plus.keylayout": true,
+							"meta.toml": true
+						},
+						"ergopti_plus_ansi": {
+							"ergopti_plus_ansi.keylayout": true,
+							"meta.toml": true
+						},
+						"index.json": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"web": {
+						"index.js": true,
+						"keylayout_emulation.js": true,
+						"keylayout_model.js": true,
+						"number_row_policy.js": true,
+						"rows_policy.js": true
+					}
+				},
+				"types": {
+					"_generated": {
+						"web": {
+							"emulation_data.d.ts": true
+						}
+					},
+					"src": {
+						"web": {
+							"index.d.ts": true,
+							"keylayout_emulation.d.ts": true,
+							"keylayout_model.d.ts": true,
+							"number_row_policy.d.ts": true,
+							"rows_policy.d.ts": true
+						}
+					}
+				}
+			}
+		},
+		"@ergopti/tap-hold": {
+			"max_bytes": 30000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"_generated": {
+					"web": {
+						"tap_hold_data.js": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"web": {
+						"bindings.js": true,
+						"engine.js": true,
+						"events.js": true,
+						"index.js": true,
+						"keys.js": true,
+						"one_shot.js": true,
+						"output.js": true,
+						"strokes.js": true,
+						"taps.js": true
+					}
+				},
+				"types": {
+					"_generated": {
+						"web": {
+							"tap_hold_data.d.ts": true
+						}
+					},
+					"src": {
+						"web": {
+							"bindings.d.ts": true,
+							"engine.d.ts": true,
+							"events.d.ts": true,
+							"index.d.ts": true,
+							"keys.d.ts": true,
+							"one_shot.d.ts": true,
+							"output.d.ts": true,
+							"strokes.d.ts": true,
+							"taps.d.ts": true
+						}
+					}
+				}
+			}
+		}
+	}
+}

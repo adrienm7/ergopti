@@ -9,13 +9,33 @@
  * ==============================================================================
  */
 
-import { LATEST_RELEASE } from '../navigation.js';
+import history from '../../content/data/_history/site_history.json' with { type: 'json' };
+import linux from '../../content/downloads/linux.json' with { type: 'json' };
+import { LATEST_RELEASE, REPOSITORY } from '../navigation.js';
+import { IS_COPY } from './build.server.js';
 import { content } from './data.server.js';
-import { appText } from './driver-files.server.js';
+import { appText, repoPaths } from './driver-files.server.js';
 
 const file = (name) => `${LATEST_RELEASE}/download/${name}`;
 const app = content.products.app.asset_stem;
 const layout = content.products.layout.asset_stem;
+
+/** The branch whose installer the page names: the development site is ahead of the released one. */
+const BRANCH = IS_COPY ? 'dev' : 'main';
+const INSTALLER = `https://raw.githubusercontent.com/adrienm7/ergopti/${BRANCH}/${repoPaths.rel('ergopti.linux.xkb_installation')}/install.sh`;
+/** What installs the layout alone on Linux. Written so that it also works in fish. */
+export const INSTALL_COMMAND = `curl -fsSL "${INSTALLER}" | env BRANCH="${BRANCH}" bash`;
+/** What tells the name of a Linux distribution. */
+export const OS_COMMAND = 'grep PRETTY_NAME /etc/os-release';
+
+/**
+ * The latest stable release.
+ * @returns {{version: string, day: string}} Its version and its day, as YYYY-MM-DD.
+ */
+export function latestRelease() {
+	const [latest] = history.releases;
+	return { version: latest.version, day: latest.date.slice(0, 10) };
+}
 
 /**
  * Per system, the app's file and the layout's: the link that works for every
@@ -57,4 +77,59 @@ export function appDownloads(language) {
 			gaps: status ? gaps.map(({ reason }) => appText(reason, language)) : []
 		};
 	});
+}
+
+const folder = app.toLowerCase();
+/** The name of a published file, from the names of the app. */
+const named = (pattern) => pattern.replace('{app}', app).replace('{archive}', folder);
+
+/** The command that installs a Linux file, by the way it is installed: every name comes from the table. */
+const COMMANDS = Object.freeze({
+	deb: ([name]) => `sudo apt install ./${name}`,
+	rpm: ([name]) => `sudo dnf install ./${name}`,
+	arch: (names) =>
+		`mkdir ${folder} && cd ${folder} && curl -fL --remote-name-all ${names.map(file).join(' ')} && makepkg -si`,
+	archive: ([name]) =>
+		`mkdir ${folder} && curl -fL ${file(name)} | tar -xz -C ${folder} && bash ${folder}/install.sh`,
+	appimage: ([name]) => `chmod +x ${name} && ./${name}`
+});
+/** The ways whose file is opened from the browser; the others start with their command. */
+const DOWNLOADED = Object.freeze(['deb', 'rpm', 'appimage']);
+/** The choice of a visitor whose distribution is not in the list. */
+const OTHER = 'other';
+const NIX_GUIDE = `${REPOSITORY}/tree/main/${repoPaths.rel('tools.build')}/nix`;
+
+/**
+ * Every way to install the app on Linux, with the distributions it is for.
+ * @returns {{id: string, names: string[], href: string|null, command: string|null,
+ *   answers: string[], distributions: {id: string, name: string}[]}[]} `href` is the file to download,
+ *   or the guide of NixOS; `answers` are the choices that lead to this way.
+ */
+export function linuxMethods() {
+	return linux.methods.map(({ id, files, distributions }) => {
+		const names = files.map(named);
+		return {
+			id,
+			names,
+			href: id === 'nix' ? NIX_GUIDE : DOWNLOADED.includes(id) ? file(names[0]) : null,
+			command: COMMANDS[id]?.(names) ?? null,
+			answers: distributions.length ? distributions.map((one) => one.id) : [OTHER],
+			distributions
+		};
+	});
+}
+
+/**
+ * The stylesheet that leaves the way of a known distribution alone on the page, from the first paint.
+ * @param {ReturnType<typeof linuxMethods>} methods Every way.
+ * @returns {string} One style element, a rule per answer.
+ */
+export function distributionStyle(methods) {
+	const rules = methods
+		.flatMap(({ answers }) => answers)
+		.map(
+			(id) =>
+				`[data-distribution="${id}"] .methods>article:not([data-distributions~="${id}"]){display:none}`
+		);
+	return `<style>${rules.join('')}</style>`;
 }

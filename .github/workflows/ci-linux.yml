@@ -5505,6 +5505,9 @@ jobs:
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends "./$deb"
           # The name comes from the archive, so the check follows a rename.
           dpkg -s "$(dpkg-deb -f "$deb" Package)"
+          # The download page names Debian and Linux Mint too: the same package installs
+          # and starts in a container of each, all at once, in about a minute.
+          bash "$(git ls-files '*/tests/distro/run_deb_in_docker.sh')" "$deb"
 
       - name: The package installed the files the daemon reads (deb)
         if: env.INSTALL_KIND == 'deb'

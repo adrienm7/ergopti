@@ -194,6 +194,8 @@ OnError(_FatalErrorHandler)
 #Include ../core/lifecycle/engine/reload/take_over.ahk
 ; The tests run in a process that owns its session: nothing waits here.
 ReloadTakeOver("tests")
+#Include ../core/lifecycle/engine/reload/prepared_files.ahk
+#Include ../core/lifecycle/engine/reload/handover.ahk
 #Include ../core/lifecycle/engine/legacy_exe_rename.ahk
 #Include ../ai/ui/menu/build_coordinator.ahk
 #Include ../_generated/window_titles.ahk
@@ -495,6 +497,7 @@ InstallSendNoOps()
 ; ── Per-module test files (each registers Test() cases) ──
 #Include unit/platform/system/test_adapter_compliance.ahk
 #Include unit/core/fs/test_ports.ahk
+#Include unit/core/fs/test_write_gate.ahk
 #Include unit/settings/engine/persistence/test_feature_io_locator.ahk
 #Include meta/settings/persistence/test_feature_io_impl_no_global.ahk
 #Include meta/suite/test_isset_no_property_arg.ahk
@@ -2479,6 +2482,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/control/test_driver_control.ahk
 #Include unit/core/lifecycle/engine/reload/test_second_launch.ahk
 #Include unit/core/lifecycle/engine/reload/test_take_over.ahk
+#Include unit/core/lifecycle/engine/reload/test_prepared_files.ahk
+#Include unit/core/lifecycle/engine/reload/test_handover.ahk
 #Include unit/diagnostics/engine/control/test_driver_control_cli.ahk
 #Include ../diagnostics/ui/healthcheck/collection.ahk
 #Include unit/core/ui/webview/test_warm_hosts.ahk

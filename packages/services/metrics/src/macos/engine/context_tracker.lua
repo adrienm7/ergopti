@@ -1202,7 +1202,10 @@ function M.app_watcher_cb(app_name, event_type, app_object)
 		-- the previous app's metrics. flush_buffer also owns mouse-only sessions,
 		-- so the LogManager decides whether the current context is empty.
 		_log_manager.flush_buffer()
-		local duration_ms = now - (_state.active_app_start or now)
+		-- While the screen is locked or asleep nothing is in front of the user: the
+		-- login window can take the focus after the lock edge closed the interval,
+		-- and its time belongs to the passive period alone (metrics-passive-partition).
+		local duration_ms = _state.passive_kind and 0 or now - (_state.active_app_start or now)
 		Logger.debug(LOG, "App switch: '%s' → '%s' (%.0f ms).",
 			_state.active_app_name, app_name, duration_ms)
 		if type(_log_manager.log_app_switch) == "function" then

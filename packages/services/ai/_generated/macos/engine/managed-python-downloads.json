@@ -1,5 +1,5 @@
 {
-	"cpython-3.11.16-darwin-aarch64-none": {
+	"cpython-3.11.18-darwin-aarch64-none": {
 		"name": "cpython",
 		"arch": {
 			"family": "aarch64",
@@ -9,14 +9,14 @@
 		"libc": "none",
 		"major": 3,
 		"minor": 11,
-		"patch": 16,
+		"patch": 18,
 		"prerelease": "",
-		"url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-aarch64-apple-darwin-install_only_stripped.tar.gz",
-		"sha256": "53141f31b7cfb2bccf89c2a877827128657dbb8650db06a9a08c7886c28a45ed",
+		"url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-aarch64-apple-darwin-install_only_stripped.tar.gz",
+		"sha256": "4532afc17efb9c01267f8ff8e691b5cbd7479e5dfa77c8987043c8d6124af2c8",
 		"variant": null,
-		"build": "20260929"
+		"build": "20261215"
 	},
-	"cpython-3.11.16-darwin-x86_64-none": {
+	"cpython-3.11.18-darwin-x86_64-none": {
 		"name": "cpython",
 		"arch": {
 			"family": "x86_64",
@@ -26,11 +26,11 @@
 		"libc": "none",
 		"major": 3,
 		"minor": 11,
-		"patch": 16,
+		"patch": 18,
 		"prerelease": "",
-		"url": "https://github.com/astral-sh/python-build-standalone/releases/download/20260929/cpython-3.11.16%2B20260929-x86_64-apple-darwin-install_only_stripped.tar.gz",
-		"sha256": "d1143a947050fbbd17edc0d66ff3f7a63205c8364ef108bddfeece5f360096f8",
+		"url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz",
+		"sha256": "56b1ed9e7e9a6b70e827026058a0fdba5bbaab843df22d0da376a05a99feea15",
 		"variant": null,
-		"build": "20260929"
+		"build": "20261215"
 	}
 }

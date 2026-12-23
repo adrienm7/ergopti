@@ -38,6 +38,7 @@ two disagree in either direction.
 | `script.confirm_quit`                                         | —               | —                                      | —                    |
 | `script.dock_icon_with_windows`                               | —               | n/a                                    | n/a                  |
 | `script.alt_gr_is_kana_remap`                                 | n/a             | n/a                                    | —                    |
+| `script.prepared_reload`                                      | n/a             | n/a                                    | —                    |
 | `hotstrings.enabled`                                          | —               | n/a                                    | n/a                  |
 | `hotstrings.dynamic.enabled`                                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.trigger_char`                                     | —               | `evdev`, `uinput`                      | —                    |

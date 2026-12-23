@@ -46,6 +46,7 @@ export const FUNCTION_CODES = Object.freeze([
 	'End',
 	'PageUp',
 	'PageDown',
+	'PrintScreen',
 	'ArrowLeft',
 	'ArrowRight',
 	'ArrowUp',
@@ -54,7 +55,8 @@ export const FUNCTION_CODES = Object.freeze([
 	'NonConvert',
 	'KanaMode',
 	'Lang1',
-	'Lang2'
+	'Lang2',
+	...Array.from({ length: 12 }, (_, index) => `F${index + 1}`)
 ]);
 
 export const HANDS = Object.freeze(['left', 'right']);
@@ -265,4 +267,17 @@ export function lPath(key, drawing) {
 		'Z'
 	].join(' ');
 	return { d, width, height, notchX, notchY };
+}
+
+/**
+ * The page's own marks, plus the keys less than one unit high as figures (the
+ * up and down arrows of an Apple board): a pointer cannot aim at them on a board
+ * whose keys are 44 pixels (WCAG 2.5.5), and they type nothing.
+ * @param {object} geometry - A geometry.
+ * @param {Object<string,object>} [keys] - The page's marks by key id, which win.
+ * @returns {Object<string,object>}
+ */
+export function withFigures(geometry, keys = {}) {
+	const small = geometry.keys.filter((key) => key.h < 1).map((key) => [key.id, { figure: true }]);
+	return { ...Object.fromEntries(small), ...keys };
 }

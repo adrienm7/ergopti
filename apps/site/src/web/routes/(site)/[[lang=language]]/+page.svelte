@@ -8,6 +8,7 @@
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import EntryFinder from '#lib/components/site/EntryFinder.svelte';
 	import Keys from '#lib/components/site/Keys.svelte';
+	import MainDownload from '#lib/components/site/MainDownload.svelte';
 	import Ranking from '#lib/components/site/Ranking.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
@@ -31,7 +32,7 @@
 	<h1>{t('home.hero.title')}</h1>
 	<p class="lead">{t('home.hero.lead')}</p>
 	<div class="actions">
-		<a class="button" {...link(`${ROUTES.app}#download`)}>{t('home.hero.download')}</a>
+		<MainDownload windows={data.windows} />
 		<a class="more" {...link(ROUTES.layout)}>{t('home.hero.layout')}</a>
 	</div>
 	<ul class="promises">
@@ -48,7 +49,7 @@
 <Section
 	tone="alt"
 	kicker={t('home.tools.kicker')}
-	title={t('home.tools.title')}
+	title={t('home.tools.title', { count: TOOLS.length })}
 	lead={t('home.tools.lead')}
 >
 	<ul class="tools">

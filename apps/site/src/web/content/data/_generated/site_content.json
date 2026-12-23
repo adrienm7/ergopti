@@ -40,8 +40,8 @@
 			"group": "analysis",
 			"parent": null,
 			"dir": "packages/analysis/analyzer",
-			"description": "Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer.",
-			"version": "0.0.0",
+			"description": "Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY.",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -87,7 +87,7 @@
 			],
 			"readme": {
 				"title": "@ergopti/analyzer",
-				"summary": "Measures a keyboard layout on character n-gram counts (same-finger bigrams,\ndistances, rolls, scores) for the Lab and the site comparer.",
+				"summary": "Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY.\n\nCompare layouts, or see what moving a key changes, in Node or in a page, with no dependency. The engine reads the\ntext once into n-gram counts, then maps those counts onto each layout, so a hundred layouts take well under a\nsecond. It knows several keyboards (row-staggered, ortholinear, split), dead keys and AltGr.\n\n```sh\nnpm install @ergopti/analyzer\n```\n\n<!-- example -->\n\n```js\nimport { analyse, layoutFromRows, libraryLayouts, ngramsFromText } from '@ergopti/analyzer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = ngramsFromText(text);\n\n// Two layouts come with the package; yours is a table of keys and characters.\nconst layouts = libraryLayouts();\nconst [qwerty] = layouts;\nconst mine = layoutFromRows({\n\tid: 'mine',\n\tname: 'QWERTY with E and K swapped',\n\trows: { ...qwerty.rows, KeyE: ['k', 'K', null, null], KeyK: ['e', 'E', null, null] }\n});\n\nfor (const layout of [...layouts, mine]) {\n\tconst { metrics, score } = analyse(layout, ngrams);\n\tconsole.log(\n\t\t`${layout.name}: ${metrics.sfb.toFixed(1)} % same-finger bigrams, mark ${Math.round(score.mark)}`\n\t);\n}\n```\n\nIt prints:\n\n```text\nQWERTY (US): 12.5 % same-finger bigrams, mark 100\nErgopti: 0.0 % same-finger bigrams, mark 186\nQWERTY with E and K swapped: 14.6 % same-finger bigrams, mark 85\n```\n\nOne sentence is only an example: compare layouts on a long text in the language you type. QWERTY always has the\nmark 100 and higher is better. The mark depends on weights you can change\n([how each metric is defined](docs/layout-analysis.md)); it is a help to compare, not a truth.\n\nThe package holds two layouts, QWERTY and Ergopti. The hundreds of others that the\n[Lab](https://ergopti.fr) compares belong to their authors and are not in it: describe the ones you need with\n`layoutFromRows`.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -95,7 +95,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/analysis_engine.js`, a classic script that\ndefines the global `LAYOUT_ANALYSIS` (no DOM, no fetch). Load\n`_generated/analysis_data.js` first: it defines `LAYOUT_ANALYSIS_DATA`, the\nfingers, keyboards, default weights and layout library the engine reads.\n`src/common/` also holds the other pure scripts (`analyser_scores.js`,\n`layout_formats.js`, `pdf_text.js`, `shortcut_typing/shortcut_typing.js`);\n`src/web/` holds the comparer page and the panels the Lab window embeds.\nTheir relative links to the app's shared UI helpers (`../i18n.js`,\n`../theme.css`) resolve in the mount."
+						"markdown": "The public entry is `src/common/analysis_engine.js`, a classic script that\ndefines the global `LAYOUT_ANALYSIS` (no DOM, no fetch). Load\n`_generated/analysis_data.js` first: it defines `LAYOUT_ANALYSIS_DATA`, the\nfingers, keyboards, default weights and layout library the engine reads.\n`src/common/` also holds the other pure scripts (`analyser_scores.js`,\n`layout_formats.js`, `pdf_text.js`, `shortcut_typing/shortcut_typing.js`);\n`src/web/` holds the comparer page and the panels the Lab window embeds.\nOn npm, the engine and\nits data without the layout library are one ES module, `dist/index.mjs`, whose\nnamed exports are the members of `LAYOUT_ANALYSIS`.\nTheir relative links to the app's shared UI helpers (`../i18n.js`,\n`../theme.css`) resolve in the mount."
 					},
 					{
 						"heading": "Data",
@@ -116,6 +116,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/analyzer"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { analyse, layoutFromRows, libraryLayouts, ngramsFromText } from '@ergopti/analyzer';\n\nconst text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';\nconst ngrams = ngramsFromText(text);\n\n// Two layouts come with the package; yours is a table of keys and characters.\nconst layouts = libraryLayouts();\nconst [qwerty] = layouts;\nconst mine = layoutFromRows({\n\tid: 'mine',\n\tname: 'QWERTY with E and K swapped',\n\trows: { ...qwerty.rows, KeyE: ['k', 'K', null, null], KeyK: ['e', 'E', null, null] }\n});\n\nfor (const layout of [...layouts, mine]) {\n\tconst { metrics, score } = analyse(layout, ngrams);\n\tconsole.log(\n\t\t`${layout.name}: ${metrics.sfb.toFixed(1)} % same-finger bigrams, mark ${Math.round(score.mark)}`\n\t);\n}"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "QWERTY (US): 12.5 % same-finger bigrams, mark 100\nErgopti: 0.0 % same-finger bigrams, mark 186\nQWERTY with E and K swapped: 14.6 % same-finger bigrams, mark 85"
+					},
+					{
 						"section": "Tests",
 						"language": "sh",
 						"code": "npm run test:layout-analysis-engine"
@@ -124,11 +139,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the Lab's layout_analysis folder of the app tree.",
-						"The keys of the n-gram board and of the fingering map are at least 44 px wide (WCAG 2.5.5). Where the board has less room, it scrolls in its own box."
+						"First version: the analysis engine as one ES module with type declarations, its keyboards and weights, and the QWERTY and Ergopti layouts."
 					]
 				}
 			],
@@ -1134,8 +1148,8 @@
 							}
 						],
 						"returns": {
-							"type": "object",
-							"description": "{layout, keyboard, metrics, parts, fingers, fingerShares, idealLoad, hands, rows, coverage, trigramClasses, keys, typing, simplicity, referenceBasis, score}: referenceBasis is QWERTY's measures on the same table and options, which the mark reads the score against (score())."
+							"type": "{layout: object, keyboard: string, metrics: Object<string, number>, incomplete: boolean, score: {total: number, reference: number, mark: number, contributions: Object<string, number>}, [part: string]: any}",
+							"description": "Also parts, fingers, fingerShares, idealLoad, hands, rows, coverage, trigramClasses, keys, typing, simplicity and referenceBasis (QWERTY's measures on the same table and options, which the mark reads the score against: score())."
 						},
 						"throws": [],
 						"deprecated": false,
@@ -4427,7 +4441,7 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/hotstrings-web",
-			"description": "The browser's dependency-free hotstring engine, TOML reader and editor, held to the drivers' shared hotstring contract.",
+			"description": "Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency.",
 			"version": "0.1.0",
 			"published": false,
 			"install": {
@@ -4470,15 +4484,15 @@
 			],
 			"readme": {
 				"title": "@ergopti/hotstrings-web",
-				"summary": "A small, dependency-free TypeScript hotstring engine for the browser, faithful\nto Ergopti's own hotstring semantics. Ergopti's website uses it to emulate\nhotstrings, and other editors (BookTool) import it. Its tests replay Ergopti's\nshared cross-driver corpus (`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)\nlive, so the engine stays held to the same contract as the macOS, Linux and\nWindows drivers.",
+				"summary": "Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency.\n\nA hotstring is a short text that becomes a longer one as you type: `btw` and a\nspace give `by the way`. This package brings to any web text field what\nAutoHotkey, Espanso or TextExpander do on a desktop. It takes the text before\nthe caret and the key just typed, and says what to replace; it never touches\nthe page itself, so it works with a textarea, CodeMirror or your own editor.\n\n```sh\nnpm install @ergopti/hotstrings-web\n```\n\n<!-- example -->\n\n```js\nimport { HotstringMatcher, expandOutput, parseHotstrings } from '@ergopti/hotstrings-web';\n\nconst { hotstrings } = parseHotstrings(`\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\n`);\nconst matcher = new HotstringMatcher(hotstrings);\n\n// Type a sentence, one character at a time.\nlet text = '';\nfor (const char of 'So btw, hello. BTW!') {\n\tconst expansion = matcher.match(text, char);\n\tif (expansion) {\n\t\ttext = text.slice(0, text.length - expansion.deleteCount) + expandOutput(expansion.insert).text;\n\t\tif (expansion.consumedKey) continue;\n\t}\n\ttext += char;\n}\nconsole.log(text);\n```\n\nIt prints:\n\n```text\nSo by the way, hello. BY THE WAY!\n```\n\n- The case follows what was typed: `BTW` gives `BY THE WAY`.\n- `ExpansionUndo` gives the typed text back when Backspace follows an expansion.\n- `TypographyEngine` types curly quotes, apostrophes, dashes and no-break spaces.\n- An optional [Svelte 5](https://svelte.dev) component edits a list of hotstrings:\n  `@ergopti/hotstrings-web/HotstringEditor.svelte`.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says\nhow. The engine comes from [Ergopti](https://github.com/adrienm7/ergopti), whose\ndesktop app expands the same hotstrings in every application on Windows, macOS\nand Linux: [ergopti.fr](https://ergopti.fr). Try it in your browser in the\n[playground](https://ergopti.fr/playground). Its tests replay the desktop\nengines' own cases.",
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The browser's hotstring engine: it matches typed text against hotstrings,\nexpands their output, undoes an expansion with Backspace, reads and writes\nthe TOML hotstring files, and offers a Svelte editor for them. The drivers'\nown engines and the hotstring catalogue stay in the app for now; this package\nis meant to become the `src/web/` part of the hotstrings module once the\npublish CI and changesets exist."
+						"markdown": "The browser's hotstring engine: it matches typed text against hotstrings,\nexpands their output, undoes an expansion with Backspace, reads and writes\nthe TOML hotstring files, and offers a Svelte editor for them. The site uses it\nto emulate hotstrings. The desktop engines live in\n[`@ergopti/hotstrings`](../hotstrings/README.md) and the shipped hotstrings in its\ncatalogue; the tests replay their shared corpus\n(`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`)."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.ts`, plus the editor at\n`src/web/HotstringEditor.svelte`. Nothing else of the package may be imported\nfrom outside it.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  reads v2 and Ergopti's v1 personal format; `serializeHotstrings(list): string` writes v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null` where\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (entry `@ergopti/hotstrings-web/HotstringEditor.svelte`): props\n  `hotstrings` (bindable), `labels` (partial, English defaults in `DEFAULT_LABELS`), `onchange`.\n  Its rules are exported as plain functions (`validateDraft`, `saveDraft`, `importToml`, ...).\n\n### Semantics (Ergopti's contract)\n\n- **When it fires.** `expand = \"terminator\"` (default) fires on a terminator typed after the\n  trigger: Ergopti's defaults are space, Tab, Enter, `★`, `,` `;` `.` `!` `?` `:`.\n  `immediate` fires on the trigger's own last character; `enter`, `tab`, `key` only on that key.\n  The higher `priority` wins, then the longest trigger, then the first listed, so a shorter\n  trigger of higher priority beats a longer one. When an immediate and a terminator trigger\n  both fire, the terminator one wins on a higher priority, or at equal priority only when it is\n  strictly longer.\n- **Terminator.** `echo` (default) types it after the output, `consume` swallows it. The magic\n  key `★` is always consumed. A no-break or narrow no-break space before `:` or `;` is tolerated.\n  An echoed key with no character (a custom key such as `F2`) comes back with\n  `consumedKey: false`, so the caller lets the key do its usual work.\n- **Case.** By default the trigger fires typed in lower, Title or UPPER case and the output follows\n  (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`, `PPT` → `POWERPOINT`); another casing fires nothing.\n  `conform_case = false` folds the case and keeps the output verbatim (acronyms: `Adn` → `ADN`).\n  `case_sensitive = true` fires only on the casing written. Placeholders are never re-cased.\n- **Word start.** With `word_start = true` the character before the trigger must not be an ASCII\n  letter, a digit, `_`, `@` or any non-ASCII character (the magic key included).\n- An output equal to the typed trigger fires nothing.\n\n### The Backspace rule\n\nWithin the window (500 ms by default, inclusive) after an expansion, a Backspace removes the\ninserted text and gives back what was typed: the trigger as typed, casing included, without a\nfinal magic key, then the terminator when it was echoed (`adn` + Space → `ADN ` → Backspace →\n`adn `). A consumed terminator was never typed and does not come back (`btw★` → `btw`). Past the\nwindow, after one undo, or after any other key (`clear()`), Backspace deletes only the output's\nlast character. This is `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nOmitted fields take the defaults above; an unknown key or a wrong type is reported with its line\nand the entry is skipped. A file without `format` is read as v1 (`personal_hotstrings.toml`):\n`is_word` → `word_start`, `auto_expand` → `immediate`, `is_case_sensitive_strict` →\n`case_sensitive`, `is_case_sensitive` alone → `conform_case = false`, the section → a tag;\n`final_result` (cascades) is not kept.\n\n### Placeholders\n\n`{cursor}` (caret position, removed), `{selection}`, `{date}` (yyyy-mm-dd), `{date:DD/MM/YYYY}`\n(tokens YYYY, MM, DD), `{value:NAME}` from `values`, `{{` and `}}` for literal braces. Anything\nelse, such as Typst `#mention(\"id\")[Name]`, is plain text."
+						"markdown": "The public entry is `src/web/index.ts`, plus the editor at\n`src/web/HotstringEditor.svelte`; npm receives both compiled in `dist/`, with\ntheir types. Nothing else of the package may be imported\nfrom outside it.\n\n```ts\nimport {\n\tHotstringMatcher,\n\tExpansionUndo,\n\texpandOutput,\n\tparseHotstrings,\n\tserializeHotstrings\n} from '@ergopti/hotstrings-web';\n\nconst { hotstrings, errors } = parseHotstrings(tomlText);\nconst matcher = new HotstringMatcher(hotstrings); // options: { terminators, consumed, magicKey }\nconst undo = new ExpansionUndo(500);\n\n// On each key: `before` is the line's text before the caret.\nconst e = matcher.match(before, key); // key: a character, 'Enter', 'Tab' or a key name\nif (e) {\n\tconst { text, cursor } = expandOutput(e.insert, { selection, values: { title: 'My Book' } });\n\t// remove e.deleteCount UTF-16 units before the caret, insert `text`,\n\t// do not insert the key when e.consumedKey is true\n\tundo.record({ trigger: e.restore, insert: text, at: performance.now() });\n} else if (key === 'Backspace') {\n\tconst edit = undo.backspace(performance.now()); // null: delete one character as usual\n} else {\n\tundo.clear();\n}\n```\n\n- `parseHotstrings(text): { version: 1 | 2; hotstrings: Hotstring[]; errors: { line; message }[] }`\n  reads v2 and Ergopti's v1 personal format; `serializeHotstrings(list): string` writes v2.\n- `new HotstringMatcher(list, options?)`, `match(before, typed): Expansion | null` where\n  `Expansion = { hotstring, deleteCount, insert, consumedKey, restore }`.\n- `expandOutput(output, { date?, selection?, values? }): { text; cursor }`.\n- `new ExpansionUndo(windowMs = 500)`, `record({ trigger, insert, at })`, `backspace(now)`, `clear()`.\n- `HotstringEditor.svelte` (entry `@ergopti/hotstrings-web/HotstringEditor.svelte`): props\n  `hotstrings` (bindable), `labels` (partial, English defaults in `DEFAULT_LABELS`), `onchange`.\n  Its rules are exported as plain functions (`validateDraft`, `saveDraft`, `importToml`, ...).\n\n### Semantics (Ergopti's contract)\n\n- **When it fires.** `expand = \"terminator\"` (default) fires on a terminator typed after the\n  trigger: Ergopti's defaults are space, Tab, Enter, `★`, `,` `;` `.` `!` `?` `:`.\n  `immediate` fires on the trigger's own last character; `enter`, `tab`, `key` only on that key.\n  The higher `priority` wins, then the longest trigger, then the first listed, so a shorter\n  trigger of higher priority beats a longer one. When an immediate and a terminator trigger\n  both fire, the terminator one wins on a higher priority, or at equal priority only when it is\n  strictly longer.\n- **Terminator.** `echo` (default) types it after the output, `consume` swallows it. The magic\n  key `★` is always consumed. A no-break or narrow no-break space before `:` or `;` is tolerated.\n  An echoed key with no character (a custom key such as `F2`) comes back with\n  `consumedKey: false`, so the caller lets the key do its usual work.\n- **Case.** By default the trigger fires typed in lower, Title or UPPER case and the output follows\n  (`ppt` → `PowerPoint`, `Ppt` → `PowerPoint`, `PPT` → `POWERPOINT`); another casing fires nothing.\n  `conform_case = false` folds the case and keeps the output verbatim (acronyms: `Adn` → `ADN`).\n  `case_sensitive = true` fires only on the casing written. Placeholders are never re-cased.\n- **Word start.** With `word_start = true` the character before the trigger must not be an ASCII\n  letter, a digit, `_`, `@` or any non-ASCII character (the magic key included).\n- An output equal to the typed trigger fires nothing.\n\n### The Backspace rule\n\nWithin the window (500 ms by default, inclusive) after an expansion, a Backspace removes the\ninserted text and gives back what was typed: the trigger as typed, casing included, without a\nfinal magic key, then the terminator when it was echoed (`adn` + Space → `ADN ` → Backspace →\n`adn `). A consumed terminator was never typed and does not come back (`btw★` → `btw`). Past the\nwindow, after one undo, or after any other key (`clear()`), Backspace deletes only the output's\nlast character. This is `_shared/hotstrings/engine/backspace_restore.lua`.\n\n### TOML v2\n\n```toml\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\nexpand = \"terminator\"     # terminator | immediate | enter | tab | key\nterminator = \"echo\"       # echo | consume\ncase_sensitive = false\nword_start = true\ntags = [\"common\"]\n\n[[hotstring]]\ntrigger = \"sig\"\noutput = \"Best regards,\\n{cursor}\"\nexpand = \"key\"\nkey = \"F2\"\nterminator = \"consume\"\ncase_sensitive = false\nconform_case = false      # optional, default true\nword_start = false\npriority = 50             # optional\ndescription = \"Mail signature\"\n```\n\nOmitted fields take the defaults above; an unknown key or a wrong type is reported with its line\nand the entry is skipped. A file without `format` is read as v1 (`personal_hotstrings.toml`):\n`is_word` → `word_start`, `auto_expand` → `immediate`, `is_case_sensitive_strict` →\n`case_sensitive`, `is_case_sensitive` alone → `conform_case = false`, the section → a tag;\n`final_result` (cascades) is not kept.\n\n### Placeholders\n\n`{cursor}` (caret position, removed), `{selection}`, `{date}` (yyyy-mm-dd), `{date:DD/MM/YYYY}`\n(tokens YYYY, MM, DD), `{value:NAME}` from `values`, `{{` and `}}` for literal braces. Anything\nelse, such as Typst `#mention(\"id\")[Name]`, is plain text."
 					},
 					{
 						"heading": "Data",
@@ -4494,6 +4508,21 @@
 					}
 				],
 				"examples": [
+					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/hotstrings-web"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { HotstringMatcher, expandOutput, parseHotstrings } from '@ergopti/hotstrings-web';\n\nconst { hotstrings } = parseHotstrings(`\nformat = \"ergopti-hotstrings/2\"\n\n[[hotstring]]\ntrigger = \"btw\"\noutput = \"by the way\"\n`);\nconst matcher = new HotstringMatcher(hotstrings);\n\n// Type a sentence, one character at a time.\nlet text = '';\nfor (const char of 'So btw, hello. BTW!') {\n\tconst expansion = matcher.match(text, char);\n\tif (expansion) {\n\t\ttext = text.slice(0, text.length - expansion.deleteCount) + expandOutput(expansion.insert).text;\n\t\tif (expansion.consumedKey) continue;\n\t}\n\ttext += char;\n}\nconsole.log(text);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "So by the way, hello. BY THE WAY!"
+					},
 					{
 						"section": "Public API",
 						"language": "ts",
@@ -4513,12 +4542,11 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"A rule whose output is its own trigger now masks the shorter rules under it, as in the three drivers; it used to let them fire.",
-						"`TypographyEngine`: apostrophes, quotation marks, no-break spaces, ellipses and dashes while typing, the browser port of the shared rules.",
-						"Moved to `packages/features/hotstrings-web` with the module template: the code is in `src/web/`, the tests in `tests/web/unit/`; the package entry and its editor entry keep their names."
+						"First version: the matcher, the placeholders, the Backspace undo, the typography engine, the TOML reader and writer and the Svelte editor, compiled to JavaScript with type declarations.",
+						"A rule whose output is its own trigger masks the shorter rules under it, as in the desktop drivers."
 					]
 				}
 			],
@@ -5066,6 +5094,17 @@
 						"kind": "type",
 						"signature": "EditorLabels",
 						"description": "The texts of the editor; callers translate them.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings-web/src/web/editor_model.ts"
+					},
+					{
+						"name": "HotstringEditorProps",
+						"kind": "type",
+						"signature": "HotstringEditorProps",
+						"description": "The props of HotstringEditor.svelte.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -5847,8 +5886,8 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/tap-hold",
-			"description": "The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate.",
-			"version": "0.0.0",
+			"description": "Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events.",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -5877,7 +5916,7 @@
 			"where": [],
 			"readme": {
 				"title": "@ergopti/tap-hold",
-				"summary": "The tap-hold decision engine for the browser: the same tap-versus-hold rules and timings as the drivers, for the site to emulate.",
+				"summary": "Tap-hold keys for the browser: one key that does one thing when tapped and another when held, decided from plain key events.\n\n![Caps Lock tapped types Enter; Caps Lock held with C gives Ctrl + C.](https://raw.githubusercontent.com/adrienm7/ergopti/main/packages/features/tap-hold/docs/tap-or-hold.svg)\n\nCustom keyboards have had this for years: Caps Lock that is Enter when tapped\nand Ctrl when held, or a Space that opens a layer. This package takes the\ndecision in JavaScript, with no dependency and no DOM: you give it key presses\nand their times, it returns what applications would receive. Use it to build a\ndemo, a typing trainer, a remapping preview or a test of your own settings. It\nonly sees the page's own events: it cannot remap the keyboard of the system.\n\n```sh\nnpm install @ergopti/tap-hold\n```\n\n<!-- example -->\n\n```js\nimport {\n\tTAP_HOLD_DATA,\n\tcreateKeyNames,\n\tcreateStrokeReader,\n\tcreateTapHoldEngine,\n\tspellStroke\n} from '@ergopti/tap-hold';\n\n// Caps Lock: Enter when tapped, Ctrl when held.\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: { caps_lock: { tap: 'enter', hold: 'ctrl', threshold_ms: 200 } }\n});\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst strokes = createStrokeReader(TAP_HOLD_DATA);\n\n/**\n * @param {'down' | 'up'} type\n * @param {string} code A KeyboardEvent.code.\n * @param {number} at Milliseconds.\n */\nfunction send(type, code, at) {\n\tconst events = [...engine.tick(at), ...engine.process({ type, key: names.keyOfCode(code), at })];\n\tfor (const stroke of strokes.read(events)) console.log(`${at} ms: ${spellStroke(stroke)}`);\n}\n\nsend('down', 'CapsLock', 0);\nsend('up', 'CapsLock', 80); // released alone and quickly: a tap\n\nsend('down', 'CapsLock', 1000);\nsend('down', 'KeyC', 1050); // another key while it is down: a hold\nsend('up', 'KeyC', 1100);\nsend('up', 'CapsLock', 1150);\n```\n\nIt prints:\n\n```text\n80 ms: enter\n1050 ms: ctrl+KeyC\n```\n\nIn a page, pass `event.code` and `event.timeStamp` from the `keydown` and `keyup`\nevents, and call `engine.tick(performance.now())` from a timer.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says\nhow. The engine comes from [Ergopti](https://github.com/adrienm7/ergopti), whose\ndesktop app does the same on Windows, macOS and Linux:\n[ergopti.fr](https://ergopti.fr). Try it in your browser in the\n[playground](https://ergopti.fr/playground).",
 				"sections": [
 					{
 						"heading": "Purpose",
@@ -5885,7 +5924,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.js`.\n\n- `createTapHoldEngine(options)` returns an engine. Options:\n  - `defaults` (required): `TAP_HOLD_DATA`.\n  - `bindings` (required): catalogue id to `{ tap?, hold?, hold_layer?, threshold_ms, enabled? }`,\n    the shape of the shared decision corpus. `tap` is a key (`enter`, `tab`, `backspace`,\n    `escape`, `delete`, `space`, `caps_lock`), `one_shot_shift`, `none` or a catalogue\n    action id; absent, the key types itself. `hold` joins hold-picker modifiers with `+`.\n  - `loneTapMaxMs` (`tap_holds.lone_modifier_tap_max_ms`), `oneShotTimeoutMs`\n    (`tap_holds.sticky_timeout_ms`, 0 = no limit): absent, the shared defaults.\n  - `keyText(key)`, `planText(text)`, `oneShotResult(char)`: required by a one-shot\n    Shift binding. `planText` returns `[{ key, mods: ['shift'|'altgr'] }]` or `null`.\n  - optional `layerMaps(layer, key)`, `tapBlocked(action)`, `capsLocked()`, `titleCase(text)`.\n- `engine.process({ type: 'down'|'up'|'repeat', key, at })` and `engine.tick(at)` return\n  an array of events: `{ type: 'down'|'up'|'repeat', key, handoff? }` (keys that reach\n  applications, the holds' modifiers among them), `{ type: 'action', action, binding }`,\n  `{ type: 'text', text }` (text the layout cannot type), `{ type: 'layer', layer, active }`,\n  `{ type: 'layer_key', layer, key, edge }`, `{ type: 'one_shot_shift', until }` and\n  `{ type: 'mask' }` (where the drivers tap F24 so a lone Alt opens no menu).\n  Call `tick(at)` before each event and from a timer; `at` never goes back.\n- `engine.activity()` (a click or the wheel), `engine.releaseAll()`, `engine.snapshot(at)`,\n  `engine.handles(key)`.\n- `createKeyNames(TAP_HOLD_DATA)`: `keyOfCode(KeyboardEvent.code)`, `codeOfKey(key)`,\n  `modifierRole(key)`. A catalogue key is named by its catalogue id, any other key by its code.\n- `createStrokeReader(TAP_HOLD_DATA).read(events)` gives `{ key, mods }` strokes;\n  `spellStroke` writes them as the corpus does (`ctrl+shift+KeyA`).\n- `recommendedBindings()` (the shipped Ergopti preset), `createOneShotResult(data, magicChar)`,\n  `TAP_HOLD_DATA`, `tapMaxMs`, `titleCase`.\n\n```js\nimport {\n\tTAP_HOLD_DATA,\n\tcreateTapHoldEngine,\n\tcreateKeyNames,\n\trecommendedBindings\n} from '@ergopti/tap-hold';\n\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: recommendedBindings(),\n\tkeyText,\n\tplanText,\n\toneShotResult\n});\nwindow.addEventListener('keydown', (e) => {\n\tconst at = e.timeStamp;\n\tconst key = names.keyOfCode(e.code);\n\tshow([...engine.tick(at), ...engine.process({ type: e.repeat ? 'repeat' : 'down', key, at })]);\n});\nsetInterval(() => show(engine.tick(performance.now())), 20);\n```"
+						"markdown": "The public entry is `src/web/index.js`.\n\n- `createTapHoldEngine(options)` returns an engine. Options:\n  - `defaults` (required): `TAP_HOLD_DATA`.\n  - `bindings` (required): catalogue id to `{ tap?, hold?, hold_layer?, threshold_ms, enabled? }`,\n    the shape of the shared decision corpus. `tap` is a key (`enter`, `tab`, `backspace`,\n    `escape`, `delete`, `space`, `caps_lock`), `one_shot_shift`, `none` or a catalogue\n    action id; absent, the key types itself. `hold` joins hold-picker modifiers with `+`.\n  - `loneTapMaxMs` (`tap_holds.lone_modifier_tap_max_ms`), `oneShotTimeoutMs`\n    (`tap_holds.sticky_timeout_ms`, 0 = no limit): absent, the shared defaults.\n  - `keyText(key)`, `planText(text)`, `oneShotResult(char)`: required by a one-shot\n    Shift binding. `planText` returns `[{ key, mods: ['shift'|'altgr'] }]` or `null`.\n  - optional `layerMaps(layer, key)`, `tapBlocked(action)`, `capsLocked()`, `titleCase(text)`.\n- `engine.process({ type: 'down'|'up'|'repeat', key, at })` and `engine.tick(at)` return\n  an array of events: `{ type: 'down'|'up'|'repeat', key, handoff? }` (keys that reach\n  applications, the holds' modifiers among them), `{ type: 'action', action, binding }`,\n  `{ type: 'text', text }` (text the layout cannot type), `{ type: 'layer', layer, active }`,\n  `{ type: 'layer_key', layer, key, edge }`, `{ type: 'one_shot_shift', until }` and\n  `{ type: 'mask' }` (where the drivers tap F24 so a lone Alt opens no menu).\n  Call `tick(at)` before each event and from a timer; `at` never goes back.\n- `engine.activity()` (a click or the wheel), `engine.releaseAll()`, `engine.snapshot(at)`,\n  `engine.handles(key)`.\n- `createKeyNames(TAP_HOLD_DATA)`: `keyOfCode(KeyboardEvent.code)`, `codeOfKey(key)`,\n  `modifierRole(key)`. A catalogue key is named by its catalogue id, any other key by its code.\n- `createStrokeReader(TAP_HOLD_DATA).read(events)` gives `{ key, mods }` strokes;\n  `spellStroke` writes them as the corpus does (`ctrl+shift+KeyA`).\n- `recommendedBindings()` (the shipped Ergopti preset), `createOneShotResult(data, magicChar)`,\n  `TAP_HOLD_DATA`, `tapMaxMs`, `titleCase`.\n\nA key whose hold is a modifier still types its tap when it is released alone\nbefore `loneTapMaxMs` (500 ms by default), even past its `threshold_ms`: nobody\nholds Ctrl alone on purpose. Pass `loneTapMaxMs: 0` for the strict threshold.\n\n`recommendedBindings()` includes a one-shot Shift, so an engine that uses it needs\n`keyText`, `planText` and `oneShotResult`."
 					},
 					{
 						"heading": "Data",
@@ -5906,9 +5945,19 @@
 				],
 				"examples": [
 					{
-						"section": "Public API",
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/tap-hold"
+					},
+					{
+						"section": "",
 						"language": "js",
-						"code": "import {\n\tTAP_HOLD_DATA,\n\tcreateTapHoldEngine,\n\tcreateKeyNames,\n\trecommendedBindings\n} from '@ergopti/tap-hold';\n\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: recommendedBindings(),\n\tkeyText,\n\tplanText,\n\toneShotResult\n});\nwindow.addEventListener('keydown', (e) => {\n\tconst at = e.timeStamp;\n\tconst key = names.keyOfCode(e.code);\n\tshow([...engine.tick(at), ...engine.process({ type: e.repeat ? 'repeat' : 'down', key, at })]);\n});\nsetInterval(() => show(engine.tick(performance.now())), 20);"
+						"code": "import {\n\tTAP_HOLD_DATA,\n\tcreateKeyNames,\n\tcreateStrokeReader,\n\tcreateTapHoldEngine,\n\tspellStroke\n} from '@ergopti/tap-hold';\n\n// Caps Lock: Enter when tapped, Ctrl when held.\nconst engine = createTapHoldEngine({\n\tdefaults: TAP_HOLD_DATA,\n\tbindings: { caps_lock: { tap: 'enter', hold: 'ctrl', threshold_ms: 200 } }\n});\nconst names = createKeyNames(TAP_HOLD_DATA);\nconst strokes = createStrokeReader(TAP_HOLD_DATA);\n\n/**\n * @param {'down' | 'up'} type\n * @param {string} code A KeyboardEvent.code.\n * @param {number} at Milliseconds.\n */\nfunction send(type, code, at) {\n\tconst events = [...engine.tick(at), ...engine.process({ type, key: names.keyOfCode(code), at })];\n\tfor (const stroke of strokes.read(events)) console.log(`${at} ms: ${spellStroke(stroke)}`);\n}\n\nsend('down', 'CapsLock', 0);\nsend('up', 'CapsLock', 80); // released alone and quickly: a tap\n\nsend('down', 'CapsLock', 1000);\nsend('down', 'KeyC', 1050); // another key while it is down: a hold\nsend('up', 'KeyC', 1100);\nsend('up', 'CapsLock', 1150);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "80 ms: enter\n1050 ms: ctrl+KeyC"
 					},
 					{
 						"section": "Tests",
@@ -5919,10 +5968,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created."
+						"First version: the tap-hold engine, the key names, the stroke reader and the shared data of the Ergoptia app, with type declarations."
 					]
 				}
 			],
@@ -7088,7 +7137,7 @@
 			"group": "layout",
 			"parent": null,
 			"dir": "packages/layout/keyviz",
-			"description": "Draws any macOS .keylayout on any keyboard geometry as an accessible SVG and a table, dependency-free.",
+			"description": "Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency.",
 			"version": "0.1.0",
 			"published": false,
 			"install": {
@@ -7143,15 +7192,15 @@
 			],
 			"readme": {
 				"title": "@ergopti/keyviz",
-				"summary": "Draw any macOS `.keylayout` on any keyboard geometry, as an accessible SVG and a table. No dependency, no build\nstep: plain ES modules that run in a browser and in Node.",
+				"summary": "Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency.\n\n![The Ergopti layout drawn on an ISO keyboard: each key shows its characters alone, with Shift, with AltGr and with both.](https://raw.githubusercontent.com/adrienm7/ergopti/main/packages/layout/keyviz/docs/ergopti-on-iso.png)\n\nGive it the `.keylayout` file of any layout (macOS uses them, and Ukelele and\n[Kalamine](https://github.com/OneDeadKey/kalamine) write them). It draws each character where it is typed,\ndead keys included, and the reader can press Shift, open a dead key or change the keyboard. Every key can be\nreached from a keyboard and read by a screen reader. It is not the desktop app also named Keyviz, which shows\nthe keys you press.\n\n```sh\nnpm install @ergopti/keyviz\n```\n\nWithout a page, in Node or on a server:\n\n<!-- example -->\n\n```js\nimport { buildViewModel, getGeometry, parseKeylayout, renderSvg } from '@ergopti/keyviz';\n\n// A tiny layout of two keys; read a real .keylayout file the same way.\nconst model = parseKeylayout(\n\t`<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<keyboard group=\"126\" id=\"-5\" name=\"Tiny\" maxout=\"1\">\n\t<layouts><layout first=\"0\" last=\"207\" mapSet=\"set\" modifiers=\"mods\" /></layouts>\n\t<modifierMap id=\"mods\" defaultIndex=\"0\">\n\t\t<keyMapSelect mapIndex=\"0\"><modifier keys=\"\" /></keyMapSelect>\n\t\t<keyMapSelect mapIndex=\"1\"><modifier keys=\"anyShift\" /></keyMapSelect>\n\t</modifierMap>\n\t<keyMapSet id=\"set\">\n\t\t<keyMap index=\"0\"><key code=\"0\" output=\"a\" /><key code=\"1\" output=\"s\" /></keyMap>\n\t\t<keyMap index=\"1\"><key code=\"0\" output=\"A\" /><key code=\"1\" output=\"S\" /></keyMap>\n\t</keyMapSet>\n</keyboard>`,\n\t{ convention: 'ansi' }\n);\nfor (const [code, layers] of Object.entries(model.keys))\n\tconsole.log(`${code}: ${layers.base?.text}, with Shift ${layers.shift?.text}`);\n\n// Any board of the package: iso, ansi, ergodox, moonlander, planck…\nconst board = renderSvg(buildViewModel(model, getGeometry('ergodox'), { deadKey: null }));\nconsole.log(board.startsWith('<svg') ? 'The board is drawn.' : 'No drawing.');\n```\n\nIt prints:\n\n```text\nKeyA: a, with Shift A\nKeyS: s, with Shift S\nThe board is drawn.\n```\n\nIn a page, `mountKeyviz` gives the interactive board of the picture ([Public API](#public-api)). An SVG takes\nits colours from the stylesheet, `@ergopti/keyviz/keyviz.css`.\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The options of\n`options.keys` are the newest part and will still grow. The package comes from\n[Ergopti](https://github.com/adrienm7/ergopti), whose site draws all its keyboards with it: try one in the\n[playground](https://ergopti.fr/playground).",
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The keyboard display the site, the Lab and the app WebViews share: its only layout input is a `.keylayout`, and\nit imports nothing of the repository. It leaves reading and writing Ergopti's own source format to the layout\nmodules, and the Unicode character names to the page that mounts it.\n\n- **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its\n  modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one\n  reached from another dead key.\n- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, ErgoDox, Moonlander, TypeMatrix 2030,\n  Planck (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). Kinesis Advantage and the « ergo »\n  board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,\n  hands and fingers; never a character.\n- **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key\n  gives. Move a key's outputs to another position. Give keys functional legends or tap-hold pairs. Overlay\n  another layer's labels (a navigation layer).\n- **Accessible output:** every key is a button with a name that says each of its characters and layers. The\n  board is one tab stop, and the arrow keys move inside it. Enter or a click on a dead key shows its outputs. On\n  a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).\n  Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table\n  shows the same data.\n- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,\n  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge\n  under each key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift\n  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at\n  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as\n  reaches it. They keep their hue and their edges.\n- **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,\n  AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys\n  are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every\n  legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains\n  the places and the colours.\n- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and\n  its Unicode name. The names come from a `characterName` function the page gives: the package carries no\n  character table.\n- **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn."
+						"markdown": "The keyboard display the site, the Lab and the app WebViews share: its only layout input is a `.keylayout`, and\nit imports nothing of the repository. It leaves reading and writing Ergopti's own source format to the layout\nmodules, and the Unicode character names to the page that mounts it.\n\n- **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its\n  modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one\n  reached from another dead key.\n- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, 75 % boards, Apple's (the compact Magic\n  Keyboard, which a MacBook shares, and the one with keypad), ErgoDox, Moonlander, TypeMatrix 2030, Planck\n  (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). The row-staggered ones and the ErgoDox follow a\n  published layout their tests pin; `getGeometry(id, { functionRow: true })` adds the Esc and F row. Kinesis Advantage and the « ergo »\n  board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,\n  hands and fingers; never a character.\n- **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key\n  gives. Move a key's outputs to another position. Give keys functional legends or tap-hold pairs. Overlay\n  another layer's labels (a navigation layer).\n- **Accessible output:** every key is a button with a name that says each of its characters and layers. The\n  board is one tab stop, and the arrow keys move inside it. Enter or a click on a dead key shows its outputs. On\n  a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).\n  Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table\n  shows the same data.\n- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,\n  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge\n  under each key and light white type. The key's first layer is centred at 0.4 of a key, with a different Shift\n  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at\n  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as\n  reaches it. They keep their hue and their edges.\n- **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,\n  AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys\n  are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every\n  legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains\n  the places and the colours.\n- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and\n  its Unicode name. The names come from a `characterName` function the page gives: the package carries no\n  character table.\n- **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is\n`@ergopti/keyviz/keyviz.css`. Nothing else of the package may be imported from outside it. The entry re-exports\neverything of `src/common/index.js`, the DOM-free part: reading, geometries, view model, SVG and table\nrendering, the legend and magnifier panels. It adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`)\nand its exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nThe layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a\nmodifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The\n`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and\n`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then\nalways agree.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tlook: 'classic', // or 'contrast', the default\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nA page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`\nholds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say\nto assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A\n`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says\nthem in words. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let\nthe reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting\n`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nWithout `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a\npage that wants the same rules).\n\nWithout the DOM (server-side rendering, static pages, tests), build the view model and render strings:\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nThe model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is\n`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map\n`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level\ncanonical form (schema 1) shared with Ergopti's other readers.\n\nThe page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,\n`--keyviz-dead`…). Set `data-theme=\"dark\"` or `\"light\"` on the root or an ancestor, and `data-colors=\"fingers\"`\nto colour keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,\n`-saturation`, `-lightness` and `-opacity` colour the edge and border. The pair `-face-saturation` and\n`-face-lightness` colour the face under the type. A page tints a key by setting its hue and face, as the site\ndoes for its frequency heat map."
+						"markdown": "The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is\n`@ergopti/keyviz/keyviz.css`. Nothing else of the package may be imported from outside it. The entry re-exports\neverything of `src/common/index.js`, the DOM-free part: reading, geometries, view model, SVG and table\nrendering, the legend and magnifier panels. It adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`)\nand its exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nThe layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a\nmodifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The\n`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and\n`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then\nalways agree.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tlook: 'classic', // or 'contrast', the default\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nA page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`\nholds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say\nto assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A\n`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says\nthem in words. An `action` says what a key runs: `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start of\nthe document', corner: 'q' }` draws a sign over words wrapped at a readable size, never squeezed (a soft hyphen says\nwhere a word breaks), and the character the key usually types in its corner. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let\nthe reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting\n`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nA page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`: the view model, the\nrenderers and the moves between keys, without the shipped geometries, the `.keylayout` reader and the interactive\nboard. It weighs about half, and draws the same.\n\nWithout `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a\npage that wants the same rules).\n\nWithout the DOM (server-side rendering, static pages, tests), build the view model and render strings:\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nThe model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is\n`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map\n`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level\ncanonical form (schema 1) shared with Ergopti's other readers.\n\nThe page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,\n`--keyviz-dead`…). Set `data-theme=\"dark\"` or `\"light\"` on the root or an ancestor, and `data-colors=\"fingers\"`\nto colour keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,\n`-saturation`, `-lightness` and `-opacity` colour the edge and border. The pair `-face-saturation` and\n`-face-lightness` colour the face under the type. A page tints a key by setting its hue and face, as the site\ndoes for its frequency heat map."
 					},
 					{
 						"heading": "Data",
@@ -7163,7 +7212,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- How to add a geometry: write it with the builders of `build.js`, in `src/common/geometries/staggered.js`\n  (row-staggered boards) or `src/common/geometries/ergonomic.js` (split and ortholinear boards). Add it to\n  `GEOMETRIES` in `src/common/geometries/index.js`. The test `tests/common/unit/geometry.test.js` checks its\n  schema.\n- How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.\n- How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`. The\n  classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colours are the\n  `data-look='classic'` rules of `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`)."
+						"markdown": "- How to add a geometry: write it with the builders of `build.js`, in `src/common/geometries/staggered.js`\n  (row-staggered boards), `apple.js` or `ergonomic.js` (split and ortholinear boards). Add it to\n  `GEOMETRIES` in `src/common/geometries/index.js`. The test `tests/common/unit/geometry.test.js` checks its\n  schema. A row-staggered board also needs its widths, from a source you name, in\n  `tests/common/unit/reference_widths.js`: never write a width from memory.\n- How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.\n- How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`. The\n  classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colours are the\n  `data-look='classic'` rules of `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`)."
 					},
 					{
 						"heading": "Credits",
@@ -7179,6 +7228,21 @@
 					}
 				],
 				"examples": [
+					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/keyviz"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { buildViewModel, getGeometry, parseKeylayout, renderSvg } from '@ergopti/keyviz';\n\n// A tiny layout of two keys; read a real .keylayout file the same way.\nconst model = parseKeylayout(\n\t`<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<keyboard group=\"126\" id=\"-5\" name=\"Tiny\" maxout=\"1\">\n\t<layouts><layout first=\"0\" last=\"207\" mapSet=\"set\" modifiers=\"mods\" /></layouts>\n\t<modifierMap id=\"mods\" defaultIndex=\"0\">\n\t\t<keyMapSelect mapIndex=\"0\"><modifier keys=\"\" /></keyMapSelect>\n\t\t<keyMapSelect mapIndex=\"1\"><modifier keys=\"anyShift\" /></keyMapSelect>\n\t</modifierMap>\n\t<keyMapSet id=\"set\">\n\t\t<keyMap index=\"0\"><key code=\"0\" output=\"a\" /><key code=\"1\" output=\"s\" /></keyMap>\n\t\t<keyMap index=\"1\"><key code=\"0\" output=\"A\" /><key code=\"1\" output=\"S\" /></keyMap>\n\t</keyMapSet>\n</keyboard>`,\n\t{ convention: 'ansi' }\n);\nfor (const [code, layers] of Object.entries(model.keys))\n\tconsole.log(`${code}: ${layers.base?.text}, with Shift ${layers.shift?.text}`);\n\n// Any board of the package: iso, ansi, ergodox, moonlander, planck…\nconst board = renderSvg(buildViewModel(model, getGeometry('ergodox'), { deadKey: null }));\nconsole.log(board.startsWith('<svg') ? 'The board is drawn.' : 'No drawing.');"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "KeyA: a, with Shift A\nKeyS: s, with Shift S\nThe board is drawn."
+					},
 					{
 						"section": "Public API",
 						"language": "js",
@@ -7208,21 +7272,11 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Added page marks for the Lab's boards. The mark `keys[id].style` holds CSS custom properties, such as a heat colour. The texts `keys[id].name` and `keys[id].description` say what the key means on the page. The state `keys[id].pressed` is a toggle key the page selects. The text `keys[id].badge` is a short corner mark, such as an n-gram's order. An invalid mark is refused.",
-						"Added `onMove` and `focusKey` to `mountKeyviz`. A key dragged onto another asks the page to move its outputs, or to copy them with Ctrl or Alt, with pointer events an SVG key receives. The option `focusKey` says where the board's tab stop is.",
-						"Home and End move the board's focus to the first and the last key of its row (`rowEdge`), as in a grid.",
-						"Added `keys[id].tooltip`, the text a pointer hovering the key shows (its button's SVG title). Added `layerKeys: false` for a board whose page owns every key: activating a dead key or a modifier there calls `onKey` without entering it.",
-						"Added `renderSvg(view, { keyRole: 'img' })` for a board that only shows, such as a heat map of what was typed. Its keys are images a reader focuses to read, with no toggle; `button` stays the default.",
-						"`update({onMove})` now turns dragging on or off: the board reads `onMove` at each render, not only when mounted.",
-						"Created: reads a `.keylayout` and draws it on fifteen geometries as an accessible SVG and a table.",
-						"Moved to `packages/layout/keyviz` with the universal module layout: the DOM-free code in `src/common/`, the browser board and exports in `src/web/`.",
-						"Added the classic look (`look: 'classic'`, `LOOKS`, `CLASSIC_TYPE_SCALE`), Ergopti's first site drawing. It has the finger rainbow, key relief, light type, black function keys and the Win and Option words. A different Shift output is stacked over the base. Function keys carry `keyviz-function`, and the SVG and PNG exports keep the classic shadows. Its keys are flat, with the first site's 0.064-key corners, line box, symbol weights and Backspace, AltGr and Option sizes. Its lighter faces are darkened just enough to hold white type at 7:1. Every key's rim is a lighter tone of its face, by one rule.",
-						"Dead keys are hatched: a dead output hatches the part of the key its legend sits on. That is the upper half for Shift and the lower one for the base. It is the whole face when both are dead, or in a view of one layer. The classes are `keyviz-dead-hatched` and `keyviz-dead-whole|upper|lower`. The classic look keeps the live half in its face.",
-						"The caption of an open dead key shows under the board. Above it, it pushed the board down: the pointer was then on another key, whose magnifier covered the dead key to close.",
-						"Fixed the magnifier covering its key, which then could not be clicked: it is measured at its full width, and placed again when the characters' names arrive."
+						"First version: the `.keylayout` reader, the keyboards, the SVG and table drawings, the interactive board with its two looks, and the SVG and PNG exports, with type declarations.",
+						"`@ergopti/keyviz/drawing`: the drawing alone, for a page that shows a board of its own, at less than half the weight."
 					]
 				}
 			],
@@ -7434,78 +7488,12 @@
 							}
 						],
 						"returns": {
-							"type": "object",
-							"description": "The controller: update, destroy, view, element, exportSvg, exportPng."
+							"type": "{update: (change: object) => void, element: HTMLElement, view: () => object, layerState: () => {layer: string, deadKey: string|null}, exportSvg: () => string, exportPng: () => Promise<Blob>, destroy: () => void}",
+							"description": "The controller."
 						},
 						"throws": [
 							"When the container already holds a keyboard."
 						],
-						"deprecated": false,
-						"source": "packages/layout/keyviz/src/web/mount.js"
-					},
-					{
-						"name": "nearestKey",
-						"kind": "function",
-						"signature": "nearestKey(keys, from, direction)",
-						"description": "The nearest key in one direction, or null.",
-						"params": [
-							{
-								"name": "keys",
-								"type": "object[]",
-								"optional": false,
-								"description": "View keys."
-							},
-							{
-								"name": "from",
-								"type": "object",
-								"optional": false,
-								"description": "The current key."
-							},
-							{
-								"name": "direction",
-								"type": "'left'|'right'|'up'|'down'",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "object|null",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/layout/keyviz/src/web/mount.js"
-					},
-					{
-						"name": "rowEdge",
-						"kind": "function",
-						"signature": "rowEdge(keys, from, edge)",
-						"description": "The first or the last key of a key's row: the keys whose centre sits within\nhalf the key's height of its own, the leftmost or the rightmost of them.",
-						"params": [
-							{
-								"name": "keys",
-								"type": "object[]",
-								"optional": false,
-								"description": "View keys."
-							},
-							{
-								"name": "from",
-								"type": "object",
-								"optional": false,
-								"description": "The current key."
-							},
-							{
-								"name": "edge",
-								"type": "'start'|'end'",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "object",
-							"description": "The key itself when it is the row's edge."
-						},
-						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/web/mount.js"
 					},
@@ -7562,8 +7550,8 @@
 							}
 						],
 						"returns": {
-							"type": "{name: string, convention: string, layers: object[], combinations: Object<string,string>, keys: Object<string,Object<string,object>>, deadKeys: Object<string,object>, unmappedCodes: number[]}",
-							"description": "keys: W3C code → layer id → cell; deadKeys: state → {state, terminator, keys: code → layer → cell}. A cell is {kind: 'text'|'control', text} or {kind: 'dead', state, terminator}."
+							"type": "{name: string, convention: string, layers: {id: string, index: number, modifiers: object[]}[], combinations: Object<string, string>, keys: Object<string, Object<string, {kind: string, text?: string, state?: string, terminator?: string}>>, deadKeys: Object<string, {state: string, terminator: string, keys: Object<string, Object<string, object>>}>, unmappedCodes: number[]}",
+							"description": "keys: W3C code → layer id → cell, {kind: 'text'|'control', text} or {kind: 'dead', state, terminator}; deadKeys: by dead-key state."
 						},
 						"throws": [
 							"On an unknown convention or a broken reference."
@@ -7591,7 +7579,7 @@
 							}
 						],
 						"returns": {
-							"type": "object",
+							"type": "ReturnType<typeof buildLayoutModel>",
 							"description": "The layout model."
 						},
 						"throws": [],
@@ -7795,8 +7783,37 @@
 					{
 						"name": "getGeometry",
 						"kind": "function",
-						"signature": "getGeometry(id)",
+						"signature": "getGeometry(id, { functionRow = false } = {})",
 						"description": "A shipped geometry.",
+						"params": [
+							{
+								"name": "id",
+								"type": "string",
+								"optional": false,
+								"description": "A GEOMETRIES id."
+							},
+							{
+								"name": "options",
+								"type": "{functionRow?: boolean}",
+								"optional": true,
+								"description": "functionRow: with its Esc and F row above the number row."
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": "The geometry."
+						},
+						"throws": [
+							"On an unknown id, or a function row this board has none of."
+						],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/geometries/index.js"
+					},
+					{
+						"name": "hasFunctionRow",
+						"kind": "function",
+						"signature": "hasFunctionRow(id)",
+						"description": "Whether a shipped geometry has an Esc and F row of its own.",
 						"params": [
 							{
 								"name": "id",
@@ -7806,11 +7823,38 @@
 							}
 						],
 						"returns": {
-							"type": "object",
-							"description": "The geometry."
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/geometries/index.js"
+					},
+					{
+						"name": "platformGeometry",
+						"kind": "function",
+						"signature": "platformGeometry(platform, form = 'iso')",
+						"description": "The geometry shown on a system until the user picks one: Apple's compact\nkeyboard on macOS, a desktop one elsewhere.",
+						"params": [
+							{
+								"name": "platform",
+								"type": "string",
+								"optional": false,
+								"description": "'macos', 'windows' or 'linux'."
+							},
+							{
+								"name": "form",
+								"type": "string",
+								"optional": true,
+								"description": "'iso' (the default) or 'ansi'."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "A GEOMETRIES id."
 						},
 						"throws": [
-							"On an unknown id."
+							"On an unknown platform or form."
 						],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/geometries/index.js"
@@ -8022,7 +8066,7 @@
 								"name": "options.keys",
 								"type": "Object<string,object>",
 								"optional": true,
-								"description": "Key id to {legend, caption, tap, hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free text such as the layout's name; `style` gives the key's group CSS custom properties (`--name` to a string or number: a heat value the page's stylesheet turns into a colour); `name` and `description` replace the key's accessible name and description (what the key means on the page, such as its value on a heat map); `pressed` makes the key a toggle button pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the order a key is typed in), hidden from assistive technology: the page says it; `tooltip` is the text a pointer hovering the key shows (its button's SVG title)."
+								"description": "Key id to {legend, caption, action, tap, hold, classes, hidden, style, name, description, pressed, badge, tooltip, figure}; `tap` and `hold` are legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free text such as the layout's name, as large as fits, or with `captionSize: 'word'` the size of the modifiers' names; `action` is what the key runs, {sign, words, name, corner}: a sign over short words (soft hyphens say where one breaks), its whole name when the words shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom properties (`--name` to a string or number: a heat value the page's stylesheet turns into a colour); `name` and `description` replace the key's accessible name and description (what the key means on the page, such as its value on a heat map); `pressed` makes the key a toggle button pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the order a key is typed in), hidden from assistive technology: the page says it; `figure` draws the key as an image and not as a control, out of the board's arrow path: a key too small to aim at that does nothing on the page; `tooltip` is the text a pointer hovering the key shows (its button's SVG title)."
 							},
 							{
 								"name": "options.keycap",
@@ -8318,8 +8362,8 @@
 							},
 							{
 								"name": "overlays",
-								"type": "Object<string, object|null>",
-								"optional": true,
+								"type": "Object<string, object|null>|undefined",
+								"optional": false,
 								"description": "Overlay layers the board offers, by layer id."
 							},
 							{
@@ -8548,6 +8592,72 @@
 						"throws": [],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/panels.js"
+					},
+					{
+						"name": "nearestKey",
+						"kind": "function",
+						"signature": "nearestKey(keys, from, direction)",
+						"description": "The nearest key in one direction, or null.",
+						"params": [
+							{
+								"name": "keys",
+								"type": "object[]",
+								"optional": false,
+								"description": "View keys."
+							},
+							{
+								"name": "from",
+								"type": "object",
+								"optional": false,
+								"description": "The current key."
+							},
+							{
+								"name": "direction",
+								"type": "'left'|'right'|'up'|'down'",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "object|null",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/navigation.js"
+					},
+					{
+						"name": "rowEdge",
+						"kind": "function",
+						"signature": "rowEdge(keys, from, edge)",
+						"description": "The first or the last key of a key's row: the keys whose centre sits within\nhalf the key's height of its own, the leftmost or the rightmost of them.",
+						"params": [
+							{
+								"name": "keys",
+								"type": "object[]",
+								"optional": false,
+								"description": "View keys."
+							},
+							{
+								"name": "from",
+								"type": "object",
+								"optional": false,
+								"description": "The current key."
+							},
+							{
+								"name": "edge",
+								"type": "'start'|'end'",
+								"optional": false,
+								"description": ""
+							}
+						],
+						"returns": {
+							"type": "object",
+							"description": "The key itself when it is the row's edge."
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/navigation.js"
 					}
 				]
 			}
@@ -8559,8 +8669,8 @@
 			"group": "layout",
 			"parent": null,
 			"dir": "packages/layout/layouts",
-			"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, the exports the site serves, and the browser's keylayout emulation.",
-			"version": "0.0.0",
+			"description": "Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses.",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -8606,8 +8716,12 @@
 			],
 			"readme": {
 				"title": "@ergopti/layouts",
-				"summary": "The keyboard layouts Ergopti publishes: the registry the apps download, each\nlayout's .keylayout and Ergopti source, the exports the site serves, and the\nbrowser's keylayout emulation, which types any registry layout as the drivers do.",
+				"summary": "Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses.\n\n![The Ergopti layout drawn on an ISO keyboard.](https://raw.githubusercontent.com/adrienm7/ergopti/main/packages/layout/keyviz/docs/ergopti-on-iso.png)\n\nLet people try an ergonomic layout before they install it, or use it in a typing trainer: give the physical key\n(`KeyboardEvent.code`) and the modifiers held, and get the characters the layout types. It works with any other\nmacOS `.keylayout` file too. The picture is drawn by\n[`@ergopti/keyviz`](https://github.com/adrienm7/ergopti/tree/main/packages/layout/keyviz).\n\n```sh\nnpm install @ergopti/layouts\n```\n\n<!-- example -->\n\n```js\nimport { readFile } from 'node:fs/promises';\nimport { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\n\nconst { file, keycode_convention } = catalogueEntry('ergopti');\nconst url = new URL(import.meta.resolve(`@ergopti/layouts/registry/${file}`));\nconst typist = createTypist(compileLayout(await readFile(url, 'utf8'), keycode_convention));\n\n// The keys a QWERTY keyboard marks A, S and D.\nfor (const code of ['KeyA', 'KeyS', 'KeyD'])\n\tconsole.log(code, typist.press(code).text, typist.press(code, { shift: true }).text);\n```\n\nIt prints:\n\n```text\nKeyA a A\nKeyS i I\nKeyD e E\n```\n\nIn a page, serve the layout file yourself and `fetch` it; the [Public API](#public-api) shows a text field. Try\nit in the [playground](https://ergopti.fr/playground).\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The layouts come from\n[Ergopti](https://github.com/adrienm7/ergopti), whose desktop app installs or emulates them on Windows, macOS\nand Linux: [ergopti.fr](https://ergopti.fr).",
 				"sections": [
+					{
+						"heading": "Licences",
+						"markdown": "The code and the four Ergopti layouts are under the MIT licence. Two layouts are the work of others: their\n`.keylayout` files are unmodified, and each has its licence beside it in the package. The `sources/` of bépo\nwrite it in Ergopti's own format, under bépo's licence.\n\n| Layout                      | Author             | Licence                                                                                   |\n| --------------------------- | ------------------ | ----------------------------------------------------------------------------------------- |\n| [bépo](https://bepo.fr)     | The bépo community | [CC BY-SA 3.0](catalog/common/bepo/LICENSE), see its [notice](catalog/common/bepo/NOTICE) |\n| [Ergo-L](https://ergol.org) | Léo Cazenave       | [WTFPL 2](catalog/common/ergol/LICENSE)                                                   |"
+					},
 					{
 						"heading": "Purpose",
 						"markdown": "This package holds the layout data and its web adapter. The apps on Windows,\nmacOS and Linux download their layout catalogue from `catalog/common/`, and the\nwebsite serves the KLA exports of `catalog/platforms/web/`. `src/web/` types a\nregistry layout in the browser: the port of the drivers' keylayout emulation\n(`_shared/layouts/engine/composer/keylayout_emulation.lua`, the macOS and Linux\nengine, and its Windows AutoHotkey twin), held to them by the shared keystroke\ncorpus. Reading and validating the\nErgopti source format belongs to `@ergopti/format`. Turning a layout into\n`.keylayout`, XKB, KLC or DLL files belongs to `@ergopti/generator`."
@@ -8639,6 +8753,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/layouts"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { readFile } from 'node:fs/promises';\nimport { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\n\nconst { file, keycode_convention } = catalogueEntry('ergopti');\nconst url = new URL(import.meta.resolve(`@ergopti/layouts/registry/${file}`));\nconst typist = createTypist(compileLayout(await readFile(url, 'utf8'), keycode_convention));\n\n// The keys a QWERTY keyboard marks A, S and D.\nfor (const code of ['KeyA', 'KeyS', 'KeyD'])\n\tconsole.log(code, typist.press(code).text, typist.press(code, { shift: true }).text);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "KeyA a A\nKeyS i I\nKeyD e E"
+					},
+					{
 						"section": "Public API",
 						"language": "js",
 						"code": "import {\n\tCATALOGUE,\n\tcatalogueEntry,\n\tcompileLayout,\n\tcreateTypist,\n\tTYPE,\n\tTYPE_PASS,\n\tSHORTCUT\n} from '@ergopti/layouts';\n\nconst entry = catalogueEntry('ergopti_plus'); // any id of CATALOGUE: ergopti, ergopti_plus, bepo, ergol…\nconst text = await (await fetch(`/layouts/registry/${entry.file}`)).text();\nconst typist = createTypist(compileLayout(text, entry.keycode_convention), {\n\tnumber_row: 'native', // any [layout] setting; the manifest defaults fill the rest\n\tlayout: { emulate_top_row: true }\n});\n\ninput.addEventListener('keydown', (event) => {\n\tconst held = {\n\t\tshift: event.shiftKey,\n\t\tcaps: event.getModifierState('CapsLock'),\n\t\toption: event.getModifierState('AltGraph'),\n\t\tctrl: event.ctrlKey,\n\t\talt: event.altKey && !event.getModifierState('AltGraph'),\n\t\twin: event.metaKey\n\t};\n\tconst { decision, text } = typist.press(\n\t\tevent.code,\n\t\theld,\n\t\tevent.key.length === 1 ? event.key : undefined\n\t);\n\tif (decision === TYPE || decision === TYPE_PASS) insert(text); // TYPE_PASS: then let the key act\n\tif (decision === TYPE) event.preventDefault();\n\t// SHORTCUT: `text` is the character the chord sends (Ctrl+C on the key typing c)\n});"
@@ -8652,10 +8781,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the layout registry, the layout sources and the KLA exports the site serves."
+						"First version: the layout emulation, the catalogue and the layout files of Ergopti, bépo and Ergo-L, with type declarations."
 					]
 				}
 			],
@@ -9014,6 +9143,10 @@
 					{
 						"heading": "Data",
 						"markdown": "`locales/<code>.json` holds every user-facing string, one flat key set per\nlocale, `en.json` the reference. `catalog/common/locale_order.json` lists\nthe locales in menu order and `catalog/common/locale_names.json` their\nnative names. The generators that project strings into the drivers (the\nLinux shell messages, the window titles, the locale tables) read them here."
+					},
+					{
+						"heading": "Words settled from the systems' own texts",
+						"markdown": "The short words of a drawn key (`layer_short.*`) follow what macOS and Windows\nalready say to the reader. Two pages, opened in each language, are the source:\nApple's \"Mac keyboard shortcuts\" (`support.apple.com/<locale>/102650`) and\nMicrosoft's \"Keyboard shortcuts in Word\". The word both use wins. Read on\n2026-12-23:\n\n- German, select to an end: both say \"bis zum Anfang / Ende der Zeile\", so\n  \"Ausw. bis Zeil.-Anf.\"; \"Zeile ausw.\" would mean the whole line. Both use\n  \"auswählen\".\n- Danish and Norwegian, select: \"Marker\" and \"Merk\", Microsoft's verbs. Apple\n  says \"Vælg\" in Danish, but both call selected text \"markeret\"; its Norwegian\n  \"Marker\" is the same word as \"Merk\", longer.\n- Danish and Norwegian, delete forward: Apple's key names \"Slet frem\" and\n  \"Slett framover\". Apple calls Backspace \"Slet\" / \"Slett\", so that word alone\n  names the wrong key there.\n- Czech arrows: \"Doleva / Doprava\", Apple's \"Šipka doleva\". Microsoft writes\n  \"šipka vlevo\", yet \"Nahoru / Dolů\" beside them are directions too.\n- Turkish, select to an end: Microsoft's \"satırın başına kadar seç\" is too long\n  for a key, so \"Satırda başa seç\" says the same in fewer letters.\n- Russian and Ukrainian, select: the whole verb, \"Выделить\" and \"Виділити\",\n  from the \"выделение\" and \"виділення\" of Microsoft's page. It fits a key, and\n  \"Выд.\" is no usual abbreviation."
 					},
 					{
 						"heading": "Tests",
@@ -9877,7 +10010,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The entry is `src/web/layout_editor/index.html`, which loads\n`editor_page.js` and, outside the app, `standalone.js`. The try page is\n`src/web/layout_try/index.html` with `try_page.js`; its typing model\n`src/common/layout_try/typing.js` is pure (no DOM). The pages load the app's\nshared UI helpers (`../i18n.js`, `../theme.css`, `../host_bridge.js`) and the\npackages' mounted scripts by relative path, which resolve in the mount."
+						"markdown": "The entry is `src/web/layout_editor/index.html`, which loads\n`editor_page.js` (what a layer shows on the drawn keys is\n`board_keys.js`) and, outside the app, `standalone.js`. The try page is\n`src/web/layout_try/index.html` with `try_page.js`; its typing model\n`src/common/layout_try/typing.js` is pure (no DOM). The pages load the app's\nshared UI helpers (`../i18n.js`, `../theme.css`, `../host_bridge.js`) and the\npackages' mounted scripts by relative path, which resolve in the mount."
 					},
 					{
 						"heading": "Data",
@@ -10434,6 +10567,34 @@
 						"linux": {
 							"available": false,
 							"reason": "Windows only: it compensates for custom layouts (KbdEdit/MSKLC) that reassign AltGr to another virtual key — a Windows keyboard-driver concept with no counterpart elsewhere."
+						}
+					},
+					"requires": {
+						"windows": []
+					}
+				},
+				{
+					"path": "script.prepared_reload",
+					"id": "prepared_reload",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Keep the keys working during a reload",
+					"label_key": "menu.script.prepared_reload",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": false,
+							"reason": "Windows only: a reload there starts a new program, which can get ready beside the running one. macOS reloads inside the same program, and on Linux the running one must give the keyboard back first."
+						},
+						"linux": {
+							"available": false,
+							"reason": "Windows only: a reload there starts a new program, which can get ready beside the running one. macOS reloads inside the same program, and on Linux the running one must give the keyboard back first."
 						}
 					},
 					"requires": {
@@ -42986,9 +43147,9 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 393,
+		"settings": 394,
 		"settings_per_os": {
-			"windows": 279,
+			"windows": 280,
 			"macos": 357,
 			"linux": 337
 		},
@@ -43022,10 +43183,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 941,
-			"windows_ahk_files": 2094,
-			"macos_lua_files": 2469,
-			"linux_lua_files": 1122,
+			"js_checks": 953,
+			"windows_ahk_files": 2097,
+			"macos_lua_files": 2470,
+			"linux_lua_files": 1123,
 			"shared_lua_files": 2
 		}
 	},

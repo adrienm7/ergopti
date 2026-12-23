@@ -31,6 +31,7 @@ class KLHook {
 	static title_entered_at := 0
 	static context_at := 0
 	static suspend_tick := 0
+	static passive := false
 	static context_transition := false
 	static context_observations := []
 	static context_observation_head := 1

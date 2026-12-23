@@ -225,7 +225,7 @@ function mediaFixture() {
 		'metrics_typing/data.js',
 		'metrics_typing/hotstring_habit.js',
 		'metrics_typing/charts.js',
-		'_generated/keyviz_bundle.js',
+		'_generated/keyviz_drawing.js',
 		'layout_analysis/board/keyviz_board.js',
 		'metrics_typing/table.js',
 		'metrics_typing/heatmap_win.js',

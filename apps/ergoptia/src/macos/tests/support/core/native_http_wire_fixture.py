@@ -113,7 +113,7 @@ class WireFixture:
                 if sys.platform != "darwin":
                     raise FixtureFailure("Native wire acceptance requires macOS")
                 helper = (
-                    Path(__file__).resolve().parents[6] / "tools/diagnostics/macos_owned_process.py"
+                    Path(__file__).resolve().parents[7] / "tools/diagnostics/macos_owned_process.py"
                 )
                 spec = importlib.util.spec_from_file_location("wire_owned_native", helper)
                 module = importlib.util.module_from_spec(spec)

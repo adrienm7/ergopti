@@ -54,7 +54,7 @@ function validate(data, identifiers) {
 	exactKeys(data.source, ['url', 'sha256', 'bytes']);
 	if (
 		data.source.url !==
-			`https://raw.githubusercontent.com/astral-sh/uv/${data.uv_release}/crates/uv-python/download-metadata.json` ||
+			`https://raw.githubusercontent.com/astral-sh/uv/${data.uv_release}/crates/uv-python-managed/download-metadata.json` ||
 		typeof data.source.sha256 !== 'string' ||
 		!/^[a-f0-9]{64}$/.test(data.source.sha256) ||
 		!Number.isSafeInteger(data.source.bytes) ||

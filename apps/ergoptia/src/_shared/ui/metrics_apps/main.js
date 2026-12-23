@@ -481,9 +481,10 @@ function renderDashboard() {
 		const rt = r.time || {};
 		const rs = r.sessions || {};
 		const passive_ms = (rt.passive_locked_ms || 0) + (rt.passive_sleep_ms || 0);
-		const focus_minus_passive = Math.max(0, (rt.focus_ms || 0) - passive_ms);
-		const active_ratio =
-			focus_minus_passive > 0 ? ((rt.active_ms || 0) / focus_minus_passive) * 100 : 0;
+		// Every driver closes the application interval at a lock or a sleep, so the
+		// focus holds no passive time to subtract (metrics-passive-partition).
+		const focus_ms = rt.focus_ms || 0;
+		const active_ratio = focus_ms > 0 ? ((rt.active_ms || 0) / focus_ms) * 100 : 0;
 
 		const setText = (id, txt) => {
 			const el = $id(id);
@@ -495,10 +496,7 @@ function renderDashboard() {
 		};
 
 		setText('kpi-active-time', formatDuration(rt.active_ms || 0));
-		setText(
-			'kpi-active-ratio',
-			focus_minus_passive > 0 ? `${active_ratio.toFixed(1)}% du focus net` : '—'
-		);
+		setText('kpi-active-ratio', focus_ms > 0 ? `${active_ratio.toFixed(1)}% du focus net` : '—');
 
 		setText('kpi-passive-time', passive_ms > 0 ? formatDuration(passive_ms) : '—');
 		setText(
@@ -571,9 +569,8 @@ function renderDashboard() {
 		const apps_by_time = [...appsArray].sort((a, b) => b.timeMs - a.timeMs);
 		const sum_focus_ms = apps_by_time.reduce((s, a) => s + (a.timeMs || 0), 0);
 
-		// App-hopping rate = switches / focus-minute. Focus-minute is the
-		// "time you actually had an app at the foreground" minus passive.
-		const focus_min_eff = focus_minus_passive / 60000;
+		// App-hopping rate = switches / minute with an application in front.
+		const focus_min_eff = focus_ms / 60000;
 		const hopping_rate = focus_min_eff > 0 ? totalSwitches / focus_min_eff : 0;
 		setText('kpi-hopping-rate', focus_min_eff > 0 ? `${hopping_rate.toFixed(1)}` : '—');
 		setText(

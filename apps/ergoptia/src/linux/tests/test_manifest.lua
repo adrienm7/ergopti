@@ -504,6 +504,7 @@ local MODULES = {
 	"tests.unit.metrics.engine.core.test_home_fixture",
 	"tests.unit.metrics.engine.core.test_pointer_metrics",
 	"tests.unit.metrics.engine.core.test_window_switches",
+	"tests.unit.metrics.engine.core.test_screen_lock_focus",
 	"tests.unit.metrics.engine.core.test_session_events",
 	"tests.unit.metrics.engine.core.test_trigger_roi",
 	"tests.unit.metrics.engine.core.test_app_category_store_corpus",

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2421,
-		"total": 14434,
-		"app": 13792,
+		"files": 2420,
+		"total": 14428,
+		"app": 13786,
 		"reverse_dns": 226,
 		"lab": 416
 	},
@@ -1997,7 +1997,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/unit/core/lifecycle/engine/test_accessibility_wait.lua": {
-			"app": 11,
+			"app": 10,
 			"reverse_dns": 2
 		},
 		"apps/ergoptia/src/macos/tests/unit/core/lifecycle/engine/test_application_notifier.lua": {
@@ -2924,7 +2924,7 @@
 			"app": 8
 		},
 		"apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/test_boot_dircreate_guarded.ahk": {
-			"app": 8
+			"app": 7
 		},
 		"apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/test_boot_error_fatal_before_ready.ahk": {
 			"app": 7
@@ -3168,9 +3168,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/unit/ai/prediction/test_live_mode.ahk": {
 			"app": 3
-		},
-		"apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_model_environment.ps1": {
-			"app": 2
 		},
 		"apps/ergoptia/src/windows/tests/unit/apps/test_bundled_apps.ahk": {
 			"app": 2
@@ -5985,7 +5982,7 @@
 			"app": 1
 		},
 		"tools/test/test-desktop-ci-evidence.cjs": {
-			"app": 26
+			"app": 25
 		},
 		"tools/test/test-dev-release-qualification.cjs": {
 			"app": 5
@@ -6593,7 +6590,7 @@
 			"app": 4
 		},
 		"tools/test/test-macos-field-run-contract.cjs": {
-			"app": 30,
+			"app": 29,
 			"reverse_dns": 1
 		},
 		"tools/test/test-macos-guardian-signature-flags.cjs": {

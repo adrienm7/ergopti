@@ -288,6 +288,28 @@ helpers.describe("system metrics: awake, locked, asleep", function()
 		end)
 	end)
 
+	-- The foreground owner must stop where locked_ms starts, or one hour is both.
+	helpers.it("tells the foreground owner each lock at the sample that credits it (metrics-passive-partition)", function()
+		local hint = "yes"
+		with_shell({
+			{ match = "power_supply", out = "50" },
+			{ match = "LockedHint", out = function() return hint end },
+		}, function(metrics, sample)
+			local step, told = metrics._sample_interval_ms(), {}
+			metrics.bind_event_capture(function() return true end,
+				function(locked, at) told[#told + 1] = { locked, at } end)
+			sample(0, "2026-08-06")
+			sample(step, "2026-08-06")
+			hint = "no"
+			sample(2 * step, "2026-08-06")
+			helpers.assert_eq(#told, 3)
+			helpers.assert_eq(told[1][1], true)
+			helpers.assert_eq(told[3][1], false)
+			helpers.assert_eq(told[3][2] - told[1][2], metrics.current().locked_ms,
+				"the held span is exactly the locked one")
+		end)
+	end)
+
 	helpers.it("counts it as locked when the session was locked", function()
 		with_shell({
 			{ match = "power_supply", out = "50" },

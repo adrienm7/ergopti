@@ -1923,7 +1923,7 @@ EnsurePersonalInfoTomlFile(FilePath) {
 	try {
 		Dir := RegExReplace(FilePath, "\\[^\\]+$", "")
 		if (Dir != "" and !DirExist(Dir)) {
-			DirCreate(Dir)
+			FSEnsureDirectoryStrict(Dir)
 		}
 		if WritePersonalInfoToml(FilePath) {
 			try LoggerInfo("ErgoptiPlus", "Personal info file created from defaults at '{1}'.", FilePath)

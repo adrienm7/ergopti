@@ -3,8 +3,8 @@
 # A Windows reload that keeps serving the keys
 
 Status: accepted by the maintainer on 2026-12-23, off by default until the
-reports of a real PC are clean. Steps 0 to 2 are done, steps 3 and 4
-are not built. Target: under 0.2 s without a served key.
+reports of a real PC are clean. All steps are built. The setting is
+`script.prepared_reload = true` in `config.toml`; it has no menu row. Target: under 0.2 s without a served key.
 
 ## What a reload costs today
 
@@ -39,12 +39,35 @@ the user and offers another try.
 **Keys lost during the exit.** `Ergopti_OnShutdown` runs on the thread that answers
 the `#HotIf` criteria. A key struck meanwhile waits for that answer inside
 AutoHotkey's hook, up to a second for each question (`g_HotExprTimeout`), and
-`LLM_NavEventOwner_Stop` waits for its own hook thread, which is behind that key. As
-soon as the exit is accepted, the driver now suspends its hotkeys and answers the
-question already asked (`ExitKeyRelease`): the key passes plain and holds nothing.
-At a typing pace on hosted Windows, 2 presses lost in 20 reloads, 34 in 30 before.
-The suspension is not a pause: what the exit still saves asks
-`ExitKeyReleaseHoldsSuspend`.
+`LLM_NavEventOwner_Stop` waits for its own hook thread, which is behind that key.
+Suspending the hotkeys once the exit was accepted stopped most of it: at a typing
+pace on hosted Windows, 2 presses lost in 20 reloads, 34 in 30 before.
+
+The rest hid in the gates the exit asks first. They take 30 ms on a fast machine and
+hundreds on a loaded one, with the hook still in place: it took the key, posted its
+hotkey to a thread that ended, and the press came out nowhere. With the gates held
+back 300 ms, one press was lost at each reload; the user's key also waited for the
+whole of it. Three things close it:
+
+- The exit removes the hooks in its first statement (`ExitKeysLetThrough`). Every
+  key then passes as typed, at once. A refused exit installs them again.
+- No hook can take another key by then, so one look at the queue tells whether a
+  hotkey was already posted. The reload then waits 20 ms for it, three times at most
+  (`ExitKeysMustServeFirst`).
+- The exit removes the hooks again in its last statement: the suspension and the
+  stopped input hooks had installed them, and AutoHotkey's own removal waits 500 ms
+  for a key that waits for this thread. With a key every 15 ms under Wine, the median
+  exit fell from 754 to 266 ms.
+
+Each removal takes the keyboard's hook away first, beside a mouse hook
+(`KeyboardHookGuard_RemoveHooks`): while one stays, AutoHotkey waits with
+`PeekMessage`, which answers the key the hook holds at that moment. With the last hook
+it only sleeps, and that key could vanish with the thread. No press is lost in 150
+ordinary reloads under Wine since then.
+
+Suspending first would be simpler, but the gates save what an active driver knows,
+and most of them read a suspension as the user's pause. The later suspension is not
+one either: what the exit still saves asks `ExitKeyReleaseHoldsSuspend`.
 
 ## The change: a late switch, not a split boot
 
@@ -76,10 +99,19 @@ beside the previous driver. It owns nothing until one call, `ReloadTakeOver`:
    suspension. Then it waits for the previous process to end, keys served, before
    it opens the metrics, the tray and everything that has one owner.
 
-Under Wine, this prototype went from 1.0 to 3.6 s without a served key to 164 to
-184 ms, in 7 reloads out of 8; the exit to served keys itself takes about 60 ms.
-The eighth took 1.06 s: a key arrived before the release, in the exit's gates.
-Step 4 must close that case. It was not tried on Windows.
+Four hosted Windows machines, 2026-12-23, 20 reloads of each kind:
+
+| figure, median (worst)                      | ordinary          | prepared        |
+| ------------------------------------------- | ----------------- | --------------- |
+| a key every 120 ms: between two served keys | 0.91 s (1.74 s)   | 0.27 s (0.34 s) |
+| the same pace: presses that came out plain  | 102 in 20 reloads | 2 in 20 reloads |
+| the same pace: presses that never came out  | 3                 | 1               |
+| a key every 15 ms: between two served keys  | 1.31 s (4.94 s)   | 0.23 s (0.78 s) |
+| from the exit to the next driver's hooks    | 1.28 s, fast pace | 0.05 s          |
+
+At 120 ms between two presses, 0.12 s of the 0.27 is the pace itself. The rest is
+the first key, answered while the new driver opens its log and its tray. The one
+0.78 s had an exit of 0.42 s, not explained.
 
 ### Today's path is the same call, made earlier
 
@@ -142,10 +174,11 @@ pending save is settled before the launch.
 | Memory                                        | about doubles (two times 200 MB) for the load and the preparation, one to two seconds                                                        |
 
 The first row needs an honest limit. No AutoHotkey directive starts a script
-suspended, so for the few milliseconds before the first statement two hooks exist.
-Without an answer to the hook this cost a second and one key in 2 reloads of the
-prototype out of 6; with it, none in the next runs. Step 4 reports the longest wait
-at that moment, and the setting stays off if it is not negligible on a real PC.
+suspended, so the successor's hook exists from its load on. It is kept while it
+prepares, passive: every hotkey is suspended, so it lets each key through and asks
+the script nothing. Removing it looked cleaner and hung one boot in 45: AutoHotkey
+gives up on a hook thread that a key still holds, then waits for it for ever
+(`KeyboardHookGuard_KeepHook`). Only one driver ever acts on a key.
 
 ## Steps
 
@@ -160,10 +193,15 @@ at that moment, and the setting stays off if it is not negligible on a real PC.
    `test-ahk-reload-prepared-boot.cjs`. It found two rows of the table nobody
    had listed: hotkeys exempt from the suspension would have run twice, and
    the screen reader flag would have stayed on for good.
-3. **The byte proof and every reason to switch early**, each with a test that
-   changes a file or makes the need appear at that point.
-4. **The launch**, behind one setting, off. On by default only after the
-   maintainer's reports are clean: no lost save, no stuck key, no second hook.
+3. **The byte proof and every reason to switch early.** Done. Any write, move or
+   deletion before the take-over makes it (`FSWriteGate`), so no migration has to know
+   it runs beside another driver; seven real needs are tried on the real driver. The
+   proof is `ReloadPreparedFiles`.
+4. **The launch**, behind one setting, off. Done: `handover.ahk` holds both sides,
+   `test-ahk-reload-prepared.cjs` reloads the real driver while a key is pressed and
+   tries a file changed meanwhile and a previous driver that says nothing. On by
+   default only after the maintainer's reports are clean: no lost save, no stuck key,
+   no second hook.
 
 ## macOS and Linux
 

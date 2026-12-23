@@ -118,6 +118,7 @@ docs/glossary.md
 docs/tooling/repo-paths.md
 # Their on.*.paths blocks are owned by codegen-workflow-path-filters.cjs.
 .github/workflows/linux-layout.yml
+.github/workflows/macos-update-proof.yml
 .github/workflows/ollama-release-pin.yml
 .github/workflows/publish-remap-runtime.yml
 .github/workflows/remap-runtime-build.yml

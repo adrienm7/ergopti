@@ -497,7 +497,7 @@ final class ManagedPTYWorkerTests: XCTestCase {
 	/// is a shipped installer, so the list cannot admit a script nobody wrote.
 	func testEveryAdmittedInstallerShipsAndThePyObjCInstallerIsAdmitted() {
 		var repository = URL(fileURLWithPath: #filePath)
-		for _ in 0..<7 { repository.deleteLastPathComponent() }
+		for _ in 0..<8 { repository.deleteLastPathComponent() }
 		let folder = repository.appendingPathComponent("apps/ergoptia/src/macos/ai/engine")
 		XCTAssertTrue(ManagedPTYWorker.admittedSourceNames.contains("ensure-managed-pyobjc.sh"))
 		XCTAssertEqual(Set(ManagedPTYWorker.admittedSourceNames).count, ManagedPTYWorker.admittedSourceNames.count)

@@ -10,6 +10,7 @@ import {
 	layoutVersion,
 	ranking
 } from '#lib/server/data.server.js';
+import { DOWNLOADS } from '#lib/server/downloads.server.js';
 import { hotstringFamilies } from '#lib/server/hotstring-catalogue.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { card } from '#lib/server/learn.server.js';
@@ -36,6 +37,7 @@ export function load({ params }) {
 		}),
 		svg: board({ single: 'base' }),
 		version: layoutVersion,
+		windows: DOWNLOADS.windows.app,
 		homeRow: homeRow(),
 		expansion: hotstring(list('app.expansion.shown')[0]),
 		french: ranking(FRENCH, RANKED),

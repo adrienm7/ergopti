@@ -45,6 +45,21 @@ FSPathIsAdmissible(Path) {
 	return Path is String && Path != "" && !RegExMatch(Path, "\x00")
 }
 
+; What runs before this process writes, moves or deletes a file, while something must:
+; a driver prepared beside the running one may not touch a file the other still owns
+; (core/lifecycle/engine/reload/take_over.ahk). 0 the rest of the time.
+class FSWriteGate {
+	static Fn := 0
+}
+
+; Lets the gate act before a file changes. Every entry below that changes one calls
+; it first, outside its own error handling: a refusal belongs to the caller.
+; @param Path {String} The file or folder about to change.
+FSAdmitWrite(Path) {
+	if IsObject(FSWriteGate.Fn)
+		FSWriteGate.Fn.Call(Path)
+}
+
 ; Strict entries refuse an inadmissible path with an exception, as they do for
 ; every other native failure; the message never repeats the refused bytes.
 _FSRequirePath(Path, Operation) {
@@ -118,6 +133,7 @@ FSWrite(Path, Content, OpenFn := 0, DeleteFn := 0, WriteFn := 0) {
 _FSWriteComplete(Path, Content, OpenFn, DeleteFn, WriteFn := 0) {
 	if !FSPathIsAdmissible(Path)
 		return false
+	FSAdmitWrite(Path)
 	if !(Content is String)
 		Content := ""
 	FH := 0
@@ -158,6 +174,7 @@ FSWriteDurable(Path, Content, OpenFn := 0, DeleteFn := 0, FlushFn := 0, WriteFn 
 _FSWriteDurableComplete(Path, Content, OpenFn, DeleteFn, FlushFn, WriteFn := 0) {
 	if !FSPathIsAdmissible(Path)
 		return false
+	FSAdmitWrite(Path)
 	if !(Content is String)
 		Content := ""
 	FH := 0
@@ -195,6 +212,7 @@ _FSWriteDurableComplete(Path, Content, OpenFn, DeleteFn, FlushFn, WriteFn := 0) 
 FSWriteCreateDurable(Path, Content) {
 	if !FSPathIsAdmissible(Path) or !(Content is String)
 		return 0
+	FSAdmitWrite(Path)
 	static GENERIC_WRITE := 0x40000000
 	static CREATE_NEW := 1
 	static FILE_ATTRIBUTE_NORMAL := 0x00000080
@@ -257,6 +275,7 @@ FSWriteCreateDurable(Path, Content) {
 FSWriteCreateNewDurable(Path, Content) {
 	if !FSPathIsAdmissible(Path) || !(Content is String)
 		return 0
+	FSAdmitWrite(Path)
 	static GENERIC_WRITE := 0x40000000
 	static CREATE_NEW := 1
 	static FILE_ATTRIBUTE_NORMAL := 0x00000080
@@ -365,6 +384,7 @@ FSAppend(Path, Content) {
 _FSAppendComplete(Path, Content, OpenFn, WriteFn := 0) {
 	if !FSPathIsAdmissible(Path)
 		return false
+	FSAdmitWrite(Path)
 	if !(Content is String)
 		Content := ""
 	FH := 0
@@ -528,6 +548,7 @@ FSResolveDirectoryPath(Path) {
 FSCreateDirectoryExclusiveStrict(Path) {
 	if !FSPathIsAdmissible(Path)
 		throw ValueError("Exclusive directory creation requires a non-empty path without NUL.")
+	FSAdmitWrite(Path)
 	Created := DllCall("kernel32\CreateDirectoryW", "WStr", Path, "Ptr", 0, "Int")
 	ErrorCode := A_LastError
 	if !Created
@@ -544,6 +565,7 @@ FSEnsureDirectoryStrict(Path) {
 		throw ValueError("A directory creation requires a non-empty path without NUL.")
 	if DirExist(Path)
 		return false
+	FSAdmitWrite(Path)
 	DirCreate(Path)
 	return true
 }
@@ -703,6 +725,12 @@ FSDelete(Path) {
 	return _FSDeleteWith(Path, _FSDeleteNativeReceipt)
 }
 
+; Lets the gate act before a deletion; deleting nothing changes nothing.
+_FSAdmitDelete(Path) {
+	if IsObject(FSWriteGate.Fn) && FileExist(Path) != ""
+		FSAdmitWrite(Path)
+}
+
 _FSDeleteNativeReceipt(Path) {
 	; One native call distinguishes successful deletion, proven absence, and every
 	; other failure without a FileExist/DeleteFile race or an ambiguous probe.
@@ -714,6 +742,7 @@ _FSDeleteNativeReceipt(Path) {
 _FSDeleteWith(Path, DeleteFn) {
 	if !FSPathIsAdmissible(Path)
 		return false
+	_FSAdmitDelete(Path)
 	try {
 		Receipt := DeleteFn.Call(Path)
 		if !(Receipt is Map)
@@ -736,6 +765,7 @@ _FSDeleteWith(Path, DeleteFn) {
 FSDeleteVerified(Path, VerifyFn) {
 	if !FSPathIsAdmissible(Path)
 		return false
+	FSAdmitWrite(Path)
 	Handle := DllCall("kernel32\CreateFileW", "Str", Path, "UInt", 0x80000000,
 		"UInt", 1, "Ptr", 0, "UInt", 3, "UInt", 0x00200000, "Ptr", 0, "Ptr")
 	if Handle = -1
@@ -780,6 +810,7 @@ FSOpenExclusiveGuard(Path, &Contended := false) {
 	Contended := false
 	if !FSPathIsAdmissible(Path)
 		throw ValueError("An exclusive guard requires a non-empty path without NUL.")
+	FSAdmitWrite(Path)
 	Handle := DllCall("kernel32\CreateFileW", "Str", Path, "UInt", 0xC0000000,
 		"UInt", 0, "Ptr", 0, "UInt", 4, "UInt", 0x00200080, "Ptr", 0, "Ptr")
 	if Handle = -1 {
@@ -809,6 +840,7 @@ FSCloseExclusiveGuard(Handle) {
 FSDeleteStrict(Path) {
 	if !FSPathIsAdmissible(Path)
 		throw ValueError("A strict delete requires a non-empty path without NUL.")
+	_FSAdmitDelete(Path)
 	Receipt := _FSDeleteNativeReceipt(Path)
 	if Receipt["deleted"]
 		return 1
@@ -997,6 +1029,7 @@ FSAtomicMoveReplace(Source, Destination, &NativeError := 0) {
 		return false
 	static MOVEFILE_REPLACE_EXISTING := 0x00000001
 	static MOVEFILE_WRITE_THROUGH := 0x00000008
+	FSAdmitWrite(Destination)
 	try {
 		DllCall("kernel32\SetLastError", "UInt", 0)
 		Moved := DllCall("MoveFileExW", "Str", Source, "Str", Destination,
@@ -1018,6 +1051,7 @@ FSAtomicMoveCreate(Source, Destination) {
 		or !FSPathIsAdmissible(Destination)
 		return 0
 	static MOVEFILE_WRITE_THROUGH := 0x00000008
+	FSAdmitWrite(Destination)
 	try return DllCall("kernel32\MoveFileExW", "Str", Source,
 		"Str", Destination, "UInt", MOVEFILE_WRITE_THROUGH, "Int") ? 1 : 0
 	catch
@@ -1029,6 +1063,7 @@ FSAtomicMoveCreate(Source, Destination) {
 FSMove(Source, Destination, Overwrite := false) {
         if !FSPathIsAdmissible(Source) or !FSPathIsAdmissible(Destination)
                 return false
+        FSAdmitWrite(Destination)
         try {
                 FileMove(Source, Destination, Overwrite)
                 return true
@@ -1070,6 +1105,7 @@ FSOpenRead(Path) {
 FSOpenWrite(Path) {
 	if !FSPathIsAdmissible(Path)
 		return ""
+	FSAdmitWrite(Path)
 	try {
 		local FH := FileOpen(Path, "w", "UTF-8-RAW")
 		return IsObject(FH) ? FH : ""
@@ -1087,6 +1123,7 @@ FSOpenWrite(Path) {
 FSWriteBytesStrict(Path, Bytes) {
 	if !FSPathIsAdmissible(Path)
 		throw ValueError("A byte write requires a non-empty path without NUL.")
+	FSAdmitWrite(Path)
 	Handle := FileOpen(Path, "w")
 	if !IsObject(Handle)
 		throw OSError(A_LastError, A_ThisFunc, "Cannot open '" . Path . "' for writing.")
@@ -1182,6 +1219,7 @@ FSReadRange(Path, Start, Count, BlankNul := false) {
 FSCopyCreateVerified(Source, Destination) {
 	if !FSPathIsAdmissible(Source) || !FSPathIsAdmissible(Destination)
 		return false
+	FSAdmitWrite(Destination)
 	; Builtin copy/delete operations interpret patterns; this API owns literal names.
 	if !DllCall("kernel32\CopyFileW", "Str", Source, "Str", Destination, "Int", true, "Int")
 		return false
@@ -1213,6 +1251,27 @@ FSSameBytes(PathA, PathB) {
 ; @return {Boolean} Throws when either file cannot be read.
 FSSameBytesStrict(PathA, PathB) {
 	return _FSSameBuffers(FSReadBytesStrict(PathA), FSReadBytesStrict(PathB))
+}
+
+; Whether a file holds exactly these bytes.
+; @param Path {String}
+; @param Bytes {Buffer}
+; @return {Boolean} Throws when the file cannot be read.
+FSHoldsBytes(Path, Bytes) {
+	return _FSSameBuffers(FSReadBytesStrict(Path), Bytes)
+}
+
+; When a file was last written.
+; @param Path {String}
+; @return {Integer} A UTC FILETIME; throws when the file cannot be opened.
+FSWriteFiletime(Path) {
+	Reader := FSOpenStrict(Path, "r")
+	try {
+		Snapshot := FSHandleSnapshot(Reader.Handle)
+		if !Snapshot["ok"]
+			throw OSError(A_LastError, A_ThisFunc, Path)
+		return (Snapshot["write_high"] << 32) | Snapshot["write_low"]
+	} finally Reader.Close()
 }
 
 _FSSameBuffers(A, B) {
@@ -1258,6 +1317,7 @@ FSCopyReplaceAtomic(Source, RootDir, Relative, &Detail := "") {
 		Detail := "inadmissible path"
 		return false
 	}
+	FSAdmitWrite(RootDir . "\" . Relative)
 	Names := StrSplit(StrReplace(Relative, "\", "/"), "/")
 	for _, Name in Names
 		if Name == "" || Name == "." || Name == ".." || InStr(Name, ":") {
@@ -1330,6 +1390,7 @@ FSWriteReplaceOwned(Path, Content, StageSuffix, &Detail := "", StageFn := 0,
 		Detail := "owned text flush adapter is not callable"
 		return false
 	}
+	FSAdmitWrite(Path)
 	Flush := HasMethod(FlushFn, "Call") ? FlushFn : _FSFlushOwnedText
 	SplitPath(Path, &Leaf, &Parent)
 	if Leaf == "" || Parent == "" || Leaf == "." || Leaf == ".." || InStr(Leaf, ":") {

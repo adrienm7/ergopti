@@ -167,7 +167,7 @@ Test("lifecycle: _ReleasePhantomModifiers releases AltGr/SC138 at boot (suspend-
 ; so a Reload-borne phantom modifier is cleared before the first keystrokes.
 _SWNPK_BootCallsRelease() {
 	Src := _DriverSourceConcat()
-	Calls := _SWNPK_CountOccurrences(Src, "ReloadTakeOver_Own(_ReleasePhantomModifiers)")
+	Calls := _SWNPK_CountOccurrences(Src, "ReloadTakeOver_OwnKeys(_ReleasePhantomModifiers)")
 	Assert(Calls == 1,
 		"_ReleasePhantomModifiers must be handed to the boot's take-over, not only defined — found " . Calls . " time(s) in the driver tree")
 }

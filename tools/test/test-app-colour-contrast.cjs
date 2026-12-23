@@ -29,6 +29,11 @@
  * 5. The apps dashboard's neutral productivity score was the tertiary grey,
  *    2.8:1 on its tinted card in light: it takes the muted metrics text and
  *    must reach 4.5:1 on its badge, on the card, on the page, in both themes.
+ * 6. Once every page told the browser it has a dark appearance, the drop-down
+ *    lists a page left to the browser turned grey, their text at 5.3:1: the
+ *    trainer and the Try page. Only the full scan of the site saw it, hours
+ *    after the push. A page showing a list gives it both its
+ *    colours.
  * The dataviz palette validator's run (colour-blind separation included) is
  * recorded in docs/audits/accessibility/README.md.
  * ==============================================================================
@@ -39,6 +44,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../lib/paths.cjs');
+const { checkLists } = require('./lib/list-colours.cjs');
 
 // The generated colour scale first: theme.css maps its dialog look onto it.
 const THEME =
@@ -478,6 +484,12 @@ for (const dark of [false, true]) {
 	}
 }
 
+// 8/ The drop-down lists of the shared pages
+checkLists(shared('ui'), (text, back, dark, what) => {
+	const ratio = contrast(...[text, back].map((name) => channels(themeColour(name, dark))));
+	assert.ok(ratio >= ENHANCED_CONTRAST, `${what}: ${ratio.toFixed(2)}:1`);
+});
+
 console.log(
-	'test-app-colour-contrast: OK (heatmap edge, finger hues, metrics text, onboarding, download window, section marks, neutral score, AAA text tokens)'
+	'test-app-colour-contrast: OK (heatmap edge, finger hues, metrics text, onboarding, download window, section marks, neutral score, AAA text tokens, drop-down lists)'
 );

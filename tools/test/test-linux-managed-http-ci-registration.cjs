@@ -328,8 +328,8 @@ for (const [needle, replacement] of [
 	// Publish's own condition: the film render shares it but needs only the plan.
 	const mutated = uniqueReplace(
 		releaseWorkflow,
-		"needs: [publication-plan, promo-film]\n    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'",
-		'needs: [publication-plan, promo-film]\n    if: true'
+		"needs: [publication-plan, promo-film, macos-update]\n    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'",
+		'needs: [publication-plan, promo-film, macos-update]\n    if: true'
 	);
 	assert.throws(() => validateWorkflow(workflow, entry, mutated));
 	passed++;

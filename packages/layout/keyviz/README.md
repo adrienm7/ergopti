@@ -2,8 +2,66 @@
 
 # @ergopti/keyviz
 
-Draw any macOS `.keylayout` on any keyboard geometry, as an accessible SVG and a table. No dependency, no build
-step: plain ES modules that run in a browser and in Node.
+Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency.
+
+![The Ergopti layout drawn on an ISO keyboard: each key shows its characters alone, with Shift, with AltGr and with both.](https://raw.githubusercontent.com/adrienm7/ergopti/main/packages/layout/keyviz/docs/ergopti-on-iso.png)
+
+Give it the `.keylayout` file of any layout (macOS uses them, and Ukelele and
+[Kalamine](https://github.com/OneDeadKey/kalamine) write them). It draws each character where it is typed,
+dead keys included, and the reader can press Shift, open a dead key or change the keyboard. Every key can be
+reached from a keyboard and read by a screen reader. It is not the desktop app also named Keyviz, which shows
+the keys you press.
+
+```sh
+npm install @ergopti/keyviz
+```
+
+Without a page, in Node or on a server:
+
+<!-- example -->
+
+```js
+import { buildViewModel, getGeometry, parseKeylayout, renderSvg } from '@ergopti/keyviz';
+
+// A tiny layout of two keys; read a real .keylayout file the same way.
+const model = parseKeylayout(
+	`<?xml version="1.1" encoding="UTF-8"?>
+<keyboard group="126" id="-5" name="Tiny" maxout="1">
+	<layouts><layout first="0" last="207" mapSet="set" modifiers="mods" /></layouts>
+	<modifierMap id="mods" defaultIndex="0">
+		<keyMapSelect mapIndex="0"><modifier keys="" /></keyMapSelect>
+		<keyMapSelect mapIndex="1"><modifier keys="anyShift" /></keyMapSelect>
+	</modifierMap>
+	<keyMapSet id="set">
+		<keyMap index="0"><key code="0" output="a" /><key code="1" output="s" /></keyMap>
+		<keyMap index="1"><key code="0" output="A" /><key code="1" output="S" /></keyMap>
+	</keyMapSet>
+</keyboard>`,
+	{ convention: 'ansi' }
+);
+for (const [code, layers] of Object.entries(model.keys))
+	console.log(`${code}: ${layers.base?.text}, with Shift ${layers.shift?.text}`);
+
+// Any board of the package: iso, ansi, ergodox, moonlander, planck…
+const board = renderSvg(buildViewModel(model, getGeometry('ergodox'), { deadKey: null }));
+console.log(board.startsWith('<svg') ? 'The board is drawn.' : 'No drawing.');
+```
+
+It prints:
+
+```text
+KeyA: a, with Shift A
+KeyS: s, with Shift S
+The board is drawn.
+```
+
+In a page, `mountKeyviz` gives the interactive board of the picture ([Public API](#public-api)). An SVG takes
+its colours from the stylesheet, `@ergopti/keyviz/keyviz.css`.
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The options of
+`options.keys` are the newest part and will still grow. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), whose site draws all its keyboards with it: try one in the
+[playground](https://ergopti.fr/playground).
 
 ## Purpose
 
@@ -14,8 +72,10 @@ modules, and the Unicode character names to the page that mounts it.
 - **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its
   modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one
   reached from another dead key.
-- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, ErgoDox, Moonlander, TypeMatrix 2030,
-  Planck (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). Kinesis Advantage and the « ergo »
+- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, 75 % boards, Apple's (the compact Magic
+  Keyboard, which a MacBook shares, and the one with keypad), ErgoDox, Moonlander, TypeMatrix 2030, Planck
+  (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). The row-staggered ones and the ErgoDox follow a
+  published layout their tests pin; `getGeometry(id, { functionRow: true })` adds the Esc and F row. Kinesis Advantage and the « ergo »
   board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,
   hands and fingers; never a character.
 - **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key
@@ -94,7 +154,9 @@ A page marks keys of its own through `options.keys`, by key id. The key `classes
 holds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say
 to assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A
 `badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says
-them in words. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let
+them in words. An `action` says what a key runs: `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start of
+the document', corner: 'q' }` draws a sign over words wrapped at a readable size, never squeezed (a soft hyphen says
+where a word breaks), and the character the key usually types in its corner. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let
 the reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting
 `layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:
 
@@ -110,6 +172,10 @@ const keyboard = mountKeyviz(element, {
 	onMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))
 });
 ```
+
+A page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`: the view model, the
+renderers and the moves between keys, without the shipped geometries, the `.keylayout` reader and the interactive
+board. It weighs about half, and draws the same.
 
 Without `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a
 page that wants the same rules).
@@ -168,9 +234,10 @@ keyviz.
 ## How to add…
 
 - How to add a geometry: write it with the builders of `build.js`, in `src/common/geometries/staggered.js`
-  (row-staggered boards) or `src/common/geometries/ergonomic.js` (split and ortholinear boards). Add it to
+  (row-staggered boards), `apple.js` or `ergonomic.js` (split and ortholinear boards). Add it to
   `GEOMETRIES` in `src/common/geometries/index.js`. The test `tests/common/unit/geometry.test.js` checks its
-  schema.
+  schema. A row-staggered board also needs its widths, from a source you name, in
+  `tests/common/unit/reference_widths.js`: never write a width from memory.
 - How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.
 - How to change a colour or a size of the board: change the custom properties of `src/web/keyviz.css`. The
   classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colours are the

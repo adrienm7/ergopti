@@ -87,6 +87,7 @@ RegistryEarlyGet(Section, Key) {
 		"adapters.uia_worker_spawn_idle_ms", 1500,
 		"keystats.warm_max_memory_load_pct", 85,
 		"ui.user_quit_deadline_ms", 12000,
+		"ui.reload_handover_poll_ms", 1,
 		"ui.quit_handshake_margin_ms", 2000,
 		"ui.second_launch_poll_ms", 200,
 		"ui.session_file_max_bytes", 4096,

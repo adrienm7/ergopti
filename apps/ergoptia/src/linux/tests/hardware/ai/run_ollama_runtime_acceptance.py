@@ -447,7 +447,7 @@ def build_and_run(repository, hardware, command):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[6])
+    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[7])
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--lua", choices=["luajit", "lua5.4"], default="luajit")
     parser.add_argument("--child-command", nargs=argparse.REMAINDER)

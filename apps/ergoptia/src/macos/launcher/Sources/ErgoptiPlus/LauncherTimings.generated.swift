@@ -28,6 +28,7 @@ struct RegistryDuration: Sendable {
 
 enum LauncherTimings {
 	static let fileLockRetry = RegistryDuration(section: "launcher", key: "file_lock_retry_ms", milliseconds: 1)
+	static let previousCopyRetireDelay = RegistryDuration(section: "launcher", key: "previous_copy_retire_delay_ms", milliseconds: 60000)
 	static let instanceLockRetry = RegistryDuration(section: "launcher", key: "instance_lock_retry_ms", milliseconds: 100)
 	static let staleRuntimePoll = RegistryDuration(section: "launcher", key: "stale_runtime_poll_ms", milliseconds: 100)
 	static let guardianArmPoll = RegistryDuration(section: "launcher", key: "guardian_arm_poll_ms", milliseconds: 10)

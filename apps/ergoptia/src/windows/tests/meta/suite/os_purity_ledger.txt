@@ -22,7 +22,6 @@ calls:core ai/engine/ollama/webview.ahk 2
 calls:core apps/engine/picker.ahk 5
 calls:core core/fs/engine/sqlite3.ahk 41
 calls:core core/i18n/engine/locale.ahk 2
-calls:core core/lifecycle/engine/boot.ahk 1
 calls:core core/lifecycle/engine/bundle.ahk 2
 calls:core core/lifecycle/engine/dev_source.ahk 2
 calls:core core/lifecycle/engine/master_gates.ahk 1
@@ -31,7 +30,7 @@ calls:core core/logger/engine/boot_profiler.ahk 3
 calls:core core/logger/engine/logger.ahk 9
 calls:core core/logger/engine/wall_clock.ahk 1
 calls:core core/text/engine/source_text_codec.ahk 2
-calls:core core/text/engine/toml/helpers.ahk 4
+calls:core core/text/engine/toml/helpers.ahk 3
 calls:core core/text/engine/toml/loader.ahk 1
 calls:core core/ui/engine/native_dialogs.ahk 1
 calls:core core/ui/engine/webview/utils.ahk 1

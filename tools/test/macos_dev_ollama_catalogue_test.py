@@ -443,8 +443,8 @@ class PinnedGoTests(unittest.TestCase):
         return str(script)
 
     def test_uses_a_local_go_of_the_pinned_version(self):
-        go = self.go("go1.26.8", {})
-        self.assertEqual(self.stager.HostPorts(go).pinned_go("go1.26.8"), Path(go).resolve())
+        go = self.go("go1.26.12", {})
+        self.assertEqual(self.stager.HostPorts(go).pinned_go("go1.26.12"), Path(go).resolve())
 
     def test_refuses_a_download_that_skips_the_checksum_database(self):
         for settings in (
@@ -453,7 +453,7 @@ class PinnedGoTests(unittest.TestCase):
             {"GOSUMDB": "sum.golang.org", "GOINSECURE": "golang.org"},
         ):
             with self.assertRaises(self.stager.StageRefusal):
-                self.stager.HostPorts(self.go("go1.25.0", settings)).pinned_go("go1.26.8")
+                self.stager.HostPorts(self.go("go1.25.0", settings)).pinned_go("go1.26.12")
 
     def test_the_go_pins_follow_the_contract_version(self):
         pins = json.loads((ROOT / "tools/dev/macos-dev-go.json").read_text())
@@ -497,29 +497,29 @@ class PinnedGoTests(unittest.TestCase):
         return ports
 
     def test_a_mac_without_go_gets_the_pinned_archive(self):
-        data = self.go_archive("go1.26.8")
+        data = self.go_archive("go1.26.12")
         with mock.patch.object(self.stager.shutil, "which", return_value=None):
-            go = self.host_without_go(data).pinned_go("go1.26.8")
-        self.assertEqual(go, (self.root / "build/macos-dev-go/go1.26.8/go/bin/go").resolve())
+            go = self.host_without_go(data).pinned_go("go1.26.12")
+        self.assertEqual(go, (self.root / "build/macos-dev-go/go1.26.12/go/bin/go").resolve())
 
     def test_refuses_a_go_archive_that_differs_from_its_pin(self):
-        data = self.go_archive("go1.26.8")
+        data = self.go_archive("go1.26.12")
         with mock.patch.object(self.stager.shutil, "which", return_value=None):
             with self.assertRaises(self.stager.StageRefusal):
-                self.host_without_go(data + b"x").pinned_go("go1.26.8")
-        self.assertFalse((self.root / "build/macos-dev-go/go1.26.8").exists())
+                self.host_without_go(data + b"x").pinned_go("go1.26.12")
+        self.assertFalse((self.root / "build/macos-dev-go/go1.26.12").exists())
 
     def test_refuses_go_pins_of_another_version(self):
         data = self.go_archive("go1.26.7")
         with mock.patch.object(self.stager.shutil, "which", return_value=None):
             with self.assertRaises(self.stager.StageRefusal):
-                self.host_without_go(data).pinned_go("go1.26.8")
+                self.host_without_go(data).pinned_go("go1.26.12")
 
     def resolve_for_the_relay(self, on_path, served=None):
         """Runs the relay's resolver; a download is an error unless bytes are served."""
         contract = self.root / CONTRACT
         contract.parent.mkdir(parents=True, exist_ok=True)
-        contract.write_text(json.dumps({"go_version": "go1.26.8"}))
+        contract.write_text(json.dumps({"go_version": "go1.26.12"}))
         fetched = []
 
         def fetch(url, destination):
@@ -532,25 +532,25 @@ class PinnedGoTests(unittest.TestCase):
             return self.stager.DEV_GO.resolve(self.root, "arm64", fetch), fetched
 
     def test_the_relay_gets_the_private_copy_on_a_mac_without_go(self):
-        data = self.go_archive("go1.26.8")
+        data = self.go_archive("go1.26.12")
         go, fetched = self.resolve_for_the_relay(None, data)
-        self.assertEqual(go, str(self.root / "build/macos-dev-go/go1.26.8/go/bin/go"))
+        self.assertEqual(go, str(self.root / "build/macos-dev-go/go1.26.12/go/bin/go"))
         self.assertEqual(len(fetched), 1)
         self.assertEqual(self.resolve_for_the_relay(None)[0], go)
 
     def test_the_relay_uses_a_go_of_the_pin_on_path(self):
-        self.go_archive("go1.26.8")
-        go = self.go("go1.26.8", {})
+        self.go_archive("go1.26.12")
+        go = self.go("go1.26.12", {})
         self.assertEqual(self.resolve_for_the_relay(go), (go, []))
 
     def test_the_relay_replaces_a_go_of_another_version(self):
-        data = self.go_archive("go1.26.8")
+        data = self.go_archive("go1.26.12")
         go, fetched = self.resolve_for_the_relay(self.go("go1.25.0", {}), data)
-        self.assertEqual(go, str(self.root / "build/macos-dev-go/go1.26.8/go/bin/go"))
+        self.assertEqual(go, str(self.root / "build/macos-dev-go/go1.26.12/go/bin/go"))
         self.assertEqual(len(fetched), 1)
 
     def test_an_impossible_download_is_a_named_exit(self):
-        self.go_archive("go1.26.8")
+        self.go_archive("go1.26.12")
         with self.assertRaises(subprocess.CalledProcessError):
             self.resolve_for_the_relay(None)
         self.assertEqual(list((self.root / "build/macos-dev-go").iterdir()), [])
@@ -563,7 +563,7 @@ class PinnedGoTests(unittest.TestCase):
         self.assertIn("no route to the archive", message.getvalue())
 
     def test_the_python_of_the_xcode_tools_unpacks_the_archive(self):
-        data = self.go_archive("go1.26.8")
+        data = self.go_archive("go1.26.12")
         filter_function = getattr(tarfile, "data_filter", None)
         if filter_function is not None:
             del tarfile.data_filter

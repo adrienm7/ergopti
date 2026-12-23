@@ -26,6 +26,7 @@ const ctx = require('./context.cjs');
 
 const UI = 'apps/ergoptia/src/_shared/ui/';
 const PAGE = UI + 'layout_editor/editor_page.js';
+const BOARD_KEYS = UI + 'layout_editor/board_keys.js';
 // The Optimiser's « get it » names the editor's downloads in the editor's words.
 const OPTIMIZER = UI + 'layout_optimizer/optimizer_page.js';
 const LAYER_MODEL = UI + 'layer_editor/layer_model.js';
@@ -276,14 +277,10 @@ module.exports = [
 	{
 		prefix: 'layout_editor.physical.',
 		files: [PAGE],
-		source: 'BOARD_FORMS of editor_page.js (iso, ansi and LayoutSource.KEYBOARDS)',
+		source: 'the registry boards of board_keys.js forms() (iso, ansi and LayoutSource.KEYBOARDS)',
 		keys: () => {
-			if (
-				!/const BOARD_FORMS = \['iso', 'ansi'\]\.concat\(LayoutSource\.KEYBOARDS\);/.test(
-					ctx.read(PAGE)
-				)
-			)
-				throw new Error('BOARD_FORMS is no longer iso, ansi and LayoutSource.KEYBOARDS');
+			if (!/\['iso', 'ansi', \.\.\.LayoutSource\.KEYBOARDS\]\.map\(/.test(ctx.read(BOARD_KEYS)))
+				throw new Error('forms() no longer names iso, ansi and LayoutSource.KEYBOARDS');
 			return ctx.keysOf('layout_editor.physical.', [
 				'iso',
 				'ansi',

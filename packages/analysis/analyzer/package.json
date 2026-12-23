@@ -1,8 +1,69 @@
 {
 	"name": "@ergopti/analyzer",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
-	"description": "Measures a keyboard layout on character n-gram counts (same-finger bigrams, distances, rolls, scores) for the Lab and the site comparer.",
+	"description": "Score a keyboard layout on any text: same-finger bigrams, finger load, rolls, distances and one overall mark beside QWERTY.",
+	"keywords": [
+		"keyboard",
+		"keyboard-layout",
+		"layout-analyzer",
+		"ergonomics",
+		"same-finger-bigram",
+		"ngram",
+		"typing"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/analysis/analyzer#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/analysis/analyzer"
+	},
 	"license": "MIT",
-	"main": "src/common/analysis_engine.js"
+	"main": "src/common/analysis_engine.js",
+	"files": [
+		"dist",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./dist/index.d.mts",
+				"default": "./dist/index.mjs"
+			},
+			"./package.json": "./package.json"
+		},
+		"classicScripts": {
+			"scripts": [
+				"src/common/analysis_engine.js"
+			],
+			"global": "LAYOUT_ANALYSIS",
+			"data": {
+				"script": "_generated/analysis_data.js",
+				"global": "LAYOUT_ANALYSIS_DATA",
+				"keep": {
+					"schema_version": true,
+					"model": true,
+					"geometry": true,
+					"boards": true,
+					"scancodes": true,
+					"weights": true,
+					"floors": true,
+					"grades": true,
+					"change_penalty": true,
+					"layouts": [
+						"qwerty",
+						"ergopti"
+					]
+				}
+			}
+		}
+	}
 }

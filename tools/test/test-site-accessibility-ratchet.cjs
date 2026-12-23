@@ -728,7 +728,13 @@ function checkLocales() {
  * cannot leave the answers folded and their contrast unmeasured again.
  */
 function checkUnfoldedDisclosures() {
+	const problems = repoPaths.rel('site.lib', 'components', 'site', 'Problems.svelte');
 	const sources = {
+		'/download/windows': problems,
+		'/download/linux': [
+			problems,
+			repoPaths.rel('site.lib', 'components', 'site', 'LinuxChooser.svelte')
+		],
 		'/ergopti/presentation': [
 			repoPaths.rel('keyviz', 'src', 'web', 'mount.js'),
 			repoPaths.rel('keyviz', 'src', 'common', 'panels.js')

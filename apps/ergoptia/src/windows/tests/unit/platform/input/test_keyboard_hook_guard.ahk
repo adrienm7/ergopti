@@ -805,3 +805,48 @@ Test("keyboard hook guard: a hold inside a menu names its popup, not the menu (m
 	_KHGT_MenuPopupHoldIsNamed)
 Test("keyboard hook guard: a long build serves the hook between its rows (menu-stall-2026-12-21)",
 	_KHGT_ServeHookBetweenRows)
+
+; What removing the hooks asks of AutoHotkey, in order, when it gives up GaveUp times.
+_KHGR_Steps(GaveUp) {
+	Steps := "", Now := 0, Left := GaveUp
+	Remove() {
+		Steps .= "keyboard-off "
+		Now += Left-- > 0 ? 500 : 1
+	}
+	Ended := KeyboardHookGuard_RemoveHooks(Remove,
+		(Install, Force) => Steps .= "keyboard-new ", () => Now,
+		(Install, Force := false) => Steps .= Install ? "mouse-on " : "mouse-off ")
+	return Steps . (Ended ? "ended" : "left")
+}
+
+_KHGR_KeyboardGoesFirst() {
+	AssertEqual("mouse-on keyboard-off mouse-off ended", _KHGR_Steps(0),
+		"the mouse hook stays until the keyboard's is gone: AutoHotkey then answers the key it holds")
+	AssertEqual("mouse-on keyboard-off keyboard-new keyboard-off mouse-off ended", _KHGR_Steps(1),
+		"a thread AutoHotkey gave up on is replaced, then ended")
+	AssertEqual("mouse-on keyboard-off keyboard-new keyboard-off keyboard-new keyboard-off keyboard-new mouse-off left",
+		_KHGR_Steps(9), "a hook that never goes is said")
+	Restored := []
+	KeyboardHookGuard_RestoreHooks((Install) => Restored.Push(Install))
+	AssertEqual(1, Restored.Length)
+	AssertEqual(0, Restored[1], "AutoHotkey is asked for the hooks it needs, and none is forced")
+}
+Test("keyboard hook guard: the keyboard hook goes before the mouse's (exit-key-release)", _KHGR_KeyboardGoesFirst)
+
+_KHGR_SeesAQueuedHotkey() {
+	static AHK_HOTSTRING := 0x401, PM_REMOVE := 1, Msg := Buffer(A_PtrSize == 8 ? 48 : 28, 0)
+	PreviousCritical := Critical("On")
+	try {
+		AssertFalse(KeyboardHookGuard_KeysQueued(), "no hotkey is queued")
+		; To the thread, with no window: nothing can dispatch it.
+		DllCall("User32\PostThreadMessageW", "UInt", DllCall("Kernel32\GetCurrentThreadId", "UInt"),
+			"UInt", AHK_HOTSTRING, "Ptr", 0, "Ptr", 0)
+		AssertTrue(KeyboardHookGuard_KeysQueued(), "a queued one is seen")
+		AssertTrue(KeyboardHookGuard_KeysQueued(), "and stays queued")
+	} finally {
+		DllCall("User32\PeekMessageW", "Ptr", Msg, "Ptr", -1, "UInt", AHK_HOTSTRING,
+			"UInt", AHK_HOTSTRING, "UInt", PM_REMOVE, "Int")
+		Critical(PreviousCritical)
+	}
+}
+Test("keyboard hook guard: a hotkey the hook posted is seen in the queue (exit-key-release)", _KHGR_SeesAQueuedHotkey)

@@ -21,7 +21,7 @@ import unittest
 from unittest import mock
 
 
-ROOT = Path(__file__).resolve().parents[6]
+ROOT = Path(__file__).resolve().parents[7]
 MAC = ROOT / "apps/ergoptia/src/macos"
 spec = importlib.util.spec_from_file_location(
     "native_wire_owner", Path(__file__).with_name("native_http_wire_fixture.py")
@@ -534,10 +534,10 @@ class RealNativeClientReceiving(unittest.TestCase):
     def setUpClass(cls):
         if sys.platform != "darwin":
             raise RuntimeError("Actual client/native Apple receiving requires macOS")
-        import httpx
+        import httpx2
         import huggingface_hub
 
-        if httpx.__version__ != "0.28.1" or huggingface_hub.__version__ != "1.13.0":
+        if httpx2.__version__ != "2.18.1" or huggingface_hub.__version__ != "2.8.0":
             raise RuntimeError("Native receiving requires the committed client dependency lock")
         # This owner supplies native WNOWAIT/group retirement for compilation
         # and signing too.
@@ -565,7 +565,7 @@ class RealNativeClientReceiving(unittest.TestCase):
             )
             cls.managed = importlib.util.module_from_spec(module_spec)
             module_spec.loader.exec_module(cls.managed)
-            cls.httpx = httpx
+            cls.httpx2 = httpx2
         except BaseException as primary:
             root_refusal = None
             if cls.root is not None:
@@ -805,10 +805,10 @@ class RealNativeClientReceiving(unittest.TestCase):
 
     def test01RealHTTPXFullURLPACURLFallbackAndVerifiedPhysicalChildEOF(self):
         transport = self.managed.ManagedHTTPTransport(10)
-        with self.httpx.Client(
+        with self.httpx2.Client(
             transport=transport, follow_redirects=True, timeout=10, trust_env=False
         ) as client:
-            with self.assertRaises(self.httpx.ConnectError) as refusal:
+            with self.assertRaises(self.httpx2.ConnectError) as refusal:
                 client.get(self.url("/certificate?case=seven"))
             self.assertEqual(str(refusal.exception), "Managed network request failed: certificate")
             self.assertEqual(self.fixture.stats()["active"], 0)
@@ -892,9 +892,9 @@ class RealNativeClientReceiving(unittest.TestCase):
         # HTTPX read the followed redirect's own complete body before its
         # successor; the managed transport keeps that native stream.
         self.assertEqual(response.history[0].content, wire.REDIRECT_BODY)
-        with self.assertRaises(self.httpx.HTTPError):
+        with self.assertRaises(self.httpx2.HTTPError):
             client.get(self.url("/auth?case=four"))
-        with self.assertRaises(self.httpx.UnsupportedProtocol):
+        with self.assertRaises(self.httpx2.UnsupportedProtocol):
             client.get(self.url("/downgrade?case=six"))
         with client.stream("GET", self.url("/held?case=eight")) as held:
             self.assertEqual(held.status_code, 200)
@@ -903,7 +903,7 @@ class RealNativeClientReceiving(unittest.TestCase):
             set(),
             "Closing an unconsumed actual response reaps its exact native child",
         )
-        with self.assertRaises(self.httpx.HTTPError):
+        with self.assertRaises(self.httpx2.HTTPError):
             client.get(self.url("/truncated?case=nine"))
         self.assertEqual(client._transport.active, set())
         snapshot = self.fixture.stats()

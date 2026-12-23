@@ -70,10 +70,14 @@ local function _mutate(operation, callback)
 end
 
 --- Adopts the application's existing menubar object instead of creating a second icon.
+--- An item this adapter still owned (the Accessibility wait's) is removed: two would show.
 --- @param menubar userdata|table A live hs.menubar object.
 --- @return boolean True when the object is retained by this adapter.
 function M.adopt(menubar)
 	if not menubar then return false end
+	if _menubar ~= nil and _menubar ~= menubar and M.destroy() ~= true then
+		Logger.error(LOG, "adopt(): the previous menubar item could not be removed; two icons stay.")
+	end
 	_menubar = menubar
 	return true
 end
@@ -129,6 +133,13 @@ function M.setIcon(opts)
 		return _mutate("setTitle", function(mb) return mb:setTitle(opts.title) end)
 	end
 	return true
+end
+
+--- Draws a short text in place of an icon.
+--- @param title string Text shown in the menu bar.
+--- @return boolean accepted True only when the native title is replaced.
+function M.setTitle(title)
+	return _mutate("setTitle", function(mb) return mb:setTitle(title) end)
 end
 
 --- Replaces the drop-down menu items.

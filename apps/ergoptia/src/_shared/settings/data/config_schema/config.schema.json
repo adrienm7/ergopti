@@ -124,6 +124,10 @@
 				},
 				"alt_gr_is_kana_remap": {
 					"oneOf": [{ "type": "boolean" }, { "const": "auto" }]
+				},
+				"prepared_reload": {
+					"type": "boolean",
+					"description": "Windows: whether a reload prepares the next driver beside the running one, so the keys stay served."
 				}
 			}
 		},

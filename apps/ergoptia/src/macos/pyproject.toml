@@ -26,9 +26,11 @@ dependencies = [
 	# way — Qwen / Llama / Mistral / NVIDIA-Nemotron all work on 0.31.3.
 	"mlx-lm==0.31.3",
 
-	# First released consent-before-download fix for GHSA-x9r9-c232-4q39.
-	# An explicit pin prevents a later transitive resolution from downgrading it.
-	"transformers==5.17.0",
+	# First release with the fix of GHSA-p9cj-vqc4-6qf6 (the serve command ignored
+	# its model pin); GHSA-x9r9-c232-4q39 needed 5.17. An explicit pin prevents a
+	# later transitive resolution from downgrading it. It brings huggingface-hub 2,
+	# whose client is httpx2: core/network/adapters/managed_http.py is written for it.
+	"transformers==5.25.0",
 
 	# Used by ai/data/generate_models.py to scrape the HuggingFace MLX
 	# community organization page when refreshing data/llm_models.json.

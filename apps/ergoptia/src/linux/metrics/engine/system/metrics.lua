@@ -89,7 +89,7 @@ local _wireless_path = WIRELESS_PATH
 
 -- Persistence is bound by the collector after its own database is opened.
 local _owner_database, _owner_device, _load_day = nil, nil, nil
-local _event_admit = nil
+local _event_admit, _lock_observer = nil, nil
 
 -- What the previous sample saw, for the transitions.
 local function new_last()
@@ -327,12 +327,13 @@ local function new_day(date)
 	}
 end
 
---- Binds the collector's one live recording-policy authority for raw transitions.
---- Machine aggregates remain independent of the boolean capture decision.
+--- Binds the collector's one live recording-policy authority for raw transitions,
+--- and its foreground owner: a locked span is locked_ms, never application time.
 --- @param admit function Returns an exact boolean for the current producer span.
-function M.bind_event_capture(admit)
+--- @param lock_observer function|nil Told (locked, monotonic ms) at every sample.
+function M.bind_event_capture(admit, lock_observer)
 	assert(type(admit) == "function", "System transitions require a recording-policy authority")
-	_event_admit = admit
+	_event_admit, _lock_observer = admit, lock_observer
 end
 
 --- Binds the collector's exact persistence identity and checked day loader.
@@ -524,6 +525,7 @@ function M.sample(readings)
 	_last.ssid, _last.ssid_source = ssid, ssid_source
 	_last.locked = locked
 	_last.muted = readings.muted
+	if _lock_observer then _lock_observer(locked == true, clock.mono_ms) end
 	return _day
 end
 
@@ -663,8 +665,7 @@ end
 
 --- Test seam: forgets everything, the wireless listing's path included.
 function M._reset()
-	_event_admit = nil
-	_sample_clock_source = nil
+	_event_admit, _lock_observer, _sample_clock_source = nil, nil, nil
 	_owner_database, _owner_device, _load_day = nil, nil, nil
 	_day, _days = nil, {}
 	_events = {}

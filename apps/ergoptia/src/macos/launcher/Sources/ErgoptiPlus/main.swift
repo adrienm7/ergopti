@@ -891,6 +891,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		startManagedHammerspoon(at: hsBinary)
 	}
 
+	/// Retires the older `.previous` copies once this start has proven itself: only a packaged app, and only
+	/// while its runtime still runs after the delay (PreviousCopyRetirement).
+	private func schedulePreviousCopyRetirement() {
+		guard case .packaged = luaSource, !isAppClone else { return }
+		Task { @MainActor [weak self] in
+			try? await Task.sleep(nanoseconds: LauncherTimings.previousCopyRetireDelay.nanoseconds)
+			guard let self, self.hsBootstrapReady, !self.applicationIsTerminating else { return }
+			let path = Bundle.main.bundlePath
+			let version = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+			DispatchQueue.global(qos: .utility).async {
+				PreviousCopyRetirement.retireOlderCopies(bundlePath: path, bundleVersion: version)
+			}
+		}
+	}
+
 	/// Registers the tray menu's reading-font faces for the login session, so
 	/// the embedded runtime can draw its menu in them (MenuFontRegistration).
 	/// A failure is logged and the app still starts: the menu builder checks
@@ -1207,6 +1222,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 				LauncherLog.write(
 					"embedded Hammerspoon bootstrap logger configured (+\(self.elapsedMilliseconds()) ms)"
 				)
+				self.schedulePreviousCopyRetirement()
 			}
 			if Thread.isMainThread { markReady() }
 			else { DispatchQueue.main.async(execute: markReady) }

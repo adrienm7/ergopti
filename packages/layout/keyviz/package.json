@@ -1,34 +1,63 @@
 {
 	"name": "@ergopti/keyviz",
 	"version": "0.1.0",
-	"description": "Draw any macOS .keylayout on any keyboard geometry as accessible SVG and a table, dependency-free",
-	"license": "MIT",
 	"private": true,
+	"description": "Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, ErgoDox, Corne…), as an accessible, interactive SVG. No dependency.",
+	"keywords": [
+		"keyboard",
+		"keyboard-layout",
+		"keylayout",
+		"layout-viewer",
+		"svg",
+		"accessibility",
+		"ergodox",
+		"corne",
+		"dead-keys"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/keyviz#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/layout/keyviz"
+	},
+	"license": "MIT",
 	"type": "module",
 	"exports": {
 		".": "./src/web/index.js",
+		"./drawing": "./src/common/drawing.js",
 		"./keyviz.css": "./src/web/keyviz.css",
 		"./package.json": "./package.json"
 	},
 	"files": [
 		"src",
+		"types",
 		"README.md",
 		"CHANGELOG.md"
 	],
 	"sideEffects": [
 		"*.css"
 	],
-	"keywords": [
-		"keyboard",
-		"keyboard-layout",
-		"keylayout",
-		"svg",
-		"accessibility"
-	],
 	"engines": {
 		"node": ">=20"
 	},
 	"scripts": {
 		"test": "node --test \"tests/*/*/*.test.js\""
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/web/index.d.ts",
+				"default": "./src/web/index.js"
+			},
+			"./drawing": {
+				"types": "./types/src/common/drawing.d.ts",
+				"default": "./src/common/drawing.js"
+			},
+			"./keyviz.css": "./src/web/keyviz.css",
+			"./package.json": "./package.json"
+		}
 	}
 }

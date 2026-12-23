@@ -88,6 +88,9 @@ M.features = {
 		path = "script.alt_gr_is_kana_remap", section = "script", reason_key = "platform_reason.alt_gr_is_kana_remap", platforms = { "ahk" },
 	},
 	{
+		path = "script.prepared_reload", section = "script", reason_key = "platform_reason.prepared_reload_is_windows", platforms = { "ahk" },
+	},
+	{
 		path = "hotstrings.enabled", id = "enabled", section = "hotstrings", default = false, type = "boolean", description_key = "menu.hotstrings", platforms = { "hs" }, recommended = true, family = "feature", reason_key = "platform_reason.hotstrings_master_is_macos_engine",
 	},
 	{
