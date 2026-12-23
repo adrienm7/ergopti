@@ -291,6 +291,34 @@ _SL2_ARunningOwnerIsClosedAndReplaced() {
 	}
 }
 
+_SL2_AWaitServesTheKeys() {
+	Never := DllCall("Kernel32\CreateEventW", "Ptr", 0, "Int", true, "Int", false, "Ptr", 0, "Ptr")
+	Later := DllCall("Kernel32\CreateEventW", "Ptr", 0, "Int", true, "Int", false, "Ptr", 0, "Ptr")
+	Heard := []
+	Note(*) {
+		Heard.Push(A_TickCount - Started)
+	}
+	try {
+		; A timer stands for the keyboard hook's question: both need this thread's messages.
+		SetTimer(Note, -30)
+		Started := A_TickCount
+		AssertEqual(0x102, _SecondLaunchWait(Never, 400), "nothing ended it")
+		Assert(A_TickCount - Started >= 390, "the whole time was waited")
+		AssertEqual(1, Heard.Length, "the thread answered during the wait, not after it")
+		Assert(Heard[1] < 300, "and at once: " . Heard[1] . " ms")
+		SetTimer(() => DllCall("Kernel32\SetEvent", "Ptr", Later), -30)
+		Started := A_TickCount
+		AssertEqual(1, PLC_WaitServing([Never, Later], 5000), "the second handle ended it")
+		Assert(A_TickCount - Started < 2000, "as soon as it was set")
+	} finally {
+		SetTimer(Note, 0)
+		DllCall("Kernel32\CloseHandle", "Ptr", Never)
+		DllCall("Kernel32\CloseHandle", "Ptr", Later)
+	}
+}
+Test("second launch: waiting for the previous driver leaves no key waiting (reload-handover-served-wait)",
+	_SL2_AWaitServesTheKeys)
+
 _SL2_AReloadWaitsForASlowExit() {
 	; Three seconds were the whole wait: a previous driver Windows held longer, for the
 	; report of its crash, left the user without any.
