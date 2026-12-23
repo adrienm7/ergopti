@@ -972,6 +972,7 @@ local MODULES = {
 	"tests.unit.core.ui.webview.test_async_dialog",
 	"tests.unit.core.ui.webview.test_dialog_host",
 	"tests.unit.core.ui.test_system_accessibility",
+	"tests.unit.core.ui.test_system_appearance",
 	"tests.unit.core.ui.test_drawn_surfaces_for_atspi",
 	"tests.unit.layouts.engine.test_managed_python",
 	"tests.unit.core.ui.webview.test_native_dialog_titles",
