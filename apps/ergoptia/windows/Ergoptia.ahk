@@ -413,6 +413,9 @@ global _ExtensionsDir := _AppDir . "\extensions"
 #Warn VarUnset, Off
 #Warn LocalSameAsGlobal, Off
 
+; Its own screen reader flag is off: it would set the session's flag before the
+; previous driver puts it back (A11ySystem_AnnounceUiaUse).
+global IUIAutomationActivateScreenReader := 0
 #Include *i vendor/UIA.ahk ; UIA v2 library — third-party, kept verbatim in vendor/ (source: https://github.com/Descolada/UIA-v2)
 BootProfile_Stamp("UIA include initialised")
 ; *i = no error if the file isn't found. UIA is used by WrapTextIfSelected
@@ -500,6 +503,8 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include platform/system/notifier.ahk
 #Include platform/system/app_identity.ahk
 #Include platform/system/accessibility.ahk
+if IsSet(UIA)
+	ReloadTakeOver_Own(A11ySystem_AnnounceUiaUse)
 #Include shortcuts/engine/text_target.ahk
 #Include platform/system/vision/screen_vision.ahk
 #Include platform/system/vision/region_select.ahk

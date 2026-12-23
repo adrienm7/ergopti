@@ -33,6 +33,8 @@
 ; SystemParametersInfo actions and the HIGHCONTRAST flag.
 global A11Y_SPI_GETHIGHCONTRAST := 0x0042
 global A11Y_SPI_GETSCREENREADER := 0x0046
+global A11Y_SPI_SETSCREENREADER := 0x0047
+global A11Y_SPIF_SENDCHANGE := 0x0002
 global A11Y_HCF_HIGHCONTRASTON := 0x0001
 
 ; GetSysColor indexes of the tooltip pair Windows recolours in high contrast.
@@ -96,6 +98,36 @@ A11ySystem_ScreenReaderOn() {
 		return false
 	}
 	return NumGet(Running, 0, "Int") != 0
+}
+
+; Tells Windows that this process reads other windows through UI Automation, which
+; some programs (VS Code) ask before they answer. The flag is the whole session's:
+; it is put back as it was found when this process ends.
+A11ySystem_AnnounceUiaUse() {
+	static Announcement := A11yUiaAnnouncement()
+}
+
+; Holds the session's screen reader flag for the life of the object.
+class A11yUiaAnnouncement {
+	__New(ReadFn := A11ySystem_ScreenReaderOn, WriteFn := _A11ySystem_SetScreenReader) {
+		this.Before := ReadFn.Call()
+		this.Write := WriteFn
+		if !this.Before
+			WriteFn.Call(true)
+	}
+
+	; An object whose reading failed changed nothing, so it has nothing to put back.
+	__Delete() {
+		if this.HasOwnProp("Write")
+			this.Write.Call(this.Before)
+	}
+}
+
+_A11ySystem_SetScreenReader(On) {
+	global A11Y_SPI_SETSCREENREADER, A11Y_SPIF_SENDCHANGE
+	if !DllCall("SystemParametersInfoW", "UInt", A11Y_SPI_SETSCREENREADER, "UInt", On ? 1 : 0, "Ptr", 0,
+			"UInt", A11Y_SPIF_SENDCHANGE, "Int")
+		try LoggerWarn("A11ySystem", "SPI_SETSCREENREADER failed (error {1}); some programs may not answer UI Automation.", A_LastError)
 }
 
 ; The « Make text bigger » scale, in percent (100 when never set).

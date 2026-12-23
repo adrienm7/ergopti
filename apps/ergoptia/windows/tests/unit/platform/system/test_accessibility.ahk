@@ -513,3 +513,23 @@ _A11yT_SpotlightIsAnnounced() {
 }
 Test("a11y readers: the Spotlight overlay is announced while a screen reader runs (a11y-readers-2026-11-18)",
 	_A11yT_SpotlightIsAnnounced)
+
+_A11yT_TheScreenReaderFlagIsPutBack() {
+	_A11yT_CheckScreenReaderFlag(true)
+	_A11yT_CheckScreenReaderFlag(false)
+	try A11yUiaAnnouncement(_A11yT_RefuseRead, (*) => Assert(false, "nothing was changed, so nothing is put back"))
+	catch as Err
+		AssertEqual("unreadable", Err.Message, "a failed reading reaches the caller")
+}
+_A11yT_CheckScreenReaderFlag(Found) {
+	Written := []
+	Announcement := A11yUiaAnnouncement(() => Found, (On) => Written.Push(On))
+	AssertEqual(Found ? 0 : 1, Written.Length, "a flag another program set is left alone")
+	Announcement := 0
+	AssertEqual(Found, Written[Written.Length], "the session gets its own flag back when the driver ends")
+}
+_A11yT_RefuseRead() {
+	throw Error("unreadable")
+}
+Test("a11y system: the session's screen reader flag is put back (reload-handover-screen-reader-flag)",
+	_A11yT_TheScreenReaderFlagIsPutBack)
