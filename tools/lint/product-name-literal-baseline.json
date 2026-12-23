@@ -4319,9 +4319,6 @@
 		"tools/build/build-proxy-relay.sh": {
 			"app": 1
 		},
-		"tools/build/build_changelog.py": {
-			"app": 1
-		},
 		"tools/build/build_macos_app.sh": {
 			"app": 41
 		},
