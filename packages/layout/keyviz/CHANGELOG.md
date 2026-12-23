@@ -5,7 +5,8 @@
 ## Unreleased
 
 - Added `keys[id].figure`, for a key too small to aim at that does nothing on the page: it is an image, not a
-  control, and the arrows pass it by.
+  control, and the arrows pass it by. `mountKeyviz` draws the half-height arrows of an Apple board this way unless
+  the page listens to its keys.
 - `keys[id].tap` and `keys[id].hold` also take a list of legends, for a chord such as Command and Shift held
   together. Its symbols are drawn side by side, and the key latches no layer.
 - Added page marks for the Lab's boards. The mark `keys[id].style` holds CSS custom properties, such as a heat
