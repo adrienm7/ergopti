@@ -1,13 +1,13 @@
 // apps/site/src/web/routes/(site)/ergopti/layers/[layer].svg/+server.js
 
 import { error } from '@sveltejs/kit';
-import { boardLayers, layerBoard } from '#lib/server/data.server.js';
+import { boardLayers, FREQUENCY, layerBoard } from '#lib/server/data.server.js';
 
 export const prerender = true;
 
 /** Every layer of the layout, for the prerenderer. */
 export function entries() {
-	return boardLayers().map(({ id }) => ({ layer: id }));
+	return [...boardLayers().map(({ id }) => id), FREQUENCY].map((layer) => ({ layer }));
 }
 
 /** The drawing js/board.js puts in the page when the layer is chosen. */

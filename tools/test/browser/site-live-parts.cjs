@@ -194,6 +194,41 @@ async function exerciseJustification(page, address) {
 	await page.setViewportSize(size);
 }
 
+/** The least contrast between a letter and its key on the drawing that is shown. */
+const leastContrast = () => {
+	const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+	const luminance = (colour) => {
+		canvas.clearRect(0, 0, 1, 1);
+		canvas.fillStyle = colour;
+		canvas.fillRect(0, 0, 1, 1);
+		const [red, green, blue] = [...canvas.getImageData(0, 0, 1, 1).data]
+			.map((value) => value / 255)
+			.map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+		return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+	};
+	const fill = (key, part) => luminance(getComputedStyle(key.querySelector(part)).fill);
+	const ratios = [...document.querySelectorAll('.layered .chosen .keyviz-key')]
+		.filter((key) => key.querySelector('.keyviz-legend'))
+		.map((key) => [fill(key, '.keyviz-cap'), fill(key, '.keyviz-legend')].sort((a, b) => b - a))
+		.map(([light, dark]) => (light + 0.05) / (dark + 0.05));
+	return { keys: ratios.length, least: Math.min(...ratios) };
+};
+
+/** The layout coloured by use: its caption names the busiest keys, and every letter stays readable. */
+async function exerciseFrequency(page, address) {
+	for (const colorScheme of ['light', 'dark']) {
+		await page.emulateMedia({ colorScheme });
+		await page.goto(`${address}/ergopti`, { waitUntil: 'networkidle' });
+		await page.locator('.layer-choice select').selectOption('frequency');
+		await page.locator('.layered[data-drawn]').waitFor();
+		assert.match(await page.locator('.layered figcaption .chosen').textContent(), /E\u00a0\(\d+/);
+		const { keys, least } = await page.evaluate(leastContrast);
+		assert.ok(keys > 40, `The ${colorScheme} drawing shows the letters`);
+		assert.ok(least >= 7, `The letters keep 7:1 in the ${colorScheme} theme: ${least.toFixed(2)}`);
+	}
+	await page.emulateMedia({ colorScheme: null });
+}
+
 /** The footer lists the legal pages only once their publisher approved them. */
 async function exerciseLegalPages(page, address) {
 	const { reviewed } = require(repoPaths.abs('site', 'content/legal/facts.json'));
@@ -220,6 +255,7 @@ async function exerciseLiveParts(page, origin, basePath) {
 	await exerciseQuestions(page, address);
 	await exerciseTemplateField(page, address);
 	await exerciseJustification(page, address);
+	await exerciseFrequency(page, address);
 	await exerciseLegalPages(page, address);
 }
 
