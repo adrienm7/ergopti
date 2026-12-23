@@ -15,6 +15,8 @@ const assert = require('node:assert/strict');
 
 /** The names of the characters, which the magnifier asks for once it shows. */
 const CHARACTER_NAMES = '**/unicode_names.js*';
+/** The frames a key stays in place before the pointer goes to it. */
+const STILL_FRAMES = 5;
 /** The turns of the promise queue the names of a key take, once their file is loaded; a few to spare. */
 const NAME_TURNS = 20;
 
@@ -37,13 +39,41 @@ async function expectKeyFree(page, board, id, when) {
 }
 
 /**
+ * In the page: puts an element in view and waits until it stays where it is. A
+ * page opened again glides back to where it was left (scroll-behavior: smooth):
+ * the pointer sent to a key then lands on the key of the next row.
+ * @param {Element} element
+ * @param {number} frames - How many frames in a row it must not move.
+ */
+function standStill(element, frames) {
+	// An instant scroll ends the glide.
+	element.scrollIntoView({ block: 'center', behavior: 'instant' });
+	return new Promise((resolve) => {
+		let still = 0;
+		let last = null;
+		const look = () => {
+			const { top } = element.getBoundingClientRect();
+			still = top === last ? still + 1 : 0;
+			last = top;
+			if (still >= frames) resolve();
+			else requestAnimationFrame(look);
+		};
+		look();
+	});
+}
+
+/**
  * The magnifier never covers its key: neither when it comes from the far edge
  * of the board, where it was narrower and so taller, nor when the names of the
  * characters arrive after it and give it more lines.
  */
 async function exerciseMagnifierPlace(page, origin, basePath, visit) {
 	const board = '#keyboard_presentation';
-	const hover = (id) => page.locator(`${board} [data-key-id="${id}"]`).hover();
+	const hover = async (id) => {
+		const key = page.locator(`${board} [data-key-id="${id}"]`);
+		await key.evaluate(standStill, STILL_FRAMES);
+		await key.hover();
+	};
 	const magnifier = page.locator(`${board} .keyviz-magnifier`);
 	let release;
 	const held = new Promise((resolve) => (release = resolve));
