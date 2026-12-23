@@ -13,8 +13,14 @@ const BRANCH = IS_COPY ? 'dev' : 'main';
 const INSTALLER = `https://raw.githubusercontent.com/adrienm7/ergopti/${BRANCH}/${repoPaths.rel('ergopti.linux.xkb_installation')}/install.sh`;
 // Written so that it also works in fish.
 const INSTALL = `curl -fsSL "${INSTALLER}" | env BRANCH="${BRANCH}" bash`;
-/** What to type on Linux, by the problem it answers. */
-const LINUX_COMMANDS = { command: INSTALL, diagnose: `${INSTALL} -s -- --diagnose` };
+/** What to type, by the problem it answers. The Mac app of the 1.2 releases still has its former name. */
+const COMMANDS = {
+	unverified: 'xattr -dr com.apple.quarantine /Applications/Ergopti*.app',
+	appimage: `chmod +x ${DOWNLOADS.linux.appFiles[0]}`,
+	keyboard: 'sudo usermod -aG input "$USER"',
+	command: INSTALL,
+	diagnose: `${INSTALL} -s -- --diagnose`
+};
 
 /** The files of the latest stable release, per system. */
 export function load({ params }) {
@@ -29,7 +35,7 @@ export function load({ params }) {
 		}),
 		version: latest.version,
 		day: latest.date.slice(0, 10),
-		commands: LINUX_COMMANDS,
+		commands: COMMANDS,
 		systems: appDownloads(params.lang).map((system) => ({
 			...system,
 			layout: DOWNLOADS[system.id].layout
