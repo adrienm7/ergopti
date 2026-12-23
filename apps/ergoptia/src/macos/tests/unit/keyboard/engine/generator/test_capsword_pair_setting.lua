@@ -73,9 +73,10 @@ helpers.with_fresh_modules({
 	--- @param pairs_config table Combo id -> { combo, tap, hold }, over the recommended ones.
 	--- @param holds table|nil Key id -> { tap, hold }, over the recommended ones.
 	--- @return table engine
-	local function engine_for(pairs_config, holds)
+	--- @param tap_holds_off boolean|nil The Tap-Holds switch is off.
+	local function engine_for(pairs_config, holds, tap_holds_off)
 		local state = Config.build_recommended_state(keys, combos)
-		state.tap_holds_enabled = true
+		state.tap_holds_enabled = not tap_holds_off
 		state.lone_modifier_tap_max_ms = 0
 		for id, slots in pairs(holds or {}) do state.tap_hold_config[id] = slots end
 		for id, slots in pairs(pairs_config) do state.mod_combos_config[id] = slots end
@@ -158,6 +159,16 @@ helpers.with_fresh_modules({
 				if first ~= "" then engine:down(first) end
 				engine:down("caps_lock")
 				helpers.assert_eq(engine:variable(CAPSWORD), 0, "ended by Caps Lock " .. first)
+			end
+		end)
+
+		helpers.it("(capsword-pair-setting) the pair the migration gives native right Option starts CapsWord, « none » does not", function()
+			-- v30_to_v31 writes it for a Mac without tap-holds, where the key is AltGr by itself.
+			for tap, expected in pairs({ capsword = 1, none = 0 }) do
+				local engine = engine_for({ ropt_caps = { combo = "none", tap = tap, hold = "none" } }, nil, true)
+				engine:down("right_option")
+				engine:down("caps_lock")
+				helpers.assert_eq(engine:variable(CAPSWORD) or 0, expected, tap)
 			end
 		end)
 

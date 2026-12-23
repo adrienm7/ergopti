@@ -158,6 +158,14 @@ The old homes move once:
   `tap_hold.pre-v22-<stamp>.toml` beside it. The config.toml stamp makes it
   run once.
 - Windows kept these rows in `config.toml` already: nothing moves.
+- macOS `[mod_combos.config.<key>_then_caps_lock] tap`: step `v30_to_v31` (op
+  `set_if_absent_when`) writes `caps_word` once for a pair without a value
+  whose first key holds the navigation layer or AltGr here, or is right Option
+  without a tap-hold. Those keys started CapsWord by a fixed rule; the pair's
+  own setting decides now, so « none », chosen later, stays. The step reads
+  tap_hold.toml and leaves it unchanged: an absent or malformed file holds
+  nothing, as for the driver. A `config.toml` written by hand without a
+  `schema_version` counts as current and is not migrated.
 
 ## Cross-driver corpus
 

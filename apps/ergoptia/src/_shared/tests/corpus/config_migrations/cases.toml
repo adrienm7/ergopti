@@ -11,7 +11,7 @@
 #   expected.toml    the migrated file, for outcome "migrated" only;
 #   migrations.toml  optional: a registry replacing the shipped one, so every
 #                    op of the closed set is exercised on its own;
-#   companion_<file> optional: the companion file an import_companion op
+#   companion_<file> optional: the companion file an op
 #                    names, as the driver hands it (absent: no such file).
 # The JS gate fails when this list and the case directories differ.
 
@@ -119,5 +119,12 @@ cases = [
 	"shipped_app_keyed_maps_rebuilt_on_macos",
 	"shipped_app_keyed_maps_kept_on_windows_and_linux",
 	"op_rebuild_map_members",
-	"shipped_game_chat_vision_rebuilt_on_macos"
+	"shipped_game_chat_vision_rebuilt_on_macos",
+	"shipped_caps_word_pairs_recommended_holds",
+	"shipped_caps_word_pairs_chosen_kept",
+	"shipped_caps_word_pairs_no_tap_holds",
+	"shipped_caps_word_pairs_custom_layer_key",
+	"shipped_caps_word_pairs_tap_holds_off",
+	"shipped_caps_word_pairs_left_alone_elsewhere",
+	"op_set_if_absent_when"
 ]

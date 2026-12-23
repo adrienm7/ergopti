@@ -1,0 +1,14 @@
+# _shared/tests/corpus/config_migration_registries/set_if_absent_when_value_and_absent.toml
+#
+# A condition asks for a value or for its absence, never both.
+
+[registry]
+current_version = 2
+unstamped_version = 1
+
+[steps.v1_to_v2]
+from = 1
+to = 2
+drivers = ["ahk", "hs", "linux"]
+reason = "Defect: a condition the engines cannot honour."
+ops = [{ op = "set_if_absent_when", section = "s", key = "k", value = "v", when = [{ section = "a", key = "b", value = 1, absent = true }] }]

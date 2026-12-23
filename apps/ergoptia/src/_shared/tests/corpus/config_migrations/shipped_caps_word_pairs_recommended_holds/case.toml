@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_recommended_holds/case.toml
+
+[case]
+description = "Left Command holds the layer and right Command AltGr: both pairs with Caps Lock started CapsWord and have no value, so each is given it; right Option holds Shift and gains nothing."
+drivers = ["hs"]
+outcome = "migrated"
+from_version = 30
+to_version = 31

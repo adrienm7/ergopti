@@ -13,7 +13,8 @@
 --- FEATURES & RATIONALE:
 --- 1. Data-only steps. A step is a list of ops from a closed set (rename,
 ---    rename_prefix, move_section, merge_into, map_value, wrap_value, rebuild_map,
----    encode_value, delete, delete_when, set_if_absent, import_companion). The engine
+---    encode_value, delete, delete_when, set_if_absent, set_if_absent_when,
+---    import_companion). The engine
 ---    holds the only op semantics on this side; the corpus under
 ---    _shared/tests/corpus/config_migrations pins them to the Windows
 ---    interpreter and to the JS reference, and the registry defects under
@@ -79,6 +80,7 @@ local function writer_live(origin)
 end
 local LeafRows   = require("core.text.engine.toml_codec.leaf_rows")
 local Respell    = require("settings.engine.migration.respell")
+local Conditions = require("settings.engine.migration.conditions")
 local KeyPath    = require("core.text.engine.toml_codec.key_path")
 local Records
 local function records()
@@ -176,6 +178,7 @@ local OPS = {
 	delete        = { required = { "section" }, optional = { "key" } },
 	delete_when   = { required = { "section", "key", "when_key", "when_value" }, optional = {} },
 	set_if_absent = { required = { "section", "key", "value" }, optional = {} },
+	set_if_absent_when = { required = { "section", "key", "value", "when" }, optional = {} },
 	import_companion = { required = { "file", "section", "to_section" }, optional = { "key" } },
 }
 
@@ -546,6 +549,10 @@ local function validate_op(op)
 		for _, item in ipairs(op.value) do
 			if not is_scalar(item) then return false, "set_if_absent arrays hold scalars only" end
 		end
+	end
+	if op.op == "set_if_absent_when" then
+		local refused = Conditions.refusal(op)
+		if refused then return false, refused end
 	end
 	if op.op == "import_companion" and (type(op.file) ~= "string" or not op.file:match(COMPANION_FILE_PATTERN)) then
 		return false, "import_companion names its file bare, as name.toml"
@@ -1205,6 +1212,16 @@ local function companion_leaves(companion, op)
 	return leaves
 end
 
+--- Writes a value only where the key is absent and every condition holds, each
+--- read from config.toml or from a companion file (conditions.lua).
+function APPLY.set_if_absent_when(sections, op, context)
+	if not copy_destination_absent(sections, op.section, op.key) then return end
+	local function read_companion(file) return companion_sections(context, file) end
+	if not Conditions.hold(op.when, sections, context, read_companion, M.model_from_source) then return end
+	if sections[op.section] == nil then sections[op.section] = {} end
+	sections[op.section][op.key] = { value = op.value }
+end
+
 --- Copies values the driver kept in a companion file into config.toml where
 --- it holds none (the copy_if_absent rule). The companion's own records stay
 --- behind: a copied value is rendered afresh in config.toml.
@@ -1477,7 +1494,7 @@ function M.plan_operations(source, operations)
 	for _, op in ipairs(operations) do
 		local valid, detail = validate_op(op)
 		if not valid then return { outcome = "failed", detail = detail } end
-		if op.op == "move_chord_action" or op.op == "import_companion" then
+		if op.op == "move_chord_action" or op.op == "import_companion" or op.op == "set_if_absent_when" then
 			return { outcome = "failed", detail = "independent record operations cannot depend on migration context" }
 		end
 	end

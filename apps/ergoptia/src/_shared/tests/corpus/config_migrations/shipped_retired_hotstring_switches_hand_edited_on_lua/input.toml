@@ -11,3 +11,6 @@ autocorrection = { names = true, brands_dev = false }
 [hotstrings."modules".'french_magickey']
 "text_expansion" = false
 places = true
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

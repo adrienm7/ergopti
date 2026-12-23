@@ -20,6 +20,7 @@ ConfigMigrateOpFieldsData() {
 		"delete", [["section"], ["key"]],
 		"delete_when", [["section", "key", "when_key", "when_value"], []],
 		"set_if_absent", [["section", "key", "value"], []],
+		"set_if_absent_when", [["section", "key", "value", "when"], []],
 		"import_companion", [["file", "section", "to_section"], ["key"]]
 	)
 	return Fields

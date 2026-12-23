@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_caps_word_pairs_chosen_kept/case.toml
+
+[case]
+description = "A pair that already names an action keeps it, « none » and a hold or a combination alone included."
+drivers = ["hs"]
+outcome = "migrated"
+from_version = 30
+to_version = 31

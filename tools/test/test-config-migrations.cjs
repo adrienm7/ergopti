@@ -141,6 +141,27 @@ function encodeUserProfileRegistry(registry) {
 }
 
 /**
+ * Whether a value is one condition of set_if_absent_when: a key of config.toml
+ * (or of a companion file) that holds one scalar, or that is absent.
+ * @param {*} value
+ * @returns {boolean}
+ */
+function isCondition(value) {
+	if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
+	const fields = new Set(['file', 'section', 'key', 'value', 'absent']);
+	if (!Object.keys(value).every((field) => fields.has(field))) return false;
+	if (!isSectionPath(value.section) || typeof value.key !== 'string' || !BARE.test(value.key))
+		return false;
+	if (
+		value.file !== undefined &&
+		!(typeof value.file === 'string' && COMPANION_FILE.test(value.file))
+	)
+		return false;
+	if (value.absent !== undefined) return value.absent === true && value.value === undefined;
+	return isScalar(value.value);
+}
+
+/**
  * Validates one op against the closed set.
  * @param {object} op
  * @param {string} where
@@ -272,6 +293,13 @@ function validateOp(op, where) {
 		if (!isScalar(op.when_value)) fail(where, 'delete_when compares a scalar when_value');
 		if (typeof op.when_key !== 'string' || !BARE.test(op.when_key) || op.when_key === op.key)
 			fail(where, 'delete_when needs a bare when_key other than its key');
+	}
+	if (op.op === 'set_if_absent_when') {
+		if (!isScalar(op.value)) fail(where, 'set_if_absent_when writes a scalar');
+		if (!Array.isArray(op.when) || op.when.length === 0)
+			return fail(where, 'set_if_absent_when needs a non-empty when');
+		if (!op.when.every(isCondition))
+			fail(where, 'each when entry is { file?, section, key, value | absent = true }');
 	}
 	if (op.op === 'set_if_absent') {
 		const value = op.value;
@@ -672,7 +700,7 @@ function rebuildMap(model, op) {
 
 /**
  * The migration context of one corpus case: the shared one, plus every
- * companion file the case registry's import_companion ops name, read from
+ * companion file the case registry's ops name, read from
  * companion_<file> beside the input (an absent file holds nothing).
  * @param {string} dir - Case directory.
  * @param {object} registry - Validated case registry.
@@ -682,9 +710,11 @@ function caseContext(dir, registry) {
 	const companions = {};
 	for (const step of registry.steps) {
 		for (const op of step.ops || []) {
-			if (op.op !== 'import_companion' || companions[op.file]) continue;
-			const file = path.join(dir, COMPANION_PREFIX + op.file);
-			companions[op.file] = fs.existsSync(file) ? flatten(readToml(file) || {}) : new Map();
+			for (const name of [op.file, ...(op.when || []).map((condition) => condition.file)]) {
+				if (name === undefined || companions[name]) continue;
+				const file = path.join(dir, COMPANION_PREFIX + name);
+				companions[name] = fs.existsSync(file) ? flatten(readToml(file) || {}) : new Map();
+			}
 		}
 	}
 	return { ...migrationContext, companions };
@@ -806,6 +836,20 @@ function applyOp(model, op, context) {
 					.get(leaf.toSection)
 					.set(leaf.key, structuredClone(companion.get(leaf.section).get(leaf.key)));
 			}
+			break;
+		}
+		case 'set_if_absent_when': {
+			if (!copyDestinationAbsent(model, op.section, op.key)) break;
+			const holds = (condition) => {
+				const source = condition.file ? context?.companions?.[condition.file] : model;
+				if (!(source instanceof Map)) throw new Error(`missing companion ${condition.file}`);
+				const witness = source.get(condition.section)?.get(condition.key);
+				if (condition.absent) return witness === undefined;
+				return witness !== undefined && isScalar(witness) && sameValue(condition.value, witness);
+			};
+			if (!op.when.every(holds)) break;
+			if (!model.has(op.section)) model.set(op.section, new Map());
+			model.get(op.section).set(op.key, op.value);
 			break;
 		}
 		case 'set_if_absent': {

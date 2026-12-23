@@ -1,7 +1,7 @@
 # _shared/tests/corpus/config_migrations/shipped_tap_hold_rows_move_to_config/expected.toml
 
 [_meta]
-schema_version = 30
+schema_version = 31
 
 [mod_combos]
 enabled = false
@@ -18,3 +18,6 @@ alt_gr_then_left_alt = "ctrl_backspace"
 enabled = true
 lone_modifier_tap_max_ms = 0
 sticky_timeout_ms = 1500
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"
