@@ -2803,7 +2803,7 @@
 		"family": "setting",
 		"labels": {
 			"fr": "    ↳ Couleur par source de saisie",
-			"en": "    ↳ Colour by input source"
+			"en": "    ↳ Color by input source"
 		},
 		"platforms": {
 			"windows": true,

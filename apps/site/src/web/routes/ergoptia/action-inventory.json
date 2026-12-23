@@ -988,12 +988,12 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens.",
+				"en": "This system lets no application dismiss notifications: clear them in the notification center, which the equivalent action opens.",
 				"fr": "Ce système ne laisse aucune application fermer les notifications : les effacer dans le centre de notifications, que l’action équivalente ouvre.",
 				"equivalents": ["notification_center"]
 			},
 			"macos": {
-				"en": "This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens.",
+				"en": "This system lets no application dismiss notifications: clear them in the notification center, which the equivalent action opens.",
 				"fr": "Ce système ne laisse aucune application fermer les notifications : les effacer dans le centre de notifications, que l’action équivalente ouvre.",
 				"equivalents": ["notification_center"]
 			}
@@ -1122,7 +1122,7 @@
 	},
 	{
 		"path": "sg_actions.open_model_browser",
-		"labels": { "fr": "🤖 Catalogue de modèles", "en": "🤖 Model catalogue" },
+		"labels": { "fr": "🤖 Catalogue de modèles", "en": "🤖 Model catalog" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},
@@ -1257,7 +1257,7 @@
 	},
 	{
 		"path": "sg_actions.pick_color",
-		"labels": { "fr": "🎨 Couleur HEX sous le curseur", "en": "🎨 HEX colour under cursor" },
+		"labels": { "fr": "🎨 Couleur HEX sous le curseur", "en": "🎨 HEX color under cursor" },
 		"platforms": { "windows": true, "macos": true, "linux": true },
 		"reasons": {}
 	},

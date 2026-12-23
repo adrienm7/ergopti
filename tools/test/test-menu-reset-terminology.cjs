@@ -55,7 +55,7 @@ const APPROVED = {
 	[RESTORE_KEY]: { fr: '↺ Restaurer les valeurs conseillées', en: '↺ Restore recommended values' },
 	[CLEAR_KEY]: {
 		fr: '✕ Tout effacer (comportement du système)',
-		en: '✕ Clear all (system behaviour)'
+		en: '✕ Clear all (system behavior)'
 	}
 };
 

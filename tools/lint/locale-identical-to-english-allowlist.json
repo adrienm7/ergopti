@@ -2009,10 +2009,6 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["de", "nl"]
 		},
-		"layout_manager.meta_licence": {
-			"reason": "loanword-or-cognate",
-			"locales": ["cs"]
-		},
 		"layout_manager.meta_version": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "fr", "sv"]

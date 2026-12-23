@@ -66,7 +66,7 @@ export const AiLocal: React.FC = () => {
 					transform: `perspective(1800px) rotateY(${(1 - Math.min(1, win)) * -20 - 4}deg)`
 				}}
 			>
-				<DriverWindow id="model_browser" title="Model catalogue" scale={0.98} />
+				<DriverWindow id="model_browser" title="Model catalog" scale={0.98} />
 			</div>
 		</AbsoluteFill>
 	);

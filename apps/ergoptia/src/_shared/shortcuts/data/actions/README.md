@@ -367,7 +367,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `open_downloads` | 📥 Downloads folder | yes | yes | yes (tool:xdg-open, tool:xdg-user-dir) |
 | `open_file_manager` | 🗂 File manager | yes | yes | yes (tool:xdg-open) |
 | `open_system_settings` | ⚙ System settings | yes | yes | yes |
-| `pick_color` | 🎨 HEX colour under cursor | yes | yes | yes |
+| `pick_color` | 🎨 HEX color under cursor | yes | yes | yes |
 | `open_emoji_picker` | 😀 Emoji picker | yes | yes | yes |
 | `hotstring_palette` | 🔎 Search hotstrings | yes | yes | yes |
 | `take_note` | 📝 Take a note | yes | no, R20 | yes (tool:gtk-launch, tool:xdg-mime) |
@@ -410,7 +410,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `open_layout_manager` | ⌨ Keyboard layouts | yes | yes | yes |
 | `open_typing_trainer` | ⌨️ Typing practice (Ergotype) | yes | yes | yes |
 | `open_layer_editor` | 🧭 Navigation layer | yes | yes | yes |
-| `open_model_browser` | 🤖 Model catalogue | yes | yes | yes |
+| `open_model_browser` | 🤖 Model catalog | yes | yes | yes |
 | `open_changelog` | 📜 Releases | yes | yes | yes |
 | `open_healthcheck` | 🩺 System diagnostics | yes | yes | yes |
 | `open_script_source` | 🛠 Source code | yes | yes | yes |
@@ -471,7 +471,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | R14 | `platform_reason.action_copilot_is_windows` | Windows only: this action presses the Copilot key (Win+Shift+F23), which opens what Windows binds to it. macOS and Linux have no Copilot: bind the assistant you use as an app or a keystroke instead. |
 | R15 | `platform_reason.layer_spotlight_is_macos` | macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead. |
 | R16 | `platform_reason.action_apple_shortcuts_are_macos` | macOS only: Apple Shortcuts exist only on macOS. Elsewhere, run a command or a program instead. |
-| R17 | `platform_reason.action_notifications_are_cleared_from_their_centre` | This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens. |
+| R17 | `platform_reason.action_notifications_are_cleared_from_their_centre` | This system lets no application dismiss notifications: clear them in the notification center, which the equivalent action opens. |
 | R18 | `platform_reason.action_download_mark_is_each_systems` | Each system marks downloaded files its own way (the quarantine attribute on macOS, the Mark of the Web on Windows) and offers the action that removes its own mark. Linux marks no downloaded file. |
 | R19 | `platform_reason.action_executable_permission_is_unix` | Not on Windows: a file runs there because of its extension, not because of an executable permission. |
 | R20 | `platform_reason.action_take_note_uses_notepad` | macOS provides Quick Note (Fn+Q) instead of opening a plain-text notes file. |

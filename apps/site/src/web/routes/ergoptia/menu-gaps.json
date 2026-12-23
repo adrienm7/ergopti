@@ -890,11 +890,11 @@
 		"platforms": { "windows": false, "macos": false, "linux": true },
 		"reasons": {
 			"windows": {
-				"en": "Linux only: its daemon watches the hotstring files, so they can change while it runs, and this row reloads the catalogue from disk. Windows and macOS load the catalogue at launch and reload it with the Reload row.",
+				"en": "Linux only: its daemon watches the hotstring files, so they can change while it runs, and this row reloads the catalog from disk. Windows and macOS load the catalog at launch and reload it with the Reload row.",
 				"fr": "Linux uniquement : son démon surveille les fichiers de hotstrings, qui peuvent donc changer pendant son exécution, et cette ligne recharge le catalogue depuis le disque. Windows et macOS chargent le catalogue au lancement et le rechargent avec la ligne Recharger."
 			},
 			"macos": {
-				"en": "Linux only: its daemon watches the hotstring files, so they can change while it runs, and this row reloads the catalogue from disk. Windows and macOS load the catalogue at launch and reload it with the Reload row.",
+				"en": "Linux only: its daemon watches the hotstring files, so they can change while it runs, and this row reloads the catalog from disk. Windows and macOS load the catalog at launch and reload it with the Reload row.",
 				"fr": "Linux uniquement : son démon surveille les fichiers de hotstrings, qui peuvent donc changer pendant son exécution, et cette ligne recharge le catalogue depuis le disque. Windows et macOS chargent le catalogue au lancement et le rechargent avec la ligne Recharger."
 			}
 		}

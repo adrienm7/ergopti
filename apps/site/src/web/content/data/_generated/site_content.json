@@ -17804,7 +17804,7 @@
 					"default": true,
 					"recommended": true,
 					"active_by_default": false,
-					"label": "    ↳ Colour by input source",
+					"label": "    ↳ Color by input source",
 					"label_key": "menu.metrics.colors_by_source",
 					"platforms": {
 						"windows": {
@@ -28092,14 +28092,14 @@
 			"platforms": {
 				"windows": {
 					"available": false,
-					"reason": "This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens.",
+					"reason": "This system lets no application dismiss notifications: clear them in the notification center, which the equivalent action opens.",
 					"equivalents": [
 						"notification_center"
 					]
 				},
 				"macos": {
 					"available": false,
-					"reason": "This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens.",
+					"reason": "This system lets no application dismiss notifications: clear them in the notification center, which the equivalent action opens.",
 					"equivalents": [
 						"notification_center"
 					]
@@ -28404,7 +28404,7 @@
 		{
 			"path": "sg_actions.open_model_browser",
 			"kind": "single",
-			"label": "🤖 Model catalogue",
+			"label": "🤖 Model catalog",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -28888,7 +28888,7 @@
 		{
 			"path": "sg_actions.pick_color",
 			"kind": "single",
-			"label": "🎨 HEX colour under cursor",
+			"label": "🎨 HEX color under cursor",
 			"platforms": {
 				"windows": {
 					"available": true,
