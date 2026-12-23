@@ -51,6 +51,10 @@ const execFileAsync = promisify(execFile);
 // Never part of a stage: installed dependencies and what only the repository reads.
 const LEFT_OUT = new Set(['node_modules', 'tests', 'docs', 'coverage']);
 
+// A README in another language, for the site alone. It leaves here because npm adds every
+// README.* of a package's root to its tarball, whatever "files" says.
+const TRANSLATED_README = /^README\.[a-z]{2}\.md$/;
+
 // The script and dependency fields that mean nothing to an installer.
 const REPOSITORY_FIELDS = ['scripts', 'devDependencies', 'overrides'];
 
@@ -252,7 +256,10 @@ async function packPackage(
 	try {
 		fs.cpSync(dir, stage, {
 			recursive: true,
-			filter: (source) => !LEFT_OUT.has(path.relative(dir, source))
+			filter: (source) => {
+				const name = path.relative(dir, source);
+				return !LEFT_OUT.has(name) && !TRANSLATED_README.test(name);
+			}
 		});
 		fs.copyFileSync(license, path.join(stage, 'LICENSE'));
 		for (const [target, owned] of Object.entries(pkg.publishConfig.include ?? {}))

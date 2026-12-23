@@ -10,5 +10,7 @@
 	"Free": "Gratuit",
 	"A cross-platform layout generator from one text source.": "Un générateur de dispositions pour tous les systèmes, à partir d’un seul fichier texte.",
 	"One simple text source produces native layouts for Windows, macOS, Linux and the web; MIT licence.": "Un simple fichier texte donne des dispositions natives pour Windows, macOS, Linux et le web ; licence MIT.",
-	"{@lab} adds visual editing, analysis on real corpora and optimisation.": "{@lab} ajoute la modification visuelle, l’analyse sur de vrais corpus et l’optimisation."
+	"{@lab} adds visual editing, analysis on real corpora and optimisation.": "{@lab} ajoute la modification visuelle, l’analyse sur de vrais corpus et l’optimisation.",
+	"web, no version": "site web, sans version",
+	"free": "gratuit"
 }

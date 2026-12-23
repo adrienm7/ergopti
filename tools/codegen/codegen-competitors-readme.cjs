@@ -28,6 +28,7 @@ const path = require('node:path');
 const prettier = require('prettier');
 const repoPaths = require('../lib/repo-paths.cjs');
 const competitors = require('../lib/competitors.cjs');
+const readmeSection = require('../lib/competitors-readme.cjs');
 
 /**
  * Computes the expected text of every module README.
@@ -45,9 +46,9 @@ async function expectedReadmes(root = repoPaths.REPO_ROOT) {
 		const current = fs.readFileSync(abs, 'utf8');
 		let replaced;
 		try {
-			replaced = competitors.replaceReadmeSection(
+			replaced = readmeSection.replaceReadmeSection(
 				current,
-				competitors.renderReadmeSection(module, byId)
+				readmeSection.renderReadmeSection(module, byId)
 			);
 		} catch (error) {
 			throw new Error(`${rel}: ${error.message}`);
@@ -73,7 +74,7 @@ async function main() {
 	}
 	if (check && stale.length) {
 		console.error(
-			`stale Competitors section in:\n  ${stale.join('\n  ')}\nrun ${competitors.REGENERATE}`
+			`stale Competitors section in:\n  ${stale.join('\n  ')}\nrun ${readmeSection.REGENERATE}`
 		);
 		process.exit(1);
 	}

@@ -16,7 +16,7 @@
 	"Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.": "Il tourne dans le micrologiciel : chaque changement demande de reprogrammer le clavier, et il n’y a pas de règles par application.",
 	"Buffers every event until the tap-hold decision.": "Il retient tous les événements jusqu’à la décision entre appui bref et appui long.",
 	"Exact behaviour at exactly the term boundary is not documented.": "Son comportement exactement à la limite du délai n’est pas documenté.",
-	"{@app} needs no programmable keyboard: it brings layers and tap-holds to any built-in or office keyboard, plus text features firmware cannot offer.": "{@app} ne demande pas de clavier programmable : elle apporte couches et tap-holds à n’importe quel clavier intégré ou de bureau, avec des fonctions de texte qu’un micrologiciel ne peut pas offrir.",
+	"{@app} needs no programmable keyboard: it brings layers and tap-holds to any built-in or office keyboard, plus text features firmware cannot offer.": "{@app} ne demande pas de clavier programmable : elle apporte couches et tap-holds à n’importe quel clavier, intégré ou de bureau. S’y ajoutent des fonctions de texte qu’un micrologiciel ne peut pas offrir.",
 	"Firmware for wireless custom keyboards.": "Un micrologiciel pour les claviers sans fil sur mesure.",
 	"Has an opposite-hand rule through positional hold-tap.": "A une règle de la main opposée, selon la position des touches.",
 	"Has a prior-idle rule.": "A une règle de pause préalable.",

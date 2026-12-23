@@ -1,0 +1,11 @@
+{
+	"offline package": "paquet hors ligne",
+	"Free plan; Premium paid (price not shown); Teams available": "Offre gratuite ; Premium payant (prix non affiché) ; Teams disponible",
+	"Grammarly sends text to its cloud; {@app}'s AI runs locally by default.": "Grammarly envoie le texte dans son nuage ; l’IA d’{@app} tourne par défaut sur l’ordinateur.",
+	"current release, no version stated": "version actuelle, numéro non indiqué",
+	"Free $0/month; Pro $12/member/month billed annually ($30 monthly); Enterprise via sales": "Gratuit 0 $ par mois ; Pro 12 $ par membre et par mois, facturé à l’année (30 $ au mois) ; Enterprise sur demande",
+	"No price stated; some server features have daily usage limits": "Aucun prix indiqué ; certaines fonctions qui passent par un serveur ont une limite par jour",
+	"{@app} manages an Ollama runtime itself rather than competing with it.": "{@app} gère elle-même un moteur Ollama, sans chercher à le concurrencer.",
+	"free": "gratuit",
+	"free under its terms of use": "gratuit selon ses conditions d’utilisation"
+}

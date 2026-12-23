@@ -209,6 +209,8 @@ const PLANTED = {
 	}),
 	'README.md':
 		"# Planted\n\n<!-- example -->\n\n```js\nimport { twice } from '@ergopti/zz-planted';\nconsole.log(twice(2));\n```\n\n```text\n4\n```\n",
+	// Read by the site alone: the ledger below proves that it is left out.
+	'README.fr.md': '# Planté\n',
 	'CHANGELOG.md': '# Planted\n',
 	[ENTRY]:
 		'/**\n * Doubles.\n * @param {number} n A number.\n * @returns {number} Twice it.\n */\nexport function twice(n) {\n\treturn 2 * n;\n}\n'
