@@ -43157,7 +43157,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 947,
+			"js_checks": 948,
 			"windows_ahk_files": 2097,
 			"macos_lua_files": 2469,
 			"linux_lua_files": 1122,
