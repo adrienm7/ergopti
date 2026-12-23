@@ -35,9 +35,10 @@ local LOG = "tap_hold.engine.dance_config"
 --- @param key_id string Tap-hold key id.
 --- @param field string The refused field, as written.
 --- @param max_count integer The shared maximum.
-function M.notify_limit(key_id, field, max_count)
+--- @param translate function fn(locale_key) -> string.
+function M.notify_limit(key_id, field, max_count, translate)
 	require("tap_hold.engine.tap_dance_notice").notify_limit(key_id, field, max_count, "linux",
-		{ level = "warning" }, Logger, LOG)
+		{ level = "warning" }, translate, Logger, LOG)
 end
 
 -- The key and field pairs already told, as the loader's told_unknown_holds.
@@ -46,8 +47,9 @@ local told_dance_limits = {}
 --- Tells the user that a tap dance is set on a key often pressed several times
 --- in a row. Replaced in tests.
 --- @param key_id string Tap-hold key id.
-function M.notify_risky(key_id)
-	require("tap_hold.engine.tap_dance_notice").notify_risky(key_id, "linux", { level = "warning" }, Logger, LOG)
+--- @param translate function See M.notify_limit.
+function M.notify_risky(key_id, translate)
+	require("tap_hold.engine.tap_dance_notice").notify_risky(key_id, "linux", { level = "warning" }, translate, Logger, LOG)
 end
 
 -- The keys already told, as the loader's told_unknown_holds.
@@ -118,15 +120,16 @@ end
 --- @param key_id string Tap-hold key id.
 --- @param field any A field no tap-hold key has.
 --- @param fields table See M.validate.
+--- @param translate function See M.notify_limit.
 --- @return boolean refused False when the field is no slot at all.
-function M.refuses(user_file, key_id, field, fields)
+function M.refuses(user_file, key_id, field, fields, translate)
 	if not DanceFields.classify(fields, field) then return false end
 	Logger.error(LOG, "'%s': [tap_hold.keys.%s] %s is refused — a tap dance counts at most %d taps, so this file may name %s.",
 		user_file, key_id, field, fields.max_count, table.concat(fields.all, ", "))
 	local told = key_id .. "|" .. field
 	if not told_dance_limits[told] then
 		told_dance_limits[told] = true
-		M.notify_limit(key_id, field, fields.max_count)
+		M.notify_limit(key_id, field, fields.max_count, translate)
 	end
 	return true
 end
@@ -136,13 +139,14 @@ end
 --- @param key_id string Tap-hold key id.
 --- @param key table The key's fields, checked.
 --- @param fields table See M.validate.
-function M.warn_if_risky(user_file, key_id, key, fields)
+--- @param translate function See M.notify_limit.
+function M.warn_if_risky(user_file, key_id, key, fields, translate)
 	if not fields.risky[key_id] or key.enabled == false or not DanceFields.has_slot(fields, key) then return end
 	Logger.warn(LOG, "'%s': the tap dance of '%s' can run by accident — that key is often pressed several times in a row.",
 		user_file, key_id)
 	if told_risky_dances[key_id] then return end
 	told_risky_dances[key_id] = true
-	M.notify_risky(key_id)
+	M.notify_risky(key_id, translate)
 end
 
 return M

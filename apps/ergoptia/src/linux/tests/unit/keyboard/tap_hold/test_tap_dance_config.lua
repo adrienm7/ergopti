@@ -174,3 +174,13 @@ helpers.describe("tap dance: the user's file over the defaults (tap-dance-defaul
 		end)
 	end)
 end)
+
+helpers.describe("tap dance: the notices of the user's file", function()
+	helpers.it("the notices reach the notifier with their text filled (tap-dance-notice-text)", function()
+		local i18n = require("core.i18n.engine.i18n")
+		local function translate(key) return i18n.get(key) end
+		require("tests.lua.keyboard.tap_dance_notice_contract").run(helpers,
+			function(key_id, field, max_count) DanceConfig.notify_limit(key_id, field, max_count, translate) end,
+			function(key_id) DanceConfig.notify_risky(key_id, translate) end, i18n)
+	end)
+end)
