@@ -656,11 +656,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        touch code.
   - [ ] 9. `docs/howto/` short recipes: add a language, add a layout, publish a package, debug a Windows keyboard
        stall.
-- [ ] **Expand the OS actions catalogue** (maintainer, 2026-12-17; restructure plan section 9.6). Every binding
-      (shortcuts, tap-holds, gestures, the magic key, hotstrings, menus) already runs the ids of one catalogue, and
-      clicks, scrolling, window placement, power, radios and the task manager joined it on 2026-12-23. Left:
-  - [ ] More native actions: read the selection aloud, stop the media, do not disturb where the OS allows it, show the
-        hidden files.
+
 - [ ] **Universal module template** (maintainer, 2026-12-18; restructure plan section 9.9). Every package and app uses
       `catalog/{common,languages/<lang>,platforms/<os>}/` and `defaults.toml`, `schema/`, `locales/`,
       `src/{common,windows,macos,linux,web}/` (pure `common`, per-OS `locales/` allowed), `tests/`, `module.json`,

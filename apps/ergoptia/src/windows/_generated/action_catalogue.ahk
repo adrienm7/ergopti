@@ -171,6 +171,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "track_play" })
 	Items.Push({ Kind: "action", Id: "track_next" })
 	Items.Push({ Kind: "action", Id: "track_prev" })
+	Items.Push({ Kind: "action", Id: "track_stop" })
 	Items.Push({ Kind: "heading", Level: 2, Key: "sg_actions.sg_order.header.screenshot" })
 	Items.Push({ Kind: "action", Id: "screenshot_window_clipboard" })
 	Items.Push({ Kind: "action", Id: "screenshot_window_save" })
@@ -211,6 +212,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "unblock_file_selection" })
 	Items.Push({ Kind: "action", Id: "open_terminal_here" })
 	Items.Push({ Kind: "action", Id: "new_text_file_here" })
+	Items.Push({ Kind: "action", Id: "hidden_files_toggle" })
 	Items.Push({ Kind: "heading", Level: 2, Key: "sg_actions.sg_order.header.system_actions" })
 	Items.Push({ Kind: "action", Id: "screen_capture" })
 	Items.Push({ Kind: "action", Id: "screen_capture_instant" })
@@ -227,6 +229,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "activity_simulation" })
 	Items.Push({ Kind: "action", Id: "display_mirror_toggle" })
 	Items.Push({ Kind: "action", Id: "search_web" })
+	Items.Push({ Kind: "action", Id: "speak_selection" })
 	Items.Push({ Kind: "action", Id: "copy_selected_path" })
 	Items.Push({ Kind: "action", Id: "teleport_mouse" })
 	Items.Push({ Kind: "action", Id: "spotlight_mouse" })
@@ -332,6 +335,7 @@ GestureActionCatalogueData() {
 	Actions["find"] := { Family: "sg", LabelKey: "sg_actions.find", Parameter: "", Confirm: false }
 	Actions["force_quit_frontmost"] := { Family: "sg", LabelKey: "sg_actions.force_quit_frontmost", Parameter: "", Confirm: true }
 	Actions["fullscreen"] := { Family: "sg", LabelKey: "sg_actions.fullscreen", Parameter: "", Confirm: false }
+	Actions["hidden_files_toggle"] := { Family: "sg", LabelKey: "sg_actions.hidden_files_toggle", Parameter: "", Confirm: false }
 	Actions["home"] := { Family: "sg", LabelKey: "sg_actions.home", Parameter: "", Confirm: false }
 	Actions["hotstring_palette"] := { Family: "sg", LabelKey: "sg_actions.hotstring_palette", Parameter: "", Confirm: false }
 	Actions["left_click"] := { Family: "sg", LabelKey: "sg_actions.left_click", Parameter: "", Confirm: false }
@@ -476,6 +480,7 @@ GestureActionCatalogueData() {
 	Actions["snap_top_left"] := { Family: "sg", LabelKey: "sg_actions.snap_top_left", Parameter: "", Confirm: false }
 	Actions["snap_top_right"] := { Family: "sg", LabelKey: "sg_actions.snap_top_right", Parameter: "", Confirm: false }
 	Actions["space"] := { Family: "sg", LabelKey: "sg_actions.space", Parameter: "", Confirm: false }
+	Actions["speak_selection"] := { Family: "sg", LabelKey: "sg_actions.speak_selection", Parameter: "", Confirm: false }
 	Actions["spotlight_mouse"] := { Family: "sg", LabelKey: "sg_actions.spotlight_mouse", Parameter: "", Confirm: false }
 	Actions["sticky_altgr"] := { Family: "sg", LabelKey: "sg_actions.sticky_altgr", Parameter: "", Confirm: false }
 	Actions["sticky_altgr_shift"] := { Family: "sg", LabelKey: "sg_actions.sticky_altgr_shift", Parameter: "", Confirm: false }
@@ -508,6 +513,7 @@ GestureActionCatalogueData() {
 	Actions["track_next"] := { Family: "sg", LabelKey: "sg_actions.track_next", Parameter: "", Confirm: false }
 	Actions["track_play"] := { Family: "sg", LabelKey: "sg_actions.track_play", Parameter: "", Confirm: false }
 	Actions["track_prev"] := { Family: "sg", LabelKey: "sg_actions.track_prev", Parameter: "", Confirm: false }
+	Actions["track_stop"] := { Family: "sg", LabelKey: "sg_actions.track_stop", Parameter: "", Confirm: false }
 	Actions["unblock_file_selection"] := { Family: "sg", LabelKey: "sg_actions.unblock_file_selection", Parameter: "", Confirm: true }
 	Actions["undo"] := { Family: "sg", LabelKey: "sg_actions.undo", Parameter: "", Confirm: false }
 	Actions["uppercase_selection"] := { Family: "sg", LabelKey: "sg_actions.uppercase_selection", Parameter: "", Confirm: false }

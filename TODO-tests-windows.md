@@ -38,7 +38,9 @@ integrates. Every commit keeps the AHK UTF-8 BOM, reseals a touched updater sour
       screens of different scales, from a maximized window too: no gap at the edges, the taskbar stays free. (3) Keep
       on top twice. (4) Sleep on a laptop with modern standby and on a desktop PC. (5) Log out, restart and shut down
       with an unsaved Notepad document: each asks first, and Notepad can still hold the session. (6) Wi-Fi and
-      Bluetooth off, then on, without a UAC prompt.
+      Bluetooth off, then on, without a UAC prompt. (7) « Read the selection aloud » reads it and stops on the second
+      press. (8) « Show hidden files » twice, with two Explorer windows and a tab open: each follows without F5. (9)
+      « Stop the media » in a music player.
 - [ ] <!-- field-point: tray_menu_style --> **Tray menu style (`feat-windows-menu-style`, d4babc89):** on Windows 11, the
       tray menu and every submenu have small rounded corners and a thin border, with the default reading font as well;
       with Windows in dark mode the menu and its owner-drawn rows are dark, and switching Windows to light mode (no

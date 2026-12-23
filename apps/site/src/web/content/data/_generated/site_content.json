@@ -27984,6 +27984,30 @@
 			}
 		},
 		{
+			"path": "sg_actions.track_stop",
+			"kind": "single",
+			"label": "⏹ Stop the media",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": false,
+					"reason": "Not on macOS: macOS has no stop key, only play and pause.",
+					"equivalents": [
+						"track_play"
+					]
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.screenshot_window_clipboard",
 			"kind": "single",
 			"label": "📸 ⊞ Copy window",
@@ -28732,6 +28756,33 @@
 					"available": true,
 					"reason": null,
 					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.do_not_disturb_toggle",
+			"kind": "single",
+			"label": "🌙 Do not disturb (on/off)",
+			"platforms": {
+				"windows": {
+					"available": false,
+					"reason": "Linux only: Windows and macOS let no application switch their do not disturb; the notification center has the switch.",
+					"equivalents": [
+						"notification_center"
+					]
+				},
+				"macos": {
+					"available": false,
+					"reason": "Linux only: Windows and macOS let no application switch their do not disturb; the notification center has the switch.",
+					"equivalents": [
+						"notification_center",
+						"run_apple_shortcut"
+					]
 				},
 				"linux": {
 					"available": true,
@@ -29786,6 +29837,50 @@
 			"path": "sg_actions.copy_selected_path",
 			"kind": "single",
 			"label": "📋 Copy the path, or open / search the selection",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.speak_selection",
+			"kind": "single",
+			"label": "🔊 Read the selection aloud",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.hidden_files_toggle",
+			"kind": "single",
+			"label": "👁 Show or hide the hidden files",
 			"platforms": {
 				"windows": {
 					"available": true,
@@ -44915,11 +45010,11 @@
 		"hotstrings": 8145,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 330,
+		"actions": 334,
 		"actions_per_os": {
-			"windows": 287,
-			"macos": 297,
-			"linux": 276
+			"windows": 290,
+			"macos": 299,
+			"linux": 280
 		},
 		"settings": 406,
 		"settings_per_os": {
@@ -44958,9 +45053,9 @@
 		],
 		"tests": {
 			"js_checks": 975,
-			"windows_ahk_files": 2109,
-			"macos_lua_files": 2492,
-			"linux_lua_files": 1148,
+			"windows_ahk_files": 2110,
+			"macos_lua_files": 2493,
+			"linux_lua_files": 1149,
 			"shared_lua_files": 2
 		}
 	},

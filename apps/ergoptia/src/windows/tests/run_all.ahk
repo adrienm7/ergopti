@@ -1230,6 +1230,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/gestures/engine/actions/test_window_placement.ahk
 #Include unit/gestures/engine/actions/test_power_actions.ahk
 #Include unit/gestures/engine/actions/test_radio_actions.ahk
+#Include unit/gestures/engine/actions/test_speech_actions.ahk
 #Include unit/gestures/engine/test_unblock_selected_root_reparse.ahk
 #Include unit/gestures/engine/test_unblock_selected_file_reparse.ahk
 #Include unit/gestures/engine/test_system_actions_confirmed_targets.ahk

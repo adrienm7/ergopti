@@ -487,6 +487,11 @@ for action, applications in pairs(SessionActions.APPLICATIONS) do
 	end
 end
 
+-- The voice, « do not disturb » and the hidden files (gestures/engine/desktop_state_actions.lua).
+for action, handler in pairs(require("gestures.engine.desktop_state_actions").HANDLERS) do
+	M.HANDLERS[action] = function(deps) deps.notify, deps.timings, deps.has_command = notify, Timings, ShellRunner.has_command; return handler(deps) end
+end
+
 for zone_action in pairs(require("shortcuts.engine.actions.window_zones").ZONES) do
 	M.HANDLERS[zone_action] = function() return place_window(zone_action) end
 end

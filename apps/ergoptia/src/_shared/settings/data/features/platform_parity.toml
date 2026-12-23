@@ -301,6 +301,14 @@ technical = "NSWindow.level can only be set by the process that owns the window;
 kind = "os_api"
 technical = "IOBluetooth exposes no public call that sets the controller's power; IOBluetoothPreferenceSetControllerPowerState is private, and macOS ships no command line tool for it."
 
+[reasons."platform_reason.action_media_stop_key_is_not_on_macos"]
+kind = "os_api"
+technical = "The system-defined media keys of macOS (NX_KEYTYPE_PLAY, NEXT, PREVIOUS, FAST, REWIND) hold no stop key, and MediaRemote, which has a stop command, is private."
+
+[reasons."platform_reason.action_do_not_disturb_is_not_public"]
+kind = "os_api"
+technical = "Windows documents only reading its focus state (UserNotificationListener and SHQueryUserNotificationState), and macOS exposes Focus to an application only for reading (INFocusStatusCenter); neither publishes a call that switches it."
+
 [reasons."platform_reason.layer_fn_modifier_is_macos"]
 kind = "os_api"
 technical = "A PC keyboard resolves Fn in its firmware and never reports it to the OS, so Windows and Linux can neither receive nor send it."

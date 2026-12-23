@@ -163,17 +163,18 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `track_play` | ⏯ Play/Pause | yes | yes | yes |
 | `track_next` | ⏭ Next track | yes | yes | yes |
 | `track_prev` | ⏮ Previous track | yes | yes | yes |
+| `track_stop` | ⏹ Stop the media | yes | no, R14; use `track_play` | yes |
 | `screenshot_window_clipboard` | 📸 ⊞ Copy window | yes | yes | yes |
 | `screenshot_window_save` | 📸 ⊞ Save window | yes | yes | yes |
 | `screenshot_region_clipboard` | 📸 ⬚ Copy region | yes | yes | yes |
 | `screenshot_region_save` | 📸 ⬚ Save region | yes | yes | yes |
 | `screenshot_fullscreen_clipboard` | 📸 🖥 Copy screen | yes | yes | yes |
 | `screenshot_fullscreen_save` | 📸 🖥 Save screen | yes | yes | yes |
-| `screen_record` | ⏺ Screen recording | yes | no, R14; use `screen_capture` | no, R14; use `screen_capture` |
+| `screen_record` | ⏺ Screen recording | yes | no, R15; use `screen_capture` | no, R15; use `screen_capture` |
 | `lock_screen` | 🔒 Lock screen | yes | yes | yes |
 | `notification_center` | 🔔 Notifications | yes | yes | yes |
-| `copilot` | ✨ Copilot | yes | no, R15 | no, R15 |
-| `spotlight` | 🔍 Spotlight | no, R16 | yes | no, R16 |
+| `copilot` | ✨ Copilot | yes | no, R16 | no, R16 |
+| `spotlight` | 🔍 Spotlight | no, R17 | yes | no, R17 |
 | `show_desktop` | 🖥 Show desktop | yes | yes | yes (session:x11, tool:wmctrl) |
 | `sleep_displays` | 🌙 Put the displays to sleep | yes | yes | yes (session:x11, tool:xset) |
 | `sleep_computer` | 🌙 Put the computer to sleep | yes | yes | yes (tool:systemctl) |
@@ -183,7 +184,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `toggle_dark_mode` | 🌓 Dark mode (on/off) | yes | yes | yes (tool:gsettings) |
 | `mic_mute_toggle` | 🎙 Mute/unmute the microphone | yes | yes | yes (tool:pactl) |
 | `wifi_toggle` | 📶 Wi-Fi (on/off) | yes | yes | yes (tool:nmcli) |
-| `bluetooth_toggle` | 🔵 Bluetooth (on/off) | yes | no, R17 | yes (tool:bluetoothctl) |
+| `bluetooth_toggle` | 🔵 Bluetooth (on/off) | yes | no, R18 | yes (tool:bluetoothctl) |
 | `open_task_manager` | 📊 Open the task manager | yes | yes | yes |
 | `clear_clipboard` | 📋 Clear the clipboard | yes | yes | yes |
 | `center_mouse` | 🖱 Center the mouse on the screen | yes | yes | yes (session:x11, tool:xdotool, tool:xrandr) |
@@ -193,17 +194,19 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `run_command` | ⌨️ Run a shell command [configurable] | yes | yes | yes |
 | `run_workflow` | 🧩 Run a custom workflow [configurable] | yes | yes | yes |
 | `menu_command` | 🧭 Run a menu command [configurable] | yes | yes | yes |
-| `run_apple_shortcut` | 🧩 Run an Apple shortcut [configurable] | no, R18; use `run_program` | yes | no, R18; use `run_command`, `run_program` |
+| `run_apple_shortcut` | 🧩 Run an Apple shortcut [configurable] | no, R19; use `run_program` | yes | no, R19; use `run_command`, `run_program` |
 | `quit_frontmost_app` | ✕ Quit the active app | yes | yes | yes (session:x11, tool:xdotool, tool:xprop) |
 | `force_quit_frontmost` | ⚠ Force quit the active app | yes | yes | yes (session:x11, tool:xdotool, tool:xprop) |
 | `empty_trash` | 🗑 Empty the trash | yes | yes | yes (tool:gio) |
 | `eject_all_disks` | ⏏ Eject all disks | yes | yes | yes (tool:lsblk, tool:udisksctl) |
-| `clear_notifications` | 🔕 Clear notifications | no, R19; use `notification_center` | no, R19; use `notification_center` | yes |
-| `remove_quarantine_selection` | 🛡 Remove the quarantine from the selected files | no, R20; use `unblock_file_selection` | yes | no, R20 |
-| `unblock_file_selection` | 🛡 Unblock the selected files | yes | no, R20; use `remove_quarantine_selection` | no, R20 |
-| `make_executable_selection` | ⚙ Make the selected files executable | no, R21 | yes | yes |
+| `clear_notifications` | 🔕 Clear notifications | no, R20; use `notification_center` | no, R20; use `notification_center` | yes |
+| `do_not_disturb_toggle` | 🌙 Do not disturb (on/off) | no, R21; use `notification_center` | no, R21; use `notification_center`, `run_apple_shortcut` | yes |
+| `remove_quarantine_selection` | 🛡 Remove the quarantine from the selected files | no, R22; use `unblock_file_selection` | yes | no, R22 |
+| `unblock_file_selection` | 🛡 Unblock the selected files | yes | no, R22; use `remove_quarantine_selection` | no, R22 |
+| `make_executable_selection` | ⚙ Make the selected files executable | no, R23 | yes | yes |
 | `open_terminal_here` | ⌨ Open a terminal here | yes | yes | yes (session:x11, tool:xdotool, tool:xprop, tool:gdbus, file_manager:folder) |
 | `new_text_file_here` | 📄 New text file here | yes | yes | yes (session:x11, tool:xdotool, tool:xprop, tool:gdbus, file_manager:folder) |
+| `hidden_files_toggle` | 👁 Show or hide the hidden files | yes | yes | yes |
 | `screen_capture` | 📸 System screenshot tool | yes | yes | yes |
 | `screen_capture_instant` | 📸 Instant capture (window) | yes | yes | yes |
 | `ocr_screenshot` | 📷 Capture → text | yes | yes | yes (tool:tesseract) |
@@ -215,10 +218,11 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `pick_color` | 🎨 HEX colour under cursor | yes | yes | yes |
 | `open_emoji_picker` | 😀 Emoji picker | yes | yes | yes |
 | `hotstring_palette` | 🔎 Search hotstrings | yes | yes | yes |
-| `take_note` | 📝 Take a note | yes | no, R22 | yes (tool:gtk-launch, tool:xdg-mime) |
+| `take_note` | 📝 Take a note | yes | no, R24 | yes (tool:gtk-launch, tool:xdg-mime) |
 | `activity_simulation` | 🖱 Simulate activity (anti-sleep) | yes | yes | yes (tool:systemd-inhibit) |
-| `display_mirror_toggle` | 🖥 Mirror displays (on/off) | yes | yes | no, R23 |
+| `display_mirror_toggle` | 🖥 Mirror displays (on/off) | yes | yes | no, R25 |
 | `search_web` | 🔍 Web search [configurable] | yes | yes | yes (tool:xclip, tool:xdg-open) |
+| `speak_selection` | 🔊 Read the selection aloud | yes | yes | yes (tool:xclip, tool:spd-say) |
 | `copy_selected_path` | 📋 Copy the path, or open / search the selection | yes | yes | yes (tool:xclip, tool:xdg-open) |
 | `teleport_mouse` | 🖱 Teleport mouse | yes | yes | yes (session:x11, tool:xdotool, tool:xrandr) |
 | `spotlight_mouse` | 🔦 Mouse spotlight | yes | yes | yes (session:x11, tool:xdotool, tool:xrandr) |
@@ -227,8 +231,8 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `caps_word` | ⇪★ CapsWord (capitals to the end of the word) | yes | no, R4; use `capsword` | yes |
 | `space` | ␣ Space | yes | yes | yes |
 | `caps_lock` | ⇪ CapsLock | yes | no, R4; use `toggle_capslock` | yes |
-| `layer_on` | 🗂 Nav layer ON | no, R24 | yes | no, R24 |
-| `layer_off` | 🗂 Nav layer OFF | no, R24 | yes | no, R24 |
+| `layer_on` | 🗂 Nav layer ON | no, R26 | yes | no, R26 |
+| `layer_off` | 🗂 Nav layer OFF | no, R26 | yes | no, R26 |
 | `capsword` | ⇪★ CapsWord | no, R4; use `caps_word` | yes | no, R4; use `caps_word` |
 | `sticky_shift` | 📌 Sticky Shift | no, R4; use `one_shot_shift` | yes | no, R4; use `one_shot_shift` |
 | `sticky_ctrl` | 📌 Sticky Ctrl | yes | yes | yes |
@@ -271,31 +275,31 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `script_reload` | ↻ Reload | yes | yes | yes |
 | `script_save_reload` | ↻ Save and reload | yes | yes | yes |
 | `script_quit` | ✕ Quit | yes | yes | yes |
-| `open_console` | ▤ Console | no, R25 | yes | no, R25 |
-| `open_window_spy` | Window inspector | yes | no, R25 | no, R25 |
-| `open_list_vars` | Variable state | yes | no, R25 | no, R25 |
-| `open_key_history` | Key history | yes | no, R25 | no, R25 |
+| `open_console` | ▤ Console | no, R27 | yes | no, R27 |
+| `open_window_spy` | Window inspector | yes | no, R27 | no, R27 |
+| `open_list_vars` | Variable state | yes | no, R27 | no, R27 |
+| `open_key_history` | Key history | yes | no, R27 | no, R27 |
 
 ## Continuous swipes (axis actions)
 
 | Action | Label | Windows | macOS | Linux |
 | --- | --- | --- | --- | --- |
-| `tabs` | ⧉ Tabs | no, R26; use `tab_prev`, `tab_next` | yes | no, R26; use `tab_prev`, `tab_next` |
-| `char` | A Characters | no, R26; use `arrow_left`, `arrow_right` | yes | no, R26; use `arrow_left`, `arrow_right` |
-| `char_sel` | ⬚ A Sel. Characters | no, R26; use `sel_left`, `sel_right` | yes | no, R26; use `sel_left`, `sel_right` |
-| `line_arrow` | ↕ Lines (Arrows) | no, R26; use `arrow_up`, `arrow_down` | yes | no, R26; use `arrow_up`, `arrow_down` |
-| `line_sel` | ⬚ ↕ Sel. Lines | no, R26; use `sel_up`, `sel_down` | yes | no, R26; use `sel_up`, `sel_down` |
-| `words` | ↞↠ Words | no, R26; use `word_prev`, `word_next` | yes | no, R26; use `word_prev`, `word_next` |
-| `words_sel` | ⬚ ↞↠ Sel. Words | no, R26; use `sel_word_prev`, `sel_word_next` | yes | no, R26; use `sel_word_prev`, `sel_word_next` |
-| `windows` | ◱ Windows | no, R26; use `win_prev`, `win_next` | yes | no, R26; use `win_prev`, `win_next` |
-| `spaces` | ▢ Spaces | no, R26; use `desktop_prev`, `desktop_next` | yes | no, R26; use `desktop_prev`, `desktop_next` |
-| `volume` | 🔊 Volume | no, R26; use `vol_down`, `vol_up` | yes | no, R26; use `vol_down`, `vol_up` |
-| `brightness` | ☀ Brightness | no, R26; use `brightness_down`, `brightness_up` | yes | no, R26; use `brightness_down`, `brightness_up` |
-| `tracks` | ♫ Tracks | no, R26; use `track_prev`, `track_next` | yes | no, R26; use `track_prev`, `track_next` |
-| `lines` | ↕ Lines (Alt) | no, R26; use `line_up`, `line_down` | yes | no, R26; use `line_up`, `line_down` |
-| `line_bounds` | ↔ Line (start/end) | no, R26; use `line_start`, `line_end` | yes | no, R26; use `line_start`, `line_end` |
-| `paragraphs` | ¶ Paragraphs | no, R26; use `para_prev`, `para_next` | yes | no, R26; use `para_prev`, `para_next` |
-| `document` | 📄 Document (start/end) | no, R26; use `doc_start`, `doc_end` | yes | no, R26; use `doc_start`, `doc_end` |
+| `tabs` | ⧉ Tabs | no, R28; use `tab_prev`, `tab_next` | yes | no, R28; use `tab_prev`, `tab_next` |
+| `char` | A Characters | no, R28; use `arrow_left`, `arrow_right` | yes | no, R28; use `arrow_left`, `arrow_right` |
+| `char_sel` | ⬚ A Sel. Characters | no, R28; use `sel_left`, `sel_right` | yes | no, R28; use `sel_left`, `sel_right` |
+| `line_arrow` | ↕ Lines (Arrows) | no, R28; use `arrow_up`, `arrow_down` | yes | no, R28; use `arrow_up`, `arrow_down` |
+| `line_sel` | ⬚ ↕ Sel. Lines | no, R28; use `sel_up`, `sel_down` | yes | no, R28; use `sel_up`, `sel_down` |
+| `words` | ↞↠ Words | no, R28; use `word_prev`, `word_next` | yes | no, R28; use `word_prev`, `word_next` |
+| `words_sel` | ⬚ ↞↠ Sel. Words | no, R28; use `sel_word_prev`, `sel_word_next` | yes | no, R28; use `sel_word_prev`, `sel_word_next` |
+| `windows` | ◱ Windows | no, R28; use `win_prev`, `win_next` | yes | no, R28; use `win_prev`, `win_next` |
+| `spaces` | ▢ Spaces | no, R28; use `desktop_prev`, `desktop_next` | yes | no, R28; use `desktop_prev`, `desktop_next` |
+| `volume` | 🔊 Volume | no, R28; use `vol_down`, `vol_up` | yes | no, R28; use `vol_down`, `vol_up` |
+| `brightness` | ☀ Brightness | no, R28; use `brightness_down`, `brightness_up` | yes | no, R28; use `brightness_down`, `brightness_up` |
+| `tracks` | ♫ Tracks | no, R28; use `track_prev`, `track_next` | yes | no, R28; use `track_prev`, `track_next` |
+| `lines` | ↕ Lines (Alt) | no, R28; use `line_up`, `line_down` | yes | no, R28; use `line_up`, `line_down` |
+| `line_bounds` | ↔ Line (start/end) | no, R28; use `line_start`, `line_end` | yes | no, R28; use `line_start`, `line_end` |
+| `paragraphs` | ¶ Paragraphs | no, R28; use `para_prev`, `para_next` | yes | no, R28; use `para_prev`, `para_next` |
+| `document` | 📄 Document (start/end) | no, R28; use `doc_start`, `doc_end` | yes | no, R28; use `doc_start`, `doc_end` |
 
 ## Reasons
 
@@ -314,16 +318,18 @@ actions that do the same on that OS. The modifier + key shortcuts
 | R11 | `platform_reason.action_window_overview_is_each_systems` | Each system has its own window overview: Mission Control and App Exposé on macOS, Task View on Windows. Linux desktops each bind their own, so bind your desktop's key as a keystroke there. |
 | R12 | `platform_reason.action_spaces_are_edited_in_mission_control` | Not on macOS: Spaces are added and removed in Mission Control, which macOS lets no other application drive. |
 | R13 | `platform_reason.action_desktop_count_belongs_to_the_desktop` | Not on Linux: the number of desktops belongs to each desktop's own settings (GNOME adds and removes them by itself, KDE and Xfce keep a set count), and Wayland gives no application a request to change it. |
-| R14 | `platform_reason.action_recording_starts_from_the_capture_tool` | This system records the screen from its own capture tool (the macOS Screenshot toolbar, the GNOME or KDE screenshot tool), which the equivalent action opens. |
-| R15 | `platform_reason.action_copilot_is_windows` | Windows only: this action presses the Copilot key (Win+Shift+F23), which opens what Windows binds to it. macOS and Linux have no Copilot: bind the assistant you use as an app or a keystroke instead. |
-| R16 | `platform_reason.layer_spotlight_is_macos` | macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead. |
-| R17 | `platform_reason.action_bluetooth_power_is_not_public_on_macos` | Not on macOS: macOS lets no application switch Bluetooth on or off. |
-| R18 | `platform_reason.action_apple_shortcuts_are_macos` | macOS only: Apple Shortcuts exist only on macOS. Elsewhere, run a command or a program instead. |
-| R19 | `platform_reason.action_notifications_are_cleared_from_their_centre` | This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens. |
-| R20 | `platform_reason.action_download_mark_is_each_systems` | Each system marks downloaded files its own way (the quarantine attribute on macOS, the Mark of the Web on Windows) and offers the action that removes its own mark. Linux marks no downloaded file. |
-| R21 | `platform_reason.action_executable_permission_is_unix` | Not on Windows: a file runs there because of its extension, not because of an executable permission. |
-| R22 | `platform_reason.action_take_note_uses_notepad` | macOS provides Quick Note (Fn+Q) instead of opening a plain-text notes file. |
-| R23 | `platform_reason.action_mirroring_is_the_systems_projection_menu` | No toggle on Linux: GNOME and KDE choose Duplicate in their own Super+P display switcher; bind that key as a keystroke. |
-| R24 | `platform_reason.action_navigation_layer_switch_is_karabiner` | macOS only: these switch the navigation layer kept inside Karabiner-Elements. On Windows and Linux the layer follows the key held down and has no switch to set. |
-| R25 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open. |
-| R26 | `platform_reason.action_continuous_swipe_is_macos` | macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions. |
+| R14 | `platform_reason.action_media_stop_key_is_not_on_macos` | Not on macOS: macOS has no stop key, only play and pause. |
+| R15 | `platform_reason.action_recording_starts_from_the_capture_tool` | This system records the screen from its own capture tool (the macOS Screenshot toolbar, the GNOME or KDE screenshot tool), which the equivalent action opens. |
+| R16 | `platform_reason.action_copilot_is_windows` | Windows only: this action presses the Copilot key (Win+Shift+F23), which opens what Windows binds to it. macOS and Linux have no Copilot: bind the assistant you use as an app or a keystroke instead. |
+| R17 | `platform_reason.layer_spotlight_is_macos` | macOS only: this action opens Spotlight, the search of macOS. On Windows or Linux, bind your desktop's own search shortcut as a keystroke instead. |
+| R18 | `platform_reason.action_bluetooth_power_is_not_public_on_macos` | Not on macOS: macOS lets no application switch Bluetooth on or off. |
+| R19 | `platform_reason.action_apple_shortcuts_are_macos` | macOS only: Apple Shortcuts exist only on macOS. Elsewhere, run a command or a program instead. |
+| R20 | `platform_reason.action_notifications_are_cleared_from_their_centre` | This system lets no application dismiss notifications: clear them in the notification centre, which the equivalent action opens. |
+| R21 | `platform_reason.action_do_not_disturb_is_not_public` | Linux only: Windows and macOS let no application switch their do not disturb; the notification center has the switch. |
+| R22 | `platform_reason.action_download_mark_is_each_systems` | Each system marks downloaded files its own way (the quarantine attribute on macOS, the Mark of the Web on Windows) and offers the action that removes its own mark. Linux marks no downloaded file. |
+| R23 | `platform_reason.action_executable_permission_is_unix` | Not on Windows: a file runs there because of its extension, not because of an executable permission. |
+| R24 | `platform_reason.action_take_note_uses_notepad` | macOS provides Quick Note (Fn+Q) instead of opening a plain-text notes file. |
+| R25 | `platform_reason.action_mirroring_is_the_systems_projection_menu` | No toggle on Linux: GNOME and KDE choose Duplicate in their own Super+P display switcher; bind that key as a keystroke. |
+| R26 | `platform_reason.action_navigation_layer_switch_is_karabiner` | macOS only: these switch the navigation layer kept inside Karabiner-Elements. On Windows and Linux the layer follows the key held down and has no switch to set. |
+| R27 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open. |
+| R28 | `platform_reason.action_continuous_swipe_is_macos` | macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions. |
