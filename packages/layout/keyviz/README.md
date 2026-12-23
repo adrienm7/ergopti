@@ -157,7 +157,8 @@ to assistive technology what the key means on that page. A `pressed` state makes
 them in words. An `action` says what a key runs, such as
 `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start', corner: 'q' }`. It draws the sign over the words,
 and the character the key usually types in its corner. The words wrap at a readable size and are never squeezed; a
-soft hyphen says where one breaks. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let
+soft hyphen says where one breaks. A `tooltip` is what a hovering pointer shows; a key
+drawn as a figure has none. An editor passes `onMove({from, to, copy})` to let
 the reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting
 `layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:
 
