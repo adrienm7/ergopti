@@ -482,7 +482,7 @@ class UserHotstringWorker {
 		this.stage := "", this.task := 0, this.event := 0, this.cancelled := false
 		this.timer := ObjBindMethod(this, "Run")
 		this.paths := [], this.pending := 0
-		this.cleanupReported := false
+		this.cleanupReported := false, this.finishing := false
 	}
 
 	start() {
@@ -572,6 +572,16 @@ class UserHotstringWorker {
 	}
 
 	Finish(ExitCode, Stdout, Stderr) {
+		; The cleanup deletes files, long enough for the poll timer to interrupt it,
+		; find the pending result and deliver it a second time. One expression reads
+		; and takes the claim: AutoHotkey interrupts a thread between lines only.
+		if this.finishing || !(this.finishing := true)
+			return false
+		try return this.Deliver(ExitCode, Stdout, Stderr)
+		finally this.finishing := false
+	}
+
+	Deliver(ExitCode, Stdout, Stderr) {
 		; ShellRunner only delivers after its complete native Job is quiescent.
 		if IsObject(this.task) && !UserCodeAcknowledged(this.task.terminate())
 			return false
