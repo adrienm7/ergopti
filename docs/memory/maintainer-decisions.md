@@ -5,6 +5,22 @@
 Settled product and engineering choices. Do not raise them again unless the
 named constraint changes; a change of mind comes from the maintainer.
 
+## The next stable release of the app is 2.0.0, not 1.3 (2026-12-23)
+
+The maintainer chose 2.0.0 for what was planned as v1.3: the windows, the site, the features and the source tree all
+changed. Older entries keep the number of their time: « v1.3 » there names this same release, so what waits for « after
+v1.3 » (the WebView and macOS floors) waits for 2.0.0 to be out. One exception: `_shared` becomes `common` before the
+release, with a probe left at the old place for the Linux updaters already installed (chosen the same day, knowing it
+delays the release). The Ergopti layout keeps its own number,
+2.2.2: a text that shows both says which is the app's. Action: set the number with a `Release-As: 2.0.0` commit (skill
+`release-to-main`) only when the maintainer asks for the release.
+
+## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
+
+Every parameterised action (run a program, search the web, wrap the selection, the AI ones…) can be a step of a
+workflow. A shortcut can belong to one physical keyboard, after a design the maintainer has seen. The older Ergopti
+layouts (2.1, 2.0, 1.1) get no plus drawing of their own: the standard one with the plus tap-hold keys stays.
+
 ## Tap dance: five taps, two shipped double taps, none on Backspace (2026-12-22)
 
 Decided by the maintainer on 2026-12-22.

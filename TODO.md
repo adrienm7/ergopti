@@ -22,7 +22,7 @@ This file lists features and fixes. The checks only real hardware can answer are
 - [ ] **CI has installed and launched the built package, and updated a published version, on the three systems** since the
       move to `apps/ergoptia/src/`.
 
-## After 1.3: what works without the Accessibility permission (2026-12-23)
+## After 2.0: what works without the Accessibility permission (2026-12-23)
 
 - [ ] **[macOS] Start everything that does not need Accessibility before it is granted.** Since 2026-12-23 the app keeps
       a menu-bar icon that names the missing permission and never closes by itself, but the rest of the boot
@@ -439,7 +439,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
-- [ ] **A line for the v1.3 release notes (Windows).** No file holds such lines: the workflow writes the notes from the
+- [ ] **A line for the v2.0 release notes (Windows).** No file holds such lines: the workflow writes the notes from the
       commits. To add by hand: « Quitting or reloading Ergoptia while one of its windows was opening could crash it. ». The
       crash was in the published code before the reload line too: 4 of 13 exits on hosted Windows, none in 65 since the fix.
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
@@ -660,10 +660,12 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       test tables of `ai`, `updater` and `metrics` (2026-12-22). Left, in order: `gestures` (prepared in
       `tools/maintainer/package-moves/`), `actions` and `workflows`, `shortcuts`, the driver halves of `tap-hold`,
       the drivers' own tests, then part 2 of the app in a quiet window (plan 9.8 and 9.12).
-- [ ] **Rename `_shared` to `common`, after v1.3** (plan 9.8, decided on 2026-12-22). One atomic change of the name
-      everywhere, the packages included: a checkout-only rename would leave every resolver accepting two names for ever.
-      It waits for v1.3 because the Linux updaters already installed probe `_shared/build_stamp.txt` in what they
-      download. It then ends the one exception to the `src/common` of the module template.
+- [ ] **Rename `_shared` to `common`, before v2.0** (plan 9.8; the maintainer moved it before the release on 2026-12-23).
+      One atomic change of the name everywhere, the packages included: a checkout-only rename would leave every resolver
+      accepting two names for ever. It lands last, when no other branch is open. The Linux updaters already installed
+      probe `_shared/build_stamp.txt` in what they download: the 2.0.0 packages keep that one file at its old place, and
+      an update from each published version is proven on the real packages. It then ends the one exception to the
+      `src/common` of the module template.
 - [ ] **Site package imports, once the app batch empties the root** (maintainer, 2026-12-19; site batch 0ae6cb8e).
       `apps/site/package.json` opens a package scope over the site, so it declares `#lib/*` (also kept in the root
       `package.json`, which the mover rewrites and the rename drill needs when it moves the site out of `apps/site`)
@@ -829,9 +831,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **Where a tray setting shows its help (2026-12-16).** Each of the 17 tray settings that needed a help text
       says its effect in its own label in the 21 locales (`docs/audits/accessibility/tray-settings-help-review.json`,
       `npm run test:menu-settings-help-review`). Review that choice. Meanwhile: the labels carry the help.
-- [ ] **Older Ergopti versions (2.1, 2.0, 1.1) have no plus `.keylayout` (2026-12-17).** Their plus view is the
-      standard layout with the plus tap-hold keys. Decide whether to write their plus `.keylayout`. Meanwhile: that
-      view stays.
 - [ ] **Menu commands and workflow steps still unbound (2026-12-20).** The `menu_command` action and workflow step
       name a tray row by its manifest reference (`<menu_key>/<row>`, « Several actions on one binding are a
       workflow » in the decisions). Not bindable yet: rows drawn by `list` providers (each hotstring feature check,
@@ -842,9 +841,10 @@ Each names the default kept meanwhile; an answer moves into the item or into
       `llm_screen_full`, `llm_screen_error`, `llm_live_prompt_toggle`, `llm_translate_context`,
       `llm_translate_selection`. Decide whether these become steps (a `run_action` parameter, or one step each).
       Meanwhile: they stay unbindable.
-- [ ] **108. Per-device physical bindings.** Deferred until designed: the collision, source, modifier and output
-      joins of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only
-      `native_code` and `mods`. Decide whether and how to design it. Meanwhile: bindings are not per device.
+- [ ] **108. Per-device physical bindings, for v2.0** (maintainer, 2026-12-23). The same key does different things on two
+      keyboards. Design first, shown to the maintainer before any code: the collision, source, modifier and output joins
+      of a shortcut bound to a key position on one device; `keyboard_hook.capture_position` hands only `native_code` and
+      `mods`.
 - [ ] **Windows audit item 36, the updater's first trusted PowerShell host** ([2026-10-28 audit](docs/audits/windows-2026-10-28/README.md)).
       The inactive « original23 » collector (`tools/ci/run-windows-updater-original-diagnostic-cohort.cjs`) needs a
       first trusted PowerShell host, which a PowerShell script cannot acquire for itself before it runs: a native
@@ -855,7 +855,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
 
 - [ ] Create the `@ergopti` npm organisation and the PyPI projects of the packages, and link both to GitHub trusted
       publishing (2026-12-17; restructure plan section 9.5).
-- [ ] With v1.3, once that organisation exists: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`,
+- [ ] With v2.0, once that organisation exists: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`,
       `layouts` and `analyzer` (decided on 2026-12-23, in place of `keyviz` alone). They are prepared; their `private`
       flags go in one last commit, just before the maintainer publishes each first version.
 
