@@ -31,7 +31,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_ROOT = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const UI_ROOT = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 
 // Platform and driver names as the hosts and the manifest spell them.
 const PLATFORM_NAMES = ['windows', 'macos', 'linux', 'ahk', 'hs', 'win', 'mac', 'darwin', 'win32'];

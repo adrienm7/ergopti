@@ -23,7 +23,7 @@ from types import ModuleType
 
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = "apps/ergoptia/macos/launcher"
+PACKAGE = "apps/ergoptia/src/macos/launcher"
 CATALOGUE = "tools/diagnostics/fixtures/vhd-daemon-report-xctest-cases.json"
 SELF = "tools/diagnostics/vhd_daemon_report_xctest_receiver.py"
 SUPERVISOR = "tools/diagnostics/macos_owned_process.py"

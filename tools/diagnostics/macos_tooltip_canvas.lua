@@ -85,7 +85,7 @@ end
 guarded(function()
 	assert(hs.processInfo.version == config.expected_version, "unexpected native runtime version")
 	assert(hs.screen.mainScreen(), "no native GUI screen")
-	local root = config.source_root .. "/apps/ergoptia"
+	local root = config.source_root .. "/apps/ergoptia/src"
 	package.path = root .. "/macos/?.lua;" .. root .. "/macos/?/init.lua;"
 		.. root .. "/_shared/?.lua;" .. root .. "/_shared/?/init.lua;" .. package.path
 	-- Logging/locale and unrelated input-tag persistence are isolated. Constants,

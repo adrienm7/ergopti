@@ -42,7 +42,7 @@ const { parse } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const DATA = path.join(SHARED, 'dictionary', 'data');
 const OUT_DIR = path.join(DATA, 'dictionaries');
 const SOURCES = path.join(OUT_DIR, 'sources.json');

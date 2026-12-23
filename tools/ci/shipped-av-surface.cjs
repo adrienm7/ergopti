@@ -284,8 +284,8 @@ function linuxFiles(root) {
 		.readFileSync(path.join(root, 'tools', 'build', 'build-linux-driver.sh'), 'utf8')
 		.replace(/\\\n/g, ' ');
 	const variables = {
-		LINUX_SRC: 'apps/ergoptia/linux',
-		SHARED_SRC: 'apps/ergoptia/_shared',
+		LINUX_SRC: 'apps/ergoptia/src/linux',
+		SHARED_SRC: 'apps/ergoptia/src/_shared',
 		REPO_ROOT: ''
 	};
 	for (const [name, value] of Object.entries(variables)) {
@@ -308,7 +308,7 @@ function linuxFiles(root) {
 		}
 	}
 	const helpers = fs.readFileSync(
-		path.join(root, 'apps', 'ergoptia', 'linux', 'install', 'xkb_helpers.sh'),
+		path.join(root, 'apps', 'ergoptia', 'src', 'linux', 'install', 'xkb_helpers.sh'),
 		'utf8'
 	);
 	// The checkout folders the helpers copy from, through the paths manifest.
@@ -333,7 +333,7 @@ function fileLists(root = ROOT) {
 		windows: windowsFiles(root),
 		// The AutoHotkey sources compiled into Ergoptia.exe (the tests folders
 		// stay out, as windows-exe-av-surface.cjs readSourceFiles reads them).
-		windows_script: tracked(root, ['apps/ergoptia/windows']).filter(
+		windows_script: tracked(root, ['apps/ergoptia/src/windows']).filter(
 			(file) => file.endsWith('.ahk') && !file.split('/').includes('tests')
 		),
 		macos: macosFiles(root),

@@ -34,7 +34,7 @@ const context = vm.createContext({
 });
 vm.runInContext(
 	fs.readFileSync(
-		path.join(__dirname, '../../apps/ergoptia/_shared/ui/token_prompt/script.js'),
+		path.join(__dirname, '../../apps/ergoptia/src/_shared/ui/token_prompt/script.js'),
 		'utf8'
 	),
 	context
@@ -55,7 +55,7 @@ assert.equal(
 
 // pck-01: the token is a secret, typed in a masked field with no autofill
 const html = fs.readFileSync(
-	path.join(__dirname, '../../apps/ergoptia/_shared/ui/token_prompt/index.html'),
+	path.join(__dirname, '../../apps/ergoptia/src/_shared/ui/token_prompt/index.html'),
 	'utf8'
 );
 const field = html.match(/<input[^>]*id="token-input"[^>]*>/s);

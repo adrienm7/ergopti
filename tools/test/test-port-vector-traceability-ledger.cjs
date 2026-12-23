@@ -23,18 +23,18 @@ const { spawnSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const GATE = 'tools/test/test-port-vector-traceability.cjs';
 const LEDGER = 'tools/test/port-vector-traceability-baseline.json';
-const MIRROR_DIR = 'apps/ergoptia/macos/tests/unit/core/lifecycle/adapters';
+const MIRROR_DIR = 'apps/ergoptia/src/macos/tests/unit/core/lifecycle/adapters';
 const MIRROR = `${MIRROR_DIR}/test_adapter_contract_vectors_input_and_system.lua`;
 const INPUTS = [
 	GATE,
 	LEDGER,
 	'tools/lib/load-cjs-module.cjs',
-	'apps/ergoptia/_shared/core/ports',
+	'apps/ergoptia/src/_shared/core/ports',
 	MIRROR_DIR,
-	'apps/ergoptia/windows/tests/unit/platform/system/test_adapter_contract_vectors_system.ahk',
-	'apps/ergoptia/windows/tests/unit/platform/system/test_adapter_contract_vectors.ahk',
-	'apps/ergoptia/linux/tests/unit/platform/focus/atspi/test_secure_field_detector.lua',
-	'apps/ergoptia/linux/tests/unit/platform/system/test_tray_menu_adapter.lua'
+	'apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_contract_vectors_system.ahk',
+	'apps/ergoptia/src/windows/tests/unit/platform/system/test_adapter_contract_vectors.ahk',
+	'apps/ergoptia/src/linux/tests/unit/platform/focus/atspi/test_secure_field_detector.lua',
+	'apps/ergoptia/src/linux/tests/unit/platform/system/test_tray_menu_adapter.lua'
 ];
 // A vector the mirror traces, and one of a port it does not trace at all.
 const TRACED = 'is_running_returns_boolean';

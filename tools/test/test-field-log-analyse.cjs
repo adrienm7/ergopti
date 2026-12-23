@@ -167,14 +167,14 @@ check('the lifecycle categories without a driver vector still read their lines',
 
 check('every budget is the value its declaration holds', () => {
 	const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
-	const toml = read('apps/ergoptia/_shared/core/timing/data/constants.toml');
+	const toml = read('apps/ergoptia/src/_shared/core/timing/data/constants.toml');
 	const logger = toml.slice(toml.indexOf('\n[logger]'));
 	const hotpath = Number(logger.match(/^hotpath_slow_ms = (\d+)/m)[1]);
 	assert.equal(described.budgets['hotpath:'], hotpath);
 	assert.equal(
 		described.budgets['main_thread.hold'],
 		Number(
-			read('apps/ergoptia/macos/core/lifecycle/engine/main_thread_hold.lua').match(
+			read('apps/ergoptia/src/macos/core/lifecycle/engine/main_thread_hold.lua').match(
 				/^\s*COUNT_MS = (\d+)/m
 			)[1]
 		)
@@ -182,7 +182,7 @@ check('every budget is the value its declaration holds', () => {
 	assert.equal(
 		described.budgets['preferences.save'],
 		Number(
-			read('apps/ergoptia/macos/settings/engine/preferences/preferences.lua').match(
+			read('apps/ergoptia/src/macos/settings/engine/preferences/preferences.lua').match(
 				/^local SLOW_SAVE_REPORT_MS = (\d+)/m
 			)[1]
 		)
@@ -190,7 +190,7 @@ check('every budget is the value its declaration holds', () => {
 	assert.equal(
 		described.budgets['keystats.ingest'],
 		Number(
-			read('apps/ergoptia/macos/metrics/engine/journal/ingest_trace.lua').match(
+			read('apps/ergoptia/src/macos/metrics/engine/journal/ingest_trace.lua').match(
 				/^M\.REPORT_THRESHOLD_MS = (\d+)/m
 			)[1]
 		)
@@ -208,7 +208,7 @@ check('every budget is the value its declaration holds', () => {
 		['llm.ttft', 'prediction_display_ms']
 	])
 		assert.equal(described.budgets[prefix], key(name), `${prefix} reads [budgets] ${name}`);
-	const windows = read('apps/ergoptia/windows/metrics/engine/perf/hotpath_profiler.ahk');
+	const windows = read('apps/ergoptia/src/windows/metrics/engine/perf/hotpath_profiler.ahk');
 	assert.equal(
 		described.segments['UIA.SelectionPoll'],
 		Number(windows.match(/"UIA\.SelectionPoll", (\d+(?:\.\d+)?)/)[1])
@@ -226,13 +226,13 @@ try {
 				edit(fs.readFileSync(path.join(ROOT, relative), 'utf8'))
 			);
 		};
-		copy('apps/ergoptia/_shared/core/timing/data/constants.toml');
-		copy('apps/ergoptia/macos/core/lifecycle/engine/main_thread_hold.lua');
-		copy('apps/ergoptia/macos/settings/engine/preferences/preferences.lua', (text) =>
+		copy('apps/ergoptia/src/_shared/core/timing/data/constants.toml');
+		copy('apps/ergoptia/src/macos/core/lifecycle/engine/main_thread_hold.lua');
+		copy('apps/ergoptia/src/macos/settings/engine/preferences/preferences.lua', (text) =>
 			text.replace(/^local SLOW_SAVE_REPORT_MS = /m, 'local SAVE_REPORT_MS = ')
 		);
-		copy('apps/ergoptia/macos/metrics/engine/journal/ingest_trace.lua');
-		copy('apps/ergoptia/windows/metrics/engine/perf/hotpath_profiler.ahk');
+		copy('apps/ergoptia/src/macos/metrics/engine/journal/ingest_trace.lua');
+		copy('apps/ergoptia/src/windows/metrics/engine/perf/hotpath_profiler.ahk');
 		const run = analyse(['--repo', repo, '--describe']);
 		assert.notEqual(run.status, 0, 'a moved declaration must fail the run');
 		assert.match(run.stderr, /preferences\.lua no longer declares the preferences\.save budget/);

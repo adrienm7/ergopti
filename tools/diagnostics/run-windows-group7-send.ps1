@@ -34,7 +34,7 @@ $RuntimeVersion = (Get-Item -LiteralPath $Runtime).VersionInfo.FileVersion
 if ($RuntimeVersion -cnotmatch '^2[.]0[.]26(?:[.]0)?$') { throw 'Use pinned AutoHotkey 2.0.26 x64.' }
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'Use a new output directory to preserve existing evidence.' }
 $Repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$WindowsRoot = Join-Path $Repository 'apps/ergoptia/windows'
+$WindowsRoot = Join-Path $Repository 'apps/ergoptia/src/windows'
 $Probe = Join-Path $WindowsRoot 'tests/hardware/group7_send_receiving.ahk'
 $Dll = Join-Path $WindowsRoot 'vendor/ergopti_nav_owner.dll'
 $Manifest = Join-Path $WindowsRoot 'vendor/ergopti_nav_owner.manifest.json'

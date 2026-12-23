@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const plus = path.resolve(__dirname, '../../apps/ergoptia');
+const plus = path.resolve(__dirname, '../../apps/ergoptia/src');
 const linux = path.join(plus, 'linux');
 const sharedUi = path.join(plus, '_shared/ui');
 

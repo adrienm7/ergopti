@@ -203,6 +203,7 @@ function shippedRule(relative, trigger) {
 		live.ROOT,
 		'apps',
 		'ergoptia',
+		'src',
 		'_shared',
 		'hotstrings',
 		'data',
@@ -292,7 +293,7 @@ function backupNames(session, pattern) {
  */
 function registryVersion(relative) {
 	const text = fs.readFileSync(
-		path.join(live.ROOT, 'apps', 'ergoptia', '_shared', relative),
+		path.join(live.ROOT, 'apps', 'ergoptia', 'src', '_shared', relative),
 		'utf8'
 	);
 	return Number(/^current_version = (\d+)/m.exec(text)[1]);
@@ -308,6 +309,7 @@ function oldestVersion() {
 			live.ROOT,
 			'apps',
 			'ergoptia',
+			'src',
 			'_shared',
 			'settings',
 			'data',
@@ -550,7 +552,7 @@ const CHECKS = [
 			const budget = Number(
 				/^driver_reload_ms\s*=\s*(\d+)/m.exec(
 					fs.readFileSync(
-						path.join(live.ROOT, 'apps/ergoptia/_shared/core/timing/data/constants.toml'),
+						path.join(live.ROOT, 'apps/ergoptia/src/_shared/core/timing/data/constants.toml'),
 						'utf8'
 					)
 				)?.[1]
@@ -1481,7 +1483,10 @@ const CHECKS = [
 			if (skip) return notExecuted(skip);
 			const { samples } = JSON.parse(
 				fs.readFileSync(
-					path.join(live.ROOT, 'apps/ergoptia/_shared/tests/corpus/hotstrings/family_samples.json'),
+					path.join(
+						live.ROOT,
+						'apps/ergoptia/src/_shared/tests/corpus/hotstrings/family_samples.json'
+					),
 					'utf8'
 				)
 			);
@@ -1963,6 +1968,7 @@ const CHECKS = [
 					live.ROOT,
 					'apps',
 					'ergoptia',
+					'src',
 					'_shared',
 					'core',
 					'timing',

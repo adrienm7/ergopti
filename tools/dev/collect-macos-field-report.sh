@@ -22,7 +22,7 @@
 # no developer app exists), asks it through the clone folder it declares to run
 # every Debug field check, the diagnostics collection and the Ollama and MLX
 # download flows (diagnostics/engine/field_run/field_run.lua; contract in
-# apps/ergoptia/macos/diagnostics/data/field_run.json), waits for its done marker
+# apps/ergoptia/src/macos/diagnostics/data/field_run.json), waits for its done marker
 # until the request's own deadline plus a grace, and copies its results.
 #
 # The analysis: tools/dev/field-log-analyse.py, the analyser the three
@@ -58,7 +58,7 @@
 #
 # The TODO summary: tools/dev/field-todo-summary.py maps every point of
 # TODO-tests-macos.md « To confirm on the Mac » to its verdict in todo_summary.md and
-# todo_summary.json (apps/ergoptia/macos/diagnostics/data/field_todo_coverage.json).
+# todo_summary.json (apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json).
 #
 # The machine facts (tools/dev/macos-field-diagnostics.sh): every Ergopti
 # launcher, embedded Hammerspoon and owned runtime helper at the start, before
@@ -101,8 +101,8 @@ REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
 # shellcheck source=macos-field-shell-checks.sh
 . "$REPO_ROOT/tools/dev/macos-field-shell-checks.sh"
 # shellcheck source=field-report-git.sh
@@ -118,7 +118,7 @@ bash "$REPO_ROOT/tools/dev/macos-accept-xcode-license.sh" \
 set +e
 # The folders and file names come from their shared declarations, never from
 # a copy here (tools/dev/field-report-paths.py).
-field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/_shared")" \
+field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
 	|| { printf '[field-report] ERROR: cannot resolve the driver folders.\n' >&2; exit 1; }
 eval "${field_paths}"
 # The application folder name, the last name of the default logs folder; the
@@ -128,7 +128,7 @@ export APP_FOLDER
 # shellcheck source=../lib/_generated/paths.env
 . "${REPO_ROOT}/tools/lib/_generated/paths.env"
 BUNDLED_HOTSTRINGS="${P_ERGOPTIA_HOTSTRINGS_CATALOGUE}"
-FIELD_RUN_SPEC="apps/ergoptia/macos/diagnostics/data/field_run.json"
+FIELD_RUN_SPEC="apps/ergoptia/src/macos/diagnostics/data/field_run.json"
 # How long the collector keeps waiting for done after the request's own
 # deadline (the declared default, which covers every step at its bound): the
 # app needs a moment to settle the last step, run the guard and write done.
@@ -145,7 +145,7 @@ FIELD_RUN_RELOAD_RETRIES=2
 # M.DEADLINE_SECONDS of onboarding/engine/accessibility_wait.lua (600 s): the readiness
 # budget covers that wait and two minutes of boot.
 FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS="$(sed -n 's/^M\.DEADLINE_SECONDS = \([0-9][0-9]*\)$/\1/p' \
-	"${REPO_ROOT}/apps/ergoptia/macos/onboarding/engine/accessibility_wait.lua")"
+	"${REPO_ROOT}/apps/ergoptia/src/macos/onboarding/engine/accessibility_wait.lua")"
 [ -n "${FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS}" ] \
 	|| { printf '[field-report] ERROR: onboarding/engine/accessibility_wait.lua declares no DEADLINE_SECONDS.\n' >&2; exit 1; }
 FIELD_RUN_READY_SECONDS="${FIELD_RUN_READY_SECONDS_OVERRIDE:-$((FIELD_RUN_ACCESSIBILITY_WAIT_SECONDS + 120))}"
@@ -265,7 +265,7 @@ finalize() {
 	# Resolved again: the app's first boot can write LogsDirPath during the run,
 	# and the folders read at start then pointed at yesterday's logs (field
 	# report 2026-11-05). Which one is said without the path, which names the home.
-	field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/_shared")" \
+	field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
 		&& eval "${field_paths}"
 	if [ "${LOG_DIR}" = "${LOG_DEFAULT_DIR}" ]; then
 		printf '%-28s default folder\n' "log_folder" >> "${steps}"
@@ -728,7 +728,7 @@ run_field_run() {
 	elif [ ! -x "${app_binary}" ]; then
 		stale="no developer app is built"
 	else
-		stale="$(find "${REPO_ROOT}/apps/ergoptia/macos/launcher" "${REPO_ROOT}/tools/build" \
+		stale="$(find "${REPO_ROOT}/apps/ergoptia/src/macos/launcher" "${REPO_ROOT}/tools/build" \
 			-type f -newer "${app_binary}" -print -quit 2>/dev/null)"
 	fi
 	# A readiness left by an app the runner is about to stop would send the

@@ -104,7 +104,7 @@ function scenario(productionCommand, pending = []) {
 		[
 			`package.path = ${JSON.stringify(path.join(at(SHARED_REL), '?.lua'))} .. ";" .. package.path`,
 			'local native_popen, native_execute = io.popen, os.execute',
-			`assert(require("tests.lua.core.runner_poisoned_path").install(${JSON.stringify(at(repoPaths.expand('{ergoptia}')))}))`,
+			`assert(require("tests.lua.core.runner_poisoned_path").install(${JSON.stringify(at(repoPaths.expand('{ergoptia}/src')))}))`,
 			'local Poisoned = require("tests.lua.core.runner_poisoned_path")',
 			'io.write("native=", tostring(io.popen ~= native_popen and Poisoned.native(io.popen) == native_popen',
 			'\tand Poisoned.native(os.execute) == native_execute and Poisoned.native(print) == print), "\\n")',

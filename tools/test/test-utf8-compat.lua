@@ -43,8 +43,8 @@ end
 
 -- Always set the path first — this script lives in tools/test/, two levels
 -- below the repo root, and the shared lua modules are under
--- apps/ergoptia/_shared/.
-package.path = "apps/ergoptia/_shared/?.lua" .. ";" .. package.path
+-- apps/ergoptia/src/_shared/.
+package.path = "apps/ergoptia/src/_shared/?.lua" .. ";" .. package.path
 
 local ok, compat = pcall(require, "core.lifecycle.engine.compat.utf8")
 assert_true(ok, "require core.lifecycle.engine.compat.utf8")

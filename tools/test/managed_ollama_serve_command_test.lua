@@ -2,9 +2,9 @@
 --- Exact production metadata-hint and command composition over injected ports.
 local root = assert(arg[1])
 local production = assert(arg[2])
-package.path = root .. "/apps/ergoptia/macos/?.lua;" .. root .. "/apps/ergoptia/_shared/?.lua;"
-	.. production .. "/apps/ergoptia/macos/?.lua;" .. production .. "/apps/ergoptia/_shared/?.lua;"
-	.. production .. "/apps/ergoptia/_shared/?/init.lua;" .. package.path
+package.path = root .. "/apps/ergoptia/src/macos/?.lua;" .. root .. "/apps/ergoptia/src/_shared/?.lua;"
+	.. production .. "/apps/ergoptia/src/macos/?.lua;" .. production .. "/apps/ergoptia/src/_shared/?.lua;"
+	.. production .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
 local APP = require("core.fs.engine.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
@@ -39,7 +39,7 @@ case(function()
 end)
 local files, binary_present, network_calls, python = {}, true, 0, arg[4] or "/fixture/native/python"
 local raw_contract, raw_catalogue = Json.encode(contract), Json.encode(catalogue)
-local driver = root .. "/apps/ergoptia/macos"
+local driver = root .. "/apps/ergoptia/src/macos"
 local receipt_path = native:gsub("/ollama$", "/.ergopti-managed-runtime.json")
 local function seed()
 	files = {
@@ -84,7 +84,7 @@ package.loaded["ai.adapters.python_interpreter"] = { resolve = function() return
 -- production _shared/ tree, which the hs.fs double cannot walk to, and logs its
 -- own load: bind it under a silent logger before the command module needs it.
 package.loaded["core.fs.engine.paths"] = { shared = function(relative)
-	return production .. "/apps/ergoptia/_shared/" .. relative
+	return production .. "/apps/ergoptia/src/_shared/" .. relative
 end }
 package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function() return function() end end })
 require("core.timing.engine.timings")

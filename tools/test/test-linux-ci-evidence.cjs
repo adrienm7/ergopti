@@ -88,7 +88,7 @@ const NATIVE_LUA_EOL = process.platform === 'win32' ? '\r\n' : '\n';
 // The real live-updater probe must expose the same refused HTTP response while
 // its original assertion and exit remain red. No release or network is faked as
 // accepted: these children deliberately stop at the first release-check refusal.
-const updaterProbe = path.join(ROOT, 'apps/ergoptia/linux/tests/hardware/updater/run_live.lua');
+const updaterProbe = path.join(ROOT, 'apps/ergoptia/src/linux/tests/hardware/updater/run_live.lua');
 // The live probe initialises the trusted resolver of its own process. Its simulated
 // backends start no real program, so they only answer that init.
 const RESOLVER_STUB = `package.preload['core.process.engine.system_commands'] = function()
@@ -106,7 +106,7 @@ const updaterLuaPath =
 		path.join(SHARED_DIR, '?', 'init.lua')
 	].join(';') + ';;';
 // The native Linux lane must never certify POSIX observations with Windows Lua.
-const targetCwd = 'C:\\owned checkout\\apps\\ergoptia\\linux';
+const targetCwd = 'C:\\owned checkout\\apps\\ergoptia\\src\\linux';
 const targetArgv = ['tests/run.lua', '--only', 'an exact case with spaces'];
 const goodTarget = { status: 0, stdout: 'LuaJIT 2.1.fixture\nLinux\n', stderr: '' };
 function observeRouting(platform, receipts) {
@@ -1134,7 +1134,7 @@ end
 	// the stand-in luajit answers the runner's registry query with it.
 	const logsRelative = AppDirs.segments('logs.linux', 'linux').join('/');
 	const runnerFixture = path.join(updaterScratch, 'runner');
-	const runnerRelative = 'apps/ergoptia/linux/tests/hardware/updater/run_updater_live.sh';
+	const runnerRelative = 'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_live.sh';
 	const runner = path.join(runnerFixture, runnerRelative);
 	fs.mkdirSync(path.dirname(runner), { recursive: true });
 	fs.copyFileSync(path.join(ROOT, runnerRelative), runner);
@@ -2101,7 +2101,7 @@ for (const [id, buildPackages] of [
 	assert.ok(!words.includes('luajit'), `${id} preparation hides a missing runtime dependency`);
 }
 const firstInstallFixture = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/linux/tests/distro/e2e_install.sh'),
+	path.join(ROOT, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh'),
 	'utf8'
 );
 assert.match(firstInstallFixture, /^mkdir -p "\$\{E2E_HOME\}\/ergopti\/tools\/build"$/m);
@@ -2118,7 +2118,7 @@ assert.ok(
 // copies only part of the checkout, so it must copy each folder that script
 // reads (a missing copy failed every distribution's first installation).
 const xkbHelpers = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/linux/install/xkb_helpers.sh'),
+	path.join(ROOT, 'apps/ergoptia/src/linux/install/xkb_helpers.sh'),
 	'utf8'
 );
 // xkb_helpers.sh reads those folders from the checkout's generated paths.env,
@@ -2262,7 +2262,7 @@ function assertUpdaterAuthentication(step) {
 	assert.strictEqual(pipeline.stepField(step, 'if'), UPDATER_IF);
 	assert.match(
 		step,
-		/^ {8}run: bash apps\/ergoptia\/linux\/tests\/hardware\/updater\/run_updater_live\.sh$/m
+		/^ {8}run: bash apps\/ergoptia\/src\/linux\/tests\/hardware\/updater\/run_updater_live\.sh$/m
 	);
 }
 assertUpdaterAuthentication(updaterStep);
@@ -2701,7 +2701,7 @@ const testLinux = pipeline.job('test-linux');
  */
 function assertLinuxUnitFailureLog(job) {
 	const unit = pipeline.step(job, 'Run the driver unit test suite');
-	assert.strictEqual(pipeline.stepField(unit, 'working-directory'), 'apps/ergoptia/linux');
+	assert.strictEqual(pipeline.stepField(unit, 'working-directory'), 'apps/ergoptia/src/linux');
 	assert.strictEqual(pipeline.stepField(unit, 'id'), 'linux_unit');
 	assert.strictEqual(pipeline.stepField(unit, 'shell'), 'bash');
 	// Only a module-group row the change impact plan keeps runs the Ubuntu suite;
@@ -2718,7 +2718,7 @@ function assertLinuxUnitFailureLog(job) {
 	const reporter = code[2].slice(0, -capture.length);
 	assert.match(
 		reporter,
-		/^node \.\.\/\.\.\/\.\.\/tools\/test\/report\.cjs --name linux-lua --json "\$\{\{ runner\.temp \}\}\/linux-lua\.json" -- luajit tests\/run\.lua --module="\$LINUX_UNIT_GROUP"$/,
+		/^node \.\.\/\.\.\/\.\.\/\.\.\/tools\/test\/report\.cjs --name linux-lua --json "\$\{\{ runner\.temp \}\}\/linux-lua\.json" -- luajit tests\/run\.lua --module="\$LINUX_UNIT_GROUP"$/,
 		'each unit row must run its own module group and write the report its evidence counts'
 	);
 	assert.deepStrictEqual(
@@ -2773,7 +2773,7 @@ const unitLogMutations = [
 	],
 	// A row that runs the whole suite instead of its group.
 	['-- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1', '-- luajit tests/run.lua 2>&1'],
-	['working-directory: apps/ergoptia/linux', 'working-directory: apps/ergoptia'],
+	['working-directory: apps/ergoptia/src/linux', 'working-directory: apps/ergoptia/src'],
 	[
 		"if: matrix.group && steps.unit-scope.outputs.run == 'true'\n        working-directory",
 		'working-directory'
@@ -2848,7 +2848,7 @@ const unitExcerptMutations = [
 	["failure() && !cancelled() && steps.linux_unit.outcome == 'failure'", 'failure()'],
 	['shell: bash', 'shell: sh'],
 	['shell: bash', 'shell: bash\n        continue-on-error: true'],
-	['shell: bash', 'shell: bash\n        working-directory: apps/ergoptia/linux'],
+	['shell: bash', 'shell: bash\n        working-directory: apps/ergoptia/src/linux'],
 	['"$RUNNER_TEMP/linux-unit.log"', '"$RUNNER_TEMP/another.log"'],
 	['"$RUNNER_TEMP/linux-unit.log"', '"$RUNNER_TEMP/linux-unit.log" || true'],
 	['node tools/test/linux-unit-failure-excerpt.cjs', 'node tools/test/report.cjs']
@@ -3223,7 +3223,7 @@ assert.deepStrictEqual(distroIntegrationEvidenceProblems(integrationLinux), []);
 // same order, then one row per archive distribution of the authored install
 // map, every row run to the end, and the verdict expecting each row.
 const MODULE_GROUPS_SOURCE = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/linux/tests/support/module_groups.lua'),
+	path.join(ROOT, 'apps/ergoptia/src/linux/tests/support/module_groups.lua'),
 	'utf8'
 );
 const INSTALL_MAP = JSON.parse(

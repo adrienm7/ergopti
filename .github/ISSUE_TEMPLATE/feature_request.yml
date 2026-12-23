@@ -1,7 +1,7 @@
 # .github/ISSUE_TEMPLATE/feature_request.yml
 #
 # The form Ergoptia opens from Debug > Suggest a feature, with the fields of
-# apps/ergoptia/_shared/diagnostics/data/issue_templates.json
+# apps/ergoptia/src/_shared/diagnostics/data/issue_templates.json
 # prefilled by their `id` (pinned by tools/test/test-issue-templates.cjs).
 # Only the title and the proposal are required: the version, driver and system
 # stay, prefilled and optional, so an idea from an old version that already has

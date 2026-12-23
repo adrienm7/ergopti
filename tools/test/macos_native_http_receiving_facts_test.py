@@ -24,7 +24,7 @@ from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SUPPORT = ROOT / "apps/ergoptia/macos/tests/support/core"
+SUPPORT = ROOT / "apps/ergoptia/src/macos/tests/support/core"
 WORKER = SUPPORT.parents[2] / "launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift"
 
 
@@ -44,7 +44,7 @@ CLIENT = load("receiving_fact_client", SUPPORT / "native_http_wire_client_receiv
 # historical whole-source oracles remain unchanged after this first projection.
 NATIVE_FAILURE_STAGE_INVERSE = (
     (
-        '// BEGIN GENERATED NATIVE HTTP FAILURE STAGES\n// Generated from apps/ergoptia/_shared/core/network/data/native_http_failure_stages.json; do not edit this span.\nenum ManagedHTTPFailureStage: String, CaseIterable {\n\tcase policyLoad = "native_policy_load"\n\tcase selectionBound = "native_selection_bound"\n\tcase proxyLookup = "native_proxy_lookup"\n\tcase proxyDictionary = "native_proxy_dictionary"\n\tcase routeEmpty = "native_route_empty"\n\tcase certificateLoad = "native_certificate_load"\n\tcase lookupDeadline = "native_lookup_deadline"\n\tcase dispatchDeadline = "native_dispatch_deadline"\n\tcase sessionTerminal = "native_session_terminal"\n\n\tfunc permits(reason: String) -> Bool {\n\t\tswitch self {\n\t\tcase .policyLoad: return ["unavailable"].contains(reason)\n\t\tcase .selectionBound: return ["unavailable"].contains(reason)\n\t\tcase .proxyLookup: return ["unavailable"].contains(reason)\n\t\tcase .proxyDictionary: return ["proxy"].contains(reason)\n\t\tcase .routeEmpty: return ["unavailable"].contains(reason)\n\t\tcase .certificateLoad: return ["certificate"].contains(reason)\n\t\tcase .lookupDeadline: return ["deadline"].contains(reason)\n\t\tcase .dispatchDeadline: return ["deadline"].contains(reason)\n\t\tcase .sessionTerminal: return ["deadline", "cancelled", "offline", "certificate", "proxy", "connect", "unavailable", "protocol", "content_encoding"].contains(reason)\n\t\t}\n\t}\n}\n// END GENERATED NATIVE HTTP FAILURE STAGES\n\n',
+        '// BEGIN GENERATED NATIVE HTTP FAILURE STAGES\n// Generated from apps/ergoptia/src/_shared/core/network/data/native_http_failure_stages.json; do not edit this span.\nenum ManagedHTTPFailureStage: String, CaseIterable {\n\tcase policyLoad = "native_policy_load"\n\tcase selectionBound = "native_selection_bound"\n\tcase proxyLookup = "native_proxy_lookup"\n\tcase proxyDictionary = "native_proxy_dictionary"\n\tcase routeEmpty = "native_route_empty"\n\tcase certificateLoad = "native_certificate_load"\n\tcase lookupDeadline = "native_lookup_deadline"\n\tcase dispatchDeadline = "native_dispatch_deadline"\n\tcase sessionTerminal = "native_session_terminal"\n\n\tfunc permits(reason: String) -> Bool {\n\t\tswitch self {\n\t\tcase .policyLoad: return ["unavailable"].contains(reason)\n\t\tcase .selectionBound: return ["unavailable"].contains(reason)\n\t\tcase .proxyLookup: return ["unavailable"].contains(reason)\n\t\tcase .proxyDictionary: return ["proxy"].contains(reason)\n\t\tcase .routeEmpty: return ["unavailable"].contains(reason)\n\t\tcase .certificateLoad: return ["certificate"].contains(reason)\n\t\tcase .lookupDeadline: return ["deadline"].contains(reason)\n\t\tcase .dispatchDeadline: return ["deadline"].contains(reason)\n\t\tcase .sessionTerminal: return ["deadline", "cancelled", "offline", "certificate", "proxy", "connect", "unavailable", "protocol", "content_encoding"].contains(reason)\n\t\t}\n\t}\n}\n// END GENERATED NATIVE HTTP FAILURE STAGES\n\n',
         "",
     ),
     (
@@ -243,7 +243,7 @@ def route_kind_observation_projection(source):
 # feature; every historical pin names its first place.
 STRUCTURE_MOVE_INVERSE = (
     (
-        "Contents/Resources/apps/ergoptia/_shared/core/network/data/proxy_policy.json",
+        "Contents/Resources/apps/ergoptia/src/_shared/core/network/data/proxy_policy.json",
         # The historical pin's own place, from before the folder move too.
         # move-folder: history-begin
         "Contents/Resources/static/ergopti_plus/_shared/modules/network/proxy_policy.json",
@@ -907,7 +907,8 @@ class NativeHTTPStageReceiptTests(unittest.TestCase):
     def test07bFixtureDiagnosticsStayOutOfActualJSONResponseStream(self):
         # A separate diagnostic channel is ineffective if the native parent discards it.
         swift = (
-            ROOT / "apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift"
+            ROOT
+            / "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift"
         ).read_text(encoding="utf-8")
         active = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", swift)
         startup = re.search(

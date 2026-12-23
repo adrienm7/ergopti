@@ -24,7 +24,7 @@ from repo_paths import rel  # noqa: E402  (the generated path projection)
 ROOT = Path(
     os.environ.get("ERGOPTI_FAILURE_STAGE_SOURCE_ROOT", Path(__file__).resolve().parents[2])
 )
-MACOS = ROOT / "apps/ergoptia/macos"
+MACOS = ROOT / "apps/ergoptia/src/macos"
 CASES = (
     ("native_policy_load", "unavailable", 78),
     ("native_selection_bound", "unavailable", 78),
@@ -644,7 +644,7 @@ class HostReachability(unittest.TestCase):
 
     def test_every_declared_host_gets_one_head_in_key_order(self):
         hosts = json.loads(
-            (ROOT / "apps/ergoptia/_shared/core/text/data/identifiers.json").read_text()
+            (ROOT / "apps/ergoptia/src/_shared/core/text/data/identifiers.json").read_text()
         )["hosts"]
         lines, requests = self.run_hosts({})
         paths = {"ollama_registry": "v2/"}

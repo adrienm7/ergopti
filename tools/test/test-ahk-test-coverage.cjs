@@ -32,7 +32,7 @@ const assert = require('node:assert/strict');
 const { scriptTokens } = require('../lib/script-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'windows', 'tests');
+const TESTS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');
 const RUN_ALL = path.join(TESTS_DIR, 'run_all.ahk');
 
 /**
@@ -250,7 +250,7 @@ function main() {
 			console.error(`    ${rel}   — add:  #Include ${rel}`);
 		}
 		console.error(
-			'  Wire each into apps/ergoptia/windows/tests/run_all.ahk (or delete it if obsolete).'
+			'  Wire each into apps/ergoptia/src/windows/tests/run_all.ahk (or delete it if obsolete).'
 		);
 		return 1;
 	}

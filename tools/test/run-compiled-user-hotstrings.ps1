@@ -52,7 +52,7 @@ function Get-AdmittedWorkerDependencies {
         @{ bundle = $userCode;
            source = $userCode },
         @{ bundle = 'vendor/ergopti_user_hotstrings.ahk';
-           source = 'apps/ergoptia/windows/vendor/ergopti_user_hotstrings.ahk' }
+           source = 'apps/ergoptia/src/windows/vendor/ergopti_user_hotstrings.ahk' }
     )) {
         $runtimeDigest = (Get-FileHash -LiteralPath (Join-Path $RuntimeRoot $pair.bundle) -Algorithm SHA256).Hash.ToLowerInvariant()
         $sourceDigest = (Get-FileHash -LiteralPath (Join-Path $SourceRoot $pair.source) -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -117,7 +117,7 @@ try {
     $env:ERGOPTI_AHK_RESULTS_FILE = [IO.Path]::GetFullPath($tapFile)
     $env:ERGOPTI_STARTUP_SMOKE_DIR = $null
     $env:ERGOPTI_STARTUP_SMOKE_NONCE = $null
-    $runner = Join-Path $Checkout 'apps/ergoptia/windows/tests/run_all.ahk'
+    $runner = Join-Path $Checkout 'apps/ergoptia/src/windows/tests/run_all.ahk'
     $failure = 'native_launch'
     $probe = [CompiledHotstringsProcess]::new($Executable, $runner, $Checkout,
         (Join-Path $sandbox 'stdout.txt'), (Join-Path $sandbox 'stderr.txt'))

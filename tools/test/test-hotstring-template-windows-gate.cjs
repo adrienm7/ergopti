@@ -217,7 +217,7 @@ assert.strictEqual(saved.template, true, 'windows: with its flag');
 assert.strictEqual(saved.output, 'Hello {clipboard}', 'windows: and its text as written');
 
 // 4. The AutoHotkey sources.
-const WINDOWS = path.join(REPO_ROOT, 'apps/ergoptia/windows');
+const WINDOWS = path.join(REPO_ROOT, 'apps/ergoptia/src/windows');
 const ahk = (relative) => fs.readFileSync(path.join(WINDOWS, relative), 'utf8');
 const loader = ahk('core/text/engine/toml/loader.ahk');
 assert.match(

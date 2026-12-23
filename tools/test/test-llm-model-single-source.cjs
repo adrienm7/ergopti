@@ -29,7 +29,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 
 // The model literal must live ONLY here (its single canonical AHK source).
 const MODEL_SSOT = 'ai/engine/defaults.ahk';

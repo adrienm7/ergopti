@@ -24,11 +24,12 @@ const path = require('node:path');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 const { sourceFingerprint } = require('../build/build-lua-export-host.cjs');
 
-const VENDOR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'windows', 'vendor');
+const VENDOR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'vendor');
 const PIN = path.join(
 	REPO_ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'windows',
 	'shortcuts',
 	'native',

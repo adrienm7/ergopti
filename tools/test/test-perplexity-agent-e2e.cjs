@@ -36,7 +36,7 @@ const { NOT_EXECUTED_MARKER } = require('./validate-ahk-suite-manifest.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps/ergoptia');
+const DRIVERS = path.join(ROOT, 'apps/ergoptia/src');
 const OWNER = appPath('windows/tests/live/perplexity_agent_owner.ahk');
 const LUA_CLIENT = path.join(__dirname, 'fixtures/perplexity-agent-client.lua');
 const AUTOHOTKEY = process.env.ERGOPTI_AHK_EXE || 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';

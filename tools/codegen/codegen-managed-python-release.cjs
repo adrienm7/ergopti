@@ -191,7 +191,7 @@ function generate(root = REPO_ROOT, { check = false } = {}) {
 	const data = JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8'));
 	const identifiers = JSON.parse(fs.readFileSync(path.join(root, IDENTIFIERS), 'utf8'));
 	const uv = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/macos/ai/engine/uv-release.sh'),
+		path.join(root, 'apps/ergoptia/src/macos/ai/engine/uv-release.sh'),
 		'utf8'
 	);
 	const version = uv.match(/^UV_RELEASE_VERSION="([0-9]+\.[0-9]+\.[0-9]+)"$/m);

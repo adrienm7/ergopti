@@ -349,7 +349,7 @@ def verify_build_receipt(raw, source_sha, hashes, helper_hash, run_id, attempt):
 
 def source_paths(root, source_sha):
     """Pin the complete tracked native package input set, including custody helpers."""
-    launcher = "apps/ergoptia/macos/launcher/"
+    launcher = "apps/ergoptia/src/macos/launcher/"
     paths = (
         subprocess.check_output(
             ["git", "ls-tree", "-r", "--name-only", source_sha, "--", launcher], cwd=root
@@ -370,8 +370,8 @@ def source_paths(root, source_sha):
             "tools/diagnostics/program_actions/permission_observation.py",
             "tools/diagnostics/program_actions/test_permission_observation.py",
             "tools/diagnostics/macos_owned_process.py",
-            "apps/ergoptia/macos/shortcuts/adapters/apple_shortcuts_native.lua",
-            "apps/ergoptia/macos/shortcuts/adapters/apple_shortcuts.lua",
+            "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
+            "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
         }
     )
     return sorted(selected)

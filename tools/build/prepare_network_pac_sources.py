@@ -22,10 +22,10 @@ def integer(value, name):
 
 
 def generate(repo, archive, output, msvc_function):
-    catalog_path = "apps/ergoptia/_shared/core/network/data/linux_native_runtime.json"
-    policy_path = "apps/ergoptia/_shared/core/network/data/proxy_policy.json"
+    catalog_path = "apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json"
+    policy_path = "apps/ergoptia/src/_shared/core/network/data/proxy_policy.json"
     defaults_path = rel("updater", "data/defaults.json")
-    helper_path = "apps/ergoptia/_shared/core/network/data/pac_helpers.js"
+    helper_path = "apps/ergoptia/src/_shared/core/network/data/pac_helpers.js"
     catalog = json.loads((repo / catalog_path).read_text(encoding="utf-8"))
     # The canonical Linux source authority already pins the shared JS VM.
     authorities = catalog["network_runtime"]["portable"]["flatpak_sources"]
@@ -86,11 +86,11 @@ def generate(repo, archive, output, msvc_function):
         policy_path,
         defaults_path,
         helper_path,
-        "apps/ergoptia/_shared/core/network/native/pac_runtime.c",
-        "apps/ergoptia/_shared/core/network/native/pac_runtime.h",
-        "apps/ergoptia/windows/shortcuts/native/ergopti_network_pac_platform.c",
-        "apps/ergoptia/windows/shortcuts/native/ergopti_network_pac_platform.h",
-        "apps/ergoptia/windows/shortcuts/native/ergopti_network_pac.c",
+        "apps/ergoptia/src/_shared/core/network/native/pac_runtime.c",
+        "apps/ergoptia/src/_shared/core/network/native/pac_runtime.h",
+        "apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac_platform.c",
+        "apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac_platform.h",
+        "apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac.c",
         "tools/build/build_windows_nav_owner.ps1",
         "tools/build/build_windows_network_pac.ps1",
         "tools/build/prepare_network_pac_sources.py",

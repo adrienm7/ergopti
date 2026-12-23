@@ -330,7 +330,7 @@ check('real unchanged driver help tail', () => assert.equal(helpReceipt(normalHe
 // (--pointer) once left it stale, and only the Nix E2E job refused it.
 check('the pinned help is the daemon print_usage text', () => {
 	const daemon = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/linux/ergopti_hotstrings.lua'),
+		path.join(root, 'apps/ergoptia/src/linux/ergopti_hotstrings.lua'),
 		'utf8'
 	);
 	const body = daemon.match(/\nlocal function print_usage\(\)\n[\s\S]*?\nend\n/);
@@ -359,7 +359,7 @@ check('the pinned help is the daemon print_usage text', () => {
 			encoding: 'utf8',
 			env: {
 				...process.env,
-				ERGOPTI_APP_DIRS: path.join(root, 'apps/ergoptia/_shared/core/fs/engine/app_dirs.lua'),
+				ERGOPTI_APP_DIRS: path.join(root, 'apps/ergoptia/src/_shared/core/fs/engine/app_dirs.lua'),
 				ERGOPTI_USAGE: body[0]
 			}
 		}

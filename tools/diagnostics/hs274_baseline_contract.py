@@ -15,7 +15,7 @@ import argparse
 import re
 import sys
 
-CONSUMER = "apps/ergoptia/macos/metrics/engine/capture/physical_baseline.lua"
+CONSUMER = "apps/ergoptia/src/macos/metrics/engine/capture/physical_baseline.lua"
 PRODUCER = "tools/diagnostics/hs274-stream-source.hpp"
 READER = "tools/diagnostics/hs274_baseline_frames.py"
 CLI = "tools/diagnostics/hs274-stream-baseline-client.hpp"

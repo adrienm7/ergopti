@@ -34,7 +34,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '../../apps/ergoptia');
+const ROOT = path.join(__dirname, '../../apps/ergoptia/src');
 
 const PASS = '✓';
 const FAIL = '✗';

@@ -31,8 +31,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps', 'ergoptia', 'windows');
-const MAC = path.join(ROOT, 'apps', 'ergoptia', 'macos');
+const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const MAC = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
 
 let failures = 0;
 
@@ -45,7 +45,7 @@ function check(label, condition, detail) {
 }
 
 function exists(rel) {
-	return fs.existsSync(path.join(ROOT, 'apps', 'ergoptia', rel));
+	return fs.existsSync(path.join(ROOT, 'apps', 'ergoptia', 'src', rel));
 }
 
 // =====================================================================

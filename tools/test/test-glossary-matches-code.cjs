@@ -32,7 +32,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'apps', 'ergoptia');
+const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const PORTS_DIR = path.join(BASE, '_shared', 'core', 'ports');
 
 const GLOSSARIES = ['docs/glossary.md', 'apps/ergoptia/docs/glossary.md'];

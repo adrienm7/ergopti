@@ -6,9 +6,9 @@ local readers_root = assert(arg[3])
 -- Each driver's reader runs on its own interpreter: LuaJIT for Linux, Lua 5.4
 -- (as Hammerspoon embeds) for macOS.
 local drivers = { (assert(arg[4], 'the driver whose reader runs')) }
-package.path = root .. '/apps/ergoptia/linux/?.lua;'
-	.. root .. '/apps/ergoptia/_shared/?.lua;'
-	.. root .. '/apps/ergoptia/_shared/?/init.lua;' .. package.path
+package.path = root .. '/apps/ergoptia/src/linux/?.lua;'
+	.. root .. '/apps/ergoptia/src/_shared/?.lua;'
+	.. root .. '/apps/ergoptia/src/_shared/?/init.lua;' .. package.path
 local json = require('core.text.engine.json')
 local logger = {}
 for _, name in ipairs({ 'debug', 'info', 'trace', 'done', 'start', 'success' }) do
@@ -72,7 +72,7 @@ end
 local codes = { 'c', 'bg', 'tg', 'qg', 'pg', 'hx', 'hp', 'w', 'w_bg' }
 local today = os.date('%Y-%m-%d')
 for _, driver in ipairs(drivers) do
-	local reader = assert(loadfile(readers_root .. '/apps/ergoptia/' .. driver .. '/metrics/engine/reader/sqlite_reader.lua'))()
+	local reader = assert(loadfile(readers_root .. '/apps/ergoptia/src/' .. driver .. '/metrics/engine/reader/sqlite_reader.lua'))()
 	local manifest = reader.read_manifest(database, '2020-01-01', today)
 	for _, day in ipairs({ '2020-01-01', today }) do
 		for _, app in ipairs({ 'app-a', 'app-b' }) do

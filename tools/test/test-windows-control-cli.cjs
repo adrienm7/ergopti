@@ -69,7 +69,7 @@ assert.match(
 );
 const spec = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/_shared/diagnostics/data/control/driver_control.json'),
+		path.join(ROOT, 'apps/ergoptia/src/_shared/diagnostics/data/control/driver_control.json'),
 		'utf8'
 	)
 );

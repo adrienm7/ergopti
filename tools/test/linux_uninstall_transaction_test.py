@@ -16,10 +16,12 @@ import tomllib
 import unittest
 
 ROOT = Path(sys.argv.pop(1)).resolve()
-DRIVER = ROOT / "apps/ergoptia/linux"
+DRIVER = ROOT / "apps/ergoptia/src/linux"
 # The application folder under XDG_CONFIG_HOME, read from the one declaration.
 _APP_DIRS = tomllib.loads(
-    (ROOT / "apps/ergoptia/_shared/core/fs/data/paths/app_dirs.toml").read_text(encoding="utf-8")
+    (ROOT / "apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml").read_text(
+        encoding="utf-8"
+    )
 )
 # The folder is the application name of manifest/products.json, the field [app] names.
 FOLDER = json.loads((ROOT / "manifest/products.json").read_text(encoding="utf-8"))["products"][

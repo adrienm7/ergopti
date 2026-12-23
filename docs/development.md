@@ -29,7 +29,7 @@ Install [AutoHotkey v2](https://www.autohotkey.com/), then run the driver
 straight from the clone:
 
 ```powershell
-AutoHotkey64.exe apps\ergoptia\windows\ErgoptiPlus.ahk
+AutoHotkey64.exe apps\ergoptia\src\windows\ErgoptiPlus.ahk
 ```
 
 Source files are UTF-8 **with BOM** + LF — run `npm run test:ahk-encoding` after
@@ -53,7 +53,7 @@ same time** — they compete for the same event taps.
 
 ## Linux driver (alpha)
 
-The daemon lives in [`apps/ergoptia/linux/`](../apps/ergoptia/linux/)
+The daemon lives in [`apps/ergoptia/src/linux/`](../apps/ergoptia/src/linux/)
 (entry: `ergopti_hotstrings.lua`, launcher: `install/ergopti-hotstrings`). It runs
 the tap-holds and the navigation layer itself, in its keyboard hook
 (`platform/remap/`); no external remapper is needed.
@@ -66,8 +66,8 @@ runs it.
 **1. Dependencies**
 
 ```bash
-bash apps/ergoptia/linux/install.sh             # deps, files, permissions, autostart
-bash apps/ergoptia/linux/install.sh --no-deps   # …same, minus the package installs
+bash apps/ergoptia/src/linux/install.sh             # deps, files, permissions, autostart
+bash apps/ergoptia/src/linux/install.sh --no-deps   # …same, minus the package installs
 ```
 
 | Package                         | Without it                                                                                                                                                                                                                                                         |
@@ -101,7 +101,7 @@ may do neither. `install.sh` handles it; re-run just that part (after a kernel
 update, say) with:
 
 ```bash
-bash apps/ergoptia/linux/install.sh --setup-perms
+bash apps/ergoptia/src/linux/install.sh --setup-perms
 ```
 
 It adds you to **both** `input` and `uinput`, drops `uinput` into
@@ -121,7 +121,7 @@ engine needs, and it is why `uaccess` is deliberately not used here.
 **3. Run it from the clone**
 
 ```bash
-cd apps/ergoptia/linux
+cd apps/ergoptia/src/linux
 luajit ergopti_hotstrings.lua --dry-run    # log matches, inject nothing
 luajit ergopti_hotstrings.lua --tray       # the real thing, with a tray icon
 ```
@@ -145,22 +145,22 @@ falls back to the TOML definitions bundled in `_shared/hotstrings/data/catalogue
 **4. Before trusting it on your own keyboard**
 
 The driver is alpha and has never been validated on real hardware.
-[`HARDWARE.md`](../apps/ergoptia/linux/HARDWARE.md) is the checklist for
+[`HARDWARE.md`](../apps/ergoptia/src/linux/HARDWARE.md) is the checklist for
 everything CI cannot answer — capture under X11 and Wayland, the keymap dump, the
 grab, the tray — and most of it is scripted:
 
 ```bash
-bash apps/ergoptia/linux/tests/hardware/core/validate.sh
+bash apps/ergoptia/src/linux/tests/hardware/core/validate.sh
 ```
 
 ## Tests and quality gates
 
-| Suite                     | Command                                                   |
-| ------------------------- | --------------------------------------------------------- |
-| Site + cross-driver gates | `npm run test:js`                                         |
-| macOS driver (Lua)        | `cd apps/ergoptia/macos && lua tests/run.lua`             |
-| Windows driver (AHK)      | run `apps/ergoptia/windows/tests/run_all.ahk` with AHK v2 |
-| Linux driver              | `npm run test:linux`                                      |
+| Suite                     | Command                                                       |
+| ------------------------- | ------------------------------------------------------------- |
+| Site + cross-driver gates | `npm run test:js`                                             |
+| macOS driver (Lua)        | `cd apps/ergoptia/src/macos && lua tests/run.lua`             |
+| Windows driver (AHK)      | run `apps/ergoptia/src/windows/tests/run_all.ahk` with AHK v2 |
+| Linux driver              | `npm run test:linux`                                          |
 
 House rules: every bug fix ships with a regression test, and the shared
 constants between drivers are pinned by single-source parity tests — see

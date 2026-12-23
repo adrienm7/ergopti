@@ -79,6 +79,7 @@ const MACOS_REMAP_ACTIONS_PATH = path.join(
 	REPO_ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'keyboard',
 	'data',

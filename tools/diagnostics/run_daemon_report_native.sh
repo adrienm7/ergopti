@@ -27,7 +27,7 @@ classes=(
 )
 total=33
 set +e
-swift test --package-path apps/ergoptia/macos/launcher \
+swift test --package-path apps/ergoptia/src/macos/launcher \
   --scratch-path "$root/swift" \
   --filter '(^|[.])(OwnedVirtualHIDDaemonReportTests|OwnedVirtualHIDDaemonReportMainOperationTests|OwnedVirtualHIDDaemonReportPurposeQueryTests|OwnedVirtualHIDDaemonReportWorkerTests)([/.]|$)' \
   2>&1 | tee "$transcript"

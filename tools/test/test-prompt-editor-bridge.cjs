@@ -44,8 +44,8 @@ const FRONT_DIR = repoPaths.rel('lab.ui', 'prompt_editor');
 const SCRIPT = `${FRONT_DIR}/script.js`;
 const INDEX = `${FRONT_DIR}/index.html`;
 const HOST_BRIDGE = repoPaths.rel('lab.ui', 'host_bridge.js');
-const WIN_HOST = 'apps/ergoptia/windows/ai/ui/prompt_editor/init.ahk';
-const WIN_MENU = 'apps/ergoptia/windows/ai/ui/menu/profiles.ahk';
+const WIN_HOST = 'apps/ergoptia/src/windows/ai/ui/prompt_editor/init.ahk';
+const WIN_MENU = 'apps/ergoptia/src/windows/ai/ui/menu/profiles.ahk';
 
 let total_pass = 0;
 let total_fail = 0;

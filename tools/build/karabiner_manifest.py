@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 MANIFEST = (
     Path(__file__).resolve().parents[2]
-    / "apps/ergoptia/macos/vendor/karabiner-elements/manifest.json"
+    / "apps/ergoptia/src/macos/vendor/karabiner-elements/manifest.json"
 )
 FIELDS = ("version", "file_name", "sha256", "source_url")
 # The DMG's size in bytes: onboarding shows the download's progress against it

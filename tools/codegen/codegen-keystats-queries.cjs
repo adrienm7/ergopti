@@ -40,10 +40,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE = 'apps/ergoptia/_shared/metrics/data/db/queries.sql';
+const SOURCE = 'apps/ergoptia/src/_shared/metrics/data/db/queries.sql';
 // Written into the metrics package; its mount serves the file at the old engine path.
 const LUA_OUTPUT = require('../lib/repo-paths.cjs').rel('metrics', '_generated', 'queries.lua');
-const AHK_OUTPUT = 'apps/ergoptia/windows/_generated/keystats_queries.ahk';
+const AHK_OUTPUT = 'apps/ergoptia/src/windows/_generated/keystats_queries.ahk';
 
 // The dialects every query is compiled for. "native" is the in-process engine
 // spelling (macOS, Windows); "cli_json" is the Linux sqlite3 -json spelling.

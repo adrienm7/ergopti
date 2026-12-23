@@ -1,6 +1,6 @@
 # tools/test/test-linux-native-dialog-titles.py
 """Real public captions, cancellation and results of Ergopti's own dialog host
-(apps/ergoptia/linux/core/ui/ui/dialog_host.lua) on an owned X11 display.
+(apps/ergoptia/src/linux/core/ui/ui/dialog_host.lua) on an owned X11 display.
 
 Requires Node 22, LuaJIT, GTK 3, Xvfb and libXtst. Run inside dbus-run-session;
 optional signed runtime prefixes are supplied through the ordinary environment.
@@ -124,7 +124,7 @@ root = (
 xvfb = shutil.which("Xvfb")
 lua = shutil.which("luajit")
 assert xvfb and lua, "native title profile requires actual Xvfb and LuaJIT"
-host = root / "apps/ergoptia/linux/core/ui/ui/dialog_host.lua"
+host = root / "apps/ergoptia/src/linux/core/ui/ui/dialog_host.lua"
 assert host.is_file(), "the owned dialog host must exist"
 r, w = os.pipe()
 server = subprocess.Popen(
@@ -290,11 +290,11 @@ try:
                 check=True,
                 timeout=10,
             )
-            shared = root / "apps/ergoptia/_shared"
-            driver = root / "apps/ergoptia/linux"
+            shared = root / "apps/ergoptia/src/_shared"
+            driver = root / "apps/ergoptia/src/linux"
             package_path = ";".join(
                 [
-                    str(policy_root / "apps/ergoptia/_shared/?.lua"),
+                    str(policy_root / "apps/ergoptia/src/_shared/?.lua"),
                     str(driver / "?.lua"),
                     str(driver / "?/init.lua"),
                     str(shared / "?.lua"),

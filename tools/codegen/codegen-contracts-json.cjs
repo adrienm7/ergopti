@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Port Contracts JSON Generator
  * DESCRIPTION:
- * Emits apps/ergoptia/_shared/core/ports/contracts.json from the authoritative
+ * Emits apps/ergoptia/src/_shared/core/ports/contracts.json from the authoritative
  * portContract definitions in _shared/core/ports/*.spec.js. This collapses the four
  * hand-maintained method/arity mirrors (the macOS PORT_CONTRACTS Lua table, the
  * AHK ADAPTER_* maps, and the JS HS_ADAPTERS stubs) into a single machine

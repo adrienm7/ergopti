@@ -40,7 +40,7 @@ const { fillCatalogue } = require('../lib/products.cjs');
 const { GLIBC_CEILING } = require('./check-elf-glibc-ceiling.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DATA_DIR = path.join(ROOT, 'apps/ergoptia/_shared');
+const DATA_DIR = path.join(ROOT, 'apps/ergoptia/src/_shared');
 
 /** The catalogue every other locale mirrors, read for an unshipped language. */
 const CANONICAL_LOCALE = 'en';

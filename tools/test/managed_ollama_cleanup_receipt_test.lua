@@ -2,7 +2,7 @@
 --- Literal portable receiving vectors; no native daemon or SDK authority.
 local source = debug.getinfo(1, "S").source:sub(2)
 local root = assert(source:match("^(.*)/tools/test/managed_ollama_cleanup_receipt_test%.lua$"))
-package.path = root .. "/apps/ergoptia/_shared/?.lua;" .. package.path
+package.path = root .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path
 local Json = require("core.text.engine.json")
 local Receipt = require("core.lifecycle.engine.core.managed_ollama_cleanup_receipt")
 local expected = {

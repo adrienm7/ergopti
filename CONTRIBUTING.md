@@ -22,13 +22,13 @@ This repo contains:
 - The **Ergopti website** (SvelteKit, `src/`)
 - The **driver files** distributed to users, under `apps/ergoptia/`, one
   directory per platform:
-  - `apps/ergoptia/windows/` — AutoHotkey v2 driver (entrypoint
+  - `apps/ergoptia/src/windows/` — AutoHotkey v2 driver (entrypoint
     `ErgoptiPlus.ahk`)
-  - `apps/ergoptia/macos/` — Hammerspoon / Lua driver (entrypoint
+  - `apps/ergoptia/src/macos/` — Hammerspoon / Lua driver (entrypoint
     `init.lua`)
-  - `apps/ergoptia/linux/` — Lua hotstrings daemon (entrypoint
+  - `apps/ergoptia/src/linux/` — Lua hotstrings daemon (entrypoint
     `ergopti_hotstrings.lua`)
-- The **cross-driver shared layer** under `apps/ergoptia/_shared/`: the
+- The **cross-driver shared layer** under `apps/ergoptia/src/_shared/`: the
   hotstring TOML catalogues, locales, the domain spec, and the feature
   manifest that the code generators read.
 
@@ -83,13 +83,13 @@ PR.
 | Command                           | What it covers                                                                                                                 |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `npm run test:js`                 | Shared domain pipeline: port compliance, manifest/priority parity, translation audit, strict conventions, architecture diagram |
-| `npm run test:hs`                 | macOS (Hammerspoon / Lua) unit + meta suite — `apps/ergoptia/macos/tests/run.lua`                                              |
-| `npm run test:linux`              | Linux (LuaJIT) suite — `apps/ergoptia/linux/tests/run.lua`                                                                     |
+| `npm run test:hs`                 | macOS (Hammerspoon / Lua) unit + meta suite — `apps/ergoptia/src/macos/tests/run.lua`                                          |
+| `npm run test:linux`              | Linux (LuaJIT) suite — `apps/ergoptia/src/linux/tests/run.lua`                                                                 |
 | `npm run test:ahk-encoding`       | Verifies every `.ahk` file is UTF-8 **BOM + LF** (AHK v2 aborts silently on encoding drift)                                    |
 | `npm run lint:conventions:strict` | Banner alignment, spacing and section-header rules (the commit gate)                                                           |
 
 The Windows AHK unit suite runs from
-`apps/ergoptia/windows/tests/run_all.ahk` (driven on a Windows runner in
+`apps/ergoptia/src/windows/tests/run_all.ahk` (driven on a Windows runner in
 CI). Locally, run it with AutoHotkey v2; pass `--only <substring>` to run a
 single test by a distinctive slug.
 
@@ -119,7 +119,7 @@ manifest); CI fails the build if a generated file drifts from its source.
 
 ## 🔒 Private AHK file workflow
 
-The public `apps/ergoptia/windows/ErgoptiPlus.ahk` is stripped of the
+The public `apps/ergoptia/src/windows/ErgoptiPlus.ahk` is stripped of the
 maintainer's personal shortcuts (the `2/ PERSONAL SHORTCUTS` section) — that
 section lives only in a **private** copy of the file and must never be pushed
 here. The strip keeps the surrounding `3/ LAYOUT MODIFICATION` section intact.
@@ -127,7 +127,7 @@ here. The strip keeps the surrounding `3/ LAYOUT MODIFICATION` section intact.
 A **gitignored** one-line pointer tells the tooling where your private file is:
 
 ```text
-apps/ergoptia/windows/.local_ahk_path   ← absolute path to your private
+apps/ergoptia/src/windows/.local_ahk_path   ← absolute path to your private
                                                 ErgoptiPlus.ahk (never committed)
 ```
 

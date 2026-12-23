@@ -135,7 +135,7 @@ function confirmMacosVersion(selected, productVersion) {
 
 const MODULE_GROUPS = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/macos/tests/support/module_groups.lua'
+	'../../apps/ergoptia/src/macos/tests/support/module_groups.lua'
 );
 let unitGroupNames;
 // The module group the Integration stage runs instead of a Unit cell.

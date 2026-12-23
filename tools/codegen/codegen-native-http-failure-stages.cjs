@@ -4,11 +4,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = 'apps/ergoptia/_shared/core/network/data/native_http_failure_stages.json';
+const SOURCE = 'apps/ergoptia/src/_shared/core/network/data/native_http_failure_stages.json';
 const OUTPUTS = {
-	swift: 'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
-	python: 'apps/ergoptia/macos/core/network/adapters/native_http.py',
-	go: 'apps/ergoptia/_shared/core/network/native/go/native_http/transport.go'
+	swift: 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
+	python: 'apps/ergoptia/src/macos/core/network/adapters/native_http.py',
+	go: 'apps/ergoptia/src/_shared/core/network/native/go/native_http/transport.go'
 };
 const MARKER = 'GENERATED NATIVE HTTP FAILURE STAGES';
 

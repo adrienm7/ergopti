@@ -9,7 +9,7 @@
  * runner. The replay refuses a filter whose count differs on the runner, so
  * this check finds the same mismatch here, before a dispatch is spent: every
  * filter must match exactly the declared number of Test("...") names in
- * apps/ergoptia/windows/tests, and the total must add up.
+ * apps/ergoptia/src/windows/tests, and the total must add up.
  */
 
 'use strict';
@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS = path.join(ROOT, 'apps/ergoptia/windows/tests');
+const TESTS = path.join(ROOT, 'apps/ergoptia/src/windows/tests');
 const SELECTION = path.join(ROOT, '.github/ci/ahk-replay/windows-report-sharing-20261124.json');
 
 /** @returns {string[]} Every .ahk file below a directory. */

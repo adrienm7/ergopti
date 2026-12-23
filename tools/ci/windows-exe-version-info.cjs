@@ -11,9 +11,9 @@ const { app } = require('../lib/identifiers.cjs');
 const metadata = require('../lib/app-metadata.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const ENTRY = `apps/ergoptia/windows/${app.ahk}`;
-const BUNDLE = 'apps/ergoptia/windows/core/lifecycle/engine/bundle.ahk';
-const INCLUDE = 'apps/ergoptia/windows/_generated/exe_version_info.ahk';
+const ENTRY = `apps/ergoptia/src/windows/${app.ahk}`;
+const BUNDLE = 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk';
+const INCLUDE = 'apps/ergoptia/src/windows/_generated/exe_version_info.ahk';
 const UNSTAMPED_VERSION = '0.0.0-dev';
 
 // Ahk2Exe directive -> Windows FileVersionInfo property.

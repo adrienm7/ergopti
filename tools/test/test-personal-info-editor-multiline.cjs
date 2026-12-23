@@ -63,7 +63,7 @@ const context = {
 vm.createContext(context);
 const script = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/_shared/ui/personal_info_editor/script.js'
+	'../../apps/ergoptia/src/_shared/ui/personal_info_editor/script.js'
 );
 vm.runInContext(fs.readFileSync(script, 'utf8'), context);
 const original = 'first\r\nsecond\rthird\nfourth';

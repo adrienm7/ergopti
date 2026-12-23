@@ -2,9 +2,9 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: apps/ergoptia/_shared/layouts/data/mac_keycodes.json
-// Source: apps/ergoptia/_shared/layouts/data/keycodes/physical_keys.json
-// Source: apps/ergoptia/_shared/layouts/data/keycodes/hid_usages.json
+// Source: apps/ergoptia/src/_shared/layouts/data/mac_keycodes.json
+// Source: apps/ergoptia/src/_shared/layouts/data/keycodes/physical_keys.json
+// Source: apps/ergoptia/src/_shared/layouts/data/keycodes/hid_usages.json
 // Run: npm run codegen:layout-editor-tables:js
 // ==========================================
 

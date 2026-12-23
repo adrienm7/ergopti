@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium, webkit } = require('playwright');
 const { stripHtmlBlocks } = require('../../lib/html-strip.cjs');
-const ui = path.resolve(__dirname, '../../../apps/ergoptia/_shared/ui/model_browser');
+const ui = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui/model_browser');
 (async () => {
 	for (const name of (process.env.ERGOPTI_MODEL_BROWSER_BROWSERS || 'chromium,webkit').split(',')) {
 		assert.ok(name === 'chromium' || name === 'webkit', 'unknown browser');

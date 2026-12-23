@@ -13,7 +13,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 
-const ui = path.join(__dirname, '../../apps/ergoptia/_shared/ui');
+const ui = path.join(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const source = fs.readFileSync(path.join(ui, 'hotstring_editor/script.js'), 'utf8');
 const marker = source.indexOf('// ======= 15/ Event Wiring');
 assert.ok(marker > 0, 'the editor script keeps its event-wiring section');

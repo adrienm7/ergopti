@@ -6,10 +6,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
-const shared = path.join(root, 'apps/ergoptia/_shared');
+const shared = path.join(root, 'apps/ergoptia/src/_shared');
 const output = path.join(
 	root,
-	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift'
+	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift'
 );
 
 function strictJSON(bytes) {
@@ -186,7 +186,7 @@ function renderOutputs(bootstrapBytes, proxyBytes, environmentBytes) {
 	// native producer. Keep their bytes owned by the canonical JSON policies.
 	if (!Buffer.isBuffer(environmentBytes)) throw new Error('Serve environment bytes are required.');
 	strictJSON(environmentBytes);
-	const go = path.join(root, 'apps/ergoptia/_shared/core/network/native/go/native_http');
+	const go = path.join(root, 'apps/ergoptia/src/_shared/core/network/native/go/native_http');
 	return new Map([
 		[output, Buffer.from(render(bootstrapBytes, proxyBytes))],
 		[path.join(go, 'managed_ollama_bootstrap.json'), bootstrapBytes],

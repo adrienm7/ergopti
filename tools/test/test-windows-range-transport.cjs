@@ -22,7 +22,7 @@ const errors = [];
 try {
 	const fixture = path.resolve(
 		__dirname,
-		'../../apps/ergoptia/windows/tests/fixtures/core/webview_range_transport_fixture.ahk'
+		'../../apps/ergoptia/src/windows/tests/fixtures/core/webview_range_transport_fixture.ahk'
 	);
 	const result = spawnSync(ahk, ['/ErrorStdOut', fixture, path.join(root, 'native')], {
 		windowsHide: true,

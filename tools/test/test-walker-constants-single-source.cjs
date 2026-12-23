@@ -39,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const P = (rel) => path.join(ROOT, 'apps/ergoptia', rel);
+const P = (rel) => path.join(ROOT, 'apps/ergoptia/src', rel);
 
 const SHARED = '_shared/metrics/engine/aggregator/helpers.lua';
 const AHK_WALKER = 'windows/metrics/engine/walker/walker_core.ahk';

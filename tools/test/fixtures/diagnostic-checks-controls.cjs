@@ -9,7 +9,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 exports.run = function run(root) {
-	const shared = path.join(root, 'apps/ergoptia/_shared');
+	const shared = path.join(root, 'apps/ergoptia/src/_shared');
 	const schema = JSON.parse(
 		fs.readFileSync(path.join(shared, 'diagnostics/data/schema.json'), 'utf8')
 	);

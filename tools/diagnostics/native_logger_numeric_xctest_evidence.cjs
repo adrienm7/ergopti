@@ -115,8 +115,8 @@ const INPUTS = Object.freeze([
 	'tools/diagnostics/native_pac_source_evidence.cjs',
 	'tools/diagnostics/item36_xctest_evidence.cjs',
 	'tools/ci/dev-release-qualification.cjs',
-	'apps/ergoptia/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
-	'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift'
+	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
+	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift'
 ]);
 function sourceReceipt(repository, epoch) {
 	const admitted = context(epoch.candidate, epoch.run_id, epoch.run_attempt, epoch.architecture);
@@ -130,7 +130,7 @@ function sourceReceipt(repository, epoch) {
 		if (!fs.lstatSync(file).isFile()) throw new Error('Numeric logger source refused.');
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 	}
-	const relative = `apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/${CLASS}.swift`;
+	const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${CLASS}.swift`;
 	if (!Object.hasOwn(sources, relative)) throw new Error('Numeric logger tests unavailable.');
 	const actual = [
 		...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)

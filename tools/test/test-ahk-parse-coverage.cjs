@@ -37,7 +37,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const ENTRY = path.join(DRIVER, 'Ergoptia.ahk');
 const BUNDLE = path.join(DRIVER, 'build', 'static_bundle.zip');
 const BUNDLE_BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');

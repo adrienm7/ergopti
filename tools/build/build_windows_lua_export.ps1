@@ -7,9 +7,9 @@ param([string]$SourceArchive = '', [switch]$Publish)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\windows\build\native\lua_export'
-$NativeSource = Join-Path $RepoRoot 'apps\ergoptia\windows\shortcuts\native'
-$SharedRoot = Join-Path $RepoRoot 'apps\ergoptia\_shared'
+$BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\src\windows\build\native\lua_export'
+$NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\shortcuts\native'
+$SharedRoot = Join-Path $RepoRoot 'apps\ergoptia\src\_shared'
 $NativeBuilder = Join-Path $PSScriptRoot 'build_windows_nav_owner.ps1'
 if (Test-Path -LiteralPath $BuildRoot) { Remove-Item -LiteralPath $BuildRoot -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null
@@ -154,7 +154,7 @@ $Artifact = [ordered]@{ schema_version = 1; lua_release = $Pin.lua_release; lua_
 $ArtifactPath = Join-Path $BuildRoot 'ergopti_lua_export.json'
 [IO.File]::WriteAllText($ArtifactPath, ($Artifact | ConvertTo-Json -Compress) + "`n", [Text.UTF8Encoding]::new($false))
 if ($Publish) {
-	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\windows\vendor'
+	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
 	Copy-Item -LiteralPath $Executable -Destination (Join-Path $Vendor 'ergopti_lua_export.exe')
 	Copy-Item -LiteralPath $ArtifactPath -Destination (Join-Path $Vendor 'ergopti_lua_export.json')
 }

@@ -49,7 +49,7 @@ const { spawnSync } = require('child_process');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia');
+const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const SHARED = appPath('_shared');
 
 // Floors. A guard that inspects nothing passes for free, so each phase declares

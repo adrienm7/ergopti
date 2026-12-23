@@ -5,8 +5,8 @@
 -- the CPU figures are medians of `samples` runs and only support them.
 local root = assert(arg[1], "repository root required")
 local samples = tonumber(arg[2]) or 7
-local driver = root .. "/apps/ergoptia/linux"
-local shared = root .. "/apps/ergoptia/_shared"
+local driver = root .. "/apps/ergoptia/src/linux"
+local shared = root .. "/apps/ergoptia/src/_shared"
 package.path = table.concat({
 	driver .. "/?.lua", driver .. "/?/init.lua", shared .. "/?.lua", shared .. "/?/init.lua",
 	driver .. "/tests/?.lua", driver .. "/tests/?/init.lua", package.path,
@@ -145,9 +145,9 @@ do
 		handle:close()
 		return content
 	end
-	local registry = slurp(root .. "/apps/ergoptia/_shared/settings/data/config_schema/migrations.toml")
+	local registry = slurp(root .. "/apps/ergoptia/src/_shared/settings/data/config_schema/migrations.toml")
 	local packs = {}
-	for path in io.popen("find '" .. root .. "/apps/ergoptia/_shared/hotstrings/data/catalogue' -name '*.toml'"):lines() do
+	for path in io.popen("find '" .. root .. "/apps/ergoptia/src/_shared/hotstrings/data/catalogue' -name '*.toml'"):lines() do
 		packs[#packs + 1] = slurp(path)
 	end
 	local decode_ms, reader_ms = {}, {}

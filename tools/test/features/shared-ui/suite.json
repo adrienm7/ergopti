@@ -217,7 +217,7 @@
 			"cmd": "node",
 			"args": [
 				"tools/test/test-linux-document-lease.cjs",
-				"apps/ergoptia/_shared/ui/host_bridge.js"
+				"apps/ergoptia/src/_shared/ui/host_bridge.js"
 			],
 			"repro": "npm run test:linux-document-lease"
 		},

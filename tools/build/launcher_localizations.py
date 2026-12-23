@@ -15,7 +15,8 @@ import sys
 
 
 LOCALE_ORDER = (
-    Path(__file__).resolve().parents[2] / "apps/ergoptia/_shared/core/i18n/data/locale_order.json"
+    Path(__file__).resolve().parents[2]
+    / "apps/ergoptia/src/_shared/core/i18n/data/locale_order.json"
 )
 
 # The driver's locale codes macOS spells differently: Norwegian is Bokmål

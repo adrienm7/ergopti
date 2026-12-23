@@ -37,7 +37,7 @@ const {
 } = require('./lib/menu-row-text.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const WALKER = path.join(WINDOWS, 'tests', 'fixtures', 'menu', 'tray_rows_walker.ahk');
 const FEATURES = path.join(WINDOWS, '_generated', 'features_manifest.ahk');
 const MENU_MANIFEST = path.join(WINDOWS, '..', '_shared', 'menu', 'data', 'menu_manifest.json');

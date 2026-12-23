@@ -4,7 +4,7 @@
 --- MODULE: Hotstring TOML Loader (Linux)
 --- DESCRIPTION:
 --- Loads hotstring definitions from TOML files that follow the schema defined
---- in apps/ergoptia/_shared/hotstrings/data/catalogue/schema.md. Delegates all
+--- in apps/ergoptia/src/_shared/hotstrings/data/catalogue/schema.md. Delegates all
 --- TOML parsing to the shared toml_codec.reader module so the two
 --- implementations cannot diverge.
 ---

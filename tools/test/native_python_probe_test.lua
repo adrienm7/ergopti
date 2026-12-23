@@ -4,12 +4,12 @@ local source = debug.getinfo(1, "S").source:sub(2)
 local root = assert(source:match("^(.*)/tools/test/native_python_probe_test%.lua$"))
 local repository = arg[1] or root
 -- The provider names its folders through the generated app_dirs table.
-package.path = root .. "/apps/ergoptia/_shared/?.lua;" .. package.path
+package.path = root .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
 local APP = require("core.fs.engine.app_dirs").macos.folder_name
 package.loaded["core.logger.engine.logger"] = { error = function() end }
-local Parser = assert(loadfile(repository .. "/apps/ergoptia/macos/ai/adapters/python_interpreter.lua"))()
-local locator = assert(loadfile(root .. "/apps/ergoptia/_shared/core/lifecycle/engine/core/managed_python_locator.lua"))()
+local Parser = assert(loadfile(repository .. "/apps/ergoptia/src/macos/ai/adapters/python_interpreter.lua"))()
+local locator = assert(loadfile(root .. "/apps/ergoptia/src/_shared/core/lifecycle/engine/core/managed_python_locator.lua"))()
 local cases, assertions = 0, 0
 local function check(value, expected, label)
 	assert(value == expected, label or "private Python receiving assertion"); assertions = assertions + 1
@@ -104,9 +104,9 @@ local function with_case(options, callback)
 			return true
 		end,
 	}
-	fixture.probe = assert(loadfile(root .. "/apps/ergoptia/macos/ai/adapters/native_python_probe.lua"))()
+	fixture.probe = assert(loadfile(root .. "/apps/ergoptia/src/macos/ai/adapters/native_python_probe.lua"))()
 	package.loaded["ai.adapters.native_python_probe"] = fixture.probe
-	fixture.provider = assert(loadfile(root .. "/apps/ergoptia/macos/ai/engine/bootstrap/managed_native_python.lua"))()
+	fixture.provider = assert(loadfile(root .. "/apps/ergoptia/src/macos/ai/engine/bootstrap/managed_native_python.lua"))()
 	function fixture.finish(status, closed, stderr)
 		local task = assert(fixture.tasks[1])
 		task.done(status or 0, fixture.header, stderr or "")

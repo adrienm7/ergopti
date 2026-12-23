@@ -35,7 +35,7 @@ const { chromium } = require('playwright');
 const { folderName } = require('../lib/app-dirs.cjs');
 const APP_FOLDER = folderName('macos');
 
-const ROOT = path.resolve(__dirname, '../../../apps/ergoptia/_shared');
+const ROOT = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared');
 const en = fillCatalogue(
 	JSON.parse(fs.readFileSync(path.join(ROOT, 'core/i18n/data/locales/en.json'), 'utf8'))
 );

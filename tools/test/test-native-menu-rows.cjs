@@ -47,8 +47,8 @@ const { escapeRegExp } = require('../lib/text-escape.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const ROOT = repoPaths.REPO_ROOT;
-const APP_REL = repoPaths.rel('ergoptia');
-const SP = repoPaths.abs('ergoptia');
+const APP_REL = repoPaths.rel('ergoptia', 'src');
+const SP = repoPaths.abs('ergoptia', 'src');
 const BASELINE_PATH = path.join(__dirname, 'native-menu-rows-baseline.json');
 const UPDATE = process.argv.includes('--update-baseline');
 

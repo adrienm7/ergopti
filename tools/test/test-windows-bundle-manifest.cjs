@@ -507,7 +507,7 @@ if (appIds[0] !== appIds[1] || !DRIVER_REL.startsWith(`${repoPaths.ids[appIds[0]
 const registryFolder = JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder;
 const UNIVERSE_PREFIXES = [
 	SHARED_REL,
-	'apps/ergoptia/extensions',
+	'apps/ergoptia/src/extensions',
 	registryFolder,
 	IMG_REL,
 	VENDOR_REL,
@@ -1112,7 +1112,7 @@ if (selection && refs) {
 		['drop', `${SHARED_REL}/ui/host_bridge.js`, 'a script a page loads'],
 		[
 			'drop',
-			'apps/ergoptia/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
+			'apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
 			'a file of a directory the driver lists'
 		],
 		['drop', `${registryFolder}/ergol/ergol.keylayout`, 'a file the registry index names'],

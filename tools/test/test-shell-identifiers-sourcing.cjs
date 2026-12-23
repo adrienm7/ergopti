@@ -45,9 +45,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const IDENTIFIERS_REL = repoPaths.rel('ergoptia.shared', 'core/text/data/identifiers.sh');
-const DRIVERS_ROOT_REL = repoPaths.rel('ergoptia');
+const DRIVERS_ROOT_REL = repoPaths.rel('ergoptia', 'src');
 const BUILD_LINE =
-	/^\. "\$(?:REPO_ROOT|PROJECT_ROOT)\/apps\/ergoptia\/_shared\/core\/text\/data\/identifiers\.sh"$/m;
+	/^\. "\$(?:REPO_ROOT|PROJECT_ROOT)\/apps\/ergoptia\/src\/_shared\/core\/text\/data\/identifiers\.sh"$/m;
 const ANCHOR = String.raw`(\$\{?(?:SCRIPT_DIR|DRIVERS_ROOT)\}?|\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\))`;
 const RELATIVE = String.raw`((?:\/\.\.)*(?:\/_shared)?\/core\/text\/data\/identifiers\.sh)`;
 const PROPAGATE = String.raw`( \|\| return [1-9][0-9]*)?`;
@@ -84,22 +84,22 @@ function classify(file, text) {
 // Self-test: the runtime form must reach the real file from the script's folder.
 for (const [file, line, expected] of [
 	[
-		'apps/ergoptia/macos/modules/llm/x.sh',
+		'apps/ergoptia/src/macos/modules/llm/x.sh',
 		'. "$SCRIPT_DIR/../../../_shared/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
-		'apps/ergoptia/macos/modules/llm/x.sh',
+		'apps/ergoptia/src/macos/modules/llm/x.sh',
 		'. "$SCRIPT_DIR/../../_shared/core/text/data/identifiers.sh"',
-		'apps/ergoptia/macos/_shared/core/text/data/identifiers.sh'
+		'apps/ergoptia/src/macos/_shared/core/text/data/identifiers.sh'
 	],
 	[
-		'apps/ergoptia/_shared/modules/llm/install/x.sh',
+		'apps/ergoptia/src/_shared/modules/llm/install/x.sh',
 		'. "$SCRIPT_DIR/../../../core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
-		'apps/ergoptia/linux/x.sh',
+		'apps/ergoptia/src/linux/x.sh',
 		'. "${DRIVERS_ROOT}/_shared/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	]
@@ -147,7 +147,7 @@ const linuxBundle = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-dri
 const linuxRequired = /^REQUIRED_FILES=\(\n([\s\S]*?)^\)$/m.exec(linuxBundle);
 assert.ok(linuxRequired, 'build-linux-driver.sh: REQUIRED_FILES list not found');
 // build-linux-driver.sh copies the linux/ and _shared/ trees into every Linux package.
-const LINUX_BUNDLED = /^apps\/ergoptia\/(?:linux|_shared)\//;
+const LINUX_BUNDLED = /^apps\/ergoptia\/src\/(?:linux|_shared)\//;
 
 const counts = { build: 0, runtime: 0 };
 for (const file of scripts) {

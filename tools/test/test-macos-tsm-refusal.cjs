@@ -43,7 +43,7 @@ const TEST = (name) => `Test Case '-[ErgoptiPlusTests.NumberRowSourceProbeTests 
 // The CI lines name the runner's checkout; the classifier reads only the message.
 const SOURCE = path.join(
 	ROOT,
-	'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift'
+	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift'
 );
 // Verbatim lines of job 127206005395 (run 42014901978, macos-15-intel).
 const UNANSWERED =
@@ -422,7 +422,7 @@ try {
 		const before = body.indexOf(
 			`macos_text_input_agents.sh "${evidence}/text-input-agents.txt" before`
 		);
-		const suite = body.indexOf('swift test --package-path apps/ergoptia/macos/launcher');
+		const suite = body.indexOf('swift test --package-path apps/ergoptia/src/macos/launcher');
 		const after = body.indexOf(
 			`macos_text_input_agents.sh "${evidence}/text-input-agents.txt" after`
 		);

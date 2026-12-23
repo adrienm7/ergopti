@@ -61,11 +61,11 @@
               runHook preInstall
 
               mkdir -p $out/lib/ergopti
-              cp -r apps/ergoptia/linux/. $out/lib/ergopti/
+              cp -r apps/ergoptia/src/linux/. $out/lib/ergopti/
               install -Dm755 build/linux/linux/bin/libergopti_archive_publication.so \
                 $out/lib/ergopti/bin/libergopti_archive_publication.so
               mkdir -p $out/lib/ergopti/_shared
-              cp -r apps/ergoptia/_shared/. $out/lib/ergopti/_shared/
+              cp -r apps/ergoptia/src/_shared/. $out/lib/ergopti/_shared/
               # The layout registry below the driver root, where the packages
               # carry it (layouts/engine/registry/registry.lua bundled_dir): the
               # Ergopti extension inside it supplies SFB reduction, rolls and

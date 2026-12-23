@@ -7,12 +7,12 @@
 		"tree_sha": "e840f3c7fbf6c8e866e398b519c6c08eef45a29c"
 	},
 	"source_files": {
-		"apps/ergoptia/windows/tests/unit/test_updater.ahk": {
+		"apps/ergoptia/src/windows/tests/unit/test_updater.ahk": {
 			"sha256": "bd3fda3a199c2abd58ccca998ac481e5696a5094f763510c97a3e4c28336093a",
 			"git_blob_sha1": "28ca2ae95146e8f670cb2cb88a7b0ce3d1cd6be2",
 			"current_bytes_equal_authentic_original_blob": true
 		},
-		"apps/ergoptia/windows/tests/unit/updater/test_global_config_admission.ahk": {
+		"apps/ergoptia/src/windows/tests/unit/updater/test_global_config_admission.ahk": {
 			"sha256": "e58469018e045b7ddfc147d5898f0a5559dcbb498cbdd18bb1cff6f8da9d9a89",
 			"git_blob_sha1": "8d983d0b8cbe5fc3ab89a1b8b487ff887a3d8f34",
 			"current_bytes_equal_authentic_original_blob": true

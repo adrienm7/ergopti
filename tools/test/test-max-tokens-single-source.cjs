@@ -38,6 +38,7 @@ const SSOT_FILE = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'_shared',
 	'core',
 	'text',
@@ -48,14 +49,14 @@ const SSOT_FILE = path.join(
 
 // Backend adapters that must defer to the shared constant for their default.
 const ADAPTERS = [
-	'apps/ergoptia/windows/ai/engine/api/remote.ahk',
+	'apps/ergoptia/src/windows/ai/engine/api/remote.ahk',
 	// api_ollama.ahk is a redirect shim; the payload builder (where max_tokens
 	// resolves) lives in the api_ollama/ sub-directory after the god-file split.
-	'apps/ergoptia/windows/ai/engine/api_ollama/ollama_payload.ahk',
-	'apps/ergoptia/macos/ai/engine/api/remote.lua',
+	'apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_payload.ahk',
+	'apps/ergoptia/src/macos/ai/engine/api/remote.lua',
 	// The MLX request builder (where max_tokens resolves) moved out of api_mlx.lua
 	// into the api_mlx_inference sibling during the P6 god-file split.
-	'apps/ergoptia/macos/ai/engine/api/mlx_inference.lua'
+	'apps/ergoptia/src/macos/ai/engine/api/mlx_inference.lua'
 ];
 
 // Each builder file must positively reference the shared constant so the default

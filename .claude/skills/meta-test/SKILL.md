@@ -5,7 +5,7 @@ description: Write resilient AHK and Lua tests that inspect driver source (helpe
 
 # Writing source-scanning meta-tests
 
-Meta-tests live in `apps/ergoptia/windows/tests/meta/` and assert
+Meta-tests live in `apps/ergoptia/src/windows/tests/meta/` and assert
 structural invariants — "this hotkey is gated by `#HotIf`", "this constant is
 included before that loader" — that no runtime call can check.
 

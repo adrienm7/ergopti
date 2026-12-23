@@ -666,7 +666,7 @@ Decided by the maintainer on 2026-12-07: the `macos+linux.lua_function`
 count of `tools/audit/shared-literal-inventory.cjs` (100 that day, held by
 `tools/test/shared-literal-inventory-ledger.json`) goes to 0 and stays
 there. A function both Lua drivers carry lives once under
-`apps/ergoptia/_shared/<feature>/engine/` and both drivers require it;
+`apps/ergoptia/src/_shared/<feature>/engine/` and both drivers require it;
 OS calls stay in the driver adapters and are injected into the shared
 module. When the two copies genuinely differ per OS, the common part is
 shared and the difference injected; a pair is never merged when its meaning
@@ -4370,7 +4370,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 - **44 px targets (WCAG 2.5.5) everywhere.** The maintainer chose a 44 by
   44 px minimum for every control over raising each window as it is next
   reworked. Mechanism: one zero-specificity rule in
-  `apps/ergoptia/_shared/ui/theme.css` (token `--theme-target-min`) for
+  `apps/ergoptia/src/_shared/ui/theme.css` (token `--theme-target-min`) for
   the app windows and the Studio frames, and its twin in
   `apps/site/src/web/lib/css/accessibility.css` (`--site-target-min`) for the site. A
   `min-*-size` wins over a page's own height, so a page that wants a smaller
@@ -4766,7 +4766,7 @@ v1.2.1-dev apps lose the remote layout catalogue until they update, and the Linu
 stops working. `static/ergopti/linux` left on 2026-12-21 (plan section 9.8 part 3): its version folders to
 `packages/layout/layouts/catalog/platforms/linux` (`ergopti.linux`), its XKB generator to
 `packages/layout/generator/src/linux/xkb_generation` and its installer to
-`apps/ergoptia/linux/layouts/adapters/xkb_installation`, which the site's command now fetches; a command pasted
+`apps/ergoptia/src/linux/layouts/adapters/xkb_installation`, which the site's command now fetches; a command pasted
 against an older tag or commit keeps working, only the branch URL changed. `manifest/paths.json` lists the removed
 paths as `dropped` in their contract, which
 `tools/test/test-remote-mirrors.cjs` accepts in place of a mirror; the registry's current path stays frozen. Action:

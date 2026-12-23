@@ -42,7 +42,7 @@ updates:
       tools:
         patterns: ['*']
   - package-ecosystem: uv
-    directory: /apps/ergoptia/macos
+    directory: /apps/ergoptia/src/macos
     target-branch: dev
     schedule:
       interval: weekly
@@ -58,7 +58,7 @@ updates:
       ai-mtplx:
         patterns: ['*']
   - package-ecosystem: swift
-    directory: /apps/ergoptia/macos/launcher
+    directory: /apps/ergoptia/src/macos/launcher
     target-branch: dev
     schedule:
       interval: weekly

@@ -15,7 +15,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 const { spawnSync } = require('node:child_process');
-const root = path.resolve(__dirname, '../../apps/ergoptia');
+const root = path.resolve(__dirname, '../../apps/ergoptia/src');
 let passed = 0;
 let failed = 0;
 

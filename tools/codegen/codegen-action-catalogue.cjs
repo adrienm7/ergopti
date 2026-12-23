@@ -62,7 +62,7 @@ const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.to
 const ENGLISH_LOCALE = appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
 
 /** The action README whose availability table this generator owns. */
-const README_OUTPUT = 'apps/ergoptia/_shared/shortcuts/data/actions/README.md';
+const README_OUTPUT = 'apps/ergoptia/src/_shared/shortcuts/data/actions/README.md';
 const README_BEGIN =
 	'<!-- BEGIN GENERATED availability: tools/codegen/codegen-action-catalogue.cjs; do not edit -->';
 const README_END = '<!-- END GENERATED availability -->';
@@ -75,9 +75,9 @@ const DRIVER_NAMES = { ahk: 'Windows', hs: 'macOS', linux: 'Linux' };
 
 /** Driver key -> generated file, relative to the repository root. */
 const OUTPUTS = {
-	hs: 'apps/ergoptia/macos/_generated/action_catalogue.lua',
-	linux: 'apps/ergoptia/linux/_generated/action_catalogue.lua',
-	ahk: 'apps/ergoptia/windows/_generated/action_catalogue.ahk'
+	hs: 'apps/ergoptia/src/macos/_generated/action_catalogue.lua',
+	linux: 'apps/ergoptia/src/linux/_generated/action_catalogue.lua',
+	ahk: 'apps/ergoptia/src/windows/_generated/action_catalogue.ahk'
 };
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
@@ -86,7 +86,7 @@ const PLATFORMS = ['ahk', 'hs', 'linux'];
 const LUA_PLATFORMS = ['hs', 'linux'];
 
 /** The shared catalogue data of the Lua drivers, relative to the repository root. */
-const SHARED_LUA_OUTPUT = 'apps/ergoptia/_shared/shortcuts/engine/actions/catalogue_data.lua';
+const SHARED_LUA_OUTPUT = 'apps/ergoptia/src/_shared/shortcuts/engine/actions/catalogue_data.lua';
 
 /** Locale key prefix every picker heading resolves through. */
 const HEADER_KEY_PREFIX = 'sg_actions.sg_order.header.';

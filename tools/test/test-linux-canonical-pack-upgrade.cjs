@@ -19,7 +19,7 @@ const path = require('path');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'linux');
+const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
 const INSTALLER = path.join(DRIVER, 'install.sh');
 const MIGRATOR = path.join(DRIVER, 'install', 'canonical_packs.sh');
 const CONFIG_MANAGER = path.join(DRIVER, 'hotstrings', 'engine', 'catalogue', 'config.lua');

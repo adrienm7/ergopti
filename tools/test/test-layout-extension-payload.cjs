@@ -249,7 +249,7 @@ check(
 		const build = workflow.indexOf('run: python tools/build/build_static_bundle.py\n');
 		const verify = workflow.indexOf(
 			'run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common ' +
-				'"apps/ergoptia/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"'
+				'"apps/ergoptia/src/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"'
 		);
 		assert.ok(build > 0, 'ci-windows.yml builds no static bundle');
 		assert.ok(verify > build, 'the payload check must run on the built bundle archive');

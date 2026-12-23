@@ -29,7 +29,7 @@ its rows read `Linux / Unit tests (core)` and its graph group
 Variants are grouped into one installation matrix per OS.
 `macOS / E2E tests (Launcher XCTest and native probes (macOS 26))` runs the
 Swift launcher XCTest
-(`swift test --package-path apps/ergoptia/macos/launcher`, macOS only)
+(`swift test --package-path apps/ergoptia/src/macos/launcher`, macOS only)
 and the native probes of the build host;
 `macOS / Build (ErgoptiPlus.app, macOS 26)` then only builds, packages and
 signs, behind the crash-on-launch smoke test of a release archive.
@@ -113,7 +113,7 @@ of the `test:js` feature lots; the release waits for all of them.
 `Common / Unit tests (Hotstring TOML formatting)`.
 Run it after touching any hotstring `.toml`.
 
-**Adding a feature flag?** Edit only `apps/ergoptia/_shared/settings/data/features/manifest.toml`,
+**Adding a feature flag?** Edit only `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,
 then `npm run codegen`, then commit the regenerated `_generated/` files. If you
 read it in AHK as `Features["<section>"]["<id>"]`,
 `test:feature-read-sites` proves the path is backed by the manifest — a mismatch
@@ -137,7 +137,7 @@ AutoHotkey releases, and a runtime-contract case fails on any other version.
 
 ```bash
 AHK="C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe"  # the contract runtime (2.0.26)
-RUN="apps/ergoptia/windows/tests/run_all.ahk"
+RUN="apps/ergoptia/src/windows/tests/run_all.ahk"
 
 # Parse/load gate only (fast — proves the whole #Include graph parses):
 "$AHK" /ErrorStdOut "$RUN" --dry-run
@@ -149,7 +149,7 @@ RUN="apps/ergoptia/windows/tests/run_all.ahk"
 "$AHK" /ErrorStdOut "$RUN" --interactive --only keepawake-visible-cancellation
 
 # E2E:
-"$AHK" /ErrorStdOut "apps/ergoptia/windows/tests/e2e/run_e2e.ahk"
+"$AHK" /ErrorStdOut "apps/ergoptia/src/windows/tests/e2e/run_e2e.ahk"
 ```
 
 - A **parse error** (missing function, bad `#Include`, encoding drift) is printed
@@ -164,7 +164,7 @@ RUN="apps/ergoptia/windows/tests/run_all.ahk"
 ## macOS (Hammerspoon / Lua)
 
 ```bash
-cd apps/ergoptia/macos
+cd apps/ergoptia/src/macos
 lua tests/run.lua                 # unit + meta tests (auto-discovered)
 lua tests/run.lua --module=integration  # only the Integration stage's files
 lua tests/e2e/run_e2e.lua         # E2E virtual-keyboard harness
@@ -178,7 +178,7 @@ with an OVERALL RESULTS block; a non-zero "Failed tests" count is the failure.
 ## Linux (Lua)
 
 ```bash
-cd apps/ergoptia/linux
+cd apps/ergoptia/src/linux
 luajit tests/run.lua
 luajit tests/run.lua --module=integration  # only the Integration stage's files
 ```

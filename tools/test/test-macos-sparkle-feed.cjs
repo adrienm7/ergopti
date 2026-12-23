@@ -28,25 +28,35 @@ const buildScript = fs.readFileSync(
 	'utf8'
 );
 const launcherSource = fs.readFileSync(
-	path.join(root, 'apps', 'ergoptia', 'macos', 'launcher', 'Sources', 'ErgoptiPlus', 'main.swift'),
+	path.join(
+		root,
+		'apps',
+		'ergoptia',
+		'src',
+		'macos',
+		'launcher',
+		'Sources',
+		'ErgoptiPlus',
+		'main.swift'
+	),
 	'utf8'
 );
 const menuSource = fs.readFileSync(
-	path.join(root, 'apps', 'ergoptia', 'macos', 'menu', 'ui', 'init.lua'),
+	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'menu', 'ui', 'init.lua'),
 	'utf8'
 );
 const aboutSource = fs.readFileSync(
-	path.join(root, 'apps', 'ergoptia', 'macos', 'updater', 'ui', 'menu_about.lua'),
+	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'updater', 'ui', 'menu_about.lua'),
 	'utf8'
 );
 const menuManifest = JSON.parse(
-	fs.readFileSync(path.join(root, 'apps/ergoptia/_shared/menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(path.join(root, 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json'), 'utf8')
 );
 const frequencyDeclaration = menuManifest.about_update_frequency_menu?.find(
 	(row) => row.id === 'update_check_interval'
 );
 const autoCheckSource = fs.readFileSync(
-	path.join(root, 'apps', 'ergoptia', 'macos', 'updater', 'engine', 'auto_check.lua'),
+	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'updater', 'engine', 'auto_check.lua'),
 	'utf8'
 );
 const errors = [];
@@ -196,6 +206,7 @@ const launcherSourcesDir = path.join(
 	root,
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'launcher',
 	'Sources',
@@ -1107,7 +1118,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1218,7 +1229,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1227,7 +1238,7 @@ try {
 		'utf8'
 	);
 	assert.match(fixture, /"OUTPUT_PATH=" \+ generated.path/);
-	assert.match(fixture, /apps\/ergoptia\/_shared\/updater\/data\/defaults\.json/);
+	assert.match(fixture, /apps\/ergoptia\/src\/_shared\/updater\/data\/defaults\.json/);
 	assert.match(fixture, /let github = defaults\["github"\]/);
 	assert.match(fixture, /"GH_OWNER=" \+ identity.owner, "GH_REPO=" \+ identity.name/);
 	assert.match(fixture, /"FixtureArchiveOrigin": identity.archiveOrigin/);
@@ -1263,7 +1274,7 @@ try {
 	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
 	const nativeFile = path.join(
 		root,
-		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(nativeFile, 'utf8');
 	function assertServerExitDiagnosticSource(source) {
@@ -1364,7 +1375,7 @@ try {
 	assert.notEqual(diagnostic, undefined, 'real XCTest failures expose only closed server facts');
 	assert.equal(
 		annotation(diagnostic),
-		'::error title=Swift XCTest failure,file=apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=777::failed - ' +
+		'::error title=Swift XCTest failure,file=apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=777::failed - ' +
 			fixedFacts
 	);
 	assert.equal(verdict.exit_status, 1);
@@ -1389,7 +1400,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1427,7 +1438,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1607,7 +1618,7 @@ try {
 	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
 	const nativeFile = path.join(
 		root,
-		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(nativeFile, 'utf8');
 	function assertSignerApplicationFacts(source) {
@@ -1767,7 +1778,7 @@ try {
 	const { evaluate, annotation } = require('../diagnostics/swift_xctest_evidence.cjs');
 	const file = path.join(
 		root,
-		'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(file, 'utf8');
 	const child = fs.readFileSync(
@@ -1878,7 +1889,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1940,7 +1951,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -1999,7 +2010,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -2080,7 +2091,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -2146,7 +2157,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -2227,7 +2238,7 @@ try {
 	const fixture = fs.readFileSync(
 		path.join(
 			root,
-			'apps/ergoptia/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		),
 		'utf8'
 	);
@@ -2302,17 +2313,17 @@ try {
 			'tools/build/launcher_localizations.py',
 			repoPaths.rel('tools.build', 'release-minimum-system.cjs'),
 			repoPaths.rel('updater', 'data/minimum_system.json'),
-			'apps/ergoptia/_shared/core/text/data/identifiers.sh',
-			'apps/ergoptia/macos/ai/engine/network-retry.sh',
-			'apps/ergoptia/_shared/core/network/data/route_origins.json',
+			'apps/ergoptia/src/_shared/core/text/data/identifiers.sh',
+			'apps/ergoptia/src/macos/ai/engine/network-retry.sh',
+			'apps/ergoptia/src/_shared/core/network/data/route_origins.json',
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			'LICENSE',
 			'CNAME',
 			'tools/lib/app-metadata.cjs',
 			'tools/lib/paths.cjs',
 			...MANIFEST_DEPENDENCIES,
-			'apps/ergoptia/_shared/core/text/data/app_metadata.json',
-			'apps/ergoptia/_shared/core/text/data/identifiers.json'
+			'apps/ergoptia/src/_shared/core/text/data/app_metadata.json',
+			'apps/ergoptia/src/_shared/core/text/data/identifiers.json'
 		]) {
 			const destination = path.join(repository, relative);
 			fs.mkdirSync(path.dirname(destination), { recursive: true });

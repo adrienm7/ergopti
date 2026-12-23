@@ -327,7 +327,7 @@ def developer_archive(catalogue_bytes, asset):
     """
     if POLICY.metadata_bytes(catalogue_bytes)["publication"].get("mode") != "unpublished-ci":
         return None
-    path = SHARED.parents[2] / POLICY.DEVELOPER_ASSET_DIRECTORY / asset["filename"]
+    path = SHARED.parents[3] / POLICY.DEVELOPER_ASSET_DIRECTORY / asset["filename"]
     if path.is_symlink() or not path.is_file():
         return None
     return path

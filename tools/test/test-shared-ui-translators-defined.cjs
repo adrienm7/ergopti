@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_ROOT = path.resolve(__dirname, '../../apps/ergoptia/_shared/ui');
+const UI_ROOT = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 
 /** Every .js and .html file under the shared UI tree. */
 function sources(dir) {

@@ -40,7 +40,7 @@ repository paths, and are untouched: they survive a move of the product root.
 
 `manifest/paths.json`, beside `manifest/products.json` (the product-names
 source of the rename plan's phase 0a). Both move out of
-`apps/ergoptia/_shared/core/text/data/`, where phase 0a placed the
+`apps/ergoptia/src/_shared/core/text/data/`, where phase 0a placed the
 names source, because a source of paths cannot live inside a path it defines.
 `manifest/paths.json` is the only literal repository path the ratchet allows
 (the bootstrap); every resolver finds the repository root by walking up from
@@ -194,7 +194,7 @@ Published clients read three repository paths over
   window of the app; until 2026-12-16 `static/` as `corpus_text_folder`,
   moved without a mirror by the maintainer's decision, so older apps lose
   the typed corpus texts);
-- `static/install.sh` and `apps/ergoptia/linux/layouts/adapters/xkb_installation/install.sh`,
+- `static/install.sh` and `apps/ergoptia/src/linux/layouts/adapters/xkb_installation/install.sh`,
   pasted by users from the site's Linux instructions.
 
 Moving these folders breaks every installed app. The plan: the drivers read
@@ -264,8 +264,8 @@ nightly and on any change to `manifest/` or the mover.
 | Path                                                                                 | Files | What it is                                                                                                  |
 | ------------------------------------------------------------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------- |
 | `apps/site/src/web/routes`, `apps/site/src/web/lib`, `apps/site/src/web/app.html`    | 186   | SvelteKit site (`/ergopti/*`, `/ergopti-plus/*`, `/studio`, legacy redirects)                               |
-| `apps/ergoptia/{windows,macos,linux}`                                                | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
-| `apps/ergoptia/_shared`                                                              | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
+| `apps/ergoptia/src/{windows,macos,linux}`                                            | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
+| `apps/ergoptia/src/_shared`                                                          | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
 | `apps/ergoptia/old`, `docs`, `extensions`                                            | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
 | `static/ergopti`                                                                     | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
 | `static/layouts`                                                                     | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
@@ -675,7 +675,7 @@ movable by the rename drill:
      `packages/layout/layouts/catalog/platforms/linux` (`ergopti.linux`), its
      XKB generator `packages/layout/generator/src/linux/xkb_generation`
      (`ergopti.linux.xkb_generation`) and its installer the app's Linux
-     layouts adapters, `apps/ergoptia/linux/layouts/adapters/xkb_installation`
+     layouts adapters, `apps/ergoptia/src/linux/layouts/adapters/xkb_installation`
      (`ergopti.linux.xkb_installation`). Two mover commits of pure renames
      did it, the inner folders first (one plan cannot move a folder and one
      inside it), then separate path fixes. `install.sh` reads both folders

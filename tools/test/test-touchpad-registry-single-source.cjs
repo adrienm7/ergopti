@@ -33,11 +33,12 @@ const {
 } = require('../codegen/codegen-touchpad-registry.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps', 'ergoptia', 'windows');
+const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
 const MENU_MANIFEST = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'_shared',
 	'menu',
 	'data',

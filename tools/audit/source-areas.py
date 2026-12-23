@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 
-ROOTS = tuple(f"apps/ergoptia/{name}" for name in ("windows", "macos", "linux", "_shared"))
+ROOTS = tuple(f"apps/ergoptia/src/{name}" for name in ("windows", "macos", "linux", "_shared"))
 CODE_SUFFIXES = frozenset(
     ".ahk .applescript .c .cpp .cs .css .go .h .hpp .html .js .lua .m .mm .ps1 .py .sh .sql .swift".split()
 )

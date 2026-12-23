@@ -195,9 +195,9 @@ def qualify_product(repo, executable, scratch, output, version, unchanged, obser
             "nonce": nonce,
             "expected_version": version,
             "source_revision": source_revision,
-            "production_root": str(repo / "apps/ergoptia"),
+            "production_root": str(repo / "apps/ergoptia/src"),
             "webview_result_path": str(
-                repo / "apps/ergoptia/macos/core/ui/adapters/webview_result.lua"
+                repo / "apps/ergoptia/src/macos/core/ui/adapters/webview_result.lua"
             ),
             "output_dir": str(destination.resolve()),
         },

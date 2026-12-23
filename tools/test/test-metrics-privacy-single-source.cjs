@@ -44,11 +44,20 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const P = (...parts) => path.join(ROOT, ...parts);
 
-const MANIFEST = P('apps', 'ergoptia', '_shared', 'settings', 'data', 'features', 'manifest.toml');
-const AHK_FILTERS = P('apps', 'ergoptia', 'windows', 'metrics', 'engine', 'filters.ahk');
-const AHK_LOADER = P('apps', 'ergoptia', 'windows', 'settings', 'engine', 'shortcuts.ahk');
-const AHK_WRITER = P('apps', 'ergoptia', 'windows', 'settings', 'engine', 'io.ahk');
-const HS_KEYSTATS = P('apps', 'ergoptia', 'macos', 'metrics', 'engine', 'init.lua');
+const MANIFEST = P(
+	'apps',
+	'ergoptia',
+	'src',
+	'_shared',
+	'settings',
+	'data',
+	'features',
+	'manifest.toml'
+);
+const AHK_FILTERS = P('apps', 'ergoptia', 'src', 'windows', 'metrics', 'engine', 'filters.ahk');
+const AHK_LOADER = P('apps', 'ergoptia', 'src', 'windows', 'settings', 'engine', 'shortcuts.ahk');
+const AHK_WRITER = P('apps', 'ergoptia', 'src', 'windows', 'settings', 'engine', 'io.ahk');
+const HS_KEYSTATS = P('apps', 'ergoptia', 'src', 'macos', 'metrics', 'engine', 'init.lua');
 
 // The canonical id of each setting, and the default it must resolve to.
 const CANONICAL = [
@@ -204,7 +213,7 @@ for (const retired of RETIRED_IDS) {
 // keystroke is recorded at all. The driver names each key through the generated
 // constant table, so the constant must be the one that table maps to the key.
 const configKeys = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/_shared/settings/engine/keys.lua'),
+	path.join(ROOT, 'apps/ergoptia/src/_shared/settings/engine/keys.lua'),
 	'utf8'
 );
 const keyConstantsBound =

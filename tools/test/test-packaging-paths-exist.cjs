@@ -221,7 +221,10 @@ for (const [before, after] of [
 }
 assert.throws(() => managedCatalogueOutputLine(managedBuilderSource + '\n' + managedBuilderSource));
 const copiedCatalogue =
-	managedBuilderSource + '\ncp "$REPO_ROOT/apps/ergoptia/' + MANAGED_OUTPUT + '" "$destination"\n';
+	managedBuilderSource +
+	'\ncp "$REPO_ROOT/apps/ergoptia/src/' +
+	MANAGED_OUTPUT +
+	'" "$destination"\n';
 assert.equal(
 	managedCatalogueOutputLine(copiedCatalogue),
 	managedOutputLine,
@@ -298,8 +301,8 @@ for (const [file, before, after] of [
 	assert.throws(() => classifyGeneratedNativeArtifacts(sources), /source recipe refused/);
 }
 for (const input of [
-	'apps/ergoptia/linux/updater/native/archive_publication.c',
-	'apps/ergoptia/linux/updater/native/archive_publication.h'
+	'apps/ergoptia/src/linux/updater/native/archive_publication.c',
+	'apps/ergoptia/src/linux/updater/native/archive_publication.h'
 ]) {
 	const sources = { ...generated.sources, [input]: null };
 	assert.throws(() => classifyGeneratedNativeArtifacts(sources), /source recipe refused/);

@@ -45,7 +45,7 @@ const { spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const REGISTRY_PATH = path.join(SHARED, 'updater', 'data', 'channels.json');
 const VECTORS_PATH = path.join(SHARED, 'updater', 'data', 'channel_vectors.json');
 const MATCHER_PATH = path.join(SHARED, 'ui', 'update_channels.js');
@@ -67,6 +67,7 @@ const SWIFT_FEEDS_PATH = path.join(
 	ROOT,
 	'apps',
 	'ergoptia',
+	'src',
 	'macos',
 	'launcher',
 	'Sources',
@@ -614,7 +615,7 @@ function checkNoHardcodedChannels(registry) {
 		probeHits.length === 1 && probeHits[0].line === 2,
 		`the ratchet must flag a quoted channel in code and skip comments (got ${JSON.stringify(probeHits)})`
 	);
-	const plus = path.join(ROOT, 'apps', 'ergoptia');
+	const plus = path.join(ROOT, 'apps', 'ergoptia', 'src');
 	for (const relative of CHANNEL_CONSUMERS) {
 		const file = path.join(plus, relative);
 		expect(

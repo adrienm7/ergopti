@@ -17,7 +17,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-SUPPORT = ROOT / "apps/ergoptia/macos/tests/support/core"
+SUPPORT = ROOT / "apps/ergoptia/src/macos/tests/support/core"
 SOURCE = SUPPORT / "native_http_fixture_builder.py"
 
 

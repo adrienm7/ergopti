@@ -14,7 +14,10 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '../..');
-const entry = fs.readFileSync(path.join(root, 'apps/ergoptia/windows/tests/run_all.ahk'), 'utf8');
+const entry = fs.readFileSync(
+	path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk'),
+	'utf8'
+);
 const boundary = /^#Include test_framework\.ahk\s*$/m.exec(entry);
 assert.ok(boundary, 'the argument probe must stop before framework initialization');
 const admission = entry.slice(0, boundary.index);
@@ -26,7 +29,7 @@ assert.doesNotMatch(
 assert.match(admission, /A_Args/, 'the probe must execute the real native argument parser');
 
 const e2eEntry = fs.readFileSync(
-	path.join(root, 'apps/ergoptia/windows/tests/e2e/run_e2e.ahk'),
+	path.join(root, 'apps/ergoptia/src/windows/tests/e2e/run_e2e.ahk'),
 	'utf8'
 );
 const e2eBoundary = /^#Include \.\.\/test_framework\.ahk\s*$/m.exec(e2eEntry);

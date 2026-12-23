@@ -28,7 +28,7 @@ const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const workflow = require('./ci-pipeline.cjs').file('.github/workflows/ci-windows.yml');
 const script = read('tools/test/test_screen_vision_matcher_replay.ps1');
 const corpus = JSON.parse(
-	read('apps/ergoptia/_shared/tests/corpus/keep_awake/auto_click_match_vectors.json')
+	read('apps/ergoptia/src/_shared/tests/corpus/keep_awake/auto_click_match_vectors.json')
 );
 const replayStep = 'Replay the auto-click corpus through the C# matcher';
 

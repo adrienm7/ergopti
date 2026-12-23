@@ -10,11 +10,11 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
 const generator = require('../codegen/codegen-linux-native-runtime.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = 'apps/ergoptia/linux';
+const DRIVER = 'apps/ergoptia/src/linux';
 // The installer's functions print through its message reader; a harness that
 // runs them sources the genuine one, as install.sh does.
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();
-const SHARED = 'apps/ergoptia/_shared';
+const SHARED = 'apps/ergoptia/src/_shared';
 const source = JSON.parse(fs.readFileSync(path.join(ROOT, generator.SOURCE), 'utf8'));
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const outputs = generator.render(source, read);
@@ -461,7 +461,7 @@ function portable() {
 			assert.match(prepare, /_network_runtime_available; then return 0; fi/);
 			assert.match(
 				prepare,
-				/if \[ "\$SRC_DRIVER" != "\$\{repository\}\/apps\/ergoptia\/linux" \]; then return 0; fi/
+				/if \[ "\$SRC_DRIVER" != "\$\{repository\}\/apps\/ergoptia\/src\/linux" \]; then return 0; fi/
 			);
 			assert.match(prepare, /NATIVE_LUV_CMAKE_OPTIONS\[@\]/);
 			const admission = installer.indexOf(
@@ -564,7 +564,7 @@ function portable() {
 			);
 			assert.match(
 				sourceBranch,
-				/if \[ "\$SRC_DRIVER" = "\$\{NATIVE_OUTPUT_REPO\}\/apps\/ergoptia\/linux" \]; then/
+				/if \[ "\$SRC_DRIVER" = "\$\{NATIVE_OUTPUT_REPO\}\/apps\/ergoptia\/src\/linux" \]; then/
 			);
 			assert.ok(
 				sourceBranch.indexOf('_ensure_native_output_toolchain || exit 1') <

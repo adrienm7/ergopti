@@ -4,7 +4,7 @@
 # ==============================================================================
 # MODULE: Linux developer daemon runner
 # DESCRIPTION:
-# Runs the Linux daemon from this clone (apps/ergoptia/linux) through the
+# Runs the Linux daemon from this clone (apps/ergoptia/src/linux) through the
 # same entry point the packages start, install/launch.sh, with the tray: the
 # same input-permission request, session lock, native archive backend, luv,
 # config folder (~/.config/<app folder>, paths.toml) and AI runtimes. A saved .lua of
@@ -26,9 +26,9 @@ set -euo pipefail
 # directory name. Capture a sentinel and remove only that final byte afterward.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && printf '%s.' "$(pwd -P)")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../apps/ergoptia/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/_shared/core/text/data/identifiers.sh"
-DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/linux"
+# shellcheck source=../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
+DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/linux"
 NATIVE_SOURCE="$DRIVER_ROOT/updater/native"
 NATIVE_LIBRARY="$DRIVER_ROOT/bin/libergopti_archive_publication.so"
 UNIT="ergopti-hotstrings.service"
@@ -72,7 +72,7 @@ if [ "$native_stale" = true ]; then
 	rm -rf "$stage"
 fi
 
-export LUA_PATH="$DRIVER_ROOT/?.lua;$DRIVER_ROOT/?/init.lua;$REPO_ROOT/apps/ergoptia/_shared/?.lua;$REPO_ROOT/apps/ergoptia/_shared/?/init.lua;;"
+export LUA_PATH="$DRIVER_ROOT/?.lua;$DRIVER_ROOT/?/init.lua;$REPO_ROOT/apps/ergoptia/src/_shared/?.lua;$REPO_ROOT/apps/ergoptia/src/_shared/?/init.lua;;"
 export "$ERGOPTI_DEV_SOURCE_ENVIRONMENT=$REPO_ROOT"
 log "Starting the daemon from $DRIVER_ROOT (developer source mode)."
 log "A saved .lua reloads it; the tray's Reload does it on demand."
