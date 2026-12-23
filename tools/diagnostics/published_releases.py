@@ -53,7 +53,9 @@ def published_releases():
     pages = []
     for page in range(1, 4):
         address = f"repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=30&page={page}"
-        result = subprocess.run(["gh", "api", address], capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            ["gh", "api", address], capture_output=True, encoding="utf-8", check=False
+        )
         if result.returncode != 0:
             raise RuntimeError(f"gh failed ({result.returncode}): {result.stderr.strip()}")
         pages += json.loads(result.stdout)

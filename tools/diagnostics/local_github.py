@@ -35,7 +35,9 @@ REVOCATION_LIST = "/proof.crl"
 
 def command(*arguments, **options):
     """Run one tool and return its output; a failure names the tool and its error."""
-    result = subprocess.run(arguments, capture_output=True, text=True, check=False, **options)
+    result = subprocess.run(
+        arguments, capture_output=True, encoding="utf-8", errors="replace", check=False, **options
+    )
     if result.returncode != 0:
         raise RuntimeError(f"{arguments[0]} failed ({result.returncode}): {result.stderr.strip()}")
     return result.stdout
