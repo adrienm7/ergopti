@@ -4495,6 +4495,7 @@
 	"onboarding.gestures.register_section": "ジェスチャーは Windows 設定で構成する必要があります（Bluetooth とデバイス → タッチパッド → 詳細なジェスチャー）：",
 	"onboarding.gestures.register_success": "ジェスチャーが Windows 設定で構成されました。",
 	"onboarding.hotstrings.all_languages": "すべての言語",
+	"onboarding.hotstrings.typed_english": "英語も入力する：「theatre」や「naive」などの単語を変更しない",
 	"onboarding.layout.desc": "レイアウトエミュレーション（ベースレイヤー + AltGr）と {@layout} ホットストリングを有効にします。",
 	"onboarding.magic_key.choose_freely": "どの文字でもトリガーとして使用できます — 誤作動を避けるほど珍しく、実用的なほど押しやすいものを選んでください。",
 	"onboarding.magic_key.desc": "ホットストリングを起動する文字。",

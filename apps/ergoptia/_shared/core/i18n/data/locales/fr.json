@@ -4495,6 +4495,7 @@
 	"onboarding.gestures.register_section": "Les gestes doivent être configurés dans les Paramètres Windows (Bluetooth et appareils → Pavé tactile → Gestes avancés) :",
 	"onboarding.gestures.register_success": "Les gestes sont maintenant configurés dans les Paramètres Windows.",
 	"onboarding.hotstrings.all_languages": "Toutes langues",
+	"onboarding.hotstrings.typed_english": "Je tape aussi en anglais : ne pas modifier des mots comme « theatre » ou « naive »",
 	"onboarding.layout.desc": "Active l’émulation de disposition (couche de base + AltGr) et les hotstrings {@layout}.",
 	"onboarding.magic_key.choose_freely": "N’importe quel caractère peut être utilisé — suffisamment rare pour éviter les faux positifs, suffisamment accessible pour rester pratique.",
 	"onboarding.magic_key.desc": "Caractère déclencheur des hotstrings.",

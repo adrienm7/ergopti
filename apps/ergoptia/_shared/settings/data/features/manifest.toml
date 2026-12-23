@@ -5567,6 +5567,13 @@ neutral_label_key = "onboarding.hotstrings.all_languages"
 # wizard has no preview setting to offer: a setting that recommends its neutral
 # default is refused by the onboarding generator.
 
+# Someone who types two languages says so here, before a correction made for one
+# changes a word of the other (theatre, naive). It ticks one member of the list
+# and keeps the others; its default follows the setting's own recommendation.
+[onboarding.pages.hotstrings.members."hotstrings.typed_languages"]
+member = "en"
+label_key = "onboarding.hotstrings.typed_english"
+
 [onboarding.pages.hotstrings.magic_key]
 path = "hotstrings.trigger_char"
 # Every OS accepts any one character (maintainer's decision of 2026-11-21:

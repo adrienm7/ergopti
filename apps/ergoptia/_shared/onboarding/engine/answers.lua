@@ -97,6 +97,10 @@ function M.load(text, driver)
 					claim(item.path, { kind = "tap_hold_key", key = item.tap_hold_key,
 						value = item.value, default = item.default, customised = item.customised_value })
 					if type(page.state) == "table" then tap_hold_state = page.state end
+				elseif item.member ~= nil then
+					assert(type(item.members) == "table" and #item.members > 0,
+						"the onboarding catalogue names a list member without the members allowed")
+					claim(item.path, { kind = "members", allowed = item.members, default = item.default })
 				else
 					claim(item.path, { kind = "choice", value = item.value, default = item.default })
 				end
@@ -169,6 +173,23 @@ local function utf8_length(text)
 	return called and type(count) == "number" and count or nil
 end
 
+--- Whether a value is a list of distinct members of an allowed set.
+--- @param value any
+--- @param allowed table
+--- @return boolean
+local function is_member_list(value, allowed)
+	if type(value) ~= "table" then return false end
+	local left, count = {}, 0
+	for _, member in ipairs(allowed) do left[member] = true end
+	for _ in pairs(value) do count = count + 1 end
+	if count ~= #value then return false end
+	for _, member in ipairs(value) do
+		if not left[member] then return false end
+		left[member] = nil
+	end
+	return true
+end
+
 --- Why a value cannot be written to an entry, or nil when it can.
 --- @param entry table Catalogue entry.
 --- @param value any Decoded payload value.
@@ -182,6 +203,9 @@ local function refusal(entry, value)
 			if same(value, allowed) then return nil end
 		end
 		return "a control takes one of the values its choices write"
+	end
+	if entry.kind == "members" then
+		return not is_member_list(value, entry.allowed) and "a list takes distinct members the setting allows" or nil
 	end
 	if entry.kind == "choice" or entry.kind == "tap_hold_key" then
 		if same(value, entry.value) or same(value, entry.default) then return nil end
@@ -341,6 +365,9 @@ function M.current_values(index, decoded, mark)
 			local segments = {}
 			for segment in path:gmatch("[^%.]+") do segments[#segments + 1] = segment end
 			local value = lookup(decoded, segments)
+			-- An empty or malformed list reads as the neutral one: an empty Lua
+			-- table would reach the page as an object, not as a list.
+			if entry.kind == "members" and (not is_member_list(value, entry.allowed) or #value == 0) then value = nil end
 			if value ~= nil then
 				values[path] = value
 				if mark then mark((table.unpack or unpack)(segments)) end
