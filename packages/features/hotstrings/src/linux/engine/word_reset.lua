@@ -603,7 +603,7 @@ end
 function M.apply_typed_newline(engine, ch, app_id)
 	if ch ~= "\n" or not M.is_terminal_app(app_id) then return false end
 	-- A submitted line is a navigation for the AI context, as an Enter is.
-	engine:reset(true, true, "navigation")
+	engine:reset(true, true, "navigation", "elsewhere")
 	return true
 end
 
@@ -651,7 +651,7 @@ function M.apply_control(engine, key_name, detail, app_id)
 	-- preference whatever the word-reset options decide for the hotstring buffer.
 	local ai_effect = key_name ~= "backspace" and "navigation" or nil
 	if key_name == "backspace" and M.deletes_previous_word(detail) then
-		engine:reset(true)
+		engine:reset(true, nil, nil, "word_deleted")
 		return "word_start"
 	end
 	local owner = M.control_owner(key_name, detail)
@@ -663,7 +663,7 @@ function M.apply_control(engine, key_name, detail, app_id)
 	end
 	local at_word_start = owner ~= nil or key_name == "escape"
 	engine:reset(at_word_start, owner ~= nil and key_name == "shortcut" and selects_whole_field(detail, app_id),
-		ai_effect)
+		ai_effect, key_name == "backspace" and "gone" or nil)
 	return at_word_start and "word_start" or "unknown"
 end
 

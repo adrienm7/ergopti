@@ -12,7 +12,7 @@
 
 local helpers = require("tests.helpers")
 
-local MODULES = { "hotstrings.ui.hotstring_editor", "core.ui.ui.builder", "hotstrings.adapters.template_desktop",
+local MODULES = { "hotstrings.ui.hotstring_editor", "hotstrings.engine.expander", "core.ui.ui.builder", "hotstrings.adapters.template_desktop",
 	"platform.focus.secure_field_detector", "core.ui.adapters.ax_caret_text", "core.events.timer_scheduler", "hotstrings.adapters.editor_selection",
 	"hotstrings.ui.hotstring_editor.opening" }
 
@@ -28,6 +28,7 @@ local function press(desktop)
 		window = function() return desktop.focused ~= nil and "view" or nil end,
 		open_with_intent = function(intent) seen.intents[#seen.intents + 1] = intent; return true end,
 	}
+	package.loaded["hotstrings.engine.expander"] = { last_typed_word = function() return desktop.typed end }
 	package.loaded["core.ui.ui.builder"] = { is_window_focused = function() return desktop.focused == true end }
 	package.loaded["platform.focus.secure_field_detector"] = {
 		refresh = function() seen.refreshed = true end,
@@ -158,3 +159,16 @@ helpers.describe("the editor shortcut on a selected text (macOS)", function()
 		helpers.assert_eq(seen.intents[1].output, "")
 	end)
 end)
+
+helpers.describe("the editor shortcut and the last word typed", function()
+	helpers.it("falls back on the last word typed, after everything else", function()
+		for label, desktop in pairs({ ["nothing copied"] = {}, ["a password field"] = { secure = true },
+			["on no word"] = { field = { selected = false, before = "the ", after = " fox", cut_before = false, cut_after = false } } }) do
+			desktop.typed = "quick"
+			local seen = press(desktop)
+			helpers.assert_eq(seen.toggled, 0, label)
+			helpers.assert_eq(seen.intents, { { kind = "create", trigger = "", output = "quick", source = "typed" } }, label)
+		end
+		assert_opened_with(press({ typed = "quick", ax = "text" }), "text")
+		assert_toggled(press({ typed = "quick", focused = true }))
+	end)end)

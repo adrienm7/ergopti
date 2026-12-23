@@ -8,8 +8,8 @@
 --- automatic update checks) without depending on the hs API.
 ---
 --- FEATURES & RATIONALE:
---- 1. One event: only systemDidWake reaches the callback; the other power and
----    session events are ignored here.
+--- 1. Named events only: systemDidWake unless the caller names others (a lock, a
+---    sleep); the rest are ignored here.
 --- 2. Visible failures: construction, start and stop failures are logged and
 ---    reported as false, and a throwing callback is logged with its traceback
 ---    instead of vanishing inside the native watcher.
@@ -26,9 +26,10 @@ local ErrorDescription = require("diagnostics.engine.reports.error_description")
 local LOG = "core.events.wake_watcher"
 
 --- Creates a stopped watcher.
---- @param on_wake function Zero-arity callback run after each wake.
+--- @param on_wake function Zero-arity callback run at each event.
+--- @param events table|nil Names of hs.caffeinate.watcher constants; the wake alone when omitted.
 --- @return table watcher { start = function(): boolean, stop = function(): boolean }
-function M.new(on_wake)
+function M.new(on_wake, events)
 	if type(on_wake) ~= "function" then error("a wake watcher needs a callback", 2) end
 	local watcher = {}
 	local native = nil
@@ -40,9 +41,14 @@ function M.new(on_wake)
 		if native then return active end
 		local candidate
 		local ok, candidate_or_err = xpcall(function()
-			local wake_event = hs.caffeinate.watcher.systemDidWake
+			local wanted = {}
+			for _, name in ipairs(events or { "systemDidWake" }) do
+				local event = hs.caffeinate.watcher[name]
+				if event == nil then error("unknown power event " .. tostring(name)) end
+				wanted[event] = true
+			end
 			return hs.caffeinate.watcher.new(function(event)
-				if event ~= wake_event or not active or native ~= candidate then return end
+				if not wanted[event] or not active or native ~= candidate then return end
 				local called, err = xpcall(on_wake, debug.traceback)
 				if not called then Logger.error(LOG, "Wake callback raised: %s.", ErrorDescription.describe(err)) end
 			end)

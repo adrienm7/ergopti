@@ -404,7 +404,7 @@ function M.handle_shortcut(detail)
 			completion.language, erase, codepoints(text))
 		return true
 	end
-	_ports.engine:reset(false)
+	_ports.engine:reset(false, nil, nil, "gone")
 	Logger.error(LOG, "Completion not typed; the word buffer is reset: %s.",
 		tostring(called and type(delivery) == "table" and delivery.error or delivery))
 	return true
