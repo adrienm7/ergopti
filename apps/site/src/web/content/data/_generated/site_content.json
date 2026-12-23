@@ -7210,6 +7210,7 @@
 					"version": "Unreleased",
 					"date": null,
 					"entries": [
+						"`keys[id].tap` and `keys[id].hold` also take a list of legends, for a chord such as Command and Shift held together. Its symbols are drawn side by side, and the key latches no layer.",
 						"Added page marks for the Lab's boards. The mark `keys[id].style` holds CSS custom properties, such as a heat colour. The texts `keys[id].name` and `keys[id].description` say what the key means on the page. The state `keys[id].pressed` is a toggle key the page selects. The text `keys[id].badge` is a short corner mark, such as an n-gram's order. An invalid mark is refused.",
 						"Added `onMove` and `focusKey` to `mountKeyviz`. A key dragged onto another asks the page to move its outputs, or to copy them with Ctrl or Alt, with pointer events an SVG key receives. The option `focusKey` says where the board's tab stop is.",
 						"Home and End move the board's focus to the first and the last key of its row (`rowEdge`), as in a grid.",
@@ -8056,7 +8057,7 @@
 								"name": "options.keys",
 								"type": "Object<string,object>",
 								"optional": true,
-								"description": "Key id to {legend, caption, action, tap, hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a sign over short words (soft hyphens say where one breaks), its whole name when the words shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom properties (`--name` to a string or number: a heat value the page's stylesheet turns into a colour); `name` and `description` replace the key's accessible name and description (what the key means on the page, such as its value on a heat map); `pressed` makes the key a toggle button pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the order a key is typed in), hidden from assistive technology: the page says it; `tooltip` is the text a pointer hovering the key shows (its button's SVG title)."
+								"description": "Key id to {legend, caption, action, tap, hold, classes, hidden, style, name, description, pressed, badge, tooltip}; `tap` and `hold` are legend ids, or a list of them for a chord (Command and Shift held together); a caption is a free text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a sign over short words (soft hyphens say where one breaks), its whole name when the words shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom properties (`--name` to a string or number: a heat value the page's stylesheet turns into a colour); `name` and `description` replace the key's accessible name and description (what the key means on the page, such as its value on a heat map); `pressed` makes the key a toggle button pressed or not (a key the page selects); `badge` is a short mark drawn in the key's top left corner (the order a key is typed in), hidden from assistive technology: the page says it; `tooltip` is the text a pointer hovering the key shows (its button's SVG title)."
 							},
 							{
 								"name": "options.keycap",

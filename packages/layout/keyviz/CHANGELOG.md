@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- `keys[id].tap` and `keys[id].hold` also take a list of legends, for a chord such as Command and Shift held
+  together. Its symbols are drawn side by side, and the key latches no layer.
 - Added page marks for the Lab's boards. The mark `keys[id].style` holds CSS custom properties, such as a heat
   colour. The texts `keys[id].name` and `keys[id].description` say what the key means on the page. The state
   `keys[id].pressed` is a toggle key the page selects. The text `keys[id].badge` is a short corner mark, such as
