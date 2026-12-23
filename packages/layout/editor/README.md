@@ -29,7 +29,7 @@ Every file is a classic script that defines one global. The public entry is
 reads `src/common/layout_composer/source_model.js`, `source_compiler.js`,
 `target_compiler.js` and the generated tables in `_generated/`.
 `src/common/` holds the pure scripts (no DOM, no fetch); `src/web/` holds
-the two that need a browser: `layout_editor/workspace.js` (IndexedDB) and
+those that need a browser: `layout_editor/workspace.js` (IndexedDB) and
 `layout_editor/unicode_names.js`, and `layout_composer/target_export.js`
 (downloads). Their relative links to the app's shared UI helpers resolve in
 the mount.

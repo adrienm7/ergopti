@@ -5161,7 +5161,7 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/keyboard-web",
-			"description": "The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers shared corpora.",
+			"description": "The browser adapters of the keyboard features: CapsWord, the navigation layer and the repeat and magic keys, replaying the drivers' shared corpora.",
 			"version": "0.1.0",
 			"published": false,
 			"install": {
@@ -6334,7 +6334,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "Every file is a classic script that defines one global. The public entry is\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), which\nreads `src/common/layout_composer/source_model.js`, `source_compiler.js`,\n`target_compiler.js` and the generated tables in `_generated/`.\n`src/common/` holds the pure scripts (no DOM, no fetch); `src/web/` holds\nthe two that need a browser: `layout_editor/workspace.js` (IndexedDB) and\n`layout_editor/unicode_names.js`, and `layout_composer/target_export.js`\n(downloads). Their relative links to the app's shared UI helpers resolve in\nthe mount."
+						"markdown": "Every file is a classic script that defines one global. The public entry is\n`src/common/layout_editor/editor_model.js` (`LAYOUT_EDITOR_MODEL`), which\nreads `src/common/layout_composer/source_model.js`, `source_compiler.js`,\n`target_compiler.js` and the generated tables in `_generated/`.\n`src/common/` holds the pure scripts (no DOM, no fetch); `src/web/` holds\nthose that need a browser: `layout_editor/workspace.js` (IndexedDB) and\n`layout_editor/unicode_names.js`, and `layout_composer/target_export.js`\n(downloads). Their relative links to the app's shared UI helpers resolve in\nthe mount."
 					},
 					{
 						"heading": "Data",
