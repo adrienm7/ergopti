@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "1 つのキー、次に別のキー",
 	"keyboard_map.family.chord": "同時に押すキー",
 	"keyboard_map.family.release": "同時に押して離すキー",
-	"keyboard_map.family.sequence": "ショートカット、次にキー",
-	"keyboard_map.family.fixed": "組み込み",
 	"keyboard_map.family.shortcut": "ショートカット",
 	"keyboard_map.family.script": "{@app}の管理",
 	"keyboard_map.family.layer": "レイヤー",

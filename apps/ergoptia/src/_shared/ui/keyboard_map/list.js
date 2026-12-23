@@ -18,16 +18,26 @@ const KeyboardMapList = (function () {
 	const FAMILIES = Object.freeze([
 		'key',
 		'tap_hold',
+		'taps',
 		'pair',
 		'chord',
 		'release',
 		'sequence',
-		'fixed',
 		'shortcut',
 		'script',
 		'layer',
 		'gesture'
 	]);
+
+	// The headings another text of the window already words.
+	const HEADINGS = Object.freeze({
+		taps: 'keyboard_map.kind.repeat',
+		sequence: 'shortcut_sequences.editor.kind.sequence'
+	});
+
+	/** The heading of a family. */
+	const heading = (family) =>
+		HEADINGS[family] ? t(HEADINGS[family]) : t(`keyboard_map.family.${family}`);
 
 	/** An element with its attributes and children; a null child or attribute is left out. */
 	function el(tag, attributes, children) {
@@ -48,7 +58,11 @@ const KeyboardMapList = (function () {
 		const kind = shown.reader.kindOf(entry);
 		const off = entry.on
 			? null
-			: el('em', {}, entry.reason ? t(entry.reason) : t('keyboard_map.off.tag'));
+			: el(
+					'em',
+					{},
+					t(entry.refused ? 'shortcut_sequences.editor.refused' : 'keyboard_map.off.tag')
+				);
 		const row = el(
 			'button',
 			{
@@ -61,7 +75,8 @@ const KeyboardMapList = (function () {
 				number ? el('b', {}, String(number)) : kind ? KeyboardMapMarks.mark(kind) : null,
 				el('strong', {}, shown.say.effect(entry)),
 				off,
-				el('kbd', {}, shown.say.trigger(entry))
+				el('kbd', {}, shown.say.trigger(entry)),
+				entry.scope ? el('small', {}, shown.say.scope(entry)) : null
 			]
 		);
 		const label = t('keyboard_map.edit_of', { action: shown.say.effect(entry) });
@@ -83,7 +98,7 @@ const KeyboardMapList = (function () {
 			const mine = entries.filter((entry) => entry.family === family);
 			if (!mine.length) return [];
 			const lines = mine.map((entry) => line(shown, entry, numbered.get(entry.id)));
-			return [el('h3', {}, t(`keyboard_map.family.${family}`)), el('ul', {}, lines)];
+			return [el('h3', {}, heading(family)), el('ul', {}, lines)];
 		});
 	}
 
@@ -125,7 +140,9 @@ const KeyboardMapList = (function () {
 	/** The entries whose words hold the search. */
 	const found = (shown, needle) =>
 		shown.reader.entries.filter((entry) =>
-			fold(`${shown.say.effect(entry)} ${shown.say.trigger(entry)}`).includes(needle)
+			fold(
+				`${shown.say.effect(entry)} ${shown.say.trigger(entry)} ${entry.apps.join(' ')}`
+			).includes(needle)
 		);
 
 	/**

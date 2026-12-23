@@ -66,6 +66,10 @@ const refused = (rows, message) =>
 const row = { family: 'tap_hold', keys: ['caps_lock'], action: 'copy', on: true };
 refused([row, { ...row, action: 'paste' }], /rows\[1\] runs « paste », which has no label/);
 refused([{ ...row, keys: [] }], /rows\[0\]\.keys names no key/);
+refused([{ ...row, where: 'Swipe' }], /rows\[0\]\.keys names no key/);
+refused([{ ...row, keys: undefined, where: 'Swipe' }], /rows\[0\]\.where names its gesture/);
+refused([{ ...row, keys: undefined, steps: [] }], /rows\[0\]\.steps must list/);
+refused([{ ...row, scope: 'some' }], /rows\[0\]\.scope « some » is unknown/);
 refused([{ ...row, keys: ['caps lock'] }], /rows\[0\]\.keys « caps lock »/);
 refused([{ ...row, family: 'remap' }], /rows\[0\]\.family « remap » is unknown/);
 refused([{ ...row, opens: 'nav' }], /rows\[0\] needs an action, or a layer to open/);

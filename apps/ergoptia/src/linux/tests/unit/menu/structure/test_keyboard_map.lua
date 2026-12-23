@@ -11,7 +11,8 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.keyboard.keyboard_map_contract").register(helpers)
+local Contract = require("tests.lua.keyboard.keyboard_map_contract")
+Contract.register(helpers)
 
 local LABELS = { backspace = "⌫ Backspace", caps_word = "CapsWord", copy = "Copy", none = "∅" }
 
@@ -21,9 +22,11 @@ local function stubs(opts)
 		["tap_hold.engine.manager"] = {
 			feature_enabled = function() return true end,
 			key_catalog = function() return { { id = "left_alt" }, { id = "caps_lock" } } end,
-			keys = function() return { left_alt = { tap_action = "backspace", hold_layer = "nav" } } end,
+			keys = function() return { left_alt = { tap_action = "backspace", hold_layer = "nav",
+				tap_action_2 = "copy", hold_after_taps_1 = "nav" } } end,
 			hold_options = function() return { { id = "nav", kind = "layer" }, { id = "ctrl", kind = "modifier" } } end,
 			nav_layer = function() return { KeyA = "copy" } end,
+			tap_dance_fields = function() return Contract.dance().fields end,
 		},
 		["gestures.engine.manager"] = {
 			get_action_label = function(action) return LABELS[action] end,
@@ -54,6 +57,12 @@ local function stubs(opts)
 			keys = function() return { { id = "number_row_left", linux = 41 } } end,
 			get_action = function() return "copy" end,
 		},
+		["shortcuts.engine.sequences"] = {
+			list = function()
+				return { { id = "double-shift", kind = "taps", count = 2, steps = { { modifiers = { "shift" } } },
+					action = "caps_word", scope = "all", apps = {}, enabled = true, refused = false } }
+			end,
+		},
 		["shortcuts.engine.manager"] = { is_enabled = function() return true end },
 		["layouts.engine.registry.emulation"] = {
 			levels = function() return opts.levels end,
@@ -74,8 +83,8 @@ local function snapshot(opts)
 	return Map.snapshot({ is_paused = function() return opts.paused == true end })
 end
 
-require("tests.lua.keyboard.keyboard_map_contract").register_window(helpers, {
-	os = "linux", stubs = stubs, snapshot = snapshot, primary = "ctrl", tap_holds = 2,
+Contract.register_window(helpers, {
+	os = "linux", stubs = stubs, snapshot = snapshot, primary = "ctrl", tap_holds = 4,
 	system = { code = "KeyQ", text = "a" },
 	check_system = function(found) helpers.assert_eq(found.levels.base.BracketLeft.dead, "^") end,
 })

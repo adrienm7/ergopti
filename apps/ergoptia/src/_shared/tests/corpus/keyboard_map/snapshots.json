@@ -163,84 +163,6 @@
 			"conflicts": []
 		},
 		{
-			"id": "the_fixed_macos_rule_hides_a_pair_and_not_itself",
-			"description": "macOS's own CapsWord rule answers before the pair right Cmd then CapsLock; the pair that also starts CapsWord loses nothing.",
-			"os": "macos",
-			"state": {
-				"tap_holds": [
-					{
-						"id": "left_command",
-						"fields": {
-							"hold_layer": "nav"
-						}
-					}
-				],
-				"fixed": [
-					{
-						"keys": ["left_command", "caps_lock"],
-						"action": "caps_word"
-					},
-					{
-						"keys": ["right_command", "caps_lock"],
-						"action": "caps_word"
-					}
-				],
-				"pairs": [
-					{
-						"first": "left_command",
-						"second": "caps_lock",
-						"tap": "caps_word"
-					},
-					{
-						"first": "right_command",
-						"second": "caps_lock",
-						"tap": "copy"
-					}
-				]
-			},
-			"rows": [
-				{
-					"family": "tap_hold",
-					"keys": ["left_command"],
-					"hold": true,
-					"opens": "nav",
-					"on": true
-				},
-				{
-					"family": "pair",
-					"keys": ["left_command", "caps_lock"],
-					"action": "caps_word",
-					"on": true
-				},
-				{
-					"family": "pair",
-					"keys": ["right_command", "caps_lock"],
-					"action": "copy",
-					"on": true
-				},
-				{
-					"family": "fixed",
-					"keys": ["left_command", "caps_lock"],
-					"action": "caps_word",
-					"on": true
-				},
-				{
-					"family": "fixed",
-					"keys": ["right_command", "caps_lock"],
-					"action": "caps_word",
-					"on": true
-				}
-			],
-			"conflicts": [
-				{
-					"held": "MetaRight",
-					"code": "CapsLock",
-					"winner": 5,
-					"hidden": [3]
-				}
-			]
-		},
-		{
 			"id": "the_tap_and_the_hold_of_one_pair_live_together",
 			"description": "Everything a key can carry besides a layer, an unset slot and a key switched off.",
 			"os": "windows",
@@ -250,7 +172,10 @@
 						"id": "caps_lock",
 						"fields": {
 							"tap_action": "none",
-							"tap_action_3": "enter"
+							"tap_action_3": "enter",
+							"hold_after_taps_1": "ctrl",
+							"tap_action_2": "caps_word",
+							"hold_after_taps_2": "undo"
 						}
 					},
 					{
@@ -307,8 +232,31 @@
 				{
 					"family": "tap_hold",
 					"keys": ["caps_lock"],
+					"taps": 2,
+					"action": "caps_word",
+					"on": true
+				},
+				{
+					"family": "tap_hold",
+					"keys": ["caps_lock"],
+					"taps": 2,
+					"hold": true,
+					"action": "hold:ctrl",
+					"on": true
+				},
+				{
+					"family": "tap_hold",
+					"keys": ["caps_lock"],
 					"taps": 3,
 					"action": "enter",
+					"on": true
+				},
+				{
+					"family": "tap_hold",
+					"keys": ["caps_lock"],
+					"taps": 3,
+					"hold": true,
+					"action": "undo",
 					"on": true
 				},
 				{
@@ -361,6 +309,372 @@
 					"where": "Three fingers up",
 					"action": "undo",
 					"on": true
+				}
+			],
+			"conflicts": []
+		},
+		{
+			"id": "every_kind_of_sequence_windows",
+			"description": "The rows of the sequence listing: a repeated tap, a modifier tapped alone, a release, a sequence kept to some programs, and two refused ones, the leader nobody set and a trigger that cannot be read.",
+			"os": "windows",
+			"state": {
+				"sequences": [
+					{
+						"count": 2,
+						"scope": "all",
+						"apps": [],
+						"enabled": true,
+						"refused": false,
+						"id": "double-primary_c",
+						"kind": "taps",
+						"action": "copy",
+						"steps": [
+							{
+								"modifiers": ["ctrl"],
+								"key": "c"
+							}
+						]
+					},
+					{
+						"count": 2,
+						"scope": "all",
+						"apps": [],
+						"enabled": true,
+						"refused": false,
+						"id": "double-shift",
+						"kind": "taps",
+						"action": "caps_word",
+						"steps": [
+							{
+								"modifiers": ["shift"]
+							}
+						]
+					},
+					{
+						"count": 0,
+						"scope": "all",
+						"apps": [],
+						"enabled": true,
+						"refused": false,
+						"id": "release-left_ctrl-left_shift",
+						"kind": "release",
+						"action": "undo",
+						"steps": [
+							{
+								"modifiers": [],
+								"key": "left_ctrl"
+							},
+							{
+								"modifiers": [],
+								"key": "left_shift"
+							}
+						]
+					},
+					{
+						"count": 0,
+						"scope": "only",
+						"apps": ["code"],
+						"enabled": true,
+						"refused": false,
+						"id": "seq-primary_k-period-space",
+						"kind": "sequence",
+						"action": "search_web",
+						"steps": [
+							{
+								"modifiers": ["ctrl"],
+								"key": "k"
+							},
+							{
+								"modifiers": [],
+								"key": "period"
+							},
+							{
+								"modifiers": [],
+								"key": "space"
+							}
+						]
+					},
+					{
+						"count": 0,
+						"scope": "all",
+						"apps": [],
+						"enabled": false,
+						"refused": "no_leader",
+						"id": "seq-leader-w",
+						"kind": "sequence",
+						"action": "copy",
+						"steps": [
+							{
+								"modifiers": []
+							},
+							{
+								"modifiers": [],
+								"key": "w"
+							}
+						]
+					},
+					{
+						"count": 0,
+						"scope": "all",
+						"apps": [],
+						"enabled": false,
+						"refused": "invalid",
+						"id": "nonsense",
+						"action": "copy",
+						"steps": []
+					}
+				]
+			},
+			"rows": [
+				{
+					"family": "taps",
+					"steps": [
+						{
+							"modifiers": ["ctrl"],
+							"key": "char:c"
+						}
+					],
+					"taps": 2,
+					"action": "copy",
+					"on": true
+				},
+				{
+					"family": "taps",
+					"steps": [
+						{
+							"modifiers": ["shift"]
+						}
+					],
+					"taps": 2,
+					"action": "caps_word",
+					"on": true
+				},
+				{
+					"family": "release",
+					"keys": ["left_ctrl", "left_shift"],
+					"action": "undo",
+					"on": true
+				},
+				{
+					"family": "sequence",
+					"steps": [
+						{
+							"modifiers": ["ctrl"],
+							"key": "char:k"
+						},
+						{
+							"key": "char:."
+						},
+						{
+							"key": "space"
+						}
+					],
+					"scope": "only",
+					"apps": ["code"],
+					"action": "search_web",
+					"on": true
+				},
+				{
+					"family": "sequence",
+					"steps": [
+						{},
+						{
+							"key": "char:w"
+						}
+					],
+					"refused": true,
+					"action": "copy",
+					"on": false
+				},
+				{
+					"family": "sequence",
+					"where": "nonsense",
+					"refused": true,
+					"action": "copy",
+					"on": false
+				}
+			],
+			"conflicts": []
+		},
+		{
+			"id": "every_kind_of_sequence_macos",
+			"description": "The rows of the sequence listing: a repeated tap, a modifier tapped alone, a release, a sequence kept to some programs, and two refused ones, the leader nobody set and a trigger that cannot be read.",
+			"os": "macos",
+			"state": {
+				"sequences": [
+					{
+						"count": 2,
+						"scope": "all",
+						"apps": [],
+						"enabled": true,
+						"refused": false,
+						"id": "double-primary_c",
+						"kind": "taps",
+						"action": "copy",
+						"steps": [
+							{
+								"modifiers": ["cmd"],
+								"key": "c"
+							}
+						]
+					},
+					{
+						"count": 2,
+						"scope": "all",
+						"apps": [],
+						"enabled": true,
+						"refused": false,
+						"id": "double-shift",
+						"kind": "taps",
+						"action": "caps_word",
+						"steps": [
+							{
+								"modifiers": ["shift"]
+							}
+						]
+					},
+					{
+						"count": 0,
+						"scope": "all",
+						"apps": [],
+						"enabled": true,
+						"refused": false,
+						"id": "release-left_ctrl-left_shift",
+						"kind": "release",
+						"action": "undo",
+						"steps": [
+							{
+								"modifiers": [],
+								"key": "left_ctrl"
+							},
+							{
+								"modifiers": [],
+								"key": "left_shift"
+							}
+						]
+					},
+					{
+						"count": 0,
+						"scope": "only",
+						"apps": ["code"],
+						"enabled": true,
+						"refused": false,
+						"id": "seq-primary_k-period-space",
+						"kind": "sequence",
+						"action": "search_web",
+						"steps": [
+							{
+								"modifiers": ["cmd"],
+								"key": "k"
+							},
+							{
+								"modifiers": [],
+								"key": "period"
+							},
+							{
+								"modifiers": [],
+								"key": "space"
+							}
+						]
+					},
+					{
+						"count": 0,
+						"scope": "all",
+						"apps": [],
+						"enabled": false,
+						"refused": "no_leader",
+						"id": "seq-leader-w",
+						"kind": "sequence",
+						"action": "copy",
+						"steps": [
+							{
+								"modifiers": []
+							},
+							{
+								"modifiers": [],
+								"key": "w"
+							}
+						]
+					},
+					{
+						"count": 0,
+						"scope": "all",
+						"apps": [],
+						"enabled": false,
+						"refused": "invalid",
+						"id": "nonsense",
+						"action": "copy",
+						"steps": []
+					}
+				]
+			},
+			"rows": [
+				{
+					"family": "taps",
+					"steps": [
+						{
+							"modifiers": ["cmd"],
+							"key": "char:c"
+						}
+					],
+					"taps": 2,
+					"action": "copy",
+					"on": true
+				},
+				{
+					"family": "taps",
+					"steps": [
+						{
+							"modifiers": ["shift"]
+						}
+					],
+					"taps": 2,
+					"action": "caps_word",
+					"on": true
+				},
+				{
+					"family": "release",
+					"keys": ["left_ctrl", "left_shift"],
+					"action": "undo",
+					"on": true
+				},
+				{
+					"family": "sequence",
+					"steps": [
+						{
+							"modifiers": ["cmd"],
+							"key": "char:k"
+						},
+						{
+							"key": "char:."
+						},
+						{
+							"key": "space"
+						}
+					],
+					"scope": "only",
+					"apps": ["code"],
+					"action": "search_web",
+					"on": true
+				},
+				{
+					"family": "sequence",
+					"steps": [
+						{},
+						{
+							"key": "char:w"
+						}
+					],
+					"refused": true,
+					"action": "copy",
+					"on": false
+				},
+				{
+					"family": "sequence",
+					"where": "nonsense",
+					"refused": true,
+					"action": "copy",
+					"on": false
 				}
 			],
 			"conflicts": []

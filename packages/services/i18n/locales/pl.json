@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "Jeden klawisz, potem drugi",
 	"keyboard_map.family.chord": "Klawisze naciśnięte razem",
 	"keyboard_map.family.release": "Naciśnięte razem, potem puszczone",
-	"keyboard_map.family.sequence": "Skrót, potem klawisz",
-	"keyboard_map.family.fixed": "Wbudowane",
 	"keyboard_map.family.shortcut": "Skróty",
 	"keyboard_map.family.script": "Zarządzanie {@app}",
 	"keyboard_map.family.layer": "Warstwy",

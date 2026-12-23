@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "Bir tuş, sonra başka bir tuş",
 	"keyboard_map.family.chord": "Birlikte basılan tuşlar",
 	"keyboard_map.family.release": "Birlikte basılıp bırakılan tuşlar",
-	"keyboard_map.family.sequence": "Bir kısayol, sonra bir tuş",
-	"keyboard_map.family.fixed": "Yerleşik",
 	"keyboard_map.family.shortcut": "Kısayollar",
 	"keyboard_map.family.script": "{@app} yönetimi",
 	"keyboard_map.family.layer": "Katmanlar",

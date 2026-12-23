@@ -19,6 +19,7 @@
 
 local M = {}
 
+local Grammar = require("shortcuts.engine.sequences.grammar")
 local PhysicalSlots = require("shortcuts.engine.physical_slots")
 local SettingEditors = require("keyboard.engine.setting_editors")
 local SlotRoles = require("shortcuts.engine.slot_roles")
@@ -34,12 +35,11 @@ M.RECEIVE = "receiveKeyboardMap"
 
 local NONE = "none"
 local NAV_LAYER = "nav"
--- The family of a layer's keys: the layer is edited whole, in a window of its own.
-local LAYER = "layer"
--- The order a tap-hold key's repeated taps are read in (tap_hold/data/SCHEMA.md).
-local MOST_TAPS = 5
--- Slot suffixes that name a character by a word.
-local CHARACTER_OF = { period = ".", comma = ",", quote = "'", star = "★" }
+-- The settings edited whole, in a window of their own, and the session port that opens each.
+local LAYER, SEQUENCES = "layer", "sequences"
+local EDITOR_PORTS = { [LAYER] = "edit_layer", [SEQUENCES] = "edit_sequences" }
+-- The character of the star key's slots, beside the signs the sequences name.
+local STAR = { star = "★" }
 
 local Builder = {}
 Builder.__index = Builder
@@ -67,18 +67,23 @@ end
 --- Starts a snapshot.
 --- @param opts table { os, paused, layout = the layout's name, levels = emulation_levels
 ---   M.of's shape, label = function(action) -> its label, hold_label = function(modifiers)
----   -> the name of held modifiers such as "ctrl+shift" }
+---   -> the name of held modifiers such as "ctrl+shift", dance = { fields =
+---   tap_dance_fields M.parse's result, hold_of = function(value) -> what a hold after some
+---   taps does, as add_hold()'s hold } }
 --- @return table builder
 function M.new(opts)
 	if type(opts) ~= "table" or type(opts.label) ~= "function" or type(opts.hold_label) ~= "function" then
 		error("The keyboard map needs its label functions.", 2)
 	end
+	if type(opts.dance) ~= "table" or type(opts.dance.fields) ~= "table" or type(opts.dance.hold_of) ~= "function" then
+		error("The keyboard map needs the tap-dance fields.", 2)
+	end
 	return setmetatable({ opts = opts, rows = {}, labels = {} }, Builder)
 end
 
---- What opens a row's editor: the layer's window, or the picker its menu row offers; nil for none.
+--- What opens a row's editor: a window, or the picker its menu row offers; nil for none.
 local function editor(ref)
-	return ref ~= nil and (ref.family == LAYER or SettingEditors.has(ref)) and ref or nil
+	return ref ~= nil and (EDITOR_PORTS[ref.family] ~= nil or SettingEditors.has(ref)) and ref or nil
 end
 
 --- Adds a row that runs an action.
@@ -122,10 +127,13 @@ function Builder:tap_hold(key, fields, on)
 	self:add({ family = "tap_hold", keys = { key } }, fields.tap_action, live, ref("tap"))
 	self:add_hold({ family = "tap_hold", keys = { key } },
 		{ layer = fields.hold_layer, modifier = fields.hold_modifier, action = fields.hold_action }, live, ref("hold"))
-	for count = 2, MOST_TAPS do
-		self:add({ family = "tap_hold", keys = { key }, taps = count }, fields["tap_action_" .. count], live)
-		self:add_hold({ family = "tap_hold", keys = { key }, taps = count },
-			{ modifier = fields["hold_after_taps_" .. count] }, live)
+	local dance = self.opts.dance
+	for count = 2, dance.fields.max_count do
+		local tap, hold = dance.fields.taps[count], dance.fields.holds[count]
+		self:add({ family = "tap_hold", keys = { key }, taps = count }, fields[tap], live, ref(tap))
+		if set(fields[hold]) then
+			self:add_hold({ family = "tap_hold", keys = { key }, taps = count }, dance.hold_of(fields[hold]), live, ref(hold))
+		end
 	end
 end
 
@@ -160,12 +168,43 @@ function Builder:tap_key(id, code, action, on)
 	self:add({ family = "key", keys = { code } }, action, on, { family = "tap_key", id = id })
 end
 
---- Adds a key that always does something else, by a rule no menu changes.
---- @param keys string[] Key ids: one for a replaced key, two for a held pair.
---- @param action string
---- @param on boolean
-function Builder:fixed(keys, action, on)
-	self:add({ family = #keys == 1 and "key" or "fixed", keys = keys }, action, on)
+--- A slot's key as the page reads one: by the character it types, or by its name.
+local function key_of(name)
+	local character = STAR[name] or Grammar.data.key_signs[name] or (#name == 1 and name) or nil
+	return character and "char:" .. character or name
+end
+
+--- The steps of a trigger as the page reads them; one with neither key nor
+--- modifier is the leader nobody set.
+local function steps_of(steps)
+	local read = {}
+	for index, step in ipairs(steps) do
+		read[index] = { key = step.key and key_of(step.key), modifiers = #step.modifiers > 0 and step.modifiers or nil }
+	end
+	return read
+end
+
+--- Adds a double tap, a sequence or a release; a trigger the listing cannot read
+--- is shown as a sequence, by the way it is written.
+--- @param found table A row of shortcuts/engine/sequences/listing.lua.
+function Builder:sequence(found)
+	local row = { family = found.kind or Grammar.SEQUENCE, scope = found.scope ~= "all" and found.scope or nil,
+		apps = found.scope ~= "all" and found.apps or nil, refused = found.refused ~= false or nil }
+	if found.kind == Grammar.RELEASE then
+		row.keys = { found.steps[1].key, found.steps[2].key }
+	elseif #found.steps == 0 then
+		row.where = found.id
+	else
+		row.steps = steps_of(found.steps)
+		row.taps = found.count > 0 and found.count or nil
+	end
+	self:add(row, found.action, found.enabled, { family = SEQUENCES })
+end
+
+--- Adds every double tap, sequence and release.
+--- @param list table The driver's shortcuts.engine.sequences list().
+function Builder:sequences(list)
+	for _, found in ipairs(list) do self:sequence(found) end
 end
 
 --- The keys and modifiers of a shortcut slot.
@@ -180,8 +219,7 @@ local function slot_parts(os, slot, physical)
 		return { found.code }, modifiers
 	end
 	local native = SlotRoles.native(os, slot)
-	local character = CHARACTER_OF[native.key] or (#native.key == 1 and native.key) or nil
-	return { character and "char:" .. character or native.key }, native.modifiers
+	return { key_of(native.key) }, native.modifiers
 end
 
 --- Adds a keyboard shortcut.
@@ -265,11 +303,14 @@ local Session = {}
 Session.__index = Session
 
 --- Opens the session of one window (core.ui.ui.session_window).
---- @param opts table { snapshot = function() -> table, edit_layer = function() -> opens the layer's editor }
+--- @param opts table { snapshot = function() -> table, edit_layer = function() -> opens the
+---   layer's editor, edit_sequences = function() -> opens the sequences' }
 --- @return table session
 function M.session(opts)
-	if type(opts) ~= "table" or type(opts.snapshot) ~= "function" or type(opts.edit_layer) ~= "function" then
-		error("The keyboard map window needs its snapshot and edit_layer ports.", 2)
+	for _, port in ipairs({ "snapshot", EDITOR_PORTS[LAYER], EDITOR_PORTS[SEQUENCES] }) do
+		if type(opts) ~= "table" or type(opts[port]) ~= "function" then
+			error("The keyboard map window needs its " .. port .. " port.", 2)
+		end
 	end
 	return setmetatable({ opts = opts, closed = false }, Session)
 end
@@ -287,7 +328,8 @@ function Session:handle(payload)
 		return nil, true
 	end
 	if action == "edit" and type(payload.ref) == "table" then
-		if payload.ref.family == LAYER then self.opts.edit_layer() else SettingEditors.open(payload.ref) end
+		local port = EDITOR_PORTS[payload.ref.family]
+		if port then self.opts[port]() else SettingEditors.open(payload.ref) end
 	end
 	return nil, false
 end

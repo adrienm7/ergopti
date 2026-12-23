@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "先按一个键，再按另一个",
 	"keyboard_map.family.chord": "同时按下的键",
 	"keyboard_map.family.release": "同时按下再松开的键",
-	"keyboard_map.family.sequence": "先按快捷键，再按一个键",
-	"keyboard_map.family.fixed": "内置",
 	"keyboard_map.family.shortcut": "快捷键",
 	"keyboard_map.family.script": "{@app}管理",
 	"keyboard_map.family.layer": "层",

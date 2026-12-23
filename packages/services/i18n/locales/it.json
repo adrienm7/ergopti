@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "Un tasto, poi un altro",
 	"keyboard_map.family.chord": "Tasti premuti insieme",
 	"keyboard_map.family.release": "Premuti insieme, poi rilasciati",
-	"keyboard_map.family.sequence": "Una scorciatoia, poi un tasto",
-	"keyboard_map.family.fixed": "Integrato",
 	"keyboard_map.family.shortcut": "Scorciatoie",
 	"keyboard_map.family.script": "Gestione di {@app}",
 	"keyboard_map.family.layer": "Livelli",

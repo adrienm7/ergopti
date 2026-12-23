@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "Jedna klávesa, pak druhá",
 	"keyboard_map.family.chord": "Klávesy stisknuté společně",
 	"keyboard_map.family.release": "Stisknuté společně, pak uvolněné",
-	"keyboard_map.family.sequence": "Zkratka, pak klávesa",
-	"keyboard_map.family.fixed": "Vestavěné",
 	"keyboard_map.family.shortcut": "Zkratky",
 	"keyboard_map.family.script": "Správa {@app}",
 	"keyboard_map.family.layer": "Vrstvy",

@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "Én tast, så en annen",
 	"keyboard_map.family.chord": "Taster trykket ned samtidig",
 	"keyboard_map.family.release": "Trykket ned samtidig, så sluppet",
-	"keyboard_map.family.sequence": "En snarvei, så en tast",
-	"keyboard_map.family.fixed": "Innebygd",
 	"keyboard_map.family.shortcut": "Snarveier",
 	"keyboard_map.family.script": "Styring av {@app}",
 	"keyboard_map.family.layer": "Lag",

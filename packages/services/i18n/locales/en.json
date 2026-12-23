@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "One key, then another",
 	"keyboard_map.family.chord": "Keys pressed together",
 	"keyboard_map.family.release": "Pressed together, then released",
-	"keyboard_map.family.sequence": "A shortcut, then a key",
-	"keyboard_map.family.fixed": "Built in",
 	"keyboard_map.family.shortcut": "Shortcuts",
 	"keyboard_map.family.script": "Managing {@app}",
 	"keyboard_map.family.layer": "Layers",

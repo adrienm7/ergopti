@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "एक कुंजी, फिर दूसरी",
 	"keyboard_map.family.chord": "साथ दबाई गई कुंजियाँ",
 	"keyboard_map.family.release": "साथ दबाकर छोड़ी गई कुंजियाँ",
-	"keyboard_map.family.sequence": "एक शॉर्टकट, फिर एक कुंजी",
-	"keyboard_map.family.fixed": "अंतर्निहित",
 	"keyboard_map.family.shortcut": "शॉर्टकट",
 	"keyboard_map.family.script": "{@app} का प्रबंधन",
 	"keyboard_map.family.layer": "लेयर",

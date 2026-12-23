@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "Eén toets, dan een andere",
 	"keyboard_map.family.chord": "Toetsen samen ingedrukt",
 	"keyboard_map.family.release": "Samen ingedrukt, dan losgelaten",
-	"keyboard_map.family.sequence": "Een sneltoets, dan een toets",
-	"keyboard_map.family.fixed": "Ingebouwd",
 	"keyboard_map.family.shortcut": "Sneltoetsen",
 	"keyboard_map.family.script": "Beheer van {@app}",
 	"keyboard_map.family.layer": "Lagen",

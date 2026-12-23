@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "Одна клавиша, затем другая",
 	"keyboard_map.family.chord": "Клавиши, нажатые вместе",
 	"keyboard_map.family.release": "Нажатые вместе, затем отпущенные",
-	"keyboard_map.family.sequence": "Сочетание, затем клавиша",
-	"keyboard_map.family.fixed": "Встроенные",
 	"keyboard_map.family.shortcut": "Сочетания клавиш",
 	"keyboard_map.family.script": "Управление {@app}",
 	"keyboard_map.family.layer": "Слои",

@@ -8111,8 +8111,6 @@
 	"keyboard_map.family.pair": "Eine Taste, dann eine andere",
 	"keyboard_map.family.chord": "Tasten zusammen gedrückt",
 	"keyboard_map.family.release": "Zusammen gedrückt, dann losgelassen",
-	"keyboard_map.family.sequence": "Ein Tastenkürzel, dann eine Taste",
-	"keyboard_map.family.fixed": "Eingebaut",
 	"keyboard_map.family.shortcut": "Tastenkürzel",
 	"keyboard_map.family.script": "Verwaltung von {@app}",
 	"keyboard_map.family.layer": "Ebenen",
