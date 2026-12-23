@@ -31,6 +31,7 @@ _PKCB_KeyOnWord(VK, SC, Word, Down*) {
 		_OnPrefixKeyDown(0, VK, SC)
 		return { Engine: HSE_Buffer, Preview: _PrefixBuffer }
 	} finally {
+		_PrefixInvalidateDeferredEffects()
 		_PrefixModifierIsDown := (*) => false
 		HSE_Buffer := SavedEngine
 		_PrefixBuffer := SavedPreview

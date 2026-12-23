@@ -49,6 +49,8 @@ HSE_TestReset() {
     ; Backspace, and a word it forgot would come back.
     HSE_Undoable := ""
     _PrefixIdleForgotten := 0
+    ; The resets above ask for a new suggestion, which would be drawn in another test.
+    _PrefixInvalidateDeferredEffects()
 }
 
 TestHSE_ResetForgetsEarlierExpansion() {

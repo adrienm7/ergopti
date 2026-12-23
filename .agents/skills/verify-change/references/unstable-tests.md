@@ -23,6 +23,24 @@ or by a ratio on the same machine (`TestCostRatio`, `tools/test/lib/cost-ratio.c
 Every night `unstable-tests.yml` does this for the four suites on `dev` and names
 what varied in its summary. The seed it prints replays the same rounds here.
 
+A test gives back what it takes, also when it fails: one failure that kept the
+configuration barrier turned twenty later tests red, and which ones depended on
+the order.
+
+- Windows: after each test the suite compares what the driver holds for the whole
+  process (`tests/support/core/process_residue.ahk`: write leases, timers, error
+  window, language…). « Test LEFT process state behind (…) » names the test to
+  repair, never the ones after it. State nobody owns (the application in front,
+  an expansion to undo) is put back before each test by `ProcessStatePutBack`.
+- macOS and Linux: production modules and test helpers are loaded again for each
+  file (`_shared/tests/lua/core_lifecycle/module_isolation.lua`).
+- The desktop is shared: a case that is not about the focus runs its typing in
+  `TestWithFixedFocus`, and the output host is the suite's fake one.
+
+To find who broke a test in one order, replay its batch with the printed seed and
+evaluate the broken condition after each test: the first test where it holds is
+the one that left it.
+
 A wait has one of three bounds:
 
 - An event that must come: the suite's settle bound (`TEST_NATIVE_SETTLE_TIMEOUT_MS`,

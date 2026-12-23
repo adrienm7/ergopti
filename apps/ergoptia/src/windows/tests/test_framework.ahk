@@ -112,6 +112,12 @@ if !IsSet(_AHK_SHUFFLE)
 ; helpers alone must not create an undeclared function dependency at load time.
 global _TEST_QUALIFICATION_PARSER := 0
 
+; What the driver holds for the whole process (support/core/process_residue.ahk),
+; registered by the principal runner alone for the same reason.
+global TEST_RESIDUE_PROBE := 0
+; Run before each test, to put back the state that no test owns.
+global TEST_STATE_PUT_BACK := 0
+
 ; Desktop-affecting callbacks require an explicit runner flag even when --only
 ; selects them. Hidden process launch does not suppress GUI or keyboard effects.
 if !IsSet(_AHK_INTERACTIVE)
@@ -1343,6 +1349,9 @@ RunTests(PlanModuleOf := 0) {
 		Detail := ""
 		StartedMs := _TestClockMs()
 		AuxMark := _TestLlmAuxMark()
+		if TEST_STATE_PUT_BACK
+			TEST_STATE_PUT_BACK.Call()
+		ResidueMark := _TestResidueHeld()
 		try {
 			try TestEntry.callback.Call()
 			finally {
@@ -1377,6 +1386,12 @@ RunTests(PlanModuleOf := 0) {
 				} else
 					Detail := " — callback threw " . _TestThrownValueDescription(e)
 			}
+		}
+		; Asked of a failed test too: its failure would otherwise turn others red.
+		LeftResidue := _TestResidueLeft(ResidueMark, _TestResidueHeld())
+		if LeftResidue != "" {
+			Status := "not ok"
+			Detail .= " — Test LEFT process state behind (" . LeftResidue . ")"
 		}
 		if (Status == "ok") {
 			TEST_PASS_COUNT += 1
@@ -1517,6 +1532,25 @@ _TestLlmAuxLeaked(Mark) {
 			Kinds .= (Kinds == "" ? "" : ", ") . Kind
 	}
 	return Kinds
+}
+
+; @returns {Map} What the driver holds now, label -> true; empty without a probe.
+_TestResidueHeld() {
+	global TEST_RESIDUE_PROBE
+	return TEST_RESIDUE_PROBE ? TEST_RESIDUE_PROBE.Call() : Map()
+}
+
+; One owner left behind turned the tests that followed red, whichever they were:
+; the red then depended on the order. The test that took it is red instead.
+; @param {Map} Before What was held when the test started.
+; @param {Map} After What is held now.
+; @returns {String} What the test took and still holds, comma-separated.
+_TestResidueLeft(Before, After) {
+	Left := ""
+	for Label, _ in After
+		if !Before.Has(Label)
+			Left .= (Left == "" ? "" : ", ") . Label
+	return Left
 }
 
 ; CI and local tooling read %TEMP%\ergopti_test_results.txt (fixed name).

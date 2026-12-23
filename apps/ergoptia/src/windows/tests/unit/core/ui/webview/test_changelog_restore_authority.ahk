@@ -10,7 +10,7 @@ _CRAW_Restore(Mode, Path) {
 	BackupLevel := LOGGER_DEFAULT_LEVEL == "DEBUG" ? "INFO" : "DEBUG"
 	RuntimeLevel := LOGGER_DEFAULT_LEVEL
 	Eval := _CLW_Eval, Scheduler := TimerArmOneShotMs, Restore := ConfigBackup_Restore
-	Scripts := [], Scheduled := [], RestoreResult := 0, Bundle := 0, Generation := 0
+	Scripts := [], Scheduled := [], RestoreResult := 0, Bundle := 0, Generation := 0, MayTransition := false
 	RecordEval(Self, Js, Context := 0, NotifyFn := 0) {
 		Scripts.Push(Js)
 		return true
@@ -31,6 +31,7 @@ _CRAW_Restore(Mode, Path) {
 	try {
 		AssertFalse(ReleaseInstall_Busy(), "the actual installer must admit this restore click")
 		AssertFalse(_ConfigWriteTerminalIsActive(), "the fixture cannot borrow an older transition")
+		MayTransition := true
 		_ConfigDir := Cfg
 		LOGGER_MIN_LEVEL := BackupLevel
 		AssertEqual(CONFIG_SAVE_OK, SaveFullConfig(0, _CFGFS_Timer), "the genuine default writer records the selected backup's semantic logger level")
@@ -79,6 +80,10 @@ _CRAW_Restore(Mode, Path) {
 		for Observer in [Eval, Scheduler, Restore]
 			if Observer.HasOwnProp("Call")
 				Observer.DeleteProp("Call")
+		; The restore click takes the barrier long before the case reads it: a
+		; failure in between left it held, and every later writer was refused.
+		if MayTransition && !(Bundle is Object)
+			Bundle := _ConfigWriteLeaseState().terminal
 		if Bundle is Object
 			_ConfigWriteTerminalRelease(Bundle)
 		if Generation > 0

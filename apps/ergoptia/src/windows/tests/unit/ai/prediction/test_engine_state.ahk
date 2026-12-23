@@ -478,10 +478,18 @@ _RequestId_BumpsOnFirePrediction() {
 	; Seed a stale cache so FirePrediction does NOT enter the cache-hit path
 	_LLM_Engine["last_ctx"]     := "different ctx"
 	_LLM_Engine["last_results"] := []
-	; Stub out functions called by FirePrediction that would touch the OS
-	LLM_Engine_FirePrediction("new ctx")
-	after := _LLM_Engine.Has("request_id") ? _LLM_Engine["request_id"] : 0
-	Assert(after > before, "request_id must have been bumped")
+	; The request itself stays in the test: a real one was still in flight, or
+	; answered, during the tests that followed.
+	Calls := []
+	Http := LLM_Engine_SetPort("http", _LPP_RecordingHttp(_LPP_RecordTransport.Bind(Calls)))
+	try {
+		LLM_Engine_FirePrediction("new ctx")
+		after := _LLM_Engine.Has("request_id") ? _LLM_Engine["request_id"] : 0
+		Assert(after > before, "request_id must have been bumped")
+	} finally {
+		LLM_Engine_StopGeneration()
+		LLM_Engine_SetPort("http", Http)
+	}
 }
 Test("LLM_Engine_FirePrediction: bumps request_id on each new fire", _RequestId_BumpsOnFirePrediction)
 
