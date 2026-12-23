@@ -28,6 +28,7 @@ const { execFileSync, spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'macos');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { TREES_REL } = require('../lib/paths.cjs');
 
 const PLATFORM_GATE = 'tools/test/test-convention-p-platform-only.cjs';
 const DRIVER_ROOTS_LIB = 'tools/lib/driver-roots.cjs';
@@ -120,7 +121,7 @@ function verifyPlatformCandidate() {
 			'the cache probe must really be ignored'
 		);
 		write('apps/ergoptia/windows/platform/untracked-folder/probe.txt');
-		const extraDriver = write('apps/ergoptia/scratch-driver/_generated/README.md');
+		const extraDriver = write(`${TREES_REL}/scratch-driver/_generated/README.md`);
 		check(
 			0,
 			'untracked platform folders, ignored caches and an untracked driver cannot change symmetry'
