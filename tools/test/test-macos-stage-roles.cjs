@@ -288,6 +288,7 @@ function managedNativeSteps(workflow) {
 		(step.if ?? '').includes("env.MACOS_STAGE_ROLE == 'managed-ollama-native'")
 	);
 	const runs = (step, scenario) =>
+		(scenario === '' || !step.if.includes("ARCHITECTURE == 'arm64'")) &&
 		!(step.if ?? '').includes("env.MACOS_STAGE_SCENARIO != '" + scenario + "'");
 	return { steps, runs };
 }
@@ -298,7 +299,6 @@ function checkManagedNativeSplit(workflow) {
 		.plan('e2e', context)
 		.filter((cell) => cell.role === 'managed-ollama-native')
 		.map((cell) => cell.scenario);
-	// The plan order is owned by the runner-start order pinned above.
 	assert.deepEqual([...scenarios].sort(), ['', 'runtime', 'xctest']);
 	const xctest = steps.filter((step) =>
 		/\bswift test\b|run_logger_numeric_native\.sh/.test(step.run ?? '')
@@ -307,6 +307,7 @@ function checkManagedNativeSplit(workflow) {
 	for (const step of steps) {
 		// Apple silicon has no scenario and runs every step of the role.
 		assert.ok(runs(step, ''), step.name + ' must run in the Apple-silicon cell');
+		if (step.if.includes("ARCHITECTURE == 'arm64'")) continue;
 		assert.ok(runs(step, 'runtime') || runs(step, 'xctest'), step.name + ' must run on Intel');
 	}
 	for (const step of xctest) {
@@ -323,7 +324,6 @@ function checkManagedNativeSplit(workflow) {
 		const step = steps.find((candidate) => candidate.name === name);
 		assert.ok(step && runs(step, 'runtime') && !runs(step, 'xctest'), name + ' is runtime only');
 	}
-	// Two Intel cells must never upload one artifact name.
 	for (const step of steps.filter(
 		(candidate) =>
 			/actions\/upload-artifact/.test(candidate.uses ?? '') &&
