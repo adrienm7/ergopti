@@ -1,8 +1,8 @@
 # .github/workflows/macos-update-proof-trial.yml
 #
-# Temporary, on the branch restructure-features only and never on dev: runs the
-# macOS update proof there until it is green, one run at a time so that it does
-# not take the few Macs from dev's own checks.
+# Temporary, on the branch restructure-features only and never on dev: an
+# experiment on how macOS starts an application that has just renamed its own
+# bundle. The update from the stable versions stops at that start.
 
 name: macOS update proof (trial)
 
@@ -18,8 +18,80 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  proof:
-    name: 'macOS update proof'
-    uses: ./.github/workflows/macos-update-proof.yml
-    with:
-      publishing_tag: ''
+  relaunch:
+    name: 'Start of a renamed application'
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - name: Rename a running application and start it in several ways
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP"
+          cat > main.swift <<'SWIFT'
+          import AppKit
+          func note(_ text: String) {
+              let line = "\(Date().timeIntervalSince1970) pid=\(getpid()) \(text)\n"
+              let handle = FileHandle(forWritingAtPath: "/tmp/relaunch.log")!
+              handle.seekToEndOfFile()
+              handle.write(line.data(using: .utf8)!)
+          }
+          final class Delegate: NSObject, NSApplicationDelegate {
+              func applicationDidFinishLaunching(_ notification: Notification) {
+                  let path = Bundle.main.bundlePath
+                  note("started from \(path)")
+                  guard path.hasSuffix("/Former.app") else { return }
+                  let mode = try! String(contentsOfFile: "/tmp/relaunch.mode", encoding: .utf8)
+                  let target = "/Applications/Renamed.app"
+                  note("rename: \(renamex_np(path, target, UInt32(RENAME_EXCL)))")
+                  func start(newInstance: Bool) {
+                      let configuration = NSWorkspace.OpenConfiguration()
+                      configuration.createsNewApplicationInstance = newInstance
+                      NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: target), configuration: configuration) { app, error in
+                          note("answer: pid \(app?.processIdentifier ?? -1) at \(app?.bundleURL?.path ?? "-"), error \(String(describing: error))")
+                          exit(error == nil ? 0 : 1)
+                      }
+                  }
+                  switch mode {
+                  case "current": start(newInstance: true)
+                  case "later": DispatchQueue.main.asyncAfter(deadline: .now() + 2) { start(newInstance: true) }
+                  default:
+                      let helper = Process()
+                      helper.executableURL = URL(fileURLWithPath: "/bin/sh")
+                      helper.arguments = ["-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; exec /usr/bin/open -n \"$2\"", "sh", String(getpid()), target]
+                      try! helper.run()
+                      note("helper pid \(helper.processIdentifier)")
+                      exit(0)
+                  }
+              }
+          }
+          let app = NSApplication.shared
+          let delegate = Delegate()
+          app.delegate = delegate
+          app.run()
+          SWIFT
+          swiftc -O main.swift -o Trial
+          for trial in current:true later:true helper:true current:false helper:true; do
+            mode="${trial%%:*}"
+            rm -rf /Applications/Former.app /Applications/Renamed.app
+            mkdir -p /Applications/Former.app/Contents/MacOS
+            cp Trial /Applications/Former.app/Contents/MacOS/Trial
+            plutil -create xml1 /Applications/Former.app/Contents/Info.plist
+            for pair in CFBundleExecutable=Trial CFBundleIdentifier=org.example.relaunch CFBundlePackageType=APPL CFBundleVersion=2; do
+              plutil -insert "${pair%%=*}" -string "${pair#*=}" /Applications/Former.app/Contents/Info.plist
+            done
+            plutil -insert LSMultipleInstancesProhibited -bool "${trial#*:}" /Applications/Former.app/Contents/Info.plist
+            codesign --force --sign - /Applications/Former.app
+            : > /tmp/relaunch.log
+            printf '%s' "$mode" > /tmp/relaunch.mode
+            begun="$(date '+%Y-%m-%d %H:%M:%S')"
+            open /Applications/Former.app
+            sleep 15
+            echo "===== $mode, several instances prohibited: ${trial#*:}"
+            cat /tmp/relaunch.log
+            echo "--- running:"
+            ps -axo pid=,ppid=,lstart=,comm= | grep '/Trial$' || echo none
+            /usr/bin/log show --style compact --start "$begun" --predicate 'process == "launchservicesd" OR process == "CoreServicesUIAgent" OR process == "Trial"' 2>/dev/null | grep -iE 'relaunch|Renamed|Former|Trial' | cut -c1-330 | tail -40
+            pkill -x Trial
+            sleep 2
+          done
+          ls "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null || true
