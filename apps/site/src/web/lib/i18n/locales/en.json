@@ -419,6 +419,16 @@
 			"share": "{value} of keystrokes",
 			"note": "Eight of the most frequent letters of French wait under your fingers. On AZERTY, that row holds rare ones, such as J and K."
 		},
+		"load": {
+			"title": "What each finger types",
+			"left": "Left hand",
+			"right": "Right hand",
+			"pinky": "Little finger",
+			"ring": "Ring finger",
+			"middle": "Middle finger",
+			"index": "Index finger",
+			"note": "Thumbs left out. The left index finger types less than on AZERTY, and the right middle finger more."
+		},
 		"facts": {
 			"title": "Everything has its place.",
 			"digits": {

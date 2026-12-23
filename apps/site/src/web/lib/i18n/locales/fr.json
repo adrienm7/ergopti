@@ -419,6 +419,16 @@
 			"share": "{value} des frappes",
 			"note": "Huit des lettres les plus fréquentes du français attendent sous vos doigts. Sur l’AZERTY, cette rangée en porte de rares, comme J et K."
 		},
+		"load": {
+			"title": "Ce que tape chaque doigt",
+			"left": "Main gauche",
+			"right": "Main droite",
+			"pinky": "Auriculaire",
+			"ring": "Annulaire",
+			"middle": "Majeur",
+			"index": "Index",
+			"note": "Sans compter les pouces. L’index gauche tape moins que sur l’AZERTY, et le majeur droit davantage."
+		},
 		"facts": {
 			"title": "Chaque chose à sa place.",
 			"digits": {
