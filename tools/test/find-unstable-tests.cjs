@@ -16,7 +16,7 @@
  *    « host-bound: <why the test needs it> ».
  *
  * USAGE:
- *   node tools/test/find-unstable-tests.cjs [--list=<shape>] [--update-baseline]
+ *   node find-unstable-tests.cjs [--list=<shape>] [--update-baseline]
  * ==============================================================================
  */
 
@@ -26,10 +26,12 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { gitPaths } = require('../lib/git-paths.cjs');
-const { appPath } = require('../lib/paths.cjs');
+const { REPO_ROOT, appPath } = require('../lib/paths.cjs');
+const { rel } = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = REPO_ROOT;
+const TOOL_TESTS = new RegExp(`^${rel('tools.test')}/(?:lib/|browser/)?[\\w.-]+$`);
 const BASELINE = path.join(__dirname, 'unstable-tests-baseline.json');
 const ALLOWED = /host-bound: \S/;
 const LISTED = 40;
@@ -119,7 +121,7 @@ function scan() {
 		.filter(
 			(file) =>
 				trees.some((tree) => file.startsWith(path.relative(ROOT, path.resolve(ROOT, tree)))) ||
-				/^tools\/test\/(?:lib\/|browser\/)?[\w.-]+$/.test(file)
+				TOOL_TESTS.test(file)
 		)
 		// Its own patterns and samples are not tests that vary.
 		.filter((file) => !/(?:find|test-find)-unstable-tests\.cjs$/.test(file));
@@ -143,34 +145,17 @@ function changedFiles() {
 	return new Set(changed.stdout.split('\n').filter(Boolean));
 }
 
-function main(argv) {
-	const { files, findings } = scan();
-	const counts = Object.fromEntries(
-		Object.keys(SHAPES).map((shape) => [
-			shape,
-			findings.filter((finding) => finding.shape === shape).length
-		])
-	);
-	const listed = argv.find((argument) => argument.startsWith('--list='))?.slice('--list='.length);
-	if (listed) {
-		if (!SHAPES[listed])
-			throw new Error(`unknown shape ${listed}: ${Object.keys(SHAPES).join(', ')}`);
-		for (const finding of findings.filter(({ shape }) => shape === listed))
-			console.log(`${finding.file}:${finding.line}: ${finding.text.slice(0, 160)}`);
-		return 0;
-	}
-	const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
-	const risen = Object.keys(SHAPES).filter((shape) => counts[shape] > (baseline[shape] ?? 0));
-	const fallen = Object.keys(SHAPES).filter((shape) => counts[shape] < (baseline[shape] ?? 0));
-	console.log(`Unstable test shapes in ${files} files: ${JSON.stringify(counts)}`);
-	if (argv.includes('--update-baseline')) {
-		const first = Object.keys(baseline).length === 0;
-		if (risen.length > 0 && !first)
-			throw new Error(`the baseline only goes down; ${risen.join(', ')} rose`);
-		fs.writeFileSync(BASELINE, `${JSON.stringify(counts, null, '\t')}\n`);
-		return 0;
-	}
-	const changed = risen.length > 0 ? changedFiles() : null;
+/** Prints the findings of one shape. */
+function list(findings, listed) {
+	if (!SHAPES[listed])
+		throw new Error(`unknown shape ${listed}: ${Object.keys(SHAPES).join(', ')}`);
+	for (const finding of findings.filter(({ shape }) => shape === listed))
+		console.log(`${finding.file}:${finding.line}: ${finding.text.slice(0, 160)}`);
+}
+
+/** Names what raised each count, in the files this branch changed when it knows them. */
+function reportRisen(risen, findings, counts, baseline) {
+	const changed = changedFiles();
 	for (const shape of risen) {
 		const all = findings.filter((finding) => finding.shape === shape);
 		const suspects = changed ? all.filter((finding) => changed.has(finding.file)) : all;
@@ -180,17 +165,41 @@ function main(argv) {
 		for (const { file, line, text } of (suspects.length > 0 ? suspects : all).slice(0, LISTED))
 			console.error(`  ${file}:${line}: ${text.slice(0, 160)}`);
 	}
-	if (risen.length > 0) {
-		console.error('\nA use the test needs says why on its line: « host-bound: <reason> ».');
-		return 1;
+	console.error('\nA use the test needs says why on its line: « host-bound: <reason> ».');
+}
+
+/** Writes the counts, which may only fall. */
+function updateBaseline(risen, counts, baseline) {
+	if (risen.length > 0 && Object.keys(baseline).length > 0)
+		throw new Error(`the baseline only goes down; ${risen.join(', ')} rose`);
+	fs.writeFileSync(BASELINE, `${JSON.stringify(counts, null, '\t')}\n`);
+}
+
+function main(argv) {
+	const { files, findings } = scan();
+	const listed = argv.find((argument) => argument.startsWith('--list='));
+	if (listed) {
+		list(findings, listed.slice('--list='.length));
+		return 0;
 	}
-	if (fallen.length > 0) {
+	const shapes = Object.keys(SHAPES);
+	const counts = Object.fromEntries(
+		shapes.map((shape) => [shape, findings.filter((finding) => finding.shape === shape).length])
+	);
+	const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
+	const risen = shapes.filter((shape) => counts[shape] > (baseline[shape] ?? 0));
+	const fallen = shapes.filter((shape) => counts[shape] < (baseline[shape] ?? 0));
+	console.log(`Unstable test shapes in ${files} files: ${JSON.stringify(counts)}`);
+	if (argv.includes('--update-baseline')) {
+		updateBaseline(risen, counts, baseline);
+		return 0;
+	}
+	if (risen.length > 0) reportRisen(risen, findings, counts, baseline);
+	else if (fallen.length > 0)
 		console.error(
 			`\n${fallen.join(', ')} went down: run this tool with --update-baseline and commit it.`
 		);
-		return 1;
-	}
-	return 0;
+	return risen.length + fallen.length > 0 ? 1 : 0;
 }
 
 module.exports = { SHAPES, findingsOf };
