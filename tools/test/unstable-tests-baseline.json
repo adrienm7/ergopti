@@ -1,0 +1,8 @@
+{
+	"short-deadline": 161,
+	"wall-clock-budget": 0,
+	"fixed-sleep": 266,
+	"fixed-port": 0,
+	"checkout-write": 0,
+	"unseeded-random": 0
+}

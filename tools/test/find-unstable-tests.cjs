@@ -1,0 +1,198 @@
+// tools/test/find-unstable-tests.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Unstable Test Detector
+ * DESCRIPTION:
+ * Finds the spellings that make a test answer for the host instead of for the
+ * code: a red must mean a defect, on any machine, at any load, in any order.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Each shape has turned a correct driver red here. The message says what to
+ *    write instead; the skill `verify-change` explains how to measure a test.
+ * 2. Ratchet: the counts of unstable-tests-baseline.json only go down. A rise
+ *    names the findings of the files this branch changed.
+ * 3. A deliberate use says so on its line or the one above, with a reason:
+ *    « host-bound: <why the test needs it> ».
+ *
+ * USAGE:
+ *   node tools/test/find-unstable-tests.cjs [--list=<shape>] [--update-baseline]
+ * ==============================================================================
+ */
+
+'use strict';
+
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { gitPaths } = require('../lib/git-paths.cjs');
+const { appPath } = require('../lib/paths.cjs');
+const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const BASELINE = path.join(__dirname, 'unstable-tests-baseline.json');
+const ALLOWED = /host-bound: \S/;
+const LISTED = 40;
+
+const AHK_ELAPSED = String.raw`(?:TickElapsed(?:64)?\([^()]*\)|A_TickCount - [\w.]+\)?(?: & 0xFFFFFFFF\))?)`;
+
+/** Whether an AutoHotkey line waits for a condition, and not for time alone. */
+const waitsForCondition = (line) =>
+	/^\s*(?:while|until|&&|\|\||or\b|and\b)/i.test(line) && /&&|\|\||\band\b|\bor\b/i.test(line);
+
+const SHAPES = {
+	'short-deadline': {
+		instead:
+			'bound the wait with TEST_NATIVE_SETTLE_TIMEOUT_MS: it ends as soon as its condition holds',
+		ahk: (line) =>
+			waitsForCondition(line) &&
+			new RegExp(`${AHK_ELAPSED}\\s*<=?\\s*\\d+(?!\\s*\\*)\\b`).test(line)
+	},
+	'wall-clock-budget': {
+		instead:
+			'count the work (calls, windows, processes) or use TestCostRatio; report times in a bench-* tool',
+		ahk: (line) =>
+			/\bAssert\w*\(/.test(line) &&
+			// A scan of the driver's source quotes a comparison, and makes none.
+			!/\b(?:InStr|RegExMatch)\(/.test(line) &&
+			new RegExp(
+				`(?:${AHK_ELAPSED}|\\b\\w*(?:Elapsed|Slowest|P95|Took)(?:Ms)?)\\s*<=?\\s*(?:\\d|[A-Z_]{4,}\\b(?<!TEST_NATIVE_SETTLE_TIMEOUT_MS))`
+			).test(line),
+		lua: (line) =>
+			/\bassert/.test(line) && /\b\w*(?:elapsed|duration|took)\w*\s*<=?\s*[\d.]/i.test(line),
+		js: (line) =>
+			/\bassert/.test(line) && /(?:Date|performance)\.now\(\)\s*-\s*\w+\s*<=?/.test(line)
+	},
+	'fixed-sleep': {
+		instead: 'wait for the event the sleep hopes for, or drive the clock the code reads',
+		ahk: (line) => /^\s*Sleep\(\s*(?:[2-9]\d|\d{3,})\s*\)/.test(line),
+		lua: (line) => /os\.execute\(\s*["']sleep\s/.test(line),
+		js: (line) =>
+			/await\s+new\s+Promise\(.*setTimeout\(\s*\w+\s*,\s*\d{2,}|\bwaitForTimeout\(/.test(line)
+	},
+	'fixed-port': {
+		instead: 'listen on port 0 and read the port the system gave',
+		lua: (line) => /:bind\(\s*["'][^"']+["']\s*,\s*[1-9]\d*/.test(line),
+		js: (line) => /\.listen\(\s*[1-9]\d*/.test(line)
+	},
+	'checkout-write': {
+		instead: 'write in a private temporary folder: another run may read this checkout',
+		js: (line) =>
+			/\b(?:writeFile|appendFile|rm|rename|mkdir)(?:Sync)?\(\s*(?:path\.(?:join|resolve)\(\s*)?(?:ROOT|REPO_ROOT|REPO|repoRoot)\b/.test(
+				line
+			)
+	},
+	'unseeded-random': {
+		instead: 'draw from a seed the failure prints (lib/stress-plan.cjs seeded())',
+		js: (line) => /\bMath\.random\(\)/.test(line)
+	}
+};
+
+const LANGUAGE = { '.ahk': 'ahk', '.lua': 'lua', '.cjs': 'js', '.mjs': 'js' };
+const COMMENT = { ahk: /^\s*;/, lua: /^\s*--/, js: /^\s*(?:\/\/|\*|\/\*)/ };
+
+/**
+ * Finds the unstable shapes of one source.
+ * @param {string} source File text.
+ * @param {'ahk'|'lua'|'js'} language Its language.
+ * @returns {{shape: string, line: number, text: string}[]}
+ */
+function findingsOf(source, language) {
+	const lines = source.split('\n');
+	const findings = [];
+	lines.forEach((line, index) => {
+		if (COMMENT[language].test(line)) return;
+		if (ALLOWED.test(line) || ALLOWED.test(lines[index - 1] || '')) return;
+		for (const [shape, rule] of Object.entries(SHAPES))
+			if (rule[language]?.(line)) findings.push({ shape, line: index + 1, text: line.trim() });
+	});
+	return findings;
+}
+
+/** Every tracked or new test source, with its findings. */
+function scan() {
+	const trees = ['windows', 'macos', 'linux', '_shared'].map(
+		(name) => `${appPath(name, 'tests')}/`
+	);
+	const files = gitPaths(ROOT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
+		.filter((file) => LANGUAGE[path.extname(file)] && fs.existsSync(path.join(ROOT, file)))
+		.filter(
+			(file) =>
+				trees.some((tree) => file.startsWith(path.relative(ROOT, path.resolve(ROOT, tree)))) ||
+				/^tools\/test\/(?:lib\/|browser\/)?[\w.-]+$/.test(file)
+		)
+		// Its own patterns and samples are not tests that vary.
+		.filter((file) => !/(?:find|test-find)-unstable-tests\.cjs$/.test(file));
+	return {
+		files: files.length,
+		findings: files.flatMap((file) =>
+			findingsOf(fs.readFileSync(path.join(ROOT, file), 'utf8'), LANGUAGE[path.extname(file)]).map(
+				(finding) => ({ file, ...finding })
+			)
+		)
+	};
+}
+
+/** The files this branch changed, or null when it has no known base. */
+function changedFiles() {
+	const git = (...args) =>
+		spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', env: isolatedGitEnv() });
+	const base = git('merge-base', 'origin/dev', 'HEAD');
+	if (base.status !== 0) return null;
+	const changed = git('diff', '--name-only', base.stdout.trim());
+	return new Set(changed.stdout.split('\n').filter(Boolean));
+}
+
+function main(argv) {
+	const { files, findings } = scan();
+	const counts = Object.fromEntries(
+		Object.keys(SHAPES).map((shape) => [
+			shape,
+			findings.filter((finding) => finding.shape === shape).length
+		])
+	);
+	const listed = argv.find((argument) => argument.startsWith('--list='))?.slice('--list='.length);
+	if (listed) {
+		if (!SHAPES[listed])
+			throw new Error(`unknown shape ${listed}: ${Object.keys(SHAPES).join(', ')}`);
+		for (const finding of findings.filter(({ shape }) => shape === listed))
+			console.log(`${finding.file}:${finding.line}: ${finding.text.slice(0, 160)}`);
+		return 0;
+	}
+	const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
+	const risen = Object.keys(SHAPES).filter((shape) => counts[shape] > (baseline[shape] ?? 0));
+	const fallen = Object.keys(SHAPES).filter((shape) => counts[shape] < (baseline[shape] ?? 0));
+	console.log(`Unstable test shapes in ${files} files: ${JSON.stringify(counts)}`);
+	if (argv.includes('--update-baseline')) {
+		const first = Object.keys(baseline).length === 0;
+		if (risen.length > 0 && !first)
+			throw new Error(`the baseline only goes down; ${risen.join(', ')} rose`);
+		fs.writeFileSync(BASELINE, `${JSON.stringify(counts, null, '\t')}\n`);
+		return 0;
+	}
+	const changed = risen.length > 0 ? changedFiles() : null;
+	for (const shape of risen) {
+		const all = findings.filter((finding) => finding.shape === shape);
+		const suspects = changed ? all.filter((finding) => changed.has(finding.file)) : all;
+		console.error(
+			`\n${shape}: ${counts[shape]}, was ${baseline[shape] ?? 0}. Instead, ${SHAPES[shape].instead}.`
+		);
+		for (const { file, line, text } of (suspects.length > 0 ? suspects : all).slice(0, LISTED))
+			console.error(`  ${file}:${line}: ${text.slice(0, 160)}`);
+	}
+	if (risen.length > 0) {
+		console.error('\nA use the test needs says why on its line: « host-bound: <reason> ».');
+		return 1;
+	}
+	if (fallen.length > 0) {
+		console.error(
+			`\n${fallen.join(', ')} went down: run this tool with --update-baseline and commit it.`
+		);
+		return 1;
+	}
+	return 0;
+}
+
+module.exports = { SHAPES, findingsOf };
+
+if (require.main === module) process.exitCode = main(process.argv.slice(2));

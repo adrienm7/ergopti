@@ -148,6 +148,11 @@ replays one order. A test that varies has a cause to repair, in the test or in
 the product (a worker once answered twice when its poll timer met its cleanup):
 never a longer limit without a reason, a retry or a skip.
 
+`find-unstable-tests.cjs` (always run) refuses new waits with a short literal
+deadline, wall-clock budgets, fixed sleeps and ports, writes in the checkout and
+unseeded randomness; its counts only go down. Judge a cost by counting the work,
+or by a ratio on the same machine (`TestCostRatio`, `lib/cost-ratio.cjs`).
+
 ## 2. Two silent failures it checks first
 
 Both are instant, and both describe bugs that a **passing** suite hides.
