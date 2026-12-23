@@ -29,13 +29,11 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readStages } = require('./lib/ahk-boot-profile.cjs');
 const { writeUsedConfiguration } = require('./lib/ahk-used-config.cjs');
 
 const DEFAULT_ROUNDS = 6;
 const BOOTS_PER_ROUND = 3;
-// A menu row is one step of the tray's own stage.
-const STAGE_TIME =
-	/(?:Boot stage|Pre-logger phase) '((?!menu row)[^']+)'(?: step '([^']+)':| resources:) wall=([\d.]+) ms/g;
 
 /**
  * Reads the command line.
@@ -90,8 +88,7 @@ function readFigures(output) {
 		const ready = /Boot complete in (\d+) ms/.exec(log);
 		if (loaded && watcher) figures.push(['boot to first key ms', +loaded[1] + +watcher[1]]);
 		if (ready) figures.push(['boot to ready ms', +ready[1]]);
-		for (const [, stage, step, wall] of log.matchAll(STAGE_TIME))
-			figures.push([`${step ? `${stage}, ${step}` : stage} ms`, +wall]);
+		figures.push(...readStages(log).map(([stage, wall]) => [`${stage} ms`, wall]));
 	}
 	return figures;
 }
@@ -169,4 +166,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { comparisonLines, parseArgs, readFigures };
+module.exports = { comparisonLines, median, parseArgs, readFigures };

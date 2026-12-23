@@ -34,6 +34,9 @@ const STATEMENT = /^(if|while|for|switch|catch|loop|else)$/i;
 const SPECIAL = /^__/;
 const ASSUME_GLOBAL = /^\s*global\s*(;.*)?$/i;
 const MARK = '__BootProfileMark';
+// What the driver itself logs of its boot. A menu row is one step of the tray's stage.
+const STAGE_TIME =
+	/(?:Boot stage|Pre-logger phase) '((?!menu row)[^']+)'(?: step '([^']+)':| resources:) wall=([\d.]+) ms/g;
 
 /**
  * One source with a mark in each of its functions.
@@ -163,6 +166,18 @@ function costliest(profiles, figure, count) {
 		);
 }
 
+/**
+ * The stages the driver times itself, marked or not, of every boot in a log.
+ * @param {string} log The driver's log.
+ * @returns {[string, number][]} Name and milliseconds, one entry per stage and boot.
+ */
+function readStages(log) {
+	return [...log.matchAll(STAGE_TIME)].map(([, stage, step, wall]) => [
+		step ? `${stage}, ${step}` : stage,
+		Number(wall)
+	]);
+}
+
 module.exports = {
 	MARK,
 	busyFunctions,
@@ -170,5 +185,6 @@ module.exports = {
 	createProfile,
 	markSource,
 	profileRuntime,
-	readProfile
+	readProfile,
+	readStages
 };
