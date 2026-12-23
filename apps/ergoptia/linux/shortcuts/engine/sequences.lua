@@ -25,6 +25,7 @@
 
 local Logger = require("core.logger.engine.shim")
 local Codec = require("core.text.engine.toml_codec")
+local TableUtil = require("core.text.engine.table_util")
 local Writer = require("core.text.engine.toml_codec.writer")
 local Monotonic = require("core.logger.engine.monotonic")
 local Timings = require("core.timing.engine.timings")
@@ -244,10 +245,10 @@ end
 function M.modifiers()
 	local id_of = {}
 	for id, code in pairs(require("tap_hold.engine.engine").KEY_CODES) do id_of[code] = id end
-	local codes, list = {}, {}
-	for code in pairs(ROLE_OF_MODIFIER_CODE) do codes[#codes + 1] = code end
-	table.sort(codes)
-	for _, code in ipairs(codes) do list[#list + 1] = { role = ROLE_OF_MODIFIER_CODE[code], key = id_of[code] } end
+	local list = {}
+	for _, code in ipairs(TableUtil.sorted_keys(ROLE_OF_MODIFIER_CODE)) do
+		list[#list + 1] = { role = ROLE_OF_MODIFIER_CODE[code], key = id_of[code] }
+	end
 	return list
 end
 

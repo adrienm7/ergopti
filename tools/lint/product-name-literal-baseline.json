@@ -4689,9 +4689,6 @@
 		"tools/codegen/codegen-native-http-failure-stages.cjs": {
 			"app": 5
 		},
-		"tools/codegen/codegen-onboarding-catalogue.cjs": {
-			"app": 1
-		},
 		"tools/codegen/codegen-personal-file-descriptors.cjs": {
 			"app": 1
 		},
