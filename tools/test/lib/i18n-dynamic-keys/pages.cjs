@@ -52,9 +52,6 @@ const TRAINER = ROOT + '_shared/ui/ergotype/';
 const TRAINER_PAGE = TRAINER + 'page.js';
 const TRAINER_DRILLS = TRAINER + 'drills.js';
 const TRAINER_SESSION = TRAINER + 'session.js';
-/** The shortcut sequence editor's texts and the check whose problems they name (ADR 013). */
-const SEQUENCE_WORDS = ROOT + '_shared/ui/shortcut_sequences_editor/words.js';
-const SEQUENCE_CHECK = ROOT + '_shared/shortcuts/engine/sequences/check.lua';
 const ANALYSIS_DATA = ROOT + '_shared/ui/layout_analysis/_generated/analysis_data.js';
 
 // ==========================================
@@ -588,20 +585,6 @@ module.exports = [
 			const m = /for \(const key of \[([^\]]*)\]\)/.exec(ctx.read(TRAINER_PAGE));
 			if (!m) throw new Error('the error table heading loop moved');
 			return ctx.keysOf('typing_trainer.', allOf(m[1], /'(\w+)'/g, 'heading'));
-		}
-	},
-	{
-		prefix: 'shortcut_sequences.editor.problem.',
-		files: [SEQUENCE_WORDS],
-		source:
-			'the problems of the shared sequence check (check.lua REFUSALS and WARNINGS): the two kinds of clash share one text',
-		keys: () => {
-			const kinds = allOf(
-				ctx.read(SEQUENCE_CHECK).match(/M\.REFUSALS = \{[\s\S]*?M\.WARNINGS = \{.*\}/)[0],
-				/(\w+) = true/g,
-				'problem'
-			).map((kind) => (['prefix', 'double_vs_sequence'].includes(kind) ? 'overlap' : kind));
-			return ctx.keysOf('shortcut_sequences.editor.problem.', [...new Set(kinds)]);
 		}
 	}
 ];
