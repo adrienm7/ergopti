@@ -880,7 +880,13 @@ body:has(> main.layout-analysis) {
 /* A figure's keys shrink with its card down to the 24 px targets of WCAG
    2.5.8 before the board scrolls; its table holds every value. */
 .la-heatmap .keyviz-root {
-	--keyviz-key-min: 1.5rem;
+	--keyviz-key-min: var(--la-key-min, 1.5rem);
+}
+
+/* The keys of the n-gram board are targets: a pitch of 3.1rem draws the 44 px
+   of WCAG 2.5.5, then the board scrolls in its own box. */
+.la-ngrams-board {
+	--la-key-min: 3.1rem;
 }
 
 /* A key against another layout (a key on the heat scale is board/keyviz_board.css's):

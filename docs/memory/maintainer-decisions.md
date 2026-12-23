@@ -16,6 +16,18 @@ or `@layer` on dev; then follow the plan in
 `docs/audits/quality-bar-2026-12-21/webview-floors.md`. v1.3 has to carry the
 minimum-system check, or its macOS 11 users are offered the next release.
 
+## The first hotstring preview is drawn at once (2026-12-22)
+
+Decided by the maintainer on 2026-12-22, relayed by the coordinating session, on
+the three OSes: a requested preview is drawn on the next turn, and
+`[tooltip] preview_render_throttle_ms` only separates two draws. It replaces the
+fixed wait before every draw (2026-12-12), which was 30 of the 34 ms between a
+key and its preview. The window runs from the last draw and survives a hide, so a
+burst does not flicker. The rule is
+`_shared/core/ui/engine/tooltip/draw_throttle.lua`; every driver replays
+`_shared/tests/corpus/tooltip/draw_throttle_vectors.json`. Action: never add a
+wait before the first preview again, and never draw inside the key's own handling.
+
 ## Runtime names, the Sparkle consent and the AZERTY source (2026-12-21)
 
 Decided by the maintainer on 2026-12-21. The embedded Hammerspoon.app is renamed
