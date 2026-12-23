@@ -147,6 +147,16 @@ _TDC_SessionPublishes() {
 }
 Test("driver-control: a session publishes its token for an active endpoint", _TDC_SessionPublishes)
 
+; The boot publishes this file while the driver serves the keys: a flush held its thread
+; for up to 0.6 s, and Windows let the key through beside the driver's own.
+_TDC_PublishesWithoutAFlush() {
+	Assert(RegExMatch(_DriverSourceNoComments(),
+		"FSWriteReplaceOwned\(Target, Text, [^)]*, , DriverControl_LeaveUnflushed\)") > 0,
+		"a file that names a running process is not flushed to the disk")
+	AssertEqual(1, DriverControl_LeaveUnflushed(0, "stage"), "the publication takes it for an acknowledgement")
+}
+Test("driver-control: publishing holds no key for the disk (driver-control-flush)", _TDC_PublishesWithoutAFlush)
+
 _TDC_AuthenticatedRequest() {
 	_TDC_World(Body)
 	Body(World) {

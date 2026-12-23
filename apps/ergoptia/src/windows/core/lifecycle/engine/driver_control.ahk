@@ -601,10 +601,19 @@ class DriverControlSession {
 		Target := this.Path(Kind)
 		; A deterministic sibling name does not grant ownership of its occupant.
 		; Retain the exclusively created stage through publication and cleanup.
-		if !FSWriteReplaceOwned(Target, Text, ".tmp-" . this.Pid, &Detail)
+		if !FSWriteReplaceOwned(Target, Text, ".tmp-" . this.Pid, &Detail,
+				0, 0, 0, true, , DriverControl_LeaveUnflushed)
 			throw Error("The driver control " . Kind . " file could not be published: " . Detail)
 	}
 }
+
+/**
+ * Leaves the bytes to Windows. These files name a process that runs: after a power cut
+ * there is none, and the next driver replaces them. Two flushes held the thread for
+ * up to 0.6 s at the end of a boot, longer than Windows lets a hook keep a key.
+ * @returns {Integer} The acknowledgement FSWriteReplaceOwned expects.
+ */
+DriverControl_LeaveUnflushed(*) => 1
 
 /** Starts the local reload control once the driver is ready. */
 DriverControl_Start() {
