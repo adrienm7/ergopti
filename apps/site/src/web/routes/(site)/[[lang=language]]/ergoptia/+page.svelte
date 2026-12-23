@@ -7,6 +7,7 @@
 	import Figures from '#lib/components/site/Figures.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import Keys from '#lib/components/site/Keys.svelte';
+	import MainDownload from '#lib/components/site/MainDownload.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import TapHold from '#lib/components/site/TapHold.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
@@ -26,7 +27,7 @@
 	<p class="tag">{t('app.hero.tag')}</p>
 	<p class="lead">{t('app.hero.lead')}</p>
 	<div class="actions">
-		<a class="button" href="#download">{t('app.hero.download')}</a>
+		<MainDownload windows={data.systems.find(({ id }) => id === 'windows').app} />
 		<a class="more" href="#expansion">{t('app.hero.more')}</a>
 	</div>
 </div>

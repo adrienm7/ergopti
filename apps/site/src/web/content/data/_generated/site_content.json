@@ -42944,7 +42944,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 941,
+			"js_checks": 942,
 			"windows_ahk_files": 2094,
 			"macos_lua_files": 2469,
 			"linux_lua_files": 1122,

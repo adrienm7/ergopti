@@ -30,12 +30,11 @@ const RELEASE = Object.freeze({
 	[`${APP_FILE}.exe.sig`]: 89,
 	'Former.app.zip': 40_828_577,
 	'Former.app.tar.xz': 24_000_744,
-	[`${APP_FILE}-x86_64.AppImage`]: 34_036_216,
 	[`${LAYOUT_FILE}_windows.exe`]: 1_662_976,
 	[`${LAYOUT_FILE}_macOS.zip`]: 309_047,
 	[`${LAYOUT_FILE}_xkb.zip`]: 54_118
 });
-const SIZES = ['28.6 MB', '40.8 MB', '34 MB', '1.7 MB', '309 kB', '54 kB'];
+const SIZES = ['28.6 MB', '40.8 MB', '1.7 MB', '309 kB', '54 kB'];
 /** Longer than any delay the app uses. */
 const HELD_MS = 700;
 

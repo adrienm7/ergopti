@@ -1,0 +1,50 @@
+// apps/site/src/web/lib/js/visitorSystem.js
+
+/**
+ * ==============================================================================
+ * MODULE: Visitor System
+ * DESCRIPTION:
+ * Which computer a visitor is on, as far as the browser tells it, so that the
+ * download offered first is the right one. earlyPreferences.js writes these
+ * functions into the head of every page: the answer is there before the first
+ * paint, stays in the page and is sent nowhere.
+ *
+ * FEATURES & RATIONALE:
+ * 1. A doubt gives no answer: the page then offers every system alike.
+ * 2. Each function stands alone, with nothing from outside it: its own text is
+ *    what the pages run.
+ * ==============================================================================
+ */
+
+/** The answers that have a download, then « arm », Linux on a processor we have no file for, and « phone ». */
+export const VISITOR_SYSTEMS = Object.freeze(['windows', 'macos', 'linux', 'arm', 'phone']);
+
+/** Where the visitor's own choice of a distribution is kept. */
+export const DISTRIBUTION_STORAGE_KEY = 'ergopti-distribution';
+
+/**
+ * The visitor's system.
+ * @param {{userAgent: string, platform?: string, maxTouchPoints?: number,
+ *   userAgentData?: {mobile: boolean, platform: string}}} browser What `navigator` says.
+ * @returns {string} One of VISITOR_SYSTEMS, or nothing when it is unknown or has no version of the app.
+ */
+export function visitorSystem(browser) {
+	const agent = browser.userAgent;
+	const hints = browser.userAgentData;
+	if ((hints && hints.mobile) || /Android|iPhone|iPad|iPod|Mobile/.test(agent)) return 'phone';
+	// An iPad says it is a Mac; no Mac has a touch screen.
+	if (/Macintosh/.test(agent)) return browser.maxTouchPoints > 1 ? 'phone' : 'macos';
+	if (/Windows NT/.test(agent)) return 'windows';
+	if (/CrOS|Tizen|Web0S|SMART-TV|BSD/.test(agent) || !/Linux/.test(agent)) return '';
+	return /aarch64|arm/i.test(agent + (browser.platform || '')) ? 'arm' : 'linux';
+}
+
+/**
+ * The Linux distribution, which few browsers name.
+ * @param {{userAgent: string}} browser What `navigator` says.
+ * @returns {string} The id of a distribution (content/downloads/linux.json), or nothing.
+ */
+export function visitorDistribution(browser) {
+	const named = /Ubuntu|Fedora|Debian/.exec(browser.userAgent);
+	return named && /Linux/.test(browser.userAgent) ? named[0].toLowerCase() : '';
+}
