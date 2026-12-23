@@ -9,3 +9,10 @@
 PageBackgroundOf(Dark) {
 	return Dark ? "0x1c1e21" : "0xffffff"
 }
+
+; The text of the app's pages, for a label Windows draws beside one.
+; @param {Boolean} Dark The appearance.
+; @returns {String} "0xRRGGBB".
+PageInkOf(Dark) {
+	return Dark ? "0xeff2f6" : "0x1b2025"
+}

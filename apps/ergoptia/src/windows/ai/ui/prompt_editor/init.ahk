@@ -186,7 +186,7 @@ _PromptEdWeb_TryOpen(Existing, OpeningSource := 0) {
 	try {
 		if !_PromptEdWeb_OpeningCurrent(Context)
 			return true
-		g.BackColor := WebView_PageBackground()
+		WebView_DressWindow(g)
 		g.MarginX := 0
 		g.MarginY := 0
 		Placeholder := g.Add("Text", "x0 y0 w" . PROMPTED_WIDTH . " h" . PROMPTED_HEIGHT, "")

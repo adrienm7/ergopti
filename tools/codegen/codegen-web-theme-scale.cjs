@@ -178,9 +178,10 @@ function render(scale) {
 	].join('\n');
 }
 
-/** The AutoHotkey text of the pages' canvas; its BOM is what AHK sources carry. */
+/** The AutoHotkey text of the pages' canvas and text; its BOM is what AHK sources carry. */
 function renderAhk(scale) {
-	const colour = (appearance) => `"0x${scale[appearance].canvas.slice(1)}"`;
+	const colour = (appearance, role) => `"0x${scale[appearance][role].slice(1)}"`;
+	const pick = (role) => `\treturn Dark ? ${colour('dark', role)} : ${colour('light', role)}`;
 	return [
 		'\uFEFF; _generated/page_background.ahk',
 		'; AUTO-GENERATED from _shared/core/ui/data/web_theme_scale.toml.',
@@ -191,7 +192,14 @@ function renderAhk(scale) {
 		'; @param {Boolean} Dark The appearance.',
 		'; @returns {String} "0xRRGGBB".',
 		'PageBackgroundOf(Dark) {',
-		`\treturn Dark ? ${colour('dark')} : ${colour('light')}`,
+		pick('canvas'),
+		'}',
+		'',
+		"; The text of the app's pages, for a label Windows draws beside one.",
+		'; @param {Boolean} Dark The appearance.',
+		'; @returns {String} "0xRRGGBB".',
+		'PageInkOf(Dark) {',
+		pick('text'),
 		'}',
 		''
 	].join('\n');

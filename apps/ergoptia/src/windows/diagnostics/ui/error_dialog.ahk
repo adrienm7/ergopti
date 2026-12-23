@@ -398,6 +398,9 @@ _ErrorDialog_Open(Record) {
 			Pending: 0, Building: true, Closing: false, Cancelled: false, Epoch: Epoch}
 		if !_ErrorDialog_IsCurrent(Epoch)
 			return false
+		WebView_DressWindow(G)
+		if !_ErrorDialog_IsCurrent(Epoch)
+			return false
 		G.MarginX := 0
 		if !_ErrorDialog_IsCurrent(Epoch)
 			return false

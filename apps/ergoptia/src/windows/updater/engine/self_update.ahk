@@ -1437,6 +1437,7 @@ Updater_ShowUpdatePrompt(Release, Request := unset) {
 	BtnInstall := G.Add("Button", "xm y+12 Default", t("updater.update_dialog_install"))
 	BtnOpen    := G.Add("Button", "x+8 yp",          t("updater.update_dialog_open"))
 	BtnLater   := G.Add("Button", "x+8 yp",          t("updater.update_dialog_later"))
+	WebView_DressWindow(G)
 
 	BtnInstall.OnEvent("Click", (*) => _Updater_InstallPromptRelease(G, Release))
 	BtnOpen.OnEvent("Click",    (*) => _Updater_OpenPromptReleaseUrl(Release))

@@ -574,6 +574,7 @@ _UpdateCheck_Open() {
 	try {
 		if !_UpdateCheck_StartupCurrent(Host)
 			return false
+		WebView_DressWindow(G)
 		G.MarginX := 0, G.MarginY := 0
 		ContentCtl := G.Add("Text", "x0 y0 w" . Geo.w . " h" . Geo.h, "")
 		G.OnEvent("Close", (*) => _UpdateCheck_CloseWindow(Epoch))

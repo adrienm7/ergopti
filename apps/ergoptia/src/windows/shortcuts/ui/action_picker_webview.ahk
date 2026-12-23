@@ -127,7 +127,7 @@ _ActPickWeb_TryOpen(Title, Current, Items, OnConfirm, ShowNative := false, Bindi
 		g.Destroy()
 		return true
 	}
-	g.BackColor := WebView_PageBackground()
+	WebView_DressWindow(g)
 	g.MarginX   := 0
 	g.MarginY   := 0
 	Placeholder := g.Add("Text", "x0 y0 w" . ACTPICK_WIDTH . " h" . ACTPICK_HEIGHT, "")

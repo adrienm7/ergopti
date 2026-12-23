@@ -290,6 +290,7 @@ OllamaWV_Create(kind, subtitle) {
 	; Without this, AHK v2 in PerMonitorV2 mode interprets Gui dimensions as physical
 	; pixels, making the window larger than intended on scaled displays.
 	g := Gui_Create("+Caption +MinimizeBox +Resize -DPIScale", t("ui_typing.dataset_ai"))
+	WebView_DressWindow(g)
 	g.MarginX := 0
 	g.MarginY := 0
 	g.OnEvent("Close", OllamaWV_CloseIfEpoch.Bind(captured_epoch))
