@@ -34,24 +34,27 @@ const DISK = `const fs = require('node:fs'); const file = fs.openSync(process.ar
 const block = Buffer.alloc(${DISK_BLOCK}, 7);
 for (let at = 0; ; at = (at + 1) % 16) { fs.writeSync(file, block, 0, block.length, at * block.length); fs.fsyncSync(file); }`;
 
-// Inside the new network namespace: loopback up, then IPv6 off when asked.
-const NAMESPACE = (lines) => [
-	'unshare',
-	'--net',
-	'--map-root-user',
-	'/bin/sh',
-	'-c',
-	`${lines}; exec "$@"`,
-	'sh'
+const SUDO = ['--non-interactive', '--preserve-env'];
+// A network namespace of its own: loopback up, IPv6 off when asked, then the
+// caller's own user again. It is opened by sudo and not by a user namespace: there
+// the system's files belong to nobody, and 212 tests saw the driver refuse them.
+const NAMESPACE = (lines) => () => [
+	...['sudo', ...SUDO, 'unshare', '--net'],
+	...['/bin/sh', '-c', `${lines}; exec "$@"`, 'sh'],
+	...['setpriv', `--reuid=${process.getuid()}`, `--regid=${process.getgid()}`, '--init-groups'],
+	// sudo replaces the search path.
+	...['env', `PATH=${process.env.PATH}`]
 ];
 const LOOPBACK = 'ip link set lo up';
-const NO_IPV6 = 'echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6';
+// Absent where the kernel has no IPv6 at all, which is the same condition.
+const NO_IPV6 =
+	'[ ! -e /proc/sys/net/ipv6/conf/all/disable_ipv6 ] || echo 1 > /proc/sys/net/ipv6/conf/all/disable_ipv6';
 
-/** Whether an unprivileged process may open a network namespace here. */
+/** Whether this process may open a network namespace here. */
 function namespaces() {
 	return (
 		process.platform === 'linux' &&
-		spawnSync('unshare', ['--net', '--map-root-user', 'true']).status === 0
+		spawnSync('sudo', [...SUDO, 'unshare', '--net', 'true']).status === 0
 	);
 }
 
@@ -95,7 +98,7 @@ function openConditions(names) {
 			if (value === undefined) delete env[key];
 			else env[key] = value;
 		// Two namespaces would only nest; the first one asked for wins.
-		if (condition.wrap && wrap.length === 0) wrap.push(...condition.wrap);
+		if (condition.wrap && wrap.length === 0) wrap.push(...condition.wrap());
 		for (const { command, args } of condition.load?.(folder) || [])
 			children.push(spawn(command, args, { stdio: 'ignore' }));
 	}

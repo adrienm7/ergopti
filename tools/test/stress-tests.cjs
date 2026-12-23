@@ -37,6 +37,7 @@ const { availableConditions, openConditions } = require('./lib/stress-conditions
 const { groupFiles, judgeRounds, planRounds } = require('./lib/stress-plan.cjs');
 
 const SUITES = ['linux', 'macos', 'windows', 'js'];
+const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 const DEFAULTS = { rounds: 5, 'per-round': 2 };
 // Files of one Lua process: enough neighbours for a test to disturb another.
 const GROUP_FILES = 40;
@@ -197,14 +198,24 @@ async function main(argv) {
 		for (const plan of plans) {
 			const started = Date.now();
 			const host = openConditions(plan.conditions);
+			// A stopped run must not leave its load on the host.
+			const interrupt = () => {
+				host.close();
+				process.exit(130);
+			};
+			for (const signal of SIGNALS) process.once(signal, interrupt);
 			try {
 				rounds.push({ ...plan, ...(await ROUND[options.suite](options, plan, host, folder)) });
 			} finally {
 				host.close();
+				for (const signal of SIGNALS) process.removeListener(signal, interrupt);
 			}
 			console.log(
 				`round ${plan.round}/${options.rounds} (${plan.conditions.join(' + ') || 'order only'}): ${rounds.at(-1).files.length} files, ${rounds.at(-1).red.size} red, ${((Date.now() - started) / 1000).toFixed(0)} s`
 			);
+			// Named at once: a long run is read before its last round.
+			for (const [unit, detail] of rounds.at(-1).red)
+				console.log(`  red ${unit}\n      ${detail.replace(/\s+/g, ' ').slice(0, 300)}`);
 		}
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
