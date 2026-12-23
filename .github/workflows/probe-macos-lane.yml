@@ -1,0 +1,32 @@
+# .github/workflows/probe-macos-lane.yml
+#
+# A trial on the branch fix-ci-reds-b24 alone, never merged: the whole macOS lane
+# as dev runs it, to see Build and the launcher cell on macos-26-intel.
+
+name: Probe the macOS lane
+
+on:
+  push:
+    branches: [fix-ci-reds-b24]
+    paths: [.github/workflows/probe-macos-lane.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS
+    uses: ./.github/workflows/ci-macos.yml
+    permissions:
+      contents: read
+      actions: read
+    with:
+      release: false
+      version: ''
+      tag: ''
+      prerelease: ''
+      channel: dev
+      unit_scope: '{"mode":"full","rows":["meta","core","modules","menu_llm","menu_input","ui","other"],"whole":[],"files":[]}'
+      tail: true
+    secrets:
+      SPARKLE_PUBLIC_KEY: ${{ secrets.SPARKLE_PUBLIC_KEY }}
