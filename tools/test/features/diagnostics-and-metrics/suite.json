@@ -619,6 +619,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-passive-partition.cjs"],
 			"repro": "npm run test:metrics-passive-partition"
+		},
+		{
+			"id": "metrics-windows-weight",
+			"ordinal": 944,
+			"name": "metrics windows load no more bytes than their budget",
+			"cmd": "node",
+			"args": ["tools/test/test-metrics-windows-weight.cjs"],
+			"repro": "npm run test:metrics-windows-weight"
 		}
 	]
 }

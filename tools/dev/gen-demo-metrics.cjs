@@ -31,6 +31,8 @@
  * 1. Deterministic: a seeded LCG replaces Math.random so two runs on the same
  *    day produce byte-identical output (the date anchor is "today" because the
  *    dashboards window their calendars on the current date).
+ *    `--days=<n>`, `--end=<YYYY-MM-DD>` and `--out=<folder>` make another window
+ *    elsewhere, for the speed measure (tools/bench/metrics-windows.cjs).
  * 2. Plausible story: ~90 days of French-language typing, 6 500-12 000
  *    keystrokes per weekday, quieter weekends, WPM climbing 45 -> 75, error
  *    rate slowly dropping, hotstring adoption growing over time.
@@ -55,11 +57,29 @@ const path = require('path');
 
 // Repo root is two directories up from tools/dev/
 const PROJECT_DIR = path.resolve(__dirname, '..', '..');
-const OUTPUT_DIR = path.join(PROJECT_DIR, repoRel('site_demo'));
+
+/**
+ * Reads one `--name=value` argument, or its default.
+ * @param {string} name
+ * @param {string} fallback
+ * @returns {string}
+ */
+function option(name, fallback) {
+	const prefix = `--${name}=`;
+	const given = process.argv.slice(2).filter((argument) => argument.startsWith(prefix));
+	return given.length ? given[given.length - 1].slice(prefix.length) : fallback;
+}
+
+const OUTPUT_DIR = path.resolve(option('out', path.join(PROJECT_DIR, repoRel('site_demo'))));
 const TYPING_OUTPUT = path.join(OUTPUT_DIR, 'metrics_typing_prefetch.json');
 const APPS_OUTPUT = path.join(OUTPUT_DIR, 'metrics_apps_prefetch.json');
 
-const DAYS_TOTAL = 90; // Length of the demo history window (ends today)
+// Length of the demo history window, and its last day (today by default).
+const DAYS_TOTAL = Number(option('days', '90'));
+if (!Number.isInteger(DAYS_TOTAL) || DAYS_TOTAL < 2)
+	throw new Error(`--days needs an integer of at least 2, got ${option('days', '90')}`);
+const LAST_DAY = new Date(option('end', new Date().toDateString()));
+if (Number.isNaN(LAST_DAY.getTime())) throw new Error(`--end is no date: ${option('end', '')}`);
 const WPM_START = 45; // Words-per-minute at the start of the story
 const WPM_END = 75; // Words-per-minute reached at the end of the story
 const WEEKDAY_CHARS_MIN = 6500; // Lower bound of weekday keystroke volume
@@ -813,7 +833,7 @@ const WIFI_NETWORKS = { 'Livebox-A7F2': 0.8, eduroam: 0.2 };
  */
 function build_days() {
 	const days = [];
-	const today = new Date();
+	const today = new Date(LAST_DAY);
 	today.setHours(12, 0, 0, 0);
 
 	for (let i = 0; i < DAYS_TOTAL; i++) {
