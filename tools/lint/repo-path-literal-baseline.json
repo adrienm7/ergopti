@@ -2,8 +2,8 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2220,
-		"total": 10504,
-		"slash": 9031,
+		"total": 10502,
+		"slash": 9029,
 		"hop": 965,
 		"piecewise": 469,
 		"backslash": 39
@@ -1722,7 +1722,7 @@
 			"slash": 1
 		},
 		"apps/ergoptia/windows/tests/meta/core/lifecycle/engine/test_bundle_exclusions.ahk": {
-			"slash": 4
+			"slash": 2
 		},
 		"apps/ergoptia/windows/tests/meta/core/logger/test_logs_dir_single_resolver.ahk": {
 			"slash": 1
