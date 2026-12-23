@@ -803,9 +803,17 @@ terminators = ["space", "nbsp", "nnbsp", "tab", "enter", "comma", "semicolon", "
 
 
 
+[shortcuts.caps_word.keys]
+navigation = true
+shortcut = true
+tap_action = true
+other_key = true
+deletion = false
+
+
+
 [shortcuts.caps_word.pointer]
-platform.hs.gesture = true
-platform.linux.gesture = true
+gesture = true
 pointer_motion = true
 left_click = true
 right_click = true
@@ -1227,6 +1235,7 @@ sections = [
 	"shortcuts.sequence_settings",
 	"shortcuts.tap_keys",
 	"shortcuts.caps_word",
+	"shortcuts.caps_word.keys",
 	"shortcuts.caps_word.pointer",
 	"gestures",
 	"gestures.modes",
@@ -1358,6 +1367,7 @@ sections = [
 	"shortcuts.sequence_settings",
 	"shortcuts.tap_keys",
 	"shortcuts.caps_word",
+	"shortcuts.caps_word.keys",
 	"shortcuts.caps_word.pointer",
 	"gestures",
 	"gestures.modes",
@@ -1496,6 +1506,7 @@ sections = [
 	"shortcuts.sequence_settings",
 	"shortcuts.tap_keys",
 	"shortcuts.caps_word",
+	"shortcuts.caps_word.keys",
 	"shortcuts.caps_word.pointer",
 	"gestures",
 	"gestures.modes",

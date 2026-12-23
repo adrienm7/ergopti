@@ -277,10 +277,6 @@ technical = "A macOS AI-menu preference; Windows and Linux choose their predicti
 kind = "driver_storage"
 technical = "macOS lists the option among its Ctrl and Cmd shortcuts and stores it as shortcuts.keys.wrap_text_if_selected."
 
-[reasons."platform_reason.caps_word_gestures_stay_with_windows"]
-kind = "os_api"
-technical = "Windows keeps Precision Touchpad gestures to the system and passes no touch to applications, so a gesture cannot end CapsWord there; two-finger scrolling still counts as a scroll."
-
 [reasons."platform_reason.proxy_override_is_native_settings"]
 kind = "driver_storage"
 technical = "macOS and Linux keep the proxy override in the driver's own settings store, not in config.toml."
@@ -378,6 +374,11 @@ token = '== "keystroke:"'
 [kind_owners.linux.layer]
 file = "apps/ergoptia/src/_shared/layouts/engine/layers/layers.lua"
 token = '== "keystroke:"'
+
+# The kinds of key are the shared policy's: Windows reads the section as a whole.
+[section_owners.windows."shortcuts.caps_word.keys"]
+file = "{ergoptia.windows}/shortcuts/engine/capsword_auto_off.ahk"
+token = '_CapsWordAutoOffDeclaredKinds("shortcuts.caps_word.keys")'
 
 # Hotstring sections are toggled by name: the catalogue loader of each Lua
 # driver asks for any section, so no file spells each one.

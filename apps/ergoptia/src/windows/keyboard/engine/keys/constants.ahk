@@ -1759,7 +1759,7 @@ TapHoldDispatchTap(KeyId, TapFn, Proven := false) {
 			try LoggerDebug("TapHoldDispatch", "Dispatch blocked for '{1}' ({2}, guard={3}ms).", KeyId, CancelReason, LimitMs)
 			return false
 		}
-		; CapsWord ends on a word terminator, and capsword.ahk arms its own
+		; CapsWord ends on a tap that does not continue the word, and capsword.ahk arms its own
 		; `#HotIf CapsWordEnabled` Space/Enter hotkeys to do it. Those lose:
 		; both variants' criteria are true at once, and this repo's own pinned
 		; precedence is that the most-recently-DEFINED variant wins —
@@ -1865,39 +1865,17 @@ _TH_HoldMakesShortcuts(ModKey) {
 	return false
 }
 
-; Whether a tap-hold key's tap ends CapsWord: its id names a word delimiter of
-; the hotstring catalogue ("space", "enter", "tab") that the CapsWord auto-off
-; settings check. The tap is sent at level 0, which the auto-off InputHook
-; never sees, so the dispatcher asks here. Any other key (Backspace, Escape,
-; Delete, CapsLock…) leaves CapsWord latched, which is what makes it usable for
-; a whole word.
+; Whether a tap-hold key's tap ends CapsWord, by what the tap does and not by
+; the key it is on: a tap set to Backspace keeps it, one set to paste ends it.
+; The tap is sent at level 0, which the auto-off InputHook never sees, so the
+; dispatcher asks here.
 _TapHoldTapEndsCapsWord(KeyId) {
+	global TapHold
 	; IsSet-guarded: the tap-hold layer is reachable in contexts where
 	; shortcuts/capsword.ahk is not loaded (standalone tests, tools).
 	if !IsSet(CapsWordEnabled) or !CapsWordEnabled or !IsSet(DisableCapsWord)
 		return false
-	Emitted := _TapHoldTapEmittedKey(KeyId)
-	return CapsWordAutoOffIsTerminatorKey(Emitted) and CapsWordAutoOffEndsOnNativeKey(Emitted)
-}
-
-; The key a tap actually types, which is what CapsWord's delimiters judge: the
-; physical carrier is only where the tap came from (Tab remapped to Backspace
-; types no Tab, CapsLock remapped to Enter types one). A tap without a
-; configured action passes the physical key through; a command, or a keystroke
-; under held modifiers, is no delimiter keystroke.
-; @param KeyId {String} Canonical tap-hold key id.
-; @returns {String} The emitted key's id, "" when the tap types no plain key.
-_TapHoldTapEmittedKey(KeyId) {
-	global GESTURE_ACTIONS, TapHold
-	ActionId := TapHoldTapAction(TapHold, KeyId)
-	if (ActionId == "")
-		return KeyId
-	if !GESTURE_ACTIONS.Has(ActionId)
-		return ""
-	Action := GESTURE_ACTIONS[ActionId]
-	if !Action.HasOwnProp("Key") || (Action.HasOwnProp("Mods") && Action.Mods.Length > 0)
-		return ""
-	return ActionId
+	return CapsWordAutoOffEndsOnTap(KeyId, TapHoldTapAction(TapHold, KeyId))
 }
 
 ; Invoke the configured GESTURE_ACTIONS callback without applying guards. This

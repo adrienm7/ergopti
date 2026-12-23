@@ -51,16 +51,6 @@ end
 -- ======================================
 -- ======================================
 
--- The editing and navigation keys that always end CapsWord, whatever the
--- delimiter settings: macOS's fixed Karabiner exits (capsword.json), which
--- Windows and Linux follow (decision of 2026-11-06). Backspace keeps CapsWord.
-M.FIXED_EXIT_KEYS = {
-	"escape", "delete", "up", "down", "left", "right", "home", "end", "page_up", "page_down",
-	"f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "f10", "f11", "f12",
-}
-local FIXED_EXIT_SET = {}
-for _, key in ipairs(M.FIXED_EXIT_KEYS) do FIXED_EXIT_SET[key] = true end
-
 -- The key settings, one checkbox each. A key is judged by what comes OUT of it,
 -- so a tap-hold, a layer or a remap follows the same box as the physical key.
 M.KEY_KINDS = { "navigation", "shortcut", "tap_action", "other_key", "deletion" }
@@ -103,11 +93,11 @@ for _, action in ipairs(M.DELETION_ACTIONS) do ACTION_KIND_OF[action] = "deletio
 for _, action in ipairs(M.NAVIGATION_ACTIONS) do ACTION_KIND_OF[action] = "navigation" end
 for _, action in ipairs(M.OTHER_KEY_ACTIONS) do ACTION_KIND_OF[action] = "other_key" end
 
---- Whether `key` is one of the editing or navigation keys that always end CapsWord.
---- @param key any Neutral key name (FIXED_EXIT_KEYS spelling).
+--- Whether `key` deletes text, whatever modifiers extend what it deletes.
+--- @param key any Neutral key name.
 --- @return boolean
-function M.is_fixed_exit_key(key)
-	return type(key) == "string" and FIXED_EXIT_SET[key] == true
+function M.is_deletion_key(key)
+	return KEY_KIND_OF[key] == "deletion"
 end
 
 --- Whether `key` names a built-in delimiter of the hotstring catalogue.
@@ -167,7 +157,6 @@ end
 
 --- Compiles validated settings into an immutable-by-convention policy.
 --- @param values table { idle_timeout_seconds, terminators, pointer, key_kinds }.
----   Without key_kinds the policy answers no key question: asking one raises.
 --- @param pointer_kinds table Dense array of the declared pointer kind ids.
 --- @return table|nil policy
 --- @return string|nil reason Stable refusal reason.
@@ -190,13 +179,10 @@ function M.compile(values, pointer_kinds)
 	for kind in pairs(pointer) do
 		if not declared[kind] then return nil, "unknown_pointer_kind" end
 	end
-	local key_kinds
-	if values.key_kinds ~= nil then
-		local keys_ok, keys_reason = validate_key_kinds(values.key_kinds)
-		if not keys_ok then return nil, keys_reason end
-		key_kinds = {}
-		for _, kind in ipairs(M.KEY_KINDS) do key_kinds[kind] = values.key_kinds[kind] end
-	end
+	local keys_ok, keys_reason = validate_key_kinds(values.key_kinds)
+	if not keys_ok then return nil, keys_reason end
+	local key_kinds = {}
+	for _, kind in ipairs(M.KEY_KINDS) do key_kinds[kind] = values.key_kinds[kind] end
 	local keys, chars = {}, {}
 	for _, key in ipairs(values.terminators) do
 		keys[key] = true
@@ -224,7 +210,7 @@ end
 
 local function require_policy(policy)
 	if type(policy) ~= "table" or type(policy.keys) ~= "table" or type(policy.chars) ~= "table"
-		or type(policy.pointer) ~= "table" then
+		or type(policy.pointer) ~= "table" or type(policy.key_kinds) ~= "table" then
 		error("keyboard.engine.caps_word_auto_off: a compiled policy is required", 3)
 	end
 end
@@ -266,9 +252,6 @@ end
 --- @param kind string One of KEY_KINDS.
 --- @return boolean
 local function ends_on_key_kind(policy, kind)
-	if type(policy.key_kinds) ~= "table" then
-		error("keyboard.engine.caps_word_auto_off: the policy was compiled without key settings", 3)
-	end
 	return policy.key_kinds[kind]
 end
 
@@ -337,6 +320,15 @@ function M.ends_on_action(policy, action)
 	if CONTINUING[action] or action:sub(1, #STICKY_PREFIX) == STICKY_PREFIX then return false end
 	if M.is_terminator_key(action) then return M.ends_on_key(policy, action) end
 	return ends_on_key_kind(policy, ACTION_KIND_OF[action] or "tap_action")
+end
+
+--- Whether a tap-hold's command ends CapsWord, for a driver that sees the
+--- command arrive without its action id.
+--- @param policy table Compiled policy.
+--- @return boolean
+function M.ends_on_command(policy)
+	require_policy(policy)
+	return ends_on_key_kind(policy, "tap_action")
 end
 
 --- Watches the contacts of touch devices for one that is new. A driver whose

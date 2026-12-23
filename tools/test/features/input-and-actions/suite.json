@@ -798,7 +798,7 @@
 		{
 			"id": "capsword-fixed-exits-single-source",
 			"ordinal": 594,
-			"name": "CapsWord fixed exits are one list: the shared policy, the macOS Karabiner anchor, Windows virtual keys and Linux hook names",
+			"name": "CapsWord's lists of keys are one: the shared policy, its AutoHotkey port and the names Windows and Linux report",
 			"cmd": "node",
 			"args": ["tools/test/test-capsword-fixed-exits-single-source.cjs"],
 			"repro": "npm run test:capsword-fixed-exits-single-source"

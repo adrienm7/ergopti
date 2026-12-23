@@ -1529,6 +1529,12 @@ karabiner_ready_notify_cooldown_ms = 10000
 # HS: karabiner/watchers.lua CAPSWORD_CHECK_INTERVAL_S.
 capsword_check_interval_ms = 100
 
+# A finger seen this soon after CapsWord starts was already resting on the pad:
+# it ends nothing until it moves or lands again. A touchpad repeats its frames
+# about every 8 ms while a finger rests, and nobody lands one on purpose this
+# fast after the key that started CapsWord.
+capsword_resting_contact_ms = 60
+
 # Layout poll interval (periodic layout drift detection).
 # HS: karabiner/watchers.lua LAYOUT_POLL_SEC.
 layout_poll_ms = 2000

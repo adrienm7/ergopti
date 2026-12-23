@@ -3968,11 +3968,9 @@ its menu caption says ★ on Windows, macOS and Linux.
 ## CapsWord variants follow one contract (6 November 2026)
 
 The catalogue action toggles on every OS (macOS used to re-request ACTIVE).
-Escape, Delete, the arrows, Home/End, Page Up/Down and F1-F12 always end
-CapsWord, as macOS's fixed Karabiner exits do: one list,
-`FIXED_EXIT_KEYS` in `_shared/keyboard/engine/caps_word_auto_off.lua`, pinned by
-`test-capsword-fixed-exits-single-source.cjs`. A modifier pressed alone is no
-keystroke for the idle delay (macOS and Linux; Windows follows).
+The keys that always ended it became settings on 2026-12-23 (last entry of this
+file). A modifier pressed alone is no keystroke for the idle delay (macOS and
+Linux; Windows follows).
 
 ## The magic-key repeat has the magic key's activation window (6 November 2026)
 
@@ -4976,3 +4974,22 @@ propose a split again unless a package has contributors or users of its own who 
   itself when a layer uses it. Action: never lose a setting silently; say it is on that row.
 - CapsWord stays on the layer key then CapsLock, so the recommended navigation layer leaves CapsLock free. No
   recommended setting may hide another (`tools/test/test-recommended-settings-agree.cjs`).
+
+## CapsWord ends on any contact, and on any key that does not continue the word (2026-12-23)
+
+A new finger or pen on a touchpad or touch screen, the mouse, and every key that does not continue the word end CapsWord
+at once on the three systems, whether or not the gestures are on. A finger already resting when it starts and a contact
+the device names a palm do not. The real Caps Lock is never concerned.
+
+- The key that comes out decides, never the physical one: a tap-hold, a pair, a layer or a remap is judged by its
+  output, and a modifier or a hold alone waits for the complete chord.
+- Deletions keep CapsWord by default (Backspace, forward Delete, by word or by line): correcting the word is part of
+  typing it.
+- Each kind is a checkbox: five of key in `[shortcuts.caps_word.keys]`, six of pointer in
+  `[shortcuts.caps_word.pointer]`. The rule is `_shared/keyboard/engine/caps_word_auto_off.lua`, replayed by every
+  driver from `caps_word/auto_off_vectors.json`.
+- On the Mac the pair with Caps Lock decides alone, « none » included. The one-time migration writes the pair only where
+  the key really gave CapsWord.
+
+Action: Windows keeps one Raw Input registration per device type and per process. Read a digitizer through
+`platform/system/raw_input_hub.ahk`, never with a second registration, or one reader cuts the other off.

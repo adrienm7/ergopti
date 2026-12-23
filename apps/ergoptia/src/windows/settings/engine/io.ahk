@@ -3476,7 +3476,7 @@ RunKeyboardShortcutAction(SlotId) {
 				LoggerDebug("KeyboardShortcuts", "Slot '{1}' -> '{2}' held back: the AI is off.", SlotId, Action)
 				return
 		}
-		GestureInvokeAction(Action, GestureBindingId("keyboard", SlotId))
+		CapsWordAutoOffRunShortcut(() => GestureInvokeAction(Action, GestureBindingId("keyboard", SlotId)))
 }
 
 ; The registrar handles of the keyboard slots bound to an AI action, by slot. A

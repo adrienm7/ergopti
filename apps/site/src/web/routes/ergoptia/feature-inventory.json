@@ -4122,22 +4122,94 @@
 		"reason": null
 	},
 	{
-		"path": "shortcuts.caps_word.pointer.gesture",
+		"path": "shortcuts.caps_word.keys.navigation",
 		"family": "setting",
 		"labels": {
-			"fr": "Geste ou contact sur le pavé tactile",
-			"en": "Trackpad gesture or touch"
+			"fr": "Flèches, Début, Fin, Page préc., Page suiv.",
+			"en": "Arrows, Home, End, Page Up, Page Down"
 		},
 		"platforms": {
-			"windows": false,
+			"windows": true,
 			"macos": true,
 			"linux": true
 		},
-		"reason_key": "platform_reason.caps_word_gestures_stay_with_windows",
-		"reason": {
-			"fr": "Pas sous Windows : le système garde les gestes du pavé tactile pour lui et ne transmet aucun contact à Ergoptia. Le défilement à deux doigts compte toujours comme un défilement.",
-			"en": "Not on Windows: the system keeps touchpad gestures to itself and passes no touch on to Ergoptia. Two-finger scrolling still counts as scrolling."
-		}
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.caps_word.keys.shortcut",
+		"family": "setting",
+		"labels": {
+			"fr": "Raccourcis avec Ctrl, Alt, Win ou Cmd",
+			"en": "Shortcuts with Ctrl, Alt, Win or Cmd"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.caps_word.keys.tap_action",
+		"family": "setting",
+		"labels": {
+			"fr": "Touche tap-hold qui lance une action (copier, changer de fenêtre…)",
+			"en": "Tap-hold key that runs an action (copy, switch windows…)"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.caps_word.keys.other_key",
+		"family": "setting",
+		"labels": {
+			"fr": "Échap, F1 à F12 et autres touches qui n'écrivent rien",
+			"en": "Escape, F1 to F12 and other keys that type nothing"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.caps_word.keys.deletion",
+		"family": "setting",
+		"labels": {
+			"fr": "Effacements (retour arrière, suppr, mot ou ligne)",
+			"en": "Deletions (Backspace, Delete, whole word or line)"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
+		"path": "shortcuts.caps_word.pointer.gesture",
+		"family": "setting",
+		"labels": {
+			"fr": "Toucher ou geste sur le pavé tactile, l'écran tactile ou au stylet",
+			"en": "Touch or gesture on the touchpad, the touch screen or with a pen"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
 	},
 	{
 		"path": "shortcuts.caps_word.pointer.pointer_motion",

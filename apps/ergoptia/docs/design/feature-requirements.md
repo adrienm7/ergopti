@@ -292,7 +292,12 @@ two disagree in either direction.
 | `shortcuts.tap_keys.number_row_right_2`                       | —               | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.idle_timeout_seconds`                    | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.terminators`                             | `karabiner`     | `evdev`, `uinput`                      | —                    |
-| `shortcuts.caps_word.pointer.gesture`                         | `karabiner`     | `evdev`, `uinput`                      | n/a                  |
+| `shortcuts.caps_word.keys.navigation`                         | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.keys.shortcut`                           | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.keys.tap_action`                         | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.keys.other_key`                          | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.keys.deletion`                           | `karabiner`     | `evdev`, `uinput`                      | —                    |
+| `shortcuts.caps_word.pointer.gesture`                         | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.pointer.pointer_motion`                  | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.pointer.left_click`                      | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `shortcuts.caps_word.pointer.right_click`                     | `karabiner`     | `evdev`, `uinput`                      | —                    |

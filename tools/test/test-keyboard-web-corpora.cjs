@@ -49,9 +49,14 @@ const layers = corpus('keymap_layers', 'vectors.json');
 const load = () => import(pathToFileURL(ENTRY).href);
 
 /** Compiles a corpus row's settings with the corpus's own pointer kinds. */
-function compileRow(api, idle, terminators, pointerSet) {
+function compileRow(api, idle, terminators, pointerSet, keyKinds = capsWord.key_kinds) {
 	return api.compilePolicy(
-		{ idle_timeout_seconds: idle, terminators, pointer: capsWord.pointer_sets[pointerSet] },
+		{
+			idle_timeout_seconds: idle,
+			terminators,
+			pointer: capsWord.pointer_sets[pointerSet],
+			key_kinds: keyKinds
+		},
 		capsWord.pointer_kinds
 	);
 }
@@ -100,6 +105,39 @@ test('keys: delimiter keys answer by key, unknown keys throw', async () => {
 	}
 	const { policy } = compileRow(api, 0, ['space'], 'all_true');
 	for (const key of capsWord.unknown_keys) assert.throws(() => api.endsOnKey(policy, key), key);
+});
+
+test('events: every key, chord, text and pointer event follows its checkbox', async () => {
+	const api = await load();
+	assert.deepEqual([...api.KEY_KINDS], Object.keys(capsWord.key_kinds));
+	const ends = {
+		text: (policy, row) => api.endsOnText(policy, row.text),
+		key: (policy, row) => api.endsOnKeystroke(policy, row.key, row.mods),
+		chord: (policy, row) => api.endsOnChord(policy, row.mods),
+		pointer: (policy, row) => api.endsOnPointer(policy, row.kind)
+	};
+	let replayed = 0;
+	for (const row of capsWord.events) {
+		// A page has no tap-hold action of its own to judge.
+		if (row.type === 'action') continue;
+		const kinds = { ...capsWord.key_kinds };
+		for (const kind of row.on || []) kinds[kind] = true;
+		for (const kind of row.off || []) kinds[kind] = false;
+		const terminators = row.terminators || api.CAPS_WORD_DEFAULTS.terminators;
+		const { policy } = compileRow(api, 0, terminators, 'all_true', kinds);
+		assert.equal(ends[row.type](policy, row), row.ends, row.name);
+		replayed += 1;
+	}
+	assert.ok(replayed > 80, `${replayed} events replayed`);
+	for (const [bad, reason] of [
+		[null, 'invalid_key_kinds'],
+		[{}, 'invalid_key_kinds'],
+		[{ ...capsWord.key_kinds, surprise: true }, 'unknown_key_kind']
+	])
+		assert.deepEqual(compileRow(api, 0, [], 'all_true', bad), { ok: false, reason });
+	const { policy } = compileRow(api, 0, [], 'all_true');
+	assert.throws(() => api.endsOnKeystroke(policy, '', []));
+	assert.throws(() => api.endsOnChord(policy, ['cmd']), /unknown modifier/);
 });
 
 test('pointer: declared kinds answer, undeclared ones throw', async () => {

@@ -14,6 +14,7 @@ global GESTURE_ACTIONS := Map("native_probe", true)
 global CategoryEnabled := Map("Shortcuts", true)
 LoggerDebug(*) => 0
 LLM_Menu_AiEnabled() => false
+CapsWordAutoOffRunAction(ActionId, RunFn) => RunFn.Call()
 GestureInvokeAction(ActionName, BindingId := "") {
 	global _TKN
 	_TKN_Target()

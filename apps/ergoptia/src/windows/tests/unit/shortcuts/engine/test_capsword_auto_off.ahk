@@ -22,7 +22,8 @@ global _CWAO_Ended := []
 ; @param Terminators {Array} Checked delimiter keys.
 ; @param Pointer {Map} Pointer kind -> 1 for the kinds to check.
 ; @param IdleSeconds {Number} The delay, 0 for never.
-_CWAO_ArmWith(Terminators, Pointer := Map(), IdleSeconds := 0) {
+; @param Keys {Map} Kind of key -> 0 or 1 where it differs from the shipped setting.
+_CWAO_ArmWith(Terminators, Pointer := Map(), IdleSeconds := 0, Keys := Map()) {
 	global CapsWordEnabled, _CWAO_Ended, _TimingsCache
 	if !IsSet(_TimingsCache) || Type(_TimingsCache) != "Map"
 		TimingsLoadShared()
@@ -30,8 +31,11 @@ _CWAO_ArmWith(Terminators, Pointer := Map(), IdleSeconds := 0) {
 	Values := Map()
 	for Kind in Kinds
 		Values[Kind] := Pointer.Get(Kind, 0)
+	KeyKinds := Map()
+	for Kind in CapsWordAutoOffKeyKindNames()
+		KeyKinds[Kind] := Keys.Get(Kind, ManifestDefaultFor("shortcuts.caps_word.keys." . Kind) ? 1 : 0)
 	Policy := CapsWordAutoOffCompile(Map("idle_timeout_seconds", IdleSeconds,
-		"terminators", Terminators, "pointer", Values), Kinds, &Reason)
+		"terminators", Terminators, "pointer", Values, "key_kinds", KeyKinds), Kinds, &Reason)
 	Assert(Policy is Map, "the test policy must compile: " . Reason)
 	_CWAO_Ended := []
 	CapsWordEnabled := true
@@ -167,14 +171,13 @@ _CWAO_EveryKindIsMapped() {
 	for Kind in CapsWordAutoOffPointerKinds()
 		Declared[Kind] := true
 	Assert(Declared.Count >= 5, "the manifest must declare the Windows pointer kinds")
-	Reached := Map(CapsWordAutoOffPolledKind(), true)
+	Reached := Map(CapsWordAutoOffPolledKind(), true, CapsWordAutoOffTouchKind(), true)
 	for Event, Kind in CapsWordAutoOffPointerEvents()
 		Reached[Kind] := true
 	for Kind in Reached
 		Assert(Declared.Has(Kind), "Windows maps '" . Kind . "', which the manifest does not declare for it")
 	for Kind in Declared
 		Assert(Reached.Has(Kind), "the manifest declares '" . Kind . "' for Windows and no Windows event reaches it")
-	Assert(!Declared.Has("gesture"), "Windows never sees a touchpad gesture, so the manifest must not declare it here")
 }
 Test("capsword auto-off: every declared pointer kind has a Windows event, and only those", _CWAO_EveryKindIsMapped)
 
@@ -202,24 +205,58 @@ _CWAO_IdleTimeout() {
 }
 Test("capsword auto-off: CapsWord ends after the configured delay without a keystroke", _CWAO_IdleTimeout)
 
-; Escape, the arrows, Delete, Home/End, Page Up/Down and F1-F12 end CapsWord
-; whatever the delimiters, as macOS's fixed exits do (capsword-fixed-exits).
-_CWAO_FixedExits() {
-	for Vk in [0x1B, 0x25, 0x26, 0x2E, 0x24, 0x23, 0x21, 0x22, 0x74, 0x7B] {
-		try {
-			_CWAO_ArmWith([], Map(), 0)
-			HookDispatcher.Dispatch(HookDispatcherConst.EVT_KB_DOWN, 0, Vk, 0)
-			AssertFalse(CapsWordEnabled, Format("VK {:#x} ends CapsWord with no delimiter or delay", Vk))
-		} finally _CWAO_Reset()
-	}
+; Runs Body with the held modifiers the test names instead of the real ones.
+_CWAO_Holding(Mods, Body) {
+	Saved := CapsWordAutoOff.ModsFn
+	CapsWordAutoOff.ModsFn := () => Mods
+	try return Body()
+	finally CapsWordAutoOff.ModsFn := Saved
+}
+
+; Whether one key pressed under Mods ends CapsWord with the given key settings.
+; @param Vk {Integer} The virtual key.
+; @param Mods {Array} Neutral modifier names held.
+; @param Keys {Map} Kind of key -> 0 or 1 where it differs from the shipped setting.
+_CWAO_KeyEnds(Vk, Mods := [], Keys := Map()) {
 	try {
-		_CWAO_ArmWith([], Map(), 0)
-		HookDispatcher.Dispatch(HookDispatcherConst.EVT_KB_DOWN, 0, 0x08, 0x0E)
-		HookDispatcher.Dispatch(HookDispatcherConst.EVT_KB_DOWN, 0, 0x41, 0x1E)
-		AssertTrue(CapsWordEnabled, "control: Backspace and a letter keep CapsWord on")
+		_CWAO_ArmWith([], Map(), 0, Keys)
+		_CWAO_Holding(Mods, () => HookDispatcher.Dispatch(HookDispatcherConst.EVT_KB_DOWN, 0, Vk, 0))
+		return !CapsWordEnabled
 	} finally _CWAO_Reset()
 }
-Test("capsword auto-off: the editing and navigation keys always end CapsWord (capsword-fixed-exits)", _CWAO_FixedExits)
+
+; Each key ends CapsWord by its kind, and unchecking that kind keeps it
+; (capsword-key-kinds). Before, a fixed list of keys always ended it, Delete
+; among them, and Ctrl+C or Insert never did.
+_CWAO_KeyKinds() {
+	Rows := [
+		["Left", 0x25, [], "navigation"], ["Page Down", 0x22, ["shift"], "navigation"],
+		["Ctrl+Left", 0x25, ["ctrl"], "shortcut"], ["Ctrl+C", 0x43, ["ctrl"], "shortcut"],
+		["Win+E", 0x45, ["meta"], "shortcut"], ["Alt+Enter", 0x0D, ["alt"], "shortcut"],
+		["Escape", 0x1B, [], "other_key"], ["F5", 0x74, [], "other_key"], ["F13", 0x7C, [], "other_key"],
+		["Insert", 0x2D, [], "other_key"], ["the menu key", 0x5D, [], "other_key"]]
+	for Row in Rows {
+		AssertTrue(_CWAO_KeyEnds(Row[2], Row[3]), Row[1] . " ends CapsWord")
+		AssertFalse(_CWAO_KeyEnds(Row[2], Row[3], Map(Row[4], 0)), Row[1] . " keeps it with " . Row[4] . " unchecked")
+	}
+	for Row in [["a letter", 0x41, []], ["Shift+letter", 0x41, ["shift"]], ["AltGr+letter", 0x45, ["altgr"]],
+			["CapsLock", 0x14, []], ["Left Ctrl alone", 0xA2, ["ctrl"]], ["injected text", 0xE7, ["ctrl"]],
+			["the menu mask", 0xE8, ["alt"]]]
+		AssertFalse(_CWAO_KeyEnds(Row[2], Row[3]), Row[1] . " keeps CapsWord")
+}
+Test("capsword auto-off: each kind of key ends CapsWord as its checkbox says (capsword-key-kinds)", _CWAO_KeyKinds)
+
+; Correcting the word is part of typing it, by a letter, a word or a line
+; (capsword-deletion-keeps).
+_CWAO_DeletionKeeps() {
+	for Vk in [0x08, 0x2E] {
+		for Mods in [[], ["ctrl"], ["alt"], ["meta"], ["ctrl", "shift"]] {
+			AssertFalse(_CWAO_KeyEnds(Vk, Mods), Format("VK {:#x} keeps CapsWord", Vk))
+			AssertTrue(_CWAO_KeyEnds(Vk, Mods, Map("deletion", 1)), Format("VK {:#x} ends it once checked", Vk))
+		}
+	}
+}
+Test("capsword auto-off: a deletion keeps CapsWord under any modifier (capsword-deletion-keeps)", _CWAO_DeletionKeeps)
 
 ; A modifier pressed alone is no keystroke for the delay, as on macOS and
 ; Linux (capsword-modifier-activity).
@@ -335,7 +372,10 @@ _CWAO_StoreWritesAndPublishes() {
 		AssertEqual("space,nbsp", _CWAOP_Join(Stored["terminators"]), "the delimiter list is written")
 		AssertEqual(5, Stored["idle_timeout_seconds"], "the delay is written")
 		AssertEqual(0, Parsed["shortcuts.caps_word.pointer"]["middle_click"], "the unchecked kind is written")
+		AssertTrue(CapsWordAutoOffStore("shortcuts.caps_word.keys.deletion", true, Fixture.path))
+		AssertEqual(1, TOML_ParseFreshFile(Fixture.path)["shortcuts.caps_word.keys"]["deletion"], "the kind of key is written")
 		Policy := CapsWordAutoOffCurrentPolicy()
+		AssertTrue(CapsWordAutoOffEndsOnKeystroke(Policy, "backspace", []), "the new key switch is live")
 		AssertTrue(CapsWordAutoOffEndsOnKey(Policy, "nbsp"), "the next activation uses the new delimiters")
 		AssertFalse(CapsWordAutoOffEndsOnKey(Policy, "tab"), "an unchecked delimiter no longer ends CapsWord")
 		AssertFalse(CapsWordAutoOffEndsOnPointer(Policy, "middle_click"), "the new pointer switch is live")
@@ -382,8 +422,10 @@ _CWAO_StoreRefusals() {
 		AssertFalse(CapsWordAutoOffStore("shortcuts.caps_word.idle_timeout_seconds", 3, Fixture.directory),
 			"the actual writer refuses a directory target")
 		Assert(CapsWordAutoOff.Configured == Before, "a refused write publishes nothing")
-		AssertThrows(() => CapsWordAutoOffStore("shortcuts.caps_word.pointer.gesture", true, Fixture.path),
-			"Windows has no gesture kind to store")
+		AssertThrows(() => CapsWordAutoOffStore("shortcuts.caps_word.pointer.surprise", true, Fixture.path),
+			"an undeclared pointer kind is a defect, never written")
+		AssertThrows(() => CapsWordAutoOffStore("shortcuts.caps_word.keys.surprise", true, Fixture.path),
+			"an undeclared kind of key is a defect, never written")
 		AssertThrows(() => CapsWordAutoOffStore("shortcuts.caps_word.terminators", ["hyphen"], Fixture.path),
 			"an unknown delimiter is a defect, never written")
 	}
@@ -473,6 +515,63 @@ _CWAO_HotstringEffectEnds() {
 	AssertFalse(_CWAO_SurvivesEmit(Emit), "a hotstring expansion ends CapsWord on the comma it inserts")
 }
 Test("capsword auto-off: a hotstring expansion's inserted text ends CapsWord", _CWAO_HotstringEffectEnds)
+
+; Whether Emit, a keystroke of the driver itself, ends CapsWord.
+_CWAO_SentKeyEnds(Emit) {
+	global _AHK_SendBatch
+	Saved := _AHK_SendBatch
+	_AHK_SendBatch := (Keys) => 0
+	try return !_CWAO_SurvivesEmit(() => _CWAO_Holding([], Emit))
+	finally _AHK_SendBatch := Saved
+}
+
+; A key the driver sends goes out at level 0, which the InputHook never sees: the
+; navigation layer's Left, a remapped Tab (capsword-sent-keys).
+_CWAO_SentKeys() {
+	for Payload in ["{Left}", "{Up 3}", "^+{Right}", "{Escape}", "{Enter}", "{Tab}", "^{c}"] {
+		AssertTrue(_CWAO_SentKeyEnds(ActionLayer.Bind(Payload)), Payload . " ends CapsWord")
+	}
+	for Payload in ["{BackSpace}", "^{BackSpace}", "{Delete 2}", "+{Home}{BackSpace}", "{Volume_Up}"]
+		AssertFalse(_CWAO_SentKeyEnds(ActionLayer.Bind(Payload)), Payload . " keeps CapsWord")
+	AssertTrue(_CWAO_SentKeyEnds(() => TextPressKey("v", ["Ctrl"])), "a sent Ctrl+V ends CapsWord")
+	AssertTrue(_CWAO_SentKeyEnds(() => TextPressKey("Tab", "Shift")), "a sent Shift+Tab ends CapsWord")
+	AssertFalse(_CWAO_SentKeyEnds(() => TextPressKey("LCtrl", "Down")), "a modifier the driver holds decides nothing")
+}
+Test("capsword auto-off: a key the driver sends is judged as a typed one (capsword-sent-keys)", _CWAO_SentKeys)
+
+; A key pair, a tap key and a bound shortcut are hotkeys: the InputHook never
+; sees them (capsword-owned-actions).
+_CWAO_OwnedActions() {
+	Run(ActionId, Keys := Map()) {
+		try {
+			_CWAO_ArmWith([], Map(), 0, Keys)
+			; The key the action sends is not judged a second time.
+			CapsWordAutoOffRunAction(ActionId, () => CapsWordAutoOffObserveKeystroke("^{c}"))
+			return CapsWordEnabled
+		} finally _CWAO_Reset()
+	}
+	AssertFalse(Run("copy"), "an action ends CapsWord")
+	AssertTrue(Run("copy", Map("tap_action", 0)), "an unchecked tap-hold kind keeps it, whatever the action sends")
+	for ActionId in ["ctrl_backspace", "backspace", "none", "one_shot_shift", "caps_word"]
+		AssertTrue(Run(ActionId), ActionId . " keeps CapsWord")
+	AssertFalse(Run("backspace", Map("deletion", 1)), "a deletion ends it once checked")
+
+	Shortcut(RunFn, Keys := Map()) {
+		_CWAO_ArmWith([], Map(), 0, Keys)
+		CapsWordAutoOffRunShortcut(RunFn)
+		return CapsWordEnabled
+	}
+	try {
+		AssertFalse(Shortcut(() => 0), "a bound shortcut ends CapsWord")
+		_CWAO_Reset()
+		AssertTrue(Shortcut(() => 0, Map("shortcut", 0)), "unchecked, it keeps it")
+		_CWAO_Reset()
+		AssertTrue(Shortcut(() => _CWAO_ArmWith([])), "a shortcut that starts CapsWord does not end it")
+		AssertEqual(0, CapsWordAutoOff.Judged, "every judged action is closed")
+	} finally _CWAO_Reset()
+}
+Test("capsword auto-off: a pair, a tap key and a shortcut end CapsWord by their kind (capsword-owned-actions)",
+	_CWAO_OwnedActions)
 
 ; The ring owner the layout emulation feeds is stubbed in this runner, so its
 ; reporting is held by source: every emit that reached the screen passes there.

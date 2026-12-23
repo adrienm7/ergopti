@@ -22,7 +22,8 @@ _CWAOP_Compile(Corpus, Idle, Terminators, PointerSet, &Reason := "") {
 	return CapsWordAutoOffCompile(Map(
 		"idle_timeout_seconds", Idle,
 		"terminators", Terminators,
-		"pointer", Corpus["pointer_sets"][PointerSet]), Corpus["pointer_kinds"], &Reason)
+		"pointer", Corpus["pointer_sets"][PointerSet],
+		"key_kinds", Corpus["key_kinds"]), Corpus["pointer_kinds"], &Reason)
 }
 
 _CWAOP_Join(List) {
@@ -88,6 +89,75 @@ _CWAOP_PointerVectors() {
 		AssertThrows(CapsWordAutoOffEndsOnPointer.Bind(Policy, Kind), "undeclared kind '" . Kind . "' must throw")
 }
 Test("caps-word auto-off policy: pointer kinds answer, undeclared kinds throw", _CWAOP_PointerVectors)
+
+; The policy of one event row: the shipped settings, but for the key kinds the
+; row checks ("on") or unchecks ("off") and its own delimiters.
+_CWAOP_WithKeys(Corpus, Row) {
+	static Shipped := ["space", "nbsp", "nnbsp", "tab", "enter", "comma", "semicolon", "period"]
+	KeyKinds := Corpus["key_kinds"].Clone()
+	for Kind in Row.Get("on", [])
+		KeyKinds[Kind] := 1
+	for Kind in Row.Get("off", [])
+		KeyKinds[Kind] := 0
+	Policy := CapsWordAutoOffCompile(Map("idle_timeout_seconds", 0, "terminators", Row.Get("terminators", Shipped),
+		"pointer", Corpus["pointer_sets"]["all_true"], "key_kinds", KeyKinds), Corpus["pointer_kinds"], &Reason)
+	Assert(Policy is Map, "the row's settings must compile: " . Reason)
+	return Policy
+}
+
+; The verdict of the policy on one corpus event, whatever its type.
+_CWAOP_EventEnds(Policy, Row) {
+	switch Row["type"] {
+		case "text": return CapsWordAutoOffEndsOnText(Policy, Row["text"])
+		case "key": return CapsWordAutoOffEndsOnKeystroke(Policy, Row["key"], Row["mods"])
+		case "chord": return CapsWordAutoOffEndsOnChord(Policy, Row["mods"])
+		case "action": return CapsWordAutoOffEndsOnAction(Policy, Row["action"])
+		case "pointer": return CapsWordAutoOffEndsOnPointer(Policy, Row["kind"])
+	}
+	throw ValueError("unknown event type " . Row["type"])
+}
+
+_CWAOP_EventVectors() {
+	Corpus := _CWAOP_Corpus()
+	AssertEqual(145, Corpus["events"].Length, "complete event vectors")
+	for Row in Corpus["events"] {
+		Policy := _CWAOP_WithKeys(Corpus, Row)
+		AssertEqual(Row["ends"], _CWAOP_EventEnds(Policy, Row), Row["name"])
+	}
+}
+Test("caps-word auto-off policy: every event that does not continue the word ends it, and no other", _CWAOP_EventVectors)
+
+_CWAOP_EventRefusals() {
+	Corpus := _CWAOP_Corpus()
+	Policy := _CWAOP_WithKeys(Corpus, Map())
+	AssertThrows(CapsWordAutoOffEndsOnKeystroke.Bind(Policy, "", []), "an empty key must throw")
+	AssertThrows(CapsWordAutoOffEndsOnKeystroke.Bind(Policy, "left", ""), "missing modifiers must throw")
+	AssertThrows(CapsWordAutoOffEndsOnAction.Bind(Policy, ""), "a missing action must throw")
+	AssertThrows(CapsWordAutoOffEndsOnChord.Bind(Policy, ["cmd"]), "an unknown modifier must throw")
+	AssertEqual("", CapsWordAutoOffCompile(Map("idle_timeout_seconds", 0, "terminators", [],
+		"pointer", Corpus["pointer_sets"]["all_true"]), Corpus["pointer_kinds"], &Reason), "settings without key kinds")
+	AssertEqual("invalid_key_kinds", Reason)
+	Extra := Corpus["key_kinds"].Clone()
+	Extra["surprise"] := 1
+	for Bad in [["", "invalid_key_kinds"], [Map(), "invalid_key_kinds"], [Extra, "unknown_key_kind"]] {
+		AssertEqual("", CapsWordAutoOffCompile(Map("idle_timeout_seconds", 0, "terminators", [],
+			"pointer", Corpus["pointer_sets"]["all_true"], "key_kinds", Bad[1]), Corpus["pointer_kinds"], &Reason))
+		AssertEqual(Bad[2], Reason)
+	}
+}
+Test("caps-word auto-off policy: an unnamed key, action or modifier throws", _CWAOP_EventRefusals)
+
+_CWAOP_ContactVectors() {
+	Corpus := _CWAOP_Corpus()
+	AssertEqual(10, Corpus["contacts"].Length, "complete contact vectors")
+	for Row in Corpus["contacts"] {
+		Watch := CapsWordContactWatch(Row["armed_at"], Row["resting_ms"])
+		for Index, Frame in Row["frames"]
+			AssertEqual(Frame["new"], Watch.Observe(Frame["source"], Frame["contacts"], Frame["at"]),
+				Row["name"] . ", frame " . Index)
+	}
+}
+Test("caps-word auto-off policy: a new contact is told from a resting finger and a palm", _CWAOP_ContactVectors)
 
 _CWAOP_IdleVectors() {
 	Corpus := _CWAOP_Corpus()

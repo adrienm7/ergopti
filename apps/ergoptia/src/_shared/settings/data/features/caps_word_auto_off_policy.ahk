@@ -122,7 +122,6 @@ CapsWordAutoOffValidateTerminators(Value, &Reason := "") {
 
 ; Compiles validated settings into a policy Map.
 ; @param Values {Map} "idle_timeout_seconds", "terminators", "pointer", "key_kinds".
-;   Without key_kinds the policy answers no key question: asking one throws.
 ; @param PointerKinds {Array} The declared pointer kind ids.
 ; @param Reason {VarRef} Receives the stable refusal reason.
 ; @returns {Map|String} The policy, or "" when refused.
@@ -165,14 +164,11 @@ CapsWordAutoOffCompile(Values, PointerKinds, &Reason := "") {
 			return ""
 		}
 	}
-	KeyKinds := ""
-	if Values.Has("key_kinds") {
-		if !_CapsWordAutoOffValidateKeyKinds(Values["key_kinds"], &Reason)
-			return ""
-		KeyKinds := Map()
-		for Kind, On in Values["key_kinds"]
-			KeyKinds[Kind] := On == 1
-	}
+	if !_CapsWordAutoOffValidateKeyKinds(Values.Get("key_kinds", ""), &Reason)
+		return ""
+	KeyKinds := Map()
+	for Kind, On in Values["key_kinds"]
+		KeyKinds[Kind] := On == 1
 	Keys := Map()
 	Chars := Map()
 	ByKey := _CapsWordAutoOffCharsByKey()
@@ -201,7 +197,7 @@ CapsWordAutoOffCompile(Values, PointerKinds, &Reason := "") {
 ; =====================================
 
 _CapsWordAutoOffRequirePolicy(Policy) {
-	if !(Policy is Map) || !Policy.Has("keys") || !Policy.Has("chars") || !Policy.Has("pointer")
+	if !(Policy is Map) || !Policy.Has("keys") || !Policy.Has("chars") || !Policy.Has("pointer") || !Policy.Has("key_kinds")
 		throw ValueError("CapsWord auto-off: a compiled policy is required")
 }
 
@@ -295,8 +291,6 @@ _CapsWordAutoOffValidateKeyKinds(Value, &Reason := "") {
 
 ; Whether the settings end CapsWord on one kind of key.
 _CapsWordAutoOffEndsOnKeyKind(Policy, Kind) {
-	if !(Policy["key_kinds"] is Map)
-		throw ValueError("CapsWord auto-off: the policy was compiled without key settings")
 	return Policy["key_kinds"][Kind]
 }
 

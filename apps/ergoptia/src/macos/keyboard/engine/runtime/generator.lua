@@ -59,6 +59,7 @@ local RuntimeVariables = require("keyboard.engine.runtime.runtime_variables")
 local Layout = require("layouts.engine.layout")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
+local CapsWordRule = require("keyboard.engine.runtime.capsword_rule")
 
 local LOG = "karabiner"
 
@@ -2267,82 +2268,6 @@ function M.chords_enabled(state)
 	return state_switch(state.mod_combos_enabled, "mod_combos_enabled")
 end
 
--- The CapsWord exits [shortcuts.caps_word] now decides: the word delimiters a
--- key types (Space, Enter, Tab, and Ergopti's "." and "," keys g and v, which
--- typed letters on any other layout) and the left and right clicks.
--- keyboard/engine/runtime/watchers.lua ends CapsWord on the typed character and the
--- pointer kind the user checked; a Karabiner exit would end it on the key
--- whatever they chose. Escape, Delete, the arrows, Page Up/Down, Home, End,
--- F1-F12 and CapsLock stay Karabiner's fixed exits. capsword.json keeps every
--- exit: it is the historical anchor each released graph was built from.
-local CAPSWORD_SETTING_EXIT_KEYS = { spacebar = true, return_or_enter = true, tab = true, g = true, v = true }
-
---- Whether one CapsWord manipulator is an exit the settings now own.
---- @param manipulator table Karabiner manipulator.
---- @return boolean
-local function is_capsword_setting_exit(manipulator)
-	local from = type(manipulator) == "table" and manipulator.from or nil
-	if type(from) ~= "table" then return false end
-	local active_only = false
-	for _, condition in ipairs(manipulator.conditions or {}) do
-		if condition.name == "capsword" and condition.type == "variable_if" and condition.value == 1 then
-			active_only = true
-		end
-	end
-	if not active_only then return false end
-	return from.pointing_button ~= nil or CAPSWORD_SETTING_EXIT_KEYS[from.key_code] == true
-end
-
---- Whether one CapsWord manipulator turns CapsWord on. The two of capsword.json
---- fire for any key holding right Option or the layer, whatever that key's own
---- pair with Caps Lock was set to: they are not deployed, so the pair decides.
---- @param manipulator table Karabiner manipulator.
---- @return boolean
-local function is_capsword_start(manipulator)
-	for _, event in ipairs(manipulator.to or {}) do
-		local variable = event.set_variable
-		if variable and variable.name == "capsword" and variable.value == 1 then return true end
-	end
-	return false
-end
-
---- The deployed CapsWord rule: capsword.json without the exits the settings own
---- and without the starts the key pairs own.
---- The kept manipulators are the decoded tables themselves, so the build's
---- shared-table refusal still sees what the JSON codec returned.
---- @param rule table Decoded capsword.json (the anchor keeps its own copy).
---- @return table rule Deployable rule.
-local function deployable_capsword(rule)
-	local deployed = {}
-	for field, value in pairs(rule) do deployed[field] = value end
-	local kept = {}
-	for _, manipulator in ipairs(rule.manipulators or {}) do
-		if not is_capsword_setting_exit(manipulator) and not is_capsword_start(manipulator) then
-			kept[#kept + 1] = manipulator
-		end
-	end
-	deployed.manipulators = kept
-	return deployed
-end
-
---- Moves the CapsWord rule right behind the key pairs' rules, which so take
---- their second key first: a pair that deletes acts, and keeps CapsWord on,
---- instead of ending it as Caps Lock alone does. The pair that starts CapsWord
---- does not match while it is on, so it still ends it here.
---- @param rules table Rule list, CapsWord first; changed in place.
---- @param capsword_rule table|nil The deployed CapsWord rule.
---- @param pair_rules table Set of the key pairs' rules.
-local function place_capsword_behind_pairs(rules, capsword_rule, pair_rules)
-	if capsword_rule == nil then return end
-	assert(rules[1] == capsword_rule, "the CapsWord rule must be built first")
-	local last_pair = 1
-	for index, rule in ipairs(rules) do
-		if pair_rules[rule] then last_pair = index end
-	end
-	table.remove(rules, 1)
-	table.insert(rules, last_pair, capsword_rule)
-end
-
 --- Assembles the full Karabiner JSON structure from current state.
 ---
 --- Rule priority order (highest → lowest):
@@ -2467,12 +2392,12 @@ function M.build_karabiner_json(
 
 
 	-- CapsWord is built first, where every older release deployed it, for the
-	-- historical graph captured below; place_capsword_behind_pairs then moves it.
+	-- historical graph captured below; CapsWordRule.place_behind_pairs then moves it.
 	local capsword_rule = load_json_file(shared_dir .. "capsword.json")
 	local deployed_capsword = nil
 	if capsword_rule then
 		legacy_static_anchors.capsword = deep_copy(capsword_rule)
-		deployed_capsword = deployable_capsword(capsword_rule)
+		deployed_capsword = CapsWordRule.deployable(capsword_rule)
 		legacy_static_rule_of[deployed_capsword] = capsword_rule
 		all_rules[#all_rules + 1] = deployed_capsword
 	else
@@ -2719,7 +2644,7 @@ function M.build_karabiner_json(
 	-- deployed these rules without it (the tap-hold rules' historical graph is
 	-- built apart, by build_tap_hold_rule's historical reconstruction).
 	for rule in pairs(key_combination_rules) do apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
-	place_capsword_behind_pairs(all_rules, deployed_capsword, key_combination_rules)
+	CapsWordRule.place_behind_pairs(all_rules, deployed_capsword, key_combination_rules)
 	apply_pair_press_order(all_rules, key_combination_rules)
 	all_rules = TapDanceBuilder.first(all_rules, tap_dance_rules, legacy_tap_hold_rules)
 

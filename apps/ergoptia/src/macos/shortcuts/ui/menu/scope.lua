@@ -12,11 +12,12 @@ local STATE_FIELDS = { "shortcuts", require("settings.engine.keys").LEAF.CHATGPT
 	-- The switches of the personal file's registered parts (personal_features.lua).
 	"personal_shortcuts" }
 
--- [shortcuts.caps_word] and its pointer kinds belong to their settings owner,
+-- [shortcuts.caps_word], its pointer kinds and its key kinds belong to their settings owner,
 -- which names their state keys; the scope applies them through it.
 local CapsWordAutoOff = require("keyboard.engine.capsword_auto_off")
 local TableUtil = require("core.text.engine.table_util")
-for _, key in ipairs({ CapsWordAutoOff.IDLE_KEY, CapsWordAutoOff.TERMINATORS_KEY, CapsWordAutoOff.POINTER_KEY }) do
+for _, key in ipairs({ CapsWordAutoOff.IDLE_KEY, CapsWordAutoOff.TERMINATORS_KEY,
+	CapsWordAutoOff.POINTER_KEY, CapsWordAutoOff.KEYS_KEY }) do
 	STATE_FIELDS[#STATE_FIELDS + 1] = key
 end
 
@@ -213,6 +214,8 @@ function M.new(options)
 						-- config.toml is the store of these rows: the sequence adapter reads
 						-- them again once the scope has written it.
 						reload_sequences = true
+					elseif row.section == "shortcuts.caps_word.keys" then
+						desired[CapsWordAutoOff.KEYS_KEY][row.key] = value
 					elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD then
 						local flat = Preferences.flat_key_for(row.section .. "." .. row.key)
 						assert(flat ~= nil, "CapsWord scope row has no settings owner: " .. row.key)

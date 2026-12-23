@@ -692,7 +692,8 @@ _KeyCombinationRunTap(First, Second, ActionId) {
 	Held := _TH_OwnedModifiers.Has(First) ? _TH_SyntheticKeyList(_TH_OwnedModifiers[First]) : []
 	if IsSet(TapDanceHeldKeys)
 		Held.Push(TapDanceHeldKeys(First)*)
-	return _KeyCombinationRunOutOfLayer(_KeyCombinationRunWithKeysUp.Bind(Held, 1, RunAction))
+	return CapsWordAutoOffRunAction(ActionId,
+		_KeyCombinationRunOutOfLayer.Bind(_KeyCombinationRunWithKeysUp.Bind(Held, 1, RunAction)))
 }
 
 ; Runs RunFn with the navigation layer lifted, then gives the layer back to

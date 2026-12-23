@@ -107,6 +107,8 @@ graph TD
         MACOS_ax_web_accessibility["AxWebAccessibility.lua"]
         MACOS_boot_fatal["BootFatal.lua"]
         MACOS_boot_journal["BootJournal.lua"]
+        MACOS_capsword_keys["CapswordKeys.lua"]
+        MACOS_capsword_touch["CapswordTouch.lua"]
         MACOS_clipboard["Clipboard.lua"]
         MACOS_clipboard_telemetry["ClipboardTelemetry.lua"]
         MACOS_dock_frame["DockFrame.lua"]

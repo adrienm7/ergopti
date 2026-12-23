@@ -45,6 +45,10 @@ local DATA_DIR = helpers.driver_root() .. "keyboard/data/"
 -- A running script chord is a sequence (2026-11-17): every key-down lowers
 -- the sequence variable right Command raises, and a last rule lowers it for
 -- the registry keys no earlier rule takes (script-chord-sequence).
+-- The CapsWord rule no longer starts CapsWord, which each key pair's setting
+-- decides, and stands behind the pairs; every other rule digests as before
+-- (capsword-pair-setting). It then left every exit but Caps Lock to the settings
+-- (capsword-events).
 local TAP_HOLDS_ON_PINS = {
 	default     = { rules = 25, digest = "4795ffc1ce7d4f84" },
 	-- Re-pinned for PAR-17: the recommended pairs became the three tap slots

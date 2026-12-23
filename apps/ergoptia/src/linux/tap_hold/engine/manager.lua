@@ -216,6 +216,11 @@ local function _run_tap(action, binding)
 		return false
 	end
 	Logger.debug(LOG, "Tap action '%s'.", action)
+	-- The action's keys never reach the hook: CapsWord hears of it here.
+	local shortcuts = package.loaded["shortcuts.engine.manager"]
+	if type(shortcuts) == "table" and type(shortcuts.caps_word_observe_action) == "function" then
+		shortcuts.caps_word_observe_action(action)
+	end
 	if pair_current and not pair_current() then return false end
 	if tap_current and not tap_current() then return false end
 	local source = binding or "tap_hold"

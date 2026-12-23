@@ -2,15 +2,14 @@
 
 /**
  * ==============================================================================
- * MODULE: CapsWord Fixed Exits Single Source
+ * MODULE: CapsWord Key Lists Single Source
  * DESCRIPTION:
- * Escape, Delete, the arrows, Home/End, Page Up/Down and F1-F12 always end
- * CapsWord (maintainer decision of 2026-11-06, aligned on macOS). The shared
- * policy's FIXED_EXIT_KEYS (_shared/keyboard/engine/caps_word_auto_off.lua) is the list;
- * this test pins the three driver copies to it: the macOS Karabiner anchor's
- * kept exits (capsword.json), the Windows virtual-key map
- * (CAPSWORD_FIXED_EXIT_VKS) and the Linux hook's control-key names. It also
- * pins the AHK port's lists of keys and actions to the Lua policy's.
+ * A key ends CapsWord by its kind (maintainer decision of 2026-12-23, which
+ * replaced the fixed exits of 2026-11-06). The shared policy
+ * (_shared/keyboard/engine/caps_word_auto_off.lua) lists which keys delete,
+ * navigate or only wait. This test pins the AutoHotkey port's lists to it, and
+ * the names the Windows and Linux key maps report to those lists: a name spelled
+ * another way would silently fall in the "other key" kind.
  * ==============================================================================
  */
 
@@ -32,67 +31,13 @@ function read(rel) {
 }
 
 /**
- * Sorted copy of a list, for order-free comparison.
- * @param {string[]} list
- * @returns {string[]}
- */
-function sorted(list) {
-	return [...list].sort();
-}
-
-/**
- * The shared list, read from the Lua source.
- * @returns {string[]}
- */
-function sharedKeys() {
-	const source = read('_shared/keyboard/engine/caps_word_auto_off.lua');
-	const match = source.match(/M\.FIXED_EXIT_KEYS = \{([^}]*)\}/);
-	if (!match) throw new Error('FIXED_EXIT_KEYS is missing from the shared CapsWord policy');
-	return [...match[1].matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]);
-}
-
-// Karabiner key_code -> shared name; settings-owned exits are excluded.
-const KARABINER_NAMES = {
-	escape: 'escape',
-	delete_forward: 'delete',
-	up_arrow: 'up',
-	down_arrow: 'down',
-	left_arrow: 'left',
-	right_arrow: 'right',
-	home: 'home',
-	end: 'end',
-	page_up: 'page_up',
-	page_down: 'page_down'
-};
-const SETTING_EXITS = new Set(['spacebar', 'return_or_enter', 'tab', 'g', 'v', 'caps_lock']);
-
-/**
- * The fixed exits macOS keeps in its Karabiner rule.
- * @returns {string[]}
- */
-function macosKeys() {
-	const rule = JSON.parse(read('macos/keyboard/data/capsword.json'));
-	const keys = [];
-	for (const manipulator of rule.manipulators) {
-		const active = (manipulator.conditions || []).some(
-			(c) => c.name === 'capsword' && c.type === 'variable_if' && c.value === 1
-		);
-		const code = manipulator.from && manipulator.from.key_code;
-		if (!active || !code || SETTING_EXITS.has(code)) continue;
-		keys.push(/^f\d+$/.test(code) ? code : KARABINER_NAMES[code] || `unmapped:${code}`);
-	}
-	return keys;
-}
-
-/**
  * The names of the Windows virtual-key map.
  * @returns {string[]}
  */
 function windowsKeys() {
 	const source = read('windows/shortcuts/engine/capsword_auto_off.ahk');
-	const match = source.match(/CAPSWORD_FIXED_EXIT_VKS := Map\(([^)]*)\)/);
-	if (!match)
-		throw new Error('CAPSWORD_FIXED_EXIT_VKS is missing from the Windows CapsWord auto-off');
+	const match = source.match(/CAPSWORD_KEY_NAMES := Map\(([^)]*)\)/);
+	if (!match) throw new Error('CAPSWORD_KEY_NAMES is missing from the Windows CapsWord auto-off');
 	return [...match[1].matchAll(/0x[0-9A-Fa-f]+, "([a-z0-9_]+)"/g)].map((m) => m[1]);
 }
 
@@ -115,22 +60,7 @@ function linuxKeys() {
 	return [...new Set(names.map((name) => rename[name] || name))];
 }
 
-const shared = sharedKeys();
 const failures = [];
-if (shared.length !== new Set(shared).size) failures.push('FIXED_EXIT_KEYS repeats a key');
-const expected = JSON.stringify(sorted(shared));
-for (const [driver, keys] of [
-	['macOS capsword.json', macosKeys()],
-	['Windows CAPSWORD_FIXED_EXIT_VKS', windowsKeys()]
-]) {
-	if (JSON.stringify(sorted(keys)) !== expected) {
-		failures.push(`${driver} names ${JSON.stringify(sorted(keys))}, the shared list ${expected}`);
-	}
-}
-const linux = new Set(linuxKeys());
-for (const key of shared) {
-	if (!linux.has(key)) failures.push(`the Linux hook never reports the fixed exit '${key}'`);
-}
 
 // The AHK port spells the Lua policy's lists of keys and actions, which the
 // corpus only samples.
@@ -160,10 +90,21 @@ for (const list of LISTS) {
 	}
 }
 
+// Both key maps report every listed key under the list's own spelling.
+const listed = ['DELETION_KEYS', 'NAVIGATION_KEYS'].flatMap((list) =>
+	names(lua.match(new RegExp(`M\\.${list} = \\{([^}]*)\\}`))[1])
+);
+for (const [driver, keys] of [
+	['Windows CAPSWORD_KEY_NAMES', windowsKeys()],
+	['the Linux hook', linuxKeys()]
+]) {
+	const reported = new Set(keys);
+	for (const key of listed)
+		if (!reported.has(key)) failures.push(`${driver} never reports '${key}'`);
+}
+
 if (failures.length > 0) {
 	for (const failure of failures) console.error(`[FAIL] ${failure}`);
 	process.exit(1);
 }
-console.log(
-	`[OK] CapsWord fixed exits: ${shared.length} keys, one list on macOS, Windows and Linux.`
-);
+console.log(`[OK] CapsWord key lists: ${LISTS.length} lists, one source for the drivers.`);

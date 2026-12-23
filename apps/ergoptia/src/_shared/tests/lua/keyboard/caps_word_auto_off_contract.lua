@@ -39,6 +39,7 @@ function M.run(helpers, corpus_path)
 		return Policy.compile({
 			idle_timeout_seconds = idle,
 			terminators = terminators,
+			key_kinds = corpus.key_kinds,
 			pointer = corpus.pointer_sets[pointer_set],
 		}, kinds)
 	end
@@ -70,7 +71,7 @@ function M.run(helpers, corpus_path)
 				end
 			end
 			helpers.assert_nil(Policy.compile({ idle_timeout_seconds = 0, terminators = {},
-				pointer = corpus.pointer_sets.all_true }, {}), "no declared pointer kind")
+				pointer = corpus.pointer_sets.all_true, key_kinds = corpus.key_kinds }, {}), "no declared pointer kind")
 			helpers.assert_nil(Policy.compile(nil, kinds), "no settings")
 		end)
 
@@ -133,11 +134,9 @@ function M.run(helpers, corpus_path)
 			helpers.assert_eq(pcall(Policy.ends_on_keystroke, policy, "left", nil), false, "no modifiers")
 			helpers.assert_eq(pcall(Policy.ends_on_action, policy, nil), false, "no action")
 			helpers.assert_eq(pcall(Policy.ends_on_chord, policy, { cmd = true }), false, "unspelled modifier")
-			local without = assert(compile(0, { "space" }, "all_true"))
-			helpers.assert_eq(pcall(Policy.ends_on_keystroke, without, "left", {}), false, "no key settings")
-			for _, bad in ipairs({ {}, { navigation = true }, "yes" }) do
+			for _, bad in ipairs({ false, {}, { navigation = true }, "yes" }) do
 				local refused, reason = Policy.compile({ idle_timeout_seconds = 0, terminators = {},
-					pointer = corpus.pointer_sets.all_true, key_kinds = bad }, kinds)
+					pointer = corpus.pointer_sets.all_true, key_kinds = bad or nil }, kinds)
 				helpers.assert_nil(refused)
 				helpers.assert_eq(reason, "invalid_key_kinds")
 			end

@@ -472,7 +472,8 @@ _NEC_CapsWordAdmission(Mode) {
 		for Kind in CapsWordAutoOffPointerKinds()
 			Pointer[Kind] := 0
 		Policy := CapsWordAutoOffCompile(Map("idle_timeout_seconds", 0,
-			"terminators", ["space"], "pointer", Pointer), CapsWordAutoOffPointerKinds(), &Reason)
+			"terminators", ["space"], "pointer", Pointer,
+			"key_kinds", CapsWordAutoOffReadValues(Map())["key_kinds"]), CapsWordAutoOffPointerKinds(), &Reason)
 		AssertTrue(Policy is Map, "The actual CapsWord policy must compile: " . Reason)
 		CapsWordAutoOff.Configured := Policy
 		CapsWordEnabled := true

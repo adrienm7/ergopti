@@ -123,6 +123,7 @@ global GESTURE_SHORTCUT_LABELS := GestureShortcutLabels()
 #Include incremental_tracker.ahk
 #Include ../adapters/touchpad_hid.ahk
 #Include %A_LineFile%\..\..\..\platform\system\raw_input.ahk
+#Include %A_LineFile%\..\..\..\platform\system\raw_input_hub.ahk
 #Include ../adapters/raw_touchpad.ahk
 
 

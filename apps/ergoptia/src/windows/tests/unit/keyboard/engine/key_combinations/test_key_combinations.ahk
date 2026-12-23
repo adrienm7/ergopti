@@ -496,6 +496,39 @@ _KCT_ActionsRunThroughTheCatalogue() {
 Test("key combinations: a pair's action runs through the catalogue (key-combinations-2026-10-01)",
 	_KCT_ActionsRunThroughTheCatalogue)
 
+; A pair set to « none » does nothing, CapsWord included: the keys keep their own
+; roles (capsword-pair-none; the Mac turned CapsWord on whatever the pair said).
+_KCT_PairOnNoneRunsNothing() {
+	Presses(Tap) {
+		Events := []
+		Press() {
+			KeyCombinationsReadConfig(Map("shortcuts.key_combination_taps", Map("left_alt_then_caps_lock", Tap)))
+			Owned := KeyCombinationOwns("caps_lock", _KCT_Keys(["left_alt"]))
+			AssertEqual(Tap != "none", Owned ? true : false, "a pair set to " . Tap . " owns the press or leaves it")
+			if Owned
+				KeyCombinationFire("caps_lock", _KCT_Ports(Events))
+		}
+		_KCT_With(Map(), Map(), Press)
+		return Events.Length
+	}
+	AssertEqual(2, Presses("caps_word"), "control: the pair set to CapsWord runs it")
+	AssertEqual(0, Presses("none"), "the pair set to none runs nothing")
+}
+Test("key combinations: a pair set to none runs nothing (capsword-pair-none)", _KCT_PairOnNoneRunsNothing)
+
+; What a pair runs ends CapsWord or keeps it, as the action does
+; (capsword-pair-actions).
+_KCT_PairJudgesItsAction() {
+	for Action, Keeps in Map("ctrl_backspace", true, "ctrl_delete", true, "enter", false, "escape", false) {
+		try {
+			_CWAO_ArmWith(["enter"])
+			_KeyCombinationRunTap("left_alt", "caps_lock", Action)
+			AssertEqual(Keeps, CapsWordEnabled ? true : false, "the pair that runs " . Action)
+		} finally _CWAO_Reset()
+	}
+}
+Test("key combinations: a pair ends CapsWord by its action (capsword-pair-actions)", _KCT_PairJudgesItsAction)
+
 ; A pair's tap under the navigation layer lifts the layer for the action and
 ; gives it back to the key that still holds it, as the Linux engine does
 ; (maintainer decision THD-1 of 2026-11-21). The old code turned the layer off

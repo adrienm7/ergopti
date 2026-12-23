@@ -5170,11 +5170,11 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.js`; nothing else may be imported from\noutside the package.\n\n### CapsWord (`src/web/caps_word.js`, `src/web/caps_word_session.js`)\n\n| Export                                                                   | What it does                                                                                                                                                                     |\n| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `CAPS_WORD_DEFAULTS`                                                     | The `[shortcuts.caps_word]` manifest defaults (frozen).                                                                                                                          |\n| `POINTER_KINDS`, `FIXED_EXIT_KEYS`                                       | The declared pointer kinds and the keys that always end CapsWord.                                                                                                                |\n| `compilePolicy(values, pointerKinds?)`                                   | `{ ok: true, policy }` or `{ ok: false, reason }` with the Lua reasons.                                                                                                          |\n| `endsOnText`, `endsOnKey`, `endsOnPointer`, `idleDelayMs`, `idleExpired` | The policy's rules; an unknown key or kind throws.                                                                                                                               |\n| `terminatorRows()`, `withTerminator(list, key, checked)`                 | The menu rows and a checkbox change in catalogue order.                                                                                                                          |\n| `createCapsWord(policy)`                                                 | One session: `activate(now)`, `deactivate()`, `toggle(now)`, `setPolicy(p)`, `typeText(text, now)`, `pressKey(name, now)`, `pointer(kind)`, `tick(now)`, `deadline()`, `active`. |\n| `capsWordKeyName(event.key)`, `pointerKindOfEvent(event)`                | The browser events in the policy's names.                                                                                                                                        |\n| `capsWordText(text)`                                                     | Capitals, code point by code point, for a page without a CapsLock level.                                                                                                         |\n| `CAPS_WORD_END`                                                          | The stable reasons a session ends with.                                                                                                                                          |\n\n### Navigation layer (`src/web/nav_layer.js`)\n\n| Export                          | What it does                                                                                                                                               |\n| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `NAV_PLATFORMS`, `layerIds(os)` | The OSes and the layer ids of the recommended file.                                                                                                        |\n| `navBinding(os, layer, code)`   | The loader's resolution with its `canonical` form (`keystroke:ctrl+Home`, `call:maximize_window`, `repeat_count:3`, `none`), or `null` for an unbound key. |\n| `navAction(id)`                 | The action's editor `group`, `label_key` and `repeatable`.                                                                                                 |\n| `createNavLayer({ os, layer })` | `enter()`, `leave()`, `press(code)`, `held`, `count`.                                                                                                      |\n| `NAV_EMULATION`                 | What a press says to show: `text`, `announce`, `count` or `none`.                                                                                          |\n\n`press()` returns `{ code, canonical, kind, action, labelKey, group, handler,\nemulation, chords }`, `chords` being what the driver sends with the repeat\ncount applied. A synthetic `KeyboardEvent` moves no caret, so for `text` the\npage applies the chords (or the `action` id) to its own text model.\n\n### Repeat and magic key (`src/web/repeat_key.js`)\n\n| Export                                                                  | What it does                                                                                                         |\n| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |\n| `repeatKey(buffer, magicKey, { delimiterChars, startIsWordBoundary? })` | `{ fires: false }` or `{ fires: true, replacement, backspaceCount: 1 }`. `buffer` includes the magic key just typed. |\n| `defaultDelimiterChars(magicKey)`                                       | The end characters enabled out of the box, the magic key in the consumed slot.                                       |\n| `layoutMagicKey(baseTextOf)`                                            | The layout family's default (`ù`, `;`) or the manifest default.                                                      |\n| `isHotstringWordChar(char)`                                             | The drivers' word-character rule.                                                                                    |\n| `DEFAULT_MAGIC_KEY`, `MAGIC_KEY_MARKER`, `REPEAT_KEY_ENABLED`           | Manifest defaults and the marker hotstring data writes.                                                              |\n\n### Example\n\n```js\nimport {\n\tCAPS_WORD_DEFAULTS,\n\tcompilePolicy,\n\tcreateCapsWord,\n\tcreateNavLayer,\n\tdefaultDelimiterChars,\n\trepeatKey\n} from '@ergopti/keyboard-web';\n\nconst capsWord = createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy);\ncapsWord.activate(event.timeStamp);\ncapsWord.typeText('a', event.timeStamp); // { text: 'A', ended: false, reason: null }\nsetTimeout(() => capsWord.tick(performance.now()), capsWord.deadline() - performance.now());\n\nconst nav = createNavLayer({ os: 'windows', layer: 'nav' });\nnav.enter();\nnav.press('Digit3');\nnav.press('KeyK').chords; // three ArrowLeft chords\n\nrepeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });\n// { fires: true, replacement: 'o', backspaceCount: 1 }\n```"
+						"markdown": "The public entry is `src/web/index.js`; nothing else may be imported from\noutside the package.\n\n### CapsWord (`src/web/caps_word.js`, `src/web/caps_word_session.js`)\n\n| Export                                                                                                     | What it does                                                                                                                                                                            |\n| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `CAPS_WORD_DEFAULTS`                                                                                       | The `[shortcuts.caps_word]` manifest defaults (frozen).                                                                                                                                 |\n| `POINTER_KINDS`, `KEY_KINDS`                                                                               | The declared kinds of pointer event and of key that a setting ends CapsWord on.                                                                                                         |\n| `compilePolicy(values, pointerKinds?)`                                                                     | `{ ok: true, policy }` or `{ ok: false, reason }` with the Lua reasons.                                                                                                                 |\n| `endsOnText`, `endsOnKey`, `endsOnKeystroke`, `endsOnChord`, `endsOnPointer`, `idleDelayMs`, `idleExpired` | The policy's rules; an unknown key or kind throws.                                                                                                                                      |\n| `terminatorRows()`, `withTerminator(list, key, checked)`                                                   | The menu rows and a checkbox change in catalogue order.                                                                                                                                 |\n| `createCapsWord(policy)`                                                                                   | One session: `activate(now)`, `deactivate()`, `toggle(now)`, `setPolicy(p)`, `typeText(text, now)`, `pressKey(name, now, mods?)`, `pointer(kind)`, `tick(now)`, `deadline()`, `active`. |\n| `capsWordKeyName(event.key)`, `pointerKindOfEvent(event)`                                                  | The browser events in the policy's names.                                                                                                                                               |\n| `capsWordText(text)`                                                                                       | Capitals, code point by code point, for a page without a CapsLock level.                                                                                                                |\n| `CAPS_WORD_END`                                                                                            | The stable reasons a session ends with.                                                                                                                                                 |\n\n### Navigation layer (`src/web/nav_layer.js`)\n\n| Export                          | What it does                                                                                                                                               |\n| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `NAV_PLATFORMS`, `layerIds(os)` | The OSes and the layer ids of the recommended file.                                                                                                        |\n| `navBinding(os, layer, code)`   | The loader's resolution with its `canonical` form (`keystroke:ctrl+Home`, `call:maximize_window`, `repeat_count:3`, `none`), or `null` for an unbound key. |\n| `navAction(id)`                 | The action's editor `group`, `label_key` and `repeatable`.                                                                                                 |\n| `createNavLayer({ os, layer })` | `enter()`, `leave()`, `press(code)`, `held`, `count`.                                                                                                      |\n| `NAV_EMULATION`                 | What a press says to show: `text`, `announce`, `count` or `none`.                                                                                          |\n\n`press()` returns `{ code, canonical, kind, action, labelKey, group, handler,\nemulation, chords }`, `chords` being what the driver sends with the repeat\ncount applied. A synthetic `KeyboardEvent` moves no caret, so for `text` the\npage applies the chords (or the `action` id) to its own text model.\n\n### Repeat and magic key (`src/web/repeat_key.js`)\n\n| Export                                                                  | What it does                                                                                                         |\n| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |\n| `repeatKey(buffer, magicKey, { delimiterChars, startIsWordBoundary? })` | `{ fires: false }` or `{ fires: true, replacement, backspaceCount: 1 }`. `buffer` includes the magic key just typed. |\n| `defaultDelimiterChars(magicKey)`                                       | The end characters enabled out of the box, the magic key in the consumed slot.                                       |\n| `layoutMagicKey(baseTextOf)`                                            | The layout family's default (`ù`, `;`) or the manifest default.                                                      |\n| `isHotstringWordChar(char)`                                             | The drivers' word-character rule.                                                                                    |\n| `DEFAULT_MAGIC_KEY`, `MAGIC_KEY_MARKER`, `REPEAT_KEY_ENABLED`           | Manifest defaults and the marker hotstring data writes.                                                              |\n\n### Example\n\n```js\nimport {\n\tCAPS_WORD_DEFAULTS,\n\tcompilePolicy,\n\tcreateCapsWord,\n\tcreateNavLayer,\n\tdefaultDelimiterChars,\n\trepeatKey\n} from '@ergopti/keyboard-web';\n\nconst capsWord = createCapsWord(compilePolicy(CAPS_WORD_DEFAULTS).policy);\ncapsWord.activate(event.timeStamp);\ncapsWord.typeText('a', event.timeStamp); // { text: 'A', ended: false, reason: null }\nsetTimeout(() => capsWord.tick(performance.now()), capsWord.deadline() - performance.now());\n\nconst nav = createNavLayer({ os: 'windows', layer: 'nav' });\nnav.enter();\nnav.press('Digit3');\nnav.press('KeyK').chords; // three ArrowLeft chords\n\nrepeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });\n// { fires: true, replacement: 'o', backspaceCount: 1 }\n```"
 					},
 					{
 						"heading": "Data",
-						"markdown": "None hand-edited. `_generated/web/` holds the projections the browser reads\ninstead of the TOML, Lua and classic scripts the drivers read:\n\n- `keyboard_data.js` (`tools/build/gen-keyboard-web-rules.cjs`): the\n  delimiter catalogue (`Terminators.spec.js`), the CapsWord defaults and pointer\n  kinds (`manifest.toml`), the delay declaration (`value_schema.json`), the\n  fixed exit keys (`caps_word_auto_off.lua`) and the magic key families\n  (`magic_key.json`).\n- `text_rules.js` (same generator): the analyzer's `isWordChar` and\n  `layoutMagicChar` (`shortcut_typing.js`), their source text verbatim.\n- `nav_layers.js` (`tools/build/gen-keyboard-web-layers.cjs`):\n  `layers.recommended.toml` resolved per OS by `keymap-layers.cjs`, with each\n  action's group and label key."
+						"markdown": "None hand-edited. `_generated/web/` holds the projections the browser reads\ninstead of the TOML, Lua and classic scripts the drivers read:\n\n- `keyboard_data.js` (`tools/build/gen-keyboard-web-rules.cjs`): the\n  delimiter catalogue (`Terminators.spec.js`), the CapsWord defaults and pointer\n  kinds (`manifest.toml`), the delay declaration (`value_schema.json`), the\n  lists of keys (`caps_word_auto_off.lua`) and the magic key families\n  (`magic_key.json`).\n- `text_rules.js` (same generator): the analyzer's `isWordChar` and\n  `layoutMagicChar` (`shortcut_typing.js`), their source text verbatim.\n- `nav_layers.js` (`tools/build/gen-keyboard-web-layers.cjs`):\n  `layers.recommended.toml` resolved per OS by `keymap-layers.cjs`, with each\n  action's group and label key."
 					},
 					{
 						"heading": "Tests",
@@ -5182,11 +5182,11 @@
 					},
 					{
 						"heading": "What the browser cannot run",
-						"markdown": "| Feature                                                                                                                                                        | Why                                                                                | What a faithful simulation shows                                                                                                               |\n| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |\n| Layer actions of the `window`, `media` and `system` groups (maximize, snap, window to monitor, volume, mute, brightness, Spotlight) and every `call:<handler>` | OS shortcuts and native handlers; a page cannot move windows or change the volume. | A toast labelled with the action's `labelKey` (`sg_actions.<id>` or `layer_actions.<id>`), and `canonical` as the chord the driver would send. |\n| Raw keystrokes outside text editing (F2, F12, macOS F-keys, window cycling on Tab)                                                                             | They belong to the focused application or the OS.                                  | A toast naming the chord from `canonical`.                                                                                                     |\n| Line moves and duplicates (`move_line_up`, `duplicate_line_down`)                                                                                              | Editor shortcuts; a plain text field has none.                                     | The page may apply the action id to its text model, else announce it.                                                                          |\n| The wheel and mouse-button layer keys                                                                                                                          | The browser cannot take the mouse for the hold as the Linux hook does.             | Not bound in the emulator.                                                                                                                     |\n| CapsWord's CapsLock lock                                                                                                                                       | The drivers lock the system CapsLock; a page cannot.                               | `active` tells the page to type the layout's CapsLock level, or `capsWordText()`.                                                              |\n| Touchpad gestures on Windows                                                                                                                                   | The system keeps them (`gesture` is not a Windows kind).                           | The browser maps touch input to `gesture` on every OS.                                                                                         |"
+						"markdown": "| Feature                                                                                                                                                        | Why                                                                                | What a faithful simulation shows                                                                                                               |\n| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |\n| Layer actions of the `window`, `media` and `system` groups (maximize, snap, window to monitor, volume, mute, brightness, Spotlight) and every `call:<handler>` | OS shortcuts and native handlers; a page cannot move windows or change the volume. | A toast labelled with the action's `labelKey` (`sg_actions.<id>` or `layer_actions.<id>`), and `canonical` as the chord the driver would send. |\n| Raw keystrokes outside text editing (F2, F12, macOS F-keys, window cycling on Tab)                                                                             | They belong to the focused application or the OS.                                  | A toast naming the chord from `canonical`.                                                                                                     |\n| Line moves and duplicates (`move_line_up`, `duplicate_line_down`)                                                                                              | Editor shortcuts; a plain text field has none.                                     | The page may apply the action id to its text model, else announce it.                                                                          |\n| The wheel and mouse-button layer keys                                                                                                                          | The browser cannot take the mouse for the hold as the Linux hook does.             | Not bound in the emulator.                                                                                                                     |\n| CapsWord's CapsLock lock                                                                                                                                       | The drivers lock the system CapsLock; a page cannot.                               | `active` tells the page to type the layout's CapsLock level, or `capsWordText()`.                                                              |"
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- **A delimiter, a CapsWord default or a magic key family**: change the shared\n  source (`Terminators.spec.js`, `manifest.toml`, `magic_key.json`), then run\n  `node tools/build/gen-keyboard-web-rules.cjs`.\n- **A layer binding or action**: edit `layers.recommended.toml` or\n  `layer_actions.toml`, then run `node tools/build/gen-keyboard-web-layers.cjs`.\n- **A browser key or pointer event**: extend `BROWSER_KEY_NAMES` or the pointer\n  maps in `src/web/caps_word.js`; the module refuses to load when its maps\n  miss a declared kind or exit key."
+						"markdown": "- **A delimiter, a CapsWord default or a magic key family**: change the shared\n  source (`Terminators.spec.js`, `manifest.toml`, `magic_key.json`), then run\n  `node tools/build/gen-keyboard-web-rules.cjs`.\n- **A layer binding or action**: edit `layers.recommended.toml` or\n  `layer_actions.toml`, then run `node tools/build/gen-keyboard-web-layers.cjs`.\n- **A browser key or pointer event**: extend `BROWSER_KEY_NAMES` or the pointer\n  maps in `src/web/caps_word.js`; the module refuses to load when its maps\n  miss a declared kind or a listed key."
 					}
 				],
 				"examples": [
@@ -5226,10 +5226,10 @@
 						"source": "packages/features/keyboard-web/src/web/caps_word.js"
 					},
 					{
-						"name": "FIXED_EXIT_KEYS",
+						"name": "KEY_KINDS",
 						"kind": "value",
-						"signature": "FIXED_EXIT_KEYS",
-						"description": "The editing and navigation keys that always end CapsWord (neutral names).",
+						"signature": "KEY_KINDS",
+						"description": "The kinds of key a setting ends CapsWord on, in manifest order.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -5297,7 +5297,7 @@
 						"params": [
 							{
 								"name": "values",
-								"type": "{idle_timeout_seconds: number, terminators: string[], pointer: Record<string, boolean>}",
+								"type": "{idle_timeout_seconds: number, terminators: string[], pointer: Record<string, boolean>, key_kinds: Record<string, boolean>}",
 								"optional": false,
 								"description": ""
 							},
@@ -5310,6 +5310,33 @@
 						],
 						"returns": {
 							"type": "{ok: true, policy: object} | {ok: false, reason: string}",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "endsOnChord",
+						"kind": "function",
+						"signature": "endsOnChord(policy, mods)",
+						"description": "Whether a character key ends CapsWord by the modifiers held with it.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "mods",
+								"type": "string[]",
+								"optional": false,
+								"description": "Neutral modifier names."
+							}
+						],
+						"returns": {
+							"type": "boolean",
 							"description": ""
 						},
 						"throws": [],
@@ -5342,6 +5369,39 @@
 						"throws": [
 							"On a key that is no built-in delimiter."
 						],
+						"deprecated": false,
+						"source": "packages/features/keyboard-web/src/web/caps_word.js"
+					},
+					{
+						"name": "endsOnKeystroke",
+						"kind": "function",
+						"signature": "endsOnKeystroke(policy, key, mods)",
+						"description": "Whether a key that types no letter ends CapsWord. A deletion stays one under\nany modifier; another key under Ctrl, Alt or Meta is a shortcut; a bare\ndelimiter key follows its own box.",
+						"params": [
+							{
+								"name": "policy",
+								"type": "object",
+								"optional": false,
+								"description": "Compiled policy."
+							},
+							{
+								"name": "key",
+								"type": "string",
+								"optional": false,
+								"description": "Neutral key name."
+							},
+							{
+								"name": "mods",
+								"type": "string[]",
+								"optional": false,
+								"description": "Neutral modifier names held with it."
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
 						"deprecated": false,
 						"source": "packages/features/keyboard-web/src/web/caps_word.js"
 					},
@@ -5445,27 +5505,6 @@
 								"type": "number",
 								"optional": false,
 								"description": "Same clock, now."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/keyboard-web/src/web/caps_word.js"
-					},
-					{
-						"name": "isFixedExitKey",
-						"kind": "function",
-						"signature": "isFixedExitKey(key)",
-						"description": "Whether `key` is one of the editing keys that always end CapsWord.",
-						"params": [
-							{
-								"name": "key",
-								"type": "unknown",
-								"optional": false,
-								"description": "Neutral key name (FIXED_EXIT_KEYS spelling)."
 							}
 						],
 						"returns": {
@@ -19506,6 +19545,7 @@
 				}
 			},
 			"subsections": [
+				"keys",
 				"pointer"
 			],
 			"settings": [
@@ -19600,6 +19640,203 @@
 			]
 		},
 		{
+			"path": "shortcuts.caps_word.keys",
+			"label": "Deactivate on these keys",
+			"label_key": "menu.caps_word.keys_header",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"subsections": [],
+			"settings": [
+				{
+					"path": "shortcuts.caps_word.keys.navigation",
+					"id": "navigation",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Arrows, Home, End, Page Up, Page Down",
+					"label_key": "menu.caps_word.keys.navigation",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.caps_word.keys.shortcut",
+					"id": "shortcut",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Shortcuts with Ctrl, Alt, Win or Cmd",
+					"label_key": "menu.caps_word.keys.shortcut",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.caps_word.keys.tap_action",
+					"id": "tap_action",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Tap-hold key that runs an action (copy, switch windows…)",
+					"label_key": "menu.caps_word.keys.tap_action",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.caps_word.keys.other_key",
+					"id": "other_key",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Escape, F1 to F12 and other keys that type nothing",
+					"label_key": "menu.caps_word.keys.other_key",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.caps_word.keys.deletion",
+					"id": "deletion",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Deletions (Backspace, Delete, whole word or line)",
+					"label_key": "menu.caps_word.keys.deletion",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [
+							"karabiner"
+						],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				}
+			]
+		},
+		{
 			"path": "shortcuts.caps_word.pointer",
 			"label": "Deactivate when the pointer is used",
 			"label_key": "menu.caps_word.pointer_header",
@@ -19627,12 +19864,12 @@
 					"default": true,
 					"recommended": true,
 					"active_by_default": false,
-					"label": "Trackpad gesture or touch",
+					"label": "Touch or gesture on the touchpad, the touch screen or with a pen",
 					"label_key": "menu.caps_word.pointer.gesture",
 					"platforms": {
 						"windows": {
-							"available": false,
-							"reason": "Not on Windows: the system keeps touchpad gestures to itself and passes no touch on to Ergoptia. Two-finger scrolling still counts as scrolling."
+							"available": true,
+							"reason": null
 						},
 						"macos": {
 							"available": true,
@@ -19650,7 +19887,8 @@
 						"linux": [
 							"evdev",
 							"uinput"
-						]
+						],
+						"windows": []
 					}
 				},
 				{
@@ -43426,13 +43664,13 @@
 			"macos": 272,
 			"linux": 249
 		},
-		"settings": 401,
+		"settings": 406,
 		"settings_per_os": {
-			"windows": 287,
-			"macos": 364,
-			"linux": 344
+			"windows": 293,
+			"macos": 369,
+			"linux": 349
 		},
-		"settings_modules": 41,
+		"settings_modules": 42,
 		"layouts": 6,
 		"ui_languages": [
 			"ar",
@@ -43463,8 +43701,8 @@
 		],
 		"tests": {
 			"js_checks": 956,
-			"windows_ahk_files": 2104,
-			"macos_lua_files": 2481,
+			"windows_ahk_files": 2105,
+			"macos_lua_files": 2482,
 			"linux_lua_files": 1134,
 			"shared_lua_files": 2
 		}

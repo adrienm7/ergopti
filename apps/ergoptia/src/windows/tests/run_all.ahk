@@ -486,6 +486,7 @@ SFD_ConfigureUiaWorker(
 #Include ../platform/input/hook_dispatcher.ahk
 ; CapsWord auto-off listeners: definitions only (capsword.ahk, with its
 ; hotkeys, stays out of the runner; the stubs stand in for DisableCapsWord).
+#Include ../shortcuts/engine/capsword_touch.ahk
 #Include ../shortcuts/engine/capsword_auto_off.ahk
 #Include ../keyboard/engine/capsword_state.ahk
 #Include ../platform/input/keyboard_hook.ahk
@@ -826,6 +827,7 @@ InstallSendNoOps()
 #Include unit/shortcuts/engine/workflows/test_screen.ahk
 #Include unit/gestures/adapters/test_touchpad_hid.ahk
 #Include unit/gestures/adapters/test_raw_touchpad_owner.ahk
+#Include unit/shortcuts/engine/test_capsword_touch.ahk
 #Include unit/gestures/engine/test_swipe_slot_menu.ahk
 #Include unit/updater/engine/test_constants_single_source.ahk
 #Include unit/core/lifecycle/engine/test_runtime_contract_version.ahk

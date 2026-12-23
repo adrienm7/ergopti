@@ -2462,6 +2462,8 @@ local function main()
 	-- 8.6a) Initialise dynamic hotstrings (@-tag expansions).
 	-- 8.7) Define the control-key callback.
 	local function handle_control(key_name, detail)
+		-- Read first: a chord that starts CapsWord must not end it.
+		local caps_word_running = shortcuts and shortcuts.is_enabled() and shortcuts.is_caps_word_active()
 		-- Escape stops every running user workflow at once, paused or not; the
 		-- key still reaches the application.
 		if key_name == "escape" then require("shortcuts.engine.workflows").on_escape() end
@@ -2539,11 +2541,9 @@ local function main()
 			if edits_text then engine:forget_ai_context() end
 		end
 		if script_actions.is_paused() then return end
-		-- A modified Tab or Enter reaches here, not the text callback: it ends
-		-- CapsWord when its delimiter is checked; any control key keeps it awake.
-		if shortcuts and shortcuts.is_enabled() and shortcuts.is_caps_word_active() then
-			shortcuts.caps_word_observe_control(key_name)
-		end
+		-- A key that types nothing or a shortcut ends CapsWord as its checkbox
+		-- says; any of them keeps it awake.
+		if caps_word_running then shortcuts.caps_word_observe_control(key_name, detail) end
 		-- A control key is a keystroke too: the idle pause is measured from it.
 		-- Whatever it does to the buffer follows, so its verdict is not needed.
 		WordReset.observe_key(math.floor(Monotonic.now_ms()))
@@ -2893,15 +2893,16 @@ local function main()
 	end
 
 	-- A pointer event of a checked kind ends CapsWord: the hand has left the
-	-- keyboard. The hook reports every press of an observed pointer (a button or
-	-- a touchpad contact), every EV_REL report (a movement or a wheel turn) and
-	-- each report's closing frame, so this returns at once while CapsWord is off.
+	-- keyboard. The hook reports every press of an observed pointer, every touch
+	-- report, every EV_REL report (a movement or a wheel turn) and each report's
+	-- closing frame, so this returns at once while CapsWord is off.
 	-- The metrics count clicks, wheel turns and distance from the same stream.
 	-- The manager names the event's pointer kind: main() is at LuaJIT's
 	-- 60-upvalue limit.
 	local function on_pointer_event(kind_of_event, code, value, source, at_us)
-		-- A touch report only feeds the tap-to-click count; its coordinate
-		-- change also arrives as absolute_motion.
+		-- A touch report ends CapsWord when a finger landed, and feeds the
+		-- tap-to-click count; its coordinate change also arrives as absolute_motion.
+		if shortcuts then shortcuts.caps_word_observe_touch(kind_of_event, code, value, source) end
 		if kind_of_event == "contact" then keystats.record_pointer(kind_of_event, code, value, source); return end
 		if wpm_widget then wpm_widget.observe_pointer(kind_of_event, value, Monotonic.now_ms() / 1000) end
 		-- An absolute coordinate is no distance in the relative units the metrics count.

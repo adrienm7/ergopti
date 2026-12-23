@@ -2722,6 +2722,17 @@
 		},
 		{
 			"type": "section_header",
+			"i18n": "menu.caps_word.keys_header"
+		},
+		{
+			"type": "list",
+			"id": "caps_word_key_kinds"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
 			"i18n": "menu.caps_word.pointer_header"
 		},
 		{

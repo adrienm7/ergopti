@@ -332,7 +332,9 @@ _SMB_ActionGroupCounts() {
 	} finally AutoClickOwner.doc := SavedDoc
 
 	Ticked := 0
-	for Provider in [_SC_CapsWordTerminatorRows, _SC_CapsWordPointerRows]
+	for Provider in [_SC_CapsWordTerminatorRows,
+			_SC_CapsWordSwitchRows.Bind("shortcuts.caps_word.keys", "key_kinds"),
+			_SC_CapsWordSwitchRows.Bind("shortcuts.caps_word.pointer", "pointer")]
 		for Row in Provider()
 			if (Row is Map) && Row.Get("checked", false)
 				Ticked += 1

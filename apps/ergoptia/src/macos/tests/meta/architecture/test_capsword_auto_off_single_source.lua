@@ -56,7 +56,7 @@ helpers.describe("CapsWord auto-off lists live in the manifest and the catalogue
 		local stop = src:find("\nend\n", start, true)
 		helpers.assert_true(start ~= nil and stop ~= nil, "the pointer mapping must be locatable")
 		local named = quoted_kinds(src:sub(start, stop), declared)
-		local touch = src:find("local function touch_current_capsword", 1, true)
+		local touch = src:find("local function on_landing", 1, true)
 		helpers.assert_true(touch ~= nil, "the bare-touch hook must be locatable")
 		for kind in pairs(quoted_kinds(src:sub(touch, src:find("\n\tend\n", touch, true)), declared)) do
 			named[kind] = true

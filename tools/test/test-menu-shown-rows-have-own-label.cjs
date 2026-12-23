@@ -72,6 +72,7 @@ const LISTED_SECTIONS = new Map([
 	['hotstrings.french_magickey', { skip: new Set() }],
 	// The master of the block, drawn by the category row; not one of its rows.
 	['hotstrings.dynamic', { skip: new Set(['hotstrings.dynamic.enabled']) }],
+	['shortcuts.caps_word.keys', { skip: new Set() }],
 	['shortcuts.caps_word.pointer', { skip: new Set() }]
 ]);
 

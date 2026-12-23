@@ -739,6 +739,15 @@ terminators = ["space", "nbsp", "nnbsp", "tab", "enter", "comma", "semicolon", "
 
 
 
+[shortcuts.caps_word.keys]
+navigation = true
+shortcut = true
+tap_action = true
+other_key = true
+deletion = false
+
+
+
 [shortcuts.caps_word.pointer]
 gesture = true
 pointer_motion = true

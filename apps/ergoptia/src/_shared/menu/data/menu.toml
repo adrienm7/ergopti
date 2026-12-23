@@ -1584,7 +1584,7 @@ caption_count_policy = { value_getter = "keep_awake_total", present_getter = "sh
 # drivers (its rows are caps_word_auto_off_group). Titled « CapsWord :
 # désactivation automatique » among the modifier groups until 2026-12-20, when
 # the maintainer moved it here with the other settings of actions. Its caption
-# counts the delimiters and pointer kinds that end CapsWord now, the rows its
+# counts the delimiters, key kinds and pointer kinds that end CapsWord now, the rows its
 # submenu ticks (maintainer, 2026-12-21); the delay choice is not counted.
 [[menu.shortcuts_menu]]
 type = "group"
@@ -2395,6 +2395,17 @@ i18n = "menu.caps_word.terminators_header"
 [[menu.caps_word_auto_off_group]]
 type = "list"
 id = "caps_word_terminators"
+
+[[menu.caps_word_auto_off_group]]
+type = "---"
+
+[[menu.caps_word_auto_off_group]]
+type = "section_header"
+i18n = "menu.caps_word.keys_header"
+
+[[menu.caps_word_auto_off_group]]
+type = "list"
+id = "caps_word_key_kinds"
 
 [[menu.caps_word_auto_off_group]]
 type = "---"

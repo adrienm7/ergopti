@@ -104,6 +104,11 @@ class _TPH_Reader {
 	Tip(Link) {
 		return this.links.Has(Link) && this.links[Link][5]
 	}
+
+	; A sixth value says whether the device takes the contact for a finger.
+	Confident(Link) {
+		return this.links.Has(Link) && this.links[Link].Length > 5 && this.links[Link][6]
+	}
 }
 
 _TPH_DecodesCapabilities() {

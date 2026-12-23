@@ -78,6 +78,7 @@ helpers.describe("one-shot native boundary", function()
 			helpers.assert_eq(emitted, { " :" })
 			helpers.assert_eq(reported, { " :" }, "the CapsWord observer sees the generated text")
 			local space_only = assert(Policy.compile({ idle_timeout_seconds = 0, terminators = { "space" },
+				key_kinds = { navigation = true, shortcut = true, tap_action = true, other_key = true, deletion = false },
 				pointer = { left_click = false } }, { "left_click" }))
 			helpers.assert_true(Policy.ends_on_text(space_only, reported[1]), "the generated \" :\" ends a space-only CapsWord")
 			helpers.assert_eq(Policy.ends_on_text(space_only, "."), false, "control: the physical \".\" does not")

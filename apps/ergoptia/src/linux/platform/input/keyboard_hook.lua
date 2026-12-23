@@ -2112,7 +2112,8 @@ local function _dispatch_post_remap(ev, source)
 			-- `tap_hold` says a held Ctrl, Alt or Super (or the key) came from a
 			-- tap-hold, which decides the option that owns the word reset.
 			_call_callback("control-key callback", _on_key, control,
-				{ mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev) })
+				{ mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev),
+					repeated = ev.value == InputEvent.VALUE_REPEAT or nil })
 		end
 		return
 	end
@@ -2134,7 +2135,8 @@ local function _dispatch_post_remap(ev, source)
 		-- without any of them changing.
 		if _on_key then
 			_call_callback("shortcut callback", _on_key,
-				"shortcut", { key = identity or char, mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev) })
+				"shortcut", { key = identity or char, mods = M.held_modifiers(), tap_hold = _tap_hold_chord(ev),
+					repeated = ev.value == InputEvent.VALUE_REPEAT or nil })
 		end
 		return
 	end

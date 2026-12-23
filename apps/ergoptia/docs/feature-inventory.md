@@ -6,7 +6,7 @@ These are complete projections of the shared configuration and action catalogues
 
 Each unchecked row is a triage item, not a confirmed missing feature. To update this queue and the website data, edit the manifest and run `node tools/codegen/codegen-feature-inventory.cjs`; the Linux parity gate checks for stale outputs.
 
-## windows — 116 paths not declared
+## windows — 115 paths not declared
 
 - [ ] `script.dock_icon_with_windows` (setting; declared: macos; reason: `platform_reason.dock_icon_is_macos`)
 - [ ] `hotstrings.enabled` (feature; declared: macos; reason: `platform_reason.hotstrings_master_is_macos_engine`)
@@ -36,7 +36,6 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `shortcuts.keyboard.secondary_period` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.secondary_quote` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.primary_g` (feature; declared: linux; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
-- [ ] `shortcuts.caps_word.pointer.gesture` (setting; declared: macos, linux; reason: `platform_reason.caps_word_gestures_stay_with_windows`)
 - [ ] `gestures.swipe_2_left` (feature; declared: macos, linux; reason: `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`)
 - [ ] `gestures.swipe_5_up` (feature; declared: macos, linux; reason: `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`)
 - [ ] `gestures.swipe_5_down` (feature; declared: macos, linux; reason: `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`)

@@ -323,7 +323,11 @@ platforms = ["ahk", "hs", "linux"]
 [sections.shortcuts.caps_word]
 description_key = "menu.caps_word.auto_off"
 platforms = ["ahk", "hs", "linux"]
-subsections = ["pointer"]
+subsections = ["keys", "pointer"]
+
+[sections.shortcuts.caps_word.keys]
+description_key = "menu.caps_word.keys_header"
+platforms = ["ahk", "hs", "linux"]
 
 [sections.shortcuts.caps_word.pointer]
 description_key = "menu.caps_word.pointer_header"
@@ -3510,20 +3514,81 @@ description_key = "menu.caps_word.terminators_header"
 
 
 
+# ===========================================
+# ===== 3.5.10 shortcuts.caps_word.keys =====
+# ===========================================
+
+# The kinds of key that end CapsWord, judged by the key that comes out: a
+# tap-hold, a layer key or a remap follows the box of what it produces. The
+# rule and the list of kinds (KEY_KINDS) are the shared policy's. Deletions
+# correct the word, so they keep CapsWord unless checked, whatever their
+# modifiers (maintainer, 2026-12-23). A modifier alone decides nothing.
+[[features.shortcuts.caps_word.keys]]
+id = "navigation"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.navigation"
+
+[[features.shortcuts.caps_word.keys]]
+id = "shortcut"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.shortcut"
+
+[[features.shortcuts.caps_word.keys]]
+id = "tap_action"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.tap_action"
+
+[[features.shortcuts.caps_word.keys]]
+id = "other_key"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.other_key"
+
+[[features.shortcuts.caps_word.keys]]
+id = "deletion"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.caps_word.keys.deletion"
+
+
+
 # ==============================================
-# ===== 3.5.10 shortcuts.caps_word.pointer =====
+# ===== 3.5.11 shortcuts.caps_word.pointer =====
 # ==============================================
 
 # The pointer actions that end CapsWord: the hand has left the keyboard. One
 # entry per kind; this section is the list every driver maps its native events
-# to. All are on by default: macOS ended CapsWord on any of them, Windows on a
-# left or a right click. Windows never sees a touchpad gesture (the system
-# keeps it and sends at most the scrolling it produces), hence the platforms.
+# to. All are on by default (maintainer, 2026-12-23: any contact with a pointing
+# device ends CapsWord). "gesture" is a finger or a pen landing on a touchpad or
+# a touch screen, whether or not it clicks, moves or swipes, and whether or not
+# the gestures feature is on.
 [[features.shortcuts.caps_word.pointer]]
 id = "gesture"
-platforms = ["hs", "linux"]
-requires = { macos = ["karabiner"], linux = ["evdev", "uinput"] }
-reason_key = "platform_reason.caps_word_gestures_stay_with_windows"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = ["karabiner"], linux = ["evdev", "uinput"], windows = [] }
 default = true
 recommended = true
 family = "setting"

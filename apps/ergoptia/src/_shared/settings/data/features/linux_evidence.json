@@ -16,6 +16,11 @@
 			"members": [
 				"shortcuts.caps_word.idle_timeout_seconds",
 				"shortcuts.caps_word.terminators",
+				"shortcuts.caps_word.keys.navigation",
+				"shortcuts.caps_word.keys.shortcut",
+				"shortcuts.caps_word.keys.tap_action",
+				"shortcuts.caps_word.keys.other_key",
+				"shortcuts.caps_word.keys.deletion",
 				"shortcuts.caps_word.pointer.gesture",
 				"shortcuts.caps_word.pointer.pointer_motion",
 				"shortcuts.caps_word.pointer.left_click",

@@ -9,7 +9,8 @@ _CWAOO_Policy(Idle, Middle := false) {
 	for Kind in CapsWordAutoOffPointerKinds()
 		Pointer[Kind] := Kind == "middle_click" && Middle ? 1 : 0
 	return CapsWordAutoOffCompile(Map("idle_timeout_seconds", Idle,
-		"terminators", ["tab"], "pointer", Pointer), CapsWordAutoOffPointerKinds(), &Reason)
+		"terminators", ["tab"], "pointer", Pointer,
+		"key_kinds", CapsWordAutoOffReadValues(Map())["key_kinds"]), CapsWordAutoOffPointerKinds(), &Reason)
 }
 
 _CWAOO_End(State, Owner, Reason, Kind) {
@@ -155,7 +156,8 @@ _CWAN_Case(Key, Mode) {
 		HookDispatcher._subscribers := Map()
 		CapsWordEnabled := true
 		Policy := CapsWordAutoOffCompile(Map("idle_timeout_seconds", 0,
-			"terminators", ["space", "enter"], "pointer", State.NewPolicy["pointer"]),
+			"terminators", ["space", "enter"], "pointer", State.NewPolicy["pointer"],
+			"key_kinds", State.NewPolicy["key_kinds"]),
 			CapsWordAutoOffPointerKinds(), &Reason)
 		AssertTrue(Policy is Map, "the native delimiter policy must really compile: " . Reason)
 		CapsWordAutoOff.Configured := Policy

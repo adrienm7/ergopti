@@ -726,19 +726,22 @@ helpers.describe("gestures.engine: any_touch_hook", function()
 		E.set_any_touch_hook(nil)
 	end)
 
-	helpers.it("hook is NOT called when n == 0", function()
+	helpers.it("the hook receives the touches of every frame, none when the last finger left", function()
 		local fired = make_fired()
 		local E = fresh_engine()
 		E.init(make_state(), fired.actions)
 		reset_engine(E)
 
-		local hook_calls = 0
-		E.set_any_touch_hook(function() hook_calls = hook_calls + 1 end)
+		local counts = {}
+		E.set_any_touch_hook(function(touches) counts[#counts + 1] = #touches end)
 
 		_time = 0
+		E.process_frame({ make_touch(100, 100) })
 		E.process_frame({})
 
-		helpers.assert_eq(hook_calls, 0, "hook must not be called for empty frames")
+		-- Without the empty frame a finger laid down again would read as one that
+		-- never left (capsword-resting-finger).
+		helpers.assert_eq(counts, { 1, 0 })
 
 		E.set_any_touch_hook(nil)
 	end)

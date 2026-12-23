@@ -63,7 +63,7 @@ helpers.describe("CapsWord native graph and shared control tags", function()
 			helpers.assert_eq(engine:variable("ergopti_capsword_" .. TOKEN), 1,
 				"Space must not be a Karabiner CapsWord exit any more")
 			engine:clear()
-			engine:down("escape")
+			engine:down("caps_lock")
 			local exits = {}
 			for _, emitted in ipairs(engine:emissions()) do
 				if emitted.key_code == "f20" then exits[#exits + 1] = emitted end
