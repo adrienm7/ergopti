@@ -218,24 +218,33 @@ check('ambient host routes and loader/config discarded', () => {
 });
 const locked = {
 	locked: {
-		type: 'github',
-		owner: 'NixOS',
-		repo: 'nixpkgs',
-		rev: head,
-		narHash: 'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+		type: 'tarball',
+		...JSON.parse(fs.readFileSync(path.join(root, 'tools/build/nix/nixpkgs-pin.json'), 'utf8'))
 	}
 };
-check('actual locked revision and NAR bound together', () =>
-	assert.deepEqual(lockReceipt(locked), { revision: head, narHash: locked.locked.narHash })
+check('the committed pin is one published release bound to its content', () =>
+	assert.deepEqual(lockReceipt(locked), {
+		url: locked.locked.url,
+		narHash: locked.locked.narHash
+	})
 );
 for (const [name, replacement] of [
-	['floating revision', { rev: 'nixos-unstable' }],
+	['moving channel', { url: 'https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz' }],
+	['GitHub branch', { type: 'github', url: undefined, rev: 'nixos-unstable' }],
 	['missing NAR', { narHash: undefined }],
-	['wrong repository', { repo: 'foreign' }]
+	['foreign host', { url: locked.locked.url.replace('releases.nixos.org', 'example.invalid') }]
 ])
 	check(name, () =>
 		assert.throws(() => lockReceipt({ locked: { ...locked.locked, ...replacement } }))
 	);
+check('the run asks no server where a branch stands (nixpkgs-pin)', () => {
+	const source = fs.readFileSync(path.join(root, 'tools/test/run-linux-nix-native.cjs'), 'utf8');
+	assert.ok(source.includes("checkpoint = 'nixpkgs-pin';"));
+	assert.ok(
+		!source.includes('github:NixOS'),
+		'the anonymous GitHub quota is shared by every runner'
+	);
+});
 const out = '/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-ergopti-plus-dev';
 check('one native store output', () =>
 	assert.equal(outputReceipt([{ drvPath: out + '.drv', outputs: { out } }]), out)

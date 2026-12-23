@@ -8,11 +8,13 @@ const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '../..');
 const PROBE = 'tools/test/fixtures/linux-nix-installed-runtime.lua';
 const GIT_INVENTORY = 'tools/test/run-linux-nix-git-inventory.py';
-// The nixpkgs metadata read reaches the GitHub API: three tries, 15 s then
-// 30 s apart, each within the budget the single read had.
-const NETWORK_PHASE_ATTEMPTS = 3;
-const NETWORK_PHASE_PAUSE_MS = 15000;
-const NETWORK_PHASE_BUDGET_MS = 180000;
+// The nixpkgs the package is built against. Asking the GitHub API where the
+// nixos-unstable branch stood refused 17 runs in five weeks, retries included: the
+// hosted runners share its anonymous quota. A published channel release never
+// changes and is served elsewhere. update-nixpkgs-pin.cjs moves the pin.
+const NIXPKGS_PIN = 'tools/build/nix/nixpkgs-pin.json';
+const CHANNEL_RELEASE =
+	/^https:\/\/releases\.nixos\.org\/nixos\/unstable\/nixos-[\w.]+\.[0-9a-f]{12}\/nixexprs\.tar\.xz$/;
 const LABELS = Object.freeze([
 	'installed shared root',
 	'packaged LuaJIT and luv',
@@ -284,18 +286,17 @@ async function gitInventory(phase, root, helper, filename, current) {
 function unchanged(before, after) {
 	if (JSON.stringify(before) !== JSON.stringify(after)) refuse();
 }
+/** Admits one locked nixpkgs: a published release bound to its content. */
 function lockReceipt(value) {
 	const lock = value && value.locked;
 	if (
 		!lock ||
-		lock.type !== 'github' ||
-		lock.owner !== 'NixOS' ||
-		lock.repo !== 'nixpkgs' ||
-		!/^[0-9a-f]{40}$/.test(lock.rev) ||
+		lock.type !== 'tarball' ||
+		!CHANNEL_RELEASE.test(lock.url) ||
 		!/^sha256-[A-Za-z0-9+/]{43}=$/.test(lock.narHash)
 	)
 		refuse();
-	return { revision: lock.rev, narHash: lock.narHash };
+	return { url: lock.url, narHash: lock.narHash };
 }
 function outputReceipt(value) {
 	if (
@@ -533,35 +534,6 @@ async function run({
 		};
 		const env = cleanEnvironment(environment, home, config, tmp);
 		let serial = 0;
-		/**
-		 * The nixpkgs metadata read is the run's one call to the GitHub API; a
-		 * server error there (run 46870059477, attempt 4) is not a Nix fault. A
-		 * plain non-zero exit that retained no phase is read again, at most
-		 * NETWORK_PHASE_ATTEMPTS times; a signal, an owner error or retained debt
-		 * refuses at once, and the last refusal stands.
-		 */
-		async function networkPhase(command, args) {
-			for (let attempt = 1; ; attempt++) {
-				try {
-					return await phase(command, args, {}, NETWORK_PHASE_BUDGET_MS);
-				} catch (failure) {
-					const result = phaseObservation.result;
-					const transient =
-						phaseObservation.boundary === 'result_or_physical_debt_gate' &&
-						!!result &&
-						Number.isSafeInteger(result.status) &&
-						result.status > 0 &&
-						result.signal == null &&
-						!result.error &&
-						hasRetainedPhases() !== true;
-					if (!transient || attempt >= NETWORK_PHASE_ATTEMPTS) throw failure;
-					error(
-						`nixpkgs metadata read failed with status ${result.status}; attempt ${attempt + 1} of ${NETWORK_PHASE_ATTEMPTS}`
-					);
-					await new Promise((resolve) => setTimeout(resolve, NETWORK_PHASE_PAUSE_MS * attempt));
-				}
-			}
-		}
 		async function phase(command, args, extra = {}, budgetMs = 60000) {
 			phaseObservation = { checkpoint, boundary: 'entry', result: undefined };
 			executionCurrent();
@@ -630,21 +602,18 @@ async function run({
 		)
 			refuse();
 		const prefix = ['--store', 'local'];
-		checkpoint = 'nixpkgs-metadata';
-		const metadata = await networkPhase(nix, [
-			...prefix,
-			'flake',
-			'metadata',
-			'github:NixOS/nixpkgs/nixos-unstable',
-			'--json',
-			'--no-write-lock-file'
-		]);
-		const pinned = lockReceipt(JSON.parse(metadata.stdout));
+		checkpoint = 'nixpkgs-pin';
+		const pinned = lockReceipt({
+			locked: {
+				type: 'tarball',
+				...JSON.parse(bytes(path.join(root, NIXPKGS_PIN)).toString('utf8'))
+			}
+		});
 		const flake = `git+file://${root}?dir=tools/build/nix&rev=${head}&shallow=1`;
 		const override = [
 			'--override-input',
 			'nixpkgs',
-			`github:NixOS/nixpkgs/${pinned.revision}`,
+			`${pinned.url}?narHash=${encodeURIComponent(pinned.narHash)}`,
 			'--no-write-lock-file'
 		];
 		checkpoint = 'pinned-source-metadata';
@@ -665,7 +634,7 @@ async function run({
 		const actual = lockReceipt({ locked: nodes[reference].locked });
 		checkpoint = 'pinned-source-pin-agreement';
 		if (
-			actual.revision !== pinned.revision ||
+			actual.url !== pinned.url ||
 			actual.narHash !== pinned.narHash ||
 			!resolved.locked ||
 			resolved.locked.rev !== head
