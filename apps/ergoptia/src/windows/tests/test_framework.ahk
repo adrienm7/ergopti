@@ -1413,6 +1413,32 @@ _TestReplayCommand(Interpreter, Entry, Arguments) {
 	return Command
 }
 
+; How many times dearer Work is than Reference, on this machine and at this
+; moment. The two run in turn and only the fastest run of each counts: another
+; process can slow a run down, never speed it up, so the answer depends neither on
+; the load nor on the speed of the host. A test compares two costs with this
+; instead of holding one against a number of milliseconds.
+; @param Work, Reference {Func} Called without arguments.
+; @param Rounds {Integer} Runs of each.
+; @returns {Float}
+TestCostRatio(Work, Reference, Rounds := 30) {
+	FastestWork := FastestReference := ""
+	loop Rounds {
+		for IsWork, Subject in [Reference, Work] {
+			Started := _TestClockMs()
+			Subject.Call()
+			Taken := _TestClockMs() - Started
+			if IsWork == 2
+				FastestWork := FastestWork == "" ? Taken : Min(FastestWork, Taken)
+			else
+				FastestReference := FastestReference == "" ? Taken : Min(FastestReference, Taken)
+		}
+	}
+	if FastestReference <= 0
+		throw Error("The reference is too short for the clock: give it more work.")
+	return FastestWork / FastestReference
+}
+
 ; Measure callback wall time without including TAP output or error formatting.
 ; @returns {Float} Monotonic milliseconds from the native performance counter.
 _TestClockMs() {

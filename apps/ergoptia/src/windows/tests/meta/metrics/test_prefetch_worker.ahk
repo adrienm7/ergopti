@@ -296,14 +296,13 @@ _KLPFW_GenerationFenceRunsWithoutProjection() {
 	KLPFWorker.generation := 0
 	KLPFWorker.spawn_fn := _KLPFW_FakeSpawn
 	try {
-		started := A_TickCount
 		Assert(KLPF_RequestBuild("typing", A_Temp . "\metrics", "live"),
 			"a projection request must publish an async worker job immediately")
 		first_generation := KLPFWorker.jobs["typing"]["generation"]
 		Assert(KLPF_RequestBuild("typing", A_Temp . "\metrics", "live"),
 			"a newer projection request must replace the prior worker job")
-		Assert((A_TickCount - started) < 100,
-			"requesting a projection must only spawn work; it must not execute SQLite/JSON on the caller thread")
+		AssertEqual(2, _KLPFW_FakeArgs.Length,
+			"requesting a projection must hand the work to one worker each time, not run it on the caller thread")
 		Assert(_KLPFW_FakeTerminated = 1,
 			"a newer request must terminate the prior worker process tree")
 		Assert(KLPFWorker.jobs["typing"]["generation"] > first_generation,

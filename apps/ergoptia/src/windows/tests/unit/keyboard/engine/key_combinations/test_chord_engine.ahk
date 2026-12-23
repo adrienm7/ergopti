@@ -420,12 +420,17 @@ Test("key chord engine: each pair shows its chord slot, AltGr's says why not (it
 _KCCE_PlainTypingBudget() {
 	_KCCE_With(Map(), false, _KCCE_BudgetBody)
 }
+_KCCE_Nothing() {
+	return false
+}
+_KCCE_Repeat(Subject) {
+	loop 1000
+		Subject()
+}
 _KCCE_BudgetBody(World, Ports) {
-	Start := A_TickCount
-	Loop 100000
-		TapHoldRollUndecided()
-	Elapsed := A_TickCount - Start
-	Assert(Elapsed < 2000, "100000 criterion reads took " . Elapsed . " ms: the hot path budget is 20 us per key")
+	; Against as many calls of an empty function, so the host's speed cancels out.
+	Cost := TestCostRatio(_KCCE_Repeat.Bind(TapHoldRollUndecided), _KCCE_Repeat.Bind(_KCCE_Nothing))
+	Assert(Cost < 40, "the criterion of a plain character costs " . Round(Cost, 1) . " empty calls: it must only read state")
 }
 Test("key chord engine: plain typing stays inside the hot path budget (item2-budget)", _KCCE_PlainTypingBudget)
 
@@ -478,7 +483,7 @@ _KCCE_NativePauseBody(Queued, Pause, RetireBeforeDelivery, World, Ports) {
 			Suspend(Pause)
 		Critical("Off")
 		Started := A_TickCount
-		while Delivered == 0 && A_TickCount - Started < 3000
+		while Delivered == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(5)
 		AssertEqual(1, Delivered, "one genuine native timer must deliver the production callback")
 		if IsObject(Failure)

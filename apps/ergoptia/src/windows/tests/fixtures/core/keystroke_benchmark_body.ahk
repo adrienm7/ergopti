@@ -87,6 +87,37 @@ _KeystrokeBenchmarkDetection() {
 	return Report
 }
 
+; What the tooltip and the window probe take beside a keystroke. The suite holds
+; their work (windows drawn, processes opened) and no time.
+_KeystrokeBenchmarkNative() {
+	static PASSES := 200
+	Taken := Map("tooltip_border_move", [], "tooltip_preparation", [], "focus_snapshot", [])
+	loop PASSES {
+		Row := _TooltipBuildGui([{Text: "benchmark", ColorHex: "6A5ACD", DurationSec: 1.0}])
+		Surface := _TooltipCreateDetachedSurface(Row, A_Index)
+		Started := PerfClockTicks()
+		Pos := _TooltipClampToScreen(120, 120, Row.W, Row.H)
+		_TooltipPositionPreparedContent(Row, Pos.X, Pos.Y)
+		_TooltipApplyStackedCorners(Row)
+		Drawn := PerfClockTicks()
+		Surface.Border := _TooltipBuildBorder(Pos.X, Pos.Y, Row.W, Row.H)
+		Ended := PerfClockTicks()
+		if Surface.Border
+			Surface.BorderHwnds := [Surface.Border.Hwnd]
+		_TooltipDisposeRetired(Surface)
+		Taken["tooltip_border_move"].Push(Ended - Drawn)
+		Taken["tooltip_preparation"].Push(Ended - Started)
+		Started := PerfClockTicks()
+		WICaptureBoundedFocusSnapshot()
+		Taken["focus_snapshot"].Push(PerfClockTicks() - Started)
+	}
+	TooltipReleaseRenderResources()
+	Report := ""
+	for Name, Durations in Taken
+		Report .= _KeystrokeBenchmarkLine(Name, Durations)
+	return Report
+}
+
 _KeystrokeBenchmark(*) {
 	global _PrefixInputHook
 	; The boot's deferred work, the hotstring slices and the dictionaries, must not
@@ -137,6 +168,7 @@ _KeystrokeBenchmark(*) {
 	for Step in Steps
 		Report .= _KeystrokeBenchmarkLine(Step, Taken[Step])
 	Target.Destroy()
+	Report .= _KeystrokeBenchmarkNative()
 	Report .= _KeystrokeBenchmarkDetection()
 	FileAppend(Report, EnvGet("ERGOPTI_KEYSTROKE_REPORT"), "UTF-8-RAW")
 }
