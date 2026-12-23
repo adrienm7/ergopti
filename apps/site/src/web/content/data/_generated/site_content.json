@@ -8702,6 +8702,137 @@
 			}
 		},
 		{
+			"name": "layout-optimot",
+			"package_name": "@ergopti/layout-optimot",
+			"kind": "package",
+			"group": "layout",
+			"parent": null,
+			"dir": "packages/layout/layout-optimot",
+			"description": "The Optimot keyboard layout (French, ergonomic) as its author's own macOS .keylayout file, for a web page, a typing trainer or a converter.",
+			"version": "0.1.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"entry": "packages/layout/layout-optimot/src/common/index.js",
+			"test": "npm test --workspace @ergopti/layout-optimot",
+			"where": [],
+			"readme": {
+				"title": "@ergopti/layout-optimot",
+				"summary": "The [Optimot](https://optimot.fr) keyboard layout as its author's own macOS `.keylayout` file, for a web page, a typing trainer or a converter.\n\nOptimot is a French ergonomic layout by Patrick Jamet. This package holds his version 1.8.1, unmodified, its many\ndead keys included. To type with it, use\n[`@ergopti/layouts`](https://github.com/adrienm7/ergopti/tree/main/packages/layout/layouts), or any reader of the format.\n\n**Licence: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), so no commercial use** without the\nauthor's written agreement ([his terms](https://optimot.fr/licence.html)). Credit Patrick Jamet, and share what you make\nfrom it under the same licence. That is why it is a package of its own: the MIT packages of Ergopti never pull it in.\n\n```sh\nnpm install @ergopti/layout-optimot @ergopti/layouts\n```\n\n<!-- example -->\n\n```js\nimport { readFile } from 'node:fs/promises';\nimport { compileLayout, createTypist } from '@ergopti/layouts';\nimport { KEYCODE_CONVENTION, keylayoutUrl } from '@ergopti/layout-optimot';\n\nconst typist = createTypist(\n\tcompileLayout(await readFile(keylayoutUrl, 'utf8'), KEYCODE_CONVENTION)\n);\n\n// The keys a QWERTY keyboard marks A, S and D.\nfor (const code of ['KeyA', 'KeyS', 'KeyD'])\n\tconsole.log(code, typist.press(code).text, typist.press(code, { shift: true }).text);\n```\n\nIt prints:\n\n```text\nKeyA a A\nKeyS i I\nKeyD e E\n```\n\nIn a page, `fetch(keylayoutUrl)` gives the same file with any bundler that follows `new URL(…, import.meta.url)`.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "Published from the [Ergopti](https://github.com/adrienm7/ergopti) repository, whose desktop app offers Optimot as a\ndownload on Windows, macOS and Linux: [ergopti.fr](https://ergopti.fr). The author of Optimot does not endorse Ergopti."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "- `keylayoutUrl`: the `URL` of `optimot.keylayout`, also exported as `@ergopti/layout-optimot/optimot.keylayout`.\n- `KEYCODE_CONVENTION`: `'iso'`, what `compileLayout` asks for: how the file numbers the key left of 1 and the key left of Z.\n- `LAYOUT_VERSION`: Optimot's version. The package's own version changes on its own."
+					},
+					{
+						"heading": "Data",
+						"markdown": "None here. The file, its `LICENSE` and its `NOTICE` belong to the layout registry, in the `catalog/common/optimot` folder of\n`@ergopti/layouts`; `publishConfig.include` names them and `tools/ci/pack-package.cjs` copies them into the package. The\n`@ergopti/layouts` package on npm leaves that folder out."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's tests from the repository root:\n\n```sh\nnpm test --workspace @ergopti/layout-optimot\n```\n\n`tests/common/unit/` holds the entry, the licence and the included files to the registry. The repository's tarball gate\ninstalls the package and runs the example above."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- How to take a new version of Optimot: replace `optimot.keylayout`, its `meta.toml` and its `NOTICE` in the registry, run\n  `npm run build:layouts-index`, change `LAYOUT_VERSION`, and add a version to this package."
+					}
+				],
+				"examples": [
+					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/layout-optimot @ergopti/layouts"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { readFile } from 'node:fs/promises';\nimport { compileLayout, createTypist } from '@ergopti/layouts';\nimport { KEYCODE_CONVENTION, keylayoutUrl } from '@ergopti/layout-optimot';\n\nconst typist = createTypist(\n\tcompileLayout(await readFile(keylayoutUrl, 'utf8'), KEYCODE_CONVENTION)\n);\n\n// The keys a QWERTY keyboard marks A, S and D.\nfor (const code of ['KeyA', 'KeyS', 'KeyD'])\n\tconsole.log(code, typist.press(code).text, typist.press(code, { shift: true }).text);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "KeyA a A\nKeyS i I\nKeyD e E"
+					},
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm test --workspace @ergopti/layout-optimot"
+					}
+				]
+			},
+			"changelog": [
+				{
+					"version": "0.1.0",
+					"date": null,
+					"entries": [
+						"First version: Optimot 1.8.1, its author's file unmodified, with its licence and notice."
+					]
+				}
+			],
+			"api": {
+				"style": "esm",
+				"items": [
+					{
+						"name": "LAYOUT_VERSION",
+						"kind": "value",
+						"signature": "LAYOUT_VERSION",
+						"description": "The version of Optimot the file is, its author's own number.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layout-optimot/src/common/index.js"
+					},
+					{
+						"name": "KEYCODE_CONVENTION",
+						"kind": "value",
+						"signature": "KEYCODE_CONVENTION",
+						"description": "How the file numbers the two keys Apple swaps between keyboards: the key left\nof 1 is code 10 and the ISO key left of Z code 50.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layout-optimot/src/common/index.js"
+					},
+					{
+						"name": "keylayoutUrl",
+						"kind": "value",
+						"signature": "keylayoutUrl",
+						"description": "The address of the .keylayout file: read it in Node, fetch it in a page.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/layout/layout-optimot/src/common/index.js"
+					}
+				]
+			}
+		},
+		{
 			"name": "layouts",
 			"package_name": "@ergopti/layouts",
 			"kind": "package",
