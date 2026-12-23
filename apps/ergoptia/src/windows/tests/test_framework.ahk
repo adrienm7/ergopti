@@ -577,6 +577,10 @@ _DriverFuncBodyOrEmpty(Name) {
 
 ; Each instance reads one immutable driver snapshot. Empty source remains
 ; retryable, matching the loader's first-nonempty snapshot ownership.
+; The snapshot is lent by reference: passing it by value copied the whole driver
+; source, tens of megabytes, for every body asked.
+; @param ReadSource {Func} () => String.
+; @param Extract {Func} (&Source, Name) => String.
 class _DriverFunctionBodyCache {
 	__New(ReadSource := _DriverSourceConcat, Extract := unset) {
 		if !IsSet(Extract)
@@ -585,7 +589,7 @@ class _DriverFunctionBodyCache {
 			throw TypeError("Driver source cache ports must be callable")
 		this.ReadSource := ReadSource
 		this.Extract := Extract
-		this.Source := ""
+		this.BodyOf := 0
 		this.Bodies := Map()
 		this.Bodies.CaseSense := "Off"
 	}
@@ -593,14 +597,16 @@ class _DriverFunctionBodyCache {
 	Get(Name) {
 		if this.Bodies.Has(Name)
 			return this.Bodies[Name]
-		if this.Source == "" {
+		if !this.BodyOf {
 			Snapshot := this.ReadSource.Call()
-			this.Source := _DriverMaskBlockComments(&Snapshot)
+			Source := _DriverMaskBlockComments(&Snapshot)
+			Extract := this.Extract
+			if Source == ""
+				return Extract.Call(&Source, Name)
+			this.BodyOf := (Symbol) => Extract.Call(&Source, Symbol)
 		}
-		Body := this.Extract.Call(this.Source, Name)
-		if this.Source != ""
-			this.Bodies[Name] := Body
-		return Body
+		BodyOf := this.BodyOf
+		return this.Bodies[Name] := BodyOf(Name)
 	}
 }
 
@@ -611,7 +617,7 @@ class _DriverIndexedBodyExtractor {
 		this.Offsets := 0
 	}
 
-	Call(Src, Name) {
+	Call(&Src, Name) {
 		if Src == ""
 			return _DriverExtractFunctionBody(&Src, Name)
 		if !IsObject(this.Offsets) {
