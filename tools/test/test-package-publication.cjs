@@ -30,7 +30,7 @@ const PUBLIC_PKG = {
 	license: 'MIT',
 	files: ['src', 'README.md'],
 	repository: { type: 'git', url: Plan.REPOSITORY_URL, directory: 'p/zz-public' },
-	publishConfig: { access: 'public', provenance: true, exports: { '.': './src/index.js' } }
+	publishConfig: { access: 'public', provenance: true, exports: { '.': './index.js' } }
 };
 
 /**

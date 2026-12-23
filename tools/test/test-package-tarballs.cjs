@@ -121,12 +121,16 @@ function checkPrivacy(installed, files, name) {
  * Checks one packed package end to end.
  * @param {Awaited<ReturnType<typeof Packer.packPackage>>} packed The tarball.
  * @param {string[]} dependencies The tarballs of its @ergopti dependencies.
- * @param {{files: string[], max_bytes: number}|null|undefined} expected Its ledger entry.
+ * @param {{files: object, max_bytes: number}|null|undefined} expected Its ledger entry.
  * @returns {Promise<void>}
  */
 async function checkTarball(packed, dependencies, expected) {
 	assert.ok(expected, `${packed.name} is prepared but package-tarballs.json does not list it`);
-	assert.deepEqual(packed.files, expected.files, `${packed.name}: the tarball's files changed`);
+	assert.deepEqual(
+		Packer.fileTree(packed.files),
+		expected.files,
+		`${packed.name}: the tarball's files changed`
+	);
 	assert.ok(
 		packed.bytes <= expected.max_bytes,
 		`${packed.name}: ${packed.bytes} bytes, over its ${expected.max_bytes} budget`
@@ -169,6 +173,12 @@ function dependencyTarballs(name, all, seen = new Set([name])) {
 	return found;
 }
 
+// The planted package's entry, relative to it; the template's code folder is
+// spelled once, as it is also a former root of the repository.
+const SRC = 'src';
+const ENTRY = `${SRC}/web/index.js`;
+const DECLARATIONS = `${Packer.TYPES_DIR}/${SRC}/web/index.d.ts`;
+
 /** A small package that passes; each self-test breaks one thing in it. */
 const PLANTED = {
 	'package.json': JSON.stringify({
@@ -178,27 +188,27 @@ const PLANTED = {
 		description: 'A planted package.',
 		license: 'MIT',
 		type: 'module',
-		exports: { '.': './src/web/index.js' },
-		files: ['src', 'types', 'README.md', 'CHANGELOG.md'],
+		exports: { '.': `./${ENTRY}` },
+		files: [SRC, Packer.TYPES_DIR, 'README.md', 'CHANGELOG.md'],
 		publishConfig: {
-			exports: { '.': { types: './types/src/web/index.d.ts', default: './src/web/index.js' } }
+			exports: { '.': { types: `./${DECLARATIONS}`, default: `./${ENTRY}` } }
 		}
 	}),
 	'README.md':
 		"# Planted\n\n<!-- example -->\n\n```js\nimport { twice } from '@ergopti/zz-planted';\nconsole.log(twice(2));\n```\n\n```text\n4\n```\n",
 	'CHANGELOG.md': '# Planted\n',
-	'src/web/index.js':
+	[ENTRY]:
 		'/**\n * Doubles.\n * @param {number} n A number.\n * @returns {number} Twice it.\n */\nexport function twice(n) {\n\treturn 2 * n;\n}\n'
 };
 const PLANTED_LEDGER = {
-	files: [
+	files: Packer.fileTree([
 		'CHANGELOG.md',
 		'LICENSE',
 		'README.md',
 		'package.json',
-		'src/web/index.js',
-		'types/src/web/index.d.ts'
-	],
+		ENTRY,
+		DECLARATIONS
+	]),
 	max_bytes: 4000
 };
 
@@ -226,25 +236,24 @@ async function plant(work, edits = {}, ledger = PLANTED_LEDGER) {
  * @returns {Promise<void>}
  */
 async function selfTest(work) {
-	const entry = 'src/web/index.js';
 	await plant(work);
 	await Promise.all([
 		assert.rejects(plant(work, {}, null), /does not list it/),
 		assert.rejects(
-			plant(work, {}, { ...PLANTED_LEDGER, files: ['LICENSE'] }),
+			plant(work, {}, { ...PLANTED_LEDGER, files: { LICENSE: true } }),
 			/the tarball's files changed/
 		),
 		assert.rejects(plant(work, {}, { ...PLANTED_LEDGER, max_bytes: 1 }), /over its 1 budget/),
 		assert.rejects(
-			plant(work, { [entry]: (text) => text.replace('2 * n', '3 * n') }),
+			plant(work, { [ENTRY]: (text) => text.replace('2 * n', '3 * n') }),
 			/prints something else/
 		),
 		assert.rejects(
-			plant(work, { [entry]: (text) => `import '../../../outside.js';\n${text}` }),
+			plant(work, { [ENTRY]: (text) => `import '${'../'.repeat(3)}outside.js';\n${text}` }),
 			/outside\.js/
 		),
 		assert.rejects(
-			plant(work, { [entry]: (text) => text.replace('{number} n', '{string} n') }),
+			plant(work, { [ENTRY]: (text) => text.replace('{number} n', '{string} n') }),
 			/not assignable to parameter/
 		),
 		assert.rejects(
@@ -252,7 +261,9 @@ async function selfTest(work) {
 			/CHANGELOG\.md holds an address/
 		),
 		assert.rejects(
-			plant(work, { 'package.json': (text) => text.replace('./types/src', './typings/src') }),
+			plant(work, {
+				'package.json': (text) => text.replace(DECLARATIONS, `other/${DECLARATIONS}`)
+			}),
 			/exports name no file/
 		)
 	]);

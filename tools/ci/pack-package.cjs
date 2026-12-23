@@ -93,6 +93,24 @@ function exportTargets(exportsMap) {
 }
 
 /**
+ * Arranges a tarball's files as folders, the form package-tarballs.json keeps
+ * them in: a list of src/… would read as paths of the repository.
+ * @param {string[]} files Paths inside the tarball.
+ * @returns {object} Each folder's content by name; a file's value is true.
+ */
+function fileTree(files) {
+	const tree = {};
+	for (const file of files) {
+		const folders = file.split('/');
+		const name = folders.pop();
+		let node = tree;
+		for (const folder of folders) node = node[folder] ??= {};
+		node[name] = true;
+	}
+	return tree;
+}
+
+/**
  * Compiles the stage: declarations for a JavaScript entry, JavaScript and
  * declarations for a TypeScript one.
  * @param {string} stage The staged package.
@@ -200,5 +218,6 @@ module.exports = Object.freeze({
 	runNode,
 	npmCli,
 	exportTargets,
+	fileTree,
 	packPackage
 });
