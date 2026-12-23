@@ -96,7 +96,9 @@ A page marks keys of its own through `options.keys`, by key id. The key `classes
 holds CSS custom properties, such as a heat colour its stylesheet reads. The texts `name` and `description` say
 to assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A
 `badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says
-them in words. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let
+them in words. An `action` says what a key runs: `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start of
+the document', corner: 'q' }` draws a sign over words wrapped at a readable size, never squeezed (a soft hyphen says
+where a word breaks), and the character the key usually types in its corner. A `tooltip` is what a hovering pointer shows. An editor passes `onMove({from, to, copy})` to let
 the reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting
 `layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:
 

@@ -25,6 +25,7 @@
  * ==============================================================================
  */
 
+import { wholeWords } from './action_legend.js';
 import { LOOKS, checkLook, legend } from './legends.js';
 import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
 import { deadKeyText, visibleText } from './text.js';
@@ -147,9 +148,11 @@ function slotLayers(model, options) {
  * @param {Object<string,string|{code: string, layer?: string}|null>} [options.remap] -
  *   Key id to the code whose outputs it shows (with `layer`, that layer only, as
  *   its base); null shows no output there.
- * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, tap,
+ * @param {Object<string,object>} [options.keys] - Key id to {legend, caption, action, tap,
  *   hold, classes, hidden, style, name, description, pressed, badge, tooltip}; a caption is a free
- *   text such as the layout's name; `style` gives the key's group CSS custom
+ *   text such as the layout's name; `action` is what the key runs, {sign, words, name, corner}: a
+ *   sign over short words (soft hyphens say where one breaks), its whole name when the words
+ *   shorten it, and the character the key usually types, in its corner; `style` gives the key's group CSS custom
  *   properties (`--name` to a string or number: a heat value the page's stylesheet
  *   turns into a colour); `name` and `description` replace the key's accessible
  *   name and description (what the key means on the page, such as its value on a
@@ -248,6 +251,9 @@ export function buildViewModel(model, geometry, options = {}) {
 				name: overlay.name
 			});
 			view.classes.push('keyviz-overlay');
+		} else if (custom.action) {
+			view.legends.push(actionLegend(custom.action));
+			view.classes.push('keyviz-runs-action');
 		} else if (custom.caption !== undefined) {
 			view.legends.push({
 				slot: 'single',
@@ -335,6 +341,36 @@ const BADGE_MAX = 3;
 const CUSTOM_PROPERTY = /^--[a-z][a-z0-9-]*$/;
 const CUSTOM_VALUE = /^[^;{}<>"\\]*$/;
 
+// The texts of a key's action.
+const ACTION_FIELDS = ['sign', 'words', 'name', 'corner'];
+
+/** The one legend of a key that runs an action. */
+function actionLegend(action) {
+	const words = action.words ?? '';
+	return {
+		slot: 'single',
+		kind: 'action',
+		text: action.sign || wholeWords(words),
+		name: action.name ?? wholeWords(words),
+		action: { sign: action.sign ?? '', words, corner: action.corner ?? '' }
+	};
+}
+
+/**
+ * Refuses an action keyviz could not draw or say.
+ * @param {string} where - The field, for the message.
+ * @param {object} action
+ * @throws {Error} On an unknown or empty text, or an action with nothing to say.
+ */
+function checkAction(where, action) {
+	if (!action || typeof action !== 'object') throw new Error(`${where} must be an object`);
+	for (const [field, text] of Object.entries(action))
+		if (!ACTION_FIELDS.includes(field) || typeof text !== 'string' || text === '')
+			throw new Error(`${where}.${field} must be one of its non-empty texts`);
+	if (!action.words && !action.name) throw new Error(`${where} needs words or a name`);
+	if (!action.words && !action.sign) throw new Error(`${where} needs words or a sign`);
+}
+
 /**
  * Refuses a key customization keyviz would draw wrong: a style that is not a
  * map of CSS custom properties to plain values, a name or description that is
@@ -359,6 +395,7 @@ function checkCustomKey(id, custom) {
 	for (const field of ['name', 'description', 'tooltip'])
 		if (custom[field] !== undefined && (typeof custom[field] !== 'string' || custom[field] === ''))
 			throw new Error(`${where}.${field} must be a non-empty text`);
+	if (custom.action !== undefined) checkAction(`${where}.action`, custom.action);
 	if (custom.pressed !== undefined && typeof custom.pressed !== 'boolean')
 		throw new Error(`${where}.pressed must be a boolean`);
 	if (
@@ -441,7 +478,7 @@ function legendNames(view, labels) {
 				if (entry.slot === 'hold') return `${labels.hold} ${entry.name}`;
 				return entry.name;
 			}
-			if (entry.kind === 'overlay' || entry.kind === 'caption') return entry.name;
+			if (['overlay', 'caption', 'action'].includes(entry.kind)) return entry.name;
 			const text = entry.kind === 'dead' ? `${labels.deadKey} ${value}` : value;
 			const also = entry.mergedLayer
 				? `, ${labels.layers[entry.mergedLayer] ?? entry.mergedLayer} ${text}`

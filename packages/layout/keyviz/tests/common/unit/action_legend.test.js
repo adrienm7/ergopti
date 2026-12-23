@@ -1,0 +1,109 @@
+// packages/layout/keyviz/tests/common/unit/action_legend.test.js
+
+/**
+ * A key that runs an action (keys[id].action): a sign, short words wrapped at
+ * a readable size and never squeezed, the usual character in the corner, and
+ * the action's whole name for a screen reader and the magnifier.
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {
+	DRAWING,
+	buildViewModel,
+	getGeometry,
+	parseKeylayout,
+	renderMagnifier,
+	renderSvg,
+	textEms
+} from '../../../src/common/index.js';
+import { fitWords, wordEms } from '../../../src/common/action_legend.js';
+
+const AZERTY = parseKeylayout(
+	fs.readFileSync(new URL('./fixtures/azerty_mini.keylayout', import.meta.url), 'utf8'),
+	{ convention: 'iso' }
+);
+const NAME = "Sélectionner jusqu'au début du document";
+const ACTION = { sign: '⇧⤒', words: 'Sél. début doc.', name: NAME, corner: 'è' };
+const viewWith = (action, id = 'KeyQ', geometry = 'iso') =>
+	buildViewModel(AZERTY, getGeometry(geometry), { keys: { [id]: { action } } });
+const keyOf = (view, id = 'KeyQ') => view.keys.find((key) => key.id === id);
+
+/** The texts of a key's action, as drawn. */
+function drawn(view, id = 'KeyQ') {
+	const markup = renderSvg(view).split(`data-key-id="${id}"`)[1].split('</g></g>')[0];
+	return [
+		...markup.matchAll(
+			/keyviz-action-(\w+)" x="([\d.]+)" y="([\d.]+)" font-size="([\d.]+)"[^>]*>([^<]*)</g
+		)
+	].map(([all, part, x, y, size, text]) => ({
+		part,
+		x: Number(x),
+		y: Number(y),
+		size: Number(size),
+		text,
+		squeezed: all.includes('textLength')
+	}));
+}
+
+test('an action replaces the characters and says its whole name', () => {
+	const key = keyOf(viewWith(ACTION));
+	assert.deepEqual(
+		key.legends.map((entry) => entry.kind),
+		['action']
+	);
+	assert.equal(key.name, NAME);
+	const view = viewWith(ACTION);
+	assert.ok(renderMagnifier(view, keyOf(view), () => null).includes('Sélectionner jusqu'));
+	assert.equal(keyOf(viewWith({ words: 'Dupli\u00ADquer' })).name, 'Dupliquer');
+});
+
+test('the sign, the lines and the corner are drawn apart, inside the key, unsqueezed', () => {
+	const texts = drawn(viewWith(ACTION));
+	assert.deepEqual(
+		texts.map(({ part }) => part),
+		['sign', 'words', 'words', 'corner']
+	);
+	const side = (1 - DRAWING.gap) * DRAWING.unit;
+	for (const { part, x, y, size, text, squeezed } of texts) {
+		assert.equal(squeezed, false);
+		const half = ((part === 'sign' ? textEms : wordEms)(text) * size) / 2;
+		assert.ok(x - half >= 0 && x + half <= side, `${part} « ${text} » stays inside the key`);
+		assert.ok(y - size / 2 >= 0 && y + size / 2 <= side, `${part} « ${text} » stays inside`);
+	}
+	const [sign, first, second] = texts;
+	assert.ok(sign.y + sign.size / 2 <= first.y - first.size / 2 + 1, 'the sign clears the words');
+	assert.ok(second.y - first.y >= first.size, 'the lines do not touch');
+});
+
+test('words break at soft hyphens only, and a word that fits whole is not broken', () => {
+	const at = (words, room = 0.8, most = 2) => fitWords(words, room, most).lines;
+	assert.deepEqual(at('Dupli\u00ADquer', 0.6), ['Dupli-', 'quer']);
+	assert.deepEqual(at('Haut'), ['Haut']);
+	assert.deepEqual(at('Mot précé\u00ADdent', 0.8), ['Mot', 'précédent']);
+});
+
+test('words too long end with an ellipsis at the smallest size', () => {
+	const { size, lines } = fitWords('Fenêtre vers l’écran de gauche du bureau', 0.8, 2);
+	assert.equal(size, 0.15);
+	assert.equal(lines.length, 2);
+	assert.ok(lines[1].endsWith('…'));
+	for (const line of lines) assert.ok(wordEms(line) * size <= 0.8, line);
+});
+
+test('a short key keeps its sign, or one line of words', () => {
+	const short = keyOf(buildViewModel(AZERTY, getGeometry('apple_iso')), 'ArrowUp');
+	assert.ok(short.h < 0.7, 'the Apple arrows are short keys');
+	const parts = (action) => drawn(viewWith(action, 'ArrowUp', 'apple_iso'), 'ArrowUp');
+	assert.deepEqual(
+		parts(ACTION).map(({ part }) => part),
+		['sign']
+	);
+	assert.equal(parts({ words: 'Sél. début doc.' }).length, 1);
+});
+
+test('an action with nothing to draw or say is refused', () => {
+	for (const action of [null, {}, { sign: '↑' }, { name: 'Up' }, { words: '' }, { word: 'Up' }])
+		assert.throws(() => viewWith(action), /keys\.KeyQ\.action/, JSON.stringify(action));
+});

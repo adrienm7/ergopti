@@ -30,6 +30,7 @@ import { NARROW_NO_BREAK_MARK, NO_BREAK_MARK, escapeXml } from './text.js';
 import { lPath } from './geometry.js';
 import { format } from './view_model.js';
 import { LOOKS, checkLook } from './legends.js';
+import { renderActionLegend } from './action_legend.js';
 
 /** Drawing constants, in key units unless named otherwise. */
 export const DRAWING = Object.freeze({ unit: 60, gap: 0.1, radius: 0.12, margin: 0.08 });
@@ -499,6 +500,13 @@ function renderKey(key, drawing, origin, focusId) {
 		);
 	}
 	const texts = arranged.map((entry) => {
+		if (entry.kind === 'action')
+			return renderActionLegend(
+				entry.action,
+				{ w: key.w - gap, h: (key.bottom ? 1 : key.h) - gap, r: key.r },
+				unit,
+				textEms
+			);
 		const whole = entry.slot === 'single';
 		const position = entry.stack
 			? STACK_POSITIONS[entry.stack]

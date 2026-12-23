@@ -48,7 +48,7 @@ function magnifierCell(entry, view, names) {
 	const layer =
 		entry.slot === 'tap' || entry.slot === 'hold'
 			? labels[entry.slot]
-			: entry.kind === 'function' || entry.kind === 'overlay' || entry.kind === 'caption'
+			: ['function', 'overlay', 'caption', 'action'].includes(entry.kind)
 				? ''
 				: (labels.layers[entry.layer] ?? entry.layer ?? '');
 	const merged = entry.mergedLayer
