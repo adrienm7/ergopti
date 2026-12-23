@@ -915,11 +915,11 @@
       "git_blob": "a7e03c67327dc3fc9997d13dfb86f0c7292ccdeb",
       "historical_git_blob": "a7e03c67327dc3fc9997d13dfb86f0c7292ccdeb",
       "historical_roster_member": true,
-      "historical_sha256": "3b9d95509c6f0c217561a3af290d7b2b07e3191524e578f6cf4f33b0e1d0184a",
+      "historical_sha256": "ae46fbb9671dca059109a57447ff603be7db7269e10b9d64f3d31c0f67ddd1d4",
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift",
-      "sha256": "3b9d95509c6f0c217561a3af290d7b2b07e3191524e578f6cf4f33b0e1d0184a"
+      "sha256": "ae46fbb9671dca059109a57447ff603be7db7269e10b9d64f3d31c0f67ddd1d4"
     },
     {
       "git_blob": "be052cb57c6bd23c7f1be7a7716724ff48c7c938",
