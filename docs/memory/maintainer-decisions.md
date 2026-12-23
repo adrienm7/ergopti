@@ -4832,3 +4832,10 @@ screenshot.
 - The embedded macOS engine is renamed, and the macOS floor rises to 12.3, only after v1.3.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
 - A job GitHub never started is run again once, with a token limited to that; a job that ran and failed never is.
+
+## Website: justified paragraphs, legal pages online (2026-12-23)
+
+- Running text is justified on wide screens, for its look; titles, phones and columns under 28 rem stay aligned to the
+  start. The maintainer chose it over the start alignment that was advised. The reading setting that aligns all text to
+  the start keeps WCAG 1.4.8: never remove it.
+- The legal pages are approved. They promise no delay for an answer. Action: add none.

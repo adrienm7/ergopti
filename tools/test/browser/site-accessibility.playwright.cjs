@@ -15,7 +15,7 @@
  * Each page, and each Studio frame it holds, is then measured for reading
  * (site-reading.cjs): at 200 % zoom with the WCAG 1.4.12 spacing and with
  * the site's 200 % text and wide spacing, no text may be clipped or drawn
- * over another, no block justified, no prose line longer than 80
+ * over another, no block justified but running text in a wide column, no prose line longer than 80
  * characters, no sentence of 30 words or more in a page's running text and
  * nothing placed under the sticky header covered by it; those counts have
  * their own ratchet (site-reading-baseline.json), per page, mode, frame and
