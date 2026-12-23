@@ -97,8 +97,7 @@ async function exerciseBoardLayers(page, origin, basePath, start) {
 	assert.ok(Math.abs(first.offset) <= 1, `The drawing is centred: ${first.offset} px off`);
 
 	const dead = await page
-		.locator('.layered optgroup')
-		.last()
+		.locator('.layered optgroup[label="Dead keys"]')
 		.locator('option')
 		.evaluateAll((options) => options.map((option) => option.value));
 	assert.equal(dead.length, Object.keys(model.deadKeys).length, 'Every dead key is offered');
