@@ -385,6 +385,7 @@
 		{
 			"id": "js-0414",
 			"ordinal": 412,
+			"always": true,
 			"name": "tests that cannot fail (tautologies, vacuous absence assertions, dead tests, pcall-only — ratchet against a growing false green)",
 			"cmd": "node",
 			"args": ["tools/test/find-false-greens.cjs"],
