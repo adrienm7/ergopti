@@ -25,9 +25,15 @@ end
 
 --- Imports the shared preset into an isolated manager configuration folder.
 --- @param dir string The folder owned by the calling test.
-function M.write(dir)
+--- @param bindings string|nil Lines the user's own file adds to the layer.
+function M.write(dir, bindings)
+	local text, added = Files.read_shipped(shared .. "/layouts/data/layers.recommended.toml")
+	if bindings then
+		text, added = text:gsub("%[layers%.nav%.all%]\n", "%0" .. bindings:gsub("%%", "%%%%") .. "\n")
+		assert(added == 1, "the preset has one section for every system")
+	end
 	local file = assert(io.open(dir .. "/layers.toml", "wb"))
-	file:write(Files.read_shipped(shared .. "/layouts/data/layers.recommended.toml"))
+	file:write(text)
 	file:close()
 end
 
