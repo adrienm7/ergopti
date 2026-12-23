@@ -159,6 +159,20 @@ jobs:
           node tools/dev/bench-ahk-compare.cjs baseline --rounds=6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # The same check over the baseline's driver: whether a crash is new. An older
+      # baseline takes the last argument of createDriver as a plain Boolean.
+      - name: End the baseline while one of its windows opens
+        if: ${{ !cancelled() && inputs.baseline != '' }}
+        shell: pwsh
+        run: |
+          $check = 'tools/dev/try-ahk-exit-while-opening.cjs'
+          $text = Get-Content -Raw $check
+          if (Select-String -Quiet -SimpleMatch 'function createDriver(scratch, wine)' baseline/tools/dev/bench-ahk-reload.cjs) {
+            $text = $text.Replace('{ wine: false }', 'false')
+          }
+          Set-Content -NoNewline -Encoding utf8NoBOM (Join-Path baseline $check) $text
+          node (Join-Path baseline $check)
+
   windows-compiled-reload:
     name: Windows compiled driver (reload, report only)
     # The one job that needs the executable's own build: started by hand only.
