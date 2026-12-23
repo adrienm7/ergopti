@@ -6213,6 +6213,7 @@
 	"menu.hotstrings.french_magickey.places": "Места: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Английские сокращения",
 	"menu.hotstrings.english_autocorrection.contractions": "Английские сокращённые формы с типографским апострофом: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Частые орфографические ошибки в английском: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Недоступно: Эта папка является ссылкой на каталог или превышает поддерживаемую глубину сканирования.",
 	"menu.hotstrings.personal_file_unavailable": "Недоступно: Независимые настройки недоступны, поскольку этот источник нельзя безопасно прочитать или его владелец определён неоднозначно.",
 	"menu.hotstrings.personal_source_unavailable": "Недоступно: у исходного файла сейчас нет исключительного владельца.",

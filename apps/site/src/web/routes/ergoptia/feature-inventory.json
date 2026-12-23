@@ -1692,6 +1692,21 @@
 		"reason": null
 	},
 	{
+		"path": "hotstrings.english_autocorrection.misspellings",
+		"family": "feature",
+		"labels": {
+			"fr": "Fautes de frappe et d’orthographe anglaises courantes : recieve = receive, definately = definitely, …",
+			"en": "Common English misspellings: recieve = receive, definately = definitely, …"
+		},
+		"platforms": {
+			"windows": true,
+			"macos": true,
+			"linux": true
+		},
+		"reason_key": null,
+		"reason": null
+	},
+	{
 		"path": "hotstrings.english_magickey.abbreviations",
 		"family": "feature",
 		"labels": {

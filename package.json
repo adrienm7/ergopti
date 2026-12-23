@@ -737,6 +737,7 @@
 		"test:hotstring-catalogue-collisions": "node ./tools/test/test-hotstring-catalogue-collisions.cjs",
 		"test:hotstring-conflicts": "node ./tools/test/test-hotstring-conflicts.cjs",
 		"test:hotstring-english-words": "node ./tools/test/test-hotstring-english-words.cjs",
+		"test:hotstring-english-misspellings": "node ./tools/test/test-hotstring-english-misspellings.cjs",
 		"test:hotstring-forgotten-accents": "node ./tools/test/test-hotstring-forgotten-accents.cjs",
 		"test:hotstring-trigger-conflicts": "node ./tools/test/test-hotstring-trigger-conflicts.cjs",
 		"test:dictionaries": "node ./tools/test/test-dictionaries.cjs",

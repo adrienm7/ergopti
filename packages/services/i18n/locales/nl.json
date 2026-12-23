@@ -6213,6 +6213,7 @@
 	"menu.hotstrings.french_magickey.places": "Plaatsen: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Engelse afkortingen",
 	"menu.hotstrings.english_autocorrection.contractions": "Engelse samentrekkingen met typografische apostrof: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Veelvoorkomende Engelse spelfouten: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Niet beschikbaar: Deze map is een verwijzing naar een map of overschrijdt de ondersteunde scandiepte.",
 	"menu.hotstrings.personal_file_unavailable": "Niet beschikbaar: Afzonderlijke instellingen zijn niet beschikbaar omdat deze bron niet veilig kan worden gelezen of het eigenaarschap onduidelijk is.",
 	"menu.hotstrings.personal_source_unavailable": "Niet beschikbaar: het bronbestand heeft momenteel geen exclusieve eigenaar.",

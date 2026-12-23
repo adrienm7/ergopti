@@ -6213,6 +6213,7 @@
 	"menu.hotstrings.french_magickey.places": "Yerler: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "İngilizce kısaltmalar",
 	"menu.hotstrings.english_autocorrection.contractions": "Tipografik kesme işaretli İngilizce kısaltılmış biçimler: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Yaygın İngilizce yazım hataları: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Kullanılamıyor: Bu klasör bir dizin bağlantısıdır veya desteklenen tarama derinliğini aşıyor.",
 	"menu.hotstrings.personal_file_unavailable": "Kullanılamıyor: Bu kaynak güvenli biçimde okunamadığı veya sahipliği belirsiz olduğu için bağımsız ayarlar kullanılamıyor.",
 	"menu.hotstrings.personal_source_unavailable": "Kullanılamıyor: kaynak dosyanın şu anda tek bir münhasır sahibi yok.",

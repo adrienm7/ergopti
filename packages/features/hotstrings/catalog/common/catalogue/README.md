@@ -18,7 +18,8 @@ _shared/hotstrings/data/catalogue/
                              hyphens, typos
     magickey.toml            French abbreviations, ordinals, places, emoji names
   english/                 English language pack
-    autocorrection.toml      contractions (it’s, I’m, …)
+    autocorrection.toml      contractions (it’s, I’m, …),
+                             common misspellings (recieve)
     magickey.toml            English abbreviations (idk★, ty★, …)
   defaults.toml            Delay and colour fallbacks
   priority.json            Collision priority tiers

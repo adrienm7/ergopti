@@ -6213,6 +6213,7 @@
 	"menu.hotstrings.french_magickey.places": "Platser: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Engelska förkortningar",
 	"menu.hotstrings.english_autocorrection.contractions": "Engelska sammandragningar med typografisk apostrof: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Vanliga engelska stavfel: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Inte tillgänglig: Den här mappen är en kataloglänk eller överskrider det skanningsdjup som stöds.",
 	"menu.hotstrings.personal_file_unavailable": "Inte tillgänglig: Separata inställningar är inte tillgängliga eftersom den här källan inte kan läsas säkert eller har oklart ägarskap.",
 	"menu.hotstrings.personal_source_unavailable": "Inte tillgänglig: källfilen har ingen aktuell exklusiv ägare.",

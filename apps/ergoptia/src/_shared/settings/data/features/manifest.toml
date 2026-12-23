@@ -1651,6 +1651,15 @@ family = "feature"
 type = "feature"
 description_key = "menu.hotstrings.english_autocorrection.contractions"
 
+[[features.hotstrings.english_autocorrection]]
+id = "misspellings"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = { enabled = false, time_activation_seconds = 0.5 }
+recommended = { enabled = false, time_activation_seconds = 0.5 }
+family = "feature"
+type = "feature"
+description_key = "menu.hotstrings.english_autocorrection.misspellings"
+
 
 
 # ===============================================

@@ -511,6 +511,12 @@ time_activation_seconds = 0.5
 
 
 
+[hotstrings.english_autocorrection.misspellings]
+enabled = false
+time_activation_seconds = 0.5
+
+
+
 [hotstrings.english_magickey.abbreviations]
 enabled = false
 time_activation_seconds = 2
@@ -1180,6 +1186,7 @@ sections = [
 	"hotstrings.french_magickey.places",
 	"hotstrings.french_magickey.text_expansion_emojis",
 	"hotstrings.english_autocorrection.contractions",
+	"hotstrings.english_autocorrection.misspellings",
 	"hotstrings.english_magickey.abbreviations",
 	"hotstrings.personal.autocorrection",
 	"hotstrings.personal.code",
@@ -1317,6 +1324,7 @@ sections = [
 	"hotstrings.french_magickey.places",
 	"hotstrings.french_magickey.text_expansion_emojis",
 	"hotstrings.english_autocorrection.contractions",
+	"hotstrings.english_autocorrection.misspellings",
 	"hotstrings.english_magickey.abbreviations",
 	"hotstrings.personal.autocorrection",
 	"hotstrings.personal.code",
@@ -1447,6 +1455,7 @@ sections = [
 	"hotstrings.french_magickey.places",
 	"hotstrings.french_magickey.text_expansion_emojis",
 	"hotstrings.english_autocorrection.contractions",
+	"hotstrings.english_autocorrection.misspellings",
 	"hotstrings.english_magickey.abbreviations",
 	"hotstrings.personal.autocorrection",
 	"hotstrings.personal.code",

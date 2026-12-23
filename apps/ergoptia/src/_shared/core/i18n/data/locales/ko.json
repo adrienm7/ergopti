@@ -6213,6 +6213,7 @@
 	"menu.hotstrings.french_magickey.places": "장소: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "영어 약어",
 	"menu.hotstrings.english_autocorrection.contractions": "타이포그래피 아포스트로피를 쓴 영어 축약형: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "흔한 영어 철자 오류: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "사용 불가: 이 폴더는 디렉터리 링크이거나 지원되는 검색 깊이를 초과합니다.",
 	"menu.hotstrings.personal_file_unavailable": "사용 불가: 이 원본을 안전하게 읽을 수 없거나 소유권이 불명확하여 개별 설정을 사용할 수 없습니다.",
 	"menu.hotstrings.personal_source_unavailable": "사용 불가: 현재 원본 파일의 독점 소유자가 없습니다.",

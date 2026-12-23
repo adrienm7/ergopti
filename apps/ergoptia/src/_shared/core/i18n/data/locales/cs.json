@@ -6213,6 +6213,7 @@
 	"menu.hotstrings.french_magickey.places": "Místa: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Anglické zkratky",
 	"menu.hotstrings.english_autocorrection.contractions": "Anglické stažené tvary s typografickým apostrofem: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Časté pravopisné chyby v angličtině: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Nedostupné: Tato složka je odkaz na adresář nebo překračuje podporovanou hloubku prohledávání.",
 	"menu.hotstrings.personal_file_unavailable": "Nedostupné: Samostatné ovládání není dostupné, protože tento zdroj nelze bezpečně přečíst nebo má nejednoznačné vlastnictví.",
 	"menu.hotstrings.personal_source_unavailable": "Nedostupné: zdrojový soubor nemá aktuálního výhradního vlastníka.",

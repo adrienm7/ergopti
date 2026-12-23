@@ -1415,6 +1415,29 @@
 			"uk": "Англійські скорочені форми з типографським апострофом: i'm = I’m, it's = it’s, …",
 			"zh": "使用印刷体撇号的英语缩约形式：i'm = I’m，it's = it’s，…"
 		},
+		"hotstrings/english/autocorrection.toml#misspellings": {
+			"ar": "الأخطاء الإملائية الشائعة في الإنجليزية: recieve = receive, definately = definitely, …",
+			"cs": "Časté pravopisné chyby v angličtině: recieve = receive, definately = definitely, …",
+			"da": "Almindelige engelske stavefejl: recieve = receive, definately = definitely, …",
+			"de": "Häufige englische Rechtschreibfehler: recieve = receive, definately = definitely, …",
+			"en": "Common English misspellings: recieve = receive, definately = definitely, …",
+			"es": "Faltas de ortografía inglesas frecuentes: recieve = receive, definately = definitely, …",
+			"fr": "Fautes de frappe et d’orthographe anglaises courantes : recieve = receive, definately = definitely, …",
+			"he": "שגיאות כתיב נפוצות באנגלית: recieve = receive, definately = definitely, …",
+			"hi": "अंग्रेज़ी की आम वर्तनी की गलतियाँ: recieve = receive, definately = definitely, …",
+			"it": "Errori di ortografia inglesi comuni: recieve = receive, definately = definitely, …",
+			"ja": "よくある英語のつづり間違い：recieve = receive, definately = definitely, …",
+			"ko": "흔한 영어 철자 오류: recieve = receive, definately = definitely, …",
+			"nl": "Veelvoorkomende Engelse spelfouten: recieve = receive, definately = definitely, …",
+			"no": "Vanlige engelske stavefeil: recieve = receive, definately = definitely, …",
+			"pl": "Częste błędy ortograficzne w języku angielskim: recieve = receive, definately = definitely, …",
+			"pt": "Erros de ortografia comuns em inglês: recieve = receive, definately = definitely, …",
+			"ru": "Частые орфографические ошибки в английском: recieve = receive, definately = definitely, …",
+			"sv": "Vanliga engelska stavfel: recieve = receive, definately = definitely, …",
+			"tr": "Yaygın İngilizce yazım hataları: recieve = receive, definately = definitely, …",
+			"uk": "Поширені орфографічні помилки в англійській: recieve = receive, definately = definitely, …",
+			"zh": "常见英语拼写错误：recieve = receive，definately = definitely，…"
+		},
 		"hotstrings/english/magickey.toml": {
 			"ar": "مفتاح ★ وتوسيع النص",
 			"cs": "Klávesa ★ a rozšíření textu",
@@ -3545,6 +3568,17 @@
 											"label": [
 												{
 													"text_ref": "hotstrings/english/autocorrection.toml#contractions"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.english_autocorrection.misspellings.enabled",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/english/autocorrection.toml#misspellings"
 												}
 											]
 										}
@@ -6195,6 +6229,17 @@
 													"text_ref": "hotstrings/english/autocorrection.toml#contractions"
 												}
 											]
+										},
+										{
+											"path": "hotstrings.modules.english_autocorrection.misspellings",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/english/autocorrection.toml#misspellings"
+												}
+											]
 										}
 									]
 								},
@@ -8250,6 +8295,17 @@
 											"label": [
 												{
 													"text_ref": "hotstrings/english/autocorrection.toml#contractions"
+												}
+											]
+										},
+										{
+											"path": "hotstrings.modules.english_autocorrection.misspellings",
+											"value": true,
+											"default": false,
+											"recommended": false,
+											"label": [
+												{
+													"text_ref": "hotstrings/english/autocorrection.toml#misspellings"
 												}
 											]
 										}

@@ -6213,6 +6213,7 @@
 	"menu.hotstrings.french_magickey.places": "स्थान: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "अंग्रेज़ी संक्षिप्त रूप",
 	"menu.hotstrings.english_autocorrection.contractions": "टाइपोग्राफ़िक एपॉस्ट्रॉफ़ी के साथ अंग्रेज़ी संकुचन: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "अंग्रेज़ी की आम वर्तनी की गलतियाँ: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "अनुपलब्ध: यह फ़ोल्डर किसी निर्देशिका का लिंक है या समर्थित स्कैन गहराई से अधिक गहरा है।",
 	"menu.hotstrings.personal_file_unavailable": "अनुपलब्ध: स्वतंत्र नियंत्रण उपलब्ध नहीं हैं क्योंकि इस स्रोत को सुरक्षित रूप से पढ़ा नहीं जा सकता या इसका स्वामित्व अस्पष्ट है।",
 	"menu.hotstrings.personal_source_unavailable": "अनुपलब्ध: स्रोत फ़ाइल का अभी कोई एकमात्र स्वामी नहीं है।",

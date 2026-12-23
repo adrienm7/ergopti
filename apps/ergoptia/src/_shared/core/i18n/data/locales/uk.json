@@ -6213,6 +6213,7 @@
 	"menu.hotstrings.french_magickey.places": "Місця: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Англійські скорочення",
 	"menu.hotstrings.english_autocorrection.contractions": "Англійські скорочені форми з типографським апострофом: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Поширені орфографічні помилки в англійській: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Недоступно: Ця папка є посиланням на каталог або перевищує підтримувану глибину сканування.",
 	"menu.hotstrings.personal_file_unavailable": "Недоступно: Незалежні налаштування недоступні, оскільки це джерело неможливо безпечно прочитати або його власника визначено неоднозначно.",
 	"menu.hotstrings.personal_source_unavailable": "Недоступно: вихідний файл зараз не має виключного власника.",

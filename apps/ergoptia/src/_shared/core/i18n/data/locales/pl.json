@@ -6213,6 +6213,7 @@
 	"menu.hotstrings.french_magickey.places": "Miejsca: idf★ = Île-de-France, usa★ = États-Unis, …",
 	"menu.hotstrings.english_magickey.abbreviations": "Skróty angielskie",
 	"menu.hotstrings.english_autocorrection.contractions": "Angielskie formy ściągnięte z apostrofem typograficznym: i'm = I’m, it's = it’s, …",
+	"menu.hotstrings.english_autocorrection.misspellings": "Częste błędy ortograficzne w języku angielskim: recieve = receive, definately = definitely, …",
 	"menu.hotstrings.personal_directory_unavailable": "Niedostępne: Ten folder jest dowiązaniem do katalogu lub przekracza obsługiwaną głębokość przeszukiwania.",
 	"menu.hotstrings.personal_file_unavailable": "Niedostępne: Niezależne ustawienia są niedostępne, ponieważ tego źródła nie można bezpiecznie odczytać lub jego własność jest niejednoznaczna.",
 	"menu.hotstrings.personal_source_unavailable": "Niedostępne: plik źródłowy nie ma obecnie wyłącznego właściciela.",

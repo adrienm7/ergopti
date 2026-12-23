@@ -4582,7 +4582,7 @@ brand's own casing), `text_expansion_git` off. French autocorrection:
 on; `circumflex_ambiguous`, `foreign_words` off. French ★:
 `abbreviations_everyday`, `abbreviations_work`, `ordinals`,
 `text_expansion_emojis` on; `abbreviations_tech`, `places` off. The `english`
-pack (`contractions`, `abbreviations`) ships off. A section's on/off is its
+pack (`contractions`, `misspellings`, `abbreviations`) ships off. A section's on/off is its
 manifest row's `recommended`; the Lua drivers spell the section
 `hotstrings.modules.<group>.<section>` and read that row through the dynamic
 default's `recommended_from` (shared `publication/defaults.lua`, Windows
