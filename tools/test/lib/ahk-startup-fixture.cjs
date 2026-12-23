@@ -34,8 +34,15 @@ const STARTUP_SCRATCH_REMOVAL = Object.freeze({
 	retryDelay: 100
 });
 
-/** Copies executable source while sharing read-only bundle dependencies. */
-function createStartupCodeFixture(container, sourceWindows) {
+/**
+ * Copies executable source while sharing the bundle dependencies.
+ * @param {string} container An empty folder the caller owns.
+ * @param {string} sourceWindows The driver to copy.
+ * @param {{ownShared?: boolean}} [options] Whether the shared tree is copied too: a
+ *   driver that boots more than once keeps its compiled hotstrings in it.
+ * @returns {{windows: string, close: () => void}}
+ */
+function createStartupCodeFixture(container, sourceWindows, { ownShared = false } = {}) {
 	const windows = path.join(container, repoPaths.rel(WINDOWS_ID));
 	fs.cpSync(sourceWindows, windows, {
 		recursive: true,
@@ -65,6 +72,10 @@ function createStartupCodeFixture(container, sourceWindows) {
 	const installed = [];
 	try {
 		for (const [destination, source] of links) {
+			if (ownShared && destination === path.join(container, repoPaths.rel(SHARED_ID))) {
+				fs.cpSync(source, destination, { recursive: true });
+				continue;
+			}
 			fs.symlinkSync(source, destination, 'junction');
 			installed.push(destination);
 		}

@@ -83,7 +83,9 @@ function driverScript() {
 SetTimer(_PreparedBootTick, 100)
 #Include ${app.ahk}
 _PreparedBootTick() {
-	if !(IsSet(_DriverReady) && _DriverReady)
+	; A first start compiles the hotstrings into a cache, which a loaded machine
+	; finishes after the driver is ready. The next boot would then have to write it.
+	if !(IsSet(_DriverReady) && _DriverReady && _HotstringsCacheIsFresh(_HotstringsCacheTsvPath()))
 		return
 	SetTimer(_PreparedBootTick, 0)
 	FileAppend("ready=1\`nicon=" . !A_IconHidden . "\`nlock=" . (_DriverMutexHandle ? 1 : 0) . "\`n",

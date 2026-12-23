@@ -30,9 +30,6 @@ const HANDOVER = 'core/lifecycle/engine/reload/handover.ahk';
 const CACHE = '_SharedDir . "\\hotstrings\\data\\catalogue\\generated_hotstrings.tsv"';
 const EVERY_MS = 15;
 const RELOADS = 6;
-// An ordinary reload leaves about 15 plain keys at this pace; a driver that never
-// serves them again, one for each press of the 4 s before the run ends.
-const RAW_AT_MOST = 60;
 const RELEASED = 'Keys released to the prepared driver (signaled=true)';
 const FALLBACK = 'The prepared reload started again as an ordinary one: ';
 
@@ -64,15 +61,6 @@ function assertLogged(log, expected) {
 }
 
 /**
- * Checks that the driver after the reload transforms the keys.
- * @param {{gaps: {raw: number}[]}} run
- */
-function assertServedAgain({ gaps }) {
-	const raw = gaps.at(-1).raw;
-	assert(raw <= RAW_AT_MOST, `${raw} keys came out plain: the next driver does not serve them`);
-}
-
-/**
  * How many lines of a log hold a text.
  * @param {string} log
  * @param {string} text
@@ -88,7 +76,8 @@ async function main() {
 	const run = (reloads, alter) =>
 		runReloads({ reloads, every: EVERY_MS, prepared: true, wine: true }, alter);
 	try {
-		const { log } = await run(RELOADS);
+		const { log, served } = await run(RELOADS);
+		assert(served, 'the last driver must serve the keys');
 		assert.equal(count(log, RELEASED), RELOADS, 'every reload must be prepared');
 		assert.equal(count(log, FALLBACK), 0, 'nothing changed, so nothing starts again');
 
@@ -101,7 +90,7 @@ async function main() {
 			)
 		);
 		assert.equal(count(changed.log, FALLBACK), 1, 'a changed file must start an ordinary reload');
-		assertServedAgain(changed);
+		assert(changed.served, 'the driver after the reload must serve the keys');
 		assertLogged(changed.log, /as an ordinary one: a changed file: /);
 
 		// The boot must write after its hotkeys exist: it once took over with them held,
@@ -113,7 +102,7 @@ async function main() {
 				`\tif ReloadHandoverPrepared.Offer is Map\n\t\tFileDelete(${CACHE})\n`
 			)
 		);
-		assertServedAgain(late);
+		assert(late.served, 'the driver after the reload must serve the keys');
 		assertLogged(late.log, /asks for the keys: a write to .*generated_hotstrings/);
 
 		// The previous driver ends without a word.
@@ -124,7 +113,7 @@ async function main() {
 				'\tif ReloadHandoverOffered.Event\n\t\treturn false\n'
 			)
 		);
-		assertServedAgain(silent);
+		assert(silent.served, 'the driver after the reload must serve the keys');
 		assertLogged(silent.log, /The previous driver ended after \d+ ms\./);
 		assert.equal(count(silent.log, FALLBACK), 0, 'an ended driver has released everything');
 		console.log(`[OK] ${LABEL}: ${RELOADS} hand-overs while typing, 3 mishaps end with a driver.`);

@@ -58,6 +58,7 @@ const EVIDENCE_LINES = 25;
 const DEFAULT_PRESS_MS = 15;
 const MAX_PRESS_MS = 1000;
 const FLAGS = ['--prepared', '--wine'];
+const LAST_KEYS = 5;
 const RELOAD_TIMEOUT_MS = 30_000;
 // Both scripts end themselves after this, whatever the driver refuses: a benchmark
 // leaves no driver behind.
@@ -230,6 +231,17 @@ function readGaps(report) {
 }
 
 /**
+ * Whether the driver still transformed the key when the typist stopped.
+ * @param {string} report As readGaps reads it.
+ * @returns {boolean}
+ */
+function servesAtTheEnd(report) {
+	const codes = [...report.matchAll(/^c \d+ (\d+)$/gm)].map((found) => found[1]);
+	// The driver ends as the typist does: its very last key may come out plain.
+	return codes.slice(-LAST_KEYS).some((code) => code !== codes[0]);
+}
+
+/**
  * Splits each reload with the driver's own log: how long the previous driver took
  * to end once asked, and the next one to install its hooks.
  * @param {string} log The driver's log.
@@ -253,7 +265,7 @@ function readPhases(log) {
 	return phases;
 }
 
-module.exports = { createDriver, parseArgs, readGaps, readPhases, runReloads };
+module.exports = { createDriver, parseArgs, readGaps, readPhases, runReloads, servesAtTheEnd };
 
 /**
  * Turns settings on that the shipped configuration leaves off.
@@ -286,7 +298,10 @@ function chooseSettings(file, prepared) {
 function createDriver(scratch, { prepared = false, wine }) {
 	const code = createStartupCodeFixture(
 		path.join(scratch, 'code'),
-		repoPaths.abs('ergoptia.windows')
+		repoPaths.abs('ergoptia.windows'),
+		// The driver keeps its compiled hotstrings there. Another test that runs the same
+		// checkout would write them again, and this boot with them.
+		{ ownShared: true }
 	);
 	try {
 		const fixture = path.join(scratch, 'fixture');
@@ -342,7 +357,7 @@ function ended(child) {
  *   What the command line gives.
  * @param {(windows: string) => void} [alter] Changes the private copy of the driver
  *   before it starts.
- * @returns {Promise<{gaps: object[], phases: object[], log: string}>}
+ * @returns {Promise<{gaps: object[], phases: object[], log: string, served: boolean}>}
  */
 async function runReloads({ reloads, every, prepared, wine }, alter = () => {}) {
 	if (!wine && process.platform !== 'win32')
@@ -398,7 +413,7 @@ async function runReloads({ reloads, every, prepared, wine }, alter = () => {}) 
 			throw new Error(
 				`${reloads} reloads left ${gaps.length} gaps and ${phases.length} log pairs.`
 			);
-		return { gaps, phases, log };
+		return { gaps, phases, log, served: servesAtTheEnd(typed) };
 	} finally {
 		code.close();
 		// Delete only the exact fresh mkdtemp tree owned by this invocation.
