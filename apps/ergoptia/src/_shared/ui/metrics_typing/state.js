@@ -482,38 +482,27 @@ function _finger_label(key) {
 	return (window._i18n_strings && window._i18n_strings['ui_typing.finger.' + key]) || key;
 }
 
-const FINGER_LABELS_FR = {
-	get l_pinky() {
-		return _finger_label('l_pinky');
-	},
-	get l_ring() {
-		return _finger_label('l_ring');
-	},
-	get l_mid() {
-		return _finger_label('l_mid');
-	},
-	get l_idx() {
-		return _finger_label('l_idx');
-	},
-	get l_thumb() {
-		return _finger_label('l_thumb');
-	},
-	get r_idx() {
-		return _finger_label('r_idx');
-	},
-	get r_mid() {
-		return _finger_label('r_mid');
-	},
-	get r_ring() {
-		return _finger_label('r_ring');
-	},
-	get r_pinky() {
-		return _finger_label('r_pinky');
-	},
-	get r_thumb() {
-		return _finger_label('r_thumb');
-	}
-};
+/**
+ * The hand that owns a finger identifier. The identifiers are mirrored
+ * (variante-en-A above): `l_*` types the physical right columns.
+ * @param {string} finger - A KEYCODE_DATA finger, e.g. "l_idx".
+ * @returns {'left'|'right'}
+ */
+function finger_hand(finger) {
+	return finger.startsWith('l') ? 'right' : 'left';
+}
+
+/** The hand's letter in the interface language: G or D in French, L or R in English. */
+function finger_hand_letter(finger) {
+	return _finger_label(finger_hand(finger) === 'left' ? 'hand_l' : 'hand_r');
+}
+
+/** The finger's name without its hand, for the tables that give the hand its own column. */
+function finger_bare_name(finger) {
+	const name = _finger_label(finger);
+	const letter = finger_hand_letter(finger);
+	return name.endsWith(letter) ? name.slice(0, -letter.length).trim() : name;
+}
 
 // Pause-threshold buckets emitted by the keystats as cumulative cache fields.
 // MUST stay in sync with UI_PAUSE_BUCKETS_MS in metrics/engine/journal/log_manager.lua

@@ -410,7 +410,7 @@ test('typing NONE empties actual raw and hotstring SFB computations', () => {
 	f.context.render_sfb_kpi = f.actualSfb;
 	f.context.KEYCODE_NAMES = { 1: 'a' };
 	f.context.SFB_COLUMNS = { 1: 'index_left' };
-	f.context.FINGER_LABELS_FR = { index_left: 'Index G' };
+	f.context._finger_label = () => 'Index G';
 	f.context.format_number = String;
 	f.context._t = (key) => key;
 	f.context.INFO_SVG = '';
@@ -5121,8 +5121,8 @@ for (const host of ['windows', 'macos', 'linux']) {
 		{ locale: 'ja', finger: '小指左', hand: '左' },
 		{ locale: 'ja', finger: '小指左', hand: '—', counterpart: '薬指右' },
 		{ locale: 'fr', finger: 'Auriculaire G', hand: 'G' },
-		{ locale: 'no', finger: 'Lillefinger H', hand: 'H' },
-		{ locale: 'he', finger: 'זרת L', hand: '—' }
+		{ locale: 'no', finger: 'Lillefinger V', hand: 'V' },
+		{ locale: 'he', finger: 'זרת שמאל', hand: 'שמאל' }
 	])
 		test(`${host} SFB keeps full ${vector.locale} finger labels and only known hands`, () => {
 			const page = loadMetricsTypingPage(host);

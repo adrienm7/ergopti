@@ -627,6 +627,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-windows-weight.cjs"],
 			"repro": "npm run test:metrics-windows-weight"
+		},
+		{
+			"id": "metrics-hands",
+			"ordinal": 947,
+			"name": "the typing window gives each finger to the hand that has it",
+			"cmd": "node",
+			"args": ["tools/test/test-metrics-hands.cjs"],
+			"repro": "npm run test:metrics-hands"
 		}
 	]
 }

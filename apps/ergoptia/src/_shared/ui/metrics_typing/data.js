@@ -1349,7 +1349,7 @@ function render_sfb_kpi() {
 		// Some languages join finger and hand without a space. Only expose a
 		// side when both translations prove the same finger stem with opposite,
 		// unambiguous hand suffixes; otherwise retain the full name and no side.
-		const finger = FINGER_LABELS_FR[col_a] || col_a;
+		const finger = _finger_label(col_a);
 		const strings = window._i18n_strings || {};
 		const left = strings['ui_typing.finger.hand_l'];
 		const right = strings['ui_typing.finger.hand_r'];
@@ -1358,7 +1358,7 @@ function render_sfb_kpi() {
 			: col_a.startsWith('r_')
 				? `l_${col_a.slice(2)}`
 				: null;
-		const other = otherKey && FINGER_LABELS_FR[otherKey];
+		const other = otherKey && _finger_label(otherKey);
 		let hand = '—';
 		if (
 			typeof left === 'string' &&
@@ -1735,13 +1735,11 @@ function render_distance_kpi() {
 		total_strokes += c;
 	});
 
-	// Hand balance: percentage of strokes typed by the left ("l_*") vs right ("r_*")
-	// hands. Note that under the variante-en-A finger naming this maps to physical
-	// hands consistent with FINGER_LABELS_FR.
+	// Hand balance: percentage of strokes typed by the left and by the right hand.
 	let strokes_left = 0,
 		strokes_right = 0;
 	Object.entries(strokes_by_finger).forEach(([f, n]) => {
-		if (f.startsWith('l')) strokes_left += n;
+		if (finger_hand(f) === 'left') strokes_left += n;
 		else strokes_right += n;
 	});
 	const hand_balance_el = document.getElementById('dist_hand_balance');
@@ -1760,11 +1758,9 @@ function render_distance_kpi() {
 		.filter(([, mm]) => mm > 0)
 		.map(([finger, mm]) => ({
 			finger,
-			// FINGER_LABELS_FR includes the hand suffix ("Auriculaire G", "Index D", …);
-			// strip it here because the dedicated "Main" column already shows G/D.
-			label: (FINGER_LABELS_FR[finger] || finger).replace(/\s+[GD]$/, ''),
-			// Fingers starting with "l" are left-hand; "r" are right-hand
-			hand: finger.startsWith('l') ? 'G' : 'D',
+			label: finger_bare_name(finger),
+			hand: finger_hand_letter(finger),
+			left: finger_hand(finger) === 'left',
 			km: mm / 1_000_000,
 			usage_pct: total_strokes > 0 ? ((strokes_by_finger[finger] || 0) / total_strokes) * 100 : 0
 		}));
@@ -1799,7 +1795,7 @@ function render_distance_kpi() {
 
 	const dist_top_el = document.getElementById('dist_top_finger');
 	if (dist_top_el && max_finger) {
-		const label = FINGER_LABELS_FR[max_finger] || max_finger;
+		const label = _finger_label(max_finger);
 		const km = max_dist_mm / 1_000_000;
 		dist_top_el.innerHTML = `${label}\u00A0: ${format_number(km.toFixed(2))}\u00A0km`;
 	}
@@ -1845,7 +1841,7 @@ function render_dist_table() {
 				const km_str = `${format_number(d.km.toFixed(4))} km`;
 				const pct_str = `${d.usage_pct.toFixed(1)}%`;
 				const bar_width = Math.round((d.usage_pct / max_pct) * 100);
-				const bar_color = d.hand === 'G' ? 'rgb(34, 211, 238)' : 'rgb(245, 158, 11)';
+				const bar_color = d.left ? 'rgb(34, 211, 238)' : 'rgb(245, 158, 11)';
 				return `<tr>
 				<td>${d.label}</td>
 				<td style="text-align:center;">${d.hand}</td>
@@ -3530,15 +3526,15 @@ function render_wellness_kpi() {
 		const n = finger_load[f] || 0;
 		const pct = total_strokes > 0 ? (n / total_strokes) * 100 : 0;
 		const bar_pct = max_load > 0 ? (n / max_load) * 100 : 0;
-		const label = (FINGER_LABELS_FR[f] || f).replace(/\s+[GD]$/, '');
-		const hand_color = f.startsWith('l') ? 'rgb(34, 211, 238)' : 'rgb(245, 158, 11)';
+		const label = finger_bare_name(f);
+		const hand_color = finger_hand(f) === 'left' ? 'rgb(34, 211, 238)' : 'rgb(245, 158, 11)';
 		// Colour cells with > 18% of total load in red — well above the ~12.5%
 		// expected for an even 8-finger distribution.
 		const text_color = pct > 18 ? 'color:rgb(248,113,113);font-weight:600;' : '';
 		return (
 			`<tr>` +
 			`<td style="color:var(--text-muted);width:90px;">${label}</td>` +
-			`<td style="text-align:center;width:24px;">${f.startsWith('l') ? 'G' : 'D'}</td>` +
+			`<td style="text-align:center;width:24px;">${finger_hand_letter(f)}</td>` +
 			`<td style="padding:2px 6px;">` +
 			`<div style="display:flex;align-items:center;gap:6px;">` +
 			`<div style="flex:1;height:8px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;min-width:40px;">` +
