@@ -59,6 +59,14 @@ _TTD_Join(Names) {
 	return Text
 }
 
+; Runs the dance's timer now. It has fired then, so the real one must not follow.
+_TTD_FireTimer() {
+	Armed := _TapDanceState()["timer"]
+	if Armed
+		TimerCancel(Armed)
+	_TapDanceTick()
+}
+
 ; Plays [op, at, key] events and returns what they sent, clearing the log.
 _TTD_Play(World, Events*) {
 	for Event in Events {
@@ -67,7 +75,7 @@ _TTD_Play(World, Events*) {
 			case "down": TapDanceKeyDown(Event[3])
 			case "up": TapDanceKeyUp(Event[3])
 			case "other": TapDanceInterrupt()
-			case "tick": _TapDanceTick()
+			case "tick": _TTD_FireTimer()
 			default: throw ValueError("Unknown tap-dance test event.", -1, Event[1])
 		}
 	}

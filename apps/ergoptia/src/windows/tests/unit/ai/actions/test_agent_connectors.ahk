@@ -227,6 +227,9 @@ _LAG_ZoneIdReadsTheStream() {
 		FileAppend("[ZoneTransfer]`r`nZoneId=3`r`nHostUrl=https://example.invalid/`r`n", Path . ":Zone.Identifier")
 		AssertEqual(3, SystemControl().ZoneId(Path), "a downloaded file carries the internet zone")
 	} finally {
+		; Under Wine the stream is a file of its own, which outlives the script and
+		; meets the next process that gets the same id.
+		try FileDelete(Path . ":Zone.Identifier")
 		try FileDelete(Path)
 	}
 }
