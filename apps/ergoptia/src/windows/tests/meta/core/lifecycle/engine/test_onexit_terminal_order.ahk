@@ -84,8 +84,6 @@ _OTO_RefusalKeepsGestureHookLive() {
 		"the hooks the teardown installed again must go before AutoHotkey ends them")
 	WaitPos := InStr(ShutdownBody, "ExitKeysMustServeFirst()", true)
 	Assert(WaitPos > ClaimPos && WaitPos < FullSavePos, "a key already taken is looked for before any durable gate")
-	Assert(InStr(_DriverFuncBody("_LifecycleRefuseShutdown"), "ExitKeysServeAgain()", true) > 0,
-		"a refused exit must serve the keys again")
 	IrreversibleTail := SubStr(ShutdownBody, FirstIrreversiblePos)
 	Assert(!RegExMatch(IrreversibleTail, _SHUTDOWN_REFUSAL_PATTERN),
 		"no refusal may strand the driver after the first irreversible teardown")

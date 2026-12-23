@@ -56,12 +56,11 @@ ExitKeysLetThrough(RemoveFn := KeyboardHookGuard_RemoveHooks) {
 }
 
 /**
- * Serves the keys again: the exit was refused. AutoHotkey then installs the hooks its
- * hotkeys and input hooks need, and no other.
- * @param {Func} InstallFn Test seam for the InstallKeybdHook built-in.
+ * Serves the keys again: the exit was refused.
+ * @param {Func} RestoreFn Test seam: installs the hooks the driver needs again.
  */
-ExitKeysServeAgain(InstallFn := InstallKeybdHook) {
-	InstallFn.Call(false)
+ExitKeysServeAgain(RestoreFn := KeyboardHookGuard_RestoreHooks) {
+	RestoreFn.Call()
 }
 
 /**
@@ -72,21 +71,12 @@ ExitKeysServeAgain(InstallFn := InstallKeybdHook) {
  * @param {Map} State The process's own by default.
  * @returns {Boolean}
  */
-ExitKeysMustServeFirst(PendingFn := _ExitKeysQueued, State := _ExitKeyReleaseState()) {
+ExitKeysMustServeFirst(PendingFn := KeyboardHookGuard_KeysQueued, State := _ExitKeyReleaseState()) {
 	static WAITS_AT_MOST := 3
 	if State["waits"] >= WAITS_AT_MOST || !PendingFn.Call()
 		return false
 	State["waits"] += 1
 	return true
-}
-
-; The hook posts AHK_HOOK_HOTKEY (WM_USER) and AHK_HOTSTRING, the next one, to this
-; thread (AutoHotkey 2.0, hook.h).
-_ExitKeysQueued() {
-	static AHK_HOOK_HOTKEY := 0x400, AHK_HOTSTRING := 0x401, PM_NOREMOVE := 0
-	static Msg := Buffer(A_PtrSize == 8 ? 48 : 28, 0)
-	return DllCall("User32\PeekMessageW", "Ptr", Msg, "Ptr", 0, "UInt", AHK_HOOK_HOTKEY,
-		"UInt", AHK_HOTSTRING, "UInt", PM_NOREMOVE, "Int") ? true : false
 }
 
 /**

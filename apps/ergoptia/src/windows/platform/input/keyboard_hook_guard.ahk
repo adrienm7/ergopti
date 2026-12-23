@@ -473,24 +473,53 @@ KeyboardHookGuard_KeepHook() {
  * @param {Func} RemoveFn Test seam: removes the keyboard hook.
  * @param {Func} InstallFn Test seam: installs the keyboard hook.
  * @param {Func} NowFn Test seam: ms.
+ * @param {Func} InstallMouseFn Test seam for the InstallMouseHook built-in.
  * @returns {Boolean} Whether the hook's thread ended.
  */
 KeyboardHookGuard_RemoveHooks(RemoveFn := () => InstallKeybdHook(false, true), InstallFn := InstallKeybdHook,
-		NowFn := () => A_TickCount) {
+		NowFn := () => A_TickCount, InstallMouseFn := InstallMouseHook) {
 	; AutoHotkey stops waiting for the thread after 500 ms (KeyboardHookGuard_KeepHook):
 	; a new hook gives it a thread it knows, to be ended in turn.
 	static ATTEMPTS := 3, GAVE_UP_MS := 400
-	InstallMouseHook(false, true)
+	; The keyboard's goes first, beside a mouse hook: while one stays, AutoHotkey waits
+	; with PeekMessage, which answers the key the hook holds at that moment. With none
+	; left it only sleeps: that key waited 500 ms, and could vanish with the thread.
+	InstallMouseFn.Call(true)
 	loop ATTEMPTS {
 		KeyboardHookGuard_AnswerUntilQuiet()
 		Started := NowFn.Call()
 		RemoveFn.Call()
-		if NowFn.Call() - Started < GAVE_UP_MS
+		if NowFn.Call() - Started < GAVE_UP_MS {
+			InstallMouseFn.Call(false, true)
 			return true
+		}
 		KeyboardHookGuard_AnswerNow()
 		InstallFn.Call(true, true)
 	}
+	InstallMouseFn.Call(false, true)
 	return false
+}
+
+/**
+ * Installs the hooks this process's hotkeys and input hooks need again, and no other,
+ * after KeyboardHookGuard_RemoveHooks.
+ * @param {Func} InstallFn Test seam for the InstallKeybdHook built-in.
+ */
+KeyboardHookGuard_RestoreHooks(InstallFn := InstallKeybdHook) {
+	InstallFn.Call(false)
+}
+
+/**
+ * Whether a hotkey or a hotstring the hook has taken still waits for this thread.
+ * Once the hooks are gone, none can be added.
+ * @returns {Boolean}
+ */
+KeyboardHookGuard_KeysQueued() {
+	; The hook posts AHK_HOOK_HOTKEY (WM_USER) and AHK_HOTSTRING, the next one (hook.h).
+	static AHK_HOOK_HOTKEY := 0x400, AHK_HOTSTRING := 0x401, PM_NOREMOVE := 0
+	static Msg := Buffer(A_PtrSize == 8 ? 48 : 28, 0)
+	return DllCall("User32\PeekMessageW", "Ptr", Msg, "Ptr", 0, "UInt", AHK_HOOK_HOTKEY,
+		"UInt", AHK_HOTSTRING, "UInt", PM_NOREMOVE, "Int") ? true : false
 }
 
 /**

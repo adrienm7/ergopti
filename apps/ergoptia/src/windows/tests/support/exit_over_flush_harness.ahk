@@ -82,10 +82,10 @@ _Updater_RecoveryMayEnterTerminalShutdown(*) {
 	return true
 }
 ExitKeysLetThrough(*) {
-	return true
+	return _EOF_Count("hooks-gone")
 }
 ExitKeysServeAgain(*) {
-	return true
+	return _EOF_Count("hooks-back")
 }
 ExitKeysMustServeFirst(*) {
 	return false
@@ -316,6 +316,8 @@ _EOF_Receipt(Exited) {
 		. " updater=" . _EOF_State.Get("updater-retry", 0)
 		. " quit_layout=" . _EOF_State.Get("quit-layout", 0)
 		. " focus_stops=" . _EOF_State.Get("focus-stop", 0)
+		. " hooks_gone=" . _EOF_State.Get("hooks-gone", 0)
+		. " hooks_back=" . _EOF_State.Get("hooks-back", 0)
 		. " error=" . _EOF_State.Get("last_error", "")
 		. " infos=" . _EOF_State.Get("infos", "")
 	FileAppend(Text, _EOF_ReceiptPath, "UTF-8-RAW")

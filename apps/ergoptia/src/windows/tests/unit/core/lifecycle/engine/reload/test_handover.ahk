@@ -80,10 +80,10 @@ Test("reload hand-over: only the launched child inherits (reload-handover-enviro
 _RHO_AHookThatHoldsOnIsEndedAgain() {
 	Clock := Map("now", 0), Installs := 0, Durations := [500, 500, 10]
 	Remove := () => Clock["now"] += Durations.RemoveAt(1)
-	Assert(KeyboardHookGuard_RemoveHooks(Remove, (*) => Installs += 1, () => Clock["now"]))
+	Assert(KeyboardHookGuard_RemoveHooks(Remove, (*) => Installs += 1, () => Clock["now"], (*) => 0))
 	AssertEqual(2, Installs, "a hook AutoHotkey gave up on is replaced before it is removed again")
 	Durations := [500, 500, 500], Installs := 0
-	Assert(!KeyboardHookGuard_RemoveHooks(Remove, (*) => Installs += 1, () => Clock["now"]), "and that is bounded")
+	Assert(!KeyboardHookGuard_RemoveHooks(Remove, (*) => Installs += 1, () => Clock["now"], (*) => 0), "and that is bounded")
 }
 Test("reload hand-over: a hook thread that outlives its removal is ended again (reload-handover-hook-thread)",
 	_RHO_AHookThatHoldsOnIsEndedAgain)
