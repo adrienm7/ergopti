@@ -94,7 +94,7 @@ const SOURCES = {
 		commit: '5ec95161ac',
 		date: '2026-05-28',
 		licence:
-			'no licence published; arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
+			'no license published; arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
 	},
 	erglace_lysquid: {
 		name: 'Erglace (Lysquid)',
@@ -102,7 +102,7 @@ const SOURCES = {
 		commit: '285a77409d',
 		date: '2024-02-17',
 		licence:
-			'no licence published; arrangement re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
+			'no license published; arrangement re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
 	},
 	erglace_ng_cyxae: {
 		name: 'Erglace-ng (cyxae)',
@@ -110,14 +110,14 @@ const SOURCES = {
 		commit: 'cda815539f',
 		date: '2025-11-04',
 		licence:
-			'no licence published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
+			'no license published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40'
 	},
 	ergaie_macdamien: {
 		name: 'Ergaie (MacDamien)',
 		url: `${GITHUB}/MacDamien/Ergaie/tree/4bb64d98eb7b9b5f1478810e03934e14908d77bb/layouts`,
 		commit: '4bb64d98eb',
 		date: '2024-12-08',
-		licence: 'no licence published; arrangement re-encoded'
+		licence: 'no license published; arrangement re-encoded'
 	},
 	colemak_french_touch: {
 		name: 'Colemak French Touch (Cédric Rossi)',

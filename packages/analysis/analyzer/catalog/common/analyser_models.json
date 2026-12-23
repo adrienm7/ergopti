@@ -1,5 +1,5 @@
 {
-	"_description": "Constants of the scorers that compute a layout's score as other public analysers do (_shared/ui/layout_analysis/analyser_scores.js). Each entry names its source, the revision read, its licence as stated by the source, and how faithful the reproduction is; formulas and test vectors are in packages/analysis/analyzer/docs/layout-analysis.md, section « Other analysers ». Only numbers are taken from the sources, no code.",
+	"_description": "Constants of the scorers that compute a layout's score as other public analyzers do (_shared/ui/layout_analysis/analyser_scores.js). Each entry names its source, the revision read, its license as stated by the source, and how faithful the reproduction is; formulas and test vectors are in packages/analysis/analyzer/docs/layout-analysis.md, section « Other analysers ». Only numbers are taken from the sources, no code.",
 	"schema_version": 1,
 	"analysers": {
 		"kla": {
@@ -270,7 +270,7 @@
 			"url": "https://stevep99.github.io/keyboard-layout-analyzer/",
 			"repository": "https://github.com/stevep99/keyboard-layout-analyzer",
 			"revision": "945fe9f (2021-05-01)",
-			"licence": "no licence file in the fork; fork of the MIT KLA",
+			"licence": "no license file in the fork; fork of the MIT KLA",
 			"fidelity": { "text": "exact", "tables": "exact" },
 			"better": "higher",
 			"unit": "points",
@@ -926,7 +926,7 @@
 			"url": "https://github.com/xsznix/keygen",
 			"repository": "https://github.com/xsznix/keygen",
 			"revision": "37ae949 (2024-09-09)",
-			"licence": "MIT (stated in the README; no licence file)",
+			"licence": "MIT (stated in the README; no license file)",
 			"fidelity": { "text": "close", "tables": "close" },
 			"better": "lower",
 			"unit": "penalty per character",
@@ -1282,12 +1282,12 @@
 			}
 		},
 		"cyanophage": {
-			"name": "Cyanophage optimiser",
+			"name": "Cyanophage optimizer",
 			"author": "cyanophage",
 			"url": "https://cyanophage.github.io/optimiser.html",
 			"repository": "https://github.com/cyanophage/cyanophage.github.io",
 			"revision": "optimiser.js e562433, worker.js 9e55a49 (2025-10-12); site b02780b (2026-06-12)",
-			"licence": "none published (no licence file): only its formula and constants are used, no code",
+			"licence": "none published (no license file): only its formula and constants are used, no code",
 			"fidelity": { "text": "exact", "tables": "exact" },
 			"better": "lower",
 			"unit": "points",
@@ -1367,7 +1367,7 @@
 			}
 		},
 		"ergol": {
-			"name": "Ergo-L analyser / Kalamine statistics",
+			"name": "Ergo-L analyzer / Kalamine statistics",
 			"author": "Nuclear-Squid (Léo Cazenave), Fabien Cazenave",
 			"url": "https://ergol.org/stats/",
 			"repository": "https://github.com/Nuclear-Squid/ergol",

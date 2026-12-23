@@ -2458,7 +2458,7 @@
 			"url": "http://www.algo.be/ergo/dvorak-fr.html",
 			"basis": "source",
 			"checked": "2026-11-19",
-			"evidence": "xkeyboard-config f4d3ed8b, symbols/fr « dvorak »: « Author : Francis Leboutte, http://www.algo.be/ergo/dvorak-fr.html … Licence : X11 Version : 0.3 »."
+			"evidence": "xkeyboard-config f4d3ed8b, symbols/fr « dvorak »: « Author : Francis Leboutte, http://www.algo.be/ergo/dvorak-fr.html … License : X11 Version : 0.3 »."
 		},
 		"bepolar": {
 			"authors": ["Cèd’C"],

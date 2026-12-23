@@ -92,7 +92,7 @@ for (const [id, source] of Object.entries(DATA.library_sources)) {
 	);
 	const known = DATA.licences[source.licence_id];
 	if (stated) assert.equal(known, stated, `${id}: « ${source.licence} »`);
-	else if (/^no licence/.test(source.licence)) assert.equal(source.licence_id, null, id);
+	else if (/^no license/.test(source.licence)) assert.equal(source.licence_id, null, id);
 }
 const used = new Set([
 	...DATA.layouts.map((layout) => layout.licence),
