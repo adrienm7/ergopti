@@ -86,7 +86,8 @@
 						"exporter.js": true,
 						"index.js": true,
 						"keyviz.css": true,
-						"mount.js": true
+						"mount.js": true,
+						"press.js": true
 					}
 				},
 				"types": {
@@ -115,7 +116,8 @@
 						"web": {
 							"exporter.d.ts": true,
 							"index.d.ts": true,
-							"mount.d.ts": true
+							"mount.d.ts": true,
+							"press.d.ts": true
 						}
 					}
 				}
