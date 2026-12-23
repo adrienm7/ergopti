@@ -15,6 +15,7 @@ import { hotstringFamilies } from '#lib/server/hotstring-catalogue.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { card } from '#lib/server/learn.server.js';
 import { translator } from '#lib/i18n/index.js';
+import { shareImage } from '#lib/js/shareImage.js';
 
 const RANKED = ['ergopti', 'optimot', 'ergol', 'bepo', 'colemak_dh', 'dvorak', 'qwerty', 'azerty'];
 const FRENCH = 'fr_wikipedia_1m';
@@ -33,7 +34,10 @@ export function load({ params }) {
 			language: params.lang,
 			path: '/',
 			title: t('home.title'),
-			description: t('home.description')
+			description: t('home.description'),
+			image: shareImage.path,
+			imageAlt: shareImage.alt,
+			imageSize: shareImage
 		}),
 		svg: board({ single: 'base' }),
 		version: layoutVersion,

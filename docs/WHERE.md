@@ -24,6 +24,7 @@ this file is current and that every path below exists.
 - Add or register a JavaScript gate: [`tools/test/features`](../tools/test/features)
 - Add a generator or declare its outputs: [`tools/build/generators.cjs`](../tools/build/generators.cjs)
 - Change a CI workflow: [`.github/workflows`](../.github/workflows)
+- Change the social preview picture: [`tools/social-preview`](../tools/social-preview)
 - Change an agent skill: [`.agents/skills`](../.agents/skills)
 - Record a maintainer decision or durable knowledge: [`docs/memory`](memory)
 - Write or update a plan: [`docs/plans`](plans)

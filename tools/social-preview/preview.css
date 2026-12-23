@@ -1,0 +1,697 @@
+/* tools/social-preview/preview.css */
+
+/*
+ * The look of the social preview picture. The words and the cards are sized in
+ * rem, the board behind them in em of 16 pixels: change the root's size to
+ * enlarge or reduce the content alone. Every color is a variable of COLORS in
+ * content.cjs, or derives from one.
+ */
+
+@layer base, picture;
+
+@layer base {
+	:root {
+		font-size: 85%;
+	}
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+	}
+
+	svg {
+		fill: none;
+		flex: none;
+		height: 1em;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+		width: 1em;
+	}
+
+	em {
+		font-style: normal;
+	}
+
+	ul {
+		list-style: none;
+	}
+}
+
+@layer picture {
+	.preview {
+		background: var(--night);
+		color: var(--ink);
+		font-family: 'Inter Variable';
+		font-variation-settings: 'opsz' 14;
+		height: 100vh;
+		overflow: hidden;
+		position: relative;
+		width: 100vw;
+	}
+
+	.stage {
+		font-size: calc(1rem / 0.85);
+		inset: 0;
+		position: absolute;
+	}
+
+	/* The display cut of Inter, for the title, the names and the examples. */
+	.title,
+	.name,
+	.demo {
+		font-variation-settings: 'opsz' 32;
+		font-weight: 800;
+	}
+
+	/* ======= The keyboard and its light ======= */
+
+	.beam {
+		background: linear-gradient(to var(--to), var(--finger), transparent);
+		filter: blur(0.8125em);
+		opacity: 0.85;
+		position: absolute;
+	}
+
+	.beam.left,
+	.beam.right {
+		filter: blur(0.5em);
+		opacity: 0.5;
+	}
+
+	.beam.side {
+		opacity: 0.42;
+	}
+
+	.floor {
+		position: absolute;
+	}
+
+	.board {
+		position: relative;
+		transform-origin: 50% 0;
+	}
+
+	.key,
+	.enter {
+		display: grid;
+		place-items: center;
+		position: absolute;
+	}
+
+	.key {
+		background: var(--finger);
+		border-radius: 0.5em;
+	}
+
+	.key b {
+		font-size: 1.9375em;
+		font-weight: 700;
+	}
+
+	.enter svg {
+		fill: var(--finger);
+		height: 100%;
+		inset: 0;
+		position: absolute;
+		stroke: none;
+		width: 100%;
+	}
+
+	.veil {
+		background: color-mix(in srgb, var(--shade) 60%, transparent);
+		inset: 0;
+		position: absolute;
+	}
+
+	/* ======= The title ======= */
+
+	.text {
+		inset: 2.625rem 0 auto;
+		position: absolute;
+		text-align: center;
+	}
+
+	/* In its own white light, over the glow of the title. */
+	.logo {
+		display: block;
+		filter: drop-shadow(0 0 0.3125rem var(--ink))
+			drop-shadow(0 0 0.875rem color-mix(in srgb, var(--ink) 75%, transparent))
+			drop-shadow(0 0 2.125rem color-mix(in srgb, var(--ink) 50%, transparent));
+		margin: 0 auto 0.125rem;
+		position: relative;
+		transform: translateY(0.1875rem) scale(1.07);
+		transform-origin: 50% 100%;
+		width: 6.25rem;
+		z-index: 1;
+	}
+
+	.title {
+		font-size: 6.75rem;
+		letter-spacing: -0.035em;
+		line-height: 6.25rem;
+		margin: 0 auto 1.875rem;
+		position: relative;
+		transform: translateY(0.375rem);
+		white-space: nowrap;
+		width: max-content;
+	}
+
+	h1 {
+		font: inherit;
+		font-variation-settings: inherit;
+		position: relative;
+	}
+
+	.magic {
+		font-style: italic;
+		line-height: 0;
+		margin-right: -0.09em;
+		padding: 0 0.08em 0 0.02em;
+	}
+
+	.glow {
+		background: var(--glow);
+		background-clip: text;
+		color: transparent;
+		filter: blur(0.5625rem);
+		inset: 0;
+		margin: 0 -3.75rem;
+		opacity: 0.7;
+		padding: 0 3.75rem 2.5rem;
+		position: absolute;
+		-webkit-text-stroke: 0.75rem transparent;
+	}
+
+	.glow-far {
+		filter: blur(1.875rem) saturate(1.5);
+		opacity: 0.6;
+		-webkit-text-stroke-width: 2.75rem;
+	}
+
+	.glow-magic {
+		background-image: var(--magic-glow);
+		opacity: 0.95;
+		-webkit-text-stroke-width: 0.4375rem;
+	}
+
+	/* The full stop is red: its light is its own, and leaves the word's alone. */
+	.glow .dot {
+		visibility: hidden;
+	}
+
+	.glow-dot-far,
+	.glow-dot-near {
+		background: none;
+		filter: none;
+		opacity: 1;
+		visibility: hidden;
+		-webkit-text-stroke: 0;
+	}
+
+	.glow-dot-far .dot,
+	.glow-dot-near .dot {
+		color: var(--dot);
+		display: inline-block;
+		filter: blur(0.4375rem);
+		visibility: visible;
+		-webkit-text-stroke: 0.5625rem var(--dot);
+	}
+
+	.glow-dot-far .dot {
+		filter: blur(1rem);
+		opacity: 0.5;
+		-webkit-text-stroke-width: 1.625rem;
+	}
+
+	.sparkle {
+		fill: currentColor;
+		filter: drop-shadow(0 0 0.4375em currentColor);
+		position: absolute;
+		stroke: none;
+	}
+
+	/* ======= The three cards ======= */
+
+	.cards {
+		display: grid;
+		gap: 1.375rem;
+		grid-template-columns: 26.25rem 35.625rem 18.125rem;
+		height: 25.5625rem;
+		justify-content: center;
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	.card {
+		backdrop-filter: blur(1rem) saturate(1.5);
+		background:
+			linear-gradient(165deg, color-mix(in srgb, var(--hue) 20%, transparent), transparent 58%),
+			color-mix(in srgb, var(--panel) 66%, transparent);
+		border: 0.09375rem solid color-mix(in srgb, var(--hue) 42%, transparent);
+		border-radius: 1.25rem;
+		box-shadow:
+			inset 0 0.0625rem 0 color-mix(in srgb, var(--ink) 25%, transparent),
+			0 1.125rem 3.125rem color-mix(in srgb, var(--shade) 60%, transparent);
+		display: flex;
+		flex-direction: column;
+		padding: 1.0625rem 1.3125rem 1.1875rem;
+		position: relative;
+	}
+
+	.card em {
+		color: var(--hue);
+	}
+
+	.name {
+		align-items: center;
+		color: var(--hue);
+		display: flex;
+		font-size: 2.5rem;
+		gap: 0.6875rem;
+		height: 2.75rem;
+		letter-spacing: -0.02em;
+		line-height: 2.75rem;
+		text-shadow: 0 0 0.875rem color-mix(in srgb, var(--light) 55%, transparent);
+	}
+
+	.name svg {
+		filter: drop-shadow(0 0 0.375rem color-mix(in srgb, var(--light) 75%, transparent))
+			drop-shadow(0 0 0.625rem color-mix(in srgb, var(--light) 45%, transparent));
+		font-size: 2.625rem;
+		overflow: visible;
+	}
+
+	.promise {
+		font-size: 1.375rem;
+		font-weight: 700;
+		line-height: 1.75rem;
+		margin-top: 0.25rem;
+	}
+
+	.demo {
+		height: 6.4375rem;
+		margin-top: 0.3765rem;
+	}
+
+	/* The titled columns: every card has the same lines, at the same heights. */
+	.groups {
+		border-top: 0.09375rem solid transparent;
+		display: grid;
+		margin-top: 0.5625rem;
+		padding-top: 0.6875rem;
+		position: relative;
+	}
+
+	.groups::before {
+		background: color-mix(in srgb, var(--hue) 68%, transparent);
+		border-radius: 1rem;
+		content: '';
+		height: 0.147rem;
+		inset: -0.09rem 0 auto;
+		position: absolute;
+	}
+
+	.group h3 {
+		background: color-mix(in srgb, var(--hue) 20%, transparent);
+		border-radius: 1rem;
+		color: var(--hue);
+		font-size: 1.125rem;
+		font-variation-settings: 'opsz' 32;
+		font-weight: 900;
+		letter-spacing: -0.01em;
+		line-height: 1.5625rem;
+		margin-bottom: 0.1875rem;
+		padding: 0.125rem 0.6875rem;
+		width: max-content;
+	}
+
+	.group li {
+		align-items: center;
+		display: flex;
+		font-size: 1.15rem;
+		font-weight: 600;
+		gap: 0.5rem;
+		height: 2.125rem;
+	}
+
+	.group svg {
+		color: var(--hue);
+		font-size: 1.25rem;
+		stroke-width: 2.2;
+	}
+
+	/* ======= The layout's card ======= */
+
+	.layout .groups {
+		grid-template-columns: 11.875rem auto;
+	}
+
+	/* The layout itself, a gap between its two hands. */
+	.keyboard {
+		background: linear-gradient(
+			color-mix(in srgb, var(--ink) 20%, transparent),
+			color-mix(in srgb, var(--ink) 8%, transparent)
+		);
+		border-radius: 0.8125rem;
+		box-shadow:
+			inset 0 0 0 0.08125rem color-mix(in srgb, var(--ink) 30%, transparent),
+			inset 0 0.09375rem 0 color-mix(in srgb, var(--ink) 40%, transparent),
+			0 0 1.125rem color-mix(in srgb, var(--shade) 47%, transparent);
+		display: grid;
+		gap: 0.1875rem;
+		grid-template-columns: repeat(5, 1fr) 0.5625rem repeat(6, 1fr);
+		margin-inline: -0.1875rem;
+		padding: 0.4375rem 0.5rem 0.5rem;
+	}
+
+	.small-key {
+		background: color-mix(in srgb, var(--finger) 74%, var(--board));
+		border-radius: 0.375rem;
+		box-shadow:
+			inset 0 0.0625rem 0 color-mix(in srgb, var(--ink) 31%, transparent),
+			inset 0 -0.1875rem 0 color-mix(in srgb, var(--shade) 27%, transparent);
+		display: grid;
+		font-size: 0.9375rem;
+		font-variation-settings: 'opsz' 14;
+		font-weight: 700;
+		place-items: center;
+		position: relative;
+		text-shadow: 0 0.0625rem 0.125rem color-mix(in srgb, var(--shade) 47%, transparent);
+	}
+
+	.right-hand {
+		grid-column: 7;
+	}
+
+	.home {
+		background: var(--finger);
+		box-shadow:
+			inset 0 0.0625rem 0 color-mix(in srgb, var(--ink) 50%, transparent),
+			inset 0 -0.1875rem 0 color-mix(in srgb, var(--shade) 22%, transparent),
+			0 0 0.625rem color-mix(in srgb, var(--finger) 55%, transparent);
+	}
+
+	/* The mark a finger feels on its home key. */
+	.mark::after {
+		background: color-mix(in srgb, var(--ink) 75%, transparent);
+		border-radius: 1rem;
+		bottom: 0.3125rem;
+		content: '';
+		height: 0.125rem;
+		inset-inline: 34%;
+		position: absolute;
+	}
+
+	/* ======= The app's card, wider ======= */
+
+	.app .groups {
+		grid-template-columns: 11.875rem 10rem auto;
+	}
+
+	.app .name {
+		text-shadow:
+			0 0 0.5625rem color-mix(in srgb, var(--light) 71%, transparent),
+			0 0 1.5rem color-mix(in srgb, var(--light) 87%, transparent),
+			0 0 2.6875rem color-mix(in srgb, var(--light) 50%, transparent);
+	}
+
+	.app .name svg {
+		filter: drop-shadow(0 0 0.3125rem color-mix(in srgb, var(--light) 89%, transparent))
+			drop-shadow(0 0 0.75rem color-mix(in srgb, var(--light) 84%, transparent));
+	}
+
+	.curve {
+		align-items: center;
+		color: var(--hue);
+		display: flex;
+		font-size: 1.03125rem;
+		font-weight: 700;
+		gap: 0.75rem;
+		inset: 1.3125rem 1.3125rem auto auto;
+		position: absolute;
+	}
+
+	.curve svg {
+		height: 1.9375rem;
+		margin-right: 0.25rem;
+		overflow: visible;
+		stroke-width: 3;
+		width: 5.5rem;
+	}
+
+	.curve .area {
+		fill: color-mix(in srgb, var(--hue) 18%, transparent);
+		stroke: none;
+	}
+
+	.curve circle {
+		fill: var(--ink);
+		stroke: none;
+	}
+
+	.typing {
+		align-content: space-between;
+		display: grid;
+		font-size: 1.5625rem;
+	}
+
+	.typing p {
+		align-items: center;
+		display: flex;
+		gap: 0.5625rem;
+		height: 1.9375rem;
+	}
+
+	.typing p:first-child {
+		gap: 0.4375rem;
+	}
+
+	.typing svg {
+		font-size: 1.5rem;
+	}
+
+	.typing .prediction {
+		gap: 0;
+	}
+
+	.typed {
+		display: flex;
+		gap: 0.1875rem;
+	}
+
+	.typed b {
+		background: color-mix(in srgb, var(--ink) 15%, transparent);
+		border-radius: 0.4375rem;
+		box-shadow:
+			inset 0 0.0625rem 0 color-mix(in srgb, var(--ink) 27%, transparent),
+			inset 0 -0.1875rem 0 var(--edge, color-mix(in srgb, var(--shade) 33%, transparent));
+		display: grid;
+		font-size: 1.0625rem;
+		font-variation-settings: 'opsz' 14;
+		font-weight: 700;
+		height: 1.8125rem;
+		place-items: center;
+		width: 1.4375rem;
+	}
+
+	.typed .star {
+		background: var(--star);
+		color: var(--bubble-ink);
+	}
+
+	.typed .wrong {
+		--edge: var(--wrong);
+
+		background: color-mix(in srgb, var(--wrong) 30%, transparent);
+		color: color-mix(in srgb, var(--wrong) 42%, var(--ink));
+	}
+
+	.typing .right {
+		color: var(--right);
+		font-size: 1.6875rem;
+		stroke-width: 3.2;
+	}
+
+	.caret {
+		background: var(--ink);
+		border-radius: 0.125rem;
+		height: 1.8125rem;
+		margin: 0 0.0625rem 0 0.4375rem;
+		width: 0.1875rem;
+	}
+
+	.ghost {
+		color: var(--hue);
+		font-weight: 900;
+		text-shadow: 0 0 1rem color-mix(in srgb, var(--light) 70%, transparent);
+	}
+
+	/* Who offers the words, beside them. */
+	.by {
+		align-items: center;
+		align-self: flex-start;
+		background: var(--ai-badge);
+		border-radius: 1rem;
+		box-shadow: 0 0 0.75rem var(--light);
+		display: inline-flex;
+		font-size: 0.84375rem;
+		font-variation-settings: 'opsz' 14;
+		gap: 0.125rem;
+		letter-spacing: 0.01em;
+		line-height: 1;
+		margin: 0.03rem 0 0 0.25rem;
+		padding: 0.1875rem 0.4375rem 0.1875rem 0.3125rem;
+	}
+
+	.typing .by svg {
+		fill: var(--ink);
+		font-size: 0.8125rem;
+		stroke: none;
+	}
+
+	/* The bubble that names the key to press. */
+	.accept {
+		align-items: center;
+		background: var(--ink);
+		border-radius: 0.625rem;
+		color: var(--bubble-ink);
+		display: flex;
+		font-size: 1.03125rem;
+		font-variation-settings: 'opsz' 14;
+		font-weight: 700;
+		gap: 0.5rem;
+		margin-left: auto;
+		padding: 0.3125rem 0.75rem 0.3125rem 0.375rem;
+		position: relative;
+	}
+
+	.accept::before {
+		border: 0.5rem solid transparent;
+		border-left: 0;
+		border-right-color: var(--ink);
+		content: '';
+		left: -0.4375rem;
+		position: absolute;
+		top: 0.6875rem;
+	}
+
+	.accept kbd {
+		background: var(--bubble-key);
+		border-radius: 0.375rem;
+		color: var(--ink);
+		font-family: inherit;
+		font-size: 1.0625rem;
+		font-weight: 700;
+		padding: 0.1875rem 0.5625rem;
+	}
+
+	/* ======= The Lab's card ======= */
+
+	.lab {
+		padding-inline: 1.125rem;
+	}
+
+	.lab .name {
+		font-size: 2.40625rem;
+		gap: 0.5625rem;
+		height: 2.65rem;
+		line-height: 2.65rem;
+		margin-bottom: 0.1rem;
+		text-shadow:
+			0 0 0.625rem color-mix(in srgb, var(--light) 50%, transparent),
+			0 0 1.375rem color-mix(in srgb, var(--light) 55%, transparent);
+	}
+
+	.lab .name svg {
+		filter: drop-shadow(0 0 0.3125rem color-mix(in srgb, var(--light) 60%, transparent))
+			drop-shadow(0 0 0.5625rem color-mix(in srgb, var(--light) 45%, transparent));
+	}
+
+	.comparison {
+		align-content: center;
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.layout-line {
+		--bar: var(--other-bar);
+
+		align-items: center;
+		color: var(--other-layout);
+		display: grid;
+		font-size: 1rem;
+		font-variation-settings: 'opsz' 14;
+		font-weight: 700;
+		gap: 0.75rem;
+		grid-template-columns: 9.325rem 1fr;
+		line-height: 1;
+	}
+
+	.layout-line.own {
+		--bar: var(--hue);
+
+		color: var(--ink);
+	}
+
+	.heat-map {
+		height: auto;
+		stroke: none;
+		width: 100%;
+	}
+
+	.score {
+		display: grid;
+		gap: 0.4375rem;
+	}
+
+	/* A bar without a figure: longer is better. */
+	.score i {
+		background: color-mix(in srgb, var(--ink) 12%, transparent);
+		border-radius: 0.5625rem;
+		height: 0.6875rem;
+		overflow: hidden;
+		position: relative;
+	}
+
+	.score i::before {
+		background: var(--bar);
+		border-radius: 0.5625rem;
+		content: '';
+		inset: 0 auto 0 0;
+		position: absolute;
+		width: calc(var(--share) * 100%);
+	}
+
+	/* ======= The line under the cards ======= */
+
+	.footer {
+		align-items: center;
+		color: var(--footer);
+		display: flex;
+		font-size: 1.1875em;
+		font-weight: 700;
+		gap: calc(13em / 19);
+		inset: auto 0 1em;
+		justify-content: center;
+		position: absolute;
+	}
+
+	.footer b {
+		color: var(--ink);
+		font-weight: 800;
+	}
+
+	.footer .address {
+		color: var(--site);
+	}
+
+	.footer i {
+		background: color-mix(in srgb, var(--ink) 50%, transparent);
+		border-radius: 50%;
+		height: calc(5em / 19);
+		width: calc(5em / 19);
+	}
+}

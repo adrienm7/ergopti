@@ -96,6 +96,11 @@
 			"generated": ["version.json"]
 		},
 		{
+			"url": "img",
+			"from": "tools",
+			"path": "social-preview/picture"
+		},
+		{
 			"url": "ergopti/linux",
 			"from": "ergopti.linux"
 		},
@@ -641,6 +646,7 @@
 			"task": "Change a CI workflow",
 			"path": "{github.workflows}"
 		},
+		{ "task": "Change the social preview picture", "path": "{tools}/social-preview" },
 		{
 			"task": "Change an agent skill",
 			"path": "{agents}/skills"

@@ -1194,6 +1194,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-answer-charts.cjs"],
 			"repro": "npm run test:answer-charts"
+		},
+		{
+			"id": "social-preview",
+			"ordinal": 968,
+			"name": "the social preview picture is the one its source draws, and lives in one place",
+			"cmd": "node",
+			"args": ["tools/test/test-social-preview.cjs"],
+			"repro": "npm run test:social-preview"
 		}
 	]
 }

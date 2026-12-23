@@ -28,7 +28,9 @@ after the new site is live, so every link points at the final URLs.
    `hammerspoon`, `tap-hold`, `home-row-mods`, `typing`, `keyboard-remapping`.
 6. README: open with the same two-sentence definition as the home page, a
    "Ergopti vs other layouts" table and a link to each install page. Add a
-   social preview image (Settings → Social preview, 1280×640).
+   social preview image (Settings → General → Social preview): upload
+   `tools/social-preview/picture/social-preview.png`
+   ([how to change it](../../tools/social-preview/README.md)).
 7. Make the `adrienm7/ergol` fork's description say it is a fork of Ergo-L, not
    Ergopti, to stop engines merging the two.
 8. Publish every release with notes (they feed `/changelog` and the feeds).
