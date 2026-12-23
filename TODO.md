@@ -246,8 +246,10 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
       `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyviz` installs only that
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
-      Next candidates: `packages/features/hotstrings-web` (already `@ergopti/hotstrings-web`, not yet a
-      workspace), the layout parsers of the Lab, the corpus.
+      Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
+      emulator and optimizer (2026-12-24), then layout-optimot. Left out on purpose: `ergotype-engine`, whose key reader
+      and measures its caller passes in, and `hotstrings-catalog` until the provenance of its derived sections is
+      settled. Next candidates: the layout parsers of the Lab, the format, the corpus texts whose licence allows it.
 
 ## Ergopti Studio
 

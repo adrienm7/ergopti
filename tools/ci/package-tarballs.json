@@ -14,6 +14,37 @@
 				"package.json": true
 			}
 		},
+		"@ergopti/emulator": {
+			"max_bytes": 18000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"package.json": true,
+				"src": {
+					"web": {
+						"browser_limits.js": true,
+						"emulator.js": true,
+						"index.js": true,
+						"operations.js": true,
+						"text_field.js": true,
+						"typing.js": true
+					}
+				},
+				"types": {
+					"src": {
+						"web": {
+							"browser_limits.d.ts": true,
+							"emulator.d.ts": true,
+							"index.d.ts": true,
+							"operations.d.ts": true,
+							"text_field.d.ts": true,
+							"typing.d.ts": true
+						}
+					}
+				}
+			}
+		},
 		"@ergopti/hotstrings-web": {
 			"max_bytes": 38000,
 			"files": {
@@ -51,6 +82,51 @@
 					"undo.js": true
 				},
 				"package.json": true
+			}
+		},
+		"@ergopti/keyboard-web": {
+			"max_bytes": 35000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"_generated": {
+					"web": {
+						"keyboard_data.js": true,
+						"nav_layers.js": true,
+						"text_rules.js": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"web": {
+						"caps_word.js": true,
+						"caps_word_session.js": true,
+						"freeze.js": true,
+						"index.js": true,
+						"nav_layer.js": true,
+						"repeat_key.js": true
+					}
+				},
+				"types": {
+					"_generated": {
+						"web": {
+							"keyboard_data.d.ts": true,
+							"nav_layers.d.ts": true,
+							"text_rules.d.ts": true
+						}
+					},
+					"src": {
+						"web": {
+							"caps_word.d.ts": true,
+							"caps_word_session.d.ts": true,
+							"freeze.d.ts": true,
+							"index.d.ts": true,
+							"nav_layer.d.ts": true,
+							"repeat_key.d.ts": true
+						}
+					}
+				}
 			}
 		},
 		"@ergopti/keyviz": {
@@ -237,6 +313,19 @@
 						}
 					}
 				}
+			}
+		},
+		"@ergopti/optimizer": {
+			"max_bytes": 27000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"dist": {
+					"index.d.mts": true,
+					"index.mjs": true
+				},
+				"package.json": true
 			}
 		},
 		"@ergopti/tap-hold": {

@@ -55,8 +55,9 @@ authentication and no token. The commit that removes `"private": true` must be o
    npm ci --ignore-scripts
    ```
 
-2. Sign in, then check the account and the list. The last command names the
-   packages about to be published, and nothing else:
+2. npm shows the address of the account that publishes to everyone: give the
+   account one that may be public. Sign in, then check the account and the list.
+   The last command names the packages about to be published, and nothing else:
 
    ```sh
    npm login

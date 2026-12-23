@@ -2,8 +2,62 @@
 
 # @ergopti/optimizer
 
-Searches for better keyboard layouts by swapping keys under the analyzer's
-score, for the Lab and the site optimiser page.
+Search for a better keyboard layout on your own texts.
+
+It moves keys, scores each arrangement with [`@ergopti/analyzer`](https://www.npmjs.com/package/@ergopti/analyzer) and
+keeps the best, within the limits you set: keys that must stay (the Ctrl + Z X C V shortcuts), letters only or
+punctuation too, digits, the AltGr level. The same seed gives the same layout on every machine, in Node or in a Web
+Worker.
+
+```sh
+npm install @ergopti/optimizer @ergopti/analyzer
+```
+
+<!-- example -->
+
+```js
+import * as analyzer from '@ergopti/analyzer';
+import { incrementalObjective, problem, run } from '@ergopti/optimizer';
+
+const text = 'The quick brown fox jumps over the lazy dog, then the others follow it there.';
+const ngrams = analyzer.prepareNgrams(analyzer.ngramsFromText(text));
+
+// Start from QWERTY; Z, X, C and V keep their place for the shortcuts.
+const [qwerty] = analyzer.libraryLayouts();
+const search = problem(analyzer, qwerty, { pinnedCodes: ['KeyZ', 'KeyX', 'KeyC', 'KeyV'] });
+const { layout } = run(search, {
+	objective: incrementalObjective(analyzer, ngrams),
+	seed: 1,
+	iterations: 2000,
+	restarts: 1
+});
+
+for (const [name, candidate] of [
+	['QWERTY', qwerty],
+	['Found', layout]
+]) {
+	const { score } = analyzer.analyse(candidate, ngrams);
+	console.log(`${name}: mark ${Math.round(score.mark)}`);
+}
+console.log(
+	['KeyA', 'KeyS', 'KeyD', 'KeyF'].map((code) => layout.rows[code][0]).join(' '),
+	'under the left hand'
+);
+```
+
+It prints:
+
+```text
+QWERTY: mark 100
+Found: mark 229
+k r o l under the left hand
+```
+
+One sentence is only an example, and the search fits it too closely. Use a long text in the languages you type, and
+several restarts. The result is the best arrangement for the analyzer's weights, not the best layout for everybody.
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
