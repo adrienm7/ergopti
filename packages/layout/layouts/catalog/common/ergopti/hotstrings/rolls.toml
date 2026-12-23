@@ -175,7 +175,7 @@ sx = "SX ➜ SK"
 # ==================
 
 [[ct]]
-"p'" = { output = "ct", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["fr"] }
+"p'" = { output = "ct", is_word = false, auto_expand = true, is_case_sensitive = false, final_result = false, conflicts = ["en", "fr"] }
 "p ?" = { output = "p ?", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, is_case_sensitive_strict = true }
 
 
@@ -202,7 +202,7 @@ sx = "SX ➜ SK"
 # ================================
 
 [[english_negation]]
-"nt'" = { output = "n’t", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, conflicts = ["it"] }
+"nt'" = { output = "n’t", is_word = false, auto_expand = true, is_case_sensitive = true, final_result = false, conflicts = ["en", "it"] }
 
 
 

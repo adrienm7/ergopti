@@ -24,24 +24,12 @@ const fs = require('fs');
 const path = require('path');
 
 const tagger = require('../build/tag-hotstring-conflicts.cjs');
+const wordLists = require('../lib/hotstring-word-lists.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
-/**
- * Builds the lookups of a word list without a file.
- * @param {string[]} words Words.
- * @returns {object} Lookups as readWordList returns them.
- */
-function listOf(words) {
-	const folded = new Set(words.map(tagger.fold));
-	const sorted = [...folded].sort();
-	return {
-		words: folded,
-		sorted,
-		reversed: sorted.map((w) => [...w].reverse().join('')).sort(),
-		joined: sorted.join('\n')
-	};
-}
+/** The lookups of a word list without a file. */
+const listOf = (words, forms) => wordLists.lookups(new Set(words.map(wordLists.fold)), forms);
 
 const EN = listOf(['diner', 'diners', 'betel', 'unchained', 'chateau']);
 const LISTS = new Map([['en', EN]]);
@@ -85,6 +73,55 @@ assert.deepStrictEqual(
 	'never the pack’s own language'
 );
 assert.deepStrictEqual(tagger.computeConflicts(entry('diner', false, true), 'fr', LISTS), ['en']);
+
+// 1b/ A list that declares its forms: what is typed around a word counts.
+const FORMS = {
+	endings: ["'s", "'"],
+	punctuation: [','],
+	words: ["don't"],
+	same_word: { google: 'the company' }
+};
+const dictionary = new Set(['ship', 'parents', 'ram', 'google', 'accountant']);
+const PROTECTED = {
+	...listOf([...dictionary], FORMS),
+	dictionary,
+	forms: FORMS,
+	common: new Map([
+		['israel', 10],
+		['francois', 2]
+	])
+};
+assert.ok(tagger.firesInLanguage(entry("p'", true, false, 'ct'), PROTECTED), "ship's");
+assert.ok(tagger.firesInLanguage(entry("nt'", true, false, "n't"), PROTECTED), "accountant's");
+assert.ok(tagger.firesInLanguage(entry("s',", true, false, 's-j'), PROTECTED), "parents', and");
+assert.ok(!tagger.firesInLanguage(entry("p'", true, false, 'ct'), listOf(['ship'])), 'no forms');
+const capital = (trigger, recommended) => ({
+	...entry(trigger, false, true, trigger.toUpperCase()),
+	recommended
+});
+assert.ok(tagger.firesInLanguage(capital('ram', true), PROTECTED), 'ram is a word, not RAM');
+assert.ok(!tagger.firesInLanguage(capital('ram', false), PROTECTED), 'a section left off is meant');
+assert.ok(!tagger.firesInLanguage(capital('google', true), PROTECTED), 'Google in English too');
+assert.ok(!tagger.firesInLanguage(capital('nasa', true), PROTECTED), 'NASA is no word');
+const OWN = new Map([
+	['israël', 8],
+	['françois', 8]
+]);
+assert.ok(tagger.firesInLanguage(entry('israel', false, true, 'israël'), PROTECTED, OWN));
+assert.ok(
+	!tagger.firesInLanguage(entry('francois', false, true, 'françois'), PROTECTED, OWN),
+	'four times as frequent in the pack’s language'
+);
+
+// 1c/ A mask takes a word out only when it completes on the same key.
+const QI = new Map([['en', listOf(['iraqi', 'qatar'])]]);
+const masks = [
+	{ trigger: 'iraqi', word: true },
+	{ trigger: 'qatar', word: true }
+];
+assert.deepStrictEqual(tagger.computeConflicts(entry('qi', true, false), 'fr', QI, masks), []);
+assert.deepStrictEqual(tagger.computeConflicts(entry('qi', true, false), 'fr', QI), ['en']);
+assert.deepStrictEqual(tagger.computeConflicts(entry('qa', true, false), 'fr', QI, masks), ['en']);
 
 // 2/ The gate reports every kind of stale tag, then rewrites it canonically.
 const FLAGS =

@@ -18,6 +18,11 @@
 			"why": "Hides the repeat correction nnê > nnu inside the word: « honnête » must stay as typed, never « honnute »."
 		},
 		{
+			"trigger": "iraqi",
+			"label": "magickey.repeat_corrections",
+			"why": "Hides the roll qi > qui inside the word: « Iraqi » is English, protected by default, and tagging the whole roll would cost French writers « qui » (maintainer, 2026-12-23)."
+		},
+		{
 			"trigger": "p ?",
 			"label": "rolls.ct",
 			"why": "Strict identity at the end of the ct rolls, so « p », a narrow no-break space and « ? » stay exactly as typed; the maintainer listed it as an intended mask on 2026-12-09."

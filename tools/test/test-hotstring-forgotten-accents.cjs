@@ -27,7 +27,7 @@ const { parse } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { load, type, matcherClass } = require('../lib/hotstring-web-replay.cjs');
 const catalogue = require('../lib/hotstring-catalogue.cjs');
-const tagger = require('../build/tag-hotstring-conflicts.cjs');
+const wordLists = require('../lib/hotstring-word-lists.cjs');
 
 const CORPUS = path.join(repoPaths.abs('corpus'), 'catalog');
 const DICTIONARY = repoPaths.abs('ergoptia.shared', 'dictionary', 'data', 'dictionaries', 'fr.txt');
@@ -117,7 +117,7 @@ function frenchLexicon() {
  */
 function englishWords() {
 	// The list the conflict tagger reads, and the subtitle one, which holds names.
-	const words = new Set(tagger.wordList('en').words);
+	const words = new Set(wordLists.wordList('en').words);
 	const subtitles = read('languages/english/frequency/opensubtitles_2018/en_50k.txt');
 	for (const line of subtitles.split('\n')) words.add(line.split(' ')[0]);
 	return words;
