@@ -143,7 +143,7 @@ helpers.describe("macOS complete gesture scope", function()
 		end
 		local dialogs, opened, deferred = {}, 0, {}
 		local saved = {}
-		for _, name in ipairs({ "core.ui.engine.dialog_util", "core.timing.engine.deferred_work" }) do saved[name] = package.loaded[name] end
+		for _, name in ipairs({ "core.ui.engine.dialog_util", "core.timing.engine.deferred_work" }) do saved[name] = package.loaded[name] or false end
 		package.loaded["core.ui.engine.dialog_util"] = { block_alert = function(_, message, first)
 			dialogs[#dialogs + 1] = message
 			return first
@@ -163,7 +163,7 @@ helpers.describe("macOS complete gesture scope", function()
 			for _, fn in ipairs(deferred) do fn() end
 			helpers.assert_eq(#dialogs, 0, "no dialog when macOS takes none of them")
 		end)
-		for name, value in pairs(saved) do package.loaded[name] = value end
+		for name, value in pairs(saved) do package.loaded[name] = value or nil end
 		if not ok then error(err, 0) end
 	end)
 

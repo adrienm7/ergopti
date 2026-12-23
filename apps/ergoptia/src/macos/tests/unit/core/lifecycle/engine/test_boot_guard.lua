@@ -96,7 +96,7 @@ helpers.describe("boot guard", function()
 	helpers.it("names the running boot stage and the stack in the fatal report", function()
 		local previous = {}
 		for _, name in ipairs({ "diagnostics.adapters.boot_fatal", "core.logger.engine.boot_profiler",
-			"core.i18n.engine.i18n" }) do previous[name] = package.loaded[name] end
+			"core.i18n.engine.i18n" }) do previous[name] = package.loaded[name] or false end
 		local call = nil
 		package.loaded["diagnostics.adapters.boot_fatal"] = { report = function(stage, detail, message)
 			call = { stage = stage, detail = detail, message = message }
@@ -105,7 +105,7 @@ helpers.describe("boot guard", function()
 		package.loaded["core.logger.engine.boot_profiler"] = { current_stage = function() return "Core module requires" end }
 		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return "text:" .. key end }
 		local ok, notified = pcall(BootGuard.report, "probe", "probe\nstack traceback: here")
-		for name, value in pairs(previous) do package.loaded[name] = value end
+		for name, value in pairs(previous) do package.loaded[name] = value or nil end
 		helpers.assert_eq(ok, true, tostring(notified))
 		helpers.assert_eq(notified, true)
 		helpers.assert_eq(call.stage, "Core module requires")

@@ -32,7 +32,7 @@ local function with_manager(opts, body)
 	Installation.is_source_run = function() return opts.source_run == true end
 	local previous = {}
 	for _, name in ipairs({ "core.events.timer_scheduler", "core.fs.adapters.storage", "updater.engine.manager" }) do
-		previous[name] = package.loaded[name]
+		previous[name] = package.loaded[name] or false
 	end
 	local ctx = { timers = {}, dispatches = {}, clock = { now = opts.now }, available = {} }
 	local timer = { HAS_ASYNC = true }
@@ -68,7 +68,7 @@ local function with_manager(opts, body)
 	package.loaded["core.fs.adapters.storage"] = ctx.storage
 	package.loaded["updater.engine.manager"] = nil
 	ctx.M = require("updater.engine.manager")
-	for name, value in pairs(previous) do package.loaded[name] = value end
+	for name, value in pairs(previous) do package.loaded[name] = value or nil end
 
 	ctx.config_path = os.tmpname()
 	pcall(os.remove, ctx.config_path)
