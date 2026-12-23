@@ -59,6 +59,16 @@ inputs:
 runs:
   using: composite
   steps:
+    # The SDK decides how macOS draws the application, and the images change their
+    # default Xcode on their own. A missing one stops the build, which is the time
+    # to look at the application under the next.
+    - name: Select the pinned Xcode
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo xcode-select -s /Applications/Xcode_26.6.app
+        xcodebuild -version
+
     - name: Cache SwiftPM dependencies
       uses: actions/cache@v4
       with:
