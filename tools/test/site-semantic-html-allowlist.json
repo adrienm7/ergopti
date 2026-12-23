@@ -1331,32 +1331,32 @@
 			"reason": "The box keyviz's stylesheet hangs on; role=\"img\" and its label name the drawing it holds."
 		},
 		{
-			"file": "apps/site/src/web/lib/components/site/Ranking.svelte",
+			"file": "apps/site/src/web/lib/components/site/Bar.svelte",
 			"element": "span (none)",
-			"count": 2,
-			"kind": "styling-hook",
-			"reason": "The small note under the chart title in its figcaption, and the bar itself inside its aria-hidden track."
+			"count": 1,
+			"kind": "decorative",
+			"reason": "The bar itself inside its aria-hidden track."
 		},
 		{
-			"file": "apps/site/src/web/lib/components/site/Ranking.svelte",
+			"file": "apps/site/src/web/lib/components/site/Bar.svelte",
 			"element": "span.name",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "The layout name, first column of a ranking row; the list item is the row."
+			"reason": "The name, first column of a chart's row; the element around the component is the row."
 		},
 		{
-			"file": "apps/site/src/web/lib/components/site/Ranking.svelte",
+			"file": "apps/site/src/web/lib/components/site/Bar.svelte",
 			"element": "span.track",
 			"count": 1,
 			"kind": "decorative",
-			"reason": "The bar of a ranking row, hidden from assistive technology: the score beside it says the value."
+			"reason": "The bar of a chart's row, hidden from assistive technology: the value beside it says the same."
 		},
 		{
-			"file": "apps/site/src/web/lib/components/site/Ranking.svelte",
+			"file": "apps/site/src/web/lib/components/site/Bar.svelte",
 			"element": "span.score",
 			"count": 1,
 			"kind": "styling-hook",
-			"reason": "The score, last column of a ranking row, in tabular figures."
+			"reason": "The value, last column of a chart's row, in tabular figures."
 		},
 		{
 			"file": "apps/site/src/web/lib/components/site/Reading.svelte",

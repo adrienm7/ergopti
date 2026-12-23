@@ -3,6 +3,7 @@
 <script>
 	import Community from '#lib/components/site/Community.svelte';
 	import Figures from '#lib/components/site/Figures.svelte';
+	import FingerLoads from '#lib/components/site/FingerLoads.svelte';
 	import HomeRows from '#lib/components/site/HomeRows.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import Keys from '#lib/components/site/Keys.svelte';
@@ -59,6 +60,7 @@
 			{ name: 'AZERTY', keys: data.homeRows.theirs, value: resting('theirs') }
 		]}
 	/>
+	<FingerLoads names={[t('products.layout'), 'AZERTY']} {...data.fingers} />
 </Section>
 
 <Section kicker={t('layout.facts.kicker')} title={t('layout.facts.title')}>

@@ -24,12 +24,13 @@
 		"fr": "Français"
 	},
 	"board": {
-		"layer": "Layer",
+		"layer": "Show",
 		"failed": "This layer did not load. Check the connection and choose it again.",
 		"groups": {
 			"keys": "Keys",
 			"dead": "Dead keys",
-			"whole": "All"
+			"whole": "All",
+			"rolls": "Rolls"
 		},
 		"layers": {
 			"base": {
@@ -62,6 +63,10 @@
 			}
 		},
 		"dead_caption": "Dead key “{name}”: what each key gives after it, alone at the bottom and with Shift at the top. An outlined key starts it. A dashed key gives nothing.",
+		"roll_caption": {
+			"pair": "{letters}: two neighbouring fingers of one hand, in one movement. That is {share} of the letter pairs of French.",
+			"triple": "{letters}: three neighbouring fingers of one hand, in one movement. That is {share} of the letter triples of French."
+		},
 		"dead": {
 			"circumflex": "Circumflex",
 			"currency": "Currencies",
@@ -413,6 +418,16 @@
 			"title": "Where your fingers rest",
 			"share": "{value} of keystrokes",
 			"note": "Eight of the most frequent letters of French wait under your fingers. On AZERTY, that row holds rare ones, such as J and K."
+		},
+		"load": {
+			"title": "What each finger types",
+			"left": "Left hand",
+			"right": "Right hand",
+			"pinky": "Little finger",
+			"ring": "Ring finger",
+			"middle": "Middle finger",
+			"index": "Index finger",
+			"note": "Thumbs left out. The left index finger types less than on AZERTY, and the right middle finger more."
 		},
 		"facts": {
 			"title": "Everything has its place.",
