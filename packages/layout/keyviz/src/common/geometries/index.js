@@ -73,6 +73,29 @@ export const GEOMETRIES = Object.freeze(
 	)
 );
 
+/** The keyboard a system's users most often have, by its Enter's form. */
+const PLATFORM_GEOMETRIES = Object.freeze({
+	macos: Object.freeze({ iso: APPLE_ISO.id, ansi: APPLE_ANSI.id }),
+	windows: Object.freeze({ iso: ISO.id, ansi: ANSI.id }),
+	linux: Object.freeze({ iso: ISO.id, ansi: ANSI.id })
+});
+
+/**
+ * The geometry shown on a system until the user picks one: Apple's compact
+ * keyboard on macOS, a desktop one elsewhere.
+ * @param {string} platform - 'macos', 'windows' or 'linux'.
+ * @param {string} [form] - 'iso' (the default) or 'ansi'.
+ * @returns {string} A GEOMETRIES id.
+ * @throws {Error} On an unknown platform or form.
+ */
+export function platformGeometry(platform, form = 'iso') {
+	const id = Object.prototype.hasOwnProperty.call(PLATFORM_GEOMETRIES, platform)
+		? PLATFORM_GEOMETRIES[platform][form]
+		: undefined;
+	if (!id) throw new Error(`keyviz: no default geometry for « ${platform} », « ${form} »`);
+	return id;
+}
+
 /** The Esc and F row of the geometries that have one, by geometry id. */
 const FUNCTION_ROWS = Object.freeze({
 	iso: DESKTOP_FUNCTION_ROW,

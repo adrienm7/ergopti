@@ -7821,6 +7821,35 @@
 						"source": "packages/layout/keyviz/src/common/geometries/index.js"
 					},
 					{
+						"name": "platformGeometry",
+						"kind": "function",
+						"signature": "platformGeometry(platform, form = 'iso')",
+						"description": "The geometry shown on a system until the user picks one: Apple's compact\nkeyboard on macOS, a desktop one elsewhere.",
+						"params": [
+							{
+								"name": "platform",
+								"type": "string",
+								"optional": false,
+								"description": "'macos', 'windows' or 'linux'."
+							},
+							{
+								"name": "form",
+								"type": "string",
+								"optional": true,
+								"description": "'iso' (the default) or 'ansi'."
+							}
+						],
+						"returns": {
+							"type": "string",
+							"description": "A GEOMETRIES id."
+						},
+						"throws": [
+							"On an unknown platform or form."
+						],
+						"deprecated": false,
+						"source": "packages/layout/keyviz/src/common/geometries/index.js"
+					},
+					{
 						"name": "LEGENDS",
 						"kind": "value",
 						"signature": "LEGENDS",
