@@ -630,6 +630,7 @@
 		"test:metrics-vault-codec": "node ./tools/test/test-metrics-vault-codec.cjs",
 		"test:keyboard-web-corpora": "node ./tools/test/test-keyboard-web-corpora.cjs",
 		"test:keyboard-web-generated": "node ./tools/test/test-keyboard-web-generated.cjs",
+		"test:key-use": "node ./tools/test/test-key-use.cjs",
 		"test:site-content": "node ./tools/test/test-site-content.cjs",
 		"codegen:site-content": "node ./tools/codegen/codegen-site-content.cjs",
 		"codegen:site-layout-metrics": "node ./tools/codegen/codegen-site-layout-metrics.cjs",

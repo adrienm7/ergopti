@@ -18,6 +18,10 @@
  *    so no value is computed twice in two ways.
  * 2. Stable names: analysis.<layout>.<metric>.<corpus>,
  *    corpus.<corpus>.char_share.<char> and .bigram_share_with.<letter>,
+ *    key_use.<layout>.<corpus>.<key>, .top and .missing,
+ *    same_finger.<layout>.<corpus>.pair_<rank> and .share_<rank>,
+ *    exchange.<letters>.<layout>.<corpus>.sfb,
+ *    typed.<layout>.<key>.<layer> (<layer>_dead for a dead key's sign),
  *    examples.top_letters.<corpus>, analysis.weights.<metric>,
  *    analysis.grades.<metric>.<grade>, analysis.model.<parameter>,
  *    layout.<id>.version, tap_hold.<app slug>.default_activation_ms,
@@ -40,6 +44,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { writeOrCheck } = require('../lib/generated-file.cjs');
 const toml = require('smol-toml');
 const products = require('../lib/products.cjs');
+const { putKeyboardFacts } = require('../lib/site-keyboard-facts.cjs');
 const { ANALYZER_ENGINE, loadAnalyzer } = require('../lib/site-analyzer-data.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -279,6 +284,7 @@ function buildKeys() {
 	const { keys, sources, put } = newTable();
 	putLayoutMetrics(put, metrics);
 	for (const id of corpusIds) putCorpus(put, id, tables[id]);
+	putKeyboardFacts(put, engine, tables);
 	putScoreDefaults(put, engine);
 	putModel(put, engine, data.model);
 	putDriverData(put, slug);

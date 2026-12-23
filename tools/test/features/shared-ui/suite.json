@@ -1205,7 +1205,7 @@
 		},
 		{
 			"id": "site-compared-pairs",
-			"ordinal": 976,
+			"ordinal": 977,
 			"name": "the site's layout comparisons type no figure by hand, claim nothing the data contradicts and never share a sentence",
 			"cmd": "node",
 			"args": ["tools/test/test-site-compared-pairs.cjs"],

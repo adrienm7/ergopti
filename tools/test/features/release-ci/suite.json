@@ -464,7 +464,7 @@
 		},
 		{
 			"id": "check-scans",
-			"ordinal": 972,
+			"ordinal": 973,
 			"name": "a new file runs every JS check that reads its whole folder, though none names it",
 			"cmd": "node",
 			"args": ["tools/test/test-check-scans.cjs"],
@@ -473,7 +473,7 @@
 		{
 			"id": "package-changesets",
 			"always": true,
-			"ordinal": 973,
+			"ordinal": 974,
 			"name": "a change to a published package comes with a changeset, and the pinned tool turns it into a version and a changelog entry",
 			"cmd": "node",
 			"args": ["tools/test/test-package-changesets.cjs"],
@@ -481,7 +481,7 @@
 		},
 		{
 			"id": "release-changelog",
-			"ordinal": 974,
+			"ordinal": 975,
 			"name": "the changelog opens with the hand-written highlights the previous release did not have, in English, whatever order a merge left them in",
 			"cmd": "node",
 			"args": ["tools/test/test-release-changelog.cjs"],

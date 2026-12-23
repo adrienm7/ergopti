@@ -623,7 +623,11 @@ const GENERATORS = [
 			'{analyzer}/src/common/analysis_engine.js',
 			'{layouts.registry}/index.json',
 			'{ergoptia.shared}/core/timing/data/constants.toml',
+			'{editor}/src/common/layout_composer/reference_layouts.js',
+			'{analyzer}/catalog/common/layout_library.json',
 			'{tools}/codegen/codegen-site-data-keys.cjs',
+			'{tools.lib}/key-use.cjs',
+			'{tools.lib}/site-keyboard-facts.cjs',
 			'{tools.lib}/site-analyzer-data.cjs'
 		],
 		outputs: ['{site}/content/data/_generated/data_keys.json']

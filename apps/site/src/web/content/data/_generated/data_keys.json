@@ -43471,7 +43471,7 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 979,
+			"value": 980,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
@@ -43534,9 +43534,421 @@
 			"value": "e,s,a,n,t,i,r,l,u,o",
 			"unit": null
 		},
+		"exchange.el.azerty.fr_wikipedia_1m.sfb": {
+			"value": 4.52,
+			"unit": "%"
+		},
+		"exchange.el.qwerty.en_wikipedia_1m.sfb": {
+			"value": 3.99,
+			"unit": "%"
+		},
 		"hotstrings.ergoptia.count": {
 			"value": 8145,
 			"unit": null
+		},
+		"key_use.azerty.fr_wikipedia_1m.AltGr": {
+			"value": 0.02,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Backquote": {
+			"value": 0,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Backslash": {
+			"value": 0,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.BracketLeft": {
+			"value": 0.23,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.BracketRight": {
+			"value": 0,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Comma": {
+			"value": 0.84,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit0": {
+			"value": 0.5,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit1": {
+			"value": 0.23,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit2": {
+			"value": 2.01,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit3": {
+			"value": 0.09,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit4": {
+			"value": 0.92,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit5": {
+			"value": 0.16,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit6": {
+			"value": 0.23,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit7": {
+			"value": 0.4,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit8": {
+			"value": 0.08,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Digit9": {
+			"value": 0.17,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Equal": {
+			"value": 0,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.IntlBackslash": {
+			"value": 0,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyA": {
+			"value": 0.64,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyB": {
+			"value": 0.71,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyC": {
+			"value": 2.6,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyD": {
+			"value": 3.2,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyE": {
+			"value": 11.38,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyF": {
+			"value": 0.84,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyG": {
+			"value": 0.87,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyH": {
+			"value": 0.66,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyI": {
+			"value": 5.49,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyJ": {
+			"value": 0.22,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyK": {
+			"value": 0.11,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyL": {
+			"value": 4.58,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyM": {
+			"value": 0.83,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyN": {
+			"value": 5.64,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyO": {
+			"value": 4.1,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyP": {
+			"value": 2.29,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyQ": {
+			"value": 5.86,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyR": {
+			"value": 5.26,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyS": {
+			"value": 6.19,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyT": {
+			"value": 5.51,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyU": {
+			"value": 4.27,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyV": {
+			"value": 1,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyW": {
+			"value": 0.07,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyX": {
+			"value": 0.32,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyY": {
+			"value": 0.24,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.KeyZ": {
+			"value": 0.06,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Minus": {
+			"value": 0.09,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Period": {
+			"value": 0.05,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Quote": {
+			"value": 0.03,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Semicolon": {
+			"value": 2.11,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Shift": {
+			"value": 4.1,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Slash": {
+			"value": 0,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.Space": {
+			"value": 14.79,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.missing": {
+			"value": 0.16,
+			"unit": "%"
+		},
+		"key_use.azerty.fr_wikipedia_1m.top": {
+			"value": 68.97,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Backquote": {
+			"value": 0,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Comma": {
+			"value": 0.84,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit0": {
+			"value": 0.35,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit1": {
+			"value": 0.28,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit2": {
+			"value": 0.15,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit3": {
+			"value": 0.08,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit4": {
+			"value": 0.08,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit5": {
+			"value": 0.1,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit6": {
+			"value": 0.07,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit7": {
+			"value": 0.07,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit8": {
+			"value": 0.09,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Digit9": {
+			"value": 0.28,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Equal": {
+			"value": 0,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyA": {
+			"value": 6.54,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyB": {
+			"value": 1.18,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyC": {
+			"value": 2.74,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyD": {
+			"value": 2.99,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyE": {
+			"value": 9.54,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyF": {
+			"value": 1.74,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyG": {
+			"value": 1.49,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyH": {
+			"value": 3.58,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyI": {
+			"value": 5.93,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyJ": {
+			"value": 0.13,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyK": {
+			"value": 0.44,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyL": {
+			"value": 3.25,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyM": {
+			"value": 2.03,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyN": {
+			"value": 5.66,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyO": {
+			"value": 5.72,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyP": {
+			"value": 1.71,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyQ": {
+			"value": 0.09,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyR": {
+			"value": 5.11,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyS": {
+			"value": 5.27,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyT": {
+			"value": 6.96,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyU": {
+			"value": 2.08,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyV": {
+			"value": 0.85,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyW": {
+			"value": 1.21,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyX": {
+			"value": 0.18,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyY": {
+			"value": 1.21,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.KeyZ": {
+			"value": 0.09,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Minus": {
+			"value": 0.17,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Period": {
+			"value": 0.88,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Quote": {
+			"value": 0.32,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Semicolon": {
+			"value": 0.07,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Shift": {
+			"value": 3.34,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Slash": {
+			"value": 0.02,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.Space": {
+			"value": 15.07,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.missing": {
+			"value": 0.09,
+			"unit": "%"
+		},
+		"key_use.qwerty.en_wikipedia_1m.top": {
+			"value": 69.38,
+			"unit": "%"
 		},
 		"layout.bepo.version": {
 			"value": "1.1.0",
@@ -43574,9 +43986,2445 @@
 			"value": 3,
 			"unit": null
 		},
+		"same_finger.azerty.fr_wikipedia_1m.pair_1": {
+			"value": "de",
+			"unit": null
+		},
+		"same_finger.azerty.fr_wikipedia_1m.pair_2": {
+			"value": "tr",
+			"unit": null
+		},
+		"same_finger.azerty.fr_wikipedia_1m.pair_3": {
+			"value": "ce",
+			"unit": null
+		},
+		"same_finger.azerty.fr_wikipedia_1m.pair_4": {
+			"value": "un",
+			"unit": null
+		},
+		"same_finger.azerty.fr_wikipedia_1m.pair_5": {
+			"value": "rt",
+			"unit": null
+		},
+		"same_finger.azerty.fr_wikipedia_1m.share_1": {
+			"value": 2.38,
+			"unit": "%"
+		},
+		"same_finger.azerty.fr_wikipedia_1m.share_2": {
+			"value": 0.78,
+			"unit": "%"
+		},
+		"same_finger.azerty.fr_wikipedia_1m.share_3": {
+			"value": 0.77,
+			"unit": "%"
+		},
+		"same_finger.azerty.fr_wikipedia_1m.share_4": {
+			"value": 0.76,
+			"unit": "%"
+		},
+		"same_finger.azerty.fr_wikipedia_1m.share_5": {
+			"value": 0.46,
+			"unit": "%"
+		},
+		"same_finger.bepo.fr_wikipedia_1m.pair_1": {
+			"value": "e.",
+			"unit": null
+		},
+		"same_finger.bepo.fr_wikipedia_1m.share_1": {
+			"value": 0.35,
+			"unit": "%"
+		},
+		"same_finger.colemak.en_wikipedia_1m.pair_1": {
+			"value": "e,",
+			"unit": null
+		},
+		"same_finger.colemak.en_wikipedia_1m.share_1": {
+			"value": 0.16,
+			"unit": "%"
+		},
+		"same_finger.dvorak.en_wikipedia_1m.pair_1": {
+			"value": "ct",
+			"unit": null
+		},
+		"same_finger.dvorak.en_wikipedia_1m.share_1": {
+			"value": 0.42,
+			"unit": "%"
+		},
+		"same_finger.ergol.fr_wikipedia_1m.pair_1": {
+			"value": "rm",
+			"unit": null
+		},
+		"same_finger.ergol.fr_wikipedia_1m.share_1": {
+			"value": 0.17,
+			"unit": "%"
+		},
+		"same_finger.ergopti.en_wikipedia_1m.pair_1": {
+			"value": "ct",
+			"unit": null
+		},
+		"same_finger.ergopti.en_wikipedia_1m.share_1": {
+			"value": 0.42,
+			"unit": "%"
+		},
+		"same_finger.ergopti.fr_wikipedia_1m.pair_1": {
+			"value": "ct",
+			"unit": null
+		},
+		"same_finger.ergopti.fr_wikipedia_1m.share_1": {
+			"value": 0.28,
+			"unit": "%"
+		},
+		"same_finger.optimot.fr_wikipedia_1m.pair_1": {
+			"value": "e.",
+			"unit": null
+		},
+		"same_finger.optimot.fr_wikipedia_1m.share_1": {
+			"value": 0.34,
+			"unit": "%"
+		},
+		"same_finger.qwerty.en_wikipedia_1m.pair_1": {
+			"value": "ed",
+			"unit": null
+		},
+		"same_finger.qwerty.en_wikipedia_1m.pair_2": {
+			"value": "de",
+			"unit": null
+		},
+		"same_finger.qwerty.en_wikipedia_1m.pair_3": {
+			"value": "ce",
+			"unit": null
+		},
+		"same_finger.qwerty.en_wikipedia_1m.pair_4": {
+			"value": "ec",
+			"unit": null
+		},
+		"same_finger.qwerty.en_wikipedia_1m.pair_5": {
+			"value": "tr",
+			"unit": null
+		},
+		"same_finger.qwerty.en_wikipedia_1m.share_1": {
+			"value": 1.26,
+			"unit": "%"
+		},
+		"same_finger.qwerty.en_wikipedia_1m.share_2": {
+			"value": 0.75,
+			"unit": "%"
+		},
+		"same_finger.qwerty.en_wikipedia_1m.share_3": {
+			"value": 0.59,
+			"unit": "%"
+		},
+		"same_finger.qwerty.en_wikipedia_1m.share_4": {
+			"value": 0.47,
+			"unit": "%"
+		},
+		"same_finger.qwerty.en_wikipedia_1m.share_5": {
+			"value": 0.43,
+			"unit": "%"
+		},
 		"tap_hold.ergoptia.default_activation_ms": {
 			"value": 200,
 			"unit": "ms"
+		},
+		"typed.azerty.Backquote.base": {
+			"value": "²",
+			"unit": null
+		},
+		"typed.azerty.Backslash.base": {
+			"value": "*",
+			"unit": null
+		},
+		"typed.azerty.Backslash.shift": {
+			"value": "µ",
+			"unit": null
+		},
+		"typed.azerty.BracketLeft.base_dead": {
+			"value": "^",
+			"unit": null
+		},
+		"typed.azerty.BracketLeft.shift_dead": {
+			"value": "¨",
+			"unit": null
+		},
+		"typed.azerty.BracketRight.base": {
+			"value": "$",
+			"unit": null
+		},
+		"typed.azerty.BracketRight.shift": {
+			"value": "£",
+			"unit": null
+		},
+		"typed.azerty.Comma.base": {
+			"value": ";",
+			"unit": null
+		},
+		"typed.azerty.Comma.shift": {
+			"value": ".",
+			"unit": null
+		},
+		"typed.azerty.Digit0.base": {
+			"value": "à",
+			"unit": null
+		},
+		"typed.azerty.Digit0.shift": {
+			"value": "0",
+			"unit": null
+		},
+		"typed.azerty.Digit1.base": {
+			"value": "&",
+			"unit": null
+		},
+		"typed.azerty.Digit1.shift": {
+			"value": "1",
+			"unit": null
+		},
+		"typed.azerty.Digit2.base": {
+			"value": "é",
+			"unit": null
+		},
+		"typed.azerty.Digit2.shift": {
+			"value": "2",
+			"unit": null
+		},
+		"typed.azerty.Digit3.base": {
+			"value": "\"",
+			"unit": null
+		},
+		"typed.azerty.Digit3.shift": {
+			"value": "3",
+			"unit": null
+		},
+		"typed.azerty.Digit4.base": {
+			"value": "'",
+			"unit": null
+		},
+		"typed.azerty.Digit4.shift": {
+			"value": "4",
+			"unit": null
+		},
+		"typed.azerty.Digit5.base": {
+			"value": "(",
+			"unit": null
+		},
+		"typed.azerty.Digit5.shift": {
+			"value": "5",
+			"unit": null
+		},
+		"typed.azerty.Digit6.base": {
+			"value": "-",
+			"unit": null
+		},
+		"typed.azerty.Digit6.shift": {
+			"value": "6",
+			"unit": null
+		},
+		"typed.azerty.Digit7.base": {
+			"value": "è",
+			"unit": null
+		},
+		"typed.azerty.Digit7.shift": {
+			"value": "7",
+			"unit": null
+		},
+		"typed.azerty.Digit8.base": {
+			"value": "_",
+			"unit": null
+		},
+		"typed.azerty.Digit8.shift": {
+			"value": "8",
+			"unit": null
+		},
+		"typed.azerty.Digit9.base": {
+			"value": "ç",
+			"unit": null
+		},
+		"typed.azerty.Digit9.shift": {
+			"value": "9",
+			"unit": null
+		},
+		"typed.azerty.Equal.base": {
+			"value": "=",
+			"unit": null
+		},
+		"typed.azerty.Equal.shift": {
+			"value": "+",
+			"unit": null
+		},
+		"typed.azerty.IntlBackslash.base": {
+			"value": "<",
+			"unit": null
+		},
+		"typed.azerty.IntlBackslash.shift": {
+			"value": ">",
+			"unit": null
+		},
+		"typed.azerty.KeyA.base": {
+			"value": "q",
+			"unit": null
+		},
+		"typed.azerty.KeyA.shift": {
+			"value": "Q",
+			"unit": null
+		},
+		"typed.azerty.KeyB.base": {
+			"value": "b",
+			"unit": null
+		},
+		"typed.azerty.KeyB.shift": {
+			"value": "B",
+			"unit": null
+		},
+		"typed.azerty.KeyC.base": {
+			"value": "c",
+			"unit": null
+		},
+		"typed.azerty.KeyC.shift": {
+			"value": "C",
+			"unit": null
+		},
+		"typed.azerty.KeyD.base": {
+			"value": "d",
+			"unit": null
+		},
+		"typed.azerty.KeyD.shift": {
+			"value": "D",
+			"unit": null
+		},
+		"typed.azerty.KeyE.base": {
+			"value": "e",
+			"unit": null
+		},
+		"typed.azerty.KeyE.shift": {
+			"value": "E",
+			"unit": null
+		},
+		"typed.azerty.KeyF.base": {
+			"value": "f",
+			"unit": null
+		},
+		"typed.azerty.KeyF.shift": {
+			"value": "F",
+			"unit": null
+		},
+		"typed.azerty.KeyG.base": {
+			"value": "g",
+			"unit": null
+		},
+		"typed.azerty.KeyG.shift": {
+			"value": "G",
+			"unit": null
+		},
+		"typed.azerty.KeyH.base": {
+			"value": "h",
+			"unit": null
+		},
+		"typed.azerty.KeyH.shift": {
+			"value": "H",
+			"unit": null
+		},
+		"typed.azerty.KeyI.base": {
+			"value": "i",
+			"unit": null
+		},
+		"typed.azerty.KeyI.shift": {
+			"value": "I",
+			"unit": null
+		},
+		"typed.azerty.KeyJ.base": {
+			"value": "j",
+			"unit": null
+		},
+		"typed.azerty.KeyJ.shift": {
+			"value": "J",
+			"unit": null
+		},
+		"typed.azerty.KeyK.base": {
+			"value": "k",
+			"unit": null
+		},
+		"typed.azerty.KeyK.shift": {
+			"value": "K",
+			"unit": null
+		},
+		"typed.azerty.KeyL.base": {
+			"value": "l",
+			"unit": null
+		},
+		"typed.azerty.KeyL.shift": {
+			"value": "L",
+			"unit": null
+		},
+		"typed.azerty.KeyM.base": {
+			"value": ",",
+			"unit": null
+		},
+		"typed.azerty.KeyM.shift": {
+			"value": "?",
+			"unit": null
+		},
+		"typed.azerty.KeyN.base": {
+			"value": "n",
+			"unit": null
+		},
+		"typed.azerty.KeyN.shift": {
+			"value": "N",
+			"unit": null
+		},
+		"typed.azerty.KeyO.base": {
+			"value": "o",
+			"unit": null
+		},
+		"typed.azerty.KeyO.shift": {
+			"value": "O",
+			"unit": null
+		},
+		"typed.azerty.KeyP.base": {
+			"value": "p",
+			"unit": null
+		},
+		"typed.azerty.KeyP.shift": {
+			"value": "P",
+			"unit": null
+		},
+		"typed.azerty.KeyQ.base": {
+			"value": "a",
+			"unit": null
+		},
+		"typed.azerty.KeyQ.shift": {
+			"value": "A",
+			"unit": null
+		},
+		"typed.azerty.KeyR.base": {
+			"value": "r",
+			"unit": null
+		},
+		"typed.azerty.KeyR.shift": {
+			"value": "R",
+			"unit": null
+		},
+		"typed.azerty.KeyS.base": {
+			"value": "s",
+			"unit": null
+		},
+		"typed.azerty.KeyS.shift": {
+			"value": "S",
+			"unit": null
+		},
+		"typed.azerty.KeyT.base": {
+			"value": "t",
+			"unit": null
+		},
+		"typed.azerty.KeyT.shift": {
+			"value": "T",
+			"unit": null
+		},
+		"typed.azerty.KeyU.base": {
+			"value": "u",
+			"unit": null
+		},
+		"typed.azerty.KeyU.shift": {
+			"value": "U",
+			"unit": null
+		},
+		"typed.azerty.KeyV.base": {
+			"value": "v",
+			"unit": null
+		},
+		"typed.azerty.KeyV.shift": {
+			"value": "V",
+			"unit": null
+		},
+		"typed.azerty.KeyW.base": {
+			"value": "z",
+			"unit": null
+		},
+		"typed.azerty.KeyW.shift": {
+			"value": "Z",
+			"unit": null
+		},
+		"typed.azerty.KeyX.base": {
+			"value": "x",
+			"unit": null
+		},
+		"typed.azerty.KeyX.shift": {
+			"value": "X",
+			"unit": null
+		},
+		"typed.azerty.KeyY.base": {
+			"value": "y",
+			"unit": null
+		},
+		"typed.azerty.KeyY.shift": {
+			"value": "Y",
+			"unit": null
+		},
+		"typed.azerty.KeyZ.base": {
+			"value": "w",
+			"unit": null
+		},
+		"typed.azerty.KeyZ.shift": {
+			"value": "W",
+			"unit": null
+		},
+		"typed.azerty.Minus.base": {
+			"value": ")",
+			"unit": null
+		},
+		"typed.azerty.Minus.shift": {
+			"value": "°",
+			"unit": null
+		},
+		"typed.azerty.Period.base": {
+			"value": ":",
+			"unit": null
+		},
+		"typed.azerty.Period.shift": {
+			"value": "/",
+			"unit": null
+		},
+		"typed.azerty.Quote.base": {
+			"value": "ù",
+			"unit": null
+		},
+		"typed.azerty.Quote.shift": {
+			"value": "%",
+			"unit": null
+		},
+		"typed.azerty.Semicolon.base": {
+			"value": "m",
+			"unit": null
+		},
+		"typed.azerty.Semicolon.shift": {
+			"value": "M",
+			"unit": null
+		},
+		"typed.azerty.Slash.base": {
+			"value": "!",
+			"unit": null
+		},
+		"typed.azerty.Slash.shift": {
+			"value": "§",
+			"unit": null
+		},
+		"typed.azerty.Space.base": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.azerty.Space.shift": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.azerty_be.Backquote.base": {
+			"value": "²",
+			"unit": null
+		},
+		"typed.azerty_be.Backquote.shift": {
+			"value": "³",
+			"unit": null
+		},
+		"typed.azerty_be.Backslash.base": {
+			"value": "µ",
+			"unit": null
+		},
+		"typed.azerty_be.Backslash.shift": {
+			"value": "£",
+			"unit": null
+		},
+		"typed.azerty_be.BracketRight.base": {
+			"value": "$",
+			"unit": null
+		},
+		"typed.azerty_be.BracketRight.shift": {
+			"value": "*",
+			"unit": null
+		},
+		"typed.azerty_be.Comma.base": {
+			"value": ";",
+			"unit": null
+		},
+		"typed.azerty_be.Comma.shift": {
+			"value": ".",
+			"unit": null
+		},
+		"typed.azerty_be.Digit0.base": {
+			"value": "à",
+			"unit": null
+		},
+		"typed.azerty_be.Digit0.shift": {
+			"value": "0",
+			"unit": null
+		},
+		"typed.azerty_be.Digit1.base": {
+			"value": "&",
+			"unit": null
+		},
+		"typed.azerty_be.Digit1.shift": {
+			"value": "1",
+			"unit": null
+		},
+		"typed.azerty_be.Digit2.base": {
+			"value": "é",
+			"unit": null
+		},
+		"typed.azerty_be.Digit2.shift": {
+			"value": "2",
+			"unit": null
+		},
+		"typed.azerty_be.Digit3.base": {
+			"value": "\"",
+			"unit": null
+		},
+		"typed.azerty_be.Digit3.shift": {
+			"value": "3",
+			"unit": null
+		},
+		"typed.azerty_be.Digit4.base": {
+			"value": "'",
+			"unit": null
+		},
+		"typed.azerty_be.Digit4.shift": {
+			"value": "4",
+			"unit": null
+		},
+		"typed.azerty_be.Digit5.base": {
+			"value": "(",
+			"unit": null
+		},
+		"typed.azerty_be.Digit5.shift": {
+			"value": "5",
+			"unit": null
+		},
+		"typed.azerty_be.Digit6.base": {
+			"value": "§",
+			"unit": null
+		},
+		"typed.azerty_be.Digit6.shift": {
+			"value": "6",
+			"unit": null
+		},
+		"typed.azerty_be.Digit7.base": {
+			"value": "è",
+			"unit": null
+		},
+		"typed.azerty_be.Digit7.shift": {
+			"value": "7",
+			"unit": null
+		},
+		"typed.azerty_be.Digit8.base": {
+			"value": "!",
+			"unit": null
+		},
+		"typed.azerty_be.Digit8.shift": {
+			"value": "8",
+			"unit": null
+		},
+		"typed.azerty_be.Digit9.base": {
+			"value": "ç",
+			"unit": null
+		},
+		"typed.azerty_be.Digit9.shift": {
+			"value": "9",
+			"unit": null
+		},
+		"typed.azerty_be.Equal.base": {
+			"value": "-",
+			"unit": null
+		},
+		"typed.azerty_be.Equal.shift": {
+			"value": "_",
+			"unit": null
+		},
+		"typed.azerty_be.IntlBackslash.base": {
+			"value": "<",
+			"unit": null
+		},
+		"typed.azerty_be.IntlBackslash.shift": {
+			"value": ">",
+			"unit": null
+		},
+		"typed.azerty_be.KeyA.base": {
+			"value": "q",
+			"unit": null
+		},
+		"typed.azerty_be.KeyA.shift": {
+			"value": "Q",
+			"unit": null
+		},
+		"typed.azerty_be.KeyB.base": {
+			"value": "b",
+			"unit": null
+		},
+		"typed.azerty_be.KeyB.shift": {
+			"value": "B",
+			"unit": null
+		},
+		"typed.azerty_be.KeyC.base": {
+			"value": "c",
+			"unit": null
+		},
+		"typed.azerty_be.KeyC.shift": {
+			"value": "C",
+			"unit": null
+		},
+		"typed.azerty_be.KeyD.base": {
+			"value": "d",
+			"unit": null
+		},
+		"typed.azerty_be.KeyD.shift": {
+			"value": "D",
+			"unit": null
+		},
+		"typed.azerty_be.KeyE.base": {
+			"value": "e",
+			"unit": null
+		},
+		"typed.azerty_be.KeyE.shift": {
+			"value": "E",
+			"unit": null
+		},
+		"typed.azerty_be.KeyF.base": {
+			"value": "f",
+			"unit": null
+		},
+		"typed.azerty_be.KeyF.shift": {
+			"value": "F",
+			"unit": null
+		},
+		"typed.azerty_be.KeyG.base": {
+			"value": "g",
+			"unit": null
+		},
+		"typed.azerty_be.KeyG.shift": {
+			"value": "G",
+			"unit": null
+		},
+		"typed.azerty_be.KeyH.base": {
+			"value": "h",
+			"unit": null
+		},
+		"typed.azerty_be.KeyH.shift": {
+			"value": "H",
+			"unit": null
+		},
+		"typed.azerty_be.KeyI.base": {
+			"value": "i",
+			"unit": null
+		},
+		"typed.azerty_be.KeyI.shift": {
+			"value": "I",
+			"unit": null
+		},
+		"typed.azerty_be.KeyJ.base": {
+			"value": "j",
+			"unit": null
+		},
+		"typed.azerty_be.KeyJ.shift": {
+			"value": "J",
+			"unit": null
+		},
+		"typed.azerty_be.KeyK.base": {
+			"value": "k",
+			"unit": null
+		},
+		"typed.azerty_be.KeyK.shift": {
+			"value": "K",
+			"unit": null
+		},
+		"typed.azerty_be.KeyL.base": {
+			"value": "l",
+			"unit": null
+		},
+		"typed.azerty_be.KeyL.shift": {
+			"value": "L",
+			"unit": null
+		},
+		"typed.azerty_be.KeyM.base": {
+			"value": ",",
+			"unit": null
+		},
+		"typed.azerty_be.KeyM.shift": {
+			"value": "?",
+			"unit": null
+		},
+		"typed.azerty_be.KeyN.base": {
+			"value": "n",
+			"unit": null
+		},
+		"typed.azerty_be.KeyN.shift": {
+			"value": "N",
+			"unit": null
+		},
+		"typed.azerty_be.KeyO.base": {
+			"value": "o",
+			"unit": null
+		},
+		"typed.azerty_be.KeyO.shift": {
+			"value": "O",
+			"unit": null
+		},
+		"typed.azerty_be.KeyP.base": {
+			"value": "p",
+			"unit": null
+		},
+		"typed.azerty_be.KeyP.shift": {
+			"value": "P",
+			"unit": null
+		},
+		"typed.azerty_be.KeyQ.base": {
+			"value": "a",
+			"unit": null
+		},
+		"typed.azerty_be.KeyQ.shift": {
+			"value": "A",
+			"unit": null
+		},
+		"typed.azerty_be.KeyR.base": {
+			"value": "r",
+			"unit": null
+		},
+		"typed.azerty_be.KeyR.shift": {
+			"value": "R",
+			"unit": null
+		},
+		"typed.azerty_be.KeyS.base": {
+			"value": "s",
+			"unit": null
+		},
+		"typed.azerty_be.KeyS.shift": {
+			"value": "S",
+			"unit": null
+		},
+		"typed.azerty_be.KeyT.base": {
+			"value": "t",
+			"unit": null
+		},
+		"typed.azerty_be.KeyT.shift": {
+			"value": "T",
+			"unit": null
+		},
+		"typed.azerty_be.KeyU.base": {
+			"value": "u",
+			"unit": null
+		},
+		"typed.azerty_be.KeyU.shift": {
+			"value": "U",
+			"unit": null
+		},
+		"typed.azerty_be.KeyV.base": {
+			"value": "v",
+			"unit": null
+		},
+		"typed.azerty_be.KeyV.shift": {
+			"value": "V",
+			"unit": null
+		},
+		"typed.azerty_be.KeyW.base": {
+			"value": "z",
+			"unit": null
+		},
+		"typed.azerty_be.KeyW.shift": {
+			"value": "Z",
+			"unit": null
+		},
+		"typed.azerty_be.KeyX.base": {
+			"value": "x",
+			"unit": null
+		},
+		"typed.azerty_be.KeyX.shift": {
+			"value": "X",
+			"unit": null
+		},
+		"typed.azerty_be.KeyY.base": {
+			"value": "y",
+			"unit": null
+		},
+		"typed.azerty_be.KeyY.shift": {
+			"value": "Y",
+			"unit": null
+		},
+		"typed.azerty_be.KeyZ.base": {
+			"value": "w",
+			"unit": null
+		},
+		"typed.azerty_be.KeyZ.shift": {
+			"value": "W",
+			"unit": null
+		},
+		"typed.azerty_be.Minus.base": {
+			"value": ")",
+			"unit": null
+		},
+		"typed.azerty_be.Minus.shift": {
+			"value": "°",
+			"unit": null
+		},
+		"typed.azerty_be.Period.base": {
+			"value": ":",
+			"unit": null
+		},
+		"typed.azerty_be.Period.shift": {
+			"value": "/",
+			"unit": null
+		},
+		"typed.azerty_be.Quote.base": {
+			"value": "ù",
+			"unit": null
+		},
+		"typed.azerty_be.Quote.shift": {
+			"value": "%",
+			"unit": null
+		},
+		"typed.azerty_be.Semicolon.base": {
+			"value": "m",
+			"unit": null
+		},
+		"typed.azerty_be.Semicolon.shift": {
+			"value": "M",
+			"unit": null
+		},
+		"typed.azerty_be.Slash.base": {
+			"value": "=",
+			"unit": null
+		},
+		"typed.azerty_be.Slash.shift": {
+			"value": "+",
+			"unit": null
+		},
+		"typed.azerty_be.Space.base": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.azerty_be.Space.shift": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.qwerty.Backquote.base": {
+			"value": "`",
+			"unit": null
+		},
+		"typed.qwerty.Backquote.shift": {
+			"value": "~",
+			"unit": null
+		},
+		"typed.qwerty.Backslash.base": {
+			"value": "\\",
+			"unit": null
+		},
+		"typed.qwerty.Backslash.shift": {
+			"value": "|",
+			"unit": null
+		},
+		"typed.qwerty.BracketLeft.base": {
+			"value": "[",
+			"unit": null
+		},
+		"typed.qwerty.BracketLeft.shift": {
+			"value": "{",
+			"unit": null
+		},
+		"typed.qwerty.BracketRight.base": {
+			"value": "]",
+			"unit": null
+		},
+		"typed.qwerty.BracketRight.shift": {
+			"value": "}",
+			"unit": null
+		},
+		"typed.qwerty.Comma.base": {
+			"value": ",",
+			"unit": null
+		},
+		"typed.qwerty.Comma.shift": {
+			"value": "<",
+			"unit": null
+		},
+		"typed.qwerty.Digit0.base": {
+			"value": "0",
+			"unit": null
+		},
+		"typed.qwerty.Digit0.shift": {
+			"value": ")",
+			"unit": null
+		},
+		"typed.qwerty.Digit1.base": {
+			"value": "1",
+			"unit": null
+		},
+		"typed.qwerty.Digit1.shift": {
+			"value": "!",
+			"unit": null
+		},
+		"typed.qwerty.Digit2.base": {
+			"value": "2",
+			"unit": null
+		},
+		"typed.qwerty.Digit2.shift": {
+			"value": "@",
+			"unit": null
+		},
+		"typed.qwerty.Digit3.base": {
+			"value": "3",
+			"unit": null
+		},
+		"typed.qwerty.Digit3.shift": {
+			"value": "#",
+			"unit": null
+		},
+		"typed.qwerty.Digit4.base": {
+			"value": "4",
+			"unit": null
+		},
+		"typed.qwerty.Digit4.shift": {
+			"value": "$",
+			"unit": null
+		},
+		"typed.qwerty.Digit5.base": {
+			"value": "5",
+			"unit": null
+		},
+		"typed.qwerty.Digit5.shift": {
+			"value": "%",
+			"unit": null
+		},
+		"typed.qwerty.Digit6.base": {
+			"value": "6",
+			"unit": null
+		},
+		"typed.qwerty.Digit6.shift": {
+			"value": "^",
+			"unit": null
+		},
+		"typed.qwerty.Digit7.base": {
+			"value": "7",
+			"unit": null
+		},
+		"typed.qwerty.Digit7.shift": {
+			"value": "&",
+			"unit": null
+		},
+		"typed.qwerty.Digit8.base": {
+			"value": "8",
+			"unit": null
+		},
+		"typed.qwerty.Digit8.shift": {
+			"value": "*",
+			"unit": null
+		},
+		"typed.qwerty.Digit9.base": {
+			"value": "9",
+			"unit": null
+		},
+		"typed.qwerty.Digit9.shift": {
+			"value": "(",
+			"unit": null
+		},
+		"typed.qwerty.Equal.base": {
+			"value": "=",
+			"unit": null
+		},
+		"typed.qwerty.Equal.shift": {
+			"value": "+",
+			"unit": null
+		},
+		"typed.qwerty.IntlBackslash.base": {
+			"value": "\\",
+			"unit": null
+		},
+		"typed.qwerty.IntlBackslash.shift": {
+			"value": "|",
+			"unit": null
+		},
+		"typed.qwerty.KeyA.base": {
+			"value": "a",
+			"unit": null
+		},
+		"typed.qwerty.KeyA.shift": {
+			"value": "A",
+			"unit": null
+		},
+		"typed.qwerty.KeyB.base": {
+			"value": "b",
+			"unit": null
+		},
+		"typed.qwerty.KeyB.shift": {
+			"value": "B",
+			"unit": null
+		},
+		"typed.qwerty.KeyC.base": {
+			"value": "c",
+			"unit": null
+		},
+		"typed.qwerty.KeyC.shift": {
+			"value": "C",
+			"unit": null
+		},
+		"typed.qwerty.KeyD.base": {
+			"value": "d",
+			"unit": null
+		},
+		"typed.qwerty.KeyD.shift": {
+			"value": "D",
+			"unit": null
+		},
+		"typed.qwerty.KeyE.base": {
+			"value": "e",
+			"unit": null
+		},
+		"typed.qwerty.KeyE.shift": {
+			"value": "E",
+			"unit": null
+		},
+		"typed.qwerty.KeyF.base": {
+			"value": "f",
+			"unit": null
+		},
+		"typed.qwerty.KeyF.shift": {
+			"value": "F",
+			"unit": null
+		},
+		"typed.qwerty.KeyG.base": {
+			"value": "g",
+			"unit": null
+		},
+		"typed.qwerty.KeyG.shift": {
+			"value": "G",
+			"unit": null
+		},
+		"typed.qwerty.KeyH.base": {
+			"value": "h",
+			"unit": null
+		},
+		"typed.qwerty.KeyH.shift": {
+			"value": "H",
+			"unit": null
+		},
+		"typed.qwerty.KeyI.base": {
+			"value": "i",
+			"unit": null
+		},
+		"typed.qwerty.KeyI.shift": {
+			"value": "I",
+			"unit": null
+		},
+		"typed.qwerty.KeyJ.base": {
+			"value": "j",
+			"unit": null
+		},
+		"typed.qwerty.KeyJ.shift": {
+			"value": "J",
+			"unit": null
+		},
+		"typed.qwerty.KeyK.base": {
+			"value": "k",
+			"unit": null
+		},
+		"typed.qwerty.KeyK.shift": {
+			"value": "K",
+			"unit": null
+		},
+		"typed.qwerty.KeyL.base": {
+			"value": "l",
+			"unit": null
+		},
+		"typed.qwerty.KeyL.shift": {
+			"value": "L",
+			"unit": null
+		},
+		"typed.qwerty.KeyM.base": {
+			"value": "m",
+			"unit": null
+		},
+		"typed.qwerty.KeyM.shift": {
+			"value": "M",
+			"unit": null
+		},
+		"typed.qwerty.KeyN.base": {
+			"value": "n",
+			"unit": null
+		},
+		"typed.qwerty.KeyN.shift": {
+			"value": "N",
+			"unit": null
+		},
+		"typed.qwerty.KeyO.base": {
+			"value": "o",
+			"unit": null
+		},
+		"typed.qwerty.KeyO.shift": {
+			"value": "O",
+			"unit": null
+		},
+		"typed.qwerty.KeyP.base": {
+			"value": "p",
+			"unit": null
+		},
+		"typed.qwerty.KeyP.shift": {
+			"value": "P",
+			"unit": null
+		},
+		"typed.qwerty.KeyQ.base": {
+			"value": "q",
+			"unit": null
+		},
+		"typed.qwerty.KeyQ.shift": {
+			"value": "Q",
+			"unit": null
+		},
+		"typed.qwerty.KeyR.base": {
+			"value": "r",
+			"unit": null
+		},
+		"typed.qwerty.KeyR.shift": {
+			"value": "R",
+			"unit": null
+		},
+		"typed.qwerty.KeyS.base": {
+			"value": "s",
+			"unit": null
+		},
+		"typed.qwerty.KeyS.shift": {
+			"value": "S",
+			"unit": null
+		},
+		"typed.qwerty.KeyT.base": {
+			"value": "t",
+			"unit": null
+		},
+		"typed.qwerty.KeyT.shift": {
+			"value": "T",
+			"unit": null
+		},
+		"typed.qwerty.KeyU.base": {
+			"value": "u",
+			"unit": null
+		},
+		"typed.qwerty.KeyU.shift": {
+			"value": "U",
+			"unit": null
+		},
+		"typed.qwerty.KeyV.base": {
+			"value": "v",
+			"unit": null
+		},
+		"typed.qwerty.KeyV.shift": {
+			"value": "V",
+			"unit": null
+		},
+		"typed.qwerty.KeyW.base": {
+			"value": "w",
+			"unit": null
+		},
+		"typed.qwerty.KeyW.shift": {
+			"value": "W",
+			"unit": null
+		},
+		"typed.qwerty.KeyX.base": {
+			"value": "x",
+			"unit": null
+		},
+		"typed.qwerty.KeyX.shift": {
+			"value": "X",
+			"unit": null
+		},
+		"typed.qwerty.KeyY.base": {
+			"value": "y",
+			"unit": null
+		},
+		"typed.qwerty.KeyY.shift": {
+			"value": "Y",
+			"unit": null
+		},
+		"typed.qwerty.KeyZ.base": {
+			"value": "z",
+			"unit": null
+		},
+		"typed.qwerty.KeyZ.shift": {
+			"value": "Z",
+			"unit": null
+		},
+		"typed.qwerty.Minus.base": {
+			"value": "-",
+			"unit": null
+		},
+		"typed.qwerty.Minus.shift": {
+			"value": "_",
+			"unit": null
+		},
+		"typed.qwerty.Period.base": {
+			"value": ".",
+			"unit": null
+		},
+		"typed.qwerty.Period.shift": {
+			"value": ">",
+			"unit": null
+		},
+		"typed.qwerty.Quote.base": {
+			"value": "'",
+			"unit": null
+		},
+		"typed.qwerty.Quote.shift": {
+			"value": "\"",
+			"unit": null
+		},
+		"typed.qwerty.Semicolon.base": {
+			"value": ";",
+			"unit": null
+		},
+		"typed.qwerty.Semicolon.shift": {
+			"value": ":",
+			"unit": null
+		},
+		"typed.qwerty.Slash.base": {
+			"value": "/",
+			"unit": null
+		},
+		"typed.qwerty.Slash.shift": {
+			"value": "?",
+			"unit": null
+		},
+		"typed.qwerty.Space.base": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.qwerty.Space.shift": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Backquote.base": {
+			"value": "º",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Backquote.shift": {
+			"value": "ª",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Backslash.base": {
+			"value": "ç",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Backslash.shift": {
+			"value": "Ç",
+			"unit": null
+		},
+		"typed.qwerty_spanish.BracketRight.base": {
+			"value": "+",
+			"unit": null
+		},
+		"typed.qwerty_spanish.BracketRight.shift": {
+			"value": "*",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Comma.base": {
+			"value": ",",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Comma.shift": {
+			"value": ";",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit0.base": {
+			"value": "0",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit0.shift": {
+			"value": "=",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit1.base": {
+			"value": "1",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit1.shift": {
+			"value": "!",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit2.base": {
+			"value": "2",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit2.shift": {
+			"value": "\"",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit3.base": {
+			"value": "3",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit3.shift": {
+			"value": "·",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit4.base": {
+			"value": "4",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit4.shift": {
+			"value": "$",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit5.base": {
+			"value": "5",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit5.shift": {
+			"value": "%",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit6.base": {
+			"value": "6",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit6.shift": {
+			"value": "&",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit7.base": {
+			"value": "7",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit7.shift": {
+			"value": "/",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit8.base": {
+			"value": "8",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit8.shift": {
+			"value": "(",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit9.base": {
+			"value": "9",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Digit9.shift": {
+			"value": ")",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Equal.base": {
+			"value": "¡",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Equal.shift": {
+			"value": "¿",
+			"unit": null
+		},
+		"typed.qwerty_spanish.IntlBackslash.base": {
+			"value": "<",
+			"unit": null
+		},
+		"typed.qwerty_spanish.IntlBackslash.shift": {
+			"value": ">",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyA.base": {
+			"value": "a",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyA.shift": {
+			"value": "A",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyB.base": {
+			"value": "b",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyB.shift": {
+			"value": "B",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyC.base": {
+			"value": "c",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyC.shift": {
+			"value": "C",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyD.base": {
+			"value": "d",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyD.shift": {
+			"value": "D",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyE.base": {
+			"value": "e",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyE.shift": {
+			"value": "E",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyF.base": {
+			"value": "f",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyF.shift": {
+			"value": "F",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyG.base": {
+			"value": "g",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyG.shift": {
+			"value": "G",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyH.base": {
+			"value": "h",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyH.shift": {
+			"value": "H",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyI.base": {
+			"value": "i",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyI.shift": {
+			"value": "I",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyJ.base": {
+			"value": "j",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyJ.shift": {
+			"value": "J",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyK.base": {
+			"value": "k",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyK.shift": {
+			"value": "K",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyL.base": {
+			"value": "l",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyL.shift": {
+			"value": "L",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyM.base": {
+			"value": "m",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyM.shift": {
+			"value": "M",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyN.base": {
+			"value": "n",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyN.shift": {
+			"value": "N",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyO.base": {
+			"value": "o",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyO.shift": {
+			"value": "O",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyP.base": {
+			"value": "p",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyP.shift": {
+			"value": "P",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyQ.base": {
+			"value": "q",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyQ.shift": {
+			"value": "Q",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyR.base": {
+			"value": "r",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyR.shift": {
+			"value": "R",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyS.base": {
+			"value": "s",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyS.shift": {
+			"value": "S",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyT.base": {
+			"value": "t",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyT.shift": {
+			"value": "T",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyU.base": {
+			"value": "u",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyU.shift": {
+			"value": "U",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyV.base": {
+			"value": "v",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyV.shift": {
+			"value": "V",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyW.base": {
+			"value": "w",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyW.shift": {
+			"value": "W",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyX.base": {
+			"value": "x",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyX.shift": {
+			"value": "X",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyY.base": {
+			"value": "y",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyY.shift": {
+			"value": "Y",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyZ.base": {
+			"value": "z",
+			"unit": null
+		},
+		"typed.qwerty_spanish.KeyZ.shift": {
+			"value": "Z",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Minus.base": {
+			"value": "'",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Minus.shift": {
+			"value": "?",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Period.base": {
+			"value": ".",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Period.shift": {
+			"value": ":",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Semicolon.base": {
+			"value": "ñ",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Semicolon.shift": {
+			"value": "Ñ",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Slash.base": {
+			"value": "-",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Slash.shift": {
+			"value": "_",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Space.base": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.qwerty_spanish.Space.shift": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.qwertz.Backquote.shift": {
+			"value": "°",
+			"unit": null
+		},
+		"typed.qwertz.Backslash.base": {
+			"value": "#",
+			"unit": null
+		},
+		"typed.qwertz.Backslash.shift": {
+			"value": "'",
+			"unit": null
+		},
+		"typed.qwertz.BracketLeft.base": {
+			"value": "ü",
+			"unit": null
+		},
+		"typed.qwertz.BracketLeft.shift": {
+			"value": "Ü",
+			"unit": null
+		},
+		"typed.qwertz.BracketRight.base": {
+			"value": "+",
+			"unit": null
+		},
+		"typed.qwertz.BracketRight.shift": {
+			"value": "*",
+			"unit": null
+		},
+		"typed.qwertz.Comma.base": {
+			"value": ",",
+			"unit": null
+		},
+		"typed.qwertz.Comma.shift": {
+			"value": ";",
+			"unit": null
+		},
+		"typed.qwertz.Digit0.base": {
+			"value": "0",
+			"unit": null
+		},
+		"typed.qwertz.Digit0.shift": {
+			"value": "=",
+			"unit": null
+		},
+		"typed.qwertz.Digit1.base": {
+			"value": "1",
+			"unit": null
+		},
+		"typed.qwertz.Digit1.shift": {
+			"value": "!",
+			"unit": null
+		},
+		"typed.qwertz.Digit2.base": {
+			"value": "2",
+			"unit": null
+		},
+		"typed.qwertz.Digit2.shift": {
+			"value": "\"",
+			"unit": null
+		},
+		"typed.qwertz.Digit3.base": {
+			"value": "3",
+			"unit": null
+		},
+		"typed.qwertz.Digit3.shift": {
+			"value": "§",
+			"unit": null
+		},
+		"typed.qwertz.Digit4.base": {
+			"value": "4",
+			"unit": null
+		},
+		"typed.qwertz.Digit4.shift": {
+			"value": "$",
+			"unit": null
+		},
+		"typed.qwertz.Digit5.base": {
+			"value": "5",
+			"unit": null
+		},
+		"typed.qwertz.Digit5.shift": {
+			"value": "%",
+			"unit": null
+		},
+		"typed.qwertz.Digit6.base": {
+			"value": "6",
+			"unit": null
+		},
+		"typed.qwertz.Digit6.shift": {
+			"value": "&",
+			"unit": null
+		},
+		"typed.qwertz.Digit7.base": {
+			"value": "7",
+			"unit": null
+		},
+		"typed.qwertz.Digit7.shift": {
+			"value": "/",
+			"unit": null
+		},
+		"typed.qwertz.Digit8.base": {
+			"value": "8",
+			"unit": null
+		},
+		"typed.qwertz.Digit8.shift": {
+			"value": "(",
+			"unit": null
+		},
+		"typed.qwertz.Digit9.base": {
+			"value": "9",
+			"unit": null
+		},
+		"typed.qwertz.Digit9.shift": {
+			"value": ")",
+			"unit": null
+		},
+		"typed.qwertz.IntlBackslash.base": {
+			"value": "<",
+			"unit": null
+		},
+		"typed.qwertz.IntlBackslash.shift": {
+			"value": ">",
+			"unit": null
+		},
+		"typed.qwertz.KeyA.base": {
+			"value": "a",
+			"unit": null
+		},
+		"typed.qwertz.KeyA.shift": {
+			"value": "A",
+			"unit": null
+		},
+		"typed.qwertz.KeyB.base": {
+			"value": "b",
+			"unit": null
+		},
+		"typed.qwertz.KeyB.shift": {
+			"value": "B",
+			"unit": null
+		},
+		"typed.qwertz.KeyC.base": {
+			"value": "c",
+			"unit": null
+		},
+		"typed.qwertz.KeyC.shift": {
+			"value": "C",
+			"unit": null
+		},
+		"typed.qwertz.KeyD.base": {
+			"value": "d",
+			"unit": null
+		},
+		"typed.qwertz.KeyD.shift": {
+			"value": "D",
+			"unit": null
+		},
+		"typed.qwertz.KeyE.base": {
+			"value": "e",
+			"unit": null
+		},
+		"typed.qwertz.KeyE.shift": {
+			"value": "E",
+			"unit": null
+		},
+		"typed.qwertz.KeyF.base": {
+			"value": "f",
+			"unit": null
+		},
+		"typed.qwertz.KeyF.shift": {
+			"value": "F",
+			"unit": null
+		},
+		"typed.qwertz.KeyG.base": {
+			"value": "g",
+			"unit": null
+		},
+		"typed.qwertz.KeyG.shift": {
+			"value": "G",
+			"unit": null
+		},
+		"typed.qwertz.KeyH.base": {
+			"value": "h",
+			"unit": null
+		},
+		"typed.qwertz.KeyH.shift": {
+			"value": "H",
+			"unit": null
+		},
+		"typed.qwertz.KeyI.base": {
+			"value": "i",
+			"unit": null
+		},
+		"typed.qwertz.KeyI.shift": {
+			"value": "I",
+			"unit": null
+		},
+		"typed.qwertz.KeyJ.base": {
+			"value": "j",
+			"unit": null
+		},
+		"typed.qwertz.KeyJ.shift": {
+			"value": "J",
+			"unit": null
+		},
+		"typed.qwertz.KeyK.base": {
+			"value": "k",
+			"unit": null
+		},
+		"typed.qwertz.KeyK.shift": {
+			"value": "K",
+			"unit": null
+		},
+		"typed.qwertz.KeyL.base": {
+			"value": "l",
+			"unit": null
+		},
+		"typed.qwertz.KeyL.shift": {
+			"value": "L",
+			"unit": null
+		},
+		"typed.qwertz.KeyM.base": {
+			"value": "m",
+			"unit": null
+		},
+		"typed.qwertz.KeyM.shift": {
+			"value": "M",
+			"unit": null
+		},
+		"typed.qwertz.KeyN.base": {
+			"value": "n",
+			"unit": null
+		},
+		"typed.qwertz.KeyN.shift": {
+			"value": "N",
+			"unit": null
+		},
+		"typed.qwertz.KeyO.base": {
+			"value": "o",
+			"unit": null
+		},
+		"typed.qwertz.KeyO.shift": {
+			"value": "O",
+			"unit": null
+		},
+		"typed.qwertz.KeyP.base": {
+			"value": "p",
+			"unit": null
+		},
+		"typed.qwertz.KeyP.shift": {
+			"value": "P",
+			"unit": null
+		},
+		"typed.qwertz.KeyQ.base": {
+			"value": "q",
+			"unit": null
+		},
+		"typed.qwertz.KeyQ.shift": {
+			"value": "Q",
+			"unit": null
+		},
+		"typed.qwertz.KeyR.base": {
+			"value": "r",
+			"unit": null
+		},
+		"typed.qwertz.KeyR.shift": {
+			"value": "R",
+			"unit": null
+		},
+		"typed.qwertz.KeyS.base": {
+			"value": "s",
+			"unit": null
+		},
+		"typed.qwertz.KeyS.shift": {
+			"value": "S",
+			"unit": null
+		},
+		"typed.qwertz.KeyT.base": {
+			"value": "t",
+			"unit": null
+		},
+		"typed.qwertz.KeyT.shift": {
+			"value": "T",
+			"unit": null
+		},
+		"typed.qwertz.KeyU.base": {
+			"value": "u",
+			"unit": null
+		},
+		"typed.qwertz.KeyU.shift": {
+			"value": "U",
+			"unit": null
+		},
+		"typed.qwertz.KeyV.base": {
+			"value": "v",
+			"unit": null
+		},
+		"typed.qwertz.KeyV.shift": {
+			"value": "V",
+			"unit": null
+		},
+		"typed.qwertz.KeyW.base": {
+			"value": "w",
+			"unit": null
+		},
+		"typed.qwertz.KeyW.shift": {
+			"value": "W",
+			"unit": null
+		},
+		"typed.qwertz.KeyX.base": {
+			"value": "x",
+			"unit": null
+		},
+		"typed.qwertz.KeyX.shift": {
+			"value": "X",
+			"unit": null
+		},
+		"typed.qwertz.KeyY.base": {
+			"value": "z",
+			"unit": null
+		},
+		"typed.qwertz.KeyY.shift": {
+			"value": "Z",
+			"unit": null
+		},
+		"typed.qwertz.KeyZ.base": {
+			"value": "y",
+			"unit": null
+		},
+		"typed.qwertz.KeyZ.shift": {
+			"value": "Y",
+			"unit": null
+		},
+		"typed.qwertz.Minus.base": {
+			"value": "ß",
+			"unit": null
+		},
+		"typed.qwertz.Minus.shift": {
+			"value": "?",
+			"unit": null
+		},
+		"typed.qwertz.Period.base": {
+			"value": ".",
+			"unit": null
+		},
+		"typed.qwertz.Period.shift": {
+			"value": ":",
+			"unit": null
+		},
+		"typed.qwertz.Quote.base": {
+			"value": "ä",
+			"unit": null
+		},
+		"typed.qwertz.Quote.shift": {
+			"value": "Ä",
+			"unit": null
+		},
+		"typed.qwertz.Semicolon.base": {
+			"value": "ö",
+			"unit": null
+		},
+		"typed.qwertz.Semicolon.shift": {
+			"value": "Ö",
+			"unit": null
+		},
+		"typed.qwertz.Slash.base": {
+			"value": "-",
+			"unit": null
+		},
+		"typed.qwertz.Slash.shift": {
+			"value": "_",
+			"unit": null
+		},
+		"typed.qwertz.Space.base": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.qwertz.Space.shift": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Backquote.base": {
+			"value": "§",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Backquote.shift": {
+			"value": "°",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Backslash.base": {
+			"value": "$",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Backslash.shift": {
+			"value": "£",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.BracketLeft.base": {
+			"value": "è",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.BracketLeft.shift": {
+			"value": "ü",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.BracketRight.shift": {
+			"value": "!",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Comma.base": {
+			"value": ",",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Comma.shift": {
+			"value": ";",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit0.base": {
+			"value": "0",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit0.shift": {
+			"value": "=",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit1.base": {
+			"value": "1",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit1.shift": {
+			"value": "+",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit2.base": {
+			"value": "2",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit2.shift": {
+			"value": "\"",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit3.base": {
+			"value": "3",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit3.shift": {
+			"value": "*",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit4.base": {
+			"value": "4",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit4.shift": {
+			"value": "ç",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit5.base": {
+			"value": "5",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit5.shift": {
+			"value": "%",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit6.base": {
+			"value": "6",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit6.shift": {
+			"value": "&",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit7.base": {
+			"value": "7",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit7.shift": {
+			"value": "/",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit8.base": {
+			"value": "8",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit8.shift": {
+			"value": "(",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit9.base": {
+			"value": "9",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Digit9.shift": {
+			"value": ")",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.IntlBackslash.base": {
+			"value": "<",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.IntlBackslash.shift": {
+			"value": ">",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyA.base": {
+			"value": "a",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyA.shift": {
+			"value": "A",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyB.base": {
+			"value": "b",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyB.shift": {
+			"value": "B",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyC.base": {
+			"value": "c",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyC.shift": {
+			"value": "C",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyD.base": {
+			"value": "d",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyD.shift": {
+			"value": "D",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyE.base": {
+			"value": "e",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyE.shift": {
+			"value": "E",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyF.base": {
+			"value": "f",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyF.shift": {
+			"value": "F",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyG.base": {
+			"value": "g",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyG.shift": {
+			"value": "G",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyH.base": {
+			"value": "h",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyH.shift": {
+			"value": "H",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyI.base": {
+			"value": "i",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyI.shift": {
+			"value": "I",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyJ.base": {
+			"value": "j",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyJ.shift": {
+			"value": "J",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyK.base": {
+			"value": "k",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyK.shift": {
+			"value": "K",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyL.base": {
+			"value": "l",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyL.shift": {
+			"value": "L",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyM.base": {
+			"value": "m",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyM.shift": {
+			"value": "M",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyN.base": {
+			"value": "n",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyN.shift": {
+			"value": "N",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyO.base": {
+			"value": "o",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyO.shift": {
+			"value": "O",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyP.base": {
+			"value": "p",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyP.shift": {
+			"value": "P",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyQ.base": {
+			"value": "q",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyQ.shift": {
+			"value": "Q",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyR.base": {
+			"value": "r",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyR.shift": {
+			"value": "R",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyS.base": {
+			"value": "s",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyS.shift": {
+			"value": "S",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyT.base": {
+			"value": "t",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyT.shift": {
+			"value": "T",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyU.base": {
+			"value": "u",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyU.shift": {
+			"value": "U",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyV.base": {
+			"value": "v",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyV.shift": {
+			"value": "V",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyW.base": {
+			"value": "w",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyW.shift": {
+			"value": "W",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyX.base": {
+			"value": "x",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyX.shift": {
+			"value": "X",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyY.base": {
+			"value": "z",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyY.shift": {
+			"value": "Z",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyZ.base": {
+			"value": "y",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.KeyZ.shift": {
+			"value": "Y",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Minus.base": {
+			"value": "'",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Minus.shift": {
+			"value": "?",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Period.base": {
+			"value": ".",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Period.shift": {
+			"value": ":",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Quote.base": {
+			"value": "à",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Quote.shift": {
+			"value": "ä",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Semicolon.base": {
+			"value": "é",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Semicolon.shift": {
+			"value": "ö",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Slash.base": {
+			"value": "-",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Slash.shift": {
+			"value": "_",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Space.base": {
+			"value": " ",
+			"unit": null
+		},
+		"typed.qwertz_ch_fr.Space.shift": {
+			"value": " ",
+			"unit": null
 		}
 	},
 	"sources": {
@@ -43606,9 +46454,18 @@
 		"examples.top_letters.fr_subtitles_words": "packages/analysis/analyzer/_generated/corpus_fr_subtitles_words.js",
 		"examples.top_letters.fr_tatoeba_all": "packages/analysis/analyzer/_generated/corpus_fr_tatoeba_all.js",
 		"examples.top_letters.fr_wikipedia_1m": "packages/analysis/analyzer/_generated/corpus_fr_wikipedia_1m.js",
+		"exchange": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"hotstrings": "apps/site/src/web/content/data/_generated/site_content.json",
+		"key_use": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",
 		"layout": "packages/layout/layouts/catalog/common/index.json",
 		"platforms": "apps/site/src/web/content/data/_generated/site_content.json",
-		"tap_hold": "apps/ergoptia/src/_shared/core/timing/data/constants.toml"
+		"same_finger": "packages/analysis/analyzer/src/common/analysis_engine.js",
+		"tap_hold": "apps/ergoptia/src/_shared/core/timing/data/constants.toml",
+		"typed.azerty": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",
+		"typed.azerty_be": "packages/analysis/analyzer/catalog/common/layout_library.json",
+		"typed.qwerty": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",
+		"typed.qwerty_spanish": "packages/analysis/analyzer/catalog/common/layout_library.json",
+		"typed.qwertz": "packages/analysis/analyzer/catalog/common/layout_library.json",
+		"typed.qwertz_ch_fr": "packages/analysis/analyzer/catalog/common/layout_library.json"
 	}
 }
