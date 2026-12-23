@@ -32,9 +32,10 @@ end
 --- Creates the ports of one ledger.
 --- @param path string Absolute path of data.sql.
 --- @param is_idle function Whether no ingest batch is waiting to be appended.
+--- @param stage_suffix string|nil The stage's own suffix; two rewrites never share one.
 --- @return table files
-function M.new(path, is_idle)
-	local stage = path .. M.STAGE_SUFFIX
+function M.new(path, is_idle, stage_suffix)
+	local stage = path .. (stage_suffix or M.STAGE_SUFFIX)
 	-- nil before the flush of the finished stage, then "pending" or "done"
 	local flush = nil
 	local files = { stage = stage }
@@ -63,11 +64,11 @@ function M.new(path, is_idle)
 	local function start_flush()
 		flush = "pending"
 		local task = ShellRunner.spawn("/bin/sync", {}, function(exit_code)
-			if exit_code ~= 0 then Logger.warn(LOG, "The sealed ledger was not flushed to disk before its publication.") end
+			if exit_code ~= 0 then Logger.warn(LOG, "The rewritten ledger was not flushed to disk before its publication.") end
 			flush = "done"
 		end)
 		if type(task) ~= "table" or task.start() ~= true then
-			Logger.warn(LOG, "The sealed ledger could not be flushed to disk before its publication.")
+			Logger.warn(LOG, "The rewritten ledger could not be flushed to disk before its publication.")
 			flush = "done"
 		end
 	end
