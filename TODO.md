@@ -409,8 +409,8 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the 1.1 GB reader image each time (copy of the store: 1234 → 734 MB peak working set, 160 → 95 s). The stall line now
   names the network, sensor and ingest timers, says when the slowest segment covers less than half of the hold, and
   counts the window events dispatched over the gap. Left: (a) stalls came 15 s apart (71 of 179 gaps, 7 expected by
-  chance), the Wi-Fi poll's cadence: once the next report names `KL.NetWifi` as the culprit (`stall_memory_pressure`
-  in TODO-tests-windows.md), move that poll off the hook's thread (`WlanOpenHandle` is an RPC there); (b) the warm-up worker still maps the whole reader image (734 MB of
+  chance), the Wi-Fi poll's cadence: that poll has its own
+  thread since 2026-12-23 (`stall_memory_pressure` in TODO-tests-windows.md tells whether they stop); (b) the warm-up worker still maps the whole reader image (734 MB of
   working set, 1.7 GB of commit on a 1.13 GB image): the historical half of the projection could read the read-only
   image through its bounded page cache (199 MB when no new ledger byte exists) whenever the refresh touched today only.
   The exported diagnostics report of that day still opened with the former product name: the heading now comes from
