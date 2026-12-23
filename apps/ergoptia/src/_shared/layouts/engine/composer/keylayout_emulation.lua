@@ -563,6 +563,7 @@ local function row_emulated(session, code)
 	local row = session.rows[code]
 	return row == nil or session.config.row_on[row] == true
 end
+M.row_emulated = row_emulated
 
 --- The character a Ctrl, Alt or Win chord on a key sends while the emulation
 --- runs, without changing the session: a keyboard shortcut slot matches it, as
@@ -609,37 +610,6 @@ function M.legend(session, code)
 	local shift = config.swaps[false][code] == true
 	local resolved = M.resolve(session.model, session.model.levels[combo_key(shift, false, false)], mac)
 	return resolved.kind == "none" and "" or resolved.text
-end
-
---- What the emulation types on every key from the neutral state, level by
---- level, for the keyboard map window: M.legend's rules (rows, digit order) on
---- the shifted and AltGr levels too. Reads the session without changing it.
---- @param session table A configured session.
---- @return table levels { base, shift, altgr, shift_altgr }, each
----   { code = text, or { dead = its accent } }; no AltGr level while the
----   emulation leaves AltGr to the OS layout.
-function M.levels(session)
-	local config = session.config
-	if config == nil then error("The emulation session is not configured.") end
-	local levels = {}
-	for _, level in ipairs({ { "base", false, false }, { "shift", true, false },
-		{ "altgr", false, true }, { "shift_altgr", true, true } }) do
-		local name, shift, option = level[1], level[2], level[3]
-		if config.base and (not option or config.alt_gr) then
-			local cells = {}
-			for code, mac in pairs(session.model.mac_codes) do
-				if row_emulated(session, code) then
-					local held = shift
-					if not option and config.swaps[false][code] == true then held = not shift end
-					local found = M.resolve(session.model, session.model.levels[combo_key(held, false, option)], mac)
-					if found.kind == "text" then cells[code] = found.text
-					elseif found.kind == "dead" then cells[code] = { dead = found.text } end
-				end
-			end
-			levels[name] = cells
-		end
-	end
-	return levels
 end
 
 --- Types one layout level and advances the state machine.

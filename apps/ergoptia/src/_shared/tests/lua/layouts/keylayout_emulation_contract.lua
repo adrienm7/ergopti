@@ -27,6 +27,7 @@ end
 function M.register(helpers, shared)
 	local Json = require("core.text.engine.json")
 	local Emulation = require("layouts.engine.composer.keylayout_emulation")
+	local EmulationLevels = require("layouts.engine.composer.emulation_levels")
 
 	local keycodes = Json.decode(read_all(shared("layouts/data/mac_keycodes.json")))
 	local registry = Json.decode_lossless(read_all(shared("layouts/data/keycodes/physical_keys.json")))
@@ -148,7 +149,7 @@ function M.register(helpers, shared)
 
 		helpers.it("(keyboard-map-levels) every character key of the layout is given on its first level", function()
 			local live = session("ergopti")
-			local levels = Emulation.levels(live)
+			local levels = EmulationLevels.of(live)
 			local missing = {}
 			for code in ("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote "
 				.. "IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal"):gmatch("%S+") do
@@ -158,7 +159,7 @@ function M.register(helpers, shared)
 			end
 			helpers.assert_eq(table.concat(missing, " "), "", "a key the layout has must not look empty")
 			helpers.assert_eq(levels.base.Digit1 ~= nil and levels.shift.Digit1 ~= nil and levels.altgr.KeyQ ~= nil, true)
-			helpers.assert_nil(Emulation.levels(session("ergopti", { emulate_top_row = false })).base.KeyQ,
+			helpers.assert_nil(EmulationLevels.of(session("ergopti", { emulate_top_row = false })).base.KeyQ,
 				"a row switched off is the system layout's")
 		end)
 

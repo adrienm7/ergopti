@@ -9026,9 +9026,11 @@ console.log(
 		assert.equal(generated[name], undefined, 'retired action submenu output: ' + name);
 	}
 	const source = readSourceFile(repoPaths.abs('ergoptia.macos', 'tap_hold/ui/menu_tap_holds.lua'));
+	const picker = readSourceFile(repoPaths.abs('ergoptia.macos', 'tap_hold/ui/slot_picker.lua'));
 	assert(!source.includes('build_action_picker'), 'no native action submenu builder remains');
 	assert(
-		source.includes('require("shortcuts.ui.action_picker").open('),
+		source.includes('SlotPicker.open(') &&
+			picker.includes('require("shortcuts.ui.action_picker").open('),
 		'the slots open the shared picker'
 	);
 	console.log('[OK] macOS remap slots: shared action picker, no action submenu declaration.');

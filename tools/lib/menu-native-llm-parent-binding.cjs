@@ -741,7 +741,8 @@ function closedModuleExport(unit, lex, rootPositions) {
 		SaveFailure: 'settings.engine.publication.save_failure',
 		LabelValue: 'core.i18n.engine.label_value',
 		KeyNames: 'platform.input.keycodes.key_names',
-		SettingEditors: 'keyboard.engine.setting_editors'
+		SettingEditors: 'keyboard.engine.setting_editors',
+		DelayPrompts: 'tap_hold.ui.delay_prompts'
 	};
 	const constants = new Set(['M', 'LOG', 'MS_PER_SEC', 'PERSONAL_CATEGORY', 'ok_mm']);
 	const tokens = unit.tokens,

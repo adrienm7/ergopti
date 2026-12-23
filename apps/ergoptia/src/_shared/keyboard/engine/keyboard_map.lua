@@ -54,7 +54,7 @@ end
 --- @param system string|nil The name of the system's layout.
 --- @param base table What it types unshifted: W3C code -> text, or { dead = its accent }.
 --- @param emulated string|nil The emulated layout's id.
---- @param levels table|nil keylayout_emulation M.levels' shape; nil without emulation.
+--- @param levels table|nil emulation_levels M.of's shape; nil without emulation.
 --- @return string name
 --- @return table levels
 function M.over_system(system, base, emulated, levels)
@@ -65,8 +65,8 @@ function M.over_system(system, base, emulated, levels)
 end
 
 --- Starts a snapshot.
---- @param opts table { os, paused, layout = the layout's name, levels = keylayout_emulation
----   M.levels' shape, label = function(action) -> its label, hold_label = function(modifiers)
+--- @param opts table { os, paused, layout = the layout's name, levels = emulation_levels
+---   M.of's shape, label = function(action) -> its label, hold_label = function(modifiers)
 ---   -> the name of held modifiers such as "ctrl+shift" }
 --- @return table builder
 function M.new(opts)
