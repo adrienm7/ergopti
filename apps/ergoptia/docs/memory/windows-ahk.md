@@ -178,6 +178,14 @@ The reader of `run_all.ahk` first missed the 233 test files another test file
 includes. Measured the same day, they added 38 entries (450): tests that had
 always been red under Wine, seen by a change's own run and not by `--all`.
 
+On 2026-12-23 one more shared cause fell. Wine waits 2 s for a window manager when
+it hides or closes a window, the virtual display has none, and the whole script
+stands still meanwhile: no timer fires. The prefix now has Wine place windows
+itself (registry value `Managed` = `N`). The suite, those 233 files included, takes
+20 minutes instead of about 45, the end-to-end corpus 18 s instead of 34 s, and the
+ledger is at 406 entries. A Wine test whose steps last 2.0 s waits for a program
+the prefix lacks.
+
 Look for such a shared cause before listing tests one by one. What is left needs
 PowerShell, national layouts, mandatory file locks or UI Automation, hence a
 Windows runner or the maintainer's PC. A newer Wine is no shortcut: Ubuntu 26.04
@@ -308,8 +316,8 @@ runs of the job differ by up to a factor of two.
 ### project-wine-times-that-are-not-the-driver
 
 Three waits in a Wine measurement belong to the harness (2026-12-22):
-`ShowWindow(SW_HIDE)` waits 2 s for a window manager the bare X server lacks,
-so hiding a preview takes 4 s; the startup smoke pumps for 650 ms in place of
+`ShowWindow(SW_HIDE)` waited 2 s for a window manager the bare X server lacks,
+so hiding a preview took 4 s (gone from the suite's own prefix since 2026-12-23); the startup smoke pumps for 650 ms in place of
 the onboarding, inside « Tray reset + onboarding »; `SendInput` costs about
 7 ms a character in a five-line script too. To time an expansion, stand in for
 `_AHK_SendBatch` and measure up to its call. A thread that polls for a preview
