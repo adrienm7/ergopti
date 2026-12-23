@@ -129,7 +129,7 @@ export function distributionStyle(methods) {
 		.flatMap(({ answers }) => answers)
 		.map(
 			(id) =>
-				`[data-distribution="${id}"] .methods>li:not([data-distributions~="${id}"]){display:none}`
+				`[data-distribution="${id}"] .methods>article:not([data-distributions~="${id}"]){display:none}`
 		);
 	return `<style>${rules.join('')}</style>`;
 }

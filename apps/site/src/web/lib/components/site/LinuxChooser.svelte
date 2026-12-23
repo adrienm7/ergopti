@@ -43,9 +43,9 @@ leaves the right way alone on the page. Without a script they are all there.
 	<pre><code>{find}</code></pre>
 </details>
 
-<ul class="methods column" data-release={RELEASE_API} data-locale={locale}>
+<section class="methods column" data-release={RELEASE_API} data-locale={locale}>
 	{#each methods as method (method.id)}
-		<li class="card" data-distributions={method.answers.join(' ')}>
+		<article class="card" data-distributions={method.answers.join(' ')}>
 			<h2>
 				{method.distributions.map(({ name }) => name).join(', ') || t('download.linux.other_name')}
 			</h2>
@@ -61,9 +61,9 @@ leaves the right way alone on the page. Without a script they are all there.
 			{/if}
 			<p class="small">{t(`download.linux.methods.${method.id}.update`)}</p>
 			<p class="small">{t(`download.linux.methods.${method.id}.tested`)}</p>
-		</li>
+		</article>
 	{/each}
-</ul>
+</section>
 
 <style>
 	@layer components {
@@ -118,7 +118,7 @@ leaves the right way alone on the page. Without a script they are all there.
 			overflow-wrap: anywhere;
 		}
 
-		.methods > li {
+		.methods > article {
 			display: grid;
 			gap: 0.875rem;
 			grid-template-columns: minmax(0, 1fr);

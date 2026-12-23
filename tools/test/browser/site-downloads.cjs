@@ -31,7 +31,7 @@ const VISITORS = Object.freeze([
 	['Android 15; Mobile; rv:140.0', `See ${APP} for computers`, /\/download$/],
 	['X11; FreeBSD amd64; rv:140.0', `Download ${APP}`, /\/download$/]
 ]);
-const METHODS = '.methods > li';
+const METHODS = '.methods > article';
 
 /** A visitor of one system, in a context of their own. */
 async function withVisitor(browser, computer, options, visit) {
