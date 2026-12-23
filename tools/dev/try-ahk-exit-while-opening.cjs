@@ -36,6 +36,7 @@ const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 
 // From the window's first frame to a controller that is ready, on a cold machine.
 const DELAYS_MS = [20, 60, 120, 250, 500, 1000];
+const SETTLE_MS = 5000;
 const RUN_TIMEOUT_MS = 60_000;
 const POLL_MS = 200;
 const EVIDENCE_LINES = 45;
@@ -55,8 +56,10 @@ _ExitWhileOpeningTick() {
 	if !(IsSet(_DriverReady) && _DriverReady)
 		return
 	SetTimer(_ExitWhileOpeningTick, 0)
-	; The browser warm-up has its own retirement: this is about every other window.
-	WebView_StopBrowserWarmup()
+	; The boot's own saves refuse an exit, and its browser warm-up has its own retirement.
+	SetTimer(_ExitWhileOpeningGo, -${SETTLE_MS})
+}
+_ExitWhileOpeningGo() {
 	SetTimer(() => (FileAppend("exit", EnvGet("ERGOPTI_EXIT_WHILE_OPENING")), ExitApp()), -${delay})
 	_PathsEdWeb_TryOpen()
 }
