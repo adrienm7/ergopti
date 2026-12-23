@@ -23,12 +23,12 @@ local MODULE = "core.timing.engine.timings"
 local SECTION, KEY = "keystats", "sqlite_operation_timeout_ms"
 
 -- Long enough that only a hung child reaches it.
-M.OPERATION_MS = 60000
+local OPERATION_MS = 60000
 
 --- Makes every load of the timings reader answer the patient deadline. The value
 --- is changed in what the registry parsed, so the reader stays the product's own
 --- and is not taken for a double left behind.
-function M.install()
+local function install()
 	package.preload[MODULE] = function(name)
 		local path = assert(package.searchpath(name, package.path))
 		local core = require("core.timing.engine.timings_core")
@@ -38,7 +38,7 @@ function M.install()
 			ports.parse = function(registry)
 				local parsed = parse(registry)
 				assert(type(parsed.sections[SECTION][KEY]) == "number", "the registry lost " .. KEY)
-				parsed.sections[SECTION][KEY] = M.OPERATION_MS
+				parsed.sections[SECTION][KEY] = OPERATION_MS
 				return parsed
 			end
 			return new(ports)
@@ -56,7 +56,7 @@ function M.export(path)
 	require("luv").os_setenv("LUA_INIT", "@" .. path)
 end
 
-M.install()
+install()
 -- LUA_INIT runs this file in a child before its own search path exists: the
 -- module is published by name so a script asks the same instance.
 package.loaded["tests.support.core.native_patience"] = M

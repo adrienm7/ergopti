@@ -59,6 +59,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// The Windows layout-matrix shard's summary table: the CI step runs it after
 	// the AHK matrix, it reports results and checks nothing on its own.
 	path.posix.join(repoPaths.rel('tools.test'), 'layout-matrix-summary.cjs'),
+	// The stress runner repeats whole suites for hours at will; its plan has its
+	// own test, test-stress-plan.cjs.
+	path.posix.join(repoPaths.rel('tools.test'), 'stress-tests.cjs'),
 	'tools/test/test-properties.cjs', // property + mutation pass, run under --full
 	// Python suites: verify-change's xkb-python gate and linux-layout.yml run
 	// them; the JS suite stays free of a Python dependency.

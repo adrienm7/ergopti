@@ -5,12 +5,12 @@
 --- DESCRIPTION:
 --- Removes every cached production module whose source resolves inside either
 --- the Hammerspoon driver or the shared Lua tree before the next test file
---- (_shared/tests/lua/core/module_isolation.lua), and gives it a fresh hs stub.
+--- (_shared/tests/lua/core_lifecycle/module_isolation.lua), and gives it a fresh hs stub.
 --- ==============================================================================
 
 local M = {}
 
-local Isolation = require("tests.lua.core.module_isolation")
+local Isolation = require("tests.lua.core_lifecycle.module_isolation")
 
 --- Cold-starts every production module for the next test file.
 --- The bare shared logger core retains its process-lifetime identity, but its
