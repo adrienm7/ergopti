@@ -125,6 +125,22 @@ test('customization moves keys, sets legends and overlays without characters', (
 	assert.equal(customized.name, 'Renamed');
 });
 
+test('a hold of several modifiers shows and says them all, and latches no layer', () => {
+	const chord = { tap: 'delete', hold: ['command', 'shift'] };
+	const view = buildViewModel(AZERTY, ISO, {
+		keys: { AltLeft: chord },
+		layerState: { layer: 'base', deadKey: null }
+	});
+	const key = keyOf(view, 'AltLeft');
+	assert.equal(key.name, 'hold Command + Shift, tap Delete');
+	assert.equal(key.legends[0].text, '⌘ ⇧');
+	assert.equal(key.modifier, null, 'neither Command nor Shift alone');
+	assert.throws(
+		() => buildViewModel(AZERTY, ISO, { keys: { AltLeft: { hold: [] } } }),
+		/at least one legend/
+	);
+});
+
 test('keycaps, captions, hands and emptied keys', () => {
 	const view = buildViewModel(AZERTY, ISO, {
 		slots: ['base', 'shift'],
