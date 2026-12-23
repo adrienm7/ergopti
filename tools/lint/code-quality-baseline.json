@@ -2,11 +2,11 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4177,
-		"total": 18502,
+		"total": 18501,
 		"complex_function": 3182,
 		"long_function": 4967,
 		"dead_export": 897,
-		"duplicate_block": 3412,
+		"duplicate_block": 3411,
 		"long_file": 5831,
 		"import_cycle": 213
 	},
@@ -2956,7 +2956,7 @@
 		},
 		"apps/ergoptia/linux/tests/support/ai/agent_scenario.lua": {
 			"complex_function": 1,
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_function": 2
 		},
 		"apps/ergoptia/linux/tests/support/ai/engine/local_server_scan_fake.lua": {
