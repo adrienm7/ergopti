@@ -22,23 +22,20 @@
 
 #Requires AutoHotkey v2.0
 
-; What every step's binding id starts with.
-global WORKFLOW_STEP_BINDING_PREFIX := "workflow_step__"
-
 /**
  * The action being dispatched for a step (Current: Binding, Action, Value; 0
  * between steps) and how many steps ran.
  */
 class WorkflowStepValue {
+	; The scope of a step's binding id (GestureBindingId).
+	static Scope := "workflow_step"
 	static Current := 0
 	static Count := 0
 }
 
 ; @returns {Boolean} Whether a binding id is a workflow step's.
 WorkflowStepIsBinding(BindingId) {
-	global WORKFLOW_STEP_BINDING_PREFIX
-	return (BindingId is String)
-		&& SubStr(BindingId, 1, StrLen(WORKFLOW_STEP_BINDING_PREFIX)) == WORKFLOW_STEP_BINDING_PREFIX
+	return (BindingId is String) && InStr(BindingId, GestureBindingId(WorkflowStepValue.Scope, ""), true) == 1
 }
 
 /**
@@ -60,9 +57,8 @@ WorkflowStepValueOf(BindingId, Action) {
  * @returns {Any} What Fn answers.
  */
 WorkflowStepWithValue(Action, Value, Fn) {
-	global WORKFLOW_STEP_BINDING_PREFIX
 	WorkflowStepValue.Count += 1
-	Binding := WORKFLOW_STEP_BINDING_PREFIX . WorkflowStepValue.Count
+	Binding := GestureBindingId(WorkflowStepValue.Scope, WorkflowStepValue.Count)
 	Outer := WorkflowStepValue.Current
 	WorkflowStepValue.Current := { Binding: Binding, Action: Action, Value: Value }
 	try return Fn.Call(Binding)

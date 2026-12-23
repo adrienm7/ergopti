@@ -241,8 +241,24 @@
 		follow(imported, renamed, workflowAction);
 	}
 
+	/**
+	 * Whether some steps run a command or a program, which an imported workflow
+	 * does only once the user approved it.
+	 * @param {Array<object>} steps
+	 * @param {object} catalogue Decoded steps.json.
+	 * @returns {boolean}
+	 */
+	function needsApproval(steps, catalogue) {
+		let needed = false;
+		eachStep(steps, ({ kind, action }) => {
+			needed ||=
+				kind === 'shell' || (kind === 'run_action' && catalogue.approved_actions.includes(action));
+		});
+		return needed;
+	}
+
 	/** Drops what was typed for a step whose action changed. */
 	const forget = (step) => drafts.delete(step);
 
-	window.ErgoptiStepValue = { control, missing, adopt, forget };
+	window.ErgoptiStepValue = { control, missing, adopt, needsApproval, forget };
 })();

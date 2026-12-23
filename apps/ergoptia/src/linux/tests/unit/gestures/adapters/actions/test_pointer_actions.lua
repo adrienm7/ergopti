@@ -90,14 +90,22 @@ helpers.describe("linux pointer actions on X11 (pointer-actions)", function()
 	end)
 end)
 
+--- The runner the gesture executor builds, over the session's own device.
+local function neutral_runner()
+	return helpers.load_module("gestures.engine.neutral_modifiers").new({
+		writer = require("platform.input.uinput_writer"), broker = require("platform.input.modifier_broker"),
+		modifier_codes = require("gestures.engine.combo_emitter").modifier_codes,
+		emergency_stop = require("platform.input.keyboard_hook").emergency_stop })
+end
+
 helpers.describe("linux pointer actions: no borrowed modifier (pointer-actions)", function()
 	helpers.it("the held Ctrl is up while the body runs, then down again (pointer-actions)", function()
 		Fixture.with_session(nil, function(s)
 			helpers.load_module("gestures.engine.combo_emitter")
-			local Neutral = helpers.load_module("gestures.engine.neutral_modifiers")
+			local without_modifiers = neutral_runner()
 			s.queue("a", KEY_LEFTCTRL, 1, 1); s.pump()
 			local written
-			helpers.assert_eq(Neutral.run("test", function()
+			helpers.assert_eq(without_modifiers("test", function()
 				written = #s.rows
 				return true
 			end), true)
@@ -112,9 +120,9 @@ helpers.describe("linux pointer actions: no borrowed modifier (pointer-actions)"
 	helpers.it("a body that raises still gives the modifier back (pointer-actions)", function()
 		Fixture.with_session(nil, function(s)
 			helpers.load_module("gestures.engine.combo_emitter")
-			local Neutral = helpers.load_module("gestures.engine.neutral_modifiers")
+			local without_modifiers = neutral_runner()
 			s.queue("a", KEY_LEFTCTRL, 1, 1); s.pump()
-			helpers.assert_eq(Neutral.run("test", function() error("tool failure") end), false)
+			helpers.assert_eq(without_modifiers("test", function() error("tool failure") end), false)
 			helpers.assert_eq(s.view().down, { KEY_LEFTCTRL })
 		end)
 	end)

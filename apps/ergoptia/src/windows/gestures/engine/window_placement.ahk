@@ -10,7 +10,7 @@
 ; generated from the catalogue.
 ;
 ; FEATURES & RATIONALE:
-; 1. The zones are a port of _shared/shortcuts/engine/window_zones.lua, pinned by
+; 1. The zones are a port of _shared/shortcuts/engine/actions/window_zones.lua, pinned by
 ;    _shared/tests/corpus/window_zones/vectors.json.
 ; 2. The visible frame fills the zone. A window's rectangle counts an invisible
 ;    resize border on three sides, which left a gap between two snapped windows.

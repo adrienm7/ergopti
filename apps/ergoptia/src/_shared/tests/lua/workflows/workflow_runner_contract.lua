@@ -16,6 +16,7 @@
 
 local Json = require("core.text.engine.json")
 local Model = require("shortcuts.engine.workflows.model")
+local Approval = require("shortcuts.engine.workflows.approval")
 local Runner = require("shortcuts.engine.workflows.runner")
 
 local M = {}
@@ -136,7 +137,7 @@ function M.register(helpers, shared_path)
 			helpers.assert_eq(world.effects[1].op, "shell")
 			world.pending[1]({ ok = true, value = "" })
 			helpers.assert_eq(world.ends[1].outcome.op, "done")
-			world.approvals.wf_1 = Model.shell_digest(workflow(steps), catalogue)
+			world.approvals.wf_1 = Approval.digest(workflow(steps), catalogue)
 			runner.start(workflow(steps, "import"))
 			helpers.assert_eq(world.effects[2].op, "shell")
 		end)

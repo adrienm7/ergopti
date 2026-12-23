@@ -22,7 +22,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.logger")
 local MouseControl = require("shortcuts.adapters.mouse_control")
-local SharedActions = require("shortcuts.engine.pointer_actions")
+local SharedActions = require("shortcuts.engine.actions.pointer_actions")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = "gestures.pointer_actions"

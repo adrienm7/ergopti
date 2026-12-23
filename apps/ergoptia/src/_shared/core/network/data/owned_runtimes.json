@@ -394,6 +394,21 @@
 		},
 		{
 			"os": "macos",
+			"tool": "`/usr/sbin/networksetup`",
+			"programs": ["networksetup"],
+			"used_for": "The Wi-Fi switch action (`macos/gestures/engine/session_actions.lua`)",
+			"today": "System",
+			"current_class": "SYS",
+			"version_needed": "n/a",
+			"if_missing": "The action reports it",
+			"pin_possible": "No (OS component)",
+			"decision": "SYS",
+			"decision_text": "SYS",
+			"alternative": null,
+			"status": "done"
+		},
+		{
+			"os": "macos",
 			"tool": "Homebrew (`brew`)",
 			"programs": ["brew"],
 			"used_for": "Read-only presence check in the field check (`macos/diagnostics/engine/field_check/checks.lua:229`)",
@@ -1329,6 +1344,21 @@
 			"pin_possible": "Built here",
 			"decision": "NA",
 			"decision_text": "Not applicable (built here)",
+			"alternative": null,
+			"status": "done"
+		},
+		{
+			"os": "windows",
+			"tool": "`shutdown.exe`",
+			"programs": ["shutdown"],
+			"used_for": "The restart and shut down actions (`windows/gestures/engine/power_actions.ahk`)",
+			"today": "System",
+			"current_class": "SYS",
+			"version_needed": "n/a",
+			"if_missing": "The action reports it",
+			"pin_possible": "No (OS component)",
+			"decision": "SYS",
+			"decision_text": "SYS",
 			"alternative": null,
 			"status": "done"
 		},

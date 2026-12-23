@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/window_zones.lua
+--- _shared/shortcuts/engine/actions/window_zones.lua
 
 --- ==============================================================================
 --- MODULE: Window Zones

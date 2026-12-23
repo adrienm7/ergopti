@@ -54,11 +54,9 @@ function M.run(action, parameter, driver)
 end
 
 --- The value a step gives to the action being dispatched.
---- @param binding any The binding that reads its value.
 --- @param action string
---- @return string|nil value "" for a step's binding outside its own dispatch, nil for any other binding.
-function M.read(binding, action)
-	if binding ~= M.BINDING then return nil end
+--- @return string value "" outside the action's own dispatch.
+function M.read(action)
 	return current ~= nil and current.action == action and current.value or ""
 end
 

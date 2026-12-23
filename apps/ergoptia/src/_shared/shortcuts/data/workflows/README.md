@@ -130,7 +130,7 @@ driver without the service stops such a step with `screen_service_missing`.
   (maintainer decision of 2026-11-25). An imported workflow stops at its
   first shell step until the editor approves it: the approval covers the
   SHA-256 of the workflow id, its shell commands and the values of those
-  actions, in order (`model.shell_digest`), and editing one there approves it
+  actions, in order (`approval.digest`), and editing one there approves it
   too. A workflow it runs through `run_workflow` needs its own approval.
   Approvals live in their own file of the config folder, never in
   `workflows.json`, so an export carries none.

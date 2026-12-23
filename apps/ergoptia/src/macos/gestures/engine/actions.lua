@@ -24,7 +24,7 @@ local text_utils    = require("core.text.engine.utils")
 local FileSystem    = require("core.fs.adapters.file_system")
 local KeyState      = require("platform.input.key_state")
 local SyntheticInput = require("platform.input.synthetic_input")
-local PointerCatalogue = require("shortcuts.engine.pointer_actions")
+local PointerCatalogue = require("shortcuts.engine.actions.pointer_actions")
 local WindowActions = require("gestures.engine.window_actions")
 local Clipboard     = require("clipboard.adapters.clipboard")
 local ClipboardBorrowers = require("clipboard.borrowers")
@@ -2779,8 +2779,7 @@ function M.llm_language_choices()
 end
 
 function M.get_action_parameter(binding, action)
-	local step_value = StepValue.read(binding, action)
-	if step_value ~= nil then return step_value end
+	if binding == StepValue.BINDING then return StepValue.read(action) end
 	if type(binding) == "string" and (binding:sub(1, 9) == "tap_key__" or binding:sub(1, 10) == "keyboard__" or binding:sub(1, 8) == "script__") then
 		local fits, reason = M.action_parameter_binding_fits(binding)
 		if fits == false then

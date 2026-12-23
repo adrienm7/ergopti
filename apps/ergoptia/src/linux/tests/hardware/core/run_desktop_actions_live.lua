@@ -23,7 +23,8 @@ local uv = require("luv")
 require("tests.support.core.system_commands_init")
 local Shell = require("core.process.adapters.shell_runner")
 
-for _, program in ipairs({ "gio", "xdotool", "gsettings", "luajit", "wmctrl", "xprop", "xwininfo", "xev" }) do
+for _, program in ipairs({ "gio", "xdotool", "gsettings", "luajit", "wmctrl", "xprop", "xwininfo", "xev",
+	"stdbuf" }) do
 	assert(Shell.exec_checked("command -v " .. program), program .. " is required")
 end
 

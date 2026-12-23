@@ -28,7 +28,6 @@ local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local Json = require("core.text.engine.json")
 local MenuItemRef = require("menu.engine.item_ref")
 local SendInput = require("platform.input.send_input")
-local Sha256 = require("core.crypto.engine.sha256")
 
 local M = {}
 
@@ -41,10 +40,6 @@ local DELETE_BYTE = 127
 local MULTILINE_BYTES = { [9] = true, [10] = true, [13] = true }
 
 local BASE64_QUANTUM = 4
-
--- Between an action and its value in the digest: a control character, which no
--- shell command may hold.
-local ACTION_ENTRY_SEPARATOR = "\1"
 
 
 
@@ -478,53 +473,6 @@ function M.expand(text, variables)
 		end
 	end
 	return table.concat(out)
-end
-
---- What a workflow runs that an imported one needs an approval for, in document
---- order (then before else): each shell command, and each command, program or
---- shortcut an action step runs (steps.json approved_actions).
---- @param steps table
---- @param catalogue table Decoded steps.json.
---- @param out table|nil Accumulator.
---- @return table
-function M.approved_commands(steps, catalogue, out)
-	out = out or {}
-	for _, step in ipairs(steps or {}) do
-		if step.kind == "shell" then out[#out + 1] = step.command end
-		if M.needs_approval(step, catalogue) and step.kind == "run_action" then
-			-- A shell command holds no control character, so it never spells an action's entry.
-			out[#out + 1] = step.action .. ACTION_ENTRY_SEPARATOR .. (step.parameter or "")
-		end
-		for _, branch in ipairs({ "then", "else", "steps" }) do
-			if step[branch] ~= nil then M.approved_commands(step[branch], catalogue, out) end
-		end
-	end
-	return out
-end
-
---- Whether a step of an imported workflow waits for the user's approval.
---- @param step table
---- @param catalogue table Decoded steps.json.
---- @return boolean
-function M.needs_approval(step, catalogue)
-	if step.kind == "shell" then return true end
-	if step.kind ~= "run_action" then return false end
-	for _, action in ipairs(catalogue.approved_actions) do
-		if action == step.action then return true end
-	end
-	return false
-end
-
---- The digest an approval is bound to: SHA-256 of the workflow id, then each
---- of its approved commands after a NUL byte, in document order. nil when
---- nothing needs one. Any edit of a command, or another id, changes it.
---- @param workflow table A valid workflow.
---- @param catalogue table Decoded steps.json.
---- @return string|nil hex
-function M.shell_digest(workflow, catalogue)
-	local commands = M.approved_commands(workflow.steps, catalogue)
-	if #commands == 0 then return nil end
-	return Sha256.hex(workflow.id .. "\0" .. table.concat(commands, "\0"))
 end
 
 return M

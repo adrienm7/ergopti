@@ -15,7 +15,7 @@ local helpers = require("tests.helpers")
 
 package.loaded["gestures.engine.actions"] = nil
 local Actions = helpers.load_with_stubs("gestures.engine.actions")
-local Zones = require("shortcuts.engine.window_zones")
+local Zones = require("shortcuts.engine.actions.window_zones")
 
 --- Runs one action on a recording focused window.
 --- @param action string

@@ -47,6 +47,8 @@
 	const MENU_ITEM_MAX_BYTES = 256;
 	const BASE64_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 	const BASE64_QUANTUM = 4;
+	/** The step fields that hold steps, in document order. */
+	const BRANCHES = ['then', 'else', 'steps'];
 
 	/**
 	 * UTF-8 length of a string, or -1 when it holds a lone surrogate.
@@ -354,47 +356,32 @@
 			list.forEach((step, index) => checkStep(step, path + '/' + index, depth, state));
 		}
 
-		/**
-		 * The workflows some steps run, in document order (then before else).
-		 * @param {Array<object>} steps Checked steps.
-		 * @param {string} path JSON Pointer of the list.
-		 * @param {Array<{ id: string, path: string }>} out Accumulator.
-		 * @returns {Array<{ id: string, path: string }>}
-		 */
-		function workflowCalls(steps, path, out) {
-			steps.forEach((step, index) => {
+		/** The { id, path } of each workflow some checked steps run, in document order. */
+		function workflowCalls(steps, path) {
+			return steps.flatMap((step, index) => {
 				const at = path + '/' + index;
-				if (
-					step.kind === 'run_action' &&
-					step.action === catalogue.workflow_action &&
-					step.parameter !== undefined
-				)
-					out.push({ id: step.parameter, path: at + '/parameter' });
-				for (const branch of ['then', 'else', 'steps'])
-					if (Array.isArray(step[branch])) workflowCalls(step[branch], at + '/' + branch, out);
+				const runs = step.kind === 'run_action' && step.action === catalogue.workflow_action;
+				const call = runs && step.parameter !== undefined;
+				return (call ? [{ id: step.parameter, path: at + '/parameter' }] : []).concat(
+					...BRANCHES.filter((branch) => step[branch]).map((branch) =>
+						workflowCalls(step[branch], at + '/' + branch)
+					)
+				);
 			});
-			return out;
 		}
 
 		/** Refuses the first step that runs a workflow which comes back to its own. */
 		function checkLoops(workflows, path) {
-			const calls = new Map();
-			workflows.forEach((workflow, index) => {
-				calls.set(workflow.id, workflowCalls(workflow.steps, path + '/' + index + '/steps', []));
-			});
-			for (const workflow of workflows) {
-				for (const call of calls.get(workflow.id)) {
-					const seen = new Set();
-					const queue = [call.id];
-					while (queue.length > 0) {
-						const id = queue.pop();
-						if (id === workflow.id) refuse('workflow_loop', call.path);
-						if (seen.has(id)) continue;
-						seen.add(id);
-						for (const next of calls.get(id) || []) queue.push(next.id);
-					}
+			const calls = new Map(
+				workflows.map(({ id, steps }, i) => [id, workflowCalls(steps, `${path}/${i}/steps`)])
+			);
+			for (const [id, own] of calls)
+				for (const call of own) {
+					// A Set visits the ids added during its own walk.
+					const reached = new Set([call.id]);
+					for (const at of reached) (calls.get(at) || []).forEach((next) => reached.add(next.id));
+					if (reached.has(id)) refuse('workflow_loop', call.path);
 				}
-			}
 		}
 
 		function checkImages(images, path) {
@@ -504,22 +491,6 @@
 		 */
 		validateWorkflow: (workflow, catalogue, context) =>
 			outcome(() => makeChecker(catalogue, context).checkWorkflow(workflow, '')),
-
-		/**
-		 * Whether some steps run a command or a program, which an imported
-		 * workflow does only once the user approved it.
-		 * @param {Array<object>} steps
-		 * @param {object} catalogue Decoded steps.json.
-		 * @returns {boolean}
-		 */
-		needsApproval: function needsApproval(steps, catalogue) {
-			return (steps || []).some(
-				(step) =>
-					step.kind === 'shell' ||
-					(step.kind === 'run_action' && catalogue.approved_actions.indexOf(step.action) >= 0) ||
-					['then', 'else', 'steps'].some((branch) => needsApproval(step[branch], catalogue))
-			);
-		},
 
 		parseShortcut: parseShortcut,
 		utf8Bytes: utf8Bytes

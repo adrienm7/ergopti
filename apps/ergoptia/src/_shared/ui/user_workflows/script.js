@@ -281,7 +281,7 @@ function renderEditor() {
 	document.getElementById('input-name').value = workflow.name;
 	document.getElementById('import-banner').hidden = !(
 		workflow.origin === 'import' &&
-		Model.needsApproval(workflow.steps, _catalogue) &&
+		StepValue.needsApproval(workflow.steps, _catalogue) &&
 		_approved[workflow.id] !== true
 	);
 	const steps = document.getElementById('steps');
@@ -299,7 +299,8 @@ function renderEditor() {
 function adoptEditedCommand(owner) {
 	const workflow = current();
 	const runs = owner.kind === 'shell' || owner.kind === 'run_action';
-	if (!runs || workflow.origin !== 'import' || !Model.needsApproval([owner], _catalogue)) return;
+	if (!runs || workflow.origin !== 'import' || !StepValue.needsApproval([owner], _catalogue))
+		return;
 	workflow.origin = 'local';
 	document.getElementById('import-banner').hidden = true;
 }

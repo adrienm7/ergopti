@@ -105,7 +105,7 @@ local function host_for(state)
 			return dependency(state, "gestures", "gestures.engine.manager").get_action_parameter_spec(id)
 		end,
 		pick_parameter = function(id, value, done)
-			require("shortcuts.ui.parameter_prompt").ask(dependency(state, "gestures", "gestures.engine.manager"), id, value,
+			require("shortcuts.ui.user_action_editor").ask_step(dependency(state, "gestures", "gestures.engine.manager"), id, value,
 				require("menu.ui.builder.dialogs").show_error, done)
 		end,
 		menu_items = function() return require("menu.ui.command").rows() end,

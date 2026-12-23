@@ -1,4 +1,4 @@
-﻿; tests/unit/gestures/engine/test_radio_actions.ahk
+﻿; tests/unit/gestures/engine/actions/test_radio_actions.ahk
 
 ; ==============================================================================
 ; MODULE: Radio Actions (Windows)

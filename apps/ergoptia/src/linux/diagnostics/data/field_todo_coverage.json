@@ -518,6 +518,18 @@
 			]
 		},
 		{
+			"id": "new_catalogue_actions",
+			"title": "New actions of the catalogue: clicks, scrolling, windows, power, radios",
+			"checks": [],
+			"not_testable": "Needs a person at the machine: the actions move real windows, end the session, put the machine to sleep and switch its radios. The commands and their order are unit-tested."
+		},
+		{
+			"id": "workflow_action_values",
+			"title": "Workflow steps with a value",
+			"checks": [],
+			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `_shared/tests/corpus/workflows/` and in a browser."
+		},
+		{
 			"id": "user_workflows",
 			"title": "User workflows window, assignment, hotstring and shell approval",
 			"checks": [],

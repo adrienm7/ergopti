@@ -20,13 +20,14 @@
 ---    run_reasons) and the dotted path of the step, which the notice names.
 --- 3. Shell steps: a workflow the user made or edited runs them; an imported
 ---    one (origin "import") stops at its first shell step until the editor
----    approved its shell digest (model.shell_digest), maintainer decision of
+---    approved its shell digest (approval.digest), maintainer decision of
 ---    2026-11-25.
 --- 4. A bounded run: every executed step counts toward limits.run_steps_max,
 ---    so nested repeats cannot spin for hours.
 --- ==============================================================================
 
 local Model = require("shortcuts.engine.workflows.model")
+local Approval = require("shortcuts.engine.workflows.approval")
 
 local M = {}
 
@@ -67,7 +68,7 @@ function M.new(options)
 	local run_reasons = {}
 	for _, reason in ipairs(catalogue.run_reasons) do run_reasons[reason] = true end
 
-	local digest = Model.shell_digest(workflow, catalogue)
+	local digest = Approval.digest(workflow, catalogue)
 	-- A workflow the user made or edited runs its commands and programs; an
 	-- imported one only once their digest was approved in the editor.
 	local approved = workflow.origin ~= "import" or (digest ~= nil and options.approved_digest == digest)
@@ -175,7 +176,7 @@ function M.new(options)
 						pending = { step = step, path = path, frame = frame }
 						return { op = "probe", condition = condition, path = path, kind = "if", deadline_ms = timeout_of("if") }
 					end
-				elseif not approved and Model.needs_approval(step, catalogue) then
+				elseif not approved and Approval.needed(step, catalogue) then
 					return finish("failed", "shell_not_approved", path, step.kind)
 				else
 					local effect = { op = step.kind, path = path, kind = step.kind, deadline_ms = timeout_of(step.kind) }

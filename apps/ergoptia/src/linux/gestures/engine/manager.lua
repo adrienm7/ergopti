@@ -62,7 +62,7 @@ local AiActions = require("shortcuts.engine.ai_actions")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local DesktopNavigation = require("keyboard.engine.desktop_navigation")
 local SystemActions = require("gestures.engine.system_actions")
-local PointerCatalogue = require("shortcuts.engine.pointer_actions")
+local PointerCatalogue = require("shortcuts.engine.actions.pointer_actions")
 local BackgroundCommands = require("gestures.engine.background_commands")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
@@ -984,7 +984,10 @@ local function _execute_action(action_name, go_next, binding)
 	if PointerCatalogue.ACTIONS[action_name] then
 		require("gestures.adapters.pointer_actions").run(action_name, {
 			holding = _click_holds.holding, on_click = _click_observer, timings = Timings, shell = ShellRunner,
-			without_modifiers = require("gestures.engine.neutral_modifiers").run })
+			without_modifiers = require("gestures.engine.neutral_modifiers").new({
+				writer = require("platform.input.uinput_writer"), broker = require("platform.input.modifier_broker"),
+				modifier_codes = require("gestures.engine.combo_emitter").modifier_codes,
+				emergency_stop = require("platform.input.keyboard_hook").emergency_stop }) })
 		return
 	end
 
@@ -1673,8 +1676,7 @@ function M.split_action_parameter_key(key)
 end
 
 function M.get_action_parameter(binding, action_name)
-	local step_value = StepValue.read(binding, action_name)
-	if step_value ~= nil then return step_value end
+	if binding == StepValue.BINDING then return StepValue.read(action_name) end
 	if type(binding) == "string" and (binding:sub(1, 9) == "tap_key__" or binding:sub(1, 10) == "keyboard__" or binding:sub(1, 8) == "script__" or binding:sub(1, 13) == "combination__") then
 		local fits, reason = M.action_parameter_binding_fits(binding)
 		if fits == false then
@@ -1723,6 +1725,20 @@ local function binding_action(binding, expected)
 	return nil
 end
 
+-- The owner guard of a key combination's tap or chord, nil for another binding.
+local function combination_guard(binding, section, action)
+	local KeyCombinations = require("shortcuts.engine.key_combinations")
+	if section == "key_combination_taps" then return KeyCombinations.capture_action(binding, action) end
+	if section == "key_combination_chords" then return KeyCombinations.capture_chord(binding, action) end
+	return nil
+end
+
+--- Whether a binding still holds the program that was started for it. A
+--- workflow step (no section) held it only while it was dispatched.
+local function is_current_value(section, binding, scalar)
+	return section == nil or M.get_action_parameter(binding, "run_program") == scalar
+end
+
 --- Captures the actual binding and exact canonical source before native acquisition.
 local function capture_program(binding)
 	if _persist ~= true or type(binding) ~= "string" or not admit_mutation() then return nil end
@@ -1732,7 +1748,7 @@ local function capture_program(binding)
 	if runtime ~= "run_program" then return nil end
 	local pair_guard
 	if section == "key_combination_taps" or section == "key_combination_chords" then
-		pair_guard = BindingSource.combination_guard(binding, section, "run_program")
+		pair_guard = combination_guard(binding, section, "run_program")
 		if type(pair_guard) ~= "function" or pair_guard() ~= true then return nil end
 	end
 	local scalar = M.get_action_parameter(binding, "run_program")
@@ -1741,15 +1757,14 @@ local function capture_program(binding)
 	if status ~= "ok" or type(content) ~= "string" then return nil end
 	local decoded, config = pcall(TomlCodec.decode, content)
 	if not decoded or type(config) ~= "table" then return nil end
-	local parameters = config[CONFIG_SECTION_PARAMS]
-	if section ~= nil and (BindingSource.stored_action(config, section, id) ~= "run_program" or type(parameters) ~= "table"
-		or parameters[parameter_key(binding, "run_program")] ~= scalar) then return nil end
+	if not BindingSource.stores(config, { section = section, id = id }, "run_program", { section = CONFIG_SECTION_PARAMS,
+		key = parameter_key(binding, "run_program"), value = scalar }) then return nil end
 	local revision = _program_revision
 	return scalar, function()
 		local paused_ok, paused = pcall(_is_paused)
 		if pair_guard and pair_guard() ~= true then return false end
 		if not paused_ok or paused ~= false or revision ~= _program_revision or not admit_mutation()
-			or section ~= nil and M.get_action_parameter(binding, "run_program") ~= scalar or binding_action(binding, "run_program") ~= "run_program" then return false end
+			or not is_current_value(section, binding, scalar) or binding_action(binding, "run_program") ~= "run_program" then return false end
 		local current, current_status = FileSystem.read_with_status(_config_path)
 		return current_status == "ok" and current == content
 	end
@@ -1813,7 +1828,7 @@ local function capture_window(binding)
 	if action ~= "alt_tab_monitor" then return nil end
 	local pair_guard
 	if section == "key_combination_taps" or section == "key_combination_chords" then
-		pair_guard = BindingSource.combination_guard(binding, section, action)
+		pair_guard = combination_guard(binding, section, action)
 		if type(pair_guard) ~= "function" or pair_guard() ~= true then return nil end
 	end
 	local FileSystem = require("core.fs.adapters.file_system")
@@ -1836,7 +1851,7 @@ local function capture_window(binding)
 	if status ~= "ok" or type(content) ~= "string" then return nil end
 	local decoded, config = pcall(TomlCodec.decode, content)
 	if not decoded or type(config) ~= "table" then return nil end
-	if section ~= nil and BindingSource.stored_action(config, section, id) ~= "alt_tab_monitor" then return nil end
+	if not BindingSource.stores(config, { section = section, id = id }, "alt_tab_monitor") then return nil end
 	local revision = _program_revision
 	return function()
 		local ok, paused = pcall(_is_paused)

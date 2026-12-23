@@ -1,4 +1,4 @@
-﻿; tests/unit/gestures/engine/test_power_actions.ahk
+﻿; tests/unit/gestures/engine/actions/test_power_actions.ahk
 
 ; ==============================================================================
 ; MODULE: Power Actions (Windows)
