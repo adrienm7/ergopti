@@ -849,6 +849,7 @@
 			"source_changed",
 			"source_unavailable",
 			"sql_append_debt",
+			"sql_append_in_progress",
 			"sql_conversion_failed",
 			"sql_failed",
 			"sqlite_exit_receipt_invalid",
