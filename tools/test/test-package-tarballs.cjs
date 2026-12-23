@@ -98,9 +98,18 @@ async function checkExample(project, installed, name) {
 	const printed = await Packer.runNode(file, [], project);
 	assert.equal(printed, example.output, `${name}: the README example prints something else`);
 	const tsc = require.resolve('typescript/bin/tsc');
+	// An example that reads a file needs Node's own declarations, the repository's.
+	const typeRoots = path.dirname(path.dirname(require.resolve('@types/node/package.json')));
+	const nodeTypes = /from 'node:/.test(example.code)
+		? ['--types', 'node', '--typeRoots', typeRoots]
+		: [];
 	for (const [module, resolution] of RESOLUTIONS) {
 		const options = `--noEmit --allowJs --checkJs --strict --target ES2022 --lib ES2022,DOM --module ${module} --moduleResolution ${resolution}`;
-		await Packer.runNode(tsc, ['example.mjs', '--ignoreConfig', ...options.split(' ')], project);
+		await Packer.runNode(
+			tsc,
+			['example.mjs', '--ignoreConfig', ...nodeTypes, ...options.split(' ')],
+			project
+		);
 	}
 }
 

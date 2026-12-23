@@ -180,7 +180,7 @@ The layout workshop of the app window and of the site's /lab page: it assembles 
 
 ### layouts
 
-The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, the exports the site serves, and the browser's keylayout emulation. (package, `@ergopti/layouts`)
+Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses. (package, `@ergopti/layouts`)
 
 - The module: [`packages/layout/layouts`](../packages/layout/layouts)
 - Change a layout of the registry the apps download: [`packages/layout/layouts/catalog/common`](../packages/layout/layouts/catalog/common)

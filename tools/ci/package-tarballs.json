@@ -108,6 +108,95 @@
 				}
 			}
 		},
+		"@ergopti/layouts": {
+			"max_bytes": 133000,
+			"files": {
+				"CHANGELOG.md": true,
+				"LICENSE": true,
+				"README.md": true,
+				"_generated": {
+					"web": {
+						"emulation_data.js": true
+					}
+				},
+				"catalog": {
+					"common": {
+						"README.md": true,
+						"bepo": {
+							"LICENSE": true,
+							"NOTICE": true,
+							"bepo.keylayout": true,
+							"manifest.toml": true,
+							"meta.toml": true,
+							"sources": {
+								"bepo.toml": true,
+								"bepo_1_1rc2.toml": true
+							}
+						},
+						"ergol": {
+							"LICENSE": true,
+							"ergol.keylayout": true,
+							"manifest.toml": true,
+							"meta.toml": true
+						},
+						"ergopti": {
+							"ergopti.keylayout": true,
+							"hotstrings": {
+								"distancesreduction.toml": true,
+								"repeatcorrections.toml": true,
+								"rolls.toml": true,
+								"sfbsreduction.toml": true,
+								"suffixes_a.toml": true
+							},
+							"manifest.toml": true,
+							"meta.toml": true,
+							"sources": {
+								"ergopti.toml": true
+							}
+						},
+						"ergopti_ansi": {
+							"ergopti_ansi.keylayout": true,
+							"meta.toml": true
+						},
+						"ergopti_plus": {
+							"ergopti_plus.keylayout": true,
+							"meta.toml": true
+						},
+						"ergopti_plus_ansi": {
+							"ergopti_plus_ansi.keylayout": true,
+							"meta.toml": true
+						},
+						"index.json": true
+					}
+				},
+				"package.json": true,
+				"src": {
+					"web": {
+						"index.js": true,
+						"keylayout_emulation.js": true,
+						"keylayout_model.js": true,
+						"number_row_policy.js": true,
+						"rows_policy.js": true
+					}
+				},
+				"types": {
+					"_generated": {
+						"web": {
+							"emulation_data.d.ts": true
+						}
+					},
+					"src": {
+						"web": {
+							"index.d.ts": true,
+							"keylayout_emulation.d.ts": true,
+							"keylayout_model.d.ts": true,
+							"number_row_policy.d.ts": true,
+							"rows_policy.d.ts": true
+						}
+					}
+				}
+			}
+		},
 		"@ergopti/tap-hold": {
 			"max_bytes": 30000,
 			"files": {

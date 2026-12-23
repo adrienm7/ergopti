@@ -8633,8 +8633,8 @@
 			"group": "layout",
 			"parent": null,
 			"dir": "packages/layout/layouts",
-			"description": "The keyboard layouts Ergopti publishes: the registry the apps download, each layout's .keylayout and Ergopti source, the exports the site serves, and the browser's keylayout emulation.",
-			"version": "0.0.0",
+			"description": "Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses.",
+			"version": "0.1.0",
 			"published": false,
 			"install": {
 				"npm": null,
@@ -8680,8 +8680,12 @@
 			],
 			"readme": {
 				"title": "@ergopti/layouts",
-				"summary": "The keyboard layouts Ergopti publishes: the registry the apps download, each\nlayout's .keylayout and Ergopti source, the exports the site serves, and the\nbrowser's keylayout emulation, which types any registry layout as the drivers do.",
+				"summary": "Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses.\n\n![The Ergopti layout drawn on an ISO keyboard.](https://raw.githubusercontent.com/adrienm7/ergopti/main/packages/layout/keyviz/docs/ergopti-on-iso.png)\n\nLet people try an ergonomic layout before they install it, or use it in a typing trainer: give the physical key\n(`KeyboardEvent.code`) and the modifiers held, and get the characters the layout types. It works with any other\nmacOS `.keylayout` file too. The picture is drawn by\n[`@ergopti/keyviz`](https://github.com/adrienm7/ergopti/tree/main/packages/layout/keyviz).\n\n```sh\nnpm install @ergopti/layouts\n```\n\n<!-- example -->\n\n```js\nimport { readFile } from 'node:fs/promises';\nimport { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\n\nconst { file, keycode_convention } = catalogueEntry('ergopti');\nconst url = new URL(import.meta.resolve(`@ergopti/layouts/registry/${file}`));\nconst typist = createTypist(compileLayout(await readFile(url, 'utf8'), keycode_convention));\n\n// The keys a QWERTY keyboard marks A, S and D.\nfor (const code of ['KeyA', 'KeyS', 'KeyD'])\n\tconsole.log(code, typist.press(code).text, typist.press(code, { shift: true }).text);\n```\n\nIt prints:\n\n```text\nKeyA a A\nKeyS i I\nKeyD e E\n```\n\nIn a page, serve the layout file yourself and `fetch` it; the [Public API](#public-api) shows a text field. Try\nit in the [playground](https://ergopti.fr/playground).\n\nThe 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The layouts come from\n[Ergopti](https://github.com/adrienm7/ergopti), whose desktop app installs or emulates them on Windows, macOS\nand Linux: [ergopti.fr](https://ergopti.fr).",
 				"sections": [
+					{
+						"heading": "Licences",
+						"markdown": "The code and the four Ergopti layouts are under the MIT licence. Two layouts are the work of others: their\n`.keylayout` files are unmodified, and each has its licence beside it in the package. The `sources/` of bépo\nwrite it in Ergopti's own format, under bépo's licence.\n\n| Layout                      | Author             | Licence                                                                                   |\n| --------------------------- | ------------------ | ----------------------------------------------------------------------------------------- |\n| [bépo](https://bepo.fr)     | The bépo community | [CC BY-SA 3.0](catalog/common/bepo/LICENSE), see its [notice](catalog/common/bepo/NOTICE) |\n| [Ergo-L](https://ergol.org) | Léo Cazenave       | [WTFPL 2](catalog/common/ergol/LICENSE)                                                   |"
+					},
 					{
 						"heading": "Purpose",
 						"markdown": "This package holds the layout data and its web adapter. The apps on Windows,\nmacOS and Linux download their layout catalogue from `catalog/common/`, and the\nwebsite serves the KLA exports of `catalog/platforms/web/`. `src/web/` types a\nregistry layout in the browser: the port of the drivers' keylayout emulation\n(`_shared/layouts/engine/composer/keylayout_emulation.lua`, the macOS and Linux\nengine, and its Windows AutoHotkey twin), held to them by the shared keystroke\ncorpus. Reading and validating the\nErgopti source format belongs to `@ergopti/format`. Turning a layout into\n`.keylayout`, XKB, KLC or DLL files belongs to `@ergopti/generator`."
@@ -8713,6 +8717,21 @@
 				],
 				"examples": [
 					{
+						"section": "",
+						"language": "sh",
+						"code": "npm install @ergopti/layouts"
+					},
+					{
+						"section": "",
+						"language": "js",
+						"code": "import { readFile } from 'node:fs/promises';\nimport { catalogueEntry, compileLayout, createTypist } from '@ergopti/layouts';\n\nconst { file, keycode_convention } = catalogueEntry('ergopti');\nconst url = new URL(import.meta.resolve(`@ergopti/layouts/registry/${file}`));\nconst typist = createTypist(compileLayout(await readFile(url, 'utf8'), keycode_convention));\n\n// The keys a QWERTY keyboard marks A, S and D.\nfor (const code of ['KeyA', 'KeyS', 'KeyD'])\n\tconsole.log(code, typist.press(code).text, typist.press(code, { shift: true }).text);"
+					},
+					{
+						"section": "",
+						"language": "text",
+						"code": "KeyA a A\nKeyS i I\nKeyD e E"
+					},
+					{
 						"section": "Public API",
 						"language": "js",
 						"code": "import {\n\tCATALOGUE,\n\tcatalogueEntry,\n\tcompileLayout,\n\tcreateTypist,\n\tTYPE,\n\tTYPE_PASS,\n\tSHORTCUT\n} from '@ergopti/layouts';\n\nconst entry = catalogueEntry('ergopti_plus'); // any id of CATALOGUE: ergopti, ergopti_plus, bepo, ergol…\nconst text = await (await fetch(`/layouts/registry/${entry.file}`)).text();\nconst typist = createTypist(compileLayout(text, entry.keycode_convention), {\n\tnumber_row: 'native', // any [layout] setting; the manifest defaults fill the rest\n\tlayout: { emulate_top_row: true }\n});\n\ninput.addEventListener('keydown', (event) => {\n\tconst held = {\n\t\tshift: event.shiftKey,\n\t\tcaps: event.getModifierState('CapsLock'),\n\t\toption: event.getModifierState('AltGraph'),\n\t\tctrl: event.ctrlKey,\n\t\talt: event.altKey && !event.getModifierState('AltGraph'),\n\t\twin: event.metaKey\n\t};\n\tconst { decision, text } = typist.press(\n\t\tevent.code,\n\t\theld,\n\t\tevent.key.length === 1 ? event.key : undefined\n\t);\n\tif (decision === TYPE || decision === TYPE_PASS) insert(text); // TYPE_PASS: then let the key act\n\tif (decision === TYPE) event.preventDefault();\n\t// SHORTCUT: `text` is the character the chord sends (Ctrl+C on the key typing c)\n});"
@@ -8726,10 +8745,10 @@
 			},
 			"changelog": [
 				{
-					"version": "Unreleased",
+					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"Created from the layout registry, the layout sources and the KLA exports the site serves."
+						"First version: the layout emulation, the catalogue and the layout files of Ergopti, bépo and Ergo-L, with type declarations."
 					]
 				}
 			],
