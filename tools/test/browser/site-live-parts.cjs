@@ -229,6 +229,36 @@ async function exerciseFrequency(page, address) {
 	await page.emulateMedia({ colorScheme: null });
 }
 
+/** A roll numbers its keys in the order they are pressed, and they type its letters. */
+async function exerciseRolls(page, address) {
+	await page.goto(`${address}/ergopti`, { waitUntil: 'networkidle' });
+	const list = page.locator('.layer-choice select');
+	const rolls = await list
+		.locator('option[value^="roll-"]')
+		.evaluateAll((options) => options.map(({ value }) => value));
+	assert.ok(rolls.length > 0, 'The list offers rolls');
+	for (const roll of rolls) {
+		const { caption } = await list
+			.locator(`option[value="${roll}"]`)
+			.evaluate((option) => option.dataset);
+		await list.selectOption(roll);
+		await page.locator('.layered figcaption .chosen', { hasText: caption }).waitFor();
+		const typed = await page
+			.locator('.layered .chosen .keyviz-key:has(.keyviz-badge)')
+			.evaluateAll((keys) =>
+				keys
+					.map((key) => [
+						key.querySelector('.keyviz-badge').textContent,
+						key.querySelector('.keyviz-legend').textContent
+					])
+					.sort(([a], [b]) => a - b)
+					.map(([, letter]) => letter)
+					.join('')
+			);
+		assert.equal(`roll-${typed}`, roll, 'The numbered keys type the roll');
+	}
+}
+
 /** The footer lists the legal pages only once their publisher approved them. */
 async function exerciseLegalPages(page, address) {
 	const { reviewed } = require(repoPaths.abs('site', 'content/legal/facts.json'));
@@ -256,6 +286,7 @@ async function exerciseLiveParts(page, origin, basePath) {
 	await exerciseTemplateField(page, address);
 	await exerciseJustification(page, address);
 	await exerciseFrequency(page, address);
+	await exerciseRolls(page, address);
 	await exerciseLegalPages(page, address);
 }
 
