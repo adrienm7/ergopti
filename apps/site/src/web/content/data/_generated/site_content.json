@@ -9984,7 +9984,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The entry is `src/web/layout_editor/index.html`, which loads\n`editor_page.js` and, outside the app, `standalone.js`. The try page is\n`src/web/layout_try/index.html` with `try_page.js`; its typing model\n`src/common/layout_try/typing.js` is pure (no DOM). The pages load the app's\nshared UI helpers (`../i18n.js`, `../theme.css`, `../host_bridge.js`) and the\npackages' mounted scripts by relative path, which resolve in the mount."
+						"markdown": "The entry is `src/web/layout_editor/index.html`, which loads\n`editor_page.js` (what a layer shows on the drawn keys is\n`board_keys.js`) and, outside the app, `standalone.js`. The try page is\n`src/web/layout_try/index.html` with `try_page.js`; its typing model\n`src/common/layout_try/typing.js` is pure (no DOM). The pages load the app's\nshared UI helpers (`../i18n.js`, `../theme.css`, `../host_bridge.js`) and the\npackages' mounted scripts by relative path, which resolve in the mount."
 					},
 					{
 						"heading": "Data",
@@ -43157,7 +43157,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 951,
+			"js_checks": 952,
 			"windows_ahk_files": 2097,
 			"macos_lua_files": 2470,
 			"linux_lua_files": 1123,

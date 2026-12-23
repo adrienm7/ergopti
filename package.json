@@ -119,6 +119,7 @@
 		"test:pdf-text": "node ./tools/test/test-pdf-text.cjs",
 		"test:key-legend": "node ./tools/test/test-key-legend.cjs",
 		"test:layout-formats": "node ./tools/test/test-layout-formats.cjs",
+		"test:layer-key-words": "node ./tools/test/test-layer-key-words.cjs",
 		"test:recommended-settings-agree": "node ./tools/test/test-recommended-settings-agree.cjs",
 		"test:nav-layer-recommended-golden": "node ./tools/test/test-nav-layer-recommended-golden.cjs",
 		"test:keymap-layers-corpus": "node ./tools/test/test-keymap-layers-corpus.cjs",

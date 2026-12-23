@@ -1053,6 +1053,18 @@
 			"reason": "loanword-or-cognate",
 			"locales": ["es"]
 		},
+		"layer_short.escape_or_hold": {
+			"reason": "keyboard-key-name",
+			"locales": ["ar", "cs", "de", "es", "it", "ja", "ko", "nl", "pl", "pt", "ru", "uk"]
+		},
+		"layer_short.sel_doc": {
+			"reason": "unit-or-abbreviation",
+			"locales": ["es", "it", "pt"]
+		},
+		"layer_short.volume": {
+			"reason": "loanword-or-cognate",
+			"locales": ["fr", "it", "nl", "pt"]
+		},
 		"layer_editor.caption.keystroke": {
 			"reason": "symbol-or-placeholder-only",
 			"locales": "*"

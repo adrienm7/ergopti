@@ -914,6 +914,7 @@ async function exerciseStudioNav(browser, origin) {
 		strings['layout_editor.start.copy_name'].replace('{name}', 'Ergopti'),
 		'the nav layer joins the opening start, not a document it then replaces'
 	);
+	await contextKeys.navBoardReads(held.page, strings);
 	// Asked again on a document that has its nav layer: it is shown, not imported twice.
 	await held.page.click('.le-tab[data-layer="base"], [data-layer="base"]');
 	await held.page.evaluate((text) => window.studioNav({ text, hold: 'CapsLock' }), layers);
@@ -1059,6 +1060,7 @@ async function exerciseSiteOpensOnErgopti(browser, origin) {
 	assert.equal(await page.locator('#le-numpad').count(), 0, 'no numeric keypad checkbox');
 	const shown = (code) => page.locator(`#le-board [data-code="${code}"]`).count();
 	assert.equal(await page.inputValue('#le-board-format'), 'tkl');
+	await page.check('#le-function-row');
 	assert.deepEqual(
 		[await shown('Numpad5'), await shown('ArrowUp'), await shown('Insert'), await shown('F5')],
 		[0, 1, 1, 1],

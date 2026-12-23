@@ -339,8 +339,7 @@ var LayoutEditorPage = (function () {
 
 	function actionLabel(id) {
 		const data = LAYER_EDITOR_DATA;
-		const entry = data && data.actions[id];
-		return entry ? t(entry.label_key) : id;
+		return data ? LayerModel.actionCaption(id, data, t).name : id;
 	}
 
 	// How key names read: the OS scope being edited, else the host's OS, else
@@ -474,6 +473,8 @@ var LayoutEditorPage = (function () {
 			confirm: null,
 			// Whether the exact import refused the file, so the approximate one is offered.
 			approximate: false,
+			// Whether the Esc and F row is drawn; null shows it only when the layer uses it.
+			functionRow: null,
 			// The board drawn: ISO, ANSI, JIS or ABNT geometry (the source itself is
 			// described on ISO); null follows the source's physical.keyboard.
 			board: null,
@@ -2128,23 +2129,6 @@ var LayoutEditorPage = (function () {
 		}
 
 		/**
-		 * Rows and ranks of the drawn keys: a key's row from the top and its
-		 * rank from the left in that row, which the drawing shows by place.
-		 * @returns {Map<string, string>} code → « row 2, key 5 ».
-		 */
-		function boardPositions(keys, form) {
-			const rows = Array.from(new Set(keys.map((k) => k.geometry[form].row))).sort((a, b) => a - b);
-			const out = new Map();
-			rows.forEach((row, r) =>
-				keys
-					.filter((k) => k.geometry[form].row === row)
-					.sort((a, b) => a.geometry[form].col - b.geometry[form].col)
-					.forEach((k, c) => out.set(k.code, tl('board.position', { row: r + 1, column: c + 1 })))
-			);
-			return out;
-		}
-
-		/**
 		 * A drawn key's accessible name: its visible text first (WCAG 2.5.3),
 		 * then its printed name for a named key (Tab), its place, and what it
 		 * does on every layer, or its shortcut overrides in the shortcut view.
@@ -3004,6 +2988,21 @@ var LayoutEditorPage = (function () {
 			return found ? found : null;
 		}
 
+		/** What the shown layer draws on the keys (board_keys.js). */
+		function boardKeys() {
+			const layer = LayoutSourceIO.isPreserved(doc()) || state.shortcutView ? null : state.layer;
+			return LayoutEditorBoardKeys.reader({
+				doc: doc(),
+				layer,
+				platform: state.platform || null,
+				ownPlatform: host.platform,
+				data,
+				t,
+				keyName,
+				legend: (mapping) => legend(mapping, doc())
+			});
+		}
+
 		function editableLayer() {
 			return Boolean(state.layer) && !state.shortcutView && !LayoutSourceIO.isPreserved(doc());
 		}
@@ -3199,32 +3198,25 @@ var LayoutEditorPage = (function () {
 		function board() {
 			const KEYS = keyboards();
 			const form = boardForm();
-			const hidden = LAYOUT_ANALYSIS.formatHiddenKeys(state.format);
-			const keys = data.keys.filter(
-				(k) => k.kind === 'key' && k.geometry && k.geometry[form] && !hidden.has(k.code)
-			);
-			const remapped = doc().remap || {};
-			const { geometry, remap } = KEYS.placesGeometry(
-				`le_${form.replace(/[^a-z0-9_]/gi, '_').toLowerCase()}`,
-				keys.map((key) => {
-					const g = key.geometry[form];
-					const place = { code: key.code, x: g.col, y: g.row, w: g.width, h: g.height || 1 };
-					// The ISO Enter's lower row (bottom_col, bottom_width): keyviz draws its L.
-					if (typeof g.bottom_col === 'number')
-						place.bottom = { x: g.bottom_col, w: g.bottom_width };
-					return place;
-				})
+			const layerKeys = boardKeys();
+			const functionRow = layerKeys.showsFunctionRow(state.functionRow);
+			const holding = layerKeys.holding();
+			const holdWords = LayoutEditorBoardKeys.whole(tl('board.hold'));
+			const { keys, geometry, remap, units, positions } = LayoutEditorBoardKeys.shape(
+				{ form, data, functionRow, hidden: LAYOUT_ANALYSIS.formatHiddenKeys(state.format) },
+				KEYS,
+				(row, column) => tl('board.position', { row, column })
 			);
 			// One key unit fills the width available, up to BOARD_UNIT_MAX_PX.
-			boardBox.style.maxWidth = `${geometry.keys.reduce((w, key) => Math.max(w, key.x + (key.w || 1)), 0) * BOARD_UNIT_MAX_PX}px`;
-			const positions = boardPositions(keys, form);
+			boardBox.style.maxWidth = `${units * BOARD_UNIT_MAX_PX}px`;
+			const remapped = doc().remap || {};
 			const cells = {};
 			const options = {};
 			const magnified = new Map();
 			for (const key of keys) {
 				const overrides = state.shortcutView ? keyShortcuts(key.code) : [];
 				const actsAs = state.shortcutView ? shortcutKeyOf(key.code) : null;
-				const found = state.shortcutView ? null : currentMapping(key.code);
+				const found = layerKeys.mapping(key.code);
 				const dead = !state.shortcutView && isDeadKey(found && found.mapping);
 				// In the shortcut view a key shows its overrides, or « = » for « same as the base key ».
 				const label = state.shortcutView
@@ -3246,11 +3238,18 @@ var LayoutEditorPage = (function () {
 				// A dead key shows its bare accent, hatched (keyviz); one typing nothing
 				// alone shows its name as text.
 				const terminator = dead ? deadTerminator(found.mapping.dead_key) : '';
+				const held = holding.has(key.code);
+				const action = held
+					? { words: tl('board.hold') }
+					: layerKeys.action(key.code, found && found.mapping);
 				if (terminator)
 					cells[key.code] = {
 						base: { kind: 'dead', state: found.mapping.dead_key, terminator }
 					};
-				else if (label) cells[key.code] = { base: { kind: 'text', text: label } };
+				else if (label && !action) cells[key.code] = { base: { kind: 'text', text: label } };
+				// A mapping of this computer's system alone, seen from « All systems ».
+				const elsewhere = found && !state.platform && found.scope !== 'all';
+				const system = elsewhere && `(${tl(`scope.${found.scope}`)})`;
 				const classes = [];
 				if (found) classes.push(found.scope === 'all' ? 'le-mapped' : 'le-platform');
 				if (state.shortcutView)
@@ -3258,10 +3257,11 @@ var LayoutEditorPage = (function () {
 				if (state.pickingShortcutKey && key.code !== state.pickingShortcutKey)
 					classes.push('le-pickable');
 				if (key.code === state.selected) classes.push('le-selected');
+				if (held) classes.push('le-held');
 				if (Object.prototype.hasOwnProperty.call(remapped, key.code)) classes.push('le-remapped');
 				const name = keyAccessibleName(
 					key,
-					[label, codeText].filter(Boolean).join(' '),
+					[held && holdWords, label, codeText, system].filter(Boolean).join(' '),
 					positions.get(key.code),
 					state.shortcutView ? shortcutTitle(key.code, actsAs, overrides).replace(/\n/g, ', ') : ''
 				);
@@ -3274,9 +3274,12 @@ var LayoutEditorPage = (function () {
 						: label
 							? `${keyName(key.code)}: ${label}`
 							: keyName(key.code),
-					...(label || dead ? {} : codeText ? { caption: codeText } : {})
+					...(action ? { action } : label || dead || !codeText ? {} : { caption: codeText })
 				};
-				magnified.set(key.code, { text: magnifiedText(found && found.mapping), dead });
+				magnified.set(key.code, {
+					text: LayoutEditorBoardKeys.characters(found && found.mapping, doc()),
+					dead
+				});
 			}
 			// The key the Tab key enters the board on: the last one focused, else
 			// the selected one, else the first.
@@ -3318,6 +3321,17 @@ var LayoutEditorPage = (function () {
 			);
 			return el('section', { class: 'le-board-wrap' }, [
 				el('div', { class: 'le-board-scroll' }, boardBox),
+				holding.size
+					? el('p', {
+							class: 'le-note',
+							id: 'le-usual-note',
+							text: tl('board.usual_note', { hold: holdWords })
+						})
+					: null,
+				checkbox('le-function-row', tl('board.function_row'), functionRow, (shown) => {
+					state.functionRow = shown;
+					render();
+				}),
 				mediaRow,
 				// The drawing as a PNG or SVG image (board_image.js), heat colours included.
 				typeof window.LAYOUT_BOARD_IMAGE === 'object'
@@ -3968,18 +3982,6 @@ var LayoutEditorPage = (function () {
 		function magnifyOn(text, dead) {
 			const show = () => magnify(text, dead);
 			return { onmouseenter: show, onfocus: show };
-		}
-
-		/** The text a key shows on the board, for the magnifier: its characters, not a symbol. */
-		function magnifiedText(mapping) {
-			if (!mapping) return '';
-			const kind = LayoutEditorModel.kindOf(mapping);
-			if (kind === 'text') return mapping.text;
-			if (kind === 'dead_key') {
-				const dead = (doc().dead_keys || []).find((entry) => entry.id === mapping.dead_key);
-				return dead && dead.terminator ? dead.terminator : '';
-			}
-			return '';
 		}
 
 		/** Loads the names table if the page lacks it, then runs then(); a failure is shown. */

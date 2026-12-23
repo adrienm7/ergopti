@@ -23,7 +23,8 @@ here, never the mount; `npm run gen` and the pre-commit hook rewrite it.
 ## Public API
 
 The entry is `src/web/layout_editor/index.html`, which loads
-`editor_page.js` and, outside the app, `standalone.js`. The try page is
+`editor_page.js` (what a layer shows on the drawn keys is
+`board_keys.js`) and, outside the app, `standalone.js`. The try page is
 `src/web/layout_try/index.html` with `try_page.js`; its typing model
 `src/common/layout_try/typing.js` is pure (no DOM). The pages load the app's
 shared UI helpers (`../i18n.js`, `../theme.css`, `../host_bridge.js`) and the

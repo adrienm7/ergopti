@@ -286,4 +286,47 @@ async function exerciseKeyPanelLocales(browser, origin, { open }) {
 	}
 }
 
-module.exports = { exerciseKeyPanel, exerciseKeyPanelLocales };
+/**
+ * (nav-board-readable) The navigation layer reads on the drawn keys: a sign over
+ * words no letter of which is squeezed, the character each key usually types in
+ * its corner, the holding key marked, and this computer's own number row shown
+ * from « All systems ». The Esc and F row is hidden until asked for.
+ * @param {import('playwright').Page} page - The Studio on its nav layer, held by CapsLock.
+ * @param {Object<string, string>} strings
+ */
+async function navBoardReads(page, strings) {
+	const key = (code) => `#le-board [data-code="${code}"]`;
+	const texts = (code, part) =>
+		page.$$eval(`${key(code)} .keyviz-action-${part}`, (nodes) => nodes.map((n) => n.textContent));
+	const words = strings['layer_short.sel_doc'].replace(/\u00AD/g, '');
+	assert.equal((await texts('KeyQ', 'words')).join(' '), words);
+	assert.deepEqual(await texts('KeyQ', 'sign'), ['✎⤒']);
+	assert.equal(
+		await page.locator('#le-board .keyviz-legend[textLength]').count(),
+		0,
+		'none squeezed'
+	);
+	assert.deepEqual(await texts('KeyA', 'corner'), ['A'], 'the usual letter');
+	assert.ok(
+		(await page.getAttribute(`${key('KeyQ')} .keyviz-button`, 'aria-label')).startsWith(
+			strings['layer_actions.sel_doc_start']
+		),
+		'a screen reader hears the whole action'
+	);
+	assert.equal(await page.locator('#le-board .le-held').count(), 1);
+	assert.equal(await page.getAttribute('#le-board .le-held', 'data-code'), 'CapsLock');
+	assert.deepEqual(await texts('Digit3', 'sign'), ['↻×3'], 'the number row of this system');
+	assert.ok(
+		(await page.getAttribute(`${key('Digit3')} .keyviz-button`, 'aria-label')).includes(
+			strings['layout_editor.scope.linux']
+		),
+		'named as this system’s'
+	);
+	assert.equal(await page.locator(key('F5')).count(), 0, 'no F row at first');
+	await page.check('#le-function-row');
+	assert.equal(await page.locator(key('F5')).count(), 1, 'the F row once asked for');
+	await page.uncheck('#le-function-row');
+	assert.equal(await page.locator(key('Escape')).count(), 0);
+}
+
+module.exports = { exerciseKeyPanel, exerciseKeyPanelLocales, navBoardReads };

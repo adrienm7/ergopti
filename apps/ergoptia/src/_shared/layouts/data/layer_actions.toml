@@ -39,6 +39,10 @@
 # `group` files the action under one of [editor].groups, the headings the
 # layer editor (_shared/ui/layer_editor) lists the vocabulary under, in order.
 #
+# `short` names the words a key of a drawn keyboard shows under the action's
+# sign, a locale key under layer_short.*, where the whole label is too long for
+# a key. Actions that differ by their sign alone (an arrow) may share it.
+#
 # `repeatable = true` means the repeat count set by repeat_count:<N> applies:
 # the LAST chord of the resolution is sent N times. `catalogue = true` means the
 # id is the same action as [sg_actions.<id>] in _shared/shortcuts/data/actions/
@@ -173,18 +177,21 @@ all = "keystroke:shift+ArrowDown"
 
 [actions.sel_left]
 group = "selection"
+short = "sel_left"
 catalogue = true
 repeatable = true
 all = "keystroke:shift+ArrowLeft"
 
 [actions.sel_right]
 group = "selection"
+short = "sel_right"
 catalogue = true
 repeatable = true
 all = "keystroke:shift+ArrowRight"
 
 [actions.word_prev]
 group = "cursor"
+short = "word"
 catalogue = true
 repeatable = true
 all = "keystroke:ctrl+ArrowLeft"
@@ -192,6 +199,7 @@ macos = "keystroke:alt+ArrowLeft"
 
 [actions.word_next]
 group = "cursor"
+short = "word"
 catalogue = true
 repeatable = true
 all = "keystroke:ctrl+ArrowRight"
@@ -199,6 +207,7 @@ macos = "keystroke:alt+ArrowRight"
 
 [actions.sel_word_prev]
 group = "selection"
+short = "sel_word"
 catalogue = true
 repeatable = true
 all = "keystroke:ctrl+shift+ArrowLeft"
@@ -206,6 +215,7 @@ macos = "keystroke:alt+shift+ArrowLeft"
 
 [actions.sel_word_next]
 group = "selection"
+short = "sel_word"
 catalogue = true
 repeatable = true
 all = "keystroke:ctrl+shift+ArrowRight"
@@ -213,6 +223,7 @@ macos = "keystroke:alt+shift+ArrowRight"
 
 [actions.line_start]
 group = "cursor"
+short = "line_start"
 catalogue = true
 repeatable = false
 all = "keystroke:Home"
@@ -220,6 +231,7 @@ macos = "keystroke:meta+ArrowLeft"
 
 [actions.line_end]
 group = "cursor"
+short = "line_end"
 catalogue = true
 repeatable = false
 all = "keystroke:End"
@@ -227,18 +239,21 @@ macos = "keystroke:meta+ArrowRight"
 
 [actions.sel_line_start]
 group = "selection"
+short = "sel_line"
 repeatable = false
 all = "keystroke:shift+Home"
 macos = "keystroke:shift+meta+ArrowLeft"
 
 [actions.sel_line_end]
 group = "selection"
+short = "sel_line"
 repeatable = false
 all = "keystroke:shift+End"
 macos = "keystroke:shift+meta+ArrowRight"
 
 [actions.para_prev]
 group = "cursor"
+short = "para"
 catalogue = true
 repeatable = true
 all = "keystroke:ctrl+ArrowUp"
@@ -246,6 +261,7 @@ macos = "keystroke:alt+ArrowUp"
 
 [actions.para_next]
 group = "cursor"
+short = "para"
 catalogue = true
 repeatable = true
 all = "keystroke:ctrl+ArrowDown"
@@ -254,18 +270,21 @@ macos = "keystroke:alt+ArrowDown"
 # macOS keeps the chord its Karabiner layer has always sent for these two.
 [actions.sel_para_prev]
 group = "selection"
+short = "sel_para"
 repeatable = true
 all = "keystroke:ctrl+shift+ArrowUp"
 macos = "keystroke:alt+shift+meta+ArrowUp"
 
 [actions.sel_para_next]
 group = "selection"
+short = "sel_para"
 repeatable = true
 all = "keystroke:ctrl+shift+ArrowDown"
 macos = "keystroke:alt+shift+meta+ArrowDown"
 
 [actions.doc_start]
 group = "cursor"
+short = "doc_start"
 catalogue = true
 repeatable = false
 all = "keystroke:ctrl+Home"
@@ -273,6 +292,7 @@ macos = "keystroke:meta+ArrowUp"
 
 [actions.doc_end]
 group = "cursor"
+short = "doc_end"
 catalogue = true
 repeatable = false
 all = "keystroke:ctrl+End"
@@ -280,12 +300,14 @@ macos = "keystroke:meta+ArrowDown"
 
 [actions.sel_doc_start]
 group = "selection"
+short = "sel_doc"
 repeatable = false
 all = "keystroke:ctrl+shift+Home"
 macos = "keystroke:shift+meta+ArrowUp"
 
 [actions.sel_doc_end]
 group = "selection"
+short = "sel_doc"
 repeatable = false
 all = "keystroke:ctrl+shift+End"
 macos = "keystroke:shift+meta+ArrowDown"
@@ -302,33 +324,39 @@ macos = "keystroke:shift+meta+ArrowDown"
 
 [actions.move_line_up]
 group = "editing"
+short = "move_up"
 repeatable = true
 all = "keystroke:alt+ArrowUp"
 
 [actions.move_line_down]
 group = "editing"
+short = "move_down"
 repeatable = true
 all = "keystroke:alt+ArrowDown"
 
 [actions.duplicate_line_up]
 group = "editing"
+short = "duplicate"
 repeatable = true
 all = "keystroke:alt+shift+ArrowUp"
 
 [actions.duplicate_line_down]
 group = "editing"
+short = "duplicate"
 repeatable = true
 all = "keystroke:alt+shift+ArrowDown"
 
 # End of the line, then a new line: repeated, it opens N empty lines.
 [actions.new_line_below]
 group = "editing"
+short = "new_line"
 repeatable = true
 all = "keystroke:End,Enter"
 macos = "keystroke:meta+ArrowRight,Enter"
 
 [actions.backspace]
 group = "editing"
+short = "backspace"
 catalogue = true
 repeatable = true
 all = "keystroke:Backspace"
@@ -363,6 +391,7 @@ all = "keystroke:Escape"
 # Karabiner generator implements it (keyboard/engine/layers/nav_layer.lua).
 [actions.escape_or_option_shift]
 group = "editing"
+short = "escape_or_hold"
 repeatable = true
 all = "keystroke:Escape"
 macos = "call:tap_escape_hold_option_shift"
@@ -388,6 +417,7 @@ all = "none"
 # does not send the catalogue's Win+Up there.
 [actions.maximize]
 group = "window"
+short = "maximize"
 catalogue = true
 catalogue_divergence = ["windows"]
 repeatable = false
@@ -397,6 +427,7 @@ linux = "keystroke:meta+ArrowUp"
 
 [actions.snap_left]
 group = "window"
+short = "half"
 catalogue = true
 repeatable = false
 all = "keystroke:meta+ArrowLeft"
@@ -404,6 +435,7 @@ macos = "keystroke:ctrl+fn+ArrowLeft"
 
 [actions.snap_right]
 group = "window"
+short = "half"
 catalogue = true
 repeatable = false
 all = "keystroke:meta+ArrowRight"
@@ -411,12 +443,14 @@ macos = "keystroke:ctrl+fn+ArrowRight"
 
 [actions.window_to_monitor_left]
 group = "window"
+short = "screen"
 repeatable = false
 all = "keystroke:shift+meta+ArrowLeft"
 macos = "keystroke:ctrl+alt+meta+ArrowLeft"
 
 [actions.window_to_monitor_right]
 group = "window"
+short = "screen"
 repeatable = false
 all = "keystroke:shift+meta+ArrowRight"
 macos = "keystroke:ctrl+alt+meta+ArrowRight"
@@ -433,30 +467,35 @@ macos = "keystroke:ctrl+alt+meta+ArrowRight"
 
 [actions.brightness_up]
 group = "media"
+short = "brightness"
 catalogue = true
 repeatable = false
 all = "call:brightness_up"
 
 [actions.brightness_down]
 group = "media"
+short = "brightness"
 catalogue = true
 repeatable = false
 all = "call:brightness_down"
 
 [actions.vol_up]
 group = "media"
+short = "volume"
 catalogue = true
 repeatable = true
 all = "keystroke:AudioVolumeUp"
 
 [actions.vol_down]
 group = "media"
+short = "volume"
 catalogue = true
 repeatable = true
 all = "keystroke:AudioVolumeDown"
 
 [actions.mute]
 group = "media"
+short = "mute"
 catalogue = true
 repeatable = false
 all = "keystroke:AudioVolumeMute"

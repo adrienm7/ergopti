@@ -150,6 +150,9 @@ function buildData() {
 		const availability = probe(ctx, PROBE_KEY, id, `action "${id}"`);
 		actions[id] = {
 			label_key: requireLabel(labelKey, `action "${id}"`),
+			...(action.short
+				? { short_key: requireLabel(`layer_short.${action.short}`, `action "${id}"`) }
+				: {}),
 			platforms: availability.platforms,
 			reason_key: availability.reason_key,
 			repeatable: action.repeatable === true

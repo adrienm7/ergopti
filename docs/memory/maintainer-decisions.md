@@ -4908,3 +4908,13 @@ propose a split again unless a package has contributors or users of its own who 
   the help of other data: `forgotten_accents` and `forgotten_accents_shared` (selected against the French
   dictionary, adapted from Lexique, CC BY-SA 4.0), the Typst symbol names and the emoji shortcodes. Action: settle those
   before `@ergopti/hotstrings-catalog` is prepared.
+
+## Drawn keyboards: the Mac one, no Esc and F row, CapsWord kept (2026-12-23)
+
+- The site draws Apple's compact ISO keyboard for every visitor, and the app does on macOS: it is the maintainer's own.
+  One function answers, `platformGeometry` of `@ergopti/keyviz`. A width is never written from memory:
+  `tests/common/unit/reference_widths.js` names its source.
+- The Esc and F1 to F12 row is hidden by default on every drawn keyboard. A checkbox brings it back, and it shows by
+  itself when a layer uses it. Action: never lose a setting silently; say it is on that row.
+- CapsWord stays on the layer key then CapsLock, so the recommended navigation layer leaves CapsLock free. No
+  recommended setting may hide another (`tools/test/test-recommended-settings-agree.cjs`).

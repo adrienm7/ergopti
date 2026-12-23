@@ -712,6 +712,29 @@ var LayerModel = (function () {
 	}
 
 	/**
+	 * What a drawn key shows of an action id: its label's sign, and its short
+	 * words (soft hyphens where one may break) or the label's own.
+	 * @param {string} id - An action id, or a source's repeat_count_<N>.
+	 * @param {object} data - LAYER_EDITOR_DATA.
+	 * @param {Function} t - The page's translator.
+	 * @returns {{sign: string, words: string, name: string}} name is the whole label.
+	 */
+	function actionCaption(id, data, t) {
+		const repeat = /^repeat_count_([0-9]+)$/.exec(id);
+		const action = data.actions[id];
+		if (!repeat && !action) return { sign: '', words: id, name: id };
+		const label = repeat
+			? t('layer_editor.caption.repeat_count', { 1: repeat[1] })
+			: t(action.label_key);
+		const { icon, text } = splitCaption(label);
+		return {
+			sign: icon.replace(/\s+/g, ''),
+			words: action && action.short_key ? t(action.short_key) : text,
+			name: repeat ? t('layer_editor.value.repeat_count', { 1: repeat[1] }) : label
+		};
+	}
+
+	/**
 	 * The picker's rows, in the shared action picker's item shape
 	 * ({type: 'heading', level, text} and {type: 'action', id, label}), plus
 	 * whether each action exists on the OS and why not.
@@ -800,6 +823,7 @@ var LayerModel = (function () {
 		describeBinding,
 		splitCaption,
 		bindingCaption,
+		actionCaption,
 		pickerItems,
 		readLegends,
 		readLayerKeys
