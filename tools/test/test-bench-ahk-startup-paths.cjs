@@ -43,6 +43,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const Keystroke = require('../dev/bench-ahk-keystroke.cjs');
 const Compare = require('../dev/bench-ahk-compare.cjs');
 const Reload = require('../dev/bench-ahk-reload.cjs');
+const Report = require('../dev/ahk-reload-report.cjs');
 const { mergeIncludes } = require('../lib/ahk-include-merge.cjs');
 
 const fixture = path.join('C:', 'private', 'fixture');
@@ -229,7 +230,7 @@ console.log('[OK] two versions are compared by the medians of their measured boo
 // serves them, plain (113) or never otherwise.
 const pressed = (ticks, code) => ticks.flatMap((tick) => [`p ${tick}`, `c ${tick + 1} ${code}`]);
 assert.deepEqual(
-	Reload.readGaps(
+	Report.readGaps(
 		[
 			...pressed([0, 10], 113), // before the first driver: no reload
 			...pressed([20, 30], 232),
@@ -240,28 +241,17 @@ assert.deepEqual(
 			...pressed([70, 80], 232),
 			'r 85',
 			'b 86',
-			...pressed([95, 100], 232),
-			'r 110',
-			'p 111',
-			'h 111', // the driver let it through, to a window that had taken the focus
-			'b 112',
-			...pressed([115], 232),
-			'h 115',
-			'r 120',
-			...pressed([121, 122], 232), // the hook behind the driver's is gone
-			'p 123' // and this one came out nowhere
+			...pressed([95, 100], 232)
 		].join('\n')
 	),
 	[
-		{ unserved_ms: 40, raw: 2, lost: 1, asked: true },
-		{ unserved_ms: 15, raw: 0, lost: 0, asked: false },
-		{ unserved_ms: 15, raw: 0, lost: 0, asked: false },
-		{ unserved_ms: 6, raw: 0, lost: 1, asked: false }
+		{ unserved_ms: 40, raw: 2, lost: 1, unfocused: 0, asked: true },
+		{ unserved_ms: 15, raw: 0, lost: 0, unfocused: 1, asked: false }
 	]
 );
 const at = (ms, text) => `2026-12-22 10:00:0${ms} [INFO] [Lifecycle] ${text}`;
 assert.deepEqual(
-	Reload.readPhases(
+	Report.readPhases(
 		[
 			at('0:000', 'Exit requested: reason=Reload code=0 by=a reload.'),
 			at('1:000', 'Exit requested: reason=Reload code=0 by=a reload.'),
@@ -283,8 +273,8 @@ assert.deepEqual(Reload.parseArgs(['--reloads=2', '--every=120']), {
 	wine: false
 });
 assert.equal(Reload.parseArgs(['--prepared']).prepared, true);
-assert(Reload.servesAtTheEnd('c 1 113\nc 2 232\nc 3 113\n'), 'served up to its own end');
-assert(!Reload.servesAtTheEnd('c 1 113\nc 2 232\n' + 'c 3 113\n'.repeat(9)), 'held for good');
+assert(Report.servesAtTheEnd('c 1 113\nc 2 232\nc 3 113\n'), 'served up to its own end');
+assert(!Report.servesAtTheEnd('c 1 113\nc 2 232\n' + 'c 3 113\n'.repeat(9)), 'held for good');
 for (const wrong of [['--reloads=0'], ['--every=5000'], ['x']])
 	assert.throws(() => Reload.parseArgs(wrong), /Usage/);
 console.log('[OK] a reload is measured by the keys that came out, and split by the log.');

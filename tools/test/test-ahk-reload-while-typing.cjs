@@ -29,8 +29,6 @@ const wine = require('./lib/wine-host.cjs');
 const LABEL = 'typing through a Windows reload';
 const RELOADS = 3;
 const EVERY_MS = 120;
-// In a whole run: the instant a hook goes away can still take one press with it.
-const LOST_AT_MOST = 1;
 // The first gate of the exit, and more than a loaded PC takes to pass them all.
 const LIFECYCLE = 'core/lifecycle/engine/lifecycle.ahk';
 const FIRST_GATE = '\t\tLeftHoldReleased := false\n';
@@ -66,8 +64,12 @@ async function main() {
 				alter
 			);
 			const report = gaps.map((gap) => JSON.stringify(gap)).join('\n');
+			assert(
+				gaps.every((gap) => gap.unfocused === 0),
+				`another window took the focus, so the count of lost presses proves nothing:\n${report}`
+			);
 			const lost = gaps.reduce((sum, gap) => sum + gap.lost, 0);
-			assert(lost <= LOST_AT_MOST, `exit ${exit}: ${lost} presses came out nowhere:\n${report}`);
+			assert.equal(lost, 0, `exit ${exit}: ${lost} presses came out nowhere:\n${report}`);
 			assert(
 				gaps.every((gap) => !gap.asked),
 				`AutoHotkey asked whether to wait for the previous driver:\n${report}`
