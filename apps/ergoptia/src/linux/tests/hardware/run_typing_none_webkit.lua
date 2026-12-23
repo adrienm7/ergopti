@@ -80,6 +80,8 @@ eval("document.getElementById('date_start').value='1999-12-31'; document.getElem
 assert(wait("String(!app_state.loading_data && app_state.data.c.h?.count===7 && app_state.data.c.z?.count===2)"),'actual ALL range bridge deadline')
 check('actual known historical and flushed software rendering',function() assert(eval("String(app_state.data.c.h.count===7 && app_state.data.c.z.count===2)")=='true') end)
 -- BEGIN rendered-table positive control.
+-- The table is in a view of its own, drawn only once it is on screen.
+eval("document.querySelector('button[data-view=\"tables\"]').click(); 'clicked'")
 local all_h_row_visible = wait([[
 String((() => {
 	const body = document.getElementById('metrics_table_body');
