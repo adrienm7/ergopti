@@ -1098,7 +1098,7 @@ for (const [job, platform] of [
 }
 /** Requires actual native Ollama inputs and receiving before Brew can fail. */
 function checkManagedOllamaNative(body, buildBody) {
-	const role = macRoleBody(body, 'managed-ollama-native', 39);
+	const role = macRoleBody(body, 'managed-ollama-native', 41);
 	// The clean source build runs in a cell of its own job, which the
 	// receiving job needs: a matrix cell cannot need another cell.
 	// The build itself is the shared build-managed-ollama action (which
