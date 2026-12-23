@@ -1066,6 +1066,28 @@ emit_ahk_mods = ["super"]
 platform = "all"
 requires_linux = ["session:x11", "tool:xset"]
 
+# macOS pmset and System Events, Windows SetSuspendState and shutdown.exe,
+# Linux logind and the desktop's session manager. None needs administrator
+# rights, and none forces an application with an unsaved document to close.
+[sg_actions.sleep_computer]
+platform = "all"
+requires_linux = ["tool:systemctl"]
+
+[sg_actions.log_out]
+platform = "all"
+requires_linux = ["tool:gdbus", "tool:loginctl"]
+confirm = true
+
+[sg_actions.restart_computer]
+platform = "all"
+requires_linux = ["tool:gdbus", "tool:systemctl"]
+confirm = true
+
+[sg_actions.shut_down]
+platform = "all"
+requires_linux = ["tool:gdbus", "tool:systemctl"]
+confirm = true
+
 [sg_actions.toggle_dark_mode]
 # macOS System Events appearance, Windows the Personalize registry values plus
 # the ImmersiveColorSet broadcast, Linux the GNOME color-scheme setting.
@@ -2226,6 +2248,10 @@ items = [
     "spotlight",
     "show_desktop",
     "sleep_displays",
+    "sleep_computer",
+    "log_out",
+    "restart_computer",
+    "shut_down",
     "toggle_dark_mode",
     "mic_mute_toggle",
     "clear_clipboard",

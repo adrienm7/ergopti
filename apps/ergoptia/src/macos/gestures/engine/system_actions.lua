@@ -119,6 +119,11 @@ M.SCRIPTS = {
 		"end tell",
 	}, "\n"),
 	empty_trash = 'tell application "Finder" to empty trash',
+	-- System Events asks each application to quit, so an unsaved document still
+	-- stops the session from ending, as from the Apple menu.
+	log_out = 'tell application "System Events" to log out',
+	restart_computer = 'tell application "System Events" to restart',
+	shut_down = 'tell application "System Events" to shut down',
 	eject_all_disks = table.concat({
 		'tell application "Finder"',
 		"\tset ejectableDisks to every disk whose ejectable is true",
@@ -428,6 +433,34 @@ end
 --- @return boolean started
 function M.sleep_displays(parent)
 	return run_logged(M.PMSET_BIN, { "displaysleepnow" }, "Sleep the displays", parent)
+end
+
+--- Puts the computer to sleep now.
+--- @param parent string|nil
+--- @return boolean started
+function M.sleep_computer(parent)
+	return run_logged(M.PMSET_BIN, { "sleepnow" }, "Sleep the computer", parent)
+end
+
+--- Ends the session. Confirmed by the dispatcher first, as the two below.
+--- @param parent string|nil
+--- @return boolean started
+function M.log_out(parent)
+	return run_script_logged(M.SCRIPTS.log_out, "Log out", parent)
+end
+
+--- Restarts the computer.
+--- @param parent string|nil
+--- @return boolean started
+function M.restart_computer(parent)
+	return run_script_logged(M.SCRIPTS.restart_computer, "Restart the computer", parent)
+end
+
+--- Shuts the computer down.
+--- @param parent string|nil
+--- @return boolean started
+function M.shut_down(parent)
+	return run_script_logged(M.SCRIPTS.shut_down, "Shut down the computer", parent)
 end
 
 --- Switches the system appearance between light and dark.

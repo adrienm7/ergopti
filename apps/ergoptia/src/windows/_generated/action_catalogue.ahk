@@ -186,6 +186,10 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "copilot" })
 	Items.Push({ Kind: "action", Id: "show_desktop" })
 	Items.Push({ Kind: "action", Id: "sleep_displays" })
+	Items.Push({ Kind: "action", Id: "sleep_computer" })
+	Items.Push({ Kind: "action", Id: "log_out" })
+	Items.Push({ Kind: "action", Id: "restart_computer" })
+	Items.Push({ Kind: "action", Id: "shut_down" })
 	Items.Push({ Kind: "action", Id: "toggle_dark_mode" })
 	Items.Push({ Kind: "action", Id: "mic_mute_toggle" })
 	Items.Push({ Kind: "action", Id: "clear_clipboard" })
@@ -359,6 +363,7 @@ GestureActionCatalogueData() {
 	Actions["llm_translate_context"] := { Family: "sg", LabelKey: "sg_actions.llm_translate_context", Parameter: "llm_language", Confirm: false }
 	Actions["llm_translate_selection"] := { Family: "sg", LabelKey: "sg_actions.llm_translate_selection", Parameter: "llm_language", Confirm: false }
 	Actions["lock_screen"] := { Family: "sg", LabelKey: "sg_actions.lock_screen", Parameter: "", Confirm: false }
+	Actions["log_out"] := { Family: "sg", LabelKey: "sg_actions.log_out", Parameter: "", Confirm: true }
 	Actions["maximize"] := { Family: "sg", LabelKey: "sg_actions.maximize", Parameter: "", Confirm: false }
 	Actions["menu_command"] := { Family: "sg", LabelKey: "sg_actions.menu_command", Parameter: "menu_item", Confirm: false }
 	Actions["mic_mute_toggle"] := { Family: "sg", LabelKey: "sg_actions.mic_mute_toggle", Parameter: "", Confirm: false }
@@ -414,6 +419,7 @@ GestureActionCatalogueData() {
 	Actions["pick_color"] := { Family: "sg", LabelKey: "sg_actions.pick_color", Parameter: "", Confirm: false }
 	Actions["quit_frontmost_app"] := { Family: "sg", LabelKey: "sg_actions.quit_frontmost_app", Parameter: "", Confirm: false }
 	Actions["redo"] := { Family: "sg", LabelKey: "sg_actions.redo", Parameter: "", Confirm: false }
+	Actions["restart_computer"] := { Family: "sg", LabelKey: "sg_actions.restart_computer", Parameter: "", Confirm: true }
 	Actions["right_click"] := { Family: "sg", LabelKey: "sg_actions.right_click", Parameter: "", Confirm: false }
 	Actions["right_click_toggle"] := { Family: "sg", LabelKey: "sg_actions.right_click_toggle", Parameter: "", Confirm: false }
 	Actions["run_command"] := { Family: "sg", LabelKey: "sg_actions.run_command", Parameter: "command", Confirm: false }
@@ -453,6 +459,8 @@ GestureActionCatalogueData() {
 	Actions["send_shortcut"] := { Family: "sg", LabelKey: "sg_actions.send_shortcut", Parameter: "shortcut", Confirm: false }
 	Actions["send_text"] := { Family: "sg", LabelKey: "sg_actions.send_text", Parameter: "text", Confirm: false }
 	Actions["show_desktop"] := { Family: "sg", LabelKey: "sg_actions.show_desktop", Parameter: "", Confirm: false }
+	Actions["shut_down"] := { Family: "sg", LabelKey: "sg_actions.shut_down", Parameter: "", Confirm: true }
+	Actions["sleep_computer"] := { Family: "sg", LabelKey: "sg_actions.sleep_computer", Parameter: "", Confirm: false }
 	Actions["sleep_displays"] := { Family: "sg", LabelKey: "sg_actions.sleep_displays", Parameter: "", Confirm: false }
 	Actions["snap_bottom"] := { Family: "sg", LabelKey: "sg_actions.snap_bottom", Parameter: "", Confirm: false }
 	Actions["snap_bottom_left"] := { Family: "sg", LabelKey: "sg_actions.snap_bottom_left", Parameter: "", Confirm: false }

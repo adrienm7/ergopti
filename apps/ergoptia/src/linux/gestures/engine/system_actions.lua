@@ -121,6 +121,18 @@ M.EJECT_ALL_DISKS = '@{lsblk} -nrpo NAME,TYPE,RM,HOTPLUG 2>/dev/null | while rea
 	.. ' [ -n "$mnt" ] || continue; @{udisksctl} unmount -b "$part" </dev/null || exit 1; done'
 	.. ' && @{udisksctl} power-off -b "$dev" </dev/null; done'
 
+--- One method of the desktop's own session manager, which asks each application
+--- to close first. GNOME, Cinnamon and MATE answer the first name, KDE Plasma
+--- the second.
+--- @param gnome string A method of org.gnome.SessionManager, with its arguments.
+--- @param kde string A method of org.kde.Shutdown.
+--- @return string
+local function session_manager(gnome, kde)
+	return "@{gdbus} call --session --dest org.gnome.SessionManager --object-path /org/gnome/SessionManager"
+		.. " --method org.gnome.SessionManager." .. gnome .. " 2>/dev/null"
+		.. " || @{gdbus} call --session --dest org.kde.Shutdown --object-path /Shutdown"
+		.. " --method org.kde.Shutdown." .. kde .. " 2>/dev/null"
+end
 
 --- Every action this module runs as one fixed shell command, by action id.
 M.COMMANDS = {
@@ -136,6 +148,16 @@ M.COMMANDS = {
 		.. " *) false;; esac",
 
 	mic_mute_toggle = "@{pactl} set-source-mute @DEFAULT_SOURCE@ toggle",
+	-- logind lets the user of the active session do these without a password.
+	-- The last command of each serves a desktop without a session manager.
+	sleep_computer = "@{sleep} 1 && @{systemctl} suspend",
+	-- 1 = without GNOME's own question: the confirmation has asked already.
+	log_out = session_manager("Logout 1", "logout")
+		.. ' || @{xfce4-session-logout} --logout 2>/dev/null || @{loginctl} terminate-session "$XDG_SESSION_ID"',
+	restart_computer = session_manager("Reboot", "logoutAndReboot")
+		.. " || @{xfce4-session-logout} --reboot 2>/dev/null || @{systemctl} reboot",
+	shut_down = session_manager("Shutdown", "logoutAndShutdown")
+		.. " || @{xfce4-session-logout} --halt 2>/dev/null || @{systemctl} poweroff",
 	empty_trash = M.EMPTY_TRASH,
 	minimize_all = M.MINIMIZE_ALL,
 	eject_all_disks = M.EJECT_ALL_DISKS,

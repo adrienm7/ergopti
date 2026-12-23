@@ -1232,6 +1232,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/shortcuts/adapters/test_uia_selection_native64_owner.ahk
 #Include unit/gestures/engine/test_system_actions.ahk
 #Include unit/gestures/engine/test_window_placement.ahk
+#Include unit/gestures/engine/test_power_actions.ahk
 #Include unit/gestures/engine/test_unblock_selected_root_reparse.ahk
 #Include unit/gestures/engine/test_unblock_selected_file_reparse.ahk
 #Include unit/gestures/engine/test_system_actions_confirmed_targets.ahk

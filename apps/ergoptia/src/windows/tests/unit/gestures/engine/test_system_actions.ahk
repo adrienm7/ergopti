@@ -175,7 +175,7 @@ _SysActions_ConfirmedSet() {
 		if Meta.Confirm
 			Confirmed.Push(Id)
 	}
-	AssertEqual(3, Confirmed.Length, "exactly three confirmed actions on Windows")
+	AssertEqual(6, Confirmed.Length, "exactly six confirmed actions on Windows (test_power_actions.ahk checks the other three)")
 	AssertTrue(GestureActionNeedsConfirm("empty_trash"), "empty_trash asks first")
 	AssertTrue(GestureActionNeedsConfirm("unblock_file_selection"), "unblocking asks first")
 	AssertTrue(GestureActionNeedsConfirm("force_quit_frontmost"), "force quitting asks first")

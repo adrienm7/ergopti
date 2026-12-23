@@ -115,6 +115,20 @@ local function complete(run, ok, out)
 end
 
 helpers.describe("macOS system actions start their exact native command", function()
+	-- « shut down » without a target application is a syntax error that does nothing.
+	helpers.it("sleep, log out, restart and shut down each run their own command (power-actions)", function()
+		with_system(function(System, record)
+			helpers.assert_eq(System.sleep_computer(PARENT), true)
+			assert_run(record.runs[1], "/usr/bin/pmset", { "sleepnow" })
+			System.log_out(PARENT)
+			assert_run(record.runs[2], "/usr/bin/osascript", { "-e", 'tell application "System Events" to log out' })
+			System.restart_computer(PARENT)
+			assert_run(record.runs[3], "/usr/bin/osascript", { "-e", 'tell application "System Events" to restart' })
+			System.shut_down(PARENT)
+			assert_run(record.runs[4], "/usr/bin/osascript", { "-e", 'tell application "System Events" to shut down' })
+		end)
+	end)
+
 	helpers.it("sleep_displays runs pmset displaysleepnow", function()
 		with_system(function(System, record)
 			helpers.assert_eq(System.sleep_displays(PARENT), true)
