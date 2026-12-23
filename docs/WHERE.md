@@ -178,6 +178,12 @@ The layout workshop of the app window and of the site's /lab page: it assembles 
 - Change the try-a-layout page: [`apps/lab/src/web/layout_try/try_page.js`](../apps/lab/src/web/layout_try/try_page.js)
 - Change how the try page scores what the user types: [`apps/lab/src/common/layout_try/typing.js`](../apps/lab/src/common/layout_try/typing.js)
 
+### layout-optimot
+
+The Optimot keyboard layout (French, ergonomic) as its author's own macOS .keylayout file, for a web page, a typing trainer or a converter. (package, `@ergopti/layout-optimot`)
+
+- The module: [`packages/layout/layout-optimot`](../packages/layout/layout-optimot)
+
 ### layouts
 
 Type with the Ergopti, bépo and Ergo-L keyboard layouts in a web page or in Node, dead keys included, whatever layout the computer uses. (package, `@ergopti/layouts`)

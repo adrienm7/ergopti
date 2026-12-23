@@ -22,7 +22,10 @@
  *    module, their scripts joined in the order a page loads them. Their data
  *    keeps only what "publishConfig.classicScripts.data.keep" names, so what
  *    may not be redistributed stays out unless someone writes its name there.
- * 5. A package is prepared when its package.json has a publishConfig. It stays
+ * 5. A package that hands out a file another module owns names it in
+ *    "publishConfig.include", so the repository keeps one copy; an included
+ *    LICENSE replaces the repository's, for a package under another licence.
+ * 6. A package is prepared when its package.json has a publishConfig. It stays
  *    "private" until the maintainer releases it; packing never changes that.
  *
  * USAGE:
@@ -203,7 +206,7 @@ async function compile(stage, entries) {
  * @returns {object} The published one.
  */
 function publishedManifest(pkg) {
-	const { exports: publicExports, classicScripts, ...publishConfig } = pkg.publishConfig;
+	const { exports: publicExports, classicScripts, include, ...publishConfig } = pkg.publishConfig;
 	const published = { ...pkg, exports: publicExports, publishConfig };
 	// The repository's entry is one of the scripts the module was joined from.
 	if (classicScripts) {
@@ -240,6 +243,8 @@ async function packPackage(
 			filter: (source) => !LEFT_OUT.has(path.relative(dir, source))
 		});
 		fs.copyFileSync(license, path.join(stage, 'LICENSE'));
+		for (const [target, owned] of Object.entries(pkg.publishConfig.include ?? {}))
+			fs.copyFileSync(path.join(dir, owned), path.join(stage, target));
 		const entries = classicScripts
 			? [joinClassicScripts(stage, classicScripts)]
 			: sources.map((source) => source.replace(/^\.\//, ''));

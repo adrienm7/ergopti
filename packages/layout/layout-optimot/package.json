@@ -1,0 +1,69 @@
+{
+	"name": "@ergopti/layout-optimot",
+	"version": "0.1.0",
+	"private": true,
+	"description": "The Optimot keyboard layout (French, ergonomic) as its author's own macOS .keylayout file, for a web page, a typing trainer or a converter.",
+	"keywords": [
+		"keyboard",
+		"keyboard-layout",
+		"keylayout",
+		"optimot",
+		"dead-keys",
+		"ergonomic",
+		"french"
+	],
+	"homepage": "https://github.com/adrienm7/ergopti/tree/main/packages/layout/layout-optimot#readme",
+	"bugs": "https://github.com/adrienm7/ergopti/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/adrienm7/ergopti.git",
+		"directory": "packages/layout/layout-optimot"
+	},
+	"license": "CC-BY-NC-SA-4.0",
+	"type": "module",
+	"main": "src/common/index.js",
+	"exports": {
+		".": "./src/common/index.js",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"src",
+		"types",
+		"optimot.keylayout",
+		"NOTICE",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"engines": {
+		"node": ">=20"
+	},
+	"peerDependencies": {
+		"@ergopti/layouts": "0.1.0"
+	},
+	"peerDependenciesMeta": {
+		"@ergopti/layouts": {
+			"optional": true
+		}
+	},
+	"scripts": {
+		"test": "node --test --test-reporter=spec \"tests/**/*.test.js\""
+	},
+	"publishConfig": {
+		"access": "public",
+		"provenance": true,
+		"exports": {
+			".": {
+				"types": "./types/src/common/index.d.ts",
+				"default": "./src/common/index.js"
+			},
+			"./optimot.keylayout": "./optimot.keylayout",
+			"./package.json": "./package.json"
+		},
+		"include": {
+			"optimot.keylayout": "../layouts/catalog/common/optimot/optimot.keylayout",
+			"LICENSE": "../layouts/catalog/common/optimot/LICENSE",
+			"NOTICE": "../layouts/catalog/common/optimot/NOTICE"
+		}
+	}
+}
