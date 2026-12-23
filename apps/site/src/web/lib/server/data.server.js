@@ -173,6 +173,29 @@ export function versus(corpusId, metric, other) {
 }
 
 /**
+ * What each finger types on several layouts, hand by hand.
+ * @param {string} corpusId The corpus.
+ * @param {string[]} ids The layouts, in the order shown.
+ * @returns {{most: number, hands: {hand: string, fingers: {finger: string, shares: number[]}[]}[]}}
+ *   Shares of the presses in percent, thumbs left out, from the pinky to the
+ *   index, and the largest of them.
+ */
+export function fingerShares(corpusId, ids) {
+	const { results } = byId(metrics.corpora, corpusId);
+	const loads = ids.map((id) => results.find((r) => r.layout === id).finger_shares);
+	return {
+		most: Math.max(...loads.flatMap((load) => Object.values(load))),
+		hands: ['left', 'right'].map((hand) => ({
+			hand,
+			fingers: ['pinky', 'ring', 'middle', 'index'].map((finger) => ({
+				finger,
+				shares: loads.map((load) => load[hand[0] + finger[0]])
+			}))
+		}))
+	};
+}
+
+/**
  * One measure of ours beside the best of the other layouts, which must beat it.
  * @param {string} corpusId The corpus.
  * @param {string} metric The metric's id.

@@ -3,6 +3,7 @@
 import { layeredBoard } from '#lib/server/board-layers.server.js';
 import {
 	best,
+	fingerShares,
 	homeRow,
 	keysTyping,
 	layoutVersion,
@@ -52,6 +53,7 @@ export function load({ params }) {
 		version: layoutVersion,
 		measures: MEASURES.map((id) => ({ id, ...versus(CORPUS, id, COMPARED_WITH) })),
 		homeRows: { ours: homeRow(), theirs: referenceHomeRow(COMPARED_WITH) },
+		fingers: fingerShares(CORPUS, ['ergopti', COMPARED_WITH]),
 		behind: BEHIND.map((id) => ({ id, ...best(CORPUS, id, RANKED) })),
 		facts: Object.entries(FACTS).map(([id, keys]) => ({ id, keys })),
 		french: ranking(CORPUS, RANKED)
