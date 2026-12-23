@@ -17276,7 +17276,7 @@
 			"language": "code",
 			"kind": "code",
 			"licence": "MIT",
-			"attribution": "Copyright OpenJS Foundation and other contributors (lodash, MIT); its licence text heads the file",
+			"attribution": "Copyright OpenJS Foundation and other contributors (lodash, MIT); its license text heads the file",
 			"url": "https://github.com/lodash/lodash/blob/4.17.21/lodash.js",
 			"results": [
 				{
@@ -18799,7 +18799,7 @@
 			"language": "code",
 			"kind": "code",
 			"licence": "MIT",
-			"attribution": "Copyright (c) 2020 Will McGugan (rich, MIT); its licence text heads the file",
+			"attribution": "Copyright (c) 2020 Will McGugan (rich, MIT); its license text heads the file",
 			"url": "https://github.com/Textualize/rich/tree/v13.7.1/rich",
 			"results": [
 				{
@@ -20322,7 +20322,7 @@
 			"language": "code",
 			"kind": "code",
 			"licence": "MIT (ripgrep is dual MIT or Unlicense)",
-			"attribution": "Copyright (c) 2015 Andrew Gallant (ripgrep, MIT); its licence text heads the file",
+			"attribution": "Copyright (c) 2015 Andrew Gallant (ripgrep, MIT); its license text heads the file",
 			"url": "https://github.com/BurntSushi/ripgrep/tree/14.1.0",
 			"results": [
 				{
