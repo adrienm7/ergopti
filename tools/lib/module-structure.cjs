@@ -56,6 +56,9 @@ const ROOT_FILES = Object.freeze([
 	'package.json'
 ]);
 
+/** What the site shows of the module in another language, beside its English file. */
+const TRANSLATED_FILE = /^(competitors\.[a-z]{2}\.json|README\.[a-z]{2}\.md)$/;
+
 /** Tool configuration a module root may hold beside the template's files. */
 const TOOL_CONFIG_FILE = /^(tsconfig\.json|[a-z]+\.config\.(js|cjs|mjs|ts))$/;
 
@@ -140,7 +143,10 @@ function checkModule(files, module, problems, independent) {
 	const isCatalog = module.kind === 'catalog';
 	const rootDirs = isCatalog ? ['_generated', ...CATALOG_DIRS, 'locales', 'schema'] : ROOT_DIRS;
 	const rootFiles = isCatalog ? [...ROOT_FILES, ...CATALOG_FILES] : ROOT_FILES;
-	const toolFile = (name) => TOOL_CONFIG_FILE.test(name) || (independent && name === OWN_LOCKFILE);
+	const toolFile = (name) =>
+		TOOL_CONFIG_FILE.test(name) ||
+		TRANSLATED_FILE.test(name) ||
+		(independent && name === OWN_LOCKFILE);
 	const present = checkFolder(files, dir, rootDirs, rootFiles, problems, toolFile);
 	const catalog = isCatalog ? dir : present.has('catalog') ? `${dir}/catalog` : null;
 	if (catalog && catalog !== dir && !files.some((f) => f === `${catalog}/${MODULE_FILE}`))
