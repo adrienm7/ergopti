@@ -574,7 +574,7 @@ function renderSessionBoxplots(aggData) {
 			x2 = xFor(r.q3);
 		svg += `<rect x="${x1}" y="${y - 10}" width="${Math.max(2, x2 - x1)}" height="20" rx="3" fill="${col}" fill-opacity="0.6"/>`;
 		// Median tick
-		svg += `<line x1="${xFor(r.med)}" x2="${xFor(r.med)}" y1="${y - 12}" y2="${y + 12}" stroke="${ThemeTokens.color('white')}" stroke-width="2"/>`;
+		svg += `<line x1="${xFor(r.med)}" x2="${xFor(r.med)}" y1="${y - 12}" y2="${y + 12}" stroke="${ThemeTokens.color('metrics-text')}" stroke-width="2"/>`;
 		// Tooltip rect (transparent overlay)
 		const tip = `${r.name} — ${_t('ui_apps.boxplot_tip').replace('{n}', r.count).replace('{med}', formatDuration(r.med)).replace('{q1}', formatDuration(r.q1)).replace('{q3}', formatDuration(r.q3))}`;
 		entries.push({ value: r.time_ms || r.med, text: tip });
@@ -1000,7 +1000,7 @@ function renderRadialTop8(appsArray) {
 					suggestedMax: 100,
 					grid: { color: ThemeTokens.color('metrics-border') },
 					angleLines: { color: ThemeTokens.color('metrics-border') },
-					pointLabels: { color: ThemeTokens.color('grey-ddd'), font: { size: 11 } },
+					pointLabels: { color: ThemeTokens.color('metrics-text'), font: { size: 11 } },
 					ticks: {
 						color: ThemeTokens.color('metrics-text-muted'),
 						backdropColor: 'transparent',
@@ -1288,7 +1288,7 @@ function renderCpmByHourChart(aggData) {
 			maintainAspectRatio: false,
 			interaction: { mode: 'index', intersect: false },
 			plugins: {
-				legend: { labels: { color: ThemeTokens.color('grey-ddd'), font: { size: 11 } } },
+				legend: { labels: { color: ThemeTokens.color('metrics-text'), font: { size: 11 } } },
 				tooltip: {
 					callbacks: {
 						title: (items) => (items[0] ? items[0].label : ''),
