@@ -92,6 +92,18 @@ export function deadKeyText(terminator) {
 	return out === '' ? DOTTED_CIRCLE : out;
 }
 
+/** Says where a word of an action's legend may break; never drawn. */
+export const SOFT_HYPHEN = '\u00AD';
+
+/**
+ * The words of an action's legend without their break points.
+ * @param {string} words
+ * @returns {string}
+ */
+export function wholeWords(words) {
+	return words.replaceAll(SOFT_HYPHEN, '');
+}
+
 /** Escapes text for an XML attribute or element. */
 export function escapeXml(text) {
 	return String(text)

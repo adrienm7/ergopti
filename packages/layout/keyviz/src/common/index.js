@@ -27,6 +27,7 @@ export {
 	validateGeometry
 } from './geometry.js';
 export { GEOMETRIES, getGeometry, hasFunctionRow, platformGeometry } from './geometries/index.js';
+export { renderActionLegend } from './action_legend.js';
 export { LEGENDS, LEGEND_IDS, LOOKS, checkLook, legend } from './legends.js';
 export { deadKeyText, visibleText } from './text.js';
 export { DEFAULT_LABELS, SLOTS, buildViewModel, format, mergeLabels } from './view_model.js';

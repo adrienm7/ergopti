@@ -16,12 +16,13 @@
  * 3. What a key does while held is a filled band at its bottom, so the short and
  *    the long press read apart without colour. The short one keeps one line.
  * 4. A key less than a unit high shows its sign alone, or one line of words.
+ * 5. renderSvg takes this drawing as an option (actionLegend), so a page whose
+ *    keys run no action does not load it (drawing.js).
  * ==============================================================================
  */
 
-import { escapeXml } from './text.js';
+import { SOFT_HYPHEN, escapeXml, wholeWords } from './text.js';
 
-const SOFT_HYPHEN = '\u00AD';
 const ELLIPSIS = '…';
 
 // A key drawn lower than this, in key units, has room for one line only.
@@ -96,15 +97,6 @@ export function wordEms(text) {
 }
 
 const n = (value) => Number(value.toFixed(3));
-
-/**
- * The action legend's text without its break points.
- * @param {string} words
- * @returns {string}
- */
-export function wholeWords(words) {
-	return words.replaceAll(SOFT_HYPHEN, '');
-}
 
 /** Whether a text, without its break points, fits a width in ems. */
 const fits = (text, room) => wordEms(wholeWords(text)) <= room;

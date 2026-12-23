@@ -3542,6 +3542,14 @@ var KEYVIZ = (function(exports) {
 		}).join("").trim();
 		return out === "" ? DOTTED_CIRCLE : out;
 	}
+	/**
+	* The words of an action's legend without their break points.
+	* @param {string} words
+	* @returns {string}
+	*/
+	function wholeWords(words) {
+		return words.replaceAll("­", "");
+	}
 	/** Escapes text for an XML attribute or element. */
 	function escapeXml(text) {
 		return String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;");
@@ -3563,9 +3571,10 @@ var KEYVIZ = (function(exports) {
 	* 3. What a key does while held is a filled band at its bottom, so the short and
 	*    the long press read apart without colour. The short one keeps one line.
 	* 4. A key less than a unit high shows its sign alone, or one line of words.
+	* 5. renderSvg takes this drawing as an option (actionLegend), so a page whose
+	*    keys run no action does not load it (drawing.js).
 	* ==============================================================================
 	*/
-	const SOFT_HYPHEN = "­";
 	const ELLIPSIS = "…";
 	const SHORT_KEY = .7;
 	/**
@@ -3626,14 +3635,6 @@ var KEYVIZ = (function(exports) {
 		return ems;
 	}
 	const n$1 = (value) => Number(value.toFixed(3));
-	/**
-	* The action legend's text without its break points.
-	* @param {string} words
-	* @returns {string}
-	*/
-	function wholeWords(words) {
-		return words.replaceAll(SOFT_HYPHEN, "");
-	}
 	/** Whether a text, without its break points, fits a width in ems. */
 	const fits = (text, room) => wordEms(wholeWords(text)) <= room;
 	/** The places a word may break: at a hyphen, seen or soft, and between ideographs, which take no hyphen. */
@@ -3642,7 +3643,7 @@ var KEYVIZ = (function(exports) {
 		return chars.flatMap((char, index) => {
 			if (index === 0) return [];
 			const [start, rest] = [chars.slice(0, index).join(""), chars.slice(index).join("")];
-			if (char === SOFT_HYPHEN) return [[`${wholeWords(start)}-`, rest.slice(1)]];
+			if (char === "­") return [[`${wholeWords(start)}-`, rest.slice(1)]];
 			if (chars[index - 1] === "-") return [[start, rest]];
 			return IDEOGRAPH.test(char) && IDEOGRAPH.test(chars[index - 1]) ? [[start, rest]] : [];
 		});
@@ -5014,11 +5015,14 @@ var KEYVIZ = (function(exports) {
 			}, room, unit, scale).size, scale.minimum * unit);
 		}
 		const texts = arranged.map((entry) => {
-			if (entry.kind === "action") return renderActionLegend(entry.action, {
-				w: key.w - gap,
-				h: (key.bottom ? 1 : key.h) - gap,
-				r: key.r
-			}, unit, textEms);
+			if (entry.kind === "action") {
+				if (!drawing.actionLegend) throw new Error("keyviz: drawing a key that runs an action needs the actionLegend option");
+				return drawing.actionLegend(entry.action, {
+					w: key.w - gap,
+					h: (key.bottom ? 1 : key.h) - gap,
+					r: key.r
+				}, unit, textEms);
+			}
 			const whole = entry.slot === "single";
 			const position = entry.stack ? STACK_POSITIONS[entry.stack] : entry.corner ? CORNER_POSITIONS[entry.corner] : entry.span ? SPAN_POSITIONS[entry.span] : SLOT_POSITIONS[entry.slot];
 			const boxX = whole ? surfaceX : slotX;
@@ -5100,12 +5104,13 @@ var KEYVIZ = (function(exports) {
 	/**
 	* The keyboard as one SVG element.
 	* @param {object} view - From buildViewModel.
-	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function}} [options] -
+	* @param {{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, actionLegend?: Function}} [options] -
 	*   Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default),
 	*   the role of the keys (`button` by default, `img` for a board that only shows),
 	*   and, in a browser, `ink(text,
 	*   weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the
-	*   em box's middle, which places the classic look's stacked marks on their ink.
+	*   em box's middle, which places the classic look's stacked marks on their ink; and
+	*   `actionLegend`, renderActionLegend, for a view whose keys run actions.
 	* @returns {string} The SVG markup.
 	*/
 	function renderSvg(view, options = {}) {
@@ -5769,7 +5774,8 @@ var KEYVIZ = (function(exports) {
 				focusId,
 				id,
 				look,
-				ink
+				ink,
+				actionLegend: renderActionLegend
 			}));
 			renderToolbar();
 			deadText.textContent = deadPanelText(view);
@@ -6234,6 +6240,7 @@ var KEYVIZ = (function(exports) {
 	exports.parseLayerStateId = parseLayerStateId;
 	exports.platformGeometry = platformGeometry;
 	exports.readKeylayout = readKeylayout;
+	exports.renderActionLegend = renderActionLegend;
 	exports.renderKeyLegend = renderKeyLegend;
 	exports.renderMagnifier = renderMagnifier;
 	exports.renderSvg = renderSvg;

@@ -15,7 +15,7 @@ import {
 	getGeometry,
 	parseKeylayout,
 	renderMagnifier,
-	renderSvg,
+	renderSvg as drawSvg,
 	textEms
 } from '../../../src/common/index.js';
 import { fitWords, renderActionLegend, wordEms } from '../../../src/common/action_legend.js';
@@ -24,6 +24,7 @@ const AZERTY = parseKeylayout(
 	fs.readFileSync(new URL('./fixtures/azerty_mini.keylayout', import.meta.url), 'utf8'),
 	{ convention: 'iso' }
 );
+const renderSvg = (view) => drawSvg(view, { actionLegend: renderActionLegend });
 const NAME = "Sélectionner jusqu'au début du document";
 const ACTION = { sign: '⇧⤒', words: 'Sél. début doc.', name: NAME, corner: 'è' };
 const viewWith = (action, id = 'KeyQ', geometry = 'iso') =>
@@ -90,6 +91,10 @@ test('what a key does while held is a band under its one line of words', () => {
 	const [, words, , held] = texts;
 	assert.ok(words.y + words.size / 2 <= Number(y) + 1, 'the band clears the words');
 	assert.ok(held.y > Number(y) && held.y < Number(y) + Number(height), 'its words are inside');
+});
+
+test('a view whose keys run actions is not drawn without their legend', () => {
+	assert.throws(() => drawSvg(viewWith(ACTION)), /actionLegend/);
 });
 
 test('on a key more than a unit high, the legend stays in the middle', () => {
