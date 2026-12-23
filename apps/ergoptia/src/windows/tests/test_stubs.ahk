@@ -567,8 +567,9 @@ UninstallHotstringHooks() {
 ; assigning to the name makes AHK treat KLHook as a global variable, and the
 ; class declaration then fails to load with "conflicts with an existing global
 ; variable" — a parse error, so the whole suite dies before test one.
-global _Stub_OutputHostExe := "test.exe"
-global _Stub_OutputHostTitle := "Test App"
+global STUB_OUTPUT_HOST_EXE := "test.exe", STUB_OUTPUT_HOST_TITLE := "Test App"
+global _Stub_OutputHostExe := STUB_OUTPUT_HOST_EXE
+global _Stub_OutputHostTitle := STUB_OUTPUT_HOST_TITLE
 
 _Stub_OutputHostIdentity() {
 	return Map("Hwnd", 4242, "Pid", 4343)
@@ -607,6 +608,13 @@ _Stub_SetOutputHost(Exe, Title) {
 	_Stub_OutputHostTitle := Title
 	OutputHostResolverConfigure(_Stub_OutputHostIdentity,
 		_Stub_OutputHostMetadata, _Stub_OutputHostTitleProbe)
+}
+
+; The foreground application every test starts with, and gives back. Left on the
+; real probes, an output took the route of whichever window the desktop had in
+; front: a test sent nothing when that was Notepad.
+_Stub_ResetOutputHost() {
+	_Stub_SetOutputHost(STUB_OUTPUT_HOST_EXE, STUB_OUTPUT_HOST_TITLE)
 }
 
 SimulateNotepadActive() {

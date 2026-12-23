@@ -193,5 +193,3 @@ _TIP_Template() {
 	AssertEqual("shift+enter", Planned[1]["key"], "a line break alone is the application's chord")
 }
 Test("insertion policy: a template's line break is not its Enter key (insertion-policy)", _TIP_Template)
-
-OutputHostResolverConfigure()

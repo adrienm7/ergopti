@@ -175,7 +175,6 @@ _OHR_TitlelessReadersDoNotPayForTitle() {
 Test("output host: titleless readers share cached identity (ahk-002)",
 	_OHR_TitlelessReadersDoNotPayForTitle)
 
-OutputHostResolverConfigure()
 
 _OHR_KnownTerminalSkipsTitleButEditorsStayFresh() {
 	global HSE_TERMINAL_INPUT_EXES, _OHR_TitleReads, _OHR_IdentityReads, _OHR_Title
@@ -195,7 +194,7 @@ _OHR_KnownTerminalSkipsTitleButEditorsStayFresh() {
 		Terminal := OutputHostResolve(_HSE_OutputHostNeedsTitle)
 		AssertTrue(_HSE_IsTerminalInputHost(Terminal["Exe"], Terminal["Title"]))
 		AssertEqual(2, _OHR_TitleReads, "a same-window editor title change must alter routing immediately")
-	} finally OutputHostResolverConfigure()
+	} finally _Stub_ResetOutputHost()
 }
 Test("output host: terminal executables skip captions while editors stay fresh (host-title-perf-2026-10-02)",
 	_OHR_KnownTerminalSkipsTitleButEditorsStayFresh)
@@ -233,7 +232,7 @@ _OHR_TitlePolicyKeepsIdentityAndFailureFences() {
 		Invalid := OutputHostResolve((Exe) => "false")
 		AssertFalse(Invalid["Valid"])
 		AssertEqual("title_policy_invalid", Invalid["Failure"])
-	} finally OutputHostResolverConfigure()
+	} finally _Stub_ResetOutputHost()
 }
 Test("output host: caption policies retain identity and failure fences (host-title-perf-2026-10-02)",
 	_OHR_TitlePolicyKeepsIdentityAndFailureFences)

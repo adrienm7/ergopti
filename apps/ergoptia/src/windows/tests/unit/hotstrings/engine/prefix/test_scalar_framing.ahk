@@ -215,9 +215,10 @@ _PCSF_Sequence(Mode, State, Schedule, Focus) {
 	} finally {
 		try {
 			_LLM_Agent_CancelPause()
-			_PrefixInvalidateDeferredEffects()
 			LLM_Bridge_CancelPrefixObserver()
 			HSE_TestReset()
+			; Last: resetting the engine asks for a render of its own.
+			_PrefixInvalidateDeferredEffects()
 		} finally {
 			Suspend(Saved.Suspended)
 			_LLM_Agent_Auto := Saved.AgentAuto, _LLM_Agent_Generation := Saved.AgentGeneration

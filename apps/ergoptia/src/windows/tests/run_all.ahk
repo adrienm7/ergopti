@@ -141,6 +141,9 @@ _TestResultsBeginRun()
 ; AppState fields directly, and before any infra/ file that reads AppState.
 #Include ../core/lifecycle/engine/app_state.ahk
 #Include support/core/native_cli_diagnostics.ahk
+#Include support/core/process_residue.ahk
+#Include support/core/fixed_focus.ahk
+#Include support/ai/provider_listings.ahk
 #Include support/raw_callback_fixture.ahk
 #Include support/receiving_profile.ahk
 #Include support/core/native_keyboard_walk.ahk
@@ -1640,6 +1643,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/suite/test_host_capability_probes.ahk
 #Include meta/suite/test_runner_failure_ergonomics.ahk
 #Include unit/suite/test_qualification_parser_owner.ahk
+#Include unit/suite/test_process_residue.ahk
 #Include meta/suite/test_ahk_os_purity_ratchet.ahk
 #Include meta/suite/test_ahk_os_purity_inputs.ahk
 #Include meta/core/logger/test_pairing.ahk
@@ -2817,4 +2821,7 @@ SetTimer(_WatchdogFire, -_SUITE_TIMEOUT_MS)
 ; Drive everything. RunTests prints a TAP-style report to stdout and exits
 ; with the appropriate code — control never returns from this call.
 
+TEST_RESIDUE_PROBE := ProcessResidueHeld
+TEST_STATE_PUT_BACK := ProcessStatePutBack
+_LLM_RemoteCapabilities := TestProviderListingsRead()
 RunTests()

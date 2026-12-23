@@ -41,6 +41,8 @@ _THKM_Capture(HeldNames, Fn) {
 	} finally {
 		_AHK_SendBatch := PreviousSend
 		_TapHoldModifierIsHeld := PreviousHeld
+		; A sent key edits the word, which asks for a new suggestion.
+		_PrefixInvalidateDeferredEffects()
 	}
 	return Sent
 }
