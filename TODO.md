@@ -176,10 +176,6 @@ once the user chose Install, with no ready-to-install prompt. Windows and Linux 
 - [ ] **The macOS background check cannot classify its failure.** It runs over `hs.http`, which gives no native
       receipt, and logs WARNING « Background check failed » offline. Move it to the launcher worker
       (`managed_http_worker`), as the manual check does, then log offline at INFO.
-- [ ] **Other network features still log offline as an error:** the LLM model downloads and API tests (Windows
-      `ai/ui/menu/api_entries.ahk`, Linux `ai/engine/remote`), the layout catalogue update (`installed_update_manager`)
-      and the Ollama install. They show the managed-network page, which now names `unreachable` and `timeout`. Make
-      them pick their surface from the cause's kind.
 
 ## Requests of 2026-12-21 (cloud session, Windows 11 field tests; resume here)
 

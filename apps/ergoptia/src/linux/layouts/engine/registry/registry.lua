@@ -615,17 +615,21 @@ local function default_deps(settings)
 			download = function(url, path, max_bytes, done)
 				-- A refused dispatch may also answer its callback: done runs once.
 				local answered = false
-				local function answer(ok, detail)
+				local function answer(ok, detail, report)
 					if answered then return end
 					answered = true
-					done(ok, detail)
+					done(ok, detail, report)
 				end
 				local dispatched = HttpClient.download(url, {}, path, { timeout_ms = settings.timeout_ms,
-					max_download_bytes = max_bytes, owner = REQUEST_OWNER, https_only = true }, function(result)
+					max_download_bytes = max_bytes, owner = REQUEST_OWNER, https_only = true,
+					-- The corpus reader names a missing network from the report below
+					failure_log_level = "info" }, function(result)
 					if type(result) == "table" and result.ok == true then
 						answer(true, nil)
 					else
-						answer(false, type(result) == "table" and tostring(result.error) or "the request failed")
+						local answered_result = type(result) == "table" and result or { error = "the request failed" }
+						answer(false, tostring(answered_result.error), NetworkFailure.report(network_contract,
+							answered_result.failure_receipt, Logger, LOG, "corpus text"))
 					end
 				end)
 				if dispatched ~= true then answer(false, "the download was not dispatched") end

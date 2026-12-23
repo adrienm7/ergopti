@@ -32,7 +32,7 @@ require("tests.lua.layouts.studio_corpus_text_contract").run(helpers, function(p
 			download = ports.download,
 		},
 	})
-end, Registry.raw_url(located, ""))
+end, Registry.raw_url(located, ""), "core.logger.engine.logger")
 
 helpers.describe("Studio corpus text ports (macOS)", function()
 	helpers.it("fills every port the shared read needs from the driver (studio-corpus-text)", function()

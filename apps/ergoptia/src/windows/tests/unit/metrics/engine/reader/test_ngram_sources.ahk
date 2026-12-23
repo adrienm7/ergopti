@@ -958,6 +958,58 @@ _KLRSource_StudioCorpusTextCache() {
 Test("Layout editor window: a built-in corpus text is downloaded once into the cache folder (studio-corpus-text)",
 	_KLRSource_StudioCorpusTextCache)
 
+; One unanswered corpus text download: told to the page once, logged at Level.
+_KLRSource_CorpusTextOfflineCase(Dir, Name, Level, Owner) {
+	Answers := [], Captured := []
+	Ports := Map("cache_dir", () => Dir . "\", "url", (Folder, Path) => "https://site.test/" . Path,
+		"request", (Url, Partial, Headers, TimeoutMs, MaxBytes, Transport, OnSettled) =>
+			OnSettled.Call(0, "", Name, Owner))
+	LoggerSetTestSink((Line) => Captured.Push(Line))
+	try LayoutEditorWindow_ReadCorpusText(LayoutEditorWindow_CorpusTextSettings(), Map("path",
+		"corpus/original/fr/swann.txt", "sha256", Format("{:064}", 0), "bytes", 9, "ext", "txt", "refresh", false),
+		(Args*) => Answers.Push(Args), Ports)
+	finally LoggerClearTestSink()
+	AssertEqual(1, Answers.Length, Name)
+	AssertEqual("corpus_text_unavailable", Answers[1][2], Name . ": the page still explains the missing text")
+	Found := false
+	for Line in Captured
+		if InStr(Line, "was not downloaded", true) {
+			Found := true
+			AssertTrue(InStr(Line, Level, true) > 0, Name . " is logged at " . Level . ": " . Line)
+		}
+	AssertTrue(Found, Name . ": the outcome is logged")
+}
+
+; Maintainer report 2026-12-18: an offline PC wrote an ERROR for a corpus text.
+_KLRSource_StudioCorpusTextOffline(*) {
+	global _LOGGER_REPEAT_ENABLED
+	Dir := A_Temp . "\ergopti_studio_corpus_offline_" . A_TickCount
+	PreviousRepeat := _LOGGER_REPEAT_ENABLED
+	_LOGGER_REPEAT_ENABLED := false
+	try {
+		for Row in [Map("name", "offline", "level", "[INFO]", "fields", Map("backend", "curl", "stage", "connect",
+					"failure_provenance", "verified", "curl_exit", 6)),
+				Map("name", "certificate", "level", "[ERROR]", "fields", Map("backend", "winhttp", "stage", "tls",
+					"failure_provenance", "verified", "tls_verification", "enforced", "tls_status", "hostname_mismatch")),
+				Map("name", "no_receipt", "level", "[ERROR]", "fields", 0)] {
+			Owner := 0
+			if Row["fields"] is Map {
+				Req := CurlAsyncRequest()
+				Req.ManagedTransport := true
+				Req.NativeReceipt := Row["fields"]
+				Owner := {UnansweredRequest: Req}
+			}
+			_KLRSource_CorpusTextOfflineCase(Dir, Row["name"], Row["level"], Owner)
+		}
+	} finally {
+		_LOGGER_REPEAT_ENABLED := PreviousRepeat
+		if DirExist(Dir)
+			DirDelete(Dir, true)
+	}
+}
+Test("Layout editor window: a corpus text proven offline is logged at INFO, any other failure is an error (offline-corpus-text)",
+	(*) => _MNW_Scope(_KLRSource_StudioCorpusTextOffline))
+
 ; The Studio window keeps the editor's workspace (its tabs) with the page's request numbers.
 _KLRSource_StudioWorkspaceMessages() {
 	Files := Map()

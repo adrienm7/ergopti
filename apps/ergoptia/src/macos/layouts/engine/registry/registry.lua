@@ -28,7 +28,6 @@ local Logger       = require("core.logger.engine.logger")
 local Paths        = require("core.fs.engine.paths")
 local ConfigPaths  = require("settings.engine.paths")
 local FileSystem   = require("core.fs.adapters.file_system")
-local HttpClient   = require("core.network.adapters.http_client")
 local Crypto       = require("core.crypto.crypto")
 local Json         = require("core.text.engine.json")
 local TomlCodec    = require("core.text.engine.toml_codec")
@@ -160,9 +159,8 @@ end
 --- @param settings table Result of M.settings().
 --- @return table
 local function default_deps(settings)
-	local client = HttpClient.new({ timeout_ms = settings.timeout_ms })
-	-- The index and the layout files go through the launcher's worker, as the
-	-- update check does: hs.http gives no native receipt of a failed transfer
+	-- The index, the layout files and the corpus texts go through the launcher's
+	-- worker, as the update check does: hs.http gives no native receipt of a failed transfer
 	-- (maintainer report 2026-12-18). It follows no redirect; the raw registry
 	-- URLs answer directly.
 	local worker = require("core.network.adapters.managed_http_worker").new({
@@ -171,6 +169,32 @@ local function default_deps(settings)
 	})
 	local InputSources = require("layouts.engine.input_sources")
 	local Install = require("layouts.engine.registry.install")
+	local transport = {
+		get = function(url, headers, _timeout_ms, callback)
+			local settled = false
+			local function settle(...)
+				if settled then return end
+				settled = true
+				callback(...)
+			end
+			local ok, sent = pcall(worker.get, url, headers, function(result)
+				settle(result.status, result.body, result.error, result.headers or {},
+					result.status == 0
+						and NetworkFailure.report(network_contract, result.failure_receipt, Logger, LOG, "registry") or nil)
+			end)
+			if not ok or sent ~= true then
+				settle(0, nil, "the registry request was refused: " .. tostring(ok and "not dispatched" or sent), {}, nil)
+			end
+		end,
+		sha256 = function(text, callback)
+			local digest = Crypto.sha256_bytes(text)
+			if digest == "" then
+				callback(nil, "the SHA-256 digest is unavailable")
+			else
+				callback(digest, nil)
+			end
+		end,
+	}
 	return {
 		settings = settings,
 		local_source = require("updater.engine").is_local_source(),
@@ -186,32 +210,7 @@ local function default_deps(settings)
 				end
 			end)
 		end,
-		transport = {
-			get = function(url, headers, _timeout_ms, callback)
-				local settled = false
-				local function settle(...)
-					if settled then return end
-					settled = true
-					callback(...)
-				end
-				local ok, sent = pcall(worker.get, url, headers, function(result)
-					settle(result.status, result.body, result.error, result.headers or {},
-						result.status == 0
-							and NetworkFailure.report(network_contract, result.failure_receipt, Logger, LOG, "registry") or nil)
-				end)
-				if not ok or sent ~= true then
-					settle(0, nil, "the registry request was refused: " .. tostring(ok and "not dispatched" or sent), {}, nil)
-				end
-			end,
-			sha256 = function(text, callback)
-				local digest = Crypto.sha256_bytes(text)
-				if digest == "" then
-					callback(nil, "the SHA-256 digest is unavailable")
-				else
-					callback(digest, nil)
-				end
-			end,
-		},
+		transport = transport,
 		decode_json = Json.decode,
 		encode_json = Json.encode,
 		read = FileSystem.read,
@@ -258,18 +257,16 @@ local function default_deps(settings)
 				return false, "the folder could not be created"
 			end,
 			rename = function(from, to) return os.rename(from, to) end,
-			-- hs.http buffers the whole response, so the size is checked before
+			-- The worker hands the whole response over, so the size is checked before
 			-- anything is written; Linux and Windows stop the transfer past it.
 			-- /usr/bin/curl --max-filesize is not used: the curl of macOS 11 to 13
 			-- (before 8.4) only refuses a length the server declares, not a
 			-- chunked body, and its proxy route (network_env's opaque prelude)
-			-- has no client for the registry, which reaches hs.http's system proxy.
+			-- has no client for the registry, whose worker follows the system proxy.
 			download = function(url, path, max_bytes, done)
-				client.get(url, {}, function(result)
-					local body = type(result) == "table" and result.body or nil
-					if type(result) ~= "table" or result.status ~= 200 or type(body) ~= "string" then
-						done(false, "HTTP " .. tostring(type(result) == "table" and result.status or nil)
-							.. " " .. tostring(type(result) == "table" and result.error or ""))
+				transport.get(url, {}, nil, function(status, body, err, _headers, report)
+					if status ~= 200 or type(body) ~= "string" then
+						done(false, "HTTP " .. tostring(status) .. " " .. tostring(err or ""), report)
 						return
 					end
 					if #body > max_bytes then
