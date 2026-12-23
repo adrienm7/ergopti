@@ -294,7 +294,7 @@ function M.with_manager_session(options, body)
 		assert(os.execute("mkdir '" .. folder:gsub("'", "'\\''") .. "'"))
 		local source_path, tap_path = folder .. "/config.toml", folder .. "/tap_hold.toml"
 		s.tap_path = tap_path
-		if options.nav_fixture then require("tests.support.nav_layer_fixture").write(folder) end
+		if options.nav_fixture then require("tests.support.nav_layer_fixture").write(folder, options.nav_bindings) end
 		local function write(path, text)
 			local file = assert(io.open(path, "w")); assert(file:write(text)); assert(file:close())
 		end
