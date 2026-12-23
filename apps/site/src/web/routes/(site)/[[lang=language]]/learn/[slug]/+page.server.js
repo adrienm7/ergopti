@@ -1,4 +1,4 @@
-// apps/site/src/web/routes/(site)/learn/[slug]/+page.server.js
+// apps/site/src/web/routes/(site)/[[lang=language]]/learn/[slug]/+page.server.js
 
 import { readingEntries, readingPage } from '#lib/server/reading.server.js';
 

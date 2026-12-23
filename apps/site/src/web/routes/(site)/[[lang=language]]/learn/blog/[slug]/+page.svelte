@@ -1,4 +1,4 @@
-<!-- apps/site/src/web/routes/(site)/learn/glossary/[slug]/+page.svelte -->
+<!-- apps/site/src/web/routes/(site)/[[lang=language]]/learn/blog/[slug]/+page.svelte -->
 
 <script>
 	import Reading from '#lib/components/site/Reading.svelte';

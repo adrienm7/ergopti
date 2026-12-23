@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * Generates the llms.txt map (llmstxt.org format: title, summary, sections of
  * links with their descriptions) and llms-full.txt (the reading text of every
- * indexable page, as Markdown) from the prerendered pages, so both always
- * describe the site that is published.
+ * indexable page in the default language, as Markdown) from the prerendered
+ * pages, so both always describe the site that is published.
  *
  * FEATURES & RATIONALE:
  * 1. Sections come from path prefixes in the config; the default locale's
@@ -15,7 +15,9 @@
  * 2. The Markdown keeps what answer engines quote: headings, paragraphs, lists,
  *    tables, code and links with absolute URLs; navigation, scripts, hidden
  *    and decorative content are dropped.
- * 3. llms-full.txt has a size ceiling; going past it fails the build rather
+ * 3. llms-full.txt holds one language: a translation says the same thing, and
+ *    its pages are listed in llms.txt.
+ * 4. llms-full.txt has a size ceiling; going past it fails the build rather
  *    than truncating a page silently.
  * ==============================================================================
  */
@@ -24,6 +26,14 @@ import { absoluteUrl, localeOf } from './config.js';
 import { isHidden } from './html.js';
 import { resolveLink } from './site-pages.js';
 import { sitemapPages } from './sitemap.js';
+
+/** The English name of the language llms-full.txt is written in. */
+const languageName = (config) =>
+	new Intl.DisplayNames('en', { type: 'language' }).of(config.default_locale);
+
+/** Whether a page is written in the default language. */
+const isDefault = (config, page) =>
+	localeOf(config, page.path).locale.code === config.default_locale;
 
 function sectionOf(config, page) {
 	const { locale, neutral } = localeOf(config, page.path);
@@ -63,7 +73,7 @@ export function buildLlmsTxt(config, pages) {
 	if (home)
 		lines.push(`Home page: [${home.title}](${home.url}). Source code: ${config.repository}.`, '');
 	lines.push(
-		`The full text of every page is in [llms-full.txt](${absoluteUrl(config, '/llms-full.txt')}).`,
+		`The full text of every page, in ${languageName(config)}, is in [llms-full.txt](${absoluteUrl(config, '/llms-full.txt')}).`,
 		''
 	);
 	for (const title of titles) {
@@ -216,7 +226,7 @@ export function pageMarkdown(config, page) {
  */
 export function buildLlmsFullTxt(config, pages) {
 	const parts = [`# ${config.site_name}`, '', `> ${config.summary}`, ''];
-	for (const page of sitemapPages(pages)) {
+	for (const page of sitemapPages(pages).filter((page) => isDefault(config, page))) {
 		parts.push(
 			'---',
 			'',

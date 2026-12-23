@@ -1,4 +1,4 @@
-<!-- apps/site/src/web/routes/(site)/learn/glossary/+page.svelte -->
+<!-- apps/site/src/web/routes/(site)/[[lang=language]]/learn/glossary/+page.svelte -->
 
 <script>
 	import Opening from '#lib/components/site/Opening.svelte';

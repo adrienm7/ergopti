@@ -1,4 +1,4 @@
-// apps/site/src/web/routes/(site)/learn/+page.server.js
+// apps/site/src/web/routes/(site)/[[lang=language]]/learn/+page.server.js
 
 import { pageHead } from '#lib/server/head.server.js';
 import { card, posts, slugs } from '#lib/server/learn.server.js';
