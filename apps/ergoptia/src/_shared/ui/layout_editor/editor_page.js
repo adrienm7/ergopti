@@ -3202,7 +3202,7 @@ var LayoutEditorPage = (function () {
 			const holding = layerKeys.holding();
 			const holdWords = LayoutEditorBoardKeys.whole(tl('board.hold'));
 			const hidden = LAYOUT_ANALYSIS.formatHiddenKeys(state.format);
-			const { keys, fixed, geometry, remap, units, positions } = LayoutEditorBoardKeys.shape(
+			const { keys, fixed, small, geometry, remap, units, positions } = LayoutEditorBoardKeys.shape(
 				{ form, data, functionRow, hidden },
 				KEYS,
 				(row, column) => tl('board.position', { row, column })
@@ -3266,6 +3266,7 @@ var LayoutEditorPage = (function () {
 					state.shortcutView ? shortcutTitle(key.code, actsAs, overrides).replace(/\n/g, ', ') : ''
 				);
 				options[key.code] = {
+					figure: small.has(key.code), // Drawn only: its button is under the board.
 					classes,
 					name,
 					// The full label, which a long one only shows here once fitted.
@@ -3285,17 +3286,13 @@ var LayoutEditorPage = (function () {
 					dead
 				});
 			}
-			// A key of the keyboard itself (Fn) says what it is and where, and has nothing to edit.
-			const words = KEYS.labels().legends;
-			// Its code until the catalogue of words arrives, as keyName does.
-			const fixedName = (code) => words[fixed.get(code)] || code;
-			for (const code of fixed.keys())
-				options[code] = { name: `${fixedName(code)}: ${positions.get(code)}` };
+			// A key of the keyboard itself (Fn, a free thumb key) has nothing to edit.
+			for (const [code, name] of fixed) options[code] = { name: `${name}: ${positions.get(code)}` };
 			const edits = (code) => positions.has(code) && !fixed.has(code);
 			// The key the Tab key enters the board on: the last one focused, else
 			// the selected one, else the first.
 			const entry = [state.boardFocus, state.selected].find((code) =>
-				keys.some((key) => key.code === code)
+				keys.some((key) => key.code === code && !small.has(code))
 			);
 			boardDrawn = {
 				KEYS,
@@ -3307,7 +3304,6 @@ var LayoutEditorPage = (function () {
 					// The editor chooses keys: a dead key or a modifier is edited, not entered.
 					layerKeys: false,
 					focusKey: entry || null,
-					// Neither has a free thumb key, which has no code.
 					onKey: ({ key }) => edits(key.id) && chooseKey(key.id),
 					onMove: editableLayer()
 						? ({ from, to, copy }) => edits(from) && edits(to) && moveKey(from, to, copy)
@@ -3316,13 +3312,13 @@ var LayoutEditorPage = (function () {
 				}
 			};
 			paintBoard();
-			// What a key no board place shows does: hold the layer, or its mapping.
+			// What a key under the board does: hold the layer, or its mapping.
 			const does = (code) =>
 				holding.has(code)
 					? holdWords
 					: legend((layerKeys.mapping(code) || currentMapping(code) || {}).mapping, doc());
 			const media = [
-				...layerKeys.undrawn(positions, hidden),
+				...layerKeys.offBoard(positions, small, hidden),
 				...data.keys.filter((k) => k.kind === 'key' && !k.geometry)
 			];
 			const mediaRow = LayoutEditorBoardKeys.buttons(el, media, {
@@ -3356,7 +3352,7 @@ var LayoutEditorPage = (function () {
 							options: () => ({ words: [doc().layout.name] })
 						})
 					: null,
-				boardTable(positions, (code) => (fixed.has(code) ? fixedName(code) : keyName(code)))
+				boardTable(positions, (code) => fixed.get(code) || keyName(code))
 			]);
 		}
 

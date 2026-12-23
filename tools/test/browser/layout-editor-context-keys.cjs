@@ -338,6 +338,8 @@ async function navBoardReads(page, strings) {
  */
 async function navBoardForms(page, strings) {
 	const key = (code) => `#le-board [data-code="${code}"]`;
+	// A key the board only draws (Apple's half-height arrows) is pressed under it.
+	const control = (code) => page.locator(`${key(code)} .keyviz-button:not([role="img"])`);
 	const chip = (code) => page.locator(`.le-media [data-code="${code}"]`);
 	const usual = await page.inputValue('#le-board-form');
 	assert.equal(usual, 'iso', 'a PC keyboard on Linux');
@@ -363,9 +365,9 @@ async function navBoardForms(page, strings) {
 		);
 		for (const code of mapped)
 			assert.equal(
-				(await page.locator(key(code)).count()) + (await chip(code).count()),
+				(await control(code).count()) + (await chip(code).count()),
 				1,
-				`${form}: ${code} is on the board or under it, once`
+				`${form}: ${code} is pressed on the board or under it, once`
 			);
 	}
 	// Apple's Fn belongs to the keyboard: it has a name and a place, and nothing to edit.
@@ -382,6 +384,13 @@ async function navBoardForms(page, strings) {
 		['KeyB'],
 		'Fn opens nothing'
 	);
+	for (const arrow of ['ArrowUp', 'ArrowDown']) {
+		assert.equal(await control(arrow).count(), 0, `${arrow} is too small to press`);
+		await chip(arrow).click();
+		assert.equal(await chip(arrow).getAttribute('class'), 'le-chip selected');
+		const { width, height } = await chip(arrow).boundingBox();
+		assert.ok(Math.min(width, height) >= 44, `${arrow}: a target of 44 px (WCAG 2.5.5)`);
+	}
 	await page.selectOption('#le-board-form', 'ergodox');
 	assert.ok(
 		(await chip('IntlBackslash').textContent()).includes(
