@@ -4,10 +4,13 @@
 ; MODULE: Tooltip measurement GDI ownership
 ; DESCRIPTION:
 ; Serializes first publication of cached HFONT handles and retains DC/font
-; cleanup receipts when native release is refused.
+; cleanup receipts when native release is refused. The fonts it creates are the
+; ones the tooltips paint with, an uninstalled family included.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+
+#Include %A_LineFile%\..\..\..\adapters\font_family.ahk
 
 global _TooltipMeasureGdiCleanupDebt := []
 
@@ -36,7 +39,7 @@ class _TooltipMeasureGdiNative {
 			"Int", HeightPx, "Int", 0, "Int", 0, "Int", 0,
 			"Int", Bold ? FW_BOLD : FW_NORMAL, "UInt", 0, "UInt", 0, "UInt", 0,
 			"UInt", 1, "UInt", 0, "UInt", 0, "UInt", 0, "UInt", 0,
-			"WStr", FontName, "Ptr")
+			"WStr", FontFamily_Painted(FontName), "Ptr")
 	}
 
 	static DeleteObject(ObjectHandle) {
