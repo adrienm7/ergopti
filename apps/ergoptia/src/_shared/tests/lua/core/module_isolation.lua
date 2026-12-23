@@ -11,6 +11,10 @@
 --- Namespaces are deliberately not enumerated: a module belongs to the project
 --- when its source resolves inside the driver or the shared tree, so a new one
 --- inherits the isolation.
+---
+--- C declarations are the one state that outlives package.loaded: LuaJIT refuses
+--- to define a struct twice, so a module loaded again answered « this feature is
+--- missing » without a word. The same text declared again is therefore done.
 --- ==============================================================================
 
 local M = {}
@@ -53,11 +57,27 @@ function M.production_modules(driver_root, shared_lua)
 	return keys
 end
 
+--- Lets a module that declares C types be loaded once per test file.
+local function accept_repeated_declarations()
+	local ok, ffi = pcall(require, "ffi")
+	-- Plain Lua (the macOS suite) has no FFI
+	if not ok or ffi.repeated_declarations_accepted then return end
+	local declare, declared = ffi.cdef, {}
+	ffi.repeated_declarations_accepted = true
+	ffi.cdef = function(text, ...)
+		if select("#", ...) == 0 and declared[text] then return end
+		declare(text, ...)
+		-- Only what LuaJIT accepted: a refused text is refused again
+		declared[text] = true
+	end
+end
+
 --- Remembers the production modules a runner has loaded for its test files.
 --- @param driver_root string Absolute driver root.
 --- @param shared_lua string Absolute shared Lua root.
 --- @return function restore Puts package.loaded back to them, before each file.
 function M.capture(driver_root, shared_lua)
+	accept_repeated_declarations()
 	local kept = {}
 	for _, key in ipairs(M.production_modules(driver_root, shared_lua)) do kept[key] = package.loaded[key] end
 	return function()

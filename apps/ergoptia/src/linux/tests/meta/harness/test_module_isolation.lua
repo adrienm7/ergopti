@@ -50,6 +50,27 @@ helpers.describe("test module isolation", function()
 		end)
 	end)
 
+	helpers.it("(module-isolation) a module that declares C types answers the same when it is loaded again", function()
+		with_loaded_modules(function()
+			local name = "core.network.engine.openssl_digest"
+			local restore = Isolation.capture(driver, shared)
+			package.loaded[name] = nil
+			local first = require(name)
+			package.loaded[name] = nil
+			local second = require(name)
+			restore()
+			helpers.assert_eq(rawequal(first, second), false, "the module really loaded twice")
+			helpers.assert_eq(second.available, first.available)
+			helpers.assert_eq(second.streaming, first.streaming)
+			local ok, ffi = pcall(require, "ffi")
+			if ok then
+				helpers.assert_eq(pcall(ffi.cdef, "struct ergopti_isolation_probe { not a declaration };"), false)
+				helpers.assert_eq(pcall(ffi.cdef, "struct ergopti_isolation_probe { not a declaration };"), false,
+					"a refused declaration stays refused")
+			end
+		end)
+	end)
+
 	helpers.it("(module-isolation) the runner restores the modules before each file", function()
 		local handle = assert(io.open(driver .. "/tests/run.lua", "rb"))
 		local source = handle:read("*a")
