@@ -280,7 +280,6 @@ h1 {
 	border-radius: 0.25rem;
 	box-sizing: border-box;
 	color: var(--text-color);
-	color-scheme: light dark;
 	font-family: inherit;
 	height: var(--filter-h);
 	padding: 0 0.625rem;

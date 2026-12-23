@@ -12,7 +12,6 @@
  * =========================================================================== */
 
 :root {
-	color-scheme: light dark;
 	--palette-text: var(--theme-dialog-text);
 	--palette-muted: var(--theme-dialog-muted);
 	--palette-background: var(--theme-dialog-background);
