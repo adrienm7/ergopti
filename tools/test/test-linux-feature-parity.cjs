@@ -17,7 +17,6 @@
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/products.cjs');
-
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
