@@ -54,4 +54,33 @@ helpers.describe("MLX download file count (mlx-file-count-live)", function()
 				"the marker must carry the finished count, the same figure as tqdm's N/total")
 		end)
 	end)
+
+	helpers.it("clears what a cancelled download left, and keeps the finished files", function()
+		local launcher
+		with_fixture({}, function(fixture)
+			helpers.assert_eq(fixture.controls.pull(), true)
+			for path, content in pairs(fixture.controls.files) do
+				if path:match("^/tmp/hs_mlx_dl_.*%.sh$") then launcher = content end
+			end
+		end)
+		-- Run out of the fixture, whose files and processes are doubles.
+		local cleaning = launcher:match('(HUB_DIR="$HOME.-)echo \'Démarrage')
+		helpers.assert_type(cleaning, "string", "the launcher prepares the model cache before it starts")
+		local model = cleaning:match('SNAP_DIR="$HUB_DIR/(.-)/snapshots"')
+		local home, path = os.tmpname(), os.tmpname()
+		os.remove(home)
+		local cache = home .. "/.cache/huggingface/hub/" .. model
+		local handle = assert(io.open(path, "w"))
+		handle:write("set -e; export HOME='" .. home .. "'\n"
+			.. "mkdir -p '" .. cache .. "/blobs' '" .. cache .. "/snapshots/c'\n"
+			.. "echo x > '" .. cache .. "/blobs/done'; echo x > '" .. cache .. "/blobs/left.1a2b3c4d.incomplete'\n"
+			.. "echo x > '" .. cache .. "/snapshots/c/one.safetensors'\n"
+			.. cleaning .. "\n/bin/ls '" .. cache .. "/blobs'; /bin/rm -rf '" .. home .. "'\n")
+		handle:close()
+		local pipe = assert(io.popen("/bin/bash " .. path .. " 2>&1"))
+		local left = pipe:read("*a")
+		pipe:close()
+		os.remove(path)
+		helpers.assert_eq(left, "done\n", "only the unfinished file goes")
+	end)
 end)

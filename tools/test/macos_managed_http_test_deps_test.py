@@ -31,7 +31,7 @@ class LockedClosureReceiving(unittest.TestCase):
         self.source = (
             "version = 1\n"
             + package("huggingface-hub", "marker-child")
-            + package("httpx")
+            + package("httpx2")
             + package("truststore")
             + package("marker-child")
             + package("unrelated-mlx")
@@ -44,7 +44,7 @@ class LockedClosureReceiving(unittest.TestCase):
             "# Exported from the existing uv.lock; install with --require-hashes --only-binary=:all:.\n"
             + "".join(
                 name + "==1.2.3 \\\n    --hash=sha256:" + "a" * 64 + "\n"
-                for name in ["httpx", "huggingface-hub", "marker-child", "truststore"]
+                for name in ["httpx2", "huggingface-hub", "marker-child", "truststore"]
             ),
         )
 

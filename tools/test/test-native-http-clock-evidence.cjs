@@ -1147,7 +1147,7 @@ try {
 			hash(Buffer.from('independent bytecode bytes'))
 		);
 		fs.writeFileSync(
-			path.join(fixture.root, 'apps/ergoptia/src/macos/tests/support/core/httpx.py'),
+			path.join(fixture.root, 'apps/ergoptia/src/macos/tests/support/core/httpx2.py'),
 			'# independent unbound loader'
 		);
 		assert.throws(() => evidence.sourceReceipt(fixture.root, fixture.epoch));
