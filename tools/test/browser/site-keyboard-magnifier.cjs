@@ -62,6 +62,12 @@ function standStill(element, frames) {
 	});
 }
 
+/** Sends the pointer to a key that stands still. */
+async function pointAt(key) {
+	await key.evaluate(standStill, STILL_FRAMES);
+	await key.hover();
+}
+
 /**
  * The magnifier never covers its key: neither when it comes from the far edge
  * of the board, where it was narrower and so taller, nor when the names of the
@@ -69,11 +75,6 @@ function standStill(element, frames) {
  */
 async function exerciseMagnifierPlace(page, origin, basePath, visit) {
 	const board = '#keyboard_presentation';
-	const hover = async (id) => {
-		const key = page.locator(`${board} [data-key-id="${id}"]`);
-		await key.evaluate(standStill, STILL_FRAMES);
-		await key.hover();
-	};
 	const magnifier = page.locator(`${board} .keyviz-magnifier`);
 	let release;
 	const held = new Promise((resolve) => (release = resolve));
@@ -89,7 +90,7 @@ async function exerciseMagnifierPlace(page, origin, basePath, visit) {
 	await page.locator(`${board} [data-key-id="KeyA"]`).waitFor({ state: 'attached' });
 	await page.route(CHARACTER_NAMES, hold);
 	try {
-		await hover('Backslash');
+		await pointAt(page.locator(`${board} [data-key-id="Backslash"]`));
 		await magnifier.waitFor({ state: 'visible' });
 		await expectKeyFree(page, board, 'Backslash', 'before its names');
 		release();
