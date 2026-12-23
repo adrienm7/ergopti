@@ -51,6 +51,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
+const { openSheet, openView, viewNames } = require('./comparer-frame.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const KEYLAYOUT = path.join(
@@ -105,28 +106,32 @@ function colonButtons(page) {
 }
 
 /**
- * Checks that a locale names the Comparer's « Home », its layout count and,
- * without a colon, the buttons of every tab.
+ * Checks that a locale names the Comparer's tabs, its layout count and,
+ * without a colon, the buttons of every view and sheet.
  * @param {string} lang Locale code.
  */
 async function exerciseComparerLocale(browser, origin, lang) {
 	const page = await browser.newPage();
 	await page.goto(`${origin}/ui/layout_analysis/index.html?lang=${lang}&corpus=fr_nemolivier`);
-	await page.waitForSelector('#la-tab-home');
+	await page.waitForSelector('#la-group-ranking');
 	await page.waitForFunction(
 		() =>
-			!document.getElementById('la-tab-home').textContent.includes('layout_analysis.') &&
+			!document.getElementById('la-group-ranking').textContent.includes('layout_analysis.') &&
 			document.getElementById('la-results').getAttribute('aria-busy') === 'false'
 	);
 	// (layout-count-locale) The layout list's count follows the strings that land.
 	const count = await page.textContent('#la-pick-count');
 	assert.ok(!count.includes('layout_analysis.'), `${lang}: the layout count reads ${count}`);
-	const label = (await page.textContent('#la-tab-home')).trim();
-	assert.ok(label !== '' && !label.startsWith('layout_analysis.'), `${lang}: « Home » is ${label}`);
-	// (no-colon-button) No button of the Comparer holds a colon, in any tab.
+	const label = (await page.textContent('#la-tabs')).trim();
+	assert.ok(label !== '' && !label.includes('layout_analysis.'), `${lang}: the tabs are ${label}`);
+	// (no-colon-button) No button of the Comparer holds a colon, in any view or sheet.
 	const colons = new Set();
-	for (const tab of await page.$$eval('#la-tabs [role="tab"]', (tabs) => tabs.map((t) => t.id))) {
-		await page.click(`#${tab}`);
+	for (const view of await viewNames(page)) {
+		await openView(page, view);
+		for (const text of await colonButtons(page)) colons.add(text);
+	}
+	for (const sheet of ['text', 'board', 'layouts', 'score', 'help']) {
+		await openSheet(page, sheet);
 		for (const text of await colonButtons(page)) colons.add(text);
 	}
 	assert.deepEqual([...colons], [], `${lang}: Comparer buttons hold a colon`);
@@ -432,10 +437,11 @@ async function exerciseCorpusFileButton(browser, origin) {
 				{ timeout: 120000 }
 			);
 			assert.notEqual(await page.inputValue('#la-corpus'), 'custom', `${where}: a built-in text`);
-			const button = page.locator('.la-corpus-card .la-file-button');
+			await openSheet(page, 'text');
+			const button = page.locator('#la-side-text .la-file-button');
 			assert.equal(await button.isVisible(), true, `${where}: the button is shown`);
 			const look = await page.evaluate(() => {
-				const node = document.querySelector('.la-corpus-card .la-file-button');
+				const node = document.querySelector('#la-side-text .la-file-button');
 				const rgb = (text) => (text.match(/[\d.]+/g) || []).slice(0, 4).map(Number);
 				const luminance = ([r, g, b]) => {
 					const lin = (c) => {
@@ -468,7 +474,7 @@ async function exerciseCorpusFileButton(browser, origin) {
 					height: node.getBoundingClientRect().height,
 					weight: Number(style.fontWeight),
 					tinted:
-						style.backgroundColor !== getComputedStyle(node.closest('.la-card')).backgroundColor,
+						style.backgroundColor !== getComputedStyle(node.closest('.la-side')).backgroundColor,
 					formats: document.getElementById('la-file-formats').textContent,
 					formatsShown: document.getElementById('la-file-formats').getClientRects().length > 0,
 					accept: document.getElementById('la-file').accept,
@@ -522,6 +528,7 @@ async function exercisePlusTyping(browser, origin) {
 		);
 	await page.goto(`${origin}/ui/layout_analysis/index.html?lang=en`);
 	await idle();
+	await openSheet(page, 'text');
 	await page.selectOption('#la-corpus', 'custom');
 	await page.fill('#la-text', 'C’était très cool, c’est vrai. Quelque chose qui manque.');
 	await idle();

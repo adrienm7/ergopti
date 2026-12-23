@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4196,
-		"total": 18514,
+		"total": 18505,
 		"complex_function": 3173,
 		"long_function": 4944,
 		"dead_export": 888,
-		"duplicate_block": 3383,
-		"long_file": 5808,
+		"duplicate_block": 3382,
+		"long_file": 5800,
 		"import_cycle": 318
 	},
 	"files": {
@@ -11695,10 +11695,6 @@
 			"long_file": 6,
 			"long_function": 1
 		},
-		"packages/analysis/analyzer/src/web/analyser_tab.js": {
-			"complex_function": 1,
-			"long_function": 1
-		},
 		"packages/analysis/analyzer/src/web/analysis_panel.js": {
 			"complex_function": 2,
 			"duplicate_block": 2,
@@ -11711,10 +11707,14 @@
 		"packages/analysis/analyzer/src/web/board/keyviz_board.js": {
 			"duplicate_block": 2
 		},
+		"packages/analysis/analyzer/src/web/comparer/analyser_tab.js": {
+			"complex_function": 1,
+			"long_function": 1
+		},
 		"packages/analysis/analyzer/src/web/comparer_page.js": {
 			"complex_function": 7,
 			"duplicate_block": 5,
-			"long_file": 86,
+			"long_file": 78,
 			"long_function": 15
 		},
 		"packages/analysis/analyzer/src/web/corpus_files.js": {
@@ -14060,7 +14060,7 @@
 			"long_function": 2
 		},
 		"tools/test/browser/layout-editor.playwright.cjs": {
-			"duplicate_block": 19,
+			"duplicate_block": 18,
 			"long_file": 42,
 			"long_function": 19
 		},

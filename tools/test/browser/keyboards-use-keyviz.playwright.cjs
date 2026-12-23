@@ -107,7 +107,7 @@ function openStudioOnNav({ data, platform }) {
 }
 
 // The Comparer's own tabs: most of its boards sit in one of them.
-const COMPARER_TABS = '#la-tabs [role="tab"]';
+const COMPARER_TABS = '.page-steps button';
 
 /** Opens one of the Studio's tabs. */
 const showTab = (tab, ready) => async (page) => {
@@ -132,7 +132,7 @@ function boardPages() {
 				? [
 						{
 							name: 'compare',
-							enter: showTab('compare', COMPARER_TABS),
+							enter: showTab('compare', '#la-tabs button'),
 							tour: COMPARER_TABS
 						},
 						{ name: 'optimize', enter: showTab('optimize', `#studio-optimizer ${BOARD}`) }
@@ -150,7 +150,7 @@ function boardPages() {
 	return [
 		...studio,
 		page('layout_editor'),
-		page('layout_analysis', { ready: COMPARER_TABS, tour: COMPARER_TABS }),
+		page('layout_analysis', { ready: '#la-tabs button', tour: COMPARER_TABS }),
 		page('layout_optimizer'),
 		page('layout_try'),
 		page('ergotype')
@@ -202,7 +202,8 @@ async function tourPage(page, tour) {
 	const tabs = tour ? await page.locator(tour).all() : [];
 	assert.ok(!tour || tabs.length > 0, `no tab to walk: ${tour}`);
 	for (const tab of tabs) {
-		await tab.click();
+		// A view's button shows under its own tab only.
+		await tab.evaluate((button) => button.click());
 		const name = (await tab.textContent()).trim();
 		const seen = await sightPage(page);
 		total.keyviz += seen.keyviz;

@@ -113,84 +113,56 @@
 			"reason": "The aria-hidden bar of an n-gram's share inside its button, a purely visual shape; the share is said in the button's text and name."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
-			"element": "div.la-tabs",
-			"count": 1,
-			"kind": "aria-widget",
-			"reason": "The tablist container: no HTML element carries the tablist role, its tabs are native buttons with role tab."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
-			"element": "div.la-setup",
-			"count": 1,
-			"kind": "layout",
-			"reason": "A layout grid putting the corpus card beside the options card; each card is a section, the wrapper means nothing."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/sheets_markup.js",
 			"element": "div.la-field",
 			"count": 4,
 			"kind": "layout",
 			"reason": "A field grouping a label, its control and a note paragraph (or the label line with its « i »): a p cannot hold a p, so the group is a div. The text mode field: its label, its select and the note paragraph under them; a p cannot hold that note. The Ergopti+ shortcuts field: its checkbox label, its help, source and report paragraphs and the sections and top triggers disclosures; a p cannot hold a p, a details or a list."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/sheets_markup.js",
 			"element": "div.la-corpus-file",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Lays the corpus file button beside its formats, name and error paragraphs; a p cannot hold them and the group has no heading of its own."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
-			"element": "div.la-option-pair",
-			"count": 1,
-			"kind": "layout",
-			"reason": "A two-column layout grid of the keyboard and format fields, which are already grouped by their section."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/sheets_markup.js",
 			"element": "div.la-row",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A wrapping row laying out the three filter labels of the layout list; the list's section and summary already name it."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/sheets_markup.js",
 			"element": "div.la-layout-list",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The scrolling box of the layout list's letter groups (each a heading and a ul); it only clips and scrolls them."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/sheets_markup.js",
 			"element": "div.la-weight-groups",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A layout grid of the weight group sections, each named by its own heading; the grid itself means nothing."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/sheets_markup.js",
 			"element": "div.la-ideal-layout",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A layout grid putting the hands picture beside the list of ideal loads it draws."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
-			"element": "div.la-overview",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The overview's layout grid of its figure sections, side by side when the width holds them."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/views_markup.js",
 			"element": "div.la-ranking-tools",
 			"count": 1,
 			"kind": "layout",
 			"reason": "Lays a checkbox, its help paragraph and the CSV button on one wrapping line; a p cannot hold the help paragraph."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/views_markup.js",
 			"element": "div.la-ngrams-view",
 			"count": 1,
 			"kind": "layout",
@@ -199,75 +171,54 @@
 		{
 			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
 			"element": "div.la-heatmap",
-			"count": 3,
+			"count": 1,
 			"kind": "layout",
 			"reason": "The hidden board drawing: a box of absolutely positioned key caps that repeats the n-gram list, no element draws a board. The heatmap board: a scaled box of absolutely positioned key caps; each key is a named image, the box only places them. A heat card's board: a scaled box of absolutely positioned key caps, each a named image; no element draws a board."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/views_markup.js",
 			"element": "div#la-ngrams-list",
 			"count": 1,
 			"kind": "mount",
 			"reason": "The mount point board/worst_groups.js fills with its own n-gram list markup; it adds no meaning of its own."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/views_markup.js",
 			"element": "span.la-swatch",
-			"count": 9,
+			"count": 8,
 			"kind": "decorative",
 			"reason": "A legend's colour sample, aria-hidden: a drawn box beside the entry's words, which say what it stands for."
 		},
 		{
 			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"element": "span.la-swatch",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "A legend's colour sample, aria-hidden: a drawn box beside the entry's words, which say what it stands for."
+		},
+		{
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/views_markup.js",
 			"element": "div.la-chart-grid",
 			"count": 5,
 			"kind": "layout",
 			"reason": "A layout grid of the tab's metric figures, each a section named by its heading."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
-			"element": "div#la-trigram-mix",
-			"count": 1,
-			"kind": "mount",
-			"reason": "The mount point stackedFigure() redraws with the figure's legend, bar table, note and folded table, inside its named section."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
-			"element": "div#la-row-mix",
-			"count": 1,
-			"kind": "mount",
-			"reason": "The mount point stackedFigure() redraws with the figure's legend, bar table, note and folded table, inside its named section."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/views_markup.js",
 			"element": "div.la-heat-grid",
 			"count": 1,
 			"kind": "layout",
 			"reason": "A layout grid of the side-by-side heat cards, each a section named by its heading."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
-			"element": "div.la-detail-grid",
-			"count": 2,
-			"kind": "layout",
-			"reason": "A layout grid of the details' figure sections, two or three columns where the width holds them."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/views_markup.js",
 			"element": "div#la-heatmap-image",
 			"count": 1,
 			"kind": "layout",
 			"reason": "The mount point of the image buttons group that board/board_image.js builds for the heatmap."
 		},
 		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
-			"element": "div.la-pareto-chart",
-			"count": 2,
-			"kind": "mount",
-			"reason": "The box the Pareto tab redraws its scatter plot or its spread into (a named svg image), keeping it at a readable width; the table under them says every point in words."
-		},
-		{
-			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer_page.js",
+			"file": "apps/ergoptia/src/_shared/ui/layout_analysis/comparer/views_markup.js",
 			"element": "div#la-trace-out",
 			"count": 1,
 			"kind": "mount",

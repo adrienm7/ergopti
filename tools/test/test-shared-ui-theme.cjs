@@ -50,8 +50,10 @@ function pageStylesheets() {
 	const out = [];
 	for (const entry of fs.readdirSync(UI, { withFileTypes: true })) {
 		if (!entry.isDirectory() || entry.name === 'vendor' || entry.name === '_generated') continue;
-		for (const file of fs.readdirSync(path.join(UI, entry.name))) {
-			if (file.endsWith('.css')) out.push(`${entry.name}/${file}`);
+		// A folder inside a page's own (layout_analysis/board) holds sheets too.
+		for (const file of fs.readdirSync(path.join(UI, entry.name), { recursive: true })) {
+			const name = file.split(path.sep).join('/');
+			if (name.endsWith('.css') && !name.includes('_generated/')) out.push(`${entry.name}/${name}`);
 		}
 	}
 	return out.sort();

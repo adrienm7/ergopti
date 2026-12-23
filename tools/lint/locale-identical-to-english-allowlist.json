@@ -1417,7 +1417,7 @@
 		},
 		"layout_analysis.corpus.label": {
 			"reason": "loanword-or-cognate",
-			"locales": ["es", "fr", "it", "nl", "pt"]
+			"locales": ["cs", "de", "sv"]
 		},
 		"layout_analysis.unit.points": {
 			"reason": "loanword-or-cognate",
@@ -1522,14 +1522,6 @@
 		"layout_analysis.layouts.label": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "pt"]
-		},
-		"layout_analysis.tab.pareto": {
-			"reason": "brand-or-feature-name",
-			"locales": ["cs", "da", "de", "es", "fr", "it", "nl", "no", "pl", "pt", "sv", "tr"]
-		},
-		"layout_analysis.tab.trace": {
-			"reason": "loanword-or-cognate",
-			"locales": ["fr"]
 		},
 		"layout_analysis.trace.count": {
 			"reason": "symbol-or-placeholder-only",
@@ -5012,6 +5004,26 @@
 		"keyboard_map.nav_short": {
 			"reason": "loanword-or-cognate",
 			"locales": ["da", "de", "fr"]
+		},
+		"layout_analysis.title": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "nl", "no"]
+		},
+		"layout_analysis.tab.overview": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "fr", "nl"]
+		},
+		"layout_analysis.answer.finger_head": {
+			"reason": "loanword-or-cognate",
+			"locales": ["da", "de", "no", "sv"]
+		},
+		"layout_analysis.answer.score_unit": {
+			"reason": "loanword-or-cognate",
+			"locales": ["nl"]
+		},
+		"layout_analysis.group.ranking": {
+			"reason": "loanword-or-cognate",
+			"locales": ["pl"]
 		}
 	}
 }

@@ -1,4 +1,4 @@
-// packages/analysis/analyzer/src/web/analyser_tab.js
+// packages/analysis/analyzer/src/web/comparer/analyser_tab.js
 
 /**
  * ==============================================================================
@@ -85,9 +85,11 @@ var LAYOUT_ANALYSER_TAB = (function () {
 	/**
 	 * Draws the view in a container and follows the Comparer.
 	 * @param {HTMLElement} container - Where the view goes (the owner places it).
-	 * @param {{comparer?: object}} [options] - The mounted Comparer (default
-	 *   window.LAYOUT_ANALYSIS_COMPARER). The user's finger model is
+	 * @param {{comparer?: object, onScored?: function(): void}} [options] - The
+	 *   mounted Comparer (default window.LAYOUT_ANALYSIS_COMPARER), and who is told
+	 *   when more layouts are scored. The user's finger model is
 	 *   LAYOUT_ANALYSIS_FINGERING.current(keyboard); a change re-scores.
+	 * @returns {{summary: function(): object}} Who the analysers put first.
 	 * @throws {Error} On a missing container or Comparer.
 	 */
 	function attach(container, options) {
@@ -95,6 +97,7 @@ var LAYOUT_ANALYSER_TAB = (function () {
 			throw new Error('analyser_tab: attach needs an element');
 		const opts = options || {};
 		const comparer = opts.comparer || window.LAYOUT_ANALYSIS_COMPARER;
+		const { onScored } = opts;
 		if (!comparer || typeof comparer.onResults !== 'function')
 			throw new Error('analyser_tab: no Comparer to follow');
 		const S = window.LAYOUT_ANALYSER_SCORES;
@@ -373,6 +376,7 @@ var LAYOUT_ANALYSER_TAB = (function () {
 				while (pending.length > 0 && performance.now() < until);
 				if (pending.length === 0 || (at === 0 && performance.now() - drawn >= RENDER_MS)) {
 					render();
+					if (onScored) onScored();
 					drawn = performance.now();
 				}
 				idle(next);
@@ -412,6 +416,28 @@ var LAYOUT_ANALYSER_TAB = (function () {
 		});
 		// A new finger model changes every « custom » score.
 		FINGERING.onChange(restart);
+
+		/**
+		 * How many analysers put each layout first, on their own finger model, among
+		 * the layouts scored so far.
+		 * @returns {{count: number, firsts: {name: string, value: number}[]}}
+		 */
+		function summary() {
+			const judges = analysers.filter((a) => a.better !== 'none');
+			const [fingering] = FINGERINGS;
+			const byRank = ranks();
+			const firsts = state.results
+				.map((r) => ({
+					name: r.layout.name,
+					value: judges.filter((a) => byRank.get(`${r.layout.id}|${a.id}|${fingering}`) === 1)
+						.length
+				}))
+				.filter(({ value }) => value > 0)
+				.sort((x, y) => y.value - x.value);
+			return { count: judges.length, firsts };
+		}
+
+		return { summary };
 	}
 
 	return { attach };

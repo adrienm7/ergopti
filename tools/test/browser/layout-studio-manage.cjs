@@ -20,6 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
+const { openSheet, openTable } = require('./comparer-frame.cjs');
 const { openOnErgopti } = require('./layout-editor-studio-ux.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
@@ -63,15 +64,13 @@ async function openComparer(browser, origin, query) {
 	await page.goto(
 		`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier${query || '&layouts=ergopti,azerty'}`
 	);
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	return { page, errors, context };
 }
 
-/** « Home », its layout list unfolded. */
+/** The sheet that holds the layout list. */
 async function openLayoutList(page) {
-	await page.click('#la-tab-home');
-	if (!(await page.$eval('#la-layouts-box', (box) => box.open)))
-		await page.click('#la-layouts-summary');
+	await openSheet(page, 'layouts');
 }
 
 /** The names of the ranking's rows. */
@@ -184,7 +183,7 @@ async function exerciseComparerPasteImport(browser, origin) {
 	);
 	assert.equal(await page.inputValue('#la-paste'), 'qwertyuiop\nasdfghjkla\nzxcvbnm,./', 'kept');
 	const ergol = fs.readFileSync(path.join(THIRD_PARTY, 'ergol.json'), 'utf8');
-	await dropOn(page, '.la-layouts', { files: [{ name: 'ergol.json', text: ergol }] });
+	await dropOn(page, '#la-side-layouts', { files: [{ name: 'ergol.json', text: ergol }] });
 	await page.waitForFunction(() =>
 		/Kalamine JSON/.test(document.getElementById('la-import-report').textContent)
 	);
@@ -259,7 +258,7 @@ async function exerciseManageLayoutsSite(browser, origin) {
 	);
 	// Reload: both kept, under their names.
 	await page.reload();
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	await openLayoutList(page);
 	assert.deepEqual((await ownNames(page)).sort(), ['My Colemak', copy].sort(), 'kept on reload');
 	// Remove, then Undo.
@@ -279,7 +278,7 @@ async function exerciseManageLayoutsSite(browser, origin) {
 	);
 	await page.waitForFunction(() => document.querySelectorAll('.la-own').length === 1);
 	await page.reload();
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	await openLayoutList(page);
 	assert.deepEqual(await ownNames(page), ['My Colemak'], 'the removal is kept on reload');
 	const names = await rowNames(page);
@@ -323,7 +322,7 @@ async function exerciseManageLayoutsStore(browser, origin) {
 	await page.goto(
 		`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier&layouts=ergopti,azerty`
 	);
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	await openLayoutList(page);
 	await page.fill('#la-paste', 'qwfpgjluy;\narstdhneio\nzxcvbkm,./');
 	await page.click('#la-paste-add');
@@ -468,8 +467,7 @@ function topScore(page) {
  */
 async function exercisePresets(browser, origin) {
 	const { page, errors, context } = await openComparer(browser, origin);
-	await page.click('#la-tab-home');
-	await page.click('#la-settings > summary');
+	await openSheet(page, 'score');
 	const pressed = () =>
 		page.$$eval('#la-preset-list button[aria-pressed="true"]', (b) =>
 			b.map((n) => n.dataset.preset)
@@ -642,9 +640,8 @@ async function exercisePresets(browser, origin) {
 	assert.match(await page.textContent('#la-preset-mine'), /Floor test/);
 	assert.equal(await page.locator('#la-preset-mine .la-preset-active').count(), 1, 'in use');
 	await page.reload();
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
-	await page.click('#la-tab-home');
-	await page.click('#la-settings > summary');
+	await openTable(page);
+	await openSheet(page, 'score');
 	assert.equal(await page.inputValue('#la-floor-sfb'), '100', 'the floor is kept');
 	await page.click('#la-preset-list button[data-preset="balanced"]');
 	assert.equal(await page.inputValue('#la-floor-sfb'), '0');
@@ -683,9 +680,6 @@ function rankingRows(page) {
  */
 async function exerciseRankingViews(browser, origin) {
 	const { page, errors, context } = await openComparer(browser, origin, '&keyboard=iso');
-	await page.waitForFunction(() =>
-		/^\d+\s+layouts compared/.test(document.getElementById('la-status').textContent)
-	);
 	const all = await rankingRows(page);
 	await page.check('#la-table-fold');
 	const folded = await rankingRows(page);
@@ -725,6 +719,7 @@ async function exerciseRankingViews(browser, origin) {
 	await page.waitForFunction(() =>
 		/^\d+\s+layouts compared/.test(document.getElementById('la-status').textContent)
 	);
+	await openTable(page);
 	const again = await rankingRows(page);
 	assert.equal(again[0].id, last, 'still first after a reload');
 	assert.equal(await page.isChecked('#la-table-fold'), true, 'the folding is kept');
@@ -781,7 +776,7 @@ async function exerciseRankingCsv(browser, origin) {
 	await page.goto(
 		`${origin}/ui/layout_analysis/index.html?lang=fr&corpus=fr_nemolivier&layouts=ergopti,azerty,bepo`
 	);
-	await page.waitForFunction(() => document.querySelectorAll('#la-table tbody tr').length > 0);
+	await openTable(page);
 	await page.evaluate(() => {
 		const azerty = window.LAYOUT_ANALYSIS.libraryLayouts().find((l) => l.id === 'azerty');
 		window.LAYOUT_ANALYSIS_COMPARER.addLayouts([
@@ -898,6 +893,7 @@ async function exerciseComparerEditCopy(browser, origin) {
 	);
 	await page.goto(`${origin}/studio-frame.html`);
 	const frame = page.frameLocator('#comparer');
+	await openTable(frame);
 	const edit = frame.locator('#la-table button.la-edit[data-edit="azerty"]');
 	await edit.waitFor({ timeout: 120000 });
 	assert.equal(await edit.getAttribute('aria-label'), 'Edit a copy of AZERTY (FR)');

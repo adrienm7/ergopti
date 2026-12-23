@@ -198,18 +198,12 @@
    white, so each mark also prints its name or has its table (the relief
    rule). */
 :root {
-	--theme-chart-gain: var(--scale-chart-gain);
-	--theme-chart-loss: var(--scale-chart-loss);
-	--theme-chart-ramp-low: var(--scale-chart-ramp-low);
-	--theme-chart-ramp-high: var(--scale-chart-ramp-high);
 	--theme-chart-ramp-edge: var(--scale-chart-ramp-edge);
-	--theme-chart-ramp-ink-strong: var(--scale-chart-ramp-ink-strong);
 	--theme-chart-cat-1: var(--scale-chart-cat-1);
 	--theme-chart-cat-2: var(--scale-chart-cat-2);
 	--theme-chart-cat-3: var(--scale-chart-cat-3);
 	--theme-chart-cat-4: var(--scale-chart-cat-4);
 	--theme-chart-cat-5: var(--scale-chart-cat-5);
-	--theme-chart-cat-6: var(--scale-chart-cat-6);
 }
 
 /* The Ergopti Studio mark's own colours (the site image logo/studio.svg), the same

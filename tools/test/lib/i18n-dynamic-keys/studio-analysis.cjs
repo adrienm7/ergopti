@@ -23,12 +23,13 @@ const LO = UI + 'layout_optimizer/';
 const PANEL = LA + 'analysis_panel.js';
 const RANKING = LA + 'board/library_ranking.js';
 const COMPARER = LA + 'comparer_page.js';
+const ANSWERS = LA + 'comparer/answers.js';
 // The typing window names a finger with its hand in the analyser's words.
 const TYPING_NAMES = ctx.repoRel('lab.ui', 'metrics_typing/answers/finger_names.js');
 const ENGINE = LA + 'analysis_engine.js';
 const POPOVER = LA + 'info_popover.js';
 const FINGERING = LA + 'fingering_editor.js';
-const ANALYSER_TAB = LA + 'analyser_tab.js';
+const ANALYSER_TAB = LA + 'comparer/analyser_tab.js';
 const CORPUS = LA + 'corpus_files.js';
 const WORST = LA + 'board/worst_groups.js';
 const SWAPS = LA + 'board/best_swaps.js';
@@ -206,8 +207,23 @@ function verdicts() {
 
 module.exports = [
 	{
+		prefix: 'layout_analysis.answer.',
+		files: [ANSWERS],
+		source: 'the sentences comparer/answers.js names in say()',
+		keys: () =>
+			ctx.keysOf(
+				'layout_analysis.answer.',
+				ctx
+					.matches(ANSWERS, /\bsay\('(\w+)'/g)
+					.concat(
+						ctx.matches(ANSWERS, /\bsay\(near \? '(\w+)'/g),
+						ctx.matches(ANSWERS, /\bsay\(near \? '\w+' : '(\w+)'/g)
+					)
+			)
+	},
+	{
 		prefix: 'layout_analysis.analysers.better.',
-		files: [PANEL],
+		files: [PANEL, ANSWERS],
 		source: 'the better direction of each LAYOUT_ANALYSER_SCORES.analysers() entry',
 		keys: () =>
 			ctx.keysOf(
@@ -260,7 +276,7 @@ module.exports = [
 	},
 	{
 		prefix: 'layout_analysis.finger.',
-		files: [PANEL, COMPARER, FINGERING, TYPING_NAMES],
+		files: [PANEL, COMPARER, ANSWERS, FINGERING, TYPING_NAMES],
 		source: 'LAYOUT_ANALYSIS_DATA.model.fingers and the engine ideal load fingers',
 		keys: () =>
 			ctx.keysOf(

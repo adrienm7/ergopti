@@ -38,6 +38,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/products.cjs');
+const { SCRIPTS, comparerMarkup } = require('./lib/comparer-page-files.cjs');
 const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
 
 const fs = require('fs');
@@ -49,54 +50,6 @@ const { shared, REPO_ROOT } = require('../lib/paths.cjs');
 const PAGE_DIR = shared('ui', 'layout_analysis');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
 const PREFIX = 'layout_analysis.';
-const SCRIPTS = [
-	// The website's accessibility settings, before the page paints.
-	'../a11y_prefs.js',
-	'../page_locale.js',
-	// The theme the site's visitor chose (theme_choice.js), before the first paint.
-	'../theme_choice.js',
-	// The product names fill the catalogue as i18n.js loads it.
-	'../_generated/identifiers.js',
-	'../i18n.js',
-	'../host_bridge.js',
-	// The shared key legend formatter (dead keys as their bare accent).
-	'../_generated/key_legend.js',
-	'_generated/analysis_data.js',
-	'analysis_engine.js',
-	'analyser_scores.js',
-	'analyser_tab.js',
-	'info_popover.js',
-	// The « Undo » line of the restore buttons and the fingering reset.
-	'undo_offer.js',
-	'../edit_history.js',
-	// The one keyboard renderer and the Studio's adapter to it.
-	'../_generated/keyviz_bundle.js',
-	'board/keyviz_board.js',
-	'fingering_editor.js',
-	'../layout_composer/_generated/composer_data.js',
-	'../layout_composer/composer_model.js',
-	'../layout_editor/toml_prelude.js',
-	'../vendor/smol-toml.js',
-	'layout_formats.js',
-	// The PDF text reader corpus_files.js calls.
-	'pdf_text.js',
-	// The hotstring sections and the transform of « Typed with the Ergopti+
-	// shortcuts », which corpus_files.js and the Comparer read.
-	'_generated/hotstring_catalogue.js',
-	'shortcut_typing/shortcut_typing.js',
-	// The option's logic and markup, shared with the editor's panel and the Optimiser.
-	'shortcut_typing/shortcut_option.js',
-	// The slices the Comparer and the editor's panel score the library in.
-	'../page_turn.js',
-	'corpus_files.js',
-	// The score settings every Studio score reads (the Comparer's own, shared).
-	'score_settings.js',
-	// The overview's worst n-grams, shared with the editor panel.
-	'board/worst_groups.js',
-	// The heatmaps' PNG and SVG downloads, shared with the editor's board.
-	'board/board_image.js',
-	'comparer_page.js'
-];
 // Floor: a page that lost its strings must not read as complete.
 const MIN_KEYS = 60;
 
@@ -119,9 +72,9 @@ for (const file of ['_generated/analysis_data.js', 'analysis_engine.js'])
 const E = vm.runInContext('LAYOUT_ANALYSIS', sandbox);
 const DATA = vm.runInContext('LAYOUT_ANALYSIS_DATA', sandbox);
 const page = fs.readFileSync(path.join(PAGE_DIR, 'comparer_page.js'), 'utf8');
-// The Comparer's markup lives in comparer_page.js (it mounts into the site's
+// The Comparer's markup lives in comparer/ (it mounts into the site's
 // page and into the app's Studio window); index.html holds only its root.
-const markup = html + page;
+const markup = html + comparerMarkup();
 const keys = new Set();
 for (const m of markup.matchAll(/data-i18n(?:-placeholder|-title|-text)?="([^"]+)"/g))
 	keys.add(m[1]);
@@ -139,7 +92,7 @@ for (const file of [
 	'analysis_panel.js',
 	'fingering_editor.js',
 	'undo_offer.js',
-	'analyser_tab.js',
+	'comparer/analyser_tab.js',
 	'board/worst_groups.js',
 	'board/best_swaps.js',
 	'board/board_image.js',
@@ -469,7 +422,7 @@ try {
 	unknownFormat = true;
 }
 check(unknownFormat, 'an unknown keyboard format must be refused');
-check(page.includes('id="la-format"'), 'the Comparer has no « Format »');
+check(markup.includes('id="la-format"'), 'the Comparer has no « Format »');
 // The format feeds compact_fit: the per-format form factors are measured on it.
 const ergopti = DATA.layouts.find((l) => l.id === 'ergopti');
 const tablesForFit = E.prepareNgrams(E.ngramsFromText('le clavier ergonomique 2026 !'));
@@ -892,43 +845,51 @@ check(
 		check(m, `the page lost ${name}`);
 		return m ? vm.runInNewContext(`(${m[1]})`) : null;
 	};
-	const tabs = literal('TABS');
-	check(
-		JSON.stringify(tabs) ===
-			JSON.stringify([
-				// « Home » first (maintainer, 2026-11-18): the corpus, the layouts, the settings.
-				'home',
-				'overview',
-				'fingers',
-				'bigrams',
-				'trigrams',
-				'rows',
-				'heatmaps',
-				'misc',
-				// The Pareto frontier and the text trace (2026-11-25, ideas seen in
-				// the Layouts Wiki playground), before the other analysers.
-				'pareto',
-				'trace',
-				'analysers',
-				// The task help (2026-11-25), before « One layout », which stays last.
-				'help',
-				'details'
-			]),
-		`tabs: ${tabs}`
+	// The views, each under the tab it answers a question of (maintainer,
+	// 2026-12-23); every id a link or a saved choice held before is still one.
+	const views = Array.from(
+		markup.matchAll(/ id="view_(\w+)"\s+data-tab="(\w+)"/g),
+		([, view, tab]) => `${tab} ${view}`
 	);
-	// The tab strip leads the page: before « Home »'s corpus picker and the results.
+	check(
+		JSON.stringify(views) ===
+			JSON.stringify([
+				'ranking overview',
+				'ranking table',
+				'ranking pareto',
+				'ranking analysers',
+				'layout details',
+				'layout load',
+				'layout chains',
+				'layout trace',
+				'layout typing',
+				'layout figures',
+				'duel duel',
+				'duel heatmaps',
+				'measures fingers',
+				'measures bigrams',
+				'measures trigrams',
+				'measures rows',
+				'measures misc',
+				'measures custom'
+			]),
+		`views: ${views}`
+	);
+	// The tabs lead the page, then the filters' sheets, then the results.
 	check(
 		markup.indexOf('id="la-tabs"') >= 0 &&
 			markup.indexOf('id="la-tabs"') < markup.indexOf('id="la-corpus"') &&
-			markup.indexOf('id="la-panel-home"') < markup.indexOf('id="la-corpus"') &&
-			markup.indexOf('id="la-corpus"') < markup.indexOf('id="la-settings"') &&
-			markup.indexOf('id="la-settings"') < markup.indexOf('id="la-results"'),
-		'the tabs lead the page, and « Home » holds the corpus, the layouts and the settings'
+			markup.indexOf('id="la-corpus"') < markup.indexOf('id="la-side-score"') &&
+			markup.indexOf('id="la-side-score"') < markup.indexOf('id="la-results"'),
+		'the tabs lead the page, and each filter has its sheet before the results'
 	);
-	for (const id of tabs) {
-		check(markup.includes(`id="la-panel-${id}"`), `tab ${id}: no panel`);
-		check(page.includes(`t('layout_analysis.tab.${id}')`), `tab ${id}: no label`);
-	}
+	for (const view of views.map((entry) => entry.split(' ')[1]))
+		check(markup.includes(`id="la-tab-${view}"`), `view ${view}: no button leads to it`);
+	for (const sheet of ['text', 'board', 'layouts', 'score', 'help'])
+		check(
+			markup.includes(`data-side="${sheet}"`) && markup.includes(`id="la-side-${sheet}"`),
+			`filter ${sheet}: no button or no sheet`
+		);
 	const tabMetrics = literal('TAB_METRICS');
 	const charted = Object.values(tabMetrics).flat();
 	for (const id of Object.keys(E.METRICS))
@@ -975,7 +936,7 @@ check(
 // path (source_export), a WebView keeping no browser download.
 {
 	for (const id of ['la-config-export', 'la-config-import', 'la-config-reset', 'la-config-status'])
-		check(page.includes(`id="${id}"`), `score settings: no #${id}`);
+		check(markup.includes(`id="${id}"`), `score settings: no #${id}`);
 	const importer = page.slice(page.indexOf("$('la-config-import')"));
 	check(
 		importer.indexOf('E.readScoreConfig(') > 0 &&
@@ -1042,7 +1003,7 @@ check(
 	for (const section of ['config', 'weights', 'ideal', 'shortcuts', 'forms'])
 		check(
 			new RegExp(`class="la-weights[^"]* la-accent-[1-6]" data-section-icon="${section}"`).test(
-				page
+				markup
 			),
 			`score settings: the ${section} section has no accent or icon`
 		);
@@ -1200,7 +1161,7 @@ check(
 		);
 	}
 	check(
-		/<svg\s+id="la-ideal-hands"[^>]*aria-hidden="true"/.test(page),
+		/<svg\s+id="la-ideal-hands"[^>]*aria-hidden="true"/.test(markup),
 		'score settings: the ideal finger load has no hands picture'
 	);
 	const ideal = page.slice(page.indexOf('function fillIdealLoad('));
@@ -1233,10 +1194,10 @@ check(
 	};
 	check(
 		/<input id="la-table-relative" type="checkbox"[^>]*aria-describedby="la-table-relative-help"/.test(
-			page
+			markup
 		) &&
-			page.includes('id="la-table-relative-label"') &&
-			page.includes('id="la-table-relative-help"'),
+			markup.includes('id="la-table-relative-label"') &&
+			markup.includes('id="la-table-relative-help"'),
 		'relative: no toggle with its label and help in the ranking'
 	);
 	check(
@@ -1477,7 +1438,7 @@ check(
 		'table scroll: the ranking and heat tables do not mark their layout name column'
 	);
 	// Each table's box is the shared class alone: an inline height would undo it.
-	for (const source of ['comparer_page.js', 'analyser_tab.js']) {
+	for (const source of ['comparer_page.js', 'comparer/analyser_tab.js']) {
 		const text = fs.readFileSync(path.join(PAGE_DIR, source), 'utf8');
 		check(
 			!/la-table-wrap[^\n]*style|wrap\.style\.(max)?[hH]eight/.test(text),
@@ -1490,7 +1451,7 @@ check(
 // fidelity on the Comparer's corpus under its name: genkey is exact on a
 // text's own counts, close on n-gram tables alone.
 {
-	/** The few DOM calls analyser_tab.js makes, on plain objects. */
+	/** The few DOM calls comparer/analyser_tab.js makes, on plain objects. */
 	class FakeNode {
 		constructor(tag) {
 			this.tagName = tag.toUpperCase();
@@ -1556,7 +1517,7 @@ check(
 		createElement: (tag) => new FakeNode(tag),
 		createTextNode: (text) => ({ textContent: text })
 	};
-	vm.runInContext(fs.readFileSync(path.join(PAGE_DIR, 'analyser_tab.js'), 'utf8'), tab);
+	vm.runInContext(fs.readFileSync(path.join(PAGE_DIR, 'comparer/analyser_tab.js'), 'utf8'), tab);
 	tab.LAYOUT_ANALYSIS_FINGERING = { current: () => null, onChange() {} };
 	const engine = vm.runInContext('LAYOUT_ANALYSIS', tab);
 	const scorers = vm.runInContext('LAYOUT_ANALYSER_SCORES', tab);

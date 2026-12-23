@@ -1005,19 +1005,12 @@ function optimizeEdited(layout) {
 }
 
 /**
- * Shows the Comparer's « Réglages du score » unfolded: the optimizer's
+ * Shows the Comparer's score settings: the optimizer's
  * « Edit in Compare » (one set of score settings for every Studio score).
  */
 function showScoreSettings() {
 	showTab('compare');
-	const settings = document.getElementById('la-settings');
-	if (!settings) throw new Error('layout_editor_window: the Comparer has no score settings');
-	// They sit in the Comparer's « Home » tab, which its button opens.
-	const home = document.getElementById('la-tab-home');
-	if (!home) throw new Error('layout_editor_window: the Comparer has no « Home » tab');
-	if (home.getAttribute('aria-selected') !== 'true') home.click();
-	settings.open = true;
-	settings.scrollIntoView({ block: 'start' });
+	window.LAYOUT_ANALYSIS_COMPARER.openSheet('score');
 }
 
 document.getElementById('studio-tab-edit').addEventListener('click', function () {

@@ -16,7 +16,8 @@
  *    changing a weight re-scores without re-analysis.
  * 1b. Mountable: LAYOUT_ANALYSIS_COMPARER.mount(root, {host}) fills any
  *    element; the site's page mounts its <main>, the app's Studio window its
- *    « Comparer » tab. The markup lives here, its strings in data-i18n*.
+ *    « Comparer » tab. The markup is comparer/markup.js, its strings in
+ *    data-i18n*.
  * 2. Host hook: a host may define window.LAYOUT_ANALYSIS_HOST before this
  *    script runs, with `corpora` ({id, title, tables}[], listed first and the
  *    first one selected) and `layouts` (library-shape layouts, e.g. the
@@ -60,11 +61,11 @@
  * 12. Details: a layout against another (the engine's diff, each difference
  *    with its verdict in words), each finger's share against its ideal load,
  *    hands and rows, and a one-hue key heatmap with its scale that shrinks
- *    with the page. The score settings are folded under the results.
+ *    with the page.
  * 13. The heatmap shows the presses, the points each key costs the score or
  *    any per-key metric (costs and gains), each key naming its worst groups;
- *    against another layout it shows the key-by-key difference. Folded
- *    figures follow: the worst pairs and trigrams of the board, bigram and
+ *    against another layout it shows the key-by-key difference. The other
+ *    views of « One layout » hold: the worst pairs and trigrams of the board, bigram and
  *    trigram classes, each finger's travel, modifiers and dead keys, and the
  *    layout's standing among the compared ones; every number is the engine's.
  * 14. The ranking table's columns (any metric) and row filters (name, family,
@@ -72,14 +73,16 @@
  * 15. The key pair matrix (how often, or score points, each key pair) scrolls
  *    inside its own box at phone width and is also a sortable table; the
  *    effort per word reads the corpus's word table (built-in or pasted).
- * 16. Sub-tabs (maintainer, 2026-11-18): overview, fingers and hands,
- *    bigrams, trigrams, rows and distance, side-by-side heat maps, coverage
- *    and more, other analysers, one layout. Every figure follows the filters
- *    (name, family, origin, language, completeness, score) and has a table;
- *    the corpus picker groups the built-in texts by language, each entry
- *    naming its kind.
+ * 16. Four tabs, each a question (maintainer, 2026-12-22): the ranking, one
+ *    layout, two layouts face to face, the metrics. Each view opens on its
+ *    answer (comparer/answers.js) and a chart, then the figures. Only the view
+ *    on screen is drawn. The text, keyboard, layouts and score settings are
+ *    sheets the filter bar opens beside the results. Every figure follows the
+ *    filters (name, family, origin, language, completeness, score) and has a
+ *    table; the corpus picker groups the built-in texts by language, each
+ *    entry naming its kind.
  * 17. Add a layout (ux-study items 6 and 15): a file chosen or dropped on the
- *    layouts card, or a text pasted or dropped, read by its content with the
+ *    layouts sheet, or a text pasted or dropped, read by its content with the
  *    format it recognised named live; a refusal says where to fix it.
  * 18. The user's own layouts (ux-study item 5): « Rename » in place,
  *    « Duplicate » and « Remove » with an « Undo », kept through the host's
@@ -245,33 +248,18 @@
 	// library id never holds a « + », so the two never collide.
 	const PLUS_SUFFIX = '+';
 
-	// The Comparer's tabs, in order, at the top of the page (maintainer,
-	// 2026-11-18): « Home » (the corpus, the layouts and the score settings),
-	// then the results: the ranking, the figures by theme (after KLAnext's
-	// result tabs), the other analysers and one layout in detail. A fresh visit
-	// opens « Home », a link to a comparison its ranking, a link naming a
-	// layout to detail the last.
-	const TABS = [
-		'home',
-		'overview',
-		'fingers',
-		'bigrams',
-		'trigrams',
-		'rows',
-		'heatmaps',
-		'misc',
-		'pareto',
-		'trace',
-		'analysers',
-		'help',
-		'details'
-	];
-	const HOME_TAB = 'home';
-	// The task help (an idea seen in the Layouts Wiki playground's Docs pane):
-	// static text, no filter applies to it.
-	const HELP_TAB = 'help';
+	// The views, each under its tab in comparer/markup.js. A link or a saved
+	// choice names one; « home » and « help » were tabs before the side sheets.
+	const TABS = Array.from(
+		window.LAYOUT_ANALYSIS_MARKUP.matchAll(/ id="view_(\w+)"/g),
+		([, view]) => view
+	);
 	const DEFAULT_TAB = 'overview';
 	const DETAILS_TAB = 'details';
+	// The views that single out no layout; the others mark the one shown in
+	// detail and the one it is compared with.
+	const UNFRAMED = ['overview', 'table', 'analysers', 'heatmaps'];
+	const FIGURES_SOUGHT = 'h3, h4, dt, summary, table[id^="la-"] th[scope="row"]';
 	// The score settings' weight groups, each a titled sub-section; every
 	// weight of the score is in exactly one (test-layout-comparer-page.cjs).
 	const WEIGHT_GROUPS = {
@@ -334,41 +322,6 @@
 		duplicate: 'M8 8h12v12H8zM4 16V4h12',
 		remove: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'
 	};
-	// Each tab's icon (24 × 24 strokes, the settings sections' set) and its
-	// accent slot of theme.css « Chart look » (maintainer, 2026-11-18: the tabs
-	// say at a glance what each holds). Both are decorative: the tab's text
-	// names it, and the chosen tab is marked by its bar and weight too.
-	const TAB_ICONS = {
-		home: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
-		overview: 'M4 20V11M10 20V4M16 20v-7M2 20h20',
-		fingers: 'M7 21v-7l-2-3M10 14V5M13 14V3M16 14V5M19 14V8M7 14h12v2a5 5 0 0 1-5 5h-2',
-		bigrams: 'M3 7h7v10H3zM14 7h7v10h-7z',
-		trigrams: 'M2 8h5v8H2zM9.5 8h5v8h-5zM17 8h5v8h-5z',
-		rows: 'M3 6h18M5 12h16M7 18h14',
-		heatmaps: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z',
-		misc: 'M12 3v18M3 12h18M6 6l12 12M18 6L6 18',
-		pareto: 'M3 3v18h18M6 8h3v4h4v3h4v3',
-		trace: 'M3 17h4l3-8 4 10 3-6h4',
-		analysers: 'M10 4a6 6 0 1 0 0.01 0M15 15l6 6',
-		details: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
-		help: 'M12 3a9 9 0 1 0 0.01 0M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17v.5'
-	};
-	const TAB_SLOT = {
-		home: 1,
-		overview: 2,
-		fingers: 3,
-		bigrams: 4,
-		trigrams: 5,
-		rows: 6,
-		heatmaps: 1,
-		misc: 2,
-		pareto: 5,
-		trace: 6,
-		analysers: 3,
-		details: 4,
-		help: 5
-	};
-
 	// The metrics each themed tab charts, one bar chart each and one table;
 	// every metric of the engine is in exactly one tab (test-layout-comparer-page.cjs).
 	const TAB_METRICS = {
@@ -445,20 +398,8 @@
 	// The trace tab (an idea seen in the Layouts Wiki playground): the text it
 	// types when the visitor has written none.
 	const TRACE_SAMPLE_KEY = 'layout_analysis.trace.sample';
-	// The tabs under the Principal and Comparison frame (an idea seen in the
-	// Layouts Wiki playground's Main and Comp pickers): the detailed layout and
-	// the one it is compared with, the same as « One layout »'s own pickers.
-	const FRAME_TABS = [
-		'overview',
-		'fingers',
-		'bigrams',
-		'trigrams',
-		'rows',
-		'heatmaps',
-		'misc',
-		'pareto',
-		'trace'
-	];
+	// The themes the face to face compares, one after the other.
+	const DUEL_THEMES = ['overview', 'fingers', 'bigrams', 'trigrams', 'rows', 'misc'];
 	// The quantiles the Pareto tab's spread marks and lists (the Layouts Wiki
 	// playground's Ranking view snaps its range to these), in percent.
 	const SPREAD_QUANTILES = [0, 10, 25, 50, 75, 90, 100];
@@ -491,8 +432,6 @@
 	// A filter set to this value keeps everything.
 	const ALL = '';
 	const COMPLETE_CHOICES = ['all', 'yes', 'no'];
-	// The narrowest page that opens the filters at first (a phone folds them).
-	const FILTERS_OPEN_MIN_PX = 720;
 
 	// The site's standalone page mounts the Comparer into this element.
 	const STANDALONE_ROOT_ID = 'layout-analysis';
@@ -500,762 +439,6 @@
 	// The site passes ?lang=<code>; i18n.js loads that locale, then English and French.
 	const lang = new URLSearchParams(location.search).get('lang');
 	if (lang && /^[a-z]{2}$/.test(lang)) window._i18n_locale = lang;
-
-	// The Comparer's markup; data-i18n* attributes are filled by applyStrings().
-	const MARKUP = `<header class="la-top">
-	<h1 id="la-title" data-i18n="layout_analysis.title"></h1>
-	<button id="la-share" type="button" data-i18n="layout_analysis.share.button"></button>
-</header>
-<p id="la-share-status" class="la-muted" role="status" hidden></p>
-
-<div id="la-tabs" class="la-tabs" role="tablist" aria-labelledby="la-title"></div>
-<p id="la-status" class="la-status" role="status" aria-live="polite"></p>
-
-<section id="la-panel-home" class="la-tab-panel la-home" role="tabpanel" aria-labelledby="la-tab-home" hidden>
-<div class="la-setup">
-<section class="la-card la-corpus-card" aria-labelledby="la-corpus-label">
-	<div class="la-field">
-		<label
-			id="la-corpus-label"
-			class="la-card-title"
-			for="la-corpus"
-			data-i18n="layout_analysis.corpus.label"
-		></label>
-		<select id="la-corpus"></select>
-		<p id="la-corpus-info" class="la-muted"></p>
-	</div>
-	<div id="la-shortcuts-box" class="la-field la-shortcuts">
-		${SHORTCUT_OPTION.markup('la-shortcuts', { muted: 'la-muted', check: 'la-check', list: 'la-column-list', srOnly: 'la-sr-only' })}
-	</div>
-	<div class="la-corpus-file">
-		<label class="la-file la-file-button la-file-primary" data-i18n-text="layout_analysis.corpus.file">
-			<svg class="la-file-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-				<path d="M8 10.5V2.5M4.75 5.75 8 2.5l3.25 3.25M2.5 10v2.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V10" />
-			</svg>
-			<input id="la-file" type="file" />
-		</label>
-		<p id="la-file-formats" class="la-muted la-file-formats"></p>
-		<p id="la-file-name" class="la-muted la-file-name"></p>
-		<p id="la-file-error" class="la-error" hidden></p>
-	</div>
-	<div id="la-text-mode-field" class="la-field" hidden>
-		<label for="la-text-mode" data-i18n="layout_analysis.text_mode.label"></label>
-		<select id="la-text-mode" data-i18n-option-prefix="layout_analysis.text_mode">
-			<option value="typed"></option>
-			<option value="final"></option>
-			<option value="mixed"></option>
-		</select>
-		<p id="la-text-mode-info" class="la-muted"></p>
-	</div>
-	<p id="la-custom" class="la-field la-custom" hidden>
-		<textarea
-			id="la-text"
-			rows="5"
-			data-i18n-placeholder="layout_analysis.corpus.paste_placeholder" data-i18n-aria-label="layout_analysis.corpus.paste_placeholder"
-		></textarea>
-	</p>
-	<details id="la-blend" class="la-section la-blend">
-		<summary id="la-blend-name" data-i18n="layout_analysis.blend.title"></summary>
-		<p id="la-blend-caption" class="la-muted" data-i18n="layout_analysis.blend.caption"></p>
-		<fieldset class="la-blend-parts" aria-describedby="la-blend-caption">
-			<legend class="la-sr-only" data-i18n="layout_analysis.blend.title"></legend>
-			<p class="la-blend-part">
-				<label id="la-blend-corpus-label-0" for="la-blend-corpus-0"></label>
-				<select id="la-blend-corpus-0"></select>
-				<label id="la-blend-weight-label-0" for="la-blend-weight-0"></label>
-				<input id="la-blend-weight-0" type="number" min="0" max="100" step="5" inputmode="numeric" />
-			</p>
-			<p class="la-blend-part">
-				<label id="la-blend-corpus-label-1" for="la-blend-corpus-1"></label>
-				<select id="la-blend-corpus-1"></select>
-				<label id="la-blend-weight-label-1" for="la-blend-weight-1"></label>
-				<input id="la-blend-weight-1" type="number" min="0" max="100" step="5" inputmode="numeric" />
-			</p>
-			<p class="la-blend-part">
-				<label id="la-blend-corpus-label-2" for="la-blend-corpus-2"></label>
-				<select id="la-blend-corpus-2"></select>
-				<label id="la-blend-weight-label-2" for="la-blend-weight-2"></label>
-				<input id="la-blend-weight-2" type="number" min="0" max="100" step="5" inputmode="numeric" />
-			</p>
-		</fieldset>
-		<button id="la-blend-use" type="button" data-i18n-text="layout_analysis.blend.use"></button>
-		<p id="la-blend-status" class="la-muted" role="status"></p>
-	</details>
-</section>
-
-<section class="la-card la-options" aria-labelledby="la-options-label">
-	<h2 id="la-options-label" class="la-card-title" data-i18n="layout_analysis.options.title"></h2>
-	<div class="la-option-pair">
-		<div class="la-field">
-			<p class="la-heading">
-				<label for="la-keyboard" data-i18n="layout_analysis.keyboard.label"></label>
-				<button
-					class="la-info"
-					type="button"
-					data-info="fingering"
-					data-i18n-title="layout_analysis.info.button"
-				>
-					i
-				</button>
-			</p>
-			<select id="la-keyboard" data-i18n-option-prefix="layout_analysis.keyboard"></select>
-		</div>
-		<p class="la-field">
-			<label for="la-format" data-i18n="layout_analysis.format.label"></label>
-			<select id="la-format" data-i18n-option-prefix="layout_analysis.format"></select>
-		</p>
-	</div>
-</section>
-</div>
-
-<section class="la-card la-layouts" aria-labelledby="la-layouts-label">
-	<h2 id="la-layouts-label" class="la-card-title" data-i18n="layout_analysis.layouts.label"></h2>
-	<details id="la-layouts-box" class="la-layouts-box">
-	<summary id="la-layouts-summary"></summary>
-	<div class="la-row">
-		<label class="la-filter-field la-pick-search" data-i18n-text="layout_analysis.layouts.search">
-			<input
-				id="la-filter"
-				type="search"
-				aria-describedby="la-pick-count"
-				data-i18n-placeholder="layout_analysis.layouts.filter_placeholder"
-			/>
-		</label>
-		<label class="la-filter-field" data-i18n-text="layout_analysis.filter.origin">
-			<select id="la-pick-origin"></select>
-		</label>
-		<label class="la-filter-field" data-i18n-text="layout_analysis.filter.language">
-			<select id="la-pick-language"></select>
-		</label>
-	</div>
-	<p id="la-pick-count" class="la-pick-count" role="status" aria-live="polite"></p>
-	<p class="la-row la-pick-actions">
-		<button id="la-every" type="button" data-i18n="layout_analysis.layouts.every"></button>
-		<button id="la-clear" type="button" data-i18n="layout_analysis.layouts.clear"></button>
-		<button id="la-all" type="button" data-i18n="layout_analysis.layouts.all"></button>
-		<button id="la-none" type="button" data-i18n="layout_analysis.layouts.none"></button>
-	</p>
-	<section id="la-add" class="la-add" aria-labelledby="la-add-title">
-		<h3 id="la-add-title" class="la-add-title" data-i18n="layout_analysis.add.title"></h3>
-		<p class="la-muted" data-i18n="layout_analysis.add.help"></p>
-		<p id="la-drop" class="la-drop" data-i18n-text="layout_analysis.add.drop">
-			<svg class="la-drop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-				<path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v3h16v-3" />
-			</svg>
-			<label class="la-file la-file-button" data-i18n-text="layout_analysis.add.file">
-				<input id="la-import" type="file" />
-			</label>
-		</p>
-		<label class="la-paste-label" for="la-paste" data-i18n="layout_analysis.add.paste_label"></label>
-		<textarea id="la-paste" class="la-paste" rows="4" spellcheck="false" aria-describedby="la-paste-detected"></textarea>
-		<p class="la-paste-actions">
-			<output id="la-paste-detected" class="la-detected" for="la-paste" aria-live="polite"></output>
-			<button id="la-paste-add" type="button" data-i18n="layout_analysis.add.paste_button"></button>
-		</p>
-	</section>
-	<p id="la-import-report" class="la-import-report" role="status" hidden></p>
-	<p id="la-mine-status" class="la-mine-status" role="status" hidden></p>
-	<nav id="la-letters" class="la-letters"></nav>
-	<div id="la-layout-list" class="la-layout-list"></div>
-	</details>
-</section>
-
-<details id="la-settings" class="la-settings">
-<summary data-i18n="layout_analysis.settings.title"></summary>
-<section class="la-weights la-config la-accent-1" data-section-icon="config" aria-labelledby="la-config-label">
-	<header class="la-heading">
-		<h2 id="la-config-label" data-i18n="layout_analysis.config.title"></h2>
-	</header>
-	<p class="la-muted" data-i18n="layout_analysis.config.help"></p>
-	<p class="la-config-actions">
-		<button id="la-config-export" type="button" data-i18n="layout_analysis.config.export"></button>
-		<label class="la-file la-file-button" data-i18n-text="layout_analysis.config.import">
-			<input id="la-config-import" type="file" accept=".json,application/json" />
-		</label>
-		<button id="la-config-reset" type="button" data-i18n="layout_analysis.config.reset"></button>
-	</p>
-	<p id="la-config-status" class="la-muted" role="status"></p>
-	<section class="la-presets" aria-labelledby="la-presets-title">
-		<h3 id="la-presets-title" data-i18n="layout_analysis.presets.title"></h3>
-		<p class="la-muted" data-i18n="layout_analysis.presets.help"></p>
-		<ul id="la-preset-list" class="la-preset-list" aria-labelledby="la-presets-title"></ul>
-		<h3 id="la-presets-mine-title" data-i18n="layout_analysis.presets.mine_title"></h3>
-		<p id="la-preset-none" class="la-muted" data-i18n="layout_analysis.presets.none"></p>
-		<ul id="la-preset-mine" class="la-preset-mine" aria-labelledby="la-presets-mine-title"></ul>
-		<form id="la-preset-save" class="la-preset-save">
-			<label for="la-preset-name" data-i18n="layout_analysis.presets.name_label"></label>
-			<input id="la-preset-name" type="text" maxlength="60" autocomplete="off" />
-			<button type="submit" data-i18n="layout_analysis.presets.save"></button>
-		</form>
-	</section>
-</section>
-
-<section class="la-weights la-accent-2" data-section-icon="weights" aria-labelledby="la-weights-label">
-	<header class="la-heading">
-		<h2 id="la-weights-label" data-i18n="layout_analysis.weights.title"></h2>
-		<button
-			class="la-info"
-			type="button"
-			data-info="weights"
-			data-i18n-title="layout_analysis.info.button"
-		>
-			i
-		</button>
-	</header>
-	<p class="la-muted" data-i18n="layout_analysis.weights.help"></p>
-	<button id="la-restore" type="button" data-i18n="layout_analysis.weights.restore"></button>
-	<div id="la-weight-list" class="la-weight-groups"></div>
-</section>
-
-<section class="la-weights la-accent-3" data-section-icon="ideal" aria-labelledby="la-ideal-label">
-	<header class="la-heading">
-		<h2 id="la-ideal-label" data-i18n="layout_analysis.ideal.title"></h2>
-		<button
-			class="la-info"
-			type="button"
-			data-info="ideal_finger_load"
-			data-i18n-title="layout_analysis.info.button"
-		>
-			i
-		</button>
-	</header>
-	<p class="la-muted" data-i18n="layout_analysis.ideal.help"></p>
-	<button
-		id="la-ideal-restore"
-		type="button"
-		data-i18n="layout_analysis.ideal.restore"
-	></button>
-	<div class="la-ideal-layout">
-		<svg
-			id="la-ideal-hands"
-			class="la-ideal-hands"
-			viewBox="0 0 220 120"
-			aria-hidden="true"
-			focusable="false"
-		></svg>
-		<ul id="la-ideal-list" class="la-weight-list"></ul>
-	</div>
-	<p id="la-ideal-sum" class="la-muted" role="status"></p>
-</section>
-
-<section class="la-weights la-accent-4" data-section-icon="shortcuts" aria-labelledby="la-shortcuts-label">
-	<header class="la-heading">
-		<h2 id="la-shortcuts-label" data-i18n="layout_analysis.shortcuts.title"></h2>
-		<button
-			class="la-info"
-			type="button"
-			data-info="shortcut_letters"
-			data-i18n-title="layout_analysis.info.button"
-		>
-			i
-		</button>
-	</header>
-	<p class="la-muted" data-i18n="layout_analysis.shortcuts.help"></p>
-	<button
-		id="la-shortcuts-restore"
-		type="button"
-		data-i18n="layout_analysis.shortcuts.restore"
-	></button>
-	<h3 data-i18n="layout_analysis.shortcuts.letters"></h3>
-	<ul id="la-shortcut-letters" class="la-weight-list"></ul>
-	<h3 data-i18n="layout_analysis.shortcuts.ease"></h3>
-	<ul id="la-shortcut-ease" class="la-weight-list"></ul>
-	<p id="la-shortcuts-status" class="la-muted" role="status"></p>
-</section>
-
-<section class="la-weights la-accent-6" data-section-icon="forms" aria-labelledby="la-forms-label">
-	<header class="la-heading">
-		<h2 id="la-forms-label" data-i18n="layout_analysis.forms.title"></h2>
-		<button
-			class="la-info"
-			type="button"
-			data-info="compact_fit"
-			data-i18n-title="layout_analysis.info.button"
-		>
-			i
-		</button>
-	</header>
-	<p class="la-muted" data-i18n="layout_analysis.forms.help"></p>
-	<button id="la-forms-restore" type="button" data-i18n="layout_analysis.forms.restore"></button>
-	<ul id="la-form-list" class="la-weight-list"></ul>
-	<p id="la-forms-status" class="la-muted" role="status"></p>
-</section>
-
-<section id="la-fingering" class="la-weights la-fingering"></section>
-</details>
-</section>
-
-<section id="la-results" class="la-results" aria-labelledby="la-results-label">
-	<h2 id="la-results-label" class="la-sr-only" data-i18n="layout_analysis.results.title"></h2>
-	<p id="la-frame" class="la-heat-controls la-frame" hidden>
-		<label class="la-filter-field" data-i18n-text="layout_analysis.frame.main">
-			<select id="la-frame-main"></select>
-		</label>
-		<label class="la-filter-field" data-i18n-text="layout_analysis.frame.comp">
-			<select id="la-frame-comp"></select>
-		</label>
-	</p>
-	<details id="la-filters-box" class="la-filters-box">
-	<summary>
-		<b id="la-filters-label" class="la-filters-title" data-i18n="layout_analysis.filter.title"></b>
-		<output id="la-table-count" class="la-muted la-table-count" role="status"></output>
-	</summary>
-	<fieldset class="la-filters">
-		<legend class="la-sr-only" data-i18n="layout_analysis.filter.title"></legend>
-		<label class="la-filter-field la-filter-name" data-i18n-text="layout_analysis.table.filter_name">
-			<input id="la-row-name" type="search" />
-		</label>
-		<label class="la-filter-field" data-i18n-text="layout_analysis.table.filter_family">
-			<select id="la-row-family"></select>
-		</label>
-		<label class="la-filter-field" data-i18n-text="layout_analysis.filter.origin">
-			<select id="la-row-origin"></select>
-		</label>
-		<label class="la-filter-field" data-i18n-text="layout_analysis.filter.language">
-			<select id="la-row-language"></select>
-		</label>
-		<label class="la-filter-field" data-i18n-text="layout_analysis.filter.complete">
-			<select id="la-row-complete" data-i18n-option-prefix="layout_analysis.filter.complete_choice">
-				<option value="all"></option>
-				<option value="yes"></option>
-				<option value="no"></option>
-			</select>
-		</label>
-		<label class="la-filter-field la-filter-score" data-i18n-text="layout_analysis.table.score_min">
-			<input id="la-row-min" type="number" step="any" />
-		</label>
-		<label class="la-filter-field la-filter-score" data-i18n-text="layout_analysis.table.score_max">
-			<input id="la-row-max" type="number" step="any" />
-		</label>
-		<label class="la-filter-field la-filter-query" data-i18n-text="layout_analysis.filter.query">
-			<input id="la-row-query" type="text" spellcheck="false" autocomplete="off" aria-describedby="la-row-query-hint la-row-query-status" />
-		</label>
-		<button id="la-table-reset" type="button" data-i18n="layout_analysis.table.reset"></button>
-	</fieldset>
-	<p id="la-row-query-hint" class="la-muted la-query-hint" data-i18n="layout_analysis.filter.query_hint"></p>
-	<p id="la-row-query-status" class="la-query-status" role="status"></p>
-	<details class="la-query-names">
-		<summary id="la-query-names-title" data-i18n="layout_analysis.filter.query_names"></summary>
-		<ul id="la-query-names" aria-labelledby="la-query-names-title"></ul>
-	</details>
-	</details>
-	<details id="la-frame-diff" class="la-frame-diff" open hidden>
-		<summary id="la-frame-diff-label"></summary>
-		<p id="la-frame-diff-none" class="la-muted" data-i18n="layout_analysis.frame.diff_none"></p>
-		<section id="la-frame-diff-wrap" class="la-table-wrap" tabindex="0" aria-labelledby="la-frame-diff-label">
-			<table id="la-frame-diff-table" class="la-table"></table>
-		</section>
-	</details>
-
-	<section id="la-panel-overview" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-overview">
-		<div class="la-overview">
-			<section class="la-figure" aria-labelledby="la-chart-label">
-				<h3 id="la-chart-label" data-i18n="layout_analysis.chart.title"></h3>
-				<p class="la-muted" data-i18n="layout_analysis.chart.caption"></p>
-				<table id="la-chart" class="la-chart la-bars" role="table" aria-labelledby="la-chart-label"></table>
-			</section>
-			<section class="la-leaders-box" aria-labelledby="la-leaders-label">
-				<h3 id="la-leaders-label" data-i18n="layout_analysis.leaders.title"></h3>
-				<dl id="la-leaders" class="la-leaders"></dl>
-			</section>
-			<section class="la-figure la-figure-wide">
-				<h3 id="la-ranking-label" data-i18n="layout_analysis.ranking.title"></h3>
-				<details id="la-table-options" class="la-table-options">
-					<summary id="la-table-columns" data-i18n="layout_analysis.table.columns"></summary>
-					<fieldset id="la-column-list" class="la-column-list">
-						<legend class="la-sr-only" data-i18n="layout_analysis.table.columns"></legend>
-					</fieldset>
-				</details>
-				<label id="la-table-relative-label" class="la-check">
-					<input id="la-table-relative" type="checkbox" aria-describedby="la-table-relative-help" />
-				</label>
-				<p id="la-table-relative-help" class="la-muted" hidden></p>
-				<div class="la-ranking-tools">
-					<label class="la-check" data-i18n-text="layout_analysis.table.fold">
-						<input id="la-table-fold" type="checkbox" aria-describedby="la-table-fold-help" />
-					</label>
-					<p id="la-table-fold-help" class="la-muted" data-i18n="layout_analysis.table.fold_help"></p>
-					<button id="la-table-csv" class="la-csv-button" type="button" data-i18n-text="layout_analysis.table.csv">
-						<svg class="la-row-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-							<path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v3h16v-3" />
-						</svg>
-					</button>
-				</div>
-				<p id="la-table-csv-status" class="la-muted" role="status"></p>
-				<section class="la-table-wrap" tabindex="0" aria-labelledby="la-ranking-label">
-					<table id="la-table" class="la-table"></table>
-				</section>
-			</section>
-			<section class="la-figure la-figure-wide" aria-labelledby="la-ngrams-label">
-				<h3 id="la-ngrams-label" data-i18n="layout_analysis.ngrams.title"></h3>
-				<p id="la-ngrams-caption" class="la-muted"></p>
-				<div class="la-ngrams-view">
-					<div id="la-ngrams-board" class="la-heatmap la-ngrams-board"></div>
-					<div id="la-ngrams-list"></div>
-				</div>
-			</section>
-		</div>
-	</section>
-
-	<section id="la-panel-fingers" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-fingers" hidden>
-		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_fingers"></p>
-		<section class="la-figure la-figure-wide">
-			<h3 id="la-finger-table-label" data-i18n="layout_analysis.fingers.title"></h3>
-			<p class="la-muted" data-i18n="layout_analysis.fingers.caption"></p>
-			<ul class="la-legend">
-				<li data-i18n-text="layout_analysis.fingers.over"><span class="la-swatch la-swatch-more" aria-hidden="true"></span></li>
-				<li data-i18n-text="layout_analysis.fingers.under"><span class="la-swatch la-swatch-less" aria-hidden="true"></span></li>
-			</ul>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-finger-table-label">
-				<table id="la-finger-table" class="la-table la-heat-table"></table>
-			</section>
-		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-hands-label">
-			<h3 id="la-hands-label" data-i18n="layout_analysis.hands.title"></h3>
-			<p class="la-muted" data-i18n="layout_analysis.hands.caption"></p>
-			<ul id="la-hands-legend" class="la-legend"></ul>
-			<table id="la-hands" class="la-bars" aria-labelledby="la-hands-label" role="table"></table>
-		</section>
-		<div id="la-charts-fingers" class="la-chart-grid"></div>
-	</section>
-
-	<section id="la-panel-bigrams" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-bigrams" hidden>
-		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_bigrams"></p>
-		<div id="la-charts-bigrams" class="la-chart-grid"></div>
-	</section>
-
-	<section id="la-panel-trigrams" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-trigrams" hidden>
-		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_trigrams"></p>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-trigram-mix-label">
-			<h3 id="la-trigram-mix-label" data-i18n="layout_analysis.trigram_mix.title"></h3>
-			<p class="la-muted" data-i18n="layout_analysis.trigram_mix.caption"></p>
-			<div id="la-trigram-mix"></div>
-		</section>
-		<div id="la-charts-trigrams" class="la-chart-grid"></div>
-	</section>
-
-	<section id="la-panel-rows" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-rows" hidden>
-		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_rows"></p>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-row-mix-label">
-			<h3 id="la-row-mix-label" data-i18n="layout_analysis.row_mix.title"></h3>
-			<p class="la-muted" data-i18n="layout_analysis.row_mix.caption"></p>
-			<div id="la-row-mix"></div>
-		</section>
-		<section class="la-figure la-figure-wide">
-			<h3 id="la-travel-table-label" data-i18n="layout_analysis.travel.title"></h3>
-			<p class="la-muted" data-i18n="layout_analysis.travel.caption"></p>
-			<p id="la-travel-legend" class="la-heat-legend"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-travel-table-label">
-				<table id="la-travel-table" class="la-table la-heat-table"></table>
-			</section>
-		</section>
-		<div id="la-charts-rows" class="la-chart-grid"></div>
-	</section>
-
-	<section id="la-panel-heatmaps" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-heatmaps" hidden>
-		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_heatmaps"></p>
-		<p class="la-heat-controls">
-			<label class="la-filter-field" data-i18n-text="layout_analysis.heats.metric">
-				<select id="la-heats-metric"></select>
-			</label>
-			<label class="la-filter-field" data-i18n-text="layout_analysis.heats.count">
-				<select id="la-heats-count"></select>
-			</label>
-			<label class="la-check" data-i18n-text="layout_analysis.heats.shared">
-				<input id="la-heats-shared" type="checkbox" />
-			</label>
-			<label class="la-filter-field" data-i18n-text="layout_analysis.heat.level">
-				<select id="la-heats-level"></select>
-			</label>
-		</p>
-		<p id="la-heats-legend" class="la-heat-legend"></p>
-		<div id="la-heats" class="la-heat-grid"></div>
-	</section>
-
-	<section id="la-panel-misc" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-misc" hidden>
-		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.tab.intro_misc"></p>
-		<div id="la-charts-misc" class="la-chart-grid"></div>
-	</section>
-
-	<section id="la-panel-pareto" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-pareto" hidden>
-		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.pareto.intro"></p>
-		<p class="la-heat-controls">
-			<label class="la-filter-field" data-i18n-text="layout_analysis.pareto.x">
-				<select id="la-pareto-x"></select>
-			</label>
-			<label class="la-filter-field" data-i18n-text="layout_analysis.pareto.y">
-				<select id="la-pareto-y"></select>
-			</label>
-			<label class="la-check" data-i18n-text="layout_analysis.pareto.front_only">
-				<input id="la-pareto-front" type="checkbox" />
-			</label>
-		</p>
-		<p id="la-pareto-summary" class="la-muted"></p>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-pareto-chart-label">
-			<h3 id="la-pareto-chart-label" data-i18n="layout_analysis.pareto.chart"></h3>
-			<ul class="la-legend">
-				<li data-i18n-text="layout_analysis.pareto.legend_front"><span class="la-swatch la-swatch-cat-1" aria-hidden="true"></span></li>
-				<li data-i18n-text="layout_analysis.pareto.legend_other"><span class="la-swatch la-swatch-muted" aria-hidden="true"></span></li>
-				<li data-i18n-text="layout_analysis.pareto.legend_details"><span class="la-swatch la-swatch-ring" aria-hidden="true"></span></li>
-				<li data-i18n-text="layout_analysis.pareto.legend_versus"><span class="la-swatch la-swatch-versus" aria-hidden="true"></span></li>
-			</ul>
-			<div id="la-pareto-chart" class="la-pareto-chart"></div>
-		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-pareto-spread-label">
-			<h3 id="la-pareto-spread-label"></h3>
-			<p id="la-pareto-spread-text" class="la-muted"></p>
-			<div id="la-pareto-spread" class="la-pareto-chart"></div>
-			<p id="la-pareto-quantiles-note" class="la-muted" data-i18n="layout_analysis.pareto.quantiles_note"></p>
-			<h4 id="la-pareto-quantiles-label"></h4>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-pareto-quantiles-label">
-				<table id="la-pareto-quantiles" class="la-table"></table>
-			</section>
-		</section>
-		<section class="la-figure la-figure-wide">
-			<h3 id="la-pareto-table-label" data-i18n="layout_analysis.pareto.table"></h3>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-pareto-table-label">
-				<table id="la-pareto-table" class="la-table"></table>
-			</section>
-		</section>
-	</section>
-
-	<section id="la-panel-trace" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-trace" hidden>
-		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.trace.intro"></p>
-		<p class="la-field la-trace-field">
-			<label for="la-trace-text" data-i18n="layout_analysis.trace.text"></label>
-			<textarea id="la-trace-text" rows="3" maxlength="2000" aria-describedby="la-trace-note"></textarea>
-		</p>
-		<p id="la-trace-note" class="la-muted" data-i18n="layout_analysis.trace.note"></p>
-		<div id="la-trace-out"></div>
-	</section>
-
-	<section id="la-panel-analysers" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-analysers" hidden>
-		<section id="la-analysers" class="la-card" hidden></section>
-	</section>
-
-	<section id="la-panel-help" class="la-tab-panel la-help" role="tabpanel" aria-labelledby="la-tab-help" hidden>
-		<p class="la-muted la-tab-intro" data-i18n="layout_analysis.help.intro"></p>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-compare">
-			<h3 id="la-help-compare" data-i18n="layout_analysis.help.compare_title"></h3>
-			<p data-i18n="layout_analysis.help.compare_text"></p>
-		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-rank">
-			<h3 id="la-help-rank" data-i18n="layout_analysis.help.rank_title"></h3>
-			<p data-i18n="layout_analysis.help.rank_text"></p>
-		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-pareto">
-			<h3 id="la-help-pareto" data-i18n="layout_analysis.help.pareto_title"></h3>
-			<p data-i18n="layout_analysis.help.pareto_text"></p>
-		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-trace">
-			<h3 id="la-help-trace" data-i18n="layout_analysis.help.trace_title"></h3>
-			<p data-i18n="layout_analysis.help.trace_text"></p>
-		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-words">
-			<h3 id="la-help-words" data-i18n="layout_analysis.help.words_title"></h3>
-			<p data-i18n="layout_analysis.help.words_text"></p>
-		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-blend">
-			<h3 id="la-help-blend" data-i18n="layout_analysis.help.blend_title"></h3>
-			<p data-i18n="layout_analysis.help.blend_text"></p>
-		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-share">
-			<h3 id="la-help-share" data-i18n="layout_analysis.help.share_title"></h3>
-			<p data-i18n="layout_analysis.help.share_text"></p>
-		</section>
-		<section class="la-figure la-figure-wide" aria-labelledby="la-help-metrics">
-			<h3 id="la-help-metrics" data-i18n="layout_analysis.help.metrics_title"></h3>
-			<p data-i18n="layout_analysis.help.metrics_text"></p>
-			<p data-i18n="layout_analysis.help.metrics_syntax"></p>
-		</section>
-		<p class="la-muted" data-i18n="layout_analysis.help.credit"></p>
-	</section>
-
-	<section id="la-panel-details" class="la-tab-panel" role="tabpanel" aria-labelledby="la-tab-details" hidden>
-	<p class="la-field la-details-pick">
-		<label for="la-details-layout" data-i18n="layout_analysis.details.layout"></label>
-		<select id="la-details-layout"></select>
-	</p>
-	<section id="la-details" class="la-details" hidden>
-		<h2 id="la-details-title"></h2>
-		<p class="la-muted">
-			<small id="la-details-credit" class="la-details-credit"></small>
-			<a id="la-details-link" target="_blank" rel="noopener" hidden></a>
-			<small id="la-details-licence" class="la-details-credit"></small>
-		</p>
-		<p class="la-field la-versus">
-			<label for="la-versus" data-i18n="layout_analysis.details.versus"></label>
-			<select id="la-versus"></select>
-		</p>
-		<div class="la-detail-grid">
-			<section class="la-detail-main">
-				<h3 data-i18n="layout_analysis.details.heatmap"></h3>
-				<p class="la-heat-controls">
-					<label class="la-sr-only" for="la-heat-metric" data-i18n="layout_analysis.details.heatmap"></label>
-					<select id="la-heat-metric"></select>
-					<label class="la-filter-field" data-i18n-text="layout_analysis.heat.level">
-						<select id="la-heat-level"></select>
-					</label>
-					<label id="la-heat-diff-field" class="la-check" hidden>
-						<input id="la-heat-diff" type="checkbox" />
-					</label>
-				</p>
-				<div id="la-heatmap" class="la-heatmap"></div>
-				<div id="la-heatmap-image"></div>
-				<p id="la-heat-legend" class="la-heat-legend"></p>
-				<details id="la-heat-table-box" class="la-section">
-					<summary id="la-heat-table-name" data-i18n="layout_analysis.heat.table"></summary>
-					<section class="la-table-wrap" tabindex="0" aria-labelledby="la-heat-table-name">
-						<table id="la-heat-table" class="la-table"></table>
-					</section>
-				</details>
-				<section class="la-detail-loads">
-				<h3 id="la-fingers-label" data-i18n="layout_analysis.details.fingers"></h3>
-				<p class="la-muted" data-i18n="layout_analysis.details.fingers_caption"></p>
-				<ul class="la-legend">
-					<li data-i18n-text="layout_analysis.details.share_mark"><span class="la-swatch la-swatch-load" aria-hidden="true"></span></li>
-					<li data-i18n-text="layout_analysis.details.ideal_mark"><span class="la-swatch la-swatch-ideal" aria-hidden="true"></span></li>
-				</ul>
-				<table id="la-fingers" class="la-bars" aria-labelledby="la-fingers-label" role="table"></table>
-				<h3 id="la-hands-rows-label" data-i18n="layout_analysis.details.hands_rows"></h3>
-				<table id="la-hands-rows" class="la-bars" aria-labelledby="la-hands-rows-label" role="table"></table>
-				</section>
-			</section>
-			<section>
-				<h3 id="la-contributions-label" data-i18n="layout_analysis.details.contributions"></h3>
-				<table id="la-contributions" class="la-bars" aria-labelledby="la-contributions-label" role="table"></table>
-			</section>
-		</div>
-		<details class="la-section">
-			<summary id="la-movement-name" data-i18n="layout_analysis.movement.title"></summary>
-			<p class="la-muted" data-i18n="layout_analysis.movement.caption"></p>
-			<p class="la-movement-rank">
-				<button type="button" id="la-movement-rank" aria-describedby="la-movement-rank-note" data-i18n="layout_analysis.movement.rank"></button>
-			</p>
-			<p id="la-movement-rank-note" class="la-muted" data-i18n="layout_analysis.movement.rank_note"></p>
-			<p id="la-movement-rank-status" class="la-muted" role="status"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-movement-name">
-				<table id="la-movement" class="la-table"></table>
-			</section>
-			<h4 id="la-rhythm-name" data-i18n="layout_analysis.movement.rhythm_title"></h4>
-			<p class="la-muted" data-i18n="layout_analysis.movement.rhythm_caption"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-rhythm-name">
-				<table id="la-rhythm" class="la-table"></table>
-			</section>
-		</details>
-		<details id="la-tap-holds-box" class="la-section" hidden>
-			<summary id="la-tap-holds-name" data-i18n="layout_analysis.tap_hold.title"></summary>
-			<p class="la-muted" data-i18n="layout_analysis.tap_hold.note"></p>
-			<p id="la-tap-holds-summary" class="la-muted"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-tap-holds-name">
-				<table id="la-tap-holds" class="la-table"></table>
-			</section>
-		</details>
-		<details id="la-user-metrics-box" class="la-section">
-			<summary id="la-user-metrics-name" data-i18n="layout_analysis.user_metrics.title"></summary>
-			<p class="la-muted" data-i18n="layout_analysis.user_metrics.caption"></p>
-			<ol id="la-user-metrics-list" class="la-user-metrics-list"></ol>
-			<p class="la-user-metrics-actions">
-				<button type="button" id="la-user-metrics-add" data-i18n="layout_analysis.user_metrics.add"></button>
-				<output id="la-user-metrics-full" class="la-muted"></output>
-			</p>
-			<details class="la-query-names">
-				<summary id="la-user-metrics-names-title" data-i18n="layout_analysis.user_metrics.names"></summary>
-				<ul id="la-user-metrics-names" aria-labelledby="la-user-metrics-names-title"></ul>
-			</details>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-user-metrics-name">
-				<table id="la-user-metrics" class="la-table"></table>
-			</section>
-			<p class="la-user-metrics-actions">
-				<button type="button" id="la-user-metrics-all" data-i18n="layout_analysis.user_metrics.measure_all"></button>
-			</p>
-			<p id="la-user-metrics-status" class="la-muted" role="status"></p>
-			<h4 id="la-user-metrics-all-name" data-i18n="layout_analysis.user_metrics.all_title" hidden></h4>
-			<section id="la-user-metrics-all-wrap" class="la-table-wrap" tabindex="0" aria-labelledby="la-user-metrics-all-name" hidden>
-				<table id="la-user-metrics-ranking" class="la-table"></table>
-			</section>
-		</details>
-		<details class="la-section">
-			<summary id="la-worst-name" data-i18n="layout_analysis.worst.title"></summary>
-			<p class="la-muted" data-i18n="layout_analysis.worst.caption"></p>
-			<label for="la-worst-event" data-i18n="layout_analysis.worst.event"></label>
-			<select id="la-worst-event"></select>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-worst-name">
-				<table id="la-worst" class="la-table"></table>
-			</section>
-		</details>
-		<details class="la-section">
-			<summary data-i18n="layout_analysis.matrix.title"></summary>
-			<p id="la-matrix-caption" class="la-muted"></p>
-			<label for="la-matrix-by" data-i18n="layout_analysis.matrix.by"></label>
-			<select id="la-matrix-by"></select>
-			<p id="la-matrix-legend" class="la-heat-legend"></p>
-			<section class="la-matrix-wrap" tabindex="0" aria-labelledby="la-matrix-caption">
-				<table id="la-matrix" class="la-matrix"></table>
-			</section>
-			<h4 id="la-matrix-pairs-name" data-i18n="layout_analysis.matrix.table"></h4>
-			<p id="la-matrix-count" class="la-muted"></p>
-			<section class="la-table-wrap" tabindex="0" aria-labelledby="la-matrix-pairs-name">
-				<table id="la-matrix-pairs" class="la-table"></table>
-			</section>
-		</details>
-		<details class="la-section">
-			<summary data-i18n="layout_analysis.words.title"></summary>
-			<p class="la-muted" data-i18n="layout_analysis.words.caption"></p>
-			<p id="la-words-none" class="la-muted" data-i18n="layout_analysis.words.none" hidden></p>
-			<section id="la-words-body">
-				<p id="la-words-mean" class="la-muted"></p>
-				<h4 id="la-words-bins-label" data-i18n="layout_analysis.words.distribution"></h4>
-				<table id="la-words-bins" class="la-bars" aria-labelledby="la-words-bins-label" role="table"></table>
-				<h4 id="la-words-name" data-i18n="layout_analysis.words.hardest"></h4>
-				<section class="la-table-wrap" tabindex="0" aria-labelledby="la-words-name">
-					<table id="la-words" class="la-table"></table>
-				</section>
-			</section>
-		</details>
-		<details class="la-section">
-			<summary data-i18n="layout_analysis.classes.title"></summary>
-			<h4 id="la-bigram-classes-label" data-i18n="layout_analysis.classes.bigrams"></h4>
-			<table id="la-bigram-classes" class="la-bars" aria-labelledby="la-bigram-classes-label" role="table"></table>
-			<h4 id="la-trigram-classes-label" data-i18n="layout_analysis.classes.trigrams"></h4>
-			<table id="la-trigram-classes" class="la-bars" aria-labelledby="la-trigram-classes-label" role="table"></table>
-		</details>
-		<details class="la-section">
-			<summary id="la-travel-label" data-i18n="layout_analysis.travel.title"></summary>
-			<p class="la-muted" data-i18n="layout_analysis.travel.caption"></p>
-			<table id="la-travel" class="la-bars" aria-labelledby="la-travel-label" role="table"></table>
-		</details>
-		<details class="la-section">
-			<summary id="la-layers-label" data-i18n="layout_analysis.layers.title"></summary>
-			<p class="la-muted" data-i18n="layout_analysis.layers.caption"></p>
-			<table id="la-layers" class="la-bars" aria-labelledby="la-layers-label" role="table"></table>
-		</details>
-		<details class="la-section">
-			<summary id="la-standing-label" data-i18n="layout_analysis.standing.title"></summary>
-			<p class="la-muted" data-i18n="layout_analysis.standing.caption"></p>
-			<table id="la-standing" class="la-bars" aria-labelledby="la-standing-label" role="table"></table>
-		</details>
-		<h3 id="la-metrics-name" data-i18n="layout_analysis.details.metrics"></h3>
-		<section class="la-table-wrap" tabindex="0" aria-labelledby="la-metrics-name">
-			<table id="la-metrics" class="la-table"></table>
-		</section>
-		<p id="la-unsupported" class="la-muted"></p>
-		<div class="la-detail-grid">
-			<section>
-				<h3 id="la-typing-name" data-i18n="layout_analysis.details.typing"></h3>
-				<p id="la-typing-caption" class="la-muted"></p>
-				<section class="la-table-wrap" tabindex="0" aria-labelledby="la-typing-name">
-					<table id="la-typing" class="la-table"></table>
-				</section>
-			</section>
-			<section>
-				<h3 data-i18n="layout_analysis.details.simplicity"></h3>
-				<table id="la-simplicity" class="la-table"></table>
-			</section>
-		</div>
-	</section>
-	</section>
-</section>`;
 
 	/**
 	 * The « My typing » read as the Comparer lists it: none when the user has no
@@ -1293,7 +476,7 @@
 		const HOST = opts.host || window.LAYOUT_ANALYSIS_HOST || {};
 		root.classList.add('layout-analysis');
 		// A constant of this script, no user data: safe as markup.
-		root.innerHTML = MARKUP;
+		root.innerHTML = window.LAYOUT_ANALYSIS_MARKUP;
 
 		// ============================
 		// ======= 1/ Helpers =========
@@ -1536,8 +719,8 @@
 						? DEFAULT_TAB
 						: TABS.includes(saved.tab)
 							? saved.tab
-							: HOME_TAB,
-			tabSaved: TABS.includes(saved.tab) ? saved.tab : HOME_TAB,
+							: DEFAULT_TAB,
+			tabSaved: TABS.includes(saved.tab) ? saved.tab : DEFAULT_TAB,
 			// Each themed table's sort, by table name.
 			tabSorts: {},
 			heats: validHeats(saved.heats),
@@ -2225,12 +1408,12 @@
 				);
 				// The best so far (chart and leaders, not the table or the other tabs),
 				// drawn now and then while the rest is scored, less often as it costs
-				// more, and not at all behind « Home ».
-				if (state.tab !== HOME_TAB && performance.now() - drawn >= drawEvery) {
+				// more, and only under the view that shows them.
+				if (state.tab === DEFAULT_TAB && performance.now() - drawn >= drawEvery) {
 					state.results = E.rank(scored.slice());
 					const began = performance.now();
-					renderLeaders();
-					renderChart();
+					renderOverview();
+					frame.refresh();
 					drawn = performance.now();
 					drawEvery = Math.max(PARTIAL_RENDER_MS, PARTIAL_RENDER_FACTOR * (drawn - began));
 				}
@@ -2282,6 +1465,8 @@
 
 		function showStatus(text) {
 			$('la-status').textContent = text;
+			// Without a result, the answer block says why: loading, refused, nothing chosen.
+			if (frame && state.results.length === 0) frame.refresh();
 		}
 
 		/**
@@ -2361,21 +1546,6 @@
 		}
 
 		// Literal keys, so the locale gate finds every string these labels show.
-		const TAB_LABEL = {
-			home: () => t('layout_analysis.tab.home'),
-			overview: () => t('layout_analysis.tab.overview'),
-			fingers: () => t('layout_analysis.tab.fingers'),
-			bigrams: () => t('layout_analysis.tab.bigrams'),
-			trigrams: () => t('layout_analysis.tab.trigrams'),
-			rows: () => t('layout_analysis.tab.rows'),
-			heatmaps: () => t('layout_analysis.tab.heatmaps'),
-			misc: () => t('layout_analysis.tab.misc'),
-			pareto: () => t('layout_analysis.tab.pareto'),
-			trace: () => t('layout_analysis.tab.trace'),
-			analysers: () => t('layout_analysis.tab.analysers'),
-			details: () => t('layout_analysis.tab.details'),
-			help: () => t('layout_analysis.tab.help')
-		};
 		const DIRECTION_LABEL = {
 			lower: () => t('layout_analysis.analysers.better.lower'),
 			higher: () => t('layout_analysis.analysers.better.higher'),
@@ -2459,30 +1629,50 @@
 							total: state.results.length
 						})
 					: '';
-			renderActive(true);
+			renderActive();
 		}
 
-		/** Draws the overview: its leaders, its chart, its table and its worst n-grams. */
+		/** Draws the overview: its leaders and its chart. */
 		function renderOverview() {
 			renderLeaders();
 			renderChart();
-			renderTable();
-			renderNgrams();
 		}
 
-		/**
-		 * Draws the sub-tab shown; the others are drawn when they are chosen.
-		 * The overview is always current: drawn with every change, whichever tab
-		 * is shown, and so never by a tab change, which it made wait for a table
-		 * of every compared layout, 800 and more, that nobody sees.
-		 * @param {boolean} changed - Whether the results or what filters them changed.
-		 */
-		function renderActive(changed) {
+		/** Draws the view on screen and its answer; the others are drawn once shown. */
+		function renderActive() {
 			fillFrame();
-			if (changed) renderOverview();
+			fillNow();
+			const own = state.results.find((r) => r.layout.id === state.details);
+			const ofLayout = (draw) => () => {
+				if (own) draw(own, layoutOf(own.layout.id));
+			};
 			const draw = {
-				// Drawn above.
-				overview: () => {},
+				overview: renderOverview,
+				table: renderTable,
+				pareto: renderPareto,
+				// The other analysers' view follows the Comparer by itself (comparer/analyser_tab.js).
+				analysers: () => {},
+				details: ofLayout(renderDetails),
+				load: ofLayout(renderLoads),
+				chains: ofLayout((result) => {
+					renderNgrams();
+					renderWorst(result);
+					renderClasses(result);
+					renderMovement(result);
+					renderMatrix(result);
+				}),
+				trace: ofLayout((result) => {
+					renderWords(result);
+					renderTrace();
+				}),
+				typing: ofLayout((result, layout) => {
+					renderLayers(result);
+					renderTyping(result, layout);
+					renderTapHolds(result);
+				}),
+				figures: ofLayout(renderMetrics),
+				duel: renderDuel,
+				heatmaps: renderHeatGrid,
 				fingers: () => {
 					renderFingerTable();
 					renderHands();
@@ -2498,23 +1688,11 @@
 					renderTravelTable();
 					renderMetricTab('rows');
 				},
-				// « Home » holds controls only, filled as they change.
-				home: () => {},
-				heatmaps: renderHeatGrid,
 				misc: () => renderMetricTab('misc'),
-				pareto: renderPareto,
-				trace: renderTrace,
-				// The other analysers' view follows the Comparer by itself (analyser_tab.js).
-				analysers: () => {},
-				details: () => {
-					fillDetailsPick();
-					renderDetails();
-				},
-				// The help is static text, filled with the page's strings.
-				help: () => {}
+				custom: ofLayout((result) => renderUserMetrics(result))
 			};
 			draw[state.tab]();
-			renderFrameDiff();
+			frame.refresh();
 		}
 
 		// ===================================
@@ -2626,7 +1804,6 @@
 			renderParetoChart(rows, layers, front);
 			renderParetoSpread(rows);
 			renderParetoTable(rows, layers);
-			renderFrameDiff();
 		}
 
 		/** The scatter plot: every layout, the frontier joined, the detailed one ringed. */
@@ -3015,7 +2192,7 @@
 					el('td', 'la-num', paretoText(y, paretoValue(result, y))),
 					el(
 						'td',
-						'',
+						RANK_CELL,
 						entry.front ? t('layout_analysis.pareto.layer_front') : format(entry.layer, 0)
 					),
 					el(
@@ -3067,7 +2244,7 @@
 
 		/** The events of the traced layouts side by side, with the difference of two. */
 		function traceEvents(traced) {
-			const section = el('section', 'la-figure la-figure-wide');
+			const section = el('section', 'la-figure');
 			const titleId = 'la-trace-events-label';
 			const title = el('h3', '', t('layout_analysis.trace.events'));
 			title.id = titleId;
@@ -3288,74 +2465,17 @@
 			return section;
 		}
 
-		/** The tab strip: one button per sub-tab, its panel shown when it is chosen. */
-		function fillTabs() {
-			const list = $('la-tabs');
-			list.replaceChildren(
-				...TABS.map((id) => {
-					const button = el('button', `la-tab la-tab-accent-${TAB_SLOT[id]}`);
-					button.append(tabIcon(id), TAB_LABEL[id]());
-					button.type = 'button';
-					button.id = `la-tab-${id}`;
-					button.setAttribute('role', 'tab');
-					button.setAttribute('aria-controls', `la-panel-${id}`);
-					button.addEventListener('click', () => chooseTab(id, true));
-					// Arrows, Home and End move between the tabs (the ARIA tabs pattern).
-					button.addEventListener('keydown', (event) => {
-						const at = TABS.indexOf(id);
-						const next = {
-							ArrowRight: TABS[(at + 1) % TABS.length],
-							ArrowLeft: TABS[(at - 1 + TABS.length) % TABS.length],
-							Home: TABS[0],
-							End: TABS[TABS.length - 1]
-						}[event.key];
-						if (!next) return;
-						event.preventDefault();
-						chooseTab(next, true);
-						$(`la-tab-${next}`).focus();
-					});
-					return button;
-				})
-			);
-			showTab();
-		}
-
-		/** A tab's decorative icon (TAB_ICONS): its text names the tab. */
-		function tabIcon(id) {
-			const svg = document.createElementNS(SVG_NS, 'svg');
-			svg.setAttribute('class', 'la-tab-icon');
-			svg.setAttribute('viewBox', '0 0 24 24');
-			svg.setAttribute('aria-hidden', 'true');
-			svg.setAttribute('focusable', 'false');
-			const path = document.createElementNS(SVG_NS, 'path');
-			path.setAttribute('d', TAB_ICONS[id]);
-			svg.append(path);
-			return svg;
-		}
-
-		/** Marks the chosen tab and shows its panel only. */
+		/** Shows what the views follow: the frame's two layouts, where they are read. */
 		function showTab() {
-			for (const id of TABS) {
-				const button = $(`la-tab-${id}`);
-				const chosen = id === state.tab;
-				button.setAttribute('aria-selected', String(chosen));
-				button.tabIndex = chosen ? 0 : -1;
-				$(`la-panel-${id}`).hidden = !chosen;
-			}
-			// The results' filters narrow the figures, not « Home »'s controls.
-			$('la-filters-box').hidden = state.tab === HOME_TAB || state.tab === HELP_TAB;
-			$('la-frame').hidden = !FRAME_TABS.includes(state.tab);
-			// The trace counts its own difference, per event of the text typed.
-			$('la-frame-diff').hidden = !FRAME_TABS.includes(state.tab) || state.tab === 'trace';
+			$('la-frame').hidden = UNFRAMED.includes(state.tab);
 		}
 
 		/**
-		 * The values of a frame tab that its difference table compares, each
+		 * The values of a theme that the face to face compares, each
 		 * {label, a, b, text, better} for the Principal (a) and the Comparison
 		 * (b): the overview's mark and leading metrics, a themed tab's metrics
-		 * (with each finger's load on « Fingers » and « Heat maps », better the
-		 * closer to the ideal), the Pareto tab's two values.
-		 * @param {string} tab - A FRAME_TABS id but the trace.
+		 * (with each finger's load on « Fingers », better the closer to the ideal).
+		 * @param {string} tab - A DUEL_THEMES id.
 		 * @param {object} a - The Principal's result.
 		 * @param {object} b - The Comparison's result.
 		 * @returns {Array<{label: string, info?: string, a: number, b: number,
@@ -3406,25 +2526,29 @@
 				});
 			if (tab === 'overview') return [markRow()].concat(LEADER_METRICS.map(metricRow));
 			if (tab === 'fingers') return fingerRows().concat(TAB_METRICS.fingers.map(metricRow));
-			if (tab === 'heatmaps') return fingerRows();
-			if (tab === 'pareto')
-				return [state.pareto.x, state.pareto.y].map((id) =>
-					id === PARETO_MARK ? markRow() : metricRow(id)
-				);
 			return TAB_METRICS[tab].map(metricRow);
 		}
 
+		/** Every measure two layouts are compared on, each once, by theme. */
+		function duelRows(a, b) {
+			const seen = new Set();
+			return DUEL_THEMES.flatMap((theme) => frameDiffRows(theme, a, b)).filter(
+				({ label }) => !seen.has(label) && seen.add(label)
+			);
+		}
+
 		/**
-		 * The difference of the Principal and the Comparison layouts on the tab
-		 * shown (an idea seen in the Layouts Wiki playground, whose views show
-		 * Main, Comp or their difference): a folding table above the tab's
-		 * figures, each value with both layouts, the difference (Principal −
-		 * Comparison) and which one it favours in words; without a Comparison,
-		 * a line saying how to choose one.
+		 * The face to face (an idea seen in the Layouts Wiki playground, whose
+		 * views show Main, Comp or their difference): each measure of both
+		 * layouts, the difference (Principal − Comparison) and which one it favours
+		 * in words. Nobody comes here to compare a layout with none, so the best
+		 * other layout is taken until the visitor chooses.
 		 */
-		function renderFrameDiff() {
-			const box = $('la-frame-diff');
-			if (!FRAME_TABS.includes(state.tab) || state.tab === 'trace') return;
+		function renderDuel() {
+			if (state.versus === null && state.results.length > 1) {
+				state.versus = state.results.find((r) => r.layout.id !== state.details).layout.id;
+				fillFrame();
+			}
 			const a = state.results.find((r) => r.layout.id === state.details) || null;
 			const b = state.results.find((r) => r.layout.id === state.versus) || null;
 			const table = $('la-frame-diff-table');
@@ -3453,7 +2577,7 @@
 			const thead = el('thead');
 			thead.append(head);
 			const tbody = el('tbody');
-			for (const row of frameDiffRows(state.tab, a, b)) {
+			for (const row of duelRows(a, b)) {
 				const tr = el('tr');
 				const th = el('th', '', row.label);
 				th.scope = 'row';
@@ -3469,7 +2593,6 @@
 				tbody.append(tr);
 			}
 			table.replaceChildren(thead, tbody);
-			box.dataset.tab = state.tab;
 		}
 
 		/**
@@ -3500,15 +2623,34 @@
 			);
 		}
 
-		/** Shows a sub-tab; the visitor's own choice is kept for the next visit. */
+		/** Shows a view; the visitor's own choice is kept for the next visit. */
 		function chooseTab(id, byUser) {
+			choosing = !byUser;
+			frame.show(id);
+			choosing = false;
+		}
+
+		/** What the page does once a view is on screen (answer_page.js). */
+		function onShow(id) {
 			state.tab = id;
-			if (byUser) {
+			if (!choosing) {
 				state.tabSaved = id;
 				save();
 			}
 			showTab();
-			renderActive(false);
+			renderActive();
+		}
+
+		/** Writes on each filter's button what it is set to. */
+		function fillNow() {
+			const chosen = $('la-corpus').selectedOptions[0];
+			$('la-now-text').textContent = chosen ? chosen.textContent : '';
+			$('la-now-board').textContent = t(`layout_analysis.keyboard.${state.keyboard}`);
+			$('la-now-layouts').textContent = t('layout_analysis.answer.of', {
+				k: format(shownRows().length, 0),
+				n: format(layouts.length, 0)
+			});
+			$('la-now-score').textContent = presetInUse() || t('layout_analysis.presets.own_settings');
 		}
 
 		/**
@@ -4361,7 +3503,7 @@
 
 		/** A themed tab's sortable table: rank, layout, score and the tab's metrics. */
 		function metricTable(name, metricIds, rows) {
-			const section = el('section', 'la-figure la-figure-wide');
+			const section = el('section', 'la-figure');
 			const titleId = `la-table-${name}-label`;
 			const title = el('h3', '', t('layout_analysis.heat.table'));
 			title.id = titleId;
@@ -4905,28 +4047,12 @@
 			}
 		}
 
-		/** The layout list of « One layout »: every compared layout, in the ranking's order. */
-		function fillDetailsPick() {
-			// Before the first results (a link's layout waits for them) nothing is replaced.
-			if (state.results.length > 0 && !state.results.some((r) => r.layout.id === state.details))
-				state.details = state.results[0].layout.id;
-			fillSelect(
-				$('la-details-layout'),
-				state.results.length > 0
-					? state.results.map((r) => [r.layout.id, `${format(r.rank, 0)}. ${r.layout.name}`])
-					: [['', t('layout_analysis.status.empty')]],
-				state.details || ''
-			);
-		}
-
 		/** Opens a layout's details in « One layout ». */
 		function showDetails(id) {
 			state.details = id;
 			if (state.versus === id) state.versus = null;
-			state.tab = DETAILS_TAB;
-			showTab();
-			render();
-			$('la-tabs').scrollIntoView({ block: 'nearest' });
+			chooseTab(DETAILS_TAB, false);
+			$('la-frame').scrollIntoView({ block: 'nearest' });
 		}
 
 		/**
@@ -6424,12 +5550,8 @@
 			$('la-words').replaceChildren(thead, tbody);
 		}
 
-		/**
-		 * The other figures of the details: bigram and trigram classes, each
-		 * finger's travel, modifiers and dead keys, and the standing among the
-		 * compared layouts, all from the engine's numbers.
-		 */
-		function renderFigures(result) {
+		/** The share of each kind of pair and of trigram in one layout. */
+		function renderClasses(result) {
 			const metricLabel = (id) => t(`layout_analysis.metric.${id}`);
 			loadBars(
 				$('la-bigram-classes'),
@@ -6448,48 +5570,32 @@
 				})),
 				100
 			);
-			const travel = Object.entries(result.fingerDistance);
-			loadBars(
-				$('la-travel'),
-				travel.map(([id, mm]) => ({ label: t(`layout_analysis.finger.${id}`), value: mm })),
-				Math.max(...travel.map(([, mm]) => mm), 0),
-				{ unit: t('layout_analysis.unit.mm'), digits: 2 }
-			);
+		}
+
+		/** The presses on Shift, AltGr and the dead keys. */
+		function renderLayers(result) {
 			loadBars(
 				$('la-layers'),
 				['modifier_usage', 'altgr_usage', 'dead_key_usage'].map((id) => ({
-					label: metricLabel(id),
+					label: metricName(id),
 					value: result.metrics[id]
 				})),
 				100
 			);
+		}
+
+		/** The layout's place among the compared ones on each measure. */
+		function renderStanding(result) {
 			const standing = E.standing(state.results, result.layout.id);
 			loadBars(
 				$('la-standing'),
 				Object.entries(standing).map(([id, entry]) => ({
-					label: metricLabel(id),
+					label: metricName(id),
 					value: entry.others > 0 ? entry.beats / entry.others : 0,
 					text: t('layout_analysis.standing.value', { beats: entry.beats, others: entry.others })
 				})),
 				1
 			);
-		}
-
-		/** The versus choice: every other compared layout, or none. */
-		function fillVersus(result) {
-			const select = $('la-versus');
-			const none = el('option', '', t('layout_analysis.details.versus_none'));
-			none.value = '';
-			const others = state.results
-				.filter((r) => r.layout.id !== result.layout.id)
-				.map((r) => {
-					const option = el('option', '', r.layout.name);
-					option.value = r.layout.id;
-					return option;
-				});
-			select.replaceChildren(none, ...others);
-			if (!state.results.some((r) => r.layout.id === state.versus)) state.versus = null;
-			select.value = state.versus || '';
 		}
 
 		/**
@@ -6668,33 +5774,32 @@
 			if (source && source.reencoded) line.append(` · ${t('layout_analysis.details.reencoded')}`);
 		}
 
-		/** One layout's contributions, finger load and every metric. */
-		function renderDetails() {
-			const section = $('la-details');
-			const result = state.results.find((r) => r.layout.id === state.details);
-			section.hidden = !result;
-			if (!result) return;
+		/** The layout itself: its place, its keys, what it wins and loses. */
+		function renderDetails(result, layout) {
 			$('la-details-title').textContent = t('layout_analysis.details.title', {
 				layout: result.layout.name,
 				rank: result.rank
 			});
-			const layout = layoutOf(result.layout.id);
 			renderCredit(layout);
-			fillVersus(result);
+			renderMissing(result);
 			renderHeatmap(result);
-			renderWorst(result);
-			renderMatrix(result);
-			renderMovement(result);
-			renderTapHolds(result);
-			renderUserMetrics(result);
-			renderWords(result);
-			renderFigures(result);
+			renderStanding(result);
 			const contributions = Object.entries(result.score.contributions)
 				.filter(([, v]) => v !== 0)
 				.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
 				.map(([id, v]) => [t(`layout_analysis.metric.${id}`), v]);
 			signedBars($('la-contributions'), contributions, 1, t('layout_analysis.unit.points'));
-			// Each finger against the ideal load the score aims for, on one scale.
+		}
+
+		/** Each finger against the ideal load the score aims for, the hands and the rows. */
+		function renderLoads(result) {
+			const travel = Object.entries(result.fingerDistance);
+			loadBars(
+				$('la-travel'),
+				travel.map(([id, mm]) => ({ label: t(`layout_analysis.finger.${id}`), value: mm })),
+				Math.max(...travel.map(([, mm]) => mm), 0),
+				{ unit: t('layout_analysis.unit.mm'), digits: 2 }
+			);
 			const shares = Object.entries(result.fingerShares);
 			const fingerScale = Math.max(
 				...shares.map(([id, v]) => Math.max(v, result.idealLoad[id])),
@@ -6722,8 +5827,10 @@
 				),
 				100
 			);
-			renderMetrics(result);
-			renderTyping(result, layout);
+		}
+
+		/** What the layout cannot type, in words. */
+		function renderMissing(result) {
 			const missing = Object.entries(result.coverage.unsupportedChars)
 				.sort((a, b) => b[1] - a[1])
 				// An invisible character is named by its code point.
@@ -6792,7 +5899,7 @@
 			if (state.details && canShare(state.details)) query.set('details', state.details);
 			if (state.versus && canShare(state.versus)) query.set('versus', state.versus);
 			// The tab shown, with the Pareto tab's values or the trace's own text.
-			if (state.tab !== HOME_TAB) query.set('tab', state.tab);
+			query.set('tab', state.tab);
 			if (state.tab === 'pareto') {
 				query.set('px', state.pareto.x);
 				query.set('py', state.pareto.y);
@@ -7493,6 +6600,16 @@
 			return JSON.stringify(config) === JSON.stringify(currentConfig());
 		}
 
+		/** The name of the preset the settings in use match, null for the visitor's own. */
+		function presetInUse() {
+			const id = SCORE_SETTINGS.PRESET_IDS.find((each) =>
+				isCurrent(SCORE_SETTINGS.presetConfig(each))
+			);
+			if (id) return t(`layout_analysis.presets.${id}.name`);
+			const own = state.presets.find(({ config }) => isCurrent(config));
+			return own ? own.name : null;
+		}
+
 		/** The built-in presets as cards, then the user's own, each with its actions. */
 		function fillPresets() {
 			$('la-preset-list').replaceChildren(
@@ -7761,7 +6878,7 @@
 
 		/** Puts each static settings section's icon before its heading text, once. */
 		function placeSectionIcons() {
-			for (const section of document.querySelectorAll('#la-settings [data-section-icon]')) {
+			for (const section of document.querySelectorAll('#la-side-score [data-section-icon]')) {
 				const heading = section.querySelector('.la-heading h2');
 				if (heading.querySelector('.la-section-icon')) continue;
 				heading.prepend(sectionIcon(section.dataset.sectionIcon));
@@ -8313,7 +7430,7 @@
 				}
 			});
 			showDetected();
-			const card = root.querySelector('.la-layouts');
+			const card = $('la-side-layouts');
 			const carries = (event) =>
 				event.dataTransfer &&
 				Array.from(event.dataTransfer.types || []).some((type) =>
@@ -8323,8 +7440,6 @@
 				if (!carries(event)) return;
 				event.preventDefault();
 				event.dataTransfer.dropEffect = 'copy';
-				// The list opens, so the drop lands where its result shows.
-				$('la-layouts-box').open = true;
 				$('la-drop').classList.add('la-drop-active');
 			});
 			card.addEventListener('dragleave', (event) => {
@@ -8440,19 +7555,19 @@
 			$('la-heat-metric').addEventListener('change', (event) => {
 				state.heat = event.target.value;
 				save();
-				renderDetails();
+				renderActive();
 			});
 			$('la-heat-diff').addEventListener('change', (event) => {
 				state.heatDiff = event.target.checked;
 				save();
-				renderDetails();
+				renderActive();
 			});
 			$('la-heat-level').addEventListener('change', (event) => {
 				state.heatLevel = event.target.value;
 				save();
-				renderDetails();
+				renderActive();
 			});
-			$('la-worst-event').addEventListener('change', renderDetails);
+			$('la-worst-event').addEventListener('change', renderActive);
 			$('la-blend-use').addEventListener('click', () => {
 				useBlend().catch((error) => {
 					$('la-blend-status').textContent = t('layout_analysis.blend.failed');
@@ -8497,7 +7612,7 @@
 			$('la-matrix-by').addEventListener('change', (event) => {
 				state.matrixBy = event.target.value;
 				save();
-				renderDetails();
+				renderActive();
 			});
 			// The table's row filters: an empty or unreadable bound filters nothing.
 			const bound = (input) => {
@@ -8572,13 +7687,6 @@
 				state.heats.level = event.target.value;
 				save();
 				renderHeatGrid();
-			});
-			$('la-details-layout').addEventListener('change', (event) => {
-				if (event.target.value) showDetails(event.target.value);
-			});
-			$('la-versus').addEventListener('change', (event) => {
-				state.versus = event.target.value || null;
-				renderDetails();
 			});
 			$('la-share').addEventListener('click', share);
 			$('la-user-metrics-add').addEventListener('click', () => {
@@ -8710,9 +7818,9 @@
 				fillIdealLoad();
 				fillShortcuts();
 				fillForms();
+				fillPresets();
 				fillTableOptions();
 				fillHeatChoices();
-				fillTabs();
 				render();
 				analyse();
 			});
@@ -8834,15 +7942,11 @@
 
 		/**
 		 * Adds the layouts the visitor asked to compare (the editor's « Compare
-		 * with other layouts », a link's own layouts) and shows the ranking they
-		 * join: « Home » holds controls only, so a visitor left there would not
-		 * see the comparison asked for. Another results tab stays shown, and the
-		 * visitor's own tab choice (tabSaved) is kept.
+		 * with other layouts », a link's own layouts); the view shown stays.
 		 * @param {object[]} list - Layouts in the library shape.
 		 */
 		function compare(list) {
 			addLayouts(list);
-			if (state.tab === HOME_TAB) chooseTab(DEFAULT_TAB, false);
 		}
 
 		/**
@@ -8916,6 +8020,104 @@
 
 		// The fingering editor, drawn on the chosen keyboard.
 		let fingeringView = null;
+		// The frame of tabs, search and answers (answer_page.js), once mounted.
+		let frame = null;
+		// The other analysers' view, once attached.
+		let analysers = null;
+		// A view the page shows by itself is not the visitor's choice to keep.
+		let choosing = false;
+
+		/**
+		 * Shows a filter's sheet, for a host that leads to it.
+		 * @param {string} id - text, board, layouts, score or help.
+		 */
+		function openSheet(id) {
+			const button = root.querySelector(`.la-open[data-side="${id}"]`);
+			if (!button) throw new Error(`layout_analysis: no sheet ${id}`);
+			if (button.getAttribute('aria-expanded') !== 'true') button.click();
+		}
+
+		/** Takes over the tabs, the search, the answers and the side sheets. */
+		function wireFrame() {
+			const answer = window.LAYOUT_ANALYSIS_ANSWERS.create({
+				state,
+				t,
+				format,
+				percent: (value, digits) => measure(value, digits, '%'),
+				metricName,
+				measured: (id, value) => measure(value, metricDigits(id), unitText(id)),
+				better: (id) => E.METRICS[id].better,
+				shown: shownRows,
+				status: () => (state.results.length === 0 ? $('la-status').textContent : ''),
+				standing: (r) => E.standing(state.results, r.layout.id),
+				front: () => {
+					const { rows, layers } = paretoView();
+					return rows.filter((r) => layers.get(r.layout.id).front);
+				},
+				words: (r) =>
+					state.words && Object.keys(state.words).length > 0
+						? cachedFigure(r, 'words', () =>
+								E.wordEfforts(layoutOf(r.layout.id), state.words, analysisOptions())
+							)
+						: null,
+				choice: { name: paretoName, value: paretoValue, text: paretoText },
+				differences: duelRows,
+				boards: () => shownRows().slice(0, state.heats.count),
+				own: (r) => {
+					const { values } = userMetricsOf(r);
+					return userMetricChecks()
+						.map(({ metric, error }, index) => ({ metric, error, index }))
+						.filter(({ error }) => error === null)
+						.map(({ metric, index }) => ({
+							name: userMetricName(metric, index),
+							value: values[metric.id],
+							text: measure(values[metric.id], 2, '%')
+						}));
+				},
+				analysers: () => (analysers ? analysers.summary() : null)
+			});
+			frame = AnswerPage.wire({
+				answer,
+				onShow,
+				measures: FIGURES_SOUGHT,
+				found: (count) => t('ui_typing.page_found', { count: format(count, 0) })
+			});
+			wireSides();
+			chooseTab(state.tab, false);
+		}
+
+		/**
+		 * The side sheets of the filters: one open at a time, beside the results on
+		 * a wide page so that a setting is seen at work. The page stays in use.
+		 */
+		function wireSides() {
+			const buttons = Array.from(root.querySelectorAll('.la-open'));
+			const sheet = (button) => $(`la-side-${button.dataset.side}`);
+			const close = (button, back) => {
+				sheet(button).hidden = true;
+				button.setAttribute('aria-expanded', 'false');
+				root.classList.remove('has-side');
+				if (back) button.focus();
+			};
+			const opened = () => buttons.find((button) => !sheet(button).hidden);
+			for (const button of buttons) {
+				button.addEventListener('click', () => {
+					const before = opened();
+					if (before) close(before, before === button);
+					if (before === button) return;
+					sheet(button).hidden = false;
+					button.setAttribute('aria-expanded', 'true');
+					root.classList.add('has-side');
+					sheet(button).querySelector('h2').focus();
+				});
+				sheet(button)
+					.querySelector('.la-side-close')
+					.addEventListener('click', () => close(button, true));
+				sheet(button).addEventListener('keydown', (event) => {
+					if (event.key === 'Escape' && !event.defaultPrevented) close(button, true);
+				});
+			}
+		}
 
 		function start() {
 			applyStrings();
@@ -8929,17 +8131,6 @@
 			fillForms();
 			fillTableOptions();
 			fillHeatChoices();
-			fillTabs();
-			// The filters stay open where the width holds them in a row, and
-			// wherever one is set, so a narrowed list never hides its reason.
-			const { name, family, origin, language, complete, min, max } = state.table;
-			$('la-filters-box').open =
-				window.matchMedia(`(min-width: ${FILTERS_OPEN_MIN_PX}px)`).matches ||
-				Boolean(name || family || origin || language) ||
-				complete !== COMPLETE_CHOICES[0] ||
-				min !== null ||
-				max !== null ||
-				state.table.query.trim() !== '';
 			fingeringView = FINGERING.mount($('la-fingering'), { keyboard: () => state.keyboard });
 			window.LAYOUT_ANALYSIS_FILES.onEditorLayouts(useEditorLayouts);
 			FINGERING.onChange(() => analyse());
@@ -8959,6 +8150,7 @@
 			document.addEventListener('i18n:applied', historyControls.refresh);
 			history.start();
 			historyStarted = true;
+			wireFrame();
 			analyse();
 			// The blend compared last time, or the one a link names, is mixed again.
 			if (state.restoreBlend)
@@ -8983,11 +8175,14 @@
 
 		start();
 		if (lastNgrams) setCorpus({ id: MY_TYPING_ID, tables: lastNgrams, default: true });
-		// The « Autres analyseurs » view (analyser_tab.js): both pages load it.
-		window.LAYOUT_ANALYSER_TAB.attach(root.querySelector('#la-analysers'), {
-			comparer: { onResults }
+		// The « Autres analyseurs » view (comparer/analyser_tab.js): both pages load it.
+		analysers = window.LAYOUT_ANALYSER_TAB.attach(root.querySelector('#la-analysers'), {
+			comparer: { onResults },
+			onScored: () => {
+				if (state.tab === 'analysers') frame.refresh();
+			}
 		});
-		mounted = { setCorpus, addLayouts, compare, setFormat, onResults };
+		mounted = { setCorpus, addLayouts, compare, setFormat, onResults, openSheet };
 		return mounted;
 	}
 
@@ -9003,6 +8198,7 @@
 		addLayouts: (list) => instance().addLayouts(list),
 		compare: (list) => instance().compare(list),
 		setFormat: (id) => instance().setFormat(id),
+		openSheet: (id) => instance().openSheet(id),
 		onResults: (listener) => instance().onResults(listener),
 		// The metrics each themed tab charts, read by the Studio browser test.
 		tabMetrics: () => JSON.parse(JSON.stringify(TAB_METRICS))

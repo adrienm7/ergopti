@@ -15,19 +15,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { compared, openView } = require('./comparer-frame.cjs');
 
 // The library entry the cases open, and the characters only its Mod4 level types.
 const NEO = 'neo2_new';
 const MOD4_CHARACTERS = ['¡', '¿'];
-
-/** Waits for the Comparer's ranking of the linked layouts. */
-async function comparerReady(page) {
-	await page.waitForFunction(
-		() =>
-			document.querySelectorAll('#la-table tbody tr').length > 0 &&
-			document.getElementById('la-results').getAttribute('aria-busy') === 'false'
-	);
-}
 
 /**
  * (comparer-levels) The details board and the side-by-side boards offer each
@@ -43,7 +35,7 @@ async function exerciseComparerLevels(browser, origin) {
 	await page.goto(
 		`${origin}/ui/layout_analysis/index.html?lang=en&layouts=${NEO},qwerty&details=${NEO}`
 	);
-	await comparerReady(page);
+	await compared(page);
 	await page.waitForSelector('#la-heatmap svg.keyviz [data-key-id]');
 	const options = await page.$$eval('#la-heat-level option', (list) =>
 		list.map((option) => [option.value, option.textContent])
@@ -83,7 +75,7 @@ async function exerciseComparerLevels(browser, origin) {
 		'a key describes what it types on every level'
 	);
 	// The heatmaps tab offers the same choice for its boards.
-	await page.click('#la-tab-heatmaps');
+	await openView(page, 'heatmaps');
 	await page.selectOption('#la-heats-level', 'mod4');
 	await page.waitForFunction(() =>
 		[...document.querySelectorAll('#la-heats .la-heatmap')].some(

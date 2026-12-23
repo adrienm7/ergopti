@@ -123,13 +123,13 @@ var AnswerDrawing = (function () {
 			.join('');
 	}
 
-	/** The room the longest of some words takes, letters as wide as the block writes them. */
+	/** The room the longest word takes; capitals are wider. */
 	function roomFor(words, scale) {
 		return (
 			Math.max.apply(
 				null,
 				words.map(function (word) {
-					return String(word).length;
+					return String(word).replace(/[A-Z]{2}/g, 'MMM').length;
 				})
 			) *
 			LETTER *

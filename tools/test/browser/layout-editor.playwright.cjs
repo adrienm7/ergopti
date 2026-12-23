@@ -38,6 +38,15 @@ const studioTabRestore = require('./studio-tab-restore.cjs');
 // The ranking's compact headers and their popovers (studio-header-popovers).
 const studioHeaders = require('./studio-headers.cjs');
 const studioManage = require('./layout-studio-manage.cjs');
+const {
+	compared,
+	closeSheet,
+	openSheet,
+	openTable,
+	openView,
+	shownView,
+	viewNames
+} = require('./comparer-frame.cjs');
 const { runScenarios } = require('../lib/browser-scenarios.cjs');
 const { catalogueShape, pageRawKeys } = require('../lib/raw-locale-keys.cjs');
 // The tab strip, the restored tabs' names, the corpus file button and the
@@ -182,17 +191,6 @@ async function downloaded(page, click) {
 }
 
 /**
- * Shows a tab of the Comparer (its tabs lead the page, « Home » first)
- * unless it is shown already.
- * @param {import('playwright').Page} page
- * @param {string} id A TABS id of comparer_page.js.
- */
-async function comparerTab(page, id) {
-	if ((await page.getAttribute(`#la-tab-${id}`, 'aria-selected')) !== 'true')
-		await page.click(`#la-tab-${id}`);
-}
-
-/**
  * Answers every corpus request the window has posted (studio_corpus) as the app
  * hosts do: the generated file runs in the page, then the request settles.
  * @param {import('playwright').Page} page
@@ -323,7 +321,6 @@ async function exerciseStudioLayout(browser, origin) {
 	const comparer = await page.evaluate(() => ({
 		corpus: document.getElementById('la-corpus').value,
 		mine: document.getElementById('la-corpus').classList.contains('la-corpus-mine'),
-		listOpen: document.getElementById('la-layouts-box').open,
 		summary: document.getElementById('la-layouts-summary').textContent,
 		widths: [...document.querySelectorAll('#la-chart .la-bar')].map((bar) =>
 			parseFloat(bar.style.width)
@@ -332,7 +329,6 @@ async function exerciseStudioLayout(browser, origin) {
 	}));
 	assert.equal(comparer.corpus, 'my_typing', 'the user’s typing becomes the corpus');
 	assert.ok(comparer.mine, 'and the picker shows it');
-	assert.equal(comparer.listOpen, false, 'the layout list is folded');
 	assert.match(
 		comparer.summary,
 		/^\d+\slayouts compared — /,
@@ -362,20 +358,27 @@ async function exerciseStudioLayout(browser, origin) {
 	});
 	// The chart draws its 40 best bars: the Ergopti layouts alone bring the
 	// incomplete one into it.
+	await openSheet(page, 'layouts');
 	await page.evaluate(() => {
 		document.getElementById('la-filters-box').open = true;
 	});
-	await comparerTab(page, 'overview');
+	await openView(page, 'overview');
 	await page.fill('#la-row-name', 'Ergopti');
 	await page.waitForFunction(() => document.querySelector('#la-chart .la-incomplete'));
-	const incomplete = await page.evaluate(() => {
-		const bars = [...document.querySelectorAll('#la-chart .la-chart-row')];
+	const labels = await page.$$eval('#la-chart .la-chart-row', (bars) =>
+		bars.map((bar) => ({
+			label: bar.querySelector('.la-chart-label').textContent,
+			flag: bar.classList.contains('la-incomplete')
+		}))
+	);
+	await openTable(page);
+	const incomplete = await page.evaluate((bars) => {
 		const row = [...document.querySelectorAll('#la-table tbody tr')].find((tr) =>
 			tr.textContent.includes('Ergopti without k')
 		);
-		const flags = bars.map((bar) => bar.classList.contains('la-incomplete'));
+		const flags = bars.map((bar) => bar.flag);
 		return {
-			labels: bars.map((bar) => bar.querySelector('.la-chart-label').textContent),
+			labels: bars.map((bar) => bar.label),
 			// The bars of the complete layouts, then those of the incomplete ones.
 			ordered: flags.indexOf(true) > flags.lastIndexOf(false),
 			ergopti: Number(
@@ -386,7 +389,7 @@ async function exerciseStudioLayout(browser, origin) {
 			rank: Number(row.cells[0].textContent),
 			tableFlag: row.querySelector('.la-incomplete-flag').textContent
 		};
-	});
+	}, labels);
 	assert.ok(
 		incomplete.labels.includes('Ergopti without k incomplete: lacks k K'),
 		`flagged with what it lacks: ${incomplete.labels.join(' | ')}`
@@ -428,7 +431,7 @@ async function exerciseStudioLayout(browser, origin) {
 	);
 	assert.equal(await page.isDisabled('#la-text-mode'), false, 'two texts: the choice is open');
 	assert.equal(await page.inputValue('#la-text-mode'), 'typed', 'the keys typed until chosen');
-	await comparerTab(page, 'home');
+	await openSheet(page, 'text');
 	await page.selectOption('#la-text-mode', 'final');
 	await page.waitForFunction(() =>
 		/ on 90\scharacters/.test(document.getElementById('la-status').textContent)
@@ -440,12 +443,10 @@ async function exerciseStudioLayout(browser, origin) {
 	);
 	await page.selectOption('#la-text-mode', 'mixed');
 	// One layout and its « + » twin in the chart, under its 40 bars.
-	await comparerTab(page, 'overview');
+	await openView(page, 'overview');
+	await openSheet(page, 'layouts');
 	await page.fill('#la-row-name', 'QWERTY (US)');
 	const before = await page.locator('#la-chart .la-chart-row').count();
-	// The layout list is folded under its summary line.
-	await comparerTab(page, 'home');
-	await page.click('#la-layouts-summary');
 	await page
 		.locator('#la-layout-list .la-plus', { hasText: /^QWERTY \(US\)\+$/ })
 		.locator('input')
@@ -454,6 +455,7 @@ async function exerciseStudioLayout(browser, origin) {
 		(count) => document.querySelectorAll('#la-chart .la-chart-row').length === count + 1,
 		before
 	);
+	await openTable(page);
 	const mixed = await page.evaluate(() =>
 		[...document.querySelectorAll('#la-table tbody tr')].map((tr) => tr.cells[1].textContent)
 	);
@@ -502,6 +504,7 @@ async function exerciseStudioLayout(browser, origin) {
 		),
 		'the « + » boxes are greyed'
 	);
+	await openTable(page);
 	assert.ok(
 		!(
 			await page.evaluate(() =>
@@ -510,19 +513,19 @@ async function exerciseStudioLayout(browser, origin) {
 		).includes('QWERTY (US)+'),
 		'one text: no « + » layout is ranked'
 	);
-	await comparerTab(page, 'overview');
+	await openView(page, 'overview');
 	await page.fill('#la-row-name', '');
 	const heading = await page.evaluate(
 		() => getComputedStyle(document.querySelector('#studio-comparer')).color
 	);
 	assert.ok(luminance(heading) > 0.7, `the Comparer's text is light, got ${heading}`);
-	// (score-settings-on-home) The optimizer's « Edit in Compare » opens the
-	// score settings, which sit in the Comparer's « Home », from any of its tabs.
-	await comparerTab(page, 'overview');
+	// The optimizer's « Edit in Compare » opens the sheet of the score settings,
+	// whichever view the Comparer shows.
+	await openView(page, 'overview');
 	await page.click('#studio-tab-optimize');
 	await page.click('#lo-settings-edit');
-	assert.equal(await page.isVisible('#la-settings'), true, 'the score settings are shown');
-	assert.equal(await page.getAttribute('#la-tab-home', 'aria-selected'), 'true', 'on « Home »');
+	assert.equal(await page.isVisible('#la-side-score'), true, 'the score settings are shown');
+	assert.equal(await shownView(page), 'overview', 'beside the view they change');
 	// « Create or edit a layout… » on a Studio left on « Comparer » (maintainer,
 	// 2026-11-17): the host's studioTab brings the editor back, and so does a
 	// « Navigation layer » entry's studioNav.
@@ -572,13 +575,8 @@ async function exerciseCompareEdited(browser, origin) {
 	assert.equal((await button.textContent()).trim(), strings['layout_analysis.panel.compare']);
 	await button.click();
 	assert.equal(await page.isVisible('#studio-comparer'), true, 'the click opens « Comparer »');
-	// (compare-shows-ranking) A fresh Comparer opens on « Home »; the click asks
-	// for a comparison, so its ranking is shown instead.
-	assert.equal(
-		await page.getAttribute('#la-tab-overview', 'aria-selected'),
-		'true',
-		'the click shows the ranking'
-	);
+	// (compare-shows-ranking) The click asks for a comparison: its ranking shows.
+	assert.equal(await shownView(page), 'overview', 'the click shows the ranking');
 	await page.waitForFunction(() => window.__posted.some((p) => p.action === 'studio_layouts'));
 	await page.evaluate(() => {
 		const list = window.__posted.find((p) => p.action === 'studio_layouts');
@@ -586,6 +584,7 @@ async function exerciseCompareEdited(browser, origin) {
 	});
 	await page.waitForFunction(() => window.__posted.some((p) => p.action === 'studio_corpus'));
 	await serveCorpora(page);
+	await openTable(page);
 	await page.waitForFunction(() =>
 		[...document.querySelectorAll('#la-table tbody tr')].some((row) =>
 			row.textContent.includes('Source Fixture')
@@ -620,7 +619,12 @@ async function exerciseCompareEdited(browser, origin) {
 		'the edited layout is not stored with the personal layouts'
 	);
 	// Its tap-hold (Space taps a space, holds « command ») in « One layout ».
-	await page.locator('#la-table tbody tr', { hasText: 'Source Fixture' }).first().click();
+	await page
+		.locator('#la-table tbody tr', { hasText: 'Source Fixture' })
+		.first()
+		.getByRole('button', { name: 'Source Fixture', exact: true })
+		.click();
+	await openView(page, 'typing');
 	await page.waitForSelector('#la-tap-holds tbody tr[data-code="Space"]', { state: 'attached' });
 	assert.equal(
 		await page.$eval('#la-tap-holds-box', (box) => box.hidden),
@@ -743,7 +747,7 @@ async function exerciseMyTypingRefresh(browser, origin) {
 			return {
 				shown: !field.hidden,
 				underPicker:
-					field.closest('.la-corpus-card') === picker.closest('.la-corpus-card') &&
+					field.closest('.la-side') === picker.closest('.la-side') &&
 					Boolean(picker.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING),
 				plus: document.querySelectorAll('#la-layout-list .la-plus').length,
 				saved: JSON.parse(localStorage.getItem('ergopti.layout_analysis.v1')).textMode
@@ -758,6 +762,7 @@ async function exerciseMyTypingRefresh(browser, origin) {
 	const builtin = await page.evaluate(
 		() => document.querySelector('#la-corpus optgroup:nth-of-type(2) option').value
 	);
+	await openSheet(page, 'text');
 	await page.selectOption('#la-corpus', builtin);
 	assert.deepEqual(
 		await textMode(),
@@ -1473,10 +1478,9 @@ async function exerciseDownloadWithoutLuaVm(browser, origin) {
  * @param {import('playwright').Page} page The Comparer on its overview.
  */
 async function exerciseComparerTabs(page) {
+	await openTable(page);
 	const results = await page.locator('#la-table tbody tr').count();
-	const visiblePanels = () =>
-		page.$$eval('.la-tab-panel', (panels) => panels.filter((p) => !p.hidden).map((p) => p.id));
-	// The hidden overview (a row per compared layout, 800 and more) is not drawn
+	// The hidden table (a row per compared layout, 800 and more) is not drawn
 	// again by a tab change: it made every tab wait for a table nobody sees.
 	await page.evaluate(() => {
 		window.__overviewDrawn = 0;
@@ -1484,15 +1488,14 @@ async function exerciseComparerTabs(page) {
 			window.__overviewDrawn += records.length;
 		}).observe(document.getElementById('la-table'), { childList: true });
 	});
-	await page.focus('#la-tab-overview');
-	await page.keyboard.press('ArrowRight');
-	assert.deepEqual(await visiblePanels(), ['la-panel-fingers'], 'the arrow shows the next tab');
-	assert.equal(
-		await page.evaluate(() => document.activeElement.id),
-		'la-tab-fingers',
-		'and moves the focus to it'
+	await page.focus('#la-group-measures');
+	await page.keyboard.press('Enter');
+	assert.equal(await shownView(page), 'fingers', 'the keyboard opens a tab');
+	assert.deepEqual(
+		await page.$$eval('[aria-current]', (buttons) => buttons.map((button) => button.id)),
+		['la-group-measures', 'la-tab-fingers'],
+		'the tab and its view say they are the current ones'
 	);
-	assert.equal(await page.getAttribute('#la-tab-fingers', 'aria-selected'), 'true');
 	assert.equal(await page.evaluate(() => window.__overviewDrawn), 0, 'the overview is left alone');
 	// Fingers and hands: the ideal row, then one row per layout; a gap never reads « -0.0 ».
 	assert.equal(await page.locator('#la-finger-table tbody tr').count(), results + 1);
@@ -1517,7 +1520,7 @@ async function exerciseComparerTabs(page) {
 	for (const [tab, metrics] of Object.entries(tabMetrics)) {
 		const charts = metrics.length;
 		assert.ok(charts > 0, `${tab}: the tab charts metrics`);
-		await page.click(`#la-tab-${tab}`);
+		await openView(page, tab);
 		const figures = await page.$$eval(`#la-charts-${tab} .la-figure`, (sections) =>
 			sections.map((section) => {
 				// A table's figure names its scrolling region, not a second landmark of the same name.
@@ -1544,7 +1547,7 @@ async function exerciseComparerTabs(page) {
 		);
 	}
 	// A metric column sorts its better value first, and says so in aria-sort.
-	await page.click('#la-tab-bigrams');
+	await openView(page, 'bigrams');
 	await page.click('#la-table-bigrams thead button[data-sort="sfb"]');
 	// The value is the cell's first text; its percentile chip (« P70 ») follows it.
 	const sfb = await page.$$eval('#la-table-bigrams tbody tr td:nth-child(4)', (cells) =>
@@ -1560,14 +1563,14 @@ async function exerciseComparerTabs(page) {
 		'the focus stays on the sorted header'
 	);
 	// Stacked figures: a legend entry per part and the values as a table.
-	await page.click('#la-tab-trigrams');
+	await openView(page, 'trigrams');
 	assert.equal(await page.locator('#la-trigram-mix .la-legend li').count(), 6, 'six classes');
 	assert.equal(await page.locator('#la-table-trigram_mix tbody tr').count(), results);
-	await page.click('#la-tab-rows');
+	await openView(page, 'rows');
 	assert.equal(await page.locator('#la-row-mix .la-legend li').count(), 4, 'four rows');
 	assert.equal(await page.locator('#la-travel-table tbody tr').count(), results);
 	// Heat maps: a board per layout shown, up to the count chosen, each with its table.
-	await page.click('#la-tab-heatmaps');
+	await openView(page, 'heatmaps');
 	await page.selectOption('#la-heats-count', '2');
 	assert.equal(await page.locator('#la-heats .la-heat-card').count(), Math.min(2, results));
 	assert.equal(
@@ -1589,7 +1592,7 @@ async function exerciseComparerTabs(page) {
 	await page.check('#la-heats-shared');
 	await page.selectOption('#la-heats-count', '6');
 	// The other analysers: their ranks, one blue ramp, the rank written.
-	await page.click('#la-tab-analysers');
+	await openView(page, 'analysers');
 	await page.waitForFunction(
 		() => !/…/.test(document.querySelector('.la-analysers-table tbody')?.textContent || '…'),
 		null,
@@ -1603,7 +1606,7 @@ async function exerciseComparerTabs(page) {
 	);
 	if (results > 40)
 		assert.match(
-			await page.textContent('#la-panel-analysers'),
+			await page.textContent('#view_analysers'),
 			new RegExp(`Shows the 40\\sbest of the ranking's ${results}\\slayouts`),
 			'and say so'
 		);
@@ -1623,21 +1626,23 @@ async function exerciseComparerTabs(page) {
 	);
 	await page.selectOption('#la-analysers-view', 'scores');
 	// The filters narrow every figure: an origin, then the complete layouts only.
-	await page.click('#la-tab-bigrams');
+	await openView(page, 'bigrams');
+	await openSheet(page, 'layouts');
+	await page.click('#la-filters-box > summary');
 	await page.selectOption('#la-row-origin', 'registry');
-	const registry = await page.locator('#la-table tbody tr').count();
+	const registry = await page.locator('#la-table-bigrams tbody tr').count();
 	assert.ok(registry > 0 && registry < results, `the origin filter keeps ${registry}`);
-	assert.equal(await page.locator('#la-table-bigrams tbody tr').count(), registry);
 	await page.selectOption('#la-row-origin', '');
 	await page.selectOption('#la-row-complete', 'no');
 	assert.ok(
-		await page.$$eval('#la-table tbody tr', (rows) =>
+		await page.$$eval('#la-table-bigrams tbody tr', (rows) =>
 			rows.every((row) => row.querySelector('.la-incomplete-flag'))
 		),
 		'the incomplete layouts only'
 	);
 	await page.selectOption('#la-row-complete', 'all');
-	await page.click('#la-tab-overview');
+	await closeSheet(page);
+	await openView(page, 'overview');
 	assert.ok(
 		(await page.locator('#la-leaders .la-leader').count()) >= 2,
 		'the overview names the best layouts'
@@ -1713,8 +1718,7 @@ async function exerciseComparerWholeLibrary(browser, origin) {
 		'the results are no longer busy once every slice is scored'
 	);
 	// A saved selection stays the user's.
-	await comparerTab(page, 'home');
-	await page.click('#la-layouts-summary');
+	await openSheet(page, 'layouts');
 	await page.click('#la-none');
 	await page
 		.locator('#la-layout-list .la-layout', { hasText: /^Ergopti$/ })
@@ -1751,8 +1755,7 @@ async function exerciseComparerLayoutList(browser, origin) {
 	await page.waitForFunction(
 		() => document.getElementById('la-results').getAttribute('aria-busy') === 'false'
 	);
-	await comparerTab(page, 'home');
-	await page.click('#la-layouts-summary');
+	await openSheet(page, 'layouts');
 	// (layout-search-height) The search is one line high, not stretched by its row.
 	const search = await page.locator('#la-filter').boundingBox();
 	assert.ok(search.height < 60, `the search is ${search.height} px tall`);
@@ -1880,136 +1883,87 @@ async function exerciseComparerHome(browser, origin) {
 		const page = await context.newPage();
 		const errors = [];
 		page.on('pageerror', (error) => errors.push(error.message));
+		// Every sentence the answer block says from the first paint on.
+		await page.addInitScript(() => {
+			window.__answers = new Set();
+			new MutationObserver(() => {
+				const title = document.getElementById('answer_title');
+				if (title && title.textContent) window.__answers.add(title.textContent);
+			}).observe(document, { subtree: true, childList: true, characterData: true });
+		});
 		await page.goto(`${origin}/ui/layout_analysis/index.html?lang=en`);
 		await page.waitForFunction(
 			() => document.getElementById('la-results').getAttribute('aria-busy') === 'false'
 		);
-		const layout = await page.evaluate(() => {
-			const tabs = document.getElementById('la-tabs');
-			const home = document.getElementById('la-panel-home');
-			const before = (a, b) =>
-				Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-			return {
-				role: tabs.getAttribute('role'),
-				first: tabs.querySelector('[role="tab"]').id,
-				selected: [...tabs.querySelectorAll('[role="tab"]')]
-					.filter((tab) => tab.getAttribute('aria-selected') === 'true')
-					.map((tab) => tab.id),
-				shown: [...document.querySelectorAll('.la-tab-panel')]
-					.filter((panel) => !panel.hidden)
-					.map((panel) => panel.id),
-				tabsFirst: before(tabs, document.getElementById('la-corpus')),
-				onTop: tabs.getBoundingClientRect().top < home.getBoundingClientRect().top,
-				holds: ['la-corpus', 'la-layouts-box', 'la-settings'].every((id) =>
-					home.contains(document.getElementById(id))
-				),
-				filters: document.getElementById('la-filters-box').hidden,
-				panelRole: home.getAttribute('role'),
-				labelled: home.getAttribute('aria-labelledby')
-			};
-		});
-		assert.deepEqual(
-			layout,
-			{
-				role: 'tablist',
-				first: 'la-tab-home',
-				selected: ['la-tab-home'],
-				shown: ['la-panel-home'],
-				tabsFirst: true,
-				onTop: true,
-				holds: true,
-				filters: true,
-				panelRole: 'tabpanel',
-				labelled: 'la-tab-home'
-			},
-			`${colorScheme}: « Home » first, open on a fresh visit, holding the setup`
-		);
-		// (comparer-tab-icons) Each tab shows a decorative icon in its accent; its
-		// text stays its name; the chosen tab is marked by a bar and weight, not
-		// colour alone; icons hold 3:1 and labels 4.5:1 on their background.
-		const tabs = await page.$$eval('#la-tabs [role="tab"]', (list) => {
-			const rgb = (text) => (text.match(/[\d.]+/g) || []).slice(0, 4).map(Number);
-			const luminance = ([r, g, b]) => {
-				const lin = (c) => {
-					const v = c / 255;
-					return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-				};
-				return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-			};
-			const contrast = (a, b) => {
-				const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
-				return (x + 0.05) / (y + 0.05);
-			};
-			// The first opaque background behind a node.
-			const backdrop = (node) => {
-				for (let at = node; at; at = at.parentElement) {
-					const colour = rgb(getComputedStyle(at).backgroundColor);
-					if (colour.length >= 3 && (colour.length === 3 || colour[3] > 0.5)) return colour;
-				}
-				return [255, 255, 255];
-			};
-			return list.map((tab) => {
-				const icon = tab.querySelector('svg.la-tab-icon');
-				const style = getComputedStyle(tab);
-				const back = backdrop(tab);
-				return {
-					id: tab.id,
-					icon: Boolean(icon),
-					hidden: icon ? icon.getAttribute('aria-hidden') === 'true' : false,
-					focusable: icon ? icon.getAttribute('focusable') : null,
-					name: tab.textContent.trim(),
-					// The tab's own words beside its icon.
-					label: Array.from(tab.childNodes, (node) => (node.nodeType === 3 ? node.textContent : ''))
-						.join('')
-						.trim(),
-					selected: tab.getAttribute('aria-selected') === 'true',
-					bar: parseFloat(style.borderBottomWidth),
-					barColour: style.borderBottomColor,
-					weight: Number(style.fontWeight),
-					iconContrast: icon ? contrast(rgb(getComputedStyle(icon).stroke), back) : 0,
-					textContrast: contrast(rgb(style.color), back)
-				};
-			});
-		});
-		for (const tab of tabs) {
-			assert.ok(tab.icon && tab.hidden && tab.focusable === 'false', `${tab.id}: a hidden icon`);
-			assert.ok(tab.name && tab.name === tab.label, `${tab.id}: named by its text (${tab.name})`);
-			assert.ok(tab.iconContrast >= 3, `${colorScheme} ${tab.id}: icon ${tab.iconContrast}`);
-			assert.ok(tab.textContrast >= 4.5, `${colorScheme} ${tab.id}: text ${tab.textContrast}`);
-		}
-		const chosen = tabs.find((tab) => tab.selected);
-		const others = tabs.filter((tab) => !tab.selected);
-		assert.ok(
-			others.every(
-				(tab) => chosen.weight > tab.weight && !/rgba\(0, 0, 0, 0\)/.test(chosen.barColour)
+		assert.equal(await shownView(page), 'overview', 'a fresh visit opens on the answer');
+		const frame = await page.evaluate(() => ({
+			tabs: [...document.querySelectorAll('#la-tabs button')].map((tab) => ({
+				id: tab.id,
+				name: tab.textContent.trim(),
+				current: tab.getAttribute('aria-current'),
+				hue: getComputedStyle(tab, '::before').backgroundColor
+			})),
+			sheets: [...document.querySelectorAll('.la-side')].filter((sheet) => !sheet.hidden).length,
+			first: Boolean(
+				document
+					.getElementById('la-tabs')
+					.compareDocumentPosition(document.getElementById('la-corpus')) &
+					Node.DOCUMENT_POSITION_FOLLOWING
 			),
-			`${colorScheme}: the chosen tab is heavier and barred, not only coloured`
+			answer: document.getElementById('answer_title').textContent
+		}));
+		assert.deepEqual(
+			frame.tabs.map(({ id }) => id),
+			['la-group-ranking', 'la-group-layout', 'la-group-duel', 'la-group-measures']
 		);
-		assert.ok(chosen.bar >= 3, 'a bar of 3 px at least');
+		assert.deepEqual(
+			frame.tabs.map(({ current }) => current),
+			['page', null, null, null],
+			`${colorScheme}: the ranking is the current tab`
+		);
 		assert.ok(
-			(
-				await page.$$eval('#la-tabs .la-tab-icon', (icons) => [
-					...new Set(icons.map((icon) => getComputedStyle(icon).stroke))
-				])
-			).length >= 5,
-			'the tabs carry several accents'
+			frame.tabs.every(({ name }) => name),
+			'each tab is named by its text'
 		);
-		// The arrows move to the results and back, the focus following.
-		await page.focus('#la-tab-home');
-		await page.keyboard.press('ArrowRight');
-		assert.equal(await page.evaluate(() => document.activeElement.id), 'la-tab-overview');
-		assert.equal(await page.isHidden('#la-panel-home'), true, 'the ranking replaces « Home »');
-		assert.equal(await page.isVisible('#la-filters-box'), true, 'with the results’ filters');
-		await page.keyboard.press('Home');
-		assert.equal(await page.evaluate(() => document.activeElement.id), 'la-tab-home');
+		assert.equal(new Set(frame.tabs.map(({ hue }) => hue)).size, 4, 'each tab has its own hue');
+		assert.equal(frame.sheets, 0, 'no sheet is open at first');
+		assert.ok(frame.first, 'the tabs lead the page');
+		assert.notEqual(frame.answer, '', 'the block says the answer');
+		// (comparer-answer-loading) While the text loads, the block asked for a
+		// corpus and a layout, which were both chosen.
+		const answers = await page.evaluate(() => [...window.__answers]);
+		assert.ok(answers.length > 0, 'the sentences of the block were recorded');
+		assert.deepEqual(
+			answers.filter((text) => text.startsWith('Choose a corpus')),
+			[],
+			'nothing is asked for while the text loads'
+		);
+		// A sheet takes the focus, stays beside the results and gives the focus back.
+		for (const sheet of ['text', 'board', 'layouts', 'score', 'help']) {
+			await openSheet(page, sheet);
+			assert.equal(
+				await page.evaluate(() => document.activeElement.id),
+				`la-side-${sheet}-title`,
+				`${sheet}: its title takes the focus`
+			);
+			assert.equal(await page.locator('.la-side:not([hidden])').count(), 1, 'one sheet at a time');
+			assert.equal(await page.isVisible('#answer_title'), true, 'the answer stays in view');
+			await page.keyboard.press('Escape');
+			assert.equal(await page.isHidden(`#la-side-${sheet}`), true, `${sheet}: Escape closes it`);
+			assert.equal(
+				await page.evaluate(() => document.activeElement.dataset.side),
+				sheet,
+				`${sheet}: the focus is back on its button`
+			);
+		}
 		assert.deepEqual(errors, [], `${colorScheme}: page errors`);
 		await context.close();
 	}
 	// A link to a comparison opens its ranking.
 	const page = await browser.newPage();
 	await page.goto(`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier`);
-	await page.waitForSelector('#la-tab-overview[aria-selected="true"]');
-	assert.equal(await page.isHidden('#la-panel-home'), true, 'a link opens the ranking');
+	await page.waitForFunction(() => document.getElementById('answer_title').textContent !== '');
+	assert.equal(await shownView(page), 'overview', 'a link opens the ranking');
 	await page.close();
 }
 
@@ -2156,11 +2110,7 @@ async function exerciseComparerPicker(browser, origin) {
 		const errors = [];
 		page.on('pageerror', (error) => errors.push(error.message));
 		await page.goto(`${origin}/ui/layout_analysis/index.html?lang=en&corpus=fr_nemolivier`);
-		await page.waitForFunction(
-			() =>
-				document.querySelectorAll('#la-table tbody tr').length > 0 &&
-				document.getElementById('la-results').getAttribute('aria-busy') === 'false'
-		);
+		await openTable(page);
 		if (colorScheme === 'light') {
 			// One picker (maintainer, 2026-11-18): no language or kind filter beside it.
 			assert.equal(
@@ -2211,7 +2161,7 @@ async function exerciseComparerPicker(browser, origin) {
 						`${group.label}: ${option.text} says its kind`
 					);
 			// The keyboard path: the picker takes the focus and an arrow moves the choice.
-			await comparerTab(page, 'home');
+			await openSheet(page, 'text');
 			await page.focus('#la-corpus');
 			const before = await page.inputValue('#la-corpus');
 			await page.keyboard.press('ArrowDown');
@@ -2229,14 +2179,10 @@ async function exerciseComparerPicker(browser, origin) {
 				true,
 				'no « text typed » choice on a built-in text'
 			);
-			assert.equal(
-				await page.evaluate(() => document.getElementById('la-filters-box').open),
-				false,
-				'a phone folds the filters'
-			);
+			await closeSheet(page);
 		}
-		for (const tab of await page.$$eval('#la-tabs [role="tab"]', (tabs) => tabs.map((t) => t.id))) {
-			await page.click(`#${tab}`);
+		for (const tab of await viewNames(page)) {
+			await openView(page, tab);
 			assert.equal(
 				await page.evaluate(() => document.documentElement.scrollWidth),
 				375,
@@ -2278,11 +2224,7 @@ async function exerciseStudioComparer(page) {
 			if (posted.action === 'studio_corpus' && posted.id === id)
 				window.studioCorpus({ request: posted.request, ok: true });
 	}, corpus);
-	await page.waitForFunction(
-		() =>
-			document.querySelectorAll('#la-table tbody tr').length > 0 &&
-			document.getElementById('la-results').getAttribute('aria-busy') === 'false'
-	);
+	await openTable(page);
 	// English strings: the comparer reports its analysis, not a failure.
 	assert.match(
 		await page.evaluate(() => document.getElementById('la-status').textContent),
@@ -2304,20 +2246,15 @@ async function exerciseStudioComparer(page) {
 		{ Ergopti: true, 'Ergopti+': true, 'Ergopti ANSI': false, 'Ergopti+ ANSI': false },
 		'ISO ticks Ergopti and Ergopti+'
 	);
-	await comparerTab(page, 'home');
+	await openSheet(page, 'board');
 	await page.selectOption('#la-keyboard', 'ansi');
 	assert.deepEqual(
 		await ticks(),
 		{ Ergopti: false, 'Ergopti+': false, 'Ergopti ANSI': true, 'Ergopti+ ANSI': true },
 		'ANSI ticks their ANSI versions'
 	);
-	await comparerTab(page, 'home');
 	await page.selectOption('#la-keyboard', 'iso');
-	await page.waitForFunction(
-		() =>
-			document.querySelectorAll('#la-table tbody tr').length > 0 &&
-			document.getElementById('la-results').getAttribute('aria-busy') === 'false'
-	);
+	await openTable(page);
 	// (dead-key-legend) Ergopti's heatmap shows its dead keys as bare accents, marked.
 	await page.evaluate(() =>
 		[...document.querySelectorAll('#la-table tbody tr')]
@@ -2343,11 +2280,10 @@ async function exerciseStudioComparer(page) {
 	// (studio-key-heatmap) A layout's details heatmap names each key's worst SFB
 	// partners from the engine's worst groups. A row opened « One layout »,
 	// whose own list picks the first of the ranking.
-	assert.equal(await page.isVisible('#la-panel-details'), true, 'a row opens « One layout »');
-	assert.equal(await page.isVisible('#la-panel-overview'), false, 'one panel at a time');
+	assert.equal(await shownView(page), 'details', 'a row opens « One layout »');
 	await page.selectOption(
-		'#la-details-layout',
-		await page.$eval('#la-details-layout option', (option) => option.value)
+		'#la-frame-main',
+		await page.$eval('#la-frame-main option', (option) => option.value)
 	);
 	await page.selectOption('#la-heat-metric', 'sfb');
 	assert.ok(
@@ -2395,20 +2331,23 @@ async function exerciseStudioComparer(page) {
 		'the heatmap has its table'
 	);
 	// (comparer-worst-groups) The board's worst pairs, with their counts and shares.
-	await page.click('#la-details details:has(#la-worst-event) > summary');
+	await openView(page, 'chains');
 	await page.selectOption('#la-worst-event', 'sfb');
 	assert.ok(
 		(await page.locator('#la-worst tbody tr').count()) > 1,
 		'the worst SFB pairs are listed'
 	);
 	assert.match(await page.textContent('#la-worst tbody tr td:nth-child(3)'), /^[\d.,]+\s?%$/);
+	await openView(page, 'load');
 	assert.equal(await page.locator('#la-travel .la-chart-row').count(), 10, 'every finger travels');
+	await openView(page, 'details');
 	assert.ok(
 		(await page.locator('#la-standing .la-chart-row').count()) > 10,
 		'a standing per metric'
 	);
 	// (row-jump) Row jumps: a heatmap choice and a worst-pairs event, not scored.
 	assert.ok(heatChoices.includes('row_jump'), 'the heatmap offers row jumps');
+	await openView(page, 'chains');
 	await page.selectOption('#la-worst-event', 'row_jump');
 	assert.ok(
 		(await page.locator('#la-worst tbody tr').count()) > 0,
@@ -2416,9 +2355,6 @@ async function exerciseStudioComparer(page) {
 	);
 	// (bigram-matrix) The key pair matrix: a named cell per pair, the busiest keys
 	// on both axes, both colourings with a legend, and every pair in a sortable table.
-	await page.evaluate(() => {
-		for (const section of document.querySelectorAll('#la-details .la-section')) section.open = true;
-	});
 	const cells = await page.$$eval('#la-matrix td.la-cell-count', (tds) =>
 		tds.map((td) => td.title)
 	);
@@ -2464,11 +2400,14 @@ async function exerciseStudioComparer(page) {
 	await page.selectOption('#la-matrix-by', 'count');
 	// (word-effort) A built-in text corpus ships its word table: the mean, the
 	// distribution over ten ranges and the hardest words.
+	await openView(page, 'trace');
 	assert.equal(await page.isHidden('#la-words-none'), true, 'this corpus has a word table');
 	assert.equal(await page.locator('#la-words-bins .la-chart-row').count(), 10, 'ten effort ranges');
 	assert.equal(await page.locator('#la-words tbody tr').count(), 15, 'the 15 hardest words');
 	assert.match(await page.textContent('#la-words-mean'), /[\d.,]+\spoints over [\d,]+\swords/);
 	// (matrix-phone-width) At phone width the matrix scrolls inside its own box.
+	await openView(page, 'chains');
+	await closeSheet(page);
 	const viewport = page.viewportSize();
 	await page.setViewportSize({ width: 360, height: 740 });
 	const fit = await page.$eval('.la-matrix-wrap', (box) => ({
@@ -2483,10 +2422,11 @@ async function exerciseStudioComparer(page) {
 	// difference beside each metric, its verdict in words; the finger chart
 	// marks each finger's ideal load.
 	const versusId = await page.$eval(
-		'#la-versus',
+		'#la-frame-comp',
 		(select) => [...select.options].find((option) => option.value !== '').value
 	);
-	await page.selectOption('#la-versus', versusId);
+	await page.selectOption('#la-frame-comp', versusId);
+	await openView(page, 'figures');
 	assert.equal(
 		await page.locator('#la-metrics thead th').count(),
 		4,
@@ -2496,7 +2436,9 @@ async function exerciseStudioComparer(page) {
 		(await page.locator('#la-metrics .la-verdict').count()) > 20,
 		'every metric has its verdict'
 	);
+	await openView(page, 'load');
 	assert.equal(await page.locator('#la-fingers .la-target').count(), 8, 'eight ideal marks');
+	await openView(page, 'details');
 	// (comparer-heat-diff) Against the other layout, the heatmap shows the key-by-key
 	// difference, both directions in words, each key's value signed.
 	await page.check('#la-heat-diff');
@@ -2514,8 +2456,9 @@ async function exerciseStudioComparer(page) {
 	await page.uncheck('#la-heat-diff');
 	// (comparer-table-options) The ranking table's columns and rows are the
 	// viewer's: a metric added, a name filter, both kept for the next visit.
-	await page.click('#la-tab-overview');
 	await exerciseComparerTabs(page);
+	await openTable(page);
+	await openSheet(page, 'layouts');
 	await page.click('#la-table-options > summary');
 	const columnsBefore = await page.locator('#la-table thead th').count();
 	await page.check('#la-column-list input[value="pinky_load"]');
@@ -2525,7 +2468,6 @@ async function exerciseStudioComparer(page) {
 		'a column added'
 	);
 	const rowsBefore = await page.locator('#la-table tbody tr').count();
-	await comparerTab(page, 'overview');
 	await page.fill('#la-row-name', 'ergopti');
 	const rowsAfter = await page.locator('#la-table tbody tr').count();
 	assert.ok(
@@ -2563,8 +2505,7 @@ async function exerciseStudioComparer(page) {
 	// (editable-tables) The shortcut letters, their keys' ease and the compact
 	// form factors' weights are edited, refused when out of range, saved and reset.
 	// They sit in the folded score settings.
-	await comparerTab(page, 'home');
-	await page.click('#la-settings > summary');
+	await openSheet(page, 'score');
 	assert.equal(await page.locator('#la-shortcut-letters input').count(), 26, 'every letter');
 	assert.equal(await page.locator('#la-form-list input').count(), 4, 'every form factor');
 	const letterZ = '#la-shortcut-letters input[data-id="z"]';
@@ -2591,7 +2532,7 @@ async function exerciseStudioComparer(page) {
 	// (« Choose File », « No file chosen »): each is hidden inside a label whose
 	// button carries the page's translated text.
 	// The corpus file's button sits under the picker; its text fills « custom text ».
-	await comparerTab(page, 'home');
+	await openSheet(page, 'text');
 	await page.selectOption('#la-corpus', 'custom');
 	// (comparer-reads-pdf) A PDF's text becomes the corpus, read in the page.
 	await page.setInputFiles(
@@ -2601,22 +2542,31 @@ async function exerciseStudioComparer(page) {
 	await page.waitForFunction(() =>
 		document.getElementById('la-text').value.includes('Exposants en AltGr E, Indices en AltGr I')
 	);
-	const inputs = await page.$$eval('#studio-comparer input[type="file"]', (nodes) =>
-		nodes.map((node) => {
-			const box = node.getBoundingClientRect();
-			// The label is the button face, or holds it.
-			const label = node.closest('label');
-			const button = label.matches('.la-file-button')
-				? label
-				: label.querySelector('.la-file-button');
-			return {
-				id: node.id || node.accept,
-				hidden: box.width <= 1 && box.height <= 1,
-				label: button ? button.textContent.trim() : '',
-				shown: Boolean(button && button.getBoundingClientRect().width > 1)
-			};
-		})
-	);
+	// Each filter's sheet shows its own.
+	const inputs = [];
+	for (const sheet of ['text', 'layouts', 'board', 'score']) {
+		await openSheet(page, sheet);
+		inputs.push(
+			...(await page.$$eval('#studio-comparer .la-side:not([hidden]) input[type="file"]', (nodes) =>
+				nodes.map((node) => {
+					const box = node.getBoundingClientRect();
+					// The label is the button face, or holds it.
+					const label = node.closest('label');
+					const button = label.matches('.la-file-button')
+						? label
+						: label.querySelector('.la-file-button');
+					return {
+						id: node.id || node.accept,
+						hidden: box.width <= 1 && box.height <= 1,
+						label: button ? button.textContent.trim() : '',
+						shown: Boolean(button && button.getBoundingClientRect().width > 1)
+					};
+				})
+			))
+		);
+	}
+	await closeSheet(page);
+
 	assert.equal(
 		inputs.length,
 		4,
@@ -4091,11 +4041,7 @@ async function exerciseComparerLink(browser, origin) {
 	});
 	const choices = async (query) => {
 		await page.goto(`${origin}/ui/layout_analysis/index.html?lang=en&${query}`);
-		await page.waitForFunction(
-			() =>
-				document.querySelectorAll('#la-table tbody tr').length > 0 &&
-				document.getElementById('la-results').getAttribute('aria-busy') === 'false'
-		);
+		await compared(page);
 		return [
 			await page.inputValue('#la-corpus'),
 			await page.inputValue('#la-keyboard'),
@@ -4108,7 +4054,7 @@ async function exerciseComparerLink(browser, origin) {
 		'60'
 	]);
 	// The link wins over the choice the visitor saved last time.
-	await comparerTab(page, 'home');
+	await openSheet(page, 'board');
 	await page.selectOption('#la-keyboard', 'ansi');
 	assert.deepEqual((await choices('corpus=en_wikipedia&keyboard=iso')).slice(0, 2), [
 		'en_wikipedia',
@@ -4124,6 +4070,8 @@ async function exerciseComparerLink(browser, origin) {
 	// (comparer-share) A link names the compared layouts, the one in detail and
 	// the one it is compared with; an unknown layout is named in the console.
 	await choices('layouts=qwerty,dvorak,nolayout&details=qwerty&versus=dvorak');
+	assert.equal(await shownView(page), 'details', 'the linked layout opens in detail');
+	await openTable(page);
 	assert.deepEqual(
 		(
 			await page.$$eval('#la-table tbody tr', (rows) => rows.map((row) => row.cells[1].textContent))
@@ -4131,11 +4079,12 @@ async function exerciseComparerLink(browser, origin) {
 		['Dvorak', 'QWERTY (US)'],
 		'the two linked layouts'
 	);
-	assert.equal(await page.isVisible('#la-details'), true, 'the linked details are open');
-	assert.equal(await page.inputValue('#la-versus'), 'dvorak');
+	assert.equal(await page.inputValue('#la-frame-main'), 'qwerty', 'the linked layout in detail');
+	assert.equal(await page.inputValue('#la-frame-comp'), 'dvorak');
 	assert.ok(warnings.some((text) => /no layout nolayout/.test(text)));
 	// The link's layouts are shown, not saved: the next plain visit has the saved selection.
 	await choices('');
+	await openTable(page);
 	assert.ok(
 		(await page.locator('#la-table tbody tr').count()) > 2,
 		'a plain visit keeps the visitor’s own selection'

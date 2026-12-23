@@ -51,6 +51,7 @@ const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
 const targetSize = require('../lib/target-size.cjs');
 // HTML_CodeSniffer's WCAG2AAA errors, the second automated AAA scanner.
 const htmlcs = require('../lib/htmlcs.cjs');
+const { compared, openSheet, openView, shownView, viewNames } = require('./comparer-frame.cjs');
 
 // Pages audited: every real page of the site, plus the pages the artifact
 // smoke list does not carry (the Optimiser tab, the accessibility statement).
@@ -566,6 +567,7 @@ async function exerciseUndo(comparer, page) {
 	// A keyviz key prints its finger (lp, lr…) as its legend.
 	const fingerOfFirst = async () =>
 		(await fingering.locator('svg.keyviz [data-key-id]').first().textContent()).trim();
+	await openSheet(comparer, 'board');
 	await fingering.locator('svg.keyviz [data-key-id] > .keyviz-button').first().click();
 	const finger = await fingerOfFirst();
 	const other = finger === 'lp' ? 'lr' : 'lp';
@@ -575,6 +577,7 @@ async function exerciseUndo(comparer, page) {
 	await reset.click();
 	assert.equal(await fingerOfFirst(), finger);
 	assert.equal(await fingering.locator('.la-undo button').count(), 1, 'The reset offers an undo');
+	await openSheet(comparer, 'score');
 	return async () => {
 		await comparer.locator('#la-restore').focus();
 		await page.keyboard.press('Tab');
@@ -691,95 +694,65 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		const comparer = await studioFrame(page, '/layout_analysis/');
 		assert.equal(await scrollsSideways(page), false, 'The Comparer page fits a phone');
 		assert.equal(await scrollsSideways(comparer), false, 'The Comparer fits a phone');
-		// A fresh visit opens on « Home », the Comparer's first tab: its controls
-		// are checked there, then every results tab up to « One layout » (checked
-		// below, from the ranking) is reached from the keyboard, as the tabs
-		// pattern offers it: an arrow from the focused tab shows the next one.
-		const home = comparer.locator('#la-tab-home');
-		assert.equal(await home.getAttribute('aria-selected'), 'true', 'A fresh visit opens on Home');
-		await comparer.locator('#la-panel-home').waitFor({ state: 'visible' });
-		// Unfolded, so the scan reaches the layout list and the settings too.
-		await comparer.evaluate(() =>
-			document.querySelectorAll('#la-panel-home details').forEach((node) => {
-				node.open = true;
-			})
-		);
+		// Every view, then the sheet of every filter, at the phone's width.
+		await compared(comparer);
+		assert.equal(await shownView(comparer), 'overview', 'A fresh visit opens on the ranking');
 		await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
-		assert.deepEqual(
-			await scanFrame(comparer, axeSource, '#la-panel-home'),
-			[],
-			'No violation in #la-panel-home'
-		);
-		const tabs = await comparer
-			.locator('#la-tabs [role="tab"]')
-			.evaluateAll((nodes) => nodes.map((node) => node.id));
-		assert.equal(tabs[0], 'la-tab-home', 'Home is the first tab');
-		assert.equal(tabs.at(-1), 'la-tab-details', '« One layout » is the last tab');
-		const results = tabs.slice(1, -1);
-		assert.ok(results.includes('la-tab-overview'), 'The ranking has its tab');
-		await home.focus();
-		for (const id of results) {
-			await comparer.locator(':focus').press('ArrowRight');
-			const tab = comparer.locator('#' + id);
-			assert.equal(await tab.getAttribute('aria-selected'), 'true', 'The arrow shows ' + id);
-			assert.equal(
-				await comparer.evaluate(() => document.activeElement.id),
-				id,
-				'The arrow moves the focus with the tab'
-			);
-			await comparer.locator('#' + (await tab.getAttribute('aria-controls'))).waitFor();
+		for (const view of await viewNames(comparer)) {
+			await openView(comparer, view);
 			await comparer.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
 				timeout: BUSY_TIMEOUT_MS
 			});
 			await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
-			assert.equal(await scrollsSideways(comparer), false, id + ' fits a phone');
+			assert.equal(await scrollsSideways(comparer), false, view + ' fits a phone');
+			const bars = await comparer.evaluate(() =>
+				Array.from(document.querySelectorAll('.page-view:not([hidden]) .la-bars'), (box) => ({
+					id: box.id,
+					table: box.getAttribute('role') === 'table' && box.hasAttribute('aria-labelledby'),
+					rows: box.querySelectorAll(
+						'[role="row"] > [role="rowheader"] + [aria-hidden] + [role="cell"]'
+					).length,
+					drawn: box.querySelectorAll('.la-chart-row').length
+				}))
+			);
+			for (const box of bars)
+				assert.ok(box.table && box.rows === box.drawn, 'A figure reads as a table: ' + box.id);
 			assert.deepEqual(
 				await scanFrame(comparer, axeSource, '#la-results'),
 				[],
-				'No violation in #la-results under ' + id
+				'No violation in #la-results under ' + view
 			);
 		}
-		await comparer.locator('#la-tab-overview').click();
-		await comparer
-			.locator('#la-results[aria-busy="false"] #la-chart .la-chart-row')
-			.first()
-			.click();
-		await comparer.evaluate(() =>
-			document.querySelectorAll('#la-details details, #la-settings').forEach((node) => {
-				node.open = true;
-			})
-		);
-		assert.equal(await scrollsSideways(comparer), false, 'The unfolded figures fit a phone');
+		await openView(comparer, 'details');
 		const figures = await comparer.evaluate(() => ({
 			keys: document.querySelectorAll('#la-heatmap svg.keyviz [data-key-id]').length,
-			rows: document.querySelectorAll('#la-heat-table tbody tr').length,
-			bars: Array.from(document.querySelectorAll('#la-details .la-bars'), (box) => ({
-				id: box.id,
-				table: box.getAttribute('role') === 'table' && box.hasAttribute('aria-labelledby'),
-				rows: box.querySelectorAll(
-					'[role="row"] > [role="rowheader"] + [aria-hidden] + [role="cell"]'
-				).length,
-				drawn: box.querySelectorAll('.la-chart-row').length
-			}))
+			rows: document.querySelectorAll('#la-heat-table tbody tr').length
 		}));
-		await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
 		assert.ok(figures.keys > 0 && figures.rows === figures.keys, 'The heatmap has its table');
-		for (const box of figures.bars)
-			assert.ok(box.table && box.rows === box.drawn, 'A figure reads as a table: ' + box.id);
-		assert.deepEqual(
-			await scanFrame(comparer, axeSource, '#la-details'),
-			[],
-			'No violation in #la-details'
-		);
-		// The score settings sit in « Home », the Comparer's first tab.
-		await comparer.locator('#la-tab-home').click();
-		assert.equal(await scrollsSideways(comparer), false, 'The unfolded settings fit a phone');
+		for (const sheet of ['text', 'board', 'layouts', 'help']) {
+			await openSheet(comparer, sheet);
+			// Unfolded, so the scan reaches what the sheet folds too.
+			await comparer.evaluate(() =>
+				document.querySelectorAll('.la-side:not([hidden]) details').forEach((node) => {
+					node.open = true;
+				})
+			);
+			await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
+			assert.equal(await scrollsSideways(comparer), false, sheet + ' fits a phone');
+			assert.deepEqual(
+				await scanFrame(comparer, axeSource, '#la-side-' + sheet),
+				[],
+				'No violation in the sheet ' + sheet
+			);
+		}
+		await openSheet(comparer, 'score');
+		assert.equal(await scrollsSideways(comparer), false, 'The settings fit a phone');
 		const undoBoth = await exerciseUndo(comparer, page);
 		await noteRendered(walked, '/lab/comparer', comparer, page, origin, basePath);
 		assert.deepEqual(
-			await scanFrame(comparer, axeSource, '#la-settings'),
+			await scanFrame(comparer, axeSource, '#la-side-score'),
 			[],
-			'No violation in #la-settings'
+			'No violation in the score settings'
 		);
 		await undoBoth();
 
