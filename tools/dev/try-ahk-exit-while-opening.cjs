@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Boots the real Windows driver in a private copy, opens one of its WebView2
  * windows and ends the driver a moment later, at several moments of the opening.
- * Fails when Windows recorded a crash of the interpreter meanwhile.
+ * Fails when the driver still runs afterwards, or when Windows recorded a crash.
  *
  * FEATURES & RATIONALE:
  * 1. A controller still being created when the script's objects are gone calls into
@@ -32,11 +32,13 @@ const { app } = require('../lib/identifiers.cjs');
 const { STARTUP_SCRATCH_REMOVAL } = require('../test/lib/ahk-startup-fixture.cjs');
 const { DEFAULT_AHK } = require('./bench-ahk-keystroke.cjs');
 const { createDriver } = require('./bench-ahk-reload.cjs');
+const { benchmarkFixturePaths } = require('./bench-ahk-startup.cjs');
 
 // From the window's first frame to a controller that is ready, on a cold machine.
 const DELAYS_MS = [20, 60, 120, 250, 500, 1000];
 const RUN_TIMEOUT_MS = 60_000;
 const POLL_MS = 200;
+const EVIDENCE_LINES = 45;
 // Windows writes the event once its error report is made.
 const REPORT_MS = 8000;
 
@@ -62,56 +64,110 @@ _ExitWhileOpeningTick() {
 }
 
 /**
+ * Runs a PowerShell command.
+ * @param {string} command
+ * @returns {string[]} Its non-empty output lines.
+ */
+function powershell(command) {
+	const run = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', command], {
+		encoding: 'utf8',
+		timeout: RUN_TIMEOUT_MS
+	});
+	if (run.error) throw run.error;
+	return run.stdout.split(/\r?\n/).filter(Boolean);
+}
+
+/**
  * The crashes of the interpreter Windows recorded since a moment.
  * @param {Date} since
  * @returns {string[]} One line per crash.
  */
 function crashes(since) {
-	const query =
+	return powershell(
 		`Get-WinEvent -FilterHashtable @{LogName='Application';ProviderName='Application Error';` +
-		`StartTime=[datetime]'${since.toISOString()}'} -ErrorAction SilentlyContinue | ` +
-		`Where-Object { $_.Message -match 'AutoHotkey' } | ` +
-		`ForEach-Object { ($_.Message -replace '\\s+', ' ').Substring(0, 200) }`;
-	const run = spawnSync('powershell', ['-NoProfile', '-Command', query], { encoding: 'utf8' });
-	if (run.error) throw run.error;
-	return run.stdout.split(/\r?\n/).filter(Boolean);
+			`StartTime=[datetime]'${since.toISOString()}'} -ErrorAction SilentlyContinue | ` +
+			`Where-Object { $_.Message -match 'AutoHotkey' } | ` +
+			`ForEach-Object { ($_.Message -replace '\\s+', ' ').Substring(0, 200) }`
+	);
+}
+
+/**
+ * The processes started from a folder: a first start reloads once, so the driver to
+ * watch is not always the process we started.
+ * @param {string} folder
+ * @param {string} [action] What to do with each, a PowerShell pipeline stage.
+ * @returns {string[]} Their ids.
+ */
+function processesOf(folder, action = '') {
+	return powershell(
+		`Get-CimInstance Win32_Process -Filter "Name like 'AutoHotkey%'" | ` +
+			`Where-Object { $_.CommandLine -like '*${path.basename(folder)}*' } | ` +
+			`ForEach-Object { $_.ProcessId${action} }`
+	);
+}
+
+/**
+ * The driver's last lines.
+ * @param {string} fixture Its application-data folder.
+ * @returns {string}
+ */
+function lastLines(fixture) {
+	const { logDir } = benchmarkFixturePaths(fixture);
+	if (!fs.existsSync(logDir)) return 'no log';
+	return fs
+		.readdirSync(logDir)
+		.filter((name) => name.endsWith('.log'))
+		.map((name) => fs.readFileSync(path.join(logDir, name), 'utf8'))
+		.join('\n')
+		.split(/\r?\n/)
+		.slice(-EVIDENCE_LINES)
+		.join('\n');
+}
+
+/**
+ * Opens the window and ends the driver once.
+ * @param {string} ahk The interpreter.
+ * @param {number} delay How long after the opening began, in ms.
+ * @returns {Promise<string>} What went wrong, "" when the driver ended cleanly.
+ */
+async function tryOnce(ahk, delay) {
+	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-exit-while-opening-'));
+	const { code, fixture } = createDriver(scratch, { wine: false });
+	try {
+		const script = path.join(code.windows, '.ergopti_exit_while_opening.ahk');
+		const done = path.join(scratch, 'done');
+		fs.writeFileSync(script, driverScript(delay));
+		const since = new Date();
+		spawn(ahk, ['/ErrorStdOut', script], {
+			cwd: code.windows,
+			env: { ...process.env, LOCALAPPDATA: fixture, ERGOPTI_EXIT_WHILE_OPENING: done },
+			stdio: 'ignore'
+		}).unref();
+		const deadline = Date.now() + RUN_TIMEOUT_MS;
+		while (!fs.existsSync(done)) {
+			if (Date.now() > deadline) return `the driver never asked to end\n${lastLines(fixture)}`;
+			await setTimeout(POLL_MS);
+		}
+		await setTimeout(REPORT_MS);
+		if (processesOf(scratch).length > 0) return `the driver still runs\n${lastLines(fixture)}`;
+		return crashes(since).join(' | ');
+	} finally {
+		processesOf(scratch, '; Stop-Process -Id $_.ProcessId -Force');
+		code.close();
+		// Delete only the exact fresh mkdtemp tree owned by this run.
+		await fs.promises.rm(scratch, STARTUP_SCRATCH_REMOVAL);
+	}
 }
 
 async function main() {
 	if (process.platform !== 'win32') throw new Error('Only Windows has WebView2.');
-	const ahk = process.env.ERGOPTI_AHK_EXE || DEFAULT_AHK;
 	let failed = 0;
 	for (const delay of DELAYS_MS) {
-		const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-exit-while-opening-'));
-		const { code, fixture } = createDriver(scratch, { wine: false });
-		try {
-			const script = path.join(code.windows, '.ergopti_exit_while_opening.ahk');
-			const done = path.join(scratch, 'done');
-			fs.writeFileSync(script, driverScript(delay));
-			const since = new Date();
-			spawn(ahk, ['/ErrorStdOut', script], {
-				cwd: code.windows,
-				env: { ...process.env, LOCALAPPDATA: fixture, ERGOPTI_EXIT_WHILE_OPENING: done },
-				stdio: 'inherit'
-			}).on('error', (error) => console.error(error));
-			const deadline = Date.now() + RUN_TIMEOUT_MS;
-			while (!fs.existsSync(done)) {
-				if (Date.now() > deadline) throw new Error(`${delay} ms: the driver did not end.`);
-				await setTimeout(POLL_MS);
-			}
-			await setTimeout(REPORT_MS);
-			const seen = crashes(since);
-			if (seen.length > 0) failed++;
-			console.log(
-				`exit ${delay} ms after the opening: ${seen.length ? seen.join(' | ') : 'clean'}`
-			);
-		} finally {
-			code.close();
-			// Delete only the exact fresh mkdtemp tree owned by this run.
-			await fs.promises.rm(scratch, STARTUP_SCRATCH_REMOVAL);
-		}
+		const wrong = await tryOnce(process.env.ERGOPTI_AHK_EXE || DEFAULT_AHK, delay);
+		console.log(`exit ${delay} ms after the opening: ${wrong || 'clean'}`);
+		if (wrong) failed++;
 	}
-	if (failed > 0) throw new Error(`The driver crashed as it exited in ${failed} run(s).`);
+	if (failed > 0) throw new Error(`The driver did not end cleanly in ${failed} run(s).`);
 }
 
 main().catch((error) => {
