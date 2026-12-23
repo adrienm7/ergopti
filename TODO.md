@@ -102,18 +102,6 @@ lot (`tools/ci/mutation-rehearsal.cjs`) and the macOS release launch observer's 
       (Windows quotes its keys). The retired `hotstrings.modules.*` keys of that boot were reported by v1.1.2 (no v27
       step yet): v27 migrates the macOS header shape, no reload of v1.1.3 reported them.
 
-## Remap engine install loop (field report 2026-12-18, v1.2.1-dev.2, maintainer's Mac)
-
-Fixed on `dev` (2026-12-18): the reload every ~40 s after a capture refused before any session (the activation rule
-counted the admission as a spent capture), the restart after every install (it now admits in place), the install
-offered again at every launch (an attempt journal explains the last attempt with the log path and stops offering
-after 3), the empty log area of the install window (live step log), the fs_dir ERROR on a RemapRuntime folder not
-downloaded yet, the boot budget counting the Accessibility wait, start at login refused after an in-place update
-(`SMAppService` `.notFound`), and the managed HTTP worker killed by its own watchdog before naming its stage.
-
-- [ ] **Show the owner's admission in the install step log:** the log ends at the install's outcome; the in-place
-      admission that follows (or the driver approval it waits for) is only in the menu bar and the Tap-Holds title.
-
 ## Resume here
 
 Any agent can continue from this file alone. Follow [AGENTS.md](AGENTS.md) and the skills it routes; report to the
@@ -149,33 +137,6 @@ every maintainer request here.
 - **Delete what you finish** in the same commit, naming it and its proof in the commit message; real-machine checks
   live only in the TODO-tests files. Never commit a non-anonymized field report, never cancel a CI run you did not
   start, never use `git stash`, `reset` or `clean` as shortcuts.
-
-## Offline update checks and the install prompt (maintainer reports, 2026-12-18)
-
-Reported: with the Internet cut, « Rechercher les mises à jour » showed an error although no part of the app had failed.
-The two cases had to be told apart. Second report: after choosing to install, a second prompt still asked « Installer
-et relancer » or « Installer à la fermeture ».
-
-Done on the three OS: a failed check is now `offline` (a calm notice, no Report, no log line, nothing in the errors
-file), `unavailable` (HTTP 5xx, rate limit, timeout: try later) or `error` (the previous path). The network causes
-carry their kind in `_shared/core/network/data/managed_network.json` (new causes `unreachable` and `timeout`), read
-by `check_result.classify_failure` and `UpdateCheck_ClassifyFailure`. The Sparkle driver installs and relaunches
-once the user chose Install, with no ready-to-install prompt. Windows and Linux had no second prompt. Field checks:
-`offline_update_check` (three TODO-tests files), `install_without_reprompt` (macOS). Left:
-
-- [ ] **Sparkle installs after « Mettre à jour » without « Installer / Plus tard » (maintainer decision,
-      2026-12-21).** Every Sparkle check starts from a URL command, and the router refuses an `install` command on
-      purpose (`UpdaterCommandRouterTests`): another process could otherwise install without the user. Build the
-      consent token the launcher verifies (a nonce Lua gets from the launcher), not a new URL verb, and prove it in
-      macOS CI.
-- [ ] **The Versions window does not name an offline PC.** Its pages (`_shared/updater/engine/release_sources.lua`,
-      `windows/updater/ui/changelog/init.ahk`) already show an in-page network sentence without Report. But
-      `release_sources` logs WARNING « Release sources exhausted » for an offline PC, and the macOS and Linux
-      transports drop the receipt. Pass the receipt to `release_sources` and pick `changelog_window.error_network`
-      at INFO when its kind is offline.
-- [ ] **The macOS background check cannot classify its failure.** It runs over `hs.http`, which gives no native
-      receipt, and logs WARNING « Background check failed » offline. Move it to the launcher worker
-      (`managed_http_worker`), as the manual check does, then log offline at INFO.
 
 ## Requests of 2026-12-21 (cloud session, Windows 11 field tests; resume here)
 
