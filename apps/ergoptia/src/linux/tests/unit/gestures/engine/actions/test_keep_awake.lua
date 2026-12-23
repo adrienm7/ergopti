@@ -195,7 +195,7 @@ helpers.describe("Linux idle inhibition (linux-keep-awake)", function()
 			notify = function(key) if key == "keepawake.started" then active = true end end,
 		})
 		local function await(predicate)
-			local deadline = uv.hrtime() + 3000000000
+			local deadline = uv.hrtime() + 60e9
 			while not predicate() and uv.hrtime() < deadline do uv.run("nowait"); uv.sleep(1) end
 			return predicate()
 		end

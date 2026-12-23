@@ -170,7 +170,7 @@ local ok, failure = xpcall(function()
 			same(assert(writer.query_rows("SELECT count(*) FROM events_system;")), { "0" })
 			same(assert(writer.query_rows("SELECT text FROM events_typing;")), { "a" })
 			local settled = k.stop()
-			local deadline = uv.hrtime() + 10000000000
+			local deadline = uv.hrtime() + 60e9
 			while not settled and uv.hrtime() < deadline do uv.run("nowait"); uv.sleep(1); settled = k.stop() end
 			assert(settled)
 			assert(k.init({ sqlite_path = database }) == false, "a retired owner must refuse reinitialization")

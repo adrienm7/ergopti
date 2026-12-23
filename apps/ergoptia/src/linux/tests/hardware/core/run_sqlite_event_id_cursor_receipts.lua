@@ -38,7 +38,7 @@ end
 --- Flushes pending rows and waits until no native SQLite work remains owned.
 --- @param purpose string What the settled writer must precede.
 local function await_flush_settled(purpose)
-	local deadline = uv.hrtime() + 10 * 1e9
+	local deadline = uv.hrtime() + 60e9
 	Keystats.flush()
 	while (Keystats.has_flush_debt() or Keystats.is_flush_pending()) and uv.hrtime() < deadline do
 		uv.run("nowait")

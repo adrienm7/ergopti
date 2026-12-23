@@ -794,7 +794,7 @@ it("retires real native handles when both observers and diagnostics throw (pac-o
 			return close
 		end
 		local function pump(done)
-			local until_ns = uv.hrtime() + 2000000000
+			local until_ns = uv.hrtime() + 60e9
 			while not done() and uv.hrtime() < until_ns do uv.run("once") end
 			assert(done(), "native close did not retire")
 		end

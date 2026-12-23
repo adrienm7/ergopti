@@ -72,6 +72,10 @@ end
 -- names a program without its absolute path fails the run
 -- (_shared/tests/lua/core/runner_poisoned_path.lua).
 require("tests.lua.core.runner_poisoned_path").install(drivers_root)
+-- Real SQLite children get time to finish on a busy host, here and in every Lua
+-- process a test starts (tests/support/core/native_patience.lua). Before the
+-- first load of the timings reader.
+require("tests.support.core.native_patience").export(driver_root .. "/tests/support/core/native_patience.lua")
 -- Nor the developer's keyring: the API key store gets an in-memory secret
 -- service on every load (tests/support/secret_service_fake.lua).
 require("tests.support.secret_service_fake").isolate()

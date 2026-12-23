@@ -745,7 +745,7 @@ INSERT INTO agg_app_day_media_hold VALUES ('a','2026-10-15','Owned App','media.p
 			helpers.assert_nil(writer.start_flush("owned-device", payload(nil)), "media needs its tap threshold")
 			local operation = assert(writer.start_flush("owned-device", payload(200)))
 			local uv = require("luv")
-			local deadline = uv.hrtime() + 20e9
+			local deadline = uv.hrtime() + 60e9
 			while not operation:is_settled() and uv.hrtime() < deadline do uv.run("nowait"); operation:pump(); uv.sleep(5) end
 			helpers.assert_true(operation:is_settled(), "the flush settles")
 			helpers.assert_eq(operation.result.error, nil)

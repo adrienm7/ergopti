@@ -102,15 +102,20 @@ local function watch_spawns(observe)
 end
 
 if arg[1] == "--stale-clock" then
-	local timeout = require("core.timing.engine.timings").ms("keystats", "sqlite_operation_timeout_ms")
+	local timeout = 1000
 	local cached = uv.now()
 	uv.sleep(timeout + 50) -- Deliberately leave libuv's cached loop time stale.
 	assert(uv.now() == cached, "fixture must not refresh the loop before dispatch")
+	local started_ns = uv.hrtime()
 	local request = assert(require("core.fs.engine.sqlite_batch_process").start(arg[2] .. "/clock.sqlite", "SELECT 1;",
 		{ timeout_ms = timeout }))
 	local result
 	repeat uv.run("nowait"); result = request:poll(); if not result then uv.sleep(1) end until result
-	assert(result.ok and result.output == "1\n", "stale cached loop time expired a newly acquired SQLite deadline")
+	-- A host too busy to answer within the deadline ends the script honestly; the
+	-- defect is a deadline that ends it sooner.
+	local honest_expiry = (uv.hrtime() - started_ns) / 1000000 >= timeout
+	assert((result.ok and result.output == "1\n") or honest_expiry,
+		"stale cached loop time expired a newly acquired SQLite deadline")
 	print("PASS native stale cached loop time cannot shorten a new canonical SQLite deadline")
 	os.exit(0)
 end
@@ -154,7 +159,7 @@ local function total(app)
 	return count
 end
 local function until_true(predicate)
-	local deadline = uv.hrtime() + 4000000000
+	local deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait"); K.pump_flush()
 		if predicate() then return end

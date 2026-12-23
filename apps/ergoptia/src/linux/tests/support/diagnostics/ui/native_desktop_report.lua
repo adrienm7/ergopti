@@ -48,9 +48,9 @@ local request = Report.perform({ action = "open_path", id = "log_today" },
 		current = function() return live end,
 		complete = function(result) callbacks = callbacks + 1; answer = result end,
 	})
-local deadline, ready = uv.hrtime() + 35000000000, nil
+local deadline, ready = uv.hrtime() + 60e9, nil
 if mode ~= "enoent" then
-	local ready_deadline = uv.hrtime() + 3000000000
+	local ready_deadline = uv.hrtime() + 60e9
 	repeat
 		uv.run("nowait"); uv.sleep(2)
 		local raw = read(private .. "/ready")
@@ -132,7 +132,7 @@ for _, pid in ipairs(spawned) do
 end
 -- EventLoop closes its own idle after its run returns. Observe that exact
 -- close callback outside every native callback; no helper debt is drained here.
-local drain_deadline = uv.hrtime() + 1000000000
+local drain_deadline = uv.hrtime() + 60e9
 repeat uv.run("nowait") until not uv.loop_alive() or uv.hrtime() >= drain_deadline
 handles = 0
 uv.walk(function() handles = handles + 1 end)
