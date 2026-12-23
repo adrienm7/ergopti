@@ -73,6 +73,7 @@ local function run(store, options)
 	local now, state, steps = 0, nil, 0
 	local function start()
 		return Rewrite.new({ device_id = DEVICE, cipher = options.cipher or cipher(), files = store.files, state = state,
+			convert = options.convert,
 			now_ms = function() now = now + 1 return now end, budget_ms = options.budget_ms or 1000000 })
 	end
 	local rewrite = start()
@@ -144,6 +145,53 @@ local function conversion_cases()
 	end)
 end
 
+--- One stored event of the system table.
+local function event(id, action, metadata, device)
+	return string.format("INSERT OR IGNORE INTO events_system (device_id, id, ts, date, action, metadata_json)\n"
+		.. "VALUES (%s, %d, '2026-01-01 08:00:00.000', '2026-01-01', %s, %s);\n",
+		quote(device or DEVICE), id, quote(action), quote(metadata))
+end
+
+--- The other conversion: readable Wi-Fi names to their hash.
+local function network_name_cases()
+	local NetworkName = require("metrics.engine.privacy.network_name")
+	local function hash(name) return "hash" .. hex(name) end
+
+	helpers.it("(network-names) replaces each stored Wi-Fi name and nothing else", function()
+		local name = "L'hôpital; \"salle\" 2"
+		local stored = '{"ssid":' .. require("core.text.engine.json").quote(name) .. "}"
+		local function ledger(first, second, theirs)
+			return HEADER .. BATCH .. event(1, "wifi_change", first) .. event(2, "wifi_change", second)
+				.. event(3, "wifi_change", theirs, "other-device") .. event(4, "space_change", '{"space_id":5}')
+				.. event(5, "wifi_change", '{"ssid_hash":"known"}') .. event(6, "lock", nil)
+				.. event(7, "other", '{"ssid":"kept"}') .. row(8, '{"ssid":"typed"}', '["ssid"]') .. END
+		end
+		local store = disk(ledger(stored, '{"ssid":"Disconnected"}', '{"ssid":"Bureau"}'))
+		local convert = NetworkName.statement_converter(hash)
+		local status, reason, state = run(store, { convert = convert, budget_ms = 1, restart_every = 1 })
+		helpers.assert_eq(status, "done", reason)
+		helpers.assert_eq(store.ledger, ledger('{"ssid_hash":"' .. hash(name) .. '"}', "{}",
+			'{"ssid_hash":"' .. hash("Bureau") .. '"}'))
+		helpers.assert_eq(state.changed, 3)
+		store.published = nil
+		helpers.assert_eq((run(store, { convert = convert })), "done")
+		helpers.assert_nil(store.published, "a clean ledger stays the file it is")
+	end)
+
+	helpers.it("(network-names) leaves the ledger as it is when a name cannot be replaced, and names none", function()
+		for label, case in pairs({
+			hash = { event(1, "wifi_change", '{"ssid":"Bureau"}'), function() return "" end },
+			fields = { event(1, "wifi_change", '{"ssid":"Bureau"'), hash },
+		}) do
+			local store = disk(HEADER .. case[1])
+			local status, reason = run(store, { convert = NetworkName.statement_converter(case[2]) })
+			helpers.assert_eq(status, "failed", label)
+			helpers.assert_eq(store.ledger, HEADER .. case[1], label)
+			helpers.assert_nil(reason:find("Bureau", 1, true), "the reason is logged")
+		end
+	end)
+end
+
 --- What it leaves alone or refuses.
 local function refusal_cases()
 	helpers.it("(ledger-rewrite) replaces nothing when there is nothing to seal", function()
@@ -188,6 +236,7 @@ function M.register(test_helpers)
 	helpers.describe("metrics ledger rewrite (ledger-rewrite)", function()
 		conversion_cases()
 		refusal_cases()
+		network_name_cases()
 	end)
 end
 

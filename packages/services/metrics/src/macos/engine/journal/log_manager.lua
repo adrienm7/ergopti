@@ -2200,6 +2200,13 @@ local function _ledger_origin_is_complete(content)
 	return suffix == "" or (committed == 0 and suffix == "PRAGMAforeign_keys=OFF;")
 end
 
+--- The cache files the driver may have kept beside the live one, present or not:
+--- the copy of the old token encoding, and a cache left behind in TMPDIR.
+--- @return table paths
+function M.kept_cache_copies()
+	return { _paths.sqlite_path .. PRE_ENCODING_BACKUP_SUFFIX, _paths.legacy_sqlite_path }
+end
+
 --- What a rewrite of this device's ledger needs from its owner.
 --- @return table|nil { path = string, is_idle = function } nil before init or during a rebuild.
 function M.ledger_for_rewrite()
