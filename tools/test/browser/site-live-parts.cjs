@@ -169,7 +169,8 @@ async function exerciseJustification(page, address) {
 	const size = page.viewportSize();
 	for (const [route, name] of pages) {
 		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto(`${address}${route}`);
+		// Once its keyboards came: leaving during their request would log a failure.
+		await page.goto(`${address}${route}`, { waitUntil: 'networkidle' });
 		const wide = await justified(page);
 		assert.ok(wide.includes('p'), `The paragraphs of ${name} are justified on a wide screen`);
 		assert.deepEqual(
