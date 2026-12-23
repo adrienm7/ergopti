@@ -230,8 +230,9 @@ ShortcutSequencesStart(Cache) {
 		else
 			Runtime["handles"].Push(Handle)
 	}
+	; The watcher holds the keyboard hook, which only one driver may own.
 	if Roles
-		_ShortcutSequencesStartWatcher(Runtime)
+		ReloadTakeOver_Own(_ShortcutSequencesOwnWatcher.Bind(Runtime))
 	_ShortcutSequencesWatchPointer()
 	LoggerInfo("Shortcuts", "Shortcut sequences started ({1} first step(s)).", Engine.FirstSteps().Length)
 }
@@ -505,6 +506,14 @@ _ShortcutSequencesOnCaptureUp(Capture, VK, SC) {
 	Runtime := SHORTCUT_SEQUENCES_RUNTIME
 	if Runtime != ""
 		Runtime["held"].Delete(Format("vk{:x}sc{:x}", VK, SC))
+}
+
+; Starts the watcher of a runtime that still runs: a configuration read again
+; before the take-over has replaced it, and the new runtime asks for its own.
+_ShortcutSequencesOwnWatcher(Runtime, StartFn := _ShortcutSequencesStartWatcher) {
+	global SHORTCUT_SEQUENCES_RUNTIME
+	if SHORTCUT_SEQUENCES_RUNTIME == Runtime
+		StartFn.Call(Runtime)
 }
 
 ; Watches every key without blocking any, for lone modifier taps.
