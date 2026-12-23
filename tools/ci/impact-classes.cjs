@@ -28,11 +28,11 @@
 
 'use strict';
 
-const { rel, expand } = require('#paths');
+const { rel } = require('#paths');
+const { APP_REL: APP, TREE_NAMES, TREES_REL, sharedRel } = require('../lib/paths.cjs');
 
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
-const APP = expand('{ergoptia}');
-const SHARED = APP + '/_shared/';
+const SHARED = sharedRel() + '/';
 const WORKFLOWS = rel('github.workflows') + '/';
 const ACTIONS = rel('github') + '/actions/';
 const APPS = APP.slice(0, APP.lastIndexOf('/') + 1);
@@ -42,7 +42,7 @@ const LOCALE = new RegExp(
 	'^(?:' + rel('i18n') + '/data|' + rel('i18n.package') + ')/locales/[^/]+\\.json$'
 );
 const WINDOW_ASSET = new RegExp('^' + rel('lab.ui') + '/.+\\.(?:html?|css|m?js|cjs|json|svg|png)$');
-const LANE_TEST = new RegExp('^' + APP + '/(windows|macos|linux)/tests/(?:unit|meta)/');
+const LANE_TEST = new RegExp('^' + TREES_REL + '/(windows|macos|linux)/tests/(?:unit|meta)/');
 const BASELINE = new RegExp(
 	'^' + rel('tools') + '/lint/[a-z0-9-]+-(?:baseline|exceptions)\\.json$'
 );
@@ -158,6 +158,14 @@ const CLASSES = Object.freeze([
 	[
 		(file) => file.startsWith(APPS) && !file.startsWith(APP + '/'),
 		quotedOnly('site', 'a web application')
+	],
+	// Its documentation has a rule of its own in change-impact.
+	[
+		(file) =>
+			file.startsWith(APP + '/') &&
+			!file.startsWith(rel('ergoptia.docs') + '/') &&
+			!TREE_NAMES.some((tree) => file.startsWith(TREES_REL + '/' + tree + '/')),
+		quotedOnly('application', 'the application outside its driver trees')
 	],
 	[
 		(file) =>
