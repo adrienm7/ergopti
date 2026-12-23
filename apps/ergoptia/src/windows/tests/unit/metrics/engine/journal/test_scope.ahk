@@ -97,6 +97,42 @@ _KJS_PreInitializationShutdown() {
 			Keystats.%Name% := Value
 	}
 }
+; One flush drops a private snapshot and the next finds the buffer empty.
+_KJS_FlushDropping(State, Guard := unset, &Deferred := false, ClosedOnly := false, &Dropped := false) {
+	State.Calls += 1
+	Dropped := State.Drops >= State.Calls
+	return !Dropped && !State.Fails
+}
+
+; Hosted Windows, 2026-12-23: no window had the focus as a reload asked its gates, the
+; privacy filter dropped the last typing, and the reload was refused for good.
+_KJS_DroppedTypingIsNoDebt() {
+	Fields := ["initialized", "_flush_in_progress", "_pending_entries"]
+	Saved := Map()
+	for Name in Fields
+		Saved[Name] := Keystats.%Name%
+	try {
+		Keystats.initialized := true
+		Keystats._flush_in_progress := false
+		Keystats._pending_entries := []
+		Port := Map("owner", KL_JournalOwner())
+		State := {Calls: 0, Drops: 2, Fails: false}
+		AssertTrue(KL_FlushShutdownReady(Port, _KJS_FlushDropping.Bind(State)),
+			"typing the privacy filter refused leaves nothing to save")
+		AssertEqual(3, State.Calls, "what waited behind each dropped snapshot is flushed too")
+		State := {Calls: 0, Drops: 1, Fails: true}
+		Reason := ""
+		AssertFalse(KL_FlushShutdownReady(Port, _KJS_FlushDropping.Bind(State), &Reason),
+			"typing that could not be flushed still refuses the exit")
+		AssertEqual("buffer_flush_failed", Reason)
+		AssertEqual(2, State.Calls, "a failure is not asked again")
+	} finally {
+		for Name, Value in Saved
+			Keystats.%Name% := Value
+	}
+}
+Test("keystats: typing the privacy filter dropped refuses no exit (dropped-typing-no-debt)", _KJS_DroppedTypingIsNoDebt)
+
 Test("keystats: early UI shutdown accepts only an empty owner (early-ui-admission)", _KJS_PreInitializationShutdown)
 
 _KJS_AwaitFlushHandoff() {

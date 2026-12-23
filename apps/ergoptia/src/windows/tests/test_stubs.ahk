@@ -917,7 +917,8 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset, PublishC
 	return _Stub_AppendLogAccept
 }
 
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false) {
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false,
+		&Dropped := false) {
 	global _Stub_FlushBufferCalls, _Stub_FlushBufferMutates
 	global _Stub_FlushBufferDeferred
 	DeferredByActiveFlush := _Stub_FlushBufferDeferred

@@ -36,14 +36,15 @@ LoggerInfo(Source, Message, Values*) {
 
 ; The entire real flush runs unchanged. Its empty-buffer fast path is observed,
 ; not replaced; a hidden try in the real hook cannot swallow a fixture failure.
-KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false) {
+KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnly := false,
+		&Dropped := false) {
 	global _KSD
 	_KSD.FlushCalls += 1
 	try {
 		_KSD_Require(Keystats.initialized && Keystats.buffer_events.Length == 0
 			&& Keystats._retry_snapshots.Length == 0 && Keystats.session_clicks == 0 && Keystats.session_scrolls == 0,
 			"Every observed real flush must use its genuine empty-buffer path.")
-		return _KSD_NativeFlush(PublishGuard?, &DeferredByActiveFlush, ClosedOnly)
+		return _KSD_NativeFlush(PublishGuard?, &DeferredByActiveFlush, ClosedOnly, &Dropped)
 	} catch Any as Failure {
 		if !IsObject(_KSD.Failure)
 			_KSD.Failure := Failure

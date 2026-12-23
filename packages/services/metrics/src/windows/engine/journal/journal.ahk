@@ -412,8 +412,12 @@ KL_FlushShutdownReady(Port := 0, FlushBufferFn := KL_FlushBuffer, &Reason := "")
 			Reason := ""
 		return Empty
 	}
-	FlushComplete := false
-	try FlushComplete := FlushBufferFn.Call() = true
+	; Typing the privacy filter refuses is dropped for good, which leaves nothing to
+	; save: each turn drops one snapshot at least, and what waited behind it is next.
+	loop {
+		FlushComplete := false, Dropped := false
+		try FlushComplete := FlushBufferFn.Call(, , , &Dropped) = true
+	} until FlushComplete || !Dropped
 	if !FlushComplete {
 		Reason := "buffer_flush_failed"
 		return false
