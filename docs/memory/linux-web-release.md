@@ -403,7 +403,9 @@ re-landed 2026-12-21): the guard's key checks (`text_automation()`,
 Its listener sends one on every AT-SPI focus, activation and
 focused-control role event (`object:property-change:accessible-role`: a GTK
 entry hidden into a password field keeps its object and sends no focus event),
-and its heartbeats keep that receipt's lease. Chromium and Electron answer a
+and its heartbeats keep that receipt's lease. Chromium sends no role event for
+the same change (measured 2026-12-24, `<input>` type switched by script), so the
+worker also asks the held field its role on each caret move and once per lease. Chromium and Electron answer a
 fresh query in about 20 ms, the whole `focus_barrier_timeout_ms`, so each key
 used to wait it twice. Action: never call `watch.barrier()` from a key
 callback, a key's `capture_text_owner(nil, true)` included (it waited on every

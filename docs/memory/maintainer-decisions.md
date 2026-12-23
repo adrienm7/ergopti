@@ -4467,7 +4467,12 @@ reading the last receipt typed into it (secure focus e2e). Re-landed on
 `object:property-change:accessible-role` and treats a role change of the
 focused control as a focus event (unknown at once, then a fresh receipt). The
 receipt carries only the control's role, its focus and its frame's activation,
-each now an event. The original text follows.
+each now an event. Completed on 2026-12-24: Chromium (Brave, Discord) sends no
+role event when a page turns the focused field into a password field, so the
+worker, never the key path, asks the held field its role again on each caret
+move it reads and at most once per receipt lease. The cost accepted is the one
+key typed before the worker hears of a silent change. The original text
+follows.
 
 Maintainer decision (Arch, KDE Plasma Wayland field report: Brave and Discord
 answer a fresh AT-SPI query in about 20 ms, and each key waited for one):

@@ -29,7 +29,8 @@
 ---    "field" (decided 2026-11-25, see TODO.md).
 --- 7. A physical key's check never waits for the focus worker: it reads the
 ---    last receipt the worker sent, which its own focus, activation, window
----    title and focused-role events keep current. Only a caller passing a
+---    title and focused-role events keep current, and the worker's own role
+---    checks for an application that sends no role event. Only a caller passing a
 ---    budget (an output boundary), the AI text target and the off-key refresh
 ---    wait on a barrier (decided 2026-11-25). A key's text destination is
 ---    captured from that same receipt (capture_text_owner, claim_admitted).
