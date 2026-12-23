@@ -83,7 +83,7 @@ helpers.describe("Copy, Cut and Paste in a terminal (terminal-copy-never-interru
 		local file = assert(io.open(helpers.driver_root() .. "/ergopti_hotstrings.lua", "r"))
 		local source = file:read("*a")
 		file:close()
-		helpers.assert_contains(source, 'require("gestures.engine.terminal_chords").combo(action, combo, _cached_app_id)')
+		helpers.assert_contains(source, 'require("gestures.engine.terminal_chords").watch(function() return _cached_app_id end)')
 		helpers.assert_contains(source, "copies_once = function() return WordReset.is_terminal_app(_cached_app_id) end")
 	end)
 
