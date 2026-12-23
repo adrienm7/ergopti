@@ -41,14 +41,16 @@ const repoPaths = require('../lib/repo-paths.cjs');
 // spelling of that folder in paths.cjs.
 const DRIVERS_REL = path.posix.dirname(SHARED_REL);
 
-// The Lab's copies of @ergopti/keyviz: the mount of its stylesheet and the
-// generated classic bundle of its scripts. The package, by its boundary
+// The Lab's copies of @ergopti/keyviz: the mount of its stylesheet, the
+// generated classic bundles of its scripts and the drawing's own rules. The package, by its boundary
 // contract (test-keyviz-boundary.cjs), imports nothing of the repository and
 // carries its own light and dark palette, so neither copy can read the theme's
 // tokens. The package itself lies outside the driver tree.
 const KEYVIZ_COPIES = [
 	`${repoPaths.rel('lab.ui')}/keyviz.css`,
-	...require('../codegen/codegen-keyviz-bundle.cjs').BUNDLES.map(({ output }) => output)
+	...require('../codegen/codegen-keyviz-bundle.cjs').BUNDLES.flatMap(({ output, style }) =>
+		style ? [output, style] : [output]
+	)
 ];
 
 // A path matching one of these never counts: test fixtures (`tests/`, and the
