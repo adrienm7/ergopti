@@ -29,6 +29,11 @@ dependencies = [
 
 [tool.uv]
 package = false
+# MTPLX still asks for transformers below 5.23, which leaves GHSA-p9cj-vqc4-6qf6
+# open. It only reads tokenizers through mlx-lm, as the MLX runtime does with this
+# very version: the token ids of the models offered are the same under both. Drop
+# the override once MTPLX accepts 5.25.
+override-dependencies = ["transformers==5.25.0"]
 # MTPLX runs only on Apple silicon Macs: resolving other platforms would pull
 # sdists that cannot build, and nothing else ever installs this project.
 environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'"]
