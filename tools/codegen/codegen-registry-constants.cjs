@@ -122,6 +122,7 @@ const EARLY_AHK_KEYS = [
 	['ui', 'user_quit_deadline_ms'],
 	['ui', 'quit_handshake_margin_ms'],
 	['ui', 'second_launch_poll_ms'],
+	['ui', 'reload_keys_release_poll_ms'],
 	['ui', 'session_file_max_bytes'],
 	['tooltip', 'caret_layer_memory_ms'],
 	['tooltip', 'caret_layer_budget_ms'],

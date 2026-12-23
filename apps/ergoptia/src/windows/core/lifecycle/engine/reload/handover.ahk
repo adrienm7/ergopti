@@ -213,12 +213,13 @@ ReloadHandover_Ask(Reason) {
 	Started := A_TickCount
 	Process := PLC_OpenProcessHandle(Offer["pid"], PLC_SYNCHRONIZE)
 	Released := PLC_OpenNamedEvent(Offer["event"])
+	PollMs := RegistryEarlyGet("ui", "reload_keys_release_poll_ms")
 	try {
 		PLC_AskReloadClose(Offer["hwnd"])
 		Answer := ReloadHandover_Await(Map(
 			"released", () => PLC_WaitHandle(Released, 0) == PLC_WAIT_OBJECT_0,
 			"ended", () => !Process || PLC_WaitHandle(Process, 0) == PLC_WAIT_OBJECT_0,
-			"pause", () => Sleep(1), "now", () => A_TickCount), DRIVER_TAKEOVER_WAIT_MS)
+			"pause", () => Sleep(PollMs), "now", () => A_TickCount), DRIVER_TAKEOVER_WAIT_MS)
 	} finally {
 		PLC_CloseNativeHandle(Process)
 		PLC_CloseNativeHandle(Released)
