@@ -1,7 +1,7 @@
 # .github/workflows/dependency-advisories.yml
 #
 # Known flaws of the pinned dependencies of dev, asked from osv.dev every day and
-# whenever a pin changes. GitHub's alerts read main, often weeks behind. A red
+# whenever a pin or a shipped library changes. GitHub's alerts read main, often weeks behind. A red
 # run means an update to make, or an accepted flaw that a release now fixes
 # (tools/ci/check-advisories.cjs names which). It gates nothing: the CI lanes
 # stay network-independent. The daily run starts once this file is on main,
@@ -20,6 +20,9 @@ on:
       - '**/uv.lock'
       - '**/Package.resolved'
       - '**/managed_ollama_runtime.json'
+      - '**/managed_python_release.json'
+      - '**/ollama_release.json'
+      - '**/windows/vendor/**/*.dll'
       - tools/ci/check-advisories.cjs
       - tools/data/accepted-advisories.json
       - .github/workflows/dependency-advisories.yml

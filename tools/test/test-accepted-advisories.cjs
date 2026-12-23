@@ -54,10 +54,10 @@ for (const ecosystem of ['npm', 'PyPI', 'SwiftURL', 'Go'])
 		pins.some((pin) => pin.ecosystem === ecosystem),
 		`${ecosystem} pins are read`
 	);
-for (const name of ['uv', 'python'])
+for (const name of ['uv', 'python', 'sqlite', 'Microsoft.Web.WebView2', 'github.com/ollama/ollama'])
 	assert.ok(
 		pins.some((pin) => pin.name === name),
-		`the ${name} we install is read`
+		`the ${name} we ship is read`
 	);
 
 // 4/ Python counts once its own branch has the fix; everything else always does.
@@ -65,6 +65,14 @@ const python = { ecosystem: 'Bitnami', name: 'python', version: '3.11.16' };
 assert.equal(actionable({ ...python, fixed: ['3.11.18', '3.12.16'] }), true);
 assert.equal(actionable({ ...python, fixed: ['3.16.0'] }), false);
 assert.equal(actionable({ ecosystem: 'PyPI', name: 'uv', version: '0.12.21', fixed: [] }), true);
+
+const sqlite = { ecosystem: 'Bitnami', name: 'sqlite', version: '3.50.4' };
+assert.equal(actionable({ ...sqlite, fixed: ['3.54.0'] }), true);
+assert.equal(actionable({ ...sqlite, fixed: [] }), false);
+const ollama = { ecosystem: 'Go', name: 'ollama', version: '0.40.6', fixed: [] };
+assert.equal(actionable({ ...ollama, lastAffected: ['0.9.6'] }), false);
+assert.equal(actionable({ ...ollama, lastAffected: ['0.40.6'] }), true);
+assert.equal(actionable(ollama), true, 'an open range counts');
 
 // 5/ It asks for a hand on a new flaw, a fixed one and a stale entry, and only then.
 const pin = { ecosystem: 'PyPI', name: 'pillow', version: '13.0.0', files: ['uv.lock'] };
