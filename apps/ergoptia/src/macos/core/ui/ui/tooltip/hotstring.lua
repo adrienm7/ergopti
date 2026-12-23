@@ -360,7 +360,7 @@ local function start_watchers()
 	-- sufficient for dismissal; pure mouse movement must not block input delivery.
 	-- The dequeue-cycle comment still holds for the remaining event types.
 	local ok_mouse, watcher_mouse
-	ok_mouse, watcher_mouse = pcall(hs.eventtap.new, { event_types.leftMouseDown, event_types.rightMouseDown, event_types.scrollWheel }, function(event)
+	ok_mouse, watcher_mouse = pcall(require("keyboard.adapters.event_tap_gate").new, { event_types.leftMouseDown, event_types.rightMouseDown, event_types.scrollWheel }, function(event)
 		if not _watcher_session_active or watcher_epoch ~= _watcher_epoch then return false end
 		local provenance, status, fence = EventProvenance.classify_with_fence(
 			event, "tooltip.hotstring_mouse")
@@ -381,7 +381,7 @@ local function start_watchers()
 	end
 
 	local ok_key, watcher_key
-	ok_key, watcher_key = pcall(hs.eventtap.new, { event_types.keyDown }, function(event)
+	ok_key, watcher_key = pcall(require("keyboard.adapters.event_tap_gate").new, { event_types.keyDown }, function(event)
 		if not _watcher_session_active or watcher_epoch ~= _watcher_epoch then return false end
 		local provenance, status, fence = EventProvenance.classify_with_fence(
 			event, "tooltip.hotstring")

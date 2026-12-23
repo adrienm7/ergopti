@@ -118,6 +118,7 @@ graph TD
         MACOS_dock_tile["DockTile.lua"]
         MACOS_editor_selection["EditorSelection.lua"]
         MACOS_event_provenance["EventProvenance.lua"]
+        MACOS_event_tap_gate["EventTapGate.lua"]
         MACOS_field_check_ports["FieldCheckPorts.lua"]
         MACOS_field_probe_ports["FieldProbePorts.lua"]
         MACOS_field_run_ports["FieldRunPorts.lua"]

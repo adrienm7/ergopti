@@ -80,7 +80,7 @@ end
 --- @param label string Assertion context.
 local function assert_runtime_live(runtime, watcher, label)
 	helpers.assert_eq(#active_timers(), 1, label .. ": the discovery timer must run")
-	helpers.assert_true(_G.ERGOPTI_GESTURE_PRIMER ~= nil and _G.ERGOPTI_GESTURE_PRIMER.running,
+	helpers.assert_true(_G.ERGOPTI_GESTURE_PRIMER ~= nil and _G.ERGOPTI_GESTURE_PRIMER:isEnabled(),
 		label .. ": the primer eventtap must run")
 	helpers.assert_true(_G.ERGOPTI_SLEEP_WATCHER ~= nil and _G.ERGOPTI_SLEEP_WATCHER.running,
 		label .. ": the wake watcher must run")

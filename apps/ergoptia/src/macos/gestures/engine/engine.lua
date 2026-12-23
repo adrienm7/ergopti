@@ -1476,7 +1476,7 @@ function M.init(core_state, actions_mod)
 	local evTypes, evProperties = evApi.types, evApi.properties
 	local candidate = nil
 	local created, candidate_or_error = xpcall(function()
-		candidate = hs.eventtap.new(
+		candidate = require("keyboard.adapters.event_tap_gate").new(
 			{ evTypes.scrollWheel, evTypes.gesture },
 			function(event)
 				local blocking = scrollBlocker == candidate

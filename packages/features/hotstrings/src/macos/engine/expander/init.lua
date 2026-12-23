@@ -22,6 +22,7 @@ local text_utils = require("core.text.engine.utils")
 local ComposedText = require("keyboard.engine.composed_text")
 local LlmContext = require("ai.engine.api.context")
 local EventProvenance = require("diagnostics.adapters.event_provenance")
+local EventTapGate = require("keyboard.adapters.event_tap_gate")
 local KeyboardGeometry = require("platform.input.keyboard_geometry")
 local ControlSentinels = require("hotstrings.engine.expander.control_sentinels")
 local SelftestGate = require("hotstrings.engine.expander.selftest_gate")
@@ -37,6 +38,7 @@ local TextSender = require("platform.input.text_sender")
 local AppFilter  = require("ai.engine.prediction.app_filter")
 
 local Registry   = require("hotstrings.engine.expander.registry")
+local AccessGrant = require("hotstrings.engine.access_grant")
 local Expander   = require("hotstrings.engine.expander.expander")
 local LLMBridge  = require("ai.engine.bridge")
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
@@ -2546,12 +2548,12 @@ end
 -- ===================================
 -- ===================================
 
-tap = eventtap.new({ eventtap.event.types.keyDown }, onKeyDown)
+tap = EventTapGate.new({ eventtap.event.types.keyDown }, onKeyDown)
 
 -- Loopback controls are emitted as Quartz down/up pairs. The main keymap tap
 -- consumes the down phase; this minimal sibling consumes the exact tagged up
 -- phase so an application/hotkey cannot observe an orphan F16 release.
-loopback_keyup_tap = eventtap.new({ eventtap.event.types.keyUp }, function(e)
+loopback_keyup_tap = EventTapGate.new({ eventtap.event.types.keyUp }, function(e)
 	local event_lateness_ms, event_stamp = EventClock.lateness_ms(e)
 	local provenance, status, fence, replay = EventProvenance.classify_with_fence(
 		e, "keymap.loopback_keyup")
@@ -2641,7 +2643,7 @@ local function reset_shift_side()
 	update_shift_side()
 end
 
-shift_tap = eventtap.new(
+shift_tap = EventTapGate.new(
 	{ eventtap.event.types.flagsChanged },
 	function(e)
 		local provenance, provenance_status, fence = EventProvenance.classify_with_fence(
@@ -2784,7 +2786,7 @@ end
 
 -- Clicks reset the word: the caret moved somewhere unobservable. The other
 -- pointer types only cancel a pending prediction (observe_pointer_activity).
-mouse_tap = eventtap.new(
+mouse_tap = EventTapGate.new(
 	MOUSE_TAP_TYPES,
 	function(e)
 		local activity_type = POINTER_ACTIVITY_TYPES[e:getType()]
@@ -3088,7 +3090,7 @@ function M.tap_states()
 		local state = "absent"
 		if entry[2] then
 			local enabled, state_ok = eventtap_is_enabled(entry[1], entry[2])
-			state = not state_ok and "unreadable" or (enabled and "enabled" or "disabled")
+			state = not state_ok and "unreadable" or (enabled and EventTapGate.is_open() and "enabled" or "disabled")
 		end
 		taps[#taps + 1] = { name = entry[1], state = state }
 	end
@@ -3361,6 +3363,9 @@ function M.start()
 	forget_taps_down("the keymap engine restarted its taps")
 	TypedWordOwner.start(CoreState)
 	_started = true
+	EventTapGate.on_change("keymap", function(open)
+		if open and _started then AccessGrant.resume(CoreState, _one_shot_shift, reset_shift_side, invalidate_observed_context) end
+	end)
 	Logger.success(LOG, "Keymap engine started.")
 	return true
 end
